@@ -68,10 +68,18 @@ namespace Afterfall.Presentation.UI
             zoomRow.Add(UiKit.Btn("Whole map", FitAll, "btn--small"));
             _zoomInfo = side.Put(UiKit.Text("", "muted"));
             _cursorInfo = side.Put(UiKit.Text("", "muted"));
+
+            // Everything below the head scrolls together: with the outbreak, or a large interface, it is longer than the window.
+            VisualElement panel = side;
+            var rest = panel.Put(new ScrollView(ScrollViewMode.Vertical));
+            rest.AddToClassList("map-rest");
+            rest.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            side = rest.contentContainer;
             if (gc.Session.World.Settings.BasinParcelRevision >= 2)
             {
-                side.Add(UiKit.Text("Map data © OpenStreetMap contributors, Overture Maps and Microsoft ML Buildings · ODbL 1.0", "muted", "wrap"));
-                side.Add(UiKit.Btn("Map sources and licences", () => Application.OpenURL(
+                var credit = panel.Put(UiKit.Div("row", "map-credit"));
+                credit.Add(UiKit.Text("Map data © OpenStreetMap contributors, Overture Maps and Microsoft ML Buildings · ODbL 1.0", "map-credit-text"));
+                credit.Add(UiKit.Btn("Sources", () => Application.OpenURL(
                     "https://github.com/Ale-Newport/AfterFall/tree/main/tools/geography"), "btn--small"));
             }
 
@@ -84,9 +92,7 @@ namespace Afterfall.Presentation.UI
             _markerName = side.Put(new TextField { value = "" });
 
             side.Add(UiKit.Text("Your markers", "subtitle"));
-            var scroll = side.Put(new ScrollView());
-            scroll.AddToClassList("map-markers");
-            _markerList = scroll.contentContainer;
+            _markerList = side.Put(UiKit.Div("col"));
 
             side.Add(UiKit.Text("Exploration", "subtitle"));
             _exploreInfo = side.Put(UiKit.Text("", "wrap"));
@@ -98,8 +104,9 @@ namespace Afterfall.Presentation.UI
             });
             _reveal = side.Put(new Toggle("Developer: show the whole map (view only)") { value = _gc.Maps.RevealAll });
             _reveal.RegisterValueChangedCallback(e => _gc.Maps.RevealAll = e.newValue && _gc.Session.Creative.Enabled);
-            side.Add(Legend());
+            // What the survivor knows of the outbreak comes before what the colours of the land mean.
             _outbreak = OutbreakMapLayer.Create(gc, side);
+            side.Add(Legend());
             if (_outbreak != null) _viewport.Insert(_viewport.IndexOf(_route), _outbreak);
 
             Vector3 p = _gc.Player.transform.position.ToWorld();
@@ -347,8 +354,27 @@ namespace Afterfall.Presentation.UI
         {
             var box = UiKit.Div("col", "map-legend");
             box.Add(UiKit.Text("Legend", "subtitle"));
-            box.Add(UiKit.Text("Pale lines: paved roads · brown: tracks · dark blocks: buildings · green: woodland · blue: water · thin lines: 5 m contours · grey wash: unexplored", "muted"));
+            var keys = box.Put(UiKit.Div("map-keys"));
+            // The colours of MapRasterizer.
+            keys.Add(Key(new Color32(250, 238, 196, 255), "paved road", true));
+            keys.Add(Key(new Color32(204, 170, 120, 255), "track", true));
+            keys.Add(Key(new Color32(146, 120, 108, 255), "building"));
+            keys.Add(Key(new Color32(126, 166, 112, 255), "woodland"));
+            keys.Add(Key(new Color32(142, 186, 222, 255), "water"));
+            keys.Add(Key(new Color32(150, 116, 82, 255), "5 m of height", true));
+            keys.Add(Key(new Color32(28, 30, 32, 255), "unexplored"));
             return box;
+        }
+
+        /// <summary>One entry of the legend: a patch of the colour, or a stroke of it for a line, and what it stands for.</summary>
+        internal static VisualElement Key(Color colour, string means, bool line = false)
+        {
+            var e = UiKit.Div("map-key");
+            var patch = e.Put(UiKit.Div("map-key-patch"));
+            if (line) patch.AddToClassList("map-key-patch--line");
+            patch.style.backgroundColor = colour;
+            e.Add(UiKit.Text(means, "map-key-text"));
+            return e;
         }
 
         private void Report(OpResult r)
