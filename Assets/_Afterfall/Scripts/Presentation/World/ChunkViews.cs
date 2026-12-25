@@ -98,6 +98,14 @@ namespace Afterfall.Presentation
             return _gc.Player != null ? _gc.Player.transform.position.ToWorld() : Vector3.zero;
         }
 
+        /// <summary>Whether the props and the street of the chunk at a place stand (waking up far away waits for them).</summary>
+        public bool StandsAt(Afterfall.Core.Vec3 place)
+        {
+            ChunkContent c = _layout.GetChunk(WorldLayout.ChunkOf(place.X), WorldLayout.ChunkOf(place.Z));
+            if (c == null || !_views.TryGetValue(c.Key, out View v)) return false;
+            return (c.Props.Count == 0 || (v.Props != null && v.RemainingProps == 0)) && (c.Blocks.Count == 0 || v.Detail != null);
+        }
+
         private View Get(long key)
         {
             if (!_views.TryGetValue(key, out View v)) _views[key] = v = new View();

@@ -43,7 +43,7 @@ namespace Afterfall.Presentation
         public void Begin(BuildingDefinition def)
         {
             CreateGhost(def);
-            _gc.Toast($"Placing {def.Name}: LMB place · R rotate · RMB/Esc cancel", Severity.Info);
+            _gc.Toast($"Placing {def.Name}: [LMB] place · [R] rotate · [RMB] cancel", Severity.Info);
         }
 
         private void CreateGhost(BuildingDefinition def)
@@ -64,7 +64,7 @@ namespace Afterfall.Presentation
             _itemSlot = slot;
             _itemId = itemId;
             GhostItemModel();
-            _gc.Toast($"{verb} the {Names.Common(_gc.Session.Content.Items.NameOf(itemId))}: LMB place · R rotate · RMB/Esc cancel", Severity.Info);
+            _gc.Toast($"{verb} the {Names.Common(_gc.Session.Content.Items.NameOf(itemId))}: [LMB] place · [R] rotate · [RMB] cancel", Severity.Info);
         }
 
         /// <summary>

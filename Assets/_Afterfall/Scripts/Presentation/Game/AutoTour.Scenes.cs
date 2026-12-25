@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
@@ -21,6 +20,7 @@ namespace Afterfall.Presentation
 
         /// <summary>Seconds (times the patience) a focused scene may take before it is failed.</summary>
         private const float SceneBudget = 420f;
+        private float _sceneEnd;
 
         private readonly Dictionary<string, Func<GameController, IEnumerator>> _scenes = new Dictionary<string, Func<GameController, IEnumerator>>(StringComparer.Ordinal);
 
@@ -47,8 +47,6 @@ namespace Afterfall.Presentation
         }
 
         private static string[] RequestedScenes() => ArgumentOf(SceneFlag)?.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
-
-        private void WriteReport() => File.WriteAllText(Path.Combine(_dir, "tour-report.txt"), _report + $"Errors logged: {_errors.Count}\n" + string.Join("\n", _errors));
 
         private IEnumerator RunRequestedScenes(string playerSaves)
         {
@@ -93,7 +91,6 @@ namespace Afterfall.Presentation
                 Line($"— Scene {name} —");
                 yield return Guarded(name, scene(_boot.Game));
                 Time.timeScale = 1f;
-                WriteReport();
             }
             Check(SaveFolderSnapshot() == playerSaves, $"The tour left the player's save folder untouched ({GameBootstrap.SaveDirectory})");
             Finish();
@@ -102,34 +99,12 @@ namespace Afterfall.Presentation
         /// <summary>Steps a scene and everything it waits on, turning an exception or an endless wait into a failed check.</summary>
         private IEnumerator Guarded(string name, IEnumerator scene)
         {
-            var stack = new Stack<IEnumerator>();
-            stack.Push(scene);
-            float end = Time.realtimeSinceStartup + P(SceneBudget);
-            while (stack.Count > 0)
+            _sceneEnd = Time.realtimeSinceStartup + P(SceneBudget);
+            return Stepped(scene, () => Time.realtimeSinceStartup > _sceneEnd ? $"did not finish within {P(SceneBudget):0} s" : null, (steps, wrong) =>
             {
-                if (Time.realtimeSinceStartup > end)
-                {
-                    Line($"FAIL: scene {name} did not finish within {P(SceneBudget):0} s");
-                    yield break;
-                }
-                bool more;
-                try
-                {
-                    more = stack.Peek().MoveNext();
-                }
-                catch (Exception ex)
-                {
-                    Line($"FAIL: scene {name} threw {ex}");
-                    yield break;
-                }
-                if (!more)
-                {
-                    stack.Pop();
-                    continue;
-                }
-                if (stack.Peek().Current is IEnumerator inner) stack.Push(inner);
-                else yield return stack.Peek().Current;
-            }
+                Line($"FAIL: scene {name} {wrong}");
+                return false;
+            });
         }
     }
 }

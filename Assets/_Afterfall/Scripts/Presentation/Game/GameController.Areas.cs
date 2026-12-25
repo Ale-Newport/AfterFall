@@ -23,6 +23,7 @@ namespace Afterfall.Presentation
         partial void InitializeCityEvents();
         partial void InitializeDriving();
         partial void InitializeSound();
+        partial void InitializeRuns();
 
         partial void UpdateCombat();
         partial void UpdateCondition();
@@ -37,6 +38,7 @@ namespace Afterfall.Presentation
         partial void UpdateCityEvents();
         partial void UpdateDriving();
         partial void UpdateSound();
+        partial void UpdateRuns();
 
         partial void CombatKeys();
         partial void SkillsKeys();
@@ -75,6 +77,7 @@ namespace Afterfall.Presentation
             InitializeCityEvents();
             InitializeDriving();
             InitializeSound();
+            InitializeRuns();
         }
 
         private void UpdateAreas()
@@ -92,6 +95,7 @@ namespace Afterfall.Presentation
             UpdateCityEvents();
             UpdateDriving();
             UpdateSound();
+            UpdateRuns();
         }
 
         private void HandleAreaKeys()

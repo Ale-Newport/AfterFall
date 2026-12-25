@@ -120,26 +120,44 @@ namespace Afterfall.Presentation
             setup?.Configure(settings);
             GameSession session = NewGameFactory.Create(Content, seed, settings);
             setup?.Begin(session);
-            _game = GameController.Create(this, session, "save1");
+            Saves.BeginRun(session.World);
+            _game = GameController.Create(this, session, RunSlots.Main(session.World.RunId));
         }
 
         public void LoadGame(string slot)
         {
+            Saves.Finish();
             if (!Saves.Store.Exists(slot))
             {
                 Ui.Toast($"No save named '{slot}'.", Severity.Warning);
                 return;
             }
+            // Say so before the running game is given up for it.
+            if (Saves.Store.Describe(slot).FromNewerVersion)
+            {
+                Ui.Toast(SaveSerializer.NewerVersionText, Severity.Warning);
+                return;
+            }
             EndGame();
             Ui.HideMainMenu();
-            Ui.ShowLoading("Loading " + slot + "…");
+            Ui.ShowLoading("Loading…");
             StartCoroutine(LoadRoutine(slot));
         }
 
         private System.Collections.IEnumerator LoadRoutine(string slot)
         {
             yield return null;
-            LoadResult result = Saves.Load(slot, Content);
+            LoadResult result;
+            try
+            {
+                result = Saves.Load(slot, Content);
+            }
+            catch (System.Exception ex)
+            {
+                // Whatever went wrong, the player is back at the menu and not in front of a loading screen for ever.
+                Debug.LogException(ex);
+                result = new LoadResult { Error = ex.Message };
+            }
             if (!result.Ok)
             {
                 Ui.HideLoading();
@@ -147,7 +165,8 @@ namespace Afterfall.Presentation
                 Ui.Toast("Could not load: " + result.Error, Severity.Danger);
                 yield break;
             }
-            _game = GameController.Create(this, result.Session, slot == SaveService.AutoSlot || slot == SaveService.QuickSlot ? "save1" : slot);
+            Saves.BeginRun(result.Session.World);
+            _game = GameController.Create(this, result.Session, RunSlots.Main(result.Session.World.RunId), result.Header?.PlaytimeSeconds ?? 0);
             foreach (string w in result.Warnings) Ui.Toast(w, Severity.Warning);
         }
 

@@ -90,7 +90,7 @@ namespace Afterfall.Presentation.UI
                 Button b = header.Put(UiKit.Btn(t.ToString(), () => Show(tab), "creative-tab"));
                 _tabButtons[t] = b;
             }
-            header.Add(UiKit.Btn("Close (F6)", () => _ui.CloseWindow(), "btn--small"));
+            header.Add(UiKit.Btn(_ui.App.Input.Hint("Close (F6)"), () => _ui.CloseWindow(), "btn--small", "window-close"));
             header.Add(UiKit.Div("spacer"));
 
             var lockedRow = Root.Put(UiKit.Div("row", "creative-locked"));
@@ -201,7 +201,7 @@ namespace Afterfall.Presentation.UI
             left.Add(UiKit.Text("Creative: free, instant building with every blueprint; the survivor is never harmed. Placement rules still apply.", "muted"));
             left.Add(UiKit.Text("Free flight", "subtitle"));
             var flightRow = left.Put(UiKit.Div("row"));
-            flightRow.Add(UiKit.Btn("Toggle flight (F7)", () =>
+            flightRow.Add(UiKit.Btn(_ui.App.Input.Hint("Toggle flight (F7)"), () =>
             {
                 _ui.CloseWindow();
                 _gc.ToggleFlight();

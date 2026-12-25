@@ -180,6 +180,7 @@ namespace Afterfall.Presentation.UI
         public ItemSlot(int index, string key = null)
         {
             Index = index;
+            focusable = true;
             AddToClassList("slot");
             style.backgroundImage = new StyleBackground(ItemIcons.SlotShade);
             _icon = this.Put(UiKit.Div("slot-icon"));
@@ -198,6 +199,12 @@ namespace Afterfall.Presentation.UI
             RegisterCallback<PointerMoveEvent>(e => UiManager.Current?.ShowTooltip(HoverText, e.position));
             RegisterCallback<PointerLeaveEvent>(e => UiManager.Current?.HideTooltip());
             RegisterCallback<DetachFromPanelEvent>(e => UiManager.Current?.HideTooltip());
+        }
+
+        /// <summary>The same as a click with that mouse button, for the gamepad and the keyboard.</summary>
+        public void Press(int button, bool shift)
+        {
+            using (PointerDownEvent e = PointerDownEvent.GetPooled(new SlotPress(this, button, shift))) Clicked?.Invoke(this, e);
         }
 
         public void Set(ItemStack stack, ItemCatalog catalog)

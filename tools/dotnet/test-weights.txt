@@ -22,12 +22,14 @@
 8 WorldGeneratorTests
 7 BagTests
 7 FarmingTests
+7 SaveCoverageTests
 7 UtilityTests
 6 GatheringTests
 6 LocomotionTests
 6 RadioTests
 6 WearTests
 5 ArchetypeTests
+5 BalanceTests
 5 BreachTests
 5 ItemStateTests
 5 MasonryTests

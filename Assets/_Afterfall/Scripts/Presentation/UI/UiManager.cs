@@ -42,7 +42,7 @@ namespace Afterfall.Presentation.UI
         public VisualElement OverlayLayer => _overlayLayer;
         public bool WindowOpen => _window != null;
         public bool MenuOpen => (_mainMenu != null && _mainMenu.style.display != DisplayStyle.None) || (_loading != null && _loading.style.display != DisplayStyle.None);
-        public bool AnyWindowOpen => WindowOpen || MenuOpen;
+        public bool AnyWindowOpen => WindowOpen || MenuOpen || Asking;
         public IWindow CurrentWindow => _window;
 
         /// <summary>Hides open windows from view without closing them (the scripted tour photographs the world behind one).</summary>
@@ -102,6 +102,7 @@ namespace Afterfall.Presentation.UI
             _loading.Add(UiKit.Text("Preparing the world", "muted"));
             UiKit.Show(_loading, false);
             _menuLayer.Add(_loading);
+            BuildNavigation();
         }
 
         private VisualElement Layer(string name, PickingMode picking)
@@ -149,6 +150,8 @@ namespace Afterfall.Presentation.UI
         {
             get
             {
+                // A on the pad chooses the focused control instead of what is in the middle of the screen.
+                if (UsingPad) return _chosenAt == Time.frameCount || Focused(_scope) != null;
                 if (Mouse.current == null || _doc?.rootVisualElement?.panel == null) return false;
                 Vector2 screen = Mouse.current.position.ReadValue();
                 Vector2 p = RuntimePanelUtils.ScreenToPanel(_doc.rootVisualElement.panel, new Vector2(screen.x, Screen.height - screen.y));
@@ -163,7 +166,7 @@ namespace Afterfall.Presentation.UI
         {
             if (string.IsNullOrEmpty(message)) return;
             var list = (VisualElement)_toastLayer.userData;
-            var t = UiKit.Text(message, "toast", "toast--" + severity);
+            var t = UiKit.Text(App.Input != null ? App.Input.Hint(message) : message, "toast", "toast--" + severity);
             t.pickingMode = PickingMode.Ignore;
             list.Add(t);
             _toasts.Add((t, Time.unscaledTime + (severity == Severity.Danger ? 7f : 4.5f)));
@@ -189,6 +192,7 @@ namespace Afterfall.Presentation.UI
             CloseWindow();
             if (_mainMenu != null) _mainMenu.RemoveFromHierarchy();
             _mainMenu = MenuScreens.MainMenu(this);
+            _menuPage = false;
             _menuLayer.Insert(0, _mainMenu);
         }
 
@@ -204,6 +208,7 @@ namespace Afterfall.Presentation.UI
             if (_mainMenu == null) return;
             _mainMenu.Clear();
             _mainMenu.Add(content);
+            _menuPage = true;
         }
 
         // ------------------------------------------------------------------ game attachment
@@ -246,6 +251,7 @@ namespace Afterfall.Presentation.UI
         public void CloseWindow()
         {
             HideTooltip();
+            DropQuestion();
             if (_window == null) return;
             _window.OnClose();
             _window.Root.RemoveFromHierarchy();
@@ -311,6 +317,7 @@ namespace Afterfall.Presentation.UI
                 _toasts[i].Element.RemoveFromHierarchy();
                 _toasts.RemoveAt(i);
             }
+            UpdateNavigation();
             if (Game == null || Game.Session == null) return;
             _hud?.Refresh();
             _tactical?.Refresh();

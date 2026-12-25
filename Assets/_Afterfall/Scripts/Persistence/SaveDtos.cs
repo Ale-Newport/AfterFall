@@ -25,6 +25,16 @@ namespace Afterfall.Persistence
 
         /// <summary>"Survival", "Creative" or "Survival · developer tools" (empty in older saves).</summary>
         public string Mode { get; set; } = "";
+
+        // The run, for the Load screen; null in saves made before runs existed.
+        public string RunId { get; set; }
+        public string RunName { get; set; }
+
+        /// <summary>Where the survivor was, by the names they knew.</summary>
+        public string Place { get; set; }
+
+        /// <summary>The map being played.</summary>
+        public string World { get; set; }
     }
 
     public sealed class MapMarkerDto
@@ -341,11 +351,19 @@ namespace Afterfall.Persistence
         public float AttackCooldown { get; set; }
         public float ModeTime { get; set; }
         public float IdleTimer { get; set; }
+
+        // The wall or door it is tearing down, and how long it has been held up; left out for one that is not.
+        public long? BreachTarget { get; set; }
+        public float? StallTime { get; set; }
+        public float? LastGoalDistance { get; set; }
     }
 
     public sealed class ColonistDto
     {
         public long Id { get; set; }
+
+        /// <summary>Seconds until a guard strikes again; left out when ready.</summary>
+        public float? GuardCooldown { get; set; }
         public string Name { get; set; } = "";
         public bool Recruited { get; set; }
         public Vec3 Position { get; set; }

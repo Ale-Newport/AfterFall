@@ -159,7 +159,7 @@ namespace Afterfall.Presentation.UI
             if (!id.IsValid || !_gc.Session.World.Structures.TryGetValue(id, out Structure s))
             {
                 _selTitle.text = _gc.Tactical.LinkSource.IsValid ? "Running a cable…" : "Nothing selected";
-                _selStatus.text = _gc.Tactical.LinkSource.IsValid ? "Click the structure to connect to (RMB cancels)." : "Click one of your structures to inspect it and give orders. Unexplored areas stay hidden.";
+                _selStatus.text = _gc.Tactical.LinkSource.IsValid ? _gc.Input.Hint("Click the structure to connect to (RMB cancels).") : "Click one of your structures to inspect it and give orders. Unexplored areas stay hidden.";
                 _selDetail.text = "";
                 if (_builtFor.IsValid)
                 {
@@ -179,7 +179,7 @@ namespace Afterfall.Presentation.UI
             {
                 var remaining = _gc.Session.Construction.RemainingCost(s);
                 detail.Add(remaining.Count == 0 ? "All materials delivered — someone must do the construction work." : "Still needs: " + string.Join(", ", remaining.Select(a => $"{a.Quantity} {_gc.Session.Content.Items.NameOf(a.ItemId)}")));
-                detail.Add("Orders are carried out by people: walk there and hold E to build.");
+                detail.Add(_gc.Input.Hint("Orders are carried out by people: walk there and [Hold E] to build."));
             }
             if (s.Machine != null) detail.Add($"Cycles completed: {s.Machine.CompletedCycles}");
             _selDetail.text = string.Join("\n", detail);

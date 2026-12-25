@@ -211,6 +211,24 @@
 .overlay-label--good { background-color: rgba(40, 90, 40, 0.8); }
 .overlay-label--threat { background-color: rgba(150, 20, 20, 0.9); -unity-font-style: bold; }
 
+/* Runs and their saves */
+.runs { width: 960px; max-height: 860px; }
+.runs-window .runs { width: auto; max-height: none; flex-grow: 1; background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.runs-list { flex-shrink: 1; }
+.run { padding: 8px 10px; margin-bottom: 8px; background-color: rgba(0, 0, 0, 0.28); border-width: 1px; border-color: rgba(120, 110, 84, 0.45); border-radius: 6px; }
+.run-about { flex-shrink: 1; flex-basis: 0; margin-right: 10px; }
+.run-about > .subtitle { margin-top: 0; margin-bottom: 0; }
+.run-save-name { width: 120px; flex-shrink: 0; }
+.run-save > .grow { flex-shrink: 1; flex-basis: 0; }
+.run-past { padding: 8px 6px; }
+.run-past-name { -unity-font-style: bold; color: rgb(214, 170, 150); }
+.death-row { margin-top: 18px; }
+.hud-saving { position: absolute; right: 22px; bottom: 294px; font-size: 14px; color: rgb(200, 194, 172); -unity-font-style: italic; }
+
+.question { background-color: rgba(6, 7, 6, 0.72); align-items: center; justify-content: center; }
+.question-box { width: 620px; padding: 18px; background-color: rgba(20, 22, 20, 0.99); }
+.question-row { justify-content: flex-end; margin-top: 14px; }
+
 .death { background-color: rgba(30, 0, 0, 0.7); align-items: center; justify-content: center; }
 .death-title { font-size: 64px; -unity-font-style: bold; color: rgb(220, 70, 60); }
 .loading { background-color: rgb(12, 13, 12); align-items: center; justify-content: center; }
@@ -283,3 +301,11 @@
     position: absolute; left: 20%; right: 20%; bottom: 132px; -unity-text-align: middle-center; font-size: 16px;
     background-color: rgba(18, 20, 18, 0.82); border-radius: 5px; padding: 4px 10px; color: rgb(236, 228, 204);
 }
+
+/* ---- without a mouse ---- */
+.focus-ring { position: absolute; border-width: 3px; border-color: rgb(255, 214, 110); border-radius: 6px; }
+.pad-help { position: absolute; left: 25%; right: 25%; bottom: 6px; -unity-text-align: middle-center; font-size: 15px; background-color: rgba(0, 0, 0, 0.7); border-radius: 6px; padding: 4px 10px; color: rgb(240, 226, 180); }
+.map-cross { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin-left: -11px; margin-top: -11px; border-width: 2px; border-color: rgb(255, 214, 110); border-radius: 11px; background-color: rgba(0, 0, 0, 0.25); }
+.binding-cell { width: 240px; flex-shrink: 0; justify-content: flex-end; }
+.binding-key { min-width: 90px; }
+.binding-key--clash { border-color: rgb(240, 150, 60); color: rgb(250, 190, 110); }

@@ -10,6 +10,9 @@ namespace Afterfall.Services
     public sealed class LoadResult
     {
         public GameSession Session { get; set; }
+
+        /// <summary>What the save says of itself (null when it could not be read).</summary>
+        public SaveHeader Header { get; set; }
         public bool RecoveredFromBackup { get; set; }
         public List<string> Warnings { get; } = new List<string>();
         public string Error { get; set; } = "";
@@ -17,8 +20,9 @@ namespace Afterfall.Services
     }
 
     /// <summary>Save/load orchestration with backup recovery.</summary>
-    public sealed class SaveService
+    public sealed partial class SaveService
     {
+        // Ask for these when saving a run: each run has its own (see SlotFor).
         public const string QuickSlot = "quicksave";
         public const string AutoSlot = "autosave";
 
@@ -31,28 +35,37 @@ namespace Afterfall.Services
 
         public SaveFileStore Store => _store;
 
+        /// <summary>Saves and waits until the file is on the disk.</summary>
         public bool Save(GameSession session, string slot, double playtimeSeconds, out string message)
         {
+            Finish();
+            if (session.GameOver)
+            {
+                message = "This run is over: it cannot be saved.";
+                return false;
+            }
             try
             {
+                slot = SlotFor(session, slot);
                 session.World.Metrics.Saves++;
                 string text = SaveSerializer.Serialize(session.World, slot, playtimeSeconds);
                 _store.Write(slot, text);
-                message = $"Game saved ({slot}).";
-                session.Events.Publish(new SaveCompleted(slot, true, message));
+                message = Tell(session, slot, null);
                 return true;
             }
             catch (Exception ex)
             {
-                message = "Save failed: " + ex.Message;
-                session.Events.Publish(new SaveCompleted(slot, false, message));
-                session.Events.Publish(new Notification(message, Severity.Danger));
+                message = Tell(session, slot, ex);
                 return false;
             }
         }
 
+        private static string Saved(string slot) => RunSlots.RunOf(slot).Length == 0 ? $"Game saved ({slot})."
+            : slot == RunSlots.Main(RunSlots.RunOf(slot)) ? "Game saved." : $"Game saved ({RunSlots.Label(slot).ToLowerInvariant()}).";
+
         public LoadResult Load(string slot, ContentDatabase content)
         {
+            Finish();
             var result = new LoadResult();
             if (!_store.Exists(slot))
             {
@@ -61,9 +74,12 @@ namespace Afterfall.Services
             }
             try
             {
-                WorldState world = SaveSerializer.Deserialize(_store.ReadMain(slot), content, result.Warnings);
-                WorldSeeding.EnsureAll(world, content);
-                result.Session = new GameSession(content, world);
+                Open(_store.ReadMain(slot), content, result);
+                return result;
+            }
+            catch (SaveCorruptException ex) when (ex.NewerVersion)
+            {
+                result.Error = ex.Message;
                 return result;
             }
             catch (Exception ex) when (!(ex is OutOfMemoryException))
@@ -76,9 +92,8 @@ namespace Afterfall.Services
                 }
                 try
                 {
-                    WorldState world = SaveSerializer.Deserialize(backup, content, result.Warnings);
-                    WorldSeeding.EnsureAll(world, content);
-                    result.Session = new GameSession(content, world);
+                    Open(backup, content, result);
+                    if (!result.Ok) return result;
                     result.RecoveredFromBackup = true;
                     result.Warnings.Add("Main save was damaged (" + ex.Message + "); loaded the previous backup.");
                     return result;
@@ -89,6 +104,19 @@ namespace Afterfall.Services
                     return result;
                 }
             }
+        }
+
+        private void Open(string text, ContentDatabase content, LoadResult result)
+        {
+            WorldState world = SaveSerializer.Deserialize(text, content, result.Warnings, out SaveHeader header);
+            if (_store.HasEnded(world.RunId))
+            {
+                result.Error = "That run ended in death.";
+                return;
+            }
+            WorldSeeding.EnsureAll(world, content);
+            result.Header = header;
+            result.Session = new GameSession(content, world);
         }
     }
 }

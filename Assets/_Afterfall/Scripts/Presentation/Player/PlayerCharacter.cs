@@ -115,6 +115,9 @@ namespace Afterfall.Presentation
         /// <summary>True while the survivor stands on something (the character controller's ground contact).</summary>
         public bool IsGrounded => _cc != null && _cc.isGrounded;
 
+        /// <summary>Where the survivor last stood on something (null before the first step).</summary>
+        public Afterfall.Core.Vec3? LastFooting { get; private set; }
+
         public void Teleport(Vector3 position)
         {
             LetGo();
@@ -360,6 +363,7 @@ namespace Afterfall.Presentation
         {
             if (_gc?.Session == null || Flight.Active) return;
             float dt = Time.deltaTime;
+            if (dt <= 0f) return; // the pause menu: hold the pose and the place
             if (Rig != null) EndStaleAction();
             if (_searchAt > 0f && Time.time >= _searchAt && Rig != null)
             {
@@ -391,10 +395,11 @@ namespace Afterfall.Presentation
             {
                 GameInput input = _gc.Input;
                 move = input.Move.ReadValue<Vector2>();
-                wantSprint = input.Sprint.IsPressed();
+                wantSprint = input.Sprinting;
                 jump = input.Jump.WasPressedThisFrame();
                 if (input.Crouch.WasPressedThisFrame()) ToggleCrouch();
-                if (input.Walk.WasPressedThisFrame()) _walkToggle = !_walkToggle;
+                if (input.UsingPad) _walkToggle = !wantSprint && input.StrollsWith(ref move);
+                else if (input.Walk.WasPressedThisFrame()) _walkToggle = !_walkToggle;
                 // Holding the right button (when not placing) keeps the body facing the view: side steps and backpedalling.
                 _aiming = input.Secondary.IsPressed() && !_gc.Build.IsPlacing;
             }
@@ -467,7 +472,8 @@ namespace Afterfall.Presentation
             if (!dead && !_crouching) HoldRail(dt);
             Rig.Animate(HorizontalSpeed, _crouching, _cc.isGrounded, dt);
 
-            if (transform.position.y < -50f) Teleport(_gc.Session.Player.WorldSpawn.ToUnity() + Vector3.up);
+            if (_cc.isGrounded) LastFooting = transform.position.ToSim();
+            else if (transform.position.y < -50f) _gc.RecoverFall();
 
             _gc.Session.ReportPlayerTransform(transform.position.ToSim(), _yaw, new PlayerActivity
             {

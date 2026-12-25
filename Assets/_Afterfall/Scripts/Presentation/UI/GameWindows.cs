@@ -31,7 +31,7 @@ namespace Afterfall.Presentation.UI
             var header = Root.Put(UiKit.Div("row"));
             header.Add(UiKit.Text(title, "title"));
             header.Add(UiKit.Div("spacer"));
-            header.Add(UiKit.Btn("Close (Esc)", () => Ui.CloseWindow(), "btn--small"));
+            header.Add(UiKit.Btn(ui.App.Input.Hint("Close (Esc)"), () => Ui.CloseWindow(), "btn--small", "window-close"));
         }
 
         public VisualElement Root { get; }
@@ -726,7 +726,7 @@ namespace Afterfall.Presentation.UI
                     if (d.Tool.Can(a)) roles.Add(ToolActions.Noun(a));
                 if (roles.Count > 0) lines.Add("Works as " + string.Join(", ", roles) + " in crafting");
             }
-            string outdoors = OutdoorsLine(d, items);
+            string outdoors = Gc.Input.Hint(OutdoorsLine(d, items));
             if (outdoors.Length > 0) lines.Add(outdoors);
             string firstAid = WoundRules.Explain(d);
             if (firstAid.Length > 0) lines.Add(firstAid);
@@ -1227,7 +1227,7 @@ namespace Afterfall.Presentation.UI
 
         public BuildMenuWindow(UiManager ui, GameController gc) : base(ui, gc, "Construction")
         {
-            Root.Add(UiKit.Text("Pick a blueprint. Blueprints can be placed without materials; deliver materials and hold E to build. Unlock more by discovering knowledge and building infrastructure.", "muted"));
+            Root.Add(UiKit.Text(gc.Input.Hint("Pick a blueprint. Blueprints can be placed without materials; deliver materials and hold E to build. Unlock more by discovering knowledge and building infrastructure."), "muted"));
             var tabs = Root.Put(UiKit.Div("row"));
             tabs.Add(UiKit.Btn("All", () => { _filter = null; Rebuild(); }, "btn--small"));
             foreach (BuildingCategory c in new[] { BuildingCategory.Structure, BuildingCategory.Storage, BuildingCategory.Crafting, BuildingCategory.Industry, BuildingCategory.Power, BuildingCategory.Lighting, BuildingCategory.Defense, BuildingCategory.Furniture, BuildingCategory.Farming })
@@ -1288,7 +1288,7 @@ namespace Afterfall.Presentation.UI
 
         public override void Refresh()
         {
-            _info.text = "Tip: in the strategic view (Tab) you can plan blueprints anywhere you have explored.";
+            _info.text = Gc.Input.Hint("Tip: in the strategic view (Tab) you can plan blueprints anywhere you have explored.");
         }
     }
 }

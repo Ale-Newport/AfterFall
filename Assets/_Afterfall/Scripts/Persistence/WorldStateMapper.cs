@@ -71,7 +71,9 @@ namespace Afterfall.Persistence
                 {
                     Id = z.Id.Value, Archetype = z.Archetype, Position = z.Position, Yaw = z.Yaw, Health = z.Health, Mode = z.Mode,
                     Home = z.Home, MoveTarget = z.MoveTarget, LastKnownTarget = z.LastKnownTarget, TimeSinceSeen = z.TimeSinceSeen, DeadTime = z.DeadTime,
-                    AttackCooldown = z.AttackCooldown, ModeTime = z.ModeTime, IdleTimer = z.IdleTimer
+                    AttackCooldown = z.AttackCooldown, ModeTime = z.ModeTime, IdleTimer = z.IdleTimer,
+                    BreachTarget = z.BreachTarget.IsValid ? z.BreachTarget.Value : (long?)null, StallTime = z.StallTime > 0f ? z.StallTime : (float?)null,
+                    LastGoalDistance = z.LastGoalDistance >= 0f ? z.LastGoalDistance : (float?)null
                 });
             }
             foreach (ColonistState c in Sorted(w.Colonists))
@@ -82,7 +84,8 @@ namespace Afterfall.Persistence
                     CurrentJob = c.CurrentJob.Value, Activity = c.Activity.ToString(), Status = c.Status, HomeBed = c.HomeBed.Value,
                     MoveTarget = c.MoveTarget, HasMoveTarget = c.HasMoveTarget, Morale = c.Morale, NextAssignAt = c.NextAssignAt, RecentFailures = new List<string>(c.RecentFailures),
                     Striking = c.Striking, SeedKey = c.SeedKey, WantsItem = c.WantsItem, WantsCount = c.WantsCount, Story = c.Story,
-                    Anchor = c.Anchor, Anchored = c.Anchored, MiserableHours = c.MiserableHours, Leaving = c.Leaving, HeardOnRadio = c.HeardOnRadio
+                    Anchor = c.Anchor, Anchored = c.Anchored, MiserableHours = c.MiserableHours, Leaving = c.Leaving, HeardOnRadio = c.HeardOnRadio,
+                    GuardCooldown = c.GuardCooldown > 0f ? c.GuardCooldown : (float?)null
                 };
                 foreach (MoraleMemory m in c.MoraleMemories) cd.MoraleMemories.Add(new MoraleMemoryDto { Reason = m.Reason, Amount = m.Amount, Until = m.Until });
                 foreach (KeyValuePair<JobType, float> kv in c.Skills) cd.Skills[kv.Key.ToString()] = kv.Value;
@@ -469,7 +472,8 @@ namespace Afterfall.Persistence
                 {
                     Id = new EntityId(zd.Id), Archetype = zd.Archetype, Position = zd.Position, Yaw = zd.Yaw, Health = zd.Health, Mode = zd.Mode,
                     Home = zd.Home, MoveTarget = zd.MoveTarget, LastKnownTarget = zd.LastKnownTarget, TimeSinceSeen = zd.TimeSinceSeen, DeadTime = zd.DeadTime,
-                    AttackCooldown = zd.AttackCooldown, ModeTime = zd.ModeTime, IdleTimer = zd.IdleTimer
+                    AttackCooldown = zd.AttackCooldown, ModeTime = zd.ModeTime, IdleTimer = zd.IdleTimer,
+                    BreachTarget = new EntityId(zd.BreachTarget ?? 0), StallTime = zd.StallTime ?? 0f, LastGoalDistance = zd.LastGoalDistance ?? -1f
                 };
                 w.Zombies[z.Id] = z;
                 w.Ids.EnsureAbove(z.Id);
@@ -484,7 +488,8 @@ namespace Afterfall.Persistence
                     Activity = Enum.TryParse(cd.Activity, out ColonistActivity act) ? act : ColonistActivity.Idle, Status = cd.Status ?? "",
                     HomeBed = new EntityId(cd.HomeBed), MoveTarget = cd.MoveTarget, HasMoveTarget = cd.HasMoveTarget, Morale = cd.Morale, NextAssignAt = cd.NextAssignAt,
                     Striking = cd.Striking, SeedKey = cd.SeedKey ?? "", WantsItem = cd.WantsItem ?? "", WantsCount = cd.WantsCount, Story = cd.Story ?? "",
-                    Anchor = cd.Anchor, Anchored = cd.Anchored, MiserableHours = cd.MiserableHours, Leaving = cd.Leaving, HeardOnRadio = cd.HeardOnRadio
+                    Anchor = cd.Anchor, Anchored = cd.Anchored, MiserableHours = cd.MiserableHours, Leaving = cd.Leaving, HeardOnRadio = cd.HeardOnRadio,
+                    GuardCooldown = cd.GuardCooldown ?? 0f
                 };
                 foreach (MoraleMemoryDto m in cd.MoraleMemories ?? new List<MoraleMemoryDto>())
                     c.MoraleMemories.Add(new MoraleMemory { Reason = m.Reason ?? "", Amount = m.Amount, Until = m.Until });

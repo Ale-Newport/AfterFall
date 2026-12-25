@@ -88,12 +88,14 @@ namespace Afterfall.Presentation
         private void OnLog(string message, string stack, LogType type)
         {
             if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
+            {
                 _errors.Add($"{type}: {message}\n{stack}");
+                Append($"{type}: {message}");
+            }
         }
 
-        private IEnumerator Start()
+        private IEnumerator Tour()
         {
-            Directory.CreateDirectory(_dir);
             string playerSaves = SaveFolderSnapshot();
             Line($"AFTERFALL tour {DateTime.Now:yyyy-MM-dd HH:mm:ss}, Unity {Application.unityVersion}, {SystemInfo.graphicsDeviceName} ({SystemInfo.graphicsDeviceType}), {Screen.width}x{Screen.height}");
             yield return Seconds(2f);
@@ -1389,6 +1391,7 @@ namespace Afterfall.Presentation
             OpResult respawned = s.Respawn();
             if (respawned.Ok) gc.OnRespawned();
             Check(respawned.Ok, "Respawn: " + respawned.Message);
+            for (float until = Time.realtimeSinceStartup + P(60f); gc.Respawning && Time.realtimeSinceStartup < until;) yield return null;
             yield return Seconds(1.5f);
             if (drop == null) yield break;
             Vector3 dropAt = drop.Position.ToUnity();
@@ -1677,13 +1680,16 @@ namespace Afterfall.Presentation
         {
             Debug.Log("[Tour] " + text);
             _report.AppendLine(text);
+            _spokeAt = Time.realtimeSinceStartup;
+            Append(text);
         }
 
         private void Finish()
         {
+            _finished = true;
             Line($"Errors logged: {_errors.Count}");
             foreach (string e in _errors) _report.AppendLine(e);
-            File.WriteAllText(Path.Combine(_dir, "tour-report.txt"), _report.ToString());
+            File.WriteAllText(ReportPath, _report.ToString());
             _boot.Quit();
         }
     }

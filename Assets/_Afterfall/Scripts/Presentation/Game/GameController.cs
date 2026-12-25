@@ -71,23 +71,25 @@ namespace Afterfall.Presentation
         public Afterfall.Presentation.UI.MapTextures Maps { get; private set; }
         public bool Running { get; private set; }
         public bool NavReady { get; private set; }
-        public string CurrentSlot { get; set; } = "save1";
+        /// <summary>The slot "Save game" writes: the run's own.</summary>
+        public string CurrentSlot { get; private set; } = "";
         public double Playtime { get; private set; }
         public string CurrentPrompt { get; private set; }
 
         public bool IsDead => Session.Player.Vitals.IsDead;
         public bool GameplayInputActive => Running && !Ui.AnyWindowOpen && !CameraRig.TacticalActive && !IsDead;
         public bool LookInputActive => GameplayInputActive;
-        public bool TacticalInputActive => Running && CameraRig.TacticalActive && !Ui.AnyWindowOpen;
+        public bool TacticalInputActive => Running && CameraRig.TacticalActive && !Ui.AnyWindowOpen && !Ui.Typing;
         public bool PlacementInputActive => Running && Build.IsPlacing && !Ui.AnyWindowOpen && !IsDead;
 
-        public static GameController Create(GameBootstrap app, GameSession session, string slot)
+        public static GameController Create(GameBootstrap app, GameSession session, string slot, double playtime = 0)
         {
             var go = new GameObject("Game");
             var gc = go.AddComponent<GameController>();
             gc.App = app;
             gc.Session = session;
             gc.CurrentSlot = slot;
+            gc.Playtime = playtime;
             gc.StartCoroutine(gc.BuildWorld());
             return gc;
         }
@@ -392,7 +394,7 @@ namespace Afterfall.Presentation
                 Player.Rig.Flash();
             }));
             _subscriptions.Add(bus.Subscribe<ZombieKilled>(_ => Toast("Infected killed.", Severity.Success)));
-            _subscriptions.Add(bus.Subscribe<SaveCompleted>(s => Toast(s.Message, s.Success ? Severity.Success : Severity.Danger)));
+            _subscriptions.Add(bus.Subscribe<SaveCompleted>(OnSaved));
             bus.HandlerFailed += (e, ex) => Debug.LogException(ex);
         }
 
@@ -415,6 +417,8 @@ namespace Afterfall.Presentation
             if (_stopping) return;
             _stopping = true;
             Running = false;
+            FreezeTime(false);
+            App.Saves.Finish();
             // Loading, trips and the streaming components can queue work even while Running is
             // false. Stop the producers first, including during a partial load or script reload.
             StopAllCoroutines();
@@ -458,9 +462,10 @@ namespace Afterfall.Presentation
         {
             if (!Running) return;
             if (_scenery.Count != 0) _scenery.RemoveAll(t => t.IsCompletedSuccessfully);
-            if (!Travelling) HandleGlobalInput();
+            if (!Travelling && !Respawning) HandleGlobalInput();
             UpdateInputMaps();
-            Session.Paused = IsPausingWindow(Ui.CurrentWindow) || Ui.MenuOpen;
+            Session.Paused = IsPausingWindow(Ui.CurrentWindow) || Ui.MenuOpen || Ui.Asking;
+            FreezeTime(Session.Paused);
             if (!Session.Paused)
             {
                 Session.Update(Time.deltaTime);
@@ -484,7 +489,7 @@ namespace Afterfall.Presentation
                 if (_autosave <= 0f)
                 {
                     _autosave = AutosaveInterval;
-                    App.Saves.Save(Session, SaveService.AutoSlot, Playtime, out _);
+                    SaveInBackground(SaveService.AutoSlot);
                 }
             }
         }
@@ -492,14 +497,23 @@ namespace Afterfall.Presentation
         private void HandleGlobalInput()
         {
             GameInput i = Input;
-            if (i.Pause.WasPressedThisFrame())
+            if (i.Listening) return;
+            // Words typed into a field are not commands; Esc leaves the field first.
+            if (Ui.Typing)
             {
-                if (Build.IsPlacing) Build.Cancel();
+                if (i.Pause.WasPressedThisFrame()) Ui.StopTyping();
+                return;
+            }
+            if (i.Back.WasPressedThisFrame()) StepBack();
+            if (i.Pause.WasPressedThisFrame() && !Ui.ListOpen)
+            {
+                if (Ui.Asking) Ui.CancelQuestion();
+                else if (Build.IsPlacing) Build.Cancel();
                 else if (Ui.WindowOpen) Ui.CloseWindow();
                 else if (CameraRig.TacticalActive) SetTactical(false);
                 else if (!IsDead) Ui.OpenPause();
             }
-            if (IsDead) return;
+            if (IsDead || Ui.Asking) return;
             bool menuWindow = IsPausingWindow(Ui.CurrentWindow);
             if (i.Inventory.WasPressedThisFrame() && !menuWindow) Ui.ToggleInventory();
             if (i.Build.WasPressedThisFrame() && !menuWindow)
@@ -514,8 +528,8 @@ namespace Afterfall.Presentation
                 else if (Player.Climbing) ToastThrottled("Get off the ladder to use the strategic view.", Severity.Warning);
                 else SetTactical(!CameraRig.TacticalActive);
             }
-            if (i.QuickSave.WasPressedThisFrame()) Save(SaveService.QuickSlot);
-            if (i.QuickLoad.WasPressedThisFrame()) App.LoadGame(SaveService.QuickSlot);
+            if (i.QuickSave.WasPressedThisFrame()) SaveInBackground(SaveService.QuickSlot);
+            if (i.QuickLoad.WasPressedThisFrame()) QuickLoad();
             if (i.DebugOverlay.WasPressedThisFrame())
             {
                 Settings.ShowFps = !Settings.ShowFps;
@@ -537,6 +551,7 @@ namespace Afterfall.Presentation
             if (!GameplayInputActive) return;
             for (int h = 0; h < i.Hotbar.Length; h++)
                 if (i.Hotbar[h].WasPressedThisFrame()) Session.SelectHotbar(h);
+            if (i.HotbarStep != 0 && Player.Vehicle == null) Session.SelectHotbar((Session.Player.SelectedHotbar + i.HotbarStep + i.Hotbar.Length) % i.Hotbar.Length);
             if (i.Drop.WasPressedThisFrame())
             {
                 OpResult r = Session.DropFromSlot(Session.Player.SelectedHotbar, 1);
@@ -546,7 +561,8 @@ namespace Afterfall.Presentation
 
         private void UpdateInputMaps()
         {
-            Input.SetMode(GameplayInputActive || PlacementInputActive, TacticalInputActive);
+            // Never both: the same keys move the survivor and the strategic camera, and only one of them would get each press.
+            Input.SetMode(GameplayInputActive, TacticalInputActive);
         }
 
         private void UpdateCursor()
@@ -554,7 +570,8 @@ namespace Afterfall.Presentation
             bool free = Ui.AnyWindowOpen || CameraRig.TacticalActive || IsDead;
             CursorLockMode mode = free ? CursorLockMode.None : CursorLockMode.Locked;
             if (Cursor.lockState != mode) Cursor.lockState = mode;
-            if (Cursor.visible != free) Cursor.visible = free;
+            bool shown = free && !Input.UsingPad;
+            if (Cursor.visible != shown) Cursor.visible = shown;
         }
 
         private static bool IsPausingWindow(IWindow w) => w is PauseWindow || w is SettingsWindow || w is HelpWindow || w is LoadWindow;
@@ -1032,11 +1049,8 @@ namespace Afterfall.Presentation
             Toast(message, severity);
         }
 
-        public void Save(string slot)
-        {
-            CurrentSlot = slot;
-            App.Saves.Save(Session, slot, Playtime, out _);
-        }
+        /// <summary>Saves to a slot; false when the file could not be written (the player has been told why).</summary>
+        public bool Save(string slot) => App.Saves.Save(Session, slot, Playtime, out _);
 
         // ------------------------------------------------------------------ creative: flight and teleport
 
@@ -1287,13 +1301,14 @@ namespace Afterfall.Presentation
             _target = null;
             if (!GameplayInputActive)
             {
+                // Looking into the trunk or the map: the car rolls on, and is held once it stands.
                 v.Throttle = 0f;
                 v.Steer = 0f;
-                v.Handbrake = true;
+                v.Handbrake = v.Speed < 0.5f;
                 return;
             }
             GameInput i = Input;
-            Vector2 move = i.Move.ReadValue<Vector2>();
+            Vector2 move = i.Drive();
             v.Throttle = move.y;
             v.Steer = move.x;
             v.Handbrake = i.Jump.IsPressed();
@@ -1339,7 +1354,7 @@ namespace Afterfall.Presentation
                 else
                 {
                     _hotwire += Time.deltaTime;
-                    CurrentPrompt = $"Hotwiring under the dashboard… {Mathf.Clamp01(_hotwire / v.Def.HotwireSeconds) * 100f:0}% (keep holding F; about {chance * 100f:0}% to work)";
+                    CurrentPrompt = $"Hotwiring under the dashboard… {Mathf.Clamp01(_hotwire / v.Def.HotwireSeconds) * 100f:0}% (keep holding [F]; about {chance * 100f:0}% to work)";
                     if (_hotwire >= v.Def.HotwireSeconds)
                     {
                         _hotwire = -1f;
@@ -1380,11 +1395,6 @@ namespace Afterfall.Presentation
             }
             spot = t.position;
             return false;
-        }
-
-        public void OnRespawned()
-        {
-            Player.Teleport(Session.Player.Position.ToUnity() + Vector3.up * 0.2f);
         }
     }
 }

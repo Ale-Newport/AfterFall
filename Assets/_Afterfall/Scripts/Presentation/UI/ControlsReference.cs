@@ -11,17 +11,41 @@ namespace Afterfall.Presentation.UI
     /// </summary>
     public static class ControlsReference
     {
-        /// <summary>One row: function, the keys (live), how to use it, and "Creative / dev" when it needs them.</summary>
+        /// <summary>One row: function, the keys and the buttons of the gamepad (live), how to use it, and "Creative / dev" when it needs them.</summary>
         public struct Row
         {
-            public string Function, Keys, How;
+            public string Function, Keys, Pad, How;
             public bool NeedsTools;
         }
 
-        private static string K(InputAction a, int index = 0) => a == null ? "?" : GameInput.Display(a, index);
+        /// <summary>What an action is bound to on the keyboard and mouse and on the gamepad. Text added to it goes to both.</summary>
+        public struct Keys
+        {
+            public string Board, Pad;
+
+            public Keys(string board, string pad)
+            {
+                Board = board;
+                Pad = pad;
+            }
+
+            public static implicit operator Keys(string board) => new Keys(board, "");
+
+            public static Keys operator +(Keys keys, string more) => new Keys(keys.Board + more, string.IsNullOrEmpty(keys.Pad) ? keys.Pad : keys.Pad + more);
+
+            public override string ToString() => Board;
+        }
+
+        private static Keys K(InputAction a, int index = 0) => a == null ? new Keys("?", "") : new Keys(GameInput.Display(a, index), GameInput.PadName(a) ?? "");
+
+        private static Keys Pair(InputAction a, InputAction b)
+        {
+            Keys x = K(a), y = K(b);
+            return new Keys($"{x.Board} / {y.Board}", x.Pad.Length > 0 && y.Pad.Length > 0 ? $"{x.Pad} / {y.Pad}" : x.Pad + y.Pad);
+        }
 
         /// <summary>The keys of a 2D composite (W A S D), in the order forward, left, back, right.</summary>
-        private static string Composite(InputAction a)
+        private static Keys Composite(InputAction a)
         {
             var parts = new string[4];
             for (int i = 0; i < a.bindings.Count && i < 5; i++)
@@ -37,26 +61,29 @@ namespace Afterfall.Presentation.UI
                     case "right": parts[3] = k; break;
                 }
             }
-            return string.Join(" ", parts);
+            return new Keys(string.Join(" ", parts), GameInput.PadName(a) ?? "");
         }
 
-        private static string Both(InputAction a) => a.bindings.Count > 1 ? $"{K(a, 0)} or {K(a, 1)}" : K(a, 0);
+        private static Keys Both(InputAction a) => a.bindings.Count > 1 ? new Keys($"{K(a, 0)} or {K(a, 1)}", GameInput.PadName(a) ?? "") : K(a);
 
-        private static Row R(string function, string keys, string how, bool tools = false) => new Row { Function = function, Keys = keys, How = how, NeedsTools = tools };
+        private static Row R(string function, Keys keys, string how, bool tools = false) =>
+            new Row { Function = function, Keys = keys.Board, Pad = keys.Pad, How = how, NeedsTools = tools };
 
         public static List<(string Section, List<Row> Rows)> Sections(GameInput i)
         {
             var foot = new List<Row>
             {
                 R("Move", Composite(i.Move), "Camera-relative; on a ladder forward climbs and back climbs down"),
-                R("Sprint", K(i.Sprint) + " (hold)", "Uses stamina; loud"),
-                R("Walk", K(i.Walk) + " (toggle)", "Slow pace; footsteps carry half as far"),
+                R("Look", new Keys("Mouse", "right stick"), "Sensitivity in Settings"),
+                R("Camera distance", new Keys("Mouse wheel", GameInput.PadShiftName(i.Build) + " (hold) + right stick"), ""),
+                R("Sprint", new Keys(K(i.Sprint).Board + " (hold)", K(i.Sprint).Pad + " (until the stick is let go)"), "Uses stamina; loud"),
+                R("Walk", new Keys(K(i.Walk).Board + " (toggle)", "left stick, a little"), "Slow pace; footsteps carry half as far"),
                 R("Crouch", Both(i.Crouch) + " (toggle)", "Silent footsteps; stands only with room above"),
                 R("Jump", K(i.Jump), "Uses stamina"),
                 R("Interact", K(i.Interact), "Pick up, open, search, get on a ladder; hold on a blueprint to build, on a burnt-out wreck to salvage"),
                 R("Attack / harvest / throw / shoot", K(i.Primary), "With the held tool or weapon; a held stone is thrown, a loaded firearm fires where you aim (loud)"),
                 R("Aim (strafe)", K(i.Secondary) + " (hold)", "Face the view while moving: side steps and backpedalling; cancels placement"),
-                R("Hotbar", "1 – 8", "Equip the slot"),
+                R("Hotbar", new Keys("1 – 8", $"{GameInput.PadName(i.HotbarPrevious)} / {GameInput.PadName(i.HotbarNext)}"), "Equip the slot"),
                 R("Drop held item", K(i.Drop), ""),
                 R("Demolish / smash window", K(i.Deconstruct) + " (hold)", "Your structures; at a locked vehicle, a window (loud)"),
                 R("Rotate blueprint / vehicle window / reload", K(i.Rotate), "While placing / at a vehicle / holding a firearm (also clears a jam)"),
@@ -67,7 +94,7 @@ namespace Afterfall.Presentation.UI
                 R("Use the part you aim at", K(i.Interact), "Door: open (key if locked); open driver door or seat: get in; passenger door: glovebox; trunk, bed, rack, hood: open and look in; filler: pour a jerrycan"),
                 R("Second action on a part", K(i.Engine), "Close a door or the trunk, raise a tailgate, siphon into a jerrycan"),
                 R("Stop fuel flowing", K(i.Interact), "While pumping, pouring or siphoning"),
-                R("Drive / brake, reverse / steer", Composite(i.Move), ""),
+                R("Drive / brake, reverse / steer", new Keys(Composite(i.Move).Board, $"{GameInput.PadName(i.Throttle)} / {GameInput.PadName(i.Brake)} / {GameInput.PadName(i.Move)}"), ""),
                 R("Handbrake", K(i.Jump), ""),
                 R("Engine on / off (hold: hotwire)", K(i.Engine), "Hotwiring needs a screwdriver and copper wire"),
                 R("Lights", K(i.Lights), "Automatic → on → off"),
@@ -75,14 +102,18 @@ namespace Afterfall.Presentation.UI
             };
             var views = new List<Row>
             {
-                R("Pause menu", K(i.Pause), "Also closes windows"),
+                R("Pause menu", K(i.Pause), "The key also closes windows"),
+                R("Back", new Keys(K(i.Pause).Board, GameInput.PadName(i.Back)), "Out of a question, a window or the strategic view"),
+                R("Move between controls", new Keys("Arrow keys, Enter", $"left stick or D-pad, {GameInput.PadName(i.WindowPick)}"), "In any window or menu; the right stick scrolls"),
+                R("Use or equip / split a stack", new Keys("Right click / Shift + click", $"{GameInput.PadName(i.WindowUse)} / {GameInput.PadName(i.WindowSplit)}"), "On a slot of the backpack"),
                 R("Help and controls", K(i.Help), ""),
                 R("Backpack and crafting", K(i.Inventory), ""),
                 R("Construction menu", K(i.Build), ""),
-                R("Strategic view", K(i.ToggleTactical), $"{Composite(i.TacPan)} pan, {K(i.TacRotate, 1)}/{K(i.TacRotate, 2)} rotate, wheel zoom, {K(i.TacSelect)} select, {K(i.TacCommand)} command"),
-                R("World map", K(i.WorldMap), "Left click waypoint, right click marker, drag, wheel zoom"),
-                R("Minimap zoom", $"{K(i.MinimapZoomIn)} / {K(i.MinimapZoomOut)}", ""),
-                R("Quick save / load", $"{K(i.QuickSave)} / {K(i.QuickLoad)}", ""),
+                R("Strategic view", K(i.ToggleTactical), $"{Composite(i.TacPan)} pan, {K(i.TacRotate, 1)}/{K(i.TacRotate, 2)} rotate, wheel zoom, {K(i.TacSelect)} select, {K(i.TacCommand)} cancel. Gamepad: left stick pan, right stick turn, triggers zoom, {GameInput.PadName(i.TacSelect)} select what is in the middle, D-pad the panel"),
+                R("World map", K(i.WorldMap), $"Left click waypoint, right click marker, drag, wheel zoom. Gamepad: stick moves, triggers zoom, {GameInput.PadName(i.WindowPick)} waypoint, {GameInput.PadName(i.WindowUse)} marker, D-pad the buttons"),
+                R("Minimap zoom", Pair(i.MinimapZoomIn, i.MinimapZoomOut), ""),
+                R("Quick save", K(i.QuickSave), ""),
+                R("Quick load", K(i.QuickLoad), "With the gamepad: Load game in the pause menu"),
                 R("Diagnostics overlay", K(i.DebugOverlay), "Sections chosen in F6 → Debug")
             };
             var creative = new List<Row>
@@ -94,7 +125,7 @@ namespace Afterfall.Presentation.UI
                 R("Teleport, bookmarks", K(i.CreativePanel) + " → World", "Coordinates, places, waypoint, bookmarks; Back", true),
                 R("Time and weather", K(i.CreativePanel) + " → World", "Dawn, noon, dusk, night; clear, overcast, rain, storm, natural", true),
                 R("Spawn / clear infected", K(i.CreativePanel) + " → Debug", "Wanderer or Runner ahead; remove all", true),
-                R("Coordinates", K(i.CreativePanel) + " → World, " + K(i.DebugOverlay), "")
+                R("Coordinates", K(i.CreativePanel) + " → World, " + K(i.DebugOverlay).Board, "")
             };
             return new List<(string, List<Row>)>
             {
@@ -105,7 +136,7 @@ namespace Afterfall.Presentation.UI
             };
         }
 
-        /// <summary>The reference as UI: a section title and a three-column table per section.</summary>
+        /// <summary>The reference as UI: a section title and a table per section: function, keyboard and mouse, gamepad, how.</summary>
         public static VisualElement Build(GameInput input)
         {
             var root = UiKit.Div("col");
@@ -116,13 +147,18 @@ namespace Afterfall.Presentation.UI
                 {
                     var line = root.Put(UiKit.Div("row"));
                     Label f = line.Put(UiKit.Text(r.Function + (r.NeedsTools ? " ●" : ""), "muted"));
-                    f.style.width = 260;
+                    f.style.width = 230;
                     f.style.flexShrink = 0;
                     Label k = line.Put(UiKit.Text(r.Keys, "controls-key"));
-                    k.style.width = 210;
+                    k.style.width = 180;
                     k.style.flexShrink = 0;
                     k.style.whiteSpace = WhiteSpace.Normal;
                     k.style.unityFontStyleAndWeight = UnityEngine.FontStyle.Bold;
+                    Label p = line.Put(UiKit.Text(r.Pad ?? "", "wrap"));
+                    p.style.width = 170;
+                    p.style.flexShrink = 0;
+                    p.style.whiteSpace = WhiteSpace.Normal;
+                    p.style.unityFontStyleAndWeight = UnityEngine.FontStyle.Bold;
                     // Long descriptions wrap inside the window instead of widening the table.
                     Label h = line.Put(UiKit.Text(r.How, "wrap", "grow"));
                     h.style.whiteSpace = WhiteSpace.Normal;
@@ -130,7 +166,7 @@ namespace Afterfall.Presentation.UI
                     h.style.minWidth = 0;
                 }
             }
-            root.Add(UiKit.Text("Change any key in Settings → Key bindings. A full table, also in Spanish, is in docs/CONTROLS.md and docs/CONTROLES.md.", "muted"));
+            root.Add(UiKit.Text("Change any key or button in Settings → Key bindings. A full table, also in Spanish, is in docs/CONTROLS.md and docs/CONTROLES.md.", "muted"));
             return root;
         }
     }

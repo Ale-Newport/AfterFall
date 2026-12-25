@@ -88,7 +88,7 @@ namespace Afterfall.Presentation
         {
             PlacingZone = true;
             LinkSource = EntityId.None;
-            _gc.Toast("Click on explored ground to mark a gathering area (right click cancels).");
+            _gc.Toast("Click on explored ground to mark a gathering area (RMB cancels).");
         }
 
         public void BeginLink(EntityId from)
@@ -110,12 +110,7 @@ namespace Afterfall.Presentation
                     if (PlacingZone) PlaceZone();
                     else Pick();
                 }
-                if (_gc.Input.TacCommand.WasPressedThisFrame())
-                {
-                    if (PlacingZone) PlacingZone = false;
-                    else if (LinkSource.IsValid) LinkSource = EntityId.None;
-                    else Selected = EntityId.None;
-                }
+                if (_gc.Input.TacCommand.WasPressedThisFrame()) StepBack();
             }
 
             UpdateSelectionRing();
@@ -123,6 +118,16 @@ namespace Afterfall.Presentation
             _cableRefresh -= Time.unscaledDeltaTime;
             if (_cableRefresh <= 0f || _cableVersion != _gc.Session.World.PowerTopologyVersion) RefreshCables();
             if (_fogVersion != _gc.Session.World.Exploration.Version) RefreshFog();
+        }
+
+        /// <summary>Gives up what was begun last: the gathering area, the cable, then the selection. False when there is nothing left.</summary>
+        public bool StepBack()
+        {
+            if (PlacingZone) PlacingZone = false;
+            else if (LinkSource.IsValid) LinkSource = EntityId.None;
+            else if (Selected.IsValid) Selected = EntityId.None;
+            else return false;
+            return true;
         }
 
         private void Pick()
