@@ -418,7 +418,7 @@ namespace Afterfall.Presentation
             bool moving = wish.sqrMagnitude > 0.01f;
             IsSprinting = !auto && moving && wantSprint && !_crouching && _gc.Session.CanSprint && move.y > -0.2f;
             float speed = _crouching ? CrouchSpeed : IsSprinting ? SprintSpeed : _walkToggle ? WalkSpeed : RunSpeed;
-            speed *= _gc.Session.SpeedMultiplier;
+            speed *= _gc.Session.SpeedMultiplier * _gc.CombatPace;
             if (auto) speed = autoSpeed;
             Vector3 target = wish * speed;
             // Ease into a stride over about 140 ms. Stops stay short enough for doorways.

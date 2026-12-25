@@ -296,6 +296,51 @@ namespace Afterfall.Presentation
                     hit.FootR.z -= 0.12f * still;
                     return Strike(b, load, hit, t, DrawnAt(act), BodyActions.Contact(act));
                 }
+                case BodyAction.Shove:
+                {
+                    Pose load = b;
+                    load.ArmR = new Vector3(-34f, 8f, 14f);
+                    load.ForeR = -122f;
+                    load.ArmL = new Vector3(-34f, -8f, -14f);
+                    load.ForeL = -122f;
+                    load.ChestRot = new Vector3(b.ChestRot.x - 6f, b.ChestRot.y, b.ChestRot.z);
+                    load.Pelvis = b.Pelvis + new Vector3(0f, -0.04f, -0.05f);
+                    Pose hit = b;
+                    hit.ArmR = new Vector3(-86f, -8f, 4f);
+                    hit.ForeR = -8f;
+                    hit.ArmL = new Vector3(-86f, 8f, -4f);
+                    hit.ForeL = -8f;
+                    hit.ChestRot = new Vector3(b.ChestRot.x + 16f, b.ChestRot.y, b.ChestRot.z);
+                    hit.HeadRot = new Vector3(b.HeadRot.x - 12f, b.HeadRot.y, b.HeadRot.z);
+                    hit.Pelvis = b.Pelvis + new Vector3(0f, -0.07f, 0.12f);
+                    hit.FootL.z += 0.3f * still;
+                    hit.FootR.z -= 0.14f * still;
+                    hit.FootPitchR += 18f * still;
+                    return Strike(b, load, hit, t, 0.16f, BodyActions.Contact(act));
+                }
+                case BodyAction.Stomp:
+                {
+                    // The boot comes down on the body, not through it.
+                    Pose load = b;
+                    load.FootR = new Vector3(b.FootR.x, CharacterLayout.AnkleY + 0.52f, 0.24f);
+                    load.FootPitchR = -12f;
+                    load.FootL = new Vector3(b.FootL.x + 0.03f, b.FootL.y, -0.04f);
+                    load.Pelvis = b.Pelvis + new Vector3(-0.05f, 0.01f, 0.02f);
+                    load.ChestRot = new Vector3(b.ChestRot.x + 4f, b.ChestRot.y, b.ChestRot.z + 5f);
+                    load.ArmL = new Vector3(-34f, 0f, -44f);
+                    load.ForeL = -40f;
+                    load.ArmR = new Vector3(-20f, 0f, 38f);
+                    load.ForeR = -48f;
+                    Pose hit = load;
+                    hit.FootR = new Vector3(b.FootR.x, CharacterLayout.AnkleY + 0.15f, 0.42f);
+                    hit.FootPitchR = 4f;
+                    hit.Pelvis = b.Pelvis + new Vector3(0f, -0.09f, 0.12f);
+                    hit.ChestRot = new Vector3(b.ChestRot.x + 24f, b.ChestRot.y, b.ChestRot.z);
+                    hit.HeadRot = new Vector3(b.HeadRot.x + 10f, b.HeadRot.y, b.HeadRot.z);
+                    hit.ArmL = new Vector3(14f, 0f, -34f);
+                    hit.ArmR = new Vector3(18f, 0f, 30f);
+                    return Strike(b, load, hit, t, 0.34f, BodyActions.Contact(act));
+                }
                 case BodyAction.Ready:
                 {
                     if (_drawnFor == BodyAction.Ready || _drawnFor == BodyAction.None) return b;

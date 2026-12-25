@@ -108,6 +108,11 @@ namespace Afterfall.Presentation
         /// <summary>A blow or a shot landing on a body.</summary>
         public void Struck(InfectedStruck e, Vector3 at)
         {
+            if (e.Kind == HitKind.Shove)
+            {
+                PlayTake("shove", at, 0.75f);
+                return;
+            }
             string clip = e.Kind == HitKind.Blade ? "hit_blade" : e.Kind == HitKind.Stab ? "hit_stab" : "hit_blunt";
             PlayTake(clip, at, e.Impact.Heavy ? 1f : 0.85f);
             if (e.Killed) PlayTake("hit_kill", at, 0.8f);

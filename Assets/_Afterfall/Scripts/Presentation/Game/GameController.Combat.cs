@@ -29,11 +29,16 @@ namespace Afterfall.Presentation
         /// <summary>Radius and half height of an infected's body, for what a blow can reach.</summary>
         private const float BodyRadius = 0.35f, ReachUp = 1.7f;
 
-        private float _swingAsked = -1f, _drawnSince = -1f, _comboUntil;
+        private float _swingAsked = -1f, _shoveAsked = -1f, _drawnSince = -1f, _comboUntil, _foeScan;
         private bool _swingHeld;
         private string _drawnItem = "";
         private readonly Collider[] _bodies = new Collider[32];
-        private readonly List<EntityId> _struck = new List<EntityId>();
+        private readonly List<EntityId> _struck = new List<EntityId>(), _ahead = new List<EntityId>();
+
+        /// <summary>The nearest infected within reach in front (none when nobody is), and whether it lies on the ground.</summary>
+        private EntityId _foe;
+
+        private bool _foeDown;
 
         /// <summary>A big weapon is drawn back far enough for a charged blow (the crosshair shows it).</summary>
         public bool ChargeReady => _drawnSince >= 0f && Time.time - _drawnSince >= MeleeRules.ChargeSeconds;
@@ -56,9 +61,56 @@ namespace Afterfall.Presentation
             SurvivalState body = Session.Player.Vitals;
             bool beating = !Session.Paused && !body.IsDead && Settings.LowHealthEffects;
             if (Feedback.Beat(beating ? body.Health / Mathf.Max(1f, body.MaxHealth) : 1f, Time.deltaTime)) Audio.Play2D("heartbeat", Mathf.Lerp(0.35f, 0.8f, Feedback.Faint));
-            // A window, the wheel, death or another item in the hands: whatever was drawn back is let down.
-            if (_drawnSince >= 0f && (!GameplayInputActive || Player.Vehicle != null || Session.Player.Vitals.IsDead || (Session.EquippedItem?.Id ?? "") != _drawnItem)) LetDown();
-            if (!GameplayInputActive) _swingHeld = false;
+            // A window, the wheel, a ladder, death or another item in the hands: whatever was drawn back is let down.
+            bool handsBusy = !GameplayInputActive || Build.IsPlacing || Player.Vehicle != null || Player.Climbing || Session.Fuel.Active;
+            if (_drawnSince >= 0f && (handsBusy || (Session.EquippedItem?.Id ?? "") != _drawnItem)) LetDown();
+            if (handsBusy)
+            {
+                _swingHeld = false;
+                _foe = EntityId.None;
+                _foeDown = false;
+            }
+        }
+
+        partial void CombatKeys()
+        {
+            if (GameplayInputActive && Input.Shove.WasPressedThisFrame()) _shoveAsked = Time.time;
+        }
+
+        /// <summary>How fast the survivor walks for what the arms and legs are doing in a fight (1: as usual).</summary>
+        public float CombatPace
+        {
+            get
+            {
+                switch (Player.Rig.Action)
+                {
+                    case BodyAction.Stomp: return 0.2f;
+                    case BodyAction.Overhead: return 0.45f;
+                    case BodyAction.Ready: return 0.65f;
+                    default: return 1f;
+                }
+            }
+        }
+
+        /// <summary>Looks for the nearest infected in front, ten times a second or <paramref name="now"/>.</summary>
+        private void LookForFoe(bool now)
+        {
+            _foeScan -= Time.deltaTime;
+            if (!now && _foeScan > 0f) return;
+            _foeScan = 0.1f;
+            BodiesInReach(Mathf.Max(Session.AttackRange, ShoveRules.StompReach), ShoveRules.Arc, _ahead);
+            _foe = EntityId.None;
+            _foeDown = false;
+            float best = float.MaxValue;
+            foreach (EntityId id in _ahead)
+            {
+                if (!Session.World.Zombies.TryGetValue(id, out ZombieState z) || z.IsDead) continue;
+                float d = Vec3.DistanceXZ(z.Position, Session.Player.Position);
+                if (d >= best) continue;
+                best = d;
+                _foe = id;
+                _foeDown = z.IsDown;
+            }
         }
 
         // ------------------------------------------------------------------ the attack button
@@ -69,14 +121,25 @@ namespace Afterfall.Presentation
         private void UpdateWeapons(GameInput i)
         {
             bool pressed = i.Primary.WasPressedThisFrame(), held = i.Primary.IsPressed();
+            bool shove = Time.time - _shoveAsked <= SwingBuffer;
+            LookForFoe(pressed || shove);
+            if (CurrentPrompt == null) CurrentPrompt = FoePrompt();
             if (!held && _drawnSince < 0f) _swingHeld = false;
+            if (shove && _drawnSince >= 0f) LetDown();
+            if (shove && ArmsFree)
+            {
+                _shoveAsked = _swingAsked = -1f;
+                ShoveAhead();
+                return;
+            }
             if (_drawnSince >= 0f)
             {
                 Draw(held);
                 return;
             }
             if (pressed && TriggerHeldFirearm()) return;
-            if (_target is ResourceNodeView node && node.PrimaryHarvests)
+            // Work waits while something stands in front of it.
+            if (_target is ResourceNodeView node && node.PrimaryHarvests && !_foe.IsValid)
             {
                 if (pressed || (held && Session.Now >= Session.Player.NextActionTime)) HarvestTarget(node);
                 return;
@@ -98,6 +161,13 @@ namespace Afterfall.Presentation
             // Holding the button keeps swinging a light weapon and draws a big one back.
             if (!asked && !(held && _swingHeld && !draws)) return;
             _swingAsked = -1f;
+            // With empty hands and the aim held, the arms push instead of punching.
+            if (item?.Tool == null && i.Secondary.IsPressed() && !_foeDown)
+            {
+                _swingHeld = false;
+                ShoveAhead();
+                return;
+            }
             if (draws && held && Session.CanSwing(out _))
             {
                 _drawnSince = Time.time;
@@ -106,6 +176,8 @@ namespace Afterfall.Presentation
             }
             SwingHeld(false);
         }
+
+        private string FoePrompt() => !_foeDown || !ArmsFree ? null : Session.HeldFirearmLoaded ? $"[{GameInput.Display(Input.Shove, 0)}] Stomp on it" : "[LMB] Finish";
 
         /// <summary>A big weapon held back over the shoulder: let go, it strikes, harder the longer rule allows (<see cref="MeleeRules.ChargeSeconds"/>).</summary>
         private void Draw(bool held)
@@ -154,6 +226,8 @@ namespace Afterfall.Presentation
         public bool SwingHeld(bool charged)
         {
             if (!ArmsFree) return false;
+            LookForFoe(true);
+            if (_foeDown && Session.EquippedItem?.Tool == null) return StompOn(_foe);
             if (!Session.CanSwing(out string why))
             {
                 ToastThrottled(why, Severity.Warning);
@@ -162,11 +236,73 @@ namespace Afterfall.Presentation
             Player.FaceAim(0.8f);
             Player.Rig.Backhand = !charged && Time.time < _comboUntil && !Player.Rig.Backhand;
             bool drawn = Player.Rig.Action == BodyAction.Ready;
-            float contact = Player.Act(AttackFor(Session.EquippedItem), Player.transform.position + Vector3.up * 1.2f + CameraForwardFlat());
+            // Whatever the weapon, one on the ground is struck from above.
+            float contact = _foeDown ? Player.Act(BodyAction.Overhead, BodyOf(_foe)) :
+                Player.Act(AttackFor(Session.EquippedItem), Player.transform.position + Vector3.up * 1.2f + CameraForwardFlat());
             if (drawn) contact -= Player.Rig.SkipWindUp();
             Audio.Swing(Session.EquippedItem?.Tool, Player.transform.position + Vector3.up);
             StartCoroutine(StrikeAt(contact, charged));
             return true;
+        }
+
+        /// <summary>The middle of an infected's body, standing or lying.</summary>
+        private Vector3 BodyOf(EntityId id)
+        {
+            ZombieView v = Sync.ZombieViewOf(id);
+            if (v == null) return Player.transform.position + CameraForwardFlat();
+            return v.TryGetComponent(out Collider c) ? c.bounds.center : v.transform.position;
+        }
+
+        /// <summary>Shoves whoever is in front with both arms, or stamps on one that lies there. False when the survivor cannot.</summary>
+        public bool ShoveAhead()
+        {
+            if (!ArmsFree) return false;
+            LookForFoe(true);
+            if (_foeDown) return StompOn(_foe);
+            if (!Session.CanShove(out string why))
+            {
+                ToastThrottled(why, Severity.Warning);
+                return false;
+            }
+            Player.FaceAim(0.5f);
+            float contact = Player.Act(BodyAction.Shove, Player.transform.position + Vector3.up * 1.3f + CameraForwardFlat());
+            Audio.PlayAt("swing_light", Player.transform.position + Vector3.up, 0.4f);
+            StartCoroutine(ShoveAt(contact));
+            return true;
+        }
+
+        private IEnumerator ShoveAt(float delay)
+        {
+            _strikePending = true;
+            if (delay > 0f) yield return new WaitForSeconds(delay);
+            _strikePending = false;
+            if (Session.Player.Vitals.IsDead) yield break;
+            BodiesInReach(ShoveRules.Reach, ShoveRules.Arc, _struck);
+            OpResult r = Session.Shove(_struck);
+            if (!r.Ok && r.Code != "busy") ToastThrottled(r.Message, Severity.Warning);
+        }
+
+        /// <summary>Stamps on an infected that lies on the ground.</summary>
+        private bool StompOn(EntityId id)
+        {
+            if (!Session.CanStomp(out string why))
+            {
+                ToastThrottled(why, Severity.Warning);
+                return false;
+            }
+            StartCoroutine(StompAt(id, Player.Act(BodyAction.Stomp, BodyOf(id))));
+            return true;
+        }
+
+        private IEnumerator StompAt(EntityId id, float delay)
+        {
+            _strikePending = true;
+            if (delay > 0f) yield return new WaitForSeconds(delay);
+            _strikePending = false;
+            if (Session.Player.Vitals.IsDead) yield break;
+            OpResult r = Session.Stomp(id);
+            if (r.Ok) CameraRig.Kick(Vector3.down, 0.8f);
+            else if (r.Code != "busy" && r.Code != "missing") ToastThrottled(r.Message, Severity.Warning);
         }
 
         /// <summary>The blow lands: whoever is in reach then is hit (a step back in the wind-up dodges it).</summary>
@@ -238,10 +374,15 @@ namespace Afterfall.Presentation
             Vector3 at = e.Position.ToUnity() + Vector3.up * (wasLying ? 0.3f : 1.2f);
             if (view != null && !wasLying && (e.Down || e.Killed)) Audio.PlayLater("body_fall", e.Position.ToUnity(), 0.8f, 0.42f);
             if (!e.Impact.ByPlayer) return;
-            Feedback.Landed(e.Impact.Critical, e.Killed);
+            if (e.Amount > 0f) Feedback.Landed(e.Impact.Critical, e.Killed);
             // Stones and rounds sound where they land, with their own flight and report.
             if (e.Kind == HitKind.Thrown || e.Kind == HitKind.Shot) return;
             Audio.Struck(e, at);
+            if (e.Kind == HitKind.Shove)
+            {
+                CameraRig.Kick((e.Position - e.From).ToOffset(), 0.7f);
+                return;
+            }
             bool hard = e.Impact.Heavy || e.Impact.Critical;
             float stop = hard && e.Killed ? 0.11f : hard ? 0.08f : 0.05f;
             Player.Rig.HitStop(stop);

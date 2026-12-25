@@ -17,7 +17,8 @@ Todas las teclas y botones de esta lista se pueden cambiar en **Ajustes → Key 
 | Agacharse | C o Ctrl izquierdo (alternar) | Más silencioso y lento; solo se levanta si hay espacio | No |
 | Saltar | Espacio | Gasta aguante | No |
 | Interactuar | E | Recoger, abrir, registrar, hablar, subirse a una escalera de mano (al pie o desde su plataforma), usar una parte de un vehículo; mantener E sobre un plano para construir, o sobre un coche calcinado para desguazarlo | No |
-| Atacar / recolectar / lanzar / disparar | Botón izquierdo | Con la herramienta o arma en la mano; una piedra en la mano se lanza hacia donde apuntas (queda en el suelo y los infectados van al ruido); un arma de fuego cargada dispara hacia la mira (hace mucho ruido: la oyen los infectados de lejos), descargada se usa como porra; nunca desguaza chatarra | No |
+| Atacar / recolectar / lanzar / disparar | Botón izquierdo | Con la herramienta o arma en la mano; una piedra en la mano se lanza hacia donde apuntas (queda en el suelo y los infectados van al ruido); un arma de fuego cargada dispara hacia la mira (hace mucho ruido: la oyen los infectados de lejos), descargada se usa como porra; nunca desguaza chatarra. Un clic justo antes de tener los brazos libres no se pierde; mantén el botón para seguir golpeando con un arma ligera, o para echar atrás una pesada y golpear más fuerte; a un infectado en el suelo se le golpea desde arriba con el doble de daño | No |
+| Empujar / pisar | V | Echa atrás a los infectados que tienes delante y puede tirarlos al suelo: mejor por la espalda, peor sin aliento. Al que ya está en el suelo lo pisas. Con las manos vacías, atacar mientras apuntas también empuja | No |
 | Cancelar colocación | Botón derecho | | No |
 | Barra rápida | 1 – 8 | Equipa el objeto de la ranura | No |
 | Soltar objeto | Q | | No |

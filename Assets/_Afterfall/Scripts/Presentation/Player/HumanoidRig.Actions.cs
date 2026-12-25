@@ -61,7 +61,11 @@ namespace Afterfall.Presentation
         /// <summary>Both arms brought over the head and down with the whole body (a sledgehammer, or onto something lying there).</summary>
         Overhead,
         /// <summary>A big weapon drawn back and kept there (held) until it is let go.</summary>
-        Ready
+        Ready,
+        /// <summary>Both palms thrown out from the chest with a step in.</summary>
+        Shove,
+        /// <summary>A knee brought up and the boot stamped down on something lying there.</summary>
+        Stomp
     }
 
     /// <summary>
@@ -104,6 +108,8 @@ namespace Afterfall.Presentation
                 case BodyAction.Club: return 0.6f;
                 case BodyAction.Overhead: return 0.95f;
                 case BodyAction.Ready: return 1.2f;
+                case BodyAction.Shove: return 0.42f;
+                case BodyAction.Stomp: return 0.7f;
                 default: return 0.5f;
             }
         }
@@ -133,6 +139,8 @@ namespace Afterfall.Presentation
                 case BodyAction.Slash: return 0.42f;
                 case BodyAction.Club: return 0.48f;
                 case BodyAction.Overhead: return 0.52f;
+                case BodyAction.Shove: return 0.35f;
+                case BodyAction.Stomp: return 0.5f;
                 default: return 0.45f;
             }
         }

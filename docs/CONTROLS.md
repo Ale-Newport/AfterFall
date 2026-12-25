@@ -17,7 +17,8 @@ Every keyboard and mouse binding below can be changed in **Settings → Key bind
 | Crouch | C or Left Ctrl (toggle) | Quieter, slower; stands only with room above | No |
 | Jump | Space | Uses stamina | No |
 | Interact | E | Pick up, open, search, talk, get on a ladder (at its foot or from its landing), use a part of a vehicle; hold E on a blueprint to build, on a burnt-out wreck to salvage | No |
-| Attack / harvest / throw / shoot | Left mouse button | With the held tool or weapon; a held stone is thrown where you aim (it lands as a pickup and the infected go to the noise); a loaded firearm fires along the crosshair (loud: the infected far around hear it), an empty one is swung as a club; never salvages wrecks | No |
+| Attack / harvest / throw / shoot | Left mouse button | With the held tool or weapon; a held stone is thrown where you aim (it lands as a pickup and the infected go to the noise); a loaded firearm fires along the crosshair (loud: the infected far around hear it), an empty one is swung as a club; never salvages wrecks. A click just before the arms are free is kept; hold the button to keep swinging a light weapon, or to draw a big one back for a harder blow; an infected on the ground is struck from above for twice the harm | No |
+| Shove / stomp | V | Throws back the infected in front of you and may knock them down: most easily from behind, less when out of breath. One that already lies there is stamped on. With empty hands, attacking while you aim also shoves | No |
 | Cancel placement | Right mouse button | | No |
 | Hotbar | 1 – 8 | Equip the slot's item | No |
 | Drop held item | Q | | No |

@@ -15,7 +15,7 @@ namespace Afterfall.Presentation
         private static readonly string[] Names =
         {
             "swing_light", "swing_heavy", "swing_blade", "hit_blunt0", "hit_blunt1", "hit_blade0", "hit_blade1", "hit_stab0", "hit_stab1", "hit_kill0", "hit_kill1",
-            "hit_metal", "hit_wood", "hit_stone", "body_fall", "gunshot_pistol0", "gunshot_pistol1", "gunshot_magnum0", "gunshot_magnum1", "gunshot_shotgun0", "gunshot_shotgun1",
+            "hit_metal", "hit_wood", "hit_stone", "body_fall", "shove0", "shove1", "gunshot_pistol0", "gunshot_pistol1", "gunshot_magnum0", "gunshot_magnum1", "gunshot_shotgun0", "gunshot_shotgun1",
             "gunshot_rifle0", "gunshot_rifle1", "explosion", "explosion_far", "heartbeat"
         };
 
@@ -73,6 +73,7 @@ namespace Afterfall.Presentation
                 case "hit_stone": return s.Render(0.3f, t => Soft(s.Band(0, s.Noise(), 2100f, 0.5f) * Decay(t, 0.0006f, 0.04f) * 1.4f + Tone(980f, t) * 0.25f * Decay(t, 0.0006f, 0.05f) + s.Crackle(t, 60f, 0.2f) * 0.25f));
                 case "body_fall": return s.Render(0.5f, t => Soft(Sweep(t, 90f, 42f, 0.06f) * Decay(t, 0.002f, 0.16f) + s.Low(0, s.Noise(), 420f) * Decay(t, 0.003f, 0.16f) * 2.2f
                     + s.Low(1, s.Noise(), 700f) * Decay(t - 0.14f, 0.004f, 0.1f) * 1.1f));
+                case "shove": return s.Render(0.24f, t => Soft(s.Low(0, s.Noise(), 520f * bend) * Decay(t, 0.004f, 0.07f) * 2.4f + Sweep(t, 95f * bend, 60f, 0.05f) * Decay(t, 0.003f, 0.08f) * 0.7f));
                 case "gunshot_pistol": return Shot(s, bend, 1f, 1.5f, 170f, 0.05f, 0.028f, 0.35f, 1500f);
                 case "gunshot_magnum": return Shot(s, bend, 1.35f, 2.2f, 130f, 0.09f, 0.036f, 0.55f, 1100f);
                 case "gunshot_shotgun": return Shot(s, bend, 1.5f, 2.3f, 100f, 0.13f, 0.05f, 0.6f, 800f);

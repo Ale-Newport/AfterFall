@@ -428,6 +428,102 @@ namespace Afterfall.Tests
             Assert.AreEqual(SkillIds.Blunt, MeleeRules.SkillOf(null), "and so do fists");
         }
 
+        // ------------------------------------------------------------------ shoving
+
+        private static OpResult ShoveAt(GameSession s, params ZombieState[] at)
+        {
+            s.Player.NextActionTime = 0;
+            return s.Shove(at.Select(z => z.Id).ToArray());
+        }
+
+        [Test]
+        public void AShove_HurtsNobody_ButThrowsThreeBackAndBreaksOffABlow()
+        {
+            GameSession s = Session(8140);
+            ZombieState[] four = { Facing(s, 0.8f), Facing(s, 1.0f), Facing(s, 1.2f), Facing(s, 1.4f) };
+            four[0].WindUp = 0.3f;
+            float health = four[0].Health;
+            var struck = new List<InfectedStruck>();
+            s.Events.Subscribe<InfectedStruck>(struck.Add);
+            s.Player.Vitals.Stamina = 100f;
+            Assert.IsTrue(ShoveAt(s, four).Ok);
+            Assert.AreEqual(3, struck.Count, "the fourth is out of the way");
+            Assert.IsTrue(struck.All(e => e.Kind == HitKind.Shove && e.Amount == 0f && !e.Killed));
+            Assert.AreEqual(health, four[0].Health);
+            Assert.AreEqual(0f, four[0].WindUp, "its blow is broken off");
+            for (int i = 0; i < 3; i++) Assert.IsTrue(four[i].IsDown || four[i].Stagger >= 0.79f, "each reels or falls");
+            Assert.IsFalse(four[3].IsDown || four[3].Stagger > 0f);
+            Assert.AreEqual(93f, s.Player.Vitals.Stamina, 0.01f);
+            Assert.AreEqual("busy", s.Shove(new[] { four[0].Id }).Code);
+
+            float x = four[2].Position.X;
+            TestSupport.Run(s, 0.6, 0.1);
+            Assert.Greater(four[2].Position.X, x + 0.9f, "thrown back");
+        }
+
+        [Test]
+        public void AShoveFromBehind_FellsMore_AndOneOutOfBreathFellsFewer()
+        {
+            GameSession s = Session(8141);
+            int Felled(float yaw, float stamina, string who)
+            {
+                int down = 0;
+                for (int i = 0; i < 80; i++)
+                {
+                    ZombieState z = Facing(s, 1f, who);
+                    z.Yaw = yaw;
+                    s.Player.Vitals.Stamina = stamina;
+                    ShoveAt(s, z);
+                    if (z.IsDown) down++;
+                    s.World.Zombies.Remove(z.Id);
+                }
+                return down;
+            }
+
+            int front = Felled(-90f, 100f, "wanderer"), back = Felled(90f, 100f, "wanderer"), tired = Felled(-90f, 20f, "wanderer"), runner = Felled(-90f, 100f, "runner");
+            Assert.That(front, Is.InRange(10, 32), "about a quarter");
+            Assert.Greater(back, front + 8, "half of them from behind");
+            Assert.Less(tired, front, "half as many when out of breath");
+            Assert.Greater(runner, front, "the quick ones are light on their feet");
+        }
+
+        [Test]
+        public void AShove_SaysWhyItCannot()
+        {
+            GameSession s = Session(8142);
+            ZombieState z = Facing(s, 1f);
+            s.Player.Vitals.Stamina = 2f;
+            OpResult r = ShoveAt(s, z);
+            Assert.AreEqual("exhausted", r.Code);
+            Assert.AreEqual("Too tired to shove.", r.Message);
+            z.Down = 2f;
+            r = s.Stomp(z.Id);
+            Assert.AreEqual("Too tired to stomp.", r.Message);
+            s.Player.Vitals.Stamina = 100f;
+            Assert.IsTrue(ShoveAt(s).Ok, "shoving the air is allowed");
+        }
+
+        [Test]
+        public void ABoot_FinishesOneThatIsDown_AndOnlyThen()
+        {
+            GameSession s = Session(8143);
+            ZombieState z = Facing(s, 1f);
+            Assert.AreEqual("standing", s.Stomp(z.Id).Code);
+            Assert.AreEqual(100f, s.Player.Vitals.Stamina, 0.01f, "a refusal costs nothing");
+            int stomps = 0;
+            z.Down = ZombieSystem.DownSeconds + ZombieSystem.GetUpSeconds;
+            while (!z.IsDead && stomps < 6)
+            {
+                OpResult r = s.Stomp(z.Id);
+                Assert.IsTrue(r.Ok, r.Message);
+                stomps++;
+                TestSupport.Run(s, ShoveRules.StompCooldown + 0.05, 0.1);
+            }
+            Assert.IsTrue(z.IsDead, "a knocked-down wanderer can be finished before it is up");
+            Assert.That(stomps, Is.InRange(2, 3));
+            Assert.AreEqual("missing", s.Stomp(z.Id).Code);
+        }
+
         // ------------------------------------------------------------------ guns
 
         [Test]
