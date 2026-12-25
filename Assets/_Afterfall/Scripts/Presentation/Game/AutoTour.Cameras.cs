@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Afterfall.Core;
+using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.World;
+using Afterfall.Services;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -39,17 +41,21 @@ namespace Afterfall.Presentation
                     foreach ((Vec3 point, float _) in c.TownLamps) Stand(point, ChunkContent.Kerb.Lamp);
                     foreach ((Vec3 point, float _, ChunkContent.Kerb detail) in c.StreetSides) Stand(point, detail);
                 }
+            if (layout.Chunks is BasinWorld basin)
+                foreach (TransitStop stop in basin.Stops)
+                    if (Vec3.DistanceXZ(stop.Position, at) < radius) Uprights.Add(new Upright { Foot = stop.Position.ToUnity(), Post = 2.4f, Top = 3f });
             Bystander.Clear();
             StreetTraffic traffic = gc.Session.Traffic;
             if (traffic != null)
                 foreach (StreetTraffic.District area in traffic.Nearby)
                 {
-                    foreach (StreetTraffic.Signal head in area.Heads) Stand(head.Pole, ChunkContent.Kerb.Signal);
+                    // The plan of a crossing is flat; its posts stand on the ground.
+                    foreach (StreetTraffic.Signal head in area.Heads) Stand(layout.Ground(head.Pole.X, head.Pole.Z), ChunkContent.Kerb.Signal);
                     // The lights for people on foot, on either side.
                     Vec3 aside = (area.B - area.A).Normalized;
                     aside = new Vec3(aside.Z, 0, -aside.X) * 1.47f;
-                    Stand(area.A + aside, ChunkContent.Kerb.Sign);
-                    Stand(area.B - aside, ChunkContent.Kerb.Sign);
+                    Stand(layout.Ground(area.A.X + aside.X, area.A.Z + aside.Z), ChunkContent.Kerb.Sign);
+                    Stand(layout.Ground(area.B.X - aside.X, area.B.Z - aside.Z), ChunkContent.Kerb.Sign);
                     if (area.Shown) Bystander.Add((area.Panic?.At ?? area.Position).ToUnity());
                 }
             foreach (Afterfall.Domain.Colony.ColonistState c in gc.Session.World.Colonists.Values)
@@ -230,7 +236,33 @@ namespace Afterfall.Presentation
         {
             gc.Player.Rig.SetVisible(!on);
             gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = !on;
-            gc.Ui.Hud.Root.visible = !on;
+            gc.Ui.Hud.Root.visible = gc.Ui.OverlayLayer.parent.visible = !on;
+        }
+
+        /// <summary>Everybody who runs from the infected within <paramref name="reach"/> of a place: where they are and where they are going.</summary>
+        private static List<(Vector3 At, Vector3 To)> Runners(GameController gc, Vec3 heart, float reach)
+        {
+            GameSession s = gc.Session;
+            var found = new List<(Vector3, Vector3)>();
+            foreach (StreetPerson p in s.Traffic.People)
+                if (p.Mood == StreetMood.Flee && p.Path.Count > 0 && Vec3.DistanceXZ(p.At, heart) < reach) found.Add((s.World.Layout.Ground(p.At.X, p.At.Z).ToUnity(), p.Path[0].ToUnity()));
+            foreach (Afterfall.Domain.Colony.ColonistState c in s.World.Colonists.Values)
+                if (c.HasMoveTarget && s.World.Outbreak.Scared.ContainsKey(c.Id.Value) && Vec3.DistanceXZ(c.Position, heart) < reach) found.Add((c.Position.ToUnity(), c.MoveTarget.ToUnity()));
+            return found;
+        }
+
+        /// <summary>Puts the camera in front of the largest group of people running, so that they come towards it.</summary>
+        private static int FilmRunners(GameController gc, Vec3 heart)
+        {
+            List<(Vector3 At, Vector3 To)> all = Runners(gc, heart, 55f);
+            List<Vector3> group = GroupIn(all.ConvertAll(r => r.At + Vector3.up * 1.2f), 13f, out Vector3 middle);
+            if (group.Count == 0) return 0;
+            Vector3 way = Vector3.zero;
+            foreach ((Vector3 at, Vector3 to) in all)
+                if (group.Contains(at + Vector3.up * 1.2f)) way += Flat(to - at).normalized;
+            float bearing = way.sqrMagnitude < 0.01f ? float.NaN : Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+            PlaceCamera(gc, EyeFor(gc, middle, group, 8.5f, 1.6f, bearing, 55f, out int seen), middle, 55f);
+            return seen;
         }
 
         /// <summary>

@@ -72,12 +72,20 @@ namespace Afterfall.Presentation
                 yield return null;
             }
             Check(Running() >= 3, $"{Running()} people run {s.Now - came:0.0} s after {crowd.Count} infected came round the bend");
-            List<Vector3> group = GroupIn(traffic.People.Where(p => p.Mood == StreetMood.Flee).Select(p => p.At).Concat(Named().Where(c => c.HasMoveTarget && Afraid(c)).Select(c => c.Position))
-                .Where(p => Vec3.DistanceXZ(p, heart) < 50).Select(p => p.ToUnity() + Vector3.up * 1.2f).ToList(), 12, out among);
-            if (group.Count > 0) PlaceCamera(gc, EyeFor(gc, among, group, 9, 1.8f, NorthbridgeJunction.Heading(3), 55, out _), among, 55);
+            // The slower ones have seen them too by now.
+            end = Time.realtimeSinceStartup + P(1.2f);
+            while (Time.realtimeSinceStartup < end)
+            {
+                Chase(gc, crowd);
+                yield return null;
+            }
+            Line($"{FilmRunners(gc, heart)} of {Running()} people running are in the picture");
             yield return Capture("horde_people_running");
             PlaceCamera(gc, eye, at, 55);
             yield return MeasureFrames("the avenue, people running from thirty infected", 6, () => Chase(gc, crowd));
+            // The crowd has the street to itself.
+            GroupIn(crowd.Select(z => z.Position.ToUnity() + Vector3.up * 1.2f).ToList(), 14, out Vector3 horde);
+            PlaceCamera(gc, EyeFor(gc, horde, crowd.Select(z => z.Position.ToUnity() + Vector3.up * 1.2f).ToList(), 15, 2.4f, NorthbridgeJunction.Heading(3), 55, out _), horde, 55);
             yield return Capture("horde_people_gone");
             end = Time.realtimeSinceStartup + P(20f);
             while (s.Now - came < 20 && Time.realtimeSinceStartup < end)

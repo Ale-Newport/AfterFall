@@ -55,6 +55,7 @@ namespace Afterfall.Presentation
             yield return Seconds(1.5f);
             yield return MeasureFrames("the Northbridge avenue, calm", 10, () => game.Player.Vitals.Health = 100);
             int before = Walkers(), named = Named().Count, cars = w.Vehicles.Count;
+            var known = new HashSet<EntityId>(w.Vehicles.Keys);
             Line($"Calm: {before} walkers and {named} people with names within 60 m, {traffic.NearbyCars.Count} local cars about, {traffic.People.Count} afraid");
             Check(before > 0 && named > 4 && traffic.People.Count == 0 && Named().All(c => !Afraid(c)), "People are out and nobody is afraid");
 
@@ -87,10 +88,8 @@ namespace Afterfall.Presentation
             int Running() => traffic.People.Count(p => p.Mood == StreetMood.Flee && Vec3.DistanceXZ(p.At, heart) < 60) + Named().Count(c => c.HasMoveTarget && w.Outbreak.Scared.ContainsKey(c.Id.Value));
             yield return Watch(gc, () => Running() >= 3, 10);
             Check(Running() >= 3, $"{Running()} people run {game.Now - released:0.0} s after the infected came");
-            List<Vector3> Fleeing() => traffic.People.Where(p => p.Mood == StreetMood.Flee && Vec3.DistanceXZ(p.At, heart) < 45).Select(p => p.At)
-                .Concat(Named().Where(c => c.HasMoveTarget && w.Outbreak.Scared.ContainsKey(c.Id.Value)).Select(c => c.Position)).Select(p => p.ToUnity() + Vector3.up * 1.2f).ToList();
-            group = GroupIn(Fleeing(), 12, out among);
-            if (group.Count > 0) PlaceCamera(gc, EyeFor(gc, among, group, 8.5f, 1.7f, NorthbridgeJunction.Heading(3), 55, out _), among, 55);
+            yield return Watch(gc, () => false, 1f);
+            Line($"{FilmRunners(gc, heart)} of {Running()} people running are in the picture");
             yield return Capture("outbreak_running");
             PlaceCamera(gc, wide, look0, 55);
             yield return null;
@@ -153,7 +152,7 @@ namespace Afterfall.Presentation
             yield return Capture("outbreak_crossing_empty");
 
             // ---- a driver who leaves the car
-            VehicleState LeftCar() => w.Vehicles.Values.Where(v => v.SeedKey.StartsWith("commuter:", System.StringComparison.Ordinal))
+            VehicleState LeftCar() => w.Vehicles.Values.Where(v => v.SeedKey.StartsWith("commuter:", System.StringComparison.Ordinal) && !known.Contains(v.Id))
                 .OrderBy(v => Vec3.DistanceXZ(v.Position, area.A)).FirstOrDefault();
             float next = 0;
             yield return Watch(gc, () =>
@@ -212,8 +211,20 @@ namespace Afterfall.Presentation
             int driving = traffic.NearbyCars.Count(c => c.OnDuty && game.Outbreak.StageAt(c.Vehicle.Position, game.Now) == DistrictStage.Fallen);
             Check(driving == 0, $"No traffic ({driving} cars still running, {traffic.NearbyCars.Count(c => c.OnDuty) - driving} in the districts beyond)");
             RemoveZombies(gc);
-            // The last buses are home by then.
+            // The last buses are home by then. Then in from outside, as one comes to it on foot: cars that were left behind only
+            // turn up where nobody is looking yet.
             SkipTo(gc, 15);
+            foreach (float along in new[] { 290f, 250f })
+            {
+                yield return gc.TeleportTo(Avenue(game, 1, along, 5f).ToUnity(), "the avenue", false, P(90));
+                RemoveZombies(gc);
+                yield return Watch(gc, () => false, 10);
+            }
+            yield return gc.TeleportTo(here.ToUnity(), "Northbridge", false, P(90));
+            RemoveZombies(gc);
+            yield return Until(() => gc.Fleet.HasCrossing(area) && gc.NavReady, 30);
+            down = Avenue(game, 1, 40f, 0f).ToUnity();
+            Line($"{w.Vehicles.Values.Count(v => v.SeedKey.StartsWith("commuter:", System.StringComparison.Ordinal) && Vec3.DistanceXZ(v.Position, here) < 150)} cars stand abandoned within 150 m");
             Unhurt(gc);
             StandAndLook(gc, here.ToUnity(), down);
             yield return Seconds(1.5f);
