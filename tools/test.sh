@@ -19,22 +19,35 @@ if ! dotnet build "$project" -c Release --nologo -v q -clp:ErrorsOnly > "$out/bu
   exit 1
 fi
 
-# Heaviest classes first, dealt to the part with the least work so far (weights are rough seconds).
 classes="$(grep -hoE "class [A-Za-z0-9_]+Tests\b" Assets/Tests/EditMode/*.cs | awk '{print $2}' | sort -u | grep -E "$want")"
 [ -n "$classes" ] || { echo "tests: nothing matches '$want'"; exit 1; }
+
+# Heaviest first, dealt to the part with the least work so far. The weights file holds rough seconds per class, and
+# for the slowest tests also "seconds Class.Method": those run apart from the rest of their class.
 weights="tools/dotnet/test-weights.txt"
+touch "$out/items"
+for c in $classes; do
+  rest="FullyQualifiedName~.$c."
+  while read -r w m; do
+    [ -n "$m" ] || continue
+    echo "$w (FullyQualifiedName~.$m)" >> "$out/items"
+    rest="$rest&FullyQualifiedName!~.$m"
+  done < <(awk -v c="$c." 'index($2, c) == 1' "$weights" 2>/dev/null)
+  w="$(awk -v c="$c" '$2==c{print $1}' "$weights" 2>/dev/null)"
+  echo "${w:-2} ($rest)" >> "$out/items"
+done
 for i in $(seq 1 "$parts"); do : > "$out/part$i"; load[$i]=0; done
-while read -r w c; do
+while read -r w item; do
   best=1
   for i in $(seq 2 "$parts"); do [ "${load[$i]}" -lt "${load[$best]}" ] && best=$i; done
-  echo "$c" >> "$out/part$best"
+  echo "$item" >> "$out/part$best"
   load[$best]=$((load[best] + w))
-done < <(for c in $classes; do w="$(awk -v c="$c" '$2==c{print $1}' "$weights" 2>/dev/null)"; echo "${w:-2} $c"; done | sort -rn)
+done < <(sort -rn "$out/items")
 
 pids=()
 for i in $(seq 1 "$parts"); do
   [ -s "$out/part$i" ] || continue
-  filter="$(sed 's/.*/FullyQualifiedName~.&./' "$out/part$i" | paste -sd'|' -)"
+  filter="$(paste -sd'|' - < "$out/part$i")"
   dotnet test "$project" -c Release --no-build --nologo --filter "$filter" --logger "trx;LogFileName=$out/part$i.trx" > "$out/part$i.log" 2>&1 &
   pids+=($!)
 done
