@@ -415,6 +415,32 @@ namespace Afterfall.Tests
             Assert.IsFalse(g.StrikeDoor(door.Id).Ok, "Nothing left to break.");
         }
 
+        [Test]
+        public void ABlowAtADoorIsASwingLikeAnyOther()
+        {
+            GameSession g = Bare();
+            Structure door = Door(g);
+            door.LockId = "the flat";
+            door.DoorLocked = true;
+            Hold(g, "stone_axe");
+            (float Harm, float Effort) Blow()
+            {
+                door.Health = TestSupport.Content.Building(door.DefId).MaxHealth;
+                float health = door.Health;
+                Swing(g, door);
+                Assert.AreEqual(g.Now + g.EquippedItem.Tool.Cooldown * g.Modifier(Mod.MeleeCooldown), g.Player.NextActionTime, 1e-6);
+                return (health - door.Health, g.Player.Vitals.MaxStamina - g.Player.Vitals.Stamina);
+            }
+            var fresh = Blow();
+            Assert.AreEqual(BreakInRules.BlowDamage(g.EquippedItem), fresh.Harm, 0.01f);
+            g.Player.EnsureCondition().Fatigue = 95f;
+            var tired = Blow();
+            Assert.AreEqual(fresh.Harm * g.Modifier(Mod.MeleeDamage), tired.Harm, 0.01f);
+            Assert.AreEqual(fresh.Effort * g.Modifier(Mod.MeleeStamina), tired.Effort, 0.05f);
+            Assert.Less(tired.Harm, fresh.Harm);
+            Assert.Greater(tired.Effort, fresh.Effort);
+        }
+
         private static void Swing(GameSession g, Structure door)
         {
             g.World.Clock.Advance(3.0);
@@ -685,6 +711,32 @@ namespace Afterfall.Tests
             Assert.AreEqual(1, met.Count, "Nothing is announced twice.");
             Assert.AreEqual("eat", resumed.Journal.Next.Id);
             Assert.AreEqual(4, resumed.Journal.Progress(resumed.Journal.All.Single(o => o.Id == "search")));
+        }
+
+        [Test]
+        public void TiredHandsTakeLongerOverPlanks()
+        {
+            GameSession g = Bare();
+            Structure door = Door(g);
+            Assert.IsTrue(g.Player.Inventory.TryAdd("crowbar", 1));
+            int Beats()
+            {
+                door.PlankHealth = 2 * PlankRules.PlankHealth;
+                int n = 0;
+                OpResult r = Keep(() =>
+                {
+                    n++;
+                    return g.UnboardDoor(door.Id, 0.2);
+                }, g, 400);
+                Assert.IsTrue(r.Ok, r.Message);
+                Assert.IsFalse(PlankRules.Boarded(door));
+                return n;
+            }
+            int fresh = Beats();
+            g.Player.EnsureCondition().Fatigue = 95f;
+            float speed = g.Modifier(Mod.BuildSpeed);
+            Assert.Less(speed, 0.9f);
+            Assert.AreEqual(fresh / speed, Beats(), 2f);
         }
 
         [Test]
