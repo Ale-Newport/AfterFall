@@ -238,6 +238,19 @@ namespace Afterfall.Tests.EditMode
             Assert.LessOrEqual(off, on * .03f, $"{off} of {on + off} on a bare wall");
         }
 
+        [TestCase(DistrictStage.Evacuation)]
+        [TestCase(DistrictStage.Falling)]
+        [TestCase(DistrictStage.Fallen)]
+        public void NoWindowIsBoardedUpOrBrokenTwice(DistrictStage stage)
+        {
+            GameSession g = City();
+            List<DecorPiece> windows = Blocks(g).SelectMany(c => g.StreetDecor.For(c, Moment(g, stage)))
+                .Where(p => p.Kind == DecorKind.BoardedWindow || p.Kind == DecorKind.BrokenGlass).ToList();
+            Assert.Greater(windows.Count, 20);
+            List<string> twice = windows.GroupBy(p => (Math.Round(p.At.X, 1), Math.Round(p.At.Z, 1))).Where(w => w.Count() > 1).Select(w => string.Join(" + ", w.Select(Text))).ToList();
+            Assert.IsEmpty(twice, $"{twice.Count} of {windows.Count} windows:\n" + string.Join("\n", twice.Take(5)));
+        }
+
         [Test]
         public void BurntCarsStandInFallenStreetsAndAreSalvageLikeAnyOther()
         {

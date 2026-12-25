@@ -156,12 +156,13 @@ namespace Afterfall.Domain.Outbreak
                 if (beside) piece.Kind = T;
                 if (piece.Kind == B || piece.Kind == W || piece.Kind == G)
                 {
-                    if (OnWall(street, front, Along(i), ref piece))
+                    // In a boarded row the windows are BoardUp's, whether the neighbours have got to them yet or not.
+                    if (OnWall(street, front, Along(i), ref piece) && !(here.Scene == Scene.BoardedRow && piece.Kind == B))
                     {
                         pieces.Add(piece);
                         continue;
                     }
-                    // No window there: what blew against the wall instead.
+                    // No window there, or not for this: what blew against the wall instead.
                     piece.Kind = P;
                 }
                 Lie lie = Lie.Of(piece.Kind);
