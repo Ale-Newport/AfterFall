@@ -162,7 +162,16 @@ namespace Afterfall.Presentation
             // They stand for their picture instead of wandering off or coming nearer.
             foreach (ZombieState z in row) s.Zombies.Hold(z.Id, 60f);
             yield return Seconds(1.2f);
+            // From in front of them: the view down the avenue shows only the first of the row.
+            Vector3 middle = row.Aggregate(Vector3.zero, (sum, z) => sum + z.Position.ToUnity()) / row.Count, before = middle + Quaternion.Euler(0f, heading, 0f) * Vector3.forward * 7.2f + Vector3.up * 2.5f;
+            Camera front = new GameObject("Tour front camera").AddComponent<Camera>();
+            front.CopyFrom(gc.CameraRig.Camera);
+            front.fieldOfView = 52f;
+            front.depth = gc.CameraRig.Camera.depth + 1f;
+            CameraSetup.EnablePostProcessing(front);
+            front.transform.SetPositionAndRotation(before, Quaternion.LookRotation(middle + Vector3.up * 0.9f - before));
             yield return Capture("horde_looks");
+            UnityEngine.Object.Destroy(front.gameObject);
             List<ZombieView> walkers = row.Take(12).Select(z => gc.Sync.ZombieViewOf(z.Id)).Where(v => v != null).ToList();
             int models = walkers.Select(v => v.Rig.ModelName).Distinct().Count();
             int outfits = row.Take(12).Select(z => ZombieView.PaletteOf(z)).Select(p => $"{p.Model}:{p.Dye}").Distinct().Count();

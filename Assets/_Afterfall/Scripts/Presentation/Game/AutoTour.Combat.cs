@@ -51,8 +51,13 @@ namespace Afterfall.Presentation
                     BodyAction swing = gc.AttackFor(s.EquippedItem);
                     bool swung = gc.SwingHeld(false);
                     yield return UntilContact(gc, swing);
-                    yield return null;
                     yield return Still($"combat_{++shots:00}_{(weapon.Length > 0 ? weapon : "punch")}");
+                    if (weapon == "metal_axe")
+                    {
+                        // The moment after: what flies from it.
+                        yield return Seconds(0.09f);
+                        yield return Still($"combat_{shots:00}_{weapon}_after");
+                    }
                     yield return Until(() => z.Health < MaxHealth(s, z) || z.IsDead, 2f);
                     Check(swung && (z.IsDead || z.Health < MaxHealth(s, z)), $"A blow with {name} ({swing}) lands: {z.Health:0} of {MaxHealth(s, z):0} health left{(z.IsDown ? ", knocked down" : "")}");
                     yield return Settle(gc);
@@ -104,13 +109,12 @@ namespace Afterfall.Presentation
             z.Down = Mathf.Max(z.Down, 6f);
             s.Player.Vitals.Stamina = s.Player.Vitals.MaxStamina;
             Vector3 lies = gc.Sync.ZombieViewOf(z.Id) != null ? gc.Sync.ZombieViewOf(z.Id).Rig.ChestPosition : z.Position.ToUnity();
-            Vector3 beside = Ground(gc, lies - forward * 0.75f);
+            Vector3 beside = Ground(gc, lies - Vector3.Cross(Vector3.up, forward) * 0.7f);
             StandAndLook(gc, beside, lies);
             yield return Seconds(0.3f);
             float before = z.Health;
             bool stomped = gc.ShoveAhead();
             yield return UntilContact(gc, BodyAction.Stomp);
-            yield return null;
             yield return Still("combat_12_stomp");
             yield return Until(() => z.Health < before, 2f);
             Check(stomped && z.Health < before, $"Stamping on it takes {before - z.Health:0} of its {before:0} health");
@@ -123,14 +127,13 @@ namespace Afterfall.Presentation
                 yield return null;
                 Check(gc.SwingHeld(false), "The survivor's arms are free for the last blow");
                 yield return UntilContact(gc, BodyAction.Overhead);
-                yield return null;
                 yield return Still("combat_13_finisher");
                 yield return Until(() => z.IsDead, 2f);
                 Check(z.IsDead, $"A blow with the axe finishes it on the ground ({z.Health:0} health left)");
             }
             // The pool has spread by now. One still alive would be up again: it is the blow above that failed then.
             if (z.IsDead) yield return Seconds(8f);
-            LookFromTheSide(side, lies, forward, 2.6f, 1.9f);
+            LookDownOn(side, lies, forward);
             yield return Still("combat_14_blood_on_the_ground");
             yield return Settle(gc);
             StandAndLook(gc, spot, spot + forward * 10f);
@@ -148,8 +151,10 @@ namespace Afterfall.Presentation
             bool can = s.CanTakeDown(z.Id, out string why);
             bool taken = gc.TakeDown(z.Id);
             Check(can && taken, $"Crouched behind an infected that has not noticed: it can be taken down {why}");
-            yield return Until(() => gc.Player.Rig.Action == BodyAction.Takedown && gc.Player.Rig.ActionProgress > 0.35f, 4f);
+            yield return Until(() => gc.Player.Rig.Action == BodyAction.Takedown && gc.Player.Rig.ActionProgress > 0.36f, 4f);
             yield return Still("combat_20_takedown");
+            yield return UntilContact(gc, BodyAction.Takedown);
+            yield return Still("combat_21_takedown_contact");
             yield return Until(() => z.IsDead, 3f);
             Check(z.IsDead, $"The takedown killed it ({z.Health:0} health left)");
             yield return Until(() => gc.Player.Rig.Action != BodyAction.Takedown, 2f);
@@ -284,6 +289,14 @@ namespace Afterfall.Presentation
             Vector3 right = Vector3.Cross(Vector3.up, forward);
             Vector3 from = at + right * distance - forward * 0.35f + Vector3.up * (height + 0.25f);
             side.transform.SetPositionAndRotation(from, Quaternion.LookRotation(at + Vector3.up * (height * 0.8f) - from));
+            side.enabled = true;
+        }
+
+        /// <summary>Down on something lying there, from its right.</summary>
+        private static void LookDownOn(Camera side, Vector3 at, Vector3 forward)
+        {
+            Vector3 from = at + Vector3.Cross(Vector3.up, forward) * 1.9f - forward * 0.5f + Vector3.up * 1.7f;
+            side.transform.SetPositionAndRotation(from, Quaternion.LookRotation(at - from));
             side.enabled = true;
         }
 

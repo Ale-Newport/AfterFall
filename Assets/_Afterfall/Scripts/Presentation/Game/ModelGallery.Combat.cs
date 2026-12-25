@@ -22,31 +22,47 @@ namespace Afterfall.Presentation
             foreach ((BodyAction action, string item, bool backhand) in Blows)
             {
                 GameObject strip = Subject("blow_" + action);
-                // With the one it is meant for, as far away as a blow reaches; not for what is done to one on the ground or from behind.
-                bool struck = action != BodyAction.Stomp && action != BodyAction.Takedown;
+                // With the one it is meant for: as far away as a blow reaches, on the ground, or held from behind.
+                bool onGround = action == BodyAction.Stomp, fromBehind = action == BodyAction.Takedown;
                 float contact = BodyActions.Contact(action);
                 float[] moments = { contact * 0.35f, contact * 0.7f, contact * 0.9f, contact, contact + 0.12f, contact + (1f - contact) * 0.6f };
                 for (int i = 0; i < moments.Length; i++)
                 {
-                    HumanoidRig rig = InRow(strip.transform, i, struck ? 2.4f : 1.7f, PlayerCharacter.SurvivorPalette, false);
+                    HumanoidRig rig = InRow(strip.transform, i, 2.4f, PlayerCharacter.SurvivorPalette, false);
                     if (item != null && _boot.Content.Items.TryGet(item, out ItemDefinition held)) rig.SetHeldItem(held);
-                    bool crouched = action == BodyAction.Takedown;
-                    for (int k = 0; k < 40; k++) rig.Animate(0f, crouched, true, 0.02f);
+                    for (int k = 0; k < 40; k++) rig.Animate(0f, fromBehind, true, 0.02f);
                     rig.Backhand = backhand;
                     Transform at = rig.transform.parent;
-                    Vector3 target = at.position + at.forward * 0.8f + Vector3.up * (action == BodyAction.Stomp ? 0.2f : 1.2f);
-                    if (struck)
+                    HumanoidRig foe = InRow(at, 0, 0f, ZombieView.PaletteFor(5), true);
+                    foe.transform.parent.localPosition = onGround ? new Vector3(-0.85f, 0f, 0.55f) : new Vector3(0f, 0f, fromBehind ? 0.74f : 1.2f);
+                    foe.transform.parent.localRotation = Quaternion.Euler(0f, onGround ? -90f : fromBehind ? 0f : 180f, 0f);
+                    foe.Animate(0f, false, true, 0.02f);
+                    if (onGround)
                     {
-                        HumanoidRig foe = InRow(at, 0, 0f, ZombieView.PaletteFor(5), true);
-                        foe.transform.parent.localPosition = new Vector3(0f, 0f, 1.2f);
-                        foe.transform.parent.localRotation = Quaternion.Euler(0f, 180f, 0f);
-                        for (int k = 0; k < 20; k++) foe.Animate(0f, false, true, 0.02f);
-                        target = foe.StruckAt(action, at.position);
+                        foe.FallTowards(-foe.transform.parent.forward);
+                        foe.SetDown(true, 1f);
                     }
-                    rig.PlayAction(action, target);
-                    for (float t = 0f; t < moments[i] * BodyActions.Duration(action); t += step) rig.Animate(0f, crouched, true, step);
+                    for (int k = 0; k < 80; k++) foe.Animate(0f, false, true, 0.02f);
+                    float lands = contact * BodyActions.Duration(action);
+                    if (fromBehind) foe.Grab(lands - 0.4f, 0.45f);
+                    Vector3 target = onGround ? foe.StruckLying(at.position) : foe.StruckAt(action, at.position);
+                    if (fromBehind) rig.PlayAction(action, foe.NeckPosition, () => new HandHold(foe.NeckPosition, Vector3.zero, Vector3.zero));
+                    else rig.PlayAction(action, target);
+                    for (float t = 0f; t < moments[i] * BodyActions.Duration(action); t += step)
+                    {
+                        if (fromBehind)
+                        {
+                            if (t >= lands)
+                            {
+                                foe.FallTowards(at.forward);
+                                foe.SetDead(true);
+                            }
+                            foe.Animate(0f, false, true, step);
+                        }
+                        rig.Animate(0f, fromBehind, true, step);
+                    }
                 }
-                yield return Shoot($"characters/_blow_{action.ToString().ToLowerInvariant()}{(backhand ? "_back" : "")}", strip, 90f, 4f);
+                yield return Shoot($"characters/_blow_{action.ToString().ToLowerInvariant()}{(backhand ? "_back" : "")}", strip, 90f, 4f, 1.45f);
                 Destroy(strip);
             }
 
@@ -97,14 +113,14 @@ namespace Afterfall.Presentation
             for (int i = 0; i < 8; i++)
             {
                 HumanoidRig rig = InRow(lying.transform, 0, 0f, ZombieView.PaletteFor(i * 5), true);
-                rig.transform.parent.localPosition = new Vector3(i * 1.5f + i % 3 * 0.17f, 0f, i % 2 * 0.3f);
+                rig.transform.parent.localPosition = new Vector3(i * 1.6f, 0f, i % 2 * 0.4f);
                 rig.Animate(0f, false, true, 0.02f);
                 rig.FallTowards(rig.transform.parent.forward * (i < 4 ? -1f : 1f));
                 rig.SetDead(true);
                 for (int k = 0; k < 100; k++) rig.Animate(0f, false, true, 0.02f);
             }
-            yield return Shoot("characters/_lying", lying, 0f, 28f);
-            yield return Shoot("characters/_lying_above", lying, 0f, 75f);
+            yield return Shoot("characters/_lying", lying, 0f, 28f, 1.45f);
+            yield return Shoot("characters/_lying_above", lying, 0f, 75f, 1.45f);
             Destroy(lying);
         }
 

@@ -357,19 +357,6 @@ namespace Afterfall.Presentation
             for (int v = 0; v < 6; v++) Add("colonist_" + v, ColonistView.PaletteFor(v), false, 1.2f + v * 1.2f);
             for (int v = 0; v < 6; v++) Add("infected_" + v, ZombieView.PaletteFor(v), true, 8.4f + v * 1.2f);
             for (int v = 0; v < 2; v++) Add("runner_" + v, ZombieView.PaletteFor(v, true), true, 15.6f + v * 1.2f);
-            // Every body in every dye, and the runners.
-            GameObject crowd = Subject("crowd");
-            for (int i = 0; i < InfectedLook.Bodies * InfectedLook.Dyes + InfectedLook.RunnerBodies; i++)
-            {
-                int body = i % InfectedLook.Bodies, row = i / InfectedLook.Bodies;
-                bool runner = row == InfectedLook.Dyes;
-                Transform holder = new GameObject("look" + i).transform;
-                holder.SetParent(crowd.transform, false);
-                holder.localPosition = new Vector3(body * 0.85f, 0f, -row * 1.4f);
-                HumanoidRig.Create(holder, runner ? ZombieView.PaletteFor(body, true) : ZombieView.PaletteFor(i), true).Animate(0f, false, true, 0.02f);
-            }
-            yield return Shoot("characters/_crowd", crowd, 0f, 24f);
-            Destroy(crowd);
             foreach (var (_, rig) in rigs) rig.Animate(0f, false, true, 0.02f);
             yield return Shoot("characters/_lineup", lineup, 20f, 8f);
             foreach ((string name, HumanoidRig rig) in rigs)
@@ -386,6 +373,20 @@ namespace Afterfall.Presentation
             }
             yield return Shoot("characters/_walking", lineup, 70f, 8f);
             Destroy(lineup);
+
+            // Every body in every dye, and the runners.
+            GameObject crowd = Subject("crowd");
+            for (int i = 0; i < InfectedLook.Bodies * InfectedLook.Dyes + InfectedLook.RunnerBodies; i++)
+            {
+                int body = i % InfectedLook.Bodies, row = i / InfectedLook.Bodies;
+                bool runner = row == InfectedLook.Dyes;
+                Transform holder = new GameObject("look" + i).transform;
+                holder.SetParent(crowd.transform, false);
+                holder.localPosition = new Vector3(body * 0.85f, 0f, -row * 1.4f);
+                HumanoidRig.Create(holder, runner ? ZombieView.PaletteFor(body, true) : ZombieView.PaletteFor(i), true).Animate(0f, false, true, 0.02f);
+            }
+            yield return Shoot("characters/_crowd", crowd, 0f, 24f, 1.45f);
+            Destroy(crowd);
 
             // The motion-captured gait: a walk (1.3 m/s) and a run (3.6 m/s), six moments of one cycle each, from the side;
             // and an infected runner at full speed.
