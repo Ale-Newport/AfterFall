@@ -164,6 +164,33 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void AWalkerOfACrossingWhoLeftTheSettlementAndWasCaughtIsNotBackThereAfterALoad()
+        {
+            GameSession g = Street(out _);
+            StreetTraffic.District area = g.Traffic.Nearby.Where(d => d.OnStreet).OrderBy(d => Vec3.DistanceXZ(d.A, g.Player.Position)).First();
+            g.Player.Position = g.World.Layout.Ground(area.Position.X, area.Position.Z);
+            TestSupport.Build(g.World, "bed", g.Player.Position + new Vec3(4, 0, 0));
+            if (area.WantsCount > 0) Assert.IsTrue(g.Player.Inventory.TryAdd(area.WantsItem, area.WantsCount));
+            OpResult talk = g.RecruitPedestrian(area);
+            Assert.IsTrue(talk.Ok, talk.Message);
+            ColonistState someone = g.World.Colonists.Values.Single(c => c.SeedKey == area.SurvivorKey);
+            g.Colony.Leave(someone);
+            for (int i = 0; i < 120 && someone.Recruited; i++) TestSupport.Run(g, 1);
+            Assert.IsFalse(someone.Recruited, "On their own again");
+
+            Catch(g, someone);
+            Assert.AreEqual(ColonistActivity.Down, someone.Activity);
+            for (int i = 0; i < 60 && g.World.Outbreak.Lying.Count > 0; i++) TestSupport.Run(g, 5, .25);
+            Assert.IsTrue(g.World.Outbreak.Gone.Contains(area.SurvivorKey));
+            Assert.IsFalse(g.World.Colonists.ContainsKey(someone.Id));
+            Assert.IsFalse(area.HasPedestrian);
+
+            StreetTraffic.District loaded = OutbreakTests.Reload(g).Traffic.Districts[area.Index];
+            Assert.AreEqual(area.SurvivorKey, loaded.SurvivorKey);
+            Assert.IsFalse(loaded.HasPedestrian, "Nobody makes them again");
+        }
+
+        [Test]
         public void InAFallenDistrictEverybodyHasADoorwayOfTheirOwn()
         {
             GameSession g = Street(out ColonistState someone, OutbreakMode.FirstDays);

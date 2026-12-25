@@ -146,6 +146,8 @@ namespace Afterfall.Domain.World
             Vec3 Point() => new Vec3(Read() * .01f, 0, Read() * .01f);
             var settled = new HashSet<string>();
             foreach (var person in _world.Colonists.Values) settled.Add(person.SeedKey);
+            // Nor is anyone at their crossing who joined, left again and was lost to the infected.
+            settled.UnionWith(_world.Outbreak.Gone);
             int groups = Read();
             var heads = new Signal[Read()];
             int count = Read(), h = 0;
