@@ -136,6 +136,7 @@ namespace Afterfall.Presentation
             _reel = _rise = -1f;
             _down = false;
             _swingRate = SwingRate;
+            ForgetFall();
             _fallForward = true;
             Backhand = false;
         }
@@ -143,7 +144,8 @@ namespace Afterfall.Presentation
         /// <summary>Which way the body falls: away from a blow going <paramref name="worldDirection"/>.</summary>
         public void FallTowards(Vector3 worldDirection)
         {
-            if (_dead || IsDown || worldDirection.sqrMagnitude < 1e-4f) return;
+            // Nobody comes to lie on a backpack.
+            if (_dead || IsDown || _pack || worldDirection.sqrMagnitude < 1e-4f) return;
             _fallForward = Vector3.Dot(worldDirection, transform.parent != null ? transform.parent.forward : transform.forward) > 0f;
         }
 
@@ -157,15 +159,19 @@ namespace Afterfall.Presentation
             if (down && !_down)
             {
                 _deathT = atOnce ? 1f : 0f;
+                ForgetFall();
                 _grab = 0f;
                 _swing = _reel = _rise = -1f;
             }
             else if (!down && _down)
             {
                 _rise = 0f;
+                _riseReady = false;
                 _riseSeconds = Mathf.Max(0.2f, getUpSeconds);
             }
+            bool falls = down && !_down;
             _down = down;
+            if (falls) BeginFall();
         }
 
         /// <summary>The pose of a body that is down or rising; false when it is on its feet.</summary>
@@ -185,38 +191,9 @@ namespace Afterfall.Presentation
             }
             Rise(_rise);
             _skin?.Sync();
+            _skin?.Curl(0.3f, 0.3f);
             _face?.Update(dt, false, false);
             return true;
-        }
-
-        /// <summary>Getting up: the knees are drawn in under the body, which comes off the ground onto its heels and then straightens.</summary>
-        private void Rise(float t)
-        {
-            float lift = Ease(t / 0.6f);
-            float squat = t < 0.5f ? Ease(t / 0.4f) : 1f - Ease((t - 0.5f) / 0.5f);
-            float up = Ease((t - 0.45f) / 0.55f);
-            float dir = _fallForward ? 1f : -1f;
-            transform.localRotation = Quaternion.Euler(dir * 88f * (1f - lift), 0f, 0f);
-            transform.localPosition = new Vector3(0f, 0.12f * (1f - lift), 0f);
-
-            float thigh = Mathf.Lerp(-6f, -10f, up) - 82f * squat, knee = Mathf.Lerp(12f, 20f, up) + 104f * squat;
-            _body.localPosition = new Vector3(0f, CharacterLayout.PelvisY - 0.06f * up - 0.42f * squat, -0.08f * squat);
-            _body.localRotation = Quaternion.Euler(12f * up + 12f * squat, 0f, 0f);
-            _chest.localRotation = Quaternion.Euler(Mathf.Lerp(-6f, 26f, up) + 22f * squat, 0f, 4f * (1f - up));
-            _head.localRotation = Quaternion.Euler(Mathf.Lerp(-dir * 18f, -26f, up), 38f * (1f - lift), 6f * up);
-            // One hand pushes off the ground while the other comes up for balance.
-            _armL.localRotation = Quaternion.Euler(Mathf.Lerp(-10f, -40f, up) - 40f * squat, 0f, Mathf.Lerp(-72f, -10f, lift));
-            _armR.localRotation = Quaternion.Euler(Mathf.Lerp(-30f, -40f, up) - 10f * squat, 0f, Mathf.Lerp(58f, 12f, lift));
-            _foreL.localRotation = Quaternion.Euler(-50f + 20f * up, 0f, 0f);
-            _foreR.localRotation = Quaternion.Euler(-70f + 45f * up, 0f, 0f);
-            _wristL.localRotation = _wristR.localRotation = Quaternion.identity;
-            _legL.localRotation = Quaternion.Euler(thigh, 0f, -4f);
-            _legR.localRotation = Quaternion.Euler(thigh * 0.8f, 0f, 6f);
-            _shinL.localRotation = Quaternion.Euler(knee, 0f, 0f);
-            _shinR.localRotation = Quaternion.Euler(knee * 0.8f, 0f, 0f);
-            float pelvis = 12f * up + 12f * squat;
-            _footL.localRotation = Quaternion.Euler(Mathf.Lerp(30f, -thigh - knee - pelvis, lift), 0f, 0f);
-            _footR.localRotation = Quaternion.Euler(Mathf.Lerp(40f, -(thigh + knee) * 0.8f - pelvis, lift), 0f, 0f);
         }
 
         /// <summary>A strike from <paramref name="load"/> to <paramref name="hit"/>: drawn back, let go fast, and eased back to <paramref name="b"/>.</summary>

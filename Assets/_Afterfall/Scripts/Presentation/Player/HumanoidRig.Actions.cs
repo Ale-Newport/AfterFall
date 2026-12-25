@@ -211,6 +211,7 @@ namespace Afterfall.Presentation
         /// <summary>Blends the current action over the pose (called from Animate).</summary>
         private Pose ApplyAction(Pose b, float speed, float dt)
         {
+            _strokeFor = BodyAction.None;
             if (_act == BodyAction.None) return b;
             // Seated, only the hands act (the glovebox, the wheel): ducking in or out belongs to standing.
             if (_seated && (_act == BodyAction.EnterVehicle || _act == BodyAction.ExitVehicle || BodyActions.FullBody(_act)))
@@ -240,7 +241,9 @@ namespace Afterfall.Presentation
                 return b;
             }
             float u = held ? Mathf.Repeat(t, 1f) : Mathf.Clamp01(t);
-            Pose a = ActionPose(b, _act, u, held);
+            Pose a = StepIn(ActionPose(b, _act, u, held), _act, u);
+            if (_act == BodyAction.Ready) NoteStroke(_drawnFor, DrawnAt(_drawnFor));
+            else NoteStroke(_act, u);
             return Blend(b, a, _actWeight);
         }
 

@@ -205,6 +205,10 @@ namespace Afterfall.Presentation
                 float[] bend = finger.Thumb ? ThumbBend : KnuckleBend;
                 for (int i = 0; i < finger.Bones.Length; i++)
                     finger.Bones[i].rotation = Quaternion.AngleAxis(bend[Mathf.Min(i, bend.Length - 1)] * amount, axis) * finger.Bones[i].rotation;
+                if (!finger.Thumb || amount < 0.55f || finger.Bones.Length < 2) continue;
+                // In a fist, or round a handle, the thumb closes over the palm instead of standing up from it.
+                Vector3 reach = finger.Bones[finger.Bones.Length - 1].position - finger.Bones[0].position, over = Vector3.Cross(reach, n);
+                if (over.sqrMagnitude > 1e-10f) finger.Bones[0].rotation = Quaternion.AngleAxis((amount - 0.55f) * 190f, over.normalized) * finger.Bones[0].rotation;
             }
         }
 

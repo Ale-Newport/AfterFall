@@ -257,12 +257,25 @@ namespace Afterfall.Presentation
             Player.Rig.Backhand = !charged && Time.time < _comboUntil && !Player.Rig.Backhand;
             bool drawn = Player.Rig.Action == BodyAction.Ready;
             // Whatever the weapon, one on the ground is struck from above.
+            BodyAction swing = AttackFor(Session.EquippedItem);
+            EntityId foe = _foe;
+            float lands = Time.time + BodyActions.Duration(swing) * BodyActions.Contact(swing);
+            Vector3 at = StrikePoint(foe, swing);
+            // The weapon goes for the body as it comes, until it lands.
             float contact = _foeDown ? Player.Act(BodyAction.Overhead, BodyOf(_foe)) :
-                Player.Act(AttackFor(Session.EquippedItem), Player.transform.position + Vector3.up * 1.2f + CameraForwardFlat());
+                Player.Act(swing, at, () => new HandHold(at = Time.time < lands ? StrikePoint(foe, swing) : at, Vector3.zero, Vector3.zero));
             if (drawn) contact -= Player.Rig.SkipWindUp();
             Audio.Swing(Session.EquippedItem?.Tool, Player.transform.position + Vector3.up);
             StartCoroutine(StrikeAt(contact, charged));
             return true;
+        }
+
+        /// <summary>Where a blow at an infected is aimed (<see cref="HumanoidRig.StruckAt"/>), or the air ahead when nobody stands there.</summary>
+        private Vector3 StrikePoint(EntityId id, BodyAction swing)
+        {
+            ZombieView v = id.IsValid ? Sync.ZombieViewOf(id) : null;
+            Vector3 me = Player.transform.position;
+            return v == null ? me + Vector3.up * 1.2f + CameraForwardFlat() : v.Rig.StruckAt(swing, me);
         }
 
         /// <summary>The middle of an infected's body, standing or lying.</summary>

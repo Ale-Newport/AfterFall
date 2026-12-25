@@ -49,7 +49,7 @@ namespace Afterfall.Presentation
             _body.direction = lying ? 2 : 1;
             _body.radius = lying ? LyingRadius : BodyRadius;
             _body.height = BodyHeight;
-            _body.center = lying ? new Vector3(0f, LyingRadius, (Rig.LiesForward ? 1f : -1f) * BodyHeight * 0.5f) : new Vector3(0f, BodyHeight * 0.5f, 0f);
+            _body.center = lying ? new Vector3(0f, LyingRadius + Mathf.Clamp(Rig.LyingRise, -0.6f, 0.6f), (Rig.LiesForward ? 1f : -1f) * BodyHeight * 0.5f) : new Vector3(0f, BodyHeight * 0.5f, 0f);
         }
 
         /// <summary>A blow landed: the body reels from it at once, or falls the way it was thrown.</summary>

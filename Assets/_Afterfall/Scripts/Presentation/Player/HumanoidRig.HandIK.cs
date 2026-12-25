@@ -166,6 +166,7 @@ namespace Afterfall.Presentation
             }
 
             PlaceGunHands();
+            PlaceStrikingHands();
             _fkChest = _chest.localRotation;
             _fkArmL = _armL.localRotation;
             _fkArmR = _armR.localRotation;
@@ -179,10 +180,12 @@ namespace Afterfall.Presentation
                 Vector3 aimL = _ikTargetL, aimR = _ikTargetR;
                 // A hand close in with the elbow folded (a ladder's rungs) needs more passes to settle.
                 bool gun = _gun && _gunWeight > 0f && _held != null;
-                int passes = _climbing || _act == BodyAction.OpenDoor ? 5 : gun ? 4 : 2;
+                bool strikes = _strokeWeight > 0f;
+                int passes = _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes ? 4 : 2;
                 for (int i = 0; any && i < passes; i++)
                 {
                     if (gun) PlaceSupport();
+                    else if (strikes && _strokeTwo) PlaceOtherHand();
                     aimL += (_ikTargetL - _skin.GripL.position) * _ikWeightL;
                     aimR += (_ikTargetR - _skin.Grip.position) * _ikWeightR;
                     _chest.localRotation = _fkChest;
@@ -197,7 +200,7 @@ namespace Afterfall.Presentation
                 }
                 _skin.Curl(Curl(false), Curl(true));
             }
-            if (_gun) _handInWrist = Quaternion.Inverse(_wristR.rotation) * Hand.rotation;
+            if (_held != null) _handInWrist = Quaternion.Inverse(_wristR.rotation) * Hand.rotation;
         }
 
         private void PoseHands(Vector3 targetL, Vector3 targetR)
@@ -237,7 +240,7 @@ namespace Afterfall.Presentation
         private void OrientHand(bool right, HandHold hold, float weight)
         {
             Transform fore = right ? _foreR : _foreL, wrist = right ? _wristR : _wristL;
-            if (right && TurnGun(fore, wrist)) return;
+            if (right && (TurnGun(fore, wrist) || TurnWeapon(fore, wrist))) return;
             Quaternion fk = wrist.rotation;
             Quaternion relaxed = fk;
             bool holdingItem = right && _heldItem.Length > 0;
