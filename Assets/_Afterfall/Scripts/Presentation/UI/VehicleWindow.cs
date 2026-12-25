@@ -98,7 +98,7 @@ namespace Afterfall.Presentation.UI
                 var right = body.Put(UiKit.Div("col"));
                 right.style.marginLeft = 24;
                 right.style.width = 600;
-                right.Add(UiKit.Text("Backpack", "subtitle"));
+                right.Add(UiKit.Text("Carried", "subtitle"));
                 _bag = Grid(right, Afterfall.Domain.World.PlayerState.BackpackSlots, Afterfall.Domain.World.PlayerState.HotbarSize, (s, e) =>
                 {
                     Inventory b = Compartment(Gc.Session.Vehicles.Get(_id));

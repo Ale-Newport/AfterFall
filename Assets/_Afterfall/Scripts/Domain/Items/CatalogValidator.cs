@@ -162,6 +162,8 @@ namespace Afterfall.Domain.Items
             if (w.Wind < 0f || w.Wind > 1f || w.Water < 0f || w.Water > 1f) errors.Add($"{who}: wind and water resistance must be 0..1.");
             if (w.Mobility <= 0.3f || w.Mobility > 1.2f) errors.Add($"{who}: mobility multiplier out of range.");
             if (w.Insulation < -5f || w.Insulation > 40f) errors.Add($"{who}: insulation out of range.");
+            if (w.Carry < 0f || w.Carry > 10f) errors.Add($"{who}: carrying bonus must be 0..10 kg.");
+            if (w.Carry > 0f && (i.Container == null || w.Slot != EquipSlot.Back)) errors.Add($"{who}: only a bag on the back helps to carry.");
         }
 
         private static void CheckContainer(ItemDefinition i, string who, List<string> errors)

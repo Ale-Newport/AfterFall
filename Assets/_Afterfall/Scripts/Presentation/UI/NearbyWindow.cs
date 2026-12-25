@@ -75,7 +75,7 @@ namespace Afterfall.Presentation.UI
             var right = body.Put(UiKit.Div("col"));
             right.style.marginLeft = 18;
             right.style.width = 580;
-            right.Add(UiKit.Text("Backpack", "subtitle"));
+            right.Add(UiKit.Text("Carried", "subtitle"));
             _bag = Grid(right, PlayerState.BackpackSlots, PlayerState.HotbarSize, (s, e) => PutAway(s.Index, e.shiftKey));
             _hands = new LootPane(gc, Root, () =>
             {
@@ -227,7 +227,7 @@ namespace Afterfall.Presentation.UI
         }
 
         private static string Measure(ItemDefinition d) => d.Container != null
-            ? $"{d.Name}, {d.Container.Slots} slots up to {d.Container.MaxWeight:0.#} kg"
+            ? $"{d.Name}, {d.Container.Slots} slots up to {d.Container.MaxWeight:0.#} kg" + (d.Wear != null && d.Wear.Carry > 0f ? $", carry {d.Wear.Carry:0.#} kg more" : "")
             : $"{d.Name}, warmth {d.Wear.Insulation:0.#}, stops {d.Wear.Scratch:0}% of scratches and {d.Wear.Bite:0}% of bites";
 
         public override void Refresh()

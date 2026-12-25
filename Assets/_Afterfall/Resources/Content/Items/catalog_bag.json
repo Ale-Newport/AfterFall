@@ -377,7 +377,7 @@
  {
   "id": "bag_baseball_bag",
   "name": "Baseball Bag",
-  "description": "Baseball Bag. Holds 8 stacks, up to 10 kg.",
+  "description": "Baseball Bag. Holds 8 stacks, up to 10 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "sports_bag",
@@ -399,6 +399,16 @@
    "maxWeight": 10,
    "weightReduction": 0.05,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.98,
+   "carry": 3
   },
   "art": {
    "shape": "duffel",
@@ -497,7 +507,7 @@
  {
   "id": "bag_bowling_ball_bag",
   "name": "Bowling Ball Bag",
-  "description": "Bowling Ball Bag. Holds 8 stacks, up to 10 kg.",
+  "description": "Bowling Ball Bag. Holds 8 stacks, up to 10 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "sports_bag",
@@ -519,6 +529,16 @@
    "maxWeight": 10,
    "weightReduction": 0.05,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.98,
+   "carry": 3
   },
   "art": {
    "shape": "duffel",
@@ -558,7 +578,7 @@
  {
   "id": "bag_breakdown_bag",
   "name": "Breakdown Bag",
-  "description": "Breakdown Bag. Holds 14 stacks, up to 18 kg.",
+  "description": "Breakdown Bag. Holds 14 stacks, up to 18 kg. Worn on the back, it lets you carry 5 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "duffel_work",
@@ -580,6 +600,16 @@
    "maxWeight": 18,
    "weightReduction": 0.15,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.97,
+   "carry": 5
   },
   "art": {
    "shape": "duffel",
@@ -619,7 +649,7 @@
  {
   "id": "bag_burglar_bag",
   "name": "Burglar Bag",
-  "description": "Burglar Bag. Holds 14 stacks, up to 18 kg.",
+  "description": "Burglar Bag. Holds 14 stacks, up to 18 kg. Worn on the back, it lets you carry 5 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "duffel_work",
@@ -641,6 +671,16 @@
    "maxWeight": 18,
    "weightReduction": 0.15,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.97,
+   "carry": 5
   },
   "art": {
    "shape": "duffel",
@@ -925,7 +965,7 @@
  {
   "id": "bag_dancer",
   "name": "Dancer Bag",
-  "description": "Dancer Bag. Holds 8 stacks, up to 10 kg.",
+  "description": "Dancer Bag. Holds 8 stacks, up to 10 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "sports_bag",
@@ -947,6 +987,16 @@
    "maxWeight": 10,
    "weightReduction": 0.05,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.98,
+   "carry": 3
   },
   "art": {
    "shape": "duffel",
@@ -1227,7 +1277,7 @@
  {
   "id": "bag_duffel_bag",
   "name": "Duffel Bag",
-  "description": "Duffel Bag. Holds 14 stacks, up to 18 kg.",
+  "description": "Duffel Bag. Holds 14 stacks, up to 18 kg. Worn on the back, it lets you carry 5 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "duffel",
@@ -1250,6 +1300,16 @@
    "maxWeight": 18,
    "weightReduction": 0.15,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.97,
+   "carry": 5
   },
   "art": {
    "shape": "duffel",
@@ -1289,7 +1349,7 @@
  {
   "id": "bag_fanny_pack",
   "name": "Fanny Pack",
-  "description": "Fanny Pack. Holds 12 stacks, up to 14 kg.",
+  "description": "Fanny Pack. Holds 12 stacks, up to 14 kg. Worn on the back, it lets you carry 2 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "pouch",
@@ -1312,6 +1372,16 @@
    "maxWeight": 14,
    "weightReduction": 0.2,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 2
   },
   "art": {
    "shape": "backpack",
@@ -1351,7 +1421,7 @@
  {
   "id": "bag_fanny_pack_hide",
   "name": "Fanny Pack Hide",
-  "description": "Fanny Pack Hide. Holds 12 stacks, up to 14 kg.",
+  "description": "Fanny Pack Hide. Holds 12 stacks, up to 14 kg. Worn on the back, it lets you carry 2 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "pouch",
@@ -1374,6 +1444,16 @@
    "maxWeight": 14,
    "weightReduction": 0.2,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 2
   },
   "art": {
    "shape": "backpack",
@@ -1413,7 +1493,7 @@
  {
   "id": "bag_fanny_pack_tarp",
   "name": "Fanny Pack Tarp",
-  "description": "Fanny Pack Tarp. Holds 12 stacks, up to 14 kg.",
+  "description": "Fanny Pack Tarp. Holds 12 stacks, up to 14 kg. Worn on the back, it lets you carry 2 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "pouch",
@@ -1436,6 +1516,16 @@
    "maxWeight": 14,
    "weightReduction": 0.2,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 2
   },
   "art": {
    "shape": "backpack",
@@ -1475,7 +1565,7 @@
  {
   "id": "bag_field_pack",
   "name": "Field Pack",
-  "description": "Field Pack. Holds 18 stacks, up to 22 kg.",
+  "description": "Field Pack. Holds 18 stacks, up to 22 kg. Worn on the back, it lets you carry 6 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "backpack",
@@ -1498,6 +1588,16 @@
    "maxWeight": 22,
    "weightReduction": 0.3,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 6
   },
   "art": {
    "shape": "backpack",
@@ -1537,7 +1637,7 @@
  {
   "id": "bag_field_pack_army",
   "name": "Army Field Pack",
-  "description": "Army Field Pack. Holds 18 stacks, up to 22 kg.",
+  "description": "Army Field Pack. Holds 18 stacks, up to 22 kg. Worn on the back, it lets you carry 6 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "backpack",
@@ -1559,6 +1659,16 @@
    "maxWeight": 22,
    "weightReduction": 0.3,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 6
   },
   "art": {
    "shape": "backpack",
@@ -1841,7 +1951,7 @@
  {
   "id": "bag_framepack_crafted_large",
   "name": "Crafted Large Framepack Bag",
-  "description": "Crafted Large Framepack Bag. Holds 18 stacks, up to 22 kg.",
+  "description": "Crafted Large Framepack Bag. Holds 18 stacks, up to 22 kg. Worn on the back, it lets you carry 8 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "case",
@@ -1863,6 +1973,16 @@
    "maxWeight": 22,
    "weightReduction": 0.3,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 8
   },
   "art": {
    "shape": "backpack",
@@ -1903,7 +2023,7 @@
  {
   "id": "bag_framepack_crafted_small",
   "name": "Crafted Small Framepack Bag",
-  "description": "Crafted Small Framepack Bag. Holds 18 stacks, up to 22 kg.",
+  "description": "Crafted Small Framepack Bag. Holds 18 stacks, up to 22 kg. Worn on the back, it lets you carry 7 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "case",
@@ -1925,6 +2045,16 @@
    "maxWeight": 22,
    "weightReduction": 0.3,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 7
   },
   "art": {
    "shape": "backpack",
@@ -1965,7 +2095,7 @@
  {
   "id": "bag_framepack_large_crafted",
   "name": "Large Crafted Framepack Bag",
-  "description": "Large Crafted Framepack Bag. Holds 18 stacks, up to 22 kg.",
+  "description": "Large Crafted Framepack Bag. Holds 18 stacks, up to 22 kg. Worn on the back, it lets you carry 8 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "case",
@@ -1988,6 +2118,16 @@
    "maxWeight": 22,
    "weightReduction": 0.3,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 8
   },
   "art": {
    "shape": "backpack",
@@ -2028,7 +2168,7 @@
  {
   "id": "bag_framepack_tarp_large",
   "name": "Large Framepack Tarp Bag",
-  "description": "Large Framepack Tarp Bag. Holds 18 stacks, up to 22 kg.",
+  "description": "Large Framepack Tarp Bag. Holds 18 stacks, up to 22 kg. Worn on the back, it lets you carry 8 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "case",
@@ -2050,6 +2190,16 @@
    "maxWeight": 22,
    "weightReduction": 0.3,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 8
   },
   "art": {
    "shape": "backpack",
@@ -2090,7 +2240,7 @@
  {
   "id": "bag_framepack_tarp_small",
   "name": "Small Framepack Tarp Bag",
-  "description": "Small Framepack Tarp Bag. Holds 18 stacks, up to 22 kg.",
+  "description": "Small Framepack Tarp Bag. Holds 18 stacks, up to 22 kg. Worn on the back, it lets you carry 7 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "case",
@@ -2112,6 +2262,16 @@
    "maxWeight": 22,
    "weightReduction": 0.3,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 7
   },
   "art": {
    "shape": "backpack",
@@ -2211,7 +2371,7 @@
  {
   "id": "bag_golf_bag",
   "name": "Golf Bag",
-  "description": "Golf Bag. Holds 8 stacks, up to 10 kg.",
+  "description": "Golf Bag. Holds 8 stacks, up to 10 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "sports_bag",
@@ -2233,6 +2393,16 @@
    "maxWeight": 10,
    "weightReduction": 0.05,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.98,
+   "carry": 3
   },
   "art": {
    "shape": "duffel",
@@ -2272,7 +2442,7 @@
  {
   "id": "bag_golf_bag_melee",
   "name": "Golf Bag Melee",
-  "description": "Golf Bag Melee. Holds 8 stacks, up to 10 kg.",
+  "description": "Golf Bag Melee. Holds 8 stacks, up to 10 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "sports_bag",
@@ -2294,6 +2464,16 @@
    "maxWeight": 10,
    "weightReduction": 0.05,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.98,
+   "carry": 3
   },
   "art": {
    "shape": "duffel",
@@ -2394,7 +2574,7 @@
  {
   "id": "bag_hiking_bag",
   "name": "Hiking Bag",
-  "description": "Hiking Bag. Holds 18 stacks, up to 22 kg.",
+  "description": "Hiking Bag. Holds 18 stacks, up to 22 kg. Worn on the back, it lets you carry 6 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "backpack",
@@ -2416,6 +2596,16 @@
    "maxWeight": 22,
    "weightReduction": 0.3,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 6
   },
   "art": {
    "shape": "backpack",
@@ -2456,7 +2646,7 @@
  {
   "id": "bag_hiking_bag_big",
   "name": "Big Hiking Bag",
-  "description": "Big Hiking Bag. Holds 18 stacks, up to 22 kg.",
+  "description": "Big Hiking Bag. Holds 18 stacks, up to 22 kg. Worn on the back, it lets you carry 7 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "backpack",
@@ -2478,6 +2668,16 @@
    "maxWeight": 22,
    "weightReduction": 0.3,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 7
   },
   "art": {
    "shape": "backpack",
@@ -2518,7 +2718,7 @@
  {
   "id": "bag_hiking_bag_travel",
   "name": "Travel Hiking Bag",
-  "description": "Travel Hiking Bag. Holds 18 stacks, up to 22 kg.",
+  "description": "Travel Hiking Bag. Holds 18 stacks, up to 22 kg. Worn on the back, it lets you carry 6 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "backpack",
@@ -2540,6 +2740,16 @@
    "maxWeight": 22,
    "weightReduction": 0.3,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 6
   },
   "art": {
    "shape": "backpack",
@@ -2580,7 +2790,7 @@
  {
   "id": "bag_hiking_bag_travel_big",
   "name": "Travel Big Hiking Bag",
-  "description": "Travel Big Hiking Bag. Holds 18 stacks, up to 22 kg.",
+  "description": "Travel Big Hiking Bag. Holds 18 stacks, up to 22 kg. Worn on the back, it lets you carry 7 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "backpack",
@@ -2602,6 +2812,16 @@
    "maxWeight": 22,
    "weightReduction": 0.3,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 7
   },
   "art": {
    "shape": "backpack",
@@ -2642,7 +2862,7 @@
  {
   "id": "bag_hydration_backpack",
   "name": "Hydration Backpack",
-  "description": "Hydration Backpack. Holds 12 stacks, up to 14 kg.",
+  "description": "Hydration Backpack. Holds 12 stacks, up to 14 kg. Worn on the back, it lets you carry 4 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "backpack",
@@ -2665,6 +2885,16 @@
    "maxWeight": 14,
    "weightReduction": 0.2,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 4
   },
   "art": {
    "shape": "backpack",
@@ -3067,7 +3297,7 @@
  {
   "id": "bag_military",
   "name": "Military Bag",
-  "description": "Military Bag. Holds 14 stacks, up to 18 kg.",
+  "description": "Military Bag. Holds 14 stacks, up to 18 kg. Worn on the back, it lets you carry 5 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "duffel_work",
@@ -3089,6 +3319,16 @@
    "maxWeight": 18,
    "weightReduction": 0.15,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.97,
+   "carry": 5
   },
   "art": {
    "shape": "duffel",
@@ -3130,7 +3370,7 @@
  {
   "id": "bag_money_bag",
   "name": "Money Bag",
-  "description": "Money Bag. Holds 14 stacks, up to 18 kg.",
+  "description": "Money Bag. Holds 14 stacks, up to 18 kg. Worn on the back, it lets you carry 5 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "duffel_work",
@@ -3152,6 +3392,16 @@
    "maxWeight": 18,
    "weightReduction": 0.15,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.97,
+   "carry": 5
   },
   "art": {
    "shape": "duffel",
@@ -3250,7 +3500,7 @@
  {
   "id": "bag_police",
   "name": "Police Bag",
-  "description": "Police Bag. Holds 14 stacks, up to 18 kg.",
+  "description": "Police Bag. Holds 14 stacks, up to 18 kg. Worn on the back, it lets you carry 5 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "duffel_work",
@@ -3272,6 +3522,16 @@
    "maxWeight": 18,
    "weightReduction": 0.15,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.97,
+   "carry": 5
   },
   "art": {
    "shape": "duffel",
@@ -3311,7 +3571,7 @@
  {
   "id": "bag_prison_bag",
   "name": "Prison Bag",
-  "description": "Prison Bag. Holds 14 stacks, up to 18 kg.",
+  "description": "Prison Bag. Holds 14 stacks, up to 18 kg. Worn on the back, it lets you carry 5 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "duffel_work",
@@ -3333,6 +3593,16 @@
    "maxWeight": 18,
    "weightReduction": 0.15,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.97,
+   "carry": 5
   },
   "art": {
    "shape": "duffel",
@@ -5667,7 +5937,7 @@
  {
   "id": "bag_satchel",
   "name": "Satchel",
-  "description": "Satchel. Holds 6 stacks, up to 6 kg.",
+  "description": "Satchel. Holds 6 stacks, up to 6 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "pouch",
@@ -5689,6 +5959,16 @@
    "maxWeight": 6,
    "weightReduction": 0.1,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 3
   },
   "art": {
    "shape": "satchel",
@@ -5728,7 +6008,7 @@
  {
   "id": "bag_satchel_cloth_burlap",
   "name": "Satchel Cloth Burlap",
-  "description": "Satchel Cloth Burlap. Holds 6 stacks, up to 6 kg.",
+  "description": "Satchel Cloth Burlap. Holds 6 stacks, up to 6 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "pouch",
@@ -5750,6 +6030,16 @@
    "maxWeight": 6,
    "weightReduction": 0.1,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 3
   },
   "art": {
    "shape": "satchel",
@@ -5789,7 +6079,7 @@
  {
   "id": "bag_satchel_cloth_cotton",
   "name": "Cotton Satchel Cloth",
-  "description": "Cotton Satchel Cloth. Holds 6 stacks, up to 6 kg.",
+  "description": "Cotton Satchel Cloth. Holds 6 stacks, up to 6 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "pouch",
@@ -5811,6 +6101,16 @@
    "maxWeight": 6,
    "weightReduction": 0.1,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 3
   },
   "art": {
    "shape": "satchel",
@@ -5850,7 +6150,7 @@
  {
   "id": "bag_satchel_cloth_denim",
   "name": "Denim Satchel Cloth",
-  "description": "Denim Satchel Cloth. Holds 6 stacks, up to 6 kg.",
+  "description": "Denim Satchel Cloth. Holds 6 stacks, up to 6 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "pouch",
@@ -5873,6 +6173,16 @@
    "maxWeight": 6,
    "weightReduction": 0.1,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 3
   },
   "art": {
    "shape": "satchel",
@@ -5912,7 +6222,7 @@
  {
   "id": "bag_satchel_fishing",
   "name": "Fishing Satchel",
-  "description": "Fishing Satchel. Holds 6 stacks, up to 6 kg.",
+  "description": "Fishing Satchel. Holds 6 stacks, up to 6 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "pouch",
@@ -5934,6 +6244,16 @@
    "maxWeight": 6,
    "weightReduction": 0.1,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 3
   },
   "art": {
    "shape": "satchel",
@@ -5973,7 +6293,7 @@
  {
   "id": "bag_satchel_hide",
   "name": "Satchel Hide",
-  "description": "Satchel Hide. Holds 6 stacks, up to 6 kg.",
+  "description": "Satchel Hide. Holds 6 stacks, up to 6 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "pouch",
@@ -5995,6 +6315,16 @@
    "maxWeight": 6,
    "weightReduction": 0.1,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 3
   },
   "art": {
    "shape": "satchel",
@@ -6034,7 +6364,7 @@
  {
   "id": "bag_satchel_leather",
   "name": "Leather Satchel",
-  "description": "Leather Satchel. Holds 6 stacks, up to 6 kg.",
+  "description": "Leather Satchel. Holds 6 stacks, up to 6 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "pouch",
@@ -6056,6 +6386,16 @@
    "maxWeight": 6,
    "weightReduction": 0.1,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 3
   },
   "art": {
    "shape": "satchel",
@@ -6096,7 +6436,7 @@
  {
   "id": "bag_satchel_light_cloth_denim",
   "name": "Light Denim Satchel Cloth",
-  "description": "Light Denim Satchel Cloth. Holds 6 stacks, up to 6 kg.",
+  "description": "Light Denim Satchel Cloth. Holds 6 stacks, up to 6 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "pouch",
@@ -6118,6 +6458,16 @@
    "maxWeight": 6,
    "weightReduction": 0.1,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 3
   },
   "art": {
    "shape": "satchel",
@@ -6157,7 +6507,7 @@
  {
   "id": "bag_satchel_mail",
   "name": "Satchel Mail",
-  "description": "Satchel Mail. Holds 6 stacks, up to 6 kg.",
+  "description": "Satchel Mail. Holds 6 stacks, up to 6 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "pouch",
@@ -6179,6 +6529,16 @@
    "maxWeight": 6,
    "weightReduction": 0.1,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 3
   },
   "art": {
    "shape": "satchel",
@@ -6218,7 +6578,7 @@
  {
   "id": "bag_satchel_medical",
   "name": "Medical Satchel",
-  "description": "Medical Satchel. Holds 6 stacks, up to 6 kg.",
+  "description": "Medical Satchel. Holds 6 stacks, up to 6 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "kit",
@@ -6240,6 +6600,16 @@
    "maxWeight": 6,
    "weightReduction": 0.1,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 3
   },
   "art": {
    "shape": "satchel",
@@ -6279,7 +6649,7 @@
  {
   "id": "bag_satchel_military",
   "name": "Military Satchel",
-  "description": "Military Satchel. Holds 14 stacks, up to 18 kg.",
+  "description": "Military Satchel. Holds 14 stacks, up to 18 kg. Worn on the back, it lets you carry 5 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "pouch",
@@ -6301,6 +6671,16 @@
    "maxWeight": 18,
    "weightReduction": 0.15,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.97,
+   "carry": 5
   },
   "art": {
    "shape": "duffel",
@@ -6342,7 +6722,7 @@
  {
   "id": "bag_satchel_photo",
   "name": "Satchel Photo",
-  "description": "Satchel Photo. Holds 6 stacks, up to 6 kg.",
+  "description": "Satchel Photo. Holds 6 stacks, up to 6 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "pouch",
@@ -6364,6 +6744,16 @@
    "maxWeight": 6,
    "weightReduction": 0.1,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 3
   },
   "art": {
    "shape": "satchel",
@@ -6464,7 +6854,7 @@
  {
   "id": "bag_schoolbag",
   "name": "Schoolbag Bag",
-  "description": "Schoolbag Bag. Holds 12 stacks, up to 14 kg.",
+  "description": "Schoolbag Bag. Holds 12 stacks, up to 14 kg. Worn on the back, it lets you carry 4 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "backpack",
@@ -6486,6 +6876,16 @@
    "maxWeight": 14,
    "weightReduction": 0.2,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 4
   },
   "art": {
    "shape": "backpack",
@@ -6525,7 +6925,7 @@
  {
   "id": "bag_schoolbag_kids",
   "name": "Kids Schoolbag Bag",
-  "description": "Kids Schoolbag Bag. Holds 12 stacks, up to 14 kg.",
+  "description": "Kids Schoolbag Bag. Holds 12 stacks, up to 14 kg. Worn on the back, it lets you carry 4 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "backpack",
@@ -6547,6 +6947,16 @@
    "maxWeight": 14,
    "weightReduction": 0.2,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 4
   },
   "art": {
    "shape": "backpack",
@@ -6586,7 +6996,7 @@
  {
   "id": "bag_schoolbag_medical",
   "name": "Medical Schoolbag Bag",
-  "description": "Medical Schoolbag Bag. Holds 12 stacks, up to 14 kg.",
+  "description": "Medical Schoolbag Bag. Holds 12 stacks, up to 14 kg. Worn on the back, it lets you carry 4 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "backpack",
@@ -6608,6 +7018,16 @@
    "maxWeight": 14,
    "weightReduction": 0.2,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 4
   },
   "art": {
    "shape": "backpack",
@@ -6647,7 +7067,7 @@
  {
   "id": "bag_schoolbag_patches",
   "name": "Schoolbag Patches Bag",
-  "description": "Schoolbag Patches Bag. Holds 12 stacks, up to 14 kg.",
+  "description": "Schoolbag Patches Bag. Holds 12 stacks, up to 14 kg. Worn on the back, it lets you carry 4 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "backpack",
@@ -6669,6 +7089,16 @@
    "maxWeight": 14,
    "weightReduction": 0.2,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 4
   },
   "art": {
    "shape": "backpack",
@@ -6708,7 +7138,7 @@
  {
   "id": "bag_schoolbag_travel",
   "name": "Travel Schoolbag Bag",
-  "description": "Travel Schoolbag Bag. Holds 12 stacks, up to 14 kg.",
+  "description": "Travel Schoolbag Bag. Holds 12 stacks, up to 14 kg. Worn on the back, it lets you carry 4 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "backpack",
@@ -6730,6 +7160,16 @@
    "maxWeight": 14,
    "weightReduction": 0.2,
    "slot": "Back"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 4
   },
   "art": {
    "shape": "backpack",
@@ -6769,7 +7209,7 @@
  {
   "id": "bag_sheet_sling_bag",
   "name": "Sheet Sling Bag",
-  "description": "Sheet Sling Bag. Holds 8 stacks, up to 10 kg.",
+  "description": "Sheet Sling Bag. Holds 8 stacks, up to 10 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "case",
@@ -6791,6 +7231,16 @@
    "maxWeight": 10,
    "weightReduction": 0.0,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 3
   },
   "art": {
    "shape": "hard_case",
@@ -6830,7 +7280,7 @@
  {
   "id": "bag_sheriff",
   "name": "Sheriff Bag",
-  "description": "Sheriff Bag. Holds 14 stacks, up to 18 kg.",
+  "description": "Sheriff Bag. Holds 14 stacks, up to 18 kg. Worn on the back, it lets you carry 5 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "duffel_work",
@@ -6852,6 +7302,16 @@
    "maxWeight": 18,
    "weightReduction": 0.15,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.97,
+   "carry": 5
   },
   "art": {
    "shape": "duffel",
@@ -7326,7 +7786,7 @@
  {
   "id": "bag_sling_bag_hide",
   "name": "Sling Bag Hide",
-  "description": "Sling Bag Hide. Holds 8 stacks, up to 10 kg.",
+  "description": "Sling Bag Hide. Holds 8 stacks, up to 10 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "case",
@@ -7348,6 +7808,16 @@
    "maxWeight": 10,
    "weightReduction": 0.0,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 3
   },
   "art": {
    "shape": "hard_case",
@@ -7387,7 +7857,7 @@
  {
   "id": "bag_sling_bag_tarp",
   "name": "Sling Bag Tarp",
-  "description": "Sling Bag Tarp. Holds 8 stacks, up to 10 kg.",
+  "description": "Sling Bag Tarp. Holds 8 stacks, up to 10 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "case",
@@ -7409,6 +7879,16 @@
    "maxWeight": 10,
    "weightReduction": 0.0,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "carry": 3
   },
   "art": {
    "shape": "hard_case",
@@ -7448,7 +7928,7 @@
  {
   "id": "bag_survivor_bag",
   "name": "Survivor Bag",
-  "description": "Survivor Bag. Holds 14 stacks, up to 18 kg.",
+  "description": "Survivor Bag. Holds 14 stacks, up to 18 kg. Worn on the back, it lets you carry 5 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "duffel_work",
@@ -7470,6 +7950,16 @@
    "maxWeight": 18,
    "weightReduction": 0.15,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.97,
+   "carry": 5
   },
   "art": {
    "shape": "duffel",
@@ -7509,7 +7999,7 @@
  {
   "id": "bag_swat",
   "name": "SWAT Bag",
-  "description": "SWAT Bag. Holds 14 stacks, up to 18 kg.",
+  "description": "SWAT Bag. Holds 14 stacks, up to 18 kg. Worn on the back, it lets you carry 5 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "duffel_work",
@@ -7531,6 +8021,16 @@
    "maxWeight": 18,
    "weightReduction": 0.15,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.97,
+   "carry": 5
   },
   "art": {
    "shape": "duffel",
@@ -7570,7 +8070,7 @@
  {
   "id": "bag_tennis_bag",
   "name": "Tennis Bag",
-  "description": "Tennis Bag. Holds 8 stacks, up to 10 kg.",
+  "description": "Tennis Bag. Holds 8 stacks, up to 10 kg. Worn on the back, it lets you carry 3 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "sports_bag",
@@ -7592,6 +8092,16 @@
    "maxWeight": 10,
    "weightReduction": 0.05,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.98,
+   "carry": 3
   },
   "art": {
    "shape": "duffel",
@@ -7631,7 +8141,7 @@
  {
   "id": "bag_tool_bag",
   "name": "Tool Bag",
-  "description": "Tool Bag. Holds 14 stacks, up to 18 kg.",
+  "description": "Tool Bag. Holds 14 stacks, up to 18 kg. Worn on the back, it lets you carry 5 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "duffel",
@@ -7653,6 +8163,16 @@
    "maxWeight": 18,
    "weightReduction": 0.15,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.97,
+   "carry": 5
   },
   "art": {
    "shape": "duffel",
@@ -7750,7 +8270,7 @@
  {
   "id": "bag_treasure_bag",
   "name": "Treasure Bag",
-  "description": "Treasure Bag. Holds 14 stacks, up to 18 kg.",
+  "description": "Treasure Bag. Holds 14 stacks, up to 18 kg. Worn on the back, it lets you carry 5 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "duffel_work",
@@ -7772,6 +8292,16 @@
    "maxWeight": 18,
    "weightReduction": 0.15,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.97,
+   "carry": 5
   },
   "art": {
    "shape": "duffel",
@@ -7995,7 +8525,7 @@
  {
   "id": "bag_weapon_bag",
   "name": "Weapon Bag",
-  "description": "Weapon Bag. Holds 14 stacks, up to 18 kg.",
+  "description": "Weapon Bag. Holds 14 stacks, up to 18 kg. Worn on the back, it lets you carry 5 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "duffel",
@@ -8017,6 +8547,16 @@
    "maxWeight": 18,
    "weightReduction": 0.15,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.97,
+   "carry": 5
   },
   "art": {
    "shape": "duffel",
@@ -8119,7 +8659,7 @@
  {
   "id": "bag_worker_bag",
   "name": "Worker Bag",
-  "description": "Worker Bag. Holds 14 stacks, up to 18 kg.",
+  "description": "Worker Bag. Holds 14 stacks, up to 18 kg. Worn on the back, it lets you carry 5 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "duffel_work",
@@ -8141,6 +8681,16 @@
    "maxWeight": 18,
    "weightReduction": 0.15,
    "slot": "None"
+  },
+  "wear": {
+   "slot": "Back",
+   "insulation": 0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 0.97,
+   "carry": 5
   },
   "art": {
    "shape": "duffel",

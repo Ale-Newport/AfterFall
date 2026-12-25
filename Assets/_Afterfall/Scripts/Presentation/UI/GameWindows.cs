@@ -114,13 +114,13 @@ namespace Afterfall.Presentation.UI
         private readonly VisualElement _lockRow;
         private string _lockShown;
 
-        public InventoryWindow(UiManager ui, GameController gc, bool craftingFocus) : base(ui, gc, "Backpack & Crafting")
+        public InventoryWindow(UiManager ui, GameController gc, bool craftingFocus) : base(ui, gc, "Inventory & Crafting")
         {
             ItemCatalog items = gc.Session.Content.Items;
             var body = Root.Put(UiKit.Div("row", "grow"));
             body.style.alignItems = Align.FlexStart;
 
-            var left = body.Put(UiKit.Div("col"));
+            VisualElement left = body.Put(UiKit.Div("col"));
             left.style.width = 600;
             left.Add(UiKit.Text("Click to select · click another slot to move · right-click to use/equip · shift-click to split · first row = hotbar", "muted"));
             _slots = Grid(left, PlayerState.BackpackSlots, PlayerState.HotbarSize, OnSlot);
@@ -128,8 +128,13 @@ namespace Afterfall.Presentation.UI
             _weight = load.Put(UiKit.Text("", "muted", "grow"));
             load.Add(UiKit.Btn($"Character ({gc.Input.Name(gc.Input.Character)})", () => Ui.ToggleCharacter(), "btn--small"));
             // What is worn: click one to take it off (right-click clothing in the backpack to put it on).
+            // The rest scrolls: a full bag, many wounds and a long description together are taller than the window.
+            left.style.alignSelf = Align.Stretch;
+            left = left.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
+            left.AddToClassList("inventory-rest");
             _wornInfo = left.Put(UiKit.Text("", "muted"));
             _wornList = left.Put(UiKit.Div("row", "wrap-row"));
+            BuildBag(left);
             BuildCondition(left);
             _woundsInfo = left.Put(UiKit.Text("", "wrap"));
             _lockInfo = left.Put(UiKit.Text("", "wrap"));
@@ -226,8 +231,9 @@ namespace Afterfall.Presentation.UI
                 _slots[i].SetSelected(i == _selected);
                 _slots[i].SetActive(i == Gc.Session.Player.SelectedHotbar);
             }
-            _weight.text = $"Weight {inv.TotalWeight:0.0} / {Gc.Session.CarryMax:0} kg (comfortable up to {Gc.Session.CarryComfort:0} kg)";
+            _weight.text = $"Weight {Gc.Session.CarriedWeight:0.0} / {Gc.Session.CarryMax:0} kg (comfortable up to {Gc.Session.CarryComfort:0} kg)";
             RefreshWorn(items);
+            RefreshBag(items);
             RefreshDetail(inv, items);
             RefreshRecipes(inv);
         }
@@ -607,7 +613,8 @@ namespace Afterfall.Presentation.UI
                 lines.Add($"Feed: {Mathf.Max(1, Mathf.RoundToInt((1f - LightRules.Spent(st)) * d.Animal.Servings))}/{d.Animal.Servings} feeds left");
             if (d.BurnSeconds > 0) lines.Add($"Burns for {d.BurnSeconds:0}s in a furnace");
             if (d.EnergyKJ > 0) lines.Add($"Generator fuel: {d.EnergyKJ:0} kJ");
-            if (d.Wear != null)
+            if (d.Wear != null && d.Wear.Carry > 0f) lines.Add($"Worn on the back: carry {d.Wear.Carry:0.#} kg more" + (d.Wear.Mobility < 1f ? $" · {(1f - d.Wear.Mobility) * 100f:0} % slower" : ""));
+            else if (d.Wear != null)
                 lines.Add($"Worn: {d.Wear.Slot} · warmth +{d.Wear.Insulation:0.#} °C · scratch {d.Wear.Scratch:0} % · bite {d.Wear.Bite:0} %" + (d.Wear.Covers != null && d.Wear.Covers.Length > 0 ? " · covers " + string.Join(", ", d.Wear.Covers) : ""));
             if (d.Readable != null)
             {
@@ -685,7 +692,7 @@ namespace Afterfall.Presentation.UI
             string remedy = RemedyLine(d);
             if (remedy.Length > 0) lines.Add(remedy);
             _detailText.text = string.Join("\n", lines);
-            string bagKey = BagKey(inv, st, items) + GearKey(inv, st, d, items) + FarmKey(d) + SharpenKey(inv, _selected, d) + WoundKey(d) + LockKey(d, _selected);
+            string bagKey = BagKey(inv, st, items) + Gc.Session.WornBag.ItemId + GearKey(inv, st, d, items) + FarmKey(d) + SharpenKey(inv, _selected, d) + WoundKey(d) + LockKey(d, _selected);
             if (_detailActions.childCount == 0 || (string)_detailActions.userData != st.ItemId + _selected + bagKey)
             {
                 _detailActions.Clear();
@@ -728,6 +735,8 @@ namespace Afterfall.Presentation.UI
                         _detailActions.Add(UiKit.Btn($"Put in {items.NameOf(inv.GetSlot(b).ItemId)}", () => Report(Gc.Session.PutInBag(bagSlot, slot)), "btn--small"));
                         shown++;
                     }
+                    if (!Gc.Session.WornBag.IsEmpty)
+                        _detailActions.Add(UiKit.Btn($"Put in {items.NameOf(Gc.Session.WornBag.ItemId)} on your back", () => Report(Gc.Session.PutInWornBag(slot)), "btn--small"));
                 }
                 GearActions(inv, st, d, items, slot);
                 string used = st.ItemId;
@@ -772,7 +781,7 @@ namespace Afterfall.Presentation.UI
             var right = body.Put(UiKit.Div("col"));
             right.style.marginLeft = 24;
             right.style.width = 600;
-            right.Add(UiKit.Text("Backpack", "subtitle"));
+            right.Add(UiKit.Text("Carried", "subtitle"));
             _bagSlots = Grid(right, PlayerState.BackpackSlots, PlayerState.HotbarSize, (s, e) => Move(Gc.Session.Player.Inventory.Id, _inventoryId, s.Index, e.shiftKey));
             _hands = new LootPane(gc, Root, onTake);
         }

@@ -1,0 +1,65 @@
+using System;
+using System.Collections.Generic;
+using Afterfall.Core;
+using Afterfall.Domain.Items;
+using Afterfall.Domain.World;
+using Afterfall.Services;
+using UnityEngine.UIElements;
+
+namespace Afterfall.Presentation.UI
+{
+    /// <summary>The bag on the survivor's back, with its own slots under what is worn.</summary>
+    public sealed partial class InventoryWindow
+    {
+        private const int BagRow = PlayerState.HotbarSize;
+
+        private Label _bagInfo;
+        private ItemSlot[] _bagSlots;
+        private int _bagShown = -1;
+
+        private void BuildBag(VisualElement column)
+        {
+            _bagInfo = column.Put(UiKit.Text("", "wrap"));
+            _bagSlots = Grid(column, BagRow * 4, 0, OnBagSlot);
+        }
+
+        /// <summary>Puts the chosen backpack stack in; with none chosen, takes the clicked stack out (half of it with Shift).</summary>
+        private void OnBagSlot(ItemSlot slot, PointerDownEvent e)
+        {
+            GameSession s = Gc.Session;
+            if (_selected >= 0 && !s.Player.Inventory.GetSlot(_selected).IsEmpty)
+            {
+                OpResult put = s.PutInWornBag(_selected);
+                Report(put);
+                if (put.Ok) _selected = -1;
+            }
+            else
+            {
+                IReadOnlyList<ItemStack> inside = BagRules.Contents(s.WornBag);
+                if (slot.Index < inside.Count) Report(s.TakeOutOfWornBag(slot.Index, e.shiftKey ? Math.Max(1, inside[slot.Index].Quantity / 2) : int.MaxValue));
+            }
+            Refresh();
+        }
+
+        private void RefreshBag(ItemCatalog items)
+        {
+            ItemStack bag = Gc.Session.WornBag;
+            ItemDefinition d = bag.IsEmpty ? null : items.Get(bag.ItemId);
+            IReadOnlyList<ItemStack> inside = BagRules.Contents(bag);
+            // Whole rows, with room for one more: an empty bag shows one row, not all it could hold.
+            int rows = d == null ? 0 : Math.Min((d.Container.Slots + BagRow - 1) / BagRow, inside.Count / BagRow + 1);
+            int show = d == null ? 0 : Math.Min(Math.Min(Math.Max(d.Container.Slots, inside.Count), rows * BagRow), _bagSlots.Length);
+            if (show != _bagShown)
+            {
+                _bagShown = show;
+                UiKit.Show(_bagInfo, show > 0);
+                UiKit.Show(_bagSlots[0].parent, show > 0);
+                for (int i = 0; i < _bagSlots.Length; i++) UiKit.Show(_bagSlots[i], i < show);
+            }
+            if (d == null) return;
+            for (int i = 0; i < show; i++) _bagSlots[i].Set(i < inside.Count ? inside[i] : ItemStack.Empty, items);
+            _bagInfo.text = $"{d.Name} on your back: {inside.Count}/{d.Container.Slots} stacks, {BagRules.ContentsWeight(items, bag):0.#}/{d.Container.MaxWeight:0.#} kg. "
+                + (_selected >= 0 ? "Click here to put the chosen stack in." : inside.Count > 0 ? "Click a stack to take it out." : "Choose something above, then click here to put it in.");
+        }
+    }
+}

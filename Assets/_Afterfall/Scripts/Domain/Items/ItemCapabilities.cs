@@ -129,6 +129,9 @@ namespace Afterfall.Domain.Items
         /// <summary>Movement speed multiplier while worn (1 = none; heavy armour 0.9).</summary>
         public float Mobility { get; set; } = 1f;
 
+        /// <summary>Kilograms more the wearer can carry, with ease and at most (a bag on the back; see <c>WornBags</c>).</summary>
+        public float Carry { get; set; }
+
         /// <summary>Body parts it covers ("head", "torso", "arms", "hands", "legs", "feet", "neck", "face").</summary>
         public string[] Covers { get; set; } = Array.Empty<string>();
 
