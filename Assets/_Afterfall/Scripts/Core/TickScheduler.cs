@@ -29,6 +29,20 @@ namespace Afterfall.Core
         /// <summary>Simulated time dropped because a system could not catch up (diagnostics).</summary>
         public double DroppedSeconds { get; private set; }
 
+        /// <summary>Failures in a row after which a system rests for <see cref="SuspendSeconds"/> of simulated time.</summary>
+        public const int FailuresBeforeSuspend = 10;
+
+        public const double SuspendSeconds = 30.0;
+
+        /// <summary>
+        /// Raised each time a system throws. The exception stops only that system's tick: the systems
+        /// registered after it still run, so one faulty system never freezes the rest of the world.
+        /// </summary>
+        public event Action<Entry, Exception> SystemFailed;
+
+        /// <summary>Tests set this so that a throwing system fails them at once instead of being isolated.</summary>
+        public static bool ThrowOnFailure { get; set; }
+
         public void Register(ISimulationSystem system, double hz)
         {
             if (system == null) throw new ArgumentNullException(nameof(system));
@@ -58,16 +72,36 @@ namespace Afterfall.Core
             if (dt <= 0) return;
             foreach (Entry e in _entries)
             {
+                if (e.SuspendedFor > 0.0)
+                {
+                    e.SuspendedFor -= dt;
+                    continue;
+                }
                 e.Accumulator += dt;
                 int steps = 0;
                 while (e.Accumulator >= e.Interval && steps < MaxStepsPerAdvance)
                 {
-                    _stopwatch.Restart();
-                    e.System.Tick(e.Interval);
-                    _stopwatch.Stop();
-                    e.RecordTiming(_stopwatch.Elapsed.TotalMilliseconds);
                     e.Accumulator -= e.Interval;
                     steps++;
+                    _stopwatch.Restart();
+                    try
+                    {
+                        e.System.Tick(e.Interval);
+                        e.FailuresInARow = 0;
+                    }
+                    catch (Exception ex) when (!ThrowOnFailure)
+                    {
+                        e.RecordFailure(ex);
+                        SystemFailed?.Invoke(e, ex);
+                        if (e.FailuresInARow >= FailuresBeforeSuspend)
+                        {
+                            e.FailuresInARow = 0;
+                            e.SuspendedFor = SuspendSeconds;
+                            break;
+                        }
+                    }
+                    _stopwatch.Stop();
+                    e.RecordTiming(_stopwatch.Elapsed.TotalMilliseconds);
                 }
                 if (e.Accumulator >= e.Interval)
                 {
@@ -89,6 +123,21 @@ namespace Afterfall.Core
             public ISimulationSystem System { get; }
             public double Interval { get; }
             internal double Accumulator;
+            internal double SuspendedFor;
+            internal int FailuresInARow;
+
+            /// <summary>Ticks that threw since the session started, and the last exception.</summary>
+            public long Failures { get; private set; }
+
+            public Exception LastError { get; private set; }
+
+            internal void RecordFailure(Exception ex)
+            {
+                Failures++;
+                FailuresInARow++;
+                LastError = ex;
+            }
+
             public long TickCount { get; private set; }
             public double LastTickMs { get; private set; }
             public double AverageTickMs { get; private set; }

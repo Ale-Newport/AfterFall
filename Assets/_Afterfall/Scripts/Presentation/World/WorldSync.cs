@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
     /// rebuilt or destroyed when <see cref="WorldState.Version"/> changes; domain state is
     /// never derived from GameObjects (except physical positions reported back).
     /// </summary>
-    public sealed class WorldSync : MonoBehaviour
+    public sealed partial class WorldSync : MonoBehaviour
     {
         public const float ZombieViewRadius = 140f;
 

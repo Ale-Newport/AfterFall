@@ -8,7 +8,7 @@ namespace Afterfall.Presentation
     /// Cinemachine 3 camera setup: a third-person shoulder camera with obstacle avoidance and
     /// zoom, and an elevated strategic camera. The brain blends smoothly between them.
     /// </summary>
-    public sealed class CameraRig : MonoBehaviour
+    public sealed partial class CameraRig : MonoBehaviour
     {
         private GameController _gc;
         private Camera _camera;

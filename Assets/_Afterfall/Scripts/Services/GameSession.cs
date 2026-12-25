@@ -116,6 +116,7 @@ namespace Afterfall.Services
             Scheduler.Register(Devices, 10);
             CreateAnimals();
             Scheduler.Register(Animals, 4);
+            CreateAreas();
             Scheduler.RestorePhases(World.TickPhases);
 
             // A chunked world makes its surroundings now, so the first frame has ground, loot and trees.
@@ -224,7 +225,7 @@ namespace Afterfall.Services
 
         public float CarriedWeight => Player.Inventory.TotalWeight;
         /// <summary>Walking speed: slower with too much carried, and with a broken leg (less once it is splinted).</summary>
-        public float SpeedMultiplier =>
+        public float SpeedMultiplier => Modifier(Mod.MoveSpeed) *
             SurvivalRules.EncumbranceSpeedFactor(CarriedWeight, PlayerState.CarryComfortKg, PlayerState.CarryMaxKg) * WoundRules.SpeedFactor(Player.Vitals);
 
         public bool CanSprint => !Player.Vitals.IsDead && Player.Vitals.Stamina > 1f;

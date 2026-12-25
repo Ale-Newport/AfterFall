@@ -14,7 +14,7 @@ using Afterfall.Domain.World;
 namespace Afterfall.Persistence
 {
     /// <summary>Explicit, field-by-field mapping between the runtime world and the save schema.</summary>
-    public static class WorldStateMapper
+    public static partial class WorldStateMapper
     {
         // ================================================================== to DTO
 
@@ -132,13 +132,14 @@ namespace Afterfall.Persistence
             dto.Navigation = new NavigationDto { HasWaypoint = nav.HasWaypoint, Waypoint = nav.Waypoint, WaypointLabel = nav.WaypointLabel };
             foreach (MapMarker m in nav.Markers)
                 dto.Navigation.Markers.Add(new MapMarkerDto { Id = m.Id.Value, Name = m.Name, Position = m.Position, Kind = m.Kind.ToString() });
+            AreasToDto(w, dto);
             return dto;
         }
 
         private static PlayerDto ToDto(PlayerState p)
         {
             if (p == null) return null;
-            return new PlayerDto
+            var dto = new PlayerDto
             {
                 Id = p.Id.Value,
                 Position = p.Position,
@@ -155,6 +156,8 @@ namespace Afterfall.Persistence
                 NextActionTime = p.NextActionTime,
                 VehicleId = p.VehicleId.Value
             };
+            PlayerAreasToDto(p, dto);
+            return dto;
         }
 
         private static StructureDto ToDto(Structure s)
@@ -298,6 +301,7 @@ namespace Afterfall.Persistence
                 // A read of an item the content no longer has is dropped rather than kept dangling.
                 p.Reading = pd.Reading != null && content.Items.Contains(pd.Reading.ItemId)
                     ? new ReadingState { ItemId = pd.Reading.ItemId, Minutes = Math.Max(0f, pd.Reading.Minutes) } : null;
+                PlayerAreasFromDto(pd, p, content, warnings);
             }
 
             foreach (StructureDto sd in dto.Structures)
@@ -615,6 +619,7 @@ namespace Afterfall.Persistence
                 }
                 w.Navigation.Restore(markers, dto.Navigation.HasWaypoint, dto.Navigation.Waypoint, dto.Navigation.WaypointLabel);
             }
+            AreasFromDto(dto, w, content, warnings);
             return w;
         }
 

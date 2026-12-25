@@ -22,7 +22,7 @@ namespace Afterfall.Domain.World
         public bool Flying;
     }
 
-    public sealed class PlayerState
+    public sealed partial class PlayerState
     {
         public const int HotbarSize = 8;
         public const int BackpackSlots = 24;

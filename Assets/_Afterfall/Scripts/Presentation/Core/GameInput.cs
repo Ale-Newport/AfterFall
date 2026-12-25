@@ -10,7 +10,7 @@ namespace Afterfall.Presentation
     /// scripts read actions from here instead of polling devices, and every binding can be
     /// rebound at runtime (overrides persist in PlayerPrefs).
     /// </summary>
-    public sealed class GameInput : IDisposable
+    public sealed partial class GameInput : IDisposable
     {
         private const string OverridesKey = "afterfall.bindings";
 
@@ -20,10 +20,10 @@ namespace Afterfall.Presentation
         public readonly InputActionMap Tactical;
 
         // Global
-        public readonly InputAction Pause, Inventory, ToggleTactical, QuickSave, QuickLoad, DebugOverlay, Help, Build, CreativePanel, FreeFlight, WorldMap, MinimapZoomIn, MinimapZoomOut;
+        public readonly InputAction Pause, Inventory, ToggleTactical, QuickSave, QuickLoad, DebugOverlay, Help, Build, CreativePanel, FreeFlight, WorldMap, MinimapZoomIn, MinimapZoomOut, Character, Journal;
 
         // Player (third person)
-        public readonly InputAction Move, Look, Zoom, Jump, Sprint, Crouch, Interact, Primary, Secondary, Rotate, Drop, Deconstruct, Engine, Lights, Walk;
+        public readonly InputAction Move, Look, Zoom, Jump, Sprint, Crouch, Interact, Primary, Secondary, Rotate, Drop, Deconstruct, Engine, Lights, Walk, Shove, Horn, Search, Radio;
         public readonly InputAction[] Hotbar = new InputAction[8];
 
         // Tactical camera
@@ -50,6 +50,8 @@ namespace Afterfall.Presentation
             FreeFlight = Button(Global, "Free Flight", "<Keyboard>/f7");
             MinimapZoomIn = Button(Global, "Minimap Zoom In", "<Keyboard>/equals");
             MinimapZoomOut = Button(Global, "Minimap Zoom Out", "<Keyboard>/minus");
+            Character = Button(Global, "Character", "<Keyboard>/k");
+            Journal = Button(Global, "Journal", "<Keyboard>/j");
 
             Move = Player.AddAction("Move", InputActionType.Value);
             Move.AddCompositeBinding("2DVector").With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s").With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
@@ -70,6 +72,10 @@ namespace Afterfall.Presentation
             Engine = Button(Player, "Engine / Hotwire (hold)", "<Keyboard>/f");
             Lights = Button(Player, "Vehicle Lights", "<Keyboard>/l");
             Walk = Button(Player, "Walk (toggle)", "<Keyboard>/leftAlt");
+            Shove = Button(Player, "Shove", "<Keyboard>/v");
+            Horn = Button(Player, "Horn", "<Keyboard>/h");
+            Search = Button(Player, "Search Nearby", "<Keyboard>/g");
+            Radio = Button(Player, "Car Radio", "<Keyboard>/t");
             for (int i = 0; i < Hotbar.Length; i++) Hotbar[i] = Button(Player, $"Hotbar {i + 1}", $"<Keyboard>/{i + 1}");
 
             TacPan = Tactical.AddAction("Pan", InputActionType.Value);

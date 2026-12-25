@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
     /// Scene entry point (the only component in Main.unity). Loads content, settings and input,
     /// shows the main menu and starts/loads/ends game sessions. Everything else is created in code.
     /// </summary>
-    public sealed class GameBootstrap : MonoBehaviour
+    public sealed partial class GameBootstrap : MonoBehaviour
     {
         private GameController _game;
         private readonly GameRenderScale _renderScale = new GameRenderScale();
@@ -102,22 +102,24 @@ namespace Afterfall.Presentation
             }
         }
 
-        public void StartNewGame(DifficultyPreset preset, int seed, GameMode mode = GameMode.Survival, int worldVersion = 1, bool coast = false, bool legacyCoast = false, bool previousCity = false)
+        public void StartNewGame(DifficultyPreset preset, int seed, GameMode mode = GameMode.Survival, int worldVersion = 1, bool coast = false, bool legacyCoast = false, bool previousCity = false, NewGameSetup setup = null)
         {
             EndGame();
             Ui.HideMainMenu();
             Ui.ShowLoading("Generating world…");
-            StartCoroutine(NewGameRoutine(preset, seed, mode, worldVersion, coast, legacyCoast, previousCity));
+            StartCoroutine(NewGameRoutine(preset, seed, mode, worldVersion, coast, legacyCoast, previousCity, setup));
         }
 
-        private System.Collections.IEnumerator NewGameRoutine(DifficultyPreset preset, int seed, GameMode mode, int worldVersion, bool coast, bool legacyCoast, bool previousCity)
+        private System.Collections.IEnumerator NewGameRoutine(DifficultyPreset preset, int seed, GameMode mode, int worldVersion, bool coast, bool legacyCoast, bool previousCity, NewGameSetup setup)
         {
             yield return null; // let the loading screen render before the synchronous generation step
             GameSettings settings = GameSettings.FromPreset(preset);
             settings.Mode = mode;
             settings.WorldVersion = worldVersion;
             if (worldVersion == 3 && coast) settings.BasinContent = legacyCoast ? GameSettings.CoastContent : previousCity ? GameSettings.NorthbridgeContent : GameSettings.HillsideContent;
+            setup?.Configure(settings);
             GameSession session = NewGameFactory.Create(Content, seed, settings);
+            setup?.Begin(session);
             _game = GameController.Create(this, session, "save1");
         }
 

@@ -11,7 +11,7 @@ using UnityEngine.UIElements;
 namespace Afterfall.Presentation.UI
 {
     /// <summary>Third-person HUD: vitals, hotbar, prompt, clock, warnings, crafting and placement info.</summary>
-    public sealed class HudView
+    public sealed partial class HudView
     {
         private readonly UiManager _ui;
         private Inventory _iconInventory;
@@ -83,6 +83,7 @@ namespace Afterfall.Presentation.UI
             _placeReasons = _placePanel.Put(UiKit.Text("", "wrap"));
             _placePanel.Add(UiKit.Text("LMB place · R / wheel rotate · RMB cancel · B change", "muted"));
             foreach (VisualElement e in new VisualElement[] { _vitals, _craftPanel, _placePanel }) e.pickingMode = PickingMode.Ignore;
+            BuildAreas();
         }
 
         public void Refresh()
@@ -187,6 +188,7 @@ namespace Afterfall.Presentation.UI
 
             UiKit.Show(_placePanel, _gc.Build.IsPlacing);
             if (_gc.Build.IsPlacing) RefreshPlacement();
+            RefreshAreas(!tactical && !windows && !v.IsDead);
         }
 
         private void RefreshPlacement()
@@ -255,6 +257,7 @@ namespace Afterfall.Presentation.UI
             _clock.text = $"{tag}{clock.FormatTime()}{(clock.IsNight ? " (night)" : "")}  ·  {WeatherTuning.Describe(weather.Kind)}{(weather.ColdSnap > 0.05f ? ", cold snap" : "")}  {weather.OutdoorC:0} °C";
 
             _warnings.text = Warnings(v, carried);
+            RefreshAreaReadouts();
         }
 
         private string Warnings(SurvivalState v, float carried)

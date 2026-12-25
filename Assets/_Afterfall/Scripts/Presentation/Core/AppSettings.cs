@@ -19,7 +19,7 @@ namespace Afterfall.Presentation
     }
 
     /// <summary>Per-user preferences (not part of save games). Stored in PlayerPrefs.</summary>
-    public sealed class AppSettings
+    public sealed partial class AppSettings
     {
         private const string Prefix = "afterfall.settings.";
 
@@ -63,6 +63,7 @@ namespace Afterfall.Presentation
                 DiagnosticSections = PlayerPrefs.GetInt(Prefix + "diagnostics", (int)DiagnosticSection.Default),
                 MinimapRotate = PlayerPrefs.GetInt(Prefix + "minimapRotate", 0) == 1
             };
+            s.LoadAreas();
             s.Clamp();
             return s;
         }
@@ -84,6 +85,7 @@ namespace Afterfall.Presentation
             PlayerPrefs.SetString(Prefix + "creativeRecent", CreativeRecent ?? "");
             PlayerPrefs.SetInt(Prefix + "diagnostics", DiagnosticSections);
             PlayerPrefs.SetInt(Prefix + "minimapRotate", MinimapRotate ? 1 : 0);
+            SaveAreas();
             PlayerPrefs.Save();
         }
 

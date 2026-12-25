@@ -9,7 +9,7 @@ namespace Afterfall.Presentation
     /// shadows), the sky (<see cref="SkyRig"/>), ambient light, fog and the time-of-day colour grade,
     /// all from one keyed palette (<see cref="SkyPalette"/>) so they always agree.
     /// </summary>
-    public sealed class DayNightCycle : MonoBehaviour
+    public sealed partial class DayNightCycle : MonoBehaviour
     {
         /// <summary>Scales the fog (the basin thins it so the city's skyline shows across the river).</summary>
         public static float FogScale = 1f;

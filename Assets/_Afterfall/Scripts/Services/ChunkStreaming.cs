@@ -16,7 +16,7 @@ namespace Afterfall.Services
     /// Nodes nobody has touched are dropped again far from the survivor and every colonist, and are
     /// remade from the layout when someone comes back, so the world can be any size.
     /// </summary>
-    public sealed class ChunkStreaming
+    public sealed partial class ChunkStreaming
     {
         public const float SeedRadius = 640f;
         public const float PrefetchRadius = 1150f;

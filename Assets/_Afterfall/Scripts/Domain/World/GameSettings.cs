@@ -21,7 +21,7 @@ namespace Afterfall.Domain.World
     /// Independently configurable difficulty parameters. Presets are starting points;
     /// each value can be changed on its own.
     /// </summary>
-    public sealed class GameSettings
+    public sealed partial class GameSettings
     {
         public DifficultyPreset Preset { get; set; } = DifficultyPreset.Survival;
 

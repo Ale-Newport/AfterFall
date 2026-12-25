@@ -86,7 +86,7 @@ namespace Afterfall.Domain.World
     /// The complete authoritative state of a running game. Everything that must survive
     /// save/load lives here (or is regenerated deterministically from <see cref="Seed"/>).
     /// </summary>
-    public sealed class WorldState
+    public sealed partial class WorldState
     {
         private readonly Dictionary<EntityId, Inventory> _inventories = new Dictionary<EntityId, Inventory>();
         private readonly Dictionary<EntityId, EntityId> _inventoryOwner = new Dictionary<EntityId, EntityId>();

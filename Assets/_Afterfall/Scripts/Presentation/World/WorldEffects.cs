@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     /// <summary>Short-lived, distance-culled world effects. The particle pool belongs to Effekseer.</summary>
-    internal static class WorldEffects
+    internal static partial class WorldEffects
     {
         private static EffekseerEffectAsset _dust, _smoke, _sparks;
 

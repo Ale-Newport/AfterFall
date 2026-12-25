@@ -100,6 +100,12 @@ namespace Afterfall.Presentation
             yield return Capture("01_main_menu");
             yield return MainMenuScreens();
 
+            if (RequestedScenes() != null)
+            {
+                yield return RunRequestedScenes(playerSaves);
+                yield break;
+            }
+
             float t0 = Time.realtimeSinceStartup;
             _boot.StartNewGame(DifficultyPreset.Survival, 20261107);
             float timeout = t0 + P(180f);

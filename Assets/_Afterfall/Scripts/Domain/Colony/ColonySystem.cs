@@ -47,7 +47,7 @@ namespace Afterfall.Domain.Colony
     /// Every haul is backed by inventory reservations; failures release them, keep the items,
     /// and record a reason the player can review.
     /// </summary>
-    public sealed class ColonySystem : ISimulationSystem
+    public sealed partial class ColonySystem : ISimulationSystem
     {
         public const float WalkSpeed = 3.2f;
         public const float ArriveDistance = 1.8f;

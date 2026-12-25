@@ -178,12 +178,13 @@ namespace Afterfall.Presentation
             Audio.Initialize(this);
             InitializeGear();
             Session.Zombies.Adapter = new NavZombieAdapter(this);
+            InitializeAreas();
             Subscribe();
             Ui.AttachGame(this);
             Ui.HideLoading();
             Running = true;
             Ui.Toast(Session.World.Metrics.Saves == 0 && Session.Now < 5
-                ? "You wake up alone at a cold campfire. Search the crate, gather what you can, and survive. (F1 for controls)"
+                ? OpeningWords()
                 : $"Welcome back. {Session.World.Clock.FormatTime()}.", Severity.Info);
             StartCoroutine(BakeNavMesh());
         }
@@ -466,6 +467,7 @@ namespace Afterfall.Presentation
                 Playtime += Time.deltaTime;
             }
             UpdateCursor();
+            UpdateAreas();
             if (Player.Vehicle != null && IsDead) ExitVehicle(true);
             if (Player.Vehicle != null) UpdateVehicleInput();
             else if (Player.Climbing) UpdateClimbPrompt();
@@ -531,6 +533,7 @@ namespace Afterfall.Presentation
             if (i.MinimapZoomIn.WasPressedThisFrame()) Ui.ZoomMinimap(-1);
             if (i.MinimapZoomOut.WasPressedThisFrame()) Ui.ZoomMinimap(1);
 
+            if (!menuWindow) HandleAreaKeys();
             if (!GameplayInputActive) return;
             for (int h = 0; h < i.Hotbar.Length; h++)
                 if (i.Hotbar[h].WasPressedThisFrame()) Session.SelectHotbar(h);

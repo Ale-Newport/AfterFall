@@ -12,7 +12,7 @@ namespace Afterfall.Presentation
     /// Plays the procedural soundscape: footsteps, impacts, combat, infected, machine loops,
     /// ambience and UI cues, plus text captions for important sounds (accessibility).
     /// </summary>
-    public sealed class AudioDirector : MonoBehaviour
+    public sealed partial class AudioDirector : MonoBehaviour
     {
         private GameController _gc;
         private AudioSource _ui, _wind, _night, _rain;

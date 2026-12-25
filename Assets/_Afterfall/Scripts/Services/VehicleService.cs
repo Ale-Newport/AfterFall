@@ -27,7 +27,7 @@ namespace Afterfall.Services
     /// vehicle is, how far it went, crashes). Fuel, condition, locks and keys follow
     /// <see cref="VehicleRules"/>; running engines are heard by the infected (<see cref="VehicleSystem"/>).
     /// </summary>
-    public sealed class VehicleService
+    public sealed partial class VehicleService
     {
         public const float EnterRange = 3.2f;
         public const float SmashNoise = 22f;

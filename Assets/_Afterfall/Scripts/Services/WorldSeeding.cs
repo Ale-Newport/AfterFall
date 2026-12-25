@@ -14,8 +14,16 @@ namespace Afterfall.Services
     /// existed gets that building's fixtures once, on load, so new content appears in old worlds
     /// without touching anything the player already has.
     /// </summary>
-    public static class WorldSeeding
+    public static partial class WorldSeeding
     {
+        /// <summary>Everything the layout has that a loaded world lacks: fixtures and vehicles, survivors, then livestock.</summary>
+        public static void EnsureAll(WorldState world, ContentDatabase content)
+        {
+            EnsureFixtures(world, content);
+            EnsureSurvivors(world, content);
+            EnsureAnimals(world);
+        }
+
         /// <summary>
         /// Creates the keyed survivors of <paramref name="seeds"/> that the world does not have yet (a chunk's when it
         /// is first seeded, or the layout's in a save made before they existed); returns how many.

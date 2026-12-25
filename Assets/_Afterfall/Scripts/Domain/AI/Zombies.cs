@@ -39,7 +39,7 @@ namespace Afterfall.Domain.AI
         public static ZombieArchetype Wanderer() => new ZombieArchetype();
     }
 
-    public sealed class ZombieState
+    public sealed partial class ZombieState
     {
         public EntityId Id { get; set; }
         public string Archetype { get; set; } = "wanderer";

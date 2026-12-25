@@ -67,7 +67,7 @@ namespace Afterfall.Domain.AI
     }
 
     /// <summary>Runs perception and decision making for every infected at a fixed rate (10 Hz).</summary>
-    public sealed class ZombieSystem : ISimulationSystem
+    public sealed partial class ZombieSystem : ISimulationSystem
     {
         public const float CorpseSeconds = 45f;
 
@@ -105,6 +105,10 @@ namespace Afterfall.Domain.AI
 
         /// <summary>Metres lit by the survivor's carried light (0 when none is on): a lit survivor is seen at night as by day.</summary>
         public Func<float> PlayerLightRadius { get; set; }
+
+        /// <summary>People the infected may hunt who are not entities of the world (null when there are none).</summary>
+        public IPreySource Crowd { get; set; }
+
         public NoiseBoard Noise { get; } = new NoiseBoard();
         public IZombieWorldAdapter Adapter { get; set; } = new DirectZombieAdapter();
 
@@ -176,6 +180,23 @@ namespace Afterfall.Domain.AI
                     p.TargetDistance = cd;
                     colonistTarget = c.Id;
                 }
+                // People of the living city (street walkers) are not entities; whoever keeps them answers for them.
+                int crowdTarget = -1;
+                if (Crowd != null && Crowd.TryNearest(z.Position, a.SightRange * 1.2f, out int walker, out Vec3 walkerAt))
+                {
+                    float wd = Vec3.Distance(z.Position, walkerAt);
+                    if (!(p.TargetVisible && wd >= p.TargetDistance)
+                        && PerceptionRules.CanSee(z, a, walkerAt, daylight, false, false, true, sightFactor)
+                        && Adapter.HasLineOfSight(z, walkerAt) && !(Obscured?.Invoke(z.Position, walkerAt) ?? false))
+                    {
+                        p.TargetVisible = true;
+                        p.TargetAlive = true;
+                        p.TargetPosition = walkerAt;
+                        p.TargetDistance = wd;
+                        colonistTarget = EntityId.None;
+                        crowdTarget = walker;
+                    }
+                }
                 if (Noise.TryHear(z.Position, a.HearingMultiplier * hearingFactor, out NoiseEvent heard))
                 {
                     p.HeardNoise = true;
@@ -191,7 +212,12 @@ namespace Afterfall.Domain.AI
                 Adapter.Apply(z, a, d, fdt);
                 TrackProgress(z, d, fdt);
 
-                if (d.Attack && colonistTarget.IsValid && Vec3.Distance(z.Position, p.TargetPosition) <= a.AttackRange * 1.3f)
+                if (d.Attack && crowdTarget >= 0)
+                {
+                    if (Vec3.Distance(z.Position, p.TargetPosition) <= a.AttackRange * 1.3f)
+                        Crowd.Strike(crowdTarget, z.Id, a.AttackDamage * _world.Settings.EnemyDamage);
+                }
+                else if (d.Attack && colonistTarget.IsValid && Vec3.Distance(z.Position, p.TargetPosition) <= a.AttackRange * 1.3f)
                     ColonistHit?.Invoke(colonistTarget, a.AttackDamage * _world.Settings.EnemyDamage);
                 else if (d.Attack && alive && Vec3.Distance(z.Position, player.Position) <= a.AttackRange * 1.3f)
                     PlayerHit?.Invoke(z, a.AttackDamage * _world.Settings.EnemyDamage);

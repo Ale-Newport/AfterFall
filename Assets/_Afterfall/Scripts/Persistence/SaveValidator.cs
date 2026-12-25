@@ -6,7 +6,7 @@ using Afterfall.Domain.World;
 namespace Afterfall.Persistence
 {
     /// <summary>Integrity checks run after loading (and by tests after round trips).</summary>
-    public static class SaveValidator
+    public static partial class SaveValidator
     {
         public static List<string> Validate(WorldState w)
         {

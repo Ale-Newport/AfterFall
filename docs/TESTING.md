@@ -9,6 +9,15 @@ The EditMode test sources in `Assets/Tests/EditMode` are pure NUnit. `tools/dotn
 dotnet test tools/dotnet/AfterfallSim.Tests/AfterfallSim.Tests.csproj
 ```
 
+Faster, the same tests split into parts that run side by side, with one total at the end:
+
+```bash
+tools/test.sh                       # everything
+tools/test.sh "Threat|Persistence"  # only the classes whose name contains one of these words
+```
+
+`AFTERFALL_TEST_PARTS=2` lowers the number of parts on a busy machine. The parts are balanced with the rough seconds in `tools/dotnet/test-weights.txt`; a class missing there still runs.
+
 Requirements: .NET SDK 10 (`brew install dotnet`). On macOS Homebrew installs you may need `export DOTNET_ROOT=/opt/homebrew/opt/dotnet/libexec`. CI runs this on every push to `main` (`.github/workflows/ci.yml`).
 
 | Suite | Covers |
@@ -192,6 +201,7 @@ Run the built player with `-afterfall-tour <new-output-directory>` and one of th
 | Switch | Workload |
 |---|---|
 | `-afterfall-tour-basin` | Seeded 64 km basin, streaming, station sight lines, upper-floor navigation, cottage rooms and save round trip |
+| `-afterfall-tour-scene <a,b,…>` | Only the named focused scenes (`AutoTour.Scenes.cs`; an unknown name lists the ones there are). `-afterfall-tour-world coast\|valley\|region\|basin` picks the world (default coast) |
 | `-afterfall-tour-cedar` | Opens both street doors of a paired Cedar Rise house, probes the two independent stairs and captures the frontage |
 | `-afterfall-tour-vehicle-parts` | Isolated gas-station vehicle parts, door grip, key, fuel transfer and salvage checks |
 | `-afterfall-tour-drive` | A 1.4 km wheel-physics drive along the highway leaving Greater Millbrook, with fuel and an endpoint check |

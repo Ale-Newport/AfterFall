@@ -10,7 +10,7 @@ using UnityEngine.UIElements;
 namespace Afterfall.Presentation.UI
 {
     /// <summary>Main menu, new game, load game, death screen.</summary>
-    public static class MenuScreens
+    public static partial class MenuScreens
     {
         public static VisualElement MainMenu(UiManager ui)
         {
@@ -106,14 +106,33 @@ namespace Afterfall.Presentation.UI
             col.Add(worldDesc);
             SelectWorld(4);
             var seedField = col.Put(new TextField("World seed") { value = UnityEngine.Random.Range(1, 99999).ToString() });
+            var setup = new NewGameSetup();
+            void Describe()
+            {
+                setup.Preset = chosen;
+                setup.Mode = mode;
+                setup.World = world == 4 ? 3 : world;
+                setup.Coast = world == 4;
+                setup.Refresh();
+            }
+            AddNewGameAreas(col, setup);
             Select(DifficultyPreset.Survival);
             SelectMode(GameMode.Survival);
+            foreach (Button b in buttons.Values) b.clicked += Describe;
+            foreach (Button b in modeButtons.Values) b.clicked += Describe;
+            foreach (Button b in worldButtons.Values) b.clicked += Describe;
+            Describe();
+            var problem = col.Put(UiKit.Text("", "warn", "wrap"));
             var actions = col.Put(UiKit.Div("row"));
             actions.Add(UiKit.Btn("Back", () => ui.ShowMainMenu()));
             actions.Add(UiKit.Btn("Start", () =>
             {
-                int seed = int.TryParse(seedField.value, out int v) ? v : seedField.value.GetHashCode();
-                ui.App.StartNewGame(chosen, seed, mode, world == 4 ? 3 : world, world == 4);
+                Describe();
+                string why = setup.Problem();
+                problem.text = why ?? "";
+                if (why != null) return;
+                int seed = int.TryParse(seedField.value, out int v) ? v : NewGameSetup.SeedOf(seedField.value);
+                ui.App.StartNewGame(chosen, seed, mode, setup.World, setup.Coast, setup: setup);
             }, "btn--primary"));
             var wrap = UiKit.Div("col");
             wrap.style.alignItems = Align.Center;
@@ -233,7 +252,7 @@ namespace Afterfall.Presentation.UI
         public void OnClose() { }
     }
 
-    public sealed class SettingsWindow : IWindow
+    public sealed partial class SettingsWindow : IWindow
     {
         private readonly UiManager _ui;
         private readonly VisualElement _bindings;
@@ -266,6 +285,7 @@ namespace Afterfall.Presentation.UI
             shake.RegisterValueChangedCallback(e => { s.CameraShake = e.newValue; Apply(); });
             var fps = Root.Put(new Toggle("Show performance overlay (F3)") { value = s.ShowFps });
             fps.RegisterValueChangedCallback(e => { s.ShowFps = e.newValue; Apply(); });
+            AddAreaSettings(s);
             var head = Root.Put(UiKit.Div("row"));
             head.Add(UiKit.Text("Key bindings", "subtitle"));
             head.Add(UiKit.Btn("Reset to defaults", () => { ui.App.Input.ResetBindings(); BuildBindings(); }, "btn--small"));

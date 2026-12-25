@@ -14,7 +14,7 @@ namespace Afterfall.Services
     /// Per-player simulation at 10 Hz: survival needs, the crafting queue, exploration
     /// (fog of war and point-of-interest discovery), item-acquisition knowledge and death.
     /// </summary>
-    internal sealed class PlayerSystem : ISimulationSystem
+    internal sealed partial class PlayerSystem : ISimulationSystem
     {
         private readonly GameSession _session;
         private double _sinceReveal;
@@ -98,6 +98,8 @@ namespace Afterfall.Services
 
             // Smoke chokes, unless a mask with a working filter is worn.
             _session.TickSmoke(dt);
+
+            _session.TickAreas(dt);
 
             RecordAcquisitions(p.Inventory);
 

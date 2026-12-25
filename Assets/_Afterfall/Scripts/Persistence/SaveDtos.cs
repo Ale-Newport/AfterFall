@@ -191,7 +191,7 @@ namespace Afterfall.Persistence
         public PowerDto Power { get; set; }
     }
 
-    public sealed class PlayerDto
+    public sealed partial class PlayerDto
     {
         public long Id { get; set; }
         public Vec3 Position { get; set; }
@@ -325,7 +325,7 @@ namespace Afterfall.Persistence
         public bool IsBelongings { get; set; }
     }
 
-    public sealed class ZombieDto
+    public sealed partial class ZombieDto
     {
         public long Id { get; set; }
         public string Archetype { get; set; } = "";
@@ -421,7 +421,7 @@ namespace Afterfall.Persistence
         public string Gather { get; set; } = "";
     }
 
-    public sealed class WorldDto
+    public sealed partial class WorldDto
     {
         public int Seed { get; set; }
         public GameSettings Settings { get; set; }

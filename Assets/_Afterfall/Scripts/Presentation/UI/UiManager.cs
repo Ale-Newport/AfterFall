@@ -20,7 +20,7 @@ namespace Afterfall.Presentation.UI
     /// Owns the single UI Toolkit document and its layers (HUD, windows, menus, toasts) and
     /// decides when gameplay input is captured by UI. All screens are built in code.
     /// </summary>
-    public sealed class UiManager : MonoBehaviour
+    public sealed partial class UiManager : MonoBehaviour
     {
         private UIDocument _doc;
         private PanelSettings _panel;

@@ -16,7 +16,7 @@ namespace Afterfall.Domain.Threats
     /// spawns happen out of sight range, never inside or next to the player's base, and
     /// larger groups are always announced before they arrive.
     /// </summary>
-    public sealed class ThreatDirector : ISimulationSystem
+    public sealed partial class ThreatDirector : ISimulationSystem
     {
         public const float MinSpawnDistance = 50f;
         public const float MaxSpawnDistance = 150f;

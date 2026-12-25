@@ -20,7 +20,7 @@ namespace Afterfall.Presentation.UI
     /// container. World: mode, free flight, teleports, bookmarks, time and weather. Debug: which
     /// diagnostics the F3 overlay shows, and test spawns. Nothing here pauses the game.
     /// </summary>
-    public sealed class CreativePanel : IWindow
+    public sealed partial class CreativePanel : IWindow
     {
         private enum Tab
         {

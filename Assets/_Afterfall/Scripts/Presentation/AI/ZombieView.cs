@@ -7,7 +7,7 @@ using UnityEngine.AI;
 namespace Afterfall.Presentation
 {
     /// <summary>Physical body of a nearby infected: NavMeshAgent movement, rig animation, hit volume.</summary>
-    public sealed class ZombieView : EntityView
+    public sealed partial class ZombieView : EntityView
     {
         public NavMeshAgent Agent;
         public HumanoidRig Rig;

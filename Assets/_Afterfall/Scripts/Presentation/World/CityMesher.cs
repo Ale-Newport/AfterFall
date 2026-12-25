@@ -12,7 +12,7 @@ namespace Afterfall.Presentation
     /// collider per building under a single Not Walkable modifier (no NavMesh on roofs). Far away a
     /// chunk is drawn as a skyline of coloured boxes in one mesh. Colours vary by vertex colour, never by material.
     /// </summary>
-    public static class CityMesher
+    public static partial class CityMesher
     {
         private static Material Brick, Render, Stone, Slate, Tiles, Glass, Metal, Wood, Skyline, Paint;
         private static Material FacadeBrick, FacadeRender, FacadeConcrete, FacadeStone, PlainStone, Roofing;
