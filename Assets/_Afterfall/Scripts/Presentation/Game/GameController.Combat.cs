@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Survival;
 using Afterfall.Core;
 using Afterfall.Services;
 using UnityEngine;
@@ -37,13 +38,24 @@ namespace Afterfall.Presentation
         /// <summary>A big weapon is drawn back far enough for a charged blow (the crosshair shows it).</summary>
         public bool ChargeReady => _drawnSince >= 0f && Time.time - _drawnSince >= MeleeRules.ChargeSeconds;
 
+        /// <summary>What the HUD shows of the fight.</summary>
+        public CombatFeedback Feedback { get; } = new CombatFeedback();
+
+        /// <summary>How far a big weapon is drawn back (1: a charged blow), or -1 when none is.</summary>
+        public float Drawn => _drawnSince < 0f || Time.time - _drawnSince < DrawDelay ? -1f : Mathf.Clamp01((Time.time - _drawnSince) / MeleeRules.ChargeSeconds);
+
         partial void InitializeCombat()
         {
             _subscriptions.Add(Session.Events.Subscribe<InfectedStruck>(OnInfectedStruck));
+            _subscriptions.Add(Session.Events.Subscribe<PlayerDamaged>(OnPlayerHurt));
+            _subscriptions.Add(Session.Events.Subscribe<DeviceWentOff>(OnDeviceWentOff));
         }
 
         partial void UpdateCombat()
         {
+            SurvivalState body = Session.Player.Vitals;
+            bool beating = !Session.Paused && !body.IsDead && Settings.LowHealthEffects;
+            if (Feedback.Beat(beating ? body.Health / Mathf.Max(1f, body.MaxHealth) : 1f, Time.deltaTime)) Audio.Play2D("heartbeat", Mathf.Lerp(0.35f, 0.8f, Feedback.Faint));
             // A window, the wheel, death or another item in the hands: whatever was drawn back is let down.
             if (_drawnSince >= 0f && (!GameplayInputActive || Player.Vehicle != null || Session.Player.Vitals.IsDead || (Session.EquippedItem?.Id ?? "") != _drawnItem)) LetDown();
             if (!GameplayInputActive) _swingHeld = false;
@@ -152,7 +164,7 @@ namespace Afterfall.Presentation
             bool drawn = Player.Rig.Action == BodyAction.Ready;
             float contact = Player.Act(AttackFor(Session.EquippedItem), Player.transform.position + Vector3.up * 1.2f + CameraForwardFlat());
             if (drawn) contact -= Player.Rig.SkipWindUp();
-            Audio.PlayAt("swing", Player.transform.position + Vector3.up, 0.6f);
+            Audio.Swing(Session.EquippedItem?.Tool, Player.transform.position + Vector3.up);
             StartCoroutine(StrikeAt(contact, charged));
             return true;
         }
@@ -167,7 +179,22 @@ namespace Afterfall.Presentation
             BodiesInReach(Session.AttackRange, Session.HeldMelee.Arc, _struck);
             OpResult r = Session.MeleeAttack(_struck, charged);
             _comboUntil = Time.time + Mathf.Max(0f, (float)(Session.Player.NextActionTime - Session.Now)) + ComboSeconds;
+            if (r.Ok && _struck.Count == 0) StrikeSurroundings();
             if (!r.Ok && r.Code != "busy") ToastThrottled(r.Message, Severity.Warning);
+        }
+
+        /// <summary>A blow that met nobody may still meet a wall, a trunk or a car: it is heard and felt.</summary>
+        private void StrikeSurroundings()
+        {
+            Vector3 chest = Player.transform.position + Vector3.up * 1.25f;
+            Vector3 along = Vector3.Slerp(CameraForwardFlat(), CameraRig.AimRay(false).direction, 0.6f);
+            if (!Physics.Raycast(chest, along, out RaycastHit wall, Session.AttackRange * 0.75f, Layers.SolidMask | Layers.Mask(Layers.Vehicle), QueryTriggerInteraction.Ignore)) return;
+            ItemDefinition held = Session.EquippedItem;
+            Audio.PlayAt(held?.Tool == null ? "impact_soft" : AudioDirector.SurfaceClip(wall.collider), wall.point, held?.Tool == null ? 0.5f : 0.8f);
+            if (held?.Tool == null) return;
+            WorldEffects.Impact(wall.point, CameraRig.ViewTransform.position, 0.2f);
+            Player.Rig.HitStop(0.05f);
+            CameraRig.Kick(-along, 0.7f);
         }
 
         /// <summary>
@@ -206,10 +233,51 @@ namespace Afterfall.Presentation
         {
             ZombieView view = Sync.ZombieViewOf(e.ZombieId);
             float stagger = Session.World.Zombies.TryGetValue(e.ZombieId, out ZombieState z) ? z.Stagger : 0f;
+            bool wasLying = view == null || view.Rig.IsDown;
             if (view != null) view.Struck(e, stagger);
-            if (!e.Impact.ByPlayer || e.Kind == HitKind.Thrown || e.Kind == HitKind.Shot) return;
-            Audio.PlayAt("hit_flesh", e.Position.ToUnity() + Vector3.up * 1.2f, 0.9f);
-            CameraRig.Shake(e.Impact.Heavy ? 0.4f : 0.25f);
+            Vector3 at = e.Position.ToUnity() + Vector3.up * (wasLying ? 0.3f : 1.2f);
+            if (view != null && !wasLying && (e.Down || e.Killed)) Audio.PlayLater("body_fall", e.Position.ToUnity(), 0.8f, 0.42f);
+            if (!e.Impact.ByPlayer) return;
+            Feedback.Landed(e.Impact.Critical, e.Killed);
+            // Stones and rounds sound where they land, with their own flight and report.
+            if (e.Kind == HitKind.Thrown || e.Kind == HitKind.Shot) return;
+            Audio.Struck(e, at);
+            bool hard = e.Impact.Heavy || e.Impact.Critical;
+            float stop = hard && e.Killed ? 0.11f : hard ? 0.08f : 0.05f;
+            Player.Rig.HitStop(stop);
+            if (view != null) view.Rig.HitStop(stop);
+            CameraRig.Kick((e.Position - e.From).ToOffset(), e.Impact.Heavy ? 1.8f : hard || e.Killed ? 1.3f : 0.8f);
+        }
+
+        private void OnPlayerHurt(PlayerDamaged d)
+        {
+            Player.Rig.Flash();
+            Feedback.Hurting(d.Amount, d.From);
+            if (d.From == null)
+            {
+                CameraRig.Shake(Mathf.Clamp01(d.Amount / 20f));
+                return;
+            }
+            Vector3 away = Player.transform.position - d.From.Value.ToUnity();
+            away.y = 0f;
+            CameraRig.Kick(away, Mathf.Clamp(d.Amount * 0.3f, 1f, 5f));
+        }
+
+        /// <summary>Metres an explosion is felt, and the degrees it throws the view right beside it.</summary>
+        private const float BlastFelt = 40f, BlastKick = 6.5f;
+
+        private void OnDeviceWentOff(DeviceWentOff e)
+        {
+            if (e.Effect != DeviceRules.Blast) return;
+            Vector3 at = e.Position.ToUnity(), eye = CameraRig.ViewTransform.position;
+            Audio.Explosion(at + Vector3.up * 0.5f);
+            WorldEffects.Blast(at + Vector3.up * 0.2f, eye, e.Radius);
+            float near = 1f - Vector3.Distance(at, Player.transform.position) / BlastFelt;
+            if (near <= 0f) return;
+            Vector3 away = Player.transform.position - at;
+            away.y = 0f;
+            CameraRig.Kick(away.normalized + Vector3.up * 0.8f, BlastKick * near * near);
+            CameraRig.Shake(0.8f * near * near);
         }
     }
 }

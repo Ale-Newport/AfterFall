@@ -239,7 +239,7 @@ namespace Afterfall.Presentation
                 _shake = Mathf.Max(0f, _shake - dt * 2.5f);
                 rot *= Quaternion.Euler(Random.Range(-1f, 1f) * _shake * 2f, Random.Range(-1f, 1f) * _shake * 2f, 0);
             }
-            _target.rotation = rot;
+            _target.rotation = rot * Kicked(dt);
         }
 
         /// <summary>Ray through the screen centre (third person) or the mouse cursor (strategic / menus).</summary>

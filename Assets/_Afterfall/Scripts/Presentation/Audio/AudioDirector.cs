@@ -58,6 +58,7 @@ namespace Afterfall.Presentation
                 _pool.Add(s);
             }
             _lastPlayerPos = gc.Player.transform.position;
+            InitializeCombatSounds();
 
             var bus = gc.Session.Events;
             _subs.Add(bus.Subscribe<ItemsGathered>(OnGathered));
@@ -151,6 +152,7 @@ namespace Afterfall.Presentation
         {
             if (_gc?.Session == null || _gc.Player == null) return;
             float dt = Time.deltaTime;
+            PlayDue();
             float daylight = _gc.Session.World.Clock.Daylight01;
             _night.volume = Mathf.Lerp(_night.volume, (1f - daylight) * 0.35f, dt);
             Afterfall.Domain.Weather.WeatherReadout weather = _gc.Session.WeatherNow;

@@ -428,6 +428,27 @@ namespace Afterfall.Tests
             Assert.AreEqual(SkillIds.Blunt, MeleeRules.SkillOf(null), "and so do fists");
         }
 
+        // ------------------------------------------------------------------ guns
+
+        [Test]
+        public void TheReadout_CountsLooseRoundsAndThoseInSpareMagazines()
+        {
+            GameSession s = Session(8130);
+            Assert.AreEqual(0, s.CarriedRounds, "no gun, nothing to count");
+            ItemDefinition gun = TestSupport.Content.Items.All.First(d => FirearmRules.UsesMagazine(d));
+            Inventory pack = s.Player.Inventory;
+            pack.ClearAll();
+            Assert.IsTrue(pack.TryAdd(gun.Id, 1));
+            Assert.IsTrue(pack.TryAdd(gun.Firearm.Ammo, 5));
+            Assert.IsTrue(pack.TryAdd(gun.Firearm.Magazine, 1, -1, new ItemState(rounds: 4)));
+            s.SelectHotbar(0);
+            Assert.AreEqual(gun.Id, s.HeldFirearm?.Id);
+            Assert.AreEqual(9, s.CarriedRounds);
+            Assert.IsTrue(s.Reload().Ok, "the magazine goes in");
+            Assert.AreEqual(4, FirearmRules.Rounds(s.Player.EquippedStack));
+            Assert.AreEqual(5, s.CarriedRounds, "what is in the gun is not carried twice");
+        }
+
         // ------------------------------------------------------------------ saves
 
         [Test]

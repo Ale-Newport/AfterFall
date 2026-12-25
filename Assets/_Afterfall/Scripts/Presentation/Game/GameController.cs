@@ -386,12 +386,6 @@ namespace Afterfall.Presentation
         {
             EventBus bus = Session.Events;
             _subscriptions.Add(bus.Subscribe<Notification>(n => Toast(n.Message, n.Severity)));
-            _subscriptions.Add(bus.Subscribe<PlayerDamaged>(d =>
-            {
-                CameraRig.Shake(Mathf.Clamp01(d.Amount / 20f));
-                Player.Rig.Flash();
-            }));
-            _subscriptions.Add(bus.Subscribe<ZombieKilled>(_ => Toast("Infected killed.", Severity.Success)));
             _subscriptions.Add(bus.Subscribe<SaveCompleted>(s => Toast(s.Message, s.Success ? Severity.Success : Severity.Danger)));
             bus.HandlerFailed += (e, ex) => Debug.LogException(ex);
         }

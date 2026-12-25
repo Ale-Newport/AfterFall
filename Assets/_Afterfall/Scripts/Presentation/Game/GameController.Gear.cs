@@ -83,7 +83,7 @@ namespace Afterfall.Presentation
                 yield break;
             }
             ShotsFired++;
-            Audio.PlayAt("gunshot", muzzle, 1f);
+            Audio.Shot(Session.HeldFirearm, muzzle);
             CameraRig.Shake(0.3f);
             StartCoroutine(MuzzleFlash(muzzle));
             foreach (KeyValuePair<EntityId, float> kv in health)

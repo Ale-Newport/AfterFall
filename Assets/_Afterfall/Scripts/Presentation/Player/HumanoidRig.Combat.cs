@@ -16,6 +16,23 @@ namespace Afterfall.Presentation
         private bool _down;
         private float _rise = -1f, _riseSeconds = 0.8f;
 
+        private float _hitStop;
+
+        /// <summary>
+        /// Holds the body almost still for <paramref name="seconds"/>, the way a blow stops both the arm and what it hits. Only this
+        /// body's own animation waits: the game goes on.
+        /// </summary>
+        public void HitStop(float seconds) => _hitStop = Mathf.Max(_hitStop, seconds);
+
+        /// <summary>What is left of a frame for a body held by <see cref="HitStop"/>.</summary>
+        private float HitStopped(float dt)
+        {
+            if (_hitStop <= 0f || dt <= 0f) return dt;
+            float held = Mathf.Min(_hitStop, dt);
+            _hitStop -= held;
+            return dt - held * 0.95f;
+        }
+
         /// <summary>The next cut or swing comes back from the other side.</summary>
         public bool Backhand { get; set; }
 

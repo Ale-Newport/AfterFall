@@ -371,6 +371,7 @@ namespace Afterfall.Presentation
         public void Animate(float speed, bool crouching, bool grounded, float dt)
         {
             if (_body == null) return;
+            dt = HitStopped(dt);
             _time += dt;
             _lastSpeed = speed;
             _lastCrouching = crouching;
