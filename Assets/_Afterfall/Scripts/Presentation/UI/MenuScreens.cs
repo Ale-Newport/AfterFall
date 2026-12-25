@@ -41,104 +41,7 @@ namespace Afterfall.Presentation.UI
             return col;
         }
 
-        public static VisualElement NewGame(UiManager ui)
-        {
-            var col = UiKit.Div("panel", "col");
-            col.style.width = 760;
-            col.Add(UiKit.Text("New Game", "title"));
-            col.Add(UiKit.Text("Choose how harsh the world is. Every value can be tuned independently later.", "muted"));
-            DifficultyPreset chosen = DifficultyPreset.Survival;
-            var buttons = new Dictionary<DifficultyPreset, Button>();
-            var desc = UiKit.Text("", "wrap");
-            void Select(DifficultyPreset p)
-            {
-                chosen = p;
-                foreach (var kv in buttons) UiKit.SetClass(kv.Value, "btn--selected", kv.Key == p);
-                GameSettings s = GameSettings.FromPreset(p);
-                desc.text = p switch
-                {
-                    DifficultyPreset.Exploration => "Exploration — fewer infected, generous loot, slow hunger and thirst. Tactical pause allowed.",
-                    DifficultyPreset.Hardcore => "Hardcore — more and deadlier infected, scarce loot, fast needs. Death ends the run.",
-                    _ => "Survival — the intended experience. Death drops your carried items where you fell; your base persists."
-                } + $"\nInfected density ×{s.EnemyDensity:0.#} · loot ×{s.LootAbundance:0.#} · needs ×{s.SurvivalDrain:0.#} · damage ×{s.EnemyDamage:0.#}";
-            }
-            var row = col.Put(UiKit.Div("row"));
-            foreach (DifficultyPreset p in new[] { DifficultyPreset.Exploration, DifficultyPreset.Survival, DifficultyPreset.Hardcore })
-                buttons[p] = row.Put(UiKit.Btn(p.ToString(), () => Select(p)));
-            col.Add(desc);
-            GameMode mode = GameMode.Survival;
-            var modeButtons = new Dictionary<GameMode, Button>();
-            var modeDesc = UiKit.Text("", "muted");
-            void SelectMode(GameMode m)
-            {
-                mode = m;
-                foreach (var kv in modeButtons) UiKit.SetClass(kv.Value, "btn--selected", kv.Key == m);
-                modeDesc.text = m == GameMode.Creative
-                    ? "Creative — free, instant building with every blueprint, no harm, item and teleport tools (F6) and free flight (F7). Saves are marked Creative."
-                    : "Survival — every rule applies. Developer tools can be enabled later (F6), which marks the save.";
-            }
-            var modeRow = col.Put(UiKit.Div("row"));
-            modeRow.Add(UiKit.Text("Mode", "muted"));
-            foreach (GameMode m in new[] { GameMode.Survival, GameMode.Creative })
-                modeButtons[m] = modeRow.Put(UiKit.Btn(m.ToString(), () => SelectMode(m)));
-            col.Add(modeDesc);
-            int world = 3;
-            var worldButtons = new Dictionary<int, Button>();
-            var worldDesc = UiKit.Text("", "muted", "wrap");
-            void SelectWorld(int v)
-            {
-                world = v;
-                foreach (var kv in worldButtons) UiKit.SetClass(kv.Value, "btn--selected", kv.Key == v);
-                worldDesc.text = v == 4
-                    ? "Kessel Coast · 10.24 × 10.24 km. Northbridge, coastal towns, farms, rail, ferries and flights. Start at Gullhaven bus stop. Geography © OpenStreetMap contributors · openstreetmap.org/copyright"
-                    : v >= 3
-                    ? "The Kessel Basin — 64 × 64 km around Greater Millbrook: the Greyspine mountains with snow, the High Moor, a lake district, the red badlands of the Scar, farmland, marshes and a coast, a dozen towns and villages, and the metropolis of Kesselmouth, about the size of Greater London. Generated as you travel."
-                    : v >= 2
-                    ? "Greater Millbrook — 2 × 2 km: the valley, the Kessel river and reservoir, the towns of Ashford and Eastgate, Pinecrest in the mountains, farms, a lodge and a research station. Drive between them."
-                    : "Millbrook Valley — the original 512 m valley: a small, dense start.";
-            }
-            var worldRow = col.Put(UiKit.Div("row"));
-            worldRow.Add(UiKit.Text("World", "muted"));
-            worldButtons[4] = worldRow.Put(UiKit.Btn("Kessel Coast (10 km)", () => SelectWorld(4)));
-            worldButtons[3] = worldRow.Put(UiKit.Btn("Basin (64 km)", () => SelectWorld(3)));
-            worldButtons[2] = worldRow.Put(UiKit.Btn("Millbrook (2 km)", () => SelectWorld(2)));
-            worldButtons[1] = worldRow.Put(UiKit.Btn("Valley (512 m)", () => SelectWorld(1)));
-            col.Add(worldDesc);
-            SelectWorld(4);
-            var seedField = col.Put(new TextField("World seed") { value = UnityEngine.Random.Range(1, 99999).ToString() });
-            var setup = new NewGameSetup();
-            void Describe()
-            {
-                setup.Preset = chosen;
-                setup.Mode = mode;
-                setup.World = world == 4 ? 3 : world;
-                setup.Coast = world == 4;
-                setup.Refresh();
-            }
-            AddNewGameAreas(col, setup);
-            Select(DifficultyPreset.Survival);
-            SelectMode(GameMode.Survival);
-            foreach (Button b in buttons.Values) b.clicked += Describe;
-            foreach (Button b in modeButtons.Values) b.clicked += Describe;
-            foreach (Button b in worldButtons.Values) b.clicked += Describe;
-            Describe();
-            var problem = col.Put(UiKit.Text("", "warn", "wrap"));
-            var actions = col.Put(UiKit.Div("row"));
-            actions.Add(UiKit.Btn("Back", () => ui.ShowMainMenu()));
-            actions.Add(UiKit.Btn("Start", () =>
-            {
-                Describe();
-                string why = setup.Problem();
-                problem.text = why ?? "";
-                if (why != null) return;
-                int seed = int.TryParse(seedField.value, out int v) ? v : NewGameSetup.SeedOf(seedField.value);
-                ui.App.StartNewGame(chosen, seed, mode, setup.World, setup.Coast, setup: setup);
-            }, "btn--primary"));
-            var wrap = UiKit.Div("col");
-            wrap.style.alignItems = Align.Center;
-            wrap.Add(col);
-            return wrap;
-        }
+        public static VisualElement NewGame(UiManager ui) => new NewGameScreen(ui);
 
         public static VisualElement LoadGame(UiManager ui)
         {
@@ -153,7 +56,7 @@ namespace Afterfall.Presentation.UI
             {
                 SaveSlotInfo slot = s;
                 var row = list.Put(UiKit.Div("list-item"));
-                string info = s.Readable ? $"{s.Header.Slot} — day {s.Header.Day} ({s.Header.TimeOfDay}) · {s.Header.Difficulty}{(string.IsNullOrEmpty(s.Header.Mode) || s.Header.Mode == "Survival" ? "" : " · " + s.Header.Mode)} · seed {s.Header.Seed} · {s.LastWriteUtc.ToLocalTime():g}" : $"{s.Slot} — unreadable header (a backup may still load)";
+                string info = s.Readable ? $"{s.Header.Slot} — {Who(ui, s.Header)}day {s.Header.Day} ({s.Header.TimeOfDay}) · {s.Header.Difficulty}{(string.IsNullOrEmpty(s.Header.Mode) || s.Header.Mode == "Survival" ? "" : " · " + s.Header.Mode)} · seed {s.Header.Seed} · {s.LastWriteUtc.ToLocalTime():g}" : $"{s.Slot} — unreadable header (a backup may still load)";
                 row.Add(UiKit.Text(info, "grow", "wrap"));
                 row.Add(UiKit.Btn("Load", () => ui.App.LoadGame(slot.Slot), "btn--small", "btn--primary"));
                 row.Add(UiKit.Btn("Delete", () =>
@@ -167,6 +70,14 @@ namespace Afterfall.Presentation.UI
             wrap.style.alignItems = Align.Center;
             wrap.Add(col);
             return wrap;
+        }
+
+        /// <summary>"Mara Bell, nurse · " for a save whose survivor has a name; "" for older ones.</summary>
+        private static string Who(UiManager ui, SaveHeader h)
+        {
+            string job = ui.App.Content?.Occupation(h.Occupation)?.Name.ToLowerInvariant() ?? "";
+            string who = string.IsNullOrEmpty(h.Survivor) ? job : job.Length > 0 ? h.Survivor + ", " + job : h.Survivor;
+            return who.Length > 0 ? who + " · " : "";
         }
 
         public static VisualElement DeathScreen(UiManager ui)
@@ -190,7 +101,7 @@ namespace Afterfall.Presentation.UI
                 if (ui.Game == null) return;
                 bool over = ui.Game.Session.GameOver;
                 info.text = over
-                    ? "Hardcore: this run is over. Your settlement will be remembered by no one."
+                    ? "This run is over. Your settlement will be remembered by no one."
                     : "Your carried belongings lie where you fell, marked by a blue beacon. You will wake at your bedroll if you built one, otherwise where you first awoke.";
                 UiKit.Show(respawn, !over);
             }).Every(500);
@@ -219,6 +130,7 @@ namespace Afterfall.Presentation.UI
             }));
             Root.Add(UiKit.Btn("Load game…", () => ui.OpenWindow(new LoadWindow(ui))));
             Root.Add(UiKit.Btn("Settings", () => ui.OpenSettings()));
+            Root.Add(UiKit.Btn("World rules", () => ui.OpenWindow(new WorldRulesWindow(ui, gc))));
             Root.Add(UiKit.Btn("Controls & goals", () => ui.OpenHelp()));
             Root.Add(UiKit.Btn("Save & return to main menu", () =>
             {

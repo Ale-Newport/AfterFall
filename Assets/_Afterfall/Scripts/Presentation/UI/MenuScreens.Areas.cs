@@ -112,11 +112,12 @@ namespace Afterfall.Presentation.UI
             return options;
         }
 
-        private static void AddNewGameAreas(VisualElement column, NewGameSetup setup)
+        /// <summary>What the areas add to each page of the New Game screen: the world, the survivor and the sandbox.</summary>
+        internal static void AddNewGameAreas(VisualElement world, VisualElement survivor, VisualElement sandbox, NewGameSetup setup)
         {
-            OutbreakSection(column, setup);
-            SurvivorSection(column, setup);
-            SandboxSection(column, setup);
+            OutbreakSection(world, setup);
+            SurvivorSection(survivor, setup);
+            SandboxSection(sandbox, setup);
         }
     }
 

@@ -557,7 +557,7 @@ namespace Afterfall.Presentation
             if (Cursor.visible != free) Cursor.visible = free;
         }
 
-        private static bool IsPausingWindow(IWindow w) => w is PauseWindow || w is SettingsWindow || w is HelpWindow || w is LoadWindow;
+        private static bool IsPausingWindow(IWindow w) => w is PauseWindow || w is SettingsWindow || w is HelpWindow || w is LoadWindow || w is WorldRulesWindow;
 
         public void SetTactical(bool on)
         {
