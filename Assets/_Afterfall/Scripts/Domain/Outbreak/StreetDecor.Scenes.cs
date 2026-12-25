@@ -167,7 +167,7 @@ namespace Afterfall.Domain.Outbreak
                 Lie lie = Lie.Of(piece.Kind);
                 if (piece.Kind == P)
                 {
-                    piece.Drift = rng.Chance(.55f);
+                    piece.Drift = rng.Chance(.8f);
                     if (piece.Drift) lie = Lie.Drift;
                 }
                 else if (beside) lie = Lie.Barrier(Math.Sign(crash - i));
