@@ -26,7 +26,7 @@ half4 AfterfallTerrainPBR(InputData inputData, half3 albedo, half sealedness, ha
         half tone = (AfterfallNoise(p * 0.045) - 0.5) * 0.18 + (AfterfallNoise(p * 0.21 + 7.3) - 0.5) * 0.1;
         albedo *= 1.0h + tone * sealedness;
     }
-    AfterfallWetGround(inputData.positionWS, ground, sealedness, inputData.normalWS, albedo, smoothness, occlusion);
+    AfterfallWetGround(inputData.positionWS, ground, sealedness, inputData.normalWS, albedo, smoothness, occlusion, emission);
     return UniversalFragmentPBR(inputData, albedo, 0.0h, specular, smoothness, occlusion, emission, alpha);
 }
 

@@ -275,6 +275,8 @@ namespace Afterfall.Presentation
             public bool Paved, Rail, HasPavements, Marked;
             public string StreetClass;
             public float StartDistance, Length, StreetLength;
+            /// <summary>The same stretch as the kerb stones and the road's lines see it.</summary>
+            public StreetSegment Way;
         }
 
         /// <summary>Soft masks stamped around objects on the ground, at splat resolution.</summary>
@@ -533,7 +535,7 @@ namespace Afterfall.Presentation
                     // Only segments that reach this tile matter.
                     float m = r.Width * 0.5f + 12f;
                     if (Mathf.Max(a.X, b.X) < ox - m || Mathf.Min(a.X, b.X) > ox + size + m || Mathf.Max(a.Z, b.Z) < oz - m || Mathf.Min(a.Z, b.Z) > oz + size + m) continue;
-                    segments.Add(new Segment { Ax = a.X, Az = a.Z, Bx = b.X, Bz = b.Z, HalfWidth = r.Width * 0.5f, Paved = r.Paved && !r.Rail, Rail = r.Rail, HasPavements = r.HasPavements, StreetClass = r.StreetClass, Marked = marked, StartDistance = start, Length = length, StreetLength = streetLength });
+                    segments.Add(new Segment { Ax = a.X, Az = a.Z, Bx = b.X, Bz = b.Z, HalfWidth = r.Width * 0.5f, Paved = r.Paved && !r.Rail, Rail = r.Rail, HasPavements = r.HasPavements, StreetClass = r.StreetClass, Marked = marked, StartDistance = start, Length = length, StreetLength = streetLength, Way = new StreetSegment(r, a, b) });
                 }
             }
             f.Segments = segments.ToArray();
@@ -777,14 +779,15 @@ namespace Afterfall.Presentation
                 float walk = Mathf.Min(Mathf.Min(dx, dz), Mathf.Min(53 - dx, 43 - dz));
                 Over(w, PavingLayer, Mathf.Max(Smooth(3.5f, 2.5f, walk), Smooth(16, 15, Mathf.Max(dx, dz))));
             }
-            PaintRoad(segs, x, z, n3, n4, w, terrain != null && terrain.HasHillside);
+            PaintRoad(segs, x, z, n3, n4, w);
         }
 
-        private static void PaintRoad(Segment[] segs, float x, float z, float n3, float n4, float[] w, bool hillside)
+        private static void PaintRoad(Segment[] segs, float x, float z, float n3, float n4, float[] w)
         {
-            float best = float.MaxValue;
+            float best = float.MaxValue, paving = 0f;
             int bi = -1;
             float nearestT = 0f;
+            StreetEdge kerb = StreetEdge.Far;
             for (int i = 0; i < segs.Length; i++)
             {
                 Segment s = segs[i];
@@ -795,65 +798,39 @@ namespace Afterfall.Presentation
                 float d = cx * cx + cz * cz;
                 // Apply the same cut-off at each texel, independent of the containing bucket.
                 float reach = s.HalfWidth + 6f;
-                if (d <= reach * reach && d < best)
+                if (d > reach * reach) continue;
+                if (s.HasPavements)
+                {
+                    float wide = s.HalfWidth + (s.StreetClass == "avenue" ? 3.6f : s.HalfWidth >= 5.5f ? 2.8f : 1.8f);
+                    paving = Mathf.Max(paving, Smooth(wide + 0.25f, wide - 0.2f, Mathf.Sqrt(d)));
+                    kerb.Add(s.Way, x, z);
+                }
+                else if (d < best)
                 {
                     best = d;
                     bi = i;
                     nearestT = t;
                 }
             }
-            if (bi < 0) return;
-            float dist = Mathf.Sqrt(best);
-            Segment r = segs[bi];
-            float half = r.HalfWidth;
-            if (dist > half + 6f) return;
+            // Paths end at the pavement, drives and yards cut through it, and the kerbed streets lie over them all. Their
+            // lines, crossings and bays are drawn on the surface (StreetViews): the ground's texels are too coarse.
+            float drive = bi >= 0 ? PaintLane(segs[bi], Mathf.Sqrt(best), nearestT, n3, n4, w) : 0f;
+            if (paving > 0f) Over(w, PavingLayer, paving * (1f - drive));
+            if (kerb.Value < 0.18f) Over(w, TerrainSurfaces.Asphalt, Smooth(0.18f, -0.18f, kerb.Value));
+        }
 
-            if (r.HasPavements)
-            {
-                bool avenue = r.StreetClass == "avenue";
-                float width = avenue ? 3.6f : r.HalfWidth >= 5.5f ? 2.8f : 1.8f;
-                Over(w, PavingLayer, Smooth(half + width + 0.25f, half + width - 0.2f, dist));
-                Over(w, TerrainSurfaces.Asphalt, Smooth(half + 0.18f, half - 0.18f, dist));
-                if (avenue && dist < half && nearestT > 0 && nearestT < 1)
-                {
-                    float along = Mathf.Abs(r.Ax - r.Bx) > Mathf.Abs(r.Az - r.Bz) ? x : z;
-                    float crossing = Mathf.Max(Mathf.Abs(x - 1360), Mathf.Abs(z - 6970));
-                    float paint = Smooth(.4f, .07f, Mathf.Abs(dist - (half - .5f)));
-                    if (hillside)
-                    {
-                        // Four crossings use mesh stripes at the boulevard. Keep edge
-                        // paint off the intersection and soften it on the curving lanes.
-                        paint *= crossing < 13 ? 0 : .48f;
-                        if (crossing > 14 && Mathf.Repeat(along, 10) < 5)
-                            paint = Mathf.Max(paint, .65f * Smooth(.41f, .05f, dist));
-                    }
-                    else if (crossing > 8 && crossing < 12)
-                        paint = Smooth(.59f, .23f, Mathf.Abs(Mathf.Repeat(dist + .75f, 1.5f) - .75f));
-                    else if (crossing > 14 && Mathf.Repeat(along, 10) < 5)
-                        paint = Mathf.Max(paint, Smooth(.47f, .1f, dist));
-                    Over(w, RoadPaintLayer, paint * (.77f + n4 * .14f));
-                }
-                else if (half >= 5.5f && dist < half - 0.5f)
-                {
-                    float along = r.StartDistance + nearestT * r.Length;
-                    float fromJunction = Mathf.Min(along, r.StreetLength - along);
-                    float wear = 0.70f + n4 * 0.22f;
-                    // Zebra crossings stop at the kerb. Leave junctions clear and carry the dash phase
-                    // across the curved midpoint of the street, including when it spans two terrain tiles.
-                    if (fromJunction > 9f && fromJunction < 11.8f)
-                        Over(w, RoadPaintLayer, wear * Smooth(0.48f, 0.12f, Mathf.Abs(Mathf.Repeat(dist + 0.6f, 1.2f) - 0.6f)));
-                    else if (fromJunction > 14f && Mathf.Repeat(along, 9f) < 3f)
-                        Over(w, RoadPaintLayer, wear * 0.57f * Smooth(0.46f, 0.03f, dist));
-                }
-                return;
-            }
+        /// <summary>A road without kerbs. Returns how much of a pavement it cuts away here.</summary>
+        private static float PaintLane(in Segment r, float dist, float nearestT, float n3, float n4, float[] w)
+        {
+            float half = r.HalfWidth;
 
             // The terminal, depot and emergency approach use the city's existing paint layer.
             // Mark distances along the whole route, including segments split across a tile edge.
             if (r.Marked)
             {
-                Over(w, TerrainSurfaces.Asphalt, Smooth(half + .25f, half - .25f, dist));
-                if (dist >= half || nearestT <= 0 || nearestT >= 1) return;
+                float drive = Smooth(half + .25f, half - .25f, dist);
+                Over(w, TerrainSurfaces.Asphalt, drive);
+                if (dist >= half || nearestT <= 0 || nearestT >= 1) return drive;
                 float along = r.StartDistance + nearestT * r.Length;
                 float end = Mathf.Min(along, r.StreetLength - along);
                 float paint = 0;
@@ -865,16 +842,13 @@ namespace Afterfall.Presentation
                     if (end > 16 && Mathf.Repeat(along, 14f) < 7) paint = Mathf.Max(paint, Smooth(.8f, .18f, dist));
                 }
                 else if (r.StreetClass == "taxiway") paint = Smooth(.55f, .06f, dist);
-                else if (end > 5)
+                else if (r.StreetClass == "apron" && end > 5)
                 {
-                    float pitch = r.StreetClass == "parking" ? 3 : r.StreetClass == "apron" ? 26 : 4;
-                    float bay = Mathf.Abs(Mathf.Repeat(along, pitch) - pitch * .5f);
-                    if (r.StreetClass == "loading") bay = Mathf.Abs(Mathf.Repeat(along + dist, pitch) - pitch * .5f);
-                    if (dist > half * .35f || r.StreetClass == "loading") paint = Smooth(.44f, .04f, bay);
+                    if (dist > half * .35f) paint = Smooth(.44f, .04f, Mathf.Abs(Mathf.Repeat(along, 26f) - 13f));
                     paint = Mathf.Max(paint, Smooth(.5f, .04f, Mathf.Abs(dist - half + .65f)));
                 }
                 if (paint > 0) Over(w, RoadPaintLayer, paint * (.72f + .2f * n4));
-                return;
+                return drive;
             }
 
             // Unkempt verge of dry grass along every road.
@@ -884,7 +858,9 @@ namespace Afterfall.Presentation
                 // Gravel shoulder, then old asphalt crumbling at the edge.
                 Over(w, TerrainSurfaces.Gravel, Smooth(half + 1.9f + n3 * 0.6f, half + 0.7f, dist) * 0.85f);
                 Over(w, TerrainSurfaces.Dirt, Smooth(half + 1.2f, half + 0.3f, dist) * Smooth(0.1f, 0.6f, n4) * 0.5f);
-                Over(w, TerrainSurfaces.Asphalt, Smooth(half + 0.2f + n4 * 0.35f, half - 0.3f, dist));
+                float drive = Smooth(half + 0.2f + n4 * 0.35f, half - 0.3f, dist);
+                Over(w, TerrainSurfaces.Asphalt, drive);
+                return r.Way.Use == StreetUse.Foot ? 0f : drive;
             }
             else
             {
@@ -894,6 +870,7 @@ namespace Afterfall.Presentation
                 float centre = Smooth(0.5f, 0.15f, dist + n4 * 0.1f);
                 Over(w, TerrainSurfaces.Dirt, track * (0.6f + rut * 0.4f) * (1f - centre * 0.7f));
                 Over(w, TerrainSurfaces.Gravel, track * rut * Smooth(0f, 0.5f, n4) * 0.35f);
+                return 0f;
             }
         }
 

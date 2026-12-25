@@ -8,6 +8,7 @@
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- map <outdir> [seed]
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- items <outdir> [filter: parts of shape or item ids, comma-separated, or family:<name>]
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- catalog <outdir>
+//   dotnet run -c Release --project tools/dotnet/ArtPreview -- street-surface <outdir> [seed]
 //
 // textures: for every Surface declared in the Art sources, <key>_lit.png (2x2 tiles, lit, mid-grey tint: check
 //           seams and relief), <key>_albedo.png and <key>_normal.png.
@@ -17,6 +18,7 @@
 //           catalog_<family>.png with the icon of every catalogue item rendered from its model (order printed).
 // catalog:  item_visuals.json (per item: shape, stand-in or not, the shape it awaits, triangle count, problems) for
 //           the coverage report; exits 1 if a registered shape builds a malformed model or an empty icon.
+// street-surface: the sheet of road paint, kerbs, repairs and litter, and Northbridge's streets seen from above.
 using Afterfall.Domain.World;
 using System;
 using System.Collections.Generic;
@@ -37,12 +39,13 @@ internal static class Program
     {
         if (args.Length < 2)
         {
-            Console.Error.WriteLine("usage: ArtPreview <textures|icons|items|catalog|map|survey|census|diversity|furniture|plan-cost|atlas|hillside|streets|all> <outdir> [filter | seed] [revision or world version] [furniture scope: sample|centres|full|other|region]");
+            Console.Error.WriteLine("usage: ArtPreview <textures|icons|items|catalog|map|survey|census|diversity|furniture|plan-cost|atlas|hillside|streets|street-surface|all> <outdir> [filter | seed] [revision or world version] [furniture scope: sample|centres|full|other|region]");
             return 2;
         }
         string mode = args[0], outDir = Path.GetFullPath(args[1]);
         string filter = args.Length > 2 ? args[2] : null;
         Directory.CreateDirectory(outDir);
+        if (mode == "street-surface") return StreetPreview.Write(outDir, filter == null ? 20261107 : int.Parse(filter));
         if (mode == "streets") return StreetSurvey.Write(outDir, filter == null ? 20261107 : int.Parse(filter));
         if (mode == "coast" || mode == "northbridge" || mode == "hillside") return CoastSurvey.Write(outDir, filter == null ? 20261107 : int.Parse(filter), mode != "coast", mode == "hillside");
         if (mode == "plan-cost") return PlanCost.Write(outDir);

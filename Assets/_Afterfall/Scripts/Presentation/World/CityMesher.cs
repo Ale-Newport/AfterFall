@@ -461,7 +461,6 @@ namespace Afterfall.Presentation
             m.Cylinder(new Vector3(13.24f, -.15f, 0), new Vector3(13.24f, 2.35f, 0), .075f, .06f, 8);
             foreach (float x in new[] { 0f, 13.24f })
                 m.Box(new Vector3(x, 2.05f, 0), new Vector3(.3f, .49f, .49f), bevel: .024f);
-            RoadMarkings(m);
         }
 
         // Keep the traffic controller, signal aspects and walk phase independent
@@ -475,16 +474,6 @@ namespace Afterfall.Presentation
             m.Color = new Color(.32f, .19f, .045f);
             m.Box(new Vector3(0, 3.13f, .17f), new Vector3(.52f, 1.31f, .38f));
             m.Box(new Vector3(4.95f, 5.25f, .17f), new Vector3(.52f, 1.31f, .38f));
-            RoadMarkings(m);
-        }
-
-        private static void RoadMarkings(MeshBuilder m)
-        {
-            m.Color = new Color(.91f, .88f, .76f);
-            m.Box(new Vector3(4.2f, .021f, 2.22f), new Vector3(4.32f, .08f, .34f));
-            m.Color = new Color(.73f, .71f, .59f);
-            for (int i = -3; i <= 3; i++)
-                m.Box(new Vector3(6.62f + i * 1.27f, .02f, .2f), new Vector3(.65f, .08f, 2.71f));
         }
 
         private static void Pennant(MeshBuilder m, int seed)
