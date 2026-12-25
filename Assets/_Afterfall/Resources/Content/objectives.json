@@ -1,7 +1,7 @@
 [
   {
     "id": "go_home", "group": "The first day", "text": "Go home", "trigger": "Home", "world": "coast",
-    "teach": "Your house is marked on the map (M) and its key is in your backpack. There is food and water in the kitchen, and a bag in a wardrobe upstairs."
+    "teach": "Your house is marked on the map [M] and its key is in your backpack. There is food and water in the kitchen, and a bag in a wardrobe upstairs."
   },
   {
     "id": "drink", "group": "The first day", "text": "Drink something", "trigger": "Deed", "target": "drink",
@@ -13,15 +13,15 @@
   },
   {
     "id": "weapon", "group": "The first day", "text": "Take something to defend yourself in hand", "trigger": "Weapon",
-    "teach": "Put a knife, a tool or a bat in one of the eight quick slots and pick it with 1 to 8. A swing tires you, and a tired swing does little."
+    "teach": "Put a knife, a tool or a bat in one of the eight quick slots and pick it with [1 to 8]. A swing tires you, and a tired swing does little."
   },
   {
     "id": "bag", "group": "The first day", "text": "Wear a bag", "trigger": "Bag",
-    "teach": "Right-click a bag in your inventory (I) and wear it. What you carry slows you down past 35 kg, and a bag gives room for more."
+    "teach": "Choose a bag in your inventory [I] and wear it. What you carry slows you down past 35 kg, and a bag gives room for more."
   },
   {
     "id": "search", "group": "The first day", "text": "Search 10 containers", "trigger": "Deed", "target": "search", "count": 10,
-    "teach": "Cupboards, desks, shelves and letterboxes each hold a little, and never fill up again. G lists everything within reach. Some houses are locked."
+    "teach": "Cupboards, desks, shelves and letterboxes each hold a little, and never fill up again. [G] lists everything within reach. Some houses are locked."
   },
   {
     "id": "take_apart", "group": "The first day", "text": "Take a piece of furniture apart", "trigger": "Deed", "target": "take_apart",
@@ -41,11 +41,11 @@
   },
   {
     "id": "tool", "group": "The first week", "text": "Make a tool", "trigger": "CraftTool", "after": [ "drink", "eat" ],
-    "teach": "Pick up branches, stones and plant fiber, twist rope, and make a stone axe or a hammer in the crafting list (I)."
+    "teach": "Pick up branches, stones and plant fiber, twist rope, and make a stone axe or a hammer in the crafting list [I]."
   },
   {
     "id": "fire", "group": "The first week", "text": "Light a fire", "trigger": "Deed", "target": "fire", "after": [ "tool" ],
-    "teach": "Build a campfire (B), put wood in it and light it with matches or a lighter. It warms you, cooks food and boils water, and it is seen from afar."
+    "teach": "Build a campfire [B], put wood in it and light it with matches or a lighter. It warms you, cooks food and boils water, and it is seen from afar."
   },
   {
     "id": "workbench", "group": "The first week", "text": "Build a workbench", "trigger": "Build", "target": "workbench", "after": [ "tool" ],
@@ -69,7 +69,7 @@
   },
   {
     "id": "recruit", "group": "A place to stay", "text": "Bring another survivor to your settlement", "trigger": "Recruit", "after": [ "bed" ],
-    "teach": "Talk to survivors you meet. Many want something first. Give them a bed, food and work, and look after their morale (F4)."
+    "teach": "Talk to survivors you meet. Many want something first. Give them a bed, food and work, and look after their morale in the strategic view [Tab]."
   },
   {
     "id": "metal", "group": "A place to stay", "text": "Learn to work metal", "trigger": "Technology", "target": "metalworking", "after": [ "workbench" ],
@@ -89,6 +89,6 @@
   },
   {
     "id": "village", "group": "A place to stay", "text": "Lead a settlement of five", "trigger": "Recruit", "count": 5, "after": [ "recruit" ],
-    "teach": "Set who does what (F4), mark where to gather, and post a guard. A well-run place looks after itself while you are out."
+    "teach": "In the strategic view [Tab], set who does what, mark where to gather, and post a guard. A well-run place looks after itself while you are out."
   }
 ]

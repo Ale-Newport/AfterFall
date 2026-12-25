@@ -273,6 +273,7 @@ namespace Afterfall.Presentation
                 case "A/D": return UsingPad ? PadName(Move) : $"{PartName(Move, "left")}/{PartName(Move, "right")}";
                 case "WASD": return UsingPad ? PadName(Move) : null;
                 case "LB": return UsingPad ? PadShiftName(Build) : null;
+                case "1 to 8": return UsingPad ? $"{PadName(HotbarPrevious)} / {PadName(HotbarNext)}" : null;
                 case "W": return UsingPad ? PadName(Move) + " up" : PartName(Move, "up");
                 case "S": return UsingPad ? PadName(Move) + " down" : PartName(Move, "down");
                 case "Esc": return UsingPad ? PadName(Back) : Changed(Pause) ? KeyName(Pause) : null;

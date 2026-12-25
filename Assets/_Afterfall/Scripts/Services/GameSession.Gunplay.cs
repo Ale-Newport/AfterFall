@@ -95,12 +95,12 @@ namespace Afterfall.Services
             if (outcome == ShotOutcome.Empty)
             {
                 Player.NextActionTime = Now + 0.3;
-                return OpResult.Fail("empty", $"Click. The {gun.Name} is empty: reload (R).");
+                return OpResult.Fail("empty", $"Click. The {gun.Name} is empty: reload [R].");
             }
             if (outcome == ShotOutcome.Jammed)
             {
                 Player.NextActionTime = Now + 0.4;
-                return OpResult.Fail("jammed", $"The {gun.Name} jams: clear it (R).");
+                return OpResult.Fail("jammed", $"The {gun.Name} jams: clear it [R].");
             }
             if (outcome != ShotOutcome.Fired) return OpResult.Fail("not_firearm", "That is not a firearm.");
             Player.NextActionTime = Now + stats.Cooldown;

@@ -232,7 +232,7 @@ namespace Afterfall.Presentation.UI
             var waypointGo = backRow.Put(UiKit.Btn("Go to waypoint", () =>
             {
                 MapNavigation nav = _gc.Session.World.Navigation;
-                if (!nav.HasWaypoint) _gc.Toast("No waypoint set. Set one on the map (M).", Severity.Warning);
+                if (!nav.HasWaypoint) _gc.Toast("No waypoint set. Set one on the map [M].", Severity.Warning);
                 else Teleport(nav.Waypoint.ToUnity(), nav.WaypointLabel);
             }, "btn--small"));
             left.Add(UiKit.Text("Bookmark this spot", "subtitle"));
@@ -278,7 +278,7 @@ namespace Afterfall.Presentation.UI
 
             // ------------------------------------------------------------ debug
             VisualElement debug = Page(Tab.Debug);
-            debug.Add(UiKit.Text("Diagnostics overlay (F3) sections", "subtitle"));
+            debug.Add(UiKit.Text(_ui.App.Input.Hint("Diagnostics overlay (F3) sections"), "subtitle"));
             var toggles = debug.Put(UiKit.Div("row", "wrap-row"));
             foreach (DiagnosticSection s in new[] { DiagnosticSection.Performance, DiagnosticSection.Simulation, DiagnosticSection.Entities, DiagnosticSection.Position, DiagnosticSection.Navigation, DiagnosticSection.Power, DiagnosticSection.Economy, DiagnosticSection.Saves })
             {
@@ -292,7 +292,7 @@ namespace Afterfall.Presentation.UI
                 t.style.marginRight = 14;
             }
             var overlayRow = debug.Put(UiKit.Div("row"));
-            overlayRow.Add(UiKit.Btn("Show / hide overlay (F3)", () =>
+            overlayRow.Add(UiKit.Btn(_ui.App.Input.Hint("Show / hide overlay (F3)"), () =>
             {
                 _gc.Settings.ShowFps = !_gc.Settings.ShowFps;
                 _gc.Settings.Save();
@@ -517,7 +517,7 @@ namespace Afterfall.Presentation.UI
                 string.IsNullOrEmpty(d.Family) ? "" : $"\n{Words(d.Family)}" + (string.IsNullOrEmpty(d.Subcategory) ? "" : " / " + Words(d.Subcategory)) + $" · {Words(d.Rarity)}",
                 ItemFamilies.CapabilitiesOf(d).Count > 0 ? " · " + string.Join(", ", ItemFamilies.CapabilitiesOf(d)) : "",
                 d.Tags != null && d.Tags.Length > 0 ? "\ntags " + string.Join(", ", d.Tags) : "");
-            _detailDesc.text = d?.Description ?? "";
+            _detailDesc.text = _ui.App.Input.Hint(d?.Description) ?? "";
             _favorite.text = d != null && Ids(_gc.Settings.CreativeFavorites).Contains(d.Id) ? "★" : "☆";
         }
 

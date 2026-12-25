@@ -126,7 +126,7 @@ namespace Afterfall.Presentation.UI
             _slots = Grid(left, PlayerState.BackpackSlots, PlayerState.HotbarSize, OnSlot);
             var load = left.Put(UiKit.Div("row"));
             _weight = load.Put(UiKit.Text("", "muted", "grow"));
-            load.Add(UiKit.Btn($"Character ({GameInput.Display(gc.Input.Character, 0)})", () => Ui.ToggleCharacter(), "btn--small"));
+            load.Add(UiKit.Btn($"Character ({gc.Input.Name(gc.Input.Character)})", () => Ui.ToggleCharacter(), "btn--small"));
             // What is worn: click one to take it off (right-click clothing in the backpack to put it on).
             _wornInfo = left.Put(UiKit.Text("", "muted"));
             _wornList = left.Put(UiKit.Div("row", "wrap-row"));
@@ -589,7 +589,7 @@ namespace Afterfall.Presentation.UI
             }
             UiKit.Show(_detailIcon, true);
             _detailTitle.text = $"{d.Name} ×{st.Quantity}";
-            var lines = new List<string> { d.Description, $"Category: {d.Category} · {d.Weight:0.##} kg each" };
+            var lines = new List<string> { Gc.Input.Hint(d.Description), $"Category: {d.Category} · {d.Weight:0.##} kg each" };
             if (Afterfall.Domain.Vehicles.FuelRules.IsJerrycan(d.Id)) lines.Add("Fuel " + Afterfall.Domain.Vehicles.FuelRules.CanLabel(st, Gc.Session.Content.Items));
             else if (d.HasDurability) lines.Add($"Durability {st.Durability}/{d.MaxDurability}");
             if (d.Consumable != null)
@@ -850,7 +850,7 @@ namespace Afterfall.Presentation.UI
             _id = structureId;
             gc.Session.World.Structures.TryGetValue(structureId, out Structure s);
             BuildingDefinition def = gc.Session.Content.Building(s.DefId);
-            Root.Add(UiKit.Text(def.Description, "muted"));
+            Root.Add(UiKit.Text(gc.Input.Hint(def.Description), "muted"));
             var statusRow = Root.Put(UiKit.Div("row"));
             _status = statusRow.Put(UiKit.Text("", "subtitle"));
             statusRow.Add(UiKit.Div("spacer"));
@@ -1101,7 +1101,7 @@ namespace Afterfall.Presentation.UI
                 var row = _list.Put(UiKit.Div("list-item"));
                 var col = row.Put(UiKit.Div("col", "grow"));
                 col.Add(UiKit.Text($"{d.Name}  [{d.Category}]", "subtitle"));
-                col.Add(UiKit.Text(d.Description, "muted"));
+                col.Add(UiKit.Text(Gc.Input.Hint(d.Description), "muted"));
                 if (unlocked)
                 {
                     // Cost as icon chips; each one green when the backpack already holds enough.
