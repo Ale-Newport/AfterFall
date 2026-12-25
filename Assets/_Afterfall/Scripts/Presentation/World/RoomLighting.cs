@@ -282,6 +282,9 @@ namespace Afterfall.Presentation
             return false;
         }
 
+        /// <summary>Whether the light of the room at a place is on show (the tour asks on every frame of a ride).</summary>
+        internal static bool Shows(Vector3 at) => At(at, out _, out _, out _);
+
         private static MaterialPropertyBlock _block;
         private static readonly SphericalHarmonicsL2[] Probe = new SphericalHarmonicsL2[1];
 

@@ -28,6 +28,7 @@ namespace Afterfall.Presentation
         partial void RegisterConditionScenes();
         partial void RegisterSkillsScenes();
         partial void RegisterScavengingScenes();
+        partial void RegisterRoomLightScenes();
         partial void RegisterOutbreakScenes();
         partial void RegisterHordeScenes();
         partial void RegisterStreetsScenes();
@@ -54,6 +55,7 @@ namespace Afterfall.Presentation
             RegisterConditionScenes();
             RegisterSkillsScenes();
             RegisterScavengingScenes();
+            RegisterRoomLightScenes();
             RegisterOutbreakScenes();
             RegisterHordeScenes();
             RegisterStreetsScenes();
