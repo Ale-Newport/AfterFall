@@ -278,6 +278,7 @@ namespace Afterfall.Tests
                     if (!map.TryWay(site, true, p => placed.Origin.Y, out Vec3 from, out Vec3 to, out string problem))
                     {
                         reasons.Add(problem);
+                        Assert.IsFalse(problem.Contains("A dining stands") || problem.Contains("_"), problem);
                         Assert.IsNotEmpty(problem);
                         continue;
                     }
@@ -298,6 +299,32 @@ namespace Afterfall.Tests
             }
             TestContext.WriteLine($"{through} of {all} ground-floor windows can be climbed through; the others: {string.Join(" / ", reasons)}");
             Assert.Greater(through, all * 0.75f);
+        }
+
+        [Test]
+        public void NobodyClimbsThroughATelevision_ButItCanBeTakenAway()
+        {
+            WorldState world = TestSupport.BareWorld();
+            var map = new WindowMap(world, TestSupport.Content);
+            int found = 0;
+            foreach (BuildingPlan plan in SomeOfEachKind())
+            {
+                var placed = new PlacedPlan { Plan = plan, Origin = new Vec3(500f, 10f, 700f), Yaw = 30f };
+                foreach (PlanWindow w in PlanWindows.On(plan, 0))
+                {
+                    // Right behind the middle of the pane, with its back to it.
+                    int tv = plan.Decor.FindIndex(d => d.Kind == "tv" && d.Floor == 0 && Math.Abs((d.X - w.X) * w.OutZ + (d.Z - w.Z) * w.OutX) < 0.3f && (d.X - w.X) * w.OutX + (d.Z - w.Z) * w.OutZ < 0f && (d.X - w.X) * w.OutX + (d.Z - w.Z) * w.OutZ > -0.6f);
+                    if (tv < 0 || w.Width > 2f || w.Opening.Bottom > 0.95f) continue;
+                    found++;
+                    var site = new WindowSite(placed, w);
+                    Assert.IsFalse(map.TryWay(site, true, p => placed.Origin.Y, out _, out _, out string problem), w.Key);
+                    Assert.AreEqual("A television stands in the way inside.", problem);
+                    world.RemovedFittings.Add(WorldState.FittingKey(plan.Id, tv, "tv"));
+                    if (map.TryWay(site, true, p => placed.Origin.Y, out _, out _, out problem)) return;
+                }
+            }
+            Assert.Greater(found, 0, "a television before a window somewhere");
+            Assert.Fail("no window is free once its television is gone");
         }
 
         // ------------------------------------------------------------------ the survivor

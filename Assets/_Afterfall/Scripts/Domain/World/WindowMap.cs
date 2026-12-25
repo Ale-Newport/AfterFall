@@ -197,6 +197,12 @@ namespace Afterfall.Domain.World
         /// <summary>The ground outside, for those who only use the ground (the infected).</summary>
         public float Ground(Vec3 at) => _world.Layout.HeightAt(at.X, at.Z);
 
+        /// <summary>How far above the sill what stands behind a window may rise for a body to go over it.</summary>
+        private const float OverSill = 0.2f;
+
+        /// <summary>The top of the screen on a television's cabinet.</summary>
+        private const float ScreenTop = 1.18f;
+
         // A free spot on the floor behind the window, over whatever low furniture stands under it.
         private bool TryLanding(WindowSite site, out Vec3 at, out string inTheWay)
         {
@@ -214,7 +220,7 @@ namespace Afterfall.Domain.World
                 {
                     float x = w.X - w.OutX * (face + into) + Math.Abs(w.OutZ) * along, z = w.Z - w.OutZ * (face + into) + Math.Abs(w.OutX) * along;
                     float top = Tallest(site, plan, gone, x, z, into < 0.45f ? 0.12f : Body, out string what);
-                    if (top > sill + 0.3f)
+                    if (top > sill + OverSill)
                     {
                         // Too tall to go over: nothing behind it counts.
                         inTheWay = what;
@@ -243,10 +249,13 @@ namespace Afterfall.Domain.World
             for (int i = 0; i < plan.Decor.Count; i++)
             {
                 PlanDecor d = plan.Decor[i];
-                if (d.Floor != site.Window.Floor || Math.Abs(d.X - x) > 2.4f || Math.Abs(d.Z - z) > 2.4f || (gone != null && gone.Contains(i)) || !d.TryBody(out Vec3 size) || size.Y <= top) continue;
+                if (d.Floor != site.Window.Floor || Math.Abs(d.X - x) > 2.4f || Math.Abs(d.Z - z) > 2.4f || (gone != null && gone.Contains(i)) || !d.TryBody(out Vec3 size)) continue;
+                bool screen = d.Kind == "tv";
+                if (screen) size.Y = ScreenTop;
+                if (size.Y <= top) continue;
                 if (!Covers(x - d.X, z - d.Z, d.Yaw, size.X, size.Z, margin)) continue;
                 top = size.Y;
-                what = "A " + d.Kind.Replace('_', ' ');
+                what = Named(d.Kind);
             }
             Vec3 at = site.Building.ToWorld(x, z, site.Window.Floor);
             foreach (Structure s in _world.StructuresNear(at, 3f))
@@ -258,6 +267,26 @@ namespace Afterfall.Domain.World
                 what = "The " + def.Name.ToLowerInvariant();
             }
             return top;
+        }
+
+        private static string Named(string kind)
+        {
+            switch (kind)
+            {
+                case "tv": return "A television";
+                case "armchair": return "An armchair";
+                case "altar": return "An altar";
+                case "dining": return "A dining table";
+                case "reading": return "A reading table";
+                case "prep":
+                case "kitchen": return "A worktop";
+                case "display": return "A display case";
+                case "mailboxes": return "A row of letterboxes";
+                case "washer": return "A washing machine";
+                case "reception": return "A reception desk";
+                case "luggage": return "A luggage trolley";
+                default: return "A " + kind.Replace('_', ' ');
+            }
         }
 
         private static bool Covers(float dx, float dz, float yaw, float sizeX, float sizeZ, float margin)
