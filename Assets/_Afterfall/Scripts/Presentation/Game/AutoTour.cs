@@ -784,27 +784,35 @@ namespace Afterfall.Presentation
             return FreeSpotNear(gc, st.Position.ToUnity(), 0.5f * Mathf.Max(def.SizeX, def.SizeZ) + 1.2f);
         }
 
-        /// <summary>A spot about <paramref name="distance"/> from <paramref name="center"/> where a person fits, at the centre's floor height.</summary>
+        /// <summary>
+        /// A spot about <paramref name="distance"/> from <paramref name="center"/> where a person fits, at the centre's floor height:
+        /// at each distance first one where the camera behind them is clear of trees, posts and walls too.
+        /// </summary>
         private static Vector3 FreeSpotNear(GameController gc, Vector3 center, float distance)
         {
             int solid = Layers.Mask(Layers.Structure, Layers.Prop, Layers.Resource);
+            FindUprights(gc, center, distance + 12f);
             for (float d = distance; d < distance + 3f; d += 0.5f)
             {
-                for (int i = 0; i < 12; i++)
+                for (int i = 0; i < 24; i++)
                 {
-                    float a = i * Mathf.PI / 6f;
+                    float a = i % 12 * Mathf.PI / 6f;
                     Vector3 p = center + new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d);
                     // Indoors the floor can sit above the terrain: stand on whatever is below head height.
                     p.y = Physics.Raycast(new Vector3(p.x, center.y + 1.6f, p.z), Vector3.down, out RaycastHit hit, 4f, Layers.SolidMask, QueryTriggerInteraction.Ignore) ? hit.point.y + 0.05f : gc.GroundHeight(p) + 0.05f;
-                    if (!Physics.CheckCapsule(p + Vector3.up * 0.4f, p + Vector3.up * 1.6f, 0.35f, solid, QueryTriggerInteraction.Ignore)) return p;
+                    if (!Physics.CheckCapsule(p + Vector3.up * 0.4f, p + Vector3.up * 1.6f, 0.35f, solid, QueryTriggerInteraction.Ignore) && (i >= 12 || ShoulderClear(p, center))) return p;
                 }
             }
             return Ground(gc, center + new Vector3(distance, 0f, 0f));
         }
 
-        private static void StandAndLook(GameController gc, Vector3 position, Vector3 target)
+        /// <summary>
+        /// Puts the survivor somewhere with the camera behind them looking at the target. With <paramref name="room"/> they may stand
+        /// up to that many metres aside, so that neither the camera nor its view is in a tree, a post or a wall.
+        /// </summary>
+        private static void StandAndLook(GameController gc, Vector3 position, Vector3 target, float room = 0f)
         {
-            Vector3 p = position;
+            Vector3 p = room > 0f ? ClearStand(gc, position, target, room) : position;
             p.y = Mathf.Max(position.y, gc.GroundHeight(position) + 0.05f);
             gc.Player.Teleport(p);
             Vector3 d = target - p;

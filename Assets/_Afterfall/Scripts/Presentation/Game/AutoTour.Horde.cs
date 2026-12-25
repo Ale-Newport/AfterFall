@@ -42,6 +42,8 @@ namespace Afterfall.Presentation
             Line($"Quality '{QualitySettings.names[QualitySettings.GetQualityLevel()]}' allows {cap} infected bodies");
             Check(cap == GameController.BodiesFor(QualitySettings.names[QualitySettings.GetQualityLevel()]), "The number of bodies follows the graphics quality");
 
+            yield return Bystanders(gc, here, down);
+
             foreach (bool night in new[] { false, true })
             {
                 string when = night ? "night" : "day";

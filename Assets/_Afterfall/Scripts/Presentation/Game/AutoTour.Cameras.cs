@@ -1,0 +1,195 @@
+using System.Collections.Generic;
+using Afterfall.Core;
+using Afterfall.Domain.World;
+using UnityEngine;
+
+namespace Afterfall.Presentation
+{
+    // Where the tour puts its cameras: outside walls, street trees and lamp posts, with the thing to be seen in the open. The
+    // trees, posts and stalls of the streets have few or no colliders, so they are looked up in the street plan.
+    public sealed partial class AutoTour
+    {
+        private struct Upright
+        {
+            public Vector3 Foot;
+
+            /// <summary>How thick the post is and how high it goes; a tree has a crown from <see cref="Low"/> to <see cref="Top"/> as well.</summary>
+            public float Post, Crown, Low, Top;
+        }
+
+        private static readonly List<Upright> Uprights = new List<Upright>();
+
+        /// <summary>What a tour camera must not stand in or look through.</summary>
+        private static int ViewMask => Layers.SolidMask | (1 << Layers.Vehicle);
+
+        /// <summary>Looks up everything upright in the streets within <paramref name="radius"/>; the questions below are asked of it.</summary>
+        private static void FindUprights(GameController gc, Vector3 around, float radius)
+        {
+            Uprights.Clear();
+            Vec3 at = around.ToSim();
+            WorldLayout layout = gc.Session.World.Layout;
+            for (int z = WorldLayout.ChunkOf(at.Z - radius); z <= WorldLayout.ChunkOf(at.Z + radius); z++)
+                for (int x = WorldLayout.ChunkOf(at.X - radius); x <= WorldLayout.ChunkOf(at.X + radius); x++)
+                {
+                    ChunkContent c = layout.IsChunked ? layout.GetChunk(x, z) : null;
+                    if (c == null) continue;
+                    foreach ((Vec3 point, float _) in c.TownLamps) Stand(point, ChunkContent.Kerb.Lamp);
+                    foreach ((Vec3 point, float _, ChunkContent.Kerb detail) in c.StreetSides) Stand(point, detail);
+                }
+
+            void Stand(Vec3 point, ChunkContent.Kerb kind)
+            {
+                if (Vec3.DistanceXZ(point, at) > radius) return;
+                var u = new Upright { Foot = point.ToUnity(), Post = 0.3f, Top = 7f };
+                switch (kind)
+                {
+                    case ChunkContent.Kerb.Tree: u.Crown = 3.1f; u.Low = 1.9f; u.Top = 10.4f; break;
+                    case ChunkContent.Kerb.Lamp: case ChunkContent.Kerb.Signal: break;
+                    case ChunkContent.Kerb.Sign: case ChunkContent.Kerb.Telephone: u.Post = 0.6f; u.Top = 2.6f; break;
+                    case ChunkContent.Kerb.Books: case ChunkContent.Kerb.Repairs: case ChunkContent.Kerb.Grocer: case ChunkContent.Kerb.Cloth: u.Post = 1.7f; u.Top = 2.8f; break;
+                    default: u.Post = 0.7f; u.Top = 1.1f; break;
+                }
+                Uprights.Add(u);
+            }
+        }
+
+        /// <summary>Whether something upright stands within <paramref name="room"/> of a point.</summary>
+        private static bool AmongUprights(Vector3 p, float room)
+        {
+            foreach (Upright u in Uprights)
+            {
+                float away = Flat(p - u.Foot).magnitude, up = p.y - u.Foot.y;
+                if ((away < u.Post + room && up < u.Top + room) || (away < u.Crown + room && up > u.Low - room && up < u.Top + room)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Whether a tree, a post or a stall covers the line between two points.</summary>
+        private static bool BehindUpright(Vector3 from, Vector3 to)
+        {
+            Vector3 way = to - from;
+            foreach (Upright u in Uprights)
+            {
+                if (Through(u.Post, 0f, u.Top) || (u.Crown > 0f && Through(u.Crown, u.Low, u.Top))) return true;
+
+                bool Through(float radius, float low, float top)
+                {
+                    float a = way.x * way.x + way.z * way.z, dx = from.x - u.Foot.x, dz = from.z - u.Foot.z;
+                    float c = dx * dx + dz * dz - radius * radius, enter = 0f, leave = 1f;
+                    if (a > 1e-6f)
+                    {
+                        float b = dx * way.x + dz * way.z, root = b * b - a * c;
+                        if (root <= 0f) return false;
+                        root = Mathf.Sqrt(root);
+                        enter = Mathf.Max(0f, (-b - root) / a);
+                        leave = Mathf.Min(1f, (-b + root) / a);
+                        if (enter >= leave) return false;
+                    }
+                    else if (c > 0f) return false;
+                    float first = from.y + way.y * enter - u.Foot.y, last = from.y + way.y * leave - u.Foot.y;
+                    return Mathf.Max(first, last) > low && Mathf.Min(first, last) < top;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Nothing between the lens and what it looks at, up to a hand's breadth before it.</summary>
+        private static bool Sees(Vector3 eye, Vector3 point)
+        {
+            Vector3 way = point - eye;
+            float far = way.magnitude;
+            Vector3 end = eye + way * Mathf.Max(0f, 1f - 0.3f / Mathf.Max(0.3f, far));
+            return !Physics.Linecast(eye, end, ViewMask, QueryTriggerInteraction.Ignore) && !BehindUpright(eye, end);
+        }
+
+        /// <summary>How much of the picture is open for the first few metres (0..1): no leaves, post or wall right in front of the lens.</summary>
+        private static float Openness(Vector3 eye, Vector3 at, float fov)
+        {
+            Quaternion look = Quaternion.LookRotation(at - eye);
+            float up = fov * 0.4f, aside = Mathf.Atan(Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) * 1.6f) * Mathf.Rad2Deg;
+            int open = 0;
+            for (int i = 0; i < 15; i++)
+            {
+                Vector3 way = look * Quaternion.Euler(-up * (i / 5) * 0.5f, aside * (i % 5 - 2) * 0.5f, 0f) * Vector3.forward;
+                Vector3 end = eye + way * 7f;
+                if (!Physics.Linecast(eye, end, ViewMask, QueryTriggerInteraction.Ignore) && !BehindUpright(eye, end)) open++;
+            }
+            return open / 15f;
+        }
+
+        /// <summary>
+        /// A place for the camera about <paramref name="distance"/> from a subject and <paramref name="height"/> above the ground,
+        /// outside walls, trees and posts, from which it has as many of the points in the picture as it can. It stands towards
+        /// <paramref name="bearing"/> from the subject, or as near to that as is any good; NaN if any side will do.
+        /// </summary>
+        private static Vector3 EyeFor(GameController gc, Vector3 subject, IReadOnlyList<Vector3> points, float distance, float height, float bearing, float fov, out int seen)
+        {
+            FindUprights(gc, subject, distance * 1.4f + 12f);
+            Vector3 best = Ground(gc, subject + Quaternion.Euler(0f, float.IsNaN(bearing) ? 0f : bearing, 0f) * Vector3.forward * distance) + Vector3.up * height;
+            float most = float.MinValue, half = Mathf.Atan(Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) * 1.6f) * Mathf.Rad2Deg;
+            seen = 0;
+            for (int turn = 0; turn < 24; turn++)
+                for (int ring = 0; ring < 4; ring++)
+                {
+                    float off = (turn + 1) / 2 * 15f * (turn % 2 == 0 ? 1f : -1f), far = distance * (ring == 0 ? 1f : ring == 1 ? 0.8f : ring == 2 ? 1.2f : 0.62f);
+                    Vector3 eye = Ground(gc, subject + Quaternion.Euler(0f, (float.IsNaN(bearing) ? 0f : bearing) + off, 0f) * Vector3.forward * far) + Vector3.up * height;
+                    if (Physics.CheckSphere(eye, 0.45f, ViewMask, QueryTriggerInteraction.Ignore) || AmongUprights(eye, 0.6f)) continue;
+                    // Inside a house a camera touches nothing either: it must be under the open sky.
+                    if (Physics.Raycast(eye, Vector3.up, 60f, ViewMask, QueryTriggerInteraction.Ignore)) continue;
+                    int visible = 0;
+                    Vector3 ahead = Flat(subject - eye);
+                    foreach (Vector3 p in points)
+                        if (Vector3.Angle(ahead, Flat(p - eye)) < half && Sees(eye, p)) visible++;
+                    float worth = 4f * visible / Mathf.Max(1, points.Count) + 2f * Openness(eye, subject, fov) - ring * 0.15f - (float.IsNaN(bearing) ? 0f : Mathf.Abs(off) / 120f);
+                    if (worth <= most) continue;
+                    most = worth;
+                    best = eye;
+                    seen = visible;
+                }
+            return best;
+        }
+
+        /// <summary>The same for one thing, seen from <paramref name="bearing"/> if possible.</summary>
+        private static Vector3 EyeFor(GameController gc, Vector3 subject, float distance, float height, float bearing, float fov = 50f) =>
+            EyeFor(gc, subject, new[] { subject }, distance, height, bearing, fov, out _);
+
+        /// <summary>
+        /// Whether the shoulder camera of a survivor who stands at <paramref name="p"/> looking at <paramref name="target"/> hangs in
+        /// the open, and no tree or post is between it and the target.
+        /// </summary>
+        private static bool ShoulderClear(Vector3 p, Vector3 target)
+        {
+            Vector3 ahead = Flat(target - p).normalized, neck = p + Vector3.up * 1.7f;
+            if (ahead == Vector3.zero) return true;
+            Vector3 eye = p + Vector3.up * 2.8f - ahead * 4.1f + Vector3.Cross(Vector3.up, ahead) * 0.55f;
+            return !AmongUprights(p + Vector3.up, 0.4f) && !AmongUprights(eye, 0.3f) && !BehindUpright(eye, target) &&
+                !Physics.CheckSphere(eye, 0.3f, ViewMask, QueryTriggerInteraction.Ignore) && !Physics.Linecast(neck, eye, ViewMask, QueryTriggerInteraction.Ignore);
+        }
+
+        /// <summary>
+        /// The nearest spot to <paramref name="position"/>, at most <paramref name="room"/> metres away, where the survivor fits and the
+        /// camera behind them has a clear view of the target; the position itself if there is none.
+        /// </summary>
+        private static Vector3 ClearStand(GameController gc, Vector3 position, Vector3 target, float room)
+        {
+            FindUprights(gc, position, room + Mathf.Min(80f, Vector3.Distance(position, target)) + 8f);
+            for (float d = 0f; d <= room; d += 1f)
+                for (int i = 0; i < (d == 0f ? 1 : 12); i++)
+                {
+                    Vector3 p = Ground(gc, position + Quaternion.Euler(0f, i * 30f, 0f) * Vector3.forward * d);
+                    if (Physics.CheckCapsule(p + Vector3.up * 0.45f, p + Vector3.up * 1.6f, 0.35f, ViewMask & ~(1 << Layers.Terrain), QueryTriggerInteraction.Ignore)) continue;
+                    if (ShoulderClear(p, target) && Sees(p + Vector3.up * 2.2f, target + Vector3.up)) return p;
+                }
+            return position;
+        }
+
+        /// <summary>Hangs the camera itself somewhere, for pictures the survivor is not in; the camera's own brain must be off.</summary>
+        private static void PlaceCamera(GameController gc, Vector3 eye, Vector3 at, float fov)
+        {
+            Camera camera = gc.CameraRig.Camera;
+            camera.transform.position = eye;
+            camera.transform.LookAt(at);
+            camera.fieldOfView = fov;
+        }
+    }
+}
