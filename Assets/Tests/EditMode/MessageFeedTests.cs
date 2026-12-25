@@ -106,9 +106,24 @@ namespace Afterfall.Tests
             for (int i = 0; i < MessageFeed.LogSize + 5; i++) f.Post("message " + i, Severity.Info, i, "Day 1, 08:00");
             Assert.That(f.Log.Count, Is.EqualTo(MessageFeed.LogSize));
             Assert.That(f.Log[0].Text, Is.EqualTo("message 5"));
+            f.Post("The save could not be written.", Severity.Danger, 200, "Day 1, 08:00");
             f.Forget();
+            f.Tick(200.1);
             Assert.That(f.Log, Is.Empty);
-            Assert.That(f.Shown.Count, Is.EqualTo(MessageFeed.MostShown), "what is on the screen still runs out");
+            Assert.That(Texts(f), Is.EqualTo(new[] { "The save could not be written." }), "only a warning still runs out over the menu");
+        }
+
+        [Test]
+        public void ACoveredScreenTakesNothingFromTheTimeToRead()
+        {
+            var f = new MessageFeed();
+            f.Post("Welcome back.", Severity.Info, 10);
+            double left = f.Shown[0].Until - 10;
+            f.Hold(30);
+            Assert.That(f.Tick(40), Is.False);
+            Assert.That(f.Shown[0].Until - 40, Is.EqualTo(left).Within(1e-6));
+            f.Tick(40 + left);
+            Assert.That(f.Shown, Is.Empty);
         }
 
         [Test]

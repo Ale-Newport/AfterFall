@@ -194,6 +194,9 @@
 /* Recipe rows: output icon, name, status tag */
 .recipe-row { flex-direction: row; align-items: center; padding: 2px 8px 2px 4px; min-height: 38px; }
 .crafting > .recipe-list { background-color: rgba(0, 0, 0, 0.18); border-radius: 4px; margin-top: 4px; flex-grow: 1; flex-shrink: 1; flex-basis: 260px; min-height: 92px; }
+.help-columns { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; align-items: stretch; margin-bottom: 8px; }
+.help-keys { flex-grow: 0; flex-shrink: 1; flex-basis: 60%; margin-right: 16px; }
+.help-guide { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
 .crafting { min-height: 0; }
 .crafting > * { flex-shrink: 0; }
 .crafting > .recipe-chosen { flex-grow: 0; flex-shrink: 1; min-height: 96px; }
@@ -428,7 +431,7 @@
 .map-sym-label--town { font-size: 16px; }
 
 /* Minimap (HUD, bottom right) */
-.minimap { position: absolute; right: 18px; bottom: 18px; width: 220px; height: 268px; }
+.minimap { position: absolute; right: 18px; bottom: 18px; width: 220px; height: 276px; }
 .minimap-disc {
     position: absolute; left: 0; top: 0; width: 220px; height: 220px; overflow: hidden;
     border-radius: 110px; border-width: 3px; border-color: rgba(30, 28, 22, 0.95);

@@ -181,12 +181,19 @@ namespace Afterfall.Presentation.UI
             if (room != null) place = $"{building.Plan.Name} — {room.Name}";
             string guidance = _gc.Session.Routes.Guidance();
             string waypoint = !nav.HasWaypoint ? ""
-                : guidance != null ? $"{nav.WaypointLabel} · {guidance}"
+                : guidance != null ? OnTwoLines(nav.WaypointLabel, guidance)
                 : $"{nav.WaypointLabel} · {MapGeometry.Distance(Vec3.DistanceXZ(new Vec3(me.x, 0f, me.z), nav.Waypoint))}\u00A0{MapGeometry.Cardinal(MapGeometry.Bearing(new Vec3(me.x, 0f, me.z), nav.Waypoint))}";
             // A compass in the backpack gives the heading to the degree.
             string bearing = Afterfall.Domain.Items.CompassRules.Reading(_gc.Session.Player.Inventory, _gc.Session.Content.Items, heading);
             _info.text = string.Join("\n", new[] { place, waypoint, bearing }).Trim('\n').Replace("\n\n", "\n");
             UiKit.Show(_info, _info.text.Length > 0);
+        }
+
+        // "Your house · 4.6 km to go" and the next turn under it: broken by its own length the line would part a number from its unit.
+        private static string OnTwoLines(string label, string guidance)
+        {
+            int cut = guidance.IndexOf(" · ", System.StringComparison.Ordinal);
+            return cut < 0 ? $"{label} · {guidance}" : $"{label} · {guidance.Substring(cut + 3)}\n{guidance.Substring(0, cut)}";
         }
     }
 }

@@ -143,6 +143,18 @@ namespace Afterfall.Domain.Events
             return true;
         }
 
+        /// <summary>The screen is covered: every line keeps the time it has left, for <paramref name="seconds"/> more.</summary>
+        public void Hold(double seconds)
+        {
+            foreach (FeedLine l in _lines)
+            {
+                l.At += seconds;
+                if (l.Since < 0) continue;
+                l.Since += seconds;
+                l.Until += seconds;
+            }
+        }
+
         /// <summary>The game is over: its log and its messages go; only a warning (perhaps why it could not be saved) still runs out.</summary>
         public void Forget()
         {

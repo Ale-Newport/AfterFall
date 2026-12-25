@@ -154,6 +154,9 @@ namespace Afterfall.Presentation
             gc.Ui.ApplyScale(1.6f);
             yield return Seconds(0.6f);
             yield return Capture("screens_inventory_large");
+            gc.Ui.OpenHelp();
+            yield return Seconds(0.6f);
+            yield return Capture("screens_controls_large");
             gc.Ui.CloseWindow();
             gc.Ui.ApplyScale(_boot.Settings.UiScale);
 
@@ -170,6 +173,7 @@ namespace Afterfall.Presentation
             s.Events.Publish(new Notification("Picked up 2 cloth.", Severity.Info));
             yield return Seconds(0.4f);
             Hurt(WoundKind.Bite, "A bite on the right forearm. Bleeding.");
+            Hurt(WoundKind.Scratch, "A scratch on the right forearm.");
             s.Events.Publish(new Notification("Your bag is too heavy to run with.", Severity.Warning));
             s.Events.Publish(new Notification("Fighting has reached level 2.", Severity.Success));
             s.Events.Publish(new Notification("Picked up 1 nails.", Severity.Info));
@@ -215,7 +219,7 @@ namespace Afterfall.Presentation
             yield return Capture("screens_worn_front");
         }
 
-        // The name plate of a block of flats whose address runs over two numbers, and a shop's front.
+        // The name plate of a block of flats whose address runs over two numbers.
         private IEnumerator SignViews(GameController gc)
         {
             WorldLayout layout = gc.Session.World.Layout;
@@ -235,9 +239,14 @@ namespace Afterfall.Presentation
             {
                 float hz = placed.Plan.Depth * 0.5f;
                 Vector3 At(float x, float z, float h) => placed.ToWorld(x, z, 0).ToUnity() + Vector3.up * h;
-                Vec3 street = placed.ToWorld(2f, hz + 8f, 0);
+                float door = 0f;
+                foreach (PlanWall w in placed.Plan.Walls)
+                    if (w.Exterior && w.Floor == 0 && w.AlongX && w.Z0 > 0f)
+                        foreach (PlanOpening o in w.Openings)
+                            if (o.Kind == PlanOpeningKind.Door) door = Mathf.Min(w.X0, w.X1) + o.Center;
+                Vec3 street = placed.ToWorld(door + 2f, hz + 8f, 0);
                 yield return Visit(gc, layout.Ground(street.X, street.Z).ToUnity(), placed.Plan.Name);
-                Aim(gc, At(1.2f, hz + 4.2f, 1.8f), At(0f, hz, 2.4f), 55f);
+                Aim(gc, At(door + 1.2f, hz + 4.2f, 1.8f), At(door, hz, 2.4f), 55f);
                 yield return Seconds(1f);
                 yield return Capture($"screens_sign_{++n}");
             }

@@ -28,6 +28,9 @@ namespace Afterfall.Presentation
         private bool WantsBackdrop => Settings.LivingMenu && string.IsNullOrEmpty(ContentError) && _game == null &&
             SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null && (ScriptedMenu || !Scripted);
 
+        /// <summary>Whether a game stays covered until its first streets stand (scripted runs start their clocks at once).</summary>
+        internal bool OpensOnStreets => ScriptedMenu || !Scripted;
+
         private static bool Scripted
         {
             get

@@ -20,7 +20,7 @@ namespace Afterfall.Presentation.UI
         private VisualElement _toastColumn;
         private int _toastsDrawn = -1;
         private Rect _arrangedFor, _arrangedOn;
-        private bool _arrangedHelp, _arranged;
+        private bool _arrangedHelp, _arranged, _toastsHeld;
 
         /// <summary>What the game has to say: the lines on the screen and the log of all of them.</summary>
         public MessageFeed Feed { get; } = new MessageFeed();
@@ -49,6 +49,18 @@ namespace Afterfall.Presentation.UI
         private void UpdateMessages()
         {
             Arrange();
+            // Nothing is told over the loading page; it is told when there is something to see again.
+            bool loading = _loading.style.display != DisplayStyle.None;
+            if (loading != _toastsHeld)
+            {
+                _toastsHeld = loading;
+                UiKit.Show(_toastColumn, !loading);
+            }
+            if (loading)
+            {
+                Feed.Hold(Time.unscaledDeltaTime);
+                return;
+            }
             float now = Time.unscaledTime;
             Feed.Tick(now);
             bool draw = _toastsDrawn != Feed.Version;

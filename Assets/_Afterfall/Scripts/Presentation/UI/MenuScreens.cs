@@ -177,20 +177,14 @@ namespace Afterfall.Presentation.UI
             Root = UiKit.Div("window", "window-center");
             Root.Add(UiKit.Text("Controls", "title"));
             var cols = Root.Put(UiKit.Div("row"));
-            cols.style.alignItems = Align.FlexStart;
+            cols.AddToClassList("help-columns");
             // The keys as bound now (rebinding shows here at once), with how to use them.
             var keys = cols.Put(new ScrollView(ScrollViewMode.Vertical));
-            keys.style.width = 860;
-            keys.style.flexShrink = 0;
-            keys.style.height = 600;
-            keys.style.marginRight = 16;
+            keys.AddToClassList("help-keys");
             keys.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             keys.Add(ControlsReference.Build(ui.App.Input));
             var guideBox = cols.Put(new ScrollView(ScrollViewMode.Vertical));
-            guideBox.style.flexGrow = 1;
-            guideBox.style.flexShrink = 1;
-            guideBox.style.minWidth = 0;
-            guideBox.style.height = 600;
+            guideBox.AddToClassList("help-guide");
             guideBox.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             Label guide = guideBox.Put(UiKit.Text(ui.App.Input.Hint(HelpGuide.Text(ui.Game?.Session)), "wrap"));
             guide.style.whiteSpace = WhiteSpace.Normal;

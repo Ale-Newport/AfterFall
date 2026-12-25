@@ -52,7 +52,7 @@ namespace Afterfall.Presentation
         private IEnumerator RunsUntilPlaying(GameController before)
         {
             float until = Time.realtimeSinceStartup + P(240f);
-            while ((_boot.Game == null || _boot.Game == before || !_boot.Game.Running) && Time.realtimeSinceStartup < until)
+            while ((_boot.Game == null || _boot.Game == before || !_boot.Game.Running || _boot.Game.Respawning) && Time.realtimeSinceStartup < until)
             {
                 float began = Time.realtimeSinceStartup;
                 yield return null;

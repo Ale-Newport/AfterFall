@@ -139,9 +139,39 @@ namespace Afterfall.Presentation
             else ToastThrottled("No quicksave in this run yet.", Severity.Warning);
         }
 
+        // ------------------------------------------------------------------ the first look at the world
+
+        /// <summary>How far around the survivor the streets have to stand before a game is shown (m), and the longest wait for them (s).</summary>
+        private const float OpeningSight = 180f, OpeningPatience = 8f;
+
+        /// <summary>
+        /// The loading page stays, and with it the pause, until the buildings and streets around the survivor stand: the first
+        /// thing to be seen of a game is not a town putting itself together. A slow computer opens after a while all the same.
+        /// </summary>
+        private IEnumerator WaitForStreets()
+        {
+            Respawning = true;
+            try
+            {
+                Ui.ShowLoading("Opening the streets…");
+                float until = Time.realtimeSinceStartup + OpeningPatience;
+                do
+                {
+                    yield return null;
+                    Vector3 at = Player.transform.position.ToWorld();
+                    if (Chunks.CompleteAround(at, OpeningSight) && Streets.LaidAround(at, OpeningSight)) break;
+                }
+                while (Time.realtimeSinceStartup < until);
+            }
+            finally
+            {
+                Respawning = false;
+            }
+        }
+
         // ------------------------------------------------------------------ waking up somewhere else
 
-        /// <summary>Set while the survivor waits for the place they wake up in (the tour and tests wait on it).</summary>
+        /// <summary>Set while the survivor waits for the place they wake up or start in (the tour and tests wait on it).</summary>
         public bool Respawning { get; private set; }
 
         /// <summary>The simulation has put the survivor at their bed or first camp: move the body there once the place exists.</summary>
