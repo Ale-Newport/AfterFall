@@ -14,7 +14,7 @@ How many infected the world holds, where they are, how they become bodies and ho
   | Valley and 2 km region | 1.5 per marked spawn point, plus 0.15 |
 
   A place marked as high risk holds half as much again. A square that touches the 100 m around the start holds none, and the numbers rise to normal at 280 m.
-- **Share.** What is about at any moment is that number × enemy density × the smaller of the district's `GameSession.InfectedIntensity` and the first days' factor (a fifth at first, everything after two and a half days). Both only rise, and the rounding keeps the number from ever falling as they do.
+- **Share.** What is about at any moment is that number × enemy density × the smaller of the district's `GameSession.InfectedIntensity` and the first days' factor (a fifth at first, everything after two and a half days; the days are those of the game or of the outbreak, whichever is longer, so *Weeks Later* starts with full streets). Both only rise, and the rounding keeps the number from ever falling as they do.
 - **Changes** (`PopulationState.Cells`, saved, only squares that differ). Someone who steps out as a body is taken from the square (−1), someone who goes back in is added (+1), and whoever is killed is simply never added again. So a cleared street stays cleared.
 - **Drift.** Every game hour 0.25 % of the difference between neighbouring squares walks over, never within about 90 m of the survivor's base.
 - **Infected return** (New Game and pause menu, `GameSettings.InfectedRespawn`): *Off*; *Slow* (the default: six days after the last visit, 5 % of the missing a day); *Normal* (two days, 25 % a day).
@@ -34,12 +34,13 @@ Idle bodies beyond 220 m, and everyone beyond 280 m, go back into the land. The 
 - A wall between the noise and the listener leaves 60 % of its reach. Spaces are the buildings of the world (`BuildingFootprints`) and the survivor's own roofs.
 - A running generator is heard 18 m away, a working machine 10 m.
 - One that sees prey moans (16 m, once in 20 s). Those who hear it come to look; hearing a moan never makes anyone moan.
+- One that is after somebody else (a walker, a colonist) does not know of the survivor (`StealthRules.HuntsAnother`): no sign is shown over it until it sees them or they strike it.
 - A shot adds 1.5 heat (scaled by its loudness), an explosion 10.
 
 ## Groups
 Everyone in a group was taken out of the land. Far away a group is a number that walks; near the survivor its members step out of cover, under the same rules, and go on to the same goal. Six or more are announced, with a direction, before the first of them appears.
 
-- **Drawn by noise.** Anything heard 40 m away or more empties part of the streets around it (half of those next to it, a fifth at the edge, up to 220 m) and turns every group within 300 m.
+- **Drawn by noise.** Anything heard 40 m away or more empties part of the streets around it (half of those next to it, a fifth at the edge, up to 220 m) and turns every group within 300 m. A noise that goes on (an alarm, a light bar, a gunfight) does so once: whatever is heard again within 8 s, less than 40 m away and no louder counts as the same one (`PopulationState.Noises`, saved).
 - **Hordes.** From the second day one forms every 6 to 12 game hours out of the fullest streets within 1.5 km (12 to 40 strong, at most three at once) and wanders between built-up places for 9 to 16 hours. Now and then it passes near the survivor.
 - **Raids.** At heat 35, at night, 4 + heat/10 infected (at most 16) set out for the loudest part of the base after a 30 s warning. They come out of the hordes and streets within 600 m. If those have been cleared, nobody comes and the survivor is told so.
 
@@ -47,5 +48,6 @@ Everyone in a group was taken out of the land. Far away a group is a number that
 - Thinking: every tick within 30 m or while hunting, 5 times a second up to 70 m, twice beyond, with the time in between added up. A new noise makes whoever hears it think at once. The view cone is checked before the ray.
 - Bodies: made nearest first, one new or three pooled in a frame; posed every frame within 20 m, then every 2nd, 4th and 8th; corpses stop once they lie still. At most eight paths in a frame, and no avoidance beyond 40 m.
 - At most four batter the same structure.
+- At most four have their arms up against the survivor at once (three on Exploration); the others wait beside them with their arms down until one of those blows has landed or been broken off, and whoever has waited longest is next (`ZombieSystem.StrikersAtOnce`). Blows at walkers and colonists do not count.
 
 Measure with `-afterfall-tour-scene horde` (0, 40 and 90 infected on the Northbridge avenue, standing and chasing, by day and night).
