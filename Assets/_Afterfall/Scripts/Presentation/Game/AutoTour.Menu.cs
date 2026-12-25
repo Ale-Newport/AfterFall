@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Events;
@@ -56,13 +55,6 @@ namespace Afterfall.Presentation
             UnityEngine.Rendering.OnDemandRendering.renderFrameInterval = interval;
             yield return Seconds(24f);
             yield return Capture("menu_b");
-            foreach (GameController.MenuView view in OtherMenuViews())
-            {
-                _boot.ShowBackdrop(view);
-                yield return Until(() => _boot.BackdropReady, 60f);
-                yield return Seconds(4f);
-                yield return Capture($"menu_view_{++_menuViews}");
-            }
             _boot.Ui.ReplaceMainMenuContent(MenuScreens.NewGame(_boot.Ui));
             yield return Seconds(1f);
             yield return Capture("menu_new_game");
@@ -115,24 +107,6 @@ namespace Afterfall.Presentation
             gc.Session.Threats.SpawningEnabled = false;
             gc.Session.Weather.Hold(Afterfall.Domain.Weather.WeatherKind.Clear);
             yield return Until(() => gc.NavReady, 30f);
-        }
-
-        private int _menuViews;
-
-        // -afterfall-tour-menu-views "fx,fy,fz,tx,ty,tz,lx,ly,lz,sx,sz,yaw,fov,hour,rain;...": other places to photograph the menu from.
-        private static IEnumerable<GameController.MenuView> OtherMenuViews()
-        {
-            string text = ArgumentOf("-afterfall-tour-menu-views");
-            if (text == null) yield break;
-            foreach (string one in text.Split(';'))
-            {
-                float[] v = one.Split(',').Select(p => float.Parse(p, CultureInfo.InvariantCulture)).ToArray();
-                yield return new GameController.MenuView
-                {
-                    From = new Vector3(v[0], v[1], v[2]), To = new Vector3(v[3], v[4], v[5]), LookAt = new Vector3(v[6], v[7], v[8]),
-                    Survivor = new Vector2(v[9], v[10]), Yaw = v[11], FieldOfView = v[12], Hour = v[13], Rain = v[14]
-                };
-            }
         }
 
         private void CheckMenuGone(GameController shown, string slot, int runs)

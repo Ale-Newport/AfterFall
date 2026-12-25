@@ -46,12 +46,6 @@ namespace Afterfall.Presentation
             else if (!LivingMenu) _menuRoutine = StartCoroutine(StartBackdrop(GameController.MenuView.Dusk));
         }
 
-        internal void ShowBackdrop(GameController.MenuView view)
-        {
-            EndBackdrop();
-            _menuRoutine = StartCoroutine(StartBackdrop(view));
-        }
-
         private IEnumerator StartBackdrop(GameController.MenuView view)
         {
             // The menu itself comes first, and what an ended game leaves behind is cleared before more is made.

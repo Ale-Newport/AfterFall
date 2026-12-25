@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using Afterfall.Domain.World;
 using Afterfall.Services;
 using UnityEngine;
@@ -35,6 +36,9 @@ namespace Afterfall.Presentation
 
         /// <summary>How far around the camera everything has to stand before the view is shown (m).</summary>
         private const float MenuSight = 420f;
+
+        /// <summary>Nobody else stands this close to the survivor or the camera (m).</summary>
+        private const float MenuRoom = 7f;
 
         /// <summary>True for the world behind the main menu, which nobody plays.</summary>
         public bool Backdrop { get; private set; }
@@ -77,6 +81,12 @@ namespace Afterfall.Presentation
             world.Player.Yaw = view.Yaw;
             // The parked cars, the stalls and the street furniture of the city, which a new game first has around its own start.
             session.Streaming.Warm(world.Player.Position);
+            // The survivor has this corner to himself: whoever waits here would stand in the picture or in front of the lens.
+            var near = new List<Afterfall.Core.EntityId>();
+            Vec3 lens = new Vec3(centre.X + view.From.x, 0f, centre.Z + view.From.z);
+            foreach (Afterfall.Domain.Colony.ColonistState c in world.Colonists.Values)
+                if (Vec3.DistanceXZ(c.Position, world.Player.Position) < MenuRoom || Vec3.DistanceXZ(c.Position, lens) < MenuRoom) near.Add(c.Id);
+            foreach (Afterfall.Core.EntityId id in near) world.Colonists.Remove(id);
             if (world.Player.Inventory.AddUpTo("bag_field_pack_army", 1) > 0)
                 for (int i = 0; i < world.Player.Inventory.SlotCount; i++)
                     if (world.Player.Inventory.GetSlot(i).ItemId == "bag_field_pack_army") session.Wear(i);
