@@ -139,8 +139,17 @@ namespace Afterfall.Tests.EditMode
                 Assert.IsFalse(copy.Traffic.CanMeet(same));
                 foreach (GameSession s in new[] { g, copy })
                 {
-                    TestSupport.Run(s, 28);
-                    ZombieState turned = s.World.Zombies.Values.SingleOrDefault(z => z.Look == area.SurvivorKey);
+                    // The views follow the world's version: it changes in the very step in which they get up.
+                    ZombieState Up() => s.World.Zombies.Values.SingleOrDefault(z => z.Look == area.SurvivorKey);
+                    int version = s.World.Version;
+                    for (int i = 0; i < 28 * 20; i++)
+                    {
+                        bool before = Up() != null;
+                        s.Update(.05);
+                        if (!before && Up() != null) Assert.Greater(s.World.Version, version);
+                        version = s.World.Version;
+                    }
+                    ZombieState turned = Up();
                     Assert.IsNotNull(turned, "They get up, looking as they did");
                     Assert.IsFalse(s.Traffic.Districts[area.Index].Shown);
                     Assert.IsFalse(s.Traffic.Districts[area.Index].OnStreet);

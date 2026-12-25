@@ -41,6 +41,8 @@ namespace Afterfall.Services
             z.Yaw = person.Yaw;
             // Up and swaying for a moment before they notice anyone.
             z.IdleTimer = rng.Range(1.5f, 3f);
+            // The street puts their body away in this frame; theirs as an infected must be there in the same one.
+            World.MarkChanged();
         }
 
         public bool LeaveCar(StreetTraffic.Car car, bool inPanic)
