@@ -193,9 +193,10 @@
 
 /* Recipe rows: output icon, name, status tag */
 .recipe-row { flex-direction: row; align-items: center; padding: 2px 8px 2px 4px; min-height: 38px; }
-.recipe-list { background-color: rgba(0, 0, 0, 0.18); border-radius: 4px; margin-top: 4px; flex-grow: 1; flex-shrink: 1; flex-basis: 260px; min-height: 92px; }
+.crafting > .recipe-list { background-color: rgba(0, 0, 0, 0.18); border-radius: 4px; margin-top: 4px; flex-grow: 1; flex-shrink: 1; flex-basis: 260px; min-height: 92px; }
 .crafting { min-height: 0; }
-.recipe-chosen { flex-grow: 0; flex-shrink: 1; min-height: 96px; }
+.crafting > * { flex-shrink: 0; }
+.crafting > .recipe-chosen { flex-grow: 0; flex-shrink: 1; min-height: 96px; }
 .recipe-holder { justify-content: center; }
 /* The row itself shows which recipe is picked. */
 .recipe-list .unity-collection-view__item--selected { background-color: rgba(0, 0, 0, 0); }

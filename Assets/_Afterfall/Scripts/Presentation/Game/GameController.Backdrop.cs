@@ -8,7 +8,7 @@ namespace Afterfall.Presentation
 {
     /// <summary>
     /// The world behind the main menu. It is built by the same code as a game, but only to be looked at: no controls, no
-    /// interface, no sounds, no navigation, no saves, and of the simulation only the clock and the street traffic run.
+    /// interface, no sounds, no navigation, no saves, and of the simulation only the clock, the streaming and the street traffic run.
     /// </summary>
     public sealed partial class GameController
     {
@@ -75,6 +75,8 @@ namespace Afterfall.Presentation
             Vec3 centre = NorthbridgeJunction.Centre;
             world.Player.Position = world.Layout.Ground(centre.X + view.Survivor.x, centre.Z + view.Survivor.y);
             world.Player.Yaw = view.Yaw;
+            // The parked cars, the stalls and the street furniture of the city, which a new game first has around its own start.
+            session.Streaming.Warm(world.Player.Position);
             if (world.Player.Inventory.AddUpTo("bag_field_pack_army", 1) > 0)
                 for (int i = 0; i < world.Player.Inventory.SlotCount; i++)
                     if (world.Player.Inventory.GetSlot(i).ItemId == "bag_field_pack_army") session.Wear(i);
@@ -130,6 +132,7 @@ namespace Afterfall.Presentation
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             Session.World.Clock.Advance(dt);
             Session.Traffic.Step(dt);
+            Session.Streaming.Update(dt);
             Player.Rig.Animate(0f, false, true, dt);
             MoveMenuCamera(dt);
             UpdateCityLights();

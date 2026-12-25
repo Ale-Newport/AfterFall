@@ -30,15 +30,17 @@ namespace Afterfall.Presentation
 
             _boot.ScriptedMenu = true;
             _boot.RefreshBackdrop();
-            float began = Time.realtimeSinceStartup, longest = 0f;
+            float began = Time.realtimeSinceStartup, longest = 0f, at = 0f;
             yield return null;
             Check(_boot.Ui.OnMainMenu, "The menu can be used while the view is made");
             while (!_boot.BackdropReady && Time.realtimeSinceStartup - began < P(60f))
             {
                 yield return null;
-                longest = Mathf.Max(longest, Time.unscaledDeltaTime);
+                if (Time.unscaledDeltaTime <= longest) continue;
+                longest = Time.unscaledDeltaTime;
+                at = Time.realtimeSinceStartup - began;
             }
-            Check(_boot.BackdropReady, $"The view behind the menu is ready after {Time.realtimeSinceStartup - began:0.0} s, its longest frame {longest * 1000f:0} ms: {_boot.BackdropView?.BackdropStages}");
+            Check(_boot.BackdropReady, $"The view behind the menu is ready after {Time.realtimeSinceStartup - began:0.0} s, its longest frame {longest * 1000f:0} ms at {at:0.0} s: {_boot.BackdropView?.BackdropStages}");
             yield return Seconds(0.7f);
             yield return Capture("menu_fading_in");
             yield return Seconds(2.5f);

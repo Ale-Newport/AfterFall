@@ -29,7 +29,7 @@ namespace Afterfall.Presentation.UI
         private readonly VisualElement _markerList;
         private readonly Toggle _reveal, _rotate;
         private readonly List<MapSymbol> _found = new List<MapSymbol>();
-        private readonly List<Rect> _taken = new List<Rect>();
+        private readonly List<(Rect Place, string Text)> _taken = new List<(Rect Place, string Text)>();
         private float _cx, _cz, _mpp;
         private bool _dragging, _pressed;
         private int _button;

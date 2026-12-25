@@ -150,7 +150,7 @@ namespace Afterfall.Presentation.UI
             var right = body.Put(UiKit.Div("col", "grow", "crafting"));
             right.style.marginLeft = 16;
             right.Add(UiKit.Text("Crafting", "subtitle"));
-            right.Add(UiKit.Text(craftingFocus ? "You are at a crafting station: its recipes are available here." : "Hand recipes work anywhere; station recipes need the station nearby.", "muted"));
+            right.Add(UiKit.Text(craftingFocus ? "You are at a crafting station: its recipes are available here." : "Some recipes need their station nearby.", "muted"));
             BuildRecipeList(right);
             foreach (RecipeDefinition r in gc.Session.Content.Recipes.Values)
                 if (r.NeedsTools)
