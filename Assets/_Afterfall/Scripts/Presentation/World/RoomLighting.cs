@@ -242,7 +242,7 @@ namespace Afterfall.Presentation
                 Color sky = Color.Lerp(RenderSettings.ambientEquatorColor.linear, RenderSettings.ambientSkyColor.linear, 0.45f) * 1.2f;
                 Light main = RenderSettings.sun;
                 if (main != null && main.isActiveAndEnabled) sky += main.color.linear * (main.intensity * 0.07f);
-                Color lamp = Color.Lerp(new Color(1f, 0.84f, 0.6f), new Color(1f, 0.46f, 0.13f), warmth) * 0.72f;
+                Color lamp = Color.Lerp(new Color(1f, 0.77f, 0.45f), new Color(1f, 0.43f, 0.11f), warmth) * 0.78f;
                 even = sky * (day * 0.82f) + lamp * (lamps * 0.8f);
                 sided = sky * (day * 0.8f) + lamp * (lamps * 0.6f);
                 Vec3 from = WorldGenerator.Rotate(new Vec3(dx * day + lx * lamps, 0f, dz * day + lz * lamps), h.Placed.Yaw);

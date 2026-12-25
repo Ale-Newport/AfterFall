@@ -48,9 +48,10 @@ bool AfterfallRoomMaps(float3 at, out half4 day, out half4 lamps)
     return false;
 }
 
+// Yellower than the lamps look: the night's cold, pale grade takes much of it away again.
 half3 AfterfallRoomLampColour(half warmth)
 {
-    return lerp(half3(1.0h, 0.84h, 0.6h), half3(1.0h, 0.46h, 0.13h), warmth);
+    return lerp(half3(1.0h, 0.77h, 0.45h), half3(1.0h, 0.43h, 0.11h), warmth);
 }
 
 // Replaces the open sky's ambient light on whatever stands in a room, and dims what it mirrors as much.
@@ -64,7 +65,7 @@ void AfterfallRoomAmbient(float3 positionWS, half3 face, half3 normalWS, inout h
     half3 sky = SampleSH(normalize(half3(day.y, 0.45h, day.z)));
     half3 open = sky * 1.2h + _MainLightColor.rgb * 0.07h;
     half3 light = open * day.x * max(0.12h, 0.82h + 0.1h * normalWS.y + 0.8h * dot(day.yz, normalWS.xz));
-    light += AfterfallRoomLampColour(lamps.a) * (lamps.x * 0.72h * max(0.15h, 0.8h + 0.2h * normalWS.y + 0.6h * dot(lamps.yz, normalWS.xz)));
+    light += AfterfallRoomLampColour(lamps.a) * (lamps.x * 0.78h * max(0.15h, 0.8h + 0.2h * normalWS.y + 0.6h * dot(lamps.yz, normalWS.xz)));
     half dim = clamp(dot(light, half3(0.3h, 0.5h, 0.2h)) / max(dot(sky, half3(0.3h, 0.5h, 0.2h)), 1.0e-4h), 0.03h, 1.0h);
     // The sun's shadows let some of it through everywhere, a fill for the open. Indoors that would shine through the walls.
 #if defined(MAIN_LIGHT_CALCULATE_SHADOWS)
