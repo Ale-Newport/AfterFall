@@ -16,8 +16,6 @@ namespace Afterfall.Presentation
     /// </summary>
     public sealed partial class WorldSync : MonoBehaviour
     {
-        public const float ZombieViewRadius = 140f;
-
         /// <summary>
         /// In a large world resource nodes (trees, rocks, plants) only have views within this range
         /// of the survivor; they are distance-culled at 260 m anyway. The small valley builds them all.
@@ -60,6 +58,7 @@ namespace Afterfall.Presentation
             _animalsRoot = Root("Livestock");
             _streamNodes = gc.Session.World.Layout.Size > 600f;
             _nodeFocus = NodeFocus();
+            SyncZombieViews(true);
             Reconcile();
         }
 
@@ -118,6 +117,7 @@ namespace Afterfall.Presentation
                 SyncZombieViews();
                 SyncAnimalViews();
             }
+            else GiveBodies();
         }
 
         public int NodeViewCount => _nodes.Count;
@@ -126,7 +126,7 @@ namespace Afterfall.Presentation
         public void OnWorldShifted()
         {
             foreach (ZombieView z in _zombies.Values)
-                if (z != null && z.Agent != null && z.Agent.enabled) z.Agent.enabled = false; // re-placed by the view next frame
+                if (z != null) z.Shifted();
             foreach (ColonistView c in _colonists.Values)
                 if (c != null && c.Agent != null && c.Agent.enabled) c.Agent.enabled = false;
             foreach (AnimalView a in _animals.Values)
@@ -386,29 +386,6 @@ namespace Afterfall.Presentation
             whole.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
             whole.center = new Vector3(0, def.SizeY * 0.5f, 0);
             whole.size = new Vector3(def.SizeX, Mathf.Max(0.5f, def.SizeY), def.SizeZ);
-        }
-
-        private void SyncZombieViews()
-        {
-            WorldState w = _gc.Session.World;
-            Vector3 player = w.Player.Position.ToUnity();
-            var remove = new List<EntityId>();
-            foreach (KeyValuePair<EntityId, ZombieView> kv in _zombies)
-            {
-                if (!w.Zombies.TryGetValue(kv.Key, out ZombieState z) || Vector3.Distance(z.Position.ToUnity(), player) > ZombieViewRadius + 20f)
-                    remove.Add(kv.Key);
-            }
-            foreach (EntityId id in remove)
-            {
-                if (_zombies[id] != null) Destroy(_zombies[id].gameObject);
-                _zombies.Remove(id);
-            }
-            foreach (ZombieState z in w.Zombies.Values)
-            {
-                if (_zombies.ContainsKey(z.Id)) continue;
-                if (Vector3.Distance(z.Position.ToUnity(), player) > ZombieViewRadius) continue;
-                _zombies[z.Id] = ZombieView.Create(_zombiesRoot, z, _gc);
-            }
         }
 
         private static void RemoveMissing<TView, TState>(Dictionary<EntityId, TView> views, Dictionary<EntityId, TState> states) where TView : Component

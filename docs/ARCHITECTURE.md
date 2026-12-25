@@ -45,8 +45,9 @@ AFTERFALL is **simulation-first**: the game is a deterministic C# simulation tha
 | MachineSystem | 4 Hz | machine state machines: inputs, fuel, power, outputs, automation pull/push |
 | ColonySystem | 4 Hz | job planning (every 2 s), assignment, physical execution, needs, fleeing |
 | FarmingSystem | 1 Hz | crop growth, soil water, pump irrigation |
-| ZombieSystem | 10 Hz | perception (player and colonists) → `ZombieBrain` → adapter (NavMesh in game, straight-line headless); breaching of blocking barriers |
-| ThreatDirector | 0.5 Hz | heat from noise and industry, population, fair spawns, announced raids, dusk warning |
+| ZombieSystem | 10 Hz | perception (player and colonists) → `ZombieBrain` → adapter (NavMesh in game, straight-line headless); breaching of blocking barriers; distant infected think less often (docs/INFECTED.md) |
+| ThreatDirector | 0.5 Hz | heat from noise and industry, what counts as a fair spawn, announced raids, dusk warning |
+| InfectedPopulation | 2 Hz | infected as numbers per 64 m square; bodies step out near the survivor out of sight and fold back; hordes, raids and crowds drawn by noise (docs/INFECTED.md) |
 | ResourceRespawnSystem | 0.2 Hz | regrows renewable nodes out of view |
 | WeatherSystem | 1 Hz | fronts (clear, overcast, rain, thunderstorm) rolled ahead from `WeatherRng`, storm and cold-snap warnings, lightning strikes on exposed conductors (lightning rods take them), rain watering planter beds in the open |
 | HeaterSystem | 2 Hz | campfires burn fuel while switched on (faster in the rain when exposed) |
@@ -67,11 +68,12 @@ Power runs before machines in each tick, so machines see this tick's allocation.
 - `Structures` (`Structure`): a definition id, transform, `Blueprint` or `Complete` state, delivered materials, work, health. Optional components: `Storage`, `MachineState`, `GeneratorState`, `BatteryState`, `PowerState`. World loot containers are structures with `PlayerBuilt = false`.
 - `PowerLinks`: cables between structure ids.
 - `ResourceNodes`, `Drops` (ground containers, including the player's belongings after death), `Zombies`.
+- `Population` (`PopulationState`): squares of land whose infected differ from what the seed gives them, and the groups on the move (docs/INFECTED.md).
 - `Colonists` (`ColonistState`: needs, carry inventory, skills, work priorities, current job, home bed, recent failures) and `Jobs` (`Job`: type, priority, owner, state, haul data including live reservation tokens, and for gathering the target node and work progress).
 - `WorkZones` (`WorkZone`: centre, radius, allowed gather kinds): gathering areas marked in the strategic view.
 - Structures may also carry a `CropState` (planter beds) or a `HeaterState` (campfires: fuel inventory, burn time left).
 - `Tech` (unlocked techs and trigger counters), `Exploration` (revealed cells, discovered POIs), `Threat`, `Weather`, `Metrics`.
-- Every random stream (`SessionRng`, `ZombieRng`, `ThreatRng`, `FarmRng`, `WeatherRng`), each system's tick phase, the colony planner's next pass and each colonist's next assignment time are saved, so a loaded game continues exactly like the unsaved one.
+- Every random stream (`SessionRng`, `ZombieRng`, `ThreatRng`, `FarmRng`, `WeatherRng`, `Population.Rng`), each system's tick phase, the colony planner's next pass and each colonist's next assignment time are saved, so a loaded game continues exactly like the unsaved one.
 - `Layout` (`WorldLayout`): terrain heights, roads, POIs, props, spawn points. It is **regenerated from the seed** and not saved.
 
 Every inventory has its own `EntityId` and is registered in `WorldState` with its owner, so commands address inventories by id and range checks use the owner's position.

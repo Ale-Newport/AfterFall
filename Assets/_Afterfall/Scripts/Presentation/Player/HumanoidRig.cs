@@ -72,6 +72,9 @@ namespace Afterfall.Presentation
 
             /// <summary>Picks per-variant details such as how the infected's clothes are torn.</summary>
             public int Variant;
+
+            /// <summary>A fast infected: its own gait and clothes (see <see cref="Frantic"/>).</summary>
+            public bool Runner;
         }
 
         /// <summary>Joint angles (degrees) and targets of one frame, so poses can be blended.</summary>
@@ -140,6 +143,7 @@ namespace Afterfall.Presentation
             _shambling = shambling;
             _fallForward = shambling || p.Backpack;
             _variant = ((p.Variant % 3) + 3) % 3;
+            _runner = p.Runner;
             _time = p.Variant * 1.7f;
             _idleT = p.Variant * 2.3f; // people standing together do not shift their weight in step
             _hipX = CharacterLayout.HipX(p);
@@ -202,7 +206,7 @@ namespace Afterfall.Presentation
         {
             string name = CharacterModels.Pick(p, shambling);
             var skinRenderers = new List<Renderer>();
-            GameObject go = CharacterModels.Instantiate(name, transform, shambling, skinRenderers, p.Variant);
+            GameObject go = CharacterModels.Instantiate(name, transform, shambling, skinRenderers, CharacterModels.TintOf(p));
             if (go == null) return false;
             var joints = new SkinnedBody.Joints
             {
@@ -387,7 +391,7 @@ namespace Afterfall.Presentation
                 _turnRate = Mathf.Lerp(_turnRate, Mathf.Clamp(Mathf.DeltaAngle(_lastYaw, yaw) / dt, -360f, 360f), Mathf.Clamp01(dt * 6f));
             _lastYaw = yaw;
 
-            Pose pose = _seated ? SeatedPose() : _shambling ? Shamble(speed, dt) : Locomotion(speed, dt);
+            Pose pose = _seated ? SeatedPose() : _shambling ? (_runner ? Frantic(speed, dt) : Shamble(speed, dt)) : Locomotion(speed, dt);
             pose = ApplyAction(pose, speed, dt);
             if (GroundFeet && !_seated) pose = PlantFeet(pose, grounded, dt);
             pose = Climb(pose, dt);

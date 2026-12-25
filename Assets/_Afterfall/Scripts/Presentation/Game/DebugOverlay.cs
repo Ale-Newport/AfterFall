@@ -96,7 +96,10 @@ namespace Afterfall.Presentation
                 foreach (var c in w.Colonists.Values)
                     if (c.Recruited) colonists++;
                 _sb.AppendLine($"Structures {w.Structures.Count} · nodes {w.ResourceNodes.Count} · drops {w.Drops.Count} · infected {_gc.Session.Zombies.AliveCount} (views {_gc.Sync.Zombies.Count}) · survivors {w.Colonists.Count} ({colonists} recruited) · jobs {w.Jobs.Count}");
-                _sb.AppendLine(string.Format(ci, "Threat heat {0:0.0} · target population {1}", w.Threat.Heat, _gc.Session.Threats.TargetPopulation));
+                int moving = 0;
+                foreach (var g in w.Population.Groups) moving += g.Count;
+                _sb.AppendLine(string.Format(ci, "Threat heat {0:0.0} · target population {1} of {2} · {3} groups on the move ({4} without bodies) · bodies waiting {5}, pooled {6}",
+                    w.Threat.Heat, _gc.Session.Threats.TargetPopulation, _gc.Session.Population.ActiveCap, w.Population.Groups.Count, moving, _gc.Sync.ZombiesWaiting, _gc.Sync.PooledZombies));
             }
             if (On(DiagnosticSection.Position))
             {

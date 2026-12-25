@@ -131,7 +131,6 @@ namespace Afterfall.Domain.AI
 
         public void Tick(double dt)
         {
-            float fdt = (float)dt;
             double now = _world.Clock.ElapsedSeconds;
             Noise.Expire(now);
             PlayerState player = _world.Player;
@@ -140,19 +139,24 @@ namespace Afterfall.Domain.AI
             float sightFactor = SightFactor?.Invoke() ?? 1f;
             float hearingFactor = HearingFactor?.Invoke() ?? 1f;
             float playerDaylight = (PlayerLightRadius?.Invoke() ?? 0f) > 0f ? 1f : daylight;
-            var toRemove = new List<EntityId>();
-
-            var ids = new List<EntityId>(_world.Zombies.Keys);
-            ids.Sort();
-            foreach (EntityId id in ids)
+            bool newNoise = Noise.Made != _noisesHeard;
+            _noisesHeard = Noise.Made;
+            SortIds();
+            CountBatterers();
+            foreach (EntityId id in _ids)
             {
                 ZombieState z = _world.Zombies[id];
                 if (z.IsDead)
                 {
-                    z.DeadTime += fdt;
-                    if (z.DeadTime > CorpseSeconds) toRemove.Add(id);
+                    z.DeadTime += (float)dt;
+                    if (z.DeadTime > CorpseSeconds) _gone.Add(id);
                     continue;
                 }
+                z.Lag += (float)dt;
+                if (!ThinksNow(z, player, newNoise, hearingFactor)) continue;
+                // Whatever time went by since its last thought passes now.
+                float fdt = z.Lag;
+                z.Lag = 0f;
                 ZombieArchetype a = _content.Archetype(z.Archetype);
                 var p = new ZombiePerception { TargetAlive = alive };
                 EntityId colonistTarget = EntityId.None;
@@ -160,11 +164,10 @@ namespace Afterfall.Domain.AI
                 {
                     p.TargetPosition = player.Position;
                     p.TargetDistance = Vec3.Distance(z.Position, player.Position);
-                    if (alive && p.TargetDistance <= a.SightRange * 1.2f)
-                    {
-                        bool los = Adapter.HasLineOfSight(z, player.Position) && !(Obscured?.Invoke(z.Position, player.Position) ?? false);
-                        p.TargetVisible = PerceptionRules.CanSee(z, a, player.Position, playerDaylight, player.Activity.Crouching, player.Activity.Sprinting, los, sightFactor);
-                    }
+                    // The line of sight is a ray through the world: only for whoever stands in the infected's view.
+                    p.TargetVisible = alive && p.TargetDistance <= a.SightRange * 1.2f
+                        && PerceptionRules.CanSee(z, a, player.Position, playerDaylight, player.Activity.Crouching, player.Activity.Sprinting, true, sightFactor)
+                        && Adapter.HasLineOfSight(z, player.Position) && !(Obscured?.Invoke(z.Position, player.Position) ?? false);
                 }
                 // Colonists are prey too: the nearest visible living one wins if closer than a visible player.
                 foreach (Colony.ColonistState c in _world.Colonists.Values)
@@ -172,8 +175,8 @@ namespace Afterfall.Domain.AI
                     if (!c.Recruited || c.Activity == Colony.ColonistActivity.Down) continue;
                     float cd = Vec3.Distance(z.Position, c.Position);
                     if (cd > a.SightRange * 1.2f || (p.TargetVisible && cd >= p.TargetDistance)) continue;
-                    bool clear = Adapter.HasLineOfSight(z, c.Position) && !(Obscured?.Invoke(z.Position, c.Position) ?? false);
-                    if (!PerceptionRules.CanSee(z, a, c.Position, daylight, false, false, clear, sightFactor)) continue;
+                    if (!PerceptionRules.CanSee(z, a, c.Position, daylight, false, false, true, sightFactor)) continue;
+                    if (!Adapter.HasLineOfSight(z, c.Position) || (Obscured?.Invoke(z.Position, c.Position) ?? false)) continue;
                     p.TargetVisible = true;
                     p.TargetAlive = true;
                     p.TargetPosition = c.Position;
@@ -197,7 +200,8 @@ namespace Afterfall.Domain.AI
                         crowdTarget = walker;
                     }
                 }
-                if (Noise.TryHear(z.Position, a.HearingMultiplier * hearingFactor, out NoiseEvent heard))
+                // Once it is after someone, noises no longer matter to it.
+                if (!Hunts(z) && Noise.TryHear(z.Position, a.HearingMultiplier * hearingFactor, out NoiseEvent heard))
                 {
                     p.HeardNoise = true;
                     p.NoisePosition = heard.Position;
@@ -208,7 +212,9 @@ namespace Afterfall.Domain.AI
 
                 if (TryBreach(z, a, p, fdt, now)) continue;
 
+                bool hunted = Hunts(z);
                 ZombieDecision d = ZombieBrain.Think(z, a, p, _rng, fdt);
+                if (!hunted && p.TargetVisible && Hunts(z)) Moan(z, now);
                 Adapter.Apply(z, a, d, fdt);
                 TrackProgress(z, d, fdt);
 
@@ -222,11 +228,8 @@ namespace Afterfall.Domain.AI
                 else if (d.Attack && alive && Vec3.Distance(z.Position, player.Position) <= a.AttackRange * 1.3f)
                     PlayerHit?.Invoke(z, a.AttackDamage * _world.Settings.EnemyDamage);
             }
-            foreach (EntityId id in toRemove)
-            {
-                _world.Zombies.Remove(id);
-                _world.MarkChanged();
-            }
+            foreach (EntityId id in _gone) _world.Zombies.Remove(id);
+            _gone.Clear();
         }
 
         /// <summary>
@@ -244,10 +247,11 @@ namespace Afterfall.Domain.AI
             if (!z.BreachTarget.IsValid)
             {
                 if (z.StallTime < StallSeconds) return false;
-                Structure blocker = NearestBlocker(z.Position, BreachReach);
-                if (blocker == null) return false;
-                z.BreachTarget = blocker.Id;
+                // Nothing to break here, or no room at it: it looks again after another while.
                 z.StallTime = 0f;
+                Structure blocker = NearestBlocker(z.Position, BreachReach);
+                if (blocker == null || !JoinBatterers(blocker.Id)) return false;
+                z.BreachTarget = blocker.Id;
             }
             if (!_world.Structures.TryGetValue(z.BreachTarget, out Structure target) || Vec3.DistanceXZ(target.Position, z.Position) > BreachReach + FootprintRadius(target))
             {
@@ -369,8 +373,9 @@ namespace Afterfall.Domain.AI
                 Mode = ZombieMode.Idle,
                 IdleTimer = rng.Range(0.5f, 4f)
             };
+            z.Lag = FirstLag(z.Id);
+            // Views of infected are kept by a scan of their own, so the world is not marked as changed for one more.
             _world.Zombies[z.Id] = z;
-            _world.MarkChanged();
             _bus?.Publish(new ZombieSpawned(z.Id));
             return z;
         }

@@ -11,7 +11,7 @@ namespace Afterfall.Presentation
     /// (opaque, opaque with a normal map, alpha-cut and double-sided) and shared between characters.
     /// The infected use the same pipeline with greyed, bloodless skin, grimy clothes and glowing eyes.
     /// </summary>
-    public static class CharacterModels
+    public static partial class CharacterModels
     {
         [Serializable]
         public sealed class Part
@@ -114,7 +114,7 @@ namespace Afterfall.Presentation
         /// A new instance of the model with its materials, or null when the model is missing.
         /// Renderers are returned so the rig can hide them (first person, vehicles).
         /// </summary>
-        public static GameObject Instantiate(string name, Transform parent, bool infected, List<Renderer> renderers, int variant = 0)
+        public static GameObject Instantiate(string name, Transform parent, bool infected, List<Renderer> renderers, int tint = 0)
         {
             Manifest manifest = Load(name);
             if (manifest == null) return null;
@@ -130,7 +130,6 @@ namespace Afterfall.Presentation
             foreach (Part p in manifest.parts) parts[p.mesh] = p;
             var near = new List<Renderer>();
             var far = new List<Renderer>();
-            int tint = ((variant % ClothTints.Length) + ClothTints.Length) % ClothTints.Length;
             foreach (SkinnedMeshRenderer r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 if (!parts.TryGetValue(r.gameObject.name, out Part part) && !parts.TryGetValue(r.sharedMesh != null ? r.sharedMesh.name : "", out part))
@@ -197,7 +196,7 @@ namespace Afterfall.Presentation
                     case "hair": tint = new Color(0.7f, 0.68f, 0.64f); break;
                 }
             }
-            m.SetColor("_BaseColor", tint * ClothTints[tintIndex]);
+            m.SetColor("_BaseColor", tint * ClothTint(tintIndex));
             m.SetFloat("_Smoothness", smooth);
             Materials[key] = m;
             return m;

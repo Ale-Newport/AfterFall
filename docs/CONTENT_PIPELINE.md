@@ -83,4 +83,4 @@ Recruitable survivors are placed by `WorldGenerator.PlaceSurvivors` (`SurvivorSe
 3. Expose a work priority in `UI/ColonyPanel.cs`.
 4. Add conservation tests in `ColonyTests`.
 
-Archetype ids: `wanderer`, `runner` (see `archetypes.json`). The threat director's spawn mix is in `ThreatDirector.PickArchetype`.
+Archetype ids: `wanderer`, `runner` (see `archetypes.json`). The mix of those who step out is in `ThreatDirector.RunnerShare` (docs/INFECTED.md).

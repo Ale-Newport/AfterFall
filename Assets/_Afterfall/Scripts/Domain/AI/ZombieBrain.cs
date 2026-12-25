@@ -11,6 +11,9 @@ namespace Afterfall.Domain.AI
         public float Radius;
         public double Time;
         public string Source;
+
+        /// <summary>The closed space it was made in (see <see cref="NoiseBoard.Shell"/>).</summary>
+        public long Inside;
     }
 
     /// <summary>Short-lived buffer of recent noises. Not persisted.</summary>
@@ -21,29 +24,62 @@ namespace Afterfall.Domain.AI
 
         public IReadOnlyList<NoiseEvent> Events => _events;
 
+        /// <summary>Raised for every noise as it is made (loud ones empty whole streets).</summary>
+        public event Action<NoiseEvent> Emitted;
+
+        /// <summary>
+        /// Which closed space a point lies in: 0 in the open, otherwise the same number everywhere inside one building
+        /// (null: walls do not matter).
+        /// </summary>
+        public Func<Vec3, long> Shell { get; set; }
+
+        /// <summary>What is left of a noise's reach once it has to pass a wall.</summary>
+        public const float WallFactor = 0.6f;
+
+        /// <summary>Counts noises, so a listener knows whether anything new was made.</summary>
+        public long Made { get; private set; }
+
         public void Emit(Vec3 position, float radius, double now, string source)
         {
             if (radius <= 0f) return;
-            _events.Add(new NoiseEvent { Position = position, Radius = radius, Time = now, Source = source });
+            var e = new NoiseEvent { Position = position, Radius = radius, Time = now, Source = source, Inside = Shell?.Invoke(position) ?? 0 };
+            _events.Add(e);
+            Made++;
+            Emitted?.Invoke(e);
         }
 
-        public void Expire(double now) => _events.RemoveAll(e => now - e.Time > Lifetime);
+        public void Expire(double now)
+        {
+            for (int i = _events.Count - 1; i >= 0; i--)
+                if (now - _events[i].Time > Lifetime) _events.RemoveAt(i);
+        }
 
-        /// <summary>Returns the closest audible noise for a listener, if any.</summary>
+        /// <summary>
+        /// The noise that stands out most to a listener, if it hears any: what counts is how far inside a noise's reach it is,
+        /// so a gunshot down the street drowns out footsteps next door. A wall between them takes away part of the reach.
+        /// </summary>
         public bool TryHear(Vec3 listener, float hearingMultiplier, out NoiseEvent heard)
         {
             heard = default;
-            float best = float.MaxValue;
-            bool found = false;
-            foreach (NoiseEvent e in _events)
+            float best = -1f;
+            long inside = -1;
+            for (int i = 0; i < _events.Count; i++)
             {
-                float d = Vec3.DistanceXZ(listener, e.Position);
-                if (d > e.Radius * hearingMultiplier || d >= best) continue;
-                best = d;
+                NoiseEvent e = _events[i];
+                float d = Vec3.DistanceXZ(listener, e.Position), reach = e.Radius * hearingMultiplier;
+                if (d > reach || reach <= 0f) continue;
+                if (Shell != null && d > 0.5f)
+                {
+                    if (inside < 0) inside = Shell(listener);
+                    if (e.Inside != inside) reach *= WallFactor;
+                    if (d > reach) continue;
+                }
+                float loudness = 1f - d / reach;
+                if (loudness <= best) continue;
+                best = loudness;
                 heard = e;
-                found = true;
             }
-            return found;
+            return best >= 0f;
         }
     }
 

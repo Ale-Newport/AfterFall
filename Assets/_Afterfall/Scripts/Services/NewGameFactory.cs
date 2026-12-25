@@ -1,8 +1,10 @@
 using System;
 using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Threats;
 using Afterfall.Domain.World;
 
 namespace Afterfall.Services
@@ -92,7 +94,11 @@ namespace Afterfall.Services
             {
                 if (Vec3.DistanceXZ(p, player.Position) < 70f) continue;
                 if (!zr.Chance(Math.Min(1f, 0.55f * settings.EnemyDensity))) continue;
-                session.Zombies.Spawn(p, "wanderer", zr);
+                ZombieState z = session.Zombies.Spawn(p, "wanderer", zr);
+                // Nobody that near the start or where nothing has fallen yet, but the id stays used up: everything seeded later
+                // keeps the one it always had.
+                if (Vec3.DistanceXZ(p, player.Position) < InfectedLand.QuietStart || Noise.Hash01(seed, (int)p.X, (int)p.Z) > session.InfectedIntensity(p))
+                    world.Zombies.Remove(z.Id);
             }
             // What the survivor wears gets its id last, so every id seeded before it (and the streams keyed by
             // them, such as survivors' errands) stays as it was before clothing could be worn.

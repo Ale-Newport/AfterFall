@@ -327,14 +327,18 @@ namespace Afterfall.Services
             return OpResult.Success("Vehicle moved.");
         }
 
-        /// <summary>Removes every infected from the world (testing).</summary>
+        /// <summary>How far around the survivor the streets are emptied when all infected are removed (m).</summary>
+        public const float InfectedRemoved = 600f;
+
+        /// <summary>Removes every infected there is a body of, and those still inside the streets around, so no others step out (testing).</summary>
         public OpResult RemoveAllInfected()
         {
             if (!Enabled) return OpResult.Fail("locked", Locked);
             int n = World.Zombies.Count;
             World.Zombies.Clear();
+            _session.Population.EmptyAround(World.Player.Position, InfectedRemoved);
             World.MarkChanged();
-            return OpResult.Success($"Removed {n} infected.");
+            return OpResult.Success($"Removed {n} infected and emptied the streets for {InfectedRemoved:0} m around.");
         }
 
         public OpResult AddBookmark(string name, Vec3 position)

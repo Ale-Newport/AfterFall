@@ -11,7 +11,7 @@ namespace Afterfall.Services
     /// <summary>
     /// Brings a chunked world (version 3) to life around the survivor. Chunks ahead are generated on
     /// worker threads; chunks within <see cref="SeedRadius"/> are seeded once (their containers with
-    /// loot, fixtures, vehicles, campfires and infected become world entities, remembered in
+    /// loot, fixtures, vehicles and campfires become world entities, remembered in
     /// <see cref="WorldState.SeededChunks"/>) and get their trees, rocks and plants as resource nodes.
     /// Nodes nobody has touched are dropped again far from the survivor and every colonist, and are
     /// remade from the layout when someone comes back, so the world can be any size.
@@ -134,7 +134,7 @@ namespace Afterfall.Services
             foreach ((_, int x, int z) in list) each(x, z);
         }
 
-        /// <summary>Creates the chunk's containers, fixtures, vehicles, campfires and infected (once per world).</summary>
+        /// <summary>Creates the chunk's containers, fixtures, vehicles, campfires, survivors and livestock (once per world).</summary>
         private void Seed(ChunkContent c)
         {
             WorldState w = World;
@@ -158,7 +158,11 @@ namespace Afterfall.Services
             {
                 if (Vec3.DistanceXZ(sp, player) < 70f) continue;
                 if (!zr.Chance(Math.Min(1f, 0.5f * w.Settings.EnemyDensity))) continue;
-                _session.Zombies.Spawn(sp, "wanderer", zr);
+                // The infected come from the population now (InfectedPopulation). Their ids are still used up, so everything
+                // seeded after them keeps the id (and whatever is derived from it) that it always had.
+                w.Ids.Allocate();
+                zr.NextULong();
+                zr.NextULong();
             }
             w.SeededChunks.Add(c.Key);
             w.MarkChanged();

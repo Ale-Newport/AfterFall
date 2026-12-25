@@ -67,14 +67,16 @@ namespace Afterfall.Persistence
                 dto.Drops.Add(new DropDto { Id = d.Id.Value, Position = d.Position, Contents = ToDto(d.Contents), Label = d.Label, IsBelongings = d.IsBelongings });
             foreach (ZombieState z in Sorted(w.Zombies))
             {
-                dto.Zombies.Add(new ZombieDto
+                var zd = new ZombieDto
                 {
                     Id = z.Id.Value, Archetype = z.Archetype, Position = z.Position, Yaw = z.Yaw, Health = z.Health, Mode = z.Mode,
                     Home = z.Home, MoveTarget = z.MoveTarget, LastKnownTarget = z.LastKnownTarget, TimeSinceSeen = z.TimeSinceSeen, DeadTime = z.DeadTime,
                     AttackCooldown = z.AttackCooldown, ModeTime = z.ModeTime, IdleTimer = z.IdleTimer,
                     BreachTarget = z.BreachTarget.IsValid ? z.BreachTarget.Value : (long?)null, StallTime = z.StallTime > 0f ? z.StallTime : (float?)null,
                     LastGoalDistance = z.LastGoalDistance >= 0f ? z.LastGoalDistance : (float?)null
-                });
+                };
+                PopulationToDto(z, zd);
+                dto.Zombies.Add(zd);
             }
             foreach (ColonistState c in Sorted(w.Colonists))
             {
@@ -475,6 +477,7 @@ namespace Afterfall.Persistence
                     AttackCooldown = zd.AttackCooldown, ModeTime = zd.ModeTime, IdleTimer = zd.IdleTimer,
                     BreachTarget = new EntityId(zd.BreachTarget ?? 0), StallTime = zd.StallTime ?? 0f, LastGoalDistance = zd.LastGoalDistance ?? -1f
                 };
+                PopulationFromDto(zd, z, dto.Population == null);
                 w.Zombies[z.Id] = z;
                 w.Ids.EnsureAbove(z.Id);
             }

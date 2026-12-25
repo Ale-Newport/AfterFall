@@ -18,17 +18,26 @@ namespace Afterfall.Presentation
         private Vector3 _lastPos;
         private float _speed;
         private bool _dead;
+        private float _fallen;
+        private Collider _body;
 
-        /// <summary>Look of an infected; <paramref name="variant"/> is 0..2 (office worker, hoodie, labourer).</summary>
-        public static HumanoidRig.Palette PaletteFor(int variant)
+        /// <summary>
+        /// Look of an infected (see <see cref="LookOf"/>): one of the six models in one of five tints, with one of three
+        /// gaits. The procedural bodies come in three kinds (office worker, hoodie, labourer).
+        /// </summary>
+        public static HumanoidRig.Palette PaletteFor(int look, bool runner = false)
         {
+            int model = runner ? RunnerModels[look % RunnerModels.Length] : look % Models;
             var p = new HumanoidRig.Palette
             {
                 Skin = new Color(0.55f, 0.6f, 0.49f),
                 Accent = new Color(0.22f, 0.17f, 0.13f),
-                Variant = ((variant % 3) + 3) % 3
+                Variant = VariantFor(model, look / Models % 5, look / (Models * 5) % 3),
+                Runner = runner
             };
-            switch (p.Variant)
+            // The procedural bodies are sculpted once per look, so without the skinned models there are fewer.
+            if (!CharacterModels.Enabled || !CharacterModels.Available) p.Variant %= 3;
+            switch (model >= MaleModels ? 1 : model % 2 * 2)
             {
                 case 0:
                     p.Shirt = new Color(0.62f, 0.6f, 0.52f);
@@ -67,19 +76,18 @@ namespace Afterfall.Presentation
         public static ZombieView Create(Transform parent, ZombieState z, GameController gc)
         {
             // Built inactive so the NavMeshAgent is not placed before we know a NavMesh exists.
-            var go = new GameObject($"Zombie{z.Id}");
+            var go = new GameObject("Zombie");
             go.SetActive(false);
             go.transform.SetParent(parent, false);
-            go.transform.SetPositionAndRotation(z.Position.ToUnity(), Quaternion.Euler(0, z.Yaw, 0));
             go.layer = Layers.Zombie;
             var view = go.AddComponent<ZombieView>();
-            view.Id = z.Id;
             view._gc = gc;
             var col = go.AddComponent<CapsuleCollider>();
             col.center = new Vector3(0, 0.9f, 0);
             col.height = 1.8f;
             col.radius = 0.35f;
-            view.Rig = HumanoidRig.Create(go.transform, PaletteFor((int)(z.Id.Value % 3)), true);
+            view._body = col;
+            view.Rig = HumanoidRig.Create(go.transform, PaletteOf(z), true);
             Shapes.SetLayerRecursive(view.Rig.gameObject, Layers.Zombie);
 
             var agent = go.AddComponent<NavMeshAgent>();
@@ -93,14 +101,7 @@ namespace Afterfall.Presentation
             agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
             view.Agent = agent;
             agent.enabled = false;
-            go.SetActive(true);
-            if (gc.NavReady && NavMesh.SamplePosition(go.transform.position, out NavMeshHit hit, 4f, NavMesh.AllAreas))
-            {
-                agent.enabled = true;
-                agent.Warp(hit.position);
-            }
-            view._lastPos = go.transform.position;
-            if (z.IsDead) view.SetDead();
+            view.Wake(z);
             return view;
         }
 
@@ -110,14 +111,14 @@ namespace Afterfall.Presentation
         {
             if (_dead) return;
             _dead = true;
+            _fallen = 0f;
             Rig.SetDead(true);
             if (Agent != null && Agent.enabled)
             {
                 if (Agent.isOnNavMesh) Agent.isStopped = true;
                 Agent.enabled = false;
             }
-            var c = GetComponent<Collider>();
-            if (c != null) c.enabled = false;
+            if (_body != null) _body.enabled = false;
         }
 
         private void Update()
@@ -132,15 +133,17 @@ namespace Afterfall.Presentation
                 return;
             }
 
-            // Late navmesh: enable the agent once the navmesh has been baked.
-            if (!_dead && Agent != null && !Agent.enabled && _gc.NavReady && NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 4f, NavMesh.AllAreas))
-            {
-                Agent.enabled = true;
-                Agent.Warp(hit.position);
-            }
-
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
-            if (!_dead && !OnNavMesh)
+            if (_dead)
+            {
+                // Once it lies still there is nothing left to work out.
+                if (_fallen > SettleSeconds) return;
+                _fallen += dt;
+                Rig.Animate(0f, false, true, dt);
+                return;
+            }
+            StayOnNavMesh();
+            if (!OnNavMesh)
             {
                 // Fallback locomotion: follow the domain position, glued to the terrain.
                 Vector3 target = z.Position.ToUnity();
@@ -160,7 +163,7 @@ namespace Afterfall.Presentation
                 z.Position = pos.ToSim();
                 z.Yaw = transform.eulerAngles.y;
             }
-            Rig.Animate(_speed, false, true, dt);
+            Pose(z, pos, dt);
         }
     }
 
@@ -199,7 +202,8 @@ namespace Afterfall.Presentation
             bool shortOfGoal = a.pathStatus == NavMeshPathStatus.PathPartial && !float.IsNaN(v.LastDestination.x) && new Vector2(end.x, end.z).magnitude > 1.0f;
             var s = new ZombieNavStatus
             {
-                ReachedDestination = arrived && !shortOfGoal,
+                // Still on the way to an older goal while the new one waits for its path.
+                ReachedDestination = arrived && !shortOfGoal && !v.WantsPath,
                 PathFailed = v.PathFailed
             };
             v.PathFailed = false;
@@ -233,11 +237,7 @@ namespace Afterfall.Presentation
                 a.speed = decision.Speed;
                 Vector3 dest = decision.Destination.ToUnity();
                 // Avoid flooding the pathfinder: only re-path when the goal moved meaningfully.
-                if (float.IsNaN(v.LastDestination.x) || (dest - v.LastDestination).sqrMagnitude > 0.6f)
-                {
-                    v.LastDestination = dest;
-                    if (!a.SetDestination(dest)) v.PathFailed = true;
-                }
+                if (v.MayPathTo(dest) && !v.PathTo(dest)) v.PathFailed = true;
                 if (!a.pathPending && a.pathStatus == NavMeshPathStatus.PathInvalid) v.PathFailed = true;
                 bool stuck = a.velocity.sqrMagnitude < 0.01f && a.remainingDistance > a.stoppingDistance + 0.5f && !a.pathPending;
                 v.StuckTime = stuck ? v.StuckTime + dt : 0f;
