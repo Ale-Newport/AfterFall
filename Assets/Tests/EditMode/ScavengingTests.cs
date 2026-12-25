@@ -897,6 +897,28 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void WhatIsDroppedLiesWhereTheViewFindsRoomForIt()
+        {
+            GameSession g = Bare();
+            g.Player.Inventory.TryAdd("nails", 10);
+            int slot = Enumerable.Range(0, g.Player.Inventory.SlotCount).First(i => g.Player.Inventory.GetSlot(i).ItemId == "nails");
+            Assert.IsTrue(g.DropFromSlot(slot, 5).Ok);
+            Vec3 ahead = g.World.Drops.Values.Single().Position;
+            Assert.AreEqual(0.9f, Vec3.DistanceXZ(ahead, g.Player.Position), 0.01f, "an arm's length ahead when nothing says otherwise");
+
+            // A cupboard stands 40 cm ahead: the drop stops short of it.
+            g.RestingPlace = (feet, wanted) =>
+            {
+                Assert.AreEqual(0f, Vec3.Distance(feet, g.Player.Position), 0.001f);
+                Assert.AreEqual(0f, Vec3.Distance(wanted, ahead), 0.001f);
+                return feet + (wanted - feet) * 0.4f;
+            };
+            Assert.IsTrue(g.DropFromSlot(slot, 5).Ok);
+            Vec3 near = g.World.Drops.Values.Select(d => d.Position).OrderBy(p => Vec3.DistanceXZ(p, g.Player.Position)).First();
+            Assert.AreEqual(0.36f, Vec3.DistanceXZ(near, g.Player.Position), 0.01f);
+        }
+
+        [Test]
         public void AHalfSearchedCupboardIsRememberedAsSuch()
         {
             GameSession g = Bare();

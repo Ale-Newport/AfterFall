@@ -45,6 +45,7 @@ namespace Afterfall.Presentation
 
         partial void InitializeScavenging()
         {
+            Session.RestingPlace = RestingPlace;
             _subscriptions.Add(Session.Events.Subscribe<FittingRemoved>(e =>
             {
                 if (!WorldState.TryFitting(e.Key, out string plan, out int ordinal)) return;

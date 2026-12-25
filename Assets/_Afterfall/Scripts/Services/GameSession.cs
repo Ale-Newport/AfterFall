@@ -1137,12 +1137,18 @@ namespace Afterfall.Services
             return -1;
         }
 
+        /// <summary>
+        /// Where a thing put down comes to lie, from the survivor's feet and the spot ahead. The view answers it: a drop
+        /// must not end inside the cupboard or behind the wall the survivor is facing.
+        /// </summary>
+        public Func<Vec3, Vec3, Vec3> RestingPlace { get; set; }
+
         private Vec3 InFrontOfPlayer(float distance)
         {
             double r = Player.Yaw * Math.PI / 180.0;
             var p = new Vec3(Player.Position.X + (float)Math.Sin(r) * distance, Player.Position.Y, Player.Position.Z + (float)Math.Cos(r) * distance);
             if (World.Layout != null) p.Y = Math.Max(p.Y, World.Layout.HeightAt(p.X, p.Z));
-            return p;
+            return RestingPlace?.Invoke(Player.Position, p) ?? p;
         }
 
         internal void GiveToPlayerOrDrop(ItemAmount item, string label)
