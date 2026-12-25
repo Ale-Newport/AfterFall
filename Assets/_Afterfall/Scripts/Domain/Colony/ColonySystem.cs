@@ -981,6 +981,8 @@ namespace Afterfall.Domain.Colony
         public void DamageColonist(EntityId id, float amount, string source)
         {
             if (!_world.Colonists.TryGetValue(id, out ColonistState c) || c.Activity == ColonistActivity.Down) return;
+            // The arms were up already when the door closed: they come down on the door.
+            if (!c.Recruited && IsHidden(c)) return;
             if (SurvivalRules.Damage(c.Vitals, amount))
             {
                 if (Streets != null && !c.Recruited && c.SeedKey.Length > 0) Caught(c, source);
