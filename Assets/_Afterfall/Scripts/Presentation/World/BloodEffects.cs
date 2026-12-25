@@ -84,6 +84,9 @@ namespace Afterfall.Presentation
         private float _stepAt;
         private bool _stale;
 
+        /// <summary>The material reads the depth image (as its asset is set to).</summary>
+        private bool _depth = true;
+
         /// <summary>Splashes and pools on show, and drops in the air (the tour checks them).</summary>
         public int SplatsShown => _used;
 
@@ -109,11 +112,7 @@ namespace Afterfall.Presentation
                 return;
             }
             _material = new Material(asset) { name = "Blood" };
-            if (!HasDepth())
-            {
-                _material.SetFloat("_Flat", 1f);
-                _material.SetFloat("_DepthTest", (float)CompareFunction.LessEqual);
-            }
+            FollowDepth();
             _sheet = Task.Run(BloodAtlas.Generate);
 
             // The six sides of a box, outsides outward; a drop is the underside alone, which is the side the shader draws.
@@ -154,6 +153,19 @@ namespace Afterfall.Presentation
             Vector3 a = CornerOf(box[i]), b = CornerOf(box[i + 1]), c = CornerOf(box[i + 2]);
             if (Vector3.Dot(Vector3.Cross(b - a, c - a), a + b + c) >= 0f) return;
             (box[i + 1], box[i + 2]) = (box[i + 2], box[i + 1]);
+        }
+
+        /// <summary>
+        /// Without a depth image a stain is a flat sheet and drops are hidden the usual way. The graphics quality decides that,
+        /// and it can be changed during a game.
+        /// </summary>
+        private void FollowDepth()
+        {
+            bool depth = HasDepth();
+            if (depth == _depth) return;
+            _depth = depth;
+            _material.SetFloat("_Flat", depth ? 0f : 1f);
+            _material.SetFloat("_DepthTest", (float)(depth ? CompareFunction.Always : CompareFunction.LessEqual));
         }
 
         private static bool HasDepth()
@@ -233,6 +245,7 @@ namespace Afterfall.Presentation
                 // It already lies in one: that is fed, and does not spread past its measure.
                 p.Age = Mathf.Min(p.Age, DrySeconds * 0.1f);
                 p.Grown = Mathf.Min(p.Grown, 0.8f);
+                p.Left = 1f;
                 Show(i);
                 return;
             }
@@ -270,7 +283,8 @@ namespace Afterfall.Presentation
                 ref Stain s = ref _stains[i];
                 if (!s.Used || Vector3.Dot(s.Normal, on.normal) < 0.7f) continue;
                 float d = (s.At - at).sqrMagnitude;
-                if (s.Pool && d < s.Length * s.Length * 0.5f) return;
+                // One that rain has nearly washed off takes nothing in: the splash is seen on it.
+                if (s.Pool && s.Left > 0.5f && d < s.Length * s.Length * 0.5f) return;
                 if (s.Pool || d > Crowd * Crowd) continue;
                 near++;
                 if (d >= best) continue;
@@ -326,6 +340,7 @@ namespace Afterfall.Presentation
         private void Update()
         {
             if (_gc == null || _gc.Session == null) return;
+            FollowDepth();
             if (_sheet != null && _sheet.IsCompleted) Dress();
             if (_gc.Settings.Gore == Gore.Off && _used > 0) WipeAll();
             bool fly = _flying > 0;

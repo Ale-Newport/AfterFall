@@ -8,7 +8,7 @@ namespace Afterfall.Presentation
     /// the model's blend shapes (made from MakeHuman's expression units by the character build):
     /// <c>blink</c>, <c>smile</c>, <c>pain</c>, <c>snarl</c> and <c>mouth_open</c>. Survivors wince
     /// when hit and smile now and then; the infected snarl, and gape when they lunge; the dead close
-    /// their eyes. Only faces on screen are updated.
+    /// their eyes. Only faces on screen are updated, but for that last look.
     /// </summary>
     public sealed class CharacterFace
     {
@@ -64,6 +64,9 @@ namespace Afterfall.Presentation
             return (_rng & 0xFFFFFF) / (float)0x1000000;
         }
 
+        /// <summary>How far the jaw of the dead hangs open.</summary>
+        private float DeadOpen => _infected ? 0.3f : 0.25f;
+
         /// <summary>Hit: a wince that fades over about a second.</summary>
         public void Hurt() => _pain = 1.2f;
 
@@ -99,9 +102,9 @@ namespace Afterfall.Presentation
             {
                 // A standing snarl, a slow groan, and the jaw wide when lunging.
                 snarl = dead ? 0f : 0.45f + 0.15f * Mathf.Sin(_time * 0.9f);
-                open = dead ? 0.3f : Mathf.Max(0f, Mathf.Sin(_time * 0.6f)) * 0.35f + (attacking ? 0.65f : 0f);
+                open = dead ? DeadOpen : Mathf.Max(0f, Mathf.Sin(_time * 0.6f)) * 0.35f + (attacking ? 0.65f : 0f);
             }
-            else if (dead) open = 0.25f;
+            else if (dead) open = DeadOpen;
             else
             {
                 pain = Mathf.Clamp01(_pain);
@@ -125,7 +128,20 @@ namespace Afterfall.Presentation
             _painW = Mathf.Lerp(_painW, pain, k);
             _snarl = Mathf.Lerp(_snarl, snarl, k * 0.6f);
             _open = Mathf.Lerp(_open, open, k);
-            if (!visible) return;
+            if (visible) Write();
+        }
+
+        /// <summary>The face of the dead at once, also out of view: for a body that is not animated any more.</summary>
+        public void Rest()
+        {
+            _blink = 1f;
+            _smile = _painW = _snarl = 0f;
+            _open = DeadOpen;
+            Write();
+        }
+
+        private void Write()
+        {
             foreach (Target t in _targets)
             {
                 if (t.Renderer == null) continue;

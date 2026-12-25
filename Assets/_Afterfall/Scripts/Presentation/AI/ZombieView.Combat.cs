@@ -9,7 +9,13 @@ namespace Afterfall.Presentation
     {
         private const float BodyHeight = 1.8f, BodyRadius = 0.35f, LyingRadius = 0.22f;
         private bool _lying;
+        private int _laidOn;
+
+        /// <summary>The hit volume, on an object of its own so that it can lie along a slope.</summary>
         private CapsuleCollider _body;
+
+        /// <summary>The middle of the hit volume (world), standing or lying.</summary>
+        public Vector3 Middle => _body.bounds.center;
 
         /// <summary>
         /// Shows where the infected is in a fight: on the ground or getting up, thrown back by a blow. On the NavMesh the body is
@@ -25,6 +31,7 @@ namespace Afterfall.Presentation
                 LayBody(_lying);
                 if (Agent != null) Agent.obstacleAvoidanceType = _lying ? ObstacleAvoidanceType.NoObstacleAvoidance : ObstacleAvoidanceType.LowQualityObstacleAvoidance;
             }
+            else if (_lying && _laidOn != Rig.GroundsFelt) LayBody(true);
             if (dt > 0f && OnNavMesh && (z.PushX != 0f || z.PushZ != 0f))
             {
                 // Fast at first, then sliding to a stop.
@@ -41,15 +48,16 @@ namespace Afterfall.Presentation
             if (!z.IsDead) ShowFight(z, 0f);
         }
 
-        /// <summary>The hit volume follows the body: upright, or along the ground the way it fell.</summary>
+        /// <summary>The hit volume follows the body: upright, or along the ground the way it fell, at the slope it lies on.</summary>
         private void LayBody(bool lying)
         {
-            if (_body == null) _body = GetComponent<CapsuleCollider>();
-            if (_body == null) return;
+            _laidOn = Rig.GroundsFelt;
+            _body.transform.localPosition = new Vector3(0f, lying ? Rig.LieHeight : 0f, 0f);
+            _body.transform.localRotation = lying ? Rig.LieTilt : Quaternion.identity;
             _body.direction = lying ? 2 : 1;
             _body.radius = lying ? LyingRadius : BodyRadius;
             _body.height = BodyHeight;
-            _body.center = lying ? new Vector3(0f, LyingRadius + Mathf.Clamp(Rig.LyingRise, -0.6f, 0.6f), (Rig.LiesForward ? 1f : -1f) * BodyHeight * 0.5f) : new Vector3(0f, BodyHeight * 0.5f, 0f);
+            _body.center = lying ? new Vector3(0f, LyingRadius, (Rig.LiesForward ? 1f : -1f) * BodyHeight * 0.5f) : new Vector3(0f, BodyHeight * 0.5f, 0f);
         }
 
         /// <summary>A blow landed: the body reels from it at once, or falls the way it was thrown.</summary>

@@ -85,11 +85,9 @@ namespace Afterfall.Presentation
             go.layer = Layers.Zombie;
             var view = go.AddComponent<ZombieView>();
             view._gc = gc;
-            var col = go.AddComponent<CapsuleCollider>();
-            col.center = new Vector3(0, 0.9f, 0);
-            col.height = 1.8f;
-            col.radius = 0.35f;
-            view._body = col;
+            var hit = new GameObject("Hit volume") { layer = Layers.Zombie };
+            hit.transform.SetParent(go.transform, false);
+            view._body = hit.AddComponent<CapsuleCollider>();
             view.Rig = HumanoidRig.Create(go.transform, PaletteOf(z), true);
             Shapes.SetLayerRecursive(view.Rig.gameObject, Layers.Zombie);
 
