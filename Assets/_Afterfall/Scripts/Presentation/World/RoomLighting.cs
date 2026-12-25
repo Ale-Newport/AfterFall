@@ -270,6 +270,25 @@ namespace Afterfall.Presentation
             return false;
         }
 
+        private static float _probeLight;
+
+        /// <summary>
+        /// What a surface that faces a directional light of strength 1 gets of it out of a probe. The engine doubles it on the way
+        /// in, so what is to be taken off again has to be divided by this: twice the sun's leak left dark rooms' figures black and blue.
+        /// </summary>
+        internal static float ProbeLight
+        {
+            get
+            {
+                if (_probeLight > 0f) return _probeLight;
+                var one = new SphericalHarmonicsL2();
+                one.AddDirectionalLight(Vector3.up, Color.white, 1f);
+                var seen = new Color[1];
+                one.Evaluate(new[] { Vector3.up }, seen);
+                return _probeLight = Mathf.Max(0.5f, seen[0].r);
+            }
+        }
+
         private static MaterialPropertyBlock _block;
         private static readonly SphericalHarmonicsL2[] Probe = new SphericalHarmonicsL2[1];
 
@@ -296,7 +315,7 @@ namespace Afterfall.Presentation
             if (sun != null && sun.isActiveAndEnabled)
             {
                 float leak = sun.intensity * (1f - sun.shadowStrength) * CloudShadows.Leave(at);
-                Probe[0].AddDirectionalLight(-sun.transform.forward, sun.color.linear, -leak);
+                Probe[0].AddDirectionalLight(-sun.transform.forward, sun.color.linear, -leak / ProbeLight);
                 // A probe is too coarse for the edge of the lit side and takes up to 0.09 there that never came.
                 Probe[0].AddAmbientLight(sun.color.linear * (leak * 0.09f));
             }

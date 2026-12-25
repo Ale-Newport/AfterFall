@@ -141,7 +141,7 @@ namespace Afterfall.Presentation
                 s.Weather.Hold(Afterfall.Domain.Weather.WeatherKind.Overcast);
                 Vector3 behind = second.At(0f, 1f, -0.5f).ToUnity();
                 yield return Until(() => CloudShadows.Leave(behind) < 0.8f, P(60f));
-                Line($"The clouds leave {CloudShadows.Leave(behind):0.00} of the sun over the house");
+                Line($"The clouds leave {CloudShadows.Leave(behind):0.00} of the sun over the house; a probe makes {RoomLighting.ProbeLight:0.00} of a light of 1");
                 yield return FromInside(side, second, "wi14_room_boarded_under_a_cloud");
                 s.Weather.Hold(Afterfall.Domain.Weather.WeatherKind.Clear);
 
