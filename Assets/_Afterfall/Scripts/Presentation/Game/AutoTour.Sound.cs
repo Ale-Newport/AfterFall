@@ -192,13 +192,15 @@ namespace Afterfall.Presentation
             yield return gc.TeleportTo(Avenue(s, 3, 14f, 10f).ToUnity(), "the avenue", false, P(60f));
             yield return Seconds(1f);
             RemoveZombies(gc);
-            gc.Player.transform.rotation = Quaternion.LookRotation(Flat(Avenue(s, 1, 40f, 0f).ToUnity() - gc.Player.transform.position));
+            Vector3 ahead = Flat(Avenue(s, 1, 40f, 0f).ToUnity() - gc.Player.transform.position).normalized, right = Vector3.Cross(Vector3.up, ahead);
+            gc.CameraRig.Look(Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg, 10f);
+            yield return Seconds(0.5f);
             Forget();
             // Out of sight behind the back, too far to have noticed anybody.
             var near = new List<ZombieState>();
             for (int i = 0; i < 4; i++)
             {
-                Vector3 p = gc.Player.transform.position - gc.Player.transform.forward * (13f + i) + gc.Player.transform.right * (i * 2f - 3f);
+                Vector3 p = gc.Player.transform.position - ahead * (13f + i) + right * (i * 2f - 3f);
                 near.Add(s.Zombies.Spawn(Ground(gc, p).ToSim(), "wanderer", s.Rng));
                 s.Zombies.Hold(near[i].Id, 60f);
             }
@@ -386,11 +388,12 @@ namespace Afterfall.Presentation
             Forget();
             laid = gc.Tyres.Laid;
             int puffs = gc.Tyres.Puffs;
-            float field = Time.time + 5f;
-            yield return HearkenFor(gc, 12f, () =>
+            float field = 0f;
+            yield return HearkenFor(gc, 14f, () =>
             {
-                gc.ScriptedDriving = new Vector3(0.12f, 0.8f, 0f);
-                return Time.time > field;
+                SoundSteer(gc, car, 42f, 8f);
+                if (FootstepRules.Loose(car.Voices.Under) && car.Speed > 6f) field += Time.deltaTime;
+                return field > 2.5f;
             });
             yield return SoundPicture(gc, "sound_08_off_the_road", car, new Vector3(4.2f, 2.8f, -7.5f), new Vector3(0f, 0.2f, 0f));
             Check(gc.Tyres.Laid - laid > 12 && FootstepRules.Loose(car.Voices.Under), $"Off the road: {car.Voices.Under} at {car.Speed * 3.6f:0} km/h, {gc.Tyres.Laid - laid} pieces of track, {gc.Tyres.Puffs - puffs} puffs of dust, {Heard()}");
