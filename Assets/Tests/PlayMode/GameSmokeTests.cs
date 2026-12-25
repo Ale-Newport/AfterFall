@@ -460,8 +460,9 @@ namespace Afterfall.Tests.PlayMode
                         Assert.IsNotNull(group);
                         var levels = group.GetLODs();
                         Assert.AreEqual(species == "birch" ? 3 : 2, levels.Length);
-                        int[] triangles = levels.Select(l => l.renderers.Single().GetComponent<MeshFilter>().sharedMesh.triangles.Length).ToArray();
-                        for (int i = 1; i < triangles.Length; i++) Assert.Less(triangles[i], triangles[i - 1], $"{species} {variant}, level {i}");
+                        // The crowns are not readable: their indices can be counted but not fetched.
+                        long[] indices = levels.Select(l => l.renderers.Single().GetComponent<MeshFilter>().sharedMesh).Select(m => Enumerable.Range(0, m.subMeshCount).Sum(s => (long)m.GetIndexCount(s))).ToArray();
+                        for (int i = 1; i < indices.Length; i++) Assert.Less(indices[i], indices[i - 1], $"{species} {variant}, level {i}");
                         Assert.IsNotNull(root.GetComponentInChildren<CapsuleCollider>());
                     }
                     finally { Object.DestroyImmediate(root); }

@@ -111,10 +111,13 @@ namespace Afterfall.Tests.PlayMode
                     InputSystem.QueueStateEvent(_pad, new GamepadState());
                     InputSystem.Update();
                 }
-                // A first: that is a jump, and the shoulder after it changes nothing.
+                // When both are let go in one report, the engine keeps the time at which the shoulder went down until it goes up alone.
+                Press(_pad.leftShoulder);
+                Release(_pad.leftShoulder);
+                // A first: that is a jump, and the shoulder after it changes nothing. The clock stands still in these tests by itself.
+                currentTime += 0.1;
                 Press(_pad.buttonSouth);
                 Assert.IsTrue(input.Jump.WasPressedThisFrame());
-                // The clock stands still in these tests, and two presses at one time count as one report of the pad.
                 currentTime += 0.1;
                 Press(_pad.leftShoulder);
                 Assert.IsFalse(input.Build.WasPressedThisFrame());
