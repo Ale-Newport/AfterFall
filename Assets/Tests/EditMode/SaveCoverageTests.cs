@@ -8,6 +8,7 @@ using Afterfall.Domain.AI;
 using Afterfall.Domain.Animals;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Power;
@@ -50,7 +51,7 @@ namespace Afterfall.Tests
             "PlayerState.Id", "PlayerState.VehicleId", "Structure.Id", "Structure.DefId", "Structure.State", "Structure.SeedKey", "Structure.SourceItem",
             "VehicleState.Id", "VehicleState.DefId", "VehicleState.SeedKey", "VehicleState.TowedBy", "ColonistState.Id", "ZombieState.Id",
             "AnimalState.Id", "AnimalState.Kind", "AnimalState.SeedKey", "Job.Id", "ResourceNodeState.Id", "ResourceNodeState.DefId", "WorkZone.Id",
-            "WorldDrop.Id", "MapMarker.Id", "ReadingState.ItemId", "CraftJob.RecipeId", "MachineState.RecipeId", "AnimalState.Leash", "AnimalState.BowTie"
+            "WorldDrop.Id", "CorpseState.Id", "MapMarker.Id", "ReadingState.ItemId", "CraftJob.RecipeId", "MachineState.RecipeId", "AnimalState.Leash", "AnimalState.BowTie"
         };
 
         // ------------------------------------------------------------------ the tests
@@ -149,6 +150,14 @@ namespace Afterfall.Tests
             var drop = new WorldDrop { Id = w.Ids.Allocate(), Contents = TestSupport.NewInventory(w) };
             w.AddDrop(drop);
             Add(drop, l => l.Drops[drop.Id]);
+
+            var body = new CorpseState { Id = w.Ids.Allocate(), Contents = TestSupport.NewInventory(w) };
+            w.AddCorpse(body);
+            Add(body, l => l.Corpses[body.Id]);
+
+            var grave = new GraveState();
+            w.Graves.Add(grave);
+            Add(grave, l => l.Graves[0]);
 
             Assert.IsTrue(w.Navigation.AddMarker(w.Ids.Allocate(), "x", at, MarkerKind.Custom, out MapMarker marker).Ok);
             Add(marker, l => l.Navigation.Markers.Single(m => m.Id == marker.Id));

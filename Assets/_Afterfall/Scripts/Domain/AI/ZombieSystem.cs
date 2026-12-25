@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
+using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.World;
 
@@ -71,8 +72,6 @@ namespace Afterfall.Domain.AI
     /// <summary>Runs perception and decision making for every infected at a fixed rate (10 Hz).</summary>
     public sealed partial class ZombieSystem : ISimulationSystem
     {
-        public const float CorpseSeconds = 45f;
-
         private readonly WorldState _world;
         private readonly ContentDatabase _content;
         private readonly EventBus _bus;
@@ -157,7 +156,7 @@ namespace Afterfall.Domain.AI
                 if (z.IsDead)
                 {
                     z.DeadTime += (float)dt;
-                    if (z.DeadTime > CorpseSeconds) _gone.Add(id);
+                    if (z.DeadTime >= CorpseRules.SettleSeconds) _gone.Add(id);
                     continue;
                 }
                 z.Lag += (float)dt;
@@ -222,7 +221,12 @@ namespace Afterfall.Domain.AI
                 TrackProgress(z, d, fdt);
                 if (d.Attack && z.WindUp <= 0f) LandBlow(z, a, player, alive);
             }
-            foreach (EntityId id in _gone) _world.Zombies.Remove(id);
+            // Fallen and still: from now on they are bodies that lie there, not infected.
+            foreach (EntityId id in _gone)
+            {
+                _world.AddCorpse(CorpseRules.Of(_world.Zombies[id], _world));
+                _world.Zombies.Remove(id);
+            }
             _gone.Clear();
         }
 
@@ -401,6 +405,7 @@ namespace Afterfall.Domain.AI
                 z.Health = 0f;
                 z.Mode = ZombieMode.Dead;
                 z.ModeTime = 0f;
+                Fell(z, attackerPosition, impact);
                 _world.Metrics.ZombiesKilled++;
                 Announce(z, attackerPosition, amount, impact);
                 EndFight(z);

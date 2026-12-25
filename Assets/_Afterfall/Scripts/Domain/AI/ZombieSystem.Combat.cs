@@ -1,6 +1,7 @@
 using System;
 using Afterfall.Core;
 using Afterfall.Domain.Colony;
+using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.World;
 
@@ -214,6 +215,7 @@ namespace Afterfall.Domain.AI
             {
                 DropBlow(z);
                 z.Stagger = 0f;
+                Fell(z, from, impact);
                 z.Down = DownSeconds + GetUpSeconds;
                 return true;
             }
@@ -224,6 +226,17 @@ namespace Afterfall.Domain.AI
             z.StaggerClock = 0f;
             z.Stagger = Math.Max(z.Stagger, Math.Max(impact.MinStagger, Math.Min(StaggerMax, Math.Max(StaggerMin, 0.35f + 0.4f * impact.Force / poise))));
             return true;
+        }
+
+        /// <summary>How it goes down: away from the blow, and the way that blow throws a body. One that lies already stays as it lies.</summary>
+        private static void Fell(ZombieState z, Vec3 from, HitImpact impact)
+        {
+            if (z.Down > 0f) return;
+            z.Fall = impact.RunOver ? BodyFall.Crushed : impact.Kind == HitKind.Blast ? BodyFall.Thrown : impact.Zone == HitZone.Head ? BodyFall.Dropped : BodyFall.Toppled;
+            Vec3 along = z.Position - from;
+            if (impact.Kind == HitKind.None || along.X * along.X + along.Z * along.Z < 1e-4f) return;
+            double yaw = z.Yaw * Math.PI / 180.0;
+            z.FellForward = along.X * Math.Sin(yaw) + along.Z * Math.Cos(yaw) > 0.0;
         }
 
         private void Announce(ZombieState z, Vec3 from, float amount, HitImpact impact)

@@ -11,7 +11,7 @@ namespace Afterfall.EditorTools
     {
         private const string Folder = "Assets/_Afterfall/Resources/Characters/";
 
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
 
         private void OnPreprocessModel()
         {
@@ -30,7 +30,8 @@ namespace Afterfall.EditorTools
             m.materialImportMode = ModelImporterMaterialImportMode.None;
             m.importNormals = ModelImporterNormals.Import;
             m.importTangents = ModelImporterTangents.CalculateMikk;
-            m.isReadable = false;
+            // A body that lies still is a copy of the shape it died in (HumanoidRig.CopyStill), made on the processor.
+            m.isReadable = true;
             m.meshCompression = ModelImporterMeshCompression.Off;
             m.skinWeights = ModelImporterSkinWeights.Standard;
         }

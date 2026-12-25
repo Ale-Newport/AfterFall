@@ -180,7 +180,7 @@ namespace Afterfall.Presentation
         {
             GroundsFelt++;
             _lieAt = _lieWas = Stage.position;
-            if (!_lastGrounded)
+            if (!_lastGrounded || _dragged)
             {
                 // Off the ground there is no telling what it will lie on: level at its feet, until it has landed.
                 _lieAt = Vector3.positiveInfinity;
@@ -234,13 +234,11 @@ namespace Afterfall.Presentation
             transform.localPosition = Vector3.zero;
             float dir = _fallForward ? 1f : -1f;
             Vector3 at = Stage.position;
-            // From where it fell, so two side by side do not lie alike.
-            uint look = unchecked((uint)(Mathf.FloorToInt(at.x * 7.3f) * 73856093 ^ Mathf.FloorToInt(at.z * 5.1f) * 19349663) + (uint)_variant * 83492791u);
+            // By who it is, or else by where it fell: two side by side do not lie alike.
+            uint look = _lieSeed ?? unchecked((uint)(Mathf.FloorToInt(at.x * 7.3f) * 73856093 ^ Mathf.FloorToInt(at.z * 5.1f) * 19349663) + (uint)_variant * 83492791u);
             look = unchecked((look ^ look >> 15) * 0x85EBCA77u);
             look ^= look >> 13;
-            Rest[] ways = _fallForward ? OnFace : OnBack;
-            _rest = ways[(int)(look % (uint)ways.Length)];
-            if ((look & 8u) != 0u) _rest = Other(_rest);
+            _rest = WayToLie(look);
             Take(_lieFrom);
             SurveyGround(dir);
 

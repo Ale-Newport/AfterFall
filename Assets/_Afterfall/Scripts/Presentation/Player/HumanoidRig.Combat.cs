@@ -137,6 +137,7 @@ namespace Afterfall.Presentation
             _down = false;
             _swingRate = SwingRate;
             ForgetFall();
+            ForgetHowToLie();
             _fallForward = true;
             Backhand = false;
         }

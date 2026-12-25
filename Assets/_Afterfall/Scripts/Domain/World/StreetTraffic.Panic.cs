@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
+using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Outbreak;
 
@@ -319,9 +320,11 @@ namespace Afterfall.Domain.World
                     Forget(p);
                     return;
                 default:
-                    // The dead are gone once nobody is looking, or after a while anyway.
+                    // The dead stay where they are, as bodies.
                     p.Timer -= dt;
-                    if (p.Timer <= 0 && (p.Timer < -75f || !_host.Seen(p.At))) Forget(p);
+                    if (p.Timer > 0) return;
+                    _host.LieDead(p);
+                    Forget(p);
                     return;
             }
         }
@@ -620,7 +623,7 @@ namespace Afterfall.Domain.World
                 return;
             }
             p.Mood = StreetMood.Dead;
-            p.Timer = ZombieSystem.CorpseSeconds;
+            p.Timer = CorpseRules.SettleSeconds;
         }
 
         /// <summary>Whether one more of the people the infected caught may walk the streets around the survivor.</summary>

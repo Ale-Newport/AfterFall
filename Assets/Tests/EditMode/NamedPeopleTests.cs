@@ -4,6 +4,7 @@ using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Colony;
+using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.World;
@@ -150,13 +151,11 @@ namespace Afterfall.Tests.EditMode
                 TestSupport.Run(s, ColonySystem.LiesTo + 2, .1);
                 ZombieState up = s.World.Zombies.Values.SingleOrDefault(z => z.Look.StartsWith(key));
                 Assert.AreEqual(infection, up != null);
-                Assert.AreEqual(!infection, s.World.Colonists.Values.Any(c => c.SeedKey == key));
-                if (!infection)
-                {
-                    // Without the infection the dead stay dead, and are carried away in the end.
-                    TestSupport.Run(s, ZombieSystem.CorpseSeconds + 5, .25);
-                    Assert.IsFalse(s.World.Colonists.Values.Any(c => c.SeedKey == key));
-                }
+                Assert.IsFalse(s.World.Colonists.Values.Any(c => c.SeedKey == key));
+                // Without the infection the dead stay dead, and their body stays where it lies.
+                CorpseState body = s.World.Corpses.Values.SingleOrDefault(c => c.Look.StartsWith(key));
+                Assert.AreEqual(!infection, body != null);
+                if (!infection) Assert.AreEqual(name, body.Name);
                 Assert.IsEmpty(s.World.Outbreak.Lying);
                 Assert.IsTrue(s.World.Outbreak.Gone.Contains(key));
                 Assert.IsFalse(OutbreakTests.Reload(s).World.Colonists.Values.Any(c => c.SeedKey == key), "And nobody makes them again");

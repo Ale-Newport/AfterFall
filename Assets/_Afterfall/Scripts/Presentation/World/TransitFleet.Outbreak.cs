@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using Afterfall.Core;
+using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.World;
 using UnityEngine;
@@ -102,6 +103,7 @@ namespace Afterfall.Presentation
             if (body.localPosition != to) body.localPosition = to;
             float dt = Time.deltaTime;
             bool lying = p.Mood == StreetMood.Down || p.Mood == StreetMood.Dead || p.Mood == StreetMood.Rising;
+            if (lying && !rig.IsDead) rig.LieAs(CorpseRules.PoseSeed(p.Look), BodyFall.Toppled, false);
             rig.SetDead(lying);
             if (lying)
             {

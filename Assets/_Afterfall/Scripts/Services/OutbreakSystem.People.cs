@@ -4,6 +4,7 @@ using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.World;
@@ -104,7 +105,7 @@ namespace Afterfall.Services
                 State.Inside.Remove(c.Id.Value);
                 var fate = FateOf(c);
                 _fates.Remove(c.Id);
-                if (!fate.Leaves && fate.Turns && World.Settings.Infection != InfectionMode.Off) State.Restless[StreetHost.LookOf(c)] = c.Position;
+                if (!fate.Leaves && fate.Turns && World.Settings.Infection != InfectionMode.Off) State.Restless[CorpseRules.LookOf(c)] = c.Position;
             }
             if (_fated.Count > 0) World.MarkChanged();
             WakeRestless(player.Position);

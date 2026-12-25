@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Colony;
+using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Threats;
 using Afterfall.Domain.Vehicles;
@@ -59,6 +60,12 @@ namespace Afterfall.Services
 
         public void Rise(StreetPerson person) => Rise(person, 0f);
 
+        public void LieDead(StreetPerson person)
+        {
+            Vec3 at = World.Layout.Ground(person.At.X, person.At.Z);
+            World.AddCorpse(CorpseRules.Of(World.Ids.Allocate(), person.Look, at, person.Yaw, World));
+        }
+
         private void Rise(StreetPerson person, float lying)
         {
             var rng = DeterministicRandom.Derive(World.Seed, "outbreak:turned:" + person.Look);
@@ -74,7 +81,7 @@ namespace Afterfall.Services
 
         /// <summary>
         /// Named people the infected killed get up again when their time has come, one at a time. Where nobody can, the body
-        /// lies there until it has been as long as any other and nobody is looking.
+        /// stays where it lies.
         /// </summary>
         public void RaiseTheCaught()
         {
@@ -87,9 +94,9 @@ namespace Afterfall.Services
                 if (there)
                 {
                     bool turns = CanRise(c.Position) && _s.Traffic.RoomForTurned(World.Player.Position);
-                    if (!turns && (_s.Now < kv.Value + ZombieSystem.CorpseSeconds || Seen(c.Position))) continue;
-                    if (turns) Rise(new StreetPerson { Look = LookOf(c), At = c.Position, Yaw = c.Yaw }, ZombieSystem.GetUpSeconds + .5f);
+                    if (turns) Rise(new StreetPerson { Look = CorpseRules.LookOf(c), At = c.Position, Yaw = c.Yaw }, ZombieSystem.GetUpSeconds + .5f);
                     World.Colonists.Remove(c.Id);
+                    if (!turns) World.AddCorpse(CorpseRules.Of(c, World));
                     streets.Gone.Add(c.SeedKey);
                     World.MarkChanged();
                 }
@@ -97,13 +104,6 @@ namespace Afterfall.Services
                 return;
             }
         }
-
-        /// <summary>
-        /// Who a named person was, for the infected they become: their key, and the outfit they wore unless the key tells it
-        /// (a walker of the crossings).
-        /// </summary>
-        internal static string LookOf(ColonistState c) =>
-            c.SeedKey.StartsWith("survivor:street:", System.StringComparison.Ordinal) ? c.SeedKey : c.SeedKey + StreetPerson.OutfitMark + c.Id.Value % 3;
 
         public bool LeaveCar(StreetTraffic.Car car, bool inPanic)
         {

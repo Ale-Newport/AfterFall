@@ -1,4 +1,5 @@
 using Afterfall.Domain.AI;
+using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Events;
 using UnityEngine;
 using UnityEngine.AI;
@@ -44,6 +45,7 @@ namespace Afterfall.Presentation
         partial void Woken(ZombieState z)
         {
             _lying = false;
+            Rig.LieAs(CorpseRules.PoseSeed(z.Id), z.Fall, z.FellForward);
             LayBody(false);
             if (!z.IsDead) ShowFight(z, 0f);
         }
@@ -65,7 +67,7 @@ namespace Afterfall.Presentation
         {
             Vector3 along = (e.Position - e.From).ToOffset();
             along.y = 0f;
-            if (e.Killed || e.Down) Rig.FallTowards(along);
+            if ((e.Killed || e.Down) && _gc.Session.World.Zombies.TryGetValue(Id, out ZombieState z)) Rig.LieAs(CorpseRules.PoseSeed(z.Id), z.Fall, z.FellForward);
             if (e.Killed) return;
             if (e.Staggered || e.Down) Rig.CancelSwing();
             if (!e.Down && e.Staggered) Rig.Reel(along, staggerSeconds);

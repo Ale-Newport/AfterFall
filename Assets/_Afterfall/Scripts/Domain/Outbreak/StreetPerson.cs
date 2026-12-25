@@ -168,6 +168,9 @@ namespace Afterfall.Domain.Outbreak
         /// <summary>They get up, one of the infected now, looking as they did.</summary>
         void Rise(StreetPerson person);
 
+        /// <summary>They do not get up any more: their body stays where it lies.</summary>
+        void LieDead(StreetPerson person);
+
         /// <summary>Leaves the car standing where it is as a real vehicle; false when it cannot be.</summary>
         bool LeaveCar(StreetTraffic.Car car, bool inPanic);
 

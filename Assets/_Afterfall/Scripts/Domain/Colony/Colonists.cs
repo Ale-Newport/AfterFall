@@ -147,6 +147,9 @@ namespace Afterfall.Domain.Colony
         public WorkSettings Work { get; set; } = new WorkSettings();
         public EntityId CurrentJob { get; set; }
         public ColonistActivity Activity { get; set; }
+
+        /// <summary>When they died (0 while they live): a moment later their body lies there as any other.</summary>
+        public double DiedAt { get; set; }
         public string Status { get; set; } = "Waiting for work";
         public EntityId HomeBed { get; set; }
 

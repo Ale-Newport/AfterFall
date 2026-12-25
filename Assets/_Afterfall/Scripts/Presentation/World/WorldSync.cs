@@ -53,6 +53,7 @@ namespace Afterfall.Presentation
             _structuresRoot = Root("Structures");
             _dropsRoot = Root("Drops");
             _zombiesRoot = Root("Infected");
+            _corpsesRoot = Root("Bodies");
             _colonistsRoot = Root("Survivors");
             _vehiclesRoot = Root("Vehicles");
             _animalsRoot = Root("Livestock");
@@ -83,6 +84,8 @@ namespace Afterfall.Presentation
                 LateUpdateAsleep();
                 return;
             }
+            // Before anything takes the bodies of the fallen away: theirs are copied as they lie.
+            SyncCorpses();
             if (_gc.Session.World.Version != _version) Reconcile();
 
             float dt = Time.deltaTime;
@@ -307,6 +310,7 @@ namespace Afterfall.Presentation
             if (everyone) Physics.SyncTransforms();
             SyncZombieViews(everyone);
             SyncAnimalViews();
+            if (everyone) SyncCorpses(true);
         }
 
         /// <summary>Livestock has a body within this distance of the survivor (and always the one on the lead).</summary>
