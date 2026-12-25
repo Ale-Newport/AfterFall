@@ -184,7 +184,8 @@ namespace Afterfall.Presentation
                 period = d < 20f * 20f ? 1 : d < 45f * 45f ? 2 : d < 90f * 90f ? 4 : 8;
                 // Behind the camera only its shadow can be seen.
                 if (d > 8f * 8f && Vector3.Dot(to, camera.transform.forward) < 0f) period = Mathf.Max(period, 6);
-                if (period <= 2 && z.Mode == ZombieMode.Attack && d < 30f * 30f) period = 1;
+                // A blow, a stagger or a fall is over in a moment: nothing of it is skipped close by.
+                if (d < 30f * 30f && (z.Mode == ZombieMode.Attack || z.WindUp > 0f || z.Stagger > 0f || z.IsDown)) period = 1;
             }
             if (_hidden) period = 8;
             // Staggered by id, so a horde does not pose in the same frame; never longer than a tenth of a second or so.
@@ -192,7 +193,7 @@ namespace Afterfall.Presentation
             Rig.Animate(_poseDistance / _poseTime, false, true, _poseTime);
             _poseTime = _poseDistance = 0f;
             float range = _gc.Player != null ? (pos - _gc.Player.transform.position).sqrMagnitude : 0f;
-            ObstacleAvoidanceType avoid = range < AvoidanceRange * AvoidanceRange ? ObstacleAvoidanceType.LowQualityObstacleAvoidance : ObstacleAvoidanceType.NoObstacleAvoidance;
+            ObstacleAvoidanceType avoid = !_lying && range < AvoidanceRange * AvoidanceRange ? ObstacleAvoidanceType.LowQualityObstacleAvoidance : ObstacleAvoidanceType.NoObstacleAvoidance;
             if (Agent.obstacleAvoidanceType != avoid) Agent.obstacleAvoidanceType = avoid;
         }
     }

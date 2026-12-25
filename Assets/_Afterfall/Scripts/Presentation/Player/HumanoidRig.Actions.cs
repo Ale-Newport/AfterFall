@@ -49,7 +49,25 @@ namespace Afterfall.Presentation
         /// <summary>Crouched at a fire, striking a match or a lighter and cupping the flame down to the kindling.</summary>
         Kindle,
         /// <summary>Head bowed over a wound, one hand working round it (a forearm held up, or crouched to a leg).</summary>
-        Treat
+        Treat,
+        /// <summary>A quick straight stab with a short blade.</summary>
+        Stab,
+        /// <summary>A two-handed lunge with a spear or a fork.</summary>
+        Thrust,
+        /// <summary>A one-handed cut across the body (from the right, and back again on the next).</summary>
+        Slash,
+        /// <summary>A one-handed downward blow (a pipe, a crowbar, a hammer).</summary>
+        Club,
+        /// <summary>Both arms brought over the head and down with the whole body (a sledgehammer, or onto something lying there).</summary>
+        Overhead,
+        /// <summary>A big weapon drawn back and kept there (held) until it is let go.</summary>
+        Ready,
+        /// <summary>Both palms thrown out from the chest with a step in.</summary>
+        Shove,
+        /// <summary>A knee brought up and the boot stamped down on something lying there.</summary>
+        Stomp,
+        /// <summary>From behind: one arm round the neck, the other hand strikes, and the body is let down.</summary>
+        Takedown
     }
 
     /// <summary>
@@ -86,6 +104,15 @@ namespace Afterfall.Presentation
                 case BodyAction.Reload: return 1.1f;
                 case BodyAction.Kindle: return 1.6f;
                 case BodyAction.Treat: return 2.2f;
+                case BodyAction.Stab: return 0.42f;
+                case BodyAction.Thrust: return 0.6f;
+                case BodyAction.Slash: return 0.55f;
+                case BodyAction.Club: return 0.6f;
+                case BodyAction.Overhead: return 0.95f;
+                case BodyAction.Ready: return 1.2f;
+                case BodyAction.Shove: return 0.42f;
+                case BodyAction.Stomp: return 0.7f;
+                case BodyAction.Takedown: return 1f;
                 default: return 0.5f;
             }
         }
@@ -110,12 +137,20 @@ namespace Afterfall.Presentation
                 case BodyAction.Reload: return 0.72f;
                 case BodyAction.Kindle: return 0.6f;
                 case BodyAction.Treat: return 0.7f;
+                case BodyAction.Stab: return 0.4f;
+                case BodyAction.Thrust: return 0.45f;
+                case BodyAction.Slash: return 0.42f;
+                case BodyAction.Club: return 0.48f;
+                case BodyAction.Overhead: return 0.52f;
+                case BodyAction.Shove: return 0.35f;
+                case BodyAction.Stomp: return 0.5f;
+                case BodyAction.Takedown: return 0.55f;
                 default: return 0.45f;
             }
         }
 
         /// <summary>Actions that keep going until stopped (one cycle repeats).</summary>
-        public static bool Held(BodyAction a) => a == BodyAction.Search || a == BodyAction.Pump || a == BodyAction.Pour || a == BodyAction.Repair || a == BodyAction.Saw;
+        public static bool Held(BodyAction a) => a == BodyAction.Search || a == BodyAction.Pump || a == BodyAction.Pour || a == BodyAction.Repair || a == BodyAction.Saw || a == BodyAction.Ready;
 
         /// <summary>Actions that bend the whole body (walking off cancels them; arm-only actions carry on while walking).</summary>
         public static bool FullBody(BodyAction a) =>
@@ -409,6 +444,7 @@ namespace Afterfall.Presentation
                 }
                 case BodyAction.Punch:
                 {
+                    if (Backhand) return LeftPunch(b, t);
                     Pose guard = b;
                     guard.ArmR = new Vector3(-35f, -10f, 14f);
                     guard.ForeR = -120f;
@@ -427,6 +463,7 @@ namespace Afterfall.Presentation
                 }
                 case BodyAction.Bat:
                 {
+                    if (Backhand) return BackhandBat(b, t);
                     Pose load = b;
                     load.ArmR = new Vector3(-110f, 50f, 30f);
                     load.ForeR = -70f;
@@ -531,22 +568,9 @@ namespace Afterfall.Presentation
                     float k = act == BodyAction.ExitVehicle ? 1f - Ease((t - 0.1f) / 0.9f) : Env(t, 0.4f, 0.4f);
                     return Blend(b, duck, k);
                 }
+                // Raising a firearm and its kick are HumanoidRig.Gun's: it stays up while it is aimed, whatever the arms were at.
                 case BodyAction.Shoot:
-                {
-                    // Both hands up at shoulder height along the line of sight; the shot kicks the arms up and the chest back.
-                    Pose aim = b;
-                    aim.ArmR = new Vector3(-86f, -6f, 4f);
-                    aim.ForeR = -8f;
-                    aim.ArmL = new Vector3(-80f, 26f, -6f);
-                    aim.ForeL = -32f;
-                    aim.ChestRot = new Vector3(b.ChestRot.x + 2f, b.ChestRot.y + 8f, 0f);
-                    aim.HeadRot = new Vector3(4f, -4f, 0f);
-                    float kick = t < 0.3f ? 0f : Mathf.Max(0f, 1f - (t - 0.3f) / 0.2f);
-                    aim.ArmR.x -= 16f * kick;
-                    aim.ArmL.x -= 12f * kick;
-                    aim.ChestRot.x -= 5f * kick;
-                    return Blend(b, aim, Env(t, 0.26f, 0.3f));
-                }
+                    return b;
                 case BodyAction.Reload:
                 {
                     Pose hold = b;
@@ -585,7 +609,7 @@ namespace Afterfall.Presentation
                     return Blend(b, low, Env(t, 0.25f, 0.2f));
                 }
             }
-            return p;
+            return FightPose(p, act, t);
         }
     }
 }

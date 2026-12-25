@@ -293,7 +293,7 @@ namespace Afterfall.Tests.EditMode
             GameSession old = Reload(s, o =>
             {
                 foreach (JProperty p in o.Descendants().OfType<JProperty>().Where(p => p.Name == "Population" || p.Name == "InfectedRespawn" ||
-                    p.Name == "Lag" || p.Name == "Stall" || p.Name == "GoalDistance" || p.Name == "MoansAt").ToList()) p.Remove();
+                    p.Name == "Lag" || p.Name == "MoansAt").ToList()) p.Remove();
             });
             Assert.AreEqual(InfectedReturn.Slow, old.World.Settings.InfectedRespawn);
             Assert.IsEmpty(old.World.Population.Cells);

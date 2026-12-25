@@ -27,6 +27,7 @@ namespace Afterfall.Domain.Items
         public float Noise;
         public float Cooldown;
         public float ReloadSeconds;
+        public bool Automatic;
 
         /// <summary>Metres lit by a fitted weapon light (0 without one).</summary>
         public float LightRadius;
@@ -101,7 +102,7 @@ namespace Afterfall.Domain.Items
             var s = new ShotStats
             {
                 Damage = f.Damage, Range = f.Range, Accuracy = f.Accuracy, Pellets = Math.Max(1, f.Pellets), Noise = f.Noise,
-                Cooldown = f.Cooldown, ReloadSeconds = f.ReloadSeconds
+                Cooldown = f.Cooldown, ReloadSeconds = f.ReloadSeconds, Automatic = f.Automatic
             };
             foreach (string id in Parts(st))
             {
@@ -137,9 +138,10 @@ namespace Afterfall.Domain.Items
 
         /// <summary>
         /// Pulls the trigger of the firearm in <paramref name="slot"/>: a loaded, working weapon uses a round and wears a
-        /// little; a worn one may jam instead (the round stays). The caller applies hits and noise.
+        /// little; a worn one may jam instead (the round stays), <paramref name="jamFactor"/> times as often. The caller
+        /// applies hits and noise.
         /// </summary>
-        public static ShotOutcome Shoot(Inventory inv, int slot, ItemCatalog items, DeterministicRandom rng)
+        public static ShotOutcome Shoot(Inventory inv, int slot, ItemCatalog items, DeterministicRandom rng, float jamFactor = 1f)
         {
             ItemStack st = inv.GetSlot(slot);
             if (st.IsEmpty || !items.TryGet(st.ItemId, out ItemDefinition gun) || gun.Firearm == null) return ShotOutcome.NotAFirearm;
@@ -147,7 +149,7 @@ namespace Afterfall.Domain.Items
             int rounds = Rounds(st);
             if (rounds <= 0) return ShotOutcome.Empty;
             ItemState state = st.State ?? ItemState.Default;
-            if (rng.Chance(JamChance(gun, st)))
+            if (rng.Chance(JamChance(gun, st) * jamFactor))
             {
                 inv.SetSlotRaw(slot, st.WithState(state.WithJammed(true)));
                 return ShotOutcome.Jammed;

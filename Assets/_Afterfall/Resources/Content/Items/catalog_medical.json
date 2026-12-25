@@ -610,7 +610,7 @@
   "color": "#E8E6E0",
   "tool": {
    "type": "Weapon",
-   "damage": 4,
+   "damage": 5.4,
    "cooldown": 0.8,
    "range": 1.5,
    "swing": "Bash",
@@ -1071,7 +1071,7 @@
   ],
   "tool": {
    "type": "Weapon",
-   "damage": 3,
+   "damage": 4.1,
    "cooldown": 0.6,
    "range": 1.4,
    "swing": "Bash",
@@ -1155,7 +1155,7 @@
   "color": "#E8E6E0",
   "tool": {
    "type": "Weapon",
-   "damage": 4,
+   "damage": 5.4,
    "cooldown": 0.8,
    "range": 1.5,
    "swing": "Bash",
@@ -1383,7 +1383,7 @@
   ],
   "tool": {
    "type": "Weapon",
-   "damage": 3,
+   "damage": 4.1,
    "cooldown": 0.6,
    "range": 1.4,
    "swing": "Bash",
@@ -1441,7 +1441,7 @@
   ],
   "tool": {
    "type": "Weapon",
-   "damage": 3,
+   "damage": 4.1,
    "cooldown": 0.6,
    "range": 1.4,
    "swing": "Bash",
@@ -1593,7 +1593,7 @@
   ],
   "tool": {
    "type": "Weapon",
-   "damage": 3,
+   "damage": 4.1,
    "cooldown": 0.6,
    "range": 1.4,
    "swing": "Bash",
@@ -1742,7 +1742,7 @@
   ],
   "tool": {
    "type": "Weapon",
-   "damage": 3,
+   "damage": 4.1,
    "cooldown": 0.6,
    "range": 1.4,
    "swing": "Bash",
@@ -1978,7 +1978,7 @@
   ],
   "tool": {
    "type": "Weapon",
-   "damage": 3,
+   "damage": 4.1,
    "cooldown": 0.6,
    "range": 1.4,
    "swing": "Bash",
@@ -2037,7 +2037,7 @@
   ],
   "tool": {
    "type": "Weapon",
-   "damage": 3,
+   "damage": 4.1,
    "cooldown": 0.6,
    "range": 1.4,
    "swing": "Bash",

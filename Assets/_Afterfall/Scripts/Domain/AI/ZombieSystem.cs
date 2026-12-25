@@ -44,6 +44,8 @@ namespace Afterfall.Domain.AI
 
         public void Apply(ZombieState zombie, ZombieArchetype archetype, ZombieDecision decision, float dt)
         {
+            Vec3 thrown = zombie.TakePush(ZombieSystem.PushSpeed * dt);
+            if (!thrown.Equals(Vec3.Zero) && (IsBlocked == null || !IsBlocked(zombie.Position + thrown))) zombie.Position += thrown;
             if (decision.Move)
             {
                 _destinations[zombie.Id] = decision.Destination;
@@ -139,6 +141,7 @@ namespace Afterfall.Domain.AI
             float sightFactor = SightFactor?.Invoke() ?? 1f;
             float hearingFactor = HearingFactor?.Invoke() ?? 1f;
             float playerDaylight = (PlayerLightRadius?.Invoke() ?? 0f) > 0f ? 1f : daylight;
+            float sneak = alive && player.Activity.Crouching ? SneakSight?.Invoke() ?? 1f : 1f;
             bool newNoise = Noise.Made != _noisesHeard;
             _noisesHeard = Noise.Made;
             SortIds();
@@ -158,6 +161,7 @@ namespace Afterfall.Domain.AI
                 float fdt = z.Lag;
                 z.Lag = 0f;
                 ZombieArchetype a = _content.Archetype(z.Archetype);
+                if (Fighting(z, a, player, alive, fdt)) continue;
                 var p = new ZombiePerception { TargetAlive = alive };
                 EntityId colonistTarget = EntityId.None;
                 if (player != null)
@@ -166,8 +170,9 @@ namespace Afterfall.Domain.AI
                     p.TargetDistance = Vec3.Distance(z.Position, player.Position);
                     // The line of sight is a ray through the world: only for whoever stands in the infected's view.
                     p.TargetVisible = alive && p.TargetDistance <= a.SightRange * 1.2f
-                        && PerceptionRules.CanSee(z, a, player.Position, playerDaylight, player.Activity.Crouching, player.Activity.Sprinting, true, sightFactor)
+                        && PerceptionRules.CanSee(z, a, player.Position, playerDaylight, player.Activity.Crouching, player.Activity.Sprinting, true, sightFactor * sneak)
                         && Adapter.HasLineOfSight(z, player.Position) && !(Obscured?.Invoke(z.Position, player.Position) ?? false);
+                    p.TargetVisible = Notices(z, a, p.TargetVisible, p.TargetDistance, player, fdt);
                 }
                 // Colonists are prey too: the nearest visible living one wins if closer than a visible player.
                 foreach (Colony.ColonistState c in _world.Colonists.Values)
@@ -215,18 +220,11 @@ namespace Afterfall.Domain.AI
                 bool hunted = Hunts(z);
                 ZombieDecision d = ZombieBrain.Think(z, a, p, _rng, fdt);
                 if (!hunted && p.TargetVisible && Hunts(z)) Moan(z, now);
+                // The arms go up now; the blow lands when the wind-up runs out (Fighting).
+                if (d.Attack) StartBlow(z, a, colonistTarget, crowdTarget);
                 Adapter.Apply(z, a, d, fdt);
                 TrackProgress(z, d, fdt);
-
-                if (d.Attack && crowdTarget >= 0)
-                {
-                    if (Vec3.Distance(z.Position, p.TargetPosition) <= a.AttackRange * 1.3f)
-                        Crowd.Strike(crowdTarget, z.Id, a.AttackDamage * _world.Settings.EnemyDamage);
-                }
-                else if (d.Attack && colonistTarget.IsValid && Vec3.Distance(z.Position, p.TargetPosition) <= a.AttackRange * 1.3f)
-                    ColonistHit?.Invoke(colonistTarget, a.AttackDamage * _world.Settings.EnemyDamage);
-                else if (d.Attack && alive && Vec3.Distance(z.Position, player.Position) <= a.AttackRange * 1.3f)
-                    PlayerHit?.Invoke(z, a.AttackDamage * _world.Settings.EnemyDamage);
+                if (d.Attack && z.WindUp <= 0f) LandBlow(z, a, player, alive);
             }
             foreach (EntityId id in _gone) _world.Zombies.Remove(id);
             _gone.Clear();
@@ -381,7 +379,10 @@ namespace Afterfall.Domain.AI
         }
 
         /// <summary>Damages a zombie. Being hit reveals the attacker's position. Returns true if it died.</summary>
-        public bool Damage(EntityId id, float amount, Vec3 attackerPosition)
+        public bool Damage(EntityId id, float amount, Vec3 attackerPosition) => Damage(id, amount, attackerPosition, default);
+
+        /// <summary>As above, with what the blow does besides the harm: throwing back, staggering, knocking down.</summary>
+        public bool Damage(EntityId id, float amount, Vec3 attackerPosition, HitImpact impact)
         {
             if (!_world.Zombies.TryGetValue(id, out ZombieState z) || z.IsDead || amount <= 0f) return false;
             z.Health -= amount;
@@ -391,12 +392,14 @@ namespace Afterfall.Domain.AI
                 z.Mode = ZombieMode.Dead;
                 z.ModeTime = 0f;
                 _world.Metrics.ZombiesKilled++;
+                Announce(z, attackerPosition, amount, impact);
+                EndFight(z);
                 _bus?.Publish(new ZombieKilled(z.Id, z.Position));
                 return true;
             }
-            z.LastKnownTarget = attackerPosition;
-            z.TimeSinceSeen = 0f;
-            if (z.Mode != ZombieMode.Attack) z.Mode = ZombieMode.Chase;
+            Feel(z, attackerPosition, impact);
+            Announce(z, attackerPosition, amount, impact);
+            Notice(z, attackerPosition);
             return false;
         }
     }

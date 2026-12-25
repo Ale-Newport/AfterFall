@@ -84,7 +84,7 @@ namespace Afterfall.Presentation
                 });
                 case "loop_wind": return Loop(name, 6f, (t, i) => Lowpass(Noise(rnd), 0.03f, i) * 2.2f * (0.6f + 0.4f * Mathf.Sin(2 * Mathf.PI * t / 6f)));
                 case "loop_night": return Loop(name, 3f, (t, i) => Mathf.Sin(2 * Mathf.PI * 4200 * t) * 0.05f * (Mathf.Repeat(t * 7f, 1f) < 0.12f && Mathf.Repeat(t, 1.5f) < 0.6f ? 1f : 0f) + Lowpass(Noise(rnd), 0.03f, i) * 0.8f);
-                default: return Clip(name, 0.1f, (t, i) => 0f);
+                default: return CombatSounds.Build(name) ?? Clip(name, 0.1f, (t, i) => 0f);
             }
         }
 

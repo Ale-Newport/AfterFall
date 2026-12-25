@@ -158,7 +158,8 @@ namespace Afterfall.Presentation
             // A door's handle or something on the ground out of reach: step up to it first, then take it.
             float walk = Vehicle != null ? 0f :
                 action == BodyAction.OpenDoor ? PlanApproach(target, HandleStandOff) :
-                action == BodyAction.PickUp ? PlanApproach(target, PickStandOff) : 0f;
+                action == BodyAction.PickUp ? PlanApproach(target, PickStandOff) :
+                action == BodyAction.Takedown ? PlanApproach(target, TakedownStandOff) : 0f;
             if (walk > 0f)
             {
                 _pendingAct = action;
@@ -177,6 +178,9 @@ namespace Afterfall.Presentation
 
         /// <summary>How far from something on the ground the survivor stands to pick it up (squatting, the hand reaches down in front of the feet).</summary>
         private const float PickStandOff = 0.3f;
+
+        /// <summary>How far behind an infected's middle the survivor stands to take it down (the two bodies touch).</summary>
+        private const float TakedownStandOff = 0.74f;
 
         /// <summary>How far from a shelf or table top the survivor stands to take something from it.</summary>
         private const float TakeStandOff = 0.45f;
@@ -321,6 +325,9 @@ namespace Afterfall.Presentation
         /// <summary>Walking pace (toggled with Left Alt): slower and quieter than running.</summary>
         public bool IsWalking => _walkToggle;
 
+        /// <summary>Holds the aim without the mouse (the scripted tour).</summary>
+        public bool ScriptedAim { get; set; }
+
         /// <summary>Holding the aim (right button): the body faces the view while moving.</summary>
         public bool IsAiming => _aiming;
         private float _actFaceUntil;
@@ -403,6 +410,9 @@ namespace Afterfall.Presentation
                 // Holding the right button (when not placing) keeps the body facing the view: side steps and backpedalling.
                 _aiming = input.Secondary.IsPressed() && !_gc.Build.IsPlacing;
             }
+            if (!dead && ScriptedAim) _aiming = true;
+            // Nobody runs behind a raised firearm.
+            if (_gc.AimingGun) wantSprint = false;
             if (!dead && _scriptedMove.sqrMagnitude > 0f)
             {
                 move = _scriptedMove;
@@ -423,7 +433,7 @@ namespace Afterfall.Presentation
             bool moving = wish.sqrMagnitude > 0.01f;
             IsSprinting = !auto && moving && wantSprint && !_crouching && _gc.Session.CanSprint && move.y > -0.2f;
             float speed = _crouching ? CrouchSpeed : IsSprinting ? SprintSpeed : _walkToggle ? WalkSpeed : RunSpeed;
-            speed *= _gc.Session.SpeedMultiplier;
+            speed *= _gc.Session.SpeedMultiplier * _gc.CombatPace;
             if (auto) speed = autoSpeed;
             Vector3 target = wish * speed;
             // Ease into a stride over about 140 ms. Stops stay short enough for doorways.
@@ -484,7 +494,8 @@ namespace Afterfall.Presentation
             });
         }
 
-        private void ToggleCrouch()
+        /// <summary>Crouches, or stands up where there is room above.</summary>
+        public void ToggleCrouch()
         {
             if (_crouching)
             {

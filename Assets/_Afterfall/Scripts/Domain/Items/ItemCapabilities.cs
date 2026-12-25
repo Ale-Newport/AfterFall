@@ -219,8 +219,11 @@ namespace Afterfall.Domain.Items
         /// <summary>0..1: the chance to hit a target at point-blank range.</summary>
         public float Accuracy { get; set; } = 0.8f;
 
-        /// <summary>Targets one shot can hit (shot spreads; 1 for a single bullet).</summary>
+        /// <summary>Projectiles in one shot, each with <see cref="Damage"/> of its own (shot spreads; 1 for a single bullet).</summary>
         public int Pellets { get; set; } = 1;
+
+        /// <summary>Keeps firing while the trigger is held.</summary>
+        public bool Automatic { get; set; }
 
         /// <summary>Metres the shot is heard: the infected come to look.</summary>
         public float Noise { get; set; } = 50f;

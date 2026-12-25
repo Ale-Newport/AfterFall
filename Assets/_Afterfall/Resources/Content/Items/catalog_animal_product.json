@@ -1211,7 +1211,7 @@
   "color": "#7A5634",
   "tool": {
    "type": "Weapon",
-   "damage": 2,
+   "damage": 2.7,
    "cooldown": 1.0,
    "range": 1.8,
    "swing": "Bash",

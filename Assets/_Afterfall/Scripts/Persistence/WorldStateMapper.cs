@@ -71,7 +71,7 @@ namespace Afterfall.Persistence
                 {
                     Id = z.Id.Value, Archetype = z.Archetype, Position = z.Position, Yaw = z.Yaw, Health = z.Health, Mode = z.Mode,
                     Home = z.Home, MoveTarget = z.MoveTarget, LastKnownTarget = z.LastKnownTarget, TimeSinceSeen = z.TimeSinceSeen, DeadTime = z.DeadTime,
-                    AttackCooldown = z.AttackCooldown, ModeTime = z.ModeTime, IdleTimer = z.IdleTimer,
+                    AttackCooldown = z.AttackCooldown, ModeTime = z.ModeTime, IdleTimer = z.IdleTimer, Fight = FightToDto(z),
                     BreachTarget = z.BreachTarget.IsValid ? z.BreachTarget.Value : (long?)null, StallTime = z.StallTime > 0f ? z.StallTime : (float?)null,
                     LastGoalDistance = z.LastGoalDistance >= 0f ? z.LastGoalDistance : (float?)null
                 };
@@ -478,7 +478,7 @@ namespace Afterfall.Persistence
                     BreachTarget = new EntityId(zd.BreachTarget ?? 0), StallTime = zd.StallTime ?? 0f, LastGoalDistance = zd.LastGoalDistance ?? -1f
                 };
                 PopulationFromDto(zd, z, dto.Population == null);
-                w.Zombies[z.Id] = z;
+                w.Zombies[z.Id] = FightFromDto(zd.Fight, z);
                 w.Ids.EnsureAbove(z.Id);
             }
 

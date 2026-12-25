@@ -262,7 +262,7 @@ namespace Afterfall.Presentation
             _heldItem = id;
             if (_held != null) Destroy(_held.gameObject);
             _held = null;
-            _umbrellaUp = false;
+            _umbrellaUp = _gun = false;
             _heldRenderers.Clear();
             // Nothing in the fist, or a piece of furniture: that is carried in the backpack, not swung about.
             if (item == null || item.Furniture != null) return;
@@ -296,11 +296,12 @@ namespace Afterfall.Presentation
                 r.enabled = _visible;
                 _heldRenderers.Add(r);
             }
+            SetGun(item, kit);
             // Take the carrying pose right away (the next Animate may be a frame away, or never for a still).
             Animate(_lastSpeed, _lastCrouching, _lastGrounded, 0f);
         }
 
-        public void PlaySwing() => _swing = 0f;
+        public void PlaySwing() => PlaySwing(0f);
 
         public void PlaySwingIfIdle()
         {
@@ -315,7 +316,8 @@ namespace Afterfall.Presentation
 
         public void SetDead(bool dead)
         {
-            if (dead && !_dead) _deathT = 0f;
+            // One that dies on the ground stays as it lies.
+            if (dead && !_dead && !_down) _deathT = 0f;
             _dead = dead;
         }
 
@@ -374,6 +376,7 @@ namespace Afterfall.Presentation
         public void Animate(float speed, bool crouching, bool grounded, float dt)
         {
             if (_body == null) return;
+            dt = HitStopped(dt);
             _time += dt;
             _lastSpeed = speed;
             _lastCrouching = crouching;
@@ -383,6 +386,7 @@ namespace Afterfall.Presentation
                 AnimateDeath(dt);
                 return;
             }
+            if (AnimateDown(dt)) return;
             _crouch = Mathf.MoveTowards(_crouch, crouching ? 1f : 0f, dt * 5f);
             _air = Mathf.MoveTowards(_air, grounded ? 0f : 1f, dt * 6f);
             // The body's turning (its local rotation is reset every frame, so this is its parent's).
@@ -393,14 +397,16 @@ namespace Afterfall.Presentation
 
             Pose pose = _seated ? SeatedPose() : _shambling ? (_runner ? Frantic(speed, dt) : Shamble(speed, dt)) : Locomotion(speed, dt);
             pose = ApplyAction(pose, speed, dt);
+            pose = RaiseGun(pose, dt);
             if (GroundFeet && !_seated) pose = PlantFeet(pose, grounded, dt);
             pose = Climb(pose, dt);
             if (_swing >= 0f)
             {
-                _swing += dt * 3.2f;
+                _swing += dt * (_swing < SwingContact ? _swingRate : SwingRate);
                 pose = _shambling ? ClawSwing(pose, Mathf.Min(_swing, 1f)) : ToolSwing(pose, Mathf.Min(_swing, 1f));
                 if (_swing >= 1f) _swing = -1f;
             }
+            pose = Reeling(pose, dt);
 
             Vector3 root = Vector3.zero;
             if (_hitFlash > 0f)
