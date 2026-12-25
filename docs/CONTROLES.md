@@ -15,8 +15,8 @@ Todas las teclas y botones de esta lista se pueden cambiar en **Ajustes → Key 
 | Caminar | Alt izquierdo (alternar) | Paso lento; los pasos se oyen a la mitad de distancia | No |
 | Apuntar (desplazamiento lateral) | Botón derecho (mantener) | El cuerpo mira hacia la vista al moverse: pasos laterales y hacia atrás | No |
 | Agacharse | C o Ctrl izquierdo (alternar) | Más silencioso y lento; solo se levanta si hay espacio | No |
-| Saltar | Espacio | Gasta aguante | No |
-| Interactuar | E | Recoger, abrir, registrar, hablar, subirse a una escalera de mano (al pie o desde su plataforma), usar una parte de un vehículo; mantener E sobre un plano para construir, o sobre un coche calcinado para desguazarlo | No |
+| Saltar | Espacio | Gasta aguante; no se puede con una pierna rota | No |
+| Interactuar | E | Recoger, abrir, registrar, hablar, descansar o dormir en una cama o un sofá, subirse a una escalera de mano (al pie o desde su plataforma), usar una parte de un vehículo; mantener E sobre un plano para construir, o sobre un coche calcinado para desguazarlo | No |
 | Atacar / recolectar / lanzar / disparar | Botón izquierdo | Con la herramienta o arma en la mano; una piedra en la mano se lanza hacia donde apuntas (queda en el suelo y los infectados van al ruido); un arma de fuego cargada dispara hacia la mira (hace mucho ruido: la oyen los infectados de lejos), descargada se usa como porra; nunca desguaza chatarra | No |
 | Cancelar colocación | Botón derecho | | No |
 | Barra rápida | 1 – 8 | Equipa el objeto de la ranura | No |
@@ -49,7 +49,7 @@ Todas las teclas y botones de esta lista se pueden cambiar en **Ajustes → Key 
 |---|---|---|---|
 | Menú de pausa | Esc | También cierra cualquier ventana | No |
 | Ayuda y controles | F1 | | No |
-| Mochila y fabricación | I | | No |
+| Mochila y fabricación | I | También muestra cómo te encuentras y permite dormir donde estás | No |
 | Menú de construcción | B | | No |
 | Vista estratégica | Tab | W A S D desplazar, Q / E girar, rueda zoom, clic izquierdo seleccionar, clic derecho ordenar, arrastrar con el botón central, Mayús desplazamiento rápido, R girar plano | No |
 | Mapa del mundo | M | Clic izquierdo punto de destino, clic derecho marcador, arrastrar para mover, rueda zoom | No |

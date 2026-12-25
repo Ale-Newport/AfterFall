@@ -15,8 +15,8 @@ Every keyboard and mouse binding below can be changed in **Settings → Key bind
 | Walk | Left Alt (toggle) | Slow pace; footsteps carry half as far | No |
 | Aim (strafe) | Right mouse button (hold) | Face the view while moving: side steps and backpedalling | No |
 | Crouch | C or Left Ctrl (toggle) | Quieter, slower; stands only with room above | No |
-| Jump | Space | Uses stamina | No |
-| Interact | E | Pick up, open, search, talk, get on a ladder (at its foot or from its landing), use a part of a vehicle; hold E on a blueprint to build, on a burnt-out wreck to salvage | No |
+| Jump | Space | Uses stamina; not possible with a broken leg | No |
+| Interact | E | Pick up, open, search, talk, rest or sleep on a bed or sofa, get on a ladder (at its foot or from its landing), use a part of a vehicle; hold E on a blueprint to build, on a burnt-out wreck to salvage | No |
 | Attack / harvest / throw / shoot | Left mouse button | With the held tool or weapon; a held stone is thrown where you aim (it lands as a pickup and the infected go to the noise); a loaded firearm fires along the crosshair (loud: the infected far around hear it), an empty one is swung as a club; never salvages wrecks | No |
 | Cancel placement | Right mouse button | | No |
 | Hotbar | 1 – 8 | Equip the slot's item | No |
@@ -49,7 +49,7 @@ Every keyboard and mouse binding below can be changed in **Settings → Key bind
 |---|---|---|---|
 | Pause menu | Esc | Also closes any window | No |
 | Help and controls | F1 | | No |
-| Backpack and crafting | I | | No |
+| Backpack and crafting | I | Also shows how you feel, and lets you sleep where you are | No |
 | Construction menu | B | | No |
 | Strategic view | Tab | W A S D pan, Q / E rotate, wheel zoom, left click select, right click command, middle drag pan, Shift fast pan, R rotate blueprint | No |
 | World map | M | Left click waypoint, right click marker, drag to pan, wheel zoom | No |
