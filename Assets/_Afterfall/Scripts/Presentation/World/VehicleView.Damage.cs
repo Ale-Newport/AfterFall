@@ -38,6 +38,9 @@ namespace Afterfall.Presentation
         /// <summary>The engine smokes under the hood.</summary>
         public bool Smoking { get; private set; }
 
+        /// <summary>The indicators are lit at this moment (they flash with the alarm).</summary>
+        public bool IndicatorsLit => _blinker != null && _blinker.enabled;
+
         private bool Works(CarLamps lamp) => (_broken & lamp) == 0;
 
         private void UpdateDamage(VehicleState v)
