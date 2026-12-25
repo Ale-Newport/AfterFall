@@ -42,6 +42,7 @@ namespace Afterfall.Domain.Audio
             Name = name;
             Frequency = frequency;
             Transmitter = transmitter;
+            Dial = frequency + " " + name;
         }
 
         public string Id { get; }
@@ -51,7 +52,7 @@ namespace Afterfall.Domain.Audio
         /// <summary>The district its transmitter stands in: it goes off the air when the mains fail there ("" = it has its own power).</summary>
         public string Transmitter { get; }
 
-        public string Dial => Frequency + " " + Name;
+        public string Dial { get; }
     }
 
     /// <summary>What a programme depends on; everything else follows from the time.</summary>

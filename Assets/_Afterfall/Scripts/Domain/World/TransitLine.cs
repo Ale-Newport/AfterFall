@@ -80,6 +80,13 @@ namespace Afterfall.Domain.World
             DefId = "service_" + From.Mode.ToLowerInvariant(), SeedKey = Key, Locked = true
         };
 
+        /// <summary>How fast it goes at a time, from 0 (at a stop) to 1 (its cruising speed).</summary>
+        public float Pace(double elapsed)
+        {
+            float t = (float)((elapsed + Phase) % (HalfPeriod * 2) % HalfPeriod);
+            return Math.Clamp(Math.Min(t - 8, HalfPeriod - t) / 4, 0, 1);
+        }
+
         // Keep the eight-second layover and the four-second speed ramps in sync
         // with the departure spacing check in tools/geography/coast/routes.py.
         public Vec3 Locate(double elapsed, VehicleState vehicle)

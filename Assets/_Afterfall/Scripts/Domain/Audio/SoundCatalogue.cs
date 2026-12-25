@@ -58,6 +58,7 @@ namespace Afterfall.Domain.Audio
                 AddDistant(all);
                 AddEngines(all);
                 AddRoad(all);
+                AddTransit(all);
                 AddMusic(all);
                 AddSignals(all);
                 var map = new Dictionary<string, SoundRecipe>(StringComparer.Ordinal);

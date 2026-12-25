@@ -21,6 +21,9 @@ namespace Afterfall.Presentation
         internal MusicDirector MusicLayers => _music;
         internal RadioPlayer Radio => _radio;
 
+        /// <summary>The view is from the seat of a vehicle, so its body is around the ear.</summary>
+        internal bool InCabin { get; private set; }
+
         private bool RadioSpeaks => _radio != null && _radio.Speaks;
 
         /// <summary>Something loud happened: birds and crickets hold their breath.</summary>
@@ -50,6 +53,7 @@ namespace Afterfall.Presentation
         {
             // The ear is inside a car only when the view is.
             bool sitting = _gc.Player.Vehicle != null, cabin = sitting && Vector3.Distance(_ear, _gc.Player.Vehicle.Seat.position + Vector3.up * 0.7f) < 1.2f;
+            InCabin = cabin;
             if (_place.Update(dt))
             {
                 if (_infected.Close >= AmbienceRules.InfectedCount) Disturb();

@@ -44,6 +44,7 @@ namespace Afterfall.Presentation
         partial void SkillsKeys();
         partial void ScavengingKeys();
         partial void DrivingKeys();
+        partial void SoundKeys();
 
         // The first words of a new game: the outbreak has the last say.
         partial void IntroScavenging(ref string text);
@@ -104,6 +105,7 @@ namespace Afterfall.Presentation
             SkillsKeys();
             ScavengingKeys();
             DrivingKeys();
+            SoundKeys();
         }
     }
 }

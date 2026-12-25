@@ -1,0 +1,72 @@
+using System;
+
+namespace Afterfall.Domain.Audio
+{
+    /// <summary>What tyres leave on the ground and throw up from it: rubber where it is hard and dry, ruts and dust where it is loose.</summary>
+    public static class TyreRules
+    {
+        /// <summary>How dark the mark is, 0..1; 0 = none.</summary>
+        public static float Mark(Ground under, float slip, float speed, float wet)
+        {
+            slip = Math.Abs(slip);
+            speed = Math.Abs(speed);
+            if (speed < 0.6f || under == Ground.Water) return 0f;
+            if (!FootstepRules.Loose(under))
+                // Wet asphalt takes no rubber.
+                return 0.62f * EngineSoundRules.Skid(slip, speed) * (1f - 0.85f * Clamp(wet));
+            float soft = Softness(under);
+            // Where the ground is soft even a rolling tyre leaves its track; a sliding one digs.
+            return Math.Min(0.6f, soft * (0.3f + 0.5f * SynthVoice.Smooth((slip - 0.25f) / 0.6f)));
+        }
+
+        /// <summary>The size of a puff of dust or spray, 0 = none.</summary>
+        public static float Dust(Ground under, float slip, float speed, float wet)
+        {
+            speed = Math.Abs(speed);
+            float slide = EngineSoundRules.Skid(slip, speed);
+            if (!FootstepRules.Loose(under)) return slide > 0.45f && wet < 0.3f ? 0.35f + 0.3f * slide : 0f; // blue smoke of a skid
+            if (wet > 0.35f || under == Ground.Snow || under == Ground.Mud || under == Ground.Water || under == Ground.Grass) return 0f;
+            float k = Math.Max(slide, SynthVoice.Smooth((speed - 6f) / 14f));
+            return k < 0.1f ? 0f : 0.3f + 0.5f * k;
+        }
+
+        /// <summary>The colour of what flies up.</summary>
+        public static (float R, float G, float B) DustColour(Ground under)
+        {
+            switch (under)
+            {
+                case Ground.Sand:
+                    return (0.78f, 0.69f, 0.52f);
+                case Ground.Gravel:
+                    return (0.66f, 0.63f, 0.58f);
+                case Ground.Dirt:
+                case Ground.Leaves:
+                    return (0.58f, 0.49f, 0.38f);
+                default:
+                    return (0.82f, 0.83f, 0.86f);
+            }
+        }
+
+        private static float Softness(Ground under)
+        {
+            switch (under)
+            {
+                case Ground.Mud:
+                case Ground.Snow:
+                    return 0.9f;
+                case Ground.Sand:
+                case Ground.Dirt:
+                    return 0.65f;
+                case Ground.Grass:
+                case Ground.Leaves:
+                    return 0.45f;
+                case Ground.Gravel:
+                    return 0.35f;
+                default:
+                    return 0f;
+            }
+        }
+
+        private static float Clamp(float x) => Math.Max(0f, Math.Min(1f, x));
+    }
+}

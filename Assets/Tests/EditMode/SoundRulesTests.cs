@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Domain.Audio;
+using Afterfall.Domain.World;
 using NUnit.Framework;
 
 namespace Afterfall.Tests.EditMode
@@ -322,6 +323,47 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual(0f, t.Tension, 1e-3f);
             Assert.AreEqual(13f, t.CalmFor, 0.2f);
             foreach (string stem in SoundCatalogue.TensionStems) Assert.AreEqual(SoundCatalogue.Find(SoundCatalogue.TensionStems[0]).Frames, SoundCatalogue.Find(stem).Frames, "layers must stay together");
+        }
+
+        // ------------------------------------------------------------------ tyres and services
+
+        [Test]
+        public void TyresLeaveRubberOnlyWhereItSticks()
+        {
+            Assert.AreEqual(0f, TyreRules.Mark(Ground.Asphalt, 0.05f, 20f, 0f), "rolling on a road leaves nothing");
+            float dry = TyreRules.Mark(Ground.Asphalt, 1f, 15f, 0f), wet = TyreRules.Mark(Ground.Asphalt, 1f, 15f, 1f);
+            Assert.Greater(dry, 0.5f);
+            Assert.Less(wet, dry * 0.3f, "wet asphalt takes no rubber");
+            Assert.AreEqual(0f, TyreRules.Mark(Ground.Asphalt, 1f, 0.2f, 0f), "a wheel that spins on the spot at walking pace or less marks nothing yet");
+            float rut = TyreRules.Mark(Ground.Mud, 0f, 5f, 0f);
+            Assert.Greater(rut, 0.1f, "soft ground takes a track without a skid");
+            Assert.Greater(TyreRules.Mark(Ground.Mud, 1f, 5f, 0f), rut, "a slide digs deeper");
+            Assert.AreEqual(0f, TyreRules.Mark(Ground.Water, 1f, 10f, 0f));
+        }
+
+        [Test]
+        public void DustNeedsDryLooseGroundAndSpeed()
+        {
+            Assert.Greater(TyreRules.Dust(Ground.Dirt, 0f, 20f, 0f), 0.3f);
+            Assert.AreEqual(0f, TyreRules.Dust(Ground.Dirt, 0f, 2f, 0f));
+            Assert.AreEqual(0f, TyreRules.Dust(Ground.Dirt, 0f, 20f, 0.8f), "rain lays the dust");
+            Assert.AreEqual(0f, TyreRules.Dust(Ground.Grass, 0f, 20f, 0f));
+            Assert.AreEqual(0f, TyreRules.Dust(Ground.Asphalt, 0f, 30f, 0f));
+            Assert.Greater(TyreRules.Dust(Ground.Asphalt, 1f, 12f, 0f), 0f, "a full skid smokes");
+        }
+
+        [Test]
+        public void AServiceIsHeardToSetOffAndToStop()
+        {
+            var basin = (BasinWorld)WorldGenerator.Generate(20261107, 3, 3).Chunks;
+            foreach (TransitLine line in basin.Lines)
+            {
+                double start = Math.Ceiling(line.Phase / (line.HalfPeriod * 2.0)) * line.HalfPeriod * 2 - line.Phase;
+                Assert.AreEqual(0f, line.Pace(start + 4), 1e-3f, line.Key + " waits at its stop");
+                Assert.AreEqual(0.5f, line.Pace(start + 10), 1e-3f, line.Key + " sets off");
+                Assert.AreEqual(1f, line.Pace(start + line.HalfPeriod * 0.5), 1e-3f, line.Key + " cruises");
+                Assert.AreEqual(0.25f, line.Pace(start + line.HalfPeriod - 1), 1e-3f, line.Key + " brakes");
+            }
         }
     }
 }

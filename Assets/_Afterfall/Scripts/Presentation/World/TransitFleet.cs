@@ -17,6 +17,7 @@ namespace Afterfall.Presentation
 
         private void OnDestroy()
         {
+            StopSound();
             ReleaseDistricts();
             _signals?.Dispose();
             if (_brakes != null) Destroy(_brakes);
@@ -83,6 +84,7 @@ namespace Afterfall.Presentation
             UpdateStreetTraffic(eye, player);
             if (_coast.HasHillside) OutbreakViews();
             HeadlampSpots(eye);
+            TrafficSound(player);
             for (int i = 0; i < Vehicles.Length; i++)
             {
                 TransitLine line = _coast.Lines[i];
@@ -95,6 +97,7 @@ namespace Afterfall.Presentation
                     (player - p).sqrMagnitude > range * range)
                 {
                     if (_body[i] != null && _body[i].gameObject.activeSelf) _body[i].gameObject.SetActive(false);
+                    ServiceSound(i, line.From.Mode, false, 0f);
                     continue;
                 }
                 if (_body[i] == null)
@@ -108,6 +111,8 @@ namespace Afterfall.Presentation
                 _body[i].SetPositionAndRotation(p, Quaternion.Euler(pitch, v.Yaw, 0));
                 if (!_body[i].gameObject.activeSelf) _body[i].gameObject.SetActive(true);
                 if (_rotor[i] != null) _rotor[i].localRotation = Quaternion.Euler(0, (float)(at * 910 % 360), 0);
+                // A line that has ended stands at its stop with everything off.
+                ServiceSound(i, line.From.Mode, at >= now, line.Pace(at));
             }
         }
     }
