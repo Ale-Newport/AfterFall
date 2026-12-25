@@ -1,0 +1,135 @@
+using System;
+using System.Collections.Generic;
+using Afterfall.Core;
+
+namespace Afterfall.Domain.Vehicles
+{
+    /// <summary>The lamps at a vehicle's corners.</summary>
+    [Flags]
+    public enum CarLamps
+    {
+        None = 0,
+        HeadLeft = 1,
+        HeadRight = 2,
+        TailLeft = 4,
+        TailRight = 8
+    }
+
+    /// <summary>
+    /// The marks crashes leave: where a vehicle was hit and how deep it went in. Each is one number, so a save keeps a car's whole
+    /// story in a line. They break the lamps beside them and are hammered out with the body's repairs.
+    /// </summary>
+    public static class DentRules
+    {
+        /// <summary>The most marks a vehicle keeps: a new one takes the place of the slightest.</summary>
+        public const int Most = 24;
+
+        /// <summary>Metres a second from which a hit leaves a mark, and metres of the deepest one.</summary>
+        public const float MarkFrom = 5f, Deepest = 0.25f;
+
+        /// <summary>Hits this near to an old mark make it deeper instead of leaving another.</summary>
+        private const float Near = 0.35f;
+
+        /// <summary>How near a mark breaks a lamp, and how deep it must be.</summary>
+        private const float LampReach = 0.55f, LampDepth = 0.045f;
+
+        private const float Step = 0.02f, Height = 0.01f, Fine = 0.002f;
+
+        /// <summary>Condition of the body below which the windscreen is cracked, and below which it is crazed all over.</summary>
+        public const float Cracked = 50f, Crazed = 25f;
+
+        /// <summary>Condition of the engine below which it smokes under the hood, and below which it smokes badly.</summary>
+        public const float Smokes = 30f, SmokesBadly = 15f;
+
+        public static float DepthAt(float speed) => speed < MarkFrom ? 0f : Math.Min(Deepest, 0.03f + (speed - MarkFrom) * 0.015f);
+
+        /// <summary>A mark as one number: across and along in steps of 2 cm, up in centimetres, deep in steps of 2 mm.</summary>
+        public static int Pack(Vec3 at, float depth) =>
+            Byte(at.X / Step + 128f) | Byte(at.Y / Height) << 8 | Byte(at.Z / Step + 128f) << 16 | Byte(depth / Fine) << 24;
+
+        public static Vec3 At(int dent) => new Vec3(((dent & 255) - 128) * Step, (dent >> 8 & 255) * Height, ((dent >> 16 & 255) - 128) * Step);
+        public static float Depth(int dent) => (dent >> 24 & 255) * Fine;
+
+        private static int Byte(float v) => Math.Max(0, Math.Min(255, (int)Math.Round(v)));
+
+        /// <summary>
+        /// The way a mark goes in: from the end or the side it is on, a little of both at a corner, never up or down.
+        /// </summary>
+        public static Vec3 Inward(Vec3 at, VehicleDefinition def)
+        {
+            float x = at.X / (def.SizeX * 0.5f), z = at.Z / (def.SizeZ * 0.5f);
+            // The nearer face counts most.
+            x = x * x * x;
+            z = z * z * z;
+            float length = (float)Math.Sqrt(x * x + z * z);
+            return length < 0.01f ? new Vec3(0f, 0f, 0f) : new Vec3(-x / length, 0f, -z / length);
+        }
+
+        /// <summary>A hit at a point of the vehicle (its own frame, metres) leaves its mark.</summary>
+        public static void Add(VehicleState v, VehicleDefinition def, Vec3 at, float speed)
+        {
+            float depth = DepthAt(speed);
+            if (depth <= 0f || def == null) return;
+            at = new Vec3(Clamp(at.X, def.SizeX * 0.5f), Math.Max(0.2f, Math.Min(def.SizeY, at.Y)), Clamp(at.Z, def.SizeZ * 0.5f));
+            for (int i = 0; i < v.Dents.Count; i++)
+            {
+                if (Vec3.Distance(At(v.Dents[i]), at) > Near) continue;
+                v.Dents[i] = Pack(At(v.Dents[i]), Math.Min(Deepest, Math.Max(depth, Depth(v.Dents[i])) + 0.3f * Math.Min(depth, Depth(v.Dents[i]))));
+                return;
+            }
+            if (v.Dents.Count >= Most)
+            {
+                int least = Slightest(v.Dents);
+                if (Depth(v.Dents[least]) >= depth) return;
+                v.Dents.RemoveAt(least);
+            }
+            v.Dents.Add(Pack(at, depth));
+        }
+
+        /// <summary>One repair of the body: the worse half of the marks comes out, and all of them once the body is as good as new.</summary>
+        public static void Hammer(VehicleState v)
+        {
+            int left = v.Body >= 95f ? 0 : v.Dents.Count / 2;
+            while (v.Dents.Count > left)
+            {
+                int worst = 0;
+                for (int i = 1; i < v.Dents.Count; i++)
+                    if (Depth(v.Dents[i]) > Depth(v.Dents[worst])) worst = i;
+                v.Dents.RemoveAt(worst);
+            }
+        }
+
+        /// <summary>The lamps that are smashed.</summary>
+        public static CarLamps Broken(VehicleState v, VehicleDefinition def)
+        {
+            CarLamps broken = CarLamps.None;
+            foreach (int dent in v.Dents)
+            {
+                if (Depth(dent) < LampDepth) continue;
+                Vec3 at = At(dent);
+                for (int i = 0; i < 4; i++)
+                    if (Vec3.Distance(LampAt(def, (CarLamps)(1 << i)), at) < LampReach) broken |= (CarLamps)(1 << i);
+            }
+            return broken;
+        }
+
+        /// <summary>Where a lamp is on the vehicle. A quad bike has one of each in the middle, and both names mean it.</summary>
+        public static Vec3 LampAt(VehicleDefinition def, CarLamps lamp)
+        {
+            bool head = lamp == CarLamps.HeadLeft || lamp == CarLamps.HeadRight, left = lamp == CarLamps.HeadLeft || lamp == CarLamps.TailLeft;
+            if (def.Category == VehicleCategory.Atv) return new Vec3(0f, 0.76f, def.SizeZ * (head ? 0.5f : -0.5f));
+            float x = def.SizeX * (head ? 0.355f : 0.345f);
+            return new Vec3(left ? -x : x, head ? 0.63f : def.Category == VehicleCategory.Pickup ? 0.86f : 0.79f, def.SizeZ * (head ? 0.5f : -0.5f));
+        }
+
+        private static int Slightest(List<int> dents)
+        {
+            int least = 0;
+            for (int i = 1; i < dents.Count; i++)
+                if (Depth(dents[i]) < Depth(dents[least])) least = i;
+            return least;
+        }
+
+        private static float Clamp(float x, float most) => Math.Max(-most, Math.Min(most, x));
+    }
+}

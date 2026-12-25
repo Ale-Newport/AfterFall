@@ -301,6 +301,9 @@ namespace Afterfall.Persistence
 
         /// <summary>When its alarm stops (null: quiet, and in saves from before car alarms).</summary>
         public double? AlarmUntil { get; set; }
+
+        /// <summary>The marks crashes have left (null: none, and in saves from before they were seen).</summary>
+        public List<int> Dents { get; set; }
     }
 
     public sealed class NodeDto

@@ -469,13 +469,17 @@ namespace Afterfall.Services
             v.Yaw = yaw;
         }
 
-        /// <summary>A collision at <paramref name="speed"/> m/s (relative): the vehicle is damaged, and so is the driver in a hard crash.</summary>
-        public void ReportCrash(EntityId id, float speed)
+        /// <summary>
+        /// A collision at <paramref name="speed"/> m/s (relative): the vehicle is damaged, and so is the driver in a hard crash.
+        /// <paramref name="at"/> is where it was hit, in its own frame: it keeps the mark.
+        /// </summary>
+        public void ReportCrash(EntityId id, float speed, Vec3? at = null)
         {
             VehicleState v = Get(id);
             if (v == null || speed < 4f) return;
             bool running = v.EngineOn;
             VehicleRules.Crash(v, speed, VehicleFitRules.CrashFactor(v, _s.Content.Items));
+            if (at.HasValue) DentRules.Add(v, Def(v), at.Value, speed);
             HearCrash(v, speed);
             if (Player.VehicleId == id && speed > 14f)
             {

@@ -139,6 +139,9 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>Its alarm rings until this moment of the game (0: it is quiet; <see cref="CarAlarmRules"/>).</summary>
         public double AlarmUntil { get; set; }
 
+        /// <summary>The marks crashes have left, one number each (<see cref="DentRules"/>).</summary>
+        public List<int> Dents { get; } = new List<int>();
+
         public bool EngineOn { get; set; }
 
         /// <summary>Doors standing open (bit per door: front-left, front-right, rear-left, rear-right).</summary>
@@ -523,7 +526,7 @@ namespace Afterfall.Domain.Vehicles
             switch (c)
             {
                 case VehicleComponent.Engine: v.Engine = Math.Min(100f, v.Engine + 40f * skill); break;
-                case VehicleComponent.Body: v.Body = Math.Min(100f, v.Body + 35f * skill); break;
+                case VehicleComponent.Body: v.Body = Math.Min(100f, v.Body + 35f * skill); DentRules.Hammer(v); break;
                 case VehicleComponent.Tyres: v.Tyres = Math.Min(100f, v.Tyres + 50f * skill); break;
                 default: v.Battery = 100f; break;
             }

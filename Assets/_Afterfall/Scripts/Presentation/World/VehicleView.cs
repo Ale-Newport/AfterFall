@@ -68,7 +68,7 @@ namespace Afterfall.Presentation
 
         // Vehicles move, so their texture is mapped in the vehicle's own space: mapped in world space (as
         // the static world is) the paint's weathering slid over the body as it drove, like the ground showing through.
-        private static Material PaintMat => MaterialLibrary.Surface(Art.Surface.PaintedMetal, new Color(0.82f, 0.82f, 0.82f), 0.45f, 0.1f, objectSpace: true);
+        private static Material PaintMat => MaterialLibrary.Surface(Art.Surface.PaintedMetal, new Color(0.82f, 0.82f, 0.82f), 0.7f, 0.15f, objectSpace: true);
         private static Material TrimMat => MaterialLibrary.Surface(Art.Surface.Metal, new Color(0.6f, 0.6f, 0.6f), 0.4f, 0.6f, objectSpace: true);
         private static Material GlassMat => MaterialLibrary.Surface(Art.Surface.Glass, new Color(0.14f, 0.17f, 0.19f), 0.92f, objectSpace: true);
         private static Material RubberMat => MaterialLibrary.Surface(Art.Surface.Rubber, new Color(0.14f, 0.13f, 0.13f), objectSpace: true);
@@ -265,6 +265,7 @@ namespace Afterfall.Presentation
             UpdateLightsAndEngine(v, dt);
             UpdateFitted(v, dt);
             UpdateAlarm(v);
+            UpdateDamage(v);
 
             // Doors: the driver's door swings open while someone gets in or out, others follow the saved state.
             _doorHold -= dt;
@@ -383,10 +384,15 @@ namespace Afterfall.Presentation
                 impactSpeed = Mathf.Max(impactSpeed, Mathf.Abs(Vector3.Dot(c.relativeVelocity, c.GetContact(i).normal)));
             if (impactSpeed < 6f) return;
             _crashCooldown = 0.6f;
-            _gc.Session.Vehicles.ReportCrash(Id, impactSpeed);
-            WorldEffects.Impact(c.GetContact(0).point, _gc.CameraRig.Camera.transform.position, impactSpeed / 20f);
+            Vector3 middle = Vector3.zero, eye = _gc.CameraRig.Camera.transform.position;
+            for (int i = 0; i < c.contactCount; i++) middle += c.GetContact(i).point / c.contactCount;
+            Vector3 mark = transform.InverseTransformPoint(middle);
+            _gc.Session.Vehicles.ReportCrash(Id, impactSpeed, new Vec3(mark.x, mark.y, mark.z));
+            _nextLook = 0f;
+            WorldEffects.Impact(middle, eye, impactSpeed / 20f);
+            if (impactSpeed > 8f) WorldEffects.Sparks(middle, eye);
             if (Driven) _gc.CameraRig.Shake(Mathf.Clamp01(impactSpeed / 20f));
-            _gc.Audio?.PlayAt("swing", c.GetContact(0).point, Mathf.Clamp01(impactSpeed / 15f));
+            _gc.Audio?.PlayAt("impact_metal", middle, Mathf.Clamp01(impactSpeed / 12f));
         }
 
         private static void AnimatePanel(Transform panel, ref float angle, float target, float speed, float dt)
