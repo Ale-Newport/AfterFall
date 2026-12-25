@@ -1,8 +1,6 @@
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using Afterfall.Core;
 using Afterfall.Domain.World;
-using Afterfall.Presentation.Art;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -43,8 +41,6 @@ namespace Afterfall.Presentation
         private readonly List<long> _drop = new List<long>();
         private readonly Plane[] _planes = new Plane[6];
         private Material _bark, _leaves;
-        private Texture2D _sprays;
-        private Task<byte[][]> _painting;
         private float _scan;
 
         /// <summary>Trees drawn in the last frame, by level of detail (diagnostics, the tour).</summary>
@@ -55,7 +51,7 @@ namespace Afterfall.Presentation
             _gc = gc;
             _layout = layout;
             _bark = MaterialLibrary.Surface(Art.Surface.Bark, new Color(0.34f, 0.3f, 0.25f), wind: Wind);
-            _painting = gc.PrepareScenery(LeafAtlas.Generate);
+            _leaves = LeafMaterial.Get(Wind);
             for (int i = 0; i < _batches.Length; i++)
             {
                 Mesh[] parts = MeshFactory.AvenueTree(i / Levels, i % Levels);
@@ -65,7 +61,7 @@ namespace Afterfall.Presentation
 
         private void LateUpdate()
         {
-            if (_gc == null || !_gc.Running || _gc.CameraRig == null || _gc.CameraRig.Camera == null || !Painted()) return;
+            if (_gc == null || !_gc.Running || _gc.CameraRig == null || _gc.CameraRig.Camera == null) return;
             Camera view = _gc.CameraRig.Camera;
             Vector3 eye = view.transform.position;
             _scan -= Time.unscaledDeltaTime;
@@ -108,33 +104,6 @@ namespace Afterfall.Presentation
                 }
             for (int i = 0; i < _batches.Length; i++)
                 if (_batches[i].Count > 0) Draw(_batches[i], i % Levels, eye);
-        }
-
-        // The leaves are painted on a worker thread while the world loads.
-        private bool Painted()
-        {
-            if (_painting == null) return _leaves != null;
-            if (!_painting.IsCompleted) return false;
-            var asset = Resources.Load<Material>("Materials/AfterfallFoliage");
-            if (_painting.IsFaulted || asset == null)
-            {
-                Debug.LogError("[Afterfall] The street trees have no leaves: " + (_painting.Exception?.InnerException?.ToString() ?? "no material"));
-                _painting = null;
-                return false;
-            }
-            byte[][] levels = _painting.Result;
-            _painting = null;
-            _sprays = new Texture2D(LeafAtlas.Size, LeafAtlas.Size, TextureFormat.RGBA32, levels.Length, true)
-            {
-                name = "Leaf sprays", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 2
-            };
-            for (int i = 0; i < levels.Length; i++) _sprays.SetPixelData(levels[i], i);
-            _sprays.Apply(false, true);
-            _leaves = new Material(asset) { name = "Street tree leaves", enableInstancing = true };
-            _leaves.SetTexture("_BaseMap", _sprays);
-            _leaves.SetFloat("_WindStrength", Wind);
-            _leaves.SetFloat("_Cutoff", LeafAtlas.Cutoff);
-            return true;
         }
 
         private bool Seen(Vector3 p, float radius)
@@ -208,13 +177,6 @@ namespace Afterfall.Presentation
                 });
             }
             return Found.Count == 0 ? None : Found.ToArray();
-        }
-
-        private void OnDestroy()
-        {
-            // The meshes and the bark are shared; the leaves are ours.
-            if (_leaves != null) Destroy(_leaves);
-            if (_sprays != null) Destroy(_sprays);
         }
     }
 }

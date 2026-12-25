@@ -142,28 +142,38 @@ namespace Afterfall.Presentation
             }
             Vector3 Outward(Vector3 p) => MeshBuilder.Unit(new Vector3((p.x - heart.x) / radius, (p.y - heart.y) / half + 0.2f, (p.z - heart.z) / radius), Vector3.up);
 
-            const int full = 528;
             int step = level == 0 ? 1 : level == 1 ? 4 : 12;
             float size = level == 0 ? 0.98f : level == 1 ? 1.5f : 2.2f;
-            for (int i = 0; i < full; i += step)
+            Clothe(crown, masses, seed, 48, step, size, leaves, 0.14f, low - 0.3f, Outward, Leaf);
+        }
+
+        /// <summary>
+        /// Covers masses of leaves (centre and radius) with sprays, <paramref name="each"/> to a mass, of which only every
+        /// <paramref name="step"/>th is made: a step that shares no factor with the number of masses thins them all alike.
+        /// </summary>
+        private static void Clothe(Sprays crown, Vector4[] masses, int seed, int each, int step, float size, int leaves, float droop, float floor,
+            System.Func<Vector3, Vector3> outward, System.Func<Vector3, float, Color> leaf)
+        {
+            int count = masses.Length;
+            for (int i = 0; i < count * each; i += step)
             {
                 Vector4 m = masses[i % count];
                 var c = new Vector3(m.x, m.y, m.z);
                 // Spread evenly over the mass, some of them inside it.
-                float h = 1f - 2f * ((i / count + 0.5f) / (full / count)), flat = Mathf.Sqrt(1f - h * h), a = i * 2.39996f + Rnd(seed, i, 11) * 1.4f;
+                float h = 1f - 2f * ((i / count + 0.5f) / each), flat = Mathf.Sqrt(1f - h * h), a = i * 2.39996f + Rnd(seed, i, 11) * 1.4f;
                 var d = new Vector3(Mathf.Cos(a) * flat, h, Mathf.Sin(a) * flat);
                 Vector3 p = c + Vector3.Scale(d, new Vector3(m.w, m.w * 0.85f, m.w)) * Rnd(seed, i, 13, 0.45f, 0.92f);
                 Vector3 loose = new Vector3(Rnd(seed, i, 15) - 0.5f, Rnd(seed, i, 16) - 0.5f, Rnd(seed, i, 17) - 0.5f);
                 // A spray grows outwards and hangs a little; its leaves turn their faces up and out.
-                Vector3 grow = MeshBuilder.Unit(d * 0.75f + loose * 1.7f + Vector3.down * 0.14f, d);
-                Vector3 face = Outward(p) * 0.8f + Vector3.up * 0.45f + new Vector3(loose.z, loose.x, loose.y) * 1.5f;
+                Vector3 grow = MeshBuilder.Unit(d * 0.75f + loose * 1.7f + Vector3.down * droop, d);
+                Vector3 face = outward(p) * 0.8f + Vector3.up * 0.45f + new Vector3(loose.z, loose.x, loose.y) * 1.5f;
                 Vector3 side = MeshBuilder.Unit(Vector3.Cross(grow, face), Vector3.right);
                 Vector3 plane = MeshBuilder.Unit(Vector3.Cross(side, grow), Vector3.up);
                 if (Vector3.Dot(plane, face) < 0f) plane = -plane;
                 float s = size * Rnd(seed, i, 18, 0.8f, 1.2f), shade = Rnd(seed, i, 20, 0.84f, 1.18f);
-                if (p.y - s * 0.3f < low - 0.3f) p.y = low - 0.3f + s * 0.3f;
+                if (p.y - s * 0.3f < floor) p.y = floor + s * 0.3f;
                 crown.Add(leaves + (Rnd(seed, i, 21) > 0.5f ? 1 : 0), p - grow * (s * 0.42f), grow * s, side * (s * 0.5f),
-                    q => (Outward(q) * 0.8f + plane * 0.45f).normalized, q => Leaf(q, shade));
+                    q => (outward(q) * 0.8f + plane * 0.45f).normalized, q => leaf(q, shade));
             }
         }
 

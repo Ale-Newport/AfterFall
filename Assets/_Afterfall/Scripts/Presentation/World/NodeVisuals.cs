@@ -15,7 +15,7 @@ namespace Afterfall.Presentation
         // so the crown never slides off its trunk.
         private const float PineWind = 0.22f, BirchWind = 0.32f;
 
-        private static readonly Mesh[] CrownLods = new Mesh[8];
+        private static readonly Mesh[] CrownLods = new Mesh[4];
         private static readonly Color BarkTint = new Color(0.36f, 0.29f, 0.23f);
         private static readonly Color BirchTint = new Color(0.86f, 0.85f, 0.8f);
 
@@ -130,16 +130,25 @@ namespace Afterfall.Presentation
                 ? MaterialLibrary.Surface(Art.NatureSurfaces.BirchBark, BirchTint, wind: BirchWind)
                 : MaterialLibrary.Surface(Art.Surface.Bark, BarkTint, wind: PineWind);
             Material crown = birch
-                ? MaterialLibrary.Surface(Art.Surface.Foliage, new Color(0.44f, 0.52f, 0.26f), tileScale: 0.4f, wind: BirchWind)
+                ? LeafMaterial.Get(BirchWind)
                 : MaterialLibrary.Surface(Art.Surface.Needles, new Color(0.25f, 0.34f, 0.21f), tileScale: 0.5f, wind: PineWind);
             trunk = Shapes.Mesh(root, "Trunk", tree[0], bark, Vector3.zero);
             var canopy = Shapes.Mesh(root, "Crown", tree[1], crown, Vector3.zero);
-            int index = (birch ? 4 : 0) + v;
-            if (CrownLods[index] == null)
-                CrownLods[index] = Resources.Load<Mesh>("MeshLOD/" + (birch ? "BirchCrown" : "PineCrown") + v);
-            if (CrownLods[index] != null)
+            if (birch)
             {
-                var reduced = Shapes.Mesh(canopy.transform, "Distant crown", CrownLods[index], crown, Vector3.zero);
+                Renderer Crown(string name, Mesh mesh, bool shadow) => Shapes.Mesh(canopy.transform, name, mesh, crown, Vector3.zero, null, shadow).GetComponent<Renderer>();
+                var group = canopy.AddComponent<LODGroup>();
+                group.SetLODs(new[]
+                {
+                    new LOD(0.16f, new[] { canopy.GetComponent<Renderer>() }),
+                    new LOD(0.045f, new[] { Crown("Middle crown", tree[2], true) }),
+                    new LOD(0f, new[] { Crown("Distant crown", tree[3], false) })
+                });
+                group.RecalculateBounds();
+            }
+            else if (CrownLods[v] != null || (CrownLods[v] = Resources.Load<Mesh>("MeshLOD/PineCrown" + v)) != null)
+            {
+                var reduced = Shapes.Mesh(canopy.transform, "Distant crown", CrownLods[v], crown, Vector3.zero);
                 var group = canopy.AddComponent<LODGroup>();
                 group.SetLODs(new[]
                 {

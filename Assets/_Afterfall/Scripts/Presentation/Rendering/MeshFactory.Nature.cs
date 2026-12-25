@@ -80,7 +80,7 @@ namespace Afterfall.Presentation
             return new[] { NatureBuild(bark, "stump bark"), NatureBuild(wood, "stump cut") };
         });
 
-        /// <summary>Birch variant: [0] white trunk and limbs, [1] leaf clusters. Both pivot at the tree base.</summary>
+        /// <summary>Birch variant: [0] white trunk and limbs, [1] to [3] its crown of leaf sprays from close by to far off (for <see cref="LeafMaterial"/>). All pivot at the tree base.</summary>
         public static Mesh[] NatureBirch(int variant) => NatureSet("nat:birch:" + (variant & 3), () =>
         {
             int v = variant & 3;
@@ -91,9 +91,9 @@ namespace Afterfall.Presentation
             var lean = new Vector3(Mathf.Cos(leanYaw), 0f, Mathf.Sin(leanYaw)) * leanAmount;
             var bark = new MeshBuilder();
             BirchTrunk(bark, seed, height, lean, -1f, out _);
-            var leaves = new MeshBuilder();
+            var leaves = new[] { new Sprays(), new Sprays(), new Sprays() };
             BirchCrown(bark, leaves, seed, height, lean, BirchTone(v));
-            return new[] { NatureBuild(bark, "birch trunk"), NatureBuild(leaves, "birch crown") };
+            return new[] { NatureBuild(bark, "birch trunk"), leaves[0].Build("birch crown"), leaves[1].Build("birch crown, middle"), leaves[2].Build("birch crown, far") };
         });
 
         private static void PineShape(int v, out float height, out float crownBase, out float rMax, out float shape, out Vector3 lean, out float orange)
@@ -327,7 +327,7 @@ namespace Afterfall.Presentation
         /// Limbs (into <paramref name="bark"/>) and an airy, oval crown of overlapping leaf clusters
         /// (into <paramref name="leaves"/>), each cluster fed by a limb from the trunk.
         /// </summary>
-        private static void BirchCrown(MeshBuilder bark, MeshBuilder leaves, int seed, float height, Vector3 lean, Color tone)
+        private static void BirchCrown(MeshBuilder bark, Sprays[] leaves, int seed, float height, Vector3 lean, Color tone)
         {
             float crownLow = 2.4f + Rnd(seed, 80) * 0.5f, crownTop = height + 0.25f;
             float midY = (crownLow + crownTop) * 0.5f;
@@ -381,35 +381,19 @@ namespace Afterfall.Presentation
             }
 
             Vector3 crownCenter = center + Vector3.up * 0.3f;
-            for (int ci = 0; ci < lumps.Count; ci++)
+            // Small yellow-green leaves on hanging twigs; the inside of the crown and its underside are dark.
+            Color Leaf(Vector3 p, float shade)
             {
-                Vector4 cl = lumps[ci];
-                var cc = new Vector3(cl.x, cl.y, cl.z);
-                float r = cl.w;
-                int cs = seed * 7 + ci * 13;
-                Color ctone = tone * Rnd(cs, 1, 0, 0.9f, 1.06f);
-                // Clusters hang a little below their limb, like the birch's weeping twigs.
-                Vector3[] pts = Ellipsoid(1, cc, new Vector3(r, r * 0.84f, r), d =>
-                {
-                    float m = 1f + Fbm3(d * 2.6f, cs) * 0.36f;
-                    return d.y < -0.4f ? m * 0.9f : m;
-                }, out int[] tris);
-                EmitSoftFaceted(leaves, pts, tris, 0.3f, (p, n) =>
-                {
-                    Vector3 crownN = (p - crownCenter).normalized;
-                    return (n * 0.65f + crownN * 0.35f).normalized;
-                }, (p, n) =>
-                {
-                    Vector3 local = (p - cc) / r;
-                    Vector3 fromCenter = p - crownCenter;
-                    float up = Mathf.Clamp01(local.y * 0.5f + 0.5f);
-                    float outer = Mathf.Clamp01(new Vector3(fromCenter.x / env.x, fromCenter.y / env.y, fromCenter.z / env.z).magnitude * 0.85f);
-                    float lit = up * 0.55f + outer * 0.45f;
-                    Color c = ctone * Mathf.Lerp(0.6f, 1.1f, lit);
-                    if (lit > 0.62f) c = new Color(c.r * 1.05f, c.g * 1.04f, c.b * 0.9f);
-                    return new Color(c.r, c.g, c.b, Mathf.Lerp(0.42f, 1f, lit));
-                });
+                Vector3 d = p - crownCenter;
+                float outer = Mathf.Clamp01(new Vector3(d.x / env.x, d.y / env.y, d.z / env.z).magnitude * 0.85f);
+                float lit = Mathf.Clamp01(outer * outer * 0.6f + Mathf.InverseLerp(crownLow, crownTop, p.y) * 0.45f), k = Mathf.Lerp(0.6f, 1.12f, lit) * shade;
+                return new Color(tone.r * 0.142f * k, tone.g * 0.178f * k, tone.b * 0.05f * k * Mathf.Lerp(1.05f, 0.85f, lit), Mathf.Lerp(0.32f, 1f, lit));
             }
+            Vector3 Outward(Vector3 p) => MeshBuilder.Unit(new Vector3((p.x - crownCenter.x) / env.x, (p.y - crownCenter.y) / env.y + 0.2f, (p.z - crownCenter.z) / env.z), Vector3.up);
+            Vector4[] masses = lumps.ToArray();
+            for (int level = 0; level < leaves.Length; level++)
+                Clothe(leaves[level], masses, seed, 28, level == 0 ? 1 : level == 1 ? 4 : 13, level == 0 ? 0.74f : level == 1 ? 1.15f : 1.75f,
+                    0, 0.6f, crownLow - 0.5f, Outward, Leaf);
         }
 
         /// <summary>Cut face (growth rings, object space), a splintered hinge and wood chips on the ground.</summary>
@@ -1978,32 +1962,6 @@ namespace Afterfall.Presentation
                 b.Vertex(pts[k], n, shade(pts[k], normals[k]));
             }
             for (int t = 0; t < tris.Length; t += 3) b.Triangle(start + tris[t], start + tris[t + 1], start + tris[t + 2]);
-        }
-
-        /// <summary>
-        /// Facets with softened normals: each corner blends its face normal with the smooth normal
-        /// (<paramref name="facet"/> = weight of the face normal), then the optional bend.
-        /// </summary>
-        private static void EmitSoftFaceted(MeshBuilder b, Vector3[] pts, int[] tris, float facet, System.Func<Vector3, Vector3, Vector3> bend, System.Func<Vector3, Vector3, Color> shade)
-        {
-            Vector3[] normals = AreaNormals(pts, tris);
-            var cols = new Color[pts.Length];
-            for (int k = 0; k < pts.Length; k++) cols[k] = shade(pts[k], normals[k]);
-            for (int t = 0; t < tris.Length; t += 3)
-            {
-                Vector3 p0 = pts[tris[t]], p1 = pts[tris[t + 1]], p2 = pts[tris[t + 2]];
-                Vector3 fn = Vector3.Cross(p1 - p0, p2 - p0);
-                if (fn.sqrMagnitude < 1e-12f) continue;
-                fn.Normalize();
-                int i = b.VertexCount;
-                for (int c = 0; c < 3; c++)
-                {
-                    int idx = tris[t + c];
-                    Vector3 n = (fn * facet + normals[idx] * (1f - facet)).normalized;
-                    b.Vertex(pts[idx], bend != null ? bend(pts[idx], n) : n, cols[idx]);
-                }
-                b.Triangle(i, i + 1, i + 2);
-            }
         }
 
         /// <summary>Flat-shaded facets; colours come from the smooth normal so they blend across facets.</summary>
