@@ -291,10 +291,10 @@ namespace Afterfall.Tests.EditMode
             Assert.IsTrue(g.Creative.FailPowerHere().Ok);
             TestSupport.Run(g, 12);
             Assert.AreEqual(0f, g.MainsAt(here));
-            Assert.IsFalse(g.TapsDry(here));
+            Assert.IsTrue(g.Outbreak.WaterRuns(here, g.Now));
             Assert.IsTrue(g.Creative.DrainTapsHere().Ok);
             TestSupport.Run(g, 12);
-            Assert.IsTrue(g.TapsDry(here));
+            Assert.IsFalse(g.Outbreak.WaterRuns(here, g.Now));
             Assert.IsTrue(g.Creative.EvacuationHere(false).Ok);
             TestSupport.Run(g, 6);
             EvacuationPost post = Post(g, "Gullhaven");
