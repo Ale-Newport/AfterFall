@@ -223,6 +223,7 @@
 .run-past { padding: 8px 6px; }
 .run-past-name { -unity-font-style: bold; color: rgb(214, 170, 150); }
 .death-row { margin-top: 18px; }
+.hud-saving { position: absolute; right: 22px; bottom: 294px; font-size: 14px; color: rgb(200, 194, 172); -unity-font-style: italic; }
 
 .question { background-color: rgba(6, 7, 6, 0.72); align-items: center; justify-content: center; }
 .question-box { width: 620px; padding: 18px; background-color: rgba(20, 22, 20, 0.99); }

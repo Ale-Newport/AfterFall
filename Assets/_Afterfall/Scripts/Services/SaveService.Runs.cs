@@ -52,6 +52,7 @@ namespace Afterfall.Services
         {
             WorldState w = session.World;
             if (!w.Settings.Permadeath || !RunSlots.IsId(w.RunId)) return null;
+            Finish();
             var epitaph = new Epitaph
             {
                 RunId = w.RunId, RunName = w.RunName, Cause = cause ?? "", Day = w.Clock.Day, TimeOfDay = w.Clock.FormatTime(),

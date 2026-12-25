@@ -77,11 +77,32 @@ namespace Afterfall.Presentation
             }
         }
 
+        private float _savingUntil;
+
+        /// <summary>Whether the HUD shows that a save is being written; long enough to be seen when it takes no time.</summary>
+        public bool ShowSaving => App.Saves.Writing || Time.unscaledTime < _savingUntil;
+
+        /// <summary>Saves while the game goes on (autosaves and the quicksave key).</summary>
+        public void SaveInBackground(string slot)
+        {
+            if (App.Saves.SaveInBackground(Session, slot, Playtime)) _savingUntil = Time.unscaledTime + 1.5f;
+        }
+
+        partial void UpdateRuns() => App.Saves.Poll();
+
+        private void OnSaved(SaveCompleted s)
+        {
+            // The sign in the corner is enough for a save the player did not ask for.
+            if (!s.Success) Toast(s.Message, Severity.Danger);
+            else if (!RunSlots.IsAuto(s.Slot)) Toast(s.Message, Severity.Success);
+        }
+
         /// <summary>Keeps the game as it is now in a slot nothing else writes to.</summary>
         public bool SaveCopy() => Save(RunSlots.IsId(Session.World.RunId) ? App.Saves.Store.NextCopy(Session.World.RunId) : CurrentSlot);
 
         private void QuickLoad()
         {
+            App.Saves.Finish();
             string slot = RunSlots.IsId(Session.World.RunId) ? RunSlots.Quick(Session.World.RunId) : SaveService.QuickSlot;
             if (App.Saves.Store.Exists(slot)) App.LoadGame(slot);
             else ToastThrottled("No quicksave in this run yet.", Severity.Warning);

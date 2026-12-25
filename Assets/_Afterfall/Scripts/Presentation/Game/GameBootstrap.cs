@@ -126,6 +126,7 @@ namespace Afterfall.Presentation
 
         public void LoadGame(string slot)
         {
+            Saves.Finish();
             if (!Saves.Store.Exists(slot))
             {
                 Ui.Toast($"No save named '{slot}'.", Severity.Warning);

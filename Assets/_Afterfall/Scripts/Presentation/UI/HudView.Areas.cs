@@ -21,6 +21,8 @@ namespace Afterfall.Presentation.UI
         partial void BuildDriving();
         partial void RefreshDriving(bool visible);
         partial void ReadoutDriving();
+        partial void BuildRuns();
+        partial void RefreshRuns(bool visible);
 
         private void BuildAreas()
         {
@@ -29,6 +31,7 @@ namespace Afterfall.Presentation.UI
             BuildScavenging();
             BuildOutbreak();
             BuildDriving();
+            BuildRuns();
         }
 
         private void RefreshAreas(bool visible)
@@ -38,6 +41,7 @@ namespace Afterfall.Presentation.UI
             RefreshScavenging(visible);
             RefreshOutbreak(visible);
             RefreshDriving(visible);
+            RefreshRuns(visible);
         }
 
         private void RefreshAreaReadouts()

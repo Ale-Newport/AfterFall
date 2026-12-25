@@ -35,8 +35,10 @@ namespace Afterfall.Services
 
         public SaveFileStore Store => _store;
 
+        /// <summary>Saves and waits until the file is on the disk.</summary>
         public bool Save(GameSession session, string slot, double playtimeSeconds, out string message)
         {
+            Finish();
             if (session.GameOver)
             {
                 message = "This run is over: it cannot be saved.";
@@ -48,14 +50,12 @@ namespace Afterfall.Services
                 session.World.Metrics.Saves++;
                 string text = SaveSerializer.Serialize(session.World, slot, playtimeSeconds);
                 _store.Write(slot, text);
-                message = Saved(slot);
-                session.Events.Publish(new SaveCompleted(slot, true, message));
+                message = Tell(session, slot, null);
                 return true;
             }
             catch (Exception ex)
             {
-                message = "Save failed: " + ex.Message;
-                session.Events.Publish(new SaveCompleted(slot, false, message));
+                message = Tell(session, slot, ex);
                 return false;
             }
         }
@@ -65,6 +65,7 @@ namespace Afterfall.Services
 
         public LoadResult Load(string slot, ContentDatabase content)
         {
+            Finish();
             var result = new LoadResult();
             if (!_store.Exists(slot))
             {

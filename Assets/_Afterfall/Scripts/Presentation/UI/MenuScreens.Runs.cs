@@ -50,6 +50,7 @@ namespace Afterfall.Presentation.UI
             {
                 Vector2 at = list.scrollOffset;
                 list.Clear();
+                ui.App.Saves.Finish();
                 List<SavedRun> runs = ui.App.Saves.Store.Runs();
                 if (runs.Count == 0) list.Add(UiKit.Text("No saves yet.", "muted"));
                 foreach (SavedRun run in runs) list.Add(RunCard(ui, run, playing, unfolded, Rebuild));

@@ -32,6 +32,8 @@ namespace Afterfall.Persistence
         public static string Quick(string id) => Prefix + id + "-quick";
         public static string Copy(string id, int number) => Prefix + id + "-copy" + number.ToString(CultureInfo.InvariantCulture);
 
+        public static bool IsAuto(string slot) => RunOf(slot).Length > 0 && slot.IndexOf("-auto", StringComparison.Ordinal) > 0;
+
         /// <summary>The run a slot belongs to by its name, or "" for any other slot.</summary>
         public static string RunOf(string slot)
         {

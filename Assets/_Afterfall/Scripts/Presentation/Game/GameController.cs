@@ -394,7 +394,7 @@ namespace Afterfall.Presentation
                 Player.Rig.Flash();
             }));
             _subscriptions.Add(bus.Subscribe<ZombieKilled>(_ => Toast("Infected killed.", Severity.Success)));
-            _subscriptions.Add(bus.Subscribe<SaveCompleted>(s => Toast(s.Message, s.Success ? Severity.Success : Severity.Danger)));
+            _subscriptions.Add(bus.Subscribe<SaveCompleted>(OnSaved));
             bus.HandlerFailed += (e, ex) => Debug.LogException(ex);
         }
 
@@ -418,6 +418,7 @@ namespace Afterfall.Presentation
             _stopping = true;
             Running = false;
             FreezeTime(false);
+            App.Saves.Finish();
             // Loading, trips and the streaming components can queue work even while Running is
             // false. Stop the producers first, including during a partial load or script reload.
             StopAllCoroutines();
@@ -488,7 +489,7 @@ namespace Afterfall.Presentation
                 if (_autosave <= 0f)
                 {
                     _autosave = AutosaveInterval;
-                    App.Saves.Save(Session, SaveService.AutoSlot, Playtime, out _);
+                    SaveInBackground(SaveService.AutoSlot);
                 }
             }
         }
@@ -525,7 +526,7 @@ namespace Afterfall.Presentation
                 else if (Player.Climbing) ToastThrottled("Get off the ladder to use the strategic view.", Severity.Warning);
                 else SetTactical(!CameraRig.TacticalActive);
             }
-            if (i.QuickSave.WasPressedThisFrame()) Save(SaveService.QuickSlot);
+            if (i.QuickSave.WasPressedThisFrame()) SaveInBackground(SaveService.QuickSlot);
             if (i.QuickLoad.WasPressedThisFrame()) QuickLoad();
             if (i.DebugOverlay.WasPressedThisFrame())
             {
