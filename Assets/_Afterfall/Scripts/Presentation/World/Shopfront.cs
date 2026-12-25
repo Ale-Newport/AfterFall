@@ -33,7 +33,7 @@ namespace Afterfall.Presentation
         private static readonly string[] Families = { "HART", "FENTON", "BELL", "WEST", "BLAKE", "MOSS", "TURNER", "ASHBY", "COLE", "MARSH", "PIKE", "LUNN" };
         private static readonly string[] ShopTrades = { "PROVISIONS", "GENERAL STORE", "GROCERS", "HOUSEHOLD GOODS", "MINI MARKET", "FOOD AND WINE" };
         private static readonly string[] CafeNames = { "CORNER CAFE", "TEA ROOMS", "STATION CAFE", "GOOD COFFEE", "BLUE KETTLE CAFE", "THE BREAD OVEN" };
-        private static readonly string[] PubNames = { "THE HERON", "OLD ANCHOR", "THE LAMPLIGHTER", "KINGS HEAD", "THE FERRYMAN", "RED LION" };
+        private static readonly string[] PubNames = { "THE HERON", "OLD ANCHOR", "THE LAMPLIGHTER", "KING'S HEAD", "THE FERRYMAN", "RED LION" };
 
         /// <summary>True for a trade behind display windows.</summary>
         internal static bool Displays(GroundTrade t) => t != GroundTrade.None && t != GroundTrade.Public;
@@ -48,12 +48,9 @@ namespace Afterfall.Presentation
                 case GroundTrade.Cafe: return CafeNames[n % CafeNames.Length];
                 case GroundTrade.Pub: return PubNames[n % PubNames.Length];
                 case GroundTrade.Market: return "PUBLIC MARKET";
-                default: return Plain(front.Name);
+                default: return front.Name;
             }
         }
-
-        // The sign letters have no apostrophe.
-        private static string Plain(string name) => name.Replace("'", "").ToUpperInvariant();
 
         // When the lights go out: 0 long shut, 1 late in the evening, 2 never, 3 at closing time (AfterfallFacade.hlsl).
         private static int Hours(StreetFront front, int style)
@@ -231,16 +228,15 @@ namespace Afterfall.Presentation
                 signs.Box(new Vector3(half, 4.39f, z + 0.68f), new Vector3(0.19f, 1.05f, 0.3f));
                 signs.Box(new Vector3(half, 4.39f, z + 0.68f), new Vector3(0.19f, 0.3f, 1.05f));
             }
-            Sign(signs, Plain(front.Name), new Vector3(0f, 3.29f, z + 0.332f), width - 1f, 0.48f, Letters[1], 0.85f);
+            Sign(signs, front.Name, new Vector3(0f, 3.29f, z + 0.332f), width - 1f, 0.48f, Letters[1], 0.85f);
         }
 
         // Lit letters, as large as the fascia allows.
         private static void Sign(MeshBuilder signs, string title, Vector3 centre, float width, float height, Color colour, float code)
         {
             if (title.Length == 0) return;
-            float pitch = Mathf.Min(height * 0.088f, width / (6f * title.Length));
             colour.a = code;
-            PlanBuilder.Lettering(signs, title, centre, Vector3.forward, pitch, colour);
+            PlanBuilder.Lettering(signs, title, centre, Vector3.forward, Art.SignLetters.Fit(title, width, height * 0.62f), colour);
         }
 
         /// <summary>

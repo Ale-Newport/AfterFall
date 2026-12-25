@@ -78,26 +78,27 @@ namespace Afterfall.Services
         }
 
         /// <summary>
-        /// Sets how much the backpack takes from the survivor's strength. Without any strength or trait it is left as the save
-        /// holds it.
+        /// Sets how much the backpack takes from the survivor's strength and the bag on their back. Without any of them it is left
+        /// as the save holds it.
         /// </summary>
         public void RefreshCarryLimit()
         {
-            if (Player?.Inventory == null || (Player.Character.Skills.Level(SkillIds.Strength) == 0 && !_traitEffects.ContainsKey(Mod.CarryMax))) return;
-            Player.Inventory.MaxWeight = CarryMax;
+            if (Player?.Inventory == null) return;
+            if (Player.Character.Skills.Level(SkillIds.Strength) == 0 && !_traitEffects.ContainsKey(Mod.CarryMax) && WornBag.IsEmpty) return;
+            Player.Inventory.MaxWeight = BackpackLimit;
         }
 
         /// <summary>Weight (kg) the survivor carries without slowing down.</summary>
-        public float CarryComfort => PlayerState.CarryComfortKg * Modifier(Mod.CarryComfort);
+        public float CarryComfort => PlayerState.CarryComfortKg * Modifier(Mod.CarryComfort) + WornBags.Carry(Player.Worn, Content.Items);
 
-        /// <summary>Most the survivor can carry (kg): strength and traits only, so a bad day never makes the backpack overflow.</summary>
+        /// <summary>Most the survivor can carry (kg): strength, traits and the bag on the back only, so a bad day never makes the backpack overflow.</summary>
         public float CarryMax
         {
             get
             {
                 float factor = 1f;
                 SkillModifier(Mod.CarryMax, ref factor);
-                return PlayerState.CarryMaxKg * factor;
+                return PlayerState.CarryMaxKg * factor + WornBags.Carry(Player?.Worn, Content.Items);
             }
         }
 
@@ -180,7 +181,7 @@ namespace Afterfall.Services
             if (Player == null || Player.Vitals.IsDead) return;
             SkillBook skills = Player.Character.Skills;
             // A limit someone else has set on the backpack (tests, tools) stays as they set it.
-            bool ours = skill == SkillIds.Strength && Math.Abs(Player.Inventory.MaxWeight - CarryMax) < 0.01f;
+            bool ours = skill == SkillIds.Strength && LimitIsOurs;
             if (skills.Gain(skill, amount * LearningFactor(skill)) <= 0) return;
             if (ours) RefreshCarryLimit();
             Events.Publish(new SkillImproved(skill, skills.Level(skill)));

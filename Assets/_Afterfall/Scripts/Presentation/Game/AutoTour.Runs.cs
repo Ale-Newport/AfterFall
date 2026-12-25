@@ -22,7 +22,12 @@ namespace Afterfall.Presentation
     // wheel, waking up 2 km away, the gamepad, and the end of a run with one life. The tour's saves live in its own folder.
     public sealed partial class AutoTour
     {
-        partial void RegisterRunsScenes() => _scenes["runs"] = RunsScene;
+        partial void RegisterRunsScenes()
+        {
+            _scenes["runs"] = RunsScene;
+            _scenes["menu"] = MenuScene;
+            _scenes["screens"] = ScreensScene;
+        }
 
         private IEnumerator RunsScene(GameController gc)
         {
@@ -47,7 +52,7 @@ namespace Afterfall.Presentation
         private IEnumerator RunsUntilPlaying(GameController before)
         {
             float until = Time.realtimeSinceStartup + P(240f);
-            while ((_boot.Game == null || _boot.Game == before || !_boot.Game.Running) && Time.realtimeSinceStartup < until)
+            while ((_boot.Game == null || _boot.Game == before || !_boot.Game.Running || _boot.Game.Respawning) && Time.realtimeSinceStartup < until)
             {
                 float began = Time.realtimeSinceStartup;
                 yield return null;

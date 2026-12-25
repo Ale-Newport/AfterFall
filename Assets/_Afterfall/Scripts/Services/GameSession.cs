@@ -224,7 +224,7 @@ namespace Afterfall.Services
 
         public void EmitNoise(Vec3 position, float radius, string source) => Zombies.Noise.Emit(position, radius, Now, source);
 
-        public float CarriedWeight => Player.Inventory.TotalWeight;
+        public float CarriedWeight => Player.Inventory.TotalWeight + WornLoad;
         /// <summary>Walking speed: slower with too much carried, in heavy armour, with a wounded leg (less once it is dressed or splinted), tired, ill or in pain.</summary>
         public float SpeedMultiplier => Math.Max(SlowestWalk, Modifier(Mod.MoveSpeed) *
             SurvivalRules.EncumbranceSpeedFactor(CarriedWeight, CarryComfort, CarryMax) * WoundRules.SpeedFactor(Player.Vitals) * WearRules.Mobility(Player.Worn, Content.Items));
@@ -324,7 +324,8 @@ namespace Afterfall.Services
         public OpResult Wear(int slot)
         {
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
-            OpResult r = WearRules.Wear(Player.Inventory, slot, Worn, Content.Items);
+            bool bag = Content.Items.TryGet(Player.Inventory.GetSlot(slot).ItemId ?? "", out ItemDefinition def) && def.Wear?.Slot == EquipSlot.Back;
+            OpResult r = bag ? ChangeBag(() => WearRules.Wear(Player.Inventory, slot, Worn, Content.Items)) : WearRules.Wear(Player.Inventory, slot, Worn, Content.Items);
             if (r.Ok) Events.Publish(new Notification(r.Message, Severity.Info));
             return r;
         }
@@ -333,7 +334,8 @@ namespace Afterfall.Services
         public OpResult TakeOff(int wornSlot)
         {
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
-            OpResult r = WearRules.TakeOff(Worn, wornSlot, Player.Inventory, Content.Items);
+            OpResult r = BagRules.IsBag(Content.Items, Worn.GetSlot(wornSlot)) ? ChangeBag(() => WearRules.TakeOff(Worn, wornSlot, Player.Inventory, Content.Items))
+                : WearRules.TakeOff(Worn, wornSlot, Player.Inventory, Content.Items);
             if (r.Ok) Events.Publish(new Notification(r.Message, Severity.Info));
             return r;
         }
@@ -500,6 +502,7 @@ namespace Afterfall.Services
             _deathHandled = true;
             StopLooting();
             PlayerState p = Player;
+            bool limitIsOurs = LimitIsOurs;
             var stacks = new List<ItemStack>();
             for (int i = 0; i < p.Inventory.SlotCount; i++)
             {
@@ -514,6 +517,7 @@ namespace Afterfall.Services
                     if (!st.IsEmpty) stacks.Add(st);
                 }
                 p.Worn.ClearAll();
+                if (limitIsOurs) p.Inventory.MaxWeight = BackpackLimit;
             }
             // Refund in-progress crafting so nothing is destroyed by dying.
             foreach (CraftJob job in p.Crafting.Jobs)

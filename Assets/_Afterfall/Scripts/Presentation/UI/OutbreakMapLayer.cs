@@ -33,11 +33,16 @@ namespace Afterfall.Presentation.UI
             pickingMode = PickingMode.Ignore;
             side.Add(UiKit.Text("The outbreak", "subtitle"));
             _news = side.Put(UiKit.Text("", "wrap"));
-            side.Add(UiKit.Text("Shades show what you last saw or heard: yellow uneasy, orange being evacuated, red falling, dark red fallen.", "muted", "wrap"));
+            side.Add(UiKit.Text("The map is shaded by what you last saw or heard:", "muted"));
+            var keys = side.Put(UiKit.Div("map-keys"));
+            for (DistrictStage s = DistrictStage.Uneasy; s <= DistrictStage.Fallen; s++)
+            {
+                Color32 c = Shade(s);
+                c.a = 255;
+                keys.Add(WorldMapWindow.Key(c, OutbreakWords.Label(s)));
+            }
             side.Add(UiKit.Text("Heard on the radio", "subtitle"));
-            var log = side.Put(new ScrollView());
-            log.style.maxHeight = 190;
-            _radio = log.contentContainer.Put(UiKit.Text("", "wrap"));
+            _radio = side.Put(UiKit.Text("", "wrap"));
             RegisterCallback<DetachFromPanelEvent>(_ =>
             {
                 if (_shade != null) Object.Destroy(_shade);

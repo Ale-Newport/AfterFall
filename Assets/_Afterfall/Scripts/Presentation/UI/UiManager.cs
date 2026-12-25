@@ -25,7 +25,6 @@ namespace Afterfall.Presentation.UI
         private UIDocument _doc;
         private PanelSettings _panel;
         private VisualElement _root, _hudLayer, _overlayLayer, _windowLayer, _menuLayer, _toastLayer;
-        private readonly List<(VisualElement Element, float Until)> _toasts = new List<(VisualElement, float)>();
         private IWindow _window;
         private HudView _hud;
         private TacticalPanel _tactical;
@@ -77,7 +76,8 @@ namespace Afterfall.Presentation.UI
         {
             _root = _doc.rootVisualElement;
             StyleSheet sheet = Resources.Load<StyleSheet>("UI/Afterfall");
-            if (sheet != null) _root.styleSheets.Add(sheet);
+            // On the whole panel: the lists of drop-down fields open beside this root, not in it.
+            if (sheet != null) (_root.panel?.visualTree ?? _root).styleSheets.Add(sheet);
             else Debug.LogWarning("[Afterfall] UI stylesheet Resources/UI/Afterfall.uss not found.");
             _root.AddToClassList("root");
             _hudLayer = Layer("hud", PickingMode.Ignore);
@@ -87,10 +87,7 @@ namespace Afterfall.Presentation.UI
             _menuLayer = Layer("menus", PickingMode.Ignore);
             _windowLayer = Layer("windows", PickingMode.Ignore);
             _toastLayer = Layer("toasts", PickingMode.Ignore);
-            var toasts = UiKit.Div("toasts");
-            toasts.pickingMode = PickingMode.Ignore;
-            _toastLayer.Add(toasts);
-            _toastLayer.userData = toasts;
+            BuildMessages();
             _tooltip = UiKit.Text("", "tooltip");
             _tooltip.pickingMode = PickingMode.Ignore;
             UiKit.Show(_tooltip, false);
@@ -102,6 +99,7 @@ namespace Afterfall.Presentation.UI
             _loading.Add(UiKit.Text("Preparing the world", "muted"));
             UiKit.Show(_loading, false);
             _menuLayer.Add(_loading);
+            BuildCurtain();
             BuildNavigation();
         }
 
@@ -115,7 +113,7 @@ namespace Afterfall.Presentation.UI
         }
 
         /// <summary>Moves toasts left of the strategic view's right-hand panel so they do not cover it.</summary>
-        public void SetToastsBesidePanel(bool beside) => UiKit.SetClass((VisualElement)_toastLayer.userData, "toasts--beside-panel", beside);
+        public void SetToastsBesidePanel(bool beside) => UiKit.SetClass(_toastColumn, "toasts--beside-panel", beside);
 
         public void ShowTooltip(string text, Vector2 panelPosition)
         {
@@ -138,6 +136,7 @@ namespace Afterfall.Presentation.UI
         private void OnDestroy()
         {
             if (Current == this) Current = null;
+            if (_shade != null) Destroy(_shade);
         }
 
         public void ApplyScale(float scale)
@@ -160,32 +159,22 @@ namespace Afterfall.Presentation.UI
             }
         }
 
-        // ------------------------------------------------------------------ toasts
-
-        public void Toast(string message, Severity severity = Severity.Info)
-        {
-            if (string.IsNullOrEmpty(message)) return;
-            var list = (VisualElement)_toastLayer.userData;
-            var t = UiKit.Text(App.Input != null ? App.Input.Hint(message) : message, "toast", "toast--" + severity);
-            t.pickingMode = PickingMode.Ignore;
-            list.Add(t);
-            _toasts.Add((t, Time.unscaledTime + (severity == Severity.Danger ? 7f : 4.5f)));
-            while (_toasts.Count > 6)
-            {
-                _toasts[0].Element.RemoveFromHierarchy();
-                _toasts.RemoveAt(0);
-            }
-        }
-
         // ------------------------------------------------------------------ menus
 
         public void ShowLoading(string text)
         {
             _loadingText.text = text;
+            if (_loading.style.display == DisplayStyle.None) NextTip();
             UiKit.Show(_loading, true);
         }
 
-        public void HideLoading() => UiKit.Show(_loading, false);
+        /// <summary>The loading page goes at once; what it covered comes up out of the dark.</summary>
+        public void HideLoading()
+        {
+            if (_loading.style.display == DisplayStyle.None) return;
+            UiKit.Show(_loading, false);
+            DropCurtain();
+        }
 
         public void ShowMainMenu()
         {
@@ -194,6 +183,7 @@ namespace Afterfall.Presentation.UI
             _mainMenu = MenuScreens.MainMenu(this);
             _menuPage = false;
             _menuLayer.Insert(0, _mainMenu);
+            UpdateMenu();
         }
 
         public void HideMainMenu()
@@ -206,8 +196,9 @@ namespace Afterfall.Presentation.UI
         public void ReplaceMainMenuContent(VisualElement content)
         {
             if (_mainMenu == null) return;
-            _mainMenu.Clear();
+            _mainMenu[_mainMenu.childCount - 1].RemoveFromHierarchy();
             _mainMenu.Add(content);
+            _mainMenu.AddToClassList("menu-bg--page");
             _menuPage = true;
         }
 
@@ -232,6 +223,7 @@ namespace Afterfall.Presentation.UI
             _tactical?.Root.RemoveFromHierarchy();
             _death?.RemoveFromHierarchy();
             _overlayLayer.Clear();
+            Feed.Forget();
             _hud = null;
             _tactical = null;
             _death = null;
@@ -245,6 +237,8 @@ namespace Afterfall.Presentation.UI
             CloseWindow();
             _window = window;
             _windowLayer.Add(window.Root);
+            // Its place is only known once it is laid out, still in this frame.
+            window.Root.RegisterCallback<GeometryChangedEvent>(_ => Arrange());
             window.Refresh();
         }
 
@@ -323,14 +317,9 @@ namespace Afterfall.Presentation.UI
 
         private void Update()
         {
-            float now = Time.unscaledTime;
-            for (int i = _toasts.Count - 1; i >= 0; i--)
-            {
-                if (_toasts[i].Until > now) continue;
-                _toasts[i].Element.RemoveFromHierarchy();
-                _toasts.RemoveAt(i);
-            }
             UpdateNavigation();
+            UpdateMessages();
+            UpdateMenu();
             if (Game == null || Game.Session == null) return;
             _hud?.Refresh();
             _tactical?.Refresh();

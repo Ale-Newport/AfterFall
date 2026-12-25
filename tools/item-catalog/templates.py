@@ -1340,14 +1340,18 @@ def slot_word(slot):
 
 # ----------------------------------------------------------------------------------------------- bags
 
-def bag_like(c, slots, maxw, shape, slot="None", reduction=0.0, weight=0.6):
+def bag_like(c, slots, maxw, shape, slot="None", reduction=0.0, weight=0.6, carry=0.0, mobility=1.0):
+    """A bag, case or box. With carry (kg more a survivor carries while it is on their back) it can be worn."""
     color = color_of(c.tokens, pick(c.key, ["#3E5A3A", "#26262A", "#7A5634", "#2E5E9E", "#B03A2E", "#B8996B"]))
     it = item(c, "Salvaged", vary(c.key, weight), color=color, tags=["container"],
               desc=f"{c.name}. Holds {slots} stacks, up to {maxw:g} kg.", handling="carried" if slot in ("None",) else "worn")
     it["container"] = {"slots": slots, "maxWeight": maxw, "weightReduction": reduction, "slot": slot}
+    if carry > 0:
+        it["wear"] = {"slot": "Back", "insulation": 0, "wind": 0, "water": 0, "scratch": 0, "bite": 0, "mobility": mobility, "carry": carry}
+        it["description"] += f" Worn on the back, it lets you carry {carry:g} kg more."
     it["art"] = art(list(shape), [color, "#2B2B2B", "#B8BCC2"], **bag_params(c, slots))
     it["loot"] = loot(("wardrobe", 0.5), ("general", 0.5), ("store", 0.2))
-    return it, ["container"]
+    return it, ["container"] + (["wear"] if carry > 0 else [])
 
 
 def bag_params(c, slots):
@@ -1374,9 +1378,13 @@ def bag(c):
     s = c.sub
     if s == "backpack" or c.has("backpack", "schoolbag", "hiking", "framepack", "field_pack", "pack") and not c.has("pack_frame"):
         big = c.has("hiking", "framepack", "large", "military", "field", "alice")
-        return bag_like(c, 18 if big else 12, 22 if big else 14, ["backpack"], "Back", 0.3 if big else 0.2, 1.2 if big else 0.6)
+        # The bigger the pack the more it carries, a frame most of all; a fanny pack is a pocket on a belt.
+        carry = 2 if c.has("fanny") else (7 if c.has("small") else 8) if c.has("framepack", "alice") else 7 if c.has("big") and big else 6 if big else 4
+        return bag_like(c, 18 if big else 12, 22 if big else 14, ["backpack"], "Back", 0.3 if big else 0.2, 1.2 if big else 0.6, carry)
     if s in ("duffel", "duffel_work") or c.has("duffel", "military", "tool_bag", "weapon_bag"):
-        return bag_like(c, 14, 18, ["duffel"], "None", 0.15, 1.0)
+        # Slung over the back a duffel holds much, but swings against the legs. A hard case stays in the hand.
+        slung = not c.has("protective", "kit")
+        return bag_like(c, 14, 18, ["duffel"], "None", 0.15, 1.0, 5 if slung else 0, 0.97 if slung else 1.0)
     if s == "handbag" or c.has("purse", "handbag", "wallet", "tote", "grocery", "plasticbag", "paper_bag"):
         small = c.has("wallet", "purse")
         return bag_like(c, 2 if c.has("wallet") else (4 if small else 6), 1 if c.has("wallet") else (3 if small else 8),
@@ -1386,7 +1394,7 @@ def bag(c):
         if c.has("key_ring"):
             return bag_like(c, 4, 0.5, ["keychain"], "Belt", 0.0, 0.05)
         return bag_like(c, 6, 6, ["fanny_pack"] if c.has("fanny") else ["pouch"] if c.has("pouch", "webbing") else ["satchel"],
-                        "Belt" if c.has("fanny", "belt", "webbing") else "None", 0.1, 0.4)
+                        "Belt" if c.has("fanny", "belt", "webbing") else "None", 0.1, 0.4, 3 if c.has("satchel") else 0)
     if s == "belt_gear" or c.has("holster", "belt", "canteen"):
         return bag_like(c, 2, 2, ["holster"] if c.has("holster") else ["quiver"] if c.has("quiver") else ["pouch"], "Belt", 0.0, 0.3)
     if s == "kit" or c.has("first_aid", "medical", "doctor", "sewing"):
@@ -1399,11 +1407,12 @@ def bag(c):
         return bag_like(c, 8, 12, ["garbage_bag"] if c.has("trash", "garbagebag", "garbage") else ["lunchbox"] if c.has("lunchbag", "lunchbox") else
                         ["basket"] if c.has("basket") else ["sack"], "None", 0.0, 0.3)
     if s == "sports_bag" or c.has("golf", "tennis", "bowling", "baseball", "dancer"):
-        return bag_like(c, 8, 10, ["duffel"], "None", 0.05, 0.8)
+        return bag_like(c, 8, 10, ["duffel"], "None", 0.05, 0.8, 3, 0.98)
     if s == "briefcase" or c.has("briefcase", "suitcase"):
         return bag_like(c, 10, 12, ["suitcase", "briefcase"] if c.has("suitcase") else ["briefcase"], "None", 0.0, 1.5)
     small = c.has("wallet", "box", "jewellery", "pencil", "cigar", "dice", "gem", "makeup", "cashbox", "hollow", "humidor", "photo")
-    return bag_like(c, 3 if small else 8, 2 if small else 10, ["jewelry_box"] if c.has("jewellery", "jewelry") else ["box"] if c.has("box", "cashbox") else ["hard_case"], "None", 0.0, 0.4 if small else 1.5)
+    return bag_like(c, 3 if small else 8, 2 if small else 10, ["jewelry_box"] if c.has("jewellery", "jewelry") else ["box"] if c.has("box", "cashbox") else ["hard_case"], "None", 0.0, 0.4 if small else 1.5,
+                    3 if c.has("sling") else 0)
 
 
 # ----------------------------------------------------------------------------------------------- literature

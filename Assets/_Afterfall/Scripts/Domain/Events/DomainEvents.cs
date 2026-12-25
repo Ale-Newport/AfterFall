@@ -13,14 +13,18 @@ namespace Afterfall.Domain.Events
     /// <summary>Player-facing message (toast). Domain systems use this to explain outcomes.</summary>
     public sealed class Notification : IGameEvent
     {
-        public Notification(string message, Severity severity = Severity.Info)
+        public Notification(string message, Severity severity = Severity.Info, Survival.Wound wound = null)
         {
             Message = message;
             Severity = severity;
+            Wound = wound;
         }
 
         public string Message { get; }
         public Severity Severity { get; }
+
+        /// <summary>The wound it tells of, or null: the wounds of one fight are told together (<see cref="MessageFeed"/>).</summary>
+        public Survival.Wound Wound { get; }
         public override string ToString() => $"Notification[{Severity}] {Message}";
     }
 

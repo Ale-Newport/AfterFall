@@ -117,8 +117,20 @@ namespace Afterfall.Presentation
 
         private static void Pad(InputAction action, string control) => action.AddBinding(PadPrefix + control);
 
+        // The button comes before the shoulder. Both can go down in the same report of the pad, and the composite then only looks
+        // once, when its first part changes: at the shoulder it would find the button's press not yet noted, and do nothing.
         private static void Chord(InputAction action, string control) =>
-            action.AddCompositeBinding("ButtonWithOneModifier").With("Modifier", PadShift).With("Button", PadPrefix + control);
+            action.AddCompositeBinding("ButtonWithOneModifier").With("Button", PadPrefix + control).With("Modifier", PadShift);
+
+        private static bool IsShoulder(InputBinding b) => b.isPartOfComposite && string.Equals(b.name, "Modifier", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>The shoulder that goes with the button at <paramref name="index"/> of a chord, or -1.</summary>
+        private static int ShoulderOf(InputAction action, int index)
+        {
+            if (!action.bindings[index].isPartOfComposite) return -1;
+            int next = index + 1;
+            return next < action.bindings.Count && IsShoulder(action.bindings[next]) ? next : -1;
+        }
 
         // ------------------------------------------------------------------ the device in use
 
@@ -343,13 +355,12 @@ namespace Afterfall.Presentation
         /// <summary>The button of an action on the pad ("A", "LB + A"); null when it has none.</summary>
         public static string PadName(InputAction action)
         {
-            string with = "";
             for (int i = 0; i < action.bindings.Count; i++)
             {
                 InputBinding b = action.bindings[i];
-                if (b.isComposite || !OnPad(b)) continue;
-                if (b.isPartOfComposite && string.Equals(b.name, "Modifier", StringComparison.OrdinalIgnoreCase)) with = PadButton(action, i) + " + ";
-                else return with + PadButton(action, i);
+                if (b.isComposite || !OnPad(b) || IsShoulder(b)) continue;
+                int with = ShoulderOf(action, i);
+                return (with >= 0 ? PadButton(action, with) + " + " : "") + PadButton(action, i);
             }
             return null;
         }
@@ -419,21 +430,12 @@ namespace Afterfall.Presentation
                     if (!CarExtras && (a == Horn || a == Radio)) continue;
                     // Sticks, wheels and pointers are what they are.
                     if (a.type != InputActionType.Button && a != Move && a != TacPan && a != TacRotate && a != Throttle && a != Brake) continue;
-                    string with = "";
                     for (int i = 0; i < a.bindings.Count; i++)
                     {
                         InputBinding b = a.bindings[i];
-                        if (b.isComposite)
-                        {
-                            with = "";
-                            continue;
-                        }
-                        if (string.Equals(b.name, "Modifier", StringComparison.OrdinalIgnoreCase))
-                        {
-                            with = b.path;
-                            continue;
-                        }
-                        if (b.path.EndsWith("Stick", StringComparison.Ordinal)) continue;
+                        if (b.isComposite || IsShoulder(b) || b.path.EndsWith("Stick", StringComparison.Ordinal)) continue;
+                        int shoulder = ShoulderOf(a, i);
+                        string with = shoulder >= 0 ? a.bindings[shoulder].path : "";
                         bool direction = b.isPartOfComposite && with.Length == 0;
                         var slot = new ControlSlot
                         {

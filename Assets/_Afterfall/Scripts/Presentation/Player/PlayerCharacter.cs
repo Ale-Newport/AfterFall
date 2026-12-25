@@ -1,3 +1,4 @@
+using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
 using UnityEngine;
 
@@ -106,10 +107,18 @@ namespace Afterfall.Presentation
             p._yaw = yaw;
             p.Rig = HumanoidRig.Create(go.transform, SurvivorPalette, false);
             p.Rig.GroundFeet = true;
+            p.ShowPack();
             p.Flight = go.AddComponent<FreeFlight>();
             p.Flight.Initialize(gc, cc);
             Shapes.SetLayerRecursive(p.Rig.gameObject, Layers.Character);
             return p;
+        }
+
+        /// <summary>The bag worn is the bag on the back; with none worn the back is bare.</summary>
+        private void ShowPack()
+        {
+            ItemStack bag = _gc.Session.WornBag;
+            Rig.WearPack(!bag.IsEmpty && _gc.Session.Content.Items.TryGet(bag.ItemId, out ItemDefinition d) ? d : null);
         }
 
         /// <summary>True while the survivor stands on something (the character controller's ground contact).</summary>
@@ -395,6 +404,7 @@ namespace Afterfall.Presentation
             if (UpdateClimb(dt, dead)) return;
             Rig.SetDead(dead);
             Rig.SetHeldItem(_gc.Session.EquippedItem);
+            ShowPack();
 
             Vector2 move = Vector2.zero;
             bool wantSprint = false, jump = false;

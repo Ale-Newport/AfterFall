@@ -65,6 +65,18 @@ namespace Afterfall.Presentation
         /// <summary>How many detailed meshes a chunk has had (0 when it has none).</summary>
         public int DetailVersion(long chunkKey) => _views.TryGetValue(chunkKey, out View v) && v.Detail != null ? v.Version : -1;
 
+        /// <summary>Whether everything within <paramref name="radius"/> of a world position stands in full detail, props too.</summary>
+        internal bool CompleteAround(Vector3 world, float radius)
+        {
+            bool all = true;
+            ForChunks(world, radius, (x, z, d) =>
+            {
+                ChunkContent c = _layout.GetChunk(x, z);
+                if (c == null || !_views.TryGetValue(c.Key, out View v) || c.Props.Count > 0 && (v.Props == null || v.RemainingProps > 0) || c.Blocks.Count > 0 && v.Detail == null) all = false;
+            });
+            return all;
+        }
+
         private GameController _gc;
         private WorldLayout _layout;
         private BasinWorld _basin;

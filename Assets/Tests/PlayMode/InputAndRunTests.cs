@@ -9,6 +9,7 @@ using Afterfall.Presentation.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -91,6 +92,29 @@ namespace Afterfall.Tests.PlayMode
                 Release(_pad.leftShoulder);
                 Press(_pad.buttonSouth);
                 Assert.IsTrue(input.Jump.WasPressedThisFrame());
+            }
+        }
+
+        [Test]
+        public void AChord_ActsWhenBothButtonsArriveInOneReport()
+        {
+            using (var input = new GameInput())
+            {
+                input.SetMode(true, false);
+                for (int time = 0; time < 3; time++)
+                {
+                    InputSystem.QueueStateEvent(_pad, new GamepadState().WithButton(GamepadButton.LeftShoulder).WithButton(GamepadButton.South));
+                    InputSystem.Update();
+                    Assert.IsTrue(input.Build.WasPressedThisFrame(), $"LB and A together open the construction menu (time {time + 1})");
+                    Assert.IsFalse(input.Jump.WasPressedThisFrame(), "and do not jump");
+                    InputSystem.QueueStateEvent(_pad, new GamepadState());
+                    InputSystem.Update();
+                }
+                // A first: that is a jump, and the shoulder after it changes nothing.
+                Press(_pad.buttonSouth);
+                Assert.IsTrue(input.Jump.WasPressedThisFrame());
+                Press(_pad.leftShoulder);
+                Assert.IsFalse(input.Build.WasPressedThisFrame());
             }
         }
 

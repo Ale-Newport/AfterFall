@@ -1,11 +1,15 @@
 using System.Collections.Generic;
+using Afterfall.Domain.Events;
 using Afterfall.Domain.Progress;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Afterfall.Presentation.UI
 {
-    /// <summary>The journal (J): every objective of this world under its heading, ticked when met, with what it teaches.</summary>
+    /// <summary>
+    /// The journal (J): every objective of this world under its heading, ticked when met, with what it teaches, and beside
+    /// them what the game has told the survivor so far.
+    /// </summary>
     public sealed class JournalWindow : WindowBase
     {
         private sealed class Row
@@ -20,6 +24,8 @@ namespace Afterfall.Presentation.UI
         private readonly Journal _journal;
         private readonly Label _summary;
         private readonly List<Row> _rows = new List<Row>();
+        private readonly VisualElement _messages;
+        private int _messagesShown = -1;
         private float _next;
 
         public JournalWindow(UiManager ui, GameController gc) : base(ui, gc, "Journal")
@@ -34,9 +40,16 @@ namespace Afterfall.Presentation.UI
                 gc.Settings.ShowObjective = e.newValue;
                 gc.Settings.Save();
             });
-            var scroll = Root.Put(new ScrollView(ScrollViewMode.Vertical));
-            scroll.style.flexGrow = 1;
+            var pages = Root.Put(UiKit.Div("journal-pages"));
+            var scroll = pages.Put(new ScrollView(ScrollViewMode.Vertical));
+            scroll.AddToClassList("journal-objectives");
             scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            var told = pages.Put(UiKit.Div("col", "journal-messages"));
+            told.Add(UiKit.Text("Messages", "subtitle"));
+            var log = told.Put(new ScrollView(ScrollViewMode.Vertical));
+            log.AddToClassList("grow");
+            log.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            _messages = log.contentContainer;
             string group = null;
             foreach (ObjectiveDefinition o in _journal.All)
             {
@@ -57,8 +70,26 @@ namespace Afterfall.Presentation.UI
             }
         }
 
+        /// <summary>Everything told in this game, the newest first.</summary>
+        private void ShowMessages()
+        {
+            MessageFeed feed = Ui.Feed;
+            if (_messagesShown == feed.LogVersion) return;
+            _messagesShown = feed.LogVersion;
+            _messages.Clear();
+            if (feed.Log.Count == 0) _messages.Add(UiKit.Text("Nothing yet.", "muted"));
+            for (int i = feed.Log.Count - 1; i >= 0; i--)
+            {
+                LoggedMessage m = feed.Log[i];
+                var row = _messages.Put(UiKit.Div("journal-message", "toast--" + m.Severity));
+                row.Add(UiKit.Text(m.When + (m.Count > 1 ? $"  ·  {m.Count} times" : ""), "journal-message-when"));
+                row.Add(UiKit.Text(Gc.Input.Hint(m.Text), "wrap"));
+            }
+        }
+
         public override void Refresh()
         {
+            ShowMessages();
             if (Time.unscaledTime < _next) return;
             _next = Time.unscaledTime + 0.5f;
             ObjectiveDefinition next = _journal.Next;

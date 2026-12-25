@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Afterfall.Core;
 using Afterfall.Domain.Events;
 using Afterfall.Persistence;
 using Afterfall.Services;
@@ -86,7 +87,7 @@ namespace Afterfall.Presentation.UI
             {
                 SaveHeader h = latest.Header;
                 string mode = h.Mode == "Survival" ? "" : h.Mode;
-                about.Add(UiKit.Text(Joined(Who(ui, h, run.Name), $"Day {h.Day}, {h.TimeOfDay}", h.Place, h.World, h.Difficulty, mode), "wrap"));
+                about.Add(UiKit.Text(Joined(Who(ui, h, run.Name), SimulationClock.Stamp(h.Day, h.TimeOfDay), h.Place, h.World, h.Difficulty, mode), "wrap"));
                 about.Add(UiKit.Text($"{Playtime(h.PlaytimeSeconds)} played · last on {latest.LastWriteUtc.ToLocalTime():g}", "muted"));
             }
             if (!legacy)
@@ -130,7 +131,7 @@ namespace Afterfall.Presentation.UI
             row.Add(UiKit.Text(label, "run-save-name"));
             string what = s.FromNewerVersion ? "Made by a newer version of the game: update to load it."
                 : !s.Readable ? "Damaged; its backup may still load."
-                : Joined($"day {s.Header.Day}, {s.Header.TimeOfDay}", s.Header.Place, string.IsNullOrEmpty(s.RunId) ? s.Header.Difficulty : "", Playtime(s.Header.PlaytimeSeconds), s.LastWriteUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture));
+                : Joined(SimulationClock.Stamp(s.Header.Day, s.Header.TimeOfDay), s.Header.Place, string.IsNullOrEmpty(s.RunId) ? s.Header.Difficulty : "", Playtime(s.Header.PlaytimeSeconds), s.LastWriteUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture));
             row.Add(UiKit.Text(what, "grow", "wrap", s.FromNewerVersion || !s.Readable ? "warn" : "muted"));
             if (!s.FromNewerVersion) row.Add(UiKit.Btn("Load", () => Load(ui, s.Slot), "btn--small", "btn--primary"));
             row.Add(UiKit.Btn("Delete", () => ui.Ask("Delete this save?", $"{label}{(s.Readable ? $", day {s.Header.Day}" : "")}: it cannot be brought back.", "Delete", () =>
@@ -202,7 +203,7 @@ namespace Afterfall.Presentation.UI
                 GameController.Death death = ui.Game != null ? ui.Game.LastDeath : null;
                 if (death == null || death == shown) return;
                 shown = death;
-                cause.text = $"Day {death.Day}, {death.TimeOfDay}. Cause of death: {death.Cause}.";
+                cause.text = $"{SimulationClock.Stamp(death.Day, death.TimeOfDay)}. Cause of death: {death.Cause}.";
                 if (death.EndsRun)
                 {
                     string lines = death.Epitaph == null ? "" : string.Join("\n", EpitaphLines(death.Epitaph)) + "\n\n";
@@ -220,7 +221,7 @@ namespace Afterfall.Presentation.UI
         private void Build(GameController gc)
         {
             var world = gc.Session.World;
-            Root.Add(UiKit.Text(MenuScreens.Joined($"Day {world.Clock.Day}, {world.Clock.FormatTime()}", world.PlaceName(), MenuScreens.Playtime(gc.Playtime) + " played"), "muted"));
+            Root.Add(UiKit.Text(MenuScreens.Joined(world.Clock.Stamp(), world.PlaceName(), MenuScreens.Playtime(gc.Playtime) + " played"), "muted"));
             Root.Add(UiKit.Btn("Resume", () => _ui.CloseWindow(), "btn--primary"));
             var name = Root.Put(new TextField("Run name") { value = world.RunName, maxLength = 40 });
             name.RegisterValueChangedCallback(e =>

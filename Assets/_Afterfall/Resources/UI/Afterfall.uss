@@ -64,14 +64,70 @@
     --unity-selection-color: rgba(200, 160, 70, 0.45);
 }
 .unity-base-field__label { color: rgb(220, 214, 196); }
-/* Drop-down fields (the creative browser's filters): the default theme draws a light grey box. */
+
+/* ---- controls: one look for every list, drop-down, check box and slider (the default theme draws them white and square).
+   The selectors are as exact as the theme's own, or its rules would win. ---- */
+
+/* Scroll bars: a thin groove with a rounded grip, no arrow buttons */
+.unity-scroller { background-color: rgba(0, 0, 0, 0); }
+.unity-scroller--vertical { width: 12px; margin-left: 4px; }
+.unity-scroller--horizontal { height: 12px; margin-top: 4px; }
+.unity-scroller .unity-scroller__low-button, .unity-scroller .unity-scroller__high-button { display: none; }
+.unity-scroller--vertical .unity-scroller__slider { width: 12px; min-width: 12px; margin: 0; }
+.unity-scroller--horizontal .unity-scroller__slider { height: 12px; min-height: 12px; margin: 0; }
+.unity-scroller--vertical .unity-base-slider__tracker {
+    left: 3px; right: 3px; top: 0; bottom: 0; width: auto; border-width: 0; border-radius: 3px; background-color: rgba(0, 0, 0, 0.4);
+}
+.unity-scroller--horizontal .unity-base-slider__tracker {
+    left: 0; right: 0; top: 3px; bottom: 3px; height: auto; border-width: 0; border-radius: 3px; background-color: rgba(0, 0, 0, 0.4);
+}
+.unity-scroller--vertical .unity-base-slider__dragger { left: 2px; width: 8px; min-height: 28px; border-width: 0; border-radius: 4px; background-color: rgb(110, 103, 82); }
+.unity-scroller--horizontal .unity-base-slider__dragger { top: 2px; height: 8px; min-width: 28px; border-width: 0; border-radius: 4px; background-color: rgb(110, 103, 82); }
+.unity-scroller .unity-base-slider__dragger:hover:enabled { background-color: rgb(196, 170, 108); }
+.unity-scroller .unity-base-slider__dragger:active:enabled { background-color: rgb(238, 205, 120); }
+
+/* Sliders: a dark groove that fills up to a round grip */
+.unity-base-slider--horizontal { min-height: 24px; }
+.unity-base-slider--horizontal .unity-base-slider__tracker { height: 6px; margin-top: -3px; border-width: 1px; border-color: rgb(74, 70, 56); border-radius: 3px; background-color: rgb(16, 17, 15); }
+.unity-base-slider--horizontal .unity-base-slider__tracker:hover:enabled { background-color: rgb(24, 25, 21); }
+.unity-base-slider--horizontal .unity-base-slider__fill { height: 6px; margin-top: -3px; border-radius: 3px; background-color: rgb(160, 130, 66); }
+.unity-base-slider--horizontal .unity-base-slider__dragger { width: 16px; height: 16px; margin-top: -8px; border-width: 1px; border-color: rgb(40, 36, 26); border-radius: 8px; background-color: rgb(226, 200, 132); }
+.unity-base-slider--horizontal .unity-base-slider__dragger:hover:enabled { border-color: rgb(255, 242, 200); background-color: rgb(250, 222, 150); }
+.unity-scroller--horizontal .unity-base-slider--horizontal { min-height: 12px; }
+
+/* Check boxes: a dark box, the tick in the colour of the titles */
+.unity-toggle .unity-toggle__checkmark {
+    width: 22px; height: 22px; border-width: 1px; border-radius: 4px;
+    border-color: rgb(120, 112, 86); background-color: rgb(24, 26, 23); -unity-background-image-tint-color: rgb(244, 214, 130);
+}
+.unity-toggle .unity-toggle__input:hover:enabled .unity-toggle__checkmark { border-color: rgb(220, 190, 110); background-color: rgb(40, 40, 33); }
+.unity-toggle .unity-toggle__input:checked .unity-toggle__checkmark { border-color: rgb(190, 160, 90); background-color: rgb(66, 56, 32); }
+.unity-toggle .unity-toggle__input:hover:checked:enabled .unity-toggle__checkmark { border-color: rgb(244, 214, 130); }
+.unity-toggle:focus:enabled .unity-toggle__input .unity-toggle__checkmark, .unity-toggle:focus:enabled .unity-toggle__input:checked .unity-toggle__checkmark { border-color: rgb(255, 242, 200); }
+
+/* Drop-down fields and the lists they open (these are added at the top of the panel) */
 .unity-base-popup-field__input, .unity-popup-field__input {
     background-color: rgb(30, 32, 28);
     border-color: rgb(120, 112, 86);
+    border-radius: 4px;
     color: rgb(236, 230, 214);
 }
+.unity-base-popup-field:hover:enabled .unity-base-popup-field__input { background-color: rgb(44, 45, 38); border-color: rgb(220, 190, 110); }
+.unity-base-popup-field:active:enabled .unity-base-popup-field__input { background-color: rgb(58, 54, 38); border-color: rgb(220, 190, 110); }
+.unity-base-popup-field:focus:enabled .unity-base-popup-field__input { border-color: rgb(255, 242, 200); }
 .unity-base-popup-field__text { color: rgb(236, 230, 214); }
 .unity-base-popup-field__arrow { -unity-background-image-tint-color: rgb(220, 214, 196); }
+.unity-base-dropdown__container-outer { border-color: rgb(150, 138, 100); border-radius: 5px; background-color: rgb(24, 26, 23); }
+.unity-base-dropdown__container-inner { background-color: rgb(24, 26, 23); border-radius: 5px; padding: 4px 2px; }
+.unity-base-dropdown__item { min-height: 28px; }
+.unity-base-dropdown__item:hover, .unity-base-dropdown__item:hover:enabled { background-color: rgb(98, 82, 44); }
+.unity-base-dropdown__item:focus { background-color: rgb(98, 82, 44); }
+.unity-base-dropdown__label { font-size: 16px; color: rgb(232, 226, 210); }
+.unity-base-dropdown__item:hover:enabled .unity-base-dropdown__item-content .unity-base-dropdown__label { color: rgb(255, 246, 220); }
+.unity-base-dropdown__checkmark { width: 14px; height: 14px; min-width: 14px; min-height: 14px; margin: 7px 6px; -unity-background-image-tint-color: rgb(244, 214, 130); }
+.unity-base-dropdown__item:hover:enabled .unity-base-dropdown__item-content .unity-base-dropdown__checkmark { -unity-background-image-tint-color: rgb(255, 246, 220); }
+.unity-base-dropdown__separator { background-color: rgba(150, 138, 100, 0.5); }
+
 .btn--disabled { opacity: 0.45; }
 .btn--selected { border-color: rgb(250, 210, 110); background-color: rgb(92, 80, 48); }
 .menu-btn { width: 340px; height: 52px; font-size: 22px; }
@@ -137,14 +193,20 @@
 
 /* Recipe rows: output icon, name, status tag */
 .recipe-row { flex-direction: row; align-items: center; padding: 2px 8px 2px 4px; min-height: 38px; }
-.recipe-list { background-color: rgba(0, 0, 0, 0.18); border-radius: 4px; margin-top: 4px; }
+.crafting > .recipe-list { background-color: rgba(0, 0, 0, 0.18); border-radius: 4px; margin-top: 4px; flex-grow: 1; flex-shrink: 1; flex-basis: 260px; min-height: 92px; }
+.help-columns { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; align-items: stretch; margin-bottom: 8px; }
+.help-keys { flex-grow: 0; flex-shrink: 1; flex-basis: 60%; margin-right: 16px; }
+.help-guide { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.crafting { min-height: 0; }
+.crafting > * { flex-shrink: 0; }
+.crafting > .recipe-chosen { flex-grow: 0; flex-shrink: 1; min-height: 96px; }
 .recipe-holder { justify-content: center; }
 /* The row itself shows which recipe is picked. */
 .recipe-list .unity-collection-view__item--selected { background-color: rgba(0, 0, 0, 0); }
 .recipe-tab { margin-right: 4px; margin-bottom: 3px; }
-.recipe-name { flex-grow: 1; margin-left: 8px; font-size: 15px; -unity-text-align: middle-left; }
+.recipe-name { flex-grow: 1; flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: 8px; font-size: 15px; -unity-text-align: middle-left; }
 .recipe-title { font-size: 15px; -unity-font-style: bold; -unity-text-align: middle-left; }
-.recipe-tag { font-size: 12px; color: rgb(170, 164, 148); -unity-text-align: middle-right; margin-left: 6px; }
+.recipe-tag { flex-shrink: 0; font-size: 12px; color: rgb(170, 164, 148); -unity-text-align: middle-right; margin-left: 6px; }
 .recipe-tag.good { color: rgb(130, 210, 120); }
 .recipe-tag.warn { color: rgb(240, 170, 80); }
 .recipe-tag.bad { color: rgb(235, 95, 80); }
@@ -166,18 +228,40 @@
 
 /* HUD */
 .hud-vitals { position: absolute; left: 18px; bottom: 18px; width: 300px; }
+/* Under a wide window: the bars alone, side by side (HudView.Layout) */
+.hud-vitals--row { flex-direction: row; padding: 5px 4px; }
+.hud-vitals--row > .bar { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0 3px; }
+.hud-vitals--row > .bar > .bar-label { font-size: 12px; left: 5px; right: 0; }
 .hud-clock { position: absolute; right: 18px; top: 14px; font-size: 20px; -unity-font-style: bold; color: rgb(240, 225, 180); text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9); }
 .hud-hotbar { position: absolute; bottom: 14px; left: 0; right: 0; flex-direction: row; justify-content: center; }
+/* What can be done here: right of the crosshair, clear of the survivor, a line for each key. */
 .hud-prompt {
-    position: absolute; left: 30%; right: 30%; top: 58%;
-    -unity-text-align: middle-center; font-size: 18px; white-space: normal;
-    background-color: rgba(0, 0, 0, 0.55); border-radius: 6px; padding: 6px;
+    position: absolute; left: 53%; top: 53%; max-width: 420px;
+    align-items: flex-start; background-color: rgba(10, 11, 10, 0.62); border-radius: 6px; padding: 6px 12px 6px 8px;
 }
+.prompt-line { flex-direction: row; align-items: center; flex-wrap: wrap; margin: 2px 0; }
+.prompt-key {
+    min-width: 26px; margin-right: 8px; padding: 1px 7px; -unity-text-align: middle-center; -unity-font-style: bold; font-size: 15px;
+    color: rgb(28, 26, 20); background-color: rgb(232, 206, 140); border-radius: 4px; border-bottom-width: 2px; border-bottom-color: rgb(150, 124, 70);
+}
+.prompt-text { font-size: 17px; color: rgb(246, 240, 224); white-space: normal; flex-shrink: 1; margin: 0; padding: 0; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9); }
+.prompt-title { -unity-font-style: bold; color: rgb(240, 214, 150); }
+.prompt-note { font-size: 14px; color: rgb(200, 194, 176); }
+.prompt-track { width: 220px; height: 6px; margin: 3px 0 2px 0; border-radius: 3px; background-color: rgba(0, 0, 0, 0.6); }
+.prompt-fill { height: 100%; border-radius: 3px; background-color: rgb(226, 178, 84); }
+.hud-prompt--row {
+    left: 18%; right: 18%; top: auto; bottom: 78px; max-width: none; padding: 3px 8px;
+    flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center;
+}
+.hud-prompt--row > .prompt-line { margin: 2px 8px; }
+.hud-prompt--row .prompt-text { font-size: 14px; }
+.hud-prompt--row .prompt-key { font-size: 13px; margin-right: 6px; }
 .hud-caption {
     position: absolute; left: 25%; right: 25%; bottom: 96px;
     -unity-text-align: middle-center; font-size: 17px; white-space: normal;
     background-color: rgba(0, 0, 0, 0.7); color: rgb(255, 250, 230); border-radius: 4px; padding: 4px 8px;
 }
+.hud-caption--up { bottom: 178px; }
 .hud-crosshair { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin-left: -3px; margin-top: -3px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.8); }
 .hud-mode { position: absolute; left: 25%; right: 25%; top: 10px; -unity-text-align: upper-center; font-size: 17px; background-color: rgba(0, 0, 0, 0.5); border-radius: 6px; padding: 4px 10px; color: rgb(240, 210, 130); text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9); }
 .hud-equipped { font-size: 14px; color: rgb(220, 214, 196); margin-top: 4px; }
@@ -192,6 +276,13 @@
 .journal-mark { width: 14px; height: 14px; margin-top: 4px; margin-right: 10px; flex-shrink: 0; border-width: 2px; border-color: rgb(150, 142, 116); border-radius: 3px; }
 .journal-mark--done { background-color: rgb(130, 200, 115); border-color: rgb(130, 200, 115); }
 .journal-text { font-size: 16px; }
+.journal-pages { flex-direction: row; flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.journal-objectives { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.journal-messages { width: 34%; flex-shrink: 0; margin-left: 14px; padding-left: 14px; border-left-width: 1px; border-left-color: rgba(120, 110, 84, 0.45); }
+.journal-messages > .grow { flex-basis: 0; }
+.journal-message { border-left-width: 3px; padding: 2px 8px 3px 8px; margin-bottom: 5px; font-size: 15px; }
+.journal-message.toast--Danger { background-color: rgba(60, 16, 14, 0.5); }
+.journal-message-when { font-size: 12px; color: rgb(160, 156, 145); }
 .hud-hand > .hud-equipped { margin-top: 0; margin-left: 6px; }
 .hud-craft { position: absolute; right: 18px; bottom: 300px; width: 280px; }
 .hud-placement { position: absolute; left: 50%; bottom: 100px; width: 520px; margin-left: -260px; }
@@ -208,17 +299,48 @@
 
 .toasts { position: absolute; right: 18px; top: 52px; width: 440px; align-items: flex-end; }
 .toasts--beside-panel { right: 410px; }
+/* In the row under a wide window, one line each; or, where there is no row, over its lower edge (UiManager.Messages) */
+.toasts--row .toast, .toasts--over .toast { padding: 4px 10px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toasts--over .toast { white-space: normal; }
 .toast {
     background-color: rgba(20, 22, 20, 0.92); border-radius: 5px; padding: 6px 10px; margin-bottom: 4px;
     border-left-width: 4px; border-left-color: rgb(160, 160, 150); white-space: normal; font-size: 15px;
 }
+.toast--Info { border-left-color: rgb(160, 160, 150); }
 .toast--Success { border-left-color: rgb(110, 200, 100); }
 .toast--Warning { border-left-color: rgb(240, 170, 60); }
 .toast--Danger { border-left-color: rgb(235, 80, 70); background-color: rgba(60, 16, 14, 0.94); }
 
 /* Main menu */
-.menu-bg { background-color: rgb(14, 15, 13); align-items: center; justify-content: center; }
+.menu-bg {
+    background-color: rgb(14, 15, 13); align-items: center; justify-content: center;
+    transition-property: background-color; transition-duration: 1.8s; transition-timing-function: ease-in-out;
+}
+/* The view of the world is ready behind the menu: the dark page fades away from it. */
+.menu-bg--alive { background-color: rgba(14, 15, 13, 0); }
+.menu-bg--behind > .menu-home { visibility: hidden; }
+.menu-shade { display: none; }
+.menu-bg--side > .menu-shade { display: flex; }
+.menu-bg--side.menu-bg--page > .menu-shade { background-color: rgba(8, 9, 10, 0.5); }
+.menu-home { align-items: center; }
+.menu-footer { margin-top: 30px; }
+.menu-bg--side { align-items: flex-start; }
+.menu-bg--side.menu-bg--page { align-items: center; }
+.menu-bg--side > .menu-home { align-items: flex-start; margin-left: 6.5%; }
+.menu-bg--side > .menu-home > .muted { margin-left: 18px; }
+.menu-bg--side > .menu-home > .menu-btn {
+    background-color: rgba(0, 0, 0, 0); border-width: 0 0 0 3px; border-color: rgba(230, 190, 100, 0); border-radius: 0;
+    margin: 2px 0; padding: 6px 15px; height: 46px; font-size: 24px; color: rgb(226, 220, 204); -unity-text-align: middle-left;
+    transition-property: background-color, border-color, padding-left; transition-duration: 0.14s;
+}
+.menu-bg--side > .menu-home > .menu-btn:hover, .menu-bg--side > .menu-home > .menu-btn:focus {
+    background-color: rgba(120, 98, 52, 0.34); border-color: rgb(236, 198, 110); color: rgb(255, 246, 222); padding-left: 22px;
+}
+.menu-bg--side > .menu-home > .menu-btn:active { background-color: rgba(150, 118, 56, 0.55); }
+.menu-bg--side > .menu-home > .btn--primary { color: rgb(244, 208, 122); -unity-font-style: bold; }
 .logo { font-size: 72px; -unity-font-style: bold; color: rgb(232, 196, 110); letter-spacing: 12px; }
+.menu-bg--side .logo { font-size: 84px; margin-left: 14px; letter-spacing: 14px; text-shadow: 0 3px 14px rgba(0, 0, 0, 0.75); }
+.menu-bg--side .tagline { font-size: 21px; margin-left: 18px; margin-bottom: 38px; color: rgb(206, 198, 176); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9); }
 .tagline { font-size: 20px; color: rgb(170, 162, 140); margin-bottom: 30px; }
 
 .list-item { flex-direction: row; align-items: center; padding: 4px 6px; border-bottom-width: 1px; border-bottom-color: rgba(90, 86, 72, 0.45); }
@@ -239,6 +361,7 @@
 .runs { width: 960px; max-height: 860px; }
 .runs-window .runs { width: auto; max-height: none; flex-grow: 1; background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .runs-list { flex-shrink: 1; }
+.inventory-rest { flex-grow: 1; flex-shrink: 1; min-height: 0; }
 .run { padding: 8px 10px; margin-bottom: 8px; background-color: rgba(0, 0, 0, 0.28); border-width: 1px; border-color: rgba(120, 110, 84, 0.45); border-radius: 6px; }
 .run-about { flex-shrink: 1; flex-basis: 0; margin-right: 10px; }
 .run-about > .subtitle { margin-top: 0; margin-bottom: 0; }
@@ -256,6 +379,8 @@
 .death { background-color: rgba(30, 0, 0, 0.7); align-items: center; justify-content: center; }
 .death-title { font-size: 64px; -unity-font-style: bold; color: rgb(220, 70, 60); }
 .loading { background-color: rgb(12, 13, 12); align-items: center; justify-content: center; }
+.curtain { background-color: rgb(12, 13, 12); }
+.loading-tip { position: absolute; left: 10%; right: 10%; bottom: 11%; font-size: 19px; white-space: normal; -unity-text-align: middle-center; color: rgb(196, 186, 160); }
 
 .tooltip {
     position: absolute; max-width: 360px; white-space: normal; font-size: 14px;
@@ -284,9 +409,19 @@
 .map-window { left: 2%; right: 2%; top: 3%; bottom: 4%; padding: 8px; }
 .map-viewport { overflow: hidden; background-color: rgb(46, 48, 44); border-radius: 6px; border-width: 1px; border-color: rgba(170, 155, 110, 0.6); }
 .map-layer { position: absolute; left: 0; top: 0; -unity-background-scale-mode: stretch-to-fill; }
-.map-side { width: 360px; margin-right: 10px; }
-.map-markers { max-height: 220px; }
+.map-side { width: 380px; flex-shrink: 0; margin-right: 10px; }
+.map-side > .row { flex-shrink: 0; }
+/* The scrolling part under the head: nothing in it gives up its height */
+.map-rest { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-top: 4px; border-top-width: 1px; border-top-color: rgba(120, 110, 84, 0.45); }
+.map-rest > * > * > * { flex-shrink: 0; }
+.map-credit { margin-top: 6px; }
+.map-credit-text { font-size: 11px; color: rgb(150, 146, 134); white-space: normal; flex-shrink: 1; flex-grow: 1; }
 .map-legend { margin-top: 8px; }
+.map-keys { flex-direction: row; flex-wrap: wrap; margin-top: 2px; margin-bottom: 4px; }
+.map-key { flex-direction: row; align-items: center; width: 50%; margin-bottom: 3px; }
+.map-key-patch { width: 18px; height: 13px; flex-shrink: 0; margin-right: 8px; border-width: 1px; border-color: rgba(0, 0, 0, 0.7); border-radius: 2px; }
+.map-key-patch--line { height: 4px; border-width: 0; }
+.map-key-text { font-size: 14px; color: rgb(206, 200, 184); }
 .map-sym { position: absolute; width: 0; height: 0; overflow: visible; }
 .map-sym-icon { position: absolute; -unity-background-scale-mode: scale-to-fit; }
 .map-sym-label {
@@ -296,7 +431,7 @@
 .map-sym-label--town { font-size: 16px; }
 
 /* Minimap (HUD, bottom right) */
-.minimap { position: absolute; right: 18px; bottom: 18px; width: 220px; height: 268px; }
+.minimap { position: absolute; right: 18px; bottom: 18px; width: 220px; height: 276px; }
 .minimap-disc {
     position: absolute; left: 0; top: 0; width: 220px; height: 220px; overflow: hidden;
     border-radius: 110px; border-width: 3px; border-color: rgba(30, 28, 22, 0.95);
@@ -322,7 +457,7 @@
 
 /* Vehicle status line above the hotbar */
 .hud-vehicle {
-    position: absolute; left: 20%; right: 20%; bottom: 132px; -unity-text-align: middle-center; font-size: 16px;
+    position: absolute; left: 20%; right: 20%; bottom: 142px; -unity-text-align: middle-center; font-size: 16px;
     background-color: rgba(18, 20, 18, 0.82); border-radius: 5px; padding: 4px 10px; color: rgb(236, 228, 204);
 }
 

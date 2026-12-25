@@ -1,0 +1,71 @@
+using System.Collections.Generic;
+using Afterfall.Core;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Afterfall.Presentation.UI
+{
+    /// <summary>What can be done here: a short line for each key, right of the crosshair and clear of the survivor.</summary>
+    public sealed partial class HudView
+    {
+        /// <summary>With this many keys (at the wheel) they stand in a row above the quick slots.</summary>
+        private const int RowOfKeys = 5;
+
+        private sealed class PromptRow
+        {
+            public VisualElement Root, Track, Fill;
+            public Label Key, Text;
+        }
+
+        private VisualElement _prompt;
+        private readonly List<PromptRow> _promptRows = new List<PromptRow>();
+        private readonly List<PromptLine> _promptLines = new List<PromptLine>();
+        private string _promptShown = "";
+
+        private void BuildPrompt()
+        {
+            _prompt = Root.Put(UiKit.Div("hud-prompt"));
+            _prompt.pickingMode = PickingMode.Ignore;
+            UiKit.Show(_prompt, false);
+        }
+
+        private void RefreshPrompt(string prompt)
+        {
+            prompt = _gc.Input.Hint(prompt) ?? "";
+            if (prompt == _promptShown) return;
+            _promptShown = prompt;
+            PromptText.Split(prompt, _promptLines);
+            int keys = 0;
+            for (int i = 0; i < _promptLines.Count; i++)
+            {
+                if (i == _promptRows.Count) _promptRows.Add(NewRow());
+                PromptRow row = _promptRows[i];
+                PromptLine line = _promptLines[i];
+                bool action = line.Kind == PromptKind.Action;
+                if (action) keys++;
+                row.Key.text = line.Key;
+                UiKit.Show(row.Key, action);
+                row.Text.text = line.Text;
+                UiKit.SetClass(row.Text, "prompt-title", line.Kind == PromptKind.Title);
+                UiKit.SetClass(row.Text, "prompt-note", line.Kind == PromptKind.Note);
+                UiKit.Show(row.Track, line.Progress >= 0f);
+                if (line.Progress >= 0f) row.Fill.style.width = Length.Percent(line.Progress * 100f);
+                UiKit.Show(row.Root, true);
+            }
+            for (int i = _promptLines.Count; i < _promptRows.Count; i++) UiKit.Show(_promptRows[i].Root, false);
+            UiKit.SetClass(_prompt, "hud-prompt--row", keys >= RowOfKeys);
+            UiKit.SetClass(_caption, "hud-caption--up", keys >= RowOfKeys);
+            UiKit.Show(_prompt, _promptLines.Count > 0);
+        }
+
+        private PromptRow NewRow()
+        {
+            var row = new PromptRow { Root = _prompt.Put(UiKit.Div("prompt-line")) };
+            row.Key = row.Root.Put(UiKit.Text("", "prompt-key"));
+            row.Text = row.Root.Put(UiKit.Text("", "prompt-text"));
+            row.Track = row.Root.Put(UiKit.Div("prompt-track"));
+            row.Fill = row.Track.Put(UiKit.Div("prompt-fill"));
+            return row;
+        }
+    }
+}

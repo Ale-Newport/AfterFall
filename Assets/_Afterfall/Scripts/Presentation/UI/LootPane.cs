@@ -115,7 +115,7 @@ namespace Afterfall.Presentation.UI
         public void Refresh()
         {
             float carried = _gc.Session.CarriedWeight;
-            _weight.text = $"Backpack {carried:0.0} / {_gc.Session.CarryMax:0} kg{(carried > _gc.Session.CarryComfort ? ": too heavy to move at full speed" : $" (comfortable up to {_gc.Session.CarryComfort:0} kg)")}";
+            _weight.text = $"Carrying {carried:0.0} / {_gc.Session.CarryMax:0} kg{(carried > _gc.Session.CarryComfort ? ": too heavy to move at full speed" : $" (comfortable up to {_gc.Session.CarryComfort:0} kg)")}";
             UiKit.SetTone(_weight, carried > _gc.Session.CarryComfort ? "warn" : null);
         }
 

@@ -18,7 +18,7 @@ namespace Afterfall.Presentation.UI
         private int _iconVersion;
         private readonly GameController _gc;
         private readonly Bar _health, _stamina, _hunger, _thirst, _warmth;
-        private readonly Label _carry, _equipped, _clock, _prompt, _mode, _warnings, _craftLabel, _placeTitle, _placeReasons, _caption, _vehicle;
+        private readonly Label _carry, _equipped, _clock, _mode, _warnings, _craftLabel, _placeTitle, _placeReasons, _caption, _vehicle;
         private readonly Bar _craftBar;
         private readonly VisualElement _crosshair, _craftPanel, _placePanel, _vitals, _hotbarRow, _equippedIcon, _craftIcon, _placeCost;
         private readonly ItemSlot[] _hotbar = new ItemSlot[PlayerState.HotbarSize];
@@ -56,7 +56,7 @@ namespace Afterfall.Presentation.UI
             Root.Add(Waypoint.Root);
             Minimap = new Minimap(gc);
             Root.Add(Minimap.Root);
-            _prompt = Root.Put(UiKit.Text("", "hud-prompt"));
+            BuildPrompt();
             _caption = Root.Put(UiKit.Text("", "hud-caption"));
             _vehicle = Root.Put(UiKit.Text("", "hud-vehicle"));
 
@@ -146,9 +146,7 @@ namespace Afterfall.Presentation.UI
                 _hotbar[i].SetActive(i == p.SelectedHotbar);
             }
 
-            string prompt = windows || v.IsDead ? null : _gc.CurrentPrompt;
-            _prompt.text = _gc.Input.Hint(prompt) ?? "";
-            UiKit.Show(_prompt, !string.IsNullOrEmpty(prompt));
+            RefreshPrompt(windows || v.IsDead ? null : _gc.CurrentPrompt);
 
             if (_gc.Player.Flight.Active) _mode.text = $"FREE FLIGHT · {_gc.Player.Flight.CurrentSpeed:0} m/s (cruise {_gc.Player.Flight.Speed:0}) · {_gc.Input.Hint(_gc.Input.UsingPad ? PadFlight : KeyFlight)}";
             else if (_gc.Build.IsPlacing) _mode.text = (tactical ? "STRATEGIC VIEW · " : "") + "BUILD MODE";
@@ -249,6 +247,7 @@ namespace Afterfall.Presentation.UI
             string trend = p.FeltTemperatureC < sc.ComfortTemperatureC ? " cooling" : v.Warmth < 99.5f ? " warming" : "";
             _warmth.Set(v.Warmth / 100f, $"Warmth {v.Warmth:0}%{(v.Warmth <= 0f ? " FREEZING" : cold ? " COLD" : "")} · {p.FeltTemperatureC:0} °C{trend}");
             _warmth.SetColor(cold ? ColdColor : WarmColor);
+            if (_row) RowReadouts(v);
             float carried = _gc.Session.CarriedWeight;
             _carry.text = $"Carrying {carried:0.0} / {_gc.Session.CarryMax:0} kg{(carried > _gc.Session.CarryComfort ? "  (encumbered)" : "")}";
             UiKit.SetClass(_carry, "warn", carried > _gc.Session.CarryComfort);

@@ -60,11 +60,28 @@ namespace Afterfall.Core
         /// <summary>Game hours since the game began (dates items: food spoils by it).</summary>
         public double GameHours => ElapsedSeconds / SecondsPerGameHour;
 
-        public string FormatTime()
+        public string FormatTime() => $"Day {Day}  {FormatHour()}";
+
+        /// <summary>The time without the day ("07:20").</summary>
+        public string FormatHour()
         {
             int totalMinutes = (int)(TimeOfDay01 * 24 * 60);
-            return $"Day {Day}  {totalMinutes / 60:00}:{totalMinutes % 60:00}";
+            return $"{totalMinutes / 60:00}:{totalMinutes % 60:00}";
         }
+
+        /// <summary>
+        /// A day and a time in one line ("Day 1, 07:20"). Saves and deaths keep the time as <see cref="FormatTime"/> writes
+        /// it, with its day; the day is not told twice.
+        /// </summary>
+        public static string Stamp(int day, string time)
+        {
+            string hour = time ?? "";
+            if (hour.StartsWith("Day ", StringComparison.Ordinal)) hour = hour.Substring(hour.LastIndexOf(' ') + 1);
+            return hour.IndexOf(':') < 0 ? $"Day {day}" : $"Day {day}, {hour}";
+        }
+
+        /// <summary>The day and the time now ("Day 1, 07:20").</summary>
+        public string Stamp() => $"Day {Day}, {FormatHour()}";
 
         public void Advance(double seconds)
         {

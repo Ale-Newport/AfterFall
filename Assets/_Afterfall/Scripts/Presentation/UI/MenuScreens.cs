@@ -15,14 +15,14 @@ namespace Afterfall.Presentation.UI
         public static VisualElement MainMenu(UiManager ui)
         {
             var root = UiKit.Div("layer", "menu-bg");
+            root.Add(ui.MenuShade());
             root.Add(Home(ui));
             return root;
         }
 
         private static VisualElement Home(UiManager ui)
         {
-            var col = UiKit.Div("col");
-            col.style.alignItems = Align.Center;
+            var col = UiKit.Div("col", "menu-home");
             col.Add(UiKit.Text("AFTERFALL", "logo"));
             col.Add(UiKit.Text("From Survival to Civilization", "tagline"));
             AddContinue(col, ui);
@@ -32,7 +32,7 @@ namespace Afterfall.Presentation.UI
             col.Add(UiKit.Btn("Controls", () => ui.OpenHelp(), "menu-btn"));
             col.Add(UiKit.Btn("Quit", () => ui.App.Quit(), "menu-btn"));
             var footer = col.Put(UiKit.Text($"Prototype {Afterfall.Persistence.SaveSerializer.GameVersion} · Unity {Application.unityVersion}", "muted"));
-            footer.style.marginTop = 30;
+            footer.AddToClassList("menu-footer");
             return col;
         }
 
@@ -126,13 +126,13 @@ namespace Afterfall.Presentation.UI
             var adaptive = _body.Put(new Toggle("Adapt 3D resolution under GPU load (High)") { value = s.AdaptiveScale });
             adaptive.RegisterValueChangedCallback(e => { s.AdaptiveScale = e.newValue; Apply(); });
 #endif
-            var sens = _body.Put(new Slider("Mouse sensitivity", 0.1f, 4f) { value = s.MouseSensitivity });
+            var sens = _body.Put(new Slider("Mouse sensitivity", 0.1f, 4f) { fill = true, value = s.MouseSensitivity });
             sens.RegisterValueChangedCallback(e => { s.MouseSensitivity = e.newValue; Apply(); });
-            var fov = _body.Put(new Slider("Field of view", 40f, 80f) { value = s.FieldOfView });
+            var fov = _body.Put(new Slider("Field of view", 40f, 80f) { fill = true, value = s.FieldOfView });
             fov.RegisterValueChangedCallback(e => { s.FieldOfView = e.newValue; Apply(); });
-            var scale = _body.Put(new Slider("Interface scale", 0.7f, 1.6f) { value = s.UiScale });
+            var scale = _body.Put(new Slider("Interface scale", 0.7f, 1.6f) { fill = true, value = s.UiScale });
             scale.RegisterValueChangedCallback(e => { s.UiScale = e.newValue; Apply(); });
-            var volume = _body.Put(new Slider("Master volume", 0f, 1f) { value = s.MasterVolume });
+            var volume = _body.Put(new Slider("Master volume", 0f, 1f) { fill = true, value = s.MasterVolume });
             volume.RegisterValueChangedCallback(e => { s.MasterVolume = e.newValue; Apply(); });
             var captions = _body.Put(new Toggle("Sound captions (subtitles for important sounds)") { value = s.Captions });
             captions.RegisterValueChangedCallback(e => { s.Captions = e.newValue; Apply(); });
@@ -177,20 +177,14 @@ namespace Afterfall.Presentation.UI
             Root = UiKit.Div("window", "window-center");
             Root.Add(UiKit.Text("Controls", "title"));
             var cols = Root.Put(UiKit.Div("row"));
-            cols.style.alignItems = Align.FlexStart;
+            cols.AddToClassList("help-columns");
             // The keys as bound now (rebinding shows here at once), with how to use them.
             var keys = cols.Put(new ScrollView(ScrollViewMode.Vertical));
-            keys.style.width = 860;
-            keys.style.flexShrink = 0;
-            keys.style.height = 600;
-            keys.style.marginRight = 16;
+            keys.AddToClassList("help-keys");
             keys.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             keys.Add(ControlsReference.Build(ui.App.Input));
             var guideBox = cols.Put(new ScrollView(ScrollViewMode.Vertical));
-            guideBox.style.flexGrow = 1;
-            guideBox.style.flexShrink = 1;
-            guideBox.style.minWidth = 0;
-            guideBox.style.height = 600;
+            guideBox.AddToClassList("help-guide");
             guideBox.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             Label guide = guideBox.Put(UiKit.Text(ui.App.Input.Hint(HelpGuide.Text(ui.Game?.Session)), "wrap"));
             guide.style.whiteSpace = WhiteSpace.Normal;

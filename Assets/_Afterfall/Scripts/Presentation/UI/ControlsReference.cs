@@ -159,15 +159,15 @@ namespace Afterfall.Presentation.UI
                 {
                     var line = root.Put(UiKit.Div("row"));
                     Label f = line.Put(UiKit.Text(r.Function + (r.NeedsTools ? " ●" : ""), "muted"));
-                    f.style.width = 230;
+                    f.style.width = Length.Percent(27);
                     f.style.flexShrink = 0;
                     Label k = line.Put(UiKit.Text(r.Keys, "controls-key"));
-                    k.style.width = 180;
+                    k.style.width = Length.Percent(21);
                     k.style.flexShrink = 0;
                     k.style.whiteSpace = WhiteSpace.Normal;
                     k.style.unityFontStyleAndWeight = UnityEngine.FontStyle.Bold;
                     Label p = line.Put(UiKit.Text(r.Pad ?? "", "wrap"));
-                    p.style.width = 170;
+                    p.style.width = Length.Percent(20);
                     p.style.flexShrink = 0;
                     p.style.whiteSpace = WhiteSpace.Normal;
                     p.style.unityFontStyleAndWeight = UnityEngine.FontStyle.Bold;
