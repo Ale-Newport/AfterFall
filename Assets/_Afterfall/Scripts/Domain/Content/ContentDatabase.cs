@@ -62,6 +62,13 @@ namespace Afterfall.Domain.Content
         public FluidDefinition Fluid(string id) => id != null && Fluids.TryGetValue(id, out FluidDefinition f) ? f : null;
         public void AddFluid(FluidDefinition f) => AddUnique(Fluids, f.Id, f, "fluid");
 
+        /// <summary>What a new survivor can have been, and be like (<c>occupations.json</c>, <c>traits.json</c>), in file order.</summary>
+        public Dictionary<string, OccupationDefinition> Occupations { get; } = new Dictionary<string, OccupationDefinition>(StringComparer.Ordinal);
+        public Dictionary<string, TraitDefinition> Traits { get; } = new Dictionary<string, TraitDefinition>(StringComparer.Ordinal);
+        public OccupationDefinition Occupation(string id) => id != null && Occupations.TryGetValue(id, out OccupationDefinition o) ? o : null;
+        public void AddOccupation(OccupationDefinition o) => AddUnique(Occupations, o.Id, o, "occupation");
+        public void AddTrait(TraitDefinition t) => AddUnique(Traits, t.Id, t, "trait");
+
         public RecipeDefinition Recipe(string id) => id != null && Recipes.TryGetValue(id, out RecipeDefinition r) ? r : null;
         public BuildingDefinition Building(string id) => id != null && Buildings.TryGetValue(id, out BuildingDefinition b) ? b : null;
         public ResourceNodeDefinition Node(string id) => id != null && ResourceNodes.TryGetValue(id, out ResourceNodeDefinition n) ? n : null;
@@ -106,6 +113,7 @@ namespace Afterfall.Domain.Content
         public static List<string> Validate(ContentDatabase db)
         {
             var errors = new List<string>();
+            CharacterRules.Validate(db.Occupations, db.Traits, db.Items.Contains, db.Techs, errors);
             var stations = new HashSet<string>(StringComparer.Ordinal);
             foreach (BuildingDefinition b in db.Buildings.Values)
             {

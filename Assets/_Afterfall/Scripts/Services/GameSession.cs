@@ -84,7 +84,7 @@ namespace Afterfall.Services
                 // Clothing and armour take part of the harm (WearRules.Protection).
                 // What gets through may leave a wound (WoundRules.FromAttack).
                 if (Vehicles.AbsorbAttack(dmg)) return;
-                float hurt = dmg * (1f - WearRules.Protection(Player.Worn, Content.Items));
+                float hurt = dmg * (1f - WearRules.Protection(Player.Worn, Content.Items)) * Modifier(Mod.DamageTaken);
                 DamagePlayer(hurt, "the infected");
                 WoundFromAttack(hurt);
             };
@@ -215,7 +215,7 @@ namespace Afterfall.Services
             if (Player.Vitals.IsDead || !activity.Moving || Now - _lastMoveNoiseAt < 0.3) return;
             _lastMoveNoiseAt = Now;
             float radius = activity.Crouching ? 0f : activity.Sprinting ? 13f : activity.Walking ? WalkNoiseRadius : RunNoiseRadius;
-            if (radius > 0f) Zombies.Noise.Emit(position, radius, Now, "footsteps");
+            if (radius > 0f) Zombies.Noise.Emit(position, radius * Modifier(Mod.StepNoise), Now, "footsteps");
         }
 
         /// <summary>How far footsteps are heard (m): running, and walking (Left Alt).</summary>
@@ -226,7 +226,7 @@ namespace Afterfall.Services
         public float CarriedWeight => Player.Inventory.TotalWeight;
         /// <summary>Walking speed: slower with too much carried, and with a broken leg (less once it is splinted).</summary>
         public float SpeedMultiplier => Modifier(Mod.MoveSpeed) *
-            SurvivalRules.EncumbranceSpeedFactor(CarriedWeight, PlayerState.CarryComfortKg, PlayerState.CarryMaxKg) * WoundRules.SpeedFactor(Player.Vitals);
+            SurvivalRules.EncumbranceSpeedFactor(CarriedWeight, CarryComfort, CarryMax) * WoundRules.SpeedFactor(Player.Vitals);
 
         public bool CanSprint => !Player.Vitals.IsDead && Player.Vitals.Stamina > 1f;
 
@@ -290,7 +290,8 @@ namespace Afterfall.Services
                 return OpResult.Fail("not_usable", $"{def.Name} cannot be used directly.");
             }
             if (Player.Inventory.TakeFromSlot(slot, 1).IsEmpty) return OpResult.Fail("reserved", "Item is reserved.");
-            SurvivalRules.Apply(Player.Vitals, def.Consumable);
+            if (WoundRules.IsFirstAid(def)) ApplyTreatment(def.Consumable);
+            else SurvivalRules.Apply(Player.Vitals, def.Consumable);
             if (!string.IsNullOrEmpty(def.Consumable.Returns))
                 GiveToPlayerOrDrop(new ItemAmount(def.Consumable.Returns, 1), "Dropped items");
             Events.Publish(new Notification($"Used {def.Name}.", Severity.Info));
@@ -334,6 +335,7 @@ namespace Afterfall.Services
         {
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
             OpResult r = SalvageRules.BreakDown(Player.Inventory, slot, Content.Items);
+            if (r.Ok) Practise(SkillIds.Crafting, 1.5f);
             if (r.Ok) Events.Publish(new Notification(r.Message, Severity.Info));
             return r;
         }
@@ -424,9 +426,10 @@ namespace Afterfall.Services
             OpResult r = HarvestRules.Harvest(World, Content, node, tool, Player.Inventory, Rng, got);
             if (!r.Ok) return r;
             SurvivalRules.TrySpendStamina(Player.Vitals, staminaCost);
-            Player.NextActionTime = Now + HarvestRules.ActionSeconds(def, tool);
+            Player.NextActionTime = Now + HarvestRules.ActionSeconds(def, tool) / Math.Max(0.1f, Modifier(Mod.HarvestSpeed));
             if (tool != null) WearEquipped(tool.Tool.WearPerUse);
             EmitNoise(node.Position, def.NoiseRadius, "harvest");
+            Gathered(node, tool, got);
             var parts = new List<string>();
             foreach (ItemAmount a in got)
             {
@@ -562,14 +565,14 @@ namespace Afterfall.Services
                 foreach (ItemAmount a in r.Inputs) stacks.AddRange(SplitStacks(a));
             }
             p.Crafting.Jobs.Clear();
-            p.Reading = null;
+            ReadingRules.Stop(p);
             p.Inventory.ClearAll();
             EntityId dropId = EntityId.None;
             if (stacks.Count > 0) dropId = Construction.CreateDrop(stacks, p.Position, "Your belongings", true).Id;
             p.Deaths++;
             World.Metrics.Deaths++;
             Events.Publish(new PlayerDied(p.Position, cause, dropId));
-            Events.Publish(new Notification(World.Settings.Permadeath ? "You died. This was a hardcore run." : "You died. Your belongings remain where you fell.", Severity.Danger));
+            Events.Publish(new Notification(World.Settings.Permadeath ? "You died. This run is over." : "You died. Your belongings remain where you fell.", Severity.Danger));
             if (World.Settings.Permadeath) GameOver = true;
         }
 
@@ -638,7 +641,9 @@ namespace Afterfall.Services
             OpResult can = CanFish(slot);
             if (!can.Ok) return can;
             DeterministicRandom rng = DeterministicRandom.Derive(World.Seed, "fish:" + (long)(World.Clock.ElapsedSeconds * 1000.0));
-            return FishingRules.Fish(Player.Inventory, slot, rng, out _);
+            OpResult cast = FishingRules.Fish(Player.Inventory, slot, rng, out string caught, Bonus(SkillRules.BiteChance));
+            if (cast.Ok) Practise(SkillIds.Fishing, string.IsNullOrEmpty(caught) || caught == FishingRules.Rubbish ? 2f : 8f);
+            return cast;
         }
 
         /// <summary>Lays out, pitches or sets the item in <paramref name="slot"/> (a sleeping bag, a tent, a trap) where it was aimed.</summary>
@@ -671,7 +676,7 @@ namespace Afterfall.Services
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
             RecipeDefinition r = Content.Recipe(recipeId);
             if (r == null) return OpResult.Fail("unknown", "Unknown recipe.");
-            return Player.Crafting.Enqueue(r, Player.Inventory, World.Tech, StationsInRange(), Tech, ToolSources());
+            return Player.Crafting.Enqueue(r, Player.Inventory, World.Tech, StationsInRange(), Tech, ToolSources(), ModifierFor(Mod.CraftSpeed, SkillRules.ForRecipe(r.Category)));
         }
 
         public OpResult CancelCraft(int index) => Player.Crafting.Cancel(index, Player.Inventory, Content.Recipes);
@@ -722,7 +727,9 @@ namespace Afterfall.Services
             if (Vec3.Distance(s.Position, Player.Position) > InteractRange + FootprintRadius(s)) return OpResult.Fail("too_far", "Move closer to build.");
             // A hammer speeds up building; ground broken with a hoe or spade goes at the tool's pace.
             bool hammer = Content.Building(s.DefId)?.NeedsTool != true && HasTool(ToolType.Hammer);
-            OpResult r = Construction.Work(s, seconds * (hammer ? 2f : 1f), Player.Inventory);
+            bool finished = s.IsComplete;
+            OpResult r = Construction.Work(s, seconds * (hammer ? 2f : 1f) * Modifier(Mod.BuildSpeed), Player.Inventory);
+            if (r.Ok && !finished && s.IsComplete) Built(s, 1f);
             if (r.Ok) EmitNoise(s.Position, 7f, "construction");
             return r;
         }
@@ -731,7 +738,7 @@ namespace Afterfall.Services
         {
             if (!World.Structures.TryGetValue(structureId, out Structure s)) return OpResult.Fail("missing", "Nothing there.");
             if (Vec3.Distance(s.Position, Player.Position) > InteractRange + FootprintRadius(s)) return OpResult.Fail("too_far", "Move closer.");
-            return Construction.Demolish(s, Player.Inventory);
+            return Construction.Demolish(s, Player.Inventory, Bonus(SkillRules.Refund));
         }
 
         public OpResult Repair(EntityId structureId)
@@ -739,7 +746,10 @@ namespace Afterfall.Services
             if (!World.Structures.TryGetValue(structureId, out Structure s)) return OpResult.Fail("missing", "Nothing there.");
             if (Vec3.Distance(s.Position, Player.Position) > InteractRange + FootprintRadius(s)) return OpResult.Fail("too_far", "Move closer.");
             if (!HasTool(ToolType.Hammer)) return OpResult.Fail("tool_required", "Repairing requires a hammer.");
-            return Construction.Repair(s, Player.Inventory);
+            float missing = 1f - s.Health / Math.Max(1f, Content.Building(s.DefId)?.MaxHealth ?? 1f);
+            OpResult r = Construction.Repair(s, Player.Inventory, Modifier(Mod.RepairCost));
+            if (r.Ok) Built(s, Math.Min(1f, missing));
+            return r;
         }
 
         // ================================================================== map
@@ -1014,10 +1024,10 @@ namespace Afterfall.Services
             return action(s);
         }
 
-        public OpResult PlantCrop(EntityId plot, string seedId = null) => WithPlot(plot, s => Farming.Plant(s, Player.Inventory, seedId));
-        public OpResult TreatCrop(EntityId plot, string itemId) => WithPlot(plot, s => Farming.Treat(s, Player.Inventory, itemId));
-        public OpResult WaterCrop(EntityId plot) => WithPlot(plot, s => Farming.Water(s, Player.Inventory));
-        public OpResult HarvestCrop(EntityId plot) => WithPlot(plot, s => Farming.Harvest(s, Player.Inventory));
+        public OpResult PlantCrop(EntityId plot, string seedId = null) => Farmed(WithPlot(plot, s => Farming.Plant(s, Player.Inventory, seedId)), 2f);
+        public OpResult TreatCrop(EntityId plot, string itemId) => Farmed(WithPlot(plot, s => Farming.Treat(s, Player.Inventory, itemId)), 1f);
+        public OpResult WaterCrop(EntityId plot) => Farmed(WithPlot(plot, s => Farming.Water(s, Player.Inventory)), 1f);
+        public OpResult HarvestCrop(EntityId plot) => WithPlot(plot, Reap);
 
         // ================================================================== colony
 

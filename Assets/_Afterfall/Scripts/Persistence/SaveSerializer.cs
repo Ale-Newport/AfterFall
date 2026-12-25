@@ -71,7 +71,9 @@ namespace Afterfall.Persistence
                     Difficulty = world.Settings.Preset.ToString(),
                     Seed = world.Seed,
                     GameVersion = GameVersion,
-                    Mode = world.Settings.ModeLabel()
+                    Mode = world.Settings.ModeLabel(),
+                    Survivor = world.Player?.Character.Name ?? "",
+                    Occupation = world.Player?.Character.Occupation ?? ""
                 },
                 World = WorldStateMapper.ToDto(world)
             };

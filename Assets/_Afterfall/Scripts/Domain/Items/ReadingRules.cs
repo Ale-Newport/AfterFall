@@ -20,7 +20,7 @@ namespace Afterfall.Domain.Items
     /// </summary>
     public static class ReadingRules
     {
-        /// <summary>Starts reading the item in a backpack slot (the read continues from nothing).</summary>
+        /// <summary>Starts reading the item in a backpack slot, from where the survivor left off if they had begun it.</summary>
         public static OpResult Start(PlayerState p, int slot, ItemCatalog catalog)
         {
             ItemStack st = p.Inventory.GetSlot(slot);
@@ -30,12 +30,37 @@ namespace Afterfall.Domain.Items
             if (p.InVehicle) return OpResult.Fail("driving", "You cannot read while driving.");
             if (p.Activity.Moving) return OpResult.Fail("moving", "Stand still to read.");
             if (p.Reading != null && p.Reading.ItemId == def.Id) return OpResult.Fail("reading", $"Already reading the {def.Name}.");
-            p.Reading = new ReadingState { ItemId = def.Id };
-            return OpResult.Success($"Reading {def.Name} ({FormatMinutes(def.Readable.Minutes)}).");
+            PutDown(p);
+            float done = Math.Min(HalfRead(p, def.Id), def.Readable.Minutes);
+            p.Character.HalfRead.RemoveAll(r => r.ItemId == def.Id);
+            p.Reading = new ReadingState { ItemId = def.Id, Minutes = done };
+            return OpResult.Success(done >= 1f
+                ? $"Reading {def.Name} from where you left off ({FormatMinutes(def.Readable.Minutes - done)} left)."
+                : $"Reading {def.Name} ({FormatMinutes(def.Readable.Minutes)}).");
         }
 
-        /// <summary>Puts the item down; the read is lost.</summary>
-        public static void Stop(PlayerState p) => p.Reading = null;
+        /// <summary>Puts the item down; the place in it is kept for the next time (<see cref="Afterfall.Domain.Survival.CharacterState.HalfRead"/>).</summary>
+        public static void Stop(PlayerState p) => PutDown(p);
+
+        /// <summary>Game minutes already read of an item that was put down before its end (0: not begun, or finished).</summary>
+        public static float HalfRead(PlayerState p, string itemId)
+        {
+            foreach (ReadingState r in p.Character.HalfRead)
+                if (r.ItemId == itemId) return r.Minutes;
+            return 0f;
+        }
+
+        private static void PutDown(PlayerState p)
+        {
+            ReadingState r = p.Reading;
+            p.Reading = null;
+            // The first glance at a page is not worth a bookmark.
+            if (r == null || r.Minutes < 1f) return;
+            var kept = p.Character.HalfRead;
+            kept.RemoveAll(o => o.ItemId == r.ItemId);
+            kept.Add(new ReadingState { ItemId = r.ItemId, Minutes = r.Minutes });
+            if (kept.Count > Afterfall.Domain.Survival.CharacterState.MaxHalfRead) kept.RemoveAt(0);
+        }
 
         /// <summary>Share of the current read that is done (0..1), or 0 when not reading.</summary>
         public static float Progress(PlayerState p, ItemCatalog catalog)
@@ -56,13 +81,13 @@ namespace Afterfall.Domain.Items
             if (!catalog.TryGet(r.ItemId, out ItemDefinition def) || def.Readable == null) { p.Reading = null; return null; }
             if (p.InVehicle || p.Activity.Moving)
             {
-                p.Reading = null;
+                PutDown(p);
                 stopped = $"You put the {def.Name} down.";
                 return null;
             }
             if (p.Inventory.Count(r.ItemId) <= 0)
             {
-                p.Reading = null;
+                PutDown(p);
                 stopped = $"The {def.Name} is gone.";
                 return null;
             }

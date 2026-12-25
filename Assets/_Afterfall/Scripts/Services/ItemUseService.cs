@@ -3,6 +3,7 @@ using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Survival;
 using Afterfall.Domain.World;
 
 namespace Afterfall.Services
@@ -37,7 +38,9 @@ namespace Afterfall.Services
         {
             if (!Ready(out OpResult fail)) return fail;
             float before = _s.Player.Vitals.Sickness;
+            ItemStack meal = slot >= 0 && slot < Inv.SlotCount ? Inv.GetSlot(slot) : ItemStack.Empty;
             OpResult r = FoodRules.Eat(Inv, slot, _s.Player.Vitals, ItemClock.Now, _s.Rng, _s.ToolSources());
+            if (r.Ok) _s.SavourCooking(meal);
             return Report(r, before);
         }
 
@@ -101,7 +104,8 @@ namespace Afterfall.Services
             if (r.Ok)
             {
                 double gameMinutes = FoodRules.CookMinutes(def, st.Quantity);
-                Busy((float)Math.Min(MaxCookSeconds, gameMinutes / 60.0 * _s.World.Clock.SecondsPerGameHour));
+                Busy((float)Math.Min(MaxCookSeconds, gameMinutes / 60.0 * _s.World.Clock.SecondsPerGameHour) / Math.Max(0.1f, _s.ModifierFor(Mod.CraftSpeed, SkillIds.Cooking)));
+                _s.Practise(SkillIds.Cooking, 4f);
             }
             return Report(r);
         }

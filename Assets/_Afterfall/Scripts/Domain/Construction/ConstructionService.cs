@@ -383,8 +383,11 @@ namespace Afterfall.Domain.Construction
             return OpResult.Success("Blueprint cancelled.");
         }
 
-        /// <summary>Removes a completed structure, refunding part of its cost and spilling its contents.</summary>
-        public OpResult Demolish(Structure s, Inventory refundTo)
+        /// <summary>
+        /// Removes a completed structure, refunding part of its cost (more by <paramref name="skill"/>, a share of 1) and
+        /// spilling its contents.
+        /// </summary>
+        public OpResult Demolish(Structure s, Inventory refundTo, float skill = 0f)
         {
             if (s == null) return OpResult.Fail("invalid", "Nothing to demolish.");
             if (!s.IsComplete) return CancelBlueprint(s, refundTo);
@@ -396,7 +399,7 @@ namespace Afterfall.Domain.Construction
             // Creative removal refunds nothing: it cost nothing.
             foreach (ItemAmount a in creative ? new List<ItemAmount>() : def.Cost)
             {
-                int q = (int)Math.Floor(a.Quantity * DemolishRefundFraction);
+                int q = (int)Math.Floor(a.Quantity * Math.Min(1f, DemolishRefundFraction + skill));
                 if (q > 0) refund.Add(new ItemAmount(a.ItemId, q));
             }
             SpillContents(s);
@@ -406,7 +409,8 @@ namespace Afterfall.Domain.Construction
             return OpResult.Success($"{def.Name} demolished.");
         }
 
-        public List<ItemAmount> RepairCost(Structure s)
+        /// <summary>What repairing a structure takes now; <paramref name="factor"/> is the worker's skill at making do.</summary>
+        public List<ItemAmount> RepairCost(Structure s, float factor = 1f)
         {
             var cost = new List<ItemAmount>();
             BuildingDefinition def = _content.Building(s.DefId);
@@ -414,18 +418,18 @@ namespace Afterfall.Domain.Construction
             float missing = 1f - s.Health / def.MaxHealth;
             foreach (ItemAmount a in def.Cost)
             {
-                int q = (int)Math.Ceiling(a.Quantity * missing * RepairCostFraction);
+                int q = (int)Math.Ceiling(a.Quantity * missing * RepairCostFraction * factor);
                 if (q > 0) cost.Add(new ItemAmount(a.ItemId, q));
             }
             return cost;
         }
 
-        public OpResult Repair(Structure s, Inventory from)
+        public OpResult Repair(Structure s, Inventory from, float costFactor = 1f)
         {
             BuildingDefinition def = _content.Building(s.DefId);
             if (def == null || !s.IsComplete) return OpResult.Fail("invalid", "Cannot repair this.");
             if (s.Health >= def.MaxHealth) return OpResult.Fail("full_health", $"{def.Name} is not damaged.");
-            List<ItemAmount> cost = RepairCost(s);
+            List<ItemAmount> cost = RepairCost(s, costFactor);
             if (!from.TryConsume(cost))
             {
                 var parts = new List<string>();

@@ -25,6 +25,10 @@ namespace Afterfall.Persistence
 
         /// <summary>"Survival", "Creative" or "Survival · developer tools" (empty in older saves).</summary>
         public string Mode { get; set; } = "";
+
+        /// <summary>The survivor's name and occupation id (empty in older saves).</summary>
+        public string Survivor { get; set; } = "";
+        public string Occupation { get; set; } = "";
     }
 
     public sealed class MapMarkerDto

@@ -193,7 +193,7 @@ namespace Afterfall.Services
             if (v == null) return false;
             VehicleDefinition def = Def(v);
             if (v.Hotwired || v.KeyInIgnition || VehicleRules.HasKey(Player.Inventory, v)) return false;
-            chance = VehicleRules.HotwireChance(v, def, _s.World.Tech.IsUnlocked("electricity"));
+            chance = VehicleRules.HotwireChance(v, def, _s.World.Tech.IsUnlocked("electricity"), _s.Bonus(Mod.HotwireChance));
             if (Player.Inventory.Count(VehicleRules.HotwireTool) <= 0) reason = "needs a screwdriver";
             else if (Player.Inventory.Available(VehicleRules.HotwireWire) <= 0) reason = "needs copper wire";
             return true;
@@ -206,7 +206,8 @@ namespace Afterfall.Services
             if (v == null) return OpResult.Fail("not_in", "Get in first.");
             VehicleDefinition def = Def(v);
             _s.EmitNoise(v.Position, 8f, "tinkering");
-            OpResult r = VehicleRules.Hotwire(v, def, Player.Inventory, World.Tech.IsUnlocked("electricity"), World.SessionRng, out bool loud);
+            OpResult r = VehicleRules.Hotwire(v, def, Player.Inventory, World.Tech.IsUnlocked("electricity"), World.SessionRng, out bool loud, _s.Bonus(Mod.HotwireChance));
+            if (r.Ok || loud) _s.Practise(SkillIds.Mechanics, r.Ok ? 25f : 6f);
             if (loud) _s.EmitNoise(v.Position, HornNoise, "car horn");
             return r;
         }
@@ -245,7 +246,9 @@ namespace Afterfall.Services
             if (!r.Ok) return r;
             if (Player.VehicleId == id) return OpResult.Fail("inside", "Get out to work on it.");
             if (v.EngineOn && c == VehicleComponent.Engine) return OpResult.Fail("running", "Switch the engine off first.");
-            r = VehicleRules.Repair(v, c, Player.Inventory, _s.HasTool(ToolType.Hammer), Def(v));
+            r = VehicleRules.Repair(v, c, Player.Inventory, _s.HasTool(ToolType.Hammer), Def(v), _s.Modifier(Mod.VehicleRepair));
+            // Swapping a battery to and fro is no practice.
+            if (r.Ok && c != VehicleComponent.Battery) _s.Practise(SkillIds.Mechanics, 15f);
             if (r.Ok) _s.EmitNoise(v.Position, 9f, "repairs");
             return r;
         }
