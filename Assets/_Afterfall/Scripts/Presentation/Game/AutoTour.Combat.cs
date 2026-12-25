@@ -7,12 +7,14 @@ using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
 using Afterfall.Services;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Afterfall.Presentation
 {
     /// <summary>
     /// The scripted tour's fight (<c>-afterfall-tour-scene combat</c>): a blow with a weapon of each class, a shove, one on the
-    /// ground and the stamp that ends it, a takedown from behind, an infected's own blow, and shots, seen from the side.
+    /// ground and the stamp that ends it, a takedown from behind, an infected's own blow, shots, and one pushed down a slope,
+    /// seen from the side.
     /// </summary>
     public sealed partial class AutoTour
     {
@@ -68,6 +70,10 @@ namespace Afterfall.Presentation
                 yield return TakedownScene(gc, side, spot, forward);
                 yield return BlowTakenScene(gc, side, spot, forward);
                 yield return ShootingScene(gc, side, spot, forward);
+                Vector3 street = gc.Player.transform.position.ToWorld();
+                yield return SlopeScene(gc, side);
+                // The scenes that follow start where the fight was.
+                yield return Visit(gc, street.FromWorld(), "the street");
             }
             finally
             {
@@ -238,6 +244,85 @@ namespace Afterfall.Presentation
             Check(z.IsDead || z.Health < health, $"The shotgun took {health - z.Health:0} of its {health:0} health at 4 m{(z.IsDead ? " and killed it" : z.IsDown ? " and knocked it down" : "")}");
             gc.Player.ScriptedAim = false;
             yield return Settle(gc);
+        }
+
+        /// <summary>One pushed off its feet on a hillside slides down and lies along the slope where it stops, and so does its hit volume.</summary>
+        private IEnumerator SlopeScene(GameController gc, Camera side)
+        {
+            GameSession s = gc.Session;
+            side.enabled = false;
+            // Streets are level: the nearest bank can be a few hundred metres away.
+            bool found = HillsideNear(gc, gc.Player.transform.position, 600f, 6f, false, out Vector3 at, out Vector3 down);
+            if (found)
+            {
+                yield return Visit(gc, at, "the nearest slope");
+                found = HillsideNear(gc, gc.Player.transform.position, 45f, 1.5f, true, out at, out down);
+            }
+            Check(found, "There is a free slope to push one down");
+            if (!found) yield break;
+            Vector3 above = Ground(gc, at - down * 1.1f);
+            StandAndLook(gc, above, at + down * 4f);
+            yield return Seconds(0.5f);
+            ZombieState z = null;
+            yield return Foe(gc, at, above, v => z = v);
+            Vec3 stood = z.Position;
+            s.Zombies.Push(z.Id, s.Player.Position, new HitImpact { Kind = HitKind.Shove, Force = 1f, KnockdownChance = 1f, ByPlayer = true });
+            z.Down = Mathf.Max(z.Down, 8f);
+            yield return Seconds(1.5f);
+            HumanoidRig rig = gc.Sync.ZombieViewOf(z.Id)?.Rig;
+            if (rig == null)
+            {
+                Check(false, "The one pushed down the slope has a body");
+                yield break;
+            }
+            Vector3 chest = rig.ChestPosition, head = rig.HeadPosition, across = Vector3.Cross(Vector3.up, down);
+            float chestOver = OverGround(chest), headOver = OverGround(head);
+            Check(z.IsDown && chestOver > 0.03f && chestOver < 0.4f && headOver > 0.03f && headOver < 0.45f,
+                $"Pushed {Vec3.DistanceXZ(stood, z.Position):0.0} m down a slope of {Slope(gc, z.Position.ToUnity(), down, 0f, 1.6f):0} degrees, it lies on it: chest {chestOver:0.00} m, head {headOver:0.00} m over the ground");
+            Vector3 eye = EyeFor(gc, chest, 3.2f, 1.2f, Mathf.Atan2(across.x, across.z) * Mathf.Rad2Deg, 42f);
+            bool struck = Physics.Raycast(eye, head - eye, out RaycastHit shot, 8f, Layers.SolidMask | Layers.Mask(Layers.Zombie), QueryTriggerInteraction.Ignore);
+            Check(struck && shot.collider.gameObject.layer == Layers.Zombie && (shot.point - head).magnitude < 0.35f, "What is aimed at its head from the side strikes the head");
+            side.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(chest - eye));
+            side.enabled = true;
+            yield return Still("combat_50_lying_on_a_slope");
+            yield return Settle(gc);
+        }
+
+        private static float OverGround(Vector3 p) =>
+            Physics.Raycast(p + Vector3.up * 1.5f, Vector3.down, out RaycastHit floor, 4f, Layers.SolidMask, QueryTriggerInteraction.Ignore) ? p.y - floor.point.y : float.NaN;
+
+        /// <summary>How steeply the land falls (degrees) between two distances from a place along <paramref name="way"/>.</summary>
+        private static float Slope(GameController gc, Vector3 at, Vector3 way, float from, float to) =>
+            Mathf.Atan2(gc.GroundHeight(at + way * from) - gc.GroundHeight(at + way * to), to - from) * Mathf.Rad2Deg;
+
+        /// <summary>
+        /// The nearest dry place on a hillside where one that is thrown a metre downhill comes to lie on a slope. With
+        /// <paramref name="free"/> it is walkable and nothing stands there or a few metres down.
+        /// </summary>
+        private static bool HillsideNear(GameController gc, Vector3 center, float reach, float step, bool free, out Vector3 at, out Vector3 down)
+        {
+            WorldLayout land = gc.Session.World.Layout;
+            int solid = Layers.Mask(Layers.Resource, Layers.Prop, Layers.Structure, Layers.Vehicle);
+            at = down = Vector3.zero;
+            for (float r = 0f; r <= reach; r += step)
+            {
+                int places = Mathf.Max(1, Mathf.CeilToInt(r * 5f / step));
+                for (int i = 0; i < places; i++)
+                {
+                    at = Ground(gc, center + Quaternion.Euler(0f, 360f * i / places, 0f) * Vector3.forward * r);
+                    Vector3 east = Vector3.right * 0.8f, north = Vector3.forward * 0.8f;
+                    down = new Vector3(gc.GroundHeight(at - east) - gc.GroundHeight(at + east), 0f, gc.GroundHeight(at - north) - gc.GroundHeight(at + north)).normalized;
+                    float above = Slope(gc, at, down, -1.1f, 0f), lies = Slope(gc, at, down, 1f, 2.6f);
+                    if (lies < 14f || lies > 30f || above < 0f || above > 30f) continue;
+                    Vec3 end = (at + down * 3f).ToSim();
+                    if (!land.IsInsideMap(end.X, end.Z, 20f) || land.IsWater(end.X, end.Z) || gc.GroundHeight(at + down * 3f) < land.WaterLevel + 0.6f) continue;
+                    if (!free) return true;
+                    if (!NavMesh.SamplePosition(at - down * 1.1f, out _, 0.5f, NavMesh.AllAreas) || !NavMesh.SamplePosition(at + down, out _, 0.5f, NavMesh.AllAreas)) continue;
+                    if (Physics.CheckCapsule(at - down * 1.1f + Vector3.up * 0.8f, at + down * 2.6f + Vector3.up * 0.8f, 0.6f, solid, QueryTriggerInteraction.Ignore)) continue;
+                    return true;
+                }
+            }
+            return false;
         }
 
         private static float MaxHealth(GameSession s, ZombieState z) => s.Content.Archetype(z.Archetype).MaxHealth;
