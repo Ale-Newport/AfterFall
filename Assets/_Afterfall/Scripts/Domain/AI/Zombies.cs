@@ -59,6 +59,8 @@ namespace Afterfall.Domain.AI
         public Vec3 LastKnownTarget { get; set; }
         public float ModeTime { get; set; }
         public float TimeSinceSeen { get; set; } = 999f;
+
+        /// <summary>Seconds until it can strike again; below 0, how long it has been waiting for its turn (<see cref="ZombiePerception.NoRoom"/>).</summary>
         public float AttackCooldown { get; set; }
         public float IdleTimer { get; set; }
 
@@ -85,6 +87,9 @@ namespace Afterfall.Domain.AI
         public float TargetDistance;
         public bool HeardNoise;
         public Vec3 NoisePosition;
+
+        /// <summary>Enough others are striking at the same prey: it waits for its turn with its arms down.</summary>
+        public bool NoRoom;
 
         /// <summary>The navigation layer could not find a path to the current destination.</summary>
         public bool PathFailed;

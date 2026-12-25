@@ -46,6 +46,9 @@ namespace Afterfall.Domain.AI
             return NoticeSeconds + (NoticeSecondsFar - NoticeSeconds) * far;
         }
 
+        /// <summary>It is after somebody else (a walker of the street, a colonist) and does not know of the survivor.</summary>
+        public static bool HuntsAnother(ZombieState z) => z.Awareness < 1f && !z.IsDown && (z.Mode == ZombieMode.Chase || z.Mode == ZombieMode.Attack);
+
         /// <summary>It neither hunts nor has made anybody out: going about its business, or only looking for the source of a noise.</summary>
         public static bool Unaware(ZombieState z) =>
             !z.IsDead && !z.IsDown && z.Awareness < 1f && (z.Mode == ZombieMode.Idle || z.Mode == ZombieMode.Wander || z.Mode == ZombieMode.Investigate || z.Mode == ZombieMode.Search);

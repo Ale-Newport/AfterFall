@@ -184,18 +184,28 @@ namespace Afterfall.Domain.Outbreak
         }
 
         /// <summary>
-        /// How much of a place's infected are out (0..1). It climbs with the hours instead of jumping with the stage: a
-        /// stray or two while it is calm, a few by the evacuation, all of them eight hours after the fall.
+        /// The part of a place's infected that are out: while it is calm, when the evacuation begins, and when it falls. A
+        /// city ward holds some hundreds within 300 m of its middle (<see cref="Afterfall.Domain.Threats.InfectedLand"/>), so
+        /// these are a stray at most, about ten, and a few dozen.
+        /// </summary>
+        public const float CalmShare = .001f, EvacuationShare = .02f, FallShare = .08f;
+
+        /// <summary>The same for a place that holds out, before and after it grows uneasy: a village holds only some dozens.</summary>
+        public const float HoldOutShare = .03f, HoldOutUneasyShare = .08f;
+
+        /// <summary>
+        /// How much of a place's infected are out (0..1). It climbs with the hours instead of jumping with the stage: next to
+        /// nobody while it is calm, a few dozen in a ward by its fall, all of them eight hours later.
         /// </summary>
         public float Intensity(Place place, double now)
         {
             double h = Hours(now);
-            if (place.HoldsOut) return h < HoldOutUneasy ? .03f : .08f;
+            if (place.HoldsOut) return h < HoldOutUneasy ? HoldOutShare : HoldOutUneasyShare;
             double t = h - place.FallsAt;
             double Ramp(double from, double to, double a, double b) => a + (b - a) * Math.Max(0, Math.Min(1, (t - from) / (to - from)));
-            if (t < -EvacuationLead) return (float)Ramp(-UneasyLead, -EvacuationLead, .03, .12);
-            if (t < 0) return (float)Ramp(-EvacuationLead, 0, .12, .3);
-            return (float)Ramp(0, FallingHours, .3, 1);
+            if (t < -EvacuationLead) return (float)Ramp(-UneasyLead, -EvacuationLead, CalmShare, EvacuationShare);
+            if (t < 0) return (float)Ramp(-EvacuationLead, 0, EvacuationShare, FallShare);
+            return (float)Ramp(0, FallingHours, FallShare, 1);
         }
 
         /// <summary>

@@ -6,7 +6,7 @@ namespace Afterfall.Domain.World
 {
     /// <summary>
     /// Doors and walls of the streets near a point, read from the chunks already made: where someone on foot can run and
-    /// what stands in the way, without a NavMesh. It never makes a chunk; an area not loaded has no doors and no walls.
+    /// what stands in the way, without a NavMesh. It never makes a chunk; an area not loaded has no doors, walls or posts.
     /// </summary>
     public sealed class StreetMap
     {
@@ -75,12 +75,16 @@ namespace Afterfall.Domain.World
         {
             public readonly List<Door> Doors = new List<Door>();
             public readonly List<Wall> Walls = new List<Wall>();
+            public readonly List<Vec3> Lamps = new List<Vec3>();
         }
 
         private const int Kept = 16;
 
         /// <summary>A block may reach this far out of the chunk that holds its centre.</summary>
         private const float Overhang = 40f;
+
+        /// <summary>And a lamp post this far out of the chunk that holds the middle of its street.</summary>
+        private const float LampOverhang = 64f;
 
         private readonly WorldLayout _layout;
         private readonly Dictionary<long, Sector> _sectors = new Dictionary<long, Sector>();
@@ -106,11 +110,61 @@ namespace Afterfall.Domain.World
                 // The path ends on the middle of the road: the pavement is past half of the widest avenue.
                 float length = Vec3.DistanceXZ(step, road);
                 if (length < 1.5f) continue;
-                s.Doors.Add(new Door(step, Vec3.Lerp(road, step, Math.Min(.6f, 6.2f / length))));
+                Vec3 kerb = Vec3.Lerp(road, step, Math.Min(.6f, 6.2f / length));
+                PropPlacement house = Behind(c, step);
+                if (house == null)
+                {
+                    s.Doors.Add(new Door(step, kerb));
+                    continue;
+                }
+                // The path leaves from the middle of the front, but the doors are where the building has them: beside each stair.
+                double yaw = house.Yaw * Math.PI / 180;
+                var along = new Vec3((float)Math.Cos(yaw), 0f, (float)-Math.Sin(yaw));
+                foreach (float door in BuildingPlans.FrontOf(house).Doors) s.Doors.Add(new Door(step + along * door, kerb + along * door));
             }
+            foreach ((Vec3 point, float _) in c.TownLamps) s.Lamps.Add(point);
+            foreach ((Vec3 point, float _, ChunkContent.Kerb detail) in c.StreetSides)
+                if (detail == ChunkContent.Kerb.Lamp) s.Lamps.Add(point);
             if (_sectors.Count >= Kept) _sectors.Clear();
             _sectors[key] = s;
             return s;
+        }
+
+        /// <summary>The city building whose front has its middle at a point, or null.</summary>
+        private static PropPlacement Behind(ChunkContent c, Vec3 middle)
+        {
+            foreach (PropPlacement b in c.Blocks)
+            {
+                float reach = b.Size.Z * .5f + .3f;
+                if (Math.Abs(b.Position.X - middle.X) > reach || Math.Abs(b.Position.Z - middle.Z) > reach || !BuildingPlans.IsCityBlock(b.Kind)) continue;
+                double yaw = b.Yaw * Math.PI / 180;
+                var front = new Vec3(b.Position.X + (float)Math.Sin(yaw) * b.Size.Z * .5f, 0f, b.Position.Z + (float)Math.Cos(yaw) * b.Size.Z * .5f);
+                if (Vec3.DistanceXZ(front, middle) < .2f) return b;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Whether a lamp post stands in the strip that begins at <paramref name="from"/> and runs along <paramref name="way"/> (of
+        /// length 1), from <paramref name="back"/> metres behind it to <paramref name="ahead"/> metres on, and as far to each side as
+        /// <paramref name="aside"/>.
+        /// </summary>
+        public bool LampIn(Vec3 from, Vec3 way, float back, float ahead, float aside)
+        {
+            int x0 = WorldLayout.ChunkOf(from.X - LampOverhang), x1 = WorldLayout.ChunkOf(from.X + LampOverhang);
+            int z0 = WorldLayout.ChunkOf(from.Z - LampOverhang), z1 = WorldLayout.ChunkOf(from.Z + LampOverhang);
+            for (int z = z0; z <= z1; z++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    Sector s = At(x, z);
+                    if (s == null) continue;
+                    foreach (Vec3 lamp in s.Lamps)
+                    {
+                        float dx = lamp.X - from.X, dz = lamp.Z - from.Z, on = dx * way.X + dz * way.Z;
+                        if (on > -back && on < ahead && Math.Abs(dx * way.Z - dz * way.X) < aside) return true;
+                    }
+                }
+            return false;
         }
 
         /// <summary>Adds every entrance within <paramref name="radius"/> of a point.</summary>

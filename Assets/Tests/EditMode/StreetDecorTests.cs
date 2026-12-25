@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 using Afterfall.Services;
 using NUnit.Framework;
@@ -279,6 +280,37 @@ namespace Afterfall.Tests.EditMode
             Assert.IsTrue(r.Ok, r.Message);
             TestSupport.Run(g, 1.5);
             Assert.IsEmpty(Wrecks(g));
+        }
+
+        [Test]
+        public void AStandingWreckIsStillThereAfterASaveWhateverIsBesideIt()
+        {
+            GameSession g = City();
+            OutbreakTests.At(g, OutbreakTimeline.HourOf(g.Outbreak.PlaceAt(Middle.X, Middle.Z), DistrictStage.Fallen) + .1);
+            g = OutbreakTests.Reload(g);
+            g.Threats.SpawningEnabled = false;
+            TestSupport.Run(g, 2.5);
+            List<ResourceNodeState> wrecks = Wrecks(g).OrderBy(n => Vec3.DistanceXZ(n.Position, g.Player.Position)).Take(3).ToList();
+            Assert.AreEqual(3, wrecks.Count);
+            Assert.IsTrue(wrecks.All(n => !n.Touched));
+            // Nothing would be put there now: a crate the survivor built, a car they parked, and the survivor.
+            TestSupport.Build(g.World, "storage_crate", wrecks[0].Position + new Vec3(3f, 0f, 0f));
+            VehicleState car = g.World.Vehicles.Values.First();
+            car.Position = wrecks[1].Position + new Vec3(0f, 0f, 3f);
+            g.Player.Position = wrecks[2].Position + new Vec3(2f, 0f, 0f);
+            string Standing(GameSession s) => string.Join("\n", wrecks.Select(w => s.World.ResourceNodes.Values.SingleOrDefault(n => n.SeedKey == w.SeedKey))
+                .Select(n => n == null ? "gone" : $"{n.Id} {n.SeedKey} {n.Position} {n.Yaw} {n.RemainingHarvests} {n.Touched}"));
+            string before = Standing(g);
+            GameSession back = OutbreakTests.Reload(g);
+            back.Threats.SpawningEnabled = false;
+            Assert.AreEqual(before, Standing(back));
+            TestSupport.Run(back, 2.5);
+            Assert.AreEqual(before, Standing(back));
+
+            // Untouched, they are still put away with their streets and brought back with them.
+            back.Player.Position = back.World.Layout.Ground(Middle.X + 6000, Middle.Z);
+            TestSupport.Run(back, 4);
+            Assert.IsFalse(Wrecks(back).Any(n => wrecks.Any(w => w.SeedKey == n.SeedKey)));
         }
 
         [Test]

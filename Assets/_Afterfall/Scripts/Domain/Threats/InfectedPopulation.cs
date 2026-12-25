@@ -108,12 +108,15 @@ namespace Afterfall.Domain.Threats
 
         /// <summary>
         /// How much of its full strength a place has: the world's density, how far it has fallen, and a gentle start to every
-        /// game. The two grow with time, so the numbers only ever rise by themselves.
+        /// game that does not begin weeks after the fall. The two grow with time, so the numbers only ever rise by themselves.
         /// </summary>
         public float ShareAt(Vec3 at)
         {
             float fallen = Intensity?.Invoke(at) ?? 1f;
-            return _world.Settings.EnemyDensity * Math.Max(0f, Math.Min(fallen, FirstDays(_world.Clock.GameHours)));
+            double hours = _world.Clock.GameHours;
+            // Where the fever is older than the game, the first days are long over.
+            if (_world.Outbreak.Started) hours = Math.Max(hours, (_world.Clock.ElapsedSeconds - _world.Outbreak.StartedAt) / _world.Clock.SecondsPerGameHour);
+            return _world.Settings.EnemyDensity * Math.Max(0f, Math.Min(fallen, FirstDays(hours)));
         }
 
         /// <summary>A fifth of the infected are about at first, all of them after two and a half days.</summary>

@@ -5,7 +5,7 @@ namespace Afterfall.Domain.Outbreak
     /// <summary>
     /// What a named person of the coast says and asks for, by how far their district has gone. Chosen when they are
     /// spoken to, from their key, so the same person says the same thing until something changes. Once the district has
-    /// fallen they tell the story they always had.
+    /// fallen they tell the story they always had, except the porters: theirs is of buses that no longer run.
     /// </summary>
     public static class StreetStories
     {
@@ -19,6 +19,9 @@ namespace Afterfall.Domain.Outbreak
             /// <summary>They see no reason to leave their home yet.</summary>
             public bool Settled;
         }
+
+        /// <summary>How the key of the porter at a bus stop ends.</summary>
+        private const string PorterKey = ":porter";
 
         private static readonly string[] CalmLines =
         {
@@ -78,7 +81,13 @@ namespace Afterfall.Domain.Outbreak
         public static Terms Of(int seed, string key, string trade, DistrictStage stage, string place, string story, string item, int count)
         {
             var terms = new Terms { Story = story, Item = item ?? "", Count = count };
-            if (stage == DistrictStage.Fallen) return terms;
+            bool porter = key.EndsWith(PorterKey, System.StringComparison.Ordinal);
+            if (porter) trade = "a porter";
+            if (stage == DistrictStage.Fallen)
+            {
+                if (porter) terms.Story = "No bus comes any more, and I still stand here waiting for one. " + (terms.Item.Length > 0 ? Ask(terms.Item, count) : JoinLines[1]);
+                return terms;
+            }
             var rng = DeterministicRandom.Derive(seed, "story:" + key + ":" + stage);
             string[] lines = stage == DistrictStage.Uneasy ? UneasyLines : stage == DistrictStage.Evacuation ? EvacuationLines :
                 stage == DistrictStage.Falling ? FallingLines : key.StartsWith("survivor:market:", System.StringComparison.Ordinal) ? CalmMarketLines : CalmLines;
@@ -93,7 +102,7 @@ namespace Afterfall.Domain.Outbreak
                 terms.Count = 0;
                 ask = JoinLines[rng.Range(0, JoinLines.Length)];
             }
-            else if (terms.Item.Length > 0 && count > 0) ask = Ask(terms.Item);
+            else if (terms.Item.Length > 0 && count > 0) ask = Ask(terms.Item, count);
             else if (stage == DistrictStage.Uneasy) ask = "If you have somewhere safe with a bed, I'd come now, while I still can.";
             else
             {
@@ -104,13 +113,13 @@ namespace Afterfall.Domain.Outbreak
             return terms;
         }
 
-        private static string Ask(string item)
+        private static string Ask(string item, int count)
         {
             switch (item)
             {
                 case "canned_food": return "The shop has run out of tins. Two cans of food and a bed, and I'd come with you.";
                 case "water_bottle": return "They told us not to drink from the tap. Two bottles of clean water and a bed, and I'm yours.";
-                case "bandage": return "The chemist has no dressings left and this cut won't close. Two bandages, and I'd owe you.";
+                case "bandage": return "The chemist has no dressings left and this cut won't close. " + (count == 1 ? "One bandage" : "Two bandages") + ", and I'd owe you.";
                 case "medkit": return "I'm hurt and the hospital sends everyone away. Find me a medkit and I'll come and work for you.";
                 case "snack_bar": return "I've been on my feet since five with nothing to eat. Three snack bars and a bed, and you've got yourself a worker.";
                 default: return "Bring me what I need and give me a bed, and I'll come with you.";

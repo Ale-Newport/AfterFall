@@ -60,6 +60,16 @@ namespace Afterfall.Domain.Threats
         public float Speed { get; set; } = 1.2f;
     }
 
+    /// <summary>A loud noise that has emptied the streets around it. Whatever goes on sounding there is the same noise.</summary>
+    public sealed class DrawingNoise
+    {
+        public Vec3 From { get; set; }
+        public float Radius { get; set; }
+
+        /// <summary>Simulation time at which it counts as over, unless it is heard again before.</summary>
+        public double Until { get; set; }
+    }
+
     /// <summary>
     /// The infected of the whole world as numbers: squares that differ from what the land holds by itself, and the groups on
     /// the move. Only infected near the survivor are bodies (<see cref="Afterfall.Domain.AI.ZombieState"/>).
@@ -92,11 +102,8 @@ namespace Afterfall.Domain.Threats
         /// <summary>Simulation time of the next roaming horde (negative until the first one is planned).</summary>
         public double NextHordeAt { get; set; } = -1;
 
-        /// <summary>The last noise that emptied streets: until when, where and how loud. A burst of shots counts once.</summary>
-        public double DrawnUntil { get; set; } = -1;
-
-        public Vec3 DrawnFrom { get; set; }
-        public float DrawnRadius { get; set; }
+        /// <summary>The noises that have emptied streets and may still be going on: each draws only once.</summary>
+        public List<DrawingNoise> Noises { get; } = new List<DrawingNoise>();
 
         /// <summary>Simulation time before which no further group is announced.</summary>
         public double WarnedUntil { get; set; } = -1;

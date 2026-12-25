@@ -148,7 +148,10 @@ namespace Afterfall.Tests.EditMode
             Assert.IsTrue(left.All(v => v.KeyInIgnition || v.Locked), "Left in haste, or locked and left");
             Assert.IsTrue(left.All(v => v.Fuel > 0 && v.Engine > 30));
             foreach (VehicleState v in left)
+            {
                 Assert.IsFalse(g.Traffic.Districts.Any(d => WorldLayout.DistanceToSegmentXZ(v.Position.X, v.Position.Z, d.A, d.B, out _) < 3f), "Not on a crossing");
+                Assert.IsFalse(StreetPanicTests.LampInside(g, v), "Not in a lamp post");
+            }
             GameSession copy = OutbreakTests.Reload(g);
             Assert.AreEqual(OutbreakTests.Payload(g), OutbreakTests.Payload(copy));
             Assert.AreEqual(Driving(g), Driving(copy));

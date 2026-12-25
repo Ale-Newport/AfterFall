@@ -7,6 +7,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Industry;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Power;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
@@ -49,7 +50,7 @@ namespace Afterfall.Persistence
             foreach (ResourceNodeState n in Sorted(w.ResourceNodes))
             {
                 // A keyed node nobody has touched is remade from the layout when its chunk is near again.
-                if (!string.IsNullOrEmpty(n.SeedKey) && !n.Touched && !n.Depleted) continue;
+                if (!string.IsNullOrEmpty(n.SeedKey) && !n.Touched && !n.Depleted && !OutbreakState.IsWreck(n.SeedKey)) continue;
                 dto.Nodes.Add(new NodeDto { Id = n.Id.Value, DefId = n.DefId, Position = n.Position, Yaw = n.Yaw, Scale = n.Scale, Remaining = n.RemainingHarvests, Depleted = n.Depleted, RespawnAt = n.RespawnAt, SeedKey = n.SeedKey ?? "", FuelLitres = n.FuelLitres >= 0f ? n.FuelLitres : (float?)null });
             }
             dto.SeededChunks.AddRange(w.SeededChunks);
@@ -433,7 +434,8 @@ namespace Afterfall.Persistence
 
             foreach (NodeDto nd in dto.Nodes)
             {
-                if (content.Node(nd.DefId) == null)
+                ResourceNodeDefinition def = content.Node(nd.DefId);
+                if (def == null)
                 {
                     warnings?.Add($"Skipped node {nd.Id}: unknown definition '{nd.DefId}'.");
                     continue;
@@ -441,7 +443,8 @@ namespace Afterfall.Persistence
                 w.AddNode(new ResourceNodeState
                 {
                     Id = new EntityId(nd.Id), DefId = nd.DefId, Position = nd.Position, Yaw = nd.Yaw, Scale = nd.Scale, RemainingHarvests = nd.Remaining, Depleted = nd.Depleted, RespawnAt = nd.RespawnAt,
-                    SeedKey = nd.SeedKey ?? "", Touched = !string.IsNullOrEmpty(nd.SeedKey), FuelLitres = nd.FuelLitres ?? -1f
+                    SeedKey = nd.SeedKey ?? "", FuelLitres = nd.FuelLitres ?? -1f,
+                    Touched = !string.IsNullOrEmpty(nd.SeedKey) && !(OutbreakState.IsWreck(nd.SeedKey) && nd.Remaining >= def.Harvests)
                 });
             }
 

@@ -159,7 +159,7 @@ namespace Afterfall.Services
         /// </summary>
         private OpResult SitDown(float stamina, float stress, float boredom, string text, bool pastime = false)
         {
-            if (HuntedWithin(SleepRules.HuntedRange * 0.5f)) return OpResult.Fail("danger", "Not now: the infected are after you.");
+            if (HuntedWithin(SleepRules.HuntedRange * 0.5f)) return OpResult.Fail("danger", "Not now: the infected are hunting close by.");
             ConditionState c = Player.EnsureCondition();
             bool eases = World.Settings.Nerves && c.EasedHours <= 0f;
             if (pastime && World.Settings.Nerves && !eases) return OpResult.Fail("enough", "You have had enough of that for now.");

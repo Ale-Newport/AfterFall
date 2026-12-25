@@ -190,7 +190,7 @@ namespace Afterfall.Domain.World
             _host.Cry(StreetSound.Horn, car.Vehicle.Position, HornNoise, "car horn");
         }
 
-        /// <summary>Whether a driver may stop here for good: clear of crossings, corners, doors and other parked cars.</summary>
+        /// <summary>Whether a driver may stop here for good: clear of crossings, corners, doors, lamp posts and other parked cars.</summary>
         private bool CanPullUp(Car car)
         {
             if (!car.CanPullOver(.2f) || !Straight(car)) return false;
@@ -208,7 +208,7 @@ namespace Afterfall.Domain.World
                 if (other.Route != car.Route && other.Route.Near(spot, 3) && other.Route.Clearance(spot) < 2.5f) return false;
             _doors.Clear();
             _map.DoorsNear(spot, 4.5f, _doors);
-            if (_doors.Count > 0) return false;
+            if (_doors.Count > 0 || LampAtKerb(car)) return false;
             int near = 0, all = 0;
             foreach (VehicleState v in _world.Vehicles.Values)
             {
@@ -219,6 +219,15 @@ namespace Afterfall.Domain.World
                 if (d < 256f) near++;
             }
             return near < LeftNearby && all < LeftInAll;
+        }
+
+        /// <summary>Whether a lamp post stands on the strip of kerb the car would climb: from where it is now to the farthest it can come to rest.</summary>
+        private bool LampAtKerb(Car car)
+        {
+            Vec3 f = car.Forward;
+            // It brakes once it is nearly half over (Dodge, Halt).
+            float v = Math.Min(8.8f, car.Speed), over = KerbSide * .45f / Math.Min(1.8f, .3f + .35f * v);
+            return _map.LampIn(car.Vehicle.Position + new Vec3(f.Z, 0, -f.X) * (KerbSide - car.Side), f, 2.8f, v * over + v * v / 16f + 3.3f, 1.2f);
         }
 
         // No bend for two seconds either way: on one, the car on the kerb would lie across the lane of those behind it.

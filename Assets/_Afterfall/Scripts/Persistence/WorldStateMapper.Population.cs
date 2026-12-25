@@ -42,11 +42,11 @@ namespace Afterfall.Persistence
         public int DriftedHours { get; set; } = -1;
         public double MovedAt { get; set; } = -1;
         public double NextHordeAt { get; set; } = -1;
-        public double DrawnUntil { get; set; } = -1;
-        public Vec3 DrawnFrom { get; set; }
-        public float DrawnRadius { get; set; }
         public double WarnedUntil { get; set; } = -1;
         public int QuietNightDay { get; set; }
+
+        /// <summary>Loud noises that may still be going on.</summary>
+        public List<DrawingNoise> Noises { get; set; }
         public List<InfectedCellDto> Cells { get; set; }
         public List<InfectedGroupDto> Groups { get; set; }
     }
@@ -81,8 +81,9 @@ namespace Afterfall.Persistence
             var to = new PopulationDto
             {
                 RngState = p.Rng.State, NextGroupId = p.NextGroupId, DriftedHours = p.DriftedHours, MovedAt = p.MovedAt, NextHordeAt = p.NextHordeAt,
-                DrawnUntil = p.DrawnUntil, DrawnFrom = p.DrawnFrom, DrawnRadius = p.DrawnRadius, WarnedUntil = p.WarnedUntil, QuietNightDay = p.QuietNightDay
+                WarnedUntil = p.WarnedUntil, QuietNightDay = p.QuietNightDay
             };
+            if (p.Noises.Count > 0) to.Noises = p.Noises.ConvertAll(Copy);
             if (p.Cells.Count > 0)
             {
                 var keys = new List<long>(p.Cells.Keys);
@@ -117,11 +118,11 @@ namespace Afterfall.Persistence
             p.DriftedHours = from.DriftedHours;
             p.MovedAt = from.MovedAt;
             p.NextHordeAt = from.NextHordeAt;
-            p.DrawnUntil = from.DrawnUntil;
-            p.DrawnFrom = from.DrawnFrom;
-            p.DrawnRadius = from.DrawnRadius;
             p.WarnedUntil = from.WarnedUntil;
             p.QuietNightDay = from.QuietNightDay;
+            if (from.Noises != null)
+                foreach (DrawingNoise n in from.Noises)
+                    if (n != null) p.Noises.Add(Copy(n));
             if (from.Cells != null)
                 foreach (InfectedCellDto c in from.Cells)
                     if (c != null && c.D != 0) p.Cells[InfectedLand.Key(c.X, c.Z)] = new InfectedCell { Change = c.D, SeenHour = c.H };
@@ -138,6 +139,8 @@ namespace Afterfall.Persistence
                 p.NextGroupId = Math.Max(p.NextGroupId, g.Id + 1);
             }
         }
+
+        private static DrawingNoise Copy(DrawingNoise n) => new DrawingNoise { From = n.From, Radius = n.Radius, Until = n.Until };
 
         /// <summary>What an infected has under way besides its state: absent when there is nothing to say.</summary>
         private static void PopulationToDto(ZombieState z, ZombieDto dto)
