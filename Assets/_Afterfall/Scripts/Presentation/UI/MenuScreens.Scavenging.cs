@@ -29,7 +29,7 @@ namespace Afterfall.Presentation.UI
     {
         partial void ScavengingSettings(AppSettings s)
         {
-            var line = Root.Put(new Toggle("Show the journal's next step above the vitals") { value = s.ShowObjective });
+            var line = _body.Put(new Toggle("Show the journal's next step above the vitals") { value = s.ShowObjective });
             line.RegisterValueChangedCallback(e => { s.ShowObjective = e.newValue; Apply(); });
         }
     }
