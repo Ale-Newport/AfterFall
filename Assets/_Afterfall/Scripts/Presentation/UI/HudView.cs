@@ -171,7 +171,7 @@ namespace Afterfall.Presentation.UI
                     _craftShown = "read:" + reading.Id;
                     UiKit.SetIcon(_craftIcon, reading);
                 }
-                _craftLabel.text = $"Reading {reading.Name} — move to put it down";
+                _craftLabel.text = $"Reading {reading.Name} — move to put it down (you keep your place)";
                 _craftBar.Set(ReadingRules.Progress(p, items), "");
             }
             if (job != null)
@@ -248,8 +248,8 @@ namespace Afterfall.Presentation.UI
             _warmth.Set(v.Warmth / 100f, $"Warmth {v.Warmth:0}%{(v.Warmth <= 0f ? " FREEZING" : cold ? " COLD" : "")} · {p.FeltTemperatureC:0} °C{trend}");
             _warmth.SetColor(cold ? ColdColor : WarmColor);
             float carried = _gc.Session.CarriedWeight;
-            _carry.text = $"Carrying {carried:0.0} / {PlayerState.CarryMaxKg:0} kg{(carried > PlayerState.CarryComfortKg ? "  (encumbered)" : "")}";
-            UiKit.SetClass(_carry, "warn", carried > PlayerState.CarryComfortKg);
+            _carry.text = $"Carrying {carried:0.0} / {_gc.Session.CarryMax:0} kg{(carried > _gc.Session.CarryComfort ? "  (encumbered)" : "")}";
+            UiKit.SetClass(_carry, "warn", carried > _gc.Session.CarryComfort);
             var clock = _gc.Session.World.Clock;
             WeatherReadout weather = _gc.Session.WeatherNow;
             GameSettings gs = _gc.Session.World.Settings;
@@ -277,7 +277,7 @@ namespace Afterfall.Presentation.UI
                 string line = char.ToUpperInvariant(wounds[0]) + wounds.Substring(1);
                 lines.Add(WoundRules.NeedsCare(v) ? "! " + line + " — treat " + (v.Wounds.Count > 1 ? "them" : "it") + " from the backpack (I)" : line);
             }
-            if (carried > PlayerState.CarryComfortKg) lines.Add("! Over-encumbered — moving slower");
+            if (carried > _gc.Session.CarryComfort) lines.Add("! Over-encumbered — moving slower");
             if (v.Warmth <= 0f && !v.IsDead) lines.Add("! Freezing — you are losing health. Get to a fire or under a roof.");
             else if (SurvivalRules.IsCold(v, _gc.Session.Content.Survival)) lines.Add("! Cold — food burns faster and you tire sooner");
             WeatherForecast forecast = _gc.Session.Forecast();

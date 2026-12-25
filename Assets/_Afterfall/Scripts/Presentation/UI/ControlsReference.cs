@@ -78,6 +78,7 @@ namespace Afterfall.Presentation.UI
                 R("Pause menu", K(i.Pause), "Also closes windows"),
                 R("Help and controls", K(i.Help), ""),
                 R("Backpack and crafting", K(i.Inventory), ""),
+                R("Character", K(i.Character), "Who you are, your skills, traits, wounds and what they come to"),
                 R("Construction menu", K(i.Build), ""),
                 R("Strategic view", K(i.ToggleTactical), $"{Composite(i.TacPan)} pan, {K(i.TacRotate, 1)}/{K(i.TacRotate, 2)} rotate, wheel zoom, {K(i.TacSelect)} select, {K(i.TacCommand)} command"),
                 R("World map", K(i.WorldMap), "Left click waypoint, right click marker, drag, wheel zoom"),

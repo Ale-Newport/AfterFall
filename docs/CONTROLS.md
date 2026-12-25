@@ -50,6 +50,7 @@ Every keyboard and mouse binding below can be changed in **Settings → Key bind
 | Pause menu | Esc | Also closes any window | No |
 | Help and controls | F1 | | No |
 | Backpack and crafting | I | | No |
+| Character | K | Who you are, skills and what they change, traits, wounds, and what it all comes to; also from the backpack | No |
 | Construction menu | B | | No |
 | Strategic view | Tab | W A S D pan, Q / E rotate, wheel zoom, left click select, right click command, middle drag pan, Shift fast pan, R rotate blueprint | No |
 | World map | M | Left click waypoint, right click marker, drag to pan, wheel zoom | No |

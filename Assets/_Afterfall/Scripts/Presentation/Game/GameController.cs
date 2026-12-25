@@ -501,8 +501,10 @@ namespace Afterfall.Presentation
             }
             if (IsDead) return;
             bool menuWindow = IsPausingWindow(Ui.CurrentWindow);
-            if (i.Inventory.WasPressedThisFrame() && !menuWindow) Ui.ToggleInventory();
-            if (i.Build.WasPressedThisFrame() && !menuWindow)
+            // Letters typed into a field (a search, a marker's name) are text, not shortcuts.
+            bool noLetters = menuWindow || Ui.Typing;
+            if (i.Inventory.WasPressedThisFrame() && !noLetters) Ui.ToggleInventory();
+            if (i.Build.WasPressedThisFrame() && !noLetters)
             {
                 Build.Cancel();
                 Ui.ToggleBuildMenu();
@@ -529,11 +531,11 @@ namespace Afterfall.Presentation
                 else if (Player.Climbing) ToastThrottled("Get off the ladder first.", Severity.Warning);
                 else ToggleFlight();
             }
-            if (i.WorldMap.WasPressedThisFrame() && !menuWindow) Ui.ToggleWorldMap();
+            if (i.WorldMap.WasPressedThisFrame() && !noLetters) Ui.ToggleWorldMap();
             if (i.MinimapZoomIn.WasPressedThisFrame()) Ui.ZoomMinimap(-1);
             if (i.MinimapZoomOut.WasPressedThisFrame()) Ui.ZoomMinimap(1);
 
-            if (!menuWindow) HandleAreaKeys();
+            if (!noLetters) HandleAreaKeys();
             if (!GameplayInputActive) return;
             for (int h = 0; h < i.Hotbar.Length; h++)
                 if (i.Hotbar[h].WasPressedThisFrame()) Session.SelectHotbar(h);

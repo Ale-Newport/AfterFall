@@ -50,6 +50,7 @@ Todas las teclas y botones de esta lista se pueden cambiar en **Ajustes → Key 
 | Menú de pausa | Esc | También cierra cualquier ventana | No |
 | Ayuda y controles | F1 | | No |
 | Mochila y fabricación | I | | No |
+| Personaje | K | Quién eres, habilidades y lo que cambian, rasgos, heridas y el efecto de todo junto; también desde la mochila | No |
 | Menú de construcción | B | | No |
 | Vista estratégica | Tab | W A S D desplazar, Q / E girar, rueda zoom, clic izquierdo seleccionar, clic derecho ordenar, arrastrar con el botón central, Mayús desplazamiento rápido, R girar plano | No |
 | Mapa del mundo | M | Clic izquierdo punto de destino, clic derecho marcador, arrastrar para mover, rueda zoom | No |
