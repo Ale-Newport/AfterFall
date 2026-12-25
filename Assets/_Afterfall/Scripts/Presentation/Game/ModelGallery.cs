@@ -355,6 +355,7 @@ namespace Afterfall.Presentation
             Add("survivor", PlayerCharacter.SurvivorPalette, false, 0f);
             for (int v = 0; v < 6; v++) Add("colonist_" + v, ColonistView.PaletteFor(v), false, 1.2f + v * 1.2f);
             for (int v = 0; v < 6; v++) Add("infected_" + v, ZombieView.PaletteFor(v), true, 8.4f + v * 1.2f);
+            for (int v = 0; v < 2; v++) Add("runner_" + v, ZombieView.PaletteFor(v, true), true, 15.6f + v * 1.2f);
             foreach (var (_, rig) in rigs) rig.Animate(0f, false, true, 0.02f);
             yield return Shoot("characters/_lineup", lineup, 20f, 8f);
             foreach ((string name, HumanoidRig rig) in rigs)
@@ -372,8 +373,9 @@ namespace Afterfall.Presentation
             yield return Shoot("characters/_walking", lineup, 70f, 8f);
             Destroy(lineup);
 
-            // The motion-captured gait: a walk (1.3 m/s) and a run (3.6 m/s), six moments of one cycle each, from the side.
-            foreach ((string label, float speed) in new[] { ("walk", 1.3f), ("run", 3.6f) })
+            // The motion-captured gait: a walk (1.3 m/s) and a run (3.6 m/s), six moments of one cycle each, from the side;
+            // and an infected runner at full speed.
+            foreach ((string label, float speed) in new[] { ("walk", 1.3f), ("run", 3.6f), ("infected_runner", 5f) })
             {
                 GameObject strip = Subject("gait_" + label);
                 for (int i = 0; i < 6; i++)
@@ -381,7 +383,8 @@ namespace Afterfall.Presentation
                     var holder = new GameObject(label + i).transform;
                     holder.SetParent(strip.transform, false);
                     holder.localPosition = new Vector3(0f, 0f, i * 1.1f);
-                    HumanoidRig rig = HumanoidRig.Create(holder, PlayerCharacter.SurvivorPalette, false);
+                    bool runner = label == "infected_runner";
+                    HumanoidRig rig = HumanoidRig.Create(holder, runner ? ZombieView.PaletteFor(0, true) : PlayerCharacter.SurvivorPalette, runner);
                     float stride = GaitClips.Available ? GaitClips.Stride(speed) : 1.2f;
                     int steps = Mathf.RoundToInt(stride * (i / 6f + 1f) / (speed * 0.02f)); // a full cycle to settle, then i sixths
                     for (int k = 0; k < steps; k++) rig.Animate(speed, false, true, 0.02f);
@@ -402,8 +405,8 @@ namespace Afterfall.Presentation
                     holder.SetParent(strip.transform, false);
                     holder.localPosition = new Vector3(0f, 0f, i * 1.1f);
                     bool shambling = kind == 1 || kind == 2;
-                    // Variant 1 is the mirrored limp; 0 the limp as captured.
-                    HumanoidRig rig = HumanoidRig.Create(holder, shambling ? ZombieView.PaletteFor(kind == 2 ? 1 : 0) : ColonistView.PaletteFor(3), shambling);
+                    // The second gait (looks 30 to 59) is the mirrored limp; the first the limp as captured.
+                    HumanoidRig rig = HumanoidRig.Create(holder, shambling ? ZombieView.PaletteFor(kind == 2 ? 30 : 0) : ColonistView.PaletteFor(3), shambling);
                     GaitClips.Clip clip = kind == 0 ? GaitClips.Crouch : shambling ? GaitClips.Limp : kind == 3 ? GaitClips.TurnLeft : GaitClips.Idle;
                     float speed = kind == 0 ? 0.7f : shambling ? 1f : 0f, dt = 0.02f;
                     // One full cycle to settle, then i sixths of the next.
