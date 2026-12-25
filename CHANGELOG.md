@@ -81,6 +81,7 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 - A machine, generator, battery, lamp or pole at or below 30 % health is broken: it stops and leaves its grid until repaired. Broken equipment can be repaired from its prompt or panel.
 
 ### Fixed
+- Bodies that are thrown, or drop from a jump, lie on the ground where they stop, also on slopes and steps, and can be hit where they are seen to lie; bodies on a foundation no longer sink into it after loading.
 - Drivers past their stop line did not see people on a crossing more than three metres above sea level.
 - Walkers caught far from the survivor never turned, and people turned although the infection was switched off.
 - LB + A opens the construction menu; windows and lists fit at an interface scale of 1.6; day and time are no longer doubled.

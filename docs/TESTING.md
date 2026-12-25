@@ -151,7 +151,7 @@ open -W -n Builds/macOS/AFTERFALL.app --args -afterfall-tour "$PWD/Logs/tour" -s
 | Scene | What it shows |
 |---|---|
 | `runs` | load screen, typing, pause at the wheel, waking up 2 km away, gamepad, the end of a one-life run |
-| `combat` | each weapon class at contact, shove, knockdown, stomp, takedown, aimed fire (valley or coast) |
+| `combat` | each weapon class at contact, shove, knockdown, stomp, takedown, aimed fire, an infected pushed down a slope (valley or coast) |
 | `horde` | bystanders who run, hide and come back; 0, 40 and 90 infected on the Northbridge avenue with frame times; a row of the looks; a street with its own population, a blast that empties the streets, an announced horde |
 | `condition` | icons, panic, the sleep window, a night asleep, a fall |
 | `skills` | the character window, a level-up, reading, the world rules, stopped time |
@@ -160,6 +160,7 @@ open -W -n Builds/macOS/AFTERFALL.app --args -afterfall-tour "$PWD/Logs/tour" -s
 | `facades`, `facades_shops`, `facades_wilds`, `facades_blackout`, `facades_low` | the city by day and night, shopfronts, dark country, a power cut, the Low profile; `facades_old` needs the basin. Run `facades` first when comparing frame costs: buildings visited earlier in the same run add draws |
 | `menu` | the living main menu, its pages, leaving it by a load at three moments, its frame cost |
 | `screens` | worn bags, inventory and controls at an interface scale of 1.6, the messages of a fight, the journal's log, the map, name plates |
+| `room_light`, `room_lift` | one light on the survivor, tools, figures and blood in a room by day, in a storm and under a moon; the light of each storey on lift rides |
 | `streets` | roads, kerbs and trees by day, dawn and dusk, in the rain and after it (also valley and region) |
 
 Run `horde` before `outbreak` (its bystanders need streets that still stand), and `scavenging` by itself.
