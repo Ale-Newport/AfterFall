@@ -38,7 +38,8 @@ Shader "Afterfall/Sky"
             #pragma vertex SkyVertex
             #pragma fragment SkyFragment
 
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "AfterfallAir.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _ZenithColor;
@@ -163,22 +164,14 @@ Shader "Afterfall/Sky"
                 float3 sunDir = normalize(_SunDirection.xyz);
                 float3 moonDir = normalize(_MoonDirection.xyz);
                 float up = d.y;
-                float above = smoothstep(-0.03, 0.02, up);
+                float above = AfterfallSkyAbove(up);
 
-                // Gradient: a hazy band at the horizon that deepens quickly towards the zenith.
-                float h = saturate(up);
-                float3 col = lerp(_HorizonColor.rgb, _ZenithColor.rgb, (1.0 - exp(-h * 4.0)) / 0.9817);
-
-                // Twilight band hugging the horizon, strongest towards the sun's azimuth (both sides
-                // of the horizon line, so the sky below distant terrain edges stays seamless).
-                float2 dh = d.xz / max(length(d.xz), 1e-4);
-                float2 sh = sunDir.xz / max(length(sunDir.xz), 1e-4);
-                float az = dot(dh, sh) * 0.5 + 0.5;
-                col += _HorizonGlowColor.rgb * exp(-abs(up) * 6.0) * (az * az * az * 0.85 + 0.15);
+                // The same gradient the land fades into (AfterfallAir.hlsl).
+                float3 col = AfterfallSkyBand(d, sunDir, _ZenithColor.rgb, _HorizonColor.rgb, _HorizonGlowColor.rgb);
 
                 // Sun halo (forward scattering).
                 float cs = dot(d, sunDir);
-                float halo = pow(saturate(cs), 6.0) * 0.22 + pow(saturate(cs), 48.0) * 0.5 + pow(saturate(cs), 900.0) * 1.6;
+                float halo = AfterfallSkyHalo(cs) + pow(saturate(cs), 900.0) * 1.6;
                 col += _SunHaloColor.rgb * halo * above;
 
                 // Night: stars and the moon (hidden by clouds below).

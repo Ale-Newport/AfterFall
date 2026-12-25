@@ -1,7 +1,6 @@
 using Afterfall.Core;
 using Afterfall.Domain.World;
 using UnityEngine;
-using UnityEngine.Rendering;
 #if AFTERFALL_URP
 using UnityEngine.Rendering.Universal;
 #endif
@@ -9,35 +8,38 @@ using UnityEngine.Rendering.Universal;
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// Mist on the low ground: thick at dawn, thin at dusk and through the night, and rising from wet land when the
-    /// rain has stopped. It lies on the floor of whatever valley or street the camera is in. Nothing is drawn while the
-    /// air is clear, nor on the lowest quality, whose pipeline has no depth texture.
+    /// The air of the moment (<see cref="AirModel"/>) at the place the camera is in, for AfterfallAir.hlsl and
+    /// <see cref="AirLight"/>: mist on the floor of the valley or street, haze over the land in the colours of the sky,
+    /// and dust that shows the sun's beams. Nothing is drawn on the lowest quality, whose pipeline has no depth texture.
     /// </summary>
     [DefaultExecutionOrder(210)] // after the camera has moved
     public sealed class GroundMist : MonoBehaviour
     {
-        private const float Clear = 0.00006f;
-        private static readonly int LayerId = Shader.PropertyToID("_Layer"), GlowId = Shader.PropertyToID("_Glow");
+        private const float Clear = 0.00006f, HazeDepth = 130f, BeamReach = 100f;
+        private static readonly int LayerId = Shader.PropertyToID("_AfterfallMistLayer"), GlowId = Shader.PropertyToID("_AfterfallMistGlow"),
+            HorizonId = Shader.PropertyToID("_AfterfallAirHorizon"), ZenithId = Shader.PropertyToID("_AfterfallAirZenith"),
+            SkyGlowId = Shader.PropertyToID("_AfterfallAirGlow"), HaloId = Shader.PropertyToID("_AfterfallAirHalo"), SunId = Shader.PropertyToID("_AfterfallAirSun");
+        // The same colours where the sky has them (SkyRig).
+        private static readonly int SkyHorizonId = Shader.PropertyToID("_HorizonColor"), SkyZenithId = Shader.PropertyToID("_ZenithColor"),
+            SkyBandId = Shader.PropertyToID("_HorizonGlowColor"), SkyHaloId = Shader.PropertyToID("_SunHaloColor"), SkySunId = Shader.PropertyToID("_SunDirection");
 
         private GameController _gc;
-        private Material _material;
-        private Mesh _screen;
+        private AirLook _air;
         private float _thickness, _depth = 20f, _floor = float.NaN, _wait;
-        private float _target, _layer = 20f, _ground; // what the last survey asks for
+        private float _ground; // what the last survey found
+        private float _haze, _dust;
         private Vector2 _drift;
+        private static bool _drawn;
 
         /// <summary>Share of the light lost per metre on the lowest ground (diagnostics, the tour).</summary>
         public float Thickness => _thickness;
 
+        /// <summary>Share of the light lost per metre to the haze at the height of the land around (diagnostics, the tour).</summary>
+        public float Haze => _haze;
+
         public void Initialize(GameController gc)
         {
             _gc = gc;
-            var asset = Resources.Load<Material>("Materials/AfterfallMist");
-            if (asset == null || asset.shader == null || !asset.shader.isSupported) return;
-            _material = new Material(asset) { name = "Ground mist" };
-            _screen = new Mesh { name = "Ground mist" };
-            _screen.SetVertices(new[] { new Vector3(-1f, -1f, 0f), new Vector3(3f, -1f, 0f), new Vector3(-1f, 3f, 0f) });
-            _screen.SetTriangles(new[] { 0, 1, 2 }, 0, false);
             Settle();
         }
 
@@ -51,7 +53,11 @@ namespace Afterfall.Presentation
 
         private void LateUpdate()
         {
-            if (_gc == null || !_gc.Running || _material == null || _gc.CameraRig == null || _gc.CameraRig.Camera == null) return;
+            if (_gc == null || !_gc.Running || _gc.CameraRig == null || _gc.CameraRig.Camera == null || !Drawable())
+            {
+                ClearAir();
+                return;
+            }
             Camera view = _gc.CameraRig.Camera;
             Vector3 eye = view.transform.position;
             _wait -= Time.deltaTime;
@@ -61,24 +67,53 @@ namespace Afterfall.Presentation
                 Survey(eye.ToWorld());
             }
             bool jump = _thickness < 0f;
-            _thickness = jump ? _target : Mathf.MoveTowards(_thickness, _target, Time.deltaTime * 0.00012f);
+            _thickness = jump ? _air.Mist : Mathf.MoveTowards(_thickness, _air.Mist, Time.deltaTime * 0.00012f);
             _floor = jump || float.IsNaN(_floor) || Mathf.Abs(_floor - _ground) > 60f ? _ground : Mathf.Lerp(_floor, _ground, 1f - Mathf.Exp(-Time.deltaTime * 0.35f));
-            _depth = jump ? _layer : Mathf.MoveTowards(_depth, _layer, Time.deltaTime * 0.6f);
-            float thickness = _thickness * DayNightCycle.FogScale;
-            if (thickness < Clear || !Drawable()) return;
+            _depth = jump ? _air.MistDepth : Mathf.MoveTowards(_depth, _air.MistDepth, Time.deltaTime * 0.6f);
+            _haze = jump ? _air.Haze : Mathf.MoveTowards(_haze, _air.Haze, Time.deltaTime * 0.00002f);
+            _dust = jump ? _air.Dust : Mathf.MoveTowards(_dust, _air.Dust, Time.deltaTime * 0.0002f);
+            float thickness = _thickness * DayNightCycle.FogScale, floor = _floor - Conversions.Origin.y;
 
             _drift += new Vector2(0.9f, 0.35f) * Time.deltaTime;
             Light sun = RenderSettings.sun;
-            float glow = sun != null && sun.isActiveAndEnabled ? 0.3f * Mathf.InverseLerp(0.6f, 0.05f, -sun.transform.forward.y) : 0.02f;
-            _material.SetVector(LayerId, new Vector4(_floor - Conversions.Origin.y, 1f / _depth, thickness, 0.88f));
-            _material.SetVector(GlowId, new Vector4(_drift.x, _drift.y, glow, 0f));
-            var rp = new RenderParams(_material)
+            float up = sun != null ? -sun.transform.forward.y : 1f;
+            float glow = sun != null && sun.isActiveAndEnabled ? 0.3f * Mathf.InverseLerp(0.6f, 0.05f, up) : 0.02f;
+            Shader.SetGlobalVector(LayerId, new Vector4(floor, 1f / _depth, thickness < Clear ? 0f : thickness, 0.88f));
+            Shader.SetGlobalVector(GlowId, new Vector4(_drift.x, _drift.y, glow, 0f));
+
+            // The small worlds have a thicker fog of their own, so the haze on top of it is thinner.
+            float haze = _haze * (_gc.Session.World.Layout.IsChunked ? 1f : 0.4f);
+            Material sky = SkyRig.SkyMaterial;
+            if (sky != null)
             {
-                camera = view, layer = Layers.Terrain, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false,
-                worldBounds = new Bounds(eye, Vector3.one * 100f)
-            };
-            Graphics.RenderMesh(rp, _screen, 0, Matrix4x4.identity);
+                // Low light is warm all the way: only the high sun leaves the middle distance blue.
+                float blue = sun != null && sun.isActiveAndEnabled ? Mathf.InverseLerp(0.15f, 0.5f, up) * sun.shadowStrength : 0f;
+                Shader.SetGlobalVector(HorizonId, With(sky.GetVector(SkyHorizonId), 1f));
+                Shader.SetGlobalVector(ZenithId, With(sky.GetVector(SkyZenithId), haze));
+                Shader.SetGlobalVector(SkyGlowId, With(sky.GetVector(SkyBandId), floor));
+                Shader.SetGlobalVector(HaloId, With(sky.GetVector(SkyHaloId), 1f / HazeDepth));
+                Shader.SetGlobalVector(SunId, With(((Vector3)sky.GetVector(SkySunId)).normalized, blue));
+            }
+            // The eye has opened to a room's own light, so it also sees the dust in the sun that falls through the window.
+            float room = Mathf.Clamp01(SkyRig.Adaptation / 0.8f);
+            bool shining = DayNightCycle.Shining != null && DayNightCycle.Shining.shadows != LightShadows.None;
+            AirNow.Beams = shining ? new Vector4(_dust + thickness, _air.RoomDust * room, Mathf.Lerp(0.07f, 0.3f, room), BeamReach) : Vector4.zero;
+            AirNow.Eye = sky != null ? view : null;
+            _drawn = true;
         }
+
+        private static Vector4 With(Vector3 v, float w) => new Vector4(v.x, v.y, v.z, w);
+
+        private static void ClearAir()
+        {
+            if (!_drawn) return;
+            _drawn = false;
+            AirNow.Eye = null;
+            Shader.SetGlobalVector(LayerId, Vector4.zero);
+            Shader.SetGlobalVector(HorizonId, Vector4.zero);
+        }
+
+        private void OnDisable() => ClearAir();
 
         private static bool Drawable()
         {
@@ -89,19 +124,12 @@ namespace Afterfall.Presentation
 #endif
         }
 
-        // How thick the mist wants to be now, and the lowest ground around.
+        // What hangs in the air now, and the lowest ground around.
         private void Survey(Vector3 world)
         {
             SimulationClock clock = _gc.Session.World.Clock;
-            float hour = (float)clock.TimeOfDay01 * 24f;
             var weather = _gc.Session.WeatherNow;
-            float dawn = Mathf.InverseLerp(4.2f, 6f, hour) * Mathf.InverseLerp(9.6f, 7f, hour), dusk = Mathf.InverseLerp(18.6f, 20.4f, hour) * Mathf.InverseLerp(24f, 21.5f, hour);
-            bool night = hour > 21f || hour < 5f;
-            // Wind and rain break up what settles on a still night; wet ground steams once the rain is over.
-            float still = 1f - 0.75f * Mathf.Max(weather.Rain, weather.Storm);
-            float steam = _gc.Wet != null && weather.Rain < 0.1f ? _gc.Wet.Film * clock.Daylight01 : 0f;
-            _target = 0.0026f * dawn * still + 0.0011f * dusk * still + (night ? 0.0007f * still : 0f) + 0.0011f * steam + 0.0009f * weather.Rain;
-            _layer = Mathf.Lerp(12f, 34f, Mathf.Max(weather.Rain, steam * 0.4f));
+            _air = AirModel.At((float)clock.TimeOfDay01 * 24f, clock.Daylight01, weather.Rain, weather.Storm, _gc.Wet != null ? _gc.Wet.Film : 0f);
 
             WorldLayout layout = _gc.Session.World.Layout;
             float low = float.MaxValue, sum = 0f;
@@ -116,12 +144,6 @@ namespace Afterfall.Presentation
             }
             // Between the lowest and the average, so that a street on a slope keeps some of it.
             _ground = Mathf.Lerp(low, sum / 8f, 0.45f);
-        }
-
-        private void OnDestroy()
-        {
-            if (_material != null) Destroy(_material);
-            if (_screen != null) Destroy(_screen);
         }
     }
 }

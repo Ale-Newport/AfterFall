@@ -49,6 +49,7 @@ Shader "Afterfall/Water"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
+            #include "AfterfallAir.hlsl"
 
             TEXTURE2D(_RippleMap);
             SAMPLER(sampler_RippleMap);
@@ -164,7 +165,7 @@ Shader "Afterfall/Water"
                 color = lerp(color, _FoamColor.rgb * (ambient + sunLight), foam * 0.35h);
                 half alpha = saturate(depthBelow / max(_ShoreFade, 1e-3));
 
-                color = MixFog(color, InitializeInputDataFog(float4(posWS, 1.0), input.fogFactor));
+                color = AfterfallThroughAir(color, posWS, InitializeInputDataFog(float4(posWS, 1.0), input.fogFactor), input.positionCS.xy);
                 return half4(color, alpha);
             }
             ENDHLSL
