@@ -136,12 +136,7 @@ namespace Afterfall.Presentation
                         RoomLamps.Burning(c.Placed.Plan, f, s.Fittings, s.Strength, s.Warmth);
                         Start(gc, c.Placed.Plan, s);
                     }
-                    else if (s.Work == null && s.Stale)
-                    {
-                        s.Day = null;
-                        Start(gc, c.Placed.Plan, s);
-                    }
-                    else if (s.Work == null && RoomLamps.Burning(c.Placed.Plan, f, s.Fittings, s.Strength, s.Warmth)) Start(gc, c.Placed.Plan, s);
+                    else if (s.Work == null && (s.Stale || RoomLamps.Burning(c.Placed.Plan, f, s.Fittings, s.Strength, s.Warmth))) Start(gc, c.Placed.Plan, s);
                 }
             }
         }
@@ -157,11 +152,12 @@ namespace Afterfall.Presentation
             _next = 0f;
         }
 
-        // The daylight of a storey changes with its windows only; otherwise its lamps alone are worked out again.
+        // The daylight of a storey changes with its windows only; otherwise its lamps alone are worked out again. What it
+        // had stays on show until the new light is ready.
         private static void Start(GameController gc, BuildingPlan plan, Storey s)
         {
             int floor = s.Floor;
-            RoomLightMap day = s.Day;
+            RoomLightMap day = s.Stale ? null : s.Day;
             s.Stale = false;
             Dictionary<string, WindowState> windows = gc != null && day == null ? gc.Session.World.WindowsIn(plan.Id) : null;
             List<RoomLamp> fittings = s.Fittings;
@@ -297,7 +293,13 @@ namespace Afterfall.Presentation
             Probe[0].AddDirectionalLight(Vector3.up, even, 0.12f);
             // What the sun's shadows let through belongs outside (AfterfallRoomAmbient).
             Light sun = RenderSettings.sun;
-            if (sun != null && sun.isActiveAndEnabled) Probe[0].AddDirectionalLight(-sun.transform.forward, sun.color.linear, -sun.intensity * (1f - sun.shadowStrength));
+            if (sun != null && sun.isActiveAndEnabled)
+            {
+                float leak = sun.intensity * (1f - sun.shadowStrength) * CloudShadows.Leave(at);
+                Probe[0].AddDirectionalLight(-sun.transform.forward, sun.color.linear, -leak);
+                // A probe is too coarse for the edge of the lit side and takes up to 0.09 there that never came.
+                Probe[0].AddAmbientLight(sun.color.linear * (leak * 0.09f));
+            }
             if (side > 0.02f) Probe[0].AddDirectionalLight(towards / side, sided, side);
             if (_block == null) _block = new MaterialPropertyBlock();
             _block.CopySHCoefficientArraysFrom(Probe);

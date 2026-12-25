@@ -173,26 +173,39 @@ namespace Afterfall.Presentation
             MeshBuilder glass = kit[Glass];
             glass.Matrix = frame;
             glass.Color = Color.white;
-            void Splinter(Vector3 a, Vector3 b, Vector3 tip)
+            // A piece of the pane, given by its corners in turn.
+            void Shard(params Vector3[] around)
             {
                 Vector3 thick = Vector3.forward * 0.006f;
-                glass.Tri(a + thick, tip + thick, b + thick);
-                glass.Tri(a + thick, b + thick, tip + thick);
-                glass.Tri(a - thick, b - thick, tip - thick);
-                glass.Tri(a - thick, tip - thick, b - thick);
-                glass.Quad(a - thick, a + thick, tip + thick, tip - thick);
-                glass.Quad(tip - thick, tip + thick, b + thick, b - thick);
+                for (int i = 1; i + 1 < around.Length; i++)
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        Vector3 off = thick * side;
+                        glass.Tri(around[0] + off, around[i] + off, around[i + 1] + off);
+                        glass.Tri(around[0] + off, around[i + 1] + off, around[i] + off);
+                    }
+                for (int i = 1; i < around.Length; i++)
+                {
+                    Vector3 one = around[i], next = around[(i + 1) % around.Length];
+                    glass.Quad(one - thick, one + thick, next + thick, next - thick);
+                }
             }
-            // Along one edge of a pane, pointing in: longer near the corners, where the glass holds best.
+            // Along one edge of a pane, pointing in: slivers, leaning ones, and here and there a wide piece that held,
+            // longer near the corners.
             void Edge(Vector3 from, Vector3 to, Vector3 into, float most)
             {
                 float length = (to - from).magnitude;
                 Vector3 along = (to - from) / Mathf.Max(0.01f, length);
                 for (float at = 0f; at < length - 0.02f;)
                 {
-                    float step = Mathf.Min(length - at, r.Range(0.06f, 0.17f)), corner = Mathf.Abs((at + step * 0.5f) / length * 2f - 1f);
-                    if (r.Range(0f, 1f) < 0.82f)
-                        Splinter(from + along * at, from + along * (at + step), from + along * (at + step * r.Range(0.1f, 0.9f)) + into * (r.Range(0.25f, 1f) * Mathf.Lerp(0.45f, 1f, corner) * most));
+                    float wide = r.Range(0f, 1f), step = Mathf.Min(length - at, Mathf.Lerp(0.035f, 0.36f, wide * wide)), corner = Mathf.Abs((at + step * 0.5f) / length * 2f - 1f);
+                    float deep = r.Range(0f, 1f), reach = most * Mathf.Lerp(0.15f, 1.35f, deep * deep) * Mathf.Lerp(0.6f, 1f, corner) * Mathf.Clamp(step / 0.14f, 0.45f, 1.3f);
+                    float first = r.Range(0.02f, 0.45f), second = r.Range(0.55f, 0.98f), lean = r.Range(-0.2f, 1.2f), lower = r.Range(0.3f, 0.8f), kind = r.Range(0f, 1f);
+                    Vector3 a = from + along * at, b = from + along * (at + step);
+                    if (kind > 0.55f && step > 0.09f)
+                        Shard(a, b, a + along * (step * second) + into * (reach * (kind > 0.77f ? lower : 1f)), a + along * (step * first) + into * (reach * (kind > 0.77f ? 1f : lower)));
+                    else if (kind > 0.16f)
+                        Shard(a, b, from + along * Mathf.Clamp(at + step * lean, 0f, length) + into * reach);
                     at += step;
                 }
             }

@@ -137,6 +137,13 @@ namespace Afterfall.Presentation
                 Check(WindowRules.Planks(w.WindowAt(second.Key)) == PlankRules.MaxPlanks, $"{WindowRules.Planks(w.WindowAt(second.Key))} planks across it");
                 yield return FromInside(side, second, "wi13_room_boarded");
                 yield return FromOutside(gc, side, second, "wi14_street_boarded");
+                // Under a cloud less of the sun comes through the shadows into the rooms: the wall must not turn black.
+                s.Weather.Hold(Afterfall.Domain.Weather.WeatherKind.Overcast);
+                Vector3 behind = second.At(0f, 1f, -0.5f).ToUnity();
+                yield return Until(() => CloudShadows.Leave(behind) < 0.8f, P(60f));
+                Line($"The clouds leave {CloudShadows.Leave(behind):0.00} of the sun over the house");
+                yield return FromInside(side, second, "wi14_room_boarded_under_a_cloud");
+                s.Weather.Hold(Afterfall.Domain.Weather.WeatherKind.Clear);
 
                 // ---- from upstairs only with something to stand on
                 PlanWindow upper = house.Plan.Floors > 1 ? PlanWindows.On(house.Plan, 1).FirstOrDefault(x => !x.Fixed && Ours(x)) : null;

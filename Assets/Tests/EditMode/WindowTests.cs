@@ -158,6 +158,21 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void ABoardedUpFloor_IsDimAndNotBlack()
+        {
+            AtHome(out PlacedPlan house);
+            var changed = new Dictionary<string, WindowState>();
+            foreach (PlanWindow w in PlanWindows.On(house.Plan, 0)) changed[w.Key] = new WindowState { PlankHealth = 4 * PlankRules.PlankHealth };
+            RoomLightMap bare = RoomLight.Daylight(house.Plan, 0), shut = RoomLight.Daylight(house.Plan, 0, changed);
+            foreach (PlanWindow w in PlanWindows.On(house.Plan, 0))
+            {
+                float x = w.X - w.OutX * 1.2f, z = w.Z - w.OutZ * 1.2f, before = bare.At(x, z, out _, out _), after = shut.At(x, z, out _, out _);
+                Assert.Less(after, before * 0.45f, w.Key + " lets too much in");
+                Assert.Greater(after, 0.08f, w.Key + " leaves nothing to see by");
+            }
+        }
+
+        [Test]
         public void ACrouchingSurvivor_IsLookedForLower_AndOnlyTheSurvivor()
         {
             GameSession g = AtHome(out PlacedPlan _);

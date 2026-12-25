@@ -6,6 +6,8 @@
 
 #define AF_HOUSES 4
 #define AF_STOREYS 3
+// The outer part of an outside wall, up to its panes: the reveals of its windows see the sky and not the room.
+#define AF_REVEAL 0.12
 
 TEXTURE2D_ARRAY(_RoomLight);
 int _RoomCount;
@@ -28,7 +30,7 @@ bool AfterfallRoomMaps(float3 at, out half4 day, out half4 lamps)
     {
         float2 d = at.xz - _RoomPlace[i].xy, turn = _RoomPlace[i].zw;
         float2 p = float2(d.x * turn.x - d.y * turn.y, d.x * turn.y + d.y * turn.x);
-        if (abs(p.x) > _RoomShape[i].x || abs(p.y) > _RoomShape[i].y) continue;
+        if (abs(p.x) > _RoomShape[i].x - AF_REVEAL || abs(p.y) > _RoomShape[i].y - AF_REVEAL) continue;
         float storey = floor((at.y - _RoomShape[i].z) / _RoomShape[i].w);
         int map = (int)(storey - AF_STOREYS * floor(storey / AF_STOREYS));
         if (abs(_RoomStoreys[i][map] - storey) > 0.5) return false;
@@ -73,7 +75,12 @@ void AfterfallRoomAmbient(float3 positionWS, half3 face, half3 normalWS, inout h
 #else
     half through = 1.0h;
 #endif
-    light -= _MainLightColor.rgb * (through * saturate(dot(normalWS, _MainLightPosition.xyz)));
+    half3 sun = _MainLightColor.rgb;
+    // No more than a cloud lets by: in a boarded up room the rest would leave the walls towards the sun black.
+#if defined(_LIGHT_COOKIES)
+    sun *= SampleMainLightCookie(positionWS);
+#endif
+    light -= sun * (through * saturate(dot(normalWS, _MainLightPosition.xyz)));
     ambient = light / dim;
     occlusion *= dim;
 }
