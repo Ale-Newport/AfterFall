@@ -97,6 +97,7 @@ namespace Afterfall.Presentation
                     kv.Value.RefreshFurniture(s, _gc.Session.Content);
                     kv.Value.RefreshAnimalSupply(s, _gc.Session.Content);
                 }
+            WatchFittings(observer, dt);
 
             if (_streamNodes)
             {

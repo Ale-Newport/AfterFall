@@ -507,13 +507,8 @@ namespace Afterfall.Presentation
             _gc.Sync?.ShowFittings(id);
         }
 
-        /// <summary>Whether the storey a thing of a building stands on is built, so it can be seen (<see cref="WorldSync.ShowFittings"/>).</summary>
-        internal bool Stands(string id, Vec3 place)
-        {
-            if (!_entries.TryGetValue(id, out Entry e) || e.Placed == null) return false;
-            e.Placed.ToPlan(place, out _, out _, out int floor); // the storey also of a door on the edge of the plan
-            return e.Floors.ContainsKey(floor);
-        }
+        /// <summary>Whether a storey of a building is built, so what stands on it can be seen (<see cref="WorldSync.ShowFittings"/>).</summary>
+        internal bool Stands(string id, int floor) => _entries.TryGetValue(id, out Entry e) && e.Placed != null && e.Floors.ContainsKey(floor);
 
         /// <summary>Whether the building around a place (if there is one) has the floor at that height built.</summary>
         public bool StandsAt(Vec3 place)

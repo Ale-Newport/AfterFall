@@ -65,7 +65,7 @@ namespace Afterfall.Presentation
 
         // How much a layer's own height decides where it gives way to another: stones stand out of the grass, a slab ends in a line.
         private static float Relief(int layer) =>
-            layer == Paving || layer == RoadPaint ? 0.1f : layer == TerrainSurfaces.Asphalt ? 0.35f : layer == TerrainSurfaces.Snow ? 0.5f : 1f;
+            layer == Paving || layer == RoadPaint ? 0.1f : layer == TerrainSurfaces.Asphalt ? 0.35f : layer == TerrainSurfaces.Snow || layer == TerrainSurfaces.Sand ? 0.5f : 1f;
 
         private static Pixels[] Generate()
         {

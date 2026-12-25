@@ -7,7 +7,6 @@ using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
 using Afterfall.Services;
 using UnityEngine;
-using EntityId = Afterfall.Core.EntityId;
 
 namespace Afterfall.Presentation
 {
@@ -142,6 +141,7 @@ namespace Afterfall.Presentation
             yield return Shot("20_two_thirds", mid + new Vector3(3f, 1.72f, -12f), mid + new Vector3(-18f, 7f, 52f), 61f);
             yield return MeasureFrames("the avenue at two thirds", 4f);
             SceneResolution.Apply(scale);
+            gc.Wet.Settle();
             gc.Player.Rig.SetVisible(true);
             Line($"The scene took {Time.realtimeSinceStartup - began:0} s");
         }
@@ -212,7 +212,7 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// The avenue's draw calls from one place: dry on arrival, dry again after a walk through the buildings around it, and in the
-        /// rain; each time also with the fittings of closed storeys drawn, as they were before.
+        /// rain; each time also with all doors and furniture drawn, as they were before.
         /// </summary>
         private IEnumerator AvenueDraws(GameController gc)
         {
@@ -259,10 +259,10 @@ namespace Afterfall.Presentation
             Check(seen > 2, $"Walked through {seen} buildings");
             yield return Measure("avenue dry after the visits");
             yield return Capture("atmosphere_31_avenue_after_visits");
-            DrawAllFittings(gc);
+            gc.Sync.DrawAllFittings = true;
             yield return Measure("avenue dry after the visits, all fittings drawn");
             yield return Capture("atmosphere_32_avenue_all_fittings");
-            foreach (string building in Buildings(gc)) gc.Sync.ShowFittings(building);
+            gc.Sync.DrawAllFittings = false;
 
             gc.Session.Weather.Hold(WeatherKind.Storm);
             yield return Until(() => gc.Session.WeatherNow.Rain > 0.95f, 60f);
@@ -270,21 +270,32 @@ namespace Afterfall.Presentation
             yield return Seconds(2f);
             yield return Measure("avenue in heavy rain after the visits");
             yield return Capture("atmosphere_33_avenue_rain");
-            DrawAllFittings(gc);
+            gc.Sync.DrawAllFittings = true;
             yield return Measure("avenue in heavy rain after the visits, all fittings drawn");
-            foreach (string building in Buildings(gc)) gc.Sync.ShowFittings(building);
+            gc.Sync.DrawAllFittings = false;
+
+            // Beside four buildings whose lower storeys stand: only what is behind the windows on this side is drawn, and
+            // the two pictures of the front show the same things in them.
+            gc.Player.Teleport(Ground(gc, layout.Ground(1352f, 7005f).ToUnity()));
+            yield return Seconds(8f);
+            yield return Measure("avenue in heavy rain beside four buildings");
+            gc.Sync.DrawAllFittings = true;
+            yield return Measure("avenue in heavy rain beside four buildings, all fittings drawn");
+            gc.Sync.DrawAllFittings = false;
+            Vector3 beside = gc.Player.transform.position + Vector3.up * 1.6f;
+            PropPlacement front = layout.EnsureChunk(WorldLayout.ChunkOf(1352f), WorldLayout.ChunkOf(7005f)).Blocks
+                .OrderBy(b => (Flat(b.Position.ToUnity()) - Flat(beside)).sqrMagnitude).First();
+            Vector3 facade = front.Position.ToUnity();
+            Aim(gc, beside, new Vector3(facade.x, beside.y + 0.6f, facade.z), 66f);
+            yield return Seconds(1.5f);
+            yield return Capture("atmosphere_34_windows_beside");
+            gc.Sync.DrawAllFittings = true;
+            yield return Seconds(0.3f);
+            yield return Capture("atmosphere_35_windows_all_fittings");
+            gc.Sync.DrawAllFittings = false;
             gc.Session.Weather.Hold(WeatherKind.Clear);
             yield return Until(() => gc.Session.WeatherNow.Rain < 0.02f, 60f);
             gc.Wet.Settle();
-        }
-
-        private static List<string> Buildings(GameController gc) => gc.Session.World.Structures.Values
-            .Select(s => CityInteriors.BuildingOf(s.SeedKey, out string b) ? b : null).Where(b => b != null).Distinct().ToList();
-
-        private static void DrawAllFittings(GameController gc)
-        {
-            foreach (KeyValuePair<EntityId, StructureView> kv in gc.Sync.Structures)
-                foreach (Renderer r in kv.Value.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = false;
         }
 
         /// <summary>What some camera or light draws now, by the group it belongs to: renderers, their materials, and those that cast shadows.</summary>
