@@ -9,6 +9,9 @@ Stages are functions of the seed, the pace and the clock. They are not saved, sl
 
 `OutbreakSystem` (Services, once a second) publishes `DistrictStageChanged` and keeps what the survivor knows. They learn a stage by being there, by walking in, or from a radio; the map shades only that (`OutbreakMapLayer`).
 
+## The mains
+`OutbreakTimeline.MainsAt(place, now)` is the electricity of a district, 0 to 1, from the seed and the clock like everything else: on while it stands, seven cuts while it falls (seconds at first, half an hour at the end, each with a flicker), and off for good 8 to 30 hours after it has fallen, at an hour of its own (`Place.DarkAt`). A place that holds out keeps its light. `GameSession.MainsAt(point)` answers for now and is 1 in a game without an outbreak. `GameController.FollowMains` gives it to `CityLights.PowerAt`, which the windows, shops, street lamps and traffic signals follow. Sockets, taps and fridges do not follow it yet.
+
 ## People and drivers
 `StreetTraffic.Panic` runs four times a second for the crossings around the survivor. A walker who sees an infected within 16 m (28 m when it is hunting), hears a shot or a scream, or sees others run, freezes for a moment and then takes the nearest door that is not on the threat's side, or runs along the street, or cowers. A walker the infected catch goes down, and gets up 12 to 25 seconds later as an infected in the same clothes (`ZombieState.Look`), at most six at a time around the survivor. `StreetTraffic` is the `IPreySource` behind `ZombieSystem.Crowd`.
 
@@ -24,12 +27,12 @@ Buses, trains, ferries and flights stop two hours before the first of their two 
 `StreetStories` decides what a named person says and asks for by the stage of their district. On a calm day someone who needs nothing stays at home; from the evacuation on a bed is all anyone asks for. Two in five of those not taken in leave with the evacuation, and one in four of the rest is still alive after the fall; some of the others turn. This happens out of sight.
 
 ## What is left in the streets
-`StreetDecor` works out, for a chunk and a moment, what lies in front of the houses: papers and police tape first, then luggage, boarded windows and warnings, then broken glass and covered bodies, and burnt-out cars last. A district only ever gets more, and what lies there stays where it was. Nothing lies in a road, on a crossing or on a doorstep. The stage never enters chunk generation.
+`StreetDecor` works out, for a chunk and a moment, what lies in front of the houses: papers and police tape first, then luggage, boarded windows and warnings, then broken glass and covered bodies, and burnt-out cars last. A district only ever gets more, and what lies there stays where it was. Nothing lies in a road, on a crossing, in a lamp post or in front of a door. The doors and windows are those of the building's `StreetFront` (`BuildingPlans.FrontOf`), beside each section's stair: boards and broken glass go only on a bay with a window, a warning only on wall clear of the door frames. The stage never enters chunk generation.
 
-The pieces go into the chunk's existing trim meshes (`CityMesher.Aftermath`, worker thread): no materials, draw calls or colliders of their own. When a stage changes, a chunk is drawn again once it is more than 225 m away, or at once when the outbreak was moved from the creative panel. Burnt-out cars are `wreck_car` salvage nodes keyed `c{x}_{z}:fall{spot}` (`OutbreakSystem.Wrecks.cs`).
+The pieces go into the chunk's existing trim meshes (`CityMesher.Aftermath`, worker thread): no materials, draw calls or colliders of their own. When a stage changes, a chunk is drawn again once it is more than 225 m away, or at once when the outbreak was moved from the creative panel (`ChunkViews.Rebuild` with `traces`). A chunk drawn again for any other reason, such as a building becoming real, keeps the traces it had. Burnt-out cars are `wreck_car` salvage nodes keyed `c{x}_{z}:fall{spot}` (`OutbreakSystem.Wrecks.cs`).
 
 ## Saves
 `WorldDto.Outbreak` holds the start, what is known, who is afraid and where they run, the drivers' nerves, the walkers taken or at home, the cars off the road, the people gone, and the radio log. It is null in games without an outbreak. A sound in the air is not saved, so a scream in the second before a save is not heard after loading it.
 
 ## Trying it
-Creative panel (F6) → World → Outbreak: start it in a game that has none, jump to the next stage where you stand, or set the day of the outbreak, forwards or backwards. Tests: `OutbreakTests`, `StreetPanicTests`, `StreetThinningTests`, `OutbreakNewsTests`, `StreetDecorTests`. In the build: `-afterfall-tour <outdir> -afterfall-tour-scene outbreak`.
+Creative panel (F6) → World → Outbreak: start it in a game that has none, jump to the next stage where you stand, or set the day of the outbreak, forwards or backwards. Tests: `OutbreakTests`, `MainsTests`, `StreetPanicTests`, `StreetThinningTests`, `OutbreakNewsTests`, `StreetDecorTests`. In the build: `-afterfall-tour <outdir> -afterfall-tour-scene outbreak`.
