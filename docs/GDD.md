@@ -124,7 +124,7 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - The player learns this only by being there or by radio, and the radio is sometimes wrong. People run, hide, get caught and turn; drivers flee or leave their cars; buses, trains, ferries and flights stop before a district falls.
 - On a calm day few people want to leave home; later all they ask for is a bed. Some of those the player does not take in leave, some die, some turn, a few survive.
 - Options: First days (default on the coast), Weeks later, No story; and the pace. Details: [OUTBREAK.md](OUTBREAK.md).
-- **The city at night** still runs on mains power: windows, shops, signs and street lamps burn, and go out as the night goes on. Places without mains (open country, the valley, old Kesselmouth) stay dark.
+- **The city at night** still runs on mains power: windows, shops, signs and street lamps burn, and go out as the night goes on. Places without mains (open country, the valley, old Kesselmouth) stay dark. In a game with an outbreak each district's mains fail while it falls and go off for good 8 to 30 hours after it has fallen; places that hold out keep theirs.
 
 ## 11b. Colony (Phase 6 foundation)
 - Two survivors (Mara Voss at Dawson Farm, a hauler; Eli Brandt at Hartley's Workshop, a builder) can be recruited by talking to them when you have a free bedroll. The bedroll becomes their home.
