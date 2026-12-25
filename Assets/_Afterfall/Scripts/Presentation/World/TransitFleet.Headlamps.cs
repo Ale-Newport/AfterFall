@@ -12,12 +12,18 @@ namespace Afterfall.Presentation
         private Light[] _beams;
         private readonly Transform[] _lit = new Transform[Beams];
         private readonly float[] _litAt = new float[Beams];
+        private int _beamLevel = -1;
 
         /// <summary>Real headlights for the nearest few cars of the traffic; all of them have lit lenses (Commuter).</summary>
         private void HeadlampSpots(Vector3 eye)
         {
-            int count = 0;
-            if (CityLights.Night > 0f && QualitySettings.GetQualityLevel() > 0)
+            int count = 0, level = QualitySettings.GetQualityLevel();
+            if (level != _beamLevel)
+            {
+                _beamLevel = level;
+                CityLights.RealHeadlights(level > 0);
+            }
+            if (CityLights.Night > 0f && level > 0)
             {
                 foreach (VehicleView.Commuter car in _local) Offer(car, eye, ref count);
                 foreach (var pair in _drivers) Offer(pair.Value, eye, ref count);
