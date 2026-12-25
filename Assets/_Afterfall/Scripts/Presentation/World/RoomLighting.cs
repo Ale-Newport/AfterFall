@@ -304,12 +304,16 @@ namespace Afterfall.Presentation
             SkyRig.Adaptation = Mathf.Lerp(now, target, 1f - Mathf.Exp(-dt * (target > now ? 0.9f : 2.6f)));
         }
 
-        /// <summary>How many stops the eye opens at a place, against the open air there.</summary>
+        // The sky's ambient light at noon, and how far the eye opens for a room by day and by night: a rainy day does not
+        // look darker indoors than it is, and a night stays a night.
+        private const float Noon = 0.34f, WideByDay = 2f, WideByNight = 1.5f;
+
+        /// <summary>How many stops the eye opens at a place, against the open air on a clear day.</summary>
         internal static float Wanted(Vector3 eye)
         {
             if (!At(eye, out Color even, out _, out _)) return 0f;
-            float open = Luminance(RenderSettings.ambientSkyColor.linear), inside = Luminance(even);
-            return Mathf.Clamp(Mathf.Log(Mathf.Max(open, 1e-4f) / Mathf.Max(inside, 1e-5f), 2f) * 0.45f, -0.3f, 1.6f);
+            float night = CityLights.Night, open = Mathf.Max(Luminance(RenderSettings.ambientSkyColor.linear), Noon * (1f - night)), inside = Luminance(even);
+            return Mathf.Clamp(Mathf.Log(Mathf.Max(open, 1e-4f) / Mathf.Max(inside, 1e-5f), 2f) * Mathf.Lerp(0.58f, 0.45f, night), -0.3f, Mathf.Lerp(WideByDay, WideByNight, night));
         }
     }
 }
