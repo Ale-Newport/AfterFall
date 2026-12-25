@@ -55,7 +55,7 @@ namespace Afterfall.Presentation
             for (int i = 0; i < Puffs; i++)
             {
                 float a = i * 2.399f + age * 0.09f * ((i & 1) == 0 ? 1f : -1f), out01 = i == 0 ? 0f : Mathf.Sqrt(i / (float)Puffs), size = (1.25f + 0.55f * Mathf.Repeat(i * 0.37f, 1f)) * (0.35f + 0.65f * grown) + age * 0.05f;
-                float high = 0.3f + 0.75f * Mathf.Repeat(i * 0.618f, 1f) * grown + 0.08f * Mathf.Sin(age * 0.8f + i);
+                float high = 0.38f * size + 0.7f * Mathf.Repeat(i * 0.618f, 1f) * grown + 0.08f * Mathf.Sin(age * 0.8f + i);
                 _puffs[i].localPosition = new Vector3(Mathf.Cos(a) * out01 * GasCloud.Radius * 0.72f * grown, high, Mathf.Sin(a) * out01 * GasCloud.Radius * 0.72f * grown);
                 _puffs[i].rotation = face * Quaternion.Euler(0f, 0f, i * 47f + age * (i % 3 - 1) * 9f);
                 _puffs[i].localScale = Vector3.one * size;

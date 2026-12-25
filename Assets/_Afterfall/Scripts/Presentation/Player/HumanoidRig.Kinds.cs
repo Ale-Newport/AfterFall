@@ -103,8 +103,8 @@ namespace Afterfall.Presentation
         {
             if (_bones == null || Mathf.Approximately(g, _girth)) return;
             _girth = g;
-            var waist = new Vector3(1f + 0.27f * g, 1f, 1f + 0.55f * g);
-            float chest = 1f + 0.1f * g, limb = 1f + 0.17f * g;
+            var waist = new Vector3(1f + 0.38f * g, 1f, 1f + 0.82f * g);
+            float chest = 1f + 0.15f * g, limb = 1f + 0.22f * g;
             _bones["spine_01"].localScale = waist;
             _bones["spine_03"].localScale = new Vector3(chest / waist.x, chest, chest / waist.z);
             // A thin neck stands out longer, a thick one sinks between the shoulders.

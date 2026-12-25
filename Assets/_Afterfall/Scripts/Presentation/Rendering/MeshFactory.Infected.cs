@@ -162,12 +162,10 @@ namespace Afterfall.Presentation
                 MeshBuilder vest = On("Chest", CharacterSurface.Canvas);
                 Sculpt.Loft(vest, Vest, 28, q => q.y > 0.07f && q.y < 0.125f && Mathf.Abs(q.x) < 0.125f ? Worn(pale, q, 4) : Worn(cloth, q, 5), true, true);
                 VestStraps(cloth);
-                MeshBuilder pads = On("Chest", CharacterSurface.Gloss);
-                foreach (float s in new[] { -1f, 1f })
-                {
-                    pads.Color = black;
-                    pads.Sphere(new Vector3(0.186f * s, 0.232f, 0.004f), new Vector3(0.078f, 0.058f, 0.088f), 2, true, d => d.y < -0.35f ? 0.7f : 1f);
-                }
+                // A cap over either shoulder.
+                MeshBuilder pads = On("UpperArm", CharacterSurface.Gloss);
+                pads.Color = black;
+                pads.Sphere(new Vector3(0f, 0.03f, 0f), new Vector3(0.071f, 0.088f, 0.075f), 3, true, d => d.y > 0.45f ? 0.86f : 1f);
                 vest.Color = Sculpt.Shade(cloth, 0.7f);
                 vest.Box(new Vector3(-0.09f, -0.08f, 0.187f), new Vector3(0.07f, 0.09f, 0.04f), Quaternion.Euler(0f, -14f, 0f), 0.008f);
                 vest.Box(new Vector3(0.095f, -0.085f, 0.184f), new Vector3(0.055f, 0.08f, 0.036f), Quaternion.Euler(0f, 16f, 0f), 0.008f);
@@ -236,14 +234,13 @@ namespace Afterfall.Presentation
 
                 var body = new[]
                 {
-                    new Ring(-0.36f, 0.212f, 0.212f, 0.14f, 2.4f, 0.75f), new Ring(-0.24f, 0.196f, 0.202f, 0.126f, 2.5f), new Ring(-0.1f, 0.185f, 0.196f, 0.112f, 2.6f), new Ring(0.04f, 0.183f, 0.2f, 0.11f, 2.6f),
+                    new Ring(-0.22f, 0.204f, 0.21f, 0.132f, 2.4f, 0.8f), new Ring(-0.17f, 0.196f, 0.204f, 0.124f, 2.5f), new Ring(-0.1f, 0.185f, 0.196f, 0.112f, 2.6f), new Ring(0.04f, 0.183f, 0.2f, 0.11f, 2.6f),
                     new Ring(0.14f, 0.18f, 0.2f, 0.108f, 2.6f), new Ring(0.21f, 0.168f, 0.182f, 0.102f, 2.5f), new Ring(0.27f, 0.12f, 0.15f, 0.094f, 2.3f), new Ring(0.33f, 0.086f, 0.112f, 0.074f, 2.1f)
                 };
                 Color Stripe(float y, float low, float high, Color cloth) => y < low || y > high ? cloth : y > Mathf.Lerp(low, high, 0.3f) && y < Mathf.Lerp(low, high, 0.7f) ? silver : lime;
                 MeshBuilder jacket = On("Chest", CharacterSurface.Canvas);
-                Sculpt.Loft(jacket, Fine(body, 4), 30, q => Stripe(q.y, -0.31f, -0.24f, Stripe(q.y, 0.03f, 0.1f, Worn(coat, q, 9))), true, false);
-                jacket.Color = dark;
-                jacket.Box(new Vector3(0f, -0.04f, 0.2f), new Vector3(0.026f, 0.52f, 0.012f), null, 0.004f);
+                Sculpt.Loft(jacket, Fine(body, 4), 30, q => Stripe(q.y, -0.19f, -0.12f, Stripe(q.y, 0.03f, 0.1f, Worn(coat, q, 9))), true, false);
+                Strap(jacket, dark, 0.013f, new Vector3(0f, 0.2f, 0.188f), new Vector3(0f, 0.13f, 0.2f), new Vector3(0f, 0.04f, 0.2f), new Vector3(0f, -0.1f, 0.197f), new Vector3(0f, -0.2f, 0.207f));
 
                 Ring[] sleeve = Fine(new[] { new Ring(-0.045f, 0.05f, 0.05f, 0.05f), new Ring(0f, 0.071f, 0.073f, 0.069f), new Ring(0.12f, 0.064f, 0.066f, 0.062f), new Ring(0.25f, 0.06f, 0.062f, 0.058f) }, 3);
                 Sculpt.Loft(On("UpperArm", CharacterSurface.Canvas), sleeve, 18, q => Worn(coat, q, 11), true, true);
