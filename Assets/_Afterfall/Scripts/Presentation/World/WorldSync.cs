@@ -58,8 +58,7 @@ namespace Afterfall.Presentation
             _animalsRoot = Root("Livestock");
             _streamNodes = gc.Session.World.Layout.Size > 600f;
             _nodeFocus = NodeFocus();
-            SyncZombieViews(true);
-            Reconcile();
+            Reconcile(true);
         }
 
         private Transform Root(string name)
@@ -234,7 +233,8 @@ namespace Afterfall.Presentation
             _nodes[n.Id] = v;
         }
 
-        public void Reconcile()
+        /// <param name="everyone">Gives all infected near the survivor their bodies at once: for a world that was just built.</param>
+        public void Reconcile(bool everyone = false)
         {
             WorldState w = _gc.Session.World;
             _version = w.Version;
@@ -303,7 +303,9 @@ namespace Afterfall.Presentation
                 _vehicles[v.Id] = VehicleView.Create(_gc, v, def, _vehiclesRoot);
             }
 
-            SyncZombieViews();
+            // Those that lie there feel out the floor under them, so it is built, and known to the physics, before they are.
+            if (everyone) Physics.SyncTransforms();
+            SyncZombieViews(everyone);
             SyncAnimalViews();
         }
 
