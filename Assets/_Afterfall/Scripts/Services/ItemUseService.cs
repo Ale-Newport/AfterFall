@@ -3,6 +3,7 @@ using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Survival;
 using Afterfall.Domain.World;
 
 namespace Afterfall.Services
@@ -37,7 +38,7 @@ namespace Afterfall.Services
         {
             if (!Ready(out OpResult fail)) return fail;
             float before = _s.Player.Vitals.Sickness;
-            OpResult r = FoodRules.Eat(Inv, slot, _s.Player.Vitals, ItemClock.Now, _s.Rng, _s.ToolSources());
+            OpResult r = FoodRules.Eat(Inv, slot, _s.Player.Vitals, ItemClock.Now, _s.Rng, _s.ToolSources(), _s.Modifier(Mod.SicknessChance));
             return Report(r, before);
         }
 
@@ -45,7 +46,9 @@ namespace Afterfall.Services
         {
             if (!Ready(out OpResult fail)) return fail;
             float before = _s.Player.Vitals.Sickness;
-            OpResult r = FluidRules.Drink(Inv, slot, _s.Player.Vitals, _s.Content.Fluids, _s.Rng, out _);
+            string fluid = slot >= 0 && slot < Inv.SlotCount ? FluidRules.FluidOf(Inv.GetSlot(slot)) : null;
+            OpResult r = FluidRules.Drink(Inv, slot, _s.Player.Vitals, _s.Content.Fluids, _s.Rng, out int drunk, _s.Modifier(Mod.SicknessChance));
+            if (r.Ok) _s.FeelDrink(fluid, drunk);
             return Report(r, before);
         }
 
@@ -53,7 +56,8 @@ namespace Afterfall.Services
         public OpResult Fill(int slot)
         {
             if (!Ready(out OpResult fail)) return fail;
-            if (!NearWater(_s.Player.Position)) return OpResult.Fail("no_water", "Move closer to the water's edge to fill it.");
+            if (!_s.WaterInReach(_s.Player.Position, out _, out bool sea)) return OpResult.Fail("no_water", "Move closer to the water's edge to fill it.");
+            if (sea) return OpResult.Fail("salt", "Sea water is no use: it is too salty, and boiling does not change that.");
             FluidDefinition fluid = _s.Content.Fluid("water_untreated");
             if (fluid == null) return OpResult.Fail("no_water", "No water here.");
             return Report(FluidRules.Fill(Inv, slot, fluid, _s.Content.Fluids));
@@ -84,7 +88,7 @@ namespace Afterfall.Services
         public OpResult Boil(int slot)
         {
             if (!Ready(out OpResult fail)) return fail;
-            if (LitFireNear(_s.Player.Position) == null) return OpResult.Fail("no_fire", "You need a lit campfire or stove close by.");
+            if (LitFireNear(_s.Player.Position) == null) return OpResult.Fail("no_fire", "You need a lit campfire, a stove or a cooker with power close by.");
             OpResult r = FluidRules.Boil(Inv, slot, _s.Content.Fluids);
             if (r.Ok) Busy(4f);
             return Report(r);
@@ -94,7 +98,7 @@ namespace Afterfall.Services
         public OpResult Cook(int slot)
         {
             if (!Ready(out OpResult fail)) return fail;
-            if (LitFireNear(_s.Player.Position) == null) return OpResult.Fail("no_fire", "You need a lit campfire or stove close by.");
+            if (LitFireNear(_s.Player.Position) == null) return OpResult.Fail("no_fire", "You need a lit campfire, a stove or a cooker with power close by.");
             ItemStack st = slot >= 0 && slot < Inv.SlotCount ? Inv.GetSlot(slot) : ItemStack.Empty;
             ItemDefinition def = st.IsEmpty ? null : _s.Content.Items.Get(st.ItemId);
             OpResult r = FoodRules.Cook(Inv, slot);
@@ -106,14 +110,27 @@ namespace Afterfall.Services
             return Report(r);
         }
 
-        /// <summary>The nearest lit heater (campfire, stove) within <see cref="FireRange"/>, or null.</summary>
+        /// <summary>
+        /// Whether something gives cooking heat now: a burning fire or stove, an electric cooker with power, or a gas stove
+        /// left in a building (what counts as a "campfire" for the recipes).
+        /// </summary>
+        public bool IsHot(Structure s)
+        {
+            if (!s.IsComplete) return false;
+            if (s.Heater != null) return s.Heater.Lit;
+            BuildingDefinition def = _s.Content.Building(s.DefId);
+            if (def == null || def.CraftingStation != "campfire" || def.IsBroken(s.Health)) return false;
+            return def.Cooker == null || (s.Power != null && s.Power.Powered);
+        }
+
+        /// <summary>The nearest source of cooking heat (<see cref="IsHot"/>) within <see cref="FireRange"/>, or null.</summary>
         public Structure LitFireNear(Vec3 p)
         {
             Structure best = null;
             float bestD = float.MaxValue;
             foreach (Structure s in _s.World.StructuresNear(p, FireRange + 2f))
             {
-                if (s.Heater == null || !s.Heater.Lit || !s.IsComplete) continue;
+                if (!IsHot(s)) continue;
                 float d = Vec3.DistanceXZ(s.Position, p);
                 if (d <= FireRange && d < bestD)
                 {

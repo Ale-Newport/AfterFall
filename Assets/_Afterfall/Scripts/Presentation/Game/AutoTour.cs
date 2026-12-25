@@ -122,6 +122,7 @@ namespace Afterfall.Presentation
             Line($"New game ready in {Time.realtimeSinceStartup - t0:0.0} s");
             if (_patience > 1f) Line($"Tour patience: real-time budgets x{_patience:0.#}");
             gc.Session.Threats.SpawningEnabled = false;
+            SteadyBody(gc);
             // Clear skies for every scene except the weather scene, so the screenshots stay comparable.
             gc.Session.Weather.Hold(WeatherKind.Clear);
             float navTimeout = Time.realtimeSinceStartup + P(60f);

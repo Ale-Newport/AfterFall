@@ -26,8 +26,8 @@ Sirve cualquier mando, junto con el teclado y el ratón. El juego sigue el últi
 | Caminar | Alt izquierdo (alternar) | Stick izquierdo, un poco | Paso lento; los pasos se oyen a la mitad de distancia | No |
 | Apuntar (desplazamiento lateral) | Botón derecho (mantener) | LT (mantener) | El cuerpo mira hacia la vista al moverse: pasos laterales y hacia atrás. Con un arma de fuego la cámara se acerca por encima del hombro, el arma sigue la mira, andas más despacio y los tiros se desvían mucho menos que desde la cadera | No |
 | Agacharse | C o Ctrl izquierdo (alternar) | B (alternar) | Más silencioso y lento; solo se levanta si hay espacio | No |
-| Saltar | Espacio | A | Gasta aguante | No |
-| Interactuar | E | X | Recoger, abrir, registrar, hablar, subirse a una escalera de mano (al pie o desde su plataforma), usar una parte de un vehículo; mantener E sobre un plano para construir, o sobre un coche calcinado para desguazarlo | No |
+| Saltar | Espacio | A | Gasta aguante; no se puede con una pierna rota | No |
+| Interactuar | E | X | Recoger, abrir, registrar, hablar, descansar o dormir en una cama o un sofá, subirse a una escalera de mano (al pie o desde su plataforma), usar una parte de un vehículo; mantener E sobre un plano para construir, o sobre un coche calcinado para desguazarlo | No |
 | Atacar / recolectar / lanzar / disparar | Botón izquierdo | RT | Con la herramienta o arma en la mano; una piedra en la mano se lanza hacia donde apuntas (queda en el suelo y los infectados van al ruido); un arma de fuego cargada dispara hacia la mira, dentro de sus marcas (hace mucho ruido: la oyen los infectados de lejos; una automática sigue disparando mientras mantienes el botón; la cabeza es lo que más daño recibe y las piernas hacen tropezar), descargada se usa como porra; nunca desguaza chatarra. Un clic justo antes de tener los brazos libres no se pierde; mantén el botón para seguir golpeando con un arma ligera, o para echar atrás una pesada y golpear más fuerte; a un infectado en el suelo se le golpea desde arriba con el doble de daño | No |
 | Empujar / pisar | V | R3 | Echa atrás a los infectados que tienes delante y puede tirarlos al suelo: mejor por la espalda, peor sin aliento. Al que ya está en el suelo lo pisas. Con las manos vacías, atacar mientras apuntas también empuja | No |
 | Eliminar por la espalda | Botón izquierdo, agachado justo detrás de un infectado que no te ha notado | RT | Un arma de filo lo mata al momento, cualquier otra cosa lo tira al suelo; casi no hace ruido y desgasta más el arma | No |
@@ -65,7 +65,7 @@ Sirve cualquier mando, junto con el teclado y el ratón. El juego sigue el últi
 | Moverse entre controles, elegir | Flechas, Intro | Stick izquierdo o cruceta, A | Un marco muestra el control activo; los deslizadores se mueven hacia los lados y el stick derecho desplaza la lista | No |
 | Usar o equipar / dividir un montón | Clic derecho / Mayús + clic | X / RB | Sobre una ranura de la mochila | No |
 | Ayuda y controles | F1 | LB + Start | | No |
-| Mochila y fabricación | I | Y | | No |
+| Mochila y fabricación | I | Y | También muestra cómo te encuentras y permite dormir donde estás | No |
 | Menú de construcción | B | LB + A | | No |
 | Vista estratégica | Tab | LB + RB | W A S D desplazar, Q / E girar, rueda zoom, clic izquierdo seleccionar, clic derecho ordenar, arrastrar con el botón central, Mayús desplazamiento rápido, R girar plano | No |
 | Mapa del mundo | M | Vista / Select | Clic izquierdo punto de destino, clic derecho marcador, arrastrar para mover, rueda zoom | No |

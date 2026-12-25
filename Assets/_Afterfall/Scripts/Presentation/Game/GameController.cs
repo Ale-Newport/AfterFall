@@ -456,7 +456,7 @@ namespace Afterfall.Presentation
         {
             if (!Running) return;
             if (_scenery.Count != 0) _scenery.RemoveAll(t => t.IsCompletedSuccessfully);
-            if (!Travelling && !Respawning) HandleGlobalInput();
+            if (!Travelling && !Respawning && !SleepKeys()) HandleGlobalInput();
             UpdateInputMaps();
             Session.Paused = IsPausingWindow(Ui.CurrentWindow) || Ui.MenuOpen || Ui.Asking;
             FreezeTime(Session.Paused);
@@ -595,7 +595,7 @@ namespace Afterfall.Presentation
             if (!GameplayInputActive || Build.IsPlacing) return;
             _target = FindTarget();
             if (_target != null) CurrentPrompt = _target.Prompt(this);
-            else if (NearWater()) CurrentPrompt = "[E] Drink from the lake";
+            else if (NearWater()) CurrentPrompt = WaterPrompt();
 
             GameInput i = Input;
             // Fuel flowing (pumping, pouring, siphoning): the survivor stays at it; E stops it.

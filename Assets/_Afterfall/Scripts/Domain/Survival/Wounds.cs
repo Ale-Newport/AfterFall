@@ -21,7 +21,10 @@ namespace Afterfall.Domain.Survival
         Shard,
 
         /// <summary>A broken bone: no bleeding; a broken leg slows, a broken arm or hand tires every swing, until it is splinted and knits.</summary>
-        Fracture
+        Fracture,
+
+        /// <summary>The infected's teeth: it bleeds like a cut, heals slowly and goes bad fast, and may carry the infection (<see cref="InfectionRules"/>).</summary>
+        Bite
     }
 
     /// <summary>One injury on the survivor's body (saved with <see cref="SurvivalState"/>).</summary>
@@ -114,14 +117,19 @@ namespace Afterfall.Domain.Survival
         /// <summary>Speed with a broken leg, and the stamina cost of a swing with a broken arm or hand (splinted, then not).</summary>
         public const float LegSplinted = 0.85f, LegBroken = 0.6f, ArmSplinted = 1.3f, ArmBroken = 2f;
 
+        /// <summary>Speed with a deep gash or a bite in a leg (dressed or stitched, then open), and with an open cut or glass in it.</summary>
+        public const float LegDressed = 0.94f, LegGashed = 0.82f, LegCut = 0.95f;
+
         public static float StartSeverity(WoundKind k) =>
-            k == WoundKind.Scratch ? 25f : k == WoundKind.Cut ? 45f : k == WoundKind.Deep ? 75f : k == WoundKind.Shard ? 40f : 100f;
+            k == WoundKind.Scratch ? 25f : k == WoundKind.Cut ? 45f : k == WoundKind.Deep ? 75f : k == WoundKind.Shard ? 40f : k == WoundKind.Bite ? 60f : 100f;
 
         /// <summary>Severity healed a game hour once nothing stops it.</summary>
         public static float HealPerHour(WoundKind k) =>
-            k == WoundKind.Scratch ? 10f : k == WoundKind.Cut ? 5f : k == WoundKind.Deep ? 3f : k == WoundKind.Shard ? 5f : 1.5f;
+            k == WoundKind.Scratch ? 10f : k == WoundKind.Cut ? 5f : k == WoundKind.Deep ? 3f : k == WoundKind.Shard ? 5f : k == WoundKind.Bite ? 3.5f : 1.5f;
 
-        public static bool IsLeg(Wound w) => w.Place.Contains("leg") || w.Place.Contains("knee") || w.Place.Contains("ankle") || w.Place.Contains("calf");
+        public static bool IsLeg(Wound w) => w.Place.Contains("leg") || w.Place.Contains("knee") || w.Place.Contains("ankle") || w.Place.Contains("calf") || w.Place.Contains("thigh");
+
+        public static bool IsArm(Wound w) => IsHand(w) || w.Place.Contains("arm") || w.Place.Contains("elbow") || w.Place.Contains("shoulder");
 
         public static bool IsHand(Wound w) => w.Place.Contains("hand") || w.Place.Contains("wrist") || w.Place.Contains("finger");
 
@@ -131,7 +139,7 @@ namespace Afterfall.Domain.Survival
             var w = new Wound
             {
                 Kind = kind, Place = place ?? "", Severity = StartSeverity(kind),
-                Bleeding = kind == WoundKind.Cut || kind == WoundKind.Deep || kind == WoundKind.Shard,
+                Bleeding = kind == WoundKind.Cut || kind == WoundKind.Deep || kind == WoundKind.Shard || kind == WoundKind.Bite,
                 Embedded = kind == WoundKind.Shard
             };
             s.Wounds.Add(w);
@@ -142,12 +150,13 @@ namespace Afterfall.Domain.Survival
 
         /// <summary>
         /// What an infected's blow leaves, if anything (after clothing took its share): the harder the blow the likelier a
-        /// wound and the worse it is. Rolled from <paramref name="rng"/> (the saved session stream).
+        /// wound and the worse it is. Rolled from <paramref name="rng"/> (the saved session stream). This is the blow of a game
+        /// without the infection; with it, <see cref="InfectionRules.Strike"/> decides.
         /// </summary>
-        public static Wound FromAttack(SurvivalState s, float damage, DeterministicRandom rng)
+        public static Wound FromAttack(SurvivalState s, float damage, DeterministicRandom rng, float factor = 1f)
         {
             if (s.IsDead || damage <= 0.5f) return null;
-            float chance = Math.Max(0.1f, Math.Min(0.8f, damage / 30f));
+            float chance = Math.Max(0.1f, Math.Min(0.8f, damage / 30f)) * factor;
             if (!rng.Chance(chance)) return null;
             float roll = rng.NextFloat();
             WoundKind kind = damage > 12f && roll < 0.2f ? WoundKind.Deep : roll < 0.6f ? WoundKind.Cut : WoundKind.Scratch;
@@ -158,7 +167,7 @@ namespace Afterfall.Domain.Survival
         public static float BleedPerHour(Wound w)
         {
             if (!w.Bleeding) return 0f;
-            float rate = w.Kind == WoundKind.Cut ? CutBleedPerHour : w.Kind == WoundKind.Deep ? DeepBleedPerHour : w.Kind == WoundKind.Shard ? ShardBleedPerHour : ScratchBleedPerHour;
+            float rate = w.Kind == WoundKind.Cut || w.Kind == WoundKind.Bite ? CutBleedPerHour : w.Kind == WoundKind.Deep ? DeepBleedPerHour : w.Kind == WoundKind.Shard ? ShardBleedPerHour : ScratchBleedPerHour;
             return w.Dressed ? rate * 0.25f : rate;
         }
 
@@ -187,9 +196,10 @@ namespace Afterfall.Domain.Survival
         /// <summary>
         /// Advances every wound by <paramref name="hours"/> game hours: bleeding (health lost, returned), dressings getting
         /// dirty, infection taking hold and giving fever (sickness), and healing; healed wounds are removed and counted in
-        /// <paramref name="healed"/>.
+        /// <paramref name="healed"/>. <paramref name="infectionRate"/> and <paramref name="healRate"/> scale how fast they go
+        /// bad and heal (skills, dirt, sleep).
         /// </summary>
-        public static float Tick(SurvivalState s, float hours, out int healed)
+        public static float Tick(SurvivalState s, float hours, out int healed, float infectionRate = 1f, float healRate = 1f)
         {
             healed = 0;
             if (s.IsDead || hours <= 0f || s.Wounds.Count == 0) return 0f;
@@ -211,7 +221,7 @@ namespace Afterfall.Domain.Survival
                     if (w.Infection >= Established) w.Infection += InfectionGrowthPerHour * hours;
                     else if (w.CleanHours <= 0f)
                     {
-                        float rate = InfectionPerHour * (w.Kind == WoundKind.Scratch ? 0.5f : 1f);
+                        float rate = InfectionPerHour * (w.Kind == WoundKind.Scratch ? 0.5f : w.Kind == WoundKind.Bite ? 1.5f : 1f) * infectionRate;
                         if (w.Dressed && w.DressingHours < DressingLifeHours) rate *= 0.4f;
                         w.Infection += rate * hours;
                     }
@@ -220,7 +230,7 @@ namespace Afterfall.Domain.Survival
                 }
                 if (Holding(w).Length == 0)
                 {
-                    float rate = HealPerHour(w.Kind) * (w.Kind == WoundKind.Deep && !w.Stitched ? 0.5f : 1f);
+                    float rate = HealPerHour(w.Kind) * (w.Kind == WoundKind.Deep && !w.Stitched ? 0.5f : 1f) * healRate;
                     w.Severity -= rate * hours;
                     if (w.Severity <= 0f)
                     {
@@ -233,13 +243,41 @@ namespace Afterfall.Domain.Survival
             return blood;
         }
 
-        /// <summary>Movement with a broken leg (1 otherwise).</summary>
+        /// <summary>Movement with the worst wound in a leg (1 with none).</summary>
         public static float SpeedFactor(SurvivalState s)
         {
             float f = 1f;
             foreach (Wound w in s.Wounds)
-                if (w.Kind == WoundKind.Fracture && IsLeg(w)) f = Math.Min(f, w.Splinted ? LegSplinted : LegBroken);
+            {
+                if (!IsLeg(w)) continue;
+                switch (w.Kind)
+                {
+                    case WoundKind.Fracture: f = Math.Min(f, w.Splinted ? LegSplinted : LegBroken); break;
+                    case WoundKind.Deep:
+                    case WoundKind.Bite: f = Math.Min(f, w.Dressed || w.Stitched ? LegDressed : LegGashed); break;
+                    case WoundKind.Cut:
+                    case WoundKind.Shard: if (!w.Dressed) f = Math.Min(f, LegCut); break;
+                }
+            }
             return f;
+        }
+
+        /// <summary>
+        /// What the worst wound in an arm or hand does to blows and aim: <paramref name="worst"/> with an open gash, bite or
+        /// unsplinted break, half of it once that is dressed or splinted, 1 with none.
+        /// </summary>
+        public static float ArmFactor(SurvivalState s, float worst)
+        {
+            float hurt = 0f;
+            foreach (Wound w in s.Wounds)
+            {
+                if (w.Kind == WoundKind.Scratch || !IsArm(w)) continue;
+                bool bad = w.Kind == WoundKind.Deep || w.Kind == WoundKind.Bite || w.Kind == WoundKind.Fracture;
+                float h = bad ? 1f : 0.35f;
+                if ((w.Dressed || w.Splinted || w.Stitched) && !w.Embedded) h *= 0.5f;
+                hurt = Math.Max(hurt, h);
+            }
+            return 1f + (worst - 1f) * hurt;
         }
 
         /// <summary>How much more a swing costs with a broken arm or hand (1 otherwise).</summary>
@@ -254,7 +292,7 @@ namespace Afterfall.Domain.Survival
         // ------------------------------------------------------------------------------------------- what it is
 
         public static string KindWord(WoundKind k) =>
-            k == WoundKind.Scratch ? "scratch" : k == WoundKind.Cut ? "cut" : k == WoundKind.Deep ? "deep gash" : k == WoundKind.Shard ? "glass cut" : "broken bone";
+            k == WoundKind.Scratch ? "scratch" : k == WoundKind.Cut ? "cut" : k == WoundKind.Deep ? "deep gash" : k == WoundKind.Shard ? "glass cut" : k == WoundKind.Bite ? "bite" : "broken bone";
 
         /// <summary>"the cut on your left forearm", "your broken right leg".</summary>
         public static string Name(Wound w) =>
@@ -392,7 +430,7 @@ namespace Afterfall.Domain.Survival
                 case Dress:
                     if (fracture) return "A dressing does nothing for a broken bone: it needs a splint.";
                     if (w.Embedded) return "Take the glass out first: a dressing would drive it in.";
-                    if (supply != null && supply.Fits == "small" && w.Kind == WoundKind.Deep) return "An adhesive bandage is far too small for a deep gash.";
+                    if (supply != null && supply.Fits == "small" && (w.Kind == WoundKind.Deep || w.Kind == WoundKind.Bite)) return $"An adhesive bandage is far too small for a {KindWord(w.Kind)}.";
                     if (w.Dressed && w.DressingHours < DressingLifeHours) return "It is dressed already, and the dressing is still clean.";
                     if (w.Dressed) return "Cut the dirty dressing off first (medical scissors or a knife).";
                     return "";
@@ -407,6 +445,7 @@ namespace Afterfall.Domain.Survival
                     return "None of your wounds is infected.";
                 case Stitch:
                 case Suture:
+                    if (w.Kind == WoundKind.Bite) return "A bite is left open to drain: clean it and dress it.";
                     if (w.Kind != WoundKind.Deep && w.Kind != WoundKind.Cut) return fracture ? "A broken bone is splinted, not stitched." : "It is too small to need stitches.";
                     if (w.Embedded) return "Take the glass out first.";
                     if (w.Stitched) return "It is stitched already.";

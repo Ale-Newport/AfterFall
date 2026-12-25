@@ -106,7 +106,9 @@ namespace Afterfall.Domain.World
         /// <summary>Player-facing summary such as "Survival", "Creative" or "Survival · developer tools".</summary>
         public string ModeLabel() => Mode == GameMode.Creative ? "Creative" : DeveloperTools ? "Survival · developer tools" : "Survival";
 
-        public static GameSettings FromPreset(DifficultyPreset preset)
+        public static GameSettings FromPreset(DifficultyPreset preset) => Base(preset).WithCondition();
+
+        private static GameSettings Base(DifficultyPreset preset)
         {
             switch (preset)
             {

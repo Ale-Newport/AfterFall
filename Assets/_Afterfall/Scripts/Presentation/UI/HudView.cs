@@ -242,7 +242,7 @@ namespace Afterfall.Presentation.UI
         {
             _health.Set(v.Health / v.MaxHealth, $"Health {v.Health:0}/{v.MaxHealth:0}{(WoundRules.IsBleeding(v) ? "  BLEEDING" : "")}");
             _stamina.Set(v.Stamina / v.MaxStamina, $"Stamina {v.Stamina:0}");
-            _hunger.Set(v.Hunger / 100f, $"Food {v.Hunger:0}%{(v.Hunger < 20 ? "  STARVING" : "")}");
+            _hunger.Set(v.Hunger / 100f, $"Food {v.Hunger:0}%{(v.Hunger <= 0f ? "  STARVING" : v.Hunger < 20f ? "  HUNGRY" : "")}");
             _thirst.Set(v.Thirst / 100f, $"Water {v.Thirst:0}%{(v.Thirst < 20 ? "  THIRSTY" : "")}");
             SurvivalConfig sc = _gc.Session.Content.Survival;
             bool cold = SurvivalRules.IsCold(v, sc);
@@ -258,30 +258,20 @@ namespace Afterfall.Presentation.UI
             string tag = gs.IsCreative() ? "CREATIVE  ·  " : gs.DeveloperTools ? "DEV TOOLS  ·  " : "";
             _clock.text = $"{tag}{clock.FormatTime()}{(clock.IsNight ? " (night)" : "")}  ·  {WeatherTuning.Describe(weather.Kind)}{(weather.ColdSnap > 0.05f ? ", cold snap" : "")}  {weather.OutdoorC:0} °C";
 
-            _warnings.text = Warnings(v, carried);
+            _warnings.text = Warnings(v);
             RefreshAreaReadouts();
         }
 
-        private string Warnings(SurvivalState v, float carried)
+        private string Warnings(SurvivalState v)
         {
             var lines = new List<string>();
             if (v.Hunger <= 0f) lines.Add("! Starving — you are losing health. Eat now.");
-            else if (v.Hunger < 20f) lines.Add("! Hungry");
             if (v.Thirst <= 0f) lines.Add("! Dehydrated — you are losing health. Drink now.");
-            else if (v.Thirst < 20f) lines.Add("! Thirsty");
             if (v.Health < 30f && !v.IsDead) lines.Add("! Badly hurt — use a bandage");
-            if (v.Bladder >= 85f) lines.Add("Find a toilet");
-            if (v.Hygiene <= 20f) lines.Add("Wash at a sink, bath or shower");
-            string wounds = WoundRules.Status(v);
-            if (wounds.Length > 0 && !v.IsDead)
-            {
-                // Wounds that are only healing are a note, not a warning.
-                string line = char.ToUpperInvariant(wounds[0]) + wounds.Substring(1);
-                lines.Add(WoundRules.NeedsCare(v) ? "! " + line + " — treat " + (v.Wounds.Count > 1 ? "them" : "it") + " from the backpack (I)" : line);
-            }
-            if (carried > PlayerState.CarryComfortKg) lines.Add("! Over-encumbered — moving slower");
+            // The condition icons tell the rest; only what kills is spelled out here.
+            if (WoundRules.IsBleeding(v) && !v.IsDead) lines.Add("! Bleeding — dress the wound from the backpack (I)");
+            if (_gc.Session.Infection >= InfectionStage.Dying && !v.IsDead) lines.Add("! The infection is killing you");
             if (v.Warmth <= 0f && !v.IsDead) lines.Add("! Freezing — you are losing health. Get to a fire or under a roof.");
-            else if (SurvivalRules.IsCold(v, _gc.Session.Content.Survival)) lines.Add("! Cold — food burns faster and you tire sooner");
             WeatherForecast forecast = _gc.Session.Forecast();
             string by = forecast.ByRadio ? " (radio)" : "";
             if (forecast.StormInHours >= 0) lines.Add($"! A thunderstorm is coming (about {forecast.StormInHours:0.#} h){by}: lightning hits exposed poles, lamps and generators");

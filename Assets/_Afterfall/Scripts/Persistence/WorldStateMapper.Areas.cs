@@ -17,6 +17,8 @@ namespace Afterfall.Persistence
         static partial void PopulationFromDto(WorldDto dto, WorldState w, ContentDatabase content, List<string> warnings);
         static partial void CombatToDto(WorldState w, WorldDto dto);
         static partial void CombatFromDto(WorldDto dto, WorldState w, ContentDatabase content, List<string> warnings);
+        static partial void ConditionToDto(WorldState w, WorldDto dto);
+        static partial void ConditionFromDto(WorldDto dto, WorldState w, ContentDatabase content, List<string> warnings);
         static partial void ScavengingToDto(WorldState w, WorldDto dto);
         static partial void ScavengingFromDto(WorldDto dto, WorldState w, ContentDatabase content, List<string> warnings);
         static partial void CorpsesToDto(WorldState w, WorldDto dto);
@@ -42,6 +44,7 @@ namespace Afterfall.Persistence
             OutbreakToDto(w, dto);
             PopulationToDto(w, dto);
             CombatToDto(w, dto);
+            ConditionToDto(w, dto);
             ScavengingToDto(w, dto);
             CorpsesToDto(w, dto);
             MainsToDto(w, dto);
@@ -54,6 +57,7 @@ namespace Afterfall.Persistence
             OutbreakFromDto(dto, w, content, warnings);
             PopulationFromDto(dto, w, content, warnings);
             CombatFromDto(dto, w, content, warnings);
+            ConditionFromDto(dto, w, content, warnings);
             ScavengingFromDto(dto, w, content, warnings);
             CorpsesFromDto(dto, w, content, warnings);
             MainsFromDto(dto, w, content, warnings);

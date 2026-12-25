@@ -5,7 +5,7 @@ namespace Afterfall.Presentation.Art
     /// <summary>Small UI symbols drawn in the same style as the item icons (recipe arrows, locks, bare hands, time).</summary>
     public static partial class ItemIconArt
     {
-        /// <summary>Renders a UI glyph: "arrow", "lock", "hand" or "clock" (anything else draws a dot).</summary>
+        /// <summary>Renders a UI glyph: "arrow", "lock", "hand", "clock", a map symbol or a condition icon (anything else draws a dot).</summary>
         public static IconCanvas RenderGlyph(string name, int size)
         {
             var art = new IconCanvas(size);
@@ -126,6 +126,7 @@ namespace Afterfall.Presentation.Art
                     Part(art, l => l.Circle(50f, 50f, 30f, new Rgba(1f, 1f, 1f)), 3f, 0f);
                     break;
                 default:
+                    if (DrawCondition(art, name)) break;
                     Part(art, l => l.Circle(50f, 50f, 20f, Paint.Shaded(bone, 30f, 30f, 70f, 70f, 0.25f)), 2f, 0f);
                     break;
             }

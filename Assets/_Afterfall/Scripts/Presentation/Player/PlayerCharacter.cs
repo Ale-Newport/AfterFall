@@ -131,6 +131,7 @@ namespace Afterfall.Presentation
             _cc.enabled = true;
             _velocity = Vector3.zero;
             _verticalSpeed = 0f;
+            ForgetFall();
         }
 
         /// <summary>Walks without a keyboard (the scripted tour): the same input the Move action gives, camera-relative.</summary>
@@ -445,16 +446,18 @@ namespace Afterfall.Presentation
             if (_cc.isGrounded)
             {
                 if (_verticalSpeed < 0f) _verticalSpeed = -2f;
-                if (jump && !_crouching && _gc.Session.Player.Vitals.Stamina > 5f)
+                if (jump && !_crouching)
                 {
-                    _verticalSpeed = Mathf.Sqrt(JumpHeight * -2f * Gravity);
-                    _gc.Session.Player.Vitals.Stamina -= 5f;
+                    var leap = _gc.Session.Jump();
+                    if (leap.Ok) _verticalSpeed = Mathf.Sqrt(JumpHeight * -2f * Gravity);
+                    else _gc.ToastThrottled(leap.Message, Afterfall.Domain.Events.Severity.Warning);
                 }
             }
             _verticalSpeed += Gravity * dt;
 
             if (!dead) _cc.Move((_velocity + Vector3.up * _verticalSpeed) * dt);
             else if (_cc.enabled) _cc.Move(Vector3.up * _verticalSpeed * dt);
+            TrackFall();
 
             HorizontalSpeed = new Vector3(_cc.velocity.x, 0, _cc.velocity.z).magnitude;
             if (!dead)

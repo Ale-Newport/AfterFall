@@ -3,6 +3,7 @@ using Afterfall.Core;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Survival;
+using Afterfall.Domain.World;
 
 namespace Afterfall.Services
 {
@@ -37,7 +38,13 @@ namespace Afterfall.Services
                     return OpResult.Fail("reserved", "The suture needle is reserved.");
                 if (item.Tool != null) Player.Inventory.Wear(slot, System.Math.Max(1, item.Tool.WearPerUse));
             }
-            return OpResult.Success(WoundRules.Apply(Player.Vitals, w, act, item.FirstAid));
+            string done = WoundRules.Apply(Player.Vitals, w, act, item.FirstAid);
+            if (act == WoundRules.Antibiotic)
+            {
+                string held = HoldInfection();
+                if (held.Length > 0) done += " " + held;
+            }
+            return OpResult.Success(done);
         }
 
         /// <summary>The wound the item in <paramref name="slot"/> would treat first (bleeding, glass, infection, broken bones), or -1.</summary>
@@ -59,8 +66,10 @@ namespace Afterfall.Services
         public Wound WoundFromAttack(float damage)
         {
             if (Player.Vitals.IsDead || (World.Settings.IsCreative() && World.Settings.CreativeInvulnerable)) return null;
-            Wound w = WoundRules.FromAttack(Player.Vitals, damage, World.SessionRng);
-            if (w != null) Events.Publish(new Notification($"The infected leave {WoundRules.Fresh(w)}" + (w.Bleeding ? ": it is bleeding." : "."), Severity.Warning));
+            bool infection = World.Settings.Infection != InfectionMode.Off;
+            Wound w = infection ? StruckByInfected(damage) : WoundRules.FromAttack(Player.Vitals, damage, World.SessionRng, Modifier(Mod.WoundChance));
+            if (w != null && !infection) Stress(4f);
+            if (w != null && w.Kind != WoundKind.Bite) Events.Publish(new Notification($"The infected leave {WoundRules.Fresh(w)}" + (w.Bleeding ? ": it is bleeding." : "."), Severity.Warning));
             return w;
         }
 

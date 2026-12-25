@@ -603,6 +603,7 @@ namespace Afterfall.Domain.Colony
             c.Carry.ClearAll();
             if (stacks.Count > 0) _construction.CreateDrop(stacks, c.Position, $"{c.Name}'s belongings", false);
             _bus?.Publish(new Notification($"{c.Name} has died ({cause}).", Severity.Danger));
+            _bus?.Publish(new ColonistDown(c.Id, c.Name));
             double now = _world.Clock.ElapsedSeconds;
             foreach (ColonistState o in _world.Colonists.Values)
                 if (o != c && o.Recruited && o.Activity != ColonistActivity.Down) MoraleRules.Remember(o, $"{c.Name} died", -20f, now, _world.Clock.SecondsPerGameHour, 48f);

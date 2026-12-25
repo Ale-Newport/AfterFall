@@ -46,6 +46,7 @@ namespace Afterfall.Presentation
         /// <summary>Takes bodies away from whoever is gone or far off, and lists who needs one. With <paramref name="now"/> they are all made at once.</summary>
         private void SyncZombieViews(bool now = false)
         {
+            if (BodiesAway) return;
             WorldState w = _gc.Session.World;
             Vector3 player = w.Player.Position.ToUnity();
             _bodiesDone.Clear();

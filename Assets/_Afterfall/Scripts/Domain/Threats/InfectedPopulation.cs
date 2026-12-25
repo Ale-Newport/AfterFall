@@ -204,7 +204,8 @@ namespace Afterfall.Domain.Threats
             _folding.Clear();
             foreach (ZombieState z in _world.Zombies.Values)
             {
-                if (z.IsDead) continue;
+                // The one the survivor became keeps what they carried, so it stays somebody.
+                if (z.IsDead || _world.CarriesBelongings(z.Id)) continue;
                 float d = Vec3.DistanceXZ(z.Position, player);
                 if (d > LostDistance || (d > FoldDistance && (z.Group != 0 || Idles(z)))) _folding.Add(z);
             }
@@ -237,7 +238,7 @@ namespace Afterfall.Domain.Threats
             float best = Math.Max(NearestFold, wantedAt + 40f);
             foreach (ZombieState z in _world.Zombies.Values)
             {
-                if (z.IsDead || z.Group != 0 || !Idles(z)) continue;
+                if (z.IsDead || z.Group != 0 || !Idles(z) || _world.CarriesBelongings(z.Id)) continue;
                 float d = Vec3.DistanceXZ(z.Position, player);
                 if (d < best || (d == best && (far == null || z.Id.Value > far.Id.Value))) continue;
                 if (d < DrawnDistance && _threats.IsInView(z.Position)) continue;

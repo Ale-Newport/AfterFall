@@ -49,8 +49,9 @@ namespace Afterfall.Services
             _deathHandled = false;
 
             _session.TickHygiene(dt);
-            float loss = SurvivalRules.Tick(p.Vitals, _session.Content.Survival, p.Activity, dt, w.Clock.SecondsPerGameHour, w.Settings.SurvivalDrain);
+            float loss = SurvivalRules.Tick(p.Vitals, _session.Content.Survival, p.Activity, dt, w.Clock.SecondsPerGameHour, w.Settings.SurvivalDrain, _session.BodyRatesNow());
             ClimateReading climate = _session.ClimateAt(p.Position);
+            _session.NoteClimate(climate);
             WeatherReadout weather = WeatherReadout.Of(w);
             // What is worn keeps the survivor warmer, and outdoors keeps part of the rain and storm chill out.
             p.FeltTemperatureC = WearRules.FeltTemperature(climate.TemperatureC, p.Worn, _session.Content.Items, weather.Rain, weather.Storm, climate.Sheltered,
@@ -58,7 +59,7 @@ namespace Afterfall.Services
             p.Sheltered = climate.Sheltered;
             loss += SurvivalRules.TickWarmth(p.Vitals, _session.Content.Survival, p.FeltTemperatureC, dt, w.Clock.SecondsPerGameHour);
             bool wasBleeding = WoundRules.IsBleeding(p.Vitals);
-            loss += WoundRules.Tick(p.Vitals, (float)(dt / w.Clock.SecondsPerGameHour), out int healed);
+            loss += WoundRules.Tick(p.Vitals, (float)(dt / w.Clock.SecondsPerGameHour), out int healed, _session.Modifier(Mod.WoundInfection), _session.Modifier(Mod.HealRate));
             if (healed > 0) _session.Events.Publish(new Notification(healed == 1 ? "A wound has healed." : $"{healed} wounds have healed.", Severity.Success));
             if (wasBleeding && !WoundRules.IsBleeding(p.Vitals) && !p.Vitals.IsDead)
                 _session.Events.Publish(new Notification("The bleeding has stopped.", Severity.Info));
@@ -75,7 +76,8 @@ namespace Afterfall.Services
             }
             WarnNeeds(p.Vitals);
 
-            RecipeDefinition done = p.Crafting.Tick(dt, p.Inventory, _session.Content.Recipes);
+            // Nobody crafts in their sleep.
+            RecipeDefinition done = _session.Asleep ? null : p.Crafting.Tick(dt, p.Inventory, _session.Content.Recipes);
             if (done != null)
             {
                 w.Metrics.ItemsCrafted++;
@@ -167,9 +169,13 @@ namespace Afterfall.Services
             _lastWarmthWarn = v.Warmth;
             float low = _session.Content.Survival.LowThreshold;
             if (v.Hunger < low && _lastHungerWarn >= low)
-                _session.Events.Publish(new Notification("You are starving. Eat something soon.", Severity.Warning));
+                _session.Events.Publish(new Notification("You are very hungry. Eat something soon.", Severity.Warning));
+            if (v.Hunger <= 0f && _lastHungerWarn > 0f)
+                _session.Events.Publish(new Notification("You are starving and losing health! Eat now.", Severity.Danger));
             if (v.Thirst < low && _lastThirstWarn >= low)
                 _session.Events.Publish(new Notification("You are very thirsty. Find water.", Severity.Warning));
+            if (v.Thirst <= 0f && _lastThirstWarn > 0f)
+                _session.Events.Publish(new Notification("You are dying of thirst and losing health! Drink now.", Severity.Danger));
             _lastHungerWarn = v.Hunger;
             _lastThirstWarn = v.Thirst;
         }

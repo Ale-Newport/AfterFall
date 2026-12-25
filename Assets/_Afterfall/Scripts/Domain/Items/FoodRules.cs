@@ -117,7 +117,7 @@ namespace Afterfall.Domain.Items
         /// (<paramref name="rng"/>), and puts any leftover (a can, a wrapper) back into the inventory. A sealed tin is
         /// opened first with a tin opener or a knife from <paramref name="tools"/> (the inventory itself when null).
         /// </summary>
-        public static OpResult Eat(Inventory inv, int slot, SurvivalState vitals, double nowHours, DeterministicRandom rng, IReadOnlyList<Inventory> tools = null)
+        public static OpResult Eat(Inventory inv, int slot, SurvivalState vitals, double nowHours, DeterministicRandom rng, IReadOnlyList<Inventory> tools = null, float sicknessFactor = 1f)
         {
             if (inv == null || slot < 0 || slot >= inv.SlotCount) return OpResult.Fail("invalid", "Nothing there.");
             ItemStack st = inv.GetSlot(slot);
@@ -149,7 +149,7 @@ namespace Afterfall.Domain.Items
             string msg = fresh == Freshness.Rotten ? $"Ate rotten {what}. It tasted foul." :
                 fresh == Freshness.Stale ? $"Ate stale {what}." : $"Ate {what}.";
             if (openedWith != null) msg = $"Opened it with the {Names.Common(openedWith)}. " + msg;
-            if (chance > 0f && rng != null && rng.Chance(chance))
+            if (chance > 0f && rng != null && rng.Chance(Math.Min(1f, chance * sicknessFactor)))
             {
                 Upset(vitals);
                 msg += " Your stomach turns: food poisoning.";

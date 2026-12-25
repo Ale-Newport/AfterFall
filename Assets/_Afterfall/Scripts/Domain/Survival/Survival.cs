@@ -95,13 +95,24 @@ namespace Afterfall.Domain.Survival
         public float SicknessRecoveryPerHour { get; set; } = 8f;
     }
 
+    /// <summary>What skills, traits and condition put on the survivor's body (1 = nothing).</summary>
+    public struct BodyRates
+    {
+        public float StaminaRegen, SprintDrain, Hunger, Thirst, Heal;
+
+        public static readonly BodyRates Normal = new BodyRates { StaminaRegen = 1f, SprintDrain = 1f, Hunger = 1f, Thirst = 1f, Heal = 1f };
+    }
+
     public static class SurvivalRules
     {
+        public static float Tick(SurvivalState s, SurvivalConfig c, PlayerActivity activity, double dt, double secondsPerGameHour, float drainMultiplier) =>
+            Tick(s, c, activity, dt, secondsPerGameHour, drainMultiplier, BodyRates.Normal);
+
         /// <summary>
         /// Advances needs by <paramref name="dt"/> simulation seconds. Returns health lost to
         /// starvation/dehydration this step (for feedback), never negative.
         /// </summary>
-        public static float Tick(SurvivalState s, SurvivalConfig c, PlayerActivity activity, double dt, double secondsPerGameHour, float drainMultiplier)
+        public static float Tick(SurvivalState s, SurvivalConfig c, PlayerActivity activity, double dt, double secondsPerGameHour, float drainMultiplier, in BodyRates rates)
         {
             if (s.IsDead || dt <= 0) return 0f;
             double secondsPerDay = secondsPerGameHour * 24.0;
@@ -110,13 +121,13 @@ namespace Afterfall.Domain.Survival
             // A cold body burns more food to stay warm.
             if (cold) exertion *= 1.35f;
 
-            s.Hunger = Clamp(s.Hunger - (float)(100.0 / (c.HungerDaysToEmpty * secondsPerDay) * dt) * drainMultiplier * exertion, 0f, 100f);
-            s.Thirst = Clamp(s.Thirst - (float)(100.0 / (c.ThirstDaysToEmpty * secondsPerDay) * dt) * drainMultiplier * exertion, 0f, 100f);
+            s.Hunger = Clamp(s.Hunger - (float)(100.0 / (c.HungerDaysToEmpty * secondsPerDay) * dt) * drainMultiplier * exertion * rates.Hunger, 0f, 100f);
+            s.Thirst = Clamp(s.Thirst - (float)(100.0 / (c.ThirstDaysToEmpty * secondsPerDay) * dt) * drainMultiplier * exertion * rates.Thirst, 0f, 100f);
 
             // Stamina
             if (activity.Sprinting && activity.Moving)
             {
-                s.Stamina = Clamp(s.Stamina - c.SprintStaminaPerSecond * (float)dt, 0f, s.MaxStamina);
+                s.Stamina = Clamp(s.Stamina - c.SprintStaminaPerSecond * rates.SprintDrain * (float)dt, 0f, s.MaxStamina);
                 s.SinceExertion = 0f;
             }
             else
@@ -124,7 +135,7 @@ namespace Afterfall.Domain.Survival
                 s.SinceExertion += (float)dt;
                 if (s.SinceExertion >= c.StaminaRegenDelay)
                 {
-                    float regen = c.StaminaRegenPerSecond;
+                    float regen = c.StaminaRegenPerSecond * rates.StaminaRegen;
                     if (s.Hunger < c.LowThreshold) regen *= 0.5f;
                     if (s.Thirst < c.LowThreshold) regen *= 0.5f;
                     if (cold) regen *= 0.6f;
@@ -150,7 +161,7 @@ namespace Afterfall.Domain.Survival
             // A wound that bleeds or has gone bad keeps the body from mending.
             else if (s.Hunger >= c.WellFedThreshold && s.Thirst >= c.WellFedThreshold && !cold && !WoundRules.IsBleeding(s) && !WoundRules.IsInfected(s))
             {
-                s.Health = Clamp(s.Health + c.HealthRegenPerHour * hours, 0f, s.MaxHealth);
+                s.Health = Clamp(s.Health + c.HealthRegenPerHour * rates.Heal * hours, 0f, s.MaxHealth);
             }
             return damage;
         }

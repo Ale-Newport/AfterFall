@@ -66,7 +66,11 @@ namespace Afterfall.Presentation
         {
             SurvivalState body = Session.Player.Vitals;
             bool beating = !Session.Paused && !body.IsDead && Settings.LowHealthEffects;
-            if (Feedback.Beat(beating ? body.Health / Mathf.Max(1f, body.MaxHealth) : 1f, Time.deltaTime)) Audio.Play2D("heartbeat", Mathf.Lerp(0.35f, 0.8f, Feedback.Faint));
+            if (Feedback.Beat(beating ? body.Health / Mathf.Max(1f, body.MaxHealth) : 1f, Time.deltaTime))
+            {
+                HeartbeatTime = Time.time;
+                Audio.Play2D("heartbeat", Mathf.Lerp(0.35f, 0.8f, Feedback.Faint));
+            }
             // A window, the wheel, a ladder, death or another item in the hands: whatever was drawn back is let down.
             bool handsBusy = !GameplayInputActive || Build.IsPlacing || Player.Vehicle != null || Player.Climbing || Session.Fuel.Active;
             if (_drawnSince >= 0f && (handsBusy || (Session.EquippedItem?.Id ?? "") != _drawnItem)) LetDown();
