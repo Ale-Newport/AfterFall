@@ -179,7 +179,7 @@ namespace Afterfall.Services
             OpResult r = AtDoor(door, out Structure s, out _);
             if (!r.Ok) return r;
             if (!PlankRules.Boarded(s)) return OpResult.Fail("not_boarded", "There are no planks on it.");
-            ToolRef tool = CarriedTool("pry|hammer");
+            ToolRef tool = CarriedTool(PlankRules.RemoveTools);
             if (!tool.Found) return OpResult.Fail("tool_required", "Taking the planks off needs a crowbar or a hammer.");
             bool done = KeepAt("unboard:" + door.Value, dt, PlankRules.RemoveSeconds * PlankRules.Count(s), out bool beat);
             if (beat || done) EmitNoise(s.Position, PlankRules.RemoveNoise, "prising planks off");

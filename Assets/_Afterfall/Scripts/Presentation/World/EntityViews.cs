@@ -981,7 +981,7 @@ namespace Afterfall.Presentation
             string lockName = DoorRules.LockName(s);
             if (s.DoorOpen) return $"[E] Close {Def.Name.ToLowerInvariant()}";
             string board = gc.CanBoardUp && PlankRules.Count(s) < PlankRules.MaxPlanks ? "  · [Hold F] Board up" : "";
-            if (PlankRules.Boarded(s)) return $"{Def.Name}, {PlankRules.Describe(s)}{(gc.CanTakeApart ? "  · [Hold X] Take them off" : " — a crowbar or a hammer takes them off")}{board}";
+            if (PlankRules.Boarded(s)) return $"{Def.Name}, {PlankRules.Describe(s)}{(gc.CanUnboard ? "  · [Hold X] Take them off" : " — a crowbar or a hammer takes them off")}{board}";
             string force = s.PlayerBuilt ? "" : gc.HasCrowbar ? "  · [Hold X] Force it with your crowbar" : LockRules.Padlocked(s) ? "" : "  · [Hold X] Try your shoulder";
             if (s.DoorLocked) return (key ? $"[E] Unlock and open (you have the key to {lockName}) · [R] Unlock only" : $"Locked — needs the key to {lockName}{force}") + board;
             return $"[E] Open {Def.Name.ToLowerInvariant()}{(key ? " · [R] Lock with your key" : "")}{(s.LockBroken && string.IsNullOrEmpty(s.LockId) ? " (its lock is broken)" : "")}{board}";

@@ -587,6 +587,23 @@ namespace Afterfall.Tests
             Assert.AreEqual("cannot_board", g.BoardDoor(door.Id, 0.2).Code);
         }
 
+        [TestCase("stone_axe", false)]
+        [TestCase("hammer", true)]
+        [TestCase("crowbar", true)]
+        public void PlanksComeOff_WithTheToolsThePromptAsksFor(string tool, bool takesThemOff)
+        {
+            GameSession g = Bare();
+            Structure door = Door(g);
+            door.PlankHealth = PlankRules.PlankHealth;
+            Assert.IsTrue(g.Player.Inventory.TryAdd(tool, 1));
+            Assert.IsTrue(g.CarriedTool(DismantleRules.Tools).Found, "Furniture comes apart with any of the three.");
+            Assert.AreEqual(takesThemOff, g.CarriedTool(PlankRules.RemoveTools).Found);
+            OpResult r = Keep(() => g.UnboardDoor(door.Id, 0.2), g);
+            Assert.AreEqual(takesThemOff, r.Ok, r.Message);
+            if (!takesThemOff) Assert.AreEqual("tool_required", r.Code);
+            Assert.AreEqual(!takesThemOff, PlankRules.Boarded(door));
+        }
+
         [Test]
         public void WhatIsLeftOfABlowReachesTheDoor()
         {

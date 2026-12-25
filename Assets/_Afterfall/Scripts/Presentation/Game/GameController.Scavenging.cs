@@ -34,6 +34,9 @@ namespace Afterfall.Presentation
         /// <summary>A hammer, a crowbar or an axe is in the backpack (looked up twice a second for the prompts).</summary>
         public bool CanTakeApart { get; private set; }
 
+        /// <summary>A crowbar or a hammer is in the backpack.</summary>
+        public bool CanUnboard { get; private set; }
+
         /// <summary>A crowbar is in the backpack.</summary>
         public bool HasCrowbar { get; private set; }
 
@@ -65,6 +68,7 @@ namespace Afterfall.Presentation
             if (_toolScan > 0f) return;
             _toolScan = 0.5f;
             CanTakeApart = Session.CarriedTool(DismantleRules.Tools).Found;
+            CanUnboard = Session.CarriedTool(PlankRules.RemoveTools).Found;
             HasCrowbar = Session.CarriedTool(BreakInRules.CrowbarAction).Found;
             Inventory bag = Session.Player.Inventory;
             CanBoardUp = bag.Available(DismantleRules.PlankItem) > 0 && bag.Available(DismantleRules.NailItem) >= PlankRules.NailsEach && Session.CarriedTool("hammer").Found;
