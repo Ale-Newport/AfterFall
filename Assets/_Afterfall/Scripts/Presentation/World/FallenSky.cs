@@ -58,6 +58,8 @@ namespace Afterfall.Presentation
                 if (column == null) return;
                 Vector3 way = Conversions.FromWorld(column.World) - eye;
                 float far = new Vector2(way.x, way.z).magnitude;
+                // A district burns along many streets: from the next town its smoke is one tall column.
+                column.Scale = (2.6f + (place.Index % 3) * .3f) * Mathf.Lerp(1f, 2.5f, Mathf.InverseLerp(700f, 3000f, far));
                 column.Show(eye, smoke * Mathf.InverseLerp(Gone, Whole, far));
                 if (column.Visible) drawn++;
             }
@@ -92,6 +94,8 @@ namespace Afterfall.Presentation
                 b.Smoke(new Vector3(0f, 3f, 0f), 34, 6f, 1.5f, .85f);
                 b.Smoke(new Vector3(-34f, 3f, 12f), 22, 4f, 1.05f, .7f);
                 b.Smoke(new Vector3(27f, 3f, -20f), 24, 4.5f, 1.2f, .75f);
+                // The shine of it all on the smoke, seen over the roofs of the next town at night.
+                b.Glow(new Vector3(0f, 26f, 0f), 120f, .5f);
                 b.Glow(new Vector3(0f, 7f, 0f), 44f, .5f);
                 b.Glow(new Vector3(-34f, 5f, 12f), 27f, .4f);
                 b.Glow(new Vector3(27f, 5f, -20f), 30f, .45f);
@@ -101,8 +105,6 @@ namespace Afterfall.Presentation
             if (column == null) return null;
             Vec3 at = place.Center;
             column.World = new Vector3(at.X, _gc.Session.World.Layout.CoarseHeightAt(at.X, at.Z), at.Z);
-            // One wind for all of them: only the fires below lie differently.
-            column.Scale = 2.6f + (place.Index % 3) * .3f;
             column.Haze = .12f;
             return _columns[place.Id] = column;
         }

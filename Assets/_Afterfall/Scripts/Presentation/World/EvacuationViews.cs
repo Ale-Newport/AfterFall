@@ -28,8 +28,10 @@ namespace Afterfall.Presentation
         /// <summary>Where they stand (from the middle of the post) and which way they face.</summary>
         private static readonly (float X, float Z, float Yaw)[] Places =
         {
-            (-.35f, 3.1f, 0f), (1.5f, 3.2f, -14f), (-1.2f, 5.2f, 160f), (-2.1f, 5.8f, 120f), (-3f, 6.7f, 100f)
+            (-.35f, 3.1f, 0f), (1.5f, 3.2f, -14f), (-1.2f, 5.2f, 160f), (-1.9f, 6.1f, 150f), (-2.3f, 7.1f, 155f)
         };
+
+        private static readonly int[] Variants = { 8, 3, 2, 4, 7 };
 
         public void Initialize(GameController gc) => _gc = gc;
 
@@ -146,11 +148,11 @@ namespace Afterfall.Presentation
             {
                 int i = _people.Count;
                 (float x, float z, float yaw) = Places[i];
-                var body = new GameObject(i < 2 ? "Soldier" : "Evacuee") { layer = Layers.Character };
+                var body = new GameObject(i < 2 ? "Volunteer" : "Evacuee") { layer = Layers.Character };
                 body.transform.SetParent(_root, false);
                 body.transform.localPosition = new Vector3(x, Ground(x, z), z);
                 body.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-                HumanoidRig rig = HumanoidRig.Create(body.transform, i < 2 ? Uniform(i) : ColonistView.PaletteFor(i + _post.Name.Length), false);
+                HumanoidRig rig = HumanoidRig.Create(body.transform, Look(i), false);
                 Shapes.SetLayerRecursive(body, Layers.Character);
                 var hull = body.AddComponent<CapsuleCollider>();
                 hull.radius = .28f;
@@ -164,17 +166,18 @@ namespace Afterfall.Presentation
             _step = 0f;
         }
 
-        private static HumanoidRig.Palette Uniform(int i)
+        /// <summary>Two volunteers in green overalls behind the table; before it people of the town, no two alike.</summary>
+        private static HumanoidRig.Palette Look(int i)
         {
-            HumanoidRig.Palette p = ColonistView.PaletteFor(i + 1);
-            p.Shirt = new Color(.24f, .28f, .17f);
-            p.Pants = new Color(.22f, .25f, .16f);
-            p.Shoes = new Color(.07f, .06f, .05f);
-            p.Accent = new Color(.16f, .18f, .11f);
-            p.Outfit = HumanoidRig.Outfit.FieldJacket;
-            p.Legwear = HumanoidRig.Legwear.Cargo;
-            p.Headwear = HumanoidRig.Headwear.Cap;
+            // The number picks the body and, by its remainder, the tint of the clothes (CharacterModels).
+            int variant = Variants[i];
+            HumanoidRig.Palette p = ColonistView.PaletteFor(variant);
+            p.Variant = variant;
+            p.Female = i == 1 || i == 3;
             p.Satchel = p.Backpack = p.Bandana = false;
+            if (i > 1) return p;
+            p.Shirt = p.Pants = new Color(.27f, .32f, .2f);
+            p.Outfit = HumanoidRig.Outfit.WorkJacket;
             return p;
         }
     }

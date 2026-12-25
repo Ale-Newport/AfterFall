@@ -120,7 +120,7 @@ namespace Afterfall.Presentation
             if (_shaft == null) return;
             _shaft.SetPositionAndRotation(lamp, towards);
             _shaft.localScale = new Vector3(1f, 1f, down.magnitude);
-            _air.SetFloat(StrengthId, .3f * CityLights.Night);
+            _air.SetFloat(StrengthId, .42f * CityLights.Night);
         }
 
         private void MakeHelicopter()
@@ -147,7 +147,7 @@ namespace Afterfall.Presentation
             _running = Shapes.Mesh(_craft, "Running lights", MeshFactory.Cached("helicopter running lights", () =>
             {
                 var b = new MeshBuilder { Color = new Color(.85f, .93f, 1f, .95f) };
-                b.Halo(new Vector3(0f, .5f, 1.95f), Vector3.down, 2.1f);
+                b.Halo(new Vector3(0f, .5f, 1.95f), new Vector3(0f, -.42f, .91f), 1.3f);
                 b.Color = new Color(1f, .08f, .05f, .9f);
                 b.Halo(new Vector3(-1.15f, 1.3f, .2f), Vector3.down, .7f);
                 b.Color = new Color(.1f, 1f, .3f, .9f);

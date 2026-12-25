@@ -17,6 +17,7 @@ namespace Afterfall.Presentation.UI
         {
             _post = post;
             Root.style.width = 620;
+            Root.style.bottom = StyleKeyword.Auto; // as high as what it says
             _status = Root.Put(UiKit.Text("", "muted"));
             _text = Root.Put(UiKit.Text("", "wrap"));
             var row = Root.Put(UiKit.Div("row"));
@@ -71,7 +72,7 @@ namespace Afterfall.Presentation.UI
             _status.text = $"{session.World.Clock.FormatTime()} · Buses leave when they are full · The last one {leaves}";
             _text.text = session.Registered
                 ? "Your name is on the list: there is a seat for you on any bus, here or at another post, until the last one has gone."
-                : "\"Name? Any bites?\" A soldier writes without looking up. Whoever is on the list gets a ration pack and a seat on any bus, today or later.";
+                : "\"Name? Any bites?\" The woman at the table writes without looking up. Whoever is on the list gets a ration pack and a seat on any bus, today or later.";
             _register.SetEnabled(!session.Registered);
             OpResult check = session.CheckLeave(_post);
             _board.SetEnabled(check.Ok);

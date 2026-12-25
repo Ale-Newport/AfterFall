@@ -58,8 +58,9 @@ Shader "Afterfall/SearchBeam"
                 at += across / max(seen, 0.05) * (input.uv.x * (0.22 + t * reach * _Spread));
                 output.positionCS = TransformWorldToHClip(at);
                 output.side = float2(input.uv.x, t);
-                // The same light spread over ever more air; nothing when one looks along the shaft or stands in it.
-                half light = (half)(_Strength * smoothstep(0.05, 0.4, seen) * smoothstep(2.0, 14.0, away) / (1.0 + t * 5.0));
+                // The same light spread over ever more air, gone where it meets the houses (no edge on their walls); nothing when one
+                // looks along the shaft or stands in it.
+                half light = (half)(_Strength * smoothstep(0.05, 0.4, seen) * smoothstep(6.0, 40.0, away) * (1.0 - t) * (1.0 - t) / (1.0 + t * 4.0));
                 output.light = light * (half)ComputeFogIntensity(ComputeFogFactor(output.positionCS.z));
                 return output;
             }
@@ -67,8 +68,7 @@ Shader "Afterfall/SearchBeam"
             half4 Fragment(Varyings input) : SV_Target
             {
                 half edge = saturate(1.0h - (half)(input.side.x * input.side.x));
-                half end = (half)smoothstep(1.0, 0.86, input.side.y);
-                return half4((half3)_Tint.rgb * (edge * edge * end * input.light), 0.0h);
+                return half4((half3)_Tint.rgb * (edge * edge * input.light), 0.0h);
             }
             ENDHLSL
         }

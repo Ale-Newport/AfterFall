@@ -62,7 +62,7 @@ Each is a noise at a real place (`EmitNoise`), so the infected near it go there:
 
 - **Sirens** (`StreetTraffic.Sirens.cs`) are two vehicles that drive along the fixed main roads through the traffic; other cars pull over and wait.
 - **Fires** burn for six hours, three at the most. Inside the house `InBurningHouse` counts as smoke, like a smoky room.
-- **Views** (`CityEventViews`) read the state each frame, so a loaded game shows the same thing. Smoke, flames and glow are one mesh per fire and one shader (`Resources/CitySmoke.shader`), without simulation. Without the shader there is no smoke.
+- **Views** (`CityEventViews`) read the state each frame, so a loaded game shows the same thing. Smoke, flames and glow are one mesh per fire and one shader (`Resources/CitySmoke.shader`), without simulation. Without the shader there is no smoke. The helicopter's searchlight is a real spot light with a drawn shaft (`Resources/SearchBeam.shader`) that ends before it meets a wall.
 
 ## The way out
 Three evacuation posts, beside the bus stops of Northbridge, Gullhaven and Greater Millbrook (`EvacuationRules`, `EvacuationSystem`). Each is open for twelve hours and its last bus leaves an hour before its district falls, so they close one after the other. The radio tells of a post twelve hours before it opens and calls for the last bus two hours before it leaves; whoever stands at the tents needs no radio. A post that is known is marked on the map.
