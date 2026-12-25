@@ -99,21 +99,31 @@ namespace Afterfall.Tests.EditMode
             double now = Moment(g, DistrictStage.Fallen);
             var map = new StreetMap(g.World.Layout);
             var doors = new List<StreetMap.Door>();
+            var fronts = Blocks(g).SelectMany(c => c.Blocks).Where(b => BuildingPlans.IsCityBlock(b.Kind)).Select(b => (Block: b, Front: BuildingPlans.FrontOf(b))).ToList();
             var roads = g.World.Layout.Roads.Where(r => Vec3.DistanceXZ(r.Points[0], Middle) < 1200).ToList();
             int pieces = 0;
             foreach (DecorPiece p in Blocks(g).SelectMany(c => g.StreetDecor.For(c, now)))
             {
                 pieces++;
                 bool wall = p.Kind == DecorKind.BoardedWindow || p.Kind == DecorKind.Warning || p.Kind == DecorKind.BrokenGlass;
+                // The doors stand beside the stairs, not where the path to the house ends.
+                foreach ((PropPlacement b, StreetFront front) in fronts)
+                {
+                    if (Vec3.DistanceXZ(b.Position, p.At) > b.Size.X + b.Size.Z) continue;
+                    Vec3 local = WorldGenerator.Rotate(p.At - b.Position, -b.Yaw);
+                    float ahead = local.Z - b.Size.Z * .5f;
+                    if (ahead < -.1f || ahead > StreetDecor.DoorClear) continue;
+                    foreach (float door in front.Doors) Assert.Greater(Math.Abs(local.X - door), wall ? 1.5f : .8f, "At a door: " + Text(p));
+                }
                 doors.Clear();
-                map.DoorsNear(p.At, 3f, doors);
-                foreach (StreetMap.Door d in doors) Assert.Greater(Vec3.DistanceXZ(d.Step, p.At), wall ? 1.5f : StreetDecor.DoorClear, Text(p));
+                if (!wall) map.DoorsNear(p.At, 3f, doors);
+                foreach (StreetMap.Door d in doors) Assert.Greater(Vec3.DistanceXZ(d.Step, p.At), StreetDecor.DoorClear, Text(p));
                 if (wall)
                 {
                     double yaw = p.Yaw * Math.PI / 180;
-                    var front = new Vec3((float)Math.Sin(yaw), 0, (float)Math.Cos(yaw));
-                    Assert.IsTrue(map.Inside(p.At - front * .3f), "On a wall: " + Text(p));
-                    Assert.IsFalse(map.Inside(p.At + front * .3f), "On the outside of it: " + Text(p));
+                    var outward = new Vec3((float)Math.Sin(yaw), 0, (float)Math.Cos(yaw));
+                    Assert.IsTrue(map.Inside(p.At - outward * .3f), "On a wall: " + Text(p));
+                    Assert.IsFalse(map.Inside(p.At + outward * .3f), "On the outside of it: " + Text(p));
                     continue;
                 }
                 Assert.IsFalse(map.Inside(p.At, .2f), Text(p));
@@ -124,6 +134,107 @@ namespace Afterfall.Tests.EditMode
                     Assert.Greater(Math.Min(Vec3.DistanceXZ(d.A, p.At), Vec3.DistanceXZ(d.B, p.At)), StreetDecor.CrossingClear, Text(p));
             }
             Assert.Greater(pieces, 60);
+        }
+
+        // Half a thing's footprint, across and along the way it faces (CityMesher.Aftermath; a wreck is a car).
+        private static (float X, float Z) Footprint(DecorKind kind)
+        {
+            switch (kind)
+            {
+                case DecorKind.Wreck: return (.95f, 2.2f);
+                case DecorKind.Body: return (.5f, 1.02f);
+                case DecorKind.PoliceTape: return (1.62f, .17f);
+                case DecorKind.Luggage: return (.85f, .4f);
+                case DecorKind.BoardedWindow: return (1.06f, .15f);
+                case DecorKind.BrokenGlass: return (.95f, .15f);
+                case DecorKind.Warning: return (.45f, .05f);
+                default: return (.1f, .1f);
+            }
+        }
+
+        // Whether two level rectangles overlap: some side of one of them has the other wholly beyond it, or they do.
+        private static bool Overlap(Vec3 a, float yawA, (float X, float Z) halfA, Vec3 b, float yawB, (float X, float Z) halfB)
+        {
+            (double X, double Z)[] Axes(float yaw)
+            {
+                double r = yaw * Math.PI / 180;
+                return new[] { (Math.Cos(r), -Math.Sin(r)), (Math.Sin(r), Math.Cos(r)) };
+            }
+            (double X, double Z)[] own = Axes(yawA), other = Axes(yawB);
+            double Reach((double X, double Z)[] axes, (float X, float Z) half, (double X, double Z) n) =>
+                Math.Abs(axes[0].X * n.X + axes[0].Z * n.Z) * half.X + Math.Abs(axes[1].X * n.X + axes[1].Z * n.Z) * half.Z;
+            foreach ((double X, double Z) n in own.Concat(other))
+                if (Math.Abs((b.X - a.X) * n.X + (b.Z - a.Z) * n.Z) > Reach(own, halfA, n) + Reach(other, halfB, n)) return false;
+            return true;
+        }
+
+        [TestCase("northbridge", 300)]
+        [TestCase("gullhaven", 40)]
+        [TestCase("kesselmouth", 100)]
+        public void NothingBlocksARealDoorOrGrowsOutOfALampPost(string town, int fronts)
+        {
+            GameSession g = OutbreakTests.Start(OutbreakMode.WeeksLater);
+            Vec3 centre = g.Outbreak.Find(town).Center;
+            var chunks = new List<ChunkContent>();
+            int cx = WorldLayout.ChunkOf(centre.X), cz = WorldLayout.ChunkOf(centre.Z);
+            for (int z = cz - 2; z <= cz + 2; z++)
+                for (int x = cx - 2; x <= cx + 2; x++)
+                    if (g.World.Layout.EnsureChunk(x, z) is ChunkContent c) chunks.Add(c);
+            var blocks = chunks.SelectMany(k => k.Blocks).Where(b => BuildingPlans.IsCityBlock(b.Kind)).Select(b => (Block: b, Front: BuildingPlans.FrontOf(b))).ToList();
+            var lamps = chunks.SelectMany(k => k.TownLamps.Select(l => l.Point).Concat(k.StreetSides.Where(s => s.Detail == ChunkContent.Kerb.Lamp).Select(s => s.Point))).ToList();
+            Vec3 At(PropPlacement b, float x, float z) => b.Position + WorldGenerator.Rotate(new Vec3(x, 0, b.Size.Z * .5f + z), b.Yaw);
+
+            var problems = new List<string>();
+            var seen = new Dictionary<DecorKind, int>();
+            foreach (DecorPiece p in chunks.SelectMany(k => g.StreetDecor.For(k, g.Now)))
+            {
+                seen[p.Kind] = seen.TryGetValue(p.Kind, out int n) ? n + 1 : 1;
+                (float X, float Z) half = Footprint(p.Kind);
+                bool wall = p.Kind == DecorKind.BoardedWindow || p.Kind == DecorKind.Warning || p.Kind == DecorKind.BrokenGlass;
+                foreach ((PropPlacement b, StreetFront front) in blocks)
+                {
+                    if (Vec3.DistanceXZ(b.Position, p.At) > b.Size.X + b.Size.Z) continue;
+                    // The door, its frame and its step.
+                    foreach (float door in front.Doors)
+                        if (Overlap(p.At, p.Yaw, half, At(b, door, .45f), b.Yaw, (wall ? 1.06f : .8f, .6f))) problems.Add($"{town}: at a door of {b.Kind}: {Text(p)}");
+                    if (!wall || p.Kind == DecorKind.Warning || Vec3.DistanceXZ(At(b, 0, 0), p.At) > b.Size.X * .5f || Math.Abs(WorldGenerator.Rotate(p.At - b.Position, -b.Yaw).Z - b.Size.Z * .5f) > .05f) continue;
+                    if (!front.Bays.Any(bay => Vec3.DistanceXZ(At(b, bay, 0), p.At) < .05f)) problems.Add($"{town}: no window there: {Text(p)}");
+                }
+                if (wall || p.Kind == DecorKind.Papers) continue;
+                foreach (Vec3 lamp in lamps)
+                    if (Vec3.DistanceXZ(lamp, p.At) < 5f && Overlap(p.At, p.Yaw, half, lamp, 0, (.16f, .16f))) problems.Add($"{town}: in a lamp post: {Text(p)}");
+            }
+            string counts = $"{blocks.Count} fronts, {lamps.Count} lamps, " + string.Join(", ", seen.OrderBy(k => k.Key).Select(k => $"{k.Value} {k.Key}"));
+            Assert.IsEmpty(problems, $"{problems.Count} of {counts}\n" + string.Join("\n", problems.OrderBy(t => t, StringComparer.Ordinal).Where((t, i) => i % (1 + problems.Count / 12) == 0)));
+            Assert.GreaterOrEqual(blocks.Count, fronts, counts);
+            Assert.Greater(seen.Values.Sum(), fronts, counts);
+            TestContext.WriteLine(counts);
+        }
+
+        [Test]
+        public void BoardsAndBrokenGlassSitOnWindowsTheRealHouseHas()
+        {
+            GameSession g = OutbreakTests.Start(OutbreakMode.WeeksLater);
+            int on = 0, off = 0;
+            foreach (ChunkContent c in Blocks(g))
+            {
+                var pieces = g.StreetDecor.For(c, g.Now).Where(p => p.Kind == DecorKind.BoardedWindow || p.Kind == DecorKind.BrokenGlass).ToList();
+                foreach (PropPlacement b in c.Blocks.Where(b => BuildingPlans.IsCityBlock(b.Kind)))
+                {
+                    StreetFront real = null;
+                    foreach (DecorPiece p in pieces)
+                    {
+                        Vec3 local = WorldGenerator.Rotate(p.At - b.Position, -b.Yaw);
+                        if (Math.Abs(local.X) > b.Size.X * .5f || Math.Abs(local.Z - b.Size.Z * .5f) > .05f) continue;
+                        real ??= BuildingPlans.FrontOf(BuildingPlans.PlaceCityBlock(b).Plan);
+                        if (real.Windows.Any(w => Math.Abs(w - local.X) < .1f)) on++;
+                        else off++;
+                    }
+                }
+            }
+            Assert.Greater(on, 60);
+            // Inside some blocks of flats a wall takes a window away that the street front cannot know of.
+            Assert.LessOrEqual(off, on * .03f, $"{off} of {on + off} on a bare wall");
         }
 
         [Test]
