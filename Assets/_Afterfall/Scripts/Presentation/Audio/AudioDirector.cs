@@ -78,7 +78,8 @@ namespace Afterfall.Presentation
             {
                 if (!_gc.Session.World.Colonists.TryGetValue(e.ColonistId, out Afterfall.Domain.Colony.ColonistState c)) return;
                 Vector3 at = c.Position.ToUnity() + Vector3.up;
-                PlayAt("player_hurt", at, 1f, 0.12f);
+                // The voice goes with the figure.
+                PlayAt(ColonistView.SurvivorPalette(c.SeedKey, (int)(c.Id.Value % 3)).Female ? "player_hurt_f" : "player_hurt", at, 1f, 0.12f);
                 SetCaption($"[{e.Name} cries out {Direction(at)}]", 2.5f);
             }));
         }
