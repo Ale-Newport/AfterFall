@@ -20,7 +20,7 @@ namespace Afterfall.Presentation
             private Transform _detail;
             private float _driverTime;
 
-            internal Commuter(Transform parent, StreetTraffic.Car car, VehicleDefinition def, Material brakeMaterial)
+            internal Commuter(Transform parent, StreetTraffic.Car car, VehicleDefinition def, Material brakeMaterial, Color? coat = null)
             {
                 var state = car.Vehicle;
                 Root = new GameObject(state.SeedKey).transform;
@@ -35,6 +35,7 @@ namespace Afterfall.Presentation
                 var paint = Color.gray;
                 if (def.Paints != null && def.Paints.Length > 0)
                     ColorUtility.TryParseHtmlString(def.Paints[state.Paint % def.Paints.Length], out paint);
+                if (coat != null) paint = coat.Value;
                 _radius = def.WheelRadius;
                 _mesh = MeshFactory.Vehicle(def.Visual, paint, _radius);
                 _brakeLights = new GameObject("Brake lights");

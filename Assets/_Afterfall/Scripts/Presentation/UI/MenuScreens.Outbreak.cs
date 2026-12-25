@@ -66,6 +66,16 @@ namespace Afterfall.Presentation.UI
                 Write = (s, i) => s.Mains = i == 0 ? MainsEnd.FromTheStart : i == 2 ? MainsEnd.WeeksLater : i == 3 ? MainsEnd.Never : MainsEnd.AfterTheFall,
                 Applies = HasOutbreak
             });
+            options.Add(new WorldOption
+            {
+                Group = "Outbreak",
+                Label = "City events",
+                Hint = "Helicopters, sirens, shots, church bells and house fires that nobody asked for. Each is a real noise: the infected near it go there.",
+                Choices = new[] { "Off", "Rare", "Normal" },
+                Read = s => s.CityEvents == CityEventRate.Off ? 0 : s.CityEvents == CityEventRate.Rare ? 1 : 2,
+                Write = (s, i) => s.CityEvents = i == 0 ? CityEventRate.Off : i == 1 ? CityEventRate.Rare : CityEventRate.Normal,
+                Applies = HasOutbreak
+            });
         }
     }
 }

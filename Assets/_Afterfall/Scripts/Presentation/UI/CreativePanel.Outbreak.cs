@@ -45,6 +45,7 @@ namespace Afterfall.Presentation.UI
             }
             Show();
             column.schedule.Execute(Show).Every(500);
+            CityEventRow(column);
         }
     }
 }
