@@ -30,8 +30,17 @@ namespace Afterfall.Domain.Items
                 case "blade_long": return SkillIds.Blades;
                 case "melee_weapon": return SkillIds.Blunt;
                 case "carpentry": case "masonry": return SkillIds.Building;
-                case "tailoring": case "pottery": case "carving": case "glassmaking": case "flint_knapping": case "welding_metal": case "blacksmith":
-                case "metalwork": case "knitting": case "bs_tools": case "armor":
+                case "tailoring":
+                case "pottery":
+                case "carving":
+                case "glassmaking":
+                case "flint_knapping":
+                case "welding_metal":
+                case "blacksmith":
+                case "metalwork":
+                case "knitting":
+                case "bs_tools":
+                case "armor":
                     return SkillIds.Crafting;
                 case "cooking": case "cookware": return SkillIds.Cooking;
                 case "butchering": case "trapping": case "tracking": case "foraging": case "hunting": case "herbalist": return SkillIds.Foraging;

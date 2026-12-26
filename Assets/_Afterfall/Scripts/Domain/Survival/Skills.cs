@@ -138,7 +138,9 @@ namespace Afterfall.Domain.Survival
         {
             switch (e.Target)
             {
-                case Mod.MeleeDamage: case Mod.MeleeStamina: case Mod.MeleeCooldown:
+                case Mod.MeleeDamage:
+                case Mod.MeleeStamina:
+                case Mod.MeleeCooldown:
                     return e.Skill != SkillIds.Strength;
                 case Mod.CraftSpeed: case Mod.ExtraYield: return true;
                 default: return false;
