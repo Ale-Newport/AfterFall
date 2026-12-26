@@ -259,7 +259,7 @@ namespace Afterfall.Tests.EditMode
                         if (gap >= d || d < .001f) continue;
                         // Where no light stands they stop and take turns (StreetTurnTests).
                         if (area.Lit) Assert.AreEqual(NorthbridgeJunction.Light.Green, area.Light(mark.Head, game.Now));
-                        else Assert.Less(gap, .13f, "Nobody drives over a crossing without lights before stopping");
+                        else Assert.Less(gap, StreetTurnTests.AtTheLine(game.Content.Vehicle(c.Vehicle.DefId)), "Nobody drives over a crossing without lights before stopping");
                         passes++;
                     }
                 }

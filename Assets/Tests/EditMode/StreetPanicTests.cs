@@ -389,10 +389,10 @@ namespace Afterfall.Tests.EditMode
             return posts;
         }
 
-        /// <summary>Whether a post stands within the outline of a vehicle of some kind, or closer to it than a hand's breadth.</summary>
-        internal static bool PostInside(List<Vec3> posts, Vec3 car, float yaw, VehicleDefinition kind)
+        /// <summary>Whether a post stands within the outline of a vehicle of some kind, or closer to it than so many metres.</summary>
+        internal static bool PostInside(List<Vec3> posts, Vec3 car, float yaw, VehicleDefinition kind, float beside = .1f, float ends = .15f)
         {
-            float wide = kind.SizeX * .5f + .1f, far = kind.SizeZ * .5f + .15f;
+            float wide = kind.SizeX * .5f + beside, far = kind.SizeZ * .5f + ends;
             double turn = yaw * System.Math.PI / 180;
             float s = (float)System.Math.Sin(turn), c = (float)System.Math.Cos(turn);
             foreach (Vec3 post in posts)

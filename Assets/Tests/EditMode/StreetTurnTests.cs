@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain;
+using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 using NUnit.Framework;
 
@@ -10,6 +11,9 @@ namespace Afterfall.Tests.EditMode
     /// <summary>Crossings of the coast without traffic lights: nobody waits there for a light that does not stand.</summary>
     public sealed class StreetTurnTests
     {
+        /// <summary>How far before the line the middle of a vehicle may be when it has stopped: the line is set for a sedan's, and a longer one stands further back.</summary>
+        internal static float AtTheLine(VehicleDefinition kind) => .13f + System.Math.Max(0f, kind.SizeZ * .5f - 2.25f);
+
         private static WorldState World(double hour)
         {
             WorldLayout coast = WorldGenerator.Generate(20261107, 3, 3, coast: true, northbridge: true, hillside: true);
@@ -53,13 +57,13 @@ namespace Afterfall.Tests.EditMode
                     {
                         if (before.TryGetValue(car, out float was) && Entered(traffic, car, was, out float gap) is StreetTraffic.District area && !area.Lit)
                         {
-                            Assert.Less(gap, .13f, $"{area.Key}: everybody stops first");
+                            Assert.Less(gap, AtTheLine(TestSupport.Content.Vehicle(car.Vehicle.DefId)), $"{area.Key}: everybody stops first");
                             Assert.IsFalse(area.Walking, $"{area.Key}: nobody drives on while somebody crosses");
                             passes++;
                         }
                         before[car] = car.Metres;
                         // At the line of a crossing without lights, with nobody on it.
-                        StreetTraffic.District here = car.Speed > .05f ? null : car.Stops.Where(m => (m.Metres - car.Metres + car.Route.Length) % car.Route.Length < .3f)
+                        StreetTraffic.District here = car.Speed > .05f ? null : car.Stops.Where(m => (m.Metres - car.Metres + car.Route.Length) % car.Route.Length < .15f + AtTheLine(TestSupport.Content.Vehicle(car.Vehicle.DefId)))
                             .Select(m => traffic.Districts[m.Head.Group]).FirstOrDefault(d => !d.Lit);
                         if (here != null && !here.Walking)
                         {

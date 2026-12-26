@@ -179,12 +179,12 @@ namespace Afterfall.Tests.EditMode
                         asked++;
                         if (!g.Traffic.CanPullUp(car)) continue;
                         allowed++;
-                        // On the kerb beside where it is now, and as far on as it rolls.
+                        // On the kerb beside where it is now, and as far on as it rolls, with room to open a door and to walk round it.
                         float speed = System.Math.Min(8.8f, car.Speed);
                         VehicleDefinition kind = g.Content.Vehicle(car.Vehicle.DefId);
                         Vec3 f = car.Forward, beside = car.Vehicle.Position + new Vec3(f.Z, 0, -f.X) * (StreetTraffic.KerbSide - car.Side);
                         for (float on = 0; on <= speed * speed / 14f; on += .5f)
-                            if (StreetPanicTests.PostInside(posts, beside + f * on, (float)(System.Math.Atan2(f.X, f.Z) * 180 / System.Math.PI), kind))
+                            if (StreetPanicTests.PostInside(posts, beside + f * on, (float)(System.Math.Atan2(f.X, f.Z) * 180 / System.Math.PI), kind, .24f, .45f))
                             {
                                 wrong.Add($"{car.Vehicle.DefId} {car.Vehicle.SeedKey} at {beside + f * on}, {car.Vehicle.Yaw:0}");
                                 break;
