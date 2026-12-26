@@ -18,7 +18,7 @@ namespace Afterfall.Presentation
             public MeshFilter Filter;
             public Mesh Whole;
             public Vector3 Offset;
-            public bool Painted;
+            public bool Painted, Door;
         }
 
         private static Material _headLit, _tailLit, _brakeLit, _amberLit;
@@ -80,15 +80,16 @@ namespace Afterfall.Presentation
                     string part = f.gameObject.name;
                     if (part != "Body" && part != "Trim" && part != "Glass" && part != "Panel" && part != "Window") continue;
                     Transform hinge = f.transform.parent;
-                    _sheets.Add(new Sheet { Filter = f, Whole = f.sharedMesh, Offset = hinge == _model ? Vector3.zero : hinge.localPosition, Painted = part == "Body" || part == "Panel" });
+                    _sheets.Add(new Sheet { Filter = f, Whole = f.sharedMesh, Offset = hinge == _model ? Vector3.zero : hinge.localPosition, Painted = part == "Body" || part == "Panel", Door = System.Array.IndexOf(_doors, hinge) >= 0 });
                 }
             }
             Mesh[] old = _bent.ToArray();
             _bent.Clear();
             _marks = MeshFactory.MarksOf(v, Def);
+            MeshFactory.DentMark[] doors = MeshFactory.MarksOf(v, Def, 0.8f);
             foreach (Sheet s in _sheets)
             {
-                Mesh bent = _marks.Length > 0 ? MeshFactory.Dented(s.Whole, s.Offset, _marks, s.Painted) : null;
+                Mesh bent = _marks.Length > 0 ? MeshFactory.Dented(s.Whole, s.Offset, s.Door ? doors : _marks, s.Painted) : null;
                 s.Filter.sharedMesh = bent != null ? bent : s.Whole;
                 if (bent != null) _bent.Add(bent);
             }
@@ -204,7 +205,7 @@ namespace Afterfall.Presentation
                 bool on = braking && Works(lamp);
                 if (on && _brakeLens[i] == null)
                 {
-                    if (_brakeLit == null) _brakeLit = MaterialLibrary.EmissiveInstance(new Color(1f, 0.06f, 0.04f), new Color(1.7f, 0.03f, 0.015f));
+                    if (_brakeLit == null) _brakeLit = MaterialLibrary.EmissiveInstance(new Color(0.6f, 0.015f, 0.01f), new Color(1.3f, 0.015f, 0.005f));
                     _brakeLens[i] = Lens(lamp, "Brake lamp", _brakeLit, BrakeProud);
                 }
                 Show(_brakeLens[i], on);
@@ -218,7 +219,7 @@ namespace Afterfall.Presentation
 
         private void BuildIndicators()
         {
-            if (_amberLit == null) _amberLit = MaterialLibrary.EmissiveInstance(new Color(1f, 0.5f, 0.06f), new Color(1.7f, 0.5f, 0.01f));
+            if (_amberLit == null) _amberLit = MaterialLibrary.EmissiveInstance(new Color(0.9f, 0.3f, 0.01f), new Color(1.4f, 0.3f, 0f));
             for (int i = 0; i < 4; i++)
             {
                 GameObject go = Shapes.Mesh(_model, "Indicator", MeshFactory.Box(new Vector3(0.12f, 0.07f, 0.012f), 0.003f), _amberLit, Vector3.zero, null, false);
