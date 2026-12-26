@@ -59,6 +59,9 @@ namespace Afterfall.Presentation
 
         internal Vector3 LightAt => transform.TransformPoint(_lightAt);
 
+        /// <summary>Metres from its light within which nothing throws a shadow: what the fire itself lies in does not, or the bars of a basket would lie on the ground as a wheel.</summary>
+        internal float Clear { get; private set; } = 0.5f;
+
         /// <summary>The strength of its light at this moment.</summary>
         internal float Candela
         {
@@ -91,7 +94,7 @@ namespace Afterfall.Presentation
             switch (shape)
             {
                 case FireShape.Campfire: f._candela = 2.5f; break;
-                case FireShape.Brazier: f._candela = 2.2f; break;
+                case FireShape.Brazier: f._candela = 2.2f; f.Clear = 1.05f; break;
                 case FireShape.Grill: f._candela = 0.9f; f._smokeSize = 0.55f; f._smokeAt = new Vector3(0f, 0.25f, 0f); break;
                 case FireShape.Hearth: f._candela = 2.1f; break;
                 case FireShape.StoveWindow: f._candela = 0.8f; f._smokeEvery = 0f; break;
@@ -212,7 +215,8 @@ namespace Afterfall.Presentation
             _flare = Mathf.MoveTowards(_flare, 0f, dt / 1.5f);
             float to = Wanted * (1f + 0.3f * _flare);
             bool burnt = _strength > 0f;
-            _strength = Mathf.MoveTowards(_strength, to, dt * (to > _strength ? 1.5f : 0.32f));
+            // Logs take a moment to catch, spilt fuel is in flames at once.
+            _strength = Mathf.MoveTowards(_strength, to, dt * (to > _strength ? 1.5f + 4.5f * _spilt : 0.32f));
             if (burnt && _strength <= 0f) _wisp = WispLasts;
             _glow = Mathf.MoveTowards(_glow, Wanted > 0f ? 1f : 0f, dt / (Wanted > 0f ? 4f : CoalsLast));
             _wisp = Mathf.Max(0f, _wisp - dt);
@@ -260,14 +264,15 @@ namespace Afterfall.Presentation
             Color colour = _smokeColour;
             if (dying) colour = Color.Lerp(colour, new Color(0.66f, 0.66f, 0.66f, colour.a), 0.6f);
             colour.a *= thick;
-            float hot = _chimney ? 0f : _strength * FireMaterials.Brightness;
+            // Over burning fuel it is black from the flames on: what they light of it is soon hidden by the rest.
+            float hot = _chimney ? 0f : _strength * FireMaterials.Brightness * (1f - 0.55f * _spilt);
             float low = dying ? 0.3f : _strength;
             here.Puffs.Release(new Puffs.Puff
             {
                 At = transform.TransformPoint(_chimney ? _outlet : new Vector3(_smokeAt.x, _smokeAt.y * low, _smokeAt.z)) + new Vector3(aside.x, 0f, aside.y),
                 Push = new Vector3(aside.x * 0.4f, dying ? 0.35f : 0.9f, aside.y * 0.4f), Drag = 1.2f, Rise = dying ? 0.4f : 0.62f, Wind = _roofed && !_chimney ? 0.05f : 0.75f,
-                Radius = 0.15f * _smokeSize * (dying ? 0.45f : 1f), Grown = (_chimney ? 1.35f : 0.85f) * _smokeSize * (dying ? 0.5f : 1f), Seconds = dying ? 3.4f : _chimney ? 8f : _roofed ? 2.4f : 4.6f + _spilt,
-                Colour = colour, Glow = new Color(1.5f, 0.6f, 0.14f) * hot, GlowSeconds = 1.6f
+                Radius = (0.15f + 0.2f * _spilt) * _smokeSize * (dying ? 0.45f : 1f), Grown = (_chimney ? 1.35f : 0.85f) * _smokeSize * (dying ? 0.5f : 1f), Seconds = dying ? 3.4f : _chimney ? 8f : _roofed ? 2.4f : 4.6f + _spilt,
+                Colour = colour, Glow = new Color(1.5f, 0.6f, 0.14f) * hot, GlowSeconds = 1.6f - 0.8f * _spilt
             });
         }
 

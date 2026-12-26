@@ -59,8 +59,6 @@ namespace Afterfall.Presentation
             l.type = LightType.Point;
             l.color = FireMaterials.Warm;
             l.shadows = LightShadows.None;
-            // The stones round a fire throw long shadows, the logs in the middle of it none.
-            l.shadowNearPlane = 0.5f;
             l.shadowStrength = 0.85f;
             l.enabled = false;
             return l;
@@ -119,6 +117,8 @@ namespace Afterfall.Presentation
                 s.Light.intensity = s.Fire.Candela * s.Power;
                 LightShadows cast = s.Fire == shadows ? LightShadows.Soft : LightShadows.None;
                 if (s.Light.shadows != cast) s.Light.shadows = cast;
+                // The stones round a fire throw long shadows, the logs in the middle of it none.
+                if (s.Light.shadowNearPlane != s.Fire.Clear) s.Light.shadowNearPlane = s.Fire.Clear;
                 if (!s.Light.enabled) s.Light.enabled = true;
                 Shining++;
                 falls += s.Light.intensity / ((s.Light.transform.position - eye).sqrMagnitude + 1f);
