@@ -215,8 +215,15 @@ namespace Afterfall.Presentation
             yield return Hour(23.0);
             if (gc.Session.LightRadius <= 0f) gc.ToggleCarriedLight();
             yield return Seconds(2f);
-            yield return Shot("10_forest_night_torch", On(noon, 1.9f) - aside * 0.8f, On(noon, 1.6f) + aside * 12f, 62f, 2f);
+            Check(gc.Session.LightRadius > 0f && gc.CarriedLight.Active, $"A torch lights {gc.Session.LightRadius:0} m of the wood");
+            // As the player sees it: over the shoulder, the light ahead.
+            var brain = gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>();
+            brain.enabled = true;
+            gc.Player.FaceAim(6f);
+            yield return Seconds(2.5f);
+            yield return Capture("nature_10_forest_night_torch");
             yield return MeasureFrames("the wood by torchlight", 4f);
+            brain.enabled = false;
             if (gc.Session.LightRadius > 0f) gc.ToggleCarriedLight();
             gc.Player.Rig.SetVisible(false);
 

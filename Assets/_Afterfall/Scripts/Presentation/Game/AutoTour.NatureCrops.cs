@@ -23,6 +23,10 @@ namespace Afterfall.Presentation
             yield return Visit(gc, layout.Ground(farm.X, farm.Z).ToUnity(), "the farmland");
             yield return Until(() => gc.Woods.Settled, 30f);
             Vector3 middle = Ground(gc, gc.Player.transform.position);
+            // Seed potatoes teach farming, and a hoe breaks the ground.
+            Grant(s.Player.Inventory, "seed_potato", 1);
+            Grant(s.Player.Inventory, "garden_hoe", 2);
+            yield return Seconds(2f);
             string[] seeds = { "seed_potato", "wheat_seed", "corn_seed", "pumpkin_seed", "marigold_seed" };
             var plots = new List<Structure>();
             for (int i = 0; i < seeds.Length; i++)
