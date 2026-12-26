@@ -510,6 +510,25 @@ namespace Afterfall.Presentation.Art
             Under(dilated, color);
         }
 
+        /// <summary>How light the artwork is on the whole, 0 (black) to 1 (white); 1 where there is none.</summary>
+        public float Lightness()
+        {
+            float light = 0f, area = 0f;
+            for (int o = 0; o < Px.Length; o += 4)
+            {
+                light += Px[o] * 0.3f + Px[o + 1] * 0.59f + Px[o + 2] * 0.11f;
+                area += Px[o + 3];
+            }
+            return area > 0f ? light / area : 1f;
+        }
+
+        /// <summary>Multiplies the light of the artwork by <paramref name="k"/> and adds <paramref name="more"/> to it.</summary>
+        public void Lighten(float k, float more = 0f)
+        {
+            for (int o = 0; o < Px.Length; o += 4)
+                for (int c = 0; c < 3; c++) Px[o + c] = Math.Min(Px[o + 3], Px[o + c] * k + Px[o + 3] * more);
+        }
+
         /// <summary>Adds a soft drop shadow behind the current artwork (offset and blur in logical units).</summary>
         public void Shadow(float dx, float dy, float blur, Rgba color)
         {

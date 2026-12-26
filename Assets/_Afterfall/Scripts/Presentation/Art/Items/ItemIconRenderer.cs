@@ -25,8 +25,7 @@ namespace Afterfall.Presentation.Art.Items
         {
             var canvas = new IconCanvas(size);
             Draw(canvas, model);
-            canvas.Outline(2.2f, ItemIconArt.Ink.WithAlpha(0.92f));
-            canvas.Shadow(1.2f, 2.6f, 4.5f, new Rgba(0f, 0f, 0f, 0.5f));
+            ItemIconArt.Finish(canvas);
             return canvas;
         }
 
