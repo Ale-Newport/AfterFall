@@ -9,10 +9,10 @@ namespace Afterfall.Presentation
     /// </summary>
     internal sealed class Lightning
     {
-        private const int Bolts = 3, Pieces = 440;
+        private const int Bolts = 3, Pieces = 480;
 
-        // The lowest pieces of the channel, each of which is broken up once more.
-        private const int Near = 16;
+        // The lowest pieces of the channel, each of which is broken up once more, and those whoever stands beside it looks at.
+        private const int Near = 16, Beside = 6;
 
         /// <summary>Seconds until nothing is left of one.</summary>
         internal const float Lasts = 0.75f;
@@ -80,8 +80,9 @@ namespace Afterfall.Presentation
             // Whoever stands beside it sees its finer kinks.
             for (int i = 64 - Near; i < 64; i++)
             {
-                Channel(_line, 8, _main[i], _main[i + 1], 0.4f);
-                Add(_line, 8, 0.125f, 0.12f, 0f, 1f, 1f);
+                int pieces = i < 64 - Beside ? 8 : 16;
+                Channel(_line, pieces, _main[i], _main[i + 1], 0.6f);
+                Add(_line, pieces, 0.125f, 0.12f, 0f, 1f, 1f);
             }
             int branches = Random.Range(6, 10);
             for (int i = 0; i < branches; i++)
