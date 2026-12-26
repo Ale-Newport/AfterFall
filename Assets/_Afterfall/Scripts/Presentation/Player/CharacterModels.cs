@@ -144,6 +144,7 @@ namespace Afterfall.Presentation
                     continue;
                 }
                 r.sharedMaterial = MaterialFor(part, infected, tint);
+                if (infected && part.kind == "eyes") r.sharedMesh = FrontOf(r, go.transform.forward);
                 r.updateWhenOffscreen = false;
                 r.skinnedMotionVectors = false;
                 bool small = part.kind == "lashes" || part.kind == "eyes";
