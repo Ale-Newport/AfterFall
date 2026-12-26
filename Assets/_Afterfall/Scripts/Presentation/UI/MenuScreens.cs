@@ -31,7 +31,7 @@ namespace Afterfall.Presentation.UI
             col.Add(UiKit.Btn("Settings", () => ui.OpenSettings(), "menu-btn"));
             col.Add(UiKit.Btn("Controls", () => ui.OpenHelp(), "menu-btn"));
             col.Add(UiKit.Btn("Quit", () => ui.App.Quit(), "menu-btn"));
-            var footer = col.Put(UiKit.Text($"Prototype {Afterfall.Persistence.SaveSerializer.GameVersion} · Unity {Application.unityVersion}", "muted"));
+            var footer = col.Put(UiKit.Text($"Prototype {SaveSerializer.GameVersion.Split('-')[0]} · Unity {Application.unityVersion}", "muted"));
             footer.AddToClassList("menu-footer");
             return col;
         }

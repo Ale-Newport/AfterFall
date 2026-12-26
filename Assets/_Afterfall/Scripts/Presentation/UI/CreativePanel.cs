@@ -529,7 +529,7 @@ namespace Afterfall.Presentation.UI
                 string.IsNullOrEmpty(d.Family) ? "" : $"\n{Words(d.Family)}" + (string.IsNullOrEmpty(d.Subcategory) ? "" : " / " + Words(d.Subcategory)) + $" · {Words(d.Rarity)}",
                 ItemFamilies.CapabilitiesOf(d).Count > 0 ? " · " + string.Join(", ", ItemFamilies.CapabilitiesOf(d)) : "",
                 d.Tags != null && d.Tags.Length > 0 ? "\ntags " + string.Join(", ", d.Tags) : "");
-            _detailDesc.text = _ui.App.Input.Hint(d?.Description) ?? "";
+            _detailDesc.text = d == null ? "" : _ui.App.Input.Hint(ItemWords.About(d));
             _favorite.text = d != null && Ids(_gc.Settings.CreativeFavorites).Contains(d.Id) ? "★" : "☆";
         }
 

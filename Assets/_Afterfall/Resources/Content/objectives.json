@@ -12,7 +12,7 @@
     "teach": "Fresh food spoils and tins keep. A tin needs something to open it with. Food cooked over a fire feeds you better."
   },
   {
-    "id": "weapon", "group": "The first day", "text": "Take something to defend yourself in hand", "trigger": "Weapon",
+    "id": "weapon", "group": "The first day", "text": "Hold something you can defend yourself with", "trigger": "Weapon",
     "teach": "Put a knife, a tool or a bat in one of the eight quick slots and pick it with [1 to 8]. A swing tires you, and a tired swing does little."
   },
   {

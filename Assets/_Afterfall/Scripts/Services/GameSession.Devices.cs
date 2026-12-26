@@ -36,7 +36,7 @@ namespace Afterfall.Services
             int n = Devices.SetOffRemote(Player.Position);
             if (n == 0) return OpResult.Fail("none", $"No device of yours within {DeviceRules.RemoteRange:0} m answers the trigger.");
             Player.NextActionTime = Now + 0.5;
-            return OpResult.Success(n == 1 ? "Click: the device goes." : $"Click: {n} devices go.");
+            return OpResult.Success(n == 1 ? "The device goes off." : $"{n} devices go off.");
         }
     }
 }

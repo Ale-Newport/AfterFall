@@ -592,7 +592,7 @@ namespace Afterfall.Presentation.UI
             Note.Keep(_slots[_selected]);
             UiKit.Show(_detail, true);
             ItemDefinition d = items.Get(st.ItemId);
-            var lines = new List<string> { st.Quantity > 1 ? $"{d.Category} · {d.Weight:0.##} kg each" : d.Category.ToString() };
+            var lines = new List<string> { st.Quantity > 1 ? $"{ItemWords.Kind(d)} · {d.Weight:0.##} kg each" : ItemWords.Kind(d) };
             if (d.Consumable != null)
             {
                 var fx = new List<string>();

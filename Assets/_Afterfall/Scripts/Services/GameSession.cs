@@ -1042,7 +1042,7 @@ namespace Afterfall.Services
             return OpResult.Success(s.StorageFilter == 0 ? $"{name} takes everything." : $"{name} {(accept ? "now takes" : "no longer takes")} {CategoryName(category)}.");
         }
 
-        public static string CategoryName(ItemCategory c) => c == ItemCategory.FoodMedicine ? "food and medicine" : c.ToString().ToLowerInvariant();
+        public static string CategoryName(ItemCategory c) => ItemWords.Category(c);
 
         public const int MaxWorkZones = 6;
 

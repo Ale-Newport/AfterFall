@@ -2,9 +2,12 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Afterfall.Core;
 using Afterfall.Domain.Audio;
+using Afterfall.Domain.Colony;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Survival;
 using Afterfall.Domain.Weather;
+using Afterfall.Domain.World;
 using Afterfall.Services;
 using NUnit.Framework;
 
@@ -51,6 +54,49 @@ namespace Afterfall.Tests
             Assert.AreEqual(shown, f.NextWhen);
             Assert.AreEqual(shown, f.StormWhen);
             StringAssert.Contains("Clouds " + spoken + ".", RadioStations.WeatherLine(f));
+        }
+
+        [Test]
+        public void TheNoteOfAnItem_SaysWhatItIs_NotItsNameAgain_NorAnInnerWord()
+        {
+            foreach (ItemDefinition d in TestSupport.Content.Items.All)
+            {
+                string about = ItemWords.About(d), kind = ItemWords.Kind(d);
+                Assert.IsNotEmpty(about, d.Id);
+                Assert.IsFalse(about.StartsWith(d.Name + "."), $"{d.Id}: {about}");
+                StringAssert.DoesNotContain("its subject", about, d.Id);
+                Assert.IsTrue(Regex.IsMatch(kind, @"^\p{Lu}[\p{Ll} ]+$"), $"{d.Id}: {kind}");
+            }
+            ItemCatalog items = TestSupport.Content.Items;
+            Assert.AreEqual("The first read gives practice in Fishing.", ItemWords.About(items.Get("book_fishing")));
+            Assert.AreEqual("The first read teaches agriculture and gives a little practice in Farming.", ItemWords.About(items.Get("farming_mag")));
+            Assert.AreEqual("The first read teaches electricity.", ItemWords.About(items.Get("radio_mag")));
+        }
+
+        [TestCase("dining", "Dining table")]
+        [TestCase("kitchen", "Kitchen cupboards")]
+        [TestCase("prep", "Worktop")]
+        [TestCase("coffee_table", "Coffee table")]
+        [TestCase("tv", "TV cabinet")]
+        public void APieceOfFurniture_IsCalledByItsName_NotByItsKind(string kind, string title) => Assert.AreEqual(title, FittingNames.Title(kind));
+
+        [Test]
+        public void AColonistsLine_NamesTheJobOnce()
+        {
+            const string job = "Plant Planter Bed";
+            Assert.AreEqual("On the way: " + job, ColonistWords.Line(ColonistActivity.Moving, job, job));
+            Assert.AreEqual("Working: " + job, ColonistWords.Line(ColonistActivity.Working, job, job));
+            Assert.AreEqual("Done: " + job, ColonistWords.Line(ColonistActivity.Idle, "Done: " + job, null), "not \"Idle: Done: …\"");
+            Assert.AreEqual("Sleeping", ColonistWords.Line(ColonistActivity.Resting, "Sleeping", "Sleep until morning"));
+        }
+
+        [Test]
+        public void HowFastSomethingIsLearnt_IsSaidInPercent()
+        {
+            Assert.AreEqual("Learns Locks 25 % faster", ModText.Learns("Locks", 1.25f));
+            Assert.AreEqual("Learns everything 25 % slower", ModText.Learns("everything", 0.75f));
+            Assert.AreEqual("", ModText.Learns("Locks", 1f));
+            foreach (ItemDefinition d in TestSupport.Content.Items.All) StringAssert.DoesNotContain("×", Manuals.Describe(d), d.Id);
         }
     }
 }
