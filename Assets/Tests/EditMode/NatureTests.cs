@@ -235,6 +235,17 @@ namespace Afterfall.Tests
                     foreach (var w in ways) Assert.Greater(WorldLayout.DistanceToSegmentXZ(p.X, p.Z, w.A, w.B, out _), w.Half + 0.9f, $"{p.Kind} on a road of {x},{z}");
                 }
             }
+            // The wood does not end at a line: long grass stands outside of it too, and further out there is nothing but the meadow.
+            int fringe = 0, far = 0;
+            foreach (Plant p in low.Where(p => f.Cover(p.X, p.Z) < 0.02f && FieldPattern.Edge(p.X, p.Z, out _, out _, out _, out _) > 6f && l.Height.SlopeDegrees(p.X, p.Z) < 20f))
+            {
+                bool beside = new[] { (6f, 0f), (-6f, 0f), (0f, 6f), (0f, -6f) }.Any(d => f.Cover(p.X + d.Item1, p.Z + d.Item2) >= 0.02f);
+                if (beside) fringe++;
+                else far++;
+            }
+            Assert.Greater(fringe, 100);
+            Assert.AreEqual(0, far);
+            Assert.Greater(Low(l, 11, 16).Plants.Count(p => p.Kind == Growth.Stones && l.Height.SlopeDegrees(p.X, p.Z) > 24f), 40, "stones lie on a slope");
             var sw = System.Diagnostics.Stopwatch.StartNew();
             Low(l, 12, 13);
             TestContext.Progress.WriteLine($"Undergrowth: {low.Length} patches on a tile, with its trees in {sw.Elapsed.TotalMilliseconds:0.0} ms");

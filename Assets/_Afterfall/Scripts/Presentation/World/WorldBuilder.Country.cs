@@ -81,6 +81,7 @@ namespace Afterfall.Presentation
             float cover = woods.Cover(x, z);
             float forest = cover > 0.01f ? Smooth(0.14f, 0.52f, cover + n3 * 0.2f + n2 * 0.16f) * 0.93f : 0f;
             float litter = Mathf.Max(forest, stamps.Forest[si]);
+            Over(w, TerrainSurfaces.DryGrass, Smooth(0f, 0.1f, cover) * (0.4f + 0.3f * n3)); // nobody mows the edge
             Over(w, TerrainSurfaces.ForestFloor, litter);
             if (forest > 0.05f)
             {
