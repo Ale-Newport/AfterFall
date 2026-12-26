@@ -42,7 +42,8 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 **The countryside**
 
 - Spruces, pines, birches, oaks and dead trees grown in code, with boughs, leaves and bark of their own, in forests with thickets, glades, trails, logs, stumps and boulders. Forests and hedges are seen to the horizon. Any grown tree, fallen trunk or mossy boulder can be worked, and a cut tree falls ([docs/world/WOODLAND.md](docs/world/WOODLAND.md)).
-- Crops look like what was sown, and berry bushes show whether they were picked.
+- Hedges are closed to the ground, and an old stump can be chopped out of the way.
+- Crops look like what was sown at every stage of their growth, and berry bushes show whether they were picked.
 - Forest floor, meadows, fields, scree and slopes are painted anew; saves from before keep clearings around everything the survivor built.
 
 **Windows of the interface**
@@ -104,6 +105,9 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 
 ### Changed
 - Asphalt and paving look dry and grey instead of blue and shiny; nights away from lamps are properly dark; facades keep their colour in the sun.
+- **Smoother streets.** Walking and driving through the city no longer stops many times per street for the garbage collector: the arrays of street meshes are used again, houses leave and join the merged street without it being made anew, and new streets are raised over several frames.
+- Torches, lanterns and headlights light what lies ahead, and whoever stands in the beam keeps their face and clothes. A rainy afternoon is no longer as dark as evening.
+- The guide and the controls table are easier to read, and with a gamepad windows name its buttons. Warnings of what kills stand on a dark plate.
 - Autosaves and quicksaves are written on another thread, and pausing stops physics as well as the simulation.
 - Blows no longer pass through walls, weapon damage follows the weapon's class, and shotguns fire eight or nine pellets.
 - Raids stay away once the surroundings of the base are cleared; walls muffle noise; the strategic view draws only infected the survivor has seen.
@@ -123,6 +127,17 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 - Typing in a text field no longer triggers hotkeys, opening a window at the wheel no longer pulls the handbrake, and waking up far from the bed waits for the ground.
 - A failed save no longer quits or returns to the menu, and a save of a newer version is reported instead of its backup being loaded.
 - Infected no longer appear in view, and raids aim at the base instead of the average of all structures.
+- After every two kilometres or so of travel the camera was left behind for a moment, and the strategic view could open over another place.
+- Infected, animals and colonists no longer walk through trunks within 200 m, and a stump no longer blocks building.
+- An infected set alight or cut by barbed wire goes on with what it was after instead of standing still in the flames, and a door breaking far away is no longer reported as nearby.
+- What was put on a body vanished with it. Nothing can be put there any more, and the game says why.
+- Offering to finish an infected on the ground no longer throws a fire bottle or pipe bomb at one's own feet.
+- Dying with a window open shows the death page alone.
+- Food in the stores of a closed evacuation post has aged since the last bus.
+- Captions tell only of what is near enough to be heard, and show what a television says.
+- The first look after a journey or a loading page no longer shows bare land.
+- Plugging headphones in or out, or unlocking the screen, no longer silences the game: every sound is computed again and what was playing goes on.
+- The arrow and distance to a destination no longer lie over the vitals, the instruments of a car or the minimap.
 - The crafting window no longer looks round every structure for every recipe ten times a second.
 - **Ordinary cars no longer give scrap.** Burnt-out wrecks (`wreck_car`) were drawn with the same body as a parked car and harvested on E or a left click, so clicking what looked like a normal car gave scrap. Wrecks are now drawn burnt and stripped, salvaging one takes holding E (a tap or a left click takes nothing), and intact-looking cars are real vehicles.
 - Colonists collecting from a machine or crate now stop at its edge instead of trying to reach within 1.8 m of its centre, so a workshop boxed in by its neighbours no longer keeps a colonist walking in place.

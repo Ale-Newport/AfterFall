@@ -170,10 +170,14 @@ open -W -n Builds/macOS/AFTERFALL.app --args -afterfall-tour "$PWD/Logs/tour" -s
 | `sound_car` | the part of `sound` at the wheel alone: rubber, tyre smoke, dust and what the dust costs the GPU |
 | `atmosphere`, `atmosphere_draws` | air, mist, beams, ground, surf and mirrors by hour and weather; the draws of the avenue with and without them |
 | `fire` (all of it), `fire_flames`, `fire_smoke`, `fire_blast`, `fire_more`, `fire_rooms`, `fire_devices` | every kind of fire lit and dying by day and night, a smoke bomb from outside, inside and walking out, blasts at held moments, extinguisher and lightning, each indoors too; at the end of each part nothing may be left in the air |
+| `fire_sight`, `fire_walls`, `fire_above` | five infected in the smoke at 1 to 5 m, with how much of each is left in the picture and whether the simulation hides them; smoke and blasts by a fence, a wall and a house, ten clouds at once; fires from the strategic view at 30, 65 and 130 m |
 | `nature`, `nature_drive`, `nature_work`, `nature_crops` | the forest at four hours, every tree and its bark, slopes, a summit, farmland, Low to High and a flight at 80 km/h; a car on a forest road; felling; crops and berries |
-| `windows_ui` | every window and page at 1280 × 720, 1600 × 900 and 1920 × 1080 with interface scales 0.8 to 1.6: nothing cut off, covered or out of reach. It leaves a full backpack and built machines behind, so run it by itself or last |
+| `nature_arrive`, `nature_night` | the first look after a journey and after loading (it checks that the woods stand; look at `nature_80` for what the camera sees); how much lighter a torch and headlights make the way ahead, and that an infected 3 and 6 m before the torch and 6 and 15 m before a car is lit without being burnt out |
+| `windows_ui` | 50 windows and pages, each at 14 sizes (three screens, interface scales 0.8 to 1.6, then with a gamepad): nothing cut off, covered or out of reach, no text that asks for a click while the gamepad is used. It leaves a full backpack and built machines behind, so run it by itself or last |
 
 Run `horde` before `outbreak` (its bystanders need streets that still stand), and `scavenging` by itself.
+
+A tour needs an unlocked screen for anything about time or sound: while it is locked, macOS holds frames back and the machine takes no sound. Captures, counts and checks are still good.
 
 Scenes start a new game with `TourRules()` (unlocked street doors, instant looting) unless they are about those rules.
 

@@ -1,5 +1,61 @@
 # Reconstruction benchmarks
 
+## The second round at the regular player
+
+December 26, 2026. Apple M2 Max, Metal, 1600 × 900, High, regular Mono player at `5c23d157`, screen unlocked, no build or test beside it. One run of each tour scene, on a machine also used for other things (load 9 to 14). Milliseconds.
+
+| Scene | Place | Frames | Mean | P95 | P99 | Peak | >16.67 | >25 | >50 | Main | GPU | GPU P95 | Draws | Triangles |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| atmosphere_draws | avenue dry on arrival | 880 | 4.5 | 6.3 | 7.3 | 11.1 | 0 | 0 | 0 | 4.52 | 2.77 | 5.24 | 1103 | 1815439 |
+| atmosphere_draws | avenue dry after the visits | 1119 | 3.6 | 4.3 | 4.8 | 7.0 | 0 | 0 | 0 | 3.56 | 2.36 | 2.63 | 1300 | 1716156 |
+| atmosphere_draws | avenue in heavy rain after the visits | 1028 | 3.9 | 4.6 | 5.0 | 7.3 | 0 | 0 | 0 | 3.89 | 3.13 | 3.46 | 1383 | 1903126 |
+| atmosphere_draws | avenue in heavy rain beside four buildings | 891 | 4.5 | 5.0 | 5.3 | 19.8 | 1 | 0 | 0 | 4.47 | 3.32 | 3.52 | 2283 | 2408096 |
+| driving | the wheel on a country road | 332 | 9.0 | 14.1 | 21.6 | 27.0 | 5 | 2 | 0 | 8.52 | 4.70 | 6.75 | 691 | 772552 |
+| driving | the wheel on a wet city street | 239 | 12.5 | 14.7 | 16.7 | 16.9 | 3 | 0 | 0 | 9.84 | 6.07 | 8.81 | 1763 | 2206257 |
+| fire_above | the strategic view by night before the fires are lit | 342 | 8.8 | 10.1 | 22.7 | 30.2 | 7 | 2 | 0 | 7.60 | 3.92 | 6.46 | 549 | 675245 |
+| fire_above | the strategic view by night with five fires | 340 | 8.8 | 9.5 | 29.4 | 30.6 | 8 | 5 | 0 | 7.52 | 4.30 | 6.45 | 559 | 677321 |
+| nature_drive | the wheel on the forest road | 2636 | 4.6 | 5.5 | 8.1 | 16.6 | 0 | 0 | 0 | 4.50 | 3.03 | 3.69 | 823 | 929673 |
+| outbreak | the Northbridge avenue, calm | 1164 | 8.6 | 9.7 | 15.1 | 22.5 | 1 | 0 | 0 | 6.22 | 4.99 | 6.82 | 1314 | 1575058 |
+| outbreak | the Northbridge avenue as it is drawn again after the fall | 934 | 8.6 | 9.6 | 14.6 | 92.4 | 3 | 1 | 1 | 6.28 | 5.56 | 6.83 | 961 | 1156884 |
+| outbreak | the Northbridge avenue, fallen | 1158 | 8.6 | 9.6 | 21.6 | 30.0 | 16 | 3 | 0 | 6.13 | 5.26 | 6.97 | 1535 | 1779627 |
+
+The avenue drawn again after the fall still has one long frame (92.4 ms). The scene moves the clock of the outbreak on by hand just there; whether that is the cause was not traced.
+
+Behind the car in its own dust (76 puffs at 46 km/h, `09091fd6`) the GPU needs 4.20 ms a frame with the dust and 3.75 ms without it, each the median of 128 frames; at `5c23d157` 4.48 and 4.40 ms. Sound costs the main thread 0.03 ms a frame in a street and 0.07 ms with 40 infected about. A window of a house that is broken or boarded up costs 0.14 ms once. 26 bodies on a street add about 200 draws. An open map takes 0.49 ms for each of its ten refreshes a second, every other window 0.06 ms at most.
+
+## Streaming the city
+
+December 26, 2026. Apple M2 Max, Metal, 1600 × 900, regular Mono player with a frame probe and the assemblies of each state put in. Three streets driven at 12.2 m/s, old (`838a1243`) and new in turn, on a machine also busy with other work. Milliseconds.
+
+| Run | Frames | Mean | P95 | P99 | Peak | >16.67 | >25 | >50 | Collections | Peak scenery |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| old1 street 1 | 1402 | 12.8 | 22.8 | 38.7 | 317.1 | 203 | 54 | 7 | 155 | 26.26 |
+| old1 street 2 | 1961 | 9.2 | 14.4 | 23.0 | 48.3 | 52 | 10 | 0 | 102 | 19.16 |
+| old1 street 3 | 1898 | 9.5 | 16.6 | 25.9 | 40.8 | 91 | 21 | 0 | 93 | 7.45 |
+| new1 street 1 | 1792 | 10.0 | 15.0 | 19.8 | 30.7 | 42 | 4 | 0 | 2 | 4.58 |
+| new1 street 2 | 1927 | 9.3 | 15.3 | 23.9 | 38.3 | 44 | 18 | 0 | 2 | 4.06 |
+| new1 street 3 | 2064 | 8.7 | 11.1 | 15.4 | 28.7 | 16 | 4 | 0 | 2 | 3.57 |
+| old2 street 1 | 1384 | 13.0 | 17.1 | 25.6 | 41.5 | 86 | 25 | 0 | 170 | 14.88 |
+| old2 street 2 | 2010 | 9.0 | 12.8 | 21.0 | 33.7 | 35 | 3 | 0 | 101 | 10.45 |
+| old2 street 3 | 1975 | 9.1 | 13.4 | 16.9 | 24.2 | 28 | 0 | 0 | 91 | 7.16 |
+| new2 street 1 | 1793 | 10.0 | 16.5 | 28.2 | 65.1 | 77 | 38 | 3 | 2 | 3.98 |
+| new2 street 2 | 2023 | 8.9 | 10.5 | 26.9 | 78.3 | 35 | 23 | 3 | 2 | 3.84 |
+| new2 street 3 | 2053 | 8.8 | 10.5 | 17.2 | 31.2 | 30 | 12 | 0 | 2 | 5.49 |
+| old3 street 1 | 1696 | 10.6 | 17.2 | 25.6 | 34.7 | 105 | 29 | 0 | 171 | 13.28 |
+| old3 street 2 | 1982 | 9.1 | 14.1 | 22.3 | 31.4 | 45 | 4 | 0 | 110 | 10.79 |
+| old3 street 3 | 1841 | 9.8 | 16.7 | 27.2 | 34.8 | 93 | 32 | 0 | 95 | 7.80 |
+| new3 street 1 | 1596 | 11.3 | 14.5 | 17.4 | 86.6 | 25 | 2 | 1 | 2 | 3.84 |
+| new3 street 2 | 1915 | 9.4 | 14.1 | 14.7 | 27.7 | 7 | 4 | 0 | 2 | 4.34 |
+| new3 street 3 | 1815 | 9.9 | 14.2 | 14.7 | 21.1 | 10 | 0 | 0 | 2 | 3.54 |
+
+The heap grew by 1144 to 2043 MB per street before and by 21 to 41 MB after. The 99th percentile of the time from Update to LateUpdate went from 11.67 to 4.49 ms, that of scenery work from 6.89 to 1.67 ms.
+
+Of the frames over 25 ms, 70 of the old state had a collection in them and none of the new; 52 and 2 had more than 12 ms in Update; in 57 and 104 the time lay outside the game's own Update, with no collection. The last kind was not explained. It appears in both states; in the old one mostly while another project's browsers were rendering.
+
+The tour scenes were played with the same probe. `driving` was played once with the old code and three times with the new. The best of the three had a mean of 8.3 ms, a P99 of 9.0 and a peak of 9.5 on the wet city street, against 9.3, 16.7 and 21.5 before; the two others, on a busier machine, had means of 16.6 and 14.9 ms and peaks of 77.6 and 152.7. The avenue drawn again after the fall had a P99 of 9.3 ms and a peak of 34.0 with 4 collections, against 13.8, 75.7 and 27; a second run on a busier machine had a P99 of 21.7 ms and the same peak. So the counts of collections and the garbage are certain, the means are not.
+
+The pool keeps its arrays: memory held while in the city rises by about 45 to 60 MB.
+
 ## The outbreak on the Kessel Coast
 
 December 26, 2026. Apple M2 Max, Metal, Unity 6000.3.28f1, 1920 × 1080, High, VSync 1, target 120, full 3D scale. Two alternating pairs of the [cadence tour](../TESTING.md#kessel-coast-and-native-player) on seed 20261107 compare the native IL2CPP release of December 21 with the new state. **The two are not built alike:** the new one is the regular build, which runs its scripts in Mono and takes as many job workers as Unity wants, where the release has three. So the difference in main thread time is not the cost of the new features alone; graphics work can be compared. Other builds and tests ran on the machine during the runs, the most during new2.

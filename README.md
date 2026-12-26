@@ -4,7 +4,7 @@
 
 <h1 align="center">AFTERFALL</h1>
 
-<p align="center"><b>An open-source 3D survival game where you go from scavenging alone in a ruined valley to running a powered, automated settlement with colonists, built in Unity 6 on a deterministic C# simulation.</b></p>
+<p align="center"><b>An open-source 3D survival game about the first days of an outbreak: live through the fall of a real coast, scavenge, fight, hole up, and build a powered settlement with the people you save. Unity 6 on a deterministic C# simulation.</b></p>
 
 <p align="center">
   <a href="https://github.com/Ale-Newport/AfterFall/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Ale-Newport/AfterFall/actions/workflows/ci.yml/badge.svg?branch=main"></a>
@@ -26,9 +26,9 @@
   <a href="https://github.com/Ale-Newport/AfterFall/discussions">Discussions</a>
 </p>
 
-You wake up alone in a quiet, ruined valley. You scavenge, build shelter, smelt metal, bring electricity back and automate production, then recruit survivors who haul, build, farm and defend with you. Everything (inventories, machines, power grids, colonist jobs, infected, saves) runs on one authoritative simulation that works with or without rendering, and 211 tests check it headlessly on Linux, Windows and macOS, including progression checks on generated worlds and two-day soak runs with saves and reloads.
+You wake up in a house of your own on the last calm morning of Kessel Coast. People walk to work, trains keep their timetable and the radio talks about a hospital. Then district after district falls: people run, hide, are caught and get up again, the power goes, and what is left of the city belongs to a finite number of infected that hear every shot. You search houses, board up windows, learn trades, hotwire cars, and leave with the evacuation or stay and build a settlement that makes its own power, food and steel. Everything (inventories, wounds, machines, power grids, colonists, infected, saves) runs on one authoritative simulation that works with or without rendering, and 1372 tests check it headlessly.
 
-> **Status: early playable prototype, `v0.1.1`, for macOS and Windows.** All 155 EditMode tests and 7 PlayMode tests pass in Unity 6000.3.28f1. The macOS build passes a scripted tour of every system with 0 failed checks and 0 logged errors at about 8.4 ms per frame on an Apple M2 Max, and the Windows build runs the same tour on a GitHub-hosted Windows runner (software rendering, so its frame times say nothing about real PCs). Nobody has played it by hand yet (the tour drives commands, not the mouse and keyboard), and the art is procedural. [docs/PROGRESS.md](docs/PROGRESS.md) lists exactly what is verified. Playtest reports are the most useful contribution right now.
+> **Status: playable prototype in active development, for macOS and Windows.** The latest release is `v0.1.1`; `main` is far ahead of it, so build from source to see what is described here. On `main`, 1371 EditMode and 105 PlayMode tests pass in Unity 6000.3.28f1 and the macOS build passes its scripted tours at about 4 to 13 ms per frame in the city (Apple M2 Max, 1600 × 900, High). Nobody has played it by hand yet (the tours drive commands, not the mouse and keyboard), and all art and sound is made by code. [docs/PROGRESS.md](docs/PROGRESS.md) lists exactly what is verified. Playtest reports are the most useful contribution right now.
 
 | | |
 |---|---|
@@ -92,26 +92,27 @@ The simulation is deterministic and engine-independent: a furnace keeps smelting
 | Area | Implemented |
 |---|---|
 | World | **Kessel Coast** is the new game default. Its 10.24 km square has 15 towns and villages, 3,407 buildings with generated interiors and scheduled passenger and freight services. Geography © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via Geofabrik, [ODbL 1.0](tools/geography/README.md). **The Kessel Basin** (original 64 × 64 km, generated in chunks as you travel): mountains with snow, moorland, a lake district, red badlands, farmland, marshes, a coast, twelve towns and villages, rivers with bridges, and the London-sized metropolis of Kesselmouth (towers, terraces, docks, parks). **Greater Millbrook** (2 × 2 km): the start valley, the Kessel river and reservoir with two bridges, the towns of Ashford and Eastgate (about 220 enterable buildings), the mountain village of Pinecrest, two farms, a lodge, a research station, a freight line and ~13,000 harvestable trees, rocks and plants, streamed around the survivor (terrain tiles, node views and a moving NavMesh window). **Millbrook Valley** (512 m): the original compact start with 6 points of interest plus a starting camp |
-| Buildings and doors | Single-storey houses, shops, clinics, garages, warehouses, barns and cabins with furnished, lootable interiors; a three-storey apartment block (stairs, flats, a corner shop) in Millbrook, Ashford and Eastgate. Doors open, lock with keys found in the world and break under attack |
-| Vehicles | A sedan, a pickup and a quad bike, and parked cars around the world: doors, trunks, gloveboxes and hoods to open, keys, locks, abstract hotwiring, wheel physics, gas station pumps and jerrycans, repairs, saved where you park them; burnt-out wrecks are salvaged for scrap |
+| Buildings and doors | Houses, flats, shops, offices, hotels, clinics, garages and barns with furnished rooms behind every front. Doors open, lock, can be forced, boarded up and broken; windows open, break, get boards and curtains, and people and infected climb through them. Rooms are lit by their windows and lamps |
+| Vehicles | A sedan, a pickup and a quad bike, and parked cars around the world: doors, trunks, gloveboxes and hoods, keys, locks, hotwiring, a gearbox, tyres that grip by ground and rain, dents, broken lamps, horn, car alarms, radio, towing, fuel pumps and repairs |
 | Map | World map (M) drawn from the world data, with fog of war, labels, a waypoint and custom markers; minimap and waypoint marker on the HUD |
 | Creative and debug | Creative mode, and developer tools for any game (F6): item browser and spawner over the whole catalogue, vehicle spawner, teleports, time and weather, diagnostics; free flight (F7) |
-| Characters | Skinned human models made from MakeHuman's CC0 assets (survivor, colonists and infected), animated procedurally |
-| Survivor | Third-person movement: walk, run, stamina-limited sprint, crouch, jump. Health, stamina, hunger, thirst, body warmth, carry weight, death and respawn with recoverable belongings |
+| Characters | Skinned human models made from MakeHuman's CC0 assets, animated from CC0 motion capture and by code; ninety looks for the infected, bodies that fall the way they were hit |
+| Survivor | Walk, run, sprint, crouch, jump, climb. Hunger, thirst, warmth, sleep, fatigue, panic, pain, stress, boredom, wounds by body part, bite infection, wet clothes. Eleven occupations, 26 traits and fifteen skills that improve by use |
 | Cameras | Cinemachine 3 shoulder camera with collision and zoom. Tab switches to a strategic view with pan, rotate and zoom |
-| Items | 37 items in 8 categories, with stacking, weight limits, durability, filters and a reservation-based transactional inventory |
-| Crafting | 21 data-driven recipes: hand crafting, workbench and campfire stations, and machine processing |
-| Construction | 19 buildable structures. Ghost preview, snapping (foundations, walls, roofs), rotation, explained placement validation, blueprint → delivery → construction work, repair and demolition |
+| Items | About 3,500 items in 28 categories, with stacking, weight limits, durability, spoiling, liquids, clothing, bags and a reservation-based transactional inventory |
+| Crafting | Over 1,000 data-driven recipes: by hand, at a workbench, a fire or a furnace, and in machines |
+| Construction | 78 buildable structures. Ghost preview, snapping (foundations, walls, roofs), rotation, explained placement validation, blueprint → delivery → construction work, repair and demolition |
 | Industry | Stone furnace (burns fuel), powered machine workshop, electric water pump. Explicit machine states with reasons. Semi-automatic pull/push from adjacent crates |
 | Electricity | Generators (fuel cans or charcoal), power poles, lamps, battery banks and lightning rods. Graph networks, priority load shedding, fuel burned in proportion to load, broken components drop off the grid until repaired |
 | Weather | Clear, overcast, rain and thunderstorm fronts with foretold storms and cold snaps. Lightning damages and then breaks exposed poles, lamps and generators; rain waters crops and hides you from the infected; cold snaps are fought with campfires, roofs and hot food. Procedural rain, lightning, thunder and wind |
 | Technology | Survival → Agriculture → Metalworking → Electrification → Water Works, unlocked by world activity |
-| Threats | Wanderer and Runner infected: vision, hearing and occlusion; investigate, chase, attack and search states; NavMesh movement. They batter walls and barricades that block them, and hunt colonists too. A threat director with fair spawning, night pressure and announced attacks on noisy bases |
+| Outbreak | Every town falls at its own seeded hour, told by the streets themselves and by a radio that is sometimes wrong. The mains fail district by district, services stop, sirens, fires, church bells and helicopters come and go, and the evacuation leaves without those who are late |
+| Threats | A finite infected population that lives in the streets it was in, hears, sees and smells, gathers into hordes, breaks doors and windows and hunts colonists and passers-by. Announced attacks, stagger and knockdown, charged blows, silent takedowns, firearms with recoil, screamers and bloated ones. The dead stay: search, drag, bury or burn them |
 | Colony | Two recruitable survivors (each needs a free bedroll). A job board that hauls blueprint materials, builds, stocks machine inputs and fuel, stores products, refuels generators and fires, and gathers wood, stone, fiber and food in gathering areas marked in the strategic view (fetching tools from storage). Assignment by priority, preference, skill and distance. Reservation-backed hauling that never loses items. Colonists eat, sleep, warm up at fires, flee and can die. Strategic colony panel |
 | Agriculture | Seed potatoes, planter beds, hand watering or pump irrigation, growth and harvest with seeds returned |
-| Audio | Fully procedural soundscape (no third-party audio) with optional captions for important sounds |
+| Audio | Every sound is computed when the game runs, with no recordings: voices, engines by revs and load, rooms with their own echo, walls that muffle, tension music and four radio stations. Captions for everything that tells of danger |
 | Persistence | Versioned JSON saves with SHA-256 checksums, migrations, validation, atomic writes and automatic backup recovery. Quick save, autosave and save slots |
-| UI | UI Toolkit HUD, backpack and crafting, containers, machine and generator panels, construction menu, strategic overview, main and pause menus, settings with key rebinding |
+| UI | UI Toolkit HUD, backpack and crafting, loot windows, character, journal, map, construction and strategic views, New Game in three pages with a sandbox page, settings with key rebinding, and a gamepad from the menu to the grave |
 
 ## Industrial progression (the prototype chain)
 
@@ -135,7 +136,7 @@ generator (+ fuel cans / charcoal) ⇢ cables ⇢ machine workshop → gears →
 ## Requirements
 
 - Unity Hub with **Unity 6000.3.28f1** (another 6000.3.x patch should also work) and the macOS or Windows build support module
-- macOS (Apple silicon or Intel) or Windows 10/11, keyboard and mouse
+- macOS (Apple silicon or Intel) or Windows 10/11, keyboard and mouse or a gamepad
 - Optional, for headless verification: .NET SDK 10, Python 3
 
 ## Getting started
@@ -165,16 +166,19 @@ To build a standalone player, use **AFTERFALL → Build → macOS / Windows (64-
 | Aim (face the view: strafe and backpedal) | Hold right mouse button |
 | Look / zoom | Mouse / wheel |
 | Interact (hold to build) / demolish your structure | E / hold X |
-| Attack, harvest or throw a held stone | Left mouse button |
+| Attack (hold for a harder blow), harvest, throw or shoot | Left mouse button |
+| Shove / stomp | V |
 | Hotbar / drop held item | 1–8 / Q |
-| Backpack and crafting | I |
+| Backpack and crafting / character / journal / everything in reach | I / K / J / G |
 | Construction menu / rotate blueprint / cancel | B / R or wheel / right mouse button |
 | Strategic view | Tab (WASD pan, Q/E rotate, wheel zoom, left-click select) |
 | World map / minimap zoom | M / = and - |
 | Vehicle part under the crosshair (door, trunk, glovebox, hood, filler) / its second action | E / F |
-| Vehicle: get out / engine (hold to hotwire) / handbrake / vehicle window | E / F / Space / R |
+| Vehicle: get out / engine (hold to hotwire) / handbrake / horn / radio / trunk | E / F / Space / H / T / R |
 | Gas station pump | E at the pump |
-| Door: open / lock with its key | E / R |
+| Door: open / lock with its key / board up / force | E / R / hold F / hold X |
+| Window: open or climb / curtains / board up / break | E / R / hold F / hold X |
+| Body: search / drag / bury / burn | hold E / R / hold X / hold F |
 | Creative and developer panel / free flight | F6 / F7 |
 | Quick save / quick load | F5 / F9 |
 | Performance overlay / help / menu | F3 / F1 / Esc |
@@ -187,7 +191,7 @@ Every binding can be changed in **Settings → Key bindings**. F1 and the creati
 dotnet test tools/dotnet/AfterfallSim.Tests/AfterfallSim.Tests.csproj
 ```
 
-This runs the EditMode test suite (254 tests) headlessly, as CI does on Linux, Windows and macOS: inventory conservation, reservations, crafting, construction, machines, power, AI, threats, weather and warmth, world generation, saves and colonist jobs, farming, full gameplay-loop scenarios, progression reachability on generated worlds and long soak runs with save and reload.
+This runs the EditMode test suite (1372 tests) headlessly, as CI does on Linux, Windows and macOS: inventory conservation, reservations, crafting, construction, machines, power, AI, threats, weather and warmth, world generation, saves and colonist jobs, farming, full gameplay-loop scenarios, progression reachability on generated worlds and long soak runs with save and reload.
 
 With Unity installed and licensed, `tools/run-unity-checks.sh` runs the same suite inside Unity, the PlayMode smoke tests, a macOS build and the scripted tour (screenshots, frame times and an error count in `Logs/unity-checks/`). See [docs/TESTING.md](docs/TESTING.md).
 
@@ -197,6 +201,7 @@ With Unity installed and licensed, `tools/run-unity-checks.sh` runs the same sui
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): modules, dependency rules, simulation flow
 - [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md): phases and acceptance criteria
 - [docs/PROGRESS.md](docs/PROGRESS.md): what is done, verified, partial or missing
+- The outbreak: [the fall and the city](docs/OUTBREAK.md), [the infected](docs/INFECTED.md), [the body](docs/CONDITION.md), [sound](docs/AUDIO.md)
 - [docs/TESTING.md](docs/TESTING.md) and [docs/CONTENT_PIPELINE.md](docs/CONTENT_PIPELINE.md)
 - [docs/decisions/](docs/decisions/): architecture decision records
 - Kessel Basin reconstruction — [playable changes and map tooling](docs/world/WORLD_MASTER_PLAN.md), [coverage survey](docs/world/COVERAGE.md), [performance comparison](docs/performance/BENCHMARKS.md)
