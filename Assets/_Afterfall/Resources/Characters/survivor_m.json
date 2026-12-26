@@ -2,6 +2,7 @@
   "name": "survivor_m",
   "role": "survivor",
   "female": false,
+  "skirt": false,
   "rig": "game_engine",
   "bones": 53,
   "parts": [

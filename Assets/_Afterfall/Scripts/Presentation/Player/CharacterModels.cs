@@ -31,6 +31,7 @@ namespace Afterfall.Presentation
             public string name = "";
             public string role = "";
             public bool female;
+            public bool skirt;
             public int triangles;
             public Part[] parts = Array.Empty<Part>();
         }

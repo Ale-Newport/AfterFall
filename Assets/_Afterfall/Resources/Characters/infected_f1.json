@@ -2,6 +2,7 @@
   "name": "infected_f1",
   "role": "infected",
   "female": true,
+  "skirt": false,
   "rig": "game_engine",
   "bones": 53,
   "parts": [

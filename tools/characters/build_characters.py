@@ -429,7 +429,7 @@ def build(spec, outdir, allowed, written):
                              bake_space_transform=False, mesh_smooth_type='FACE', use_armature_deform_only=True, path_mode='STRIP',
                              embed_textures=False, use_mesh_modifiers=False)
     manifest = {
-        "name": spec["name"], "role": spec["role"], "female": spec["female"], "rig": "game_engine",
+        "name": spec["name"], "role": spec["role"], "female": spec["female"], "skirt": any(c in SKIRTS for c in spec["clothes"]), "rig": "game_engine",
         "bones": len(armature.data.bones), "parts": parts,
         "triangles": sum(p["triangles"] for p in parts if p["lod"] == 0),
         "lod1_triangles": sum(p["triangles"] for p in parts if p["lod"] == 1),

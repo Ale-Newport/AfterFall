@@ -233,6 +233,7 @@ namespace Afterfall.Presentation
             _skin = body;
             _face = CharacterFace.Bind(go, shambling, p.Variant * 7919 + name.Length);
             ModelName = name;
+            _skirt = CharacterModels.Load(name).skirt;
             _renderers.AddRange(skinRenderers);
             if (!shambling && (p.Backpack || p.Satchel))
             {
