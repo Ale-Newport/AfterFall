@@ -439,7 +439,8 @@ namespace Afterfall.Presentation
                         _bindings.Add(new Binding
                         {
                             Slot = slot, Action = a, Index = i, Pad = OnPad(b), Fixed = b.path.EndsWith("Arrow", StringComparison.Ordinal),
-                            Label = direction ? a.name + " " + PartLabel(a.name, b.name) : a.name
+                            // Its name stays "Command", under which chosen keys are kept; it orders nobody anywhere.
+                            Label = direction ? a.name + " " + PartLabel(a.name, b.name) : a == TacCommand ? "Cancel" : a.name
                         });
                     }
                 }
