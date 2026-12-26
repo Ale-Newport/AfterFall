@@ -18,7 +18,8 @@ namespace Afterfall.Presentation
     /// <summary>
     /// Scene <c>fire</c>: every kind of fire by day and by night, lit and dying; a smoke bomb from outside, from inside and on the
     /// way out; blasts moment by moment; a flame trap, an extinguisher, crackers and lightning; and the same in a room. Its parts
-    /// run alone as <c>fire_flames</c>, <c>fire_smoke</c>, <c>fire_blast</c>, <c>fire_more</c> and <c>fire_rooms</c>.
+    /// run alone as <c>fire_flames</c>, <c>fire_smoke</c>, <c>fire_blast</c>, <c>fire_more</c> and <c>fire_rooms</c>. <c>fire_devices</c> is the long
+    /// tour's scene of devices thrown from the hand and set off.
     /// </summary>
     public sealed partial class AutoTour
     {
@@ -30,6 +31,8 @@ namespace Afterfall.Presentation
             _scenes["fire_blast"] = gc => WithoutInterface(gc, FirePart(gc, BlastsInTheOpen));
             _scenes["fire_more"] = gc => WithoutInterface(gc, FirePart(gc, TrapsAndStrikes));
             _scenes["fire_rooms"] = gc => WithoutInterface(gc, FirePart(gc, FireInARoom));
+            // The devices of the long tour, thrown and set down by hand, on the same ground.
+            _scenes["fire_devices"] = gc => FirePart(gc, (g, at) => DevicesScene(g, new Settlement { Site = at }));
         }
 
         private delegate IEnumerator FireScenes(GameController gc, Vector3 at);
