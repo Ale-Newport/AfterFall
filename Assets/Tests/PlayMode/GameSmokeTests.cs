@@ -17,7 +17,7 @@ namespace Afterfall.Tests.PlayMode
     /// End-to-end smoke tests that load the real main scene, start a game through the
     /// bootstrap and drive it with simulated keyboard input.
     /// </summary>
-    public class GameSmokeTests : InputTestFixture
+    public class GameSmokeTests : SimulatedInput
     {
         private const string MainScene = "Assets/_Afterfall/Scenes/Main.unity";
         private Keyboard _keyboard;

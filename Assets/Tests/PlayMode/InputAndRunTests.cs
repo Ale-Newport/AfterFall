@@ -18,7 +18,7 @@ using UnityEngine.UIElements;
 namespace Afterfall.Tests.PlayMode
 {
     /// <summary>The frame around the game in the running scene: both input devices, typing, the pause, saves that fail and waking up far away.</summary>
-    public class InputAndRunTests : InputTestFixture
+    public class InputAndRunTests : SimulatedInput
     {
         private const string MainScene = "Assets/_Afterfall/Scenes/Main.unity";
         private const string ChosenKeys = "afterfall.keys";
