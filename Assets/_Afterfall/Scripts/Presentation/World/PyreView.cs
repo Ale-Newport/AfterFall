@@ -11,6 +11,9 @@ namespace Afterfall.Presentation
 
         private const float DieDownSeconds = 28f, SmokeEvery = 0.55f;
 
+        /// <summary>Metres within which the fire is heard.</summary>
+        private const float Reach = 30f;
+
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static Material _material;
         private static MaterialPropertyBlock _char;
@@ -21,7 +24,7 @@ namespace Afterfall.Presentation
         private Renderer[] _parts;
         private Transform _flames;
         private Light _light;
-        private AudioSource _sound;
+        private SoundVoice _sound;
         private float _smokeAt, _charred = -1f, _phase;
 
         public static PyreView Light(GameController gc, CorpseView body, CorpseState c)
@@ -62,16 +65,6 @@ namespace Afterfall.Presentation
                 _light.color = new Color(1f, 0.52f, 0.2f);
                 _light.shadows = LightShadows.None;
             }
-            _sound = gameObject.AddComponent<AudioSource>();
-            _sound.clip = ProceduralAudio.Get("loop_fire");
-            _sound.loop = true;
-            _sound.spatialBlend = 1f;
-            _sound.rolloffMode = AudioRolloffMode.Linear;
-            _sound.minDistance = 2f;
-            _sound.maxDistance = 30f;
-            _sound.dopplerLevel = 0f;
-            _sound.volume = 0f;
-            _sound.Play();
         }
 
         private void Update()
@@ -81,7 +74,9 @@ namespace Afterfall.Presentation
             _flames.localScale = new Vector3(1f, Mathf.Max(0.01f, strength), 1f);
             float t = Time.time + _phase, flicker = 0.82f + 0.18f * Mathf.PerlinNoise(t * 5f, _phase);
             if (_light != null) _light.intensity = 3.4f * strength * flicker;
-            _sound.volume = 0.6f * strength;
+            // A body that burns as a game is loaded is laid out before there is anybody to hear it.
+            if (_sound == null && _gc.Audio != null) _sound = _gc.Audio.Hold("loop_fire", transform, Vector3.up * 0.4f, 0f, false, Reach);
+            if (_sound != null) _sound.Wanted = 0.6f * strength;
             Char(Mathf.Clamp01((age - 4f) / 30f));
             if (Time.time < _smokeAt || strength < 0.15f) return;
             _smokeAt = Time.time + SmokeEvery;
@@ -107,6 +102,7 @@ namespace Afterfall.Presentation
         private void OnDestroy()
         {
             if (_light != null) _lights--;
+            if (_gc != null && _gc.Audio != null) _gc.Audio.Drop(ref _sound);
         }
     }
 }

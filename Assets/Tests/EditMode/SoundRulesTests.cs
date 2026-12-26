@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Afterfall.Domain.Audio;
 using Afterfall.Domain.World;
 using NUnit.Framework;
@@ -93,6 +95,18 @@ namespace Afterfall.Tests.EditMode
         }
 
         // ------------------------------------------------------------------ the mix
+
+        [Test]
+        public void NothingSoundsPastTheMix()
+        {
+            // An AudioSource made elsewhere would miss the sliders, the walls and the limit on voices (docs/AUDIO.md).
+            string assets = Path.GetFullPath(Path.Combine(TestSupport.ContentDirectory(), "..", "..", "Scripts"));
+            for (string dir = AppContext.BaseDirectory; !Directory.Exists(assets) && !string.IsNullOrEmpty(dir); dir = Path.GetDirectoryName(dir)) assets = Path.Combine(dir, "Assets", "_Afterfall", "Scripts");
+            Assert.IsTrue(Directory.Exists(assets), assets);
+            var makers = Directory.GetFiles(assets, "*.cs", SearchOption.AllDirectories)
+                .Where(f => Regex.IsMatch(File.ReadAllText(f), @"AddComponent<AudioSource>|typeof\(AudioSource\)|PlayClipAtPoint")).Select(Path.GetFileName).ToList();
+            CollectionAssert.AreEqual(new[] { "SoundVoice.cs" }, makers);
+        }
 
         [Test]
         public void AnImportantSoundTakesTheVoiceOfALesserOneAndNeverTheOtherWay()
