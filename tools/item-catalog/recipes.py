@@ -299,7 +299,7 @@ HEADS = [  # head, metal ingot qty
     ("katana_blade", 3),
 ]
 for head, q in HEADS:
-    B.add("catalog_metalworking", f"forge_{head}", f"Forge {n(head)}", [("steel_ingot", q)], [(head, 1)], BENCH, "metalworking", "Forging", 10.0, tools=FORGE)
+    B.add("catalog_metalworking", f"forge_{head}", "Forge " + n(head).replace("Forged ", ""), [("steel_ingot", q)], [(head, 1)], BENCH, "metalworking", "Forging", 10.0, tools=FORGE)
 CRUDE = [("crude_blade", 1), ("crude_sword_blade", 3), ("crude_sword_blade_short", 2), ("crude_sword_blade_no_tang", 3),
          ("crude_sword_blade_no_tang_short", 2), ("long_blade_crude", 2)]
 for blade, q in CRUDE:

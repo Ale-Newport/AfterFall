@@ -3390,8 +3390,8 @@
  },
  {
   "id": "lemon_grass_bag_seed",
-  "name": "Bag of Lemon Grass Seeds",
-  "description": "Bag of Lemon Grass Seeds. A packet of lemon grass seeds; open it for the seeds.",
+  "name": "Bag of Lemongrass Seeds",
+  "description": "Bag of Lemongrass Seeds. A packet of lemongrass seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -3430,8 +3430,8 @@
  },
  {
   "id": "lemon_grass_seed",
-  "name": "Lemon Grass Seed",
-  "description": "Lemon Grass Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into lemon grass.",
+  "name": "Lemongrass Seed",
+  "description": "Lemongrass Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into lemongrass.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",

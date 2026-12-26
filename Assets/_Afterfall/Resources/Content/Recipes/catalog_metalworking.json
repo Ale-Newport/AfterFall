@@ -327,7 +327,7 @@
  },
  {
   "id": "make_coke",
-  "name": "Coke",
+  "name": "Foundry Coke",
   "inputs": [
    "charcoal:4"
   ],
@@ -340,7 +340,7 @@
  },
  {
   "id": "make_coke_crafted",
-  "name": "Coke (crafted charcoal)",
+  "name": "Foundry Coke (crafted charcoal)",
   "inputs": [
    "charcoal_crafted:4"
   ],
@@ -1766,7 +1766,7 @@
  },
  {
   "id": "forge_spade_head_forged",
-  "name": "Forge Forged Spade Head",
+  "name": "Forge Spade Head",
   "inputs": [
    "steel_ingot:2"
   ],

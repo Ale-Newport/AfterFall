@@ -1241,8 +1241,8 @@
  },
  {
   "id": "plantain",
-  "name": "Plantain",
-  "description": "Plantain. Restores a little health.",
+  "name": "Broadleaf Plantain",
+  "description": "Broadleaf Plantain. Restores a little health.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "herbal",

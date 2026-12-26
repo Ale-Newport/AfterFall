@@ -46,7 +46,7 @@
  {
   "id": "aluminium_window",
   "name": "Aluminum Window",
-  "description": "A casement window in a bright aluminium frame, its pane whole and its handle still on. Taken apart at a workbench with a screwdriver, it gives its glass for a window wall and its frame.",
+  "description": "A casement window in a bright aluminum frame, its pane whole and its handle still on. Taken apart at a workbench with a screwdriver, it gives its glass for a window wall and its frame.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "glass",
@@ -1389,7 +1389,7 @@
  {
   "id": "clay_jar_glazed",
   "name": "Glazed Clay Jar",
-  "description": "Glazed Clay Jar. Glazed inside, it holds two litres of water without seeping.",
+  "description": "Glazed Clay Jar. Glazed inside, it holds two liters of water without seeping.",
   "category": "Tool",
   "family": "construction_material",
   "subcategory": "fluid_container",
@@ -2685,7 +2685,7 @@
  {
   "id": "dental_floss",
   "name": "Dental Floss",
-  "description": "Dental Floss. Fifty metres of strong waxed thread in a small dispenser.",
+  "description": "Dental Floss. Fifty meters of strong waxed thread in a small dispenser.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",
@@ -2775,7 +2775,7 @@
  {
   "id": "dogbane",
   "name": "Dogbane",
-  "description": "Dogbane. Plant fibre.",
+  "description": "Dogbane. Plant fiber.",
   "category": "Natural",
   "family": "construction_material",
   "subcategory": "plant_fiber",
@@ -3287,7 +3287,7 @@
  {
   "id": "flax_heckled",
   "name": "Heckled Flax",
-  "description": "Heckled Flax. Plant fibre.",
+  "description": "Heckled Flax. Plant fiber.",
   "category": "Natural",
   "family": "construction_material",
   "subcategory": "plant_fiber",
@@ -3319,7 +3319,7 @@
  {
   "id": "flax_scutched",
   "name": "Scutched Flax",
-  "description": "Scutched Flax. Plant fibre.",
+  "description": "Scutched Flax. Plant fiber.",
   "category": "Natural",
   "family": "construction_material",
   "subcategory": "plant_fiber",
@@ -3351,7 +3351,7 @@
  {
   "id": "flax_tow",
   "name": "Flax Tow",
-  "description": "Flax Tow. Plant fibre.",
+  "description": "Flax Tow. Plant fiber.",
   "category": "Natural",
   "family": "construction_material",
   "subcategory": "plant_fiber",
@@ -3592,7 +3592,7 @@
  {
   "id": "hemp",
   "name": "Raw Hemp Fiber",
-  "description": "Raw Hemp Fiber. Plant fibre.",
+  "description": "Raw Hemp Fiber. Plant fiber.",
   "category": "Natural",
   "family": "construction_material",
   "subcategory": "plant_fiber",
@@ -3624,7 +3624,7 @@
  {
   "id": "hemp_scutched",
   "name": "Scutched Hemp",
-  "description": "Scutched Hemp. Plant fibre.",
+  "description": "Scutched Hemp. Plant fiber.",
   "category": "Natural",
   "family": "construction_material",
   "subcategory": "plant_fiber",
@@ -6009,7 +6009,7 @@
  {
   "id": "silver_sheet",
   "name": "Silver Sheet",
-  "description": "Silver Sheet. Thin enough to snip and bend into jewellery.",
+  "description": "Silver Sheet. Thin enough to snip and bend into jewelry.",
   "category": "Processed",
   "family": "construction_material",
   "subcategory": "metal",
@@ -6053,7 +6053,7 @@
  {
   "id": "sliding_window",
   "name": "Sliding Window",
-  "description": "A wide window of two panes that slide past each other on an aluminium track. Taken apart at a workbench with a screwdriver, it gives its glass for a window wall and its frame.",
+  "description": "A wide window of two panes that slide past each other on an aluminum track. Taken apart at a workbench with a screwdriver, it gives its glass for a window wall and its frame.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "glass",
@@ -6147,7 +6147,7 @@
  {
   "id": "spray_paint",
   "name": "Spray Paint",
-  "description": "Spray Paint. A can of slate-grey paint that needs no brush: it sprays the inside of one wall.",
+  "description": "Spray Paint. A can of slate-gray paint that needs no brush: it sprays the inside of one wall.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "paint",
@@ -6603,7 +6603,7 @@
  {
   "id": "tire_piece",
   "name": "Tire Piece",
-  "description": "Tire Piece. Rubber cut from an old tyre: two make the soles of a pair of sandals.",
+  "description": "Tire Piece. Rubber cut from an old tire: two make the soles of a pair of sandals.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "plastic_rubber",

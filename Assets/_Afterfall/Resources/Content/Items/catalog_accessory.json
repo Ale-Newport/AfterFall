@@ -4926,8 +4926,8 @@
  },
  {
   "id": "necklace_teeth",
-  "name": "Teeth Necklace",
-  "description": "Teeth Necklace. Worn on the neck.",
+  "name": "Tooth Necklace",
+  "description": "Tooth Necklace. Worn on the neck.",
   "category": "Salvaged",
   "family": "accessory",
   "subcategory": "jewelry",
@@ -4990,8 +4990,8 @@
  },
  {
   "id": "necklace_teeth_long",
-  "name": "Long Teeth Necklace",
-  "description": "Long Teeth Necklace. Worn on the neck.",
+  "name": "Long Tooth Necklace",
+  "description": "Long Tooth Necklace. Worn on the neck.",
   "category": "Salvaged",
   "family": "accessory",
   "subcategory": "jewelry",

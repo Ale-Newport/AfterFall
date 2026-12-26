@@ -41,7 +41,7 @@ namespace Afterfall.Domain.Items
             { "plaster", "plastered" },
             { "paint", "painted sage green" },
             { "paint_light", "painted cream" },
-            { "spray_paint", "sprayed slate grey" },
+            { "spray_paint", "sprayed slate gray" },
             { "wallpaper", "papered with flowers" },
             { "wallpaper_stripe", "papered with stripes" },
             { "wallpaper_chevron", "papered with chevrons" },

@@ -4805,7 +4805,7 @@
  {
   "id": "multitool",
   "name": "Multitool",
-  "description": "Multitool. A tool for driving screws, gripping.",
+  "description": "Multitool. A tool for driving screws and gripping.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",

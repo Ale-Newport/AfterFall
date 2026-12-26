@@ -537,8 +537,8 @@
  },
  {
   "id": "curacao",
-  "name": "Curacao",
-  "description": "Curacao. Drink it, or pour it out to use the container.",
+  "name": "Curaçao",
+  "description": "Curaçao. Drink it, or pour it out to use the container.",
   "category": "FoodMedicine",
   "family": "drink",
   "subcategory": "alcohol",
@@ -2259,8 +2259,8 @@
  },
  {
   "id": "pop_bottle_rare",
-  "name": "Rare Soda Bottle",
-  "description": "Rare Soda Bottle. Drink it, or pour it out to use the container.",
+  "name": "Vintage Soda Bottle",
+  "description": "Vintage Soda Bottle. Drink it, or pour it out to use the container.",
   "category": "FoodMedicine",
   "family": "drink",
   "subcategory": "soft_drink",

@@ -7279,8 +7279,8 @@
  },
  {
   "id": "bag_sheriff",
-  "name": "Sheriff Bag",
-  "description": "Sheriff Bag. Holds 14 stacks, up to 18 kg. Worn on the back, it lets you carry 5 kg more.",
+  "name": "Sheriff's Bag",
+  "description": "Sheriff's Bag. Holds 14 stacks, up to 18 kg. Worn on the back, it lets you carry 5 kg more.",
   "category": "Salvaged",
   "family": "bag",
   "subcategory": "duffel_work",

@@ -26,7 +26,7 @@
   {
     "id": "fiber",
     "name": "Plant Fiber",
-    "description": "Tough plant fibres. Twist into rope.",
+    "description": "Tough plant fibers. Twist into rope.",
     "category": "Natural",
     "maxStack": 50,
     "weight": 0.05,
@@ -146,7 +146,7 @@
   {
     "id": "rope",
     "name": "Rope",
-    "description": "Twisted fibre rope.",
+    "description": "Twisted fiber rope.",
     "category": "Processed",
     "maxStack": 20,
     "weight": 0.2,
@@ -536,7 +536,7 @@
   {
     "id": "jerrycan_empty",
     "name": "Empty Jerrycan",
-    "description": "A 20-litre steel jerrycan, empty. Fill it at a gas station pump or siphon a tank into it.",
+    "description": "A 20-liter steel jerrycan, empty. Fill it at a gas station pump or siphon a tank into it.",
     "category": "Salvaged",
     "maxStack": 1,
     "weight": 1.6,
@@ -556,7 +556,7 @@
   {
     "id": "jerrycan",
     "name": "Jerrycan",
-    "description": "A 20-litre steel jerrycan with fuel in it. Pour any amount into a vehicle at its filler.",
+    "description": "A 20-liter steel jerrycan with fuel in it. Pour any amount into a vehicle at its filler.",
     "category": "Processed",
     "maxStack": 1,
     "weight": 9.0,

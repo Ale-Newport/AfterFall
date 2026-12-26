@@ -313,7 +313,7 @@
  },
  {
   "id": "open_lemon_grass_bag_seed",
-  "name": "Open Bag of Lemon Grass Seeds",
+  "name": "Open Bag of Lemongrass Seeds",
   "inputs": [
    "lemon_grass_bag_seed:1"
   ],

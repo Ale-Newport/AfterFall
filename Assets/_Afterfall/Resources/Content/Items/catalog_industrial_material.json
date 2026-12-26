@@ -707,8 +707,8 @@
  },
  {
   "id": "coke",
-  "name": "Coke",
-  "description": "Coke. An industrial material.",
+  "name": "Foundry Coke",
+  "description": "Foundry Coke. An industrial material.",
   "category": "Processed",
   "family": "industrial_material",
   "subcategory": "chemical",

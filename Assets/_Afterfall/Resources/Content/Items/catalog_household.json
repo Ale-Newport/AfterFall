@@ -2232,8 +2232,8 @@
  },
  {
   "id": "drumstick",
-  "name": "Drum Stick",
-  "description": "Drum Stick. Keeps the beat on anything. Kept in a settlement's storage, something for the instruments, with one to play lifts colonists' morale.",
+  "name": "Drumstick",
+  "description": "Drumstick. Keeps the beat on anything. Kept in a settlement's storage, something for the instruments, with one to play lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "musical_instrument",
@@ -3355,7 +3355,7 @@
  {
   "id": "hairdye_common",
   "name": "Red Hair Dye",
-  "description": "Red Hair Dye. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Red Hair Dye. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -3401,7 +3401,7 @@
  {
   "id": "hairdye_rare",
   "name": "Brown Hair Dye",
-  "description": "Brown Hair Dye. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Brown Hair Dye. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -3447,7 +3447,7 @@
  {
   "id": "hairdye_uncommon",
   "name": "Blue Hair Dye",
-  "description": "Blue Hair Dye. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Blue Hair Dye. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4055,7 +4055,7 @@
  {
   "id": "lipstick",
   "name": "Lipstick",
-  "description": "Lipstick. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Lipstick. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -4202,7 +4202,7 @@
  {
   "id": "makeup",
   "name": "Camo Makeup",
-  "description": "Camo Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Camo Makeup. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4248,7 +4248,7 @@
  {
   "id": "makeup_brave_heart",
   "name": "Warrior Face Makeup",
-  "description": "Warrior Face Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Warrior Face Makeup. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4294,7 +4294,7 @@
  {
   "id": "makeup_clown_face",
   "name": "Clown Face Makeup",
-  "description": "Clown Face Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Clown Face Makeup. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4341,7 +4341,7 @@
  {
   "id": "makeup_crow",
   "name": "Crow Makeup",
-  "description": "Crow Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Crow Makeup. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4387,7 +4387,7 @@
  {
   "id": "makeup_eyes",
   "name": "Eye Makeup",
-  "description": "Eye Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Eye Makeup. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4434,7 +4434,7 @@
  {
   "id": "makeup_eyes_shadow",
   "name": "Jar of Eyeshadow",
-  "description": "Jar of Eyeshadow. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Jar of Eyeshadow. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4485,7 +4485,7 @@
  {
   "id": "makeup_eyes_shadow_light",
   "name": "Jar of Light Eyeshadow",
-  "description": "Jar of Light Eyeshadow. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Jar of Light Eyeshadow. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4531,7 +4531,7 @@
  {
   "id": "makeup_eyeshadow",
   "name": "Eyeshadow Compact",
-  "description": "Eyeshadow Compact. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Eyeshadow Compact. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -4577,7 +4577,7 @@
  {
   "id": "makeup_face",
   "name": "Face Makeup",
-  "description": "Face Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Face Makeup. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4624,7 +4624,7 @@
  {
   "id": "makeup_football",
   "name": "Football Makeup",
-  "description": "Football Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Football Makeup. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4670,7 +4670,7 @@
  {
   "id": "makeup_foundation",
   "name": "Foundation Makeup",
-  "description": "Foundation Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Foundation Makeup. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -4716,7 +4716,7 @@
  {
   "id": "makeup_lips",
   "name": "Lip Makeup",
-  "description": "Lip Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Lip Makeup. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4766,7 +4766,7 @@
  {
   "id": "makeup_lips_light",
   "name": "Light Lip Makeup",
-  "description": "Light Lip Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Light Lip Makeup. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4812,7 +4812,7 @@
  {
   "id": "makeup_skull_face",
   "name": "Skull Face Makeup",
-  "description": "Skull Face Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Skull Face Makeup. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4859,7 +4859,7 @@
  {
   "id": "makeup_stripes",
   "name": "Face Stripe Makeup",
-  "description": "Face Stripe Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Face Stripe Makeup. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -5001,7 +5001,7 @@
  {
   "id": "mirror",
   "name": "Mirror",
-  "description": "Mirror. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
+  "description": "Mirror. Kept in a settlement's storage, makeup or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -7471,8 +7471,8 @@
  },
  {
   "id": "tarot_card_deck",
-  "name": "Tarot Card Deck",
-  "description": "Tarot Card Deck. Kept in a settlement's storage, a game for the evenings lifts colonists' morale.",
+  "name": "Deck of Tarot Cards",
+  "description": "Deck of Tarot Cards. Kept in a settlement's storage, a game for the evenings lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -8421,7 +8421,7 @@
  {
   "id": "water_purification_tablets",
   "name": "Water Purification Tablets",
-  "description": "Water Purification Tablets. One makes a litre of lake water safe to drink, without a fire.",
+  "description": "Water Purification Tablets. One makes a liter of lake water safe to drink, without a fire.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",

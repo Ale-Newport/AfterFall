@@ -51,7 +51,7 @@
  {
   "id": "aerosolbomb_remote",
   "name": "Aerosol Bomb (Remote)",
-  "description": "Aerosol Bomb (Remote). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it blasts the infected within 4 m, and you if you are that close, heard 90 m away when a radio trigger within 60 m sets it off.",
+  "description": "Aerosol Bomb (Remote). Found, not made; AFTERFALL keeps its workings abstract. Set it down: when a radio trigger within 60 m sets it off, it blasts the infected within 4 m, and you if you are that close, heard 90 m away.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -100,7 +100,7 @@
  {
   "id": "aerosolbomb_sensor",
   "name": "Aerosol Bomb (Sensor)",
-  "description": "Aerosol Bomb (Sensor). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it arms after 4 s and blasts the infected within 4 m, and you if you are that close, heard 90 m away when one of the infected comes within 2.2 m.",
+  "description": "Aerosol Bomb (Sensor). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it arms after 4 s; when one of the infected comes within 2.2 m, it blasts the infected within 4 m, and you if you are that close, heard 90 m away.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -292,7 +292,7 @@
  {
   "id": "flame_trap_remote",
   "name": "Flame Trap (Remote)",
-  "description": "Flame Trap (Remote). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it bursts into flames 4 m across that burn for 20 s when a radio trigger within 60 m sets it off.",
+  "description": "Flame Trap (Remote). Found, not made; AFTERFALL keeps its workings abstract. Set it down: when a radio trigger within 60 m sets it off, it bursts into flames 4 m across that burn for 20 s.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -341,7 +341,7 @@
  {
   "id": "flame_trap_sensor",
   "name": "Flame Trap (Sensor)",
-  "description": "Flame Trap (Sensor). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it arms after 4 s and bursts into flames 4 m across that burn for 20 s when one of the infected comes within 2.2 m.",
+  "description": "Flame Trap (Sensor). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it arms after 4 s; when one of the infected comes within 2.2 m, it bursts into flames 4 m across that burn for 20 s.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -487,7 +487,7 @@
  {
   "id": "noise_trap_remote",
   "name": "Noise Maker (Remote)",
-  "description": "Noise Maker (Remote). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it makes a racket heard 60 m away for 25 s, a lure for the infected when a radio trigger within 60 m sets it off.",
+  "description": "Noise Maker (Remote). Found, not made; AFTERFALL keeps its workings abstract. Set it down: when a radio trigger within 60 m sets it off, it makes a racket heard 60 m away for 25 s, a lure for the infected.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -536,7 +536,7 @@
  {
   "id": "noise_trap_sensor",
   "name": "Noise Maker (Sensor)",
-  "description": "Noise Maker (Sensor). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it arms after 4 s and makes a racket heard 60 m away for 25 s, a lure for the infected when one of the infected comes within 2.2 m.",
+  "description": "Noise Maker (Sensor). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it arms after 4 s; when one of the infected comes within 2.2 m, it makes a racket heard 60 m away for 25 s, a lure for the infected.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -636,7 +636,7 @@
  {
   "id": "pipe_bomb_remote",
   "name": "Pipe Bomb (Remote)",
-  "description": "Pipe Bomb (Remote). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it blasts the infected within 6 m, and you if you are that close, heard 90 m away when a radio trigger within 60 m sets it off.",
+  "description": "Pipe Bomb (Remote). Found, not made; AFTERFALL keeps its workings abstract. Set it down: when a radio trigger within 60 m sets it off, it blasts the infected within 6 m, and you if you are that close, heard 90 m away.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -685,7 +685,7 @@
  {
   "id": "pipe_bomb_sensor",
   "name": "Pipe Bomb (Sensor)",
-  "description": "Pipe Bomb (Sensor). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it arms after 4 s and blasts the infected within 6 m, and you if you are that close, heard 90 m away when one of the infected comes within 2.2 m.",
+  "description": "Pipe Bomb (Sensor). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it arms after 4 s; when one of the infected comes within 2.2 m, it blasts the infected within 6 m, and you if you are that close, heard 90 m away.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -785,7 +785,7 @@
  {
   "id": "smoke_bomb_remote",
   "name": "Smoke Bomb (Remote)",
-  "description": "Smoke Bomb (Remote). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it pours out smoke 6 m around that the infected cannot see through for 30 s when a radio trigger within 60 m sets it off.",
+  "description": "Smoke Bomb (Remote). Found, not made; AFTERFALL keeps its workings abstract. Set it down: when a radio trigger within 60 m sets it off, it pours out smoke 6 m around that the infected cannot see through for 30 s.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -834,7 +834,7 @@
  {
   "id": "smoke_bomb_sensor",
   "name": "Smoke Bomb (Sensor)",
-  "description": "Smoke Bomb (Sensor). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it arms after 4 s and pours out smoke 6 m around that the infected cannot see through for 30 s when one of the infected comes within 2.2 m.",
+  "description": "Smoke Bomb (Sensor). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it arms after 4 s; when one of the infected comes within 2.2 m, it pours out smoke 6 m around that the infected cannot see through for 30 s.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",

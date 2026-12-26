@@ -567,7 +567,7 @@
  {
   "id": "ham_radio",
   "name": "Ham Radio",
-  "description": "Ham Radio. A base set run off a car battery carried with it: it hears the broadcast and calls out to survivors within four kilometres.",
+  "description": "Ham Radio. A base set run off a car battery carried with it: it hears the broadcast and calls out to survivors within four kilometers.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "walkie_talkie",
@@ -623,7 +623,7 @@
  {
   "id": "ham_radio_make_shift",
   "name": "Makeshift Ham Radio",
-  "description": "Makeshift Ham Radio. Salvaged boards on a car battery: it calls out to survivors within two and a half kilometres.",
+  "description": "Makeshift Ham Radio. Salvaged boards on a car battery: it calls out to survivors within two and a half kilometers.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "walkie_talkie",
@@ -883,7 +883,7 @@
  {
   "id": "man_pack_radio",
   "name": "Field Radio Pack",
-  "description": "Field Radio Pack. A set on a carrying frame: it hears the broadcast and calls out to survivors within two kilometres.",
+  "description": "Field Radio Pack. A set on a carrying frame: it hears the broadcast and calls out to survivors within two kilometers.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "radio",
@@ -1899,7 +1899,7 @@
  {
   "id": "walkie_talkie",
   "name": "Walkie-Talkie",
-  "description": "Walkie-Talkie. Leave another in the settlement's storage and your people call you, within a kilometre, when the infected are on them.",
+  "description": "Walkie-Talkie. Leave another in the settlement's storage and your people call you, within a kilometer, when the infected are on them.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "walkie_talkie",
@@ -1958,7 +1958,7 @@
  {
   "id": "walkie_talkie_make_shift",
   "name": "Makeshift Walkie-Talkie",
-  "description": "Makeshift Walkie-Talkie. Half a kilometre of crackle: with another in the settlement's storage, your people can call you.",
+  "description": "Makeshift Walkie-Talkie. Half a kilometer of crackle: with another in the settlement's storage, your people can call you.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "walkie_talkie",

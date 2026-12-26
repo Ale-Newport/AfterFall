@@ -1050,7 +1050,7 @@
  },
  {
   "id": "craft_necklace_teeth",
-  "name": "Teeth Necklace",
+  "name": "Tooth Necklace",
   "inputs": [
    "herbivore_teeth:6",
    "twine:1"

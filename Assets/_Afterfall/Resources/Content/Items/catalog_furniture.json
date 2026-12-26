@@ -64,7 +64,7 @@
  {
   "id": "air_conditioner",
   "name": "Air Conditioner",
-  "description": "A wall-mounted air conditioner: a white casing, a louvred vent along its foot and a small display. Hung on a wall near a settlement's storage, it lifts colonists' morale while the settlement has power.",
+  "description": "A wall-mounted air conditioner: a white casing, a louvered vent along its foot and a small display. Hung on a wall near a settlement's storage, it lifts colonists' morale while the settlement has power.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -120,7 +120,7 @@
  {
   "id": "anatomy_chart",
   "name": "Anatomy Chart",
-  "description": "A doctor's-office chart of the body, its bones and organs labelled. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "description": "A doctor's-office chart of the body, its bones and organs labeled. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "decor",
@@ -1119,7 +1119,7 @@
  {
   "id": "brick_planter",
   "name": "Brick Planter",
-  "description": "A low planter moulded like brickwork, yellow flowers growing in its earth. Set down near a settlement's storage, something green growing lifts colonists' morale.",
+  "description": "A low planter molded like brickwork, yellow flowers growing in its earth. Set down near a settlement's storage, something green growing lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "plant",
@@ -3091,7 +3091,7 @@
  {
   "id": "elements_poster",
   "name": "Periodic Table Poster",
-  "description": "A school chart of the chemical elements in coloured blocks. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "description": "A school chart of the chemical elements in colored blocks. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "decor",
@@ -3679,7 +3679,7 @@
  {
   "id": "folding_cot",
   "name": "Folding Camp Cot",
-  "description": "An olive canvas cot on folding aluminium legs, the kind kept for guests and camps. Set down, it is a bed: a colonist claims it, and resting in it makes it your respawn point; sleeping in it lifts the sleeper's morale.",
+  "description": "An olive canvas cot on folding aluminum legs, the kind kept for guests and camps. Set down, it is a bed: a colonist claims it, and resting in it makes it your respawn point; sleeping in it lifts the sleeper's morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -3947,7 +3947,7 @@
  {
   "id": "garbage_can",
   "name": "Garbage Can",
-  "description": "A galvanised can with a lid and two handles. Set down where it is wanted, the infected must go round it.",
+  "description": "A galvanized can with a lid and two handles. Set down where it is wanted, the infected must go round it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -4104,7 +4104,7 @@
  {
   "id": "globe_post_lamp",
   "name": "Globe Post Lamp",
-  "description": "A white glass globe on a tall grey post. Set down within a cable's reach of a settlement's grid, it lights 14 m about it at night while there is power, drawing 60 W; a lamp post also carries the cable 8 m on. With power at the settlement, lamplight in the evenings lifts colonists' morale.",
+  "description": "A white glass globe on a tall gray post. Set down within a cable's reach of a settlement's grid, it lights 14 m about it at night while there is power, drawing 60 W; a lamp post also carries the cable 8 m on. With power at the settlement, lamplight in the evenings lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "lighting",
@@ -4193,7 +4193,7 @@
  {
   "id": "guitar_amplifier",
   "name": "Guitar Amplifier",
-  "description": "A combo amplifier for an electric guitar: a row of knobs and a red lamp over a wheat-coloured grille, a strap handle on top. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power and an instrument to play.",
+  "description": "A combo amplifier for an electric guitar: a row of knobs and a red lamp over a wheat-colored grille, a strap handle on top. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power and an instrument to play.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -7185,7 +7185,7 @@
  {
   "id": "pay_phone",
   "name": "Pay Phone",
-  "description": "A coin telephone in a steel case, its handset on an armoured cord; the line is long dead. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "description": "A coin telephone in a steel case, its handset on an armored cord; the line is long dead. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -7400,7 +7400,7 @@
  {
   "id": "pine_cabinet",
   "name": "Small Pine Cabinet",
-  "description": "A small pine cabinet of two panelled doors. Set down at a settlement, it holds 6 stacks of its goods for your people; it is packed up only when empty.",
+  "description": "A small pine cabinet of two paneled doors. Set down at a settlement, it holds 6 stacks of its goods for your people; it is packed up only when empty.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -7498,7 +7498,7 @@
  {
   "id": "plastic_chair",
   "name": "Plastic Garden Chair",
-  "description": "A one-piece moulded garden chair, light enough to carry anywhere. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "description": "A one-piece molded garden chair, light enough to carry anywhere. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "seating",
@@ -7701,7 +7701,7 @@
  {
   "id": "portrait_of_a_man",
   "name": "Portrait of a Man",
-  "description": "A grey-haired man in a black coat and white collar, looking stern. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "description": "A gray-haired man in a black coat and white collar, looking stern. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "decor",
@@ -8782,7 +8782,7 @@
  {
   "id": "satellite_dish",
   "name": "Satellite Dish",
-  "description": "A grey dish on a ground mount tilted at the sky, its receiver on an arm at the focus. Set down where it is wanted, the infected must go round it.",
+  "description": "A gray dish on a ground mount tilted at the sky, its receiver on an arm at the focus. Set down where it is wanted, the infected must go round it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -9043,7 +9043,7 @@
  {
   "id": "shell_chair",
   "name": "Shell Chair",
-  "description": "A moulded shell chair on thin steel legs. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "description": "A molded shell chair on thin steel legs. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "seating",
@@ -9999,7 +9999,7 @@
  {
   "id": "steel_locker",
   "name": "Steel Locker",
-  "description": "A tall grey steel locker, its door louvred at the top and the foot. Set down at a settlement, it holds 6 stacks of its goods for your people; it is packed up only when empty.",
+  "description": "A tall gray steel locker, its door louvered at the top and the foot. Set down at a settlement, it holds 6 stacks of its goods for your people; it is packed up only when empty.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -10871,7 +10871,7 @@
  {
   "id": "wall_map",
   "name": "Wall Map",
-  "description": "A framed map of the country, its states in pastel colours. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "description": "A framed map of the country, its states in pastel colors. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
