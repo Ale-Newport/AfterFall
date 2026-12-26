@@ -114,7 +114,7 @@ namespace Afterfall.Presentation
             Quaternion turn = Quaternion.Euler(0f, fire.Yaw, 0f);
             blaze._front = blaze._smoke.World + turn * new Vector3(middle, size.y - storey * .5f, front + 2.2f);
             // Out over the street, so that it lights more than the wall it stands before.
-            blaze._over = blaze._smoke.World + turn * new Vector3(middle, size.y - storey * .7f, front + 6.5f);
+            blaze._over = blaze._smoke.World + turn * new Vector3(middle, size.y - storey * .7f, front + 7f);
             var lamp = new GameObject("Fire light").AddComponent<Light>();
             lamp.transform.SetParent(parent, false);
             lamp.type = LightType.Point;
@@ -144,7 +144,7 @@ namespace Afterfall.Presentation
             if (!lit) return;
             _light.transform.position = Conversions.FromWorld(_over);
             float flicker = .8f + .2f * Mathf.PerlinNoise(Time.time * 6f, Fire.At.X);
-            _light.intensity = (6f + 190f * CityLights.Night) * strength * flicker * Mathf.Clamp01((LightReach - d) / 40f);
+            _light.intensity = (6f + 150f * CityLights.Night) * strength * flicker * Mathf.Clamp01((LightReach - d) / 40f);
             _glint.Light = new Color(1f, .3f, .06f) * (_light.intensity * .35f);
             if (Time.time < _nextSparks) return;
             _nextSparks = Time.time + .9f;

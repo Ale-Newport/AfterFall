@@ -20,10 +20,10 @@ namespace Afterfall.Presentation
             PostId = Shader.PropertyToID("_AfterfallStreetPost"), ShopId = Shader.PropertyToID("_AfterfallStreetShop");
 
         // Linear light, stronger in colour than the lamps look: the night's cold, pale grade takes much of it away again.
-        private static readonly Color Post = new Color(1f, 0.55f, 0.23f), Shop = new Color(1f, 0.74f, 0.46f);
+        private static readonly Color Post = new Color(1f, 0.53f, 0.2f), Shop = new Color(1f, 0.74f, 0.46f);
 
         /// <summary>Light of a street lamp and of one bay of a shop on the pavement before it, and how far any of it gets.</summary>
-        private const float PostLight = 0.52f, PostReach = 40f, ShopLight = 0.38f, ShopReach = 24f, StallLight = 0.2f, StallReach = 12f;
+        private const float PostLight = 0.6f, PostReach = 40f, ShopLight = 0.38f, ShopReach = 24f, StallLight = 0.2f, StallReach = 12f;
 
         /// <summary>Without real lamps (the lowest quality) the soft light has to do.</summary>
         private const float Alone = 1.5f;

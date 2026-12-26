@@ -32,7 +32,7 @@ namespace Afterfall.Presentation
         internal static readonly List<Glint> Others = new List<Glint>();
 
         // Candela by LampKind, as a mirror a street away sees them, and half the length of what shines.
-        private static readonly float[] Candela = { 26f, 11f, 4f }, Half = { 0f, 1.9f, 0f };
+        private static readonly float[] Candela = { 34f, 12f, 5f }, Half = { 0f, 1.9f, 0f };
 
         private struct Near
         {
@@ -60,7 +60,7 @@ namespace Afterfall.Presentation
 
         internal void Update(Vector3 eye, Camera view, float film, float dt)
         {
-            int level = QualitySettings.GetQualityLevel(), most = level <= 0 ? 0 : level == 1 ? 12 : level == 2 ? 24 : Most;
+            int level = QualitySettings.GetQualityLevel(), most = level <= 0 ? 0 : level == 1 ? 12 : level == 2 ? 20 : Most;
             if (film <= 0.002f || CityLights.Night <= 0f || most == 0 || !CityNight.Shown)
             {
                 if (Shown > 0) Clear();

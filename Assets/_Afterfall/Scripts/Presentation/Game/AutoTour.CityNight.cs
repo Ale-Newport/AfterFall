@@ -118,12 +118,12 @@ namespace Afterfall.Presentation
             var wall = new[] { new List<float>(4096), new List<float>(4096) };
             var gpu = new[] { new List<float>(4096), new List<float>(4096) };
             var timing = new FrameTiming[1];
-            for (int turn = 0; turn < 12; turn++)
+            for (int turn = 0; turn < 20; turn++)
             {
                 int side = turn & 1;
                 CityNight.Shown = side == 1;
                 yield return Seconds(0.4f);
-                float end = Time.realtimeSinceStartup + 0.8f;
+                float end = Time.realtimeSinceStartup + 0.6f;
                 while (Time.realtimeSinceStartup < end)
                 {
                     yield return null;
@@ -226,12 +226,6 @@ namespace Afterfall.Presentation
             Check(alley, "There is a dark alley off a lit street");
             WindowSite flat = FindFlat(gc);
             Check(flat.Valid, "There is a flat over a lit street");
-            PropPlacement park = null;
-            foreach (int cx in new[] { -1, 0, 1 })
-                foreach (int cz in new[] { -1, 0, 1 })
-                    foreach (PropPlacement p in layout.EnsureChunk(WorldLayout.ChunkOf(1360) + cx, WorldLayout.ChunkOf(6970) + cz).Props)
-                        if (p.Kind == "city_park" && p.Size.X > 24f && (park == null || Vec3.DistanceXZ(p.Position, NorthbridgeJunction.Centre) < Vec3.DistanceXZ(park.Position, NorthbridgeJunction.Centre))) park = p;
-            Check(park != null, "There is a park");
 
             foreach (string sky in new[] { "dry", "rain" })
             {
@@ -257,22 +251,18 @@ namespace Afterfall.Presentation
                 if (alley)
                 {
                     yield return NightShot(gc, "alley_" + sky, () => Aim(gc, outwards), 2f);
-                    yield return NightShot(gc, "alley_from_the_street_" + sky, () => Aim(gc, inwards), 2f);
                     Check(_bright < lit, $"An alley ({_bright:0.0}) is darker than a lit street ({lit:0.0})");
                     Check(_darkest > 0f || sky == "rain", $"but not black: its darkest tenth shows {_darkest:0.0}");
+                    yield return NightShot(gc, "alley_from_the_street_" + sky, () => Aim(gc, inwards), 2f);
                 }
                 yield return Visit(gc, layout.Ground(1465, 7069).ToUnity(), "Northbridge market");
                 var shops = new NightView("shops", new Vec3(1457f, 0f, 7064.1f), 1.8f, new Vec3(1464.5f, 0f, 7077.5f), 1.5f, 64f);
                 yield return NightShot(gc, "shops_" + sky, () => Aim(gc, shops), 2f);
                 yield return MeasureFrames($"the shops by night, {sky}", 3f);
-                if (park != null)
-                {
-                    yield return Visit(gc, layout.Ground(park.Position.X, park.Position.Z).ToUnity(), "the park");
-                    Quaternion turn = Quaternion.Euler(0f, park.Yaw, 0f);
-                    Vector3 corner = turn * new Vector3(-park.Size.X * 0.42f, 0f, -park.Size.Z * 0.42f);
-                    var green = new NightView("park", new Vec3(park.Position.X + corner.x, 0f, park.Position.Z + corner.z), 1.8f, new Vec3(park.Position.X - corner.x, 0f, park.Position.Z - corner.z), 2.4f, 61f);
-                    yield return NightShot(gc, "park_" + sky, () => Aim(gc, green), 2f);
-                }
+                // The green with the most trees between the streets has no lamps of its own.
+                yield return Visit(gc, layout.Ground(1252f, 6566f).ToUnity(), "the park");
+                var green = new NightView("park", new Vec3(1246f, 0f, 6556f), 1.8f, new Vec3(1266f, 0f, 6608f), 4f, 61f);
+                yield return NightShot(gc, "park_" + sky, () => Aim(gc, green), 2f);
                 if (flat.Valid) yield return AtFlat(gc, flat, sky);
             }
             gc.Session.Weather.Hold(WeatherKind.Storm);

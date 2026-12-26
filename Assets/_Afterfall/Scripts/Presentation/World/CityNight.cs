@@ -23,7 +23,7 @@ namespace Afterfall.Presentation
         internal static float Around { get; private set; }
 
         /// <summary>The colour of the light a city sends up (linear).</summary>
-        internal static readonly Color SkyColour = new Color(1f, 0.56f, 0.27f) * 0.06f;
+        internal static readonly Color SkyColour = new Color(1f, 0.52f, 0.21f) * 0.066f;
 
         private readonly GameController _gc;
         internal readonly StreetField Streets;
@@ -75,7 +75,7 @@ namespace Afterfall.Presentation
             float air = NightStreets.Air(_gc.Mist != null ? _gc.Mist.Thickness : 0f, weather.Rain, weather.Storm);
             // In a room the street's haze stays outside.
             float inside = RoomLighting.Shows(eye) ? 0f : 1f;
-            Shader.SetGlobalVector(AirId, Shown && CityLights.Night > 0f ? new Vector4(air, 0.0004f + (0.0045f * air + 0.0005f) * air * inside, 0f, 0f) : Vector4.zero);
+            Shader.SetGlobalVector(AirId, Shown && CityLights.Night > 0f ? new Vector4(air, Mathf.Max(0f, (0.0045f * air + 0.0016f) * air * inside - 0.0004f), 0f, 0f) : Vector4.zero);
         }
 
         /// <summary>Under the glow of a city the night's own light is a little stronger and warmer: by the glow overhead, so not outside it.</summary>

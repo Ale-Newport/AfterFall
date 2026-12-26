@@ -175,7 +175,7 @@ namespace Afterfall.Presentation
                 Exposure = look.Exposure + Adaptation;
                 _exposure?.Invoke(Exposure);
                 _contrast?.Invoke(look.Contrast);
-                float warm = Mathf.Max(Firelight * 0.8f, Lamplight * 0.42f);
+                float warm = Mathf.Max(Firelight * 0.8f, Lamplight * 0.5f);
                 Saturation = Mathf.Lerp(look.Saturation, Mathf.Max(look.Saturation, -4f), warm);
                 _saturation?.Invoke(Saturation);
                 _temperature?.Invoke(Mathf.Lerp(look.Temperature, Mathf.Max(look.Temperature, 0f), warm));

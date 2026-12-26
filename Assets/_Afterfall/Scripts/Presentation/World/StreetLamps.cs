@@ -61,7 +61,7 @@ namespace Afterfall.Presentation
         // pavement: the shop itself is lit by its room (RoomLighting). Pointing down, it stays out of the flats above.
         private static readonly (float Candela, float Range, float Angle, float Inner, float Lean)[] Fittings =
         {
-            (62f, 26f, 138f, 22f, 0.34f), (21f, 12f, 150f, 20f, 0.45f), (6.5f, 10f, 152f, 90f, 0.3f)
+            (72f, 26f, 138f, 22f, 0.34f), (21f, 12f, 150f, 20f, 0.45f), (6.5f, 10f, 152f, 90f, 0.3f)
         };
 
         private struct Pick

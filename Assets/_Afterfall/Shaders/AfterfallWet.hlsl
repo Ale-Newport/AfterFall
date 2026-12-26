@@ -179,7 +179,7 @@ void AfterfallWetGround(float3 positionWS, half3 groundNormal, half sealedness,
         if (_AfterfallMirrorCount > 0 && sealedness * wet > 0.03h)
         {
             float3 eye = normalize(_WorldSpaceCameraPos - positionWS), film = normalize(lerp(normalWS, groundNormal, 0.45h));
-            emission += (AfterfallWetStreaks(positionWS, film, eye, lerp(0.2, 0.115, wet)) + AfterfallWetSheen(positionWS, film, eye)) * (sealedness * wet);
+            emission += (AfterfallWetStreaks(positionWS, film, eye, lerp(0.18, 0.1, wet)) + AfterfallWetSheen(positionWS, film, eye)) * (sealedness * wet);
         }
 
         UNITY_BRANCH

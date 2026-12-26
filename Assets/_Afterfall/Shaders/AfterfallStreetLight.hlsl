@@ -108,7 +108,7 @@ half3 AfterfallWetSheen(float3 positionWS, float3 normalWS, float3 viewWS)
     float2 at = positionWS.xz + _AfterfallOrigin.xz, way = mirrored.xz / max(length(mirrored.xz), 1e-3);
     half3 light = AfterfallStreetAt(at + way * 5.0).rgb * 0.5h + AfterfallStreetAt(at + way * 15.0).rgb * 0.5h;
     half grazing = pow(1.0h - (half)saturate(dot(normalWS, viewWS)), 5.0h);
-    return light * ((0.03h + 0.5h * grazing) * 0.24h * AfterfallMains(positionWS));
+    return light * ((0.03h + 0.5h * grazing) * 0.28h * AfterfallMains(positionWS));
 }
 
 // ------------------------------------------------------------ thick air
