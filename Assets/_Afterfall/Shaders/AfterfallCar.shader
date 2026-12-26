@@ -63,10 +63,17 @@ Shader "Afterfall/Car"
                 output.positionWS = TransformObjectToWorld(input.positionOS);
                 output.positionOS = input.positionOS;
                 half figure = input.kind.z;
-                if (CarStuff(input.kind) == CAR_LINE) figure = half(CarLine(input, output.positionOS, output.positionWS));
+                float3 normalOS = input.normalOS.xyz;
+                int stuff = CarStuff(input.kind);
+                if (stuff == CAR_LINE) figure = half(CarLine(input, output.positionOS, output.positionWS));
+                else if (stuff == CAR_WIPER)
+                {
+                    CarWiper(input, output.positionOS, normalOS);
+                    output.positionWS = TransformObjectToWorld(output.positionOS);
+                }
                 output.positionCS = TransformWorldToHClip(output.positionWS);
-                output.normalWS = TransformObjectToWorldNormal(input.normalOS.xyz);
-                output.normalOS = half3(input.normalOS.xyz);
+                output.normalWS = TransformObjectToWorldNormal(normalOS);
+                output.normalOS = half3(normalOS);
                 output.color = input.color;
                 output.more = half4(half(input.normalOS.w), figure, input.kind.w, half(ComputeFogFactor(output.positionCS.z)));
                 output.kind = input.kind.xy;
@@ -104,6 +111,13 @@ Shader "Afterfall/Car"
                     s.stuff = s.rust > 0.5h ? CAR_ENAMEL : CAR_PAINT;
                     s.colour = s.rust > 0.5h ? half3(0.8h, 0.8h, 0.8h) : half3(1.0h, 1.0h, 1.0h);
                     s.rust = 0.3h;
+                }
+
+                else if (stuff == CAR_WIPER)
+                {
+                    s.stuff = CAR_PLASTIC;
+                    s.colour = half3(0.022h, 0.022h, 0.024h);
+                    s.rust = 0.1h;
                 }
 
                 CarSkin k;
@@ -204,8 +218,11 @@ Shader "Afterfall/Car"
 
             float4 DepthVertex(CarAttributes input) : SV_POSITION
             {
-                float3 positionOS = input.positionOS, positionWS = TransformObjectToWorld(positionOS);
-                if (CarStuff(input.kind) == CAR_LINE) CarLine(input, positionOS, positionWS);
+                float3 positionOS = input.positionOS, normalOS = input.normalOS.xyz;
+                int stuff = CarStuff(input.kind);
+                if (stuff == CAR_WIPER) CarWiper(input, positionOS, normalOS);
+                float3 positionWS = TransformObjectToWorld(positionOS);
+                if (stuff == CAR_LINE) CarLine(input, positionOS, positionWS);
                 return TransformWorldToHClip(positionWS);
             }
 

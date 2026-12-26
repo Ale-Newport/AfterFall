@@ -13,6 +13,7 @@ float4 _BaseColor;
 CBUFFER_END
 
 float4 _AfterfallCarPaints[64]; // linear colour; w: how much metal is in it
+float _AfterfallWipers;         // how far wipers swing now: 0 at rest .. 1 in the rain (WetStreets.cs)
 
 #define CAR_PAINT 0
 #define CAR_ENAMEL 1
@@ -31,6 +32,7 @@ float4 _AfterfallCarPaints[64]; // linear colour; w: how much metal is in it
 #define CAR_ALLOY 14
 #define CAR_GLASS 15
 #define CAR_LINE 16
+#define CAR_WIPER 17
 
 #define CAR_BAR_LEFT 10
 #define CAR_BAR_RIGHT 11
@@ -139,6 +141,51 @@ float CarLine(CarAttributes input, inout float3 positionOS, inout float3 positio
     // Before the panels, which are a little rounder than a ribbon.
     positionWS += way * wide + see * (0.003 + 0.3 * pixel);
     return gap / wide;
+}
+
+// Wipers (CarWipers.cs knows the same figures): how far they swing, where a blade begins and ends, its slant at rest, and how
+// many swings a second they make.
+#define CAR_SWEEP 1.36
+#define CAR_BLADE float2(0.11, 0.54)
+#define CAR_SLANT 0.07
+#define CAR_WIPES 0.72
+
+// Every vehicle at its own beat.
+float CarWipe() { return _Time.y * CAR_WIPES + CarSeed().x; }
+bool CarWiping() { return _AfterfallWipers > 0.0 && CarIs(CAR_LAMPS); }
+
+// Swings a corner of a wiper about its foot, which it carries as its colour, along the leaning and bowed pane (CarWipers.Swung).
+void CarWiper(CarAttributes input, inout float3 positionOS, inout float3 normalOS)
+{
+    if (!CarWiping()) return;
+    float angle = CAR_SWEEP * _AfterfallWipers * (0.5 - 0.5 * cos(TWO_PI * frac(CarWipe()))), s, c;
+    sincos(angle, s, c);
+    float rise = input.kind.z, bow = abs(input.normalOS.w) * 0.4;
+    float3 foot = float3(input.color.rgb) * float3(2.0, 1.0, 2.5) + float3(-1.0, 0.5, 0.0), d = positionOS - foot;
+    float3 up = float3(0.0, rise, -sqrt(1.0 - rise * rise)), off = float3(0.0, -up.z, up.y);
+    float u = dot(d, up), aside = d.x * c - u * s, x0 = foot.x + d.x, x1 = foot.x + aside;
+    positionOS = foot + float3(aside, 0.0, 0.0) + up * (d.x * s + u * c) + off * (dot(d, off) - bow * (x1 * x1 - x0 * x0));
+    float n = dot(normalOS, up);
+    normalOS = float3(normalOS.x * c - n * s, 0.0, 0.0) + up * (normalOS.x * s + n * c) + off * dot(normalOS, off);
+}
+
+// How long ago a blade passed a spot of the pane, which lies so far aside of its middle and at such a height, in swings; -1 where
+// none passes. told: the feet and their height; swing: a number of the swing, for the drops to fall elsewhere each time.
+float CarWiped(float2 at, float3 told, float rise, out float swing)
+{
+    float up = (at.y - told.z - 0.5) / max(0.1, rise), best = -1.0, wipe = CarWipe(), now = frac(wipe);
+    swing = 0.0;
+    for (int i = 0; i < 2; i++)
+    {
+        float aside = at.x - (told[i] * 2.0 - 1.0), r = length(float2(aside, up)), turn = (atan2(up, aside) - CAR_SLANT) / CAR_SWEEP;
+        if (r < CAR_BLADE.x || r > CAR_BLADE.y || turn < 0.0 || turn > 1.0) continue;
+        // It passes twice in each swing, going up and coming down.
+        float first = acos(clamp(1.0 - 2.0 * turn, -1.0, 1.0)) / TWO_PI, since = now < first ? now + first : now < 1.0 - first ? now - first : now - 1.0 + first;
+        if (best >= 0.0 && since >= best) continue;
+        best = since;
+        swing = floor(wipe) * 2.0 + (now < first ? 0.0 : now < 1.0 - first ? 1.0 : 2.0);
+    }
+    return best;
 }
 
 #define CAR_NOWHERE float4(2.0, 2.0, 2.0, 1.0)

@@ -39,7 +39,9 @@ namespace Afterfall.Presentation.Art
         /// A shut line for where its gap is finer than a pixel: a ribbon without width along the gap, which the shader draws one pixel
         /// wide and so much the fainter. Its colour is the way across it, its figure half the width of the gap (<see cref="CarForge.Widest"/>).
         /// </summary>
-        Line = 16
+        Line = 16,
+        /// <summary>A windscreen wiper, which the shader swings about its foot in the rain (<see cref="CarWipers"/>).</summary>
+        Wiper = 17
     }
 
     /// <summary>The lamp that lights a cover or a bowl. AfterfallCar.shader knows the same numbers.</summary>

@@ -177,21 +177,20 @@ namespace Afterfall.Presentation.Art
 
         private void Wipers()
         {
-            CarPlan p = _plan;
+            CarWipers w = _wipers;
+            if (w == null) return;
             // Blades rest just above the foot of the screen, their arms on the cowl.
-            foreach (float x in p.WiperFeet)
+            foreach (Vector3 foot in w.Feet)
             {
-                Vector3 On(float qx, float t)
-                {
-                    float z0 = p.ScreenAt(qx), z1 = p.Upper.Top.Front + (p.Upper.Top.FrontSide - p.Upper.Top.Front) * qx * qx / 0.3f, y0 = p.Deck(qx, z0);
-                    Vector3 q = Vector3.Lerp(V(qx, y0, z0), V(qx, p.RoofLine.At(z1), z1), t);
-                    return q + Vector3.Normalize(V(0f, 0.75f, 0.6f)) * (0.026f + 0.02f * t);
-                }
-                var foot = V(x, p.Deck(x, p.ScreenAt(x) + 0.02f) + 0.01f, p.ScreenAt(x) + 0.02f);
-                Vector3 a = On(x + 0.12f, 0.05f), b = On(x + 0.6f, 0.1f), m = Vector3.Lerp(a, b, 0.5f);
-                _model.Body.Mesh.Add(Lathe(new[] { V(0f, 0.02f), V(0.012f, 0.018f), V(0.014f, 0f) }, 8).Moved(Matrix4x4.CreateRotationZ(MathF.PI * 0.5f) * Matrix4x4.CreateTranslation(foot)).Dress(CarPlans.Black));
-                _model.Body.Mesh.Add(Tube(new[] { foot + V(0f, 0.012f, 0f), Vector3.Lerp(foot, m, 0.4f) + V(0f, 0.018f, 0.006f), m }, 0.005f, 5).Dress(CarPlans.Black));
-                _model.Body.Mesh.Add(Rod(a, b, 0.0055f, 5).Dress(CarPlans.Black));
+                Vector3 On(float along, float off) => w.At(foot, along, along * CarWipers.Slant, off);
+                var blade = new Vector3[Near ? 5 : 3];
+                for (int i = 0; i < blade.Length; i++) blade[i] = On(CarWipers.Inner + (CarWipers.Outer - CarWipers.Inner) * i / (blade.Length - 1f), 0.016f);
+                float half = (CarWipers.Inner + CarWipers.Outer) * 0.5f;
+                var arm = new[] { On(0f, 0.03f), On(half * 0.35f, 0.04f), On(half * 0.75f, 0.034f), On(half, 0.016f) };
+                Func<CarVertex, CarVertex> dress = w.Dress(foot);
+                _model.Body.Mesh.Add(Lathe(new[] { V(0f, 0.02f), V(0.03f, 0.018f), V(0.034f, 0f) }, 6).Moved(Matrix4x4.CreateRotationZ(MathF.PI * 0.5f) * Matrix4x4.CreateTranslation(foot)).Dress(CarPlans.Black));
+                _model.Body.Mesh.Add(Tube(arm, 0.005f, 4).Each(dress));
+                _model.Body.Mesh.Add(Tube(blade, 0.0055f, 4).Each(dress));
             }
         }
 

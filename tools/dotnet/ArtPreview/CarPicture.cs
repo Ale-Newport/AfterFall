@@ -268,6 +268,11 @@ internal sealed class CarPicture
                 gloss = 1f - v.K.W;
                 mirror = 0.045f * gloss;
                 break;
+            case CarStuff.Wiper:
+                c = new Vector3(0.022f);
+                mirror = 0.02f;
+                gloss = 0.25f;
+                break;
             case CarStuff.Enamel:
                 gloss = 1f;
                 mirror = 0.045f;

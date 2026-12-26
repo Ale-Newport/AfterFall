@@ -468,7 +468,10 @@ namespace Afterfall.Presentation
                 yield return Until(() => gc.Session.WeatherNow.Rain > 0.9f, 60f);
                 gc.Wet.Settle();
                 yield return Seconds(2f);
+                // The wipers at two places of their swing.
                 yield return Capture("cars_wheel_sedan_7_rain");
+                yield return Seconds(0.45f);
+                yield return Capture("cars_wheel_sedan_7_rain_wiped");
                 gc.Session.Weather.Hold(WeatherKind.Clear);
                 SkipTo(gc, 11.0);
                 yield return Until(() => gc.Session.WeatherNow.Rain < 0.05f, 60f);

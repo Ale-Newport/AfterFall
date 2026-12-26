@@ -125,7 +125,7 @@ namespace Afterfall.Presentation.Art
         public bool Aerial = true;
         public float ExhaustX = -0.5f, PlateFrontY = 0.42f, PlateBackY = 0.77f, PlateBackX;
         public bool PlateBackOnBumper;
-        public float[] WiperFeet = { -0.62f, -0.02f };
+        public float[] WiperFeet = { -0.56f, 0.02f };
 
         /// <summary>Shut lines of what stays shut: a van's sliding door, a hatch in a box (z, y).</summary>
         public Vector2[][] Seams = Array.Empty<Vector2[]>();

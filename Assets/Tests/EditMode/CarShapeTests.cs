@@ -80,7 +80,7 @@ namespace Afterfall.Tests.EditMode
                     foreach (CarVertex v in part.Mesh.Vertices)
                     {
                         Assert.IsTrue(!float.IsNaN(v.P.X + v.P.Y + v.P.Z) && Math.Abs(v.N.Length() - 1f) < 0.02f, $"{part.Name}, level {level}: {v.P}, {v.N}");
-                        Assert.IsTrue(v.C.X >= 0f && v.C.X <= 1f && v.C.W >= 0f && v.C.W <= 1f && v.K.X >= 0f && v.K.X <= (float)CarStuff.Line && v.K.Y >= 0f && v.K.Y <= 15f && Math.Abs(v.K.Z) <= 1f && v.K.W >= 0f && v.K.W <= 1f, part.Name + " is dressed");
+                        Assert.IsTrue(v.C.X >= 0f && v.C.X <= 1f && v.C.W >= 0f && v.C.W <= 1f && v.K.X >= 0f && v.K.X <= (float)CarStuff.Wiper && v.K.Y >= 0f && v.K.Y <= 15f && Math.Abs(v.K.Z) <= 1f && v.K.W >= 0f && v.K.W <= 1f, part.Name + " is dressed");
                     }
                     List<int> solid = part.Mesh.Solid;
                     for (int t = 0; t < solid.Count; t += 3)
@@ -493,6 +493,7 @@ namespace Afterfall.Tests.EditMode
                 for (int t = 0; t < body.Solid.Count; t += 3)
                 {
                     CarVertex a = body.Vertices[body.Solid[t]];
+                    if ((CarStuff)(int)a.K.X == CarStuff.Wiper) continue;
                     Assert.IsFalse(Crosses(f.Eye, to, a.P, body.Vertices[body.Solid[t + 1]].P, body.Vertices[body.Solid[t + 2]].P), $"{(CarStuff)(int)a.K.X} at {a.P} stands in the view {up} degrees up and {aside} aside");
                 }
             }
@@ -500,6 +501,34 @@ namespace Afterfall.Tests.EditMode
             Vector3[] dials = body.Vertices.Where(v => (CarStuff)(int)v.K.X == CarStuff.Dial && MathF.Abs(v.P.X - f.Eye.X) < 0.2f).Select(v => v.P).ToArray();
             Assert.Greater(dials.Length, 100);
             Assert.IsTrue(dials.All(p => Height(f.Eye, p) is < -10f and > -33f), $"the dials are seen {dials.Min(p => Height(f.Eye, p)):0} to {dials.Max(p => Height(f.Eye, p)):0} degrees down");
+        }
+
+        /// <summary>Swung as the shader swings them, the blades stay on the pane, clear of its glass, and wipe it before the driver's eyes.</summary>
+        [Test]
+        public void Wipers_SweepThePane([ValueSource(nameof(Bodies))] string visual)
+        {
+            if (visual == "atv") return;
+            CarModel m = Car(visual);
+            CarMesh body = m.Body.Mesh;
+            CarVertex[] wipers = body.Vertices.Where(v => (CarStuff)(int)v.K.X == CarStuff.Wiper).ToArray();
+            Assert.Greater(wipers.Length, 60);
+            var panes = new List<(CarVertex A, Vector3 B, Vector3 C)>();
+            for (int t = 0; t < body.Glass.Count; t += 3)
+                if ((CarLight)(int)body.Vertices[body.Glass[t]].K.Y == CarLight.Screen) panes.Add((body.Vertices[body.Glass[t]], body.Vertices[body.Glass[t + 1]].P, body.Vertices[body.Glass[t + 2]].P));
+            for (int step = 1; step <= 8; step++)
+                foreach (CarVertex v in wipers)
+                {
+                    Vector3 at = CarWipers.Swung(v, CarWipers.Sweep * step / 8f), off = new Vector3(0f, MathF.Sqrt(1f - v.K.W * v.K.W), v.K.W);
+                    Assert.IsTrue(panes.Any(p => Crosses(at, at - off * 0.056f, p.A.P, p.B, p.C)), $"{step}: {at} is not on the pane");
+                }
+            Assert.IsTrue(wipers.All(v => (CarWipers.Swung(v, 0f) - v.P).Length() < 1e-3f), "at rest a wiper lies as it was made");
+            foreach ((float up, float aside) in new[] { (0f, 0f), (-5f, 0f), (3f, 0f), (0f, 8f), (-3f, -4f) })
+            {
+                Vector3 eye = m.Figures.Eye, to = eye + new Vector3(MathF.Sin(aside * MathF.PI / 180f), MathF.Tan(up * MathF.PI / 180f), MathF.Cos(aside * MathF.PI / 180f)) * 2f;
+                (CarVertex A, Vector3 B, Vector3 C) = panes.First(p => Crosses(eye, to, p.A.P, p.B, p.C));
+                Vector3 n = Vector3.Cross(B - A.P, C - A.P);
+                Assert.IsTrue(CarWipers.Wiped(A, eye + (to - eye) * (Vector3.Dot(A.P - eye, n) / Vector3.Dot(to - eye, n))), $"unwiped {up} degrees up and {aside} aside");
+            }
         }
 
         /// <summary>However close under a pane something lies, no rain falls on it: a wet, shining seal would glare at the driver.</summary>

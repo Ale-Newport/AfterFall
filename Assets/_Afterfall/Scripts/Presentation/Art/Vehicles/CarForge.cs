@@ -17,6 +17,7 @@ namespace Afterfall.Presentation.Art
         private readonly CarPlan _plan;
         private readonly int _level;
         private readonly CarModel _model;
+        private CarWipers _wipers;
 
         /// <summary>The left halves of the outer skin, from which the pieces are cut.</summary>
         private Skin _lower, _upper, _box;

@@ -50,7 +50,7 @@ Shader "Afterfall/Car Glass"
                 float3 positionOS : TEXCOORD2;
                 half3 normalOS : TEXCOORD3;
                 half4 color : TEXCOORD4;
-                half2 more : TEXCOORD5; // bare, fog
+                half3 more : TEXCOORD5; // bare, fog, figure
                 nointerpolation half2 kind : TEXCOORD6;
             };
 
@@ -65,7 +65,7 @@ Shader "Afterfall/Car Glass"
                 output.positionOS = input.positionOS;
                 output.normalOS = half3(input.normalOS.xyz);
                 output.color = input.color;
-                output.more = half2(input.kind.w, half(ComputeFogFactor(output.positionCS.z)));
+                output.more = half3(input.kind.w, half(ComputeFogFactor(output.positionCS.z)), input.kind.z);
                 output.kind = input.kind.xy;
                 return output;
             }
@@ -110,10 +110,21 @@ Shader "Afterfall/Car Glass"
                 float grain = max(length(ddx(at)), length(ddy(at)));
                 float away = length(_WorldSpaceCameraPos - input.positionWS);
                 half close = half(saturate(2.0 - grain * 450.0));
-                half3 tint = input.color.rgb * input.color.rgb;
+                bool screen = light == CAR_SCREEN;
+                half3 tint = screen ? half3(0.42h, 0.5h, 0.47h) : input.color.rgb * input.color.rgb;
                 float2 plane;
                 half3 right, up;
                 CarPlane(at, normalOS, plane, right, up);
+                float wiped = -1.0, swing = 0.0;
+                if (screen)
+                {
+                    // However flat it lies, drops run down it; and it knows where its wipers pass (CarWipers.Tell).
+                    half rise = max(input.more.z, 0.2h);
+                    up = half3(0.0h, rise, -sqrt(1.0h - rise * rise));
+                    right = half3(1.0h, 0.0h, 0.0h);
+                    plane = float2(at.x, at.y / rise);
+                    wiped = CarWiped(at.xy, input.color.rgb, rise, swing);
+                }
                 half3 bent = normalOS;
                 half white = 0.0h, cover = 0.0h;
                 bool lamp = light > 0 && light <= 9;
@@ -129,7 +140,7 @@ Shader "Afterfall/Car Glass"
                     // Flutes in the glass of a headlamp.
                     bent = normalize(bent + right * half(sin(at.x * 520.0) * 0.22 * saturate(1.4 - grain * 330.0)));
                 }
-                else if (light == CAR_SCREEN && CarScreen() > 0u)
+                else if (screen && CarScreen() > 0u)
                 {
                     float3 seed = CarSeed();
                     float2 middle = float2(0.12 + 0.045 * (seed.x - 50.0) / 7.31, 1.12);
@@ -149,16 +160,21 @@ Shader "Afterfall/Car Glass"
                 // Dust and the splashes of the road, thicker towards the edges a wiper never reaches.
                 half dirt = CarDirt();
                 half film = dirt * (0.09h + 0.3h * half(CarNoise(at * 5.0 + CarSeed())) * half(CarNoise(at * 23.0))) * lerp(1.0h, 0.4h, half(_AfterfallWet));
-                film = saturate(film + input.more.x * 0.2h);
+                film = saturate(film * (wiped < 0.0 ? 1.0h : 0.3h) + input.more.x * 0.2h);
 
                 half wet = 0.0h;
+                half3 lens = half3(0.0h, 0.0h, 0.0h);
                 UNITY_BRANCH
                 if (_AfterfallWet > 0.002 && grain < 0.005)
                 {
                     wet = half(_AfterfallWet) * AfterfallExposure(input.positionWS + face * 0.12);
+                    // Behind a blade the pane is clear, and fills again until the next one passes: with other drops each time.
+                    bool cleared = wiped >= 0.0 && CarWiping();
+                    if (cleared) wet *= half(saturate(wiped * 0.6) * _AfterfallWipers) + 1.0h - half(_AfterfallWipers);
                     half2 bend;
-                    cover = CarBeads(plane, saturate(1.0h - abs(normalOS.y) * 0.5h), wet, bend) * close;
+                    cover = CarBeads(plane + (cleared ? frac(swing * 0.173) * 64.0 : 0.0), saturate(1.0h - abs(normalOS.y) * 0.5h), wet, bend) * close;
                     bent = normalize(bent + (right * bend.x + up * bend.y) * cover);
+                    lens = right * bend.x + up * bend.y;
                 }
 
                 half3 normalWS = half3(NormalizeNormalPerPixel(TransformObjectToWorldNormal(bent))) * side;
@@ -202,12 +218,32 @@ Shader "Afterfall/Car Glass"
                 LIGHT_LOOP_END
             #endif
                 half through = dot(tint, half3(0.3h, 0.5h, 0.2h));
+                // From within, a drop is a small lens: it shows the road and the sky upside down, and catches the lamps ahead.
+                bool within = side < 0.0h && cover > 0.0h;
+                half3 through_ = half3(0.0h, 0.0h, 1.0h), drop = half3(0.0h, 0.0h, 0.0h);
+                if (within)
+                {
+                    through_ = normalize(-inputData.viewDirectionWS - half3(TransformObjectToWorldDir(lens, false)) * 1.5h);
+                    drop = SampleSH(through_) * 0.85h + sun.color * (pow(saturate(dot(through_, sun.direction)), 24.0h) * 0.5h);
+                #if defined(_ADDITIONAL_LIGHTS)
+                    uint lamps = GetAdditionalLightsCount();
+                    LIGHT_LOOP_BEGIN(lamps)
+                        Light other = GetAdditionalLight(lightIndex, inputData, mask, shade);
+                        drop += other.color * (other.distanceAttenuation * pow(saturate(dot(through_, other.direction)), 40.0h));
+                    LIGHT_LOOP_END
+                #endif
+                }
                 // The eye behind the pane is used to its tint.
                 if (side < 0.0h) through = sqrt(through);
                 half3 colour = seen * (mirrors * outside) + shine;
                 half alpha = 1.0h - through * (1.0h - mirrors * outside);
                 // The tint of the glass itself, where light falls through it.
                 colour += tint * lay * (0.035h * open);
+                if (within)
+                {
+                    colour = lerp(colour, drop, cover * 0.62h);
+                    alpha = lerp(alpha, 1.0h, cover * 0.62h);
+                }
                 half on = saturate(white + film);
                 half3 stuff = lerp(half3(0.17h, 0.145h, 0.11h), half3(0.5h, 0.54h, 0.54h), white / max(0.001h, white + film));
                 colour = lerp(colour, stuff * lay, on);

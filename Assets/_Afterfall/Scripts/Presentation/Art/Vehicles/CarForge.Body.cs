@@ -267,7 +267,13 @@ namespace Afterfall.Presentation.Art
             Give((Near ? CarSheet.Band(rim, new[] { V(-seal * 0.9f, -0.006f), V(-seal * 0.9f, 0.002f), V(-seal * 0.25f, 0.0035f), V(0.002f, 0.0003f) }) : CarSheet.Band(rim, new[] { V(-seal, 0.001f), V(0f, 0.001f) })).Dress(CarPlans.Rubber));
             // Within, a narrower lip on the lining. No rain gets there, however close under the pane it lies.
             if (Near) Give(CarSheet.Band(rim, new[] { V(0.004f, -0.031f), V(-0.009f, -0.034f), V(-0.011f, -0.005f) }).Dress(CarPlans.Rubber).Each(Sheltered));
-            Give(pane.Raised(-0.004f).Dress(clear), clear.Stuff == CarStuff.Glass);
+            CarSheet glass = pane.Raised(-0.004f).Dress(clear);
+            if (region == _plan.Windscreen)
+            {
+                _wipers = new CarWipers(_plan.WiperFeet, glass.Vertices);
+                glass = glass.Each(_wipers.Tell);
+            }
+            Give(glass, clear.Stuff == CarStuff.Glass);
         }
 
         private static CarVertex Sheltered(CarVertex v)
