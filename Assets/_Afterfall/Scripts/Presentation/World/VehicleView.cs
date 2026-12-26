@@ -23,9 +23,7 @@ namespace Afterfall.Presentation
         private GameController _gc;
         private Rigidbody _rb;
         private readonly WheelCollider[] _wheels = new WheelCollider[4];
-        private readonly Transform[] _wheelVisuals = new Transform[4];
-        private Transform[] _doors = new Transform[0];
-        private float[] _doorSides = new float[0];
+        private Bodywork _body;
         private float[] _doorAngles = new float[0];
         private NavMeshObstacle _obstacle;
         private Vector3 _lastPos;
@@ -33,14 +31,13 @@ namespace Afterfall.Presentation
         private float _doorHold;
         private float[] _doorLatch = new float[0];
         private Collider[] _colliders;
-        private Transform _hood, _lid, _gate, _glove;
-        private float _hoodAngle, _lidAngle, _gateAngle, _gloveAngle;
-        private float[] _doorSpanFront = new float[0], _doorSpanBack = new float[0];
-        private Vector3 _wheelLeft, _wheelRight;
         private bool _settled, _waitingForTerrain;
         private Vector3 _waitingOffset;
 
         public VehicleDefinition Def { get; private set; }
+
+        /// <summary>Where things are on its model: seat, handles, lamps, hooks.</summary>
+        public Art.CarFigures Figures => _body.Kit.Figures;
         public Transform Seat { get; private set; }
 
         /// <summary>Throttle (−1 reverse … 1), steering (−1 … 1) and handbrake from the driver this frame.</summary>
@@ -66,81 +63,48 @@ namespace Afterfall.Presentation
             return view;
         }
 
-        // Vehicles move, so their texture is mapped in the vehicle's own space: mapped in world space (as
-        // the static world is) the paint's weathering slid over the body as it drove, like the ground showing through.
-        private static Material PaintMat => MaterialLibrary.Surface(Art.Surface.PaintedMetal, new Color(0.82f, 0.82f, 0.82f), 0.6f, 0.1f, objectSpace: true);
-        private static Material TrimMat => MaterialLibrary.Surface(Art.Surface.Metal, new Color(0.6f, 0.6f, 0.6f), 0.4f, 0.6f, objectSpace: true);
-        private static Material GlassMat => MaterialLibrary.Surface(Art.Surface.Glass, new Color(0.14f, 0.17f, 0.19f), 0.92f, objectSpace: true);
-        private static Material RubberMat => MaterialLibrary.Surface(Art.Surface.Rubber, new Color(0.14f, 0.13f, 0.13f), objectSpace: true);
+        /// <summary>How far above its middle at rest a wheel's spring is fixed, so that the vehicle stands as it was modelled (m).</summary>
+        private const float SpringAbove = SpringTravel * (1f - SpringRest), SpringTravel = 0.24f, SpringRest = 0.45f;
+
+        /// <summary>A wheel further than this from its place on the model has the wheels drawn by themselves (m).</summary>
+        private const float WheelOff = 0.02f;
 
         private void Build(VehicleState v)
         {
-            Color paint = new Color(0.4f, 0.4f, 0.42f);
-            if (Def.Paints != null && Def.Paints.Length > 0) ColorUtility.TryParseHtmlString(Def.Paints[Mathf.Abs(v.Paint) % Def.Paints.Length], out paint);
-            VehicleMeshes m = MeshFactory.Vehicle(Def.Visual, paint, Def.WheelRadius);
-            var model = new GameObject("Model").transform;
-            model.SetParent(transform, false);
-            _model = model;
-            Shapes.Mesh(model, "Body", m.Body[0], PaintMat, Vector3.zero);
-            Shapes.Mesh(model, "Trim", m.Body[1], TrimMat, Vector3.zero);
-            Shapes.Mesh(model, "Glass", m.Body[2], GlassMat, Vector3.zero);
-            Shapes.Mesh(model, "Interior", m.Body[3], RubberMat, Vector3.zero);
-
-            _doors = new Transform[m.Doors.Count];
-            _doorSides = new float[m.Doors.Count];
-            _doorAngles = new float[m.Doors.Count];
-            _doorLatch = new float[m.Doors.Count];
-            for (int i = 0; i < m.Doors.Count; i++)
+            VehicleKit.Kit kit = VehicleKit.Of(Def.Visual);
+            var model = new GameObject("Model") { layer = Layers.Vehicle };
+            model.transform.SetParent(transform, false);
+            _body = new Bodywork(model.transform, kit, "Whole");
+            Art.CarFigures figures = kit.Figures;
+            _doorAngles = new float[_body.Doors.Length];
+            _doorLatch = new float[_body.Doors.Length];
+            for (int i = 0; i < _body.Doors.Length; i++)
             {
-                DoorMesh d = m.Doors[i];
-                var door = new GameObject("Door" + i).transform;
-                door.SetParent(model, false);
-                door.localPosition = d.Hinge;
-                Shapes.Mesh(door, "Panel", d.Paint, PaintMat, Vector3.zero);
-                if (d.Glass != null && d.Glass.vertexCount > 0) Shapes.Mesh(door, "Window", d.Glass, GlassMat, Vector3.zero);
+                Art.CarDoor d = figures.Doors[i];
                 var col = new GameObject("DoorCollider");
-                col.transform.SetParent(door, false);
-                col.layer = Layers.Vehicle;
+                col.transform.SetParent(_body.Doors[i].Pivot, false);
                 var box = col.AddComponent<BoxCollider>();
-                float len = d.Paint.bounds.size.z;
-                box.center = new Vector3(0f, 0.1f, -len * 0.5f);
-                box.size = new Vector3(0.08f, 0.8f, len * 0.9f);
-                _doors[i] = door;
-                _doorSides[i] = d.Side;
+                float length = d.Front - d.Back;
+                box.center = new Vector3(d.Side * -0.03f, (d.Low + d.Belt) * 0.5f, -length * 0.5f);
+                box.size = new Vector3(0.08f, d.Belt - d.Low, length * 0.92f);
             }
-            _doorSpanFront = new float[m.Doors.Count];
-            _doorSpanBack = new float[m.Doors.Count];
-            for (int i = 0; i < m.Doors.Count; i++)
-            {
-                _doorSpanFront[i] = m.Doors[i].Hinge.z;
-                _doorSpanBack[i] = m.Doors[i].Hinge.z - m.Doors[i].Paint.bounds.size.z;
-            }
-            _hood = Panel(model, "Hood", m.Hood, m.HoodHinge, PaintMat);
-            _lid = Panel(model, "TrunkLid", m.Lid, m.LidHinge, PaintMat);
-            _gate = Panel(model, "Tailgate", m.Tailgate, m.TailgateHinge, PaintMat);
-            _glove = Panel(model, "GloveboxLid", m.Glovebox, m.GloveboxHinge, RubberMat);
-            _wheelLeft = m.WheelLeft;
-            _wheelRight = m.WheelRight;
-            MeasureMounts(m);
 
             _rb = gameObject.AddComponent<Rigidbody>();
-            float[] zs = { Def.WheelFrontZ, Def.WheelFrontZ, Def.WheelRearZ, Def.WheelRearZ };
-            float[] xs = { -Def.WheelHalfTrack, Def.WheelHalfTrack, -Def.WheelHalfTrack, Def.WheelHalfTrack };
             for (int i = 0; i < 4; i++)
             {
                 var wgo = new GameObject("WheelCollider" + i);
                 wgo.transform.SetParent(transform, false);
-                wgo.transform.localPosition = new Vector3(xs[i], Def.WheelRadius + 0.18f, zs[i]);
+                wgo.transform.localPosition = figures.Wheels[i].Local() + Vector3.up * SpringAbove;
                 wgo.layer = Layers.Vehicle;
                 WheelCollider w = wgo.AddComponent<WheelCollider>();
                 w.radius = Def.WheelRadius;
                 w.mass = Def.Mass * 0.015f;
-                w.suspensionDistance = 0.24f;
+                w.suspensionDistance = SpringTravel;
                 w.forceAppPointDistance = 0.1f;
                 JointSpring spring = w.suspensionSpring;
                 spring.spring = Def.Mass * 26f;
                 spring.damper = Def.Mass * 2.6f;
-                spring.targetPosition = 0.45f;
+                spring.targetPosition = SpringRest;
                 w.suspensionSpring = spring;
                 WheelFrictionCurve f = w.forwardFriction;
                 f.stiffness = 1.6f;
@@ -149,26 +113,21 @@ namespace Afterfall.Presentation
                 s.stiffness = 2.1f;
                 w.sidewaysFriction = s;
                 _wheels[i] = w;
-                var vis = new GameObject("Wheel" + i).transform;
-                vis.SetParent(model, false);
-                vis.localPosition = wgo.transform.localPosition;
-                Shapes.Mesh(vis, "Tyre", m.WheelRubber, RubberMat, Vector3.zero);
-                Shapes.Mesh(vis, "Rim", m.WheelRim, TrimMat, Vector3.zero);
-                _wheelVisuals[i] = vis;
             }
 
-            // Body colliders: the lower body and the cabin (a quad bike is one low box).
-            if (Def.Category == VehicleCategory.Atv)
-                Box("Body", new Vector3(0f, 0.62f, 0f), new Vector3(Def.SizeX * 0.9f, 0.5f, Def.SizeZ * 0.9f));
-            else
+            // The body is solid as it is shaped: a few convex hulls round the lower body, the cabin and a box.
+            foreach (Mesh solid in kit.Solids)
             {
-                Box("Body", new Vector3(0f, 0.68f, 0f), new Vector3(Def.SizeX, 0.62f, Def.SizeZ * 0.95f));
-                Box("Cabin", new Vector3(0f, 1.18f, Def.Category == VehicleCategory.Pickup ? 0.15f : -0.2f), new Vector3(Def.SizeX * 0.86f, 0.5f, Def.Category == VehicleCategory.Pickup ? 1.5f : 2.2f));
+                var go = new GameObject(solid.name);
+                go.transform.SetParent(transform, false);
+                var hull = go.AddComponent<MeshCollider>();
+                hull.convex = true;
+                hull.sharedMesh = solid;
             }
 
             Seat = new GameObject("Seat").transform;
             Seat.SetParent(transform, false);
-            Seat.localPosition = m.Seat;
+            Seat.localPosition = figures.Seat.Local();
 
             _rb.mass = Def.Mass;
             _rb.linearDamping = 0.05f;
@@ -183,43 +142,10 @@ namespace Afterfall.Presentation
             _obstacle.carving = true;
             _obstacle.carveOnlyStationary = true;
 
-            // The door hitboxes are children of the model. Select the renderers only,
-            // keeping all contacts, wheel physics, lights and tow connections live.
-            if (Def.Category != VehicleCategory.Atv && _gc.Session.World.Settings.HasHillside())
-            {
-                var near = model.GetComponentsInChildren<MeshRenderer>(true);
-                Mesh hull = MeshFactory.DistantCar(m, Def.Category == VehicleCategory.Pickup, paint,
-                    Def.WheelRadius, Def.WheelHalfTrack, Def.WheelFrontZ, Def.WheelRearZ);
-                var far = Shapes.Mesh(transform, "Distant body", hull, PaintMat, Vector3.zero, null, false);
-                var lod = gameObject.AddComponent<LODGroup>();
-                lod.SetLODs(new[] { new LOD(.058f, near), new LOD(0, new Renderer[] { far.GetComponent<Renderer>() }) });
-                lod.localReferencePoint = hull.bounds.center;
-                lod.size = Def.SizeZ;
-            }
-
             _colliders = GetComponentsInChildren<Collider>(true);
             Shapes.SetLayerRecursive(gameObject, Layers.Vehicle);
             _lastPos = transform.position;
             SetActivePhysics(false);
-        }
-
-        /// <summary>A hinged panel (hood, trunk lid, tailgate, glovebox lid) on a pivot at its hinge; null when the model has none.</summary>
-        private static Transform Panel(Transform model, string name, Mesh mesh, Vector3 hinge, Material mat)
-        {
-            if (mesh == null || mesh.vertexCount == 0) return null;
-            var pivot = new GameObject(name).transform;
-            pivot.SetParent(model, false);
-            pivot.localPosition = hinge;
-            Shapes.Mesh(pivot, "Panel", mesh, mat, Vector3.zero);
-            return pivot;
-        }
-
-        private void Box(string name, Vector3 center, Vector3 size)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(transform, false);
-            go.transform.localPosition = center;
-            go.AddComponent<BoxCollider>().size = size;
         }
 
         /// <summary>Near the survivor (or driven) the body is simulated; far away it is kinematic and still.</summary>
@@ -266,10 +192,12 @@ namespace Afterfall.Presentation
             UpdateLightsAndEngine(v, dt);
             UpdateFitted(v, dt);
             UpdateDamage(v);
+            _body.Tick(Vector3.Distance(_gc.CameraRig.Camera.transform.position, transform.position));
+            _body.Bits = _ownBits | _lampBits | _barBits;
 
             // Doors: the driver's door swings open while someone gets in or out, others follow the saved state.
             _doorHold -= dt;
-            for (int i = 0; i < _doors.Length; i++)
+            for (int i = 0; i < _body.Doors.Length; i++)
             {
                 if (_doorLatch[i] > 0f)
                 {
@@ -283,20 +211,24 @@ namespace Afterfall.Presentation
                 if (_doorAngles[i] == target) continue;
                 float speed = open ? 150f : 230f;
                 _doorAngles[i] = Mathf.MoveTowards(_doorAngles[i], target, speed * dt * (0.35f + 0.65f * Mathf.Sin(Mathf.Clamp01(Mathf.Abs(_doorAngles[i] - target) / DoorOpenDegrees + 0.15f) * Mathf.PI * 0.5f)));
-                _doors[i].localRotation = Quaternion.Euler(0f, -_doorSides[i] * _doorAngles[i], 0f);
+                _body.Stand(_body.Doors[i], _doorAngles[i] / DoorOpenDegrees);
             }
-            AnimatePanel(_hood, ref _hoodAngle, v.HoodOpen ? -50f : 0f, 90f, dt);
-            AnimatePanel(_lid, ref _lidAngle, v.TrunkOpen ? 64f : 0f, 110f, dt);
-            AnimatePanel(_gate, ref _gateAngle, v.TrunkOpen ? -90f : 0f, 160f, dt);
-            AnimatePanel(_glove, ref _gloveAngle, v.GloveboxOpen ? -75f : 0f, 220f, dt);
+            Swing(_body.Bonnet, v.HoodOpen, 90f * dt);
+            foreach (Bodywork.Flap lid in _body.Lids) Swing(lid, v.TrunkOpen, 130f * dt);
+            Swing(_body.Glovebox, v.GloveboxOpen, 220f * dt);
             if (!_settled && !_rb.isKinematic && dist < 60f) SettleIfBlocked(v);
 
+            bool apart = driven || Towed;
             for (int i = 0; i < 4; i++)
             {
                 if (!_wheels[i].enabled) continue;
                 _wheels[i].GetWorldPose(out Vector3 p, out Quaternion q);
-                _wheelVisuals[i].SetPositionAndRotation(p, q);
+                _body.Wheels[i].SetPositionAndRotation(p, q);
+                apart |= Mathf.Abs(_body.Wheels[i].localPosition.y - Def.WheelRadius) > WheelOff;
             }
+            // Once they have rolled they stay as they came to rest.
+            if (apart) _body.Live = true;
+            else if (_body.Live && dist > ActiveRange) _body.Live = false;
             UpdateChain(v);
 
             if (driven)
@@ -395,11 +327,11 @@ namespace Afterfall.Presentation
             _gc.Audio?.Crash(middle, impactSpeed);
         }
 
-        private static void AnimatePanel(Transform panel, ref float angle, float target, float speed, float dt)
+        /// <summary>Moves a lid towards open or shut by up to <paramref name="degrees"/>.</summary>
+        private void Swing(Bodywork.Flap flap, bool open, float degrees)
         {
-            if (panel == null || angle == target) return;
-            angle = Mathf.MoveTowards(angle, target, speed * dt);
-            panel.localRotation = Quaternion.Euler(angle, 0f, 0f);
+            float target = open ? 1f : 0f;
+            if (flap != null && flap.Share != target) _body.Stand(flap, Mathf.MoveTowards(flap.Share, target, degrees / Mathf.Abs(flap.Swing)));
         }
 
         /// <summary>

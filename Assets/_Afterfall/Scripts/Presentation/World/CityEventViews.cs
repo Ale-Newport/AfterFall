@@ -30,7 +30,7 @@ namespace Afterfall.Presentation
         // The emergency vehicles.
         private static readonly int StrengthId = Shader.PropertyToID("_Strength");
         private readonly List<Siren> _sirens = new List<Siren>();
-        private Material _brakes, _red, _blue;
+        private Material _red, _blue;
 
         // The transformer.
         private Light _flash;
@@ -62,7 +62,6 @@ namespace Afterfall.Presentation
             if (_air != null) Destroy(_air);
             foreach (CityBlaze b in _blazes) b.Remove();
             _sky?.Remove();
-            if (_brakes != null) Destroy(_brakes);
             if (_red != null) Destroy(_red);
             if (_blue != null) Destroy(_blue);
         }
@@ -203,14 +202,13 @@ namespace Afterfall.Presentation
 
         private Siren MakeSiren(StreetTraffic.Car car)
         {
-            if (_brakes == null)
+            if (_red == null)
             {
-                _brakes = MaterialLibrary.EmissiveInstance(new Color(1f, .025f, .012f), new Color(2.6f, .05f, .01f));
                 _red = MaterialLibrary.EmissiveInstance(new Color(1f, .05f, .03f), new Color(6f, .25f, .12f));
                 _blue = MaterialLibrary.EmissiveInstance(new Color(.05f, .15f, 1f), new Color(.3f, 1.1f, 7f));
             }
             var def = _gc.Session.Content.Vehicle(car.Vehicle.DefId);
-            var view = new VehicleView.Commuter(transform, car, def, _brakes, new Color(.86f, .87f, .88f));
+            var view = new VehicleView.Commuter(transform, car, def, new Color(.86f, .87f, .88f));
             float roof = Roof(view.Root);
             // A blue band along each side, and the bar on the roof.
             Material blue = MaterialLibrary.Lit(new Color(.04f, .12f, .42f), .5f);

@@ -24,7 +24,6 @@ namespace Afterfall.EditorTools
         public static void Run()
         {
             string pack = Environment.GetEnvironmentVariable("GLTFPACK") ?? "gltfpack";
-            Bake(MeshFactory.Vehicle("sedan", Color.white, 0.34f).WheelRim, "SedanRim", pack, "Logs/mesh-bake");
             Bake(MeshFactory.GableRoof(), "Gable", pack, "Logs/mesh-bake");
             AssetDatabase.SaveAssets();
         }

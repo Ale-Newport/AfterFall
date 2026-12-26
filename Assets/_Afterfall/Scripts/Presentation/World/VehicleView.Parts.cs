@@ -34,36 +34,14 @@ namespace Afterfall.Presentation
         public Vector3 FocusPoint => transform.position + Vector3.up * 0.9f;
 
         private bool IsAtv => Def.Category == VehicleCategory.Atv;
-        private Vector3 FillerLocal => new Vector3(Def.FillerX, Def.FillerY, Def.FillerZ);
 
         /// <summary>The part of the vehicle at a world point (the aim's hit point).</summary>
         public Aimed PartAt(Vector3 world)
         {
-            Vector3 lp = transform.InverseTransformPoint(world);
-            if ((lp - FillerLocal).magnitude < (IsAtv ? 0.3f : 0.42f)) return new Aimed(VehiclePart.FuelFiller);
-            if (IsAtv) return lp.z < -0.55f || lp.z > 0.62f ? new Aimed(VehiclePart.Trunk) : new Aimed(VehiclePart.Seat);
-
-            float half = Def.SizeX * 0.5f;
-            bool pickup = Def.Cargo == VehicleCargo.Bed;
+            Vector3 p = transform.InverseTransformPoint(world);
             VehicleState v = State;
-            // An open door sticks out from the side: aiming at it means that door.
-            for (int i = 0; i < _doors.Length; i++)
-            {
-                if (v == null || !v.DoorOpen(i) || Mathf.Sign(lp.x) != _doorSides[i] || Mathf.Abs(lp.x) < half + 0.04f) continue;
-                if (lp.z > _doorSpanBack[i] - 0.35f && lp.z < _doorSpanFront[i] + 0.1f && lp.y > 0.2f) return new Aimed(VehiclePart.Door, i);
-            }
-            if (lp.z > 0.95f && lp.y > 0.55f || lp.z > Def.SizeZ * 0.5f - 0.25f) return new Aimed(VehiclePart.Hood);
-            if (!pickup && (lp.z < -1.15f && lp.y > 0.55f || lp.z < -Def.SizeZ * 0.5f + 0.25f)) return new Aimed(VehiclePart.Trunk);
-            if (pickup && lp.z < -0.58f) return new Aimed(VehiclePart.Trunk);
-            if (Mathf.Abs(lp.x) > half * 0.6f)
-                for (int i = 0; i < _doors.Length; i++)
-                {
-                    if (Mathf.Sign(lp.x) != _doorSides[i] || lp.z < _doorSpanBack[i] || lp.z > _doorSpanFront[i]) continue;
-                    // High on a side whose front door is open: reaching into the cabin.
-                    if (v != null && v.DoorOpen(i) && lp.y > 0.9f && i < 2) return new Aimed(i == 0 ? VehiclePart.Seat : VehiclePart.Glovebox, i);
-                    return new Aimed(VehiclePart.Door, i);
-                }
-            return new Aimed(VehiclePart.Body);
+            VehiclePart part = CarZones.At(Figures, IsAtv, new System.Numerics.Vector3(p.x, p.y, p.z), v != null ? v.DoorsOpen : 0, out int door);
+            return new Aimed(part, door);
         }
 
         private VehicleState State => _gc != null && _gc.Session != null && _gc.Session.World.Vehicles.TryGetValue(Id, out VehicleState v) ? v : null;
@@ -94,10 +72,12 @@ namespace Afterfall.Presentation
         /// <summary>Where a door's handle is in the world (its rear edge, at the belt line).</summary>
         public Vector3 DoorHandle(int door)
         {
-            if (door < 0 || door >= _doors.Length) return transform.TransformPoint(new Vector3(-Def.SizeX * 0.5f, 0.9f, 0f));
-            float len = _doorSpanFront[door] - _doorSpanBack[door];
-            return _doors[door].TransformPoint(new Vector3(_doorSides[door] * 0.02f, 0.26f, -len + 0.14f));
+            if (door < 0 || door >= _body.Doors.Length) return transform.TransformPoint(new Vector3(-Def.SizeX * 0.5f, 0.9f, 0f));
+            return On(_body.Doors[door], Figures.Doors[door].Handle);
         }
+
+        /// <summary>Where a point of a door or lid is in the world, however far it stands open.</summary>
+        private static Vector3 On(Bodywork.Flap flap, System.Numerics.Vector3 point) => flap.Pivot.TransformPoint(flap.On(point.Local()));
 
         /// <summary>
         /// The door's pull handle as a hand takes it: the palm against the door and the fingers hooked down
@@ -106,9 +86,9 @@ namespace Afterfall.Presentation
         public HandHold DoorHold(int door)
         {
             Vector3 point = DoorHandle(door);
-            if (door < 0 || door >= _doors.Length) return new HandHold(point, Vector3.zero, Vector3.zero);
-            Transform d = _doors[door];
-            return new HandHold(point, d.TransformDirection(new Vector3(-_doorSides[door], 0f, 0f)), d.TransformDirection(Vector3.down));
+            if (door < 0 || door >= _body.Doors.Length) return new HandHold(point, Vector3.zero, Vector3.zero);
+            Transform d = _body.Doors[door].Pivot;
+            return new HandHold(point, d.TransformDirection(new Vector3(-Figures.Doors[door].Side, 0f, 0f)), d.TransformDirection(Vector3.down));
         }
 
         /// <summary>Where the survivor reaches to use an aimed part.</summary>
@@ -117,12 +97,21 @@ namespace Afterfall.Presentation
             switch (a.Part)
             {
                 case VehiclePart.Door: return DoorHandle(a.Door);
-                case VehiclePart.Trunk: return transform.TransformPoint(new Vector3(0f, IsAtv ? 0.9f : 0.95f, IsAtv ? -0.86f : -Def.SizeZ * 0.5f + 0.1f));
-                case VehiclePart.Hood: return transform.TransformPoint(new Vector3(0f, 0.92f, Def.SizeZ * 0.5f - 0.1f));
-                case VehiclePart.FuelFiller: return transform.TransformPoint(FillerLocal);
-                case VehiclePart.Glovebox: return transform.TransformPoint(new Vector3(0.42f, 0.88f, 0.65f));
+                case VehiclePart.Trunk: return Lip(_body.Lids.Length > 0 ? _body.Lids[0] : null, Figures.LidHand);
+                case VehiclePart.Hood: return Lip(_body.Bonnet, Figures.BonnetHand);
+                case VehiclePart.FuelFiller: return transform.TransformPoint(Figures.Filler.Local());
+                case VehiclePart.Glovebox: return transform.TransformPoint(Figures.Glovebox.Local());
                 default: return transform.TransformPoint(new Vector3(0f, 0.9f, 0f));
             }
+        }
+
+        /// <summary>Where a hand takes a lid; the edge it shuts against while the lid is up out of reach.</summary>
+        private Vector3 Lip(Bodywork.Flap flap, System.Numerics.Vector3 hand)
+        {
+            Vector3 shut = transform.TransformPoint(hand.Local());
+            if (flap == null || flap.Share == 0f) return shut;
+            Vector3 now = On(flap, hand);
+            return now.y - transform.position.y < 1.8f ? now : shut;
         }
 
         /// <summary>
@@ -149,7 +138,7 @@ namespace Afterfall.Presentation
         public void SteeringHolds(out HandHold left, out HandHold right)
         {
             GripPoints(out Vector3 l, out Vector3 r);
-            Vector3 centre = transform.TransformPoint((_wheelLeft + _wheelRight) * 0.5f);
+            Vector3 centre = transform.TransformPoint(Figures.SteeringWheel.Local());
             if (IsAtv)
             {
                 Vector3 fwd = transform.rotation * Quaternion.Euler(0f, Steer * 25f, 0f) * Vector3.forward;
@@ -157,7 +146,7 @@ namespace Afterfall.Presentation
                 right = new HandHold(r, -transform.up, fwd);
                 return;
             }
-            Quaternion tilt = transform.rotation * Quaternion.Euler(-30f, 0f, 0f);
+            Quaternion tilt = transform.rotation * Quaternion.Euler(Figures.SteeringLean, 0f, 0f);
             Vector3 away = tilt * Vector3.forward, wheelUp = tilt * Vector3.up;
             left = RimHold(l, centre, away, wheelUp);
             right = RimHold(r, centre, away, wheelUp);
@@ -174,8 +163,8 @@ namespace Afterfall.Presentation
         private void GripPoints(out Vector3 left, out Vector3 right)
         {
             // The wheel turns with the steering: the grips orbit its centre.
-            Vector3 centre = (_wheelLeft + _wheelRight) * 0.5f;
-            float r = (_wheelRight - _wheelLeft).magnitude * 0.5f;
+            Vector3 centre = Figures.SteeringWheel.Local();
+            float r = Figures.SteeringRadius;
             if (IsAtv)
             {
                 // Handlebars swing about the steering column: turning right brings the left grip forward.
@@ -184,9 +173,9 @@ namespace Afterfall.Presentation
                 right = transform.TransformPoint(centre + bar * new Vector3(r, 0f, 0f));
                 return;
             }
-            // The rim leans back 60° (its plane holds X and (0, 0.87, −0.5)); turning right (clockwise) raises the left hand and lowers the right.
+            // Turning right (clockwise) raises the left hand and lowers the right.
             float a = Steer * 70f * Mathf.Deg2Rad;
-            Quaternion tilt = Quaternion.Euler(-30f, 0f, 0f);
+            Quaternion tilt = Quaternion.Euler(Figures.SteeringLean, 0f, 0f);
             left = transform.TransformPoint(centre + tilt * new Vector3(-Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0f));
             right = transform.TransformPoint(centre + tilt * new Vector3(Mathf.Cos(a) * r, -Mathf.Sin(a) * r, 0f));
         }
@@ -198,17 +187,17 @@ namespace Afterfall.Presentation
         public bool DoorSwingClear(int door, out string blocker)
         {
             blocker = "";
-            if (door < 0 || door >= _doors.Length) return true;
-            float len = _doorSpanFront[door] - _doorSpanBack[door];
-            float side = _doorSides[door];
-            float a = DoorOpenDegrees * 0.75f * Mathf.Deg2Rad;
+            if (door < 0 || door >= _body.Doors.Length) return true;
+            Art.CarDoor d = Figures.Doors[door];
+            float len = d.Front - d.Back, a = DoorOpenDegrees * 0.75f * Mathf.Deg2Rad;
             // The door's open position (a slab from the hinge, out and back), sampled at its middle.
-            Vector3 hinge = _doors[door].parent.TransformPoint(_doors[door].localPosition);
-            Vector3 outDir = transform.TransformDirection(new Vector3(side * Mathf.Sin(a), 0f, -Mathf.Cos(a)));
-            Vector3 centre = hinge + outDir * (len * 0.55f) + Vector3.up * 0.32f;
+            Vector3 hinge = _body.Doors[door].Hinge;
+            hinge.y = (d.Low + d.Belt) * 0.5f;
+            Vector3 outDir = transform.TransformDirection(new Vector3(d.Side * Mathf.Sin(a), 0f, -Mathf.Cos(a)));
+            Vector3 centre = transform.TransformPoint(hinge) + outDir * (len * 0.55f);
             Quaternion rot = Quaternion.LookRotation(outDir, Vector3.up);
             int mask = Layers.Mask(Layers.Structure, Layers.Prop, Layers.Vehicle, Layers.Resource) | 1;
-            foreach (Collider c in Physics.OverlapBox(centre, new Vector3(0.05f, 0.4f, len * 0.42f), rot, mask, QueryTriggerInteraction.Ignore))
+            foreach (Collider c in Physics.OverlapBox(centre, new Vector3(0.05f, (d.Belt - d.Low) * 0.5f, len * 0.42f), rot, mask, QueryTriggerInteraction.Ignore))
             {
                 if (c.transform.IsChildOf(transform)) continue;
                 blocker = c.GetComponentInParent<VehicleView>() != null ? "another vehicle" : "something in the way";

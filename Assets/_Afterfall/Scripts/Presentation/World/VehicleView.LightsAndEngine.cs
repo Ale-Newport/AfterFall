@@ -28,14 +28,14 @@ namespace Afterfall.Presentation
         private void BuildLightsAndEngine()
         {
             bool atv = Def.Category == VehicleCategory.Atv;
-            float front = Def.SizeZ * 0.5f - 0.05f, y = atv ? 0.78f : 0.74f;
-            float[] xs = atv ? new[] { 0f } : new[] { -Def.SizeX * 0.34f, Def.SizeX * 0.34f };
-            _headlights = new Light[xs.Length];
-            for (int i = 0; i < xs.Length; i++)
+            Art.CarFigures figures = Figures;
+            Vector3? left = LampAt(figures.FrontLamps, Art.CarLight.HeadLeft), right = LampAt(figures.FrontLamps, Art.CarLight.HeadRight);
+            _headlights = new Light[atv ? 1 : 2];
+            for (int i = 0; i < _headlights.Length; i++)
             {
                 var go = new GameObject("Headlight");
                 go.transform.SetParent(transform, false);
-                go.transform.localPosition = new Vector3(xs[i], y, front);
+                go.transform.localPosition = (i == 0 ? left ?? right : right ?? left) ?? new Vector3(0f, 0.7f, figures.Nose);
                 go.transform.localRotation = Quaternion.Euler(6f, 0f, 0f); // dipped a little
                 Light l = go.AddComponent<Light>();
                 l.type = LightType.Spot;
@@ -50,7 +50,8 @@ namespace Afterfall.Presentation
             }
             var tail = new GameObject("Taillights");
             tail.transform.SetParent(transform, false);
-            tail.transform.localPosition = new Vector3(0f, y - 0.05f, -Def.SizeZ * 0.5f - 0.75f);
+            float high = (LampAt(figures.RearLamps, Art.CarLight.TailLeft) ?? new Vector3(0f, 0.75f, 0f)).y;
+            tail.transform.localPosition = new Vector3(0f, high - 0.05f, figures.Tail - 0.75f);
             _taillights = tail.AddComponent<Light>();
             _taillights.type = LightType.Point;
             _taillights.range = 5f;
@@ -59,6 +60,8 @@ namespace Afterfall.Presentation
             _taillights.shadows = LightShadows.None;
             _taillights.enabled = false;
         }
+
+        private static Vector3? LampAt(System.Numerics.Vector3?[] lamps, Art.CarLight light) => lamps[(int)light]?.Local();
 
         private void UpdateLightsAndEngine(VehicleState v, float dt)
         {
@@ -75,7 +78,7 @@ namespace Afterfall.Presentation
             bool braking = Driven && running && (Braking || Mathf.Abs(ForwardSpeed) < 0.3f), tail = lit && (Works(CarLamps.TailLeft) || Works(CarLamps.TailRight));
             if (_taillights.enabled != tail) _taillights.enabled = tail;
             if (tail && Driven) _taillights.intensity = braking ? 3.6f : 1.7f; // brighter braking or stopped
-            UpdateLenses(lit, braking);
+            UpdateLenses(running, lit, braking);
 
             UpdateSound(v, running, dt);
             float target = running && Driven ? Revs : 0f;
@@ -84,7 +87,7 @@ namespace Afterfall.Presentation
             {
                 if (Time.time >= _nextExhaust && _gc.CameraRig != null && _gc.CameraRig.Camera != null)
                 {
-                    Vector3 tailpipe = transform.TransformPoint(new Vector3(-Def.SizeX * 0.3f, 0.32f, -Def.SizeZ * 0.5f));
+                    Vector3 tailpipe = transform.TransformPoint(Figures.Exhaust.Local());
                     WorldEffects.Smoke(tailpipe, _gc.CameraRig.Camera.transform.position, 0.43f + _revs * 0.22f);
                     _nextExhaust = Time.time + Mathf.Lerp(0.55f, 0.28f, _revs);
                 }

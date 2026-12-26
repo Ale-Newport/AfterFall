@@ -155,13 +155,11 @@ namespace Afterfall.Presentation
             if (on)
             {
                 _vehicleSavedDistance = _distance;
-                _distance = 6.8f;
-                _follow.ShoulderOffset = Vector3.zero;
-                _follow.VerticalArmLength = 0.6f;
-                _follow.Damping = new Vector3(0.2f, 0.35f, 0.45f);
+                Chase();
             }
             else
             {
+                SetFromSeat(false);
                 _distance = _vehicleSavedDistance > 0f ? _vehicleSavedDistance : 4.2f;
                 _follow.ShoulderOffset = new Vector3(0.55f, 0.2f, 0f);
                 _follow.VerticalArmLength = 0.25f;
@@ -256,6 +254,7 @@ namespace Afterfall.Presentation
                 rot *= Quaternion.Euler(Random.Range(-1f, 1f) * _shake * 2f, Random.Range(-1f, 1f) * _shake * 2f, 0);
             }
             _target.rotation = rot * Kicked(dt) * Trembled();
+            if (_fromSeat) SeatView();
         }
 
         /// <summary>Ray through the screen centre (third person, and everywhere with the gamepad) or the mouse cursor (strategic / menus).</summary>

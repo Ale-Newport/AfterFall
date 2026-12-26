@@ -132,7 +132,7 @@ namespace Afterfall.Presentation
                 WorldBuilder.BuildProps(Session.World.Layout, _worldRoot);
                 DayNightCycle.FogScale = 1f;
             }
-            yield return null;
+            yield return VehicleKit.Ready();
             ShowProgress("Growing the forest…");
             yield return null;
             Woods = gameObject.AddComponent<Woods>();

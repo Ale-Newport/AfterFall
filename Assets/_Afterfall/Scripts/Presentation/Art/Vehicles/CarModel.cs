@@ -33,6 +33,47 @@ namespace Afterfall.Presentation.Art
     {
         public string Name;
         public Vector3[] Points;
+
+        /// <summary>The faces of the hull round the points, three corners each, seen from outside.</summary>
+        public int[] Faces()
+        {
+            // No four of them may lie in one plane: each is moved by a hair.
+            var at = new Vector3[Points.Length];
+            for (int i = 0; i < at.Length; i++) at[i] = Points[i] + new Vector3(CarDents.Hash(i, 1, 3) - 0.5f, CarDents.Hash(i, 2, 3) - 0.5f, CarDents.Hash(i, 3, 3) - 0.5f) * 0.0003f;
+            // Four points that span a body, and then every other one that still lies outside pulls the skin over itself.
+            Vector3 P(int i) => at[i];
+            int b = Farthest(q => (P(q) - P(0)).Length()), c = Farthest(q => Vector3.Cross(P(b) - P(0), P(q) - P(0)).Length());
+            Vector3 up = Vector3.Cross(P(b) - P(0), P(c) - P(0));
+            int d = Farthest(q => MathF.Abs(Vector3.Dot(P(q) - P(0), up)));
+            if (Vector3.Dot(P(d) - P(0), up) > 0f) (b, c) = (c, b);
+            var faces = new List<(int A, int B, int C)> { (0, b, c), (0, d, b), (b, d, c), (c, d, 0) };
+            var edges = new List<(int From, int To)>();
+            for (int q = 1; q < Points.Length; q++)
+            {
+                if (q == b || q == c || q == d) continue;
+                edges.Clear();
+                for (int i = faces.Count - 1; i >= 0; i--)
+                {
+                    (int fa, int fb, int fc) = faces[i];
+                    if (Vector3.Dot(P(q) - P(fa), Vector3.Normalize(Vector3.Cross(P(fb) - P(fa), P(fc) - P(fa)))) < 2e-6f) continue;
+                    faces.RemoveAt(i);
+                    foreach ((int from, int to) in new[] { (fa, fb), (fb, fc), (fc, fa) })
+                        if (!edges.Remove((to, from))) edges.Add((from, to));
+                }
+                foreach ((int from, int to) in edges) faces.Add((from, to, q));
+            }
+            var corners = new int[faces.Count * 3];
+            for (int i = 0; i < faces.Count; i++) (corners[i * 3], corners[i * 3 + 1], corners[i * 3 + 2]) = faces[i];
+            return corners;
+        }
+
+        private int Farthest(Func<int, float> far)
+        {
+            int best = 0;
+            for (int i = 1; i < Points.Length; i++)
+                if (far(i) > far(best)) best = i;
+            return best;
+        }
     }
 
     /// <summary>Where things are on a vehicle, measured on its model: what the hands, the lamps, the physics and the camera of the game go by.</summary>

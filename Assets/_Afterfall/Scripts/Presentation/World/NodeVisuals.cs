@@ -67,7 +67,7 @@ namespace Afterfall.Presentation
                     else Collider(root, new Vector3(0, 0.4f, 0), new Vector3(1.6f, 0.8f, 1.3f), false);
                     break;
                 case "car":
-                    Car(root, v, depleted);
+                    Car(root, (int)(state.Id.Value % Art.CarForge.Wrecks), depleted);
                     break;
                 case "pump_gas":
                     Mesh[] pump = MeshFactory.NaturePump(v, depleted);
@@ -159,22 +159,23 @@ namespace Afterfall.Presentation
             c.center = new Vector3(0f, height * 0.5f, 0f);
         }
 
-        private static void Car(Transform root, int v, bool stripped)
+        private static void Car(Transform root, int number, bool picked)
         {
-            // A wreck is always a burnt-out, stripped shell (no glass, doors gone, sat on bare rims), so it can never be
-            // mistaken for one of the world's real, usable vehicles; salvaged, only rusted metal is left.
-            Mesh[] car = MeshFactory.NatureCar(v, true);
-            Material body = stripped ? MaterialLibrary.Surface(Art.NatureSurfaces.Corrosion, new Color(0.52f, 0.4f, 0.31f), doubleSided: true)
-                : MaterialLibrary.Surface(Art.NatureSurfaces.Corrosion, new Color(0.3f, 0.24f, 0.21f), 0.15f, doubleSided: true);
-            Shapes.Mesh(root, "Body", car[0], body, Vector3.zero);
-            Shapes.Mesh(root, "Trim", car[1], Trim, Vector3.zero);
-            if (car[2] != null) Shapes.Mesh(root, "Windows", car[2], MaterialLibrary.Surface(Art.Surface.Glass, new Color(0.16f, 0.18f, 0.19f)), Vector3.zero);
-            Shapes.Mesh(root, "Rubber", car[3], Rubber, Vector3.zero);
-            // Body and cabin blockers as before (odd variants are pickups with a shorter cab).
-            Collider(root, new Vector3(0, 0.65f, 0), new Vector3(1.8f, 0.7f, 4.2f), false);
-            if ((v & 1) == 1) Collider(root, new Vector3(0, 1.25f, 0.15f), new Vector3(1.6f, 0.55f, 1.5f), false);
-            else Collider(root, new Vector3(0, 1.25f, -0.2f), new Vector3(1.6f, 0.55f, 2.2f), false);
+            // A wreck is always a burnt-out shell (no glass, stood on bare rims), so it can never be mistaken for one of the
+            // world's real, usable vehicles; salvaged, its doors and lids are gone and only rusted metal is left.
+            VehicleKit.Kit kit = VehicleKit.Wreck(number, picked);
+            foreach (Mesh solid in kit.Solids)
+            {
+                var hull = root.gameObject.AddComponent<MeshCollider>();
+                hull.convex = true;
+                hull.sharedMesh = solid;
+            }
+            // What is left of the paint under the soot.
+            Color paint = Color.HSVToRGB(Hash(number, 1), 0.45f * Hash(number, 2), 0.3f + 0.5f * Hash(number, 3));
+            _ = new Bodywork(root, kit, "Wreck") { Bits = CarBits.Of(paint, 0f, 1f, number * 5) | CarBits.Burnt };
         }
+
+        private static float Hash(int number, int k) => Art.CarDents.Hash(number, k, 23);
 
         /// <summary>
         /// Solid colliders go on the node itself; trigger hitboxes (for aiming at foliage) go on a

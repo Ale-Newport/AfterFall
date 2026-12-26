@@ -428,5 +428,76 @@ namespace Afterfall.Tests.EditMode
             Assert.Less(watch.Elapsed.TotalSeconds, 25.0);
             TestContext.WriteLine($"thirty models in {watch.Elapsed.TotalMilliseconds:0} ms");
         }
+
+        [Test]
+        public void AVehicleFarOff_KeepsItsShape_WithFewFaces([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel far = CarForge.Make(visual, 2);
+            CarBlock whole = CarBlock.Of(visual, far.Whole(true)), sparse = whole.Sparse(visual, CarBlock.FarCell);
+            TestContext.WriteLine($"{visual}: {whole.Solid / 3} faces, {sparse.Solid / 3} far off");
+            Assert.Less(sparse.Solid / 3, 1350);
+            Assert.Greater(sparse.Solid / 3, 250);
+            for (int k = 0; k < 3; k++)
+            {
+                Assert.AreEqual(Axis(whole.Low, k), Axis(sparse.Low, k), 0.16f);
+                Assert.AreEqual(Axis(whole.High, k), Axis(sparse.High, k), 0.2f);
+            }
+        }
+
+        [Test]
+        public void PartsJoined_AreTheWholeVehicle_PanesAndWheelsApart()
+        {
+            CarModel m = CarForge.Make("sedan", 1);
+            var parts = new List<CarBlock>();
+            foreach (CarPart p in m.Parts()) parts.Add(CarBlock.Of(p.Name, p.Mesh));
+            CarBlock wheel = CarBlock.Of("wheel", m.WheelLeft.Mesh), all = CarBlock.Join("sedan", parts, wheel);
+            CarMesh whole = m.Whole(false);
+            Assert.AreEqual(whole.Solid.Count, all.Solid);
+            Assert.AreEqual(whole.Glass.Count, all.Indices.Length - all.Solid - all.Wheels);
+            Assert.AreEqual(wheel.Indices.Length, all.Wheels);
+            for (int i = 0; i < all.Indices.Length; i++)
+                Assert.AreEqual(i >= all.Solid && i < all.Solid + whole.Glass.Count, all.Corners[all.Indices[i]].Stuff == (byte)CarStuff.Glass, $"index {i}");
+        }
+
+        [Test]
+        public void SolidsForThePhysics_AreClosedAndConvex([ValueSource(nameof(Bodies))] string visual)
+        {
+            foreach (CarSolid solid in CarForge.Make(visual, 2).Figures.Solids)
+            {
+                int[] faces = solid.Faces();
+                Assert.Greater(faces.Length, 11, solid.Name);
+                float volume = 0f;
+                Vector3 low = new Vector3(float.MaxValue), high = new Vector3(float.MinValue);
+                foreach (int i in faces)
+                {
+                    low = Vector3.Min(low, solid.Points[i]);
+                    high = Vector3.Max(high, solid.Points[i]);
+                }
+                for (int t = 0; t < faces.Length; t += 3)
+                {
+                    Vector3 a = solid.Points[faces[t]], b = solid.Points[faces[t + 1]], c = solid.Points[faces[t + 2]], n = Vector3.Normalize(Vector3.Cross(b - a, c - a));
+                    volume += Vector3.Dot(a, Vector3.Cross(b, c)) / 6f;
+                    // A face no wider than a finger looks where rounding turns it.
+                    if (Vector3.Cross(b - a, c - a).Length() < 0.01f * MathF.Max((b - a).Length(), MathF.Max((c - b).Length(), (a - c).Length()))) continue;
+                    foreach (Vector3 p in solid.Points) Assert.Less(Vector3.Dot(p - a, n), 0.02f, $"{visual} {solid.Name}: a point outside a face");
+                }
+                foreach (Vector3 p in solid.Points)
+                    for (int k = 0; k < 3; k++) Assert.That(Axis(p, k), Is.InRange(Axis(low, k) - 0.001f, Axis(high, k) + 0.001f), $"{visual} {solid.Name}");
+                Vector3 size = high - low;
+                Assert.Greater(volume, 0.45f * size.X * size.Y * size.Z, $"{visual} {solid.Name}");
+            }
+        }
+
+        [Test]
+        public void WrecksPickedClean_HaveLostTheirDoorsAndLids()
+        {
+            for (int i = 0; i < CarForge.Wrecks; i++)
+            {
+                int whole = CarForge.Wreck(i, 1).Body.Mesh.Solid.Count, picked = CarForge.Wreck(i, 1, true).Body.Mesh.Solid.Count;
+                Assert.Less(picked, whole * 0.97f, $"wreck {i}");
+            }
+        }
+
+        private static float Axis(Vector3 v, int k) => k == 0 ? v.X : k == 1 ? v.Y : v.Z;
     }
 }

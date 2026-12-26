@@ -16,8 +16,8 @@ namespace Afterfall.Presentation.Art
         /// <summary>How many different wrecks there are.</summary>
         public static int Wrecks => Burnt.Length;
 
-        /// <summary>One of the wrecks, all of it in the mesh of its body.</summary>
-        public static CarModel Wreck(int number, int level)
+        /// <summary>One of the wrecks, all of it in the mesh of its body; once it has been picked clean its doors and lids are gone.</summary>
+        public static CarModel Wreck(int number, int level, bool picked = false)
         {
             CarPlan plan = CarPlans.Of(Burnt[number]);
             plan.Rim = plan.Rim == RimStyle.Alloy ? RimStyle.Alloy : plan.Rim == RimStyle.Heavy ? RimStyle.Heavy : RimStyle.Steel;
@@ -27,8 +27,14 @@ namespace Afterfall.Presentation.Art
             float Chance(int k) => CarDents.Hash(number, k, 77);
             CarMesh all = wreck.Body.Mesh;
             all.Add(whole.Body.Mesh);
-            if (whole.Glovebox != null && Chance(1) > 0.5f) all.Add(whole.Glovebox.Mesh);
+            if (!picked && whole.Glovebox != null && Chance(1) > 0.5f) all.Add(whole.Glovebox.Mesh);
             int key = 10;
+            if (picked)
+            {
+                whole.Doors.Clear();
+                whole.Lids.Clear();
+                whole.Bonnet = null;
+            }
             foreach (CarPart door in whole.Doors)
             {
                 float c = Chance(key++);

@@ -105,10 +105,11 @@ namespace Afterfall.Presentation
                 return;
             }
             Transform t = v.transform;
-            Vector3 middle = t.TransformPoint(new Vector3(0f, 0.8f, -0.1f)), ahead = t.forward;
+            Vector3 low = v.Figures.CabinLow.Local(), high = v.Figures.CabinHigh.Local(), half = (high - low) * 0.5f;
+            Vector3 middle = t.TransformPoint((low + high) * 0.5f), ahead = t.forward;
             float flat = Mathf.Max(0.01f, new Vector2(ahead.x, ahead.z).magnitude);
             Shader.SetGlobalVector(CabinId, new Vector4(middle.x, middle.y, middle.z, ahead.z / flat));
-            Shader.SetGlobalVector(CabinSizeId, new Vector4(v.Def.SizeX * 0.5f - 0.1f, 0.56f, 1.05f, ahead.x / flat));
+            Shader.SetGlobalVector(CabinSizeId, new Vector4(half.x, half.y, half.z, ahead.x / flat));
         }
 
         private void OnDestroy()

@@ -5,11 +5,73 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     // Behind a vehicle: the view opens with the speed, the camera hangs back when the car swings round, and rough ground is felt.
+    // Brought in all the way it looks out from the driver's seat.
     public sealed partial class CameraRig
     {
         private const float WideFrom = 40f, WideAt = 110f, Widens = 10f, LagMost = 0.5f, TrembleDegrees = 0.35f;
 
-        private float _wide, _lag, _tremble;
+        /// <summary>The nearest the camera comes behind a vehicle; nearer still is the driver's seat (m).</summary>
+        private const float Closest = 1.8f, LookAside = 130f;
+
+        private float _wide, _lag, _tremble, _carYaw;
+        private bool _fromSeat;
+
+        /// <summary>The survivor looks out from behind the wheel.</summary>
+        public bool FromSeat => _fromSeat;
+
+        /// <summary>Behind the vehicle the survivor drives: further back from a long one, higher over a tall one.</summary>
+        private void Chase()
+        {
+            VehicleView car = _gc.Player.Vehicle;
+            float longer = car != null ? car.Def.SizeZ - 4.6f : 0f, taller = car != null ? Mathf.Max(0f, car.Figures.Roof - 1.5f) : 0f;
+            _distance = 6.8f + Mathf.Max(-1.2f, longer) + taller * 1.1f;
+            _follow.ShoulderOffset = Vector3.zero;
+            _follow.VerticalArmLength = 0.6f + taller * 0.8f;
+            _follow.Damping = new Vector3(0.2f, 0.35f, 0.45f);
+        }
+
+        /// <summary>Moves the view into the driver's seat or back out behind the vehicle.</summary>
+        public void SetFromSeat(bool on)
+        {
+            VehicleView car = _gc.Player.Vehicle;
+            if (on && (!_vehicle || car == null)) on = false;
+            if (on == _fromSeat) return;
+            _fromSeat = on;
+            CinemachineThirdPersonFollow.ObstacleSettings obstacles = _follow.AvoidObstacles;
+            obstacles.Enabled = !on;
+            _follow.AvoidObstacles = obstacles;
+            LensSettings lens = _thirdPerson.Lens;
+            lens.NearClipPlane = on ? 0.05f : 0.1f;
+            _thirdPerson.Lens = lens;
+            _gc.Player.Rig.HideHead(on);
+            if (!on)
+            {
+                Chase();
+                _distance = Mathf.Min(_distance, 4.6f);
+                _follow.CameraDistance = Closest;
+                return;
+            }
+            _distance = Closest;
+            _carYaw = car.transform.eulerAngles.y;
+            _follow.ShoulderOffset = Vector3.zero;
+            _follow.VerticalArmLength = 0f;
+            _follow.Damping = Vector3.zero;
+        }
+
+        /// <summary>The eyes ride with the vehicle and look where the driver turns the head.</summary>
+        private void SeatView()
+        {
+            Transform car = _gc.Player.Vehicle.transform;
+            float yaw = car.eulerAngles.y;
+            _yaw += Mathf.DeltaAngle(_carYaw, yaw);
+            _carYaw = yaw;
+            float aside = Mathf.Clamp(Mathf.DeltaAngle(yaw, _yaw), -LookAside, LookAside);
+            _yaw = yaw + aside;
+            _follow.CameraDistance = 0.01f;
+            // Leaning over to look back.
+            Vector3 eye = _gc.Player.Vehicle.Figures.Eye.Local() + new Vector3(aside / LookAside * 0.12f, 0f, 0f);
+            _target.SetPositionAndRotation(car.TransformPoint(eye), car.rotation * Quaternion.Euler(_pitch, aside, 0f) * Trembled());
+        }
 
         /// <summary>Degrees the lens has opened for the speed now.</summary>
         public float SpeedView => _wide;
@@ -17,6 +79,7 @@ namespace Afterfall.Presentation
         private void DriveView(float dt)
         {
             VehicleView car = _vehicle && _gc.Player != null ? _gc.Player.Vehicle : null;
+            if (_fromSeat ? car == null || _distance > Closest : car != null && _distance <= Closest) SetFromSeat(!_fromSeat);
             float kmh = car != null ? Mathf.Abs(car.ForwardSpeed) * 3.6f : 0f;
             float wide = car != null ? Widens * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WideFrom, WideAt, kmh)) : 0f;
             if (car == null && _wide <= 0f)
@@ -32,7 +95,7 @@ namespace Afterfall.Presentation
             // The tail steps out: the camera stays on the old line for a moment.
             float aside = Mathf.Clamp(-car.SideSpeed * 0.12f, -LagMost, LagMost);
             _lag = Mathf.Lerp(_lag, aside, 1f - Mathf.Exp(-3f * dt));
-            _follow.ShoulderOffset = new Vector3(_lag, 0f, 0f);
+            if (!_fromSeat) _follow.ShoulderOffset = new Vector3(_lag, 0f, 0f);
             float rough = _gc.Settings.CameraShake && car.WheelsDown > 0 ? SurfaceRules.Roughness(car.Surface) * Mathf.Clamp01(kmh / 60f) : 0f;
             _tremble = Mathf.Lerp(_tremble, rough, 1f - Mathf.Exp(-4f * dt));
         }
