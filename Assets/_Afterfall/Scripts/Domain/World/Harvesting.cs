@@ -24,13 +24,14 @@ namespace Afterfall.Domain.World
             if (def == null) return OpResult.Fail("unknown", "Unknown resource.");
             if (node.Depleted)
             {
-                if (def.RespawnSeconds <= 0) return OpResult.Fail("depleted", $"{def.Name} is exhausted.");
+                string gone = IsTree(def) ? "Only the stump is left" : $"There is nothing left of the {def.Name.ToLowerInvariant()}";
+                if (def.RespawnSeconds <= 0) return OpResult.Fail("depleted", gone + ".");
                 double minutes = Math.Max(1, Math.Ceiling((node.RespawnAt - world.Clock.ElapsedSeconds) / 60.0));
-                return OpResult.Fail("depleted", $"{def.Name} is exhausted (regrows in ~{minutes:0} min).");
+                return OpResult.Fail("depleted", $"{gone} (regrows in ~{minutes:0} min).");
             }
             ToolType held = tool?.Tool?.Type ?? ToolType.None;
             if (def.RequiredTool != ToolType.None && held != def.RequiredTool)
-                return OpResult.Fail("tool_required", $"{def.Verb} {def.Name} requires a {ToolName(def.RequiredTool)} in hand.");
+                return OpResult.Fail("tool_required", $"{def.Verb} {def.Name} requires {Named(def.RequiredTool)} in hand.");
 
             float mult = held == def.PreferredTool && def.PreferredTool != ToolType.None ? Math.Max(1f, tool?.Tool?.GatherPower ?? 1f) : 1f;
             var yield = new List<ItemAmount>();
@@ -54,6 +55,23 @@ namespace Afterfall.Domain.World
             gained?.AddRange(yield);
             return OpResult.Success();
         }
+
+        /// <summary>Whether it is a tree: used up, it leaves a stump.</summary>
+        public static bool IsTree(ResourceNodeDefinition def) => def.Visual != null && def.Visual.StartsWith("tree", StringComparison.Ordinal);
+
+        /// <summary>What is said of one that has given all it had.</summary>
+        public static string UsedUp(ResourceNodeDefinition def) => IsTree(def) ? "Stump" : $"{def.Name} — nothing left{(def.RespawnSeconds > 0 ? " for now" : "")}";
+
+        /// <summary>What is said of the tool for it: nothing while it is in the hand, to take it there while it is carried, else what is missing.</summary>
+        public static string ToolNote(ResourceNodeDefinition def, ToolType held, bool carried)
+        {
+            ToolType wants = def.RequiredTool != ToolType.None ? def.RequiredTool : def.PreferredTool;
+            if (wants == ToolType.None || held == wants) return "";
+            if (def.RequiredTool != ToolType.None) return carried ? $"take the {ToolName(wants)} in hand" : $"needs {Named(wants)}";
+            return carried ? $"faster with the {ToolName(wants)} in hand" : $"faster with {Named(wants)}";
+        }
+
+        private static string Named(ToolType t) => (t == ToolType.Axe ? "an " : "a ") + ToolName(t);
 
         public static string ToolName(ToolType t)
         {

@@ -440,7 +440,7 @@ namespace Afterfall.Services
                 parts.Add($"+{a.Quantity} {Content.Items.NameOf(a.ItemId)}");
                 Events.Publish(new ItemsGathered(node.Id, a.ItemId, a.Quantity));
             }
-            if (node.Depleted) parts.Add($"({def.Name} exhausted)");
+            if (node.Depleted) parts.Add(HarvestRules.IsTree(def) ? "(the tree is down)" : "(nothing left)");
             return OpResult.Success(parts.Count > 0 ? string.Join("  ", parts) : "Nothing useful this time.");
         }
 

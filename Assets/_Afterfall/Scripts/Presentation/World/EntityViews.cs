@@ -97,14 +97,22 @@ namespace Afterfall.Presentation
                 string problem = Afterfall.Domain.Vehicles.FuelRules.PumpProblem(pump);
                 return problem.Length > 0 ? $"Fuel pump — {problem}" : $"[E] Use the fuel pump — {pump.FuelLitres:0} L left in the station tank (hand crank)";
             }
-            if (n.Depleted) return $"{Def.Name} (exhausted)";
-            string tool = Def.RequiredTool != ToolType.None ? $"  — needs {HarvestRules.ToolName(Def.RequiredTool)}" : Def.PreferredTool != ToolType.None ? $"  — faster with {HarvestRules.ToolName(Def.PreferredTool)}" : "";
+            if (n.Depleted) return HarvestRules.UsedUp(Def);
+            string tool = ToolNote(gc, Def);
             if (Deliberate)
             {
                 float p = HoldProgress;
                 return p > 0f ? $"Salvaging the {Def.Name.ToLowerInvariant()}… {p * 100f:0}%" : $"{Def.Name} — burnt out, not a working vehicle · [Hold E] {Def.Verb} for scrap{tool}";
             }
             return $"[E / LMB] {Def.Verb} {Def.Name}{tool}";
+        }
+
+        /// <summary>The tool it wants, as a note after the prompt, as long as that is not in the hand.</summary>
+        internal static string ToolNote(GameController gc, ResourceNodeDefinition def)
+        {
+            ToolType wants = def.RequiredTool != ToolType.None ? def.RequiredTool : def.PreferredTool;
+            string note = wants == ToolType.None ? "" : HarvestRules.ToolNote(def, gc.Session.EquippedItem?.Tool?.Type ?? ToolType.None, gc.Session.HasTool(wants));
+            return note.Length > 0 ? "  — " + note : "";
         }
 
         public void Interact(GameController gc)

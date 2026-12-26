@@ -19,8 +19,7 @@ namespace Afterfall.Presentation
         public bool PrimaryHarvests => true;
         public Vector3 FocusPoint => transform.position + Vector3.up;
 
-        public string Prompt(GameController gc) =>
-            $"[E / LMB] {Def.Verb} {Def.Name}" + (Def.RequiredTool != ToolType.None ? $"  — needs {HarvestRules.ToolName(Def.RequiredTool)}" : "");
+        public string Prompt(GameController gc) => $"[E / LMB] {Def.Verb} {Def.Name}{ResourceNodeView.ToolNote(gc, Def)}";
 
         public void Interact(GameController gc) => gc.HarvestGrowth(this);
 
