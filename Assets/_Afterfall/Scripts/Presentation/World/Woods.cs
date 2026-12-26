@@ -91,6 +91,8 @@ namespace Afterfall.Presentation
         private const int Steps = 6, Whole = 0, Shade = 1, Coming = 2, Going = Coming + Steps, Ways = Going + Steps;
         /// <summary>Seconds in which one level takes the place of another.</summary>
         private const float Change = 0.4f;
+        /// <summary>So far beyond its limit a thing in the picture is already watched, so that it fades in when somebody walks towards it.</summary>
+        private const float Watched = 8f;
         /// <summary>The level of a tree that is not drawn at all.</summary>
         private const byte None = Levels;
         private readonly Batch[] _batches = new Batch[WoodsKit.Models * Levels * Ways];
@@ -249,7 +251,7 @@ namespace Afterfall.Presentation
             Light sun = RenderSettings.sun;
             bool shadows = sun != null && sun.isActiveAndEnabled && sun.shadows != LightShadows.None && sun.intensity > 0.01f;
             Vector3 way = shadows ? sun.transform.forward : Vector3.down;
-            float reach = Mathf.Max(_limits[2], _workGone) / zoom + 10f;
+            float reach = (Mathf.Max(_limits[2], _workGone) + Watched) / zoom + 2f;
             foreach (Tile tile in _near) Walk(tile, reach, eye, zoom, shadows, way);
             foreach (int key in _used) Draw(key);
             _used.Clear();
@@ -283,12 +285,13 @@ namespace Afterfall.Presentation
             bool tree = s.Model < WoodsKit.Trees;
             float gone = tree ? _limits[2] : s.Plant < 0 || IsSolid(s.Model) ? _workGone : _shrubsGone;
             bool followed = s.Frame == _frame - 1;
-            if (near >= gone && !(followed && (s.Level != None || _now - s.Turned < Change))) return;
+            if (near >= gone + Watched && !(followed && (s.Level != None || _now - s.Turned < Change))) return;
             var middle = new Vector3(x, s.Y + s.Height * 0.5f, z);
             float radius = s.Height * 0.5f + s.Reach * 0.7f;
             if (Seen(middle, radius))
             {
-                // What comes into the picture has its level at once, what is in it already changes in front of everybody's eyes.
+                // What comes into the picture from the side has its level at once, what is in it already changes in front of
+                // everybody's eyes; so does what was too far off a moment ago.
                 byte level = LevelAt(near, tree, gone, followed ? s.Level : (byte)0);
                 if (!followed)
                 {
@@ -316,7 +319,7 @@ namespace Afterfall.Presentation
                 return;
             }
             // Out of the picture, but its shadow may not be. A coarser tree throws much the same one.
-            if (!shadows || away > _shadowReach) return;
+            if (!shadows || away > _shadowReach || near >= gone) return;
             Vector3 shade = way * Mathf.Min(45f, s.Height * 0.6f / Mathf.Max(0.05f, -way.y));
             if (!Seen(middle + shade * 0.5f, radius) && !Seen(middle + shade, radius)) return;
             Put(ref s, x, z, tree ? near < _limits[1] ? 1 : 2 : 1, Shade);
