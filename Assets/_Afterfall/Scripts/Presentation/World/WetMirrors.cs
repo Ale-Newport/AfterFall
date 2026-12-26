@@ -32,7 +32,7 @@ namespace Afterfall.Presentation
         internal static readonly List<Glint> Others = new List<Glint>();
 
         // Candela by LampKind, as a mirror a street away sees them, and half the length of what shines.
-        private static readonly float[] Candela = { 34f, 12f, 5f }, Half = { 0f, 1.9f, 0f };
+        private static readonly float[] Candela = { 34f, 12f, 5f, 13f }, Half = { 0f, 1.9f, 0f, 1.4f };
 
         private struct Near
         {

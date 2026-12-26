@@ -209,8 +209,8 @@ namespace Afterfall.Presentation
                 int style = Frontage.Style(p);
                 var use = (Programme)(p.Variant >> 4);
                 StreetFront front = BuildingPlans.FrontOf(p);
-                // The shop lights its pavement whether or not the real building has taken over.
-                if (Shopfront.Displays(front.Trade)) Shopfront.Spill(kit[Glow], kit.Lamps, front, style, shape.Depth);
+                // The shop and its sign light the pavement whether or not the real building has taken over.
+                Shopfront.Spill(kit[Glow], kit.Lamps, front, style, shape.Depth);
                 if (!draw) continue;
                 Exterior(kit, shape, style, use, front, p.Position.X * 7.1f + p.Position.Z * 3.3f, p.InteriorRevision >= 3);
                 Kit.Cell cell = kit.At(pos);

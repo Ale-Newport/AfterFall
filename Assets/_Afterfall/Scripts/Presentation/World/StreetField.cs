@@ -17,13 +17,13 @@ namespace Afterfall.Presentation
 
         private static readonly int MapId = Shader.PropertyToID("_AfterfallStreetMap"), FromId = Shader.PropertyToID("_AfterfallStreetFrom"),
             AreaId = Shader.PropertyToID("_AfterfallStreetArea"), BurningId = Shader.PropertyToID("_AfterfallStreetBurning"),
-            PostId = Shader.PropertyToID("_AfterfallStreetPost"), ShopId = Shader.PropertyToID("_AfterfallStreetShop");
+            PostId = Shader.PropertyToID("_AfterfallStreetPost"), HueId = Shader.PropertyToID("_AfterfallStreetHue");
 
         // Linear light, stronger in colour than the lamps look: the night's cold, pale grade takes much of it away again.
-        private static readonly Color Post = new Color(1f, 0.53f, 0.2f), Shop = new Color(1f, 0.74f, 0.46f);
+        private static readonly Color Post = new Color(1f, 0.53f, 0.2f);
 
-        /// <summary>Light of a street lamp and of one bay of a shop on the pavement before it, and how far any of it gets.</summary>
-        private const float PostLight = 0.6f, PostReach = 40f, ShopLight = 0.38f, ShopReach = 24f, StallLight = 0.2f, StallReach = 12f;
+        /// <summary>Light of a street lamp, of two bays of a shop, of a stall and of a lit sign on the pavement before it, and how far any of it gets.</summary>
+        private const float PostLight = 0.6f, PostReach = 40f, ShopLight = 0.38f, ShopReach = 24f, StallLight = 0.2f, StallReach = 12f, SignLight = 0.2f, SignReach = 15f;
 
         /// <summary>Without real lamps (the lowest quality) the soft light has to do.</summary>
         private const float Alone = 1.5f;
@@ -36,7 +36,7 @@ namespace Afterfall.Presentation
             public readonly List<ChunkContent> Chunks = new List<ChunkContent>();
         }
 
-        private static Texture2D _light, _from;
+        private static Texture2D _light, _from, _hue;
 
         private readonly GameController _gc;
         private readonly WorldLayout _layout;
@@ -92,7 +92,6 @@ namespace Afterfall.Presentation
             float strength = StreetLightMap.Full * (QualitySettings.GetQualityLevel() <= 0 ? Alone : 1f);
             Shader.SetGlobalVector(BurningId, _burning * strength);
             Shader.SetGlobalVector(PostId, Post);
-            Shader.SetGlobalVector(ShopId, Shop);
             if (_shown != null) Shader.SetGlobalVector(AreaId, new Vector4(_shown.Map.CornerX, _shown.Map.CornerZ, 1f / StreetLightMap.Metres, 1f));
         }
 
@@ -192,6 +191,14 @@ namespace Afterfall.Presentation
                     source.TowardsZ = lamp.Towards.z;
                     source.Ground = at.y - 2.95f;
                     break;
+                case LampKind.Sign:
+                    at += lamp.Towards * 1.2f;
+                    source.Strength = SignLight;
+                    source.Reach = SignReach;
+                    source.TowardsX = lamp.Towards.x;
+                    source.TowardsZ = lamp.Towards.z;
+                    source.Ground = at.y - Shopfront.SignHeight;
+                    break;
                 case LampKind.Stall:
                     source.Strength = StallLight;
                     source.Reach = StallReach;
@@ -205,6 +212,10 @@ namespace Afterfall.Presentation
             }
             source.X = at.x;
             source.Z = at.z;
+            Color hue = lamp.Colour.linear;
+            source.Red = hue.r;
+            source.Green = hue.g;
+            source.Blue = hue.b;
             return true;
         }
 
@@ -221,6 +232,7 @@ namespace Afterfall.Presentation
             if (_light == null)
             {
                 _light = new Texture2D(StreetLightMap.Size, StreetLightMap.Size, TextureFormat.RGBA32, false, true) { name = "Street light", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
+                _hue = new Texture2D(StreetLightMap.Coarse, StreetLightMap.Coarse, TextureFormat.RGBA32, false, true) { name = "Street light colours", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
                 _from = new Texture2D(StreetLightMap.Coarse, StreetLightMap.Coarse, TextureFormat.RGBAHalf, false, true) { name = "Street light sides", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
             }
             Job done = _next;
@@ -228,7 +240,10 @@ namespace Afterfall.Presentation
             _light.Apply(false);
             _from.SetPixelData(done.From, 0);
             _from.Apply(false);
+            _hue.SetPixelData(done.Map.Hue, 0);
+            _hue.Apply(false);
             Shader.SetGlobalTexture(MapId, _light);
+            Shader.SetGlobalTexture(HueId, _hue);
             Shader.SetGlobalTexture(FromId, _from);
             _next = _shown ?? new Job();
             _shown = done;

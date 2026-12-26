@@ -74,6 +74,27 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void ARedSignAndAWhiteShopColourTheirOwnPavement_AndStreetLampsNobodys()
+        {
+            StreetSource Lit(float x, float red, float green, float blue) => new StreetSource { X = x, Z = 500f, Ground = 5f, Strength = 0.3f, Reach = 15f, TowardsZ = 1f, Hours = LampHours.Evening, Red = red, Green = green, Blue = blue };
+            StreetLightMap map = Map(new List<StreetSource> { Lit(460f, 1f, 0.3f, 0.16f), Lit(540f, 1f, 0.93f, 0.8f), Post(500f, 500f) });
+            (float Red, float Green, float Blue) Hue(float x, float z)
+            {
+                int at = ((int)(z / 4f) * StreetLightMap.Coarse + (int)(x / 4f)) * 4;
+                return (map.Hue[at] / 255f, map.Hue[at + 1] / 255f, map.Hue[at + 2] / 255f);
+            }
+            var red = Hue(460f, 504f);
+            Assert.That(red.Red, Is.EqualTo(1f));
+            Assert.That(red.Green, Is.LessThan(0.4f));
+            Assert.That(red.Blue, Is.LessThan(0.25f));
+            Assert.That(Hue(540f, 504f).Blue, Is.GreaterThan(0.7f));
+            var plain = Hue(500f, 480f);
+            Assert.That(plain.Green, Is.EqualTo(StreetLightMap.PlainGreen).Within(0.01f), "no shop near: the plain colour, whatever a street lamp does");
+            Assert.That(plain.Blue, Is.EqualTo(StreetLightMap.PlainBlue).Within(0.01f));
+            for (float x = 440f; x < 560f; x += 4f) Assert.That(Math.Abs(Hue(x, 504f).Blue - Hue(x + 4f, 504f).Blue), Is.LessThan(0.35f), $"no edge at {x}");
+        }
+
+        [Test]
         public void TheLightKnowsWhereItComesFromAndHowHighItsStreetLies()
         {
             StreetLightMap map = Map(new List<StreetSource> { Post(500f, 500f, 33f) });

@@ -9,9 +9,10 @@
 
 TEXTURE2D(_AfterfallStreetMap);  // square roots of the light of street lamps, evening shops, day shops and those open all night
 TEXTURE2D(_AfterfallStreetFrom); // the side it comes from (x, z) and the height of the street
+TEXTURE2D(_AfterfallStreetHue);  // the colour of what shops and signs throw there
 float4 _AfterfallStreetArea;     // xy: the world point of the map's corner, z: 1 / its metres, w: 1 while it is there
 float4 _AfterfallStreetBurning;  // how brightly each kind burns now, all zero by day
-float4 _AfterfallStreetPost, _AfterfallStreetShop; // the colours of street lamps and of shops
+float4 _AfterfallStreetPost;     // the colour of street lamps
 
 // How far from the edge of the map a place is, 0 to 1.
 half AfterfallStreetEdge(float2 uv)
@@ -27,7 +28,10 @@ half4 AfterfallStreetAt(float2 world)
     half4 lamps = SAMPLE_TEXTURE2D_LOD(_AfterfallStreetMap, sampler_LinearClamp, uv, 0);
     lamps *= lamps * (half4)_AfterfallStreetBurning * AfterfallStreetEdge(uv);
     half shops = lamps.y + lamps.z + lamps.w;
-    return half4((half3)_AfterfallStreetPost.rgb * lamps.x + (half3)_AfterfallStreetShop.rgb * shops, lamps.x + shops);
+    half3 light = (half3)_AfterfallStreetPost.rgb * lamps.x;
+    UNITY_BRANCH
+    if (shops > 0.001h) light += (half3)SAMPLE_TEXTURE2D_LOD(_AfterfallStreetHue, sampler_LinearClamp, uv, 0).rgb * shops;
+    return half4(light, lamps.x + shops);
 }
 
 // What a surface gets of it. faceWS: the surface's own normal, normalWS: with its relief.

@@ -20,6 +20,9 @@ namespace Afterfall.Domain.World
         /// <summary>The way a shop's front looks (length 1); zero for a lamp that shines to all sides.</summary>
         public float TowardsX, TowardsZ;
 
+        /// <summary>The colour of a shop's window or sign (linear, any strength). Street lamps all have the one of their glass.</summary>
+        public float Red, Green, Blue;
+
         public LampHours Hours;
     }
 
@@ -62,6 +65,12 @@ namespace Afterfall.Domain.World
 
         /// <summary>For every four cells: the side the light comes from (x, z, length 0 to 1) and the height of the street.</summary>
         public readonly float[] From = new float[Coarse * Coarse * 3];
+
+        /// <summary>For every four cells the colour of what shops and signs throw there (linear, its strongest part a full byte); the fourth byte is not used.</summary>
+        public readonly byte[] Hue = new byte[Coarse * Coarse * 4];
+
+        /// <summary>The colour of a shop's light where none has told its own.</summary>
+        public const float PlainRed = 1f, PlainGreen = 0.74f, PlainBlue = 0.46f;
 
         /// <summary>1 where a building stands.</summary>
         internal readonly byte[] Solid = new byte[Size * Size];
@@ -116,7 +125,7 @@ namespace Afterfall.Domain.World
         private const int Size = StreetLightMap.Size, Coarse = StreetLightMap.Coarse;
         private const float Cell = StreetLightMap.Cell;
 
-        private readonly float[] _sum = new float[Size * Size * 4], _across = new float[Size * Size * 4], _bounced = new float[Size * Size * 4], _way = new float[Coarse * Coarse * 4];
+        private readonly float[] _sum = new float[Size * Size * 4], _across = new float[Size * Size * 4], _bounced = new float[Size * Size * 4], _way = new float[Coarse * Coarse * 4], _hue = new float[Coarse * Coarse * 3];
 
         public void Build(StreetLightMap map, float cornerX, float cornerZ, List<StreetSource> lamps, List<Footprint> buildings)
         {
@@ -126,6 +135,7 @@ namespace Afterfall.Domain.World
             Array.Clear(map.Solid, 0, map.Solid.Length);
             Array.Clear(_sum, 0, _sum.Length);
             Array.Clear(_way, 0, _way.Length);
+            Array.Clear(_hue, 0, _hue.Length);
             foreach (Footprint b in buildings) Stand(map, b);
             foreach (StreetSource lamp in lamps) Shine(map, lamp);
             Spread(map);
@@ -165,7 +175,7 @@ namespace Afterfall.Domain.World
             Range(lz - lamp.Reach, lz + lamp.Reach, out int z0, out int z1);
             if (x0 > x1 || z0 > z1) return;
             map.Lamps++;
-            bool front = lamp.TowardsX != 0f || lamp.TowardsZ != 0f;
+            bool front = lamp.TowardsX != 0f || lamp.TowardsZ != 0f, coloured = lamp.Red + lamp.Green + lamp.Blue > 0f;
             int band = (int)lamp.Hours;
             for (int j = z0; j <= z1; j++)
                 for (int i = x0; i <= x1; i++)
@@ -191,6 +201,11 @@ namespace Afterfall.Domain.World
                     _way[coarse + 1] -= dz * side;
                     _way[coarse + 2] += lamp.Ground * light;
                     _way[coarse + 3] += light;
+                    if (band == 0 || !coloured) continue;
+                    int hue = coarse / 4 * 3;
+                    _hue[hue] += lamp.Red * light;
+                    _hue[hue + 1] += lamp.Green * light;
+                    _hue[hue + 2] += lamp.Blue * light;
                 }
         }
 
@@ -282,6 +297,36 @@ namespace Afterfall.Domain.World
                 map.From[c * 3 + 2] = w > 0f ? _way[c * 4 + 2] / w : float.NaN;
             }
             Level(map.From);
+            Tint(map.Hue);
+        }
+
+        // The mean colour over some metres, as wide as the light is thrown back, so that no cell of it shows.
+        private void Tint(byte[] hue)
+        {
+            for (int j = 0; j < Coarse; j++)
+                for (int i = 0; i < Coarse; i++)
+                {
+                    float r = 0f, g = 0f, b = 0f;
+                    for (int z = Math.Max(0, j - 1); z <= Math.Min(Coarse - 1, j + 1); z++)
+                        for (int x = Math.Max(0, i - 1); x <= Math.Min(Coarse - 1, i + 1); x++)
+                        {
+                            int k = (z * Coarse + x) * 3;
+                            float w = x == i && z == j ? 2f : 1f;
+                            r += _hue[k] * w;
+                            g += _hue[k + 1] * w;
+                            b += _hue[k + 2] * w;
+                        }
+                    // A trace of the plain colour, which is all of it where no shop is near.
+                    r += StreetLightMap.PlainRed * 0.01f;
+                    g += StreetLightMap.PlainGreen * 0.01f;
+                    b += StreetLightMap.PlainBlue * 0.01f;
+                    float full = 255f / Math.Max(r, Math.Max(g, b));
+                    int at = (j * Coarse + i) * 4;
+                    hue[at] = (byte)(r * full + 0.5f);
+                    hue[at + 1] = (byte)(g * full + 0.5f);
+                    hue[at + 2] = (byte)(b * full + 0.5f);
+                    hue[at + 3] = 255;
+                }
         }
 
         // Where no light falls no lamp has told the height of the street: it takes its neighbour's, so that the shaders can read between two cells.
