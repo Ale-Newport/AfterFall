@@ -108,17 +108,25 @@ namespace Afterfall.Presentation
                 line.Sort();
                 return line[line.Count / 2];
             }
-            float worst = 1f;
+            float worst = 1f, palest = 0f;
             // Beside the towers, where nothing stands before the sky.
             foreach (var (from, to) in new[] { (.04f, .12f), (.88f, .96f) })
             {
-                float low = float.MaxValue, above = 0f;
+                float low = float.MaxValue, high = 0f, above = 0f;
                 int rows = 0;
-                for (int row = Mathf.RoundToInt(Row(-.7f)); row <= Row(0f); row++) low = Mathf.Min(low, Shown(row, from, to));
+                for (int row = Mathf.RoundToInt(Row(-.7f)); row <= Row(0f); row++)
+                {
+                    float shown = Shown(row, from, to);
+                    low = Mathf.Min(low, shown);
+                    high = Mathf.Max(high, shown);
+                }
                 for (int row = Mathf.RoundToInt(Row(1f)); row <= Row(4f); row++, rows++) above += Shown(row, from, to);
-                worst = Mathf.Min(worst, low / Mathf.Max(1f, above / Mathf.Max(1, rows)));
+                above = Mathf.Max(1f, above / Mathf.Max(1, rows));
+                worst = Mathf.Min(worst, low / above);
+                palest = Mathf.Max(palest, high / above);
             }
             Check(worst > .75f, $"The glow in the sky reaches down to the land, {name}: along the horizon {worst:0%} of what is above it");
+            Check(palest < 1.4f, $"The land does not lie before it as a pale slab, {name}: at most {palest:0%} of what is above it");
         }
 
         // The picture as it is shown: 0 black to 100 white, the mean and the darkest and brightest tenth of it.

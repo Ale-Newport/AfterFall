@@ -79,7 +79,8 @@ namespace Afterfall.Presentation
             Sky.Update(eye.ToWorld(), weather.Cloud, weather.Rain, weather.Storm, dt);
             Mirrors.Update(eye, view, _gc.Wet != null ? _gc.Wet.Film : 0f, dt);
             Overhead = Shown ? Sky.Overhead * CityLights.Night : 0f;
-            _haze = Shown && QualitySettings.GetQualityLevel() == 0 ? Sky.Horizon(view.transform.forward) : Color.clear;
+            // One colour for every side: with all the glow from ahead, the land beside the city would be paler than the sky over it.
+            _haze = Shown && QualitySettings.GetQualityLevel() == 0 ? Sky.Horizon(view.transform.forward) * 0.4f : Color.clear;
 
             _look -= dt;
             if (_look <= 0f)
