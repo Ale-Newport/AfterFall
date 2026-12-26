@@ -110,7 +110,7 @@ namespace Afterfall.Services
                 if (!string.IsNullOrEmpty(v.SeedKey)) vehicles.Add(v.SeedKey);
             foreach (VehicleSeed seed in vehicleSeeds)
             {
-                if (vehicles.Contains(seed.Key)) continue;
+                if (vehicles.Contains(seed.Key) || !VehicleLoot.SpotIsFree(world, seed)) continue;
                 Afterfall.Domain.Vehicles.VehicleDefinition def = content.Vehicle(seed.DefId);
                 if (def == null) continue;
                 Afterfall.Domain.Vehicles.VehicleState v = VehicleService.Create(world, content, def, seed.Position, seed.Yaw);
@@ -133,6 +133,7 @@ namespace Afterfall.Services
                     if (seed.KeyInGlovebox && !string.IsNullOrEmpty(v.LockId) && content.Items.Contains(Afterfall.Domain.Vehicles.VehicleRules.KeyItem))
                         v.Glovebox.TryAddStack(new ItemStack(Afterfall.Domain.Vehicles.VehicleRules.CarKeyFor(content.Items), 1, 0, v.LockId));
                 }
+                VehicleLoot.Load(world, content, v, seed.LootTable);
                 world.AddVehicle(v);
                 created++;
             }

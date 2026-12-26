@@ -280,6 +280,12 @@ namespace Afterfall.Domain.World
         /// <summary>Its key is in its own glovebox (an unlocked car someone left in a hurry).</summary>
         public bool KeyInGlovebox { get; set; }
 
+        /// <summary>An ordinary vehicle of its place: the finished chunk settles its kind by what stands round it (<c>BasinWorld.Fleet</c>).</summary>
+        public bool Common { get; set; }
+
+        /// <summary>What it is loaded with, besides the things below ("" nothing).</summary>
+        public string LootTable { get; set; } = "";
+
         public List<string> TrunkItems { get; } = new List<string>();
         public List<string> GloveboxItems { get; } = new List<string>();
     }

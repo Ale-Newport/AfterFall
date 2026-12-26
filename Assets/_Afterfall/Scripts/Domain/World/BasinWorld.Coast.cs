@@ -474,7 +474,7 @@ namespace Afterfall.Domain.World
                     // Draw the original seed before testing the moving lanes. A lost bay must
                     // not reroll the contents, paint or keys of subsequent parked vehicles.
                     var vehicle = WorldGenerator.ParkedVehicle(stalls, $"vehicle:ward:{(int)p.X}:{(int)p.Z}",
-                        G(bay.X, bay.Z), yaw, "Northbridge", true);
+                        G(bay.X, bay.Z), yaw, "Northbridge", true, true);
                     if (StreetTraffic.Reserved(bay))
                     {
                         bay = p - offset;
@@ -487,7 +487,7 @@ namespace Afterfall.Domain.World
                 else if (length > 19 && seg.Half >= 3 && seg.Half <= 5 && rng.NextFloat() < .04f)
                 {
                     Vec3 spot = p + WorldGenerator.Rotate(new Vec3(seg.Half - 1.3f, 0, 0), yaw);
-                    c.Vehicles.Add(WorldGenerator.ParkedVehicle(rng, $"vehicle:coast:{c.X}:{c.Z}:{parked++}", spot, yaw, "Coast", true));
+                    c.Vehicles.Add(WorldGenerator.ParkedVehicle(rng, $"vehicle:coast:{c.X}:{c.Z}:{parked++}", spot, yaw, "Coast", true, true));
                 }
             }
 
@@ -517,6 +517,8 @@ namespace Afterfall.Domain.World
                     Vec3.DistanceXZ(spawn, s.Position) < 24));
             PopulateFinds(c);
             if (HasHillside) PlaceTownLamps(c);
+            MixVehicles(c);
+            if (HasHillside) PlaceServices(c);
         }
     }
 }
