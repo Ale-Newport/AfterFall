@@ -279,6 +279,7 @@ namespace Afterfall.Domain.World
                 AddZebra(d.A, d.B, 1.3f);
                 foreach (StreetTraffic.Signal head in d.Heads)
                 {
+                    if (!head.Posted) continue;
                     // The head faces the traffic it stops. Cars stop with their middle on the bar, so the line lies
                     // half a car nearer the junction, across the incoming half of the street.
                     double yaw = head.Heading * Math.PI / 180.0;

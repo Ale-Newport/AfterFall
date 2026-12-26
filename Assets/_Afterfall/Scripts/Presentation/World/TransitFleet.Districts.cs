@@ -122,6 +122,7 @@ namespace Afterfall.Presentation
                 var metal = new Color(.072f, .085f, .081f);
                 foreach (var head in area.Heads)
                 {
+                    if (!head.Posted) continue;
                     var facing = Quaternion.Euler(0, head.Heading, 0);
                     var pos = Ground(head.Pole);
                     var frame = Matrix4x4.TRS(pos, facing, Vector3.one);
@@ -148,7 +149,7 @@ namespace Afterfall.Presentation
                 axis.y = 0;
                 _out = Quaternion.LookRotation(axis);
                 _back = Quaternion.LookRotation(-axis);
-                for (int j = 0; j < 2; j++)
+                for (int j = 0; j < 2 && area.WalkPosted; j++)
                 {
                     var frame = Matrix4x4.TRS(j == 0 ? a : b, Quaternion.LookRotation(j == 0 ? axis : -axis), Vector3.one);
                     paint.Matrix = lights[2].Matrix = lights[3].Matrix = frame;
@@ -164,6 +165,7 @@ namespace Afterfall.Presentation
                     lights[2].Box(new Vector3(post, 2.04f, .24f), new Vector3(.21f, .21f, .035f), Quaternion.Euler(0, 0, 45));
                     lights[3].Box(new Vector3(post, 2.04f, .24f), new Vector3(.315f, .105f, .035f));
                 }
+                if (paint.VertexCount == 0) return; // only lanes meet here
                 _owned[4] = paint.Build("Signal posts");
                 paint.Recycle();
                 Shapes.Mesh(_root, "Intersection", _owned[4], MaterialLibrary.Surface(Surface.PaintedMetal, Color.white, .35f, .3f), Vector3.zero);
@@ -204,7 +206,7 @@ namespace Afterfall.Presentation
                 }
                 bool visible = power && (!NorthbridgeJunction.Clearing(time) || time % 1 < .62);
                 int walk = _area.WalkLit ? 1 : 0;
-                if (_visible != visible || _walk != walk)
+                if (_lamps[2] != null && (_visible != visible || _walk != walk))
                 {
                     _visible = visible;
                     _walk = walk;

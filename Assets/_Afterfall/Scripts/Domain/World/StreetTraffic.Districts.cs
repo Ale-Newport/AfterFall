@@ -15,7 +15,14 @@ namespace Afterfall.Domain.World
             public Vec3 Bar { get; internal set; }
             public Vec3 Pole { get; internal set; }
             public float Heading { get; internal set; }
+            /// <summary>The whole metres of the street it stops.</summary>
             public int Width { get; internal set; }
+
+            /// <summary>
+            /// Whether a post and a stop line stand for it. The lanes and tracks narrower than a street with pavements have
+            /// neither: whoever drives out of one gives way as the lights have it, without a post in the grass.
+            /// </summary>
+            public bool Posted => Width >= 5;
             public int Phase { get; internal set; }
             public int Group { get; internal set; }
         }
@@ -42,18 +49,27 @@ namespace Afterfall.Domain.World
             public const float WalkPostAside = 1.47f;
             private Vec3[] _posts;
 
-            /// <summary>Every post of the crossing, on the plan: the traffic lights, then the lights for people on foot at A and at B.</summary>
+            /// <summary>Whether the people who cross here have lights of their own: not where only lanes meet.</summary>
+            public bool WalkPosted => Array.Exists(Heads, h => h.Posted);
+
+            /// <summary>
+            /// Every post of the crossing, on the plan: the traffic lights, then the two lights for people on foot at A and at B.
+            /// Empty where only lanes meet.
+            /// </summary>
             public Vec3[] Posts
             {
                 get
                 {
                     if (_posts != null) return _posts;
-                    var posts = new Vec3[Heads.Length + 2];
-                    for (int i = 0; i < Heads.Length; i++) posts[i] = Heads[i].Pole;
-                    Vec3 over = (B - A).Normalized, right = new Vec3(over.Z, 0, -over.X) * WalkPostAside;
-                    posts[Heads.Length] = A + right;
-                    posts[Heads.Length + 1] = B - right;
-                    return _posts = posts;
+                    var posts = new List<Vec3>();
+                    foreach (Signal head in Heads) if (head.Posted) posts.Add(head.Pole);
+                    if (WalkPosted)
+                    {
+                        Vec3 over = (B - A).Normalized, right = new Vec3(over.Z, 0, -over.X) * WalkPostAside;
+                        posts.Add(A + right);
+                        posts.Add(B - right);
+                    }
+                    return _posts = posts.ToArray();
                 }
             }
 

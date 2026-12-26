@@ -51,7 +51,7 @@ namespace Afterfall.Presentation
                 {
                     // The plan of a crossing is flat; its posts stand on the ground.
                     for (int i = 0; i < area.Posts.Length; i++)
-                        Stand(layout.Ground(area.Posts[i].X, area.Posts[i].Z), i < area.Heads.Length ? ChunkContent.Kerb.Signal : ChunkContent.Kerb.Sign);
+                        Stand(layout.Ground(area.Posts[i].X, area.Posts[i].Z), i < area.Posts.Length - 2 ? ChunkContent.Kerb.Signal : ChunkContent.Kerb.Sign);
                     if (area.Shown) Bystander.Add((area.Panic?.At ?? area.Position).ToUnity());
                 }
             foreach (Afterfall.Domain.Colony.ColonistState c in gc.Session.World.Colonists.Values)

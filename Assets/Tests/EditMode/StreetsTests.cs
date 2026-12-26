@@ -69,6 +69,67 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void NoTrafficLightOrStopLineStandsBesideALane()
+        {
+            var world = new WorldState(20261107, new GameSettings(), new SimulationClock(6000000), new IdAllocator(), Coast.Value.Size) { Layout = Coast.Value, Player = new PlayerState() };
+            var traffic = new StreetTraffic(world);
+            var main = new List<StreetSegment>();
+            foreach (RoadPath r in Coast.Value.Roads)
+                if (!r.Rail && (r.HasPavements || r.Width >= 9f))
+                    for (int i = 1; i < r.Points.Count; i++) main.Add(new StreetSegment(r, r.Points[i - 1], r.Points[i]));
+            int posted = 0, lanes = 0;
+            foreach (StreetTraffic.District d in traffic.Districts)
+            {
+                foreach (StreetTraffic.Signal head in d.Heads)
+                {
+                    if (!head.Posted)
+                    {
+                        lanes++;
+                        Assert.IsFalse(d.Posts.Any(p => p.Equals(head.Pole)), $"{d.Key}: no post at a lane");
+                        continue;
+                    }
+                    posted++;
+                    double yaw = head.Heading * Math.PI / 180;
+                    float fx = (float)Math.Sin(yaw), fz = (float)Math.Cos(yaw);
+                    Assert.IsTrue(main.Any(s => Math.Abs(s.Dx * fx + s.Dz * fz) > 0.9f && s.Edge(head.Bar.X, head.Bar.Z) < 0f), $"{d.Key}: a light at {head.Pole} stops a street with pavements or a main road");
+                }
+                Assert.AreEqual(d.Heads.Count(h => h.Posted) + (d.Heads.Any(h => h.Posted) ? 2 : 0), d.Posts.Length, d.Key);
+            }
+            Assert.Greater(posted, 3000);
+            Assert.Greater(lanes, 1500);
+            // Around the start of the game: a stop line for every post, none for a lane.
+            var source = new StreetPlan.Source(1, 7);
+            foreach (RoadPath r in Coast.Value.Roads) source.Add(r);
+            foreach (StreetTraffic.District d in traffic.Districts) source.Add(d);
+            StreetPlan plan = StreetPlan.Build(source);
+            int bars = 0;
+            foreach (StreetTraffic.Signal head in traffic.Districts.SelectMany(d => d.Heads))
+            {
+                double yaw = head.Heading * Math.PI / 180;
+                float fx = (float)Math.Sin(yaw), fz = (float)Math.Cos(yaw), lane = head.Width * 0.23f;
+                float x = head.Bar.X - fx * 2.35f - fz * lane, z = head.Bar.Z - fz * 2.35f + fx * lane;
+                if (WorldLayout.ChunkOf(x) != 1 || WorldLayout.ChunkOf(z) != 7) continue;
+                bool drawn = plan.Marks.Any(m => m.Art == StreetArt.Band && Math.Abs(m.X - x) < 0.05f && Math.Abs(m.Z - z) < 0.05f);
+                Assert.AreEqual(head.Posted, drawn, $"Stop line at {x:0.0}, {z:0.0} on a street of {head.Width} m");
+                if (drawn) bars++;
+            }
+            Assert.Greater(bars, 10);
+        }
+
+        [Test]
+        public void ALaneWithoutKerbsHasNoSquareRepairs()
+        {
+            int kerbed = 0;
+            for (int i = 0; i < 12; i++)
+            {
+                float z = 40f + i * 37f;
+                Assert.IsFalse(Plan(0, 0, Road(4f, false, "local", (20f, z), (490f, z))).Marks.Any(m => m.Art == StreetArt.PatchA || m.Art == StreetArt.PatchB), "A lane");
+                kerbed += Plan(0, 0, Road(6f, true, "local", (20f, z), (490f, z))).Marks.Count(m => m.Art == StreetArt.PatchA || m.Art == StreetArt.PatchB);
+            }
+            Assert.Greater(kerbed, 20, "The streets keep theirs");
+        }
+
+        [Test]
         public void AStraightStreetHasAKerbAlongEachSide()
         {
             StreetPlan plan = Plan(0, 0, Road(8f, true, "residential", (60f, 200f), (460f, 200f)));
