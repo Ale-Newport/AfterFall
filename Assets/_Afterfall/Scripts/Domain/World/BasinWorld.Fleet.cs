@@ -76,7 +76,8 @@ namespace Afterfall.Domain.World
                 if (lot.Kind == 3 || lot.Use == (int)Programme.Works) works++;
                 else if (lot.Kind == 5 || lot.Kind == 2 && lot.Use != (int)Programme.Flats) busy++;
                 else homes++;
-            if (works > 0 && works * 6 >= homes + busy) return FleetQuarter.Works;
+            // A shed with hardly a building round it is a barn in the fields, not a workshop.
+            if (works > 0 && works * 6 >= homes + busy && LotsWithin(p, 150f) > 4) return FleetQuarter.Works;
             if (busy >= 2 && busy * 2 >= homes) return FleetQuarter.Centre;
             if (homes + busy < 3) return FleetQuarter.Country;
             return HasNorthbridge && InCity(p) ? FleetQuarter.Homes : FleetQuarter.Town;
@@ -204,7 +205,6 @@ namespace Afterfall.Domain.World
 
         private string[] KindsAt(CoastSurvey.Lot lot, float roll, float pick)
         {
-            bool town = _coast.Urban(lot.Centre.X, lot.Centre.Z) > 0f;
             switch ((Programme)lot.Use)
             {
                 case Programme.PoliceStation: return new[] { FleetRules.Police, FleetRules.Police, FleetRules.Police };
@@ -218,8 +218,8 @@ namespace Afterfall.Domain.World
                 case Programme.Store: return roll < 0.14f ? new[] { FleetRules.Van } : Array.Empty<string>();
             }
             if (lot.Kind != 3) return Array.Empty<string>();
-            // A shed in a town is a workshop, one in the fields a barn.
-            if (town) return roll < 0.2f ? new[] { pick < 0.7f ? FleetRules.Van : FleetRules.Pickup } : Array.Empty<string>();
+            // A shed among others is a workshop, one in the fields a barn.
+            if (QuarterAt(lot.Centre) != FleetQuarter.Country) return roll < 0.2f ? new[] { pick < 0.7f ? FleetRules.Van : FleetRules.Pickup } : Array.Empty<string>();
             return roll < 0.45f ? new[] { pick < 0.5f ? FleetRules.Pickup : pick < 0.85f ? FleetRules.Suv : FleetRules.Quad } : Array.Empty<string>();
         }
 

@@ -41,7 +41,7 @@ namespace Afterfall.Presentation
                 yield return FleetDowntown(gc);
                 yield return FleetPlace(gc, "the station at Gullhaven", new Vec3(919f, 0f, 3515f), 26f, "fleet_03_station_taxis", 17f, 3.2f, "taxi");
                 yield return FleetPlace(gc, "the workshops of Freight End", new Vec3(643f, 0f, 6599f), 28f, "fleet_04_workshops", 17f, 3.4f, "pickup", "van");
-                yield return FleetPlace(gc, "a farm", new Vec3(7962f, 0f, 8249f), 24f, "fleet_05_farm", 11f, 2.4f, "suv");
+                yield return FleetPlace(gc, "the barns of a farm", new Vec3(9104f, 0f, 5261f), 24f, "fleet_05_farm", 13f, 2.6f, "pickup");
                 yield return FleetPlace(gc, "the hospital", new Vec3(1812f, 0f, 6920f), 24f, "fleet_06_hospital", 15f, 2.8f, "ambulance");
                 yield return FleetHolds(gc, new Vec3(1812f, 0f, 6920f), "ambulance", "fleet_07_ambulance_holds");
                 yield return FleetPlace(gc, "the police station", new Vec3(1297f, 0f, 6771f), 26f, "fleet_08_police_station", 15f, 2.8f, "police");

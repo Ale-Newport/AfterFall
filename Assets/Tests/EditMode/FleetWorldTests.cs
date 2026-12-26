@@ -121,6 +121,32 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void Barns_HaveTheVehiclesOfTheCountry_AndWorkshopsThoseOfATrade()
+        {
+            Coast();
+            var world = (BasinWorld)_coast.Chunks;
+            List<VehicleSeed> own = Parked().Where(v => v.Key.StartsWith(BasinWorld.ServicePrefix, StringComparison.Ordinal)).ToList();
+            int barns = 0, used = 0, shops = 0;
+            foreach (PropPlacement shed in Coast().Cast<ChunkContent>().SelectMany(c => c.Blocks).Where(b => b.Kind == "city_shed"))
+            {
+                bool barn = world.QuarterAt(shed.Position) == FleetQuarter.Country;
+                if (barn) barns++;
+                string site = $"{BasinWorld.ServicePrefix}{(int)shed.Position.X}:{(int)shed.Position.Z}:";
+                foreach (VehicleSeed v in own.Where(v => v.Key.StartsWith(site, StringComparison.Ordinal)))
+                {
+                    if (barn) used++;
+                    else shops++;
+                    string[] fits = barn ? new[] { "pickup", "suv", "atv" } : new[] { "van", "pickup" };
+                    CollectionAssert.Contains(fits, v.DefId, $"{v.Key} at a {(barn ? "barn" : "workshop")}");
+                }
+            }
+            TestContext.WriteLine($"{barns} barns with {used} vehicles, {shops} at workshops");
+            Assert.Greater(barns, 10, "sheds that stand alone in the fields");
+            Assert.That(used, Is.InRange(barns / 5, barns * 3 / 4), "some of them have one");
+            Assert.Greater(shops, 20);
+        }
+
+        [Test]
         public void NothingParked_StandsInAWall_ATree_ADoorway_OrAnotherVehicle()
         {
             Coast();
