@@ -19,36 +19,39 @@ namespace Afterfall.Domain.Audio
             return Math.Min(0.6f, soft * (0.3f + 0.5f * SynthVoice.Smooth((slip - 0.25f) / 0.6f)));
         }
 
-        /// <summary>The size of a puff of dust or spray, 0 = none.</summary>
+        /// <summary>The size of a puff of dust or smoke (m), 0 = none.</summary>
         public static float Dust(Ground under, float slip, float speed, float wet)
         {
             speed = Math.Abs(speed);
             float slide = EngineSoundRules.Skid(slip, speed);
-            if (!FootstepRules.Loose(under)) return slide > 0.45f && wet < 0.3f ? 0.35f + 0.3f * slide : 0f; // blue smoke of a skid
+            if (!FootstepRules.Loose(under)) return slide > 0.45f && wet < 0.3f ? 0.5f + 0.35f * slide : 0f; // the smoke of a skid
             if (wet > 0.35f || under == Ground.Snow || under == Ground.Mud || under == Ground.Water || under == Ground.Grass) return 0f;
             float k = Math.Max(slide, SynthVoice.Smooth((speed - 6f) / 14f));
-            return k < 0.1f ? 0f : 0.3f + 0.5f * k;
+            return k < 0.1f ? 0f : 0.5f + 0.6f * k;
         }
 
-        /// <summary>The colour of what flies up.</summary>
+        /// <summary>Metres between two puffs of one wheel: close enough to be one cloud.</summary>
+        public const float DustEvery = 1f;
+
+        /// <summary>The colour of what flies up: dry dust is paler than the ground it comes from.</summary>
         public static (float R, float G, float B) DustColour(Ground under)
         {
             switch (under)
             {
                 case Ground.Sand:
-                    return (0.78f, 0.69f, 0.52f);
+                    return (0.86f, 0.78f, 0.62f);
                 case Ground.Gravel:
-                    return (0.66f, 0.63f, 0.58f);
+                    return (0.82f, 0.78f, 0.71f);
                 case Ground.Dirt:
                 case Ground.Leaves:
-                    return (0.58f, 0.49f, 0.38f);
+                    return (0.74f, 0.64f, 0.51f);
                 default:
-                    return (0.82f, 0.83f, 0.86f);
+                    return (0.9f, 0.9f, 0.92f);
             }
         }
 
         /// <summary>How much of what lies behind a fresh puff it hides, 0..1.</summary>
-        public static float DustThickness(Ground under) => FootstepRules.Loose(under) ? 0.5f : 0.42f;
+        public static float DustThickness(Ground under) => FootstepRules.Loose(under) ? 0.5f : 0.4f;
 
         /// <summary>
         /// How far a wheel slides, 1 = a full skid. The wheels of the physics let go of a hard road under the pull of the engine

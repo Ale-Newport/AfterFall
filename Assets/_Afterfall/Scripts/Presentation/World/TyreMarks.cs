@@ -52,6 +52,8 @@ namespace Afterfall.Presentation
 
         public int Puffs => _dust.Thrown;
 
+        internal TyreDust Cloud => _dust;
+
         public static TyreMarks Create(GameController gc)
         {
             var go = new GameObject("Tyre marks");
@@ -165,7 +167,7 @@ namespace Afterfall.Presentation
             float size = TyreRules.Dust(under, slip, speed, wet);
             // What the front wheels raise while they only roll stays under the car.
             if (size <= 0f || (wheel < 2 && EngineSoundRules.Skid(slip, speed) < 0.45f)) return;
-            w.Puff = Time.time + Mathf.Lerp(0.2f, 0.07f, Mathf.Clamp01(speed / 20f)) * UnityEngine.Random.Range(0.8f, 1.2f);
+            w.Puff = Time.time + Mathf.Clamp(TyreRules.DustEvery / speed, 0.05f, 0.2f) * UnityEngine.Random.Range(0.8f, 1.2f);
             (float r, float g, float b) = TyreRules.DustColour(under);
             Vector3 aside = new Vector3(UnityEngine.Random.Range(-0.6f, 0.6f), UnityEngine.Random.Range(0.3f, 0.9f), UnityEngine.Random.Range(-0.6f, 0.6f));
             // The car drags the air behind it along.

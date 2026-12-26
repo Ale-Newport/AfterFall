@@ -9,7 +9,7 @@ namespace Afterfall.Presentation
     /// </summary>
     internal sealed class TyreDust : MonoBehaviour
     {
-        private const int Puffs = 128;
+        private const int Puffs = 192;
         private const float Life = 2.1f;
 
         private struct Corner
@@ -35,8 +35,8 @@ namespace Afterfall.Presentation
         /// <summary>Puffs thrown up since the game began.</summary>
         internal int Thrown { get; private set; }
 
-        /// <summary>Whether any of them can still be seen.</summary>
-        internal bool Visible => _renderer.enabled;
+        /// <summary>Keeps them from being drawn, for the scripted tour, which measures what they cost.</summary>
+        internal bool Hidden { get; set; }
 
         internal static TyreDust Create(Transform parent)
         {
@@ -106,7 +106,7 @@ namespace Afterfall.Presentation
 
         private void LateUpdate()
         {
-            bool any = Time.time - _last < Life;
+            bool any = Time.time - _last < Life && !Hidden;
             if (_renderer.enabled != any) _renderer.enabled = any;
             if (any) _material.SetFloat(Now, Time.time);
         }
