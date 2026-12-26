@@ -7,8 +7,8 @@ namespace Afterfall.Presentation
     internal static class DoorPlanks
     {
         // Lowest where it matters most, then evenly up the door.
-        private static readonly float[] Heights = { 0.5f, 1.45f, 0.98f, 1.9f };
-        private static readonly float[] Tilts = { 5f, -7f, 3f, -4f };
+        internal static readonly float[] Heights = { 0.5f, 1.45f, 0.98f, 1.9f };
+        internal static readonly float[] Tilts = { 5f, -7f, 3f, -4f };
 
         public static GameObject Build(Transform door, int count, float width, float height, float depth, int seed)
         {

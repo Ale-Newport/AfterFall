@@ -71,9 +71,14 @@ namespace Afterfall.Presentation
                 Chunks.Traces = StreetTraces();
                 FollowMains();
             }
-            begun |= _decorSince != Session.World.Outbreak.StartedAt;
+            bool moved = !begun && _decorSince != Session.World.Outbreak.StartedAt;
+            begun |= moved;
             _decorSince = Session.World.Outbreak.StartedAt;
-            if (begun) _redrawNow = true;
+            if (begun)
+            {
+                _redrawNow = true;
+                CityBuildings?.FallAgain(moved);
+            }
             else if (_redraw.Count == 0) _redrawNow = false;
             if (begun || _restless.Count > 0)
             {

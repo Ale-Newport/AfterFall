@@ -82,10 +82,14 @@ namespace Afterfall.Presentation
             WindowPane pane = WindowPane.At(e.Key);
             Vector3 at = e.Position.ToUnity();
             WindowState s = Session.World.WindowAt(e.Key);
-            if (pane != null && e.Change != WindowChange.Struck && pane.Show(s) && PlanWindows.TryKey(e.Key, out string plan, out int floor))
+            if (e.Change != WindowChange.Struck && PlanWindows.TryKey(e.Key, out string plan, out int floor))
             {
-                if (CityBuildings != null) CityBuildings.RefitFloor(plan, floor);
-                RefittablePlan.Refit(plan);
+                if (pane == null) CityBuildings?.RedrawOutside(plan, floor);
+                else if (pane.Show(s))
+                {
+                    if (CityBuildings != null) CityBuildings.RefitFloor(plan, floor);
+                    RefittablePlan.Refit(plan);
+                }
             }
             RoomLighting.WindowChanged(e.Key);
             _linkScan = 0f;

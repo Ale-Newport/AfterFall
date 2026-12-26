@@ -15,7 +15,10 @@ namespace Afterfall.Presentation
     {
         // A bay's glass: a pane of 1.6 m in the middle, with a side light on either hand. The real window behind it takes in
         // all three, or where a door or a wall is too near the middle one only (BuildingPlans.OpenDisplays).
-        private const float Half = 1.62f, Opening = 0.8f, Sill = 0.78f, Head = 3.05f, Lift = 0.07f;
+        private const float Half = 1.62f, Opening = 0.8f, Sill = 0.78f, Head = 3.05f;
+
+        /// <summary>How far a shop's glass stands out of the wall (its posts reach out to 0.12 m).</summary>
+        internal const float Lift = 0.07f;
 
         // The real windows of a floor that is not glazed (BuildingPlans.Windows, 0.15 m floor).
         private const float LowSill = 1.05f, LowHead = 2.45f;
@@ -68,12 +71,20 @@ namespace Afterfall.Presentation
         internal static bool ShutterDown(PlanWindow window)
         {
             if (window.Floor != 0 || window.OutZ <= 0f || !PlanBuilder.StreetFacade(window.Plan)) return false;
-            StreetFront front = BuildingPlans.FrontOf(window.Plan);
-            if (front == null || !Displays(front.Trade) || front.Trade == GroundTrade.Lobby || Hours(front, Frontage.Style(window.Plan)) != 0) return false;
+            return ShutterDown(BuildingPlans.FrontOf(window.Plan), Frontage.Style(window.Plan), window.X);
+        }
+
+        /// <summary>The same for a place along a front.</summary>
+        internal static bool ShutterDown(StreetFront front, int style, float x)
+        {
+            if (front == null || !Displays(front.Trade) || front.Trade == GroundTrade.Lobby || Hours(front, style) != 0) return false;
             foreach (float bay in front.Bays)
-                if (Within(front, bay) && Mathf.Abs(bay - window.X) < 1.4f) return true;
+                if (Within(front, bay) && Mathf.Abs(bay - x) < 1.4f) return true;
             return false;
         }
+
+        /// <summary>Whether a place along a front is behind a shop's glass.</summary>
+        internal static bool Behind(StreetFront front, float x) => front != null && Displays(front.Trade) && Within(front, x);
 
         private static float LampCode(int hours) => hours == 0 ? CityLights.Dead : hours == 1 ? CityLights.Evening : hours == 3 ? CityLights.ShopHours : 0.85f;
 
@@ -223,6 +234,13 @@ namespace Afterfall.Presentation
         private static readonly float[] Posts = { -1.585f, -0.8f, 0.8f, 1.585f };
 
         private delegate void Slab(Color c, float x0, float x1, float y0, float y1, float d0, float d1);
+
+        /// <summary>The street doors alone, for a building whose ground floor is not built.</summary>
+        internal static void StreetDoors(MeshBuilder trim, StreetFront front, int style, float depth) => Doors((c, x0, x1, y0, y1, d0, d1) =>
+        {
+            trim.Color = c;
+            trim.Box(new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, depth * 0.5f + (d0 + d1) * 0.5f), new Vector3(x1 - x0, y1 - y0, d1 - d0));
+        }, front, style);
 
         // The street doors with their canopy and step (PlanBuilder.Entrance hangs the real ones the same way).
         private static void Doors(Slab box, StreetFront front, int style)

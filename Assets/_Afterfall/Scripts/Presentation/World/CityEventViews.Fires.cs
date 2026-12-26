@@ -12,7 +12,7 @@ namespace Afterfall.Presentation
         /// <summary>Houses drawn burning, for the tour.</summary>
         internal int Burning => _blazes.Count;
 
-        private void Fires(double now, Vector3 eye)
+        private void Fires(double now, Vector3 eye, float view)
         {
             List<CityFire> fires = _gc.Session.World.CityEvents.Fires;
             for (int i = _blazes.Count - 1; i >= 0; i--)
@@ -24,22 +24,31 @@ namespace Afterfall.Presentation
             foreach (CityFire f in fires)
             {
                 CityBlaze blaze = _blazes.Find(b => b.Fire == f);
+                // Its smoke is seen from far beyond the loaded streets. Which windows it burns in is known once its own is there.
+                if (blaze != null && blaze.Unplaced && StreetOf(f) != null)
+                {
+                    blaze.Remove();
+                    _blazes.Remove(blaze);
+                    blaze = null;
+                }
                 if (blaze == null)
                 {
-                    blaze = CityBlaze.Create(transform, f, Bays(f));
+                    ChunkContent street = StreetOf(f);
+                    blaze = CityBlaze.Create(transform, f, street != null ? Bays(f, street) : null, street == null);
                     if (blaze == null) return;
                     _blazes.Add(blaze);
                 }
-                blaze.Show(now, eye);
+                blaze.Show(now, eye, view);
             }
         }
 
-        /// <summary>Where the front of the burning house has its windows; null while its street is not loaded.</summary>
-        private List<float> Bays(CityFire f)
+        /// <summary>The part of the city the burning house stands in; null while it is not loaded.</summary>
+        private ChunkContent StreetOf(CityFire f) => _gc.Session.World.Layout.GetChunk(WorldLayout.ChunkOf(f.At.X), WorldLayout.ChunkOf(f.At.Z));
+
+        /// <summary>Where the front of the burning house has its windows.</summary>
+        private static List<float> Bays(CityFire f, ChunkContent street)
         {
-            ChunkContent c = _gc.Session.World.Layout.GetChunk(WorldLayout.ChunkOf(f.At.X), WorldLayout.ChunkOf(f.At.Z));
-            if (c == null) return null;
-            foreach (PropPlacement b in c.Blocks)
+            foreach (PropPlacement b in street.Blocks)
                 if (Afterfall.Core.Vec3.DistanceXZ(b.Position, f.At) < .5f && BuildingPlans.IsCityBlock(b.Kind)) return BuildingPlans.FrontOf(b).Bays;
             return null;
         }
@@ -54,19 +63,24 @@ namespace Afterfall.Presentation
         private const float LightReach = 90f;
 
         public readonly CityFire Fire;
+
+        /// <summary>Its street was not loaded when it was made: it burns in the middle of the front until it is made again.</summary>
+        public readonly bool Unplaced;
+
         private CitySmoke _smoke;
         private Light _light;
         private Vector3 _front;
         private float _nextSparks;
 
-        private CityBlaze(CityFire fire)
+        private CityBlaze(CityFire fire, bool unplaced)
         {
             Fire = fire;
+            Unplaced = unplaced;
         }
 
-        public static CityBlaze Create(Transform parent, CityFire fire, List<float> windows)
+        public static CityBlaze Create(Transform parent, CityFire fire, List<float> windows, bool unplaced)
         {
-            var blaze = new CityBlaze(fire);
+            var blaze = new CityBlaze(fire, unplaced);
             Vector3 size = fire.Size.ToOffset();
             var b = new MeshFactory.SmokeBuilder((int)(fire.At.X * 7f) ^ (int)(fire.At.Z * 13f));
             float front = size.z * .5f + .3f, storey = BuildingPlans.CityFloorHeight;
@@ -113,10 +127,10 @@ namespace Afterfall.Presentation
         public static float Strength(CityFire fire, double now) =>
             Mathf.Clamp01((float)((now - fire.Start) / Takes) + .12f) * Mathf.Clamp01((float)((fire.Until - now) / Dies));
 
-        public void Show(double now, Vector3 eye)
+        public void Show(double now, Vector3 eye, float view)
         {
             float strength = Strength(Fire, now);
-            _smoke.Show(eye, strength);
+            _smoke.Show(eye, view, strength);
             Vector3 at = Conversions.FromWorld(_front);
             float d = Vector3.Distance(at, eye);
             bool lit = d < LightReach;

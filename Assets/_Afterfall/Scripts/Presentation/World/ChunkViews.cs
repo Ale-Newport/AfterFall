@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Afterfall.Core;
+using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.World;
 using Afterfall.Presentation.Art;
 using UnityEngine;
@@ -47,7 +48,7 @@ namespace Afterfall.Presentation
         public System.Func<long, HashSet<string>> Excluded;
 
         /// <summary>What the fall had left in a chunk's streets by a time (asked from the workers); null without an outbreak.</summary>
-        public System.Func<ChunkContent, double, List<Afterfall.Domain.Outbreak.DecorPiece>> Traces;
+        public System.Func<ChunkContent, double, List<DecorPiece>> Traces;
 
         /// <summary>
         /// Asks for a chunk's detailed mesh to be made again (with the current exclusions). What the fall left there only
@@ -59,6 +60,9 @@ namespace Afterfall.Presentation
             v.Dirty = true;
             v.Retrace |= traces;
         }
+
+        /// <summary>The time as of which a chunk's streets show what the fall left in them; now for one that is not drawn yet.</summary>
+        internal double TracedAt(long chunkKey) => _views.TryGetValue(chunkKey, out View v) && !v.Retrace && (v.Detail != null || (v.Pending != null && v.PendingDetail)) ? v.TracedAt : _gc.Session.Now;
 
         /// <summary>Whether a chunk's streets are drawn in detail, or about to be.</summary>
         public bool Detailed(long chunkKey) => _views.TryGetValue(chunkKey, out View v) && (v.Detail != null || (v.Pending != null && v.PendingDetail));
@@ -273,10 +277,12 @@ namespace Afterfall.Presentation
                     if (_cityBuffers.Count > 0) DetailedReuses++;
                     var kit = _cityBuffers.Count > 0 ? _cityBuffers.Pop() : new CityMesher.Kit();
                     var traces = Traces;
+                    var windows = StreetWindows.In(_gc.Session.World, c);
                     v.Pending = _gc.PrepareScenery(() =>
                     {
                         CityMesher.Prepared prep = CityMesher.PrepareDetailed(c, skip, kit);
-                        if (traces != null) CityMesher.Aftermath(kit, traces(c, at), prep.Origin);
+                        CityMesher.ChangedWindows(kit, c, skip, windows, prep.Origin);
+                        if (traces != null) CityMesher.Aftermath(kit, c, traces(c, at), skip, windows, prep.Origin);
                         return prep;
                     });
                 }
