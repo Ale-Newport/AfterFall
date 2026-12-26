@@ -85,7 +85,7 @@ namespace Afterfall.Presentation
             if (forest > 0.05f)
             {
                 // Grass and moss where light falls in, bare damp soil where none does.
-                Over(w, TerrainSurfaces.Meadow, forest * Smooth(0.2f, 0.55f, n1 * 0.7f + n2 * 0.6f + n3 * 0.25f) * 0.55f);
+                Over(w, TerrainSurfaces.Meadow, forest * Smooth(0.08f, 0.42f, n1 * 0.5f + n2 * 0.7f + n3 * 0.35f) * 0.62f);
                 Over(w, TerrainSurfaces.Dirt, forest * Smooth(0.1f, 0.5f, n3 * 0.3f - n1 * 0.7f - n2 * 0.5f) * 0.42f);
                 float trail = woods.Trail(x, z);
                 if (trail < 4f)
@@ -108,11 +108,13 @@ namespace Afterfall.Presentation
             if (region) high = Mathf.Max(high, Smooth(170f, 190f, h + n2 * 10f));
             // Level ground keeps its soil; so does what the trees hold.
             rock = Mathf.Max(rock, high * Smooth(9f, 19f, steep) * (1f - forest * 0.85f));
+            // It comes through in ribs and ledges with grass between them, whole only where it is really steep.
+            rock *= Smooth(-0.12f, 0.16f, n3 * 0.8f + n4 * 0.45f + (slope - 36f) * 0.045f);
             if (steep > 15f)
             {
                 float worn = Smooth(16f, 28f, steep) * (1f - rock);
                 Over(w, TerrainSurfaces.Dirt, worn * Smooth(-0.05f, 0.35f, n3 - n2) * 0.45f);
-                Over(w, TerrainSurfaces.Gravel, worn * Smooth(0f, 0.4f, n2 + n3 * 0.5f) * 0.7f);
+                Over(w, TerrainSurfaces.Gravel, worn * Smooth(0.02f, 0.4f, n2 * 0.6f + n3 * 0.7f + n4 * 0.3f) * 0.5f);
             }
             Over(w, TerrainSurfaces.Rock, Mathf.Max(rock, stamps.Rock[si]));
             return litter;

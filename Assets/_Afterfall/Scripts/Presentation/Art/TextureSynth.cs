@@ -766,17 +766,25 @@ namespace Afterfall.Presentation.Art
             var c = new Canvas(n);
             c.Each((i, u, v) =>
             {
-                Voronoi(u, v, 14, 221, out float f1, out float f2, out int id);
-                float clod = SmoothStep(0f, 0.3f, f2 - f1);
-                float dome = 1f - MathF.Min(1f, f1);
-                float grit = Fbm(u, v, 32, 2, 222);
+                // Clods of three sizes lie loose in finer earth, none of them touching all round.
+                float wu = u + Fbm(u, v, 9, 2, 226) * 0.02f, wv = v + Fbm(u, v, 9, 2, 227) * 0.02f;
+                float grit = Fbm(u, v, 32, 3, 222), lumps = Fbm(wu, wv, 11, 3, 228);
+                float lum = 0.8f + lumps * 0.22f + grit * 0.16f, h = 0.2f + lumps * 0.14f + grit * 0.12f;
+                for (int size = 0; size < 3; size++)
+                {
+                    Voronoi(wu, wv, size == 0 ? 9 : size == 1 ? 18 : 36, 221 + size * 8, out float f1, out _, out int id);
+                    float radius = Hash01(id, 225) < 0.6f ? 0.2f + 0.32f * Hash01(id, 229) : 0f;
+                    if (radius <= 0f || f1 > radius) continue;
+                    float dome = MathF.Sqrt(1f - f1 * f1 / (radius * radius)), over = SmoothStep(0f, 0.45f, dome);
+                    lum = Lerp(lum, (0.8f + Hash01(id, 230) * 0.26f) * (0.84f + dome * 0.2f) + grit * 0.12f, over);
+                    h += dome * (0.32f - size * 0.09f);
+                }
                 Voronoi(u, v, 40, 223, out float s1, out _, out int sid);
-                float stone = Hash01(sid, 224) < 0.08f ? 1f - SmoothStep(0.15f, 0.3f, s1) : 0f;
-                float tone = 0.88f + Hash01(id, 225) * 0.18f;
-                float lum = tone * (0.78f + dome * 0.3f) * Lerp(0.6f, 1f, clod) + stone * 0.35f + grit * 0.05f;
+                float stone = Hash01(sid, 224) < 0.05f ? 1f - SmoothStep(0.15f, 0.3f, s1) : 0f;
+                lum += stone * 0.3f;
                 c.Tint(i, lum, lum * (1f - stone * 0.05f), lum * (1f + stone * 0.08f));
-                c.H[i] = dome * 0.5f * clod + grit * 0.08f + stone * 0.3f;
-                c.Crevice[i] = Lerp(0.45f, 1f, clod);
+                c.H[i] = h + stone * 0.25f;
+                c.Crevice[i] = SmoothStep(-0.05f, 0.35f, h) * 0.35f + 0.65f;
                 c.Smooth[i] = 0.5f + stone * 0.5f;
             });
             return c.Finish(1.3f, 2.5f, 2);

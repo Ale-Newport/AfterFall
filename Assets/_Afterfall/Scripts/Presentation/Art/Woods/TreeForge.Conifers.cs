@@ -287,10 +287,12 @@ namespace Afterfall.Presentation.Art
             for (int i = 1; i <= more; i++) rows.Add(Mix(from, top, MathF.Pow(i / (float)more, 0.92f)));
             var path = new Vector3[rows.Count];
             var width = new float[rows.Count];
+            // An oak stands on buttresses, a birch goes into the ground nearly straight.
+            float spread = level == 2 ? 0.12f : bark == OakBark ? 0.75f : bark == SpruceBark ? 0.55f : bark == PineBark ? 0.42f : 0.26f;
             for (int i = 0; i < path.Length; i++)
             {
                 path[i] = axis(MathF.Max(0f, rows[i])) + Up * MathF.Min(0f, rows[i]);
-                width[i] = girth(MathF.Max(0f, rows[i])) * (1f + (level == 2 ? 0.12f : 0.75f) * MathF.Exp(-MathF.Max(0f, rows[i]) * 4.5f / MathF.Min(1f, height / 9f)));
+                width[i] = girth(MathF.Max(0f, rows[i])) * (1f + spread * MathF.Exp(-MathF.Max(0f, rows[i]) * 4.5f / MathF.Min(1f, height / 9f)));
             }
             float wet = Roll(seed, 91) * 6.283f;
             // On pale bark the same moss and the splashed earth stand out darker.

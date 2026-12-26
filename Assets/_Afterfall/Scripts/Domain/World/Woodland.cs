@@ -304,7 +304,7 @@ namespace Afterfall.Domain.World
                 {
                     if (Stand(x, z, Growth.Boulder, yaw, 0.6f + size * size * 1.1f, HeavySlots + k, 40f)) ground.Disc(x, z, 1.4f, 2.6f);
                 }
-                else if (roll < stones + 0.17f)
+                else if (roll < stones + 0.21f)
                 {
                     // A trunk rests along the slope, not down it: it is long, and its ends would hang in the air.
                     float gx = layout.HeightAt(x + 2f, z) - layout.HeightAt(x - 2f, z), gz = layout.HeightAt(x, z + 2f) - layout.HeightAt(x, z - 2f);
@@ -312,7 +312,7 @@ namespace Afterfall.Domain.World
                     float length = 0.75f + size * 0.35f;
                     if (slope < 20f && Stand(x, z, Growth.Log, yaw, length, HeavySlots + k, 20f)) ground.Box(x, z, 3.3f * length, 0f, yaw, 1f, 1.8f);
                 }
-                else if (roll < stones + 0.33f && Stand(x, z, Growth.Stump, yaw, 0.8f + size * 0.5f, HeavySlots + k, 32f)) ground.Disc(x, z, 0.9f, 1.7f);
+                else if (roll < stones + 0.35f && Stand(x, z, Growth.Stump, yaw, 0.8f + size * 0.5f, HeavySlots + k, 32f)) ground.Disc(x, z, 0.9f, 1.7f);
             }
 
             for (int k = 0; k < Trees * Trees; k++)
@@ -356,12 +356,12 @@ namespace Afterfall.Domain.World
                 // The edge is thick with bushes; inside they stand in patches, and so do the young spruces.
                 float edge = WoodlandField.Smooth(0.03f, 0.3f, cover) * WoodlandField.Smooth(0.95f, 0.55f, cover);
                 float patch = Noise.Fbm(seed + 827, x * 0.028f, z * 0.028f, 2), spruces = WoodlandField.Smooth(0.16f, 0.4f, Noise.Fbm(seed + 828, x * 0.022f, z * 0.022f, 2));
-                float chance = 0.5f * edge + 0.34f * WoodlandField.Smooth(0.05f, 0.42f, patch) + 0.5f * spruces * cover + 0.035f;
+                float chance = 0.5f * edge + 0.46f * WoodlandField.Smooth(-0.02f, 0.36f, patch) + 0.5f * spruces * cover + 0.15f;
                 if (roll > chance * Math.Min(1f, cover * 5f)) continue;
                 Growth kind;
                 if (kindRoll < 0.75f * spruces) kind = Growth.YoungSpruce;
                 else if (edge > 0.4f) kind = kindRoll < 0.86f ? size < 0.45f ? Growth.Bramble : Growth.Hazel : Growth.YoungBirch;
-                else kind = kindRoll < 0.72f ? Growth.Bramble : kindRoll < 0.86f ? Growth.Hazel : kindRoll < 0.95f ? Growth.YoungSpruce : Growth.YoungBirch;
+                else kind = kindRoll < 0.5f ? Growth.Bramble : kindRoll < 0.72f ? Growth.Hazel : kindRoll < 0.9f ? Growth.YoungSpruce : Growth.YoungBirch;
                 float scale = kind == Growth.YoungSpruce ? 0.45f + 0.8f * size * size : 0.65f + 0.55f * size;
                 Stand(x, z, kind, yaw, scale, BushSlots + k, 36f);
             }

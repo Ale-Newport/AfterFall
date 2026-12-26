@@ -195,12 +195,14 @@ namespace Afterfall.Presentation.Art
                         t.Bark.Face(at + 1, at + sides + 2, at + sides + 1, way);
                     }
             }
-            int stubs = split ? 1 : level == 0 ? 6 : 3;
+            // What is left of its limbs: most broken off short and blunt, one or two longer and bent, all over its back.
+            int stubs = split ? 1 : level == 0 ? 7 : 3;
             for (int i = 0; i < stubs; i++)
             {
-                float k = Mix(0.35f, 0.92f, (i + 0.5f) / stubs), a = Roll(seed, i, 41, 0.15f, 2.9f), l = Roll(seed, i, 42, 0.12f, 0.75f);
-                Vector3 from = new Vector3((k - 0.5f) * length, girth * 0.66f, 0f), d = Unit(new Vector3(0.35f, MathF.Sin(a), MathF.Cos(a)), Up);
-                Stem(t.Bark, new[] { from + d * girth * 0.5f, from + d * (girth + l * 0.6f), from + d * (girth + l) }, new[] { 0.034f, 0.026f, 0.012f }, 4, DeadBark, (r, p, n) => Dry(p, n), r => Vector2.Zero, 1f);
+                float k = Mix(0.22f, 0.94f, (i + Roll(seed, i, 40)) / stubs), a = i * 2.4f + Roll(seed, i, 41, -0.5f, 0.5f), l = i % 3 == 1 ? Roll(seed, i, 42, 0.3f, 0.7f) : Roll(seed, i, 42, 0.05f, 0.16f), thick = Roll(seed, i, 43, 0.022f, 0.045f);
+                a = 1.5708f + 1.35f * MathF.Sin(a);
+                Vector3 from = new Vector3((k - 0.5f) * length, girth * 0.66f, 0f), d = Unit(new Vector3(Roll(seed, i, 44, -0.1f, 0.6f), MathF.Sin(a), MathF.Cos(a)), Up), bend = new Vector3(Roll(seed, i, 45, -0.3f, 0.3f), Roll(seed, i, 46, -0.1f, 0.35f), Roll(seed, i, 47, -0.3f, 0.3f)) * l;
+                Stem(t.Bark, new[] { from + d * girth * 0.5f, from + d * (girth * 0.95f + l * 0.5f), from + d * (girth * 0.95f + l) + bend }, new[] { thick * 1.5f, thick, thick * (l > 0.2f ? 0.4f : 0.8f) }, 5, bark == OakBark ? OakBark : DeadBark, (r, p, n) => Dry(p, n) * 0.85f, r => Vector2.Zero, 1f);
             }
         }
 

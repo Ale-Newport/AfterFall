@@ -66,7 +66,11 @@ namespace Afterfall.Presentation
             Aim(gc, berries + new Vector3(1.1f, 1.45f, -2f), berries + Vector3.up * 0.55f, 50f);
             yield return Capture("nature_63_berries");
             int had = s.Player.Inventory.Count("berries");
-            while (!bush.Depleted && s.Harvest(bush.Id).Ok) yield return null;
+            for (int tries = 0; tries < 8 && !bush.Depleted; tries++)
+            {
+                s.Harvest(bush.Id);
+                yield return Seconds(1f);
+            }
             Check(bush.Depleted, $"The bush is picked: berries {had} -> {s.Player.Inventory.Count("berries")}");
             yield return Seconds(1f);
             yield return Capture("nature_64_picked");

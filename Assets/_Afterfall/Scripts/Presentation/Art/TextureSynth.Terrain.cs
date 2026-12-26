@@ -323,15 +323,15 @@ namespace Afterfall.Presentation.Art
                 float needleDensity = 0.95f - mossMask * 0.6f;
                 for (int layer = 0; layer < 3; layer++)
                 {
-                    float cov = Strokes(u, v, 64, 4310 + layer * 11, needleDensity, 0.55f, 0.95f, 0.045f, texel * 64f, 1, layer * 1.1f, 6.28f, out float tone, out float al);
+                    float cov = Strokes(u, v, 92, 4310 + layer * 11, needleDensity, 0.5f, 0.95f, 0.05f, texel * 92f, 1, layer * 1.1f, 6.28f, out float tone, out float al);
                     if (cov <= 0f) continue;
                     Col nc = tone < 0.4f ? Col.Mix(needleA, needleB, tone * 2.5f) : Col.Mix(needleB, needleC, (tone - 0.4f) * 1.6f);
-                    nc = nc * (0.85f + 0.3f * (1f - MathF.Abs(al - 0.5f)));
+                    nc = Col.Mix(col, nc * (0.85f + 0.3f * (1f - MathF.Abs(al - 0.5f))), 0.8f);
                     col = Col.Mix(col, nc, cov);
                     h = MathF.Max(h, 0.3f + layer * 0.04f) * cov + h * (1f - cov);
                 }
 
-                float leafCov = Blobs(u, v, 25, 4320, 0.55f, 0.18f, 0.4f, 0.5f, texel * 25f, out float lt, out float lx, out float ly);
+                float leafCov = Blobs(u, v, 27, 4320, 0.46f, 0.18f, 0.4f, 0.5f, texel * 27f, out float lt, out float lx, out float ly);
                 // Pointed, lying at any angle and half sunk in: rotted at the rim, never whole discs.
                 leafCov *= (1f - SmoothStep(0.6f, 0.85f, MathF.Abs(ly) / (1.02f - lx * lx) + Fbm(u, v, 40, 2, 4322) * 0.45f)) * (0.55f + 0.45f * lt);
                 if (leafCov > 0f)
@@ -339,7 +339,7 @@ namespace Afterfall.Presentation.Art
                     Col lc = lt < 0.3f ? leafA : lt < 0.55f ? leafB : lt < 0.8f ? leafC : leafD;
                     float vein = 1f - SmoothStep(0.02f, 0.08f, MathF.Abs(ly));
                     float rim = SmoothStep(0.65f, 1f, MathF.Sqrt(lx * lx + ly * ly));
-                    lc = lc * (1f - vein * 0.2f - rim * 0.25f) * (0.9f + Fbm(u, v, 48, 2, 4321) * 0.15f);
+                    lc = lc * (1f - vein * 0.2f - rim * 0.25f) * (0.76f + Fbm(u, v, 48, 2, 4321) * 0.15f);
                     col = Col.Mix(col, lc, leafCov);
                     h = Lerp(h, 0.45f + (1f - lx * lx) * 0.05f + rim * 0.05f, leafCov);
                     smooth = Lerp(smooth, 0.14f, leafCov);
@@ -362,13 +362,13 @@ namespace Afterfall.Presentation.Art
                 }
 
                 // Shadowed gaps between litter pieces.
-                float crev = Lerp(0.7f, 1f, SmoothStep(0.12f, 0.32f, h));
+                float crev = Lerp(0.8f, 1f, SmoothStep(0.12f, 0.32f, h));
                 Put(c, i, col);
                 c.H[i] = h;
                 c.Crevice[i] = crev;
                 c.Smooth[i] = smooth;
             });
-            return FinishTerrain(c, 1.2f, 2.5f, 2, 0.8f);
+            return FinishTerrain(c, 0.85f, 2f, 2, 0.65f);
         }
 
         // ---------------------------------------------------------------- dirt, gravel, shore

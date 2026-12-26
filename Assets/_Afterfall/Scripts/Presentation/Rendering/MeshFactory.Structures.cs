@@ -1184,21 +1184,24 @@ namespace Afterfall.Presentation
             });
         }
 
-        /// <summary>Ground broken up with a hoe or spade: two raised rows of loose soil with clods, edges sloping into the turf.</summary>
+        /// <summary>Ground broken up with a hoe or spade: two raised rows of loose soil with clods, its ragged edge sinking into the turf.</summary>
         public static void FieldSoil(StructureKit k, float sx, float sz, float level)
         {
             float hx = sx * 0.5f, hz = sz * 0.5f;
             float Row(float z) => Mathf.Exp(-Mathf.Pow((z - 0.25f) / 0.14f, 2f)) + Mathf.Exp(-Mathf.Pow((z + 0.25f) / 0.14f, 2f));
             float Height(float x, float z)
             {
-                float edge = Mathf.Clamp01(Mathf.Min(hx - Mathf.Abs(x), hz - Mathf.Abs(z)) / 0.18f);
-                float clod = (MeshFactory.Hash(93, new Vector3(Mathf.Round(x * 16f), 0f, Mathf.Round(z * 16f))) - 0.5f) * 0.016f;
-                return (level + Row(z) * 0.05f + clod) * Mathf.SmoothStep(0f, 1f, edge) - 0.01f;
+                // The spade has not kept to a line: the outline is where the mound dips under the ground.
+                float ragged = 0.5f + 0.5f * Afterfall.Domain.World.Noise.Fbm(93, x * 3.1f + 7f, z * 3.1f + sx, 2) * 1.6f;
+                float edge = Mathf.Clamp01((Mathf.Min(hx - Mathf.Abs(x), hz - Mathf.Abs(z)) - ragged * 0.13f) / 0.16f);
+                float clod = (MeshFactory.Hash(93, new Vector3(Mathf.Round(x * 16f), 0f, Mathf.Round(z * 16f))) - 0.5f) * 0.022f;
+                return Mathf.Lerp(-0.05f, level + Row(z) * 0.05f + clod - 0.01f, Mathf.SmoothStep(0f, 1f, edge));
             }
-            k.Heightfield(S.Soil, -hx, hx, -hz, hz, 34, 20, Height, (x, y, z) =>
+            k.Heightfield(S.Soil, -hx, hx, -hz, hz, 40, 26, Height, (x, y, z) =>
             {
-                float furrow = 1f - Mathf.Clamp01(Row(z));
-                return new Color(1f - furrow * 0.12f, 1f - furrow * 0.12f, 1f - furrow * 0.1f, 1f - furrow * 0.3f);
+                // Dry on the crests and at the thin edge, damp in the furrow.
+                float furrow = 1f - Mathf.Clamp01(Row(z)), dry = 1.5f - 0.35f * furrow - 6f * Mathf.Clamp(y - 0.02f, 0f, 0.04f);
+                return new Color(dry, dry * 0.98f, dry * 0.94f, 1f - furrow * 0.25f);
             });
         }
     }

@@ -117,6 +117,27 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void TheInsideOfAForest_HasUndergrowthAndRoomToWalk()
+        {
+            WorldLayout l = Coast();
+            Plant[] all = Grow(l, 12, 13).Plants;
+            WoodlandField f = l.Woods.Field(l, Seed, 12, 13);
+            int squares = 0, bare = 0, choked = 0;
+            for (float z = f.MinZ + 15f; z < f.MinZ + 500f; z += 30f)
+                for (float x = f.MinX + 15f; x < f.MinX + 500f; x += 30f)
+                {
+                    if (f.Cover(x, z) < 0.9f || f.Cover(x - 15f, z) < 0.9f || f.Cover(x + 15f, z) < 0.9f || f.Cover(x, z - 15f) < 0.9f || f.Cover(x, z + 15f) < 0.9f) continue;
+                    int low = all.Count(p => p.Kind > Growth.DeadTree && Math.Abs(p.X - x) < 15f && Math.Abs(p.Z - z) < 15f);
+                    squares++;
+                    if (low < 5) bare++;
+                    if (low > 55) choked++;
+                }
+            Assert.Greater(squares, 40);
+            Assert.Less(bare, squares * 0.1f, "squares of 30 m with almost nothing between the trunks");
+            Assert.AreEqual(0, choked);
+        }
+
+        [Test]
         public void ThePaintAndThePlantingAgreeWhereTheForestIs()
         {
             WorldLayout l = Coast();

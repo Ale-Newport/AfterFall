@@ -7,11 +7,11 @@ Forests, hedges and the ground under them. The rules are in `Domain/World/Woodla
 The generator's resource nodes stay where they were. Between them `Woodland` plants the rest of the forest, one 512 m tile at a time, from the seed and the place alone:
 
 - `WoodlandField` says on a 4 m lattice how thick the forest is and where its trails run. It follows the rule the generator's own trees follow, with a ragged edge and glades, and puts copses of a few dozen trees into the open country between (not on farmland, in towns or on the beach). Planting and painting both read it, so the forest floor lies under the trees.
-- Trees stand on a jittered grid of 4.9 m: spruce, pine, birch, oak and dead trees in groves. Bushes and young trees use a grid of 3.4 m and crowd at edges and in glades. Fallen trunks, old stumps and boulders use one of 16 m; trunks lie along a slope.
+- Trees stand on a jittered grid of 4.9 m: spruce, pine, birch, oak and dead trees in groves. Bushes and young trees use a grid of 3.4 m: they crowd at edges and in glades and stand in thickets inside, with room to walk between. Fallen trunks, old stumps and boulders use one of 16 m; trunks lie along a slope.
 - In farmland the boundaries of the fields (`FieldPattern`) carry hedges of bushes and low trees with gaps in them, and now and then a tall tree.
 - Nothing stands on roads, trails, water, steep rock, in houses or on the way to their doors, or on a resource node. Every place draws the same count of random numbers whatever becomes of it, so one thing never moves another.
 
-A tile takes about 10 ms on a worker and the 40 used last are kept.
+A tile takes 10 to 20 ms on a worker and the 40 used last are kept.
 
 ## Working on it
 
@@ -33,4 +33,4 @@ Within 70 m of the survivor trees, trunks and boulders have colliders from a poo
 
 ## Ground
 
-`WorldBuilder.Country.cs` paints the forest floor under the trees with moss, bare soil and trodden trails, litter under single trees, stones downhill of boulders, and the fields in strips with wheel tracks and headlands. The coast's survey has squares of 8 m; `BasinWorld.GroundBiome` fades one kind of land into the next along a bent line. In the shader a slope takes its grain from the nearest of three lies (level, 45 degrees, upright), so nothing is drawn out downhill.
+`WorldBuilder.Country.cs` paints the forest floor under the trees with moss, bare soil and trodden trails, litter under single trees, stones downhill of boulders, and the fields in strips of straw and turned earth with wheel tracks and headlands. Rock comes through only where the ground is steep, in ribs with grass between. Bare earth is crumbs and clods; the cracked mud of the basin is kept for its badlands (`WorldBuilder.StartGround`). The coast's survey has squares of 8 m; `BasinWorld.GroundBiome` fades one kind of land into the next along a bent line. In the shader a slope takes its grain from the nearest of three lies (level, 45 degrees, upright), so nothing is drawn out downhill.

@@ -19,7 +19,7 @@ namespace Afterfall.Presentation
     public sealed partial class AutoTour
     {
         /// <summary>A straight track through the wood in the north-east of the coast, and what follows on from it.</summary>
-        private static readonly Lane ForestLane = new Lane(9320.3f, 8722.9f, 9550.8f, 8821.1f, 0f);
+        private static readonly Lane ForestLane = new Lane(7821.1f, 6725.2f, 7886.9f, 7118.5f, 0f);
 
         partial void RegisterNatureScenes()
         {
@@ -354,7 +354,12 @@ namespace Afterfall.Presentation
             Check(gc.Woods.Bodies > 20, $"{gc.Woods.Bodies} trees, trunks and boulders around the survivor have a body");
             Grant(s.Player.Inventory, "stone_axe", 1);
             for (int i = 0; i < s.Player.Inventory.SlotCount; i++)
-                if (s.Player.Inventory.GetSlot(i).ItemId == "stone_axe") s.SelectHotbar(i);
+            {
+                if (s.Player.Inventory.GetSlot(i).ItemId != "stone_axe") continue;
+                s.Player.Inventory.MoveSlot(i, 0);
+                s.SelectHotbar(0);
+                break;
+            }
             GrowthView[] near = FindObjectsByType<GrowthView>(FindObjectsSortMode.None);
             GrowthView tree = near.Where(v => v.Def.Id == "tree_spruce" || v.Def.Id == "tree_pine").OrderBy(v => Flat(v.transform.position - gc.Player.transform.position).sqrMagnitude).FirstOrDefault();
             Check(tree != null, "A tree to cut stands near");
