@@ -51,18 +51,26 @@ namespace Afterfall.Presentation.Art
                 float c = Chance(key++);
                 if (c > 0.25f) all.Add(lid.Mesh.Moved(lid.Pose(c > 0.6f ? 0f : c)));
             }
-            // It stands on its rims, or on three of them and the hub of the fourth.
+            // It stands on its rims, or on three of them and the hub of the fourth; its springs went soft in the fire.
             int gone = (int)(Chance(3) * 6f);
-            float bare = plan.Radius * (plan.Rim == RimStyle.Heavy ? 0.63f : 0.66f) + 0.004f, drop = plan.Radius - bare;
+            float bare = plan.Radius * (plan.Rim == RimStyle.Heavy ? 0.63f : 0.66f) + 0.004f, lowest = 1f;
+            foreach (CarVertex v in all.Vertices) lowest = MathF.Min(lowest, v.P.Y);
+            float sunk = Math.Clamp(lowest - (plan.Radius - bare), 0f, 0.07f), drop = plan.Radius - bare + sunk;
             for (int i = 0; i < 4; i++)
-                if (i != gone) all.Add((whole.Figures.Wheels[i].X < 0f ? whole.WheelLeft : whole.WheelRight).Mesh.Moved(Matrix4x4.CreateRotationY(i < 2 ? (Chance(4) - 0.5f) * 0.7f : 0f) * Matrix4x4.CreateTranslation(whole.Figures.Wheels[i])));
+                if (i != gone) all.Add((whole.Figures.Wheels[i].X < 0f ? whole.WheelLeft : whole.WheelRight).Mesh.Moved(Matrix4x4.CreateRotationY(i < 2 ? (Chance(4) - 0.5f) * 0.7f : 0f) * Matrix4x4.CreateTranslation(whole.Figures.Wheels[i] + V(0f, sunk, 0f))));
             Matrix4x4 pose = Matrix4x4.CreateTranslation(0f, -drop, 0f);
             if (gone < 4)
             {
-                Vector3 at = whole.Figures.Wheels[gone], diagonal = Vector3.Normalize(new Vector3(at.Z, 0f, -at.X));
-                float tip = 0.075f / new Vector2(at.X, at.Z).Length();
-                Matrix4x4 lean = Matrix4x4.CreateFromAxisAngle(diagonal, tip);
-                if (Vector3.Transform(at, lean).Y > at.Y) lean = Matrix4x4.CreateFromAxisAngle(diagonal, -tip);
+                Vector3 at = whole.Figures.Wheels[gone], one = whole.Figures.Wheels[gone ^ 1], other = whole.Figures.Wheels[gone ^ 2];
+                one.Y = other.Y = drop;
+                // It tips over the two wheels beside the missing one until the bare hub, or the sill there, touches the ground.
+                Vector3 axis = Vector3.Normalize(other - one);
+                float free = 0.14f, away = Vector3.Cross(new Vector3(at.X, drop, at.Z) - one, axis).Length();
+                foreach (CarVertex v in all.Vertices)
+                    if (MathF.Abs(v.P.X - at.X) < 0.35f && MathF.Abs(v.P.Z - at.Z) < 0.5f) free = MathF.Min(free, v.P.Y - drop);
+                Matrix4x4 Tipped(float angle) => Matrix4x4.CreateTranslation(-one) * Matrix4x4.CreateFromAxisAngle(axis, angle) * Matrix4x4.CreateTranslation(one);
+                float tip = MathF.Max(0f, free + 0.01f) / away;
+                Matrix4x4 lean = Tipped(Vector3.Transform(at, Tipped(tip)).Y < at.Y ? tip : -tip);
                 pose = lean * pose;
             }
             CarMark[] marks = forge.Blows(number);
