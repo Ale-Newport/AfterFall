@@ -814,6 +814,24 @@ namespace Afterfall.Domain.World
             return best;
         }
 
+        /// <summary>
+        /// Whether a place lies within some metres (at most twelve) of the edge of a road or a railway. In the basin only the
+        /// roads near by are looked at, and any thread may ask.
+        /// </summary>
+        public bool RoadWithin(float x, float z, float metres)
+        {
+            if (Chunks is BasinWorld basin) return basin.NearRoad(x, z, metres) || basin.NearValleyRoad(x, z, metres);
+            return NearAny(Roads, x, z, metres);
+        }
+
+        internal static bool NearAny(List<RoadPath> roads, float x, float z, float metres)
+        {
+            foreach (RoadPath r in roads)
+                for (int i = 0; i + 1 < r.Points.Count; i++)
+                    if (DistanceToSegmentXZ(x, z, r.Points[i], r.Points[i + 1], out _) < r.Width * 0.5f + metres) return true;
+            return false;
+        }
+
         public PoiInfo PoiAt(float x, float z)
         {
             foreach (PoiInfo p in Pois)

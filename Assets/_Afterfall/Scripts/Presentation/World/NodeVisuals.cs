@@ -14,13 +14,14 @@ namespace Afterfall.Presentation
         private static readonly Color BarkTint = new Color(0.36f, 0.29f, 0.23f);
 
         /// <param name="drawn">Standing trees, trunks, boulders and bushes with berries are drawn by <see cref="Woods"/>; the node only needs its colliders.</param>
-        public static void Build(Transform root, ResourceNodeDefinition def, ResourceNodeState state, bool drawn = false)
+        /// <param name="layout">The world it stands in; without one (the gallery) a tree is not fitted to its place.</param>
+        public static void Build(Transform root, ResourceNodeDefinition def, ResourceNodeState state, bool drawn = false, WorldLayout layout = null)
         {
             int v = (int)(state.Id.Value % 4);
             bool depleted = state.Depleted;
             if (WoodsKit.TryTree(def.Visual, out Art.TreeKind kind))
             {
-                Tree(root, kind, state, drawn);
+                Tree(root, kind, state, drawn, layout);
                 return;
             }
             switch (def.Visual)
@@ -115,10 +116,10 @@ namespace Afterfall.Presentation
         /// A standing tree (trunk capsule and a hitbox around it) or the stump of the very same trunk. In a running game
         /// <see cref="Woods"/> draws the standing ones, so here they are colliders alone.
         /// </summary>
-        private static void Tree(Transform root, Art.TreeKind kind, ResourceNodeState state, bool drawn)
+        private static void Tree(Transform root, Art.TreeKind kind, ResourceNodeState state, bool drawn, WorldLayout layout)
         {
             float radius = TrunkRadius(kind);
-            int model = state.Position.SqrMagnitude > 0f ? Woods.ModelAt(kind, state.Position) : WoodsKit.ModelOf(kind, (int)(state.Id.Value % 12));
+            int model = state.Position.SqrMagnitude > 0f ? Woods.ModelAt(kind, state.Position, layout) : WoodsKit.ModelOf(kind, (int)(state.Id.Value % 12));
             if (state.Depleted)
             {
                 GameObject stump = Shapes.Mesh(root, "Trunk", WoodsKit.Stump(model), WoodsKit.Bark, Vector3.zero);

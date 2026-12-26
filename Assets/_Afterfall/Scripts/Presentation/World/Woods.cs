@@ -605,7 +605,7 @@ namespace Afterfall.Presentation
                 if (chunk == null && (WorldLayout.ChunkOf(n.Position.X) != tx || WorldLayout.ChunkOf(n.Position.Z) != tz)) continue;
                 ResourceNodeDefinition def = _gc.Session.Content.Node(n.DefId);
                 if (def == null) continue;
-                if (WoodsKit.TryTree(def.Visual, out TreeKind kind)) found.Add(Make(n.Position, n.Yaw, n.Scale, ModelAt(kind, n.Position), -1));
+                if (WoodsKit.TryTree(def.Visual, out TreeKind kind)) found.Add(Make(n.Position, n.Yaw, n.Scale, ModelAt(kind, n.Position, _layout), -1));
                 else if (def.Visual == "bush") found.Add(Make(n.Position, n.Yaw, n.Scale, ModelAt(ShrubKind.Berries, n.Position), -1));
             }
             Woodland.Tile between = _layout.Woods.Plants(_layout, _gc.Session.World.Seed, chunk, tx, tz);
@@ -655,20 +655,31 @@ namespace Afterfall.Presentation
             return g;
         }
 
-        /// <summary>Which of its shapes a tree has. The same place always holds the same tree.</summary>
-        internal static int ModelAt(TreeKind kind, Vec3 p) =>
-            WoodsKit.ModelOf(kind, Mathf.FloorToInt(Noise.Hash01(8311, Mathf.RoundToInt(p.X * 16f), Mathf.RoundToInt(p.Z * 16f)) * 12f));
+        // The oak whose lowest branch is the highest, and how far the crowns of the others reach.
+        private const int TallOak = 1;
+        private const float OakReach = 8f;
+
+        /// <summary>
+        /// Which of its shapes a tree has. The same place always holds the same tree. An oak that would hang down into a road
+        /// has the shape whose branches begin above whatever drives there.
+        /// </summary>
+        internal static int ModelAt(TreeKind kind, Vec3 p, WorldLayout layout)
+        {
+            int shape = Mathf.FloorToInt(Noise.Hash01(8311, Mathf.RoundToInt(p.X * 16f), Mathf.RoundToInt(p.Z * 16f)) * 12f);
+            if (kind == TreeKind.Oak && layout != null && layout.RoadWithin(p.X, p.Z, OakReach)) shape = TallOak;
+            return WoodsKit.ModelOf(kind, shape);
+        }
 
         /// <summary>The same for a plant of the woodland and for the node it becomes: by its kind and its place.</summary>
-        private static int ModelOf(in Plant p)
+        private int ModelOf(in Plant p)
         {
             switch (p.Kind)
             {
-                case Growth.Spruce: return ModelAt(TreeKind.Spruce, p.Position);
-                case Growth.Pine: return ModelAt(TreeKind.Pine, p.Position);
-                case Growth.Birch: return ModelAt(TreeKind.Birch, p.Position);
-                case Growth.Oak: return ModelAt(TreeKind.Oak, p.Position);
-                case Growth.DeadTree: return ModelAt(TreeKind.Dead, p.Position);
+                case Growth.Spruce: return ModelAt(TreeKind.Spruce, p.Position, _layout);
+                case Growth.Pine: return ModelAt(TreeKind.Pine, p.Position, _layout);
+                case Growth.Birch: return ModelAt(TreeKind.Birch, p.Position, _layout);
+                case Growth.Oak: return ModelAt(TreeKind.Oak, p.Position, _layout);
+                case Growth.DeadTree: return ModelAt(TreeKind.Dead, p.Position, _layout);
                 case Growth.Log: return ModelAt(ShrubKind.Log, p.Position);
                 case Growth.Boulder: return ModelAt(ShrubKind.Boulder, p.Position);
                 case Growth.YoungSpruce: return ModelAt(ShrubKind.YoungSpruce, p.Position);
@@ -680,7 +691,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>The tree whose picture stands for a bush: a young one is like the grown one, the others are like an oak's crown.</summary>
-        private static int PictureOf(in Plant p) => ModelAt(p.Kind == Growth.YoungSpruce ? TreeKind.Spruce : p.Kind == Growth.YoungBirch ? TreeKind.Birch : TreeKind.Oak, p.Position);
+        private static int PictureOf(in Plant p) => ModelAt(p.Kind == Growth.YoungSpruce ? TreeKind.Spruce : p.Kind == Growth.YoungBirch ? TreeKind.Birch : TreeKind.Oak, p.Position, null);
 
         internal static int ModelAt(ShrubKind kind, Vec3 p) =>
             WoodsKit.ModelOf(kind, Mathf.FloorToInt(Noise.Hash01(8313, Mathf.RoundToInt(p.X * 16f), Mathf.RoundToInt(p.Z * 16f)) * TreeForge.ShrubVariants));

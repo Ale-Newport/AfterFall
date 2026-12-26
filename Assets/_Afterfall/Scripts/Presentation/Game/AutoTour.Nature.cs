@@ -509,7 +509,7 @@ namespace Afterfall.Presentation
                 Vec3 eye = default;
                 float least = float.MaxValue, away = tree ? kind == Growth.Oak ? 15f : 13f : 4.5f;
                 // Of the spruces those whose trunk can be seen.
-                foreach (Grown g in all.Where(g => g.Kind == kind && (!tree || g.Scale > 0.8f) && (kind != Growth.Spruce || Woods.ModelAt(TreeKind.Spruce, g.At) <= WoodsKit.ModelOf(TreeKind.Spruce, 1))).OrderBy(g => Vec3.DistanceXZ(g.At, wood)).Take(160))
+                foreach (Grown g in all.Where(g => g.Kind == kind && (!tree || g.Scale > 0.8f) && (kind != Growth.Spruce || Woods.ModelAt(TreeKind.Spruce, g.At, null) <= WoodsKit.ModelOf(TreeKind.Spruce, 1))).OrderBy(g => Vec3.DistanceXZ(g.At, wood)).Take(160))
                 {
                     List<Grown> close = all.Where(o => Vec3.DistanceXZ(o.At, g.At) < away + 4f && Vec3.DistanceXZ(o.At, g.At) > 0.1f).ToList();
                     for (int i = 0; i < 12; i++)
