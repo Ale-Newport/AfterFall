@@ -111,8 +111,9 @@ namespace Afterfall.Presentation.Art
             CarSheet dash = CarSheet.Grid(across, section.Length, (u, v) =>
             {
                 float t = u / (float)(across - 1) * 2f - 1f;
-                // It comes forward a little to the doors.
-                return V(t * half, section[v].Y, section[v].X + 0.05f * t * t * (v > 1 && v < 11 ? 1f : 0f));
+                // It comes forward a little to the doors; its shelf ends behind the foot of the screen, which sweeps back.
+                float to = section[v].X + 0.05f * t * t * (v > 1 && v < 11 ? 1f : 0f), dip = v < 3 ? 0.022f * t * t * t * t : 0f;
+                return V(t * half, section[v].Y - dip, MathF.Min(to, p.ScreenAt(t * half) + (v == 0 || v > 9 ? 0.02f : 0.01f)));
             }, null, true).Smooth(34f);
             // The box for gloves is a piece of it.
             float gx = p.Seat.X < 0f ? 0.4f : -0.4f;

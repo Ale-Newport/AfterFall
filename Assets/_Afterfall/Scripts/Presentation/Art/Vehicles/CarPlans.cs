@@ -94,7 +94,7 @@ namespace Afterfall.Presentation.Art
             {
                 float a0 = MathF.Acos(Math.Clamp((front - p.FrontAxle) / round, -1f, 1f)) * 180f / MathF.PI;
                 o.Add(new Vector3(behind, low, 0.03f));
-                for (int i = 0; i <= 5; i++) o.Add(On(p.FrontAxle, p.Radius, round, Mix(180f, a0, i / 5f)));
+                for (int i = 0; i <= 12; i++) o.Add(On(p.FrontAxle, p.Radius, round, Mix(180f, a0, i / 12f)));
             }
             else o.Add(new Vector3(front, low, 0.05f));
             o.Add(new Vector3(front, belt + 0.02f, 0.03f));
@@ -116,7 +116,7 @@ namespace Afterfall.Presentation.Art
             float belt = p.TopLine.At(post - 0.3f), round = p.Arch + 0.05f;
             var o = new List<Vector3> { new Vector3(post, low, 0.05f), new Vector3(post, belt + 0.02f, 0.02f), new Vector3(post - lean, high + 0.012f, 0.012f), new Vector3(backHigh, high - 0.004f, 0.06f), new Vector3(back, belt + 0.02f, 0.05f) };
             float a0 = MathF.Acos(Math.Clamp((back - p.RearAxle) / round, -1f, 1f)) * 180f / MathF.PI;
-            for (int i = 0; i <= 5; i++) o.Add(On(p.RearAxle, p.Radius, round, Mix(a0, 0f, i / 5f)));
+            for (int i = 0; i <= 12; i++) o.Add(On(p.RearAxle, p.Radius, round, Mix(a0, 0f, i / 12f)));
             o.Add(new Vector3(p.RearAxle + round, low, 0.03f));
             return new DoorPlan
             {
