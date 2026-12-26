@@ -189,6 +189,83 @@ namespace Afterfall.Tests
             Assert.Less(ms, 400, "it is planted on a worker while the chunk streams in");
         }
 
+        private static Woodland.Tile Low(WorldLayout l, int tx, int tz) => new Woodland().Undergrowth(l, Seed, l.EnsureChunk(tx, tz), tx, tz);
+
+        [Test]
+        public void TheFloorOfAForest_IsCovered_AtFixedPlaces_AndOffTheRoads()
+        {
+            WorldLayout l = Coast();
+            Plant[] low = Low(l, 12, 13).Plants, again = Low(Coast(), 12, 13).Plants;
+            Assert.AreEqual(low.Length, again.Length);
+            for (int i = 0; i < low.Length; i++)
+            {
+                Assert.AreEqual(low[i].Slot, again[i].Slot);
+                Assert.AreEqual(low[i].X, again[i].X);
+                Assert.AreEqual(low[i].Kind, again[i].Kind);
+                Assert.IsNull(low[i].NodeId, "nobody can work on it");
+                Assert.AreEqual(l.HeightAt(low[i].X, low[i].Z), low[i].Y, 0.01f);
+            }
+            var own = new HashSet<int>(Grow(l, 12, 13).Plants.Select(p => p.Slot));
+            Assert.IsFalse(low.Any(p => own.Contains(p.Slot)), "a slot names one plant");
+            foreach (Growth k in new[] { Growth.Fern, Growth.Heath, Growth.Grass, Growth.Stones }) Assert.Greater(low.Count(p => p.Kind == k), 60, k.ToString());
+
+            WoodlandField f = l.Woods.Field(l, Seed, 12, 13);
+            int squares = 0, bare = 0, patches = 0;
+            for (float z = f.MinZ + 6f; z < f.MinZ + 506f; z += 12f)
+                for (float x = f.MinX + 6f; x < f.MinX + 506f; x += 12f)
+                {
+                    if (f.Cover(x, z) < 0.9f || f.Trail(x, z) < 8f) continue;
+                    int here = low.Count(p => Math.Abs(p.X - x) < 6f && Math.Abs(p.Z - z) < 6f);
+                    squares++;
+                    patches += here;
+                    if (here == 0) bare++;
+                }
+            Assert.Greater(squares, 200);
+            Assert.Less(bare, squares * 0.12f, "squares of 12 m with nothing but litter");
+            Assert.That(patches / (float)squares, Is.InRange(3.5f, 11f), "patches on 144 square metres: a floor with gaps in it, neither bare nor closed");
+
+            foreach ((int x, int z) in new[] { (12, 13), (5, 9), (3, 16), (8, 4), (10, 15) })
+            {
+                ChunkContent c = l.EnsureChunk(x, z);
+                var ways = l.Roads.Where(r => !r.FootOnly).SelectMany(r => r.Points.Skip(1).Select((p, i) => (A: r.Points[i], B: p, Half: r.Width * 0.5f)))
+                    .Where(w => Math.Max(w.A.X, w.B.X) > c.MinX - 20f && Math.Min(w.A.X, w.B.X) < c.MinX + 532f && Math.Max(w.A.Z, w.B.Z) > c.MinZ - 20f && Math.Min(w.A.Z, w.B.Z) < c.MinZ + 532f).ToList();
+                foreach (Plant p in Low(l, x, z).Plants)
+                {
+                    Assert.IsFalse(l.IsWater(p.X, p.Z), "in the water");
+                    foreach (var w in ways) Assert.Greater(WorldLayout.DistanceToSegmentXZ(p.X, p.Z, w.A, w.B, out _), w.Half + 0.9f, $"{p.Kind} on a road of {x},{z}");
+                }
+            }
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            Low(l, 12, 13);
+            TestContext.Progress.WriteLine($"Undergrowth: {low.Length} patches on a tile, with its trees in {sw.Elapsed.TotalMilliseconds:0.0} ms");
+        }
+
+        [Test]
+        public void AHedgeIsClosed_WhereItStands()
+        {
+            WorldLayout l = Coast();
+            var basin = (BasinWorld)l.Chunks;
+            int places = 0, open = 0;
+            foreach ((int tx, int tz) in new[] { (5, 9), (4, 8), (6, 7), (5, 6), (4, 10) })
+            {
+                Woodland.Tile t = Grow(l, tx, tz);
+                WoodlandField f = l.Woods.Field(l, Seed, tx, tz);
+                var bushes = t.Plants.Where(p => p.Kind == Growth.Hazel || p.Kind == Growth.Bramble || p.Kind <= Growth.Oak).ToList();
+                // Where another thing stands or a road runs there is no hedge: only stretches with bushes on both sides count.
+                for (float z = f.MinZ + 8f; z < f.MinZ + 504f; z += 1.5f)
+                    for (float x = f.MinX + 8f; x < f.MinX + 504f; x += 1.5f)
+                    {
+                        float edge = FieldPattern.Edge(x, z, out int column, out int row, out float wx, out float wz);
+                        if (edge > 1.6f || basin.HedgeStands(column, row, wx, wz) < 1f || basin.Biome(x, z).Farm < 0.5f || f.Cover(x, z) > 0.02f || l.IsWater(x, z)) continue;
+                        if (bushes.Count(p => Vec3.DistanceXZ(p.Position, new Vec3(x, 0f, z)) < 7f) < 8) continue;
+                        places++;
+                        if (!bushes.Any(p => Vec3.DistanceXZ(p.Position, new Vec3(x, 0f, z)) < 1.9f)) open++;
+                    }
+            }
+            Assert.Greater(places, 200, "hedges were found");
+            Assert.Less(open, places * 0.05f, $"{open} of {places} places in a hedge have no bush within two steps");
+        }
+
         // ------------------------------------------------------------------ working on it
 
         private static Plant PlantBeside(GameSession s, Func<Plant, bool> which)

@@ -41,6 +41,8 @@ namespace Afterfall.Presentation
             public int Plant;
             /// <summary>The level it is drawn in and the one it had before, when it changed, and the last frame it was in the picture.</summary>
             public byte Level, From;
+            /// <summary>How the ground falls away under a patch of undergrowth, east and north, in hundredths.</summary>
+            public sbyte LeanX, LeanZ;
             public float Turned;
             public int Frame;
         }
@@ -67,6 +69,9 @@ namespace Afterfall.Presentation
             public int X, Z;
             public Grove Grove;
             public Task<Grove> Pending;
+            /// <summary>The undergrowth, while the camera is near.</summary>
+            public Grove Floor;
+            public Task<Grove> FloorPending;
             public GameObject Root;
             public readonly Renderer[] Far = new Renderer[Parts * Parts];
             public readonly bool[] Stale = new bool[Parts * Parts];
@@ -136,7 +141,7 @@ namespace Afterfall.Presentation
                 for (int x = Mathf.Max(0, WorldLayout.ChunkOf(_ahead.x - sight)); x <= Mathf.Min(last, WorldLayout.ChunkOf(_ahead.x + sight)); x++)
                 {
                     if (TileDistance(_ahead, x, z) > sight) continue;
-                    if (_tiles.TryGetValue(ChunkContent.ChunkKey(x, z), out Tile t) && t.Grove != null && t.Built == Parts * Parts) continue;
+                    if (_tiles.TryGetValue(ChunkContent.ChunkKey(x, z), out Tile t) && t.Grove != null && t.Built == Parts * Parts && (t.Floor != null || TileDistance(_ahead, x, z) > 80f)) continue;
                     all = false;
                     // The streaming of the land stands still behind a loading page, and it only knows where the survivor is now.
                     if (_layout.IsChunked) _layout.RequestChunk(x, z);
@@ -187,6 +192,8 @@ namespace Afterfall.Presentation
             _shrubsGone = level == 0 ? 38f : level == 1 ? 70f : level == 2 ? 105f : 150f;
             // Who looks for berries, wood or stone sees them from farther off than the bushes between them.
             _workGone = level == 0 ? 120f : level == 1 ? 160f : level == 2 ? 200f : 260f;
+            // On the floor of a wood the eye never gets far.
+            _floorGone = level == 0 ? 26f : level == 1 ? 44f : level == 2 ? 68f : 95f;
             _shadowReach = level == 0 ? 50f : level == 1 ? 80f : level == 2 ? 120f : 180f;
             // The cards are there a little before the last level begins to go, so it always goes in front of its own picture.
             _cardsFrom = _limits[2] - Mathf.Min(10f, _limits[2] * 0.12f);
@@ -214,6 +221,7 @@ namespace Afterfall.Presentation
             // One step in a frame while somebody plays; behind a loading page as many as fit.
             long began = System.Diagnostics.Stopwatch.GetTimestamp();
             while (FinishOne(eye.ToWorld()) && Awaited && (System.Diagnostics.Stopwatch.GetTimestamp() - began) * Tick < 8.0) { }
+            FinishFloors();
             _scan -= Time.unscaledDeltaTime;
             if (_scan <= 0f)
             {
@@ -233,8 +241,8 @@ namespace Afterfall.Presentation
             for (int i = 0; i < Levels; i++) Drawn[i] = 0;
             ShadowsOnly = 0;
             Draws = 0;
+            FloorDrawn = 0;
             GeometryUtility.CalculateFrustumPlanes(view, _planes);
-            Vector3 origin = Conversions.Origin;
             // Trees behind the eye still throw their shadow into the picture.
             Light sun = RenderSettings.sun;
             bool shadows = sun != null && sun.isActiveAndEnabled && sun.shadows != LightShadows.None && sun.intensity > 0.01f;
@@ -242,24 +250,30 @@ namespace Afterfall.Presentation
             float reach = Mathf.Max(_limits[2], _workGone) / zoom + 10f;
             foreach (Tile tile in _near)
             {
-                Grove g = tile.Grove;
-                for (int c = 0; c < Cells * Cells; c++)
-                {
-                    int from = g.First[c], to = g.First[c + 1];
-                    if (from == to) continue;
-                    float x0 = tile.X * WorldLayout.ChunkSize + c % Cells * CellSize - origin.x, z0 = tile.Z * WorldLayout.ChunkSize + c / Cells * CellSize - origin.z;
-                    float ox = Mathf.Max(0f, Mathf.Max(x0 - eye.x, eye.x - x0 - CellSize)), oz = Mathf.Max(0f, Mathf.Max(z0 - eye.z, eye.z - z0 - CellSize)), oy = Mathf.Max(0f, Mathf.Max(g.Low[c] - eye.y, eye.y - g.High[c]));
-                    if (ox * ox + oz * oz + oy * oy > reach * reach) continue;
-                    var middle = new Vector3(x0 + CellSize * 0.5f, (g.Low[c] + g.High[c]) * 0.5f + 7f, z0 + CellSize * 0.5f);
-                    float wide = 49f + (g.High[c] - g.Low[c]) * 0.5f;
-                    bool seen = Seen(middle, wide);
-                    Vector3 shade = way * Mathf.Min(45f, 14f / Mathf.Max(0.05f, -way.y));
-                    if (!seen && !(shadows && ox * ox + oz * oz < (_shadowReach + 30f) * (_shadowReach + 30f) && Seen(middle + shade, wide + 20f))) continue;
-                    for (int i = from; i < to; i++) Consider(ref g.Stands[i], origin, eye, zoom, shadows, way);
-                }
+                Walk(tile, tile.Grove, reach, eye, zoom, shadows, way);
+                if (tile.Floor != null) Walk(tile, tile.Floor, _floorGone / zoom + 2f, eye, zoom, false, way);
             }
             foreach (int key in _used) Draw(key);
             _used.Clear();
+        }
+
+        private void Walk(Tile tile, Grove g, float reach, Vector3 eye, float zoom, bool shadows, Vector3 way)
+        {
+            Vector3 origin = Conversions.Origin;
+            for (int c = 0; c < Cells * Cells; c++)
+            {
+                int from = g.First[c], to = g.First[c + 1];
+                if (from == to) continue;
+                float x0 = tile.X * WorldLayout.ChunkSize + c % Cells * CellSize - origin.x, z0 = tile.Z * WorldLayout.ChunkSize + c / Cells * CellSize - origin.z;
+                float ox = Mathf.Max(0f, Mathf.Max(x0 - eye.x, eye.x - x0 - CellSize)), oz = Mathf.Max(0f, Mathf.Max(z0 - eye.z, eye.z - z0 - CellSize)), oy = Mathf.Max(0f, Mathf.Max(g.Low[c] - eye.y, eye.y - g.High[c]));
+                if (ox * ox + oz * oz + oy * oy > reach * reach) continue;
+                var middle = new Vector3(x0 + CellSize * 0.5f, (g.Low[c] + g.High[c]) * 0.5f + 7f, z0 + CellSize * 0.5f);
+                float wide = 49f + (g.High[c] - g.Low[c]) * 0.5f;
+                bool seen = Seen(middle, wide);
+                Vector3 shade = way * Mathf.Min(45f, 14f / Mathf.Max(0.05f, -way.y));
+                if (!seen && !(shadows && ox * ox + oz * oz < (_shadowReach + 30f) * (_shadowReach + 30f) && Seen(middle + shade, wide + 20f))) continue;
+                for (int i = from; i < to; i++) Consider(ref g.Stands[i], origin, eye, zoom, shadows, way);
+            }
         }
 
         private void Consider(ref Stand s, Vector3 origin, Vector3 eye, float zoom, bool shadows, Vector3 way)
@@ -267,8 +281,8 @@ namespace Afterfall.Presentation
             if (s.Gone) return;
             float x = s.X - origin.x, z = s.Z - origin.z, dx = x - eye.x, dy = s.Y - eye.y, dz = z - eye.z, away = Mathf.Sqrt(dx * dx + dy * dy + dz * dz);
             float near = away * zoom;
-            bool tree = s.Model < WoodsKit.Trees;
-            float gone = tree ? _limits[2] : s.Plant < 0 || IsSolid(s.Model) ? _workGone : _shrubsGone;
+            bool tree = s.Model < WoodsKit.Trees, floor = s.Model >= WoodsKit.Floor;
+            float gone = floor ? _floorGone : tree ? _limits[2] : s.Plant < 0 || IsSolid(s.Model) ? _workGone : _shrubsGone;
             bool followed = s.Frame == _frame - 1;
             if (near >= gone && !(followed && (s.Level != None || _now - s.Turned < Change))) return;
             var middle = new Vector3(x, s.Y + s.Height * 0.5f, z);
@@ -347,7 +361,11 @@ namespace Afterfall.Presentation
             m.m13 = s.Y;
             m.m23 = z;
             m.m33 = 1f;
-            if (way == Shade) ShadowsOnly++;
+            // Sheared, not turned: what grows on a slope still grows upwards.
+            m.m10 = 0.01f * (s.LeanX * s.Cos - s.LeanZ * s.Sin);
+            m.m12 = 0.01f * (s.LeanX * s.Sin + s.LeanZ * s.Cos);
+            if (s.Model >= WoodsKit.Floor) FloorDrawn++;
+            else if (way == Shade) ShadowsOnly++;
             else Drawn[level]++;
             if (b.Count < MostInBatch) return;
             Draw(key);
@@ -365,7 +383,7 @@ namespace Afterfall.Presentation
             var rp = new RenderParams(WoodsKit.Bark)
             {
                 layer = Layers.Prop, receiveShadows = true, lightProbeUsage = LightProbeUsage.Off, worldBounds = bounds,
-                shadowCastingMode = way == Shade ? ShadowCastingMode.ShadowsOnly : ThrowsShadow(way) ? ShadowCastingMode.On : ShadowCastingMode.Off, matProps = _fades[way]
+                shadowCastingMode = way == Shade ? ShadowCastingMode.ShadowsOnly : ThrowsShadow(way) && (model < WoodsKit.Floor || level == 0 && _quality > 0) ? ShadowCastingMode.On : ShadowCastingMode.Off, matProps = _fades[way]
             };
             if (look.Wood)
             {
@@ -435,6 +453,7 @@ namespace Afterfall.Presentation
                     continue;
                 }
                 if (tile.Grove == null) continue;
+                if (busy < most && WatchFloor(tile, held ? Mathf.Min(away, TileDistance(_ahead, tile.X, tile.Z)) : away)) busy++;
                 if (away < 260f) _near.Add(tile);
                 for (int i = 0; i < tile.Built; i++)
                 {
@@ -577,7 +596,6 @@ namespace Afterfall.Presentation
 
         private Grove Plant(ChunkContent chunk, int tx, int tz)
         {
-            const float size = WorldLayout.ChunkSize;
             var found = new List<Stand>();
             foreach (NodeSeed n in chunk != null ? chunk.Nodes : _layout.Nodes)
             {
@@ -595,12 +613,21 @@ namespace Afterfall.Presentation
                 {
                     Stand s = Make(p.Position, p.Yaw, p.Scale, ModelOf(p), p.Slot);
                     // Inside a forest nobody sees its bushes from afar; a hedge is little else.
-                    if (p.Kind >= Growth.YoungSpruce && p.Kind <= Growth.Bramble && s.Height > 0.9f && field.Cover(p.X, p.Z) < 0.55f) s.Picture = (byte)(1 + PictureOf(p));
+                    if (p.Kind >= Growth.YoungSpruce && p.Kind <= Growth.Bramble && p.Slot < Woodland.HedgeSlots && s.Height > 0.9f && field.Cover(p.X, p.Z) < 0.55f) s.Picture = (byte)(1 + PictureOf(p));
                     found.Add(s);
                 }
             }
-            var g = new Grove { Stands = new Stand[found.Count], Cards = new CardMesh[Parts * Parts] };
-            // Sorted into cells by counting.
+            Grove g = Sorted(found, tx, tz);
+            g.Cards = new CardMesh[Parts * Parts];
+            for (int i = 0; i < Parts * Parts; i++) g.Cards[i] = Cards(g, tx, tz, i);
+            return g;
+        }
+
+        /// <summary>Stands in their cells, sorted by counting.</summary>
+        private static Grove Sorted(List<Stand> found, int tx, int tz)
+        {
+            const float size = WorldLayout.ChunkSize;
+            var g = new Grove { Stands = new Stand[found.Count] };
             var cells = new int[found.Count];
             for (int i = 0; i < cells.Length; i++)
             {
@@ -622,7 +649,6 @@ namespace Afterfall.Presentation
                 g.Low[c] = Mathf.Min(g.Low[c], found[i].Y);
                 g.High[c] = Mathf.Max(g.High[c], found[i].Y);
             }
-            for (int i = 0; i < Parts * Parts; i++) g.Cards[i] = Cards(g, tx, tz, i);
             return g;
         }
 
@@ -646,6 +672,10 @@ namespace Afterfall.Presentation
                 case Growth.YoungBirch: return ModelAt(ShrubKind.YoungBirch, p.Position);
                 case Growth.Hazel: return ModelAt(ShrubKind.Hazel, p.Position);
                 case Growth.Bramble: return ModelAt(ShrubKind.Bramble, p.Position);
+                case Growth.Fern: return ModelAt(ShrubKind.Ferns, p.Position);
+                case Growth.Heath: return ModelAt(ShrubKind.Heath, p.Position);
+                case Growth.Grass: return ModelAt(ShrubKind.Grasses, p.Position);
+                case Growth.Stones: return ModelAt(ShrubKind.Stones, p.Position);
                 default: return ModelAt(ShrubKind.Stump, p.Position);
             }
         }
