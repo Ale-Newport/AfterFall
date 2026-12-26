@@ -34,7 +34,7 @@ namespace Afterfall.Presentation.UI
                 row.Add(UiKit.Btn("Slide right", () => Report(Slide(Gc, _inventoryId, -1)), "btn--small"));
             }
             _hands = new LootPane(gc, HeadRoom, _bag.Facts, onTake);
-            AddNote(LootPane.Hint);
+            AddNote(gc.Session.CanPutInto(inventoryId).Ok ? LootPane.Hint : LootPane.TakeHint);
         }
 
         internal static OpResult Slide(GameController gc, EntityId inventory, int direction)

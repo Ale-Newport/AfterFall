@@ -88,7 +88,7 @@ namespace Afterfall.Services
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
             if (!CanAccess(from, out string reason) || !CanAccess(to, out reason)) return OpResult.Fail("no_access", reason);
             if (Unsearched(from)) return OpResult.Fail("unsearched", "Look through it first.");
-            return IsMachineOutput(to) ? OpResult.Fail("output_only", "Output slots only hold finished products.") : OpResult.Success();
+            return CanPutInto(to);
         }
 
         private OpResult Queue(Inventory source, int slot, EntityId to, int quantity)

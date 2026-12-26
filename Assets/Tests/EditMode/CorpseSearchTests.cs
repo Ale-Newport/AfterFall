@@ -62,6 +62,33 @@ namespace Afterfall.Tests
             Assert.AreEqual("too_far", s.SearchBody(c.Id, 1).Code);
         }
 
+        /// <summary>How many of a thing there are anywhere the survivor can still get at them.</summary>
+        private static int Left(GameSession s, string item) =>
+            s.Player.Inventory.Count(item) + s.World.Drops.Values.Sum(d => d.Contents.Count(item)) + s.World.Corpses.Values.Sum(c => c.Contents?.Count(item) ?? 0);
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void NothingOfTheSurvivorsGoesWithABodyThatIsClearedAway(bool timed)
+        {
+            GameSession s = CorpseTests.Session(9206);
+            s.World.Settings.TimedLooting = timed;
+            CorpseState c = CorpseTests.Body(s, 1f, CorpseRules.KeepHours - 1.5);
+            Search(s, c.Id, CorpseRules.SearchSeconds + 0.3);
+            c.Contents.ClearAll();
+            Inventory bag = s.Player.Inventory;
+            bag.AddUpTo("canned_food", 6);
+            int slot = Enumerable.Range(0, bag.SlotCount).First(i => bag.GetSlot(i).ItemId == "canned_food"), had = Left(s, "canned_food");
+            Assert.GreaterOrEqual(had, 6);
+            OpResult put = s.Loot(bag.Id, slot, c.Contents.Id, 6);
+            TestSupport.Run(s, 12, 0.1);
+            s.Player.Position += new Vec3(-45f, 0f, 0f);
+            TestSupport.Run(s, 2.0 * s.World.Clock.SecondsPerGameHour, 0.25);
+            Assert.IsFalse(s.World.Corpses.ContainsKey(c.Id), "it has lain there long enough");
+            Assert.AreEqual(had, Left(s, "canned_food"));
+            Assert.AreEqual("body", put.Code, "and the survivor is told why");
+            StringAssert.Contains("ground", put.Message);
+        }
+
         [Test]
         public void LettingGo_StartsTheSearchOver()
         {

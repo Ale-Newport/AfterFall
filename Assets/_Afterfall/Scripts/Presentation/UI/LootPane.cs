@@ -33,6 +33,9 @@ namespace Afterfall.Presentation.UI
         /// <summary>What a click does in all of these windows.</summary>
         public const string Hint = "Click a stack to move it to the other side; shift-click moves half of it.";
 
+        /// <summary>The same where things can only be taken from.</summary>
+        public const string TakeHint = "Click a stack to take it; shift-click takes half of it.";
+
         /// <param name="weight">Says what the survivor carries.</param>
         /// <param name="reach">Runs when a hand goes into the container for something.</param>
         public LootPane(GameController gc, VisualElement parent, Label weight, Action reach)

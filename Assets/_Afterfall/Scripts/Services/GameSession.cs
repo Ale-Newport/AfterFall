@@ -917,9 +917,10 @@ namespace Afterfall.Services
             if (!CanAccess(toInventory, out string r2)) return OpResult.Fail("no_access", r2);
             Inventory from = World.FindInventory(fromInventory);
             Inventory to = World.FindInventory(toInventory);
-            if (IsMachineOutput(toInventory)) return OpResult.Fail("output_only", "Output slots only hold finished products.");
+            OpResult r = CanPutInto(toInventory);
+            if (!r.Ok) return r;
             ItemStack st = from.GetSlot(slot);
-            OpResult r = InventoryTransfers.TryTransferSlot(from, slot, to, quantity);
+            r = InventoryTransfers.TryTransferSlot(from, slot, to, quantity);
             if (r.Ok)
             {
                 MarkSearched(fromInventory);
@@ -949,6 +950,14 @@ namespace Afterfall.Services
             if (World.Corpses.TryGetValue(World.OwnerOf(inventoryId), out Afterfall.Domain.Corpses.CorpseState body)) body.Searched = true;
             if (!World.Structures.TryGetValue(World.OwnerOf(inventoryId), out Structure s)) return;
             s.Searched = true;
+        }
+
+        /// <summary>Whether the survivor can put things into a container at all: not where a machine lays its products, and not on the dead.</summary>
+        public OpResult CanPutInto(EntityId inventoryId)
+        {
+            if (IsMachineOutput(inventoryId)) return OpResult.Fail("output_only", "Output slots only hold finished products.");
+            // A body goes one day while nobody looks, or burns with the one beside it, and all that is on it with it.
+            return World.Corpses.ContainsKey(World.OwnerOf(inventoryId)) ? OpResult.Fail("body", "It would be lost with the body. Put it on the ground instead.") : OpResult.Success();
         }
 
         public bool IsMachineOutput(EntityId inventoryId)
