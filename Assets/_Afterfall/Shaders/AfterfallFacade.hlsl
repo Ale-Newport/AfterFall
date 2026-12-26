@@ -172,6 +172,21 @@ static const half3 AfterfallJoinery[8] =
     half3(0.41h, 0.22h, 0.19h), half3(0.41h, 0.46h, 0.29h), half3(0.75h, 0.69h, 0.57h), half3(0.23h, 0.26h, 0.29h)
 };
 
+// The shallow guard outside an upper window of a dressed front: its deck, a rail and nine bars (OpeningTrim builds them on real floors).
+void AfterfallGuard(float2 p, float2 lo, float2 px, half3 paint, half near, float3 N, inout SurfaceData s, inout float3 normalWS)
+{
+    half iron = max(AfterfallBox(p, float2(0.86, lo.y - 0.12), float2(2.74, lo.y - 0.02), px), AfterfallBox(p, float2(0.89, lo.y + 0.405), float2(2.71, lo.y + 0.455), px));
+    float along = clamp(p.x, 0.92, 2.68) - 0.92, off = abs(along - floor(along / 0.22 + 0.5) * 0.22);
+    // Bars thinner than a pixel dim what is behind them together.
+    half bars = (half)(saturate((0.016 - off) / px.x + 0.5) * min(1.0, 0.032 / px.x));
+    iron = max(iron, bars * AfterfallBox(p, float2(0.904, lo.y - 0.03), float2(2.696, lo.y + 0.43), px)) * near;
+    s.albedo = lerp(s.albedo, paint, iron);
+    s.metallic = lerp(s.metallic, 0.0h, iron);
+    s.smoothness = lerp(s.smoothness, 0.3h, iron);
+    s.emission *= 1.0h - iron;
+    normalWS = normalize(lerp(normalWS, N, iron));
+}
+
 // Turns the plain wall in "s" into the city's: weathering, relief, windows and what is behind them.
 void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 normalWS)
 {
@@ -244,6 +259,7 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
 
     half3 paint = AfterfallJoinery[code & 7u] * half3(0.29h, 0.27h, 0.22h);
     const half3 frameColour = half3(0.275h, 0.26h, 0.21h);
+    bool guard = false;
     if (i.mode == 3 && afar < 0.99h)
     {
         half sill = AfterfallBox(p, float2(lo.x - 0.06, lo.y - 0.07), float2(hi.x + 0.06, lo.y), px);
@@ -263,13 +279,18 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
                 s.albedo = lerp(s.albedo, paint * louvre, shutter);
             }
             s.albedo = lerp(s.albedo * (1.0h - 0.35h * drop), paint, head);
+            guard = profile >= 2u && cell.y > 0;
         }
     }
 
     // The opening: its reveal, then the frame and the glass a hand's breadth in.
     bool office = AfterfallOffice(cell);
     half open = i.mode == 5 ? 1.0h : lerp(AfterfallBox(p, lo, hi, px), (half)((hi.x - lo.x) * (hi.y - lo.y) / (AF_BAY * AF_BAY)), afar);
-    if (open < 0.004h) return;
+    if (open < 0.004h)
+    {
+        if (guard) AfterfallGuard(p, lo, px, paint, 1.0h - afar, N, s, normalWS);
+        return;
+    }
     half3 lampColour;
     half lamp = AfterfallRoomLamp(cell, (half)i.map.z, lampColour);
     lamp = lerp(lamp, _AfterfallCity.w * (half)i.map.z, (half)smoothstep(2.0, 6.0, pixel)) * _AfterfallCity.x;
@@ -309,6 +330,7 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
     float4 tilt = AfterfallCityRandom(quarter.x, quarter.y, 41) - 0.5;
     float3 glassN = normalize(N + T * (tilt.x * 0.045 + sin(m.y * 3.1 + tilt.z * 20.0) * 0.004) + float3(0.0, tilt.y * 0.035, 0.0));
     normalWS = normalize(lerp(normalWS, glassN, shine));
+    if (guard) AfterfallGuard(p, lo, px, paint, 1.0h - afar, N, s, normalWS);
 }
 
 #endif

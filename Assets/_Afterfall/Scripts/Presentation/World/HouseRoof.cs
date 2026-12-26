@@ -5,9 +5,9 @@ namespace Afterfall.Presentation
     /// <summary>The same roof outline on a furnished home, its street shell and its skyline.</summary>
     internal static class HouseRoof
     {
-        /// <summary>Tiles, masonry and the painted timber under the eaves (<paramref name="joinery"/>); without
+        /// <summary>Tiles, the chimneys' masonry, the gables in the colour their mesh has now, and the painted timber under the eaves (<paramref name="joinery"/>); without
         /// <paramref name="detailed"/> only the outline and a closed underside.</summary>
-        public static void Build(MeshBuilder tiles, MeshBuilder masonry, MeshBuilder joinery, float width, float depth, float eave,
+        public static void Build(MeshBuilder tiles, MeshBuilder masonry, MeshBuilder gables, MeshBuilder joinery, float width, float depth, float eave,
             bool hipped, int tint, bool detailed)
         {
             float x = width * 0.5f + 0.22f, z = depth * 0.5f + 0.22f;
@@ -19,15 +19,15 @@ namespace Afterfall.Presentation
             var b = new Vector3(x, eave, -z);
             var c = new Vector3(x, eave, z);
             var d = new Vector3(-x, eave, z);
-            Color endColor = masonry.Color;
+            Color endColor = gables.Color;
             Eaves(joinery, a, b, c, d, left, right, hipped, detailed);
-            masonry.Color = endColor; // the skyline draws everything with one builder
+            gables.Color = endColor; // the skyline draws everything with one builder
             float shade = 0.74f + tint * 0.032f;
             tiles.Color = detailed ? new Color(shade, shade, shade) :
                 (hipped ? new Color(0.35f, 0.19f, 0.12f) : new Color(0.17f, 0.19f, 0.21f));
             tiles.Quad(a, left, right, b);
             tiles.Quad(d, c, right, left);
-            MeshBuilder ends = hipped ? tiles : masonry;
+            MeshBuilder ends = hipped ? tiles : gables;
             if (!hipped) ends.Color = endColor;
             ends.Tri(a, d, left);
             ends.Tri(b, right, c);
@@ -38,9 +38,9 @@ namespace Afterfall.Presentation
                 float offset = width * 0.235f;
                 float centre = (tint & 1) == 0 ? offset : -offset;
                 Color roofColour = tiles.Color;
-                CrossGable(tiles, masonry, centre, z, eave, rise, roofColour, endColor, detailed);
+                CrossGable(tiles, gables, centre, z, eave, rise, roofColour, endColor, detailed);
                 if ((tint & 3) == 3)
-                    CrossGable(tiles, masonry, -centre, z, eave, rise, roofColour, endColor, detailed);
+                    CrossGable(tiles, gables, -centre, z, eave, rise, roofColour, endColor, detailed);
             }
             if (!detailed) return;
             masonry.Color = new Color(0.63f, 0.46f, 0.37f);
@@ -85,7 +85,7 @@ namespace Afterfall.Presentation
                 }
         }
 
-        private static void CrossGable(MeshBuilder tiles, MeshBuilder masonry, float centre, float z,
+        private static void CrossGable(MeshBuilder tiles, MeshBuilder gables, float centre, float z,
             float eave, float rise, Color roofColour, Color endColour, bool detailed)
         {
             const float halfWidth = 1.78f;
@@ -97,15 +97,15 @@ namespace Afterfall.Presentation
             tiles.Color = roofColour;
             tiles.Quad(left, tip, tip + back, left + back);
             tiles.Quad(tip, right, right + back, tip + back);
-            masonry.Color = endColour;
-            masonry.Tri(left, right, tip);
+            gables.Color = endColour;
+            gables.Tri(left, right, tip);
             if (!detailed) return;
             var vent = new Vector3(centre, eave + peak * 0.39f, z + 0.20f);
-            masonry.Color = new Color(0.25f, 0.22f, 0.19f);
-            masonry.Box(vent, new Vector3(0.58f, 0.45f, 0.06f));
-            masonry.Color = new Color(0.73f, 0.68f, 0.59f);
+            gables.Color = new Color(0.25f, 0.22f, 0.19f);
+            gables.Box(vent, new Vector3(0.58f, 0.45f, 0.06f));
+            gables.Color = new Color(0.73f, 0.68f, 0.59f);
             for (int i = -1; i <= 1; i++)
-                masonry.Box(vent + new Vector3(0f, i * 0.12f, 0.045f), new Vector3(0.51f, 0.04f, 0.045f));
+                gables.Box(vent + new Vector3(0f, i * 0.12f, 0.045f), new Vector3(0.51f, 0.04f, 0.045f));
         }
     }
 }

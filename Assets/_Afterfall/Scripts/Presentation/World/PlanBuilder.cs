@@ -526,9 +526,9 @@ namespace Afterfall.Presentation
                 slab.Color = new Color(0.92f, 0.92f, 0.92f, 0.95f);
                 foreach (Rect r in Subtract(Rect.MinMaxRect(-hx + SlabInset, -hz + SlabInset, hx - SlabInset, hz - SlabInset), HolesOn(p, f)))
                     slab.Box(new Vector3(r.center.x, (top + bottom) * 0.5f, r.center.y), new Vector3(r.width, top - bottom, r.height), null, Bevel);
-                if (f > 0 && f < p.Floors)
+                if (f > 0 && f < p.Floors && !facade)
                 {
-                    // A concrete band marks each floor line outside.
+                    // A concrete band marks each floor line outside. (In the city it would come and go with the floors that are built.)
                     MeshBuilder band = kit[Concrete];
                     band.Color = new Color(0.8f, 0.8f, 0.78f, 1f);
                     band.Box(new Vector3(0f, top - p.SlabThickness * 0.5f, hz + 0.03f), new Vector3(p.Width + 0.08f, p.SlabThickness + 0.06f, 0.06f));
@@ -981,7 +981,9 @@ namespace Afterfall.Presentation
             if (p.PitchedRoof)
             {
                 Color tone = p.HippedRoof ? new Color(0.55f, 0.32f, 0.24f) : new Color(0.42f, 0.44f, 0.48f);
-                HouseRoof.Build(kit[Mat(Surface.Shingles, tone)], kit[Brick], kit[Mat(Surface.Plain, Color.white)], p.Width, p.Depth, p.TotalHeight, p.HippedRoof, style & 7, true);
+                MeshBuilder gables = kit[Mat(p.Facade == "brick" ? Surface.Brick : Surface.Plaster, Color.white)];
+                gables.Color = Frontage.Gable(p.Facade, style);
+                HouseRoof.Build(kit[Mat(Surface.Shingles, tone)], kit[Mat(Surface.Brick, Color.white)], gables, kit[Mat(Surface.Plain, Color.white)], p.Width, p.Depth, p.TotalHeight, p.HippedRoof, style & 7, true);
                 return;
             }
             MeshBuilder tar = kit[Concrete];

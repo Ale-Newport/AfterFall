@@ -371,7 +371,9 @@ namespace Afterfall.Presentation
             }
             if (s.PitchedRoof)
             {
-                HouseRoof.Build(kit[s.HippedRoof ? Tiles : Slate], kit[Brick], kit[Wood], s.Width, s.Depth, top, s.HippedRoof, style & 7, true);
+                MeshBuilder gables = kit[s.Facade == "brick" ? Brick : Render];
+                gables.Color = Frontage.Gable(s.Facade, style);
+                HouseRoof.Build(kit[s.HippedRoof ? Tiles : Slate], kit[Brick], gables, kit[Wood], s.Width, s.Depth, top, s.HippedRoof, style & 7, true);
                 return;
             }
             // The roof: membrane, coping on the parapet, and some plant.
@@ -716,7 +718,7 @@ namespace Afterfall.Presentation
                     mb.Color = Tone(Frontage.Finish(shape.Facade, style), 0.72f);
                     mb.Box(new Vector3(0f, h * 0.5f - 1f, 0f), new Vector3(shape.Width, h + 2f, shape.Depth));
                 }
-                if (shape.PitchedRoof) HouseRoof.Build(mb, mb, mb, shape.Width, shape.Depth, h, shape.HippedRoof, style & 7, false);
+                if (shape.PitchedRoof) HouseRoof.Build(mb, mb, mb, mb, shape.Width, shape.Depth, h, shape.HippedRoof, style & 7, false);
                 else if (shape.Floors >= 10)
                     Frontage.Accents(mb, style, shape.Width, shape.Depth, h, shape.Floors, false, true, p.InteriorRevision >= 4);
                 if (p.InteriorRevision == 5)
