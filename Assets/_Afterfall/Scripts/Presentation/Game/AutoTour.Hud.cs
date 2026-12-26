@@ -93,6 +93,12 @@ namespace Afterfall.Presentation
                 yield return Capture("hud_01_waypoint_" + name);
             }
 
+            // The sign of a save beside the clock, against the sky.
+            gc.SaveInBackground(SaveService.AutoSlot);
+            yield return Seconds(0.1f);
+            Check(HudShown(gc.Ui.Hud.Root, "hud-saving").Count == 1, "The sign of a save shows beside the clock");
+            yield return Capture("hud_04_saving");
+
             // At its end, and then carried off.
             Vector3 near = FreeSpotNear(gc, home, 6f);
             Check(s.SetWaypoint(near.ToSim(), "The meeting place").Ok, "Waypoint a few steps away");

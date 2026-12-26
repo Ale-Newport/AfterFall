@@ -71,7 +71,12 @@ namespace Afterfall.Presentation
             {
                 gc.SaveInBackground(SaveService.AutoSlot);
                 Check(gc.ShowSaving, "The saving sign shows while an autosave is written");
-                if (i == 0) yield return Capture("runs_00_saving_sign");
+                if (i == 0)
+                {
+                    // It comes up with the next frame.
+                    yield return Seconds(0.1f);
+                    yield return Capture("runs_00_saving_sign");
+                }
                 yield return Until(() => !_boot.Saves.Writing, 20f);
             }
             Check(gc.SaveCopy(), "Kept a separate copy");
