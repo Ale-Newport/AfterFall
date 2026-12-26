@@ -186,6 +186,33 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void NobodyBurnsABodyIndoors_AndThePromptKnowsIt()
+        {
+            GameSession s = Session(9310);
+            CorpseState c = CorpseTests.Body(s, 1f);
+            s.Player.Inventory.AddUpTo("matches", 1);
+            s.Player.Inventory.SetSlotRaw(5, new Domain.Items.ItemStack(FuelRules.Jerrycan, 1, 30));
+            Assert.IsTrue(s.BurnsHere(CorpseRules.Middle(c)), "under the open sky");
+            Assert.IsTrue(s.BurnBody(c.Id, 0.2).Ok);
+            PlacedPlan house = s.World.Layout.Plans.First(p => p.Plan.Rooms.Any(r => r.Floor == 0));
+            PlanRoom room = house.Plan.Rooms.First(r => r.Floor == 0);
+            c.Position = house.ToWorld((room.X0 + room.X1) * 0.5f, (room.Z0 + room.Z1) * 0.5f, 0);
+            s.Player.Position = c.Position;
+            Assert.IsNotNull(s.World.Layout.RoomAt(CorpseRules.Middle(c), out _));
+            Assert.IsFalse(s.BurnsHere(CorpseRules.Middle(c)));
+            Assert.AreEqual("indoors", s.BurnBody(c.Id, 0.2).Code);
+        }
+
+        [Test]
+        public void AGraveOrAPyreOutOfReach_SaysToComeCloser()
+        {
+            GameSession s = Session(9311);
+            CorpseState c = CorpseTests.Body(s, GameSession.InteractRange + 2f);
+            Assert.AreEqual("Move closer.", s.BuryBody(c.Id, 0.2).Message);
+            Assert.AreEqual("Move closer.", s.BurnBody(c.Id, 0.2).Message);
+        }
+
+        [Test]
         public void AFire_BurnsWhoeverStandsInIt()
         {
             GameSession s = Session(9307);

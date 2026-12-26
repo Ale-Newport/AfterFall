@@ -154,6 +154,20 @@ namespace Afterfall.Services
             return _dugSoft.Value;
         }
 
+        private Vec3 _burntAt;
+        private bool? _burnsHere;
+
+        /// <summary>Whether a pyre can be lit here: under the open sky, not in a house.</summary>
+        public bool BurnsHere(Vec3 at)
+        {
+            if (_burnsHere == null || Vec3.Distance(at, _burntAt) > 0.1f)
+            {
+                _burntAt = at;
+                _burnsHere = World.Layout == null || World.Layout.RoomAt(at, out _) == null;
+            }
+            return _burnsHere.Value;
+        }
+
         /// <summary>
         /// Digs a grave for a body where it lies, adding <paramref name="dt"/> seconds of work: succeeds with no message while there
         /// is more to do. What is on the body goes with it.
@@ -235,7 +249,7 @@ namespace Afterfall.Services
             OpResult r = AtBody(id, out CorpseState c);
             if (!r.Ok) return r;
             Vec3 at = CorpseRules.Middle(c);
-            if (World.Layout != null && World.Layout.RoomAt(at, out _) != null) return OpResult.Fail("indoors", "Not in here. Drag the body outside first.");
+            if (!BurnsHere(at)) return OpResult.Fail("indoors", "Not in here. Drag the body outside first.");
             Inventory bag = Player.Inventory;
             string with = PyreWith();
             if (with.Length == 0)

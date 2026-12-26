@@ -21,7 +21,7 @@ namespace Afterfall.Presentation
             // With a firearm in hand R loads it: there are bodies about where that matters.
             if (Session.HeldFirearm == null) prompt += " · [R] Drag";
             if (_canDig && Session.SoftGround(CorpseRules.Middle(c))) prompt += " · [Hold X] Bury";
-            if (_canBurn) prompt += " · [Hold F] Burn";
+            if (_canBurn && Session.BurnsHere(CorpseRules.Middle(c))) prompt += " · [Hold F] Burn";
             return prompt;
         }
 
