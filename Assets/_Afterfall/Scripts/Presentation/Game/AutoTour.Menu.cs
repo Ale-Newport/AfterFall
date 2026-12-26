@@ -184,7 +184,7 @@ namespace Afterfall.Presentation
             Grant(bag, "canned_food", 3);
             Check(s.PutInWornBag(SlotOf(bag, "cloth")).Ok, "Cloth goes into the bag on the back");
             yield return Seconds(4f);
-            gc.Ui.OpenInventory(false);
+            gc.Ui.OpenInventory();
             yield return Seconds(0.6f);
             CheckFits(gc.Ui.CurrentWindow.Root, "The inventory with a bag on the back");
             yield return Capture("screens_inventory");
@@ -217,7 +217,7 @@ namespace Afterfall.Presentation
             yield return Seconds(0.5f);
             Check(gc.Ui.Feed.Shown.Count <= MessageFeed.MostShown, $"{gc.Ui.Feed.Shown.Count} messages on the screen, the first: \"{gc.Ui.Feed.Shown[0].Shown}\"");
             yield return Capture("screens_messages");
-            gc.Ui.OpenInventory(false);
+            gc.Ui.OpenInventory();
             yield return Seconds(0.4f);
             yield return Capture("screens_messages_with_a_window");
             gc.Ui.CloseWindow();

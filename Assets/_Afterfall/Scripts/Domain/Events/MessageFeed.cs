@@ -24,6 +24,9 @@ namespace Afterfall.Domain.Events
 
         public double Until { get; internal set; }
 
+        /// <summary>It is about the file, not the world, and still has to be read when the game is over.</summary>
+        public bool Outlasts { get; internal set; }
+
         /// <summary>The text with the number of repeats behind it.</summary>
         public string Shown => Count > 1 ? $"{Text}  ×{Count}" : Text;
     }
@@ -56,9 +59,6 @@ namespace Afterfall.Domain.Events
         /// <summary>A message that found no room for this long (s) is only in the log.</summary>
         public const double MostWait = 8;
 
-        /// <summary>A warning told within this time (s) of the end of a game is about its end.</summary>
-        private const double JustNow = 1;
-
         /// <summary>Messages the log keeps.</summary>
         public const int LogSize = 120;
 
@@ -90,9 +90,10 @@ namespace Afterfall.Domain.Events
 
         /// <summary>
         /// Adds a message at <paramref name="now"/> (s, real time). With <paramref name="when"/> it is logged under that game
-        /// time. A <paramref name="wound"/> joins the line of the wounds just before it.
+        /// time. A <paramref name="wound"/> joins the line of the wounds just before it. One that <paramref name="outlasts"/> the
+        /// game says something about its file.
         /// </summary>
-        public void Post(string text, Severity severity, double now, string when = null, Wound wound = null)
+        public void Post(string text, Severity severity, double now, string when = null, Wound wound = null, bool outlasts = false)
         {
             if (string.IsNullOrEmpty(text)) return;
             if (when != null) Keep(text, severity, when);
@@ -117,6 +118,7 @@ namespace Afterfall.Domain.Events
                 if (Rank(severity) > Rank(line.Severity)) line.Severity = severity;
             }
             else line.Count++;
+            line.Outlasts |= outlasts;
             line.At = now;
             line.Order = ++_order;
             if (line.Since >= 0) line.Until = Math.Max(line.Until, now + Seconds(line));
@@ -159,13 +161,13 @@ namespace Afterfall.Domain.Events
         }
 
         /// <summary>
-        /// The game is over: its log and its messages go; only a warning told just before (perhaps why it could not be saved) still
-        /// runs out. How the survivor died stood on a page of its own.
+        /// The game is over: its log and its messages go; only one about its file (why it could not be saved) still runs out,
+        /// however long the page of a death held it back. How the survivor died stood on that page.
         /// </summary>
-        public void Forget(double now)
+        public void Forget()
         {
             _log.Clear();
-            _lines.RemoveAll(l => l.Wounds.Count > 0 || Rank(l.Severity) < Rank(Severity.Warning) || now - l.At > JustNow);
+            _lines.RemoveAll(l => !l.Outlasts);
             _bitten = false;
             LogVersion++;
         }

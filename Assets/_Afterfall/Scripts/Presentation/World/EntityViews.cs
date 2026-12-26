@@ -762,7 +762,7 @@ namespace Afterfall.Presentation
                 });
             }
             else if (s.Machine != null || s.Generator != null || s.Battery != null || s.Heater != null) gc.Ui.OpenMachine(s.Id);
-            else if (!string.IsNullOrEmpty(Def.CraftingStation)) gc.Ui.OpenInventory(true);
+            else if (!string.IsNullOrEmpty(Def.CraftingStation)) gc.Ui.OpenInventory();
             else if (Def.IsBed) gc.OpenSleep(gc.Session.SpotOn(s));
             else if (Def.Light != null)
             {

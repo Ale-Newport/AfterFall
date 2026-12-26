@@ -38,8 +38,6 @@ namespace Afterfall.Presentation.UI
         private string[] _words;
         private bool _overList;
 
-        /// <summary>Opened from a station, which may be out or without power.</summary>
-        private readonly bool _atStation;
         private float _panelAt;
 
         /// <summary>The recipe shown under the list: the one the player stands on in it.</summary>
@@ -225,9 +223,9 @@ namespace Afterfall.Presentation.UI
         {
             if (_book.Refresh() || _stationsHere.text.Length == 0)
             {
-                string here = _book.StationsHere();
+                string here = _book.StationsHere(), idle = _book.IdleHere();
                 _stationsHere.text = here.Length > 0 ? "At hand: " + here + "."
-                    : _atStation ? "It does not work now: a fire has to burn, a cooker needs power." : "No station here. Many recipes need one.";
+                    : idle.Length > 0 ? idle + ": does not work now. A fire has to burn, a cooker needs power." : "No station here. Many recipes need one.";
             }
             RowChange change = _order.Update(_book.Revision, Ui.Browses(_recipeList, _overList));
             if (change == RowChange.Order)

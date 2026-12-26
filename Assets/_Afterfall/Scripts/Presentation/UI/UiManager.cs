@@ -231,7 +231,7 @@ namespace Afterfall.Presentation.UI
             _tactical?.Root.RemoveFromHierarchy();
             _death?.RemoveFromHierarchy();
             _overlayLayer.Clear();
-            Feed.Forget(Time.unscaledTime);
+            Feed.Forget();
             _hud = null;
             _tactical = null;
             _death = null;
@@ -263,10 +263,10 @@ namespace Afterfall.Presentation.UI
         public void ToggleInventory()
         {
             if (_window is InventoryWindow) CloseWindow();
-            else OpenInventory(false);
+            else OpenInventory();
         }
 
-        public void OpenInventory(bool craftingFocus) => OpenWindow(new InventoryWindow(this, Game, craftingFocus));
+        public void OpenInventory() => OpenWindow(new InventoryWindow(this, Game));
 
         /// <summary>Opens a container's window; <paramref name="onTake"/> runs each time something is taken out of it (the hand reaching in).</summary>
         public void OpenContainer(EntityId inventoryId, string title, System.Action onTake = null)

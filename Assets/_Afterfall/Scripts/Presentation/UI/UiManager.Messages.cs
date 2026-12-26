@@ -44,12 +44,15 @@ namespace Afterfall.Presentation.UI
             }
         }
 
-        /// <summary>Shows a message at the edge of the screen; in a game it is also kept in the journal's log.</summary>
-        public void Toast(string message, Severity severity = Severity.Info, Wound wound = null)
+        /// <summary>
+        /// Shows a message at the edge of the screen; in a game it is also kept in the journal's log. One that
+        /// <paramref name="outlasts"/> the game is about its file.
+        /// </summary>
+        public void Toast(string message, Severity severity = Severity.Info, Wound wound = null, bool outlasts = false)
         {
             if (string.IsNullOrEmpty(message)) return;
             string when = Game != null && Game.Session != null ? Game.Session.World.Clock.Stamp() : null;
-            Feed.Post(message, severity, Time.unscaledTime, when, wound);
+            Feed.Post(message, severity, Time.unscaledTime, when, wound, outlasts);
         }
 
         /// <summary>What the game reports: on the screen and in the log, or only in the log when a page of its own says it.</summary>

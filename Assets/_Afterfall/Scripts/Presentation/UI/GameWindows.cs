@@ -135,9 +135,8 @@ namespace Afterfall.Presentation.UI
         private readonly VisualElement _lockRow;
         private string _lockShown;
 
-        public InventoryWindow(UiManager ui, GameController gc, bool craftingFocus) : base(ui, gc, "Inventory & Crafting")
+        public InventoryWindow(UiManager ui, GameController gc) : base(ui, gc, "Inventory & Crafting")
         {
-            _atStation = craftingFocus;
             ItemCatalog items = gc.Session.Content.Items;
             var body = Root.Put(UiKit.Div("window-body", "grow"));
             VisualElement left = body.Put(UiKit.Div("col", "inventory-side"));

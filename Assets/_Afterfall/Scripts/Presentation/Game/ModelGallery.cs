@@ -661,7 +661,7 @@ namespace Afterfall.Presentation
             Inventory bag = gc.Session.Player.Inventory;
             foreach (ItemDefinition def in _boot.Content.Items.All.OrderBy(i => i.Category).ThenBy(i => i.Id)) bag.TryAdd(def.Id, def.MaxStack > 1 ? 3 : 1);
             yield return new WaitForSecondsRealtime(0.5f);
-            gc.Ui.OpenInventory(false);
+            gc.Ui.OpenInventory();
             yield return new WaitForSecondsRealtime(0.6f);
             yield return Capture("world/02_backpack");
             gc.Ui.CloseWindow();

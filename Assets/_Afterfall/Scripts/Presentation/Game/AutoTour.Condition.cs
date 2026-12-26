@@ -81,7 +81,7 @@ namespace Afterfall.Presentation
             }
             Check(hud.ShownLevel(ConditionIcon.Bleeding) == 4 && hud.ShownLevel(ConditionIcon.Panic) >= 3 && hud.ShownLevel(ConditionIcon.Infection) == 3, "Grave icons for bleeding, panic and the infection");
             yield return Capture("condition_2_grave_and_panic");
-            gc.Ui.OpenInventory(false);
+            gc.Ui.OpenInventory();
             yield return Seconds(0.6f);
             yield return Capture("condition_3_inventory");
             gc.Ui.CloseWindow();

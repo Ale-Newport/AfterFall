@@ -27,7 +27,7 @@ namespace Afterfall.Presentation
             // A stew: meat, potato and carrots in a pot of water over the fire, stirred with a spoon.
             const string stew = "stew_beef_pot";
             foreach (string id in new[] { "pot", "water_bottle", "beef", "potato", "carrots", "wooden_spoon" }) Grant(bag, id, 1);
-            var window = new InventoryWindow(gc.Ui, gc, true);
+            var window = new InventoryWindow(gc.Ui, gc);
             gc.Ui.OpenWindow(window);
             window.ShowRecipe(stew, "stew");
             yield return Seconds(0.6f);
@@ -49,7 +49,7 @@ namespace Afterfall.Presentation
             while (served.Ok && s.Player.Crafting.Jobs.Count > 0 && Time.realtimeSinceStartup < until && bag.Count("stew_bowl") == bowls) yield return null;
             Check(served.Ok && bag.Count("stew_bowl") == bowls + 2 && bag.Count("pot") == emptyPots + 1,
                 $"The stew was served into two bowls and the pot came back ({served.Message})");
-            var details = new InventoryWindow(gc.Ui, gc, false);
+            var details = new InventoryWindow(gc.Ui, gc);
             gc.Ui.OpenWindow(details);
             details.SelectSlot(SlotOf(bag, "stew_bowl"));
             yield return Seconds(0.6f);

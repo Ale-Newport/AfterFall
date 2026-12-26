@@ -44,7 +44,7 @@ namespace Afterfall.Presentation
             const string board = "craft_cutting_board_wooden";
             Grant(bag, "planks", 2);
             CraftCheck without = s.CheckRecipe(board);
-            var window = new InventoryWindow(gc.Ui, gc, true);
+            var window = new InventoryWindow(gc.Ui, gc);
             gc.Ui.OpenWindow(window);
             window.ShowRecipe(board, "cutting board");
             yield return Seconds(0.6f);
@@ -73,7 +73,7 @@ namespace Afterfall.Presentation
             if (knife >= 0) bag.Wear(knife, knifeDef.MaxDurability - knifeDef.MaxDurability * 2 / 5);
             int dull = knife >= 0 ? bag.GetSlot(knife).Durability : 0;
             // The knife's details: worn, edged, and a Sharpen button because a whetstone is carried.
-            var details = new InventoryWindow(gc.Ui, gc, false);
+            var details = new InventoryWindow(gc.Ui, gc);
             gc.Ui.OpenWindow(details);
             details.SelectSlot(knife);
             yield return Seconds(0.6f);

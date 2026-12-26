@@ -107,11 +107,15 @@ namespace Afterfall.Tests
             Assert.That(f.Log.Count, Is.EqualTo(MessageFeed.LogSize));
             Assert.That(f.Log[0].Text, Is.EqualTo("message 5"));
             f.Post("You died.", Severity.Danger, 196, "Day 1, 08:00");
-            f.Post("The save could not be written.", Severity.Danger, 200, "Day 1, 08:00");
-            f.Forget(200);
-            f.Tick(200.1);
+            f.Post("The save could not be written.", Severity.Danger, 200, "Day 1, 08:00", outlasts: true);
+            // The page of the death stands for a while, and the world goes on behind it.
+            f.Hold(20);
+            f.Post("A window breaks: the infected are coming in!", Severity.Warning, 220, "Day 1, 08:00");
+            f.Hold(5);
+            f.Forget();
+            f.Tick(225.1);
             Assert.That(f.Log, Is.Empty);
-            Assert.That(Texts(f), Is.EqualTo(new[] { "The save could not be written." }), "only a warning told as the game ended still runs out over the menu");
+            Assert.That(Texts(f), Is.EqualTo(new[] { "The save could not be written." }), "only what it says about its file still runs out over the menu");
         }
 
         [Test]

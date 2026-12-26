@@ -107,7 +107,7 @@ namespace Afterfall.Presentation
             catch (System.Exception ex) when (ex is System.IO.IOException || ex is System.UnauthorizedAccessException)
             {
                 Debug.LogException(ex);
-                Toast("The end of this run could not be written down: " + ex.Message, Severity.Danger);
+                Ui.Toast("The end of this run could not be written down: " + ex.Message, Severity.Danger, outlasts: true);
             }
         }
 
@@ -131,7 +131,7 @@ namespace Afterfall.Presentation
         private void OnSaved(SaveCompleted s)
         {
             // The sign in the corner is enough for a save the player did not ask for.
-            if (!s.Success) Toast(s.Message, Severity.Danger);
+            if (!s.Success) Ui.Toast(s.Message, Severity.Danger, outlasts: true);
             else if (!RunSlots.IsAuto(s.Slot)) Toast(s.Message, Severity.Success);
         }
 

@@ -118,5 +118,43 @@ namespace Afterfall.Tests
             s.RecipeBook.Refresh();
             Assert.AreEqual("Workbench", s.RecipeBook.StationsHere());
         }
+
+        [Test]
+        public void AStationThatDoesNotWork_IsNamedAsThat()
+        {
+            GameSession s = TestSupport.NewSession(83);
+            // The campfire the game begins beside.
+            Structure fire = s.World.StructuresNear(s.Player.Position, 3f).First(x => x.Heater != null);
+            fire.Heater.Lit = false;
+            s.RecipeBook.Refresh();
+            Assert.AreEqual("", s.RecipeBook.StationsHere());
+            Assert.AreEqual("Campfire", s.RecipeBook.IdleHere());
+            fire.Enabled = fire.Heater.Lit = true;
+            fire.Heater.BurnRemaining = 600f;
+            TestSupport.Run(s, 1);
+            s.RecipeBook.Refresh();
+            Assert.AreEqual("Campfire", s.RecipeBook.StationsHere());
+            Assert.AreEqual("", s.RecipeBook.IdleHere());
+            s.World.RemoveStructure(fire.Id);
+            TestSupport.Run(s, 1);
+            s.RecipeBook.Refresh();
+            Assert.AreEqual("", s.RecipeBook.StationsHere());
+            Assert.AreEqual("", s.RecipeBook.IdleHere(), "nothing is out of order where nothing stands");
+        }
+
+        [Test]
+        public void TheWorkbenchOfAHouse_IsAtHandForAsLongAsTheSurvivorStaysBesideIt()
+        {
+            GameSession s = TestSupport.NewSession(83);
+            Vec3 bench = s.Player.Position + new Vec3(1f, 0f, 0f);
+            Assert.IsTrue(s.UseFitting("workbench", "house/bench", bench, out _).Ok);
+            TestSupport.Run(s, 90);
+            s.RecipeBook.Refresh();
+            Assert.AreEqual("Workbench", s.RecipeBook.StationsHere(), "a long piece of work is not cut short");
+            s.World.RemovedFittings.Add("house/bench");
+            TestSupport.Run(s, 1);
+            s.RecipeBook.Refresh();
+            Assert.AreEqual("", s.RecipeBook.StationsHere(), "it has been taken apart");
+        }
     }
 }

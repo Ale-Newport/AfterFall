@@ -31,6 +31,9 @@ namespace Afterfall.Services
     {
         public readonly HashSet<string> Stations = new HashSet<string>(StringComparer.Ordinal);
         public readonly List<Inventory> Tools = new List<Inventory>();
+
+        /// <summary>The names of what would be a station, but does not burn or has no power.</summary>
+        public readonly SortedSet<string> Idle = new SortedSet<string>(StringComparer.Ordinal);
     }
 
     /// <summary>One recipe of the crafting list and how it stands.</summary>
@@ -107,6 +110,9 @@ namespace Afterfall.Services
             return string.Join(", ", names);
         }
 
+        /// <summary>What stands within reach and would be a station, but does not burn or has no power ("Campfire"); "" without any.</summary>
+        public string IdleHere() => string.Join(", ", _here.Idle);
+
         public RecipeEntry Find(string recipeId) => recipeId != null && _byId.TryGetValue(recipeId, out RecipeEntry e) ? e : null;
 
         /// <summary>The full answer for one recipe, with what is missing and why.</summary>
@@ -127,7 +133,7 @@ namespace Afterfall.Services
             {
                 for (int i = 1; i < _spare.Tools.Count; i++) toolsVersion = toolsVersion * 31 + (int)_spare.Tools[i].Id.Value * 17 + _spare.Tools[i].Version;
             }
-            if (!changed && toolsVersion == _toolsVersion && _spare.Stations.SetEquals(_here.Stations)) return false;
+            if (!changed && toolsVersion == _toolsVersion && _spare.Stations.SetEquals(_here.Stations) && _spare.Idle.SetEquals(_here.Idle)) return false;
             (_here, _spare) = (_spare, _here);
             _bagVersion = bag.Version;
             _techs = _s.World.Tech.Unlocked.Count;
@@ -256,9 +262,10 @@ namespace Afterfall.Services
         internal void LookRound(CraftContext into)
         {
             into.Stations.Clear();
+            into.Idle.Clear();
             into.Tools.Clear();
             into.Tools.Add(Player.Inventory);
-            if (_benchUntil > Now && InFittingRange(_benchPosition)) into.Stations.Add("workbench");
+            if (_bench is Vec3 bench && InFittingRange(bench) && !(_benchKey != null && World.RemovedFittings.Contains(_benchKey))) into.Stations.Add("workbench");
             // Its own list: a caller may be going through World.StructuresNear itself.
             World.StructureGrid.Query(Player.Position, StationRange, _around);
             foreach (EntityId id in _around)
@@ -268,8 +275,11 @@ namespace Afterfall.Services
                 Domain.Construction.BuildingDefinition def = Content.Building(s.DefId);
                 if (def == null || string.IsNullOrEmpty(def.CraftingStation)) continue;
                 // A fire is a cooking station only while it burns, a cooker only while it has power (it draws it while the survivor stands at it).
-                if (s.Heater != null && !s.Heater.Lit) continue;
-                if (def.Cooker != null && (s.Power == null || !s.Power.Powered)) continue;
+                if ((s.Heater != null && !s.Heater.Lit) || (def.Cooker != null && (s.Power == null || !s.Power.Powered)))
+                {
+                    into.Idle.Add(def.Name);
+                    continue;
+                }
                 into.Stations.Add(def.CraftingStation);
             }
             // The backpack first, then the crates in a fixed order, so the same tool wears whatever order they were met in.

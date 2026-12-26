@@ -132,7 +132,7 @@ namespace Afterfall.Presentation
             }
             gc.Player.Act(BodyAction.Reach, point);
             FittingAction action = GameSession.ActionFor(kind);
-            if (action == FittingAction.Workbench || action == FittingAction.Craft) gc.Ui.OpenInventory(true);
+            if (action == FittingAction.Workbench || action == FittingAction.Craft) gc.Ui.OpenInventory();
         }
     }
 }

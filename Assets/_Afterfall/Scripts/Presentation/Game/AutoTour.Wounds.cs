@@ -48,7 +48,7 @@ namespace Afterfall.Presentation
                 $"The leg is splinted: the survivor walks better (speed ×{WoundRules.SpeedFactor(s.Player.Vitals):0.00})");
             Check(!WoundRules.IsBleeding(s.Player.Vitals), "No wound is bleeding: " + WoundRules.Status(s.Player.Vitals));
 
-            var window = new InventoryWindow(gc.Ui, gc, false);
+            var window = new InventoryWindow(gc.Ui, gc);
             gc.Ui.OpenWindow(window);
             yield return Seconds(0.6f);
             yield return Capture("20p_a_wounds_treated");

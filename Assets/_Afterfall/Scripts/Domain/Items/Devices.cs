@@ -207,7 +207,6 @@ namespace Afterfall.Domain.Items
         private const double LookEvery = 0.5;
 
         private ISmokeSpace _space;
-        private double _nextLook;
 
         /// <summary>The walls and ceilings that hold smoke in; null (no presentation) for level open ground.</summary>
         public ISmokeSpace Space
@@ -234,9 +233,9 @@ namespace Afterfall.Domain.Items
         {
             DeviceStats d = DeviceRules.StatsOf(_content, s);
             if (d == null || d.Effect != DeviceRules.Smoke || s.EndsAt < 0.0 || Now >= s.EndsAt) return null;
-            if (s.Smoke != null && !s.Smoke.Settled && _space != null && Now >= _nextLook)
+            if (s.Smoke != null && !s.Smoke.Settled && _space != null && Now >= s.Smoke.NextLook)
             {
-                _nextLook = Now + LookEvery;
+                s.Smoke.NextLook = Now + LookEvery;
                 if (_space.Stands(s.Position)) s.Smoke = null;
             }
             return s.Smoke ??= new SmokeField(s.Position, d.Radius, DeviceRules.SmokeHeight(d.Radius), _space);

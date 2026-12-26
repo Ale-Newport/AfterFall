@@ -31,7 +31,7 @@ namespace Afterfall.Presentation
             catch (System.Exception ex) when (ex is System.IO.IOException || ex is System.UnauthorizedAccessException)
             {
                 Debug.LogException(ex);
-                Toast("The end of this run could not be written down: " + ex.Message, Severity.Danger);
+                Ui.Toast("The end of this run could not be written down: " + ex.Message, Severity.Danger, outlasts: true);
             }
         }
     }

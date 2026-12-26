@@ -78,7 +78,7 @@ namespace Afterfall.Presentation.UI
                 double hour = gc.Session.World.Clock.SecondsPerGameHour;
                 _fuel = Fuels(work, s.Heater.Fuel, items.All.Where(i => i.BurnSeconds > 0 && i.HasTag("fuel")).OrderByDescending(i => i.BurnSeconds).Take(3), i => $"{i.BurnSeconds * mult / hour:0.#} h");
                 if (!string.IsNullOrEmpty(def.CraftingStation))
-                    work.Add(UiKit.Btn("Cook over the fire…", () => Gc.Ui.OpenInventory(true), "btn--primary"));
+                    work.Add(UiKit.Btn("Cook over the fire…", () => Gc.Ui.OpenInventory(), "btn--primary"));
             }
             if (s.Battery != null) return;
             var bagHead = work.Put(UiKit.Div("row", "pane-head"));

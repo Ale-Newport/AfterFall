@@ -937,7 +937,7 @@ namespace Afterfall.Tests.PlayMode
             Assert.IsTrue(ItemIcons.IsReady(carried));
             Assert.AreEqual(128, ItemIcons.Get(carried).width);
 
-            gc.Ui.OpenInventory(false);
+            gc.Ui.OpenInventory();
             try
             {
                 // The list makes rows for what is in view only, once it has been laid out.

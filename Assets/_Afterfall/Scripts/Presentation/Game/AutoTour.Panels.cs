@@ -404,10 +404,10 @@ namespace Afterfall.Presentation
             }
 
             // ---- the survivor
-            yield return Panel("Inventory", () => ui.OpenInventory(false), true);
+            yield return Panel("Inventory", () => ui.OpenInventory(), true);
             yield return Panel("Crafting", () =>
             {
-                ui.OpenInventory(false);
+                ui.OpenInventory();
                 (ui.CurrentWindow as InventoryWindow)?.ShowRecipe("stone_axe", "axe");
             }, true);
             yield return Panel("Character", () => ui.ToggleCharacter(), true);

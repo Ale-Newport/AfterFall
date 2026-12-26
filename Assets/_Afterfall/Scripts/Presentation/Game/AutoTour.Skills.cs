@@ -129,7 +129,7 @@ namespace Afterfall.Presentation
             if (s.Player.Reading != null) s.Player.Reading.Minutes = 150f;
             ReadingRules.Stop(s.Player);
             Check(ReadingRules.HalfRead(s.Player, "book_fishing") >= 150f, "A book put down keeps its place");
-            var backpack = new InventoryWindow(gc.Ui, gc, false);
+            var backpack = new InventoryWindow(gc.Ui, gc);
             gc.Ui.OpenWindow(backpack);
             backpack.SelectSlot(slot);
             yield return Seconds(0.5f);

@@ -14,8 +14,9 @@ namespace Afterfall.Services
     public sealed partial class GameSession
     {
         // A bench is usable while working beside it. No reference to a streamed Unity object survives here.
-        private double _benchUntil;
-        private Vec3 _benchPosition;
+        // The workbench of a house the survivor last worked at: at hand for as long as they stay beside it.
+        private Vec3? _bench;
+        private string _benchKey;
 
         public static FittingAction ActionFor(string kind)
         {
@@ -164,8 +165,8 @@ namespace Afterfall.Services
                     storage = store.Contents;
                     return OpResult.Success();
                 case FittingAction.Workbench:
-                    _benchPosition = position;
-                    _benchUntil = Now + 60;
+                    _bench = position;
+                    _benchKey = key;
                     return OpResult.Success("Workbench available while nearby.");
                 case FittingAction.Craft:
                     return OpResult.Success();

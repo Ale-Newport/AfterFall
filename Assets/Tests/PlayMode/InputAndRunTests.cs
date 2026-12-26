@@ -174,7 +174,7 @@ namespace Afterfall.Tests.PlayMode
         {
             yield return StartGame(4340);
             GameController gc = Game;
-            gc.Ui.OpenInventory(true);
+            gc.Ui.OpenInventory();
             yield return null;
             gc.Ui.CurrentWindow.Root.Q<TextField>().Focus();
             yield return null;

@@ -105,6 +105,9 @@ namespace Afterfall.Domain.Items
         /// <summary>It is worked out for good, and with walls that stood.</summary>
         public bool Settled { get; private set; }
 
+        /// <summary>When (s of game time) to look again whether the walls stand by now.</summary>
+        internal double NextLook;
+
         /// <summary>Changes whenever more of it is known (for its picture).</summary>
         public int Version { get; private set; }
 

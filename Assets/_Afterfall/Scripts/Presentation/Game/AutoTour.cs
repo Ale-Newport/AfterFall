@@ -233,7 +233,7 @@ namespace Afterfall.Presentation
             }
             else Line("FAIL: no branch pile found");
 
-            gc.Ui.OpenInventory(false);
+            gc.Ui.OpenInventory();
             yield return Seconds(0.5f);
             yield return Capture("03_inventory_crafting");
             gc.Ui.CloseWindow();

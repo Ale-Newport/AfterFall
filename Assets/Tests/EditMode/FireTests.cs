@@ -372,11 +372,44 @@ namespace Afterfall.Tests
             Assert.AreSame(settled, s.Devices.SmokeOf(bomb), "and it stays so when they are gone again");
         }
 
+        [Test]
+        public void Smoke_InAHouseThatIsNotBuilt_DoesNotKeepAnotherFromItsWalls()
+        {
+            GameSession s = TestSupport.NewSession(4118);
+            s.Threats.SpawningEnabled = false;
+            Vec3 at = s.Player.Position;
+            var house = new Beside(at, 1.5f) { There = false, Never = at.X + 100f };
+            s.Devices.Space = house;
+            // The one far away was set down first and is asked first.
+            var bombs = new System.Collections.Generic.List<Structure>();
+            foreach (float east in new[] { 120f, 2.5f })
+            {
+                Structure bomb = TestSupport.Build(s.World, DeviceRules.PlacedDevice, at + new Vec3(east, 0f, 0f));
+                bomb.SourceItem = "smoke_bomb";
+                s.Devices.Track(bomb);
+                bomb.FuseAt = s.Now;
+                bombs.Add(bomb);
+            }
+            TestSupport.Run(s, 1.0, 0.1);
+            house.There = true;
+            for (int i = 0; i < 20; i++)
+            {
+                TestSupport.Run(s, 0.1, 0.1);
+                foreach (Structure bomb in bombs) s.Devices.SmokeOf(bomb);
+            }
+            Assert.IsFalse(bombs[0].Smoke.Settled);
+            Assert.IsTrue(bombs[1].Smoke.Settled);
+            Assert.IsFalse(s.Devices.SmokeAt(at), "the wall holds it in");
+        }
+
         /// <summary>A wall without a door beside a place, east of which the smoke is let go.</summary>
         private sealed class Beside : ISmokeSpace
         {
             private readonly float _x, _y;
             public bool There = true;
+
+            /// <summary>East of here nothing is ever built.</summary>
+            public float Never = float.MaxValue;
 
             public Beside(Vec3 from, float east)
             {
@@ -388,7 +421,7 @@ namespace Afterfall.Tests
 
             public float Top(Vec3 from) => _y;
 
-            public bool Stands(Vec3 at) => There;
+            public bool Stands(Vec3 at) => There && at.X < Never;
 
             public void Column(Vec3 at, float up, out float floor, out float ceiling)
             {
