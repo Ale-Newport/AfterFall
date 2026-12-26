@@ -231,6 +231,37 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void AHouseTheSurvivorBuiltIn_IsLeftAloneToo()
+        {
+            GameSession g = OutbreakTests.Start(OutbreakMode.WeeksLater);
+            var house = House(g, g.Now, 2, 0);
+            string id = house.Placed.Plan.Id;
+            List<DecorPiece> pieces = g.StreetDecor.WindowsOf(house.Chunk, house.Block, g.Now);
+            bool Painted() => pieces.Exists(p => StreetWindows.In(g.World, house.Chunk).Due(id, p));
+            Assert.IsFalse(g.World.IsOwnHouse(id));
+            Assert.IsTrue(Painted());
+
+            // A bedroll of its own on the upper floor, in a house nobody has called home: a base all the same.
+            var bed = new Structure { Id = g.World.Ids.Allocate(), DefId = "bedroll", Position = house.Placed.ToWorld(0f, 0f, 1), Health = 50f, State = StructureState.Complete };
+            g.World.AddStructure(bed);
+            Assert.IsTrue(bed.IsComplete);
+            Assert.IsTrue(g.World.IsOwnHouse(id));
+            Assert.IsFalse(Painted(), "Nor does it look so from the street");
+            Visit(g, house, g.Now);
+            Assert.IsEmpty(g.World.Windows);
+            Leave(g, house.Placed);
+
+            // Beside the house is not in it.
+            g.World.RemoveStructure(bed.Id);
+            bed.Position = house.Placed.ToWorld(0f, house.Placed.Plan.Depth * 0.5f + 2f, 0);
+            g.World.AddStructure(bed);
+            Assert.IsFalse(g.World.IsOwnHouse(id));
+            Leave(g, house.Placed);
+            Visit(g, house, g.Now);
+            Assert.AreEqual(pieces.Count, g.World.Windows.Count);
+        }
+
+        [Test]
         public void ItIsSavedInOrder_AndSavesFromBeforeItLoad()
         {
             GameSession g = OutbreakTests.Start(OutbreakMode.WeeksLater);

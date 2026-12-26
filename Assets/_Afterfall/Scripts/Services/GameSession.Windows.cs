@@ -107,7 +107,6 @@ namespace Afterfall.Services
         public void FrontStands(PlacedPlan building, List<DecorPiece> traces)
         {
             if (Outbreak == null || !World.StandingFronts.Add(building.Plan.Id)) return;
-            World.MarkChanged();
             if (traces == null || World.IsOwnHouse(building.Plan.Id)) return;
             foreach (DecorPiece piece in traces)
             {
@@ -123,7 +122,6 @@ namespace Afterfall.Services
         public void FrontGone(string planId)
         {
             if (World.IsOwnHouse(planId) || !World.StandingFronts.Remove(planId)) return;
-            World.MarkChanged();
             Dictionary<string, WindowState> windows = World.WindowsIn(planId);
             if (windows == null) return;
             foreach (KeyValuePair<string, WindowState> kv in windows)

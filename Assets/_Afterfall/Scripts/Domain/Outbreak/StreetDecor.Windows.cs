@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
+using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.World;
 
@@ -68,6 +68,7 @@ namespace Afterfall.Domain.Outbreak
                 if (Within(plan, c)) found._standing.Add(plan);
             if (world.Home?.Plan != null) found._standing.Add(world.Home.Plan);
             if (world.Safehouse?.Plan != null) found._standing.Add(world.Safehouse.Plan);
+            foreach (PropPlacement b in world.HousesLivedIn(c)) found._standing.Add(BuildingPlans.CityBlockPlanId(b));
             return found;
         }
 
@@ -94,17 +95,11 @@ namespace Afterfall.Domain.Outbreak
             return null;
         }
 
-        // A city building's id has its place in it, sometimes rounded to the metre (BuildingPlans.CityBlockPlanId).
         private static bool Within(string id, ChunkContent c)
         {
-            if (!id.StartsWith(BuildingPlans.CityBlockKind + "|", StringComparison.Ordinal)) return false;
-            int from = id.IndexOf('|', BuildingPlans.CityBlockKind.Length + 1) + 1, comma = id.IndexOf('_', from), end = id.IndexOf('|', from);
-            if (from == 0 || comma < 0 || end < comma || !Read(id, from, comma, out float x) || !Read(id, comma + 1, end, out float z)) return false;
+            if (!BuildingPlans.TryPlaceOf(id, out Vec3 at)) return false;
             const float size = WorldLayout.ChunkSize;
-            return x > c.X * size - 1f && x < (c.X + 1) * size + 1f && z > c.Z * size - 1f && z < (c.Z + 1) * size + 1f;
+            return at.X > c.X * size - 1f && at.X < (c.X + 1) * size + 1f && at.Z > c.Z * size - 1f && at.Z < (c.Z + 1) * size + 1f;
         }
-
-        private static bool Read(string id, int from, int to, out float value) =>
-            float.TryParse(id.Substring(from, to - from), NumberStyles.Float, CultureInfo.InvariantCulture, out value);
     }
 }

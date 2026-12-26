@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using Afterfall.Core;
+using Afterfall.Domain.Construction;
 
 namespace Afterfall.Domain.World
 {
@@ -47,8 +49,38 @@ namespace Afterfall.Domain.World
         /// </summary>
         public HashSet<string> StandingFronts { get; } = new HashSet<string>(StringComparer.Ordinal);
 
-        /// <summary>Whether a building is the survivor's own: the house they began with, or the one they call home. The fall leaves its windows alone.</summary>
-        public bool IsOwnHouse(string plan) => plan != null && (Home?.Plan == plan || Safehouse?.Plan == plan);
+        /// <summary>
+        /// Whether a building is the survivor's own: the house they began with, the one they call home, or one in which something
+        /// they built stands. The fall leaves its windows alone.
+        /// </summary>
+        public bool IsOwnHouse(string plan)
+        {
+            if (plan == null) return false;
+            if (Home?.Plan == plan || Safehouse?.Plan == plan) return true;
+            if (Layout == null || !BuildingPlans.TryPlaceOf(plan, out Vec3 at)) return false;
+            foreach (PropPlacement b in HousesLivedIn(Layout.GetChunk(WorldLayout.ChunkOf(at.X), WorldLayout.ChunkOf(at.Z))))
+                if (BuildingPlans.CityBlockPlanId(b) == plan) return true;
+            return false;
+        }
+
+        /// <summary>The city buildings of a chunk in which something the survivor built stands (a list of its own, usually empty).</summary>
+        public List<PropPlacement> HousesLivedIn(ChunkContent c)
+        {
+            var found = new List<PropPlacement>();
+            if (c == null) return found;
+            const float half = WorldLayout.ChunkSize * 0.5f;
+            var middle = new Vec3((c.X + 0.5f) * WorldLayout.ChunkSize, 0f, (c.Z + 0.5f) * WorldLayout.ChunkSize);
+            var ids = new List<EntityId>();
+            // Its corners, and a house that reaches over the edge.
+            StructureGrid.Query(middle, half * 1.42f + 40f, ids);
+            foreach (EntityId id in ids)
+            {
+                if (!Structures.TryGetValue(id, out Structure s) || !s.PlayerBuilt || !s.IsComplete) continue;
+                foreach (PropPlacement b in c.Blocks)
+                    if (BuildingPlans.IsCityBlock(b.Kind) && !found.Contains(b) && BuildingPlans.Holds(b, s.Position)) found.Add(b);
+            }
+            return found;
+        }
 
         /// <summary>Counts the rolls made at windows, so each is drawn from a seed of its own and a loaded game rolls the same.</summary>
         public int WindowRolls { get; set; }

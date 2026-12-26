@@ -172,6 +172,27 @@ namespace Afterfall.Domain.World
             return new PlacedPlan { Plan = plan, Origin = CityOrigin(b, ShapeOf(b)), Yaw = b.Yaw, PoiId = b.PoiId ?? "" };
         }
 
+        /// <summary>Whether a point is inside a city block's building, worked out from the block alone.</summary>
+        public static bool Holds(PropPlacement b, Vec3 p)
+        {
+            Vec3 local = WorldGenerator.Rotate(new Vec3(p.X - b.Position.X, 0f, p.Z - b.Position.Z), -b.Yaw);
+            return Math.Abs(local.X) <= b.Size.X * 0.5f && Math.Abs(local.Z) <= b.Size.Z * 0.5f && p.Y > b.Position.Y - 0.6f && p.Y < b.Position.Y + b.Size.Y;
+        }
+
+        /// <summary>Reads out of a city block's plan id where it stands, sometimes rounded to the metre (<see cref="CityBlockPlanId"/>).</summary>
+        public static bool TryPlaceOf(string id, out Vec3 place)
+        {
+            place = default;
+            if (id == null || !id.StartsWith(CityBlockKind + "|", StringComparison.Ordinal)) return false;
+            int from = id.IndexOf('|', CityBlockKind.Length + 1) + 1;
+            if (from == 0) return false;
+            int comma = id.IndexOf('_', from), end = id.IndexOf('|', from);
+            bool Read(int a, int b, out float value) => float.TryParse(id.Substring(a, b - a), NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+            if (comma < 0 || end < comma || !Read(from, comma, out float x) || !Read(comma + 1, end, out float z)) return false;
+            place = new Vec3(x, 0f, z);
+            return true;
+        }
+
         /// <summary>Where a city block's building stands (its plan origin), without making its plan.</summary>
         public static Vec3 CityOrigin(PropPlacement b, CityShape s)
         {
