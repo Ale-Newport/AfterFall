@@ -104,6 +104,18 @@ namespace Afterfall.Presentation
             m.Renderer.SetPropertyBlock(_block);
         }
 
+        /// <summary>
+        /// Whether there still is something under a mark. A storey is made again whole when a window or a piece of furniture
+        /// changes: its floor is another object then, in the same place, and as burnt as before.
+        /// </summary>
+        private static bool Lies(ref Mark m)
+        {
+            if (m.On != null && m.On.enabled && m.On.gameObject.activeInHierarchy) return true;
+            if (!Physics.Raycast(m.At.position + m.At.up * 0.15f, -m.At.up, out RaycastHit hit, 0.3f, Layers.SolidMask, QueryTriggerInteraction.Ignore)) return false;
+            m.On = hit.collider;
+            return true;
+        }
+
         internal void Update(Vector3 eye, float dt)
         {
             bool depth = FireMaterials.HasDepth;
@@ -115,7 +127,7 @@ namespace Afterfall.Presentation
             // One a frame is looked at: is what it lies on still there, and near enough?
             _look = (_look + 1) % Most;
             ref Mark seen = ref _marks[_look];
-            if (seen.Used && (seen.On == null || !seen.On.enabled || !seen.On.gameObject.activeInHierarchy || (seen.At.position - eye).sqrMagnitude > KeptTo * KeptTo))
+            if (seen.Used && (!Lies(ref seen) || (seen.At.position - eye).sqrMagnitude > KeptTo * KeptTo))
             {
                 seen.Used = false;
                 seen.Renderer.enabled = false;
