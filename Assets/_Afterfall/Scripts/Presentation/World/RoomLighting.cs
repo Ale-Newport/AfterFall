@@ -172,7 +172,12 @@ namespace Afterfall.Presentation
         /// <summary>A window of a building was drawn, boarded up or freed: the daylight of its storey is worked out again.</summary>
         internal static void WindowChanged(string key)
         {
-            if (!PlanWindows.TryKey(key, out string plan, out int floor)) return;
+            if (PlanWindows.TryKey(key, out string plan, out int floor)) FloorChanged(plan, floor);
+        }
+
+        /// <summary>The same for all windows of a storey.</summary>
+        internal static void FloorChanged(string plan, int floor)
+        {
             foreach (House h in Held)
                 if (h.Placed != null && h.Placed.Plan.Id == plan)
                 {

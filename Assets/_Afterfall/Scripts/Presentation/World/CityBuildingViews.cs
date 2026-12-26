@@ -1,7 +1,10 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Afterfall.Core;
+using Afterfall.Domain.Construction;
+using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.World;
+using Afterfall.Services;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -26,6 +29,16 @@ namespace Afterfall.Presentation
             public PropPlacement Block;
             public Task<PlacedPlan> Planning;
             public PlacedPlan Placed;
+
+            /// <summary>What the fall has done to the windows of its front, as its far view shows them; null without an outbreak.</summary>
+            public List<DecorPiece> Traces;
+
+            /// <summary>As of when; -1 for one that stood when the game was saved, whose windows may be from any time.</summary>
+            public double TracedAt;
+
+            /// <summary>Its street doors, and how they stood when the outside was last drawn.</summary>
+            public readonly List<PlanFixture> Doors = new List<PlanFixture>();
+            public int DoorsShown;
             public GameObject Root, Below, Above;
             public readonly Dictionary<int, GameObject> Floors = new Dictionary<int, GameObject>();
             public int From = -1, To = -2, WantFrom = -1, WantTo = -2;
@@ -170,11 +183,17 @@ namespace Afterfall.Presentation
             int cx = WorldLayout.ChunkOf(me.x), cz = WorldLayout.ChunkOf(me.z);
             var near = _near;
             near.Clear();
+            bool everywhere = true;
+            HashSet<string> standing = _gc.Session.World.StandingFronts;
             for (int z = cz - 1; z <= cz + 1; z++)
                 for (int x = cx - 1; x <= cx + 1; x++)
                 {
                     ChunkContent c = _layout.GetChunk(x, z);
-                    if (c == null) continue;
+                    if (c == null)
+                    {
+                        everywhere = false;
+                        continue;
+                    }
                     foreach (PropPlacement b in c.Blocks)
                     {
                         // Conservative even at 45 degrees. Skip the inverse rotation for distant parcels.
@@ -185,11 +204,9 @@ namespace Afterfall.Presentation
                         if (d > DropRadius) continue;
                         string id = BuildingPlans.CityBlockPlanId(b);
                         near.Add(id);
-                        if (d < BuildRadius && !_entries.ContainsKey(id))
-                        {
-                            PropPlacement block = b;
-                            _entries[id] = new Entry { Id = id, Chunk = c.Key, Block = b, Planning = _gc.PrepareScenery(() => BuildingPlans.PlaceCityBlock(block)) };
-                        }
+                        if (_entries.ContainsKey(id)) continue;
+                        // One that stood when the game was saved stands again, as it would have without the save.
+                        if (d < BuildRadius || (standing.Contains(id) && !_gc.Session.World.IsOwnHouse(id))) _entries[id] = Plan(id, c, b);
                     }
                 }
 
@@ -241,9 +258,30 @@ namespace Afterfall.Presentation
                 {
                     e.WantFrom = 0;
                     e.WantTo = -1; // just the outside
+                    if (e.Root != null && e.Floors.Count == 0 && DoorsNow(e, null) != e.DoorsShown) Redraw(e, 0);
                 }
             }
             foreach (string id in gone) Remove(id);
+
+            // Fronts that no longer stand: of a loaded game, or a house that was home until now.
+            if (!everywhere) return;
+            gone.Clear();
+            foreach (string id in standing)
+                if (!near.Contains(id) && !_entries.ContainsKey(id)) gone.Add(id);
+            foreach (string id in gone) _gc.Session.FrontGone(id);
+        }
+
+        private Entry Plan(string id, ChunkContent c, PropPlacement block)
+        {
+            StreetDecor decor = _gc.Session.Outbreak != null ? _gc.Session.StreetDecor : null;
+            double at = _gc.Chunks.TracedAt(c.Key);
+            var e = new Entry { Id = id, Chunk = c.Key, Block = block, TracedAt = _gc.Session.World.StandingFronts.Contains(id) ? -1 : at };
+            e.Planning = _gc.PrepareScenery(() =>
+            {
+                if (decor != null) e.Traces = decor.WindowsOf(c, block, at);
+                return BuildingPlans.PlaceCityBlock(block);
+            });
+            return e;
         }
 
         /// <summary>Distance from a point (world) to a block's footprint.</summary>
@@ -264,6 +302,9 @@ namespace Afterfall.Presentation
             e.Root.transform.localRotation = Quaternion.Euler(0f, e.Placed.Yaw, 0f);
             Shapes.SetLayerRecursive(e.Root, Layers.Prop);
             _gc.Session.City.Activate(e.Placed);
+            _gc.Session.FrontStands(e.Placed, e.Traces);
+            foreach (PlanFixture f in e.Placed.Plan.Fixtures)
+                if (f.Z > 0f && FrontDoors.IsStreetDoor(f)) e.Doors.Add(f);
             e.WantFrom = 0;
             e.WantTo = -1;
             Part(e, PlanBuilder.ShellPart.Roof, 0, -1);
@@ -368,6 +409,59 @@ namespace Afterfall.Presentation
             e.Prep = _gc.PrepareScenery(() => PlanBuilder.PrepareFloor(plan, f, gone, windows));
         }
 
+        /// <summary>A window of a storey that is not built was changed: the part of the outside that shows it is drawn again.</summary>
+        internal void RedrawOutside(string planId, int floor)
+        {
+            if (!_entries.TryGetValue(planId, out Entry e) || e.Root == null || e.Floors.ContainsKey(floor)) return;
+            Redraw(e, floor);
+            // Its far view may be on the way with the window as it was.
+            if (e.Leaving) _gc.Chunks.Rebuild(e.Chunk);
+        }
+
+        private void Redraw(Entry e, int floor)
+        {
+            ref GameObject part = ref e.Above;
+            if (floor < e.From) part = ref e.Below;
+            if (part != null) Destroy(part);
+            part = null;
+            Reshell(e);
+        }
+
+        /// <summary>
+        /// The outbreak began, or was <paramref name="moved"/> to another day (creative mode): the windows of the fronts that stand
+        /// are those of that day. The survivor's own stay as they are.
+        /// </summary>
+        internal void FallAgain(bool moved)
+        {
+            GameSession session = _gc.Session;
+            var again = new List<string>();
+            foreach (Entry e in _entries.Values)
+            {
+                if (e.Leaving || (!moved && session.World.StandingFronts.Contains(e.Id))) continue;
+                if (e.Root == null)
+                {
+                    // Its windows are being looked up for the day before.
+                    again.Add(e.Id);
+                    continue;
+                }
+                if (session.World.IsOwnHouse(e.Id))
+                {
+                    session.FrontStands(e.Placed, null);
+                    continue;
+                }
+                ChunkContent c = _layout.GetChunk(WorldLayout.ChunkOf(e.Block.Position.X), WorldLayout.ChunkOf(e.Block.Position.Z));
+                if (c == null) continue;
+                session.FrontGone(e.Id);
+                e.TracedAt = session.Now;
+                session.FrontStands(e.Placed, session.StreetDecor.WindowsOf(c, e.Block, e.TracedAt));
+                RoomLighting.FloorChanged(e.Id, 0);
+                if (e.Floors.ContainsKey(0)) e.Refit.Add(0);
+                // One that is being made is looked over when it is whole (Finish).
+                else if (e.Building != 0) Redraw(e, 0);
+            }
+            foreach (string id in again) Remove(id);
+        }
+
         /// <summary>A window of a building was changed: its storey is made again without it (<see cref="WindowPane"/>).</summary>
         internal void RefitFloor(string planId, int floor)
         {
@@ -469,10 +563,34 @@ namespace Afterfall.Presentation
         {
             var go = new GameObject("Shell " + part);
             go.transform.SetParent(e.Root.transform, false);
-            PlanBuilder.BuildShellPart(go.transform, e.Placed.Plan, part, from, to);
+            Dictionary<string, WindowState> windows = null;
+            List<PlanBuilder.ShellDoor> doors = null;
+            if (part != PlanBuilder.ShellPart.Roof)
+            {
+                windows = _gc.Session.World.WindowsIn(e.Id);
+                doors = new List<PlanBuilder.ShellDoor>();
+                e.DoorsShown = DoorsNow(e, doors);
+            }
+            PlanBuilder.BuildShellPart(go.transform, e.Placed.Plan, part, from, to, windows, doors);
             StreamedMeshes.TakeOwnership(go);
             Shapes.SetLayerRecursive(go, Layers.Prop);
             return go;
+        }
+
+        // How the street doors stand, as one number to compare; and what the outside has to show of them.
+        private int DoorsNow(Entry e, List<PlanBuilder.ShellDoor> into)
+        {
+            int all = 0;
+            foreach (PlanFixture f in e.Doors)
+            {
+                Structure s = _gc.Session.World.StructureAtKey(f.Key);
+                BuildingDefinition def = s != null ? _gc.Session.Content.Building(s.DefId) : null;
+                bool open = def != null && DoorRules.IsPassable(s, def);
+                int planks = PlankRules.Count(s);
+                all = all * 11 + planks * 2 + (open ? 1 : 0);
+                into?.Add(new PlanBuilder.ShellDoor { X = f.X, Open = open, Planks = planks });
+            }
+            return all;
         }
 
         private void AddLifts(Transform floor, Entry e, int f)
@@ -517,6 +635,10 @@ namespace Afterfall.Presentation
             if (e.Pending != null) CancelBuild(e);
             if (e.Root != null) Destroy(e.Root);
             if (e.Placed != null) _gc.Session.City.Deactivate(e.Placed.Plan.Id);
+            _gc.Session.FrontGone(id);
+            // Its far view was drawn with the windows as they stood. If the fall has got further meanwhile it is drawn once more.
+            OutbreakTimeline fall = _gc.Session.Outbreak;
+            if (e.Root != null && fall != null && (e.TracedAt < 0 || fall.StageAt(e.Block.Position, e.TracedAt) != fall.StageAt(e.Block.Position, _gc.Chunks.TracedAt(e.Chunk)))) _gc.Chunks.Rebuild(e.Chunk);
             _entries.Remove(id);
             _gc.Sync?.ShowFittings(id);
         }

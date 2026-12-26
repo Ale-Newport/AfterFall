@@ -305,13 +305,22 @@ namespace Afterfall.Presentation
             Above
         }
 
+        /// <summary>How a street door stands, for an outside whose ground floor is not built: where along the front it is, whether one can walk in, the planks across it.</summary>
+        internal struct ShellDoor
+        {
+            public float X;
+            public bool Open;
+            public int Planks;
+        }
+
         /// <summary>
         /// One part of a city building's outside where its floors are not built: facades (with the
         /// texture's windows) below <paramref name="from"/> or above <paramref name="to"/> with plaster inside
         /// and a cap closing the built floors off from the empty ones, or the roof. Empty when there is
-        /// nothing to draw (no floors below, or the top floor built).
+        /// nothing to draw (no floors below, or the top floor built). <paramref name="windows"/> (the changed ones, by key)
+        /// and <paramref name="doors"/> (the street doors) are drawn as they stand.
         /// </summary>
-        public static void BuildShellPart(Transform t, BuildingPlan p, ShellPart part, int from, int to)
+        public static void BuildShellPart(Transform t, BuildingPlan p, ShellPart part, int from, int to, Dictionary<string, WindowState> windows = null, List<ShellDoor> doors = null)
         {
             var kit = new PlanKit();
             var boxes = new BoxList();
@@ -325,6 +334,7 @@ namespace Afterfall.Presentation
                 int style = Frontage.Style(p);
                 Facades.Walls(f, Frontage.Finish(p.Facade, style), style, Offices(p), Dressed(p), p.Width, p.Depth, y0, y1, front);
                 if (front != null && FacadeWalls(p) && Shopfront.Displays(front.Trade)) Shopfront.Panes(kit[DisplayGlass], front, style, p.Width, p.Depth);
+                if (front != null) StreetDoors(front, style);
                 // Plaster behind, so the empty floors read as walls from inside too.
                 MeshBuilder pl = kit[Plaster];
                 pl.Color = new Color(0.8f, 0.8f, 0.8f, 0.9f);
@@ -337,6 +347,28 @@ namespace Afterfall.Presentation
                 boxes.NotWalkable(boxes.Add("Facade", new Vector3(0f, c, -hz + Ext * 0.5f), new Vector3(p.Width, h, Ext)));
                 boxes.NotWalkable(boxes.Add("Facade", new Vector3(-hx + Ext * 0.5f, c, 0f), new Vector3(Ext, h, p.Depth)));
                 boxes.NotWalkable(boxes.Add("Facade", new Vector3(hx - Ext * 0.5f, c, 0f), new Vector3(Ext, h, p.Depth)));
+            }
+            void StreetDoors(StreetFront front, int style)
+            {
+                MeshBuilder m = kit[Mat(Surface.Plain, Color.white)];
+                Shopfront.StreetDoors(m, front, style, p.Depth);
+                if (doors != null)
+                    foreach (ShellDoor door in doors) CityMesher.PaintDoor(m, door.X, p.Depth * 0.5f, door.Open, door.Planks);
+            }
+            // Over the windows the facade shows, in the mesh of its trim.
+            void Changed(int lowest, int highest)
+            {
+                if (windows == null) return;
+                MeshBuilder m = kit[Mat(Surface.Plain, Color.white)];
+                StreetFront front = BuildingPlans.FrontOf(p);
+                foreach (KeyValuePair<string, WindowState> kv in windows)
+                {
+                    PlanWindow w = PlanWindows.Find(p, kv.Key);
+                    if (w == null || w.Floor < lowest || w.Floor > highest) continue;
+                    CityMesher.FarWindow window = CityMesher.FarWindow.Of(w, front);
+                    CityMesher.PaintWindow(m, window.In(Matrix4x4.identity), window, kv.Value);
+                }
+                m.Matrix = Matrix4x4.identity;
             }
             void Cap(float y)
             {
@@ -353,11 +385,13 @@ namespace Afterfall.Presentation
                 case ShellPart.Below:
                     if (from <= 0) break;
                     Span(-0.75f, p.FloorY(from) - p.SlabThickness);
+                    Changed(0, from - 1);
                     Cap(p.FloorY(from) - p.SlabThickness - 0.12f);
                     break;
                 case ShellPart.Above:
                     if (to >= p.Floors - 1) break;
                     Span(p.FloorY(to + 1) - p.SlabThickness, p.TotalHeight);
+                    Changed(to + 1, p.Floors - 1);
                     Cap(p.FloorY(to + 1) + 0.12f);
                     boxes.NotWalkable(boxes.Add("Roof", new Vector3(0f, p.RoofY - p.SlabThickness * 0.5f, 0f), new Vector3(p.Width, p.SlabThickness, p.Depth)));
                     break;

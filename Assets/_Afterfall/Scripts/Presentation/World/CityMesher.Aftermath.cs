@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.World;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -9,9 +10,10 @@ namespace Afterfall.Presentation
         /// <summary>
         /// Adds what the fall left in a chunk's streets to its trim meshes: no draw calls, materials or colliders of its
         /// own (worker thread). Burnt-out cars are not among it, they are salvage nodes of the world; the soot and what broke
-        /// off them are.
+        /// off them are. Boarded and broken windows are painted only while their building is drawn from afar
+        /// (<paramref name="exclude"/>: the others) and nobody has touched them.
         /// </summary>
-        internal static void Aftermath(Kit kit, List<DecorPiece> pieces, Vector3 origin)
+        internal static void Aftermath(Kit kit, ChunkContent c, List<DecorPiece> pieces, HashSet<string> exclude, StreetWindows windows, Vector3 origin)
         {
             foreach (DecorPiece p in pieces)
             {
@@ -23,9 +25,9 @@ namespace Afterfall.Presentation
                     case DecorKind.Papers: Papers(cell.Close, p.Seed, p.Drift); break;
                     case DecorKind.PoliceTape: PoliceTape(cell, p.Seed); break;
                     case DecorKind.Luggage: Luggage(cell.Close, p.Seed); break;
-                    case DecorKind.BoardedWindow: Boards(cell.Close, p.Seed); break;
+                    case DecorKind.BoardedWindow:
+                    case DecorKind.BrokenGlass: FallenWindow(kit, cell, c, p, exclude, windows); break;
                     case DecorKind.Warning: Warning(cell.Close, p.Seed); break;
-                    case DecorKind.BrokenGlass: BrokenGlass(cell.Close, p.Seed); break;
                     case DecorKind.Body: SheetedBody(cell.Close, p.Seed); break;
                 }
             }
@@ -146,29 +148,6 @@ namespace Afterfall.Presentation
             }
         }
 
-        // Planks across a ground-floor window (1.6 by 1.4 m, its middle 1.75 m up), proud of a shop's glazing.
-        private static void Boards(MeshBuilder m, int seed)
-        {
-            if (Hash(seed, 40) < 0.28f)
-            {
-                // A sheet of plywood with two battens over it.
-                float tone = 0.8f + 0.35f * Hash(seed, 41);
-                m.Color = new Color(0.3f * tone, 0.205f * tone, 0.11f * tone);
-                m.Box(new Vector3(0f, 1.76f, 0.125f), new Vector3(1.74f, 1.44f, 0.02f), Quaternion.Euler(0f, 0f, (Hash(seed, 42) - 0.5f) * 3f));
-                m.Color = new Color(0.17f * tone, 0.105f * tone, 0.055f * tone);
-                for (int s = -1; s <= 1; s += 2)
-                    m.Box(new Vector3(0f, 1.76f + s * 0.46f, 0.15f), new Vector3(1.94f, 0.11f, 0.03f), Quaternion.Euler(0f, 0f, (Hash(seed, 44 + s) - 0.5f) * 7f));
-                return;
-            }
-            for (int i = 0; i < 4; i++)
-            {
-                float shade = 0.7f + 0.5f * Hash(seed, i);
-                m.Color = new Color(0.2f * shade, 0.125f * shade, 0.065f * shade);
-                float tilt = (Hash(seed, i + 10) - 0.5f) * 15f, y = 1.24f + i * 0.35f;
-                m.Box(new Vector3((Hash(seed, i + 20) - 0.5f) * 0.2f, y, 0.135f + 0.012f * (i & 1)), new Vector3(1.9f, 0.19f, 0.03f), Quaternion.Euler(0f, 0f, tilt));
-            }
-        }
-
         // A cross in spray paint, with runs under it, on the wall between two windows.
         private static void Warning(MeshBuilder m, int seed)
         {
@@ -185,29 +164,6 @@ namespace Afterfall.Presentation
                 float x = -0.3f + 0.2f * i, y = 1.34f + 0.1f * Hash(seed, i + 4), drop = 0.1f + 0.28f * Hash(seed, i + 8);
                 m.Quad(new Vector3(x + 0.012f, y - drop, 0.018f), new Vector3(x + 0.012f, y, 0.018f), new Vector3(x - 0.012f, y, 0.018f), new Vector3(x - 0.012f, y - drop, 0.018f));
             }
-        }
-
-        // A ragged hole where the pane was, cracks running out from it, and the pane on the pavement.
-        private static void BrokenGlass(MeshBuilder m, int seed)
-        {
-            var hub = new Vector3((Hash(seed, 0) - 0.5f) * 0.3f, 1.72f + (Hash(seed, 20) - 0.5f) * 0.2f, 0.125f);
-            const int points = 16;
-            Vector3 Rim(int i, float more = 0f)
-            {
-                i %= points;
-                float a = -(i + 0.5f * (Hash(seed, i + 130) - 0.5f)) * 2f * Mathf.PI / points, r = 0.5f + 0.5f * Hash(seed, i + 1) + more;
-                return new Vector3(Mathf.Clamp(hub.x + Mathf.Cos(a) * 0.78f * r, -0.8f, 0.8f), Mathf.Clamp(hub.y + Mathf.Sin(a) * 0.68f * r, 1.02f, 2.46f), hub.z);
-            }
-            m.Color = new Color(0.006f, 0.007f, 0.008f);
-            for (int i = 0; i < points; i++) m.Tri(hub, Rim(i + 1), Rim(i));
-            m.Color = new Color(0.3f, 0.34f, 0.34f);
-            for (int i = 0; i < points; i += 2)
-            {
-                Vector3 from = Rim(i), to = Rim(i, 0.25f + 0.4f * Hash(seed, i + 150)), aside = new Vector3(-(to - from).y, (to - from).x, 0f).normalized * 0.011f;
-                m.Tri(from + aside, to, from - aside);
-                m.Tri(from - aside, to, from + aside);
-            }
-            Shards(m, seed, 20, 1.9f, 0.25f, 1.2f);
         }
 
         // Splinters on the ground: a strip as wide as it says, from one line in front of the wall to another.

@@ -15,7 +15,8 @@ namespace Afterfall.Presentation
             public int Glass, GlassCount, Room, RoomCount;
         }
 
-        private const float TransomDown = 0.45f;
+        /// <summary>The transom's lower edge below the head of the opening.</summary>
+        internal const float TransomDown = 0.45f;
 
         private static M RoomBehind => new M(Surface.Plain, Color.white, look: CityLook.Room);
 
@@ -60,6 +61,11 @@ namespace Afterfall.Presentation
             trim.Box(c, s);
         }
 
+        private static int ClothTone(BuildingPlan p, int floor) => p.Hillside ? (Frontage.Style(p) & 7) + floor : (int)(p.Width + p.Depth) + floor;
+
+        /// <summary>The colour of what hangs at a window, for a vertex colour (linear).</summary>
+        internal static Color ClothAt(PlanWindow window) => FabricOf(ClothTone(window.Plan, window.Floor)).Tint.linear;
+
         // Fitted to the inside face and batched with the existing floor mesh.
         private static void Hangings(PlanKit kit, PlanWindow window, Piece pc, bool drawn)
         {
@@ -67,7 +73,7 @@ namespace Afterfall.Presentation
             BuildingPlan p = window.Plan;
             PlanWall w = window.Wall;
             float inside = -Outward(w);
-            int tone = p.Hillside ? (Frontage.Style(p) & 7) + w.Floor : (int)(p.Width + p.Depth) + w.Floor;
+            int tone = ClothTone(p, w.Floor);
             void Panel(M finish, float left, float right, float bottom, float top, float inset, float shade = 1f)
             {
                 var part = new Piece { U0 = left, U1 = right, V0 = bottom, V1 = top };
@@ -133,7 +139,7 @@ namespace Afterfall.Presentation
             if (WindowRules.Broken(state)) Remains(kit, frame, window, state.Cleared, r);
             else if (WindowRules.Open(state)) Casements(kit, frame, window, r);
             else Glazing(kit, p, window.Wall, o, pc, null, planks == 0 && !(drawn && !window.DrawnAtFirst));
-            if (planks > 0) Boards(kit, frame, window, planks, r);
+            if (planks > 0) Boards(kit, frame, window, planks);
             var go = new GameObject("Window");
             go.transform.SetParent(parent, false);
             PropKit.Spawn(go.transform, kit.Bake("Window"));
@@ -142,7 +148,8 @@ namespace Afterfall.Presentation
             return go;
         }
 
-        private static void Rim(MeshBuilder trim, float x0, float x1, float y0, float y1, float width, float depth)
+        /// <summary>A frame in the plane of the builder's x and y.</summary>
+        internal static void Rim(MeshBuilder trim, float x0, float x1, float y0, float y1, float width, float depth)
         {
             float cy = (y0 + y1) * 0.5f, cx = (x0 + x1) * 0.5f;
             trim.Box(new Vector3(cx, y0 + width * 0.5f, 0f), new Vector3(x1 - x0, width, depth));
@@ -236,6 +243,10 @@ namespace Afterfall.Presentation
             glass.Matrix = Matrix4x4.identity;
         }
 
+        /// <summary>Whether a window opens into the room: there are guards outside an upper one of the front.</summary>
+        internal static bool OpensInward(PlanWindow window) =>
+            window.Floor > 0 && window.OutZ > 0f && Dressed(window.Plan) && ((Frontage.Style(window.Plan) >> 8) & 3) >= 2;
+
         // Two casements (or one) swung out on their hinges under the fixed light at the top.
         private static void Casements(PlanKit kit, Matrix4x4 frame, PlanWindow window, DeterministicRandom r)
         {
@@ -248,9 +259,7 @@ namespace Afterfall.Presentation
             Rim(trim, -hw, hw, -hh, hh, 0.035f, 0.06f);
             trim.Box(new Vector3(0f, bar, 0f), new Vector3(o.Width, 0.05f, 0.06f));
             glass.Box(new Vector3(0f, (bar + hh) * 0.5f, 0f), new Vector3(o.Width - 0.07f, hh - bar - 0.05f, 0.012f));
-            // Guards outside an upper window: they open into the room there.
-            bool inward = window.Floor > 0 && window.OutZ > 0f && Dressed(window.Plan) && ((Frontage.Style(window.Plan) >> 8) & 3) >= 2;
-            bool pair = o.Width >= 0.9f;
+            bool inward = OpensInward(window), pair = o.Width >= 0.9f;
             float wide = pair ? hw - 0.037f : o.Width - 0.074f, high = bar - 0.03f + hh - 0.037f, middle = (bar - 0.03f - hh + 0.037f) * 0.5f;
             for (int side = pair ? -1 : 1; side <= 1; side += 2)
             {
@@ -265,25 +274,21 @@ namespace Afterfall.Presentation
             trim.Matrix = glass.Matrix = Matrix4x4.identity;
         }
 
-        // The middle first, then below it and above: three of them leave no more than slits.
-        private static readonly int[] BoardOrder = { 1, 2, 0, 3 };
-
-        private static void Boards(PlanKit kit, Matrix4x4 frame, PlanWindow window, int count, DeterministicRandom r)
+        private static void Boards(PlanKit kit, Matrix4x4 frame, PlanWindow window, int count)
         {
             PlanOpening o = window.Opening;
-            float high = o.Top - o.Bottom, each = high / BoardOrder.Length, face = window.Wall.Thickness * 0.5f;
+            float high = o.Top - o.Bottom, face = window.Wall.Thickness * 0.5f;
             MeshBuilder wood = kit[Mat(Surface.Wood, new Color(0.78f, 0.62f, 0.43f))], steel = kit[Steel];
             wood.Matrix = steel.Matrix = frame;
             steel.Color = new Color(0.4f, 0.4f, 0.42f);
-            // All four are drawn from the stream, so the others stay as they are when one goes.
-            for (int i = 0; i < BoardOrder.Length; i++)
+            for (int i = 0; i < count; i++)
             {
-                float tilt = r.Range(-3.2f, 3.2f), shade = r.Range(0.62f, 0.92f), length = o.Width + r.Range(0.18f, 0.3f), shift = r.Range(-0.03f, 0.03f);
-                if (i >= count) continue;
-                Quaternion turn = Quaternion.Euler(0f, 0f, tilt);
-                var at = new Vector3(shift, -high * 0.5f + each * (BoardOrder[i] + 0.5f), -face - 0.015f - 0.002f * i);
+                WindowPlank plank = WindowPlank.Of(window.Key, i);
+                float shade = plank.Shade, length = o.Width + plank.Over;
+                Quaternion turn = Quaternion.Euler(0f, 0f, plank.Tilt);
+                var at = new Vector3(plank.Shift, plank.Middle(-high * 0.5f, high * 0.5f), -face - 0.015f - 0.002f * i);
                 wood.Color = new Color(shade, shade * 0.96f, shade * 0.9f, 1f);
-                wood.Box(at, new Vector3(length, Mathf.Min(each * 0.9f, 0.36f), 0.026f), turn, 0.004f);
+                wood.Box(at, new Vector3(length, plank.Width(high), 0.026f), turn, 0.004f);
                 for (int end = -1; end <= 1; end += 2)
                     for (int n = -1; n <= 1; n += 2)
                         steel.Box(at + turn * new Vector3(end * (length * 0.5f - 0.045f), n * 0.055f, -0.0145f), new Vector3(0.013f, 0.013f, 0.006f));
