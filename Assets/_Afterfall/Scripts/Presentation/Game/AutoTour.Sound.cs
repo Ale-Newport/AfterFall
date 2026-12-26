@@ -82,6 +82,17 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>The largest sample of what goes to the machine now: what is really heard, not what should be.</summary>
+        private static float Loudest()
+        {
+            float most = 0f;
+            AudioListener.GetOutputData(Output, 0);
+            foreach (float x in Output) most = Mathf.Max(most, Mathf.Abs(x));
+            return most;
+        }
+
+        private static readonly float[] Output = new float[1024];
+
         private void Forget()
         {
             _heard.Clear();
@@ -309,9 +320,19 @@ namespace Afterfall.Presentation
             // Headphones are plugged in: what lasts goes on, and what comes next is heard.
             int lasting = gc.Audio.Voices.Count(v => v.Held && v.Source.loop), renewals = gc.Audio.Renewals;
             AudioSettings.Reset(AudioSettings.GetConfiguration());
+            float began = Time.realtimeSinceStartup;
             yield return Seconds(1f);
             int still = gc.Audio.Voices.Count(v => v.Held && v.Source.loop);
             Check(gc.Audio.Renewals > renewals && still >= lasting - 1 && lasting > 0, $"Another audio device: {still} of {lasting} loops go on");
+            float step = -1f, loud = 0f;
+            yield return Until(() =>
+            {
+                if (step < 0f && SoundBank.IsReady("step_concrete0")) step = Time.realtimeSinceStartup - began;
+                loud = Mathf.Max(loud, Loudest());
+                return SoundBank.Waiting == 0 && loud > 0.001f;
+            }, 60f);
+            Check(SoundBank.Waiting == 0 && step >= 0f && loud > 0.001f,
+                $"Every sound is computed again {Time.realtimeSinceStartup - began:0.0} s after the exchange, steps after {step:0.0} s, and the new device gives {loud:0.000} at most ({SoundBank.Waiting} waiting)");
 
             gc.SetTactical(true);
             gc.CameraRig.Tactical.Focus(gc.Player.transform.position + new Vector3(120f, 0f, 40f), 0f);

@@ -302,8 +302,9 @@ namespace Afterfall.Presentation
                 var bus = (SoundBus)i;
                 _bus[i] = _gc.Settings.BusVolume(bus) * _mix.Ducking(bus) * (bus == SoundBus.Interface ? 1f : _open);
             }
+            if (!hold) WatchDevice(dt);
+            RenewSounds();
             if (hold) return;
-            WatchDevice(dt);
 
             bool shifted = _shiftsSeen != _gc.OriginShifts;
             _shiftsSeen = _gc.OriginShifts;

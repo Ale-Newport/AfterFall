@@ -3,8 +3,9 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     // The machine behind the sounds can be exchanged or stand still while the game runs: headphones are plugged in, a screen
-    // with speakers goes to sleep, the session is locked. With another device Unity ends everything that sounds. With an
-    // engine that stands still no one-shot ever ends by itself, and none would be free for the next.
+    // with speakers goes to sleep, the session is locked. With another device Unity ends everything that sounds and
+    // empties every clip made in the game. With an engine that stands still no one-shot ever ends by itself, and none would be
+    // free for the next.
     public sealed partial class AudioDirector
     {
         /// <summary>Seconds a one-shot may take longer than its length before its voice is taken back.</summary>
@@ -62,21 +63,26 @@ namespace Afterfall.Presentation
                 _still += dt;
                 StandsStill |= ++_stillFrames >= 30 && _still >= StillFor;
             }
-            // What is begun on an engine that stands still is not heard later either: wait until it runs.
-            if (!_renew || StandsStill) return;
-            _renew = false;
-            Renew();
         }
 
         /// <summary>The device is another one or runs again: loops go on, music and radio come in where they should be by now.</summary>
-        private void Renew()
+        private void RenewSounds()
         {
+            // What is begun on an engine that stands still is not heard later either: wait until it runs.
+            if (!_renew || StandsStill) return;
+            _renew = false;
             Renewals++;
             foreach (SoundVoice v in _voices) v.Source.Stop();
+            bool emptied = SoundBank.Renew();
             _music.Renew();
             _radio.Renew();
             foreach (SoundVoice v in _held)
-                if (v.Body != null && v.State == SoundVoice.VoiceState.Held && v.Source.loop && !v.Source.isPlaying) v.Source.Play();
+            {
+                if (v.Body == null || v.State != SoundVoice.VoiceState.Held || !v.Source.loop || v.Source.isPlaying && !emptied) continue;
+                // It is silent until its samples are there again.
+                if (emptied) v.Source.clip = SoundBank.Get(v.Clip);
+                v.Source.Play();
+            }
         }
     }
 }

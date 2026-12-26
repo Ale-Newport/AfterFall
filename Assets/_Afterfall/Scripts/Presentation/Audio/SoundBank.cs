@@ -43,6 +43,7 @@ namespace Afterfall.Presentation
         private static readonly float[] Slice = new float[PerFrame];
         private static Thread _worker;
         private static volatile bool _stop;
+        private static bool _emptied;
         private static int _order;
         private static float _nextSweep;
         private static AudioClip _nothing;
@@ -63,6 +64,10 @@ namespace Afterfall.Presentation
         /// <summary>Starts the worker and asks for every short sound, the most common ones first.</summary>
         public static void Prepare()
         {
+            // The clips outlive a game, so the device is watched also while none runs.
+            AudioSettings.OnAudioConfigurationChanged -= OnDevice;
+            AudioSettings.OnAudioConfigurationChanged += OnDevice;
+            Renew();
             foreach (string name in First)
                 foreach (string clip in SoundCatalogue.Names(SoundCatalogue.Find(name))) Want(clip);
             foreach (SoundRecipe r in SoundCatalogue.All)
@@ -107,7 +112,7 @@ namespace Afterfall.Presentation
                 return null;
             }
             // "step" is asked for by its versions; the plain name stands for the first.
-            e = new Entry { Name = name, Recipe = r, Clip = AudioClip.Create(name, r.Frames, r.Channels, r.Rate, false), UsedAt = Time.unscaledTime, Order = _order++ };
+            e = new Entry { Name = name, Recipe = r, Clip = Empty(name, r), UsedAt = Time.unscaledTime, Order = _order++ };
             Entries[name] = e;
             Copying.Add(e);
             Megabytes += Size(e);
@@ -119,6 +124,47 @@ namespace Afterfall.Presentation
             StartWorker();
             return e;
         }
+
+        private static AudioClip Empty(string name, SoundRecipe r) => AudioClip.Create(name, r.Frames, r.Channels, r.Rate, false);
+
+        /// <summary>
+        /// If the audio device is another one, what had been copied into clips went with the old one. Every sound gets an empty
+        /// clip and is computed again in the order of the beginning; what was only kept for a while is given up. True if so.
+        /// </summary>
+        public static bool Renew()
+        {
+            if (!_emptied) return false;
+            _emptied = false;
+            Old.Clear();
+            if (_nothing != null) UnityEngine.Object.Destroy(_nothing);
+            _nothing = null;
+            foreach (KeyValuePair<string, Entry> kv in Entries)
+            {
+                Entry e = kv.Value;
+                if (e.Clip != null) UnityEngine.Object.Destroy(e.Clip);
+                e.Clip = null;
+                if (e.Ready && OnlyForAWhile(e) && Time.unscaledTime - e.UsedAt > 1f)
+                {
+                    Old.Add(kv.Key);
+                    continue;
+                }
+                e.Clip = Empty(e.Name, e.Recipe);
+                e.Copied = 0;
+                // What was not in its clip yet is still in the worker's hands or waits to be copied.
+                if (!e.Ready) continue;
+                e.Ready = false;
+                Copying.Add(e);
+                lock (Queue) Queue.Add(e);
+            }
+            Forget();
+            lock (Queue) Monitor.Pulse(Queue);
+            StartWorker();
+            return true;
+        }
+
+        private static void OnDevice(bool changed) => _emptied = true;
+
+        private static bool OnlyForAWhile(Entry e) => e.Recipe.OnDemand || IsEngine(e.Name);
 
         private static float Size(Entry e) => e.Recipe.Frames * (float)e.Recipe.Channels * 4f / 1048576f;
 
@@ -232,8 +278,14 @@ namespace Afterfall.Presentation
             {
                 Entry e = kv.Value;
                 if (e.Clip == null) Old.Add(kv.Key);
-                else if (e.Ready && (e.Recipe.OnDemand || IsEngine(e.Name)) && Time.unscaledTime - e.UsedAt > KeepSeconds) Old.Add(kv.Key);
+                else if (e.Ready && OnlyForAWhile(e) && Time.unscaledTime - e.UsedAt > KeepSeconds) Old.Add(kv.Key);
             }
+            Forget();
+        }
+
+        // Gives up what stands in Old.
+        private static void Forget()
+        {
             foreach (string name in Old)
             {
                 Entry e = Entries[name];

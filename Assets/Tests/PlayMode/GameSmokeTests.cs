@@ -775,6 +775,7 @@ namespace Afterfall.Tests.PlayMode
             SoundVoice[] loops = audio.Voices.Where(v => v.Held && v.Source.loop).ToArray();
             Assert.IsNotEmpty(loops, "a wind, a field or a wood is heard at the start");
             AudioClip bed = loops[0].Source.clip;
+            string named = bed.name;
             var before = new float[4096];
             bed.GetData(before, bed.samples / 2);
             Assert.IsTrue(before.Any(x => x != 0f));
@@ -785,9 +786,23 @@ namespace Afterfall.Tests.PlayMode
             Assert.Greater(audio.Renewals, renewals);
             foreach (SoundVoice loop in loops)
                 if (loop.Held) Assert.IsTrue(loop.Playing, loop.Clip + " has fallen silent");
+
+            // The old device took the samples of every clip with it; they are computed again, and heard.
+            for (float until = Time.realtimeSinceStartup + 60f; Time.realtimeSinceStartup < until && SoundBank.Waiting > 0;) yield return null;
+            Assert.AreEqual(0, SoundBank.Waiting);
             var after = new float[4096];
-            bed.GetData(after, bed.samples / 2);
-            CollectionAssert.AreEqual(before, after, "computed sounds must outlive the device");
+            AudioClip again = SoundBank.Get(named);
+            again.GetData(after, again.samples / 2);
+            CollectionAssert.AreEqual(before, after, "a sound comes out the same every time");
+            float loud = 0f;
+            var output = new float[1024];
+            for (float until = Time.realtimeSinceStartup + 10f; Time.realtimeSinceStartup < until && loud <= 0.0005f;)
+            {
+                AudioListener.GetOutputData(output, 0);
+                loud = Mathf.Max(loud, output.Max(x => Mathf.Abs(x)));
+                yield return null;
+            }
+            Assert.Greater(loud, 0.0005f, "the new device is given something to play");
 
             // And the next blow is heard, and ends.
             int overdue = audio.Overdue;
