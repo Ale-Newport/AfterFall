@@ -157,6 +157,8 @@ namespace Afterfall.Presentation
             double started = Time.realtimeSinceStartupAsDouble;
             Vector3 me = _gc.Player.transform.position.ToWorld();
 
+            if (_fallen.Count > 0) FallNext();
+
             // Many plans can finish together after an arrival. Integrate the closest one first.
             Entry ready = null;
             float nearest = DropRadius;
@@ -460,39 +462,49 @@ namespace Afterfall.Presentation
             Reshell(e);
         }
 
+        // The standing buildings whose windows have yet to follow the fall.
+        private readonly Queue<string> _fallen = new Queue<string>();
+        private bool _fallMoved;
+
         /// <summary>
         /// The outbreak began, or was <paramref name="moved"/> to another day (creative mode): the windows of the fronts that stand
-        /// are those of that day. The survivor's own stay as they are.
+        /// are those of that day, one building a frame. The survivor's own stay as they are.
         /// </summary>
         internal void FallAgain(bool moved)
         {
-            GameSession session = _gc.Session;
+            _fallMoved = moved || (_fallMoved && _fallen.Count > 0);
+            _fallen.Clear();
             var again = new List<string>();
             foreach (Entry e in _entries.Values)
             {
-                if (e.Leaving || (!moved && session.World.StandingFronts.Contains(e.Id))) continue;
-                if (e.Root == null)
-                {
-                    // Its windows are being looked up for the day before.
-                    again.Add(e.Id);
-                    continue;
-                }
-                if (session.World.IsOwnHouse(e.Id))
-                {
-                    session.FrontStands(e.Placed, null);
-                    continue;
-                }
-                ChunkContent c = _layout.GetChunk(WorldLayout.ChunkOf(e.Block.Position.X), WorldLayout.ChunkOf(e.Block.Position.Z));
-                if (c == null) continue;
-                session.FrontGone(e.Id);
-                e.TracedAt = session.Now;
-                session.FrontStands(e.Placed, session.StreetDecor.WindowsOf(c, e.Block, e.TracedAt));
-                RoomLighting.FloorChanged(e.Id, 0);
-                if (e.Floors.ContainsKey(0)) e.Refit.Add(0);
-                // One that is being made is looked over when it is whole (Finish).
-                else if (e.Building != 0) Redraw(e, 0);
+                if (e.Leaving) continue;
+                // Its windows are being looked up for the day before.
+                if (e.Root == null && (_fallMoved || !_gc.Session.World.StandingFronts.Contains(e.Id))) again.Add(e.Id);
+                else _fallen.Enqueue(e.Id);
             }
             foreach (string id in again) Remove(id);
+        }
+
+        private void FallNext()
+        {
+            Entry e = null;
+            while (_fallen.Count > 0 && (e == null || e.Leaving || e.Root == null)) _entries.TryGetValue(_fallen.Dequeue(), out e);
+            GameSession session = _gc.Session;
+            if (e == null || e.Leaving || e.Root == null || (!_fallMoved && session.World.StandingFronts.Contains(e.Id))) return;
+            if (session.World.IsOwnHouse(e.Id))
+            {
+                session.FrontStands(e.Placed, null);
+                return;
+            }
+            ChunkContent c = _layout.GetChunk(WorldLayout.ChunkOf(e.Block.Position.X), WorldLayout.ChunkOf(e.Block.Position.Z));
+            if (c == null) return;
+            session.FrontGone(e.Id);
+            e.TracedAt = session.Now;
+            session.FrontStands(e.Placed, session.StreetDecor.WindowsOf(c, e.Block, e.TracedAt));
+            RoomLighting.FloorChanged(e.Id, 0);
+            if (e.Floors.ContainsKey(0)) e.Refit.Add(0);
+            // One that is being made is looked over when it is whole (Finish).
+            else if (e.Building != 0) Redraw(e, 0);
         }
 
         /// <summary>A window of a building was changed: its storey is made again without it (<see cref="WindowPane"/>).</summary>
