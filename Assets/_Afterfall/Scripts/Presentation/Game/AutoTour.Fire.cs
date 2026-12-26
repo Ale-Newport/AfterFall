@@ -186,8 +186,8 @@ namespace Afterfall.Presentation
             yield return Moment("fire_08_embers_night");
 
             // Fuel on the ground, and a pyre.
-            Vector3 pool = On(-0.5f, -14f), eyeC = On(-0.5f, -22.5f) + Vector3.up * 1.7f;
-            gc.Player.Teleport(On(4.6f, -17f));
+            Vector3 pool = On(9f, 1f), eyeC = On(1.4f, 5f) + Vector3.up * 1.7f;
+            gc.Player.Teleport(On(12f, 6.4f));
             PlaceCamera(gc, eyeC, pool + Vector3.up * 0.8f, 52f);
             yield return Seconds(1.5f);
             Structure bottle = GoesOff(gc, "molotov", pool);
@@ -244,8 +244,8 @@ namespace Afterfall.Presentation
             GameSession s = gc.Session;
             var brain = gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>();
             SkipTo(gc, 14.5);
-            Vector3 bombAt = Ground(gc, at), eye = Ground(gc, at + new Vector3(1.5f, 0f, -13f)) + Vector3.up * 1.7f, look = bombAt + Vector3.up * 1.4f;
-            gc.Player.Teleport(Ground(gc, at + new Vector3(8.4f, 0f, -1.5f)));
+            Vector3 bombAt = Ground(gc, at), eye = Ground(gc, at + new Vector3(-7f, 0f, 11f)) + Vector3.up * 1.7f, look = bombAt + Vector3.up * 1.4f;
+            gc.Player.Teleport(Ground(gc, at + new Vector3(6.6f, 0f, 5.6f)));
             PlaceCamera(gc, eye, look, 58f);
             yield return Seconds(2f);
             yield return MeasureFrames("where the smoke will be", 4f);
@@ -264,7 +264,7 @@ namespace Afterfall.Presentation
                 yield return Moment($"fire_20_smoke_day_{t:00.0}s");
             }
             Time.captureDeltaTime = 0f;
-            PlaceCamera(gc, Ground(gc, at + new Vector3(-9f, 0f, 9f)) + Vector3.up * 1.7f, look, 58f);
+            PlaceCamera(gc, Ground(gc, at + new Vector3(5f, 0f, -9f)) + Vector3.up * 1.7f, look, 58f);
             yield return Moment("fire_21_smoke_other_side");
             PlaceCamera(gc, bombAt + new Vector3(2f, 7.5f, -9f), bombAt, 55f);
             yield return Moment("fire_22_smoke_from_above");
@@ -320,7 +320,7 @@ namespace Afterfall.Presentation
 
             // By night, with a fire beside it.
             SkipTo(gc, 23.0);
-            Structure fire = SetDown(gc, "campfire", Ground(gc, at + new Vector3(3.2f, 0f, -2.2f)), 0f);
+            Structure fire = SetDown(gc, "campfire", Ground(gc, at + new Vector3(1.4f, 0f, 3.6f)), 0f);
             yield return Until(() => gc.Sync.StructureViewOf(fire.Id) != null, 6f);
             Burning(fire, true);
             bomb = GoesOff(gc, "smoke_bomb", bombAt);
@@ -362,8 +362,8 @@ namespace Afterfall.Presentation
         {
             GameSession s = gc.Session;
             SkipTo(gc, 15.0);
-            Vector3 bombAt = Ground(gc, at), eye = Ground(gc, at + new Vector3(1.5f, 0f, -12f)) + Vector3.up * 1.7f, look = bombAt + Vector3.up * 2.6f;
-            gc.Player.Teleport(Ground(gc, at + new Vector3(7.5f, 0f, 1f)));
+            Vector3 bombAt = Ground(gc, at), eye = Ground(gc, at + new Vector3(-6.4f, 0f, 10.4f)) + Vector3.up * 1.7f, look = bombAt + Vector3.up * 2.6f;
+            gc.Player.Teleport(Ground(gc, at + new Vector3(6.4f, 0f, 5f)));
             PlaceCamera(gc, eye, look, 60f);
             yield return Seconds(2f);
             yield return BlastShots(gc, "pipe_bomb", bombAt, "fire_40_blast_day", BlastMoments);
@@ -409,13 +409,20 @@ namespace Afterfall.Presentation
             Structure fire = SetDown(gc, "campfire", fireAt, 0f);
             yield return Until(() => gc.Sync.StructureViewOf(fire.Id) != null, 6f);
             Burning(fire, true);
+            // The survivor turns to where the player looks, so that comes first and the photographer after it.
+            var brain = gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>();
+            brain.enabled = true;
             StandAndLook(gc, Ground(gc, at + new Vector3(0f, 0f, -2.7f)), fireAt + Vector3.up * 0.3f);
+            yield return Seconds(0.3f);
             gc.Player.FaceAim(1f);
+            yield return Seconds(1f);
+            brain.enabled = false;
             Grant(bag, "extinguisher", 1);
             PlaceCamera(gc, Ground(gc, at + new Vector3(3.9f, 0f, -2.6f)) + Vector3.up * 1.5f, at + new Vector3(0f, 0.9f, -0.7f), 55f);
             yield return Seconds(2.5f);
+            int held = SlotOf(bag, "extinguisher");
             s.Player.NextActionTime = 0;
-            OpResult spray = gc.Extinguish(SlotOf(bag, "extinguisher"));
+            OpResult spray = gc.Extinguish(held);
             Check(spray.Ok, "Pointed the extinguisher at the fire " + spray.Message);
             Time.captureDeltaTime = 0.02f;
             for (int i = 0; i < 300 && fire.Heater.Lit; i++) yield return null;
