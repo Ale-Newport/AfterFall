@@ -285,13 +285,14 @@ namespace Afterfall.Presentation
             yield return Visit(gc, On(start, 0.1f), "the start of the flight");
             yield return Until(() => gc.Woods.Settled, 30f);
             Vec3 now = start;
+            gc.Woods.TakeWorstMs();
             yield return MeasureFrames("a flight through the forest at 80 km/h", 30f, () =>
             {
                 now = new Vec3(now.X, 0f, now.Z + 22.2f * Time.unscaledDeltaTime);
                 gc.Player.Teleport(On(now, 0.05f));
                 Aim(gc, On(now, 3f), On(now, 3f) + to * 20f, 66f);
             });
-            Line($"The flight went {now.Z - start.Z:0} m");
+            Line($"The flight went {now.Z - start.Z:0} m; the woods took {gc.Woods.TakeWorstMs():0.0} ms of a frame at the worst");
             gc.Player.Rig.SetVisible(true);
         }
 

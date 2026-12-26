@@ -117,6 +117,16 @@ namespace Afterfall.Presentation
         /// <summary>Cells of 128 m whose trees are shown as cards.</summary>
         public int VisibleCells { get; private set; }
 
+        private double _worst;
+
+        /// <summary>The longest these woods kept a frame waiting since this was last asked, in milliseconds (diagnostics, the tour).</summary>
+        public double TakeWorstMs()
+        {
+            double worst = _worst;
+            _worst = 0.0;
+            return worst;
+        }
+
         /// <summary>Whether everything around the camera has grown.</summary>
         public bool Settled { get; private set; }
 
@@ -233,6 +243,7 @@ namespace Afterfall.Presentation
             WatchBodies();
             Gather(view, eye, zoom);
             DrawFalling(eye, zoom);
+            _worst = System.Math.Max(_worst, (System.Diagnostics.Stopwatch.GetTimestamp() - began) * Tick);
         }
 
         // ---------------------------------------------------------------- drawing
