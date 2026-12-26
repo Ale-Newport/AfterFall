@@ -41,7 +41,7 @@ namespace Afterfall.Presentation
             Vector3 ground = stands ? hit.point : at;
             Ground under = stands ? Under(ground, hit.collider) : Ground.Dirt;
 
-            Clouds.Blast(ground, radius, new SmokeField(ground.ToSim(), Mathf.Min(3f + 2f * size, SmokeField.Farthest), 8f, Space));
+            Clouds.Blast(ground, radius, new SmokeField(ground.ToSim(), Mathf.Min(3f + 2f * size, SmokeField.Farthest), 8f, Space, true));
             Lights.Burst(ground + Vector3.up * (1.3f * size), WhiteHot, 130f * size, 20f + 32f * size, 0.2f);
             Lights.Burst(ground + Vector3.up * (1.6f * size), FireMaterials.Warm, 26f * size, 12f + 14f * size, 1.1f);
             if ((ground - Eye).sqrMagnitude < 120f * 120f)

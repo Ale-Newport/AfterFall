@@ -258,6 +258,7 @@ namespace Afterfall.Presentation
             DeviceStats stats = s.Content.Items.Get("smoke_bomb").Device;
             long began = System.Diagnostics.Stopwatch.GetTimestamp();
             var again = new SmokeField(bomb.Position, stats.Radius, DeviceRules.SmokeHeight(stats.Radius), gc.Fires.Space);
+            again.Spread(100f);
             Line($"Where the smoke gets to: worked out in {(System.Diagnostics.Stopwatch.GetTimestamp() - began) * 1000.0 / System.Diagnostics.Stopwatch.Frequency:0.00} ms, {gc.Fires.Space.Rays - rays} rays for two, {again.Reached} squares, held in {again.Bounded}");
             float age = 0f;
             foreach (float t in new[] { 0.25f, 1f, 3f, 10f })

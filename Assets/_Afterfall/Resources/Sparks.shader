@@ -20,6 +20,7 @@ Shader "Afterfall/Sparks"
             #pragma fragment Fragment
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Assets/_Afterfall/Shaders/AfterfallClouds.hlsl"
             #include "Assets/_Afterfall/Shaders/AfterfallFlames.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
@@ -90,7 +91,7 @@ Shader "Afterfall/Sparks"
             {
                 float2 end = float2(input.corner.x, max(abs(input.corner.y) - 1.0 + input.corner.z, 0.0) / input.corner.z);
                 float body = saturate(1.0 - dot(end, end)) * (0.6 + 0.4 * input.corner.y);
-                return half4(input.color * body, 0.0);
+                return half4(input.color * (body * AfterfallPastClouds(input.positionCS)), 0.0);
             }
             ENDHLSL
         }

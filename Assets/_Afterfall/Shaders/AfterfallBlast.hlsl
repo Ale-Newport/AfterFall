@@ -14,6 +14,7 @@ struct AfterfallBlast
     float ceiling; // metres over the ground, or a large number
     float3 wind;   // metres a second
     float3 sun;    // direction to the sun or the moon
+    float4 who;    // the survivor's middle; w: how much of the smoke between them and the eye is taken away, 0..1
     float4 billows[AFTERFALL_BILLOWS]; // middle, radius
 };
 
@@ -51,13 +52,15 @@ float2 AfterfallBlastAt(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, clam
     float body = saturate(min(sum, 1.0) * 1.7 + (billow - 0.64) * lerp(4.4, 3.0, saturate(t * 1.5)));
     float4 plan = SAMPLE_TEXTURE2D_LOD(field, clampSmp, p.xz / AFTERFALL_SMOKE_SPAN + 0.5, 0.0);
     // Nothing of it ends where a billow's ball does.
-    body *= saturate(sum * 6.0) * smoothstep(0.42, 0.58, plan.y) * saturate((blast.ceiling - p.y) * 20.0) * step(-0.5, p.y - plan.z);
+    // Along the ground it goes where the plan says; behind a wall it cannot get over it shows from the top of that upwards.
+    float open_ = max(smoothstep(0.42, 0.58, plan.y), smoothstep(plan.w - 0.2, plan.w + 0.7, p.y));
+    body *= saturate(sum * 6.0) * open_ * saturate((blast.ceiling - p.y) * 20.0) * step(-0.5, p.y - min(plan.z, 0.0));
     return float2(body, core);
 }
 
-// rgb: light that comes out of it (its own and what `sky` and `sunlight` give), w: what gets through.
+// rgb: light that comes out of it (its own and what `sky` and `sunlight` give), w: what gets through. `where`: how far away and how deep (m).
 float4 AfterfallBlastRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, clampSmp), AfterfallBlast blast, float3 eye, float3 ray, float near, float far, float steps, float dither,
-    float3 sky, float3 sunlight, float glow, float more, out float where)
+    float3 sky, float3 sunlight, float glow, float more, out float2 where)
 {
     float t = blast.age, lasts = AfterfallBlastLasts(blast.size), old = saturate(t / lasts);
     // Hot for an instant; the last fire is seen through the smoke that closes over it.
@@ -69,6 +72,11 @@ float4 AfterfallBlastRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
     float through = 1.0, weight = 0.0, pace = (far - near) / steps, at = near + pace * dither;
     float3 gathered = float3(0.0, 0.0, 0.0);
     where = 0.0;
+    // Once the fire is out only a veil of it is left before the survivor, as with the smoke of a bomb.
+    float passes = dot(blast.who.xyz - eye, ray);
+    float3 off = eye + ray * passes - blast.who.xyz;
+    off.y = max(abs(off.y) - 0.8, 0.0);
+    float veil = (1.0 - smoothstep(0.7, 2.2, length(off))) * blast.who.w * step(0.0, passes) * smoothstep(0.7, 1.6, t);
     for (float i = 0.0; i < steps; i += 1.0)
     {
         if (at >= far || through < 0.02) break;
@@ -77,7 +85,7 @@ float4 AfterfallBlastRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
         float2 here = AfterfallBlastAt(TEXTURE3D_ARGS(noise, smp), TEXTURE2D_ARGS(field, clampSmp), blast, p, 1.0, cracks);
         if (here.x > 0.004)
         {
-            float gone = 1.0 - exp(-here.x * thick * pace * saturate((at - 0.3) / 1.2));
+            float gone = 1.0 - exp(-here.x * thick * pace * saturate((at - 0.3) / 1.2) * lerp(1.0, smoothstep(passes - 0.3, passes + 1.0, at) * 0.9 + 0.1, veil));
             float hot = heat * (0.55 + 0.75 * here.y) + (cracks - 0.62) * (0.35 + heat * 1.1) - (1.0 - here.y) * 0.32 * saturate(t * 3.0);
             float3 fire = AfterfallFireHue(AfterfallFlameColour(max(hot, 0.0) * 1.3) * smoothstep(0.05, 0.4, hot), more) * (1.0 + 5.0 * exp(-t / 0.08));
             float beyond = AfterfallBlastAt(TEXTURE3D_ARGS(noise, smp), TEXTURE2D_ARGS(field, clampSmp), blast, p + blast.sun * 0.7 * blast.size, 0.0, unused).x;
@@ -87,12 +95,13 @@ float4 AfterfallBlastRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
             float3 own = soot * (sky * (open_ * (0.35 + 1.1 * sqrt(lit))) + sunlight * lit);
             gathered += through * gone * (own + fire * glow);
             weight += through * gone;
-            where += through * gone * at;
+            where += through * gone * float2(at, at * at);
             through *= 1.0 - gone;
         }
         at += pace;
     }
-    where = weight > 1e-4 ? where / weight : near;
+    where = weight > 1e-4 ? where / weight : float2(near, near * near);
+    where.y = sqrt(max(where.y - where.x * where.x, 0.0));
     return float4(gathered, through);
 }
 

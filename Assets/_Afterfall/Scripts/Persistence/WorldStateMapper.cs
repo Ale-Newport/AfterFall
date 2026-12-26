@@ -203,6 +203,7 @@ namespace Afterfall.Persistence
                 FuseAt = s.FuseAt,
                 ArmedAt = s.ArmedAt,
                 EndsAt = s.EndsAt,
+                Smoke = s.Smoke?.Keep(),
                 StorageFilter = s.StorageFilter,
                 Enabled = s.Enabled,
                 Storage = ToDto(s.Storage)
@@ -358,6 +359,7 @@ namespace Afterfall.Persistence
                     StorageFilter = sd.StorageFilter,
                     Enabled = sd.Enabled
                 };
+                if (sd.Smoke != null && DeviceRules.StatsOf(content, s) is DeviceStats bomb) s.Smoke = SmokeField.Kept(s.Position, bomb.Radius, DeviceRules.SmokeHeight(bomb.Radius), sd.Smoke);
                 foreach (KeyValuePair<string, int> kv in sd.Delivered ?? new Dictionary<string, int>())
                     if (content.Items.Contains(kv.Key) && kv.Value > 0) s.Delivered[kv.Key] = kv.Value;
 

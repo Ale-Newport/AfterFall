@@ -24,6 +24,7 @@ Shader "Afterfall/Puffs"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Assets/_Afterfall/Shaders/AfterfallAir.hlsl"
+            #include "Assets/_Afterfall/Shaders/AfterfallClouds.hlsl"
             #include "Assets/_Afterfall/Shaders/AfterfallRooms.hlsl"
             #include "Assets/_Afterfall/Shaders/AfterfallPuffs.hlsl"
             #include "Assets/_Afterfall/Shaders/AfterfallFlames.hlsl"
@@ -99,7 +100,7 @@ Shader "Afterfall/Puffs"
                     float behind = LinearEyeDepth(SampleSceneDepth(GetNormalizedScreenSpaceUV(input.positionCS)), _ZBufferParams);
                     alpha *= saturate((behind - input.positionCS.w) / soft);
                 }
-                alpha *= saturate((input.positionCS.w - 0.3) / (0.5 + input.more.x));
+                alpha *= saturate((input.positionCS.w - 0.3) / (0.5 + input.more.x)) * AfterfallPastClouds(input.positionCS);
                 if (alpha < 0.002) return 0.0;
                 float3 normal = float3(slope, sqrt(saturate(1.0 - dot(slope, slope) * 0.7)) * 0.7 + 0.15);
                 normal = normalize(UNITY_MATRIX_V[0].xyz * normal.x + UNITY_MATRIX_V[1].xyz * normal.y + UNITY_MATRIX_V[2].xyz * normal.z);
