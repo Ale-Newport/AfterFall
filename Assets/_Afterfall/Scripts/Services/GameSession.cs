@@ -65,7 +65,7 @@ namespace Afterfall.Services
                 return net != null && (net.RunningGenerators > 0 || net.StoredJoules > 0);
             };
             Colony.PumpRuns = Farming.PumpHasPower;
-            if (Colony.Movement is DirectColonistMovement walk) walk.GroundHeight = p => World.Layout.HeightAt(p.X, p.Z);
+            if (Colony.Movement is DirectColonistMovement walk) walk.GroundHeight = p => World.Layout.FootingAt(p);
             Weather = new WeatherSystem(World, Content, Events);
             Weather.EmitNoise = (p, r, src) => Zombies.Noise.Emit(p, r, Now, src);
             Colony.EmitNoise = (p, r, src) => Zombies.Noise.Emit(p, r, Now, src);

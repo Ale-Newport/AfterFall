@@ -171,7 +171,7 @@ namespace Afterfall.Presentation
                 {
                     _straight.Apply(zombie, archetype, decision, dt);
                     Vec3 p = zombie.Position;
-                    p.Y = _gc.Session.World.Layout.HeightAt(p.X, p.Z);
+                    p.Y = _gc.Session.World.Layout.FootingAt(p);
                     zombie.Position = p;
                     return;
                 }
@@ -198,7 +198,7 @@ namespace Afterfall.Presentation
         {
             _gc = gc;
             _routes = routes;
-            _straight.GroundHeight = p => gc.Session.World.Layout.HeightAt(p.X, p.Z);
+            _straight.GroundHeight = p => gc.Session.World.Layout.FootingAt(p);
         }
 
         public bool Step(ColonistState c, float speed, float arriveDistance, float dt)

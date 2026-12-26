@@ -279,7 +279,7 @@ namespace Afterfall.Presentation
         public NavColonistMovement(GameController gc)
         {
             _gc = gc;
-            _fallback.GroundHeight = p => gc.Session.World.Layout.HeightAt(p.X, p.Z);
+            _fallback.GroundHeight = p => gc.Session.World.Layout.FootingAt(p);
         }
 
         public bool Step(ColonistState c, float speed, float arriveDistance, float dt)

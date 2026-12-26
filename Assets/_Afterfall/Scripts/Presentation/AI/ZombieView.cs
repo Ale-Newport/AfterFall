@@ -146,9 +146,9 @@ namespace Afterfall.Presentation
             StayOnNavMesh();
             if (!OnNavMesh)
             {
-                // Fallback locomotion: follow the domain position, glued to the terrain.
+                // Fallback locomotion: follow the domain position, glued to the terrain or the floor it is on.
                 Vector3 target = z.Position.ToUnity();
-                target.y = _gc.GroundHeight(target);
+                target.y = _gc.Session.World.Layout.FootingAt(z.Position);
                 transform.position = Vector3.MoveTowards(transform.position, target, 6f * dt);
             }
             ShowFight(z, dt);
@@ -227,11 +227,14 @@ namespace Afterfall.Presentation
             ZombieView v = _gc.Sync.ZombieViewOf(zombie.Id);
             if (v == null || !v.OnNavMesh)
             {
+                // Its body is on its way or about to find its feet: until then it stays where it is rather than walk through walls.
+                bool waits = _gc.NavReady && (v != null ? v.FindingItsFeet : Vec3.Distance(zombie.Position, _gc.Session.Player.Position) <= WorldSync.ZombieViewRadius);
+                if (waits) decision.Move = false;
                 _fallback.Apply(zombie, archetype, decision, dt);
                 if (_gc.Session.World.Layout != null)
                 {
                     Vec3 p = zombie.Position;
-                    p.Y = _gc.Session.World.Layout.HeightAt(p.X, p.Z);
+                    p.Y = _gc.Session.World.Layout.FootingAt(p);
                     zombie.Position = p;
                 }
                 if (decision.Attack && v != null)

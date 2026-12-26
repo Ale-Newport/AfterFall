@@ -28,35 +28,50 @@ namespace Afterfall.Domain.AI
         private const int DoorsTried = 4;
         private const float BeforeDoor = 0.9f;
 
-        private readonly List<(float Way, Structure Door)> _doors = new List<(float, Structure)>();
+        private readonly List<(float Way, bool Within, Structure Barrier)> _barriers = new List<(float, bool, Structure)>();
 
-        /// <summary>The closed door on its floor that it can walk up to and that leads with the least detour to where it wants to go, or null.</summary>
-        private Structure DoorTowards(ZombieState z, Vec3 goal)
+        /// <summary>
+        /// What it has to break to get on: of the barriers within reach and the closed doors of its floor farther along the wall, the
+        /// one over which the way to its goal is shortest. A door it cannot walk up to, such as one inside the house it stands before,
+        /// is none, unless it has it right in front of it.
+        /// </summary>
+        private Structure BarrierTowards(ZombieState z, Vec3 goal)
         {
             Vec3 from = z.Position;
             float most = Vec3.DistanceXZ(from, goal) + DoorDetour;
-            _doors.Clear();
-            foreach (Structure s in _world.StructuresNear(from, DoorSearch))
+            _barriers.Clear();
+            foreach (Structure s in _world.StructuresNear(from, BreachReach + 16f))
             {
-                BuildingDefinition def = s.IsComplete ? _content.Building(s.DefId) : null;
-                if (def == null || !def.IsDoor || DoorRules.IsPassable(s, def) || Math.Abs(s.Position.Y - from.Y) > DoorRules.FloorReach) continue;
+                if (!s.IsComplete || !HoldsUp(s, from)) continue;
                 float to = Vec3.DistanceXZ(from, s.Position), way = to + Vec3.DistanceXZ(s.Position, goal);
-                if (to <= DoorSearch && way < most) _doors.Add((way, s));
+                bool within = to - FootprintRadius(s) <= BreachReach;
+                if (within || (IsDoor(s) && to <= DoorSearch && way < most)) _barriers.Add((way, within, s));
             }
-            _doors.Sort((p, q) => p.Way != q.Way ? p.Way.CompareTo(q.Way) : p.Door.Id.CompareTo(q.Door.Id));
-            for (int i = 0; i < _doors.Count && i < DoorsTried; i++)
-                if (WalksUpTo(z, _doors[i].Door)) return _doors[i].Door;
+            _barriers.Sort((p, q) => p.Way != q.Way ? p.Way.CompareTo(q.Way) : p.Barrier.Id.CompareTo(q.Barrier.Id));
+            int tried = 0;
+            foreach ((float _, bool _, Structure s) in _barriers)
+                if (!IsDoor(s) || (tried++ < DoorsTried && WalksUpTo(z, s))) return s;
+            foreach ((float _, bool within, Structure s) in _barriers)
+                if (within && Adapter.HasLineOfSight(z, s.Position + ToItsSide(s, z.Position) * 0.4f)) return s;
             return null;
         }
+
+        private bool IsDoor(Structure s) => _content.Building(s.DefId)?.IsDoor ?? false;
 
         /// <summary>Whether it gets to one side of a door on foot: the doors inside a house are of no use to one that stands before it.</summary>
         private bool WalksUpTo(ZombieState z, Structure door)
         {
             if (!(Adapter is IWayAdapter ways)) return true;
-            double r = door.Yaw * Math.PI / 180.0;
-            var across = new Vec3((float)Math.Sin(r) * BeforeDoor, 0f, (float)Math.Cos(r) * BeforeDoor);
-            if (Vec3.DistanceXZ(door.Position - across, z.Position) < Vec3.DistanceXZ(door.Position + across, z.Position)) across = across * -1f;
+            Vec3 across = ToItsSide(door, z.Position) * BeforeDoor;
             return ways.WayTo(z, door.Position + across) != WayToGoal.Short || ways.WayTo(z, door.Position - across) != WayToGoal.Short;
+        }
+
+        /// <summary>The direction out of a door on the side on which a point lies.</summary>
+        private static Vec3 ToItsSide(Structure door, Vec3 p)
+        {
+            double r = door.Yaw * Math.PI / 180.0;
+            var across = new Vec3((float)Math.Sin(r), 0f, (float)Math.Cos(r));
+            return (p.X - door.Position.X) * across.X + (p.Z - door.Position.Z) * across.Z < 0f ? across * -1f : across;
         }
 
         /// <summary>

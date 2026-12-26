@@ -34,9 +34,15 @@ namespace Afterfall.Presentation
 
         private static int _pathFrame, _paths;
 
-        private float _repathAt, _replaceAt;
+        /// <summary>Seconds a body may take to be put on the NavMesh; one that is on none by then walks in straight lines.</summary>
+        private const float FeetSeconds = 1.5f;
+
+        private float _repathAt, _replaceAt, _feetUntil;
         private float _poseTime, _poseDistance;
         private bool _hidden;
+
+        /// <summary>It has only just been given its body, or the world was moved under it.</summary>
+        public bool FindingItsFeet => Time.time < _feetUntil;
 
         /// <summary>A new goal is waiting for its turn at the pathfinder.</summary>
         public bool WantsPath { get; private set; }
@@ -62,6 +68,7 @@ namespace Afterfall.Presentation
             StuckTime = 0f;
             PathFailed = WantsPath = false;
             _repathAt = _replaceAt = 0f;
+            _feetUntil = Time.time + FeetSeconds;
             _speed = _poseTime = _poseDistance = 0f;
             Show(_gc.ShowsInfected(Id));
             gameObject.SetActive(true);
@@ -90,6 +97,7 @@ namespace Afterfall.Presentation
         {
             if (Agent.enabled) Agent.enabled = false;
             _replaceAt = 0f;
+            _feetUntil = Time.time + FeetSeconds;
             _lastPos = transform.position;
         }
 

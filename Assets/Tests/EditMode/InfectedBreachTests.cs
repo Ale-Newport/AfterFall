@@ -196,6 +196,38 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void OfTwoDoorsAtItsElbow_ItTakesTheOneThatLeadsToItsPrey()
+        {
+            GameSession s = Quiet(5160);
+            Vec3 p = s.Player.Position;
+            // A closet beside it, and three steps on the door of the room the noise came from.
+            Structure closet = TestSupport.Build(s.World, "door_interior", p + new Vec3(-1.6f, 0f, 60f));
+            Structure room = TestSupport.Build(s.World, "door_interior", p + new Vec3(2.4f, 0f, 60f));
+            ZombieState z = s.Zombies.Spawn(p + new Vec3(0f, 0f, 59.3f), "wanderer", new DeterministicRandom(5));
+            z.Mode = ZombieMode.Investigate;
+            z.MoveTarget = p + new Vec3(3f, 0f, 64f);
+            z.StallTime = ZombieSystem.StallSeconds + 0.1f;
+            Assert.Less(Vec3.DistanceXZ(closet.Position, z.Position), Vec3.DistanceXZ(room.Position, z.Position));
+            Turn(s, z);
+            Assert.AreEqual(room.Id, z.BreachTarget, "though the closet is nearer");
+        }
+
+        [Test]
+        public void SomebodyUpstairs_StandsOnTheirFloor_AndOutsideOnTheGround()
+        {
+            GameSession s = Quiet(5161);
+            WorldLayout layout = s.World.Layout;
+            PlacedPlan flats = layout.Plans.First(b => b.Plan.Floors > 1);
+            for (int floor = 0; floor < flats.Plan.Floors; floor++)
+            {
+                Vec3 at = flats.ToWorld(1.5f, 1f, floor);
+                Assert.AreEqual(floor == 0 ? layout.HeightAt(at.X, at.Z) : at.Y, layout.FootingAt(at), 0.01f, "floor " + floor);
+            }
+            Vec3 out_ = flats.ToWorld(flats.Plan.Width * 0.5f + 1f, 0f, 1);
+            Assert.AreEqual(layout.HeightAt(out_.X, out_.Z), layout.FootingAt(out_), 0.01f);
+        }
+
+        [Test]
         public void WhatItCannotGetTo_ItGivesUp_AndThinksForItselfAgain()
         {
             GameSession s = Quiet(5157);

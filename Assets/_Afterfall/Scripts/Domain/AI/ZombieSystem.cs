@@ -281,7 +281,7 @@ namespace Afterfall.Domain.AI
                 // Nothing to break here, or no room at it: it looks again after another while.
                 z.StallTime = 0f;
                 if (way == WayToGoal.Whole) return false;
-                Structure blocker = NearestBlocker(z.Position, BreachReach) ?? DoorTowards(z, GoalOf(z));
+                Structure blocker = BarrierTowards(z, GoalOf(z));
                 if (blocker == null || !JoinBatterers(blocker.Id)) return false;
                 z.BreachTarget = blocker.Id;
                 z.LastKnownTarget = GoalOf(z);

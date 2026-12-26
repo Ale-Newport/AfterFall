@@ -741,6 +741,19 @@ namespace Afterfall.Domain.World
             return null;
         }
 
+        /// <summary>
+        /// The height of what somebody at a point stands on: the floor of their storey in a building, the ground everywhere else.
+        /// For whoever is moved without a NavMesh, so that nobody upstairs drops to the street.
+        /// </summary>
+        public float FootingAt(Vec3 p)
+        {
+            float ground = HeightAt(p.X, p.Z);
+            if (p.Y < ground + 1.5f) return ground;
+            foreach (PlacedPlan b in Plans)
+                if (b.ToPlan(p, out _, out _, out int floor)) return b.Origin.Y + b.Plan.FloorY(floor);
+            return ground;
+        }
+
         /// <summary>Side length of this layout's square map in metres.</summary>
         public float Size => Height != null ? Height.Size : WorldSize;
 
