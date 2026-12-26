@@ -247,17 +247,18 @@ namespace Afterfall.Presentation
             // What the notes and the names of the slots must hold: the longest there is to say of any item, and the longest name.
             string wordy = s.Content.Items.All.OrderByDescending(i => i.Description.Length).First().Id, named = s.Content.Items.All.OrderByDescending(i => i.Name.Length).First().Id;
             bag.MaxWeight = 2000f;
-            foreach (string item in new[] { wordy, named })
-                if (!bag.TryAdd(item, 1)) Line($"FAIL: the backpack takes no {item}");
-            bag.MaxWeight = maxWeight;
             // A backpack as it is after a week: full, of all sorts.
             foreach ((string item, int n) in new[]
             {
-                ("hammer", 1), ("crowbar", 1), ("metal_axe", 1), ("bandage", 4), ("canned_food", 5), ("water_bottle", 2), ("matchbox", 1), ("pistol", 1), ("screwdriver", 1),
-                ("iron_ore", 4), ("wood", 5), ("charcoal", 6), ("cloth", 12), ("planks", 8), ("nails", 48), ("rope", 2), ("clay", 2), ("iron_ingot", 3), ("gear", 6), ("copper_wire", 9),
+                ("hammer", 1), ("crowbar", 1), ("metal_axe", 1), ("bandage", 4), ("canned_food", 5), ("water_bottle", 2), ("matchbox", 1), ("pistol", 1), (wordy, 1), (named, 1),
+                ("iron_ore", 4), ("wood", 5), ("charcoal", 6), ("cloth", 12), ("planks", 8), ("nails", 48), ("rope", 2), ("iron_ingot", 3), ("gear", 6), ("copper_wire", 9),
                 ("normal_brake", 1), ("jerrycan_empty", 1)
             })
-                if (bag.Count(item) < n && bag.AddUpTo(item, n) < n) Line($"The backpack takes no more {item}");
+            {
+                int more = n - bag.Count(item);
+                if (bag.AddUpTo(item, more) < more) Line($"The backpack takes no more {item}");
+            }
+            bag.MaxWeight = maxWeight;
             var body = s.Player.Vitals;
             body.Wounds.Add(new Wound { Kind = WoundKind.Bite, Place = "right forearm", Bleeding = true });
             body.Wounds.Add(new Wound { Kind = WoundKind.Scratch, Place = "left shin" });
