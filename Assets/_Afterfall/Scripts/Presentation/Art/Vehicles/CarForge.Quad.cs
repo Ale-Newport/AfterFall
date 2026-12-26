@@ -29,7 +29,7 @@ namespace Afterfall.Presentation.Art
                 Both(edge, _level == 2 ? CarPlans.Paint : black);
             }
             // The cowl between the front guards, the tank behind it, the seat.
-            Put(Shell(new[] { (0.99f, 0.25f, 0.6f, 0.775f), (0.9f, 0.3f, 0.6f, 0.865f), (0.66f, 0.31f, 0.6f, 0.945f), (0.42f, 0.25f, 0.62f, 0.97f), (0.24f, 0.19f, 0.62f, 0.93f) }, fine), CarPlans.Paint);
+            Put(Shell(new[] { (0.99f, 0.215f, 0.6f, 0.775f), (0.93f, 0.25f, 0.6f, 0.82f), (0.66f, 0.265f, 0.6f, 0.915f), (0.42f, 0.23f, 0.62f, 0.955f), (0.24f, 0.18f, 0.62f, 0.925f) }, fine), CarPlans.Paint);
             Put(Shell(new[] { (0.36f, 0.15f, 0.62f, 0.9f), (0.24f, 0.175f, 0.62f, 0.88f), (0.06f, 0.17f, 0.62f, 0.83f), (-0.04f, 0.15f, 0.62f, 0.79f) }, fine), CarPlans.Paint.Tinted(0.9f));
             Put(Shell(new[] { (0.08f, 0.11f, 0.68f, 0.845f), (-0.04f, 0.14f, 0.66f, 0.85f), (-0.3f, 0.17f, 0.66f, 0.84f), (-0.58f, 0.185f, 0.67f, 0.86f), (-0.68f, 0.16f, 0.69f, 0.85f) }, fine), new Coat(CarStuff.Trim, 0.022f, 0.022f, 0.024f));
             Put(Lathe(new[] { V(0f, 0.03f), V(0.03f, 0.03f), V(0.036f, 0.022f), V(0.034f, 0f) }, _level == 2 ? 8 : 14).Moved(Matrix4x4.CreateRotationZ(MathF.PI * 0.5f) * Matrix4x4.CreateTranslation(p.Filler.X, p.Filler.Y + 0.005f, p.Filler.Z)), black);
@@ -87,20 +87,24 @@ namespace Afterfall.Presentation.Art
             Put(Box(V(0f, 0.66f, -0.977f), V(0.3f, 0.145f, 0.006f), 0f), black);
         }
 
+        /// <summary>A guard from its outer edge in: how far from the middle, and how high over its own line. The edge is turned down, the inner half pressed up a step.</summary>
+        private static readonly Vector2[] GuardLine = { V(-0.6f, -0.062f), V(-0.594f, -0.012f), V(-0.572f, 0.004f), V(-0.475f, 0.012f), V(-0.452f, 0.03f), V(-0.32f, 0.034f), V(-0.18f, 0.028f) };
+
         /// <summary>The guard over a wheel of the left side.</summary>
         private CarSheet Guard(float axle, bool front)
         {
             CarPlan p = _plan;
-            int n = Near ? 13 : _level == 1 ? 8 : 5, m = Near ? 7 : _level == 1 ? 4 : 3;
-            float r = p.Radius + 0.115f, from = front ? 22f : -28f, to = front ? 155f : 128f;
-            return CarSheet.Grid(m, n, (u, v) =>
+            int[] line = Near ? new[] { 0, 1, 2, 3, 4, 5, 6 } : _level == 1 ? new[] { 0, 1, 4, 6 } : new[] { 0, 2, 6 };
+            int n = Near ? 15 : _level == 1 ? 9 : 5;
+            float r = p.Radius + 0.1f, from = front ? 24f : -26f, to = front ? 153f : 128f;
+            return CarSheet.Grid(line.Length, n, (u, v) =>
             {
-                float t = v / (float)(n - 1), s = u / (float)(m - 1), a = (from + (to - from) * t) * MathF.PI / 180f;
-                // Out from the body, falling to its outer edge.
-                float x = -0.6f + 0.42f * s, lift = 0.03f * MathF.Sin(s * MathF.PI) - 0.055f * (1f - s) * (1f - s);
-                float q = r + lift + (front ? 0.02f : 0.03f) * s;
-                return V(x, p.Radius + MathF.Sin(a) * q * 1.02f, axle + MathF.Cos(a) * q);
-            }).Smooth(60f).Tidy();
+                float t = v / (float)(n - 1), a = (from + (to - from) * t) * MathF.PI / 180f, sin = MathF.Sin(a), cos = MathF.Cos(a);
+                Vector2 at = GuardLine[line[u]];
+                // Flatter over the wheel and steeper before and behind it than a circle.
+                float square = MathF.Pow(MathF.Pow(MathF.Abs(sin), 2.7f) + MathF.Pow(MathF.Abs(cos), 2.7f), -1f / 2.7f), q = r * square + at.Y;
+                return V(at.X, p.Radius + sin * q, axle + cos * q);
+            }).Smooth(38f).Tidy();
         }
 
         /// <summary>A smooth body through cross-sections along z: place, half its width, its foot and its top.</summary>
@@ -113,7 +117,7 @@ namespace Afterfall.Presentation.Art
                 bool cap = v == 0 || v == n + 1;
                 // From the left foot over the top to the right foot.
                 float a = MathF.PI * u / around, c = -MathF.Cos(a), k = MathF.Max(0f, MathF.Sin(a));
-                float x = MathF.Sign(c) * MathF.Pow(MathF.Abs(c), 0.55f) * half, y = low + (high - low) * MathF.Pow(k, 0.45f);
+                float x = MathF.Sign(c) * MathF.Pow(MathF.Abs(c), 0.5f) * half, y = low + (high - low) * MathF.Pow(k, 0.36f);
                 return cap ? V(x * 0.55f, low + (y - low) * 0.8f, z + (v == 0 ? 0.03f : -0.03f)) : V(x, y, z);
             }).Smooth(70f);
             return Facing(s);
