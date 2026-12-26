@@ -83,6 +83,13 @@ namespace Afterfall.Presentation
             yield return Seconds(2f);
             yield return Capture("edges_7_residential_lane");
 
+            // The far kerb again by the light of the lamps.
+            SkipTo(gc, 22.5);
+            Aim(gc, On(998f, 3619f, 1.7f), On(998f, 3668f, 0.6f), 40f);
+            yield return Seconds(4f);
+            yield return Capture("edges_11_the_far_kerb_at_night");
+            SkipTo(gc, 12.5);
+
             yield return RoadsideOaks(gc);
         }
 
