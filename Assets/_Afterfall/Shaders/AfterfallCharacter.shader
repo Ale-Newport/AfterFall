@@ -1,5 +1,6 @@
 // People and the infected: URP's own lit shading with the light of the room they stand in (AfterfallRooms.hlsl), worked out for
-// every pixel as on the walls around them. The properties are those of Universal Render Pipeline/Lit that the character materials use.
+// every pixel as on the walls around them, and never burnt out by a lamp (AfterfallGlare.hlsl). The properties are those of
+// Universal Render Pipeline/Lit that the character materials use.
 Shader "Afterfall/Character"
 {
     Properties
@@ -70,6 +71,7 @@ Shader "Afterfall/Character"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "AfterfallRooms.hlsl"
+            #include "AfterfallGlare.hlsl"
 
             void CharacterFragment(Varyings input, out half4 outColor : SV_Target0
             #ifdef _WRITE_RENDERING_LAYERS
@@ -89,6 +91,7 @@ Shader "Afterfall/Character"
                 AfterfallRoomAmbientAt(input.positionWS + float3(0.0, 0.12, 0.0), input.positionWS, inputData.normalWS, inputData.bakedGI, surfaceData.occlusion);
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
+                color.rgb = AfterfallGlare(color.rgb, surfaceData.albedo, inputData.bakedGI);
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);
                 color.a = 1.0h;
                 outColor = color;
