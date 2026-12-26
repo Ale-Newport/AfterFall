@@ -74,11 +74,10 @@ float3 AfterfallCloudAt(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, clam
 
 // How far the survivor themself sees: the light that gets to them from `at` through the smoke round them. From the eye behind
 // and above them it may be another matter, but what they cannot see their player is not shown.
-float AfterfallSmokeSight(TEXTURE2D_PARAM(field, clampSmp), AfterfallCloud cloud, float3 at, out float3 way, out float away)
+float AfterfallSmokeSight(TEXTURE2D_PARAM(field, clampSmp), AfterfallCloud cloud, float3 at)
 {
-    float3 from = cloud.who + float3(0.0, clamp(at.y - cloud.who.y, 0.4, 1.25), 0.0);
-    way = at - from;
-    away = length(way);
+    float3 from = cloud.who + float3(0.0, clamp(at.y - cloud.who.y, 0.4, 1.25), 0.0), way = at - from;
+    float away = length(way);
     way /= max(away, 1e-3);
     // A sum of steps that get longer; their own arms and what they hold are not in it.
     float span = min(away - cloud.clear, 3.4 / max(cloud.thickness, 0.2)), smoke = 0.0;
@@ -98,9 +97,9 @@ float AfterfallSmokeSight(TEXTURE2D_PARAM(field, clampSmp), AfterfallCloud cloud
 // above, from the sun and from around; w what gets through. `where`: how far away the smoke is that is seen, and how deep (m).
 float4 AfterfallCloudRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, clampSmp), AfterfallCloud cloud, float3 eye, float3 ray, float near, float far, float solid, float steps, float dither, out float2 where)
 {
-    float through = 1.0, weight = 0.0;
-    float3 gathered = float3(0.0, 0.0, 0.0);
-    where = 0.0;
+    float through = 1.0, left = 1.0, pace = 0.12, ends = min(far, solid);
+    float3 gathered = float3(0.0, 0.0, 0.0), seen = gathered;
+    float2 behind = 0.0, seenAt = 0.0; // how far away, as a sum
     // Of the smoke before the survivor only a veil is left, or they would be lost in it to their own player.
     float3 middle = cloud.who + float3(0.0, 1.0, 0.0);
     float passes = dot(middle - eye, ray);
@@ -108,60 +107,65 @@ float4 AfterfallCloudRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
     off.y = max(abs(off.y) - 0.8, 0.0);
     float veil = max(cloud.veil, 1.0 - smoothstep(cloud.clear * 1.1, cloud.clear * 1.1 + 1.1, length(off))) * cloud.follows * step(0.0, passes);
     float veiled = 0.28 / (AFTERFALL_SMOKE_THICK * max(passes, 2.0)); // three quarters of the light get through
-    float begins = clamp(passes - 0.3, near, far);
-    for (int part = 0; part < 2; part++)
+    float begins = clamp(passes - 0.3, near, max(ends, near));
+    // The way to the survivor, that to the solid world, and once they stand in it that beyond.
+    for (int part = 0; part < 3; part++)
     {
-        if (far <= near || (part == 0 && (veil < 0.98 || begins <= near + 0.05))) continue;
+        float from = part == 0 ? near : part == 1 ? (veil >= 0.98 ? begins : near) : max(ends, near), to = part == 0 ? begins : part == 1 ? ends : far;
+        if (to <= from || (part == 0 && (veil < 0.98 || begins <= near + 0.05)) || (part == 2 && cloud.within <= 0.0)) continue;
         // Close steps first: that is where the eye can tell. The veil takes only a few.
-        float from = part == 1 && veil >= 0.98 ? begins : near, to = part == 0 ? begins : far, count = part == 0 ? 5.0 : steps;
-        float span = to - from, step_ = max(span / count, 0.12), first = part == 0 ? step_ : step_ * 0.45, grow = 2.0 * (step_ - first) / max(count - 1.0, 1.0);
-        float t = from + first * dither, pace = first;
+        float count = part == 0 ? 5.0 : part == 1 ? steps : 8.0, step_ = max((to - from) / count, 0.12), first = part == 1 ? step_ * 0.45 : step_, grow = 2.0 * (step_ - first) / max(count - 1.0, 1.0);
+        pace = first;
         for (float i = 0.0; i < count; i += 1.0)
         {
-            if (t >= to || through < 0.012) break;
+            if (from >= to || through < 0.012) break;
+            // Each step is looked at somewhere else in its length by each of four pixels, or the steps would show as bands.
+            float wide = min(pace, to - from), t = from + wide * dither;
             float3 p = eye + ray * t;
-            float3 here = AfterfallCloudAt(TEXTURE3D_ARGS(noise, smp), TEXTURE2D_ARGS(field, clampSmp), cloud, p, part == 0 ? 0.0 : 1.0);
+            float3 here = AfterfallCloudAt(TEXTURE3D_ARGS(noise, smp), TEXTURE2D_ARGS(field, clampSmp), cloud, p, part == 1 ? 1.0 : 0.0);
             if (here.x > 0.004)
             {
                 float share = lerp(1.0, lerp(veiled, 1.0, smoothstep(passes - 0.3, passes + 1.1, t)), veil);
-                float gone = 1.0 - exp(-here.x * AFTERFALL_SMOKE_THICK * share * saturate((t + 0.1) / 0.9) * min(pace, to - t));
+                float gone = 1.0 - exp(-here.x * AFTERFALL_SMOKE_THICK * share * saturate((t + 0.1) / 0.9) * wide);
                 // The side to the sun is bright: how much smoke lies between here and it, looked for once.
                 float beyond = AfterfallCloudAt(TEXTURE3D_ARGS(noise, smp), TEXTURE2D_ARGS(field, clampSmp), cloud, p + cloud.sun * 0.65, 0.0).x;
                 float sunward = exp(-(here.x * 0.35 + beyond * 1.25) * min(here.y / max(cloud.sun.y, 0.3), 2.4) * 0.8);
                 float sky = exp(-here.x * here.y * 0.36) * 0.7 + 0.3;
                 float powder = 0.55 + 0.45 * saturate(here.x * 2.2);
                 gathered += through * gone * float3(sky, sunward * powder, 1.0);
-                weight += through * gone;
-                where += through * gone * float2(t, t * t);
+                behind += through * gone * float2(t, t * t);
                 through *= 1.0 - gone;
             }
-            t += pace;
+            from += pace;
             pace += grow;
+        }
+        if (part == 1 || part == 0)
+        {
+            left = through;
+            seen = gathered;
+            seenAt = behind;
         }
     }
     if (cloud.within > 0.0)
     {
-        float3 way;
-        float away;
-        float sees = AfterfallSmokeSight(TEXTURE2D_ARGS(field, clampSmp), cloud, eye + ray * min(solid, 60.0), way, away);
-        float left = min(through, lerp(1.0, sees, cloud.within)), more = through - left;
-        if (more > 0.002)
-        {
-            // What closes in is the smoke a step or two from them.
-            float3 p = cloud.who + float3(0.0, 1.2, 0.0) + way * min(away, 1.6);
-            float3 here = AfterfallCloudAt(TEXTURE3D_ARGS(noise, smp), TEXTURE2D_ARGS(field, clampSmp), cloud, p, 0.0);
-            float sky = exp(-here.y * 0.36) * 0.7 + 0.3, sunward = exp(-1.6 * min(here.y / max(cloud.sun.y, 0.3), 2.4) * 0.8);
-            float turns = SAMPLE_TEXTURE3D_LOD(noise, smp, p * 0.13 - cloud.drift * 0.1 + float3(cloud.seed, -cloud.age * 0.02, cloud.age * 0.012), 0.0).r - AFTERFALL_SMOKE_MEAN;
-            gathered += more * float3(sky, sunward, 1.0) * (0.98 + 0.26 * turns);
-            float there = min(max(passes, 0.0) + 1.0, solid);
-            where += more * float2(there, there * there + 0.2);
-            weight += more;
-            through = left;
-        }
+        float sees = lerp(1.0, AfterfallSmokeSight(TEXTURE2D_ARGS(field, clampSmp), cloud, eye + ray * min(solid, 60.0)), cloud.within), more = max(left - sees, 0.0);
+        // What closes in is the smoke a step or two from them.
+        float3 round = eye + ray * (max(passes, 0.0) + 1.2) - middle;
+        round = middle + round * min(1.0, 2.2 / max(length(round), 1e-3));
+        float3 here = AfterfallCloudAt(TEXTURE3D_ARGS(noise, smp), TEXTURE2D_ARGS(field, clampSmp), cloud, round, 0.0);
+        float turns = SAMPLE_TEXTURE3D_LOD(noise, smp, round * 0.13 - cloud.drift * 0.1 + float3(cloud.seed, -cloud.age * 0.02, cloud.age * 0.012), 0.0).r - AFTERFALL_SMOKE_MEAN;
+        float3 closes = float3(exp(-here.y * 0.36) * 0.7 + 0.3, exp(-1.28 * min(here.y / max(cloud.sun.y, 0.3), 2.4)), 1.0) * (0.98 + 0.26 * turns);
+        float there = max(passes, 0.0) + 1.0;
+        float2 closesAt = float2(there, there * there + 0.2);
+        left -= more;
+        // It is as bright before what is lost in it as beside that, or a dark shape would give away what nobody there can see.
+        seen = lerp(seen + closes * more, (gathered + closes * through) * (1.0 - left), cloud.within);
+        seenAt = lerp(seenAt + closesAt * more, (behind + closesAt * through) * (1.0 - left), cloud.within);
     }
-    where = weight > 1e-4 ? where / weight : float2(near, near * near);
+    float hidden = 1.0 - left;
+    where = hidden > 1e-4 ? seenAt / hidden : float2(near, near * near);
     where.y = sqrt(max(where.y - where.x * where.x, 0.0));
-    return float4(gathered, through);
+    return float4(seen, left);
 }
 
 #endif

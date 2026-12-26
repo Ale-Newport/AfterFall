@@ -59,7 +59,7 @@ Shader "Hidden/Afterfall/SmokeCloud"
         float4 far : SV_Target1; // times how much it hides: metres along the view to its smoke, and how deep that is
     };
 
-    // The ray of a pixel from the middle of the cloud, and the stretch of it in the box and before the solid world.
+    // The ray of a pixel from the middle of the cloud, the stretch of it in the box, and where the solid world begins.
     void RayOf(Varyings input, out int2 pixel, out float3 eye, out float3 ray, out float near, out float far, out float solid, out float dither)
     {
         pixel = (int2)input.positionCS.xy * 2;
@@ -69,7 +69,7 @@ Shader "Hidden/Afterfall/SmokeCloud"
         solid = LinearEyeDepth(raw, _ZBufferParams) / max(dot(ray, -UNITY_MATRIX_V[2].xyz), 0.05);
         float3 a = (_CloudLow.xyz - eye) / ray, b = (_CloudHigh.xyz - eye) / ray;
         near = max(max(min(a.x, b.x), min(a.y, b.y)), max(min(a.z, b.z), 0.05));
-        far = min(min(min(max(a.x, b.x), max(a.y, b.y)), max(a.z, b.z)), solid);
+        far = min(min(max(a.x, b.x), max(a.y, b.y)), max(a.z, b.z));
         // Four pixels in a square share the work of four times the steps: SmokeOver.shader averages them again exactly.
         int2 at = (int2)input.positionCS.xy & 1;
         dither = (at.y == 0 ? (at.x == 0 ? 0.125 : 0.625) : (at.x == 0 ? 0.875 : 0.375));
@@ -140,7 +140,7 @@ Shader "Hidden/Afterfall/SmokeCloud"
                 float near, far, solid, dither;
                 float2 away;
                 RayOf(input, pixel, eye, ray, near, far, solid, dither);
-                if (far <= near && _CloudClose.x <= 0.0) return (Picture)0;
+                if (min(far, solid) <= near && _CloudClose.x <= 0.0) return (Picture)0;
                 AfterfallCloud cloud;
                 cloud.reach = _CloudState.x;
                 cloud.thickness = _CloudState.y;
@@ -190,7 +190,7 @@ Shader "Hidden/Afterfall/SmokeCloud"
                 float near, far, solid, dither;
                 float2 away;
                 RayOf(input, pixel, eye, ray, near, far, solid, dither);
-                if (far <= near) return (Picture)0;
+                if (min(far, solid) <= near) return (Picture)0;
                 AfterfallBlast blast;
                 blast.age = _CloudState.x;
                 blast.size = _CloudState.y;
@@ -212,7 +212,7 @@ Shader "Hidden/Afterfall/SmokeCloud"
                     last = max(last, -along + inside);
                 }
                 near = max(near, first);
-                far = min(far, last);
+                far = min(min(far, last), solid);
                 if (far <= near) return (Picture)0;
                 // Its light is looked up once, by the way in: the whole of it is soot.
                 float3 sky, side, sun, lamps;
