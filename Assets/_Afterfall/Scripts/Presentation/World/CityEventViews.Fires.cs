@@ -70,7 +70,7 @@ namespace Afterfall.Presentation
         private CitySmoke _smoke;
         private Light _light;
         private readonly Glint _glint = new Glint();
-        private Vector3 _front;
+        private Vector3 _front, _over;
         private float _nextSparks;
 
         private CityBlaze(CityFire fire, bool unplaced)
@@ -113,10 +113,12 @@ namespace Afterfall.Presentation
             blaze._smoke.Yaw = fire.Yaw;
             Quaternion turn = Quaternion.Euler(0f, fire.Yaw, 0f);
             blaze._front = blaze._smoke.World + turn * new Vector3(middle, size.y - storey * .5f, front + 2.2f);
+            // Out over the street, so that it lights more than the wall it stands before.
+            blaze._over = blaze._smoke.World + turn * new Vector3(middle, size.y - storey * .7f, front + 6.5f);
             var lamp = new GameObject("Fire light").AddComponent<Light>();
             lamp.transform.SetParent(parent, false);
             lamp.type = LightType.Point;
-            lamp.range = 46f;
+            lamp.range = 62f;
             lamp.color = new Color(1f, .5f, .2f);
             lamp.shadows = LightShadows.None;
             lamp.enabled = false;
@@ -140,10 +142,10 @@ namespace Afterfall.Presentation
             if (_light.enabled != lit) _light.enabled = lit;
             _glint.Light = Color.clear;
             if (!lit) return;
-            _light.transform.position = at;
+            _light.transform.position = Conversions.FromWorld(_over);
             float flicker = .8f + .2f * Mathf.PerlinNoise(Time.time * 6f, Fire.At.X);
-            _light.intensity = (2.5f + 70f * CityLights.Night) * strength * flicker * Mathf.Clamp01((LightReach - d) / 40f);
-            _glint.Light = new Color(1f, .3f, .06f) * (_light.intensity * .8f);
+            _light.intensity = (6f + 190f * CityLights.Night) * strength * flicker * Mathf.Clamp01((LightReach - d) / 40f);
+            _glint.Light = new Color(1f, .3f, .06f) * (_light.intensity * .35f);
             if (Time.time < _nextSparks) return;
             _nextSparks = Time.time + .9f;
             WorldEffects.Sparks(at, eye);

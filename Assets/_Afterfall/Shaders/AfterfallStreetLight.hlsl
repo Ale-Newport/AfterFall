@@ -61,7 +61,7 @@ half3 AfterfallFarStreetLight(float3 positionWS, float up, half power)
 
 // ------------------------------------------------------------ wet ground
 
-#define AF_MIRRORS 40
+#define AF_MIRRORS 32
 
 float _AfterfallMirrorCount;
 float4 _AfterfallMirrorAt[AF_MIRRORS];    // where a lamp, a shop's front, a signal or a fire is
@@ -73,6 +73,7 @@ float4 _AfterfallMirrorLight[AF_MIRRORS];
 half3 AfterfallWetStreaks(float3 positionWS, float3 normalWS, float3 viewWS, float rough)
 {
     float3 sum = 0.0, mirrored = reflect(-viewWS, normalWS);
+    float2 towards = -viewWS.xz / max(length(viewWS.xz), 1e-4);
     float r2 = rough * rough, nv = max(dot(normalWS, viewWS), 0.02);
     for (int i = 0; i < (int)_AfterfallMirrorCount; i++)
     {
@@ -80,6 +81,11 @@ half3 AfterfallWetStreaks(float3 positionWS, float3 normalWS, float3 viewWS, flo
         float length2 = dot(along, along);
         // The place of a long front that the mirror shows here.
         if (length2 > 0.0) to += along * clamp(dot(mirrored * dot(to, mirrored) - to, along) / length2, -1.0, 1.0);
+        // A streak runs straight towards the eye: most of the lamps lie to the side of this place and give it nothing.
+        float aside = to.x * towards.y - to.z * towards.x;
+        aside = aside * aside / (dot(to.xz, to.xz) * 0.11 + 0.01);
+        if (aside >= 1.0 || dot(to.xz, towards) < 0.0) continue;
+        aside = 1.0 - aside;
         float d2 = dot(to, to) + 4.0;
         float3 light = to * rsqrt(d2);
         float nl = dot(normalWS, light);
@@ -89,7 +95,7 @@ half3 AfterfallWetStreaks(float3 positionWS, float3 normalWS, float3 viewWS, flo
         float spread = nh * nh * (r2 - 1.0) + 1.0;
         float shade = 0.5 / (nl * (nv * (1.0 - rough) + rough) + nv * (nl * (1.0 - rough) + rough));
         float fresnel = 0.03 + 0.97 * pow(1.0 - vh, 5.0);
-        sum += _AfterfallMirrorLight[i].rgb * (r2 / (spread * spread) * shade * fresnel * nl / d2);
+        sum += _AfterfallMirrorLight[i].rgb * (aside * aside * r2 / (spread * spread) * shade * fresnel * nl / d2);
     }
     return (half3)min(sum, 6.0);
 }
@@ -102,7 +108,7 @@ half3 AfterfallWetSheen(float3 positionWS, float3 normalWS, float3 viewWS)
     float2 at = positionWS.xz + _AfterfallOrigin.xz, way = mirrored.xz / max(length(mirrored.xz), 1e-3);
     half3 light = AfterfallStreetAt(at + way * 5.0).rgb * 0.5h + AfterfallStreetAt(at + way * 15.0).rgb * 0.5h;
     half grazing = pow(1.0h - (half)saturate(dot(normalWS, viewWS)), 5.0h);
-    return light * ((0.03h + 0.5h * grazing) * 0.3h * AfterfallMains(positionWS));
+    return light * ((0.03h + 0.5h * grazing) * 0.24h * AfterfallMains(positionWS));
 }
 
 // ------------------------------------------------------------ thick air
@@ -115,14 +121,14 @@ half3 AfterfallLitAir(float3 eye, float3 dir, float away)
     if (_AfterfallNightAir.y <= 0.0 || _AfterfallStreetBurning.x <= 0.0 || _AfterfallStreetArea.w < 0.5) return half3(0.0h, 0.0h, 0.0h);
     float reach = min(away, 90.0), ground = SAMPLE_TEXTURE2D_LOD(_AfterfallStreetFrom, sampler_LinearClamp, (eye.xz + _AfterfallOrigin.xz - _AfterfallStreetArea.xy) * _AfterfallStreetArea.z, 0).z;
     half3 sum = half3(0.0h, 0.0h, 0.0h);
-    for (int i = 0; i < 5; i++)
+    for (int i = 0; i < 4; i++)
     {
-        float u = (i + 0.5) / 5.0, t = reach * u * u;
+        float u = (i + 0.5) / 4.0, t = reach * u * u;
         float3 p = eye + dir * t;
         float height = max(p.y - ground, 0.0);
         sum += AfterfallStreetAt(p.xz + _AfterfallOrigin.xz).rgb * (half)(u * exp(-height * height * 0.012));
     }
-    return sum * (half)(reach * 2.0 / 5.0 * _AfterfallNightAir.y) * AfterfallMains(eye + dir * (reach * 0.3));
+    return sum * (half)(reach * 2.0 / 4.0 * _AfterfallNightAir.y) * AfterfallMains(eye + dir * (reach * 0.3));
 }
 
 // ------------------------------------------------------------ the sky over the city
@@ -138,7 +144,8 @@ float3 AfterfallSkyGlowAt(float3 dir)
     float up = saturate(dir.y);
     float2 glow = SAMPLE_TEXTURE2D_LOD(_AfterfallSkyGlow, sampler_LinearRepeat, float2(atan2(dir.z, dir.x + 1e-5) * 0.159154943, 0.5), 0).rg;
     glow.y = lerp(glow.y, _AfterfallSkyGlowMore.x, smoothstep(0.35, 0.95, up));
-    return _AfterfallSkyGlowLight.rgb * (glow.x * exp(-up * 7.0) + glow.y * (0.3 + 0.7 * exp(-up * 2.4)));
+    // Strongest along the skyline; high up only clouds send much of it back.
+    return _AfterfallSkyGlowLight.rgb * (glow.x * 1.9 * exp(-up * 6.5) + glow.y * (0.13 + 0.5 * exp(-up * 3.2)));
 }
 
 #endif

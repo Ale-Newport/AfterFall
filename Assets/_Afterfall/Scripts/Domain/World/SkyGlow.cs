@@ -55,7 +55,7 @@ namespace Afterfall.Domain.World
         }
 
         /// <summary>How much more of the light comes back from clouds, haze and rain than from a clear sky.</summary>
-        public static float Weather(float cloud, float rain, float storm) => 1f + 1.7f * Clamp(cloud) + 0.7f * Clamp(rain) + 0.3f * Clamp(storm);
+        public static float Weather(float cloud, float rain, float storm) => 1f + 1.7f * Clamp(cloud) + 0.4f * Clamp(rain) + 0.2f * Clamp(storm);
 
         private float _x, _z, _thrown, _thick;
 

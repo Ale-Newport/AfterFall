@@ -19,9 +19,9 @@ namespace Afterfall.Presentation
     /// </summary>
     internal sealed class WetMirrors
     {
-        internal const int Most = 40; // AF_MIRRORS
+        internal const int Most = 32; // AF_MIRRORS
 
-        private const float Farthest = 170f, Look = 0.25f;
+        private const float Farthest = 170f, Look = 0.25f, Turn = 0.05f;
 
         private static readonly int CountId = Shader.PropertyToID("_AfterfallMirrorCount"), AtId = Shader.PropertyToID("_AfterfallMirrorAt"),
             AlongId = Shader.PropertyToID("_AfterfallMirrorAlong"), LightId = Shader.PropertyToID("_AfterfallMirrorLight");
@@ -42,7 +42,8 @@ namespace Afterfall.Presentation
         private readonly List<Near> _near = new List<Near>(256);
         private readonly Near[] _best = new Near[Most + 1];
         private readonly Vector4[] _at = new Vector4[Most], _along = new Vector4[Most], _light = new Vector4[Most];
-        private float _wait;
+        private Vector3 _origin;
+        private float _wait, _choose;
 
         internal WetMirrors(StreetField streets)
         {
@@ -56,12 +57,12 @@ namespace Afterfall.Presentation
 
         internal void Update(Vector3 eye, Camera view, float film, float dt)
         {
-            int level = QualitySettings.GetQualityLevel(), most = level <= 0 ? 0 : level == 1 ? 14 : level == 2 ? 30 : Most;
+            int level = QualitySettings.GetQualityLevel(), most = level <= 0 ? 0 : level == 1 ? 12 : level == 2 ? 24 : Most;
             if (film <= 0.002f || CityLights.Night <= 0f || most == 0 || !CityNight.Shown)
             {
                 if (Shown > 0) Clear();
                 Shown = 0;
-                _wait = 0f;
+                _wait = _choose = 0f;
                 return;
             }
             _wait -= dt;
@@ -70,6 +71,11 @@ namespace Afterfall.Presentation
                 _wait = Look;
                 Gather(eye);
             }
+            // At once when the world has moved under the camera (the basin's floating origin).
+            _choose -= dt;
+            if (_choose > 0f && _origin == Conversions.Origin) return;
+            _choose = Turn;
+            _origin = Conversions.Origin;
             Choose(eye.ToWorld(), view, most);
             if (Shown == 0)
             {

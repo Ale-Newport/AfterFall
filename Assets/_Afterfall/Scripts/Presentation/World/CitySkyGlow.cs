@@ -15,7 +15,7 @@ namespace Afterfall.Presentation
         private static readonly int GlowId = Shader.PropertyToID("_AfterfallSkyGlow"), LightId = Shader.PropertyToID("_AfterfallSkyGlowLight"), MoreId = Shader.PropertyToID("_AfterfallSkyGlowMore");
 
         /// <summary>How much brighter than the clear air beside it a cloud over the city is.</summary>
-        private const float Clouds = 1.35f;
+        private const float Clouds = 2f;
 
         private static Texture2D _picture;
 

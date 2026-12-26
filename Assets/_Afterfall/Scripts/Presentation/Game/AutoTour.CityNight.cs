@@ -109,42 +109,65 @@ namespace Afterfall.Presentation
             Line($"Brightness of {name}: mean {_bright:0.0}, darkest tenth {_darkest:0.0}, brightest tenth {Tenth(255, -1):0.0} of 100; the street {CityNight.Light:0.000}, around {CityNight.Around:0.00}, the eye {SkyRig.Adaptation:+0.00;-0.00} stops, sky {CityNight.Overhead:0.00}");
         }
 
-        /// <summary>The same picture with and without the light of the lamps in the streets, the sky and the wet.</summary>
-        private IEnumerator NightCost(GameController gc, string label)
+        /// <summary>
+        /// The cost of the light of the lamps in the streets, the sky and the wet: the same picture with and without it by turns, so that
+        /// the traffic and the rest of the machine weigh on both alike.
+        /// </summary>
+        private IEnumerator NightCost(string label)
         {
-            foreach (bool shown in new[] { false, true, false, true })
+            var wall = new[] { new List<float>(4096), new List<float>(4096) };
+            var gpu = new[] { new List<float>(4096), new List<float>(4096) };
+            var timing = new FrameTiming[1];
+            for (int turn = 0; turn < 12; turn++)
             {
-                CityNight.Shown = shown;
-                yield return Seconds(0.6f);
-                yield return MeasureFrames(label + (shown ? " with the light of the streets" : " without it"), 3f);
+                int side = turn & 1;
+                CityNight.Shown = side == 1;
+                yield return Seconds(0.4f);
+                float end = Time.realtimeSinceStartup + 0.8f;
+                while (Time.realtimeSinceStartup < end)
+                {
+                    yield return null;
+                    wall[side].Add(Time.unscaledDeltaTime * 1000f);
+                    FrameTimingManager.CaptureFrameTimings();
+                    if (FrameTimingManager.GetLatestTimings(1, timing) == 1 && timing[0].gpuFrameTime > 0) gpu[side].Add((float)timing[0].gpuFrameTime);
+                }
             }
+            CityNight.Shown = true;
+            float Median(List<float> values)
+            {
+                values.Sort();
+                return values.Count > 0 ? values[values.Count / 2] : 0f;
+            }
+            float without = Median(wall[0]), with = Median(wall[1]);
+            Line($"Light of the lamps at {label}: median frame {with:0.00} ms with it, {without:0.00} ms without, {with - without:+0.00;-0.00} ms; GPU {Median(gpu[1]):0.00} ms with it, {Median(gpu[0]):0.00} ms without ({wall[1].Count} and {wall[0].Count} frames)");
         }
 
         // Places in the streets around the junction: a dark gap between houses that opens on a lit street, and a flat over one.
         private static bool FindAlley(GameController gc, out NightView outwards, out NightView inwards)
         {
+            const float Out = 32f;
             StreetLightMap map = gc.CityNight.Streets.Map;
             float best = 0f, bx = 0f, bz = 0f, dx = 0f, dz = 0f;
-            for (float x = 1210f; x < 1510f; x += 3f)
-                for (float z = 6820f; z < 7120f; z += 3f)
+            for (float x = 1160f; x < 1560f; x += 3f)
+                for (float z = 6770f; z < 7170f; z += 3f)
                 {
                     if (map.Inside(x, z)) continue;
                     float dark = gc.CityNight.Streets.At(gc.Session.World.Layout.Ground(x, z).ToUnity().ToWorld());
-                    if (dark > 0.02f) continue;
+                    if (dark > 0.03f) continue;
                     for (int a = 0; a < 16; a++)
                     {
                         float ux = Mathf.Cos(a * Mathf.PI / 8f), uz = Mathf.Sin(a * Mathf.PI / 8f);
                         // Walls on both sides, and a way out ahead.
-                        if (map.Open(x, z, x - uz * 6f, z + ux * 6f, 0f) || map.Open(x, z, x + uz * 6f, z - ux * 6f, 0f) || !map.Open(x, z, x + ux * 26f, z + uz * 26f, 0f)) continue;
-                        float light = gc.CityNight.Streets.At(gc.Session.World.Layout.Ground(x + ux * 26f, z + uz * 26f).ToUnity().ToWorld()), worth = light / (0.01f + dark);
-                        if (light < 0.12f || worth <= best) continue;
+                        if (map.Open(x, z, x - uz * 7f, z + ux * 7f, 0f) || map.Open(x, z, x + uz * 7f, z - ux * 7f, 0f) || !map.Open(x, z, x + ux * Out, z + uz * Out, 0f)) continue;
+                        float light = gc.CityNight.Streets.At(gc.Session.World.Layout.Ground(x + ux * Out, z + uz * Out).ToUnity().ToWorld()), worth = light / (0.01f + dark);
+                        if (light < 0.1f || worth <= best) continue;
                         best = worth;
                         (bx, bz, dx, dz) = (x, z, ux, uz);
                     }
                 }
             Vec3 On(float along) => new Vec3(bx + dx * along, 0f, bz + dz * along);
-            outwards = new NightView("alley", On(0f), 1.7f, On(26f), 2.2f, 61f);
-            inwards = new NightView("alley_from_the_street", On(20f), 1.7f, On(0f), 1.6f, 61f);
+            outwards = new NightView("alley", On(0f), 1.7f, On(Out), 2.2f, 61f);
+            inwards = new NightView("alley_from_the_street", On(Out - 6f), 1.7f, On(0f), 1.6f, 61f);
             return best > 0f;
         }
 
@@ -180,7 +203,7 @@ namespace Afterfall.Presentation
         private IEnumerator NightStreetsScene(GameController gc)
         {
             WorldLayout layout = gc.Session.World.Layout;
-            _sceneEnd += P(600f);
+            _sceneEnd += P(700f);
             LogRendering();
             Film(gc, true);
             yield return Visit(gc, layout.Ground(1366, 6950).ToUnity(), "Northbridge");
@@ -227,7 +250,8 @@ namespace Afterfall.Presentation
                     RemoveZombies(gc);
                     yield return NightShot(gc, v.Name + "_" + sky, () => Aim(gc, v), 2f);
                     lit = Mathf.Max(lit, _bright);
-                    yield return NightCost(gc, $"the {v.Name}, {sky},");
+                    yield return NightCost($"the {v.Name}, {sky}");
+                    yield return MeasureFrames($"the {v.Name} by night, {sky}", 3f);
                 }
                 if (sky == "rain") Check(gc.CityNight.Mirrors.Shown > 0, $"{gc.CityNight.Mirrors.Shown} lights are mirrored by the wet street");
                 if (alley)
@@ -325,11 +349,11 @@ namespace Afterfall.Presentation
             Vec3 centre = NorthbridgeJunction.Centre, hill = centre;
             float best = float.MinValue;
             for (int i = 0; i < 72; i++)
-                for (float r = 1700f; r <= 3000f; r += 100f)
+                for (float r = 1000f; r <= 1700f; r += 100f)
                 {
                     float x = centre.X + Mathf.Sin(i * 5f * Mathf.Deg2Rad) * r, z = centre.Z + Mathf.Cos(i * 5f * Mathf.Deg2Rad) * r;
-                    if (x < 200f || z < 200f || x > layout.Size - 200f || z > layout.Size - 200f || basin.Biome(x, z).City > 0.05f) continue;
-                    float score = layout.MapHeightAt(x, z) - (r - 1700f) * 0.03f;
+                    if (x < 200f || z < 200f || x > layout.Size - 200f || z > layout.Size - 200f || basin.Biome(x, z).City > 0.2f) continue;
+                    float score = layout.MapHeightAt(x, z) - (r - 1000f) * 0.02f;
                     if (score <= best) continue;
                     best = score;
                     hill = new Vec3(x, 0f, z);
