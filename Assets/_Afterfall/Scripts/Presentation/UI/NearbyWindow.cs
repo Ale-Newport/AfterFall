@@ -306,7 +306,7 @@ namespace Afterfall.Presentation.UI
             int count = _behind.Count;
             _title.text = _picked?.Name ?? (_entries.Count == 0 ? "Nothing within reach" : "Pick a place");
             _hint.text = _entries.Count == 0 ? "Stand next to a cupboard, a crate or an open trunk."
-                : _picked != null && _picked.IsGround ? "What you put away lands here." : "";
+                : _picked != null && _picked.IsGround ? "Put things down here." : "";
             UiKit.Show(_takeAll, _picked != null && !unknown);
             UiKit.Show(_sort, _picked != null && !unknown);
             _sort.text = _sorted == Order.AsItLies ? "Sort: as it lies" : _sorted == Order.ByKind ? "Sort: by kind" : "Sort: by weight";

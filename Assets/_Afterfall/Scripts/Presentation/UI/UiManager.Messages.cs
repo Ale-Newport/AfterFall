@@ -137,7 +137,8 @@ namespace Afterfall.Presentation.UI
             }
             s.top = StyleKeyword.Auto;
             s.left = StyleKeyword.Auto;
-            s.right = screen.xMax - window.xMax + (lines > 0 ? 0f : 24f);
+            // Over a page of the main menu it stands between the buttons of the foot row, not on them.
+            s.right = screen.xMax - window.xMax + (lines > 0 ? 0f : _window != null ? 24f : window.width * 0.25f);
             s.bottom = lines > 0 ? foot : strip + 14f;
             // Right of the vitals, or of the hotbar where a low window leaves it standing.
             float from = Mathf.Max(window.xMin + (_hud != null && _hud.VitalsInRow ? vitals + 20f : 0f), _hud != null ? _hud.HotbarEnd + 14f : 0f);
