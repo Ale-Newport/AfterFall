@@ -36,6 +36,7 @@ namespace Afterfall.Presentation
         private Transform _flash;
         private Light _light;
         private float _flashLeft, _smokeAt;
+        private bool _onBarrel;
         private int _nextCase, _nextStreak, _busyCases, _busyStreaks;
         private Material _brass, _shell;
 
@@ -56,7 +57,11 @@ namespace Afterfall.Presentation
         {
             var glow = MaterialLibrary.Emissive(new Color(1f, 0.82f, 0.5f), new Color(1f, 0.62f, 0.22f) * 7f);
             _flash = Piece("Muzzle flash", FlashMesh(), glow).transform;
-            _light = _flash.gameObject.AddComponent<Light>();
+            // Before the barrel, so that it lights the way ahead more than the shooter's own shirt.
+            var glare = new GameObject("Glare");
+            glare.transform.SetParent(_flash, false);
+            glare.transform.localPosition = new Vector3(0f, 0f, 0.35f);
+            _light = glare.AddComponent<Light>();
             _light.type = LightType.Point;
             _light.range = 9f;
             _light.color = new Color(1f, 0.78f, 0.45f);
@@ -101,8 +106,10 @@ namespace Afterfall.Presentation
             _flash.gameObject.SetActive(true);
             _flash.SetPositionAndRotation(muzzle, Quaternion.LookRotation(ahead) * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f)));
             _flash.localScale = Vector3.one * (size * Random.Range(0.85f, 1.2f));
-            _light.intensity = 5f * size;
+            // By day the eye is not open for it.
+            _light.intensity = 5f * size * Mathf.Lerp(1f, 0.45f, _gc.Session.World.Clock.Daylight01);
             _flashLeft = FlashSeconds;
+            _onBarrel = (muzzle - _gc.Player.Rig.Muzzle).sqrMagnitude < 1e-4f;
             if (Time.time >= _smokeAt)
             {
                 _smokeAt = Time.time + SmokeEvery;
@@ -186,6 +193,12 @@ namespace Afterfall.Presentation
                 for (int i = 0; i < Cases; i++) MoveCase(ref _cases[i], dt);
         }
 
+        /// <summary>The kick throws the barrel up in the moment of the flash, which goes with it.</summary>
+        private void LateUpdate()
+        {
+            if (_flashLeft > 0f && _onBarrel) _flash.position = _gc.Player.Rig.Muzzle;
+        }
+
         private void MoveCase(ref Case c, float dt)
         {
             if (c.Left <= 0f) return;
@@ -234,25 +247,28 @@ namespace Afterfall.Presentation
         {
             if (_flashMesh != null) return _flashMesh;
             var b = new MeshBuilder();
-            Spike(b, Vector3.zero, Vector3.forward, 0.34f, 0.05f);
+            Spike(b, Vector3.forward * -0.07f, Vector3.forward, 0.41f, 0.05f);
             for (int i = 0; i < 5; i++)
             {
                 float a = i * Mathf.PI * 2f / 5f;
                 var side = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
-                Spike(b, Vector3.zero, (side + Vector3.forward * (i % 2 == 0 ? 0.9f : 0.4f)).normalized, i % 2 == 0 ? 0.17f : 0.12f, 0.028f);
+                Spike(b, Vector3.forward * -0.02f, (side + Vector3.forward * (i % 2 == 0 ? 0.9f : 0.4f)).normalized, i % 2 == 0 ? 0.17f : 0.12f, 0.028f);
             }
             return _flashMesh = b.Build("Muzzle flash");
         }
 
+        /// <summary>One tongue: blunt where it leaves the barrel (it starts inside, so no gap shows), widest at a third of its length.</summary>
         private static void Spike(MeshBuilder b, Vector3 at, Vector3 along, float length, float width)
         {
-            Vector3 u = Vector3.Cross(along, Mathf.Abs(along.y) < 0.9f ? Vector3.up : Vector3.right).normalized * width, v = Vector3.Cross(along, u).normalized * width;
-            Vector3 tip = at + along * length, belly = at + along * (length * 0.3f), inside = belly;
-            Vector3[] ring = { belly + u, belly + v, belly - u, belly - v };
+            const float bore = 0.011f;
+            Vector3 u = Vector3.Cross(along, Mathf.Abs(along.y) < 0.9f ? Vector3.up : Vector3.right).normalized, v = Vector3.Cross(along, u).normalized;
+            Vector3 tip = at + along * length, belly = at + along * (length * 0.3f);
+            Vector3[] ring = { u, v, -u, -v };
             for (int i = 0; i < 4; i++)
             {
-                b.Face(inside, tip, ring[i], ring[(i + 1) % 4]);
-                b.Face(inside, at, ring[i], ring[(i + 1) % 4]);
+                Vector3 p = ring[i], q = ring[(i + 1) % 4];
+                b.Face(belly, tip, belly + p * width, belly + q * width);
+                b.Face(belly, at + p * bore, at + q * bore, belly + q * width, belly + p * width);
             }
         }
 
