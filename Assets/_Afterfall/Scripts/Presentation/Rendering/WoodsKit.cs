@@ -214,7 +214,15 @@ namespace Afterfall.Presentation
             return m;
         }
 
-        private static Mesh Upload(Grown g)
+        /// <summary>A mesh of leaves alone, for the shared crown material.</summary>
+        internal static Mesh Upload(string name, TreeModel t)
+        {
+            Grown g = Pack(name, t);
+            g.Wood = 0;
+            return Upload(g, 1);
+        }
+
+        private static Mesh Upload(Grown g, int parts = 2)
         {
             var mesh = new Mesh { name = g.Name };
             mesh.SetVertexBufferParams(g.Vertices.Length, Shape);
@@ -224,9 +232,9 @@ namespace Afterfall.Presentation
             // Room for the wind.
             var bounds = new Bounds(new Vector3(0f, g.Height * 0.5f, 0f), new Vector3(g.Radius * 2f + 0.6f, g.Height + 0.6f, g.Radius * 2f + 0.6f));
             const MeshUpdateFlags plain = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices;
-            mesh.subMeshCount = 2;
-            mesh.SetSubMesh(0, new SubMeshDescriptor(0, g.Wood) { bounds = bounds, vertexCount = g.Vertices.Length }, plain);
-            mesh.SetSubMesh(1, new SubMeshDescriptor(g.Wood, g.Indices.Length - g.Wood) { bounds = bounds, vertexCount = g.Vertices.Length }, plain);
+            mesh.subMeshCount = parts;
+            if (parts > 1) mesh.SetSubMesh(0, new SubMeshDescriptor(0, g.Wood) { bounds = bounds, vertexCount = g.Vertices.Length }, plain);
+            mesh.SetSubMesh(parts - 1, new SubMeshDescriptor(g.Wood, g.Indices.Length - g.Wood) { bounds = bounds, vertexCount = g.Vertices.Length }, plain);
             mesh.bounds = bounds;
             mesh.UploadMeshData(true);
             return mesh;

@@ -32,6 +32,7 @@ namespace Afterfall.Presentation
             int variant = ghost != null ? 0 : VariantAt(root.position.ToWorld());
             StructurePart[] parts = MeshFactory.StructureModel("structure:" + def.Id, ghost != null, variant, k => Model(k, def, color));
             Instantiate(root, parts, ghost);
+            if (ghost == null) CropVisuals.Build(root, def);
             if (col) Colliders(root, def);
 
             // Every structure gets a trigger hitbox so it can be aimed at even without solid colliders.
@@ -136,7 +137,6 @@ namespace Afterfall.Presentation
                     k.Group("Soil", Vector3.zero);
                     PlanterSoil(k, sx, sz, sy - 0.05f);
                     k.EndGroup();
-                    if (k.Detail) CropForms(k, sx, new Vector3(0f, sy - 0.01f, 0f));
                     break;
                 case "spring_trap":
                     SpringTrap(k, sx, sz);
@@ -150,13 +150,11 @@ namespace Afterfall.Presentation
                     k.Group("Soil", Vector3.zero);
                     PlanterSoil(k, sx, sz, soil);
                     k.EndGroup();
-                    if (k.Detail) CropForms(k, sx, new Vector3(0f, soil + 0.04f, 0f));
                     break;
                 case "field":
                     k.Group("Soil", Vector3.zero);
                     FieldSoil(k, sx, sz, 0.05f);
                     k.EndGroup();
-                    if (k.Detail) CropForms(k, sx, new Vector3(0f, 0.08f, 0f));
                     break;
                 case "furnace":
                     Furnace(k, sx, sy, sz);

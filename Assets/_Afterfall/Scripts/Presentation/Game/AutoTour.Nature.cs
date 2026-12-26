@@ -26,6 +26,7 @@ namespace Afterfall.Presentation
             _scenes["nature"] = gc => WithoutInterface(gc, NatureScene(gc));
             _scenes["nature_work"] = NatureWork;
             _scenes["nature_drive"] = NatureDrive;
+            _scenes["nature_crops"] = gc => WithoutInterface(gc, NatureCrops(gc));
         }
 
         private struct Grown

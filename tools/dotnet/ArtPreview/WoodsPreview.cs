@@ -19,6 +19,7 @@ internal static class WoodsPreview
         if (Wanted("trees")) Trees(outDir, leaves, bark);
         if (Wanted("forest")) Forest(outDir, leaves, bark);
         if (Wanted("shrubs")) Shrubs(outDir, leaves, bark);
+        if (Wanted("crops")) Crops(outDir, leaves, bark);
         if (Wanted("standins")) StandIns(outDir, leaves, bark);
         return 0;
     }
@@ -119,6 +120,19 @@ internal static class WoodsPreview
                 for (int k = 0; k < 5; k++) picture.Add(TreeForge.CutStump((TreeKind)k, 0), new Vector3(-3f + k * 1.1f, 0f, -5.4f), k, 1f);
             Png.Write(Path.Combine(outDir, $"shrubs_{level}.png"), 1600, 900, picture.Render(new Vector3(0f, 3.2f, -9f), new Vector3(0f, 0.6f, 3f), 55f));
         }
+    }
+
+    private static void Crops(string outDir, byte[][] leaves, BarkSheet bark)
+    {
+        var picture = new WoodsPicture(1600, 900, leaves, bark);
+        for (int k = 0; k < 5; k++)
+        {
+            TreeModel plot = TreeForge.Grow((CropKind)k, 2.2f, 1.3f);
+            Console.WriteLine($"{(CropKind)k}: {plot.Crown.Triangles.Count / 3} triangles, {plot.Height:0.00} m, {plot.Radius:0.00} m");
+            picture.Add(plot, new Vector3((k % 3 - 1f) * 2.7f + k / 3 * 1.3f, 0f, k / 3 * 2.2f), 0f, 1f);
+            picture.Add(TreeForge.Grow((CropKind)k, 0.5f, 0.5f), new Vector3((k - 2f) * 0.8f, 0f, -1.4f), 0f, 1f);
+        }
+        Png.Write(Path.Combine(outDir, "crops.png"), 1600, 900, picture.Render(new Vector3(0f, 1.7f, -4.2f), new Vector3(0f, 0.3f, 0.4f), 50f));
     }
 
     private static void Forest(string outDir, byte[][] leaves, BarkSheet bark)

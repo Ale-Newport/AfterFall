@@ -371,8 +371,7 @@ namespace Afterfall.Presentation
         // ------------------------------------------------------------ clay pot planter
 
         /// <summary>
-        /// A terracotta pot with a rolled rim on a saucer, its earth the "Soil" part, and every crop form a plot can grow,
-        /// shrunk to fit one pot (<see cref="CropForms"/>).
+        /// A terracotta pot with a rolled rim on a saucer, its earth the "Soil" part.
         /// </summary>
         public static void PotPlanter(StructureKit k, float sx, float sy, float sz)
         {
@@ -389,13 +388,6 @@ namespace Afterfall.Presentation
             k.Group("Soil", Vector3.zero);
             k.Disc(S.Soil, new Vector3(0f, soil, 0f), Vector3.up, r * 0.86f, 24, T(1f));
             k.EndGroup();
-            if (!k.Detail) return;
-            // The crop forms, laid out for a 0.5 m plot and squeezed into the pot's mouth.
-            var origin = new Vector3(0f, soil + 0.01f, 0f);
-            Matrix4x4 saved = k.Matrix;
-            k.Matrix = saved * Matrix4x4.TRS(origin, Quaternion.identity, new Vector3(0.85f, 1.1f, 0.62f)) * Matrix4x4.Translate(-origin);
-            CropForms(k, 0.5f, origin);
-            k.Matrix = saved;
         }
 
         // ------------------------------------------------------------ folding barricade

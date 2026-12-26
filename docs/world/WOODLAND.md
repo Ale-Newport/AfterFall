@@ -25,6 +25,8 @@ A save from before there was any woodland gets clearings round everything its su
 
 A felled tree tips over away from whoever cut it, lies for a moment and fades. Its stump is the foot of the same trunk.
 
+Berry bushes are the generator's nodes with one of these models. Crops (`TreeForge.Crops`, `CropVisuals`) are whole plots in one mesh with the same leaves: a leafy plant, grain, maize, a vine with fruit and flowers, of which a plot shows the one its seed says.
+
 ## Bodies
 
 Within 70 m of the survivor trees, trunks and boulders have colliders from a pool (`Woods.Trunks.cs`); farther off nothing could notice. The NavMesh leaves out what stands within 140 m of the middle of its window. Building is refused where a tree stands, also from the strategic view, and what a survivor builds clears the bushes under it.

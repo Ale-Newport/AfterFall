@@ -56,6 +56,30 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
+        public void CropsOfEveryFormFillAPlotOfAnySizeAndStandOnIt()
+        {
+            foreach (CropKind kind in (CropKind[])System.Enum.GetValues(typeof(CropKind)))
+                foreach (var (width, depth) in new[] { (2.1f, 1.2f), (1.9f, 1.1f), (1.4f, 0.65f), (0.5f, 0.5f) })
+                {
+                    string what = $"{kind} on {width} x {depth}";
+                    TreeModel ripe = TreeForge.Grow(kind, width, depth), low = TreeForge.Grow(kind, width, depth, 1.6f);
+                    Whole(ripe.Crown, what);
+                    Assert.Less(ripe.Crown.Triangles.Count / 3, 6000, what);
+                    Assert.AreEqual(ripe.Height / 1.6f, low.Height, 1e-3f, what + ", squashed for the view that stretches it");
+                    float left = 0f, right = 0f;
+                    for (int i = 0; i < ripe.Crown.Points.Count; i++)
+                    {
+                        Assert.That(ripe.Crown.Points[i].Y, Is.GreaterThan(-0.12f), what);
+                        Assert.That(Mathf.Abs(ripe.Crown.Points[i].X) - width * 0.5f, Is.LessThan(0.55f), what);
+                        Assert.That(Mathf.Abs(ripe.Crown.Points[i].Z) - depth * 0.5f, Is.LessThan(0.6f), what);
+                        left = Mathf.Min(left, ripe.Crown.Points[i].X);
+                        right = Mathf.Max(right, ripe.Crown.Points[i].X);
+                    }
+                    Assert.Greater(right - left, width * 0.3f, what);
+                }
+        }
+
+        [Test]
         public void EveryModelHasItsMeshes()
         {
             for (int model = 0; model < WoodsKit.Models; model++)
