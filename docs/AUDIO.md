@@ -107,4 +107,4 @@ writes a WAV of every sound and `audio.txt` with what was measured: peak, DC off
 
 These ranges are typical values written down by hand for each kind of sound. They are not measurements of recordings, and a sound inside its range can still sound wrong. Only ears decide that.
 
-The tour scene `sound` (`tools/run-unity-checks.sh scene sound`) drives each case in the built game and checks which voices play, on which bus and with which caption.
+The tour scene `sound` (`tools/run-unity-checks.sh scene sound`) drives each case in the built game and checks which voices play, on which bus and with which caption. On a machine that takes no sound (macOS stops it while the screen is locked) the scene says so and judges nothing.

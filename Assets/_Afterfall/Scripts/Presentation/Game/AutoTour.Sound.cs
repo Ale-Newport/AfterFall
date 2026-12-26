@@ -28,7 +28,31 @@ namespace Afterfall.Presentation
 
         private static readonly Vector3 SoundWay = new Vector3(293.3f, 0f, 285.6f).normalized;
 
-        partial void RegisterSoundScenes() => _scenes["sound"] = SoundScene;
+        partial void RegisterSoundScenes()
+        {
+            _scenes["sound"] = SoundScene;
+            _scenes["sound_car"] = SoundCarScene;
+        }
+
+        /// <summary>The part at the wheel alone: tyre marks, smoke and dust can be judged where the machine takes no sound.</summary>
+        private IEnumerator SoundCarScene(GameController gc)
+        {
+            if (!gc.Session.World.Settings.HasNorthbridge()) yield break;
+            SteadyBody(gc);
+            RemoveZombies(gc);
+            SkipTo(gc, 11.0);
+            gc.Session.Weather.Hold(WeatherKind.Clear);
+            try
+            {
+                yield return SoundCar(gc);
+            }
+            finally
+            {
+                gc.ScriptedDriving = null;
+                Film(gc, false);
+                if (gc.Player.Vehicle != null) gc.ExitVehicle(true);
+            }
+        }
 
         /// <summary>Everything that sounded since it was last emptied: the loudest each clip was, on which bus.</summary>
         private readonly Dictionary<string, (SoundBus Bus, float Loud)> _heard = new Dictionary<string, (SoundBus, float)>(StringComparer.Ordinal);

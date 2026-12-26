@@ -167,6 +167,7 @@ open -W -n Builds/macOS/AFTERFALL.app --args -afterfall-tour "$PWD/Logs/tour" -s
 | `blackout`, `events`, `fallensky`, `evacuation` | one street and one tap before and after the mains; every city event; smoke over fallen towns by day and night; the post, the list and the last bus. `evacuation` ends the run, so it comes last |
 | `driving` | a country road through the gears, braking, the verge, the handbrake; bodies at three speeds and a crowd; a damaged car; a wet street and a car alarm |
 | `sound` | which voices play, on which bus and with which caption, case by case; it writes what it heard and cannot judge how it sounds |
+| `sound_car` | the part of `sound` at the wheel alone: rubber, tyre smoke, dust and what the dust costs the GPU |
 | `atmosphere`, `atmosphere_draws` | air, mist, beams, ground, surf and mirrors by hour and weather; the draws of the avenue with and without them |
 | `fire` (all of it), `fire_flames`, `fire_smoke`, `fire_blast`, `fire_more`, `fire_rooms`, `fire_devices` | every kind of fire lit and dying by day and night, a smoke bomb from outside, inside and walking out, blasts at held moments, extinguisher and lightning, each indoors too; at the end of each part nothing may be left in the air |
 | `nature`, `nature_drive`, `nature_work`, `nature_crops` | the forest at four hours, every tree and its bark, slopes, a summit, farmland, Low to High and a flight at 80 km/h; a car on a forest road; felling; crops and berries |
