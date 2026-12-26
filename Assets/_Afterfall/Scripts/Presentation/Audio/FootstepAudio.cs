@@ -103,7 +103,7 @@ namespace Afterfall.Presentation
             float volume = FootstepRules.Volume(p.IsCrouching, p.IsSprinting, p.IsWalking, load);
             _audio.PlayAt(FootstepRules.Clip(g, _take), foot, volume, 0.06f);
             if (!_place.Indoors && _place.Wet > 0.3f && FootstepRules.SplashesWhenWet(g)) _audio.PlayAt("step_wet", foot, volume * 0.6f * _place.Wet, 0.06f);
-            if (_place.GlassAt(foot.ToSim())) _audio.PlayAt("step_glass", foot, volume, 0.08f);
+            if (!_place.Indoors && _place.GlassAt(foot.ToSim())) _audio.PlayAt("step_glass", foot, volume, 0.08f);
             if (Random.value < FootstepRules.GearChance(load)) _audio.PlayAt("gear", foot + Vector3.up, 0.5f * volume, 0.08f);
             Steps++;
             Last = g;

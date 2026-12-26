@@ -246,12 +246,13 @@ namespace Afterfall.Presentation
             StreetDecor decor = _gc.Session.StreetDecor;
             // What lies there is what the street shows, which may be behind the clock.
             double shown = _gc.Chunks != null ? _gc.Chunks.TracedAt(key) : now;
-            // Working out a chunk's traces takes some milliseconds; it reads only what never changes.
+            StreetWindows windows = StreetWindows.In(_gc.Session.World, chunk);
+            // Working out a chunk's traces takes some milliseconds; it reads only what never changes, and copies of the rest.
             _lookForGlass = Task.Run(() =>
             {
                 var found = new List<Vec3>();
                 foreach (DecorPiece p in decor.For(chunk, shown))
-                    if (p.Kind == DecorKind.BrokenGlass) found.Add(p.At);
+                    if (CityMesher.GlassLies(chunk, p, windows)) found.Add(p.At);
                 return found;
             });
         }

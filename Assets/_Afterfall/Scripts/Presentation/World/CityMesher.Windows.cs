@@ -110,6 +110,14 @@ namespace Afterfall.Presentation
         private static readonly WindowState NailedUp = new WindowState { PlankHealth = PlankRules.MaxPlanks * PlankRules.PlankHealth };
         private static readonly WindowState KnockedOut = new WindowState { Broken = true };
 
+        /// <summary>Whether the glass of a window the fall broke is seen lying on the pavement: none does before a shutter or a house of the survivor's.</summary>
+        internal static bool GlassLies(ChunkContent c, DecorPiece piece, StreetWindows windows)
+        {
+            if (piece.Kind != DecorKind.BrokenGlass) return false;
+            PropPlacement b = c.Blocks[piece.Block];
+            return windows.Shattered(BuildingPlans.CityBlockPlanId(b), piece) && !Shopfront.ShutterDown(BuildingPlans.FrontOf(b), Frontage.Style(b), piece.Along);
+        }
+
         // A window the fall got to: painted until somebody comes near enough for the building to stand, and the glass of a broken one
         // on the pavement whether it stands or not. kit.Matrix is at the foot of the wall, in the middle of the bay.
         private static void FallenWindow(Kit kit, Kit.Cell cell, ChunkContent c, DecorPiece piece, HashSet<string> exclude, StreetWindows windows)
