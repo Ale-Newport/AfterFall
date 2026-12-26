@@ -186,8 +186,9 @@ namespace Afterfall.Presentation.UI
         {
             BuildingDefinition def = _gc.Build.Current;
             ItemCatalog items = _gc.Session.Content.Items;
-            _placeTitle.text = def.Name;
-            _placeKeys.text = _gc.Input.Hint(_gc.Input.UsingPad ? "[LMB] place · [R] rotate · [RMB] cancel" : "[LMB] place · [R] / wheel rotate · [RMB] cancel · [B] change");
+            _placeTitle.text = _gc.Build.Doing;
+            _placeKeys.text = _gc.Input.Hint(_gc.Input.UsingPad ? "[LMB] place · [R] rotate · [RMB] cancel" : "[LMB] place · [R] / wheel rotate · [RMB] cancel" + (_gc.Build.FromItem ? "" : " · [B] change"));
+            UiKit.Show(_placeCost, !_gc.Build.FromItem);
             if (def.Id != _costShown)
             {
                 // One chip per material, built when the blueprint changes and updated every frame.

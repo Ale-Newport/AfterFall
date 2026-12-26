@@ -40,10 +40,16 @@ namespace Afterfall.Presentation
             _invalidMat = MaterialLibrary.Ghost(StructureVisuals.GhostInvalid);
         }
 
+        /// <summary>What is being placed, in words, for the panel that stands on the screen as long as it lasts.</summary>
+        public string Doing { get; private set; } = "";
+
+        /// <summary>Whether something from the backpack is being set down, not a building planned.</summary>
+        public bool FromItem => _itemSlot >= 0;
+
         public void Begin(BuildingDefinition def)
         {
             CreateGhost(def);
-            _gc.Toast($"Placing {def.Name}: [LMB] place · [R] rotate · [RMB] cancel", Severity.Info);
+            Doing = "Placing " + def.Name;
         }
 
         private void CreateGhost(BuildingDefinition def)
@@ -64,7 +70,7 @@ namespace Afterfall.Presentation
             _itemSlot = slot;
             _itemId = itemId;
             GhostItemModel();
-            _gc.Toast($"{verb} the {Names.Common(_gc.Session.Content.Items.NameOf(itemId))}: [LMB] place · [R] rotate · [RMB] cancel", Severity.Info);
+            Doing = $"{verb} the {Names.Common(_gc.Session.Content.Items.NameOf(itemId))}";
         }
 
         /// <summary>
