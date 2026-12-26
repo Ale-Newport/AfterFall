@@ -8,7 +8,7 @@
 #include "AfterfallMains.hlsl"
 
 TEXTURE2D(_AfterfallStreetMap);  // square roots of the light of street lamps, evening shops, day shops and those open all night
-TEXTURE2D(_AfterfallStreetFrom); // the side it comes from (x, z) and the height of the street
+TEXTURE2D(_AfterfallStreetFrom); // the side it comes from (x, z), the height of the street, and how much of the sky an alley shows (w)
 TEXTURE2D(_AfterfallStreetHue);  // the colour of what shops and signs throw there
 float4 _AfterfallStreetArea;     // xy: the world point of the map's corner, z: 1 / its metres, w: how much of it shows, 0 while there is none
 float4 _AfterfallStreetBurning;  // how brightly each kind burns now, all zero by day
@@ -61,9 +61,11 @@ half3 AfterfallBlazeLight(float3 positionWS, half3 faceWS, half3 normalWS)
     return (half3)_AfterfallBlazeColour.rgb * sum;
 }
 
-// What a surface gets of the street's light. faceWS: the surface's own normal, normalWS: with its relief.
-half3 AfterfallStreetLight(float3 positionWS, half3 faceWS, half3 normalWS)
+// What a surface gets of the street's light. faceWS: the surface's own normal, normalWS: with its relief. sky: how much of the
+// night sky's light reaches it, less between the walls of an alley.
+half3 AfterfallStreetLight(float3 positionWS, half3 faceWS, half3 normalWS, out half sky)
 {
+    sky = 1.0h;
     half3 fire = half3(0.0h, 0.0h, 0.0h);
     UNITY_BRANCH
     if (_AfterfallBlazeCount > 0.0) fire = AfterfallBlazeLight(positionWS, faceWS, normalWS);
@@ -74,15 +76,30 @@ half3 AfterfallStreetLight(float3 positionWS, half3 faceWS, half3 normalWS)
     float2 uv = (world - _AfterfallStreetArea.xy) * _AfterfallStreetArea.z;
     UNITY_BRANCH
     if (any(uv <= 0.0) || any(uv >= 1.0)) return fire;
+    float4 from = SAMPLE_TEXTURE2D_LOD(_AfterfallStreetFrom, sampler_LinearClamp, uv, 0);
+    float height = positionWS.y - from.z;
+    sky = lerp(1.0h, (half)lerp(from.w, 1.0, saturate((height - 2.0) * 0.07)), AfterfallStreetEdge(uv) * (half)(_AfterfallStreetArea.w * saturate(_AfterfallStreetBurning.x)));
     half4 light = AfterfallStreetAt(world);
     UNITY_BRANCH
     if (light.a < 0.0005h) return fire;
-    float3 from = SAMPLE_TEXTURE2D_LOD(_AfterfallStreetFrom, sampler_LinearClamp, uv, 0).xyz;
     // Lamps hang at six metres and look down: above them it dies away along the wall.
-    float height = positionWS.y - from.z;
     half up = (half)(height < 4.0 ? 1.0 : exp(-(height - 4.0) * (height - 4.0) * 0.012));
     half side = 0.52h + 0.34h * normalWS.y + 0.52h * dot((half2)from.xy, normalWS.xz);
     return fire + light.rgb * (max(side, 0.1h) * up * AfterfallMains(positionWS));
+}
+
+half3 AfterfallStreetLight(float3 positionWS, half3 faceWS, half3 normalWS)
+{
+    half sky;
+    return AfterfallStreetLight(positionWS, faceWS, normalWS, sky);
+}
+
+// The soft light on a surface out of doors: that of the sky, and that of the street.
+half3 AfterfallStreetAmbient(half3 around, float3 positionWS, half3 faceWS, half3 normalWS)
+{
+    half sky;
+    half3 light = AfterfallStreetLight(positionWS, faceWS, normalWS, sky);
+    return around * sky + light;
 }
 
 // The same light on the foot of a front too far off for the map. up: metres up the wall.

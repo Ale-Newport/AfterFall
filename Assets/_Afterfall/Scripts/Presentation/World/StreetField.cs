@@ -180,6 +180,7 @@ namespace Afterfall.Presentation
                     job.From[i * 4] = Mathf.FloatToHalf(from[i * 3]);
                     job.From[i * 4 + 1] = Mathf.FloatToHalf(from[i * 3 + 1]);
                     job.From[i * 4 + 2] = Mathf.FloatToHalf(from[i * 3 + 2]);
+                    job.From[i * 4 + 3] = Mathf.FloatToHalf(job.Map.Sky[i]);
                 }
                 return true;
             });

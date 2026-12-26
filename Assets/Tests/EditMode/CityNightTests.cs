@@ -60,6 +60,20 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void AnAlleyHasLessOfTheNightSkyThanAStreet_AndTheOpenAllOfIt()
+        {
+            // Two rows with a street of 16 m between them, and a gap of 6 m through the upper one.
+            StreetLightMap map = Map(new List<StreetSource>(), House(500f, 480f, 80f, 12f), House(457f, 520f, 40f, 12f), House(543f, 520f, 40f, 12f));
+            float alley = map.SkyAt(500f, 520f), street = map.SkyAt(540f, 500f);
+            Assert.That(street, Is.GreaterThan(0.85f), "the middle of the street");
+            Assert.That(alley, Is.InRange(0.3f, street * 0.75f), "the alley");
+            Assert.That(map.SkyAt(501f, 509f), Is.InRange(alley, 1f), "its mouth");
+            Assert.That(map.SkyAt(500f, 600f), Is.EqualTo(1f), "a field");
+            Assert.That(map.SkyAt(543f, 520f), Is.EqualTo(1f), "the middle of a house keeps its own light");
+            Assert.That(map.SkyAt(-50f, 0f), Is.EqualTo(1f), "off the map");
+        }
+
+        [Test]
         public void AShopLightsThePavementBeforeItAndGoesOutWithItsHours()
         {
             var shop = new StreetSource { X = 500f, Z = 500f, Ground = 5f, Strength = 0.6f, Reach = 18f, TowardsX = 0f, TowardsZ = 1f, Hours = LampHours.Evening };

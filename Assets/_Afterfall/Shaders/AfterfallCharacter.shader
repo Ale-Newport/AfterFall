@@ -86,7 +86,7 @@ Shader "Afterfall/Character"
                 InputData inputData;
                 InitializeInputData(input, surfaceData.normalTS, inputData);
                 InitializeBakedGIData(input, inputData);
-                inputData.bakedGI += AfterfallStreetLight(input.positionWS, half3(0.0h, 1.0h, 0.0h), inputData.normalWS);
+                inputData.bakedGI = AfterfallStreetAmbient(inputData.bakedGI, input.positionWS, half3(0.0h, 1.0h, 0.0h), inputData.normalWS);
                 // From a little above: soles and whoever lies on the floor belong to the storey they are on.
                 AfterfallRoomAmbientAt(input.positionWS + float3(0.0, 0.12, 0.0), input.positionWS, inputData.normalWS, inputData.bakedGI, surfaceData.occlusion);
 

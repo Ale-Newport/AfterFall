@@ -66,6 +66,9 @@ namespace Afterfall.Domain.World
         /// <summary>For every four cells: the side the light comes from (x, z, length 0 to 1) and the height of the street.</summary>
         public readonly float[] From = new float[Coarse * Coarse * 3];
 
+        /// <summary>For every four cells how much of the night sky lights it: 1 in a street of common width and in the open, less in an alley.</summary>
+        public readonly float[] Sky = new float[Coarse * Coarse];
+
         /// <summary>For every four cells the colour of what shops and signs throw there (linear, its strongest part a full byte); the fourth byte is not used.</summary>
         public readonly byte[] Hue = new byte[Coarse * Coarse * 4];
 
@@ -88,6 +91,13 @@ namespace Afterfall.Domain.World
             if (i < 0 || j < 0 || i >= Size || j >= Size) return 0f;
             int at = (j * Size + i) * 4;
             return Value(Light[at]) * night + Value(Light[at + 1]) * evening + Value(Light[at + 2]) * shops + Value(Light[at + 3]) * allNight;
+        }
+
+        /// <summary>How much of the night sky lights a place (<see cref="Sky"/>). 1 outside the map.</summary>
+        public float SkyAt(float x, float z)
+        {
+            int i = (int)Math.Floor((x - CornerX) / (Cell * 2f)), j = (int)Math.Floor((z - CornerZ) / (Cell * 2f));
+            return i < 0 || j < 0 || i >= Coarse || j >= Coarse ? 1f : Sky[j * Coarse + i];
         }
 
         public bool Inside(float x, float z)
@@ -125,7 +135,7 @@ namespace Afterfall.Domain.World
         private const int Size = StreetLightMap.Size, Coarse = StreetLightMap.Coarse;
         private const float Cell = StreetLightMap.Cell;
 
-        private readonly float[] _sum = new float[Size * Size * 4], _across = new float[Size * Size * 4], _bounced = new float[Size * Size * 4], _way = new float[Coarse * Coarse * 4], _hue = new float[Coarse * Coarse * 3];
+        private readonly float[] _sum = new float[Size * Size * 4], _across = new float[Size * Size * 4], _bounced = new float[Size * Size * 4], _way = new float[Coarse * Coarse * 4], _hue = new float[Coarse * Coarse * 3], _sky = new float[Coarse * Coarse];
 
         public void Build(StreetLightMap map, float cornerX, float cornerZ, List<StreetSource> lamps, List<Footprint> buildings)
         {
@@ -298,6 +308,50 @@ namespace Afterfall.Domain.World
             }
             Level(map.From);
             Tint(map.Hue);
+            Look(map);
+        }
+
+        // What the houses around leave of the sky, over fronts some storeys high.
+        private void Look(StreetLightMap map)
+        {
+            const float High = 14f, Street = 0.45f, Least = 0.3f;
+            for (int j = 0; j < Coarse; j++)
+                for (int i = 0; i < Coarse; i++)
+                {
+                    // From an open cell of the four; none in the middle of a building.
+                    int x = i * 2, z = j * 2, open = 0;
+                    while (open < 4 && map.Solid[(z + (open >> 1)) * Size + x + (open & 1)] != 0) open++;
+                    if (open == 4)
+                    {
+                        _sky[j * Coarse + i] = -1f;
+                        continue;
+                    }
+                    x += open & 1;
+                    z += open >> 1;
+                    float sky = 0f;
+                    for (int way = 0; way < 8; way++)
+                    {
+                        int dx = way == 0 || way == 1 || way == 7 ? 1 : way >= 3 && way <= 5 ? -1 : 0, dz = way >= 1 && way <= 3 ? 1 : way >= 5 ? -1 : 0, n = 1, most = (way & 1) == 0 ? 16 : 11;
+                        while (n < most && (uint)(x + dx * n) < Size && (uint)(z + dz * n) < Size && map.Solid[(z + dz * n) * Size + x + dx * n] == 0) n++;
+                        float d = (n - 0.5f) * Cell * ((way & 1) == 0 ? 1f : 1.414f);
+                        sky += n >= most ? 1f : d * d / (d * d + High * High);
+                    }
+                    _sky[j * Coarse + i] = Math.Max(Least, Math.Min(1f, sky / (8f * Street)));
+                }
+            for (int j = 0; j < Coarse; j++)
+                for (int i = 0; i < Coarse; i++)
+                {
+                    float sum = 0f, cells = 0f;
+                    for (int z = Math.Max(0, j - 1); z <= Math.Min(Coarse - 1, j + 1); z++)
+                        for (int x = Math.Max(0, i - 1); x <= Math.Min(Coarse - 1, i + 1); x++)
+                        {
+                            float sky = _sky[z * Coarse + x];
+                            if (sky < 0f) continue;
+                            sum += sky;
+                            cells++;
+                        }
+                    map.Sky[j * Coarse + i] = cells > 0f ? sum / cells : 1f;
+                }
         }
 
         // The mean colour over some metres, as wide as the light is thrown back, so that no cell of it shows.

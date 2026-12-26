@@ -216,7 +216,7 @@ Shader "Afterfall/Surface"
             #endif
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
                 half3 face = normalize(input.normalWS);
-                inputData.bakedGI = SampleSH(inputData.normalWS) + AfterfallStreetLight(input.positionWS, face, inputData.normalWS);
+                inputData.bakedGI = AfterfallStreetAmbient(SampleSH(inputData.normalWS), input.positionWS, face, inputData.normalWS);
                 if (_ObjectSpace > 2.5 && _ObjectSpace < 6.5) inputData.bakedGI += AfterfallFarStreetLight(input.positionWS, input.mapPos.y, (half)input.mapPos.z);
                 AfterfallRoomAmbient(input.positionWS, face, inputData.normalWS, inputData.bakedGI, surfaceData.occlusion);
                 AfterfallPolished(input.positionWS, inputData.normalWS, surfaceData.albedo, surfaceData.metallic, surfaceData.smoothness, surfaceData.emission, surfaceData.occlusion);
