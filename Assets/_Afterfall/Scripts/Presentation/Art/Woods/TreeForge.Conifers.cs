@@ -17,9 +17,9 @@ namespace Afterfall.Presentation.Art
         {
             switch (v)
             {
-                case 0: return new SpruceForm { Height = 15.5f, Low = 1.7f, Reach = 2.55f, Fill = 1f, Droop = 0.5f, Lean = 0.05f, Tone = new Vector3(0.056f, 0.088f, 0.042f) };
-                case 1: return new SpruceForm { Height = 18f, Low = 4.6f, Reach = 2.2f, Fill = 0.86f, Droop = 0.62f, Lean = -0.12f, Tone = new Vector3(0.062f, 0.088f, 0.036f) }; // from the depth of the forest
-                case 2: return new SpruceForm { Height = 12f, Low = 0.75f, Reach = 2.45f, Fill = 1f, Droop = 0.38f, Lean = 0.04f, Tone = new Vector3(0.05f, 0.088f, 0.05f) }; // grown in the open
+                case 0: return new SpruceForm { Height = 15.5f, Low = 3.1f, Reach = 2.55f, Fill = 1f, Droop = 0.5f, Lean = 0.05f, Tone = new Vector3(0.056f, 0.088f, 0.042f) };
+                case 1: return new SpruceForm { Height = 18f, Low = 5.6f, Reach = 2.2f, Fill = 0.86f, Droop = 0.62f, Lean = -0.12f, Tone = new Vector3(0.062f, 0.088f, 0.036f) }; // from the depth of the forest
+                case 2: return new SpruceForm { Height = 12f, Low = 1.1f, Reach = 2.45f, Fill = 1f, Droop = 0.38f, Lean = 0.04f, Tone = new Vector3(0.05f, 0.088f, 0.05f) }; // grown in the open
                 default: return new SpruceForm { Height = 8.2f, Low = 0.45f, Reach = 1.7f, Fill = 1f, Droop = 0.26f, Lean = 0.03f, Tone = new Vector3(0.068f, 0.108f, 0.046f) }; // young
             }
         }

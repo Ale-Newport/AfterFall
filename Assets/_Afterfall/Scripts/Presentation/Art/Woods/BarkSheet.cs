@@ -23,11 +23,11 @@ namespace Afterfall.Presentation.Art
         };
         public static readonly Vector3[] Ridge =
         {
-            new Vector3(0.235f, 0.18f, 0.135f), new Vector3(0.25f, 0.165f, 0.112f), new Vector3(0.62f, 0.595f, 0.535f), new Vector3(0.225f, 0.19f, 0.148f), new Vector3(0.285f, 0.262f, 0.228f), new Vector3(0.215f, 0.207f, 0.19f)
+            new Vector3(0.235f, 0.18f, 0.135f), new Vector3(0.25f, 0.165f, 0.112f), new Vector3(0.62f, 0.595f, 0.535f), new Vector3(0.225f, 0.19f, 0.148f), new Vector3(0.285f, 0.262f, 0.228f), new Vector3(0.172f, 0.164f, 0.147f)
         };
         public static readonly Vector3[] Second =
         {
-            new Vector3(0.2f, 0.205f, 0.16f), new Vector3(0.3f, 0.215f, 0.155f), new Vector3(0.033f, 0.029f, 0.026f), new Vector3(0.21f, 0.215f, 0.165f), new Vector3(0.12f, 0.08f, 0.052f), new Vector3(0.3f, 0.3f, 0.245f)
+            new Vector3(0.2f, 0.205f, 0.16f), new Vector3(0.3f, 0.215f, 0.155f), new Vector3(0.033f, 0.029f, 0.026f), new Vector3(0.21f, 0.215f, 0.165f), new Vector3(0.12f, 0.08f, 0.052f), new Vector3(0.235f, 0.235f, 0.185f)
         };
 
         /// <summary>The slices with their mip levels (RGBA): Levels[slice][level].</summary>

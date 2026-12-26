@@ -31,16 +31,16 @@ namespace Afterfall.Presentation.Art
                 if (broken) q.Y = MathF.Min(q.Y, size.Y * 0.42f + 0.12f * TextureSynth.Fbm(q.X * 0.4f + 0.5f, q.Z * 0.4f + 0.5f, 6, 2, seed + 5));
                 return q;
             }
-            int around = level == 0 ? 32 : 14, up = level == 0 ? 18 : 8, first = t.Bark.Points.Count;
+            int around = level == 0 ? 40 : 14, up = level == 0 ? 22 : 8, first = t.Bark.Points.Count;
             for (int j = 0; j <= up; j++)
                 for (int i = 0; i <= around; i++)
                 {
                     float turn = i / (float)around, rise = Mix(0.12f, 1f, j / (float)up);
                     Vector3 p = At(turn, rise), n = Unit(Vector3.Cross(At(turn, MathF.Min(0.995f, rise + 0.02f)) - At(turn, rise - 0.02f), At(turn + 0.012f, MathF.Min(0.98f, rise)) - At(turn - 0.012f, MathF.Min(0.98f, rise))), Up);
                     if (j == up) n = Unit(new Vector3(0f, 1f, 0f), Up);
-                    float moss = broken ? 0f : Smooth(0.3f, 0.75f, n.Y + 1.7f * TextureSynth.Fbm(p.X * 0.22f + 0.5f, p.Z * 0.22f + p.Y * 0.1f, 12, 4, seed + 9)), tone = Roll(seed, 0, 63, 0.88f, 1.1f);
+                    float moss = broken ? 0f : Smooth(0.12f, 1.05f, n.Y * 0.85f + 0.12f + 1.25f * TextureSynth.Fbm(p.X * 0.22f + 0.5f, p.Z * 0.22f + p.Y * 0.1f, 9, 4, seed + 9) + 0.3f * (Roll(seed, i * 37 + j, 68) - 0.5f)), tone = Roll(seed, 0, 63, 0.88f, 1.1f);
                     // The sheet lies on it from four sides, so its grain runs level all around.
-                    t.Bark.Add(p, n, new Vector4(tone * Mix(1f, 0.34f, moss), tone * Mix(1f, 0.38f, moss), tone * Mix(1f, 0.18f, moss), Mix(0.3f, 1f, Smooth(-0.1f, size.Y * 0.6f, p.Y))), new Vector3(turn * 4f, p.Y * 1.2f + MathF.Max(0f, n.Y) * 0.6f * (1f - rise), StoneBark), Vector2.Zero);
+                    t.Bark.Add(p, n, new Vector4(tone * Mix(1f, 0.44f, moss), tone * Mix(1f, 0.53f, moss), tone * Mix(1f, 0.2f, moss), Mix(0.4f, 1f, Smooth(-0.1f, size.Y * 0.5f, p.Y))), new Vector3(turn * 4f, p.Y * 1.2f + MathF.Max(0f, n.Y) * 0.6f * (1f - rise), StoneBark), Vector2.Zero);
                 }
             for (int j = 0; j < up; j++)
                 for (int i = 0; i < around; i++)
@@ -50,7 +50,17 @@ namespace Afterfall.Presentation.Art
                     t.Bark.Face(a, c, b, o);
                     t.Bark.Face(b, c, d, o);
                 }
-            if (!broken) return;
+            // What the frost has split off it lies at its foot.
+            if (!broken)
+            {
+                int shed = level == 0 ? 8 : 3;
+                for (int i = 0; i < shed; i++)
+                {
+                    float a = i * 2.39996f + Roll(seed, i, 69), r = Roll(seed, i, 70, 0.05f, 0.17f) * (level == 0 ? 1f : 1.3f);
+                    Pebble(t.Bark, new Vector3(MathF.Cos(a) * size.X, 0f, MathF.Sin(a) * size.Z) * Roll(seed, i, 71, 0.92f, 1.3f), r, seed + 300 + i * 3, level, 0.5f);
+                }
+                return;
+            }
             // Pieces nobody took.
             for (int i = 0; i < 6; i++)
             {
