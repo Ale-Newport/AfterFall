@@ -118,6 +118,7 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 - Bodies that are thrown, or drop from a jump, lie on the ground where they stop, also on slopes and steps, and can be hit where they are seen to lie; bodies on a foundation no longer sink into it after loading.
 - Drivers past their stop line did not see people on a crossing more than three metres above sea level.
 - Walkers caught far from the survivor never turned, and people turned although the infection was switched off.
+- 1,080 items had names in the wrong order or half a name ("Hatchet Bone", "Stud", "Straps Hide Bra"). Every name now reads like a label, no two items share one, and descriptions and recipes follow.
 - LB + A opens the construction menu; windows and lists fit at an interface scale of 1.6; day and time are no longer doubled.
 - The sky's reflection probe never rendered, so roads and walls mirrored a daytime sky at night.
 - Typing in a text field no longer triggers hotkeys, opening a window at the wheel no longer pulls the handbrake, and waking up far from the bed waits for the ground.

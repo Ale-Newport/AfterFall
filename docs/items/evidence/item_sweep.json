@@ -1622,6 +1622,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -1655,6 +1656,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -1672,6 +1674,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -1689,6 +1692,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -1778,6 +1782,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -1862,6 +1867,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -1879,6 +1885,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -1896,6 +1903,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -1914,6 +1922,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -1931,6 +1940,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -1948,6 +1958,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -2032,6 +2043,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -2049,6 +2061,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -2066,6 +2079,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -2083,6 +2097,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -2100,6 +2115,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -2133,6 +2149,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -2150,6 +2167,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -2184,6 +2202,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -2202,6 +2221,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -2220,6 +2240,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -2237,6 +2258,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -2254,6 +2276,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -2372,6 +2395,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -2389,6 +2413,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -2422,6 +2447,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -2439,6 +2465,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3086,6 +3113,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3103,6 +3131,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3121,6 +3150,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3139,6 +3169,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3157,6 +3188,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3174,6 +3206,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3192,6 +3225,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container",
         "material"
       ],
@@ -3213,6 +3247,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3231,6 +3266,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3248,6 +3284,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3265,6 +3302,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3282,6 +3320,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3316,6 +3355,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3333,6 +3373,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3350,6 +3391,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3367,6 +3409,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3384,6 +3427,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3401,6 +3445,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3418,6 +3463,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3554,6 +3600,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3572,6 +3619,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3589,6 +3637,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3606,6 +3655,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3623,6 +3673,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3640,6 +3691,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3673,6 +3725,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3745,6 +3798,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -3779,6 +3833,7 @@
       "integrated": true,
       "capabilities": [
         "salvage",
+        "wear",
         "container"
       ],
       "sources": [
@@ -17915,7 +17970,9 @@
         "first_aid"
       ],
       "sources": [
+        "table:bathroom",
         "loot:bathroom",
+        "table:medical",
         "loot:medical"
       ],
       "usedBy": [],
@@ -51305,7 +51362,8 @@
       ],
       "sources": [
         "node:rock_small",
-        "node:ore_iron"
+        "node:ore_iron",
+        "node:boulder_mossy"
       ],
       "usedBy": [
         "recipe:stone_axe",
@@ -58509,6 +58567,11 @@
         "node:tree_pine",
         "node:tree_birch",
         "node:branch_pile",
+        "node:tree_spruce",
+        "node:tree_oak",
+        "node:tree_dead",
+        "node:log_fallen",
+        "node:stump_old",
         "recipe:unpack_firewood_bundle",
         "recipe:unpack_log_stacks"
       ],

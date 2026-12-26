@@ -184,7 +184,7 @@ pods. Animal feed, leashes and water dishes are for livestock (see "Livestock" b
 
 A recipe can name the tools it needs (`RecipeDefinition.Tools`), each as a tool action: `saw`, `sew`, `punch`,
 `carve`, `cut`, `smith` (an anvil), `hammer`, `grip` (tongs or pliers), `drill`, `measure`, `screw`, `inspect` (a
-loupe), `shape` (a clay tool), `scrape` (a fleshing tool), `heading`, `knap`, `press` (an oil press), `draw` (a draw
+loupe), `shape` (a clay modeling tool), `scrape` (a fleshing tool), `heading`, `knap`, `press` (an oil press), `draw` (a draw
 plate), `stoke` (bellows), `snip`, `grind` (a mortar and pestle), `wrench` (a wrench, ratchet or tire iron turning nuts and
 bolts), `pry` (a crowbar or spike puller), `file` or `sharpen`; and in the kitchen `boil` (a
 pot or saucepan), `fry` (a frying pan), `bake` (a baking tray or pan), `stir` (a spoon, ladle or whisk), `turn` (a
@@ -286,7 +286,7 @@ fixes in `templates.py` → `ODDS`):
   crowbar for two planks and three nails (the `pry` action). Prying doors and barricades open, and wheel nuts on a car,
   wait for the locks and vehicle-parts batches.
 - **Metal**: copper sheet is cut into small copper sheets and those into wire; molten iron from a crucible is poured
-  into a ceramic ingot cast that comes out whole (two ingots, the cast and the empty crucible back); a powered workshop
+  into a ceramic ingot mold that comes out whole (two ingots, the mold and the empty crucible back); a powered workshop
   welds three pieces of scrap into a sheet of metal with a welding rod; silver sheet is snipped and bent into earrings.
 - **Fishing and odd jobs**: a paper clip bent with pliers is a hook; a cork with a clip through it is a float; a plastic
   spoon taped over a hook is a lure; epoxy mends a broken rod; tyre pieces (cut from an old tyre) and twine make
@@ -337,10 +337,10 @@ it needs, a paste used up with it and what is left afterwards.
 
 | Item | Needs | Leaves the wall |
 |---|---|---|
-| Paint, Light Paint (a tin each) | a paintbrush (`paint`: Paintbrush, Crafted Paintbrush, Brush) | painted sage green or cream |
+| Sage-Green Paint, Cream Paint (a tin each) | a paintbrush (`paint`: Paintbrush, Crafted Paintbrush, Painter's Brush) | painted sage green or cream |
 | Spray Paint | nothing | sprayed slate grey |
 | Floral, Striped, Chevron and Diamond Wallpaper (a roll each) | a paintbrush and a bucket of wallpaper paste (plain or carved; the bucket comes back) | papered |
-| Bucket of Plaster, Carved Bucket of Plaster | a trowel (`plaster`: Plaster Trowel, Masons Trowel, Masons Trowel Wood) | plastered, its cracks filled (mended to full health); the bucket comes back |
+| Bucket of Plaster, Carved Bucket of Plaster | a trowel (`plaster`: Plaster Trowel, Mason's Trowel, Wooden Mason's Trowel) | plastered, its cracks filled (mended to full health); the bucket comes back |
 
 The finish is saved with the wall (`Structure.Finish`) and drawn as a lining over the studs or bricks, cut round a
 door or window (`FinishLinings`, with wallpaper and painted-plaster textures in `FinishSurfaces` whose UVs run in
@@ -373,9 +373,9 @@ swing cost more stamina (×2, splinted ×1.3).
 
 | Item | Does |
 |---|---|
-| Bandage, Box of Bandages, Adhesive Bandage (scratches and cuts only), First Aid Kit, Alcohol Bandage and Alcohol Ripped Sheets (they also clean) | dress: a cut stops bleeding, a deep gash bleeds at a quarter until it clots (6 h) |
-| Disinfectant, Alcohol Wipes, Cotton Alcohol-Soaked Balls | disinfect: no new infection for 3 h, or as long as the dressing put on after stays fresh (12 h) |
-| Antibiotics (and the box), Comfrey, Plantain and Wild Garlic Cataplasm | ease every infected wound (−60, a poultice −25) |
+| Bandage, Box of Bandages, Adhesive Bandage (scratches and cuts only), First Aid Kit, Alcohol-Soaked Bandage and Alcohol-Soaked Ripped Sheets (they also clean) | dress: a cut stops bleeding, a deep gash bleeds at a quarter until it clots (6 h) |
+| Disinfectant, Alcohol Wipes, Alcohol-Soaked Cotton Balls | disinfect: no new infection for 3 h, or as long as the dressing put on after stays fresh (12 h) |
+| Antibiotics (and the box), Comfrey, Plantain and Wild Garlic Poultice | ease every infected wound (−60, a poultice −25) |
 | Suture Needle (used up) with a Suture Needle Holder or Forged Forceps | stitch a cut or gash: the bleeding stops and it heals at full speed |
 | Splint; Tongue Depressor (a hand or wrist only) | splint a broken bone so it can knit |
 | Tweezers, Forged Tweezers, Forged Forceps (`extract`) | take the glass out (nothing can be dressed over glass) |
@@ -530,7 +530,7 @@ it takes. The validator requires a face slot, at least 30 s and filters that are
 | Mask | Takes | A filter lasts |
 |---|---|---:|
 | Gas Mask | Gas Mask Filter, Crafted Gas Mask Filter | 10 min |
-| Builders Respirator | Respirator Filters | 6.7 min |
+| Builder's Respirator | Respirator Filters | 6.7 min |
 | Improvised Gas Mask | Rag Filter, Crafted Gas Mask Filter | 4 min |
 
 A rag filter is cloth packed round charcoal by hand (`craft_rag_filter`); a crafted gas mask filter is a tin can packed
@@ -704,7 +704,7 @@ Each kind counts once however many there are, so variety matters more than quant
 backpack does not count. The item's details show its kind and points. Some odd things gained another use instead:
 paper money and pinecones burn (fuel), a dry fire-starter block is tinder, a magnesium block lights fires (a fire starter
 with many uses, less sure than a match), a magnifying glass inspects and a T-square measures (crafting tools), goblets and
-a hip flask hold drinks. The census's "Big" is now a "Large Plush Raccoon" with an original name.
+a hip flask hold drinks. The census's "Big" is now a "Large Raccoon Plush" with an original name.
 
 The tools these recipes need have their own models: clay tools (wire loops, carved), fleshing tools (steel, bone),
 a heading tool, an antler knapping tool, an oil press, a spike puller, a draw plate, bellows, a mortar and pestle
@@ -792,6 +792,11 @@ census and our own rules:
   (weights, calories, damage, insulation, loot contexts), the shape, and the **needs**: the systems the
   item depends on. Shapes are specific: an item whose object has no model yet names its own shape and
   shows the stand-in, rather than borrowing an unrelated model.
+- `names.py`: what stands on the label. The words of an id file a thing by its kind, so the name made from them is
+  often in the wrong order: `RULES` put right what is wrong through a whole family ("Hatchet Bone" is a Bone Hatchet),
+  `NAMES` settles the rest by id. A name is at most 32 characters and no two items share one, original items included
+  (the build stops otherwise, and `ItemNameTests` holds the game to it). Only `name` and the description that opens
+  with it change; ids and values never do. `recipes.py` takes its names from the finished items, so run it afterwards.
 - `python3 tools/item-catalog/catalog.py build` writes `Content/Items/catalog_<family>.json` and
   `item_packs.json`; `report` reads the evidence files and writes `REFERENCE_ITEMS.csv` statuses,
   [ITEM_COVERAGE_REPORT.md](ITEM_COVERAGE_REPORT.md) and the per-family pages in `catalog/`.
