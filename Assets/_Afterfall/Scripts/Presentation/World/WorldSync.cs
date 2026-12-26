@@ -150,6 +150,8 @@ namespace Afterfall.Presentation
                 if (c != null && c.Agent != null && c.Agent.enabled) c.Agent.enabled = false;
             foreach (AnimalView a in _animals.Values)
                 if (a != null && a.Agent != null && a.Agent.enabled) a.Agent.enabled = false;
+            foreach (VehicleView v in _vehicles.Values)
+                if (v != null) v.Shifted();
         }
 
         /// <summary>The survivor in world coordinates (node positions are world positions).</summary>
