@@ -44,6 +44,7 @@ For each character it:
 - writes `<name>.fbx` (armature and meshes, no animation) and `<name>.json`: each mesh part with its kind (skin, cloth, hair, lashes, eyes), albedo and normal map, and triangle count;
 - writes each texture once to `Textures/`, downscaled with macOS's `sips`;
 - **faces**: before the hidden skin is cut, mixes MakeHuman's expression-unit targets (for the character's dominant ethnic mix) into five expressions — `blink`, `smile`, `pain`, `snarl`, `mouth_open` — and carries them from the base mesh onto every fitted mesh (body, eyes, brows, lashes, clothes) through its MHCLO/proxy vertex matches, as MPFB does for visemes. The masks are then applied with bmesh, which keeps the shape keys. They export as FBX blend shapes;
+- **Skirts**: a suit in `SKIRTS` gets its own weights below the hips. Fitted from the body, a skirt has the weights of trousers and parts into two legs when somebody walks, sits or lies; `drape_skirt` stretches it as one cloth between the thighs and lets it leave the pelvis over 16 cm, and `set_back_legs` draws the hidden skin of the thighs in by 3 cm, so that a raised leg does not come through the cloth.
 - **LOD**: every body, clothes, hair and eye part gets a decimated copy `<part>_lod1` (about a fifth of the triangles, no blend shapes); brows and lashes have none. The manifest marks each part's `lod` and its `expressions`;
 - with `AFTERFALL_FACE_PREVIEW=<dir>` it renders each character's face neutral and with each expression (Workbench) to check the shape keys.
 

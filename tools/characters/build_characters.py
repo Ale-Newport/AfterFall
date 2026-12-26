@@ -47,6 +47,14 @@ EXPRESSIONS = {
     "mouth_open": {"mouth-open": 1.0},
 }
 SIGNIFICANT = 0.0001
+# Suits with a skirt, how far it is stretched between the legs (share of the hip joints' distance from the middle), over what
+# length below them it goes over from the pelvis to the thighs (metres), how often neighbouring weights are evened out, and how
+# far the skin under it is set back, so that a raised leg does not come through the cloth between the legs (metres).
+SKIRTS = {"female_elegantsuit01"}
+SKIRT_SPAN = 0.6
+SKIRT_DROP = 0.16
+SKIRT_SMOOTH = 2
+SKIRT_ROOM = 0.03
 LOD_RATIO = {"skin": 0.2, "cloth": 0.22, "hair": 0.35, "eyes": 0.5}
 PACK = os.path.join(bpy.utils.extension_path_user("bl_ext.blender_org.mpfb", path="data", create=False), "packs", "makehuman_system_assets.json")
 
@@ -216,6 +224,66 @@ def apply_mask_keeping_keys(obj, mod):
     obj.modifiers.remove(mod)
 
 
+def drape_skirt(obj, armature):
+    """Weights a skirt as one cloth round both legs. Fitted from the body it has the weights of trousers: the left half on the
+    left thigh, the right half on the right one and the seam between them on the pelvis, so it parts into legs or stands off."""
+    hips = [armature.data.bones["thigh_l"].head_local, armature.data.bones["thigh_r"].head_local]
+    groups = [obj.vertex_groups[n] for n in ("thigh_l", "thigh_r", "pelvis")]
+    index = [g.index for g in groups]
+    others = {g.index: g for g in obj.vertex_groups if g.index not in index}
+    to_rig = armature.matrix_world.inverted() @ obj.matrix_world
+    mesh = obj.data
+    skirt = {}
+    for v in mesh.vertices:
+        at = to_rig @ v.co
+        own = {g.group: g.weight for g in v.groups}
+        if at.z < hips[0].z and any(own.get(i, 0.0) > 0.0 for i in index):
+            # Taut between the fronts of the thighs; it leaves the pelvis over a hand's breadth below the hips.
+            left = min(1.0, max(0.0, 0.5 + 0.5 * at.x / (SKIRT_SPAN * hips[0].x)))
+            t = min(1.0, (hips[0].z - at.z) / SKIRT_DROP)
+            legs = max(own.get(index[0], 0.0) + own.get(index[1], 0.0), t * t * (3.0 - 2.0 * t))
+            skirt[v.index] = [legs * left, legs * (1.0 - left), 1.0 - legs]
+    near = {i: [] for i in skirt}
+    for e in mesh.edges:
+        a, b = e.vertices
+        if a in near and b in near:
+            near[a].append(b)
+            near[b].append(a)
+    for _ in range(SKIRT_SMOOTH):
+        skirt = {i: [0.5 * w[k] + 0.5 * sum(skirt[j][k] for j in near[i]) / len(near[i]) for k in range(3)] if near[i] else w
+                 for i, w in skirt.items()}
+    for i, w in skirt.items():
+        for g in others.values():
+            g.remove([i])
+        for k in range(3):
+            groups[k].add([i], w[k], 'REPLACE')
+    hem = min((to_rig @ mesh.vertices[i].co).z for i in skirt)
+    print(f"  skirt of {obj.name}: {len(skirt)} vertices, hem at {hem:.2f} m")
+    return hem
+
+
+def set_back_legs(body, armature, hem):
+    """Draws the skin of the thighs in towards the bone above the hem, where the skirt hides it."""
+    to_rig = armature.matrix_world.inverted() @ body.matrix_world
+    back = to_rig.to_3x3().inverted()
+    keys = body.data.shape_keys.key_blocks if body.data.shape_keys else []
+    for side in ("l", "r"):
+        thigh = armature.data.bones["thigh_" + side]
+        group = body.vertex_groups[thigh.name].index
+        top, along = thigh.head_local, (thigh.tail_local - thigh.head_local).normalized()
+        for v in body.data.vertices:
+            at = to_rig @ v.co
+            weight = sum(g.weight for g in v.groups if g.group == group)
+            t = min(1.0, max(0.0, (at.z - hem) / 0.05))
+            if weight * t <= 0.0:
+                continue
+            out = (at - top) - along * (at - top).dot(along)
+            move = back @ (-out.normalized() * min(SKIRT_ROOM, out.length * 0.5) * weight * t * t * (3.0 - 2.0 * t))
+            v.co += move
+            for key in keys:
+                key.data[v.index].co += move
+
+
 def make_lod(obj, kind):
     """A decimated copy of a part without shape keys, skinned to the same armature."""
     lod = obj.copy()
@@ -303,6 +371,13 @@ def build(spec, outdir, allowed, written):
     faces = {}
     for o in meshes:
         faces[o.name] = add_expression_keys(o, deltas)
+
+    for o in meshes:
+        if any(name in o.name for name in SKIRTS):
+            hem = drape_skirt(o, armature)
+            for body in meshes:
+                if part_kind(body.name, spec) == "skin":
+                    set_back_legs(body, armature, hem)
 
     parts = []
     lods = []
