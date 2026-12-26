@@ -137,7 +137,8 @@ namespace Afterfall.Presentation.UI
             invert.RegisterValueChangedCallback(e => { s.InvertY = e.newValue; Apply(); });
             var shake = _body.Put(new Toggle("Camera shake") { value = s.CameraShake });
             shake.RegisterValueChangedCallback(e => { s.CameraShake = e.newValue; Apply(); });
-            var fps = _body.Put(new Toggle(ui.App.Input.Hint("Show performance overlay (F3)")) { value = s.ShowFps });
+            var fps = _body.Put(new Toggle("Show performance overlay") { value = s.ShowFps });
+            fps.labelElement.Keyed(() => ui.App.Input.Hint("Show performance overlay (F3)"));
             fps.RegisterValueChangedCallback(e => { s.ShowFps = e.newValue; Apply(); });
             AddAreaSettings(s);
             var head = _body.Put(UiKit.Div("row"));
