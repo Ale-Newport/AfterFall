@@ -748,6 +748,7 @@ namespace Afterfall.Presentation.UI
     public sealed class BuildMenuWindow : WindowBase
     {
         private readonly VisualElement _list;
+        private readonly List<(BuildingCategory? Only, Button Tab)> _tabs = new List<(BuildingCategory?, Button)>();
         private BuildingCategory? _filter;
         private readonly Label _info;
 
@@ -755,12 +756,14 @@ namespace Afterfall.Presentation.UI
         {
             Root.Add(UiKit.Text("", "muted").Keyed(() => gc.Input.Hint("Pick a blueprint. Blueprints can be placed without materials; deliver materials and hold E to build. Unlock more by discovering knowledge and building infrastructure.")));
             var tabs = Root.Put(UiKit.Div("row", "wrap-row"));
-            tabs.Add(UiKit.Btn("All", () => { _filter = null; Rebuild(); }, "btn--small"));
-            foreach (BuildingCategory c in new[] { BuildingCategory.Structure, BuildingCategory.Storage, BuildingCategory.Crafting, BuildingCategory.Industry, BuildingCategory.Power, BuildingCategory.Lighting, BuildingCategory.Defense, BuildingCategory.Furniture, BuildingCategory.Farming })
+            void Tab(string name, BuildingCategory? only) => _tabs.Add((only, tabs.Put(UiKit.Btn(name, () =>
             {
-                BuildingCategory cc = c;
-                tabs.Add(UiKit.Btn(c.ToString(), () => { _filter = cc; Rebuild(); }, "btn--small"));
-            }
+                _filter = only;
+                Rebuild();
+            }, "btn--small"))));
+            Tab("All", null);
+            foreach (BuildingCategory c in new[] { BuildingCategory.Structure, BuildingCategory.Storage, BuildingCategory.Crafting, BuildingCategory.Industry, BuildingCategory.Power, BuildingCategory.Lighting, BuildingCategory.Defense, BuildingCategory.Furniture, BuildingCategory.Farming })
+                Tab(c.ToString(), c);
             var scroll = Root.Put(new ScrollView());
             scroll.style.flexGrow = 1;
             _list = scroll;
@@ -770,6 +773,7 @@ namespace Afterfall.Presentation.UI
 
         private void Rebuild()
         {
+            foreach ((BuildingCategory? only, Button tab) in _tabs) UiKit.SetClass(tab, "btn--selected", only == _filter);
             _list.Clear();
             Inventory bag = Gc.Session.Player.Inventory;
             foreach (BuildingDefinition d in Gc.Session.Content.Buildings.Values.Where(b => b.Buildable).OrderBy(b => b.Category).ThenBy(b => b.Name))
@@ -779,7 +783,7 @@ namespace Afterfall.Presentation.UI
                 bool unlocked = Gc.Session.World.Tech.IsUnlocked(d.RequiredTech);
                 var row = _list.Put(UiKit.Div("list-item"));
                 var col = row.Put(UiKit.Div("col", "grow"));
-                col.Add(UiKit.Text($"{d.Name}  [{d.Category}]", "subtitle"));
+                col.Add(UiKit.Text(_filter.HasValue ? d.Name : $"{d.Name}  [{d.Category}]", "subtitle"));
                 col.Add(UiKit.Text(Gc.Input.Hint(d.Description), "muted"));
                 if (unlocked)
                 {
