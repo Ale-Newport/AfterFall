@@ -7,6 +7,7 @@ using Afterfall.Domain.Colony;
 using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 using Afterfall.Services;
 using NUnit.Framework;
@@ -159,6 +160,60 @@ namespace Afterfall.Tests.EditMode
                 Assert.IsEmpty(s.World.Outbreak.Lying);
                 Assert.IsTrue(s.World.Outbreak.Gone.Contains(key));
                 Assert.IsFalse(OutbreakTests.Reload(s).World.Colonists.Values.Any(c => c.SeedKey == key), "And nobody makes them again");
+            }
+        }
+
+        [Test]
+        public void WhoTurnsRisesFromWhereTheyLayAndAsTheyLay()
+        {
+            GameSession g = Street(out ColonistState someone);
+            Catch(g, someone);
+            someone.Yaw = 70f;
+            foreach (bool onFace in new[] { false, true })
+            {
+                someone.FellForward = onFace;
+                someone.Fall = onFace ? BodyFall.Dropped : BodyFall.Toppled;
+                GameSession s = OutbreakTests.Reload(g);
+                s.Threats.SpawningEnabled = false;
+                ZombieState up = null;
+                for (int i = 0; i < 400 && up == null; i++)
+                {
+                    TestSupport.Run(s, .1);
+                    up = s.World.Zombies.Values.SingleOrDefault(z => z.Look.StartsWith(someone.SeedKey));
+                }
+                Assert.IsNotNull(up);
+                Assert.IsTrue(up.IsDown, "Still on the ground");
+                Assert.AreEqual((someone.Fall, onFace, 70f), (up.Fall, up.FellForward, up.Yaw), "Nobody turns over in the moment they turn");
+            }
+        }
+
+        [Test]
+        public void WhoeverACarKillsStaysDead()
+        {
+            GameSession g = Street(out ColonistState someone);
+            string key = someone.SeedKey, name = someone.Name;
+            VehicleState car = VehicleService.Create(g.World, TestSupport.Content, TestSupport.Content.Vehicle("sedan"), someone.Position + new Vec3(0, 0, -3), 0);
+            g.World.Vehicles[car.Id] = car;
+            var told = new List<string>();
+            g.Events.Subscribe<Notification>(n => told.Add(n.Message));
+            Assert.AreEqual("Killed.", g.Vehicles.HitPerson(car.Id, someone.Id, 16).Message);
+            Assert.AreEqual(1, told.Count(t => t == $"{name} is dead (a car)."), string.Join(" / ", told));
+            Assert.IsEmpty(g.World.Outbreak.Lying, "Only whom the infected got gets up again");
+            BodyFall fall = someone.Fall;
+            bool onFace = someone.FellForward;
+
+            GameSession copy = OutbreakTests.Reload(g);
+            copy.Threats.SpawningEnabled = false;
+            foreach (GameSession s in new[] { g, copy })
+            {
+                TestSupport.Run(s, CorpseRules.SettleSeconds - 1, .1);
+                Assert.IsTrue(s.World.Colonists.Values.Any(c => c.SeedKey == key), "The body is still falling");
+                TestSupport.Run(s, ColonySystem.LiesTo + 5, .1);
+                Assert.IsFalse(s.World.Zombies.Values.Any(z => z.Look.StartsWith(key)));
+                Assert.IsFalse(s.World.Colonists.Values.Any(c => c.SeedKey == key));
+                CorpseState body = s.World.Corpses.Values.Single(c => c.Look.StartsWith(key));
+                Assert.AreEqual((name, fall, onFace), (body.Name, body.Fall, body.OnFace));
+                Assert.IsTrue(s.World.Outbreak.Gone.Contains(key));
             }
         }
 
