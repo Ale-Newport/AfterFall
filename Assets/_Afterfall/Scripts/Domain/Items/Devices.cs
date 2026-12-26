@@ -215,7 +215,7 @@ namespace Afterfall.Domain.Items
         }
 
         /// <summary>Seconds since a device went off, or less than 0 for one that has not.</summary>
-        public float AgeOf(Structure s, DeviceStats d) => s.EndsAt < 0.0 ? -1f : (float)(Now - (s.EndsAt - Math.Max(0.5, d.Seconds)));
+        public float AgeOf(Structure s, DeviceStats d) => s.EndsAt < 0.0 ? -1f : (float)Math.Max(0.0, Now - (s.EndsAt - Math.Max(0.5, d.Seconds)));
 
         /// <summary>Where the smoke of a device gets to, worked out as it goes off; null for one that does not smoke now.</summary>
         public SmokeField SmokeOf(Structure s)

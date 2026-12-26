@@ -577,6 +577,8 @@ namespace Afterfall.Tests
             Inventory bag = s.Player.Inventory;
             bag.ClearAll();
             s.Worn.ClearAll();
+            // The smoke hides nobody in its first second: what noises before this drew here would find the survivor.
+            s.World.Zombies.Clear();
             Structure smoke = null;
             try
             {
