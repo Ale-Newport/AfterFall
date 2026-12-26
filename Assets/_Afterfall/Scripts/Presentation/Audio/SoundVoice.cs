@@ -81,6 +81,9 @@ namespace Afterfall.Presentation
 
         internal float BlockedNow;
 
+        /// <summary>When a one-shot has ended for certain, in the director's own seconds.</summary>
+        internal float Ends;
+
         /// <summary>What is heard of it at the ear, 0..1.</summary>
         public float Audible { get; internal set; }
 

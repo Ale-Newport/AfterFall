@@ -83,6 +83,14 @@ namespace Afterfall.Presentation
 
         private static readonly Vector3 Dash = new Vector3(0f, 0.85f, 0.55f);
 
+        /// <summary>The audio device is a new one: the programme comes in again where it is by now.</summary>
+        internal void Renew()
+        {
+            _audio.Drop(ref _voice, 0.05f);
+            _audio.Drop(ref _hiss, 0.05f);
+            _look = 0f;
+        }
+
         public void Update(float dt)
         {
             _look -= dt;

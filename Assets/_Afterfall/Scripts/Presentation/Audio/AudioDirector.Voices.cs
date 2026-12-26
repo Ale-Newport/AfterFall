@@ -73,6 +73,7 @@ namespace Afterfall.Presentation
         private void InitializeVoices()
         {
             AudioListener.pause = false;
+            AudioSettings.OnAudioConfigurationChanged += OnDevice;
             SoundBank.Prepare();
             // Children of the world, so a tail stays where it was made when the floating origin moves.
             for (int i = 0; i < PoolSize; i++) _voices[i] = new SoundVoice(_gc.WorldRoot, "Sfx");
@@ -91,6 +92,7 @@ namespace Afterfall.Presentation
         private void CloseVoices()
         {
             AudioListener.pause = false;
+            AudioSettings.OnAudioConfigurationChanged -= OnDevice;
             foreach (SoundVoice v in _voices)
                 if (v?.Body != null) Destroy(v.Body.gameObject);
             foreach (SoundVoice v in _held)
@@ -154,6 +156,7 @@ namespace Afterfall.Presentation
             voice.Near = near;
             voice.BlockedNow = voice.Blocked = flat ? 0f : Wall(position);
             Hear(voice, 0f);
+            voice.Ends = EndOf(voice);
             voice.Source.Play();
             return voice;
         }
@@ -300,6 +303,7 @@ namespace Afterfall.Presentation
                 _bus[i] = _gc.Settings.BusVolume(bus) * _mix.Ducking(bus) * (bus == SoundBus.Interface ? 1f : _open);
             }
             if (hold) return;
+            WatchDevice(dt);
 
             bool shifted = _shiftsSeen != _gc.OriginShifts;
             _shiftsSeen = _gc.OriginShifts;

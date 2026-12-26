@@ -678,6 +678,43 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator SoundsGoOnWhenTheAudioDeviceIsExchanged()
+        {
+            yield return StartGame(4332);
+            AudioDirector audio = Game.Audio;
+            for (float until = Time.realtimeSinceStartup + 30f; Time.realtimeSinceStartup < until && !audio.Voices.Any(v => v.Held && v.Source.loop);) yield return null;
+            SoundVoice[] loops = audio.Voices.Where(v => v.Held && v.Source.loop).ToArray();
+            Assert.IsNotEmpty(loops, "a wind, a field or a wood is heard at the start");
+            AudioClip bed = loops[0].Source.clip;
+            var before = new float[4096];
+            bed.GetData(before, bed.samples / 2);
+            Assert.IsTrue(before.Any(x => x != 0f));
+
+            int renewals = audio.Renewals;
+            Assert.IsTrue(AudioSettings.Reset(AudioSettings.GetConfiguration()));
+            for (int i = 0; i < 10; i++) yield return null;
+            Assert.Greater(audio.Renewals, renewals);
+            foreach (SoundVoice loop in loops)
+                if (loop.Held) Assert.IsTrue(loop.Playing, loop.Clip + " has fallen silent");
+            var after = new float[4096];
+            bed.GetData(after, bed.samples / 2);
+            CollectionAssert.AreEqual(before, after, "computed sounds must outlive the device");
+
+            // And the next blow is heard, and ends.
+            int overdue = audio.Overdue;
+            SoundVoice blow = null;
+            for (float until = Time.realtimeSinceStartup + 20f; Time.realtimeSinceStartup < until && blow == null;)
+            {
+                blow = audio.Begin("hit_flesh", Game.Player.transform.position, 1f, 1f);
+                yield return null;
+            }
+            Assert.IsNotNull(blow);
+            for (float until = Time.realtimeSinceStartup + 10f; Time.realtimeSinceStartup < until && blow.Playing;) yield return null;
+            Assert.IsFalse(blow.Playing);
+            Assert.AreEqual(overdue, audio.Overdue, "it ended by itself");
+        }
+
+        [UnityTest]
         public IEnumerator QuitDuringTheLoadingScreenCannotStartAnotherWorld()
         {
             SceneManager.LoadScene(MainScene);

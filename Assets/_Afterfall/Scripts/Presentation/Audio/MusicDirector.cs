@@ -89,6 +89,13 @@ namespace Afterfall.Presentation
             _calmEnds = Time.time + _calm.Source.clip.length - 0.1f;
         }
 
+        /// <summary>The audio device is a new one: the layers begin again together, as they must.</summary>
+        internal void Renew()
+        {
+            for (int i = 0; i < _stems.Length; i++) _audio.Drop(ref _stems[i], 0.05f);
+            _audio.Drop(ref _calm, 0.05f);
+        }
+
         /// <summary>For the scripted tour: the quiet has lasted long enough.</summary>
         internal void SkipQuiet()
         {

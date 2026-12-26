@@ -276,6 +276,13 @@ namespace Afterfall.Presentation
             yield return Seconds(0.6f);
             Check(stopped && !AudioListener.pause, $"The pause holds every sound ({stopped}) and lets it go on ({!AudioListener.pause})");
 
+            // Headphones are plugged in: what lasts goes on, and what comes next is heard.
+            int lasting = gc.Audio.Voices.Count(v => v.Held && v.Source.loop), renewals = gc.Audio.Renewals;
+            AudioSettings.Reset(AudioSettings.GetConfiguration());
+            yield return Seconds(1f);
+            int still = gc.Audio.Voices.Count(v => v.Held && v.Source.loop);
+            Check(gc.Audio.Renewals > renewals && still >= lasting - 1 && lasting > 0, $"Another audio device: {still} of {lasting} loops go on");
+
             gc.SetTactical(true);
             gc.CameraRig.Tactical.Focus(gc.Player.transform.position + new Vector3(120f, 0f, 40f), 0f);
             yield return Seconds(1.5f);
@@ -313,6 +320,23 @@ namespace Afterfall.Presentation
         {
             Vector3 right = new Vector3(SoundWay.z, 0f, -SoundWay.x), p = SoundRoad.ToUnity() + SoundWay * along + right * aside;
             return Ground(gc, p);
+        }
+
+        /// <summary>Whether a car can drive along a line beside the road: no wreck, tree or boulder stands on it.</summary>
+        private static bool SoundLaneFree(GameController gc, float from, float aside, float metres)
+        {
+            Quaternion along = Quaternion.LookRotation(SoundWay);
+            for (float on = 0f; on <= metres; on += 2.5f)
+            {
+                Vector3 p = SoundLane(gc, from + on, aside) + Vector3.up * 1.1f;
+                foreach (Collider c in Physics.OverlapBox(p, new Vector3(1.3f, 0.6f, 1.3f), along, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    if (c is TerrainCollider || c.GetComponentInParent<PlayerCharacter>() != null) continue;
+                    if (gc.Player.Vehicle != null && c.transform.IsChildOf(gc.Player.Vehicle.transform)) continue;
+                    return false;
+                }
+            }
+            return true;
         }
 
         private static void SoundSteer(GameController gc, VehicleView car, float kmh, float aside = 0f)
@@ -411,7 +435,8 @@ namespace Afterfall.Presentation
             int most = 0;
             for (float a = -9f; a <= 9f; a += 0.5f)
             {
-                if (Mathf.Abs(a) < 2f) continue;
+                // Wrecks stand on the verge here and there: only a line one can drive along counts.
+                if (Mathf.Abs(a) < 2f || !SoundLaneFree(gc, here + 6f, a, 190f)) continue;
                 int loose = 0;
                 for (float on = 30f; on <= 190f; on += 5f)
                 {
@@ -436,13 +461,20 @@ namespace Afterfall.Presentation
             Check(gc.Tyres.Puffs - thrown > 10, $"The verge ({verges:0.0} m from the middle of the road, loose at {most} of 33 places) at {car.Speed * 3.6f:0} km/h on {car.Voices.Under}: {gc.Tyres.Puffs - thrown} puffs of dust");
 
             // Over the field: ruts, dust, the springs.
+            float off = 8f, from = Vector3.Dot(car.transform.position - SoundRoad.ToUnity(), SoundWay) + 6f;
+            foreach (float a in new[] { 8f, -8f, 10f, -10f, 12f, -12f })
+            {
+                if (!SoundLaneFree(gc, from, a, 90f)) continue;
+                off = a;
+                break;
+            }
             Forget();
             laid = gc.Tyres.Laid;
             int puffs = gc.Tyres.Puffs;
             float field = 0f;
             yield return HearkenFor(gc, 14f, () =>
             {
-                SoundSteer(gc, car, 42f, 8f);
+                SoundSteer(gc, car, 42f, off);
                 if (FootstepRules.Loose(car.Voices.Under) && car.Speed > 6f) field += Time.deltaTime;
                 return field > 2.5f;
             });
@@ -467,6 +499,7 @@ namespace Afterfall.Presentation
             s.World.RemoveVehicle(v.Id);
             yield return Seconds(0.6f);
             Check(!gc.Audio.Voices.Any(x => x.Clip.StartsWith("loop_engine_", StringComparison.Ordinal)), "The car is gone, and so are its loops");
+            Line($"The audio engine was begun anew {gc.Audio.Renewals} times, {gc.Audio.Overdue} sounds did not end by themselves");
         }
 
         private IEnumerator SoundStations(GameController gc, VehicleView car)
