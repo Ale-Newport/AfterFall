@@ -233,6 +233,9 @@ namespace Afterfall.Presentation
             yield return Seconds(0.8f);
             yield return Capture("horde_arrives");
             yield return MeasureFrames("a horde on the avenue at night", HordeSeconds, () => s.Player.Vitals.Health = 100f);
+            // Nobody keeps the survivor whole any more: the streets give out no others, or whatever scene comes next begins with a dead one.
+            s.Threats.SpawningEnabled = false;
+            RemoveZombies(gc);
         }
 
         /// <summary>Waits with the survivor unharmed until something happens or the time is up.</summary>

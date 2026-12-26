@@ -69,7 +69,10 @@ namespace Afterfall.Presentation
             map.Focus(me.x, me.z, 0.35f);
             yield return Seconds(0.5f);
             map.View.WorldToScreen(me.x, me.z, out float sx, out float sy);
-            Check(Mathf.Abs(sx - map.View.Width * 0.5f) < 1f && Mathf.Abs(sy - map.View.Height * 0.5f) < 1f, $"The player marker sits at the survivor's position on the map ({sx:0}, {sy:0} in a {map.View.Width:0}×{map.View.Height:0} view)");
+            // In the middle, or as near to it as the edge of the land allows: the map shows nothing beyond it.
+            float halfW = Mathf.Min(w.Layout.Size, map.View.Width * 0.35f) * 0.5f, halfH = Mathf.Min(w.Layout.Size, map.View.Height * 0.35f) * 0.5f;
+            float awayX = (me.x - Mathf.Clamp(me.x, halfW, w.Layout.Size - halfW)) / 0.35f, awayY = -(me.z - Mathf.Clamp(me.z, halfH, w.Layout.Size - halfH)) / 0.35f;
+            Check(Mathf.Abs(sx - map.View.Width * 0.5f - awayX) < 1f && Mathf.Abs(sy - map.View.Height * 0.5f - awayY) < 1f, $"The map shows the survivor in the middle, or as near to it as the edge of the land allows ({sx:0}, {sy:0} in a {map.View.Width:0}×{map.View.Height:0} view, {awayX:0}, {awayY:0} for the edge)");
             yield return Capture("41_world_map_zoomed");
             gc.Ui.CloseWindow();
 
@@ -457,12 +460,13 @@ namespace Afterfall.Presentation
             wreck.Interact(gc);
             yield return Seconds(0.8f);
             Check(s.Player.Inventory.Count("scrap_metal") == scrap0, "A tap of E on the wreck takes nothing");
-            float held = 0f;
-            while (held < 2.4f && s.Player.Inventory.Count("scrap_metal") == scrap0)
+            // Every frame, as the key does: a hold that pauses for 0.4 s counts as let go, whatever the patience of the tour.
+            float held = 0f, giveUp = Time.realtimeSinceStartup + P(5f);
+            while (Time.realtimeSinceStartup < giveUp && s.Player.Inventory.Count("scrap_metal") == scrap0)
             {
-                wreck.InteractHeld(gc, 0.25f);
-                held += 0.25f;
-                yield return Seconds(0.25f);
+                wreck.InteractHeld(gc, Time.deltaTime);
+                held += Time.deltaTime;
+                yield return null;
             }
             yield return Seconds(1f);
             Check(s.Player.Inventory.Count("scrap_metal") > scrap0, $"Holding E for {held:0.0} s salvaged scrap ({scrap0} -> {s.Player.Inventory.Count("scrap_metal")})");
@@ -763,6 +767,7 @@ namespace Afterfall.Presentation
                 yield return Seconds(0.4f);
                 float whole = s.Player.Vitals.Health;
                 var climber = s.Zombies.Spawn((top + before * 2.6f).ToSim(), "wanderer", s.Rng);
+                climber.Yaw = Mathf.Atan2(-before.x, -before.z) * Mathf.Rad2Deg;
                 float strike = Time.realtimeSinceStartup + P(15f);
                 while (Time.realtimeSinceStartup < strike && s.Player.Vitals.Health >= whole && !climber.IsDead) yield return null;
                 if (s.Player.Vitals.Health >= whole) LogZombie(gc, climber);
