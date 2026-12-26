@@ -87,8 +87,10 @@ namespace Afterfall.Presentation
 
         private static float LampCode(int hours) => hours == 0 ? CityLights.Dead : hours == 1 ? CityLights.Evening : hours == 3 ? CityLights.ShopHours : 0.85f;
 
-        /// <summary>The code of the lamps inside (<see cref="CityLights.LampStrength"/>): they go out with the sign.</summary>
-        internal static float InsideLamps(StreetFront front, int style) => LampCode(Hours(front, style));
+        /// <summary>The code of the lamps inside (<see cref="CityLights.LampStrength"/>): when the shop shuts one stays on, and the sign burns low.</summary>
+        internal static float InsideLamps(StreetFront front, int style) => ShopCode(Hours(front, style));
+
+        private static float ShopCode(int hours) => hours == 1 ? CityLights.EveningShop : hours == 3 ? CityLights.DayShop : LampCode(hours);
 
         private static float GlassCode(StreetFront front, int hours)
         {
@@ -226,7 +228,7 @@ namespace Afterfall.Presentation
             Box(light, a, b, bottom, top, 0f, face - 0.05f);
             Box(dark, a + 0.12f, b - 0.12f, bottom + 0.07f, top - 0.07f, 0.02f, face);
             Box(light, a - 0.03f, b + 0.03f, top, top + 0.09f, 0f, face + 0.1f);
-            Sign(signs, title, new Vector3((a + b) * 0.5f, (bottom + top) * 0.5f, z + face + 0.012f), b - a - 0.7f, top - bottom, lobby ? Letters[0] : Letters[((style >> 14) & 0xff) % Letters.Length], LampCode(hours));
+            Sign(signs, title, new Vector3((a + b) * 0.5f, (bottom + top) * 0.5f, z + face + 0.012f), b - a - 0.7f, top - bottom, lobby ? Letters[0] : Letters[((style >> 14) & 0xff) % Letters.Length], ShopCode(hours));
         }
 
         private static readonly float[] Posts = { -1.585f, -0.8f, 0.8f, 1.585f };

@@ -208,7 +208,8 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
     if (i.mode == 6)
     {
         uint trade = (code >> 3) & 7u, hours = code >> 6;
-        half on = hours == 0u ? 0.0h : hours == 2u ? 1.0h : (half)step(12.0, _AfterfallCity.y) * (half)step(_AfterfallCity.y, hours == 1u ? 22.6 : 20.2);
+        // A shut shop leaves one lamp on over the counter (RoomLamps).
+        half on = hours == 0u ? 0.0h : hours == 2u ? 1.0h : _AfterfallCity.y > 12.0 && _AfterfallCity.y < (hours == 1u ? 22.6 : 20.2) ? 1.0h : 0.2h;
         half3 lampColour = trade == 1u || trade == 2u ? half3(1.0h, 0.55h, 0.24h) : trade == 3u ? half3(1.0h, 0.78h, 0.52h) : half3(1.0h, 0.86h, 0.66h);
         half3 lamp = lampColour * (_AfterfallCity.x * (half)i.map.z * on * 1.9h);
         half3 inside = AfterfallShop(m, slope, trade, px, day, lamp);

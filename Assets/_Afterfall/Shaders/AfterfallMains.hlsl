@@ -97,7 +97,8 @@ bool AfterfallHidden(half mode, float2 uv, float3 positionWS)
 }
 
 // How bright a lamp or a lit sign shines now, from its vertex alpha (CityLights: 0 is dead, about a third
-// fails and stutters, a half goes off late in the evening, six tenths when the shops shut, more is its strength).
+// fails and stutters, a half goes off late in the evening, six tenths when the shops shut, more is its strength;
+// a shop's own, a little under a half or over six tenths, burn low from then on).
 half AfterfallLampLight(half code, half power)
 {
     half steady = code;
@@ -106,7 +107,7 @@ half AfterfallLampLight(half code, half power)
         float t = _Time.y * 7.0 + code * 977.0;
         steady = AfterfallCityNoise(float2(t, code * 391.0)) * AfterfallCityNoise(float2(t * 0.09, 7.0)) > 0.2 ? 0.8h : 0.06h;
     }
-    else if (code > 0.45h && code < 0.65h) steady = _AfterfallCity.y > 12.0 && _AfterfallCity.y < (code < 0.55h ? 22.6 : 20.2) ? 0.9h : 0.0h;
+    else if (code > 0.45h && code < 0.65h) steady = _AfterfallCity.y > 12.0 && _AfterfallCity.y < (code < 0.55h ? 22.6 : 20.2) ? 0.9h : code < 0.48h || code > 0.62h ? 0.3h : 0.0h;
     return steady * _AfterfallCity.x * power;
 }
 

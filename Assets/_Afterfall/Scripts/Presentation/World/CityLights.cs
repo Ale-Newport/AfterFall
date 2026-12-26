@@ -69,6 +69,12 @@ namespace Afterfall.Presentation
         /// <summary>A sign that goes off late in the evening, and one that goes off when the shops shut.</summary>
         public const float Evening = 0.5f, ShopHours = 0.6f;
 
+        /// <summary>The same for a shop's sign and the lamps inside: they stay on low when it has shut (<see cref="AfterHours"/>).</summary>
+        internal const float EveningShop = 0.46f, DayShop = 0.64f;
+
+        /// <summary>What is left of a shop's light after it has shut.</summary>
+        internal const float AfterHours = 0.3f;
+
         private static float _hour = 12f, _homes = 0.12f;
 
         /// <summary>
@@ -101,7 +107,7 @@ namespace Afterfall.Presentation
         internal static float LampStrength(float code)
         {
             if (code < 0.45f) return 0f;
-            if (code < 0.65f) return _hour > 12f && _hour < (code < 0.55f ? 22.6f : 20.2f) ? 0.9f : 0f;
+            if (code < 0.65f) return _hour > 12f && _hour < (code < 0.55f ? 22.6f : 20.2f) ? 0.9f : code < 0.48f || code > 0.62f ? AfterHours : 0f;
             return code;
         }
 
