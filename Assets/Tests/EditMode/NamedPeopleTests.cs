@@ -292,6 +292,47 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void InAFallenDistrictNobodyStandsOnTheDoorstepUntilTheSurvivorComesToTheDoor()
+        {
+            GameSession g = Street(out ColonistState first, OutbreakMode.FirstDays);
+            OutbreakTimeline.Place here = g.Outbreak.PlaceAt(first.Anchor.X, first.Anchor.Z);
+            g.World.Clock.Advance(g.Outbreak.TimeOf(here.FallsAt + OutbreakTimeline.FallingHours + 1) - g.Now);
+            for (int i = 0; i < 180; i++)
+            {
+                TestSupport.Run(g, 1, .25);
+                g.World.Zombies.Clear();
+            }
+            bool Kept(ColonistState c) => !c.Recruited && c.Activity != ColonistActivity.Down && g.World.Outbreak.Inside.Contains(c.Id.Value) && g.Traffic.AtDoor(c.Anchor);
+            float Away(ColonistState c) => Vec3.DistanceXZ(c.Position, g.Player.Position);
+            List<ColonistState> stayed = g.World.Colonists.Values.Where(Kept).Where(c => Away(c) > ColonySystem.CallRadius && Away(c) < ColonySystem.RoutineNear).ToList();
+            Assert.Greater(stayed.Count, 3);
+            foreach (ColonistState c in stayed) Assert.IsTrue(g.Colony.IsHidden(c), $"{c.Name}: {c.Status}, {Vec3.DistanceXZ(c.Position, c.Anchor):0.0} m from the door");
+            GameSession copy = OutbreakTests.Reload(g);
+            Assert.IsTrue(copy.Colony.IsHidden(copy.World.Colonists[stayed[0].Id]), "A save keeps them in");
+
+            ColonistState someone = stayed.OrderBy(Away).First();
+            var told = new List<string>();
+            using (g.Events.Subscribe<Notification>(n => told.Add(n.Message)))
+            {
+                Vec3 step = someone.Position;
+                g.Player.Position = g.World.Layout.Ground(step.X + 9, step.Z);
+                TestSupport.Run(g, 60, .25);
+                Assert.IsTrue(g.Colony.IsHidden(someone), "They call, but do not open yet");
+                Assert.AreEqual(1, told.Count(t => t.StartsWith(someone.Name + ", behind a door: ")), string.Join(" / ", told));
+                g.Player.Position = g.World.Layout.Ground(step.X + 2, step.Z);
+                g.World.Zombies.Clear();
+                TestSupport.Run(g, 5, .25);
+            }
+            Assert.IsFalse(g.Colony.IsHidden(someone));
+            Assert.AreNotEqual("afraid", g.Recruit(someone.Id).Code);
+            if (someone.Recruited) return;
+            g.Player.Position = g.World.Layout.Ground(someone.Position.X + 30, someone.Position.Z);
+            g.World.Zombies.Clear();
+            TestSupport.Run(g, 20, .25);
+            Assert.IsTrue(g.Colony.IsHidden(someone), "And in again when the survivor has gone");
+        }
+
+        [Test]
         public void ThoseWhoLiveInTheCountryAndColonistsAreNotCountedAmongThem()
         {
             Assert.IsTrue(SurvivorSeeds.OfTheStreets("survivor:walk:1:2") && SurvivorSeeds.OfTheStreets("transit:bus:1:porter") && SurvivorSeeds.OfTheStreets("survivor:ward:1:2"));

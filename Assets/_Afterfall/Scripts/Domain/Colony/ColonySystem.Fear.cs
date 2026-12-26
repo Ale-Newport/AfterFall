@@ -21,6 +21,9 @@ namespace Afterfall.Domain.Colony
         public const float ComfortRadius = 4f;
         public const double ComfortSeconds = 3.0;
 
+        /// <summary>Where the infected have the streets, those behind a door call out to a survivor this near, and open to one who comes to it.</summary>
+        public const float CallRadius = 12f;
+
         /// <summary>Someone the infected killed lies there this long before they get up.</summary>
         public const float LiesFrom = 12f, LiesTo = 25f;
 
@@ -129,6 +132,14 @@ namespace Afterfall.Domain.Colony
             }
             if (toPlayer < ComfortRadius && until > now + ComfortSeconds) until = streets.Scared[id] = now + ComfortSeconds;
             if (now < until) return true;
+            // Nobody goes back to their day in a district the infected have. They wait for somebody living before the door.
+            if (StaysIndoors(c, now) && toPlayer > ComfortRadius)
+            {
+                c.Status = Inside;
+                if (toPlayer < CallRadius && !_world.Player.InVehicle && _whispered.Add(id))
+                    _bus?.Publish(new Notification($"{c.Name}, behind a door: \"{StreetStories.CallFromDoor(_world.Seed, c.SeedKey)}\"", Severity.Info));
+                return true;
+            }
             streets.Hidden.Remove(id);
             streets.Scared.Remove(id);
             _whispered.Remove(id);

@@ -61,9 +61,14 @@ namespace Afterfall.Domain.Colony
             return StreetStories.Of(_world.Seed, key, SurvivorSeeds.TradeOf(job), Outbreak.StageOf(place, _world.Clock.ElapsedSeconds), place.Name, story ?? "", item, count);
         }
 
+        private const string Inside = "Keeping out of sight";
+
+        /// <summary>The infected have the streets where someone not yet recruited lives, or are about to.</summary>
+        private bool StaysIndoors(ColonistState c, double now) => Outbreak != null && c.SeedKey.Length > 0 && Outbreak.StageAt(c.Anchor, now) >= DistrictStage.Falling;
+
         /// <summary>
         /// True while the state of the district decides what someone not yet recruited does: traders close early, and
-        /// once the infected have the streets the people who stayed keep to a doorway.
+        /// once the infected have the streets the people who stayed go in at a door and come out to the survivor who stands before it.
         /// </summary>
         private bool FollowStage(ColonistState c, double now, float dt, float toPlayer)
         {
@@ -85,7 +90,8 @@ namespace Afterfall.Domain.Colony
                 c.Status = "Talking to you";
                 return true;
             }
-            StayAt(c, c.Anchor, "Getting off the street", "Keeping out of sight", dt);
+            StayAt(c, c.Anchor, "Getting off the street", Inside, dt);
+            if (!c.HasMoveTarget && toPlayer > CallRadius && Streets != null && Vec3.DistanceXZ(c.Position, c.Anchor) < 1.6f && Streets.AtDoor(c.Position)) _world.Outbreak.Hidden.Add(c.Id.Value);
             return true;
         }
 
