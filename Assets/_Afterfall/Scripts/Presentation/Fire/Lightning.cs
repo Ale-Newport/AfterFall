@@ -9,7 +9,10 @@ namespace Afterfall.Presentation
     /// </summary>
     internal sealed class Lightning
     {
-        private const int Bolts = 3, Pieces = 320;
+        private const int Bolts = 3, Pieces = 380;
+
+        // The lowest pieces of the channel, each of which is broken up once more.
+        private const int Near = 7;
 
         /// <summary>Seconds until nothing is left of one.</summary>
         internal const float Lasts = 0.75f;
@@ -72,8 +75,14 @@ namespace Afterfall.Presentation
             at.position = ground;
             Vector3 top = cloud - ground;
             Channel(_main, 64, top, Vector3.zero, 0.2f);
-            Add(_main, 64, 0.17f, 0.12f, 0f, 1f, 1f);
+            Add(_main, 64 - Near, 0.17f, 0.125f, 0f, 1f, 1f);
             Piece(top, Vector3.zero, 110f, 2f, 0.9f);
+            // Whoever stands beside it sees its finer kinks.
+            for (int i = 64 - Near; i < 64; i++)
+            {
+                Channel(_line, 8, _main[i], _main[i + 1], 0.24f);
+                Add(_line, 8, 0.125f, 0.12f, 0f, 1f, 1f);
+            }
             int branches = Random.Range(6, 10);
             for (int i = 0; i < branches; i++)
             {
@@ -110,7 +119,7 @@ namespace Afterfall.Presentation
                     off.y *= 0.35f;
                     line[i] = (line[i - step / 2] + line[i + step / 2]) * 0.5f + off;
                 }
-                aside *= 0.56f;
+                aside *= 0.6f;
             }
         }
 

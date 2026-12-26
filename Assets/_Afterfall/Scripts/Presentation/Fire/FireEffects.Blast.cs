@@ -7,7 +7,7 @@ namespace Afterfall.Presentation
     internal sealed partial class FireEffects
     {
         /// <summary>By quality level: puffs in the ring of dust, sparks, and pieces torn out of the ground, for a blast that reaches 6 m.</summary>
-        private static readonly int[] Dusts = { 10, 16, 20, 24 }, Glints = { 24, 44, 64, 80 }, Torn = { 8, 14, 20, 24 };
+        private static readonly int[] Dusts = { 14, 26, 38, 46 }, Glints = { 24, 44, 64, 80 }, Torn = { 8, 14, 20, 24 };
 
         /// <summary>The white of the first moment, before the fire is yellow, and that of an electric arc.</summary>
         private static readonly Color WhiteHot = new Color(1f, 0.93f, 0.8f), ArcLight = new Color(0.72f, 0.8f, 1f);
@@ -41,8 +41,8 @@ namespace Afterfall.Presentation
             Ground under = stands && _gc.Audio.Place != null ? _gc.Audio.Place.GroundOf(ground, hit.collider) : Ground.Dirt;
 
             Clouds.Blast(ground, radius, new SmokeField(ground.ToSim(), Mathf.Min(3f + 2f * size, SmokeField.Farthest), 8f, Space));
-            Lights.Burst(ground + Vector3.up * (1.3f * size), WhiteHot, 60f * size, 14f + 22f * size, 0.2f);
-            Lights.Burst(ground + Vector3.up * (1.6f * size), FireLights.Warm, 13f * size, 8f + 10f * size, 1.1f);
+            Lights.Burst(ground + Vector3.up * (1.3f * size), WhiteHot, 130f * size, 20f + 32f * size, 0.2f);
+            Lights.Burst(ground + Vector3.up * (1.6f * size), FireMaterials.Warm, 26f * size, 12f + 14f * size, 1.1f);
             if ((ground - Eye).sqrMagnitude < 120f * 120f)
             {
                 Dust(ground, size, under);
@@ -66,15 +66,15 @@ namespace Afterfall.Presentation
             float turn = Random.value * 6.28f;
             for (int i = 0; i < count; i++)
             {
-                float a = turn + (i + Random.Range(-0.35f, 0.35f)) * Mathf.PI * 2f / count, push = Random.Range(9f, 17f) * size;
+                float a = turn + (i + Random.Range(-0.35f, 0.35f)) * Mathf.PI * 2f / count, push = Mathf.Lerp(5f, 19f, Mathf.Sqrt(Random.value)) * size;
                 var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 Vector3 from = ground + way * (0.5f * size) + Vector3.up * 0.25f;
                 const float drag = 2.6f;
                 float room = Free(from, way, push / drag);
                 Puffs.Release(new Puffs.Puff
                 {
-                    At = from, Push = way * (push * room) + Vector3.up * Random.Range(0.1f, 0.7f), Drag = drag, Rise = Random.Range(0.02f, 0.12f), Wind = 0.35f,
-                    Radius = 0.35f * size, Grown = Random.Range(1.3f, 2.1f) * size * Mathf.Lerp(0.55f, 1f, room), Seconds = Random.Range(2.6f, 5f), Colour = colour, Glow = FireLights.Warm * 0.8f, GlowSeconds = 0.35f
+                    At = from, Push = way * (push * room) + Vector3.up * Random.Range(0.1f, 0.6f), Drag = drag, Rise = Random.Range(0.02f, 0.1f), Wind = 0.35f,
+                    Radius = 0.5f * size, Grown = Random.Range(1.7f, 2.9f) * size * Mathf.Lerp(0.5f, 1f, room), Seconds = Random.Range(3f, 6.5f), Colour = colour, Glow = FireMaterials.Warm * 0.8f, GlowSeconds = 0.35f
                 });
             }
             // Indoors it shakes the dust out of the ceiling.
@@ -145,7 +145,7 @@ namespace Afterfall.Presentation
             Puffs.Release(new Puffs.Puff
             {
                 At = at, Push = new Vector3(Random.Range(-0.6f, 0.6f), 0.7f, Random.Range(-0.6f, 0.6f)), Drag = 2f, Rise = 0.25f, Wind = 0.6f, Radius = 0.07f, Grown = Random.Range(0.35f, 0.55f), Seconds = Random.Range(1.3f, 2.2f),
-                Colour = new Color(0.74f, 0.74f, 0.73f, 0.5f), Glow = FireLights.Warm * 2.5f, GlowSeconds = 0.12f
+                Colour = new Color(0.74f, 0.74f, 0.73f, 0.5f), Glow = FireMaterials.Warm * 2.5f, GlowSeconds = 0.12f
             });
         }
 

@@ -48,7 +48,8 @@ Shader "Afterfall/Lightning"
                 Varyings output;
                 float3 middle = TransformObjectToWorld(input.positionOS.xyz), half_ = TransformObjectToWorldDir(input.along.xyz, false);
                 float away = distance(middle, _WorldSpaceCameraPos), pixel = away * 2.0 / (abs(UNITY_MATRIX_P._m11) * _ScreenParams.y);
-                float length_ = length(half_), core = max(input.along.w, pixel * 1.1);
+                // A channel is no thicker than a hand; from afar it is as wide as its glare.
+                float length_ = length(half_), core = max(min(input.along.w, away * 0.005), pixel * 1.1);
                 bool cloud = input.look.z > 1.5;
                 float3 dir = cloud ? UNITY_MATRIX_V[0].xyz : half_ / max(length_, 1e-4);
                 float3 side = cloud ? UNITY_MATRIX_V[1].xyz : normalize(cross(dir, middle - _WorldSpaceCameraPos) + 1e-5);
@@ -58,7 +59,7 @@ Shader "Afterfall/Lightning"
                 output.positionCS = TransformWorldToHClip(middle + dir * at.x + side * at.y);
                 output.at = at;
                 // Thinner than a pixel it is drawn a pixel wide and that much dimmer.
-                float bright = input.look.w * (input.look.z > 0.5 && !cloud ? _Bolt.y : _Bolt.x) * lerp(1.0, saturate(input.along.w / core), 0.6);
+                float bright = input.look.w * (input.look.z > 0.5 && !cloud ? _Bolt.y : _Bolt.x) * lerp(1.0, saturate(min(input.along.w, away * 0.005) / core), 0.6);
                 output.piece = float4(length_, core, glow, bright * pow(max(ComputeFogIntensity(ComputeFogFactor(output.positionCS.z)), 1e-3), 0.4) * _AfterfallFireLook.x);
                 output.kind = input.look.z;
                 return output;

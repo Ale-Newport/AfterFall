@@ -8,7 +8,7 @@ Shader "Afterfall/Sparks"
     }
     SubShader
     {
-        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Transparent" "Queue"="Transparent+18" "IgnoreProjector"="True" }
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Transparent" "Queue"="Transparent+22" "IgnoreProjector"="True" }
         Pass
         {
             Blend One One, Zero One
@@ -20,12 +20,13 @@ Shader "Afterfall/Sparks"
             #pragma fragment Fragment
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Assets/_Afterfall/Shaders/AfterfallFlames.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 float _Now;
             CBUFFER_END
 
-            float4 _AfterfallFireLook; // brightness for the hour's exposure
+            float4 _AfterfallFireLook; // brightness for the hour's exposure; z: colour for its grading
 
             struct Attributes
             {
@@ -38,7 +39,7 @@ Shader "Afterfall/Sparks"
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
-                float2 corner : TEXCOORD0;
+                float3 corner : TEXCOORD0; // z: how much of its length is round at each end
                 float3 color : TEXCOORD1;
             };
 
@@ -68,25 +69,27 @@ Shader "Afterfall/Sparks"
                 float3 tail = from + Flown(input.way.xyz, input.way.w, input.more.z, max(age - 0.024, 0.0));
                 float3 along = head - tail, view = normalize(head - _WorldSpaceCameraPos);
                 float away = distance(head, _WorldSpaceCameraPos), least = away * 1.2 / (abs(UNITY_MATRIX_P._m11) * _ScreenParams.y);
-                float wide = max(input.more.x, least), run = length(along);
+                // Right before the eye it is a streak, not a slab.
+                float wide = clamp(input.more.x, least, least * 3.5), run = length(along);
                 along = run > 1e-4 ? along / run : float3(0.0, 1.0, 0.0);
                 float3 side = cross(along, view);
                 float across = length(side);
                 side = across > 0.05 ? side / across : UNITY_MATRIX_V[0].xyz;
                 float3 at = lerp(tail, head, input.look.y * 0.5 + 0.5) + along * (input.look.y * wide) + side * (input.look.x * wide);
                 output.positionCS = TransformWorldToHClip(at);
-                output.corner = input.look.xy;
+                output.corner = float3(input.look.xy, wide / (run * 0.5 + wide));
                 float heat = input.more.y * (1.0 - gone * 0.8);
                 float3 iron = lerp(float3(3.2, 0.55, 0.06), float3(7.5, 4.6, 2.0), saturate(heat)), arc = lerp(float3(2.0, 0.6, 0.2), float3(6.0, 7.5, 9.5), saturate(heat * 1.4 - 0.3));
                 // A crackle: they do not glow evenly.
                 float crackle = 0.65 + 0.35 * sin(age * 90.0 + input.look.z * 700.0 + input.way.x * 40.0);
-                output.color = lerp(iron, arc, input.more.w) * (crackle * saturate((1.0 - gone) * 2.5) * min(input.more.x / wide * 1.4, 1.0) * _AfterfallFireLook.x * ComputeFogIntensity(ComputeFogFactor(output.positionCS.z)));
+                output.color = AfterfallFireHue(lerp(iron, arc, input.more.w), _AfterfallFireLook.z) * (crackle * saturate((1.0 - gone) * 2.5) * min(input.more.x / wide * 1.4, 1.0) * saturate(away * 1.4 - 0.5) * _AfterfallFireLook.x * ComputeFogIntensity(ComputeFogFactor(output.positionCS.z)));
                 return output;
             }
 
             half4 Fragment(Varyings input) : SV_Target
             {
-                float body = saturate(1.0 - input.corner.x * input.corner.x) * saturate((1.0 - abs(input.corner.y)) * 4.0) * (0.6 + 0.4 * input.corner.y);
+                float2 end = float2(input.corner.x, max(abs(input.corner.y) - 1.0 + input.corner.z, 0.0) / input.corner.z);
+                float body = saturate(1.0 - dot(end, end)) * (0.6 + 0.4 * input.corner.y);
                 return half4(input.color * body, 0.0);
             }
             ENDHLSL

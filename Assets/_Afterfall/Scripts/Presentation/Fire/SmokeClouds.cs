@@ -284,10 +284,10 @@ namespace Afterfall.Presentation
             {
                 float r = Frac(Mathf.Sin((i + 1) * 12.9898f + c.Seed * 7.1f) * 43758.547f), q = Frac(r * 57.31f), a = i * 2.399963f + c.Seed * 3f;
                 bool ball = i < 5;
-                float aside = (ball ? 1.05f + 0.75f * r : 0.55f + 0.45f * r) * s, up = (ball ? 0.7f + 0.6f * q : 1.55f + 0.4f * (i - 5)) * s;
+                float aside = (ball ? 0.8f + 1.2f * r : 0.4f + 0.75f * r) * s, up = (ball ? 0.5f + 0.95f * q : 1.5f + 0.45f * (i - 5)) * s;
                 float climbs = (ball ? 0.9f + 1.5f * q : 2.3f + 1.05f * (i - 5)) * s;
                 var at = new Vector3(Mathf.Cos(a) * aside * thrown, up * thrown + climbs * risen, Mathf.Sin(a) * aside * thrown);
-                float wide = s * ((ball ? 1.15f + 0.45f * q : 1.2f + 0.3f * q) * (0.25f + 0.75f * thrown) + (ball ? 0.34f + 0.14f * r : 0.4f + 0.06f * (i - 5)) * Mathf.Pow(t, 0.72f));
+                float wide = s * ((ball ? 0.85f + 0.8f * Frac(q * 31.7f) : 1f + 0.6f * q) * (0.25f + 0.75f * thrown) + (ball ? 0.34f + 0.14f * r : 0.4f + 0.06f * (i - 5)) * Mathf.Pow(t, 0.72f));
                 // Under a ceiling it cannot rise: it runs out along it.
                 float over = at.y + wide * 0.55f - c.Ceiling;
                 if (over > 0f)
