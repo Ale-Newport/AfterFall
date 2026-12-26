@@ -41,6 +41,9 @@ namespace Afterfall.Presentation.UI
             Write();
         }
 
+        /// <summary>What a window has to add about the item in a slot, on a line of its own; "" for nothing.</summary>
+        public System.Func<ItemSlot, string> More { get; set; }
+
         /// <summary>The slot it speaks of; null for none.</summary>
         public ItemSlot Slot => _slot ?? _kept;
 
@@ -92,7 +95,8 @@ namespace Afterfall.Presentation.UI
                 _facts.text = of.Facts;
             }
             // Descriptions name keys as they are at first; the player may have changed them, or hold a gamepad.
-            string about = any ? of.About : _hint;
+            string about = any ? of.About : _hint, more = any && More != null ? More(of) : "";
+            if (more.Length > 0) about = about.Length > 0 ? about + "\n" + more : more;
             _about.text = input != null ? input.Hint(about) : about;
             UiKit.SetClass(_about, "item-note-about--long", any && about.Length > Long && about.Length <= Longest);
             UiKit.SetClass(_about, "item-note-about--longest", any && about.Length > Longest);

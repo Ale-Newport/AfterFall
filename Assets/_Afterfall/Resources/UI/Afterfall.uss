@@ -79,7 +79,7 @@
 .pane-head { height: 34px; flex-shrink: 0; margin-left: 3px; }
 .pane-head > .subtitle { margin: 0 10px 0 0; flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pane-head > .btn { flex-shrink: 0; margin-right: 0; margin-left: 6px; }
-.pane-facts { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0 6px 0 0; }
+.pane-facts { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0 6px 0 0; -unity-text-align: middle-left; }
 
 /* The note about the item under the pointer: its height stays, whatever it says, and holds the longest description there is (windows_ui) */
 .item-note {
@@ -115,6 +115,7 @@
 .machine-half > .pane-head { margin-right: 3px; }
 .pane .bar { margin-left: 3px; }
 .machine-half { flex-shrink: 0; }
+.row.machine-fuels { align-items: flex-start; }
 /* A few slots in one line: a rounded pixel must not send the last one to the next. */
 .machine-half > .grid, .machine-fuels > .grid { flex-wrap: nowrap; flex-shrink: 0; }
 .machine-fuel { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-left: 8px; }
@@ -135,7 +136,7 @@
 .tight .window--three { width: 1180px; }
 .tight .window--machine { width: 934px; }
 .tight .nearby-list { width: 190px; }
-.tight .window--three > .window-body { height: 256px; }
+.tight .window--three > .window-body { height: 202px; }
 .tight .item-note-about--longest { font-size: 11px; }
 .tight .window--one > .item-note, .tight .inventory-side > .item-note { height: 114px; }
 .tight .machine-fuel .chip-label { font-size: 13px; }
@@ -681,6 +682,8 @@
 /* Going through containers: the shade over a stack that waits, and the list of what is within reach */
 .slot-work { position: absolute; left: 0; right: 0; bottom: 0; background-color: rgba(226, 178, 84, 0.34); border-radius: 5px; }
 .nearby-list { width: 220px; flex-shrink: 0; }
-.window--three > .window-body { height: 318px; }
-.nearby-place { flex-direction: column; align-items: flex-start; margin-bottom: 4px; padding: 5px 9px; white-space: normal; }
+/* A heading and three rows of slots: as much as any container has; it stays as high as it is when the place changes. */
+.window--three > .window-body { height: 250px; }
+.nearby-place { flex-direction: column; align-items: flex-start; margin-bottom: 4px; padding: 4px 9px; white-space: normal; }
+.nearby-place > Label { margin: 0; padding: 0; }
 .nearby-name { font-size: 15px; -unity-font-style: bold; color: rgb(232, 226, 206); }

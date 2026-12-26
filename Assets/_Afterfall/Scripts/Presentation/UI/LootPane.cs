@@ -128,12 +128,17 @@ namespace Afterfall.Presentation.UI
         }
 
         /// <summary>"5 of 20 slots · 12.3 kg", or that there is nothing in it.</summary>
-        public static string Filled(Inventory inv)
+        public static string Filled(Inventory inv) => Stacks(inv) == 0 ? "Empty" : $"{SlotsUsed(inv)} · {inv.TotalWeight:0.0} kg";
+
+        /// <summary>The same without the weight, where that is said beside it.</summary>
+        public static string SlotsUsed(Inventory inv) => $"{Stacks(inv)} of {inv.SlotCount} slots";
+
+        private static int Stacks(Inventory inv)
         {
             int stacks = 0;
             for (int i = 0; i < inv.SlotCount; i++)
                 if (!inv.GetSlot(i).IsEmpty) stacks++;
-            return stacks == 0 ? "Empty" : $"{stacks} of {inv.SlotCount} slots · {inv.TotalWeight:0.0} kg";
+            return stacks;
         }
 
         private void Draw()
