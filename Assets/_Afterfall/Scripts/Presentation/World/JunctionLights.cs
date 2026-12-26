@@ -15,7 +15,9 @@ namespace Afterfall.Presentation
         private readonly int[] _shown = { -1, -1, -1, -1 };
         private readonly MeshRenderer[,] _discs = new MeshRenderer[4, 2];
         private readonly Glint[] _glints = new Glint[8]; // the two heads of each arm on wet asphalt
-        private static readonly Color[] Shine = { new Color(5f, .12f, .06f), new Color(5f, 2.1f, .1f), new Color(.12f, 4.4f, 1.5f) };
+
+        /// <summary>The light of a signal's red, amber and green as wet asphalt mirrors it (linear, candela): a match for a street lamp.</summary>
+        internal static readonly Color[] Shine = { new Color(30f, .7f, .35f), new Color(26f, 11f, .5f), new Color(.6f, 24f, 8f) };
 
         internal JunctionLights(Transform parent, BasinWorld basin)
         {

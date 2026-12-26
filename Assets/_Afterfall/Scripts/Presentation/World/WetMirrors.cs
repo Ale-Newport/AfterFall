@@ -13,6 +13,9 @@ namespace Afterfall.Presentation
 
         /// <summary>The way it shines, zero for all of them: nobody sees the streak of a signal that is turned away.</summary>
         public Vector3 Facing;
+
+        /// <summary>How much of it shows from the camera past the buildings, 0 to 1.</summary>
+        internal float Seen;
     }
 
     /// <summary>
@@ -97,6 +100,9 @@ namespace Afterfall.Presentation
             const float chunk = Afterfall.Domain.World.WorldLayout.ChunkSize;
             _near.Clear();
             Vector3 world = eye.ToWorld();
+            // Signals and fires stand behind the buildings like the lamps.
+            foreach (Glint g in Others)
+                if (g.Light.maxColorComponent > 0.01f) g.Seen = Mathf.MoveTowards(g.Seen, _streets.Sees(world, g.World + g.Facing * 0.8f) ? 1f : 0f, 0.34f);
             foreach (LampField field in LampField.Loaded)
             {
                 if (field.Lamps == null) continue;
@@ -134,7 +140,7 @@ namespace Afterfall.Presentation
             foreach (Glint g in Others)
             {
                 if (g.Light.maxColorComponent <= 0.01f) continue;
-                float shown = g.Facing == Vector3.zero ? 1f : Mathf.Clamp01(Vector3.Dot(g.Facing, (eye - g.World).normalized) * 3f);
+                float shown = g.Seen * (g.Facing == Vector3.zero ? 1f : Mathf.Clamp01(Vector3.Dot(g.Facing, (eye - g.World).normalized) * 3f));
                 if (shown > 0f) Offer(new Near { World = g.World, Light = g.Light * shown }, eye, level, down, edge, whole, most);
             }
             float last = _best[most].Score, night = CityLights.Night;
