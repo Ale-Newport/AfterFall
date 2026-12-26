@@ -23,6 +23,8 @@ namespace Afterfall.Domain.World
                 bool mirrored = shift > 0.5f;
                 if (what < 0.14f)
                 {
+                    // Nobody digs up and seals again a lane that crumbles at its edges.
+                    if (!kerbed && s.Half < 4f) continue;
                     // Trenches dug for a pipe run with the street or straight across it.
                     bool trench = size > 0.55f;
                     float half = 0.45f + size * 0.75f;
