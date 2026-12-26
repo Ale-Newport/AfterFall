@@ -12,10 +12,11 @@ Cedar Rise uses independent frontage and depth profiles for its residential rows
 
 The terrain paints only asphalt and paving. Everything finer comes from `StreetPlan` (Domain), a pure function of the roads that touch a chunk:
 
-- `StreetEdge` is the one outline of the kerbed carriageways: the union of the streets with rounded corners. `WorldBuilder.PaintRoad` and the kerb stones both read it, so paint and kerb cannot drift apart.
+- `StreetEdge` is the one outline of the kerbed carriageways: the union of the streets with rounded corners. `WorldBuilder.PaintRoad` and the kerb stones both read it, so paint and kerb cannot drift apart. A paved edge falls from full to nothing in a straight line over most of a texel on either side (`StreetEdge.Rim`): the ground's texels are a metre wide on the coast, and a sharper edge would come out as steps. The noise that frays the borders between kinds of earth never reaches over a paved edge.
 - Kerbs follow that outline, drop for crossings and paths, lie flat across drives and stop where a road without kerbs carries on.
 - Markings are flat quads: zebra crossings, stop and give-way lines, centre dashes, edge lines, kerbside bays (never where moving traffic runs), lane arrows that show only turns the junction has, car park bays and hatched loading yards.
-- Wear follows: patches, sealed cracks, manholes, drains, oil, tyre marks before stop lines, tree squares, leaves and litter.
+- Traffic lights and stop lines stand only at streets of five metres and more. The narrower lanes and tracks have no pavement to put a post on, and where only they meet there is no light at all; the traffic still takes its turns there. `StreetTraffic.District.Posts` lists what stands at a crossing.
+- Wear follows: patches (not on narrow lanes without kerbs), sealed cracks, manholes, drains, oil, tyre marks before stop lines, tree squares, leaves and litter.
 
 Chance is seeded by place, so a street that crosses a chunk border is dressed the same from both sides. `StreetMesher` turns a plan into one flat mesh and one kerb mesh per 128 m cell on a worker thread, and `StreetViews` streams them within 440 m. All of it shares one generated sheet (`StreetAtlas`) and the `Afterfall/Street` shader, which fades litter at 72 m, covers and patches at 110 m and paint at 440 m. There are no colliders: driving and navigation do not change. Preview a chunk without Unity with `dotnet run -c Release --project tools/dotnet/ArtPreview -- street-surface <outdir>`.
 
