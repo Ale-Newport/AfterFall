@@ -15,8 +15,9 @@ namespace Afterfall.Presentation
     public sealed partial class Woods
     {
         /// <summary>
-        /// How far from the survivor the woodland has bodies, and how far from the middle of the NavMesh to each side it is
-        /// baked in: the window follows the survivor only every 80 m, and even then nobody walks through a trunk within 120 m of him.
+        /// How far from the survivor the woodland has bodies, and how far from the middle of the NavMesh to each side its trunks
+        /// are cut out of the walkable ground. The window reaches 256 m and follows the survivor once they are 80 m from its
+        /// middle: in its outer 56 m walkers pass through trunks, but never within some 110 m of the survivor.
         /// </summary>
         public const float SolidRadius = 70f, NavRadius = 200f;
         private const int MostMoved = 40;

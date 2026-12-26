@@ -391,8 +391,8 @@ namespace Afterfall.Domain.World
         }
 
         /// <summary>
-        /// The size of a bush or a young tree, by a roll from 0 to 1. Young trees stay below three metres: what looks like a
-        /// tree can be cut and stands in the way, and they cannot and do not.
+        /// The size of a bush or a young tree, by a roll from 0 to 1. The tallest young trees are three metres high or a hand
+        /// more: what looks like a tree can be cut and stands in the way, and they cannot and do not.
         /// </summary>
         public static float BushSize(Growth kind, bool hedge, float roll)
         {
