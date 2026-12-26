@@ -80,8 +80,8 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>The widest and longest of what stands or drives in a street.</summary>
         public const float WidestHalf = 1.05f, LongestHalf = 2.9f;
 
-        /// <summary>Half the length of the sedan that stopping places and gaps were first measured for.</summary>
-        public const float PlainHalf = 2.25f;
+        /// <summary>Half the length and width of the sedan that stopping places and gaps were first measured for.</summary>
+        public const float PlainHalf = 2.25f, PlainWide = 0.9f;
 
         public static float HalfWidth(string id) => Of(id).HalfWidth;
         public static float HalfLength(string id) => Of(id).HalfLength;
@@ -92,6 +92,9 @@ namespace Afterfall.Domain.Vehicles
 
         /// <summary>Metres a vehicle reaches further out at each end than a sedan (0 for one that is shorter).</summary>
         public static float Overhang(string id) => Math.Max(0f, HalfLength(id) - PlainHalf);
+
+        /// <summary>Metres a vehicle is wider to each side than a sedan (0 for a narrower one).</summary>
+        public static float Overwidth(string id) => Math.Max(0f, HalfWidth(id) - PlainWide);
 
         /// <summary>The kind for a place, by a roll 0..1.</summary>
         public static string Parked(FleetQuarter quarter, float roll) => Pick(Standing[(int)quarter], roll);

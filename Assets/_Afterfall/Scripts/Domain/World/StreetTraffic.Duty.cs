@@ -60,7 +60,7 @@ namespace Afterfall.Domain.World
                     OutbreakTimeline.Place place = _timeline.PlaceAt(at.X, at.Z);
                     if (car.Home == null || Falls(place) < Falls(car.Home)) car.Home = place;
                 }
-                car.Order = OutbreakTimeline.Order(car.Vehicle.SeedKey);
+                car.Order = Leaves(car.Vehicle.DefId, OutbreakTimeline.Order(car.Vehicle.SeedKey));
                 if (_fall.Off[car.Slot]) StandDown(car);
             }
             foreach (District area in _districts)

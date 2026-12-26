@@ -398,6 +398,20 @@ namespace Afterfall.Domain.World
             return false;
         }
 
+        /// <summary>How wide the widest street at a point is (m); 0 off the road.</summary>
+        internal float StreetWidth(float x, float z)
+        {
+            long k = ((long)(int)Math.Floor(x / SegCell) << 32) ^ (uint)(int)Math.Floor(z / SegCell);
+            if (!_segIndex.TryGetValue(k, out List<int> list)) return 0f;
+            float half = 0f;
+            foreach (int id in list)
+            {
+                Seg s = _segs[id];
+                if (!s.Rail && s.Half > half && WorldLayout.DistanceToSegmentXZ(x, z, s.A, s.B, out _) < s.Half) half = s.Half;
+            }
+            return half * 2f;
+        }
+
         /// <summary>Water at coarse detail: sea, lakes, rivers within their banks (plus a margin).</summary>
         internal bool OverWater(float x, float z, float margin = 4f)
         {

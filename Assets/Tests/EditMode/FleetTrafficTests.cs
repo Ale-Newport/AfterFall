@@ -1,0 +1,280 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Afterfall.Core;
+using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.Vehicles;
+using Afterfall.Domain.World;
+using Afterfall.Services;
+using NUnit.Framework;
+
+namespace Afterfall.Tests.EditMode
+{
+    /// <summary>What drives past: kinds that fit the street, long ones that stop, queue and turn as long ones must, and real ones behind a siren.</summary>
+    public sealed class FleetTrafficTests
+    {
+        private static GameSession City(int seed = 20261107) => OutbreakTests.Start(OutbreakMode.Off, seed);
+
+        private static IEnumerable<StreetTraffic.Car> All(GameSession g) => g.Traffic.Cars.Concat(g.Traffic.LocalCars);
+
+        private static string Kinds(GameSession g) => string.Join(" ", All(g).Select(c => c.Vehicle.DefId));
+
+        private static bool Touching(StreetTraffic.Car a, StreetTraffic.Car b) =>
+            Vec3.DistanceXZ(a.Vehicle.Position, b.Vehicle.Position) < 7f &&
+            FleetRules.Touch(a.Vehicle.Position, a.Vehicle.Yaw, a.HalfWidth, a.HalfLength, b.Vehicle.Position, b.Vehicle.Yaw, b.HalfWidth, b.HalfLength);
+
+        [Test]
+        public void TheTraffic_FitsTheStreets()
+        {
+            GameSession g = City();
+            foreach (IGrouping<FleetQuarter, StreetTraffic.Car> q in All(g).GroupBy(c => c.Quarter))
+                TestContext.WriteLine($"{q.Key} {q.Count()}: " + string.Join(", ", q.GroupBy(c => c.Vehicle.DefId).OrderByDescending(k => k.Count()).Select(k => $"{k.Key} {k.Count()}")));
+            float Share(IEnumerable<StreetTraffic.Car> cars, params string[] kinds) => cars.Count(c => kinds.Contains(c.Vehicle.DefId)) / (float)cars.Count();
+            StreetTraffic.Car[] country = All(g).Where(c => c.Quarter == FleetQuarter.Country).ToArray(), town = All(g).Where(c => c.Quarter == FleetQuarter.Town).ToArray();
+            Assert.Greater(Share(g.Traffic.Cars, "taxi"), 0.12f, "taxis downtown");
+            Assert.Greater(Share(g.Traffic.Cars, "van"), 0.06f, "deliveries downtown");
+            Assert.That(g.Traffic.Cars.Count(c => c.Vehicle.DefId == "police"), Is.InRange(1, 4), "a patrol or two downtown");
+            Assert.Greater(Share(country, "pickup", "suv"), 0.4f);
+            Assert.Greater(Share(town, "hatchback", "sedan", "wagon"), 0.55f);
+            Assert.Less(Share(country, "taxi"), 0.02f);
+            CollectionAssert.AreEquivalent(TestSupport.Content.Vehicles.Keys.Where(k => k != "atv"), All(g).Select(c => c.Vehicle.DefId).Distinct());
+
+            // A van needs five metres of street to turn round in, an ambulance six.
+            var roads = g.World.Layout.Roads.Where(r => !r.Rail).SelectMany(r => Enumerable.Range(1, r.Points.Count - 1).Select(i => (A: r.Points[i - 1], B: r.Points[i], r.Width))).ToArray();
+            foreach (StreetTraffic.Car car in All(g).Where(c => c.HalfLength > 2.45f))
+            {
+                float need = car.Vehicle.DefId == "ambulance" ? 6f : 5f;
+                for (double t = 0; t < car.Route.Period; t += 3)
+                {
+                    Vec3 p = car.Route.Sample(t, out _, out _);
+                    float widest = 0f;
+                    foreach ((Vec3 a, Vec3 b, float width) in roads)
+                        if (width > widest && Math.Min(a.X, b.X) < p.X + 6f && Math.Max(a.X, b.X) > p.X - 6f && Math.Min(a.Z, b.Z) < p.Z + 6f && Math.Max(a.Z, b.Z) > p.Z - 6f &&
+                            WorldLayout.DistanceToSegmentXZ(p.X, p.Z, a, b, out _) < width * 0.5f) widest = width;
+                    if (widest > 0f) Assert.GreaterOrEqual(widest, need, $"{car.Vehicle.SeedKey} {car.Vehicle.DefId} at {p}");
+                }
+            }
+        }
+
+        [Test]
+        public void TheSameWorld_HasTheSameTraffic_AndAnOldSaveItsOwn()
+        {
+            GameSession g = City();
+            Assert.AreEqual(Kinds(g), Kinds(City()));
+            Assert.AreNotEqual(Kinds(g), Kinds(City(7)));
+
+            // One was handed over in a game from before: it keeps what it was. The others drive on where they were.
+            StreetTraffic.Car car = g.Traffic.Cars.First(c => c.Vehicle.DefId == "taxi");
+            VehicleState old = VehicleService.Create(g.World, g.Content, g.Content.Vehicle("sedan"), car.Vehicle.Position, car.Vehicle.Yaw);
+            old.SeedKey = car.Vehicle.SeedKey;
+            old.LockId = "Sedan · KC-1234";
+            g.World.AddVehicle(old);
+            g.Player.Position = g.World.Layout.Ground(1360f, 6970f) + new Vec3(0f, 100f, 0f);
+            for (int i = 0; i < 240; i++)
+            {
+                g.World.Clock.Advance(0.25);
+                g.Traffic.Step(0.25);
+            }
+            GameSession r = OutbreakTests.Reload(g);
+            VehicleState kept = r.World.Vehicles.Values.Single(v => v.SeedKey == old.SeedKey);
+            Assert.AreEqual("sedan", kept.DefId);
+            Assert.AreEqual(old.LockId, kept.LockId);
+            Assert.IsFalse(All(r).Any(c => c.Vehicle.SeedKey == old.SeedKey));
+            Dictionary<string, StreetTraffic.Car> now = All(r).ToDictionary(c => c.Vehicle.SeedKey);
+            foreach (StreetTraffic.Car c in All(g).Where(c => c != car))
+            {
+                Assert.AreEqual(c.Vehicle.DefId, now[c.Vehicle.SeedKey].Vehicle.DefId, c.Vehicle.SeedKey);
+                Assert.Less(Vec3.DistanceXZ(c.Vehicle.Position, now[c.Vehicle.SeedKey].Vehicle.Position), 0.05f, c.Vehicle.SeedKey);
+            }
+            Assert.AreEqual(SaveOf(g), SaveOf(g));
+        }
+
+        private static string SaveOf(GameSession g) =>
+            Afterfall.Persistence.SaveSerializer.ParseObject(Afterfall.Persistence.SaveSerializer.Serialize(g.World, "fleet", 1))["payload"]["World"].ToString();
+
+        [Test]
+        public void ALongOne_WaitsWithItsNoseAtTheLine()
+        {
+            GameSession g = City();
+            Vec3 middle = NorthbridgeJunction.Centre;
+            g.Player.Position = g.World.Layout.Ground(middle.X, middle.Z) + new Vec3(0f, 100f, 0f);
+            var noses = new Dictionary<string, float>();
+            for (int i = 0; i < 4 * 900; i++)
+            {
+                g.World.Clock.Advance(0.25);
+                g.Traffic.Step(0.25);
+                foreach (StreetTraffic.Car c in g.Traffic.Cars)
+                    if (c.Route.Arm >= 0 && c.Speed < 0.01f && c.ToStop < 1f) noses[c.Vehicle.DefId] = c.ToStop - c.HalfLength;
+            }
+            TestContext.WriteLine(string.Join(", ", noses.Select(n => $"{n.Key} {n.Value:0.00}")));
+            Assert.IsTrue(noses.ContainsKey("van"));
+            Assert.GreaterOrEqual(noses.Count, 5);
+            foreach (KeyValuePair<string, float> n in noses) Assert.That(n.Value, Is.InRange(-2.27f, -1.5f), n.Key + " by the middle of its bonnet");
+            foreach (string kind in noses.Keys.Where(k => FleetRules.HalfLength(k) >= 2.25f)) Assert.AreEqual(-2.2f, noses[kind], 0.08f, kind);
+        }
+
+        [Test]
+        public void HoursOfVansAndAmbulances_NeitherLockUp_NorTouch()
+        {
+            // Far more of them than there ever are: every second one a van, the others ambulances, in every street.
+            System.Reflection.MethodInfo become = typeof(StreetTraffic.Car).GetMethod("Become", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            foreach (bool allLong in new[] { false, true })
+                foreach (Vec3 place in new[] { new Vec3(1465f, 0f, 7069f), new Vec3(7043f, 0f, 2194f), new Vec3(8400f, 0f, 4600f) })
+                {
+                    GameSession g = City();
+                    if (allLong)
+                        foreach (StreetTraffic.Car car in All(g)) become.Invoke(car, new object[] { car.Slot % 2 == 0 ? "van" : "ambulance" });
+                    g.Player.Position = g.World.Layout.Ground(place.X, place.Z) + new Vec3(0f, 100f, 0f);
+                    g.Streaming.Warm(g.Player.Position);
+                    var moved = new Dictionary<StreetTraffic.Car, (float At, double Since)>();
+                    var near = new List<StreetTraffic.Car>();
+                    double travelled = 0;
+                    for (int tick = 0; tick < 4 * 5400; tick++)
+                    {
+                        g.World.Clock.Advance(0.25);
+                        g.Traffic.Step(0.25);
+                        if (tick % 8 != 0) continue;
+                        near.Clear();
+                        near.AddRange(g.Traffic.Cars.Concat(g.Traffic.NearbyCars).Where(c => Vec3.DistanceXZ(c.Vehicle.Position, place) < 230f));
+                        for (int a = 0; a < near.Count; a++)
+                        {
+                            StreetTraffic.Car car = near[a];
+                            travelled += car.Speed * 2f;
+                            if (!moved.TryGetValue(car, out var last) || Math.Abs(car.Metres - last.At) > 2f) moved[car] = (car.Metres, g.Now);
+                            else Assert.Less(g.Now - last.Since, 200, $"{car.Vehicle.SeedKey} {car.Vehicle.DefId} stands at {car.Vehicle.Position}, all long: {allLong}");
+                            for (int b = 0; b < a; b++) Assert.IsFalse(Touching(car, near[b]), $"{car.Vehicle.SeedKey} {car.Vehicle.DefId} and {near[b].Vehicle.SeedKey} {near[b].Vehicle.DefId} at {car.Vehicle.Position}");
+                            foreach (VehicleState v in g.World.Vehicles.Values)
+                                if (Vec3.DistanceXZ(car.Vehicle.Position, v.Position) < 6f)
+                                    Assert.IsFalse(FleetRules.Touch(car.Vehicle.Position, car.Vehicle.Yaw, car.HalfWidth, car.HalfLength, v.Position, v.Yaw, FleetRules.HalfWidth(v.DefId), FleetRules.HalfLength(v.DefId)), $"{car.Vehicle.SeedKey} into {v.SeedKey}");
+                        }
+                    }
+                    TestContext.WriteLine($"{place}, all long {allLong}: {travelled / 1000f:0} km driven in 90 minutes");
+                    Assert.Greater(travelled, 60000);
+                }
+        }
+
+        [Test]
+        public void WhatIsParked_StandsInNoLane()
+        {
+            GameSession g = City();
+            WorldLayout l = g.World.Layout;
+            var cells = new Dictionary<(int, int), List<VehicleSeed>>();
+            for (int x = 0; x < l.ChunksAcross; x++)
+                for (int z = 0; z < l.ChunksAcross; z++)
+                {
+                    var c = new ChunkContent(x, z);
+                    l.Chunks.Populate(l, c);
+                    foreach (VehicleSeed v in c.Vehicles.Where(v => v.Key.StartsWith(BasinWorld.ServicePrefix)))
+                        for (int a = -1; a <= 1; a++)
+                            for (int b = -1; b <= 1; b++)
+                            {
+                                (int, int) cell = ((int)(v.Position.X / 16f) + a, (int)(v.Position.Z / 16f) + b);
+                                if (!cells.TryGetValue(cell, out List<VehicleSeed> list)) cells[cell] = list = new List<VehicleSeed>();
+                                list.Add(v);
+                            }
+                }
+            foreach (StreetTraffic.Circuit route in All(g).Select(c => c.Route).Distinct())
+                for (double t = 0; t < route.Period; t += 0.1)
+                {
+                    Vec3 p = route.Sample(t, out _, out _);
+                    if (!cells.TryGetValue(((int)(p.X / 16f), (int)(p.Z / 16f)), out List<VehicleSeed> near)) continue;
+                    foreach (VehicleSeed v in near) Assert.Greater(Vec3.DistanceXZ(p, v.Position), 2.36f, $"{v.Key} {v.DefId} stands in the way at {p}");
+                }
+        }
+
+        [Test]
+        public void TheSirens_AreAPoliceCarAndAnAmbulance_AndTheSameAfterLoading()
+        {
+            var seen = new HashSet<string>();
+            for (int salt = 0; salt < 6; salt++)
+            {
+                string pair = CityEventRules.SirenKind(salt, 0) + "+" + CityEventRules.SirenKind(salt, 1);
+                seen.Add(pair);
+                StringAssert.Contains("police", pair);
+            }
+            CollectionAssert.AreEquivalent(new[] { "police+ambulance", "ambulance+police", "police+police" }, seen);
+
+            GameSession g = OutbreakTests.StandAt(OutbreakTests.Start(OutbreakMode.FirstDays), new Vec3(1465f, 0f, 7069f));
+            g.World.Settings.CityEvents = CityEventRate.Off;
+            g.World.Settings.SurvivalDrain = 0;
+            Assert.IsTrue(g.Creative.EnableDeveloperTools().Ok);
+            TestSupport.Run(g, 5);
+            OpResult made = g.Creative.MakeCityEvent(CityEventKind.Sirens);
+            Assert.IsTrue(made.Ok, made.Message);
+            CityEvent e = g.World.CityEvents.Active;
+            for (int i = 0; i < 2; i++) Assert.AreEqual(CityEventRules.SirenKind(e.Salt, i), g.Traffic.Sirens[i].Vehicle.DefId);
+            GameSession r = null;
+            double began = g.Now;
+            int looks = 0;
+            while (g.World.CityEvents.Active != null && g.Now < began + 240)
+            {
+                TestSupport.Run(g, 0.5f);
+                if (r == null && g.Now > began + 10)
+                {
+                    r = OutbreakTests.Reload(g);
+                    TestSupport.Run(r, 0.5f);
+                    CollectionAssert.AreEqual(g.Traffic.Sirens.Select(c => c.Vehicle.DefId), r.Traffic.Sirens.Select(c => c.Vehicle.DefId));
+                }
+                foreach (StreetTraffic.Car siren in g.Traffic.Sirens)
+                    foreach (StreetTraffic.Car car in g.Traffic.Cars.Concat(g.Traffic.NearbyCars).Concat(g.Traffic.Sirens))
+                        if (car != siren)
+                        {
+                            looks++;
+                            Assert.IsFalse(Touching(siren, car), $"{siren.Vehicle.DefId} into {car.Vehicle.SeedKey} {car.Vehicle.DefId} at {car.Vehicle.Position}");
+                        }
+            }
+            Assert.Greater(looks, 0);
+            Assert.Less(g.Now - began, 200, "and they get through");
+        }
+
+        [Test]
+        public void ATakenOverCar_IsWhatItWas_WithItsLoadAndItsLightBar()
+        {
+            GameSession g = City();
+            StreetTraffic.Car car = g.Traffic.Cars.First(c => c.Vehicle.DefId == "police");
+            g.Player.Position = car.Vehicle.Position + car.Forward * 9f;
+            for (int i = 0; i < 400 && !g.Vehicles.Hail(car).Ok; i++)
+            {
+                g.World.Clock.Advance(0.25);
+                g.Traffic.Step(0.25);
+                g.Player.Position = car.Vehicle.Position + car.Forward * 9f;
+            }
+            for (int i = 0; i < 16; i++)
+            {
+                g.World.Clock.Advance(0.125);
+                g.Traffic.Step(0.125);
+            }
+            g.Player.Position = car.Vehicle.Position + new Vec3(car.Forward.Z, 0f, -car.Forward.X) * 1.7f;
+            OpResult took = g.Vehicles.TakeWheel(car);
+            Assert.IsTrue(took.Ok, took.Message);
+            VehicleState v = g.Vehicles.Current;
+            Assert.AreEqual("police", v.DefId);
+            Assert.AreEqual(car.Vehicle.SeedKey, v.SeedKey);
+            Assert.AreEqual("lightbar", v.Fitted[VehicleFitRules.Lightbar]);
+            Assert.AreEqual("vehicle_police", car.LoadTable);
+            Assert.Greater(Enumerable.Range(0, v.Storage.SlotCount).Sum(i => v.Storage.GetSlot(i).Quantity), 0, "something of the trade is in it");
+        }
+
+        [Test]
+        public void CarsLeftInTheFall_AreNamedAfterWhatTheyAre()
+        {
+            GameSession g = OutbreakTests.StandAt(OutbreakTests.Start(OutbreakMode.WeeksLater), new Vec3(1465f, 0f, 7069f));
+            g.PlaceInView = _ => false;
+            Vec3 middle = g.Player.Position;
+            for (int i = 0; i < 24; i++)
+            {
+                g.Player.Position = g.World.Layout.Ground(middle.X + (i % 6 - 3) * 60, middle.Z + (i / 6 - 2) * 60);
+                TestSupport.Run(g, 8, .25);
+            }
+            VehicleState[] left = g.World.Vehicles.Values.Where(v => v.SeedKey.StartsWith("commuter:")).ToArray();
+            Assert.Greater(left.Length, 3);
+            Assert.Greater(left.Select(v => v.DefId).Distinct().Count(), 2);
+            foreach (VehicleState v in left)
+            {
+                StringAssert.StartsWith(FleetRules.Word(v.DefId), v.LockId.ToLowerInvariant());
+                foreach (VehicleState o in g.World.Vehicles.Values)
+                    if (o != v) Assert.IsFalse(FleetRules.Touch(v.Position, v.Yaw, FleetRules.HalfWidth(v.DefId), FleetRules.HalfLength(v.DefId), o.Position, o.Yaw, FleetRules.HalfWidth(o.DefId), FleetRules.HalfLength(o.DefId)), v.SeedKey);
+            }
+        }
+    }
+}

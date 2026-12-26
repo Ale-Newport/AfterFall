@@ -166,7 +166,7 @@ namespace Afterfall.Domain.World
                 foreach (var mark in Stops)
                 {
                     float since = (Metres - mark.Metres + Route.Length) % Route.Length;
-                    if (since < 14f || (ahead > 0 && Route.Length - since <= ahead)) return true;
+                    if (since < 14f + Overhang || (ahead > 0 && Route.Length - since <= ahead)) return true;
                 }
                 return false;
             }
@@ -183,9 +183,9 @@ namespace Afterfall.Domain.World
                 Phase = (index + .18 + circuit * .23) * route.Period / count;
                 Vehicle = new VehicleState
                 {
-                    SeedKey = $"commuter:{circuit}:{index}", DefId = (index + circuit) % 3 == 0 ? "pickup" : "sedan",
-                    Paint = index * 3 + circuit, EngineOn = true, Locked = true
+                    SeedKey = $"commuter:{circuit}:{index}", Paint = index * 3 + circuit, EngineOn = true, Locked = true
                 };
+                Become(FleetRules.Sedan);
             }
 
             internal void Place(BasinWorld basin, double now)
@@ -270,14 +270,15 @@ namespace Afterfall.Domain.World
                     _cars[j].Leader = _cars[j + 1 < _cars.Count ? j + 1 : first];
             }
             LoadDistricts(transferred);
+            Mix();
         }
 
         public bool CrossingClear(int arm)
         {
             foreach (var car in _cars)
-                if (NorthbridgeJunction.Obstructs(car.Vehicle.Position, arm)) return false;
+                if (NorthbridgeJunction.Obstructs(car.Vehicle.Position, arm, car.Overhang)) return false;
             foreach (var parked in _world.Vehicles.Values)
-                if (NorthbridgeJunction.Obstructs(parked.Position, arm)) return false;
+                if (NorthbridgeJunction.Obstructs(parked.Position, arm, FleetRules.Overhang(parked.DefId))) return false;
             return true;
         }
 
@@ -327,13 +328,14 @@ namespace Afterfall.Domain.World
                 {
                     float gap = (leader.Metres - car.Metres + car.Route.Length) % car.Route.Length;
                     // Curving queues need more arc length to keep the bumpers apart.
-                    car.Brake(gap - ((leader.Forward - car.Forward).SqrMagnitude > .32f ? 10f : 7.4f));
+                    float room = leader.HalfLength + car.HalfLength + ((leader.Forward - car.Forward).SqrMagnitude > .32f ? 5.5f : 2.9f);
+                    car.Brake(gap - room);
                 }
                 ObserveStops(car, now);
                 int arm = car.Route.Arm;
                 if (arm >= 0 && car.ToStop < 14)
                 {
-                    bool stop = !MiddleLets(arm, car.ToStop, now);
+                    bool stop = !MiddleLets(arm, car.ToStop - car.Overhang, now);
                     if (!stop && !distant)
                         foreach (var person in _world.Colonists.Values)
                         {
@@ -343,7 +345,7 @@ namespace Afterfall.Domain.World
                                 Vec3.DistanceXZ(person.Position, NorthbridgeJunction.Pavement(crossing, true)) > .65f &&
                                 NorthbridgeJunction.Obstructs(person.Position, crossing)) { stop = true; break; }
                         }
-                    if (stop) car.Brake(car.ToStop);
+                    if (stop) car.Brake(car.ToStop - car.Overhang);
                 }
                 if (!distant) LocalObstacles(car, eye, now, dt);
             }

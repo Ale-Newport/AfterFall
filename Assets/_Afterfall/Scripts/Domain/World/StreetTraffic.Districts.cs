@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using Afterfall.Core;
 using Afterfall.Domain.Colony;
+using Afterfall.Domain.Vehicles;
 
 namespace Afterfall.Domain.World
 {
@@ -45,11 +46,12 @@ namespace Afterfall.Domain.World
             public bool WalkLit { get; private set; }
             public Vec3 Position => Vec3.Lerp(A, B, Progress);
             public NorthbridgeJunction.Light Light(Signal head, double now) => NorthbridgeJunction.Signal(head.Phase, now + Offset);
-            internal bool BlockedBy(Vec3 p)
+            internal bool BlockedBy(Vec3 p, float more = 0f)
             {
-                if (Math.Abs(p.X - A.X) > Math.Abs(A.X - B.X) + 3.2f ||
-                    Math.Abs(p.Z - A.Z) > Math.Abs(A.Z - B.Z) + 3.2f) return false;
-                return WorldLayout.DistanceToSegmentXZ(p.X, p.Z, A, B, out _) < 3.2f;
+                float reach = 3.2f + more;
+                if (Math.Abs(p.X - A.X) > Math.Abs(A.X - B.X) + reach ||
+                    Math.Abs(p.Z - A.Z) > Math.Abs(A.Z - B.Z) + reach) return false;
+                return WorldLayout.DistanceToSegmentXZ(p.X, p.Z, A, B, out _) < reach;
             }
 
             internal void Restore(double phase)
@@ -234,7 +236,8 @@ namespace Afterfall.Domain.World
         // Filter world collections once per step. A vehicle checks obstacles within
         // 250 m of the player plus its braking distance. Crossings extend to the edge
         // of the 365 m window, plus 32 m of travel and the full width of a road.
-        private readonly List<Vec3> _people = new List<Vec3>(), _parked = new List<Vec3>();
+        private readonly List<Vec3> _people = new List<Vec3>();
+        private readonly List<Standing> _parked = new List<Standing>();
         private void GatherObstacles(Vec3 eye)
         {
             _people.Clear();
@@ -244,14 +247,14 @@ namespace Afterfall.Domain.World
                     _people.Add(c.Position);
             foreach (var v in _world.Vehicles.Values)
                 if (Math.Abs(v.Position.X - eye.X) < 430 && Math.Abs(v.Position.Z - eye.Z) < 430)
-                    _parked.Add(v.Position);
+                    _parked.Add(new Standing(v.Position, FleetRules.Overhang(v.DefId)));
         }
 
         private bool Clear(District area)
         {
-            foreach (var car in _running) if (area.BlockedBy(car.Vehicle.Position)) return false;
-            foreach (var car in _cars) if (area.BlockedBy(car.Vehicle.Position)) return false;
-            foreach (var parked in _parked) if (area.BlockedBy(parked)) return false;
+            foreach (var car in _running) if (area.BlockedBy(car.Vehicle.Position, car.Overhang)) return false;
+            foreach (var car in _cars) if (area.BlockedBy(car.Vehicle.Position, car.Overhang)) return false;
+            foreach (var parked in _parked) if (area.BlockedBy(parked.At, parked.Overhang)) return false;
             return true;
         }
 
@@ -282,6 +285,8 @@ namespace Afterfall.Domain.World
             {
                 float distance = mark.Metres - car.Metres;
                 if (distance < 0) distance += car.Route.Length;
+                // The line was set for the middle of a sedan: whoever is longer stops that much sooner.
+                distance -= car.Overhang;
                 if (distance >= 12) continue;
                 District area = _districts[mark.Head.Group];
                 if ((area.Walking && Vec3.DistanceXZ(_focus, area.A) < 365) || area.Held || !Lets(area, mark.Head, distance, now))
@@ -294,21 +299,23 @@ namespace Afterfall.Domain.World
             car.BrakeForDriver(now, dt);
             if (Vec3.DistanceXZ(eye, car.Vehicle.Position) > 250) return;
             if (_fall != null) Dodge(car, now, dt);
-            car.YieldTo(eye, _world.Player.InVehicle ? 2.65f : 1.55f, _world.Player.InVehicle ? 6.3f : 4.2f);
-            foreach (var person in _people) car.YieldTo(person, 1.55f, 4.2f);
-            foreach (var parked in _parked) car.YieldTo(parked, 2.35f, 5.8f);
+            float more = car.Overhang;
+            car.YieldTo(eye, _world.Player.InVehicle ? 2.65f : 1.55f, more + (_world.Player.InVehicle ? 6.3f + Driven() : 4.2f));
+            foreach (var person in _people) car.YieldTo(person, 1.55f, 4.2f + more);
+            foreach (var parked in _parked)
+                if (!car.Clears(parked.At, 2.35f)) car.YieldTo(parked.At, 2.35f, 5.8f + more + parked.Overhang);
             foreach (var area in _near)
             {
                 if (!area.Walking) continue;
                 // Crossings are planned without a height; whoever walks there is on the road the car is on.
                 Vec3 walker = area.Position;
                 walker.Y = car.Vehicle.Position.Y;
-                car.YieldTo(walker, 1.65f, 4.4f);
+                car.YieldTo(walker, 1.65f, 4.4f + more);
             }
             if (car.Slot < Capacity)
-                foreach (var other in _running) car.YieldTo(other.Vehicle.Position, 2.15f, 5.6f);
+                foreach (var other in _running) car.YieldTo(other.Vehicle.Position, 2.15f, 5.6f + more + other.Overhang);
             else
-                foreach (var other in _cars) car.YieldTo(other.Vehicle.Position, 2.15f, 5.6f);
+                foreach (var other in _cars) car.YieldTo(other.Vehicle.Position, 2.15f, 5.6f + more + other.Overhang);
         }
 
         private void LocalStep(Vec3 eye, double now)

@@ -47,10 +47,11 @@ namespace Afterfall.Domain.World
         public static bool Walk(double now) => now % Cycle >= 36 && now % Cycle < 39;
         public static bool Clearing(double now) => now % Cycle >= 39;
 
-        public static bool Obstructs(Vec3 a, int arm)
+        /// <summary>Whether something with its middle at a point stands on a crossing; <paramref name="more"/> is how much further than a sedan it reaches (m).</summary>
+        public static bool Obstructs(Vec3 a, int arm, float more = 0f)
         {
             Vec3 start = Pavement(arm, false), end = Pavement(arm, true);
-            return WorldLayout.DistanceToSegmentXZ(a.X, a.Z, start, end, out _) < 3.2f;
+            return WorldLayout.DistanceToSegmentXZ(a.X, a.Z, start, end, out _) < 3.2f + more;
         }
     }
 }

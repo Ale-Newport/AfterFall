@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Afterfall.Core;
+using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 
 namespace Afterfall.Domain.Outbreak
@@ -129,6 +130,13 @@ namespace Afterfall.Domain.Outbreak
 
         /// <summary>What the infected and the people hear, as sources on the noise board.</summary>
         public const string ShotsSource = "distant shots", BellSource = "bell", SirenSource = "siren", FireSource = "fire", BlastSource = "transformer", RotorSource = "helicopter";
+
+        /// <summary>
+        /// What passes with its siren on: the police with an ambulance behind, an ambulance with the police behind, or two
+        /// police cars. It follows from the event's own number, so a loaded game shows the same ones.
+        /// </summary>
+        public static string SirenKind(int salt, int place) =>
+            salt % 3 == 2 || salt % 3 == place % 2 ? FleetRules.Police : FleetRules.Ambulance;
 
         /// <summary>How far each is heard by the infected (m).</summary>
         public static float Reach(CityEventKind kind)

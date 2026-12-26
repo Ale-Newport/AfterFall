@@ -27,8 +27,9 @@ namespace Afterfall.Domain.World
         /// <summary>
         /// Sends a vehicle down a road for every entry of <paramref name="clocks"/>, which holds how far each is along its lane
         /// (seconds) and is kept up to date. An empty list is filled for <paramref name="count"/> vehicles at the beginning.
+        /// <paramref name="kind"/> says which each of them is.
         /// </summary>
-        public bool SendSirens(IReadOnlyList<Vec3> road, List<double> clocks, int count)
+        public bool SendSirens(IReadOnlyList<Vec3> road, List<double> clocks, int count, Func<int, string> kind)
         {
             EndSirens();
             Circuit lane = Lane(road, out _sirenRoad);
@@ -41,6 +42,7 @@ namespace Afterfall.Domain.World
                 // Slots of their own, far past every car with a timetable.
                 var car = new Car(1, i, clocks.Count, lane, 1000000 + i);
                 car.Vehicle.SeedKey = "siren:" + i;
+                car.Become(kind(i));
                 car.Cursor = clocks[i];
                 car.Place(_basin, car.Cursor - car.Phase);
                 _sirens.Add(car);
@@ -121,25 +123,26 @@ namespace Afterfall.Domain.World
                 if (i > 0)
                 {
                     float gap = _sirens[i - 1].Metres - car.Metres;
-                    if (gap > 0) car.Brake(gap - 8.5f);
+                    if (gap > 0) car.Brake(gap - _sirens[i - 1].HalfLength - car.HalfLength - 4f);
                 }
                 // Not over anybody, and not through anything that stands in the middle of the road.
-                car.YieldTo(eye, _world.Player.InVehicle ? 2.4f : 1.5f, _world.Player.InVehicle ? 6.3f : 4.2f);
-                foreach (Vec3 person in _people) car.YieldTo(person, 1.5f, 4.2f);
-                foreach (Vec3 parked in _parked) car.YieldTo(parked, 1.95f, 5.8f);
-                foreach (Car other in _running) car.YieldTo(other.Vehicle.Position, 1.8f, 5.6f);
-                foreach (Car other in _cars) car.YieldTo(other.Vehicle.Position, 1.8f, 5.6f);
+                float more = car.Overhang, wide = car.Overwidth;
+                car.YieldTo(eye, wide + (_world.Player.InVehicle ? 2.4f : 1.5f), more + (_world.Player.InVehicle ? 6.3f + Driven() : 4.2f));
+                foreach (Vec3 person in _people) car.YieldTo(person, 1.5f + wide, 4.2f + more);
+                foreach (Standing parked in _parked) car.YieldTo(parked.At, 1.95f + wide, 5.8f + more + parked.Overhang);
+                foreach (Car other in _running) car.YieldTo(other.Vehicle.Position, 1.8f + wide + other.Overwidth, 5.6f + more + other.Overhang);
+                foreach (Car other in _cars) car.YieldTo(other.Vehicle.Position, 1.8f + wide + other.Overwidth, 5.6f + more + other.Overhang);
                 foreach (District area in _near)
                 {
                     if (!area.Walking) continue;
                     Vec3 walker = area.Position;
                     walker.Y = car.Vehicle.Position.Y;
-                    car.YieldTo(walker, 1.6f, 4.4f);
+                    car.YieldTo(walker, 1.6f + wide, 4.4f + more);
                 }
                 if (_fall == null) continue;
                 foreach (StreetPerson p in _fall.People)
-                    if (p.InStreet) car.YieldTo(p.At, 1.45f, 4.2f);
-                foreach (Hazard z in _infected) car.YieldTo(z.At, 1.3f, 3.6f);
+                    if (p.InStreet) car.YieldTo(p.At, 1.45f + wide, 4.2f + more);
+                foreach (Hazard z in _infected) car.YieldTo(z.At, 1.3f + wide, 3.6f + more);
             }
             for (int i = 0; i < _sirens.Count; i++)
             {

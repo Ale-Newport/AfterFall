@@ -208,21 +208,25 @@ namespace Afterfall.Domain.World
             float stretch = Math.Min(8.8f, car.Speed) * Math.Min(8.8f, car.Speed) / 14f;
             Vec3 spot = car.Vehicle.Position + f * stretch + new Vec3(f.Z, 0, -f.X) * (KerbSide - car.Side);
             foreach (District area in _near)
-                if (area.BlockedBy(spot)) return false;
-            if (_map.Inside(spot, 1.3f)) return false;
+                if (area.BlockedBy(spot, car.Overhang)) return false;
+            // Both ends of it, too: a long one reaches round a corner of the house.
+            Vec3 end = f * (car.HalfLength - car.HalfWidth);
+            float wide = car.HalfWidth + .4f;
+            if (_map.Inside(spot, wide) || _map.Inside(spot + end, wide) || _map.Inside(spot - end, wide)) return false;
             // Nobody else's way either: traffic passes a car on the kerb without steering round it.
+            float clear = 2.5f + car.Overwidth;
             foreach (Car other in _cars)
-                if (other.Route != car.Route && other.Route.Near(spot, 3) && other.Route.Clearance(spot) < 2.5f) return false;
+                if (other.Route != car.Route && other.Route.Near(spot, 3) && other.Route.Clearance(spot) < clear) return false;
             foreach (Car other in _running)
-                if (other.Route != car.Route && other.Route.Near(spot, 3) && other.Route.Clearance(spot) < 2.5f) return false;
+                if (other.Route != car.Route && other.Route.Near(spot, 3) && other.Route.Clearance(spot) < clear) return false;
             _doors.Clear();
-            _map.DoorsNear(spot, 4.5f, _doors);
+            _map.DoorsNear(spot, 4.5f + car.Overhang, _doors);
             if (_doors.Count > 0 || LampAtKerb(car)) return false;
             int near = 0, all = 0;
             foreach (VehicleState v in _world.Vehicles.Values)
             {
                 float d = Vec3.DistanceXZ(v.Position, spot);
-                if (d < 6.5f) return false;
+                if (d < 6.5f + car.Overhang + FleetRules.Overhang(v.DefId)) return false;
                 if (!v.SeedKey.StartsWith("commuter:", StringComparison.Ordinal)) continue;
                 all++;
                 if (d < 256f) near++;
@@ -236,7 +240,7 @@ namespace Afterfall.Domain.World
             Vec3 f = car.Forward;
             // It brakes once it is nearly half over (Dodge, Halt).
             float v = Math.Min(8.8f, car.Speed), over = KerbSide * .45f / Math.Min(1.8f, .3f + .35f * v);
-            return _map.LampIn(car.Vehicle.Position + new Vec3(f.Z, 0, -f.X) * (KerbSide - car.Side), f, 2.8f, v * over + v * v / 16f + 3.3f, 1.2f);
+            return _map.LampIn(car.Vehicle.Position + new Vec3(f.Z, 0, -f.X) * (KerbSide - car.Side), f, 2.8f + car.Overhang, v * over + v * v / 16f + 3.3f + car.Overhang, 1.2f + car.Overwidth);
         }
 
         // No bend for two seconds either way: on one, the car on the kerb would lie across the lane of those behind it.
@@ -265,7 +269,7 @@ namespace Afterfall.Domain.World
             car.Nerve = null;
             _fall.Drivers.Remove(car.Vehicle.SeedKey);
             // Out by the driver's door, on the side of the road.
-            Vec3 door = Ground(at - new Vec3(f.Z, 0, -f.X) * 1.6f);
+            Vec3 door = Ground(at - new Vec3(f.Z, 0, -f.X) * (1.6f + car.Overwidth));
             var p = new StreetPerson
             {
                 Key = StreetPerson.DriverKey + car.Slot, Look = $"driver:{car.Vehicle.Paint}:{car.Slot}", At = door, Yaw = car.Vehicle.Yaw - 90f,
@@ -302,9 +306,9 @@ namespace Afterfall.Domain.World
             else if (_infected.Count > 0 || _fall.People.Count > 0) aside = Around(car);
             if (_sirens.Count > 0 && !leaving) aside = GiveWay(car, aside, dt);
             if (mood == DriverMood.Freeze || (leaving && car.Side > KerbSide * .45f)) Halt(car, dt);
-            foreach (Hazard z in _infected) car.YieldTo(z.At, 1.45f, 3.7f);
+            foreach (Hazard z in _infected) car.YieldTo(z.At, 1.45f, 3.7f + car.Overhang);
             foreach (StreetPerson p in _fall.People)
-                if (p.InStreet) car.YieldTo(p.At, p.Alive ? 1.55f : 1.45f, 4.2f);
+                if (p.InStreet) car.YieldTo(p.At, p.Alive ? 1.55f : 1.45f, 4.2f + car.Overhang);
 
             Crawl(car, now);
             car.Sliding = false;
@@ -363,7 +367,7 @@ namespace Afterfall.Domain.World
             Vec3 delta = at - car.Vehicle.Position, f = car.Forward;
             if (Math.Abs(delta.Y) > 3) return;
             float ahead = delta.X * f.X + delta.Z * f.Z, lane = delta.X * f.Z - delta.Z * f.X + car.Side;
-            if (ahead > -2.8f && ahead < 18f && Math.Abs(lane) < SwerveRoom * 2) _lanes.Add(lane);
+            if (ahead > -2.8f - car.Overhang && ahead < 18f && Math.Abs(lane) < SwerveRoom * 2) _lanes.Add(lane);
         }
     }
 }

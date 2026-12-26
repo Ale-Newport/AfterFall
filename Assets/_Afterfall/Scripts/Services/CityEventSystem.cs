@@ -148,7 +148,7 @@ namespace Afterfall.Services
                 case CityEventKind.Sirens:
                     List<Vec3> road = Road(rng);
                     e.Cars = new List<double>();
-                    if (road == null || !_s.Traffic.SendSirens(road, e.Cars, 2)) return Nowhere("no main road passes here");
+                    if (road == null || !_s.Traffic.SendSirens(road, e.Cars, 2, i => CityEventRules.SirenKind(e.Salt, i))) return Nowhere("no main road passes here");
                     _setOut = true;
                     e.Road = road;
                     at = _s.Traffic.Sirens[0].Vehicle.Position;
@@ -263,7 +263,7 @@ namespace Afterfall.Services
             {
                 // A game that was saved with them on the road.
                 _setOut = true;
-                if (e.Road == null || e.Cars == null || e.Cars.Count == 0 || !_s.Traffic.SendSirens(e.Road, e.Cars, e.Cars.Count))
+                if (e.Road == null || e.Cars == null || e.Cars.Count == 0 || !_s.Traffic.SendSirens(e.Road, e.Cars, e.Cars.Count, i => CityEventRules.SirenKind(e.Salt, i)))
                 {
                     State.Active = null;
                     return;

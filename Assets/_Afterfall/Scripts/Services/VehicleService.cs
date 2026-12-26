@@ -108,6 +108,7 @@ namespace Afterfall.Services
             vehicle.Paint = source.Paint;
             vehicle.KeyInIgnition = true;
             vehicle.EngineOn = true;
+            VehicleLoot.Load(World, _s.Content, vehicle, car.LoadTable);
             World.AddVehicle(vehicle);
             var result = Enter(vehicle.Id);
             if (result.Ok) _s.Traffic.Retire(car, vehicle);
