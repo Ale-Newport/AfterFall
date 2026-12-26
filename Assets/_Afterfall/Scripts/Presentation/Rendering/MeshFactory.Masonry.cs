@@ -379,7 +379,7 @@ namespace Afterfall.Presentation
             k.Disc(S.Plain, new Vector3(0f, 0.022f, 0f), Vector3.up, r * 0.68f, 20, Scale(clay, 0.9f));
             float soil = sy - 0.08f;
             k.Group("Soil", Vector3.zero);
-            k.Disc(S.Soil, new Vector3(0f, soil, 0f), Vector3.up, r * 0.86f, 24, T(1f));
+            k.Disc(S.Tilth, new Vector3(0f, soil, 0f), Vector3.up, r * 0.86f, 24, T(1f));
             k.EndGroup();
         }
 

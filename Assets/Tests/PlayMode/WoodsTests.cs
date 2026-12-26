@@ -1,5 +1,6 @@
 using System.Linq;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Farming;
 using Afterfall.Domain.World;
 using Afterfall.Presentation;
 using Afterfall.Presentation.Art;
@@ -57,11 +58,19 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
-        public void TheSoilOfAPlotIsTurnedEarthAndNoBlackSlab()
+        public void TheSoilOfAPlotIsTurnedEarthAndNoBlackSlab([Values("field", "planter", "pot_planter")] string visual, [Values(0f, 60f, 100f)] float water)
         {
+            // As the game shows it: a finished plot, repainted by the water in it.
             var plot = new GameObject("Plot");
-            StructureVisuals.Build(plot.transform, new BuildingDefinition { Id = "plot_in_a_test", Visual = "field", SizeX = 2.2f, SizeY = 0.15f, SizeZ = 1.3f }, null, false);
-            MeshRenderer soil = plot.GetComponentsInChildren<MeshRenderer>().Single(r => r.sharedMaterial.name.StartsWith("srf:soil:")); // beside the crop
+            var def = new BuildingDefinition { Id = visual + "_in_a_test", Visual = visual, SizeX = visual == "pot_planter" ? 0.6f : 2.2f, SizeY = visual == "field" ? 0.15f : 0.45f, SizeZ = visual == "pot_planter" ? 0.6f : 1.3f };
+            StructureVisuals.Build(plot.transform, def, null, false);
+            var view = plot.AddComponent<StructureView>();
+            view.Def = def;
+            view.BuiltComplete = true;
+            view.CacheParts();
+            var state = new Structure { DefId = def.Id, State = StructureState.Complete, Crop = new CropState { SeedId = "seed_wheat", Growth = 0.5f, Water = water } };
+            view.RefreshVisualState(state, 0.02f, Vector3.zero, "grain");
+            MeshRenderer soil = plot.GetComponentsInChildren<MeshRenderer>().Single(r => r.sharedMaterial.name.StartsWith("srf:soil:"));
             Color tint = soil.sharedMaterial.GetColor("_BaseColor").linear;
             Color[] worn = soil.GetComponent<MeshFilter>().sharedMesh.colors;
             float red = worn.Average(c => c.r) * tint.r, green = worn.Average(c => c.g) * tint.g, blue = worn.Average(c => c.b) * tint.b;

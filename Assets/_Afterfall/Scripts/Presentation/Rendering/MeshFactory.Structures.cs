@@ -61,6 +61,10 @@ namespace Afterfall.Presentation
         public static readonly Color Glass = new Color(0.55f, 0.7f, 0.66f);
         public static readonly Color Plain = new Color(0.9f, 0.9f, 0.9f);
         public static readonly Color Tilth = new Color(0.43f, 0.33f, 0.24f);
+        private static readonly Color WetTilth = new Color(0.36f, 0.265f, 0.185f);
+
+        /// <summary>The earth of a bed, a field or a pot by the water in it (0 to 100): watered it is darker and richer, never black.</summary>
+        public static Color Earth(float water) => Color.Lerp(Tilth, WetTilth, water / 100f);
 
         /// <summary>The vertex colour that turns a material of tint <paramref name="tint"/> into <paramref name="srgb"/>.</summary>
         public static Color Rel(Color srgb, Color tint, float ao = 1f)
@@ -1181,7 +1185,7 @@ namespace Afterfall.Presentation
                 float clod = (MeshFactory.Hash(91, new Vector3(Mathf.Round(x * 18f), 0f, Mathf.Round(z * 18f))) - 0.5f) * 0.012f;
                 return level + Row(z) * 0.045f + clod - (1f - Mathf.Clamp01(edge / 0.06f)) * 0.012f;
             }
-            k.Heightfield(S.Soil, -hx, hx, -hz, hz, 30, 18, Height, (x, y, z) =>
+            k.Heightfield(S.Tilth, -hx, hx, -hz, hz, 30, 18, Height, (x, y, z) =>
             {
                 float furrow = 1f - Mathf.Clamp01(Row(z));
                 return new Color(1f - furrow * 0.15f, 1f - furrow * 0.15f, 1f - furrow * 0.12f, 1f - furrow * 0.35f);

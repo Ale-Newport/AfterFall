@@ -578,7 +578,7 @@ namespace Afterfall.Presentation
                     float g = Mathf.Clamp01(s.Crop.Growth);
                     shown.localScale = new Vector3(1f, Mathf.Lerp(0.15f, 1.6f, g), 1f) * Mathf.Lerp(0.4f, 1f, g);
                 }
-                if (_soilMat != null) MaterialLibrary.SetColor(_soilMat, Color.Lerp(new Color(0.45f, 0.36f, 0.25f), new Color(0.16f, 0.11f, 0.07f), s.Crop.Water / 100f));
+                if (_soilMat != null) MaterialLibrary.SetColor(_soilMat, StructurePalette.Earth(s.Crop.Water));
             }
             if (_light != null)
             {
