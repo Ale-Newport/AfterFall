@@ -340,24 +340,31 @@ namespace Afterfall.Presentation
             Film(gc, false);
         }
 
-        private IEnumerator NightSkyline(GameController gc)
+        /// <summary>The best hill around Northbridge to see it from.</summary>
+        private static Vec3 NightHill(GameController gc)
         {
             WorldLayout layout = gc.Session.World.Layout;
-            if (!(layout.Chunks is BasinWorld basin)) yield break;
-            _sceneEnd += P(240f);
-            Film(gc, true);
             Vec3 centre = NorthbridgeJunction.Centre, hill = centre;
             float best = float.MinValue;
             for (int i = 0; i < 72; i++)
                 for (float r = 1000f; r <= 1700f; r += 100f)
                 {
                     float x = centre.X + Mathf.Sin(i * 5f * Mathf.Deg2Rad) * r, z = centre.Z + Mathf.Cos(i * 5f * Mathf.Deg2Rad) * r;
-                    if (x < 200f || z < 200f || x > layout.Size - 200f || z > layout.Size - 200f || basin.Biome(x, z).City > 0.2f) continue;
+                    if (x < 200f || z < 200f || x > layout.Size - 200f || z > layout.Size - 200f || ((BasinWorld)layout.Chunks).Biome(x, z).City > 0.2f) continue;
                     float score = layout.MapHeightAt(x, z) - (r - 1000f) * 0.02f;
                     if (score <= best) continue;
                     best = score;
                     hill = new Vec3(x, 0f, z);
                 }
+            return hill;
+        }
+
+        private IEnumerator NightSkyline(GameController gc)
+        {
+            WorldLayout layout = gc.Session.World.Layout;
+            _sceneEnd += P(240f);
+            Film(gc, true);
+            Vec3 centre = NorthbridgeJunction.Centre, hill = NightHill(gc);
             Vec3 coast = new Vec3(2296f, 0f, 2090f);
             foreach (var (name, at, up, look) in new[] { ("hill", hill, 14f, 45f), ("coast", coast, 1.8f, 120f) })
             {
