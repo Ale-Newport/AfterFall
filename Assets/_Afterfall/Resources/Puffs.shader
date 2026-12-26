@@ -24,6 +24,7 @@ Shader "Afterfall/Puffs"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Assets/_Afterfall/Shaders/AfterfallAir.hlsl"
+            #include "Assets/_Afterfall/Shaders/AfterfallRooms.hlsl"
             #include "Assets/_Afterfall/Shaders/AfterfallPuffs.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
@@ -53,6 +54,7 @@ Shader "Afterfall/Puffs"
                 nointerpolation float4 color : TEXCOORD2;
                 nointerpolation float4 glow : TEXCOORD3;  // light; a number of its own
                 nointerpolation float3 more : TEXCOORD4;  // radius, share of the sun it gets, fog
+                nointerpolation float4 room : TEXCOORD5;  // the light of the room it is in; w: 0 under the open sky
             };
 
             Varyings Vertex(Attributes input)
@@ -69,6 +71,9 @@ Shader "Afterfall/Puffs"
             #else
                 output.more.y = 1.0;
             #endif
+                half4 day, lamps;
+                if (_RoomCount > 0 && AfterfallRoomMaps(at, day, lamps))
+                    output.room = float4((SampleSH(float3(0.0, 0.45, 0.0)) * 1.2 + _MainLightColor.rgb * 0.07) * day.x * 0.9 + AfterfallRoomLampColour(lamps.a) * (lamps.x * 0.62), 1.0);
                 at += (UNITY_MATRIX_V[0].xyz * input.look.x + UNITY_MATRIX_V[1].xyz * input.look.y) * radius;
                 output.positionWS = at;
                 output.positionCS = TransformWorldToHClip(at);
@@ -97,7 +102,7 @@ Shader "Afterfall/Puffs"
                 float3 normal = float3(slope, sqrt(saturate(1.0 - dot(slope, slope) * 0.7)) * 0.7 + 0.15);
                 normal = normalize(UNITY_MATRIX_V[0].xyz * normal.x + UNITY_MATRIX_V[1].xyz * normal.y + UNITY_MATRIX_V[2].xyz * normal.z);
                 float facing = saturate(dot(normal, _MainLightPosition.xyz) * 0.6 + 0.4);
-                float3 light = SampleSH(normal) + _MainLightColor.rgb * (facing * facing * 0.55 * input.more.y);
+                float3 light = (input.room.w > 0.5 ? input.room.rgb * (0.85 + 0.15 * normal.y) : SampleSH(normal)) + _MainLightColor.rgb * (facing * facing * 0.55 * input.more.y);
                 light += input.glow.rgb * saturate(0.55 - normal.y * 0.6);
                 float3 color = AfterfallThroughAir(input.color.rgb * light, input.positionWS, input.more.z, input.positionCS.xy);
                 return half4(color * alpha, alpha);

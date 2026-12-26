@@ -1,0 +1,190 @@
+// Clouds with a body (SmokeClouds.cs): the smoke of a bomb and the fireball of a blast. A box is drawn round each at half
+// size before anything transparent, and every pixel follows its ray through the cloud up to what stands in it
+// (AfterfallSmoke.hlsl, AfterfallBlast.hlsl). SmokeOver.shader then lays the picture over the world.
+Shader "Hidden/Afterfall/SmokeCloud"
+{
+    HLSLINCLUDE
+    #pragma target 3.5
+    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+    #include "Assets/_Afterfall/Shaders/AfterfallAir.hlsl"
+    #include "Assets/_Afterfall/Shaders/AfterfallRooms.hlsl"
+    #include "Assets/_Afterfall/Shaders/AfterfallFlames.hlsl"
+    #include "Assets/_Afterfall/Shaders/AfterfallSmoke.hlsl"
+    #include "Assets/_Afterfall/Shaders/AfterfallBlast.hlsl"
+
+    TEXTURE3D(_AfterfallCloudNoise);
+    SAMPLER(sampler_AfterfallCloudNoise);
+    TEXTURE2D(_CloudPlan);
+    float4 _AfterfallFireLook; // brightness for the hour's exposure
+    float4 _CloudMiddle; // xyz, steps
+    float4 _CloudState;  // smoke: reach, thickness, height, age; blast: age, size, a number of its own, ceiling
+    float4 _CloudDrift;  // smoke: metres the wind has carried it; blast: metres a second; w: a number of its own
+    float4 _CloudLow, _CloudHigh; // corners of the box round it, from its middle
+    float4 _CloudSky, _CloudSide; // the light from above and from around
+
+    struct Attributes
+    {
+        float4 positionOS : POSITION;
+    };
+
+    struct Varyings
+    {
+        float4 positionCS : SV_POSITION;
+        float3 positionWS : TEXCOORD0;
+    };
+
+    Varyings Vertex(Attributes input)
+    {
+        Varyings output;
+        output.positionWS = _CloudMiddle.xyz + lerp(_CloudLow.xyz, _CloudHigh.xyz, input.positionOS.xyz + 0.5);
+        output.positionCS = TransformWorldToHClip(output.positionWS);
+        return output;
+    }
+
+    // The ray of a pixel from the middle of the cloud, and the stretch of it in the box and before the solid world.
+    bool RayOf(Varyings input, out int2 pixel, out float3 eye, out float3 ray, out float near, out float far, out float dither)
+    {
+        pixel = (int2)input.positionCS.xy * 2;
+        ray = normalize(input.positionWS - _WorldSpaceCameraPos);
+        eye = _WorldSpaceCameraPos - _CloudMiddle.xyz;
+        float raw = LOAD_TEXTURE2D_X(_CameraDepthTexture, min(pixel, (int2)_CameraDepthTexture_TexelSize.zw - 1)).r;
+        float solid = LinearEyeDepth(raw, _ZBufferParams) / max(dot(ray, -UNITY_MATRIX_V[2].xyz), 0.05);
+        float3 a = (_CloudLow.xyz - eye) / ray, b = (_CloudHigh.xyz - eye) / ray;
+        near = max(max(min(a.x, b.x), min(a.y, b.y)), max(min(a.z, b.z), 0.05));
+        far = min(min(min(max(a.x, b.x), max(a.y, b.y)), max(a.z, b.z)), solid);
+        dither = InterleavedGradientNoise(input.positionCS.xy, 0);
+        return far > near;
+    }
+
+    // The light where most of what is seen of the cloud lies: from above, from around, from the sun, and from lamps and fires.
+    void LightAt(float3 at, float2 screen, out float3 sky, out float3 side, out float3 sun, out float3 lamps)
+    {
+        sky = _CloudSky.rgb;
+        side = _CloudSide.rgb;
+        half4 day, burning;
+        if (_RoomCount > 0 && AfterfallRoomMaps(at, day, burning))
+        {
+            float3 room = (lerp(side, sky, 0.45) * 1.2 + _MainLightColor.rgb * 0.07) * day.x * 0.9 + AfterfallRoomLampColour(burning.a) * (burning.x * 0.62);
+            sky = room;
+            side = room * 0.8;
+        }
+        sun = _MainLightColor.rgb;
+    #if defined(MAIN_LIGHT_CALCULATE_SHADOWS)
+        sun *= (MainLightRealtimeShadow(TransformWorldToShadowCoord(at)) + MainLightRealtimeShadow(TransformWorldToShadowCoord(at + float3(0.0, 1.0, 0.0)))) * 0.5;
+    #endif
+        lamps = float3(0.0, 0.0, 0.0);
+    #if defined(_ADDITIONAL_LIGHTS) && defined(_CLUSTER_LIGHT_LOOP)
+        InputData inputData = (InputData)0;
+        inputData.normalizedScreenSpaceUV = screen;
+        inputData.positionWS = at;
+        uint pixelLightCount = GetAdditionalLightsCount();
+        LIGHT_LOOP_BEGIN(pixelLightCount)
+            Light light = GetAdditionalLight(lightIndex, at);
+            lamps += light.color * min(light.distanceAttenuation, 1.5);
+        LIGHT_LOOP_END
+    #endif
+    }
+
+    float4 InTheAir(float3 color, float hidden, float3 at, int2 pixel)
+    {
+        if (hidden < 0.003) return 0.0;
+        color = AfterfallThroughAir(color / hidden, at, ComputeFogFactor(TransformWorldToHClip(at).z), pixel);
+        return float4(color * hidden, hidden);
+    }
+    ENDHLSL
+
+    SubShader
+    {
+        Tags { "RenderPipeline" = "UniversalPipeline" }
+        Blend One OneMinusSrcAlpha
+        ZWrite Off ZTest Always Cull Front
+
+        Pass
+        {
+            Name "Smoke"
+            HLSLPROGRAM
+            #pragma vertex Vertex
+            #pragma fragment Smoke
+            #pragma multi_compile_fog
+            #pragma multi_compile_fragment _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
+
+            float4 Smoke(Varyings input) : SV_Target
+            {
+                int2 pixel;
+                float3 eye, ray;
+                float near, far, dither, away;
+                if (!RayOf(input, pixel, eye, ray, near, far, dither)) return 0.0;
+                AfterfallCloud cloud;
+                cloud.reach = _CloudState.x;
+                cloud.thickness = _CloudState.y;
+                cloud.height = _CloudState.z;
+                cloud.age = _CloudState.w;
+                cloud.seed = _CloudDrift.w;
+                cloud.drift = _CloudDrift.xyz;
+                cloud.sun = _MainLightPosition.xyz;
+                float4 found = AfterfallCloudRay(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), TEXTURE2D_ARGS(_CloudPlan, sampler_LinearClamp), cloud, eye, ray, near, far, _CloudMiddle.w, dither, away);
+                float3 at = _WorldSpaceCameraPos + ray * away, sky, side, sun, lamps;
+                LightAt(at, (pixel + 0.5) * _CameraDepthTexture_TexelSize.xy, sky, side, sun, lamps);
+                // Lamps and fires light it from inside.
+                float3 color = 0.44 * (sky * (found.x * 0.75) + side * (found.z * 0.18) + sun * (found.y * 0.42) + lamps * (found.z * 0.5));
+                return InTheAir(color, 1.0 - found.w, at, pixel);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Blast"
+            HLSLPROGRAM
+            #pragma vertex Vertex
+            #pragma fragment Blast
+            #pragma multi_compile_fog
+            #pragma multi_compile_fragment _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
+
+            float4 _CloudBillows[AFTERFALL_BILLOWS];
+
+            float4 Blast(Varyings input) : SV_Target
+            {
+                int2 pixel;
+                float3 eye, ray;
+                float near, far, dither, away;
+                if (!RayOf(input, pixel, eye, ray, near, far, dither)) return 0.0;
+                AfterfallBlast blast;
+                blast.age = _CloudState.x;
+                blast.size = _CloudState.y;
+                blast.seed = _CloudState.z;
+                blast.ceiling = _CloudState.w;
+                blast.wind = _CloudDrift.xyz;
+                blast.sun = _MainLightPosition.xyz;
+                float first = 1e5, last = 0.0;
+                for (int i = 0; i < AFTERFALL_BILLOWS; i++)
+                {
+                    blast.billows[i] = _CloudBillows[i];
+                    float3 o = eye - _CloudBillows[i].xyz;
+                    float along = dot(o, ray), inside = along * along - dot(o, o) + _CloudBillows[i].w * _CloudBillows[i].w;
+                    if (inside <= 0.0) continue;
+                    inside = sqrt(inside);
+                    first = min(first, -along - inside);
+                    last = max(last, -along + inside);
+                }
+                near = max(near, first);
+                far = min(far, last);
+                if (far <= near) return 0.0;
+                // Its light is looked up once, by the way in: the whole of it is soot.
+                float3 sky, side, sun, lamps;
+                LightAt(_WorldSpaceCameraPos + ray * min(near + blast.size, far), (pixel + 0.5) * _CameraDepthTexture_TexelSize.xy, sky, side, sun, lamps);
+                float4 found = AfterfallBlastRay(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), TEXTURE2D_ARGS(_CloudPlan, sampler_LinearClamp), blast, eye, ray, near, far,
+                    _CloudMiddle.w, dither, sky + lamps * 0.6, sun * 0.8, _AfterfallFireLook.x, away);
+                return InTheAir(found.rgb, 1.0 - found.w, _WorldSpaceCameraPos + ray * away, pixel);
+            }
+            ENDHLSL
+        }
+    }
+    Fallback Off
+}

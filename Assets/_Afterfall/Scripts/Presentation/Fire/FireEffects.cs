@@ -19,6 +19,11 @@ namespace Afterfall.Presentation
 
         internal Scorches Scorches { get; private set; }
 
+        internal SmokeClouds Clouds { get; private set; }
+
+        /// <summary>The walls and ceilings that hold smoke in.</summary>
+        internal SmokeSpace Space { get; private set; }
+
         /// <summary>Where the player looks from.</summary>
         internal Vector3 Eye { get; private set; }
 
@@ -32,16 +37,12 @@ namespace Afterfall.Presentation
             f.Puffs = Puffs.Create(go.transform);
             f.Scorches = new Scorches(go.transform);
             f.Eye = gc.CameraRig.ViewTransform.position;
+            f.Clouds = new SmokeClouds(go.transform);
+            f.Space = new SmokeSpace();
+            gc.Session.Devices.Space = f.Space;
             Here = f;
-            f.CreateMore();
             return f;
         }
-
-        partial void CreateMore();
-
-        partial void TickMore(float dt);
-
-        partial void DestroyMore();
 
         /// <summary>Every frame, after the simulation.</summary>
         internal void Tick(float dt)
@@ -53,13 +54,13 @@ namespace Afterfall.Presentation
             Lights.Update(Eye, dt);
             Scorches.Update(Eye, dt);
             TickPatches();
-            TickMore(dt);
+            Clouds.Update(_gc.CameraRig.Camera, dt);
         }
 
         private void OnDestroy()
         {
             Scorches?.Dispose();
-            DestroyMore();
+            Clouds?.Dispose();
             if (Here == this) Here = null;
         }
     }

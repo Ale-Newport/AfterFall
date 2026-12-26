@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Afterfall.Domain;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
@@ -13,7 +12,6 @@ namespace Afterfall.Presentation
         private string _deviceItem = "";
         private GameObject _deviceModel;
         private Transform _deviceFx;
-        private readonly List<Transform> _devicePuffs = new List<Transform>();
         private Material _deviceFxMat;
         private Light _deviceLight;
         private float _deviceAge;
@@ -57,6 +55,14 @@ namespace Afterfall.Presentation
                 BurnGround(s, d);
                 return;
             }
+            if (d.Effect == DeviceRules.Smoke)
+            {
+                // What is seen is what the simulation reckons with: how far it reaches and what holds it in.
+                DeviceSystem devices = Game.Session.Devices;
+                SmokeField field = devices.SmokeOf(s);
+                if (field != null) FireEffects.Here?.Clouds.Smoke((int)Id.Value, field, d.Seconds, devices.AgeOf(s, d));
+                return;
+            }
             if (_deviceFx == null) StartDeviceFx(d);
             _deviceAge += dt;
             float n = Mathf.PerlinNoise(Time.time * 6f, Id.Value * 0.31f);
@@ -71,16 +77,6 @@ namespace Afterfall.Presentation
                     _deviceLight.intensity = 9f * (1f - u);
                     break;
                 }
-                case DeviceRules.Smoke:
-                    // The cloud swells to its size in a few seconds and drifts slowly.
-                    float grow = Mathf.Clamp01(_deviceAge / 3f);
-                    for (int i = 0; i < _devicePuffs.Count; i++)
-                    {
-                        Transform p = _devicePuffs[i];
-                        float m = Mathf.PerlinNoise(Time.time * 0.4f + i * 2.3f, Id.Value * 0.07f);
-                        p.localScale = Vector3.one * (d.Radius * (0.55f + m * 0.35f) * grow + 0.3f);
-                    }
-                    break;
                 default:
                     // A racket: the device jumps and sparks.
                     if (_deviceModel != null) _deviceModel.transform.localPosition = new Vector3((n - 0.5f) * 0.06f, 0.02f + Mathf.Abs(Mathf.Sin(Time.time * 23f)) * 0.05f, (0.5f - n) * 0.06f);
@@ -95,7 +91,6 @@ namespace Afterfall.Presentation
             Destroy(_deviceFx.gameObject);
             _deviceFx = null;
             _deviceLight = null;
-            _devicePuffs.Clear();
             if (_deviceFxOwnsMaterial && _deviceFxMat != null) Destroy(_deviceFxMat);
             _deviceFxMat = null;
             if (_deviceModel != null) _deviceModel.transform.localPosition = new Vector3(0f, 0.02f, 0f);
@@ -123,17 +118,6 @@ namespace Afterfall.Presentation
                     Shapes.Mesh(_deviceFx, "Fireball", MeshFactory.Sphere(2), _deviceFxMat, new Vector3(0f, 0.3f, 0f), null, false);
                     if (_deviceModel != null) _deviceModel.SetActive(false);
                     break;
-                case DeviceRules.Smoke:
-                {
-                    _deviceFxMat = MaterialLibrary.UnlitTransparent(new Color(0.72f, 0.73f, 0.72f, 0.55f));
-                    for (int i = 0; i < 7; i++)
-                    {
-                        float a = i * 2.399f, r = i == 0 ? 0f : d.Radius * 0.45f;
-                        GameObject p = Shapes.Mesh(_deviceFx, "Smoke", MeshFactory.Sphere(2), _deviceFxMat, new Vector3(Mathf.Cos(a) * r, 0.6f + i * 0.12f, Mathf.Sin(a) * r), null, false);
-                        _devicePuffs.Add(p.transform);
-                    }
-                    break;
-                }
                 default:
                     _deviceFxMat = MaterialLibrary.EmissiveInstance(new Color(0.9f, 0.8f, 0.4f), Color.black);
                     Shapes.Mesh(_deviceFx, "Sparks", MeshFactory.Sphere(1), _deviceFxMat, new Vector3(0f, 0.12f, 0f), null, false).transform.localScale = Vector3.one * 0.12f;
