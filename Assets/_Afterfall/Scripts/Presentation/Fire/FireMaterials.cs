@@ -21,7 +21,8 @@ namespace Afterfall.Presentation
             if (_noise == null && _making == null) _making = Task.Run(CloudNoise.Build);
         }
 
-        private static void NeedNoise()
+        /// <summary>The noise all flames are made of is there for the shaders after this.</summary>
+        internal static void NeedNoise()
         {
             if (_noise != null) return;
             Prepare();

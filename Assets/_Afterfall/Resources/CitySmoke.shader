@@ -1,7 +1,8 @@
 // Smoke, flames and their glow over a burning house or a fallen district. One mesh of puffs (four corners at one
 // point, spread here to face the camera) that rise, drift and thin out by the clock: nothing is simulated.
 // The corner is in the UVs. Normal: x where in its life a puff is, y its size (m), z how high it rises (1: 46 m).
-// Colour: r a random number, b the kind (0 smoke, 0.5 flame, 1 glow), a its strength.
+// Colour: r a random number, b the kind (0 smoke, 0.5 flame, 1 glow), a its strength. The flames are those of every other fire
+// (AfterfallFlames.hlsl).
 Shader "Afterfall/CitySmoke"
 {
     Properties
@@ -24,6 +25,11 @@ Shader "Afterfall/CitySmoke"
             #pragma fragment Fragment
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/_Afterfall/Shaders/AfterfallAir.hlsl"
+            #include "Assets/_Afterfall/Shaders/AfterfallFlames.hlsl"
+
+            TEXTURE3D(_AfterfallCloudNoise);
+            SAMPLER(sampler_AfterfallCloudNoise);
+            float4 _AfterfallFireLook; // brightness for the hour's exposure; z: colour for its grading
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _Wind;
@@ -46,6 +52,7 @@ Shader "Afterfall/CitySmoke"
                 half3 glow : TEXCOORD2;
                 half3 more : TEXCOORD3;  // seed, kind, age
                 half3 haze : TEXCOORD4;  // what the smoke fades into far off: the sky behind it
+                nointerpolation float3 tongue : TEXCOORD5; // a flame's half width and height in metres, and a number of its own
             };
 
             Varyings Vertex(Attributes input)
@@ -65,6 +72,8 @@ Shader "Afterfall/CitySmoke"
                 output.glow = 0.0h;
                 output.light = 0.0h;
                 output.more = half3(input.color.r, kind, 0.0h);
+                output.tongue = 0.0;
+                output.corner = input.uv;
                 if (kind < 0.25h)
                 {
                     float life = frac(_Time.y * 0.055 / max(lift, 0.3) + phase);
@@ -85,11 +94,11 @@ Shader "Afterfall/CitySmoke"
                 }
                 else if (kind < 0.75h)
                 {
-                    float life = frac(_Time.y * 1.15 * lift + phase);
-                    size *= (1.15 - 0.75 * life) * scale;
-                    at += up * (life * 1.5 * input.normalOS.y * scale) + (right * corner.x * 0.62 + up * corner.y * 1.15) * size;
-                    output.light.a = strength * (half)(sin(life * 3.1416) * flicker);
-                    output.more.z = (half)life;
+                    // A tongue on a card that stands on its window sill: what moves is the fire in it.
+                    output.tongue = float3(size * float2(0.68, 2.3 * lift) * lerp(0.45, 1.0, strength), phase * 17.0 + input.color.r * 41.0);
+                    output.corner = float2(corner.x, corner.y * 0.5 + 0.5);
+                    at = AfterfallTongueCorner(at, output.corner, output.tongue.xy * scale, _WorldSpaceCameraPos);
+                    output.light.a = saturate(strength * 3.0h);
                 }
                 else
                 {
@@ -97,7 +106,6 @@ Shader "Afterfall/CitySmoke"
                     at += (right * corner.x + up * corner.y) * size + toEye * min(away * 0.3, 1.5);
                     output.light.a = strength * (half)(flicker * (0.1 + 0.9 * _State.z));
                 }
-                output.corner = input.uv;
                 output.haze = _AfterfallAirHorizon.w > 0.0 ? (half3)AfterfallAirColor(normalize(at - _WorldSpaceCameraPos)) : unity_FogColor.rgb;
                 // Never a wall of smoke right before the eyes.
                 output.light.a *= (half)smoothstep(1.0, 7.0, away);
@@ -127,17 +135,14 @@ Shader "Afterfall/CitySmoke"
                 if (kind > 0.75h)
                 {
                     half halo = saturate(1.0h - r);
-                    return half4(half3(1.0, 0.34, 0.07) * (halo * halo * input.light.a * 0.4h * clear), 0.0h);
+                    return half4((half3)AfterfallFireHue(float3(1.0, 0.34, 0.07), _AfterfallFireLook.z) * (halo * halo * input.light.a * 0.55h * (half)_AfterfallFireLook.x * clear), 0.0h);
                 }
                 float2 p = input.corner * 1.9 + seed * 61.0;
                 if (kind > 0.25h)
                 {
-                    // A tongue: narrow at the tip, torn by what rises through it.
-                    half torn = Billow(input.corner * float2(2.6, 1.7) + float2(seed * 47.0, -_Time.y * 3.4));
-                    half2 q = half2(input.corner.x / (0.95h - 0.45h * (half)input.corner.y), (half)input.corner.y);
-                    half tongue = saturate(1.05h - length(q) - torn * 0.62h);
-                    half3 fire = lerp(half3(1.0, 0.16, 0.02), half3(1.0, 0.62, 0.2), saturate(tongue * 2.2h));
-                    return half4(fire * (smoothstep(0.0h, 0.3h, tongue) * input.light.a * 2.4h * clear), 0.0h);
+                    float heat = AfterfallTongue(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), input.corner, max(input.tongue.xy, 0.02), input.tongue.z, _Time.y, 0.12, 0.0);
+                    float shown = smoothstep(0.0, 0.42, heat) * input.light.a * clear;
+                    return half4((half3)AfterfallFireHue(AfterfallFlameColour(heat) * shown, _AfterfallFireLook.z) * (half)(1.2 * _AfterfallFireLook.x), (half)(shown * 0.4));
                 }
                 half n = Billow(p) * 0.65h + Billow(p * 2.3 + 7.1 + _Time.y * 0.05) * 0.35h;
                 half puff = saturate((1.0h - r) * 1.5h - (1.0h - n) * 0.62h);

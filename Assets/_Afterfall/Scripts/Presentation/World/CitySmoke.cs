@@ -36,6 +36,7 @@ namespace Afterfall.Presentation
             {
                 Shader shader = Resources.Load<Shader>("CitySmoke");
                 if (shader == null || !shader.isSupported) return null;
+                FireMaterials.NeedNoise();
                 _material = new Material(shader) { name = "city smoke" };
             }
             return new CitySmoke(parent, mesh, owned);
