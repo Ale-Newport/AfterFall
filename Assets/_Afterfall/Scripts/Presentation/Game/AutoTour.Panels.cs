@@ -39,6 +39,9 @@ namespace Afterfall.Presentation
         private static readonly Regex AnyNumber = new Regex("[0-9]+");
 
         private readonly List<(string Name, double Milliseconds)> _panelCosts = new List<(string, double)>();
+        /// <summary>The largest empty band a window may have at the ordinary size, of its height.</summary>
+        private const float MostBare = 0.25f;
+
         private int _panelsSound, _panelsAll, _panelShot;
         private Gamepad _panelPad;
 
@@ -96,6 +99,10 @@ namespace Afterfall.Presentation
                 {
                     ui.ApplyScale(scale);
                     yield return Look($"{height}/{scale:0.0}");
+                    if (height == 900 && scale == 1f)
+                        foreach (VisualElement part in parts(ui))
+                            if (part?.panel != null && (part.ClassListContains("window") || part.ClassListContains("newgame")) && PanelProbe.Bare(part) is float bare && bare > MostBare)
+                                found["empty"] = ($"{bare * 100f:0} % of its height is one empty band", new List<string> { "900/1.0" });
                     if (height == 900 && scale == 1f) yield return Capture(file);
                     if (full && height == 720 && scale == 1.6f) yield return Capture(file + "_large");
                 }

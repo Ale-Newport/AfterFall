@@ -11,6 +11,9 @@ namespace Afterfall.Presentation.UI
         /// <summary>Everything wrong with the layout of what <paramref name="root"/> shows now.</summary>
         public static List<string> Check(VisualElement root) => PanelCheck.Find(Read(root), Of(root.panel.visualTree.worldBound));
 
+        /// <summary>The share of the height of <paramref name="root"/> that its largest empty band takes.</summary>
+        public static float Bare(VisualElement root) => PanelCheck.Bare(Read(root));
+
         /// <summary>Which readouts under <paramref name="layer"/> a window covers in part.</summary>
         public static List<string> Beside(VisualElement layer, VisualElement window) => PanelCheck.Beside(Read(layer, window), Of(window.worldBound));
 

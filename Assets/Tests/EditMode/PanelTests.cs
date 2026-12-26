@@ -60,6 +60,19 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void AnEmptyBand_IsMeasuredFromEdgeToEdge()
+        {
+            // A page that ends in its upper half, as the page of tests in the creative panel did.
+            List<PanelBox> half = Window(Box("title", PanelKind.Text, 0, 112, 100, 200, 28), Box("button", PanelKind.Control, 0, 112, 140, 200, 260));
+            Assert.AreEqual(0.5f, PanelCheck.Bare(half), 0.001f);
+            // Something beside it goes on down: that is a column, not a band.
+            half.Add(Box("list", PanelKind.List, 0, 500, 140, 380, 540));
+            half.Add(Box("row", PanelKind.Control, 3, 500, 140, 380, 900));
+            Assert.AreEqual(20f / 600f, PanelCheck.Bare(half), 0.001f, "of the row only what the list shows");
+            Assert.AreEqual(0f, PanelCheck.Bare(new List<PanelBox>()));
+        }
+
+        [Test]
         public void WordsOnABar_LieOverItOnPurpose()
         {
             PanelBox words = Box("words", PanelKind.Text, 1, 120, 112, 100, 18), beside = Box("beside", PanelKind.Text, 1, 180, 112, 100, 18);

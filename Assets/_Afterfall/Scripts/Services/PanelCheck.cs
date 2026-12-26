@@ -164,6 +164,36 @@ namespace Afterfall.Services
             return wrong;
         }
 
+        /// <summary>
+        /// The share of a window's height that its largest empty band takes: from edge to edge no text, control or slot. Over a
+        /// quarter at the ordinary size looks as if something had failed to load.
+        /// </summary>
+        public static float Bare(IReadOnlyList<PanelBox> boxes)
+        {
+            if (boxes.Count == 0 || boxes[0].Place.Empty) return 0f;
+            var holds = new bool[boxes.Count];
+            for (int i = 1; i < boxes.Count; i++)
+                if (boxes[i].Parent >= 0 && !boxes[i].Floats) holds[boxes[i].Parent] = true;
+            PanelRect all = boxes[0].Place;
+            var used = new List<PanelRect>();
+            for (int i = 1; i < boxes.Count; i++)
+            {
+                if (holds[i] || !Solid(boxes[i]) || boxes[i].Kind == PanelKind.List) continue;
+                PanelRect r = (boxes[i].Kind == PanelKind.Text ? boxes[i].Ink : boxes[i].Place).Within(all);
+                for (int p = boxes[i].Parent; p >= 0; p = boxes[p].Parent)
+                    if (boxes[p].Kind == PanelKind.List) r = r.Within(boxes[p].Place);
+                if (!r.Empty) used.Add(r);
+            }
+            used.Sort((a, b) => a.Y.CompareTo(b.Y));
+            float down = all.Y, most = 0f;
+            foreach (PanelRect r in used)
+            {
+                most = Math.Max(most, r.Y - down);
+                down = Math.Max(down, r.Bottom);
+            }
+            return Math.Max(most, all.Bottom - down) / all.Height;
+        }
+
         private static bool Solid(PanelBox b) => b.Kind != PanelKind.Frame && !b.Floats;
 
         private static bool IsIn(IReadOnlyList<PanelBox> boxes, int part, int whole)
