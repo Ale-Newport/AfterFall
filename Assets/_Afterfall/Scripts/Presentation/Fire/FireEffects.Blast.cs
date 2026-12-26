@@ -176,16 +176,19 @@ namespace Afterfall.Presentation
             Smoulder(at, 0.2f, 14f);
         }
 
+        /// <summary>Seconds between two puffs of a jet of powder, so close that they make one.</summary>
+        internal static float PowderEvery => Level == 0 ? 0.026f : 0.013f;
+
         /// <summary>The powder of a fire extinguisher at one moment of its burst, <paramref name="done"/> from 0 to 1 of it.</summary>
         internal void Powder(Vector3 nozzle, Vector3 way, float done)
         {
             const float drag = 2.3f;
             float push = Random.Range(8.5f, 11.5f) * Mathf.Lerp(1f, 0.6f, done * done);
-            Vector3 to = (way + Random.insideUnitSphere * 0.13f).normalized;
+            Vector3 to = (way + Random.insideUnitSphere * 0.11f).normalized;
             float room = Free(nozzle, to, push / drag);
             Puffs.Release(new Puffs.Puff
             {
-                At = nozzle, Push = to * (push * Mathf.Max(room, 0.08f)), Drag = drag, Rise = Random.Range(-0.24f, -0.06f), Wind = 0.35f, Radius = 0.045f, Grown = Random.Range(0.6f, 1.05f) * Mathf.Lerp(0.6f, 1f, room), Seconds = Random.Range(2.2f, 4.2f),
+                At = nozzle, Push = to * (push * Mathf.Max(room, 0.08f)), Drag = drag, Rise = Random.Range(-0.24f, -0.06f), Wind = 0.35f, Radius = 0.05f, Grown = Random.Range(0.85f, 1.45f) * Mathf.Lerp(0.6f, 1f, room), Seconds = Random.Range(2.2f, 4.2f),
                 Colour = new Color(0.93f, 0.93f, 0.9f, 0.55f)
             });
         }

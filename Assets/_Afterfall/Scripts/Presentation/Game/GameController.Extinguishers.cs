@@ -45,8 +45,8 @@ namespace Afterfall.Presentation
             for (float t = 0f; t < SpraySeconds; t = Time.time - start)
             {
                 Transform body = Player.transform;
-                Vector3 way = (body.forward - Vector3.up * 0.16f).normalized, nozzle = body.position + body.forward * 0.62f + Vector3.up * 1.05f;
-                for (; next <= t; next += 0.026f) Fires.Powder(nozzle, way, t / SpraySeconds);
+                Vector3 way = (body.forward - Vector3.up * 0.3f).normalized, nozzle = body.position + body.forward * 0.62f + Vector3.up * 1.05f;
+                for (; next <= t; next += FireEffects.PowderEvery) Fires.Powder(nozzle, way, t / SpraySeconds);
                 yield return null;
             }
         }

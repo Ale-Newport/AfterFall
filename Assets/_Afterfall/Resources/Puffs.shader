@@ -80,7 +80,8 @@ Shader "Afterfall/Puffs"
                 output.positionCS = TransformWorldToHClip(at);
                 output.more.z = ComputeFogFactor(output.positionCS.z);
                 output.look = float4(input.look.xy, age, gone);
-                float thin = saturate(age / 0.12) * pow(1.0 - gone, 1.3);
+                // What is let go small is there at once: a jet begins at its nozzle.
+                float thin = saturate(age / min(0.12, input.size.x * 0.7)) * pow(1.0 - gone, 1.3);
                 output.color = float4(input.color.rgb, input.color.a * thin);
                 output.glow = float4(AfterfallFireHue(input.glow.rgb, _AfterfallFireLook.z) * saturate(1.0 - age / max(input.glow.w, 0.01)), frac(input.look.z * 3.7 + input.size.x * 17.0));
                 return output;
