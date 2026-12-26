@@ -160,6 +160,7 @@ internal static class WoodsPreview
             stones.Add(TreeForge.Grow(ShrubKind.Heath, 0, level), new Vector3(-1.2f, 0f, -2.6f), 0f, 1f);
             stones.Add(TreeForge.Grow(ShrubKind.Heath, 2, level), new Vector3(1.6f, 0f, -2.7f), 2f, 1f);
             Png.Write(Path.Combine(outDir, $"stones_{level}.png"), 1600, 900, stones.Render(new Vector3(0f, 1.7f, -5.2f), new Vector3(0f, 0.2f, 0f), 60f));
+            Png.Write(Path.Combine(outDir, $"stones_above_{level}.png"), 1600, 900, stones.Render(new Vector3(0.6f, 2.9f, -1.6f), new Vector3(0.6f, 0.3f, 0.5f), 70f));
             Png.Write(Path.Combine(outDir, $"low_{level}.png"), 1600, 900, patches.Render(new Vector3(0f, 1.7f, -4.6f), new Vector3(0f, 0.2f, 0.4f), 62f));
             // A picker's view of the bushes with and without their berries.
             var bushes = new WoodsPicture(1600, 900, leaves, bark);

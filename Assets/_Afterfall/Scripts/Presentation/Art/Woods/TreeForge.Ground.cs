@@ -45,9 +45,13 @@ namespace Afterfall.Presentation.Art
                 return q + at;
             }
             int around = level == 0 ? iron > 0f ? 52 : 40 : 14, up = level == 0 ? iron > 0f ? 28 : 22 : 8, first = t.Bark.Points.Count;
-            for (int j = 0; j <= up; j++)
+            // The sheet lies on it from four sides, so its grain runs level all around, and once more from above: wound round to
+            // the very top it would run together in a star there. Both have the row where they meet.
+            int crown = (up * 2 + 1) / 3;
+            for (int k = 0; k <= up + 1; k++)
                 for (int i = 0; i <= around; i++)
                 {
+                    int j = k > crown ? k - 1 : k;
                     float turn = i / (float)around, rise = Mix(0.12f, 1f, j / (float)up);
                     Vector3 p = At(turn, rise), n = Unit(Vector3.Cross(At(turn, MathF.Min(0.995f, rise + 0.02f)) - At(turn, rise - 0.02f), At(turn + 0.012f, MathF.Min(0.98f, rise)) - At(turn - 0.012f, MathF.Min(0.98f, rise))), Up);
                     if (j == up) n = Unit(new Vector3(0f, 1f, 0f), Up);
@@ -60,12 +64,12 @@ namespace Afterfall.Presentation.Art
                         colour = Vector3.Lerp(colour, new Vector3(0.78f, 0.36f, 0.16f) * tone, Smooth(-0.12f, 0.35f, run) * 0.75f);
                         colour = Vector3.Lerp(colour, new Vector3(0.36f, 0.25f, 0.22f) * tone, Smooth(0.07f, 0.02f, vein) * 0.85f);
                     }
-                    // The sheet lies on it from four sides, so its grain runs level all around.
-                    t.Bark.Add(p, n, new Vector4(colour, Mix(0.4f, 1f, Smooth(-0.1f, size.Y * 0.5f, p.Y))), new Vector3(turn * 4f, p.Y * 1.2f + MathF.Max(0f, n.Y) * 0.6f * (1f - rise), StoneBark), Vector2.Zero);
+                    t.Bark.Add(p, n, new Vector4(colour, Mix(0.4f, 1f, Smooth(-0.1f, size.Y * 0.5f, p.Y))), k > crown ? new Vector3(p.X * 0.9f + 0.3f, p.Z * 0.9f, StoneBark) : new Vector3(turn * 4f, p.Y * 1.2f + MathF.Max(0f, n.Y) * 0.6f * (1f - rise), StoneBark), Vector2.Zero);
                 }
-            for (int j = 0; j < up; j++)
+            for (int j = 0; j <= up; j++)
                 for (int i = 0; i < around; i++)
                 {
+                    if (j == crown) break;
                     int a = first + j * (around + 1) + i, b = a + 1, c = a + around + 1, d = c + 1;
                     Vector3 o = t.Bark.Normals[a] + t.Bark.Normals[d];
                     t.Bark.Face(a, c, b, o);
