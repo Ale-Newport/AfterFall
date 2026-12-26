@@ -22,6 +22,9 @@ namespace Afterfall.Presentation
         /// <summary>Seconds the coals go on glowing, and seconds a fire that went out goes on smoking.</summary>
         private const float CoalsLast = 32f, WispLasts = 16f;
 
+        // How much of its strength a fire loses in a second when its fuel is gone.
+        private const float BurnsDown = 0.32f;
+
         private static readonly int FireId = Shader.PropertyToID("_Fire"), OfId = Shader.PropertyToID("_Of");
 
         /// <summary>The fires that give light now, for <see cref="FireLights"/>.</summary>
@@ -36,8 +39,8 @@ namespace Afterfall.Presentation
         private Vector3 _lightAt, _smokeAt;
         private Color _smokeColour;
         private float _candela, _smokeEvery, _smokeSize, _spread, _spilt, _seed, _wind;
-        private float _strength, _glow, _flare, _wisp, _nextSmoke, _nextLook, _dies = 0.32f;
-        private bool _chimney, _roofed, _begun;
+        private float _strength, _glow, _flare, _wisp, _nextSmoke, _nextLook, _dies = BurnsDown;
+        private bool _chimney, _roofed, _begun, _quenched;
 
         /// <summary>Where its smoke comes out, from the fire itself: the world's origin moves under both.</summary>
         private Vector3 _outlet;
@@ -183,9 +186,22 @@ namespace Afterfall.Presentation
             else if (wanted > 0f && Wanted <= 0f) _flare = 1f;
             // Fuel that burns out has died down by itself before; when it stops at its height it was put out.
             if (_spilt > 0f && wanted <= 0f && Wanted > 0.3f) _dies = 1.7f;
+            if (wanted > 0f && _quenched)
+            {
+                _quenched = false;
+                _dies = BurnsDown;
+            }
             _begun = true;
             Wanted = wanted;
             if (wanted > 0f && !enabled) enabled = true;
+        }
+
+        /// <summary>Foam, powder or water took it with fuel left to burn: the flames are gone in a moment and the coals soon after.</summary>
+        internal void Quench()
+        {
+            if (_quenched) return;
+            _quenched = true;
+            _dies = 2.5f;
         }
 
         /// <summary>Burns exactly so now, for what times its own fire (a pyre).</summary>
@@ -224,7 +240,7 @@ namespace Afterfall.Presentation
             // Logs take a moment to catch, spilt fuel is in flames at once.
             _strength = Mathf.MoveTowards(_strength, to, dt * (to > _strength ? 1.5f + 4.5f * _spilt : _dies));
             if (burnt && _strength <= 0f) _wisp = WispLasts;
-            _glow = Mathf.MoveTowards(_glow, Wanted > 0f ? 1f : 0f, dt / (Wanted > 0f ? 4f : CoalsLast));
+            _glow = Mathf.MoveTowards(_glow, Wanted > 0f ? 1f : 0f, dt / (Wanted > 0f ? 4f : _quenched ? CoalsLast * 0.15f : CoalsLast));
             _wisp = Mathf.Max(0f, _wisp - dt);
             if (Wanted <= 0f && _strength <= 0f && _glow <= 0f && _wisp <= 0f)
             {
