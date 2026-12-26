@@ -72,7 +72,8 @@ namespace Afterfall.Presentation
             foreach (WindowPane pane in floor.Windows)
             {
                 WindowState s = Session.World.WindowAt(pane.Key);
-                if (s != null || !pane.InBatch) again |= pane.Show(s);
+                // One changed and changed back while the floor was made was drawn as it was in between.
+                if (s != null || !pane.InBatch || pane.Redrawn) again |= pane.Show(s);
             }
             return again;
         }
@@ -308,8 +309,7 @@ namespace Afterfall.Presentation
             if (_linkBaking && !NavBaking || _linkShift != OriginShifts)
             {
                 // New ground under them, or all of them moved: they are laid again.
-                foreach (WindowLink link in _windowLinks) NavMesh.RemoveLink(link.Instance);
-                _windowLinks.Clear();
+                RemoveWindowLinks();
                 _linkShift = OriginShifts;
                 _linkScan = 0f;
             }
@@ -330,6 +330,13 @@ namespace Afterfall.Presentation
             }
             foreach (KeyValuePair<string, WindowState> kv in Session.World.Windows)
                 if (WindowRules.Passable(kv.Value) && !_linked.Contains(kv.Key) && WindowPane.At(kv.Key) != null) Link(kv.Key);
+        }
+
+        // The NavMesh is Unity's and outlives a game: what is laid in it has to be taken up again.
+        private void RemoveWindowLinks()
+        {
+            foreach (WindowLink link in _windowLinks) NavMesh.RemoveLink(link.Instance);
+            _windowLinks.Clear();
         }
 
         private void Link(string key)

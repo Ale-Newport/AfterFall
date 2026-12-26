@@ -79,6 +79,9 @@ namespace Afterfall.Presentation
             _range = range;
         }
 
+        /// <summary>Whether it is drawn by itself, as it was left at some time, and not with its floor.</summary>
+        internal bool Redrawn => _own != null;
+
         /// <summary>Shows the window as it is now. True when the floor has to be made again without it.</summary>
         internal bool Show(WindowState state)
         {

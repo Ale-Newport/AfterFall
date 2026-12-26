@@ -448,6 +448,7 @@ namespace Afterfall.Presentation
             foreach (System.IDisposable s in _subscriptions) s.Dispose();
             _subscriptions.Clear();
             Maps?.Dispose();
+            RemoveWindowLinks();
             if (_surface != null)
             {
                 NavMeshData data = _surface.navMeshData;
