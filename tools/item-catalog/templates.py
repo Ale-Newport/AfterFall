@@ -10,7 +10,7 @@ for. The coverage report only counts an item IMPLEMENTED when it needs nothing t
 
 import hashlib
 
-from vocab import color_of
+from vocab import color_of, display_name
 
 # Systems that exist in AFTERFALL today (the report checks `needs` against this).
 IMPLEMENTED_SYSTEMS = {"wear", "salvage", "readable", "container", "food", "fluid", "consumable", "melee", "harvest", "material", "fuel", "fuel_can", "keys",
@@ -505,8 +505,9 @@ def food(c):
         vessel = MEAL_IN[c.key][0] if c.key in MEAL_IN else PREP_IN[c.key]
         if c.key in MEAL_IN:
             servings = MEAL_IN[c.key][1]
-            item_["description"] += (f" {servings} servings; serve it into bowls, or eat it all and keep the {vessel.replace('_', ' ')}." if servings > 1
-                                     else f" The {vessel.replace('_', ' ')} is kept when it is eaten.")
+            kept = display_name(vessel, "cookware").lower()
+            item_["description"] += (f" {servings} servings; serve it into bowls, or eat it all and keep the {kept}." if servings > 1
+                                     else f" The {kept} is kept when it is eaten.")
         inside = dish_colour(c.key)
         if vessel in ("pan", "pan_forged", "griddle_pan"):
             item_["art"] = art(["pan_meal", "pan"], ["#3A3A3C", "#1E1E1E", inside])
@@ -646,10 +647,12 @@ def cookware(c):
             accepts, shape, start = ["paint", "water"], "bucket", ""
         elif c.has("beer", "vinegar", "mayonnaise", "remoulade"):
             start = {"beer": "beer", "vinegar": "vinegar"}.get(next((w for w in ("beer", "vinegar") if c.has(w)), ""), "")
+        holds = ("Not for drinking; emptied, it holds water." if start == "bleach" else "A wet mix for building." if c.has("cement", "concrete") else
+                 "Holds paint or water." if "paint" in accepts else "Holds water and other drinks; fill it at a water source.")
         mat = "clay" if c.has("clay", "ceramic") else ("metal" if c.has("metal", "copper", "silver", "gold", "kettle", "pot", "canteen", "bucket", "flask") else
                                                        "wood" if c.has("wood", "wooden") else "")
         colors = [color_of(c.tokens, {"clay": "#B0623A", "metal": "#8A8F96"}.get(mat, pick(c.key, ["#E8E6E0", "#2E5E9E", "#B03A2E", "#3E7B3A"]))), "#E8E6E0", "#5E6166", "#9FC4E0"]
-        it = item(c, "Tool", vary(c.key, weight), color=colors[0], desc=f"{c.name}. Holds water and other drinks; fill it at a water source.",
+        it = item(c, "Tool", vary(c.key, weight), color=colors[0], desc=f"{c.name}. {holds}",
                   tags=["vessel"], handling="light", material=mat)
         it["fluid"] = {"capacityMl": cap, "accepts": accepts, "sipMl": 250, "heatproof": heat, "startsWith": start, "startsMl": cap if start else 0}
         it["art"] = art([shape, "jar"], colors, fill=0.0 if not start else 0.8)
@@ -763,7 +766,7 @@ def weapon_like(c, shape, d, family_loot, weight=None, desc=None, extra_needs=()
     w = weight if weight is not None else (2.4 if d.two else 1.0)
     dur = int(vary(c.key, 120 if c.has("broken", "crude", "improvised", "glass", "shiv", "smashed") else 400, 0.2, "dur"))
     it = item(c, "Tool", vary(c.key, w, 0.15, "w"), color="#8A8F96", durability=dur,
-              desc=desc or f"{c.name}. A melee weapon ({d.swing.lower()}).", tags=["weapon"],
+              desc=desc or f"{c.name}. A melee weapon ({swing_of(d.type, d.swing, d.two).lower()}).", tags=["weapon"],
               handling="two_hand" if d.two else "one_hand")
     it["tool"] = tool_stats(d.type, dmg, d.cooldown, d.swing, d.rng, d.two, d.gather, d.knock + (0.1 if nails else 0), d.crit, d.actions)
     p = {"nails": 1} if nails and shape in ("bat", "club", "plank_weapon", "bowling_pin") else {}
@@ -1031,7 +1034,7 @@ def firearm(c):
                          "pellets": pel, "noise": noise, "cooldown": cd, "reloadSeconds": rel, "jamChance": jam, "slots": gun_slots(c.key, kind)}
         if c.key in AUTOMATIC:
             it["firearm"]["automatic"] = True
-        holds = f"takes a {MAGAZINES[mag][1]}-round magazine" if mag else f"holds {cap} rounds"
+        holds = f"takes {'an' if MAGAZINES[mag][1] in (8, 11, 18) else 'a'} {MAGAZINES[mag][1]}-round magazine" if mag else f"holds {cap} rounds"
         if c.key in AUTOMATIC:
             holds += " and keeps firing while the trigger is held"
         it["description"] = f"{c.name}. A firearm that {holds}. Loud enough to draw every infected nearby; without ammunition it is a club."
@@ -1072,7 +1075,7 @@ def weapon_part(c):
     if a:
         slot, fits, stats = a
         it["attachment"] = dict({"slot": slot, "fits": fits}, **stats)
-        what = ", ".join(f"{k} {'+' if k in ('range', 'accuracy') else '×' if k in ('cooldown', 'reload') else ''}{v:g}" for k, v in stats.items())
+        what = ", ".join(f"light radius {v:g} m" if k == "lightRadius" else f"{k} {'+' if k in ('range', 'accuracy') else '×' if k in ('cooldown', 'reload') else ''}{v:g}" for k, v in stats.items())
         it["description"] = f"{c.name}. A firearm accessory ({slot}" + (f", {'/'.join(fits)}" if fits else "") + f"): {what}."
     return it, ["attachment"]
 
@@ -1267,7 +1270,7 @@ def wearable(c):
               "TorsoMid": ["torso", "arms"], "TorsoOuter": ["torso", "arms"], "Vest": ["torso"], "Body": ["torso", "arms", "legs"],
               "Hands": ["hands"], "Legs": ["legs"], "Feet": ["feet"], "Underwear": ["groin"], "ArmGuard": ["arms"], "LegGuard": ["legs"]}.get(slot, [])
     it = item(c, "Salvaged", vary(c.key, weight), color=color, tags=["wearable", c.family],
-              desc=f"{c.name}. Worn on the {slot_word(slot)}.", handling="worn",
+              desc=f"{c.name}. Worn as underwear." if slot == "Underwear" else f"{c.name}. Worn on the {slot_word(slot, c)}.", handling="worn",
               material="leather" if c.has("leather") else ("metal" if c.has("chainmail", "gold", "silver") else "fabric"))
     it["wear"] = {"slot": slot, "insulation": round(vary(c.key, ins, 0.15, "ins"), 1), "wind": round(min(1, wind), 2),
                   "water": round(min(1, water), 2), "scratch": round(min(100, scr), 1), "bite": round(min(100, bite), 1),
@@ -1332,7 +1335,9 @@ def garment_params(c, slot):
     return p
 
 
-def slot_word(slot):
+def slot_word(slot, c):
+    if c.has("belly", "nose"):
+        return "navel" if c.has("belly") else "nose"
     return {"TorsoInner": "body, next to the skin", "TorsoMid": "body, over a shirt", "TorsoOuter": "body, over everything",
             "Vest": "chest, over clothes", "ArmGuard": "arms, over clothes", "LegGuard": "legs, over clothes", "Body": "whole body",
             "Eyes": "eyes", "Ears": "ears", "Finger": "finger", "Wrist": "wrist"}.get(slot, slot.lower())
@@ -1611,8 +1616,17 @@ def construction(c):
     return plain(c, "Construction", [c.key], [color_of(c.tokens, "#8A8F96")], 0.5, 10, f"{c.name}. A component.", [("workshop", 0.6), ("toolbox", 0.3)])
 
 
+# Ware of raw clay that a furnace has yet to fire.
+UNFIRED = {k: f"Shaped clay: fired in a furnace, {v}." for k, v in {
+    "ceramic_crucible_unfired": "a ceramic crucible", "ceramic_crucible_unfired_small": "a small ceramic crucible",
+    "ceramic_ingot_cast_unfired": "a mold for ingots", "ceramic_teacup_unfired": "a teacup", "glass_blowing_pipe_unfired": "a glassblowing pipe"}.items()}
+
+
 def industrial(c):
     if c.sub == "forged_component":
+        made = next((f"A part shaped from {m}" for m in ("stone", "bone") if c.has(m)), "A forged part")
+        about = (f"A broken piece of blade: smelted down, it gives {'iron' if c.has('crude') else 'steel'}." if c.has("shard") else
+                 f"{made}, fitted to a handle at a workbench.")
         p = {"kind": 1 if c.has("axe", "hatchet") else 2 if c.has("pick", "pickaxe") else 3 if c.has("hoe", "shovel", "spade", "trowel") else 0}
         shape = ["blade_blank"] if c.has("blade", "shard", "sword", "katana", "machete", "knife", "cleaver") else ["tool_head"]
         if c.has("sawblade"):
@@ -1620,13 +1634,13 @@ def industrial(c):
             p = {"r": 0.08} if c.has("small") else {}
         if shape == ["blade_blank"]:
             p = {"l": 0.75 if c.has("sword", "katana") else 0.45 if c.has("machete") else 0.2, "curve": 0.6 if c.has("katana", "machete", "scythe", "sickle") else 0.0}
-        return plain(c, "Processed", shape, ["#5E6166"], 0.8, 4, f"{c.name}. A forged part, fitted to a handle at a workbench.",
+        return plain(c, "Processed", shape, ["#5E6166"], 0.8, 4, f"{c.name}. {about}",
                      [("workshop", 0.4), ("mining", 0.2)], art_p=p)
     if c.sub == "chemical":
         return plain(c, "Processed", ["charcoal"] if c.has("charcoal", "coke") else ["sack"], ["#2B2B2B" if c.has("charcoal", "coke") else "#E8E6E0"], 1.0, 10,
                      f"{c.name}. An industrial material.", [("workshop", 0.4), ("mining", 0.3)], burn=40 if c.has("coke", "charcoal") else 0)
     if c.sub == "ceramic":
-        return plain(c, "Processed", ["bowl", "jar", "cup"], ["#B0623A"], 0.8, 4, f"{c.name}. Fired clay.", [("workshop", 0.3)])
+        return plain(c, "Processed", ["bowl", "jar", "cup"], ["#B0623A"], 0.8, 4, f"{c.name}. {UNFIRED.get(c.key, 'Fired clay.')}", [("workshop", 0.3)])
     if c.has("bellows"):
         it = item(c, "Tool", vary(c.key, 6.0), color="#7A5634", durability=int(vary(c.key, 400, 0.2, "dur")), tags=["tool"], handling="two_hand",
                   desc=f"{c.name}. A forge's bellows; it blows a fire hot enough to work metal.")
@@ -1638,7 +1652,8 @@ def industrial(c):
     shape = (["ingot"] if c.has("ingot", "slug", "bloom", "block") else ["bar"] if c.has("bar") else ["sheet_metal"] if c.has("sheet") else
              ["chain"] if c.has("chain") else ["wire_coil"] if c.has("wire") else ["ore"] if c.has("ore", "malachite", "hematite") else
              ["pipe"] if c.has("pipe") else ["rod"] if c.has("rod") else ["scrap"])
-    return plain(c, "Processed", shape, [metal], 1.2, 20, f"{c.name}. Metal stock.", [("workshop", 0.6), ("mining", 0.5)])
+    about = UNFIRED.get(c.key) or ("Molten glass is gathered on its end and blown." if c.key == "glass_blowing_pipe" else "Metal stock.")
+    return plain(c, "Processed", shape, [metal], 1.2, 20, f"{c.name}. {about}", [("workshop", 0.6), ("mining", 0.5)])
 
 
 def electronics(c):
@@ -1801,6 +1816,15 @@ def crop_of(key):
     return key.replace("_bag_seed", "").replace("_seeds", "").replace("_seed", "")
 
 
+# What a packet's seeds are called, and what they grow into, where the word of the key does not say it.
+SEED_WORDS = {"chives": "chive", "greenpeas": "green pea", "hops": "hop", "jalapeno": "jalapeño", "soybeans": "soybean"}
+CROP_WORDS = {"bell_pepper": "bell peppers", "carrot": "carrots", "chives": "chives", "cucumber": "cucumbers", "greenpeas": "green peas",
+              "habanero": "habanero peppers", "hops": "hops", "jalapeno": "jalapeño peppers", "leek": "leeks", "marigold": "marigolds",
+              "onion": "onions", "poppy": "poppies", "potato": "potatoes", "pumpkin": "pumpkins", "red_radish": "red radishes", "rose": "roses",
+              "soybeans": "soybeans", "strawberry": "strawberries", "sugar_beet": "sugar beets", "sunflower": "sunflowers",
+              "sweet_potato": "sweet potatoes", "tomato": "tomatoes", "turnip": "turnips", "watermelon": "watermelons"}
+
+
 def farming(c):
     k = c.key
     if k in ("poppies", "poppy_pods", "sunflower_head", "seed_paste", "seed_paste_bowl"):
@@ -1808,8 +1832,8 @@ def farming(c):
     if c.sub in ("seed", "seed_packet_empty") or c.has("seed", "seeds"):
         crop = crop_of(k)
         spec = CROPS.get(crop)
-        name = crop.replace("_", " ")
-        grows = spec[0].replace("_", " ") if spec else name
+        name = SEED_WORDS.get(crop, crop.replace("_", " "))
+        grows = CROP_WORDS.get(crop, name)
         if c.has("bag"):
             # A packet opens into its loose seeds (recipes.py): that recipe is what it is for.
             return plain(c, "Natural", ["seed_packet"], ["#C9A26B", color_of(c.tokens, "#3E7B3A")], 0.05, 10,
@@ -2073,7 +2097,7 @@ COMFORT_WORDS = {"games": "a game for the evenings", "hygiene": "something to wa
                  "screens": "a screen with power to run it", "films": "a film with a screen and power to play it",
                  "cosmetics": "make-up or a mirror", "instruments": "an instrument to play", "band": "an electric instrument with power to play it",
                  "instrument_kit": "something for the instruments, with one to play",
-                 "tobacco": "tobacco for the smokers", "pipes": "a pipe, with tobacco to smoke in it",
+                 "tobacco": "tobacco for the smokers", "pipes": "a pipe with tobacco to smoke in it",
                  "music": "music with power to play it", "headphones": "a pair of headphones with a player and power", "grooming": "a luxury with power to run it"}
 
 
@@ -2148,6 +2172,7 @@ def household(c):
         it["loot"] = loot(("study", 0.6), ("office", 0.5)) if act == "inspect" else loot(("office", 0.6), ("workshop", 0.4))
         if c.key in NAME_FIXES:
             it["name"] = NAME_FIXES[c.key]
+            it["description"] = it["description"].replace(c.name, it["name"], 1)
         return it, ["melee", f"tool:{act}"]
     shape, art_fix = KEY_SHAPES.get(c.key, (None, None))
     for words, s in ([] if shape else HOUSEHOLD_SHAPES):
@@ -3245,6 +3270,7 @@ ODDS = {
                     "desc": "Small Copper Sheet. Snipped into strips and drawn, it makes copper wire."},
     "silver_sheet": {"category": "Processed", "sub": "metal", "weight": 0.4, "art_shape": "sheet_metal", "art_colors": ["#C8CCD2"],
                      "desc": "Silver Sheet. Thin enough to snip and bend into jewellery."},
+    "gold_sheet": {"desc": "Gold Sheet. Thin enough to bend into a ring and set a stone in it."},
     "tire_piece": {"weight": 0.6, "desc": "Tire Piece. Rubber cut from an old tyre: two make the soles of a pair of sandals."},
     "epoxy": {"desc": "Epoxy. A strong two-part glue: it mends a broken fishing rod."},
     "cork": {"art_shape": "cork", "art_colors": ["#C49A6C", "#7A3A3A"], "desc": "Cork. It floats: with a paper clip through it, a fishing float."},
@@ -3417,11 +3443,11 @@ ODDS = {
     "antibiotics_box": {"first_aid": FA("antibiotic", strength=60), "needs": ["consumable", "first_aid"],
                         "desc": "Box of Antibiotics. Open it for the strips inside, or take a course from it."},
     "comfrey_cataplasm": {"first_aid": FA("antibiotic", strength=25), "needs": ["consumable", "first_aid"],
-                          "desc": "Comfrey Cataplasm. A poultice of comfrey: it draws some of an infection out of a wound."},
+                          "desc": "Comfrey Cataplasm. Crushed comfrey laid on a wound: it draws out some of an infection."},
     "plantain_cataplasm": {"first_aid": FA("antibiotic", strength=25), "needs": ["consumable", "first_aid"],
-                           "desc": "Plantain Cataplasm. A poultice of plantain leaves: it eases an infected wound."},
+                           "desc": "Plantain Cataplasm. Crushed plantain leaves laid on a wound: they ease an infection."},
     "wild_garlic_cataplasm": {"first_aid": FA("antibiotic", strength=25), "needs": ["consumable", "first_aid"],
-                              "desc": "Wild Garlic Cataplasm. A poultice of wild garlic: it fights an infection a little."},
+                              "desc": "Wild Garlic Cataplasm. Crushed wild garlic laid on a wound: it fights an infection a little."},
     # masonry and earthworks (batch 9): what they weigh, and what they build
     "sandbag": {"weight": 6.0, "stack": 5, "handling": "carried", "art_shape": "sack", "art_colors": ["#B5A57E", "#B5A57E"], "art_p": {"w": 0.5, "h": 0.32, "d": 0.24},
                 "desc": "Sandbag. A sack of earth tied shut: stacked in courses, a wall that stops the infected and soaks up blows."},
@@ -3660,7 +3686,7 @@ UTILITY = {
                    "desc": "Rag Filter. A pad of rags round a layer of charcoal: it packs an improvised gas mask for four minutes of smoke."},
     "respirator_filters": {"name": "Respirator Filters", "weight": 0.12, "stack": 4, "needs": ["filter"], "art_shape": "mask_filter",
                            "art_colors": ["#D98CA0", "#3A3E42", "#E8E6E0"], "art_p": {"kind": 3},
-                           "desc": "Respirator Filters. A pair of cartridges for a builders respirator."},
+                           "desc": "Respirator Filters. A pair of cartridges for a builder's respirator."},
     # Pests (FarmingSystem.Treat, a crop spray's effect): one more crop at the harvest.
     "insect_repellent": {"needs": ["farming"], "garden": {"effect": "protect", "uses": 4, "empty": ""},
                          "desc": "Insect Repellent. A pump spray: misted over a growing crop it keeps the insects off, one more crop at the "

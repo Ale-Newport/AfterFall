@@ -112,8 +112,16 @@ UNPACK = {
     "ripped_sheets_bundle": ("cloth", 6), "ripped_sheets_sterilized_bundle": ("cloth", 6), "magnesium_firestarter": ("magnesium_shavings", 6),
     "beer_pack": ("beer_can", 6),
 }
+
+
+def opened(i):
+    """How a store is opened, by what it is called: a bundle is untied, a stack taken apart, a stick of magnesium shaved."""
+    verb = "Shave" if i == "magnesium_firestarter" else {"Bundle": "Untie", "Stack": "Take Apart"}.get(n(i).split()[0], "Open")
+    return f"{verb} {n(i)}"
+
+
 for box, (inside, q) in UNPACK.items():
-    B.add("catalog_unpacking", f"unpack_{box}", f"Open {n(box)}", [(box, 1)], [(inside, q)], HAND, category="Unpacking", duration=1.0)
+    B.add("catalog_unpacking", f"unpack_{box}", opened(box), [(box, 1)], [(inside, q)], HAND, category="Unpacking", duration=1.0)
 
 # Every boxed food, drink and ammunition carton opens into its contents. Things that only end in "box" are left
 # alone: a bag (a cigar box holds what is put in it), a drink sold in a box, a car's glove box.
@@ -372,7 +380,7 @@ B.add("catalog_construction", "glass_from_shards", "Crucible of Glass from Broke
       [("ceramic_crucible_with_glass", 1)], FURNACE, category="Glass", duration=20.0)
 for _win, _glass, _frame in (("sash_window", 1, [("planks", 2), ("nails", 4)]), ("bathroom_window", 1, [("planks", 1)]),
                              ("aluminium_window", 1, [("scrap_metal", 2)]), ("sliding_window", 2, [("scrap_metal", 3)])):
-    B.add("catalog_construction", f"take_apart_{_win}", f"Take Apart a {n(_win)}", [(_win, 1)], [("glass_panel", _glass)] + _frame, BENCH,
+    B.add("catalog_construction", f"take_apart_{_win}", f"Take Apart {'an' if n(_win)[0] in 'AEIOU' else 'a'} {n(_win)}", [(_win, 1)], [("glass_panel", _glass)] + _frame, BENCH,
           category="Glass", duration=6.0, tools=("screw",))
 B.add("catalog_construction", "blow_glass_panel", n("glass_panel"), [("ceramic_crucible_with_glass", 1), ("glass_blowing_pipe", 1)],
       [("glass_panel", 1), ("ceramic_crucible", 1), ("glass_blowing_pipe", 1)], BENCH, category="Glass", duration=10.0)

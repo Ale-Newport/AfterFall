@@ -19,7 +19,7 @@
  },
  {
   "id": "press_clay_brick_unfired",
-  "name": "Press Clay Brick Unfired",
+  "name": "Press Unfired Clay Brick",
   "inputs": [
    "wooden_brick_mold:1",
    "clay:4"
@@ -52,7 +52,7 @@
  },
  {
   "id": "press_clay_tile_unfired",
-  "name": "Press Clay Tile Unfired",
+  "name": "Press Unfired Clay Tile",
   "inputs": [
    "wooden_tile_mold:1",
    "clay:2"
@@ -85,7 +85,7 @@
  },
  {
   "id": "press_clay_shingle_unfired",
-  "name": "Press Clay Shingle Unfired",
+  "name": "Press Unfired Clay Shingle",
   "inputs": [
    "wooden_shingle_mold:1",
    "clay:2"
@@ -100,7 +100,7 @@
  },
  {
   "id": "carve_wooden_bar_cast_mold",
-  "name": "Carve Wooden Bar Cast Mold",
+  "name": "Carve Wooden Bar Mold",
   "inputs": [
    "planks:2",
    "woodglue:1"
@@ -118,7 +118,7 @@
  },
  {
   "id": "press_clay_bar_mold_unfired",
-  "name": "Press Clay Bar Mold Unfired",
+  "name": "Press Unfired Clay Bar Mold",
   "inputs": [
    "wooden_bar_cast_mold:1",
    "clay:2"
@@ -133,7 +133,7 @@
  },
  {
   "id": "carve_wooden_ingot_cast_mold",
-  "name": "Carve Wooden Ingot Cast Mold",
+  "name": "Carve Wooden Ingot Mold",
   "inputs": [
    "planks:2",
    "woodglue:1"
@@ -151,7 +151,7 @@
  },
  {
   "id": "press_clay_ingot_mold_unfired",
-  "name": "Press Clay Ingot Mold Unfired",
+  "name": "Press Unfired Clay Ingot Mold",
   "inputs": [
    "wooden_ingot_cast_mold:1",
    "clay:2"
@@ -184,7 +184,7 @@
  },
  {
   "id": "press_clay_bench_anvil_mold_unfired",
-  "name": "Press Clay Bench Anvil Mold Unfired",
+  "name": "Press Unfired Clay Bench Anvil Mold",
   "inputs": [
    "wooden_bench_anvil_mold:1",
    "clay:6"
@@ -217,7 +217,7 @@
  },
  {
   "id": "press_clay_blacksmith_anvil_mold_unfired",
-  "name": "Press Clay Blacksmith Anvil Mold Unfired",
+  "name": "Press Unfired Blacksmith Anvil Mold",
   "inputs": [
    "wooden_blacksmith_anvil_mold:1",
    "clay:8"
@@ -250,7 +250,7 @@
  },
  {
   "id": "press_clay_block_anvil_mold_unfired",
-  "name": "Press Clay Block Anvil Mold Unfired",
+  "name": "Press Unfired Clay Block Anvil Mold",
   "inputs": [
    "wooden_block_anvil_mold:1",
    "clay:6"
@@ -265,7 +265,7 @@
  },
  {
   "id": "carve_wooden_bench_vise_parts_mold_crude",
-  "name": "Carve Wooden Bench Vise Parts Mold Crude",
+  "name": "Carve Wooden Bench Vise Mold",
   "inputs": [
    "planks:2",
    "woodglue:1"
@@ -283,7 +283,7 @@
  },
  {
   "id": "press_clay_bench_vise_parts_mold_unfired_crude",
-  "name": "Press Clay Bench Vise Parts Mold Unfired Crude",
+  "name": "Press Unfired Clay Bench Vise Mold",
   "inputs": [
    "wooden_bench_vise_parts_mold_crude:1",
    "clay:4"
@@ -298,7 +298,7 @@
  },
  {
   "id": "shape_ceramic_crucible_unfired",
-  "name": "Shape Ceramic Crucible Unfired",
+  "name": "Shape Unfired Ceramic Crucible",
   "inputs": [
    "clay:3"
   ],
@@ -327,7 +327,7 @@
  },
  {
   "id": "shape_ceramic_crucible_unfired_small",
-  "name": "Shape Ceramic Crucible Unfired Small",
+  "name": "Shape Small Unfired Ceramic Crucible",
   "inputs": [
    "clay:3"
   ],
@@ -343,7 +343,7 @@
  },
  {
   "id": "fire_ceramic_crucible_unfired_small",
-  "name": "Fire Ceramic Crucible Small",
+  "name": "Fire Small Ceramic Crucible",
   "inputs": [
    "ceramic_crucible_unfired_small:1"
   ],
@@ -356,7 +356,7 @@
  },
  {
   "id": "shape_ceramic_ingot_cast_unfired",
-  "name": "Shape Ceramic Ingot Cast Unfired",
+  "name": "Shape Unfired Ceramic Ingot Mold",
   "inputs": [
    "clay:2"
   ],
@@ -372,7 +372,7 @@
  },
  {
   "id": "fire_ceramic_ingot_cast_unfired",
-  "name": "Fire Ceramic Ingot Cast",
+  "name": "Fire Ceramic Ingot Mold",
   "inputs": [
    "ceramic_ingot_cast_unfired:1"
   ],
@@ -385,7 +385,7 @@
  },
  {
   "id": "shape_ceramic_mortar_and_pestle_unfired",
-  "name": "Shape Ceramic Mortar and Pestle Unfired",
+  "name": "Shape Unfired Mortar and Pestle",
   "inputs": [
    "clay:2"
   ],
@@ -414,7 +414,7 @@
  },
  {
   "id": "shape_ceramic_teacup_unfired",
-  "name": "Shape Ceramic Teacup Unfired",
+  "name": "Shape Unfired Ceramic Teacup",
   "inputs": [
    "clay:1"
   ],
@@ -469,7 +469,7 @@
  },
  {
   "id": "fire_clay_bench_vise_parts_mold_unfired_crude",
-  "name": "Fire Clay Bench Vise Parts Mold Crude",
+  "name": "Fire Clay Bench Vise Mold",
   "inputs": [
    "clay_bench_vise_parts_mold_unfired_crude:1"
   ],
@@ -508,7 +508,7 @@
  },
  {
   "id": "shape_clay_bowl_unfired",
-  "name": "Shape Clay Bowl Unfired",
+  "name": "Shape Unfired Clay Bowl",
   "inputs": [
    "clay:1"
   ],
@@ -563,7 +563,7 @@
  },
  {
   "id": "shape_clay_jar_unfired",
-  "name": "Shape Clay Jar Unfired",
+  "name": "Shape Unfired Clay Jar",
   "inputs": [
    "clay:2"
   ],
@@ -592,7 +592,7 @@
  },
  {
   "id": "shape_clay_mug_unfired",
-  "name": "Shape Clay Mug Unfired",
+  "name": "Shape Unfired Clay Mug",
   "inputs": [
    "clay:1"
   ],
@@ -621,7 +621,7 @@
  },
  {
   "id": "shape_clay_pipe_segment_unfired",
-  "name": "Shape Clay Pipe Segment Unfired",
+  "name": "Shape Unfired Clay Pipe Segment",
   "inputs": [
    "clay:2"
   ],
@@ -650,7 +650,7 @@
  },
  {
   "id": "shape_clay_plate_unfired",
-  "name": "Shape Clay Plate Unfired",
+  "name": "Shape Unfired Clay Plate",
   "inputs": [
    "clay:1"
   ],
@@ -679,7 +679,7 @@
  },
  {
   "id": "shape_clay_pot_unfired",
-  "name": "Shape Clay Pot Unfired",
+  "name": "Shape Unfired Clay Pot",
   "inputs": [
    "clay:3"
   ],
@@ -708,7 +708,7 @@
  },
  {
   "id": "shape_clay_sheet_mold_unfired",
-  "name": "Shape Clay Sheet Mold Unfired",
+  "name": "Shape Unfired Clay Sheet Mold",
   "inputs": [
    "clay:2"
   ],
@@ -763,7 +763,7 @@
  },
  {
   "id": "shape_glass_blowing_pipe_unfired",
-  "name": "Shape Glass Blowing Pipe Unfired",
+  "name": "Shape Unfired Glassblowing Pipe",
   "inputs": [
    "clay:2"
   ],
@@ -779,7 +779,7 @@
  },
  {
   "id": "fire_glass_blowing_pipe_unfired",
-  "name": "Fire Glass Blowing Pipe",
+  "name": "Fire Glassblowing Pipe",
   "inputs": [
    "glass_blowing_pipe_unfired:1"
   ],
@@ -792,7 +792,7 @@
  },
  {
   "id": "shape_smoking_pipe_unfired",
-  "name": "Shape Unfired Clay Pipe",
+  "name": "Shape Unfired Clay Smoking Pipe",
   "inputs": [
    "clay:1"
   ],
@@ -808,7 +808,7 @@
  },
  {
   "id": "fire_smoking_pipe_unfired",
-  "name": "Fire Smoking Pipe",
+  "name": "Fire Clay Smoking Pipe",
   "inputs": [
    "smoking_pipe_unfired:1"
   ],
@@ -821,7 +821,7 @@
  },
  {
   "id": "carve_clay_tool_carved",
-  "name": "Clay Tool Carved",
+  "name": "Carved Clay Modeling Tool",
   "inputs": [
    "splinters:2"
   ],

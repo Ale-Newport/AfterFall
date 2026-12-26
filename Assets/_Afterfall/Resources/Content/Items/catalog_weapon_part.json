@@ -93,8 +93,8 @@
  },
  {
   "id": "choke_tube_improved",
-  "name": "Choke Tube Improved",
-  "description": "Choke Tube Improved. A firearm accessory (barrel, shotgun): range +5, accuracy +0.06.",
+  "name": "Improved Choke Tube",
+  "description": "Improved Choke Tube. A firearm accessory (barrel, shotgun): range +5, accuracy +0.06.",
   "category": "Mechanical",
   "family": "weapon_part",
   "subcategory": "barrel",
@@ -139,8 +139,8 @@
  },
  {
   "id": "gun_light",
-  "name": "Light Gun",
-  "description": "Light Gun. A firearm accessory (rail): lightRadius 12.",
+  "name": "Gun Light",
+  "description": "Gun Light. A firearm accessory (rail): light radius 12 m.",
   "category": "Mechanical",
   "family": "weapon_part",
   "subcategory": "other",
@@ -182,8 +182,8 @@
  },
  {
   "id": "laser",
-  "name": "Laser",
-  "description": "Laser. A firearm accessory (rail): accuracy +0.08.",
+  "name": "Laser Sight",
+  "description": "Laser Sight. A firearm accessory (rail): accuracy +0.08.",
   "category": "Mechanical",
   "family": "weapon_part",
   "subcategory": "scope",
@@ -271,8 +271,8 @@
  },
  {
   "id": "red_dot",
-  "name": "Red Dot",
-  "description": "Red Dot. A firearm accessory (optic): accuracy +0.1.",
+  "name": "Red Dot Sight",
+  "description": "Red Dot Sight. A firearm accessory (optic): accuracy +0.1.",
   "category": "Mechanical",
   "family": "weapon_part",
   "subcategory": "other",

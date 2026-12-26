@@ -1340,8 +1340,8 @@
  },
  {
   "id": "receiver",
-  "name": "Receiver",
-  "description": "Receiver. An electronic part.",
+  "name": "Signal Receiver",
+  "description": "Signal Receiver. An electronic part.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "component",
@@ -1388,8 +1388,8 @@
  },
  {
   "id": "remote",
-  "name": "Remote",
-  "description": "Remote. Nothing left to change the channel on: its use is the board inside.",
+  "name": "TV Remote",
+  "description": "TV Remote. Nothing left to change the channel on: its use is the board inside.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "appliance",

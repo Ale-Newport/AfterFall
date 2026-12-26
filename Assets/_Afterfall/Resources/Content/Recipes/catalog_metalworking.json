@@ -27,7 +27,7 @@
  },
  {
   "id": "smelt_malachite_large",
-  "name": "Smelt Large Malachite",
+  "name": "Smelt Large Malachite Chunk",
   "inputs": [
    "malachite_large:1"
   ],
@@ -66,7 +66,7 @@
  },
  {
   "id": "smelt_hematite_large",
-  "name": "Smelt Large Hematite",
+  "name": "Smelt Large Hematite Chunk",
   "inputs": [
    "hematite_large:1"
   ],
@@ -131,7 +131,7 @@
  },
  {
   "id": "smelt_scrap_metal_industrial",
-  "name": "Smelt Metal Scrap",
+  "name": "Smelt Industrial Scrap Metal",
   "inputs": [
    "scrap_metal_industrial:3"
   ],
@@ -209,7 +209,7 @@
  },
  {
   "id": "smelt_sword_shard_scrap",
-  "name": "Smelt Sword Shard Scrap",
+  "name": "Smelt Scrap Sword Shard",
   "inputs": [
    "sword_shard_scrap:3"
   ],
@@ -409,7 +409,7 @@
  },
  {
   "id": "cast_iron_ingot_mold",
-  "name": "Cast Iron Ingot Mold",
+  "name": "Cast Iron Ingot in a Mold",
   "inputs": [
    "clay_ingot_mold:1",
    "iron_scrap:3"
@@ -439,7 +439,7 @@
  },
  {
   "id": "cast_iron_bar_mold",
-  "name": "Cast Iron Bar Mold",
+  "name": "Cast Iron Bar in a Mold",
   "inputs": [
    "clay_bar_mold:1",
    "iron_ingot:1"
@@ -454,7 +454,7 @@
  },
  {
   "id": "knock_iron_bar_mold",
-  "name": "Knock out Small Bar (Iron Bar Mold)",
+  "name": "Knock out Small Metal Bar (Iron Bar in a Mold)",
   "inputs": [
    "iron_bar_mold:1"
   ],
@@ -469,7 +469,7 @@
  },
  {
   "id": "cast_steel_ingot_mold",
-  "name": "Cast Steel Ingot Mold",
+  "name": "Cast Steel Ingot in a Mold",
   "inputs": [
    "clay_ingot_mold:1",
    "steel_scrap:3"
@@ -499,7 +499,7 @@
  },
  {
   "id": "cast_steel_bar_mold",
-  "name": "Cast Steel Bar Mold",
+  "name": "Cast Steel Bar in a Mold",
   "inputs": [
    "clay_bar_mold:1",
    "steel_ingot:1"
@@ -514,7 +514,7 @@
  },
  {
   "id": "knock_steel_bar_mold",
-  "name": "Knock out Small Bar (Steel Bar Mold)",
+  "name": "Knock out Small Metal Bar (Steel Bar in a Mold)",
   "inputs": [
    "steel_bar_mold:1"
   ],
@@ -719,7 +719,7 @@
  },
  {
   "id": "work_small_sheet_metal",
-  "name": "Small Sheet Metal",
+  "name": "Small Metal Sheet",
   "inputs": [
    "sheet_metal:1"
   ],
@@ -913,7 +913,7 @@
  },
  {
   "id": "work_pierced_ingot_iron",
-  "name": "Pierced Ingot Iron",
+  "name": "Pierced Iron Ingot",
   "inputs": [
    "iron_ingot:1"
   ],
@@ -933,7 +933,7 @@
  },
  {
   "id": "work_pierced_ingot_steel",
-  "name": "Pierced Ingot Steel",
+  "name": "Pierced Steel Ingot",
   "inputs": [
    "steel_ingot:1"
   ],
@@ -953,7 +953,7 @@
  },
  {
   "id": "work_pierced_chunk_iron",
-  "name": "Pierced Chunk Iron",
+  "name": "Pierced Iron Chunk",
   "inputs": [
    "iron_chunk:1"
   ],
@@ -973,7 +973,7 @@
  },
  {
   "id": "work_pierced_chunk_steel",
-  "name": "Pierced Chunk Steel",
+  "name": "Pierced Steel Chunk",
   "inputs": [
    "steel_chunk:1"
   ],
@@ -993,7 +993,7 @@
  },
  {
   "id": "work_pierced_block_iron",
-  "name": "Pierced Block Iron",
+  "name": "Pierced Iron Block",
   "inputs": [
    "iron_block:1"
   ],
@@ -1013,7 +1013,7 @@
  },
  {
   "id": "work_pierced_block_steel",
-  "name": "Pierced Block Steel",
+  "name": "Pierced Steel Block",
   "inputs": [
    "steel_block:1"
   ],
@@ -1116,7 +1116,7 @@
  },
  {
   "id": "work_glass_blowing_pipe",
-  "name": "Glass Blowing Pipe",
+  "name": "Glassblowing Pipe",
   "inputs": [
    "small_bar:2"
   ],
@@ -1170,7 +1170,7 @@
  },
  {
   "id": "forge_nails",
-  "name": "Nails (Small Bar)",
+  "name": "Nails (Small Metal Bar)",
   "inputs": [
    "small_bar:1"
   ],
@@ -1189,7 +1189,7 @@
  },
  {
   "id": "forge_block_anvil_untreated",
-  "name": "Block Anvil Untreated",
+  "name": "Untreated Block Anvil",
   "inputs": [
    "pierced_block_iron:1"
   ],
@@ -1203,7 +1203,7 @@
  },
  {
   "id": "forge_bench_anvil_untreated",
-  "name": "Bench Anvil Untreated",
+  "name": "Untreated Bench Anvil",
   "inputs": [
    "pierced_ingot_iron:2",
    "pierced_chunk_steel:1"
@@ -1218,7 +1218,7 @@
  },
  {
   "id": "forge_blacksmith_anvil_untreated",
-  "name": "Blacksmith Anvil Untreated",
+  "name": "Untreated Blacksmith Anvil",
   "inputs": [
    "pierced_block_steel:1",
    "pierced_ingot_steel:2"
@@ -1233,7 +1233,7 @@
  },
  {
   "id": "cast_bench_anvil_untreated",
-  "name": "Cast Bench Anvil Untreated",
+  "name": "Cast Untreated Bench Anvil",
   "inputs": [
    "clay_bench_anvil_mold:1",
    "iron_ingot:6"
@@ -1249,7 +1249,7 @@
  },
  {
   "id": "cast_blacksmith_anvil_untreated",
-  "name": "Cast Blacksmith Anvil Untreated",
+  "name": "Cast Untreated Blacksmith Anvil",
   "inputs": [
    "clay_blacksmith_anvil_mold:1",
    "iron_ingot:8"
@@ -1265,7 +1265,7 @@
  },
  {
   "id": "cast_block_anvil_untreated",
-  "name": "Cast Block Anvil Untreated",
+  "name": "Cast Untreated Block Anvil",
   "inputs": [
    "clay_block_anvil_mold:1",
    "iron_ingot:6"
@@ -1335,7 +1335,7 @@
  },
  {
   "id": "mount_blacksmith_anvil",
-  "name": "Blacksmith Anvil Assembled",
+  "name": "Mounted Blacksmith Anvil",
   "inputs": [
    "blacksmith_anvil:1",
    "wood:1"
@@ -1388,7 +1388,7 @@
  },
  {
   "id": "carve_crude_tongs_wooden",
-  "name": "Crude Tongs Wooden",
+  "name": "Crude Wooden Tongs",
   "inputs": [
    "planks:1",
    "twine:1"
@@ -1614,7 +1614,7 @@
  },
  {
   "id": "forge_machete_blade_no_tang",
-  "name": "Forge Machete Blade No Tang",
+  "name": "Forge Tangless Machete Blade",
   "inputs": [
    "steel_ingot:2"
   ],
@@ -1671,7 +1671,7 @@
  },
  {
   "id": "forge_pick_axe_head",
-  "name": "Forge Pick Axe Head",
+  "name": "Forge Pickaxe Head",
   "inputs": [
    "steel_ingot:2"
   ],
@@ -1785,7 +1785,7 @@
  },
  {
   "id": "forge_spear_head",
-  "name": "Forge Head Spear",
+  "name": "Forge Spearhead",
   "inputs": [
    "steel_ingot:1"
   ],
@@ -1804,7 +1804,7 @@
  },
  {
   "id": "forge_spear_head_long",
-  "name": "Forge Long Head Spear",
+  "name": "Forge Long Spearhead",
   "inputs": [
    "steel_ingot:2"
   ],
@@ -1880,7 +1880,7 @@
  },
  {
   "id": "forge_sword_blade_no_tang",
-  "name": "Forge Sword Blade No Tang",
+  "name": "Forge Tangless Sword Blade",
   "inputs": [
    "steel_ingot:3"
   ],
@@ -1918,7 +1918,7 @@
  },
  {
   "id": "forge_short_sword_blade_no_tang",
-  "name": "Forge Short Sword Blade No Tang",
+  "name": "Forge Tangless Short Sword Blade",
   "inputs": [
    "steel_ingot:2"
   ],
@@ -1990,7 +1990,7 @@
  },
  {
   "id": "hammer_crude_sword_blade_short",
-  "name": "Hammer out Crude Sword Blade Short",
+  "name": "Hammer out Crude Short Sword Blade",
   "inputs": [
    "scrap_metal:6"
   ],
@@ -2007,7 +2007,7 @@
  },
  {
   "id": "hammer_crude_sword_blade_no_tang",
-  "name": "Hammer out Crude Sword Blade No Tang",
+  "name": "Hammer out Tangless Crude Sword Blade",
   "inputs": [
    "scrap_metal:9"
   ],
@@ -2024,7 +2024,7 @@
  },
  {
   "id": "hammer_crude_sword_blade_no_tang_short",
-  "name": "Hammer out Crude Sword Blade No Tang Short",
+  "name": "Hammer out Tangless Crude Short Sword Blade",
   "inputs": [
    "scrap_metal:6"
   ],
@@ -2041,7 +2041,7 @@
  },
  {
   "id": "hammer_long_blade_crude",
-  "name": "Hammer out Long Blade Crude",
+  "name": "Hammer out Crude Long Blade",
   "inputs": [
    "scrap_metal:6"
   ],

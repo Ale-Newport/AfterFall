@@ -115,7 +115,7 @@
  },
  {
   "id": "butcher_chicken_chick_head",
-  "name": "Butcher Chicken Chick Head",
+  "name": "Butcher Chick Head",
   "inputs": [
    "chicken_chick_head:1"
   ],
@@ -133,7 +133,7 @@
  },
  {
   "id": "butcher_chicken_hen_head",
-  "name": "Butcher Chicken Hen Head",
+  "name": "Butcher Hen Head",
   "inputs": [
    "chicken_hen_head:1"
   ],
@@ -151,7 +151,7 @@
  },
  {
   "id": "butcher_chicken_rooster_head",
-  "name": "Butcher Chicken Rooster Head",
+  "name": "Butcher Rooster Head",
   "inputs": [
    "chicken_rooster_head:1"
   ],
@@ -226,7 +226,7 @@
  },
  {
   "id": "butcher_deer_buck_head",
-  "name": "Butcher Deer Buck Head",
+  "name": "Butcher Buck Head",
   "inputs": [
    "deer_buck_head:1"
   ],
@@ -245,7 +245,7 @@
  },
  {
   "id": "butcher_deer_doe_head",
-  "name": "Butcher Deer Doe Head",
+  "name": "Butcher Doe Head",
   "inputs": [
    "deer_doe_head:1"
   ],
@@ -264,7 +264,7 @@
  },
  {
   "id": "butcher_deer_fawn_head",
-  "name": "Butcher Deer Fawn Head",
+  "name": "Butcher Fawn Head",
   "inputs": [
    "deer_fawn_head:1"
   ],
@@ -283,7 +283,7 @@
  },
  {
   "id": "butcher_pig_boar_head",
-  "name": "Butcher Pig Boar Head",
+  "name": "Butcher Boar Head",
   "inputs": [
    "pig_boar_head:1"
   ],
@@ -302,7 +302,7 @@
  },
  {
   "id": "butcher_pig_piglet_head",
-  "name": "Butcher Pig Piglet Head",
+  "name": "Butcher Piglet Head",
   "inputs": [
    "pig_piglet_head:1"
   ],
@@ -320,7 +320,7 @@
  },
  {
   "id": "butcher_pig_sow_head",
-  "name": "Butcher Pig Sow Head",
+  "name": "Butcher Sow Head",
   "inputs": [
    "pig_sow_head:1"
   ],
@@ -374,7 +374,7 @@
  },
  {
   "id": "butcher_rabbit_head_tail_cotton",
-  "name": "Butcher Cotton Rabbit Head Tail",
+  "name": "Butcher Cottontail Rabbit Head",
   "inputs": [
    "rabbit_head_tail_cotton:1"
   ],
@@ -428,7 +428,7 @@
  },
  {
   "id": "butcher_rabbit_kitten_head_tail_cotton",
-  "name": "Butcher Cotton Rabbit Kitten Head Tail",
+  "name": "Butcher Cottontail Rabbit Kitten Head",
   "inputs": [
    "rabbit_kitten_head_tail_cotton:1"
   ],
@@ -500,7 +500,7 @@
  },
  {
   "id": "butcher_sheep_ewe_head",
-  "name": "Butcher Sheep Ewe Head",
+  "name": "Butcher Ewe Head",
   "inputs": [
    "sheep_ewe_head:1"
   ],
@@ -519,7 +519,7 @@
  },
  {
   "id": "butcher_sheep_lamb_head",
-  "name": "Butcher Sheep Lamb Head",
+  "name": "Butcher Lamb Head",
   "inputs": [
    "sheep_lamb_head:1"
   ],
@@ -538,7 +538,7 @@
  },
  {
   "id": "butcher_sheep_ram_head",
-  "name": "Butcher Sheep Ram Head",
+  "name": "Butcher Ram Head",
   "inputs": [
    "sheep_ram_head:1"
   ],
@@ -643,7 +643,7 @@
  },
  {
   "id": "crush_chicken_chick_skull",
-  "name": "Break up Chicken Chick Skull",
+  "name": "Break up Chick Skull",
   "inputs": [
    "chicken_chick_skull:1"
   ],
@@ -659,7 +659,7 @@
  },
  {
   "id": "crush_chicken_hen_skull",
-  "name": "Break up Chicken Hen Skull",
+  "name": "Break up Hen Skull",
   "inputs": [
    "chicken_hen_skull:1"
   ],
@@ -675,7 +675,7 @@
  },
  {
   "id": "crush_chicken_rooster_skull",
-  "name": "Break up Chicken Rooster Skull",
+  "name": "Break up Rooster Skull",
   "inputs": [
    "chicken_rooster_skull:1"
   ],
@@ -707,7 +707,7 @@
  },
  {
   "id": "crush_deer_doe_skull",
-  "name": "Break up Deer Doe Skull",
+  "name": "Break up Doe Skull",
   "inputs": [
    "deer_doe_skull:1"
   ],
@@ -723,7 +723,7 @@
  },
  {
   "id": "crush_deer_fawn_skull",
-  "name": "Break up Deer Fawn Skull",
+  "name": "Break up Fawn Skull",
   "inputs": [
    "deer_fawn_skull:1"
   ],
@@ -739,7 +739,7 @@
  },
  {
   "id": "crush_deer_stag_skull",
-  "name": "Break up Deer Stag Skull",
+  "name": "Break up Stag Skull",
   "inputs": [
    "deer_stag_skull:1"
   ],
@@ -787,7 +787,7 @@
  },
  {
   "id": "crush_hominid_skull_partial",
-  "name": "Break up Hominid Skull Partial",
+  "name": "Break up Partial Hominid Skull",
   "inputs": [
    "hominid_skull_partial:1"
   ],
@@ -963,7 +963,7 @@
  },
  {
   "id": "craft_sharp_fragment_bone",
-  "name": "Sharp Fragment Bone",
+  "name": "Sharp Bone Fragment",
   "inputs": [
    "small_animal_bone:1"
   ],
@@ -990,7 +990,7 @@
  },
  {
   "id": "craft_needle_bone",
-  "name": "Needle Bone",
+  "name": "Bone Needle",
   "inputs": [
    "sharp_fragment_bone:1"
   ],
@@ -1005,7 +1005,7 @@
  },
  {
   "id": "craft_fishing_hook_bone",
-  "name": "Fishing Hook Bone",
+  "name": "Bone Fishing Hook",
   "inputs": [
    "sharp_fragment_bone:1"
   ],
@@ -1020,7 +1020,7 @@
  },
  {
   "id": "craft_awl_bone",
-  "name": "Awl Bone",
+  "name": "Bone Awl",
   "inputs": [
    "sharp_fragment_bone:1"
   ],
@@ -1035,7 +1035,7 @@
  },
  {
   "id": "craft_hatchet_head_bone",
-  "name": "Hatchet Head Bone",
+  "name": "Bone Hatchet Head",
   "inputs": [
    "small_animal_bone:3"
   ],
@@ -1082,7 +1082,7 @@
  },
  {
   "id": "craft_necklace_choker_bone",
-  "name": "Choker Bone",
+  "name": "Bone Choker",
   "inputs": [
    "bone_bead_large:6",
    "twine:1"
@@ -1095,7 +1095,7 @@
  },
  {
   "id": "craft_thread_sinew",
-  "name": "Thread Sinew",
+  "name": "Sinew Thread",
   "inputs": [
    "animal_sinew:1"
   ],
@@ -1139,7 +1139,7 @@
  },
  {
   "id": "render_brain_glue",
-  "name": "Glue (Brain)",
+  "name": "Glue (Brain for Tanning)",
   "inputs": [
    "brain:1",
    "water_bottle:1"
@@ -1154,7 +1154,7 @@
  },
  {
   "id": "tan_with_animal_brain",
-  "name": "Leather Crude (Animal Brain)",
+  "name": "Crude Leather Piece (Animal Brain)",
   "inputs": [
    "deer_hide:1",
    "animal_brain:1"
@@ -1171,7 +1171,7 @@
  },
  {
   "id": "tan_with_animal_brain_small",
-  "name": "Leather Crude (Small Animal Brain)",
+  "name": "Crude Leather Piece (Small Animal Brain)",
   "inputs": [
    "deer_hide:1",
    "animal_brain_small:1"

@@ -101,7 +101,7 @@
   },
   {
     "id": "battery",
-    "name": "Car Battery",
+    "name": "Storage Battery",
     "description": "Still holds some charge. Used in battery banks.",
     "category": "Electrical",
     "maxStack": 10,

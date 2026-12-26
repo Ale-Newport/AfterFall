@@ -347,8 +347,8 @@
  },
  {
   "id": "jack",
-  "name": "Jack",
-  "description": "Jack. A tool for lifting vehicles.",
+  "name": "Car Jack",
+  "description": "Car Jack. A tool for lifting vehicles.",
   "category": "Tool",
   "family": "vehicle_part",
   "subcategory": "tool",

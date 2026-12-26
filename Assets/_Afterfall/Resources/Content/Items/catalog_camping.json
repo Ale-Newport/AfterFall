@@ -465,8 +465,8 @@
  },
  {
   "id": "sleeping_bag_hide",
-  "name": "Sleeping Bag Hide",
-  "description": "Sleeping Bag Hide. Lay it out as a bed away from home.",
+  "name": "Hide Sleeping Bag",
+  "description": "Hide Sleeping Bag. Lay it out as a bed away from home.",
   "category": "Tool",
   "family": "camping",
   "subcategory": "sleeping",
@@ -512,8 +512,8 @@
  },
  {
   "id": "sleeping_bag_high_quality",
-  "name": "Sleeping Bag High Quality",
-  "description": "Sleeping Bag High Quality. Lay it out as a bed away from home.",
+  "name": "High-Quality Sleeping Bag",
+  "description": "High-Quality Sleeping Bag. Lay it out as a bed away from home.",
   "category": "Tool",
   "family": "camping",
   "subcategory": "sleeping",

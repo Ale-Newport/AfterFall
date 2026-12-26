@@ -1222,7 +1222,7 @@
  },
  {
   "id": "carved_dresser",
-  "name": "Carved Dark Dresser",
+  "name": "Dark Carved Dresser",
   "description": "A dark carved dresser on bun feet, two small drawers over three, with brass knobs. Set down at a settlement, it holds 10 stacks of its goods for your people; it is packed up only when empty.",
   "category": "Construction",
   "family": "furniture",
@@ -2270,7 +2270,7 @@
  },
  {
   "id": "curtains",
-  "name": "Curtains",
+  "name": "Pleated Curtains",
   "description": "A pair of heavy pleated curtains on a wooden rod. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
@@ -3090,7 +3090,7 @@
  },
  {
   "id": "elements_poster",
-  "name": "Table of Elements",
+  "name": "Periodic Table Poster",
   "description": "A school chart of the chemical elements in coloured blocks. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
@@ -5146,7 +5146,7 @@
  },
  {
   "id": "large_striped_flag",
-  "name": "Large Flag",
+  "name": "Large Striped Flag",
   "description": "A big striped flag with a starred corner, the kind hung in halls. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
@@ -8879,7 +8879,7 @@
  },
  {
   "id": "seascape_painting",
-  "name": "Seascape",
+  "name": "Seascape Painting",
   "description": "Waves rolling in to a beach, a small sail on the horizon. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
@@ -10105,7 +10105,7 @@
  },
  {
   "id": "still_life_painting",
-  "name": "Still Life",
+  "name": "Still Life Painting",
   "description": "A blue vase of bright flowers on a dark table. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
@@ -10297,7 +10297,7 @@
  },
  {
   "id": "striped_flag",
-  "name": "Flag",
+  "name": "Striped Flag",
   "description": "A striped flag with a starred corner, hung on the wall from a rod. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",

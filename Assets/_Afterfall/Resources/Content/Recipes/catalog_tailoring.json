@@ -1,7 +1,7 @@
 [
  {
   "id": "sew_bag_satchel_cloth_burlap",
-  "name": "Sew Satchel Cloth Burlap",
+  "name": "Sew Burlap Satchel",
   "inputs": [
    "burlap_piece:3",
    "thread:1"
@@ -19,7 +19,7 @@
  },
  {
   "id": "sew_bag_satchel_cloth_cotton",
-  "name": "Sew Cotton Satchel Cloth",
+  "name": "Sew Cotton Satchel",
   "inputs": [
    "cloth:6",
    "thread:1"
@@ -37,7 +37,7 @@
  },
  {
   "id": "sew_bag_satchel_cloth_denim",
-  "name": "Sew Denim Satchel Cloth",
+  "name": "Sew Denim Satchel",
   "inputs": [
    "denim_strips:6",
    "thread:1"
@@ -55,7 +55,7 @@
  },
  {
   "id": "sew_bag_satchel_light_cloth_denim",
-  "name": "Sew Light Denim Satchel Cloth",
+  "name": "Sew Light Denim Satchel",
   "inputs": [
    "denim_strips:6",
    "thread:1"
@@ -73,7 +73,7 @@
  },
  {
   "id": "sew_bandeau_burlap",
-  "name": "Sew Bandeau Burlap",
+  "name": "Sew Burlap Bandeau",
   "inputs": [
    "burlap_piece:1",
    "thread:1"
@@ -199,7 +199,7 @@
  },
  {
   "id": "sew_dress_light_crafted_denim",
-  "name": "Sew Light Crafted Denim Dress",
+  "name": "Sew Crafted Light Denim Dress",
   "inputs": [
    "denim_strips:8",
    "thread:1"
@@ -217,7 +217,7 @@
  },
  {
   "id": "sew_dress_light_long_crafted_denim",
-  "name": "Sew Light Long Crafted Denim Dress",
+  "name": "Sew Long Crafted Light Denim Dress",
   "inputs": [
    "denim_strips:10",
    "thread:1"
@@ -289,7 +289,7 @@
  },
  {
   "id": "sew_gloves_wrap_burlap",
-  "name": "Sew Wrap Burlap Gloves",
+  "name": "Sew Burlap Wrap Gloves",
   "inputs": [
    "burlap_piece:1",
    "thread:1"
@@ -325,7 +325,7 @@
  },
  {
   "id": "sew_gorget_burlap",
-  "name": "Sew Gorget Burlap",
+  "name": "Sew Burlap Gorget",
   "inputs": [
    "burlap_piece:1",
    "thread:1"
@@ -361,7 +361,7 @@
  },
  {
   "id": "sew_hat_head_sack_burlap",
-  "name": "Sew Head Sack Burlap",
+  "name": "Sew Burlap Head Sack",
   "inputs": [
    "burlap_piece:1",
    "thread:1"
@@ -397,7 +397,7 @@
  },
  {
   "id": "sew_hat_shemagh_burlap",
-  "name": "Sew Shemagh Burlap Hat",
+  "name": "Sew Burlap Shemagh Head Wrap",
   "inputs": [
    "burlap_piece:2",
    "thread:1"
@@ -415,7 +415,7 @@
  },
  {
   "id": "sew_hat_shemagh_cotton",
-  "name": "Sew Cotton Shemagh Hat",
+  "name": "Sew Cotton Shemagh Head Wrap",
   "inputs": [
    "cloth:4",
    "thread:1"
@@ -433,7 +433,7 @@
  },
  {
   "id": "sew_hat_shemagh_face_burlap",
-  "name": "Sew Shemagh Face Burlap Hat",
+  "name": "Sew Burlap Shemagh Face Wrap",
   "inputs": [
    "burlap_piece:2",
    "thread:1"
@@ -451,7 +451,7 @@
  },
  {
   "id": "sew_hat_shemagh_face_cotton",
-  "name": "Sew Cotton Shemagh Face Hat",
+  "name": "Sew Cotton Shemagh Face Wrap",
   "inputs": [
    "cloth:4",
    "thread:1"
@@ -469,7 +469,7 @@
  },
  {
   "id": "sew_long_johns_bottoms_crafted_burlap",
-  "name": "Sew Long Johns Bottoms Crafted Burlap",
+  "name": "Sew Crafted Burlap Long John Bottoms",
   "inputs": [
    "burlap_piece:3",
    "thread:1"
@@ -487,7 +487,7 @@
  },
  {
   "id": "sew_long_johns_bottoms_crafted_cotton",
-  "name": "Sew Long Johns Bottoms Crafted Cotton",
+  "name": "Sew Crafted Cotton Long John Bottoms",
   "inputs": [
    "cloth:6",
    "thread:1"
@@ -505,7 +505,7 @@
  },
  {
   "id": "sew_long_johns_crafted_burlap",
-  "name": "Sew Long Johns Crafted Burlap",
+  "name": "Sew Crafted Burlap Long Johns",
   "inputs": [
    "burlap_piece:4",
    "thread:1"
@@ -523,7 +523,7 @@
  },
  {
   "id": "sew_long_johns_crafted_cotton",
-  "name": "Sew Long Johns Crafted Cotton",
+  "name": "Sew Crafted Cotton Long Johns",
   "inputs": [
    "cloth:8",
    "thread:1"
@@ -613,7 +613,7 @@
  },
  {
   "id": "sew_shirt_light_crafted_denim",
-  "name": "Sew Light Crafted Denim Shirt",
+  "name": "Sew Crafted Light Denim Shirt",
   "inputs": [
    "denim_strips:6",
    "thread:1"
@@ -631,7 +631,7 @@
  },
  {
   "id": "sew_shirt_no_sleeves_crafted_burlap",
-  "name": "Sew Crafted No Sleeves Burlap Shirt",
+  "name": "Sew Sleeveless Crafted Burlap Shirt",
   "inputs": [
    "burlap_piece:2",
    "thread:1"
@@ -649,7 +649,7 @@
  },
  {
   "id": "sew_shirt_no_sleeves_crafted_cotton",
-  "name": "Sew Crafted Cotton No Sleeves Shirt",
+  "name": "Sew Sleeveless Crafted Cotton Shirt",
   "inputs": [
    "cloth:4",
    "thread:1"
@@ -667,7 +667,7 @@
  },
  {
   "id": "sew_shirt_no_sleeves_crafted_denim",
-  "name": "Sew Crafted Denim No Sleeves Shirt",
+  "name": "Sew Sleeveless Crafted Denim Shirt",
   "inputs": [
    "denim_strips:4",
    "thread:1"
@@ -685,7 +685,7 @@
  },
  {
   "id": "sew_shirt_no_sleeves_light_crafted_denim",
-  "name": "Sew Light Crafted Denim No Sleeves Shirt",
+  "name": "Sew Sleeveless Light Denim Shirt",
   "inputs": [
    "denim_strips:4",
    "thread:1"
@@ -703,7 +703,7 @@
  },
  {
   "id": "sew_shoes_wrap_burlap",
-  "name": "Sew Wrap Burlap Shoes",
+  "name": "Sew Burlap Wrap Shoes",
   "inputs": [
    "burlap_piece:1",
    "thread:1"
@@ -793,7 +793,7 @@
  },
  {
   "id": "sew_skirt_light_crafted_denim",
-  "name": "Sew Light Crafted Denim Skirt",
+  "name": "Sew Crafted Light Denim Skirt",
   "inputs": [
    "denim_strips:4",
    "thread:1"
@@ -811,7 +811,7 @@
  },
  {
   "id": "sew_skirt_light_long_crafted_denim",
-  "name": "Sew Light Long Crafted Denim Skirt",
+  "name": "Sew Long Crafted Light Denim Skirt",
   "inputs": [
    "denim_strips:6",
    "thread:1"
@@ -883,7 +883,7 @@
  },
  {
   "id": "sew_toy_bear_crafted_burlap",
-  "name": "Sew Crafted Toy Bear Burlap",
+  "name": "Sew Crafted Burlap Toy Bear",
   "inputs": [
    "burlap_piece:2",
    "thread:1"
@@ -991,7 +991,7 @@
  },
  {
   "id": "sew_trousers_light_crafted_denim",
-  "name": "Sew Light Crafted Denim Trousers",
+  "name": "Sew Crafted Light Denim Trousers",
   "inputs": [
    "denim_strips:8",
    "thread:1"
@@ -1099,7 +1099,7 @@
  },
  {
   "id": "sew_bag_fanny_pack_hide",
-  "name": "Sew Fanny Pack Hide",
+  "name": "Sew Hide Fanny Pack",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -1117,7 +1117,7 @@
  },
  {
   "id": "sew_bag_sack_hide",
-  "name": "Sew Sack Hide",
+  "name": "Sew Hide Sack",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -1135,7 +1135,7 @@
  },
  {
   "id": "sew_bag_satchel_hide",
-  "name": "Sew Satchel Hide",
+  "name": "Sew Hide Satchel",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -1171,7 +1171,7 @@
  },
  {
   "id": "sew_bag_sling_bag_hide",
-  "name": "Sew Sling Bag Hide",
+  "name": "Sew Hide Sling Bag",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -1207,7 +1207,7 @@
  },
  {
   "id": "sew_bandeau_faun_hide",
-  "name": "Sew Bandeau Faun Hide",
+  "name": "Sew Fawn Hide Bandeau",
   "inputs": [
    "leather_crude:1",
    "thread_sinew:2"
@@ -1225,7 +1225,7 @@
  },
  {
   "id": "sew_bandeau_hide",
-  "name": "Sew Bandeau Hide",
+  "name": "Sew Hide Bandeau",
   "inputs": [
    "leather_crude:1",
    "thread_sinew:2"
@@ -1261,7 +1261,7 @@
  },
  {
   "id": "sew_bra_straps_hide",
-  "name": "Sew Straps Hide Bra",
+  "name": "Sew Hide Bra",
   "inputs": [
    "leather_crude:1",
    "thread_sinew:2"
@@ -1297,7 +1297,7 @@
  },
  {
   "id": "sew_dress_deer_strapless_small_hide",
-  "name": "Sew Small Deer Strapless Hide Dress",
+  "name": "Sew Small Strapless Deer Hide Dress",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -1333,7 +1333,7 @@
  },
  {
   "id": "sew_gloves_fingerless_gloves_leather",
-  "name": "Sew Leather Fingerless Gloves Gloves",
+  "name": "Sew Leather Fingerless Gloves",
   "inputs": [
    "leather_crude:1",
    "thread_sinew:2"
@@ -1387,7 +1387,7 @@
  },
  {
   "id": "sew_hat_cowboy_cow_hide",
-  "name": "Sew Cowboy Cow Hide",
+  "name": "Sew Cow Hide Cowboy Hat",
   "inputs": [
    "leather_crude:1",
    "thread_sinew:2"
@@ -1405,7 +1405,7 @@
  },
  {
   "id": "sew_hat_head_sack_hide",
-  "name": "Sew Head Sack Hide",
+  "name": "Sew Hide Head Sack",
   "inputs": [
    "leather_crude:1",
    "thread_sinew:2"
@@ -1441,7 +1441,7 @@
  },
  {
   "id": "sew_hat_hockey_mask_hide",
-  "name": "Sew Hockey Mask Hide",
+  "name": "Sew Hide Hockey Mask",
   "inputs": [
    "leather_crude:1",
    "thread_sinew:2"
@@ -1459,7 +1459,7 @@
  },
  {
   "id": "sew_hat_strip_tied_leather",
-  "name": "Sew Leather Strip Tied Hat",
+  "name": "Sew Leather Strip Headband",
   "inputs": [
    "leather_crude:1",
    "thread_sinew:2"
@@ -1477,7 +1477,7 @@
  },
  {
   "id": "sew_holster_hide",
-  "name": "Sew Holster Hide",
+  "name": "Sew Hide Holster",
   "inputs": [
    "leather_crude:1",
    "thread_sinew:2"
@@ -1495,7 +1495,7 @@
  },
  {
   "id": "sew_hoodie_down_hide",
-  "name": "Sew Hoodie Down Hide",
+  "name": "Sew Hide Hoodie (Hood Down)",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -1513,7 +1513,7 @@
  },
  {
   "id": "sew_hoodie_up_hide",
-  "name": "Sew Hoodie Up Hide",
+  "name": "Sew Hide Hoodie (Hood Up)",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -1549,7 +1549,7 @@
  },
  {
   "id": "sew_jacket_angus_calf_long_hide",
-  "name": "Sew Angus Long Calf Hide Jacket",
+  "name": "Sew Long Angus Calf Hide Jacket",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -1585,7 +1585,7 @@
  },
  {
   "id": "sew_jacket_angus_long_hide",
-  "name": "Sew Angus Long Hide Jacket",
+  "name": "Sew Long Angus Hide Jacket",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -1693,7 +1693,7 @@
  },
  {
   "id": "sew_jacket_holstein_calf_long_hide",
-  "name": "Sew Holstein Long Calf Hide Jacket",
+  "name": "Sew Long Holstein Calf Hide Jacket",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -1729,7 +1729,7 @@
  },
  {
   "id": "sew_jacket_holstein_long_hide",
-  "name": "Sew Holstein Long Hide Jacket",
+  "name": "Sew Long Holstein Hide Jacket",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -1819,7 +1819,7 @@
  },
  {
   "id": "sew_jacket_simmental_calf_long_hide",
-  "name": "Sew Simmental Long Calf Hide Jacket",
+  "name": "Sew Long Simmental Calf Hide Jacket",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -1855,7 +1855,7 @@
  },
  {
   "id": "sew_jacket_simmental_long_hide",
-  "name": "Sew Simmental Long Hide Jacket",
+  "name": "Sew Long Simmental Hide Jacket",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -1873,7 +1873,7 @@
  },
  {
   "id": "sew_long_coat_hide",
-  "name": "Sew Long Coat Hide",
+  "name": "Sew Long Hide Coat",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -1891,7 +1891,7 @@
  },
  {
   "id": "sew_shoes_boots_hide",
-  "name": "Sew Boots Hide",
+  "name": "Sew Hide Boots",
   "inputs": [
    "leather_crude:1",
    "thread_sinew:2"
@@ -1909,7 +1909,7 @@
  },
  {
   "id": "sew_shoes_footwear_crude_leather",
-  "name": "Sew Crude Leather Footwear Shoes",
+  "name": "Sew Crude Leather Shoes",
   "inputs": [
    "leather_crude:1",
    "thread_sinew:2"
@@ -1963,7 +1963,7 @@
  },
  {
   "id": "sew_skirt_faun_short_hide",
-  "name": "Sew Short Faun Hide Skirt",
+  "name": "Sew Short Fawn Hide Skirt",
   "inputs": [
    "leather_crude:1",
    "thread_sinew:2"
@@ -2053,7 +2053,7 @@
  },
  {
   "id": "sew_trousers_faun_hide",
-  "name": "Sew Faun Hide Trousers",
+  "name": "Sew Fawn Hide Trousers",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -2287,7 +2287,7 @@
  },
  {
   "id": "sew_vest_veteran_leather",
-  "name": "Sew Leather Veteran Vest",
+  "name": "Sew Veteran's Leather Vest",
   "inputs": [
    "leather_crude:1",
    "thread_sinew:2"
@@ -2305,7 +2305,7 @@
  },
  {
   "id": "sew_wallet_hide",
-  "name": "Sew Wallet Hide",
+  "name": "Sew Hide Wallet",
   "inputs": [
    "leather_crude:1",
    "thread_sinew:2"

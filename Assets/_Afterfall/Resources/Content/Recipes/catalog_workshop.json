@@ -232,7 +232,7 @@
  },
  {
   "id": "work_silver_earrings",
-  "name": "Medium Loop Earring",
+  "name": "Medium Hoop Earring",
   "inputs": [
    "silver_sheet:1"
   ],
@@ -265,7 +265,7 @@
  },
  {
   "id": "rake_compost",
-  "name": "Compost Bag",
+  "name": "Bag of Compost",
   "inputs": [
    "grass_tuft:6",
    "dirtbag:1"

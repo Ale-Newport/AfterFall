@@ -50,7 +50,7 @@
  },
  {
   "id": "carve_fleshing_tool_bone",
-  "name": "Fleshing Tool Bone",
+  "name": "Bone Fleshing Tool",
   "inputs": [
    "small_animal_bone:2"
   ],
@@ -176,7 +176,7 @@
  },
  {
   "id": "assemble_hunting_knife_hunting_knife_blade",
-  "name": "Assemble Hunting Knife Forged",
+  "name": "Assemble Forged Hunting Knife",
   "inputs": [
    "hunting_knife_blade:1",
    "small_handle:1",
@@ -277,7 +277,7 @@
  },
  {
   "id": "assemble_pick_axe_forged_pick_axe_head",
-  "name": "Assemble Forged Pick Axe",
+  "name": "Assemble Forged Pickaxe",
   "inputs": [
    "pick_axe_head:1",
    "long_handle:1"
@@ -446,7 +446,7 @@
  },
  {
   "id": "assemble_sword_sword_blade_no_tang",
-  "name": "Assemble Sword (Sword Blade No Tang)",
+  "name": "Assemble Sword (Tangless Sword Blade)",
   "inputs": [
    "sword_blade_no_tang:1",
    "katana_handle:1",
@@ -476,7 +476,7 @@
  },
  {
   "id": "assemble_short_sword_short_sword_blade_no_tang",
-  "name": "Assemble Short Sword (Short Sword Blade No Tang)",
+  "name": "Assemble Short Sword (Tangless Short Sword Blade)",
   "inputs": [
    "short_sword_blade_no_tang:1",
    "small_handle:1",
@@ -520,7 +520,7 @@
  },
  {
   "id": "assemble_crude_sword_short_crude_sword_blade_short",
-  "name": "Assemble Crude Sword Short (Crude Sword Blade Short)",
+  "name": "Assemble Crude Short Sword (Crude Short Sword Blade)",
   "inputs": [
    "crude_sword_blade_short:1",
    "small_handle:1",
@@ -535,7 +535,7 @@
  },
  {
   "id": "assemble_crude_sword_crude_sword_blade_no_tang",
-  "name": "Assemble Crude Sword (Crude Sword Blade No Tang)",
+  "name": "Assemble Crude Sword (Tangless Crude Sword Blade)",
   "inputs": [
    "crude_sword_blade_no_tang:1",
    "small_handle:1",
@@ -550,7 +550,7 @@
  },
  {
   "id": "assemble_crude_sword_short_crude_sword_blade_no_tang_short",
-  "name": "Assemble Crude Sword Short (Crude Sword Blade No Tang Short)",
+  "name": "Assemble Crude Short Sword (Tangless Crude Short Sword Blade)",
   "inputs": [
    "crude_sword_blade_no_tang_short:1",
    "small_handle:1",
@@ -580,7 +580,7 @@
  },
  {
   "id": "assemble_long_knife_crude_long_blade_crude",
-  "name": "Assemble Long Knife Crude",
+  "name": "Assemble Crude Long Knife",
   "inputs": [
    "long_blade_crude:1",
    "small_handle:1",
@@ -595,7 +595,7 @@
  },
  {
   "id": "assemble_hatchet_bone_hatchet_head_bone",
-  "name": "Assemble Hatchet Bone",
+  "name": "Assemble Bone Hatchet",
   "inputs": [
    "hatchet_head_bone:1",
    "small_handle:1",
@@ -610,7 +610,7 @@
  },
  {
   "id": "assemble_axe_stone_stone_axe_head",
-  "name": "Assemble Axe Stone",
+  "name": "Assemble Two-Handed Stone Axe",
   "inputs": [
    "stone_axe_head:1",
    "small_handle:1",
@@ -640,7 +640,7 @@
  },
  {
   "id": "assemble_mace_stone_stone_mace_head",
-  "name": "Assemble Mace Stone",
+  "name": "Assemble Stone Mace",
   "inputs": [
    "stone_mace_head:1",
    "small_handle:1",

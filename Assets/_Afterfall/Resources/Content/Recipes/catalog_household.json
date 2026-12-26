@@ -55,7 +55,7 @@
  },
  {
   "id": "craft_premium_fishing_line",
-  "name": "Fishing Premium Line",
+  "name": "Premium Fishing Line",
   "inputs": [
    "thread_aramid:1"
   ],
@@ -185,7 +185,7 @@
  },
  {
   "id": "craft_goblet_wood",
-  "name": "Goblet Wood",
+  "name": "Wooden Goblet",
   "inputs": [
    "planks:1"
   ],
@@ -323,7 +323,7 @@
  },
  {
   "id": "craft_spoon_bone",
-  "name": "Spoon Bone",
+  "name": "Bone Spoon",
   "inputs": [
    "small_animal_bone:1"
   ],
@@ -338,7 +338,7 @@
  },
  {
   "id": "craft_fork_bone",
-  "name": "Fork Bone",
+  "name": "Bone Fork",
   "inputs": [
    "small_animal_bone:1"
   ],
@@ -654,7 +654,7 @@
  },
  {
   "id": "craft_frame",
-  "name": "Frame",
+  "name": "Picture Frame",
   "inputs": [
    "planks:1",
    "lantern_glass:1"
@@ -723,7 +723,7 @@
  },
  {
   "id": "craft_dice_wood",
-  "name": "Dice Wood",
+  "name": "Wooden Dice",
   "inputs": [
    "splinters:1"
   ],
@@ -738,7 +738,7 @@
  },
  {
   "id": "craft_dice_bone",
-  "name": "Dice Bone",
+  "name": "Bone Dice",
   "inputs": [
    "small_animal_bone:1"
   ],
@@ -768,7 +768,7 @@
  },
  {
   "id": "craft_chess",
-  "name": "Chess",
+  "name": "Chess Set",
   "inputs": [
    "planks:1",
    "game_piece:8"
@@ -785,7 +785,7 @@
  },
  {
   "id": "craft_checker_board",
-  "name": "Checker Board",
+  "name": "Checkerboard",
   "inputs": [
    "planks:1",
    "game_piece:8"
@@ -845,7 +845,7 @@
  },
  {
   "id": "craft_christmas_hanging",
-  "name": "Christmas Hanging",
+  "name": "Hanging Christmas Decoration",
   "inputs": [
    "sheet_paper:2",
    "string:1"
@@ -903,7 +903,7 @@
  },
  {
   "id": "tie_firewood_bundle",
-  "name": "Bundle of Firewoods (zip ties)",
+  "name": "Bundle of Firewood (zip ties)",
   "inputs": [
    "wood:4",
    "zipties:1"

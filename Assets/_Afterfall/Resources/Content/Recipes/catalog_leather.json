@@ -1,7 +1,7 @@
 [
  {
   "id": "tan_cow_hide",
-  "name": "Leather Crude Large",
+  "name": "Large Crude Leather Piece",
   "inputs": [
    "cow_hide:1",
    "quicklime:1"
@@ -18,7 +18,7 @@
  },
  {
   "id": "tan_dapple_deer_hide",
-  "name": "Leather Crude (Dapple Deer Hide)",
+  "name": "Crude Leather Piece (Dappled Deer Hide)",
   "inputs": [
    "dapple_deer_hide:1",
    "quicklime:1"
@@ -35,7 +35,7 @@
  },
  {
   "id": "strip_leather_crude_large",
-  "name": "Cut Leather Crude Large into strips",
+  "name": "Cut Large Crude Leather Piece into strips",
   "inputs": [
    "leather_crude_large:1"
   ],
@@ -50,7 +50,7 @@
  },
  {
   "id": "strip_leather_crude",
-  "name": "Cut Leather Crude into strips",
+  "name": "Cut Crude Leather Piece into strips",
   "inputs": [
    "leather_crude:1"
   ],
@@ -65,7 +65,7 @@
  },
  {
   "id": "strip_leather_crude_small",
-  "name": "Cut Leather Crude Small into strips",
+  "name": "Cut Small Crude Leather Piece into strips",
   "inputs": [
    "leather_crude_small:1"
   ],
@@ -140,7 +140,7 @@
  },
  {
   "id": "strip_calf_angus_leather",
-  "name": "Cut Angus Leather Calf into strips",
+  "name": "Cut Angus Calf Leather into strips",
   "inputs": [
    "calf_angus_leather:1"
   ],
@@ -155,7 +155,7 @@
  },
  {
   "id": "strip_calf_angus_leather_fur",
-  "name": "Cut Angus Leather Fur Calf into strips",
+  "name": "Cut Angus Calf Hide with Fur into strips",
   "inputs": [
    "calf_angus_leather_fur:1"
   ],
@@ -171,7 +171,7 @@
  },
  {
   "id": "strip_calf_holstein_leather",
-  "name": "Cut Holstein Leather Calf into strips",
+  "name": "Cut Holstein Calf Leather into strips",
   "inputs": [
    "calf_holstein_leather:1"
   ],
@@ -186,7 +186,7 @@
  },
  {
   "id": "strip_calf_holstein_leather_fur",
-  "name": "Cut Holstein Leather Fur Calf into strips",
+  "name": "Cut Holstein Calf Hide with Fur into strips",
   "inputs": [
    "calf_holstein_leather_fur:1"
   ],
@@ -202,7 +202,7 @@
  },
  {
   "id": "strip_calf_simmental_leather",
-  "name": "Cut Simmental Leather Calf into strips",
+  "name": "Cut Simmental Calf Leather into strips",
   "inputs": [
    "calf_simmental_leather:1"
   ],
@@ -217,7 +217,7 @@
  },
  {
   "id": "strip_calf_simmental_leather_fur",
-  "name": "Cut Simmental Leather Fur Calf into strips",
+  "name": "Cut Simmental Calf Hide with Fur into strips",
   "inputs": [
    "calf_simmental_leather_fur:1"
   ],
@@ -248,7 +248,7 @@
  },
  {
   "id": "strip_cow_angus_leather",
-  "name": "Cut Angus Leather Cow into strips",
+  "name": "Cut Angus Cow Leather into strips",
   "inputs": [
    "cow_angus_leather:1"
   ],
@@ -263,7 +263,7 @@
  },
  {
   "id": "strip_cow_angus_leather_fur",
-  "name": "Cut Angus Leather Fur Cow into strips",
+  "name": "Cut Angus Cow Hide with Fur into strips",
   "inputs": [
    "cow_angus_leather_fur:1"
   ],
@@ -279,7 +279,7 @@
  },
  {
   "id": "halve_cow_angus_leather_fur",
-  "name": "Cut Angus Leather Fur Cow in half",
+  "name": "Cut Angus Cow Hide with Fur in half",
   "inputs": [
    "cow_angus_leather_fur:1"
   ],
@@ -294,7 +294,7 @@
  },
  {
   "id": "strip_cow_angus_leather_fur_small",
-  "name": "Cut Angus Leather Fur Small Cow into strips",
+  "name": "Cut Small Angus Hide with Fur into strips",
   "inputs": [
    "cow_angus_leather_fur_small:1"
   ],
@@ -310,7 +310,7 @@
  },
  {
   "id": "strip_cow_holstein_leather",
-  "name": "Cut Holstein Leather Cow into strips",
+  "name": "Cut Holstein Cow Leather into strips",
   "inputs": [
    "cow_holstein_leather:1"
   ],
@@ -325,7 +325,7 @@
  },
  {
   "id": "strip_cow_holstein_leather_fur",
-  "name": "Cut Holstein Leather Fur Cow into strips",
+  "name": "Cut Holstein Cow Hide with Fur into strips",
   "inputs": [
    "cow_holstein_leather_fur:1"
   ],
@@ -341,7 +341,7 @@
  },
  {
   "id": "halve_cow_holstein_leather_fur",
-  "name": "Cut Holstein Leather Fur Cow in half",
+  "name": "Cut Holstein Cow Hide with Fur in half",
   "inputs": [
    "cow_holstein_leather_fur:1"
   ],
@@ -356,7 +356,7 @@
  },
  {
   "id": "strip_cow_holstein_leather_fur_small",
-  "name": "Cut Holstein Leather Fur Small Cow into strips",
+  "name": "Cut Small Holstein Hide with Fur into strips",
   "inputs": [
    "cow_holstein_leather_fur_small:1"
   ],
@@ -372,7 +372,7 @@
  },
  {
   "id": "strip_cow_simmental_leather",
-  "name": "Cut Simmental Leather Cow into strips",
+  "name": "Cut Simmental Cow Leather into strips",
   "inputs": [
    "cow_simmental_leather:1"
   ],
@@ -387,7 +387,7 @@
  },
  {
   "id": "strip_cow_simmental_leather_fur",
-  "name": "Cut Simmental Leather Fur Cow into strips",
+  "name": "Cut Simmental Cow Hide with Fur into strips",
   "inputs": [
    "cow_simmental_leather_fur:1"
   ],
@@ -403,7 +403,7 @@
  },
  {
   "id": "halve_cow_simmental_leather_fur",
-  "name": "Cut Simmental Leather Fur Cow in half",
+  "name": "Cut Simmental Cow Hide with Fur in half",
   "inputs": [
    "cow_simmental_leather_fur:1"
   ],
@@ -418,7 +418,7 @@
  },
  {
   "id": "strip_cow_simmental_leather_fur_small",
-  "name": "Cut Simmental Leather Fur Small Cow into strips",
+  "name": "Cut Small Simmental Hide with Fur into strips",
   "inputs": [
    "cow_simmental_leather_fur_small:1"
   ],
@@ -434,7 +434,7 @@
  },
  {
   "id": "strip_deer_leather",
-  "name": "Cut Leather Deer into strips",
+  "name": "Cut Deer Leather into strips",
   "inputs": [
    "deer_leather:1"
   ],
@@ -449,7 +449,7 @@
  },
  {
   "id": "strip_deer_leather_fur",
-  "name": "Cut Leather Fur Deer into strips",
+  "name": "Cut Deer Hide with Fur into strips",
   "inputs": [
    "deer_leather_fur:1"
   ],
@@ -465,7 +465,7 @@
  },
  {
   "id": "halve_deer_leather_fur",
-  "name": "Cut Leather Fur Deer in half",
+  "name": "Cut Deer Hide with Fur in half",
   "inputs": [
    "deer_leather_fur:1"
   ],
@@ -480,7 +480,7 @@
  },
  {
   "id": "strip_deer_leather_fur_small",
-  "name": "Cut Leather Fur Small Deer into strips",
+  "name": "Cut Small Deer Hide with Fur into strips",
   "inputs": [
    "deer_leather_fur_small:1"
   ],
@@ -511,7 +511,7 @@
  },
  {
   "id": "strip_fawn_leather",
-  "name": "Cut Leather Fawn into strips",
+  "name": "Cut Fawn Leather into strips",
   "inputs": [
    "fawn_leather:1"
   ],
@@ -526,7 +526,7 @@
  },
  {
   "id": "strip_fawn_leather_fur",
-  "name": "Cut Leather Fur Fawn into strips",
+  "name": "Cut Fawn Hide with Fur into strips",
   "inputs": [
    "fawn_leather_fur:1"
   ],
@@ -557,7 +557,7 @@
  },
  {
   "id": "strip_gorget_wrap_leather",
-  "name": "Cut Leather Gorget Wrap into strips",
+  "name": "Cut Wrapped Leather Gorget into strips",
   "inputs": [
    "gorget_wrap_leather:1"
   ],
@@ -572,7 +572,7 @@
  },
  {
   "id": "strip_hat_strip_tied_leather",
-  "name": "Cut Leather Strip Tied Hat into strips",
+  "name": "Cut Leather Strip Headband into strips",
   "inputs": [
    "hat_strip_tied_leather:1"
   ],
@@ -602,7 +602,7 @@
  },
  {
   "id": "strip_lamb_leather",
-  "name": "Cut Leather Lamb into strips",
+  "name": "Cut Lamb Leather into strips",
   "inputs": [
    "lamb_leather:1"
   ],
@@ -617,7 +617,7 @@
  },
  {
   "id": "strip_lamb_leather_fur",
-  "name": "Cut Leather Fur Lamb into strips",
+  "name": "Cut Lamb Hide with Wool into strips",
   "inputs": [
    "lamb_leather_fur:1"
   ],
@@ -633,7 +633,7 @@
  },
  {
   "id": "strip_pig_landrace_leather",
-  "name": "Cut Landrace Leather Pig into strips",
+  "name": "Cut Landrace Pig Leather into strips",
   "inputs": [
    "pig_landrace_leather:1"
   ],
@@ -648,7 +648,7 @@
  },
  {
   "id": "strip_pig_landrace_leather_fur",
-  "name": "Cut Landrace Leather Fur Pig into strips",
+  "name": "Cut Landrace Pig Hide with Fur into strips",
   "inputs": [
    "pig_landrace_leather_fur:1"
   ],
@@ -664,7 +664,7 @@
  },
  {
   "id": "halve_pig_landrace_leather_fur",
-  "name": "Cut Landrace Leather Fur Pig in half",
+  "name": "Cut Landrace Pig Hide with Fur in half",
   "inputs": [
    "pig_landrace_leather_fur:1"
   ],
@@ -679,7 +679,7 @@
  },
  {
   "id": "strip_pig_landrace_leather_fur_small",
-  "name": "Cut Landrace Leather Fur Small Pig into strips",
+  "name": "Cut Small Landrace Pig Hide with Fur into strips",
   "inputs": [
    "pig_landrace_leather_fur_small:1"
   ],
@@ -695,7 +695,7 @@
  },
  {
   "id": "strip_pig_leather",
-  "name": "Cut Leather Pig into strips",
+  "name": "Cut Pig Leather into strips",
   "inputs": [
    "pig_leather:1"
   ],
@@ -710,7 +710,7 @@
  },
  {
   "id": "strip_pig_leather_fur",
-  "name": "Cut Leather Fur Pig into strips",
+  "name": "Cut Pig Hide with Fur into strips",
   "inputs": [
    "pig_leather_fur:1"
   ],
@@ -726,7 +726,7 @@
  },
  {
   "id": "halve_pig_leather_fur",
-  "name": "Cut Leather Fur Pig in half",
+  "name": "Cut Pig Hide with Fur in half",
   "inputs": [
    "pig_leather_fur:1"
   ],
@@ -741,7 +741,7 @@
  },
  {
   "id": "strip_pig_leather_fur_small",
-  "name": "Cut Leather Fur Small Pig into strips",
+  "name": "Cut Small Pig Hide with Fur into strips",
   "inputs": [
    "pig_leather_fur_small:1"
   ],
@@ -757,7 +757,7 @@
  },
  {
   "id": "strip_piglet_landrace_leather",
-  "name": "Cut Landrace Leather Piglet into strips",
+  "name": "Cut Landrace Piglet Leather into strips",
   "inputs": [
    "piglet_landrace_leather:1"
   ],
@@ -772,7 +772,7 @@
  },
  {
   "id": "strip_piglet_landrace_leather_fur",
-  "name": "Cut Landrace Leather Fur Piglet into strips",
+  "name": "Cut Landrace Piglet Hide with Fur into strips",
   "inputs": [
    "piglet_landrace_leather_fur:1"
   ],
@@ -788,7 +788,7 @@
  },
  {
   "id": "strip_piglet_leather",
-  "name": "Cut Leather Piglet into strips",
+  "name": "Cut Piglet Leather into strips",
   "inputs": [
    "piglet_leather:1"
   ],
@@ -803,7 +803,7 @@
  },
  {
   "id": "strip_piglet_leather_fur",
-  "name": "Cut Leather Fur Piglet into strips",
+  "name": "Cut Piglet Hide with Fur into strips",
   "inputs": [
    "piglet_leather_fur:1"
   ],
@@ -819,7 +819,7 @@
  },
  {
   "id": "strip_rabbit_leather",
-  "name": "Cut Leather Rabbit into strips",
+  "name": "Cut Rabbit Leather into strips",
   "inputs": [
    "rabbit_leather:1"
   ],
@@ -834,7 +834,7 @@
  },
  {
   "id": "strip_rabbit_leather_fur",
-  "name": "Cut Leather Fur Rabbit into strips",
+  "name": "Cut Rabbit Hide with Fur into strips",
   "inputs": [
    "rabbit_leather_fur:1"
   ],
@@ -850,7 +850,7 @@
  },
  {
   "id": "strip_raccoon_leather",
-  "name": "Cut Leather Raccoon into strips",
+  "name": "Cut Raccoon Leather into strips",
   "inputs": [
    "raccoon_leather:1"
   ],
@@ -865,7 +865,7 @@
  },
  {
   "id": "strip_raccoon_leather_fur",
-  "name": "Cut Leather Fur Raccoon into strips",
+  "name": "Cut Raccoon Hide with Fur into strips",
   "inputs": [
    "raccoon_leather_fur:1"
   ],
@@ -881,7 +881,7 @@
  },
  {
   "id": "strip_sheep_leather",
-  "name": "Cut Leather Sheep into strips",
+  "name": "Cut Sheep Leather into strips",
   "inputs": [
    "sheep_leather:1"
   ],
@@ -896,7 +896,7 @@
  },
  {
   "id": "strip_sheep_leather_fur",
-  "name": "Cut Leather Fur Sheep into strips",
+  "name": "Cut Sheep Hide with Wool into strips",
   "inputs": [
    "sheep_leather_fur:1"
   ],
@@ -912,7 +912,7 @@
  },
  {
   "id": "halve_sheep_leather_fur",
-  "name": "Cut Leather Fur Sheep in half",
+  "name": "Cut Sheep Hide with Wool in half",
   "inputs": [
    "sheep_leather_fur:1"
   ],
@@ -927,7 +927,7 @@
  },
  {
   "id": "strip_sheep_leather_fur_small",
-  "name": "Cut Leather Fur Small Sheep into strips",
+  "name": "Cut Small Sheep Hide with Wool into strips",
   "inputs": [
    "sheep_leather_fur_small:1"
   ],
@@ -973,7 +973,7 @@
  },
  {
   "id": "strip_vambrace_spike_leather",
-  "name": "Cut Leather Spike Vambrace into strips",
+  "name": "Cut Spiked Leather Vambrace into strips",
   "inputs": [
    "vambrace_spike_leather:1"
   ],
