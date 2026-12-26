@@ -1,5 +1,6 @@
 using Afterfall.Domain.Audio;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Vehicles;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -38,7 +39,7 @@ namespace Afterfall.Presentation
             float size = Mathf.Clamp(radius / 6f, 0.35f, 2f);
             bool stands = Physics.Raycast(at + Vector3.up * 0.4f, Vector3.down, out RaycastHit hit, 2.5f, Layers.SolidMask, QueryTriggerInteraction.Ignore);
             Vector3 ground = stands ? hit.point : at;
-            Ground under = stands && _gc.Audio.Place != null ? _gc.Audio.Place.GroundOf(ground, hit.collider) : Ground.Dirt;
+            Ground under = stands ? Under(ground, hit.collider) : Ground.Dirt;
 
             Clouds.Blast(ground, radius, new SmokeField(ground.ToSim(), Mathf.Min(3f + 2f * size, SmokeField.Farthest), 8f, Space));
             Lights.Burst(ground + Vector3.up * (1.3f * size), WhiteHot, 130f * size, 20f + 32f * size, 0.2f);
@@ -57,12 +58,29 @@ namespace Afterfall.Presentation
             LastBlastMs = (System.Diagnostics.Stopwatch.GetTimestamp() - begun) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
         }
 
+        /// <summary>What a blast tears up. The terrain is asked for what was painted on it, so that a street gives no earth.</summary>
+        private Ground Under(Vector3 ground, Collider on)
+        {
+            Ground g = _gc.Audio.Place != null ? _gc.Audio.Place.GroundOf(ground, on) : Ground.Dirt;
+            if (g == Ground.Water || !(on is TerrainCollider) || _gc.TerrainTiles == null) return g;
+            switch (_gc.TerrainTiles.SurfaceAt(ground))
+            {
+                case RoadSurface.Asphalt: return Ground.Asphalt;
+                case RoadSurface.Gravel: return Ground.Gravel;
+                case RoadSurface.Rock: return Ground.Concrete;
+                case RoadSurface.Sand: return Ground.Sand;
+                case RoadSurface.Snow: return Ground.Snow;
+                default: return Ground.Dirt;
+            }
+        }
+
         private void Dust(Vector3 ground, float size, Ground under)
         {
             // Under grass there is earth.
             (float r, float g, float b) = TyreRules.DustColour(under == Ground.Grass || under == Ground.Mud ? Ground.Dirt : under);
-            // Earth is darker than what a tyre grinds off it, and there is soot in it.
-            var colour = new Color(r * 0.78f, g * 0.75f, b * 0.72f, 0.78f);
+            // There is soot in it; what is ground off a street or a floor is pale enough to show it.
+            float soot = Mathf.Lerp(1f, 0.76f, Mathf.InverseLerp(0.6f, 0.8f, g));
+            var colour = new Color(r * soot, g * soot, b * soot, 0.78f);
             int count = Mathf.RoundToInt(Dusts[Level] * Mathf.Min(size, 1.3f));
             float turn = Random.value * 6.28f;
             for (int i = 0; i < count; i++)
@@ -178,10 +196,13 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>Seconds between two puffs of a jet of powder, so close that they make one.</summary>
-        internal static float PowderEvery => Level == 0 ? 0.026f : 0.013f;
+        internal static float PowderEvery => Level == 0 ? 0.02f : Level == 1 ? 0.012f : 0.008f;
 
-        /// <summary>The powder of a fire extinguisher at one moment of its burst, <paramref name="done"/> from 0 to 1 of it.</summary>
-        internal void Powder(Vector3 nozzle, Vector3 way, float done)
+        /// <summary>
+        /// The powder of a fire extinguisher at one moment of its burst, <paramref name="done"/> from 0 to 1 of it and
+        /// <paramref name="late"/> seconds ago.
+        /// </summary>
+        internal void Powder(Vector3 nozzle, Vector3 way, float done, float late)
         {
             const float drag = 2.3f;
             float push = Random.Range(8.5f, 11.5f) * Mathf.Lerp(1f, 0.6f, done * done);
@@ -189,7 +210,7 @@ namespace Afterfall.Presentation
             float room = Free(nozzle, to, push / drag);
             Puffs.Release(new Puffs.Puff
             {
-                At = nozzle, Push = to * (push * Mathf.Max(room, 0.08f)), Drag = drag, Rise = Random.Range(-0.24f, -0.06f), Wind = 0.35f, Radius = 0.05f, Grown = Random.Range(0.85f, 1.45f) * Mathf.Lerp(0.6f, 1f, room), Seconds = Random.Range(2.2f, 4.2f),
+                At = nozzle, Push = to * (push * Mathf.Max(room, 0.08f)), Drag = drag, Rise = Random.Range(-0.24f, -0.06f), Wind = 0.35f, Late = late, Radius = 0.07f, Grown = Random.Range(0.85f, 1.45f) * Mathf.Lerp(0.6f, 1f, room), Seconds = Random.Range(2.2f, 4.2f),
                 Colour = new Color(0.93f, 0.93f, 0.9f, 0.55f)
             });
         }

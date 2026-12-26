@@ -37,6 +37,9 @@ namespace Afterfall.Presentation
             public Color Glow;
 
             public float GlowSeconds;
+
+            /// <summary>Seconds since it ought to have been let go: those of a jet leave one after the other within a frame too.</summary>
+            public float Late;
         }
 
         private struct Corner
@@ -132,7 +135,7 @@ namespace Afterfall.Presentation
             for (int i = 0; i < 4; i++)
                 _corners[v + i] = new Corner
                 {
-                    At = here, Colour = new Vector4(lit.r, lit.g, lit.b, p.Colour.a), Look = new Vector4((i & 1) * 2f - 1f, (i >> 1) * 2f - 1f, Time.time, p.Seconds),
+                    At = here, Colour = new Vector4(lit.r, lit.g, lit.b, p.Colour.a), Look = new Vector4((i & 1) * 2f - 1f, (i >> 1) * 2f - 1f, Time.time - p.Late, p.Seconds),
                     Push = new Vector4(p.Push.x, p.Push.y, p.Push.z, Mathf.Max(0.05f, p.Drag)), Size = new Vector4(p.Radius, p.Grown, p.Rise, p.Wind), Glow = new Vector4(p.Glow.r, p.Glow.g, p.Glow.b, p.GlowSeconds)
                 };
             _mesh.SetVertexBufferData(_corners, v, v, 4, 0, MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices);
