@@ -50,7 +50,8 @@ float2 AfterfallBlastAt(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, clam
     // It bursts out in tongues and lumps and closes up as it slows.
     float body = saturate(min(sum, 1.0) * 1.7 + (billow - 0.64) * lerp(4.4, 3.0, saturate(t * 1.5)));
     float4 plan = SAMPLE_TEXTURE2D_LOD(field, clampSmp, p.xz / AFTERFALL_SMOKE_SPAN + 0.5, 0.0);
-    body *= smoothstep(0.42, 0.58, plan.y) * saturate((blast.ceiling - p.y) * 20.0) * step(-0.5, p.y - plan.z);
+    // Nothing of it ends where a billow's ball does.
+    body *= saturate(sum * 6.0) * smoothstep(0.42, 0.58, plan.y) * saturate((blast.ceiling - p.y) * 20.0) * step(-0.5, p.y - plan.z);
     return float2(body, core);
 }
 
