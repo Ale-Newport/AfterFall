@@ -263,20 +263,33 @@ namespace Afterfall.Domain.World
             int id = car.Slot - Capacity;
             foreach (var gate in _passages[id])
             {
-                float gap = (gate.Start - car.Metres + car.Route.Length) % car.Route.Length;
-                if (gap > 12 || gap > car.Route.Length - gate.Span) continue;
+                int mine = Into(car, gate, out float gap);
+                if (gap > 12 || mine == Inside) continue;
                 Car other = _services[gate.Other];
                 if (other == null || !other.OnDuty) continue;
                 foreach (var rival in _passages[gate.Other])
                 {
                     if (rival.Other != id) continue;
-                    float left = (rival.Start - other.Metres + other.Route.Length) % other.Route.Length;
-                    // Inside the shared track always has priority. Break simultaneous
+                    // Whoever is further into the shared track has priority. Break simultaneous
                     // arrivals consistently, independent of list order or frame rate.
-                    if (left > other.Route.Length - rival.Span || (left < 3 && gate.Other < id))
+                    int theirs = Into(other, rival, out float left);
+                    if (theirs > mine || (theirs == mine && left < 3 && gate.Other < id))
                         car.Brake(gap);
                 }
             }
+        }
+
+        private const int Before = 0, NoseIn = 1, Inside = 2;
+
+        /// <summary>
+        /// How far a car is into a shared stretch, and how many metres its nose has left to it. The stretch was measured for the
+        /// middle of a sedan: whoever is longer is in it sooner, and until its tail is out as well.
+        /// </summary>
+        private static int Into(Car car, Passage gate, out float gap)
+        {
+            float length = car.Route.Length, left = (gate.Start - car.Metres + length) % length;
+            gap = left - car.Overhang;
+            return left > length - gate.Span - car.Overhang ? Inside : gap < 0f ? NoseIn : Before;
         }
 
         private void ObserveStops(Car car, double now)

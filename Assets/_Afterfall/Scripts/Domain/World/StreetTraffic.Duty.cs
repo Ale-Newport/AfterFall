@@ -237,8 +237,8 @@ namespace Afterfall.Domain.World
                 foreach (Passage gate in _passages[car.Slot - Capacity])
                 {
                     Car other = _services[gate.Other];
-                    float into = (car.Metres - gate.Start + 12f + car.Route.Length) % car.Route.Length;
-                    if (other != null && other.OnDuty && into < gate.Span + 12f) room = false;
+                    float before = 12f + car.Overhang, into = (car.Metres - gate.Start + before + car.Route.Length) % car.Route.Length;
+                    if (other != null && other.OnDuty && into < gate.Span + before + car.Overhang) room = false;
                 }
             // Round the block out of sight, and try again.
             if (!room) car.Cursor = _world.TrafficDelays[car.Vehicle.SeedKey] = (car.Cursor + 4) % car.Route.Period;

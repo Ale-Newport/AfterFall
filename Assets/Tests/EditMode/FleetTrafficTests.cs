@@ -154,6 +154,58 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void TwoLongOnes_AreNeverTogetherInAStretchTooNarrowForBoth()
+        {
+            // The shared stretches are private to the traffic; measured here from bumper to bumper, not from the middle.
+            const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            GameSession g = City();
+            foreach (StreetTraffic.Car car in All(g)) Become(car, "ambulance");
+            var passages = (Array)typeof(StreetTraffic).GetField("_passages", hidden).GetValue(g.Traffic);
+            var services = (StreetTraffic.Car[])typeof(StreetTraffic).GetField("_services", hidden).GetValue(g.Traffic);
+            var shared = new List<(StreetTraffic.Car A, StreetTraffic.Car B, float StartA, float SpanA, float StartB, float SpanB)>();
+            for (int i = 0; i < passages.Length; i++)
+                foreach (object gate in (Array)passages.GetValue(i))
+                {
+                    int j = Get<int>(gate, "Other");
+                    if (j <= i || services[i] == null || services[j] == null) continue;
+                    foreach (object rival in (Array)passages.GetValue(j))
+                        if (Get<int>(rival, "Other") == i) shared.Add((services[i], services[j], Get<float>(gate, "Start"), Get<float>(gate, "Span"), Get<float>(rival, "Start"), Get<float>(rival, "Span")));
+                }
+            float over = FleetRules.Overhang("ambulance");
+            bool In(StreetTraffic.Car car, float start, float span) => (car.Metres - start + over + car.Route.Length) % car.Route.Length < span + 2 * over - 0.1f;
+            Vec3 place = shared.GroupBy(s => ((int)(s.A.Vehicle.Position.X / 200f), (int)(s.A.Vehicle.Position.Z / 200f))).OrderByDescending(c => c.Count()).First().First().A.Vehicle.Position;
+            g.Player.Position = g.World.Layout.Ground(place.X, place.Z) + new Vec3(0f, 100f, 0f);
+            int passed = 0, waited = 0, together = 0;
+            var alone = new HashSet<int>();
+            for (int tick = 0; tick < 4 * 1800; tick++)
+            {
+                g.World.Clock.Advance(0.25);
+                g.Traffic.Step(0.25);
+                for (int i = 0; i < shared.Count; i++)
+                {
+                    (StreetTraffic.Car a, StreetTraffic.Car b, float startA, float spanA, float startB, float spanB) = shared[i];
+                    if (Vec3.DistanceXZ(a.Vehicle.Position, place) > 280f && Vec3.DistanceXZ(b.Vehicle.Position, place) > 280f) continue;
+                    bool inA = In(a, startA, spanA), inB = In(b, startB, spanB);
+                    if (inA && inB && alone.Contains(i)) together++;
+                    // Two that began inside have to drive apart first.
+                    if (!inA || !inB) alone.Add(i);
+                    if (inA && !inB)
+                    {
+                        passed++;
+                        float left = (startB - b.Metres + b.Route.Length) % b.Route.Length - over;
+                        if (left < 1f && b.Speed < 0.05f) waited++;
+                    }
+                }
+            }
+            TestContext.WriteLine($"{shared.Count} narrow stretches; around {place}: {passed} looks with one in one, {waited} with the other waiting before it, {together} with both in it");
+            Assert.Greater(passed, 100);
+            Assert.Greater(waited, 20);
+            Assert.AreEqual(0, together);
+        }
+
+        private static T Get<T>(object of, string field) => (T)of.GetType().GetField(field).GetValue(of);
+
+        [Test]
         public void WhatIsParked_StandsInNoLane()
         {
             GameSession g = City();
