@@ -74,14 +74,16 @@ namespace Afterfall.Presentation
         /// <summary>
         /// Turns a clear-sky look into the same moment under weather: clouds grey and darken the sky,
         /// soften the sun and its shadows and hide the stars; rain and storms thicken the fog. By day the
-        /// light the sun loses comes from the whole sky instead, so an overcast noon stays a noon, under trees too. A
+        /// light the sun loses comes from the whole sky instead, so an overcast noon stays a noon, under trees too. By night
+        /// the cloud spreads the moonlight the same way: a storm is darker than a clear night, but one still sees the way. A
         /// lightning <paramref name="flash"/> (0–1) briefly lights everything a cold blue-white.
         /// </summary>
         public static SkyLook ApplyWeather(SkyLook look, float cloud, float rain, float storm, float flash)
         {
             float o = Mathf.Clamp01((cloud - 0.15f) / 0.85f);
-            // How much of a day it is: at night clouds only take light away.
+            // How much of a day it is, and how much of a moonlit night; at dusk clouds only take light away.
             float day = Mathf.Clamp01(look.SunIntensity / 1.8f), spread = o * day;
+            float night = Mathf.Clamp01(look.MoonIntensity / 0.42f), glow = o * night;
             float dim = 1f - 0.32f * o + 0.12f * spread - 0.18f * storm;
             look.Zenith = Grey(look.Zenith, 0.7f * o, dim);
             look.Horizon = Grey(look.Horizon, 0.6f * o, dim + 0.08f * o);
@@ -89,16 +91,16 @@ namespace Afterfall.Presentation
             look.SunHalo = Grey(look.SunHalo, 0.8f * o, 1f - 0.7f * o);
             look.CloudLit = Grey(look.CloudLit, 0.6f * o, 1f - 0.35f * o - 0.2f * storm);
             look.CloudShade = Grey(look.CloudShade, 0.5f * o, 1f - 0.4f * o - 0.25f * storm);
-            look.AmbientSky = Grey(look.AmbientSky, 0.5f * o, 1f - 0.15f * o + 0.34f * spread - 0.16f * storm);
-            look.AmbientEquator = Grey(look.AmbientEquator, 0.4f * o, 1f - 0.1f * o + 0.22f * spread - 0.08f * storm);
-            look.AmbientGround = Grey(look.AmbientGround, 0.2f * o, 1f + 0.2f * spread);
+            look.AmbientSky = Grey(look.AmbientSky, 0.5f * o, 1f - 0.15f * o + 0.34f * spread + 0.4f * glow - 0.16f * storm * (1f - 0.4f * night));
+            look.AmbientEquator = Grey(look.AmbientEquator, 0.4f * o, 1f - 0.1f * o + 0.22f * spread + 0.38f * glow - 0.08f * storm);
+            look.AmbientGround = Grey(look.AmbientGround, 0.2f * o, 1f + 0.2f * spread + 0.35f * glow);
             look.SunIntensity *= 1f - 0.62f * o;
             look.MoonIntensity *= 1f - 0.85f * o;
             look.ShadowStrength *= 1f - 0.75f * o;
             look.Stars *= 1f - o;
             look.FogDensity *= 1f + 1.6f * rain + 1.2f * storm;
             look.Saturation -= 18f * o;
-            look.Exposure += 0.38f * spread - 0.2f * o - 0.15f * storm;
+            look.Exposure += 0.38f * spread - (0.2f * o + 0.15f * storm) * (1f - night);
             look.Contrast -= 3f * o;
             look.Temperature -= 7f * storm;
             if (flash > 0f)
@@ -146,13 +148,13 @@ namespace Afterfall.Presentation
 
         private static readonly Key[] Keys =
         {
-            // Deep night: moonlit blue, readable silhouettes against a lighter horizon.
+            // Deep night: moonlit blue, readable silhouettes against a lighter horizon, and enough from the sky to see the ground under trees.
             new Key { Elevation = -16f, Look = new SkyLook
             {
                 Zenith = C(0.035f, 0.05f, 0.1f), Horizon = C(0.12f, 0.15f, 0.21f), HorizonGlow = C(0f, 0f, 0f), SunHalo = C(0f, 0f, 0f),
                 CloudLit = C(0.15f, 0.17f, 0.23f), CloudShade = C(0.07f, 0.08f, 0.12f),
                 SunLight = C(1f, 0.4f, 0.2f), SunIntensity = 0f, MoonIntensity = 0.42f, ShadowStrength = 0.6f,
-                AmbientSky = C(0.22f, 0.27f, 0.4f), AmbientEquator = C(0.15f, 0.17f, 0.24f), AmbientGround = C(0.08f, 0.08f, 0.09f),
+                AmbientSky = C(0.26f, 0.31f, 0.45f), AmbientEquator = C(0.18f, 0.2f, 0.28f), AmbientGround = C(0.1f, 0.1f, 0.11f),
                 FogDensity = 0.006f, Stars = 1f, Exposure = 1.1f, Temperature = -16f, Saturation = -28f, Contrast = 4f,
             } },
             // Blue hour.
@@ -161,7 +163,7 @@ namespace Afterfall.Presentation
                 Zenith = C(0.08f, 0.12f, 0.24f), Horizon = C(0.27f, 0.26f, 0.32f), HorizonGlow = C(0.2f, 0.1f, 0.07f), SunHalo = C(0.08f, 0.04f, 0.03f),
                 CloudLit = C(0.3f, 0.22f, 0.25f), CloudShade = C(0.11f, 0.11f, 0.16f),
                 SunLight = C(1f, 0.4f, 0.2f), SunIntensity = 0f, MoonIntensity = 0.27f, ShadowStrength = 0.6f,
-                AmbientSky = C(0.28f, 0.32f, 0.46f), AmbientEquator = C(0.25f, 0.23f, 0.29f), AmbientGround = C(0.09f, 0.09f, 0.1f),
+                AmbientSky = C(0.28f, 0.32f, 0.46f), AmbientEquator = C(0.25f, 0.23f, 0.29f), AmbientGround = C(0.11f, 0.11f, 0.12f),
                 FogDensity = 0.005f, Stars = 0.45f, Exposure = 1f, Temperature = -9f, Saturation = -16f, Contrast = 4f,
             } },
             // Civil twilight, the sun just under the horizon.

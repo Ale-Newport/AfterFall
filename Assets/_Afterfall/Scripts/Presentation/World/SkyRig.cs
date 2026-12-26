@@ -19,6 +19,7 @@ namespace Afterfall.Presentation
         private const string ProfileTypeName = "UnityEngine.Rendering.VolumeProfile, Unity.RenderPipelines.Core.Runtime";
         private const string ColorAdjustmentsTypeName = "UnityEngine.Rendering.Universal.ColorAdjustments, Unity.RenderPipelines.Universal.Runtime";
         private const string BloomTypeName = "UnityEngine.Rendering.Universal.Bloom, Unity.RenderPipelines.Universal.Runtime";
+        private const string LiftGammaGainTypeName = "UnityEngine.Rendering.Universal.LiftGammaGain, Unity.RenderPipelines.Universal.Runtime";
         private const string WhiteBalanceTypeName = "UnityEngine.Rendering.Universal.WhiteBalance, Unity.RenderPipelines.Universal.Runtime";
 
         private static Material _sky;
@@ -45,6 +46,9 @@ namespace Afterfall.Presentation
         /// <summary>How many stops the eye has opened in a dark room (or closed under bright lamps); see <see cref="RoomLighting"/>.</summary>
         public static float Adaptation;
 
+        /// <summary>The player's own brightness setting; 1 leaves the picture as it is graded (<see cref="AppSettings.Brightness"/>).</summary>
+        internal static float Brightness = 1f;
+
         /// <summary>How the picture is exposed now, in stops; what glows is drawn the dimmer for it (<see cref="FireMaterials"/>).</summary>
         public static float Exposure { get; private set; } = 0.35f;
 
@@ -62,6 +66,7 @@ namespace Afterfall.Presentation
         private int _capture = -1;
         private ScriptableObject _gradeProfile;
         private Action<float> _exposure, _contrast, _saturation, _temperature, _bloomThreshold, _bloomScatter;
+        private Action<Vector4> _gamma;
 
         /// <summary>The shared skybox material, or null when the sky shader is unavailable (then cameras clear to the fog colour).</summary>
         public static Material SkyMaterial
@@ -123,6 +128,8 @@ namespace Afterfall.Presentation
             _saturation = Parameter(adjust, "saturation");
             _temperature = Parameter(balance, "temperature");
             Parameter(balance, "tint")?.Invoke(2f);
+            Type gammaType = Type.GetType(LiftGammaGainTypeName);
+            if (gammaType != null) _gamma = Parameter<Vector4>(add.Invoke(_gradeProfile, new object[] { gammaType, false }), "gamma");
             Type bloomType = Type.GetType(BloomTypeName);
             if (bloomType != null)
             {
@@ -175,6 +182,8 @@ namespace Afterfall.Presentation
                 Saturation = Mathf.Lerp(look.Saturation, Mathf.Max(look.Saturation, -4f), Firelight * 0.8f);
                 _saturation?.Invoke(Saturation);
                 _temperature?.Invoke(Mathf.Lerp(look.Temperature, Mathf.Max(look.Temperature, 0f), Firelight * 0.8f));
+                // An exponent on the light, so that the dark parts move and a lamp does not burn out.
+                _gamma?.Invoke(new Vector4(1f, 1f, 1f, 0.6f * (Brightness - 1f)));
                 // After dark lamps glow wider; the day keeps the values of the base profile.
                 float night = Mathf.Clamp01(-sunElevation / 8f);
                 _bloomThreshold?.Invoke(Mathf.Lerp(1f, 0.95f, night));
@@ -204,19 +213,21 @@ namespace Afterfall.Presentation
 
         // Resolve URP once when creating the volume. Per-frame reflection used
         // to box every grade value and repeatedly set the same override flags.
-        private static Action<float> Parameter(object component, string field)
+        private static Action<float> Parameter(object component, string field) => Parameter<float>(component, field);
+
+        private static Action<T> Parameter<T>(object component, string field)
         {
             const BindingFlags flags = BindingFlags.Public | BindingFlags.Instance;
             object parameter = component?.GetType().GetField(field, flags)?.GetValue(component);
             Type type = parameter?.GetType();
-            MethodInfo setter = type?.GetProperty("value", flags, null, typeof(float), Type.EmptyTypes, null)?.SetMethod;
+            MethodInfo setter = type?.GetProperty("value", flags, null, typeof(T), Type.EmptyTypes, null)?.SetMethod;
             if (setter == null)
             {
                 Debug.LogWarning($"[Afterfall] Grade parameter '{field}' not found.");
                 return null;
             }
             SetMember(parameter, "overrideState", true);
-            return (Action<float>)Delegate.CreateDelegate(typeof(Action<float>), parameter, setter);
+            return (Action<T>)Delegate.CreateDelegate(typeof(Action<T>), parameter, setter);
         }
 
         private static void SetMember(object target, string name, object value)

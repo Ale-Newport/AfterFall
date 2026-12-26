@@ -16,6 +16,9 @@ namespace Afterfall.Presentation.UI
                 if (Mathf.Abs(scales[i] - s.SceneScale) < Mathf.Abs(scales[now] - s.SceneScale)) now = i;
             var scale = _body.Put(new DropdownField("3D resolution", names, now));
             scale.RegisterValueChangedCallback(e => { s.SceneScale = scales[Mathf.Max(0, names.IndexOf(e.newValue))]; Apply(); });
+
+            var brightness = _body.Put(new Slider("Brightness", AppSettings.Darkest, AppSettings.Brightest) { fill = true, value = s.Brightness });
+            brightness.RegisterValueChangedCallback(e => { s.Brightness = e.newValue; Apply(); });
         }
     }
 }

@@ -205,6 +205,7 @@ namespace Afterfall.Presentation
             // The adaptive scale works from the chosen one.
             _renderScale.Restore();
             SceneResolution.Apply(Settings.SceneScale);
+            SkyRig.Brightness = Settings.Brightness;
         }
 
         public void ApplySettings()

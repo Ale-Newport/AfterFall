@@ -567,7 +567,9 @@ namespace Afterfall.Presentation
             if (_light != null)
             {
                 bool on = s.Power != null && s.Power.Powered && s.Enabled;
-                _light.intensity = Mathf.MoveTowards(_light.intensity, on ? 2.2f : 0f, dt * 6f);
+                // As strong as its circle is wide: the ground before a lamp has to stand out from the moonlight round it.
+                float full = 0.7f * _light.range;
+                _light.intensity = Mathf.MoveTowards(_light.intensity, on ? full : 0f, dt * full * 2.7f);
                 MaterialLibrary.SetEmission(_lampMat, on ? new Color(1f, 0.85f, 0.55f) * 2.5f : Color.black);
             }
         }
