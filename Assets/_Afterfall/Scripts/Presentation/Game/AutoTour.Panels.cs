@@ -226,7 +226,7 @@ namespace Afterfall.Presentation
                 yield return Panel("Nearby", () => ui.ToggleNearby(), true);
                 ui.CloseWindow();
             }
-            foreach ((string def, string name) in new[] { ("loot_fridge", "Fridge"), ("loot_shelf", "Shop shelf") })
+            foreach ((string def, string name) in new[] { ("loot_fridge", "Fridge"), ("loot_shelf", "Shop shelf"), ("loot_counter", "Shop counter") })
             {
                 Vec3 from = s.Player.Position;
                 Structure found = w.Structures.Values.Where(x => x.DefId == def && x.Storage != null && !x.StorageLocked).OrderBy(x => Vec3.DistanceXZ(x.Position, from)).FirstOrDefault();
@@ -306,17 +306,12 @@ namespace Afterfall.Presentation
                 PlacedPlan tower = PanelTower(w.Layout);
                 if (tower != null && gc.CityBuildings != null) yield return Panel("Lift", () => ui.OpenWindow(new LiftWindow(ui, gc, gc.CityBuildings, tower.Plan.Id, tower, 3)));
             }
-            EvacuationPost post = s.EvacuationPosts.FirstOrDefault();
-            if (post != null)
-            {
-                yield return Panel("Evacuation", () => ui.OpenWindow(new EvacuationWindow(ui, gc, post)));
-                yield return Panel("Question", () => ui.Ask("Leave Kessel Coast?", "The bus takes you out of the region for good, and this run ends here. Everything and everyone you leave behind stays behind.",
-                    "Get on the bus", null, "Stay"), false, u => new[] { u.QuestionPage });
-                ui.CloseWindow();
-            }
 
             // ---- the frame around the game
             yield return Panel("Pause", () => ui.OpenPause());
+            yield return Panel("Question", () => ui.Ask("Leave Kessel Coast?", "The bus takes you out of the region for good, and this run ends here. Everything and everyone you leave behind stays behind.",
+                "Get on the bus", null, "Stay"), false, u => new[] { u.QuestionPage });
+            ui.CancelQuestion();
             yield return Panel("World rules", () => ui.OpenWindow(new WorldRulesWindow(ui, gc)));
             yield return Panel("Settings", () => ui.OpenSettings(), true);
             yield return Panel("Controls", () => ui.OpenHelp());
@@ -355,6 +350,17 @@ namespace Afterfall.Presentation
             // ---- the end, and the pages of the main menu
             string home = gc.CurrentSlot;
             Check(gc.Save(home), "The run is saved before leaving it");
+            // The posts only stand in an outbreak, which begins after the run is saved: the other scenes go on without it.
+            if (FreshOutbreak(gc))
+            {
+                OpResult opens = s.Creative.EvacuationHere(false);
+                if (!opens.Ok) Line(opens.Message);
+                EvacuationPost post = null;
+                yield return Until(() => (post = s.EvacuationPosts.FirstOrDefault(x => s.StageOf(x) == PostStage.Open)) != null, 10f);
+                if (post != null) yield return Panel("Evacuation", () => ui.OpenWindow(new EvacuationWindow(ui, gc, post)));
+                else Line("No evacuation post is open");
+                ui.CloseWindow();
+            }
             s.DamagePlayer(1000f, "the tour");
             yield return Until(() => gc.IsDead, 5f);
             yield return Panel("Death", () => { }, false, u => new[] { u.DeathPage });
