@@ -1,0 +1,167 @@
+using System.Linq;
+using Afterfall.Domain.Construction;
+using Afterfall.Domain.World;
+using Afterfall.Presentation;
+using Afterfall.Presentation.Art;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Afterfall.Tests.PlayMode
+{
+    /// <summary>The trees and bushes grown in code: always the same, whole, and alike in all their levels of detail.</summary>
+    public class WoodsTests
+    {
+        [Test]
+        public void EveryTreeGrowsTheSameTwiceAndStaysAlikeFromAfar()
+        {
+            for (int shape = 0; shape < TreeForge.Shapes; shape++)
+            {
+                TreeForge.ShapeAt(shape, out TreeKind kind, out int variant);
+                Assert.AreEqual(shape, TreeForge.ShapeIndex(kind, variant));
+                TreeModel near = TreeForge.Grow(kind, variant, 0), again = TreeForge.Grow(kind, variant, 0);
+                CollectionAssert.AreEqual(near.Bark.Points, again.Bark.Points);
+                CollectionAssert.AreEqual(near.Crown.Points, again.Crown.Points);
+                int triangles = int.MaxValue;
+                for (int level = 0; level < TreeForge.Levels; level++)
+                {
+                    TreeModel t = level == 0 ? near : TreeForge.Grow(kind, variant, level);
+                    Whole(t.Bark, $"{kind} {variant} level {level} wood");
+                    Whole(t.Crown, $"{kind} {variant} level {level} leaves");
+                    int count = (t.Bark.Triangles.Count + t.Crown.Triangles.Count) / 3;
+                    Assert.Less(count, triangles, $"{kind} {variant}: level {level} is no simpler than the one before");
+                    triangles = count;
+                    Assert.AreEqual(near.Height, t.Height, near.Height * 0.12f, $"{kind} {variant} level {level}: height");
+                }
+            }
+        }
+
+        [Test]
+        public void UndergrowthAndStumpsAreWhole()
+        {
+            for (int kind = 0; kind < TreeForge.ShrubKinds; kind++)
+                for (int variant = 0; variant < TreeForge.ShrubVariants; variant++)
+                    for (int level = 0; level < TreeForge.ShrubLevels; level++)
+                    {
+                        TreeModel t = TreeForge.Grow((ShrubKind)kind, variant, level);
+                        Assert.Greater(t.Bark.Triangles.Count + t.Crown.Triangles.Count, 0);
+                        Whole(t.Bark, $"{(ShrubKind)kind} {variant} level {level} wood");
+                        Whole(t.Crown, $"{(ShrubKind)kind} {variant} level {level} leaves");
+                    }
+            for (int shape = 0; shape < TreeForge.Shapes; shape++)
+            {
+                TreeForge.ShapeAt(shape, out TreeKind kind, out int variant);
+                TreeModel stump = TreeForge.CutStump(kind, variant);
+                Whole(stump.Bark, $"{kind} {variant} stump");
+                Assert.That(stump.Height, Is.InRange(0.35f, 0.8f), $"{kind} {variant} stump");
+            }
+        }
+
+        [Test]
+        public void TheSoilOfAPlotIsTurnedEarthAndNoBlackSlab()
+        {
+            var plot = new GameObject("Plot");
+            StructureVisuals.Build(plot.transform, new BuildingDefinition { Id = "plot_in_a_test", Visual = "field", SizeX = 2.2f, SizeY = 0.15f, SizeZ = 1.3f }, null, false);
+            MeshRenderer soil = plot.GetComponentsInChildren<MeshRenderer>().Single(r => r.sharedMaterial.name.StartsWith("srf:soil:")); // beside the crop
+            Color tint = soil.sharedMaterial.GetColor("_BaseColor").linear;
+            Color[] worn = soil.GetComponent<MeshFilter>().sharedMesh.colors;
+            float red = worn.Average(c => c.r) * tint.r, green = worn.Average(c => c.g) * tint.g, blue = worn.Average(c => c.b) * tint.b;
+            Object.DestroyImmediate(plot);
+            Assert.LessOrEqual(worn.Max(c => c.r), 1f, "a mesh may keep its colours in bytes");
+            Assert.That(0.2126f * red + 0.7152f * green + 0.0722f * blue, Is.InRange(0.05f, 0.14f), "damp earth beside the dry earth of the field (0.11)");
+            Assert.That(red, Is.InRange(green * 1.2f, green * 2.2f));
+            Assert.Greater(green, blue * 1.2f);
+        }
+
+        [Test]
+        public void CropsOfEveryFormFillAPlotOfAnySizeAndStandOnIt()
+        {
+            foreach (CropKind kind in (CropKind[])System.Enum.GetValues(typeof(CropKind)))
+                foreach (var (width, depth) in new[] { (2.1f, 1.2f), (1.9f, 1.1f), (1.4f, 0.65f), (0.5f, 0.5f) })
+                {
+                    string what = $"{kind} on {width} x {depth}";
+                    TreeModel ripe = TreeForge.Grow(kind, width, depth), low = TreeForge.Grow(kind, width, depth, 1.6f);
+                    Whole(ripe.Crown, what);
+                    Assert.Less(ripe.Crown.Triangles.Count / 3, 6000, what);
+                    Assert.AreEqual(ripe.Height / 1.6f, low.Height, 1e-3f, what + ", squashed for the view that stretches it");
+                    float left = 0f, right = 0f;
+                    for (int i = 0; i < ripe.Crown.Points.Count; i++)
+                    {
+                        Assert.That(ripe.Crown.Points[i].Y, Is.GreaterThan(-0.12f), what);
+                        Assert.That(Mathf.Abs(ripe.Crown.Points[i].X) - width * 0.5f, Is.LessThan(0.55f), what);
+                        Assert.That(Mathf.Abs(ripe.Crown.Points[i].Z) - depth * 0.5f, Is.LessThan(0.6f), what);
+                        left = Mathf.Min(left, ripe.Crown.Points[i].X);
+                        right = Mathf.Max(right, ripe.Crown.Points[i].X);
+                    }
+                    Assert.Greater(right - left, width * 0.3f, what);
+                }
+        }
+
+        [Test]
+        public void EveryModelHasItsMeshes()
+        {
+            for (int model = 0; model < WoodsKit.Models; model++)
+                for (int level = 0; level < WoodsKit.Levels; level++)
+                {
+                    WoodsKit.Look look = WoodsKit.Get(model, level);
+                    Assert.IsNotNull(look.Mesh, $"model {model} level {level}");
+                    Assert.IsTrue(look.Wood || look.Leaves);
+                    Assert.AreEqual(look.Leaves, look.Mesh.GetIndexCount(1) > 0);
+                }
+            Assert.IsTrue(WoodsKit.Bark.enableInstancing && WoodsKit.Crown.enableInstancing);
+            for (int i = 0; i < WoodsKit.Trees; i++) Assert.That(WoodsKit.CardHeight[i], Is.EqualTo(WoodsKit.Heights[i]).Within(0.2f));
+        }
+
+        [Test]
+        public void TheForestFloorLiesUnderTheTreesAndTilesMeet()
+        {
+            WorldLayout layout = WorldGenerator.Generate(20261107, 3, 3, coast: true, northbridge: true, hillside: true);
+            for (int x = 10; x <= 14; x++)
+                for (int z = 12; z <= 15; z++) layout.EnsureChunk(x, z);
+            GroundWeights Paint(int x, int z) =>
+                WorldBuilder.PaintSplat(layout, 20261107, x * 512, z * 512, 512, WorldBuilder.CollectFeatures(layout, x * 512, z * 512, 512));
+            GroundWeights here = Paint(12, 13), again = Paint(12, 13), east = Paint(13, 13);
+            WoodlandField woods = layout.Woods.Field(layout, 20261107, 12, 13);
+            float[] a = new float[here.Layers], b = new float[again.Layers], c = new float[east.Layers];
+            float under = 0f, open = 0f;
+            int deep = 0, clear = 0;
+            for (float z = 6660f; z < 7160f; z += 3f)
+            {
+                for (float x = 6150f; x < 6650f; x += 3f)
+                {
+                    here.Sample(x, z, a);
+                    again.Sample(x, z, b);
+                    CollectionAssert.AreEqual(a, b);
+                    float cover = woods.Cover(x, z);
+                    if (cover > 0.95f && woods.Trail(x, z) > 5f)
+                    {
+                        under += a[TerrainSurfaces.ForestFloor] + a[TerrainSurfaces.Dirt];
+                        deep++;
+                    }
+                    else if (cover < 0.01f)
+                    {
+                        open += a[TerrainSurfaces.ForestFloor];
+                        clear++;
+                    }
+                }
+                here.Sample(6656f, z, a);
+                east.Sample(6656f, z, c);
+                for (int i = 0; i < Mathf.Min(a.Length, c.Length); i++) Assert.AreEqual(a[i], c[i], 0.03f, $"layer {i} at the seam, z {z}");
+            }
+            Assert.Greater(deep, 500);
+            Assert.Greater(under / deep, 0.6f, "in closed forest");
+            Assert.Less(open / Mathf.Max(1, clear), 0.15f, "in the open");
+        }
+
+        private static void Whole(TreeMesh m, string what)
+        {
+            Assert.IsTrue(m.Triangles.All(i => i >= 0 && i < m.Points.Count), what + ": corner without a point");
+            Assert.Less(m.Points.Count, 65000, what);
+            for (int i = 0; i < m.Points.Count; i++)
+            {
+                Assert.IsFalse(float.IsNaN(m.Points[i].X + m.Points[i].Y + m.Points[i].Z + m.Normals[i].X + m.Uvs[i].X + m.Uvs[i].Y + m.Colours[i].X + m.Sway[i].X), what + ": not a number");
+                Assert.AreEqual(1f, m.Normals[i].Length(), 0.02f, what + ": normal");
+                Assert.That(m.Colours[i].W, Is.InRange(0f, 1.001f), what + ": openness");
+            }
+        }
+    }
+}

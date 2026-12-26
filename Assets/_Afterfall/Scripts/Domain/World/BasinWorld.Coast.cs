@@ -54,7 +54,7 @@ namespace Afterfall.Domain.World
         public IReadOnlyList<TransitStop> Stops => _stops;
 
         // Immutable source data is shared between sessions. Mutable chunks and entities never are.
-        private sealed class CoastSurvey
+        private sealed partial class CoastSurvey
         {
             public static readonly Lazy<CoastSurvey> Original = new Lazy<CoastSurvey>(() => new CoastSurvey(CoastGeography.Data));
             public static readonly Lazy<CoastSurvey> Hillside = new Lazy<CoastSurvey>(() => new CoastSurvey(HillsideGeography.Data, true));

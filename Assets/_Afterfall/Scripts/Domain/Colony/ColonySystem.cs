@@ -1087,6 +1087,7 @@ namespace Afterfall.Domain.Colony
             }
             var zoneIds = new List<EntityId>(_world.WorkZones.Keys);
             zoneIds.Sort();
+            foreach (EntityId zid in zoneIds) EnlistWoodland(_world.WorkZones[zid]);
             var nodeIds = new List<EntityId>(_world.ResourceNodes.Keys);
             nodeIds.Sort();
             foreach (EntityId zid in zoneIds)

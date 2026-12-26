@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// The shared material of broadleaved crowns (Afterfall/Foliage) with the sheet of leaf sprays that cuts them out.
+    /// The shared material of the street trees' crowns (Afterfall/Foliage) with the sheet of leaf sprays that cuts them out.
     /// Like the surfaces, the sheet is painted on a worker thread from launch on and uploaded while a game loads.
     /// </summary>
     public static class LeafMaterial
@@ -23,6 +23,16 @@ namespace Afterfall.Presentation
         }
 
         internal static Task FinishWarmup() => _painting ?? Task.CompletedTask;
+
+        /// <summary>The painted levels while they are still in main memory (null once the sheet is on the graphics card).</summary>
+        internal static Task<byte[][]> Painting
+        {
+            get
+            {
+                Begin();
+                return _painting;
+            }
+        }
 
         /// <summary>The material for crowns that sway with <paramref name="wind"/>, the strength their trunk has too.</summary>
         public static Material Get(float wind)
@@ -41,7 +51,8 @@ namespace Afterfall.Presentation
             return Cache[wind] = m;
         }
 
-        private static Texture2D Sheet()
+        /// <summary>The sheet itself (tone, slope, cover), for the trees of the forest too.</summary>
+        internal static Texture2D Sheet()
         {
             if (_sheet != null) return _sheet;
             byte[][] levels;
@@ -55,7 +66,7 @@ namespace Afterfall.Presentation
                 levels = LeafAtlas.Generate();
             }
             _painting = null;
-            _sheet = new Texture2D(LeafAtlas.Size, LeafAtlas.Size, TextureFormat.RGBA32, levels.Length, true)
+            _sheet = new Texture2D(LeafAtlas.Size, LeafAtlas.High, TextureFormat.RGBA32, levels.Length, true)
             {
                 name = "Leaf sprays", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 2
             };

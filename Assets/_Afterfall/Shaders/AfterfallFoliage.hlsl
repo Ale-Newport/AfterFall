@@ -9,7 +9,7 @@
 float3 FoliageWorld(float3 positionOS, float2 uv)
 {
     float3 positionWS = AfterfallApplyWind(TransformObjectToWorld(positionOS));
-    float tip = frac(uv.y * 2.0), t = _Time.y;
+    float tip = frac(uv.y * 3.0), t = _Time.y;
     float3 phase = positionWS * float3(2.1, 1.7, 2.6);
     positionWS += float3(sin(t * 3.1 + phase.x + phase.y), sin(t * 4.3 + phase.z) * 0.6, sin(t * 3.7 + phase.y + phase.z)) * (tip * 0.11 * _WindStrength);
     return positionWS;

@@ -239,7 +239,7 @@ namespace Afterfall.Presentation
             if (_backdrop != null) _backdrop.FinishBackgroundWork();
             try
             {
-                Task.WhenAll(WorldBuilder.FinishWarmup(), ProceduralTextures.FinishWarmup(), ItemIcons.FinishWarmup(), LeafMaterial.FinishWarmup())
+                Task.WhenAll(WorldBuilder.FinishWarmup(), ProceduralTextures.FinishWarmup(), ItemIcons.FinishWarmup(), LeafMaterial.FinishWarmup(), WoodsKit.FinishWarmup())
                     .GetAwaiter().GetResult();
             }
             catch (System.Exception ex) { Debug.LogException(ex); }

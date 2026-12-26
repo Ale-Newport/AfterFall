@@ -24,9 +24,6 @@ namespace Afterfall.EditorTools
         public static void Run()
         {
             string pack = Environment.GetEnvironmentVariable("GLTFPACK") ?? "gltfpack";
-            const string dest = "Assets/_Afterfall/Resources/MeshLOD";
-            Directory.CreateDirectory(dest);
-            for (int i = 0; i < 4; i++) Bake(MeshFactory.NaturePine(i)[1], "PineCrown" + i, pack, dest);
             Bake(MeshFactory.Vehicle("sedan", Color.white, 0.34f).WheelRim, "SedanRim", pack, "Logs/mesh-bake");
             Bake(MeshFactory.GableRoof(), "Gable", pack, "Logs/mesh-bake");
             AssetDatabase.SaveAssets();

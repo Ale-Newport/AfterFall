@@ -164,6 +164,11 @@ namespace Afterfall.Presentation
                 if (pressed || (held && Session.Now >= Session.Player.NextActionTime)) HarvestTarget(node);
                 return;
             }
+            if (_target is GrowthView growth && !_foe.IsValid)
+            {
+                if (pressed || (held && Session.Now >= Session.Player.NextActionTime)) HarvestGrowth(growth);
+                return;
+            }
             ItemDefinition item = Session.EquippedItem;
             if (item != null && (item.Extinguisher != null || item.Camera != null || GameSession.IsThrowable(item)))
             {

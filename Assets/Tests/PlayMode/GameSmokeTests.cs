@@ -446,24 +446,31 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
-        public void TreesUseBakedCrownsAndKeepATrunkCollider()
+        public void TreesHaveThreeLevelsAndKeepATrunkCollider()
         {
-            foreach (string species in new[] { "pine", "birch" })
+            foreach (string species in new[] { "pine", "birch", "spruce", "oak", "dead" })
                 for (int variant = 0; variant < 4; variant++)
                 {
                     var root = new GameObject("Tree LOD test");
                     try
                     {
-                        NodeVisuals.Build(root.transform, new ResourceNodeDefinition { Visual = "tree_" + species },
-                            new ResourceNodeState { Id = new Afterfall.Core.EntityId(variant + 4) });
+                        var def = new ResourceNodeDefinition { Visual = "tree_" + species };
+                        NodeVisuals.Build(root.transform, def, new ResourceNodeState { Id = new Afterfall.Core.EntityId(variant + 4) });
                         var group = root.GetComponentInChildren<LODGroup>();
                         Assert.IsNotNull(group);
                         var levels = group.GetLODs();
-                        Assert.AreEqual(species == "birch" ? 3 : 2, levels.Length);
-                        // The crowns are not readable: their indices can be counted but not fetched.
+                        Assert.AreEqual(3, levels.Length);
+                        // The meshes are not readable: their indices can be counted but not fetched.
                         long[] indices = levels.Select(l => l.renderers.Single().GetComponent<MeshFilter>().sharedMesh).Select(m => Enumerable.Range(0, m.subMeshCount).Sum(s => (long)m.GetIndexCount(s))).ToArray();
                         for (int i = 1; i < indices.Length; i++) Assert.Less(indices[i], indices[i - 1], $"{species} {variant}, level {i}");
                         Assert.IsNotNull(root.GetComponentInChildren<CapsuleCollider>());
+                        // In a running game the trees are drawn all together, so a node is its colliders alone.
+                        var bare = new GameObject("Drawn elsewhere");
+                        bare.transform.SetParent(root.transform);
+                        NodeVisuals.Build(bare.transform, def, new ResourceNodeState { Id = new Afterfall.Core.EntityId(variant + 4) }, true);
+                        Assert.IsEmpty(bare.GetComponentsInChildren<Renderer>());
+                        Assert.AreEqual(root.GetComponentInChildren<CapsuleCollider>().height, bare.GetComponentInChildren<CapsuleCollider>().height);
+                        Assert.IsTrue(bare.GetComponentInChildren<BoxCollider>().isTrigger);
                     }
                     finally { Object.DestroyImmediate(root); }
                 }

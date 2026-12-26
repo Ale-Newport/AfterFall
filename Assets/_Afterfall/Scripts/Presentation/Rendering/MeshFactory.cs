@@ -103,22 +103,6 @@ namespace Afterfall.Presentation
             return b.Build("rock");
         });
 
-        /// <summary>Pine crown: three stacked cones in a single mesh, height 1, base radius 0.5.</summary>
-        public static Mesh PineCrown(int variant) => Cached($"pine{variant}", () =>
-        {
-            var b = new MeshBuilder();
-            float y = 0f;
-            for (int i = 0; i < 3; i++)
-            {
-                float r = 0.5f - i * 0.12f + Hash(variant * 31 + i, Vector3.one) * 0.04f;
-                float h = 0.45f - i * 0.05f;
-                b.Matrix = Matrix4x4.TRS(new Vector3(0, y, 0), Quaternion.Euler(0, Hash(variant * 7 + i, Vector3.up) * 50f, 0), Vector3.one);
-                b.Cylinder(Vector3.zero, new Vector3(0, h, 0), r, 0f, 7, false, true, false);
-                y += h * 0.62f;
-            }
-            return b.Build("pine");
-        });
-
         public static Mesh Blob(int variant) => Rock(100 + variant, 0.22f, 0.9f);
 
         /// <summary>Surface of revolution around Y from (radius, height) points, bottom to top.</summary>

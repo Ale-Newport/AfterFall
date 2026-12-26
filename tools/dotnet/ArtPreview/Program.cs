@@ -10,6 +10,7 @@
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- catalog <outdir>
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- street-surface <outdir> [seed]
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- blood <outdir>
+//   dotnet run -c Release --project tools/dotnet/ArtPreview -- woods <outdir> [leaves | bark | trees | standins, comma-separated]
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- audio <outdir> [sheets | beginnings of sound names, comma-separated]
 //
 // textures: for every Surface declared in the Art sources, <key>_lit.png (2x2 tiles, lit, mid-grey tint: check
@@ -22,6 +23,8 @@
 //           the coverage report; exits 1 if a registered shape builds a malformed model or an empty icon.
 // street-surface: the sheet of road paint, kerbs, repairs and litter, and Northbridge's streets seen from above.
 // blood:    the sheet of splashes, runs, pools and drops, as it looks fresh, dry and with the pools only begun.
+// woods:    the sheet of leaf and needle sprays, the bark of every kind of tree, every tree at each level of detail
+//           with its triangle count, and the stand-ins for far away next to the trees they replace.
 // audio:    every sound as a WAV file, and audio.txt with its measures and what is out of bounds (exits 1 if anything is);
 //           "sheets" adds pictures of the spectra over time.
 using Afterfall.Domain.World;
@@ -44,7 +47,7 @@ internal static class Program
     {
         if (args.Length < 2)
         {
-            Console.Error.WriteLine("usage: ArtPreview <textures|icons|conditions|items|catalog|map|survey|census|diversity|furniture|plan-cost|atlas|hillside|streets|street-surface|blood|audio|all> <outdir> [filter | seed] [revision or world version] [furniture scope: sample|centres|full|other|region]");
+            Console.Error.WriteLine("usage: ArtPreview <textures|icons|conditions|items|catalog|map|survey|census|diversity|furniture|plan-cost|atlas|hillside|streets|street-surface|blood|woods|audio|all> <outdir> [filter | seed] [revision or world version] [furniture scope: sample|centres|full|other|region]");
             return 2;
         }
         string mode = args[0], outDir = Path.GetFullPath(args[1]);
@@ -52,6 +55,7 @@ internal static class Program
         Directory.CreateDirectory(outDir);
         if (mode == "street-surface") return StreetPreview.Write(outDir, filter == null ? 20261107 : int.Parse(filter));
         if (mode == "blood") return Blood(outDir);
+        if (mode == "woods") return WoodsPreview.Write(outDir, filter);
         if (mode == "audio") return AudioPreview.Write(outDir, filter);
         if (mode == "streets") return StreetSurvey.Write(outDir, filter == null ? 20261107 : int.Parse(filter));
         if (mode == "coast" || mode == "northbridge" || mode == "hillside") return CoastSurvey.Write(outDir, filter == null ? 20261107 : int.Parse(filter), mode != "coast", mode == "hillside");

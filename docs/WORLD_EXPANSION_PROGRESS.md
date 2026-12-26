@@ -27,7 +27,7 @@ Phases and acceptance criteria are in WORLD_EXPANSION_ROADMAP.md; the starting p
 - **Floating origin**: see ARCHITECTURE.md. Across the basin tour (ten teleports up to 50 km) the survivor stays within 260 m of Unity's origin after 10 shifts, on the NavMesh at every stop.
 - **Interiors**: `BasinWorld.Interiors.cs` lays them after a chunk's other content, from its own random stream. 23 railway stations along the three lines (a ticket hall, kiosk and locked ticket office, a 72 m platform with a canopy); blocks of flats three to six storeys high in place of some mansion-block facades (at most one per chunk); supermarkets in place of some dock sheds and tower blocks (aisles, tills, fridges, a storeroom and a locked office). Plans are rebuilt from their ids (`BuildingPlans.CityPlanId`); every locked door's key is somewhere reachable in the same building.
 - **Street furniture**: lamp posts along both pavements of every street, bins and benches, bus shelters and telephone boxes on the main roads, merged into each detailed city chunk (render-only).
-- **Distant trees**: `FarTrees` draws each generated chunk's trees as low-poly stand-ins (merged per 128 m cell) from 230 m to 1.25 km, where real tree views stop; felled trees are left out when a chunk is rebuilt.
+- **Distant trees**: cards with pictures of the same trees, merged per 128 m, stand to 1.25 km; felled trees are left out (docs/world/WOODLAND.md).
 - **Performance**: the NavMesh window used to rebake on every new terrain tile anywhere; it now rebakes only for new ground inside it, at most every 1.5 s (the city stops went from 12.8–13.4 ms average with 133–183 ms spikes to 8.5 ms).
 
 ## Phase 5b details

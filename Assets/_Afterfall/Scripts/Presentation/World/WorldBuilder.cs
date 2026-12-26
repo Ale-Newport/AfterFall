@@ -16,7 +16,7 @@ namespace Afterfall.Presentation
     /// The splat is painted at 0.5 m from noise, slope, height, roads, points of interest and the
     /// objects standing on the ground (needle skirts under trees and trodden dirt around buildings).</para>
     /// </summary>
-    public static class WorldBuilder
+    public static partial class WorldBuilder
     {
         /// <summary>Splat map resolution (texels across the whole map).</summary>
         public const int SplatResolution = 1024;
@@ -88,8 +88,9 @@ namespace Afterfall.Presentation
         internal static GroundTile StartGround(WorldLayout layout, int tx, int tz, GroundWeights weights)
         {
             if (!GroundSurfaces.Ready()) return null;
-            bool inBasin = layout.Version == 3 && (tx >= 4 || tz >= 4 || layout.Chunks is BasinWorld coast && coast.IsCoast);
-            return new GroundTile(weights, inBasin);
+            // Earth cracks where it is dry for months; anywhere else it is crumbs and trodden soil.
+            bool parched = layout.Chunks is BasinWorld basin && basin.Biome((tx + 0.5f) * TileSize, (tz + 0.5f) * TileSize).Badlands > 0.4f;
+            return new GroundTile(weights, parched);
         }
 
         // Publish visuals and the collider together, only when all control maps are resident.
@@ -233,7 +234,7 @@ namespace Afterfall.Presentation
                         float dx = X0 + x * Cell - cx, dz = Z0 + z * Cell - cz;
                         float lx = Mathf.Abs(dx * cs - dz * sn) - hx, lz = Mathf.Abs(dx * sn + dz * cs) - hz;
                         float d = Mathf.Sqrt(Mathf.Max(lx, 0f) * Mathf.Max(lx, 0f) + Mathf.Max(lz, 0f) * Mathf.Max(lz, 0f));
-                        d += Noise.Value(seed, x * Cell * 0.9f, z * Cell * 0.9f) * outer * rough;
+                        d += Noise.Value(seed, (X0 + x * Cell) * 0.9f, (Z0 + z * Cell) * 0.9f) * outer * rough;
                         float w = Mathf.Clamp01((outer - d) / Mathf.Max(0.01f, outer - inner)) * strength;
                         int i = Index(x, z);
                         if (w > mask[i]) mask[i] = w;
@@ -354,8 +355,9 @@ namespace Afterfall.Presentation
         /// <summary>Replaces <paramref name="amount"/> of every layer with <paramref name="layer"/> (keeps the sum at 1).</summary>
         private static void Over(float[] w, int layer, float amount)
         {
-            amount = Mathf.Clamp01(amount);
-            if (amount <= 0f) return;
+            // Less than a weight's last bit changes nothing.
+            if (amount < 0.002f) return;
+            if (amount > 1f) amount = 1f;
             for (int i = 0; i < w.Length; i++) w[i] *= 1f - amount;
             w[layer] += amount;
         }
@@ -370,6 +372,8 @@ namespace Afterfall.Presentation
         public sealed class TileFeatures
         {
             public Segment[] Segments;
+            /// <summary>What was generated on the tile itself; null in a world without chunks.</summary>
+            public ChunkContent Chunk;
             public readonly List<NodeSeed> Nodes = new List<NodeSeed>();
             public readonly List<Vec3> Freight = new List<Vec3>();
             public readonly List<PropPlacement> Props = new List<PropPlacement>();
@@ -404,6 +408,7 @@ namespace Afterfall.Presentation
             {
                 // The tile is a chunk: its own content and its neighbours' near the edges.
                 int cx = WorldLayout.ChunkOf(ox + 1f), cz = WorldLayout.ChunkOf(oz + 1f);
+                f.Chunk = layout.GetChunk(cx, cz);
                 for (int z = cz - 1; z <= cz + 1; z++)
                     for (int x = cx - 1; x <= cx + 1; x++)
                     {
@@ -444,6 +449,9 @@ namespace Afterfall.Presentation
             var map = new GroundWeights(res, layers, ox, oz, size, pool);
             float cell = size / (res - 1);
             using Stamps stamps = BuildStamps(features, seed, ox, oz, size, res, pool);
+            int tx = WorldLayout.ChunkOf(ox + 1f), tz = WorldLayout.ChunkOf(oz + 1f);
+            WoodlandField woods = layout.Woods.Field(layout, seed, tx, tz);
+            if (layout.Woods.Plants(layout, seed, features.Chunk, tx, tz) is Woodland.Tile plants) StampWoodland(stamps, layout, plants, woods, seed, ox, oz, size);
             // Bucket by each road's influence. A wide airport apron must not enlarge every lane's bucket.
             const int block = 16;
             int across = (res + block - 1) / block;
@@ -466,20 +474,22 @@ namespace Afterfall.Presentation
             void Rows(int start, int end)
             {
                 var w = new float[layers];
-                // Each writer owns two rows. The coast has its own discrete land-cover cells.
-                var fields = layout.Chunks is BasinWorld basin && !basin.IsCoast &&
-                    (ox >= BasinWorld.BlockSize || oz >= BasinWorld.BlockSize) && size == TileSize
+                // Each writer owns two rows.
+                var fields = layout.Chunks is BasinWorld basin &&
+                    (basin.IsCoast || ox >= BasinWorld.BlockSize || oz >= BasinWorld.BlockSize) && size == TileSize
                     ? new PaintBiomes(basin, ox, oz) : null;
+                var relief = new Relief(layout, ox, oz, cell, res);
                 for (int z = start; z < end; z++)
                 {
                     if (abandoned?.Invoke() == true) return;
                     float wz = oz + z * cell;
                     fields?.BeginRow(wz);
+                    relief.BeginRow(z);
                     for (int x = 0; x < res; x++)
                     {
                         float wx = ox + x * cell;
                         Array.Clear(w, 0, layers);
-                        PaintTexel(layout, seed, roads[(z / block) * across + x / block], stamps, x, z, wx, wz, w, fields);
+                        PaintTexel(layout, seed, relief, roads[(z / block) * across + x / block], stamps, x, z, wx, wz, w, fields, woods);
                         map.Set(x, z, w);
                     }
                 }
@@ -519,7 +529,7 @@ namespace Afterfall.Presentation
             private void Fill(BiomeSample[] target, int row)
             {
                 float z = _z + row * Step;
-                for (int i = 0; i <= Cells; i++) target[i] = _basin.Biome(_x + i * Step, z);
+                for (int i = 0; i <= Cells; i++) target[i] = _basin.GroundBiome(_x + i * Step, z);
             }
 
             public void BeginRow(float z)
@@ -561,10 +571,9 @@ namespace Afterfall.Presentation
             }
         }
 
-        private static void PaintTexel(WorldLayout layout, int seed, Segment[] segs, Stamps stamps, int sx, int sz, float x, float z, float[] w, PaintBiomes biomes)
+        private static void PaintTexel(WorldLayout layout, int seed, Relief relief, Segment[] segs, Stamps stamps, int sx, int sz, float x, float z, float[] w, PaintBiomes biomes, WoodlandField woods)
         {
-            float h = layout.HeightAt(x, z);
-            float slope = layout.Height.SlopeDegrees(x, z);
+            float h = relief.Height(sx), slope = relief.Slope(sx);
             var terrain = layout.Chunks as BasinWorld;
             var fields = terrain?.SurfaceNoise;
             bool basinGround = fields != null && (terrain.IsCoast || x > BasinWorld.BlockSize || z > BasinWorld.BlockSize);
@@ -573,35 +582,12 @@ namespace Afterfall.Presentation
             float n3 = Noise.Fbm(seed + 503, x * 0.28f, z * 0.28f, 2);
             float n4 = Noise.Value(seed + 504, x * 1.3f, z * 1.3f);
             // Shores follow the nearest river or lake; the valley lake uses the water line.
-            layout.WaterNear(x, z, 8f, out float water);
+            // The far side of the hill that holds a pond back lies below its water, but not at it.
+            if (layout.WaterNear(x, z, 8f, out float water) && h < water - 0.3f && !layout.WaterNear(x, z, 2f + n3, out _)) water = layout.WaterLevel;
             bool region = layout.Version >= 2;
             int si = stamps.Index(sx, sz);
 
-            // Natural ground: meadow, drying out in broad patches, higher up and on the slopes.
-            w[TerrainSurfaces.Meadow] = 1f;
-            float lakeLush = Smooth(water + 6f, water + 2f, h);
-            float dry = Smooth(0.12f, 0.45f, n1 * 0.8f + n2 * 0.45f + n3 * 0.12f + (region ? Smooth(70f, 130f, h) : Smooth(32f, 60f, h)) * 0.35f + Smooth(8f, 22f, slope) * 0.2f - lakeLush * 0.4f);
-            Over(w, TerrainSurfaces.DryGrass, dry * 0.8f);
-
-            // Forest floor where the generator plants the forest, and needle skirts under every tree.
-            // The basin paints its woodland by biome (PaintBiome); the region and the valley by their own formulas.
-            float forestNoise = layout.IsChunked ? -1f : region ? WorldGenerator.RegionForest(seed, x, z) : Noise.Fbm(seed + 77, x * 0.011f, z * 0.011f, 3) + (256f - x) / 256f * 0.25f;
-            float forest = Smooth(-0.1f, 0.18f, forestNoise + n3 * 0.08f) * 0.6f;
-            forest = Mathf.Max(forest, stamps.Forest[si]);
-            Over(w, TerrainSurfaces.ForestFloor, forest);
-
-            // Bare, trampled patches in the open.
-            float bare = Smooth(0.4f, 0.62f, n2 + n3 * 0.35f) * 0.55f * (1f - forest);
-            Over(w, TerrainSurfaces.Dirt, bare);
-
-            // Rock on steep ground and outcrops along the northern ridge.
-            float rock = Smooth(24f, 34f, slope + n3 * 6f + n4 * 2f);
-            float rockLine = region ? 125f : 52f;
-            rock = Mathf.Max(rock, Smooth(rockLine, rockLine + 10f, h + n2 * 8f) * Smooth(0.05f, 0.35f, n2 + n3 * 0.3f));
-            // Snow-dusted scree on the highest peaks of the region.
-            if (region) rock = Mathf.Max(rock, Smooth(170f, 190f, h + n2 * 10f));
-            Over(w, TerrainSurfaces.Gravel, Smooth(16f, 26f, slope + n3 * 6f) * 0.35f * (1f - rock));
-            Over(w, TerrainSurfaces.Rock, Mathf.Max(rock, stamps.Rock[si]));
+            PaintCountry(woods, stamps, si, seed, x, z, h, slope, water, region, n1, n2, n3, n4, w);
 
             // Lake shore: silt below and around the waterline, a pebble band right at it.
             float shore = Smooth(water + 1.4f + n3 * 0.6f, water + 0.35f, h);
@@ -611,7 +597,7 @@ namespace Afterfall.Presentation
 
             // Only the valley and Greater Millbrook use these local ground stamps.
             if (!basinGround) PaintPoi(layout, x, z, n2, n3, n4, w);
-            float snow = layout.Chunks is BasinWorld basin ? PaintBiome(biomes?.Sample(x) ?? basin.Biome(x, z), x, z, h, slope, water, n1, n2, n3, n4, w) : 0f;
+            float snow = layout.Chunks is BasinWorld basin ? PaintBiome(biomes?.Sample(x) ?? basin.Biome(x, z), x, z, h, slope, water, n1, n2, n3, n4, w, stamps.Cell) : 0f;
 
             // Objects standing on the ground.
             Over(w, TerrainSurfaces.Meadow, stamps.Grass[si]);
@@ -737,27 +723,12 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// The Kessel Basin's ground by biome: snow on the high Greyspine, sand on beaches and red sand
-        /// and bare rock in the Scar, heather and peat on the moor, mud and reeds in the marsh, a patchwork
-        /// of ploughed, ripe and grazed fields on the farmland, and worn urban ground in Kesselmouth.
+        /// and bare rock in the Scar, heather and peat on the moor, mud and reeds in the marsh, the patchwork
+        /// of the farmland (<see cref="PaintFields"/>), and worn urban ground in Kesselmouth.
         /// </summary>
-        private static float PaintBiome(BiomeSample b, float x, float z, float h, float slope, float water, float n1, float n2, float n3, float n4, float[] w)
+        private static float PaintBiome(BiomeSample b, float x, float z, float h, float slope, float water, float n1, float n2, float n3, float n4, float[] w, float cell)
         {
-            if (b.Forest > 0.05f) Over(w, TerrainSurfaces.ForestFloor, Smooth(0.05f, 0.5f, b.Forest) * 0.6f);
-            if (b.Farm > 0.05f)
-            {
-                float wx = x + Noise.Fbm(401, x * 0.004f, z * 0.004f, 2) * 40f, wz = z + Noise.Fbm(402, x * 0.004f, z * 0.004f, 2) * 40f;
-                int fx = Mathf.FloorToInt(wx / 260f), fz = Mathf.FloorToInt(wz / 210f);
-                float kind = Noise.Hash01(403, fx, fz);
-                float edge = Mathf.Min(Mathf.Min(Mathf.Repeat(wx, 260f), 260f - Mathf.Repeat(wx, 260f)), Mathf.Min(Mathf.Repeat(wz, 210f), 210f - Mathf.Repeat(wz, 210f)));
-                float inField = Smooth(3f, 7f, edge) * b.Farm;
-                if (kind < 0.35f)
-                {
-                    float furrow = 0.5f + 0.5f * Mathf.Sin(((kind < 0.17f ? wx : wz) * Mathf.PI * 2f / 1.6f) + n4 * 0.5f);
-                    Over(w, TerrainSurfaces.Dirt, inField * (0.7f + furrow * 0.3f));
-                }
-                else if (kind < 0.7f) Over(w, TerrainSurfaces.DryGrass, inField * 0.9f);
-                else Over(w, TerrainSurfaces.Meadow, inField * 0.8f);
-            }
+            if (b.Farm > 0.05f) PaintFields(b.Farm, cell, x, z, n1, n2, n3, n4, w);
             if (b.Moor > 0.05f)
             {
                 Over(w, TerrainSurfaces.DryGrass, b.Moor * 0.65f);
@@ -780,7 +751,7 @@ namespace Afterfall.Presentation
             {
                 // Vacant lots and verges between the stamped pavements.
                 Over(w, TerrainSurfaces.DryGrass, b.City * 0.45f);
-                Over(w, TerrainSurfaces.Gravel, b.City * Smooth(0.2f, 0.45f, n2 + n4 * 0.2f) * 0.5f);
+                Over(w, TerrainSurfaces.Gravel, b.City * Smooth(0.22f, 0.6f, n2 + n3 * 0.3f + n4 * 0.15f) * 0.5f);
             }
             if (b.Mountain > 0.05f) Over(w, TerrainSurfaces.Rock, b.Mountain * Smooth(380f, 460f, h + n2 * 30f) * Smooth(0.2f, 0.4f, n3 + 0.3f));
             // Snow is laid last (after the rings stamped round rocks), except on cliffs.
