@@ -225,7 +225,7 @@ namespace Afterfall.Presentation.UI
             _tactical?.Root.RemoveFromHierarchy();
             _death?.RemoveFromHierarchy();
             _overlayLayer.Clear();
-            Feed.Forget();
+            Feed.Forget(Time.unscaledTime);
             _hud = null;
             _tactical = null;
             _death = null;
