@@ -407,7 +407,7 @@ namespace Afterfall.Presentation
             yield return Panel("Inventory", () => ui.OpenInventory(false), true);
             yield return Panel("Crafting", () =>
             {
-                ui.OpenInventory(true);
+                ui.OpenInventory(false);
                 (ui.CurrentWindow as InventoryWindow)?.ShowRecipe("stone_axe", "axe");
             }, true);
             yield return Panel("Character", () => ui.ToggleCharacter(), true);

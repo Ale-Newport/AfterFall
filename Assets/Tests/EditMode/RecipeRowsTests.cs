@@ -81,5 +81,42 @@ namespace Afterfall.Tests
             Assert.Less(rows.Shown.Count, all);
             Assert.AreEqual(-1, rows.At("charcoal"), "what the search leaves out has no place");
         }
+
+        [Test]
+        public void AskedToFollow_ThePlayerStandsOnTheFirstRecipe_WhenTheOldOneIsLeftOut()
+        {
+            GameSession s = TestSupport.NewSession(83);
+            RecipeBook book = s.RecipeBook;
+            book.Refresh();
+            string uses = "";
+            var rows = new RecipeRows(into => book.Select("", null, uses, false, false, into));
+            rows.Update(book.Revision, false);
+            rows.Standing = "bandage";
+            uses = "planks";
+            rows.Ask(true);
+            rows.Update(book.Revision, false);
+            Assert.AreEqual(rows.Shown[0].Recipe.Id, rows.Standing, "The recipe shown below the list is one of the list.");
+            string first = rows.Shown[1].Recipe.Id;
+            rows.Standing = first;
+            rows.Ask(true);
+            rows.Update(book.Revision, false);
+            Assert.AreEqual(first, rows.Standing, "A recipe that is still listed is kept.");
+            uses = "";
+            rows.Ask();
+            rows.Update(book.Revision, false);
+            Assert.AreEqual(first, rows.Standing);
+        }
+
+        [Test]
+        public void TheStationsAtHand_AreNamed()
+        {
+            GameSession s = TestSupport.NewSession(83);
+            s.RecipeBook.Refresh();
+            Assert.AreEqual("", s.RecipeBook.StationsHere());
+            TestSupport.Build(s.World, "workbench", s.Player.Position);
+            TestSupport.Run(s, 1);
+            s.RecipeBook.Refresh();
+            Assert.AreEqual("Workbench", s.RecipeBook.StationsHere());
+        }
     }
 }

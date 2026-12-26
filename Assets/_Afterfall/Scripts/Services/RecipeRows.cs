@@ -24,7 +24,7 @@ namespace Afterfall.Services
     {
         private readonly Action<List<RecipeEntry>> _select;
         private int _revision = -1;
-        private bool _stale = true, _asked;
+        private bool _stale = true, _asked, _follow;
 
         /// <param name="select">Fills in the recipes to list, in their order.</param>
         public RecipeRows(Action<List<RecipeEntry>> select) => _select = select;
@@ -36,7 +36,12 @@ namespace Afterfall.Services
         public string Standing { get; set; }
 
         /// <summary>The next update lists the recipes anew, whoever is going through them: another search or heading.</summary>
-        public void Ask() => _asked = true;
+        /// <param name="follow">When the listing leaves out the recipe the player stands on, the player stands on its first one.</param>
+        public void Ask(bool follow = false)
+        {
+            _asked = true;
+            _follow |= follow;
+        }
 
         /// <summary>
         /// Takes in that the recipes were checked again. <paramref name="held"/>: the player is going through the rows. Every
@@ -51,6 +56,8 @@ namespace Afterfall.Services
             {
                 _asked = _stale = false;
                 _select(Shown);
+                if (_follow && Shown.Count > 0 && At(null) < 0) Standing = Shown[0].Recipe.Id;
+                _follow = false;
                 return RowChange.Order;
             }
             return news ? RowChange.Marks : RowChange.None;

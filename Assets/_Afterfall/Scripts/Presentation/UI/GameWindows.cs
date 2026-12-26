@@ -137,6 +137,7 @@ namespace Afterfall.Presentation.UI
 
         public InventoryWindow(UiManager ui, GameController gc, bool craftingFocus) : base(ui, gc, "Inventory & Crafting")
         {
+            _atStation = craftingFocus;
             ItemCatalog items = gc.Session.Content.Items;
             var body = Root.Put(UiKit.Div("window-body", "grow"));
             VisualElement left = body.Put(UiKit.Div("col", "inventory-side"));
@@ -168,7 +169,7 @@ namespace Afterfall.Presentation.UI
             var right = body.Put(UiKit.Div("col", "grow", "crafting"));
             var craftHead = right.Put(UiKit.Div("row", "pane-head"));
             craftHead.Add(UiKit.Text("Crafting", "subtitle"));
-            craftHead.Add(UiKit.Text(craftingFocus ? "You are at a crafting station: its recipes are available here." : "Some recipes need their station nearby.", "muted", "pane-facts"));
+            _stationsHere = craftHead.Put(UiKit.Text("", "muted", "pane-facts"));
             BuildRecipeList(right);
             foreach (RecipeDefinition r in gc.Session.Content.Recipes.Values)
                 if (r.NeedsTools)

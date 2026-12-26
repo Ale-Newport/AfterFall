@@ -29,7 +29,7 @@ namespace Afterfall.Presentation.UI
         private TextField _recipeSearch;
         private Toggle _onlyCraftable;
         private VisualElement _usesRow;
-        private Label _usesLabel, _emptyLabel;
+        private Label _usesLabel, _emptyLabel, _stationsHere;
         private Button _favourite;
         private RecipeRows _order;
         private readonly List<Row> _rows = new List<Row>();
@@ -37,6 +37,9 @@ namespace Afterfall.Presentation.UI
         private string _group = AllGroups, _uses = "", _recipeShown;
         private string[] _words;
         private bool _overList;
+
+        /// <summary>Opened from a station, which may be out or without power.</summary>
+        private readonly bool _atStation;
         private float _panelAt;
 
         /// <summary>The recipe shown under the list: the one the player stands on in it.</summary>
@@ -122,7 +125,7 @@ namespace Afterfall.Presentation.UI
 
         private void Reselect()
         {
-            _order.Ask();
+            _order.Ask(true);
             Refresh();
         }
 
@@ -219,7 +222,12 @@ namespace Afterfall.Presentation.UI
 
         private void RefreshRecipes(Inventory inv)
         {
-            _book.Refresh();
+            if (_book.Refresh() || _stationsHere.text.Length == 0)
+            {
+                string here = _book.StationsHere();
+                _stationsHere.text = here.Length > 0 ? "At hand: " + here + "."
+                    : _atStation ? "It does not work now: a fire has to burn, a cooker needs power." : "No station here. Many recipes need one.";
+            }
             RowChange change = _order.Update(_book.Revision, Ui.Browses(_recipeList, _overList));
             if (change == RowChange.Order)
             {
