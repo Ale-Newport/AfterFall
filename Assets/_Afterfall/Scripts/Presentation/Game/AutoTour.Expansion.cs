@@ -486,7 +486,7 @@ namespace Afterfall.Presentation
                     Vec3 d = head.Bar - eye;
                     float ahead = d.X * fx + d.Z * fz;
                     if (ahead <= 0 || ahead >= gap || Mathf.Abs(d.X * fz - d.Z * fx) > head.Width * .5f) continue;
-                    if (area.Walking || area.Light(head, gc.Session.Now) != NorthbridgeJunction.Light.Green)
+                    if (area.Walking || area.Lit && area.Light(head, gc.Session.Now) != NorthbridgeJunction.Light.Green)
                         gap = ahead;
                 }
             }

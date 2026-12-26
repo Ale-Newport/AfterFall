@@ -255,9 +255,11 @@ namespace Afterfall.Tests.EditMode
                     {
                         var area = network.Districts[mark.Head.Group];
                         float gap = (mark.Metres - before[c.Slot] + c.Route.Length) % c.Route.Length;
-                        if (gap < .2f && c.Speed < .1f && area.Light(mark.Head, game.Now) == NorthbridgeJunction.Light.Red) waits++;
+                        if (area.Lit && gap < .2f && c.Speed < .1f && area.Light(mark.Head, game.Now) == NorthbridgeJunction.Light.Red) waits++;
                         if (gap >= d || d < .001f) continue;
-                        Assert.AreEqual(NorthbridgeJunction.Light.Green, area.Light(mark.Head, game.Now));
+                        // Where no light stands they stop and take turns (StreetTurnTests).
+                        if (area.Lit) Assert.AreEqual(NorthbridgeJunction.Light.Green, area.Light(mark.Head, game.Now));
+                        else Assert.Less(gap, .13f, "Nobody drives over a crossing without lights before stopping");
                         passes++;
                     }
                 }

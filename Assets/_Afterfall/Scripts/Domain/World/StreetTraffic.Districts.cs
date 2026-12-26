@@ -376,6 +376,7 @@ namespace Afterfall.Domain.World
             if (dt <= 0) return;
             _localTime = now;
             FollowMains(now);
+            FollowSurvivor(eye, dt);
             RefreshWindow(eye);
             GatherObstacles(eye);
             foreach (var area in _near) area.Step(this, now, dt);
