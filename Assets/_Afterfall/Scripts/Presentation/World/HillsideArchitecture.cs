@@ -82,7 +82,8 @@ namespace Afterfall.Presentation
                             if (profile == 1 || profile == 3)
                                 Panel(Rail, edge + side * .34f, (top + 4) * .5f, u, .09f, top - 4, .16f);
                         }
-                        Panel(profile < 2 ? Copper : Bronze, edge, 4.03f, 0, .98f, .3f, depth + .8f);
+                        // It ends within the wall: as deep as that, it showed through the plaster inside.
+                        Panel(profile < 2 ? Copper : Bronze, side * (x + .29f), 4.03f, 0, .78f, .3f, depth + .8f);
                         continue;
                     }
                     if (profile == 0 || profile == 1)
