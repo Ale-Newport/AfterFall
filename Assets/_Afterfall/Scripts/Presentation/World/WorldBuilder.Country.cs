@@ -124,12 +124,19 @@ namespace Afterfall.Presentation
         /// Ploughed, ripe and grazed fields inside their hedges: strips as the machines left them, the tracks of their
         /// wheels, a worn headland, and leaf litter under the hedge itself.
         /// </summary>
-        private static void PaintFields(float farm, float cell, float x, float z, float n1, float n2, float n3, float n4, float[] w)
+        private static void PaintFields(BasinWorld basin, float farm, float cell, float x, float z, float n1, float n2, float n3, float n4, float[] w)
         {
             float edge = FieldPattern.Edge(x, z, out int column, out int row, out float wx, out float wz);
             float kind = Noise.Hash01(403, column, row), across = Noise.Hash01(404, column, row) < 0.5f ? wx : wz;
             farm = Smooth(0.18f, 0.6f, farm + n3 * 0.12f);
-            Over(w, TerrainSurfaces.ForestFloor, farm * Smooth(3f, 1.2f, edge + n3 * 0.6f) * 0.6f);
+            float bank = farm * Smooth(3f, 1.2f, edge + n3 * 0.6f);
+            if (bank > 0.01f)
+            {
+                // Leaves lie under a hedge; where none stands nobody ploughs either, and rough grass grows.
+                float hedge = basin.HedgeStands(column, row, wx, wz);
+                Over(w, TerrainSurfaces.ForestFloor, bank * hedge * 0.6f);
+                Over(w, TerrainSurfaces.DryGrass, bank * (1f - hedge) * (0.3f + 0.4f * Smooth(-0.2f, 0.3f, n3)));
+            }
             float field = farm * Smooth(3.6f, 6f, edge + n3 * 0.8f);
             if (field <= 0.01f) return;
             // Texels of a metre cannot hold a furrow, only the strips a plough leaves.

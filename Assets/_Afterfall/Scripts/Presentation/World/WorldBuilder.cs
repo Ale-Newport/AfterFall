@@ -597,7 +597,7 @@ namespace Afterfall.Presentation
 
             // Only the valley and Greater Millbrook use these local ground stamps.
             if (!basinGround) PaintPoi(layout, x, z, n2, n3, n4, w);
-            float snow = layout.Chunks is BasinWorld basin ? PaintBiome(biomes?.Sample(x) ?? basin.Biome(x, z), x, z, h, slope, water, n1, n2, n3, n4, w, stamps.Cell) : 0f;
+            float snow = layout.Chunks is BasinWorld basin ? PaintBiome(basin, biomes?.Sample(x) ?? basin.Biome(x, z), x, z, h, slope, water, n1, n2, n3, n4, w, stamps.Cell) : 0f;
 
             // Objects standing on the ground.
             Over(w, TerrainSurfaces.Meadow, stamps.Grass[si]);
@@ -726,9 +726,9 @@ namespace Afterfall.Presentation
         /// and bare rock in the Scar, heather and peat on the moor, mud and reeds in the marsh, the patchwork
         /// of the farmland (<see cref="PaintFields"/>), and worn urban ground in Kesselmouth.
         /// </summary>
-        private static float PaintBiome(BiomeSample b, float x, float z, float h, float slope, float water, float n1, float n2, float n3, float n4, float[] w, float cell)
+        private static float PaintBiome(BasinWorld basin, BiomeSample b, float x, float z, float h, float slope, float water, float n1, float n2, float n3, float n4, float[] w, float cell)
         {
-            if (b.Farm > 0.05f) PaintFields(b.Farm, cell, x, z, n1, n2, n3, n4, w);
+            if (b.Farm > 0.05f) PaintFields(basin, b.Farm, cell, x, z, n1, n2, n3, n4, w);
             if (b.Moor > 0.05f)
             {
                 Over(w, TerrainSurfaces.DryGrass, b.Moor * 0.65f);
