@@ -294,66 +294,94 @@ namespace Afterfall.Presentation.Art
 
         // ---------------------------------------------------------------- forest floor
 
-        /// <summary>Forest floor: dark humus under pine needles, fallen leaves, twigs, cones and moss.</summary>
+        /// <summary>
+        /// A layer of fallen leaves: at most one in a cell, pointed or lobed, one half turned to the light. Returns the
+        /// coverage of the topmost, its hash, how light it lies and how near its middle a point is (1 to 0 at the rim).
+        /// </summary>
+        private static float Leaves(float u, float v, int cells, int seed, float density, float minR, float maxR, float texel, out float tone, out float light, out float middle)
+        {
+            float cov = Blobs(u, v, cells, seed, density, minR, maxR, 0.8f, texel, out tone, out float lx, out float ly);
+            light = 1f;
+            middle = 0f;
+            if (cov <= 0f) return 0f;
+            float lobes = tone < 0.45f ? 0.3f * MathF.Cos(lx * 12f + tone * 5f) : 0f, body = (tone < 0.45f ? 0.62f : 0.55f) * MathF.Pow(MathF.Max(0f, 1f - lx * lx), 0.7f) * (1f + lobes), across = MathF.Abs(ly);
+            cov *= 1f - SmoothStep(body - 0.1f, body + 0.06f, across);
+            middle = Clamp01(1f - across / MathF.Max(0.05f, body));
+            // Folded along its rib, and curled up at the rim.
+            light = 1f + (ly > 0f ? 0.16f : -0.16f) * SmoothStep(0f, 0.12f, across) - 0.3f * (1f - SmoothStep(0.015f, 0.06f, across)) + 0.1f * (1f - middle);
+            return cov;
+        }
+
+        /// <summary>Forest floor: leaves of many years rotting into black soil, drifts of needles, a few leaves of the last autumn, twigs, cones, and moss that has grown over it in cushions.</summary>
         public static TerrainMaps TerrainForestFloor(int n)
         {
             var c = new Canvas(n);
-            Col humus = Col.S(44, 35, 27), humusLight = Col.S(70, 56, 40), moss = Col.S(58, 72, 36), mossLight = Col.S(84, 98, 50);
-            Col needleA = Col.S(112, 80, 52), needleB = Col.S(90, 72, 54), needleC = Col.S(136, 106, 72);
-            Col leafA = Col.S(108, 84, 56), leafB = Col.S(94, 64, 42), leafC = Col.S(74, 57, 41), leafD = Col.S(120, 98, 64);
-            Col twig = Col.S(66, 50, 36), twigLight = Col.S(104, 86, 64), cone = Col.S(92, 62, 38);
+            Col humus = Col.S(40, 32, 25), humusLight = Col.S(66, 53, 39), moss = Col.S(46, 58, 30), mossLight = Col.S(78, 88, 46);
+            Col needleA = Col.S(104, 76, 50), needleB = Col.S(82, 64, 47), needleC = Col.S(128, 101, 70);
+            Col[] old = { Col.S(74, 58, 43), Col.S(62, 48, 36), Col.S(86, 68, 49), Col.S(70, 60, 49) };
+            Col[] fresh = { Col.S(124, 94, 58), Col.S(106, 72, 44), Col.S(92, 70, 48), Col.S(136, 114, 74), Col.S(114, 84, 60) };
+            Col twig = Col.S(58, 45, 34), twigLight = Col.S(100, 85, 66), cone = Col.S(86, 60, 39);
             float texel = 1f / n;
             c.Each((i, u, v) =>
             {
-                float blot = Fbm(u, v, 4, 4, 4301);
-                float fine = Fbm(u, v, 40, 2, 4302);
-                Col col = Col.Mix(humus, humusLight, Clamp01(0.45f + blot * 0.5f + fine * 0.2f));
-                float h = 0.15f + blot * 0.08f + fine * 0.04f;
-                float smooth = 0.06f;
+                float blot = Fbm(u, v, 5, 4, 4301), fine = Fbm(u, v, 46, 3, 4302), grain = Hash01((int)(u * n), (int)(v * n), 4305) - 0.5f;
+                Col col = Col.Mix(humus, humusLight, Clamp01(0.4f + blot * 0.5f + fine * 0.55f)) * (1f + grain * 0.12f);
+                float h = 0.14f + blot * 0.1f + fine * 0.12f, smooth = 0.05f;
 
-                float mossMask = SmoothStep(0.28f, 0.5f, Fbm(u, v, 4, 4, 4303) + fine * 0.2f);
-                if (mossMask > 0f)
-                {
-                    float fuzz = Fbm(u, v, 64, 2, 4304);
-                    col = Col.Mix(col, Col.Mix(moss, mossLight, Clamp01(0.5f + fuzz * 0.8f)), mossMask);
-                    h += mossMask * (0.12f + fuzz * 0.05f);
-                }
-
-                // Three layers of needles, denser where there is no moss.
-                float needleDensity = 0.95f - mossMask * 0.6f;
+                // What fell in other years: many leaves over each other, all but earth again.
                 for (int layer = 0; layer < 3; layer++)
                 {
-                    float cov = Strokes(u, v, 92, 4310 + layer * 11, needleDensity, 0.5f, 0.95f, 0.05f, texel * 92f, 1, layer * 1.1f, 6.28f, out float tone, out float al);
+                    int cells = 34 + layer * 7;
+                    float cov = Leaves(u, v, cells, 4350 + layer * 13, 0.6f, 0.3f, 0.62f, texel * cells, out float t, out float light, out float middle);
                     if (cov <= 0f) continue;
-                    Col nc = tone < 0.4f ? Col.Mix(needleA, needleB, tone * 2.5f) : Col.Mix(needleB, needleC, (tone - 0.4f) * 1.6f);
-                    nc = Col.Mix(col, nc * (0.85f + 0.3f * (1f - MathF.Abs(al - 0.5f))), 0.8f);
-                    col = Col.Mix(col, nc, cov);
-                    h = MathF.Max(h, 0.3f + layer * 0.04f) * cov + h * (1f - cov);
+                    Col leaf = Col.Mix(old[(int)(t * 397f) & 3], humus, 0.45f - layer * 0.12f + fine * 0.5f) * (light * (0.86f + 0.3f * Hash01((int)(t * 65536f), 4351)));
+                    col = Col.Mix(col, leaf, cov * 0.85f);
+                    h = Lerp(h, 0.22f + layer * 0.07f + (1f - middle) * 0.05f + fine * 0.06f, cov);
                 }
 
-                float leafCov = Blobs(u, v, 27, 4320, 0.46f, 0.18f, 0.4f, 0.5f, texel * 27f, out float lt, out float lx, out float ly);
-                // Pointed, lying at any angle and half sunk in: rotted at the rim, never whole discs.
-                leafCov *= (1f - SmoothStep(0.6f, 0.85f, MathF.Abs(ly) / (1.02f - lx * lx) + Fbm(u, v, 40, 2, 4322) * 0.45f)) * (0.55f + 0.45f * lt);
-                if (leafCov > 0f)
+                // Needles blow together into drifts; between them hardly any lie.
+                float drift = SmoothStep(-0.2f, 0.3f, Fbm(u, v, 6, 3, 4306) + fine * 0.15f);
+                for (int layer = 0; layer < 3; layer++)
                 {
-                    Col lc = lt < 0.3f ? leafA : lt < 0.55f ? leafB : lt < 0.8f ? leafC : leafD;
-                    float vein = 1f - SmoothStep(0.02f, 0.08f, MathF.Abs(ly));
-                    float rim = SmoothStep(0.65f, 1f, MathF.Sqrt(lx * lx + ly * ly));
-                    lc = lc * (1f - vein * 0.2f - rim * 0.25f) * (0.76f + Fbm(u, v, 48, 2, 4321) * 0.15f);
-                    col = Col.Mix(col, lc, leafCov);
-                    h = Lerp(h, 0.45f + (1f - lx * lx) * 0.05f + rim * 0.05f, leafCov);
-                    smooth = Lerp(smooth, 0.14f, leafCov);
+                    float cov = Strokes(u, v, 84, 4310 + layer * 11, 0.18f + 0.62f * drift, 0.5f, 1f, 0.036f, texel * 84f, 1, layer * 1.1f + blot * 3f, 5.2f, out float t, out float al);
+                    if (cov <= 0f) continue;
+                    Col nc = (t < 0.5f ? Col.Mix(needleB, needleA, t * 2f) : Col.Mix(needleA, needleC, (t - 0.5f) * 1.7f)) * (0.72f + 0.12f * layer + 0.2f * al);
+                    col = Col.Mix(col, nc, cov * (0.5f + 0.12f * layer));
+                    h = Lerp(h, MathF.Max(h, 0.3f + layer * 0.05f), cov);
                 }
 
-                float twigCov = Strokes(u, v, 5, 4330, 0.7f, 0.28f, 0.6f, 0.009f, texel * 5f, 2, 0f, 6.28f, out float tt, out float ta);
-                if (twigCov > 0f)
+                // Moss creeps over all of it from the damp spots, in cushions, dark at their feet.
+                float creep = Fbm(u, v, 4, 5, 4303, 0.55f) + fine * 0.16f + h * 0.1f, mossMask = SmoothStep(0.17f, 0.31f, creep);
+                if (mossMask > 0f)
                 {
-                    Col tc = Col.Mix(twig, twigLight, Clamp01(tt * 0.6f + Fbm(u, v, 30, 2, 4331) * 0.4f));
-                    col = Col.Mix(col, tc, twigCov);
-                    h = Lerp(h, 0.65f, twigCov);
+                    VoronoiLocal(u, v, 30, 4307, 0.95f, out float cushion, out _, out int which, out _, out _);
+                    float dome = 1f - SmoothStep(0.1f, 0.75f, cushion), fuzz = Fbm(u, v, 84, 2, 4304), rim = 1f - SmoothStep(0.2f, 0.45f, creep);
+                    Col green = Col.Mix(moss, mossLight, Clamp01(0.22f + 0.5f * dome + fuzz * 1.1f + 0.24f * (Hash01(which, 4308) - 0.5f))) * (0.72f + 0.34f * dome);
+                    col = Col.Mix(col, Col.Mix(green, green * 0.72f, rim), mossMask * 0.94f);
+                    h = Lerp(h, 0.36f + 0.2f * dome + fuzz * 0.14f, mossMask);
                 }
 
-                float coneCov = Blobs(u, v, 6, 4340, 0.18f, 0.035f, 0.05f, 0.6f, texel * 6f, out _, out float cx, out float cy);
+                // The last autumn's leaves lie on top, here a few together, there none.
+                float heap = SmoothStep(-0.1f, 0.4f, Fbm(u, v, 7, 2, 4321));
+                for (int layer = 0; layer < 2; layer++)
+                {
+                    float cov = Leaves(u, v, 31 - layer * 6, 4320 + layer * 17, 0.07f + 0.3f * heap, 0.3f, 0.52f, texel * 31f, out float t, out float light, out float middle);
+                    if (cov <= 0f) continue;
+                    Col leaf = Col.Mix(fresh[(int)(t * 911f) % 5], humusLight, 0.28f + 0.3f * Hash01((int)(t * 65536f), 4323)) * (light * (0.8f + fine * 0.4f));
+                    col = Col.Mix(col, leaf, cov);
+                    h = Lerp(h, 0.5f + (1f - middle) * 0.1f, cov);
+                    smooth = Lerp(smooth, 0.13f, cov);
+                }
+
+                float bent = v + 0.006f * MathF.Sin(u * 6.2831853f * 9f), twigs = Strokes(u, bent, 6, 4330, 0.62f, 0.16f, 0.62f, 0.0105f, texel * 6f, 2, 0f, 6.28f, out float tt, out _);
+                twigs = MathF.Max(twigs, Strokes(u, bent, 15, 4336, 0.4f, 0.2f, 0.7f, 0.014f, texel * 15f, 1, 0.6f, 6.28f, out float ts, out _) * 0.9f);
+                if (twigs > 0f)
+                {
+                    col = Col.Mix(col, Col.Mix(twig, twigLight, Clamp01(MathF.Max(tt, ts) * 0.5f + fine)), twigs);
+                    h = Lerp(h, 0.68f, twigs);
+                }
+
+                float coneCov = Blobs(u, v, 6, 4340, 0.16f, 0.035f, 0.05f, 0.6f, texel * 6f, out _, out float cx, out float cy);
                 if (coneCov > 0f)
                 {
                     float scales = 0.75f + 0.25f * MathF.Sin(cx * 14f) * MathF.Sin(cy * 9f);
@@ -361,14 +389,12 @@ namespace Afterfall.Presentation.Art
                     h = Lerp(h, 0.75f, coneCov);
                 }
 
-                // Shadowed gaps between litter pieces.
-                float crev = Lerp(0.8f, 1f, SmoothStep(0.12f, 0.32f, h));
                 Put(c, i, col);
                 c.H[i] = h;
-                c.Crevice[i] = crev;
+                c.Crevice[i] = Lerp(0.78f, 1f, SmoothStep(0.1f, 0.34f, h));
                 c.Smooth[i] = smooth;
             });
-            return FinishTerrain(c, 0.85f, 2f, 2, 0.65f);
+            return FinishTerrain(c, 0.8f, 2.2f, 3, 0.75f);
         }
 
         // ---------------------------------------------------------------- dirt, gravel, shore

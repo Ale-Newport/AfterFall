@@ -18,6 +18,7 @@ internal static class WoodsPreview
         if (Wanted("bark")) Bark(outDir, bark);
         if (Wanted("trees")) Trees(outDir, leaves, bark);
         if (Wanted("forest")) Forest(outDir, leaves, bark);
+        if (Wanted("floor")) Floor(outDir, leaves, bark);
         if (Wanted("shrubs")) Shrubs(outDir, leaves, bark);
         if (Wanted("crops")) Crops(outDir, leaves, bark);
         if (Wanted("standins")) StandIns(outDir, leaves, bark);
@@ -97,6 +98,23 @@ internal static class WoodsPreview
                 }
             Png.Write(Path.Combine(outDir, $"standins_{level}.png"), w, h, image);
         }
+    }
+
+    // The floor of a wood as somebody who walks in it sees it, bare of plants: litter, moss and a clearing.
+    private static GroundPicture ForestGround() => new GroundPicture(new[] { TerrainSurfaces.ForestFloor, TerrainSurfaces.Meadow, TerrainSurfaces.Dirt }, (x, z) =>
+    {
+        float n1 = TextureSynth.Fbm(x / 160f + 0.31f, z / 160f, 4, 2, 71), n2 = TextureSynth.Fbm(x / 64f, z / 64f, 4, 2, 72), n3 = TextureSynth.Fbm(x / 26f, z / 26f, 4, 3, 73);
+        float grass = TextureSynth.SmoothStep(0.08f, 0.42f, n1 * 0.5f + n2 * 0.7f + n3 * 0.35f) * 0.62f, soil = TextureSynth.SmoothStep(0.1f, 0.5f, n3 * 0.3f - n1 * 0.7f - n2 * 0.5f) * 0.42f;
+        return new[] { (TerrainSurfaces.ForestFloor, (1f - grass) * (1f - soil)), (TerrainSurfaces.Meadow, grass * (1f - soil)), (TerrainSurfaces.Dirt, soil) };
+    });
+
+    private static void Floor(string outDir, byte[][] leaves, BarkSheet bark)
+    {
+        var picture = new WoodsPicture(1600, 900, leaves, bark) { Ground = ForestGround() };
+        picture.Add(TreeForge.Grow(TreeKind.Pine, 0, 0), new Vector3(-2.2f, 0f, 4.5f), 0f, 1f);
+        picture.Add(TreeForge.Grow(TreeKind.Birch, 0, 0), new Vector3(3f, 0f, 7f), 0f, 1f);
+        Png.Write(Path.Combine(outDir, "floor.png"), 1600, 900, picture.Render(new Vector3(0f, 1.7f, -4f), new Vector3(0f, 0.2f, 2f), 58f));
+        Png.Write(Path.Combine(outDir, "floor_near.png"), 1600, 900, picture.Render(new Vector3(0f, 1.6f, -4f), new Vector3(0f, 0f, -2.6f), 58f));
     }
 
     private static void Shrubs(string outDir, byte[][] leaves, BarkSheet bark)
