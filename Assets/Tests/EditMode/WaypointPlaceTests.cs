@@ -29,6 +29,13 @@ namespace Afterfall.Tests
                         if (from < WaypointPlace.LeftFoot && p.X < w * 0.5f) Assert.GreaterOrEqual(foot, Vitals, at);
                         Assert.GreaterOrEqual(foot, WaypointPlace.MiddleFoot, at);
                         Assert.GreaterOrEqual(p.Y, 40f, at);
+                        // At the top the warnings, the clock and the messages stand at its sides, if there is room between them.
+                        if (!p.OnScreen && p.Y < h * 0.2f && p.X > w * 0.2f && p.X < w * 0.8f)
+                        {
+                            float side = Math.Min(WaypointPlace.TopSide, (w - name) * 0.5f) - 0.1f;
+                            Assert.GreaterOrEqual(p.Name, side, at);
+                            Assert.LessOrEqual(p.Name + name, w - side, at);
+                        }
                         if (p.OnScreen)
                         {
                             Assert.AreEqual(x, p.X, 0.01f, at);

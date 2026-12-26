@@ -13,7 +13,10 @@ namespace Afterfall.Services
         public const float Margin = 46f, Under = 40f;
 
         /// <summary>The upper corners: warnings at the left, the clock and the messages at the right.</summary>
-        public const float TopBand = 220f, TopCorner = 560f;
+        public const float TopBand = 220f, TopCorner = 560f, TopSide = 480f;
+
+        /// <summary>An arrow at the top stands under the line that says what the keys do now.</summary>
+        public const float TopEdge = 58f;
 
         /// <summary>The quick slots, the keys and the line about the vehicle stand in the middle of the foot.</summary>
         public const float MiddleFoot = 172f;
@@ -39,11 +42,11 @@ namespace Afterfall.Services
         /// <param name="left">How high the readouts in the lower left corner reach now, from the foot of the screen; <paramref name="right"/> those at the right.</param>
         public WaypointPlace(float width, float height, float x, float y, bool behind, float name, float left, float right)
         {
-            float half = Math.Max(Half, name * 0.5f);
+            float half = Math.Max(Half, name * 0.5f), edge = Edge;
             // Its name is moved in from the edge, so it reaches further on the other side.
-            float from = Math.Min(x - Half, Held(x - half, width, name)), to = Math.Max(x + Half, Held(x - half, width, name) + name);
+            float from = Math.Min(x - Half, Held(x - half, width, name, Edge)), to = Math.Max(x + Half, Held(x - half, width, name, Edge) + name);
             float foot = Math.Max(MiddleFoot, Math.Max(from < LeftFoot ? left : 0f, to > width - RightFoot ? right : 0f));
-            OnScreen = !behind && x >= Margin && x <= width - Margin && y >= Margin && y + Under + Gap <= height - foot;
+            OnScreen = !behind && x >= Margin && x <= width - Margin && y >= TopEdge && y + Under + Gap <= height - foot;
             Angle = 0f;
             if (!OnScreen)
             {
@@ -53,12 +56,13 @@ namespace Afterfall.Services
                 if (dx * dx + dy * dy < 1f) dy = 1f;
                 Angle = (float)(Math.Atan2(dx, -dy) * 180.0 / Math.PI);
                 float aside = Math.Abs(dx) < 0.001f ? float.MaxValue : (width * 0.5f - Margin) / Math.Abs(dx);
-                float up = dy < -0.001f ? (height * 0.5f - Margin) / -dy : float.MaxValue;
+                float up = dy < -0.001f ? (height * 0.5f - TopEdge) / -dy : float.MaxValue;
                 if (up < aside)
                 {
                     float corner = Math.Min(TopCorner, width * 0.45f);
                     x = Math.Min(Math.Max(width * 0.5f + dx * up, corner), width - corner);
-                    y = Margin;
+                    y = TopEdge;
+                    edge = Math.Max(Edge, Math.Min(TopSide, (width - name) * 0.5f));
                 }
                 else
                 {
@@ -71,9 +75,9 @@ namespace Afterfall.Services
             }
             X = x;
             Y = y;
-            Name = Held(x - name * 0.5f, width, name);
+            Name = Held(x - name * 0.5f, width, name, edge);
         }
 
-        private static float Held(float at, float width, float name) => Math.Max(Edge, Math.Min(at, width - Edge - name));
+        private static float Held(float at, float width, float name, float edge) => Math.Max(edge, Math.Min(at, width - edge - name));
     }
 }
