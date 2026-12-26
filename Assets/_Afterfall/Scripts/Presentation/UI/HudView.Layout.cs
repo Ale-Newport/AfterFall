@@ -15,8 +15,12 @@ namespace Afterfall.Presentation.UI
         /// <summary>True while the vitals stand in one row under a window (the scripted tour).</summary>
         public bool VitalsInRow => _row;
 
-        /// <summary>Where the row of slots ends, for the messages beside it; 0 while it is not on the screen.</summary>
-        internal float HotbarEnd => _row || _hotbarRow.resolvedStyle.display == DisplayStyle.None || _hotbarRow.style.visibility == Visibility.Hidden ? 0f : _hotbar[_hotbar.Length - 1].worldBound.xMax;
+        /// <summary>
+        /// Where the row of slots ends, for the messages beside it; 0 while there is none or <paramref name="window"/> lies over it.
+        /// Not whether it is hidden now: that is still so from before the window changed its size.
+        /// </summary>
+        internal float HotbarEnd(Rect window) =>
+            _hotbarRow.resolvedStyle.display == DisplayStyle.None || _hotbarRow.worldBound.Overlaps(window) ? 0f : _hotbar[_hotbar.Length - 1].worldBound.xMax;
 
         /// <summary>The panel of the vitals in the corner; what stands above it ends there.</summary>
         internal Rect Vitals => _vitals.worldBound;

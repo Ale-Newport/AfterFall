@@ -48,7 +48,7 @@ namespace Afterfall.Services
         /// <param name="left">Left edge of the window; <paramref name="wide"/> its width, <paramref name="screen"/> that of the screen.</param>
         /// <param name="pad">The gamepad is in use.</param>
         /// <param name="corner">Whether the window covers the corner the vitals stand in without one.</param>
-        /// <param name="taken">How far from the left something else stands there (the hotbar under a low window); 0 for nothing.</param>
+        /// <param name="taken">How far from the left something else stands there (the hotbar under a low window, which gives way to the vitals in the row); 0 for nothing.</param>
         /// <param name="map">How far in from the right the minimap reaches where the window leaves it free; 0 where it does not.</param>
         public WindowFoot(float strip, float left, float wide, float screen, bool pad, bool corner, float taken, float map = 0f)
         {
@@ -69,7 +69,7 @@ namespace Afterfall.Services
                 return;
             }
             // Right of the vitals; under a narrow window on to the edge of the screen.
-            float from = Math.Max(left + (Vitals ? VitalsWidth + Gap : 0f), taken > 0f ? taken + 14f : 0f), edge = screen - 12f;
+            float from = Math.Max(left + (Vitals ? VitalsWidth + Gap : 0f), taken > 0f && !Vitals ? taken + 14f : 0f), edge = screen - 12f;
             if (Map && right > screen - map - 12f)
             {
                 Map = screen - map - 12f - from >= BesideMap;

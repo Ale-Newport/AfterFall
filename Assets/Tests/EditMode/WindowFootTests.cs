@@ -110,6 +110,10 @@ namespace Afterfall.Tests
             var foot = new WindowFoot(120f, 300f, 1200f, 1920f, false, false, 1200f);
             Assert.IsFalse(foot.Vitals, "they stand in their corner");
             Assert.GreaterOrEqual(1920f - foot.Right - foot.Width, 1200f);
+            // Where the vitals stand in the row there is no hotbar.
+            var row = new WindowFoot(120f, 100f, 1720f, 1920f, false, true, 1200f);
+            Assert.IsTrue(row.Vitals);
+            Assert.AreEqual(new WindowFoot(120f, 100f, 1720f, 1920f, false, true, 0f).Width, row.Width);
         }
     }
 }
