@@ -163,6 +163,19 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void ABellTollsForAMinute_AndOnlyItsFirstStrokeIsNew()
+        {
+            GameSession g = InTown(where: Gullhaven);
+            List<CityEventHeard> heard = Listen(g);
+            Make(g, CityEventKind.Bell);
+            TestSupport.Run(g, 70, .25f);
+            List<CityEventHeard> strokes = heard.Where(h => h.Kind == CityEventKind.Bell).ToList();
+            Assert.Greater(strokes.Count, 15);
+            Assert.IsTrue(strokes[0].First);
+            Assert.AreEqual(1, strokes.Count(h => h.First), "it is told once and not at every stroke");
+        }
+
+        [Test]
         public void TheHelicopterComesCirclesAndGoes()
         {
             GameSession g = InTown();

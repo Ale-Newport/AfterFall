@@ -23,7 +23,7 @@ namespace Afterfall.Presentation
             if (Audio == null || Player == null) return;
             Vector3 at = e.At.ToUnity();
             if (e.Kind == CityEventKind.Transformer) CityEvents.Blast(at);
-            Audio.CityEventAt(e.Kind, at);
+            Audio.CityEventAt(e.Kind, at, e.First);
         }
 
         partial void UpdateCityEvents()

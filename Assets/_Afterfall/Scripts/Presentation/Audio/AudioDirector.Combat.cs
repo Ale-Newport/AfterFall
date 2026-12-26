@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Afterfall.Domain.AI;
+using Afterfall.Domain.Audio;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using UnityEngine;
@@ -109,7 +110,7 @@ namespace Afterfall.Presentation
             PlayFar(d < 70f ? "explosion" : "explosion_far", at, 1f);
             Disturb();
             if (_mix.Blast(d)) Play2D("tinnitus", 0.7f);
-            if (d < 250f) SetCaption(d < 25f ? $"[Explosion {Direction(at)}]" : $"[Explosion in the distance, {Direction(at)}]", 3f);
+            if (d < 250f) SetCaption(d < 25f ? $"[Explosion {Direction(at)}]" : $"[Explosion in the distance, {Direction(at)}]", CaptionLine.At(d, 25f));
         }
 
         /// <summary>What it sounds like to strike or shoot <paramref name="hit"/>: metal, wood, stone or something soft.</summary>

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Audio;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
@@ -25,10 +26,10 @@ namespace Afterfall.Presentation
         private readonly List<System.IDisposable> _subs = new List<System.IDisposable>();
         private Dictionary<EntityId, StructureView> _structures;
         private float _loopScan;
-        private float _captionRank;
+        private readonly CaptionLine _line = new CaptionLine();
 
-        public string Caption { get; private set; } = "";
-        public float CaptionUntil { get; private set; }
+        public string Caption => _line.Text;
+        public float CaptionUntil => _line.Until;
 
         public void Initialize(GameController gc)
         {
@@ -51,7 +52,11 @@ namespace Afterfall.Presentation
                 float d = Vector3.Distance(_ear, e.Position.ToUnity());
                 _thunder.Add((Time.time + d / SpeedOfSound, d < 60f, Mathf.Clamp(1.2f - d / 250f, 0.25f, 1f)));
             }));
-            _subs.Add(bus.Subscribe<ZombieKilled>(e => PlayAt("zombie_death", e.Position.ToUnity() + Vector3.up * 1.2f, 0.9f)));
+            _subs.Add(bus.Subscribe<ZombieKilled>(e =>
+            {
+                bool crawled = _gc.Session.World.Zombies.TryGetValue(e.ZombieId, out ZombieState z) && _gc.Session.Content.Archetype(z.Archetype).Crawls;
+                PlayAt("zombie_death", e.Position.ToUnity() + Vector3.up * (crawled ? InfectedVoiceRules.MouthHeight(true) : 1.2f), 0.9f);
+            }));
             _subs.Add(bus.Subscribe<BuildingCompleted>(e =>
             {
                 if (_gc.Session.World.Structures.TryGetValue(e.StructureId, out Structure s)) PlayAt("complete", s.Position.ToUnity(), 0.8f);
@@ -59,7 +64,7 @@ namespace Afterfall.Presentation
             _subs.Add(bus.Subscribe<ThreatWarningIssued>(e =>
             {
                 Play2D("warning", 0.8f);
-                SetCaption("[Ominous rumble — " + e.Message + "]");
+                SetCaption("[Ominous rumble — " + e.Message + "]", CaptionRank.Threat);
             }));
             _subs.Add(bus.Subscribe<Notification>(n =>
             {
@@ -69,9 +74,11 @@ namespace Afterfall.Presentation
             _subs.Add(bus.Subscribe<BuildingRemoved>(e =>
             {
                 if (!e.Reason.StartsWith("destroyed")) return;
-                // Its view stands until the next look at the world.
-                if (_structures.TryGetValue(e.StructureId, out StructureView broken) && broken != null) PlayAt("wood_break", broken.transform.position + Vector3.up, 1f);
-                SetCaption("[Something breaks with a loud crack]");
+                // Its view stands until the next look at the world; what has none is too far away to be heard.
+                if (!_structures.TryGetValue(e.StructureId, out StructureView broken) || broken == null) return;
+                Vector3 at = broken.transform.position + Vector3.up;
+                PlayAt("wood_break", at, 1f);
+                SetCaption($"[Something breaks with a loud crack {Direction(at)}]", RankAt(at));
             }));
             _subs.Add(bus.Subscribe<DeviceWentOff>(OnDevice));
             _subs.Add(bus.Subscribe<ColonistDown>(e =>
@@ -80,7 +87,7 @@ namespace Afterfall.Presentation
                 Vector3 at = c.Position.ToUnity() + Vector3.up;
                 // The voice goes with the figure.
                 PlayAt(ColonistView.SurvivorPalette(c.SeedKey, (int)(c.Id.Value % 3)).Female ? "player_hurt_f" : "player_hurt", at, 1f, 0.12f);
-                SetCaption($"[{e.Name} cries out {Direction(at)}]", 2.5f);
+                SetCaption($"[{e.Name} cries out {Direction(at)}]", CaptionRank.Threat);
             }));
         }
 
@@ -158,15 +165,15 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
-        /// Writes a line for a sound. A more important one (<paramref name="rank"/>) is not pushed away by a lesser while it stands.
+        /// Writes a line for a sound; <paramref name="rank"/> is what it means for the survivor. What sounds again and again gets a
+        /// name of its own (<paramref name="goesOn"/>), so that it does not keep the line from what is new (<see cref="CaptionLine"/>).
+        /// False when something that matters more stands there: who has it to say again tries later.
         /// </summary>
-        public void SetCaption(string text, float rank = 1f)
-        {
-            if (!_gc.Settings.Captions || (rank < _captionRank && Time.unscaledTime < CaptionUntil)) return;
-            Caption = text;
-            _captionRank = rank;
-            CaptionUntil = Time.unscaledTime + 3f;
-        }
+        public bool SetCaption(string text, CaptionRank rank = CaptionRank.News, string goesOn = null) =>
+            !_gc.Settings.Captions || _line.Offer(text, rank, goesOn, Time.unscaledTime);
+
+        /// <summary>The rank of something that breaks, bursts or goes off at a place: a danger beside the survivor, news further away.</summary>
+        internal CaptionRank RankAt(Vector3 at, float beside = CaptionLine.BesideMetres) => CaptionLine.At(Vector3.Distance(at, _gc.Player.transform.position), beside);
 
         /// <summary>What everything heard costs the main thread in a frame now, smoothed (ms).</summary>
         public float FrameMs { get; private set; }
@@ -190,7 +197,8 @@ namespace Afterfall.Presentation
             {
                 if (Time.time < _thunder[i].At) continue;
                 Begin(_thunder[i].Near ? "thunder_crack" : "thunder", _ear, _thunder[i].Volume, Random.Range(0.94f, 1.06f), true);
-                SetCaption(_thunder[i].Near ? "[Lightning strikes close by — a deafening crack]" : "[Thunder rolls]");
+                if (_thunder[i].Near) SetCaption("[Lightning strikes close by — a deafening crack]");
+                else SetCaption("[Thunder rolls]", CaptionRank.Background, "thunder");
                 _thunder.RemoveAt(i);
             }
             _loopScan -= dt;
@@ -235,7 +243,7 @@ namespace Afterfall.Presentation
                 {
                     v = Hold(clip, kv.Value.transform, Vector3.up * 0.6f, volume);
                     _loops[kv.Key] = v;
-                    if (clip == "loop_generator" && v != null && v.Near > 0.1f) SetCaption("[Generator running]");
+                    if (clip == "loop_generator" && v != null && v.Near > 0.1f) SetCaption("[Generator running]", CaptionRank.Background);
                     else if (clip == "loop_alarm_clock") SetCaption($"[An alarm clock rings {Direction(kv.Value.transform.position)}]");
                 }
                 Change(v, clip);
@@ -252,18 +260,21 @@ namespace Afterfall.Presentation
             }
         }
 
-        /// <summary>One of the infected strikes out: at somebody with a cry, at a door with its fists.</summary>
-        public void InfectedStrikes(Afterfall.Domain.AI.ZombieState z, Vector3 position)
+        /// <summary>One of the infected strikes out: at a door or a window with its fists, at somebody with a cry.</summary>
+        public void InfectedStrikes(ZombieState z, in ZombieDecision d, Vector3 position)
         {
-            if (z.BreachTarget.IsValid && _gc.Session.World.Structures.TryGetValue(z.BreachTarget, out Structure door))
+            if (d.Breaks)
             {
-                Vector3 at = door.Position.ToUnity() + Vector3.up * 1.1f;
-                PlayLater("door_bang", at, 1f, Mathf.Max(0.15f, z.WindUp));
-                SetCaption($"[Pounding on a door — {Direction(at)}, {InfectedVoiceRules.Distance(Vector3.Distance(at, _gc.Player.transform.position))}]", 2f);
+                bool window = z.AtWindow.Length > 0;
+                Vector3 at = d.FacePosition.ToUnity() + (window ? Vector3.zero : Vector3.up * 1.1f);
+                // A window sounds of what the blow meets there, planks or glass (GameController.OnWindowChanged).
+                if (!window) PlayLater("door_bang", at, 1f, 0.15f);
+                SetCaption($"[Pounding on a {(window ? "window" : "door")} — {Direction(at)}, {InfectedVoiceRules.Distance(Vector3.Distance(at, _gc.Player.transform.position))}]", CaptionRank.Threat, "breach");
                 return;
             }
-            PlayAt("zombie_attack", position + Vector3.up * 1.5f, 0.9f);
-            SetCaption($"[Infected lunges {Direction(position)}]", 3f);
+            PlayAt("zombie_attack", position + Vector3.up * InfectedVoiceRules.MouthHeight(_gc.Session.Zombies.LiesLow(z)), 0.9f);
+            if (!InfectedVoiceRules.StrikesAnother(z)) SetCaption($"[Infected lunges {Direction(position)}]", CaptionRank.Danger, "lunge");
+            else if (Metres(position) < InfectedVoiceRules.Reach) SetCaption($"[An infected attacks somebody {Direction(position)}]", CaptionRank.News, "others");
         }
 
         /// <summary>Where a sound comes from as the survivor would say it, facing where the player looks.</summary>

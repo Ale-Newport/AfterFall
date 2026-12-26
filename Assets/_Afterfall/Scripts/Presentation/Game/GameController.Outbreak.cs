@@ -129,8 +129,8 @@ namespace Afterfall.Presentation
             if (distance > 160f) return;
             Audio.PlayAt(s.Clip, at, 1f, .1f);
             if (s.Clip == StreetSound.Scream) Audio.SetCaption($"[Someone screams {Audio.Direction(at)}]");
-            else if (s.Clip == StreetSound.Crowd) Audio.SetCaption("[People shouting and running]");
-            else if (s.Clip == StreetSound.Horn && distance < 60f) Audio.SetCaption("[A car horn]");
+            else if (s.Clip == StreetSound.Crowd) Audio.SetCaption("[People shouting and running]", goesOn: "crowd");
+            else if (s.Clip == StreetSound.Horn && distance < 60f) Audio.SetCaption("[A car horn]", goesOn: "horns");
         }
     }
 }

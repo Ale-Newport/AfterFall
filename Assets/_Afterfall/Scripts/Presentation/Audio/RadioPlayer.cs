@@ -220,10 +220,14 @@ namespace Afterfall.Presentation
         private void Caption(string clip)
         {
             if (Playing != Set.Parked || _announced == clip || Item.Content == RadioContent.Attention) return;
+            if (Time.time >= _said)
+            {
+                string says = Item.Content == RadioContent.Song ? "plays music" : "talks";
+                // Nothing of it is lost if the line is taken: a radio goes on.
+                if (!_audio.SetCaption($"[A car radio {says} {_audio.Direction(_voice.Position)}]", CaptionRank.Background, "radio")) return;
+                _said = Time.time + 12f;
+            }
             _announced = clip;
-            if (Time.time < _said) return;
-            _said = Time.time + 12f;
-            _audio.SetCaption(Item.Content == RadioContent.Song ? $"[A car radio plays music {_audio.Direction(_voice.Position)}]" : $"[A car radio talks {_audio.Direction(_voice.Position)}]", 0.4f);
         }
 
         private void Quiet()
