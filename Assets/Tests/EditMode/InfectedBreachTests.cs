@@ -334,6 +334,8 @@ namespace Afterfall.Tests
         [TestCase("wanderer", ZombieMode.Investigate)]
         [TestCase("wanderer", ZombieMode.Chase)]
         [TestCase("runner", ZombieMode.Investigate)]
+        [TestCase("bloated", ZombieMode.Investigate)]
+        [TestCase("crawler", ZombieMode.Investigate)]
         public void TheWayUp_LeadsAwayFromTheDoorFirst_AndIsWalkedToTheEnd(string archetype, ZombieMode mode)
         {
             GameSession s = Quiet(5166);
