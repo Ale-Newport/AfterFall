@@ -70,9 +70,6 @@ namespace Afterfall.Presentation
             public Footwear Footwear;
             public bool Female, Beard, Backpack, Satchel, Bandana;
 
-            /// <summary>Only the straps of a bag whose own model hangs on the back (see <see cref="WearPack"/>).</summary>
-            public PackStraps Straps;
-
             /// <summary>Picks per-variant details such as how the infected's clothes are torn.</summary>
             public int Variant;
 
@@ -241,10 +238,10 @@ namespace Afterfall.Presentation
             {
                 var gear = new GameObject("Gear").transform;
                 gear.SetParent(_chest, false);
-                Dress(gear, MeshFactory.CharacterGear(p), "Chest");
                 gear.SetParent(body.Chest, true);
                 _gear = gear;
-                _gearLook = p;
+                _torso = TorsoShape.Of(name, gear, body.Chest, skinRenderers);
+                if (p.Satchel) Dress(gear, MeshFactory.WornStraps(_torso, PackStraps.Across, p.Accent, true), "Chest");
             }
             if (shambling)
             {

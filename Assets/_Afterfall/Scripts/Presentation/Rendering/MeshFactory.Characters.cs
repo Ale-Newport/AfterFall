@@ -85,16 +85,6 @@ namespace Afterfall.Presentation
             return m;
         }
 
-        /// <summary>Only the gear a palette carries on its chest (backpack, satchel), for the skinned models.</summary>
-        public static CharacterModel CharacterGear(HumanoidRig.Palette p)
-        {
-            string key = string.Join(":", "gear", Hex(p.Accent), Hex(p.Shirt), p.Female, p.Backpack, p.Satchel, p.Variant, p.Straps);
-            if (CharacterCache.TryGetValue(key, out CharacterModel m) && m.Alive) return m;
-            m = new CharacterSculptor(p, false, true).Build(key);
-            CharacterCache[key] = m;
-            return m;
-        }
-
         /// <summary>Model of a tool, weapon or carried item in the fist: grip at the origin, handle along +X, edge towards −Y.</summary>
         public static List<KeyValuePair<CharacterSurface, Mesh>> HeldItem(ItemDefinition item)
         {
@@ -387,10 +377,10 @@ namespace Afterfall.Presentation
         /// <summary>
         /// A smooth tube along a path with an elliptical section: <paramref name="rx"/> along the side axis
         /// (tangent × up), <paramref name="ry"/> along <paramref name="up"/>, which is carried along the path
-        /// by parallel transport. Flat straps are wide tubes with a tiny thickness.
+        /// by parallel transport or given for every point (<paramref name="ups"/>). Flat straps are wide tubes with a tiny thickness.
         /// </summary>
         public static void Tube(MeshBuilder b, IList<Vector3> path, IList<float> rx, IList<float> ry, Vector3 up, int sides, Func<Vector3, Color> paint,
-            bool caps = true, bool closed = false)
+            bool caps = true, bool closed = false, IList<Vector3> ups = null)
         {
             int n = path.Count;
             if (n < 2) return;
@@ -400,6 +390,7 @@ namespace Afterfall.Presentation
             for (int i = 0; i < n; i++)
             {
                 Vector3 t = Tangent(path, i, closed);
+                if (ups != null) u = ups[i];
                 u -= t * Vector3.Dot(u, t);
                 if (u.sqrMagnitude < 1e-8f) u = Vector3.Cross(t, Mathf.Abs(t.y) < 0.9f ? Vector3.up : Vector3.right);
                 u = Norm(u, Vector3.up);
@@ -712,11 +703,8 @@ namespace Afterfall.Presentation
         private Ring[] _torso, _pelvis;
         private float _hem;
 
-        private readonly bool _gearOnly;
-
-        public CharacterSculptor(HumanoidRig.Palette p, bool infected, bool gearOnly = false)
+        public CharacterSculptor(HumanoidRig.Palette p, bool infected)
         {
-            _gearOnly = gearOnly;
             _p = p;
             _inf = infected;
             _seed = 7919 * (p.Variant + 3) + (infected ? 104729 : 0) + (int)p.Outfit * 131 + (int)p.HairStyle * 17;
@@ -782,13 +770,9 @@ namespace Afterfall.Presentation
                 Forearm(sx);
             }
             Head();
-            // Gear only (for the skinned models): the body was sculpted only to size the straps.
-            if (_gearOnly) _bones.Clear();
             if (_p.Backpack) Backpack();
             if (_p.Satchel) Satchel();
-            if (_p.Straps == HumanoidRig.PackStraps.Shoulders) ShoulderStraps();
-            else if (_p.Straps == HumanoidRig.PackStraps.Across) AcrossStrap();
-            if (_p.Bandana && !_gearOnly) Bandana();
+            if (_p.Bandana) Bandana();
 
             var model = new CharacterModel();
             foreach (var bone in _bones)

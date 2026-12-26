@@ -14,8 +14,10 @@ namespace Afterfall.Presentation.Art.Items
         private static void RegisterBags()
         {
             const string g = "bags";
-            Add(g, "backpack", ItemPose.Upright, BagBackpack);
-            Add(g, "duffel", ItemPose.Upright, BagDuffel);
+            Add(g, "backpack", ItemPose.Upright, (m, a) => BagBackpack(m, a));
+            Add(g, "backpack_worn", ItemPose.Upright, (m, a) => BagBackpack(m, a, true));
+            Add(g, "duffel", ItemPose.Upright, (m, a) => BagDuffel(m, a));
+            Add(g, "duffel_worn", ItemPose.Upright, (m, a) => BagDuffel(m, a, true));
             Add(g, "satchel", ItemPose.Upright, BagSatchel);
             Add(g, "handbag", ItemPose.Upright, BagHandbag);
             Add(g, "tote", ItemPose.Upright, BagTote);
@@ -79,8 +81,9 @@ namespace Afterfall.Presentation.Art.Items
         /// <summary>
         /// A hiking backpack: main bag, front pocket, zips, grab handle, padded shoulder straps and side compression
         /// straps: P size, frame (flag: an external aluminium frame), pattern. Colours: cloth, straps and base, zips and buckles.
+        /// On the back (<paramref name="worn"/>, the shape "backpack_worn") the shoulder straps are left to the wearer.
         /// </summary>
-        private static void BagBackpack(ItemMesh m, ShapeArgs a)
+        private static void BagBackpack(ItemMesh m, ShapeArgs a, bool worn = false)
         {
             Rgba body = a.C(0, "#4A5A3C"), strap = a.C(1, "#2B2B2B"), zip = a.C(2, "#1E1E1E");
             int pattern = WearPatternOf(a);
@@ -115,7 +118,7 @@ namespace Afterfall.Presentation.Art.Items
             WearRibbon(m, Xf.Identity, BagArch(0.035f, y0 + h - 0.005f, -0.03f, 0.035f, 6), P3.Forward, 0.02f, 0.006f, strap);
             foreach (float side in new[] { -1f, 1f })
             {
-                WearRibbon(m, Xf.Identity, new[]
+                if (!worn) WearRibbon(m, Xf.Identity, new[]
                 {
                     new P3(side * 0.06f, y0 + h - 0.05f, -d * 0.5f + 0.01f), new P3(side * 0.08f, y0 + h - 0.1f, -d * 0.5f - 0.04f), new P3(side * 0.1f, y0 + 0.25f, -d * 0.5f - 0.055f),
                     new P3(side * 0.12f, y0 + 0.1f, -d * 0.5f - 0.03f), new P3(side * 0.13f, y0 + 0.04f, -d * 0.5f + 0.01f)
@@ -131,7 +134,7 @@ namespace Afterfall.Presentation.Art.Items
             if (frame)
             {
                 m.Surface = ItemSurface.Metal;
-                float z = -d * 0.5f - 0.075f;
+                float z = -d * 0.5f - (worn ? 0.02f : 0.075f);
                 foreach (float side in new[] { -1f, 1f })
                     Prim.Tube(m, Xf.Identity, new[] { new P3(side * 0.16f, 0f, z + 0.03f), new P3(side * 0.16f, 0.05f, z), new P3(side * 0.16f, 0.6f, z), new P3(side * 0.14f, 0.66f, z + 0.02f) },
                         new[] { 0.009f }, 8, Steel);
@@ -144,9 +147,10 @@ namespace Afterfall.Presentation.Art.Items
 
         /// <summary>
         /// A duffel bag lying on its side: zip along the top, two carry handles and a shoulder strap: P size, l (length,
-        /// 0.56; 0.3..1), pattern. Colours: cloth, ends and handles, zip.
+        /// 0.56; 0.3..1), pattern. Colours: cloth, ends and handles, zip. On the back (<paramref name="worn"/>, the shape
+        /// "duffel_worn") the shoulder strap is left to the wearer.
         /// </summary>
-        private static void BagDuffel(ItemMesh m, ShapeArgs a)
+        private static void BagDuffel(ItemMesh m, ShapeArgs a, bool worn = false)
         {
             Rgba body = a.C(0, "#2F3B4A"), trim = a.C(1, "#1E242C"), zip = a.C(2, "#B9BDC2");
             int pattern = WearPatternOf(a);
@@ -181,7 +185,7 @@ namespace Afterfall.Presentation.Art.Items
                 Prim.Torus(m, Xf.Move(side * (l * 0.5f - 0.01f), r * 1.55f, 0f) * Xf.RotZ(90f), 0.016f, 0.0035f, 10, 5, zip);
             }
             m.Surface = ItemSurface.Fabric;
-            WearRibbon(m, Xf.Identity, new[]
+            if (!worn) WearRibbon(m, Xf.Identity, new[]
             {
                 new P3(-l * 0.5f, r * 1.55f, 0.02f), new P3(-l * 0.42f, r * 2f + 0.1f, 0.03f), new P3(0f, r * 2f + 0.17f, 0.03f), new P3(l * 0.42f, r * 2f + 0.1f, 0.03f),
                 new P3(l * 0.5f, r * 1.55f, 0.02f)
