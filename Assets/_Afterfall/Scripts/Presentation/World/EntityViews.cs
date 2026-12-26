@@ -152,6 +152,8 @@ namespace Afterfall.Presentation
             LateUpdate();
         }
 
+        public bool Shines => _beacon != null && _beacon.activeSelf;
+
         private void LateUpdate()
         {
             if (_beacon != null && _beacon.activeSelf == _gc.IsDead) _beacon.SetActive(!_gc.IsDead);
