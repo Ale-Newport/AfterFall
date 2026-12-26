@@ -433,7 +433,8 @@
 .hud-hand > .hud-equipped { margin-top: 0; margin-left: 6px; }
 .hud-craft { position: absolute; right: 18px; bottom: 308px; width: 280px; }
 .hud-placement { position: absolute; left: 50%; bottom: 100px; width: 520px; margin-left: -260px; }
-.hud-warning { position: absolute; left: 18px; top: 14px; width: 420px; }
+/* What kills is read at a glance, against a bright sky too. */
+.hud-warning { position: absolute; left: 14px; top: 10px; max-width: 460px; padding: 4px 10px; border-radius: 6px; background-color: rgba(0, 0, 0, 0.6); }
 /* Above the hotbar, the sound captions and two lines about the vehicle: with a large interface scale all of them come this far to the left. */
 .hud-conditions { position: absolute; left: 326px; bottom: 182px; height: 252px; flex-direction: column-reverse; flex-wrap: wrap; align-items: flex-start; }
 .hud-condition-row { height: 42px; align-items: center; margin-right: 6px; }
