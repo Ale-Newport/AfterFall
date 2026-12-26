@@ -8,7 +8,7 @@ namespace Afterfall.Presentation.Art
     /// The sprays of leaves and needles that all crowns are built from, twelve on one sheet: two with plain oval
     /// leaves and two with lobed ones, and those of the forest (LeafAtlas.Forest.cs). Red is the tone of a spot, green
     /// and blue its slope, alpha its cover, whose smaller mip levels keep as much of it as the first, so that crowns do
-    /// not thin out with distance. Plain C# (no UnityEngine), like the other surfaces.
+    /// not thin out with distance, and as much of the difference between their leaves. Plain C# (no UnityEngine), like the other surfaces.
     /// </summary>
     public static partial class LeafAtlas
     {
@@ -41,7 +41,12 @@ namespace Afterfall.Presentation.Art
             });
             float[][] level = { sheet.Tone, sheet.Nx, sheet.Ny, sheet.Cover };
             var full = new float[Sprays];
-            for (int n = 0; n < Sprays; n++) full[n] = Share(level[3], Size, n, 1f);
+            var spread = new float[Sprays];
+            for (int n = 0; n < Sprays; n++)
+            {
+                full[n] = Share(level[3], Size, n, 1f);
+                Tones(level, Size, n, out _, out spread[n]);
+            }
             var bytes = new byte[Levels][];
             for (int k = 0, side = Size, high = High; k < Levels; k++, side /= 2, high /= 2)
             {
@@ -61,13 +66,20 @@ namespace Afterfall.Presentation.Art
                         }
                     }
                     int cell = side / Across, x0 = n % Across * cell, y0 = n / Across * cell;
+                    // Averaging takes the difference between light and dark leaves away too, and leaves smears: give it back.
+                    float mean = 0f, gain = 1f;
+                    if (k > 0 && cell > 4)
+                    {
+                        Tones(level, side, n, out mean, out float left);
+                        gain = Math.Clamp(spread[n] * 0.85f / MathF.Max(1e-3f, left), 1f, 2.4f);
+                    }
                     for (int y = y0; y < y0 + cell; y++)
                         for (int x = x0; x < x0 + cell; x++)
                         {
                             int i = y * side + x;
-                            b[i * 4] = Byte(level[0][i]);
-                            b[i * 4 + 1] = Byte(level[1][i] * 0.5f + 0.5f);
-                            b[i * 4 + 2] = Byte(level[2][i] * 0.5f + 0.5f);
+                            b[i * 4] = Byte(mean + (level[0][i] - mean) * gain);
+                            b[i * 4 + 1] = Byte(Math.Clamp(level[1][i] * gain, -0.9f, 0.9f) * 0.5f + 0.5f);
+                            b[i * 4 + 2] = Byte(Math.Clamp(level[2][i] * gain, -0.9f, 0.9f) * 0.5f + 0.5f);
                             b[i * 4 + 3] = Byte(level[3][i] * scale);
                         }
                 }
@@ -89,6 +101,23 @@ namespace Afterfall.Presentation.Art
                 for (int x = x0; x < x0 + cell; x++)
                     if (cover[y * side + x] * scale >= Cutoff) n++;
             return (float)n / (cell * cell);
+        }
+
+        /// <summary>The mean tone of a spray where it covers, and how far its tones lie from it.</summary>
+        private static void Tones(float[][] level, int side, int spray, out float mean, out float spread)
+        {
+            int cell = side / Across, x0 = spray % Across * cell, y0 = spray / Across * cell;
+            double all = 1e-6, sum = 0, squares = 0;
+            for (int y = y0; y < y0 + cell; y++)
+                for (int x = x0; x < x0 + cell; x++)
+                {
+                    float w = level[3][y * side + x], t = level[0][y * side + x];
+                    all += w;
+                    sum += w * t;
+                    squares += w * t * t;
+                }
+            mean = (float)(sum / all);
+            spread = (float)Math.Sqrt(Math.Max(0, squares / all - sum / all * (sum / all)));
         }
 
         // The colour of a cut-away spot must not bleed into the leaves, so tone and slope are weighted by cover.

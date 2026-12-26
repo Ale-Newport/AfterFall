@@ -63,8 +63,6 @@ namespace Afterfall.Presentation.Art
                 for (int i = 0; i < many; i++, bough++)
                 {
                     if (Roll(seed, bough, 13) > f.Fill) continue;
-                    // The least detail makes do with every other bough, broader.
-                    if (level == 2 && (bough & 1) == 1) continue;
                     float a = spin + i * 6.2831853f / many + (Roll(seed, bough, 14) - 0.5f) * 0.55f, at = y + (Roll(seed, bough, 15) - 0.5f) * 0.3f;
                     float reach = f.Reach * MathF.Pow(1f - k, 0.92f) * Mix(0.72f, 1f, Smooth(0f, 0.16f, k)) * Roll(seed, bough, 16, 0.72f, 1.16f) + 0.1f * twig;
                     SpruceBough(t, Axis(at), Flat(a), reach, k, f, seed + bough * 7, level, twig, heart);
@@ -101,6 +99,13 @@ namespace Afterfall.Presentation.Art
                 return Unit(Unit(new Vector3(p.X - c.X, 0f, p.Z - c.Z), way) * 0.75f + Up * 0.5f + n * 0.7f, Up);
             }
             float swing = 0.05f * reach;
+            // Short shoots across the foot of the bough: whoever looks in from outside sees them before the trunk.
+            if (k < 0.95f)
+            {
+                float side = (seed & 1) == 0 ? 1f : -1f, l = (0.34f * reach + 0.34f * twig) * Roll(seed, 7, 0, 0.85f, 1.2f), out1 = MathF.Min(0.4f, 0.16f + 0.1f * reach);
+                Vector3 grow = Unit(aside * side - Up * (0.25f + 0.5f * hang) + way * 0.2f, aside);
+                Card(t.Crown, level == 0 ? LeafAtlas.SpruceTwig : LeafAtlas.SpruceBough, root + way * out1 - grow * (l * 0.45f), grow * l, Unit(Up + aside * (side * 0.3f), Up) * (l * 0.44f), 0f, 0f, 1, Lit, Shade, 0f, 0.02f, phase, side > 0f);
+            }
 
             if (level < 2 && reach > 0.5f)
             {
@@ -112,11 +117,12 @@ namespace Afterfall.Presentation.Art
             if (level > 0)
             {
                 // One painted bough, folded and bent, and below it the twigs that hang from it.
-                float wide = reach * (level == 1 ? 0.5f : 0.66f) + 0.14f;
+                float wide = reach * (level == 1 ? 0.56f : 0.68f) + 0.16f;
                 Vector3 foot = At(0.02f), end = At(1.02f);
                 Card(t.Crown, LeafAtlas.SpruceBough, foot, end - foot, aside * wide, 0.62f, -0.1f * hang, level == 1 ? 2 : 1, Lit, Shade, 0f, swing, phase, Roll(seed, 5) > 0.5f);
-                if (level == 1 || (seed & 1) == 0)
-                    Card(t.Crown, LeafAtlas.SpruceTwig, At(0.28f), At(1f) - At(0.28f) - Up * (reach * 0.3f), Unit(aside * 0.35f + Up, Up) * (reach * 0.3f + 0.1f), 0f, 0f, 1, Lit, Shade, 0.3f * swing, swing, phase, Roll(seed, 6) > 0.5f);
+                // What hangs below it fills the tree seen from the side.
+                if (level == 1 || seed % 3 != 0)
+                    Card(t.Crown, LeafAtlas.SpruceBough, At(0.24f), At(1f) - At(0.24f) - Up * (reach * 0.34f), Unit(aside * 0.35f + Up, Up) * (reach * 0.34f + 0.12f), 0f, 0f, 1, Lit, Shade, 0.3f * swing, swing, phase, Roll(seed, 6) > 0.5f);
                 return;
             }
 
@@ -219,9 +225,8 @@ namespace Afterfall.Presentation.Art
                 Vector3 bow = Vector3.Cross(way, Up) * ((Roll(seed, i, 16) - 0.5f) * 0.5f);
                 Vector3 At(float s) => root + way * (reach * s) + Up * (leader ? 0f : reach * (rise * s * s + 0.06f * MathF.Sin(s * 6f))) + bow * (reach * s * (1f - s) * 1.4f);
                 float thick = MathF.Min(Girth(y) * 0.62f, 0.02f + reach * 0.021f), swing = 0.045f * reach;
-                if (level < 2)
                 {
-                    int rows = level == 0 ? 5 : 3;
+                    int rows = level == 0 ? 5 : level == 1 ? 3 : 2;
                     var path = new Vector3[rows];
                     var width = new float[rows];
                     for (int r = 0; r < rows; r++)
@@ -238,8 +243,8 @@ namespace Afterfall.Presentation.Art
                     float s = leader ? 0.3f + 0.3f * j : Mix(0.42f, 1f, j / (tufts - 1f)), off = Roll(seed, tuft, 21) * 6.283f;
                     float loose = Mix(0.42f, 0.06f, Smooth(0.6f, 1f, s)) * (0.5f + 0.35f * reach);
                     Vector3 on = At(MathF.Min(1f, s)), c = on + (Vector3.Cross(way, Up) * MathF.Cos(off) + Up * (0.35f + 0.5f * MathF.Abs(MathF.Sin(off)))) * loose;
-                    if (level == 0 && loose > 0.1f)
-                        Stem(t.Bark, new[] { At(s - 0.12f), Vector3.Lerp(on, c, 0.5f) - Up * 0.03f, c }, new[] { 0.016f, 0.012f, 0.007f }, 3, PineBark, (r, p, n) => new Vector4(1.2f, 1f, 0.8f, 0.5f), r => new Vector2(swing * s, phase), 1f, false);
+                    if (level < 2 && loose > 0.1f)
+                        Stem(t.Bark, level == 0 ? new[] { At(s - 0.12f), Vector3.Lerp(on, c, 0.5f) - Up * 0.03f, c } : new[] { At(s - 0.12f), c }, level == 0 ? new[] { 0.016f, 0.012f, 0.007f } : new[] { 0.017f, 0.009f }, 3, PineBark, (r, p, n) => new Vector4(1.2f, 1f, 0.8f, 0.5f), r => new Vector2(swing * s, phase), 1f, false);
                     PineTuft(t.Crown, c, Unit(c - on + way * 0.6f + Up * 0.45f, Up), 0.5f + 0.13f * Roll(seed, tuft, 22), f.Tone * Roll(seed, tuft, 23, 0.84f, 1.16f), Open, Outward, swing * s, phase, seed + tuft * 13, level);
                 }
             }
@@ -248,14 +253,13 @@ namespace Afterfall.Presentation.Art
         /// <summary>A ball of needles: cards that spring from one point, most of them forwards and up.</summary>
         private static void PineTuft(TreeMesh m, Vector3 c, Vector3 way, float size, Vector3 tone, Func<Vector3, float> open, Func<Vector3, Vector3> outward, float swing, float phase, int seed, int level)
         {
-            int cards = level == 0 ? 7 : level == 1 ? 3 : 1;
-            if (level == 2 && (seed / 13 & 1) == 1) return;
-            size *= level == 0 ? 1.3f : level == 1 ? 1.75f : 2.7f;
+            int cards = level == 0 ? 8 : level == 1 ? 4 : 2;
+            size *= level == 0 ? 1.3f : level == 1 ? 1.65f : 2f;
             float spin = Roll(seed, 1) * 6.283f;
             Vector3 right = Unit(Vector3.Cross(way, new Vector3(0.2f, 0.1f, 0.97f)), Vector3.UnitX), ahead = Vector3.Cross(right, way);
             for (int i = 0; i < cards; i++)
             {
-                float a = spin + i * 2.39996f, lean = level == 2 ? 0.2f : Mix(0.35f, 1.5f, (i + 0.5f) / cards);
+                float a = spin + i * 2.39996f, lean = level == 2 ? 0.3f + 0.9f * i : Mix(0.35f, 1.5f, (i + 0.5f) / cards);
                 Vector3 off = right * MathF.Cos(a) + ahead * MathF.Sin(a), grow = Unit(way * MathF.Cos(lean) + off * MathF.Sin(lean) + Up * 0.12f, way);
                 Vector3 side = Unit(Vector3.Cross(grow, Unit(Up * 0.7f + off * 0.6f + new Vector3(Roll(seed, i, 2) - 0.5f, 0f, Roll(seed, i, 3) - 0.5f) * 1.4f, Up)), right);
                 float l = size * Roll(seed, i, 4, 0.85f, 1.15f), back = level == 2 ? 0.45f : 0.3f;
@@ -286,11 +290,11 @@ namespace Afterfall.Presentation.Art
             for (int i = 0; i < path.Length; i++)
             {
                 path[i] = axis(MathF.Max(0f, rows[i])) + Up * MathF.Min(0f, rows[i]);
-                width[i] = girth(MathF.Max(0f, rows[i])) * (1f + 0.75f * MathF.Exp(-MathF.Max(0f, rows[i]) * 4.5f / MathF.Min(1f, height / 9f)));
+                width[i] = girth(MathF.Max(0f, rows[i])) * (1f + (level == 2 ? 0.12f : 0.75f) * MathF.Exp(-MathF.Max(0f, rows[i]) * 4.5f / MathF.Min(1f, height / 9f)));
             }
             float wet = Roll(seed, 91) * 6.283f;
             // On pale bark the same moss and the splashed earth stand out darker.
-            Vector3 green = bark == BirchBark || bark == DeadBark ? new Vector3(0.36f, 0.4f, 0.2f) : new Vector3(0.52f, 0.72f, 0.32f);
+            Vector3 green = bark == BirchBark || bark == DeadBark ? new Vector3(0.36f, 0.4f, 0.2f) : new Vector3(0.52f, 0.62f, 0.33f);
             Stem(m, path, width, sides, bark, (i, p, n) =>
             {
                 Vector4 c = skin(p.Y);

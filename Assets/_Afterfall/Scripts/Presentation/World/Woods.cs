@@ -127,12 +127,14 @@ namespace Afterfall.Presentation
             int level = QualitySettings.GetQualityLevel();
             if (level == _quality) return;
             _quality = level;
-            float near = level == 0 ? 8f : level == 1 ? 15f : level == 2 ? 21f : 30f, middle = level == 0 ? 26f : level == 1 ? 42f : level == 2 ? 54f : 76f, last = level == 0 ? 72f : level == 1 ? 105f : level == 2 ? 132f : 185f;
+            float near = level == 0 ? 8f : level == 1 ? 15f : level == 2 ? 24f : 34f, middle = level == 0 ? 26f : level == 1 ? 42f : level == 2 ? 64f : 90f, last = level == 0 ? 72f : level == 1 ? 105f : level == 2 ? 132f : 185f;
             _shrubsGone = level == 0 ? 38f : level == 1 ? 70f : level == 2 ? 105f : 150f;
             _shadowReach = level == 0 ? 50f : level == 1 ? 80f : level == 2 ? 120f : 180f;
-            _bands[0] = new Vector4(0f, 0f, near * 0.8f, near);
-            _bands[1] = new Vector4(near * 0.8f, near, middle * 0.85f, middle);
-            _bands[2] = new Vector4(middle * 0.85f, middle, last * 0.88f, last);
+            // Two levels share a tree only over a short way: the grain of the change shows where it lasts.
+            float early = near - Mathf.Min(2.2f, near * 0.2f), half = middle - Mathf.Min(4f, middle * 0.12f);
+            _bands[0] = new Vector4(0f, 0f, early, near);
+            _bands[1] = new Vector4(early, near, half, middle);
+            _bands[2] = new Vector4(half, middle, last * 0.92f, last);
             for (int i = 0; i < Levels; i++) _fades[i].SetVector(FadeId, _bands[i]);
             _shrub.SetVector(FadeId, new Vector4(_bands[1].x, _bands[1].y, _shrubsGone * 0.8f, _shrubsGone));
             Shader.SetGlobalVector(FarId, new Vector4(_bands[2].z, _bands[2].w, Radius * 0.92f, Radius));

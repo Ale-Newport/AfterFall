@@ -89,11 +89,11 @@ namespace Afterfall.Presentation.Art
                     path[r] = At(r / (rows - 1f)) - (r == 0 ? Up * 0.12f : Vector3.Zero);
                     width[r] = Mix(0.022f, 0.005f, r / (rows - 1f)) * height / 2.7f;
                 }
-                Stem(t.Bark, path, width, level == 0 ? 4 : 3, OakBark, (r, p, n) => new Vector4(1.05f, 0.95f, 0.82f, Mix(0.35f, 0.7f, r / (rows - 1f))), r => new Vector2(0.04f * r / (rows - 1f), phase), 1f, false);
-                int many = level == 0 ? 7 : 2;
+                Stem(t.Bark, path, width, level == 0 ? 4 : 3, BirchBark, (r, p, n) => new Vector4(0.36f, 0.27f, 0.2f, Mix(0.35f, 0.7f, r / (rows - 1f))), r => new Vector2(0.04f * r / (rows - 1f), phase), 1f, false);
+                int many = level == 0 ? 10 : 3;
                 for (int i = 0; i < many; i++, leaf++)
                 {
-                    float k = i == many - 1 ? 0.97f : Mix(0.22f, 0.97f, (i + 0.2f + 0.6f * Roll(seed, leaf, 5)) / many), b = a + (Roll(seed, leaf, 6) - 0.5f) * 3.4f, size = (level == 0 ? 0.66f : 1.25f) * Roll(seed, leaf, 7, 0.8f, 1.2f) * height / 2.7f;
+                    float k = i == many - 1 ? 0.97f : Mix(0.22f, 0.97f, (i + 0.2f + 0.6f * Roll(seed, leaf, 5)) / many), b = a + (Roll(seed, leaf, 6) - 0.5f) * 3.4f, size = (level == 0 ? 0.52f : 1.02f) * Roll(seed, leaf, 7, 0.8f, 1.2f) * height / 2.7f;
                     Vector3 way = Unit(Flat(b) * 0.9f + Up * Roll(seed, leaf, 8, -0.1f, 0.85f), Up), c = At(k);
                     Vector3 side = Unit(Vector3.Cross(way, Up + Flat(b + 2f) * 0.6f), Vector3.UnitX) * (size * 0.46f);
                     float shade = Roll(seed, leaf, 9, 0.84f, 1.16f), reach = height * 0.55f;
@@ -169,7 +169,7 @@ namespace Afterfall.Presentation.Art
             Vector4 Skin(Vector3 p, Vector3 n)
             {
                 float patch = TextureSynth.Fbm(p.X * 0.13f + v * 0.3f, p.Z * 0.4f + p.Y * 0.2f, 8, 3, seed), moss = Smooth(0.05f, 0.75f, n.Y + patch * 1.3f);
-                return new Vector4(Mix(0.85f, 0.38f, moss), Mix(0.8f, 0.6f, moss), Mix(0.72f, 0.2f, moss), Mix(0.42f, 1f, Smooth(-0.8f, 0.5f, n.Y)));
+                return new Vector4(Mix(0.85f, 0.4f, moss), Mix(0.8f, 0.45f, moss), Mix(0.72f, 0.23f, moss), Mix(0.42f, 1f, Smooth(-0.8f, 0.5f, n.Y)));
             }
             Stem(t.Bark, path, width, level == 0 ? 12 : 6, bark, (r, p, n) => Skin(p, n), r => Vector2.Zero, 0f, false);
             for (int end = 0; end < 2; end++)
@@ -177,15 +177,23 @@ namespace Afterfall.Presentation.Art
                 // The wood shows at both ends, one sawn or rotted flat, the other torn.
                 Vector3 c = path[end == 0 ? 0 : rows - 1], way = end == 0 ? -Vector3.UnitX : Vector3.UnitX;
                 float w = width[end == 0 ? 0 : rows - 1];
-                int sides = level == 0 ? 12 : 6, first = t.Bark.Points.Count;
-                t.Bark.Add(c + way * (end == 0 ? 0.02f : 0.12f), way, new Vector4(0.62f, 0.5f, 0.36f, 0.8f), new Vector3(0.5f, 0f, DeadBark), Vector2.Zero);
-                for (int k = 0; k <= sides; k++)
-                {
-                    float a = k * 6.2831853f / sides, torn = end == 0 ? 0f : Roll(seed, k % sides, 31) * 0.3f;
-                    var d = new Vector3(0f, MathF.Sin(a), MathF.Cos(a));
-                    t.Bark.Add(c + d * w * 0.99f + way * torn, way, new Vector4(0.9f, 0.76f, 0.58f, 0.9f), new Vector3(0.5f + 0.35f * MathF.Cos(a), 0.3f * MathF.Sin(a), DeadBark), Vector2.Zero);
-                }
-                for (int k = 0; k < sides; k++) t.Bark.Face(first, first + 1 + k, first + 2 + k, way);
+                int sides = level == 0 ? 12 : 6, first = t.Bark.Points.Count, rings = level == 0 ? 5 : 2;
+                // Rings of the year, rotting from the heart; the torn end stands in splinters.
+                for (int ring = 0; ring <= rings; ring++)
+                    for (int k = 0; k <= sides; k++)
+                    {
+                        float a = k * 6.2831853f / sides, s = 1f - ring / (float)rings, torn = end == 0 ? -0.05f * (1f - s) : Roll(seed, k % sides + ring * 17, 31) * (0.1f + 0.3f * s * (1f - s) * 4f) * w / 0.2f;
+                        var d = new Vector3(0f, MathF.Sin(a), MathF.Cos(a));
+                        float tone = (ring == 0 ? 0.42f : (ring & 1) == 1 ? 0.92f : 0.74f) * Mix(0.55f, 1f, s) * Roll(seed, k % sides + ring * 13, 33, 0.85f, 1.1f);
+                        t.Bark.Add(c + d * (w * 0.99f * s) + way * torn, way, new Vector4(tone, tone * 0.82f, tone * 0.6f, 0.9f), new Vector3(k / (float)sides * 2f, s * 0.2f, DeadBark), Vector2.Zero);
+                    }
+                for (int ring = 0; ring < rings; ring++)
+                    for (int k = 0; k < sides; k++)
+                    {
+                        int at = first + ring * (sides + 1) + k;
+                        t.Bark.Face(at, at + 1, at + sides + 1, way);
+                        t.Bark.Face(at + 1, at + sides + 2, at + sides + 1, way);
+                    }
             }
             int stubs = split ? 1 : level == 0 ? 6 : 3;
             for (int i = 0; i < stubs; i++)
@@ -204,7 +212,7 @@ namespace Afterfall.Presentation.Art
             Vector4 Skin(Vector3 p, Vector3 n)
             {
                 float moss = Smooth(-0.1f, 0.6f, p.Y / high + 0.5f * MathF.Sin(MathF.Atan2(n.Z, n.X) * 2f + v));
-                return new Vector4(Mix(0.75f, 0.36f, moss), Mix(0.68f, 0.56f, moss), Mix(0.58f, 0.19f, moss), Mix(0.45f, 1f, Smooth(-0.05f, 0.4f, p.Y)));
+                return new Vector4(Mix(0.75f, 0.38f, moss), Mix(0.68f, 0.44f, moss), Mix(0.58f, 0.22f, moss), Mix(0.45f, 1f, Smooth(-0.05f, 0.4f, p.Y)));
             }
             Stem(t.Bark, new[] { -Up * 0.25f, Vector3.Zero, Up * high * 0.3f, Up * high }, new[] { girth * 1.75f, girth * 1.5f, girth * 1.12f, girth }, sides, v == 1 ? OakBark : SpruceBark, (r, p, n) => Skin(p, n), r => Vector2.Zero, 0f, false, 0.3f);
             // Its rim is jagged, its heart has rotted away.

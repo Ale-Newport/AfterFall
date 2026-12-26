@@ -72,7 +72,7 @@ namespace Afterfall.Presentation.Art
                     Vector3 from = At(at), d = Unit(way * 0.65f + aside * side + Up * Roll(seed, i * 7 + b, 18, 0.1f, 0.75f), way);
                     Func<float, Vector3> along = main ? (Func<float, Vector3>)(s => At(Mix(leader ? 0f : 0.45f, 1f, s))) : s => from + d * (m * s) - Up * (0.3f * m * s * s);
                     if (!main && level == 0) Branch(along, 0f, 1f, thick * 0.45f, 0.003f, 4, 3, swing * at, swing, 0.7f);
-                    int many = level == 0 ? (leader ? 14 : main ? 5 + (int)(l * 3f) : 3 + (int)(m * 5f)) : level == 1 ? (main ? 2 : 1) : 1 + (int)(l * 0.7f);
+                    int many = level == 0 ? (leader ? 14 : main ? 5 + (int)(l * 3f) : 3 + (int)(m * 5f)) : level == 1 ? (main ? 3 : 2) : 2 + (int)(l * 0.7f);
                     for (int j = 0; j < many; j++, twigs++)
                     {
                         int q = seed + twigs * 11 + level * 5003;
@@ -81,7 +81,7 @@ namespace Afterfall.Presentation.Art
                         // Most twigs hang from the ends like strings, a few stand up between them.
                         float hang = Mix(0.35f, 1f, s) * Roll(q, 3, 0, 0.45f, 1.25f);
                         Vector3 grow = Unit(way * 0.35f + off * 0.6f + Up * Mix(0.85f, -1.7f, Clamp01(hang)), way);
-                        float size = (level == 0 ? 0.7f : level == 1 ? 1.35f : 2.1f) * Roll(q, 4, 0, 0.72f, 1.26f), shade = Roll(q, 5, 0, 0.82f, 1.18f);
+                        float size = (level == 0 ? 0.7f : level == 1 ? 1.12f : 1.7f) * Roll(q, 4, 0, 0.72f, 1.26f), shade = Roll(q, 5, 0, 0.82f, 1.18f);
                         Vector3 flank = Unit(Vector3.Cross(grow, Flat(Roll(q, 6) * 6.283f) + Up * 0.25f), Vector3.UnitX) * (size * 0.47f);
                         Vector3 c = on - grow * (size * (level == 0 ? 0.06f : 0.35f)) + off * (0.1f * Roll(q, 7));
                         Card(t.Crown, LeafAtlas.BirchTwig, c, grow * size, flank, level == 0 ? 0.25f : 0f, 0.12f * hang, 1,
@@ -143,7 +143,7 @@ namespace Afterfall.Presentation.Art
                             Limb(t, s => Vector3.Lerp(from, to, s) - Up * (0.1f * MathF.Sin(s * 3.1416f)), 0f, 1f, 0.026f, 0.007f, 1, OakBark, swing, phase);
                         }
                 }
-                LeafCloud(t.Crown, c, r, LeafAtlas.OakSpray, 2, tone, Open, Outward, low - 0.8f, level, q, swing, phase);
+                LeafCloud(t.Crown, c, r, level == 0 ? LeafAtlas.OakSpray : LeafAtlas.OakBough, tone, Open, Outward, low - 0.8f, level, q, swing, phase);
             }
         }
 
@@ -162,10 +162,10 @@ namespace Afterfall.Presentation.Art
         }
 
         /// <summary>A mass of sprays around <paramref name="c"/>, each turned up and outwards; the lesser levels keep fewer and larger ones.</summary>
-        private static void LeafCloud(TreeMesh m, Vector3 c, float r, int spray, int sprays, Vector3 tone, Func<Vector3, float> open, Func<Vector3, Vector3> outward, float floor, int level, int seed, float swing, float phase)
+        private static void LeafCloud(TreeMesh m, Vector3 c, float r, int spray, Vector3 tone, Func<Vector3, float> open, Func<Vector3, Vector3> outward, float floor, int level, int seed, float swing, float phase)
         {
-            int many = level == 0 ? 40 : level == 1 ? 10 : 3;
-            float size = r * (level == 0 ? 0.68f : level == 1 ? 1.22f : 2f);
+            int many = level == 0 ? 44 : level == 1 ? 16 : 6;
+            float size = r * (level == 0 ? 0.68f : level == 1 ? 1.08f : 1.6f);
             for (int i = 0; i < many; i++)
             {
                 float h = 1f - 2f * ((i + 0.5f) / many), flat = MathF.Sqrt(1f - h * h), a = i * 2.39996f + Roll(seed, i, 1) * 1.4f;
@@ -176,7 +176,7 @@ namespace Afterfall.Presentation.Art
                 Vector3 side = Unit(Vector3.Cross(grow, face), Vector3.UnitX);
                 float s = size * Roll(seed, i, 6, 0.8f, 1.2f), shade = Roll(seed, i, 7, 0.84f, 1.18f);
                 if (p.Y - s * 0.3f < floor) p.Y = floor + s * 0.3f;
-                Card(m, spray + (Roll(seed, i, 8) > 0.5f ? sprays - 1 : 0), p - grow * (s * 0.42f), grow * s, side * (s * 0.5f), level == 0 ? 0.3f : 0f, level == 0 ? 0.1f : 0f, 1,
+                Card(m, spray, p - grow * (s * 0.42f), grow * s, side * (s * 0.5f), level == 0 ? 0.3f : 0f, level == 0 ? 0.1f : 0f, 1,
                     (q, n) => Unit(outward(q) * 0.85f + n * 0.5f, Up), (q, w) => LeafShade(tone, open(q), shade), swing, swing + 0.04f * s, phase + i, Roll(seed, i, 9) > 0.5f);
             }
         }

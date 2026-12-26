@@ -19,7 +19,7 @@ namespace Afterfall.Presentation.Art
         /// <summary>Linear colours of a bark: down in its cracks, on its ridges, and of its second growth (lichen, scars).</summary>
         public static readonly Vector3[] Deep =
         {
-            new Vector3(0.066f, 0.047f, 0.034f), new Vector3(0.045f, 0.028f, 0.019f), new Vector3(0.05f, 0.043f, 0.037f), new Vector3(0.036f, 0.029f, 0.022f), new Vector3(0.06f, 0.05f, 0.041f), new Vector3(0.075f, 0.071f, 0.063f)
+            new Vector3(0.074f, 0.054f, 0.04f), new Vector3(0.06f, 0.039f, 0.027f), new Vector3(0.05f, 0.043f, 0.037f), new Vector3(0.062f, 0.05f, 0.039f), new Vector3(0.06f, 0.05f, 0.041f), new Vector3(0.075f, 0.071f, 0.063f)
         };
         public static readonly Vector3[] Ridge =
         {

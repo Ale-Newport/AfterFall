@@ -40,7 +40,7 @@ namespace Afterfall.Presentation.Art
                     if (j == up) n = Unit(new Vector3(0f, 1f, 0f), Up);
                     float moss = broken ? 0f : Smooth(0.3f, 0.75f, n.Y + 1.7f * TextureSynth.Fbm(p.X * 0.22f + 0.5f, p.Z * 0.22f + p.Y * 0.1f, 12, 4, seed + 9)), tone = Roll(seed, 0, 63, 0.88f, 1.1f);
                     // The sheet lies on it from four sides, so its grain runs level all around.
-                    t.Bark.Add(p, n, new Vector4(tone * Mix(1f, 0.33f, moss), tone * Mix(1f, 0.43f, moss), tone * Mix(1f, 0.17f, moss), Mix(0.3f, 1f, Smooth(-0.1f, size.Y * 0.6f, p.Y))), new Vector3(turn * 4f, p.Y * 1.2f + MathF.Max(0f, n.Y) * 0.6f * (1f - rise), StoneBark), Vector2.Zero);
+                    t.Bark.Add(p, n, new Vector4(tone * Mix(1f, 0.34f, moss), tone * Mix(1f, 0.38f, moss), tone * Mix(1f, 0.18f, moss), Mix(0.3f, 1f, Smooth(-0.1f, size.Y * 0.6f, p.Y))), new Vector3(turn * 4f, p.Y * 1.2f + MathF.Max(0f, n.Y) * 0.6f * (1f - rise), StoneBark), Vector2.Zero);
                 }
             for (int j = 0; j < up; j++)
                 for (int i = 0; i < around; i++)

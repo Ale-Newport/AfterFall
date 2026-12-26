@@ -8,9 +8,9 @@ namespace Afterfall.Presentation.Art
     {
         /// <summary>
         /// What is on the sheet after the leaves of the streets: a twig of spruce, a whole bough of it, a tuft of pine,
-        /// a birch's hanging twig, two sprays of oak, bare twigs, and a bush's arching shoot.
+        /// a birch's hanging twig, a spray of oak and a whole mass of its leaves, bare twigs, and a bush's arching shoot.
         /// </summary>
-        public const int SpruceTwig = 4, SpruceBough = 5, PineTuft = 6, BirchTwig = 7, OakSpray = 8, OakSprayB = 9, BareTwig = 10, Shoot = 11;
+        public const int SpruceTwig = 4, SpruceBough = 5, PineTuft = 6, BirchTwig = 7, OakSpray = 8, OakBough = 9, BareTwig = 10, Shoot = 11;
 
         private static void ForestSpray(Sheet s, int n)
         {
@@ -24,7 +24,7 @@ namespace Afterfall.Presentation.Art
                 case PineTuft: PaintPineTuft(s, ox, oy); break;
                 case BirchTwig: PaintBirchTwig(s, ox, oy); break;
                 case OakSpray: PaintOakSpray(s, ox, oy, 5000); break;
-                case OakSprayB: PaintOakSpray(s, ox, oy, 6000); break;
+                case OakBough: PaintOakBough(s, ox, oy); break;
                 case BareTwig: PaintBareTwig(s, ox, oy); break;
                 default: PaintShoot(s, ox, oy); break;
             }
@@ -98,78 +98,65 @@ namespace Afterfall.Presentation.Art
             }
         }
 
-        // A flat, combed twig: side shoots like a feather, shorter towards the tip, the fresh ends lighter.
-        private static void PaintSpruceTwig(Sheet s, int ox, int oy)
+        /// <summary>
+        /// A flat spray of spruce: side shoots like a feather, each with twiglets of its own to both sides, all of them thin
+        /// rounds of short needles. Lengths in shares of the spray, which is how far away it is meant to be seen from.
+        /// </summary>
+        private static void Combed(Sheet s, int ox, int oy, int seed, int pairs, float wide, float spacing, float twiglet, float needle, float gap, float thick)
         {
-            const int pairs = 11;
-            for (int i = 0; i < pairs; i++)
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    int k = 4100 + i * 2 + (side > 0 ? 1 : 0);
-                    float t = (i + 0.35f + 0.5f * Roll(k, 31)) / pairs, at = 0.05f + t * 0.8f;
-                    float lean = side * (0.98f - 0.28f * t + 0.24f * (Roll(k, 32) - 0.5f));
-                    float reach = 0.4f * (0.5f + 0.5f * MathF.Sin(MathF.PI * MathF.Pow(1f - t, 0.75f) * 0.62f + 0.35f)) * (1f - 0.5f * t) * (0.8f + 0.35f * Roll(k, 33));
-                    float bx = 0.5f + MathF.Sin(at * 4f) * 0.012f, ex = bx + MathF.Sin(lean) * reach, ey = at + MathF.Cos(lean) * reach;
-                    float mx = Lerp(bx, ex, 0.5f), my = Lerp(at, ey, 0.5f) + 0.012f * (Roll(k, 34) - 0.3f);
-                    NeedleShoot(s, ox, oy, bx, at, mx, my, 0.044f, 0.0044f, 1.05f, 0.95f, k, 0.56f, true);
-                    NeedleShoot(s, ox, oy, mx, my, ex, ey, 0.042f, 0.0044f, 1f, 0.9f, k + 50, 0.72f, false);
-                    // Twiglets on the longer ones.
-                    if (reach < 0.2f) continue;
-                    for (int j = 0; j < 2; j++)
+            for (int layer = 0; layer < 2; layer++)
+                for (int i = 0; i < pairs; i++)
+                    for (int side = -1; side <= 1; side += 2)
                     {
-                        float f = 0.38f + 0.27f * j, way = lean + (j == 0 ? 1f : -1f) * side * 0.72f, l = reach * 0.34f;
-                        float fx = Lerp(bx, ex, f), fy = Lerp(at, ey, f);
-                        NeedleShoot(s, ox, oy, fx, fy, fx + MathF.Sin(way) * l, fy + MathF.Cos(way) * l, 0.036f, 0.0046f, 0.95f, 0.9f, k * 3 + j, 0.7f, false);
+                        int k = seed + i * 2 + (side > 0 ? 1 : 0) + layer * 400;
+                        // A few shoots lie over the others, shorter and lighter.
+                        if (layer == 1 && Roll(k, 30) > 0.4f) continue;
+                        float t = (i + 0.3f + 0.5f * Roll(k, 31)) / pairs, at = 0.03f + t * 0.88f;
+                        float lean = side * (1.04f - 0.34f * t + 0.3f * (Roll(k, 32) - 0.5f));
+                        float reach = wide * MathF.Pow(1f - t, 0.6f) * SmoothStep(-0.3f, 0.26f, t) * (0.7f + 0.5f * Roll(k, 33)) * (layer == 0 ? 1f : 0.62f);
+                        float crook = lean - side * (0.12f + 0.2f * Roll(k, 34)), light = layer == 0 ? 0.52f : 0.68f;
+                        float mx = 0.5f + MathF.Sin(lean) * reach * 0.5f, my = at + MathF.Cos(lean) * reach * 0.5f, ex = mx + MathF.Sin(crook) * reach * 0.5f, ey = my + MathF.Cos(crook) * reach * 0.5f;
+                        int twigs = Math.Max(1, (int)(reach / spacing));
+                        for (int j = 0; j < twigs; j++)
+                            for (int wing = -1; wing <= 1; wing += 2)
+                            {
+                                int q = k * 13 + j * 2 + (wing > 0 ? 1 : 0);
+                                if (Roll(q, 38) < 0.12f) continue;
+                                float f = (j + 0.45f + 0.45f * Roll(q, 35)) / twigs, way = Lerp(lean, crook, f) + wing * (0.7f + 0.34f * (Roll(q, 36) - 0.5f)), l = twiglet * (1f - 0.5f * f) * (0.6f + 0.75f * Roll(q, 37));
+                                float fx = f < 0.5f ? Lerp(0.5f, mx, f * 2f) : Lerp(mx, ex, f * 2f - 1f), fy = f < 0.5f ? Lerp(at, my, f * 2f) : Lerp(my, ey, f * 2f - 1f);
+                                NeedleShoot(s, ox, oy, fx, fy, fx + MathF.Sin(way) * l, fy + MathF.Cos(way) * l, needle, gap, thick, 0.95f, q, light + 0.16f * f + 0.08f * (Roll(q, 39) - 0.5f), false);
+                            }
+                        NeedleShoot(s, ox, oy, 0.5f, at, mx, my, needle, gap, thick, 0.92f, k, light, true);
+                        NeedleShoot(s, ox, oy, mx, my, ex, ey, needle, gap, thick, 0.9f, k + 50, light + 0.14f, false);
                     }
-                }
-            NeedleShoot(s, ox, oy, 0.5f, 0f, 0.505f, 0.93f, 0.042f, 0.0042f, 1.1f, 0.85f, 4090, 0.7f, false);
+            NeedleShoot(s, ox, oy, 0.5f, 0f, 0.5f, 0.95f, needle * 1.05f, gap, thick * 1.05f, 0.88f, seed - 9, 0.64f, false);
         }
 
+        // As close as a hand: a metre of twig, needles of two centimetres.
+        private static void PaintSpruceTwig(Sheet s, int ox, int oy) => Combed(s, ox, oy, 4100, 13, 0.44f, 0.062f, 0.105f, 0.0235f, 0.0046f, 0.92f);
+
         // A whole bough seen from above, for a tree across a clearing.
-        private static void PaintSpruceBough(Sheet s, int ox, int oy)
-        {
-            const int pairs = 15;
-            for (int i = 0; i < pairs; i++)
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    int k = 4300 + i * 2 + (side > 0 ? 1 : 0);
-                    float t = (i + 0.3f + 0.5f * Roll(k, 31)) / pairs, at = 0.03f + t * 0.88f;
-                    float lean = side * (1.02f - 0.3f * t + 0.22f * (Roll(k, 32) - 0.5f));
-                    float reach = 0.46f * MathF.Pow(1f - t, 0.62f) * SmoothStep(-0.25f, 0.24f, t) * (0.78f + 0.4f * Roll(k, 33));
-                    float bx = 0.5f, ex = bx + MathF.Sin(lean) * reach, ey = at + MathF.Cos(lean) * reach;
-                    int twigs = Math.Max(1, (int)(reach / 0.052f));
-                    for (int j = 0; j < twigs; j++)
-                        for (int wing = -1; wing <= 1; wing += 2)
-                        {
-                            int q = k * 13 + j * 2 + (wing > 0 ? 1 : 0);
-                            float f = (j + 0.4f + 0.4f * Roll(q, 35)) / twigs, way = lean + wing * (0.72f + 0.3f * (Roll(q, 36) - 0.5f)), l = 0.085f * (1f - 0.45f * f) * (0.7f + 0.6f * Roll(q, 37));
-                            float fx = Lerp(bx, ex, f), fy = Lerp(at, ey, f);
-                            NeedleShoot(s, ox, oy, fx, fy, fx + MathF.Sin(way) * l, fy + MathF.Cos(way) * l, 0.02f, 0.0052f, 0.85f, 0.95f, q, Lerp(0.56f, 0.72f, f), false);
-                        }
-                    NeedleShoot(s, ox, oy, bx, at, ex, ey, 0.021f, 0.0046f, 0.9f, 0.9f, k, 0.68f, false);
-                }
-            NeedleShoot(s, ox, oy, 0.5f, 0f, 0.5f, 0.95f, 0.022f, 0.0042f, 1f, 0.9f, 4290, 0.68f, false);
-        }
+        private static void PaintSpruceBough(Sheet s, int ox, int oy) => Combed(s, ox, oy, 4300, 20, 0.47f, 0.04f, 0.066f, 0.0155f, 0.0048f, 0.8f);
 
         // Long needles that stand off their shoots like bottle brushes, most of them near the ends.
         private static void PaintPineTuft(Sheet s, int ox, int oy)
         {
-            const int shoots = 7;
+            const int shoots = 17;
             for (int i = 0; i < shoots; i++)
             {
                 int k = 4500 + i;
-                float t = i / (float)shoots, at = 0.06f + 0.42f * t, side = (i & 1) == 0 ? 1f : -1f;
-                float lean = side * (1.05f - 0.6f * t) * (0.8f + 0.35f * Roll(k, 41)), reach = (0.44f - 0.13f * t) * (0.8f + 0.3f * Roll(k, 42));
+                float t = i / (float)shoots, at = 0.05f + 0.5f * t, side = (i & 1) == 0 ? 1f : -1f;
+                float lean = side * Lerp(1.3f, 0.3f, Frac(i * 0.38197f + 0.1f)) * (0.85f + 0.3f * Roll(k, 41)), reach = (0.43f - 0.1f * t) * (0.62f + 0.5f * Roll(k, 42));
                 if (i == shoots - 1)
                 {
                     lean = 0.06f;
                     reach = 0.4f;
                 }
                 float ex = 0.5f + MathF.Sin(lean) * reach, ey = at + MathF.Cos(lean) * reach;
-                Stroke(s, ox, oy, 0.5f, at, ex, ey, 2.2f, 1.4f, 0.36f, 0.5f, 0f, 0f);
-                PineBrush(s, ox, oy, Lerp(0.5f, ex, 0.28f), Lerp(at, ey, 0.28f), ex, ey, k, 0.6f + 0.18f * t);
+                Stroke(s, ox, oy, 0.5f, at, ex, ey, 1.9f, 1.1f, 0.34f, 0.5f, 0f, 0f);
+                PineBrush(s, ox, oy, Lerp(0.5f, ex, 0.24f), Lerp(at, ey, 0.24f), ex, ey, k, 0.5f + 0.28f * Roll(k, 46));
             }
-            Stroke(s, ox, oy, 0.5f, 0f, 0.5f, 0.5f, 3f, 2f, 0.34f, 0.5f, 0f, 0f);
+            Stroke(s, ox, oy, 0.5f, 0f, 0.5f, 0.52f, 2.6f, 1.6f, 0.34f, 0.5f, 0f, 0f);
         }
 
         private static void PineBrush(Sheet s, int ox, int oy, float ax, float ay, float bx, float by, int seed, float tone)
@@ -181,15 +168,15 @@ namespace Afterfall.Presentation.Art
             for (int i = 0; i < needles; i++)
             {
                 int k = seed * 7919 + i;
-                float t = MathF.Pow(i / (float)needles, 0.8f), side = (i & 1) == 0 ? 1f : -1f, over = Roll(k, 43);
-                float open = side * (0.25f + 0.85f * over) * Lerp(1.05f, 0.55f, t), l = 0.105f * (0.75f + 0.4f * Roll(k, 44)) * (0.72f + 0.28f * over);
+                float t = MathF.Pow(i / (float)needles, 0.7f), side = (i & 1) == 0 ? 1f : -1f, over = Roll(k, 43);
+                float open = side * (0.25f + 0.85f * over) * Lerp(1.05f, 0.55f, t), l = 0.076f * (0.7f + 0.5f * Roll(k, 44)) * (0.72f + 0.28f * over);
                 float ca = MathF.Cos(open), sa = MathF.Sin(open), nx = dx * ca + dy * sa, ny = dy * ca - dx * sa;
                 float px = ax + dx * length * t, py = ay + dy * length * t;
                 // Needles bow a little.
                 float mx = px + nx * l * 0.55f, my = py + ny * l * 0.55f, ex = px + nx * l + dx * l * 0.1f, ey = py + ny * l + dy * l * 0.1f;
                 float shade = tone * Lerp(0.72f, 1.18f, Roll(k, 45)) * Lerp(0.8f, 1.12f, i / (float)needles);
-                Stroke(s, ox, oy, px, py, mx, my, 1.15f, 1f, shade * 0.92f, 0.5f, nx * 0.2f, ny * 0.2f);
-                Stroke(s, ox, oy, mx, my, ex, ey, 1f, 0.35f, shade * 1.08f, 0.5f, nx * 0.2f, ny * 0.2f);
+                Stroke(s, ox, oy, px, py, mx, my, 0.95f, 0.85f, shade * 0.92f, 0.5f, nx * 0.2f, ny * 0.2f);
+                Stroke(s, ox, oy, mx, my, ex, ey, 0.85f, 0.3f, shade * 1.08f, 0.5f, nx * 0.2f, ny * 0.2f);
             }
         }
 
@@ -256,7 +243,7 @@ namespace Afterfall.Presentation.Art
         // Knotty twigs with their leaves in rosettes at the ends.
         private static void PaintOakSpray(Sheet s, int ox, int oy, int seed)
         {
-            const int shoots = 7;
+            const int shoots = 11;
             for (int layer = 0; layer < 2; layer++)
                 for (int i = 0; i < shoots; i++)
                 {
@@ -270,15 +257,37 @@ namespace Afterfall.Presentation.Art
                         Stroke(s, ox, oy, bx, at, mx, my, 2.4f, 1.8f, 0.3f, 0.5f, 0f, 0f);
                         Stroke(s, ox, oy, mx, my, ex, ey, 1.8f, 1.2f, 0.3f, 0.5f, 0f, 0f);
                     }
-                    const int leaves = 6;
+                    const int leaves = 7;
                     for (int j = 0; j < leaves; j++)
                     {
                         int q = k * 11 + j;
-                        float turn = kink + (j - (leaves - 1) * 0.5f) * 0.62f + (Roll(q, 73) - 0.5f) * 0.4f, back = 0.05f * Roll(q, 74);
-                        OakLeaf(s, ox, oy, ex - MathF.Sin(kink) * back, ey - MathF.Cos(kink) * back, turn, 0.165f * (0.7f + 0.45f * Roll(q, 75)), q, (layer == 0 ? 0.5f : 0.7f) + 0.2f * (Roll(q, 76) - 0.5f));
+                        float turn = kink + (j - (leaves - 1) * 0.5f) * 0.6f + (Roll(q, 73) - 0.5f) * 0.4f, back = reach * 0.55f * Roll(q, 74) * Roll(q, 77);
+                        OakLeaf(s, ox, oy, ex - MathF.Sin(kink) * back, ey - MathF.Cos(kink) * back, turn, 0.118f * (0.7f + 0.45f * Roll(q, 75)), q, (layer == 0 ? 0.5f : 0.7f) + 0.2f * (Roll(q, 76) - 0.5f));
                     }
                 }
             Stroke(s, ox, oy, 0.5f, 0f, 0.5f + MathF.Sin(seed) * 0.03f, 0.56f, 3f, 1.6f, 0.3f, 0.5f, 0f, 0f);
+        }
+
+        // A mass of leaves two metres wide, for a tree across a clearing: many small ones in clumps, sky between them.
+        private static void PaintOakBough(Sheet s, int ox, int oy)
+        {
+            const int clumps = 38;
+            for (int i = 0; i < clumps; i++)
+            {
+                int k = 6000 + i;
+                // Those at the back first, the lightest in front.
+                int place = i * 13 % clumps;
+                float t = (i + 0.5f) / clumps, a = place * 2.39996f + 0.5f * Roll(k, 71), r = 0.4f * MathF.Sqrt((place + 0.5f) / clumps) * (0.86f + 0.24f * Roll(k, 72));
+                float cx = 0.5f + MathF.Sin(a) * r, cy = 0.51f + MathF.Cos(a) * r * 1.05f, tone = Lerp(0.42f, 0.76f, t) * (0.88f + 0.24f * Roll(k, 73));
+                if (i % 3 == 0) Stroke(s, ox, oy, 0.5f, 0.02f + 0.3f * Roll(k, 78), cx, cy, 1.8f, 0.9f, 0.28f, 0.5f, 0f, 0f);
+                const int leaves = 11;
+                for (int j = 0; j < leaves; j++)
+                {
+                    int q = k * 13 + j;
+                    float turn = j * 2.39996f + Roll(q, 74), off = 0.035f * MathF.Sqrt(j / (float)leaves);
+                    OakLeaf(s, ox, oy, cx + MathF.Sin(turn) * off, cy + MathF.Cos(turn) * off, turn, 0.062f * (0.7f + 0.5f * Roll(q, 75)), q, tone * (0.84f + 0.32f * Roll(q, 76)));
+                }
+            }
         }
 
         /// <summary>An oak leaf: rounded lobes to both sides, widest past its middle, narrow at the stalk.</summary>
