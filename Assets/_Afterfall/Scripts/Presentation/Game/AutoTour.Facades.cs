@@ -23,6 +23,7 @@ namespace Afterfall.Presentation
             _scenes["facades_blackout"] = gc => WithoutInterface(gc, Blackout(gc));
             _scenes["facades_low"] = gc => WithoutInterface(gc, WithoutRealLights(gc));
             _scenes["facades_old"] = gc => WithoutInterface(gc, OldCity(gc));
+            _scenes["fronts"] = gc => WithoutInterface(gc, FrontsScene(gc));
         }
 
         private IEnumerator FacadesScene(GameController gc) => WithoutInterface(gc, CityByTheHour(gc));
