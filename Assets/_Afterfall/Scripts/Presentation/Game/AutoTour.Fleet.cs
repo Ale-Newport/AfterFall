@@ -37,14 +37,14 @@ namespace Afterfall.Presentation
             s.Weather.Hold(WeatherKind.Clear);
             try
             {
-                yield return FleetPlace(gc, "a residential street", new Vec3(1129f, 0f, 7428f), 24f, "fleet_01_residential_street", 13f, 2.6f, "hatchback");
+                yield return FleetPlace(gc, "a residential street", new Vec3(1508f, 0f, 6302f), 24f, "fleet_01_residential_street", 15f, 2.6f, "hatchback");
                 yield return FleetDowntown(gc);
                 yield return FleetPlace(gc, "the station at Gullhaven", new Vec3(919f, 0f, 3515f), 26f, "fleet_03_station_taxis", 17f, 3.2f, "taxi");
                 yield return FleetPlace(gc, "the workshops of Freight End", new Vec3(643f, 0f, 6599f), 28f, "fleet_04_workshops", 17f, 3.4f, "pickup", "van");
                 yield return FleetPlace(gc, "the barns of a farm", new Vec3(9104f, 0f, 5261f), 24f, "fleet_05_farm", 13f, 2.6f, "pickup");
                 yield return FleetPlace(gc, "the hospital", new Vec3(1812f, 0f, 6920f), 24f, "fleet_06_hospital", 15f, 2.8f, "ambulance");
                 yield return FleetHolds(gc, new Vec3(1812f, 0f, 6920f), "ambulance", "fleet_07_ambulance_holds");
-                yield return FleetPlace(gc, "the police station", new Vec3(1297f, 0f, 6771f), 26f, "fleet_08_police_station", 15f, 2.8f, "police");
+                yield return FleetPlace(gc, "the police station", new Vec3(1297f, 0f, 6771f), 26f, "fleet_08_police_station", 19f, 3f, "police");
                 yield return FleetHolds(gc, new Vec3(1297f, 0f, 6771f), "police", "fleet_09_police_car_holds");
                 yield return FleetLights(gc, new Vec3(1297f, 0f, 6771f));
                 yield return FleetDrives(gc);
