@@ -80,6 +80,9 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>The widest and longest of what stands or drives in a street.</summary>
         public const float WidestHalf = 1.05f, LongestHalf = 2.9f;
 
+        /// <summary>A vehicle that belongs to a place is not made with an end nearer than this to the survivor (m).</summary>
+        public const float ClearOfSurvivor = 5f;
+
         /// <summary>Half the length and width of the sedan that stopping places and gaps were first measured for.</summary>
         public const float PlainHalf = 2.25f, PlainWide = 0.9f;
 

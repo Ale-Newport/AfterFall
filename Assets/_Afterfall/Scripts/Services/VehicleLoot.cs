@@ -47,7 +47,7 @@ namespace Afterfall.Services
         {
             if (!seed.Key.StartsWith(BasinWorld.ServicePrefix, StringComparison.Ordinal)) return true;
             float wide = FleetRules.HalfWidth(seed.DefId), half = FleetRules.HalfLength(seed.DefId);
-            if (world.Player != null && Vec3.DistanceXZ(world.Player.Position, seed.Position) < half + 5f) return false;
+            if (world.Player != null && Vec3.DistanceXZ(world.Player.Position, seed.Position) < half + FleetRules.ClearOfSurvivor) return false;
             foreach (VehicleState o in world.Vehicles.Values)
                 if (Vec3.DistanceXZ(o.Position, seed.Position) < 8f &&
                     FleetRules.Touch(seed.Position, seed.Yaw, wide + 0.3f, half + 0.3f, o.Position, o.Yaw, FleetRules.HalfWidth(o.DefId), FleetRules.HalfLength(o.DefId))) return false;

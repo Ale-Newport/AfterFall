@@ -107,6 +107,12 @@ namespace Afterfall.Tests.EditMode
                 }
             Assert.AreEqual(2, stations);
             Assert.AreEqual(2, hospitals);
+            // Whoever arrives finds what stands there: it would not be made beside them.
+            foreach (TransitStop stop in ((BasinWorld)_coast.Chunks).Stops)
+                foreach (VehicleSeed v in parked.Where(v => v.Key.StartsWith(BasinWorld.ServicePrefix, StringComparison.Ordinal)))
+                    Assert.Greater(Vec3.DistanceXZ(v.Position, stop.Arrival), FleetRules.HalfLength(v.DefId) + FleetRules.ClearOfSurvivor, $"{v.Key} where passengers arrive");
+            // No rank in the corner of the big junction, where the lights are.
+            Assert.IsEmpty(parked.Where(v => v.Key.StartsWith(BasinWorld.ServicePrefix + "Bus", StringComparison.Ordinal) && Vec3.DistanceXZ(v.Position, NorthbridgeJunction.Centre) < 38f).Select(v => v.Key));
             foreach (TransitStop s in ((BasinWorld)_coast.Chunks).Stops.Where(s => s.Mode == "Rail"))
                 Assert.IsTrue(parked.Any(v => v.DefId == "taxi" && Vec3.DistanceXZ(v.Position, s.Position) < 60f), "a taxi at " + s.Name);
             // Nobody parks a police car or an ambulance anywhere else.
@@ -143,6 +149,11 @@ namespace Afterfall.Tests.EditMode
                                 if (FleetRules.Touch(v.Position, v.Yaw, wide, half, b.Position, b.Yaw, b.Size.X * 0.5f, b.Size.Z * 0.5f)) bad.Add($"{v.Key} {v.DefId} in a {b.Kind}");
                                 Vec3 step = b.Position + WorldGenerator.Rotate(new Vec3(0f, 0f, b.Size.Z * 0.5f + 0.8f), b.Yaw);
                                 if (Holds(step, 0.5f)) bad.Add($"{v.Key} {v.DefId} before the door of a {b.Kind}");
+                                // The doors are where the building has them, and nothing that belongs to a place stands before one. (The others stand where they always did.)
+                                if (!v.Key.StartsWith(BasinWorld.ServicePrefix, StringComparison.Ordinal) || !BuildingPlans.IsCityBlock(b.Kind)) continue;
+                                foreach (float door in BuildingPlans.FrontOf(b).Doors)
+                                    for (float out1 = 0.5f; out1 < 4.6f; out1 += 1f)
+                                        if (Holds(b.Position + WorldGenerator.Rotate(new Vec3(door, 0f, b.Size.Z * 0.5f + out1), b.Yaw), 0.5f)) bad.Add($"{v.Key} {v.DefId} before a door of a {b.Kind}, {out1:0.0} m out");
                             }
                         foreach ((Vec3 point, float _, ChunkContent.Kerb kerb) in c.StreetSides)
                             if (Holds(point, 0.25f)) bad.Add($"{v.Key} {v.DefId} in a {kerb}");

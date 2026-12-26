@@ -39,7 +39,7 @@ namespace Afterfall.Presentation
             {
                 yield return FleetPlace(gc, "a residential street", new Vec3(1129f, 0f, 7428f), 24f, "fleet_01_residential_street", 13f, 2.6f, "hatchback");
                 yield return FleetDowntown(gc);
-                yield return FleetPlace(gc, "the station at Gullhaven", new Vec3(919f, 0f, 3515f), 26f, "fleet_03_station_taxis", 13f, 2.6f, "taxi");
+                yield return FleetPlace(gc, "the station at Gullhaven", new Vec3(919f, 0f, 3515f), 26f, "fleet_03_station_taxis", 17f, 3.2f, "taxi");
                 yield return FleetPlace(gc, "the workshops of Freight End", new Vec3(643f, 0f, 6599f), 28f, "fleet_04_workshops", 17f, 3.4f, "pickup", "van");
                 yield return FleetPlace(gc, "a farm", new Vec3(7962f, 0f, 8249f), 24f, "fleet_05_farm", 11f, 2.4f, "suv");
                 yield return FleetPlace(gc, "the hospital", new Vec3(1812f, 0f, 6920f), 24f, "fleet_06_hospital", 15f, 2.8f, "ambulance");
@@ -121,6 +121,16 @@ namespace Afterfall.Presentation
             return null;
         }
 
+        /// <summary>The free ground beside a vehicle, on the side away from the wall.</summary>
+        private static Vector3 FleetBeside(GameController gc, VehicleState v)
+        {
+            Vector3 car = v.Position.ToUnity(), side = Quaternion.Euler(0f, v.Yaw, 0f) * Vector3.right * (gc.Session.Content.Vehicle(v.DefId).SizeX * 0.5f + 0.9f);
+            int solid = Layers.Mask(Layers.Structure, Layers.Prop, Layers.Resource, Layers.Vehicle);
+            bool Free(Vector3 p) => !Physics.CheckCapsule(p + Vector3.up * 0.5f, p + Vector3.up * 1.6f, 0.4f, solid, QueryTriggerInteraction.Ignore);
+            Vector3 right = Ground(gc, car + side);
+            return Free(right) ? right : Ground(gc, car - side);
+        }
+
         private static string FleetWord(VehicleDefinition def) => def.Name.ToLowerInvariant();
 
         private IEnumerator FleetGo(GameController gc, Vec3 at, string label)
@@ -130,6 +140,9 @@ namespace Afterfall.Presentation
             yield return gc.TeleportTo(gc.Session.World.Layout.Ground(at.X + 16f, at.Z + 12f).ToUnity(), label, false, P(90f));
             yield return Until(() => gc.IsWorldReadyAt(gc.Player.transform.position) && gc.NavReady && !gc.NavBaking, 40f);
             yield return Until(() => gc.Streets == null || gc.Streets.Settled, 40f);
+            // What stands here is made a moment after the arrival, and none of it beside the survivor: closer only then.
+            long chunk = ChunkContent.ChunkKey(WorldLayout.ChunkOf(at.X), WorldLayout.ChunkOf(at.Z));
+            yield return Until(() => gc.Session.World.SeededChunks.Contains(chunk), 10f);
             // Off the carriageway and out of the vehicles, now that both are there.
             Vector3 middle = Ground(gc, at.ToUnity());
             StandAndLook(gc, FreeSpotNear(gc, middle, 6f), middle);
@@ -246,12 +259,13 @@ namespace Afterfall.Presentation
                 yield break;
             }
             RemoveZombies(gc);
+            int marks = cars.Sum(v => v.Dents.Count);
             var near = new List<ZombieState>();
             foreach (VehicleState v in cars)
             {
                 v.Battery = 90f;
                 Vector3 car = v.Position.ToUnity();
-                StandAndLook(gc, FreeSpotNear(gc, Ground(gc, car), 2.2f), car);
+                StandAndLook(gc, FleetBeside(gc, v), car);
                 yield return Seconds(0.4f);
                 OpResult on = s.Vehicles.SetLightbar(v.Id, true);
                 Check(on.Ok, on.Message);
@@ -271,6 +285,7 @@ namespace Afterfall.Presentation
             yield return Capture("fleet_10_light_bars");
             yield return MeasureFrames("three light bars at night", 3f);
             Film(gc, false);
+            Check(cars.Sum(v => v.Dents.Count) == marks, $"Nobody ran into the parked cruisers meanwhile ({cars.Sum(v => v.Dents.Count) - marks} new marks)");
             foreach (VehicleState v in cars) s.Vehicles.SetLightbar(v.Id, false);
             RemoveZombies(gc);
             SkipTo(gc, 11.0);

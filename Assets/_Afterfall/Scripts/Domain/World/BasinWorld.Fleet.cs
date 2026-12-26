@@ -127,7 +127,7 @@ namespace Afterfall.Domain.World
             bool HitsBox(PropPlacement b) => FleetRules.Touch(at, yaw, wide + gap, half + gap, b.Position, b.Yaw, b.Size.X * 0.5f, b.Size.Z * 0.5f);
 
             foreach (PropPlacement b in c.Blocks)
-                if (HitsBox(b)) return false;
+                if (HitsBox(b) || BeforeADoor(b, at, yaw, wide, half)) return false;
             foreach (PropPlacement b in c.Props)
                 if (b.Kind != "rail" && b.Size.Y > 0.5f && HitsBox(b)) return false;
             foreach ((Vec3 point, float _, ChunkContent.Kerb detail) in c.StreetSides)
@@ -155,6 +155,19 @@ namespace Afterfall.Domain.World
                 if (Crosses(at, yaw, wide, half + 0.9f, door, lot.Road)) return false;
             }
             return true;
+        }
+
+        /// <summary>Whether a box stands in the way of somebody who comes out of one of a building's own doors, wherever its front has them.</summary>
+        private static bool BeforeADoor(PropPlacement b, Vec3 at, float yaw, float wide, float half)
+        {
+            const float way = 5f;
+            if (!BuildingPlans.IsCityBlock(b.Kind) || Vec3.DistanceXZ(b.Position, at) > (b.Size.X + b.Size.Z) * 0.5f + way + half) return false;
+            foreach (float door in BuildingPlans.FrontOf(b).Doors)
+            {
+                Vec3 step = b.Position + WorldGenerator.Rotate(new Vec3(door, 0, b.Size.Z * 0.5f), b.Yaw), out5 = b.Position + WorldGenerator.Rotate(new Vec3(door, 0, b.Size.Z * 0.5f + way), b.Yaw);
+                if (Crosses(at, yaw, wide + 0.3f, half + 0.3f, step, out5)) return true;
+            }
+            return false;
         }
 
         /// <summary>Whether a line on the ground runs through a box.</summary>
@@ -247,16 +260,31 @@ namespace Afterfall.Domain.World
             if (nearest < 0) return;
             Seg seg = _segs[nearest];
             float yaw = (float)(Math.Atan2(seg.B.X - seg.A.X, seg.B.Z - seg.A.Z) * 180 / Math.PI);
+            // Never in a street corner, where the lights and the people waiting at them are.
+            Vec3 ahead = (seg.B - seg.A).Normalized;
+            var across = new List<Seg>();
+            foreach (Seg o in _segs)
+            {
+                Vec3 other = (o.B - o.A).Normalized;
+                if (!o.Rail && Math.Abs(ahead.X * other.Z - ahead.Z * other.X) > 0.4f && WorldLayout.DistanceToSegmentXZ(stop.Approach.X, stop.Approach.Z, o.A, o.B, out _) < 60f) across.Add(o);
+            }
+            bool Corner(Vec3 p)
+            {
+                if (HasNorthbridge && Vec3.DistanceXZ(p, NorthbridgeJunction.Centre) < 38f) return true;
+                foreach (Seg o in across)
+                    if (WorldLayout.DistanceToSegmentXZ(p.X, p.Z, o.A, o.B, out _) < o.Half + FleetRules.HalfLength(FleetRules.Taxi) + 6f) return true;
+                return false;
+            }
             Vec3 local = WorldGenerator.Rotate(stop.Position - stop.Approach, -yaw);
             int side = local.X < 0f ? -1 : 1;
             // A street of this width has a pavement: behind it if there is room, so that people need not walk round the taxi.
             foreach (float aside in seg.Paved && seg.Half >= 2.5f ? new[] { 2.8f, 0.6f } : new[] { 0.6f })
                 foreach (int s in new[] { side, -side })
-                    for (int i = 0; i < 8; i++)
+                    for (int i = 0; i < 14; i++)
                     {
                         float along = (i % 2 == 0 ? 1f : -1f) * (10f + i / 2 * 6f);
                         Vec3 at = stop.Approach + WorldGenerator.Rotate(new Vec3(s * (seg.Half + aside + wide), 0, along), yaw);
-                        if (Stand(c, at, yaw + (s > 0 ? 0f : 180f), FleetRules.Taxi, $"{stop.Mode}:{stop.Name}", rng)) return;
+                        if (!Corner(at) && Stand(c, at, yaw + (s > 0 ? 0f : 180f), FleetRules.Taxi, $"{stop.Mode}:{stop.Name}", rng)) return;
                     }
         }
 
@@ -273,7 +301,8 @@ namespace Afterfall.Domain.World
             if (Math.Abs(CoarseHeight(front.X, front.Z) - CoarseHeight(back.X, back.Z)) > half * 0.3f) return false;
             if (Vec3.DistanceXZ(at, _layout.PlayerSpawn) < 9f || StreetTraffic.Reserved(at)) return false;
             foreach (TransitStop s in _stops)
-                if (Vec3.DistanceXZ(s.Position, at) < 6f || Crosses(at, yaw, wide + 1f, half + 1f, s.Position, s.Approach)) return false;
+                // Not where passengers arrive either: what is made late is not made beside them (VehicleLoot.SpotIsFree).
+                if (Vec3.DistanceXZ(s.Position, at) < 6f || Vec3.DistanceXZ(s.Arrival, at) < half + FleetRules.ClearOfSurvivor + 1f || Crosses(at, yaw, wide + 1f, half + 1f, s.Position, s.Approach)) return false;
             foreach (var lane in NorthbridgeLanes.Pavements)
             {
                 var a = new Vec3(lane.X * .01f, 0, lane.Z * .01f);
