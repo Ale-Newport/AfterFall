@@ -134,7 +134,7 @@ namespace Afterfall.Presentation
                 if (!_touches[i]) continue;
                 WheelsDown++;
                 _along[i] = hit.forwardSlip;
-                slides = Mathf.Max(slides, SlipOf(_wheels[i], hit));
+                slides = Mathf.Max(slides, SlipOf(hit));
                 _travel[i] = Mathf.Clamp01((-_wheels[i].transform.InverseTransformPoint(hit.point).y - Def.WheelRadius) / _wheels[i].suspensionDistance);
                 // Only the terrain is anything but a road, a floor or a deck.
                 _under[i] = hit.collider != null && hit.collider.gameObject.layer == Layers.Terrain && _gc.TerrainTiles != null ? _gc.TerrainTiles.SurfaceAt(hit.point) : RoadSurface.Asphalt;

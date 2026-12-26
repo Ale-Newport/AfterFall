@@ -12,6 +12,9 @@ namespace Afterfall.Presentation
         private const int Puffs = 192;
         private const float Life = 2.1f;
 
+        /// <summary>Pixels of the billows, and how many of them, coarse and fine, there are across.</summary>
+        private const int Grain = 128, Coarse = 8, Fine = 20;
+
         private struct Corner
         {
             public Vector3 At;
@@ -28,6 +31,7 @@ namespace Afterfall.Presentation
         private readonly Corner[] _corners = new Corner[Puffs * 4];
         private Mesh _mesh;
         private Material _material;
+        private Texture2D _billows;
         private MeshRenderer _renderer;
         private int _next;
         private float _last = -Life;
@@ -72,6 +76,8 @@ namespace Afterfall.Presentation
             _mesh.SetSubMesh(0, new SubMeshDescriptor(0, indices.Length), MeshUpdateFlags.DontRecalculateBounds);
             _material = new Material(Resources.Load<Shader>("TyreDust")) { name = "Tyre dust" };
             _material.SetFloat("_Life", Life);
+            _billows = Billows();
+            _material.SetTexture("_Billows", _billows);
             gameObject.AddComponent<MeshFilter>().sharedMesh = _mesh;
             _renderer = gameObject.AddComponent<MeshRenderer>();
             _renderer.sharedMaterial = _material;
@@ -86,6 +92,35 @@ namespace Afterfall.Presentation
         {
             Destroy(_mesh);
             Destroy(_material);
+            Destroy(_billows);
+        }
+
+        /// <summary>Soft noise in two sizes that repeats: made once, so that a pixel of a puff costs one look into it.</summary>
+        internal static Texture2D Billows()
+        {
+            var pixels = new byte[Grain * Grain];
+            for (int y = 0; y < Grain; y++)
+                for (int x = 0; x < Grain; x++)
+                    pixels[y * Grain + x] = (byte)(255f * (0.65f * Noise(x, y, Coarse) + 0.35f * Noise(x, y, Fine)));
+            var t = new Texture2D(Grain, Grain, TextureFormat.R8, false, true) { name = "Billows", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+            t.SetPixelData(pixels, 0);
+            t.Apply(false, true);
+            return t;
+        }
+
+        private static float Noise(int x, int y, int cells)
+        {
+            float u = x * cells / (float)Grain, v = y * cells / (float)Grain;
+            int i = (int)u, j = (int)v;
+            float s = Mathf.SmoothStep(0f, 1f, u - i), t = Mathf.SmoothStep(0f, 1f, v - j);
+            return Mathf.Lerp(Mathf.Lerp(At(i, j, cells), At(i + 1, j, cells), s), Mathf.Lerp(At(i, j + 1, cells), At(i + 1, j + 1, cells), s), t);
+        }
+
+        private static float At(int i, int j, int cells)
+        {
+            uint h = (uint)(i % cells) * 374761393u + (uint)(j % cells) * 668265263u + (uint)cells * 2246822519u;
+            h = (h ^ (h >> 13)) * 1274126177u;
+            return ((h ^ (h >> 16)) & 0xffffu) / 65535f;
         }
 
         /// <summary>One puff from a point on the ground, in an sRGB colour; <paramref name="drift"/> is its speed at first (m/s).</summary>

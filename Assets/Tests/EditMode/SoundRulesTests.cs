@@ -405,11 +405,12 @@ namespace Afterfall.Tests.EditMode
         [Test]
         public void PullingAwayDoesNotSquealButLockedWheelsDo()
         {
-            Assert.AreEqual(0f, TyreRules.Slip(1.14f, 0.02f, 13f, 5.8f, Ground.Asphalt), 0.06f, "a wheel the engine spins on a hard road");
-            Assert.AreEqual(1f, TyreRules.Slip(1.14f, 0f, 13f, 5.8f, Ground.Dirt), "on loose ground it digs");
-            Assert.AreEqual(1f, TyreRules.Slip(0.95f, 0f, 0f, 15f, Ground.Asphalt), "a locked wheel slides");
-            Assert.AreEqual(1f, TyreRules.Slip(0f, 0.5f, 15f, 15f, Ground.Asphalt), "so does one that goes sideways");
-            Assert.AreEqual(1f, TyreRules.Slip(-0.95f, 0f, 0f, -6f, Ground.Asphalt), "backwards too");
+            // What the wheels of a sedan say under a full pedal at 21 km/h.
+            Assert.AreEqual(0f, EngineSoundRules.Skid(TyreRules.Slip(1.14f, 0.02f, false, Ground.Asphalt), 5.8f), "a wheel the engine spins on a hard road");
+            Assert.AreEqual(1f, TyreRules.Slip(1.14f, 0f, false, Ground.Dirt), "on loose ground it digs");
+            Assert.AreEqual(1f, TyreRules.Slip(0.95f, 0f, true, Ground.Asphalt), "a locked wheel slides");
+            Assert.AreEqual(1f, TyreRules.Slip(-0.95f, 0f, true, Ground.Asphalt), "backwards too");
+            Assert.AreEqual(1f, TyreRules.Slip(0f, 0.5f, false, Ground.Asphalt), "so does one that goes sideways");
         }
 
         [Test]

@@ -96,13 +96,13 @@ namespace Afterfall.Presentation
                     marks.Lift(i);
                     continue;
                 }
-                marks.Roll(i, hit.point, hit.normal, transform.right, SlipOf(w, hit), _rb.linearVelocity, _voices.Under, audio.Place.Wet, Def.Category == VehicleCategory.Atv ? 0.2f : 0.17f);
+                marks.Roll(i, hit.point, hit.normal, transform.right, SlipOf(hit), _rb.linearVelocity, _voices.Under, audio.Place.Wet, Def.Category == VehicleCategory.Atv ? 0.2f : 0.17f);
             }
         }
 
         /// <summary>How far one wheel slides (TyreRules.Slip).</summary>
-        private float SlipOf(WheelCollider w, in WheelHit hit) =>
-            TyreRules.Slip(hit.forwardSlip, hit.sidewaysSlip, w.rpm * w.radius * (Mathf.PI / 30f), ForwardSpeed, _voices != null ? _voices.Under : Ground.Asphalt);
+        private float SlipOf(in WheelHit hit) =>
+            TyreRules.Slip(hit.forwardSlip, hit.sidewaysSlip, Handbrake || Braking, _voices != null ? _voices.Under : Ground.Asphalt);
 
         /// <summary>The engine and gearbox it drives with (VehicleView.Drive.cs), as the ear wants them.</summary>
         private sealed class DriveSound : IVehicleSound
