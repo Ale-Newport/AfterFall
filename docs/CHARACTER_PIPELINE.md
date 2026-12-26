@@ -57,7 +57,9 @@ Unity imports them with `Editor/CharacterImport.cs`: generic rig, no animation, 
   - arm and leg bones are re-aimed along the procedural limbs (the model stands in an A-pose);
   - each frame, every bone takes its driver joint's change of rotation since rest: spine_02 halfway between pelvis and chest, the neck halfway between chest and head, hands with the forearms, the pelvis following the procedural pelvis.
 - So **every existing animation works unchanged**: walking, running, crouching, jumping, the infected's shamble and claw attack, tool swings, flinches, the death fall and sitting in a vehicle.
-- Held tools hang from a grip in the model's right palm. The survivor's backpack and satchel (sculpted, as before) hang on the model's chest.
+- Held tools hang from a grip in the model's right palm. A worn bag hangs on the model's chest bone. `TorsoShape` measures the trunk of each model once, clothes included; straps are pulled tight over it (the outline of a cut through the trunk, its hollows bridged: `MeshFactory.WornStraps`), and a pack or duffel, drawn with the item's own model without its loose straps, leans with the back and touches it (`HumanoidRig.Pack.cs`). A satchel hangs behind the left hip, clear of the hand.
+- The glowing eyes of the infected keep only their front (`CharacterModels.FrontOf`): the back of the eyeball showed through an open mouth.
+- Cut-out hair turns the normals of its far side to the eye; seen from behind they had full reflection, and dark curls glinted white against the sky.
 - `CharacterModels.Enabled = false` (or missing assets) falls back to the procedural bodies everywhere.
 
 - `CharacterModels.Instantiate` adds a `LODGroup`: full parts until the model is 11 % of the screen high, the `_lod1` parts (no shadows) down to 0.6 %, then nothing.
