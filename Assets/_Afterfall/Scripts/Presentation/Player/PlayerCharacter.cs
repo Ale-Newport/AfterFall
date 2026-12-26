@@ -165,6 +165,11 @@ namespace Afterfall.Presentation
         public float Act(BodyAction action, Vector3 target, System.Func<HandHold> track)
         {
             if (Rig == null) return 0f;
+            if (_inUseUntil > 0f && !_keepInUse)
+            {
+                _inUseUntil = 0f;
+                if (Vehicle == null && !Climbing) ShowInHand();
+            }
             // A door's handle or something on the ground out of reach: step up to it first, then take it.
             float walk = Vehicle != null ? 0f :
                 action == BodyAction.OpenDoor ? PlanApproach(target, HandleStandOff) :
@@ -184,6 +189,44 @@ namespace Afterfall.Presentation
             float contact = walk + BodyActions.Duration(action) * BodyActions.Contact(action);
             if (_gc.Audio != null) _gc.Audio.Acted(action, target, contact);
             return contact;
+        }
+
+        /// <summary>As <see cref="Act(BodyAction, Vector3)"/>, with <paramref name="itemId"/> in the hand meanwhile (see <see cref="HoldInUse"/>).</summary>
+        public float ActWith(string itemId, BodyAction action, Vector3 target)
+        {
+            HoldInUse(itemId, 1f);
+            _keepInUse = itemId != null;
+            float contact = Act(action, target);
+            _keepInUse = false;
+            if (itemId != null) _inUseUntil = _actFaceUntil + BodyActions.Duration(action) * 0.15f;
+            return contact;
+        }
+
+        private ItemDefinition _inUse;
+        private float _inUseUntil;
+        private bool _keepInUse;
+
+        /// <summary>
+        /// What the hand holds for the next <paramref name="seconds"/> in place of the thing picked on the hotbar: the tool a job
+        /// takes from the backpack, the can that is poured from; "" for an empty hand, null to leave it. The next action and
+        /// <see cref="EndAction"/> put it away.
+        /// </summary>
+        public void HoldInUse(string itemId, float seconds)
+        {
+            if (itemId == null || Rig == null || Vehicle != null) return;
+            ItemDefinition def = null;
+            if (itemId.Length > 0 && !_gc.Session.Content.Items.TryGet(itemId, out def)) return;
+            _inUse = def;
+            _inUseUntil = Time.time + seconds;
+            Rig.SetHeldItem(def);
+        }
+
+        /// <summary>What is seen in the hand now: an open book while reading, what an action or a job uses, or the thing picked on the hotbar.</summary>
+        private void ShowInHand()
+        {
+            ReadingState read = _gc.Session.Player.Reading;
+            if (read != null && Rig.Action == BodyAction.None && _gc.Session.Content.Items.TryGet(read.ItemId, out ItemDefinition book)) Rig.SetHeldItem(book, true);
+            else Rig.SetHeldItem(Time.time < _inUseUntil ? _inUse : _gc.Session.EquippedItem);
         }
 
         /// <summary>How far from a handle the survivor stands to take it (the right hand's natural reach).</summary>
@@ -330,7 +373,7 @@ namespace Afterfall.Presentation
         public void EndAction()
         {
             Rig?.StopAction();
-            _actFaceUntil = 0f;
+            _actFaceUntil = _inUseUntil = 0f;
             _pendingAct = BodyAction.None;
             _approachUntil = 0f;
             _keepClearUntil = 0f;
@@ -369,7 +412,7 @@ namespace Afterfall.Presentation
             }
             if (_railBuilding == null) return;
             if (!StairRails.Find(_railBuilding, transform.position, transform.forward, out HandHold hold, out bool right)) return;
-            if (right && _gc.Session.EquippedItem != null) return;
+            if (right && Rig.HoldsSomething) return;
             Rig.SetRail(right, hold);
         }
 
@@ -411,7 +454,7 @@ namespace Afterfall.Presentation
             bool dead = state.Vitals.IsDead;
             if (UpdateClimb(dt, dead)) return;
             Rig.SetDead(dead);
-            Rig.SetHeldItem(_gc.Session.EquippedItem);
+            ShowInHand();
             ShowPack();
 
             Vector2 move = Vector2.zero;

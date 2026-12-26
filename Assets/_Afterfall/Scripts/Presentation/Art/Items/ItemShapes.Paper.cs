@@ -15,6 +15,7 @@ namespace Afterfall.Presentation.Art.Items
         {
             const string g = "paper";
             Add(g, "book", ItemPose.Flat, PaperBook);
+            Add(g, "book_open", ItemPose.Flat, PaperBookOpen);
             Add(g, "paperback", ItemPose.Flat, PaperPaperback);
             Add(g, "periodical", ItemPose.Flat, PaperMagazine); // "magazine" is the weapons family's gun magazine
             Add(g, "newspaper", ItemPose.Flat, PaperNewspaper);
@@ -238,6 +239,31 @@ namespace Afterfall.Presentation.Art.Items
             m.Surface = ItemSurface.Fabric;
             PaperStrip(m, Xf.Identity, new[] { new P3(w * 0.15f, t * 0.5f, d * 0.5f - 0.01f), new P3(w * 0.15f, t * 0.45f, d * 0.5f + 0.004f),
                 new P3(w * 0.16f, t * 0.15f, d * 0.5f + 0.014f), new P3(w * 0.18f, 0.0005f, d * 0.5f + 0.03f) }, -P3.Right, 0.007f, 0.0006f, band, band.Darker(0.2f), band.Darker(0.2f));
+        }
+
+        /// <summary>
+        /// Any book, magazine or manual lying open in the reader's hands: P w, h of a page (0.13 × 0.2 m). Colours: cover, band, page.
+        /// </summary>
+        private static void PaperBookOpen(ItemMesh m, ShapeArgs a)
+        {
+            float w = Math.Clamp(a.P("w", 0.14f), 0.1f, 0.17f), d = Math.Clamp(a.P("h", 0.21f), 0.15f, 0.25f);
+            Rgba cover = a.C(0, "#7B2D26"), page = Rgba.Hex("#EFE8D6", White), ink = page.Darker(0.45f);
+            const float board = 0.0025f, thick = 0.011f;
+            foreach (float s in new[] { -1f, 1f })
+            {
+                // Each half rises a little to its outer edge; the leaves arch out of the fold.
+                Xf half = Xf.RotZ(s * 7f);
+                m.Surface = ItemSurface.Painted;
+                Prim.Box(m, half * Xf.Move(s * w * 0.5f, board * 0.5f, 0f), w, board, d, cover);
+                m.Surface = ItemSurface.Matte;
+                Prim.Box(m, half * Xf.Move(s * (w * 0.5f - 0.002f), board + thick * 0.5f, 0f), w - 0.006f, thick, d - 0.008f, page);
+                float y = board + thick + 0.0005f, x0 = s > 0f ? 0.018f : -w + 0.02f, x1 = x0 + w - 0.038f;
+                for (int i = 0; i < 11; i++)
+                {
+                    float z = d * 0.4f - i * d * 0.075f;
+                    PaperDecal(m, half, x0, z - 0.003f, i % 5 == 4 ? (x0 + x1) * 0.5f : x1, z, y, ink);
+                }
+            }
         }
 
         /// <summary>

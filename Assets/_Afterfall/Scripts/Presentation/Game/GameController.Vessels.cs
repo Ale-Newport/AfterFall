@@ -20,7 +20,7 @@ namespace Afterfall.Presentation
             if (Busy() || _vesselPending) return OpResult.Fail("busy", "");
             if (!Session.WaterInReach(Session.Player.Position, out _, out bool sea) || sea) return Session.ItemUse.Fill(slot);
             Transform t = Player.transform;
-            float contact = Player.Act(BodyAction.Harvest, t.position + t.forward);
+            float contact = Player.ActWith(ItemIn(slot), BodyAction.Harvest, t.position + t.forward);
             StartCoroutine(VesselAt(slot, contact, () => Session.ItemUse.Fill(slot)));
             return OpResult.Success("");
         }
@@ -31,7 +31,7 @@ namespace Afterfall.Presentation
             if (Busy() || _vesselPending) return OpResult.Fail("busy", "");
             Structure fire = Session.ItemUse.LitFireNear(Session.Player.Position);
             if (fire == null) return OpResult.Fail("no_fire", "You need a lit campfire, a stove or a cooker with power close by.");
-            float contact = Player.Act(BodyAction.Reach, fire.Position.ToUnity() + Vector3.up * 0.5f);
+            float contact = Player.ActWith(ItemIn(slot), BodyAction.Reach, fire.Position.ToUnity() + Vector3.up * 0.5f);
             StartCoroutine(VesselAt(slot, contact, () => cook ? Session.ItemUse.Cook(slot) : Session.ItemUse.Boil(slot)));
             return OpResult.Success("");
         }
@@ -41,7 +41,7 @@ namespace Afterfall.Presentation
         {
             if (Busy() || _vesselPending) return OpResult.Fail("busy", "");
             Transform t = Player.transform;
-            float contact = Player.Act(BodyAction.Reach, t.position + t.forward * 0.55f + Vector3.up * 0.7f);
+            float contact = Player.ActWith(ItemIn(slot), BodyAction.Reach, t.position + t.forward * 0.55f + Vector3.up * 0.7f);
             StartCoroutine(VesselAt(slot, contact, () => into < 0 ? Session.ItemUse.Empty(slot) : Session.ItemUse.Pour(slot, into)));
             return OpResult.Success("");
         }

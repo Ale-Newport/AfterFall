@@ -21,6 +21,26 @@ namespace Afterfall.Tests
         // ------------------------------------------------------------------ R
 
         [Test]
+        public void AJob_TakesItsToolFromTheBackpack_WhateverIsInTheHand()
+        {
+            GameSession s = TestSupport.NewSession(9390);
+            Inventory bag = s.Player.Inventory;
+            for (int i = 0; i < bag.SlotCount; i++) bag.TakeFromSlot(i, int.MaxValue);
+            Assert.AreEqual("", s.InHandFor(HeldJob.Board), "bare hands without a hammer");
+            Assert.AreEqual("", s.InHandFor(HeldJob.Burn), "firewood is laid with bare hands");
+            foreach (string id in new[] { "canned_potato", "crowbar", "hammer_stone", "shovel", "bolt_cutters" }) Assert.IsTrue(bag.TryAdd(id, 1), id);
+            Assert.AreEqual("hammer_stone", s.InHandFor(HeldJob.Board));
+            Assert.AreEqual("hammer_stone", s.InHandFor(HeldJob.BoardWindow));
+            Assert.AreEqual("crowbar", s.InHandFor(HeldJob.Pry));
+            Assert.AreEqual("shovel", s.InHandFor(HeldJob.Bury));
+            CollectionAssert.Contains(new[] { "crowbar", "bolt_cutters" }, s.InHandFor(HeldJob.Padlock));
+            CollectionAssert.Contains(new[] { "crowbar", "hammer_stone" }, s.InHandFor(HeldJob.Fitting));
+            Assert.AreEqual("", s.InHandFor(HeldJob.ShutWindow));
+            Assert.IsNull(s.InHandFor(HeldJob.SmashWindow), "a window is struck in with what is in the hand");
+            Assert.IsNull(s.InHandFor(HeldJob.Shoulder));
+        }
+
+        [Test]
         public void AFirearmThatTakesRounds_IsReloaded_WhateverStandsNear()
         {
             foreach (KeyTarget at in Targets)

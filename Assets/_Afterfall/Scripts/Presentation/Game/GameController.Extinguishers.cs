@@ -23,7 +23,7 @@ namespace Afterfall.Presentation
             if (problem.Length > 0) return OpResult.Fail("extinguish", problem);
             string itemId = Session.Player.Inventory.GetSlot(slot).ItemId;
             Transform t = Player.transform;
-            float contact = Player.Act(BodyAction.Reach, t.position + t.forward * 0.6f + Vector3.up * 1.1f);
+            float contact = Player.ActWith(itemId, BodyAction.Reach, t.position + t.forward * 0.6f + Vector3.up * 1.1f);
             StartCoroutine(SprayAt(itemId, slot, contact));
             return OpResult.Success("");
         }

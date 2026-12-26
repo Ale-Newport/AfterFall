@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Progress;
@@ -59,6 +60,32 @@ namespace Afterfall.Services
             _bagOnly.Clear();
             _bagOnly.Add(bag);
             return ToolActions.Find(actions, _bagOnly);
+        }
+
+        /// <summary>
+        /// What the hands work with in <paramref name="job"/>: the id of a tool in the backpack, "" for bare hands, or null when the
+        /// thing already in the hand does it (a window struck in, a shoulder put to a door).
+        /// </summary>
+        public string InHandFor(HeldJob job)
+        {
+            switch (job)
+            {
+                case HeldJob.Fitting: case HeldJob.Furniture: return ToolFor(DismantleRules.Tools);
+                case HeldJob.Board: case HeldJob.BoardWindow: return ToolFor("hammer");
+                case HeldJob.Unboard: case HeldJob.UnboardWindow: return ToolFor(PlankRules.RemoveTools);
+                case HeldJob.Pry: return ToolFor(BreakInRules.CrowbarAction);
+                case HeldJob.Padlock: return ToolFor(LockRules.CutAction + "|" + LockRules.PryAction);
+                case HeldJob.Bury: return ToolFor(CorpseRules.DigAction);
+                case HeldJob.Burn: return PyreWith() == "petrol" ? Player.Inventory.GetSlot(Afterfall.Domain.Vehicles.FuelRules.CanWithFuel(Player.Inventory)).ItemId : "";
+                case HeldJob.ClearWindow: case HeldJob.ShutWindow: return "";
+                default: return null;
+            }
+        }
+
+        private string ToolFor(string actions)
+        {
+            ToolRef tool = CarriedTool(actions);
+            return tool.Found ? tool.Inventory.GetSlot(tool.Slot).ItemId : "";
         }
 
         private OpResult CanWork()

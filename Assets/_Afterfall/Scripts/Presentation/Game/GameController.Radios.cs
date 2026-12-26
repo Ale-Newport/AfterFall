@@ -21,7 +21,7 @@ namespace Afterfall.Presentation
             if (problem.Length > 0) return OpResult.Fail("radio", problem);
             string itemId = Session.Player.Inventory.GetSlot(slot).ItemId;
             Transform t = Player.transform;
-            float contact = Player.Vehicle == null ? Player.Act(BodyAction.Reach, t.position + t.forward * 0.22f + Vector3.up * 1.55f) : 0.5f;
+            float contact = Player.Vehicle == null ? Player.ActWith(itemId, BodyAction.Reach, t.position + t.forward * 0.22f + Vector3.up * 1.55f) : 0.5f;
             StartCoroutine(CallAt(itemId, slot, contact));
             return OpResult.Success("");
         }

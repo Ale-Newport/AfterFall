@@ -275,10 +275,16 @@ namespace Afterfall.Presentation
             }
         }
 
-        /// <summary>Shows a model of the held tool, weapon or item in the right fist.</summary>
-        public void SetHeldItem(ItemDefinition item)
+        /// <summary>Something is in the hand.</summary>
+        public bool HoldsSomething => _heldItem.Length > 0;
+
+        /// <summary>
+        /// Shows a model of the held tool, weapon or item in the right fist; one that is being <paramref name="read"/> lies open in
+        /// both hands.
+        /// </summary>
+        public void SetHeldItem(ItemDefinition item, bool read = false)
         {
-            string id = item?.Id ?? "";
+            string id = item == null ? "" : read ? item.Id + "|read" : item.Id;
             if (id == _heldItem) return;
             _heldItem = id;
             if (_held != null) Destroy(_held.gameObject);
@@ -300,11 +306,12 @@ namespace Afterfall.Presentation
                 if (open != null) kit = open;
                 _umbrellaUp = open != null;
             }
+            if (read) kit = ItemModelMeshes.As(item, "book_open") ?? kit;
             if (kit != null)
             {
                 // Catalogue items with an art description: the item model kit, built to the same convention.
                 GameObject go = Shapes.Mesh(_held, "Model", kit.Mesh, kit.Materials[0], Vector3.zero);
-                SetCarry(kit, go.transform);
+                SetCarry(kit, go.transform, read);
                 go.GetComponent<Renderer>().sharedMaterials = kit.Materials;
                 go.layer = gameObject.layer;
                 var r = go.GetComponent<Renderer>();
@@ -547,6 +554,7 @@ namespace Afterfall.Presentation
                 pose.ForeR = -98f;
             }
             else if (holding && _carry == Carry.Hung) pose = HangArm(pose, armAmp * s);
+            else if (holding && _carry == Carry.Read) pose = ReadPose(pose, breath);
             else if (holding)
             {
                 // Carry the tool ready at the hip.

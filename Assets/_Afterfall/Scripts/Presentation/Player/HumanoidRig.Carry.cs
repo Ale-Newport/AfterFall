@@ -18,7 +18,10 @@ namespace Afterfall.Presentation
             Hung,
 
             /// <summary>Stands upright beside the palm.</summary>
-            Level
+            Level,
+
+            /// <summary>Lies open in both hands before the chest.</summary>
+            Read
         }
 
         /// <summary>Half the width of the hips with the leg's swing (metres).</summary>
@@ -35,12 +38,12 @@ namespace Afterfall.Presentation
         public Vector3 Spout => _spout.HasValue && _held != null ? _held.TransformPoint(_spout.Value) : Hand.position;
 
         /// <summary>Lays the model of something that is no tool into the hand.</summary>
-        private void SetCarry(ItemModelMeshes.Built kit, Transform model)
+        private void SetCarry(ItemModelMeshes.Built kit, Transform model, bool read)
         {
-            _carry = Carry.Fist;
+            _carry = read ? Carry.Read : Carry.Fist;
             _carryTurn = _tip = 0f;
             _spout = null;
-            if (kit == null || _umbrellaUp || kit.Model.Pose == ItemPose.Handled) return;
+            if (kit == null || read || _umbrellaUp || kit.Model.Pose == ItemPose.Handled) return;
             Bounds b = kit.Mesh.bounds;
             if (kit.Model.Pose == ItemPose.Flat)
             {
@@ -85,6 +88,37 @@ namespace Afterfall.Presentation
             return p;
         }
 
+        /// <summary>Reading: the elbows at the sides, the forearms up, the eyes on the page.</summary>
+        private Pose ReadPose(Pose p, float breath)
+        {
+            p.ArmR = new Vector3(-14f, -18f, 6f);
+            p.ArmL = new Vector3(-14f, 18f, -6f);
+            p.ForeR = p.ForeL = -92f;
+            p.HeadRot = new Vector3(27f + breath * 0.4f + Mathf.Sin(_time * 0.23f), Mathf.Sin(_time * 0.55f) * 2.5f, 0f);
+            return p;
+        }
+
+        /// <summary>Where the open book is: before the breastbone, tilted to the eyes.</summary>
+        private void Leaves(out Vector3 at, out Quaternion slope)
+        {
+            slope = transform.rotation * Quaternion.Euler(-38f, 0f, 0f);
+            at = _chest.TransformPoint(new Vector3(0f, 0.12f, 0.36f));
+        }
+
+        /// <summary>The hands take the open book by its outer edges, the fingers under the covers and the thumbs on the pages.</summary>
+        private void PlaceReadingHands()
+        {
+            if (_carry != Carry.Read || _held == null || _dead || _down || _act != BodyAction.None) return;
+            Leaves(out Vector3 at, out Quaternion slope);
+            float half = _held.childCount > 0 ? _held.GetChild(0).GetComponent<MeshFilter>().sharedMesh.bounds.extents.x - 0.012f : 0.14f;
+            Vector3 up = slope * Vector3.up, side = slope * Vector3.right, top = slope * Vector3.forward;
+            _holdL = new HandHold(at - side * half - top * 0.02f, up, (side + top * 0.7f).normalized);
+            _holdR = new HandHold(at + side * half - top * 0.02f, up, (top * 0.7f - side).normalized);
+            _ikTargetL = _holdL.Point;
+            _ikTargetR = _holdR.Point;
+            _ikWeightL = _ikWeightR = 1f;
+        }
+
         /// <summary>
         /// What hangs or stands upright does so whatever the fist does, until it is put to the mouth, thrown or tipped out: then
         /// it turns with the hand. Called once the arms are placed.
@@ -92,6 +126,12 @@ namespace Afterfall.Presentation
         private void TurnCarried(float dt)
         {
             if (_carry == Carry.Fist || _held == null) return;
+            if (_carry == Carry.Read)
+            {
+                Leaves(out Vector3 at, out Quaternion slope);
+                _held.SetPositionAndRotation(at, slope);
+                return;
+            }
             bool lies = _dead || _down;
             bool tipped = _act == BodyAction.Eat || _act == BodyAction.Drink || _act == BodyAction.Throw;
             _carryTurn = lies || _strokeWeight > 0f ? 1f : Mathf.MoveTowards(_carryTurn, tipped ? 1f : 0f, dt * 4f);

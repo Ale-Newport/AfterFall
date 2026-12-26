@@ -525,7 +525,7 @@ namespace Afterfall.Domain.Animals
         public static string DishProblem(ContentDatabase content, Structure dish, Inventory inv) => FindWater(content, dish, inv, out _, out _);
 
         /// <summary>The slot of the first vessel in <paramref name="inv"/> whose water fits <paramref name="dish"/>; "" or why not.</summary>
-        private static string FindWater(ContentDatabase content, Structure dish, Inventory inv, out int slot, out ItemDefinition dishDef)
+        public static string FindWater(ContentDatabase content, Structure dish, Inventory inv, out int slot, out ItemDefinition dishDef)
         {
             slot = -1;
             dishDef = null;

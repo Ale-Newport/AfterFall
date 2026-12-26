@@ -22,6 +22,7 @@ namespace Afterfall.Presentation
         internal Held ScriptedHold { get; set; }
 
         private HeldJob _job;
+        private string _jobItem;
         private IInteractable _jobTarget;
         private float _jobTick;
         private bool _jobStopped;
@@ -122,6 +123,7 @@ namespace Afterfall.Presentation
                 _job = job;
                 _jobTarget = _target;
                 _jobTick = HeldTick;
+                _jobItem = Session.InHandFor(job);
                 _smash = 0f;
             }
             _jobTick += Time.deltaTime;
@@ -133,6 +135,8 @@ namespace Afterfall.Presentation
                 _jobTick = 0f;
                 Do(job, dt);
             }
+            // The tool that does it is in the hand, whatever is picked on the hotbar; a padlock's own action brings it along.
+            if (_job != HeldJob.None && _job != HeldJob.Padlock) Player.HoldInUse(_jobItem, 0.5f);
             if (_job == HeldJob.SmashWindow || _job == HeldJob.ShutWindow) CurrentPrompt = Doing(job) + "…";
             else if (_job != HeldJob.None) CurrentPrompt = $"{Doing(job)}… {Session.HeldWork01 * 100f:0}%";
             return true;
@@ -223,7 +227,7 @@ namespace Afterfall.Presentation
             {
                 // Each blow of the hammer is heard as it lands; a crowbar works on without a break.
                 if (Player.Rig.Action == motion) return;
-                Player.Act(motion, at);
+                Player.ActWith(_jobItem, motion, at);
                 return;
             }
             Toast(r.Message, Severity.Success);

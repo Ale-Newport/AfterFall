@@ -25,7 +25,7 @@ namespace Afterfall.Presentation
             if (!can.Ok) return can;
             Inventory inv = Session.Player.Inventory;
             string itemId = inv.GetSlot(slot).ItemId;
-            float contact = Player.Act(BodyAction.Saw, Player.transform.position + Vector3.up * 1.0f + Player.transform.forward * 0.45f);
+            float contact = Player.ActWith(itemId, BodyAction.Saw, Player.transform.position + Vector3.up * 1.0f + Player.transform.forward * 0.45f);
             StartCoroutine(SharpenAt(slot, itemId, contact));
             return OpResult.Success("");
         }

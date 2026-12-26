@@ -31,17 +31,17 @@ namespace Afterfall.Presentation
 
         /// <summary>Cuts (bolt cutters) or prises (a crowbar) the padlock off <paramref name="target"/> at the contact moment.</summary>
         public OpResult BreakPadlock(EntityId target, int slot) =>
-            AtLock(target, BodyAction.Repair, () => Warn(Session.BreakPadlock(target, slot)));
+            AtLock(target, BodyAction.Repair, () => Warn(Session.BreakPadlock(target, slot)), slot);
 
         /// <summary>Slips the latch of <paramref name="door"/> with the card in <paramref name="slot"/> at the contact moment.</summary>
         public OpResult SlipLatch(EntityId door, int slot) =>
-            AtLock(door, BodyAction.Reach, () => Warn(Session.SlipLatch(door, slot)));
+            AtLock(door, BodyAction.Reach, () => Warn(Session.SlipLatch(door, slot)), slot);
 
-        private OpResult AtLock(EntityId target, BodyAction action, Action apply)
+        private OpResult AtLock(EntityId target, BodyAction action, Action apply, int tool = -1)
         {
             if (_lockPending || _strikePending || Session.Now < Session.Player.NextActionTime) return OpResult.Fail("busy", "");
             if (!Session.World.Structures.TryGetValue(target, out Structure s)) return OpResult.Fail("missing", "There is nothing there.");
-            float contact = Player.Act(action, LockPoint(s));
+            float contact = Player.ActWith(tool < 0 ? null : ItemIn(tool), action, LockPoint(s));
             StartCoroutine(LockAt(contact, apply));
             return OpResult.Success("");
         }

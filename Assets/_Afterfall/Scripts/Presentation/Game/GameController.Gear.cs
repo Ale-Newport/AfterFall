@@ -37,7 +37,7 @@ namespace Afterfall.Presentation
             if (_strikePending || Session.Now < Session.Player.NextActionTime) return OpResult.Fail("busy", "");
             OpResult can = Session.CanReload(slot);
             if (!can.Ok) return can;
-            float contact = Player.Act(BodyAction.Reload, Player.transform.position + Vector3.up * 1.1f + Player.transform.forward * 0.4f);
+            float contact = Player.ActWith(slot < 0 ? null : ItemIn(slot), BodyAction.Reload, Player.transform.position + Vector3.up * 1.1f + Player.transform.forward * 0.4f);
             StartCoroutine(ReloadAt(slot, contact));
             return OpResult.Success("");
         }
