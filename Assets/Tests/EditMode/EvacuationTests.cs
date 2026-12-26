@@ -107,6 +107,30 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void NobodyIsToldTheBusHasGone_WhileTheyLookAtIt()
+        {
+            GameSession g = Start();
+            EvacuationPost post = Post(g, "Gullhaven");
+            Assert.IsNotNull(Visit(g, post, post.OpensAt + 1));
+            TestSupport.Run(g, 2);
+            var told = new List<string>();
+            g.Events.Subscribe<Notification>(n => told.Add(n.Message));
+            int Gone() => told.Count(t => t.StartsWith("The last bus from Gullhaven has left."));
+            // Only its far end is in sight, where the bus stands.
+            Vec3 bus = post.At + WorldGenerator.Rotate(new Vec3(0f, 0f, -BasinWorld.PostHalfDepth), post.Yaw);
+            g.PlaceInView = at => Vec3.DistanceXZ(at, bus) < 3f;
+            OutbreakTests.At(g, post.LeavesAt + .01);
+            TestSupport.Run(g, 5);
+            Assert.AreEqual(PostStage.Closed, g.StageOf(post));
+            Assert.IsTrue(g.PostInView(post));
+            Assert.AreEqual(0, Gone());
+            Assert.AreEqual("closed", g.CheckLeave(post).Code, "It takes nobody any more, seen or not");
+            g.PlaceInView = _ => false;
+            TestSupport.Run(g, 5);
+            Assert.AreEqual(1, Gone(), string.Join("\n", told));
+        }
+
+        [Test]
         public void ANameOnTheListGivesRationsOnce_AndASeatOnAnyBus()
         {
             GameSession g = Start();

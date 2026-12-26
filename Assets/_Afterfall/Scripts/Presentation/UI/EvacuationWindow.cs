@@ -33,7 +33,7 @@ namespace Afterfall.Presentation.UI
         }
 
         internal static string PromptOf(GameSession session, EvacuationPost post) =>
-            session.StageOf(post) == PostStage.Open ? $"[E] Evacuation post · {(session.Registered ? "Board the bus" : "Put your name down")}" : "[E] Look at the empty table";
+            session.StageOf(post) == PostStage.Open ? $"[E] Evacuation post · {(session.Registered ? "Board the bus" : "Put your name down")}" : "[E] Look at the table";
 
         private void Board()
         {
@@ -65,6 +65,7 @@ namespace Afterfall.Presentation.UI
                 _status.text = $"{session.World.Clock.FormatTime()} · The last bus left {leaves}";
                 _text.text = stage == PostStage.Abandoned
                     ? "The list still lies on the table, held down by a stone. The names on the last page are not crossed out. Behind the tents stand the crates that did not fit on the bus."
+                    : Gc.Evacuation.StillThere(_post) ? "The man at the table has shut the list. \"The last bus is full. Nobody else gets a seat.\""
                     : "The table is empty. In the dust of the yard are the tracks of a bus.";
                 _why.text = session.Registered ? "Your name is on the first page." : "";
                 return;

@@ -184,6 +184,40 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void WhoWaitsInTheWay_StepsAside_FurtherAheadOfAFastCarAndOfAHorn()
+        {
+            const float w = 0.9f, l = 2.2f;
+            bool At(float right, float ahead, float speed, bool horn = false) => ImpactRules.InItsWay(right, ahead, speed, w, l, horn);
+            Assert.IsTrue(At(0f, 0f, 0f), "it stands on their place");
+            Assert.IsFalse(At(0f, l + 1f, 0f), "nobody minds a car that stands beside them");
+            Assert.IsTrue(At(0f, l + 1f, 3f));
+            Assert.IsFalse(At(0f, 30f, 8f));
+            Assert.IsTrue(At(0f, 30f, 8f, true));
+            Assert.IsTrue(At(0f, 30f, 16f));
+            Assert.IsFalse(At(w + ImpactRules.Berth + 0.1f, 5f, 16f), "it goes past them");
+            Assert.IsFalse(At(0f, -l - 1f, 16f), "it has passed");
+            foreach (bool left in new[] { false, true })
+            {
+                float last = 0f;
+                for (float right = 0f; right < w + ImpactRules.Berth; right += 0.4f)
+                {
+                    float to = ImpactRules.Aside(right, left, w);
+                    Assert.AreEqual(left, to < 0f);
+                    Assert.IsFalse(At(to, 0f, 16f), "clear of it");
+                    Assert.Greater(Math.Abs(to), last + 0.2f, "and not in the place of whoever stood further in");
+                    last = Math.Abs(to);
+                }
+            }
+            // From the middle of the lane they are out of it well before it is there.
+            for (float speed = 1f; speed < 30f; speed += 1f)
+            {
+                float reach = l;
+                while (At(0f, reach + 0.1f, speed)) reach += 0.1f;
+                Assert.Greater((reach - l) / speed, w / StreetPerson.RunSpeed + 0.5f, $"at {speed} m/s");
+            }
+        }
+
+        [Test]
         public void SomebodyInThePath_IsFound_AndNobodyBesideIt()
         {
             GameSession g = StreetPanicTests.City(out StreetTraffic.District area);

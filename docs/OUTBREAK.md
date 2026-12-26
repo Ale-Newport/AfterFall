@@ -70,6 +70,8 @@ Three evacuation posts, beside the bus stops of Northbridge, Gullhaven and Great
 - **The ground** comes from the survey (`BasinWorld.PostSite`): the nearest open spot to the stop, clear of roads, houses and their paths. The table, tents and sandbags are keyed fixtures (`evac:<town>:<thing>`), made once when the survivor is within 420 m and not looking.
 - **The table** takes a name once and gives a ration pack. The list serves every post. Nobody who carries the infection is taken, and nobody boards with the infected on their heels.
 - **Boarding** ends the run after a question (`GameSession.LeaveRegion`, `SurvivorEvacuated`). In a run with one life its saves go and it is remembered as a survivor who got out; otherwise the saves stay.
+- **The people** at the post are drawn, not simulated (`EvacuationViews`). A car that comes at them does not hit them and is not stopped by them: they step aside while there is time (`ImpactRules.InItsWay`, sooner with the horn) and go back to their places once it has passed or stands clear.
+- **The last bus** does not vanish before anybody's eyes. After closing, the table takes nobody, but the bus and its people stay until the survivor looks away or sleeps (`GameSession.PostInView`), and only then is it said that the bus has left.
 - **Staying** has its own reward: once the district has fallen the crates the army left stand behind the tents, with a few infected about unless a base is near.
 
 ## Smoke in the sky
