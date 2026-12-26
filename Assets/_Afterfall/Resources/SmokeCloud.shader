@@ -161,6 +161,9 @@ Shader "Hidden/Afterfall/SmokeCloud"
                 // Lamps and fires light it from inside; however near a fire is, its light spreads through the smoke and does not
                 // burn a white hole into it.
                 lamps /= 1.0 + 0.3 * max(lamps.r, max(lamps.g, lamps.b));
+                // Thrown about in it the light of the sky loses most of its blue, or by night the cloud would be violet round a fire.
+                sky = lerp(dot(sky, float3(0.33, 0.34, 0.33)).xxx, sky, 0.45);
+                side = lerp(dot(side, float3(0.33, 0.34, 0.33)).xxx, side, 0.45);
                 float3 color = float3(0.545, 0.555, 0.57) * (sky * (found.x * 0.75) + side * (found.z * 0.26) + sun * (found.y * 0.42) + lamps * (found.z * 0.42));
                 return InTheAir(color, 1.0 - found.w, ray, away, pixel);
             }
