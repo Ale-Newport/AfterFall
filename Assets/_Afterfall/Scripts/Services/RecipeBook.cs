@@ -72,10 +72,7 @@ namespace Afterfall.Services
             ItemCatalog items = session.Content.Items;
             foreach (RecipeDefinition r in session.PlayerRecipes())
             {
-                var words = new System.Text.StringBuilder(r.Name).Append(' ').Append(r.Category);
-                foreach (ItemAmount a in r.Outputs) words.Append(' ').Append(items.NameOf(a.ItemId));
-                foreach (ItemAmount a in r.Inputs) words.Append(' ').Append(items.NameOf(a.ItemId));
-                var e = new RecipeEntry { Recipe = r, Group = RecipeGroups.Of(r.Category), Order = _all.Count, Words = words.ToString().ToLowerInvariant() };
+                var e = new RecipeEntry { Recipe = r, Group = RecipeGroups.Of(r.Category), Order = _all.Count, Words = WordsOf(r, items) };
                 _all.Add(e);
                 _byId[r.Id] = e;
             }
@@ -194,7 +191,16 @@ namespace Afterfall.Services
             into.Sort((a, b) => a.Rank != b.Rank ? a.Rank.CompareTo(b.Rank) : a.Order.CompareTo(b.Order));
         }
 
-        private static bool Matches(RecipeEntry e, string[] words)
+        /// <summary>What a recipe can be found by: its name, category, products and ingredients.</summary>
+        internal static string WordsOf(RecipeDefinition r, ItemCatalog items)
+        {
+            var words = new System.Text.StringBuilder(r.Name).Append(' ').Append(r.Category);
+            foreach (ItemAmount a in r.Outputs) words.Append(' ').Append(items.NameOf(a.ItemId));
+            foreach (ItemAmount a in r.Inputs) words.Append(' ').Append(items.NameOf(a.ItemId));
+            return words.ToString().ToLowerInvariant();
+        }
+
+        internal static bool Matches(RecipeEntry e, string[] words)
         {
             foreach (string w in words)
                 if (e.Words.IndexOf(w, StringComparison.Ordinal) < 0) return false;
