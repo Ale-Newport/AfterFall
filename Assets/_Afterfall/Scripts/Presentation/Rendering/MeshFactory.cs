@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Afterfall.Presentation
 {
@@ -162,28 +164,62 @@ namespace Afterfall.Presentation
     /// </summary>
     public sealed partial class MeshBuilder
     {
-        private readonly List<Vector3> _v = new List<Vector3>();
-        private readonly List<Vector3> _n = new List<Vector3>();
-        private readonly List<Color> _c = new List<Color>();
-        private readonly List<Vector2> _uv = new List<Vector2>();
-        private readonly List<int> _t = new List<int>();
+        // Vertices as the mesh stores them, with and without texture coordinates.
+        [StructLayout(LayoutKind.Sequential)]
+        private struct PlainVertex
+        {
+            public Vector3 Position, Normal;
+            public Color Colour;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MappedVertex
+        {
+            public PlainVertex Plain;
+            public Vector2 Uv;
+        }
+
+        private static readonly VertexAttributeDescriptor[] Mapped =
+        {
+            new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
+            new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.Float32, 3),
+            new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.Float32, 4),
+            new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 2)
+        };
+
+        private static readonly VertexAttributeDescriptor[] Plain = { Mapped[0], Mapped[1], Mapped[2] };
+
+        private PlainVertex[] _v = System.Array.Empty<PlainVertex>();
+        private Vector2[] _uv = System.Array.Empty<Vector2>();
+        private int[] _t = System.Array.Empty<int>();
+        private int _corners, _indices;
         private bool _hasUV;
 
         public Color Color = Color.white;
         public Matrix4x4 Matrix = Matrix4x4.identity;
 
-        public int VertexCount => _v.Count;
+        public int VertexCount => _corners;
+        internal int IndexCount => _indices;
+
+        /// <summary>Where the part being drawn began, for whoever shares the builder out.</summary>
+        internal int Mark;
 
         /// <summary>Adds a vertex (local to <see cref="Matrix"/>) and returns its index.</summary>
         public int Vertex(Vector3 p, Vector3 n) => Vertex(p, n, Color);
 
         public int Vertex(Vector3 p, Vector3 n, Color c)
         {
-            _v.Add(Matrix.MultiplyPoint3x4(p));
-            _n.Add(Unit(Matrix.MultiplyVector(n), Vector3.up));
-            _c.Add(c);
-            if (_hasUV) _uv.Add(Vector2.zero);
-            return _v.Count - 1;
+            if (_corners == _v.Length) MeshBuffers.Grow(ref _v, _corners, _corners + 1);
+            ref PlainVertex v = ref _v[_corners];
+            v.Position = Matrix.MultiplyPoint3x4(p);
+            v.Normal = Unit(Matrix.MultiplyVector(n), Vector3.up);
+            v.Colour = c;
+            if (_hasUV)
+            {
+                if (_corners == _uv.Length) MeshBuffers.Grow(ref _uv, _corners, _corners + 1);
+                _uv[_corners] = Vector2.zero;
+            }
+            return _corners++;
         }
 
         /// <summary>
@@ -196,18 +232,12 @@ namespace Afterfall.Presentation
         {
             Vector3 p0 = new Vector3(a.x, y0, a.z), p1 = new Vector3(b.x, y0, b.z), p2 = new Vector3(b.x, y1, b.z), p3 = new Vector3(a.x, y1, a.z);
             float len = Vector3.Distance(new Vector3(a.x, 0f, a.z), new Vector3(b.x, 0f, b.z));
-            // Most street meshes never use UVs. If a facade follows untextured
-            // vertices, backfill once and keep the channel aligned from here on.
-            if (!_hasUV)
-            {
-                _hasUV = true;
-                while (_uv.Count < VertexCount) _uv.Add(Vector2.zero);
-            }
+            Unwrap();
             int start = VertexCount;
             void Corner(Vector3 point, float u)
             {
-                Vertex(point, outward);
-                _uv[_uv.Count - 1] = new Vector2(u, point.y - vBase);
+                int i = Vertex(point, outward); // the array may be another one after this
+                _uv[i] = new Vector2(u, point.y - vBase);
             }
             Corner(p0, u0);
             Corner(p1, u0 + len);
@@ -215,6 +245,16 @@ namespace Afterfall.Presentation
             Corner(p3, u0);
             Vector3 n = Vector3.Cross(p1 - p0, p3 - p0);
             QuadIndices(start, Vector3.Dot(n, outward) < 0f);
+        }
+
+        // Most street meshes never use UVs. If a facade follows untextured
+        // vertices, backfill once and keep the channel aligned from here on.
+        private void Unwrap()
+        {
+            if (_hasUV) return;
+            _hasUV = true;
+            if (_uv.Length < _corners) MeshBuffers.Grow(ref _uv, 0, _corners);
+            System.Array.Clear(_uv, 0, _corners);
         }
 
         /// <summary>
@@ -229,9 +269,11 @@ namespace Afterfall.Presentation
 
         public void Triangle(int a, int b, int c)
         {
-            _t.Add(a);
-            _t.Add(b);
-            _t.Add(c);
+            if (_indices + 3 > _t.Length) MeshBuffers.Grow(ref _t, _indices, _indices + 3);
+            _t[_indices] = a;
+            _t[_indices + 1] = b;
+            _t[_indices + 2] = c;
+            _indices += 3;
         }
 
         /// <summary>Flat triangle; the front face is clockwise (normal = (b−a)×(c−a)).</summary>
@@ -253,7 +295,14 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>A flat convex polygon facing away from <paramref name="inside"/> (fan triangulated).</summary>
-        public void Face(Vector3 inside, params Vector3[] poly)
+        public void Face(Vector3 inside, params Vector3[] poly) => Face(inside, (System.ReadOnlySpan<Vector3>)poly);
+
+        // Most faces have three or four corners, and a street has a hundred thousand of them: no array for each.
+        public void Face(Vector3 inside, Vector3 a, Vector3 b, Vector3 c) => Face(inside, stackalloc[] { a, b, c });
+
+        public void Face(Vector3 inside, Vector3 a, Vector3 b, Vector3 c, Vector3 d) => Face(inside, stackalloc[] { a, b, c, d });
+
+        private void Face(Vector3 inside, System.ReadOnlySpan<Vector3> poly)
         {
             if (poly.Length < 3) return;
             Vector3 centroid = Vector3.zero;
@@ -422,13 +471,13 @@ namespace Afterfall.Presentation
 
         private void Disc(Vector3 center, float r, int sides, Vector3 normal)
         {
-            var poly = new Vector3[sides];
+            System.Span<Vector3> poly = stackalloc Vector3[sides];
             for (int s = 0; s < sides; s++)
             {
                 float a = s * Mathf.PI * 2f / sides;
                 poly[s] = center + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
             }
-            Face(center - normal, poly);
+            Face(center - normal, (System.ReadOnlySpan<Vector3>)poly);
         }
 
         /// <summary>
@@ -437,9 +486,9 @@ namespace Afterfall.Presentation
         /// </summary>
         public void Sphere(Vector3 center, Vector3 radii, int subdivisions = 1, bool smooth = true, System.Func<Vector3, float> displace = null)
         {
-            Icosphere(subdivisions, out List<Vector3> dirs, out List<int> tris);
-            var pts = new Vector3[dirs.Count];
-            for (int k = 0; k < dirs.Count; k++)
+            Icosphere(subdivisions, out Vector3[] dirs, out int[] tris);
+            System.Span<Vector3> pts = dirs.Length < 700 ? stackalloc Vector3[dirs.Length] : new Vector3[dirs.Length];
+            for (int k = 0; k < dirs.Length; k++)
             {
                 float m = displace != null ? displace(dirs[k]) : 1f;
                 pts[k] = center + Vector3.Scale(dirs[k], radii) * m;
@@ -447,8 +496,9 @@ namespace Afterfall.Presentation
             if (smooth)
             {
                 // Normals from the displaced surface: average of adjacent face normals.
-                var normals = new Vector3[pts.Length];
-                for (int t = 0; t < tris.Count; t += 3)
+                System.Span<Vector3> normals = pts.Length < 700 ? stackalloc Vector3[pts.Length] : new Vector3[pts.Length];
+                normals.Clear();
+                for (int t = 0; t < tris.Length; t += 3)
                 {
                     Vector3 fn = Vector3.Cross(pts[tris[t + 1]] - pts[tris[t]], pts[tris[t + 2]] - pts[tris[t]]);
                     normals[tris[t]] += fn;
@@ -457,11 +507,11 @@ namespace Afterfall.Presentation
                 }
                 int start = VertexCount;
                 for (int k = 0; k < pts.Length; k++) Vertex(pts[k], Unit(normals[k], dirs[k]));
-                for (int t = 0; t < tris.Count; t += 3) Triangle(start + tris[t], start + tris[t + 1], start + tris[t + 2]);
+                for (int t = 0; t < tris.Length; t += 3) Triangle(start + tris[t], start + tris[t + 1], start + tris[t + 2]);
             }
             else
             {
-                for (int t = 0; t < tris.Count; t += 3) Face(center, pts[tris[t]], pts[tris[t + 1]], pts[tris[t + 2]]);
+                for (int t = 0; t < tris.Length; t += 3) Face(center, pts[tris[t]], pts[tris[t + 1]], pts[tris[t + 2]]);
             }
         }
 
@@ -564,33 +614,103 @@ namespace Afterfall.Presentation
             Matrix = saved;
         }
 
-        // Mesh.Set* copies the data. Release the builder only after the upload, never
-        // while a worker is filling it. Keep unusually large blocks out of the cache.
-        internal void Recycle(ref int remainingBytes)
+        // ------------------------------------------------------------------ into a mesh
+
+        private MappedVertex[] _mapped = System.Array.Empty<MappedVertex>();
+        private ushort[] _narrow = System.Array.Empty<ushort>();
+        private Bounds _bounds;
+        private int _packed = -1;
+
+        /// <summary>Puts everything in the form the mesh takes it in, so that <see cref="Build"/> only copies (any thread).</summary>
+        internal void Pack()
         {
-            _v.Clear();
-            _n.Clear();
-            _c.Clear();
-            _t.Clear();
-            _uv.Clear();
-            _hasUV = false;
-            Matrix = Matrix4x4.identity;
-            Color = Color.white;
-            int bytes = 12 * (_v.Capacity + _n.Capacity) + 16 * _c.Capacity + 8 * _uv.Capacity + 4 * _t.Capacity;
-            if (bytes <= remainingBytes) remainingBytes -= bytes;
-            else _v.Capacity = _n.Capacity = _c.Capacity = _t.Capacity = _uv.Capacity = 0;
+            Vector3 min = Vector3.positiveInfinity, max = Vector3.negativeInfinity;
+            for (int i = 0; i < _corners; i++)
+            {
+                Vector3 p = _v[i].Position;
+                if (p.x < min.x) min.x = p.x;
+                if (p.y < min.y) min.y = p.y;
+                if (p.z < min.z) min.z = p.z;
+                if (p.x > max.x) max.x = p.x;
+                if (p.y > max.y) max.y = p.y;
+                if (p.z > max.z) max.z = p.z;
+            }
+            _bounds = _corners > 0 ? new Bounds((min + max) * 0.5f, max - min) : default;
+            if (_hasUV)
+            {
+                if (_mapped.Length < _corners) MeshBuffers.Grow(ref _mapped, 0, _corners);
+                for (int i = 0; i < _corners; i++)
+                {
+                    _mapped[i].Plain = _v[i];
+                    _mapped[i].Uv = _uv[i];
+                }
+            }
+            if (!Wide)
+            {
+                if (_narrow.Length < _indices) MeshBuffers.Grow(ref _narrow, 0, _indices);
+                for (int i = 0; i < _indices; i++) _narrow[i] = (ushort)_t[i];
+            }
+            _packed = _corners + _indices;
         }
+
+        private bool Wide => _corners > 65000;
 
         public Mesh Build(string name)
         {
+            const MeshUpdateFlags Quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
             var m = new Mesh { name = name };
-            if (_v.Count > 65000) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-            m.SetVertices(_v);
-            m.SetNormals(_n);
-            m.SetColors(_c);
-            if (_hasUV) m.SetUVs(0, _uv);
-            m.SetTriangles(_t, 0, calculateBounds: true);
+            if (_corners == 0) return m;
+            if (_packed != _corners + _indices) Pack();
+            m.SetVertexBufferParams(_corners, _hasUV ? Mapped : Plain);
+            if (_hasUV) m.SetVertexBufferData(_mapped, 0, 0, _corners, 0, Quiet);
+            else m.SetVertexBufferData(_v, 0, 0, _corners, 0, Quiet);
+            m.SetIndexBufferParams(_indices, Wide ? IndexFormat.UInt32 : IndexFormat.UInt16);
+            if (Wide) m.SetIndexBufferData(_t, 0, 0, _indices, Quiet);
+            else m.SetIndexBufferData(_narrow, 0, 0, _indices, Quiet);
+            m.subMeshCount = 1;
+            m.SetSubMesh(0, new SubMeshDescriptor(0, _indices) { bounds = _bounds, vertexCount = _corners }, Quiet);
+            m.bounds = _bounds;
             return m;
+        }
+
+        /// <summary>Hands over the index buffer of the mesh just built; one of the two arrays is empty.</summary>
+        internal void HandOver(out ushort[] narrow, out int[] wide)
+        {
+            wide = Wide ? _t : System.Array.Empty<int>();
+            narrow = _narrow;
+            _narrow = System.Array.Empty<ushort>();
+            if (Wide) _t = System.Array.Empty<int>();
+            _indices = 0;
+        }
+
+        /// <summary>Forgets everything and gives its arrays to the next (<see cref="MeshBuffers"/>). The meshes built have copies.</summary>
+        internal void Recycle()
+        {
+            MeshBuffers.Return(ref _v);
+            MeshBuffers.Return(ref _uv);
+            MeshBuffers.Return(ref _t);
+            MeshBuffers.Return(ref _mapped);
+            MeshBuffers.Return(ref _narrow);
+            _corners = _indices = 0;
+            _packed = -1;
+            _hasUV = false;
+            Matrix = Matrix4x4.identity;
+            Color = Color.white;
+        }
+
+        private static readonly (Vector3[] Points, int[] Triangles)?[] Icospheres = new (Vector3[], int[])?[8];
+
+        private static void Icosphere(int subdivisions, out Vector3[] points, out int[] triangles)
+        {
+            lock (Icospheres)
+            {
+                if (Icospheres[subdivisions] == null)
+                {
+                    Icosphere(subdivisions, out List<Vector3> verts, out List<int> tris);
+                    Icospheres[subdivisions] = (verts.ToArray(), tris.ToArray());
+                }
+                (points, triangles) = Icospheres[subdivisions].Value;
+            }
         }
 
         private static void Icosphere(int subdivisions, out List<Vector3> verts, out List<int> tris)

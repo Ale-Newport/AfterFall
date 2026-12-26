@@ -161,11 +161,13 @@ namespace Afterfall.Presentation
                     lights[2].Box(new Vector3(1.47f, 2.04f, .24f), new Vector3(.21f, .21f, .035f), Quaternion.Euler(0, 0, 45));
                 }
                 _owned[3] = paint.Build("Signal posts");
+                paint.Recycle();
                 Shapes.Mesh(_root, "Intersection", _owned[3], MaterialLibrary.Surface(Surface.PaintedMetal, Color.white, .35f, .3f), Vector3.zero);
                 for (int i = 0; i < 3; i++)
                 {
                     if (lights[i].VertexCount == 0) continue;
                     _owned[i] = lights[i].Build("Signal lenses");
+                    lights[i].Recycle();
                     _lamps[i] = Shapes.Mesh(_root, "Aspects", _owned[i], lenses[0], Vector3.zero, null, false).GetComponent<MeshRenderer>();
                 }
             }

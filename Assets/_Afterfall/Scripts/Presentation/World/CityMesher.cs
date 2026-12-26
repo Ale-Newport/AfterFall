@@ -118,15 +118,14 @@ namespace Afterfall.Presentation
 
             internal void Recycle()
             {
-                int remaining = 8 * 1024 * 1024;
-                foreach (var b in _parts.Values) b.Recycle(ref remaining);
+                foreach (var b in _parts.Values) b.Recycle();
                 foreach (var pair in _trim.Values)
                 {
-                    pair.Close.Recycle(ref remaining);
-                    pair.Far.Recycle(ref remaining);
-                    pair.Posts.Recycle(ref remaining);
-                    pair.Lenses.Recycle(ref remaining);
-                    pair.Signs.Recycle(ref remaining);
+                    pair.Close.Recycle();
+                    pair.Far.Recycle();
+                    pair.Posts.Recycle();
+                    pair.Lenses.Recycle();
+                    pair.Signs.Recycle();
                 }
                 Seats.Clear();
                 Lamps.Clear();

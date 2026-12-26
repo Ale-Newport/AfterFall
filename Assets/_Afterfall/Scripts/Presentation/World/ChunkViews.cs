@@ -244,8 +244,7 @@ namespace Afterfall.Presentation
             }
             else
             {
-                int remaining = 1024 * 1024;
-                prep.Sky.Recycle(ref remaining);
+                prep.Sky.Recycle();
                 _skyBuffers.Push(prep.Sky);
             }
         }

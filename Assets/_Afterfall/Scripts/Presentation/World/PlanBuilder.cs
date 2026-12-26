@@ -93,6 +93,7 @@ namespace Afterfall.Presentation
             var work = new FloorWork { Name = $"{plan.Name} floor {floor}", Kit = new PlanKit { Windows = windows } };
             Visuals(work.Kit, plan, floor, gone);
             work.Boxes = ColliderSpecs(plan, floor, gone);
+            work.Kit.Pack();
             work.PrepareMs = (float)sw.Elapsed.TotalMilliseconds;
             return work;
         }
@@ -197,12 +198,20 @@ namespace Afterfall.Presentation
 
             public int Count => _groups.Count;
 
-            /// <summary>One group as a piece (mesh and material), or null when it is empty (main thread).</summary>
+            /// <summary>The last of the work that needs no main thread.</summary>
+            public void Pack()
+            {
+                foreach ((M _, MeshBuilder b) in _groups) b.Pack();
+            }
+
+            /// <summary>One group as a piece (mesh and material), or null when it is empty (main thread, once: its geometry goes with it).</summary>
             public PropKit.Piece BakeGroup(int i, string name)
             {
                 (M key, MeshBuilder b) = _groups[i];
                 if (b.VertexCount == 0) return null;
-                return new PropKit.Piece { Name = "Mesh", Material = key.Resolve(), Mesh = b.Build(name), Position = Vector3.zero, Rotation = Quaternion.identity, Shadows = true };
+                Mesh mesh = b.Build(name);
+                b.Recycle();
+                return new PropKit.Piece { Name = "Mesh", Material = key.Resolve(), Mesh = mesh, Position = Vector3.zero, Rotation = Quaternion.identity, Shadows = true };
             }
 
             public List<PropKit.Piece> Bake(string name)
