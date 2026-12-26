@@ -20,6 +20,7 @@ namespace Afterfall.Presentation
         private Mesh _glass, _room;
         private PlanBuilder.PaneRange _range;
         private bool _batched, _cutOut, _shuttered, _shutterKnown;
+        private int _drawnAs;
         private GameObject _own;
         private int _shown = -1;
         private string _prompt;
@@ -83,6 +84,9 @@ namespace Afterfall.Presentation
         {
             bool changed = WindowRules.Redrawn(Window, state);
             _box.isTrigger = WindowRules.Passable(state);
+            int look = WindowRules.Planks(state) | (WindowRules.Broken(state) ? 8 : 0) | (WindowRules.Splinters(state) ? 16 : 0) | (WindowRules.Open(state) ? 32 : 0) | (WindowRules.Drawn(Window, state) ? 64 : 0);
+            if (_own != null && look == _drawnAs) return _batched;
+            _drawnAs = look;
             if (_batched && !_cutOut && !changed) return false;
             if (_batched && !_cutOut)
             {

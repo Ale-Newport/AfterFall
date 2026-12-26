@@ -77,6 +77,25 @@ namespace Afterfall.Presentation
             return again;
         }
 
+        /// <summary>
+        /// The same while the floor is still hidden, from the window at <paramref name="next"/> on and until the time is spent: the
+        /// fall leaves whole rows of changed windows. True when all of them have been seen to.
+        /// </summary>
+        internal bool ShowWindows(PlanBuilder.FloorWork floor, ref int next, float budgetMs)
+        {
+            if (floor.Windows == null) return true;
+            var spent = System.Diagnostics.Stopwatch.StartNew();
+            while (next < floor.Windows.Count)
+            {
+                WindowPane pane = floor.Windows[next++];
+                WindowState s = Session.World.WindowAt(pane.Key);
+                if (s == null && pane.InBatch) continue;
+                pane.Show(s);
+                if (spent.Elapsed.TotalMilliseconds >= budgetMs) break;
+            }
+            return next >= floor.Windows.Count;
+        }
+
         private void OnWindowChanged(WindowChanged e)
         {
             WindowPane pane = WindowPane.At(e.Key);

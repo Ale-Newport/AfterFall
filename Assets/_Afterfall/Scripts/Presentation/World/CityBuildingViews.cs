@@ -57,6 +57,10 @@ namespace Afterfall.Presentation
             public GameObject Pending;
             public int Slices;
             public bool Prepared;
+
+            /// <summary>Its objects are all made; what is left are the windows that look different (how many have been seen to).</summary>
+            public bool Made;
+            public int WindowsShown;
             public float SlowestSlice;
         }
 
@@ -362,7 +366,12 @@ namespace Afterfall.Presentation
                 {
                     var slice = System.Diagnostics.Stopwatch.StartNew();
                     float budget = _gc.SceneryUnderLoad && e.Ride < 0 ? SliceBudgetMs * .5f : SliceBudgetMs;
-                    e.Prepared = PlanBuilder.Realize(e.Pending.transform, work, budget);
+                    if (!e.Made) e.Made = PlanBuilder.Realize(e.Pending.transform, work, budget);
+                    else
+                    {
+                        if (e.WindowsShown == 0) StreamedMeshes.TakeOwnership(e.Pending, work.Glass, work.Room);
+                        e.Prepared = _gc.ShowWindows(work, ref e.WindowsShown, budget);
+                    }
                     e.Slices++;
                     e.SlowestSlice = Mathf.Max(e.SlowestSlice, (float)slice.Elapsed.TotalMilliseconds);
                 }
@@ -398,7 +407,8 @@ namespace Afterfall.Presentation
         {
             BuildingPlan plan = e.Placed.Plan;
             e.Building = f;
-            e.Prepared = false;
+            e.Prepared = e.Made = false;
+            e.WindowsShown = 0;
             e.Slices = 0;
             e.SlowestSlice = 0f;
             e.Pending = new GameObject($"Floor {f}");
@@ -492,7 +502,6 @@ namespace Afterfall.Presentation
             BuildingPlan plan = e.Placed.Plan;
             int f = e.Building;
             GameObject go = e.Pending;
-            StreamedMeshes.TakeOwnership(go, work.Glass, work.Room);
             AddLifts(go.transform, e, f);
             Shapes.SetLayerRecursive(go, Layers.Prop);
             if (e.Floors.TryGetValue(f, out GameObject old)) Destroy(old);
