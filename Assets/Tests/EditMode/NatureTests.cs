@@ -131,6 +131,30 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void TheGroundChangesByDegrees_WhereTheSurveyHasSteps()
+        {
+            var basin = (BasinWorld)Coast().Chunks;
+            float steepest = 0f, farm = 0f, wood = 0f, town = 0f;
+            for (float z = 900f; z < 9000f; z += 397f)
+            {
+                BiomeSample last = basin.GroundBiome(3000f, z);
+                for (float x = 3000.5f; x < 4500f; x += 0.5f)
+                {
+                    BiomeSample b = basin.GroundBiome(x, z);
+                    steepest = Math.Max(steepest, Math.Max(Math.Abs(b.Farm - last.Farm), Math.Max(Math.Abs(b.Forest - last.Forest), Math.Abs(b.City - last.City))));
+                    farm = Math.Max(farm, b.Farm);
+                    wood = Math.Max(wood, b.Forest);
+                    town = Math.Max(town, b.City);
+                    last = b;
+                }
+            }
+            Assert.Less(steepest, 0.12f, "a step in half a metre");
+            Assert.Greater(farm, 0.7f);
+            Assert.Greater(wood, 0.75f);
+            Assert.Greater(town, 0.7f);
+        }
+
+        [Test]
         public void PlantingATileIsQuick()
         {
             WorldLayout l = Coast();

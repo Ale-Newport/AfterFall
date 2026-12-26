@@ -5,7 +5,8 @@
 // layers themselves from two texture arrays (GroundSurfaces.cs); the three strongest at a pixel are read, and where
 // they meet the one that stands higher shows: stones out of the grass, earth in the cracks of the asphalt.
 // Nothing repeats to the eye: a second, much larger copy of each layer and slow noise change its tone, and far away
-// only those are left. Steep ground takes its rock from the side, so that no cliff is stretched.
+// only those are left. A slope takes its layers from the plane nearest to its own lie and a cliff its rock from the side,
+// so that nothing is drawn out downhill.
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "AfterfallWet.hlsl"
@@ -34,9 +35,45 @@ CBUFFER_END
 
 struct GroundPoint
 {
-    float2 at, dx, dy; // metres from the corner of the tile, and across a pixel
+    float2 plan;       // metres from the corner of the tile
+    float2 dplanX, dplanY;
+    float2 at, dx, dy; // the same on the plane the grain lies on, and across a pixel
+    float3 u, v;       // that plane's directions
+    float slant;       // whether it is one of the slanted planes
     float away;
 };
+
+// The plane for the grain: level, slanted at 45 degrees to one of four sides, or upright. Every pixel takes one, so a slope
+// costs no more than level ground; noise frays the line where two of them meet, and in grass, litter or scree it is lost.
+void AfterfallLie(float3 local, float3 dx, float3 dy, float3 facing, inout GroundPoint g)
+{
+    g.at = g.plan;
+    g.dx = g.dplanX;
+    g.dy = g.dplanY;
+    g.u = float3(1.0, 0.0, 0.0);
+    g.v = float3(0.0, 0.0, 1.0);
+    g.slant = 0.0;
+    UNITY_BRANCH
+    if (facing.y < 0.96)
+    {
+        float2 fray = float2(AfterfallNoise(local.xz * 1.7 + local.y), AfterfallNoise(local.zx * 1.9 + 5.1 - local.y)) - 0.5;
+        float rise = facing.y + fray.x * 0.07;
+        if (rise < 0.924)
+        {
+            bool side = abs(facing.x) + fray.y * 0.3 > abs(facing.z);
+            float sgn = (side ? facing.x : facing.z) < 0.0 ? -1.0 : 1.0;
+            bool upright = rise < 0.383;
+            float3 run = side ? float3(1.0, 0.0, 0.0) : float3(0.0, 0.0, 1.0);
+            g.u = side ? float3(0.0, 0.0, 1.0) : float3(1.0, 0.0, 0.0);
+            g.v = upright ? float3(0.0, 1.0, 0.0) : run - float3(0.0, sgn, 0.0);
+            g.at = float2(dot(local, g.u), dot(local, g.v));
+            g.dx = float2(dot(dx, g.u), dot(dx, g.v));
+            g.dy = float2(dot(dy, g.u), dot(dy, g.v));
+            g.slant = upright ? 0.0 : 1.0;
+            g.v *= upright ? 1.0 : 0.7071;
+        }
+    }
+}
 
 struct GroundLook
 {
@@ -54,8 +91,8 @@ GroundLook AfterfallGroundLayer(GroundPoint g, int layer)
 
     // The large copy lies turned by a quarter, 3.7 times as big and so blurred that it changes the tone, not the grain.
     float wide = max(round(shape.x * 0.27), 1.0) / GROUND_SIDE;
-    float blur = log2(max(max(length(g.dx), length(g.dy)) * wide * 512.0, 1.0) + 10.0);
-    float4 broad = SAMPLE_TEXTURE2D_ARRAY_LOD(_AfterfallGroundColor, sampler_AfterfallGroundColor, float2(g.at.y, -g.at.x) * wide, layer, blur);
+    float blur = log2(max(max(length(g.dplanX), length(g.dplanY)) * wide * 512.0, 1.0) + 10.0);
+    float4 broad = SAMPLE_TEXTURE2D_ARRAY_LOD(_AfterfallGroundColor, sampler_AfterfallGroundColor, float2(g.plan.y, -g.plan.x) * wide, layer, blur);
     float3 vary = clamp(broad.rgb / max(tone, 0.004), 0.45, 1.9);
     vary = lerp(dot(vary, 0.3333), vary, 0.35);
     vary = lerp(1.0, vary, (0.8 - 0.45 * shape.z) * (1.0 - 0.6 * smoothstep(220.0, 700.0, g.away)));
@@ -68,7 +105,8 @@ GroundLook AfterfallGroundLayer(GroundPoint g, int layer)
     UNITY_BRANCH
     if (grain > 0.0)
     {
-        float fine = shape.x / GROUND_SIDE;
+        // Whole numbers of repeats across a tile on a slanted plane too: the pattern goes on over its edge.
+        float2 fine = float2(shape.x, g.slant > 0.5 ? round(shape.x * 0.7071) : shape.x) / GROUND_SIDE;
         float4 grainy = SAMPLE_TEXTURE2D_ARRAY_GRAD(_AfterfallGroundColor, sampler_AfterfallGroundColor, g.at * fine, layer, g.dx * fine, g.dy * fine);
         float3 relief = SAMPLE_TEXTURE2D_ARRAY_GRAD(_AfterfallGroundRelief, sampler_AfterfallGroundColor, g.at * fine, layer, g.dx * fine, g.dy * fine).rgb;
         look.color = lerp(tone, grainy.rgb, grain);
@@ -138,10 +176,12 @@ void AfterfallGround(float2 uv, float3 positionWS, float3 facing, out half3 albe
     top /= top.x + top.y + top.z;
 
     GroundPoint g;
-    g.at = uv * GROUND_SIDE;
-    g.dx = ddx(g.at);
-    g.dy = ddy(g.at);
+    g.plan = uv * GROUND_SIDE;
+    g.dplanX = ddx(g.plan);
+    g.dplanY = ddy(g.plan);
     g.away = distance(positionWS, _WorldSpaceCameraPos);
+    float3 local = float3(g.plan.x, positionWS.y, g.plan.y), dx = float3(g.dplanX.x, ddx(positionWS.y), g.dplanX.y), dy = float3(g.dplanY.x, ddy(positionWS.y), g.dplanY.y);
+    AfterfallLie(local, dx, dy, facing, g);
 
     GroundLook looks[3];
     float3 share = 0.0;
@@ -168,10 +208,9 @@ void AfterfallGround(float2 uv, float3 positionWS, float3 facing, out half3 albe
     float height = looks[0].height * share.x + looks[1].height * share.y + looks[2].height * share.z;
     float sealed = looks[0].sealed * share.x + looks[1].sealed * share.y + looks[2].sealed * share.z;
     float2 slope = looks[0].slope * share.x + looks[1].slope * share.y + looks[2].slope * share.z;
-    float3 lean = float3(slope.x, 0.0, slope.y);
+    float3 lean = slope.x * g.u + slope.y * g.v;
 
-    float steep = smoothstep(0.88, 0.72, facing.y);
-    float3 local = float3(g.at.x, positionWS.y, g.at.y), dx = float3(g.dx.x, ddx(positionWS.y), g.dx.y), dy = float3(g.dy.x, ddy(positionWS.y), g.dy.y);
+    float steep = smoothstep(0.8, 0.62, facing.y);
     UNITY_BRANCH
     if (steep > 0.0)
     {

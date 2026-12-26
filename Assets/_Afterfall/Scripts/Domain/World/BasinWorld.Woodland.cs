@@ -50,7 +50,7 @@ namespace Afterfall.Domain.World
             return new BiomeSample
             {
                 City = 0.8f * town, Farm = 0.8f * farm * S(6600f, 6400f, z), Forest = 0.05f + 0.79f * wood,
-                Mountain = 0.65f * S(7650f, 7950f, z), Beach = S(15.6f, 14.2f, _coast.Height(x, z))
+                Mountain = 0.65f * S(7650f, 7950f, z), Beach = S(14.95f, 14.65f, _coast.Height(x, z))
             };
         }
 

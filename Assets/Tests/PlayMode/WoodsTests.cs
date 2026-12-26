@@ -1,4 +1,5 @@
 using System.Linq;
+using Afterfall.Domain.World;
 using Afterfall.Presentation;
 using Afterfall.Presentation.Art;
 using NUnit.Framework;
@@ -67,6 +68,47 @@ namespace Afterfall.Tests.PlayMode
                 }
             Assert.IsTrue(WoodsKit.Bark.enableInstancing && WoodsKit.Crown.enableInstancing);
             for (int i = 0; i < WoodsKit.Trees; i++) Assert.That(WoodsKit.CardHeight[i], Is.EqualTo(WoodsKit.Heights[i]).Within(0.2f));
+        }
+
+        [Test]
+        public void TheForestFloorLiesUnderTheTreesAndTilesMeet()
+        {
+            WorldLayout layout = WorldGenerator.Generate(20261107, 3, 3, coast: true, northbridge: true, hillside: true);
+            for (int x = 10; x <= 14; x++)
+                for (int z = 12; z <= 15; z++) layout.EnsureChunk(x, z);
+            GroundWeights Paint(int x, int z) =>
+                WorldBuilder.PaintSplat(layout, 20261107, x * 512, z * 512, 512, WorldBuilder.CollectFeatures(layout, x * 512, z * 512, 512));
+            GroundWeights here = Paint(12, 13), again = Paint(12, 13), east = Paint(13, 13);
+            WoodlandField woods = layout.Woods.Field(layout, 20261107, 12, 13);
+            float[] a = new float[here.Layers], b = new float[again.Layers], c = new float[east.Layers];
+            float under = 0f, open = 0f;
+            int deep = 0, clear = 0;
+            for (float z = 6660f; z < 7160f; z += 3f)
+            {
+                for (float x = 6150f; x < 6650f; x += 3f)
+                {
+                    here.Sample(x, z, a);
+                    again.Sample(x, z, b);
+                    CollectionAssert.AreEqual(a, b);
+                    float cover = woods.Cover(x, z);
+                    if (cover > 0.95f && woods.Trail(x, z) > 5f)
+                    {
+                        under += a[TerrainSurfaces.ForestFloor] + a[TerrainSurfaces.Dirt];
+                        deep++;
+                    }
+                    else if (cover < 0.01f)
+                    {
+                        open += a[TerrainSurfaces.ForestFloor];
+                        clear++;
+                    }
+                }
+                here.Sample(6656f, z, a);
+                east.Sample(6656f, z, c);
+                for (int i = 0; i < Mathf.Min(a.Length, c.Length); i++) Assert.AreEqual(a[i], c[i], 0.03f, $"layer {i} at the seam, z {z}");
+            }
+            Assert.Greater(deep, 500);
+            Assert.Greater(under / deep, 0.6f, "in closed forest");
+            Assert.Less(open / Mathf.Max(1, clear), 0.15f, "in the open");
         }
 
         private static void Whole(TreeMesh m, string what)
