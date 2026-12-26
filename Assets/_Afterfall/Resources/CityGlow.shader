@@ -79,7 +79,9 @@ Shader "Afterfall/CityGlow"
                     at += (right * input.uv.x + cross(toEye, right) * input.uv.y) * grow + toEye * min(away * 0.3, 0.45);
                 }
                 output.positionCS = light > 0.004h ? TransformWorldToHClip(at) : TransformWorldToHClip(AFTERFALL_NOWHERE);
-                output.light = input.color.rgb * light * ComputeFogIntensity(ComputeFogFactor(output.positionCS.z));
+                // A lamp pierces the haze that hides its street: over a city in the rain they still stand as soft spots of light.
+                half through = ComputeFogIntensity(ComputeFogFactor(output.positionCS.z));
+                output.light = input.color.rgb * light * (output.pool > 0.5h ? through : max(through, (half)exp(-away * 0.0011)));
                 return output;
             }
 

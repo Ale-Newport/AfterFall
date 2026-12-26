@@ -81,6 +81,45 @@ namespace Afterfall.Presentation
 
         private float _bright, _darkest;
 
+        /// <summary>
+        /// How dark the strip of sky right along the horizon is against the sky above it, 0 to 1, on the darker side of the picture: the
+        /// haze and the mist before the sky must have the city's glow like the sky itself.
+        /// </summary>
+        private IEnumerator SkyMeetsLand(GameController gc, string name)
+        {
+            yield return new WaitForEndOfFrame();
+            Texture2D picture = ScreenCapture.CaptureScreenshotAsTexture();
+            Color32[] pixels = picture.GetPixels32();
+            int width = picture.width, height = picture.height;
+            Destroy(picture);
+            Transform eye = gc.CameraRig.Camera.transform;
+            Vector3 ahead = Vector3.ProjectOnPlane(eye.forward, Vector3.up).normalized;
+            float Row(float degrees) => gc.CameraRig.Camera.WorldToViewportPoint(eye.position + Quaternion.AngleAxis(-degrees, eye.right) * ahead * 1000f).y * height;
+            var line = new List<float>(width);
+            float Shown(int row, float from, float to)
+            {
+                line.Clear();
+                for (int x = (int)(from * width); x < (int)(to * width); x++)
+                {
+                    Color32 p = pixels[Mathf.Clamp(row, 0, height - 1) * width + x];
+                    line.Add(p.r * .211f + p.g * .715f + p.b * .074f);
+                }
+                line.Sort();
+                return line[line.Count / 2];
+            }
+            float worst = 1f;
+            // Beside the towers, where nothing stands before the sky.
+            foreach (var (from, to) in new[] { (.04f, .12f), (.88f, .96f) })
+            {
+                float low = float.MaxValue, above = 0f;
+                int rows = 0;
+                for (int row = Mathf.RoundToInt(Row(-.7f)); row <= Row(0f); row++) low = Mathf.Min(low, Shown(row, from, to));
+                for (int row = Mathf.RoundToInt(Row(1f)); row <= Row(4f); row++, rows++) above += Shown(row, from, to);
+                worst = Mathf.Min(worst, low / Mathf.Max(1f, above / Mathf.Max(1, rows)));
+            }
+            Check(worst > .75f, $"The glow in the sky reaches down to the land, {name}: along the horizon {worst:0%} of what is above it");
+        }
+
         // The picture as it is shown: 0 black to 100 white, the mean and the darkest and brightest tenth of it.
         private IEnumerator Brightness(string name)
         {
@@ -373,6 +412,7 @@ namespace Afterfall.Presentation
                     gc.Mist.Settle();
                     yield return NightShot(gc, name + "_" + sky, Look, 2.5f);
                     Line($"The sky from the {name}, {sky}: {gc.CityNight.Sky.Strongest:0.000} over the land, {gc.CityNight.Sky.Overhead:0.000} overhead; {gc.CityNight.Sky.Share:0%} of the light burns");
+                    if (name == "hill") yield return SkyMeetsLand(gc, sky);
                 }
                 gc.Session.Weather.Hold(WeatherKind.Overcast);
                 yield return Until(() => gc.Session.WeatherNow.Rain < 0.02f, 60f);
