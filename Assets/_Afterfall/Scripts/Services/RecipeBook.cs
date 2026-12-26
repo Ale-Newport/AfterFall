@@ -291,7 +291,7 @@ namespace Afterfall.Services
                 // A fire is a cooking station only while it burns, a cooker only while it has power (it draws it while the survivor stands at it).
                 if ((s.Heater != null && !s.Heater.Lit) || (def.Cooker != null && (s.Power == null || !s.Power.Powered)))
                 {
-                    into.Idle.Add(def.Name + (s.Heater != null ? ": not burning" : ": no power"));
+                    into.Idle.Add(def.Name + (s.Heater != null && !s.Heater.Lit ? ": not burning" : ": no power"));
                     continue;
                 }
                 into.Stations.Add(def.CraftingStation);
