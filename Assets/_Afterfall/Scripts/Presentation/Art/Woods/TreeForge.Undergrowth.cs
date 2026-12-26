@@ -21,7 +21,7 @@ namespace Afterfall.Presentation.Art
                 case ShrubKind.YoungSpruce:
                     SpruceLike(t, new SpruceForm
                     {
-                        Height = variant == 0 ? 2.1f : variant == 1 ? 3.3f : 1.35f, Low = 0.12f, Reach = variant == 0 ? 0.8f : variant == 1 ? 1.02f : 0.6f, Fill = 1f, Droop = 0.1f, Lean = 0.02f, Tone = new Vector3(0.072f, 0.118f, 0.05f)
+                        Height = variant == 0 ? 2.1f : variant == 1 ? 2.4f : 1.35f, Low = 0.12f, Reach = variant == 0 ? 0.8f : variant == 1 ? 0.88f : 0.6f, Fill = 1f, Droop = 0.1f, Lean = 0.02f, Tone = new Vector3(0.072f, 0.118f, 0.05f)
                     }, seed, level + 0, 0.6f);
                     break;
                 case ShrubKind.YoungBirch: YoungBirch(t, seed, variant, level); break;
@@ -42,7 +42,7 @@ namespace Afterfall.Presentation.Art
 
         private static void YoungBirch(TreeModel t, int seed, int v, int level)
         {
-            float height = v == 0 ? 3.6f : v == 1 ? 4.6f : 2.5f;
+            float height = v == 0 ? 1.9f : v == 1 ? 2.25f : 1.5f;
             var tone = new Vector3(0.108f, 0.156f, 0.046f);
             int stems = v == 2 ? 3 : v == 0 ? 2 : 1, twig = 0;
             for (int s = 0; s < stems; s++)
@@ -59,10 +59,10 @@ namespace Afterfall.Presentation.Art
                     width[r] = Mix(0.012f + 0.006f * tall, 0.003f, r / (rows - 1f));
                 }
                 Stem(t.Bark, path, width, level == 0 ? 5 : 3, BirchBark, (r, p, n) => new Vector4(Mix(0.75f, 0.24f, r / (rows - 1f)), Mix(0.66f, 0.17f, r / (rows - 1f)), Mix(0.55f, 0.13f, r / (rows - 1f)), 0.8f), r => new Vector2(0.03f * tall * r / (rows - 1f), phase), 1f, false);
-                int many = level == 0 ? (int)(tall * 9f) : (int)(tall * 2.6f);
+                int many = level == 0 ? 6 + (int)(tall * 9f) : 2 + (int)(tall * 2.6f);
                 for (int i = 0; i < many; i++, twig++)
                 {
-                    float k = i == many - 1 ? 0.985f : Mix(0.2f, 1f, (i + Roll(seed, twig, 4)) / many), b = twig * 2.39996f, size = (level == 0 ? 0.62f : 1.15f) * Roll(seed, twig, 5, 0.75f, 1.2f) * Mix(1.1f, 0.75f, k);
+                    float k = i == many - 1 ? 0.985f : Mix(0.2f, 1f, (i + Roll(seed, twig, 4)) / many), b = twig * 2.39996f, size = (level == 0 ? 0.5f : 0.9f) * Roll(seed, twig, 5, 0.75f, 1.2f) * Mix(1.1f, 0.75f, k);
                     Vector3 way = Unit(Flat(b) + Up * Roll(seed, twig, 6, 0.1f, 1.1f), Up);
                     Vector3 side = Unit(Vector3.Cross(way, Up * 0.8f + Flat(b + 1.5f) * 0.7f), Vector3.UnitX) * (size * 0.45f);
                     float shade = Roll(seed, twig, 7, 0.84f, 1.16f), open = Mix(0.55f, 1f, k);

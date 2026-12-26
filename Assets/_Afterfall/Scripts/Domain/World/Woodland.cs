@@ -350,7 +350,8 @@ namespace Afterfall.Domain.World
                 if (ground.At(x, z) == 2) continue;
                 if (hedge >= 0.2f && cover < 0.3f)
                 {
-                    if (roll < 0.97f * hedge) Stand(x, z, kindRoll < 0.68f ? Growth.Hazel : kindRoll < 0.96f ? Growth.Bramble : Growth.YoungBirch, yaw, kindRoll < 0.68f ? 0.85f + 0.55f * size : 1.1f + 0.6f * size, BushSlots + k, 30f);
+                    Growth hedged = kindRoll < 0.68f ? Growth.Hazel : kindRoll < 0.96f ? Growth.Bramble : Growth.YoungBirch;
+                    if (roll < 0.97f * hedge) Stand(x, z, hedged, yaw, BushSize(hedged, true, size), BushSlots + k, 30f);
                     continue;
                 }
                 if (field.Trail(x, z) < 1.5f) continue;
@@ -363,12 +364,22 @@ namespace Afterfall.Domain.World
                 if (kindRoll < 0.75f * spruces) kind = Growth.YoungSpruce;
                 else if (edge > 0.4f) kind = kindRoll < 0.86f ? size < 0.45f ? Growth.Bramble : Growth.Hazel : Growth.YoungBirch;
                 else kind = kindRoll < 0.5f ? Growth.Bramble : kindRoll < 0.72f ? Growth.Hazel : kindRoll < 0.9f ? Growth.YoungSpruce : Growth.YoungBirch;
-                float scale = kind == Growth.YoungSpruce ? 0.45f + 0.8f * size * size : 0.65f + 0.55f * size;
-                Stand(x, z, kind, yaw, scale, BushSlots + k, 36f);
+                Stand(x, z, kind, yaw, BushSize(kind, false, size), BushSlots + k, 36f);
             }
 
             Sort(tile, plants);
             return tile;
+        }
+
+        /// <summary>
+        /// The size of a bush or a young tree, by a roll from 0 to 1. Young trees stay below three metres: what looks like a
+        /// tree can be cut and stands in the way, and they cannot and do not.
+        /// </summary>
+        public static float BushSize(Growth kind, bool hedge, float roll)
+        {
+            if (kind == Growth.YoungSpruce) return 0.45f + 0.8f * roll * roll;
+            if (!hedge) return 0.65f + 0.55f * roll;
+            return kind == Growth.Hazel ? 0.85f + 0.55f * roll : kind == Growth.YoungBirch ? 0.95f + 0.3f * roll : 1.1f + 0.6f * roll;
         }
 
         /// <summary>Spruce and pine high up and in their own stands, birch at the edges, oak lower down.</summary>

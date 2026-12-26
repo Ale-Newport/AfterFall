@@ -37,6 +37,20 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
+        public void WhatLooksLikeATreeCanBeCut_YoungOnesStayLow()
+        {
+            foreach ((ShrubKind shape, Growth kind) in new[] { (ShrubKind.YoungSpruce, Growth.YoungSpruce), (ShrubKind.YoungBirch, Growth.YoungBirch) })
+            {
+                Assert.IsNull(Plant.NodeOf(kind));
+                for (int variant = 0; variant < TreeForge.ShrubVariants; variant++)
+                {
+                    float most = TreeForge.Grow(shape, variant, 0).Height * Mathf.Max(Woodland.BushSize(kind, false, 1f), Woodland.BushSize(kind, true, 1f));
+                    Assert.Less(most, 3.3f, $"{kind} {variant}");
+                }
+            }
+        }
+
+        [Test]
         public void UndergrowthAndStumpsAreWhole()
         {
             for (int kind = 0; kind < TreeForge.ShrubKinds; kind++)
