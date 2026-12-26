@@ -465,8 +465,8 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Brick smelting furnace on a fieldstone plinth: a sooty firebox mouth with an iron door swung
-        /// open, steel bands and corner irons, tapered shoulders and a short stack. The coal bed and the
-        /// glowing back wall are the "Fire" part.
+        /// open, steel bands and corner irons, tapered shoulders and a short stack. The coal bed is the
+        /// "Fire" part.
         /// </summary>
         public static void Furnace(StructureKit k, float sx, float sy, float sz)
         {
@@ -490,10 +490,9 @@ namespace Afterfall.Presentation
             k.Span(S.Brick, new Vector3(-mw, my0, zb), new Vector3(mw, my0 + 0.01f, zf - 0.004f), soot);
             k.Span(S.Brick, new Vector3(-mw, my0, zb), new Vector3(mw, my1, zb + 0.01f), soot);
 
-            // The fire: StructureView swaps in an emissive material and animates it.
+            // The bed of coals, on which StructureView lets the flames stand.
             k.Group("Fire", new Vector3(0f, my0, zb + 0.15f));
-            k.Sphere(S.Glow, new Vector3(0f, my0 + 0.005f, zb + 0.15f), new Vector3(0.21f, 0.05f, 0.13f), T(1f), 1, false, d => 1f + (MeshFactory.Hash(77, d) - 0.5f) * 0.4f);
-            k.Span(S.Glow, new Vector3(-mw + 0.012f, my0 + 0.01f, zb + 0.011f), new Vector3(mw - 0.012f, my0 + 0.11f, zb + 0.014f), T(1f));
+            k.Sphere(S.Rubber, new Vector3(0f, my0 + 0.005f, zb + 0.15f), new Vector3(0.21f, 0.03f, 0.13f), T(0.1f), 1, false, d => 1f + (MeshFactory.Hash(77, d) - 0.5f) * 0.4f);
             k.EndGroup();
             // Charcoal lumps on the glowing bed: dark shapes against the glow, lit by the firelight.
             for (int i = 0; i < 9; i++)

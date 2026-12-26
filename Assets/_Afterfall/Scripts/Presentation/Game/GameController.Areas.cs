@@ -25,6 +25,7 @@ namespace Afterfall.Presentation
         partial void InitializeSound();
         partial void InitializeRuns();
         partial void InitializeWindows();
+        partial void InitializeFire();
 
         partial void UpdateCombat();
         partial void UpdateCondition();
@@ -41,6 +42,7 @@ namespace Afterfall.Presentation
         partial void UpdateSound();
         partial void UpdateRuns();
         partial void UpdateWindows();
+        partial void UpdateFire();
 
         partial void CombatKeys();
         partial void SkillsKeys();
@@ -82,6 +84,7 @@ namespace Afterfall.Presentation
             InitializeSound();
             InitializeRuns();
             InitializeWindows();
+            InitializeFire();
         }
 
         private void UpdateAreas()
@@ -101,6 +104,7 @@ namespace Afterfall.Presentation
             UpdateSound();
             UpdateRuns();
             UpdateWindows();
+            UpdateFire();
         }
 
         private void HandleAreaKeys()

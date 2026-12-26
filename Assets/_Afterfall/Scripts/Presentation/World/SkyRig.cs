@@ -45,6 +45,9 @@ namespace Afterfall.Presentation
         /// <summary>How many stops the eye has opened in a dark room (or closed under bright lamps); see <see cref="RoomLighting"/>.</summary>
         public static float Adaptation;
 
+        /// <summary>How the picture is exposed now, in stops; what glows is drawn the dimmer for it (<see cref="FireMaterials"/>).</summary>
+        public static float Exposure { get; private set; } = 0.35f;
+
         private ReflectionProbe _probe;
         private float _probeElevation = float.NaN, _probeCover;
         private int _capture = -1;
@@ -157,7 +160,8 @@ namespace Afterfall.Presentation
 
             if (_gradeProfile != null)
             {
-                _exposure?.Invoke(look.Exposure + Adaptation);
+                Exposure = look.Exposure + Adaptation;
+                _exposure?.Invoke(Exposure);
                 _contrast?.Invoke(look.Contrast);
                 _saturation?.Invoke(look.Saturation);
                 _temperature?.Invoke(look.Temperature);

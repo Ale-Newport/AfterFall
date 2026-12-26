@@ -265,9 +265,9 @@ namespace Afterfall.Presentation
             view.Def = def;
             view.BuiltComplete = true;
             view.CacheParts();
+            view.ShowBurning();
             foreach (Renderer r in go.GetComponentsInChildren<Renderer>())
             {
-                if (r.name == "Fire") MaterialLibrary.SetEmission(r.sharedMaterial, new Color(1f, 0.45f, 0.1f) * 2.8f);
                 if (r.name == "LampHead") MaterialLibrary.SetEmission(r.sharedMaterial, new Color(1f, 0.85f, 0.55f) * 2.5f);
             }
             foreach (Light l in go.GetComponentsInChildren<Light>()) l.intensity = 2.2f;

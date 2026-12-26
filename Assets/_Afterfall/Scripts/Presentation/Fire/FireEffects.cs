@@ -1,0 +1,66 @@
+using UnityEngine;
+
+namespace Afterfall.Presentation
+{
+    /// <summary>
+    /// All that burns, smokes and blows up in the running game: the lights, puffs and marks its fires share. It is
+    /// everything's one owner, so nothing is made while the game runs and nothing is left behind.
+    /// </summary>
+    internal sealed partial class FireEffects : MonoBehaviour
+    {
+        private GameController _gc;
+
+        /// <summary>The one of the running game; null in the menus and the model gallery.</summary>
+        internal static FireEffects Here { get; private set; }
+
+        internal FireLights Lights { get; private set; }
+
+        internal Puffs Puffs { get; private set; }
+
+        internal Scorches Scorches { get; private set; }
+
+        /// <summary>Where the player looks from.</summary>
+        internal Vector3 Eye { get; private set; }
+
+        internal static FireEffects Create(GameController gc)
+        {
+            var go = new GameObject("Fire and smoke");
+            go.transform.SetParent(gc.WorldRoot, false);
+            var f = go.AddComponent<FireEffects>();
+            f._gc = gc;
+            f.Lights = new FireLights(go.transform);
+            f.Puffs = Puffs.Create(go.transform);
+            f.Scorches = new Scorches(go.transform);
+            f.Eye = gc.CameraRig.ViewTransform.position;
+            Here = f;
+            f.CreateMore();
+            return f;
+        }
+
+        partial void CreateMore();
+
+        partial void TickMore(float dt);
+
+        partial void DestroyMore();
+
+        /// <summary>Every frame, after the simulation.</summary>
+        internal void Tick(float dt)
+        {
+            Eye = _gc.CameraRig.ViewTransform.position;
+            var weather = _gc.Session.WeatherNow;
+            Wind.Blow(weather.Cloud, weather.Rain, weather.Storm, Time.time);
+            FireMaterials.Publish(SkyRig.Exposure);
+            Lights.Update(Eye, dt);
+            Scorches.Update(Eye, dt);
+            TickPatches();
+            TickMore(dt);
+        }
+
+        private void OnDestroy()
+        {
+            Scorches?.Dispose();
+            DestroyMore();
+            if (Here == this) Here = null;
+        }
+    }
+}

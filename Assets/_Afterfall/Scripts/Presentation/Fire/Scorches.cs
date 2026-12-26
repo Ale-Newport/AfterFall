@@ -1,0 +1,116 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Afterfall.Presentation
+{
+    /// <summary>
+    /// Burnt ground: where a blast went off or fuel burnt. As with blood and tyre marks only so many stay, the oldest making
+    /// room; one goes with the place it lies on, and none is kept far from the survivor.
+    /// </summary>
+    internal sealed class Scorches
+    {
+        internal const int Most = 24;
+        private const float KeptTo = 140f;
+
+        private static readonly int BurnId = Shader.PropertyToID("_Burn");
+
+        private struct Mark
+        {
+            public Transform At;
+            public MeshRenderer Renderer;
+            public Collider On;
+            public float Strength, Heat, Cools, Rays, Seed;
+            public bool Used, Shown;
+        }
+
+        private readonly Mark[] _marks = new Mark[Most];
+        private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
+        private readonly Material _material;
+        private int _next, _look;
+        private bool _depth = true;
+
+        /// <summary>Marks on show now.</summary>
+        internal int Shown { get; private set; }
+
+        internal Scorches(Transform parent)
+        {
+            _material = FireMaterials.Load("Scorch");
+            Mesh box = MeshFactory.Box(Vector3.one);
+            for (int i = 0; i < Most; i++)
+            {
+                var go = new GameObject("Scorch " + i);
+                go.transform.SetParent(parent, false);
+                _marks[i].At = go.transform;
+                _marks[i].Renderer = Puffs.Draw(go, box, _material);
+            }
+        }
+
+        internal void Dispose() => Object.Destroy(_material);
+
+        /// <summary>
+        /// Burns the ground under <paramref name="at"/>. <paramref name="rays"/>: how far it is thrown out in rays (0 for fuel, about
+        /// a half for a blast); <paramref name="heat"/> is how brightly it glows at first and <paramref name="cools"/> for how many
+        /// seconds. Nothing in the air is burnt.
+        /// </summary>
+        internal int Burn(Vector3 at, float radius, float rays, float heat, float cools)
+        {
+            if (!Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 1.6f, Layers.SolidMask, QueryTriggerInteraction.Ignore)) return -1;
+            int i = _next;
+            _next = (_next + 1) % Most;
+            ref Mark m = ref _marks[i];
+            m.On = hit.collider;
+            m.At.SetPositionAndRotation(hit.point, Quaternion.FromToRotation(Vector3.up, hit.normal));
+            m.At.localScale = new Vector3(radius * 2f, Mathf.Max(0.6f, radius * 0.5f), radius * 2f);
+            m.Strength = 0f;
+            m.Heat = heat;
+            m.Cools = Mathf.Max(0.1f, cools);
+            m.Rays = rays;
+            m.Seed = Mathf.Repeat(hit.point.x * 0.73f + hit.point.z * 1.31f + Conversions.Origin.x, 17f);
+            m.Used = m.Shown = true;
+            m.Renderer.enabled = true;
+            Write(ref m);
+            return i;
+        }
+
+        /// <summary>Keeps a mark hot while a fire burns on it.</summary>
+        internal void Heat(int mark, float heat)
+        {
+            if (mark >= 0 && _marks[mark].Used) _marks[mark].Heat = Mathf.Max(_marks[mark].Heat, heat);
+        }
+
+        private void Write(ref Mark m)
+        {
+            _block.SetVector(BurnId, new Vector4(m.Strength, m.Heat, m.Rays, m.Seed));
+            m.Renderer.SetPropertyBlock(_block);
+        }
+
+        internal void Update(Vector3 eye, float dt)
+        {
+            bool depth = FireMaterials.HasDepth;
+            if (depth != _depth)
+            {
+                _depth = depth;
+                _material.SetFloat("_DepthTest", (float)(depth ? CompareFunction.Always : CompareFunction.LessEqual));
+            }
+            // One a frame is looked at: is what it lies on still there, and near enough?
+            _look = (_look + 1) % Most;
+            ref Mark seen = ref _marks[_look];
+            if (seen.Used && (seen.On == null || !seen.On.enabled || !seen.On.gameObject.activeInHierarchy || (seen.At.position - eye).sqrMagnitude > KeptTo * KeptTo))
+            {
+                seen.Used = false;
+                seen.Renderer.enabled = false;
+            }
+            Shown = 0;
+            for (int i = 0; i < Most; i++)
+            {
+                ref Mark m = ref _marks[i];
+                if (!m.Used) continue;
+                Shown++;
+                if (m.Strength >= 1f && m.Heat <= 0f) continue;
+                m.Strength = Mathf.MoveTowards(m.Strength, 1f, dt * 4f);
+                m.Heat = Mathf.Max(0f, m.Heat - dt / m.Cools);
+                Write(ref m);
+            }
+        }
+    }
+}

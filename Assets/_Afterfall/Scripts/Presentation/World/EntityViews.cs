@@ -172,7 +172,7 @@ namespace Afterfall.Presentation
         public void InteractHeld(GameController gc, float dt) { }
     }
 
-    public sealed class StructureView : EntityView, IInteractable
+    public sealed partial class StructureView : EntityView, IInteractable
     {
         public BuildingDefinition Def;
         public bool BuiltComplete;
@@ -185,10 +185,10 @@ namespace Afterfall.Presentation
         private UnityEngine.AI.NavMeshObstacle _leafObstacle;
         private float _leafAngle;
         private Material _soilMat;
-        private Light _light, _fireLight;
-        private Material _fireMat, _lampMat;
-        private Vector3 _indicatorScale = Vector3.one, _fireScale = Vector3.one;
-        private float _vibe, _nextSmoke, _nextSparks;
+        private Light _light;
+        private Material _lampMat;
+        private Vector3 _indicatorScale = Vector3.one;
+        private float _vibe;
         // A wall's finish as drawn, and the lining that shows it (FinishLinings).
         private string _finish = "";
         private GameObject _lining;
@@ -243,8 +243,7 @@ namespace Afterfall.Presentation
                 _soil.GetComponent<Renderer>().sharedMaterial = _soilMat;
             }
             if (_indicator != null) _indicatorScale = _indicator.localScale;
-            // Firelight spilling out of the furnace mouth onto the ground in front, or rising from a campfire.
-            if (_fire != null && BuiltComplete) SetUpFire(Def.Heater != null ? new Vector3(0f, 0.7f, 0f) : new Vector3(0f, 0.25f, 0.8f));
+            if (_fire != null && BuiltComplete) SetUpFire();
             if (_lampHead != null && BuiltComplete)
             {
                 _lampMat = MaterialLibrary.EmissiveInstance(new Color(0.85f, 0.82f, 0.7f), Color.black);
@@ -463,59 +462,6 @@ namespace Afterfall.Presentation
             obstacle.size = box.size;
         }
 
-        /// <summary>
-        /// The "Fire" part's flames glow and dance, and a firelight shines from <paramref name="lightAt"/> above it, while the
-        /// fire burns (<see cref="RefreshVisualState"/>).
-        /// </summary>
-        private void SetUpFire(Vector3 lightAt)
-        {
-            _fireMat = MaterialLibrary.EmissiveInstance(new Color(0.1f, 0.08f, 0.07f), Color.black);
-            foreach (Renderer r in _fire.GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = _fireMat;
-            _fireScale = _fire.localScale;
-            var fgo = new GameObject("FireLight");
-            fgo.transform.SetParent(_fire, false);
-            fgo.transform.localPosition = lightAt;
-            _fireLight = fgo.AddComponent<Light>();
-            _fireLight.type = LightType.Point;
-            _fireLight.range = Def.Heater?.LightRange ?? 4.5f;
-            _fireLight.intensity = 0f;
-            _fireLight.color = new Color(1f, 0.55f, 0.22f);
-            _fireLight.shadows = LightShadows.None;
-        }
-
-        /// <summary>
-        /// The flames of a brazier, a grill or a wood stove set down from the backpack: tongues of fire rising out of a
-        /// brazier's basket, a low glow over a grill's coals, and the firelight behind a stove's door.
-        /// </summary>
-        private void FireFurniture(FurnitureStats f)
-        {
-            var fire = new GameObject("Fire");
-            fire.transform.SetParent(_furnitureModel.transform, false);
-            if (f.Fire == FurnitureRules.Stove)
-            {
-                // The glow behind the stove's door window, just proud of its face.
-                fire.transform.localPosition = new Vector3(0f, f.Height * 0.42f, f.Depth * 0.5f + 0.012f);
-                Shapes.Part(fire.transform, "Glow", MeshFactory.Box(Vector3.one), null, Vector3.zero, new Vector3(f.Width * 0.42f, f.Height * 0.2f, 0.01f), null, false);
-                _fire = fire.transform;
-                SetUpFire(new Vector3(0f, 0.2f, 0.5f));
-                return;
-            }
-            bool grill = f.Fire == FurnitureRules.Grill;
-            fire.transform.localPosition = new Vector3(0f, f.Height * (grill ? 0.8f : 0.9f), 0f);
-            int count = grill ? 5 : 6;
-            float reach = f.Width * (grill ? 0.22f : 0.2f);
-            for (int i = 0; i < count; i++)
-            {
-                float a = i * 2.399f;
-                float r = reach * Mathf.Sqrt((i + 0.5f) / count);
-                float h = grill ? 0.1f + (i % 3) * 0.03f : 0.3f + (i % 3) * 0.1f;
-                Shapes.Part(fire.transform, "Flame", MeshFactory.Cone(7), null, new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r),
-                    new Vector3(grill ? 0.08f : 0.12f, h, grill ? 0.08f : 0.12f), null, false);
-            }
-            _fire = fire.transform;
-            SetUpFire(new Vector3(0f, 0.6f, 0f));
-        }
-
         /// <summary>A lamp's own materials: its glass (a bulb, a globe, panes, lenses) glows while it is lit (<c>_lampMat</c>).</summary>
         private Material[] LampMaterials(ItemModelMeshes.Built built)
         {
@@ -544,19 +490,6 @@ namespace Afterfall.Presentation
             _light.shadows = LightShadows.None;
         }
 
-        private string _deviceItem = "";
-        private GameObject _deviceModel;
-        private Transform _deviceFx;
-        private readonly List<Transform> _devicePuffs = new List<Transform>();
-        private Material _deviceFxMat;
-        private Light _deviceLight;
-        private float _deviceAge;
-        private bool _deviceFxOwnsMaterial;
-
-        /// <summary>
-        /// A device set down or thrown (<c>DeviceSystem</c>): its own item model on the ground, then, once it has gone off,
-        /// a flash, flames, a smoke cloud or sparks the size of its radius until it is spent. Decoration: no collider.
-        /// </summary>
         private string _supplyItem = "";
         private GameObject _supplyModel;
         private Transform _supplyLevel;
@@ -614,142 +547,6 @@ namespace Afterfall.Presentation
             }
         }
 
-        public void RefreshDevice(Structure s, ContentDatabase content, float dt)
-        {
-            if (Def.Id != DeviceRules.PlacedDevice || s == null) return;
-            if (_deviceItem != (s.SourceItem ?? ""))
-            {
-                _deviceItem = s.SourceItem ?? "";
-                if (_deviceModel != null) Destroy(_deviceModel);
-                _deviceModel = null;
-                ItemModelMeshes.Built built = content.Items.TryGet(_deviceItem, out ItemDefinition item) ? ItemModelMeshes.For(item) : null;
-                if (built != null)
-                {
-                    _deviceModel = new GameObject("Device");
-                    _deviceModel.transform.SetParent(transform, false);
-                    _deviceModel.transform.localPosition = new Vector3(0f, 0.02f, 0f);
-                    // Lying on its side, as it landed or was set down; an alarm clock stands on its feet.
-                    bool clock = item?.Device?.Trigger == DeviceRules.Clock;
-                    _deviceModel.transform.localRotation = clock ? Quaternion.identity : Quaternion.Euler(0f, 0f, 90f);
-                    _deviceModel.AddComponent<MeshFilter>().sharedMesh = built.Mesh;
-                    _deviceModel.AddComponent<MeshRenderer>().sharedMaterials = built.Materials;
-                }
-            }
-            DeviceStats d = DeviceRules.StatsOf(content, s);
-            if (d == null) return;
-            if (s.EndsAt < 0.0)
-            {
-                // An alarm clock that has stopped ringing waits, still, to be picked up.
-                if (_deviceFx != null) StopDeviceFx();
-                return;
-            }
-            if (_deviceFx == null) StartDeviceFx(d);
-            _deviceAge += dt;
-            float n = Mathf.PerlinNoise(Time.time * 6f, Id.Value * 0.31f);
-            switch (d.Effect)
-            {
-                case DeviceRules.Blast:
-                {
-                    // A fireball that swells to the blast's size and fades in half a second.
-                    float u = Mathf.Clamp01(_deviceAge / 0.45f);
-                    _deviceFx.localScale = Vector3.one * Mathf.Lerp(0.4f, d.Radius * 1.6f, Mathf.Sqrt(u));
-                    MaterialLibrary.SetColor(_deviceFxMat, new Color(1f, 0.78f - u * 0.4f, 0.35f - u * 0.3f, 0.85f * (1f - u)));
-                    _deviceLight.intensity = 9f * (1f - u);
-                    break;
-                }
-                case DeviceRules.Fire:
-                    MaterialLibrary.SetEmission(_deviceFxMat, new Color(1f, 0.42f, 0.08f) * (2.4f + n * 1.8f));
-                    for (int i = 0; i < _devicePuffs.Count; i++)
-                    {
-                        float m = Mathf.PerlinNoise(Time.time * 5f + i * 1.7f, Id.Value * 0.13f);
-                        _devicePuffs[i].localScale = new Vector3(0.45f + m * 0.15f, 0.7f + m * 0.9f, 0.45f + m * 0.15f);
-                    }
-                    _deviceLight.intensity = 1.6f + n * 1.4f;
-                    break;
-                case DeviceRules.Smoke:
-                    // The cloud swells to its size in a few seconds and drifts slowly.
-                    float grow = Mathf.Clamp01(_deviceAge / 3f);
-                    for (int i = 0; i < _devicePuffs.Count; i++)
-                    {
-                        Transform p = _devicePuffs[i];
-                        float m = Mathf.PerlinNoise(Time.time * 0.4f + i * 2.3f, Id.Value * 0.07f);
-                        p.localScale = Vector3.one * (d.Radius * (0.55f + m * 0.35f) * grow + 0.3f);
-                    }
-                    break;
-                default:
-                    // A racket: the device jumps and sparks.
-                    if (_deviceModel != null) _deviceModel.transform.localPosition = new Vector3((n - 0.5f) * 0.06f, 0.02f + Mathf.Abs(Mathf.Sin(Time.time * 23f)) * 0.05f, (0.5f - n) * 0.06f);
-                    MaterialLibrary.SetEmission(_deviceFxMat, new Color(1f, 0.85f, 0.4f) * (Mathf.Sin(Time.time * 31f) > 0.2f ? 6f : 0f));
-                    _deviceLight.intensity = Mathf.Sin(Time.time * 31f) > 0.2f ? 2.5f : 0f;
-                    break;
-            }
-        }
-
-        private void StopDeviceFx()
-        {
-            Destroy(_deviceFx.gameObject);
-            _deviceFx = null;
-            _deviceLight = null;
-            _devicePuffs.Clear();
-            if (_deviceFxOwnsMaterial && _deviceFxMat != null) Destroy(_deviceFxMat);
-            _deviceFxMat = null;
-            if (_deviceModel != null) _deviceModel.transform.localPosition = new Vector3(0f, 0.02f, 0f);
-        }
-
-        private void StartDeviceFx(DeviceStats d)
-        {
-            _deviceAge = 0f;
-            _deviceFxOwnsMaterial = d.Effect == DeviceRules.Fire || d.Effect == DeviceRules.Noise;
-            _deviceFx = new GameObject("Device effect").transform;
-            _deviceFx.SetParent(transform, false);
-            var lgo = new GameObject("Device light");
-            lgo.transform.SetParent(_deviceFx, false);
-            lgo.transform.localPosition = new Vector3(0f, 0.8f, 0f);
-            _deviceLight = lgo.AddComponent<Light>();
-            _deviceLight.type = LightType.Point;
-            _deviceLight.range = Mathf.Max(4f, d.Radius * 2.5f);
-            _deviceLight.color = new Color(1f, 0.6f, 0.25f);
-            _deviceLight.shadows = LightShadows.None;
-            _deviceLight.intensity = 0f;
-            switch (d.Effect)
-            {
-                case DeviceRules.Blast:
-                    _deviceFxMat = MaterialLibrary.UnlitTransparent(new Color(1f, 0.8f, 0.4f, 0.85f));
-                    Shapes.Mesh(_deviceFx, "Fireball", MeshFactory.Sphere(2), _deviceFxMat, new Vector3(0f, 0.3f, 0f), null, false);
-                    if (_deviceModel != null) _deviceModel.SetActive(false);
-                    break;
-                case DeviceRules.Fire:
-                {
-                    _deviceFxMat = MaterialLibrary.EmissiveInstance(new Color(0.2f, 0.08f, 0.02f), Color.black);
-                    // Tongues of flame scattered over the burning ground, a fixed pattern per device.
-                    int count = Mathf.Clamp(Mathf.RoundToInt(d.Radius * 3f), 4, 14);
-                    for (int i = 0; i < count; i++)
-                    {
-                        float a = (Id.Value * 0.61f + i * 2.399f) % (Mathf.PI * 2f);
-                        float r = d.Radius * 0.75f * Mathf.Sqrt((i + 0.5f) / count);
-                        GameObject f = Shapes.Mesh(_deviceFx, "Flame", MeshFactory.Cone(7), _deviceFxMat, new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r), null, false);
-                        _devicePuffs.Add(f.transform);
-                    }
-                    break;
-                }
-                case DeviceRules.Smoke:
-                {
-                    _deviceFxMat = MaterialLibrary.UnlitTransparent(new Color(0.72f, 0.73f, 0.72f, 0.55f));
-                    for (int i = 0; i < 7; i++)
-                    {
-                        float a = i * 2.399f, r = i == 0 ? 0f : d.Radius * 0.45f;
-                        GameObject p = Shapes.Mesh(_deviceFx, "Smoke", MeshFactory.Sphere(2), _deviceFxMat, new Vector3(Mathf.Cos(a) * r, 0.6f + i * 0.12f, Mathf.Sin(a) * r), null, false);
-                        _devicePuffs.Add(p.transform);
-                    }
-                    break;
-                }
-                default:
-                    _deviceFxMat = MaterialLibrary.EmissiveInstance(new Color(0.9f, 0.8f, 0.4f), Color.black);
-                    Shapes.Mesh(_deviceFx, "Sparks", MeshFactory.Sphere(1), _deviceFxMat, new Vector3(0f, 0.12f, 0f), null, false).transform.localScale = Vector3.one * 0.12f;
-                    break;
-            }
-        }
-
         /// <summary>Updates animated state (machine activity, lights) from the domain.</summary>
         /// <param name="cropForm">How the planted crop looks (<c>SeedStats.Form</c>); null for structures that grow nothing.</param>
         public void RefreshVisualState(Structure s, float dt, Vector3 observer, string cropForm = null)
@@ -763,34 +560,7 @@ namespace Afterfall.Presentation
                 float k = s.Generator.Running && s.Generator.OutputWatts > 1f ? 0.012f : 0f;
                 _engine.localPosition = new Vector3(Mathf.Sin(_vibe) * k, _engine.localPosition.y, Mathf.Cos(_vibe * 1.3f) * k);
             }
-            if (_fireMat != null && s.Heater != null)
-            {
-                // Flames dance and the light flickers while the fire burns; a dead fire leaves dark embers.
-                bool lit = s.Heater.Lit;
-                float n = Mathf.PerlinNoise(Time.time * 5f, Id.Value * 0.37f);
-                float flicker = lit ? 2.4f + n * 1.6f : 0f;
-                MaterialLibrary.SetEmission(_fireMat, new Color(1f, 0.42f, 0.08f) * flicker);
-                _fire.localScale = lit ? Vector3.Scale(_fireScale, new Vector3(1f + (n - 0.5f) * 0.12f, 0.85f + n * 0.35f, 1f + (0.5f - n) * 0.12f)) : Vector3.Scale(_fireScale, new Vector3(1f, 0.15f, 1f));
-                if (_fireLight != null) _fireLight.intensity = lit ? 1.1f + n * 0.9f : Mathf.MoveTowards(_fireLight.intensity, 0f, dt * 2f);
-            }
-            if (_fireMat != null && s.Machine != null)
-            {
-                bool burning = s.Machine.FuelBurnRemaining > 0f && s.Machine.Status == MachineStatus.Working;
-                if (burning && Def.Visual == "furnace" && Time.time >= _nextSmoke)
-                {
-                    Vector3 flue = transform.TransformPoint(Vector3.up * Def.SizeY);
-                    WorldEffects.Smoke(flue, observer, 1.15f);
-                    _nextSmoke = Time.time + 0.36f;
-                    if (Time.time >= _nextSparks)
-                    {
-                        WorldEffects.Sparks(flue, observer);
-                        _nextSparks = Time.time + 2f + Mathf.Repeat(Id.Value * 0.37f, 1.5f);
-                    }
-                }
-                float flicker = burning ? 2.2f + Mathf.PerlinNoise(Time.time * 6f, Id.Value) * 1.4f : 0f;
-                MaterialLibrary.SetEmission(_fireMat, new Color(1f, 0.45f, 0.1f) * flicker);
-                if (_fireLight != null) _fireLight.intensity = burning ? flicker * 0.55f : Mathf.MoveTowards(_fireLight.intensity, 0f, dt * 2f);
-            }
+            RefreshFire(s);
             if (_indicator != null && s.Machine != null)
             {
                 // The beacon pulses while the machine works.

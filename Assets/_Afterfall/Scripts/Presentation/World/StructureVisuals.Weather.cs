@@ -10,7 +10,7 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// A ring of fieldstones around a bed of ash with split logs leaned into a tepee. The flames are
-        /// the "Fire" part, which <see cref="StructureView"/> lights, flickers and dances while fuel burns.
+        /// the "Fire" part, the charcoal on which <see cref="StructureView"/> lets the flames stand while fuel burns.
         /// </summary>
         public static void Campfire(StructureKit k, float sx, float sz)
         {
@@ -45,18 +45,9 @@ namespace Afterfall.Presentation
             k.Cylinder(S.Bark, new Vector3(-0.3f, 0.06f, -0.08f), new Vector3(0.28f, 0.07f, 0.1f), 0.06f, 0.055f, 8, T(0.3f, 0.8f));
             k.Cylinder(S.Bark, new Vector3(-0.12f, 0.06f, 0.26f), new Vector3(0.1f, 0.065f, -0.28f), 0.055f, 0.05f, 8, T(0.35f, 0.8f));
 
-            // The flames: tongues around the logs and glowing embers at their feet.
+            // Charcoal in the middle: StructureView stands the flames on it.
             k.Group("Fire", new Vector3(0f, 0.02f, 0f));
-            for (int i = 0; i < 6; i++)
-            {
-                float a = i * 1.05f + 0.2f;
-                float r = 0.06f + Fixed(i + 780) * 0.1f;
-                float h = 0.22f + Fixed(i + 790) * 0.18f;
-                int seed = i;
-                k.Sphere(S.Glow, new Vector3(Mathf.Cos(a) * r, 0.04f + h * 0.5f, Mathf.Sin(a) * r), new Vector3(0.07f, h * 0.5f, 0.07f), T(1f), 1, true,
-                    d => d.y > 0f ? 1f - d.y * 0.55f + (MeshFactory.Hash(seed + 800, d) - 0.5f) * 0.2f : 1f);
-            }
-            k.Sphere(S.Glow, new Vector3(0f, 0.04f, 0f), new Vector3(0.26f, 0.035f, 0.26f), T(1f), 1, false, d => 1f + (MeshFactory.Hash(811, d) - 0.5f) * 0.5f);
+            k.Sphere(S.Soil, new Vector3(0f, 0.02f, 0f), new Vector3(0.26f, 0.02f, 0.26f), T(0.1f, 0.6f), 1, false, d => 1f + (MeshFactory.Hash(811, d) - 0.5f) * 0.5f);
             k.EndGroup();
 
             if (!k.Detail) return;
