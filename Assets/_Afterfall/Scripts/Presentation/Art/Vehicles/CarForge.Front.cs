@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using static Afterfall.Presentation.Art.CarWork;
 
@@ -34,7 +35,18 @@ namespace Afterfall.Presentation.Art
             if (!housed)
             {
                 Coat coat = lamp.Bowl > 0f ? CarPlans.Bowl : lamp.Cover;
-                Twice(body, cover.Raised(-0.001f).Dress(coat.With(lamp.Light)));
+                cover = cover.Raised(-0.001f).Dress(coat.With(lamp.Light));
+                if (lamp.Bowl <= 0f && _level < 2)
+                {
+                    // How far up the cover a spot lies: near by, what is behind it is brightest in the middle.
+                    float foot = lamp.Region.Min(q => q.Y), head = lamp.Region.Max(q => q.Y);
+                    cover.Each(v =>
+                    {
+                        v.K.W = 0.1f + 0.9f * Math.Clamp((v.P.Y - foot) / (head - foot), 0f, 1f);
+                        return v;
+                    });
+                }
+                Twice(body, cover);
                 return;
             }
             Twice(body, cover.Raised(-0.001f).Dress(lamp.Cover.With(lamp.Light)), true);

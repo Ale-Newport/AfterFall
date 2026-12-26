@@ -148,6 +148,17 @@ CarSkin CarStuffs(CarSpot s)
             // Ribs moulded into the inside of the cover.
             half ribs = half(sin(s.at.x * 720.0) * saturate(1.3 - s.grain * 420.0));
             k.normal = normalize(k.normal + half3(ribs * 0.3h, 0.0h, 0.0h));
+            if (s.figure > 0.05h)
+            {
+                // A box with a bowl in it, seen through rows of small prisms: dark at head and foot, bright before the bowl.
+                half up = (s.figure - 0.1h) / 0.9h, off = up * 2.0h - 1.0h;
+                half fine = half(saturate(1.5 - s.grain * 170.0));
+                float2 prism = abs(frac(float2(s.at.x + s.at.z, s.at.y) * 95.0) - 0.5) * 2.0;
+                half facet = half(prism.x * 0.5 + prism.y * 0.5);
+                half joint = half(smoothstep(0.03 + s.grain * 9.0, 0.0, abs(abs(off) - 0.36)));
+                k.albedo *= lerp(1.35h, 0.3h, off * off) * lerp(1.0h, 0.55h + 0.9h * facet, fine) * (1.0h - 0.45h * joint);
+                k.normal = normalize(k.normal + half3(0.0h, off * 0.25h, 0.0h));
+            }
             k.smoothness = 0.6h;
             k.coat = 1.0h;
             k.coatSmoothness = 0.93h;
