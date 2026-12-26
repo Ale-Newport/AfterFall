@@ -22,6 +22,7 @@ Shader "Afterfall/CityGlow"
             #pragma fragment Fragment
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Assets/_Afterfall/Shaders/AfterfallClouds.hlsl"
             #include "Assets/_Afterfall/Shaders/AfterfallMains.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
@@ -88,7 +89,7 @@ Shader "Afterfall/CityGlow"
                 half edge = saturate(1.0h - r2);
                 half halo = edge * edge * edge * 0.32h + exp(-r2 * 55.0h) * 1.9h;
                 half shape = input.pool > 0.5h ? edge * edge * 0.2h : halo;
-                return half4(input.light * shape, 0.0h);
+                return half4(input.light * (shape * (half)AfterfallPastClouds(input.positionCS)), 0.0h);
             }
             ENDHLSL
         }

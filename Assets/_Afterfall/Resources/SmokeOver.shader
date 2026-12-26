@@ -1,10 +1,11 @@
 // Lays the half-size picture of the clouds (SmokeCloud.shader) over the world: a sheet right before the eye, as large as
-// what they cover, drawn among the transparent things. At an edge of the solid world it takes the smoke of its own side.
+// what they cover, drawn before the flames and puffs, which take off themselves what the smoke before them hides
+// (AfterfallClouds.hlsl). At an edge of the solid world it takes the smoke of its own side.
 Shader "Hidden/Afterfall/SmokeOver"
 {
     SubShader
     {
-        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Transparent" "Queue"="Transparent+12" "IgnoreProjector"="True" }
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Transparent" "Queue"="Transparent+9" "IgnoreProjector"="True" }
         Pass
         {
             Blend One OneMinusSrcAlpha, Zero One

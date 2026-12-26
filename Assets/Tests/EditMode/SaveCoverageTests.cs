@@ -279,7 +279,9 @@ namespace Afterfall.Tests
 
             /// <summary>A building has only the parts its kind has; each is filled on a building that has it.</summary>
             private static bool IsComponent(Type t) => t == typeof(Domain.Industry.MachineState) || t == typeof(GeneratorState) || t == typeof(BatteryState) ||
-                t == typeof(Domain.Farming.CropState) || t == typeof(HeaterState) || t == typeof(PowerState);
+                t == typeof(Domain.Farming.CropState) || t == typeof(HeaterState) || t == typeof(PowerState) ||
+                // Of a bomb that smokes; FireTests save one.
+                t == typeof(SmokeField);
 
             private void Dictionary(IDictionary map, string name)
             {

@@ -5,18 +5,23 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// The clouds that have a body: the smoke of a bomb, as far as the simulation says it reaches, and the fireballs of blasts
-    /// with the smoke they leave. A fixed number of them, the oldest making room. <see cref="SmokePicture"/> draws them.
+    /// The clouds that have a body: the smoke of a bomb, as far and as thick as the simulation says, and the fireballs of blasts
+    /// with the smoke they leave. A fixed number of each. <see cref="SmokePicture"/> draws them. Who stands in the smoke of a bomb
+    /// sees no farther than the simulation lets them, wherever the camera behind them hangs; only they themselves are never lost.
     /// </summary>
     internal sealed class SmokeClouds
     {
-        internal const int Most = 6;
+        /// <summary>Room for the smoke of so many bombs, and for so many blasts, which no smoke takes away.</summary>
+        internal const int Smokes = 12, Blasts = 6, Most = Smokes + Blasts;
 
         /// <summary>Beyond this from the eye nothing is drawn (m).</summary>
         private const float SeenTo = 260f;
 
         /// <summary>Seconds without a word from the device after which its smoke goes on by itself.</summary>
         private const float Quiet = 0.3f;
+
+        /// <summary>One more bomb than there is room for gets the place of the farthest only if it is nearer by this much, or they would take it from each other in turn.</summary>
+        private const float Nearer = 0.8f;
 
         internal const int BillowCount = 9;
 
@@ -33,23 +38,33 @@ namespace Afterfall.Presentation
 
             public float Reach, Thickness, Ceiling, Seed;
             public Vector3 Drift, Low, High;
+            public SmokeField Field;
+            public int Drawn;
             public Texture2D Plan;
             public float Away;
+
+            /// <summary>The survivor in it: how deep they stand in it, how much of what is before them is taken away, and how high it stands for their eye.</summary>
+            public float Within, Veil, Stands;
+
             public readonly Vector4[] Billows = new Vector4[BillowCount];
             public readonly MaterialPropertyBlock Look = new MaterialPropertyBlock();
         }
 
         private static readonly int PlanId = Shader.PropertyToID("_CloudPlan"), MiddleId = Shader.PropertyToID("_CloudMiddle"), StateId = Shader.PropertyToID("_CloudState"), DriftId = Shader.PropertyToID("_CloudDrift"),
-            LowId = Shader.PropertyToID("_CloudLow"), HighId = Shader.PropertyToID("_CloudHigh"), SkyId = Shader.PropertyToID("_CloudSky"), SideId = Shader.PropertyToID("_CloudSide"), BillowsId = Shader.PropertyToID("_CloudBillows");
+            LowId = Shader.PropertyToID("_CloudLow"), HighId = Shader.PropertyToID("_CloudHigh"), SkyId = Shader.PropertyToID("_CloudSky"), SideId = Shader.PropertyToID("_CloudSide"), BillowsId = Shader.PropertyToID("_CloudBillows"),
+            WhoId = Shader.PropertyToID("_CloudWho"), CloseId = Shader.PropertyToID("_CloudClose");
 
-        /// <summary>Steps a ray takes through a cloud, by quality level.</summary>
+        /// <summary>Steps a ray takes through a cloud, by quality level, and in how many clouds in view it takes all of them.</summary>
         private static readonly int[] Steps = { 12, 20, 28, 34 };
 
+        private const float Whole = 2f;
+
         private readonly Cloud[] _clouds = new Cloud[Most];
-        private readonly Vector4[] _plan = new Vector4[SmokeField.Side * SmokeField.Side];
         private readonly ushort[] _half = new ushort[SmokeField.Side * SmokeField.Side * 4];
         private readonly Plane[] _view = new Plane[6];
         private readonly SmokePicture _picture;
+        private Vector3 _who, _eye;
+        private float _clear = 0.5f, _follows, _share = 1f;
         private int _born;
 
         internal Cloud this[int i] => _clouds[i];
@@ -58,6 +73,12 @@ namespace Afterfall.Presentation
         internal int There { get; private set; }
 
         internal int InView { get; private set; }
+
+        /// <summary>Left out of the picture (the tour: what would be seen without them).</summary>
+        internal bool Hidden { get; set; }
+
+        /// <summary>How far the smoke closes in round the survivor in the picture: 0 not at all, 1 to the distance at which the simulation hides somebody.</summary>
+        internal float Within { get; private set; }
 
         internal SmokeClouds(Transform parent)
         {
@@ -68,6 +89,7 @@ namespace Afterfall.Presentation
                 _clouds[i] = new Cloud
                 {
                     At = go.transform,
+                    Blast = i >= Smokes,
                     Plan = new Texture2D(SmokeField.Side, SmokeField.Side, TextureFormat.RGBAHalf, false, true) { name = "Cloud plan", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }
                 };
             }
@@ -89,19 +111,25 @@ namespace Afterfall.Presentation
         internal void Smoke(int owner, SmokeField field, float seconds, float age)
         {
             Cloud c = null;
-            for (int i = 0; i < Most; i++)
-                if (_clouds[i].Used && !_clouds[i].Blast && _clouds[i].Owner == owner) c = _clouds[i];
+            foreach (Cloud known in _clouds)
+                if (known.Used && !known.Blast && known.Owner == owner) c = known;
             if (c == null)
             {
-                c = Take(false);
+                Vector3 at = field.Middle.ToUnity();
+                c = Room(at);
+                if (c == null) return;
+                c.Used = true;
                 c.Owner = owner;
-                c.At.position = field.Middle.ToUnity();
+                c.At.position = at;
                 c.Radius = field.Radius;
                 c.Height = field.Height;
                 c.Seconds = seconds;
                 c.Drift = Vector3.zero;
-                Plan(c, field, true);
+                c.Field = null;
+                // Each of its own shape, but the same one whenever it is looked at.
+                c.Seed = Mathf.Repeat(owner * 1.618f, 7f);
             }
+            if (c.Field != field) Take(c, field);
             c.Age = age;
             c.Told = Time.time;
         }
@@ -112,134 +140,153 @@ namespace Afterfall.Presentation
         /// </summary>
         internal void Blast(Vector3 at, float radius, SmokeField field)
         {
-            Cloud c = Take(true);
+            Cloud c = null;
+            foreach (Cloud known in _clouds)
+            {
+                if (!known.Blast) continue;
+                if (!known.Used)
+                {
+                    c = known;
+                    break;
+                }
+                // Too many at once: the one with the least left to show makes room.
+                if (c == null || known.Seconds - known.Age < c.Seconds - c.Age) c = known;
+            }
+            c.Used = true;
             c.Size = Mathf.Clamp(radius / 6f, 0.35f, 2f);
+            c.Seed = Mathf.Repeat(++_born * 1.618f, 7f);
             c.At.position = at;
             c.Seconds = 8f + 5f * c.Size;
             c.Age = 0f;
-            Plan(c, field, false);
+            Take(c, field);
             c.Drift = c.Indoors ? Vector3.zero : Wind.Now;
         }
 
-        private Cloud Take(bool blast)
+        /// <summary>A free place for the smoke of one more bomb, or that of the farthest there is; null when all are nearer than it.</summary>
+        private Cloud Room(Vector3 at)
         {
-            Cloud best = null;
+            Cloud farthest = null;
+            float most = 0f;
             foreach (Cloud c in _clouds)
             {
-                if (!c.Used)
-                {
-                    best = c;
-                    break;
-                }
-                // The one with the least left to show, a blast's smoke before a bomb's.
-                if (best == null || Left(c) < Left(best)) best = c;
+                if (c.Blast) continue;
+                if (!c.Used) return c;
+                float away = Vector3.Distance(c.At.position, _eye);
+                if (away <= most) continue;
+                most = away;
+                farthest = c;
             }
-            best.Used = true;
-            best.Blast = blast;
-            best.Owner = 0;
-            // Each of its own shape, but the same one whenever it is looked at.
-            best.Seed = Mathf.Repeat(++_born * 1.618f, 7f);
-            return best;
+            return Vector3.Distance(at, _eye) < most * Nearer - 1f ? farthest : null;
         }
 
-        private static float Left(Cloud c) => c.Seconds - c.Age + (c.Blast ? 0f : 60f);
-
-        // The plan the simulation works with, as a small picture: metres from the middle, open or walled off, floor and ceiling.
-        private void Plan(Cloud c, SmokeField f, bool smoke)
+        private static void Take(Cloud c, SmokeField field)
         {
+            c.Field = field;
+            c.Drawn = -1;
+            c.Ceiling = field.Overhead;
+            // It fills a room up to its ceiling. In the open the smoke of a bomb has a height of its own.
+            c.Indoors = field.Overhead < SmokeField.Shut;
+        }
+
+        /// <summary>The plan the simulation works with, as a small picture (<see cref="SmokeField.Square"/>), a little farther than the smoke has got.</summary>
+        private void Plan(Cloud c, float to)
+        {
+            SmokeField f = c.Field;
+            f.Spread(to);
+            if (c.Drawn == f.Version) return;
+            c.Drawn = f.Version;
             const int side = SmokeField.Side;
-            float ceiling = 1000f;
-            for (int i = 0; i < _plan.Length; i++)
+            for (int i = 0; i < side * side; i++)
             {
                 f.Square(i % side, i / side, out float far, out float open, out float floor, out float over);
-                _plan[i] = new Vector4(Mathf.Min(far, 1000f), open, floor - f.Middle.Y, over - f.Middle.Y);
-            }
-            int middle = (side / 2) * side + side / 2;
-            // It fills a room up to its ceiling. In the open the smoke of a bomb has a height of its own.
-            c.Indoors = _plan[middle].w - _plan[middle].z < f.Height - 0.05f;
-            if (c.Indoors) ceiling = _plan[middle].w;
-            if (!smoke)
-                // What the smoke of a bomb would not get to at all is walled off as well, or a blast would show through from the next room.
-                for (int ring = 1; ring < side / 2; ring++)
-                    for (int i = 0; i < _plan.Length; i++)
-                    {
-                        int x = i % side, z = i / side, dx = x < side / 2 ? side / 2 - 1 - x : x - side / 2, dz = z < side / 2 ? side / 2 - 1 - z : z - side / 2;
-                        if (Mathf.Max(dx, dz) != ring || _plan[i].x < 900f) continue;
-                        int inner = (z + (dz == ring ? z < side / 2 ? 1 : -1 : 0)) * side + x + (dx == ring ? x < side / 2 ? 1 : -1 : 0);
-                        _plan[i].y = _plan[inner].y;
-                        _plan[i].z = _plan[inner].z;
-                        _plan[i].w = _plan[inner].w;
-                    }
-            for (int i = 0; i < _plan.Length; i++)
-            {
-                _half[i * 4] = Mathf.FloatToHalf(_plan[i].x);
-                _half[i * 4 + 1] = Mathf.FloatToHalf(_plan[i].y);
-                _half[i * 4 + 2] = Mathf.FloatToHalf(_plan[i].z);
-                _half[i * 4 + 3] = Mathf.FloatToHalf(_plan[i].w);
+                _half[i * 4] = Mathf.FloatToHalf(far);
+                _half[i * 4 + 1] = Mathf.FloatToHalf(open);
+                _half[i * 4 + 2] = Mathf.FloatToHalf(floor);
+                _half[i * 4 + 3] = Mathf.FloatToHalf(over);
             }
             c.Plan.SetPixelData(_half, 0);
             c.Plan.Apply(false, false);
-            c.Ceiling = ceiling;
         }
 
         // ------------------------------------------------------------------ every frame
 
+        /// <summary>
+        /// Where the survivor stands and how many metres round their middle they (or the vehicle they sit in) fill, and whether the
+        /// camera looks after them: 0 from the strategic view or in flight.
+        /// </summary>
+        internal void Follow(Vector3 who, float clear, float follows)
+        {
+            _who = who;
+            _clear = clear;
+            _follows = follows;
+        }
+
         internal void Update(Camera view, float dt)
         {
+            _eye = view.transform.position;
             There = 0;
+            Within = 0f;
             foreach (Cloud c in _clouds)
             {
                 if (!c.Used) continue;
                 if (c.Blast || Time.time - c.Told > Quiet) c.Age += dt;
                 if (Move(c, dt)) There++;
-                else c.Used = false;
+                else
+                {
+                    c.Used = false;
+                    c.Field = null;
+                }
             }
             if (There == 0) InView = 0;
+            _share = Mathf.MoveTowards(_share, Mathf.Clamp(Mathf.Sqrt(Whole / Mathf.Max(InView, 1)), 0.45f, 1f), dt);
             _picture.Show(There > 0 ? view : null);
         }
 
-        /// <summary>
-        /// Right before the camera draws: which of them it sees, how they look now, and in what order. False when it sees none;
-        /// otherwise how near the nearest is, and whether the eye is in one.
-        /// </summary>
-        internal bool Look(Camera view, out float front, out bool inside)
+        /// <summary>Right before the camera draws: which of them it sees, how they look now, and in what order. False when it sees none.</summary>
+        internal bool Look(Camera view)
         {
             InView = 0;
+            if (Hidden) return false;
             Vector3 eye = view.transform.position;
             GeometryUtility.CalculateFrustumPlanes(view, _view);
             Color above = RenderSettings.ambientSkyColor.linear, around = RenderSettings.ambientEquatorColor.linear;
-            float steps = Steps[Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, Steps.Length - 1)];
-            front = float.MaxValue;
-            inside = false;
+            // Under the moon the tone curve darkens grass and walls far more than something as bright as smoke, which would shine of itself.
+            float hour = Mathf.Lerp(0.42f, 1f, Mathf.InverseLerp(0.06f, 0.24f, above.g));
+            above *= hour;
+            around *= hour;
+            above.a = hour;
+            float steps = Mathf.Round(Steps[Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, Steps.Length - 1)] * _share);
             foreach (Cloud c in _clouds)
             {
                 c.Seen = false;
                 if (!c.Used) continue;
                 Vector3 middle = c.At.position;
+                if (!c.Blast) Close(c, eye - middle);
                 c.Away = Vector3.Distance(middle + (c.Low + c.High) * 0.5f, eye);
                 var box = new Bounds(middle + (c.Low + c.High) * 0.5f, c.High - c.Low);
-                if (c.Away > SeenTo || !GeometryUtility.TestPlanesAABB(_view, box)) continue;
+                if (c.Within <= 0f && (c.Away > SeenTo || !GeometryUtility.TestPlanesAABB(_view, box))) continue;
                 c.Seen = true;
                 InView++;
-                float gap = Mathf.Sqrt(box.SqrDistance(eye));
-                front = Mathf.Min(front, gap);
-                inside |= gap <= 0f;
+                Vector3 who = _who - middle;
                 c.Look.SetTexture(PlanId, c.Plan);
                 c.Look.SetVector(MiddleId, new Vector4(middle.x, middle.y, middle.z, steps));
                 c.Look.SetVector(LowId, c.Low);
                 c.Look.SetVector(HighId, c.High);
                 c.Look.SetVector(SkyId, above);
                 c.Look.SetVector(SideId, around);
+                c.Look.SetVector(WhoId, new Vector4(who.x, who.y, who.z, _clear));
                 if (c.Blast)
                 {
                     c.Look.SetVector(StateId, new Vector4(c.Age, c.Size, c.Seed, c.Ceiling));
                     c.Look.SetVector(DriftId, c.Drift);
+                    c.Look.SetVector(CloseId, new Vector4(0f, 0f, _follows, 1f));
                     c.Look.SetVectorArray(BillowsId, c.Billows);
                 }
                 else
                 {
-                    c.Look.SetVector(StateId, new Vector4(c.Reach, c.Thickness, c.Height, c.Age));
+                    c.Look.SetVector(StateId, new Vector4(c.Reach, c.Thickness, c.Stands, c.Age));
                     c.Look.SetVector(DriftId, new Vector4(c.Drift.x, c.Drift.y, c.Drift.z, c.Seed));
+                    c.Look.SetVector(CloseId, new Vector4(c.Within, c.Veil, _follows, c.Height / c.Stands));
                 }
             }
             // The far one first.
@@ -251,21 +298,52 @@ namespace Afterfall.Presentation
 
         private static float Order(Cloud c) => c.Used && c.Seen ? c.Away : -1f;
 
-        private static bool Move(Cloud c, float dt)
+        /// <summary>
+        /// The camera hangs behind and above the survivor, often over the smoke they stand in. By how deep they stand in it the smoke
+        /// closes round them in the picture and rises past the eye.
+        /// </summary>
+        private void Close(Cloud c, Vector3 eye)
+        {
+            c.Within = c.Veil = 0f;
+            c.Stands = c.Height;
+            if (_follows > 0f)
+            {
+                Vector3 feet = _who - c.At.position;
+                float inIt = (Thick(c, feet, 0.9f) + Thick(c, feet, 1.5f)) * 0.5f, before = Thick(c, new Vector3(eye.x, feet.y, eye.z), 1.2f);
+                c.Within = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.1f, 0.75f, inIt)) * _follows;
+                c.Veil = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.3f, Mathf.Max(inIt, before)));
+                Within = Mathf.Max(Within, c.Within);
+                float share = Mathf.Min(1f, new Vector2(eye.x, eye.z).magnitude / (c.Reach + SmokeField.Rim)), over = Mathf.Min((eye.y + 1.3f) / Mathf.Max(Mathf.Sqrt(1f - share * share * 0.8f), 0.55f), 8f);
+                c.Stands = Mathf.Lerp(c.Height, Mathf.Max(c.Height, over), c.Within);
+            }
+            // As far as its billows stand out over its rim (AfterfallCloudAt).
+            float wide = c.Reach + 1.55f;
+            c.Low = new Vector3(-wide, -1.3f - SmokeField.Rim, -wide);
+            // Under a ceiling it goes no higher than that; up a stair it may.
+            c.High = new Vector3(wide, c.Stands + 1.2f, wide);
+        }
+
+        private static float Thick(Cloud c, Vector3 feet, float up)
+        {
+            Vec3 m = c.Field.Middle;
+            return c.Field.Thick(new Vec3(m.X + feet.x, m.Y + feet.y + up, m.Z + feet.z), c.Reach);
+        }
+
+        private bool Move(Cloud c, float dt)
         {
             if (c.Blast)
             {
                 if (c.Age >= c.Seconds) return false;
+                // It is thrown out in a tenth of a second: what is in its way is looked for just before it gets there.
+                Plan(c, (1.8f + 34f * c.Age) * Mathf.Max(c.Size, 0.7f));
                 Billows(c);
                 return true;
             }
             c.Reach = DeviceRules.SmokeReach(c.Radius, Mathf.Max(c.Age, 0f));
             c.Thickness = DeviceRules.SmokeThickness(c.Seconds, c.Age);
             if (c.Thickness < 0.012f) return false;
+            Plan(c, c.Reach + 1.3f);
             if (!c.Indoors) c.Drift += Wind.Now * (dt * 0.3f);
-            float wide = c.Reach + 0.95f;
-            c.Low = new Vector3(-wide, -1.3f, -wide);
-            c.High = new Vector3(wide, Mathf.Min(c.Height + 1.2f, c.Ceiling), wide);
             return true;
         }
 
@@ -273,7 +351,7 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Where the nine billows of a blast are at its age: five make the ball, low and round, the others are thrown up and
-        /// become the column.
+        /// become the column. Two of the ball stay down, or the whole of it would lift off the ground.
         /// </summary>
         private static void Billows(Cloud c)
         {
@@ -283,9 +361,9 @@ namespace Afterfall.Presentation
             for (int i = 0; i < BillowCount; i++)
             {
                 float r = Frac(Mathf.Sin((i + 1) * 12.9898f + c.Seed * 7.1f) * 43758.547f), q = Frac(r * 57.31f), a = i * 2.399963f + c.Seed * 3f;
-                bool ball = i < 5;
-                float aside = (ball ? 0.8f + 1.2f * r : 0.4f + 0.75f * r) * s, up = (ball ? 0.5f + 0.95f * q : 1.5f + 0.45f * (i - 5)) * s;
-                float climbs = (ball ? 0.9f + 1.5f * q : 2.3f + 1.05f * (i - 5)) * s;
+                bool ball = i < 5, foot = i < 2;
+                float aside = (ball ? 0.8f + 1.2f * r : 0.4f + 0.75f * r) * s, up = (foot ? 0.4f + 0.3f * q : ball ? 0.5f + 0.95f * q : 1.5f + 0.45f * (i - 5)) * s;
+                float climbs = (foot ? 0.2f + 0.3f * q : ball ? 0.9f + 1.5f * q : 2.3f + 1.05f * (i - 5)) * s;
                 var at = new Vector3(Mathf.Cos(a) * aside * thrown, up * thrown + climbs * risen, Mathf.Sin(a) * aside * thrown);
                 float wide = s * ((ball ? 0.85f + 0.8f * Frac(q * 31.7f) : 1f + 0.6f * q) * (0.25f + 0.75f * thrown) + (ball ? 0.34f + 0.14f * r : 0.4f + 0.06f * (i - 5)) * Mathf.Pow(t, 0.72f));
                 // Under a ceiling it cannot rise: it runs out along it.

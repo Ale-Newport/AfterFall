@@ -90,29 +90,31 @@ namespace Afterfall.Presentation
         /// <summary>
         /// Spilt fuel burning on the ground out to <paramref name="radius"/> metres about the origin: the outermost flames come
         /// last and go first. <paramref name="standOn"/> gives the height of the ground at a spot (x, z), or NaN where no fuel got to.
+        /// In the open they close to one blaze a good deal higher than a man's waist; <paramref name="high"/> and
+        /// <paramref name="wide"/> keep them under a ceiling and between walls.
         /// </summary>
-        public FlameCards Ground(float radius, int salt, Func<float, float, float> standOn)
+        public FlameCards Ground(float radius, int salt, float high, float wide, Func<float, float, float> standOn)
         {
-            int count = Mathf.Clamp(Mathf.RoundToInt(radius * radius * 8f), 20, 84);
+            int count = Mathf.Clamp(Mathf.RoundToInt(radius * radius * 7f), 18, 78);
             for (int i = 0; i < count; i++)
             {
                 float a = i * 2.399963f + salt, r = Mathf.Sqrt((i + 0.5f) / count), x = Mathf.Cos(a) * r * radius * 0.9f, z = Mathf.Sin(a) * r * radius * 0.9f;
                 float y = standOn(x, z);
                 if (float.IsNaN(y)) continue;
                 bool big = i % 3 == 0;
-                float height = big ? Mathf.Lerp(0.7f, 1.5f, Fixed(i, salt)) : Mathf.Lerp(0.3f, 0.65f, Fixed(i, salt));
-                Tongue(new Vector3(x, y - 0.03f, z), big ? Mathf.Lerp(0.36f, 0.6f, Fixed(i, salt + 1)) : Mathf.Lerp(0.32f, 0.55f, Fixed(i, salt + 1)), height * (1.1f - 0.5f * r * r),
+                float height = high * (big ? Mathf.Lerp(1.1f, 2.1f, Fixed(i, salt)) : Mathf.Lerp(0.5f, 1f, Fixed(i, salt)));
+                Tongue(new Vector3(x, y - 0.03f, z), wide * (big ? Mathf.Lerp(0.7f, 1.1f, Fixed(i, salt + 1)) : Mathf.Lerp(0.5f, 0.8f, Fixed(i, salt + 1))), height * (1.1f - 0.5f * r * r),
                     Fixed(i, salt + 2) * 9f + i * 0.31f, r * 0.8f + 0.2f * Fixed(i, salt + 3));
                 if (i % 5 == 0) Ember(new Vector3(x, y + 0.2f, z), 0.007f, 2.6f, i * 1.7f, i / (float)count);
             }
             // Between and before them a low sheet of flame that runs over the whole of it.
-            count = Mathf.Clamp(Mathf.RoundToInt(radius * radius * 6f), 16, 60);
+            count = Mathf.Clamp(Mathf.RoundToInt(radius * radius * 5f), 14, 54);
             for (int i = 0; i < count; i++)
             {
                 float a = i * 2.399963f + salt + 1.1f, r = Mathf.Sqrt((i + 0.5f) / count), x = Mathf.Cos(a) * r * radius * 0.97f, z = Mathf.Sin(a) * r * radius * 0.97f;
                 float y = standOn(x, z);
                 if (float.IsNaN(y)) continue;
-                Tongue(new Vector3(x, y - 0.03f, z), Mathf.Lerp(0.5f, 0.85f, Fixed(i, salt + 5)), Mathf.Lerp(0.2f, 0.42f, Fixed(i, salt + 6)), Fixed(i, salt + 7) * 9f + i * 0.43f, r * 0.85f);
+                Tongue(new Vector3(x, y - 0.03f, z), wide * Mathf.Lerp(0.8f, 1.3f, Fixed(i, salt + 5)), high * Mathf.Lerp(0.3f, 0.55f, Fixed(i, salt + 6)), Fixed(i, salt + 7) * 9f + i * 0.43f, r * 0.85f);
             }
             return this;
         }

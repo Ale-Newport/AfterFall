@@ -24,6 +24,7 @@ Shader "Afterfall/CitySmoke"
             #pragma fragment Fragment
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/_Afterfall/Shaders/AfterfallAir.hlsl"
+            #include "Assets/_Afterfall/Shaders/AfterfallClouds.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _Wind;
@@ -124,6 +125,7 @@ Shader "Afterfall/CitySmoke"
                 half seed = input.more.x, kind = input.more.y;
                 half r = (half)length(input.corner);
                 half clear = (half)_State.y;
+                input.light.a *= (half)AfterfallPastClouds(input.positionCS);
                 if (kind > 0.75h)
                 {
                     half halo = saturate(1.0h - r);

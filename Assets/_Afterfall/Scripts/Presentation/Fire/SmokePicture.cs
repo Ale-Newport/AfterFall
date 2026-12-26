@@ -10,17 +10,12 @@ namespace Afterfall.Presentation
 {
     /// <summary>
     /// Draws the <see cref="SmokeClouds"/> for the camera of the game: at half size into a picture of their own before the
-    /// transparent things, then as one sheet among them. While no cloud is in view neither happens.
+    /// transparent things, then as one sheet before the flames, puffs and haloes. Those are told by a second picture how far away
+    /// the smoke is, and take off themselves what it hides of them. While no cloud is in view none of it happens.
     /// </summary>
     internal sealed class SmokePicture
     {
-        // Before the small puffs and the flames, after them, or after the haloes of the lamps as well (CityGlow.shader).
-        private const int Behind = 3009, Before = 3017, Over = 3021;
-
-        // Nearer than this no lamp stands between the eye and a cloud (m).
-        private const float Near = 25f;
-
-        private static readonly int CoverId = Shader.PropertyToID("_Cover"), PictureId = Shader.PropertyToID("_AfterfallClouds");
+        private static readonly int CoverId = Shader.PropertyToID("_Cover"), PictureId = Shader.PropertyToID("_AfterfallClouds"), FarId = Shader.PropertyToID("_AfterfallCloudsFar"), ThereId = Shader.PropertyToID("_AfterfallCloudsThere");
 
         private readonly SmokeClouds _clouds;
         private Material _cloud, _over;
@@ -51,6 +46,8 @@ namespace Afterfall.Presentation
 #if AFTERFALL_URP
             p._pass = new Pass(p);
             Shader.SetGlobalTexture(PictureId, Texture2D.blackTexture);
+            Shader.SetGlobalTexture(FarId, Texture2D.blackTexture);
+            Shader.SetGlobalFloat(ThereId, 0f);
             RenderPipelineManager.beginCameraRendering += p.OnCamera;
 #endif
             return p;
@@ -60,6 +57,7 @@ namespace Afterfall.Presentation
         {
 #if AFTERFALL_URP
             RenderPipelineManager.beginCameraRendering -= OnCamera;
+            Shader.SetGlobalFloat(ThereId, 0f);
 #endif
             Object.Destroy(_cloud);
             Object.Destroy(_over);
@@ -74,23 +72,21 @@ namespace Afterfall.Presentation
             if (_renderer.enabled != on) _renderer.enabled = on;
         }
 
-        // A fire before the nearest cloud is drawn over it, one within or behind it under it.
-        private void Cover(Camera view, float front, bool inside)
+        /// <summary>The part of the view they cover.</summary>
+        private void Cover(Camera view)
         {
-            Vector3 eye = view.transform.position;
-            bool before = false;
-            if (!inside)
-                foreach (FlameView f in FlameView.Giving) before |= Vector3.Distance(f.transform.position, eye) < front;
-            int queue = before ? Behind : front < Near ? Over : Before;
-            if (_over.renderQueue != queue) _over.renderQueue = queue;
-
-            // The part of the view they cover.
             var low = new Vector2(1f, 1f);
             var high = Vector2.zero;
             for (int i = 0; i < SmokeClouds.Most; i++)
             {
                 SmokeClouds.Cloud c = _clouds[i];
                 if (!c.Used || !c.Seen) continue;
+                if (c.Within > 0f)
+                {
+                    low = Vector2.zero;
+                    high = Vector2.one;
+                    break;
+                }
                 Vector3 middle = c.At.position;
                 for (int k = 0; k < 8; k++)
                 {
@@ -111,17 +107,20 @@ namespace Afterfall.Presentation
 #if AFTERFALL_URP
         private Pass _pass;
         private UniversalAdditionalCameraData _data;
+        private bool _there = true;
 
         // Only this camera's picture holds the clouds: mirrors, portraits and the map must not get its sheet.
         private void OnCamera(ScriptableRenderContext context, Camera camera)
         {
-            if (_view == null) return;
-            float front = 0f;
-            bool inside = false;
-            bool mine = camera == _view && _clouds.Look(camera, out front, out inside) && camera.TryGetComponent(out _data);
-            if (_renderer.forceRenderingOff == mine) _renderer.forceRenderingOff = !mine;
+            bool mine = _view != null && camera == _view && _clouds.Look(camera) && camera.TryGetComponent(out _data);
+            if (_there != mine)
+            {
+                _there = mine;
+                Shader.SetGlobalFloat(ThereId, mine ? 1f : 0f);
+                _renderer.forceRenderingOff = !mine;
+            }
             if (!mine) return;
-            Cover(camera, front, inside);
+            Cover(camera);
             _data.scriptableRenderer.EnqueuePass(_pass);
             Drawn++;
         }
@@ -154,6 +153,8 @@ namespace Afterfall.Presentation
                     format = GraphicsFormat.R16G16B16A16_SFloat, name = "Clouds", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, clearBuffer = true, clearColor = Color.clear
                 };
                 TextureHandle picture = graph.CreateTexture(half);
+                half.name = "Clouds, how far";
+                TextureHandle far = graph.CreateTexture(half);
                 using (IRasterRenderGraphBuilder builder = graph.AddRasterRenderPass<Data>("Clouds", out Data data))
                 {
                     data.Of = _of;
@@ -161,7 +162,9 @@ namespace Afterfall.Presentation
                     // The shadows of the sun and the beams in the air go by their global names.
                     builder.UseAllGlobalTextures(true);
                     builder.SetRenderAttachment(picture, 0, AccessFlags.Write);
+                    builder.SetRenderAttachment(far, 1, AccessFlags.Write);
                     builder.SetGlobalTextureAfterPass(picture, PictureId);
+                    builder.SetGlobalTextureAfterPass(far, FarId);
                     builder.AllowPassCulling(false);
                     builder.SetRenderFunc(static (Data d, RasterGraphContext context) => d.Of.Draw(context.cmd));
                 }

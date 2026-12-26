@@ -22,6 +22,7 @@ Shader "Afterfall/SearchBeam"
             #pragma fragment Fragment
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Assets/_Afterfall/Shaders/AfterfallClouds.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _Tint;
@@ -68,7 +69,7 @@ Shader "Afterfall/SearchBeam"
             half4 Fragment(Varyings input) : SV_Target
             {
                 half edge = saturate(1.0h - (half)(input.side.x * input.side.x));
-                return half4((half3)_Tint.rgb * (edge * edge * input.light), 0.0h);
+                return half4((half3)_Tint.rgb * (edge * edge * input.light * (half)AfterfallPastClouds(input.positionCS)), 0.0h);
             }
             ENDHLSL
         }

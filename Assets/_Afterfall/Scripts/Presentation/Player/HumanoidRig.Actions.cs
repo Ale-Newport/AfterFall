@@ -202,6 +202,11 @@ namespace Afterfall.Presentation
             if (_swing >= 0f && action != BodyAction.None) _swing = -1f;
         }
 
+        private bool _reachStays;
+
+        /// <summary>The hand that reached out stays there while this is called every frame (an extinguisher that still sprays).</summary>
+        public void HoldReach() => _reachStays = true;
+
         /// <summary>Eases out of the current action.</summary>
         public void StopAction()
         {
@@ -223,6 +228,8 @@ namespace Afterfall.Presentation
             float dur = BodyActions.Duration(_act);
             bool held = BodyActions.Held(_act);
             _actT += dt;
+            if (_reachStays && _act == BodyAction.Reach) _actT = Mathf.Min(_actT, dur * 0.62f);
+            _reachStays = false;
             // Walking off cancels a whole-body action; not in its first moment, while the steps up to it slow.
             if (BodyActions.FullBody(_act) && speed > 0.9f && _actT > 0.25f) _actStopping = true;
             float t = _actT / dur;

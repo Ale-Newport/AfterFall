@@ -17,13 +17,18 @@ namespace Afterfall.Presentation
         private float _distance = 55f;
         private const float Pitch = 58f;
 
+        /// <summary>The place on the ground in the middle of the view (Unity metres).</summary>
+        internal Vector3 LooksAt => _focus;
+
         public void Initialize(GameController gc)
         {
             _gc = gc;
         }
 
-        public void Focus(Vector3 point, float yaw)
+        /// <summary>Looks at a place, from <paramref name="distance"/> metres off (0: as far as before).</summary>
+        public void Focus(Vector3 point, float yaw, float distance = 0f)
         {
+            if (distance > 0f) _distance = distance;
             _focus = point;
             _yaw = yaw;
             Apply();
@@ -53,8 +58,10 @@ namespace Afterfall.Presentation
                 if (Mathf.Abs(glide) > 0.1f) _distance = Mathf.Clamp(_distance * Mathf.Pow(0.3f, glide * dt), 18f, 160f);
             }
             float s = _gc.Session.World.Layout.Size;
-            _focus.x = Mathf.Clamp(_focus.x, 0f, s);
-            _focus.z = Mathf.Clamp(_focus.z, 0f, s);
+            // The edges of the world are metres of the world; Unity's origin lies near the survivor, who may stand west or south of it.
+            Vector3 origin = Conversions.Origin;
+            _focus.x = Mathf.Clamp(_focus.x + origin.x, 0f, s) - origin.x;
+            _focus.z = Mathf.Clamp(_focus.z + origin.z, 0f, s) - origin.z;
             _focus.y = _gc.GroundHeight(_focus);
             Apply();
         }

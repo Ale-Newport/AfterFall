@@ -12,7 +12,12 @@ namespace Afterfall.Presentation
     internal sealed class FlameView : MonoBehaviour
     {
         /// <summary>Metres from the eye beyond which no flame is drawn, and beyond which no smoke is let go.</summary>
-        private const float SeenTo = 220f, SmokesTo = 90f;
+        internal const float SeenTo = 220f;
+
+        private const float SmokesTo = 90f;
+
+        /// <summary>The walls of a room throw the light of burning fuel back, which nobody works out: there the same fire is given so much of it.</summary>
+        private const float InARoom = 0.13f;
 
         /// <summary>Seconds the coals go on glowing, and seconds a fire that went out goes on smoking.</summary>
         private const float CoalsLast = 32f, WispLasts = 16f;
@@ -31,8 +36,10 @@ namespace Afterfall.Presentation
         private Vector3 _lightAt, _smokeAt;
         private Color _smokeColour;
         private float _candela, _smokeEvery, _smokeSize, _spread, _spilt, _seed, _wind;
-        private float _strength, _glow, _flare, _wisp, _nextSmoke, _nextLook;
+        private float _strength, _glow, _flare, _wisp, _nextSmoke, _nextLook, _dies = 0.32f;
         private bool _chimney, _roofed, _begun;
+
+        /// <summary>Where its smoke comes out, from the fire itself: the world's origin moves under both.</summary>
         private Vector3 _outlet;
 
         /// <summary>How strongly it burns now: 0 out, 1 at its height, a little more while it flares up.</summary>
@@ -55,19 +62,21 @@ namespace Afterfall.Presentation
 
         internal Vector3 LightAt => transform.TransformPoint(_lightAt);
 
+        /// <summary>Metres from its light within which nothing throws a shadow: what the fire itself lies in does not, or the bars of a basket would lie on the ground as a wheel.</summary>
+        internal float Clear { get; private set; } = 0.5f;
+
         /// <summary>The strength of its light at this moment.</summary>
         internal float Candela
         {
             get
             {
                 float t = Time.time + _seed * 7f, flicker = 0.8f + 0.28f * Mathf.PerlinNoise(t * 4.6f, _seed) - 0.16f * Mathf.PerlinNoise(_seed, t * 11f);
-                // The walls of a room throw it back, which nobody works out: there the same fire is given less.
-                return _candela * (_spilt > 0f && _roofed ? 0.28f : 1f) * (_strength * flicker + 0.12f * _glow);
+                return _candela * (_spilt > 0f && _roofed ? InARoom : 1f) * (_strength * flicker + 0.12f * _glow);
             }
         }
 
         /// <summary>What its light will be worth once it has caught: a fire that is just blazing up is not passed over for being small.</summary>
-        internal float Promise => _candela * (_spilt > 0f && _roofed ? 0.28f : 1f) * Mathf.Max(Mathf.Max(_strength, Wanted), 0.12f * _glow);
+        internal float Promise => _candela * (_spilt > 0f && _roofed ? InARoom : 1f) * Mathf.Max(Mathf.Max(_strength, Wanted), 0.12f * _glow);
 
         /// <summary>
         /// Flames of a shape under <paramref name="parent"/>. <paramref name="lightAt"/> is where its light comes from, from
@@ -81,14 +90,14 @@ namespace Afterfall.Presentation
             f.Free = shape == FireShape.Campfire || shape == FireShape.Brazier || shape == FireShape.Pyre;
             f._wind = f.Free || shape == FireShape.Grill ? 1f : 0f;
             f._smokeAt = new Vector3(0f, 0.75f, 0f);
-            f._smokeColour = new Color(0.52f, 0.51f, 0.5f, 0.3f);
-            f._smokeEvery = 0.34f;
+            f._smokeColour = new Color(0.52f, 0.51f, 0.5f, 0.42f);
+            f._smokeEvery = 0.24f;
             f._smokeSize = 1f;
             switch (shape)
             {
                 case FireShape.Campfire: f._candela = 2.5f; break;
-                case FireShape.Brazier: f._candela = 2.2f; break;
-                case FireShape.Grill: f._candela = 0.9f; f._smokeSize = 0.55f; f._smokeAt = new Vector3(0f, 0.25f, 0f); break;
+                case FireShape.Brazier: f._candela = 2.2f; f.Clear = 1.05f; break;
+                case FireShape.Grill: f._candela = 0.9f; f._smokeEvery = 0.34f; f._smokeSize = 0.55f; f._smokeAt = new Vector3(0f, 0.25f, 0f); break;
                 case FireShape.Hearth: f._candela = 2.1f; break;
                 case FireShape.StoveWindow: f._candela = 0.8f; f._smokeEvery = 0f; break;
                 case FireShape.Furnace: f._candela = 1.5f; f._smokeColour = new Color(0.36f, 0.35f, 0.34f, 0.42f); break;
@@ -107,7 +116,8 @@ namespace Afterfall.Presentation
         {
             GroundCards.Clear();
             Vector3 middle = at + Vector3.up * 0.4f;
-            GroundCards.Ground(radius, salt & 1023, (x, z) =>
+            bool under = Physics.Raycast(middle, Vector3.up, out RaycastHit ceiling, 4.5f, Layers.SolidMask, QueryTriggerInteraction.Ignore);
+            GroundCards.Ground(radius, salt & 1023, under ? Mathf.Clamp(ceiling.distance / 3.4f, 0.4f, 1f) : 1f, under ? 0.6f : 1f, (x, z) =>
             {
                 Vector3 over = middle + new Vector3(x, 0f, z);
                 // It neither runs through a wall nor over the edge of a roof.
@@ -119,15 +129,16 @@ namespace Afterfall.Presentation
             FlameView f = Under(parent, Vector3.zero, mesh);
             f.transform.position = at;
             f._own = mesh;
-            f._lightAt = new Vector3(0f, 1.3f, 0f);
-            f._candela = 5f + radius * 6f;
+            // From the height of its flames, or they would light nothing but the ground at their own foot.
+            f._lightAt = new Vector3(0f, under ? 1.3f : 2f, 0f);
+            f._candela = 11f + radius * 13f;
             f.Reach = 9f + radius * 4f;
             f._spilt = 1f;
             f.Free = true;
             f._wind = 1f;
             f._smokeAt = new Vector3(0f, 1f, 0f);
-            f._smokeColour = new Color(0.16f, 0.155f, 0.15f, 0.52f);
-            f._smokeEvery = 0.12f;
+            f._smokeColour = new Color(0.16f, 0.155f, 0.15f, 0.44f);
+            f._smokeEvery = 0.085f;
             f._smokeSize = 1f + radius * 0.35f;
             f._spread = radius * 0.6f;
             f._seed = salt % 97 * 0.13f;
@@ -170,6 +181,8 @@ namespace Afterfall.Presentation
                 _glow = wanted > 0f ? 1f : 0f;
             }
             else if (wanted > 0f && Wanted <= 0f) _flare = 1f;
+            // Fuel that burns out has died down by itself before; when it stops at its height it was put out.
+            if (_spilt > 0f && wanted <= 0f && Wanted > 0.3f) _dies = 1.7f;
             _begun = true;
             Wanted = wanted;
             if (wanted > 0f && !enabled) enabled = true;
@@ -208,7 +221,8 @@ namespace Afterfall.Presentation
             _flare = Mathf.MoveTowards(_flare, 0f, dt / 1.5f);
             float to = Wanted * (1f + 0.3f * _flare);
             bool burnt = _strength > 0f;
-            _strength = Mathf.MoveTowards(_strength, to, dt * (to > _strength ? 1.5f : 0.32f));
+            // Logs take a moment to catch, spilt fuel is in flames at once.
+            _strength = Mathf.MoveTowards(_strength, to, dt * (to > _strength ? 1.5f + 4.5f * _spilt : _dies));
             if (burnt && _strength <= 0f) _wisp = WispLasts;
             _glow = Mathf.MoveTowards(_glow, Wanted > 0f ? 1f : 0f, dt / (Wanted > 0f ? 4f : CoalsLast));
             _wisp = Mathf.Max(0f, _wisp - dt);
@@ -256,14 +270,15 @@ namespace Afterfall.Presentation
             Color colour = _smokeColour;
             if (dying) colour = Color.Lerp(colour, new Color(0.66f, 0.66f, 0.66f, colour.a), 0.6f);
             colour.a *= thick;
-            float hot = _chimney ? 0f : _strength * FireMaterials.Brightness;
+            // Over burning fuel it is black from the flames on: what they light of it is soon hidden by the rest.
+            float hot = _chimney ? 0f : _strength * FireMaterials.Brightness * (1f - 0.55f * _spilt);
             float low = dying ? 0.3f : _strength;
             here.Puffs.Release(new Puffs.Puff
             {
-                At = (_chimney ? _outlet : transform.TransformPoint(new Vector3(_smokeAt.x, _smokeAt.y * low, _smokeAt.z))) + new Vector3(aside.x, 0f, aside.y),
+                At = transform.TransformPoint(_chimney ? _outlet : new Vector3(_smokeAt.x, _smokeAt.y * low, _smokeAt.z)) + new Vector3(aside.x, 0f, aside.y),
                 Push = new Vector3(aside.x * 0.4f, dying ? 0.35f : 0.9f, aside.y * 0.4f), Drag = 1.2f, Rise = dying ? 0.4f : 0.62f, Wind = _roofed && !_chimney ? 0.05f : 0.75f,
-                Radius = 0.15f * _smokeSize * (dying ? 0.45f : 1f), Grown = (_chimney ? 1.35f : 0.85f) * _smokeSize * (dying ? 0.5f : 1f), Seconds = dying ? 3.4f : _chimney ? 8f : _roofed ? 2.4f : 4.6f + _spilt,
-                Colour = colour, Glow = new Color(1.5f, 0.6f, 0.14f) * hot, GlowSeconds = 1.6f
+                Radius = (_chimney ? 0.22f : 0.15f + 0.2f * _spilt) * _smokeSize * (dying ? 0.45f : 1f), Grown = (_chimney ? 1.35f : 0.85f) * _smokeSize * (dying ? 0.5f : 1f), Seconds = dying ? 3.4f : _chimney ? 8f : _roofed ? 2.4f : 4.6f + _spilt,
+                Colour = colour, Glow = new Color(1.5f, 0.6f, 0.14f) * hot, GlowSeconds = 1.6f - 0.8f * _spilt
             });
         }
 
@@ -272,10 +287,10 @@ namespace Afterfall.Presentation
         {
             const float storeys = 14f;
             Vector3 from = transform.TransformPoint(_smokeAt);
-            _outlet = from;
+            _outlet = _smokeAt;
             _roofed = Physics.Raycast(from + Vector3.up * 0.25f, Vector3.up, storeys, Layers.SolidMask, QueryTriggerInteraction.Ignore);
             if (_roofed && _chimney && Physics.Raycast(from + Vector3.up * storeys, Vector3.down, out RaycastHit roof, storeys, Layers.SolidMask, QueryTriggerInteraction.Ignore))
-                _outlet = roof.point + Vector3.up * 0.35f;
+                _outlet = transform.InverseTransformPoint(roof.point + Vector3.up * 0.35f);
         }
     }
 }

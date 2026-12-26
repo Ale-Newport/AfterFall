@@ -51,6 +51,8 @@ namespace Afterfall.Presentation
             yield return BreatheSmoke(gc, smoke, smokeAt, forward);
             StandAndLook(gc, spot, spot + forward * 10f);
             RemoveDevices(s);
+            // Its smoke hangs about for a few seconds more and would hide the blast.
+            yield return Until(() => gc.Fires.Clouds.There == 0, 12f);
 
             // A pipe bomb thrown past an infected that has its back turned lands at its feet, and the blast kills it. The tour
             // cuts the fuse short so the blast finds it near where it stands: whether it would have stayed to look or turned to
@@ -147,7 +149,7 @@ namespace Afterfall.Presentation
                 pointed = gc.Player.Rig.Action == BodyAction.Reach;
                 start = Time.realtimeSinceStartup;
                 while (trap.EndsAt > s.Now && Time.realtimeSinceStartup - start < P(3f)) yield return null;
-                yield return Seconds(0.35f);
+                yield return Seconds(1f);
                 yield return Capture("20v_flames_put_out_with_an_extinguisher");
                 putOut = trap.EndsAt <= s.Now;
             }

@@ -24,6 +24,7 @@ Shader "Afterfall/Flames"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "Assets/_Afterfall/Shaders/AfterfallClouds.hlsl"
             #include "Assets/_Afterfall/Shaders/AfterfallFlames.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
@@ -131,7 +132,7 @@ Shader "Afterfall/Flames"
                     result = float4(AfterfallFlameColour(heat) * shown + float3(0.4, 0.06, 0.004) * glow, 0.93 * max(input.look.z, saturate(_Fire.y * 2.0)));
                 }
                 if (kind < 1.5 || kind > 2.5) result.rgb = AfterfallFireHue(result.rgb, _AfterfallFireLook.z);
-                return half4(result.rgb * gain, result.a) * input.look.w;
+                return half4(result.rgb * gain, result.a) * (input.look.w * AfterfallPastClouds(input.positionCS));
             }
             ENDHLSL
         }

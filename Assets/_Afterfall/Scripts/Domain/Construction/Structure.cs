@@ -97,6 +97,9 @@ namespace Afterfall.Domain.Construction
         /// <summary>A device that has gone off: when its fire, smoke or noise is over and it is gone (-1: not gone off).</summary>
         public double EndsAt { get; set; } = -1.0;
 
+        /// <summary>A smoke bomb that smokes: where its smoke gets to; null for anything else, and until somebody asks.</summary>
+        public Items.SmokeField Smoke { get; set; }
+
         /// <summary>
         /// Set up from an item rather than built: gear, never settlement storage. A storage piece of furniture (a chest of
         /// drawers, a locker) is the exception: set down, it is the settlement's storage like a crate.

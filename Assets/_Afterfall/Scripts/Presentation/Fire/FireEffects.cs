@@ -9,6 +9,7 @@ namespace Afterfall.Presentation
     internal sealed partial class FireEffects : MonoBehaviour
     {
         private GameController _gc;
+        private float _follows;
 
         /// <summary>The one of the running game; null in the menus and the model gallery.</summary>
         internal static FireEffects Here { get; private set; }
@@ -44,7 +45,7 @@ namespace Afterfall.Presentation
             f.Clouds = new SmokeClouds(go.transform);
             f.Sparks = Sparks.Create(go.transform);
             f.Clods = new Clods(go.transform);
-            f.Space = new SmokeSpace();
+            f.Space = new SmokeSpace(gc);
             gc.Session.Devices.Space = f.Space;
             Here = f;
             return f;
@@ -57,12 +58,25 @@ namespace Afterfall.Presentation
             var weather = _gc.Session.WeatherNow;
             Wind.Blow(weather.Cloud, weather.Rain, weather.Storm, Time.time);
             FireMaterials.Publish(SkyRig.Exposure, SkyRig.Saturation);
-            Lights.Update(Eye, dt);
+            bool above = _gc.CameraRig.TacticalActive;
+            Lights.Update(Eye, above ? _gc.CameraRig.Tactical.LooksAt : Eye, above, dt);
             Scorches.Update(Eye, dt);
             TickPatches();
             TickSmoulder();
             Clods.Update(dt);
+            Follow(dt);
             Clouds.Update(_gc.CameraRig.Camera, dt);
+        }
+
+        /// <summary>The smoke round the survivor is drawn for the camera that hangs behind them, and for no other.</summary>
+        private void Follow(float dt)
+        {
+            VehicleView at = _gc.Player.Vehicle;
+            Transform who = at != null ? at.transform : _gc.Player.transform;
+            float clear = at != null ? Mathf.Abs(at.Def.WheelFrontZ - at.Def.WheelRearZ) * 0.5f + 0.9f : 0.5f, away = Vector3.Distance(who.position, Eye);
+            float follows = _gc.CameraRig.FollowsSurvivor ? 1f - Mathf.InverseLerp(12f, 16f, away - clear * 2f) : 0f;
+            _follows = Mathf.MoveTowards(_follows, follows, dt * 3f);
+            Clouds.Follow(who.position, clear, _follows);
         }
 
         private void OnDestroy()

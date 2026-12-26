@@ -68,14 +68,17 @@ namespace Afterfall.Domain.Items
             age < 0f ? 0f : radius - Math.Max(0f, radius - SmokeAtOnce) * (float)Math.Exp(-age / SmokeSpreads);
 
         /// <summary>
-        /// How thick it is, 1 at first. It hides what is behind it until its end; what is left then is a haze that is gone a few
-        /// seconds later.
+        /// How thick it is, 1 at first. As it thins one sees farther into it (<see cref="SmokeField.Hides"/>): what is left at its end
+        /// hides nothing any more and is gone a few seconds later.
         /// </summary>
         public static float SmokeThickness(float seconds, float age)
         {
             float late = (age - (seconds - SmokeThins)) / SmokeThins;
             return late <= 0f ? 1f : (float)Math.Exp(-2.3 * Math.Pow(late, 1.5));
         }
+
+        /// <summary>Thinner than this it no longer chokes anybody.</summary>
+        public const float SmokeChokes = 0.25f;
 
         /// <summary>How high it stands over the floor in the open.</summary>
         public static float SmokeHeight(float radius) => Math.Min(3.4f, Math.Max(1.9f, radius * 0.55f));
@@ -200,8 +203,11 @@ namespace Afterfall.Domain.Items
             return n;
         }
 
+        /// <summary>Seconds between two looks whether the walls round a device stand by now.</summary>
+        private const double LookEvery = 0.5;
+
         private ISmokeSpace _space;
-        private readonly Dictionary<EntityId, SmokeField> _smoke = new Dictionary<EntityId, SmokeField>();
+        private double _nextLook;
 
         /// <summary>The walls and ceilings that hold smoke in; null (no presentation) for level open ground.</summary>
         public ISmokeSpace Space
@@ -210,39 +216,53 @@ namespace Afterfall.Domain.Items
             set
             {
                 _space = value;
-                _smoke.Clear();
+                // What was worked out without walls, or with others, is worked out again.
+                foreach (Structure s in _world.Structures.Values)
+                    if (s.Smoke != null && !s.Smoke.Settled) s.Smoke = null;
             }
         }
 
         /// <summary>Seconds since a device went off, or less than 0 for one that has not.</summary>
         public float AgeOf(Structure s, DeviceStats d) => s.EndsAt < 0.0 ? -1f : (float)Math.Max(0.0, Now - (s.EndsAt - Math.Max(0.5, d.Seconds)));
 
-        /// <summary>Where the smoke of a device gets to, worked out as it goes off; null for one that does not smoke now.</summary>
+        /// <summary>
+        /// Where the smoke of a device gets to, worked out as it goes off and kept with it (<see cref="Structure.Smoke"/>); null for
+        /// one that does not smoke now. In a building far from the survivor the walls are not there yet: once they stand it is
+        /// worked out again, for good.
+        /// </summary>
         public SmokeField SmokeOf(Structure s)
         {
             DeviceStats d = DeviceRules.StatsOf(_content, s);
             if (d == null || d.Effect != DeviceRules.Smoke || s.EndsAt < 0.0 || Now >= s.EndsAt) return null;
-            if (!_smoke.TryGetValue(s.Id, out SmokeField f)) _smoke[s.Id] = f = new SmokeField(s.Position, d.Radius, DeviceRules.SmokeHeight(d.Radius), _space);
-            return f;
+            if (s.Smoke != null && !s.Smoke.Settled && _space != null && Now >= _nextLook)
+            {
+                _nextLook = Now + LookEvery;
+                if (_space.Stands(s.Position)) s.Smoke = null;
+            }
+            return s.Smoke ??= new SmokeField(s.Position, d.Radius, DeviceRules.SmokeHeight(d.Radius), _space);
         }
 
         /// <summary>Height over the feet at which a body is lost in smoke or breathes it.</summary>
         private static readonly Vec3 Chest = new Vec3(0f, 1.2f, 0f);
 
         /// <summary>
-        /// True when <paramref name="a"/> and <paramref name="b"/> (where two stand) cannot see each other for the smoke of a device
-        /// between them or around either.
+        /// True when <paramref name="a"/> and <paramref name="b"/> (where two stand) cannot see each other for the smoke of devices
+        /// between them or around either: the thin rims of two clouds hide as much together as the thick of one.
         /// </summary>
         public bool Obscures(Vec3 a, Vec3 b)
         {
             if (_ids.Count == 0) return false;
+            float smoke = 0f;
             foreach (Structure s in Live())
             {
                 if (s.EndsAt < 0.0) continue;
                 DeviceStats d = DeviceRules.StatsOf(_content, s);
-                if (d.Effect != DeviceRules.Smoke || DistanceToSegmentXZ(s.Position, a, b) >= d.Radius) continue;
+                if (d.Effect != DeviceRules.Smoke || DistanceToSegmentXZ(s.Position, a, b) >= d.Radius + SmokeField.Rim) continue;
                 SmokeField f = SmokeOf(s);
-                if (f != null && f.Hides(a + Chest, b + Chest, DeviceRules.SmokeReach(f.Radius, AgeOf(s, d)))) return true;
+                if (f == null) continue;
+                float age = AgeOf(s, d);
+                smoke += f.Metres(a + Chest, b + Chest, DeviceRules.SmokeReach(f.Radius, age), DeviceRules.SmokeThickness(d.Seconds, age), SmokeField.HidesAfter - smoke);
+                if (smoke >= SmokeField.HidesAfter - 1e-3f) return true;
             }
             return false;
         }
@@ -257,7 +277,9 @@ namespace Afterfall.Domain.Items
                 DeviceStats d = DeviceRules.StatsOf(_content, s);
                 if (d.Effect != DeviceRules.Smoke || Vec3.DistanceXZ(s.Position, p) >= d.Radius) continue;
                 SmokeField f = SmokeOf(s);
-                if (f != null && f.Holds(p + Chest, DeviceRules.SmokeReach(f.Radius, AgeOf(s, d)))) return true;
+                if (f == null) continue;
+                float age = AgeOf(s, d);
+                if (DeviceRules.SmokeThickness(d.Seconds, age) >= DeviceRules.SmokeChokes && f.Holds(p + Chest, DeviceRules.SmokeReach(f.Radius, age))) return true;
             }
             return false;
         }
@@ -310,7 +332,6 @@ namespace Afterfall.Domain.Items
             foreach (EntityId id in _gone)
             {
                 _ids.Remove(id);
-                _smoke.Remove(id);
                 if (!_world.Structures.TryGetValue(id, out Structure s)) continue;
                 _world.RemoveStructure(id);
                 _bus?.Publish(new BuildingRemoved(id, s.DefId, "spent"));

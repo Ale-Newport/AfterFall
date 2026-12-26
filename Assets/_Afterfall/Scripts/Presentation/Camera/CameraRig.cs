@@ -28,6 +28,9 @@ namespace Afterfall.Presentation
         public TacticalCamera Tactical { get; private set; }
         public bool TacticalActive { get; private set; }
 
+        /// <summary>The camera hangs behind the survivor: not in the strategic view, in flight, or where a scene has put it.</summary>
+        internal bool FollowsSurvivor => !TacticalActive && !_flight && _brain.enabled;
+
         public static CameraRig Create(GameController gc, Transform player, AppSettings settings)
         {
             var root = new GameObject("CameraRig");

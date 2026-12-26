@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// The few real lights that all fires share. They go to the fires that would light the ground round the survivor the most, and
-    /// move from one to the next by fading; the nearest fire that stands free throws shadows where the machine can afford it. A
+    /// The few real lights that all fires share. They go to the fires that would light the ground round the survivor the most, or
+    /// round the place the strategic view looks at, and move from one to the next by fading; the nearest fire that stands free throws shadows where the machine can afford it. A
     /// blast has two more of its own.
     /// </summary>
     internal sealed class FireLights
@@ -12,8 +12,11 @@ namespace Afterfall.Presentation
         /// <summary>Lights by quality level (Low, Medium, High, Ultra).</summary>
         private static readonly int[] Counts = { 2, 4, 6, 8 };
 
-        private const float Every = 0.25f, Soon = 0.04f, Fade = 0.35f, Farthest = 60f, ShadowsTo = 16f;
+        private const float Every = 0.25f, Soon = 0.04f, Fade = 0.35f, ShadowsTo = 16f;
         private const int Flashes = 2;
+
+        /// <summary>Metres from the eye beyond which a fire gives no light, from behind the survivor and from the strategic view, which stands off up to 160 m.</summary>
+        private const float Farthest = 120f, FarthestAbove = FlameView.SeenTo;
 
         private struct Slot
         {
@@ -56,8 +59,6 @@ namespace Afterfall.Presentation
             l.type = LightType.Point;
             l.color = FireMaterials.Warm;
             l.shadows = LightShadows.None;
-            // The stones round a fire throw long shadows, the logs in the middle of it none.
-            l.shadowNearPlane = 0.5f;
             l.shadowStrength = 0.85f;
             l.enabled = false;
             return l;
@@ -76,7 +77,8 @@ namespace Afterfall.Presentation
             f.Candela = candela;
         }
 
-        internal void Update(Vector3 eye, float dt)
+        /// <summary>Every frame. <paramref name="middle"/> is the place the view is about: the eye itself, or what the strategic view looks at.</summary>
+        internal void Update(Vector3 eye, Vector3 middle, bool above, float dt)
         {
             int level = Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, Counts.Length - 1);
             if (level != _level) Resize(level);
@@ -87,7 +89,7 @@ namespace Afterfall.Presentation
             if (_next <= 0f)
             {
                 _next = Every;
-                Choose(eye);
+                Choose(eye, middle, above ? FarthestAbove : Farthest);
             }
             Shining = 0;
             float falls = 0f;
@@ -115,6 +117,8 @@ namespace Afterfall.Presentation
                 s.Light.intensity = s.Fire.Candela * s.Power;
                 LightShadows cast = s.Fire == shadows ? LightShadows.Soft : LightShadows.None;
                 if (s.Light.shadows != cast) s.Light.shadows = cast;
+                // The stones round a fire throw long shadows, the logs in the middle of it none.
+                if (s.Light.shadowNearPlane != s.Fire.Clear) s.Light.shadowNearPlane = s.Fire.Clear;
                 if (!s.Light.enabled) s.Light.enabled = true;
                 Shining++;
                 falls += s.Light.intensity / ((s.Light.transform.position - eye).sqrMagnitude + 1f);
@@ -146,7 +150,7 @@ namespace Afterfall.Presentation
             _worth = new float[_slots.Length];
         }
 
-        private void Choose(Vector3 eye)
+        private void Choose(Vector3 eye, Vector3 middle, float farthest)
         {
             for (int i = 0; i < _picked.Length; i++)
             {
@@ -155,8 +159,9 @@ namespace Afterfall.Presentation
             }
             foreach (FlameView f in FlameView.Giving)
             {
-                float away = Vector3.Distance(f.LightAt, eye), worth = f.Promise * f.Reach / (away * away + 9f);
-                if (away > Farthest || worth <= 0.0005f) continue;
+                Vector3 at = f.LightAt;
+                float worth = f.Promise * f.Reach / ((at - middle).sqrMagnitude + 9f);
+                if (worth <= 0f || Vector3.Distance(at, eye) > farthest) continue;
                 for (int i = 0; i < _picked.Length; i++)
                 {
                     if (worth <= _worth[i]) continue;

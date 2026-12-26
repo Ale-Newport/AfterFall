@@ -195,6 +195,9 @@ namespace Afterfall.Persistence
         public double FuseAt { get; set; } = -1.0;
         public double ArmedAt { get; set; }
         public double EndsAt { get; set; } = -1.0;
+
+        /// <summary>Where the smoke of a bomb gets to while it smokes; null for everything else and in saves from before it.</summary>
+        public string Smoke { get; set; }
         public int StorageFilter { get; set; }
         public bool Enabled { get; set; } = true;
         public InventoryDto Storage { get; set; }
