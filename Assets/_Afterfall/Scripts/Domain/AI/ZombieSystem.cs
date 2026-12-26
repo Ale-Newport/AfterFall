@@ -328,7 +328,8 @@ namespace Afterfall.Domain.AI
                 z.AttackCooldown = a.AttackCooldown;
                 Noise.Emit(target.Position, 14f, now, BreachSource);
                 BuildingDefinition def = _content.Building(target.DefId);
-                if (!_breachWarnings.TryGetValue(target.Id, out double last) || now - last > 20.0)
+                // Of their own the survivor hears wherever they are, of somebody else's door only beside it.
+                if ((target.PlayerBuilt || Nearby(target.Position)) && (!_breachWarnings.TryGetValue(target.Id, out double last) || now - last > 20.0))
                 {
                     _breachWarnings[target.Id] = now;
                     string what = target.PlayerBuilt ? $"your {def?.Name ?? "structure"}" : $"a {(def?.Name ?? "door").ToLowerInvariant()} nearby";

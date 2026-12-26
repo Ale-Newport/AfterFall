@@ -2,6 +2,7 @@ using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Events;
 using Afterfall.Domain.World;
 using Afterfall.Services;
 using NUnit.Framework;
@@ -78,6 +79,30 @@ namespace Afterfall.Tests
             door.DoorOpen = true;
             s.Zombies.Tick(0.1);
             Assert.IsFalse(z.BreachTarget.IsValid, "nobody batters a door that stands open");
+        }
+
+        [TestCase(20f, false, 1)]
+        [TestCase(100f, false, 0)]
+        [TestCase(100f, true, 1)]
+        public void OnlyADoorNearby_IsSaidToBeNearby(float away, bool own, int told)
+        {
+            GameSession s = Quiet(5154);
+            Vec3 p = s.Player.Position;
+            Structure door = TestSupport.Build(s.World, "door_interior", p + new Vec3(0f, 0f, away));
+            door.PlayerBuilt = own;
+            door.Health = 1e6f;
+            var warnings = new System.Collections.Generic.List<string>();
+            s.Events.Subscribe<Notification>(n =>
+            {
+                if (n.Message.Contains("breaking through")) warnings.Add(n.Message);
+            });
+            ZombieState z = s.Zombies.Spawn(p + new Vec3(0f, 0f, away + 1f), "wanderer", new DeterministicRandom(5));
+            z.Mode = ZombieMode.Investigate;
+            z.MoveTarget = p + new Vec3(0f, 0f, away - 3f);
+            z.StallTime = ZombieSystem.StallSeconds + 0.1f;
+            for (int i = 0; i < 150 && door.Health >= 1e6f; i++) s.Zombies.Tick(0.1);
+            Assert.Less(door.Health, 1e6f, "it batters the door");
+            Assert.AreEqual(told, warnings.Count, string.Join(" ", warnings));
         }
 
         [Test]
