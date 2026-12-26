@@ -71,31 +71,34 @@ namespace Afterfall.Presentation
             return (Quaternion.Euler(0f, CompassYaw, 0f) * dir).normalized;
         }
 
-        /// <summary>The palette at a sun elevation in degrees (negative = below the horizon).</summary>
         /// <summary>
         /// Turns a clear-sky look into the same moment under weather: clouds grey and darken the sky,
-        /// soften the sun and its shadows and hide the stars; rain and storms thicken the fog. A
+        /// soften the sun and its shadows and hide the stars; rain and storms thicken the fog. By day the
+        /// light the sun loses comes from the whole sky instead, so an overcast noon stays a noon, under trees too. A
         /// lightning <paramref name="flash"/> (0–1) briefly lights everything a cold blue-white.
         /// </summary>
         public static SkyLook ApplyWeather(SkyLook look, float cloud, float rain, float storm, float flash)
         {
             float o = Mathf.Clamp01((cloud - 0.15f) / 0.85f);
-            float dim = 1f - 0.32f * o - 0.18f * storm;
+            // How much of a day it is: at night clouds only take light away.
+            float day = Mathf.Clamp01(look.SunIntensity / 1.8f), spread = o * day;
+            float dim = 1f - 0.32f * o + 0.12f * spread - 0.18f * storm;
             look.Zenith = Grey(look.Zenith, 0.7f * o, dim);
             look.Horizon = Grey(look.Horizon, 0.6f * o, dim + 0.08f * o);
             look.HorizonGlow = Grey(look.HorizonGlow, 0.8f * o, dim);
             look.SunHalo = Grey(look.SunHalo, 0.8f * o, 1f - 0.7f * o);
             look.CloudLit = Grey(look.CloudLit, 0.6f * o, 1f - 0.35f * o - 0.2f * storm);
             look.CloudShade = Grey(look.CloudShade, 0.5f * o, 1f - 0.4f * o - 0.25f * storm);
-            look.AmbientSky = Grey(look.AmbientSky, 0.5f * o, 1f - 0.15f * o - 0.1f * storm);
-            look.AmbientEquator = Grey(look.AmbientEquator, 0.4f * o, 1f - 0.1f * o);
-            look.SunIntensity *= 1f - 0.72f * o;
+            look.AmbientSky = Grey(look.AmbientSky, 0.5f * o, 1f - 0.15f * o + 0.34f * spread - 0.16f * storm);
+            look.AmbientEquator = Grey(look.AmbientEquator, 0.4f * o, 1f - 0.1f * o + 0.22f * spread - 0.08f * storm);
+            look.AmbientGround = Grey(look.AmbientGround, 0.2f * o, 1f + 0.2f * spread);
+            look.SunIntensity *= 1f - 0.62f * o;
             look.MoonIntensity *= 1f - 0.85f * o;
             look.ShadowStrength *= 1f - 0.75f * o;
             look.Stars *= 1f - o;
             look.FogDensity *= 1f + 1.6f * rain + 1.2f * storm;
             look.Saturation -= 18f * o;
-            look.Exposure -= 0.2f * o;
+            look.Exposure += 0.38f * spread - 0.2f * o - 0.15f * storm;
             look.Contrast -= 3f * o;
             look.Temperature -= 7f * storm;
             if (flash > 0f)
@@ -120,6 +123,7 @@ namespace Afterfall.Presentation
             return g;
         }
 
+        /// <summary>The palette at a sun elevation in degrees (negative = below the horizon).</summary>
         public static SkyLook Evaluate(float sunElevationDegrees)
         {
             if (sunElevationDegrees <= Keys[0].Elevation) return Keys[0].Look;
