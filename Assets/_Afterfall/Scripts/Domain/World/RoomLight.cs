@@ -153,7 +153,7 @@ namespace Afterfall.Domain.World
         /// </summary>
         public static RoomLightMap Daylight(BuildingPlan plan, int floor, Dictionary<string, WindowState> changed = null)
         {
-            var grid = new Grid(plan, floor);
+            using var grid = new Grid(plan, floor);
             foreach (PlanWall w in plan.Walls)
             {
                 if (w.Floor != floor || !w.Exterior) continue;
@@ -189,7 +189,7 @@ namespace Afterfall.Domain.World
         /// </summary>
         public static RoomLightMap Lamplight(BuildingPlan plan, int floor, List<RoomLamp> lamps, float[] strength, float[] warmth)
         {
-            var grid = new Grid(plan, floor);
+            using var grid = new Grid(plan, floor);
             for (int i = 0; i < lamps.Count; i++)
                 if (strength[i] > 0f) grid.Lamp(lamps[i].X, lamps[i].Z, strength[i], warmth[i]);
             return grid.Finish(0.7f, 0f, e => 1.2f * (1f - (float)Math.Exp(-0.85f * e)), grid.Warmth);
@@ -197,10 +197,41 @@ namespace Afterfall.Domain.World
 
         // ------------------------------------------------------------------ a floor in cells
 
-        private sealed class Grid
+        /// <summary>What a floor is worked out in. Kept for the next one: storeys are lit all the time while the survivor moves about the city.</summary>
+        private sealed class Cells
+        {
+            private static readonly Stack<Cells> Idle = new Stack<Cells>();
+
+            public readonly bool[] Room = new bool[Size * Size];
+            public readonly float[] Right = new float[Size * Size], Up = new float[Size * Size];
+            public readonly float[] Light = new float[Size * Size], FromX = new float[Size * Size], FromZ = new float[Size * Size], Warm = new float[Size * Size];
+            public readonly float[] Spread = new float[Size * Size], SpreadWarm = new float[Size * Size], Strength = new float[Size * Size];
+
+            public static Cells Take(int count)
+            {
+                Cells c = null;
+                lock (Idle)
+                    if (Idle.Count > 0) c = Idle.Pop();
+                if (c == null) return new Cells();
+                Array.Clear(c.Room, 0, count);
+                Array.Clear(c.Light, 0, count);
+                Array.Clear(c.FromX, 0, count);
+                Array.Clear(c.FromZ, 0, count);
+                Array.Clear(c.Warm, 0, count);
+                return c;
+            }
+
+            public static void Give(Cells c)
+            {
+                lock (Idle) Idle.Push(c);
+            }
+        }
+
+        private sealed class Grid : IDisposable
         {
             private readonly RoomLightMap _map;
-            private readonly int _across, _deep;
+            private readonly Cells _cells;
+            private readonly int _across, _deep, _count;
             private readonly float _x0, _z0, _cell;
             private readonly bool[] _room;
             private readonly float[] _right, _up; // how much passes to the next cell in x and in z
@@ -214,14 +245,15 @@ namespace Afterfall.Domain.World
                 _z0 = -_map.HalfDepth;
                 _across = Math.Min(Size, (int)Math.Ceiling(p.Width / _cell));
                 _deep = Math.Min(Size, (int)Math.Ceiling(p.Depth / _cell));
-                int n = _across * _deep;
-                _room = new bool[n];
-                _right = new float[n];
-                _up = new float[n];
-                _light = new float[n];
-                _fromX = new float[n];
-                _fromZ = new float[n];
-                _warm = new float[n];
+                _count = _across * _deep;
+                _cells = Cells.Take(_count);
+                _room = _cells.Room;
+                _right = _cells.Right;
+                _up = _cells.Up;
+                _light = _cells.Light;
+                _fromX = _cells.FromX;
+                _fromZ = _cells.FromZ;
+                _warm = _cells.Warm;
                 foreach (PlanRoom r in p.Rooms)
                 {
                     if (r.Floor != floor) continue;
@@ -239,6 +271,8 @@ namespace Afterfall.Domain.World
                 foreach (PlanWall w in p.Walls)
                     if (w.Floor == floor && !w.Exterior) Close(w);
             }
+
+            public void Dispose() => Cells.Give(_cells);
 
             private float X(int i) => _x0 + (i + 0.5f) * _cell;
             private float Z(int j) => _z0 + (j + 0.5f) * _cell;
@@ -325,9 +359,9 @@ namespace Afterfall.Domain.World
             /// <summary>Lets the light bounce, fills the cells inside walls and writes the map.</summary>
             public RoomLightMap Finish(float bounce, float least, Func<float, float> seen, Func<int, float> extra)
             {
-                float[] spread = Spread(_light), warm = extra != null ? Spread(_warm) : null;
-                var strength = new float[_light.Length];
-                for (int at = 0; at < strength.Length; at++) strength[at] = _room[at] ? _light[at] + bounce * spread[at] + least : -1f;
+                float[] spread = Spread(_light, _cells.Spread), warm = extra != null ? Spread(_warm, _cells.SpreadWarm) : null;
+                float[] strength = _cells.Strength;
+                for (int at = 0; at < _count; at++) strength[at] = _room[at] ? _light[at] + bounce * spread[at] + least : -1f;
                 byte[] data = _map.Data;
                 for (int j = 0; j < Size; j++)
                     for (int i = 0; i < Size; i++)
@@ -368,16 +402,15 @@ namespace Afterfall.Domain.World
             private static byte Byte(float v) => (byte)Math.Max(0, Math.Min(255, (int)(v * 255f + 0.5f)));
 
             /// <summary>The same light spread evenly over <see cref="Carry"/> metres, through doorways but not through walls.</summary>
-            private float[] Spread(float[] source)
+            private float[] Spread(float[] source, float[] v)
             {
                 float hold = _cell * _cell / (Carry * Carry);
-                var v = new float[source.Length];
-                Array.Copy(source, v, v.Length);
+                Array.Copy(source, v, _count);
                 for (int sweep = 0; sweep < 36; sweep++)
-                    for (int k = 0; k < v.Length; k++)
+                    for (int k = 0; k < _count; k++)
                     {
                         // There and back by turns, so light runs both ways alike.
-                        int at = (sweep & 1) == 0 ? k : v.Length - 1 - k, i = at % _across, j = at / _across;
+                        int at = (sweep & 1) == 0 ? k : _count - 1 - k, i = at % _across, j = at / _across;
                         float sum = hold * source[at], weight = hold;
                         if (i > 0) Add(_right[at - 1], v[at - 1]);
                         if (i < _across - 1) Add(_right[at], v[at + 1]);
