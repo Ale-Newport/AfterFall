@@ -30,15 +30,21 @@ namespace Afterfall.Presentation
             public bool Down;
             public Vector3 At, Left, Right;
             public float Dark;
+        }
 
-            /// <summary>When it throws up the next puff.</summary>
-            public float Puff;
+        /// <summary>Where and when a wheel threw up its last puff (in the frame of the marks).</summary>
+        private struct Trail
+        {
+            public bool On;
+            public Vector3 At;
+            public float Since;
         }
 
         private static readonly int Now = Shader.PropertyToID("_Now");
 
         private readonly Corner[] _corners = new Corner[Pieces * 4];
         private readonly Wheel[] _wheels = new Wheel[4];
+        private readonly Trail[] _trails = new Trail[4];
         private GameController _gc;
         private Mesh _mesh;
         private Material _material;
@@ -106,14 +112,18 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>A wheel has left the ground: its mark ends there.</summary>
-        internal void Lift(int wheel) => _wheels[wheel].Down = false;
+        internal void Lift(int wheel)
+        {
+            _wheels[wheel].Down = false;
+            _trails[wheel].On = false;
+        }
 
         /// <summary>A wheel on the ground this frame. Whether it leaves anything follows from the ground, the slip and the speed.</summary>
         internal void Roll(int wheel, Vector3 at, Vector3 up, Vector3 right, float slip, Vector3 velocity, Ground under, float wet, float width)
         {
             float speed = velocity.magnitude, dark = TyreRules.Mark(under, slip, speed, wet);
             ref Wheel w = ref _wheels[wheel];
-            Dust(ref w, wheel, at, slip, velocity, speed, under, wet);
+            Dust(ref _trails[wheel], wheel, at, slip, velocity, speed, under, wet);
             if (dark <= 0.02f)
             {
                 w.Down = false;
@@ -122,7 +132,7 @@ namespace Afterfall.Presentation
             Vector3 here = transform.InverseTransformPoint(at + up * Above), side = Vector3.ProjectOnPlane(right, up).normalized * (width * 0.5f);
             if (!w.Down)
             {
-                w = new Wheel { Down = true, At = here, Left = here - side, Right = here + side, Dark = 0f, Puff = w.Puff };
+                w = new Wheel { Down = true, At = here, Left = here - side, Right = here + side, Dark = 0f };
                 return;
             }
             Vector3 way = here - w.At;
@@ -161,17 +171,48 @@ namespace Afterfall.Presentation
             _mesh.bounds = new Bounds(c, Vector3.one * (Pieces * Step * 2f));
         }
 
-        private void Dust(ref Wheel w, int wheel, Vector3 at, float slip, Vector3 velocity, float speed, Ground under, float wet)
+        // Thrown up along the way since the last puff, not once a frame: the trail is the same at 30 and at 120 frames a second.
+        private void Dust(ref Trail t, int wheel, Vector3 at, float slip, Vector3 velocity, float speed, Ground under, float wet)
         {
-            if (Time.time < w.Puff) return;
-            float size = TyreRules.Dust(under, slip, speed, wet);
+            float size = TyreRules.Dust(under, slip, speed, wet), now = Time.time;
             // What the front wheels raise while they only roll stays under the car.
-            if (size <= 0f || (wheel < 2 && EngineSoundRules.Skid(slip, speed) < 0.45f)) return;
-            w.Puff = Time.time + Mathf.Clamp(TyreRules.DustEvery / speed, 0.05f, 0.2f) * UnityEngine.Random.Range(0.8f, 1.2f);
+            if (size <= 0f || (wheel < 2 && EngineSoundRules.Skid(slip, speed) < 0.45f))
+            {
+                t.On = false;
+                return;
+            }
+            Vector3 here = transform.InverseTransformPoint(at);
+            float gone = Vector3.Distance(here, t.At);
+            // Newly on loose ground, or put somewhere else.
+            if (!t.On || gone > 10f) t = new Trail { On = true, At = here, Since = now };
+            else if (gone < TyreRules.DustEvery)
+            {
+                // It spins on the spot.
+                if (now - t.Since < TyreRules.DustPause) return;
+                Puff(here, now, size, velocity, under);
+                t.At = here;
+                t.Since = now;
+            }
+            else
+            {
+                Vector3 from = t.At;
+                float since = t.Since, part = 0f;
+                for (float on = TyreRules.DustEvery; on <= gone; on += TyreRules.DustEvery)
+                {
+                    part = on / gone;
+                    Puff(Vector3.Lerp(from, here, part), Mathf.Lerp(since, now, part), size, velocity, under);
+                }
+                t.At = Vector3.Lerp(from, here, part);
+                t.Since = Mathf.Lerp(since, now, part);
+            }
+        }
+
+        private void Puff(Vector3 at, float when, float size, Vector3 velocity, Ground under)
+        {
             (float r, float g, float b) = TyreRules.DustColour(under);
-            Vector3 aside = new Vector3(UnityEngine.Random.Range(-0.6f, 0.6f), UnityEngine.Random.Range(0.3f, 0.9f), UnityEngine.Random.Range(-0.6f, 0.6f));
+            Vector3 aside = new Vector3(UnityEngine.Random.Range(-0.7f, 0.7f), UnityEngine.Random.Range(0.2f, 1f), UnityEngine.Random.Range(-0.7f, 0.7f));
             // The car drags the air behind it along.
-            _dust.Throw(at, velocity * 0.22f + aside, size * UnityEngine.Random.Range(0.85f, 1.25f), new Color(r, g, b, TyreRules.DustThickness(under)));
+            _dust.Throw(at, velocity * UnityEngine.Random.Range(0.12f, 0.3f) + aside, size * UnityEngine.Random.Range(0.75f, 1.3f), new Color(r, g, b, TyreRules.DustThickness(under)), when);
         }
 
         private void LateUpdate()

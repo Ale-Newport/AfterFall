@@ -24,14 +24,17 @@ namespace Afterfall.Domain.Audio
         {
             speed = Math.Abs(speed);
             float slide = EngineSoundRules.Skid(slip, speed);
-            if (!FootstepRules.Loose(under)) return slide > 0.45f && wet < 0.3f ? 0.5f + 0.35f * slide : 0f; // the smoke of a skid
+            if (!FootstepRules.Loose(under)) return slide > 0.45f && wet < 0.3f ? 0.6f + 0.4f * slide : 0f; // the smoke of a skid
             if (wet > 0.35f || under == Ground.Snow || under == Ground.Mud || under == Ground.Water || under == Ground.Grass) return 0f;
             float k = Math.Max(slide, SynthVoice.Smooth((speed - 6f) / 14f));
-            return k < 0.1f ? 0f : 0.5f + 0.6f * k;
+            return k < 0.1f ? 0f : 0.65f + 0.75f * k;
         }
 
-        /// <summary>Metres between two puffs of one wheel: close enough to be one cloud.</summary>
-        public const float DustEvery = 1.2f;
+        /// <summary>Metres between two puffs of one wheel, and seconds where it spins on the spot: close enough to be one cloud.</summary>
+        public const float DustEvery = 0.4f, DustPause = 0.09f;
+
+        /// <summary>The size of a puff when it is thrown up, as a share of its full size (the shader lets it grow).</summary>
+        public const float DustBorn = 0.42f;
 
         /// <summary>The colour of what flies up: dry dust is paler than the ground it comes from.</summary>
         public static (float R, float G, float B) DustColour(Ground under)
@@ -50,8 +53,8 @@ namespace Afterfall.Domain.Audio
             }
         }
 
-        /// <summary>How much of what lies behind a fresh puff it hides, 0..1.</summary>
-        public static float DustThickness(Ground under) => FootstepRules.Loose(under) ? 0.5f : 0.4f;
+        /// <summary>How much of what lies behind a fresh puff it hides, 0..1. Several lie behind each other.</summary>
+        public static float DustThickness(Ground under) => FootstepRules.Loose(under) ? 0.24f : 0.2f;
 
         /// <summary>
         /// How far a wheel slides, 1 = a full skid. The wheels of the physics let go of a hard road under the pull of the engine

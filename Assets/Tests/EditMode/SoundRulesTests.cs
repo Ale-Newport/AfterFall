@@ -400,6 +400,7 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual(0f, TyreRules.Dust(Ground.Grass, 0f, 20f, 0f));
             Assert.AreEqual(0f, TyreRules.Dust(Ground.Asphalt, 0f, 30f, 0f));
             Assert.Greater(TyreRules.Dust(Ground.Asphalt, 1f, 12f, 0f), 0f, "a full skid smokes");
+            Assert.Greater(TyreRules.Dust(Ground.Gravel, 0f, 10f, 0f) * TyreRules.DustBorn * 2f * 0.6f, TyreRules.DustEvery, "even fresh and small they run into each other");
         }
 
         [Test]

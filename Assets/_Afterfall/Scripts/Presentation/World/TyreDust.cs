@@ -9,8 +9,9 @@ namespace Afterfall.Presentation
     /// </summary>
     internal sealed class TyreDust : MonoBehaviour
     {
-        private const int Puffs = 192;
-        private const float Life = 2.1f;
+        // Two wheels at 100 km/h for as long as a puff lives, and some more for a skid with all four.
+        private const int Puffs = 448;
+        private const float Life = 2.8f;
 
         /// <summary>Pixels of the billows, and how many of them, coarse and fine, there are across.</summary>
         private const int Grain = 128, Coarse = 8, Fine = 20;
@@ -35,6 +36,7 @@ namespace Afterfall.Presentation
         private MeshRenderer _renderer;
         private int _next;
         private float _last = -Life;
+        private int _from = int.MaxValue, _to = -1;
 
         /// <summary>Puffs thrown up since the game began.</summary>
         internal int Thrown { get; private set; }
@@ -76,6 +78,7 @@ namespace Afterfall.Presentation
             _mesh.SetSubMesh(0, new SubMeshDescriptor(0, indices.Length), MeshUpdateFlags.DontRecalculateBounds);
             _material = new Material(Resources.Load<Shader>("TyreDust")) { name = "Tyre dust" };
             _material.SetFloat("_Life", Life);
+            _material.SetFloat("_Born", Afterfall.Domain.Audio.TyreRules.DustBorn);
             _billows = Billows();
             _material.SetTexture("_Billows", _billows);
             gameObject.AddComponent<MeshFilter>().sharedMesh = _mesh;
@@ -123,15 +126,18 @@ namespace Afterfall.Presentation
             return ((h ^ (h >> 16)) & 0xffffu) / 65535f;
         }
 
-        /// <summary>One puff from a point on the ground, in an sRGB colour; <paramref name="drift"/> is its speed at first (m/s).</summary>
-        internal void Throw(Vector3 at, Vector3 drift, float radius, Color colour)
+        /// <summary>
+        /// One puff from a point on the ground (in the frame of the marks), in an sRGB colour; <paramref name="drift"/> is its
+        /// speed at first (m/s), <paramref name="when"/> the moment it was thrown up.
+        /// </summary>
+        internal void Throw(Vector3 here, Vector3 drift, float radius, Color colour, float when)
         {
-            Vector3 here = transform.InverseTransformPoint(at);
             Color lit = colour.linear;
             int v = _next * 4;
             for (int i = 0; i < 4; i++)
-                _corners[v + i] = new Corner { At = here, Colour = new Vector4(lit.r, lit.g, lit.b, colour.a), Look = new Vector4((i & 1) * 2f - 1f, (i >> 1) * 2f - 1f, Time.time, radius), Drift = drift };
-            _mesh.SetVertexBufferData(_corners, v, v, 4, 0, MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices);
+                _corners[v + i] = new Corner { At = here, Colour = new Vector4(lit.r, lit.g, lit.b, colour.a), Look = new Vector4((i & 1) * 2f - 1f, (i >> 1) * 2f - 1f, when, radius), Drift = drift };
+            _from = Mathf.Min(_from, v);
+            _to = Mathf.Max(_to, v + 3);
             // Wide enough for all that a fast car leaves behind while the first of them is still in the air.
             _mesh.bounds = new Bounds(here, Vector3.one * 200f);
             _next = (_next + 1) % Puffs;
@@ -141,6 +147,12 @@ namespace Afterfall.Presentation
 
         private void LateUpdate()
         {
+            if (_to >= 0)
+            {
+                _mesh.SetVertexBufferData(_corners, _from, _from, _to - _from + 1, 0, MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices);
+                _from = int.MaxValue;
+                _to = -1;
+            }
             bool any = Time.time - _last < Life && !Hidden;
             if (_renderer.enabled != any) _renderer.enabled = any;
             if (any) _material.SetFloat(Now, Time.time);

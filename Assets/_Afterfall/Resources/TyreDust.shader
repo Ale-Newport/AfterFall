@@ -6,6 +6,7 @@ Shader "Afterfall/TyreDust"
     {
         _Now("Time", Float) = 0
         _Life("Seconds until a puff has gone", Float) = 2
+        _Born("Size when it is thrown up, as a share of the full size", Float) = 0.4
         [NoScaleOffset] _Billows("Billows, repeating", 2D) = "gray" {}
     }
     SubShader
@@ -28,6 +29,7 @@ Shader "Afterfall/TyreDust"
             CBUFFER_START(UnityPerMaterial)
                 float _Now;
                 float _Life;
+                float _Born;
             CBUFFER_END
 
             TEXTURE2D(_Billows);
@@ -57,16 +59,20 @@ Shader "Afterfall/TyreDust"
                 float3 ground = TransformObjectToWorld(input.positionOS.xyz);
                 // None hangs before the camera itself.
                 float away = -TransformWorldToView(ground).z;
-                float radius = age < 0.0 || gone >= 1.0 || away < 0.8 ? 0.0 : input.look.w * (0.3 + sqrt(gone));
+                float radius = age < 0.0 || gone >= 1.0 || away < 0.8 ? 0.0 : input.look.w * (_Born + 1.15 * sqrt(gone));
                 // The air stops it soon; warm or beaten up, it goes on rising a little.
                 float3 at = ground + input.drift * ((1.0 - exp(-2.2 * age)) / 2.2) + float3(0.0, radius * 0.55 + age * 0.22, 0.0);
                 at += (UNITY_MATRIX_V[0].xyz * input.look.x + UNITY_MATRIX_V[1].xyz * input.look.y) * radius;
                 output.positionCS = TransformWorldToHClip(at);
                 output.positionWS = at;
                 half3 light = SampleSH(half3(0.0h, 1.0h, 0.0h)) + _MainLightColor.rgb * (0.25h + 0.65h * (half)saturate(_MainLightPosition.y));
-                half thin = (half)(saturate(age / 0.07) * pow(1.0 - gone, 1.4) * smoothstep(0.8, 2.6, away));
+                // Fresh it is dense; what it holds then spreads over a growing puff.
+                half thin = (half)(saturate(age / 0.12) * pow(1.0 - gone, 1.6) * smoothstep(0.8, 3.2, away));
                 output.color = half4(input.color.rgb * light, input.color.a * thin);
-                output.look = float4(input.look.xy, input.look.xy * 0.21 + frac(input.look.z * float2(7.31, 3.17)));
+                // Each lies turned another way in the billows and is slowly stirred.
+                float turn = frac(input.look.z * 11.7 + input.look.w * 5.3) * 6.2832 + age * 0.35;
+                float2 across = float2(cos(turn), sin(turn)), at01 = input.look.xy * 0.3;
+                output.look = float4(input.look.xy, float2(at01.x * across.x - at01.y * across.y, at01.x * across.y + at01.y * across.x) + frac(input.look.z * float2(7.31, 3.17)) + age * float2(0.02, -0.05));
                 output.air = half2((at.y - ground.y) / max(input.look.w, 0.01), ComputeFogFactor(output.positionCS.z));
                 return output;
             }
@@ -77,7 +83,7 @@ Shader "Afterfall/TyreDust"
                 float cloud = SAMPLE_TEXTURE2D(_Billows, sampler_Billows, input.look.zw).r;
                 // The billows bite into the edge, so that no puff is a disc.
                 float out01 = length(p);
-                half body = (half)((1.0 - smoothstep(0.15, 1.0, out01 + (0.5 - cloud) * 0.7)) * (1.0 - smoothstep(0.7, 1.0, out01)));
+                half body = (half)((1.0 - smoothstep(0.0, 1.0, out01 + (0.5 - cloud) * 0.9)) * (1.0 - smoothstep(0.55, 1.0, out01)));
                 half rises = (half)smoothstep(0.0, 0.45, input.air.x);
                 half4 color = input.color;
                 color.a *= body * rises * (half)(0.6 + 0.4 * cloud);
