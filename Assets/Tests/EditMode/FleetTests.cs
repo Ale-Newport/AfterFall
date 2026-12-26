@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Audio;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Vehicles;
@@ -179,7 +180,7 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
-        public void ACruiserAndAnAmbulance_HaveTheirLightBarFromTheFactory_AndItCallsTheInfected()
+        public void ACruiserAndAnAmbulance_HaveTheirLightBarFromTheFactory_AndItFlashesOnAfterLoading()
         {
             GameSession s = TestSupport.NewSession(5532);
             Vec3 at = s.Player.Position + new Vec3(4f, 0f, 0f);
@@ -192,6 +193,39 @@ namespace Afterfall.Tests.EditMode
             WorldState loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(s.World, "bar", 0), TestSupport.Content, null);
             Assert.IsTrue(loaded.Vehicles[cruiser.Id].LightbarOn);
             Assert.AreEqual("lightbar", loaded.Vehicles[cruiser.Id].Fitted[VehicleFitRules.Lightbar]);
+        }
+
+        [Test]
+        public void TheInfected_ComeToALightBar_AndNotToOneThatIsOff()
+        {
+            foreach (string kind in new[] { "police", "ambulance" })
+                foreach (bool on in new[] { false, true })
+                {
+                    GameSession s = TestSupport.NewSession(5533);
+                    s.Threats.SpawningEnabled = false;
+                    s.World.Zombies.Clear();
+                    // The survivor is far enough away for nobody to come because of them.
+                    Vec3 at = s.Player.Position + new Vec3(90f, 0f, 0f);
+                    at = s.World.Layout.Ground(at.X, at.Z);
+                    VehicleState v = Place(s, kind, at);
+                    v.Battery = 90f;
+                    if (on) Assert.IsTrue(VehicleFitRules.SetLightbar(v, true).Ok);
+                    var near = new List<ZombieState>();
+                    for (int i = 0; i < 4; i++)
+                    {
+                        Vec3 p = at + WorldGenerator.Rotate(new Vec3(0f, 0f, 30f), i * 90f + 45f);
+                        near.Add(s.Zombies.Spawn(s.World.Layout.Ground(p.X, p.Z), "wanderer", s.Rng));
+                    }
+                    ZombieState far = s.Zombies.Spawn(s.World.Layout.Ground(at.X, at.Z + VehicleFitRules.LureRadius * 1.6f), "wanderer", s.Rng);
+                    int come = 0;
+                    for (int i = 0; i < 40; i++)
+                    {
+                        TestSupport.Run(s, 0.1f);
+                        come = Math.Max(come, near.Count(z => z.Mode == ZombieMode.Investigate && Vec3.DistanceXZ(z.MoveTarget, v.Position) < 3f));
+                        Assert.AreNotEqual(ZombieMode.Investigate, far.Mode, "beyond its reach");
+                    }
+                    Assert.AreEqual(on ? 4 : 0, come, $"{kind}, light bar on: {on}");
+                }
         }
 
         [Test]
