@@ -88,8 +88,9 @@ namespace Afterfall.Presentation
         internal static GroundTile StartGround(WorldLayout layout, int tx, int tz, GroundWeights weights)
         {
             if (!GroundSurfaces.Ready()) return null;
-            bool inBasin = layout.Version == 3 && (tx >= 4 || tz >= 4 || layout.Chunks is BasinWorld coast && coast.IsCoast);
-            return new GroundTile(weights, inBasin);
+            // Earth cracks where it is dry for months; anywhere else it is crumbs and trodden soil.
+            bool parched = layout.Chunks is BasinWorld basin && basin.Biome((tx + 0.5f) * TileSize, (tz + 0.5f) * TileSize).Badlands > 0.4f;
+            return new GroundTile(weights, parched);
         }
 
         // Publish visuals and the collider together, only when all control maps are resident.

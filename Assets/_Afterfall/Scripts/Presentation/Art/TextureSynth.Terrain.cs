@@ -213,15 +213,15 @@ namespace Afterfall.Presentation.Art
         // ---------------------------------------------------------------- grass
 
         /// <summary>
-        /// A grass sward seen from above: five layers of blade strokes that lean along a slowly turning
-        /// flow field (lower layers darker, tips lighter), soil showing where the sward thins, lush and
+        /// A grass sward seen from above: five layers of fine blades that lean along a slowly turning
+        /// flow field (lower layers darker, tips lighter) and stand in tufts, soil showing where the sward thins, lush and
         /// tired patches and optional clover. Shared by the meadow and the dry grass layers.
         /// </summary>
         private static TerrainMaps GrassSward(int n, int seed, Col deep, Col mid, Col tip, Col straw, Col soil,
             float strawShare, float soilShare, float clover, int cells, float bladeHalf)
         {
             var c = new Canvas(n);
-            Col cloverCol = Col.S(64, 92, 52), cloverLight = Col.S(88, 116, 68);
+            Col cloverCol = Col.S(66, 86, 42), cloverLight = Col.S(94, 112, 58);
             float texel = 1f / n;
             int reach = bladeHalf > 0.95f ? 2 : 1;
             c.Each((i, u, v) =>
@@ -230,7 +230,8 @@ namespace Afterfall.Presentation.Art
                 float patch2 = Fbm(u, v, 9, 2, seed + 1);
                 float flow = Fbm(u, v, 2, 2, seed + 2) * 4f;
                 float bare = soilShare * SmoothStep(-0.05f, 0.5f, Fbm(u, v, 7, 3, seed + 3) + patch * 0.3f);
-                Col col = Col.Mix(deep * 0.7f, deep, 0.5f + patch2 * 0.5f);
+                // What shows between the blades is more grass, not a black gap.
+                Col col = Col.Mix(deep, mid, 0.3f + patch2 * 0.3f);
                 col = Col.Mix(col, soil, Clamp01(bare * 1.3f));
                 float h = 0.1f;
                 float tired = SmoothStep(-0.1f, 0.5f, -patch);
@@ -238,11 +239,11 @@ namespace Afterfall.Presentation.Art
                 {
                     float depth = layer * 0.25f;
                     float density = Lerp(0.95f, 0.6f, depth) * (1f - bare * 0.8f);
-                    float cov = Strokes(u, v, cells, seed + 20 + layer * 13, density, bladeHalf * 0.55f, bladeHalf, 0.07f, texel * cells, reach,
-                        flow + layer * 0.4f, 1.6f, out float tone, out float al);
+                    float cov = Strokes(u, v, cells, seed + 20 + layer * 13, density, bladeHalf * 0.55f, bladeHalf, 0.055f, texel * cells, reach,
+                        flow + layer * 0.4f, 1.9f, out float tone, out float al);
                     if (cov <= 0f) continue;
                     // Lower layers sit in the shade of the upper ones; tips catch the light and yellow.
-                    Col bc = Col.Mix(deep, mid, Clamp01(0.42f + depth * 0.38f + tone * 0.22f));
+                    Col bc = Col.Mix(deep, mid, Clamp01(0.5f + depth * 0.3f + tone * 0.3f));
                     bc = Col.Mix(bc, tip, Clamp01((al - 0.5f) * 1.8f) * (0.25f + tone * 0.5f));
                     if (Hash01((int)(tone * 65536f), seed + 4) < strawShare * (1f + tired * 1.5f))
                         bc = Col.Mix(bc, straw, 0.55f + tone * 0.4f) * (0.8f + depth * 0.3f);
@@ -252,6 +253,11 @@ namespace Afterfall.Presentation.Art
                 // Lush (darker, bluer) and tired (yellower) patches across the tile.
                 float lush = patch * 0.6f + patch2 * 0.4f;
                 col = lush > 0f ? Col.Mix(col, col * 0.88f, lush) : Col.Mix(col, Col.Mix(col, tip, 0.35f), -lush * 0.8f);
+                // It grows in tufts: full and light in the middle, thin and dim between them.
+                Voronoi(u, v, 17, seed + 6, out float tuft, out _, out int which);
+                float full = 1f - SmoothStep(0.15f, 0.8f, tuft + Fbm(u, v, 34, 2, seed + 7) * 0.35f);
+                col = col * (0.8f + 0.26f * full + 0.1f * (Hash01(which, seed + 8) - 0.5f));
+                h += full * 0.12f;
 
                 float cl = 0f;
                 if (clover > 0f)
@@ -270,21 +276,21 @@ namespace Afterfall.Presentation.Art
 
                 Put(c, i, col);
                 c.H[i] = h;
-                c.Crevice[i] = Lerp(0.75f, 1f, SmoothStep(0.1f, 0.4f, h));
+                c.Crevice[i] = Lerp(0.85f, 1f, SmoothStep(0.1f, 0.4f, h));
                 c.Smooth[i] = 0.08f + SmoothStep(0.3f, 0.8f, h) * 0.1f + cl * 0.08f;
             });
-            return FinishTerrain(c, 0.7f, 1.6f, 2, 0.5f);
+            return FinishTerrain(c, 0.38f, 1.2f, 2, 0.5f);
         }
 
         /// <summary>Meadow: green sward with clover, yellowed tips and a little soil.</summary>
         public static TerrainMaps TerrainMeadow(int n) =>
             GrassSward(n, 4100, Col.S(56, 72, 34), Col.S(104, 124, 58), Col.S(150, 150, 82), Col.S(156, 142, 96), Col.S(76, 64, 46),
-                0.05f, 0.25f, 0.3f, 56, 0.85f);
+                0.06f, 0.25f, 0.22f, 88, 0.95f);
 
         /// <summary>Dry grass: straw-coloured, longer lodged blades with green regrowth and more bare soil.</summary>
         public static TerrainMaps TerrainDryGrass(int n) =>
             GrassSward(n, 4200, Col.S(70, 70, 44), Col.S(112, 108, 66), Col.S(158, 144, 96), Col.S(170, 152, 108), Col.S(92, 78, 58),
-                0.55f, 0.45f, 0f, 44, 0.95f);
+                0.45f, 0.4f, 0f, 84, 1.05f);
 
         // ---------------------------------------------------------------- forest floor
 
@@ -367,67 +373,51 @@ namespace Afterfall.Presentation.Art
 
         // ---------------------------------------------------------------- dirt, gravel, shore
 
-        /// <summary>Trodden earth: blotches, crumbs and fine grain, embedded pebbles and stones, a few drying cracks and damp hollows.</summary>
+        /// <summary>Trodden earth: crumbs and flattened clods, dents, damp hollows, a few pebbles half sunk in, bits of straw.</summary>
         public static TerrainMaps TerrainDirt(int n)
         {
             var c = new Canvas(n);
-            Col light = Col.S(112, 96, 76), dark = Col.S(78, 64, 50), wet = Col.S(62, 52, 40);
-            Col stoneA = Col.S(118, 112, 104), stoneB = Col.S(128, 116, 98), stoneC = Col.S(88, 84, 78), straw = Col.S(138, 122, 88);
+            Col light = Col.S(116, 97, 74), dark = Col.S(76, 61, 46), wet = Col.S(60, 49, 37), crumbA = Col.S(126, 106, 82), crumbB = Col.S(88, 72, 55);
+            Col stoneA = Col.S(118, 112, 102), stoneB = Col.S(122, 108, 90), stoneC = Col.S(90, 84, 76), straw = Col.S(142, 124, 88);
             float texel = 1f / n;
             c.Each((i, u, v) =>
             {
-                float b1 = Fbm(u, v, 3, 4, 4401);
-                float b2 = Fbm(u, v, 10, 3, 4402);
+                float wu = u + Fbm(u, v, 8, 3, 4409) * 0.012f, wv = v + Fbm(u, v, 8, 3, 4411) * 0.012f;
+                float b1 = Fbm(u, v, 3, 4, 4401), b2 = Fbm(u, v, 11, 4, 4402), lumps = Fbm(wu, wv, 30, 4, 4406, 0.62f), fine = Fbm(u, v, 90, 2, 4408);
                 float grain = Hash01((int)(u * n), (int)(v * n), 4403) - 0.5f;
-                Col col = Col.Mix(dark, light, Clamp01(0.55f + b1 * 0.35f + b2 * 0.2f));
-                col = col * (1f + grain * 0.08f);
-                float h = 0.45f + b1 * 0.1f + b2 * 0.05f + grain * 0.03f;
-                float smooth = 0.08f;
-                float crev = 1f;
+                // Feet and wheels have pressed the ground flat; between, it is loose.
+                float loose = SmoothStep(-0.25f, 0.3f, Fbm(u, v, 5, 3, 4404) + b2 * 0.4f);
+                Col col = Col.Mix(dark, light, Clamp01(0.52f + b1 * 0.3f + b2 * 0.22f + lumps * Lerp(0.2f, 0.5f, loose) + fine * 0.14f));
+                col = col * (1f + grain * 0.07f);
+                float h = 0.42f + b1 * 0.07f + b2 * 0.1f + lumps * Lerp(0.08f, 0.26f, loose) + fine * 0.05f + grain * 0.02f;
+                float smooth = 0.08f, crev = Lerp(1f, 0.72f, SmoothStep(-0.05f, -0.4f, lumps) * loose);
 
-                // Crumbs and clods of all sizes.
-                VoronoiLocal(u, v, 46, 4406, 0.95f, out float k1, out float k2, out int clod, out _, out _);
-                float lump = SmoothStep(0.02f, 0.3f, k2 - k1) * SmoothStep(0.25f, 0.6f, Hash01(clod, 4407) + b2 * 0.5f), fine = Fbm(u, v, 60, 3, 4408);
-                col = col * (0.9f + lump * 0.17f + fine * 0.2f);
-                h += lump * 0.09f + fine * 0.07f;
-                crev -= (1f - lump) * 0.1f;
-
-                float dryMask = SmoothStep(0.22f, 0.5f, Fbm(u, v, 2, 3, 4404)) * 0.6f;
-                if (dryMask > 0f)
+                // Crumbs of earth in three sizes, the smallest everywhere.
+                for (int size = 0; size < 3; size++)
                 {
-                    VoronoiLocal(u, v, 13, 4405, 0.85f, out float f1, out float f2, out _, out _, out _);
-                    float crack = (1f - SmoothStep(0.005f, 0.05f, f2 - f1 + fine * 0.05f)) * dryMask * SmoothStep(-0.2f, 0.25f, b2);
-                    col = Col.Mix(col, col * 0.7f, crack);
-                    col = Col.Mix(col, Col.Mix(col, light, 0.5f), dryMask * (1f - crack) * 0.4f);
-                    h -= crack * 0.16f;
-                    crev -= crack * 0.25f;
+                    int cells = size == 0 ? 34 : size == 1 ? 62 : 104;
+                    float cov = Blobs(wu, wv, cells, 4440 + size * 7, Lerp(0.12f, 0.62f, loose), 0.16f, 0.42f, 0.6f, texel * cells * 1.6f, out float ct, out float cx, out float cy);
+                    if (cov <= 0f) continue;
+                    float dome = MathF.Sqrt(Clamp01(1f - cx * cx - cy * cy));
+                    col = Col.Mix(col, Col.Mix(crumbB, crumbA, ct) * (0.86f + 0.2f * dome + lumps * 0.2f), cov * 0.62f);
+                    h = Lerp(h, h + (0.13f - size * 0.03f) * dome, cov);
                 }
 
-                float damp = SmoothStep(0.15f, 0.5f, -b1 + b2 * 0.3f);
-                col = Col.Mix(col, wet, damp * 0.7f);
-                smooth += damp * 0.22f;
+                float damp = SmoothStep(0.12f, 0.5f, -b1 + b2 * 0.3f) * (1f - loose * 0.4f);
+                col = Col.Mix(col, wet, damp * 0.6f);
+                smooth += damp * 0.2f;
 
-                float pc = Blobs(u, v, 48, 4410, 0.3f, 0.14f, 0.32f, 0.55f, texel * 48f, out float pt, out float px, out float py);
+                float pc = Blobs(u, v, 40, 4410, 0.14f, 0.12f, 0.34f, 0.55f, texel * 40f, out float pt, out float px, out float py);
                 if (pc > 0f)
                 {
                     float d2 = px * px + py * py;
-                    Col sc = pt < 0.4f ? stoneA : pt < 0.7f ? stoneB : stoneC;
-                    sc = Col.Mix(sc, col, 0.25f) * (1f - d2 * 0.3f);
+                    Col sc = Col.Mix(pt < 0.4f ? stoneA : pt < 0.7f ? stoneB : stoneC, col, 0.3f + 0.4f * SmoothStep(0.3f, 0.9f, d2)) * (1f - d2 * 0.2f);
                     col = Col.Mix(col, sc, pc);
-                    h = Lerp(h, 0.6f + (1f - d2) * 0.2f, pc);
-                    smooth = Lerp(smooth, 0.2f, pc);
+                    h = Lerp(h, h * 0.5f + 0.24f + (1f - d2) * 0.1f, pc);
+                    smooth = Lerp(smooth, 0.18f, pc);
                 }
-                float big = Blobs(u, v, 10, 4420, 0.16f, 0.14f, 0.26f, 0.65f, texel * 10f, out float bt, out float bx, out float by);
-                if (big > 0f)
-                {
-                    float d2 = bx * bx + by * by;
-                    float buried = SmoothStep(0.55f, 0.95f, d2 + Fbm(u, v, 32, 2, 4421) * 0.2f);
-                    Col sc = Col.Mix(Col.Mix(stoneC, stoneA, bt), col, 0.2f) * (0.95f - d2 * 0.25f);
-                    col = Col.Mix(col, sc, big * (1f - buried));
-                    h = Lerp(h, 0.6f + (1f - d2) * 0.15f, big);
-                }
-                float bits = Strokes(u, v, 30, 4430, 0.18f, 0.2f, 0.45f, 0.03f, texel * 30f, 1, 0f, 6.28f, out float st, out _);
-                if (bits > 0f) col = Col.Mix(col, straw * (0.7f + st * 0.4f), bits * 0.8f);
+                float bits = Strokes(u, v, 26, 4430, 0.22f, 0.16f, 0.45f, 0.028f, texel * 26f, 1, 0f, 6.28f, out float st, out _);
+                if (bits > 0f) col = Col.Mix(col, straw * (0.55f + st * 0.5f), bits * 0.75f);
 
                 Put(c, i, col);
                 c.H[i] = h;
