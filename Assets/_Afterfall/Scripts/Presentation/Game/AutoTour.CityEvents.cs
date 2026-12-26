@@ -66,11 +66,12 @@ namespace Afterfall.Presentation
             {
                 panel.ShowWorld();
                 yield return Seconds(1f);
-                VisualElement last = panel.Root.Query<Button>().Where(b => b.text == "Last bus leaves").First();
+                VisualElement last = panel.Root.Query<Button>().Where(b => b.text == "Last bus").First();
                 Check(last != null, "The panel can make the city fail");
                 for (VisualElement up = last; up != null; up = up.parent)
                     if (up is ScrollView list) list.ScrollTo(last);
                 yield return Seconds(.4f);
+                Check(last != null && last.worldBound.yMax <= panel.Root.worldBound.yMax, "The last row of the panel lies inside it");
                 yield return Capture("events_creative_panel");
             }
             gc.Ui.CloseWindow();
