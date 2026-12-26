@@ -31,7 +31,7 @@ namespace Afterfall.Domain.Audio
         }
 
         /// <summary>Metres between two puffs of one wheel: close enough to be one cloud.</summary>
-        public const float DustEvery = 1f;
+        public const float DustEvery = 1.2f;
 
         /// <summary>The colour of what flies up: dry dust is paler than the ground it comes from.</summary>
         public static (float R, float G, float B) DustColour(Ground under)
@@ -55,17 +55,15 @@ namespace Afterfall.Domain.Audio
 
         /// <summary>
         /// How far a wheel slides, 1 = a full skid. The wheels of the physics let go of a hard road under the pull of the engine
-        /// long before a real tyre would, so a wheel that turns faster than the road passes neither squeals nor leaves rubber
-        /// there; on loose ground it digs.
+        /// long before a real tyre would, so along the road only a braked wheel squeals and leaves rubber there; on loose ground
+        /// a pulling one digs as well.
         /// </summary>
         /// <param name="along">Slip in the direction the wheel rolls.</param>
         /// <param name="across">Slip to the side.</param>
-        /// <param name="rim">Speed of the tread (m/s).</param>
-        /// <param name="speed">Speed over the ground (m/s).</param>
-        public static float Slip(float along, float across, float rim, float speed, Ground under)
+        /// <param name="braked">The pedal or the hand brake holds the wheel back.</param>
+        public static float Slip(float along, float across, bool braked, Ground under)
         {
-            bool spins = Math.Abs(rim) > Math.Abs(speed);
-            float rolling = spins && !FootstepRules.Loose(under) ? 0f : Math.Abs(along) / 0.8f;
+            float rolling = braked || FootstepRules.Loose(under) ? Math.Abs(along) / 0.8f : 0f;
             return Math.Min(1f, Math.Max(rolling, Math.Abs(across) / 0.4f));
         }
 

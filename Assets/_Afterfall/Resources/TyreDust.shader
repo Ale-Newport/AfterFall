@@ -6,6 +6,7 @@ Shader "Afterfall/TyreDust"
     {
         _Now("Time", Float) = 0
         _Life("Seconds until a puff has gone", Float) = 2
+        [NoScaleOffset] _Billows("Billows, repeating", 2D) = "gray" {}
     }
     SubShader
     {
@@ -28,6 +29,9 @@ Shader "Afterfall/TyreDust"
                 float _Life;
             CBUFFER_END
 
+            TEXTURE2D(_Billows);
+            SAMPLER(sampler_Billows);
+
             struct Attributes
             {
                 float4 positionOS : POSITION; // where it was thrown up
@@ -40,7 +44,7 @@ Shader "Afterfall/TyreDust"
             {
                 float4 positionCS : SV_POSITION;
                 half4 color : COLOR;
-                float3 look : TEXCOORD0; // corner, a number of its own
+                float4 look : TEXCOORD0; // corner, place in the billows
                 half2 air : TEXCOORD1;   // height over the ground in radii, fog
             };
 
@@ -48,36 +52,26 @@ Shader "Afterfall/TyreDust"
             {
                 Varyings output = (Varyings)0;
                 float age = _Now - input.look.z, gone = saturate(age / _Life);
-                float radius = age < 0.0 || gone >= 1.0 ? 0.0 : input.look.w * (0.3 + sqrt(gone));
                 float3 ground = TransformObjectToWorld(input.positionOS.xyz);
+                // None hangs before the camera itself.
+                float away = -TransformWorldToView(ground).z;
+                float radius = age < 0.0 || gone >= 1.0 || away < 0.8 ? 0.0 : input.look.w * (0.3 + sqrt(gone));
                 // The air stops it soon; warm or beaten up, it goes on rising a little.
                 float3 at = ground + input.drift * ((1.0 - exp(-2.2 * age)) / 2.2) + float3(0.0, radius * 0.55 + age * 0.22, 0.0);
                 at += (UNITY_MATRIX_V[0].xyz * input.look.x + UNITY_MATRIX_V[1].xyz * input.look.y) * radius;
                 output.positionCS = TransformWorldToHClip(at);
                 half3 light = SampleSH(half3(0.0h, 1.0h, 0.0h)) + _MainLightColor.rgb * (0.25h + 0.65h * (half)saturate(_MainLightPosition.y));
-                half thin = (half)(saturate(age / 0.07) * pow(1.0 - gone, 1.4));
+                half thin = (half)(saturate(age / 0.07) * pow(1.0 - gone, 1.4) * smoothstep(0.8, 2.6, away));
                 output.color = half4(input.color.rgb * light, input.color.a * thin);
-                output.look = float3(input.look.xy, frac(input.look.z * 7.31) * 40.0);
+                output.look = float4(input.look.xy, input.look.xy * 0.21 + frac(input.look.z * float2(7.31, 3.17)));
                 output.air = half2((at.y - ground.y) / max(input.look.w, 0.01), ComputeFogFactor(output.positionCS.z));
                 return output;
-            }
-
-            float PuffHash(float2 p)
-            {
-                return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453);
-            }
-
-            float PuffNoise(float2 p)
-            {
-                float2 i = floor(p), f = frac(p);
-                f = f * f * (3.0 - 2.0 * f);
-                return lerp(lerp(PuffHash(i), PuffHash(i + float2(1.0, 0.0)), f.x), lerp(PuffHash(i + float2(0.0, 1.0)), PuffHash(i + float2(1.0, 1.0)), f.x), f.y);
             }
 
             half4 Fragment(Varyings input) : SV_Target
             {
                 float2 p = input.look.xy;
-                float cloud = PuffNoise(p * 1.7 + input.look.z) * 0.65 + PuffNoise(p * 4.1 + input.look.z * 1.7) * 0.35;
+                float cloud = SAMPLE_TEXTURE2D(_Billows, sampler_Billows, input.look.zw).r;
                 // The billows bite into the edge, so that no puff is a disc.
                 float out01 = length(p);
                 half body = (half)((1.0 - smoothstep(0.15, 1.0, out01 + (0.5 - cloud) * 0.7)) * (1.0 - smoothstep(0.7, 1.0, out01)));

@@ -93,12 +93,12 @@ namespace Afterfall.Presentation
                     marks.Lift(i);
                     continue;
                 }
-                marks.Roll(i, hit.point, hit.normal, transform.right, SlipOf(w, hit), _rb.linearVelocity, _voices.Under, audio.Place.Wet, Def.Category == VehicleCategory.Atv ? 0.2f : 0.17f);
+                marks.Roll(i, hit.point, hit.normal, transform.right, SlipOf(hit), _rb.linearVelocity, _voices.Under, audio.Place.Wet, Def.Category == VehicleCategory.Atv ? 0.2f : 0.17f);
             }
         }
 
-        private float SlipOf(WheelCollider w, in WheelHit hit) =>
-            TyreRules.Slip(hit.forwardSlip, hit.sidewaysSlip, w.rpm * w.radius * (Mathf.PI / 30f), ForwardSpeed, _voices != null ? _voices.Under : Ground.Asphalt);
+        private float SlipOf(in WheelHit hit) =>
+            TyreRules.Slip(hit.forwardSlip, hit.sidewaysSlip, Handbrake || Throttle * ForwardSpeed < 0f, _voices != null ? _voices.Under : Ground.Asphalt);
 
         /// <summary>An engine and gearbox guessed from the speed over the ground and the foot on the pedal.</summary>
         private sealed class SpeedSound : IVehicleSound
@@ -137,7 +137,7 @@ namespace Afterfall.Presentation
                 float slip = 0f;
                 if (_car.Driven)
                     foreach (WheelCollider w in _car._wheels)
-                        if (w.enabled && w.GetGroundHit(out WheelHit hit)) slip = Mathf.Max(slip, _car.SlipOf(w, hit));
+                        if (w.enabled && w.GetGroundHit(out WheelHit hit)) slip = Mathf.Max(slip, _car.SlipOf(hit));
                 Slip = slip;
             }
         }
