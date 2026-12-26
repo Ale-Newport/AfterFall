@@ -24,16 +24,27 @@ namespace Afterfall.Presentation
         public static void Build(Transform root, BuildingDefinition def)
         {
             if (!Soil(def, out float height, out float width, out float depth)) return;
+            // One group for all of them on a part that is never scaled: the plants grow from 0.4 to 1.6 of their size, and a
+            // group that shrank with them would let a sown field vanish within sight of the farm.
+            Transform bed = new GameObject("Plants").transform;
+            bed.SetParent(root, false);
+            bed.localPosition = new Vector3(0f, height, 0f);
+            var all = new Renderer[Parts.Length];
             for (int i = 0; i < Parts.Length; i++)
             {
-                GameObject part = Shapes.Mesh(root, Parts[i], Mesh((CropKind)i, width, depth), WoodsKit.Crown, new Vector3(0f, height, 0f));
-                var r = part.GetComponent<MeshRenderer>();
-                r.lightProbeUsage = LightProbeUsage.Off;
-                // Too small to see beyond some eighty metres.
-                part.AddComponent<LODGroup>().SetLODs(new[] { new LOD(0.022f, new Renderer[] { r }) });
+                GameObject part = Shapes.Mesh(bed, Parts[i], Mesh((CropKind)i, width, depth), WoodsKit.Crown, Vector3.zero);
+                all[i] = part.GetComponent<MeshRenderer>();
+                all[i].lightProbeUsage = LightProbeUsage.Off;
                 part.SetActive(i == 0);
             }
+            var group = bed.gameObject.AddComponent<LODGroup>();
+            group.SetLODs(new[] { new LOD(Smallest, all) });
+            group.localReferencePoint = new Vector3(0f, 0.4f, 0f);
+            group.size = Mathf.Max(1f, width);
         }
+
+        /// <summary>The share of the picture's height at which a plot is no longer drawn: a field of two metres some two hundred metres away on Low, seen from the strategic view.</summary>
+        private const float Smallest = 0.008f;
 
         /// <summary>Where the soil of a plot ends and how much of it can be planted.</summary>
         private static bool Soil(BuildingDefinition def, out float height, out float width, out float depth)
