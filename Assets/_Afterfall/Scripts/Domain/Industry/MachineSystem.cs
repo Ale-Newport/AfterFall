@@ -229,12 +229,15 @@ namespace Afterfall.Domain.Industry
             foreach (EntityId id in _world.SortedStructureIds())
             {
                 Structure o = _world.Structures[id];
-                if (o.Storage == null || o.IsGear || !o.IsComplete || !o.PlayerBuilt || o.Id == s.Id) continue;
-                if (Vec3.Distance(o.Position, s.Position) <= range) list.Add(o);
+                if (Reaches(s, o, range)) list.Add(o);
             }
             list.Sort((a, b) => Vec3.Distance(a.Position, s.Position).CompareTo(Vec3.Distance(b.Position, s.Position)));
             return list;
         }
+
+        /// <summary>Whether a machine takes what it needs out of this store, and puts its products there.</summary>
+        public static bool Reaches(Structure machine, Structure store, float range) =>
+            store.Storage != null && !store.IsGear && store.IsComplete && store.PlayerBuilt && store.Id != machine.Id && Vec3.Distance(store.Position, machine.Position) <= range;
 
         private string BestFuel(Inventory inv)
         {

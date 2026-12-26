@@ -165,9 +165,14 @@ namespace Afterfall.Domain.Technology
         public string DescribeRequirements(string techId)
         {
             if (string.IsNullOrEmpty(techId) || !_techs.TryGetValue(techId, out TechDefinition tech)) return "";
-            if (State.Unlocked.Contains(techId)) return $"{tech.Name} (known)";
+            return State.Unlocked.Contains(techId) ? $"{tech.Name} (known)" : $"Locked: {tech.Name} — {WhatUnlocks(techId)}";
+        }
+
+        /// <summary>What is still to be done to know a technology and how far it has come ("requires Metalworking; Build a Furnace (0/1)").</summary>
+        public string WhatUnlocks(string techId)
+        {
+            if (string.IsNullOrEmpty(techId) || !_techs.TryGetValue(techId, out TechDefinition tech)) return "";
             var sb = new StringBuilder();
-            sb.Append("Locked: ").Append(tech.Name).Append(" — ");
             bool first = true;
             foreach (string pre in tech.Prerequisites ?? Array.Empty<string>())
             {

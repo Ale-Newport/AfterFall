@@ -14,6 +14,7 @@ namespace Afterfall.Presentation.UI
     public sealed partial class MachineWindow
     {
         private const float RecipeHeight = 52f;
+        private const string Short = "<color=#F0AA50>", Rest = "</color>";
 
         /// <summary>From this many recipes on a machine has a field to look one up.</summary>
         private const int SearchFrom = 9;
@@ -26,6 +27,9 @@ namespace Afterfall.Presentation.UI
             public Label Name, Tag, Needs;
             public RecipeEntry Entry;
             public ItemDefinition Waiting;
+
+            /// <summary>What the second line was put together from.</summary>
+            public string Told;
         }
 
         private readonly List<RecipeEntry> _shown = new List<RecipeEntry>();
@@ -39,7 +43,7 @@ namespace Afterfall.Presentation.UI
         private string[] _words;
         private string _nowShown, _markedRecipe;
         private int _revision = -1;
-        private bool _reselect = true, _overList;
+        private bool _reselect = true, _overList, _busy;
 
         /// <summary>The recipes in the order they are listed (the scripted tour).</summary>
         internal IReadOnlyList<RecipeEntry> Listed => _shown;
@@ -142,17 +146,29 @@ namespace Afterfall.Presentation.UI
                 if (row.Waiting != null) ItemIcons.Request(Gc.Session.Content.Items, output);
                 int makes = r.Outputs.Count > 0 ? r.Outputs[0].Quantity : 1;
                 row.Name.text = r.Name + (makes > 1 ? "  ×" + makes : "");
-                row.Needs.text = NeedsOf(r);
+                row.Told = null;
             }
-            switch (e.Standing)
+            bool set = r.Id == _markedRecipe;
+            if (set && _busy) Tag(row, "At work", "good");
+            else
+                switch (e.Standing)
+                {
+                    // The next one waits until this cycle is through.
+                    case RecipeStanding.Ready: Tag(row, _busy ? "Can start next" : "Can start", "good"); break;
+                    case RecipeStanding.AtHand: Tag(row, e.Lacks.Length > 0 ? "Load " + e.Lacks : "Load from backpack", "good"); break;
+                    case RecipeStanding.Stopped: Tag(row, e.Lacks, "warn"); break;
+                    case RecipeStanding.OneShort: Tag(row, "Lacks " + e.Lacks, "warn"); break;
+                    case RecipeStanding.Locked: Tag(row, "Locked", "bad"); break;
+                    default: Tag(row, $"Lacks {e.Missing.Count} things", "warn"); break;
+                }
+            string told = e.Standing == RecipeStanding.Locked ? Gc.Session.Tech.WhatUnlocks(r.RequiredTech) : e.Lacks;
+            if (row.Told != told)
             {
-                case RecipeStanding.Ready: Tag(row, "Can start", "good"); break;
-                case RecipeStanding.OneShort: Tag(row, "Lacks " + e.Lacks, "warn"); break;
-                case RecipeStanding.Locked: Tag(row, "Locked", "bad"); break;
-                default: Tag(row, "", null); break;
+                row.Told = told;
+                row.Needs.text = e.Standing == RecipeStanding.Locked && told.Length > 0 ? char.ToUpperInvariant(told[0]) + told.Substring(1) : e.Missing.Count > 0 ? NeedsOf(r, e.Missing) : NeedsOf(r);
             }
-            UiKit.SetClass(row.Button, "btn--selected", r.Id == _markedRecipe);
-            UiKit.SetClass(row.Button, "recipe-row--far", e.Standing != RecipeStanding.Ready && r.Id != _markedRecipe);
+            UiKit.SetClass(row.Button, "btn--selected", set);
+            UiKit.SetClass(row.Button, "recipe-row--far", e.Standing > RecipeStanding.AtHand && !set);
         }
 
         private static void Tag(Row row, string text, string tone)
@@ -162,24 +178,29 @@ namespace Afterfall.Presentation.UI
         }
 
         /// <summary>"2 Iron Ore, 1 Charcoal in 20 s"; put together once for each recipe.</summary>
-        private string NeedsOf(RecipeDefinition r)
+        private string NeedsOf(RecipeDefinition r) => _formulas.TryGetValue(r.Id, out string text) ? text : _formulas[r.Id] = NeedsOf(r, null);
+
+        /// <summary>The same with what is missing in the colour of a warning.</summary>
+        private string NeedsOf(RecipeDefinition r, List<ItemAmount> missing)
         {
-            if (_formulas.TryGetValue(r.Id, out string text)) return text;
             var s = new StringBuilder();
             foreach (ItemAmount a in r.Inputs)
             {
                 if (s.Length > 0) s.Append(", ");
+                bool lacks = missing != null && missing.Exists(m => m.ItemId == a.ItemId);
+                if (lacks) s.Append(Short);
                 s.Append(a.Quantity).Append(' ').Append(Name(a.ItemId));
+                if (lacks) s.Append(Rest);
             }
-            s.Append(s.Length > 0 ? " in " : "In ").Append(r.Duration.ToString("0.#")).Append(" s");
-            return _formulas[r.Id] = s.ToString();
+            return s.Append(s.Length > 0 ? " in " : "In ").Append(r.Duration.ToString("0.#")).Append(" s").ToString();
         }
 
         private void RefreshRecipes(MachineState m)
         {
             _recipes.Refresh();
-            bool moved = _markedRecipe != m.RecipeId;
+            bool moved = _markedRecipe != m.RecipeId || _busy != m.CycleActive;
             _markedRecipe = m.RecipeId;
+            _busy = m.CycleActive;
             if (_reselect || (_recipes.Revision != _revision && !_overList))
             {
                 _reselect = false;

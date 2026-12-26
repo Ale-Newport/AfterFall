@@ -11,6 +11,12 @@ namespace Afterfall.Services
     {
         Ready,
 
+        /// <summary>A machine only has to be loaded from the backpack.</summary>
+        AtHand,
+
+        /// <summary>All of it is there, but the machine cannot work: no fuel, no power, no room.</summary>
+        Stopped,
+
         /// <summary>One ingredient or tool is missing.</summary>
         OneShort,
         Short,
@@ -37,8 +43,14 @@ namespace Afterfall.Services
         public int Order { get; internal set; }
         public RecipeStanding Standing { get; internal set; }
 
-        /// <summary>What the only missing thing is called ("2 Rope", "a saw"); "" otherwise.</summary>
+        /// <summary>
+        /// What the only missing thing is called ("2 Rope", "a saw"). For a machine also several of them, what stops it
+        /// ("Needs fuel"), or "fuel" when only that has to be loaded. "" otherwise.
+        /// </summary>
         public string Lacks { get; internal set; } = "";
+
+        /// <summary>The ingredients a machine is still short of, and by how much.</summary>
+        public List<ItemAmount> Missing { get; } = new List<ItemAmount>();
 
         /// <summary>Name, category, products and ingredients in lower case, for the search.</summary>
         internal string Words = "";

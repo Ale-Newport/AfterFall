@@ -17,6 +17,9 @@ namespace Afterfall.Domain.Power
         public float CapacityWatts { get; set; }
         public float DemandWatts { get; set; }
         public float SuppliedWatts { get; set; }
+
+        /// <summary>What the generators and the batteries could give together in the last balance.</summary>
+        public float AvailableWatts { get; set; }
         public double StoredJoules { get; set; }
         public double StorageCapacityJoules { get; set; }
         public int Generators { get; set; }
@@ -83,6 +86,29 @@ namespace Afterfall.Domain.Power
                 if (n.Id == s.Power.NetworkId) return n;
             return null;
         }
+
+        /// <summary>
+        /// Whether a consumer that draws nothing now would get <paramref name="watts"/> if it asked: those served before it keep
+        /// theirs, those after it are shed for it.
+        /// </summary>
+        public bool WouldPower(Structure s, float watts)
+        {
+            PowerNetworkInfo net = NetworkOf(s.Id);
+            if (net == null) return false;
+            int priority = PriorityOf(_content.Building(s.DefId));
+            float before = 0f;
+            foreach (EntityId id in net.Members)
+            {
+                if (id == s.Id || !_world.Structures.TryGetValue(id, out Structure o) || !o.Power.Powered || o.Power.DemandWatts <= 0f) continue;
+                int theirs = PriorityOf(_content.Building(o.DefId));
+                if (theirs < priority || (theirs == priority && o.Id.CompareTo(s.Id) < 0)) before += o.Power.DemandWatts;
+            }
+            return before + watts <= net.AvailableWatts + 1e-3f;
+        }
+
+        private static int PriorityOf(BuildingDefinition def) =>
+            def == null ? 3 : def.Machine != null && def.Machine.PowerWatts > 0f ? def.Machine.PowerPriority : def.Light != null ? def.Light.PowerPriority
+            : def.Cooler != null ? def.Cooler.PowerPriority : def.Cooker != null ? def.Cooker.PowerPriority : 3;
 
         public void Tick(double dt)
         {
@@ -321,6 +347,7 @@ namespace Afterfall.Domain.Power
             net.CapacityWatts = genCapacity;
             net.DemandWatts = totalDemand;
             net.SuppliedWatts = supplied;
+            net.AvailableWatts = available;
             net.StoredJoules = stored;
             net.StorageCapacityJoules = capacity;
             net.Generators = CountGenerators(net);
