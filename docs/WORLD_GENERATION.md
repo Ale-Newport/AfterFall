@@ -98,7 +98,7 @@ A few buildings per block can be **entered and searched** (houses, shops, clinic
 - Props (bridges, rail, enterable buildings, village houses) within 900 m.
 - The city: **merged meshes per chunk** (one per material, prepared on a worker, one chunk finished per frame) with a box collider per building under a Not Walkable modifier, within ~760 m; a **skyline** of boxes out to 2.6 km.
 - A **far-terrain** mesh (12 km, 96 m grid, coloured by biome) under the detailed tiles so the land reaches the horizon; the sea in strips along the coast.
-- In the basin the camera sees 3.2 km and the fog is thinner.
+- In the basin the camera sees 3.2 km. On a dry day the air is clear for about 1.5 km and closes before 2.6 km (`AirModel.Through`); on Low, which draws no air, the pipeline's fog does it alone and shows less.
 - Structures and parked vehicles have views only within 350 m / 700 m (player-built structures and the driven vehicle always).
 - The map: the overview from cached grids (biome colours, the city's grey), and a **1 km local map** at 1 m per pixel around the survivor (streets and buildings) on the minimap and, zoomed in, on the world map.
 
