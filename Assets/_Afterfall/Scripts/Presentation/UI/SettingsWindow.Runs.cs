@@ -35,7 +35,7 @@ namespace Afterfall.Presentation.UI
                 {
                     var line = _bindings.Put(UiKit.Div("list-item"));
                     line.Add(UiKit.Text(b.Label, "grow"));
-                    row = (line.Put(UiKit.Div("row", "binding-cell")), line.Put(UiKit.Div("row", "binding-cell")));
+                    row = (line.Put(UiKit.Div("row", "binding-cell")), line.Put(UiKit.Div("row", "binding-cell", "binding-cell--pad")));
                     rows[b.Label] = row;
                 }
                 GameInput.Binding binding = b;

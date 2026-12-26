@@ -24,18 +24,61 @@ namespace Afterfall.Presentation.UI
         protected readonly UiManager Ui;
         protected readonly GameController Gc;
 
-        protected WindowBase(UiManager ui, GameController gc, string title)
+        /// <param name="fit">
+        /// The class with the width of a window that is as large as what it shows ("window--two" and the like, Afterfall.uss); null
+        /// for one that fills the middle of the screen.
+        /// </param>
+        protected WindowBase(UiManager ui, GameController gc, string title, string fit = null)
         {
             Ui = ui;
             Gc = gc;
-            Root = UiKit.Div("window", "window-center");
-            var header = Root.Put(UiKit.Div("row"));
-            header.Add(UiKit.Text(title, "title"));
-            header.Add(UiKit.Div("spacer"));
-            header.Add(UiKit.Btn(ui.App.Input.Hint("Close (Esc)"), () => Ui.CloseWindow(), "btn--small", "window-close"));
+            Root = fit == null ? UiKit.Div("window", "window-center") : UiKit.Div("window", "window--fit", fit);
+            _head = Root.Put(UiKit.Div("row", "window-head"));
+            _head.Add(UiKit.Text(title, "title"));
+            HeadRoom = _head.Put(UiKit.Div("spacer", "window-head-room"));
+            _head.Add(UiKit.Btn(ui.App.Input.Hint("Close (Esc)"), () => Ui.CloseWindow(), "btn--small", "window-close"));
         }
 
+        private readonly VisualElement _head;
+
         public VisualElement Root { get; }
+
+        /// <summary>Between the title and the buttons, for what comes and goes: it takes no room from the rest.</summary>
+        protected VisualElement HeadRoom { get; }
+
+        /// <summary>Where this window describes the item under the pointer; null when that is written beside the pointer.</summary>
+        internal ItemNote Note { get; private set; }
+
+        /// <summary>A button beside the one that closes the window, for what concerns the whole of the thing it shows.</summary>
+        protected Button HeadTool(string text, System.Action onClick)
+        {
+            Button b = UiKit.Btn(text, onClick, "btn--small", "window-tool");
+            _head.Insert(_head.childCount - 1, b);
+            return b;
+        }
+
+        /// <summary>The note at the foot; <paramref name="hint"/> is what it says while no item is looked at.</summary>
+        protected void AddNote(string hint, VisualElement under = null) => (under ?? Root).Add(Note = new ItemNote(Gc.Input.Hint(hint)));
+
+        /// <summary>Slots under a heading, eight to a row, with room for a word and buttons beside the heading.</summary>
+        protected sealed class SlotPane
+        {
+            public VisualElement Root, Head;
+            public Label Facts;
+            public ItemSlot[] Slots;
+        }
+
+        protected static SlotPane Pane(VisualElement parent, string title, int slots, int hotbar, System.Action<ItemSlot, PointerDownEvent> onClick)
+        {
+            var pane = new SlotPane { Root = parent.Put(UiKit.Div("col", "pane")) };
+            pane.Head = pane.Root.Put(UiKit.Div("row", "pane-head"));
+            pane.Head.Add(UiKit.Text(title, "subtitle"));
+            pane.Facts = pane.Head.Put(UiKit.Text("", "muted", "pane-facts"));
+            var list = pane.Root.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
+            pane.Slots = Grid(list, slots, hotbar, onClick);
+            return pane;
+        }
+
         public abstract void Refresh();
         public virtual void OnClose() { }
 
@@ -66,25 +109,6 @@ namespace Afterfall.Presentation.UI
         protected string Name(string itemId) => Gc.Session.Content.Items.NameOf(itemId);
 
         protected ItemDefinition Def(string itemId) => Gc.Session.Content.Items.TryGet(itemId, out ItemDefinition d) ? d : null;
-
-        /// <summary>
-        /// A recipe as icon chips: inputs joined by "+", an arrow, then outputs, each chip showing its quantity.
-        /// </summary>
-        protected static VisualElement Formula(RecipeDefinition r, ItemCatalog items)
-        {
-            var row = UiKit.Div("formula");
-            row.pickingMode = PickingMode.Ignore;
-            for (int i = 0; i < r.Inputs.Count; i++)
-            {
-                if (i > 0) row.Add(UiKit.Text("+", "formula-op"));
-                row.Put(new ItemChip("icon-28")).Set(items.TryGet(r.Inputs[i].ItemId, out ItemDefinition d) ? d : null, "×" + r.Inputs[i].Quantity);
-            }
-            row.Add(UiKit.GlyphIcon("arrow", "icon-20"));
-            foreach (ItemAmount o in r.Outputs)
-                row.Put(new ItemChip("icon-28")).Set(items.TryGet(o.ItemId, out ItemDefinition d) ? d : null, "×" + o.Quantity);
-            foreach (VisualElement e in row.Children()) e.pickingMode = PickingMode.Ignore;
-            return row;
-        }
 
         /// <summary>The output item of a recipe (its first output), for the recipe's icon.</summary>
         internal static ItemDefinition OutputOf(RecipeDefinition r, ItemCatalog items) =>
@@ -117,19 +141,16 @@ namespace Afterfall.Presentation.UI
         public InventoryWindow(UiManager ui, GameController gc, bool craftingFocus) : base(ui, gc, "Inventory & Crafting")
         {
             ItemCatalog items = gc.Session.Content.Items;
-            var body = Root.Put(UiKit.Div("row", "grow"));
-            body.style.alignItems = Align.FlexStart;
-
-            VisualElement left = body.Put(UiKit.Div("col"));
-            left.style.width = 600;
-            left.Add(UiKit.Text("Click to select · click another slot to move · right-click to use/equip · shift-click to split · first row = hotbar", "muted"));
+            var body = Root.Put(UiKit.Div("window-body", "grow"));
+            VisualElement left = body.Put(UiKit.Div("col", "inventory-side"));
+            HeadTool($"Character ({gc.Input.Name(gc.Input.Character)})", () => Ui.ToggleCharacter());
+            var bagHead = left.Put(UiKit.Div("row", "pane-head"));
+            bagHead.Add(UiKit.Text("Your backpack", "subtitle"));
+            _weight = bagHead.Put(UiKit.Text("", "muted", "pane-facts"));
             _slots = Grid(left, PlayerState.BackpackSlots, PlayerState.HotbarSize, OnSlot);
-            var load = left.Put(UiKit.Div("row"));
-            _weight = load.Put(UiKit.Text("", "muted", "grow"));
-            load.Add(UiKit.Btn($"Character ({gc.Input.Name(gc.Input.Character)})", () => Ui.ToggleCharacter(), "btn--small"));
+            AddNote("Click to select · click another slot to move · right-click to use/equip · shift-click to split · first row = hotbar", left);
             // What is worn: click one to take it off (right-click clothing in the backpack to put it on).
             // The rest scrolls: a full bag, many wounds and a long description together are taller than the window.
-            left.style.alignSelf = Align.Stretch;
             left = left.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
             left.AddToClassList("inventory-rest");
             _wornInfo = left.Put(UiKit.Text("", "muted"));
@@ -148,9 +169,9 @@ namespace Afterfall.Presentation.UI
             _detailActions = detailText.Put(UiKit.Div("row"));
 
             var right = body.Put(UiKit.Div("col", "grow", "crafting"));
-            right.style.marginLeft = 16;
-            right.Add(UiKit.Text("Crafting", "subtitle"));
-            right.Add(UiKit.Text(craftingFocus ? "You are at a crafting station: its recipes are available here." : "Some recipes need their station nearby.", "muted"));
+            var craftHead = right.Put(UiKit.Div("row", "pane-head"));
+            craftHead.Add(UiKit.Text("Crafting", "subtitle"));
+            craftHead.Add(UiKit.Text(craftingFocus ? "You are at a crafting station: its recipes are available here." : "Some recipes need their station nearby.", "muted", "pane-facts"));
             BuildRecipeList(right);
             foreach (RecipeDefinition r in gc.Session.Content.Recipes.Values)
                 if (r.NeedsTools)
@@ -234,7 +255,7 @@ namespace Afterfall.Presentation.UI
                 _slots[i].SetSelected(i == _selected);
                 _slots[i].SetActive(i == Gc.Session.Player.SelectedHotbar);
             }
-            _weight.text = $"Weight {Gc.Session.CarriedWeight:0.0} / {Gc.Session.CarryMax:0} kg (comfortable up to {Gc.Session.CarryComfort:0} kg)";
+            LootPane.Weigh(Gc, _weight);
             RefreshWorn(items);
             RefreshBag(items);
             RefreshDetail(inv, items);
@@ -752,332 +773,6 @@ namespace Afterfall.Presentation.UI
 
     }
 
-    /// <summary>Two-pane transfer between a container (storage, loot, drop) and the backpack.</summary>
-    public sealed class ContainerWindow : WindowBase
-    {
-        private readonly EntityId _inventoryId;
-        private readonly ItemSlot[] _containerSlots, _bagSlots;
-        private readonly Button _look;
-        private readonly LootPane _hands;
-
-        public ContainerWindow(UiManager ui, GameController gc, EntityId inventoryId, string title, System.Action onTake = null) : base(ui, gc, title)
-        {
-            _inventoryId = inventoryId;
-            Inventory inv = gc.Session.World.FindInventory(inventoryId);
-            Root.Add(UiKit.Text("Click a stack to move it to the other side (shift-click moves half).", "muted"));
-            var body = Root.Put(UiKit.Div("row"));
-            body.style.alignItems = Align.FlexStart;
-            var left = body.Put(UiKit.Div("col"));
-            left.style.width = 600;
-            var head = left.Put(UiKit.Div("row"));
-            head.Add(UiKit.Text(title, "subtitle"));
-            head.Add(UiKit.Btn("Take all", TakeAll, "btn--small", "btn--primary"));
-            _look = head.Put(UiKit.Btn("Look through it", () => Report(Gc.Session.OpenStore(_inventoryId)), "btn--small"));
-            if (gc.Session.World.Structures.TryGetValue(gc.Session.World.OwnerOf(inventoryId), out Structure piece)
-                && Afterfall.Services.GameSession.CanSlide(piece))
-            {
-                var row = left.Put(UiKit.Div("row"));
-                row.Add(UiKit.Text("Empty to move", "muted"));
-                row.Add(UiKit.Btn("Slide left", () => Report(Slide(Gc, _inventoryId, 1)), "btn--small"));
-                row.Add(UiKit.Btn("Slide right", () => Report(Slide(Gc, _inventoryId, -1)), "btn--small"));
-            }
-            _containerSlots = Grid(left, inv?.SlotCount ?? 0, 0, (s, e) => Move(_inventoryId, Gc.Session.Player.Inventory.Id, s.Index, e.shiftKey));
-            var right = body.Put(UiKit.Div("col"));
-            right.style.marginLeft = 24;
-            right.style.width = 600;
-            right.Add(UiKit.Text("Carried", "subtitle"));
-            _bagSlots = Grid(right, PlayerState.BackpackSlots, PlayerState.HotbarSize, (s, e) => Move(Gc.Session.Player.Inventory.Id, _inventoryId, s.Index, e.shiftKey));
-            _hands = new LootPane(gc, Root, onTake);
-        }
-
-        internal static OpResult Slide(GameController gc, EntityId inventory, int direction)
-        {
-            var world = gc.Session.World;
-            var owner = world.OwnerOf(inventory);
-            var view = gc.Sync.StructureViewOf(owner);
-            if (view == null || !world.Structures.TryGetValue(owner, out var fixture))
-                return OpResult.Fail("missing", "That furniture is no longer nearby.");
-            bool Clear(Vec3 from, Vec3 to)
-            {
-                var def = view.Def;
-                var middle = Vec3.Lerp(from, to, .5f).ToUnity() + Vector3.up * (def.SizeY * .5f);
-                var half = new Vector3((def.SizeX + Afterfall.Services.GameSession.SlideMetres) * .5f,
-                    def.SizeY * .5f - .06f, def.SizeZ * .5f);
-                foreach (var hit in Physics.OverlapBox(middle, half, view.transform.rotation, ~0, QueryTriggerInteraction.Ignore))
-                    if (!hit.transform.IsChildOf(view.transform)) return false;
-                return true;
-            }
-            var result = gc.Session.SlideStorage(inventory, direction, Clear);
-            if (result.Ok)
-            {
-                view.transform.position = fixture.Position.ToUnity();
-                Physics.SyncTransforms();
-                gc.MarkNavDirty(new Rect(fixture.Position.X - 2, fixture.Position.Z - 2, 4, 4));
-            }
-            return result;
-        }
-
-        private void Move(EntityId from, EntityId to, int slot, bool half)
-        {
-            Report(_hands.Move(from, slot, to, half));
-            Refresh();
-        }
-
-        /// <summary>Takes everything that fits into the backpack (the "Take all" button).</summary>
-        public void TakeAll() => Report(_hands.TakeAll(_inventoryId));
-
-        public override void OnClose() => _hands.Close();
-
-        public override void Refresh()
-        {
-            Inventory inv = Gc.Session.World.FindInventory(_inventoryId);
-            if (inv == null || !Gc.Session.CanAccess(_inventoryId, out _))
-            {
-                Ui.CloseWindow();
-                return;
-            }
-            bool unknown = Gc.Session.Unsearched(_inventoryId);
-            UiKit.Show(_look, unknown && !Gc.Session.Looting.Busy);
-            if (unknown) foreach (ItemSlot s in _containerSlots) s.Set(ItemStack.Empty, Gc.Session.Content.Items);
-            else Fill(_containerSlots, inv, Gc.Session.Content.Items);
-            Fill(_bagSlots, Gc.Session.Player.Inventory, Gc.Session.Content.Items);
-            _hands.Mark(_containerSlots, _inventoryId);
-            _hands.Mark(_bagSlots, Gc.Session.Player.Inventory.Id);
-            _hands.Refresh();
-        }
-    }
-
-    /// <summary>Machine, generator and battery control panel.</summary>
-    public sealed class MachineWindow : WindowBase
-    {
-        private readonly EntityId _id;
-        private readonly Label _status, _detail, _power, _stats;
-        private readonly Bar _progress;
-        private readonly ItemSlot[] _input, _fuel, _output, _bag;
-        private readonly VisualElement _recipes;
-        private string _recipeShown;
-        private readonly Button _toggle;
-
-        public MachineWindow(UiManager ui, GameController gc, EntityId structureId) : base(ui, gc, Title(gc, structureId))
-        {
-            _id = structureId;
-            gc.Session.World.Structures.TryGetValue(structureId, out Structure s);
-            BuildingDefinition def = gc.Session.Content.Building(s.DefId);
-            Root.Add(UiKit.Text(gc.Input.Hint(def.Description), "muted"));
-            var statusRow = Root.Put(UiKit.Div("row"));
-            _status = statusRow.Put(UiKit.Text("", "subtitle"));
-            statusRow.Add(UiKit.Div("spacer"));
-            _toggle = statusRow.Put(UiKit.Btn("Switch off", () =>
-            {
-                // A fire is lit by hand at the fire (the survivor crouches and strikes a match); the rest switch.
-                bool light = Gc.Session.World.Structures.TryGetValue(_id, out Structure fs) && fs.Heater != null && !fs.Enabled;
-                Report(light ? Gc.LightFire(_id) : Gc.Session.ToggleEnabled(_id));
-            }, "btn--small"));
-            statusRow.Add(UiKit.Btn("Repair", () => Report(Gc.Session.Repair(_id)), "btn--small"));
-            _detail = Root.Put(UiKit.Text("", "wrap"));
-            _progress = Root.Put(new Bar(new Color(0.8f, 0.6f, 0.25f)));
-            _power = Root.Put(UiKit.Text("", "muted"));
-            _stats = Root.Put(UiKit.Text("", "muted"));
-
-            var body = Root.Put(UiKit.Div("row"));
-            body.style.alignItems = Align.FlexStart;
-            var left = body.Put(UiKit.Div("col"));
-            left.style.width = 520;
-            if (s.Machine != null)
-            {
-                left.Add(UiKit.Text("Recipe", "subtitle"));
-                _recipes = left.Put(UiKit.Div("col"));
-                left.Add(UiKit.Text("Input", "subtitle"));
-                _input = Grid(left, s.Machine.Input.SlotCount, 0, (sl, e) => Take(s.Machine.Input, sl.Index));
-                if (s.Machine.Fuel != null)
-                {
-                    ItemCatalog items = gc.Session.Content.Items;
-                    left.Add(FuelHeader(items.All.Where(i => i.BurnSeconds > 0).OrderByDescending(i => i.BurnSeconds).Take(3), i => $"{i.BurnSeconds:0} s"));
-                    _fuel = Grid(left, s.Machine.Fuel.SlotCount, 0, (sl, e) => Take(s.Machine.Fuel, sl.Index));
-                }
-                var outHead = left.Put(UiKit.Div("row"));
-                outHead.Add(UiKit.Text("Output", "subtitle"));
-                outHead.Add(UiKit.Btn("Collect all", () => Report(Gc.Session.TakeAll(s.Machine.Output.Id)), "btn--small", "btn--primary"));
-                _output = Grid(left, s.Machine.Output.SlotCount, 0, (sl, e) => Take(s.Machine.Output, sl.Index));
-            }
-            else if (s.Generator != null)
-            {
-                ItemCatalog items = gc.Session.Content.Items;
-                left.Add(FuelHeader(items.All.Where(i => i.EnergyKJ > 0).OrderByDescending(i => i.EnergyKJ).Take(3), i => $"{i.EnergyKJ:0} kJ"));
-                _fuel = Grid(left, s.Generator.Fuel.SlotCount, 0, (sl, e) => Take(s.Generator.Fuel, sl.Index));
-            }
-            else if (s.Heater != null)
-            {
-                ItemCatalog items = gc.Session.Content.Items;
-                float mult = def.Heater.BurnTimeMultiplier;
-                double hour = gc.Session.World.Clock.SecondsPerGameHour;
-                left.Add(FuelHeader(items.All.Where(i => i.BurnSeconds > 0 && i.HasTag("fuel")).OrderByDescending(i => i.BurnSeconds).Take(3), i => $"{i.BurnSeconds * mult / hour:0.#} h"));
-                _fuel = Grid(left, s.Heater.Fuel.SlotCount, 0, (sl, e) => Take(s.Heater.Fuel, sl.Index));
-                if (!string.IsNullOrEmpty(def.CraftingStation))
-                    left.Add(UiKit.Btn("Cook over the fire…", () => Gc.Ui.OpenInventory(true), "btn--primary"));
-            }
-            var right = body.Put(UiKit.Div("col"));
-            right.style.marginLeft = 20;
-            right.style.width = 600;
-            right.Add(UiKit.Text("Backpack — click to load into the machine", "subtitle"));
-            _bag = Grid(right, PlayerState.BackpackSlots, PlayerState.HotbarSize, (sl, e) => Load(sl.Index, e.shiftKey));
-        }
-
-        private static string Title(GameController gc, EntityId id)
-        {
-            if (!gc.Session.World.Structures.TryGetValue(id, out Structure s)) return "Machine";
-            // A brazier or a stove set down from the backpack is named for itself.
-            return string.IsNullOrEmpty(s.SourceItem) ? gc.Session.Content.Building(s.DefId).Name : gc.Session.Content.Items.NameOf(s.SourceItem);
-        }
-
-        /// <summary>"Fuel" with the accepted fuels as icon chips and how long or how much each one gives.</summary>
-        private static VisualElement FuelHeader(IEnumerable<ItemDefinition> fuels, System.Func<ItemDefinition, string> value)
-        {
-            var row = UiKit.Div("row", "fuel-head");
-            row.Add(UiKit.Text("Fuel", "subtitle"));
-            foreach (ItemDefinition f in fuels) row.Put(new ItemChip("icon-28")).Set(f, $"{f.Name} {value(f)}");
-            return row;
-        }
-
-        private void Take(Inventory from, int slot)
-        {
-            ItemStack st = from.GetSlot(slot);
-            if (st.IsEmpty) return;
-            Report(Gc.Session.Transfer(from.Id, slot, Gc.Session.Player.Inventory.Id, st.Quantity));
-            Refresh();
-        }
-
-        private void Load(int slot, bool half)
-        {
-            if (!Gc.Session.World.Structures.TryGetValue(_id, out Structure s)) return;
-            Inventory bag = Gc.Session.Player.Inventory;
-            ItemStack st = bag.GetSlot(slot);
-            if (st.IsEmpty) return;
-            int qty = half ? Mathf.Max(1, st.Quantity / 2) : st.Quantity;
-            Inventory target = null;
-            if (s.Machine != null)
-            {
-                RecipeDefinition r = Gc.Session.Content.Recipe(s.Machine.RecipeId);
-                bool isInput = s.Machine.Input.Accepts(st.ItemId) && (r == null || r.Inputs.Any(a => a.ItemId == st.ItemId));
-                if (isInput) target = s.Machine.Input;
-                else if (s.Machine.Fuel != null && s.Machine.Fuel.Accepts(st.ItemId)) target = s.Machine.Fuel;
-                else if (s.Machine.Input.Accepts(st.ItemId)) target = s.Machine.Input;
-            }
-            else if (s.Generator != null) target = s.Generator.Fuel;
-            else if (s.Heater != null) target = s.Heater.Fuel;
-            if (target == null)
-            {
-                Gc.Toast($"{Name(st.ItemId)} is not used by this machine.", Severity.Warning);
-                return;
-            }
-            Report(Gc.Session.Transfer(bag.Id, slot, target.Id, qty));
-            Refresh();
-        }
-
-        public override void Refresh()
-        {
-            if (!Gc.Session.World.Structures.TryGetValue(_id, out Structure s))
-            {
-                Ui.CloseWindow();
-                return;
-            }
-            float dist = Vector3.Distance(Gc.Player.transform.position, s.Position.ToUnity());
-            if (dist > GameSessionRange(s))
-            {
-                Ui.CloseWindow();
-                return;
-            }
-            BuildingDefinition def = Gc.Session.Content.Building(s.DefId);
-            ItemCatalog items = Gc.Session.Content.Items;
-            _toggle.text = s.Heater != null ? (s.Enabled ? "Put out" : "Light") : s.Enabled ? "Switch off" : "Switch on";
-            if (s.Machine != null)
-            {
-                MachineState m = s.Machine;
-                _status.text = $"Status: {UiKit.Describe(m.Status)}";
-                _detail.text = m.StatusDetail;
-                UiKit.SetClass(_detail, "bad", m.Status != MachineStatus.Working && m.Status != MachineStatus.Idle);
-                RecipeDefinition r = Gc.Session.Content.Recipe(m.RecipeId);
-                _progress.Set(r == null ? 0f : m.Progress / r.Duration, r == null ? "No recipe" : $"{r.Name} — {m.Progress:0.0}/{r.Duration:0.#}s");
-                string fuel = m.Fuel != null ? $" · fire burns {m.FuelBurnRemaining:0}s more" : "";
-                _power.text = def.Machine.PowerWatts > 0 ? $"Needs {UiKit.Watts(def.Machine.PowerWatts)} while working · {(s.Power == null ? "not connected" : s.Power.Powered ? "powered" : s.Power.Reason)}{fuel}" : $"Burns fuel while working{fuel}";
-                double perMin = r != null ? 60.0 / r.Duration : 0;
-                _stats.text = $"Cycles completed: {m.CompletedCycles}" + (r != null ? $" · max rate {perMin:0.#} cycles/min" : "") + (def.Machine.AutoTransferRange > 0 ? $" · pulls inputs from / pushes outputs to storage crates within {def.Machine.AutoTransferRange:0.#} m" : "");
-                Fill(_input, m.Input, items);
-                if (_fuel != null) Fill(_fuel, m.Fuel, items);
-                Fill(_output, m.Output, items);
-                if (_recipeShown != m.RecipeId + Gc.Session.World.Tech.Unlocked.Count)
-                {
-                    _recipeShown = m.RecipeId + Gc.Session.World.Tech.Unlocked.Count;
-                    _recipes.Clear();
-                    foreach (RecipeDefinition rr in Gc.Session.Content.RecipesForStation(def.Machine.Station))
-                    {
-                        RecipeDefinition rec = rr;
-                        bool unlocked = Gc.Session.World.Tech.IsUnlocked(rr.RequiredTech);
-                        Button b = UiKit.Btn("", () => { Report(Gc.Session.SetMachineRecipe(_id, rec.Id)); _recipeShown = null; }, "btn--small", "btn--list", "recipe-row");
-                        b.Add(UiKit.ItemIcon(OutputOf(rr, items), "icon-32"));
-                        var col = b.Put(UiKit.Div("col", "grow"));
-                        col.pickingMode = PickingMode.Ignore;
-                        col.style.marginLeft = 6;
-                        col.Add(UiKit.Text(rr.Name, "recipe-title"));
-                        if (unlocked) col.Add(Formula(rr, items));
-                        else col.Add(UiKit.Text("Locked — " + Gc.Session.Tech.DescribeRequirements(rr.RequiredTech), "recipe-tag", "bad"));
-                        b.Add(UiKit.Text($"{rr.Duration:0.#} s", "recipe-tag"));
-                        foreach (VisualElement e in col.Children()) e.pickingMode = PickingMode.Ignore;
-                        if (m.RecipeId == rr.Id) b.AddToClassList("btn--selected");
-                        if (!unlocked) b.AddToClassList("btn--disabled");
-                        _recipes.Add(b);
-                    }
-                }
-            }
-            else if (s.Generator != null)
-            {
-                GeneratorState g = s.Generator;
-                _status.text = g.Running ? "Status: Running" : "Status: Stopped";
-                _detail.text = g.Status;
-                UiKit.SetClass(_detail, "bad", !g.Running);
-                double unit = 0;
-                for (int i = 0; i < g.Fuel.SlotCount; i++)
-                {
-                    ItemStack st = g.Fuel.GetSlot(i);
-                    if (!st.IsEmpty) unit += items.Get(st.ItemId).EnergyKJ * st.Quantity;
-                }
-                _progress.Set(Mathf.Clamp01((float)(g.BufferJoules / 600000.0)), $"Burner {g.BufferJoules / 1000:0} kJ · stock {unit:0} kJ");
-                PowerNetworkInfo net = Gc.Session.Power.NetworkOf(s.Id);
-                _power.text = net == null ? "Not connected." : $"Grid {net.Id}: output {UiKit.Watts(g.OutputWatts)} of {UiKit.Watts(def.Generator.CapacityWatts)} · demand {UiKit.Watts(net.DemandWatts)} · {net.Status}";
-                double seconds = g.OutputWatts > 1f ? (g.BufferJoules + unit * 1000) / g.OutputWatts : 0;
-                _stats.text = g.OutputWatts > 1f ? $"Fuel lasts about {seconds / 60:0.#} min at the current load. Generators are loud — the infected hear them." : "Idle generators burn no fuel.";
-                Fill(_fuel, g.Fuel, items);
-            }
-            else if (s.Heater != null)
-            {
-                HeaterState h = s.Heater;
-                _status.text = h.Lit ? "Status: Burning" : s.Enabled ? "Status: Out of fuel" : "Status: Put out";
-                _detail.text = h.Status;
-                UiKit.SetClass(_detail, "bad", !h.Lit);
-                float left = Gc.Session.Heaters.FuelSecondsLeft(h, def.Heater);
-                double hour = Gc.Session.World.Clock.SecondsPerGameHour;
-                _progress.Set(Mathf.Clamp01(left / (float)(hour * 4)), $"About {left / hour:0.#} game hours of fire left");
-                ClimateReading here = Gc.Session.ClimateAt(Gc.Session.Player.Position);
-                WeatherReadout weather = Gc.Session.WeatherNow;
-                _power.text = $"Warms everyone within {def.Heater.Radius:0} m by up to {def.Heater.WarmthC:0} °C · lights the night{(string.IsNullOrEmpty(def.CraftingStation) ? "" : " · cooks food while it burns")}";
-                _stats.text = $"You feel {here.TemperatureC:0} °C here (outdoors {weather.OutdoorC:0} °C){(here.Sheltered ? " · sheltered" : "")}. Colonists keep a lit fire fed from storage.";
-                Fill(_fuel, h.Fuel, items);
-            }
-            else if (s.Battery != null)
-            {
-                _status.text = "Battery bank";
-                double cap = def.Battery.CapacityKJ * 1000.0;
-                _progress.Set((float)(s.Battery.StoredJoules / cap), $"{s.Battery.StoredJoules / 1000:0}/{def.Battery.CapacityKJ:0} kJ");
-                _detail.text = s.Battery.FlowWatts > 1 ? $"Charging at {UiKit.Watts(s.Battery.FlowWatts)}" : s.Battery.FlowWatts < -1 ? $"Discharging at {UiKit.Watts(-s.Battery.FlowWatts)}" : "Idle";
-                _power.text = $"Grid {s.Power?.NetworkId}";
-                _stats.text = "";
-            }
-            Fill(_bag, Gc.Session.Player.Inventory, items);
-        }
-
-        private float GameSessionRange(Structure s) => Afterfall.Services.GameSession.ContainerAccessRange + Gc.Session.FootprintRadius(s) + 0.5f;
-    }
-
     /// <summary>Construction menu: categories, costs, technology locks.</summary>
     public sealed class BuildMenuWindow : WindowBase
     {
@@ -1088,7 +783,7 @@ namespace Afterfall.Presentation.UI
         public BuildMenuWindow(UiManager ui, GameController gc) : base(ui, gc, "Construction")
         {
             Root.Add(UiKit.Text(gc.Input.Hint("Pick a blueprint. Blueprints can be placed without materials; deliver materials and hold E to build. Unlock more by discovering knowledge and building infrastructure."), "muted"));
-            var tabs = Root.Put(UiKit.Div("row"));
+            var tabs = Root.Put(UiKit.Div("row", "wrap-row"));
             tabs.Add(UiKit.Btn("All", () => { _filter = null; Rebuild(); }, "btn--small"));
             foreach (BuildingCategory c in new[] { BuildingCategory.Structure, BuildingCategory.Storage, BuildingCategory.Crafting, BuildingCategory.Industry, BuildingCategory.Power, BuildingCategory.Lighting, BuildingCategory.Defense, BuildingCategory.Furniture, BuildingCategory.Farming })
             {

@@ -13,10 +13,10 @@ namespace Afterfall.Presentation.UI
             if (!OutbreakTimeline.Supports(_gc.Session.World)) return;
             column.Add(UiKit.Text("Outbreak", "subtitle"));
             Label state = column.Put(UiKit.Text("", "muted", "wrap"));
-            VisualElement begin = column.Put(UiKit.Div("row"));
+            VisualElement begin = column.Put(UiKit.Div("row", "wrap-row"));
             begin.Add(UiKit.Btn("Start: first days", () => Report(_gc.Session.Creative.StartOutbreak(OutbreakMode.FirstDays)), "btn--small"));
             begin.Add(UiKit.Btn("Start: weeks later", () => Report(_gc.Session.Creative.StartOutbreak(OutbreakMode.WeeksLater)), "btn--small"));
-            VisualElement move = column.Put(UiKit.Div("row"));
+            VisualElement move = column.Put(UiKit.Div("row", "wrap-row"));
             move.Add(UiKit.Btn("Next stage here", () => Report(_gc.Session.Creative.NextOutbreakStageHere()), "btn--small"));
             move.Add(UiKit.Text("Day", "muted"));
             var day = move.Put(new TextField { value = "1" });

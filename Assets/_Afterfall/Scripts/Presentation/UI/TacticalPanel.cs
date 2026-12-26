@@ -19,7 +19,8 @@ namespace Afterfall.Presentation.UI
     {
         private readonly UiManager _ui;
         private readonly GameController _gc;
-        private readonly VisualElement _left, _right, _selection, _labels;
+        private readonly VisualElement _left, _right, _selection, _labels, _overview, _orders;
+        private float _overviewRoom = -1f;
         private readonly Label _resources, _power, _threat, _places, _selTitle, _selStatus, _selDetail;
         private readonly VisualElement _selActions, _recipeList;
         private EntityId _builtFor = EntityId.None;
@@ -44,6 +45,8 @@ namespace Afterfall.Presentation.UI
             _left = Root.Put(UiKit.Div("panel", "tactical-left"));
             _left.Add(UiKit.Text("Settlement", "title"));
             _pause = _left.Put(UiKit.Btn("", () => _gc.ToggleTacticalPause(), "btn--small"));
+            _overview = _left;
+            _left = _left.Put(Rest());
             _left.Add(UiKit.Text("Stockpile (backpack + your storage)", "subtitle", "wrap"));
             _resources = _left.Put(UiKit.Text("", "wrap"));
             _left.Add(UiKit.Text("Electricity", "subtitle"));
@@ -62,6 +65,8 @@ namespace Afterfall.Presentation.UI
             _selection = _right;
             _selTitle = _right.Put(UiKit.Text("Nothing selected", "title"));
             _selStatus = _right.Put(UiKit.Text("Click one of your structures to inspect it and give orders.", "wrap"));
+            _orders = _right;
+            _right = _right.Put(Rest());
             _selDetail = _right.Put(UiKit.Text("", "muted"));
             _selActions = _right.Put(UiKit.Div("row"));
             _selActions.style.flexWrap = Wrap.Wrap;
@@ -70,11 +75,17 @@ namespace Afterfall.Presentation.UI
             _right.Add(_colony.Root);
         }
 
+        /// <summary>What stands under the head of a panel: it scrolls when there is more of it than screen.</summary>
+        private static ScrollView Rest() => new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+
         public void Refresh()
         {
             bool on = _gc.CameraRig.TacticalActive && !_ui.AnyWindowOpen;
             UiKit.Show(Root, on);
             if (!on) return;
+            // Down to the vitals, not over them.
+            float room = _ui.Vitals.yMin - _overview.worldBound.yMin - 8f;
+            if (room > 120f && Mathf.Abs(room - _overviewRoom) > 0.5f) _overview.style.maxHeight = _overviewRoom = room;
             UpdateLabels();
             UiKit.Show(_pause, _gc.MayPauseTactically);
             _pause.text = _gc.TacticalPaused ? "Let time run on" : "Stop time";
@@ -292,6 +303,14 @@ namespace Afterfall.Presentation.UI
                     return;
                 }
                 Vector2 p = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(sp.x, Screen.height - sp.y));
+                // Half a name beside a panel says nothing, and over the vitals it hides them.
+                float wide = l.text.Length * 7.4f + 10f;
+                var at = new Rect(p.x, p.y, wide, 20f);
+                if (at.Overlaps(_overview.worldBound) || at.Overlaps(_orders.worldBound) || at.Overlaps(_ui.Vitals))
+                {
+                    UiKit.Show(l, false);
+                    return;
+                }
                 l.style.left = p.x;
                 l.style.top = p.y;
             }

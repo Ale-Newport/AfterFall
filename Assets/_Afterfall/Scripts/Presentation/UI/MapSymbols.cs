@@ -151,7 +151,6 @@ namespace Afterfall.Presentation.UI
             }
         }
 
-        /// <summary>A symbol element: a glyph icon, optionally with a text label underneath.</summary>
         /// <summary>
         /// Puts a name under its symbol, or over it where another name already stands, or a line further down where both are
         /// taken. <paramref name="taken"/> collects the places in use.
@@ -174,13 +173,16 @@ namespace Afterfall.Presentation.UI
                     if (text == l.text) l.style.display = DisplayStyle.None;
                 }
                 if (l.style.display == DisplayStyle.None) return;
-                if (!free && i < 3) continue;
-                l.style.top = free ? top : size * 0.5f;
+                if (!free) continue;
+                l.style.top = top;
                 taken.Add((r, l.text));
                 return;
             }
+            // No room for one more name here: the symbol stands alone until the map is closer.
+            l.style.display = DisplayStyle.None;
         }
 
+        /// <summary>A symbol element: a glyph icon, optionally with a text label underneath.</summary>
         public static VisualElement Make(MapSymbol s, float size, bool label)
         {
             var root = new VisualElement();

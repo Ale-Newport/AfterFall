@@ -204,6 +204,10 @@ namespace Afterfall.Presentation.UI
             MapSymbols.Collect(_gc, _gc.Maps.RevealAll, _found);
             bool labels = _mpp < 2.5f;
             _taken.Clear();
+            // No name under the arrow of the survivor.
+            Vector3 me = _gc.Player.transform.position.ToWorld();
+            view.WorldToScreen(me.x, me.z, out float mx, out float my);
+            _taken.Add((new Rect(mx - 13f, my - 13f, 26f, 26f), ""));
             foreach (MapSymbol s in _found)
             {
                 view.WorldToScreen(s.X, s.Z, out float px, out float py);

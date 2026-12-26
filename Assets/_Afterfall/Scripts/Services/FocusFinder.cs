@@ -14,6 +14,9 @@ namespace Afterfall.Services
         /// <summary>Scrolled out of sight in its list.</summary>
         public bool Hidden;
 
+        /// <summary>The visible part of its list; empty for a control in none.</summary>
+        public float PortX, PortY, PortRight, PortBottom;
+
         public float Right => X + Width;
         public float Bottom => Y + Height;
         public float MiddleX => X + Width * 0.5f;
@@ -27,7 +30,18 @@ namespace Afterfall.Services
             Height = height;
             List = list;
             Hidden = hidden;
+            PortX = PortY = PortRight = PortBottom = 0f;
         }
+
+        /// <summary>The same control with the visible part of the list it is in.</summary>
+        public FocusBox In(float x, float y, float right, float bottom)
+        {
+            FocusBox b = this;
+            (b.PortX, b.PortY, b.PortRight, b.PortBottom) = (x, y, right, bottom);
+            return b;
+        }
+
+        public bool HasPort => PortRight > PortX && PortBottom > PortY;
     }
 
     /// <summary>Where the focus goes when the stick is pushed: the nearest control that way, staying in a scrolling list while it lasts.</summary>
@@ -42,10 +56,63 @@ namespace Afterfall.Services
             FocusBox from = boxes[current];
             if (from.List != 0)
             {
-                int inside = Best(boxes, current, way, true);
+                int inside = Best(boxes, current, from, way, true);
                 if (inside >= 0) return inside;
             }
-            return Best(boxes, current, way, false);
+            return Best(boxes, current, from, way, false);
+        }
+
+        /// <summary>
+        /// The controls that no way leads to from <paramref name="start"/>, however the stick is pushed (the check of the windows).
+        /// A row that is out of sight now is left from the edge of its list: standing on it scrolls it there.
+        /// </summary>
+        public static List<int> Unreached(IReadOnlyList<FocusBox> boxes, int start)
+        {
+            var reached = new bool[boxes.Count];
+            var next = new Queue<int>();
+            if (start >= 0 && start < boxes.Count)
+            {
+                reached[start] = true;
+                next.Enqueue(start);
+            }
+            while (next.Count > 0)
+            {
+                int at = next.Dequeue();
+                foreach (Way way in Ways)
+                {
+                    int to = boxes[at].List != 0 ? Best(boxes, at, boxes[at], way, true) : -1;
+                    if (to < 0) to = Best(boxes, at, InSight(boxes, at), way, false);
+                    if (to < 0 || reached[to]) continue;
+                    reached[to] = true;
+                    next.Enqueue(to);
+                }
+            }
+            var missed = new List<int>();
+            for (int i = 0; i < reached.Length; i++)
+                if (!reached[i]) missed.Add(i);
+            return missed;
+        }
+
+        private static readonly Way[] Ways = { Way.Up, Way.Down, Way.Left, Way.Right };
+
+        private static FocusBox InSight(IReadOnlyList<FocusBox> boxes, int at)
+        {
+            FocusBox b = boxes[at];
+            if (b.HasPort)
+            {
+                b.Y = Math.Max(b.PortY, Math.Min(b.PortBottom - b.Height, b.Y));
+                return b;
+            }
+            if (!b.Hidden) return b;
+            float top = float.MaxValue, bottom = float.MinValue;
+            for (int i = 0; i < boxes.Count; i++)
+            {
+                if (boxes[i].Hidden || boxes[i].List != b.List) continue;
+                top = Math.Min(top, boxes[i].Y);
+                bottom = Math.Max(bottom, boxes[i].Bottom);
+            }
+            if (bottom > top) b.Y = Math.Max(top, Math.Min(bottom - b.Height, b.Y));
+            return b;
         }
 
         /// <summary>The visible control nearest to a point, for when the one in focus has gone; -1 without any.</summary>
@@ -67,9 +134,8 @@ namespace Afterfall.Services
             return best;
         }
 
-        private static int Best(IReadOnlyList<FocusBox> boxes, int current, Way way, bool sameList)
+        private static int Best(IReadOnlyList<FocusBox> boxes, int current, FocusBox from, Way way, bool sameList)
         {
-            FocusBox from = boxes[current];
             bool vertical = way == Way.Up || way == Way.Down;
             int best = -1;
             float bestScore = float.MaxValue;
@@ -84,6 +150,8 @@ namespace Afterfall.Services
                     ahead = Gap(from.Y, from.Bottom, to.Y, to.Bottom);
                     aside = Gap(from.X, from.Right, to.X, to.Right);
                     offset = Math.Abs(to.MiddleX - from.MiddleX);
+                    // A list is entered as a whole: buttons at the far end of its rows are as near as the list is.
+                    if (!sameList && to.List != 0 && to.HasPort) aside = Gap(from.X, from.Right, to.PortX, to.PortRight) + Math.Min(aside, 1f) * 0.5f;
                 }
                 else
                 {

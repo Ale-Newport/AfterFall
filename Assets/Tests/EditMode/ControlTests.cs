@@ -223,6 +223,36 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void EveryControl_IsReached_OrNamed()
+        {
+            List<FocusBox> w = Window();
+            CollectionAssert.IsEmpty(FocusFinder.Unreached(w, 0));
+            Assert.AreEqual(w.Count, FocusFinder.Unreached(w, -1).Count, "Nothing is reached from nowhere.");
+
+            // A foot button is reached from the last row, which stands at the edge of its list by then.
+            var list = new List<FocusBox>();
+            for (int i = 0; i < 20; i++) list.Add(new FocusBox(0, i * 40, 300, 36, 1, i >= 5));
+            list.Add(new FocusBox(0, 220, 300, 30));
+            CollectionAssert.IsEmpty(FocusFinder.Unreached(list, 0));
+
+            // Exactly behind another one: every way passes it by.
+            CollectionAssert.AreEqual(new[] { 1 }, FocusFinder.Unreached(new List<FocusBox> { new FocusBox(0, 0, 50, 50), new FocusBox(0, 0, 50, 50), new FocusBox(100, 0, 50, 50) }, 0));
+        }
+
+        [Test]
+        public void AList_IsEnteredAsAWhole_ThoughItsButtonsStandFarToTheRight()
+        {
+            // A row of choices at the left, a list with a button at the right end of each row, and buttons under it at the left.
+            var w = new List<FocusBox> { new FocusBox(0, 0, 100, 26) };
+            for (int i = 0; i < 3; i++) w.Add(new FocusBox(1500, 60 + i * 80, 160, 26, 1).In(0, 40, 1700, 700));
+            w.Add(new FocusBox(0, 720, 120, 26));
+            Assert.AreEqual(1, FocusFinder.Next(w, 0, FocusFinder.Way.Down));
+            Assert.AreEqual(3, FocusFinder.Next(w, 4, FocusFinder.Way.Up), "From below its last row comes first.");
+            Assert.AreEqual(4, FocusFinder.Next(w, 3, FocusFinder.Way.Down));
+            CollectionAssert.IsEmpty(FocusFinder.Unreached(w, 0));
+        }
+
+        [Test]
         public void WhenTheFocusedControlGoes_TheNearestTakesOver()
         {
             List<FocusBox> w = Window();

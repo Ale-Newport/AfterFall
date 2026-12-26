@@ -45,42 +45,35 @@ namespace Afterfall.Presentation.UI
         private NearbyPlace _picked;
         private float _nextScan;
 
-        public NearbyWindow(UiManager ui, GameController gc) : base(ui, gc, "Within reach")
+        public NearbyWindow(UiManager ui, GameController gc) : base(ui, gc, "Within reach", "window--three")
         {
-            Root.Add(UiKit.Text("Click a stack to move it to the other side (shift-click moves half).", "muted"));
-            var body = Root.Put(UiKit.Div("row"));
-            body.style.alignItems = Align.FlexStart;
+            var body = Root.Put(UiKit.Div("window-body"));
             var list = body.Put(new ScrollView(ScrollViewMode.Vertical));
             list.AddToClassList("nearby-list");
             list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-            list.style.maxHeight = 640;
             _list = list;
 
-            var middle = body.Put(UiKit.Div("col"));
-            middle.style.width = 580;
-            var head = middle.Put(UiKit.Div("row"));
-            _title = head.Put(UiKit.Text("", "subtitle"));
-            _takeAll = head.Put(UiKit.Btn("Take all", TakeAll, "btn--small", "btn--primary"));
-            _look = head.Put(UiKit.Btn("Look through it", () => Pick(_picked), "btn--small"));
-            _sort = head.Put(UiKit.Btn("", () =>
+            SlotPane middle = Pane(body, "", 0, 0, null);
+            _title = (Label)middle.Head[0];
+            _hint = middle.Facts;
+            _look = middle.Head.Put(UiKit.Btn("Look through it", () => Pick(_picked), "btn--small", "btn--primary"));
+            _sort = middle.Head.Put(UiKit.Btn("", () =>
             {
                 _sorted = (Order)(((int)_sorted + 1) % 3);
                 Show();
             }, "btn--small"));
+            _takeAll = middle.Head.Put(UiKit.Btn("Take all", TakeAll, "btn--small", "btn--primary"));
             _order = Compare;
-            _hint = middle.Put(UiKit.Text("", "muted"));
-            _grid = middle.Put(UiKit.Div("grid"));
-            _compare = middle.Put(UiKit.Text("", "muted"));
+            _grid = middle.Root.Q(null, "grid");
 
-            var right = body.Put(UiKit.Div("col"));
-            right.style.marginLeft = 18;
-            right.style.width = 580;
-            right.Add(UiKit.Text("Carried", "subtitle"));
-            _bag = Grid(right, PlayerState.BackpackSlots, PlayerState.HotbarSize, (s, e) => PutAway(s.Index, e.shiftKey));
-            _hands = new LootPane(gc, Root, () =>
+            SlotPane right = Pane(body, "Your backpack", PlayerState.BackpackSlots, PlayerState.HotbarSize, (s, e) => PutAway(s.Index, e.shiftKey));
+            _bag = right.Slots;
+            _hands = new LootPane(gc, HeadRoom, right.Facts, () =>
             {
                 if (_picked != null) Gc.ReachInto(_picked);
             });
+            _compare = Root.Put(UiKit.Text("", "muted", "window-line"));
+            AddNote(LootPane.Hint);
 
             // The same key closes it; the gameplay keys are off while a window is open, so it listens by itself.
             _key = gc.Input.Search.Clone();
@@ -312,12 +305,11 @@ namespace Afterfall.Presentation.UI
             Lay();
             int count = _behind.Count;
             _title.text = _picked?.Name ?? (_entries.Count == 0 ? "Nothing within reach" : "Pick a place");
-            _hint.text = _entries.Count == 0 ? "Stand next to a cupboard, a crate, an open trunk or something on the ground."
-                : _picked != null && _picked.IsGround ? "Click something in your backpack to put it down here."
-                : unknown && !Gc.Session.Looting.Busy ? "You have not looked through it yet." : "";
+            _hint.text = _entries.Count == 0 ? "Stand next to a cupboard, a crate or an open trunk."
+                : _picked != null && _picked.IsGround ? "Put things down here." : "";
             UiKit.Show(_takeAll, _picked != null && !unknown);
             UiKit.Show(_sort, _picked != null && !unknown);
-            _sort.text = _sorted == Order.AsItLies ? "Sort: as it lies" : _sorted == Order.ByKind ? "Sort: by kind" : "Sort: heaviest first";
+            _sort.text = _sorted == Order.AsItLies ? "Sort: as it lies" : _sorted == Order.ByKind ? "Sort: by kind" : "Sort: by weight";
             UiKit.Show(_look, unknown && !Gc.Session.Looting.Busy);
             while (_slots.Count < count)
             {

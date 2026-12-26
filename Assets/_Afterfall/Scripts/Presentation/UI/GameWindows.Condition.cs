@@ -28,7 +28,7 @@ namespace Afterfall.Presentation.UI
                 UiKit.Show(label, false);
                 _feelings[i] = label;
             }
-            var actions = column.Put(UiKit.Div("row"));
+            var actions = column.Put(UiKit.Div("row", "wrap-row"));
             _sleepHere = actions.Put(UiKit.Btn("", () => Gc.OpenSleep(Gc.Session.SpotHere()), "btn--small"));
             _relieve = actions.Put(UiKit.Btn("Relieve yourself", () => Report(Gc.Session.RelieveOutdoors()), "btn--small"));
         }

@@ -54,6 +54,7 @@ namespace Afterfall.Presentation.UI
                 Reselect();
             });
             _onlyCraftable = filterRow.Put(new Toggle("Can make now") { value = false });
+            _onlyCraftable.AddToClassList("toggle--beside");
             _onlyCraftable.RegisterValueChangedCallback(_ => Reselect());
 
             var tabs = right.Put(UiKit.Div("row", "wrap-row"));

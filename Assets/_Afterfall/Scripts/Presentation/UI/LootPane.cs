@@ -30,15 +30,19 @@ namespace Afterfall.Presentation.UI
         private string _label = "", _labelFor;
         private int _labelLeft = -1;
 
+        /// <summary>What a click does in all of these windows.</summary>
+        public const string Hint = "Click a stack to move it to the other side; shift-click moves half of it.";
+
+        /// <param name="weight">Says what the survivor carries.</param>
         /// <param name="reach">Runs when a hand goes into the container for something.</param>
-        public LootPane(GameController gc, VisualElement parent, Action reach)
+        public LootPane(GameController gc, VisualElement parent, Label weight, Action reach)
         {
             _gc = gc;
             _reach = reach;
-            _bar = parent.Put(new Bar(new Color(0.78f, 0.62f, 0.3f), 22f));
-            _bar.style.marginTop = 8;
+            _bar = parent.Put(new Bar(new Color(0.78f, 0.62f, 0.3f)));
+            _bar.AddToClassList("loot-bar");
             _bar.style.visibility = Visibility.Hidden;
-            _weight = parent.Put(UiKit.Text("", "muted"));
+            _weight = weight;
             _bar.schedule.Execute(Draw).Every(40);
             _moved = gc.Session.Events.Subscribe<ItemTransferred>(e =>
             {
@@ -112,11 +116,24 @@ namespace Afterfall.Presentation.UI
             for (int i = 0; i < slots.Length; i++) Mark(slots[i], inventory, i);
         }
 
-        public void Refresh()
+        public void Refresh() => Weigh(_gc, _weight);
+
+        /// <summary>What the survivor carries and may carry, in the colour of a warning once it slows them down.</summary>
+        public static void Weigh(GameController gc, Label label)
         {
-            float carried = _gc.Session.CarriedWeight;
-            _weight.text = $"Carrying {carried:0.0} / {_gc.Session.CarryMax:0} kg{(carried > _gc.Session.CarryComfort ? ": too heavy to move at full speed" : $" (comfortable up to {_gc.Session.CarryComfort:0} kg)")}";
-            UiKit.SetTone(_weight, carried > _gc.Session.CarryComfort ? "warn" : null);
+            float carried = gc.Session.CarriedWeight;
+            bool heavy = carried > gc.Session.CarryComfort;
+            label.text = $"{carried:0.0} of {gc.Session.CarryMax:0} kg, slow from {gc.Session.CarryComfort:0} kg";
+            UiKit.SetTone(label, heavy ? "warn" : null);
+        }
+
+        /// <summary>"5 of 20 slots · 12.3 kg", or that there is nothing in it.</summary>
+        public static string Filled(Inventory inv)
+        {
+            int stacks = 0;
+            for (int i = 0; i < inv.SlotCount; i++)
+                if (!inv.GetSlot(i).IsEmpty) stacks++;
+            return stacks == 0 ? "Empty" : $"{stacks} of {inv.SlotCount} slots · {inv.TotalWeight:0.0} kg";
         }
 
         private void Draw()
