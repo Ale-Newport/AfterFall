@@ -116,6 +116,7 @@ namespace Afterfall.Presentation
             Body b = _bodies[key];
             _bodies.Remove(key);
             b.Object.SetActive(false);
+            b.Tile = null;
             _spare.Push(b);
         }
 
@@ -297,6 +298,23 @@ namespace Afterfall.Presentation
                         if (!_cleared.TryGetValue(s.Id, out List<(Tile, int)> under)) _cleared[s.Id] = under = new List<(Tile, int)>();
                         under.Add((tile, i));
                     }
+        }
+
+        /// <summary>
+        /// A tile that is dropped is let go for good, also when buildings stand in it. If it grows again, they clear what is
+        /// under them once more (<see cref="Arrived"/>).
+        /// </summary>
+        private void Forget(Tile tile)
+        {
+            _torn.Clear();
+            foreach (KeyValuePair<EntityId, List<(Tile Tile, int Index)>> kv in _cleared)
+            {
+                List<(Tile Tile, int Index)> under = kv.Value;
+                for (int i = under.Count - 1; i >= 0; i--)
+                    if (under[i].Tile == tile) under.RemoveAt(i);
+                if (under.Count == 0) _torn.Add(kv.Key);
+            }
+            foreach (EntityId id in _torn) _cleared.Remove(id);
         }
 
         /// <summary>What stood where a building was taken down comes back, as it does when the game is loaded; unless it was cut meanwhile.</summary>

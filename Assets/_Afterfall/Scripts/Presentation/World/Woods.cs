@@ -465,8 +465,10 @@ namespace Afterfall.Presentation
             VisibleCells = visible;
             foreach (long key in _drop)
             {
-                if (_tiles[key].Root != null) Destroy(_tiles[key].Root);
+                Tile tile = _tiles[key];
+                if (tile.Root != null) Destroy(tile.Root);
                 _tiles.Remove(key);
+                Forget(tile);
             }
         }
 
