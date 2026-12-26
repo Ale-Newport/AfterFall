@@ -11,8 +11,5 @@ namespace Afterfall.Presentation.Art
 
         /// <summary>Corroded sheet steel without pitting (wrecks, scrap); tint grey-brown.</summary>
         public static readonly Surface Corrosion = new Surface("corrosion", 1.6f, TextureSynth.Corrosion, 0.25f, 0.3f, 0.9f, 0.7f);
-
-        /// <summary>Dark iron-bearing rock with rusty stains and glinting grains; tint dark grey-brown.</summary>
-        public static readonly Surface IronOre = new Surface("iron_ore", 2.2f, TextureSynth.IronOre, 0.3f, 0.15f, 1.2f, 0.9f);
     }
 }

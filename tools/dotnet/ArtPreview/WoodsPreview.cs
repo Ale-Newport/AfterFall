@@ -108,8 +108,18 @@ internal static class WoodsPreview
         return new[] { (TerrainSurfaces.ForestFloor, (1f - grass) * (1f - soil)), (TerrainSurfaces.Meadow, grass * (1f - soil)), (TerrainSurfaces.Dirt, soil) };
     });
 
+    private static GroundPicture StonyGround() => new GroundPicture(new[] { TerrainSurfaces.DryGrass, TerrainSurfaces.Rock, TerrainSurfaces.Gravel }, (x, z) =>
+    {
+        float n2 = TextureSynth.Fbm(x / 64f + 0.2f, z / 64f, 4, 3, 72), n3 = TextureSynth.Fbm(x / 26f, z / 26f, 4, 3, 73);
+        float rock = TextureSynth.SmoothStep(-0.12f, 0.12f, n2 + n3 * 0.5f + 0.08f), scree = TextureSynth.SmoothStep(0.05f, 0.35f, n3 - n2) * (1f - rock);
+        return new[] { (TerrainSurfaces.DryGrass, (1f - rock) * (1f - scree)), (TerrainSurfaces.Rock, rock), (TerrainSurfaces.Gravel, scree) };
+    });
+
     private static void Floor(string outDir, byte[][] leaves, BarkSheet bark)
     {
+        var stony = new WoodsPicture(1600, 900, leaves, bark) { Ground = StonyGround() };
+        for (int v = 0; v < TreeForge.ShrubVariants; v++) stony.Add(TreeForge.Grow(ShrubKind.Stones, v, 0), new Vector3(-3f + 3.1f * v, 0f, 3f + v), v * 70f, 1f);
+        Png.Write(Path.Combine(outDir, "stony.png"), 1600, 900, stony.Render(new Vector3(0f, 2.6f, -5f), new Vector3(0f, 0.2f, 2.5f), 58f));
         var picture = new WoodsPicture(1600, 900, leaves, bark) { Ground = ForestGround() };
         picture.Add(TreeForge.Grow(TreeKind.Pine, 0, 0), new Vector3(-2.2f, 0f, 4.5f), 0f, 1f);
         picture.Add(TreeForge.Grow(TreeKind.Birch, 0, 0), new Vector3(3f, 0f, 7f), 0f, 1f);
@@ -139,11 +149,17 @@ internal static class WoodsPreview
                 for (int k = 0; k < 5; k++) picture.Add(TreeForge.CutStump((TreeKind)k, 0), new Vector3(-3f + k * 1.1f, 0f, -5.4f), k, 1f);
             Png.Write(Path.Combine(outDir, $"shrubs_{level}.png"), 1600, 900, picture.Render(new Vector3(0f, 3.2f, -9f), new Vector3(0f, 0.6f, 3f), 55f));
             var patches = new WoodsPicture(1600, 900, leaves, bark) { Ground = ForestGround() };
-            for (int k = (int)ShrubKind.Ferns; k < TreeForge.ShrubKinds; k++)
+            for (int k = (int)ShrubKind.Ferns; k <= (int)ShrubKind.Stones; k++)
                 for (int v = 0; v < TreeForge.ShrubVariants; v++) patches.Add(TreeForge.Grow((ShrubKind)k, v, level), new Vector3((k - 12.5f) * 2.7f, 0f, v * 2.7f), v, 1f);
             patches.Add(TreeForge.Grow(ShrubKind.Stump, 0, level), new Vector3(-1.2f, 0f, -1.9f), 0f, 1f);
             patches.Add(TreeForge.Grow(ShrubKind.Stump, 1, level), new Vector3(0f, 0f, -1.8f), 0f, 1f);
             patches.Add(TreeForge.Grow(ShrubKind.Boulder, 0, level), new Vector3(2.2f, 0f, -1.6f), 0f, 1f);
+            var stones = new WoodsPicture(1600, 900, leaves, bark) { Ground = ForestGround() };
+            for (int k = (int)ShrubKind.Rock; k < TreeForge.ShrubKinds; k++)
+                for (int v = 0; v < TreeForge.ShrubVariants; v++) stones.Add(TreeForge.Grow((ShrubKind)k, v, level), new Vector3((k - 16.5f) * 2.3f, 0f, v * 2.6f), v, 1f);
+            stones.Add(TreeForge.Grow(ShrubKind.Heath, 0, level), new Vector3(-1.2f, 0f, -2.6f), 0f, 1f);
+            stones.Add(TreeForge.Grow(ShrubKind.Heath, 2, level), new Vector3(1.6f, 0f, -2.7f), 2f, 1f);
+            Png.Write(Path.Combine(outDir, $"stones_{level}.png"), 1600, 900, stones.Render(new Vector3(0f, 1.7f, -5.2f), new Vector3(0f, 0.2f, 0f), 60f));
             Png.Write(Path.Combine(outDir, $"low_{level}.png"), 1600, 900, patches.Render(new Vector3(0f, 1.7f, -4.6f), new Vector3(0f, 0.2f, 0.4f), 62f));
             // A picker's view of the bushes with and without their berries.
             var bushes = new WoodsPicture(1600, 900, leaves, bark);

@@ -5,12 +5,12 @@ using System.Numerics;
 namespace Afterfall.Presentation.Art
 {
     /// <summary>What grows and lies under and between the trees.</summary>
-    public enum ShrubKind { YoungSpruce, YoungBirch, Hazel, Bramble, Berries, BerriesPicked, Log, LogSplit, Stump, Boulder, BoulderBroken, Ferns, Heath, Grasses, Stones }
+    public enum ShrubKind { YoungSpruce, YoungBirch, Hazel, Bramble, Berries, BerriesPicked, Log, LogSplit, Stump, Boulder, BoulderBroken, Ferns, Heath, Grasses, Stones, Rock, RockMined, Ore, OreMined }
 
     // Saplings, bushes and old wood on the ground, in two levels of detail.
     public static partial class TreeForge
     {
-        public const int ShrubLevels = 2, ShrubVariants = 3, ShrubKinds = 15;
+        public const int ShrubLevels = 2, ShrubVariants = 3, ShrubKinds = 19;
 
         public static TreeModel Grow(ShrubKind kind, int variant, int level)
         {
@@ -36,6 +36,10 @@ namespace Afterfall.Presentation.Art
                 case ShrubKind.Heath: Heath(t, seed, variant, level); break;
                 case ShrubKind.Grasses: Grasses(t, seed, variant, level); break;
                 case ShrubKind.Stones: Stones(t, seed, variant, level); break;
+                case ShrubKind.Rock:
+                case ShrubKind.RockMined: Rock(t, 9400 + variant * 53, variant, level, kind == ShrubKind.RockMined); break;
+                case ShrubKind.Ore:
+                case ShrubKind.OreMined: Ore(t, 9700 + variant * 53, variant, level, kind == ShrubKind.OreMined); break;
                 default: Boulder(t, 9100 + variant * 53, variant, level, kind == ShrubKind.BoulderBroken); break;
             }
             t.Measure();

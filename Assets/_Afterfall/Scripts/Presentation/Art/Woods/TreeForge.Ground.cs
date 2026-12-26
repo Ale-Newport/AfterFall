@@ -6,10 +6,23 @@ namespace Afterfall.Presentation.Art
     // Boulders with moss on their backs, and what is left standing of a felled tree.
     public static partial class TreeForge
     {
-        // A block of stone worn round at its corners: a ball cut by a dozen planes.
-        private static void Boulder(TreeModel t, int seed, int v, int level, bool broken)
+        private static void Boulder(TreeModel t, int seed, int v, int level, bool broken) =>
+            Stone(t, seed, Vector3.Zero, v == 0 ? new Vector3(0.95f, 0.72f, 0.8f) : v == 1 ? new Vector3(1.25f, 0.55f, 0.95f) : new Vector3(0.7f, 0.86f, 0.74f), level, broken, 22f, broken ? 0f : 1f, 0f);
+
+        // A block of stone in the open, sharper than a boulder and with little on it.
+        private static void Rock(TreeModel t, int seed, int v, int level, bool mined) =>
+            Stone(t, seed, Vector3.Zero, v == 0 ? new Vector3(0.62f, 0.52f, 0.56f) : v == 1 ? new Vector3(0.7f, 0.42f, 0.6f) : new Vector3(0.52f, 0.58f, 0.5f), level, mined, 42f, mined ? 0f : 0.3f, 0f);
+
+        // Two blocks with iron in them, rusty where the veins come out.
+        private static void Ore(TreeModel t, int seed, int v, int level, bool mined)
         {
-            var size = v == 0 ? new Vector3(0.95f, 0.72f, 0.8f) : v == 1 ? new Vector3(1.25f, 0.55f, 0.95f) : new Vector3(0.7f, 0.86f, 0.74f);
+            Stone(t, seed, new Vector3(-0.12f, 0f, 0.06f), v == 0 ? new Vector3(0.88f, 0.8f, 0.78f) : v == 1 ? new Vector3(0.96f, 0.66f, 0.8f) : new Vector3(0.78f, 0.88f, 0.76f), level, mined, 42f, 0f, 1f);
+            Stone(t, seed + 7, new Vector3(0.62f, 0f, -0.36f), new Vector3(0.46f, 0.42f, 0.44f), level, mined, 42f, 0f, 1f);
+        }
+
+        // A ball cut by a dozen planes; the higher <c>sharp</c>, the less its corners are worn.
+        private static void Stone(TreeModel t, int seed, Vector3 at, Vector3 size, int level, bool broken, float sharp, float mossy, float iron)
+        {
             const int cuts = 13;
             var planes = new Vector4[cuts];
             for (int i = 0; i < cuts; i++)
@@ -23,24 +36,32 @@ namespace Afterfall.Presentation.Art
                 var d = new Vector3(MathF.Cos(a) * MathF.Cos(e), MathF.Sin(e), MathF.Sin(a) * MathF.Cos(e));
                 // The smallest of the planes, with the corners rounded off.
                 float near = 0f;
-                foreach (Vector4 p in planes) near += MathF.Pow(MathF.Max(0f, (d.X * p.X + d.Y * p.Y + d.Z * p.Z) / p.W), 22f);
-                float r = MathF.Pow(near, -1f / 22f);
+                foreach (Vector4 p in planes) near += MathF.Pow(MathF.Max(0f, (d.X * p.X + d.Y * p.Y + d.Z * p.Z) / p.W), sharp);
+                float r = MathF.Pow(near, -1f / sharp);
                 r *= 1f + 0.12f * TextureSynth.Fbm(d.X * 0.25f + 0.5f + d.Y * 0.11f, d.Z * 0.25f + 0.5f, 10, 4, seed);
                 Vector3 q = d * r * size;
                 q.Y += size.Y * 0.5f;
-                if (broken) q.Y = MathF.Min(q.Y, size.Y * 0.42f + 0.12f * TextureSynth.Fbm(q.X * 0.4f + 0.5f, q.Z * 0.4f + 0.5f, 6, 2, seed + 5));
-                return q;
+                if (broken) q.Y = MathF.Min(q.Y, size.Y * (iron > 0f ? 0.62f : 0.42f) + 0.12f * TextureSynth.Fbm(q.X * 0.4f + 0.5f, q.Z * 0.4f + 0.5f, 6, 2, seed + 5));
+                return q + at;
             }
-            int around = level == 0 ? 40 : 14, up = level == 0 ? 22 : 8, first = t.Bark.Points.Count;
+            int around = level == 0 ? iron > 0f ? 52 : 40 : 14, up = level == 0 ? iron > 0f ? 28 : 22 : 8, first = t.Bark.Points.Count;
             for (int j = 0; j <= up; j++)
                 for (int i = 0; i <= around; i++)
                 {
                     float turn = i / (float)around, rise = Mix(0.12f, 1f, j / (float)up);
                     Vector3 p = At(turn, rise), n = Unit(Vector3.Cross(At(turn, MathF.Min(0.995f, rise + 0.02f)) - At(turn, rise - 0.02f), At(turn + 0.012f, MathF.Min(0.98f, rise)) - At(turn - 0.012f, MathF.Min(0.98f, rise))), Up);
                     if (j == up) n = Unit(new Vector3(0f, 1f, 0f), Up);
-                    float moss = broken ? 0f : Smooth(0.12f, 1.05f, n.Y * 0.85f + 0.12f + 1.25f * TextureSynth.Fbm(p.X * 0.22f + 0.5f, p.Z * 0.22f + p.Y * 0.1f, 9, 4, seed + 9) + 0.3f * (Roll(seed, i * 37 + j, 68) - 0.5f)), tone = Roll(seed, 0, 63, 0.88f, 1.1f);
+                    float moss = mossy <= 0f ? 0f : mossy * Smooth(0.12f, 1.05f, n.Y * 0.85f + 0.12f + 1.25f * TextureSynth.Fbm(p.X * 0.22f + 0.5f, p.Z * 0.22f + p.Y * 0.1f, 9, 4, seed + 9) + 0.3f * (Roll(seed, i * 37 + j, 68) - 0.5f)), tone = Roll(seed, 0, 63, 0.88f, 1.1f);
+                    var colour = new Vector3(tone * Mix(1f, 0.44f, moss), tone * Mix(1f, 0.53f, moss), tone * Mix(1f, 0.2f, moss));
+                    if (iron > 0f)
+                    {
+                        // The veins run through the block on a slant; water has carried their rust down its sides.
+                        float vein = MathF.Abs(TextureSynth.Fbm(p.X * 0.2f + p.Y * 0.16f + 0.5f, p.Z * 0.2f + 0.5f, 6, 4, seed + 21)), run = TextureSynth.Fbm(p.X * 0.35f + 0.5f, p.Z * 0.35f + 0.5f, 8, 3, seed + 22);
+                        colour = Vector3.Lerp(colour, new Vector3(0.78f, 0.36f, 0.16f) * tone, Smooth(-0.12f, 0.35f, run) * 0.75f);
+                        colour = Vector3.Lerp(colour, new Vector3(0.36f, 0.25f, 0.22f) * tone, Smooth(0.07f, 0.02f, vein) * 0.85f);
+                    }
                     // The sheet lies on it from four sides, so its grain runs level all around.
-                    t.Bark.Add(p, n, new Vector4(tone * Mix(1f, 0.44f, moss), tone * Mix(1f, 0.53f, moss), tone * Mix(1f, 0.2f, moss), Mix(0.4f, 1f, Smooth(-0.1f, size.Y * 0.5f, p.Y))), new Vector3(turn * 4f, p.Y * 1.2f + MathF.Max(0f, n.Y) * 0.6f * (1f - rise), StoneBark), Vector2.Zero);
+                    t.Bark.Add(p, n, new Vector4(colour, Mix(0.4f, 1f, Smooth(-0.1f, size.Y * 0.5f, p.Y))), new Vector3(turn * 4f, p.Y * 1.2f + MathF.Max(0f, n.Y) * 0.6f * (1f - rise), StoneBark), Vector2.Zero);
                 }
             for (int j = 0; j < up; j++)
                 for (int i = 0; i < around; i++)
@@ -55,7 +76,7 @@ namespace Afterfall.Presentation.Art
             for (int i = 0; i < shed; i++)
             {
                 float a = i * 2.39996f + Roll(seed, i, 69), r = Roll(seed, i, 70, 0.05f, 0.17f) * (broken ? 1.35f : level == 0 ? 1f : 1.3f);
-                Pebble(t.Bark, new Vector3(MathF.Cos(a) * size.X, 0f, MathF.Sin(a) * size.Z) * Roll(seed, i, 71, 0.92f, 1.3f), r, seed + 300 + i * 3, level, broken ? 0f : 0.5f);
+                Pebble(t.Bark, at + new Vector3(MathF.Cos(a) * size.X, 0f, MathF.Sin(a) * size.Z) * Roll(seed, i, 71, 0.92f, 1.3f), r, seed + 300 + i * 3, level, mossy * 0.5f);
             }
         }
 

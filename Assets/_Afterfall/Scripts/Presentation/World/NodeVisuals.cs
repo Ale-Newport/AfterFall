@@ -40,15 +40,13 @@ namespace Afterfall.Presentation
                     if (!depleted) Lying(root, Art.ShrubKind.Stump, Art.ShrubKind.Stump, state, drawn);
                     break;
                 case "rock":
-                    Shapes.Mesh(root, "Rock", MeshFactory.NatureBoulder(v, depleted), MaterialLibrary.Surface(Art.Surface.Rock, new Color(0.55f, 0.54f, 0.51f)), Vector3.zero);
+                    WoodsKit.Place(root, "Rock", Woods.ModelAt(depleted ? Art.ShrubKind.RockMined : Art.ShrubKind.Rock, state.Position));
                     // A mined-out rock keeps its footprint but only its broken stub stands.
                     if (depleted) Collider(root, new Vector3(0, 0.22f, 0), new Vector3(1.2f, 0.5f, 1.1f), false);
                     else Collider(root, new Vector3(0, 0.35f, 0), new Vector3(1.2f, 0.8f, 1.1f), false);
                     break;
                 case "ore":
-                    Mesh[] ore = MeshFactory.NatureOre(v, depleted);
-                    Shapes.Mesh(root, "Rock", ore[0], MaterialLibrary.Surface(Art.NatureSurfaces.IronOre, new Color(0.48f, 0.46f, 0.45f), 0.16f, 0f), Vector3.zero);
-                    if (ore[1] != null) Shapes.Mesh(root, "Vein", ore[1], MaterialLibrary.Surface(Art.NatureSurfaces.IronOre, new Color(0.56f, 0.36f, 0.24f), 0.35f, 0.35f), Vector3.zero);
+                    WoodsKit.Place(root, "Rock", Woods.ModelAt(depleted ? Art.ShrubKind.OreMined : Art.ShrubKind.Ore, state.Position));
                     if (depleted) Collider(root, new Vector3(0, 0.36f, 0), new Vector3(1.8f, 0.72f, 1.6f), false);
                     else Collider(root, new Vector3(0, 0.6f, 0), new Vector3(1.8f, 1.2f, 1.6f), false);
                     break;

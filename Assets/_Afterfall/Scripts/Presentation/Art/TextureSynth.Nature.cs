@@ -101,31 +101,5 @@ namespace Afterfall.Presentation.Art
             });
             return c.Finish(1f, 2f, 2);
         }
-
-        /// <summary>
-        /// Iron ore: dark, dense rock with rust-orange limonite stains, ochre veins and a scatter of
-        /// glinting metallic grains. The hue lives in the map; tint it a dark grey-brown.
-        /// </summary>
-        public static SurfaceMaps IronOre(int n)
-        {
-            var c = new Canvas(n);
-            c.Each((i, u, v) =>
-            {
-                float big = Fbm(u, v, 3, 4, 321);
-                float veinN = Ridged(u + Fbm(u, v, 2, 3, 322) * 0.15f, v, 3, 3, 3, 323);
-                float vein = SmoothStep(0.72f, 0.9f, veinN);
-                float stain = SmoothStep(0.0f, 0.4f, Fbm(u, v, 4, 4, 324)) * 0.8f + vein * 0.5f;
-                stain = Clamp01(stain);
-                Voronoi(u, v, 40, 325, out float g1, out _, out int gid);
-                float grain = Hash01(gid, 326) < 0.1f ? 1f - SmoothStep(0.05f, 0.25f, g1) : 0f;
-                float crack = SmoothStep(0.88f, 0.97f, Ridged(u, v, 5, 5, 2, 327));
-                float lum = (0.8f + big * 0.16f) * (1f - crack * 0.4f) * (1f + grain * 0.25f) * (1f + stain * 0.1f);
-                c.Tint(i, lum * (1f + stain * 0.75f), lum * (1f - stain * 0.02f), lum * (1f - stain * 0.42f + grain * 0.1f));
-                c.H[i] = 0.5f + big * 0.4f - crack * 0.4f + vein * 0.08f + grain * 0.05f;
-                c.Crevice[i] = 1f - crack * 0.5f;
-                c.Smooth[i] = 0.45f + grain * 0.55f - stain * 0.2f;
-            });
-            return c.Finish(1.3f, 2.5f, 3);
-        }
     }
 }
