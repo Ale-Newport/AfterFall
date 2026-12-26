@@ -325,6 +325,7 @@ namespace Afterfall.Domain.AI
             if (GoesUpTo(target, z, a, dt)) return true;
             if (!z.BreachTarget.IsValid) return false;
 
+            KeepArmsOut(target, z);
             z.AttackCooldown = Math.Max(0f, z.AttackCooldown - dt);
             var d = new ZombieDecision { FaceTarget = true, FacePosition = target.Position };
             if (z.AttackCooldown <= 0f)

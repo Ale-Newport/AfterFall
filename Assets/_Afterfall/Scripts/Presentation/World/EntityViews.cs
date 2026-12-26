@@ -328,13 +328,36 @@ namespace Afterfall.Presentation
                 return;
             }
             bool broken = DoorRules.IsBroken(s, Def);
-            float target = broken ? -72f : s.DoorOpen ? -95f : 0f;
+            if (!broken) _givesWay = 0f;
+            else if (_givesWay == 0f) _givesWay = GivesWay();
+            float target = broken ? _givesWay : s.DoorOpen ? -95f : 0f;
             HearDoor(broken, s.DoorOpen);
             _leafAngle = Mathf.MoveTowards(_leafAngle, target, 220f * dt);
             _leaf.localRotation = Quaternion.Euler(0f, _leafAngle, broken ? 7f : 0f);
             bool blocking = !broken && !s.DoorOpen;
             if (_leafCollider != null) _leafCollider.enabled = !broken;
             if (_leafObstacle != null && _leafObstacle.enabled != blocking) _leafObstacle.enabled = blocking;
+        }
+
+        private float _givesWay;
+
+        /// <summary>Which way a door hangs that has been broken: away from the infected before it, else the way it opens (degrees).</summary>
+        private float GivesWay()
+        {
+            const float hangs = 72f;
+            // It stood open already.
+            if (Game == null || _leafAngle < -30f) return -hangs;
+            float nearest = 2.2f, side = -1f;
+            foreach (Afterfall.Domain.AI.ZombieState z in Game.Session.World.Zombies.Values)
+            {
+                if (z.IsDead) continue;
+                Vector3 at = transform.InverseTransformPoint(z.Position.ToUnity());
+                float d = at.magnitude;
+                if (d >= nearest) continue;
+                nearest = d;
+                side = at.z > 0f ? 1f : -1f;
+            }
+            return side * hangs;
         }
 
         /// <summary>Whether the door's NavMesh obstacle is carving (closed and intact).</summary>

@@ -83,6 +83,30 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void RightUpAgainstADoor_ItStepsBackToStrike_SoItsArmsDoNotGoThroughIt()
+        {
+            GameSession s = Quiet(5153);
+            Vec3 p = s.Player.Position + new Vec3(0f, 0f, 60f);
+            Structure door = TestSupport.Build(s.World, "door_interior", p);
+            door.Health = 1e6f;
+            foreach (float side in new[] { 1f, -1f })
+            {
+                ZombieState z = s.Zombies.Spawn(p + new Vec3(0.1f, 0f, 0.25f * side), "wanderer", new DeterministicRandom(5));
+                z.Mode = ZombieMode.Investigate;
+                z.MoveTarget = p + new Vec3(0f, 0f, -3f * side);
+                z.BreachTarget = door.Id;
+                float health = door.Health;
+                for (int i = 0; i < 60; i++) s.Zombies.Tick(0.1);
+                Assert.Less(door.Health, health, "it batters the door");
+                Assert.AreEqual(door.Id, z.BreachTarget);
+                float off = (z.Position.Z - p.Z) * side;
+                Assert.GreaterOrEqual(off, ZombieSystem.ArmsRoom - 0.05f, "at arm's length from the leaf, on its own side");
+                Assert.Less(off, ZombieSystem.StrikeReach);
+                s.World.Zombies.Remove(z.Id);
+            }
+        }
+
+        [Test]
         public void ADoorFarOutOfTheWay_IsLeftAlone()
         {
             GameSession s = Quiet(5153);
