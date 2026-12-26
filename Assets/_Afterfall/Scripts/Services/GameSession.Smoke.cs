@@ -34,11 +34,9 @@ namespace Afterfall.Services
             int mask = MaskRules.WornMask(Player.Worn, Content.Items, out bool working);
             if (mask >= 0 && working)
             {
-                ItemDefinition def = Content.Items.Get(Player.Worn.GetSlot(mask).ItemId);
                 BreathingFiltered = true;
                 _smokeSeconds = 0f;
-                if (MaskRules.Breathe(Player.Worn, mask, def, s))
-                    Events.Publish(new Notification($"Your {def.Name}'s filter is clogged: take it off and fit {MaskRules.Takes(def, Content.Items)}.", Severity.Warning));
+                UseFilter(mask, s);
                 return;
             }
             if (_smokeSeconds <= 0f)
@@ -56,6 +54,14 @@ namespace Afterfall.Services
                 EmitNoise(Player.Position, MaskRules.CoughNoise, "cough");
             }
             if (_smokeSeconds > MaskRules.GraceSeconds) DamagePlayer(MaskRules.HealthPerSecond * s, "smoke");
+        }
+
+        /// <summary>Breathes through the worn mask in slot <paramref name="mask"/> and says so when its filter gives out.</summary>
+        private void UseFilter(int mask, float seconds)
+        {
+            ItemDefinition def = Content.Items.Get(Player.Worn.GetSlot(mask).ItemId);
+            if (MaskRules.Breathe(Player.Worn, mask, def, seconds))
+                Events.Publish(new Notification($"Your {def.Name}'s filter is clogged: take it off and fit {MaskRules.Takes(def, Content.Items)}.", Severity.Warning));
         }
 
         /// <summary>Fits a new filter from the backpack into the mask in backpack slot <paramref name="slot"/>.</summary>

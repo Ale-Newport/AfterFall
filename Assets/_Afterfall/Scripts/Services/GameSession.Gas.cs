@@ -56,7 +56,8 @@ namespace Afterfall.Services
             int mask = MaskRules.WornMask(Player.Worn, Content.Items, out bool working);
             if (mask >= 0 && working)
             {
-                MaskRules.Breathe(Player.Worn, mask, Content.Items.Get(Player.Worn.GetSlot(mask).ItemId), dt);
+                // In smoke as well, the filter has taken this breath already (TickSmoke).
+                if (!BreathingFiltered) UseFilter(mask, dt);
                 return;
             }
             InGas = true;
