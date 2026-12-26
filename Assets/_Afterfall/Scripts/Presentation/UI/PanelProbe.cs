@@ -12,30 +12,31 @@ namespace Afterfall.Presentation.UI
         public static List<string> Check(VisualElement root) => PanelCheck.Find(Read(root), Of(root.panel.visualTree.worldBound));
 
         /// <summary>Which readouts under <paramref name="layer"/> a window covers in part.</summary>
-        public static List<string> Beside(VisualElement layer, VisualElement window) => PanelCheck.Beside(Read(layer), Of(window.worldBound));
+        public static List<string> Beside(VisualElement layer, VisualElement window) => PanelCheck.Beside(Read(layer, window), Of(window.worldBound));
 
         /// <summary>Which readouts and messages of these layers lie over each other.</summary>
         public static List<string> Apart(params VisualElement[] layers)
         {
             var boxes = new List<PanelBox> { new PanelBox { Kind = PanelKind.Frame, Name = "the screen", Parent = -1, Place = Of(layers[0].panel.visualTree.worldBound) } };
-            foreach (VisualElement layer in layers) Read(layer, 0, boxes);
+            foreach (VisualElement layer in layers) Read(layer, 0, boxes, null);
             return PanelCheck.Overlaps(boxes);
         }
 
-        public static List<PanelBox> Read(VisualElement root)
+        /// <param name="without">A part to leave out: a panel is not one of the readouts beside it.</param>
+        public static List<PanelBox> Read(VisualElement root, VisualElement without = null)
         {
             var boxes = new List<PanelBox>();
-            Read(root, -1, boxes);
+            Read(root, -1, boxes, without);
             return boxes;
         }
 
         private static PanelRect Of(Rect r) => new PanelRect(r.x, r.y, r.width, r.height);
 
-        private static void Read(VisualElement e, int parent, List<PanelBox> into)
+        private static void Read(VisualElement e, int parent, List<PanelBox> into, VisualElement without)
         {
             IResolvedStyle s = e.resolvedStyle;
             // The grips of the lists come and go with them; pictures are drawn to their own rules.
-            if (s.display == DisplayStyle.None || s.visibility == Visibility.Hidden || s.opacity <= 0.01f || e is Scroller) return;
+            if (s.display == DisplayStyle.None || s.visibility == Visibility.Hidden || s.opacity <= 0.01f || e is Scroller || e == without) return;
             var b = new PanelBox { Parent = parent, Place = Of(e.worldBound), Ink = Of(e.worldBound) };
             bool leaf = false, take = true;
             if (e is ItemSlot slot)
@@ -55,7 +56,7 @@ namespace Afterfall.Presentation.UI
                 b.ScrollsDown = list.mode != ScrollViewMode.Horizontal;
                 into.Add(b);
                 int at = into.Count - 1;
-                foreach (VisualElement child in list.contentContainer.hierarchy.Children()) Read(child, at, into);
+                foreach (VisualElement child in list.contentContainer.hierarchy.Children()) Read(child, at, into, without);
                 return;
             }
             else if (e.ClassListContains("map-viewport") || e.ClassListContains("minimap-disc") || e is Image)
@@ -101,7 +102,7 @@ namespace Afterfall.Presentation.UI
                 here = into.Count - 1;
             }
             if (leaf) return;
-            foreach (VisualElement child in e.hierarchy.Children()) Read(child, here, into);
+            foreach (VisualElement child in e.hierarchy.Children()) Read(child, here, into, without);
         }
 
         /// <summary>How much room the letters need, and where in their box they are.</summary>

@@ -69,20 +69,13 @@ namespace Afterfall.Presentation
                     ui.ApplyScale(scale);
                     // One frame lays it out, the next puts the readouts and lists around it in their places.
                     for (int i = 0; i < 4; i++) yield return null;
-                    var wrong = new List<string>();
-                    int shown = 0;
-                    foreach (VisualElement part in parts(ui))
+                    List<string> wrong = PanelFaults(ui, parts);
+                    if (wrong.Count > 0)
                     {
-                        if (part?.panel == null || !(part.worldBound.width > 1f)) continue;
-                        shown++;
-                        wrong.AddRange(PanelProbe.Check(part));
-                        if (part != ui.CurrentWindow?.Root && !part.ClassListContains("panel")) continue;
-                        wrong.AddRange(PanelProbe.Beside(ui.HudLayer, part));
-                        wrong.AddRange(PanelProbe.Beside(ui.Toasts, part));
-                        if (part == ui.CurrentWindow?.Root) wrong.AddRange(ui.OutOfReach());
+                        // A message that comes or goes in this very frame is still on its way: what is wrong stays wrong.
+                        for (int i = 0; i < 6; i++) yield return null;
+                        wrong = PanelFaults(ui, parts);
                     }
-                    if (_boot.Game != null && _boot.Game.Running) wrong.AddRange(PanelProbe.Apart(ui.HudLayer, ui.Toasts));
-                    if (shown == 0) wrong.Add("nothing is open");
                     places++;
                     if (wrong.Count == 0) sound++;
                     foreach (string w in wrong)
@@ -115,6 +108,26 @@ namespace Afterfall.Presentation
             Line($"FAIL: {name}: {found.Count} faults, sound at {sound} of {places} sizes");
             foreach (var f in found.OrderByDescending(f => f.Value.At.Count).Take(14)) Line($"    {f.Value.First} [{string.Join(" ", f.Value.At)}]");
             if (found.Count > 14) Line($"    and {found.Count - 14} more");
+        }
+
+        /// <summary>What the check finds in this frame, in the window and in what stands beside it.</summary>
+        private List<string> PanelFaults(UiManager ui, Func<UiManager, IEnumerable<VisualElement>> parts)
+        {
+            var wrong = new List<string>();
+            int shown = 0;
+            foreach (VisualElement part in parts(ui))
+            {
+                if (part?.panel == null || !(part.worldBound.width > 1f)) continue;
+                shown++;
+                wrong.AddRange(PanelProbe.Check(part));
+                if (part != ui.CurrentWindow?.Root && !part.ClassListContains("panel")) continue;
+                wrong.AddRange(PanelProbe.Beside(ui.HudLayer, part));
+                wrong.AddRange(PanelProbe.Beside(ui.Toasts, part));
+                if (part == ui.CurrentWindow?.Root) wrong.AddRange(ui.OutOfReach());
+            }
+            if (_boot.Game != null && _boot.Game.Running) wrong.AddRange(PanelProbe.Apart(ui.HudLayer, ui.Toasts));
+            if (shown == 0) wrong.Add("nothing is open");
+            return wrong;
         }
 
         private static IEnumerator PanelScreen(int width, int height)
