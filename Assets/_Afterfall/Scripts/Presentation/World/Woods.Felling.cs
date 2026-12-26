@@ -36,6 +36,11 @@ namespace Afterfall.Presentation
         {
             foreach (ResourceNodeState n in _gc.Session.World.ResourceNodes.Values)
                 if (n.Depleted && WorldLayout.ChunkOf(n.Position.X) == tile.X && WorldLayout.ChunkOf(n.Position.Z) == tile.Z && Set(n, true)) _felled.Add(n.Id);
+            ClearUnder(_gc.Session.World);
+            _bodiesDone = false;
+            // The infected find their way between the trees that have just come up near the survivor.
+            Vector3 middle = _gc.NavWindowCentre;
+            if (TileDistance(middle, tile.X, tile.Z) < NavRadius) _gc.MarkNavDirty(new Rect(middle.x - 1f, middle.z - 1f, 2f, 2f));
         }
 
         /// <summary>Compares the trees with the world's nodes after anything in the world has changed.</summary>
@@ -60,6 +65,7 @@ namespace Afterfall.Presentation
                     _back.Add(id);
                 }
             foreach (EntityId id in _back) _felled.Remove(id);
+            ClearUnder(w);
         }
 
         /// <summary>Marks the tree at a node as gone or standing; false if no tree of a grown tile stands there.</summary>
@@ -69,9 +75,17 @@ namespace Afterfall.Presentation
             ref Stand s = ref tile.Grove.Stands[i];
             if (s.Gone == gone) return gone;
             s.Gone = gone;
+            Spoil(tile, s);
+            return true;
+        }
+
+        /// <summary>The cards of the part a tree stands in have to be made again.</summary>
+        private void Spoil(Tile tile, in Stand s)
+        {
+            _bodiesDone = false;
+            if (s.Model >= WoodsKit.Trees) return;
             int px = Mathf.Clamp((int)((s.X - tile.X * WorldLayout.ChunkSize) / PartSize), 0, Parts - 1), pz = Mathf.Clamp((int)((s.Z - tile.Z * WorldLayout.ChunkSize) / PartSize), 0, Parts - 1);
             tile.Stale[pz * Parts + px] = true;
-            return true;
         }
 
         private bool Find(Vec3 p, out Tile tile, out int index)

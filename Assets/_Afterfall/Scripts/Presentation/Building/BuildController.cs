@@ -381,6 +381,12 @@ namespace Afterfall.Presentation
                 _probe.BlockedBy = Describe(c);
                 break;
             }
+            // Trees far from the survivor have no colliders, but the strategic view builds there too.
+            if (!_probe.Blocked && !onSupport && _gc.Woods != null && _gc.Woods.InTheWay(center, half, yaw) is string tree)
+            {
+                _probe.Blocked = true;
+                _probe.BlockedBy = tree;
+            }
         }
 
         private string Describe(Collider c)
@@ -389,6 +395,7 @@ namespace Afterfall.Presentation
             if (c.GetComponentInParent<ZombieView>() != null) return "an infected";
             if (c.GetComponentInParent<ResourceNodeView>() is ResourceNodeView n) return n.Def.Name;
             if (c.GetComponentInParent<StructureView>() is StructureView s) return s.Def.Name;
+            if (c.GetComponentInParent<GrowthView>() is GrowthView g) return g.Def.Name;
             return "scenery";
         }
 

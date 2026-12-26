@@ -29,6 +29,12 @@ namespace Afterfall.Presentation
                     Shapes.Mesh(root, "Branches", MeshFactory.NatureBranches(v, depleted), MaterialLibrary.Surface(Art.Surface.Bark, BarkTint), Vector3.zero);
                     Collider(root, new Vector3(0, 0.3f, 0), new Vector3(1.6f, 0.6f, 1.6f), true);
                     break;
+                case "log":
+                    Lying(root, Art.ShrubKind.Log, Art.ShrubKind.LogSplit, state, drawn);
+                    break;
+                case "boulder":
+                    Lying(root, Art.ShrubKind.Boulder, Art.ShrubKind.BoulderBroken, state, drawn);
+                    break;
                 case "rock":
                     Shapes.Mesh(root, "Rock", MeshFactory.NatureBoulder(v, depleted), MaterialLibrary.Surface(Art.Surface.Rock, new Color(0.55f, 0.54f, 0.51f)), Vector3.zero);
                     // A mined-out rock keeps its footprint but only its broken stub stands.
@@ -111,7 +117,7 @@ namespace Afterfall.Presentation
         /// </summary>
         private static void Tree(Transform root, Art.TreeKind kind, ResourceNodeState state, bool drawn)
         {
-            float radius = kind == Art.TreeKind.Birch ? 0.26f : kind == Art.TreeKind.Oak ? 0.42f : 0.38f;
+            float radius = TrunkRadius(kind);
             int model = state.Position.SqrMagnitude > 0f ? Woods.ModelAt(kind, state.Position) : WoodsKit.ModelOf(kind, (int)(state.Id.Value % 12));
             if (state.Depleted)
             {
@@ -124,6 +130,26 @@ namespace Afterfall.Presentation
             if (drawn) trunk.transform.SetParent(root, false);
             TrunkCollider(trunk, radius, 2.6f);
             Collider(root, new Vector3(0, 2.5f, 0), new Vector3(1.2f, 4f, 1.2f), true);
+        }
+
+        internal static float TrunkRadius(Art.TreeKind kind) => kind == Art.TreeKind.Birch ? 0.26f : kind == Art.TreeKind.Oak ? 0.42f : 0.38f;
+
+        /// <summary>A fallen trunk or a boulder of the woodland, or what is left of it.</summary>
+        private static void Lying(Transform root, Art.ShrubKind whole, Art.ShrubKind rest, ResourceNodeState state, bool drawn)
+        {
+            int model = Woods.ModelAt(whole, state.Position);
+            Woods.Shape(model, out _, out Vector3 centre, out Vector3 size);
+            if (state.Depleted)
+            {
+                WoodsKit.Place(root, "Rest", Woods.ModelAt(rest, state.Position));
+                if (rest == Art.ShrubKind.LogSplit) size.x = 1.1f;
+                else size.y *= 0.45f;
+                Collider(root, new Vector3(0f, size.y * 0.5f, 0f), size, false);
+                return;
+            }
+            if (!drawn) WoodsKit.Place(root, "Whole", model);
+            Collider(root, centre, size, false);
+            Collider(root, centre, size + new Vector3(0.3f, 0.3f, 0.3f), true);
         }
 
         private static void TrunkCollider(GameObject trunk, float radius, float height)

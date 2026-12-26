@@ -397,6 +397,9 @@ namespace Afterfall.Domain.World
         /// <summary>The generator of a chunked world (version 3); null when the whole layout is built up front.</summary>
         public IChunkSource Chunks { get; set; }
         public bool IsChunked => Chunks != null;
+
+        /// <summary>The trees and bushes between the resource nodes, planted per tile when somebody comes near.</summary>
+        public Woodland Woods { get; } = new Woodland();
         public int ChunksAcross => (int)Math.Ceiling(Size / ChunkSize - 0.001f);
 
         /// <summary>Sea level of a chunked world (land below it near the coast is sea); the valley's water line otherwise.</summary>

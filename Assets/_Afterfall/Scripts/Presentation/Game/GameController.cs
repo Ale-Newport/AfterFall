@@ -206,13 +206,15 @@ namespace Afterfall.Presentation
         // other collection modes and authored modifier volumes to the package.
         private AsyncOperation UpdateNavigation()
         {
-            if (!NavWindowed || NavMeshModifierVolume.activeModifiers.Count != 0)
+            if (NavMeshModifierVolume.activeModifiers.Count != 0)
                 return _surface.UpdateNavMesh(_surface.navMeshData);
 
             var settings = _surface.GetBuildSettings();
             int workers = Unity.Jobs.LowLevel.Unsafe.JobsUtility.JobWorkerCount;
             settings.maxJobWorkers = (uint)Mathf.Clamp(workers - 2, 1, 2);
-            var local = new Bounds(_surface.center, _surface.size);
+            // A map no larger than the window is baked whole.
+            var local = NavWindowed ? new Bounds(_surface.center, _surface.size)
+                : new Bounds(NavWindowCenter(Vector3.zero), new Vector3(NavWindow, Session.World.Layout.MaxHeight + 120f, NavWindow));
             var world = new Bounds(_worldRoot.TransformPoint(local.center), local.size);
             world.Expand(new Vector3(settings.agentRadius, 0, settings.agentRadius));
             _navMarkup.Clear();
@@ -229,7 +231,9 @@ namespace Afterfall.Presentation
                 });
             }
             _navSources.Clear();
-            NavMeshBuilder.CollectSources(world, _surface.layerMask, _surface.useGeometry, _surface.defaultArea, _navMarkup, _navSources);
+            if (NavWindowed) NavMeshBuilder.CollectSources(world, _surface.layerMask, _surface.useGeometry, _surface.defaultArea, _navMarkup, _navSources);
+            else NavMeshBuilder.CollectSources(_worldRoot, _surface.layerMask, _surface.useGeometry, _surface.defaultArea, _navMarkup, _navSources);
+            Woods.AddNavSources(_navSources, NavWindowed ? _navCenter : local.center, NavWindowed ? Woods.NavRadius : NavWindow);
             _navSources.RemoveAll(source => source.component != null &&
                 (source.component.TryGetComponent<NavMeshAgent>(out _) || source.component.TryGetComponent<NavMeshObstacle>(out _)));
             return NavMeshBuilder.UpdateNavMeshDataAsync(_surface.navMeshData, settings, _navSources, local);
@@ -259,6 +263,8 @@ namespace Afterfall.Presentation
             // and stay valid when the floating origin moves the anchor.
             _surface.navMeshData = new NavMeshData(_surface.agentTypeID) { position = _worldRoot.position };
             _surface.AddData();
+            // A window is baked again when more of the forest has come up; a whole map only once.
+            for (float t = 0f; !NavWindowed && !Woods.Settled && t < 5f; t += Time.unscaledDeltaTime) yield return null;
             _navOp = UpdateNavigation();
             while (_navOp != null && !_navOp.isDone) yield return null;
             NavReady = true;

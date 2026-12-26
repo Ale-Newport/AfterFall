@@ -32,7 +32,7 @@ namespace Afterfall.Presentation
             public short Model;
             public byte Turn;
             public bool Gone;
-            /// <summary>Its number among the plants between the resource nodes; -1: it is a node.</summary>
+            /// <summary>Its slot among the plants between the resource nodes; -1: it is a node.</summary>
             public int Plant;
         }
 
@@ -162,6 +162,7 @@ namespace Afterfall.Presentation
                 Scan(eye.ToWorld());
             }
             WatchFelled();
+            WatchBodies();
             Gather(view, eye, zoom);
             DrawFalling(eye, zoom);
         }
@@ -478,6 +479,9 @@ namespace Afterfall.Presentation
                 ResourceNodeDefinition def = _gc.Session.Content.Node(n.DefId);
                 if (def != null && WoodsKit.TryTree(def.Visual, out TreeKind kind)) found.Add(Make(n.Position, n.Yaw, n.Scale, ModelAt(kind, n.Position), -1));
             }
+            Woodland.Tile between = _layout.Woods.Plants(_layout, _gc.Session.World.Seed, chunk, tx, tz);
+            if (between != null)
+                foreach (Plant p in between.Plants) found.Add(Make(p.Position, p.Yaw, p.Scale, ModelOf(p), p.Slot));
             var g = new Grove { Stands = new Stand[found.Count], Cards = new CardMesh[Parts * Parts] };
             // Sorted into cells by counting.
             var cells = new int[found.Count];
@@ -508,6 +512,29 @@ namespace Afterfall.Presentation
         /// <summary>Which of its shapes a tree has. The same place always holds the same tree.</summary>
         internal static int ModelAt(TreeKind kind, Vec3 p) =>
             WoodsKit.ModelOf(kind, Mathf.FloorToInt(Noise.Hash01(8311, Mathf.RoundToInt(p.X * 16f), Mathf.RoundToInt(p.Z * 16f)) * 12f));
+
+        /// <summary>The same for a plant of the woodland and for the node it becomes: by its kind and its place.</summary>
+        private static int ModelOf(in Plant p)
+        {
+            switch (p.Kind)
+            {
+                case Growth.Spruce: return ModelAt(TreeKind.Spruce, p.Position);
+                case Growth.Pine: return ModelAt(TreeKind.Pine, p.Position);
+                case Growth.Birch: return ModelAt(TreeKind.Birch, p.Position);
+                case Growth.Oak: return ModelAt(TreeKind.Oak, p.Position);
+                case Growth.DeadTree: return ModelAt(TreeKind.Dead, p.Position);
+                case Growth.Log: return ModelAt(ShrubKind.Log, p.Position);
+                case Growth.Boulder: return ModelAt(ShrubKind.Boulder, p.Position);
+                case Growth.YoungSpruce: return ModelAt(ShrubKind.YoungSpruce, p.Position);
+                case Growth.YoungBirch: return ModelAt(ShrubKind.YoungBirch, p.Position);
+                case Growth.Hazel: return ModelAt(ShrubKind.Hazel, p.Position);
+                case Growth.Bramble: return ModelAt(ShrubKind.Bramble, p.Position);
+                default: return ModelAt(ShrubKind.Stump, p.Position);
+            }
+        }
+
+        internal static int ModelAt(ShrubKind kind, Vec3 p) =>
+            WoodsKit.ModelOf(kind, Mathf.FloorToInt(Noise.Hash01(8313, Mathf.RoundToInt(p.X * 16f), Mathf.RoundToInt(p.Z * 16f)) * TreeForge.ShrubVariants));
 
         private static Stand Make(Vec3 p, float yaw, float scale, int model, int plant)
         {

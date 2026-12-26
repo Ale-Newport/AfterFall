@@ -31,6 +31,8 @@ namespace Afterfall.Persistence
         static partial void RunsFromDto(WorldDto dto, WorldState w, ContentDatabase content, List<string> warnings);
         static partial void WindowsToDto(WorldState w, WorldDto dto);
         static partial void WindowsFromDto(WorldDto dto, WorldState w, ContentDatabase content, List<string> warnings);
+        static partial void WoodlandToDto(WorldState w, WorldDto dto);
+        static partial void WoodlandFromDto(WorldDto dto, WorldState w, ContentDatabase content, List<string> warnings);
 
         static partial void PlayerCombatToDto(PlayerState p, PlayerDto dto);
         static partial void PlayerCombatFromDto(PlayerDto dto, PlayerState p, ContentDatabase content, List<string> warnings);
@@ -55,6 +57,7 @@ namespace Afterfall.Persistence
             CityEventsToDto(w, dto);
             RunsToDto(w, dto);
             WindowsToDto(w, dto);
+            WoodlandToDto(w, dto);
         }
 
         private static void AreasFromDto(WorldDto dto, WorldState w, ContentDatabase content, List<string> warnings)
@@ -69,6 +72,7 @@ namespace Afterfall.Persistence
             CityEventsFromDto(dto, w, content, warnings);
             RunsFromDto(dto, w, content, warnings);
             WindowsFromDto(dto, w, content, warnings);
+            WoodlandFromDto(dto, w, content, warnings);
         }
 
         private static void PlayerAreasToDto(PlayerState p, PlayerDto dto)

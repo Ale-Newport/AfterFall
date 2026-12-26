@@ -1,0 +1,253 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Afterfall.Core;
+using Afterfall.Domain.Colony;
+using Afterfall.Domain.Construction;
+using Afterfall.Domain.Items;
+using Afterfall.Domain.World;
+using Afterfall.Persistence;
+using Afterfall.Services;
+using NUnit.Framework;
+
+namespace Afterfall.Tests
+{
+    /// <summary>The woodland between the resource nodes: where it stands, that it stays out of the way, and what becomes of a plant that is worked on.</summary>
+    public class NatureTests
+    {
+        private const int Seed = 20261107;
+
+        private static WorldLayout Coast(int seed = Seed) => WorldGenerator.Generate(seed, 3, 3, coast: true, northbridge: true, hillside: true);
+
+        private static Woodland.Tile Grow(WorldLayout l, int tx, int tz, int seed = Seed) =>
+            new Woodland().Plants(l, seed, l.IsChunked ? l.EnsureChunk(tx, tz) : null, tx, tz);
+
+        private static bool Solid(Growth k) => k <= Growth.Boulder;
+
+        [Test]
+        public void SamePlaceGrowsTheSameWoodland_WhateverWasLookedAtBefore()
+        {
+            WorldLayout a = Coast(), b = Coast();
+            b.EnsureChunk(11, 13);
+            Grow(b, 11, 13);
+            Plant[] p = Grow(a, 12, 13).Plants, q = Grow(b, 12, 13).Plants;
+            Assert.Greater(p.Length, 1500, "a wooded tile");
+            Assert.AreEqual(p.Length, q.Length);
+            for (int i = 0; i < p.Length; i++)
+            {
+                Assert.AreEqual(p[i].Slot, q[i].Slot);
+                Assert.AreEqual(p[i].X, q[i].X);
+                Assert.AreEqual(p[i].Y, q[i].Y);
+                Assert.AreEqual(p[i].Z, q[i].Z);
+                Assert.AreEqual(p[i].Kind, q[i].Kind);
+                Assert.AreEqual(p[i].Scale, q[i].Scale);
+            }
+            Assert.AreEqual(p.Length, p.Select(x => x.Slot).Distinct().Count(), "every slot is named once");
+            Assert.AreNotEqual(p.Length, Grow(Coast(4), 12, 13, 4).Plants.Length, "another seed grows another wood");
+        }
+
+        [Test]
+        public void ItLeavesTheNodesAlone_AndKeepsClearOfThemAndOfItself()
+        {
+            WorldLayout l = Coast(), untouched = Coast();
+            ChunkContent c = l.EnsureChunk(12, 13), d = untouched.EnsureChunk(12, 13);
+            Woodland.Tile t = Grow(l, 12, 13);
+            Assert.AreEqual(d.Nodes.Count, c.Nodes.Count);
+            for (int i = 0; i < c.Nodes.Count; i++)
+            {
+                Assert.AreEqual(d.Nodes[i].Key, c.Nodes[i].Key);
+                Assert.AreEqual(d.Nodes[i].Position.X, c.Nodes[i].Position.X);
+            }
+            var solid = t.Plants.Where(p => Solid(p.Kind)).ToList();
+            foreach (Plant p in solid)
+                foreach (NodeSeed n in c.Nodes)
+                    Assert.Greater(Vec3.DistanceXZ(n.Position, p.Position), 1.9f, $"{p.Kind} beside {n.DefId}");
+            // Somebody has to fit between two trunks.
+            solid.Sort((a, b) => a.X.CompareTo(b.X));
+            for (int i = 0; i < solid.Count; i++)
+                for (int j = i + 1; j < solid.Count && solid[j].X - solid[i].X < 2f; j++)
+                    Assert.Greater(Vec3.DistanceXZ(solid[i].Position, solid[j].Position), 1.75f, $"{solid[i].Kind} and {solid[j].Kind}");
+            foreach (Plant p in t.Plants)
+            {
+                Assert.AreEqual(12, WorldLayout.ChunkOf(p.X));
+                Assert.AreEqual(13, WorldLayout.ChunkOf(p.Z));
+                Assert.AreEqual(l.HeightAt(p.X, p.Z), p.Y, 0.01f);
+            }
+        }
+
+        [Test]
+        public void NothingGrowsOnRoadsInWaterOrInHouses()
+        {
+            WorldLayout l = Coast();
+            int plants = 0;
+            foreach ((int x, int z) in new[] { (12, 13), (5, 9), (3, 16), (8, 4), (2, 12), (10, 15) })
+            {
+                ChunkContent c = l.EnsureChunk(x, z);
+                var houses = c.Blocks.Concat(c.Props).Where(p => p.Size.X > 3f && p.Size.Z > 3f).ToList();
+                var ways = l.Roads.Where(r => !r.FootOnly).SelectMany(r => r.Points.Skip(1).Select((p, i) => (A: r.Points[i], B: p, Half: r.Width * 0.5f)))
+                    .Where(w => Math.Max(w.A.X, w.B.X) > c.MinX - 20f && Math.Min(w.A.X, w.B.X) < c.MinX + 532f && Math.Max(w.A.Z, w.B.Z) > c.MinZ - 20f && Math.Min(w.A.Z, w.B.Z) < c.MinZ + 532f).ToList();
+                foreach (Plant p in Grow(l, x, z).Plants)
+                {
+                    plants++;
+                    Assert.IsFalse(l.IsWater(p.X, p.Z), "in the water");
+                    foreach (var w in ways)
+                        Assert.Greater(WorldLayout.DistanceToSegmentXZ(p.X, p.Z, w.A, w.B, out _), w.Half + (p.Kind <= Growth.DeadTree ? 2.2f : 0.9f), $"{p.Kind} on a road of {x},{z}");
+                    foreach (PropPlacement h in houses)
+                    {
+                        Vec3 at = WorldGenerator.Rotate(new Vec3(p.X - h.Position.X, 0f, p.Z - h.Position.Z), -h.Yaw);
+                        Assert.IsFalse(Math.Abs(at.X) < h.Size.X * 0.5f + 0.5f && Math.Abs(at.Z) < h.Size.Z * 0.5f + 0.5f, $"{p.Kind} in a {h.Kind}");
+                    }
+                }
+            }
+            Assert.Greater(plants, 4000);
+        }
+
+        [TestCase(1, 0, 0)]
+        [TestCase(2, 1, 2)]
+        public void TheSmallerWorldsHaveTheirForestsToo(int version, int tx, int tz)
+        {
+            WorldLayout l = WorldGenerator.Generate(Seed, version);
+            Woodland.Tile t = Grow(l, tx, tz);
+            int trees = t.Plants.Count(p => p.Kind <= Growth.DeadTree);
+            Assert.Greater(trees, 1200);
+            Assert.Greater(t.Plants.Count(p => !Solid(p.Kind)), 500);
+            Assert.AreEqual(5, t.Plants.Where(p => p.Kind <= Growth.DeadTree).Select(p => p.Kind).Distinct().Count(), "all five kinds of tree");
+            foreach (PoiInfo poi in l.Pois)
+                if (poi.Kind != "lake") Assert.IsFalse(t.Plants.Any(p => Vec3.DistanceXZ(poi.Center, p.Position) < poi.Radius), poi.Name);
+        }
+
+        [Test]
+        public void ThePaintAndThePlantingAgreeWhereTheForestIs()
+        {
+            WorldLayout l = Coast();
+            WoodlandField f = l.Woods.Field(l, Seed, 12, 13), next = l.Woods.Field(l, Seed, 13, 13);
+            foreach (Plant p in Grow(l, 12, 13).Plants)
+                if (p.Kind <= Growth.DeadTree) Assert.IsTrue(f.Cover(p.X, p.Z) > 0.04f && f.Trail(p.X, p.Z) > 1.9f || p.Kind == Growth.Oak || p.Kind == Growth.Birch);
+            for (float z = f.MinZ; z <= f.MinZ + 512f; z += 13f)
+            {
+                Assert.AreEqual(f.Cover(f.MinX + 512f, z), next.Cover(next.MinX, z), 0.001f, "no seam between two tiles");
+                Assert.AreEqual(f.Trail(f.MinX + 512f, z), next.Trail(next.MinX, z), 0.02f);
+            }
+        }
+
+        [Test]
+        public void PlantingATileIsQuick()
+        {
+            WorldLayout l = Coast();
+            l.EnsureChunk(12, 13);
+            Grow(l, 12, 13);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            int plants = 0;
+            for (int i = 0; i < 4; i++) plants = Grow(l, 12, 13).Plants.Length;
+            double ms = sw.Elapsed.TotalMilliseconds / 4;
+            TestContext.Progress.WriteLine($"Woodland: {plants} plants on a tile in {ms:0.0} ms");
+            Assert.Less(ms, 400, "it is planted on a worker while the chunk streams in");
+        }
+
+        // ------------------------------------------------------------------ working on it
+
+        private static Plant PlantBeside(GameSession s, Func<Plant, bool> which)
+        {
+            Woodland.Tile t = WoodlandRules.TileAt(s.World, s.Player.Position.X, s.Player.Position.Z);
+            Plant p = t.Plants.Where(which).OrderBy(x => Vec3.DistanceXZ(x.Position, s.Player.Position)).First();
+            s.Player.Position = new Vec3(p.X + 1.2f, p.Y, p.Z);
+            return p;
+        }
+
+        [Test]
+        public void ATreeOfTheWoodland_IsCutLikeAnyOther_AndStaysCutInASave()
+        {
+            GameSession s = TestSupport.NewSession(7071);
+            Plant p = PlantBeside(s, x => x.Kind == Growth.Spruce);
+            int nodes = s.World.ResourceNodes.Count;
+            var got = new List<ItemAmount>();
+
+            OpResult bare = s.HarvestGrowth(p.X, p.Z, p.Slot, got, out ResourceNodeState node);
+            Assert.IsFalse(bare.Ok);
+            Assert.AreEqual("tool_required", bare.Code);
+            Assert.IsNull(node);
+            Assert.AreEqual(nodes, s.World.ResourceNodes.Count, "a stroke that takes nothing leaves nothing behind");
+
+            Assert.IsTrue(s.Player.Inventory.TryAdd("stone_axe", 1));
+            for (int i = 0; i < s.Player.Inventory.SlotCount; i++)
+                if (s.Player.Inventory.GetSlot(i).ItemId == "stone_axe") s.Player.SelectedHotbar = i;
+            for (int i = 0; i < 40 && (node == null || !node.Depleted); i++)
+            {
+                s.Player.NextActionTime = 0;
+                s.Player.Vitals.Stamina = 100f;
+                got.Clear();
+                OpResult r = s.HarvestGrowth(p.X, p.Z, p.Slot, got, out node);
+                Assert.IsTrue(r.Ok, r.Message);
+                foreach (ItemAmount a in got) s.Player.Inventory.TryRemove(a.ItemId, a.Quantity);
+            }
+            Assert.IsTrue(node.Depleted);
+            Assert.AreEqual("tree_spruce", node.DefId);
+            Assert.AreEqual(nodes + 1, s.World.ResourceNodes.Count);
+
+            WorldState l = WorldStateMapper.FromDto(WorldStateMapper.ToDto(s.World), TestSupport.Content, new List<string>());
+            Assert.IsTrue(l.TryGetNodeByKey(node.SeedKey, out ResourceNodeState back));
+            Assert.IsTrue(back.Depleted);
+            Assert.AreEqual(p.X, back.Position.X);
+            Assert.AreEqual(0, l.WoodlandClearings.Count, "a new world has no clearings");
+            Assert.IsTrue(WoodlandRules.TryFind(l, p.X, p.Z, p.Slot, out _, out Plant again));
+            Assert.AreEqual(p.X, again.X, "the same tree in the same slot after loading");
+        }
+
+        [Test]
+        public void YoungTreesBushesAndOldStumps_CannotBeWorked()
+        {
+            GameSession s = TestSupport.NewSession(7071);
+            foreach (Growth k in new[] { Growth.YoungSpruce, Growth.Hazel, Growth.Bramble, Growth.Stump })
+            {
+                Plant p = PlantBeside(s, x => x.Kind == k);
+                Assert.IsNull(p.NodeId);
+                Assert.AreEqual("missing", s.HarvestGrowth(p.X, p.Z, p.Slot, null, out _).Code);
+            }
+            foreach (Growth k in Enum.GetValues(typeof(Growth)))
+                if (Plant.NodeOf(k) != null) Assert.IsNotNull(TestSupport.Content.Node(Plant.NodeOf(k)), k.ToString());
+        }
+
+        [Test]
+        public void AGatheringArea_TakesInTheWoodlandInside_AndIsTheSameAfterLoading()
+        {
+            GameSession s = TestSupport.NewSession(7072);
+            Plant p = PlantBeside(s, x => x.Kind == Growth.Pine);
+            s.World.Exploration.Reveal(p.Position, 60f);
+            int before = s.World.ResourceNodes.Count;
+            Assert.IsTrue(s.AddWorkZone(p.Position, 20f, out WorkZone zone).Ok);
+            zone.Gather = GatherKinds.Wood;
+            int made = WoodlandRules.Enlist(s.World, TestSupport.Content, zone);
+            Assert.Greater(made, 8, "the trees of the area");
+            Assert.AreEqual(before + made, s.World.ResourceNodes.Count);
+            Assert.AreEqual(0, WoodlandRules.Enlist(s.World, TestSupport.Content, zone), "a second look finds nothing new");
+            foreach (ResourceNodeState n in s.World.ResourceNodes.Values)
+                if (n.SeedKey.Contains(":w"))
+                {
+                    Assert.IsTrue(zone.Contains(n.Position));
+                    Assert.AreNotEqual("boulder_mossy", n.DefId, "stone is not asked for");
+                }
+            WorldState l = WorldStateMapper.FromDto(WorldStateMapper.ToDto(s.World), TestSupport.Content, new List<string>());
+            Assert.AreEqual(s.World.ResourceNodes.Count, l.ResourceNodes.Count);
+            foreach (ResourceNodeState n in s.World.ResourceNodes.Values)
+                Assert.IsTrue(l.ResourceNodes.TryGetValue(n.Id, out ResourceNodeState back) && back.SeedKey == n.SeedKey, "the same node under the same id");
+        }
+
+        [Test]
+        public void AnOldWorldKeepsItsBaseOpen_ForGood()
+        {
+            GameSession s = TestSupport.NewSession(7073);
+            Plant p = PlantBeside(s, x => x.Kind == Growth.Spruce);
+            TestSupport.Build(s.World, "storage_crate", p.Position);
+            WorldDto old = WorldStateMapper.ToDto(s.World);
+            old.WoodlandClearings = null; // as it was written before there was any woodland
+            WorldState l = WorldStateMapper.FromDto(old, TestSupport.Content, new List<string>());
+            Assert.Greater(l.WoodlandClearings.Count, 0);
+            Woodland.Tile t = WoodlandRules.TileAt(l, p.X, p.Z);
+            Assert.IsFalse(t.Plants.Any(x => Vec3.DistanceXZ(x.Position, p.Position) < 7f), "no tree has grown into the base");
+            Assert.Greater(t.Plants.Length, 1000, "and the rest of the forest stands");
+            WorldDto first = WorldStateMapper.ToDto(l), second = WorldStateMapper.ToDto(WorldStateMapper.FromDto(WorldStateMapper.ToDto(l), TestSupport.Content, new List<string>()));
+            Assert.AreEqual(first.WoodlandClearings.Count, second.WoodlandClearings.Count);
+            for (int i = 0; i < first.WoodlandClearings.Count; i++) CollectionAssert.AreEqual(first.WoodlandClearings[i], second.WoodlandClearings[i]);
+        }
+    }
+}
