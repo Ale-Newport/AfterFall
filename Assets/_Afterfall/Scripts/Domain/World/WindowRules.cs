@@ -79,6 +79,7 @@ namespace Afterfall.Domain.World
         public static bool Hit(WindowState s, float amount, out bool plankGone)
         {
             int planks = Planks(s);
+            s.Found = false;
             float left = Math.Max(0f, amount - s.PlankHealth);
             s.PlankHealth = Math.Max(0f, s.PlankHealth - amount);
             plankGone = Planks(s) < planks;

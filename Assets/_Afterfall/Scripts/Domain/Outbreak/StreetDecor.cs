@@ -23,6 +23,10 @@ namespace Afterfall.Domain.Outbreak
 
         /// <summary>Papers the wind has swept against the wall behind them.</summary>
         public bool Drift;
+
+        /// <summary>For a window: the building it is in, by its number in the chunk, and where along the front it is (<see cref="StreetFront.Bays"/>).</summary>
+        public int Block;
+        public float Along;
     }
 
     /// <summary>
@@ -77,7 +81,8 @@ namespace Afterfall.Domain.Outbreak
         /// <summary>Only the burnt-out cars of it, which costs a fraction of the whole.</summary>
         public List<DecorPiece> Wrecks(ChunkContent c, double now) => Find(c, now, true);
 
-        private List<DecorPiece> Find(ChunkContent c, double now, bool wrecks)
+        // Everything, or only what lies before one building.
+        private List<DecorPiece> Find(ChunkContent c, double now, bool wrecks, int block = -1)
         {
             var pieces = new List<DecorPiece>();
             if (_basin == null || c.Blocks.Count == 0) return pieces;
@@ -91,7 +96,7 @@ namespace Afterfall.Domain.Outbreak
                 lot++;
                 Vec3 step = path.Points[0], road = path.Points[path.Points.Count - 1];
                 DistrictStage stage = _timeline.StageAt(step, now);
-                if (stage == DistrictStage.Calm || (wrecks && stage < DistrictStage.Fallen) || !FrontOf(c, step, out Front front)) continue;
+                if (stage == DistrictStage.Calm || (wrecks && stage < DistrictStage.Fallen) || !FrontOf(c, step, out Front front) || (block >= 0 && front.Block != block)) continue;
                 front.Room = Vec3.DistanceXZ(step, road) - RoadHalf;
                 Fill(street, front, stretches[CellOf(c, step)], lot, step, stage, wrecks, pieces);
             }
@@ -187,6 +192,8 @@ namespace Afterfall.Domain.Outbreak
             if (Math.Abs(x) > shape.Width * .5f - .8f) return false;
             piece.At = front.At(x, 0);
             piece.Yaw = front.Yaw;
+            piece.Block = front.Block;
+            piece.Along = x;
             return true;
         }
 

@@ -90,6 +90,19 @@ namespace Afterfall.Domain.World
             return true;
         }
 
+        /// <summary>Where along the front (metres from its middle, to the decimetre) the ground floor window is that a key names; false for any other window.</summary>
+        public static bool TryFront(string key, out float along)
+        {
+            along = 0f;
+            const string front = Tag + "0:n";
+            int at = key == null ? -1 : key.IndexOf(front, StringComparison.Ordinal);
+            if (at < 0) return false;
+            int from = at + front.Length, end = key.IndexOf('.', from);
+            if (!int.TryParse(key.Substring(from, (end < 0 ? key.Length : end) - from), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int decimetres)) return false;
+            along = decimetres * 0.1f;
+            return true;
+        }
+
         private static PlanWindow[][] Find(BuildingPlan plan)
         {
             var floors = new PlanWindow[Math.Max(1, plan.Floors)][];

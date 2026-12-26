@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Progress;
 using Afterfall.Domain.Survival;
 using Afterfall.Domain.World;
@@ -86,12 +88,47 @@ namespace Afterfall.Services
 
         private void Changed(WindowSite site, WindowState s, WindowChange change)
         {
+            s.Found = false;
             if (WindowRules.AsBuilt(site.Window, s)) World.Windows.Remove(site.Key);
             World.MarkChanged();
             Events.Publish(new WindowChanged(site.Key, change, site.Middle));
         }
 
         private bool Luck(string key, float chance) => DeterministicRandom.Derive(World.Seed, "window:" + World.WindowRolls++ + ":" + key).Chance(chance);
+
+        // ------------------------------------------------------------------ what the fall did to them
+
+        /// <summary>
+        /// A city building stands for real from now on. What the fall did to the windows of its front until now
+        /// (<see cref="StreetDecor.WindowsOf"/>), so far a picture on its far view, becomes their state, and stays it while the
+        /// building stands. A window somebody has changed, and one behind a shutter, is left alone; so are the survivor's own
+        /// house and a building that stood already when the game was saved.
+        /// </summary>
+        public void FrontStands(PlacedPlan building, List<DecorPiece> traces)
+        {
+            if (Outbreak == null || !World.StandingFronts.Add(building.Plan.Id)) return;
+            World.MarkChanged();
+            if (traces == null || World.IsOwnHouse(building.Plan.Id)) return;
+            foreach (DecorPiece piece in traces)
+            {
+                PlanWindow w = StreetDecor.OnWindow(piece) ? StreetDecor.WindowOf(building.Plan, piece) : null;
+                if (w != null && World.WindowAt(w.Key) == null && !Windows.ShutterDown(w)) World.Windows[w.Key] = StreetDecor.StateOf(piece, w, World.Seed);
+            }
+        }
+
+        /// <summary>
+        /// The building has given way to its far view again. The windows nobody touched are forgotten: by the next visit the fall may
+        /// have got to more of them. A house the survivor made their own keeps what they found there.
+        /// </summary>
+        public void FrontGone(string planId)
+        {
+            if (World.IsOwnHouse(planId) || !World.StandingFronts.Remove(planId)) return;
+            World.MarkChanged();
+            Dictionary<string, WindowState> windows = World.WindowsIn(planId);
+            if (windows == null) return;
+            foreach (KeyValuePair<string, WindowState> kv in windows)
+                if (kv.Value.Found) World.Windows.Remove(kv.Key);
+        }
 
         // ------------------------------------------------------------------ opening, curtains
 

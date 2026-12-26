@@ -27,6 +27,12 @@ namespace Afterfall.Domain.World
         /// <summary>What is left of the planks across it, as on a door (<see cref="Construction.PlankRules"/>).</summary>
         public float PlankHealth { get; set; }
 
+        /// <summary>
+        /// As the fall left it: its people nailed it up, or somebody broke it, and nothing has been done to it since. Known again
+        /// from the street whenever the building stands, so it goes with the building (<see cref="WorldState.StandingFronts"/>).
+        /// </summary>
+        public bool Found { get; set; }
+
         public WindowState Copy() => (WindowState)MemberwiseClone();
     }
 
@@ -34,6 +40,15 @@ namespace Afterfall.Domain.World
     {
         /// <summary>Windows somebody has changed, by key (<see cref="PlanWindow.Key"/>). Every other window is as its plan drew it.</summary>
         public Dictionary<string, WindowState> Windows { get; } = new Dictionary<string, WindowState>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// The city buildings (plan ids) that stand for real around the survivor: what the fall did to the windows of their fronts has
+        /// become their state. Whatever happens to the district, nobody boards them up meanwhile.
+        /// </summary>
+        public HashSet<string> StandingFronts { get; } = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>Whether a building is the survivor's own: the house they began with, or the one they call home. The fall leaves its windows alone.</summary>
+        public bool IsOwnHouse(string plan) => plan != null && (Home?.Plan == plan || Safehouse?.Plan == plan);
 
         /// <summary>Counts the rolls made at windows, so each is drawn from a seed of its own and a loaded game rolls the same.</summary>
         public int WindowRolls { get; set; }

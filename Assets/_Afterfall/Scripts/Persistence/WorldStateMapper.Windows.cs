@@ -17,6 +17,9 @@ namespace Afterfall.Persistence
         public bool? Latch { get; set; }
         public float? Glass { get; set; }
         public float? Planks { get; set; }
+
+        /// <summary>True for one that is as the fall left it.</summary>
+        public bool? Found { get; set; }
     }
 
     public sealed class SafehouseDto
@@ -55,6 +58,9 @@ namespace Afterfall.Persistence
         /// <summary>Changed windows by key; null when there are none, and in saves from before them.</summary>
         public SortedDictionary<string, WindowDto> Windows { get; set; }
 
+        /// <summary>The buildings whose fronts stand as they are, in order; null when there are none, and in saves from before them.</summary>
+        public List<string> StandingFronts { get; set; }
+
         public int? WindowRolls { get; set; }
         public SafehouseDto Safehouse { get; set; }
     }
@@ -72,9 +78,14 @@ namespace Afterfall.Persistence
                     dto.Windows[kv.Key] = new WindowDto
                     {
                         Broken = True(s.Broken), Cleared = True(s.Cleared), Open = True(s.Open), Drawn = True(s.Drawn), Latch = s.Latch,
-                        Glass = s.GlassHealth < WindowRules.GlassHealth ? s.GlassHealth : (float?)null, Planks = s.PlankHealth > 0f ? s.PlankHealth : (float?)null
+                        Glass = s.GlassHealth < WindowRules.GlassHealth ? s.GlassHealth : (float?)null, Planks = s.PlankHealth > 0f ? s.PlankHealth : (float?)null, Found = True(s.Found)
                     };
                 }
+            }
+            if (w.StandingFronts.Count > 0)
+            {
+                dto.StandingFronts = new List<string>(w.StandingFronts);
+                dto.StandingFronts.Sort(StringComparer.Ordinal);
             }
             if (w.WindowRolls != 0) dto.WindowRolls = w.WindowRolls;
             if (w.Safehouse == null) return;
@@ -96,9 +107,12 @@ namespace Afterfall.Persistence
                     w.Windows[kv.Key] = new WindowState
                     {
                         Broken = s.Broken == true, Cleared = s.Cleared == true, Open = s.Open == true, Drawn = s.Drawn == true, Latch = s.Latch,
-                        GlassHealth = s.Glass ?? WindowRules.GlassHealth, PlankHealth = s.Planks ?? 0f
+                        GlassHealth = s.Glass ?? WindowRules.GlassHealth, PlankHealth = s.Planks ?? 0f, Found = s.Found == true
                     };
                 }
+            if (dto.StandingFronts != null)
+                foreach (string plan in dto.StandingFronts)
+                    if (!string.IsNullOrEmpty(plan)) w.StandingFronts.Add(plan);
             w.WindowRolls = dto.WindowRolls ?? 0;
             if (dto.Safehouse == null) return;
             w.Safehouse = new Safehouse
