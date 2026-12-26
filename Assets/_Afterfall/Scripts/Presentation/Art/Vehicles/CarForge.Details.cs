@@ -161,10 +161,11 @@ namespace Afterfall.Presentation.Art
         {
             Matrix4x4 pose = Set(at, 0f, front ? 180f : 0f);
             to.Mesh.Add(Plate(Pane(-0.155f, -0.0775f, 0.155f, 0.0775f, 0.012f, Near ? 3 : 1), 0.012f).Moved(pose).Dress(new Coat(CarStuff.Enamel, 0.62f, 0.63f, 0.6f, 0.4f)));
-            if (_level > 0) return;
+            if (_level > 1) return;
             var ink = new Coat(CarStuff.Enamel, 0.012f, 0.05f, 0.1f, 0.2f);
-            to.Mesh.Add(Letters("KESSEL BASIN", 0.021f).Moved(Set(V(0f, 0.053f, -0.0012f)) * pose).Dress(ink));
-            to.Mesh.Add(Letters(_plan.PlateText, 0.066f, 0.285f).Moved(Set(V(0f, -0.014f, -0.0012f)) * pose).Dress(ink));
+            float before = Near ? -0.0012f : -0.003f;
+            to.Mesh.Add(Letters(_plan.PlateText, 0.066f, 0.285f).Moved(Set(V(0f, -0.014f, before)) * pose).Dress(ink));
+            if (Near) to.Mesh.Add(Letters("KESSEL BASIN", 0.021f).Moved(Set(V(0f, 0.053f, before)) * pose).Dress(ink));
         }
 
         private void Wipers()
