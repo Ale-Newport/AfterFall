@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Afterfall.Core;
 using Afterfall.Domain.Survival;
 using Afterfall.Domain.World;
 using Afterfall.Services;
@@ -112,8 +113,8 @@ namespace Afterfall.Presentation.UI
             GameSession s = Gc.Session;
             PlayerState p = s.Player;
             PlaythroughMetrics m = s.World.Metrics;
-            _facts.text = $"Day {s.World.Clock.Day}\n{Count(m.ZombiesKilled, "infected killed", "infected killed")}\n{Count(m.StructuresBuilt, "structure built", "structures built")}\n" +
-                Count(m.ItemsCrafted, "thing made", "things made") + (m.Deaths > 0 ? $"\nDied {(m.Deaths == 1 ? "once" : m.Deaths + " times")}" : "");
+            _facts.text = $"Day {s.World.Clock.Day}\n{Counted.Of(m.ZombiesKilled, "infected killed", "infected killed")}\n{Counted.Of(m.StructuresBuilt, "structure built", "structures built")}\n" +
+                Counted.Of(m.ItemsCrafted, "thing made", "things made") + (m.Deaths > 0 ? $"\nDied {(m.Deaths == 1 ? "once" : m.Deaths + " times")}" : "");
             foreach (SkillRow row in _skills) Refresh(row, s);
 
             SurvivalState v = p.Vitals;
@@ -136,8 +137,6 @@ namespace Afterfall.Presentation.UI
             UiKit.SetTone(_wounds, WoundRules.NeedsCare(v) ? "warn" : null);
             RefreshEffects(s);
         }
-
-        private static string Count(int n, string one, string many) => $"{n} {(n == 1 ? one : many)}";
 
         private static void Refresh(SkillRow row, GameSession s)
         {

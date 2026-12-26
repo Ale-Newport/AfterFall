@@ -354,7 +354,7 @@ namespace Afterfall.Domain.Power
             net.RunningGenerators = generators.Count;
             net.Consumers = consumers.Count;
             net.UnpoweredConsumers = unpowered;
-            net.Status = unpowered > 0 ? $"{unpowered} consumer(s) without power" : consumers.Count > 0 ? "All consumers powered" : "No load";
+            net.Status = unpowered > 0 ? Counted.Of(unpowered, "consumer") + " without power" : consumers.Count > 0 ? "All consumers powered" : "No load";
         }
 
         private static bool HasFuel(GeneratorState g)
