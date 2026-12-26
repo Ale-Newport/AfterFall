@@ -45,7 +45,7 @@ namespace Afterfall.Presentation
             // The sun and moon never shine together, so whichever is up is URP's main light and casts shadows.
             moon.shadows = LightShadows.Soft;
             moon.shadowStrength = 0.6f;
-            moon.color = new Color(0.62f, 0.72f, 0.98f);
+            moon.color = SkyPalette.MoonLight;
             RenderSettings.sun = sun;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;

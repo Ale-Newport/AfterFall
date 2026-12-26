@@ -25,6 +25,9 @@ namespace Afterfall.Presentation
         internal static float Light { get; private set; }
         internal static float Around { get; private set; }
 
+        /// <summary>How much of the moon the clouds hide, 0 to 1.</summary>
+        internal static float Cloud { get; private set; }
+
         /// <summary>The colour of the light a city sends up (linear).</summary>
         internal static readonly Color SkyColour = new Color(1f, 0.52f, 0.21f) * 0.066f;
 
@@ -49,7 +52,7 @@ namespace Afterfall.Presentation
         /// <summary>Forgets a finished game's city.</summary>
         internal static void Reset()
         {
-            Overhead = Light = Around = 0f;
+            Overhead = Light = Around = Cloud = 0f;
             Shown = AirShown = WetShown = true;
             SkyRig.Lamplight = 0f;
             Shader.SetGlobalVector(AirId, Vector4.zero);
@@ -63,6 +66,7 @@ namespace Afterfall.Presentation
         internal void Update(Vector3 eye, Camera view, float dt)
         {
             var weather = _gc.Session.WeatherNow;
+            Cloud = Mathf.Clamp01((weather.Cloud - 0.15f) / 0.85f);
             Streets.Update(eye, dt);
             Sky.Update(eye.ToWorld(), weather.Cloud, weather.Rain, weather.Storm, dt);
             Mirrors.Update(eye, view, _gc.Wet != null ? _gc.Wet.Film : 0f, dt);
@@ -91,13 +95,24 @@ namespace Afterfall.Presentation
             Around = NightStreets.About(Shown ? Streets.Around(at) : 0f, fire);
         }
 
-        /// <summary>Under the glow of a city the night's own light is a little stronger and warmer: by the glow overhead, so not outside it.</summary>
+        /// <summary>
+        /// Under the glow of a city the night's own light is a little warmer and less blue: by the glow overhead, so not outside it. Clouds
+        /// give the streets less of it than of the moon they hide, so that an alley is darker under them.
+        /// </summary>
         internal static void Tint(ref SkyLook look)
         {
             float over = Mathf.Max(0f, Overhead - 0.16f);
             if (over <= 0f) return;
-            look.AmbientSky = (look.AmbientSky.linear + SkyColour * (over * 0.3f)).gamma;
-            look.AmbientEquator = (look.AmbientEquator.linear + SkyColour * (over * 0.25f)).gamma;
+            float city = Mathf.Clamp01(over * 4f), glow = over * (1f - 0.5f * Cloud), dim = 1f - 0.25f * city * Cloud;
+            look.AmbientSky = (Paler(look.AmbientSky.linear, 0.4f * city) * dim + SkyColour * (glow * 0.3f)).gamma;
+            look.AmbientEquator = (Paler(look.AmbientEquator.linear, 0.4f * city) * dim + SkyColour * (glow * 0.25f)).gamma;
+        }
+
+        // As bright as before.
+        private static Color Paler(Color c, float by)
+        {
+            float l = c.r * 0.2126f + c.g * 0.7152f + c.b * 0.0722f;
+            return Color.Lerp(c, new Color(l, l, l, c.a), by);
         }
 
         /// <summary>The eye is used to the light of this place at once, for the tour's pictures.</summary>
@@ -106,7 +121,7 @@ namespace Afterfall.Presentation
             Survey(eye.ToWorld());
             _indoors = RoomLighting.Shows(eye) ? RoomAir : 0f;
             SkyRig.Lamplight = NightStreets.Colour(Light, CityLights.Night);
-            if (!RoomLighting.Shows(eye)) SkyRig.Adaptation = NightStreets.Eye(Light, Around, CityLights.Night);
+            if (!RoomLighting.Shows(eye)) SkyRig.Adaptation = NightStreets.Eye(Light, Around, CityLights.Night, Cloud);
         }
     }
 }

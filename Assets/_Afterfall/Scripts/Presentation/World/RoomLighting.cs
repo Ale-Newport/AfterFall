@@ -325,7 +325,7 @@ namespace Afterfall.Presentation
             else
             {
                 // Out of doors only the lamps of a city move it, and slowly. What it opened for a dark room it closes as fast as ever.
-                target = NightStreets.Eye(CityNight.Light, CityNight.Around, night);
+                target = NightStreets.Eye(CityNight.Light, CityNight.Around, night, CityNight.Cloud);
                 if (now <= NightStreets.Opens)
                 {
                     SkyRig.Adaptation = NightStreets.Settle(now, target, dt);

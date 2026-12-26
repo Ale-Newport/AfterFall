@@ -56,6 +56,9 @@ namespace Afterfall.Presentation
         /// <summary>Unit vector from the ground towards the sun at a time of day (0..1, 0.5 = noon).</summary>
         public static Vector3 SunDirection(float timeOfDay01) => Celestial(timeOfDay01, Declination);
 
+        /// <summary>The colour of the moon's light.</summary>
+        public static readonly Color MoonLight = new Color(0.62f, 0.72f, 0.98f);
+
         /// <summary>Unit vector towards the moon: roughly opposite the sun, on a slightly lower arc.</summary>
         public static Vector3 MoonDirection(float timeOfDay01) => Celestial(timeOfDay01 + 0.5f, -Declination * 0.6f);
 
@@ -90,7 +93,15 @@ namespace Afterfall.Presentation
             look.AmbientSky = Grey(look.AmbientSky, 0.5f * o, 1f - 0.15f * o - 0.1f * storm);
             look.AmbientEquator = Grey(look.AmbientEquator, 0.4f * o, 1f - 0.1f * o);
             look.SunIntensity *= 1f - 0.72f * o;
-            look.MoonIntensity *= 1f - 0.85f * o;
+            if (look.MoonIntensity > 0f)
+            {
+                // A closed cloud leaves no moon to glint in a wet street. What it lets through comes from the whole sky, so the ground
+                // stays as light.
+                Color moonlight = MoonLight.linear * (look.MoonIntensity * 0.11f * o * 0.6f);
+                look.AmbientSky = (look.AmbientSky.linear + moonlight).gamma;
+                look.AmbientEquator = (look.AmbientEquator.linear + moonlight * 0.5f).gamma;
+                look.MoonIntensity *= 1f - 0.96f * o;
+            }
             look.ShadowStrength *= 1f - 0.75f * o;
             look.Stars *= 1f - o;
             look.FogDensity *= 1f + 1.6f * rain + 1.2f * storm;

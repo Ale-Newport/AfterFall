@@ -13,7 +13,10 @@ namespace Afterfall.Domain.World
         public const float EveningEnds = 22.6f, ShopsShut = 20.2f;
 
         /// <summary>The eye closes this many stops under the brightest lamps, and opens at most this far in an alley between them.</summary>
-        public const float Closes = 0.42f, Opens = 0.3f;
+        public const float Closes = 0.42f, Opens = 0.22f;
+
+        /// <summary>What is left of that opening under a closed cloud, without the moon: there is hardly anything to be seen by.</summary>
+        private const float Moonless = 0.2f;
 
         /// <summary>The light in a street (<see cref="StreetLightMap.At"/>) that neither closes nor opens the eye.</summary>
         private const float Even = 0.09f;
@@ -35,13 +38,14 @@ namespace Afterfall.Domain.World
         /// <summary>
         /// How many stops the eye opens (above 0) or closes for the light around it out of doors at night. <paramref name="city"/> is how
         /// much light there is about (<see cref="About"/>), 0 to 1: away from the city nothing changes, however dark it is.
+        /// <paramref name="cloud"/> hides the moon, by which one makes out the shapes in an alley.
         /// </summary>
-        public static float Eye(float light, float city, float night)
+        public static float Eye(float light, float city, float night, float cloud = 0f)
         {
             float about = Clamp(city) * Clamp(night);
             if (about <= 0f) return 0f;
             double stops = Math.Log(Math.Max(light, 0.004f) / Even, 2);
-            return about * (float)(stops > 0 ? -Closes * Math.Min(1, stops / 2.6) : Opens * Math.Min(1, -stops / 3.2));
+            return about * (float)(stops > 0 ? -Closes * Math.Min(1, stops / 2.6) : Opens * (1f - (1f - Moonless) * Clamp(cloud)) * Math.Min(1, -stops / 3.2));
         }
 
         /// <summary>

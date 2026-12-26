@@ -332,6 +332,8 @@ namespace Afterfall.Tests
         {
             Assert.That(NightStreets.Eye(0.6f, 1f, 1f), Is.LessThan(-0.25f).And.GreaterThanOrEqualTo(-NightStreets.Closes));
             Assert.That(NightStreets.Eye(0f, 1f, 1f), Is.GreaterThan(0.2f).And.LessThanOrEqualTo(NightStreets.Opens));
+            Assert.That(NightStreets.Eye(0f, 1f, 1f, 1f), Is.InRange(0.01f, 0.06f), "less without the moon");
+            Assert.That(NightStreets.Eye(0.6f, 1f, 1f, 1f), Is.EqualTo(NightStreets.Eye(0.6f, 1f, 1f)), "the lamps shine under clouds as well");
             foreach (float light in new[] { 0f, 0.1f, 1f })
             {
                 Assert.That(NightStreets.Eye(light, 0f, 1f), Is.Zero, "in the country");
