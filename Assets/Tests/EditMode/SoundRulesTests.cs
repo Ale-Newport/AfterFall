@@ -3,8 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Audio;
 using Afterfall.Domain.World;
+using Afterfall.Services;
 using NUnit.Framework;
 
 namespace Afterfall.Tests.EditMode
@@ -80,6 +83,64 @@ namespace Afterfall.Tests.EditMode
             StringAssert.StartsWith("infected_scream", InfectedVoiceRules.Clip(InfectedMood.Chasing, true, 1, 0.3f));
             StringAssert.StartsWith("infected_snarl", InfectedVoiceRules.Clip(InfectedMood.Breaching, false, 1, 0.3f));
             Assert.Less(InfectedVoiceRules.Pause(InfectedMood.Chasing).Max, InfectedVoiceRules.Pause(InfectedMood.Idle).Min);
+        }
+
+        [Test]
+        public void AtAWindowTheyBreakInAsTheyDoAtADoor()
+        {
+            var z = new ZombieState { Mode = ZombieMode.Chase };
+            Assert.AreEqual(InfectedMood.Chasing, InfectedVoiceRules.Mood(z));
+            z.AtWindow = "house:0:3";
+            Assert.IsTrue(InfectedVoiceRules.BreaksIn(z));
+            Assert.AreEqual(InfectedMood.Breaching, InfectedVoiceRules.Mood(z));
+            z.Climb = 0.5f;
+            Assert.AreEqual(InfectedMood.Breaching, InfectedVoiceRules.Mood(z), "and while it climbs in");
+            z.LeaveWindow();
+            z.BreachTarget = new EntityId(7);
+            Assert.AreEqual(InfectedMood.Breaching, InfectedVoiceRules.Mood(z));
+            z.Down = 1f;
+            Assert.AreEqual(InfectedMood.Idle, InfectedVoiceRules.Mood(z), "one that was felled beats at nothing");
+            z.Down = 0f;
+            z.Stagger = 0.4f;
+            Assert.AreEqual(InfectedMood.Silent, InfectedVoiceRules.Mood(z));
+        }
+
+        [Test]
+        public void OneThatCrawls_DragsItselfAndIsHeardFromTheGround()
+        {
+            GameSession s = TestSupport.NewSession(9351);
+            s.Threats.SpawningEnabled = false;
+            Vec3 at = s.Player.Position + new Vec3(20f, 0f, 0f);
+            ZombieState walker = s.Zombies.Spawn(at, "wanderer", new DeterministicRandom(1)), crawler = s.Zombies.Spawn(at, "wanderer", new DeterministicRandom(2));
+            s.Zombies.Become(crawler, InfectedKinds.Crawler);
+            Assert.IsFalse(crawler.IsDown, "it is not knocked down, it is what it is");
+            foreach (bool left in new[] { true, false })
+            {
+                Assert.IsTrue(InfectedVoiceRules.Drags(s.Zombies.LiesLow(crawler), left, false), "it has no foot to step with");
+                Assert.AreEqual(left, InfectedVoiceRules.Drags(s.Zombies.LiesLow(walker), left, false), "one foot steps, the other is dragged");
+                Assert.IsFalse(InfectedVoiceRules.Drags(false, left, true), "a runner in full chase drags neither");
+            }
+            Assert.Less(InfectedVoiceRules.MouthHeight(s.Zombies.LiesLow(crawler)), 0.6f);
+            Assert.Greater(InfectedVoiceRules.MouthHeight(s.Zombies.LiesLow(walker)), 1.4f);
+        }
+
+        [Test]
+        public void WhoIsAfterSomebodyElse_IsNotSaidToBeAfterTheSurvivor()
+        {
+            var z = new ZombieState { Mode = ZombieMode.Chase };
+            Assert.IsTrue(StealthRules.HuntsAnother(z));
+            StringAssert.DoesNotContain("you", InfectedVoiceRules.Caption(InfectedMood.Chasing, false, true));
+            StringAssert.Contains("you", InfectedVoiceRules.Caption(InfectedMood.Chasing, false));
+            Assert.AreEqual(CaptionRank.News, InfectedVoiceRules.Rank(InfectedMood.Chasing, true));
+            Assert.AreEqual(CaptionRank.Threat, InfectedVoiceRules.Rank(InfectedMood.Chasing));
+            Assert.AreEqual(CaptionRank.Threat, InfectedVoiceRules.Rank(InfectedMood.Breaching));
+            Assert.AreEqual(CaptionRank.Background, InfectedVoiceRules.Rank(InfectedMood.Idle));
+            Assert.IsFalse(InfectedVoiceRules.StrikesAnother(z), "without another target a blow is meant for the survivor");
+            z.WindUpPrey = 4;
+            Assert.IsTrue(InfectedVoiceRules.StrikesAnother(z));
+            z.WindUpPrey = -1;
+            z.WindUpTarget = new EntityId(9);
+            Assert.IsTrue(InfectedVoiceRules.StrikesAnother(z));
         }
 
         [Test]

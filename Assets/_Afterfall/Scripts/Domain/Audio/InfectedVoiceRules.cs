@@ -1,4 +1,5 @@
 using System;
+using Afterfall.Domain.AI;
 
 namespace Afterfall.Domain.Audio
 {
@@ -33,6 +34,34 @@ namespace Afterfall.Domain.Audio
         public const int Crowd = 12;
 
         public const float CrowdReach = 80f;
+
+        /// <summary>What one of them is doing, for its voice.</summary>
+        public static InfectedMood Mood(ZombieState z)
+        {
+            if (z.IsDead || z.Stagger > 0f) return InfectedMood.Silent;
+            if (z.IsDown) return InfectedMood.Idle;
+            if (BreaksIn(z)) return InfectedMood.Breaching;
+            switch (z.Mode)
+            {
+                case ZombieMode.Attack:
+                case ZombieMode.Chase: return InfectedMood.Chasing;
+                case ZombieMode.Investigate:
+                case ZombieMode.Search: return InfectedMood.Searching;
+                default: return InfectedMood.Idle;
+            }
+        }
+
+        /// <summary>It beats at a door, a wall or a window, or climbs in through one.</summary>
+        public static bool BreaksIn(ZombieState z) => z.BreachTarget.IsValid || z.AtWindow.Length > 0;
+
+        /// <summary>The blow it raises its arms for is meant for somebody else than the survivor.</summary>
+        public static bool StrikesAnother(ZombieState z) => z.WindUpTarget.IsValid || z.WindUpPrey >= 0;
+
+        /// <summary>How far above the ground a voice comes from (m): one that lies or crawls is heard down there.</summary>
+        public static float MouthHeight(bool liesLow) => liesLow ? 0.4f : 1.6f;
+
+        /// <summary>Whether a step is a foot dragged along: every other one, none of a runner in full chase, and all there is of one that crawls.</summary>
+        public static bool Drags(bool crawls, bool left, bool sprints) => crawls || (left && !sprints);
 
         /// <summary>Seconds until the next call: (shortest, longest).</summary>
         public static (float Min, float Max) Pause(InfectedMood mood)
@@ -84,17 +113,21 @@ namespace Afterfall.Domain.Audio
         /// <summary>How loud the murmur of many is.</summary>
         public static float Murmur(int count) => count <= Crowd ? 0f : Math.Min(1f, 0.25f + (count - Crowd) / 60f);
 
+        /// <summary>How much the caption of a call matters.</summary>
+        public static CaptionRank Rank(InfectedMood mood, bool another = false) =>
+            mood == InfectedMood.Idle || mood == InfectedMood.Silent ? CaptionRank.Background : mood == InfectedMood.Searching || another ? CaptionRank.News : CaptionRank.Threat;
+
         /// <summary>A distance in words that make no false promise of accuracy.</summary>
         public static string Distance(float metres) => metres < 6f ? "very close" : metres < 18f ? "close" : metres < 38f ? "nearby" : "far off";
 
-        /// <summary>What the caption says of a call.</summary>
-        public static string Caption(InfectedMood mood, bool runner)
+        /// <summary>What the caption says of a call; <paramref name="another"/>: it is after somebody else than the survivor.</summary>
+        public static string Caption(InfectedMood mood, bool runner, bool another = false)
         {
             switch (mood)
             {
                 case InfectedMood.Idle: return "infected moan";
                 case InfectedMood.Searching: return "infected growl, searching";
-                case InfectedMood.Chasing: return runner ? "infected scream, it has seen you" : "infected snarl, it has seen you";
+                case InfectedMood.Chasing: return (runner ? "infected scream, " : "infected snarl, ") + (another ? "it is after somebody else" : "it has seen you");
                 case InfectedMood.Breaching: return "infected breaking through";
                 default: return "";
             }
