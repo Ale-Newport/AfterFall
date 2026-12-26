@@ -326,13 +326,48 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual("police", came.DefId);
             Assert.AreEqual(1, loaded.Vehicles.Values.Count(v => v.SeedKey == old[1].SeedKey));
 
-            // Once there it is saved like any other: two saves are the same to the letter, and another load changes nothing.
-            Assert.AreEqual(Body(loaded), Body(loaded));
-            int count = loaded.Vehicles.Count;
+            // Once there it is saved like any other: another load and another save change nothing, to the letter.
             WorldState twice = Reload(loaded);
+            Assert.AreEqual(Body(loaded), Body(twice));
             new GameSession(TestSupport.Content, twice).Streaming.Warm(twice.Player.Position);
-            Assert.AreEqual(count, twice.Vehicles.Count);
+            Assert.AreEqual(Vehicles(loaded), Vehicles(twice));
             Assert.AreEqual(Count(came.Storage), Count(twice.Vehicles[came.Id].Storage));
+        }
+
+        /// <summary>The vehicles as they are saved: kind, place, paint, state and everything in them.</summary>
+        private static string Vehicles(WorldState w) => SaveSerializer.ParseObject(SaveSerializer.Serialize(w, "fleet", 0))["payload"]["World"]["Vehicles"].ToString();
+
+        [Test]
+        public void ASaveOfEveryWorldVersion_KeepsItsVehicles_ToTheLetter()
+        {
+            foreach ((int version, string content) in new[] { (1, ""), (2, ""), (3, ""), (3, GameSettings.NorthbridgeContent), (3, GameSettings.HillsideContent) })
+            {
+                string name = $"version {version}, contents {content}";
+                GameSettings settings = GameSettings.FromPreset(DifficultyPreset.Survival);
+                settings.WorldVersion = version;
+                settings.BasinContent = content;
+                GameSession g = NewGameFactory.Create(TestSupport.Content, Seed, settings);
+                if (content != "") g.Player.Position = g.World.Layout.Ground(1309f, 6900f);
+                g.Streaming?.Warm(g.Player.Position);
+                Assert.Greater(g.World.Vehicles.Count, 0, name);
+                if (content == "")
+                    foreach (VehicleState v in g.World.Vehicles.Values)
+                        CollectionAssert.Contains(new[] { "sedan", "pickup", "atv" }, v.DefId, $"{name}: {v.SeedKey}");
+
+                // One of them has been used.
+                VehicleState mine = g.World.Vehicles.Values.OrderBy(v => v.SeedKey, StringComparer.Ordinal).First();
+                mine.Position += new Vec3(2f, 0f, 3f);
+                mine.Paint = 7;
+                mine.Storage.TryAdd("planks", 2);
+                string before = Vehicles(g.World), body = Body(g.World);
+
+                WorldState loaded = Reload(g.World);
+                Assert.AreEqual(body, Body(loaded), name + ": saved, loaded and saved again");
+                var resumed = new GameSession(TestSupport.Content, loaded);
+                resumed.Streaming?.Warm(loaded.Player.Position);
+                Assert.AreEqual(before, Vehicles(loaded), name + ": after the game has gone on");
+                TestContext.WriteLine($"{name}: {loaded.Vehicles.Count} vehicles, {string.Join(", ", loaded.Vehicles.Values.GroupBy(v => v.DefId).OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => k.Key + " " + k.Count()))}");
+            }
         }
 
         [Test]
