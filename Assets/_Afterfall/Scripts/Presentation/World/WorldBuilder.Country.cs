@@ -104,7 +104,7 @@ namespace Afterfall.Presentation
             float steep = slope + n3 * 6f + n4 * 2f;
             float rock = Smooth(29f, 41f, steep + n2 * 9f);
             float rockLine = region ? 125f : 52f;
-            float high = Smooth(rockLine, rockLine + 10f, h + n2 * 8f) * Smooth(0.05f, 0.35f, n2 + n3 * 0.3f);
+            float high = Smooth(rockLine, rockLine + 10f, h + n2 * 8f) * Smooth(0.14f, 0.42f, n2 + n3 * 0.45f);
             if (region) high = Mathf.Max(high, Smooth(170f, 190f, h + n2 * 10f));
             // Where trees have found soil on a height the rock shows in places only.
             rock = Mathf.Max(rock, high * (1f - forest * (0.94f - 0.5f * Smooth(0.15f, 0.45f, n2 + n3 * 0.3f))));

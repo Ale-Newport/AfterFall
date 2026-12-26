@@ -6,9 +6,9 @@ Forests, hedges and the ground under them. The rules are in `Domain/World/Woodla
 
 The generator's resource nodes stay where they were. Between them `Woodland` plants the rest of the forest, one 512 m tile at a time, from the seed and the place alone:
 
-- `WoodlandField` says on a 4 m lattice how thick the forest is and where its trails run. It follows the rule the generator's own trees follow, with a ragged edge and glades. Planting and painting both read it, so the forest floor lies under the trees.
+- `WoodlandField` says on a 4 m lattice how thick the forest is and where its trails run. It follows the rule the generator's own trees follow, with a ragged edge and glades, and puts copses of a few dozen trees into the open country between (not on farmland, in towns or on the beach). Planting and painting both read it, so the forest floor lies under the trees.
 - Trees stand on a jittered grid of 4.9 m: spruce, pine, birch, oak and dead trees in groves. Bushes and young trees use a grid of 3.4 m and crowd at edges and in glades. Fallen trunks, old stumps and boulders use one of 16 m; trunks lie along a slope.
-- In farmland the boundaries of the fields (`FieldPattern`) carry hedges with gaps in them, and now and then a tree.
+- In farmland the boundaries of the fields (`FieldPattern`) carry hedges of bushes and low trees with gaps in them, and now and then a tall tree.
 - Nothing stands on roads, trails, water, steep rock, in houses or on the way to their doors, or on a resource node. Every place draws the same count of random numbers whatever becomes of it, so one thing never moves another.
 
 A tile takes about 10 ms on a worker and the 40 used last are kept.

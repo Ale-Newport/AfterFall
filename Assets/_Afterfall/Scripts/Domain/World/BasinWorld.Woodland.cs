@@ -7,15 +7,23 @@ namespace Afterfall.Domain.World
     // Where the woodland of the basin and the coast stands, and the land cover without the steps of its survey.
     public sealed partial class BasinWorld
     {
-        /// <summary>How strong the forest is at a place (0 to 1): the rule the generator's own trees follow, softened.</summary>
+        /// <summary>How strong the forest is at a place (0 to 1): the rule the generator's own trees follow, softened, and copses between.</summary>
         internal float WoodStrength(float x, float z)
         {
-            if (IsCoast) return Mask(x, z, 2);
+            if (IsCoast)
+            {
+                _coast.Shares(x, z, out float farm, out float wood, out float town);
+                return wood > 0.95f ? wood : Math.Max(wood, Copse(x, z) * S(0.12f, 0f, farm * S(6600f, 6400f, z) + town) * S(14.9f, 15.4f, _coast.Height(x, z)));
+            }
             // Greater Millbrook keeps the forests of its own generator.
             if (x < BlockSize && z < BlockSize) return S(-0.14f, 0.2f, WorldGenerator.RegionForest(_seed, x, z));
             BiomeSample b = Biome(x, z);
-            return S(0.14f, 0.55f, b.Forest * S(560f, 480f, Terrain(x, z)));
+            float low = S(560f, 480f, Terrain(x, z)), forest = S(0.14f, 0.55f, b.Forest * low);
+            return forest > 0.95f ? forest : Math.Max(forest, Copse(x, z) * low * S(0.3f, 0.1f, b.Farm + b.City + b.Marsh + b.Badlands + b.Beach + b.Lakes + b.Snow));
         }
+
+        /// <summary>Copses stand about the open country, a few dozen trees each.</summary>
+        private float Copse(float x, float z) => S(0.22f, 0.4f, Noise.Fbm(_seed + 871, x * 0.015f, z * 0.015f, 2));
 
         /// <summary>The share of a kind of land cover round a place: the survey's squares of 8 m, blurred over 24 m.</summary>
         private float Mask(float x, float z, int kind) => _coast.Share(x, z, kind);
