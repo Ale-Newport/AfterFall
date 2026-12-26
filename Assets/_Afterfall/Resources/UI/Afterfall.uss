@@ -250,7 +250,7 @@
 .prompt-track { width: 220px; height: 6px; margin: 3px 0 2px 0; border-radius: 3px; background-color: rgba(0, 0, 0, 0.6); }
 .prompt-fill { height: 100%; border-radius: 3px; background-color: rgb(226, 178, 84); }
 .hud-prompt--row {
-    left: 18%; right: 18%; top: auto; bottom: 78px; max-width: none; padding: 3px 8px;
+    left: 20%; right: 20%; top: auto; bottom: 78px; max-width: none; padding: 3px 8px;
     flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center;
 }
 .hud-prompt--row > .prompt-line { margin: 2px 8px; }
@@ -284,7 +284,7 @@
 .journal-message.toast--Danger { background-color: rgba(60, 16, 14, 0.5); }
 .journal-message-when { font-size: 12px; color: rgb(160, 156, 145); }
 .hud-hand > .hud-equipped { margin-top: 0; margin-left: 6px; }
-.hud-craft { position: absolute; right: 18px; bottom: 300px; width: 280px; }
+.hud-craft { position: absolute; right: 18px; bottom: 308px; width: 280px; }
 .hud-placement { position: absolute; left: 50%; bottom: 100px; width: 520px; margin-left: -260px; }
 .hud-warning { position: absolute; left: 18px; top: 14px; width: 420px; }
 /* Above the hotbar, the sound captions and two lines about the vehicle: with a large interface scale all of them come this far to the left. */
@@ -460,8 +460,8 @@
     position: absolute; left: 32%; right: 32%; bottom: 142px; -unity-text-align: middle-center; font-size: 15px; white-space: normal;
     background-color: rgba(18, 20, 18, 0.82); border-radius: 5px; padding: 4px 10px; color: rgb(236, 228, 204);
 }
-/* Instruments at the wheel, left of the minimap */
-.drive-dial { position: absolute; right: 250px; bottom: 96px; width: 164px; height: 176px; align-items: center; }
+/* Instruments at the wheel, left of the minimap and above two lines of keys (.hud-prompt--row; HudBoxTests) */
+.drive-dial { position: absolute; right: 250px; bottom: 138px; width: 164px; height: 176px; align-items: center; }
 .drive-speed { position: absolute; left: 0; right: 0; top: 40px; -unity-text-align: middle-center; font-size: 38px; -unity-font-style: bold; color: rgb(250, 246, 232); }
 .drive-unit { position: absolute; left: 0; right: 0; top: 84px; -unity-text-align: middle-center; font-size: 12px; color: rgb(196, 190, 170); }
 .drive-gear { position: absolute; left: 0; right: 0; top: 100px; -unity-text-align: middle-center; font-size: 20px; -unity-font-style: bold; color: rgb(250, 190, 92); }
