@@ -117,7 +117,13 @@ namespace Afterfall.Presentation.UI
         /// <summary>Moves toasts left of the strategic view's right-hand panel so they do not cover it.</summary>
         public void SetToastsBesidePanel(bool beside) => UiKit.SetClass(_toastColumn, "toasts--beside-panel", beside);
 
+        /// <summary>Says something beside the mouse pointer; with the gamepad in use the pointer lies still and says nothing.</summary>
         public void ShowTooltip(string text, Vector2 panelPosition)
+        {
+            if (!UsingPad) SayBeside(text, panelPosition);
+        }
+
+        private void SayBeside(string text, Vector2 panelPosition)
         {
             if (string.IsNullOrEmpty(text))
             {

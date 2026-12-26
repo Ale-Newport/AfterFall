@@ -334,6 +334,11 @@ namespace Afterfall.Presentation.UI
             _listWasOpen = FindOpenList() != null;
             VisualElement scope = Scope();
             bool pad = UsingPad;
+            if (pad != _padBefore)
+            {
+                _padBefore = pad;
+                if (pad) HideTooltip();
+            }
             if (scope != _scope)
             {
                 _scope = scope;
@@ -405,6 +410,7 @@ namespace Afterfall.Presentation.UI
         }
 
         private int _helpFor = -1;
+        private bool _padBefore;
 
         private void ShowHelp(bool show, VisualElement now)
         {

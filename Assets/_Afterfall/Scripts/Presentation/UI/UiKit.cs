@@ -217,9 +217,9 @@ namespace Afterfall.Presentation.UI
             _key = this.Put(UiKit.Text(key ?? "", "slot-key"));
             _key.pickingMode = PickingMode.Ignore;
             RegisterCallback<PointerDownEvent>(e => Clicked?.Invoke(this, e));
-            RegisterCallback<PointerEnterEvent>(e => UiManager.Current?.ShowItem(this, e.position));
-            RegisterCallback<PointerMoveEvent>(e => UiManager.Current?.ShowItem(this, e.position));
-            RegisterCallback<PointerLeaveEvent>(e => UiManager.Current?.HideItem());
+            RegisterCallback<PointerEnterEvent>(e => UiManager.Current?.PointAt(this, e.position));
+            RegisterCallback<PointerMoveEvent>(e => UiManager.Current?.PointAt(this, e.position));
+            RegisterCallback<PointerLeaveEvent>(e => UiManager.Current?.PointAt(null, e.position));
             RegisterCallback<DetachFromPanelEvent>(e => UiManager.Current?.HideItem());
         }
 

@@ -16,8 +16,16 @@ namespace Afterfall.Presentation.UI
         public void ShowItem(ItemSlot slot, Vector2 panelPosition)
         {
             ItemNote note = Note;
-            if (note == null || !_window.Root.Contains(slot)) ShowTooltip(slot.HoverText, panelPosition);
+            if (note == null || !_window.Root.Contains(slot)) SayBeside(slot.HoverText, panelPosition);
             else note.Show(slot.HoverText.Length > 0 ? slot : null);
+        }
+
+        /// <summary>The mouse pointer is over a slot, or has left it (null). With the gamepad the slot in focus is described instead.</summary>
+        public void PointAt(ItemSlot slot, Vector2 panelPosition)
+        {
+            if (UsingPad) return;
+            if (slot != null) ShowItem(slot, panelPosition);
+            else HideItem();
         }
 
         public void HideItem()

@@ -70,7 +70,10 @@ namespace Afterfall.Presentation.UI
                 Rect r = e.worldBound;
                 // The edges of the screen that redden or darken are no readouts.
                 if (r.width >= all.width - 1f && r.height >= all.height - 1f) continue;
-                bool hide = e == _vitals ? _behind : e == _hotbarRow && pad || (e == _hotbarRow || e == Minimap.Root) ? _row || r.Overlaps(window) : r.width > 0f && r.Overlaps(window);
+                bool hide = e == _vitals ? _behind
+                    : e == _hotbarRow ? pad || _row || r.Overlaps(window)
+                    : e == Minimap.Root ? _row || r.Overlaps(window)
+                    : r.width > 0f && r.Overlaps(window);
                 Visibility want = hide ? Visibility.Hidden : Visibility.Visible;
                 if (e.style.visibility != want) e.style.visibility = want;
             }

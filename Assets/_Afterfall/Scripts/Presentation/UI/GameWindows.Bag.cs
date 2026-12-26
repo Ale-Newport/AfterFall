@@ -61,8 +61,8 @@ namespace Afterfall.Presentation.UI
                 _wornSlots[i].Set(i < _wornShown ? worn.GetSlot(_wornAt[i]) : ItemStack.Empty, items);
             }
             _wornRows = rows;
-            _wornInfo.text = _wornShown == 0 ? "Nothing extra. Right-click clothing in the backpack to put it on."
-                : $"Warmth +{WearRules.Insulation(worn, items):0.#} °C · protection {WearRules.Protection(worn, items) * 100f:0} % · click a piece to take it off";
+            _wornInfo.text = _wornShown == 0 ? Gc.Input.UsingPad ? "Nothing extra. Use clothing to put it on." : "Nothing extra. Right-click clothing to put it on."
+                : $"Warmth +{WearRules.Insulation(worn, items):0.#} °C · protection {WearRules.Protection(worn, items) * 100f:0} % · choose one to take off";
         }
 
         private void BuildBag(VisualElement column)

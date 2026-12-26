@@ -16,6 +16,9 @@ namespace Afterfall.Presentation.UI
         /// <summary>From this many letters on a description is set smaller, and from this many as small as it gets.</summary>
         private const int Long = 150, Longest = 260;
 
+        /// <summary>With a gamepad the line at the foot of the screen says what its buttons do; this is what the note is for.</summary>
+        private const string PadHint = "Go to a stack to read about it here.";
+
         private readonly VisualElement _icon;
         private readonly Label _title, _facts, _about;
         private readonly string _hint;
@@ -95,7 +98,7 @@ namespace Afterfall.Presentation.UI
                 _facts.text = of.Facts;
             }
             // Descriptions name keys as they are at first; the player may have changed them, or hold a gamepad.
-            string about = any ? of.About : _hint, more = any && More != null ? More(of) : "";
+            string about = any ? of.About : pad ? PadHint : _hint, more = any && More != null ? More(of) : "";
             if (more.Length > 0) about = about.Length > 0 ? about + "\n" + more : more;
             _about.text = input != null ? input.Hint(about) : about;
             UiKit.SetClass(_about, "item-note-about--long", any && about.Length > Long && about.Length <= Longest);
