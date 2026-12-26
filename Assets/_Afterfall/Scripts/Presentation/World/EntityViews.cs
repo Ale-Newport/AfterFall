@@ -562,7 +562,7 @@ namespace Afterfall.Presentation
             if (_crops != null && s.Crop != null)
             {
                 _crops.Show(s.Crop.Planted, cropForm, Mathf.Clamp01(s.Crop.Growth));
-                if (_soilMat != null) MaterialLibrary.SetColor(_soilMat, StructurePalette.Earth(s.Crop.Water));
+                if (_soilMat != null) MaterialLibrary.SetColor(_soilMat, _crops.Bed(StructurePalette.Earth(s.Crop.Water), s.Crop.Growth, Vector3.Distance(observer, transform.position)));
             }
             if (_light != null)
             {
