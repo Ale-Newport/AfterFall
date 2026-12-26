@@ -93,8 +93,8 @@ float4 AfterfallMist(float3 eye, float3 dir, float away)
     return float4(light * hidden, 1.0 - hidden);
 }
 
-// The same for a surface drawn after the air was laid over the picture, in place of MixFog.
-float3 AfterfallThroughAir(float3 color, float3 positionWS, float fogFactor, float2 pixel)
+// The same for a surface drawn after the air was laid over the picture, in place of MixFog. Without the sun's beams.
+float3 AfterfallThroughHaze(float3 color, float3 positionWS, float fogFactor)
 {
     color = MixFog(color, fogFactor);
     if (_AfterfallAirHorizon.w <= 0.0) return color;
@@ -103,8 +103,21 @@ float3 AfterfallThroughAir(float3 color, float3 positionWS, float fogFactor, flo
     float4 over = AfterfallAirOver(_WorldSpaceCameraPos, ray / max(away, 1e-3), away, 1.0 - ComputeFogIntensity(fogFactor));
     color = color * over.a + over.rgb;
     float4 mist = AfterfallMist(_WorldSpaceCameraPos, ray / max(away, 1e-3), away);
-    color = color * mist.a + mist.rgb;
-    if (_AfterfallBeamsDrawn > 0.0) color += _MainLightColor.rgb * LOAD_TEXTURE2D_X(_AfterfallBeams, int2(pixel) >> 1).r;
+    return color * mist.a + mist.rgb;
+}
+
+// The sun's beams in the air before the solid world at a pixel.
+float3 AfterfallBeamsAt(float2 pixel)
+{
+    float3 beams = float3(0.0, 0.0, 0.0);
+    if (_AfterfallBeamsDrawn > 0.0) beams = _MainLightColor.rgb * LOAD_TEXTURE2D_X(_AfterfallBeams, int2(pixel) >> 1).r;
+    return beams;
+}
+
+float3 AfterfallThroughAir(float3 color, float3 positionWS, float fogFactor, float2 pixel)
+{
+    color = AfterfallThroughHaze(color, positionWS, fogFactor);
+    if (_AfterfallAirHorizon.w > 0.0) color += AfterfallBeamsAt(pixel);
     return color;
 }
 

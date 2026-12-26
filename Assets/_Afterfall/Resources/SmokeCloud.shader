@@ -17,6 +17,8 @@ Shader "Hidden/Afterfall/SmokeCloud"
 
     TEXTURE3D(_AfterfallCloudNoise);
     SAMPLER(sampler_AfterfallCloudNoise);
+    #define BEAMS 75.0 // metres of air that the sun's beams come out of where nothing ends them sooner (GroundMist.BeamReach: from half of it they fade)
+
     TEXTURE2D(_CloudPlan);
     float4 _AfterfallFireLook; // brightness for the hour's exposure; z: colour for its grading
     float4 _CloudMiddle; // xyz, steps
@@ -104,12 +106,14 @@ Shader "Hidden/Afterfall/SmokeCloud"
     #endif
     }
 
-    Picture InTheAir(float3 color, float hidden, float3 ray, float2 away, int2 pixel)
+    Picture InTheAir(float3 color, float hidden, float3 ray, float2 away, float solid, int2 pixel)
     {
         Picture picture = (Picture)0;
         if (hidden < 0.003) return picture;
         float3 at = _WorldSpaceCameraPos + ray * away.x;
-        color = AfterfallThroughAir(color / hidden, at, ComputeFogFactor(TransformWorldToHClip(at).z), pixel);
+        color = AfterfallThroughHaze(color / hidden, at, ComputeFogFactor(TransformWorldToHClip(at).z));
+        // Of the sun's beams only those before it: they are measured up to what stands behind, which would show in it as a dark shape.
+        if (_AfterfallAirHorizon.w > 0.0) color += AfterfallBeamsAt(pixel) * saturate(away.x / clamp(solid, 0.1, BEAMS));
         picture.color = float4(color * hidden, hidden);
         picture.far = float4(away * (dot(ray, -UNITY_MATRIX_V[2].xyz) * hidden), 0.0, hidden);
         return picture;
@@ -165,7 +169,7 @@ Shader "Hidden/Afterfall/SmokeCloud"
                 sky = lerp(dot(sky, float3(0.33, 0.34, 0.33)).xxx, sky, 0.3);
                 side = lerp(dot(side, float3(0.33, 0.34, 0.33)).xxx, side, 0.3);
                 float3 color = float3(0.545, 0.555, 0.57) * (sky * (found.x * 0.75) + side * (found.z * 0.26) + sun * (found.y * 0.42) + lamps * (found.z * 0.42));
-                return InTheAir(color, 1.0 - found.w, ray, away, pixel);
+                return InTheAir(color, 1.0 - found.w, ray, away, solid, pixel);
             }
             ENDHLSL
         }
@@ -219,7 +223,7 @@ Shader "Hidden/Afterfall/SmokeCloud"
                 LightAt(_WorldSpaceCameraPos + ray * min(near + blast.size, far), (pixel + 0.5) * _CameraDepthTexture_TexelSize.xy, sky, side, sun, lamps);
                 float4 found = AfterfallBlastRay(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), TEXTURE2D_ARGS(_CloudPlan, sampler_LinearClamp), blast, eye, ray, near, far,
                     _CloudMiddle.w, dither, sky + lamps * 0.6, sun * 0.8, _AfterfallFireLook.x, _AfterfallFireLook.z, away);
-                return InTheAir(found.rgb, 1.0 - found.w, ray, away, pixel);
+                return InTheAir(found.rgb, 1.0 - found.w, ray, away, solid, pixel);
             }
             ENDHLSL
         }
