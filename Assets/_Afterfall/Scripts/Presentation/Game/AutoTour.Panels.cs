@@ -31,6 +31,7 @@ namespace Afterfall.Presentation
         private static readonly float[] PanelScales = { 0.8f, 1f, 1.3f, 1.6f };
         private static readonly Regex AnyNumber = new Regex("[0-9]+");
 
+        private readonly List<(string Name, double Milliseconds)> _panelCosts = new List<(string, double)>();
         private int _panelsSound, _panelsAll, _panelShot;
 
         partial void RegisterPanelsScenes() => _scenes["windows_ui"] = PanelsScene;
@@ -95,6 +96,13 @@ namespace Afterfall.Presentation
             yield return PanelScreen(1600, 900);
             ui.ApplyScale(_boot.Settings.UiScale);
             yield return null;
+            if (ui.CurrentWindow != null)
+            {
+                // An open window is refreshed ten times a second.
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                for (int i = 0; i < 20 && ui.CurrentWindow != null; i++) ui.CurrentWindow.Refresh();
+                _panelCosts.Add((name, watch.Elapsed.TotalMilliseconds / 20));
+            }
             _panelsAll++;
             if (found.Count == 0)
             {
@@ -366,6 +374,7 @@ namespace Afterfall.Presentation
             }
             _boot.Saves.Store.DeleteRun(other);
             Line($"{_panelsSound} of {_panelsAll} windows and pages are sound at every size");
+            Line("A refresh takes at most: " + string.Join(", ", _panelCosts.OrderByDescending(c => c.Milliseconds).Take(6).Select(c => $"{c.Name} {c.Milliseconds:0.00} ms")));
 
             // Other scenes go on in the world the tour started in.
             _boot.LoadGame(home);
