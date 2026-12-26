@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace Afterfall.Presentation
 {
-    // What stands and lies along the streets: the edge of the pavements, lights and lanes, the oaks beside a road, and the
+    // What stands and lies along the streets: the edge of the pavements, crossings with and without lights, the oaks beside a road, and the
     // posts of a filling station (in the valley, where there is one with a canopy).
     public sealed partial class AutoTour
     {
@@ -55,9 +55,21 @@ namespace Afterfall.Presentation
                 yield return Capture("edges_5_wait");
             }
 
-            // Where only lanes meet: no post and no stop line in the grass.
-            StreetTraffic.District lanes = gc.Session.Traffic.Nearby.Where(d => !d.Lit).OrderBy(d => Vec3.DistanceXZ(d.A, here)).FirstOrDefault();
-            Check(lanes != null && lanes.Posts.Length == 0, "Lanes meet near the start, without any post");
+            // Streets of the town come into a main road without pavements: lights for the drivers, none for people on foot.
+            StreetTraffic.District mixed = gc.Session.Traffic.Nearby.Where(d => d.Lit && !d.WalkPosted).OrderBy(d => Vec3.DistanceXZ(d.A, here)).FirstOrDefault();
+            Check(mixed != null && mixed.Heads.Length > 0 && mixed.Posts.Length == mixed.Heads.Length, "Where the town meets a main road without pavements, lights stand for the drivers only");
+            Aim(gc, On(1000f, 3602.6f, 1.8f), On(1019f, 3601f, 1.6f), 66f);
+            yield return Seconds(1f);
+            yield return Capture("edges_6_town_meets_main_road");
+
+            // Out on the main road only lanes come in: no post at all, and the drivers take turns.
+            StreetTraffic.District open = gc.Session.Traffic.Nearby.Where(d => !d.Lit && d.Approaches.Any(a => a.Lined)).OrderBy(d => Vec3.DistanceXZ(d.A, here)).FirstOrDefault();
+            Check(open != null && open.Posts.Length == 0, "Lanes come into a main road near the start, without any post");
+            Aim(gc, On(1013.4f, 3592f, 2.6f), On(1010f, 3570f, 0.6f), 62f);
+            yield return Seconds(1f);
+            yield return Capture("edges_10_main_road_without_lights");
+            yield return DriversTakeTurns(gc);
+
             PropPlacement home = layout.EnsureChunk(WorldLayout.ChunkOf(952), WorldLayout.ChunkOf(3657)).Blocks
                 .OrderBy(b => (b.Position.X - 952f) * (b.Position.X - 952f) + (b.Position.Z - 3657f) * (b.Position.Z - 3657f)).First();
             PlacedPlan house = BuildingPlans.PlaceCityBlock(home);
@@ -72,6 +84,35 @@ namespace Afterfall.Presentation
             yield return Capture("edges_7_residential_lane");
 
             yield return RoadsideOaks(gc);
+        }
+
+        /// <summary>For a while: how long the drivers near the survivor stand at crossings without lights while nobody crosses.</summary>
+        private IEnumerator DriversTakeTurns(GameController gc)
+        {
+            StreetTraffic traffic = gc.Session.Traffic;
+            var since = new Dictionary<StreetTraffic.Car, double>();
+            int went = 0;
+            double longest = 0;
+            for (double until = gc.Session.Now + 60; gc.Session.Now < until;)
+            {
+                foreach (StreetTraffic.Car car in traffic.NearbyCars)
+                {
+                    StreetTraffic.District at = car.Speed > 0.05f ? null : car.Stops.Where(m => (m.Metres - car.Metres + car.Route.Length) % car.Route.Length < 0.3f)
+                        .Select(m => traffic.Districts[m.Head.Group]).FirstOrDefault(d => !d.Lit);
+                    if (at != null && !at.Walking)
+                    {
+                        if (!since.ContainsKey(car)) since[car] = gc.Session.Now;
+                    }
+                    else if (since.Remove(car, out double from))
+                    {
+                        went++;
+                        longest = System.Math.Max(longest, gc.Session.Now - from);
+                    }
+                }
+                yield return null;
+            }
+            foreach (double from in since.Values) longest = System.Math.Max(longest, gc.Session.Now - from);
+            Check(longest < 2 * StreetTraffic.TurnSeconds + 1, $"{went} drivers went on at crossings without lights within a minute, the longest stood {longest:0.0} s");
         }
 
         /// <summary>The nearest and broadest oaks beside the country road, from the lane they stand at.</summary>
