@@ -787,26 +787,18 @@ namespace Afterfall.Presentation
                 }
                 else
                 {
-                    // Framed coastal prints in two palettes. The table and bed stay usable.
-                    int count = bed || tone < 4 ? 2 : 3;
+                    // Framed prints, no two alike in a group. The table and bed stay usable.
+                    int count = bed || tone < 4 ? 2 : 3, first = (Frontage.Style(p) / 8 + floor * 3 + Mathf.RoundToInt(x * 2f - z * 3f)) & 0x7fffffff;
                     for (int i = 0; i < count; i++)
                     {
                         float u = (i - (count - 1) * .5f) * .584f;
                         float h = 1.76f + (count == 3 && i == 1 ? .11f : 0);
                         Part(Wood, u, h, .024f, .51f, .704f, .048f, .7f);
                         Part(Porcelain, u, h, .053f, .457f, .648f, .012f);
-                        Part(FabricOf(tone), u, h, .064f, .388f, .536f, .014f);
-                        Part(FabricOf(tone + 2), u, h - .159f, .074f, .388f, .215f, .012f);
-                        var print = kit[Mat(Surface.Plain, Color.white)];
-                        Vector3 Dot(float a, float b, float v) => origin + r * new Vector3(u + a, h + b, v);
-                        print.Color = new Color(.92f, .67f, .32f);
-                        float sun = i % 2 == 0 ? -.076f : .072f;
-                        print.Cylinder(Dot(sun, .144f, .072f), Dot(sun, .144f, .078f), .052f, .052f, 12);
-                        print.Color = new Color(.09f, .16f, .18f);
-                        float peak = i % 2 == 0 ? .095f : -.087f;
-                        print.Tri(Dot(-.19f, -.062f, .084f), Dot(.19f, -.062f, .084f), Dot(peak, .096f, .084f));
-                        print.Color = new Color(.8f, .78f, .61f);
-                        print.Tri(Dot(-.051f, -.184f, .088f), Dot(.006f, -.184f, .088f), Dot(.006f, -.096f, .088f));
+                        int motif = (first + i) % Motifs;
+                        Part(FabricOf(tone + motif), u, h, .064f, .388f, .536f, .014f);
+                        if (motif == 0) Part(FabricOf(tone + 2), u, h - .159f, .074f, .388f, .215f, .012f);
+                        Print(kit[Mat(Surface.Plain, Color.white)], motif, tone % 2 == 1, (a, b, v) => origin + r * new Vector3(u + a, h + b, v));
                     }
                 }
                 return;
