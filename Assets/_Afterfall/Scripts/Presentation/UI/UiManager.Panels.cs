@@ -57,7 +57,23 @@ namespace Afterfall.Presentation.UI
             _stood = false;
             Collect(scope);
             foreach (int i in Afterfall.Services.FocusFinder.Unreached(_boxes, Closest()))
-                yield return $"no key comes to {(_stops[i] is Button b && b.text.Length > 0 ? "'" + b.text + "'" : _stops[i] is ItemSlot s ? "slot " + (s.Index + 1) : "a " + _stops[i].GetType().Name)}";
+                yield return $"no key comes to {Called(_stops[i])}";
+        }
+
+        private static string Called(VisualElement stop) =>
+            stop is Button b && b.text.Length > 0 ? "'" + b.text + "'" : stop is ItemSlot s ? "slot " + (s.Index + 1) : "a " + stop.GetType().Name;
+
+        /// <summary>What is wrong with the frame around the control the player stands on: it is in a list that shows only a part of it. "" without a fault.</summary>
+        internal string RingFault()
+        {
+            if (_ringOn == null) return "";
+            var list = _ringOn.GetFirstAncestorOfType<ScrollView>();
+            Rect whole = RowOr(_ringOn);
+            // What is taller than its list can only be seen in part.
+            if (list == null || !(whole.height > 1f) || whole.height > list.contentViewport.worldBound.height) return "";
+            bool framed = _ring.style.display == DisplayStyle.Flex;
+            if (framed && _ringAt.height > whole.height - 2f) return "";
+            return $"{Called(_ringOn)} has the focus and {(framed ? "is partly" : "is")} scrolled out of sight";
         }
 
         internal VisualElement HudLayer => _hudLayer;

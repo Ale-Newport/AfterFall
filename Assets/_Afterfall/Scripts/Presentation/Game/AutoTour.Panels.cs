@@ -157,7 +157,10 @@ namespace Afterfall.Presentation
                 if (part != ui.CurrentWindow?.Root && !part.ClassListContains("panel")) continue;
                 wrong.AddRange(PanelProbe.Beside(ui.HudLayer, part));
                 wrong.AddRange(PanelProbe.Beside(ui.Toasts, part));
-                if (part == ui.CurrentWindow?.Root) wrong.AddRange(ui.OutOfReach());
+                if (part != ui.CurrentWindow?.Root) continue;
+                wrong.AddRange(ui.OutOfReach());
+                string frame = ui.RingFault();
+                if (frame.Length > 0) wrong.Add(frame);
             }
             if (_boot.Game != null && _boot.Game.Running) wrong.AddRange(PanelProbe.Apart(ui.HudLayer, ui.Toasts, ui.PadLine));
             if (shown == 0) wrong.Add("nothing is open");

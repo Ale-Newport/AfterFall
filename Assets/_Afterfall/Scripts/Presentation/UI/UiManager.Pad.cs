@@ -367,11 +367,30 @@ namespace Afterfall.Presentation.UI
             ShowHelp(pad && scope != null && !_listWasOpen, now);
         }
 
+        private VisualElement _ringOn;
+        private Vector2 _ringPort;
+
         private void ShowRing(VisualElement stop)
         {
             var list = stop?.GetFirstAncestorOfType<ScrollView>();
-            Rect r = stop != null ? RowOr(stop) : default;
-            bool seen = stop != null && r.width > 0f && (list == null || list.contentViewport.worldBound.Overlaps(r));
+            Rect r = default;
+            if (stop != null)
+            {
+                r = RowOr(stop);
+                var box = new FocusBox(r.x, r.y, r.width, r.height);
+                Rect port = list != null ? list.contentViewport.worldBound : default;
+                if (list != null)
+                {
+                    if (port.width > 1f && port.height > 1f) box = FocusFinder.InPort(box.In(port.xMin, port.yMin, port.xMax, port.yMax));
+                    else box.Width = 0f;
+                    // A window gives up room to the line of the gamepad, and to a larger scale: what the player stands on stays in view.
+                    if ((stop != _ringOn || port.size != _ringPort) && (box.Height < r.height - 1f || box.Width < r.width - 1f)) list.ScrollTo(stop);
+                }
+                _ringPort = port.size;
+                r = new Rect(box.X, box.Y, box.Width, box.Height);
+            }
+            _ringOn = stop;
+            bool seen = r.width > 0f && r.height > 0f;
             UiKit.Show(_ring, seen);
             if (seen)
             {
