@@ -11,15 +11,12 @@ namespace Afterfall.Presentation
     {
         private string _deviceItem = "";
         private GameObject _deviceModel;
-        private Transform _deviceFx;
-        private Material _deviceFxMat;
-        private Light _deviceLight;
-        private float _deviceAge;
-        private bool _deviceFxOwnsMaterial;
+        private bool _racket;
+        private float _cracked, _nextCrack, _turned;
 
         /// <summary>
         /// A device set down or thrown (<c>DeviceSystem</c>): its own item model on the ground, then, once it has gone off,
-        /// a flash, flames, a smoke cloud or sparks the size of its radius until it is spent. Decoration: no collider.
+        /// flames, a cloud of smoke or a racket until it is spent (<see cref="FireEffects"/>). Decoration: no collider.
         /// </summary>
         public void RefreshDevice(Structure s, ContentDatabase content, float dt)
         {
@@ -47,7 +44,7 @@ namespace Afterfall.Presentation
             if (s.EndsAt < 0.0)
             {
                 // An alarm clock that has stopped ringing waits, still, to be picked up.
-                if (_deviceFx != null) StopDeviceFx();
+                if (_racket) QuietDevice();
                 return;
             }
             if (d.Effect == DeviceRules.Fire)
@@ -63,66 +60,49 @@ namespace Afterfall.Presentation
                 if (field != null) FireEffects.Here?.Clouds.Smoke((int)Id.Value, field, d.Seconds, devices.AgeOf(s, d));
                 return;
             }
-            if (_deviceFx == null) StartDeviceFx(d);
-            _deviceAge += dt;
-            float n = Mathf.PerlinNoise(Time.time * 6f, Id.Value * 0.31f);
-            switch (d.Effect)
+            if (d.Effect == DeviceRules.Blast)
             {
-                case DeviceRules.Blast:
-                {
-                    // A fireball that swells to the blast's size and fades in half a second.
-                    float u = Mathf.Clamp01(_deviceAge / 0.45f);
-                    _deviceFx.localScale = Vector3.one * Mathf.Lerp(0.4f, d.Radius * 1.6f, Mathf.Sqrt(u));
-                    MaterialLibrary.SetColor(_deviceFxMat, new Color(1f, 0.78f - u * 0.4f, 0.35f - u * 0.3f, 0.85f * (1f - u)));
-                    _deviceLight.intensity = 9f * (1f - u);
-                    break;
-                }
-                default:
-                    // A racket: the device jumps and sparks.
-                    if (_deviceModel != null) _deviceModel.transform.localPosition = new Vector3((n - 0.5f) * 0.06f, 0.02f + Mathf.Abs(Mathf.Sin(Time.time * 23f)) * 0.05f, (0.5f - n) * 0.06f);
-                    MaterialLibrary.SetEmission(_deviceFxMat, new Color(1f, 0.85f, 0.4f) * (Mathf.Sin(Time.time * 31f) > 0.2f ? 6f : 0f));
-                    _deviceLight.intensity = Mathf.Sin(Time.time * 31f) > 0.2f ? 2.5f : 0f;
-                    break;
+                // The blast itself belongs to nobody (FireEffects.Blast): of the device nothing is left.
+                if (_deviceModel != null && _deviceModel.activeSelf) _deviceModel.SetActive(false);
+                return;
             }
+            Racket(d);
         }
 
-        private void StopDeviceFx()
+        /// <summary>A racket: a cracker goes off bang by bang and hops; a clock rings and trembles; a noise maker rattles.</summary>
+        private void Racket(DeviceStats d)
         {
-            Destroy(_deviceFx.gameObject);
-            _deviceFx = null;
-            _deviceLight = null;
-            if (_deviceFxOwnsMaterial && _deviceFxMat != null) Destroy(_deviceFxMat);
-            _deviceFxMat = null;
-            if (_deviceModel != null) _deviceModel.transform.localPosition = new Vector3(0f, 0.02f, 0f);
+            _racket = true;
+            if (_deviceModel == null) return;
+            Transform model = _deviceModel.transform;
+            if (d.Trigger == DeviceRules.Clock)
+            {
+                float t = Time.time * 60f;
+                model.localPosition = new Vector3(Mathf.Sin(t) * 0.006f, 0.02f + Mathf.Abs(Mathf.Sin(t * 0.7f)) * 0.008f, 0f);
+                model.localRotation = Quaternion.Euler(0f, Mathf.Sin(t * 0.13f) * 6f, Mathf.Sin(t) * 3f);
+                return;
+            }
+            float since = Time.time - _cracked, high = 0.09f;
+            if (since >= _nextCrack)
+            {
+                _cracked = Time.time;
+                _nextCrack = Random.Range(0.11f, 0.34f);
+                _turned = Random.Range(0f, 360f);
+                since = 0f;
+                FireEffects.Here?.Crack(transform.position + new Vector3(Random.Range(-0.05f, 0.05f), 0.06f, Random.Range(-0.05f, 0.05f)));
+            }
+            // It hops with every bang and comes down before the next.
+            float u = Mathf.Clamp01(since / Mathf.Min(_nextCrack, 0.2f));
+            model.localPosition = new Vector3(0f, 0.02f + high * 4f * u * (1f - u), 0f);
+            model.localRotation = Quaternion.Euler(u * 50f, _turned, 90f);
         }
 
-        private void StartDeviceFx(DeviceStats d)
+        private void QuietDevice()
         {
-            _deviceAge = 0f;
-            _deviceFxOwnsMaterial = d.Effect == DeviceRules.Noise;
-            _deviceFx = new GameObject("Device effect").transform;
-            _deviceFx.SetParent(transform, false);
-            var lgo = new GameObject("Device light");
-            lgo.transform.SetParent(_deviceFx, false);
-            lgo.transform.localPosition = new Vector3(0f, 0.8f, 0f);
-            _deviceLight = lgo.AddComponent<Light>();
-            _deviceLight.type = LightType.Point;
-            _deviceLight.range = Mathf.Max(4f, d.Radius * 2.5f);
-            _deviceLight.color = new Color(1f, 0.6f, 0.25f);
-            _deviceLight.shadows = LightShadows.None;
-            _deviceLight.intensity = 0f;
-            switch (d.Effect)
-            {
-                case DeviceRules.Blast:
-                    _deviceFxMat = MaterialLibrary.UnlitTransparent(new Color(1f, 0.8f, 0.4f, 0.85f));
-                    Shapes.Mesh(_deviceFx, "Fireball", MeshFactory.Sphere(2), _deviceFxMat, new Vector3(0f, 0.3f, 0f), null, false);
-                    if (_deviceModel != null) _deviceModel.SetActive(false);
-                    break;
-                default:
-                    _deviceFxMat = MaterialLibrary.EmissiveInstance(new Color(0.9f, 0.8f, 0.4f), Color.black);
-                    Shapes.Mesh(_deviceFx, "Sparks", MeshFactory.Sphere(1), _deviceFxMat, new Vector3(0f, 0.12f, 0f), null, false).transform.localScale = Vector3.one * 0.12f;
-                    break;
-            }
+            _racket = false;
+            if (_deviceModel == null) return;
+            _deviceModel.transform.localPosition = new Vector3(0f, 0.02f, 0f);
+            _deviceModel.transform.localRotation = Quaternion.identity;
         }
     }
 }

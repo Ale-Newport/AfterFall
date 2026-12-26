@@ -499,9 +499,9 @@ namespace Afterfall.Presentation
         private void OnDeviceWentOff(DeviceWentOff e)
         {
             if (e.Effect != DeviceRules.Blast) return;
-            Vector3 at = e.Position.ToUnity(), eye = CameraRig.ViewTransform.position;
+            Vector3 at = e.Position.ToUnity();
             Audio.Explosion(at + Vector3.up * 0.5f);
-            WorldEffects.Blast(at + Vector3.up * 0.2f, eye, e.Radius);
+            Fires.Blast(at, e.Radius);
             float near = 1f - Vector3.Distance(at, Player.transform.position) / BlastFelt;
             if (near <= 0f) return;
             Vector3 away = Player.transform.position - at;

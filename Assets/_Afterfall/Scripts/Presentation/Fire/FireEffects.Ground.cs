@@ -22,7 +22,22 @@ namespace Afterfall.Presentation
             FlameView f = FlameView.OnGround(transform, at, radius, salt);
             _patches.Add(f);
             scorch = Scorches.Burn(at, radius * 1.12f, 0.12f, 0.7f, 14f);
-            if (lit) Lights.Burst(at + Vector3.up * 0.8f, FireLights.Warm, 14f, 6f + radius * 3f, 0.5f);
+            if (lit)
+            {
+                // It goes up with a whoosh: a blink of light, drops of burning fuel, and a roll of black smoke.
+                Lights.Burst(at + Vector3.up * 0.8f, FireLights.Warm, 14f, 6f + radius * 3f, 0.6f);
+                Sparks.Throw(at + Vector3.up * 0.15f, Vector3.up * 0.5f, 10 + Level * 6, 3.2f + radius, 0.9f, 0.014f);
+                for (int i = 0; i < 7; i++)
+                {
+                    float a = i * 0.9f + salt;
+                    var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                    Puffs.Release(new Puffs.Puff
+                    {
+                        At = at + way * (radius * Random.Range(0.1f, 0.5f)) + Vector3.up * 1.1f, Push = way * Random.Range(0.5f, 1.6f) + Vector3.up * Random.Range(1.2f, 2.6f), Drag = 1.3f, Rise = 0.8f, Wind = 0.8f, Radius = 0.3f,
+                        Grown = Random.Range(0.9f, 1.5f), Seconds = Random.Range(1.8f, 3f), Colour = new Color(0.13f, 0.12f, 0.115f, 0.55f), Glow = FireLights.Warm * 1.6f, GlowSeconds = 0.8f
+                    });
+                }
+            }
             return f;
         }
 

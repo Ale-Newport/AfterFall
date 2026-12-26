@@ -1,0 +1,152 @@
+using Afterfall.Domain.Audio;
+using Afterfall.Domain.Items;
+using UnityEngine;
+
+namespace Afterfall.Presentation
+{
+    internal sealed partial class FireEffects
+    {
+        /// <summary>By quality level: puffs in the ring of dust, sparks, and pieces torn out of the ground, for a blast that reaches 6 m.</summary>
+        private static readonly int[] Dusts = { 10, 16, 20, 24 }, Glints = { 24, 44, 64, 80 }, Torn = { 8, 14, 20, 24 };
+
+        /// <summary>The white of the first moment, before the fire is yellow.</summary>
+        private static readonly Color WhiteHot = new Color(1f, 0.93f, 0.8f);
+
+        /// <summary>A burnt place that still smokes.</summary>
+        private struct Ember
+        {
+            public Transform At;
+            public float Radius, Begun, Seconds, Next;
+        }
+
+        private readonly Ember[] _embers = new Ember[8];
+        private int _nextEmber;
+
+        /// <summary>What the last blast cost to work out, in milliseconds (the tour).</summary>
+        internal double LastBlastMs { get; private set; }
+
+        private static int Level => Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, 3);
+
+        /// <summary>
+        /// Everything that is seen of a blast at <paramref name="at"/> which reaches <paramref name="radius"/> metres: the flash, the
+        /// ball of fire and its smoke, dust driven along the ground, sparks, what it tears loose, and the burnt place it leaves.
+        /// Walls and ceilings hold it in.
+        /// </summary>
+        internal void Blast(Vector3 at, float radius)
+        {
+            long begun = System.Diagnostics.Stopwatch.GetTimestamp();
+            float size = Mathf.Clamp(radius / 6f, 0.35f, 2f);
+            bool stands = Physics.Raycast(at + Vector3.up * 0.4f, Vector3.down, out RaycastHit hit, 2.5f, Layers.SolidMask, QueryTriggerInteraction.Ignore);
+            Vector3 ground = stands ? hit.point : at;
+            Ground under = stands && _gc.Audio.Place != null ? _gc.Audio.Place.GroundOf(ground, hit.collider) : Ground.Dirt;
+
+            Clouds.Blast(ground, radius, new SmokeField(ground.ToSim(), Mathf.Min(3f + 2f * size, SmokeField.Farthest), 8f, Space));
+            Lights.Burst(ground + Vector3.up * (1.3f * size), WhiteHot, 60f * size, 14f + 22f * size, 0.2f);
+            Lights.Burst(ground + Vector3.up * (1.6f * size), FireLights.Warm, 13f * size, 8f + 10f * size, 1.1f);
+            if ((ground - Eye).sqrMagnitude < 120f * 120f)
+            {
+                Dust(ground, size, under);
+                Sparks.Throw(ground + Vector3.up * 0.3f, Vector3.up * 0.35f, Mathf.RoundToInt(Glints[Level] * Mathf.Min(size, 1.2f)), 19f * size, 1.5f, 0.017f);
+                Clods.Throw(ground, under, Mathf.RoundToInt(Torn[Level] * Mathf.Min(size, 1.3f)), 13f * Mathf.Sqrt(size));
+            }
+            if (under != Ground.Water)
+            {
+                Scorches.Burn(ground, radius * 0.42f, 0.45f, 0.9f, 2.4f);
+                Smoulder(ground, radius * 0.16f, 22f);
+            }
+            LastBlastMs = (System.Diagnostics.Stopwatch.GetTimestamp() - begun) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+        }
+
+        private void Dust(Vector3 ground, float size, Ground under)
+        {
+            (float r, float g, float b) = TyreRules.DustColour(under);
+            // Earth is darker than what a tyre grinds off it, and there is soot in it.
+            var colour = new Color(r * 0.78f, g * 0.75f, b * 0.72f, 0.62f);
+            int count = Mathf.RoundToInt(Dusts[Level] * Mathf.Min(size, 1.3f));
+            float turn = Random.value * 6.28f;
+            for (int i = 0; i < count; i++)
+            {
+                float a = turn + (i + Random.Range(-0.35f, 0.35f)) * Mathf.PI * 2f / count, push = Random.Range(9f, 17f) * size;
+                var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                Vector3 from = ground + way * (0.5f * size) + Vector3.up * 0.25f;
+                const float drag = 2.6f;
+                float room = Free(from, way, push / drag);
+                Puffs.Release(new Puffs.Puff
+                {
+                    At = from, Push = way * (push * room) + Vector3.up * Random.Range(0.1f, 0.7f), Drag = drag, Rise = Random.Range(0.02f, 0.12f), Wind = 0.35f,
+                    Radius = 0.35f * size, Grown = Random.Range(1.3f, 2.1f) * size * Mathf.Lerp(0.55f, 1f, room), Seconds = Random.Range(2.6f, 5f), Colour = colour, Glow = FireLights.Warm * 0.8f, GlowSeconds = 0.35f
+                });
+            }
+            // Indoors it shakes the dust out of the ceiling.
+            if (!Physics.Raycast(ground + Vector3.up * 0.5f, Vector3.up, out RaycastHit over, 5f, Layers.SolidMask, QueryTriggerInteraction.Ignore)) return;
+            for (int i = 0; i < 6; i++)
+            {
+                Vector2 aside = Random.insideUnitCircle * (2.4f * size);
+                Puffs.Release(new Puffs.Puff
+                {
+                    At = new Vector3(ground.x + aside.x, over.point.y - 0.12f, ground.z + aside.y), Push = Vector3.down * 0.5f, Drag = 1f, Rise = -0.22f, Radius = 0.18f, Grown = 0.75f, Seconds = Random.Range(3f, 6f),
+                    Colour = new Color(0.7f, 0.68f, 0.64f, 0.34f)
+                });
+            }
+        }
+
+        /// <summary>How much of a way of so many metres is free of walls, 0 to 1.</summary>
+        private static float Free(Vector3 from, Vector3 way, float metres) =>
+            Physics.Raycast(from, way, out RaycastHit wall, metres, Layers.SolidMask, QueryTriggerInteraction.Ignore) ? Mathf.Clamp01((wall.distance - 0.3f) / metres) : 1f;
+
+        /// <summary>Wisps go on rising from a burnt place for some <paramref name="seconds"/>.</summary>
+        internal void Smoulder(Vector3 at, float radius, float seconds)
+        {
+            ref Ember e = ref _embers[_nextEmber];
+            _nextEmber = (_nextEmber + 1) % _embers.Length;
+            if (e.At == null)
+            {
+                e.At = new GameObject("Smouldering").transform;
+                e.At.SetParent(transform, false);
+            }
+            e.At.position = at;
+            e.Radius = radius;
+            e.Begun = Time.time;
+            e.Seconds = seconds;
+            e.Next = Time.time + 1.2f;
+        }
+
+        private void TickSmoulder()
+        {
+            for (int i = 0; i < _embers.Length; i++)
+            {
+                ref Ember e = ref _embers[i];
+                if (e.Seconds <= 0f || Time.time < e.Next) continue;
+                float left = 1f - (Time.time - e.Begun) / e.Seconds;
+                if (left <= 0f)
+                {
+                    e.Seconds = 0f;
+                    continue;
+                }
+                e.Next = Time.time + Random.Range(0.25f, 0.45f) / Mathf.Lerp(0.5f, 1f, left);
+                if ((e.At.position - Eye).sqrMagnitude > 60f * 60f) continue;
+                Vector2 aside = Random.insideUnitCircle * e.Radius;
+                Puffs.Release(new Puffs.Puff
+                {
+                    At = e.At.position + new Vector3(aside.x, 0.05f, aside.y), Push = Vector3.up * 0.35f, Drag = 0.8f, Rise = 0.5f, Wind = 0.6f, Radius = 0.08f, Grown = Random.Range(0.35f, 0.6f), Seconds = Random.Range(2f, 3.4f),
+                    Colour = new Color(0.36f, 0.35f, 0.34f, 0.3f * left)
+                });
+            }
+        }
+
+        // ------------------------------------------------------------------ smaller things that go off
+
+        /// <summary>One bang of a cracker: a white blink, sparks and a puff of grey smoke.</summary>
+        internal void Crack(Vector3 at)
+        {
+            if ((at - Eye).sqrMagnitude > 90f * 90f) return;
+            Lights.Burst(at + Vector3.up * 0.25f, WhiteHot, 5f, 9f, 0.09f);
+            Sparks.Throw(at, Vector3.up * 0.7f, 5 + Level * 3, 5.5f, 0.55f, 0.008f);
+            Puffs.Release(new Puffs.Puff
+            {
+                At = at, Push = new Vector3(Random.Range(-0.6f, 0.6f), 0.7f, Random.Range(-0.6f, 0.6f)), Drag = 2f, Rise = 0.25f, Wind = 0.6f, Radius = 0.07f, Grown = Random.Range(0.35f, 0.55f), Seconds = Random.Range(1.3f, 2.2f),
+                Colour = new Color(0.74f, 0.74f, 0.73f, 0.5f), Glow = FireLights.Warm * 2.5f, GlowSeconds = 0.12f
+            });
+        }
+    }
+}

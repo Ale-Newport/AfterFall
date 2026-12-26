@@ -21,6 +21,10 @@ namespace Afterfall.Presentation
 
         internal SmokeClouds Clouds { get; private set; }
 
+        internal Sparks Sparks { get; private set; }
+
+        internal Clods Clods { get; private set; }
+
         /// <summary>The walls and ceilings that hold smoke in.</summary>
         internal SmokeSpace Space { get; private set; }
 
@@ -38,6 +42,8 @@ namespace Afterfall.Presentation
             f.Scorches = new Scorches(go.transform);
             f.Eye = gc.CameraRig.ViewTransform.position;
             f.Clouds = new SmokeClouds(go.transform);
+            f.Sparks = Sparks.Create(go.transform);
+            f.Clods = new Clods(go.transform);
             f.Space = new SmokeSpace();
             gc.Session.Devices.Space = f.Space;
             Here = f;
@@ -54,6 +60,8 @@ namespace Afterfall.Presentation
             Lights.Update(Eye, dt);
             Scorches.Update(Eye, dt);
             TickPatches();
+            TickSmoulder();
+            Clods.Update(dt);
             Clouds.Update(_gc.CameraRig.Camera, dt);
         }
 
