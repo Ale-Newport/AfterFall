@@ -283,6 +283,9 @@ namespace Afterfall.Domain.World
         /// <summary>An ordinary vehicle of its place: the finished chunk settles its kind by what stands round it (<c>BasinWorld.Fleet</c>).</summary>
         public bool Common { get; set; }
 
+        /// <summary>What the old draw of three kinds had there, if it became another ("" it did not).</summary>
+        public string Drawn { get; set; } = "";
+
         /// <summary>What it is loaded with, besides the things below ("" nothing).</summary>
         public string LootTable { get; set; } = "";
 

@@ -176,8 +176,8 @@ namespace Afterfall.Tests.EditMode
                                 if (FleetRules.Touch(v.Position, v.Yaw, wide, half, b.Position, b.Yaw, b.Size.X * 0.5f, b.Size.Z * 0.5f)) bad.Add($"{v.Key} {v.DefId} in a {b.Kind}");
                                 Vec3 step = b.Position + WorldGenerator.Rotate(new Vec3(0f, 0f, b.Size.Z * 0.5f + 0.8f), b.Yaw);
                                 if (Holds(step, 0.5f)) bad.Add($"{v.Key} {v.DefId} before the door of a {b.Kind}");
-                                // The doors are where the building has them, and nothing that belongs to a place stands before one. (The others stand where they always did.)
-                                if (!v.Key.StartsWith(BasinWorld.ServicePrefix, StringComparison.Ordinal) || !BuildingPlans.IsCityBlock(b.Kind)) continue;
+                                // The doors are where the building has them, and nothing stands before one.
+                                if (!BuildingPlans.IsCityBlock(b.Kind)) continue;
                                 foreach (float door in BuildingPlans.FrontOf(b).Doors)
                                     for (float out1 = 0.5f; out1 < 4.6f; out1 += 1f)
                                         if (Holds(b.Position + WorldGenerator.Rotate(new Vec3(door, 0f, b.Size.Z * 0.5f + out1), b.Yaw), 0.5f)) bad.Add($"{v.Key} {v.DefId} before a door of a {b.Kind}, {out1:0.0} m out");

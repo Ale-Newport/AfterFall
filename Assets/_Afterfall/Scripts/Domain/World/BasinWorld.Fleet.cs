@@ -43,6 +43,7 @@ namespace Afterfall.Domain.World
                 v.LockId = v.LockId.Replace(FleetRules.Word(was), FleetRules.Word(kind));
                 v.Fuel = Math.Min(1f, v.Fuel / FleetRules.Tank(was)) * FleetRules.Tank(kind);
                 v.DefId = kind;
+                v.Drawn = was;
             }
             if (kind == FleetRules.Quad) v.Locked = v.KeyInGlovebox = false;
             // A quad bike was never locked, and a van full of tools is shut up more often than a car.

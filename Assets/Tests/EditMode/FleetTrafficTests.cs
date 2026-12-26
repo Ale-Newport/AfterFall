@@ -216,7 +216,7 @@ namespace Afterfall.Tests.EditMode
                 {
                     var c = new ChunkContent(x, z);
                     l.Chunks.Populate(l, c);
-                    foreach (VehicleSeed v in c.Vehicles.Where(v => v.Key.StartsWith(BasinWorld.ServicePrefix)))
+                    foreach (VehicleSeed v in c.Vehicles)
                         for (int a = -1; a <= 1; a++)
                             for (int b = -1; b <= 1; b++)
                             {
@@ -225,13 +225,26 @@ namespace Afterfall.Tests.EditMode
                                 list.Add(v);
                             }
                 }
-            foreach (StreetTraffic.Circuit route in All(g).Select(c => c.Route).Distinct())
-                for (double t = 0; t < route.Period; t += 0.1)
+            // The place of an ordinary one is the old draw's. Where that is too near a lane already, whatever stands there is.
+            var worse = new HashSet<string>();
+            var before = new HashSet<string>();
+            foreach (StreetTraffic.Car car in All(g))
+                for (double t = 0; t < car.Route.Period; t += 0.1)
                 {
-                    Vec3 p = route.Sample(t, out _, out _);
+                    Vec3 p = car.Route.Sample(t, out Vec3 way, out _);
                     if (!cells.TryGetValue(((int)(p.X / 16f), (int)(p.Z / 16f)), out List<VehicleSeed> near)) continue;
-                    foreach (VehicleSeed v in near) Assert.Greater(Vec3.DistanceXZ(p, v.Position), 2.36f, $"{v.Key} {v.DefId} stands in the way at {p}");
+                    float yaw = (float)(Math.Atan2(way.X, way.Z) * 180 / Math.PI);
+                    foreach (VehicleSeed v in near)
+                    {
+                        if (v.Key.StartsWith(BasinWorld.ServicePrefix)) Assert.Greater(Vec3.DistanceXZ(p, v.Position), 2.36f, $"{v.Key} {v.DefId} stands in the way at {p}");
+                        if (FleetRules.Touch(p, yaw, FleetRules.HalfWidth("sedan"), FleetRules.HalfLength("sedan"), v.Position, v.Yaw, FleetRules.HalfWidth(v.Drawn == "" ? v.DefId : v.Drawn), FleetRules.HalfLength(v.Drawn == "" ? v.DefId : v.Drawn))) before.Add(v.Key);
+                        if (FleetRules.Touch(p, yaw, car.HalfWidth, car.HalfLength, v.Position, v.Yaw, FleetRules.HalfWidth(v.DefId), FleetRules.HalfLength(v.DefId))) worse.Add(v.Key);
+                    }
                 }
+            TestContext.WriteLine("too near a lane since the old draw: " + string.Join(", ", before));
+            worse.ExceptWith(before);
+            Assert.IsEmpty(worse);
+            Assert.LessOrEqual(before.Count, 2);
         }
 
         [Test]
