@@ -152,6 +152,8 @@ namespace Afterfall.Presentation
                     k.EndGroup();
                     break;
                 case "field":
+                    // It is the ground: nothing stands on it that could be dirty at the foot.
+                    k.GroundShade = false;
                     k.Group("Soil", Vector3.zero);
                     FieldSoil(k, sx, sz, 0.05f);
                     k.EndGroup();
