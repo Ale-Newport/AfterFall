@@ -150,6 +150,8 @@ namespace Afterfall.Tests.EditMode
             TestSupport.Run(s, smoke.Fuse + 0.5, 0.1);
             Structure dev = Devices(s)[0];
             Assert.GreaterOrEqual(dev.EndsAt, 0.0, "the smoke is pouring out");
+            Assert.IsTrue(DeviceRules.TooLate(s.Content, dev), "nobody is offered to pack it up");
+            Assert.AreEqual("going_off", s.Demolish(dev.Id).Code, "and nobody can");
             Assert.IsTrue(s.Devices.Obscures(s.Player.Position + new Vec3(0f, 0f, 6f), s.Player.Position), "the infected cannot see through it");
             Assert.IsFalse(s.Devices.Obscures(s.Player.Position + new Vec3(40f, 0f, 0f), s.Player.Position + new Vec3(40f, 0f, 10f)), "far from the smoke, sight is clear");
             ZombieState watcher = s.Zombies.Spawn(s.Player.Position + new Vec3(0f, 0f, 6f), "wanderer", new DeterministicRandom(7));
@@ -209,6 +211,7 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual(dev.ArmedAt, again.ArmedAt, 1e-6);
             Assert.AreEqual(dev.FuseAt, again.FuseAt, 1e-6);
             Assert.AreEqual(dev.EndsAt, again.EndsAt, 1e-6);
+            Assert.IsFalse(DeviceRules.TooLate(s.Content, dev));
             Assert.IsTrue(s.Construction.PackUp(dev, s.Player.Inventory).Ok, "set down but not gone off, it can be picked up again");
             Assert.AreEqual(1, s.Player.Inventory.Count("smoke_bomb_sensor"));
             int slot = Slot(s, "smoke_bomb_sensor");

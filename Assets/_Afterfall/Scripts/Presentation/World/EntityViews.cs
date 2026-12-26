@@ -617,7 +617,7 @@ namespace Afterfall.Presentation
                 }
                 return $"[Hold E] Deliver & build {Def.Name} — needs {string.Join(", ", parts)}{cancel}";
             }
-            string own = !string.IsNullOrEmpty(s.SourceItem) ? (Def.Id == FurnitureRules.Hung || Def.Id == FurnitureRules.HungStorage ? "  · [Hold X] Take down" : "  · [Hold X] Pack up") : s.PlayerBuilt ? "  · [Hold X] Demolish" : "";
+            string own = DeviceRules.TooLate(gc.Session.Content, s) ? "" : !string.IsNullOrEmpty(s.SourceItem) ? (Def.Id == FurnitureRules.Hung || Def.Id == FurnitureRules.HungStorage ? "  · [Hold X] Take down" : "  · [Hold X] Pack up") : s.PlayerBuilt ? "  · [Hold X] Demolish" : "";
             if (Def.IsDoor) return DoorPrompt(gc, s) + (PlankRules.Boarded(s) ? "" : own);
             if (!string.IsNullOrEmpty(s.SourceItem) && s.Storage != null && !FurnitureRules.IsStorage(Def.Id))
             {
