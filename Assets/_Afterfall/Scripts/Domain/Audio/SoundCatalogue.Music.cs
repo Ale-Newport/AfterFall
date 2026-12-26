@@ -91,7 +91,8 @@ namespace Afterfall.Domain.Audio
                 Speech.Say(v, text, speaker);
                 Speech.ThroughSpeaker(v);
                 return new SoundBuffer(v.Samples, self.Rate);
-            }) { Rate = 22050, Priority = 72, Reach = 35f, OnDemand = true, Shape = new SoundShape(450f, 2800f) };
+            })
+            { Rate = 22050, Priority = 72, Reach = 35f, OnDemand = true, Shape = new SoundShape(450f, 2800f) };
         }
     }
 }
