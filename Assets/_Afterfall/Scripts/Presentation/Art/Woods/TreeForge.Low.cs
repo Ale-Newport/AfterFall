@@ -57,22 +57,31 @@ namespace Afterfall.Presentation.Art
             }
         }
 
-        // Tufts of the long, soft grass that grows where some light falls in.
+        // Long, soft grass where some light falls in: a few clumps of tufts that have run together, tall in their middle and
+        // bowed over at the rim.
         private static void Grasses(TreeModel t, int seed, int v, int level)
         {
-            int tufts = v == 0 ? 12 : v == 1 ? 8 : 17, blades = level == 0 ? 4 : 2;
-            float size = v == 0 ? 0.5f : v == 1 ? 0.68f : 0.4f;
+            int tufts = v == 0 ? 13 : v == 1 ? 9 : 18, clumps = v == 1 ? 2 : v == 0 ? 3 : 4, blades = level == 0 ? 3 : 2, bowed = level == 0 ? 3 : 0;
+            float size = v == 0 ? 0.52f : v == 1 ? 0.7f : 0.42f;
             for (int c = 0; c < tufts; c++)
             {
-                Vector3 foot = InPatch(seed, c, tufts, PatchReach);
-                float grown = size * Roll(seed, c, 121, 0.7f, 1.2f), spin = Roll(seed, c, 122) * 3.14159f, dry = Roll(seed, c, 123), shade = Roll(seed, c, 124, 0.85f, 1.15f), phase = Roll(seed, c, 125) * 6.283f;
-                Vector3 tone = Vector3.Lerp(new Vector3(0.092f, 0.134f, 0.036f), new Vector3(0.215f, 0.185f, 0.082f), dry * dry * 0.75f);
+                int clump = c % clumps;
+                float off = c < clumps ? 0f : MathF.Sqrt(Roll(seed, c, 127)), wide = Roll(seed, clump, 128, 0.32f, 0.62f);
+                Vector3 foot = InPatch(seed, clump, clumps, PatchReach - 0.3f) + Flat(c * 2.39996f + Roll(seed, clump, 129) * 6.283f) * (off * wide);
+                float grown = size * Mix(1.25f, 0.6f, off) * Roll(seed, c, 121, 0.78f, 1.18f) * (0.6f + wide), spin = Roll(seed, c, 122) * 6.283f, dry = Mix(Roll(seed, clump, 123), Roll(seed, c, 123), 0.4f), shade = Roll(seed, c, 124, 0.86f, 1.14f), phase = Roll(seed, clump, 125) * 6.283f;
+                Vector3 tone = Vector3.Lerp(new Vector3(0.122f, 0.165f, 0.046f), new Vector3(0.265f, 0.222f, 0.1f), dry * dry * 0.8f);
+                Vector4 Tone(Vector3 p, float w) => LeafShade(tone, Mix(0.42f, 1f, w), shade);
                 for (int i = 0; i < blades; i++)
                 {
                     float a = spin + i * 3.14159f / blades;
-                    Vector3 lean = Flat(a + 1.5708f) * (Roll(seed, c * 7 + i, 126) - 0.5f) * 0.55f, way = Unit(Up + lean, Up);
-                    Card(t.Crown, LeafAtlas.Tuft, foot - Up * 0.04f + lean * 0.1f, way * (grown + 0.04f), Flat(a) * (grown * 0.56f), 0f, 0f, 1, (p, n) => Unit(Up * 0.9f + n * 0.3f, Up),
-                        (p, w) => LeafShade(tone, Mix(0.28f, 1f, w), shade), 0f, 0.05f * grown, phase + i, (i & 1) == 0);
+                    Vector3 lean = Flat(a + 1.5708f) * (Roll(seed, c * 7 + i, 126) - 0.5f) * 0.7f, way = Unit(Up + lean, Up);
+                    Card(t.Crown, LeafAtlas.Tuft, foot - Up * 0.04f + lean * 0.1f, way * (grown * Roll(seed, c * 7 + i, 120, 0.85f, 1.12f) + 0.04f), Flat(a) * (grown * 0.52f), 0f, 0f, 1, (p, n) => Unit(Up * 0.9f + n * 0.3f, Up), Tone, 0f, 0.05f * grown, phase + i * 0.3f, (i & 1) == 0);
+                }
+                for (int i = 0; i < bowed; i++)
+                {
+                    float a = spin + 0.5f + (i + 0.6f * Roll(seed, c * 7 + i, 119)) * 6.2831853f / bowed;
+                    Vector3 way = Unit(Up + Flat(a) * Roll(seed, c * 7 + i, 118, 0.55f, 1.1f), Up);
+                    Card(t.Crown, LeafAtlas.Tuft, foot - Up * 0.04f, way * (grown * 0.92f), Flat(a + 1.5708f) * (grown * 0.42f), 0.2f, 0.3f, 2, (p, n) => Unit(Up * 0.9f + n * 0.3f, Up), Tone, 0f, 0.05f * grown, phase + i * 0.3f, (i & 1) == 0);
                 }
             }
         }
