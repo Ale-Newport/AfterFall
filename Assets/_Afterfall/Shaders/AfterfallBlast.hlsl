@@ -65,7 +65,7 @@ float4 AfterfallBlastRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
     float thick = lerp(3.4, 0.7, saturate(t / 6.0)) * pow(1.0 - old, 1.2) / blast.size;
     // Held in by a room it thins as it runs along the ceiling and into the next one.
     if (blast.ceiling < 50.0) thick *= lerp(1.0, 0.42, saturate(t / 2.0));
-    float3 soot = lerp(float3(0.035, 0.032, 0.03), float3(0.2, 0.195, 0.19), saturate(t / 7.0));
+    float3 soot = lerp(float3(0.048, 0.045, 0.042), float3(0.2, 0.195, 0.19), saturate(t / 7.0));
     float through = 1.0, weight = 0.0, pace = (far - near) / steps, at = near + pace * dither;
     float3 gathered = float3(0.0, 0.0, 0.0);
     where = 0.0;
@@ -83,7 +83,8 @@ float4 AfterfallBlastRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
             float beyond = AfterfallBlastAt(TEXTURE3D_ARGS(noise, smp), TEXTURE2D_ARGS(field, clampSmp), blast, p + blast.sun * 0.7 * blast.size, 0.0, unused).x;
             float lit = exp(-(beyond * 1.5 + here.x * 0.4) * thick * 0.75);
             float open_ = 0.35 + 0.65 * exp(-here.y * 1.7);
-            float3 own = soot * (sky * open_ + sunlight * lit);
+            // Also where no sun gets to, its lumps stand out from the hollows between them.
+            float3 own = soot * (sky * (open_ * (0.35 + 1.1 * sqrt(lit))) + sunlight * lit);
             gathered += through * gone * (own + fire * glow);
             weight += through * gone;
             where += through * gone * at;

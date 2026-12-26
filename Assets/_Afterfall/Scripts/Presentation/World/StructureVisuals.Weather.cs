@@ -39,7 +39,7 @@ namespace Afterfall.Presentation
                 var foot = new Vector3(Mathf.Cos(a) * ring * 0.78f, 0.03f, Mathf.Sin(a) * ring * 0.78f);
                 var head = new Vector3(Mathf.Cos(a) * 0.05f, 0.5f + Fixed(i + 770) * 0.08f, Mathf.Sin(a) * 0.05f);
                 k.Cylinder(S.Bark, foot, Vector3.Lerp(foot, head, 0.45f), 0.055f, 0.05f, 8, T(0.25f, 0.8f), true, true, false);
-                k.Cylinder(S.Bark, Vector3.Lerp(foot, head, 0.45f), head, 0.05f, 0.04f, 8, T(0.16f, 0.6f), true, false, true);
+                k.Cylinder(S.Bark, Vector3.Lerp(foot, head, 0.45f), head, 0.05f, 0.017f, 8, T(0.12f, 0.6f), true, false, true);
             }
             // Two logs lying across the embers.
             k.Cylinder(S.Bark, new Vector3(-0.3f, 0.06f, -0.08f), new Vector3(0.28f, 0.07f, 0.1f), 0.06f, 0.055f, 8, T(0.3f, 0.8f));

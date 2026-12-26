@@ -33,8 +33,9 @@ float AfterfallTongue(TEXTURE3D_PARAM(noise, smp), float2 at, float2 size, float
 {
     float2 m = at * size;
     float up = at.y;
-    // The whole tongue snakes, more towards its tip, and the wind leans it.
-    float snake = SAMPLE_TEXTURE3D_LOD(noise, smp, float3(seed * 3.7, m.y * 0.5 - now * 0.62, now * 0.11 + seed), 0.0).a - 0.5;
+    // The whole tongue snakes, more towards its tip, and the wind leans it. A high one bends in one long sweep, not in kinks.
+    float bends = 0.5 / (0.6 + 1.1 * size.y);
+    float snake = SAMPLE_TEXTURE3D_LOD(noise, smp, float3(seed * 3.7, (m.y - now * 1.3) * bends, now * 0.13 + seed), 0.0).a - 0.5;
     float x = m.x - (snake * 0.75 + lean) * up * size.y * 0.5;
     float rise = 1.15 + 0.55 * size.y;
     float3 q = float3(x * lerp(2.3, 3.1, spilt) + seed * 11.3, m.y * 0.72 - now * rise * 0.72, seed * 5.1 + now * 0.17);
@@ -135,7 +136,7 @@ float4 AfterfallScorch(TEXTURE3D_PARAM(noise, smp), float2 at, float radius, flo
         // In specks, where something is left to burn.
         glow = AfterfallCracks(TEXTURE3D_ARGS(noise, smp), m * 0.8, seed, now) * smoothstep(0.42, 0.72, breath + (fine.g - 0.5) * 0.3) * heat * (1.0 - smoothstep(0.35, 0.8, edge));
     }
-    return float4(AfterfallCoalColour(glow), lerp(1.0, 0.13 + 0.12 * fine.r, burnt));
+    return float4(AfterfallCoalColour(glow), lerp(1.0, 0.2 + 0.2 * fine.r, burnt));
 }
 
 #endif

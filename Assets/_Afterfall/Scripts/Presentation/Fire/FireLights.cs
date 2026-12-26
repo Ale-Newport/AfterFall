@@ -111,7 +111,6 @@ namespace Afterfall.Presentation
                 Shining++;
                 falls += s.Light.intensity / ((s.Light.transform.position - eye).sqrMagnitude + 1f);
             }
-            SkyRig.Firelight = Mathf.Lerp(SkyRig.Firelight, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.16f, falls)), 1f - Mathf.Exp(-dt * 1.4f));
             for (int i = 0; i < Flashes; i++)
             {
                 ref Flash f = ref _flashes[i];
@@ -121,7 +120,12 @@ namespace Afterfall.Presentation
                 if (!on) continue;
                 f.Light.intensity = f.Candela * left * left;
                 Shining++;
+                // Not lightning: that is as cold as the night.
+                if (f.Light.color.r > f.Light.color.b) falls += f.Light.intensity / ((f.Light.transform.position - eye).sqrMagnitude + 1f);
             }
+            // The eye takes to a fire that blazes up at once and to the night again slowly.
+            float near = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.16f, falls));
+            SkyRig.Firelight = Mathf.Lerp(SkyRig.Firelight, near, 1f - Mathf.Exp(-dt * (near > SkyRig.Firelight ? 14f : 1.4f)));
         }
 
         private void Resize(int level)

@@ -482,7 +482,7 @@ namespace Afterfall.Presentation
             yield return Seconds(2f);
             Time.captureDeltaTime = 0.0125f;
             s.Events.Publish(new LightningStruck(near.ToSim(), Core.EntityId.None, false, 0f));
-            yield return Pass(0.09f, 0.0125f);
+            yield return Pass(0.04f, 0.0125f);
             yield return Moment("fire_57_lightning_close_night");
             yield return Pass(1f);
             yield return Moment("fire_58_after_the_strike_night");

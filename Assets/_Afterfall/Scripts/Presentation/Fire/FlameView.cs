@@ -62,7 +62,7 @@ namespace Afterfall.Presentation
             {
                 float t = Time.time + _seed * 7f, flicker = 0.8f + 0.28f * Mathf.PerlinNoise(t * 4.6f, _seed) - 0.16f * Mathf.PerlinNoise(_seed, t * 11f);
                 // The walls of a room throw it back, which nobody works out: there the same fire is given less.
-                return _candela * (_spilt > 0f && _roofed ? 0.6f : 1f) * (_strength * flicker + 0.12f * _glow);
+                return _candela * (_spilt > 0f && _roofed ? 0.28f : 1f) * (_strength * flicker + 0.12f * _glow);
             }
         }
 
@@ -117,8 +117,8 @@ namespace Afterfall.Presentation
             f.transform.position = at;
             f._own = mesh;
             f._lightAt = new Vector3(0f, 1.3f, 0f);
-            f._candela = 3f + radius * 2.4f;
-            f.Reach = 7f + radius * 3f;
+            f._candela = 5f + radius * 6f;
+            f.Reach = 9f + radius * 4f;
             f._spilt = 1f;
             f.Free = true;
             f._wind = 1f;

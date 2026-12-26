@@ -80,7 +80,7 @@ namespace Afterfall.Presentation
             // Whoever stands beside it sees its finer kinks.
             for (int i = 64 - Near; i < 64; i++)
             {
-                Channel(_line, 8, _main[i], _main[i + 1], 0.24f);
+                Channel(_line, 8, _main[i], _main[i + 1], 0.4f);
                 Add(_line, 8, 0.125f, 0.12f, 0f, 1f, 1f);
             }
             int branches = Random.Range(6, 10);

@@ -71,7 +71,7 @@ float4 AfterfallCloudRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
         if (here.x > 0.004)
         {
             // Close to the eye it is thinner, or the survivor before it would be lost in it.
-            float density = here.x * thick * lerp(0.24, 1.0, smoothstep(2.6, 5.4, t)) * saturate(t / 1.2);
+            float density = here.x * thick * lerp(0.27, 1.0, smoothstep(2.6, 5.2, t)) * saturate(t / 1.2);
             float gone = 1.0 - exp(-density * min(pace, far - t));
             // The side to the sun is bright: how much smoke lies between here and it, looked for once.
             float beyond = AfterfallCloudAt(TEXTURE3D_ARGS(noise, smp), TEXTURE2D_ARGS(field, clampSmp), cloud, p + cloud.sun * 0.65, 0.0).x;

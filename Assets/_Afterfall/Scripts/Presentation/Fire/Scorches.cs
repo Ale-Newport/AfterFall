@@ -55,13 +55,24 @@ namespace Afterfall.Presentation
         internal int Burn(Vector3 at, float radius, float rays, float heat, float cools)
         {
             if (!Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 1.6f, Layers.SolidMask, QueryTriggerInteraction.Ignore)) return -1;
-            int i = _next;
-            _next = (_next + 1) % Most;
+            int i = Same(hit.point, radius);
+            bool again = i >= 0;
+            if (!again)
+            {
+                i = _next;
+                _next = (_next + 1) % Most;
+            }
             ref Mark m = ref _marks[i];
+            if (again && m.At.localScale.x >= radius * 1.6f)
+            {
+                m.Heat = Mathf.Max(m.Heat, heat);
+                m.Cools = Mathf.Max(m.Cools, cools);
+                return i;
+            }
             m.On = hit.collider;
             m.At.SetPositionAndRotation(hit.point, Quaternion.FromToRotation(Vector3.up, hit.normal));
             m.At.localScale = new Vector3(radius * 2f, Mathf.Max(0.6f, radius * 0.5f), radius * 2f);
-            m.Strength = 0f;
+            if (!again) m.Strength = 0f;
             m.Heat = heat;
             m.Cools = Mathf.Max(0.1f, cools);
             m.Rays = rays;
@@ -70,6 +81,14 @@ namespace Afterfall.Presentation
             m.Renderer.enabled = true;
             Write(ref m);
             return i;
+        }
+
+        // What burns twice in one place is not twice as black: the mark there serves again.
+        private int Same(Vector3 at, float radius)
+        {
+            for (int i = 0; i < Most; i++)
+                if (_marks[i].Used && (_marks[i].At.position - at).sqrMagnitude < radius * radius * 0.2f) return i;
+            return -1;
         }
 
         /// <summary>Keeps a mark hot while a fire burns on it.</summary>

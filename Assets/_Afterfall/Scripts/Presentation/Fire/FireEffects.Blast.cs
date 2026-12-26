@@ -7,10 +7,10 @@ namespace Afterfall.Presentation
     internal sealed partial class FireEffects
     {
         /// <summary>By quality level: puffs in the ring of dust, sparks, and pieces torn out of the ground, for a blast that reaches 6 m.</summary>
-        private static readonly int[] Dusts = { 14, 26, 38, 46 }, Glints = { 24, 44, 64, 80 }, Torn = { 8, 14, 20, 24 };
+        private static readonly int[] Dusts = { 16, 32, 50, 62 }, Glints = { 24, 44, 64, 80 }, Torn = { 8, 14, 20, 24 };
 
-        /// <summary>The white of the first moment, before the fire is yellow, and that of an electric arc.</summary>
-        private static readonly Color WhiteHot = new Color(1f, 0.93f, 0.8f), ArcLight = new Color(0.72f, 0.8f, 1f);
+        /// <summary>The white of the first moment, before the fire is yellow, that of an electric arc, and burning powder.</summary>
+        private static readonly Color WhiteHot = new Color(1f, 0.93f, 0.8f), ArcLight = new Color(0.72f, 0.8f, 1f), Spark = new Color(1f, 0.8f, 0.52f);
 
         /// <summary>A burnt place that still smokes.</summary>
         private struct Ember
@@ -59,9 +59,10 @@ namespace Afterfall.Presentation
 
         private void Dust(Vector3 ground, float size, Ground under)
         {
-            (float r, float g, float b) = TyreRules.DustColour(under);
+            // Under grass there is earth.
+            (float r, float g, float b) = TyreRules.DustColour(under == Ground.Grass || under == Ground.Mud ? Ground.Dirt : under);
             // Earth is darker than what a tyre grinds off it, and there is soot in it.
-            var colour = new Color(r * 0.78f, g * 0.75f, b * 0.72f, 0.7f);
+            var colour = new Color(r * 0.78f, g * 0.75f, b * 0.72f, 0.78f);
             int count = Mathf.RoundToInt(Dusts[Level] * Mathf.Min(size, 1.3f));
             float turn = Random.value * 6.28f;
             for (int i = 0; i < count; i++)
@@ -141,7 +142,7 @@ namespace Afterfall.Presentation
         internal void Crack(Vector3 at)
         {
             if ((at - Eye).sqrMagnitude > 90f * 90f) return;
-            Lights.Burst(at + Vector3.up * 0.25f, WhiteHot, 5f, 9f, 0.09f);
+            Lights.Burst(at + Vector3.up * 0.4f, Spark, 5f, 9f, 0.09f);
             Sparks.Throw(at, Vector3.up * 0.7f, 5 + Level * 3, 5.5f, 0.55f, 0.008f);
             Puffs.Release(new Puffs.Puff
             {
