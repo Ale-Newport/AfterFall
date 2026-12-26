@@ -10,7 +10,7 @@ namespace Afterfall.Presentation.Art
     /// vertices, and is swung by CarWiper of AfterfallCar.hlsl just as <see cref="Swung"/> does here; the pane carries the feet, so
     /// that it knows where it is wiped.
     /// </summary>
-    internal sealed class CarWipers
+    public sealed class CarWipers
     {
         /// <summary>How far they swing (radians), how far from the foot a blade begins and ends (m), and its slant at rest. The shaders know the same figures.</summary>
         public const float Sweep = 1.36f, Inner = 0.11f, Outer = 0.54f, Slant = 0.07f;

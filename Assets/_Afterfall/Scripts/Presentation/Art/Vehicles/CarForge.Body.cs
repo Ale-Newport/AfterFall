@@ -361,7 +361,7 @@ namespace Afterfall.Presentation.Art
         /// <summary>A way between -1 and 1 as a colour whose square root is what the shader gets.</summary>
         private static float Packed(float x) => (x * 0.5f + 0.5f) * (x * 0.5f + 0.5f);
 
-        internal static float Unpacked(float c) => MathF.Sqrt(c) * 2f - 1f;
+        public static float Unpacked(float c) => MathF.Sqrt(c) * 2f - 1f;
 
         private void Thread(CarSheet sheet, CarRim rim, float wide)
         {
