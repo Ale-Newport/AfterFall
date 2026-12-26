@@ -358,6 +358,8 @@ namespace Afterfall.Presentation
             gc.SetTactical(true);
             gc.CameraRig.Tactical.Focus(gc.Player.transform.position, 20f);
             yield return Seconds(2f);
+            Vector3 off = gc.CameraRig.Tactical.Centre - gc.Player.transform.position;
+            Check(new Vector2(off.x, off.z).magnitude < 2f, $"The strategic view opens above the survivor ({new Vector2(off.x, off.z).magnitude:0} m off)");
             yield return Capture("nature_81_forest_strategic");
             gc.SetTactical(false);
             yield return Seconds(1f);

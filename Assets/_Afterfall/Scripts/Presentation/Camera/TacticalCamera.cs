@@ -22,6 +22,9 @@ namespace Afterfall.Presentation
             _gc = gc;
         }
 
+        /// <summary>The place on the ground the view is centred on.</summary>
+        public Vector3 Centre => _focus;
+
         public void Focus(Vector3 point, float yaw)
         {
             _focus = point;
@@ -53,8 +56,9 @@ namespace Afterfall.Presentation
                 if (Mathf.Abs(glide) > 0.1f) _distance = Mathf.Clamp(_distance * Mathf.Pow(0.3f, glide * dt), 18f, 160f);
             }
             float s = _gc.Session.World.Layout.Size;
-            _focus.x = Mathf.Clamp(_focus.x, 0f, s);
-            _focus.z = Mathf.Clamp(_focus.z, 0f, s);
+            // The edges of the world, wherever Unity's origin is: west and south of it the view is at negative places.
+            _focus.x = Mathf.Clamp(_focus.x, -Conversions.Origin.x, s - Conversions.Origin.x);
+            _focus.z = Mathf.Clamp(_focus.z, -Conversions.Origin.z, s - Conversions.Origin.z);
             _focus.y = _gc.GroundHeight(_focus);
             Apply();
         }
