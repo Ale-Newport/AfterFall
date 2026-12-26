@@ -629,11 +629,13 @@ namespace Afterfall.Domain.World
 
         /// <summary>
         /// The height at which land far away is drawn on its wide grid: a little below the real ground, hollows and all, which
-        /// takes its place in front. Low land stays above the sea all the same, whose surface goes on under the whole coast.
+        /// takes its place in front. No lower than need be, or the trees out there stand in the air: the coast has no ground
+        /// detail beyond its map heights. Low land stays above the sea all the same, whose surface goes on under the whole coast.
         /// </summary>
         public float FarHeightAt(float x, float z)
         {
-            float h = MapHeightAt(x, z), drop = 3f + (Chunks is BasinWorld basin ? basin.Roughness(x, z) * 4.5f : 0f);
+            var basin = Chunks as BasinWorld;
+            float h = MapHeightAt(x, z), drop = basin == null ? 3f : basin.IsCoast ? 1.5f : 3f + basin.Roughness(x, z) * 4.5f;
             return h - (h > SeaLevel ? Math.Min(drop, (h - SeaLevel) * .35f) : drop);
         }
 

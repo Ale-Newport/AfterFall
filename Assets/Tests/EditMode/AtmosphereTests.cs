@@ -76,7 +76,7 @@ namespace Afterfall.Tests
         }
 
         [Test]
-        public void LowLandFarAwayIsNotDrawnUnderTheSea()
+        public void LandFarAwayIsDrawnWhereItsTreesStandAndNotUnderTheSea()
         {
             WorldLayout layout = WorldGenerator.Generate(20261107, 3, coast: true, northbridge: true, hillside: true);
             int land = 0;
@@ -85,6 +85,7 @@ namespace Afterfall.Tests
                 {
                     float real = layout.MapHeightAt(x, z), far = layout.FarHeightAt(x, z);
                     Assert.That(far, Is.LessThanOrEqualTo(real), "It never hides the ground close by");
+                    Assert.That(real - far, Is.LessThan(2f), "The trees far away stand on it");
                     if (real <= layout.SeaLevel + 0.1f) continue;
                     land++;
                     Assert.That(far, Is.GreaterThan(layout.SeaLevel), $"{x:0}, {z:0}: the ground lies at {real:0.0} m");
