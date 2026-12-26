@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
+using Afterfall.Domain.AI;
+using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Threats;
@@ -279,9 +281,189 @@ namespace Afterfall.Tests.EditMode
                     g.World.CityEvents.Active = null;
                     g.World.Clock.Advance(.7);
                     if (!g.Creative.MakeCityEvent(kind).Ok) continue;
-                    float reach = kind == CityEventKind.Helicopter ? CityEventRules.Reach(kind) * .6f : CityEventRules.Reach(kind);
+                    float reach = CityEventRules.Reach(kind) + (kind == CityEventKind.Helicopter ? CityEventRules.MostDrift : 0f);
                     Assert.GreaterOrEqual(Vec3.DistanceXZ(g.World.CityEvents.Active.At, home), Math.Max(reach, ThreatDirector.BaseExclusionRadius) - .5f, kind.ToString());
                 }
+            }
+        }
+
+        private static readonly string[] Sounds =
+        {
+            CityEventRules.ShotsSource, CityEventRules.BellSource, CityEventRules.SirenSource, CityEventRules.FireSource, CityEventRules.BlastSource, CityEventRules.RotorSource
+        };
+
+        /// <summary>Every noise the city makes by itself from now on.</summary>
+        private static List<NoiseEvent> Hear(GameSession g)
+        {
+            var noises = new List<NoiseEvent>();
+            g.Zombies.Noise.Emitted += n =>
+            {
+                if (Sounds.Contains(n.Source)) noises.Add(n);
+            };
+            return noises;
+        }
+
+        private static void EndEvent(GameSession g)
+        {
+            g.World.CityEvents.Active = null;
+            g.World.CityEvents.Fires.Clear();
+            g.Traffic.EndSirens();
+        }
+
+        /// <summary>Makes an event of a kind, with a base standing at <paramref name="home"/>, and follows it to its end; null where there is no place for it.</summary>
+        private static CityEvent Follow(GameSession g, CityEventKind kind, Vec3 home, List<NoiseEvent> noises, Action each = null)
+        {
+            EndEvent(g);
+            noises.Clear();
+            g.World.Clock.Advance(.7);
+            OpResult r = g.Creative.MakeCityEvent(kind);
+            if (!r.Ok)
+            {
+                Assert.AreEqual("nowhere", r.Code, r.Message);
+                return null;
+            }
+            CityEvent e = g.World.CityEvents.Active;
+            while (g.World.CityEvents.Active != null)
+            {
+                each?.Invoke();
+                TestSupport.Run(g, .5, .25);
+                Assert.Less(g.Now, e.Until + 60, kind + " ends");
+            }
+            foreach (NoiseEvent n in noises)
+                Assert.GreaterOrEqual(Vec3.DistanceXZ(n.Position, home), n.Radius - .1f, $"{n.Source} {n.Time - e.Start:0} s in, at {n.Position}");
+            return e;
+        }
+
+        [Test]
+        public void NothingTheCityDoesIsHeardAtTheSurvivorsBase()
+        {
+            GameSession g = InTown();
+            Vec3 me = g.Player.Position;
+            List<NoiseEvent> noises = Hear(g);
+
+            // The helicopter with the base under the survivor: over the whole of its drifting, from one side and the other.
+            Structure home = TestSupport.Build(g.World, "storage_crate", me);
+            for (int i = 0; i < 3; i++)
+            {
+                CityEvent e = Follow(g, CityEventKind.Helicopter, me, noises);
+                Assert.IsNotNull(e, "It finds a place farther off");
+                Assert.Greater(noises.Count, 200, "where it is heard all the time");
+                Assert.Less(Vec3.DistanceXZ(e.At, me), 285f, "and seen from the base");
+            }
+
+            // A house on fire near a base, wherever the first one would have been.
+            g.World.RemoveStructure(home.Id);
+            EndEvent(g);
+            Vec3 burnt = Make(g, CityEventKind.Fire).At;
+            home = TestSupport.Build(g.World, "storage_crate", burnt + new Vec3(18f, 0f, 0f));
+            int fires = 0;
+            for (int i = 0; i < 25; i++)
+                if (Follow(g, CityEventKind.Fire, home.Position, noises) != null) fires += noises.Count;
+            Assert.Greater(fires, 15);
+
+            // Sirens past a base on the main road.
+            g.World.RemoveStructure(home.Id);
+            EndEvent(g);
+            List<Vec3> road = Make(g, CityEventKind.Sirens).Road;
+            Vec3 bend = road.OrderBy(p => Vec3.DistanceXZ(p, me)).First();
+            home = TestSupport.Build(g.World, "storage_crate", g.World.Layout.Ground(bend.X + 7f, bend.Z + 7f));
+            float nearest = float.MaxValue;
+            int silent = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                float passed = float.MaxValue;
+                CityEvent e = Follow(g, CityEventKind.Sirens, home.Position, noises, () => passed = Math.Min(passed, Vec3.DistanceXZ(g.Traffic.Sirens[0].Vehicle.Position, home.Position)));
+                Assert.IsNotNull(e);
+                Assert.Greater(noises.Count, 3, "Down the road they are heard");
+                nearest = Math.Min(nearest, passed);
+                if (passed < CityEventRules.Reach(CityEventKind.Sirens)) silent++;
+            }
+            Assert.Greater(silent, 0, $"They drive past the base ({nearest:0} m)");
+
+            // The bell of a town with a church: beside it there is none, a little farther off it is.
+            g = InTown(where: Gullhaven);
+            noises = Hear(g);
+            Vec3 church = Make(g, CityEventKind.Bell).At;
+            home = TestSupport.Build(g.World, "storage_crate", church + new Vec3(45f, 0f, 0f));
+            Assert.IsNull(Follow(g, CityEventKind.Bell, home.Position, noises));
+            g.World.RemoveStructure(home.Id);
+            home = TestSupport.Build(g.World, "storage_crate", church + new Vec3(CityEventRules.Reach(CityEventKind.Bell) + 2f, 0f, 0f));
+            Assert.IsNotNull(Follow(g, CityEventKind.Bell, home.Position, noises));
+            Assert.Greater(noises.Count, 15);
+        }
+
+        [Test]
+        public void ABaseBuiltUnderTheHelicopterIsLeftAlone()
+        {
+            GameSession g = InTown();
+            List<NoiseEvent> noises = Hear(g);
+            CityEvent e = Make(g, CityEventKind.Helicopter);
+            TestSupport.Run(g, 5);
+            Assert.GreaterOrEqual(noises.Count, 4);
+            Structure home = TestSupport.Build(g.World, "storage_crate", g.Player.Position);
+            noises.Clear();
+            TestSupport.Run(g, 5);
+            Assert.IsEmpty(noises);
+            Assert.AreSame(e, g.World.CityEvents.Active, "It goes on circling");
+            g.World.RemoveStructure(home.Id);
+            TestSupport.Run(g, 5);
+            Assert.GreaterOrEqual(noises.Count, 4);
+        }
+
+        [Test]
+        public void TheHelicopterIsOneNoiseForAsLongAsItCircles()
+        {
+            float most = 0f;
+            for (int turn = 0; turn < 360; turn++)
+            {
+                var e = new CityEvent { Kind = CityEventKind.Helicopter, Salt = turn };
+                for (int t = 0; t <= 360; t++) most = Math.Max(most, CityEventRules.Beneath(e, t).Magnitude);
+            }
+            Assert.That(most, Is.InRange(20f, CityEventRules.MostDrift - .1f));
+
+            // The streets under it come out once, whichever way it drifts.
+            GameSession g = TestSupport.NewSession();
+            for (int turn = 0; turn < 360; turn += 15)
+            {
+                var e = new CityEvent { Kind = CityEventKind.Helicopter, At = g.Player.Position, Start = g.Now, Salt = turn };
+                var draws = new HashSet<DrawingNoise>();
+                for (int t = 0; t < 360; t++)
+                {
+                    g.EmitNoise(CityEventRules.Beneath(e, g.Now), CityEventRules.Reach(e.Kind), CityEventRules.RotorSource);
+                    draws.UnionWith(g.World.Population.Noises);
+                    g.World.Clock.Advance(1);
+                }
+                Assert.AreEqual(1, draws.Count, "turned by " + turn);
+                g.World.Population.Noises.Clear();
+                g.Zombies.Noise.Expire(g.Now + 10);
+            }
+        }
+
+        [Test]
+        public void TheSurvivorsOwnHouseNeverCatchesFire()
+        {
+            GameSession g = InTown();
+            CityFire Burn()
+            {
+                EndEvent(g);
+                Make(g, CityEventKind.Fire);
+                return g.World.CityEvents.Fires.Single();
+            }
+
+            for (int i = 0; i < 12; i++)
+            {
+                g.World.Home = null;
+                g.World.Safehouse = null;
+                g.World.Clock.Advance(.7);
+                Vec3 first = Burn().At;
+                Assert.AreEqual(first, Burn().At, "The same moment picks the same house");
+                g.World.Home = new StartingHome { Door = first + new Vec3(6f, 0f, 4f) };
+                Vec3 second = Burn().At;
+                Assert.GreaterOrEqual(Vec3.DistanceXZ(second, g.World.Home.Door), 60f, "not the house they woke up in");
+                g.World.Safehouse = new Safehouse { Position = second };
+                Vec3 third = Burn().At;
+                Assert.GreaterOrEqual(Vec3.DistanceXZ(third, second), 60f, "nor the one they call home");
+                Assert.GreaterOrEqual(Vec3.DistanceXZ(third, g.World.Home.Door), 60f);
             }
         }
 

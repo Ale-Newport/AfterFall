@@ -201,13 +201,21 @@ namespace Afterfall.Domain.Outbreak
         private const double Coming = 36;
 
         /// <summary>
-        /// The ground under the middle of the helicopter's circles. It drifts a street or so either way: whatever follows the
+        /// How far the middle of its circles moves from where they began at the most (m). Any further and the infected would
+        /// take it for another noise (<see cref="Afterfall.Domain.Threats.InfectedPopulation"/>) and come out all over again.
+        /// </summary>
+        public const float MostDrift = 40f;
+
+        private const float Sway = 14f;
+
+        /// <summary>
+        /// The ground under the middle of the helicopter's circles. It drifts a few houses either way: whatever follows the
         /// noise gathers here.
         /// </summary>
         public static Vec3 Beneath(CityEvent e, double now)
         {
             double t = Math.Max(0, now - e.Start), turn = e.Salt % 360 * Math.PI / 180;
-            return e.At + new Vec3((float)(Math.Sin(t * .021 + turn) - Math.Sin(turn)) * 34f, 0f, (float)(Math.Sin(t * .017 + turn * 2) - Math.Sin(turn * 2)) * 34f);
+            return e.At + new Vec3((float)(Math.Sin(t * .021 + turn) - Math.Sin(turn)) * Sway, 0f, (float)(Math.Sin(t * .017 + turn * 2) - Math.Sin(turn * 2)) * Sway);
         }
 
         /// <summary>Where the helicopter is: in from far off, round and round, and away again.</summary>
