@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Industry;
@@ -187,26 +186,10 @@ namespace Afterfall.Presentation.UI
             UiKit.SetTone(row.Tag, tone);
         }
 
-        /// <summary>"2 Iron Ore, 1 Charcoal in 20 s"; put together once for each recipe.</summary>
+        /// <summary>"Iron Ore ×2, Charcoal in 20 s"; put together once for each recipe.</summary>
         private string NeedsOf(RecipeDefinition r) => _formulas.TryGetValue(r.Id, out string text) ? text : _formulas[r.Id] = NeedsOf(r, null);
 
-        /// <summary>The same with what is missing first, in the colour of a warning: "3 Iron Ore (1 more), 2 Charcoal in 16 s".</summary>
-        private string NeedsOf(RecipeDefinition r, List<ItemAmount> missing)
-        {
-            var s = new StringBuilder();
-            for (int lacking = missing != null ? 1 : 0; lacking >= 0; lacking--)
-                foreach (ItemAmount a in r.Inputs)
-                {
-                    int more = missing?.Find(m => m.ItemId == a.ItemId).Quantity ?? 0;
-                    if (more > 0 != (lacking == 1)) continue;
-                    if (s.Length > 0) s.Append(", ");
-                    if (more > 0) s.Append(Short);
-                    s.Append(a.Quantity).Append(' ').Append(Name(a.ItemId));
-                    if (more > 0 && more < a.Quantity) s.Append(" (").Append(more).Append(" more)");
-                    if (more > 0) s.Append(Rest);
-                }
-            return s.Append(s.Length > 0 ? " in " : "In ").Append(r.Duration.ToString("0.#")).Append(" s").ToString();
-        }
+        private string NeedsOf(RecipeDefinition r, List<ItemAmount> missing) => _recipes.Formula(r, missing, Short, Rest);
 
         private void RefreshRecipes(MachineState m)
         {

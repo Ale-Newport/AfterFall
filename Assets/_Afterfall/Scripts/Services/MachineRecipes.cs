@@ -224,6 +224,27 @@ namespace Afterfall.Services
             return false;
         }
 
+        /// <summary>
+        /// "Iron Ore ×3, Charcoal ×2 in 16 s". What is <paramref name="missing"/> comes first, between <paramref name="open"/> and
+        /// <paramref name="close"/>, with how many more it takes: "Iron Ore ×3 (1 more), Charcoal ×2 in 16 s".
+        /// </summary>
+        public string Formula(RecipeDefinition r, List<ItemAmount> missing = null, string open = "", string close = "")
+        {
+            _words.Clear();
+            for (int lacking = missing != null ? 1 : 0; lacking >= 0; lacking--)
+                foreach (ItemAmount a in r.Inputs)
+                {
+                    int more = missing?.Find(m => m.ItemId == a.ItemId).Quantity ?? 0;
+                    if (more > 0 != (lacking == 1)) continue;
+                    if (_words.Length > 0) _words.Append(", ");
+                    if (more > 0) _words.Append(open);
+                    _words.Append(Names.Counted(a.Quantity, _s.Content.Items.NameOf(a.ItemId)));
+                    if (more > 0 && more < a.Quantity) _words.Append(" (").Append(more).Append(" more)");
+                    if (more > 0) _words.Append(close);
+                }
+            return _words.Append(_words.Length > 0 ? " in " : "In ").Append(r.Duration.ToString("0.#")).Append(" s").ToString();
+        }
+
         private string Listed(List<ItemAmount> items)
         {
             _words.Clear();
