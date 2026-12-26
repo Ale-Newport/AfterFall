@@ -56,8 +56,10 @@ namespace Afterfall.Presentation
                 if (Mathf.Abs(glide) > 0.1f) _distance = Mathf.Clamp(_distance * Mathf.Pow(0.3f, glide * dt), 18f, 160f);
             }
             float s = _gc.Session.World.Layout.Size;
-            _focus.x = Mathf.Clamp(_focus.x, 0f, s);
-            _focus.z = Mathf.Clamp(_focus.z, 0f, s);
+            // The edges of the world are metres of the world; Unity's origin lies near the survivor, who may stand west or south of it.
+            Vector3 origin = Conversions.Origin;
+            _focus.x = Mathf.Clamp(_focus.x + origin.x, 0f, s) - origin.x;
+            _focus.z = Mathf.Clamp(_focus.z + origin.z, 0f, s) - origin.z;
             _focus.y = _gc.GroundHeight(_focus);
             Apply();
         }
