@@ -82,8 +82,13 @@ namespace Afterfall.Tests.EditMode
                 for (int i = 0; i < 200 && !g.Colony.IsHidden(someone); i++) TestSupport.Run(g, .1);
                 Assert.IsTrue(g.Colony.IsHidden(someone));
                 g.Player.Position = g.World.Layout.Ground(someone.Position.X, someone.Position.Z);
-                z.Position = g.World.Layout.Ground(someone.Position.X + 14, someone.Position.Z);
-                TestSupport.Run(g, 6);
+                // It stays near enough to be heard through any wall, whomever else in the street it would rather run after.
+                Vec3 before = g.World.Layout.Ground(someone.Position.X + StreetTraffic.HidingClose - 2, someone.Position.Z);
+                for (int i = 0; i < 60; i++)
+                {
+                    z.Position = before;
+                    TestSupport.Run(g, .1);
+                }
                 Assert.AreEqual(1, told.Count(t => t.StartsWith(someone.Name + ", behind the door: ")), string.Join(" / ", told));
                 Assert.IsTrue(g.Colony.IsHidden(someone));
             }
