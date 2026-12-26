@@ -165,7 +165,7 @@ namespace Afterfall.Presentation.UI
         private static (int, string, string, string) Preset(DifficultyPreset p, string text)
         {
             GameSettings s = GameSettings.FromPreset(p);
-            return ((int)p, p.ToString(), text, $"Infected ×{s.EnemyDensity:0.#} · loot ×{s.LootAbundance:0.#} · needs ×{s.SurvivalDrain:0.#} · harm ×{s.EnemyDamage:0.#}");
+            return ((int)p, p.ToString(), text, $"Infected\u00A0×{s.EnemyDensity:0.#} · loot\u00A0×{s.LootAbundance:0.#} · needs\u00A0×{s.SurvivalDrain:0.#} · harm\u00A0×{s.EnemyDamage:0.#}");
         }
 
         /// <summary>A row of cards of which one is chosen; choosing tells every section to look again.</summary>

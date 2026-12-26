@@ -47,7 +47,7 @@ namespace Afterfall.Presentation.UI
             _pause = _left.Put(UiKit.Btn("", () => _gc.ToggleTacticalPause(), "btn--small"));
             _overview = _left;
             _left = _left.Put(Rest());
-            _left.Add(UiKit.Text("Stockpile (backpack + your storage)", "subtitle", "wrap"));
+            _left.Add(UiKit.Text("Backpack and storage", "subtitle", "wrap"));
             _resources = _left.Put(UiKit.Text("", "wrap"));
             _left.Add(UiKit.Text("Electricity", "subtitle"));
             _power = _left.Put(UiKit.Text("", "wrap"));
