@@ -147,9 +147,11 @@ namespace Afterfall.Presentation
             foreach (ZombieView z in _zombies.Values)
                 if (z != null) z.Shifted();
             foreach (ColonistView c in _colonists.Values)
-                if (c != null && c.Agent != null && c.Agent.enabled) c.Agent.enabled = false;
+                if (c != null) c.Shifted();
             foreach (AnimalView a in _animals.Values)
-                if (a != null && a.Agent != null && a.Agent.enabled) a.Agent.enabled = false;
+                if (a != null) a.Shifted();
+            foreach (VehicleView v in _vehicles.Values)
+                if (v != null) v.Shifted();
         }
 
         /// <summary>The survivor in world coordinates (node positions are world positions).</summary>

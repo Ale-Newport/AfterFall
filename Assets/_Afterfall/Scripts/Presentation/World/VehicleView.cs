@@ -247,6 +247,9 @@ namespace Afterfall.Presentation
             _lastPos = transform.position;
         }
 
+        /// <summary>The floating origin moved, and the vehicle with it: that is no distance driven.</summary>
+        internal void Shifted() => _lastPos = transform.position;
+
         private void Update()
         {
             // (Unity's null check: the controller may already be destroyed while a reload replaces it.)

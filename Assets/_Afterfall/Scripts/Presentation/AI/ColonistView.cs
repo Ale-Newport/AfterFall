@@ -237,6 +237,13 @@ namespace Afterfall.Presentation
             if (c.Activity == ColonistActivity.Working && _speed < 0.2f) Rig.PlaySwingIfIdle();
         }
 
+        /// <summary>The floating origin moved, and the body with it: it has walked nowhere, and is put back on the moved NavMesh in the next frame.</summary>
+        internal void Shifted()
+        {
+            if (Agent != null && Agent.enabled) Agent.enabled = false;
+            _lastPos = transform.position;
+        }
+
         private void Hide(bool hidden)
         {
             _hidden = hidden;

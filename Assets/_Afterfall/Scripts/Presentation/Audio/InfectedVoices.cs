@@ -39,7 +39,7 @@ namespace Afterfall.Presentation
         private float _look, _windowEnds;
         private int _started;
         private SoundVoice _murmur;
-        private Vector3 _crowd;
+        private Vector3 _crowd; // in the world, or a move of the floating origin would carry it out of earshot
 
         public InfectedVoices(AudioDirector audio, GameController gc, SoundPlace place)
         {
@@ -245,8 +245,9 @@ namespace Afterfall.Presentation
             }
             _murmur ??= _audio.Hold("loop_horde", null, Vector3.zero, volume);
             if (_murmur == null) return;
+            middle = middle.ToWorld();
             _crowd = _murmur.Volume <= 0.01f ? middle : Vector3.Lerp(_crowd, middle, 0.2f);
-            _murmur.Body.position = _crowd + Vector3.up * 1.5f;
+            _murmur.Body.position = _crowd.FromWorld() + Vector3.up * 1.5f;
             _murmur.Fade = 0.35f;
             _murmur.Wanted = volume;
         }

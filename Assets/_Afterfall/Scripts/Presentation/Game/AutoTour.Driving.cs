@@ -127,6 +127,16 @@ namespace Afterfall.Presentation
             yield return MeasureFrames("the wheel on a country road", 3f, () => DrivingSteer(gc, car, lane, 80f));
             yield return DrivingStop(gc, car, lane, "a dry road");
 
+            // The world moves back to the middle under the car: nobody has driven anywhere.
+            VehicleState state = gc.Session.World.Vehicles[car.Id];
+            double driven = state.OdometerMetres;
+            float tank = state.Fuel;
+            Vec3 stood = state.Position;
+            gc.ShiftOrigin(new Vector3(512f, 0f, -512f));
+            yield return Seconds(0.5f);
+            Check(state.OdometerMetres - driven < 5.0 && tank - state.Fuel < 0.02f && Vec3.DistanceXZ(stood, state.Position) < 5f,
+                $"The world moved under the standing car: {state.OdometerMetres - driven:0.0} m on the odometer, {tank - state.Fuel:0.000} L burnt, {Vec3.DistanceXZ(stood, state.Position):0.0} m from where it stood");
+
             // Over the verge and back.
             float ground = 0f;
             yield return Until(() =>

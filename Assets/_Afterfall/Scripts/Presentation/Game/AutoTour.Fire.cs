@@ -590,6 +590,18 @@ namespace Afterfall.Presentation
             yield return Pass(1.5f);
             yield return Moment("fire_69_room_blast_from_the_street_later");
             Time.captureDeltaTime = 0f;
+
+            // A window or a piece of furniture changes and the storey is made again: what is burnt stays burnt.
+            bool floored = Physics.Raycast(spot + Vector3.up * 0.5f, Vector3.down, out RaycastHit floor, 1.6f, Layers.SolidMask, QueryTriggerInteraction.Ignore);
+            int burnt = gc.Fires.Scorches.Shown;
+            gc.CityBuildings?.RefitFloor(house.Plan.Id, 0);
+            yield return Until(() => floor.collider == null, 20f);
+            bool again = floored && floor.collider == null;
+            yield return Seconds(2f);
+            Check(again && burnt > 0 && gc.Fires.Scorches.Shown == burnt, $"The storey was made again ({again}): {gc.Fires.Scorches.Shown} burnt places on it and around, {burnt} before");
+            PlaceCamera(gc, eye, look, 65f);
+            yield return Seconds(1f);
+            yield return Moment("fire_70_room_burnt_after_a_refit");
         }
     }
 }
