@@ -91,9 +91,9 @@ namespace Afterfall.Presentation
             look.SunHalo = Grey(look.SunHalo, 0.8f * o, 1f - 0.7f * o);
             look.CloudLit = Grey(look.CloudLit, 0.6f * o, 1f - 0.35f * o - 0.2f * storm);
             look.CloudShade = Grey(look.CloudShade, 0.5f * o, 1f - 0.4f * o - 0.25f * storm);
-            look.AmbientSky = Grey(look.AmbientSky, 0.5f * o, 1f - 0.15f * o + 0.34f * spread + 0.4f * glow - 0.16f * storm * (1f - 0.4f * night));
-            look.AmbientEquator = Grey(look.AmbientEquator, 0.4f * o, 1f - 0.1f * o + 0.22f * spread + 0.38f * glow - 0.08f * storm);
-            look.AmbientGround = Grey(look.AmbientGround, 0.2f * o, 1f + 0.2f * spread + 0.35f * glow);
+            look.AmbientSky = Grey(look.AmbientSky, 0.5f * o, 1f - 0.15f * o + 0.34f * spread + 0.5f * glow - 0.16f * storm * (1f - 0.4f * night));
+            look.AmbientEquator = Grey(look.AmbientEquator, 0.4f * o, 1f - 0.1f * o + 0.22f * spread + 0.46f * glow - 0.08f * storm);
+            look.AmbientGround = Grey(look.AmbientGround, 0.2f * o, 1f + 0.2f * spread + 0.4f * glow);
             look.SunIntensity *= 1f - 0.62f * o;
             look.MoonIntensity *= 1f - 0.85f * o;
             look.ShadowStrength *= 1f - 0.75f * o;
@@ -154,7 +154,7 @@ namespace Afterfall.Presentation
                 Zenith = C(0.035f, 0.05f, 0.1f), Horizon = C(0.12f, 0.15f, 0.21f), HorizonGlow = C(0f, 0f, 0f), SunHalo = C(0f, 0f, 0f),
                 CloudLit = C(0.15f, 0.17f, 0.23f), CloudShade = C(0.07f, 0.08f, 0.12f),
                 SunLight = C(1f, 0.4f, 0.2f), SunIntensity = 0f, MoonIntensity = 0.42f, ShadowStrength = 0.6f,
-                AmbientSky = C(0.26f, 0.31f, 0.45f), AmbientEquator = C(0.18f, 0.2f, 0.28f), AmbientGround = C(0.1f, 0.1f, 0.11f),
+                AmbientSky = C(0.33f, 0.38f, 0.52f), AmbientEquator = C(0.23f, 0.25f, 0.33f), AmbientGround = C(0.13f, 0.13f, 0.14f),
                 FogDensity = 0.006f, Stars = 1f, Exposure = 1.1f, Temperature = -16f, Saturation = -28f, Contrast = 4f,
             } },
             // Blue hour.
@@ -163,7 +163,7 @@ namespace Afterfall.Presentation
                 Zenith = C(0.08f, 0.12f, 0.24f), Horizon = C(0.27f, 0.26f, 0.32f), HorizonGlow = C(0.2f, 0.1f, 0.07f), SunHalo = C(0.08f, 0.04f, 0.03f),
                 CloudLit = C(0.3f, 0.22f, 0.25f), CloudShade = C(0.11f, 0.11f, 0.16f),
                 SunLight = C(1f, 0.4f, 0.2f), SunIntensity = 0f, MoonIntensity = 0.27f, ShadowStrength = 0.6f,
-                AmbientSky = C(0.28f, 0.32f, 0.46f), AmbientEquator = C(0.25f, 0.23f, 0.29f), AmbientGround = C(0.11f, 0.11f, 0.12f),
+                AmbientSky = C(0.36f, 0.41f, 0.56f), AmbientEquator = C(0.33f, 0.31f, 0.36f), AmbientGround = C(0.14f, 0.13f, 0.14f),
                 FogDensity = 0.005f, Stars = 0.45f, Exposure = 1f, Temperature = -9f, Saturation = -16f, Contrast = 4f,
             } },
             // Civil twilight, the sun just under the horizon.
