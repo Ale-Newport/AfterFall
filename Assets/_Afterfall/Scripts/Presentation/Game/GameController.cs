@@ -1100,6 +1100,7 @@ namespace Afterfall.Presentation
                 yield break;
             }
             Player.Teleport(spot);
+            CameraRig.Settle();
             Session.ReportPlayerTransform(spot.ToSim(), Session.Player.Yaw, new Afterfall.Domain.World.PlayerActivity());
             Teleporting = false;
             Toast($"Teleported to {label}.", Severity.Info);
