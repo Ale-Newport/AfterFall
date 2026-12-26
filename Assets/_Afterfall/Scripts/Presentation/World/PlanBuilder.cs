@@ -425,6 +425,9 @@ namespace Afterfall.Presentation
 
         private const float Ext = 0.3f;
 
+        // How far the slabs end behind the outer faces of the walls. In the same plane they would show through them, in stripes.
+        private const float SlabInset = 0.02f;
+
         // ------------------------------------------------------------ geometry shared by visuals and colliders
 
         /// <summary>One solid rectangle of a wall: u along the wall from its start, v height above the origin.</summary>
@@ -521,7 +524,7 @@ namespace Afterfall.Presentation
                 float top = p.FloorY(f), bottom = f == 0 ? -0.75f : top - p.SlabThickness;
                 MeshBuilder slab = kit[Concrete];
                 slab.Color = new Color(0.92f, 0.92f, 0.92f, 0.95f);
-                foreach (Rect r in Subtract(Rect.MinMaxRect(-hx, -hz, hx, hz), HolesOn(p, f)))
+                foreach (Rect r in Subtract(Rect.MinMaxRect(-hx + SlabInset, -hz + SlabInset, hx - SlabInset, hz - SlabInset), HolesOn(p, f)))
                     slab.Box(new Vector3(r.center.x, (top + bottom) * 0.5f, r.center.y), new Vector3(r.width, top - bottom, r.height), null, Bevel);
                 if (f > 0 && f < p.Floors)
                 {
@@ -587,7 +590,10 @@ namespace Afterfall.Presentation
                     if (w.Exterior)
                     {
                         float o = Outward(w);
-                        WallBox(w, pc, o * (w.Thickness * 0.5f - 0.11f), 0.22f, out Vector3 c, out Vector3 s);
+                        // Under a doorway the slab is the threshold: the wall ends just below its top.
+                        Piece outer = pc;
+                        if (pc.V1 < deck + 0.001f) outer.V1 -= SlabInset;
+                        WallBox(w, outer, o * (w.Thickness * 0.5f - 0.11f), 0.22f, out Vector3 c, out Vector3 s);
                         MeshBuilder brick = kit[facade ? Concrete : WallMaterial(p)];
                         brick.Color = new Color(1f, 1f, 1f, 1f);
                         brick.Box(c, s, null, Bevel);
