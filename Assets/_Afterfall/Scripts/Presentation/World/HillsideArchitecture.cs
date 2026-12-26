@@ -153,7 +153,7 @@ namespace Afterfall.Presentation
                     {
                         for (int j = 0; j < 6; j++)
                             Panel(Color.Lerp(accent, lime, j % 2 == 0 ? .35f : .21f), 0,
-                                pitch - .69f + j * .246f, sign * (z + .133f), width, .24f, .16f);
+                                pitch - .69f + j * .246f, sign * (z + .133f), width, .262f, .16f + j % 2 * .024f);
                         Panel(lime, 0, pitch + .7f, sign * (z + .19f), width + .16f, .13f, .31f);
                     }
                 }
