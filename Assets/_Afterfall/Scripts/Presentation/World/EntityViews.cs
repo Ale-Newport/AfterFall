@@ -823,22 +823,23 @@ namespace Afterfall.Presentation
             if (!gc.Session.World.Structures.TryGetValue(Id, out Structure s)) return null;
             if (!s.IsComplete)
             {
+                const string cancel = "  · [Hold X] Cancel";
                 List<ItemAmount> remaining = gc.Session.Construction.RemainingCost(s);
                 if (remaining.Count == 0 && Def.NeedsTool)
                     return PlacementRules.ToolSlot(Def, gc.Session.Player.Inventory) >= 0
-                        ? $"[Hold E] Break the ground for {Def.Name}  {gc.Session.Construction.WorkProgress01(s) * 100:0}%"
-                        : $"{Def.Name}: {PlacementRules.NeedsToolReason(Def)}";
-                if (remaining.Count == 0) return $"[Hold E] Build {Def.Name}  {gc.Session.Construction.WorkProgress01(s) * 100:0}%";
+                        ? $"[Hold E] Break the ground for {Def.Name}  {gc.Session.Construction.WorkProgress01(s) * 100:0}%{cancel}"
+                        : $"{Def.Name}: {PlacementRules.NeedsToolReason(Def)}{cancel}";
+                if (remaining.Count == 0) return $"[Hold E] Build {Def.Name}  {gc.Session.Construction.WorkProgress01(s) * 100:0}%{cancel}";
                 var parts = new List<string>();
                 foreach (ItemAmount a in remaining)
                 {
                     int have = gc.Session.Player.Inventory.Available(a.ItemId);
                     parts.Add($"{a.Quantity} {gc.Session.Content.Items.NameOf(a.ItemId)}{(have > 0 ? $" (have {have})" : "")}");
                 }
-                return $"[Hold E] Deliver & build {Def.Name} — needs {string.Join(", ", parts)}";
+                return $"[Hold E] Deliver & build {Def.Name} — needs {string.Join(", ", parts)}{cancel}";
             }
-            if (Def.IsDoor) return DoorPrompt(gc, s);
             string own = !string.IsNullOrEmpty(s.SourceItem) ? (Def.Id == FurnitureRules.Hung || Def.Id == FurnitureRules.HungStorage ? "  · [Hold X] Take down" : "  · [Hold X] Pack up") : s.PlayerBuilt ? "  · [Hold X] Demolish" : "";
+            if (Def.IsDoor) return DoorPrompt(gc, s) + (PlankRules.Boarded(s) ? "" : own);
             if (!string.IsNullOrEmpty(s.SourceItem) && s.Storage != null && !FurnitureRules.IsStorage(Def.Id))
             {
                 // A trap: what it holds, and whether it is baited.
@@ -1011,7 +1012,8 @@ namespace Afterfall.Presentation
             if (s.DoorOpen) return $"[E] Close {Def.Name.ToLowerInvariant()}";
             string board = gc.CanBoardUp && PlankRules.Count(s) < PlankRules.MaxPlanks ? "  · [Hold F] Board up" : "";
             if (PlankRules.Boarded(s)) return $"{Def.Name}, {PlankRules.Describe(s)}{(gc.CanUnboard ? "  · [Hold X] Take them off" : " — a crowbar or a hammer takes them off")}{board}";
-            string force = s.PlayerBuilt ? "" : gc.HasCrowbar ? "  · [Hold X] Force it with your crowbar" : LockRules.Padlocked(s) ? "" : "  · [Hold X] Try your shoulder";
+            Services.HeldJob work = Services.KeyRules.AtDoor(s, Def, false, key, gc.HasCrowbar);
+            string force = work == Services.HeldJob.Shoulder ? "  · [Hold X] Try your shoulder" : work != Services.HeldJob.None && gc.HasCrowbar ? "  · [Hold X] Force it with your crowbar" : "";
             if (s.DoorLocked) return (key ? $"[E] Unlock and open (you have the key to {lockName}) · [R] Unlock only" : $"Locked — needs the key to {lockName}{force}") + board;
             return $"[E] Open {Def.Name.ToLowerInvariant()}{(key ? " · [R] Lock with your key" : "")}{(s.LockBroken && string.IsNullOrEmpty(s.LockId) ? " (its lock is broken)" : "")}{board}";
         }

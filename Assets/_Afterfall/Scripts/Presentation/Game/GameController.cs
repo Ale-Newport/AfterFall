@@ -605,12 +605,11 @@ namespace Afterfall.Presentation
             _target = null;
             if (!GameplayInputActive || Build.IsPlacing) return;
             _target = FindTarget();
-            if (_target != null) CurrentPrompt = _target.Prompt(this);
-            else if (NearWater()) CurrentPrompt = WaterPrompt();
+            string prompt = _target != null ? _target.Prompt(this) : NearWater() ? WaterPrompt() : null;
 
             GameInput i = Input;
-            if (HaulBody(i)) return;
-            // Fuel flowing (pumping, pouring, siphoning): the survivor stays at it; E stops it.
+            // Fuel flowing (pumping, pouring, siphoning): the survivor stays at it; E stops it, and so does a fight.
+            if (Session.Fuel.Active && Fights(i)) Session.Fuel.Stop("you let go.");
             if (Session.Fuel.Active)
             {
                 Session.Fuel.Level(Session.Fuel.To, out float now, out float cap);
@@ -619,10 +618,15 @@ namespace Afterfall.Presentation
                 if (i.Interact.WasPressedThisFrame()) Session.Fuel.Stop("you stop.");
                 return;
             }
+            if (HaulBody(i, prompt)) return;
+            RotateUse turn = Session.RotateAt(Near());
+            CurrentPrompt = Told(prompt, turn);
             if (i.Engine.WasPressedThisFrame() && _target is VehicleView parked) parked.Secondary(this);
             if (i.Interact.WasPressedThisFrame())
             {
                 _holdTick = 0f;
+                // Held on from something else, E opens no window.
+                _easeRefused = true;
                 if (_target != null) _target.Interact(this);
                 else if (NearWater())
                 {
@@ -641,58 +645,30 @@ namespace Afterfall.Presentation
                 }
             }
 
-            if (_target is StructureView door && door.Def.IsDoor && i.Rotate.WasPressedThisFrame() && Session.World.Structures.TryGetValue(door.Id, out Afterfall.Domain.Construction.Structure ds))
-            {
-                OpResult locked = Session.SetDoorLocked(door.Id, !ds.DoorLocked);
-                Toast(locked.Message, locked.Ok ? Severity.Info : Severity.Warning);
-            }
-
-            if (_target is StructureView basin && basin.Def.Id == "loot_sink" && i.Rotate.WasPressedThisFrame() &&
-                Session.World.Structures.TryGetValue(basin.Id, out var sink) && !sink.StorageLocked && Session.PlacedUse(sink) == "sink")
-                FittingView.Use(this, "sink", null, sink.Position.ToUnity());
-
-            // R at an animal shears it; holding X unties its bow tie.
-            if (_target is AnimalView beast)
-            {
-                if (i.Rotate.WasPressedThisFrame()) Warn(ShearAnimal(beast));
-                if (i.Deconstruct.IsPressed() && Session.World.Animals.TryGetValue(beast.Id, out Afterfall.Domain.Animals.AnimalState worn) && worn.BowTie.Length > 0)
-                {
-                    _demolishHold += Time.deltaTime;
-                    CurrentPrompt = $"Untying the bow tie… {Mathf.Clamp01(_demolishHold / 0.6f) * 100:0}%";
-                    if (_demolishHold >= 0.6f)
-                    {
-                        _demolishHold = 0f;
-                        OpResult untied = Session.UndressAnimal(beast.Id);
-                        Toast(untied.Message, untied.Ok ? Severity.Info : Severity.Warning);
-                    }
-                    return;
-                }
-            }
-
-            // R at a window draws its curtains.
-            bool drew = i.Rotate.WasPressedThisFrame() && DrawCurtainAhead();
-
-            // R with a firearm (not at a door, a vehicle or an animal, which R locks, opens or shears): reload or clear a jam.
-            if (i.Rotate.WasPressedThisFrame() && !drew && Session.HeldFirearm != null && !(_target is VehicleView) && !(_target is AnimalView) && !(_target is StructureView rd && rd.Def.IsDoor))
-                Warn(Reload());
+            if (i.Rotate.WasPressedThisFrame()) PressRotate(turn);
             if (i.Lights.WasPressedThisFrame()) ToggleCarriedLight();
 
-            if (_target is VehicleView car)
+            // X at an animal unties its bow tie; at a vehicle that is locked, without its key, it smashes a window.
+            bool pull = i.Deconstruct.IsPressed() && !_jobStopped;
+            if (pull && _target is AnimalView beast && Session.World.Animals.TryGetValue(beast.Id, out Afterfall.Domain.Animals.AnimalState worn) && worn.BowTie.Length > 0)
             {
-                if (i.Rotate.WasPressedThisFrame()) OpenVehicle(car);
-                if (i.Deconstruct.IsPressed() && Session.World.Vehicles.TryGetValue(car.Id, out Afterfall.Domain.Vehicles.VehicleState cs) && cs.Locked)
+                if (HeldLongEnough("Untying the bow tie", 0.6f))
                 {
-                    _demolishHold += Time.deltaTime;
-                    CurrentPrompt = $"Smashing a window… {Mathf.Clamp01(_demolishHold / 1.0f) * 100:0}%";
-                    if (_demolishHold >= 1.0f)
-                    {
-                        _demolishHold = 0f;
-                        OpResult smashed = Session.Vehicles.SmashWindow(car.Id);
-                        Toast(smashed.Message, smashed.Ok ? Severity.Warning : Severity.Warning);
-                        if (smashed.Ok) Audio.PlayAt("glass_break", car.transform.position + Vector3.up, 1f);
-                    }
-                    return;
+                    OpResult untied = Session.UndressAnimal(beast.Id);
+                    Toast(untied.Message, untied.Ok ? Severity.Info : Severity.Warning);
                 }
+                return;
+            }
+            if (pull && _target is VehicleView car && Session.World.Vehicles.TryGetValue(car.Id, out Afterfall.Domain.Vehicles.VehicleState cs) && cs.Locked &&
+                !Afterfall.Domain.Vehicles.VehicleRules.HasKey(Session.Player.Inventory, cs))
+            {
+                if (HeldLongEnough("Smashing a window", 1f))
+                {
+                    OpResult smashed = Session.Vehicles.SmashWindow(car.Id);
+                    Toast(smashed.Message, Severity.Warning);
+                    if (smashed.Ok) Audio.PlayAt("glass_break", car.transform.position + Vector3.up, 1f);
+                }
+                return;
             }
 
             // X at furniture, a locked or boarded door: take it apart, force it, free it. F at a door: board it up.
@@ -704,11 +680,8 @@ namespace Afterfall.Presentation
 
             if (_target is StructureView sv && i.Deconstruct.IsPressed())
             {
-                _demolishHold += Time.deltaTime;
-                CurrentPrompt = $"Demolishing {sv.Def.Name}… {Mathf.Clamp01(_demolishHold / 1.2f) * 100:0}%";
-                if (_demolishHold >= 1.2f)
+                if (HeldLongEnough("Demolishing " + sv.Def.Name, 1.2f))
                 {
-                    _demolishHold = 0f;
                     OpResult r = Session.Demolish(sv.Id);
                     Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
                 }

@@ -3,6 +3,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
+using Afterfall.Services;
 using UnityEngine;
 using EntityId = Afterfall.Core.EntityId;
 
@@ -14,8 +15,6 @@ namespace Afterfall.Presentation
     // The first hours: taking furniture apart, forcing and boarding up doors, silencing alarms, all by holding a key at them.
     public sealed partial class GameController
     {
-        private enum HeldJob { None, Fitting, Furniture, Unboard, Padlock, Pry, Shoulder, Board, Bury, Burn, BoardWindow, UnboardWindow, ClearWindow, ShutWindow, SmashWindow }
-
         /// <summary>Seconds between two calls of a held job.</summary>
         private const float HeldTick = 0.2f;
 
@@ -141,19 +140,13 @@ namespace Afterfall.Presentation
 
         private HeldJob JobAt(IInteractable target, bool up)
         {
-            if (target is CorpseView body) return body.InTow || !Session.BodyInReach(body.Id, out _) ? HeldJob.None : up ? HeldJob.Burn : HeldJob.Bury;
-            if (target is WindowPane pane) return pane == null ? HeldJob.None : WindowJob(pane, up);
+            // Also out of reach: the work says to move closer.
+            if (target is CorpseView body) return body.InTow ? HeldJob.None : up ? HeldJob.Burn : HeldJob.Bury;
+            if (target is WindowPane pane) return pane == null || Session.Windows.ShutterDown(pane.Window) ? HeldJob.None : KeyRules.AtWindow(Session.World.WindowAt(pane.Key), up);
             if (target is FittingView fitting) return !up && fitting.ComesApart ? HeldJob.Fitting : HeldJob.None;
             if (!(target is StructureView view) || view == null || !Session.World.Structures.TryGetValue(view.Id, out Structure s) || !s.IsComplete) return HeldJob.None;
-            if (view.Def.IsDoor)
-            {
-                if (up) return DoorRules.IsPassable(s, view.Def) ? HeldJob.None : HeldJob.Board;
-                if (PlankRules.Boarded(s)) return HeldJob.Unboard;
-                if (s.PlayerBuilt || !s.DoorLocked || DoorRules.IsPassable(s, view.Def)) return HeldJob.None;
-                if (LockRules.Padlocked(s)) return HeldJob.Padlock;
-                return HasCrowbar ? HeldJob.Pry : HeldJob.Shoulder;
-            }
-            return !up && Services.GameSession.ComesApart(s) ? HeldJob.Furniture : HeldJob.None;
+            if (view.Def.IsDoor) return KeyRules.AtDoor(s, view.Def, up, DoorRules.HasKey(Session.Player.Inventory, s), HasCrowbar);
+            return !up && GameSession.ComesApart(s) ? HeldJob.Furniture : HeldJob.None;
         }
 
         private string Doing(HeldJob job)

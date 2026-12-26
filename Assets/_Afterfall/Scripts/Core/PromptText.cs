@@ -72,6 +72,44 @@ namespace Afterfall.Core
             Flush(into, ref facts);
         }
 
+        /// <summary>
+        /// The prompt with <paramref name="does"/> said of a key instead of what it says of it, or without the key when that is null.
+        /// The same prompt when it does not name the key.
+        /// </summary>
+        public static string Instead(string prompt, string key, string does)
+        {
+            if (string.IsNullOrEmpty(prompt)) return prompt;
+            int at = Part(prompt, "[" + key + "]");
+            if (at < 0) return prompt;
+            int end = at;
+            while (end < prompt.Length && prompt[end] != '\n' && !Parts(prompt, end)) end++;
+            while (end > at && prompt[end - 1] == ' ') end--;
+            if (does != null) return prompt.Substring(0, at) + "[" + key + "] " + does + prompt.Substring(end);
+            if (at == 0) return prompt.Substring(end).TrimStart(' ', '·', '\n');
+            // With what parts it from the line before.
+            return prompt.Substring(0, at).TrimEnd(' ', '·', '\n') + prompt.Substring(end);
+        }
+
+        /// <summary>What stands there and the first key alone, without the other keys and what follows them.</summary>
+        public static string First(string prompt)
+        {
+            if (string.IsNullOrEmpty(prompt)) return prompt;
+            for (int i = 1; i < prompt.Length; i++)
+                if (prompt[i] == '[' && Begins(prompt, i)) return prompt.Substring(0, i).TrimEnd(' ', '·', '\n');
+            return prompt;
+        }
+
+        private static int Part(string prompt, string starts)
+        {
+            int at = prompt.IndexOf(starts, StringComparison.Ordinal);
+            while (at >= 0 && !Begins(prompt, at)) at = prompt.IndexOf(starts, at + 1, StringComparison.Ordinal);
+            return at;
+        }
+
+        private static bool Begins(string prompt, int at) => at == 0 || prompt[at - 1] == '\n' || at >= 3 && Parts(prompt, at - 3);
+
+        private static bool Parts(string prompt, int at) => string.CompareOrdinal(prompt, at, " · ", 0, 3) == 0;
+
         private static void Flush(List<PromptLine> into, ref string facts)
         {
             if (facts != null) Tell(into, PromptKind.Note, "", facts);

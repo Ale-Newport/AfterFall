@@ -135,27 +135,19 @@ namespace Afterfall.Presentation
             _shown = look;
             string text = planks > 0 ? $"Window, boarded up ({planks} plank{(planks == 1 ? "" : "s")})" : "";
             void Add(string more) => text += (text.Length > 0 ? " · " : "") + more;
-            if (planks > 0)
+            if (planks == 0)
+                Add(WindowRules.Splinters(s) ? "[E] Climb through, over the splinters" : WindowRules.Passable(s) ? "[E] Climb through" : Window.Fixed ? "Window" : "[Hold E] Open the window");
+            switch (Services.KeyRules.AtWindow(s, false))
             {
-                if (gc.CanUnboard) Add("[Hold X] Take the planks off");
-            }
-            else if (WindowRules.Broken(s))
-            {
-                Add(WindowRules.Splinters(s) ? "[E] Climb through, over the splinters" : "[E] Climb through");
-                if (WindowRules.Splinters(s)) Add("[Hold X] Clear the glass out");
-            }
-            else if (WindowRules.Open(s))
-            {
-                Add("[E] Climb through");
-                Add("[Hold X] Shut the window");
-            }
-            else
-            {
-                Add(Window.Fixed ? "Window" : "[Hold E] Open the window");
-                Add("[Hold X] Break the glass");
+                case Services.HeldJob.UnboardWindow:
+                    if (gc.CanUnboard) Add("[Hold X] Take the planks off");
+                    break;
+                case Services.HeldJob.ClearWindow: Add("[Hold X] Clear the glass out"); break;
+                case Services.HeldJob.ShutWindow: Add("[Hold X] Shut the window"); break;
+                case Services.HeldJob.SmashWindow: Add("[Hold X] Break the glass"); break;
             }
             if (inside && Window.Dress != WindowDress.None) Add(Window.Dress == WindowDress.Curtains ? (drawn ? "[R] Open the curtains" : "[R] Draw the curtains") : (drawn ? "[R] Raise the blind" : "[R] Lower the blind"));
-            if (gc.CanBoardUp && planks < Domain.Construction.PlankRules.MaxPlanks && !WindowRules.Open(s)) Add("[Hold F] Nail up a plank");
+            if (gc.CanBoardUp && planks < Domain.Construction.PlankRules.MaxPlanks && Services.KeyRules.AtWindow(s, true) == Services.HeldJob.BoardWindow) Add("[Hold F] Nail up a plank");
             return _prompt = text;
         }
 
