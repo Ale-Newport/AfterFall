@@ -168,6 +168,9 @@ open -W -n Builds/macOS/AFTERFALL.app --args -afterfall-tour "$PWD/Logs/tour" -s
 | `driving` | a country road through the gears, braking, the verge, the handbrake; bodies at three speeds and a crowd; a damaged car; a wet street and a car alarm |
 | `sound` | which voices play, on which bus and with which caption, case by case; it writes what it heard and cannot judge how it sounds |
 | `atmosphere`, `atmosphere_draws` | air, mist, beams, ground, surf and mirrors by hour and weather; the draws of the avenue with and without them |
+| `fire` (all of it), `fire_flames`, `fire_smoke`, `fire_blast`, `fire_more`, `fire_rooms`, `fire_devices` | every kind of fire lit and dying by day and night, a smoke bomb from outside, inside and walking out, blasts at held moments, extinguisher and lightning, each indoors too; at the end of each part nothing may be left in the air |
+| `nature`, `nature_drive`, `nature_work`, `nature_crops` | the forest at four hours, every tree and its bark, slopes, a summit, farmland, Low to High and a flight at 80 km/h; a car on a forest road; felling; crops and berries |
+| `windows_ui` | every window and page at 1280 × 720, 1600 × 900 and 1920 × 1080 with interface scales 0.8 to 1.6: nothing cut off, covered or out of reach. It leaves a full backpack and built machines behind, so run it by itself or last |
 
 Run `horde` before `outbreak` (its bystanders need streets that still stand), and `scavenging` by itself.
 

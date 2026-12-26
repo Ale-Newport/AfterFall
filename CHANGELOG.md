@@ -31,8 +31,24 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 - Rooms are lit by their windows and lamps, worked out from the building's plan, with exposure that follows the eye; street doors have glazed upper halves, corners have soft contact shadows, and hotels and office towers have furnished lobbies.
 - Fallen streets tell stories: a crash with tape and cases, boarded rows, a flight, a looting, a cordon with the dead laid side by side.
 - Wet streets with puddles that mirror the sky, the walls and their lit windows, rain rings and splashes, dry places below roofs, drifting cloud shadows, and mist on low ground.
-
 - Air with depth: clear enough on a dry day to see the towers of the city from a hill, haze in the colour of the sky behind it, ground mist and beams of the sun; ground whose stones stand out of the grass, rock mapped from the side, surf that wets the beach, and reflections of what is on the screen in puddles, polished glass and water. The 3D resolution can be set apart from the interface.
+
+**Fire, smoke and blasts**
+
+- One family of flames for everything that burns, from a stove window to a pyre: it flares up when lit, dies down to glowing coals, and lights the ground and walls around it. Beside a fire at night the picture keeps its warm colours.
+- Smoke bombs make a cloud with a body that spreads through doorways and stops at walls and ceilings. It hides and chokes only where it gets to.
+- Explosions with a flash, a fireball that turns to black smoke, dust along the ground, falling pieces and a scorched place, held in by walls and ceilings. The extinguisher blows a jet of powder, racket devices crack and spark, and lightning is a branched bolt that lights the clouds.
+
+**The countryside**
+
+- Spruces, pines, birches, oaks and dead trees grown in code, with boughs, leaves and bark of their own, in forests with thickets, glades, trails, logs, stumps and boulders. Forests and hedges are seen to the horizon. Any grown tree, fallen trunk or mossy boulder can be worked, and a cut tree falls ([docs/world/WOODLAND.md](docs/world/WOODLAND.md)).
+- Crops look like what was sown, and berry bushes show whether they were picked.
+- Forest floor, meadows, fields, scree and slopes are painted anew; saves from before keep clearings around everything the survivor built.
+
+**Windows of the interface**
+
+- Every window is laid out by one set of rules and is as big as what it holds. Machines show recipes, input, fuel, progress, output and the backpack on one page, with what can be started now first and a search.
+- The thing under the pointer is described in one place per window, and the state of a vehicle is shown as bars.
 
 **On the road**
 
