@@ -117,6 +117,7 @@ namespace Afterfall.Services
             OpenOutbreak();
             CreateMains();
             CreateCityEvents();
+            Journal.Refill();
             return OpResult.Success(mode == OutbreakMode.WeeksLater ? "Three weeks of the outbreak have passed." : "The outbreak has begun.");
         }
 

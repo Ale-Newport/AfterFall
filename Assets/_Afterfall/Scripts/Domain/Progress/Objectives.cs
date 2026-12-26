@@ -228,28 +228,41 @@ namespace Afterfall.Domain.Progress
         /// <summary>Every objective of this world, in the order they are offered.</summary>
         public IReadOnlyList<ObjectiveDefinition> All => _all;
 
+        /// <summary>Whether the time for an objective is over in this game (set by the session; null: that never happens).</summary>
+        public Func<ObjectiveDefinition, bool> Closed { get; set; }
+
+        /// <summary>Reads the list again: the world has changed what there is to do (a house to go home to, an outbreak begun by hand).</summary>
+        public void Refill()
+        {
+            _all.Clear();
+            _all.AddRange(ObjectiveRules.For(_content, _world));
+        }
+
         public bool Met(ObjectiveDefinition o) => _world.ObjectivesMet.ContainsKey(o.Id);
+
+        /// <summary>It was not met in time and never will be: it is not put forward, shown or counted any more.</summary>
+        public bool Missed(ObjectiveDefinition o) => Closed != null && !Met(o) && Closed(o);
 
         /// <summary>Whether what comes before it is done.</summary>
         public bool Offered(ObjectiveDefinition o)
         {
             foreach (string id in o.After)
             {
-                // One that this world does not have holds nothing up.
+                // One that this world does not have, or whose time is over, holds nothing up.
                 if (_world.ObjectivesMet.ContainsKey(id)) continue;
                 foreach (ObjectiveDefinition other in _all)
-                    if (other.Id == id) return false;
+                    if (other.Id == id && !Missed(other)) return false;
             }
             return true;
         }
 
-        /// <summary>The first objective that is offered and not met, or null when everything is done.</summary>
+        /// <summary>The first objective that is offered, can still be met and is not, or null when everything is done.</summary>
         public ObjectiveDefinition Next
         {
             get
             {
                 foreach (ObjectiveDefinition o in _all)
-                    if (!Met(o) && Offered(o)) return o;
+                    if (!Met(o) && Offered(o) && !Missed(o)) return o;
                 return null;
             }
         }

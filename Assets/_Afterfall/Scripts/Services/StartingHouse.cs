@@ -60,6 +60,8 @@ namespace Afterfall.Services
             w.Home = new StartingHome { Plan = plan.Id, Name = name, Door = new Vec3(front.X, w.Layout.CoarseHeightAt(front.X, front.Z), front.Z) };
             w.Navigation.AddMarker(w.Ids.Allocate(), MarkerName, w.Home.Door, MarkerKind.Custom, out _);
             w.Navigation.SetWaypoint(w.Home.Door, MarkerName);
+            // The journal was filled before there was a house to go to.
+            session.Journal.Refill();
         }
 
         /// <summary>Being back home: the waypoint has done its work.</summary>

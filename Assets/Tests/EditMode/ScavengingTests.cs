@@ -788,6 +788,20 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void ANewGameOnTheCoastBeginsWithGoingHome()
+        {
+            GameSession g = Coast();
+            Assert.IsNotNull(g.World.Home);
+            Assert.AreEqual(ObjectiveTrigger.Home, g.Journal.Next.Trigger, "from the first minute, not only once it was saved and loaded");
+            var resumed = new GameSession(TestSupport.Content, Reload(g.World));
+            CollectionAssert.AreEqual(resumed.Journal.All.Select(o => o.Id), g.Journal.All.Select(o => o.Id));
+            g.Threats.SpawningEnabled = false;
+            g.Player.Position = g.World.Home.Door;
+            TestSupport.Run(g, 2);
+            Assert.IsTrue(g.World.ObjectivesMet.ContainsKey("go_home"));
+        }
+
+        [Test]
         public void AToolIsLookedForBeforeItIsNeeded()
         {
             GameSession g = Bare();

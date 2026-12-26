@@ -278,6 +278,51 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void TheJournalAsksForAPostOnlyWhileABusIsStillToCome()
+        {
+            GameSession g = Start();
+            Journal j = g.Journal;
+            ObjectiveDefinition evacuate = j.All.Single(o => o.Id == "evacuate");
+            foreach (ObjectiveDefinition o in j.All)
+                if (o != evacuate) g.World.ObjectivesMet[o.Id] = 1;
+            Assert.IsFalse(j.Missed(evacuate));
+            Assert.AreSame(evacuate, j.Next);
+            EvacuationPost last = g.EvacuationPosts[g.EvacuationPosts.Count - 1];
+            OutbreakTests.At(g, last.LeavesAt - .5);
+            Assert.AreSame(evacuate, j.Next, "Half an hour is enough");
+            OutbreakTests.At(g, last.LeavesAt + .1);
+            Assert.IsTrue(j.Missed(evacuate));
+            Assert.IsNull(j.Next, "Nobody takes names any more");
+            // What comes after it is not held up by it.
+            var later = new ObjectiveDefinition { Id = "later", After = new[] { "evacuate" } };
+            Assert.IsTrue(j.Offered(later));
+            GameSession again = OutbreakTests.Reload(g);
+            Assert.IsNull(again.Journal.Next);
+            // Whoever got their name down keeps it.
+            g.World.ObjectivesMet["evacuate"] = 5;
+            Assert.IsFalse(j.Missed(evacuate));
+            Assert.IsTrue(j.Met(evacuate));
+        }
+
+        [Test]
+        public void AnOutbreakBegunByHandOpensTheWayOutInTheJournal()
+        {
+            GameSession g = Start(OutbreakMode.Off);
+            int before = g.Journal.All.Count;
+            Assert.IsFalse(g.Journal.All.Any(o => o.Id == "evacuate"));
+            Assert.IsTrue(g.StartOutbreak(OutbreakMode.FirstDays).Ok);
+            Assert.AreEqual(before + 1, g.Journal.All.Count);
+            Assert.IsFalse(g.Journal.Missed(g.Journal.All.Single(o => o.Id == "evacuate")));
+            g.Did(Deeds.Register);
+            TestSupport.Run(g, 2);
+            Assert.IsTrue(g.World.ObjectivesMet.ContainsKey("evacuate"));
+
+            GameSession late = Start(OutbreakMode.Off);
+            Assert.IsTrue(late.StartOutbreak(OutbreakMode.WeeksLater).Ok);
+            Assert.IsFalse(late.Journal.All.Any(o => o.Id == "evacuate"), "Those buses left long ago");
+        }
+
+        [Test]
         public void TheCreativeToolsBringTheEndOfTheMainsAndTheBuses()
         {
             GameSession g = Start();

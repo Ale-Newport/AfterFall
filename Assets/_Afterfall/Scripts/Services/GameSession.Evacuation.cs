@@ -36,6 +36,14 @@ namespace Afterfall.Services
 
         public PostStage StageOf(EvacuationPost post) => post.StageAt(Outbreak.Hours(Now));
 
+        /// <summary>Whether a bus out of the region leaves now or later, from any post.</summary>
+        public bool BusesToCome()
+        {
+            foreach (EvacuationPost post in EvacuationPosts)
+                if (StageOf(post) <= PostStage.Open) return true;
+            return false;
+        }
+
         private OpResult AtTable(EvacuationPost post)
         {
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
