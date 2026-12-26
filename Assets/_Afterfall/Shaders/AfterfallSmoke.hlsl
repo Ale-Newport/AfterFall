@@ -37,8 +37,8 @@ float AfterfallCloudShape(float4 plan, AfterfallCloud cloud, float height, out f
     float room = plan.w - plan.z;
     top = min(dome, room);
     float side = (front - plan.x) / (0.5 + front * 0.28);
-    // A ceiling flattens it: there it is as thick as anywhere.
-    float above = dome < room ? (top - up) / (0.35 + top * 0.42) : max((top - up) * 20.0, 0.0);
+    // A ceiling flattens it: there it is as thick as anywhere, and over it there is none.
+    float above = dome < room ? (top - up) / (0.35 + top * 0.42) : up > top + 0.3 ? -1.0 : max((top - up) * 20.0, 0.0);
     return min(min(side, above), 1.0);
 }
 
@@ -53,7 +53,7 @@ float3 AfterfallCloudAt(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, clam
     float up, top;
     float4 plan = SAMPLE_TEXTURE2D_LOD(field, clampSmp, p.xz / AFTERFALL_SMOKE_SPAN + 0.5, 0.0);
     float shape = AfterfallCloudShape(plan, cloud, p.y, up, top);
-    if (shape <= -0.6) return float3(0.0, 0.0, up);
+    if (shape <= -0.42) return float3(0.0, 0.0, up);
     // The billows roll outward with the front while it spreads and then only turn over slowly.
     float swell = 4.6 / (cloud.reach + 1.2);
     float3 q = float3(p.x * swell, up * lerp(swell, 1.0, 0.5), p.z * swell) * 0.21 - cloud.drift * 0.1;
@@ -67,6 +67,8 @@ float3 AfterfallCloudAt(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, clam
     }
     billow -= AFTERFALL_SMOKE_MEAN;
     float body = saturate(shape * 1.75 + billow * 1.9 * (1.25 - 0.65 * saturate(shape))) * AfterfallCloudOpen(plan, up);
+    // No billow stands out farther than the box that is drawn round it.
+    body *= saturate((shape + 0.42) * 6.0);
     // Thinning, it falls apart: the thin places open first. On the whole it is as thin as the simulation has it.
     body *= cloud.thickness * saturate(1.0 + billow * 3.2 * (1.0 - cloud.thickness));
     return float3(body, max(top - up, 0.0) * cloud.light, up);

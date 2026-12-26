@@ -23,7 +23,7 @@ Shader "Hidden/Afterfall/SmokeCloud"
     float4 _CloudState;  // smoke: reach, thickness, height, age; blast: age, size, a number of its own, ceiling
     float4 _CloudDrift;  // smoke: metres the wind has carried it; blast: metres a second; w: a number of its own
     float4 _CloudLow, _CloudHigh; // corners of the box round it, from its middle
-    float4 _CloudSky, _CloudSide; // the light from above and from around
+    float4 _CloudSky, _CloudSide; // the light from above and from around; w: share of the light of the sun or the moon
     float4 _CloudWho;   // where the survivor stands, from its middle; metres round them that they fill
     float4 _CloudClose; // how deep they stand in it, how much of what is between them and the eye is taken away, whether the eye follows them, share of its height that counts for its light
 
@@ -87,7 +87,7 @@ Shader "Hidden/Afterfall/SmokeCloud"
             sky = room;
             side = room * 0.8;
         }
-        sun = _MainLightColor.rgb;
+        sun = _MainLightColor.rgb * _CloudSky.w;
     #if defined(MAIN_LIGHT_CALCULATE_SHADOWS)
         sun *= (MainLightRealtimeShadow(TransformWorldToShadowCoord(at)) + MainLightRealtimeShadow(TransformWorldToShadowCoord(at + float3(0.0, 1.0, 0.0)))) * 0.5;
     #endif
@@ -162,8 +162,8 @@ Shader "Hidden/Afterfall/SmokeCloud"
                 // burn a white hole into it.
                 lamps /= 1.0 + 0.3 * max(lamps.r, max(lamps.g, lamps.b));
                 // Thrown about in it the light of the sky loses most of its blue, or by night the cloud would be violet round a fire.
-                sky = lerp(dot(sky, float3(0.33, 0.34, 0.33)).xxx, sky, 0.45);
-                side = lerp(dot(side, float3(0.33, 0.34, 0.33)).xxx, side, 0.45);
+                sky = lerp(dot(sky, float3(0.33, 0.34, 0.33)).xxx, sky, 0.3);
+                side = lerp(dot(side, float3(0.33, 0.34, 0.33)).xxx, side, 0.3);
                 float3 color = float3(0.545, 0.555, 0.57) * (sky * (found.x * 0.75) + side * (found.z * 0.26) + sun * (found.y * 0.42) + lamps * (found.z * 0.42));
                 return InTheAir(color, 1.0 - found.w, ray, away, pixel);
             }

@@ -250,6 +250,11 @@ namespace Afterfall.Presentation
             Vector3 eye = view.transform.position;
             GeometryUtility.CalculateFrustumPlanes(view, _view);
             Color above = RenderSettings.ambientSkyColor.linear, around = RenderSettings.ambientEquatorColor.linear;
+            // Under the moon the tone curve darkens grass and walls far more than something as bright as smoke, which would shine of itself.
+            float hour = Mathf.Lerp(0.42f, 1f, Mathf.InverseLerp(0.06f, 0.24f, above.g));
+            above *= hour;
+            around *= hour;
+            above.a = hour;
             float steps = Mathf.Round(Steps[Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, Steps.Length - 1)] * _share);
             foreach (Cloud c in _clouds)
             {
@@ -311,7 +316,8 @@ namespace Afterfall.Presentation
                 float share = Mathf.Min(1f, new Vector2(eye.x, eye.z).magnitude / (c.Reach + SmokeField.Rim)), over = Mathf.Min((eye.y + 1.3f) / Mathf.Max(Mathf.Sqrt(1f - share * share * 0.8f), 0.55f), 8f);
                 c.Stands = Mathf.Lerp(c.Height, Mathf.Max(c.Height, over), c.Within);
             }
-            float wide = c.Reach + 0.95f;
+            // As far as its billows stand out over its rim (AfterfallCloudAt).
+            float wide = c.Reach + 1.55f;
             c.Low = new Vector3(-wide, -1.3f - SmokeField.Rim, -wide);
             // Under a ceiling it goes no higher than that; up a stair it may.
             c.High = new Vector3(wide, c.Stands + 1.2f, wide);
