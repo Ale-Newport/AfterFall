@@ -216,6 +216,26 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual(0f, MixRules.Distance(60f, 2.7f, 60f));
         }
 
+        [TestCase("door_bang", 60f, 100f)]
+        [TestCase("player_hurt", 30f, 1000f)]
+        [TestCase("player_hurt_f", 30f, 1000f)]
+        [TestCase("wood_break", 40f, 300f)]
+        [TestCase("glass_tap", 40f, 60f)]
+        [TestCase("impact_wood", 30f, 60f)]
+        [TestCase("glass_break", 50f, 65f)]
+        [TestCase("body_hiss", 30f, 90f)]
+        [TestCase("body_burst", 60f, 90f)]
+        [TestCase("loop_alarm_clock", 50f, 300f)]
+        [TestCase("loop_car_alarm", 130f, 600f)]
+        public void WhatIsToldInACaption_CarriesExactlyAsFarAsItIsHeard(string clip, float heard, float silent)
+        {
+            float reach = SoundCatalogue.Find(clip).Reach;
+            foreach (float metres in new[] { 0f, heard, reach, silent })
+                Assert.AreEqual(MixRules.Distance(metres, MixRules.Near(reach), reach) > 0f, SoundCatalogue.Carries(clip, metres), $"{clip} at {metres} m");
+            Assert.IsTrue(SoundCatalogue.Carries(clip, heard));
+            Assert.IsFalse(SoundCatalogue.Carries(clip, silent));
+        }
+
         [Test]
         public void AWallTakesTheHighsAndTheEarFollowsSmoothly()
         {

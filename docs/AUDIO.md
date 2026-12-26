@@ -70,7 +70,7 @@ There is one line, for three seconds at a time (`CaptionLine`). What is about to
 - Something new holds the line against lower ranks for its three seconds, so shots far off do not wipe out the breath of a screamer. A blow comes again and lets even an equal be read first.
 - What sounds again and again is given a name (`goesOn`: "breach", "lunge", "chase", …), whatever its words are at the moment. It keeps standing while nothing else is to be told, but it holds nothing: after its first three seconds any news takes the line from it. It comes back when that could be read (1.5 s). So a minute of blows at a door does not hide the glass that breaks in the next room, nor a stream of news the fight one is in. Not told for ten seconds, it is new again.
 - `SetCaption` returns false when something that matters more stands there. What is said only once in a while (a voice, a horde, a radio, a bell) is then said the next time it sounds.
-- A caption tells the truth about whom it concerns. An infected that strikes at a window is not lunging at anybody, and one that hunts a passer-by has not "seen you".
+- A caption tells the truth about whom it concerns. An infected that strikes at a window is not lunging at anybody, and one that hunts a passer-by has not "seen you". What is too far away to be heard has no caption (`SoundCatalogue.Carries`).
 
 `CaptionLineTests` holds these rules.
 

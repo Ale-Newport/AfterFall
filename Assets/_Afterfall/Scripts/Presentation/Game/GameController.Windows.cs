@@ -121,7 +121,7 @@ namespace Afterfall.Presentation
                 case WindowChange.Closed: Audio.PlayAt("window", at, 0.6f); break;
                 case WindowChange.Broken:
                     Audio.PlayAt("glass_break", at, 1f, 0.12f);
-                    Audio.SetCaption($"[Glass breaks {Audio.Direction(at)}]", Audio.RankAt(at));
+                    if (Audio.Carries("glass_break", at)) Audio.SetCaption($"[Glass breaks {Audio.Direction(at)}]", Audio.RankAt(at));
                     WorldEffects.Impact(at, eye, 0.5f);
                     break;
                 case WindowChange.Cleared: Audio.PlayAt("glass_clear", at, 0.7f, 0.12f); break;

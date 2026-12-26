@@ -31,6 +31,9 @@ namespace Afterfall.Domain.Audio
             return _byName.TryGetValue(name, out SoundRecipe r) ? r : null;
         }
 
+        /// <summary>Whether a clip is heard at all this far from where it sounds: a caption tells of nothing further away.</summary>
+        public static bool Carries(string name, float metres) => Find(name) is SoundRecipe r && metres < r.Reach;
+
         /// <summary>The names of every version of a recipe.</summary>
         public static IEnumerable<string> Names(SoundRecipe r)
         {

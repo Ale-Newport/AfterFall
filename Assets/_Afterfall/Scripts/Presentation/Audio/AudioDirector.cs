@@ -82,6 +82,7 @@ namespace Afterfall.Presentation
                 // Its view stands until the next look at the world; what has none is too far away to be heard.
                 if (!_structures.TryGetValue(e.StructureId, out StructureView broken) || broken == null) return;
                 Vector3 at = broken.transform.position + Vector3.up;
+                if (!Carries("wood_break", at)) return;
                 PlayAt("wood_break", at, 1f);
                 SetCaption($"[Something breaks with a loud crack {Direction(at)}]", RankAt(at));
             }));
@@ -91,7 +92,9 @@ namespace Afterfall.Presentation
                 if (!_gc.Session.World.Colonists.TryGetValue(e.ColonistId, out Afterfall.Domain.Colony.ColonistState c)) return;
                 Vector3 at = c.Position.ToUnity() + Vector3.up;
                 // The voice goes with the figure.
-                PlayAt(ColonistView.SurvivorPalette(c.SeedKey, (int)(c.Id.Value % 3)).Female ? "player_hurt_f" : "player_hurt", at, 1f, 0.12f);
+                string voice = ColonistView.SurvivorPalette(c.SeedKey, (int)(c.Id.Value % 3)).Female ? "player_hurt_f" : "player_hurt";
+                if (!Carries(voice, at)) return;
+                PlayAt(voice, at, 1f, 0.12f);
                 SetCaption($"[{e.Name} cries out {Direction(at)}]", CaptionRank.Threat);
             }));
         }
@@ -177,6 +180,9 @@ namespace Afterfall.Presentation
         public bool SetCaption(string text, CaptionRank rank = CaptionRank.News, string goesOn = null) =>
             !_gc.Settings.Captions || _line.Offer(text, rank, goesOn, Time.unscaledTime);
 
+        /// <summary>Whether a sound at a place reaches the survivor (<see cref="SoundCatalogue.Carries"/>).</summary>
+        internal bool Carries(string clip, Vector3 at) => SoundCatalogue.Carries(clip, Metres(at));
+
         /// <summary>The rank of something that breaks, bursts or goes off at a place: a danger beside the survivor, news further away.</summary>
         internal CaptionRank RankAt(Vector3 at, float beside = CaptionLine.BesideMetres) => CaptionLine.At(Vector3.Distance(at, _gc.Player.transform.position), beside);
 
@@ -249,7 +255,7 @@ namespace Afterfall.Presentation
                     v = Hold(clip, kv.Value.transform, Vector3.up * 0.6f, volume);
                     _loops[kv.Key] = v;
                     if (clip == "loop_generator" && v != null && v.Near > 0.1f) SetCaption("[Generator running]", CaptionRank.Background);
-                    else if (clip == "loop_alarm_clock") SetCaption($"[An alarm clock rings {Direction(kv.Value.transform.position)}]");
+                    else if (clip == "loop_alarm_clock" && Carries(clip, kv.Value.transform.position)) SetCaption($"[An alarm clock rings {Direction(kv.Value.transform.position)}]");
                 }
                 Change(v, clip);
             }
@@ -273,7 +279,9 @@ namespace Afterfall.Presentation
                 bool window = z.AtWindow.Length > 0;
                 Vector3 at = d.FacePosition.ToUnity() + (window ? Vector3.zero : Vector3.up * 1.1f);
                 // A window sounds of what the blow meets there, planks or glass (GameController.OnWindowChanged).
-                if (!window) PlayLater("door_bang", at, 1f, 0.15f);
+                string blow = !window ? "door_bang" : WindowRules.Planks(_gc.Session.World.WindowAt(z.AtWindow)) > 0 ? "impact_wood" : "glass_tap";
+                if (!Carries(blow, at)) return;
+                if (!window) PlayLater(blow, at, 1f, 0.15f);
                 SetCaption($"[Pounding on a {(window ? "window" : "door")} — {Direction(at)}, {InfectedVoiceRules.Distance(Vector3.Distance(at, _gc.Player.transform.position))}]", CaptionRank.Threat, "breach");
                 return;
             }

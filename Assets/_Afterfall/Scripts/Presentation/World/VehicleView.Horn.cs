@@ -37,7 +37,7 @@ namespace Afterfall.Presentation
             {
                 _alarm = audio.Hold("loop_car_alarm", transform, new Vector3(0f, 0.8f, Def.SizeZ * 0.3f), 1f);
                 if (_alarm != null) _alarm.Fade = 40f;
-                audio.SetCaption("[A car alarm]");
+                if (audio.Carries("loop_car_alarm", transform.position)) audio.SetCaption("[A car alarm]");
             }
             else audio.Drop(ref _alarm, 0.05f);
         }
