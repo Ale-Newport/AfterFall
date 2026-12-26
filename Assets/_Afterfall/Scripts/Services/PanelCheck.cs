@@ -84,7 +84,19 @@ namespace Afterfall.Services
         public static List<string> Find(IReadOnlyList<PanelBox> boxes, PanelRect screen)
         {
             var wrong = new List<string>();
-            if (boxes.Count == 0) return wrong;
+            for (int i = 0; i < boxes.Count; i++)
+            {
+                Squeezed(boxes[i], wrong);
+                Outside(boxes, i, screen, wrong);
+            }
+            wrong.AddRange(Overlaps(boxes));
+            return wrong;
+        }
+
+        /// <summary>Which texts, controls and slots lie over each other.</summary>
+        public static List<string> Overlaps(IReadOnlyList<PanelBox> boxes)
+        {
+            var wrong = new List<string>();
             var seen = new PanelRect[boxes.Count];
             for (int i = 0; i < boxes.Count; i++)
             {
@@ -93,8 +105,6 @@ namespace Afterfall.Services
                 seen[i] = b.Kind == PanelKind.Text ? b.Ink : b.Place;
                 for (int p = b.Parent; p >= 0; p = boxes[p].Parent)
                     if (boxes[p].Kind == PanelKind.List) seen[i] = seen[i].Within(boxes[p].Place);
-                Squeezed(b, wrong);
-                Outside(boxes, i, screen, wrong);
             }
             for (int i = 0; i < boxes.Count; i++)
             {
@@ -118,6 +128,8 @@ namespace Afterfall.Services
             var wrong = new List<string>();
             foreach (PanelBox b in readouts)
             {
+                // The layer they stand on is the whole screen.
+                if (b.Parent < 0) continue;
                 PanelRect r = b.Kind == PanelKind.Text ? b.Ink : b.Place, both = r.Within(window);
                 if (r.Empty || both.Width <= Slack || both.Height <= Slack) continue;
                 if (both.Width >= r.Width - Slack && both.Height >= r.Height - Slack) continue;

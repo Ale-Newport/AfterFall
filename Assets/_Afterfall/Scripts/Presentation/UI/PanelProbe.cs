@@ -14,6 +14,14 @@ namespace Afterfall.Presentation.UI
         /// <summary>Which readouts under <paramref name="layer"/> a window covers in part.</summary>
         public static List<string> Beside(VisualElement layer, VisualElement window) => PanelCheck.Beside(Read(layer), Of(window.worldBound));
 
+        /// <summary>Which readouts and messages of these layers lie over each other.</summary>
+        public static List<string> Apart(params VisualElement[] layers)
+        {
+            var boxes = new List<PanelBox> { new PanelBox { Kind = PanelKind.Frame, Name = "the screen", Parent = -1, Place = Of(layers[0].panel.visualTree.worldBound) } };
+            foreach (VisualElement layer in layers) Read(layer, 0, boxes);
+            return PanelCheck.Overlaps(boxes);
+        }
+
         public static List<PanelBox> Read(VisualElement root)
         {
             var boxes = new List<PanelBox>();
@@ -102,11 +110,13 @@ namespace Afterfall.Presentation.UI
             IResolvedStyle s = t.resolvedStyle;
             Rect inside = t.contentRect;
             bool wraps = s.whiteSpace == WhiteSpace.Normal || s.whiteSpace == WhiteSpace.PreWrap;
-            Vector2 size = t.MeasureTextSize(t.text, inside.width, wraps ? VisualElement.MeasureMode.AtMost : VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
-            float across = t.layout.width - inside.width, down = t.layout.height - inside.height;
-            b.NeedsHeight = size.y + down;
+            // The layout rounds to whole pixels, the text does not: a line may be up to a pixel wider than its box and still be one line.
+            float pixel = 1f / Mathf.Max(0.1f, t.scaledPixelsPerPoint);
+            Vector2 size = t.MeasureTextSize(t.text, inside.width + pixel, wraps ? VisualElement.MeasureMode.AtMost : VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
+            // The empty edge above and below the letters may go; the letters may not. A button keeps a little of it.
+            b.NeedsHeight = size.y - pixel + (t is Button ? 3f : 0f);
             // Three dots say that there is more; the row says the rest elsewhere.
-            if (s.textOverflow != TextOverflow.Ellipsis) b.NeedsWidth = size.x + across;
+            if (s.textOverflow != TextOverflow.Ellipsis) b.NeedsWidth = size.x - pixel;
             string anchor = s.unityTextAlign.ToString();
             float free = inside.width - size.x, room = inside.height - size.y;
             float x = anchor.EndsWith("Left", System.StringComparison.Ordinal) ? 0f : anchor.EndsWith("Right", System.StringComparison.Ordinal) ? free : free * 0.5f;
@@ -117,6 +127,8 @@ namespace Afterfall.Presentation.UI
                 size.x = inside.width;
             }
             b.Ink = Of(t.LocalToWorld(new Rect(inside.x + x, inside.y + y, size.x, size.y)));
+            // A text on a plate of its own covers as much as the plate does.
+            if (s.backgroundColor.a > 0.3f && size.y <= t.layout.height + pixel) b.Ink = b.Place;
         }
 
         private static string Quoted(string text)

@@ -14,6 +14,9 @@ namespace Afterfall.Services
         /// <summary>Scrolled out of sight in its list.</summary>
         public bool Hidden;
 
+        /// <summary>The visible part of its list; empty for a control in none.</summary>
+        public float PortX, PortY, PortRight, PortBottom;
+
         public float Right => X + Width;
         public float Bottom => Y + Height;
         public float MiddleX => X + Width * 0.5f;
@@ -27,7 +30,18 @@ namespace Afterfall.Services
             Height = height;
             List = list;
             Hidden = hidden;
+            PortX = PortY = PortRight = PortBottom = 0f;
         }
+
+        /// <summary>The same control with the visible part of the list it is in.</summary>
+        public FocusBox In(float x, float y, float right, float bottom)
+        {
+            FocusBox b = this;
+            (b.PortX, b.PortY, b.PortRight, b.PortBottom) = (x, y, right, bottom);
+            return b;
+        }
+
+        public bool HasPort => PortRight > PortX && PortBottom > PortY;
     }
 
     /// <summary>Where the focus goes when the stick is pushed: the nearest control that way, staying in a scrolling list while it lasts.</summary>
@@ -84,6 +98,11 @@ namespace Afterfall.Services
         private static FocusBox InSight(IReadOnlyList<FocusBox> boxes, int at)
         {
             FocusBox b = boxes[at];
+            if (b.HasPort)
+            {
+                b.Y = Math.Max(b.PortY, Math.Min(b.PortBottom - b.Height, b.Y));
+                return b;
+            }
             if (!b.Hidden) return b;
             float top = float.MaxValue, bottom = float.MinValue;
             for (int i = 0; i < boxes.Count; i++)
@@ -131,6 +150,8 @@ namespace Afterfall.Services
                     ahead = Gap(from.Y, from.Bottom, to.Y, to.Bottom);
                     aside = Gap(from.X, from.Right, to.X, to.Right);
                     offset = Math.Abs(to.MiddleX - from.MiddleX);
+                    // A list is entered as a whole: buttons at the far end of its rows are as near as the list is.
+                    if (!sameList && to.List != 0 && to.HasPort) aside = Gap(from.X, from.Right, to.PortX, to.PortRight) + Math.Min(aside, 1f) * 0.5f;
                 }
                 else
                 {

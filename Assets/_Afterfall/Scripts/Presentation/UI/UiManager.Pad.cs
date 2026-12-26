@@ -113,7 +113,8 @@ namespace Afterfall.Presentation.UI
                 if (!e.enabledInHierarchy || !(r.width > 1f) || !(r.height > 1f)) return;
                 _stops.Add(e);
                 _stopLists.Add(inside);
-                _boxes.Add(new FocusBox(r.x, r.y, r.width, r.height, list, !seen.Overlaps(r)));
+                var box = new FocusBox(r.x, r.y, r.width, r.height, list, !seen.Overlaps(r));
+                _boxes.Add(inside != null ? box.In(seen.xMin, seen.yMin, seen.xMax, seen.yMax) : box);
                 return;
             }
             if (e is ScrollView scroll)

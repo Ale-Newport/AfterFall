@@ -14,6 +14,12 @@ namespace Afterfall.Presentation.UI
         /// <summary>True while the vitals stand in one row under a window (the scripted tour).</summary>
         public bool VitalsInRow => _row;
 
+        /// <summary>Where the row of slots ends, for the messages beside it; 0 while it is not on the screen.</summary>
+        internal float HotbarEnd => _row || _hotbarRow.resolvedStyle.display == DisplayStyle.None ? 0f : _hotbar[_hotbar.Length - 1].worldBound.xMax;
+
+        /// <summary>Where the vitals in the corner begin (panel units from the top); what stands above them ends there.</summary>
+        internal float VitalsTop => _vitals.worldBound.yMin;
+
         /// <summary>Lays the readouts out for a window over <paramref name="window"/> (empty: none) with <paramref name="room"/> for the row of vitals below it.</summary>
         internal void SetWindow(Rect window, Rect screen, bool room, float width)
         {

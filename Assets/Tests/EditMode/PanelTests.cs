@@ -138,8 +138,21 @@ namespace Afterfall.Tests
         public void Readouts_AreBesideAWindow_OrGone()
         {
             var window = new PanelRect(100, 100, 800, 600);
-            Assert.AreEqual(0, PanelCheck.Beside(new[] { Box("vitals", PanelKind.Control, -1, 18, 720, 300, 20), Box("prompt", PanelKind.Text, -1, 400, 300, 200, 60) }, window).Count);
-            CollectionAssert.AreEqual(new[] { "vitals is half behind the window" }, PanelCheck.Beside(new[] { Box("vitals", PanelKind.Control, -1, 18, 600, 300, 20) }, window).ToArray());
+            Assert.AreEqual(0, PanelCheck.Beside(new[] { Box("vitals", PanelKind.Control, 0, 18, 720, 300, 20), Box("prompt", PanelKind.Text, 0, 400, 300, 200, 60) }, window).Count);
+            CollectionAssert.AreEqual(new[] { "vitals is half behind the window" }, PanelCheck.Beside(new[] { Box("vitals", PanelKind.Control, 0, 18, 600, 300, 20) }, window).ToArray());
+            Assert.AreEqual(0, PanelCheck.Beside(new[] { Box("the layer", PanelKind.Frame, -1, 0, 0, 1920, 1080) }, window).Count, "the layer the readouts stand on is behind every window");
+        }
+
+        [Test]
+        public void Message_OverTheHotbar_IsFound()
+        {
+            var boxes = new List<PanelBox>
+            {
+                Box("the screen", PanelKind.Frame, -1, 0, 0, 1920, 1080), Box("slot 8", PanelKind.Slot, 0, 1177, 998, 64, 64), Box("Game saved.", PanelKind.Text, 0, 1300, 1030, 180, 28)
+            };
+            Assert.AreEqual(0, PanelCheck.Overlaps(boxes).Count);
+            boxes[2] = Box("Your belongings remain where you fell.", PanelKind.Text, 0, 1190, 1030, 290, 28);
+            CollectionAssert.AreEqual(new[] { "slot 8 and Your belongings remain where you fell. lie over each other (51x28)" }, PanelCheck.Overlaps(boxes).ToArray());
         }
     }
 }

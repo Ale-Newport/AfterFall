@@ -53,6 +53,7 @@ namespace Afterfall.Presentation.UI
         }
 
         internal VisualElement HudLayer => _hudLayer;
+        internal float VitalsTop => _hud != null ? _hud.VitalsTop : _root.worldBound.yMax;
         internal VisualElement Toasts => _toastColumn;
         internal VisualElement StrategicView => _tactical?.Root;
         internal VisualElement DeathPage => _death;

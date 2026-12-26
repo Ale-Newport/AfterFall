@@ -76,10 +76,12 @@ namespace Afterfall.Presentation
                         if (part?.panel == null || !(part.worldBound.width > 1f)) continue;
                         shown++;
                         wrong.AddRange(PanelProbe.Check(part));
-                        if (part != ui.CurrentWindow?.Root) continue;
+                        if (part != ui.CurrentWindow?.Root && !part.ClassListContains("panel")) continue;
                         wrong.AddRange(PanelProbe.Beside(ui.HudLayer, part));
-                        wrong.AddRange(ui.OutOfReach());
+                        wrong.AddRange(PanelProbe.Beside(ui.Toasts, part));
+                        if (part == ui.CurrentWindow?.Root) wrong.AddRange(ui.OutOfReach());
                     }
+                    if (_boot.Game != null && _boot.Game.Running) wrong.AddRange(PanelProbe.Apart(ui.HudLayer, ui.Toasts));
                     if (shown == 0) wrong.Add("nothing is open");
                     places++;
                     if (wrong.Count == 0) sound++;
@@ -275,7 +277,7 @@ namespace Afterfall.Presentation
             yield return Panel("Crafting", () =>
             {
                 ui.OpenInventory(true);
-                (ui.CurrentWindow as InventoryWindow)?.ShowRecipe("wood_axe", "axe");
+                (ui.CurrentWindow as InventoryWindow)?.ShowRecipe("stone_axe", "axe");
             }, true);
             yield return Panel("Character", () => ui.ToggleCharacter(), true);
             yield return Panel("Journal", () => ui.ToggleJournal());

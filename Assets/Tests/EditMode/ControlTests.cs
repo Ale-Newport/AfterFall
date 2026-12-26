@@ -240,6 +240,19 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void AList_IsEnteredAsAWhole_ThoughItsButtonsStandFarToTheRight()
+        {
+            // A row of choices at the left, a list with a button at the right end of each row, and buttons under it at the left.
+            var w = new List<FocusBox> { new FocusBox(0, 0, 100, 26) };
+            for (int i = 0; i < 3; i++) w.Add(new FocusBox(1500, 60 + i * 80, 160, 26, 1).In(0, 40, 1700, 700));
+            w.Add(new FocusBox(0, 720, 120, 26));
+            Assert.AreEqual(1, FocusFinder.Next(w, 0, FocusFinder.Way.Down));
+            Assert.AreEqual(3, FocusFinder.Next(w, 4, FocusFinder.Way.Up), "From below its last row comes first.");
+            Assert.AreEqual(4, FocusFinder.Next(w, 3, FocusFinder.Way.Down));
+            CollectionAssert.IsEmpty(FocusFinder.Unreached(w, 0));
+        }
+
+        [Test]
         public void WhenTheFocusedControlGoes_TheNearestTakesOver()
         {
             List<FocusBox> w = Window();
