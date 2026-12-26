@@ -9,8 +9,8 @@ namespace Afterfall.Presentation
         /// <summary>By quality level: puffs in the ring of dust, sparks, and pieces torn out of the ground, for a blast that reaches 6 m.</summary>
         private static readonly int[] Dusts = { 10, 16, 20, 24 }, Glints = { 24, 44, 64, 80 }, Torn = { 8, 14, 20, 24 };
 
-        /// <summary>The white of the first moment, before the fire is yellow.</summary>
-        private static readonly Color WhiteHot = new Color(1f, 0.93f, 0.8f);
+        /// <summary>The white of the first moment, before the fire is yellow, and that of an electric arc.</summary>
+        private static readonly Color WhiteHot = new Color(1f, 0.93f, 0.8f), ArcLight = new Color(0.72f, 0.8f, 1f);
 
         /// <summary>A burnt place that still smokes.</summary>
         private struct Ember
@@ -146,6 +146,46 @@ namespace Afterfall.Presentation
             {
                 At = at, Push = new Vector3(Random.Range(-0.6f, 0.6f), 0.7f, Random.Range(-0.6f, 0.6f)), Drag = 2f, Rise = 0.25f, Wind = 0.6f, Radius = 0.07f, Grown = Random.Range(0.35f, 0.55f), Seconds = Random.Range(1.3f, 2.2f),
                 Colour = new Color(0.74f, 0.74f, 0.73f, 0.5f), Glow = FireLights.Warm * 2.5f, GlowSeconds = 0.12f
+            });
+        }
+
+        /// <summary>
+        /// Where lightning strikes: a blink of blue-white light, sparks, and on <paramref name="open"/> ground a burnt star that
+        /// smokes for a while and the earth it threw up.
+        /// </summary>
+        internal void Struck(Vector3 at, bool open)
+        {
+            if ((at - Eye).sqrMagnitude > 400f * 400f) return;
+            Lights.Burst(at + Vector3.up * 5f, ArcLight, 90f, 70f, 0.24f);
+            Lights.Burst(at + Vector3.up * 1.2f, ArcLight, 26f, 22f, 0.45f);
+            if ((at - Eye).sqrMagnitude > 140f * 140f) return;
+            Sparks.Throw(at + Vector3.up * 0.1f, Vector3.up * 0.6f, 16 + Level * 8, 9f, 1.1f, 0.013f, true);
+            for (int i = 0; i < 6; i++)
+            {
+                Vector2 aside = Random.insideUnitCircle;
+                Puffs.Release(new Puffs.Puff
+                {
+                    At = at + new Vector3(aside.x * 0.2f, 0.15f, aside.y * 0.2f), Push = new Vector3(aside.x * 2.4f, Random.Range(0.8f, 2.6f), aside.y * 2.4f), Drag = 2f, Rise = 0.3f, Wind = 0.8f, Radius = 0.15f,
+                    Grown = Random.Range(0.7f, 1.2f), Seconds = Random.Range(1.8f, 3.4f), Colour = new Color(0.6f, 0.58f, 0.56f, 0.5f), Glow = ArcLight * 2f, GlowSeconds = 0.2f
+                });
+            }
+            if (!open) return;
+            Clods.Throw(at, Ground.Dirt, 4 + Level * 2, 7f);
+            Scorches.Burn(at, 1.1f, 0.6f, 1f, 1.8f);
+            Smoulder(at, 0.2f, 14f);
+        }
+
+        /// <summary>The powder of a fire extinguisher at one moment of its burst, <paramref name="done"/> from 0 to 1 of it.</summary>
+        internal void Powder(Vector3 nozzle, Vector3 way, float done)
+        {
+            const float drag = 2.3f;
+            float push = Random.Range(8.5f, 11.5f) * Mathf.Lerp(1f, 0.6f, done * done);
+            Vector3 to = (way + Random.insideUnitSphere * 0.13f).normalized;
+            float room = Free(nozzle, to, push / drag);
+            Puffs.Release(new Puffs.Puff
+            {
+                At = nozzle, Push = to * (push * Mathf.Max(room, 0.08f)), Drag = drag, Rise = Random.Range(-0.24f, -0.06f), Wind = 0.35f, Radius = 0.045f, Grown = Random.Range(0.6f, 1.05f) * Mathf.Lerp(0.6f, 1f, room), Seconds = Random.Range(2.2f, 4.2f),
+                Colour = new Color(0.93f, 0.93f, 0.9f, 0.55f)
             });
         }
     }

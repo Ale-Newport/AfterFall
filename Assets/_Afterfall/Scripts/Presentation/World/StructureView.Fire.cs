@@ -27,6 +27,7 @@ namespace Afterfall.Presentation
                     // Light spills out of its mouth onto the ground in front of it.
                     _flames = FlameView.Create(_fire, FireShape.Furnace, Vector3.zero, new Vector3(0f, 0.2f, 0.6f), 4.5f);
                     _flames.Through(new Vector3(0f, Def.SizeY - _fire.localPosition.y + 0.1f, -_fire.localPosition.z));
+                    _furnace = new Vector3(0f, Def.SizeY + 0.1f, 0f);
                     break;
                 default:
                     _flames = FlameView.Create(_fire, FireShape.Campfire, new Vector3(0f, 0.03f, 0f), new Vector3(0f, 0.72f, 0f), Def.Heater?.LightRange ?? 9f);
@@ -69,7 +70,15 @@ namespace Afterfall.Presentation
                 wanted = s.Heater.Fuel != null && !s.Heater.Fuel.IsEmpty ? 1f : Mathf.Lerp(0.5f, 1f, s.Heater.BurnRemaining / RunsLow);
             else if (s.Heater == null && s.Machine != null && s.Machine.FuelBurnRemaining > 0f && s.Machine.Status == MachineStatus.Working) wanted = 1f;
             _flames.Burn(wanted);
+            // Now and then a furnace blows sparks out of its flue.
+            if (_furnace == null || _flames.Strength < 0.5f || Time.time < _nextGlint) return;
+            _nextGlint = Time.time + Random.Range(0.6f, 2.6f);
+            FireEffects here = FireEffects.Here;
+            if (here != null && (transform.position - here.Eye).sqrMagnitude < 50f * 50f) here.Sparks.Throw(transform.TransformPoint(_furnace.Value), Vector3.up * 1.6f, Random.Range(2, 6), 2.6f, 1f, 0.007f);
         }
+
+        private Vector3? _furnace;
+        private float _nextGlint;
 
         private int _scorch = -1;
         private bool _burning;

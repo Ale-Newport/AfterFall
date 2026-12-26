@@ -7,6 +7,8 @@ namespace Afterfall.Presentation
     // Fire extinguishers: the nozzle pointed and squeezed; the fires go out at the contact moment, in a cloud of powder.
     public sealed partial class GameController
     {
+        private const float SpraySeconds = 0.85f;
+
         private bool _sprayPending;
 
         /// <summary>
@@ -38,34 +40,15 @@ namespace Afterfall.Presentation
                 yield break;
             }
             Audio.PlayAt("extinguisher", Player.transform.position + Player.transform.forward * 0.6f + Vector3.up, 1f);
-            // The powder: a white cloud rolling out along the burst, thinning as it settles.
-            Transform t = Player.transform;
-            Vector3 forward = t.forward, right = t.right;
-            Vector3 from = t.position + forward * 0.6f + Vector3.up * 1.0f;
-            var cloud = new GameObject("Extinguisher powder");
-            cloud.transform.position = from;
-            Material powder = MaterialLibrary.Surface(Art.Surface.Plaster, new Color(0.95f, 0.95f, 0.93f));
-            var puffs = new Transform[9];
-            for (int i = 0; i < puffs.Length; i++)
+            // The powder shoots out for most of a second, slows, billows and settles over what burnt.
+            float start = Time.time, next = 0f;
+            for (float t = 0f; t < SpraySeconds; t = Time.time - start)
             {
-                GameObject p = Shapes.Mesh(cloud.transform, "Puff", MeshFactory.Sphere(1), powder, Vector3.zero, null, false);
-                puffs[i] = p.transform;
-            }
-            const float life = 1.6f;
-            float start = Time.time;
-            while (Time.time - start < life)
-            {
-                float u = (Time.time - start) / life;
-                for (int i = 0; i < puffs.Length; i++)
-                {
-                    float k = (i + 1f) / puffs.Length;
-                    float reach = Mathf.Min(u * 2.2f, 1f) * 3.6f * k;
-                    puffs[i].position = from + forward * reach + Vector3.up * (-0.8f * k * Mathf.Min(u * 2f, 1f)) + right * (Mathf.Sin(i * 2.3f) * 0.25f * k);
-                    puffs[i].localScale = Vector3.one * (0.25f + 0.9f * k * u) * (1f - u * u * 0.6f);
-                }
+                Transform body = Player.transform;
+                Vector3 way = (body.forward - Vector3.up * 0.16f).normalized, nozzle = body.position + body.forward * 0.62f + Vector3.up * 1.05f;
+                for (; next <= t; next += 0.026f) Fires.Powder(nozzle, way, t / SpraySeconds);
                 yield return null;
             }
-            Destroy(cloud);
         }
     }
 }
