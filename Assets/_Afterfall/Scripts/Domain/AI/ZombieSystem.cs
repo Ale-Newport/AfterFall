@@ -14,6 +14,29 @@ namespace Afterfall.Domain.AI
     {
         public bool ReachedDestination;
         public bool PathFailed;
+        public WayToGoal Way;
+    }
+
+    /// <summary>What an adapter knows of the way to an infected's current destination.</summary>
+    public enum WayToGoal
+    {
+        /// <summary>It cannot tell (it moves bodies in straight lines).</summary>
+        Unknown,
+
+        /// <summary>It is being worked out.</summary>
+        Pending,
+
+        /// <summary>It leads all the way there: whoever does not get on is held up by others, not by a wall.</summary>
+        Whole,
+
+        /// <summary>It ends before a wall, a barrier or a closed door.</summary>
+        Short
+    }
+
+    /// <summary>For adapters that can tell whether an infected gets to a place on foot.</summary>
+    public interface IWayAdapter
+    {
+        bool LeadsTo(ZombieState zombie, Vec3 place);
     }
 
     /// <summary>
@@ -205,7 +228,7 @@ namespace Afterfall.Domain.AI
                 p.ReachedDestination = nav.ReachedDestination;
                 p.PathFailed = nav.PathFailed;
 
-                if (TryBreach(z, a, p, fdt, now)) continue;
+                if (TryBreach(z, a, p, nav.Way, fdt, now)) continue;
 
                 bool atSurvivor = !colonistTarget.IsValid && crowdTarget < 0;
                 bool turn = HasTurn(z);
@@ -253,7 +276,7 @@ namespace Afterfall.Domain.AI
         /// Infected that stop making progress toward their goal next to a player-built blocking
         /// structure start battering it until it breaks or the survivor comes within reach.
         /// </summary>
-        private bool TryBreach(ZombieState z, ZombieArchetype a, ZombiePerception p, float dt, double now)
+        private bool TryBreach(ZombieState z, ZombieArchetype a, ZombiePerception p, WayToGoal way, float dt, double now)
         {
             if (Construction == null) return false;
             if (p.TargetVisible && p.TargetAlive && p.TargetDistance <= a.AttackRange)
@@ -270,13 +293,16 @@ namespace Afterfall.Domain.AI
             if (z.AtWindow.Length > 0) return WorkAtWindow(z, a, p, dt, now);
             if (!z.BreachTarget.IsValid)
             {
-                if (z.StallTime < StallSeconds) return false;
+                if (z.StallTime < StallSeconds || way == WayToGoal.Pending) return false;
                 // Nothing to break here, or no room at it: it looks again after another while.
                 z.StallTime = 0f;
-                Structure blocker = NearestBlocker(z.Position, BreachReach);
+                // Held up by others and not by a wall, it leaves doors and barriers alone. The house whose door they fill has windows too.
+                bool walled = way != WayToGoal.Whole;
+                Structure blocker = walled ? NearestBlocker(z.Position, BreachReach) : null;
                 if (FindWindow(z, blocker == null ? BreachReach : Vec3.DistanceXZ(blocker.Position, z.Position) - FootprintRadius(blocker))) return WorkAtWindow(z, a, p, dt, now);
+                if (!walled) return false;
                 // Neither a barrier nor a window within reach: there may be a door farther along the wall.
-                blocker = blocker ?? DoorTowards(z.Position, GoalOf(z));
+                blocker = blocker ?? DoorTowards(z, GoalOf(z));
                 if (blocker == null || !JoinBatterers(blocker.Id)) return false;
                 z.BreachTarget = blocker.Id;
                 z.LastKnownTarget = GoalOf(z);
@@ -346,16 +372,7 @@ namespace Afterfall.Domain.AI
             foreach (Structure s in _world.StructuresNear(position, reach + 16f))
             {
                 if (!s.IsComplete) continue;
-                BuildingDefinition def = _content.Building(s.DefId);
-                if (def == null) continue;
-                // Closed doors are battered wherever they are; open or broken ones are simply walked through.
-                if (def.IsDoor)
-                {
-                    // Doors on other floors of a building are not in reach, whatever the map distance.
-                    if (DoorRules.IsPassable(s, def) || Math.Abs(s.Position.Y - position.Y) > DoorRules.FloorReach) continue;
-                }
-                // Otherwise only the player's barriers are battered (walls, doorways, barricades), not crates or machines.
-                else if (!s.PlayerBuilt || !def.BlocksMovement || !def.IsDefensive) continue;
+                if (!HoldsUp(s, position)) continue;
                 float d = Vec3.DistanceXZ(s.Position, position) - FootprintRadius(s);
                 if (d <= reach && d < bestD)
                 {

@@ -94,6 +94,108 @@ namespace Afterfall.Tests
             Assert.IsFalse(z.BreachTarget.IsValid);
         }
 
+        /// <summary>One turn of thinking for an infected so far from the survivor that it only gets one every few ticks.</summary>
+        private static void Turn(GameSession s, ZombieState z)
+        {
+            z.Lag = 1f;
+            s.Zombies.Tick(0.1);
+        }
+
+        /// <summary>Knows the ways of a house: which doors a body gets to, and whether the way to the goal is whole.</summary>
+        private sealed class Ways : IZombieWorldAdapter, IWayAdapter
+        {
+            private readonly DirectZombieAdapter _straight = new DirectZombieAdapter();
+            public WayToGoal Way = WayToGoal.Short;
+            public System.Func<Vec3, bool> Reached = place => true;
+
+            /// <summary>Whether bodies stand where they are, with others all round them.</summary>
+            public bool Packed { set => _straight.IsBlocked = value ? (System.Func<Vec3, bool>)(p => true) : null; }
+
+            public bool HasLineOfSight(ZombieState zombie, Vec3 target) => true;
+            public bool LeadsTo(ZombieState zombie, Vec3 place) => Reached(place);
+            public void Apply(ZombieState z, ZombieArchetype a, ZombieDecision d, float dt) => _straight.Apply(z, a, d, dt);
+
+            public ZombieNavStatus GetNavStatus(ZombieState zombie)
+            {
+                ZombieNavStatus s = _straight.GetNavStatus(zombie);
+                s.Way = Way;
+                return s;
+            }
+        }
+
+        [Test]
+        public void HeldUpByOthers_ItStaysWithItsPrey_AndLeavesTheDoorsBesideItAlone()
+        {
+            GameSession s = Quiet(5155);
+            var ways = new Ways { Way = WayToGoal.Whole, Packed = true };
+            s.Zombies.Adapter = ways;
+            Vec3 p = s.Player.Position;
+            Structure near = TestSupport.Build(s.World, "door_entrance", p + new Vec3(1.5f, 0f, 60f));
+            ZombieState z = s.Zombies.Spawn(p + new Vec3(0f, 0f, 60f), "wanderer", new DeterministicRandom(5));
+            void Stalled()
+            {
+                z.Mode = ZombieMode.Investigate;
+                z.MoveTarget = p + new Vec3(0f, 0f, 64f);
+                z.StallTime = ZombieSystem.StallSeconds + 0.1f;
+                Turn(s, z);
+            }
+            Stalled();
+            Assert.IsFalse(z.BreachTarget.IsValid, "a crowd is in its way, not a wall");
+            ways.Way = WayToGoal.Pending;
+            Stalled();
+            Assert.IsFalse(z.BreachTarget.IsValid, "nobody knows yet");
+            Assert.GreaterOrEqual(z.StallTime, ZombieSystem.StallSeconds, "so it asks again at once");
+            ways.Way = WayToGoal.Short;
+            Stalled();
+            Assert.AreEqual(near.Id, z.BreachTarget, "a wall is");
+        }
+
+        [Test]
+        public void ItGoesToADoorItCanWalkUpTo_NotToOneBehindTheWall()
+        {
+            GameSession s = Quiet(5156);
+            var ways = new Ways();
+            s.Zombies.Adapter = ways;
+            Vec3 p = s.Player.Position;
+            // From the corridor (z below 60) the bedroom door is nearer to the prey, but only the flat's own door can be got to.
+            Structure flat = TestSupport.Build(s.World, "door_entrance", p + new Vec3(-4f, 0f, 60f));
+            Structure bedroom = TestSupport.Build(s.World, "door_interior", p + new Vec3(2f, 0f, 63.7f));
+            ways.Reached = at => at.Z < p.Z + 60f;
+            ZombieState z = s.Zombies.Spawn(p + new Vec3(0f, 0f, 59.3f), "wanderer", new DeterministicRandom(5));
+            z.Mode = ZombieMode.Investigate;
+            z.MoveTarget = p + new Vec3(0f, 0f, 63.5f);
+            z.StallTime = ZombieSystem.StallSeconds + 0.1f;
+            s.Zombies.Tick(0.1);
+            Assert.AreEqual(flat.Id, z.BreachTarget);
+
+            z.BreachTarget = EntityId.None;
+            ways.Reached = at => true;
+            z.StallTime = ZombieSystem.StallSeconds + 0.1f;
+            z.Position = p + new Vec3(0f, 0f, 59.3f);
+            Turn(s, z);
+            Assert.AreEqual(bedroom.Id, z.BreachTarget, "without the wall the nearer one would do");
+        }
+
+        [Test]
+        public void WhatItCannotGetTo_ItGivesUp_AndThinksForItselfAgain()
+        {
+            GameSession s = Quiet(5157);
+            s.Zombies.Adapter = new Ways();
+            Vec3 p = s.Player.Position;
+            Structure door = TestSupport.Build(s.World, "door_interior", p + new Vec3(6f, 0f, 60f));
+            ZombieState z = s.Zombies.Spawn(p + new Vec3(0f, 0f, 60f), "wanderer", new DeterministicRandom(5));
+            z.Mode = ZombieMode.Investigate;
+            z.MoveTarget = p + new Vec3(7f, 0f, 60f);
+            z.BreachTarget = door.Id;
+            z.StallTime = ZombieSystem.StallSeconds + 0.1f;
+            float before = z.ModeTime;
+            s.Zombies.Tick(0.1);
+            Assert.IsFalse(z.BreachTarget.IsValid);
+            Assert.Less(z.StallTime, 0.2f, "it does not pick the same door again at once");
+            for (int i = 0; i < 10; i++) s.Zombies.Tick(0.1);
+            Assert.Greater(z.ModeTime, before + 0.9f, "its interest runs out meanwhile");
+        }
+
         [Test]
         public void PreyThatCameOut_IsHunted_AndTheBarrierLeftAlone()
         {
@@ -109,6 +211,32 @@ namespace Afterfall.Tests
             s.Zombies.Tick(0.1);
             Assert.IsFalse(z.BreachTarget.IsValid);
             Assert.That(z.Mode, Is.EqualTo(ZombieMode.Chase).Or.EqualTo(ZombieMode.Attack));
+        }
+
+        [Test]
+        public void PreySeenOverTheNextBarrier_IsNotOut()
+        {
+            GameSession s = Quiet(5158);
+            ZombieState z = AtTheBarricade(s, out Structure barricade);
+            Vec3 b = barricade.Position;
+            float size = TestSupport.Content.Building(barricade.DefId).SizeX;
+            Structure next = TestSupport.Build(s.World, "barricade", b + new Vec3(0f, 0f, size));
+            next.Yaw = 90f;
+            z.Position = b + new Vec3(1.8f, 0f, 0f);
+            // It has moved along behind the row: the straight way to it passes over the piece beside the one that is battered.
+            Vec3 along = b + new Vec3(-1.8f, 0f, size * 2f);
+            Vec3 over = z.Position + (along - z.Position) * 0.5f;
+            Assert.Less(System.Math.Abs(over.Z - next.Position.Z), size * 0.5f);
+            s.Player.Position = along;
+            z.LastKnownTarget = b + new Vec3(-1.8f, 0f, 0f);
+            z.Yaw = -45f;
+            s.Zombies.Tick(0.1);
+            Assert.AreEqual(barricade.Id, z.BreachTarget);
+            // With that piece gone it is.
+            s.World.RemoveStructure(next.Id);
+            z.Yaw = -45f;
+            s.Zombies.Tick(0.1);
+            Assert.IsFalse(z.BreachTarget.IsValid);
         }
     }
 }
