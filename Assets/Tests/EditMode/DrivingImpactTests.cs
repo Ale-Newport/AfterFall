@@ -222,6 +222,23 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void SomebodyThrown_StopsAtAParkedCar_NotAtTheOneThatStruckThem()
+        {
+            foreach (bool parked in new[] { false, true })
+            {
+                GameSession g = StreetPanicTests.City(out StreetTraffic.District area);
+                g.World.Vehicles.Clear();
+                Vec3 at = area.Position, way = (area.B - area.A).Normalized;
+                VehicleState car = Car(g, at - way * 3f);
+                if (parked) Car(g, at + way * 5f);
+                g.Traffic.RunOver(area.Index, car.Position, way * 12f);
+                Vec3 lies = g.Traffic.People.Single(p => p.Key == area.Index).At;
+                if (parked) Assert.Less(Vec3.DistanceXZ(at, lies), 3.5f, "not through it");
+                else Assert.Greater(Vec3.DistanceXZ(at, lies), 5f);
+            }
+        }
+
+        [Test]
         public void SomebodyKnockedDown_IsTheSameAfterLoading()
         {
             GameSession g = StreetPanicTests.City(out StreetTraffic.District area);

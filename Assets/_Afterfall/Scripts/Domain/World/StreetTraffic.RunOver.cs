@@ -62,9 +62,9 @@ namespace Afterfall.Domain.World
             if (struck == null) struck = Alarm(_districts[key], at, from, 0);
             float speed = new Vec3(velocity.X, 0f, velocity.Z).Magnitude;
             Vec3 way = speed > .01f ? new Vec3(velocity.X / speed, 0f, velocity.Z / speed) : default;
-            // Never through a wall: what stands in the way stops them there.
+            // Never through a wall or a parked car: what stands in the way stops them there.
             Vec3 to = at + way * ImpactRules.ThrowMetres(speed);
-            if (_map.Blocked(at, to)) to = at;
+            if (_map.Blocked(at, to) || ParkedBetween(from, at, to)) to = at;
             bool killed = ImpactRules.Harm(speed) >= PersonHealth;
             struck.At = Ground(to);
             struck.Threat = from;
@@ -78,6 +78,15 @@ namespace Afterfall.Domain.World
             if (killed && !struck.IsDriver) _districts[key].Taken = _fall.Taken[key] = true;
             Scream(struck, _world.Clock.ElapsedSeconds);
             return killed;
+        }
+
+        /// <summary>Whether a vehicle other than the one at <paramref name="from"/> stands on the way.</summary>
+        private bool ParkedBetween(Vec3 from, Vec3 at, Vec3 to)
+        {
+            foreach (VehicleState v in _world.Vehicles.Values)
+                if (Vec3.DistanceXZ(v.Position, at) < 40f && Vec3.DistanceXZ(v.Position, from) > 0.5f &&
+                    WorldLayout.DistanceToSegmentXZ(v.Position.X, v.Position.Z, at, to, out _) < 1.6f) return true;
+            return false;
         }
 
         /// <summary>
