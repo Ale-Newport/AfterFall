@@ -276,6 +276,7 @@ namespace Afterfall.Services
                 if (def == null) continue;
                 // Finds came after the first coast games: they never turn up under what a survivor has built since.
                 if (n.Key.StartsWith(Domain.World.BasinWorld.FindsPrefix, StringComparison.Ordinal) && BuiltOver(w, n.Position)) continue;
+                if (GroundPlants.Grows(def) && GroundPlants.Covered(w, _session.Content, n.Position)) continue;
                 w.AddNode(new ResourceNodeState
                 {
                     Id = w.Ids.Allocate(), DefId = n.DefId, Position = n.Position, Yaw = n.Yaw, Scale = n.Scale,

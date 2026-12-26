@@ -145,6 +145,30 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void AFinishedFloor_BuriesThePlantsUnderIt()
+        {
+            ResourceNodeState Node(string def, float x, float z, float y = 0f)
+            {
+                var n = new ResourceNodeState { Id = _w.Ids.Allocate(), DefId = def, Position = new Vec3(x, y, z), RemainingHarvests = 2 };
+                _w.AddNode(n);
+                return n;
+            }
+            // The foundation is 3 m wide and turned by 45 degrees: its corners reach 2.1 m along the axes.
+            ResourceNodeState middle = Node("plant_fiber", 20f, 20f), corner = Node("plant_fiber", 21.9f, 20f), beside = Node("plant_fiber", 21.9f, 21.9f),
+                below = Node("plant_fiber", 20f, 20.5f, -4f), tree = Node("tree_pine", 20.3f, 20f), byTheWall = Node("plant_fiber", 40f, 40f);
+            Assert.IsTrue(_svc.PlaceBlueprint("foundation", new Vec3(20f, 0f, 20f), 45f, new PlacementProbe(), _w.Player.Inventory, out Structure floor).Ok);
+            Assert.IsTrue(_w.ResourceNodes.ContainsKey(middle.Id), "a blueprint covers nothing yet");
+            _svc.Complete(floor);
+            Assert.IsFalse(_w.ResourceNodes.ContainsKey(middle.Id));
+            Assert.IsFalse(_w.ResourceNodes.ContainsKey(corner.Id));
+            foreach (ResourceNodeState left in new[] { beside, below, tree }) Assert.IsTrue(_w.ResourceNodes.ContainsKey(left.Id), left.DefId + " at " + left.Position);
+            TestSupport.Build(_w, "wall", new Vec3(40f, 0f, 40f));
+            TestSupport.Build(_w, "storage_crate", new Vec3(20f, 0f, 21.9f)).PlayerBuilt = false;
+            Assert.AreEqual(0, GroundPlants.ClearAll(_w, TestSupport.Content));
+            Assert.IsTrue(_w.ResourceNodes.ContainsKey(byTheWall.Id), "a wall does not cover the ground");
+        }
+
+        [Test]
         public void Repair_CostsProportionalMaterials()
         {
             Structure crate = TestSupport.Build(_w, "storage_crate", new Vec3(5, 0, 5));
