@@ -406,27 +406,34 @@ namespace Afterfall.Presentation
 
             yield return SoundStations(gc, car);
 
-            // Along the verge: dust.
-            float from = 0f, to = 0f, here = Vector3.Dot(car.transform.position - SoundRoad.ToUnity(), SoundWay) + 40f;
-            for (float a = 2f; a < 11f; a += 0.25f)
+            // Along the verge: dust. The gravel comes and goes beside this road: the line with the most of it over the next stretch.
+            float verges = 0f, here = Vector3.Dot(car.transform.position - SoundRoad.ToUnity(), SoundWay);
+            int most = 0;
+            for (float a = -9f; a <= 9f; a += 0.5f)
             {
-                Ground g = gc.Audio.Place.GroundOf(SoundLane(gc, here, a), null);
-                if (g != Afterfall.Domain.Audio.Ground.Gravel && g != Afterfall.Domain.Audio.Ground.Dirt) continue;
-                if (from <= 0f) from = a;
-                if (a - from < 4f) to = a;
+                if (Mathf.Abs(a) < 2f) continue;
+                int loose = 0;
+                for (float on = 30f; on <= 190f; on += 5f)
+                {
+                    Ground g = gc.Audio.Place.GroundOf(SoundLane(gc, here + on, a), null);
+                    if (g == Afterfall.Domain.Audio.Ground.Gravel || g == Afterfall.Domain.Audio.Ground.Dirt) loose++;
+                }
+                if (loose <= most) continue;
+                most = loose;
+                verges = a;
             }
             Forget();
             int thrown = gc.Tyres.Puffs;
             float verge = 0f;
             yield return HearkenFor(gc, 20f, () =>
             {
-                SoundSteer(gc, car, 48f, (from + to) * 0.5f);
+                SoundSteer(gc, car, 48f, verges);
                 if ((car.Voices.Under == Afterfall.Domain.Audio.Ground.Gravel || car.Voices.Under == Afterfall.Domain.Audio.Ground.Dirt) && car.Speed > 9f) verge += Time.deltaTime;
                 return verge > 1.4f;
             });
             yield return SoundPicture(gc, "sound_09_verge_dust", car, new Vector3(5.5f, 2.4f, -10f), new Vector3(0f, 0.6f, -3f));
             yield return DustCost(gc, car);
-            Check(gc.Tyres.Puffs - thrown > 10, $"The verge ({from:0.0} to {to:0.0} m from the middle of the road) at {car.Speed * 3.6f:0} km/h on {car.Voices.Under}: {gc.Tyres.Puffs - thrown} puffs of dust");
+            Check(gc.Tyres.Puffs - thrown > 10, $"The verge ({verges:0.0} m from the middle of the road, loose at {most} of 33 places) at {car.Speed * 3.6f:0} km/h on {car.Voices.Under}: {gc.Tyres.Puffs - thrown} puffs of dust");
 
             // Over the field: ruts, dust, the springs.
             Forget();
