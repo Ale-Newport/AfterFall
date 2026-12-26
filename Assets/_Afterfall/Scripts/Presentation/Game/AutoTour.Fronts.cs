@@ -40,7 +40,7 @@ namespace Afterfall.Presentation
             }
             int Finish(PropPlacement b) => (Frontage.Style(b) >> 8) & 7;
             PropPlacement semi = town.Where(b => b.Kind == "city_semi" && b.Garden > 3f).OrderByDescending(b => Mathf.Min(Room(b, 0f, b.Size.Z * 0.5f + 9f), 4f)).FirstOrDefault();
-            PropPlacement boards = town.Where(b => BuildingPlans.ShapeOf(b).PitchedRoof && BuildingPlans.ShapeOf(b).Floors >= 2 && Finish(b) >= 3 && Finish(b) < 6)
+            PropPlacement boards = town.Where(b => b.Kind == "city_terrace" && BuildingPlans.ShapeOf(b).Floors >= 2 && Finish(b) >= 3 && Finish(b) < 6)
                 .OrderByDescending(b => Mathf.Min(Room(b, 4f, b.Size.Z * 0.5f + 7f), 4f)).FirstOrDefault();
             PropPlacement flats = town.Where(b => Finish(b) < 3 && BuildingPlans.ShapeOf(b).Floors >= 4 && BuildingPlans.ShapeOf(b).Floors <= 8 && (Programme)(b.Variant >> 4) is Programme.Flats or Programme.Hotel)
                 .OrderByDescending(b => Mathf.Min(Room(b, 5f, -b.Size.Z * 0.5f - 14f), 5f)).FirstOrDefault();
