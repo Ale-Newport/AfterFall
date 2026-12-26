@@ -40,7 +40,7 @@ namespace Afterfall.Presentation
             f.Lights = new FireLights(go.transform);
             f.Puffs = Puffs.Create(go.transform);
             f.Scorches = new Scorches(go.transform);
-            f.Eye = gc.CameraRig.ViewTransform.position;
+            f.Eye = gc.CameraRig.Camera.transform.position;
             f.Clouds = new SmokeClouds(go.transform);
             f.Sparks = Sparks.Create(go.transform);
             f.Clods = new Clods(go.transform);
@@ -53,7 +53,7 @@ namespace Afterfall.Presentation
         /// <summary>Every frame, after the simulation.</summary>
         internal void Tick(float dt)
         {
-            Eye = _gc.CameraRig.ViewTransform.position;
+            Eye = _gc.CameraRig.Camera.transform.position;
             var weather = _gc.Session.WeatherNow;
             Wind.Blow(weather.Cloud, weather.Rain, weather.Storm, Time.time);
             FireMaterials.Publish(SkyRig.Exposure);
