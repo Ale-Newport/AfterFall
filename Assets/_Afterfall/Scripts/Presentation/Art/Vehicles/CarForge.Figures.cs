@@ -14,7 +14,7 @@ namespace Afterfall.Presentation.Art
             var f = new CarFigures
             {
                 Wheels = new[] { V(-p.HalfTrack, p.Radius, p.FrontAxle), V(p.HalfTrack, p.Radius, p.FrontAxle), V(-p.HalfTrack, p.Radius, p.RearAxle), V(p.HalfTrack, p.Radius, p.RearAxle) },
-                WheelRadius = p.Radius, Seat = p.Seat, Eye = p.Seat + V(0f, 1.02f, 0.1f), Filler = p.Filler,
+                WheelRadius = p.Radius, Seat = p.Seat, Eye = p.Seat + V(0f, 0.96f, p.Lower == null ? -0.02f : -0.1f), Filler = p.Filler,
                 SteeringWheel = p.SteeringWheel, SteeringRadius = p.SteeringRadius, SteeringLean = p.SteeringLean, Plates = _plates.ToArray()
             };
             if (p.Lower == null) OfQuad(f);

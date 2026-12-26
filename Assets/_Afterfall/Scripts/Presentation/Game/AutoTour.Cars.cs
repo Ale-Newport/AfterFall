@@ -362,8 +362,10 @@ namespace Afterfall.Presentation
             Vector3 eye = car.Figures.Eye.Local(), seen = car.transform.InverseTransformPoint(rig.HeadPosition);
             Check((car.Figures.Doors.Length == 0 || head < car.Figures.Roof) && reach < 0.09f, $"The driver of the {kind} sits with the crown at {head:0.00} m under a roof of {car.Figures.Roof:0.00} m, both hands within {reach * 100f:0} cm of the wheel; the eyes of the view {Vector3.Distance(eye, seen) * 100f:0} cm from the head");
             yield return Capture($"cars_wheel_{kind}_1_behind");
+            // As the player gets it by bringing the camera in: looking a little down, at the road, the wheel and the dials.
+            gc.CameraRig.Look(CountryLane.Yaw, 14f);
             gc.CameraRig.SetFromSeat(true);
-            gc.CameraRig.Look(CountryLane.Yaw, 6f);
+            float down = kind == "atv" ? 17f : 10f;
             yield return Seconds(0.8f);
             Check(gc.CameraRig.FromSeat, $"The view from the seat of the {kind}");
             yield return Capture($"cars_wheel_{kind}_2_seat");
@@ -373,7 +375,7 @@ namespace Afterfall.Presentation
             gc.CameraRig.Look(CountryLane.Yaw - 125f, 6f);
             yield return Seconds(0.5f);
             yield return Capture($"cars_wheel_{kind}_4_back");
-            gc.CameraRig.Look(CountryLane.Yaw, 4f);
+            gc.CameraRig.Look(CountryLane.Yaw, down);
             float began = Time.time;
             yield return Until(() =>
             {

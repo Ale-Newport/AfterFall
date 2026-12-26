@@ -13,7 +13,10 @@ namespace Afterfall.Presentation
         /// <summary>The nearest the camera comes behind a vehicle; nearer still is the driver's seat (m).</summary>
         private const float Closest = 1.8f, LookAside = 130f;
 
-        private float _wide, _lag, _tremble, _carYaw;
+        // From the seat the lens opens wider, for the wheel and the dials under the road; the driver looks a little down at first.
+        private const float SeatWidens = 8f, WidestLens = 90f, SeatPitch = 10f, SaddlePitch = 17f, LookDown = 45f;
+
+        private float _wide, _lag, _tremble, _carYaw, _chasePitch;
         private bool _fromSeat;
 
         /// <summary>The survivor looks out from behind the wheel.</summary>
@@ -42,16 +45,20 @@ namespace Afterfall.Presentation
             _follow.AvoidObstacles = obstacles;
             LensSettings lens = _thirdPerson.Lens;
             lens.NearClipPlane = on ? 0.05f : 0.1f;
+            lens.FieldOfView = Opened;
             _thirdPerson.Lens = lens;
             _gc.Player.Rig.HideHead(on);
             if (!on)
             {
+                _pitch = _chasePitch;
                 Chase();
                 _distance = Mathf.Min(_distance, 4.6f);
                 _follow.CameraDistance = Closest;
                 return;
             }
             _distance = Closest;
+            _chasePitch = _pitch;
+            _pitch = car.Def.Category == VehicleCategory.Atv ? SaddlePitch : SeatPitch;
             _carYaw = car.transform.eulerAngles.y;
             _follow.ShoulderOffset = Vector3.zero;
             _follow.VerticalArmLength = 0f;
@@ -67,11 +74,15 @@ namespace Afterfall.Presentation
             _carYaw = yaw;
             float aside = Mathf.Clamp(Mathf.DeltaAngle(yaw, _yaw), -LookAside, LookAside);
             _yaw = yaw + aside;
+            _pitch = Mathf.Min(_pitch, LookDown);
             _follow.CameraDistance = 0.01f;
             // Leaning over to look back.
             Vector3 eye = _gc.Player.Vehicle.Figures.Eye.Local() + new Vector3(aside / LookAside * 0.12f, 0f, 0f);
             _target.SetPositionAndRotation(car.TransformPoint(eye), car.rotation * Quaternion.Euler(_pitch, aside, 0f) * Trembled());
         }
+
+        /// <summary>The lens at the wheel, opened by the speed and in the seat.</summary>
+        private float Opened => Mathf.Min(WidestLens, _gc.Settings.FieldOfView + _wide + (_fromSeat ? SeatWidens : 0f));
 
         /// <summary>Degrees the lens has opened for the speed now.</summary>
         public float SpeedView => _wide;
@@ -89,7 +100,7 @@ namespace Afterfall.Presentation
             }
             _wide = Mathf.Abs(wide - _wide) < 0.01f ? wide : Mathf.Lerp(_wide, wide, 1f - Mathf.Exp(-2.5f * dt));
             LensSettings lens = _thirdPerson.Lens;
-            lens.FieldOfView = _gc.Settings.FieldOfView + _wide;
+            lens.FieldOfView = Opened;
             _thirdPerson.Lens = lens;
             if (car == null) return;
             // The tail steps out: the camera stays on the old line for a moment.

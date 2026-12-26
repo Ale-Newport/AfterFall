@@ -471,6 +471,59 @@ namespace Afterfall.Tests.EditMode
             Assert.IsTrue(f.Eye.X > f.CabinLow.X && f.Eye.X < f.CabinHigh.X && f.Eye.Y < f.CabinHigh.Y && f.Eye.Z > f.CabinLow.Z && f.Eye.Z < f.CabinHigh.Z, "the eyes are out of the rain");
         }
 
+        /// <summary>The angle from the level at which a point is seen, in degrees; below is negative.</summary>
+        private static float Height(Vector3 eye, Vector3 at) => MathF.Atan2(at.Y - eye.Y, new Vector2(at.X - eye.X, at.Z - eye.Z).Length()) * 180f / MathF.PI;
+
+        /// <summary>What the driver has before the eyes: the road through the screen, the wheel under it, the dials between its rim and its boss.</summary>
+        [Test]
+        public void Drivers_SeeTheRoad_AndTheDials([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual);
+            CarFigures f = m.Figures;
+            CarMesh body = m.Body.Mesh;
+            float rim = MathF.Cos(f.SteeringLean * MathF.PI / 180f) * f.SteeringRadius;
+            if (visual == "atv")
+            {
+                Assert.IsTrue(Height(f.Eye, f.SteeringWheel) is < -25f and > -45f, $"the handlebar is seen {Height(f.Eye, f.SteeringWheel)} degrees down");
+                return;
+            }
+            foreach ((float up, float aside) in new[] { (5f, 0f), (1f, -8f), (0f, 0f), (0f, 15f), (-3f, 0f), (-5f, 12f) })
+            {
+                Vector3 to = f.Eye + new Vector3(MathF.Sin(aside * MathF.PI / 180f), MathF.Tan(up * MathF.PI / 180f), MathF.Cos(aside * MathF.PI / 180f)) * 1.6f;
+                for (int t = 0; t < body.Solid.Count; t += 3)
+                {
+                    CarVertex a = body.Vertices[body.Solid[t]];
+                    Assert.IsFalse(Crosses(f.Eye, to, a.P, body.Vertices[body.Solid[t + 1]].P, body.Vertices[body.Solid[t + 2]].P), $"{(CarStuff)(int)a.K.X} at {a.P} stands in the view {up} degrees up and {aside} aside");
+                }
+            }
+            Assert.IsTrue(Height(f.Eye, f.SteeringWheel + new Vector3(0f, rim, 0f)) is < -5f and > -20f, "the rim of the wheel ends below the road");
+            Vector3[] dials = body.Vertices.Where(v => (CarStuff)(int)v.K.X == CarStuff.Dial && MathF.Abs(v.P.X - f.Eye.X) < 0.2f).Select(v => v.P).ToArray();
+            Assert.Greater(dials.Length, 100);
+            Assert.IsTrue(dials.All(p => Height(f.Eye, p) is < -10f and > -33f), $"the dials are seen {dials.Min(p => Height(f.Eye, p)):0} to {dials.Max(p => Height(f.Eye, p)):0} degrees down");
+        }
+
+        /// <summary>However close under a pane something lies, no rain falls on it: a wet, shining seal would glare at the driver.</summary>
+        [Test]
+        public void NothingUnderAPane_GetsWet([ValueSource(nameof(Bodies))] string visual)
+        {
+            if (visual == "atv") return;
+            CarMesh body = Car(visual).Body.Mesh;
+            var panes = new List<(Vector3 A, Vector3 B, Vector3 C)>();
+            for (int t = 0; t < body.Glass.Count; t += 3)
+                if ((CarLight)(int)body.Vertices[body.Glass[t]].K.Y == CarLight.Screen) panes.Add((body.Vertices[body.Glass[t]].P, body.Vertices[body.Glass[t + 1]].P, body.Vertices[body.Glass[t + 2]].P));
+            Assert.Greater(panes.Count, 10);
+            int under = 0;
+            foreach (CarVertex v in body.Vertices)
+            {
+                if ((CarStuff)(int)v.K.X != CarStuff.Rubber) continue;
+                Vector3 from = v.P + new Vector3(0f, 0.004f, 0f);
+                if (!panes.Any(p => Crosses(from, from + new Vector3(0f, 0.5f, 0f), p.A, p.B, p.C))) continue;
+                under++;
+                Assert.Less(v.K.Z, 0f, $"rain on {v.P}");
+            }
+            Assert.Greater(under, 20);
+        }
+
         [Test]
         public void Solids_FollowTheSkin([ValueSource(nameof(Bodies))] string visual)
         {

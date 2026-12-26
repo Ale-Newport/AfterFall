@@ -74,8 +74,8 @@ internal static class CarPreview
                         break;
                     case "seat":
                         eye = f.Eye;
-                        at = eye + new Vector3(0.12f, -0.22f, 1f);
-                        fov = 68f;
+                        at = eye + new Vector3(0f, visual == "atv" ? -0.306f : -0.176f, 1f);
+                        fov = 63f;
                         break;
                     case "open":
                         eye = new Vector3(-4.2f, 2.6f, 4.4f) * k;

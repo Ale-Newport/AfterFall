@@ -13,7 +13,10 @@ namespace Afterfall.Presentation.Art
         private const int Looks = 14;
         private static readonly Vector3[] Ways = Spread();
 
-        /// <summary>Shades every mesh by all of them together, standing on the ground (or hanging free).</summary>
+        /// <summary>
+        /// Shades every mesh by all of them together, standing on the ground (or hanging free), and marks by the sign of its rust
+        /// what rain does not reach; what is marked already stays so.
+        /// </summary>
         public static void Bake(IReadOnlyList<CarMesh> meshes, float cell, bool ground)
         {
             Vector3 low = new Vector3(float.MaxValue), high = new Vector3(float.MinValue);
@@ -94,7 +97,7 @@ namespace Afterfall.Presentation.Art
                     // The linings and seats of a cabin throw light at each other; under the car nothing does.
                     float least = v.K.X == (float)CarStuff.Trim || v.K.X == (float)CarStuff.Cloth || v.K.X == (float)CarStuff.Dial ? 0.36f : 0.06f;
                     v.C.W *= least + (1f - least) * MathF.Pow(open, 1.15f);
-                    if (ground) v.K.Z = Roofed(v) ? -MathF.Max(0.02f, MathF.Abs(v.K.Z)) : MathF.Abs(v.K.Z);
+                    if (ground) v.K.Z = v.K.Z < 0f || Roofed(v) ? -MathF.Max(0.02f, MathF.Abs(v.K.Z)) : MathF.Abs(v.K.Z);
                     vertices[i] = v;
                 }
             }
