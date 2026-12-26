@@ -267,6 +267,65 @@ namespace Afterfall.Tests.EditMode
             return g.World.Vehicles.Values.Where(v => v.SeedKey.StartsWith("commuter:")).ToArray();
         }
 
+        private static int[] OffTheRoad(GameSession g) => Enumerable.Range(0, g.World.Outbreak.Off.Length).Where(i => g.World.Outbreak.Off[i]).ToArray();
+
+        private static void ToHour(GameSession g, double hour)
+        {
+            g.World.Clock.Advance((hour - g.World.Clock.Hours24 + 24) % 24 * g.World.Clock.SecondsPerGameHour);
+            TestSupport.Run(g, 30, .25);
+        }
+
+        [Test]
+        public void ByNight_TheVansAreAtHome_AndThePatrolsOut_WithoutAnOutbreakToo()
+        {
+            GameSession g = City();
+            g.Threats.SpawningEnabled = false;
+            g.World.Zombies.Clear();
+            ToHour(g, 12);
+            Dictionary<string, int> noon = Count(All(g));
+            Assert.IsEmpty(OffTheRoad(g));
+            Assert.IsFalse(Persistence.SaveSerializer.Serialize(g.World, "day", 1).Contains("\"Settled\":"), "By day there is nothing to save");
+            ToHour(g, 3);
+            Dictionary<string, int> night = Count(All(g));
+            TestContext.WriteLine("12:00 " + Print(noon));
+            TestContext.WriteLine("03:00 " + Print(night));
+            int all = noon.Values.Sum(), left = night.Values.Sum();
+            Assert.That(left, Is.InRange(all / 5, all / 2));
+            Assert.LessOrEqual(Of(night, "van"), Of(noon, "van") / 20);
+            Assert.GreaterOrEqual(Of(night, "police"), Of(noon, "police") * .75f);
+            Assert.GreaterOrEqual(Of(night, "ambulance"), Of(noon, "ambulance") * .75f);
+            Assert.That(Of(night, "taxi"), Is.InRange(Of(noon, "taxi") * .35f, Of(noon, "taxi") * .7f));
+            Assert.Less(Of(night, "hatchback"), Of(noon, "hatchback") * .5f);
+
+            // Loaded, the same are off the road, and the night goes on as it would have.
+            GameSession loaded = OutbreakTests.Reload(g);
+            for (int i = 0; i < 3; i++)
+            {
+                CollectionAssert.AreEqual(OffTheRoad(g), OffTheRoad(loaded));
+                CollectionAssert.AreEqual(All(g).Select(c => c.Vehicle.SeedKey), All(loaded).Select(c => c.Vehicle.SeedKey));
+                TestSupport.Run(g, 5, .25);
+                TestSupport.Run(loaded, 5, .25);
+            }
+
+            // By day they are back, but for the few whose narrow street somebody else has just now.
+            ToHour(g, 10);
+            Assert.LessOrEqual(OffTheRoad(g).Length, all / 100);
+            Assert.GreaterOrEqual(Of(Count(All(g)), "van"), Of(noon, "van") - 1);
+
+            // An outbreak may begin in such a night: whoever is at home comes out of it again.
+            ToHour(g, 2);
+            Assert.IsTrue(g.StartOutbreak(OutbreakMode.FirstDays).Ok);
+            TestSupport.Run(g, 5, .25);
+            Assert.That(All(g).Count(), Is.InRange(all / 5, all / 2));
+            Assert.AreEqual(all, All(g).Count() + OffTheRoad(g).Length);
+        }
+
+        private static Dictionary<string, int> Count(IEnumerable<StreetTraffic.Car> cars) => cars.GroupBy(c => c.Vehicle.DefId).ToDictionary(k => k.Key, k => k.Count());
+
+        private static int Of(Dictionary<string, int> kinds, string kind) => kinds.TryGetValue(kind, out int n) ? n : 0;
+
+        private static string Print(Dictionary<string, int> kinds) => string.Join(", ", kinds.OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => k.Key + " " + k.Value));
+
         [Test]
         public void ACarLeftInTheFall_HoldsFoodOfThatDay_AndOneThatDrivesFoodOfToday()
         {

@@ -102,6 +102,15 @@ namespace Afterfall.Domain.World
             RestoreDuty();
         }
 
+        /// <summary>
+        /// The cars keep to the hours of the day in a game without an outbreak too: vans and most private cars are at home by
+        /// night, patrols, ambulances and taxis go on. Who is off the road is in the save only then.
+        /// </summary>
+        public void KeepHours()
+        {
+            if (_fall != null && _timeline == null) RestoreDuty();
+        }
+
         private DistrictStage StageAt(Vec3 at, double now) => _timeline?.StageAt(at, now) ?? DistrictStage.Calm;
 
         private static bool[] Sized(bool[] bits, int count)
@@ -138,7 +147,7 @@ namespace Afterfall.Domain.World
                 Crowd(now);
             }
             NerveDrivers(eye, now);
-            if (_timeline != null) Thin(eye, now);
+            if (_fleet.Count > 0) Thin(eye, now);
         }
 
         private void GatherInfected(Vec3 eye)

@@ -40,6 +40,7 @@ namespace Afterfall.Services
         {
             MindTheStreets();
             if (World.Settings.Outbreak != OutbreakMode.Off && OutbreakTimeline.Supports(World)) OpenOutbreak();
+            else Traffic.KeepHours();
         }
 
         /// <summary>The people of a living city mind the infected whatever the story: with an outbreak, or in a game without one.</summary>
@@ -60,7 +61,10 @@ namespace Afterfall.Services
             double hour = World.Clock.SecondsPerGameHour;
             float pace = World.Settings.OutbreakPace > 0f ? World.Settings.OutbreakPace : 1f;
             if (fresh)
+            {
                 World.Outbreak.Begin(World.Settings.Outbreak == OutbreakMode.WeeksLater ? Now - OutbreakTimeline.WeeksLaterHours / pace * hour : Now);
+                World.Outbreak.Settled = false;
+            }
             Outbreak = new OutbreakTimeline(World);
             _outbreak = new OutbreakSystem(this, _streetHost ?? new StreetHost(this));
             _outbreak.Settle();

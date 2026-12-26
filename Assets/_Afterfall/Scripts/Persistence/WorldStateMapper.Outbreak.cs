@@ -81,8 +81,8 @@ namespace Afterfall.Persistence
     public sealed partial class WorldDto
     {
         /// <summary>
-        /// Null in every save from before there was an outbreak, and in games without one until the infected frighten
-        /// somebody in a street; then it holds those people and no beginning.
+        /// Null in every save from before there was an outbreak, and in games without one by day until the infected frighten
+        /// somebody in a street; then, and by night when cars are off the road, it holds those people and cars and no beginning.
         /// </summary>
         public OutbreakDto Outbreak { get; set; }
     }
@@ -92,7 +92,9 @@ namespace Afterfall.Persistence
         static partial void OutbreakToDto(WorldState w, WorldDto dto)
         {
             OutbreakState o = w.Outbreak;
-            if (!o.Started && !o.Marked) return;
+            // Without an outbreak the cars are off the road by night only: a save made by day needs none of it.
+            bool night = o.Settled && (Array.IndexOf(o.Off, true) >= 0 || OutbreakTimeline.CarFactor(DistrictStage.Calm, w.Clock.Hours24) < 1f);
+            if (!o.Started && !o.Marked && !night) return;
             dto.Outbreak = new OutbreakDto
             {
                 StartedAt = o.StartedAt,
