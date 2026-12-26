@@ -19,7 +19,7 @@ namespace Afterfall.Tests.PlayMode
     /// A driven car against bodies in the running scene. The colliders of the infected and of people hang on different objects,
     /// so only a real car finds out whether the bumper meets both (VehicleView.Impacts).
     /// </summary>
-    public class BumperTests : InputTestFixture
+    public class BumperTests : SimulatedInput
     {
         private const string MainScene = "Assets/_Afterfall/Scenes/Main.unity";
 
