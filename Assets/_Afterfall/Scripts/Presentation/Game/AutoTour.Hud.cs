@@ -37,6 +37,7 @@ namespace Afterfall.Presentation
             yield return HudPrompts(gc);
             yield return HudAtTheWheel(gc);
             yield return HudDeath(gc);
+            yield return HudDevice(gc);
         }
 
         /// <summary>The parts of <paramref name="of"/> with the class that are shown now.</summary>
@@ -141,6 +142,14 @@ namespace Afterfall.Presentation
                 people[i].Position = Ground(gc, spot + ahead * (1.5f + i * 0.7f)).ToSim();
                 people[i].Recruited = true;
             }
+            w.MarkChanged();
+            yield return Seconds(0.5f);
+            // Those who were already to be seen stand where they stood: they are brought here too.
+            for (int i = 0; i < people.Count; i++)
+            {
+                people[i].Position = Ground(gc, spot + ahead * (1.5f + i * 0.7f)).ToSim();
+                gc.Sync.ColonistViewOf(people[i].Id)?.PlaceAt(people[i]);
+            }
             gc.SetTactical(true);
             gc.CameraRig.Tactical.Focus(spot, 20f);
             yield return Seconds(2f);
@@ -169,8 +178,10 @@ namespace Afterfall.Presentation
             gc.Toast("And a third one, which says that there is no room for that here.", Severity.Danger);
             yield return Seconds(0.6f);
             VisualElement map = HudShown(gc.Ui.Hud.Root, "minimap").FirstOrDefault();
+            List<VisualElement> slots = HudShown(gc.Ui.Hud.Root, "slot--hotbar");
             List<VisualElement> told = gc.Ui.Toasts.Children().Where(e => e.worldBound.width > 1f).ToList();
             Check(told.Count > 0 && (map == null || !told.Any(t => t.worldBound.Overlaps(map.worldBound))), $"{told.Count} messages stand clear of the minimap ({(map == null ? "it gives way" : "it stays")})");
+            Check(!told.Any(t => slots.Any(q => q.worldBound.Overlaps(t.worldBound))), $"And of the {slots.Count} quick slots that are shown");
             yield return Capture("hud_12_messages_under_a_window");
             gc.Ui.CloseWindow();
             yield return Seconds(6f);
@@ -213,8 +224,12 @@ namespace Afterfall.Presentation
             {
                 Vector3 at = tree.Position.ToUnity();
                 StandAndLook(gc, FreeSpotNear(gc, at, 1.5f), at);
-                yield return Until(() => gc.CurrentPrompt != null, 10f);
-                AimAt(gc, at + Vector3.up * 1.2f);
+                yield return Until(() =>
+                {
+                    // The camera goes round the survivor: once turned, the crosshair is on something else.
+                    AimAt(gc, at + Vector3.up * 1.2f);
+                    return gc.CurrentPrompt != null;
+                }, 10f);
                 Grant(bag, "stone_axe", 1);
                 int slot = HudSlotOf(bag, "stone_axe");
                 s.SelectHotbar(slot == 0 ? 1 : 0);
@@ -228,19 +243,9 @@ namespace Afterfall.Presentation
             }
             else Line("No tree near enough for its prompt");
 
-            // A smoke bomb at the survivor's feet.
+            // One of the dead at the feet, with nobody about and then with one coming.
             OpenGround(gc, gc.Player.transform.position, out Vector3 spot, out Vector3 ahead);
             StandAndLook(gc, spot, spot + ahead * 1.3f);
-            Structure bomb = GoesOff(gc, "smoke_bomb", Ground(gc, spot + ahead * 1.3f));
-            yield return Seconds(0.5f);
-            AimAt(gc, bomb.Position.ToUnity() + Vector3.up * 0.1f);
-            yield return Seconds(0.5f);
-            Check(gc.CurrentPrompt == null || !gc.CurrentPrompt.Contains("Pack up"), "At a smoking bomb: " + (gc.CurrentPrompt ?? "nothing is offered"));
-            yield return Capture("hud_22_smoking_bomb");
-            s.World.RemoveStructure(bomb.Id);
-            yield return Seconds(1f);
-
-            // One of the dead at the feet, with nobody about and then with one coming.
             Vector3 body = Ground(gc, spot + ahead * 1.2f);
             ZombieState fell = s.Zombies.Spawn(body.ToSim(), "wanderer", s.Rng);
             s.Zombies.Damage(fell.Id, 10000f, s.Player.Position);
@@ -251,8 +256,8 @@ namespace Afterfall.Presentation
             yield return Capture("hud_23_dead_at_the_feet");
             ZombieSpawnNear(gc, 3.2f, "wanderer");
             yield return Until(() => StealthRules.Pressed(s.World, s.Player.Position, ReachRules.FightRange), 6f);
-            yield return null;
-            yield return null;
+            // It is looked for ten times a second.
+            yield return Until(() => gc.CurrentPrompt != alone, 0.5f);
             string pressed = gc.CurrentPrompt;
             Check(alone != null && pressed != alone, $"With nobody about: \"{alone}\"; with one of the infected coming: \"{pressed}\"");
             yield return Capture("hud_24_dead_in_a_fight");
@@ -334,7 +339,26 @@ namespace Afterfall.Presentation
             view = gc.Sync.DropViewOf(pile.Id);
             Check(view != null && view.Shines, "Awake again, the light shows the way to the belongings");
             yield return Capture("hud_41_belongings");
+            StandAndLook(gc, FreeSpotNear(gc, at, 1f), at);
+            yield return Seconds(0.5f);
             Check(s.PickUpDrop(pile.Id).Ok, "They can be picked up again");
+        }
+
+        // ------------------------------------------------------------------ a device that has gone off
+
+        /// <summary>Last of all: the smoke hangs about in what is filmed after it.</summary>
+        private IEnumerator HudDevice(GameController gc)
+        {
+            GameSession s = gc.Session;
+            OpenGround(gc, gc.Player.transform.position, out Vector3 spot, out Vector3 ahead);
+            StandAndLook(gc, spot, spot + ahead * 1.3f);
+            Structure bomb = GoesOff(gc, "smoke_bomb", Ground(gc, spot + ahead * 1.3f));
+            yield return Seconds(0.5f);
+            AimAt(gc, bomb.Position.ToUnity() + Vector3.up * 0.1f);
+            yield return Seconds(0.5f);
+            Check(gc.CurrentPrompt == null || !gc.CurrentPrompt.Contains("Pack up"), "At a smoking bomb: " + (gc.CurrentPrompt ?? "nothing is offered"));
+            yield return Capture("hud_22_smoking_bomb");
+            s.World.RemoveStructure(bomb.Id);
         }
     }
 }
