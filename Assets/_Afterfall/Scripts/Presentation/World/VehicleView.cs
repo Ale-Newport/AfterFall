@@ -140,7 +140,7 @@ namespace Afterfall.Presentation
                 JointSpring spring = w.suspensionSpring;
                 spring.spring = Def.Mass * HandlingRules.SpringRate(Def);
                 spring.damper = Def.Mass * 2.6f;
-                spring.targetPosition = HandlingRules.SpringTarget(Def);
+                spring.targetPosition = HandlingRules.SpringRest;
                 w.suspensionSpring = spring;
                 WheelFrictionCurve f = w.forwardFriction;
                 f.stiffness = 1.6f;
@@ -151,7 +151,8 @@ namespace Afterfall.Presentation
                 _wheels[i] = w;
                 var vis = new GameObject("Wheel" + i).transform;
                 vis.SetParent(model, false);
-                vis.localPosition = wgo.transform.localPosition;
+                // As it stands at rest, until its springs work: far from the survivor they never do.
+                vis.localPosition = wgo.transform.localPosition - Vector3.up * ((1f - HandlingRules.SpringRest) * HandlingRules.SuspensionTravel);
                 Shapes.Mesh(vis, "Tyre", m.WheelRubber, RubberMat, Vector3.zero);
                 Shapes.Mesh(vis, "Rim", m.WheelRim, TrimMat, Vector3.zero);
                 _wheelVisuals[i] = vis;

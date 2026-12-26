@@ -120,6 +120,21 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>How far the body's own ground line is above the soles of its wheels now (m, below zero: under them).</summary>
+        public float RideHeight
+        {
+            get
+            {
+                float sum = 0f;
+                foreach (WheelCollider w in _wheels)
+                {
+                    w.GetWorldPose(out Vector3 p, out _);
+                    sum += Def.WheelRadius - transform.InverseTransformPoint(p).y;
+                }
+                return sum / _wheels.Length;
+            }
+        }
+
         /// <summary>What each wheel stands on, how far it slides, and how wet it is there.</summary>
         private void Feel()
         {

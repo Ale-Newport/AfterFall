@@ -57,8 +57,11 @@ namespace Afterfall.Domain.Vehicles
         public static float SpringRate(VehicleDefinition def) => PlainSpring / (float)Math.Sqrt(Math.Max(1f, def.Lean));
         public static float RollBar(VehicleDefinition def) => PlainBar * Math.Max(0.15f, 1f - (def.Lean - 1f) * 1.2f);
 
-        /// <summary>Where the springs hold the wheels (0..1 of their travel): softer ones further out, so that every body rides as high.</summary>
-        public static float SpringTarget(VehicleDefinition def) => 0.45f + 9.81f / (4f * SuspensionTravel) * (1f / SpringRate(def) - 1f / PlainSpring);
+        /// <summary>
+        /// Where a standing vehicle rests on its springs (0 to 1 of their travel, from hanging free). The engine balances each
+        /// wheel's share of the weight there, however soft the springs are, so every body rides as high: nothing to make up for.
+        /// </summary>
+        public const float SpringRest = 0.45f;
 
         /// <summary>Degrees the body leans out in a steady corner of <paramref name="g"/>.</summary>
         public static float LeanDegrees(VehicleDefinition def, float g)

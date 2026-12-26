@@ -229,15 +229,12 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
-        public void TallVehicles_LeanInACorner_AndRideAsHighAsTheOthers()
+        public void TallVehicles_LeanInACorner()
         {
             VehicleDefinition Def(string id) => TestSupport.Content.Vehicle(id);
             foreach (VehicleDefinition d in TestSupport.Content.Vehicles.Values)
             {
                 TestContext.WriteLine($"{d.Name,-15} leans {HandlingRules.LeanDegrees(d, 0.7f):0.0} degrees at 0.7 g");
-                // The weight on softer springs, from where they are set: every body rides as high above its wheels.
-                Assert.AreEqual(0.45f - 9.81f / (4f * 26f * HandlingRules.SuspensionTravel), HandlingRules.SpringTarget(d) - 9.81f / (4f * HandlingRules.SpringRate(d) * HandlingRules.SuspensionTravel), 1e-4f, d.Id);
-                Assert.That(HandlingRules.SpringTarget(d), Is.InRange(0.3f, 0.7f), d.Id);
                 Assert.Less(HandlingRules.LeanDegrees(d, 0.7f), 6f, d.Id);
             }
             Assert.AreEqual(26f, HandlingRules.SpringRate(Def("sedan")), 1e-4f, "a sedan drives as it did");

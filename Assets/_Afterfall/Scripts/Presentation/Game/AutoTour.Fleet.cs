@@ -296,7 +296,7 @@ namespace Afterfall.Presentation
 
         private sealed class FleetFigures
         {
-            public float ToSixty, Stands, Field, Lean;
+            public float ToSixty, Stands, Field, Lean, Rides;
         }
 
         private IEnumerator FleetDrives(GameController gc)
@@ -326,6 +326,7 @@ namespace Afterfall.Presentation
             FleetFigures sedan = all["sedan"], van = all["van"], suv = all["suv"];
             Check(van.ToSixty > sedan.ToSixty && van.Stands > sedan.Stands * 1.1f, $"The van drives like a heavy vehicle: {van.ToSixty:0.0} s and {van.Stands:0.0} m against the sedan's {sedan.ToSixty:0.0} s and {sedan.Stands:0.0} m");
             Check(van.Lean > sedan.Lean * 1.4f && all["ambulance"].Lean > sedan.Lean * 1.4f, $"The tall ones lean: the van {van.Lean:0.0} degrees and the ambulance {all["ambulance"].Lean:0.0}, the sedan {sedan.Lean:0.0}");
+            Check(all.Values.All(f => Mathf.Abs(f.Rides - sedan.Rides) < 0.01f), $"All ride as high above their wheels: {string.Join(", ", all.Select(f => $"{f.Key} {f.Value.Rides * 100f:0.0} cm"))}");
             Check(suv.Field > sedan.Field && suv.Field > van.Field * 1.15f, $"Across the field the off-roader leaves them behind: {suv.Field:0} km/h, the sedan {sedan.Field:0}, the van {van.Field:0}");
         }
 
@@ -338,6 +339,7 @@ namespace Afterfall.Presentation
             yield return DrivingCar(gc, id, lane.At(gc, 6f), lane.Yaw, null, v => car = v);
             if (car == null) yield break;
             string name = FleetWord(car.Def);
+            f.Rides = car.RideHeight;
             yield return DrivingPicture(gc, $"fleet_20_{id}", car, new Vector3(4.2f, 1.9f, 5.6f), new Vector3(0f, 0.9f, 0.1f), 44f);
             yield return DrivingTakeWheel(gc, car);
             if (gc.Player.Vehicle != car) yield break;
@@ -398,6 +400,8 @@ namespace Afterfall.Presentation
             VehicleView car = null;
             yield return DrivingCar(gc, id, lane.At(gc, 6f), lane.Yaw, null, v => car = v);
             if (car == null) yield break;
+            if (!all.TryGetValue(id, out FleetFigures f)) all[id] = f = new FleetFigures();
+            f.Rides = car.RideHeight;
             yield return DrivingTakeWheel(gc, car);
             if (gc.Player.Vehicle != car) yield break;
             yield return Until(() =>
@@ -420,7 +424,6 @@ namespace Afterfall.Presentation
                 yield return null;
             }
             yield return DrivingHalt(gc, car, lane);
-            if (!all.TryGetValue(id, out FleetFigures f)) all[id] = f = new FleetFigures();
             f.Lean = lean;
             float after = Vector3.Angle(car.transform.up, Vector3.up);
             Check(speed > 45f && lean < 25f && after < 15f, $"The {FleetWord(car.Def)} thrown about at {speed:0} km/h leans {lean:0.0} degrees and stands on its wheels again (tilt {after:0} degrees)");
