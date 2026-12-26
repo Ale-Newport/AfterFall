@@ -434,7 +434,7 @@ namespace Afterfall.Domain.AI
             return z;
         }
 
-        /// <summary>Damages a zombie. Being hit reveals the attacker's position. Returns true if it died.</summary>
+        /// <summary>Damages a zombie. Being hit reveals the attacker's position (see <see cref="HitImpact.FromNobody"/>). Returns true if it died.</summary>
         public bool Damage(EntityId id, float amount, Vec3 attackerPosition) => Damage(id, amount, attackerPosition, default);
 
         /// <summary>As above, with what the blow does besides the harm: throwing back, staggering, knocking down.</summary>
@@ -466,7 +466,7 @@ namespace Afterfall.Domain.AI
             }
             if (!Cripple(z, a, impact)) Feel(z, attackerPosition, impact);
             Announce(z, attackerPosition, amount, impact);
-            Notice(z, attackerPosition, impact);
+            if (!impact.FromNobody) Notice(z, attackerPosition, impact);
             return false;
         }
     }

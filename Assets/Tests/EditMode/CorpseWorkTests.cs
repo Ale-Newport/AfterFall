@@ -232,6 +232,33 @@ namespace Afterfall.Tests
             Assert.Less(s.Player.Vitals.Health, own);
         }
 
+        [TestCase("wanderer")]
+        [TestCase("runner")]
+        [TestCase("bloated")]
+        public void WhoeverFollowsANoise_GoesOnThroughTheFire(string archetype)
+        {
+            GameSession s = Session(9312);
+            CorpseState c = CorpseTests.Body(s, 50f);
+            c.Yaw = 90f;
+            c.FireLeft = CorpseRules.BurnSeconds - CorpseRules.FlareSeconds;
+            s.World.CorpsesChanged();
+            Vec3 fire = CorpseRules.Middle(c), noise = fire + new Vec3(0f, 0f, 6f);
+            ZombieState z = s.Zombies.Spawn(fire + new Vec3(0f, 0f, -4f), archetype, new DeterministicRandom(1));
+            float health = z.Health;
+            z.Mode = ZombieMode.Investigate;
+            z.MoveTarget = noise;
+            float past = 0f;
+            for (int i = 0; i < 180 && !z.IsDead; i++)
+            {
+                TestSupport.Run(s, 0.1, 0.1);
+                Assert.AreNotEqual(ZombieMode.Chase, z.Mode, "nobody is there to hunt");
+                past = Math.Max(past, z.Position.Z - fire.Z);
+            }
+            Assert.IsFalse(z.IsDead, "it did not stay in the fire");
+            Assert.Less(z.Health, health, "which burnt it");
+            Assert.Greater(past, 6f - ZombieBrain.InvestigateArrival - 0.2f, "it came to where the noise was");
+        }
+
         [Test]
         public void Firewood_DoesWithoutPetrol()
         {

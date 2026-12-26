@@ -2,6 +2,7 @@ using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Corpses;
 using Afterfall.Domain.World;
 using Afterfall.Services;
 using NUnit.Framework;
@@ -375,6 +376,26 @@ namespace Afterfall.Tests
             ZombieState fifth = Stalled(s, p + new Vec3(0.2f, 0f, 58.6f), noise, 20);
             Turn(s, fifth);
             Assert.IsFalse(fifth.BreachTarget.IsValid, "over the heads of those at the wire it does not reach the wall");
+        }
+
+        [Test]
+        public void ABurningBodyAtTheDoor_DoesNotTakeThemOffTheDoor()
+        {
+            GameSession s = Quiet(5170);
+            Vec3 p = s.Player.Position, noise = p + new Vec3(0f, 0f, 66f);
+            Structure door = TestSupport.Build(s.World, "door_entrance", p + new Vec3(0f, 0f, 60f));
+            door.Health = 1e6f;
+            s.Zombies.Adapter = new Ways { Seen = at => false, Reached = at => at.Z < door.Position.Z, Blocked = at => s.Zombies.IsInsideBlocker(at, 0.35f) };
+            var body = new CorpseState { Id = s.World.Ids.Allocate(), Position = p + new Vec3(0.6f, 0f, 59f), Yaw = 90f, DiedAt = s.Now, FireLeft = CorpseRules.BurnSeconds - CorpseRules.FlareSeconds };
+            s.World.AddCorpse(body);
+            ZombieState z = Stalled(s, p + new Vec3(0f, 0f, 59.1f), noise, 5);
+            z.Health = 1000f;
+            Assert.Less(Vec3.Distance(CorpseRules.Middle(body), z.Position), CorpseRules.FireRange);
+            TestSupport.Run(s, 9.0, 0.1);
+            Assert.Less(z.Health, 990f, "it stands in the flames");
+            Assert.AreEqual(door.Id, z.BreachTarget, "and batters on");
+            Assert.AreEqual(noise, z.LastKnownTarget, "after what it heard behind the door");
+            Assert.Less(door.Health, 1e6f - 4f * 12f, "blow after blow");
         }
 
         [Test]

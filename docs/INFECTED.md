@@ -74,7 +74,7 @@ A body lies where it fell (`CorpseState`, saved) as it died: toppled, dropped by
 - **Searched** by holding E for three seconds. What was on them (`CorpseLoot`) depends on who they were, how they died and where: rolled once, from the body's own id, and little: one stack on average, three on somebody caught in the street.
 - **Dragged** with R, by the ankles, at half the pace, always on its back.
 - **Buried** by holding X with a shovel or a spade (16 s, open ground only); E puts a marker on the grave for a plank and two nails. Settlers near by take comfort from it, the more if the dead had a name.
-- **Burnt** by holding F with a flame and half a litre of petrol or four pieces of wood, never indoors. The fire goes over to bodies within 1.6 m, hurts whoever stands in it, and leaves ash after 75 s.
+- **Burnt** by holding F with a flame and half a litre of petrol or four pieces of wood, never indoors. The fire goes over to bodies within 1.6 m, hurts whoever stands in it, and leaves ash after 75 s. Fire tells the infected nothing about where anybody is: one that follows a noise or batters a door burns and goes on with it.
 - **Left lying** for more than 12 hours they rot. Two or more within 12 m make the survivor ill (a mask with a working filter keeps it off) and settlers too, and every one within 30 m weighs on the settlers' morale.
 
 ## What a crowd costs
