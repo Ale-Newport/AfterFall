@@ -2,6 +2,7 @@ using Afterfall.Core;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Events;
+using Afterfall.Domain.Items;
 using UnityEngine;
 using UnityEngine.AI;
 using EntityId = Afterfall.Core.EntityId;
@@ -265,7 +266,7 @@ namespace Afterfall.Presentation
         internal static string Invitation(GameController gc, string name, Afterfall.Domain.Outbreak.StreetStories.Terms terms) =>
             terms.Settled ? $"[E] Talk to {name}"
                 : terms.Item.Length > 0 && terms.Count > 0
-                ? $"[E] Talk to {name} — they ask for {terms.Count} × {gc.Session.Content.Items.NameOf(terms.Item)} and a free bedroll"
+                ? $"[E] Talk to {name} — they ask for {Names.Counted(terms.Count, Names.Common(gc.Session.Content.Items.NameOf(terms.Item)))} and a free bedroll"
                 : $"[E] Talk to {name} — invite them to your settlement (needs a free bedroll)";
 
         internal static string Frightened(string name) => $"[E] Talk to {name} (frightened)";

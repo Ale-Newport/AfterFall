@@ -66,7 +66,7 @@ namespace Afterfall.Tests
             s.Player.Inventory.TryAdd("wood", 1);
             recipes.Refresh();
             Assert.AreEqual(RecipeStanding.OneShort, charcoal.Standing);
-            Assert.AreEqual("2 " + s.Content.Items.NameOf("wood"), charcoal.Lacks);
+            Assert.AreEqual(s.Content.Items.NameOf("wood") + " ×2", charcoal.Lacks);
             Assert.AreEqual(2, charcoal.Missing.Single().Quantity);
 
             // All of the wood goes in as the ingredient: nothing is left to burn.
@@ -99,7 +99,7 @@ namespace Afterfall.Tests
             foreach (RecipeEntry e in shorts)
             {
                 Assert.AreEqual(e.Recipe.Inputs.Count, e.Missing.Count, e.Recipe.Id);
-                foreach (ItemAmount a in e.Recipe.Inputs) StringAssert.Contains($"{a.Quantity} {s.Content.Items.NameOf(a.ItemId)}", e.Lacks);
+                foreach (ItemAmount a in e.Recipe.Inputs) StringAssert.Contains(Names.Counted(a.Quantity, s.Content.Items.NameOf(a.ItemId)), e.Lacks);
             }
         }
 

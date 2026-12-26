@@ -389,7 +389,7 @@ namespace Afterfall.Services
             if (taken.IsEmpty) return OpResult.Fail("empty", "Nothing to drop.");
             Vec3 pos = InFrontOfPlayer(0.9f);
             Construction.CreateDrop(new List<ItemStack> { taken }, pos, Content.Items.NameOf(taken.ItemId), false);
-            return OpResult.Success($"Dropped {taken.Quantity} {Content.Items.NameOf(taken.ItemId)}.");
+            return OpResult.Success($"Dropped {Names.Counted(taken.Quantity, Content.Items.NameOf(taken.ItemId))}.");
         }
 
         public OpResult PickUpDrop(EntityId dropId)
@@ -437,7 +437,7 @@ namespace Afterfall.Services
             var parts = new List<string>();
             foreach (ItemAmount a in got)
             {
-                parts.Add($"+{a.Quantity} {Content.Items.NameOf(a.ItemId)}");
+                parts.Add("+" + Names.Counted(a.Quantity, Content.Items.NameOf(a.ItemId)));
                 Events.Publish(new ItemsGathered(node.Id, a.ItemId, a.Quantity));
             }
             if (node.Depleted) parts.Add($"({def.Name} exhausted)");

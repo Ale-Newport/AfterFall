@@ -136,13 +136,13 @@ namespace Afterfall.Services
                     if (overflow.Count > 0)
                     {
                         _session.Construction.CreateDrop(overflow, _session.Player.Position, def.Name, false);
-                        return OpResult.Success($"Spawned {quantity} {def.Name}; what did not fit is at your feet.");
+                        return OpResult.Success($"Spawned {Names.Counted(quantity, def.Name)}; what did not fit is at your feet.");
                     }
-                    return OpResult.Success($"Spawned {quantity} {def.Name} into the backpack.");
+                    return OpResult.Success($"Spawned {Names.Counted(quantity, def.Name)} into the backpack.");
                 }
                 case SpawnTarget.World:
                     _session.Construction.CreateDrop(stacks, worldPosition, def.Name, false);
-                    return OpResult.Success($"Spawned {quantity} {def.Name} on the ground.");
+                    return OpResult.Success($"Spawned {Names.Counted(quantity, def.Name)} on the ground.");
                 default:
                 {
                     Inventory inv = World.FindInventory(container);
@@ -151,7 +151,7 @@ namespace Afterfall.Services
                     foreach (ItemStack st in stacks)
                         if (inv.TryAddStack(st)) added += st.Quantity;
                     if (added == 0) return OpResult.Fail("full", $"{inv.Label} has no room for {def.Name}.");
-                    return OpResult.Success(added < quantity ? $"Spawned {added} of {quantity} {def.Name} into {inv.Label} (full)." : $"Spawned {quantity} {def.Name} into {inv.Label}.");
+                    return OpResult.Success(added < quantity ? $"Spawned {def.Name} ×{added} of {quantity} into {inv.Label} (full)." : $"Spawned {Names.Counted(quantity, def.Name)} into {inv.Label}.");
                 }
             }
         }

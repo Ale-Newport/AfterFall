@@ -256,7 +256,7 @@ namespace Afterfall.Domain.Construction
             if (remaining.Count > 0)
             {
                 var parts = new List<string>();
-                foreach (ItemAmount a in remaining) parts.Add($"{a.Quantity} {_content.Items.NameOf(a.ItemId)}");
+                foreach (ItemAmount a in remaining) parts.Add(Names.Counted(a.Quantity, _content.Items.NameOf(a.ItemId)));
                 return OpResult.Fail("missing_materials", "Needs " + string.Join(", ", parts) + ".");
             }
             int tool = def.NeedsTool ? PlacementRules.ToolSlot(def, workerInventory) : -1;
@@ -433,7 +433,7 @@ namespace Afterfall.Domain.Construction
             if (!from.TryConsume(cost))
             {
                 var parts = new List<string>();
-                foreach (ItemAmount m in from.Missing(cost)) parts.Add($"{m.Quantity} {_content.Items.NameOf(m.ItemId)}");
+                foreach (ItemAmount m in from.Missing(cost)) parts.Add(Names.Counted(m.Quantity, _content.Items.NameOf(m.ItemId)));
                 return OpResult.Fail("missing_materials", "Repair needs " + string.Join(", ", parts) + ".");
             }
             bool wasBroken = def.IsBroken(s.Health);

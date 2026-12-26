@@ -188,7 +188,7 @@ namespace Afterfall.Domain.Items
             if (inv.ReservedOutgoing(st.ItemId) > 0) return OpResult.Fail("reserved", "Someone is about to take it.");
             CookState to = burn ? CookState.Burnt : CookState.Cooked;
             inv.SetSlotRaw(slot, st.WithState((st.State ?? ItemState.Default).WithCook(to)));
-            return OpResult.Success(burn ? $"The {Lower(def.Name)} burnt." : $"Cooked {st.Quantity} {Lower(def.Name)}.");
+            return OpResult.Success(burn ? $"The {Lower(def.Name)} burnt." : $"Cooked {Names.Counted(st.Quantity, Lower(def.Name))}.");
         }
 
         private static string Lower(string s) => string.IsNullOrEmpty(s) ? s : char.ToLowerInvariant(s[0]) + s.Substring(1);

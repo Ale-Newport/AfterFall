@@ -183,7 +183,7 @@ namespace Afterfall.Services
             e.Short = missing;
             if (!r.IsHandRecipe && !_here.Stations.Contains(r.Station)) e.Standing = RecipeStanding.NoStation;
             else e.Standing = missing == 0 ? RecipeStanding.Ready : missing == 1 ? RecipeStanding.OneShort : RecipeStanding.Short;
-            if (e.Standing == RecipeStanding.OneShort) e.Lacks = tool != null ? ToolActions.Describe(tool) : lack + " " + _s.Content.Items.NameOf(item);
+            if (e.Standing == RecipeStanding.OneShort) e.Lacks = tool != null ? ToolActions.Describe(tool) : Names.Counted(lack, _s.Content.Items.NameOf(item));
         }
 
         private int Carried(Inventory bag, string item)

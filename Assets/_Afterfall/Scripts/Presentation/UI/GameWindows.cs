@@ -626,9 +626,9 @@ namespace Afterfall.Presentation.UI
                 IReadOnlyList<ItemStack> inside = BagRules.Contents(st);
                 float relief = d.Container.WeightReduction > 0f ? d.Container.WeightReduction * 100f : 0f;
                 lines.Add($"Holds {inside.Count}/{d.Container.Slots} stacks · {BagRules.ContentsWeight(items, st):0.#}/{d.Container.MaxWeight:0.#} kg" + (relief > 0f ? $" · contents feel {relief:0} % lighter" : ""));
-                if (inside.Count > 0) lines.Add("Inside: " + string.Join(", ", inside.Select(c => $"{c.Quantity} {items.NameOf(c.ItemId)}")));
+                if (inside.Count > 0) lines.Add("Inside: " + string.Join(", ", inside.Select(c => Names.Counted(c.Quantity, items.NameOf(c.ItemId)))));
             }
-            if (d.IsSalvageable) lines.Add("Breaks down into: " + string.Join(", ", d.Salvage.Select(x => $"{x.Quantity} {Gc.Session.Content.Items.NameOf(x.ItemId)}")));
+            if (d.IsSalvageable) lines.Add("Breaks down into: " + string.Join(", ", d.Salvage.Select(x => Names.Counted(x.Quantity, Gc.Session.Content.Items.NameOf(x.ItemId)))));
             if (d.Firearm != null)
             {
                 ShotStats shot = FirearmRules.Stats(d, st, items);

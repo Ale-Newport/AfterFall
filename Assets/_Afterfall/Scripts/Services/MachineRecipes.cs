@@ -230,7 +230,7 @@ namespace Afterfall.Services
             foreach (ItemAmount a in items)
             {
                 if (_words.Length > 0) _words.Append(", ");
-                _words.Append(a.Quantity).Append(' ').Append(_s.Content.Items.NameOf(a.ItemId));
+                _words.Append(Names.Counted(a.Quantity, _s.Content.Items.NameOf(a.ItemId)));
             }
             return _words.ToString();
         }

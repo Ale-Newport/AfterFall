@@ -192,13 +192,13 @@ namespace Afterfall.Domain.Colony
             {
                 int have = pack?.Available(item) ?? 0;
                 if (have < count)
-                    return OpResult.Fail("wants", $"{name}: \"{story}\" (You have {have} of {count} {_content.Items.NameOf(item)}.)");
+                    return OpResult.Fail("wants", $"{name}: \"{story}\" (They ask for {Names.Counted(count, Names.Common(_content.Items.NameOf(item)))}; you have {(have == 0 ? "none" : have.ToString())}.)");
             }
             bed = FreeBed();
             if (bed == null)
                 return OpResult.Fail("no_bed", story.Length > 0 ? $"{name}: \"{story}\" Build a bedroll for them first." : $"{name}: \"I'll come if you have a bed for me.\" Build a bedroll first.");
             if (needs && (pack == null || !pack.TryRemove(item, count)))
-                return OpResult.Fail("wants", $"{name} needs {count} {_content.Items.NameOf(item)}.");
+                return OpResult.Fail("wants", $"{name} needs {Names.Counted(count, Names.Common(_content.Items.NameOf(item)))}.");
             return OpResult.Success();
         }
 

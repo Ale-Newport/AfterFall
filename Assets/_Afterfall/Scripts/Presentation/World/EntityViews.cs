@@ -588,7 +588,7 @@ namespace Afterfall.Presentation
                 foreach (ItemAmount a in remaining)
                 {
                     int have = gc.Session.Player.Inventory.Available(a.ItemId);
-                    parts.Add($"{a.Quantity} {gc.Session.Content.Items.NameOf(a.ItemId)}{(have > 0 ? $" (have {have})" : "")}");
+                    parts.Add($"{Names.Counted(a.Quantity, gc.Session.Content.Items.NameOf(a.ItemId))}{(have > 0 ? $" (have {have})" : "")}");
                 }
                 return $"[Hold E] Deliver & build {Def.Name} — needs {string.Join(", ", parts)}{cancel}";
             }
@@ -782,7 +782,7 @@ namespace Afterfall.Presentation
         {
             List<ItemAmount> cost = gc.Session.RepairCostOf(s);
             var parts = new List<string>();
-            foreach (ItemAmount a in cost) parts.Add($"{a.Quantity} {gc.Session.Content.Items.NameOf(a.ItemId)}");
+            foreach (ItemAmount a in cost) parts.Add(Names.Counted(a.Quantity, gc.Session.Content.Items.NameOf(a.ItemId)));
             return (parts.Count == 0 ? "free" : string.Join(", ", parts)) + (gc.Session.HasTool(ToolType.Hammer) ? "" : " + hammer");
         }
 

@@ -179,7 +179,7 @@ namespace Afterfall.Presentation.UI
                     if (!_content.Items.TryGet(a.ItemId, out ItemDefinition item)) continue;
                     var row = _outcome.Put(UiKit.Div("row"));
                     row.Add(UiKit.ItemIcon(item, "icon-28"));
-                    row.Add(UiKit.Text(a.Quantity > 1 ? $"{item.Name} ×{a.Quantity}" : item.Name, "outcome-item"));
+                    row.Add(UiKit.Text(Names.Counted(a.Quantity, item.Name), "outcome-item"));
                 }
             }
             Dictionary<string, float> all = CharacterRules.Combine(traits);

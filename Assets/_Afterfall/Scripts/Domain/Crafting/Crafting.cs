@@ -47,7 +47,7 @@ namespace Afterfall.Domain.Crafting
             if (check.Missing.Count > 0 && check.Reason.Length == 0)
             {
                 var parts = new List<string>();
-                foreach (ItemAmount m in check.Missing) parts.Add($"{m.Quantity} {source.Catalog.NameOf(m.ItemId)}");
+                foreach (ItemAmount m in check.Missing) parts.Add(Names.Counted(m.Quantity, source.Catalog.NameOf(m.ItemId)));
                 check.Reason = "Missing " + string.Join(", ", parts);
             }
             if (recipe.NeedsTools)

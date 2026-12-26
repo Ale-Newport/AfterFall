@@ -232,7 +232,7 @@ namespace Afterfall.Presentation.UI
                     continue;
                 }
                 var cost = new List<string>();
-                foreach (ItemAmount a in VehicleRules.RepairCost(kv.Key)) cost.Add($"{a.Quantity} {items.NameOf(a.ItemId)}");
+                foreach (ItemAmount a in VehicleRules.RepairCost(kv.Key)) cost.Add(Names.Counted(a.Quantity, items.NameOf(a.ItemId)));
                 kv.Value.text = $"Repair the {part.ToLowerInvariant()} ({string.Join(", ", cost)}{(kv.Key == VehicleComponent.Battery ? "" : " + hammer")})";
             }
             string problem = "";

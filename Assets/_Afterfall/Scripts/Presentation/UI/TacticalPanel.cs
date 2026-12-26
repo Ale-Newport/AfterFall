@@ -5,6 +5,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Industry;
+using Afterfall.Domain.Items;
 using Afterfall.Domain.Power;
 using Afterfall.Domain.World;
 using Afterfall.Services;
@@ -194,7 +195,7 @@ namespace Afterfall.Presentation.UI
             if (!s.IsComplete)
             {
                 var remaining = _gc.Session.Construction.RemainingCost(s);
-                detail.Add(remaining.Count == 0 ? "All materials delivered — someone must do the construction work." : "Still needs: " + string.Join(", ", remaining.Select(a => $"{a.Quantity} {_gc.Session.Content.Items.NameOf(a.ItemId)}")));
+                detail.Add(remaining.Count == 0 ? "All materials delivered — someone must do the construction work." : "Still needs: " + string.Join(", ", remaining.Select(a => Names.Counted(a.Quantity, _gc.Session.Content.Items.NameOf(a.ItemId)))));
                 detail.Add(_gc.Input.Hint("Orders are carried out by people: walk there and [Hold E] to build."));
             }
             if (s.Machine != null) detail.Add($"Cycles completed: {s.Machine.CompletedCycles}");
@@ -266,7 +267,7 @@ namespace Afterfall.Presentation.UI
                 foreach (RecipeDefinition r in order.Select(e => e.Recipe).OrderBy(x => x.Id == s.Machine.RecipeId ? 0 : 1))
                 {
                     bool unlocked = _gc.Session.World.Tech.IsUnlocked(r.RequiredTech);
-                    string label = $"{r.Name}  ({string.Join(" + ", r.Inputs.Select(a => $"{a.Quantity} {_gc.Session.Content.Items.NameOf(a.ItemId)}"))} → {string.Join(", ", r.Outputs.Select(a => $"{a.Quantity} {_gc.Session.Content.Items.NameOf(a.ItemId)}"))})";
+                    string label = $"{r.Name}  ({string.Join(" + ", r.Inputs.Select(a => Names.Counted(a.Quantity, _gc.Session.Content.Items.NameOf(a.ItemId))))} → {string.Join(", ", r.Outputs.Select(a => Names.Counted(a.Quantity, _gc.Session.Content.Items.NameOf(a.ItemId))))})";
                     Button b = UiKit.Btn(unlocked ? label : "Locked: " + r.Name, () => { Toast(_gc.Session.SetMachineRecipe(id, r.Id)); _builtFor = EntityId.None; }, "btn--small", "btn--list");
                     if (s.Machine.RecipeId == r.Id) b.AddToClassList("btn--selected");
                     if (!unlocked) b.AddToClassList("btn--disabled");

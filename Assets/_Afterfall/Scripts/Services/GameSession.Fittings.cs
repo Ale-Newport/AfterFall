@@ -142,7 +142,7 @@ namespace Afterfall.Services
                             Player.Worn.SetSlotRaw(i, piece.WithState(piece.State.WithWet(0f)));
                             dried++;
                         }
-                    return dried == 0 ? OpResult.Fail("dry", "Your clothes are dry.") : OpResult.Success($"Dried {dried} worn pieces.");
+                    return dried == 0 ? OpResult.Fail("dry", "Your clothes are dry.") : OpResult.Success($"Dried {Counted.Of(dried, "worn piece")}.");
                 case FittingAction.Dishes:
                     if (!HasPower(position)) return NoMains(position);
                     for (int i = 0; i < Player.Inventory.SlotCount; i++)

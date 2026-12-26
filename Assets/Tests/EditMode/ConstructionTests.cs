@@ -66,7 +66,7 @@ namespace Afterfall.Tests
             Assert.AreEqual(StructureState.Blueprint, s.State);
             OpResult r = _svc.Work(s, 10, _w.Player.Inventory);
             Assert.IsFalse(r.Ok);
-            StringAssert.Contains("6 Log", r.Message);
+            StringAssert.Contains("Log ×6", r.Message);
         }
 
         [Test]

@@ -411,7 +411,7 @@ namespace Afterfall.Domain.Animals
             wool = new ItemAmount(kind.WoolItem, n);
             string tool = Names.Common(def.Name);
             string flat = electric && LightRules.Spent(shears.Inventory.GetSlot(shears.Slot)) >= 0.999f ? $" The {tool} are flat now." : "";
-            return OpResult.Success($"You shear {a.Name} with the {tool}: {n} {shears.Inventory.Catalog.NameOf(kind.WoolItem).ToLowerInvariant()}." +
+            return OpResult.Success($"You shear {a.Name} with the {tool}: {Names.Counted(n, Names.Common(shears.Inventory.Catalog.NameOf(kind.WoolItem)))}." +
                                     (broke ? $" The {tool} break." : flat));
         }
 

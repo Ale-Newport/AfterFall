@@ -207,13 +207,13 @@ namespace Afterfall.Presentation
             s.Events.Publish(new Notification("Your hatchet is nearly worn out.", Severity.Warning));
             yield return Seconds(0.4f);
             Hurt(WoundKind.Bite, "A bite on the right forearm. Bleeding.");
-            s.Events.Publish(new Notification("Picked up 2 cloth.", Severity.Info));
+            s.Events.Publish(new Notification("Picked up 2 items.", Severity.Info));
             yield return Seconds(0.4f);
             Hurt(WoundKind.Bite, "A bite on the right forearm. Bleeding.");
             Hurt(WoundKind.Scratch, "A scratch on the right forearm.");
             s.Events.Publish(new Notification("Your bag is too heavy to run with.", Severity.Warning));
             s.Events.Publish(new Notification("Fighting has reached level 2.", Severity.Success));
-            s.Events.Publish(new Notification("Picked up 1 nails.", Severity.Info));
+            s.Events.Publish(new Notification("Picked up 1 item.", Severity.Info));
             yield return Seconds(0.5f);
             Check(gc.Ui.Feed.Shown.Count <= MessageFeed.MostShown, $"{gc.Ui.Feed.Shown.Count} messages on the screen, the first: \"{gc.Ui.Feed.Shown[0].Shown}\"");
             yield return Capture("screens_messages");

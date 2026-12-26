@@ -265,7 +265,7 @@ namespace Afterfall.Presentation.UI
                 _recipeShown = _recipe;
                 UiKit.SetIcon(_recipeIcon, OutputOf(r, items));
                 _recipeName.text = r.Name;
-                string outs = string.Join(", ", r.Outputs.Select(a => $"{a.Quantity} × {Name(a.ItemId)}"));
+                string outs = string.Join(", ", r.Outputs.Select(a => Names.Counted(a.Quantity, Name(a.ItemId))));
                 _recipeMeta.text = $"Makes {outs} · {r.Duration:0.#} s · {(r.IsHandRecipe ? "by hand" : "at a " + CraftingRules.StationName(r.Station))}";
                 _ingredients.Clear();
                 _ingredientChips.Clear();

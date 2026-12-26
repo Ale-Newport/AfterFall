@@ -523,7 +523,7 @@ namespace Afterfall.Domain.Vehicles
             if (from == null || !from.TryConsume(cost))
             {
                 var parts = new System.Collections.Generic.List<string>();
-                foreach (ItemAmount m in from?.Missing(cost) ?? new System.Collections.Generic.List<ItemAmount>(cost)) parts.Add($"{m.Quantity} {from?.Catalog.NameOf(m.ItemId) ?? m.ItemId}");
+                foreach (ItemAmount m in from?.Missing(cost) ?? new System.Collections.Generic.List<ItemAmount>(cost)) parts.Add(Names.Counted(m.Quantity, from?.Catalog.NameOf(m.ItemId) ?? m.ItemId));
                 return OpResult.Fail("materials", "Repair needs " + string.Join(", ", parts) + ".");
             }
             switch (c)

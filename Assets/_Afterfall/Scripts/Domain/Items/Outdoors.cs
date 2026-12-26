@@ -330,5 +330,11 @@ namespace Afterfall.Domain.Items
             string n = Common(name);
             return (n.Length > 0 && "aeiou".IndexOf(n[0]) >= 0 ? "an " : "a ") + n;
         }
+
+        /// <summary>
+        /// So many of an item: "Rope", "Log ×2", "Wooden Planks ×8". Names keep the form of the catalogue, where some stand for
+        /// one (Log) and some for many (Nails), so the number follows and no plural has to be made.
+        /// </summary>
+        public static string Counted(int n, string name) => n == 1 ? name : $"{name} ×{n}";
     }
 }
