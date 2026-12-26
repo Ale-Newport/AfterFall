@@ -37,6 +37,26 @@ namespace Afterfall.Domain.World
             public Signal[] Heads { get; internal set; }
             public Vec3 A { get; internal set; }
             public Vec3 B { get; internal set; }
+
+            /// <summary>How far to the right of where people wait, as they face the crossing, their own light stands.</summary>
+            public const float WalkPostAside = 1.47f;
+            private Vec3[] _posts;
+
+            /// <summary>Every post of the crossing, on the plan: the traffic lights, then the lights for people on foot at A and at B.</summary>
+            public Vec3[] Posts
+            {
+                get
+                {
+                    if (_posts != null) return _posts;
+                    var posts = new Vec3[Heads.Length + 2];
+                    for (int i = 0; i < Heads.Length; i++) posts[i] = Heads[i].Pole;
+                    Vec3 over = (B - A).Normalized, right = new Vec3(over.Z, 0, -over.X) * WalkPostAside;
+                    posts[Heads.Length] = A + right;
+                    posts[Heads.Length + 1] = B - right;
+                    return _posts = posts;
+                }
+            }
+
             public int Offset { get; internal set; }
             public string Key { get; internal set; }
             public float Progress { get; private set; }
