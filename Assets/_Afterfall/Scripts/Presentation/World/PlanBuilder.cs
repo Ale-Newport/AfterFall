@@ -392,6 +392,7 @@ namespace Afterfall.Presentation
                     if (w == null || w.Floor < lowest || w.Floor > highest) continue;
                     CityMesher.FarWindow window = CityMesher.FarWindow.Of(w, front);
                     CityMesher.PaintWindow(m, window.In(Matrix4x4.identity), window, kv.Value);
+                    if (window.Emptied(kv.Value)) Shopfront.KnockedOut(kit[DisplayGlass], front, Frontage.Style(p), p.Width, p.Depth, w.X, w.Width, window.Bottom, window.Top);
                 }
                 m.Matrix = Matrix4x4.identity;
             }

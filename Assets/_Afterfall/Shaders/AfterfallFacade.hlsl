@@ -213,6 +213,16 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
         half3 lampColour = trade == 1u || trade == 2u ? half3(1.0h, 0.55h, 0.24h) : trade == 3u ? half3(1.0h, 0.78h, 0.52h) : half3(1.0h, 0.86h, 0.66h);
         half3 lamp = lampColour * (_AfterfallCity.x * (half)i.map.z * on * 1.9h);
         half3 inside = AfterfallShop(m, slope, trade, px, day, lamp);
+        if (code & 1u)
+        {
+            // The glass is gone (Shopfront.KnockedOut): a dim hole that mirrors nothing.
+            s.albedo = half3(0.012h, 0.012h, 0.013h);
+            s.metallic = 0.0h;
+            s.smoothness = 0.1h;
+            s.occlusion = 1.0h;
+            s.emission = inside * 0.38h;
+            return;
+        }
         half view = (half)saturate(into / max(length(V), 1e-3));
         half fresnel = 0.07h + 0.93h * pow(1.0h - view, 5.0h);
         // Old posters and dust on some panes.

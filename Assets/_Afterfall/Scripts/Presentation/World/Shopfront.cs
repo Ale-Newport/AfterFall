@@ -117,6 +117,13 @@ namespace Afterfall.Presentation
                 }
         }
 
+        /// <summary>A window whose glass is gone, over the panes that show it whole: what stands in the shop, dim and without a reflection.</summary>
+        internal static void KnockedOut(MeshBuilder glass, StreetFront front, int style, float width, float depth, float x, float across, float low, float high)
+        {
+            glass.Color = new Color(1f, 1f, 1f, GlassCode(front, Hours(front, style)) + 1f / 255f);
+            Facades.Piece(glass, style, false, width, depth, 0, x - across * 0.5f, x + across * 0.5f, low, high, Lift + 0.006f);
+        }
+
         private static void SideLights(MeshBuilder glass, int style, float width, float depth, float bay)
         {
             Pane(glass, style, width, depth, bay - 1.55f, bay - 0.835f, Sill, Head);
