@@ -62,7 +62,7 @@ Most infected are walkers and runners. From the third day (`InfectedKinds.FirstD
 
 - `InfectedKinds.Share` gives the odds by place, station and day; never more than 8 % together (30 % at a station), and at most two screamers, four bloated and six of any other alive at once. Groups on the march have no crawlers.
 - A walker shot in the legs that is left with half its health or less crawls from then on.
-- `GasCloud` (saved): 2.6 m wide, hangs 8 s, 2.5 health and 4 sickness a second (sickness up to 40). It harms the survivor and makes settlers ill; the burst is heard 14 m away.
+- `GasCloud` (saved): 2.6 m wide, hangs 8 s, 2.5 health and 4 sickness a second (sickness up to 40). It harms the survivor and makes settlers ill; the burst is heard 14 m away. Until it bursts it goes with its body (`GasCloud.Body`), which a car may have thrown.
 - What the armoured wore is on their bodies (below): vests, helmets, a firefighter's jacket.
 - `HumanoidRig.Kinds.cs` gives them their looks (girth, skin, uniforms, `MeshFactory.InfectedKit`) and their ways of moving; `AudioDirector.Kinds.cs` their voices, each with a caption.
 

@@ -317,6 +317,32 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void ABloatedBodyThrownByACar_BurstsWhereItLies()
+        {
+            GameSession s = Midday(9313);
+            ZombieState z = CorpseTests.Facing(s, 1.4f, InfectedKinds.Bloated);
+            Vec3 struck = z.Position;
+            Assert.IsTrue(s.Zombies.Damage(z.Id, 1000f, s.Player.Position, Blow(HitKind.Blunt)));
+            TestSupport.Run(s, 0.4, 0.1);
+            // In the air, half way: a save made now goes on the same.
+            z.Position = struck + new Vec3(5f, 0f, 0f);
+            GameSession t = CorpseTests.Reload(s);
+            foreach (GameSession g in new[] { s, t })
+            {
+                var bursts = new List<BodyBurst>();
+                g.Events.Subscribe<BodyBurst>(bursts.Add);
+                ZombieState body = g.World.Zombies[z.Id];
+                body.Position = struck + new Vec3(10f, 0f, 0f);
+                TestSupport.Run(g, GasCloud.SwellSeconds, 0.1);
+                Assert.AreEqual(1, bursts.Count);
+                Assert.AreEqual(GasCloud.MiddleOf(body), bursts[0].Position);
+                Assert.IsTrue(g.GasAt(body.Position));
+                Assert.IsFalse(g.GasAt(struck), "Nothing hangs over the place where it was hit");
+            }
+            Assert.AreEqual(CorpseTests.Payload(s), CorpseTests.Payload(t));
+        }
+
+        [Test]
         public void OutOfTheCloud_OrThroughAFilter_TheGasDoesNothing()
         {
             GameSession s = Midday(9311);

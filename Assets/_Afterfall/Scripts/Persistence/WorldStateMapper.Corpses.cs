@@ -38,6 +38,8 @@ namespace Afterfall.Persistence
         public Vec3 Position { get; set; }
         public float BurstsIn { get; set; }
         public float Left { get; set; }
+        // Absent in saves from before the gas went with its body.
+        public long? Body { get; set; }
     }
 
     public sealed partial class WorldDto
@@ -84,7 +86,7 @@ namespace Afterfall.Persistence
             if (w.GasClouds.Count > 0)
             {
                 dto.Gas = new List<GasDto>(w.GasClouds.Count);
-                foreach (GasCloud g in w.GasClouds) dto.Gas.Add(new GasDto { Position = g.Position, BurstsIn = g.BurstsIn, Left = g.Left });
+                foreach (GasCloud g in w.GasClouds) dto.Gas.Add(new GasDto { Position = g.Position, BurstsIn = g.BurstsIn, Left = g.Left, Body = g.Body.IsValid ? g.Body.Value : (long?)null });
             }
             if (w.Graves.Count == 0) return;
             dto.Graves = new List<GraveDto>(w.Graves.Count);
@@ -104,7 +106,7 @@ namespace Afterfall.Persistence
             foreach (GraveDto g in dto.Graves ?? new List<GraveDto>())
                 if (g != null) w.Graves.Add(new GraveState { Position = g.Position, Yaw = g.Yaw, Kind = g.Kind, MadeAt = g.MadeAt });
             foreach (GasDto g in dto.Gas ?? new List<GasDto>())
-                if (g != null) w.GasClouds.Add(new GasCloud { Position = g.Position, BurstsIn = g.BurstsIn, Left = g.Left });
+                if (g != null) w.GasClouds.Add(new GasCloud { Position = g.Position, BurstsIn = g.BurstsIn, Left = g.Left, Body = new EntityId(g.Body ?? 0) });
             foreach (string kind in dto.KindsMet ?? new List<string>())
                 if (!string.IsNullOrEmpty(kind)) w.KindsMet.Add(kind);
         }

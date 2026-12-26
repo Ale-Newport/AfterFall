@@ -72,6 +72,7 @@ namespace Afterfall.Domain.AI
             if (!_world.Settings.UncommonInfected || impact.Kind != HitKind.Shot || impact.Zone != HitZone.Legs || a.Id != "wanderer" || z.Health > a.MaxHealth * CrippledBelow
                 || !_content.Archetypes.TryGetValue(InfectedKinds.Crawler, out ZombieArchetype crawler)) return false;
             DropBlow(z);
+            z.LeaveWindow();
             z.Stagger = 0f;
             if (z.Down <= 0f)
             {
@@ -162,10 +163,9 @@ namespace Afterfall.Domain.AI
         private void Swell(ZombieState z, ZombieArchetype a)
         {
             if (!a.Bursts) return;
-            double yaw = z.Yaw * Math.PI / 180.0, way = z.FellForward ? 0.9 : -0.9;
-            var middle = new Vec3((float)(Math.Sin(yaw) * way), 0f, (float)(Math.Cos(yaw) * way));
-            _world.GasClouds.Add(new GasCloud { Position = z.Position + middle });
-            _bus?.Publish(new BodySwells(z.Id, z.Position + middle));
+            Vec3 middle = GasCloud.MiddleOf(z);
+            _world.GasClouds.Add(new GasCloud { Position = middle, Body = z.Id });
+            _bus?.Publish(new BodySwells(z.Id, middle));
         }
 
         /// <summary>The first time one of a kind stands in the open near the survivor, they see what it is and what helps.</summary>

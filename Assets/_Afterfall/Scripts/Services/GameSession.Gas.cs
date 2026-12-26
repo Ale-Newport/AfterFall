@@ -37,6 +37,7 @@ namespace Afterfall.Services
                 GasCloud g = World.GasClouds[i];
                 if (g.BurstsIn > 0f)
                 {
+                    if (World.Zombies.TryGetValue(g.Body, out ZombieState body)) g.Position = GasCloud.MiddleOf(body);
                     g.BurstsIn -= dt;
                     if (g.BurstsIn > 0f) continue;
                     g.BurstsIn = 0f;
