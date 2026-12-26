@@ -21,6 +21,24 @@ namespace Afterfall.Presentation.UI
         /// <summary>The panel of the vitals in the corner; what stands above it ends there.</summary>
         internal Rect Vitals => _vitals.worldBound;
 
+        /// <summary>Keeps the names of the strategic view off the readouts that are shown over it.</summary>
+        internal void KeepClear(SceneLabels names)
+        {
+            Keep(_vitals);
+            Keep(_clock);
+            Keep(_mode);
+            Keep(_warnings);
+            Keep(_caption);
+            Keep(_conditions);
+
+            void Keep(VisualElement e)
+            {
+                if (e.resolvedStyle.display == DisplayStyle.None) return;
+                Rect r = e.worldBound;
+                names.KeepFree(new PanelRect(r.x, r.y, r.width, r.height));
+            }
+        }
+
         /// <summary>How high the readouts of a corner that are shown now reach, from the foot of the screen.</summary>
         private float Reaches(VisualElement a, VisualElement b, VisualElement c)
         {

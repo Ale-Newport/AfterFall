@@ -131,7 +131,7 @@ namespace Afterfall.Presentation.UI
             var places = new List<string>();
             foreach (PoiInfo p in _gc.Session.World.Layout.Pois)
                 if (_gc.Session.World.Exploration.DiscoveredPois.Contains(p.Id)) places.Add($"{p.Name} ({p.Risk.ToLowerInvariant()} risk)");
-            _places.text = places.Count == 0 ? "Explore to discover locations." : string.Join(" · ", places);
+            _places.text = places.Count == 0 ? "Explore to discover locations." : string.Join("\n", places);
         }
 
         /// <summary>One row per gathering area: what it gathers (toggles), what the planner found, and Remove.</summary>
@@ -277,83 +277,98 @@ namespace Afterfall.Presentation.UI
 
         private void Toast(Afterfall.Core.OpResult r) => _gc.Toast(r.Message, r.Ok ? Severity.Success : Severity.Warning);
 
+        private readonly SceneLabels _names = new SceneLabels();
+        private readonly List<(string Text, string Look)> _asked = new List<(string, string)>();
+
         private void UpdateLabels()
         {
             Camera cam = _gc.CameraRig.Camera;
             IPanel panel = Root.panel;
             if (panel == null) return;
-            int used = 0;
-            Label Next(string text, string cls)
-            {
-                Label l;
-                if (used < _labelPool.Count) l = _labelPool[used];
-                else
-                {
-                    l = UiKit.Text("", "overlay-label");
-                    l.pickingMode = PickingMode.Ignore;
-                    _labels.Add(l);
-                    _labelPool.Add(l);
-                }
-                used++;
-                l.text = text;
-                foreach (string c in new[] { "overlay-label--bad", "overlay-label--good", "overlay-label--threat" }) l.RemoveFromClassList(c);
-                if (cls != null) l.AddToClassList(cls);
-                UiKit.Show(l, true);
-                return l;
-            }
-            void Place(Label l, Vector3 world)
-            {
-                Vector3 sp = cam.WorldToScreenPoint(world);
-                if (sp.z < 0f)
-                {
-                    UiKit.Show(l, false);
-                    return;
-                }
-                Vector2 p = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(sp.x, Screen.height - sp.y));
-                // Half a name beside a panel says nothing, and over the vitals it hides them.
-                float wide = l.text.Length * 7.4f + 10f;
-                var at = new Rect(p.x, p.y, wide, 20f);
-                if (at.Overlaps(_overview.worldBound) || at.Overlaps(_orders.worldBound) || at.Overlaps(_ui.Vitals))
-                {
-                    UiKit.Show(l, false);
-                    return;
-                }
-                l.style.left = p.x;
-                l.style.top = p.y;
-            }
+            WorldState world = _gc.Session.World;
+            Vector2 size = panel.visualTree.layout.size;
+            _names.Clear(size.x, size.y);
+            _asked.Clear();
+            KeepFree(_overview);
+            KeepFree(_orders);
+            _ui.Hud?.KeepClear(_names);
+            foreach (VisualElement message in _ui.Toasts.Children()) KeepFree(message);
 
-            Place(Next("You", "overlay-label--good"), _gc.Player.transform.position + Vector3.up * 2.5f);
-            foreach (Structure s in _gc.Session.World.Structures.Values)
+            Ask(0, "You", "overlay-label--good", _gc.Player.transform.position + Vector3.up * 2.5f, SceneLabels.Rank.Chosen);
+            EntityId selected = _gc.Tactical.Selected;
+            foreach (Structure s in world.Structures.Values)
             {
-                if (!s.PlayerBuilt || used > 60) continue;
+                bool chosen = s.Id == selected;
+                if (!chosen && (!s.PlayerBuilt || _asked.Count > 60)) continue;
                 BuildingDefinition d = _gc.Session.Content.Building(s.DefId);
-                bool important = s.Machine != null || s.Generator != null || !s.IsComplete;
-                if (!important) continue;
-                string text = !s.IsComplete ? $"{d.Name} (blueprint)" : s.Machine != null ? $"{d.Name}: {UiKit.Describe(s.Machine.Status)}" : $"{d.Name}: {(s.Generator != null && s.Generator.Running ? UiKit.Watts(s.Generator.OutputWatts) : "off")}";
+                if (d == null || !(chosen || s.Machine != null || s.Generator != null || !s.IsComplete)) continue;
+                string text = !s.IsComplete ? $"{d.Name} (blueprint)" : s.Machine != null ? $"{d.Name}: {UiKit.Describe(s.Machine.Status)}"
+                    : s.Generator != null ? $"{d.Name}: {(s.Generator.Running ? UiKit.Watts(s.Generator.OutputWatts) : "off")}" : d.Name;
                 bool bad = TacticalController.IsBlocked(s) || (s.Generator != null && !s.Generator.Running);
-                Place(Next(text, bad ? "overlay-label--bad" : null), s.Position.ToUnity() + Vector3.up * (d.SizeY + 1f));
+                Ask(s.Id.Value, text, bad ? "overlay-label--bad" : null, s.Position.ToUnity() + Vector3.up * (d.SizeY + 1f), chosen ? SceneLabels.Rank.Chosen : bad ? SceneLabels.Rank.Stopped : SceneLabels.Rank.Machine);
             }
-            foreach (PoiInfo p in _gc.Session.World.Layout.Pois)
-                if (_gc.Session.World.Exploration.DiscoveredPois.Contains(p.Id)) Place(Next(p.Name, null), p.Center.ToUnity() + Vector3.up * 12f);
-            foreach (Afterfall.Domain.Colony.WorkZone z in _gc.Session.World.WorkZones.Values)
+            IReadOnlyList<PoiInfo> pois = world.Layout.Pois;
+            for (int i = 0; i < pois.Count; i++)
+                if (world.Exploration.DiscoveredPois.Contains(pois[i].Id)) Ask(-1 - i, pois[i].Name, null, pois[i].Center.ToUnity() + Vector3.up * 12f, SceneLabels.Rank.Place);
+            foreach (Afterfall.Domain.Colony.WorkZone z in world.WorkZones.Values)
             {
                 Vector3 c = z.Center.ToUnity();
                 c.y = _gc.GroundHeight(c) + 3f;
-                Place(Next($"Gathering: {Afterfall.Domain.Colony.GatherRules.Describe(z.Gather)}", "overlay-label--good"), c);
+                Ask(z.Id.Value, $"Gathering: {Afterfall.Domain.Colony.GatherRules.Describe(z.Gather)}", "overlay-label--good", c, SceneLabels.Rank.Area);
             }
             foreach (KeyValuePair<EntityId, ColonistView> kv in _gc.Sync.Colonists)
             {
-                if (kv.Value == null || !_gc.Session.World.Colonists.TryGetValue(kv.Key, out Afterfall.Domain.Colony.ColonistState c) || !c.Recruited) continue;
+                if (kv.Value == null || !world.Colonists.TryGetValue(kv.Key, out Afterfall.Domain.Colony.ColonistState c) || !c.Recruited) continue;
                 bool trouble = c.Activity == Afterfall.Domain.Colony.ColonistActivity.Down || c.Status.StartsWith("Fleeing");
-                Place(Next($"{c.Name}: {c.Activity}", trouble ? "overlay-label--bad" : "overlay-label--good"), kv.Value.transform.position + Vector3.up * 2.4f);
+                Ask(kv.Key.Value, $"{c.Name}: {c.Activity}", trouble ? "overlay-label--bad" : "overlay-label--good", kv.Value.transform.position + Vector3.up * 2.4f, trouble ? SceneLabels.Rank.Trouble : SceneLabels.Rank.Person);
             }
+            int seen = 0;
             foreach (KeyValuePair<EntityId, float> kv in _gc.Tactical.SeenZombies)
             {
                 ZombieView v = _gc.Sync.ZombieViewOf(kv.Key);
-                if (v == null || used > 90) continue;
-                Place(Next("!", "overlay-label--threat"), v.transform.position + Vector3.up * 2.4f);
+                if (v == null || ++seen > 30) continue;
+                Ask(kv.Key.Value, "!", "overlay-label--threat", v.transform.position + Vector3.up * 2.4f, SceneLabels.Rank.Threat);
             }
+
+            _names.Place();
+            int used = 0;
+            for (int i = 0; i < _asked.Count; i++)
+                if (_names.Find(i, out float left, out float top)) Write(used++, _asked[i].Text, _asked[i].Look, left, top);
             for (int i = used; i < _labelPool.Count; i++) UiKit.Show(_labelPool[i], false);
+
+            void KeepFree(VisualElement e)
+            {
+                if (e.resolvedStyle.display == DisplayStyle.None) return;
+                Rect r = e.worldBound;
+                _names.KeepFree(new PanelRect(r.x, r.y, r.width, r.height));
+            }
+
+            void Ask(long key, string text, string look, Vector3 at, SceneLabels.Rank rank)
+            {
+                Vector3 sp = cam.WorldToScreenPoint(at);
+                if (sp.z < 0f) return;
+                Vector2 p = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(sp.x, Screen.height - sp.y));
+                _names.Add(key, text, p.x, p.y, rank);
+                _asked.Add((text, look));
+            }
         }
+
+        private void Write(int at, string text, string look, float left, float top)
+        {
+            if (at == _labelPool.Count)
+            {
+                Label fresh = _labels.Put(UiKit.Text("", "overlay-label"));
+                fresh.pickingMode = PickingMode.Ignore;
+                _labelPool.Add(fresh);
+            }
+            Label l = _labelPool[at];
+            if (l.text != text) l.text = text;
+            foreach (string c in LabelLooks) UiKit.SetClass(l, c, c == look);
+            l.style.left = left;
+            l.style.top = top;
+            UiKit.Show(l, true);
+        }
+
+        private static readonly string[] LabelLooks = { "overlay-label--bad", "overlay-label--good", "overlay-label--threat" };
     }
 }

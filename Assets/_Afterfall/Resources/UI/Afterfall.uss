@@ -507,8 +507,9 @@
 .tactical-left .row > .subtitle { flex-shrink: 1; min-width: 0; }
 .tactical-left .subtitle, .tactical-right .subtitle, .help-keys .subtitle { white-space: normal; }
 .tactical-left > .unity-scroll-view, .tactical-right > .unity-scroll-view { flex-shrink: 1; min-height: 0; }
+/* As high as SceneLabels reckons with, and never wider than it reckons */
 .overlay-label {
-    position: absolute; font-size: 13px; padding: 1px 5px; border-radius: 3px;
+    position: absolute; height: 20px; margin: 0; font-size: 13px; padding: 1px 5px; border-radius: 3px; white-space: nowrap; -unity-text-align: middle-center;
     background-color: rgba(0, 0, 0, 0.6); color: rgb(240, 236, 220);
 }
 .overlay-label--bad { background-color: rgba(120, 30, 24, 0.85); }
