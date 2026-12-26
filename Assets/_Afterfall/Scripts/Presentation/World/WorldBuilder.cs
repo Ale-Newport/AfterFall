@@ -581,7 +581,8 @@ namespace Afterfall.Presentation
             float n3 = Noise.Fbm(seed + 503, x * 0.28f, z * 0.28f, 2);
             float n4 = Noise.Value(seed + 504, x * 1.3f, z * 1.3f);
             // Shores follow the nearest river or lake; the valley lake uses the water line.
-            layout.WaterNear(x, z, 8f, out float water);
+            // The far side of the hill that holds a pond back lies below its water, but not at it.
+            if (layout.WaterNear(x, z, 8f, out float water) && h < water - 0.3f && !layout.WaterNear(x, z, 2f + n3, out _)) water = layout.WaterLevel;
             bool region = layout.Version >= 2;
             int si = stamps.Index(sx, sz);
 

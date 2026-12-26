@@ -106,8 +106,8 @@ namespace Afterfall.Presentation
             float rockLine = region ? 125f : 52f;
             float high = Smooth(rockLine, rockLine + 10f, h + n2 * 8f) * Smooth(0.14f, 0.42f, n2 + n3 * 0.45f);
             if (region) high = Mathf.Max(high, Smooth(170f, 190f, h + n2 * 10f));
-            // Where trees have found soil on a height the rock shows in places only.
-            rock = Mathf.Max(rock, high * (1f - forest * (0.94f - 0.5f * Smooth(0.15f, 0.45f, n2 + n3 * 0.3f))));
+            // Level ground keeps its soil; so does what the trees hold.
+            rock = Mathf.Max(rock, high * Smooth(9f, 19f, steep) * (1f - forest * 0.85f));
             if (steep > 15f)
             {
                 float worn = Smooth(16f, 28f, steep) * (1f - rock);
@@ -134,14 +134,16 @@ namespace Afterfall.Presentation
             float strip = 0.5f + 0.5f * Mathf.Sin(across * (Mathf.PI * 2f / 9f) + n3 * 0.7f);
             float furrow = cell < 0.6f ? 0.5f + 0.5f * Mathf.Sin(across * (Mathf.PI * 2f / 1.6f) + n4 * 0.5f) : 0.5f;
             float wheels = Smooth(1.3f, 0.5f, Mathf.Abs(Mathf.Repeat(across, 21f) - 10.5f)) * Smooth(9f, 13f, edge);
-            if (kind < 0.35f)
+            if (kind < 0.3f)
             {
-                Over(w, TerrainSurfaces.Dirt, field * (0.74f + strip * 0.12f + furrow * 0.12f));
-                Over(w, TerrainSurfaces.DryGrass, field * Smooth(0f, 0.6f, n1 + strip * 0.3f + n3 * 0.2f) * 0.35f);
+                // Stubble turned under in strips, straw left between them.
+                Over(w, TerrainSurfaces.DryGrass, field * 0.8f);
+                Over(w, TerrainSurfaces.Dirt, field * Mathf.Lerp(0.42f, 0.96f, Smooth(0.3f, 0.7f, cell < 0.6f ? furrow : strip)));
+                Over(w, TerrainSurfaces.DryGrass, field * Smooth(0.1f, 0.6f, n1 + strip * 0.3f + n3 * 0.2f) * 0.4f);
             }
-            else if (kind < 0.7f)
+            else if (kind < 0.66f)
             {
-                Over(w, TerrainSurfaces.DryGrass, field * (0.8f + strip * 0.16f));
+                Over(w, TerrainSurfaces.DryGrass, field * (0.6f + Smooth(0.25f, 0.75f, strip) * 0.35f));
                 Over(w, TerrainSurfaces.Meadow, field * Smooth(0.1f, 0.5f, n1 * 0.8f + n2 * 0.3f + n3 * 0.2f) * 0.45f);
                 Over(w, TerrainSurfaces.Dirt, field * wheels * 0.55f);
             }
@@ -192,10 +194,10 @@ namespace Afterfall.Presentation
             s.Disc(s.Dirt, x, z, 0.8f * k, 2.2f * k, 0.55f, seed + 13);
             float gx = layout.HeightAt(x + 2f, z) - layout.HeightAt(x - 2f, z), gz = layout.HeightAt(x, z + 2f) - layout.HeightAt(x, z - 2f);
             float grade = Mathf.Sqrt(gx * gx + gz * gz) * 0.25f, run = Mathf.Min(4.5f, grade * 12f);
-            s.Disc(s.Gravel, x, z, 0.5f * k, 1.7f * k, 0.5f, seed + 12);
             if (run < 1f) return;
+            s.Disc(s.Gravel, x, z, 0.5f * k, 1.7f * k, 0.45f, seed + 12);
             float step = run / (grade * 4f * 2f);
-            for (int i = 1; i <= 2; i++) s.Disc(s.Gravel, x - gx * step * i, z - gz * step * i, 0.4f * k, 1.9f * k, 0.6f - i * 0.12f, seed + 12);
+            for (int i = 1; i <= 2; i++) s.Disc(s.Gravel, x - gx * step * i, z - gz * step * i, 0.4f * k, 1.9f * k, 0.5f - i * 0.1f, seed + 12);
         }
     }
 }

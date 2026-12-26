@@ -294,7 +294,7 @@ namespace Afterfall.Presentation.Art
             var c = new Canvas(n);
             Col humus = Col.S(44, 35, 27), humusLight = Col.S(70, 56, 40), moss = Col.S(58, 72, 36), mossLight = Col.S(84, 98, 50);
             Col needleA = Col.S(112, 80, 52), needleB = Col.S(90, 72, 54), needleC = Col.S(136, 106, 72);
-            Col leafA = Col.S(138, 110, 70), leafB = Col.S(114, 74, 46), leafC = Col.S(88, 66, 46), leafD = Col.S(146, 124, 78);
+            Col leafA = Col.S(108, 84, 56), leafB = Col.S(94, 64, 42), leafC = Col.S(74, 57, 41), leafD = Col.S(120, 98, 64);
             Col twig = Col.S(66, 50, 36), twigLight = Col.S(104, 86, 64), cone = Col.S(92, 62, 38);
             float texel = 1f / n;
             c.Each((i, u, v) =>
@@ -325,9 +325,9 @@ namespace Afterfall.Presentation.Art
                     h = MathF.Max(h, 0.3f + layer * 0.04f) * cov + h * (1f - cov);
                 }
 
-                float leafCov = Blobs(u, v, 16, 4320, 0.45f, 0.16f, 0.3f, 0.4f, texel * 16f, out float lt, out float lx, out float ly);
-                // Pointed (almond) leaves rather than ellipses.
-                leafCov *= 1f - SmoothStep(0.85f, 1.05f, MathF.Abs(ly) / (1.02f - lx * lx));
+                float leafCov = Blobs(u, v, 25, 4320, 0.55f, 0.18f, 0.4f, 0.5f, texel * 25f, out float lt, out float lx, out float ly);
+                // Pointed, lying at any angle and half sunk in: rotted at the rim, never whole discs.
+                leafCov *= (1f - SmoothStep(0.6f, 0.85f, MathF.Abs(ly) / (1.02f - lx * lx) + Fbm(u, v, 40, 2, 4322) * 0.45f)) * (0.55f + 0.45f * lt);
                 if (leafCov > 0f)
                 {
                     Col lc = lt < 0.3f ? leafA : lt < 0.55f ? leafB : lt < 0.8f ? leafC : leafD;
@@ -367,7 +367,7 @@ namespace Afterfall.Presentation.Art
 
         // ---------------------------------------------------------------- dirt, gravel, shore
 
-        /// <summary>Compacted dirt: blotches, fine grain, embedded pebbles and stones, dried-mud cracks and damp hollows.</summary>
+        /// <summary>Trodden earth: blotches, crumbs and fine grain, embedded pebbles and stones, a few drying cracks and damp hollows.</summary>
         public static TerrainMaps TerrainDirt(int n)
         {
             var c = new Canvas(n);
@@ -385,15 +385,22 @@ namespace Afterfall.Presentation.Art
                 float smooth = 0.08f;
                 float crev = 1f;
 
-                float dryMask = SmoothStep(0.05f, 0.35f, Fbm(u, v, 2, 3, 4404));
+                // Crumbs and clods of all sizes.
+                VoronoiLocal(u, v, 46, 4406, 0.95f, out float k1, out float k2, out int clod, out _, out _);
+                float lump = SmoothStep(0.02f, 0.3f, k2 - k1) * SmoothStep(0.25f, 0.6f, Hash01(clod, 4407) + b2 * 0.5f), fine = Fbm(u, v, 60, 3, 4408);
+                col = col * (0.9f + lump * 0.17f + fine * 0.2f);
+                h += lump * 0.09f + fine * 0.07f;
+                crev -= (1f - lump) * 0.1f;
+
+                float dryMask = SmoothStep(0.22f, 0.5f, Fbm(u, v, 2, 3, 4404)) * 0.6f;
                 if (dryMask > 0f)
                 {
                     VoronoiLocal(u, v, 13, 4405, 0.85f, out float f1, out float f2, out _, out _, out _);
-                    float crack = (1f - SmoothStep(0.01f, 0.05f, f2 - f1)) * dryMask;
-                    col = Col.Mix(col, col * 0.55f, crack);
+                    float crack = (1f - SmoothStep(0.005f, 0.05f, f2 - f1 + fine * 0.05f)) * dryMask * SmoothStep(-0.2f, 0.25f, b2);
+                    col = Col.Mix(col, col * 0.7f, crack);
                     col = Col.Mix(col, Col.Mix(col, light, 0.5f), dryMask * (1f - crack) * 0.4f);
-                    h -= crack * 0.3f;
-                    crev -= crack * 0.35f;
+                    h -= crack * 0.16f;
+                    crev -= crack * 0.25f;
                 }
 
                 float damp = SmoothStep(0.15f, 0.5f, -b1 + b2 * 0.3f);
