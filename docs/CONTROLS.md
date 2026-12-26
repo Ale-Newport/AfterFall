@@ -55,7 +55,7 @@ Any gamepad works, together with the keyboard and mouse. The game follows the de
 
 ### When several things are near
 
-A key has one meaning at a time, and the prompt names it. The thing under the crosshair counts; when there is none, the nearest thing in front of you; a window only when nothing else is there.
+A key has one meaning at a time, and the prompt names it. The thing under the crosshair counts; when there is none, the nearest thing in front of you and about where you look. A window counts only under the crosshair. In a fight, with an infected after you within a few steps, while you strike or while you take aim, bodies wait, and so does a window that one of them is in; doors do not.
 
 | At | E | R | F | X |
 |---|---|---|---|---|

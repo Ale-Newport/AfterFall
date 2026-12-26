@@ -708,50 +708,39 @@ namespace Afterfall.Presentation
         private IInteractable FindTarget()
         {
             AimPoint = null;
+            LookForFight();
             Ray ray = CameraRig.AimRay(false);
             float camToPlayer = Vector3.Distance(ray.origin, Player.transform.position + Vector3.up * 1.4f);
             if (Physics.Raycast(ray, out RaycastHit hit, camToPlayer + VehicleService.HailRange, Layers.InteractMask, QueryTriggerInteraction.Collide))
             {
                 IInteractable it = hit.collider.GetComponentInParent<IInteractable>();
                 if (it != null && (hit.distance <= camToPlayer + 3.5f || it is TrafficDriver) &&
-                    Vector3.Distance(Player.transform.position, hit.point) <= (it is TrafficDriver ? VehicleService.HailRange : GameSession.InteractRange + 1.2f) && InSight(it, hit.point))
+                    Vector3.Distance(Player.transform.position, hit.point) <= (it is TrafficDriver ? VehicleService.HailRange : GameSession.InteractRange + 1.2f) && !Waits(it) && InSight(it, hit.point))
                 {
                     AimPoint = hit.point;
                     return it;
                 }
             }
-            // Fallback: nearest interactable in front of the player (helps at close range).
+            // Fallback: the nearest interactable before the player and about where they look (helps at close range).
             Vector3 center = Player.transform.position + Player.transform.forward * 1.2f + Vector3.up;
             int mask = Layers.Mask(Layers.Interactable, Layers.Resource, Layers.Structure, Layers.Prop);
             int count = Physics.OverlapSphereNonAlloc(center, 1.6f, _nearTargets, mask, QueryTriggerInteraction.Collide);
             Collider[] near = count == _nearTargets.Length ? Physics.OverlapSphere(center, 1.6f, mask, QueryTriggerInteraction.Collide) : _nearTargets;
             IInteractable best = null;
-            WindowPane window = null;
-            float bestD = float.MaxValue, windowD = float.MaxValue;
+            float bestD = float.MaxValue;
             for (int i = 0; i < (near == _nearTargets ? count : near.Length); i++)
             {
                 Collider c = near[i];
                 IInteractable it = c.GetComponentInParent<IInteractable>();
                 if (it == null) continue;
                 float d = Vector3.Distance(Player.transform.position, it.FocusPoint);
-                // A window behind something else is only meant when it is looked at.
-                if (it is WindowPane pane)
-                {
-                    if (d < windowD && InSight(it, c.ClosestPoint(Player.transform.position + Vector3.up * 1.2f)))
-                    {
-                        windowD = d;
-                        window = pane;
-                    }
-                    continue;
-                }
-                if (d >= bestD || !InSight(it, c.ClosestPoint(Player.transform.position + Vector3.up * 1.2f))) continue;
-                if (d < bestD)
-                {
-                    bestD = d;
-                    best = it;
-                }
+                if (d >= bestD) continue;
+                Vector3 point = c.ClosestPoint(Player.transform.position + Vector3.up * 1.2f);
+                if (!Meant(it, point) || Waits(it) || !InSight(it, point)) continue;
+                bestD = d;
+                best = it;
             }
-            return best ?? window;
+            return best;
         }
 
         /// <summary>Interactables within 3 m of the survivor, with their distance and whether they are in sight (tour diagnostics).</summary>
