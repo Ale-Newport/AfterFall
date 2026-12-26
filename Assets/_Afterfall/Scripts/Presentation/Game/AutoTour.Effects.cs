@@ -20,6 +20,7 @@ namespace Afterfall.Presentation
         {
             GameSession s = gc.Session;
             SteadyBody(gc);
+            RemoveZombies(gc);
             SkipTo(gc, 12.0);
 
             // ---- land nobody has seen
@@ -53,16 +54,34 @@ namespace Afterfall.Presentation
                 }
             }
 
-            // ---- how much one sees at night
             Settlement town = null;
+            SkipTo(gc, 9.0);
+            RemoveZombies(gc);
             yield return BuildSettlement(gc, t => town = t);
             if (town == null) yield break;
             RemoveZombies(gc);
+            Check(!s.Player.Vitals.IsDead, "The survivor lived to see the settlement built");
+
+            // ---- places in the wood by the settlement where the boughs hang down to the camera
+            SkipTo(gc, 12.0);
+            foreach ((Vector3 at, Vector3 look, string name) in new[]
+            {
+                (new Vector3(224f, 0f, 78.6f), new Vector3(227f, 0f, 86f), "pine"), (new Vector3(221f, 0f, 109f), new Vector3(227f, 0f, 133f), "birches"),
+                (new Vector3(246f, 0f, 86f), new Vector3(245f, 0f, 95f), "at_the_edge"),
+            })
+            {
+                StandAndLook(gc, Ground(gc, at), look);
+                yield return Seconds(1.5f);
+                yield return Capture($"effects_13_under_boughs_{name}");
+            }
+
+            // ---- how much one sees at night
             SkipTo(gc, 22.0);
             foreach ((WeatherKind sky, string name) in new[] { (WeatherKind.Clear, "clear"), (WeatherKind.Overcast, "overcast"), (WeatherKind.Storm, "storm") })
             {
                 s.Weather.Hold(sky);
                 gc.Wet.Settle();
+                RemoveZombies(gc);
                 StandAndLook(gc, town.Site + new Vector3(-9f, 0f, -7f), town.Site);
                 yield return Seconds(8f);
                 yield return SeenAtNight($"effects_20_settlement_{name}", 0.004f);
@@ -71,6 +90,7 @@ namespace Afterfall.Presentation
                 yield return Seconds(2f);
                 yield return SeenAtNight($"effects_21_by_the_trees_{name}", 0.002f);
             }
+            RemoveZombies(gc);
             s.Weather.Hold(WeatherKind.Clear);
             gc.Wet.Settle();
             StandAndLook(gc, town.Site + new Vector3(-9f, 0f, -7f), town.Site);
