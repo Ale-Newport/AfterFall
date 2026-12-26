@@ -239,10 +239,10 @@ namespace Afterfall.Tests
         }
 
         [Test]
-        public void YoungTreesBushesAndOldStumps_CannotBeWorked()
+        public void YoungTreesAndBushes_CannotBeWorked()
         {
             GameSession s = TestSupport.NewSession(7071);
-            foreach (Growth k in new[] { Growth.YoungSpruce, Growth.Hazel, Growth.Bramble, Growth.Stump })
+            foreach (Growth k in new[] { Growth.YoungSpruce, Growth.Hazel, Growth.Bramble })
             {
                 Plant p = PlantBeside(s, x => x.Kind == k);
                 Assert.IsNull(p.NodeId);
@@ -250,6 +250,58 @@ namespace Afterfall.Tests
             }
             foreach (Growth k in Enum.GetValues(typeof(Growth)))
                 if (Plant.NodeOf(k) != null) Assert.IsNotNull(TestSupport.Content.Node(Plant.NodeOf(k)), k.ToString());
+        }
+
+        [Test]
+        public void AnOldStump_CanBeChoppedOutOfTheWay()
+        {
+            GameSession s = TestSupport.NewSession(7071);
+            Plant p = PlantBeside(s, x => x.Kind == Growth.Stump);
+            Assert.AreEqual("tool_required", s.HarvestGrowth(p.X, p.Z, p.Slot, null, out _).Code);
+            Assert.IsTrue(s.Player.Inventory.TryAdd("stone_axe", 1));
+            for (int i = 0; i < s.Player.Inventory.SlotCount; i++)
+                if (s.Player.Inventory.GetSlot(i).ItemId == "stone_axe") s.Player.SelectedHotbar = i;
+            var got = new List<ItemAmount>();
+            ResourceNodeState node = null;
+            for (int i = 0; i < 6 && (node == null || !node.Depleted); i++)
+            {
+                s.Player.NextActionTime = 0;
+                s.Player.Vitals.Stamina = 100f;
+                Assert.IsTrue(s.HarvestGrowth(p.X, p.Z, p.Slot, got, out node).Ok);
+            }
+            Assert.IsTrue(node.Depleted);
+            Assert.AreEqual("stump_old", node.DefId);
+            Assert.AreEqual(0.0, TestSupport.Content.Node("stump_old").RespawnSeconds, "it does not come back under what is built there");
+            Assert.IsTrue(got.All(a => a.ItemId == "wood") && got.Sum(a => a.Quantity) >= 2);
+        }
+
+        [Test]
+        public void ATreeUnderABuilding_JoinsTheAreaWhenItIsTakenDown_InARunningGameAndInALoadedOne()
+        {
+            GameSession Area()
+            {
+                GameSession s = TestSupport.NewSession(7072);
+                Plant p = PlantBeside(s, x => x.Kind == Growth.Pine);
+                s.World.Exploration.Reveal(p.Position, 60f);
+                TestSupport.Build(s.World, "storage_crate", p.Position + new Vec3(2f, 0f, 0f));
+                Assert.IsTrue(s.AddWorkZone(p.Position, 20f, out WorkZone zone).Ok);
+                zone.Gather = GatherKinds.Wood;
+                TestSupport.Run(s, 6, 0.25);
+                return s;
+            }
+            List<string> Growths(WorldState w) => w.ResourceNodes.Values.Where(WoodlandRules.IsGrowth).OrderBy(n => n.Id.Value).Select(n => n.Id.Value + " " + n.SeedKey).ToList();
+            GameSession running = Area();
+            int covered = Growths(running.World).Count;
+            Assert.Greater(covered, 8, "the area was looked through");
+            var loaded = new GameSession(TestSupport.Content, WorldStateMapper.FromDto(WorldStateMapper.ToDto(running.World), TestSupport.Content, new List<string>()));
+            foreach (GameSession s in new[] { running, loaded })
+            {
+                Structure crate = s.World.Structures.Values.Single(x => x.PlayerBuilt && x.DefId == "storage_crate");
+                s.World.RemoveStructure(crate.Id);
+                TestSupport.Run(s, 6, 0.25);
+            }
+            Assert.Greater(Growths(running.World).Count, covered, "the pine under the crate has joined them");
+            CollectionAssert.AreEqual(Growths(running.World), Growths(loaded.World), "the same trees under the same ids");
         }
 
         [Test]

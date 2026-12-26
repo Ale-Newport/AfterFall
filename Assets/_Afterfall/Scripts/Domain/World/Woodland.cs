@@ -16,7 +16,7 @@ namespace Afterfall.Domain.World
 
         public Vec3 Position => new Vec3(X, Y, Z);
 
-        /// <summary>The resource node it is once somebody works on it; null for what cannot be worked (young trees, bushes, old stumps).</summary>
+        /// <summary>The resource node it is once somebody works on it; null for what cannot be worked (young trees, bushes).</summary>
         public string NodeId => NodeOf(Kind);
 
         public static string NodeOf(Growth kind)
@@ -30,6 +30,7 @@ namespace Afterfall.Domain.World
                 case Growth.DeadTree: return "tree_dead";
                 case Growth.Log: return "log_fallen";
                 case Growth.Boulder: return "boulder_mossy";
+                case Growth.Stump: return "stump_old";
                 default: return null;
             }
         }

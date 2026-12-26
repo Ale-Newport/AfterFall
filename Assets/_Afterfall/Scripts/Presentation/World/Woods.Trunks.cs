@@ -29,9 +29,11 @@ namespace Afterfall.Presentation
         }
 
         private readonly Dictionary<(Tile, int), Body> _bodies = new Dictionary<(Tile, int), Body>();
-        private readonly Stack<Body> _spare = new Stack<Body>(), _spareStumps = new Stack<Body>();
+        private readonly Stack<Body> _spare = new Stack<Body>();
         private readonly List<(Tile, int)> _gone = new List<(Tile, int)>();
         private readonly HashSet<EntityId> _built = new HashSet<EntityId>();
+        private readonly Dictionary<EntityId, List<(Tile Tile, int Index)>> _cleared = new Dictionary<EntityId, List<(Tile, int)>>();
+        private readonly List<EntityId> _torn = new List<EntityId>();
         private Transform _bodyRoot;
         private Vector3 _bodiesAt = Vector3.one * float.MaxValue;
         private float _bodyScan;
@@ -111,28 +113,25 @@ namespace Afterfall.Presentation
             Body b = _bodies[key];
             _bodies.Remove(key);
             b.Object.SetActive(false);
-            (b.View != null ? _spare : _spareStumps).Push(b);
+            _spare.Push(b);
         }
 
         private void Embody(Tile tile, int index, ref Stand s)
         {
             ResourceNodeDefinition def = _gc.Session.Content.Node(NodeOf(s.Model));
-            Stack<Body> spare = def != null ? _spare : _spareStumps;
+            if (def == null) return;
             Body b;
-            if (spare.Count > 0) b = spare.Pop();
+            if (_spare.Count > 0) b = _spare.Pop();
             else
             {
-                b = new Body { Object = new GameObject(def != null ? "Woodland tree" : "Old stump") { layer = Layers.Resource } };
+                b = new Body { Object = new GameObject("Woodland tree") { layer = Layers.Resource } };
                 b.Object.SetActive(false);
                 b.Object.transform.SetParent(_bodyRoot, false);
                 b.Trunk = b.Object.AddComponent<CapsuleCollider>();
                 b.Block = b.Object.AddComponent<BoxCollider>();
-                if (def != null)
-                {
-                    b.Hitbox = b.Object.AddComponent<BoxCollider>();
-                    b.Hitbox.isTrigger = true;
-                    b.View = b.Object.AddComponent<GrowthView>();
-                }
+                b.Hitbox = b.Object.AddComponent<BoxCollider>();
+                b.Hitbox.isTrigger = true;
+                b.View = b.Object.AddComponent<GrowthView>();
             }
             Transform t = b.Object.transform;
             float size = Mathf.Sqrt(s.Cos * s.Cos + s.Sin * s.Sin);
@@ -153,16 +152,13 @@ namespace Afterfall.Presentation
                 b.Block.center = centre;
                 b.Block.size = extent;
             }
-            if (def != null)
-            {
-                // Something to aim at that is a little wider than the trunk, as on every node.
-                b.Hitbox.center = tree ? new Vector3(0f, 2.5f, 0f) : centre;
-                b.Hitbox.size = tree ? new Vector3(1.2f, 4f, 1.2f) : extent + new Vector3(0.3f, 0.3f, 0.3f);
-                b.View.Def = def;
-                b.View.X = s.X;
-                b.View.Z = s.Z;
-                b.View.Slot = s.Plant;
-            }
+            // Something to aim at that is a little wider than the trunk, as on every node.
+            b.Hitbox.center = tree ? new Vector3(0f, 2.5f, 0f) : centre;
+            b.Hitbox.size = tree ? new Vector3(1.2f, 4f, 1.2f) : extent + new Vector3(0.3f, 0.3f, 0.3f);
+            b.View.Def = def;
+            b.View.X = s.X;
+            b.View.Z = s.Z;
+            b.View.Slot = s.Plant;
             b.Tile = tile;
             b.Index = index;
             b.Object.SetActive(true);
@@ -177,7 +173,7 @@ namespace Afterfall.Presentation
                 return kind == TreeKind.Spruce ? "tree_spruce" : kind == TreeKind.Pine ? "tree_pine" : kind == TreeKind.Birch ? "tree_birch" : kind == TreeKind.Oak ? "tree_oak" : "tree_dead";
             }
             var shrub = (ShrubKind)((model - WoodsKit.Trees) / TreeForge.ShrubVariants);
-            return shrub == ShrubKind.Log ? "log_fallen" : shrub == ShrubKind.Boulder ? "boulder_mossy" : null;
+            return shrub == ShrubKind.Log ? "log_fallen" : shrub == ShrubKind.Boulder ? "boulder_mossy" : shrub == ShrubKind.Stump ? "stump_old" : null;
         }
 
         /// <summary>What a model is to somebody walking into it: an upright trunk, or a block (centre and size, unscaled).</summary>
@@ -244,8 +240,7 @@ namespace Afterfall.Presentation
                 {
                     ref Stand s = ref tile.Grove.Stands[i];
                     if (s.Plant < 0 || s.Gone || !IsSolid(s.Model) || !Within(s, at, half, yaw, 0.35f)) continue;
-                    ResourceNodeDefinition def = _gc.Session.Content.Node(NodeOf(s.Model));
-                    return def != null ? def.Name : "Old Stump";
+                    return _gc.Session.Content.Node(NodeOf(s.Model))?.Name;
                 }
             }
             return null;
@@ -260,6 +255,7 @@ namespace Afterfall.Presentation
         /// <summary>Whatever a survivor builds clears the bushes under it, and a tree if it was put there without asking the ground.</summary>
         private void ClearUnder(WorldState w)
         {
+            Uncover(w);
             foreach (Structure s in w.Structures.Values)
             {
                 if (!s.PlayerBuilt || _built.Contains(s.Id)) continue;
@@ -284,9 +280,34 @@ namespace Afterfall.Presentation
                                 if (stand.Plant < 0 || stand.Gone || Mathf.Abs(stand.Y - at.y) > 4f || !Within(stand, at, half, s.Yaw, stand.Model < WoodsKit.Trees ? 0.3f : Mathf.Min(0.8f, stand.Reach * 0.6f))) continue;
                                 stand.Gone = true;
                                 Spoil(tile, stand);
+                                if (!_cleared.TryGetValue(s.Id, out List<(Tile, int)> under)) _cleared[s.Id] = under = new List<(Tile, int)>();
+                                under.Add((tile, i));
                             }
                 }
             }
+        }
+
+        /// <summary>What stood where a building was taken down comes back, as it does when the game is loaded; unless it was cut meanwhile.</summary>
+        private void Uncover(WorldState w)
+        {
+            _torn.Clear();
+            foreach (EntityId id in _cleared.Keys)
+                if (!w.Structures.ContainsKey(id)) _torn.Add(id);
+            if (_torn.Count == 0) return;
+            foreach (EntityId id in _torn)
+            {
+                foreach ((Tile tile, int i) in _cleared[id])
+                {
+                    if (!_tiles.TryGetValue(ChunkContent.ChunkKey(tile.X, tile.Z), out Tile now) || now != tile) continue;
+                    tile.Grove.Stands[i].Gone = false;
+                    Spoil(tile, tile.Grove.Stands[i]);
+                }
+                _cleared.Remove(id);
+            }
+            foreach (EntityId id in _felled)
+                if (w.ResourceNodes.TryGetValue(id, out ResourceNodeState n) && n.Depleted) Set(n, true);
+            // Another building may stand on some of it.
+            _built.Clear();
         }
     }
 }

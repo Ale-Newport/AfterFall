@@ -35,6 +35,10 @@ namespace Afterfall.Presentation
                 case "boulder":
                     Lying(root, Art.ShrubKind.Boulder, Art.ShrubKind.BoulderBroken, state, drawn);
                     break;
+                case "stump":
+                    // Split up and dug out, nothing is left that could stand in the way.
+                    if (!depleted) Lying(root, Art.ShrubKind.Stump, Art.ShrubKind.Stump, state, drawn);
+                    break;
                 case "rock":
                     Shapes.Mesh(root, "Rock", MeshFactory.NatureBoulder(v, depleted), MaterialLibrary.Surface(Art.Surface.Rock, new Color(0.55f, 0.54f, 0.51f)), Vector3.zero);
                     // A mined-out rock keeps its footprint but only its broken stub stands.

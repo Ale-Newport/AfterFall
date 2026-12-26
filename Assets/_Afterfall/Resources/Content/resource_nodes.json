@@ -385,5 +385,25 @@
     "respawnSeconds": 0,
     "actionSeconds": 1.5,
     "noiseRadius": 8
+  },
+  {
+    "id": "stump_old",
+    "name": "Old Stump",
+    "yields": [
+      {
+        "itemId": "wood",
+        "min": 1,
+        "max": 2,
+        "chance": 1.0
+      }
+    ],
+    "harvests": 2,
+    "verb": "Chop",
+    "visual": "stump",
+    "requiredTool": "Axe",
+    "preferredTool": "Axe",
+    "respawnSeconds": 0,
+    "actionSeconds": 1.4,
+    "noiseRadius": 8
   }
 ]
