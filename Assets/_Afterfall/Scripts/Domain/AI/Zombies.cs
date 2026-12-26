@@ -125,6 +125,10 @@ namespace Afterfall.Domain.AI
         public Vec3 Destination;
         public float Speed;
         public bool Attack;
+
+        /// <summary>The blow goes at a door, a wall or a window (<see cref="FacePosition"/>) and not at somebody.</summary>
+        public bool Breaks;
+
         public bool FaceTarget;
         public Vec3 FacePosition;
     }

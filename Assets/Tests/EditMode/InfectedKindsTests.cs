@@ -264,6 +264,28 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void ItsBreathIsNotDrownedByACallOfItsOwn()
+        {
+            GameSession s = Midday(9312);
+            int calls = 0;
+            s.Events.Subscribe<InfectedMoaned>(_ => calls++);
+            ZombieState z = Screaming(s, 12f, out _);
+            TestSupport.Run(s, 1.0, 0.1);
+            Assert.AreEqual(0, calls, "the breath is the warning, and it can still be stopped");
+            s.Zombies.Damage(z.Id, 1f, s.Player.Position, Blow(HitKind.Thrown));
+            TestSupport.Run(s, 2.0, 0.1);
+            Assert.AreEqual(0, calls, "who stops it has silenced it");
+
+            // Too far away to scream it calls as they all do.
+            GameSession t = Midday(9313);
+            t.Events.Subscribe<InfectedMoaned>(_ => calls++);
+            z = CorpseTests.Facing(t, ZombieSystem.ScreamRange + 4f, InfectedKinds.Screamer);
+            for (int i = 0; i < 20 && calls == 0; i++) TestSupport.Run(t, 0.1, 0.1);
+            Assert.AreEqual(1, calls);
+            Assert.AreEqual(0f, z.ScreamIn);
+        }
+
+        [Test]
         public void ABlow_OrLosingSight_StopsTheScream()
         {
             GameSession s = Midday(9308);
