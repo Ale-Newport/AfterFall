@@ -15,6 +15,9 @@ namespace Afterfall.Presentation
         /// <summary>Switches all of it off at once, for the tour's comparison of what it costs and gives.</summary>
         internal static bool Shown = true;
 
+        /// <summary>The same for the lit haze and for the mirrors of wet ground alone.</summary>
+        internal static bool AirShown = true, WetShown = true;
+
         /// <summary>The sky's glow over the camera, 0 to about 1.5 (0 out in the country, by day and without power).</summary>
         internal static float Overhead { get; private set; }
 
@@ -47,7 +50,7 @@ namespace Afterfall.Presentation
         internal static void Reset()
         {
             Overhead = Light = Around = 0f;
-            Shown = true;
+            Shown = AirShown = WetShown = true;
             SkyRig.Lamplight = 0f;
             Shader.SetGlobalVector(AirId, Vector4.zero);
             StreetField.Clear();
@@ -77,7 +80,7 @@ namespace Afterfall.Presentation
             float air = NightStreets.Air(_gc.Mist != null ? _gc.Mist.Thickness : 0f, weather.Rain, weather.Storm);
             // Through the door it clears within a moment, not in one frame.
             _indoors = Mathf.MoveTowards(_indoors, RoomLighting.Shows(eye) ? RoomAir : 0f, dt * 8f);
-            Shader.SetGlobalVector(AirId, Shown && CityLights.Night > 0f ? new Vector4(air, Mathf.Max(0f, (0.0045f * air + 0.0016f) * air - 0.0004f), _indoors, 0f) : Vector4.zero);
+            Shader.SetGlobalVector(AirId, Shown && AirShown && CityLights.Night > 0f ? new Vector4(air, Mathf.Max(0f, (0.0045f * air + 0.0016f) * air - 0.0004f), _indoors, 0f) : Vector4.zero);
         }
 
         // The light around the eye: of the lamps and of a burning house.

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Afterfall.Domain.World;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -25,12 +26,13 @@ namespace Afterfall.Presentation
     /// </summary>
     internal sealed class WetMirrors
     {
-        internal const int Most = 32; // AF_MIRRORS
+        internal const int Most = MirrorSides.Most; // AF_MIRRORS
 
         private const float Farthest = 170f, Look = 0.25f, Turn = 0.05f;
 
         private static readonly int CountId = Shader.PropertyToID("_AfterfallMirrorCount"), AtId = Shader.PropertyToID("_AfterfallMirrorAt"),
-            AlongId = Shader.PropertyToID("_AfterfallMirrorAlong"), LightId = Shader.PropertyToID("_AfterfallMirrorLight");
+            AlongId = Shader.PropertyToID("_AfterfallMirrorAlong"), LightId = Shader.PropertyToID("_AfterfallMirrorLight"),
+            SidesId = Shader.PropertyToID("_AfterfallMirrorSides");
 
         internal static readonly List<Glint> Others = new List<Glint>();
 
@@ -47,7 +49,8 @@ namespace Afterfall.Presentation
         private readonly StreetField _streets;
         private readonly List<Near> _near = new List<Near>(256);
         private readonly Near[] _best = new Near[Most + 1];
-        private readonly Vector4[] _at = new Vector4[Most], _along = new Vector4[Most], _light = new Vector4[Most];
+        private readonly Vector4[] _at = new Vector4[Most], _along = new Vector4[Most], _light = new Vector4[Most], _sides = new Vector4[MirrorSides.Sides / 2];
+        private readonly MirrorSides _where = new MirrorSides();
         private Vector3 _origin;
         private float _wait, _choose;
 
@@ -64,7 +67,7 @@ namespace Afterfall.Presentation
         internal void Update(Vector3 eye, Camera view, float film, float dt)
         {
             int level = QualitySettings.GetQualityLevel(), most = level <= 0 ? 0 : level == 1 ? 12 : level == 2 ? 20 : Most;
-            if (film <= 0.002f || CityLights.Night <= 0f || most == 0 || !CityNight.Shown)
+            if (film <= 0.002f || CityLights.Night <= 0f || most == 0 || !CityNight.Shown || !CityNight.WetShown)
             {
                 if (Shown > 0) Clear();
                 Shown = 0;
@@ -79,25 +82,38 @@ namespace Afterfall.Presentation
             }
             // At once when the world has moved under the camera (the basin's floating origin).
             _choose -= dt;
-            if (_choose > 0f && _origin == Conversions.Origin) return;
-            _choose = Turn;
-            _origin = Conversions.Origin;
-            Choose(eye.ToWorld(), view, most);
+            if (_choose <= 0f || _origin != Conversions.Origin)
+            {
+                _choose = Turn;
+                _origin = Conversions.Origin;
+                Choose(eye.ToWorld(), view, most);
+            }
             if (Shown == 0)
             {
                 Clear();
                 return;
             }
+            Sides(eye);
             Shader.SetGlobalFloat(CountId, Shown);
             Shader.SetGlobalVectorArray(AtId, _at);
             Shader.SetGlobalVectorArray(AlongId, _along);
             Shader.SetGlobalVectorArray(LightId, _light);
         }
 
+        // Which of them each side of the camera shows, every frame: the camera moves on while the choice stands.
+        private void Sides(Vector3 eye)
+        {
+            _where.Clear();
+            for (int i = 0; i < Shown; i++) _where.Add(_at[i].x - eye.x, _at[i].z - eye.z, _along[i].x, _along[i].z);
+            float[] bits = _where.Lights;
+            for (int s = 0; s < _sides.Length; s++) _sides[s] = new Vector4(bits[s * 4], bits[s * 4 + 1], bits[s * 4 + 2], bits[s * 4 + 3]);
+            Shader.SetGlobalVectorArray(SidesId, _sides);
+        }
+
         // The lamps near enough that burn and can be seen from here.
         private void Gather(Vector3 eye)
         {
-            const float chunk = Afterfall.Domain.World.WorldLayout.ChunkSize;
+            const float chunk = WorldLayout.ChunkSize;
             _near.Clear();
             Vector3 world = eye.ToWorld();
             // Signals and fires stand behind the buildings like the lamps.

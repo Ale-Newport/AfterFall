@@ -101,6 +101,7 @@ float _AfterfallMirrorCount;
 float4 _AfterfallMirrorAt[AF_MIRRORS];    // where a lamp, a shop's front, a signal or a fire is
 float4 _AfterfallMirrorAlong[AF_MIRRORS]; // half the length of a front along its street; zero for a point
 float4 _AfterfallMirrorLight[AF_MIRRORS];
+float4 _AfterfallMirrorSides[32];         // for two of 64 sides of the camera each: the lights that can show there, sixteen bits a number (MirrorSides.cs)
 
 // The lamps of the street on a film of water: each the bright middle of its mirror image, drawn out towards the eye as a rough mirror
 // does at a flat angle. rough: the square of the perceptual roughness.
@@ -109,15 +110,22 @@ half3 AfterfallWetStreaks(float3 positionWS, float3 normalWS, float3 viewWS, flo
     float3 sum = 0.0, mirrored = reflect(-viewWS, normalWS);
     float2 towards = -viewWS.xz / max(length(viewWS.xz), 1e-4);
     float r2 = rough * rough, nv = max(dot(normalWS, viewWS), 0.02);
-    for (int i = 0; i < (int)_AfterfallMirrorCount; i++)
+    // A streak runs straight towards the eye: only the lamps behind this place, seen from there, can show in it.
+    uint side = (uint)(frac(atan2(towards.y, towards.x) * 0.159154943 + 1.0) * 64.0) & 63u;
+    float4 pair = _AfterfallMirrorSides[side >> 1];
+    float2 set = (side & 1u) != 0u ? pair.zw : pair.xy;
+    uint left = (uint)set.x | ((uint)set.y << 16);
+    UNITY_LOOP
+    while (left != 0u)
     {
+        int i = (int)FIRST_BIT_LOW(left);
+        left &= left - 1u;
         float3 to = _AfterfallMirrorAt[i].xyz - positionWS, along = _AfterfallMirrorAlong[i].xyz;
         float length2 = dot(along, along);
         // The place of a long front that the mirror shows here.
         if (length2 > 0.0) to += along * clamp(dot(mirrored * dot(to, mirrored) - to, along) / length2, -1.0, 1.0);
-        // A streak runs straight towards the eye: most of the lamps lie to the side of this place and give it nothing.
         float aside = to.x * towards.y - to.z * towards.x;
-        aside = aside * aside / (dot(to.xz, to.xz) * 0.11 + 0.01);
+        aside = aside * aside / (dot(to.xz, to.xz) * 0.075 + 0.01);
         if (aside >= 1.0 || dot(to.xz, towards) < 0.0) continue;
         aside = 1.0 - aside;
         float d2 = dot(to, to) + 4.0;

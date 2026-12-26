@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using Afterfall.Core;
 using Afterfall.Domain.World;
 using NUnit.Framework;
 
@@ -179,6 +180,48 @@ namespace Afterfall.Tests
             Assert.That(map.Open(500f, 480f, 540f, 500f), Is.True);
             Assert.That(map.Open(500f, 500f, 500f, 545f), Is.False);
             Assert.That(map.Open(500f, 500f, 500f, 513f), Is.True, "a lamp in the line of its own front");
+        }
+
+        [Test]
+        public void EveryPlaceOfAWetStreetKnowsTheLampsBehindItAndFewOthers()
+        {
+            var rng = new DeterministicRandom(4711);
+            var sides = new MirrorSides();
+            var lights = new (float X, float Z, float AlongX, float AlongZ)[MirrorSides.Most];
+            int asked = 0, places = 0, shown = 0;
+            for (int round = 0; round < 40; round++)
+            {
+                sides.Clear();
+                for (int i = 0; i < lights.Length; i++)
+                {
+                    float a = rng.Range(0f, 6.283f), r = rng.Range(1f, 150f), turn = rng.Range(0f, 6.283f), half = i % 3 == 0 ? 2f : 0f;
+                    lights[i] = ((float)Math.Cos(a) * r, (float)Math.Sin(a) * r, (float)Math.Cos(turn) * half, (float)Math.Sin(turn) * half);
+                    sides.Add(lights[i].X, lights[i].Z, lights[i].AlongX, lights[i].AlongZ);
+                }
+                for (int n = 0; n < 300; n++, places++)
+                {
+                    // The eye has moved on a little since the sides were worked out.
+                    float a = rng.Range(0f, 6.283f), r = rng.Range(3f, 90f), ex = rng.Range(-0.12f, 0.12f), ez = rng.Range(-0.12f, 0.12f);
+                    float x = (float)Math.Cos(a) * r, z = (float)Math.Sin(a) * r, wx = x - ex, wz = z - ez, w = (float)Math.Sqrt(wx * wx + wz * wz);
+                    int side = MirrorSides.Of(x - ex, z - ez);
+                    for (int i = 0; i < lights.Length; i++)
+                    {
+                        bool has = sides.Has(side, i), needs = false;
+                        for (int k = -4; k <= 4 && !needs; k++)
+                        {
+                            // As the shader has it, for each point of a front.
+                            float tx = lights[i].X + lights[i].AlongX * k / 4f - x, tz = lights[i].Z + lights[i].AlongZ * k / 4f - z;
+                            float aside = (tx * wz - tz * wx) / w;
+                            needs = tx * wx + tz * wz > 0f && aside * aside < (tx * tx + tz * tz) * MirrorSides.Aside;
+                        }
+                        if (needs) shown++;
+                        if (has) asked++;
+                        Assert.That(has || !needs, $"round {round}, light {i} at {lights[i]} for ({x:0.0}, {z:0.0})");
+                    }
+                }
+            }
+            TestContext.WriteLine($"of 32 lamps a place asks {(float)asked / places:0.0} and shows {(float)shown / places:0.0}");
+            Assert.That((float)asked / places, Is.LessThan(9f));
         }
 
         // ------------------------------------------------------------------ the sky
