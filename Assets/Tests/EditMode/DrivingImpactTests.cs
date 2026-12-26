@@ -273,6 +273,30 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void ACarBesideTheWay_DoesNotHoldAThrownBodyUp_AndNobodyComesToLieInOne()
+        {
+            foreach (bool beside in new[] { true, false })
+            {
+                GameSession g = StreetPanicTests.City(out StreetTraffic.District area);
+                g.World.Vehicles.Clear();
+                Vec3 at = area.Position, way = (area.B - area.A).Normalized, right = new Vec3(way.Z, 0f, -way.X);
+                float yaw = (float)(Math.Atan2(way.X, way.Z) * 180.0 / Math.PI), thrown = ImpactRules.ThrowMetres(12f);
+                VehicleState car = Car(g, at - way * 3f);
+                VehicleState parked = Car(g, beside ? at + way * 1f + right * 1.4f : at + way * (thrown + 1.9f));
+                parked.Yaw = yaw;
+                g.Traffic.RunOver(area.Index, car.Position, way * 12f);
+                Vec3 lies = g.Traffic.People.Single(p => p.Key == area.Index).At;
+                float flew = Vec3.DistanceXZ(at, lies);
+                if (beside) Assert.Greater(flew, thrown * 0.9f, "It passes along the car's side");
+                else
+                {
+                    Assert.Less(flew, thrown - 0.2f, "It ends before the boot");
+                    Assert.Greater(flew, thrown - 1.6f, "and not where it was struck");
+                }
+            }
+        }
+
+        [Test]
         public void SomebodyKnockedDown_IsTheSameAfterLoading()
         {
             GameSession g = StreetPanicTests.City(out StreetTraffic.District area);

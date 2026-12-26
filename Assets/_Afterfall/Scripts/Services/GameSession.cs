@@ -40,6 +40,7 @@ namespace Afterfall.Services
             World = world ?? throw new ArgumentNullException(nameof(world));
             if (World.Layout == null) World.Layout = WorldGenerator.Generate(World.Seed, World.Settings.WorldVersion, World.Settings.BasinParcelRevision, World.Settings.HasCottageUpgrades(), World.Settings.HasDistrictLinks(), World.Settings.IsCoast(), northbridge: World.Settings.HasNorthbridge(), hillside: World.Settings.HasHillside());
             Traffic = new StreetTraffic(world);
+            Traffic.HalfSizeOf = v => Content.Vehicle(v.DefId) is Afterfall.Domain.Vehicles.VehicleDefinition d ? (d.SizeX * 0.5f, d.SizeZ * 0.5f) : (0.95f, 2.3f);
             Events = new EventBus();
             Scheduler = new TickScheduler();
             Rng = World.SessionRng;

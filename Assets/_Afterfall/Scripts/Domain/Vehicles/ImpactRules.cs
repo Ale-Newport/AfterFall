@@ -1,4 +1,5 @@
 using System;
+using Afterfall.Core;
 using Afterfall.Domain.Corpses;
 
 namespace Afterfall.Domain.Vehicles
@@ -84,6 +85,33 @@ namespace Afterfall.Domain.Vehicles
         /// far when it sounds its horn.
         /// </summary>
         public const float WarningSeconds = 0.7f, LookAhead = 1.7f, LookAheadHorn = 3.4f;
+
+        /// <summary>
+        /// Whether something that moves in a straight line runs into a box on the ground, and after what share of its way. One that
+        /// only leaves it or passes beside it does not. The box is given by its middle, its yaw and half its width and length.
+        /// </summary>
+        public static bool RunsInto(Vec3 from, Vec3 to, Vec3 middle, float yaw, float halfWidth, float halfLength, out float share)
+        {
+            double r = yaw * Math.PI / 180.0;
+            float sin = (float)Math.Sin(r), cos = (float)Math.Cos(r);
+            float x0 = from.X - middle.X, z0 = from.Z - middle.Z, x1 = to.X - middle.X, z1 = to.Z - middle.Z;
+            float right = x0 * cos - z0 * sin, ahead = x0 * sin + z0 * cos;
+            float enter = 0f, leave = 1f;
+            share = 0f;
+            if (Math.Abs(right) < halfWidth && Math.Abs(ahead) < halfLength) return false;
+            if (!Clip(right, x1 * cos - z1 * sin - right, halfWidth, ref enter, ref leave) || !Clip(ahead, x1 * sin + z1 * cos - ahead, halfLength, ref enter, ref leave)) return false;
+            share = enter;
+            return true;
+        }
+
+        private static bool Clip(float start, float along, float half, ref float enter, ref float leave)
+        {
+            if (Math.Abs(along) < 1e-5f) return Math.Abs(start) < half;
+            float a = (-half - start) / along, b = (half - start) / along;
+            enter = Math.Max(enter, Math.Min(a, b));
+            leave = Math.Min(leave, Math.Max(a, b));
+            return enter < leave;
+        }
 
         /// <summary>Metres people keep between themselves and the side of a vehicle they step aside for.</summary>
         public const float Berth = 0.7f;

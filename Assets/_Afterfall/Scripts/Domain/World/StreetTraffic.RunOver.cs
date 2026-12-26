@@ -64,7 +64,7 @@ namespace Afterfall.Domain.World
             Vec3 way = speed > .01f ? new Vec3(velocity.X / speed, 0f, velocity.Z / speed) : default;
             // Never through a wall or a parked car: what stands in the way stops them there.
             Vec3 to = at + way * ImpactRules.ThrowMetres(speed);
-            if (_map.Blocked(at, to) || ParkedBetween(from, at, to)) to = at;
+            to = _map.Blocked(at, to) ? at : UpToParked(from, at, to);
             bool killed = ImpactRules.Harm(speed) >= PersonHealth;
             struck.At = Ground(to);
             struck.Threat = from;
@@ -80,13 +80,23 @@ namespace Afterfall.Domain.World
             return killed;
         }
 
-        /// <summary>Whether a vehicle other than the one at <paramref name="from"/> stands on the way.</summary>
-        private bool ParkedBetween(Vec3 from, Vec3 at, Vec3 to)
+        /// <summary>Half the width and length of a vehicle; without it every one is as large as a saloon car.</summary>
+        public Func<VehicleState, (float Width, float Length)> HalfSizeOf { get; set; } = v => (0.95f, 2.3f);
+
+        /// <summary>How far a thrown body gets before a vehicle that stands on its way, other than the one at <paramref name="from"/>.</summary>
+        private Vec3 UpToParked(Vec3 from, Vec3 at, Vec3 to)
         {
+            const float body = 0.35f;
+            float least = 1f;
             foreach (VehicleState v in _world.Vehicles.Values)
-                if (Vec3.DistanceXZ(v.Position, at) < 40f && Vec3.DistanceXZ(v.Position, from) > 0.5f &&
-                    WorldLayout.DistanceToSegmentXZ(v.Position.X, v.Position.Z, at, to, out _) < 1.6f) return true;
-            return false;
+            {
+                if (Vec3.DistanceXZ(v.Position, at) > 40f || Vec3.DistanceXZ(v.Position, from) < 0.5f) continue;
+                (float width, float length) = HalfSizeOf(v);
+                // Somebody who stood close against it is stopped only by the car itself.
+                if (ImpactRules.RunsInto(at, to, v.Position, v.Yaw, width + body, length + body, out float share) ||
+                    ImpactRules.RunsInto(at, to, v.Position, v.Yaw, width, length, out share)) least = Math.Min(least, share);
+            }
+            return at + (to - at) * least;
         }
 
         /// <summary>
