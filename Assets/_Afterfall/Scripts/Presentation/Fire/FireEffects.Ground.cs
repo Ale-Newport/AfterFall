@@ -25,7 +25,7 @@ namespace Afterfall.Presentation
             if (lit)
             {
                 // It goes up with a whoosh: a blink of light, drops of burning fuel, and a roll of black smoke.
-                Lights.Burst(at + Vector3.up * 0.8f, FireMaterials.Warm, 14f, 6f + radius * 3f, 0.6f);
+                Lights.Burst(at + Vector3.up * 0.8f, FireMaterials.Warm, 14f, 6f + radius * 3f, 1f);
                 Sparks.Throw(at + Vector3.up * 0.15f, Vector3.up * 0.5f, 10 + Level * 6, 3.2f + radius, 0.9f, 0.014f);
                 for (int i = 0; i < 9; i++)
                 {

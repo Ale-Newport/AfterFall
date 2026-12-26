@@ -12,7 +12,7 @@ namespace Afterfall.Presentation
         /// <summary>Lights by quality level (Low, Medium, High, Ultra).</summary>
         private static readonly int[] Counts = { 2, 4, 6, 8 };
 
-        private const float Every = 0.25f, Fade = 0.35f, Farthest = 60f, ShadowsTo = 16f;
+        private const float Every = 0.25f, Soon = 0.04f, Fade = 0.35f, Farthest = 60f, ShadowsTo = 16f;
         private const int Flashes = 2;
 
         private struct Slot
@@ -35,7 +35,7 @@ namespace Afterfall.Presentation
         private FlameView[] _picked = new FlameView[0];
         private float[] _worth = new float[0];
         private float _next;
-        private int _level = -1, _flash;
+        private int _level = -1, _flash, _fires;
 
         /// <summary>Lights switched on now, and how many there are at most.</summary>
         internal int Shining { get; private set; }
@@ -81,6 +81,9 @@ namespace Afterfall.Presentation
             int level = Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, Counts.Length - 1);
             if (level != _level) Resize(level);
             _next -= dt;
+            // A fire that has just begun does not wait its turn: the blink of light it goes up with is soon over.
+            if (FlameView.Giving.Count > _fires) _next = Mathf.Min(_next, Soon);
+            _fires = FlameView.Giving.Count;
             if (_next <= 0f)
             {
                 _next = Every;
@@ -96,7 +99,12 @@ namespace Afterfall.Presentation
                 s.Power = Mathf.MoveTowards(s.Power, there && s.Keeps ? 1f : 0f, dt / Fade);
                 if (!there || s.Power <= 0f)
                 {
-                    if (s.Power <= 0f || !there) s.Fire = null;
+                    if (!ReferenceEquals(s.Fire, null))
+                    {
+                        // The light that was given back is wanted elsewhere.
+                        s.Fire = null;
+                        _next = Mathf.Min(_next, Soon);
+                    }
                     s.Power = 0f;
                     if (s.Light.enabled) s.Light.enabled = false;
                     continue;
@@ -147,7 +155,7 @@ namespace Afterfall.Presentation
             }
             foreach (FlameView f in FlameView.Giving)
             {
-                float away = Vector3.Distance(f.LightAt, eye), worth = f.Candela * f.Reach / (away * away + 9f);
+                float away = Vector3.Distance(f.LightAt, eye), worth = f.Promise * f.Reach / (away * away + 9f);
                 if (away > Farthest || worth <= 0.0005f) continue;
                 for (int i = 0; i < _picked.Length; i++)
                 {

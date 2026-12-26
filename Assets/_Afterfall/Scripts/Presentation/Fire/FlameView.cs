@@ -66,6 +66,9 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>What its light will be worth once it has caught: a fire that is just blazing up is not passed over for being small.</summary>
+        internal float Promise => _candela * (_spilt > 0f && _roofed ? 0.28f : 1f) * Mathf.Max(Mathf.Max(_strength, Wanted), 0.12f * _glow);
+
         /// <summary>
         /// Flames of a shape under <paramref name="parent"/>. <paramref name="lightAt"/> is where its light comes from, from
         /// <paramref name="at"/>; <paramref name="reach"/> how many metres that goes.
