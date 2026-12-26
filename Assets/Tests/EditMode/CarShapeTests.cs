@@ -323,6 +323,23 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void Lamps_BreakWithTheCornerTheyAreIn([ValueSource(nameof(Bodies))] string visual)
+        {
+            VehicleDefinition d = Def(visual);
+            if (d.Category == VehicleCategory.Atv) return;
+            foreach ((float side, float end, CarLamps lamp) in new[] { (-1f, 1f, CarLamps.HeadLeft), (1f, 1f, CarLamps.HeadRight), (-1f, -1f, CarLamps.TailLeft), (1f, -1f, CarLamps.TailRight) })
+            {
+                // As high as a bumper, by the corner; and in the middle of the grille or the lid.
+                var hit = new VehicleState();
+                DentRules.Add(hit, d, new Vec3(side * d.SizeX * 0.36f, 0.5f, end * d.SizeZ * 0.5f), 12f);
+                Assert.AreEqual(lamp, DentRules.Broken(hit, d));
+                var middle = new VehicleState();
+                DentRules.Add(middle, d, new Vec3(0f, 0.5f, end * d.SizeZ * 0.5f), 12f);
+                Assert.AreEqual(CarLamps.None, DentRules.Broken(middle, d));
+            }
+        }
+
+        [Test]
         public void Drivers_SitUnderTheRoof_WithTheWheelInReach([ValueSource(nameof(Bodies))] string visual)
         {
             CarModel m = Car(visual);
