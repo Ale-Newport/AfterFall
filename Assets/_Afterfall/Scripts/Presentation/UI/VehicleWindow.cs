@@ -104,7 +104,7 @@ namespace Afterfall.Presentation.UI
                     if (b != null) Move(Gc.Session.Player.Inventory.Id, b.Id, s.Index, e.shiftKey);
                 });
                 _bag = bag.Slots;
-                _hands = new LootPane(gc, Root, bag.Facts, null);
+                _hands = new LootPane(gc, HeadRoom, bag.Facts, null);
             }
             _status = Root.Put(UiKit.Text("", "warn", "window-line"));
             if (Holds(mode)) AddNote(LootPane.Hint);

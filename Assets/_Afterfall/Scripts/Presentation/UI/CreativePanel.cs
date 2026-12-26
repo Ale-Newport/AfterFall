@@ -99,6 +99,7 @@ namespace Afterfall.Presentation.UI
             // ------------------------------------------------------------ items
             VisualElement items = Page(Tab.Items);
             var searchRow = items.Put(UiKit.Div("row"));
+            searchRow.Add(UiKit.Text("Search", "muted"));
             _search = searchRow.Put(new TextField { value = "" });
             _search.AddToClassList("grow");
             _search.RegisterValueChangedCallback(_ => Filter());

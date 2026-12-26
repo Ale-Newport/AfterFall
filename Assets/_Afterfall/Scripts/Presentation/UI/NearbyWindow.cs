@@ -68,7 +68,7 @@ namespace Afterfall.Presentation.UI
 
             SlotPane right = Pane(body, "Your backpack", PlayerState.BackpackSlots, PlayerState.HotbarSize, (s, e) => PutAway(s.Index, e.shiftKey));
             _bag = right.Slots;
-            _hands = new LootPane(gc, Root, right.Facts, () =>
+            _hands = new LootPane(gc, HeadRoom, right.Facts, () =>
             {
                 if (_picked != null) Gc.ReachInto(_picked);
             });

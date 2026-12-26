@@ -40,7 +40,7 @@ namespace Afterfall.Presentation.UI
             _gc = gc;
             _reach = reach;
             _bar = parent.Put(new Bar(new Color(0.78f, 0.62f, 0.3f)));
-            _bar.style.marginTop = 6;
+            _bar.AddToClassList("loot-bar");
             _bar.style.visibility = Visibility.Hidden;
             _weight = weight;
             _bar.schedule.Execute(Draw).Every(40);

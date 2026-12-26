@@ -103,7 +103,7 @@ namespace Afterfall.Presentation.UI
         private ItemSlot[] Fuels(VisualElement parent, Inventory fuel, IEnumerable<ItemDefinition> best, System.Func<ItemDefinition, string> value)
         {
             parent.Put(UiKit.Div("row", "pane-head")).Add(UiKit.Text("Fuel", "subtitle"));
-            var row = parent.Put(UiKit.Div("row"));
+            var row = parent.Put(UiKit.Div("row", "machine-fuels"));
             ItemSlot[] slots = Grid(row, fuel.SlotCount, 0, (sl, e) => Take(fuel, sl.Index));
             var beside = row.Put(UiKit.Div("col", "machine-fuel"));
             _burns = beside.Put(UiKit.Text(""));

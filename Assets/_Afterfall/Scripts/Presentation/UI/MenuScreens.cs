@@ -91,7 +91,7 @@ namespace Afterfall.Presentation.UI
     {
         public LoadWindow(UiManager ui)
         {
-            Root = UiKit.Div("window", "window-center", "runs-window");
+            Root = UiKit.Div("window", "window--fit", "window--wide", "runs-window");
             Root.Add(MenuScreens.LoadGame(ui, () => ui.OpenPause()));
         }
 
@@ -112,7 +112,7 @@ namespace Afterfall.Presentation.UI
         {
             _ui = ui;
             AppSettings s = ui.App.Settings;
-            Root = UiKit.Div("window", "window-center");
+            Root = UiKit.Div("window", "window-center", "settings");
             Root.Add(UiKit.Text("Settings", "title"));
             _body = Root.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
             _body.style.flexGrow = 1;

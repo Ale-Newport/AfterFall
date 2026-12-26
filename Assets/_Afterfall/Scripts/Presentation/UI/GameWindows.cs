@@ -35,13 +35,16 @@ namespace Afterfall.Presentation.UI
             Root = fit == null ? UiKit.Div("window", "window-center") : UiKit.Div("window", "window--fit", fit);
             _head = Root.Put(UiKit.Div("row", "window-head"));
             _head.Add(UiKit.Text(title, "title"));
-            _head.Add(UiKit.Div("spacer"));
+            HeadRoom = _head.Put(UiKit.Div("spacer", "window-head-room"));
             _head.Add(UiKit.Btn(ui.App.Input.Hint("Close (Esc)"), () => Ui.CloseWindow(), "btn--small", "window-close"));
         }
 
         private readonly VisualElement _head;
 
         public VisualElement Root { get; }
+
+        /// <summary>Between the title and the buttons, for what comes and goes: it takes no room from the rest.</summary>
+        protected VisualElement HeadRoom { get; }
 
         /// <summary>Where this window describes the item under the pointer; null when that is written beside the pointer.</summary>
         internal ItemNote Note { get; private set; }
@@ -140,10 +143,10 @@ namespace Afterfall.Presentation.UI
             ItemCatalog items = gc.Session.Content.Items;
             var body = Root.Put(UiKit.Div("window-body", "grow"));
             VisualElement left = body.Put(UiKit.Div("col", "inventory-side"));
+            HeadTool($"Character ({gc.Input.Name(gc.Input.Character)})", () => Ui.ToggleCharacter());
             var bagHead = left.Put(UiKit.Div("row", "pane-head"));
             bagHead.Add(UiKit.Text("Your backpack", "subtitle"));
             _weight = bagHead.Put(UiKit.Text("", "muted", "pane-facts"));
-            bagHead.Add(UiKit.Btn($"Character ({gc.Input.Name(gc.Input.Character)})", () => Ui.ToggleCharacter(), "btn--small"));
             _slots = Grid(left, PlayerState.BackpackSlots, PlayerState.HotbarSize, OnSlot);
             left.Add(UiKit.Text("Click to select · click another slot to move · right-click to use/equip · shift-click to split · first row = hotbar", "muted", "inventory-hint"));
             // What is worn: click one to take it off (right-click clothing in the backpack to put it on).

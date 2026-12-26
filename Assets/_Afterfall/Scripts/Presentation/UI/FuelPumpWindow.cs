@@ -107,6 +107,7 @@ namespace Afterfall.Presentation.UI
                     ? "Nothing to fill: drive a vehicle up with its filler towards the pump, or carry a jerrycan."
                     : FirstProblem(ends);
             }
+            UiKit.Show(_status, _status.text.Length > 0);
         }
 
         private string FirstProblem(List<FuelEnd> ends)
