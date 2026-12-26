@@ -93,6 +93,8 @@ Shader "Afterfall/Puffs"
                 float2 slope;
                 float body = AfterfallPuffBody(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), input.look.xy, input.glow.w, input.look.z, input.look.w, slope);
                 float alpha = body * input.color.a;
+                // Most of its square is empty: nothing more is asked there.
+                if (alpha < 0.002) return 0.0;
                 // Soft where it meets the ground, a wall or a body, and gone before it fills the view.
                 float soft = max(input.more.x, 0.05);
                 if (_AfterfallFireLook.y > 0.5)
