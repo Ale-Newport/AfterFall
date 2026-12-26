@@ -35,6 +35,8 @@ A noise the infected should hear is not a sound but `GameSession.EmitNoise`. The
 ## Computing the clips
 `SoundBank` renders on one thread below normal priority. Short sounds are asked for at the start, the most common first; long beds, songs and speech when they are needed. The main thread copies at most 48,000 samples a frame. Clips computed on demand and engine loops are given back after 40 s without use. A one-shot that is not ready is not played late.
 
+When the audio device is exchanged (headphones, a screen with speakers, `AudioSettings.Reset`), Unity ends every sound and empties every clip made in the game for good: an old clip takes neither `SetData` nor `Play` any more. `SoundBank.Renew` gives every sound a new clip and computes it again in the same order; loops that are held start again at once and are heard when their samples are there. While the system takes no sound at all (a locked screen), nothing is begun.
+
 ## What is there
 | Bus | Clips |
 |---|---|
