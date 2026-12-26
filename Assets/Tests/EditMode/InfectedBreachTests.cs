@@ -3,6 +3,7 @@ using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Corpses;
+using Afterfall.Domain.Events;
 using Afterfall.Domain.World;
 using Afterfall.Services;
 using NUnit.Framework;
@@ -396,6 +397,41 @@ namespace Afterfall.Tests
             Assert.AreEqual(door.Id, z.BreachTarget, "and batters on");
             Assert.AreEqual(noise, z.LastKnownTarget, "after what it heard behind the door");
             Assert.Less(door.Health, 1e6f - 4f * 12f, "blow after blow");
+        }
+
+        [Test]
+        public void OnlyADoorNearTheSurvivor_IsReported()
+        {
+            GameSession s = Quiet(5172);
+            Vec3 p = s.Player.Position;
+            var told = new System.Collections.Generic.List<string>();
+            s.Events.Subscribe<Notification>(n => told.Add(n.Message));
+            var ways = new Ways { Seen = at => false, Blocked = at => s.Zombies.IsInsideBlocker(at, 0.35f) };
+            s.Zombies.Adapter = ways;
+            void Battered(float off)
+            {
+                ways.Reached = at => at.Z < p.Z + off;
+                Structure door = TestSupport.Build(s.World, "door_entrance", p + new Vec3(0f, 0f, off));
+                door.PlayerBuilt = false;
+                float whole = door.Health;
+                ZombieState z = Stalled(s, p + new Vec3(0f, 0f, off - 0.9f), p + new Vec3(0f, 0f, off + 6f), 5);
+                for (int i = 0; i < 100; i++) s.Zombies.Tick(0.1);
+                Assert.Less(door.Health, whole, "it batters the door");
+                s.World.Zombies.Remove(z.Id);
+            }
+            Battered(120f);
+            Assert.IsEmpty(told, "a hundred metres off nobody knows of it");
+            Battered(20f);
+            Assert.AreEqual(new[] { "The infected are breaking through an entrance door nearby!" }, told);
+
+            // Of what they built themselves they hear wherever they are.
+            told.Clear();
+            ways.Reached = at => at.Z < p.Z + 140f;
+            Structure own = TestSupport.Build(s.World, "barricade", p + new Vec3(0f, 0f, 140f));
+            Stalled(s, p + new Vec3(0f, 0f, 138.8f), p + new Vec3(0f, 0f, 146f), 5);
+            for (int i = 0; i < 60 && told.Count == 0; i++) s.Zombies.Tick(0.1);
+            Assert.IsTrue(own.PlayerBuilt);
+            Assert.AreEqual(new[] { "The infected are breaking through your Log Barricade!" }, told);
         }
 
         [Test]

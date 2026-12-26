@@ -5,6 +5,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Events;
+using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
 
 namespace Afterfall.Domain.AI
@@ -328,10 +329,11 @@ namespace Afterfall.Domain.AI
                 z.AttackCooldown = a.AttackCooldown;
                 Noise.Emit(target.Position, 14f, now, BreachSource);
                 BuildingDefinition def = _content.Building(target.DefId);
-                if (!_breachWarnings.TryGetValue(target.Id, out double last) || now - last > 20.0)
+                bool told = target.PlayerBuilt || (_world.Player != null && Vec3.Distance(_world.Player.Position, target.Position) <= BreakInWarning);
+                if (told && (!_breachWarnings.TryGetValue(target.Id, out double last) || now - last > 20.0))
                 {
                     _breachWarnings[target.Id] = now;
-                    string what = target.PlayerBuilt ? $"your {def?.Name ?? "structure"}" : $"a {(def?.Name ?? "door").ToLowerInvariant()} nearby";
+                    string what = target.PlayerBuilt ? $"your {def?.Name ?? "structure"}" : Names.Article(def?.Name ?? "door") + " nearby";
                     _bus?.Publish(new Notification($"The infected are breaking through {what}!", Severity.Danger));
                 }
                 if (Construction.Damage(target, a.AttackDamage * StructureDamageMultiplier * _world.Settings.EnemyDamage, "the infected"))

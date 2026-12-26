@@ -28,8 +28,8 @@ namespace Afterfall.Domain.AI
         /// <summary>Within this distance of a window an infected begins to climb; from further it steps up to it.</summary>
         private const float ClimbFromWithin = 1.6f;
 
-        /// <summary>Metres within which the survivor is told of a window being broken in.</summary>
-        private const float WindowWarning = 40f;
+        /// <summary>Metres within which the survivor is told of a window being broken in, or a door they did not put up themselves.</summary>
+        private const float BreakInWarning = 40f;
 
         private readonly Dictionary<string, int> _atWindow = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly Dictionary<string, double> _windowWarnings = new Dictionary<string, double>(StringComparer.Ordinal);
@@ -204,7 +204,7 @@ namespace Afterfall.Domain.AI
         private void Warn(WindowSite site, double now, string text)
         {
             PlayerState p = _world.Player;
-            if (p == null || Vec3.Distance(p.Position, site.Middle) > WindowWarning) return;
+            if (p == null || Vec3.Distance(p.Position, site.Middle) > BreakInWarning) return;
             string key = site.Key + text;
             if (_windowWarnings.TryGetValue(key, out double last) && now - last <= 20.0) return;
             _windowWarnings[key] = now;
