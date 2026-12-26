@@ -18,7 +18,7 @@ namespace Afterfall.Presentation
         /// <summary>The sky's glow over the camera, 0 to about 1.5 (0 out in the country, by day and without power).</summary>
         internal static float Overhead { get; private set; }
 
-        /// <summary>The light of the street the camera is in, and how much there is of it in the streets around, 0 to 1.</summary>
+        /// <summary>The light of the street the camera is in, of its lamps and of a burning house, and how much there is about, 0 to 1.</summary>
         internal static float Light { get; private set; }
         internal static float Around { get; private set; }
 
@@ -66,9 +66,7 @@ namespace Afterfall.Presentation
             if (_look <= 0f)
             {
                 _look = 0.2f;
-                Vector3 at = eye.ToWorld();
-                Light = Shown ? Streets.At(at) : 0f;
-                Around = Shown ? Streets.Around(at) : 0f;
+                Survey(eye.ToWorld());
             }
             float colour = NightStreets.Colour(Light, CityLights.Night);
             SkyRig.Lamplight = Mathf.Lerp(SkyRig.Lamplight, colour, 1f - Mathf.Exp(-dt * 1.2f));
@@ -77,6 +75,14 @@ namespace Afterfall.Presentation
             // In a room the street's haze stays outside.
             float inside = RoomLighting.Shows(eye) ? 0f : 1f;
             Shader.SetGlobalVector(AirId, Shown && CityLights.Night > 0f ? new Vector4(air, Mathf.Max(0f, (0.0045f * air + 0.0016f) * air * inside - 0.0004f), 0f, 0f) : Vector4.zero);
+        }
+
+        // The light around the eye: of the lamps and of a burning house.
+        private void Survey(Vector3 at)
+        {
+            float fire = Shown ? BlazeField.At(at) : 0f;
+            Light = fire + (Shown ? Streets.At(at) : 0f);
+            Around = NightStreets.About(Shown ? Streets.Around(at) : 0f, fire);
         }
 
         /// <summary>Under the glow of a city the night's own light is a little stronger and warmer: by the glow overhead, so not outside it.</summary>
@@ -91,9 +97,7 @@ namespace Afterfall.Presentation
         /// <summary>The eye is used to the light of this place at once, for the tour's pictures.</summary>
         internal void Settle(Vector3 eye)
         {
-            Vector3 at = eye.ToWorld();
-            Light = Shown ? Streets.At(at) : 0f;
-            Around = Shown ? Streets.Around(at) : 0f;
+            Survey(eye.ToWorld());
             SkyRig.Lamplight = NightStreets.Colour(Light, CityLights.Night);
             if (!RoomLighting.Shows(eye)) SkyRig.Adaptation = NightStreets.Eye(Light, Around, CityLights.Night);
         }

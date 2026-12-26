@@ -34,7 +34,7 @@ namespace Afterfall.Domain.World
 
         /// <summary>
         /// How many stops the eye opens (above 0) or closes for the light around it out of doors at night. <paramref name="city"/> is how
-        /// much light there is about in the streets around, 0 to 1: away from the city nothing changes, however dark it is.
+        /// much light there is about (<see cref="About"/>), 0 to 1: away from the city nothing changes, however dark it is.
         /// </summary>
         public static float Eye(float light, float city, float night)
         {
@@ -43,6 +43,12 @@ namespace Afterfall.Domain.World
             double stops = Math.Log(Math.Max(light, 0.004f) / Even, 2);
             return about * (float)(stops > 0 ? -Closes * Math.Min(1, stops / 2.6) : Opens * Math.Min(1, -stops / 3.2));
         }
+
+        /// <summary>
+        /// How much light there is about, for <see cref="Eye"/>: that of the lamps in the streets around (0 to 1), and that of a burning
+        /// house, which counts wherever it stands.
+        /// </summary>
+        public static float About(float lamps, float fire) => Math.Max(Clamp(lamps), Clamp(fire * 6f));
 
         /// <summary>Stops the eye moves by in a while: closing takes a second, opening several.</summary>
         public static float Settle(float now, float wanted, float seconds) =>

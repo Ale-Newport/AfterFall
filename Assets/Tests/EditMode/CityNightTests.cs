@@ -297,6 +297,20 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void BeforeABurningHouseTheEyeCloses_WhereverItBurns()
+        {
+            // A dark plot between lit streets, 26 m before the fire; and the same after the fall, with no lamp about.
+            foreach (float lamps in new[] { 1f, 0f })
+            {
+                float fire = 0.25f, about = NightStreets.About(lamps, fire);
+                Assert.That(NightStreets.Eye(fire, about, 1f), Is.LessThan(-0.1f), $"lamps around {lamps}");
+            }
+            Assert.That(NightStreets.Eye(0f, NightStreets.About(1f, 0f), 1f), Is.EqualTo(NightStreets.Opens).Within(0.001f), "without the fire it is an alley");
+            Assert.That(NightStreets.Eye(0f, NightStreets.About(0f, 0f), 1f), Is.Zero, "and the country stays as it is");
+            Assert.That(NightStreets.Eye(0.002f, NightStreets.About(0f, 0.002f), 1f), Is.EqualTo(0f).Within(0.005f), "the last of a far fire changes nothing");
+        }
+
+        [Test]
         public void TheStepFromALitStreetIntoADarkOneTakesAMoment()
         {
             float lit = NightStreets.Eye(0.6f, 1f, 1f), dark = NightStreets.Eye(0f, 1f, 1f), eye = lit;
