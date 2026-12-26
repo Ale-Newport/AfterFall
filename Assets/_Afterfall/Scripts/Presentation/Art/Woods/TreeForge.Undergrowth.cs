@@ -107,6 +107,7 @@ namespace Afterfall.Presentation.Art
         private static void Canes(TreeModel t, int seed, float tall, float wide, Vector3 tone, int level, int berries)
         {
             int canes = level == 0 ? 15 : 7, leaf = 0;
+            var sprays = new List<(Vector3 Foot, Vector3 Grow, Vector3 Side)>();
             Vector4 Shade(Vector3 p, float shade) => LeafShade(tone, Clamp01(0.1f + 0.4f * (p.X * p.X + p.Z * p.Z) / (wide * wide) + 0.55f * p.Y / tall), shade);
             void Leaves(Vector3 c, float a, float size, float phase, float swing)
             {
@@ -115,6 +116,7 @@ namespace Afterfall.Presentation.Art
                 size *= Roll(seed, q, 7, 0.8f, 1.25f);
                 Vector3 way = Unit(Flat(b) + Up * Roll(seed, q, 8, -0.35f, 0.9f), Up), side = Unit(Vector3.Cross(way, Up + Flat(b + 2f) * 0.8f), Vector3.UnitX) * (size * 0.47f);
                 c.Y = MathF.Max(c.Y, size * 0.2f);
+                sprays.Add((c - way * (size * 0.3f), way * size, side));
                 Card(t.Crown, LeafAtlas.Shoot, c - way * (size * 0.3f), way * size, side, level == 0 ? 0.3f : 0f, 0.25f, 1, (p, n) => Unit(new Vector3(p.X, p.Y * 0.5f, p.Z) * (0.7f / wide) + Up * 0.5f + n * 0.5f, Up), (p, w) => Shade(p, shade), swing, swing + 0.02f, phase, (q & 1) == 0);
             }
             float leafy = (level == 0 ? 0.46f : 0.9f) * (0.45f + 0.55f * tall);
@@ -124,7 +126,7 @@ namespace Afterfall.Presentation.Art
                 float a = s * 2.39996f + Roll(seed, s, 1), stand = wide * 0.45f * MathF.Sqrt(Roll(seed, s, 10)), reach = wide * Roll(seed, s, 2, 0.5f, 1f), high = tall * Roll(seed, s, 3, 0.6f, 1.05f) * (1f - 0.35f * stand / wide), phase = Roll(seed, s, 4) * 6.283f;
                 Vector3 foot = Flat(a + 1.9f) * stand;
                 Vector3 At(float k) => foot + Flat(a) * (reach * k) + Up * (high * MathF.Sin(MathF.Min(1f, k * 1.02f) * 2.75f) + 0.02f);
-                if (level == 0) Stem(t.Bark, new[] { At(0f) - Up * 0.1f, At(0.3f), At(0.65f), At(1f) }, new[] { 0.012f, 0.01f, 0.008f, 0.004f }, 3, SpruceBark, (r, p, n) => new Vector4(0.9f, 0.6f, 0.5f, 0.4f), r => new Vector2(0.012f * r, phase), 1f, false);
+                if (level == 0) Stem(t.Bark, new[] { At(0f) - Up * 0.1f, At(0.18f), At(0.36f), At(0.54f), At(0.72f) }, new[] { 0.01f, 0.009f, 0.007f, 0.005f, 0.003f }, 3, SpruceBark, (r, p, n) => new Vector4(0.5f, 0.36f, 0.27f, 0.4f), r => new Vector2(0.007f * r, phase), 1f, false);
                 int many = level == 0 ? 6 : 2;
                 for (int i = 0; i < many; i++) Leaves(At(Mix(0.12f, 1f, (i + 0.5f * Roll(seed, leaf, 5) + 0.25f) / many)), a, leafy, phase + i, 0.012f);
             }
@@ -135,10 +137,23 @@ namespace Afterfall.Presentation.Art
                 float a = i * 6.2831853f / skirt + 0.4f * Roll(seed, i, 12);
                 Leaves(Flat(a) * (wide * Roll(seed, i, 13, 0.45f, 0.85f)) + Up * (tall * Roll(seed, i, 14, 0.15f, 0.42f)), a, leafy * 1.1f, i, 0.008f);
             }
+            if (berries == 0) return;
+            // They sit in twos and threes on the outer sprays, never beside them in the air.
+            float Outer((Vector3 Foot, Vector3 Grow, Vector3 Side) g)
+            {
+                Vector3 p = g.Foot + g.Grow * 0.6f;
+                return p.Y / tall + 0.15f * (p.X * p.X + p.Z * p.Z) / (wide * wide);
+            }
+            sprays.Sort((x, y) => Outer(y).CompareTo(Outer(x)));
+            int bearing = Math.Max(1, Math.Min(sprays.Count * 2 / 3, berries / 2));
             for (int i = 0; i < berries; i++)
             {
-                float a = i * 2.39996f, r = wide * MathF.Sqrt((i + 0.5f) / berries) * 0.92f, y = tall * (0.96f - 0.55f * r * r / (wide * wide)) * Roll(seed, i, 21, 0.72f, 1f);
-                Berry(t.Crown, Flat(a) * r + Up * y, 0.024f + 0.008f * Roll(seed, i, 22), new Vector4(0.36f * Roll(seed, i, 23, 0.7f, 1.2f), 0.022f, 0.035f, 1f), new Vector2(0.03f, i));
+                (Vector3 Foot, Vector3 Grow, Vector3 Side) g = sprays[i % bearing];
+                float k = Roll(seed, i, 21, 0.35f, 0.78f), across = Roll(seed, i, 24, -0.2f, 0.2f), r = 0.02f + 0.007f * Roll(seed, i, 22);
+                Vector3 over = Unit(Vector3.Cross(g.Side, g.Grow), Up);
+                if (over.Y < 0f) over = -over;
+                Vector3 at = g.Foot + g.Grow * k + g.Side * across - Up * (0.25f * g.Grow.Length() * k) + over * (r * 0.3f);
+                Berry(t.Crown, at, r, new Vector4(0.36f * Roll(seed, i, 23, 0.7f, 1.2f), 0.022f, 0.035f, 1f), new Vector2(0.03f, i));
             }
         }
 

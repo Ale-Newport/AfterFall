@@ -119,6 +119,11 @@ internal static class WoodsPreview
             if (level == 0)
                 for (int k = 0; k < 5; k++) picture.Add(TreeForge.CutStump((TreeKind)k, 0), new Vector3(-3f + k * 1.1f, 0f, -5.4f), k, 1f);
             Png.Write(Path.Combine(outDir, $"shrubs_{level}.png"), 1600, 900, picture.Render(new Vector3(0f, 3.2f, -9f), new Vector3(0f, 0.6f, 3f), 55f));
+            // A picker's view of the bushes with and without their berries.
+            var bushes = new WoodsPicture(1600, 900, leaves, bark);
+            for (int v = 0; v < TreeForge.ShrubVariants; v++)
+                for (int k = 0; k < 2; k++) bushes.Add(TreeForge.Grow(k == 0 ? ShrubKind.Berries : ShrubKind.BerriesPicked, v, level), new Vector3((v - 1f) * 2.3f, 0f, k * 2.4f), v, 1f);
+            Png.Write(Path.Combine(outDir, $"bushes_{level}.png"), 1600, 900, bushes.Render(new Vector3(0f, 1.7f, -3.6f), new Vector3(0f, 0.6f, 0.4f), 60f));
         }
     }
 
