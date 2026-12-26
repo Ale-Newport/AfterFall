@@ -10,6 +10,9 @@ namespace Afterfall.Presentation
     {
         private const float LookEvery = 0.25f, FlashSeconds = 0.8f;
 
+        /// <summary>How far each lens stands before the lamp under it, so that none flickers through another.</summary>
+        private const float LitProud = 0.002f, SmashedProud = 0.004f, BrakeProud = 0.005f;
+
         private struct Sheet
         {
             public MeshFilter Filter;
@@ -23,6 +26,7 @@ namespace Afterfall.Presentation
         private readonly List<Mesh> _bent = new List<Mesh>();
         private readonly Renderer[] _lens = new Renderer[4], _brakeLens = new Renderer[2], _amber = new Renderer[4], _smashed = new Renderer[4];
         private List<Sheet> _sheets;
+        private MeshFactory.DentMark[] _marks = System.Array.Empty<MeshFactory.DentMark>();
         private CarLamps _broken;
         private GameObject _shards, _cracks;
         private Light _blinker;
@@ -81,9 +85,10 @@ namespace Afterfall.Presentation
             }
             Mesh[] old = _bent.ToArray();
             _bent.Clear();
+            _marks = MeshFactory.MarksOf(v, Def);
             foreach (Sheet s in _sheets)
             {
-                Mesh bent = v.Dents.Count > 0 ? MeshFactory.Dented(s.Whole, s.Offset, v, Def, s.Painted) : null;
+                Mesh bent = _marks.Length > 0 ? MeshFactory.Dented(s.Whole, s.Offset, _marks, s.Painted) : null;
                 s.Filter.sharedMesh = bent != null ? bent : s.Whole;
                 if (bent != null) _bent.Add(bent);
             }
@@ -92,8 +97,13 @@ namespace Afterfall.Presentation
             for (int i = 0; i < 4; i++)
             {
                 var lamp = (CarLamps)(1 << i);
-                if (!Works(lamp) && _smashed[i] == null) _smashed[i] = Lens(lamp, "Smashed lamp", RubberMat, 0.004f);
+                if (!Works(lamp) && _smashed[i] == null) _smashed[i] = Lens(lamp, "Smashed lamp", RubberMat, SmashedProud);
                 if (_smashed[i] != null) _smashed[i].enabled = !Works(lamp);
+                // The lenses sit on the metal, wherever it is now.
+                SetLens(_smashed[i], LensAt(lamp, SmashedProud));
+                SetLens(_lens[i], LensAt(lamp, LitProud));
+                if (i >= 2) SetLens(_brakeLens[i - 2], LensAt(lamp, BrakeProud));
+                SetLens(_amber[i], IndicatorAt(i));
             }
         }
 
@@ -119,6 +129,13 @@ namespace Afterfall.Presentation
                     _shards = Shapes.Mesh(_doors[0], "Shards", MeshFactory.Shards(whole), GlassMat, Vector3.zero, null, false);
                 }
             }
+            else if (!v.WindowBroken && _shards != null)
+            {
+                // New glass has been fitted.
+                Destroy(_shards);
+                _shards = null;
+                _doors[0].Find("Window").GetComponent<Renderer>().enabled = true;
+            }
             int crack = v.Body < DentRules.Crazed ? 2 : v.Body < DentRules.Cracked ? 1 : 0;
             if (crack == _crackShown) return;
             _crackShown = crack;
@@ -128,15 +145,37 @@ namespace Afterfall.Presentation
 
         // ------------------------------------------------------------------ lamps
 
-        private Renderer Lens(CarLamps lamp, string name, Material mat, float proud)
+        /// <summary>Where a lens sits on the undamaged vehicle, <paramref name="proud"/> metres before the lamp.</summary>
+        private Vector3 LensAt(CarLamps lamp, float proud)
         {
             Afterfall.Core.Vec3 at = DentRules.LampAt(Def, lamp);
+            bool head = lamp == CarLamps.HeadLeft || lamp == CarLamps.HeadRight;
+            return new Vector3(at.X, at.Y, !head ? at.Z - 0.03f - proud : (Def.Category == VehicleCategory.Atv ? at.Z : MeshFactory.CarNose + 0.046f) + proud);
+        }
+
+        /// <summary>In front the indicators sit in the bumper, behind beside the tail lamps.</summary>
+        private Vector3 IndicatorAt(int i)
+        {
+            float side = i % 2 == 0 ? -1f : 1f;
+            if (i < 2) return new Vector3(side * 0.66f, 0.45f, MeshFactory.CarNose + 0.12f);
+            Afterfall.Core.Vec3 tail = DentRules.LampAt(Def, CarLamps.TailLeft);
+            return new Vector3(side * 0.43f, tail.Y, tail.Z - 0.032f);
+        }
+
+        private void SetLens(Renderer lens, Vector3 at)
+        {
+            if (lens != null) lens.transform.localPosition = at + MeshFactory.DentPush(_marks, at, out _);
+        }
+
+        private Renderer Lens(CarLamps lamp, string name, Material mat, float proud)
+        {
             bool head = lamp == CarLamps.HeadLeft || lamp == CarLamps.HeadRight, atv = Def.Category == VehicleCategory.Atv;
-            float z = !head ? at.Z - 0.03f - proud : (atv ? at.Z : MeshFactory.CarNose + 0.046f) + proud;
             Mesh mesh = head ? MeshFactory.HeadLens : MeshFactory.Box(atv ? new Vector3(0.16f, 0.07f, 0.01f) : new Vector3(0.23f, 0.12f, 0.01f), 0.003f);
-            GameObject go = Shapes.Mesh(_model, name, mesh, mat, new Vector3(at.X, at.Y, z), null, false);
+            GameObject go = Shapes.Mesh(_model, name, mesh, mat, Vector3.zero, null, false);
             go.layer = Layers.Vehicle;
-            return go.GetComponent<Renderer>();
+            var lens = go.GetComponent<Renderer>();
+            SetLens(lens, LensAt(lamp, proud));
+            return lens;
         }
 
         private static void Show(Renderer r, bool on)
@@ -154,8 +193,8 @@ namespace Afterfall.Presentation
                 if (on && _lens[i] == null)
                 {
                     if (_headLit == null) _headLit = MaterialLibrary.EmissiveInstance(new Color(1f, 0.97f, 0.88f), new Color(3.2f, 3f, 2.6f));
-                    if (_tailLit == null) _tailLit = MaterialLibrary.EmissiveInstance(new Color(0.5f, 0.03f, 0.02f), new Color(0.9f, 0.05f, 0.03f));
-                    _lens[i] = Lens(lamp, "Lit lamp", i < 2 ? _headLit : _tailLit, 0.002f);
+                    if (_tailLit == null) _tailLit = MaterialLibrary.EmissiveInstance(new Color(0.5f, 0.03f, 0.02f), new Color(0.6f, 0.02f, 0.01f));
+                    _lens[i] = Lens(lamp, "Lit lamp", i < 2 ? _headLit : _tailLit, LitProud);
                 }
                 Show(_lens[i], on);
             }
@@ -165,8 +204,8 @@ namespace Afterfall.Presentation
                 bool on = braking && Works(lamp);
                 if (on && _brakeLens[i] == null)
                 {
-                    if (_brakeLit == null) _brakeLit = MaterialLibrary.EmissiveInstance(new Color(1f, 0.06f, 0.04f), new Color(3.4f, 0.16f, 0.09f));
-                    _brakeLens[i] = Lens(lamp, "Brake lamp", _brakeLit, 0.005f);
+                    if (_brakeLit == null) _brakeLit = MaterialLibrary.EmissiveInstance(new Color(1f, 0.06f, 0.04f), new Color(1.7f, 0.03f, 0.015f));
+                    _brakeLens[i] = Lens(lamp, "Brake lamp", _brakeLit, BrakeProud);
                 }
                 Show(_brakeLens[i], on);
             }
@@ -179,18 +218,14 @@ namespace Afterfall.Presentation
 
         private void BuildIndicators()
         {
-            if (_amberLit == null) _amberLit = MaterialLibrary.EmissiveInstance(new Color(1f, 0.5f, 0.06f), new Color(3f, 1.25f, 0.1f));
+            if (_amberLit == null) _amberLit = MaterialLibrary.EmissiveInstance(new Color(1f, 0.5f, 0.06f), new Color(1.7f, 0.5f, 0.01f));
             for (int i = 0; i < 4; i++)
             {
-                bool front = i < 2;
-                float side = i % 2 == 0 ? -1f : 1f;
-                Afterfall.Core.Vec3 tail = DentRules.LampAt(Def, CarLamps.TailLeft);
-                // In front they sit in the bumper, behind beside the tail lamps.
-                Vector3 at = front ? new Vector3(side * 0.66f, 0.45f, MeshFactory.CarNose + 0.12f) : new Vector3(side * 0.43f, tail.Y, tail.Z - 0.032f);
-                GameObject go = Shapes.Mesh(_model, "Indicator", MeshFactory.Box(new Vector3(0.12f, 0.07f, 0.012f), 0.003f), _amberLit, at, null, false);
+                GameObject go = Shapes.Mesh(_model, "Indicator", MeshFactory.Box(new Vector3(0.12f, 0.07f, 0.012f), 0.003f), _amberLit, Vector3.zero, null, false);
                 go.layer = Layers.Vehicle;
                 _amber[i] = go.GetComponent<Renderer>();
                 _amber[i].enabled = false;
+                SetLens(_amber[i], IndicatorAt(i));
             }
             _blinker = new GameObject("Indicator light").AddComponent<Light>();
             _blinker.transform.SetParent(transform, false);

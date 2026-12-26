@@ -68,8 +68,9 @@ namespace Afterfall.Presentation.UI
 
         private static void Lamp(Label lamp, Color c, bool lit)
         {
-            Color want = lit ? c : new Color(1f, 1f, 1f, 0.16f);
-            if (lamp.resolvedStyle.color != want) lamp.style.color = want;
+            // Like in a real car: dark until there is something to say.
+            UiKit.Show(lamp, lit);
+            if (lit && lamp.resolvedStyle.color != c) lamp.style.color = c;
         }
 
         private void Draw(MeshGenerationContext ctx)
