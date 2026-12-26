@@ -5,14 +5,14 @@ using static Afterfall.Presentation.Art.TextureSynth;
 namespace Afterfall.Presentation.Art
 {
     /// <summary>
-    /// The sprays of leaves and needles that all crowns are built from, sixteen on one sheet: two with plain oval
-    /// leaves and two with lobed ones, those of the forest (LeafAtlas.Forest.cs), and four that grow low (LeafAtlas.Low.cs). Red is the tone of a spot, green
+    /// The sprays of leaves and needles that all crowns are built from, fifteen on one sheet: two with plain oval
+    /// leaves and two with lobed ones, those of the forest (LeafAtlas.Forest.cs), and three of the fields (LeafAtlas.Low.cs). Red is the tone of a spot, green
     /// and blue its slope, alpha its cover, whose smaller mip levels keep as much of it as the first, so that crowns do
     /// not thin out with distance, and as much of the difference between their leaves. Plain C# (no UnityEngine), like the other surfaces.
     /// </summary>
     public static partial class LeafAtlas
     {
-        public const int Cell = 512, Across = 4, Down = 4, Size = Cell * Across, High = Cell * Down, Sprays = Across * Down;
+        public const int Cell = 512, Across = 4, Down = 4, Size = Cell * Across, High = Cell * Down, Sprays = 15;
         /// <summary>Alpha below this is cut away.</summary>
         public const float Cutoff = 0.42f;
 
@@ -37,7 +37,7 @@ namespace Afterfall.Presentation.Art
             Parallel.For(0, Sprays, n =>
             {
                 if (n < 4) Spray(sheet, n);
-                else if (n < Fern) ForestSpray(sheet, n);
+                else if (n < Sheaf) ForestSpray(sheet, n);
                 else LowSpray(sheet, n);
             });
             float[][] level = { sheet.Tone, sheet.Nx, sheet.Ny, sheet.Cover };

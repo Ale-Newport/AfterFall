@@ -3,11 +3,11 @@ using static Afterfall.Presentation.Art.TextureSynth;
 
 namespace Afterfall.Presentation.Art
 {
-    // What stands low: the frond of a fern, a sheaf of grain, bilberries and grass.
+    // What the fields are made of: a sheaf of grain, a herb with small leaves and young blades.
     public static partial class LeafAtlas
     {
-        /// <summary>A fern's frond, a handful of stalks with their ears, a low bush of small leaves, a tuft of grass.</summary>
-        public const int Fern = 12, Sheaf = 13, Heath = 14, Tuft = 15;
+        /// <summary>A handful of stalks with their ears, a herb with small leaves, a tuft of young blades.</summary>
+        public const int Sheaf = 12, Herb = 13, Tuft = 14;
 
         private static void LowSpray(Sheet s, int n)
         {
@@ -16,43 +16,10 @@ namespace Afterfall.Presentation.Art
                 for (int x = 0; x < Cell; x++) s.Tone[(oy + y) * Size + ox + x] = 0.45f;
             switch (n)
             {
-                case Fern: PaintFern(s, ox, oy); break;
                 case Sheaf: PaintSheaf(s, ox, oy); break;
-                case Heath: PaintHeath(s, ox, oy); break;
+                case Herb: PaintHerb(s, ox, oy); break;
                 default: PaintTuft(s, ox, oy); break;
             }
-        }
-
-        // A feather of feathers: every side leaf has its own row of small ones, shorter towards its tip.
-        private static void PaintFern(Sheet s, int ox, int oy)
-        {
-            const int pairs = 25;
-            for (int i = 0; i < pairs; i++)
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    int k = 7100 + i * 2 + (side > 0 ? 1 : 0);
-                    float t = (i + 0.5f + 0.25f * side) / pairs, at = 0.1f + 0.87f * t;
-                    float reach = 0.46f * SmoothStep(-0.25f, 0.28f, t) * MathF.Pow(1f - t, 0.8f) * (0.88f + 0.2f * Roll(k, 60)) + 0.012f;
-                    float lean = side * (1.36f - 0.4f * t + 0.12f * (Roll(k, 61) - 0.5f)), tone = 0.48f + 0.2f * t + 0.14f * (Roll(k, 62) - 0.5f), tiltY = 0.35f * (Roll(k, 63) - 0.5f);
-                    int leaflets = Math.Max(3, (int)(reach / 0.0135f));
-                    float px = 0.5f, py = at;
-                    for (int j = 0; j < leaflets; j++)
-                    {
-                        float f = (j + 0.5f) / leaflets, way = lean + side * 0.16f * f, step = reach / leaflets;
-                        float nx = px + MathF.Sin(way) * step, ny = py + MathF.Cos(way) * step;
-                        Stroke(s, ox, oy, px, py, nx, ny, 1.2f, 1f, tone * 0.78f, 0.4f, 0f, 0f);
-                        float l = (0.012f + 0.052f * reach) * MathF.Pow(1f - f, 0.55f) * SmoothStep(-0.35f, 0.12f, f) + 0.004f;
-                        for (int wing = -1; wing <= 1; wing += 2)
-                        {
-                            float turn = way + wing * 1.12f;
-                            Stroke(s, ox, oy, nx, ny, nx + MathF.Sin(turn) * l, ny + MathF.Cos(turn) * l, 2.9f, 1.5f, tone * (wing * side > 0 ? 0.92f : 1.1f) * (0.92f + 0.16f * Roll(k * 41 + j, 64)), 0.45f, wing * 0.12f, tiltY);
-                        }
-                        px = nx;
-                        py = ny;
-                    }
-                }
-            Stroke(s, ox, oy, 0.5f, 0f, 0.5f, 0.5f, 3f, 1.9f, 0.36f, 0.5f, 0f, 0f);
-            Stroke(s, ox, oy, 0.5f, 0.5f, 0.5f, 0.985f, 1.9f, 0.7f, 0.42f, 0.5f, 0f, 0f);
         }
 
         /// <summary>A line that bends from one direction into another, in pieces: a stalk or a blade. Gives back where it ends and points.</summary>
@@ -101,7 +68,7 @@ namespace Afterfall.Presentation.Art
         }
 
         // Many thin stems that fork, set with small leaves up to the top.
-        private static void PaintHeath(Sheet s, int ox, int oy)
+        private static void PaintHerb(Sheet s, int ox, int oy)
         {
             const int stems = 17;
             for (int i = 0; i < stems; i++)

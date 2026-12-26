@@ -23,8 +23,13 @@ namespace Afterfall.Presentation
         private Light[] _headlights;
         private Light _taillights;
         private float _beamStrength, _glare = 1f;
-        // As far as this the way must be clear for the beams to have their full strength.
+        // As far as this the way must be clear for the beams to have their full strength, over as much of it as the road is wide
+        // there: a trunk or a post straight ahead takes one ray's part of it.
         private const float BeamClear = 30f;
+        private static readonly Vector2[] BeamRays =
+        {
+            Vector2.zero, new Vector2(0.045f, 0f), new Vector2(-0.045f, 0f), new Vector2(0.09f, 0f), new Vector2(-0.09f, 0f), new Vector2(0.135f, 0f), new Vector2(-0.135f, 0f)
+        };
         private bool _wasRunning;
         private float _revs, _nextExhaust;
 
@@ -80,9 +85,10 @@ namespace Afterfall.Presentation
             }
             if (lit)
             {
-                // Right before a wall the eye gets used to the glare.
-                bool blocked = Physics.Raycast(transform.TransformPoint(new Vector3(0f, 1f, Def.SizeZ * 0.5f + 0.1f)), transform.forward, out RaycastHit hit, BeamClear, Layers.SolidMask | 1 << Layers.Vehicle, QueryTriggerInteraction.Ignore);
-                _glare = Mathf.Lerp(_glare, blocked ? Mathf.Max(0.01f, hit.distance * hit.distance / (BeamClear * BeamClear)) : 1f, 1f - Mathf.Exp(-6f * dt));
+                // Right before a wall or the back of another car the eye gets used to the glare.
+                Vector3 from = transform.TransformPoint(new Vector3(0f, 1f, Def.SizeZ * 0.5f + 0.1f)), ahead = transform.forward;
+                float open = LampGlare.Open(from, ahead, BeamRays, BeamClear, 0.002f, 3);
+                _glare = Mathf.Lerp(_glare, open, 1f - Mathf.Exp(-6f * dt));
                 foreach (Light l in _headlights) l.intensity = _beamStrength * _glare;
             }
             bool braking = Driven && running && (Braking || Mathf.Abs(ForwardSpeed) < 0.3f), tail = lit && (Works(CarLamps.TailLeft) || Works(CarLamps.TailRight));

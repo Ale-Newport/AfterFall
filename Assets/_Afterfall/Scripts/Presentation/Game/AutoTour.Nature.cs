@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Weather;
@@ -131,7 +132,7 @@ namespace Afterfall.Presentation
                 yield return Capture("nature_" + name);
             }
 
-            void Trees(string where) => Line($"Trees at {where}: {string.Join("/", gc.Woods.Drawn)} by level, {gc.Woods.ShadowsOnly} for their shadow, {gc.Woods.FloorDrawn} patches of undergrowth, {gc.Woods.Draws} draws, {gc.Woods.VisibleCells} parts as cards, {gc.Woods.Bodies} with a body");
+            void Trees(string where) => Line($"Trees at {where}: {string.Join("/", gc.Woods.Drawn)} by level, {gc.Woods.ShadowsOnly} for their shadow, {gc.Woods.Draws} draws, {gc.Woods.VisibleCells} parts as cards, {gc.Woods.Bodies} with a body");
 
             // Inside a wood with the low sun behind it.
             Vec3 wood = Place(basin, 6200f, 6940f, 700f, (x, z) => Wooded(basin, x, z) && Cover(x, z) > 0.9f && Cover(x + 25f, z) > 0.8f && Cover(x - 25f, z) > 0.8f && Cover(x, z + 25f) > 0.8f && Cover(x, z - 25f) > 0.8f);
@@ -403,6 +404,7 @@ namespace Afterfall.Presentation
             yield return DrivingTo(gc, ForestLane, "the forest road");
             SkipTo(gc, 23.0);
             yield return Until(() => gc.Woods.StandAround(gc.Player.transform.position, GameController.WoodsSight), 30f);
+            yield return InTheTorchBeam(gc);
             VehicleView car = null;
             yield return DrivingCar(gc, "sedan", ForestLane.At(gc, 5f), ForestLane.Yaw, null, v => car = v);
             if (car == null) yield break;
@@ -412,6 +414,81 @@ namespace Afterfall.Presentation
             Check(car.HeadlightsOn, "The headlights are on by night");
             yield return DrivingPicture(gc, "nature_72_at_the_wheel", car, new Vector3(0f, 2.6f, -6.5f), new Vector3(0f, 1f, 12f), 60f);
             yield return DrivingPicture(gc, "nature_73_headlights_from_the_verge", car, new Vector3(-4.5f, 2.2f, 1f), new Vector3(0f, 0.6f, 20f), 60f);
+
+            float front = car.Def.SizeZ * 0.5f;
+            Film(gc, true);
+            foreach ((float metres, string name) in new[] { (6f, "nature_76_infected_6_m_before_the_car"), (15f, "nature_77_infected_15_m_before_the_car") })
+            {
+                Vector3 lamps = car.transform.position + car.transform.forward * front;
+                ZombieState z = null;
+                yield return Foe(gc, lamps + car.transform.forward * metres, lamps, made => z = made);
+                DrivingFilm(gc, car, new Vector3(-1.7f, 1.9f, front - 0.5f), new Vector3(0f, 1f, front + metres), metres > 10f ? 24f : 40f);
+                yield return Seconds(1.2f);
+                yield return NotBurntOut(gc, z, name, $"An infected {metres:0} m before the headlights");
+                RemoveZombies(gc);
+            }
+            Film(gc, false);
+        }
+
+        /// <summary>An infected on the dark road three and six metres before the survivor's torch, seen past the survivor's shoulder.</summary>
+        private IEnumerator InTheTorchBeam(GameController gc)
+        {
+            yield return ByTorchlight(gc, ForestLane.At(gc, 30f), ForestLane.Way, "nature_74_forest_road_torch", "the forest road");
+            gc.Player.FaceAim(0f);
+            gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = false;
+            foreach ((float metres, string name) in new[] { (3f, "nature_75_infected_3_m_before_the_torch"), (6f, "nature_75_infected_6_m_before_the_torch") })
+            {
+                Vector3 me = gc.Player.transform.position, there = me + gc.Player.transform.forward * metres;
+                ZombieState z = null;
+                yield return Foe(gc, there, me, made => z = made);
+                PlaceCamera(gc, me + gc.Player.transform.right * 0.9f + Vector3.up * 1.65f, there + Vector3.up, metres > 4f ? 36f : 52f);
+                yield return Seconds(1.2f);
+                yield return NotBurntOut(gc, z, name, $"An infected {metres:0} m before the torch");
+                RemoveZombies(gc);
+            }
+            gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = true;
+            gc.ToggleCarriedLight();
+        }
+
+        /// <summary>
+        /// A picture of somebody in the light of a lamp, and how much of them is burnt out in it. What belongs to them is what
+        /// changes when they are taken out of the picture; a pixel is burnt out when next to nothing of its colour is left.
+        /// </summary>
+        private IEnumerator NotBurntOut(GameController gc, ZombieState z, string name, string who)
+        {
+            ZombieView view = gc.Sync.ZombieViewOf(z.Id);
+            if (view == null)
+            {
+                Check(false, who + " is there");
+                yield break;
+            }
+            yield return Capture(name);
+            Time.timeScale = 0f;
+            yield return Shoot();
+            Color32[] with = _shot;
+            List<Renderer> shown = view.GetComponentsInChildren<Renderer>().Where(r => r.enabled).ToList();
+            foreach (Renderer r in shown) r.enabled = false;
+            yield return Shoot();
+            Color32[] without = _shot;
+            foreach (Renderer r in shown) r.enabled = true;
+            Time.timeScale = 1f;
+
+            // As high as they stand in the picture and half as wide.
+            Camera camera = gc.CameraRig.Camera;
+            Vector3 feet = view.transform.position, foot = camera.WorldToScreenPoint(feet), head = camera.WorldToScreenPoint(feet + Vector3.up * 1.95f);
+            int half = Mathf.CeilToInt((head.y - foot.y) * 0.25f), width = Screen.width, all = 0, burnt = 0;
+            float light = 0f;
+            for (int y = Mathf.Max(0, (int)foot.y); y < Mathf.Min(Screen.height, head.y); y++)
+                for (int x = Mathf.Max(0, (int)foot.x - half); x < Mathf.Min(width, foot.x + half); x++)
+                {
+                    Color32 a = with[y * width + x], b = without[y * width + x];
+                    if (Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 18) continue;
+                    all++;
+                    light += (a.r + a.g + a.b) / 765f;
+                    if (Mathf.Min(a.r, Mathf.Min(a.g, a.b)) >= 226) burnt++;
+                }
+            float share = burnt / Mathf.Max(1f, all), mean = light / Mathf.Max(1f, all);
+            Check(all > 500 && share < 0.03f && mean > 0.15f, $"{who} is lit and keeps its details: {share * 100f:0.0} % of its {all} pixels burnt out (at most 3), {mean:0.00} light in the mean (at least 0.15)");
         }
 
         /// <summary>Each kind of tree by itself, its bark, its leaves from below, and what lies and grows between them.</summary>

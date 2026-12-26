@@ -60,6 +60,7 @@ namespace Afterfall.Presentation
                 Player.Teleport(spot);
                 Vector3 face = to.Position.ToUnity() - spot;
                 CameraRig.Look(Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, 12);
+                CameraRig.Settle();
                 Session.ReportPlayerTransform(spot.ToSim(), Session.Player.Yaw, new PlayerActivity());
                 Toast($"Arrived at {to.Name} · {to.Mode}", Severity.Info);
             }

@@ -15,8 +15,9 @@ namespace Afterfall.Presentation
     public sealed partial class Woods
     {
         /// <summary>
-        /// How far from the survivor the woodland has bodies, and how far from the middle of the NavMesh to each side it is
-        /// baked in: the window follows the survivor only every 80 m, and even then nobody walks through a trunk within 120 m of him.
+        /// How far from the survivor the woodland has bodies, and how far from the middle of the NavMesh to each side its trunks
+        /// are cut out of the walkable ground. The window reaches 256 m and follows the survivor once they are 80 m from its
+        /// middle: in its outer 56 m walkers pass through trunks, but never within some 110 m of the survivor.
         /// </summary>
         public const float SolidRadius = 70f, NavRadius = 200f;
         private const int MostMoved = 40;
@@ -116,6 +117,7 @@ namespace Afterfall.Presentation
             Body b = _bodies[key];
             _bodies.Remove(key);
             b.Object.SetActive(false);
+            b.Tile = null;
             _spare.Push(b);
         }
 
@@ -276,14 +278,14 @@ namespace Afterfall.Presentation
                 foreach (Tile tile in _tiles.Values)
                 {
                     if (tile.Grove == null || TileDistance(at, tile.X, tile.Z) > reach) continue;
-                    Cover(tile, tile.Grove, 0, s, at, half, reach);
-                    if (tile.Floor != null) Cover(tile, tile.Floor, OnFloor, s, at, half, reach);
+                    Cover(tile, s, at, half, reach);
                 }
             }
         }
 
-        private void Cover(Tile tile, Grove g, int mark, Structure s, Vector3 at, Vector3 half, float reach)
+        private void Cover(Tile tile, Structure s, Vector3 at, Vector3 half, float reach)
         {
+            Grove g = tile.Grove;
             int x0 = Mathf.Clamp(Mathf.FloorToInt((at.x - reach - tile.X * WorldLayout.ChunkSize) / CellSize), 0, Cells - 1), x1 = Mathf.Clamp(Mathf.FloorToInt((at.x + reach - tile.X * WorldLayout.ChunkSize) / CellSize), 0, Cells - 1);
             int z0 = Mathf.Clamp(Mathf.FloorToInt((at.z - reach - tile.Z * WorldLayout.ChunkSize) / CellSize), 0, Cells - 1), z1 = Mathf.Clamp(Mathf.FloorToInt((at.z + reach - tile.Z * WorldLayout.ChunkSize) / CellSize), 0, Cells - 1);
             for (int cz = z0; cz <= z1; cz++)
@@ -293,10 +295,27 @@ namespace Afterfall.Presentation
                         ref Stand stand = ref g.Stands[i];
                         if (stand.Plant < 0 || stand.Gone || Mathf.Abs(stand.Y - at.y) > 4f || !Within(stand, at, half, s.Yaw, stand.Model < WoodsKit.Trees ? 0.3f : Mathf.Min(0.8f, stand.Reach * 0.6f))) continue;
                         stand.Gone = true;
-                        if (mark == 0) Spoil(tile, stand);
+                        Spoil(tile, stand);
                         if (!_cleared.TryGetValue(s.Id, out List<(Tile, int)> under)) _cleared[s.Id] = under = new List<(Tile, int)>();
-                        under.Add((tile, i | mark));
+                        under.Add((tile, i));
                     }
+        }
+
+        /// <summary>
+        /// A tile that is dropped is let go for good, also when buildings stand in it. If it grows again, they clear what is
+        /// under them once more (<see cref="Arrived"/>).
+        /// </summary>
+        private void Forget(Tile tile)
+        {
+            _torn.Clear();
+            foreach (KeyValuePair<EntityId, List<(Tile Tile, int Index)>> kv in _cleared)
+            {
+                List<(Tile Tile, int Index)> under = kv.Value;
+                for (int i = under.Count - 1; i >= 0; i--)
+                    if (under[i].Tile == tile) under.RemoveAt(i);
+                if (under.Count == 0) _torn.Add(kv.Key);
+            }
+            foreach (EntityId id in _torn) _cleared.Remove(id);
         }
 
         /// <summary>What stood where a building was taken down comes back, as it does when the game is loaded; unless it was cut meanwhile.</summary>
@@ -311,11 +330,6 @@ namespace Afterfall.Presentation
                 foreach ((Tile tile, int i) in _cleared[id])
                 {
                     if (!_tiles.TryGetValue(ChunkContent.ChunkKey(tile.X, tile.Z), out Tile now) || now != tile) continue;
-                    if ((i & OnFloor) != 0)
-                    {
-                        if (tile.Floor != null) tile.Floor.Stands[i & ~OnFloor].Gone = false;
-                        continue;
-                    }
                     tile.Grove.Stands[i].Gone = false;
                     Spoil(tile, tile.Grove.Stands[i]);
                 }

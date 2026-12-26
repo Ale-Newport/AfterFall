@@ -51,7 +51,7 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
-        public void UndergrowthAndStumpsAreWhole()
+        public void BushesAndStumpsAreWhole()
         {
             for (int kind = 0; kind < TreeForge.ShrubKinds; kind++)
                 for (int variant = 0; variant < TreeForge.ShrubVariants; variant++)
@@ -192,6 +192,29 @@ namespace Afterfall.Tests.PlayMode
             Assert.Greater(shown, 0, "the crop that was sown is drawn");
             // Low (0.65) and the strategic view (50 degrees).
             Assert.Greater(size * 0.65f / (2f * Mathf.Tan(25f * Mathf.Deg2Rad) * gone), 150f, "metres from which it is seen on Low");
+        }
+
+        [Test]
+        public void ASownPlotCanBeToldFromBareEarthFromAcrossTheFarm([Values("leafy", "grain", "tall", "vine", "flower")] string form, [Values(0f, 0.1f, 0.35f)] float growth, [Values(0f, 100f)] float water)
+        {
+            var plot = new GameObject("Plot");
+            var def = new BuildingDefinition { Id = "field_in_a_test", Visual = "field", SizeX = 2.2f, SizeY = 0.15f, SizeZ = 1.3f };
+            StructureVisuals.Build(plot.transform, def, null, false);
+            var view = plot.AddComponent<StructureView>();
+            view.Def = def;
+            view.BuiltComplete = true;
+            view.CacheParts();
+            MeshRenderer soil = plot.GetComponentsInChildren<MeshRenderer>().Single(r => r.sharedMaterial.name.StartsWith("srf:soil:"));
+            float Green(string seed, float away)
+            {
+                view.RefreshVisualState(new Structure { DefId = def.Id, State = StructureState.Complete, Crop = new CropState { SeedId = seed, Growth = growth, Water = water } }, 0.02f, new Vector3(0f, 0f, -away), form);
+                Color c = soil.sharedMaterial.GetColor("_BaseColor").linear;
+                return c.g / c.r;
+            }
+            float bare = Green("", 30f), near = Green("wheat_seed", 3f), far = Green("wheat_seed", 30f);
+            Object.DestroyImmediate(plot);
+            Assert.AreEqual(bare, near, 0.001f, "from near by the bed is earth, and the leaves can be seen");
+            Assert.Greater(far, bare * 1.4f, "from afar it has the green of what grows on it");
         }
 
         [Test]

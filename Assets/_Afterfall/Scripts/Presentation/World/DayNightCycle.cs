@@ -20,6 +20,10 @@ namespace Afterfall.Presentation
         /// <summary>The light in the sky now, the sun or the moon: URP's main light. Null at dusk, when neither shines.</summary>
         internal static Light Shining { get; private set; }
 
+        // How much light on a body the eye takes as it is by night (AfterfallGlare.hlsl).
+        private const float GlareByNight = 1.2f;
+        private static readonly int GlareId = Shader.PropertyToID("_AfterfallGlare");
+
         private GameController _gc;
         private Light _sun, _moon;
 
@@ -65,6 +69,9 @@ namespace Afterfall.Presentation
             Apply((float)clock.TimeOfDay01, clock.Daylight01, _sun, _moon, cam, weather);
         }
 
+        // Without a sky of ours nobody says how much is too much.
+        private void OnDestroy() => Shader.SetGlobalFloat(GlareId, 0f);
+
         /// <summary>Weather for <see cref="Apply"/>: cloud, rain and storm 0–1 and a lightning flash 0–1 (default = clear).</summary>
         public struct WeatherLook
         {
@@ -101,6 +108,8 @@ namespace Afterfall.Presentation
             moon.shadowStrength = look.ShadowStrength;
             moon.enabled = !sun.enabled && moon.intensity > 0.005f;
             Shining = sun.enabled ? sun : moon.enabled ? moon : null;
+            // The sun is never glare; and an eye that has opened in a dark room bears less.
+            Shader.SetGlobalFloat(GlareId, (GlareByNight + 3f * sun.intensity) * Mathf.Pow(2f, -Mathf.Max(0f, SkyRig.Adaptation)));
 
             RenderSettings.ambientSkyColor = look.AmbientSky;
             RenderSettings.ambientEquatorColor = look.AmbientEquator;

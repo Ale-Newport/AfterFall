@@ -95,6 +95,23 @@ namespace Afterfall.Presentation
         public static CropStage StageOf(float growth) =>
             growth >= 1f ? CropStage.Ripe : growth >= 0.78f ? CropStage.Turning : growth >= 0.5f ? CropStage.Green : growth >= 0.18f ? CropStage.Young : CropStage.Sprout;
 
+        // The colour of a bed full of first leaves, for each form: what the eye makes of them where it can no longer tell them apart.
+        private static readonly Color[] FirstLeaves =
+        {
+            new Color(0.32f, 0.47f, 0.2f), new Color(0.5f, 0.58f, 0.26f), new Color(0.38f, 0.55f, 0.2f), new Color(0.25f, 0.44f, 0.24f), new Color(0.44f, 0.54f, 0.34f)
+        };
+
+        /// <summary>
+        /// The colour of the bed they stand in, seen from <paramref name="away"/> metres. Near by it is the earth; from across
+        /// the farm and from the strategic view the first leaves are smaller than a pixel, and it takes on their green, so that
+        /// a sown plot can be told from bare earth. Once the crop covers the bed its own leaves do that.
+        /// </summary>
+        public Color Bed(Color earth, float growth, float away)
+        {
+            if (Stage == null) return earth;
+            return Color.Lerp(earth, FirstLeaves[_form], 0.55f * Mathf.InverseLerp(10f, 26f, away) * (1f - Mathf.InverseLerp(0.5f, 0.8f, growth)));
+        }
+
         /// <summary>Shows a crop of a form at its growth (0 to 1); without a name the form stays the one shown.</summary>
         public void Show(bool planted, string form, float growth)
         {

@@ -117,7 +117,7 @@ namespace Afterfall.Tests
         }
 
         [Test]
-        public void TheInsideOfAForest_HasUndergrowthAndRoomToWalk()
+        public void TheInsideOfAForest_HasBushesAndRoomToWalk()
         {
             WorldLayout l = Coast();
             Plant[] all = Grow(l, 12, 13).Plants;
@@ -187,68 +187,6 @@ namespace Afterfall.Tests
             double ms = sw.Elapsed.TotalMilliseconds / 4;
             TestContext.Progress.WriteLine($"Woodland: {plants} plants on a tile in {ms:0.0} ms");
             Assert.Less(ms, 400, "it is planted on a worker while the chunk streams in");
-        }
-
-        private static Woodland.Tile Low(WorldLayout l, int tx, int tz) => new Woodland().Undergrowth(l, Seed, l.EnsureChunk(tx, tz), tx, tz);
-
-        [Test]
-        public void TheFloorOfAForest_IsCovered_AtFixedPlaces_AndOffTheRoads()
-        {
-            WorldLayout l = Coast();
-            Plant[] low = Low(l, 12, 13).Plants, again = Low(Coast(), 12, 13).Plants;
-            Assert.AreEqual(low.Length, again.Length);
-            for (int i = 0; i < low.Length; i++)
-            {
-                Assert.AreEqual(low[i].Slot, again[i].Slot);
-                Assert.AreEqual(low[i].X, again[i].X);
-                Assert.AreEqual(low[i].Kind, again[i].Kind);
-                Assert.IsNull(low[i].NodeId, "nobody can work on it");
-                Assert.AreEqual(l.HeightAt(low[i].X, low[i].Z), low[i].Y, 0.01f);
-            }
-            var own = new HashSet<int>(Grow(l, 12, 13).Plants.Select(p => p.Slot));
-            Assert.IsFalse(low.Any(p => own.Contains(p.Slot)), "a slot names one plant");
-            foreach (Growth k in new[] { Growth.Fern, Growth.Heath, Growth.Grass, Growth.Stones }) Assert.Greater(low.Count(p => p.Kind == k), 60, k.ToString());
-
-            WoodlandField f = l.Woods.Field(l, Seed, 12, 13);
-            int squares = 0, bare = 0, patches = 0;
-            for (float z = f.MinZ + 6f; z < f.MinZ + 506f; z += 12f)
-                for (float x = f.MinX + 6f; x < f.MinX + 506f; x += 12f)
-                {
-                    if (f.Cover(x, z) < 0.9f || f.Trail(x, z) < 8f) continue;
-                    int here = low.Count(p => Math.Abs(p.X - x) < 6f && Math.Abs(p.Z - z) < 6f);
-                    squares++;
-                    patches += here;
-                    if (here == 0) bare++;
-                }
-            Assert.Greater(squares, 200);
-            Assert.Less(bare, squares * 0.12f, "squares of 12 m with nothing but litter");
-            Assert.That(patches / (float)squares, Is.InRange(3.5f, 11f), "patches on 144 square metres: a floor with gaps in it, neither bare nor closed");
-
-            foreach ((int x, int z) in new[] { (12, 13), (5, 9), (3, 16), (8, 4), (10, 15) })
-            {
-                ChunkContent c = l.EnsureChunk(x, z);
-                var ways = l.Roads.Where(r => !r.FootOnly).SelectMany(r => r.Points.Skip(1).Select((p, i) => (A: r.Points[i], B: p, Half: r.Width * 0.5f)))
-                    .Where(w => Math.Max(w.A.X, w.B.X) > c.MinX - 20f && Math.Min(w.A.X, w.B.X) < c.MinX + 532f && Math.Max(w.A.Z, w.B.Z) > c.MinZ - 20f && Math.Min(w.A.Z, w.B.Z) < c.MinZ + 532f).ToList();
-                foreach (Plant p in Low(l, x, z).Plants)
-                {
-                    Assert.IsFalse(l.IsWater(p.X, p.Z), "in the water");
-                    foreach (var w in ways) Assert.Greater(WorldLayout.DistanceToSegmentXZ(p.X, p.Z, w.A, w.B, out _), w.Half + 0.9f, $"{p.Kind} on a road of {x},{z}");
-                }
-            }
-            // The wood does not end at a line: long grass stands outside of it too, and further out there is nothing but the meadow.
-            int fringe = 0, far = 0;
-            foreach (Plant p in low.Where(p => f.Cover(p.X, p.Z) < 0.02f && FieldPattern.Edge(p.X, p.Z, out _, out _, out _, out _) > 6f && l.Height.SlopeDegrees(p.X, p.Z) < 20f))
-            {
-                bool beside = new[] { (6f, 0f), (-6f, 0f), (0f, 6f), (0f, -6f), (16f, 0f), (-16f, 0f), (0f, 16f), (0f, -16f) }.Any(d => f.Cover(p.X + d.Item1, p.Z + d.Item2) >= 0.02f);
-                if (beside) fringe++;
-                else far++;
-            }
-            Assert.Greater(fringe, 100);
-            Assert.AreEqual(0, far);
-            Assert.Greater(Low(l, 11, 16).Plants.Count(p => p.Kind == Growth.Stones && l.Height.SlopeDegrees(p.X, p.Z) > 24f), 40, "stones lie on a slope");
-            var sw = System.Diagnostics.Stopwatch.StartNew();
-            Low(l, 12, 13);
-            TestContext.Progress.WriteLine($"Undergrowth: {low.Length} patches on a tile, with its trees in {sw.Elapsed.TotalMilliseconds:0.0} ms");
         }
 
         [Test]

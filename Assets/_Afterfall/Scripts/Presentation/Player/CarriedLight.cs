@@ -14,10 +14,10 @@ namespace Afterfall.Presentation
         // this much light arrives at the end of the radius. For a beam it is a good deal more than the full moon gives: leaves and
         // litter give back a twentieth of it.
         private const float BeamAtReach = 1.2f, GlowAtReach = 0.1f;
-        // Before a wall the eye gets used to the glare, so that it is never lighter than at this share of the radius, from where on
-        // the beam is at its full strength. What stands in only a part of the beam (a trunk) counts for that part.
-        private const float FullFrom = 1.15f, Spread = 0.16f;
-        // The hand hangs low: from there every tuft of grass would put the way ahead in its shadow.
+        // From this share of the radius on the beam is at its full strength; before anything nearer it is turned down (LampGlare).
+        private const float FullFrom = 1.15f;
+        private static readonly Vector2[] Rays = { Vector2.zero, new Vector2(0.16f, 0f), new Vector2(-0.16f, 0f), new Vector2(0f, 0.08f), new Vector2(0f, -0.04f) };
+        // The hand hangs low: from there every hump of the ground would put the way ahead in its shadow.
         private const float Raised = 0.35f;
 
         private GameController _gc;
@@ -29,9 +29,6 @@ namespace Afterfall.Presentation
 
         /// <summary>The radius of the light shown, in metres (0 when none).</summary>
         public float Range { get; private set; }
-
-        /// <summary>Whether what is carried throws its light ahead, and not all round.</summary>
-        public bool Beam => Active && _beam.enabled;
 
         public void Initialize(GameController gc)
         {
@@ -91,14 +88,14 @@ namespace Afterfall.Presentation
                 // that the ground before the feet gets its edge and the way far ahead its middle.
                 Vector3 ahead = _gc.Player.IsAiming ? _gc.CameraRig.AimRay(false).direction : body.forward, dir = _gc.Player.IsAiming ? ahead : (ahead - Vector3.up * 0.04f).normalized;
                 Vector3 from = at + body.forward * 0.18f + Vector3.up * Raised;
-                float open = Openness(from, ahead, radius * FullFrom);
+                float open = LampGlare.Open(from, ahead, Rays, radius * FullFrom, 0.005f, Rays.Length);
                 _open = Mathf.Lerp(_open, open, 1f - Mathf.Exp(-7f * Time.deltaTime));
                 _beam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(dir, Vector3.up));
                 _beam.range = radius * 2.6f;
                 _beam.intensity = BeamStrength(radius) * _open;
                 _spill.transform.SetPositionAndRotation(from, Quaternion.LookRotation((dir - Vector3.up * 0.25f).normalized, Vector3.up));
                 _spill.range = radius * 0.9f;
-                _spill.intensity = BeamStrength(radius) * 0.035f * Mathf.Lerp(0.4f, 1f, _open);
+                _spill.intensity = BeamStrength(radius) * 0.035f * Mathf.Lerp(0.15f, 1f, _open);
             }
             else
             {
@@ -108,20 +105,6 @@ namespace Afterfall.Presentation
                 _glow.range = radius * (2f + 0.1f * n);
                 _glow.intensity = GlowAtReach * radius * radius * (0.8f + 0.4f * n);
             }
-        }
-
-        /// <summary>How clear the way of the beam is (0 to 1): its middle and four points round it, each by the square of how far it is free.</summary>
-        private static float Openness(Vector3 from, Vector3 ahead, float full)
-        {
-            Vector3 right = Vector3.Cross(Vector3.up, ahead).normalized * Spread, up = Vector3.up * (Spread * 0.5f);
-            float sum = 0f;
-            for (int i = 0; i < 5; i++)
-            {
-                Vector3 to = ahead + (i == 1 ? right : i == 2 ? -right : i == 3 ? up : i == 4 ? -up * 0.5f : Vector3.zero);
-                bool blocked = Physics.Raycast(from, to, out RaycastHit hit, full, Layers.SolidMask, QueryTriggerInteraction.Ignore);
-                sum += blocked ? hit.distance * hit.distance / (full * full) : 1f;
-            }
-            return Mathf.Max(0.02f, sum / 5f);
         }
     }
 }

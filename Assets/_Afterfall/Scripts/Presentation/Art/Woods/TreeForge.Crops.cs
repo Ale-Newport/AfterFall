@@ -465,7 +465,7 @@ namespace Afterfall.Presentation.Art
             for (int i = 0; i < sprigs; i++)
             {
                 float a = i * 2.39996f + Roll(seed, i, 4), k = i / (sprigs - 1f);
-                Sprig(m, i % 3 == 1 ? LeafAtlas.Heath : LeafAtlas.Shoot, at + Up * 0.01f + Flat(a) * (0.03f * g.Size), Unit(Flat(a) + Up * Mix(0.35f, 2.2f, k), Up), Mix(0.2f, 0.27f, k) * Roll(seed, i, 5, 0.85f, 1.15f) * leafy, 0.42f, at, 0.2f * g.Size, 0.28f * g.Size, tone, Roll(seed, i, 6, 0.82f, 1.18f), 0.012f, i, (i & 1) == 0);
+                Sprig(m, i % 3 == 1 ? LeafAtlas.Herb : LeafAtlas.Shoot, at + Up * 0.01f + Flat(a) * (0.03f * g.Size), Unit(Flat(a) + Up * Mix(0.35f, 2.2f, k), Up), Mix(0.2f, 0.27f, k) * Roll(seed, i, 5, 0.85f, 1.15f) * leafy, 0.42f, at, 0.2f * g.Size, 0.28f * g.Size, tone, Roll(seed, i, 6, 0.82f, 1.18f), 0.012f, i, (i & 1) == 0);
             }
             if (g.Size < 1f) return;
             Vector4 colour = (n % 4) switch
