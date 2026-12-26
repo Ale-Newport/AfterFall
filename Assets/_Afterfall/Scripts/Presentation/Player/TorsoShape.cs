@@ -29,6 +29,9 @@ namespace Afterfall.Presentation
         // The corners of the triangles, three and three.
         private readonly List<Vector3> _corners = new List<Vector3>();
 
+        /// <summary>The character model it was measured on.</summary>
+        public string Model { get; private set; }
+
         /// <summary>How far from the middle a strap runs over the shoulder, and how high the shoulder is there.</summary>
         public float StrapX { get; private set; }
 
@@ -38,7 +41,7 @@ namespace Afterfall.Presentation
         public static TorsoShape Of(string model, Transform gear, Transform chest, List<Renderer> parts)
         {
             if (Known.TryGetValue(model, out TorsoShape known)) return known;
-            var t = new TorsoShape();
+            var t = new TorsoShape { Model = model };
             float shoulder = 0f;
             foreach (Renderer part in parts)
             {

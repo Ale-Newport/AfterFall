@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
         /// </summary>
         internal static CharacterModel WornStraps(TorsoShape torso, HumanoidRig.PackStraps kind, Color accent, bool satchel)
         {
-            string key = string.Join(":", "straps", torso.GetHashCode(), kind, Hex(accent), satchel);
+            string key = string.Join(":", "straps", torso.Model, kind, Hex(accent), satchel);
             if (CharacterCache.TryGetValue(key, out CharacterModel m) && m.Alive) return m;
             var leather = new MeshBuilder();
             var canvas = new MeshBuilder();
