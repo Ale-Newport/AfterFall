@@ -118,10 +118,10 @@ namespace Afterfall.Presentation
         {
             if (_carry != Carry.Read || _held == null || _dead || _down || _act != BodyAction.None) return;
             Leaves(out Vector3 at, out Quaternion slope);
-            float half = _held.childCount > 0 ? _held.GetChild(0).GetComponent<MeshFilter>().sharedMesh.bounds.extents.x - 0.012f : 0.14f;
+            float half = _held.childCount > 0 ? _held.GetChild(0).GetComponent<MeshFilter>().sharedMesh.bounds.extents.x - 0.02f : 0.14f;
             Vector3 up = slope * Vector3.up, side = slope * Vector3.right, top = slope * Vector3.forward;
-            _holdL = new HandHold(at - side * half - top * 0.02f, up, (side + top * 0.7f).normalized);
-            _holdR = new HandHold(at + side * half - top * 0.02f, up, (top * 0.7f - side).normalized);
+            _holdL = new HandHold(at - side * half - top * 0.02f - up * 0.012f, up, (side + top * 0.7f).normalized);
+            _holdR = new HandHold(at + side * half - top * 0.02f - up * 0.012f, up, (top * 0.7f - side).normalized);
             _ikTargetL = _holdL.Point;
             _ikTargetR = _holdR.Point;
             _ikWeightL = _ikWeightR = 1f;
