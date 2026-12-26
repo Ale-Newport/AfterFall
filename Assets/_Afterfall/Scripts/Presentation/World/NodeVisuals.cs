@@ -6,14 +6,14 @@ namespace Afterfall.Presentation
     /// <summary>
     /// Procedural visuals for harvestable resource nodes and items lying in the world. The models
     /// come from MeshFactory.Nature (one cached mesh per material and variant, variant = id % 4) and,
-    /// for trees, from WoodsKit; this class picks the materials and adds the colliders gameplay and pathing rely on:
+    /// for what grows, from WoodsKit; this class picks the materials and adds the colliders gameplay and pathing rely on:
     /// solid boxes or a trunk capsule on the node, trigger "Hitbox" children for foliage.
     /// </summary>
     public static class NodeVisuals
     {
         private static readonly Color BarkTint = new Color(0.36f, 0.29f, 0.23f);
 
-        /// <param name="drawn">Standing trees are drawn by <see cref="Woods"/>; the node only needs its colliders.</param>
+        /// <param name="drawn">Standing trees, trunks, boulders and bushes with berries are drawn by <see cref="Woods"/>; the node only needs its colliders.</param>
         public static void Build(Transform root, ResourceNodeDefinition def, ResourceNodeState state, bool drawn = false)
         {
             int v = (int)(state.Id.Value % 4);
@@ -53,10 +53,8 @@ namespace Afterfall.Presentation
                     Collider(root, new Vector3(0, 0.4f, 0), new Vector3(0.9f, 0.8f, 0.9f), true);
                     break;
                 case "bush":
-                    Mesh[] bush = MeshFactory.NatureBush(v);
-                    Shapes.Mesh(root, "Bush", bush[0], MaterialLibrary.Surface(Art.Surface.Foliage, new Color(0.27f, 0.39f, 0.2f), tileScale: 0.35f, wind: 0.8f), Vector3.zero);
-                    if (!depleted)
-                        Shapes.Mesh(root, "Berries", bush[1], MaterialLibrary.Surface(Art.Surface.Plain, new Color(0.62f, 0.06f, 0.1f), 0.65f, wind: 0.8f), Vector3.zero, null, false);
+                    // One picked clean keeps its leaves.
+                    if (depleted || !drawn) WoodsKit.Place(root, "Bush", Woods.ModelAt(depleted ? Art.ShrubKind.BerriesPicked : Art.ShrubKind.Berries, state.Position));
                     Collider(root, new Vector3(0, 0.5f, 0), new Vector3(1.4f, 1f, 1.4f), true);
                     break;
                 case "scrap":

@@ -477,7 +477,9 @@ namespace Afterfall.Presentation
             {
                 if (chunk == null && (WorldLayout.ChunkOf(n.Position.X) != tx || WorldLayout.ChunkOf(n.Position.Z) != tz)) continue;
                 ResourceNodeDefinition def = _gc.Session.Content.Node(n.DefId);
-                if (def != null && WoodsKit.TryTree(def.Visual, out TreeKind kind)) found.Add(Make(n.Position, n.Yaw, n.Scale, ModelAt(kind, n.Position), -1));
+                if (def == null) continue;
+                if (WoodsKit.TryTree(def.Visual, out TreeKind kind)) found.Add(Make(n.Position, n.Yaw, n.Scale, ModelAt(kind, n.Position), -1));
+                else if (def.Visual == "bush") found.Add(Make(n.Position, n.Yaw, n.Scale, ModelAt(ShrubKind.Berries, n.Position), -1));
             }
             Woodland.Tile between = _layout.Woods.Plants(_layout, _gc.Session.World.Seed, chunk, tx, tz);
             if (between != null)
