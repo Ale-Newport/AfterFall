@@ -23,18 +23,21 @@ namespace Afterfall.Presentation
         private const float DentSkin = 0.12f, DentThrough = 0.45f;
 
         /// <summary>The longest edge a bent panel keeps near a mark, and how often its edges are halved at most.</summary>
-        private const float DentEdge = 0.15f;
+        private const float DentEdge = 0.1f;
         private const int DentCuts = 4;
 
-        /// <summary>The marks of a vehicle, ready to bend its panels.</summary>
-        public static DentMark[] MarksOf(VehicleState v, VehicleDefinition def)
+        /// <summary>
+        /// The marks of a vehicle, ready to bend its panels. What lies over another panel (a door over its opening) takes only a
+        /// <paramref name="share"/> of their depth, or the one below shows through where the two are cut differently.
+        /// </summary>
+        public static DentMark[] MarksOf(VehicleState v, VehicleDefinition def, float share = 1f)
         {
             var marks = new DentMark[v.Dents.Count];
             for (int i = 0; i < marks.Length; i++)
             {
                 Afterfall.Core.Vec3 at = DentRules.At(v.Dents[i]), way = DentRules.Inward(at, def);
                 float depth = DentRules.Depth(v.Dents[i]);
-                marks[i] = new DentMark { At = new Vector3(at.X, at.Y, at.Z), Way = new Vector3(way.X, way.Y, way.Z), Depth = depth, Radius = 0.3f + depth * 1.8f };
+                marks[i] = new DentMark { At = new Vector3(at.X, at.Y, at.Z), Way = new Vector3(way.X, way.Y, way.Z), Depth = depth * share, Radius = 0.3f + depth * 1.8f };
             }
             return marks;
         }
@@ -250,7 +253,7 @@ namespace Afterfall.Presentation
             }
             Vector3 slope = (On(0f, 1f) - On(0f, 0f)).normalized, normal = Vector3.Cross(slope, Vector3.right).normalized;
             if (normal.y < 0f) normal = -normal;
-            var m = new MeshBuilder { Color = new Color(0.85f, 0.9f, 0.92f, 1f) };
+            var m = new MeshBuilder { Color = new Color(0.5f, 0.54f, 0.56f, 1f) };
             void Line(Vector2 a, Vector2 b, float width)
             {
                 a = new Vector2(Mathf.Clamp(a.x, -0.58f, 0.58f), Mathf.Clamp01(a.y));
@@ -280,13 +283,13 @@ namespace Afterfall.Presentation
                         float bend = a + (Hash(seed, new Vector3(r, s, 3f)) - 0.5f) * 0.6f;
                         // Across in metres, up in shares of a windscreen that is 60 cm high.
                         Vector2 q = p + new Vector2(Mathf.Cos(bend), Mathf.Sin(bend) / 0.6f) * (length / 4f);
-                        Line(p, q, Mathf.Lerp(0.012f, 0.006f, s / 3f));
+                        Line(p, q, Mathf.Lerp(0.01f, 0.005f, s / 3f));
                         ends[r, s] = p = q;
                     }
                 }
                 for (int ring = 0; ring < 2; ring++)
                     for (int r = 0; r < rays; r++)
-                        if (Hash(seed, new Vector3(r, ring, 5f)) > 0.25f) Line(ends[r, ring], ends[(r + 1) % rays, ring], 0.006f);
+                        if (Hash(seed, new Vector3(r, ring, 5f)) > 0.25f) Line(ends[r, ring], ends[(r + 1) % rays, ring], 0.005f);
             }
             Star(new Vector2(-0.18f, 0.45f), 0.34f, 11, 31);
             if (crazed)
