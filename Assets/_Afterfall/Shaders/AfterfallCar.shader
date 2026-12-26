@@ -1,0 +1,201 @@
+// Vehicles: paint under a clear coat, chrome, plastics, lamps and the cabin in one opaque material for all of them.
+// See AfterfallCar.hlsl for what the mesh and the renderer's bits carry.
+Shader "Afterfall/Car"
+{
+    Properties
+    {
+        [MainColor] _BaseColor("Tint", Color) = (1, 1, 1, 1)
+    }
+
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            Cull Off // sheet metal has no inside of its own
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex CarVertex
+            #pragma fragment CarFragment
+
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _LIGHT_COOKIES
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+
+            #include "AfterfallCar.hlsl"
+            #include "AfterfallCarLight.hlsl"
+            #include "AfterfallCarSkin.hlsl"
+            #ifdef LOD_FADE_CROSSFADE
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
+            #endif
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                half3 normalWS : TEXCOORD1;
+                float3 positionOS : TEXCOORD2;
+                half3 normalOS : TEXCOORD3;
+                half4 color : TEXCOORD4;
+                half4 more : TEXCOORD5; // rust, figure, bare, fog
+                nointerpolation half2 kind : TEXCOORD6;
+            #ifdef _ADDITIONAL_LIGHTS_VERTEX
+                half3 vertexLight : TEXCOORD7;
+            #endif
+            };
+
+            Varyings CarVertex(CarAttributes input)
+            {
+                Varyings output = (Varyings)0;
+                output.positionWS = TransformObjectToWorld(input.positionOS);
+                output.positionCS = TransformWorldToHClip(output.positionWS);
+                output.normalWS = TransformObjectToWorldNormal(input.normalOS.xyz);
+                output.positionOS = input.positionOS;
+                output.normalOS = half3(input.normalOS.xyz);
+                output.color = input.color;
+                output.more = half4(half(input.normalOS.w), input.kind.z, input.kind.w, half(ComputeFogFactor(output.positionCS.z)));
+                output.kind = input.kind.xy;
+            #ifdef _ADDITIONAL_LIGHTS_VERTEX
+                output.vertexLight = VertexLighting(output.positionWS, output.normalWS);
+            #endif
+                return output;
+            }
+
+            half4 CarFragment(Varyings input, FRONT_FACE_TYPE facing : FRONT_FACE_SEMANTIC) : SV_Target0
+            {
+            #ifdef LOD_FADE_CROSSFADE
+                LODFadeCrossFade(input.positionCS);
+            #endif
+                half side = IS_FRONT_VFACE(facing, 1.0h, -1.0h);
+                CarSpot s;
+                s.at = input.positionOS;
+                s.normal = normalize(input.normalOS) * side;
+                s.colour = input.color.rgb * input.color.rgb * half3(_BaseColor.rgb);
+                s.rust = input.more.x;
+                s.figure = input.more.y;
+                s.bare = input.more.z;
+                s.stuff = CarStuff(input.kind.xyxy);
+                s.light = CarLight(input.kind.xyxy);
+                s.grain = max(length(ddx(input.positionOS)), length(ddy(input.positionOS)));
+                s.away = length(_WorldSpaceCameraPos - input.positionWS);
+                half3 face = normalize(input.normalWS) * side;
+
+                CarSkin k;
+                if (CarIs(CAR_BURNT)) k = CarRuin(s);
+                else
+                {
+                    k = CarStuffs(s);
+                    CarAge(s, k);
+                }
+                CarRain(s, input.positionWS, face, k);
+
+                SurfaceData surface = (SurfaceData)0;
+                surface.albedo = k.albedo;
+                surface.metallic = saturate(k.metallic);
+                surface.smoothness = saturate(k.smoothness);
+                surface.clearCoatMask = saturate(k.coat);
+                surface.occlusion = input.color.a;
+                surface.emission = k.emission;
+                surface.alpha = 1.0h;
+                half3 normalWS = half3(NormalizeNormalPerPixel(TransformObjectToWorldNormal(k.normal)));
+                surface.smoothness = CarSoftened(surface.smoothness, face);
+                surface.clearCoatSmoothness = CarSoftened(saturate(k.coatSmoothness), face);
+
+                InputData inputData = CarInput(input.positionWS, input.positionCS, normalWS);
+            #ifdef _ADDITIONAL_LIGHTS_VERTEX
+                inputData.vertexLighting = input.vertexLight;
+            #endif
+                AfterfallRoomAmbient(input.positionWS, face, normalWS, inputData.bakedGI, surface.occlusion);
+                half3 lit = CarLit(inputData, surface, s.away);
+                return half4(MixFog(lit, InitializeInputDataFog(float4(input.positionWS, 1.0), input.more.w)), 1.0h);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex ShadowVertex
+            #pragma fragment ShadowFragment
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+
+            #include "AfterfallCar.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+
+            float3 _LightDirection;
+            float3 _LightPosition;
+
+            float4 ShadowVertex(CarAttributes input) : SV_POSITION
+            {
+                float3 positionWS = TransformObjectToWorld(input.positionOS);
+                float3 normalWS = TransformObjectToWorldNormal(input.normalOS.xyz);
+            #if _CASTING_PUNCTUAL_LIGHT_SHADOW
+                float3 lightDirectionWS = normalize(_LightPosition - positionWS);
+            #else
+                float3 lightDirectionWS = _LightDirection;
+            #endif
+                return ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirectionWS)));
+            }
+
+            half4 ShadowFragment() : SV_TARGET
+            {
+                return 0;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask R
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex DepthVertex
+            #pragma fragment DepthFragment
+            #pragma multi_compile_fragment _ LOD_FADE_CROSSFADE
+
+            #include "AfterfallCar.hlsl"
+            #ifdef LOD_FADE_CROSSFADE
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
+            #endif
+
+            float4 DepthVertex(CarAttributes input) : SV_POSITION
+            {
+                return TransformObjectToHClip(input.positionOS);
+            }
+
+            half DepthFragment(float4 positionCS : SV_POSITION) : SV_Target
+            {
+            #ifdef LOD_FADE_CROSSFADE
+                LODFadeCrossFade(positionCS);
+            #endif
+                return positionCS.z;
+            }
+            ENDHLSL
+        }
+    }
+
+    Fallback "Hidden/Universal Render Pipeline/FallbackError"
+}

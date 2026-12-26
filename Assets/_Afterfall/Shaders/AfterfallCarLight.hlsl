@@ -1,0 +1,184 @@
+#ifndef AFTERFALL_CAR_LIGHT_INCLUDED
+#define AFTERFALL_CAR_LIGHT_INCLUDED
+
+// What paint, chrome and glass mirror, and the light on all of a vehicle. Include after AfterfallCar.hlsl.
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+#include "AfterfallWet.hlsl"
+#include "AfterfallRooms.hlsl"
+
+// The street a car stands on, as its lower half mirrors it. steep: how far down the ray looks; close by lies the car's own shade.
+half3 CarGround(half steep, half3 above)
+{
+    Light sun = GetMainLight();
+    half3 light = above + sun.color * (0.8h * saturate(sun.direction.y));
+    return light * half3(0.125h, 0.12h, 0.112h) * lerp(1.0h, 0.35h, saturate(steep * 1.3h));
+}
+
+// The surroundings along a ray from the car: the street below, houses and trees along the horizon, the sky above; close
+// to the eye also the walls the roof map knows, with their windows, and whatever the picture of the frame before shows there.
+half3 CarMirror(float3 positionWS, half3 normalWS, half3 viewWS, half roughness, float away, float2 screen)
+{
+    half3 ray = reflect(-viewWS, normalWS);
+    half3 above = SampleSH(half3(0.0h, 1.0h, 0.0h));
+    half3 sky = GlossyEnvironmentReflection(normalize(half3(ray.x, max(ray.y, 0.03h), ray.z)), positionWS, roughness, 1.0h, screen);
+    half soft = 0.02h + roughness * 0.6h;
+    half3 ground = CarGround(-ray.y, above);
+    // Whatever stands far off: a dark, uneven band above the horizon.
+    float around = atan2(ray.x, ray.z);
+    half crest = 0.045h + 0.07h * half(AfterfallNoise(float2(around * 5.0 + 40.0, 3.0)));
+    half3 shown = lerp(sky, above * half3(0.16h, 0.165h, 0.15h), smoothstep(crest + soft, crest - soft, ray.y) * 0.8h);
+    UNITY_BRANCH
+    if (away < 45.0 && ray.y > -0.02h && ray.y < 0.85h && roughness < 0.5h)
+    {
+        float stands;
+        half hidden = (1.0h - AfterfallSkyInMirror(positionWS, ray, stands)) * half(saturate(3.0 - away / 15.0));
+        UNITY_BRANCH
+        if (hidden > 0.01h)
+        {
+            half3 facing = half3(SafeNormalize(float3(-ray.x, 0.0, -ray.z)));
+            float3 at = ray * stands + float3(positionWS.x + _AfterfallOrigin.x, 0.0, positionWS.z + _AfterfallOrigin.z);
+            shown = lerp(shown, AfterfallWallLight(facing, at, half(saturate(1.5 - away / 20.0)), AfterfallMains(positionWS)), hidden);
+        }
+    }
+    shown = lerp(shown, ground, smoothstep(soft, -soft, ray.y));
+    UNITY_BRANCH
+    if (away < 40.0 && roughness < 0.3h)
+    {
+        half aside = 1.0h - saturate(dot(normalWS, viewWS));
+        UNITY_BRANCH
+        if (aside > 0.3h)
+        {
+            half4 seen = AfterfallSeenAlong(positionWS + normalWS * 0.04, ray);
+            shown = lerp(shown, seen.rgb, seen.a * smoothstep(0.3h, 0.5h, aside) * half(saturate(3.0 - away / 13.0)));
+        }
+    }
+    return shown;
+}
+
+// Far off a round edge turns within a pixel: its mirror widens instead of sparkling.
+half CarSoftened(half smoothness, half3 normalWS)
+{
+    half3 x = ddx(normalWS), y = ddy(normalWS);
+    half rough = 1.0h - smoothness;
+    rough *= rough;
+    half turn = min(0.18h, 0.25h * (dot(x, x) + dot(y, y)));
+    return 1.0h - sqrt(sqrt(saturate(rough * rough + turn)));
+}
+
+// All the light on a surface, as the pipeline would do it, but with the mirror above.
+half3 CarLit(InputData inputData, SurfaceData surface, float away)
+{
+    BRDFData base;
+    InitializeBRDFData(surface, base);
+    BRDFData coat = CreateClearCoatBRDFData(surface, base);
+    half4 mask = half4(1.0h, 1.0h, 1.0h, 1.0h);
+    AmbientOcclusionFactor shade;
+    shade.directAmbientOcclusion = 1.0h;
+    shade.indirectAmbientOcclusion = surface.occlusion;
+    half3 normalWS = inputData.normalWS, viewWS = inputData.viewDirectionWS;
+    half facing = saturate(dot(normalWS, viewWS)), fresnel = Pow4(1.0h - facing);
+
+    half3 own = 0.0h, over = 0.0h;
+    bool polished = surface.smoothness > 0.7h;
+    UNITY_BRANCH
+    if (surface.clearCoatMask > 0.01h || polished)
+        over = CarMirror(inputData.positionWS, normalWS, viewWS, polished ? base.perceptualRoughness : coat.perceptualRoughness, away, inputData.normalizedScreenSpaceUV);
+    if (polished) own = over;
+    else
+    {
+        half3 ray = reflect(-viewWS, normalWS);
+        own = GlossyEnvironmentReflection(normalize(half3(ray.x, max(ray.y, 0.05h), ray.z)), inputData.positionWS, base.perceptualRoughness, 1.0h, inputData.normalizedScreenSpaceUV);
+        own = lerp(own, CarGround(-ray.y, SampleSH(half3(0.0h, 1.0h, 0.0h))), smoothstep(0.35h, -0.35h, ray.y));
+    }
+    half3 lit = EnvironmentBRDF(base, inputData.bakedGI, own, fresnel);
+    half under = kDielectricSpec.x + kDielectricSpec.a * fresnel;
+    lit = (lit * (1.0h - under * surface.clearCoatMask) + EnvironmentBRDFClearCoat(coat, surface.clearCoatMask, over, fresnel)) * surface.occlusion;
+
+    Light sun = GetMainLight(inputData, mask, shade);
+    lit += LightingPhysicallyBased(base, coat, sun, normalWS, viewWS, surface.clearCoatMask, false);
+#if defined(_ADDITIONAL_LIGHTS)
+    uint count = GetAdditionalLightsCount();
+#if USE_CLUSTER_LIGHT_LOOP
+    [loop] for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
+    {
+        CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK
+        lit += LightingPhysicallyBased(base, coat, GetAdditionalLight(lightIndex, inputData, mask, shade), normalWS, viewWS, surface.clearCoatMask, false);
+    }
+#endif
+    LIGHT_LOOP_BEGIN(count)
+        lit += LightingPhysicallyBased(base, coat, GetAdditionalLight(lightIndex, inputData, mask, shade), normalWS, viewWS, surface.clearCoatMask, false);
+    LIGHT_LOOP_END
+#elif defined(_ADDITIONAL_LIGHTS_VERTEX)
+    lit += inputData.vertexLighting * base.diffuse;
+#endif
+    return lit + surface.emission;
+}
+
+InputData CarInput(float3 positionWS, float4 positionCS, half3 normalWS)
+{
+    InputData inputData = (InputData)0;
+    inputData.positionWS = positionWS;
+    inputData.positionCS = positionCS;
+    inputData.normalWS = normalWS;
+    inputData.viewDirectionWS = GetWorldSpaceNormalizeViewDir(positionWS);
+#if defined(MAIN_LIGHT_CALCULATE_SHADOWS)
+    inputData.shadowCoord = TransformWorldToShadowCoord(positionWS);
+#endif
+    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(positionCS);
+    inputData.bakedGI = SampleSH(normalWS);
+    inputData.shadowMask = half4(1.0h, 1.0h, 1.0h, 1.0h);
+    return inputData;
+}
+
+// The plane a spot is seen in from its main side, for patterns laid on it.
+void CarPlane(float3 p, half3 n, out float2 at, out half3 right, out half3 up)
+{
+    half3 a = abs(n);
+    if (a.y > 0.62h)
+    {
+        at = p.xz;
+        right = half3(1.0h, 0.0h, 0.0h);
+        up = half3(0.0h, 0.0h, 1.0h);
+    }
+    else if (a.x > a.z)
+    {
+        at = p.zy;
+        right = half3(0.0h, 0.0h, 1.0h);
+        up = half3(0.0h, 1.0h, 0.0h);
+    }
+    else
+    {
+        at = p.xy;
+        right = half3(1.0h, 0.0h, 0.0h);
+        up = half3(0.0h, 1.0h, 0.0h);
+    }
+}
+
+// Rain standing on a polished surface in beads, which run down where it is steep. Returns how much of the spot is covered;
+// bend is how the bead turns the normal.
+half CarBeads(float2 at, half steep, half amount, out half2 bend)
+{
+    bend = half2(0.0h, 0.0h);
+    half covered = 0.0h;
+    for (int i = 0; i < 2; i++)
+    {
+        float2 p = at * (i == 0 ? 62.0 : 128.0) + i * 17.7;
+        // Some of them let go and run.
+        float lane = floor(p.x);
+        float run = CarHash(int3((int)lane, i, 5));
+        if (i == 0) p.y += steep * step(0.72, run) * _Time.y * (3.0 + 9.0 * run) * _AfterfallPuddles.y;
+        int2 cell = int2(floor(p));
+        float a = CarHash(int3(cell, 11 + i)), b = CarHash(int3(cell, 23 + i)), c = CarHash(int3(cell, 37 + i));
+        float2 middle = 0.5 + 0.3 * (float2(a, b) - 0.5);
+        float size = 0.46 * sqrt(c) * step(1.0 - amount * (i == 0 ? 0.75 : 0.9), CarHash(int3(cell, 53 + i)));
+        float2 d = frac(p) - middle;
+        d.y *= 1.0 - 0.35 * steep;
+        float r = length(d);
+        half in_ = half(smoothstep(size, size * 0.72, r)) * step(0.05h, half(size));
+        bend = lerp(bend, half2(d / max(size, 1e-3)) * 0.85h, in_);
+        covered = max(covered, in_);
+    }
+    return covered;
+}
+
+#endif
