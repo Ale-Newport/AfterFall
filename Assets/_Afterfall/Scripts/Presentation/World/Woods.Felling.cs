@@ -26,7 +26,7 @@ namespace Afterfall.Presentation
         private readonly HashSet<EntityId> _felled = new HashSet<EntityId>();
         private readonly List<EntityId> _back = new List<EntityId>();
         private readonly List<Falling> _falling = new List<Falling>();
-        private int _version = -1;
+        private int _version = -1, _nodes = -1;
 
         /// <summary>Trees on their way to the ground or lying there (diagnostics, the tour).</summary>
         public int FallingTrees => _falling.Count;
@@ -36,6 +36,8 @@ namespace Afterfall.Presentation
         {
             foreach (ResourceNodeState n in _gc.Session.World.ResourceNodes.Values)
                 if (n.Depleted && WorldLayout.ChunkOf(n.Position.X) == tile.X && WorldLayout.ChunkOf(n.Position.Z) == tile.Z && Set(n, true)) _felled.Add(n.Id);
+            TakeOver();
+            _built.Clear();
             ClearUnder(_gc.Session.World);
             _bodiesDone = false;
             // The infected find their way between the trees that have just come up near the survivor.
@@ -65,7 +67,18 @@ namespace Afterfall.Presentation
                     _back.Add(id);
                 }
             foreach (EntityId id in _back) _felled.Remove(id);
+            if (w.ResourceNodes.Count != _nodes) TakeOver();
             ClearUnder(w);
+        }
+
+        /// <summary>A plant somebody has worked on is a resource node from then on, whose view has the colliders.</summary>
+        private void TakeOver()
+        {
+            WorldState w = _gc.Session.World;
+            _nodes = w.ResourceNodes.Count;
+            foreach (ResourceNodeState n in w.ResourceNodes.Values)
+                if (WoodlandRules.IsGrowth(n) && Find(n.Position, out Tile tile, out int i)) tile.Grove.Stands[i].Plant = -1;
+            _bodiesDone = false;
         }
 
         /// <summary>Marks the tree at a node as gone or standing; false if no tree of a grown tile stands there.</summary>

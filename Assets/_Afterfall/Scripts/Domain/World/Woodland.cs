@@ -184,7 +184,8 @@ namespace Afterfall.Domain.World
             }
         }
 
-        private const int Kept = 20;
+        // As many as are drawn around a survivor: working on a tree must not plant its tile again.
+        private const int Kept = 40;
         /// <summary>Metres between the places where a tree may stand, a bush may stand, and something heavy may lie.</summary>
         public const float TreeGrid = 512f / 104f, BushGrid = 512f / 150f, HeavyGrid = 16f;
         private const int Trees = 104, Bushes = 150, Heavies = 32, BushSlots = 100000, HeavySlots = 200000;

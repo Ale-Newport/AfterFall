@@ -18,6 +18,13 @@ namespace Afterfall.Domain.World
         public static string KeyOf(int tx, int tz, int slot) =>
             string.Concat("c", tx.ToString(CultureInfo.InvariantCulture), "_", tz.ToString(CultureInfo.InvariantCulture)) + ":w" + slot.ToString(CultureInfo.InvariantCulture);
 
+        /// <summary>Whether a node was a plant of the woodland before somebody worked on it.</summary>
+        public static bool IsGrowth(ResourceNodeState n)
+        {
+            int at = n.SeedKey != null ? n.SeedKey.IndexOf(":w", StringComparison.Ordinal) : -1;
+            return at > 0 && at + 2 < n.SeedKey.Length && char.IsDigit(n.SeedKey[at + 2]);
+        }
+
         /// <summary>The plants of the tile a place lies on; null where there is no ground yet.</summary>
         public static Woodland.Tile TileAt(WorldState w, float x, float z)
         {

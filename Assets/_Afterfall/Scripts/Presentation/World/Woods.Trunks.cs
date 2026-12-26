@@ -40,7 +40,7 @@ namespace Afterfall.Presentation
         /// <summary>Trees, trunks and boulders of the woodland that have a body now (diagnostics, the tour).</summary>
         public int Bodies => _bodies.Count;
 
-        /// <summary>Asks for the bodies round the survivor at once, without spreading them over frames (arrivals).</summary>
+        /// <summary>Gives the woodland round the survivor its bodies, a few in each frame; all at once where they have just arrived.</summary>
         private void WatchBodies()
         {
             if (_gc.Player == null) return;
@@ -62,7 +62,7 @@ namespace Afterfall.Presentation
                 Tile tile = kv.Key.Item1;
                 ref Stand s = ref tile.Grove.Stands[kv.Key.Item2];
                 float dx = s.X - p.x, dz = s.Z - p.z;
-                if (s.Gone || dx * dx + dz * dz > (SolidRadius + 8f) * (SolidRadius + 8f) || !_tiles.ContainsKey(ChunkContent.ChunkKey(tile.X, tile.Z))) _gone.Add(kv.Key);
+                if (s.Gone || s.Plant < 0 || dx * dx + dz * dz > (SolidRadius + 8f) * (SolidRadius + 8f) || !_tiles.ContainsKey(ChunkContent.ChunkKey(tile.X, tile.Z))) _gone.Add(kv.Key);
             }
             foreach ((Tile, int) key in _gone) Release(key);
 
