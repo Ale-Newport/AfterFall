@@ -163,7 +163,7 @@ namespace Afterfall.Presentation.Art
             if (_level == 2) return;
             Write(_model.Doors[0], _model.Doors[1], "POLICE", 0.33f, 0.71f, 0.13f, 0.78f, ink);
             Write(_model.Doors[2], _model.Doors[3], "KESSEL BASIN", -0.5f, 0.71f, 0.07f, 0.56f, ink);
-            Write(body, body, "14", -1.98f, 0.79f, 0.09f, 0.3f, White);
+            Write(body, body, "14", -1.4f, 0.846f, 0.08f, 0.3f, White);
             // The spotlight by the driver's post.
             var lamp = V(-p.SideAt(1.03f, 0.86f) - 0.035f, 1.06f, 0.86f);
             body.Mesh.Add(Lathe(new[] { V(0f, 0.05f), V(0.05f, 0.05f), V(0.062f, 0.042f), V(0.058f, 0f), V(0.03f, -0.05f), V(0f, -0.06f) }, Near ? 16 : 8, 35f).Moved(Set(lamp, 0f, -90f)).Dress(CarPlans.Black));
