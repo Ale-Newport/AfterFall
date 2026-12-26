@@ -99,7 +99,8 @@ namespace Afterfall.Presentation
                 if (pieces[i].Name == "Bonnet") Bonnet = _flaps[i];
                 else if (pieces[i].Name == "Glovebox") Glovebox = _flaps[i];
             }
-            int doors = kit.Figures.Doors.Length;
+            // The doors of a wreck are welded to it: it has only its body.
+            int doors = pieces.Length > 1 ? kit.Figures.Doors.Length : 0;
             Doors = new Flap[doors];
             if (doors > 0) Array.Copy(_flaps, 1, Doors, 0, doors);
             Lids = Array.FindAll(_flaps, f => f != null && Array.IndexOf(Doors, f) < 0 && f != Bonnet && f != Glovebox);
