@@ -196,7 +196,7 @@ namespace Afterfall.Domain.Colony
             }
             bed = FreeBed();
             if (bed == null)
-                return OpResult.Fail("no_bed", story.Length > 0 ? $"{name}: \"{story}\" Build a bedroll for them first." : $"{name}: \"I'll come if you have a bed for me.\" Build a bedroll first.");
+                return OpResult.Fail("no_bed", story.Length > 0 ? $"{name}: \"{story}\" Build a simple bed for them first." : $"{name}: \"I'll come if you have a bed for me.\" Build a simple bed first.");
             if (needs && (pack == null || !pack.TryRemove(item, count)))
                 return OpResult.Fail("wants", $"{name} needs {Names.Counted(count, Names.Common(_content.Items.NameOf(item)))}.");
             return OpResult.Success();

@@ -86,7 +86,7 @@ namespace Afterfall.Presentation
             yield return Capture("condition_3_inventory");
             gc.Ui.CloseWindow();
 
-            // Well again but tired: a bedroll for the night.
+            // Well again but tired: a bed for the night.
             p.Vitals.ResetForRespawn();
             p.Vitals.Wounds.Clear();
             p.Vitals.Hunger = p.Vitals.Thirst = 100f;
@@ -102,7 +102,7 @@ namespace Afterfall.Presentation
             StandAndLook(gc, at + new Vector3(1.4f, 0f, 0f), at);
             yield return Seconds(1f);
             StructureView view = gc.Sync.StructureViewOf(bed.Id);
-            Check(view != null && view.Prompt(gc).Contains("rest or sleep"), $"The bedroll offers to rest or sleep: \"{view?.Prompt(gc)}\"");
+            Check(view != null && view.Prompt(gc).Contains("rest or sleep"), $"The bed offers to rest or sleep: \"{view?.Prompt(gc)}\"");
             gc.OpenSleep(s.SpotOn(bed));
             yield return Seconds(0.5f);
             yield return Capture("condition_4_sleep_window");

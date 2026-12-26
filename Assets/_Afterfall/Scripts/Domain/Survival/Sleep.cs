@@ -57,7 +57,7 @@ namespace Afterfall.Domain.Survival
             {
                 case SleepPlace.Bed: return "bed";
                 case SleepPlace.Tent: return "tent";
-                case SleepPlace.Bedroll: return "bedroll";
+                case SleepPlace.Bedroll: return "simple bed";
                 case SleepPlace.Sofa: return "sofa";
                 case SleepPlace.CarSeat: return "car seat";
                 default: return "floor";

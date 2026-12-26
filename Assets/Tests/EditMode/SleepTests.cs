@@ -57,6 +57,8 @@ namespace Afterfall.Tests
             float hunger = s.Player.Vitals.Hunger;
             SurvivorWoke woke = null;
             s.Events.Subscribe<SurvivorWoke>(w => woke = w);
+            Assert.AreEqual("Simple Bed", s.NameOf(s.SpotOn(bed)));
+            Assert.AreEqual("Floor", s.NameOf(s.SpotHere()));
             OpResult r = s.GoToSleep(s.SpotOn(bed), 0);
             Assert.IsTrue(r.Ok, r.Message);
             Assert.IsTrue(s.Asleep);

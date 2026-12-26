@@ -45,8 +45,8 @@ namespace Afterfall.Presentation.UI
                 if (j.State == JobState.Open) openJobs++;
             _summary.text = colonists.Count == 0
                 ? (_gc.Session.World.Layout.Version >= 2
-                    ? "No colonists yet. Survivors are hiding around the world (two near the start, at Dawson Farm and Hartley's Workshop) — talk to them once you have a spare bedroll; some ask for something first."
-                    : "No colonists yet. Survivors are hiding at Dawson Farm and Hartley's Workshop — talk to them once you have a spare bedroll.")
+                    ? "No colonists yet. Survivors are hiding around the world (two near the start, at Dawson Farm and Hartley's Workshop) — talk to them once you have a spare bed; some ask for something first."
+                    : "No colonists yet. Survivors are hiding at Dawson Farm and Hartley's Workshop — talk to them once you have a spare bed.")
                 : $"{Counted.Of(colonists.Count, "colonist")} · {Counted.Of(openJobs, "job")} waiting. Colonists haul, build, stock machines and eat from your storage crates.";
             if (colonists.Count != _builtCount) Rebuild(colonists);
             foreach (ColonistState c in colonists)

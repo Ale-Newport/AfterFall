@@ -173,7 +173,7 @@
   },
   {
     "id": "bed",
-    "name": "Bedroll",
+    "name": "Simple Bed",
     "description": "Sleep here to set your respawn point.",
     "category": "Furniture",
     "cost": [

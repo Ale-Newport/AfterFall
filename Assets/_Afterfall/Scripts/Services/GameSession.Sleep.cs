@@ -57,7 +57,16 @@ namespace Afterfall.Services
         public SleepSpot SpotHere() =>
             new SleepSpot { Place = Player.InVehicle ? SleepPlace.CarSeat : SleepPlace.Floor, Position = Player.Position };
 
-        /// <summary>A bed, bedroll, sleeping bag or tent of the world.</summary>
+        /// <summary>What the survivor would sleep on by its own name ("Simple Bed", "Sleeping Bag"), or the kind of place.</summary>
+        public string NameOf(SleepSpot spot)
+        {
+            if (spot.Bed.IsValid && World.Structures.TryGetValue(spot.Bed, out Structure bed))
+                return string.IsNullOrEmpty(bed.SourceItem) ? Content.Building(bed.DefId)?.Name ?? "Bed" : Content.Items.NameOf(bed.SourceItem);
+            string place = SleepRules.Name(spot.Place);
+            return char.ToUpperInvariant(place[0]) + place.Substring(1);
+        }
+
+        /// <summary>A simple bed, sleeping bag or tent of the world, or a bed set down there.</summary>
         public SleepSpot SpotOn(Structure bed)
         {
             var def = Content.Building(bed.DefId);
