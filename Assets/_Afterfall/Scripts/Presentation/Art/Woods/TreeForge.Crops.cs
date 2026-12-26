@@ -34,8 +34,9 @@ namespace Afterfall.Presentation.Art
             {
                 case CropKind.Leafy: Rows(width, depth, 0.4f, 0.5f, seed, (p, n) => LeafyPlant(t.Crown, p, seed + n * 13, g)); break;
                 case CropKind.Grain:
-                    if (g.Far) Rows(width, depth, 0.3f, 0.28f, seed, (p, n) => GrainTuft(t.Crown, p, seed + n * 13, g));
-                    else Rows(width, depth, 0.16f, 0.2f, seed, (p, n) => GrainTuft(t.Crown, p, seed + n * 13, g));
+                    // A tuft is broad at the foot, and the soil slopes away at its edge: it needs more room than one stalk.
+                    if (g.Far) Rows(width, depth, 0.3f, 0.28f, seed, (p, n) => GrainTuft(t.Crown, p, seed + n * 13, g), 0.7f);
+                    else Rows(width, depth, 0.16f, 0.2f, seed, (p, n) => GrainTuft(t.Crown, p, seed + n * 13, g), 0.7f);
                     break;
                 case CropKind.Tall: Rows(width, depth, 0.32f, 0.5f, seed, (p, n) => MaizePlant(t.Crown, p, seed + n * 13, g)); break;
                 case CropKind.Vine: Vines(t.Crown, width, depth, seed, g); break;
@@ -51,10 +52,13 @@ namespace Afterfall.Presentation.Art
             return t;
         }
 
-        /// <summary>Plants in rows along the plot, a little out of line, as many as fit; a pot holds one.</summary>
-        private static void Rows(float width, float depth, float along, float across, int seed, Action<Vector3, int> plant)
+        /// <summary>
+        /// Plants in rows along the plot, a little out of line, as many as fit; a pot holds one. Half of <paramref name="rim"/>
+        /// stays free at every edge of a plot.
+        /// </summary>
+        private static void Rows(float width, float depth, float along, float across, int seed, Action<Vector3, int> plant, float rim = 0.3f)
         {
-            const float rim = 0.3f;
+            if (MathF.Min(width, depth) < 0.8f) rim = 0.3f;
             int columns = Math.Max(1, (int)MathF.Round((width - rim) / along) + 1), rows = Math.Max(1, (int)MathF.Round((depth - rim) / across) + 1);
             if (width - rim < along * 0.6f) columns = 1;
             if (depth - rim < across * 0.6f) rows = 1;
