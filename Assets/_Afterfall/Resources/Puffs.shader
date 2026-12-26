@@ -55,7 +55,7 @@ Shader "Afterfall/Puffs"
                 float4 look : TEXCOORD1;                  // corner, age, share of its life
                 nointerpolation float4 color : TEXCOORD2;
                 nointerpolation float4 glow : TEXCOORD3;  // light; a number of its own
-                nointerpolation float3 more : TEXCOORD4;  // radius, share of the sun it gets, fog
+                nointerpolation float4 more : TEXCOORD4;  // radius, share of the sun it gets, fog, radius at last
                 nointerpolation float4 room : TEXCOORD5;  // the light of the room it is in; w: 0 under the open sky
             };
 
@@ -68,6 +68,7 @@ Shader "Afterfall/Puffs"
                 float3 at = TransformObjectToWorld(input.positionOS.xyz)
                     + AfterfallPuffWay(input.push.xyz, input.push.w, input.size.z, _AfterfallWind.xyz, input.size.w, age);
                 output.more.x = radius;
+                output.more.w = input.size.y;
             #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE)
                 output.more.y = MainLightRealtimeShadow(TransformWorldToShadowCoord(at));
             #else
@@ -91,7 +92,7 @@ Shader "Afterfall/Puffs"
             half4 Fragment(Varyings input) : SV_Target
             {
                 float2 slope;
-                float body = AfterfallPuffBody(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), input.look.xy, input.glow.w, input.look.z, input.look.w, slope);
+                float body = AfterfallPuffBody(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), input.look.xy, input.more.w, input.glow.w, input.look.z, input.look.w, slope);
                 float alpha = body * input.color.a;
                 // Most of its square is empty: nothing more is asked there.
                 if (alpha < 0.002) return 0.0;
