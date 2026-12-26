@@ -284,6 +284,12 @@ namespace Afterfall.Tests.EditMode
                 if (i > 1) continue;
                 Assert.AreEqual(i == 0 ? VehiclePart.Seat : VehiclePart.Glovebox, At(new Vector3(at.Side * f.Side * 0.95f, at.Belt + 0.12f, (at.Front + at.Back) * 0.5f), 1 << i, out _), "into the cabin");
             }
+            // With all of them open each handle is still that of its own door.
+            for (int i = 0; i < f.Doors.Length; i++)
+            {
+                Assert.AreEqual(VehiclePart.Door, At(Vector3.Transform(f.Doors[i].Handle, Car(visual).Doors[i].Pose(1f)), (1 << f.Doors.Length) - 1, out int own));
+                Assert.AreEqual(i, own, "with every door open");
+            }
             // Wherever the eye meets the metal some part answers, and each of them with a fair share of it.
             var hits = new Dictionary<VehiclePart, int>();
             foreach (CarVertex v in Car(visual, 2).Body.Mesh.Vertices)
