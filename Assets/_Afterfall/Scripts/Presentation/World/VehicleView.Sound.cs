@@ -86,7 +86,6 @@ namespace Afterfall.Presentation
 
         private void MarkTyres(AudioDirector audio)
         {
-            float speed = Speed;
             TyreMarks marks = _gc.Tyres;
             if (marks == null) return;
             for (int i = 0; i < 4; i++)
@@ -97,10 +96,13 @@ namespace Afterfall.Presentation
                     marks.Lift(i);
                     continue;
                 }
-                float slip = Mathf.Max(Mathf.Abs(hit.forwardSlip) / 0.8f, Mathf.Abs(hit.sidewaysSlip) / 0.4f);
-                marks.Roll(i, hit.point, hit.normal, transform.right, slip, speed, _voices.Under, audio.Place.Wet, Def.Category == VehicleCategory.Atv ? 0.2f : 0.17f);
+                marks.Roll(i, hit.point, hit.normal, transform.right, SlipOf(w, hit), _rb.linearVelocity, _voices.Under, audio.Place.Wet, Def.Category == VehicleCategory.Atv ? 0.2f : 0.17f);
             }
         }
+
+        /// <summary>How far one wheel slides (TyreRules.Slip).</summary>
+        private float SlipOf(WheelCollider w, in WheelHit hit) =>
+            TyreRules.Slip(hit.forwardSlip, hit.sidewaysSlip, w.rpm * w.radius * (Mathf.PI / 30f), ForwardSpeed, _voices != null ? _voices.Under : Ground.Asphalt);
 
         /// <summary>The engine and gearbox it drives with (VehicleView.Drive.cs), as the ear wants them.</summary>
         private sealed class DriveSound : IVehicleSound

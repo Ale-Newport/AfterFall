@@ -61,7 +61,9 @@ namespace Afterfall.Presentation
                 Layers.Mask(Layers.Zombie, Layers.Character), QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
-                if (_around[i].TryGetComponent(out ZombieView z)) MeetInfected(z, velocity, halfX, halfZ, dt);
+                // What is hit of an infected is a child of it (ZombieView.Create).
+                ZombieView z = _around[i].GetComponentInParent<ZombieView>();
+                if (z != null) MeetInfected(z, velocity, halfX, halfZ, dt);
                 else if (_around[i].TryGetComponent(out ColonistView c)) MeetColonist(c, velocity, halfX, halfZ, dt);
             }
             MeetWalkers(velocity, ahead, halfX, halfZ + sweep);

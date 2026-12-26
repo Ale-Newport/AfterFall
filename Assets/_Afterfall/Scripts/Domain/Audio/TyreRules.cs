@@ -47,6 +47,25 @@ namespace Afterfall.Domain.Audio
             }
         }
 
+        /// <summary>How much of what lies behind a fresh puff it hides, 0..1.</summary>
+        public static float DustThickness(Ground under) => FootstepRules.Loose(under) ? 0.5f : 0.42f;
+
+        /// <summary>
+        /// How far a wheel slides, 1 = a full skid. The wheels of the physics let go of a hard road under the pull of the engine
+        /// long before a real tyre would, so a wheel that turns faster than the road passes neither squeals nor leaves rubber
+        /// there; on loose ground it digs.
+        /// </summary>
+        /// <param name="along">Slip in the direction the wheel rolls.</param>
+        /// <param name="across">Slip to the side.</param>
+        /// <param name="rim">Speed of the tread (m/s).</param>
+        /// <param name="speed">Speed over the ground (m/s).</param>
+        public static float Slip(float along, float across, float rim, float speed, Ground under)
+        {
+            bool spins = Math.Abs(rim) > Math.Abs(speed);
+            float rolling = spins && !FootstepRules.Loose(under) ? 0f : Math.Abs(along) / 0.8f;
+            return Math.Min(1f, Math.Max(rolling, Math.Abs(across) / 0.4f));
+        }
+
         private static float Softness(Ground under)
         {
             switch (under)

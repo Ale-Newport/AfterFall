@@ -63,7 +63,7 @@ public interface IVehicleSound { float Rpm; float IdleRpm; float RedlineRpm; flo
 ```
 `VehicleView.Heard` gives the gearbox the vehicle drives with (`Drivetrain`): its rpm, idle and red line, the foot on the pedal (none while it changes gear) and the slip of the tyres. The horn and the alarm are held loops like the engine.
 
-`TyreMarks` draws rubber on dry asphalt and ruts in loose ground: one mesh of 640 pieces, the oldest used again, gone after 90 s. They darken the picture under them, so they need no light. Dust rises from loose dry ground and smoke from a full skid.
+`TyreMarks` draws rubber on dry asphalt and ruts in loose ground: one mesh of 640 pieces, the oldest used again, gone after 90 s. They darken the picture under them, so they need no light. Dust rises from loose dry ground and pale smoke from a full skid (`TyreDust`): 128 puffs in one mesh, each written once when it is thrown up; `TyreDust.shader` lets it drift, grow and thin out. A wheel that the engine spins on a hard road neither squeals nor marks (`TyreRules.Slip`): the wheel colliders let go there under a full pedal long before a real tyre would.
 
 ## The radio
 **T** in a car turns the knob: off, then each station. *Next station* in the backpack does the same for a carried radio, which only its owner hears. A television plays the emergency station.

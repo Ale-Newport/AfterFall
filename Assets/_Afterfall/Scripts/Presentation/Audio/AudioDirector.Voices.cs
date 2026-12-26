@@ -223,7 +223,11 @@ namespace Afterfall.Presentation
         internal void Change(SoundVoice v, string clip)
         {
             if (v == null || v.Clip == clip) return;
+            Transform on = v.Follows;
+            Vector3 offset = v.Offset;
             Set(v, SoundCatalogue.Find(clip), clip, v.Flat, v.Reach);
+            v.Follows = on;
+            v.Offset = offset;
             v.Source.Play();
         }
 
@@ -280,6 +284,8 @@ namespace Afterfall.Presentation
         private void UpdateVoices()
         {
             float dt = Time.unscaledDeltaTime;
+            // Also through a pause: a loop somebody holds is in use however long nothing is heard of it.
+            foreach (SoundVoice v in _held) SoundBank.Touch(v.Clip);
             SoundBank.Pump();
             PlaceEars();
             bool paused = _gc.Session.Paused;
@@ -320,7 +326,6 @@ namespace Afterfall.Presentation
                     _spare.Push(v);
                     continue;
                 }
-                SoundBank.Touch(v.Clip);
                 Hear(v, dt);
                 // The jump of the whole world is no movement that could be heard.
                 v.Source.dopplerLevel = shifted ? 0f : v.Doppler;
