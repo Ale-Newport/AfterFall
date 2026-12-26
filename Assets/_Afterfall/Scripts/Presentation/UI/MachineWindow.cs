@@ -184,7 +184,8 @@ namespace Afterfall.Presentation.UI
             RecipeDefinition r = Gc.Session.Content.Recipe(m.RecipeId);
             bool working = m.Status == MachineStatus.Working;
             // At work the bar says how far it is.
-            Say(working ? "Working" : string.IsNullOrEmpty(m.StatusDetail) ? UiKit.Describe(m.Status) : m.StatusDetail,
+            // Without a recipe the line above has said so.
+            Say(m.Status == MachineStatus.RecipeNotConfigured ? "" : working ? "Working" : string.IsNullOrEmpty(m.StatusDetail) ? UiKit.Describe(m.Status) : m.StatusDetail,
                 working ? "good" : m.Status == MachineStatus.Idle ? null : m.Status == MachineStatus.Damaged || m.Status == MachineStatus.MissingPower ? "bad" : "warn");
             _progress.Set(r == null ? 0f : m.Progress / r.Duration, r == null ? "" : $"{m.Progress:0.0} of {r.Duration:0.#} s");
             // The description of most machines says how much power they take, and the line of state when it is not there.
