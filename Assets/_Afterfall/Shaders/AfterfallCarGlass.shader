@@ -70,22 +70,32 @@ Shader "Afterfall/Car Glass"
                 return output;
             }
 
-            // Cracks running out from a point, joined by rings: x how much of the spot is crack, y how crazed.
+            // One set of cracks running out from a point: so many of them, how far they stray, how wide and how long they are;
+            // with rings, pieces of a second kind join them near the middle.
+            half GlassCracks(float r, float turn, float stray, float seed, float spokes, float wander, float thick, float reach, float grain, bool rings)
+            {
+                float bent = turn * spokes + stray * wander, n = fmod(floor(bent) + spokes, spokes);
+                float thin = lerp(thick, thick * 0.25, saturate(r / reach)), wide = thin + grain * 0.55;
+                int3 which = int3((int)n, 7, (int)seed);
+                half crack = half(smoothstep(wide, wide * 0.3, abs(frac(bent) - 0.5) * r * TWO_PI / spokes)) * step(half(r), half(reach * (0.45 + 0.75 * CarHash(which)))) * half(0.5 + 0.5 * CarHash(which + int3(0, 10, 0)));
+                if (rings)
+                {
+                    float ring = r * 24.0 + CarHash(which + int3(0, 2, 0)) * 1.9 + stray * 0.4, k = floor(ring);
+                    half there = step(CarHash(which + int3(0, 6 + (int)k * 31, 0)), 0.62) * step(half(r), half(reach * 0.4));
+                    crack = max(crack, half(smoothstep(wide * 24.0, wide * 7.0, abs(ring - k - 0.5))) * there * 0.8h);
+                }
+                // Finer than a pixel they are drawn as wide as one, and so much the fainter.
+                return crack * half(saturate(1.5 * thin / wide));
+            }
+
+            // Where something struck the screen.
             half GlassStar(float2 d, float seed, half reach, float grain)
             {
                 float r = length(d), turn = atan2(d.y, d.x) / TWO_PI + 0.5;
-                float spokes = 13.0;
-                float bent = turn * spokes + (CarNoise(float3(d * 9.0, seed)) - 0.5) * 0.9;
-                float n = floor(bent);
-                float thin = lerp(0.0011, 0.0003, saturate(r / reach)), wide = thin + grain * 0.6;
-                float spoke = abs(frac(bent) - 0.5) * r * TWO_PI / spokes;
-                half length_ = reach * half(0.45 + 0.75 * CarHash(int3((int)n, 7, (int)seed)));
-                half line_ = half(smoothstep(wide, wide * 0.3, spoke)) * step(half(r), length_);
-                float rings = r * 26.0 + CarHash(int3((int)n, 9, (int)seed)) * 1.4;
-                half ring = half(smoothstep(wide * 26.0, wide * 8.0, abs(frac(rings) - 0.5))) * step(half(r), reach * 0.36h) * 0.7h;
-                half heart = half(smoothstep(0.03, 0.004, r));
-                // Finer than a pixel they are drawn as wide as one, and so much the fainter.
-                return max(max(line_, ring), heart) * half(saturate(0.16 + 5.0 * thin / wide));
+                float stray = CarNoise(float3(d * 9.0, seed)) - 0.5, jag = (CarNoise(float3(d * 47.0, seed)) - 0.5) * 0.2;
+                half cracks = GlassCracks(r, turn, stray + jag, seed, 17.0, 1.1, 0.0007, reach, grain, true);
+                cracks = max(cracks, GlassCracks(r, turn, stray + jag, seed + 3.0, 41.0, 1.6, 0.0005, reach * 0.34, grain, false));
+                return max(cracks, half(smoothstep(0.022, 0.004, r) * (0.45 + 0.35 * CarNoise(float3(d * 260.0, seed)))));
             }
 
             half4 GlassFragment(Varyings input, FRONT_FACE_TYPE facing : FRONT_FACE_SEMANTIC) : SV_Target0
@@ -199,7 +209,7 @@ Shader "Afterfall/Car Glass"
                 // The tint of the glass itself, where light falls through it.
                 colour += tint * lay * (0.035h * open);
                 half on = saturate(white + film);
-                half3 stuff = lerp(half3(0.17h, 0.145h, 0.11h), half3(0.62h, 0.66h, 0.65h), white / max(0.001h, white + film));
+                half3 stuff = lerp(half3(0.17h, 0.145h, 0.11h), half3(0.5h, 0.54h, 0.54h), white / max(0.001h, white + film));
                 colour = lerp(colour, stuff * lay, on);
                 alpha = lerp(alpha, 1.0h, on);
                 half burn = lamp && !CarLampBroken(light, at) ? CarLamp(light) : 0.0h;
