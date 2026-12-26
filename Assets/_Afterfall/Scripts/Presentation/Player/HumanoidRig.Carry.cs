@@ -31,8 +31,15 @@ namespace Afterfall.Presentation
         /// <summary>How far what is poured from tips forward (degrees).</summary>
         private const float PourTip = 72f;
 
+        /// <summary>How far from the shoulder the other hand still steadies what is poured from (metres).</summary>
+        private const float SteadyReach = 0.7f;
+
         private float _tip, _carryTurn, _carryYaw, _hungDrop, _hungOut;
         private Vector3? _spout;
+        private Bounds _hung;
+
+        // The near side of what is poured from, in the body's own space: found once it is turned, used in the next frame.
+        private Vector3 _steadyAt;
 
         /// <summary>Where the thing in the hand lets out what it holds (the end of an extinguisher's hose); the hand when it has no such place.</summary>
         public Vector3 Spout => _spout.HasValue && _held != null ? _held.TransformPoint(_spout.Value) : Hand.position;
@@ -63,6 +70,7 @@ namespace Afterfall.Presentation
                 _hungDrop = h.Y - b.min.y;
                 _hungOut = Mathf.Max(b.max.z - h.Z, h.Z - b.min.z);
                 model.localPosition = new Vector3(-h.X, -h.Y, -h.Z);
+                _hung = new Bounds(b.center + model.localPosition, b.size);
             }
             else
             {
@@ -119,6 +127,16 @@ namespace Afterfall.Presentation
             _ikWeightL = _ikWeightR = 1f;
         }
 
+        /// <summary>A can that is tipped out by its handle is steadied by the other hand, flat on its near side, when the arm gets there.</summary>
+        private void PlacePouringHand()
+        {
+            if (_carry != Carry.Hung || _held == null || _act != BodyAction.Pour || _tip <= 0f || _dead || _down) return;
+            Vector3 at = transform.TransformPoint(_steadyAt), palm = transform.right;
+            _holdL = new HandHold(at, palm, transform.forward - transform.up);
+            _ikTargetL = at;
+            _ikWeightL = Ease(_tip) * Mathf.Clamp01((SteadyReach - Vector3.Distance(_armL.position, at)) * 20f);
+        }
+
         /// <summary>
         /// What hangs or stands upright does so whatever the fist does, until it is put to the mouth, thrown or tipped out: then
         /// it turns with the hand. Called once the arms are placed.
@@ -146,6 +164,8 @@ namespace Afterfall.Presentation
             // Poured from, it tips forward over the hand.
             _tip = Mathf.MoveTowards(_tip, _act == BodyAction.Pour && !_actStopping ? 1f : 0f, dt * 2.5f);
             _held.rotation = Quaternion.AngleAxis(Ease(_tip) * PourTip, transform.right) * upright;
+            if (_tip > 0f && _carry == Carry.Hung)
+                _steadyAt = transform.InverseTransformPoint(_held.TransformPoint(_hung.center)) - Vector3.right * (Mathf.Min(_hung.extents.x, _hung.extents.z) + SkinnedBody.GraspDepth);
         }
     }
 }

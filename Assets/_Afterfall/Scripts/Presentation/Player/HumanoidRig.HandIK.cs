@@ -169,6 +169,7 @@ namespace Afterfall.Presentation
             PlaceStrikingHands();
             PlaceBareHands();
             PlaceReadingHands();
+            PlacePouringHand();
             _fkChest = _chest.localRotation;
             _fkArmL = _armL.localRotation;
             _fkArmR = _armR.localRotation;
@@ -243,6 +244,7 @@ namespace Afterfall.Presentation
             float relaxed = _seated ? 0.35f : Mathf.Lerp(0.4f, 0.66f, run);
             if (_carry == Carry.Read && _heldItem.Length > 0) return 0.62f;
             if (right && _heldItem.Length > 0) return 0.85f;
+            if (_act == BodyAction.Pour) return 0.2f;
             float hold = right ? _ikWeightR : _ikWeightL;
             if (_act == BodyAction.Punch) return Mathf.Lerp(relaxed, 0.95f, _actWeight);
             return Mathf.Lerp(relaxed, 0.82f, hold);
@@ -318,8 +320,8 @@ namespace Afterfall.Presentation
             wrist.rotation = target;
         }
 
-        /// <summary>The most the chest bends to bring a shoulder within reach (degrees): upright for a handle, further down to the ground, a little toward a handrail.</summary>
-        private const float MaxReachLean = 25f, MaxPickLean = 45f, MaxRailLean = 12f;
+        /// <summary>The most the chest bends to bring a shoulder within reach (degrees): upright for a handle, further down to the ground, a little toward a handrail, hardly with a full can in the hand.</summary>
+        private const float MaxReachLean = 25f, MaxPickLean = 45f, MaxRailLean = 12f, MaxPourLean = 3f;
 
         /// <summary>How fast a hand takes or leaves a handrail (weight per second).</summary>
         private const float RailEase = 3f;
@@ -338,7 +340,7 @@ namespace Afterfall.Presentation
             Quaternion full = Quaternion.FromToRotation(a, target - pivot);
             full.ToAngleAxis(out float angle, out Vector3 axis);
             if (angle < 0.01f || float.IsNaN(axis.x)) return;
-            float limit = right && (_act == BodyAction.PickUp || _act == BodyAction.OpenDoor) ? MaxPickLean : (right ? _railDrivesR : _railDrivesL) ? MaxRailLean : MaxReachLean;
+            float limit = right && (_act == BodyAction.PickUp || _act == BodyAction.OpenDoor) ? MaxPickLean : _act == BodyAction.Pour ? MaxPourLean : (right ? _railDrivesR : _railDrivesL) ? MaxRailLean : MaxReachLean;
             float max = Mathf.Min(angle, limit);
             // The smallest bend that brings the shoulder within reach (the distance falls as the bend grows).
             float lo = 0f, hi = max;
