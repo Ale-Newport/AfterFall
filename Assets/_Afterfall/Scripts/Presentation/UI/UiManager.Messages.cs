@@ -15,6 +15,9 @@ namespace Afterfall.Presentation.UI
         /// <summary>Room the vitals need under a window, and the column of messages takes at the right edge.</summary>
         private const float VitalsRow = 42f, ColumnWidth = 470f, ColumnHeight = 270f;
 
+        /// <summary>The narrowest the column of messages gets, right of a window, before it goes under it.</summary>
+        private const float LeastColumn = 300f;
+
         private readonly Label[] _toastLines = new Label[MessageFeed.MostShown];
         private readonly float[] _toastFade = new float[MessageFeed.MostShown];
         private VisualElement _toastColumn;
@@ -115,10 +118,12 @@ namespace Afterfall.Presentation.UI
             _arrangedHelp = help;
 
             var corner = new Rect(screen.xMax - ColumnWidth, screen.yMin + 40f, ColumnWidth, ColumnHeight);
-            bool beside = window.width <= 0f || !window.Overlaps(corner);
+            bool cut = window.width > 0f && window.Overlaps(corner);
+            float free = screen.xMax - window.xMax - 30f;
+            bool beside = !cut || free >= LeastColumn;
             float strip = window.width > 0f ? screen.yMax - window.yMax : 0f, foot = help ? 40f : 8f;
             int lines = Mathf.FloorToInt((strip - foot - 2f) / RowLine);
-            float vitals = Mathf.Clamp(window.width * 0.42f, 530f, 700f);
+            float vitals = Mathf.Clamp(window.width * 0.42f, 570f, 700f);
             _hud?.SetWindow(window, screen, strip >= VitalsRow + 6f, vitals);
             UiKit.SetClass(_toastColumn, "toasts--row", !beside && lines > 0);
             UiKit.SetClass(_toastColumn, "toasts--over", !beside && lines <= 0);
@@ -126,6 +131,7 @@ namespace Afterfall.Presentation.UI
             if (beside)
             {
                 s.left = s.right = s.top = s.bottom = s.width = StyleKeyword.Null;
+                if (cut) s.width = free;
                 Feed.Room = MessageFeed.MostShown;
                 return;
             }
@@ -133,7 +139,9 @@ namespace Afterfall.Presentation.UI
             s.left = StyleKeyword.Auto;
             s.right = screen.xMax - window.xMax + (lines > 0 ? 0f : 24f);
             s.bottom = lines > 0 ? foot : strip + 14f;
-            s.width = Mathf.Min(lines > 0 ? window.width - vitals - 20f : window.width * 0.5f, 900f);
+            // Right of the vitals, or of the hotbar where a low window leaves it standing.
+            float from = Mathf.Max(window.xMin + (_hud != null && _hud.VitalsInRow ? vitals + 20f : 0f), _hud != null ? _hud.HotbarEnd + 14f : 0f);
+            s.width = Mathf.Clamp(lines > 0 ? window.xMax - from : window.width * 0.5f, 200f, 900f);
             Feed.Room = lines > 0 ? lines : 1;
         }
     }

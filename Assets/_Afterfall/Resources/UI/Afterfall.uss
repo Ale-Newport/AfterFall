@@ -48,8 +48,12 @@
 .window > .window-body, .window > .grow, .window > .unity-scroll-view, .window > .unity-collection-view { flex-shrink: 1; min-height: 0; }
 .window .col > * { flex-shrink: 0; }
 .window .col > .grow, .window .col > .unity-scroll-view, .window .col > .unity-collection-view { flex-shrink: 1; min-height: 0; }
+/* What a list holds is as high as it is: the list scrolls, its rows do not shrink. */
+.window .unity-scroll-view__content-container, .window .unity-scroll-view__content-container > *, .machine-fuels, .machine-fuel > * { flex-shrink: 0; }
 .window-head > .title { margin-left: 3px; flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .window-head > .btn { flex-shrink: 0; }
+.window-head-room { flex-direction: row; justify-content: flex-end; flex-shrink: 1; min-width: 0; }
+.loot-bar { width: 340px; flex-shrink: 1; margin: 0 10px 0 16px; }
 .window-body { flex-direction: row; align-items: stretch; justify-content: space-between; }
 .window-part { margin-top: 8px; }
 .window-line { min-height: 20px; font-size: 14px; }
@@ -80,19 +84,23 @@
     background-color: rgba(0, 0, 0, 0.28); border-width: 1px; border-color: rgba(120, 110, 84, 0.45); border-radius: 6px;
 }
 .item-note > .item-icon { margin-right: 10px; }
+/* The theme gives every label an empty edge above and below; where lines stand together they are set by hand. */
+.item-note-title, .item-note-facts, .item-note-about, .machine-row-words Label { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
 .item-note-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
 .item-note-title { font-size: 15px; -unity-font-style: bold; color: rgb(238, 226, 190); flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .item-note-facts { flex-shrink: 0; margin-left: 12px; font-size: 13px; color: rgb(238, 205, 120); }
-.item-note-about { font-size: 13px; color: rgb(190, 184, 168); white-space: normal; }
+.item-note-about { margin-top: 3px; font-size: 13px; color: rgb(190, 184, 168); white-space: normal; }
 .item-note-about--long { font-size: 12px; }
 
 /* A machine: recipes at the left, the work beside them */
 .machine-recipes { width: 456px; flex-shrink: 1; min-height: 0; }
 .machine-recipes > .recipe-list { flex-grow: 1; flex-basis: 0; min-height: 120px; background-color: rgba(0, 0, 0, 0.18); border-radius: 4px; }
-.machine-recipes > .recipe-list .unity-collection-view__item--selected { background-color: rgba(120, 96, 44, 0.5); }
+.machine-recipes .recipe-holder { padding: 0 2px; }
+.machine-recipes .recipe-row { height: 48px; min-height: 0; margin: 0; }
 .machine-search { width: 190px; }
 .machine-row-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
-.recipe-needs { margin-left: 8px; font-size: 13px; color: rgb(170, 164, 148); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
+.machine-row-words > .row { height: 21px; }
+.recipe-needs { height: 18px; margin-left: 8px; font-size: 13px; color: rgb(170, 164, 148); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
 .recipe-row--far { background-color: rgb(40, 42, 37); border-color: rgb(78, 74, 60); }
 .machine-facts { margin-top: 6px; min-height: 36px; font-size: 13px; }
 .machine-now { min-height: 52px; margin-top: 4px; }
@@ -102,8 +110,10 @@
 .machine-status { font-size: 14px; min-height: 20px; margin-left: 3px; }
 .machine-flow { flex-direction: row; align-items: flex-start; justify-content: space-between; }
 .machine-half { flex-shrink: 0; }
+/* A few slots in one line: a rounded pixel must not send the last one to the next. */
+.machine-half > .grid, .machine-fuels > .grid { flex-wrap: nowrap; flex-shrink: 0; }
 .machine-fuel { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-left: 8px; }
-.lift-floor { min-width: 62px; }
+.lift-floor { width: 76px; padding-left: 0; padding-right: 0; }
 .vehicle-state { flex-direction: row; margin: 4px 0; }
 .vehicle-state > .bar { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0 3px; }
 
@@ -167,6 +177,15 @@
     --unity-selection-color: rgba(200, 160, 70, 0.45);
 }
 .unity-base-field__label { color: rgb(220, 214, 196); }
+/* What a field is for stands on its middle line, and in the settings all fields begin at one line. */
+.unity-base-field > .unity-base-field__label { align-self: center; padding-top: 0; -unity-text-align: middle-left; }
+.settings .unity-base-field > .unity-base-field__label { width: 340px; min-width: 340px; }
+/* A check box beside others belongs to the word right before it. */
+.wrap-row > .unity-toggle { margin-right: 16px; }
+.wrap-row > .unity-toggle > .unity-base-field__label { min-width: 0; margin-right: 6px; }
+/* Rows of the long lists: the theme lights them up in light grey, which hides the letters. */
+.unity-collection-view .unity-collection-view__item:hover { background-color: rgba(120, 112, 84, 0.22); }
+.recipe-list .unity-collection-view__item:hover { background-color: rgba(0, 0, 0, 0); }
 
 /* ---- controls: one look for every list, drop-down, check box and slider (the default theme draws them white and square).
    The selectors are as exact as the theme's own, or its rules would win. ---- */
@@ -398,8 +417,10 @@
 .sleep { background-color: rgb(5, 6, 9); align-items: center; justify-content: center; }
 .sleep-clock { font-size: 74px; -unity-font-style: bold; color: rgb(196, 204, 224); }
 
+/* Below, between the panels of the strategic view */
+.hud-mode--low { top: auto; bottom: 14px; left: 336px; right: 416px; white-space: normal; }
 .toasts { position: absolute; right: 18px; top: 52px; width: 440px; align-items: flex-end; }
-.toasts--beside-panel { right: 410px; }
+.toasts--beside-panel { right: 414px; }
 /* In the row under a wide window, one line each; or, where there is no row, over its lower edge (UiManager.Messages) */
 .toasts--row .toast, .toasts--over .toast { padding: 4px 10px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .toasts--over .toast { white-space: normal; }
@@ -448,9 +469,10 @@
 .list-item:hover { background-color: rgba(80, 72, 50, 0.35); }
 .list-item--selected { background-color: rgba(110, 90, 46, 0.55); }
 
-.tactical-left { position: absolute; left: 14px; top: 50px; width: 330px; max-height: 88%; }
-.tactical-right { position: absolute; right: 14px; top: 50px; width: 380px; max-height: 88%; }
+.tactical-left { position: absolute; left: 18px; top: 50px; width: 300px; max-height: 88%; }
+.tactical-right { position: absolute; right: 18px; top: 50px; width: 380px; max-height: 88%; }
 .tactical-left > *, .tactical-right > * { flex-shrink: 0; }
+.tactical-left .subtitle, .tactical-right .subtitle, .help-keys .subtitle { white-space: normal; }
 .tactical-left > .unity-scroll-view, .tactical-right > .unity-scroll-view { flex-shrink: 1; min-height: 0; }
 .overlay-label {
     position: absolute; font-size: 13px; padding: 1px 5px; border-radius: 3px;
@@ -498,7 +520,10 @@
 .wrap-row { flex-wrap: wrap; }
 .creative-list { flex-grow: 1; min-width: 480px; background-color: rgba(0, 0, 0, 0.25); border-radius: 4px; }
 .creative-row { height: 34px; padding-left: 6px; padding-right: 6px; border-bottom-width: 1px; border-bottom-color: rgba(90, 86, 72, 0.3); }
-.creative-id { width: 170px; font-size: 13px; }
+.creative-row > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+.creative-row > .grow { flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.creative-id { width: 230px; font-size: 13px; }
+.tight .creative-id { width: 180px; }
 .creative-cat { width: 190px; font-size: 13px; -unity-text-align: middle-right; }
 .creative-detail { width: 400px; margin-left: 10px; }
 .creative-detail .btn { margin-top: 4px; }
@@ -515,6 +540,8 @@
 .map-side { width: 380px; flex-shrink: 0; margin-right: 10px; }
 .map-side > .row { flex-shrink: 0; }
 /* The scrolling part under the head: nothing in it gives up its height */
+.map-side .unity-toggle { flex-shrink: 1; margin-right: 0; }
+.map-side .unity-toggle > .unity-base-field__label { flex-shrink: 1; min-width: 0; white-space: normal; }
 .map-rest { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-top: 4px; border-top-width: 1px; border-top-color: rgba(120, 110, 84, 0.45); }
 .map-rest > * > * > * { flex-shrink: 0; }
 .map-credit { margin-top: 6px; }
@@ -576,6 +603,7 @@
 .pad-help { position: absolute; left: 25%; right: 25%; bottom: 6px; -unity-text-align: middle-center; font-size: 15px; background-color: rgba(0, 0, 0, 0.7); border-radius: 6px; padding: 4px 10px; color: rgb(240, 226, 180); }
 .map-cross { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin-left: -11px; margin-top: -11px; border-width: 2px; border-color: rgb(255, 214, 110); border-radius: 11px; background-color: rgba(0, 0, 0, 0.25); }
 .binding-cell { width: 240px; flex-shrink: 0; justify-content: flex-end; }
+.binding-cell--pad { justify-content: flex-start; margin-left: 8px; }
 .binding-key { min-width: 90px; }
 .binding-key--clash { border-color: rgb(240, 150, 60); color: rgb(250, 190, 110); }
 

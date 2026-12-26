@@ -142,6 +142,8 @@ namespace Afterfall.Presentation.UI
             else if (tactical) _mode.text = (_gc.TacticalPaused ? "TIME STANDS STILL · " : "") + _gc.Input.Hint(_gc.Input.UsingPad ? PadStrategic : KeyStrategic);
             else _mode.text = "";
             UiKit.Show(_mode, _mode.text.Length > 0);
+            // The keys of the strategic view stand where the hotbar was: at the top its panels leave no room for them.
+            UiKit.SetClass(_mode, "hud-mode--low", tactical);
 
             AudioDirector audio = _gc.Audio;
             bool caption = audio != null && Time.unscaledTime < audio.CaptionUntil && !string.IsNullOrEmpty(audio.Caption);
