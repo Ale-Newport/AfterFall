@@ -253,6 +253,18 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void TheFrame_StaysInsideTheList_AndGoesWithARowThatIsScrolledAway()
+        {
+            FocusBox At(float y) => FocusFinder.InPort(new FocusBox(20, y, 50, 50, 1).In(0, 100, 400, 300));
+            Assert.AreEqual((100f, 150f), (At(100).Y, At(100).Bottom), "In sight it is framed whole.");
+            Assert.AreEqual((270f, 300f), (At(270).Y, At(270).Bottom), "At the edge of the list the frame ends with it.");
+            Assert.AreEqual((100f, 120f), (At(70).Y, At(70).Bottom));
+            Assert.AreEqual(0f, At(295).Height, "A line of it is nothing to frame.");
+            Assert.AreEqual(0f, At(420).Height);
+            Assert.AreEqual(50f, FocusFinder.InPort(new FocusBox(20, 420, 50, 50)).Height, "In no list nothing hides it.");
+        }
+
+        [Test]
         public void WhenTheFocusedControlGoes_TheNearestTakesOver()
         {
             List<FocusBox> w = Window();

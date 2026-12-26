@@ -1,19 +1,22 @@
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Survival;
+using Afterfall.Services;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Afterfall.Presentation.UI
 {
     // The messages at the edge of the screen (MessageFeed decides which), and where they and the readouts go while a window
-    // is open: never over its title or its buttons, and nothing half behind it.
+    // is open: never over its title or its buttons, and nothing half behind it. Under a wide window stand, from its edge down,
+    // the row with the vitals and the messages and, with a gamepad, the line that says what its buttons do; the windows end
+    // higher then ("helped" in the style sheet).
     public sealed partial class UiManager
     {
-        /// <summary>Height of a line of the row under a window, with its gap (panel units).</summary>
-        private const float RowLine = 30f;
+        /// <summary>Room the column of messages takes at the right edge.</summary>
+        private const float ColumnWidth = 470f, ColumnHeight = 270f;
 
-        /// <summary>Room the vitals need under a window, and the column of messages takes at the right edge.</summary>
-        private const float VitalsRow = 42f, ColumnWidth = 470f, ColumnHeight = 270f;
+        /// <summary>A message longer than this many letters is set in smaller ones where all of them are small.</summary>
+        private const int LongMessage = 105;
 
         /// <summary>The narrowest the column of messages gets, right of a window, before it goes under it.</summary>
         private const float LeastColumn = 300f;
@@ -49,17 +52,24 @@ namespace Afterfall.Presentation.UI
             Feed.Post(message, severity, Time.unscaledTime, when, wound);
         }
 
+        /// <summary>What the game reports: on the screen and in the log, or only in the log when a page of its own says it.</summary>
+        public void Tell(Notification n)
+        {
+            if (n.LogOnly) Feed.Keep(n.Message, n.Severity, Game.Session.World.Clock.Stamp());
+            else Toast(n.Message, n.Severity, n.Wound);
+        }
+
         private void UpdateMessages()
         {
             Arrange();
-            // Nothing is told over the loading page; it is told when there is something to see again.
-            bool loading = _loading.style.display != DisplayStyle.None;
-            if (loading != _toastsHeld)
+            // Nothing is told over the loading page or the page of a death; it is told when there is something to see again.
+            bool page = _loading.style.display != DisplayStyle.None || (Game != null && Game.Session != null && Game.IsDead);
+            if (page != _toastsHeld)
             {
-                _toastsHeld = loading;
-                UiKit.Show(_toastColumn, !loading);
+                _toastsHeld = page;
+                UiKit.Show(_toastColumn, !page);
             }
-            if (loading)
+            if (page)
             {
                 Feed.Hold(Time.unscaledDeltaTime);
                 return;
@@ -78,6 +88,7 @@ namespace Afterfall.Presentation.UI
                     if (line != null)
                     {
                         l.text = App.Input != null ? App.Input.Hint(line.Shown) : line.Shown;
+                        UiKit.SetClass(l, "toast--long", l.text.Length > LongMessage);
                         UiKit.SetClass(l, "toast--Success", line.Severity == Severity.Success);
                         UiKit.SetClass(l, "toast--Warning", line.Severity == Severity.Warning);
                         UiKit.SetClass(l, "toast--Danger", line.Severity == Severity.Danger);
@@ -108,11 +119,16 @@ namespace Afterfall.Presentation.UI
         {
             Rect screen = _root.worldBound, window = Covered();
             if (!(screen.width > 1f)) return;
-            bool help = window.width > 0f && _padHelp.resolvedStyle.display != DisplayStyle.None;
-            if (window.width > 0f) _hud?.Clear(window);
+            // The line comes and goes with lists and focus; its place does not.
+            bool help = UsingPad;
+            if (window.width > 0f) _hud?.Clear(window, help);
             if (_arranged && window == _arrangedFor && screen == _arrangedOn && help == _arrangedHelp) return;
             _arranged = true;
-            if (screen != _arrangedOn) UiKit.SetClass(_windowLayer, "tight", screen.width < TightBelow);
+            if (screen != _arrangedOn)
+            {
+                UiKit.SetClass(_windowLayer, "tight", screen.width < TightBelow);
+            }
+            UiKit.SetClass(_windowLayer, "helped", help);
             _arrangedFor = window;
             _arrangedOn = screen;
             _arrangedHelp = help;
@@ -121,12 +137,12 @@ namespace Afterfall.Presentation.UI
             bool cut = window.width > 0f && window.Overlaps(corner);
             float free = screen.xMax - window.xMax - 30f;
             bool beside = !cut || free >= LeastColumn;
-            float strip = window.width > 0f ? screen.yMax - window.yMax : 0f, foot = help ? 40f : 8f;
-            int lines = Mathf.FloorToInt((strip - foot - 2f) / RowLine);
-            float vitals = Mathf.Clamp(window.width * 0.42f, 570f, 700f);
-            _hud?.SetWindow(window, screen, strip >= VitalsRow + 6f, vitals);
-            UiKit.SetClass(_toastColumn, "toasts--row", !beside && lines > 0);
-            UiKit.SetClass(_toastColumn, "toasts--over", !beside && lines <= 0);
+            var foot = new WindowFoot(window.width > 0f ? screen.yMax - window.yMax : 0f, window.xMin - screen.xMin, window.width, screen.width, help,
+                _hud != null && _hud.InCorner(window, screen), _hud != null && !help ? _hud.HotbarEnd - screen.xMin : 0f);
+            _hud?.SetWindow(window, screen, foot);
+            UiKit.SetClass(_toastColumn, "toasts--row", !beside && foot.Row);
+            UiKit.SetClass(_toastColumn, "toasts--over", !beside && !foot.Row);
+            UiKit.SetClass(_toastColumn, "toasts--small", !beside && foot.Small);
             IStyle s = _toastColumn.style;
             if (beside)
             {
@@ -137,13 +153,11 @@ namespace Afterfall.Presentation.UI
             }
             s.top = StyleKeyword.Auto;
             s.left = StyleKeyword.Auto;
-            // Over a page of the main menu it stands between the buttons of the foot row, not on them.
-            s.right = screen.xMax - window.xMax + (lines > 0 ? 0f : _window != null ? 24f : window.width * 0.25f);
-            s.bottom = lines > 0 ? foot : strip + 14f;
-            // Right of the vitals, or of the hotbar where a low window leaves it standing.
-            float from = Mathf.Max(window.xMin + (_hud != null && _hud.VitalsInRow ? vitals + 20f : 0f), _hud != null ? _hud.HotbarEnd + 14f : 0f);
-            s.width = Mathf.Clamp(lines > 0 ? window.xMax - from : window.width * 0.5f, 200f, 900f);
-            Feed.Room = lines > 0 ? lines : 1;
+            // Over a page of the main menu they stand between the buttons of the foot row, not on them.
+            s.right = !foot.Row && _window == null ? screen.xMax - window.xMax + window.width * 0.25f : foot.Right;
+            s.bottom = foot.Bottom;
+            s.width = foot.Width;
+            Feed.Room = foot.Messages;
         }
     }
 }

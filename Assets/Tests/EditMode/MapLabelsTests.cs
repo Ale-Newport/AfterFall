@@ -1,0 +1,51 @@
+using Afterfall.Services;
+using NUnit.Framework;
+
+namespace Afterfall.Tests
+{
+    /// <summary>Names on the map: each at most once, none over another, and the player's own before those of the land.</summary>
+    public class MapLabelsTests
+    {
+        // Places are gathered first and the waypoint last, so that it is drawn on top; its name must not be the one that finds no room.
+        [Test]
+        public void InACrowd_TheWaypointAndTheMarkers_KeepTheirNames()
+        {
+            var names = new MapLabels();
+            for (int i = 0; i < 12; i++) names.Add("Northbridge Junction " + i, 400f + i % 3 * 8f, 300f + i / 3 * 6f, 18f, false, MapLabels.Rank.Place);
+            int marker = names.Add("Medicine here", 404f, 306f, 24f, false, MapLabels.Rank.Marker);
+            int home = names.Add("Home", 400f, 304f, 24f, false, MapLabels.Rank.Home);
+            int waypoint = names.Add("Waypoint (12, 40)", 401f, 302f, 24f, false, MapLabels.Rank.Waypoint);
+            names.Place();
+            Assert.IsTrue(names.Find(waypoint, out float first));
+            Assert.AreEqual(12f, first, "right under its symbol");
+            Assert.IsTrue(names.Find(home, out _));
+            Assert.IsTrue(names.Find(marker, out _));
+            int hidden = 0;
+            for (int i = 0; i < 12; i++)
+                if (!names.Find(i, out _)) hidden++;
+            Assert.Greater(hidden, 8, "names of places give way");
+        }
+
+        [Test]
+        public void TwoSymbolsOnOneSpot_ShareOneName()
+        {
+            var names = new MapLabels();
+            int place = names.Add("Old Quarry", 100f, 100f, 18f, false, MapLabels.Rank.Place);
+            int waypoint = names.Add("Old Quarry", 101f, 100f, 24f, false, MapLabels.Rank.Waypoint);
+            names.Place();
+            Assert.IsTrue(names.Find(waypoint, out _));
+            Assert.IsFalse(names.Find(place, out _));
+        }
+
+        [Test]
+        public void ThePlaceOfTheSurvivor_StaysFree()
+        {
+            var names = new MapLabels();
+            names.KeepFree(87f, 107f, 26f, 26f);
+            int marker = names.Add("Camp", 100f, 100f, 24f, false, MapLabels.Rank.Marker);
+            names.Place();
+            Assert.IsTrue(names.Find(marker, out float top));
+            Assert.Less(top, 0f, "over its symbol: the arrow stands below it");
+        }
+    }
+}

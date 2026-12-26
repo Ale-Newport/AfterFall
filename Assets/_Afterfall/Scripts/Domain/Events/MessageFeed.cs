@@ -56,6 +56,9 @@ namespace Afterfall.Domain.Events
         /// <summary>A message that found no room for this long (s) is only in the log.</summary>
         public const double MostWait = 8;
 
+        /// <summary>A warning told within this time (s) of the end of a game is about its end.</summary>
+        private const double JustNow = 1;
+
         /// <summary>Messages the log keeps.</summary>
         public const int LogSize = 120;
 
@@ -155,11 +158,14 @@ namespace Afterfall.Domain.Events
             }
         }
 
-        /// <summary>The game is over: its log and its messages go; only a warning (perhaps why it could not be saved) still runs out.</summary>
-        public void Forget()
+        /// <summary>
+        /// The game is over: its log and its messages go; only a warning told just before (perhaps why it could not be saved) still
+        /// runs out. How the survivor died stood on a page of its own.
+        /// </summary>
+        public void Forget(double now)
         {
             _log.Clear();
-            _lines.RemoveAll(l => l.Wounds.Count > 0 || Rank(l.Severity) < Rank(Severity.Warning));
+            _lines.RemoveAll(l => l.Wounds.Count > 0 || Rank(l.Severity) < Rank(Severity.Warning) || now - l.At > JustNow);
             _bitten = false;
             LogVersion++;
         }
@@ -237,7 +243,8 @@ namespace Afterfall.Domain.Events
             return string.Join(", ", parts.GetRange(0, parts.Count - 1)) + " and " + parts[parts.Count - 1];
         }
 
-        private void Keep(string text, Severity severity, string when)
+        /// <summary>Notes a message in the log only.</summary>
+        public void Keep(string text, Severity severity, string when)
         {
             LoggedMessage last = _log.Count > 0 ? _log[_log.Count - 1] : null;
             if (last != null && last.Text == text && last.Severity == severity)

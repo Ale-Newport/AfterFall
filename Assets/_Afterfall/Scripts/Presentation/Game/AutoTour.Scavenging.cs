@@ -171,7 +171,7 @@ namespace Afterfall.Presentation
             yield return Seconds(0.5f);
             Check(gc.Ui.CurrentWindow is JournalWindow && w.ObjectivesMet.Count >= 3, $"The journal has {w.ObjectivesMet.Count} of {s.Journal.All.Count} ticked; next: {s.Journal.Next?.Text}");
             yield return Capture("sc12_journal");
-            gc.Ui.OpenInventory(true);
+            gc.Ui.OpenInventory(false);
             yield return Seconds(1.5f);
             var crafting = gc.Ui.CurrentWindow as InventoryWindow;
             int rows = crafting?.Root.Query<Button>(className: "recipe-row").ToList().Count ?? 0;

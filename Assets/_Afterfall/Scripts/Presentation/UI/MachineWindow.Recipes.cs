@@ -14,6 +14,7 @@ namespace Afterfall.Presentation.UI
     public sealed partial class MachineWindow
     {
         private const float RecipeHeight = 52f;
+        private const string Short = "<color=#F0AA50>", Rest = "</color>";
 
         /// <summary>From this many recipes on a machine has a field to look one up.</summary>
         private const int SearchFrom = 9;
@@ -26,9 +27,12 @@ namespace Afterfall.Presentation.UI
             public Label Name, Tag, Needs;
             public RecipeEntry Entry;
             public ItemDefinition Waiting;
+
+            /// <summary>What the second line was put together from.</summary>
+            public string Told;
         }
 
-        private readonly List<RecipeEntry> _shown = new List<RecipeEntry>();
+        private RecipeRows _order;
         private readonly List<Row> _rows = new List<Row>();
         private readonly List<ItemChip> _nowChips = new List<ItemChip>();
         private readonly Dictionary<string, string> _formulas = new Dictionary<string, string>();
@@ -38,15 +42,15 @@ namespace Afterfall.Presentation.UI
         private VisualElement _nowIcon, _nowNeeds;
         private string[] _words;
         private string _nowShown, _markedRecipe;
-        private int _revision = -1;
-        private bool _reselect = true, _overList;
+        private bool _overList, _busy;
 
         /// <summary>The recipes in the order they are listed (the scripted tour).</summary>
-        internal IReadOnlyList<RecipeEntry> Listed => _shown;
+        internal IReadOnlyList<RecipeEntry> Listed => _order.Shown;
 
         private Label BuildRecipes(VisualElement body)
         {
             _recipes = new MachineRecipes(Gc.Session, _id);
+            _order = new RecipeRows(into => _recipes.Select(_words, into));
             var side = body.Put(UiKit.Div("col", "machine-recipes"));
             var head = side.Put(UiKit.Div("row", "pane-head"));
             head.Add(UiKit.Text("Recipes", "subtitle"));
@@ -58,12 +62,13 @@ namespace Afterfall.Presentation.UI
                 search.AddToClassList("machine-search");
                 search.RegisterValueChangedCallback(e => Search(e.newValue));
             }
-            _list = side.Put(new ListView(_shown, RecipeHeight, MakeRow, BindRow) { selectionType = SelectionType.Single, userData = "set this recipe" });
+            _list = side.Put(new ListView(_order.Shown, RecipeHeight, MakeRow, BindRow) { selectionType = SelectionType.Single, userData = "set this recipe" });
             _list.AddToClassList("recipe-list");
+            _list.selectionChanged += _ => _order.Standing = Picked()?.Recipe.Id ?? _order.Standing;
             _list.itemsChosen += _ =>
             {
-                int at = _list.selectedIndex;
-                if (at >= 0 && at < _shown.Count) Choose(_shown[at]);
+                RecipeEntry e = Picked();
+                if (e != null) Choose(e);
             };
             // Rows do not change places under the pointer.
             _list.RegisterCallback<PointerEnterEvent>(_ => _overList = true);
@@ -89,12 +94,20 @@ namespace Afterfall.Presentation.UI
         {
             string q = (text ?? "").Trim().ToLowerInvariant();
             _words = q.Length == 0 ? null : q.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
-            _reselect = true;
+            _order.Ask();
             Refresh();
+        }
+
+        /// <summary>The recipe of the row the keys stand on.</summary>
+        private RecipeEntry Picked()
+        {
+            int at = _list.selectedIndex;
+            return at >= 0 && at < _order.Shown.Count ? _order.Shown[at] : null;
         }
 
         private void Choose(RecipeEntry e)
         {
+            _order.Standing = e.Recipe.Id;
             Report(Gc.Session.SetMachineRecipe(_id, e.Recipe.Id));
             Refresh();
         }
@@ -128,8 +141,8 @@ namespace Afterfall.Presentation.UI
 
         private void BindRow(VisualElement element, int index)
         {
-            if (!(element.userData is Row row) || index < 0 || index >= _shown.Count) return;
-            RecipeEntry e = _shown[index];
+            if (!(element.userData is Row row) || index < 0 || index >= _order.Shown.Count) return;
+            RecipeEntry e = _order.Shown[index];
             RecipeDefinition r = e.Recipe;
             if (row.Entry != e)
             {
@@ -142,17 +155,30 @@ namespace Afterfall.Presentation.UI
                 if (row.Waiting != null) ItemIcons.Request(Gc.Session.Content.Items, output);
                 int makes = r.Outputs.Count > 0 ? r.Outputs[0].Quantity : 1;
                 row.Name.text = r.Name + (makes > 1 ? "  ×" + makes : "");
-                row.Needs.text = NeedsOf(r);
+                row.Told = null;
             }
-            switch (e.Standing)
+            bool set = r.Id == _markedRecipe;
+            if (set && _busy) Tag(row, "At work", "good");
+            else
+                switch (e.Standing)
+                {
+                    // The next one waits until this cycle is through.
+                    case RecipeStanding.Ready: Tag(row, _busy ? "Can start next" : "Can start", "good"); break;
+                    case RecipeStanding.AtHand: Tag(row, e.Lacks.Length > 0 ? "Load " + e.Lacks : "Load from backpack", "good"); break;
+                    case RecipeStanding.Stopped: Tag(row, e.Lacks, "warn"); break;
+                    // What it is stands in the line below.
+                    case RecipeStanding.OneShort: Tag(row, "Lacks 1 thing", "warn"); break;
+                    case RecipeStanding.Locked: Tag(row, "Locked", "bad"); break;
+                    default: Tag(row, $"Lacks {e.Missing.Count} things", "warn"); break;
+                }
+            string told = e.Standing == RecipeStanding.Locked ? Gc.Session.Tech.WhatUnlocks(r.RequiredTech) : e.Lacks;
+            if (row.Told != told)
             {
-                case RecipeStanding.Ready: Tag(row, "Can start", "good"); break;
-                case RecipeStanding.OneShort: Tag(row, "Lacks " + e.Lacks, "warn"); break;
-                case RecipeStanding.Locked: Tag(row, "Locked", "bad"); break;
-                default: Tag(row, "", null); break;
+                row.Told = told;
+                row.Needs.text = e.Standing == RecipeStanding.Locked && told.Length > 0 ? char.ToUpperInvariant(told[0]) + told.Substring(1) : e.Missing.Count > 0 ? NeedsOf(r, e.Missing) : NeedsOf(r);
             }
-            UiKit.SetClass(row.Button, "btn--selected", r.Id == _markedRecipe);
-            UiKit.SetClass(row.Button, "recipe-row--far", e.Standing != RecipeStanding.Ready && r.Id != _markedRecipe);
+            UiKit.SetClass(row.Button, "btn--selected", set);
+            UiKit.SetClass(row.Button, "recipe-row--far", e.Standing > RecipeStanding.AtHand && !set);
         }
 
         private static void Tag(Row row, string text, string tone)
@@ -162,40 +188,41 @@ namespace Afterfall.Presentation.UI
         }
 
         /// <summary>"2 Iron Ore, 1 Charcoal in 20 s"; put together once for each recipe.</summary>
-        private string NeedsOf(RecipeDefinition r)
+        private string NeedsOf(RecipeDefinition r) => _formulas.TryGetValue(r.Id, out string text) ? text : _formulas[r.Id] = NeedsOf(r, null);
+
+        /// <summary>The same with what is missing first, in the colour of a warning: "3 Iron Ore (1 more), 2 Charcoal in 16 s".</summary>
+        private string NeedsOf(RecipeDefinition r, List<ItemAmount> missing)
         {
-            if (_formulas.TryGetValue(r.Id, out string text)) return text;
             var s = new StringBuilder();
-            foreach (ItemAmount a in r.Inputs)
-            {
-                if (s.Length > 0) s.Append(", ");
-                s.Append(a.Quantity).Append(' ').Append(Name(a.ItemId));
-            }
-            s.Append(s.Length > 0 ? " in " : "In ").Append(r.Duration.ToString("0.#")).Append(" s");
-            return _formulas[r.Id] = s.ToString();
+            for (int lacking = missing != null ? 1 : 0; lacking >= 0; lacking--)
+                foreach (ItemAmount a in r.Inputs)
+                {
+                    int more = missing?.Find(m => m.ItemId == a.ItemId).Quantity ?? 0;
+                    if (more > 0 != (lacking == 1)) continue;
+                    if (s.Length > 0) s.Append(", ");
+                    if (more > 0) s.Append(Short);
+                    s.Append(a.Quantity).Append(' ').Append(Name(a.ItemId));
+                    if (more > 0 && more < a.Quantity) s.Append(" (").Append(more).Append(" more)");
+                    if (more > 0) s.Append(Rest);
+                }
+            return s.Append(s.Length > 0 ? " in " : "In ").Append(r.Duration.ToString("0.#")).Append(" s").ToString();
         }
 
         private void RefreshRecipes(MachineState m)
         {
             _recipes.Refresh();
-            bool moved = _markedRecipe != m.RecipeId;
+            bool moved = _markedRecipe != m.RecipeId || _busy != m.CycleActive;
             _markedRecipe = m.RecipeId;
-            if (_reselect || (_recipes.Revision != _revision && !_overList))
+            _busy = m.CycleActive;
+            RowChange change = _order.Update(_recipes.Revision, Ui.Browses(_list, _overList));
+            if (change == RowChange.Order)
             {
-                _reselect = false;
-                _revision = _recipes.Revision;
-                _recipes.Select(_words, _shown);
-                // The keys carry on from the recipe that is set, wherever it is listed now.
-                int at = _shown.FindIndex(e => e.Recipe.Id == m.RecipeId);
+                // The keys carry on from the recipe they stood on, or from the one that is set, wherever it is listed now.
+                int at = _order.At(m.RecipeId);
                 _list.SetSelectionWithoutNotify(at < 0 ? System.Array.Empty<int>() : new[] { at });
-                _list.RefreshItems();
-                UiKit.Show(_none, _shown.Count == 0);
+                UiKit.Show(_none, _order.Shown.Count == 0);
             }
-            else if (moved || _recipes.Revision != _revision)
-            {
-                if (_recipes.Revision != _revision) _reselect = !_overList; // in order again once the pointer has left
-                _list.RefreshItems();
-            }
+            if (change != RowChange.None || moved) _list.RefreshItems();
             foreach (Row row in _rows)
             {
                 if (row.Waiting == null || !ItemIcons.IsReady(row.Waiting)) continue;

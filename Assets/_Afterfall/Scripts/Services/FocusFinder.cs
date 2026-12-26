@@ -134,6 +134,23 @@ namespace Afterfall.Services
             return best;
         }
 
+        /// <summary>
+        /// The part of a control that its list shows, for the frame around it: a frame drawn whole would lie over what stands
+        /// beside the list. Without a size when hardly anything of it can be seen.
+        /// </summary>
+        public static FocusBox InPort(FocusBox at)
+        {
+            if (!at.HasPort) return at;
+            float left = Math.Max(at.X, at.PortX), top = Math.Max(at.Y, at.PortY);
+            float width = Math.Min(at.Right, at.PortRight) - left, height = Math.Min(at.Bottom, at.PortBottom) - top;
+            bool seen = width >= LeastFramed && height >= LeastFramed;
+            (at.X, at.Y, at.Width, at.Height) = (left, top, seen ? width : 0f, seen ? height : 0f);
+            return at;
+        }
+
+        /// <summary>Less than this of a control says nothing about which it is.</summary>
+        private const float LeastFramed = 10f;
+
         private static int Best(IReadOnlyList<FocusBox> boxes, int current, FocusBox from, Way way, bool sameList)
         {
             bool vertical = way == Way.Up || way == Way.Down;

@@ -1,0 +1,102 @@
+using System.Collections.Generic;
+
+namespace Afterfall.Services
+{
+    /// <summary>
+    /// Which names on the map are shown, and where: under their symbols, or over them where another name stands, or a line or
+    /// two further down. Where there is no room for all of them, the player's own (the waypoint, the home, the markers) come
+    /// first, whatever order the symbols are drawn in.
+    /// </summary>
+    public sealed class MapLabels
+    {
+        /// <summary>How much a name matters; the lower the sooner it gets its place.</summary>
+        public enum Rank
+        {
+            Waypoint,
+            Home,
+            Marker,
+
+            /// <summary>What is going on: a ringing alarm, the survivor's people and vehicles.</summary>
+            Own,
+            Place
+        }
+
+        private struct Name
+        {
+            public string Text;
+            public float X, Y, Size;
+            public bool Town;
+            public Rank Rank;
+            public float Top;
+            public bool Shown;
+        }
+
+        private readonly List<Name> _names = new List<Name>();
+        private readonly List<int> _order = new List<int>();
+        private readonly List<(PanelRect Place, string Text)> _taken = new List<(PanelRect, string)>();
+
+        public void Clear()
+        {
+            _names.Clear();
+            _taken.Clear();
+        }
+
+        /// <summary>Keeps every name off a place.</summary>
+        public void KeepFree(float x, float y, float width, float height) => _taken.Add((new PanelRect(x, y, width, height), ""));
+
+        /// <summary>Asks for a place for a name; the number it is asked for by afterwards.</summary>
+        /// <param name="size">Size of the symbol around (<paramref name="x"/>, <paramref name="y"/>).</param>
+        /// <param name="town">Set in the larger letters of a town.</param>
+        public int Add(string text, float x, float y, float size, bool town, Rank rank)
+        {
+            _names.Add(new Name { Text = text, X = x, Y = y, Size = size, Town = town, Rank = rank });
+            return _names.Count - 1;
+        }
+
+        /// <summary>Gives out the places.</summary>
+        public void Place()
+        {
+            _order.Clear();
+            for (int i = 0; i < _names.Count; i++)
+            {
+                // In order of their rank, and those of one rank as they came; there are few of them.
+                int at = _order.Count;
+                while (at > 0 && _names[_order[at - 1]].Rank > _names[i].Rank) at--;
+                _order.Insert(at, i);
+            }
+            foreach (int i in _order) _names[i] = Placed(_names[i]);
+        }
+
+        /// <summary>Whether a name has a place, and how far below the middle of its symbol it begins.</summary>
+        public bool Find(int name, out float top)
+        {
+            top = _names[name].Top;
+            return _names[name].Shown;
+        }
+
+        private Name Placed(Name n)
+        {
+            // The text is not measured before it is laid out; its length is near enough for this.
+            float line = n.Town ? 23f : 19f, w = n.Text.Length * (n.Town ? 9.2f : 7.4f) + 10f;
+            for (int i = 0; i < 4; i++)
+            {
+                n.Top = i == 1 ? -n.Size * 0.5f - line : n.Size * 0.5f + (i > 1 ? i - 1 : 0) * line;
+                var r = new PanelRect(n.X - w * 0.5f, n.Y + n.Top, w, line);
+                bool free = true;
+                foreach ((PanelRect place, string text) in _taken)
+                {
+                    if (place.Within(r).Empty) continue;
+                    free = false;
+                    // The waypoint and a marker on the same house need one name between them.
+                    if (text == n.Text) return n;
+                }
+                if (!free) continue;
+                n.Shown = true;
+                _taken.Add((r, n.Text));
+                return n;
+            }
+            // No room for one more name here: the symbol stands alone until the map is closer.
+            return n;
+        }
+    }
+}

@@ -1,4 +1,5 @@
 using Afterfall.Domain.Survival;
+using Afterfall.Services;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -15,19 +16,23 @@ namespace Afterfall.Presentation.UI
         public bool VitalsInRow => _row;
 
         /// <summary>Where the row of slots ends, for the messages beside it; 0 while it is not on the screen.</summary>
-        internal float HotbarEnd => _row || _hotbarRow.resolvedStyle.display == DisplayStyle.None ? 0f : _hotbar[_hotbar.Length - 1].worldBound.xMax;
+        internal float HotbarEnd => _row || _hotbarRow.resolvedStyle.display == DisplayStyle.None || _hotbarRow.style.visibility == Visibility.Hidden ? 0f : _hotbar[_hotbar.Length - 1].worldBound.xMax;
 
         /// <summary>The panel of the vitals in the corner; what stands above it ends there.</summary>
         internal Rect Vitals => _vitals.worldBound;
 
-        /// <summary>Lays the readouts out for a window over <paramref name="window"/> (empty: none) with <paramref name="room"/> for the row of vitals below it.</summary>
-        internal void SetWindow(Rect window, Rect screen, bool room, float width)
+        /// <summary>Whether a window lies over the corner the vitals stand in.</summary>
+        internal bool InCorner(Rect window, Rect screen)
         {
             if (!_row && _vitals.worldBound.height > 1f) _fullHeight = _vitals.worldBound.height;
-            var corner = new Rect(screen.xMin, screen.yMax - 18f - _fullHeight, 330f, _fullHeight);
-            bool cut = window.width > 0f && window.Overlaps(corner);
-            _behind = cut && !room;
-            if (_row != (cut && room))
+            return window.width > 0f && window.Overlaps(new Rect(screen.xMin, screen.yMax - 18f - _fullHeight, 330f, _fullHeight));
+        }
+
+        /// <summary>Lays the readouts out for a window over <paramref name="window"/> (empty: none).</summary>
+        internal void SetWindow(Rect window, Rect screen, in WindowFoot foot)
+        {
+            _behind = InCorner(window, screen) && !foot.Vitals;
+            if (_row != foot.Vitals)
             {
                 _row = !_row;
                 UiKit.SetClass(_vitals, "hud-vitals--row", _row);
@@ -44,16 +49,19 @@ namespace Afterfall.Presentation.UI
             if (_row)
             {
                 s.left = window.xMin - screen.xMin;
-                s.width = width;
-                s.bottom = screen.yMax - window.yMax - 40f;
+                s.width = foot.VitalsWidth;
+                s.bottom = foot.VitalsBottom;
             }
             else s.left = s.width = s.bottom = StyleKeyword.Null;
             if (window.width > 0f) return;
             foreach (VisualElement e in Root.Children()) e.style.visibility = StyleKeyword.Null;
         }
 
-        /// <summary>Hides every readout the open window lies over, whole; also those that come up while it is open.</summary>
-        internal void Clear(Rect window)
+        /// <summary>
+        /// Hides every readout the open window lies over, whole; also those that come up while it is open. The line of the gamepad
+        /// (<paramref name="pad"/>) stands where the row of slots does.
+        /// </summary>
+        internal void Clear(Rect window, bool pad)
         {
             Rect all = Root.worldBound;
             for (int i = 0; i < Root.childCount; i++)
@@ -62,7 +70,10 @@ namespace Afterfall.Presentation.UI
                 Rect r = e.worldBound;
                 // The edges of the screen that redden or darken are no readouts.
                 if (r.width >= all.width - 1f && r.height >= all.height - 1f) continue;
-                bool hide = e == _vitals ? _behind : e == _hotbarRow || e == Minimap.Root ? _row || r.Overlaps(window) : r.width > 0f && r.Overlaps(window);
+                bool hide = e == _vitals ? _behind
+                    : e == _hotbarRow ? pad || _row || r.Overlaps(window)
+                    : e == Minimap.Root ? _row || r.Overlaps(window)
+                    : r.width > 0f && r.Overlaps(window);
                 Visibility want = hide ? Visibility.Hidden : Visibility.Visible;
                 if (e.style.visibility != want) e.style.visibility = want;
             }

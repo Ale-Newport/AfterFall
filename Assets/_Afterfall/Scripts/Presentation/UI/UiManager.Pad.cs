@@ -52,10 +52,11 @@ namespace Afterfall.Presentation.UI
             _ring.pickingMode = PickingMode.Ignore;
             UiKit.Show(_ring, false);
             _root.Add(_ring);
-            _padHelp = UiKit.Text("", "pad-help");
+            var foot = _root.Put(UiKit.Div("pad-foot"));
+            foot.pickingMode = PickingMode.Ignore;
+            _padHelp = foot.Put(UiKit.Text("", "pad-help"));
             _padHelp.pickingMode = PickingMode.Ignore;
             UiKit.Show(_padHelp, false);
-            _root.Add(_padHelp);
             // Without a focused control these events go to the top of the panel, above the document's root.
             VisualElement top = _root.panel?.visualTree ?? _root;
             top.RegisterCallback<NavigationMoveEvent>(OnNavigate, TrickleDown.TrickleDown);
@@ -93,6 +94,17 @@ namespace Afterfall.Presentation.UI
         {
             var e = _root.panel?.focusController?.focusedElement as VisualElement;
             return e != null && scope != null && scope.Contains(e) ? StopOf(e, scope) : null;
+        }
+
+        /// <summary>
+        /// Whether the player is going through the rows of a list, which then must not change places: with the pointer over it, or with
+        /// the pad or the arrow keys on it.
+        /// </summary>
+        internal bool Browses(BaseVerticalCollectionView list, bool pointerOver)
+        {
+            // A pointer that was left lying there while the pad is used means nothing.
+            if (!UsingPad && pointerOver) return true;
+            return (UsingPad || _steering) && _root.panel?.focusController?.focusedElement is VisualElement e && (e == list || list.Contains(e));
         }
 
         private void Collect(VisualElement scope)
@@ -224,6 +236,7 @@ namespace Afterfall.Presentation.UI
             VisualElement e = _stops[stop];
             _stopLists[stop]?.ScrollTo(e);
             e.Focus();
+            if (e is BaseVerticalCollectionView list && list.selectedIndex >= 0) list.ScrollToItem(list.selectedIndex);
             _stood = true;
             _stoodAt = e.worldBound;
         }
@@ -321,6 +334,12 @@ namespace Afterfall.Presentation.UI
             _listWasOpen = FindOpenList() != null;
             VisualElement scope = Scope();
             bool pad = UsingPad;
+            if (pad != _padBefore)
+            {
+                _padBefore = pad;
+                if (pad) HideTooltip();
+                UiKit.WriteKeys(_root);
+            }
             if (scope != _scope)
             {
                 _scope = scope;
@@ -349,16 +368,35 @@ namespace Afterfall.Presentation.UI
             ShowHelp(pad && scope != null && !_listWasOpen, now);
         }
 
+        private VisualElement _ringOn;
+        private Vector2 _ringPort;
+
         private void ShowRing(VisualElement stop)
         {
             var list = stop?.GetFirstAncestorOfType<ScrollView>();
-            Rect r = stop != null ? stop.worldBound : default;
-            bool seen = stop != null && r.width > 0f && (list == null || list.contentViewport.worldBound.Overlaps(r));
+            Rect r = default;
+            if (stop != null)
+            {
+                r = RowOr(stop);
+                var box = new FocusBox(r.x, r.y, r.width, r.height);
+                Rect port = list != null ? list.contentViewport.worldBound : default;
+                if (list != null)
+                {
+                    if (port.width > 1f && port.height > 1f) box = FocusFinder.InPort(box.In(port.xMin, port.yMin, port.xMax, port.yMax));
+                    else box.Width = 0f;
+                    // A window gives up room to the line of the gamepad, and to a larger scale: what the player stands on stays in view.
+                    if ((stop != _ringOn || port.size != _ringPort) && (box.Height < r.height - 1f || box.Width < r.width - 1f)) list.ScrollTo(stop);
+                }
+                _ringPort = port.size;
+                r = new Rect(box.X, box.Y, box.Width, box.Height);
+            }
+            _ringOn = stop;
+            bool seen = r.width > 0f && r.height > 0f;
             UiKit.Show(_ring, seen);
             if (seen)
             {
                 _stood = true;
-                _stoodAt = r;
+                _stoodAt = stop.worldBound;
                 if (_ringAt != r)
                 {
                     _ringAt = r;
@@ -381,7 +419,18 @@ namespace Afterfall.Presentation.UI
             }
         }
 
+        /// <summary>The place a control is framed at: in a list, the row that is chosen in it.</summary>
+        private static Rect RowOr(VisualElement stop)
+        {
+            Rect all = stop.worldBound;
+            if (!(stop is BaseVerticalCollectionView list) || list.selectedIndex < 0) return all;
+            Rect row = list.GetRootElementForIndex(list.selectedIndex)?.worldBound ?? default;
+            if (!(row.height > 1f) || !row.Overlaps(all)) return all;
+            return Rect.MinMaxRect(Mathf.Max(row.xMin, all.xMin), Mathf.Max(row.yMin, all.yMin), Mathf.Min(row.xMax, all.xMax), Mathf.Min(row.yMax, all.yMax));
+        }
+
         private int _helpFor = -1;
+        private bool _padBefore;
 
         private void ShowHelp(bool show, VisualElement now)
         {

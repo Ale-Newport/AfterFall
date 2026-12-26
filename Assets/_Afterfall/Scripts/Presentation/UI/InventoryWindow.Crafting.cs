@@ -29,20 +29,26 @@ namespace Afterfall.Presentation.UI
         private TextField _recipeSearch;
         private Toggle _onlyCraftable;
         private VisualElement _usesRow;
-        private Label _usesLabel, _emptyLabel;
+        private Label _usesLabel, _emptyLabel, _stationsHere;
         private Button _favourite;
-        private readonly List<RecipeEntry> _shownRecipes = new List<RecipeEntry>();
+        private RecipeRows _order;
         private readonly List<Row> _rows = new List<Row>();
         private readonly Dictionary<string, Button> _groupButtons = new Dictionary<string, Button>();
-        private string _group = AllGroups, _uses = "", _recipe, _recipeShown;
+        private string _group = AllGroups, _uses = "", _recipeShown;
         private string[] _words;
-        private bool _reselect = true, _overList;
-        private int _revision = -1;
+        private bool _overList;
+
+        /// <summary>Opened from a station, which may be out or without power.</summary>
+        private readonly bool _atStation;
         private float _panelAt;
+
+        /// <summary>The recipe shown under the list: the one the player stands on in it.</summary>
+        private string _recipe => _order.Standing;
 
         private void BuildRecipeList(VisualElement right)
         {
             _book = Gc.Session.RecipeBook;
+            _order = new RecipeRows(into => _book.Select(_group == Favourites ? AllGroups : _group, _words, _uses, _onlyCraftable.value, _group == Favourites, into));
             // Search by recipe, product, ingredient or category, and optionally show only what can be made now.
             var filterRow = right.Put(UiKit.Div("row"));
             filterRow.Add(UiKit.Text("Search", "muted"));
@@ -67,12 +73,12 @@ namespace Afterfall.Presentation.UI
             _usesRow.Add(UiKit.Btn("Show every recipe", () => ShowUses(""), "btn--small"));
             UiKit.Show(_usesRow, false);
 
-            _recipeList = right.Put(new ListView(_shownRecipes, RowHeight, MakeRow, BindRow) { selectionType = SelectionType.Single, userData = "go to Craft" });
+            _recipeList = right.Put(new ListView(_order.Shown, RowHeight, MakeRow, BindRow) { selectionType = SelectionType.Single, userData = "go to Craft" });
             // The gamepad and the arrow keys move the selection; choosing it goes on to the button that makes it.
             _recipeList.selectionChanged += _ =>
             {
                 int at = _recipeList.selectedIndex;
-                if (at >= 0 && at < _shownRecipes.Count) Pick(_shownRecipes[at].Recipe.Id);
+                if (at >= 0 && at < _order.Shown.Count) Pick(_order.Shown[at].Recipe.Id);
             };
             _recipeList.itemsChosen += _ => _craftButton.Focus();
             _recipeList.AddToClassList("recipe-list");
@@ -119,14 +125,14 @@ namespace Afterfall.Presentation.UI
 
         private void Reselect()
         {
-            _reselect = true;
+            _order.Ask(true);
             Refresh();
         }
 
         /// <summary>Shows a recipe under the list.</summary>
         private void Pick(string recipe)
         {
-            _recipe = recipe;
+            _order.Standing = recipe;
             _panelAt = 0f;
             SelectPicked();
             _recipeList.RefreshItems();
@@ -136,7 +142,7 @@ namespace Afterfall.Presentation.UI
         /// <summary>The selection stays with the picked recipe wherever the list puts it; nothing is selected while it is not listed.</summary>
         private void SelectPicked()
         {
-            int at = _shownRecipes.FindIndex(e => e.Recipe.Id == _recipe);
+            int at = _order.At(null);
             _recipeList.SetSelectionWithoutNotify(at < 0 ? new int[0] : new[] { at });
         }
 
@@ -173,8 +179,8 @@ namespace Afterfall.Presentation.UI
 
         private void BindRow(VisualElement element, int index)
         {
-            if (!(element.userData is Row row) || index < 0 || index >= _shownRecipes.Count) return;
-            RecipeEntry e = _shownRecipes[index];
+            if (!(element.userData is Row row) || index < 0 || index >= _order.Shown.Count) return;
+            RecipeEntry e = _order.Shown[index];
             RecipeDefinition r = e.Recipe;
             if (row.Entry != e)
             {
@@ -193,6 +199,7 @@ namespace Afterfall.Presentation.UI
             {
                 case RecipeStanding.Ready: Tag(row, where, "good"); break;
                 case RecipeStanding.OneShort: Tag(row, "Lacks " + e.Lacks, "warn"); break;
+                case RecipeStanding.Short: Tag(row, $"Lacks {e.Short} things", null); break;
                 case RecipeStanding.NoStation: Tag(row, "Needs " + where, "warn"); break;
                 case RecipeStanding.Locked: Tag(row, "Locked", "bad"); break;
                 default: Tag(row, where, null); break;
@@ -216,27 +223,24 @@ namespace Afterfall.Presentation.UI
 
         private void RefreshRecipes(Inventory inv)
         {
-            _book.Refresh();
-            if (_reselect || (_book.Revision != _revision && !_overList))
+            if (_book.Refresh() || _stationsHere.text.Length == 0)
+            {
+                string here = _book.StationsHere();
+                _stationsHere.text = here.Length > 0 ? "At hand: " + here + "."
+                    : _atStation ? "It does not work now: a fire has to burn, a cooker needs power." : "No station here. Many recipes need one.";
+            }
+            RowChange change = _order.Update(_book.Revision, Ui.Browses(_recipeList, _overList));
+            if (change == RowChange.Order)
             {
                 foreach (KeyValuePair<string, Button> kv in _groupButtons) UiKit.SetClass(kv.Value, "btn--selected", kv.Key == _group);
-                _book.Select(_group == Favourites ? AllGroups : _group, _words, _uses, _onlyCraftable.value, _group == Favourites, _shownRecipes);
                 // Open on something useful: what can be made now, or nearly.
-                if (_recipe == null && _shownRecipes.Count > 0) _recipe = _shownRecipes[0].Recipe.Id;
-                _reselect = false;
-                _revision = _book.Revision;
+                if (_recipe == null && _order.Shown.Count > 0) _order.Standing = _order.Shown[0].Recipe.Id;
                 SelectPicked();
-                _recipeList.RefreshItems();
-                UiKit.Show(_emptyLabel, _shownRecipes.Count == 0);
-                _emptyLabel.text = _group == Favourites && _words == null ? "No favourites yet. Right-click a recipe, or use the button below, to keep it at the top."
+                UiKit.Show(_emptyLabel, _order.Shown.Count == 0);
+                _emptyLabel.text = _group == Favourites && _words == null ? "No favourites yet. The button below keeps a recipe at the top."
                     : _onlyCraftable.value ? "Nothing here can be made with what you carry." : "No recipe matches.";
             }
-            else if (_book.Revision != _revision)
-            {
-                _revision = _book.Revision;
-                _recipeList.RefreshItems();
-                _reselect = true; // in order again once the pointer has left
-            }
+            if (change != RowChange.None) _recipeList.RefreshItems();
             foreach (Row row in _rows)
             {
                 if (row.Waiting == null || !ItemIcons.IsReady(row.Waiting)) continue;

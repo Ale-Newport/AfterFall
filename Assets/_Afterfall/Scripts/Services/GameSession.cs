@@ -401,7 +401,7 @@ namespace Afterfall.Services
             int moved = before - CountUnits(drop.Contents);
             if (drop.Contents.IsEmpty) World.RemoveDrop(drop.Id);
             if (moved == 0) return OpResult.Fail("inventory_full", "Inventory full.");
-            return drop.Contents.IsEmpty ? OpResult.Success($"Picked up {moved} item(s).") : OpResult.Success($"Picked up {moved} item(s); some did not fit.");
+            return drop.Contents.IsEmpty ? OpResult.Success($"Picked up {Counted.Of(moved, "item")}.") : OpResult.Success($"Picked up {Counted.Of(moved, "item")}; some did not fit.");
         }
 
         public OpResult DrinkFromWater()
@@ -536,8 +536,8 @@ namespace Afterfall.Services
             if (!turned && stacks.Count > 0) dropId = Construction.CreateDrop(stacks, p.Position, "Your belongings", true).Id;
             p.Deaths++;
             World.Metrics.Deaths++;
-            Events.Publish(new PlayerDied(p.Position, cause, dropId));
-            Events.Publish(new Notification(World.Settings.Permadeath ? "You died. This run is over." : turned ? "You died, and you will not lie still. What you became has your belongings." : "You died. Your belongings remain where you fell.", Severity.Danger));
+            Events.Publish(new PlayerDied(p.Position, cause, dropId, turned));
+            Events.Publish(new Notification(World.Settings.Permadeath ? "You died. This run is over." : turned ? "You died, and you will not lie still. What you became has your belongings." : "You died. Your belongings remain where you fell.", Severity.Danger, logOnly: true));
             if (World.Settings.Permadeath) GameOver = true;
         }
 
@@ -939,7 +939,7 @@ namespace Afterfall.Services
             EntityId owner = World.OwnerOf(fromInventory);
             if (World.Drops.ContainsKey(owner) && from.IsEmpty) World.RemoveDrop(owner);
             if (moved == 0) return OpResult.Fail(from.IsEmpty ? "empty" : "inventory_full", from.IsEmpty ? "Nothing to take." : "Inventory full.");
-            return OpResult.Success($"Took {moved} item(s).");
+            return OpResult.Success($"Took {Counted.Of(moved, "item")}.");
         }
 
         public void MarkSearched(EntityId inventoryId)

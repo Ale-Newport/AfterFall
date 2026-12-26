@@ -83,7 +83,12 @@ namespace Afterfall.Tests
             s.Player.Inventory.TryAdd("stone", 3);
             int died = 0, messages = 0;
             s.Events.Subscribe<PlayerDied>(e => died++);
-            s.Events.Subscribe<Notification>(n => { if (n.Message.StartsWith("You died")) messages++; });
+            s.Events.Subscribe<Notification>(n =>
+            {
+                if (!n.Message.StartsWith("You died")) return;
+                messages++;
+                Assert.IsTrue(n.LogOnly, "the page of the death says it, not a message over it");
+            });
             s.DamagePlayer(1000f, "a test");
             TestSupport.Run(s, 2);
             Assert.AreEqual(1, died, "one death event");

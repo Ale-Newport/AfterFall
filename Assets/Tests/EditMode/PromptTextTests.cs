@@ -17,6 +17,11 @@ namespace Afterfall.Tests
 
         private static string[] Told(string prompt) => Split(prompt).Select(l => l.Kind + ": " + l).ToArray();
 
+        [TestCase(0, "0 jobs")]
+        [TestCase(1, "1 job")]
+        [TestCase(12, "12 jobs")]
+        public void ANumberOfThings_ReadsAsAPersonWouldSayIt(int n, string said) => Assert.AreEqual(said, Counted.Of(n, "job"));
+
         [Test]
         public void ALockedDoor_SaysWhatItIs_ThenOneLineForEachKey() =>
             CollectionAssert.AreEqual(new[]

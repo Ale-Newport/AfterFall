@@ -11,6 +11,23 @@ namespace Afterfall.Presentation.UI
         /// <summary>Everything wrong with the layout of what <paramref name="root"/> shows now.</summary>
         public static List<string> Check(VisualElement root) => PanelCheck.Find(Read(root), Of(root.panel.visualTree.worldBound));
 
+        /// <summary>The share of the height of <paramref name="root"/> that its largest empty band takes.</summary>
+        public static float Bare(VisualElement root) => PanelCheck.Bare(Read(root));
+
+        /// <summary>The texts under <paramref name="root"/> that ask for a click or name the Esc key, which the gamepad has not. Tables of keys may.</summary>
+        public static List<string> ForTheMouse(VisualElement root)
+        {
+            var wrong = new List<string>();
+            void Look(VisualElement e)
+            {
+                if (e.resolvedStyle.display == DisplayStyle.None || e.ClassListContains("keys-row") || e.ClassListContains("binding-cell")) return;
+                if (e is TextElement t && PanelCheck.ForTheMouse(t.text)) wrong.Add($"with the gamepad it still says {Quoted(t.text)}");
+                foreach (VisualElement child in e.hierarchy.Children()) Look(child);
+            }
+            Look(root);
+            return wrong;
+        }
+
         /// <summary>Which readouts under <paramref name="layer"/> a window covers in part.</summary>
         public static List<string> Beside(VisualElement layer, VisualElement window) => PanelCheck.Beside(Read(layer, window), Of(window.worldBound));
 

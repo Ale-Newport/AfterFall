@@ -249,6 +249,7 @@ namespace Afterfall.Presentation.UI
             _clock.text = $"{tag}{clock.FormatTime()}{(clock.IsNight ? " (night)" : "")}  ·  {WeatherTuning.Describe(weather.Kind)}{(weather.ColdSnap > 0.05f ? ", cold snap" : "")}  {weather.OutdoorC:0} °C";
 
             _warnings.text = _gc.Input.Hint(Warnings(v));
+            UiKit.Show(_warnings, _warnings.text.Length > 0);
             RefreshAreaReadouts();
         }
 

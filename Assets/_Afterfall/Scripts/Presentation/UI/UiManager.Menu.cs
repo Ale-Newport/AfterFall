@@ -74,6 +74,9 @@ namespace Afterfall.Presentation.UI
                 Toggle(_mainMenu, "menu-bg--alive", App.BackdropReady);
                 // An open window has the screen to itself.
                 Toggle(_mainMenu, "menu-bg--behind", _window != null);
+                Toggle(_mainMenu, "roomy", _root.worldBound.width >= TightBelow);
+                // Its pages leave the foot of the screen to the line of the gamepad.
+                Toggle(_mainMenu, "helped", UsingPad);
             }
             if (_curtainLeft <= 0f) return;
             // A long first frame of the world must not swallow the fade.

@@ -39,7 +39,6 @@ namespace Afterfall.Presentation.UI
         /// <summary>The containers and slots behind the grid, in the order they are shown.</summary>
         private readonly List<(EntityId Inventory, int Index)> _behind = new List<(EntityId, int)>();
         private readonly System.Comparison<(EntityId Inventory, int Index)> _order;
-        private readonly Label _compare;
         private readonly Button _sort;
         private Order _sorted;
         private NearbyPlace _picked;
@@ -72,8 +71,8 @@ namespace Afterfall.Presentation.UI
             {
                 if (_picked != null) Gc.ReachInto(_picked);
             });
-            _compare = Root.Put(UiKit.Text("", "muted", "window-line"));
             AddNote(LootPane.Hint);
+            Note.More = Against;
 
             // The same key closes it; the gameplay keys are off while a window is open, so it listens by itself.
             _key = gc.Input.Search.Clone();
@@ -205,33 +204,29 @@ namespace Afterfall.Presentation.UI
             return c != 0 ? c : a.Index.CompareTo(b.Index);
         }
 
-        /// <summary>How a weapon, a garment or a bag under the pointer measures up to the one in use.</summary>
-        private void CompareWith(ItemSlot slot)
+        /// <summary>How a weapon, a garment or a bag that lies there measures up to the one in use; "" for anything else.</summary>
+        private string Against(ItemSlot slot)
         {
-            _compare.text = "";
-            if (slot == null || slot.Index >= _behind.Count) return;
-            Inventory inv = Gc.Session.World.FindInventory(_behind[slot.Index].Inventory);
-            if (inv == null || Gc.Session.Unsearched(inv.Id)) return;
-            ItemStack st = inv.GetSlot(_behind[slot.Index].Index);
+            ItemDefinition d = slot.Item;
+            if (d == null || !_slots.Contains(slot)) return "";
             ItemCatalog items = Gc.Session.Content.Items;
-            if (st.IsEmpty || !items.TryGet(st.ItemId, out ItemDefinition d)) return;
             if (d.Tool != null)
             {
                 ItemDefinition held = Gc.Session.EquippedItem;
-                _compare.text = $"{d.Name}: damage {d.Tool.Damage:0}, reach {d.Tool.Range:0.0} m" + (held?.Tool != null && held != d ? $" · in hand, {held.Name}: {held.Tool.Damage:0}, {held.Tool.Range:0.0} m" : "");
-                return;
+                return $"Damage {d.Tool.Damage:0}, reach {d.Tool.Range:0.0} m" + (held?.Tool != null && held != d ? $" · in hand, {held.Name}: {held.Tool.Damage:0}, {held.Tool.Range:0.0} m" : "");
             }
             EquipSlot where = d.Wear != null ? d.Wear.Slot : d.Container != null ? d.Container.Slot : EquipSlot.None;
-            if (where == EquipSlot.None) return;
+            if (where == EquipSlot.None) return "";
             Inventory worn = Gc.Session.Player.Worn;
             int at = worn == null ? -1 : WearRules.WornIndex(worn, items, where);
             ItemDefinition now = at >= 0 && items.TryGet(worn.GetSlot(at).ItemId, out ItemDefinition w) ? w : null;
-            _compare.text = $"{Measure(d)} · worn there now: {(now == null ? "nothing" : Measure(now))}";
+            string measure = Measure(d);
+            return $"{char.ToUpperInvariant(measure[0])}{measure.Substring(1)} · worn there now: {(now == null ? "nothing" : now.Name + ", " + Measure(now))}";
         }
 
         private static string Measure(ItemDefinition d) => d.Container != null
-            ? $"{d.Name}, {d.Container.Slots} slots up to {d.Container.MaxWeight:0.#} kg" + (d.Wear != null && d.Wear.Carry > 0f ? $", carry {d.Wear.Carry:0.#} kg more" : "")
-            : $"{d.Name}, warmth {d.Wear.Insulation:0.#}, stops {d.Wear.Scratch:0}% of scratches and {d.Wear.Bite:0}% of bites";
+            ? $"{d.Container.Slots} slots up to {d.Container.MaxWeight:0.#} kg" + (d.Wear != null && d.Wear.Carry > 0f ? $", carry {d.Wear.Carry:0.#} kg more" : "")
+            : $"warmth {d.Wear.Insulation:0.#}, stops {d.Wear.Scratch:0}% of scratches and {d.Wear.Bite:0}% of bites";
 
         public override void Refresh()
         {
@@ -306,17 +301,14 @@ namespace Afterfall.Presentation.UI
             int count = _behind.Count;
             _title.text = _picked?.Name ?? (_entries.Count == 0 ? "Nothing within reach" : "Pick a place");
             _hint.text = _entries.Count == 0 ? "Stand next to a cupboard, a crate or an open trunk."
-                : _picked != null && _picked.IsGround ? "Put things down here." : "";
+                : _picked != null && _picked.IsGround ? "Put things down here." : inv != null && !unknown ? LootPane.SlotsUsed(inv) : "";
             UiKit.Show(_takeAll, _picked != null && !unknown);
             UiKit.Show(_sort, _picked != null && !unknown);
             _sort.text = _sorted == Order.AsItLies ? "Sort: as it lies" : _sorted == Order.ByKind ? "Sort: by kind" : "Sort: by weight";
             UiKit.Show(_look, unknown && !Gc.Session.Looting.Busy);
             while (_slots.Count < count)
             {
-                var slot = new ItemSlot(_slots.Count) { Clicked = (s, e) => Take(s, e.shiftKey) };
-                slot.RegisterCallback<PointerEnterEvent>(_ => CompareWith(slot));
-                slot.RegisterCallback<PointerLeaveEvent>(_ => CompareWith(null));
-                _slots.Add(_grid.Put(slot));
+                _slots.Add(_grid.Put(new ItemSlot(_slots.Count) { Clicked = (s, e) => Take(s, e.shiftKey) }));
             }
             for (int i = 0; i < _slots.Count; i++)
             {

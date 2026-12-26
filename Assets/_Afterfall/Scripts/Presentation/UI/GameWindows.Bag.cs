@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 
 namespace Afterfall.Presentation.UI
 {
-    /// <summary>The bag on the survivor's back, with its own slots under what is worn.</summary>
+    /// <summary>What the survivor wears, and the bag on the back with its own slots under it.</summary>
     public sealed partial class InventoryWindow
     {
         private const int BagRow = PlayerState.HotbarSize;
@@ -16,6 +16,56 @@ namespace Afterfall.Presentation.UI
         private Label _bagInfo;
         private ItemSlot[] _bagSlots;
         private int _bagShown = -1;
+
+        private Label _wornInfo;
+        private ItemSlot[] _wornSlots;
+        private readonly int[] _wornAt = new int[PlayerState.WornSlots];
+        private int _wornShown = -1, _wornRows = -1, _wornVersion = -1;
+        private bool _wornPad;
+
+        private void BuildWorn(VisualElement column)
+        {
+            var head = column.Put(UiKit.Div("row", "pane-head"));
+            head.Add(UiKit.Text("Worn", "subtitle"));
+            _wornInfo = head.Put(UiKit.Text("", "muted", "pane-facts"));
+            _wornSlots = Grid(column, PlayerState.WornSlots, 0, OnWornSlot);
+        }
+
+        /// <summary>Takes off what is clicked; with clothing chosen in the backpack, puts that on.</summary>
+        private void OnWornSlot(ItemSlot slot, PointerDownEvent e)
+        {
+            GameSession s = Gc.Session;
+            ItemStack chosen = _selected >= 0 ? s.Player.Inventory.GetSlot(_selected) : ItemStack.Empty;
+            if (!chosen.IsEmpty && Def(chosen.ItemId)?.Wear != null)
+            {
+                OpResult on = s.Wear(_selected);
+                Report(on);
+                if (on.Ok) _selected = -1;
+            }
+            else if (slot.Index < _wornShown) Report(s.TakeOff(_wornAt[slot.Index]));
+            Refresh();
+        }
+
+        private void RefreshWornSlots(ItemCatalog items)
+        {
+            Inventory worn = Gc.Session.Player.Worn;
+            if (worn == null || (worn.Version == _wornVersion && Gc.Input.UsingPad == _wornPad)) return;
+            _wornVersion = worn.Version;
+            _wornPad = Gc.Input.UsingPad;
+            _wornShown = 0;
+            for (int i = 0; i < worn.SlotCount && _wornShown < _wornAt.Length; i++)
+                if (!worn.GetSlot(i).IsEmpty) _wornAt[_wornShown++] = i;
+            // Whole rows, with room for one more.
+            int rows = Math.Min(_wornSlots.Length / BagRow, _wornShown / BagRow + 1);
+            for (int i = 0; i < _wornSlots.Length; i++)
+            {
+                if (rows != _wornRows) UiKit.Show(_wornSlots[i], i < rows * BagRow);
+                _wornSlots[i].Set(i < _wornShown ? worn.GetSlot(_wornAt[i]) : ItemStack.Empty, items);
+            }
+            _wornRows = rows;
+            _wornInfo.text = _wornShown == 0 ? _wornPad ? "Nothing extra. Use clothing to put it on." : "Nothing extra. Right-click clothing to put it on."
+                : $"Warmth +{WearRules.Insulation(worn, items):0.#} °C · protection {WearRules.Protection(worn, items) * 100f:0} % · choose one to take off";
+        }
 
         private void BuildBag(VisualElement column)
         {
@@ -59,7 +109,7 @@ namespace Afterfall.Presentation.UI
             if (d == null) return;
             for (int i = 0; i < show; i++) _bagSlots[i].Set(i < inside.Count ? inside[i] : ItemStack.Empty, items);
             _bagInfo.text = $"{d.Name} on your back: {inside.Count}/{d.Container.Slots} stacks, {BagRules.ContentsWeight(items, bag):0.#}/{d.Container.MaxWeight:0.#} kg. "
-                + (_selected >= 0 ? "Click here to put the chosen stack in." : inside.Count > 0 ? "Click a stack to take it out." : "Choose something above, then click here to put it in.");
+                + (_selected >= 0 ? "Choose a place here to put the chosen stack in." : inside.Count > 0 ? "Choose a stack to take it out." : "Choose something above, then a place here to put it in.");
         }
     }
 }

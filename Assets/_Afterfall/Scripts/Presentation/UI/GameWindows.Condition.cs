@@ -14,11 +14,13 @@ namespace Afterfall.Presentation.UI
         private readonly Label[] _feelings = new Label[ConditionIcons.Count];
         private readonly int[] _feelingShown = new int[ConditionIcons.Count];
         private VisualElement _feelingRow;
+        private Label _wellLabel;
         private Button _sleepHere, _relieve;
 
         private void BuildCondition(VisualElement column)
         {
             _feelingRow = column.Put(UiKit.Div("row", "wrap-row"));
+            _wellLabel = _feelingRow.Put(UiKit.Text("Nothing troubles you.", "muted"));
             for (int i = 0; i < _feelings.Length; i++)
             {
                 var icon = (ConditionIcon)i;
@@ -28,7 +30,7 @@ namespace Afterfall.Presentation.UI
                 UiKit.Show(label, false);
                 _feelings[i] = label;
             }
-            var actions = column.Put(UiKit.Div("row", "wrap-row"));
+            var actions = _feelingRow.Put(UiKit.Div("row", "wrap-row"));
             _sleepHere = actions.Put(UiKit.Btn("", () => Gc.OpenSleep(Gc.Session.SpotHere()), "btn--small"));
             _relieve = actions.Put(UiKit.Btn("Relieve yourself", () => Report(Gc.Session.RelieveOutdoors()), "btn--small"));
         }
@@ -51,7 +53,7 @@ namespace Afterfall.Presentation.UI
                 _feelings[i].text = ConditionIcons.Name(icon, level);
                 _feelings[i].style.backgroundColor = HudView.SeverityColor(level);
             }
-            UiKit.Show(_feelingRow, any);
+            UiKit.Show(_wellLabel, !any);
             _sleepHere.text = p.InVehicle ? "Sleep in the seat…" : p.Sheltered ? "Sleep on the floor…" : "Sleep on the ground…";
             UiKit.Show(_relieve, s.HasBodilyNeeds && p.Vitals.Bladder >= 40f);
         }

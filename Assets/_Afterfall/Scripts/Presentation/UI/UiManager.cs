@@ -117,7 +117,13 @@ namespace Afterfall.Presentation.UI
         /// <summary>Moves toasts left of the strategic view's right-hand panel so they do not cover it.</summary>
         public void SetToastsBesidePanel(bool beside) => UiKit.SetClass(_toastColumn, "toasts--beside-panel", beside);
 
+        /// <summary>Says something beside the mouse pointer; with the gamepad in use the pointer lies still and says nothing.</summary>
         public void ShowTooltip(string text, Vector2 panelPosition)
+        {
+            if (!UsingPad) SayBeside(text, panelPosition);
+        }
+
+        private void SayBeside(string text, Vector2 panelPosition)
         {
             if (string.IsNullOrEmpty(text))
             {
@@ -225,7 +231,7 @@ namespace Afterfall.Presentation.UI
             _tactical?.Root.RemoveFromHierarchy();
             _death?.RemoveFromHierarchy();
             _overlayLayer.Clear();
-            Feed.Forget();
+            Feed.Forget(Time.unscaledTime);
             _hud = null;
             _tactical = null;
             _death = null;
@@ -326,6 +332,8 @@ namespace Afterfall.Presentation.UI
             _hud?.Refresh();
             _tactical?.Refresh();
             if (_death != null) UiKit.Show(_death, Game.IsDead);
+            // The dead read the page, not their vitals.
+            if (_hud != null) UiKit.Show(_hud.Root, !Game.IsDead);
             _refreshTimer -= Time.unscaledDeltaTime;
             if (_window != null && _refreshTimer <= 0f)
             {

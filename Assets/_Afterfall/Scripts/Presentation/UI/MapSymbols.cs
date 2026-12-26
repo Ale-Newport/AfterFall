@@ -3,6 +3,7 @@ using Afterfall.Core;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.World;
+using Afterfall.Services;
 using UnityEngine;
 using UnityEngine.UIElements;
 using EntityId = Afterfall.Core.EntityId;
@@ -151,36 +152,20 @@ namespace Afterfall.Presentation.UI
             }
         }
 
-        /// <summary>
-        /// Puts a name under its symbol, or over it where another name already stands, or a line further down where both are
-        /// taken. <paramref name="taken"/> collects the places in use.
-        /// </summary>
-        internal static void PlaceLabel(Label l, float x, float y, float size, List<(Rect Place, string Text)> taken)
+        /// <summary>How soon the name of a symbol gets its place among the others.</summary>
+        internal static MapLabels.Rank RankOf(MapSymbolKind kind)
         {
-            // The text is not measured before it is laid out; its length is near enough for this.
-            bool town = l.ClassListContains("map-sym-label--town");
-            float line = town ? 23f : 19f, w = l.text.Length * (town ? 9.2f : 7.4f) + 10f;
-            for (int i = 0; i < 4; i++)
+            switch (kind)
             {
-                float top = i == 1 ? -size * 0.5f - line : size * 0.5f + (i > 1 ? i - 1 : 0) * line;
-                var r = new Rect(x - w * 0.5f, y + top, w, line);
-                bool free = true;
-                foreach ((Rect place, string text) in taken)
-                {
-                    if (!place.Overlaps(r)) continue;
-                    free = false;
-                    // The waypoint and a marker on the same house need one name between them.
-                    if (text == l.text) l.style.display = DisplayStyle.None;
-                }
-                if (l.style.display == DisplayStyle.None) return;
-                if (!free) continue;
-                l.style.top = top;
-                taken.Add((r, l.text));
-                return;
+                case MapSymbolKind.Waypoint: return MapLabels.Rank.Waypoint;
+                case MapSymbolKind.Home: case MapSymbolKind.Settlement: return MapLabels.Rank.Home;
+                case MapSymbolKind.Marker: case MapSymbolKind.Bookmark: return MapLabels.Rank.Marker;
+                case MapSymbolKind.Poi: return MapLabels.Rank.Place;
+                default: return MapLabels.Rank.Own;
             }
-            // No room for one more name here: the symbol stands alone until the map is closer.
-            l.style.display = DisplayStyle.None;
         }
+
+        internal static bool IsTown(MapSymbol s) => s.Kind == MapSymbolKind.Poi && s.PoiKind == "residential";
 
         /// <summary>A symbol element: a glyph icon, optionally with a text label underneath.</summary>
         public static VisualElement Make(MapSymbol s, float size, bool label)
@@ -202,7 +187,7 @@ namespace Afterfall.Presentation.UI
             {
                 var l = new Label(s.Label);
                 l.AddToClassList("map-sym-label");
-                if (s.Kind == MapSymbolKind.Poi && s.PoiKind == "residential") l.AddToClassList("map-sym-label--town");
+                if (IsTown(s)) l.AddToClassList("map-sym-label--town");
                 l.pickingMode = PickingMode.Ignore;
                 l.style.top = size * 0.5f;
                 root.Add(l);

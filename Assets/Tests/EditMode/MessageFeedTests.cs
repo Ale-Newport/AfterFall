@@ -106,11 +106,22 @@ namespace Afterfall.Tests
             for (int i = 0; i < MessageFeed.LogSize + 5; i++) f.Post("message " + i, Severity.Info, i, "Day 1, 08:00");
             Assert.That(f.Log.Count, Is.EqualTo(MessageFeed.LogSize));
             Assert.That(f.Log[0].Text, Is.EqualTo("message 5"));
+            f.Post("You died.", Severity.Danger, 196, "Day 1, 08:00");
             f.Post("The save could not be written.", Severity.Danger, 200, "Day 1, 08:00");
-            f.Forget();
+            f.Forget(200);
             f.Tick(200.1);
             Assert.That(f.Log, Is.Empty);
-            Assert.That(Texts(f), Is.EqualTo(new[] { "The save could not be written." }), "only a warning still runs out over the menu");
+            Assert.That(Texts(f), Is.EqualTo(new[] { "The save could not be written." }), "only a warning told as the game ended still runs out over the menu");
+        }
+
+        [Test]
+        public void WhatAPageSaysIsOnlyKeptInTheLog()
+        {
+            var f = new MessageFeed();
+            f.Keep("You died.", Severity.Danger, "Day 1, 08:00");
+            Assert.That(f.Tick(1), Is.False);
+            Assert.That(f.Shown, Is.Empty);
+            Assert.That(f.Log[0].Text, Is.EqualTo("You died."));
         }
 
         [Test]

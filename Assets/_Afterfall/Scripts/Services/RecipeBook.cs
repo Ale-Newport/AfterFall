@@ -11,6 +11,12 @@ namespace Afterfall.Services
     {
         Ready,
 
+        /// <summary>A machine only has to be loaded from the backpack.</summary>
+        AtHand,
+
+        /// <summary>All of it is there, but the machine cannot work: no fuel, no power, no room.</summary>
+        Stopped,
+
         /// <summary>One ingredient or tool is missing.</summary>
         OneShort,
         Short,
@@ -37,8 +43,17 @@ namespace Afterfall.Services
         public int Order { get; internal set; }
         public RecipeStanding Standing { get; internal set; }
 
-        /// <summary>What the only missing thing is called ("2 Rope", "a saw"); "" otherwise.</summary>
+        /// <summary>
+        /// What the only missing thing is called ("2 Rope", "a saw"). For a machine also several of them, what stops it
+        /// ("Needs fuel"), or "fuel" when only that has to be loaded. "" otherwise.
+        /// </summary>
         public string Lacks { get; internal set; } = "";
+
+        /// <summary>How many ingredients and tools are missing for a recipe made by the survivor.</summary>
+        public int Short { get; internal set; }
+
+        /// <summary>The ingredients a machine is still short of, and by how much.</summary>
+        public List<ItemAmount> Missing { get; } = new List<ItemAmount>();
 
         /// <summary>Name, category, products and ingredients in lower case, for the search.</summary>
         internal string Words = "";
@@ -82,6 +97,15 @@ namespace Afterfall.Services
 
         /// <summary>Goes up every time the recipes were checked again.</summary>
         public int Revision { get; private set; }
+
+        /// <summary>The stations within reach that recipes are made at, by name ("Campfire, Workbench"); "" without any.</summary>
+        public string StationsHere()
+        {
+            var names = new SortedSet<string>(StringComparer.Ordinal);
+            foreach (RecipeEntry e in _all)
+                if (!e.Recipe.IsHandRecipe && _here.Stations.Contains(e.Recipe.Station)) names.Add(CraftingRules.StationName(e.Recipe.Station));
+            return string.Join(", ", names);
+        }
 
         public RecipeEntry Find(string recipeId) => recipeId != null && _byId.TryGetValue(recipeId, out RecipeEntry e) ? e : null;
 
@@ -150,6 +174,7 @@ namespace Afterfall.Services
                     missing++;
                     tool = need;
                 }
+            e.Short = missing;
             if (!r.IsHandRecipe && !_here.Stations.Contains(r.Station)) e.Standing = RecipeStanding.NoStation;
             else e.Standing = missing == 0 ? RecipeStanding.Ready : missing == 1 ? RecipeStanding.OneShort : RecipeStanding.Short;
             if (e.Standing == RecipeStanding.OneShort) e.Lacks = tool != null ? ToolActions.Describe(tool) : lack + " " + _s.Content.Items.NameOf(item);

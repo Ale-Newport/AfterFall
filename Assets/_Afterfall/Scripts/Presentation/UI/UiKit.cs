@@ -30,6 +30,26 @@ namespace Afterfall.Presentation.UI
             return b;
         }
 
+        private const string KeyedClass = "keyed";
+
+        /// <summary>
+        /// A text that names keys or buttons and is not written again by itself. <paramref name="text"/> is asked anew whenever the
+        /// player takes up the gamepad or puts it down (<see cref="WriteKeys"/>).
+        /// </summary>
+        public static T Keyed<T>(this T e, Func<string> text) where T : TextElement
+        {
+            e.AddToClassList(KeyedClass);
+            e.userData = text;
+            e.text = text();
+            return e;
+        }
+
+        /// <summary>Names the keys, or the buttons, of the device in use in every keyed text under <paramref name="root"/>.</summary>
+        public static void WriteKeys(VisualElement root) => root.Query<TextElement>(null, KeyedClass).ForEach(e =>
+        {
+            if (e.userData is Func<string> text) e.text = text();
+        });
+
         public static void Show(VisualElement e, bool visible) => e.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
 
         public static T Put<T>(this VisualElement parent, T child) where T : VisualElement
@@ -51,6 +71,9 @@ namespace Afterfall.Presentation.UI
             list.focusable = true;
             return list;
         }
+
+        /// <summary>Keeps numbers and their units on one line.</summary>
+        public static string Whole(string text) => text.Replace(" %", "\u00A0%").Replace(" kg", "\u00A0kg");
 
         public static void SetClass(VisualElement e, string cls, bool on)
         {
@@ -217,9 +240,9 @@ namespace Afterfall.Presentation.UI
             _key = this.Put(UiKit.Text(key ?? "", "slot-key"));
             _key.pickingMode = PickingMode.Ignore;
             RegisterCallback<PointerDownEvent>(e => Clicked?.Invoke(this, e));
-            RegisterCallback<PointerEnterEvent>(e => UiManager.Current?.ShowItem(this, e.position));
-            RegisterCallback<PointerMoveEvent>(e => UiManager.Current?.ShowItem(this, e.position));
-            RegisterCallback<PointerLeaveEvent>(e => UiManager.Current?.HideItem());
+            RegisterCallback<PointerEnterEvent>(e => UiManager.Current?.PointAt(this, e.position));
+            RegisterCallback<PointerMoveEvent>(e => UiManager.Current?.PointAt(this, e.position));
+            RegisterCallback<PointerLeaveEvent>(e => UiManager.Current?.PointAt(null, e.position));
             RegisterCallback<DetachFromPanelEvent>(e => UiManager.Current?.HideItem());
         }
 

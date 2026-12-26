@@ -90,7 +90,7 @@ namespace Afterfall.Presentation.UI
                 _tabButtons[t] = b;
             }
             header.Add(UiKit.Div("spacer"));
-            header.Add(UiKit.Btn(_ui.App.Input.Hint("Close (F6)"), () => _ui.CloseWindow(), "btn--small", "window-close"));
+            header.Add(UiKit.Btn("", () => _ui.CloseWindow(), "btn--small", "window-close").Keyed(() => _ui.App.Input.Hint("Close (F6)")));
 
             var lockedRow = Root.Put(UiKit.Div("row", "creative-locked"));
             _lockedNote = lockedRow.Put(UiKit.Text("Developer tools are off in this Survival game. Enabling them marks this save as using developer tools for good.", "warn", "grow"));
@@ -364,8 +364,8 @@ namespace Afterfall.Presentation.UI
                 Afterfall.Domain.Vehicles.VehicleDefinition def = d;
                 var row = _vehicleList.Put(UiKit.Div("list-item"));
                 var col = row.Put(UiKit.Div("col", "grow"));
-                col.Add(UiKit.Text($"{d.Name} · {d.Category}", "subtitle"));
-                col.Add(UiKit.Text($"{d.Description} {d.Seats} seats, {d.Doors} doors, {d.FuelCapacity:0} L tank, {d.MaxSpeedKmh:0} km/h, {(d.FourWheelDrive ? "4x4" : "2WD")}, trunk {d.StorageSlots} slots.", "muted"));
+                col.Add(UiKit.Text(d.Name, "subtitle"));
+                col.Add(UiKit.Text($"{d.Description} {(d.Seats == 1 ? "One seat" : d.Seats + " seats")}, {(d.Doors == 0 ? "no doors" : d.Doors + " doors")}, {d.FuelCapacity:0} L tank, {d.MaxSpeedKmh:0} km/h, {(d.FourWheelDrive ? "4x4" : "2WD")}, trunk {d.StorageSlots} slots.", "muted"));
                 row.Add(UiKit.Btn("Spawn in front of me", () => SpawnVehicle(def.Id), "btn--small", "btn--primary"));
             }
         }
@@ -444,6 +444,8 @@ namespace Afterfall.Presentation.UI
             _tab = tab;
             foreach (var kv in _pages) UiKit.Show(kv.Value, kv.Key == tab);
             foreach (var kv in _tabButtons) UiKit.SetClass(kv.Value, "btn--selected", kv.Key == tab);
+            // These two hold little: the window ends where they do.
+            UiKit.SetClass(Root, "creative--short", tab == Tab.Vehicles || tab == Tab.Debug);
             if (tab == Tab.Items) _search.Focus();
         }
 

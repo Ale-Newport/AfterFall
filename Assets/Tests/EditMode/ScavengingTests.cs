@@ -917,6 +917,8 @@ namespace Afterfall.Tests
                 Assert.AreEqual(c.Locked, e.Standing == RecipeStanding.Locked, e.Recipe.Id);
                 if (!c.Locked) Assert.AreEqual(c.StationMissing, e.Standing == RecipeStanding.NoStation, e.Recipe.Id);
                 Assert.AreEqual(e.Standing == RecipeStanding.OneShort, e.Lacks.Length > 0, e.Recipe.Id);
+                if (e.Standing == RecipeStanding.Ready || e.Standing == RecipeStanding.OneShort || e.Standing == RecipeStanding.Short)
+                    Assert.AreEqual(e.Standing == RecipeStanding.Ready ? 0 : e.Standing == RecipeStanding.OneShort ? 1 : 2, Math.Min(2, e.Short), e.Recipe.Id);
             }
             Assert.IsTrue(book.All.Any(e => e.Standing == RecipeStanding.Ready));
 

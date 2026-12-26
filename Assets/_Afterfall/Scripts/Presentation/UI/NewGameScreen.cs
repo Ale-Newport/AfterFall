@@ -38,6 +38,7 @@ namespace Afterfall.Presentation.UI
                 _pages[i].AddToClassList("newgame-page");
                 _pages[i].horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             }
+            _pages[0].AddToClassList("newgame-world");
             WorldPage(_pages[0]);
             MenuScreens.AddNewGameAreas(_pages[0], _pages[1], _pages[2], _setup);
             Seed(_pages[0]);
@@ -164,13 +165,14 @@ namespace Afterfall.Presentation.UI
         private static (int, string, string, string) Preset(DifficultyPreset p, string text)
         {
             GameSettings s = GameSettings.FromPreset(p);
-            return ((int)p, p.ToString(), text, $"Infected ×{s.EnemyDensity:0.#} · loot ×{s.LootAbundance:0.#} · needs ×{s.SurvivalDrain:0.#} · harm ×{s.EnemyDamage:0.#}");
+            return ((int)p, p.ToString(), text, $"Infected\u00A0×{s.EnemyDensity:0.#} · loot\u00A0×{s.LootAbundance:0.#} · needs\u00A0×{s.SurvivalDrain:0.#} · harm\u00A0×{s.EnemyDamage:0.#}");
         }
 
         /// <summary>A row of cards of which one is chosen; choosing tells every section to look again.</summary>
         private void Cards(VisualElement page, (int Value, string Name, string Text, string Numbers)[] cards, Func<int> chosen, Action<int> choose)
         {
             var row = page.Put(UiKit.Div("cards"));
+            UiKit.SetClass(row, "cards--four", cards.Length == 4);
             var buttons = new List<(int Value, Button Card)>();
             void Mark()
             {

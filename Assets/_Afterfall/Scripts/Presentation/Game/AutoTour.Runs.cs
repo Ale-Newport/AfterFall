@@ -144,7 +144,7 @@ namespace Afterfall.Presentation
             Keyboard keys = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
             try
             {
-                gc.Ui.OpenInventory(true);
+                gc.Ui.OpenInventory(false);
                 yield return Seconds(0.4f);
                 var search = gc.Ui.CurrentWindow.Root.Q<TextField>();
                 search.Focus();

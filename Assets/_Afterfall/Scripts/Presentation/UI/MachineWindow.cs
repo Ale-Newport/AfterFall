@@ -183,12 +183,14 @@ namespace Afterfall.Presentation.UI
             MachineState m = s.Machine;
             RecipeDefinition r = Gc.Session.Content.Recipe(m.RecipeId);
             bool working = m.Status == MachineStatus.Working;
-            // At work the bar says how far it is.
-            Say(working ? "Working" : string.IsNullOrEmpty(m.StatusDetail) ? UiKit.Describe(m.Status) : m.StatusDetail,
+            // At work the bar says how far it is, and without a recipe the line above has said so.
+            Say(m.Status == MachineStatus.RecipeNotConfigured ? "" : working ? "Working" : string.IsNullOrEmpty(m.StatusDetail) ? UiKit.Describe(m.Status) : m.StatusDetail,
                 working ? "good" : m.Status == MachineStatus.Idle ? null : m.Status == MachineStatus.Damaged || m.Status == MachineStatus.MissingPower ? "bad" : "warn");
             _progress.Set(r == null ? 0f : m.Progress / r.Duration, r == null ? "" : $"{m.Progress:0.0} of {r.Duration:0.#} s");
-            string power = def.Machine.PowerWatts > 0
-                ? $"Needs {UiKit.Watts(def.Machine.PowerWatts)} while it works: {(s.Power == null ? "not connected" : s.Power.Powered ? "powered" : s.Power.Reason)}. " : "";
+            // The description of most machines says how much power they take, and the line of state when it is not there.
+            string watts = UiKit.Watts(def.Machine.PowerWatts);
+            string power = def.Machine.PowerWatts <= 0f ? ""
+                : (def.Description.Contains(watts) ? "" : $"Needs {watts} while it works. ") + (s.Power != null && s.Power.Powered ? "It has power. " : "");
             string crates = def.Machine.AutoTransferRange > 0 ? $"Takes what it needs from storage crates within {def.Machine.AutoTransferRange:0.#} m and puts its products there." : "";
             _facts.text = $"{Gc.Input.Hint(def.Description)}\n{power}{crates}";
             if (_burns != null) _burns.text = m.FuelBurnRemaining > 0f ? $"Burns {m.FuelBurnRemaining:0} s more" : m.Fuel.IsEmpty ? "Nothing to burn" : "Not lit";
@@ -224,7 +226,7 @@ namespace Afterfall.Presentation.UI
             Say(h.Lit ? "Burning" : string.IsNullOrEmpty(h.Status) ? s.Enabled ? "Out of fuel" : "Put out" : h.Status, h.Lit ? "good" : "warn");
             float left = Gc.Session.Heaters.FuelSecondsLeft(h, def.Heater);
             double hour = Gc.Session.World.Clock.SecondsPerGameHour;
-            _progress.Set(Mathf.Clamp01(left / (float)(hour * 4)), $"About {left / hour:0.#} hours of fire left");
+            _progress.Set(Mathf.Clamp01(left / (float)(hour * 4)), h.Lit ? $"About {left / hour:0.#} hours of fire left" : left > 0f ? $"Fuel for about {left / hour:0.#} hours" : "");
             ClimateReading here = Gc.Session.ClimateAt(Gc.Session.Player.Position);
             WeatherReadout weather = Gc.Session.WeatherNow;
             _facts.text = $"Warms everyone within {def.Heater.Radius:0} m by up to {def.Heater.WarmthC:0} °C and lights the night{(string.IsNullOrEmpty(def.CraftingStation) ? "" : "; food cooks on it while it burns")}. "

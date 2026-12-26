@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Afterfall.Core;
 using Afterfall.Domain.Survival;
 using Afterfall.Domain.World;
 using Afterfall.Services;
@@ -44,36 +45,37 @@ namespace Afterfall.Presentation.UI
                 left.Add(UiKit.Text(job.Description, "muted"));
             }
             _facts = left.Put(UiKit.Text("", "wrap", "character-facts"));
-            left.Add(UiKit.Text("Traits", "subtitle"));
             bool any = false;
             foreach (string id in who.Traits)
             {
                 if (!s.Content.Traits.TryGetValue(id, out TraitDefinition t)) continue;
+                if (!any) left.Add(UiKit.Text("Traits", "subtitle"));
                 any = true;
                 var card = left.Put(UiKit.Div("character-trait"));
                 card.Add(UiKit.Text(t.Name, "card-title"));
                 card.Add(UiKit.Text(t.Description, "muted"));
-                foreach (string line in CharacterRules.Describe(t)) card.Add(UiKit.Text(line, t.IsWeakness ? "warn" : "good"));
+                foreach (string line in CharacterRules.Describe(t)) card.Add(UiKit.Text(line, t.IsWeakness ? "warn" : "good", "character-line"));
             }
-            if (!any) left.Add(UiKit.Text("Nothing out of the ordinary.", "muted"));
 
             ScrollView middle = Column(body, "character-skills");
             var columns = middle.Put(UiKit.Div("character-columns"));
-            // Two columns of groups: the body and the trades, fighting and the land.
-            VisualElement first = columns.Put(UiKit.Div("character-column")), second = columns.Put(UiKit.Div("character-column"));
+            // Three columns of groups: the body and fighting, the trades, the land.
+            var three = new VisualElement[3];
+            for (int i = 0; i < three.Length; i++) three[i] = columns.Put(UiKit.Div("character-column"));
             var heads = new Dictionary<string, VisualElement>(StringComparer.Ordinal);
             foreach (SkillInfo skill in SkillRules.All)
             {
                 if (!heads.TryGetValue(skill.Group, out VisualElement group))
                 {
-                    group = (heads.Count % 2 == 0 ? first : second).Put(UiKit.Div("col"));
+                    group = three[Mathf.Clamp(heads.Count - 1, 0, 2)].Put(UiKit.Div("col"));
                     group.Add(UiKit.Text(skill.Group, "subtitle"));
                     heads.Add(skill.Group, group);
                 }
                 _skills.Add(Row(group, skill));
             }
 
-            ScrollView right = Column(body, "character-side");
+            // Of a survivor without a trade and traits (a game from before there were any) there is not enough to say for two columns.
+            ScrollView right = any || job != null ? Column(body, "character-side") : left;
             right.Add(UiKit.Text("Condition", "subtitle"));
             _needs = right.Put(UiKit.Text("", "wrap"));
             right.Add(UiKit.Text("Wounds", "subtitle"));
@@ -83,7 +85,7 @@ namespace Afterfall.Presentation.UI
             _effects = right.Put(UiKit.Div("col"));
 
             var actions = Root.Put(UiKit.Div("row"));
-            actions.Add(UiKit.Btn($"Inventory ({gc.Input.Name(gc.Input.Inventory)})", () => Ui.OpenInventory(false)));
+            actions.Add(UiKit.Btn("", () => Ui.OpenInventory(false)).Keyed(() => $"Inventory ({gc.Input.Name(gc.Input.Inventory)})"));
         }
 
         private static ScrollView Column(VisualElement body, string cls)
@@ -111,8 +113,8 @@ namespace Afterfall.Presentation.UI
             GameSession s = Gc.Session;
             PlayerState p = s.Player;
             PlaythroughMetrics m = s.World.Metrics;
-            _facts.text = $"Day {s.World.Clock.Day}\n{Count(m.ZombiesKilled, "infected killed", "infected killed")}\n{Count(m.StructuresBuilt, "structure built", "structures built")}\n" +
-                Count(m.ItemsCrafted, "thing made", "things made") + (m.Deaths > 0 ? $"\nDied {(m.Deaths == 1 ? "once" : m.Deaths + " times")}" : "");
+            _facts.text = $"Day {s.World.Clock.Day}\n{Counted.Of(m.ZombiesKilled, "infected killed", "infected killed")}\n{Counted.Of(m.StructuresBuilt, "structure built", "structures built")}\n" +
+                Counted.Of(m.ItemsCrafted, "thing made", "things made") + (m.Deaths > 0 ? $"\nDied {(m.Deaths == 1 ? "once" : m.Deaths + " times")}" : "");
             foreach (SkillRow row in _skills) Refresh(row, s);
 
             SurvivalState v = p.Vitals;
@@ -121,7 +123,7 @@ namespace Afterfall.Presentation.UI
                 $"Health {v.Health:0} / {v.MaxHealth:0}",
                 $"Food {v.Hunger:0} % · water {v.Thirst:0} %",
                 $"Warmth {v.Warmth:0} %{(SurvivalRules.IsCold(v, s.Content.Survival) ? " (cold)" : "")}",
-                $"Carrying {s.CarriedWeight:0.0} kg: easy to {s.CarryComfort:0} kg, {s.CarryMax:0} kg at most"
+                UiKit.Whole($"Carrying {s.CarriedWeight:0.0} kg: easy to {s.CarryComfort:0} kg, {s.CarryMax:0} kg at most")
             };
             if (v.Sickness > 0f) needs.Add($"Food poisoning {v.Sickness:0} %");
             _needs.text = string.Join("\n", needs);
@@ -135,8 +137,6 @@ namespace Afterfall.Presentation.UI
             UiKit.SetTone(_wounds, WoundRules.NeedsCare(v) ? "warn" : null);
             RefreshEffects(s);
         }
-
-        private static string Count(int n, string one, string many) => $"{n} {(n == 1 ? one : many)}";
 
         private static void Refresh(SkillRow row, GameSession s)
         {
@@ -156,7 +156,7 @@ namespace Afterfall.Presentation.UI
             row.Bar.Set(SkillRules.Progress(practice), top ? $"Level {level}" : $"Level {level}  ·  {practice - from:0} / {SkillRules.PracticeFor(level + 1) - from:0}");
             var lines = new List<string>();
             foreach (SkillEffect e in SkillRules.Effects)
-                if (e.Skill == id) lines.Add(ModText.Describe(e.Target, e.At(Math.Max(1, level)), ModText.LabelFor(e)));
+                if (e.Skill == id) lines.Add(UiKit.Whole(ModText.Describe(e.Target, e.At(Math.Max(1, level)), ModText.LabelFor(e))));
             row.Effects.text = (level == 0 ? "At level 1: " : "") + string.Join(" · ", lines);
             UiKit.SetTone(row.Effects, level == 0 ? null : "good");
         }
@@ -177,7 +177,7 @@ namespace Afterfall.Presentation.UI
             if (shown == _effectsShown) return;
             _effectsShown = shown;
             _effects.Clear();
-            foreach ((string text, bool helps) in lines) _effects.Add(UiKit.Text(text, helps ? "good" : "warn"));
+            foreach ((string text, bool helps) in lines) _effects.Add(UiKit.Text(text, helps ? "good" : "warn", "character-line"));
             if (lines.Count == 0) _effects.Add(UiKit.Text("Nothing changes the ordinary numbers.", "muted"));
         }
     }

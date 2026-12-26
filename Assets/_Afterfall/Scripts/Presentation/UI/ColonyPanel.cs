@@ -47,7 +47,7 @@ namespace Afterfall.Presentation.UI
                 ? (_gc.Session.World.Layout.Version >= 2
                     ? "No colonists yet. Survivors are hiding around the world (two near the start, at Dawson Farm and Hartley's Workshop) — talk to them once you have a spare bedroll; some ask for something first."
                     : "No colonists yet. Survivors are hiding at Dawson Farm and Hartley's Workshop — talk to them once you have a spare bedroll.")
-                : $"{colonists.Count} colonist(s) · {openJobs} job(s) waiting. Colonists haul, build, stock machines and eat from your storage crates.";
+                : $"{Counted.Of(colonists.Count, "colonist")} · {Counted.Of(openJobs, "job")} waiting. Colonists haul, build, stock machines and eat from your storage crates.";
             if (colonists.Count != _builtCount) Rebuild(colonists);
             foreach (ColonistState c in colonists)
             {

@@ -148,38 +148,32 @@ namespace Afterfall.Presentation.UI
                 ("On foot", foot),
                 ("Vehicles", car),
                 ("Menus and views", views),
-                ("Creative and developer tools (need Creative or developer tools: ●)", creative)
+                ("Creative and developer tools", creative)
             };
         }
 
-        /// <summary>The reference as UI: a section title and a table per section: function, keyboard and mouse, gamepad, how.</summary>
+        /// <summary>
+        /// The reference as UI: for each section a heading over its columns, and rows with the function and below it how it is used,
+        /// the keys and the buttons of the gamepad.
+        /// </summary>
         public static VisualElement Build(GameInput input)
         {
             var root = UiKit.Div("col");
             foreach ((string section, List<Row> rows) in Sections(input))
             {
-                root.Add(UiKit.Text(section, "subtitle"));
+                var head = root.Put(UiKit.Div("row", "keys-head"));
+                head.Add(UiKit.Text(section, "subtitle", "keys-what"));
+                head.Add(UiKit.Text("Keyboard and mouse", "muted", "keys-cell"));
+                head.Add(UiKit.Text("Gamepad", "muted", "keys-cell"));
+                if (rows.Exists(r => r.NeedsTools)) root.Add(UiKit.Text("● works in Creative mode, or once the developer tools are on.", "muted", "keys-note"));
                 foreach (Row r in rows)
                 {
-                    var line = root.Put(UiKit.Div("row"));
-                    Label f = line.Put(UiKit.Text(r.Function + (r.NeedsTools ? " ●" : ""), "muted"));
-                    f.style.width = Length.Percent(27);
-                    f.style.flexShrink = 0;
-                    Label k = line.Put(UiKit.Text(r.Keys, "controls-key"));
-                    k.style.width = Length.Percent(21);
-                    k.style.flexShrink = 0;
-                    k.style.whiteSpace = WhiteSpace.Normal;
-                    k.style.unityFontStyleAndWeight = UnityEngine.FontStyle.Bold;
-                    Label p = line.Put(UiKit.Text(r.Pad ?? "", "wrap"));
-                    p.style.width = Length.Percent(20);
-                    p.style.flexShrink = 0;
-                    p.style.whiteSpace = WhiteSpace.Normal;
-                    p.style.unityFontStyleAndWeight = UnityEngine.FontStyle.Bold;
-                    // Long descriptions wrap inside the window instead of widening the table.
-                    Label h = line.Put(UiKit.Text(r.How, "wrap", "grow"));
-                    h.style.whiteSpace = WhiteSpace.Normal;
-                    h.style.flexShrink = 1;
-                    h.style.minWidth = 0;
+                    var line = root.Put(UiKit.Div("row", "keys-row"));
+                    var what = line.Put(UiKit.Div("col", "keys-what"));
+                    what.Add(UiKit.Text(r.Function + (r.NeedsTools ? " ●" : ""), "keys-function"));
+                    if (r.How.Length > 0) what.Add(UiKit.Text(r.How, "muted", "keys-how"));
+                    line.Add(UiKit.Text(r.Keys, "keys-cell", "keys-key"));
+                    line.Add(UiKit.Text(string.IsNullOrEmpty(r.Pad) ? "–" : r.Pad, "keys-cell", "keys-key"));
                 }
             }
             root.Add(UiKit.Text("Change any key or button in Settings → Key bindings. A full table, also in Spanish, is in docs/CONTROLS.md and docs/CONTROLES.md.", "muted"));

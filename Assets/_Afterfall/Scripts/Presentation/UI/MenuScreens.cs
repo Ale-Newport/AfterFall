@@ -172,7 +172,10 @@ namespace Afterfall.Presentation.UI
         public HelpWindow(UiManager ui)
         {
             Root = UiKit.Div("window", "window-center");
-            Root.Add(UiKit.Text("Controls", "title"));
+            var head = Root.Put(UiKit.Div("row", "window-head"));
+            head.Add(UiKit.Text("Controls", "title"));
+            head.Add(UiKit.Div("spacer"));
+            head.Add(UiKit.Btn("", () => ui.CloseWindow(), "btn--small", "window-close").Keyed(() => ui.App.Input.Hint("Close (Esc)")));
             var cols = Root.Put(UiKit.Div("row"));
             cols.AddToClassList("help-columns");
             // The keys as bound now (rebinding shows here at once), with how to use them.
@@ -183,12 +186,18 @@ namespace Afterfall.Presentation.UI
             var guideBox = cols.Put(new ScrollView(ScrollViewMode.Vertical).Reading());
             guideBox.AddToClassList("help-guide");
             guideBox.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-            Label guide = guideBox.Put(UiKit.Text(ui.App.Input.Hint(HelpGuide.Text(ui.Game?.Session)), "wrap"));
-            guide.style.whiteSpace = WhiteSpace.Normal;
-            guide.style.flexShrink = 1;
-            guide.style.minWidth = 0;
-            Root.Add(UiKit.Btn("Close", () => ui.CloseWindow(), "btn--primary"));
+            // Each part begins with what it is about, on a line of its own or before a colon.
+            foreach (string part in HelpGuide.Text(ui.Game?.Session).Split(new[] { "\n\n" }, System.StringSplitOptions.RemoveEmptyEntries))
+            {
+                int end = part.IndexOfAny(new[] { ':', '\n' });
+                string about = part.Substring(0, end);
+                guideBox.Add(UiKit.Text("", "subtitle").Keyed(() => ui.App.Input.Hint(about)));
+                foreach (string line in part.Substring(end + 1).Trim().Split('\n'))
+                    guideBox.Add(UiKit.Text("", "guide-line").Keyed(() => Sentence(ui.App.Input.Hint(line))));
+            }
         }
+
+        private static string Sentence(string text) => char.ToUpperInvariant(text[0]) + text.Substring(1);
 
         public VisualElement Root { get; }
         public void Refresh() { }

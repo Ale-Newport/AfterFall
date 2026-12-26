@@ -15,6 +15,8 @@ using Afterfall.Domain.World;
 using Afterfall.Presentation.UI;
 using Afterfall.Services;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.UIElements;
 using EntityId = Afterfall.Core.EntityId;
 
@@ -22,17 +24,26 @@ namespace Afterfall.Presentation
 {
     /// <summary>
     /// Scene "windows_ui": every window and page of the game as it looks in use, each checked at three sizes of the screen and
-    /// four interface scales for things cut off, squeezed or lying over each other (<see cref="PanelProbe"/>), and photographed once
-    /// at 1600 x 900; the fullest ones also at 1280 x 720 with the largest interface.
+    /// four interface scales for things cut off, squeezed or lying over each other (<see cref="PanelProbe"/>), then again with a
+    /// gamepad, whose line of help stands under it, and photographed once at 1600 x 900; the fullest ones also at 1280 x 720 with
+    /// the largest interface, and with the gamepad. The item with the longest description of the catalogue is in the backpack, so
+    /// every window with a note has that one to say.
     /// </summary>
     public sealed partial class AutoTour
     {
         private static readonly (int Width, int Height)[] PanelScreens = { (1600, 900), (1920, 1080), (1280, 720) };
         private static readonly float[] PanelScales = { 0.8f, 1f, 1.3f, 1.6f };
+
+        /// <summary>The sizes that are looked at with the gamepad: the least room there is, and the ordinary one.</summary>
+        private static readonly (int Width, int Height, float Scale)[] PanelPadSizes = { (1280, 720, 1.6f), (1600, 900, 1f) };
         private static readonly Regex AnyNumber = new Regex("[0-9]+");
 
         private readonly List<(string Name, double Milliseconds)> _panelCosts = new List<(string, double)>();
+        /// <summary>The largest empty band a window may have at the ordinary size, of its height.</summary>
+        private const float MostBare = 0.25f;
+
         private int _panelsSound, _panelsAll, _panelShot;
+        private Gamepad _panelPad;
 
         partial void RegisterPanelsScenes() => _scenes["windows_ui"] = PanelsScene;
 
@@ -61,33 +72,54 @@ namespace Afterfall.Presentation
             string file = $"ui{++_panelShot:00}_" + Regex.Replace(name.ToLowerInvariant(), "[^a-z0-9]+", "_").Trim('_');
             var found = new Dictionary<string, (string First, List<string> At)>();
             int places = 0, sound = 0;
+            IEnumerator Look(string at)
+            {
+                // One frame lays it out, the next puts the readouts and lists around it in their places.
+                for (int i = 0; i < 4; i++) yield return null;
+                List<string> wrong = PanelFaults(ui, parts);
+                if (wrong.Count > 0)
+                {
+                    // A message that comes or goes in this very frame is still on its way: what is wrong stays wrong.
+                    for (int i = 0; i < 6; i++) yield return null;
+                    wrong = PanelFaults(ui, parts);
+                }
+                places++;
+                if (wrong.Count == 0) sound++;
+                foreach (string w in wrong)
+                {
+                    string kind = AnyNumber.Replace(w, "#");
+                    if (!found.TryGetValue(kind, out var seen)) found.Add(kind, seen = (w, new List<string>()));
+                    if (!seen.At.Contains(at)) seen.At.Add(at);
+                }
+            }
             foreach ((int width, int height) in PanelScreens)
             {
                 yield return PanelScreen(width, height);
                 foreach (float scale in PanelScales)
                 {
                     ui.ApplyScale(scale);
-                    // One frame lays it out, the next puts the readouts and lists around it in their places.
-                    for (int i = 0; i < 4; i++) yield return null;
-                    List<string> wrong = PanelFaults(ui, parts);
-                    if (wrong.Count > 0)
-                    {
-                        // A message that comes or goes in this very frame is still on its way: what is wrong stays wrong.
-                        for (int i = 0; i < 6; i++) yield return null;
-                        wrong = PanelFaults(ui, parts);
-                    }
-                    places++;
-                    if (wrong.Count == 0) sound++;
-                    foreach (string w in wrong)
-                    {
-                        string kind = AnyNumber.Replace(w, "#"), at = $"{height}/{scale:0.0}";
-                        if (!found.TryGetValue(kind, out var seen)) found.Add(kind, seen = (w, new List<string>()));
-                        if (!seen.At.Contains(at)) seen.At.Add(at);
-                    }
+                    yield return Look($"{height}/{scale:0.0}");
+                    if (height == 900 && scale == 1f)
+                        foreach (VisualElement part in parts(ui))
+                            if (part?.panel != null && (part.ClassListContains("window") || part.ClassListContains("newgame")) && PanelProbe.Bare(part) is float bare && bare > MostBare)
+                                found["empty"] = ($"{bare * 100f:0} % of its height is one empty band", new List<string> { "900/1.0" });
                     if (height == 900 && scale == 1f) yield return Capture(file);
                     if (full && height == 720 && scale == 1.6f) yield return Capture(file + "_large");
                 }
             }
+            yield return PanelPad(true);
+            foreach ((int width, int height, float scale) in PanelPadSizes)
+            {
+                yield return PanelScreen(width, height);
+                ui.ApplyScale(scale);
+                // On the same item as the pointer before: with the gamepad the note speaks of the slot that has the focus.
+                talked?.Focus();
+                yield return null;
+                if (!_boot.Input.UsingPad) yield return PanelPad(true);
+                yield return Look($"{height}/{scale:0.0} gamepad");
+                if (full) yield return Capture(file + (scale > 1f ? "_pad_large" : "_pad"));
+            }
+            yield return PanelPad(false);
             yield return PanelScreen(1600, 900);
             ui.ApplyScale(_boot.Settings.UiScale);
             yield return null;
@@ -121,14 +153,64 @@ namespace Afterfall.Presentation
                 shown++;
                 wrong.AddRange(PanelProbe.Check(part));
                 wrong.AddRange(PanelProbe.Under(part, ui.Toasts));
+                wrong.AddRange(PanelProbe.Under(part, ui.PadLine));
+                if (_boot.Input.UsingPad) wrong.AddRange(PanelProbe.ForTheMouse(part));
                 if (part != ui.CurrentWindow?.Root && !part.ClassListContains("panel")) continue;
                 wrong.AddRange(PanelProbe.Beside(ui.HudLayer, part));
                 wrong.AddRange(PanelProbe.Beside(ui.Toasts, part));
-                if (part == ui.CurrentWindow?.Root) wrong.AddRange(ui.OutOfReach());
+                if (part != ui.CurrentWindow?.Root) continue;
+                wrong.AddRange(ui.OutOfReach());
+                string frame = ui.RingFault();
+                if (frame.Length > 0) wrong.Add(frame);
             }
-            if (_boot.Game != null && _boot.Game.Running) wrong.AddRange(PanelProbe.Apart(ui.HudLayer, ui.Toasts));
+            if (_boot.Game != null && _boot.Game.Running) wrong.AddRange(PanelProbe.Apart(ui.HudLayer, ui.Toasts, ui.PadLine));
             if (shown == 0) wrong.Add("nothing is open");
             return wrong;
+        }
+
+        /// <summary>Takes up the gamepad, or puts it down for the keyboard: a button and a key that do nothing in a window.</summary>
+        private IEnumerator PanelPad(bool use)
+        {
+            for (int i = 0; i < 8 && _panelPad != null && _boot.Input.UsingPad != use; i++)
+            {
+                if (use) InputSystem.QueueStateEvent(_panelPad, new GamepadState().WithButton(GamepadButton.LeftStick));
+                else if (Keyboard.current != null) InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.ScrollLock));
+                yield return Seconds(0.1f);
+                InputSystem.QueueStateEvent(_panelPad, new GamepadState());
+                if (Keyboard.current != null) InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState());
+                yield return Seconds(0.1f);
+            }
+            if (_boot.Input.UsingPad != use) Line(use ? "FAIL: the gamepad is not taken up" : "FAIL: the keyboard is not taken up again");
+        }
+
+        /// <summary>The rows of a machine's list stay where they are while the pad goes down them and the machine works.</summary>
+        private IEnumerator PanelRecipesWithPad(UiManager ui)
+        {
+            ListView list = ui.CurrentWindow?.Root.Q<ListView>();
+            if (list == null)
+            {
+                Line("FAIL: the machine shows no list of recipes");
+                yield break;
+            }
+            yield return PanelPad(true);
+            list.Focus();
+            list.SetSelection(0);
+            yield return null;
+            const int Down = 7;
+            var went = new List<int>();
+            for (int i = 0; i < Down; i++)
+            {
+                InputSystem.QueueStateEvent(_panelPad, new GamepadState().WithButton(GamepadButton.DpadDown));
+                yield return Seconds(0.1f);
+                InputSystem.QueueStateEvent(_panelPad, new GamepadState());
+                yield return Seconds(0.35f);
+                went.Add(list.selectedIndex);
+            }
+            bool stepped = true;
+            for (int i = 0; i < Down; i++) stepped &= went[i] == Mathf.Min(i + 1, list.itemsSource.Count - 1);
+            Check(stepped, $"The D-pad goes down the recipes of a machine at work one by one (rows {string.Join(", ", went)})");
+            yield return Capture("ui_recipes_with_the_pad");
+            yield return PanelPad(false);
         }
 
         private static IEnumerator PanelScreen(int width, int height)
@@ -141,6 +223,23 @@ namespace Afterfall.Presentation
 
         private IEnumerator PanelsScene(GameController gc)
         {
+            InputSettings.BackgroundBehavior background = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            _panelPad = InputSystem.AddDevice<Gamepad>("Tour gamepad");
+            try
+            {
+                yield return AllPanels(gc);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(_panelPad);
+                _panelPad = null;
+                InputSystem.settings.backgroundBehavior = background;
+            }
+        }
+
+        private IEnumerator AllPanels(GameController gc)
+        {
             GameSession s = gc.Session;
             WorldState w = s.World;
             UiManager ui = gc.Ui;
@@ -149,14 +248,21 @@ namespace Afterfall.Presentation
             RemoveZombies(gc);
             SkipTo(gc, 11);
             float maxWeight = bag.MaxWeight;
+            // What the notes and the names of the slots must hold: the longest there is to say of any item, and the longest name.
+            string wordy = s.Content.Items.All.OrderByDescending(i => i.Description.Length).First().Id, named = s.Content.Items.All.OrderByDescending(i => i.Name.Length).First().Id;
+            bag.MaxWeight = 2000f;
             // A backpack as it is after a week: full, of all sorts.
             foreach ((string item, int n) in new[]
             {
-                ("hammer", 1), ("crowbar", 1), ("metal_axe", 1), ("bandage", 4), ("canned_food", 5), ("water_bottle", 2), ("matchbox", 1), ("pistol", 1), ("screwdriver", 1),
-                ("iron_ore", 4), ("wood", 5), ("charcoal", 6), ("cloth", 12), ("planks", 8), ("nails", 48), ("rope", 2), ("clay", 2), ("iron_ingot", 3), ("gear", 6), ("copper_wire", 9),
+                ("hammer", 1), ("crowbar", 1), ("metal_axe", 1), ("bandage", 4), ("canned_food", 5), ("water_bottle", 2), ("matchbox", 1), ("pistol", 1), (wordy, 1), (named, 1),
+                ("iron_ore", 4), ("wood", 5), ("charcoal", 6), ("cloth", 12), ("planks", 8), ("nails", 48), ("rope", 2), ("iron_ingot", 3), ("gear", 6), ("copper_wire", 9),
                 ("normal_brake", 1), ("jerrycan_empty", 1)
             })
-                if (bag.Count(item) < n && bag.AddUpTo(item, n) < n) Line($"The backpack takes no more {item}");
+            {
+                int more = n - bag.Count(item);
+                if (bag.AddUpTo(item, more) < more) Line($"The backpack takes no more {item}");
+            }
+            bag.MaxWeight = maxWeight;
             var body = s.Player.Vitals;
             body.Wounds.Add(new Wound { Kind = WoundKind.Bite, Place = "right forearm", Bleeding = true });
             body.Wounds.Add(new Wound { Kind = WoundKind.Scratch, Place = "left shin" });
@@ -199,6 +305,7 @@ namespace Afterfall.Presentation
                 furnace.Machine.Fuel.TryAdd("charcoal", 5);
                 furnace.Machine.Output.TryAdd("iron_ingot", 2);
                 yield return Panel("Furnace at work", () => ui.OpenMachine(furnace.Id), true);
+                yield return PanelRecipesWithPad(ui);
                 ui.CloseWindow();
             }
             if (built.TryGetValue("workshop", out Structure shop))
@@ -214,7 +321,7 @@ namespace Afterfall.Presentation
             {
                 yield return Near(fire);
                 fire.Heater.Fuel.TryAdd("wood", 3);
-                yield return Panel("Campfire", () => ui.OpenMachine(fire.Id));
+                yield return Panel("Campfire", () => ui.OpenMachine(fire.Id), true);
                 ui.CloseWindow();
             }
             if (built.TryGetValue("generator", out Structure generator))
@@ -244,16 +351,20 @@ namespace Afterfall.Presentation
             {
                 Vec3 from = s.Player.Position;
                 Structure found = w.Structures.Values.Where(x => x.DefId == def && x.Storage != null && !x.StorageLocked).OrderBy(x => Vec3.DistanceXZ(x.Position, from)).FirstOrDefault();
-                if (found == null)
+                bool brought = found == null;
+                if (brought)
                 {
-                    Line($"No {def} is near enough to look into");
-                    continue;
+                    // None stands anywhere near: one is put down here.
+                    found = StructureFactory.Create(w, s.Content.Building(def), Ground(gc, spot + ahead * 2f).ToSim(), 0f, StructureState.Complete);
+                    StructureFactory.InitializeComponents(w, s.Content, found);
+                    w.AddStructure(found);
                 }
                 StandAndLook(gc, StandSpot(gc, found), found.Position.ToUnity());
                 yield return Seconds(1f);
                 foreach ((string item, int n) in new[] { ("canned_food", 3), ("water_bottle", 2), ("bandage", 1) }) found.Storage.TryAdd(item, n);
                 yield return Panel(name, () => ui.OpenContainer(found.Storage.Id, name));
                 ui.CloseWindow();
+                if (brought) w.RemoveStructure(found.Id);
             }
             StandAndLook(gc, spot, spot + ahead * 4f);
             yield return Seconds(1f);
@@ -268,7 +379,13 @@ namespace Afterfall.Presentation
                 yield return Seconds(0.5f);
                 yield return Panel("Vehicle", () => gc.OpenVehicle(view));
                 yield return Panel("Vehicle parts", () => gc.OpenVehicle(view, VehicleWindow.Mode.Parts));
+                float engine = car.Engine, tyres = car.Tyres;
+                car.Engine = 58f;
+                car.Tyres = 41f;
                 yield return Panel("Vehicle engine", () => gc.OpenVehicle(view, VehicleWindow.Mode.Engine));
+                yield return Panel("Vehicle worn", () => gc.OpenVehicle(view));
+                car.Engine = engine;
+                car.Tyres = tyres;
                 s.Vehicles.SetDoor(car.Id, 0, true);
                 s.Vehicles.SetGlovebox(car.Id, true);
                 car.Glovebox?.TryAdd("bandage", 2);
@@ -290,7 +407,7 @@ namespace Afterfall.Presentation
             yield return Panel("Inventory", () => ui.OpenInventory(false), true);
             yield return Panel("Crafting", () =>
             {
-                ui.OpenInventory(true);
+                ui.OpenInventory(false);
                 (ui.CurrentWindow as InventoryWindow)?.ShowRecipe("stone_axe", "axe");
             }, true);
             yield return Panel("Character", () => ui.ToggleCharacter(), true);
@@ -359,7 +476,7 @@ namespace Afterfall.Presentation
             gc.SetTactical(false);
             foreach (ColonistState c in two) c.Recruited = false;
             yield return Seconds(1f);
-            bag.MaxWeight = maxWeight;
+            foreach (string item in new[] { wordy, named }) bag.TryRemove(item, 1);
 
             // ---- the end, and the pages of the main menu
             string home = gc.CurrentSlot;
