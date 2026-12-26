@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
@@ -265,11 +266,12 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual("", again.LootTable);
         }
 
-        private static GameSession CoastGame(Vec3 at)
+        private static GameSession CoastGame(Vec3 at, OutbreakMode mode = OutbreakMode.Off)
         {
             GameSettings settings = GameSettings.FromPreset(DifficultyPreset.Survival);
             settings.WorldVersion = 3;
             settings.BasinContent = GameSettings.HillsideContent;
+            settings.Outbreak = mode;
             GameSession g = NewGameFactory.Create(TestSupport.Content, Seed, settings);
             g.Player.Position = g.World.Layout.Ground(at.X, at.Z);
             g.Streaming.Warm(g.Player.Position);
@@ -342,6 +344,51 @@ namespace Afterfall.Tests.EditMode
             string first = Line(CoastGame(at + new Vec3(40f, 0f, 40f)).World);
             StringAssert.Contains("ambulance", first);
             Assert.AreEqual(first, Line(CoastGame(at + new Vec3(40f, 0f, 40f)).World));
+        }
+
+        /// <summary>The perishable food in a world's vehicles, with where it is and since when it has aged (game hours).</summary>
+        private static List<(VehicleState In, double Since, Freshness Now)> FoodIn(GameSession g)
+        {
+            var food = new List<(VehicleState, double, Freshness)>();
+            foreach (VehicleState v in g.World.Vehicles.Values)
+                foreach (Inventory box in new[] { v.Storage, v.Glovebox })
+                    for (int i = 0; box != null && i < box.SlotCount; i++)
+                    {
+                        ItemStack stack = box.GetSlot(i);
+                        ItemDefinition def = stack.IsEmpty ? null : g.Content.Items.Get(stack.ItemId);
+                        if (def?.Food != null && def.Food.Perishable) food.Add((v, stack.State.Created, FoodRules.FreshnessOf(def, stack.State, g.World.Clock.GameHours)));
+                    }
+            return food;
+        }
+
+        [Test]
+        public void FoodInAVehicle_IsAsOldAsThatInTheHousesBesideIt()
+        {
+            // Three weeks after everybody left.
+            GameSession g = CoastGame(new Vec3(1309f, 0f, 6771f), OutbreakMode.WeeksLater);
+            List<(VehicleState In, double Since, Freshness Now)> food = FoodIn(g);
+            TestContext.WriteLine(string.Join("\n", food.Select(f => $"{f.In.SeedKey} {f.In.DefId}: since {f.Since:0} h, {f.Now}")));
+            Assert.Greater(food.Count, 4);
+            foreach ((VehicleState v, double since, Freshness _) in food)
+            {
+                Assert.AreEqual(g.LootDate(v.Position), since, 0.01, v.SeedKey);
+                Assert.Greater(g.World.Clock.GameHours - since, 24 * 10, v.SeedKey);
+            }
+            Assert.IsTrue(food.Any(f => f.Now == Freshness.Rotten));
+
+            // The same for those that a chunk seen in an older save gets later.
+            string[] before = food.Where(f => f.In.SeedKey.StartsWith(BasinWorld.ServicePrefix, StringComparison.Ordinal)).Select(f => f.In.SeedKey + f.Since.ToString("0.0")).OrderBy(t => t, StringComparer.Ordinal).ToArray();
+            Assert.IsNotEmpty(before);
+            foreach (VehicleState v in g.World.Vehicles.Values.Where(v => v.SeedKey.StartsWith(BasinWorld.ServicePrefix)).ToArray()) g.World.Vehicles.Remove(v.Id);
+            var resumed = new GameSession(TestSupport.Content, Reload(g.World));
+            resumed.Streaming.Warm(resumed.Player.Position);
+            CollectionAssert.AreEqual(before, FoodIn(resumed).Where(f => f.In.SeedKey.StartsWith(BasinWorld.ServicePrefix, StringComparison.Ordinal)).Select(f => f.In.SeedKey + f.Since.ToString("0.0")).OrderBy(t => t, StringComparer.Ordinal).ToArray());
+
+            // Where everybody still lives it was bought today.
+            GameSession calm = CoastGame(new Vec3(1309f, 0f, 6771f), OutbreakMode.FirstDays);
+            food = FoodIn(calm);
+            Assert.Greater(food.Count, 4);
+            Assert.IsTrue(food.All(f => f.Now == Freshness.Fresh && Math.Abs(f.Since - calm.World.Clock.GameHours) < 0.01));
         }
 
         [Test]

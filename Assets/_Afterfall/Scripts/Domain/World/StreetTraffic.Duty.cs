@@ -37,6 +37,9 @@ namespace Afterfall.Domain.World
 
             /// <summary>Not one of those left at the kerb (looked up once; it follows from the seed).</summary>
             internal bool DroveOff;
+
+            /// <summary>Has stood at the kerb since its district was cleared, however late it is found.</summary>
+            public bool LongLeft { get; internal set; }
         }
 
         public sealed partial class District
@@ -200,9 +203,14 @@ namespace Afterfall.Domain.World
             Rejoin(car);
             car.Side = KerbSide;
             Replace(car);
+            car.LongLeft = true;
             bool left = _host.LeaveCar(car, rng.Chance(LeftWithKey));
             if (left) _fall.Off[car.Slot] = false;
-            else StandDown(car);
+            else
+            {
+                car.LongLeft = false;
+                StandDown(car);
+            }
             return left;
         }
 

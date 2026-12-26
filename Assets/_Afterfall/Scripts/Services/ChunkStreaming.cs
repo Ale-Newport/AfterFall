@@ -106,7 +106,7 @@ namespace Afterfall.Services
                         if (stalls.Count > 0) WorldSeeding.SeedFixtures(World, _session.Content, stalls, new List<VehicleSeed>(), _session.LootDate);
                     }
                     // Likewise parked vehicles (each is made once, by its key).
-                    if (c.Vehicles.Count > 0 && _vehiclesChecked.Add(c.Key)) WorldSeeding.SeedFixtures(World, _session.Content, new List<FixtureSeed>(), c.Vehicles);
+                    if (c.Vehicles.Count > 0 && _vehiclesChecked.Add(c.Key)) WorldSeeding.SeedFixtures(World, _session.Content, new List<FixtureSeed>(), c.Vehicles, null, _session.LootDate);
                     // And livestock, in saves made before there was any.
                     if (c.Animals.Count > 0 && _animalsChecked.Add(c.Key)) WorldSeeding.SeedAnimals(World, c.Animals);
                 }
@@ -149,7 +149,7 @@ namespace Afterfall.Services
                 StructureFactory.InitializeComponents(w, content, fire);
                 w.AddStructure(fire);
             }
-            WorldSeeding.SeedFixtures(w, content, c.Fixtures, c.Vehicles, _session.LootDate);
+            WorldSeeding.SeedFixtures(w, content, c.Fixtures, c.Vehicles, _session.LootDate, _session.LootDate);
             WorldSeeding.SeedSurvivors(w, content, c.Survivors);
             WorldSeeding.SeedAnimals(w, c.Animals);
             var zr = DeterministicRandom.Derive(w.Seed, "zombies:" + c.Key);

@@ -3,6 +3,7 @@ using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Corpses;
+using Afterfall.Domain.Items;
 using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Threats;
 using Afterfall.Domain.Vehicles;
@@ -124,7 +125,8 @@ namespace Afterfall.Services
             left.KeyInIgnition = inPanic;
             left.DoorsOpen = inPanic ? 1 : 0;
             left.Locked = !inPanic && def.Doors > 0;
-            VehicleLoot.Load(World, _s.Content, left, car.LoadTable);
+            // A driver who gets out now was on their way with fresh goods.
+            using (ItemClock.At(car.LongLeft ? _s.LootDate(left.Position) : ItemClock.Now)) VehicleLoot.Load(World, _s.Content, left, car.LoadTable);
             World.AddVehicle(left);
             _s.Traffic.Retire(car, left);
             return true;

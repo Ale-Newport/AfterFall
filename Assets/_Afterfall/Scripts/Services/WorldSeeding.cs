@@ -61,8 +61,11 @@ namespace Afterfall.Services
         public static int EnsureFixtures(WorldState world, ContentDatabase content) =>
             SeedFixtures(world, content, world.Layout.Fixtures, world.Layout.Vehicles);
 
-        /// <summary>Creates the given keyed fixtures and vehicles that the world does not have yet; returns how many.</summary>
-        public static int SeedFixtures(WorldState world, ContentDatabase content, List<FixtureSeed> fixtures, List<VehicleSeed> vehicleSeeds, Func<FixtureSeed, double> lootDate = null)
+        /// <summary>
+        /// Creates the given keyed fixtures and vehicles that the world does not have yet; returns how many. What is found in
+        /// them has aged since <paramref name="lootDate"/> and <paramref name="loadDate"/> (game hours); from now on without.
+        /// </summary>
+        public static int SeedFixtures(WorldState world, ContentDatabase content, List<FixtureSeed> fixtures, List<VehicleSeed> vehicleSeeds, Func<FixtureSeed, double> lootDate = null, Func<Vec3, double> loadDate = null)
         {
             int created = 0;
             foreach (FixtureSeed f in fixtures)
@@ -124,6 +127,8 @@ namespace Afterfall.Services
                 v.Locked = seed.Locked;
                 v.LockId = seed.LockId ?? "";
                 v.KeyInIgnition = seed.KeyInIgnition;
+                // Whoever parked it left when everybody did: their food is as old as that in the houses.
+                using ItemClock.Dated dated = ItemClock.At(loadDate?.Invoke(seed.Position) ?? ItemClock.Now);
                 foreach (string item in seed.TrunkItems)
                     if (content.Items.Contains(item)) v.Storage.AddUpTo(item, 1);
                 if (v.Glovebox != null)

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
+using Afterfall.Domain.Items;
 using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
@@ -117,13 +118,12 @@ namespace Afterfall.Tests.EditMode
         public void HoursOfVansAndAmbulances_NeitherLockUp_NorTouch()
         {
             // Far more of them than there ever are: every second one a van, the others ambulances, in every street.
-            System.Reflection.MethodInfo become = typeof(StreetTraffic.Car).GetMethod("Become", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             foreach (bool allLong in new[] { false, true })
                 foreach (Vec3 place in new[] { new Vec3(1465f, 0f, 7069f), new Vec3(7043f, 0f, 2194f), new Vec3(8400f, 0f, 4600f) })
                 {
                     GameSession g = City();
                     if (allLong)
-                        foreach (StreetTraffic.Car car in All(g)) become.Invoke(car, new object[] { car.Slot % 2 == 0 ? "van" : "ambulance" });
+                        foreach (StreetTraffic.Car car in All(g)) Become(car, car.Slot % 2 == 0 ? "van" : "ambulance");
                     g.Player.Position = g.World.Layout.Ground(place.X, place.Z) + new Vec3(0f, 100f, 0f);
                     g.Streaming.Warm(g.Player.Position);
                     var moved = new Dictionary<StreetTraffic.Car, (float At, double Since)>();
@@ -255,18 +255,80 @@ namespace Afterfall.Tests.EditMode
             Assert.Greater(Enumerable.Range(0, v.Storage.SlotCount).Sum(i => v.Storage.GetSlot(i).Quantity), 0, "something of the trade is in it");
         }
 
-        [Test]
-        public void CarsLeftInTheFall_AreNamedAfterWhatTheyAre()
+        /// <summary>Walks about a fallen district and returns the cars of its traffic that were left standing there.</summary>
+        private static VehicleState[] LeftIn(GameSession g)
         {
-            GameSession g = OutbreakTests.StandAt(OutbreakTests.Start(OutbreakMode.WeeksLater), new Vec3(1465f, 0f, 7069f));
-            g.PlaceInView = _ => false;
             Vec3 middle = g.Player.Position;
             for (int i = 0; i < 24; i++)
             {
                 g.Player.Position = g.World.Layout.Ground(middle.X + (i % 6 - 3) * 60, middle.Z + (i / 6 - 2) * 60);
                 TestSupport.Run(g, 8, .25);
             }
-            VehicleState[] left = g.World.Vehicles.Values.Where(v => v.SeedKey.StartsWith("commuter:")).ToArray();
+            return g.World.Vehicles.Values.Where(v => v.SeedKey.StartsWith("commuter:")).ToArray();
+        }
+
+        [Test]
+        public void ACarLeftInTheFall_HoldsFoodOfThatDay_AndOneThatDrivesFoodOfToday()
+        {
+            GameSession g = OutbreakTests.StandAt(OutbreakTests.Start(OutbreakMode.WeeksLater), new Vec3(1465f, 0f, 7069f));
+            g.PlaceInView = _ => false;
+            // All of them farmers with a good load: something that spoils lies in every third or fourth.
+            g.World.Settings.LootAbundance = 4f;
+            foreach (StreetTraffic.Car car in All(g)) Farmer(car);
+            int found = 0;
+            foreach (VehicleState v in LeftIn(g))
+                foreach (ItemStack food in Perishable(g, v))
+                {
+                    found++;
+                    Assert.AreEqual(g.LootDate(v.Position), food.State.Created, 0.01, v.SeedKey);
+                    Assert.Greater(g.World.Clock.GameHours - food.State.Created, 24 * 10);
+                }
+            Assert.Greater(found, 0);
+
+            GameSession living = City();
+            living.World.Settings.LootAbundance = 4f;
+            living.World.Clock.Advance(40 * living.World.Clock.SecondsPerGameHour);
+            found = 0;
+            TestSupport.Run(living, 0.1f);
+            foreach (StreetTraffic.Car car in living.Traffic.Cars.ToArray())
+            {
+                Farmer(car);
+                VehicleState left = LeaveAt(living, car);
+                foreach (ItemStack food in Perishable(living, left))
+                {
+                    found++;
+                    Assert.AreEqual(living.World.Clock.GameHours, food.State.Created, 0.01);
+                }
+            }
+            Assert.Greater(found, 2);
+        }
+
+        private static void Become(StreetTraffic.Car car, string kind) =>
+            typeof(StreetTraffic.Car).GetMethod("Become", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(car, new object[] { kind });
+
+        private static void Farmer(StreetTraffic.Car car)
+        {
+            Become(car, "pickup");
+            typeof(StreetTraffic.Car).GetProperty("Quarter").SetValue(car, FleetQuarter.Country);
+        }
+
+        /// <summary>Its driver gets out and runs, as StreetTraffic has them do.</summary>
+        private static VehicleState LeaveAt(GameSession g, StreetTraffic.Car car)
+        {
+            object host = typeof(StreetTraffic).GetField("_host", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(g.Traffic);
+            Assert.IsTrue(((IStreetHost)host).LeaveCar(car, true));
+            return g.World.Vehicles.Values.Single(v => v.SeedKey == car.Vehicle.SeedKey);
+        }
+
+        private static IEnumerable<ItemStack> Perishable(GameSession g, VehicleState v) =>
+            Enumerable.Range(0, v.Storage.SlotCount).Select(i => v.Storage.GetSlot(i)).Where(s => !s.IsEmpty && g.Content.Items.Get(s.ItemId).Food?.Perishable == true);
+
+        [Test]
+        public void CarsLeftInTheFall_AreNamedAfterWhatTheyAre()
+        {
+            GameSession g = OutbreakTests.StandAt(OutbreakTests.Start(OutbreakMode.WeeksLater), new Vec3(1465f, 0f, 7069f));
+            g.PlaceInView = _ => false;
+            VehicleState[] left = LeftIn(g);
             Assert.Greater(left.Length, 3);
             Assert.Greater(left.Select(v => v.DefId).Distinct().Count(), 2);
             foreach (VehicleState v in left)
