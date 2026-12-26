@@ -119,7 +119,14 @@ namespace Afterfall.Presentation
         {
             if (piece.Kind != DecorKind.BrokenGlass) return false;
             PropPlacement b = c.Blocks[piece.Block];
-            return windows.Shattered(BuildingPlans.CityBlockPlanId(b), piece) && !Shopfront.ShutterDown(BuildingPlans.FrontOf(b), Frontage.Style(b), piece.Along);
+            return !Bare(b, piece.Along) && windows.Shattered(BuildingPlans.CityBlockPlanId(b), piece) && !Shopfront.ShutterDown(BuildingPlans.FrontOf(b), Frontage.Style(b), piece.Along);
+        }
+
+        // Whether a wall inside took away the window that a bay of the front should have.
+        private static bool Bare(PropPlacement b, float along)
+        {
+            WallWindows windows = BuildingPlans.WindowsOf(b);
+            return windows != null && !windows.Has(0, 0, WallWindows.BayAt(BuildingPlans.ShapeOf(b).Width, along));
         }
 
         // A window the fall got to: painted until somebody comes near enough for the building to stand, and the glass of a broken one
@@ -127,6 +134,7 @@ namespace Afterfall.Presentation
         private static void FallenWindow(Kit kit, Kit.Cell cell, ChunkContent c, DecorPiece piece, StreetWindows windows)
         {
             PropPlacement b = c.Blocks[piece.Block];
+            if (Bare(b, piece.Along)) return;
             string plan = BuildingPlans.CityBlockPlanId(b);
             FarWindow w = FarWindow.At(BuildingPlans.FrontOf(b), Frontage.Style(b), plan, piece.Along, b.InteriorRevision);
             if (w.Shut) return;

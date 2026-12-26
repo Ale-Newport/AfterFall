@@ -70,6 +70,48 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void TheWindowsFromAfar_AreThoseOfThePlan([Values(true, false)] bool coast)
+        {
+            int seen = 0, bare = 0;
+            var problems = new List<string>();
+            foreach (PropPlacement b in Blocks(coast))
+            {
+                WallWindows windows = BuildingPlans.WindowsOf(b);
+                BuildingPlan plan = BuildingPlans.PlaceCityBlock(b).Plan;
+                Assert.AreEqual(plan.Floors <= 8 || plan.Hillside, windows != null, plan.Id);
+                if (windows == null) continue;
+                Assert.AreSame(windows, BuildingPlans.WindowsOf(plan), "the shell asks for the same");
+                var real = new HashSet<(int, int, int)>();
+                foreach (PlanWall w in plan.Walls)
+                {
+                    if (!w.Exterior) continue;
+                    int side = w.AlongX ? (w.Z0 > 0f ? 0 : 2) : (w.X0 > 0f ? 1 : 3);
+                    float length = w.AlongX ? plan.Width : plan.Depth, start = w.AlongX ? Math.Min(w.X0, w.X1) : Math.Min(w.Z0, w.Z1);
+                    foreach (PlanOpening o in w.Openings.Where(o => o.Kind == PlanOpeningKind.Window))
+                    {
+                        int bay = WallWindows.BayAt(length, start + o.Center);
+                        real.Add((side, w.Floor, bay));
+                        if (!windows.Has(side, w.Floor, bay)) problems.Add($"{plan.Id}: no window at side {side}, floor {w.Floor}, bay {bay}");
+                        // The street draws a window in the middle of its bay: the real one has to be there.
+                        if (Math.Abs(WallWindows.Middle(length, bay) - start - o.Center) > 0.05f) problems.Add($"{plan.Id}: a window beside the middle of bay {bay} of side {side}");
+                        if ((windows.TallRow(side, w.Floor) >> bay & 1UL) != 0UL != o.Bottom < 0.75f) problems.Add($"{plan.Id}: the height of the window in bay {bay} of side {side}");
+                    }
+                }
+                for (int side = 0; side < 4; side++)
+                    for (int floor = 0; floor < plan.Floors; floor++)
+                        for (int bay = 0; bay < WallWindows.Bays((side & 1) == 0 ? plan.Width : plan.Depth); bay++)
+                        {
+                            if (!windows.Has(side, floor, bay)) bare++;
+                            else if (!real.Contains((side, floor, bay))) problems.Add($"{plan.Id}: a window that is not there at side {side}, floor {floor}, bay {bay}");
+                            else seen++;
+                        }
+            }
+            Assert.IsEmpty(problems, $"{problems.Count}:\n" + string.Join("\n", problems.Take(12)));
+            Assert.Greater(seen, 1000);
+            Assert.Greater(bare, 100, "walls without a window behind them are what this is for");
+        }
+
+        [Test]
         public void TownLamps_LightTheTownsAndKeepTheirPlace()
         {
             WorldLayout layout = WorldGenerator.Generate(Seed, 3, coast: true, hillside: true), again = WorldGenerator.Generate(Seed, 3, coast: true, hillside: true);

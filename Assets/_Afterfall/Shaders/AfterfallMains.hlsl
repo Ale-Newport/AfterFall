@@ -49,14 +49,14 @@ float AfterfallCityNoise(float2 p)
     return lerp(lerp(a, b, f.x), lerp(d, e, f.x), f.y);
 }
 
-// The bay and storey of a point on a facade. Whole ground floors are drawn ten storeys down (tall windows)
-// or twenty (no windows), which leaves the texture where it was.
+// The bay and storey of a point on a facade. What has a shop's tall windows is drawn a hundred storeys down and what
+// has none two hundred, which leaves the texture where it was (no building has more than 72).
 int2 AfterfallCell(float2 m, out bool tall, out bool blank)
 {
     int2 cell = (int2)floor(m / AF_BAY);
-    blank = cell.y < -15;
-    tall = !blank && cell.y < -5;
-    cell.y += blank ? 20 : tall ? 10 : 0;
+    blank = cell.y < -114;
+    tall = !blank && cell.y < -14;
+    cell.y += blank ? 200 : tall ? 100 : 0;
     return cell;
 }
 

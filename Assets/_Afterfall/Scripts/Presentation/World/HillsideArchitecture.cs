@@ -46,11 +46,13 @@ namespace Afterfall.Presentation
         internal static bool HasAwning(Programme use) =>
             use == Programme.Store || use == Programme.Pub || use == Programme.MarketHall;
 
-        // All pieces are part of the same vertex-coloured facade mesh. No objects per window.
+        // All pieces are part of the same vertex-coloured facade mesh. No objects per window. Without "windows" every bay counts as having one.
         internal static void Build(MeshBuilder mesh, int style, float width, float depth, float top, int floors,
-            bool pitched, Programme use, bool far = false)
+            bool pitched, Programme use, WallWindows windows, bool far = false)
         {
             float x = width * .5f, z = depth * .5f;
+            // Nothing is hung where there is no window to hang it on.
+            bool Window(int side, int floor, float at) => windows == null || windows.Has(side, floor, WallWindows.BayAt((side & 1) == 0 ? width : depth, at));
             int form = (style >> 12) & 3;
             Color accent = Frontage.Trim(style);
             const float pitch = BuildingPlans.CityFloorHeight;
@@ -71,6 +73,7 @@ namespace Afterfall.Presentation
                 for (int side = -1; side <= 1; side += 2)
                 {
                     float edge = side * (x + .19f);
+                    int wall = side > 0 ? 1 : 3;
                     if (floors >= 9)
                     {
                         for (float u = firstBay + pitch / 2; u < z - .55f; u += pitch)
@@ -87,6 +90,7 @@ namespace Afterfall.Presentation
                         // Alternating terracotta arches and stone keys on the piano nobile.
                         for (float u = firstBay; u < z - 1; u += pitch)
                         {
+                            if (!Window(wall, 1, u)) continue;
                             float y = pitch + 2.56f;
                             for (int n = -3; n <= 3; n++)
                             {
@@ -106,6 +110,7 @@ namespace Afterfall.Presentation
                         {
                             if (profile == 2)
                             {
+                                if (!Window(wall, 1, u)) continue;
                                 Panel(accent, edge, pitch + 2.73f, u, .92f, .13f, 2.23f);
                                 for (int j = -1; j <= 1; j += 2)
                                     Panel(Rail, edge, pitch + 2.54f, u + j * .91f, .48f, .34f, .086f);
@@ -180,6 +185,7 @@ namespace Afterfall.Presentation
                     {
                         for (float bay = -z + BuildingPlans.BayOffset(depth) + 1.8f; bay < z - 1; bay += pitch)
                         {
+                            if (!Window(sign > 0 ? 1 : 3, 1, bay)) continue;
                             if (((style >> 16) & 3) >= 2) Panel(stone, edge, pitch + .88f, bay, .31f, .14f, 1.91f);
                             if (((style >> 16) & 3) == 3) Panel(stone, edge, pitch + 2.69f, bay, .27f, .22f, 1.91f);
                             if (form > 1)
@@ -212,6 +218,7 @@ namespace Afterfall.Presentation
                 float bay = -x + BuildingPlans.BayOffset(width) + 1.8f;
                 for (; bay < x - 1; bay += 3.6f)
                 {
+                    if (!Window(0, 1, bay)) continue;
                     float y = pitch + .86f;
                     Panel(accent, bay, y, z + .16f, 1.55f, .21f, .33f);
                     if (form == 1)
@@ -308,6 +315,7 @@ namespace Afterfall.Presentation
                     float y = floor * pitch + .2f;
                     for (float bay = first + (form == 2 && (floor & 1) == 0 ? pitch : 0); bay < x - 1.25f; bay += 7.2f)
                     {
+                        if (!Window(0, floor, bay)) continue;
                         Panel(Limestone, bay, y, z + .59f, 3.18f, .18f, 1.24f);
                         if (finish % 2 == 0)
                             Panel(accent, bay, y + .58f, z + 1.14f, 3.08f, .96f, .12f);

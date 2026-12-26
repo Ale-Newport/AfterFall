@@ -214,9 +214,8 @@ namespace Afterfall.Domain.World
             {
                 if (CityCache.TryGetValue(id, out BuildingPlan cached)) return cached;
             }
-            if (parts.Length < 7) return null;
-            float P(string v) => float.Parse(v, CultureInfo.InvariantCulture);
-            BuildingPlan plan = MakeCityBuilding(id, parts[1], P(parts[3]), P(parts[4]), P(parts[5]), int.Parse(parts[6], CultureInfo.InvariantCulture), parts.Length == 8 && (parts[7] == "3" || parts[7] == "3c" || parts[7] == "4c" || parts[7] == "5c"));
+            BuildingPlan plan = MakeCityBlock(id, parts);
+            if (plan == null) return null;
             lock (CityCache)
             {
                 // A concurrent inspection may have published the same plan during generation.
@@ -230,6 +229,13 @@ namespace Afterfall.Domain.World
                 }
             }
             return plan;
+        }
+
+        private static BuildingPlan MakeCityBlock(string id, string[] parts)
+        {
+            if (parts.Length < 7) return null;
+            float P(string v) => float.Parse(v, CultureInfo.InvariantCulture);
+            return MakeCityBuilding(id, parts[1], P(parts[3]), P(parts[4]), P(parts[5]), int.Parse(parts[6], CultureInfo.InvariantCulture), parts.Length == 8 && (parts[7] == "3" || parts[7] == "3c" || parts[7] == "4c" || parts[7] == "5c"));
         }
 
         // ------------------------------------------------------------------ generation

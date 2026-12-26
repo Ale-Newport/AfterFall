@@ -341,7 +341,7 @@ namespace Afterfall.Presentation
                 int style = Frontage.Style(p);
                 if (FacadeWalls(p))
                 {
-                    Facades.Walls(kit[FacadeKey(p)], Frontage.Finish(p.Facade, style), style, Offices(p), Dressed(p), p.Width, p.Depth, y0, y1, front);
+                    Facades.Walls(kit[FacadeKey(p)], Frontage.Finish(p.Facade, style), style, Offices(p), Dressed(p), p.Width, p.Depth, y0, y1, front, BuildingPlans.WindowsOf(p));
                     if (front != null && Shopfront.Displays(front.Trade)) Shopfront.Panes(kit[DisplayGlass], front, style, p.Width, p.Depth);
                 }
                 else
@@ -650,7 +650,7 @@ namespace Afterfall.Presentation
             Color finish = Frontage.Finish(p.Facade, style);
             finish.a = Facades.Code(style, Dressed(p) && side == 0);
             f.Color = finish;
-            Facades.Piece(f, style, Offices(p), p.Width, p.Depth, side, start + pc.U0, start + pc.U1, pc.V0, pc.V1, 0.004f);
+            Facades.Clad(f, w, style, Offices(p), p.Width, p.Depth, side, start + pc.U0, start + pc.U1, pc.V0, pc.V1, 0.004f);
         }
 
         /// <summary>The sheeting of a warehouse's walls, near and far.</summary>
@@ -977,7 +977,7 @@ namespace Afterfall.Presentation
                 Shopfront.Build(kit[Mat(Surface.Plain, Color.white)], kit[LitSigns], kit[DisplayGlass], BuildingPlans.FrontOf(p), style, p.Use, p.Width, p.Depth, p.Hillside, false);
             if (p.Hillside)
                 HillsideArchitecture.Build(kit[Mat(Surface.Plain, Color.white)], style, p.Width, p.Depth,
-                    p.TotalHeight, p.Floors, p.PitchedRoof, p.Use);
+                    p.TotalHeight, p.Floors, p.PitchedRoof, p.Use, BuildingPlans.WindowsOf(p));
             if (p.PitchedRoof)
             {
                 Color tone = p.HippedRoof ? new Color(0.55f, 0.32f, 0.24f) : new Color(0.42f, 0.44f, 0.48f);

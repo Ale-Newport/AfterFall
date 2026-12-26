@@ -217,10 +217,11 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
     int2 cell = AfterfallCell(m, tall, blank);
     float2 p = m - floor(m / AF_BAY) * AF_BAY;
     float height = cell.y * AF_BAY + p.y;
+    m.y = height; // stains and panes go on past a bay without a window
     float4 r = AfterfallCityRandom(cell.x, cell.y, 1);
     float2 lo = float2(1.0, tall ? 0.75 : 1.05), hi = float2(2.6, tall ? 3.05 : 2.45);
 
-    // Weather: broad stains, splashes along the pavement and runs from the ends of the sills.
+    // Weather: broad stains, splashes along the pavement and runs from the ends of the sills (where there is a window).
     if (i.mode != 5)
     {
         float stain = AfterfallCityNoise(m * 0.27) * 0.6 + AfterfallCityNoise(m * 1.1 + 19.0) * 0.4;
@@ -228,7 +229,7 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
         half splash = (half)saturate(1.0 - height / 1.2 + (stain - 0.5) * 0.9);
         dirt *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.6h, 0.56h, 0.5h), splash * 0.8h);
         float below = lo.y - 0.06 - p.y, side = abs(p.x - 1.8);
-        if (below > 0.0 && side < 1.0 && height > 0.0)
+        if (!blank && below > 0.0 && side < 1.0 && height > 0.0)
         {
             float run = AfterfallCityNoise(float2(m.x * 12.0, m.y * 0.5 + r.y * 60.0));
             half streak = (half)(saturate(1.0 - below / (0.3 + 0.75 * r.w)) * (0.3 + 0.7 * saturate(1.0 - abs(side - 0.82) / 0.15)) * smoothstep(0.3, 0.75, run));
