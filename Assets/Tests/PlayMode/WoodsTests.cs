@@ -61,7 +61,7 @@ namespace Afterfall.Tests.PlayMode
         {
             var plot = new GameObject("Plot");
             StructureVisuals.Build(plot.transform, new BuildingDefinition { Id = "plot_in_a_test", Visual = "field", SizeX = 2.2f, SizeY = 0.15f, SizeZ = 1.3f }, null, false);
-            MeshRenderer soil = plot.GetComponentsInChildren<MeshRenderer>().Single();
+            MeshRenderer soil = plot.GetComponentsInChildren<MeshRenderer>().Single(r => r.sharedMaterial.name.StartsWith("srf:soil:")); // beside the crop
             Color tint = soil.sharedMaterial.GetColor("_BaseColor").linear;
             Color[] worn = soil.GetComponent<MeshFilter>().sharedMesh.colors;
             float red = worn.Average(c => c.r) * tint.r, green = worn.Average(c => c.g) * tint.g, blue = worn.Average(c => c.b) * tint.b;
