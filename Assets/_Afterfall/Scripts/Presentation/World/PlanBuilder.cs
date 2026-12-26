@@ -351,8 +351,8 @@ namespace Afterfall.Presentation
                 }
                 else
                 {
-                    // A corrugated warehouse has no windows to draw. Its unbuilt shell shares the real walls' material and
-                    // colour until the streamed floor replaces it: the facades' vertex alpha would be shade in that one.
+                    // The shell of what has no facade (a warehouse, a church) shares the real walls' material and colour until
+                    // the streamed floor replaces it: the facades' vertex alpha would be shade in that one.
                     MeshBuilder f = kit[WallMaterial(p)];
                     f.Color = Color.white;
                     f.Box(new Vector3(0f, c, hz - 0.11f), new Vector3(p.Width, h, 0.22f));
@@ -364,10 +364,12 @@ namespace Afterfall.Presentation
                 // Plaster behind, so the empty floors read as walls from inside too.
                 MeshBuilder pl = kit[Plaster];
                 pl.Color = new Color(0.8f, 0.8f, 0.8f, 0.9f);
-                pl.Box(new Vector3(0f, c, hz - Ext), new Vector3(p.Width, h, 0.1f));
-                pl.Box(new Vector3(0f, c, -hz + Ext), new Vector3(p.Width, h, 0.1f));
-                pl.Box(new Vector3(-hx + Ext, c, 0f), new Vector3(0.1f, h, p.Depth));
-                pl.Box(new Vector3(hx - Ext, c, 0f), new Vector3(0.1f, h, p.Depth));
+                // Its ends stay behind the facades, too: in the plane of one they would show as a line down its edge.
+                float wide = p.Width - 2f * Masonry, deep = p.Depth - 2f * Masonry;
+                pl.Box(new Vector3(0f, c, hz - Ext), new Vector3(wide, h, 0.1f));
+                pl.Box(new Vector3(0f, c, -hz + Ext), new Vector3(wide, h, 0.1f));
+                pl.Box(new Vector3(-hx + Ext, c, 0f), new Vector3(0.1f, h, deep));
+                pl.Box(new Vector3(hx - Ext, c, 0f), new Vector3(0.1f, h, deep));
                 boxes.NotWalkable(boxes.Add("Facade", new Vector3(0f, c, hz - Ext * 0.5f), new Vector3(p.Width, h, Ext)));
                 boxes.NotWalkable(boxes.Add("Facade", new Vector3(0f, c, -hz + Ext * 0.5f), new Vector3(p.Width, h, Ext)));
                 boxes.NotWalkable(boxes.Add("Facade", new Vector3(-hx + Ext * 0.5f, c, 0f), new Vector3(Ext, h, p.Depth)));
@@ -573,9 +575,10 @@ namespace Afterfall.Presentation
                 foreach (Piece pc in Pieces(p, w))
                 {
                     float deck = p.FloorY(w.Floor);
-                    if (p.DomesticRevision && pc.V0 <= deck + .015f && pc.V1 >= deck + .15f)
+                    Piece room = BetweenTheSides(p, w, pc);
+                    if (p.DomesticRevision && pc.V0 <= deck + .015f && pc.V1 >= deck + .15f && room.U1 > room.U0 + 0.01f)
                     {
-                        Piece skirt = pc;
+                        Piece skirt = room;
                         skirt.V0 = deck + .01f;
                         skirt.V1 = deck + .145f;
                         float offset = w.Exterior ? -Outward(w) * w.Thickness * .5f : 0;
@@ -597,18 +600,19 @@ namespace Afterfall.Presentation
                     {
                         float o = Outward(w);
                         // Under a doorway the slab is the threshold: the wall ends just below its top.
-                        Piece outer = pc;
+                        Piece outer = ToTheCorner(p, w, pc, Masonry);
                         if (pc.V1 < deck + 0.001f) outer.V1 -= SlabInset;
-                        WallBox(w, outer, o * (w.Thickness * 0.5f - 0.11f), 0.22f, out Vector3 c, out Vector3 s);
+                        WallBox(w, outer, o * (w.Thickness - Masonry) * 0.5f, Masonry, out Vector3 c, out Vector3 s);
                         MeshBuilder brick = kit[facade ? Concrete : WallMaterial(p)];
                         brick.Color = new Color(1f, 1f, 1f, 1f);
-                        brick.Box(c, s, null, Bevel);
-                        if (facade) FacadeFace(kit, p, w, pc);
+                        // Sheeting runs on from one piece to the next without a groove.
+                        brick.Box(c, s, null, p.Facade == "corrugated" ? 0f : Bevel);
+                        if (facade) FacadeFace(kit, p, w, ToTheCorner(p, w, pc, 0f));
                         // The inner plaster stops at the slab above (the brick carries on to the parapet).
-                        Piece inner = pc;
+                        Piece inner = room;
                         inner.V0 = Mathf.Max(pc.V0, p.FloorY(w.Floor));
                         inner.V1 = Mathf.Min(pc.V1, p.FloorY(w.Floor + 1) - p.SlabThickness);
-                        if (inner.V1 > inner.V0 + 0.01f)
+                        if (inner.V1 > inner.V0 + 0.01f && inner.U1 > inner.U0 + 0.01f)
                         {
                             WallBox(w, inner, -o * (w.Thickness * 0.5f - 0.04f), 0.08f, out c, out s);
                             MeshBuilder pl = kit[Plaster];

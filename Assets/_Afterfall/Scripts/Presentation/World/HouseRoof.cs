@@ -5,6 +5,9 @@ namespace Afterfall.Presentation
     /// <summary>The same roof outline on a furnished home, its street shell and its skyline.</summary>
     internal static class HouseRoof
     {
+        // How far the underside of the eaves lies below the edge of the tiles.
+        private const float Under = 0.01f;
+
         /// <summary>Tiles, the chimneys' masonry, the gables in the colour their mesh has now, and the painted timber under the eaves (<paramref name="joinery"/>); without
         /// <paramref name="detailed"/> only the outline and a closed underside.</summary>
         public static void Build(MeshBuilder tiles, MeshBuilder masonry, MeshBuilder gables, MeshBuilder joinery, float width, float depth, float eave,
@@ -31,6 +34,13 @@ namespace Afterfall.Presentation
             if (!hipped) ends.Color = endColor;
             ends.Tri(a, d, left);
             ends.Tri(b, right, c);
+            if (!hipped && detailed)
+            {
+                // Down to the underside of the eaves: the sky would show through the slit under the gable.
+                Vector3 down = Vector3.down * Under;
+                ends.Quad(a + down, d + down, d, a);
+                ends.Quad(c + down, b + down, b, c);
+            }
             // Forward-facing gables break up suburban streets without changing any occupied room.
             // Their rear edges end inside the main roof. Use the same silhouette in the skyline mesh.
             if (hipped && (tint & 3) != 0)
@@ -63,7 +73,7 @@ namespace Afterfall.Presentation
         private static void Eaves(MeshBuilder m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 left, Vector3 right, bool hipped, bool detailed)
         {
             m.Color = detailed ? new Color(0.62f, 0.6f, 0.55f, 0.55f) : new Color(0.3f, 0.29f, 0.27f);
-            Vector3 down = Vector3.down * 0.01f;
+            Vector3 down = Vector3.down * Under;
             m.Quad(a + down, b + down, c + down, d + down);
             if (!detailed) return;
             const float board = 0.17f;
