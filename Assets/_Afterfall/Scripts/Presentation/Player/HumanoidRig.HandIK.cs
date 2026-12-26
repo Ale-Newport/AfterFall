@@ -193,7 +193,7 @@ namespace Afterfall.Presentation
                 bool gun = _gun && _gunWeight > 0f && _held != null;
                 bool strikes = _strokeWeight > 0f;
                 int passes = _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes ? 6 : 2;
-                float most = strikes ? MostMissedInABlow : MostMissed;
+                float most = _act == BodyAction.Bat ? MostMissedWithABat : MostMissed;
                 for (int i = 0; any && i < passes; i++)
                 {
                     if (gun) PlaceSupport();
@@ -232,9 +232,9 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// The most a hand's aim is moved to make up for the model's own arms and the bend of the wrist (metres): 23 cm for hands
-        /// bent over a steering wheel's rim. In a blow, where a body may be out of reach, the trunk would be bent after more.
+        /// bent over a steering wheel's rim. With more, the second hand on a bat that is carried through would pull the trunk round after it.
         /// </summary>
-        private const float MostMissed = 0.3f, MostMissedInABlow = 0.2f;
+        private const float MostMissed = 0.3f, MostMissedWithABat = 0.2f;
 
 
         /// <summary>How far the fingers close: relaxed standing, a loose fist running, round a handle, the wheel or a tool.</summary>
