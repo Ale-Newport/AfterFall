@@ -73,7 +73,9 @@ Shader "Afterfall/Scorch"
                 float radius = length(TransformObjectToWorldDir(float3(0.5, 0.0, 0.0), false));
                 // Not on what stands in it: a wall is only sooty where it meets the ground.
                 float3 up = TransformObjectToWorldNormal(float3(0.0, 1.0, 0.0));
-                float lies = max(turned, smoothstep(0.35, 0.75, abs(dot(facing, up)))) * saturate((0.5 - abs(at.y)) * 5.0);
+                // Nor the seat of a chair in it: only so far up or down as ground is uneven.
+                float over = abs(at.y) * length(TransformObjectToWorldDir(float3(0.0, 1.0, 0.0), false));
+                float lies = max(turned, smoothstep(0.35, 0.75, abs(dot(facing, up)))) * saturate((0.5 - abs(at.y)) * 5.0) * (1.0 - smoothstep(0.16 + 0.03 * radius, 0.3 + 0.05 * radius, over));
                 float4 mark = AfterfallScorch(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), at.xz * 2.0, radius, _Burn.w, _Time.y, _Burn.x, _Burn.y, _Burn.z);
                 float air = ComputeFogIntensity(ComputeFogFactor(TransformWorldToHClip(seen).z)) * lies;
                 // In daylight embers hardly show.

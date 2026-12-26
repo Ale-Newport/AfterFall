@@ -52,7 +52,7 @@ namespace Afterfall.Presentation
             }
             if (under != Ground.Water)
             {
-                Scorches.Burn(ground, radius * 0.42f, 0.45f, 0.9f, 2.4f);
+                Scorches.Burn(ground, radius * 0.42f, 0.45f, 0.9f, 2.4f, Embers(under));
                 Smoulder(ground, radius * 0.16f, 22f);
             }
             LastBlastMs = (System.Diagnostics.Stopwatch.GetTimestamp() - begun) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
@@ -74,14 +74,19 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>How much is left glowing in burnt ground: on a street, on tiles or on metal there is little that could.</summary>
+        private static float Embers(Ground under) => under >= Ground.Asphalt && under != Ground.Wood ? 0.3f : 1f;
+
         private void Dust(Vector3 ground, float size, Ground under)
         {
             // Under grass there is earth.
             (float r, float g, float b) = TyreRules.DustColour(under == Ground.Grass || under == Ground.Mud ? Ground.Dirt : under);
             // There is soot in it; what is ground off a street or a floor is pale enough to show it.
             float soot = Mathf.Lerp(1f, 0.76f, Mathf.InverseLerp(0.6f, 0.8f, g));
-            var colour = new Color(r * soot, g * soot, b * soot, 0.78f);
-            int count = Mathf.RoundToInt(Dusts[Level] * Mathf.Min(size, 1.3f));
+            // A small blast throws up less of it, but as one ring too and not as single balls.
+            float wide = Mathf.Sqrt(size);
+            var colour = new Color(r * soot, g * soot, b * soot, Mathf.Lerp(0.6f, 0.78f, Mathf.InverseLerp(0.5f, 1f, size)));
+            int count = Mathf.RoundToInt(Dusts[Level] * Mathf.Clamp(size, 0.8f, 1.3f));
             float turn = Random.value * 6.28f;
             for (int i = 0; i < count; i++)
             {
@@ -89,12 +94,12 @@ namespace Afterfall.Presentation
                 var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 Vector3 from = ground + way * (0.5f * size) + Vector3.up * 0.25f;
                 const float drag = 2.6f;
-                float room = Free(from, way, push / drag), grown = Random.Range(1.7f, 2.9f) * size * Mathf.Lerp(0.5f, 1f, room);
+                float room = Free(from, way, push / drag), grown = Random.Range(1.7f, 2.9f) * wide * Mathf.Lerp(0.5f, 1f, room);
                 Puffs.Release(new Puffs.Puff
                 {
                     // Its middle climbs as it swells, or the ground would cut it off in a line.
                     At = from, Push = way * (push * room) + Vector3.up * (0.75f * grown), Drag = drag, Rise = 0.035f * grown, Wind = 0.35f,
-                    Radius = 0.5f * size, Grown = grown, Seconds = Random.Range(3f, 6.5f), Colour = colour, Glow = FireMaterials.Warm * 0.8f, GlowSeconds = 0.35f
+                    Radius = 0.5f * wide, Grown = grown, Seconds = Random.Range(3f, 6.5f), Colour = colour, Glow = FireMaterials.Warm * 0.8f, GlowSeconds = 0.35f
                 });
             }
             // Indoors it shakes the dust out of the ceiling.

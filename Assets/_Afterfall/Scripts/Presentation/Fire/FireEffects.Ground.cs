@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Afterfall.Domain.Audio;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -21,10 +22,11 @@ namespace Afterfall.Presentation
         {
             FlameView f = FlameView.OnGround(transform, at, radius, salt);
             _patches.Add(f);
-            scorch = Scorches.Burn(at, radius * 1.12f, 0.12f, 0.7f, 14f);
+            Ground under = Physics.Raycast(at + Vector3.up * 0.4f, Vector3.down, out RaycastHit hit, 2f, Layers.SolidMask, QueryTriggerInteraction.Ignore) ? Under(hit.point, hit.collider) : Ground.Dirt;
+            scorch = Scorches.Burn(at, radius * 1.12f, 0.12f, 0.7f, 14f, Embers(under));
             if (lit)
             {
-                // It goes up with a whoosh: a blink of light, drops of burning fuel, and a roll of black smoke.
+                // It goes up with a whoosh: a blink of light, drops of burning fuel, and a roll of black smoke after the first flames.
                 Lights.Burst(at + Vector3.up * 0.8f, FireMaterials.Warm, 14f, 6f + radius * 3f, 1f);
                 Sparks.Throw(at + Vector3.up * 0.15f, Vector3.up * 0.5f, 10 + Level * 6, 3.2f + radius, 0.9f, 0.014f);
                 for (int i = 0; i < 9; i++)
@@ -34,7 +36,7 @@ namespace Afterfall.Presentation
                     Puffs.Release(new Puffs.Puff
                     {
                         At = at + way * (radius * Random.Range(0.1f, 0.5f)) + Vector3.up * 0.6f, Push = way * Random.Range(0.5f, 1.6f) + Vector3.up * Random.Range(1f, 3f), Drag = 1.3f, Rise = 0.8f, Wind = 0.8f, Radius = 0.35f,
-                        Grown = Random.Range(1.3f, 2.2f), Seconds = Random.Range(1.6f, 3.2f), Colour = new Color(0.16f, 0.15f, 0.145f, 0.36f), Glow = FireMaterials.Warm * 1.6f, GlowSeconds = 0.8f
+                        Grown = Random.Range(1.3f, 2.2f), Seconds = Random.Range(1.6f, 3.2f), Colour = new Color(0.16f, 0.15f, 0.145f, 0.36f), Glow = FireMaterials.Warm * 1.6f, GlowSeconds = 0.8f, Late = Random.Range(-0.7f, -0.25f)
                     });
                 }
             }

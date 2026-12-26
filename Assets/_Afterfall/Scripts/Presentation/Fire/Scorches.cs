@@ -19,7 +19,7 @@ namespace Afterfall.Presentation
             public Transform At;
             public MeshRenderer Renderer;
             public Collider On;
-            public float Strength, Heat, Cools, Rays, Seed;
+            public float Strength, Heat, Cools, Rays, Seed, Embers;
             public bool Used, Shown;
         }
 
@@ -50,9 +50,9 @@ namespace Afterfall.Presentation
         /// <summary>
         /// Burns the ground under <paramref name="at"/>. <paramref name="rays"/>: how far it is thrown out in rays (0 for fuel, about
         /// a half for a blast); <paramref name="heat"/> is how brightly it glows at first and <paramref name="cools"/> for how many
-        /// seconds. Nothing in the air is burnt.
+        /// seconds, <paramref name="embers"/> the share of that on ground with little in it to glow. Nothing in the air is burnt.
         /// </summary>
-        internal int Burn(Vector3 at, float radius, float rays, float heat, float cools)
+        internal int Burn(Vector3 at, float radius, float rays, float heat, float cools, float embers = 1f)
         {
             if (!Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 1.6f, Layers.SolidMask, QueryTriggerInteraction.Ignore)) return -1;
             int i = Same(hit.point, radius);
@@ -76,6 +76,7 @@ namespace Afterfall.Presentation
             m.Heat = heat;
             m.Cools = Mathf.Max(0.1f, cools);
             m.Rays = rays;
+            m.Embers = embers;
             m.Seed = Mathf.Repeat(hit.point.x * 0.73f + hit.point.z * 1.31f + Conversions.Origin.x, 17f);
             m.Used = m.Shown = true;
             m.Renderer.enabled = true;
@@ -99,7 +100,7 @@ namespace Afterfall.Presentation
 
         private void Write(ref Mark m)
         {
-            _block.SetVector(BurnId, new Vector4(m.Strength, m.Heat, m.Rays, m.Seed));
+            _block.SetVector(BurnId, new Vector4(m.Strength, m.Heat * m.Embers, m.Rays, m.Seed));
             m.Renderer.SetPropertyBlock(_block);
         }
 

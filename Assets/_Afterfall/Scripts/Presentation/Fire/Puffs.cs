@@ -38,7 +38,7 @@ namespace Afterfall.Presentation
 
             public float GlowSeconds;
 
-            /// <summary>Seconds since it ought to have been let go: those of a jet leave one after the other within a frame too.</summary>
+            /// <summary>Seconds since it ought to have been let go: those of a jet leave one after the other within a frame too. Below nought it is still to come.</summary>
             public float Late;
         }
 
@@ -142,7 +142,7 @@ namespace Afterfall.Presentation
             // Fires burn in several places at once, all of them near enough to be seen.
             _mesh.bounds = new Bounds(here, Vector3.one * 400f);
             _next = (_next + 1) % Most;
-            _last = Mathf.Max(_last, Time.time + p.Seconds);
+            _last = Mathf.Max(_last, Time.time - p.Late + p.Seconds);
             Released++;
         }
 
