@@ -61,14 +61,17 @@ namespace Afterfall.Domain.Items
         /// <summary>How low what stands in the way must be for the smoke of a blast to come down again behind it (m).</summary>
         private const float RollsOver = 1.9f;
 
+        /// <summary>How much of a step up it follows from one square to the next (m): up a stair, but no pillar of it stands on a wall it rolls over.</summary>
+        private const float Rises = 0.45f;
+
         private const float Never = 1e6f, Beyond = 200f, Over = 0.25f;
 
         // Lengths are kept in 128ths of a metre, so that what a save brings back is the same to the last digit.
         private const float Grain = 128f, OpenGrain = 1024f;
 
-        // While it spreads. For each square: metres from the middle, floor and ceiling, how far smoke gets into it past the face
-        // of a wall, and the corner it was reached from.
-        private float[] _way, _ground, _roof, _face;
+        // While it spreads. For each square: metres from the middle, floor and ceiling, from where up the smoke stands there, how far
+        // it gets into it past the face of a wall, and the corner it was reached from.
+        private float[] _way, _ground, _roof, _base, _face;
         private int[] _from;
         private bool[] _done;
         private List<(float Far, int At)> _queue;
@@ -161,6 +164,7 @@ namespace Afterfall.Domain.Items
             _way = new float[Side * Side];
             _ground = new float[Side * Side];
             _roof = new float[Side * Side];
+            _base = new float[Side * Side];
             _face = new float[Side * Side];
             _from = new int[Side * Side];
             _done = new bool[Side * Side];
@@ -169,7 +173,7 @@ namespace Afterfall.Domain.Items
             {
                 _way[i] = Never;
                 _face[i] = 1f;
-                _ground[i] = Middle.Y;
+                _ground[i] = _base[i] = Middle.Y;
                 _roof[i] = Middle.Y + Height;
                 _from[i] = -1;
             }
@@ -181,7 +185,7 @@ namespace Afterfall.Domain.Items
                 int x = Side / 2 - 1 + (k & 1), z = Side / 2 - 1 + (k >> 1), i = z * Side + x;
                 Vec3 to = Centre(i, ground + Breast);
                 if (_space.Way(new Vec3(Middle.X, ground + Breast, Middle.Z), to) < 1f) continue;
-                _ground[i] = ground;
+                _ground[i] = _base[i] = ground;
                 _roof[i] = Math.Min(roof, ground + Height);
                 _way[i] = Vec3.DistanceXZ(to, Middle);
                 Push(_queue, _way[i], i);
@@ -220,7 +224,7 @@ namespace Afterfall.Domain.Items
             }
             Version++;
             if (Known < Never) return;
-            _way = _ground = _roof = _face = null;
+            _way = _ground = _roof = _base = _face = null;
             _from = null;
             _done = null;
             _queue = null;
@@ -263,8 +267,8 @@ namespace Afterfall.Domain.Items
             if (far >= _way[next] - 1e-4f) return;
             _space.Column(to, Height, out float floor, out float ceiling);
             // Over an edge it hangs in the air for a while before it sinks.
-            floor = Math.Max(floor, _ground[at] - 0.6f);
-            _ground[next] = floor;
+            _ground[next] = Math.Max(floor, _ground[at] - 0.6f);
+            _base[next] = floor = Math.Min(Math.Max(floor, _base[at] - 0.6f), _base[at] + Rises);
             _roof[next] = Math.Min(ceiling, floor + Height);
             if (_roof[next] < floor + Height - 0.05f) Bounded = true;
             _way[next] = far;
@@ -275,7 +279,7 @@ namespace Afterfall.Domain.Items
         /// <summary>Whether the smoke stands higher than what is in its way between two squares, and how high that is.</summary>
         private bool Climbs(int at, Vec3 here, Vec3 to, float way, float far, out float top)
         {
-            float highest = Math.Min(_ground[at] + (_blast ? RollsOver : Dome(Height, far, Radius) - 0.3f), _roof[at] - 0.35f);
+            float highest = Math.Min(_blast ? _ground[at] + RollsOver : _base[at] + Dome(Height, far, Radius) - 0.3f, _roof[at] - 0.35f);
             top = here.Y;
             if (highest <= here.Y) return false;
             // Looked at from above just behind its face; one that is higher yet shows by barring the way there as well.
@@ -290,7 +294,7 @@ namespace Afterfall.Domain.Items
             float front = Math.Min(Radius, Known - Cell * 1.5f);
             for (int i = 0; i < _far.Length; i++)
             {
-                float far = _way[i], open = 1f, floor = _ground[i], ceiling = _roof[i];
+                float far = _way[i], open = 1f, floor = _base[i], ceiling = _roof[i];
                 if (!_done[i])
                 {
                     // Beyond a wall, or beyond the edge of the cloud: the numbers of the nearest square it does get to, a step farther.
@@ -310,7 +314,7 @@ namespace Afterfall.Domain.Items
                     if (near >= 0)
                     {
                         far = least + Cell * 0.5f;
-                        floor = _ground[near];
+                        floor = _base[near];
                         ceiling = _roof[near];
                         open = _face[i] < 1f ? _face[i] : least < front ? 0f : 1f;
                     }
@@ -336,7 +340,7 @@ namespace Afterfall.Domain.Items
             for (int i = 0; i < over.Length; i++)
             {
                 // From under a roof nothing rises.
-                if (!_done[i] || _roof[i] < _ground[i] + Height - 0.05f) continue;
+                if (!_done[i] || _roof[i] < _base[i] + Height - 0.05f) continue;
                 for (int k = 0; k < 4; k++)
                 {
                     int x = i % Side + (k == 0 ? 1 : k == 1 ? -1 : 0), z = i / Side + (k == 2 ? 1 : k == 3 ? -1 : 0), next = z * Side + x;

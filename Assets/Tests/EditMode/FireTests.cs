@@ -104,6 +104,46 @@ namespace Afterfall.Tests
             Assert.IsFalse(new SmokeField(Vec3.Zero, 6f, 3.3f, new Rooms { Wall = 2f, High = 2.5f }).Holds(new Vec3(3f, 1.2f, 0f), 6f));
         }
 
+        /// <summary>Level ground with a bank of sandbags across it.</summary>
+        private sealed class Bank : ISmokeSpace
+        {
+            private const float From = 1.6f, To = 2.3f;
+            public float High = 1.6f;
+
+            private static bool On(float x) => x > From && x < To;
+
+            public float Way(Vec3 a, Vec3 b)
+            {
+                if (a.Y > High || (a.X < From && b.X < From) || (a.X > To && b.X > To)) return 1f;
+                return On(a.X) ? 0f : Math.Abs(b.X - a.X) < 1e-4f ? 1f : ((a.X < From ? From : To) - a.X) / (b.X - a.X);
+            }
+
+            public float Top(Vec3 from) => On(from.X) && from.Y >= High ? High : 0f;
+
+            public bool Stands(Vec3 at) => true;
+
+            public void Column(Vec3 at, float up, out float floor, out float ceiling)
+            {
+                floor = Top(at);
+                ceiling = at.Y + up;
+            }
+        }
+
+        [Test]
+        public void Smoke_ThatRollsOverSomething_DoesNotStandOnItAsAPillar()
+        {
+            var open = new SmokeField(Vec3.Zero, 6f, 3.3f, null);
+            foreach (float high in new[] { 1.3f, 1.6f, 2.2f })
+            {
+                var f = new SmokeField(Vec3.Zero, 6f, 3.3f, new Bank { High = high });
+                Assert.IsTrue(f.Holds(new Vec3(3.3f, 1.2f, 0f), 6f), $"it comes down behind {high} m");
+                Assert.Greater(f.Thick(new Vec3(1.95f, high + 0.2f, 0f), 6f), 0f, $"it passes over {high} m");
+                for (float x = 0f; x < 4.5f; x += 0.25f)
+                    for (float y = 1.2f; y < 7f; y += 0.2f)
+                        if (open.Thick(new Vec3(x, y - 1f, 0f), 6f) <= 0f) Assert.AreEqual(0f, f.Thick(new Vec3(x, y, 0f), 6f), $"{high} m high, {x} m off, {y} m up: hardly higher than on level ground");
+            }
+        }
+
         [Test]
         public void ABlast_ShowsAboveAWall_AndNotThroughIt()
         {
