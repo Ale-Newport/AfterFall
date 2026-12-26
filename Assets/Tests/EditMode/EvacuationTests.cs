@@ -3,6 +3,7 @@ using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
+using Afterfall.Domain.Items;
 using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Progress;
 using Afterfall.Domain.Survival;
@@ -279,6 +280,21 @@ namespace Afterfall.Tests.EditMode
             again.World.Zombies.Clear();
             Visit(again, Post(again, "Northbridge"), 0);
             Assert.AreEqual("closed", again.Register(Post(again, "Northbridge")).Code);
+        }
+
+        [Test]
+        public void TheFoodInItsStoresHasLainThereSinceTheLastBus()
+        {
+            GameSession g = Start();
+            EvacuationPost post = Post(g, "Gullhaven");
+            Visit(g, post, post.Place.FallsAt + OutbreakTimeline.FallingHours + 1);
+            Structure rations = g.World.StructureAtKey(post.Key + "rations");
+            Assert.IsNotNull(rations);
+            double closed = g.Outbreak.TimeOf(post.LeavesAt) / g.World.Clock.SecondsPerGameHour;
+            Assert.Less(closed, g.World.Clock.GameHours);
+            List<ItemStack> food = Enumerable.Range(0, rations.Storage.SlotCount).Select(i => rations.Storage.GetSlot(i)).Where(st => st.State != null && st.State.HasCreated).ToList();
+            Assert.IsNotEmpty(food, "Something in there spoils");
+            foreach (ItemStack st in food) Assert.AreEqual(closed, st.State.Created, 1e-6, st.ItemId);
         }
 
         [Test]

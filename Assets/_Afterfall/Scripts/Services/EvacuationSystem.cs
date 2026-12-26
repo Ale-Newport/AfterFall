@@ -159,7 +159,7 @@ namespace Afterfall.Services
                 fixtures.Add(f);
             }
             // It was packed when the post closed.
-            WorldSeeding.SeedFixtures(World, _s.Content, fixtures, new List<VehicleSeed>(), f => _s.Outbreak.TimeOf(post.LeavesAt));
+            WorldSeeding.SeedFixtures(World, _s.Content, fixtures, new List<VehicleSeed>(), f => _s.Outbreak.TimeOf(post.LeavesAt) / World.Clock.SecondsPerGameHour);
         }
 
         private bool Taken(Vec3 at, float room)
