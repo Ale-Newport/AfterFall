@@ -23,6 +23,7 @@ namespace Afterfall.Presentation
         }
 
         private readonly Piece[] _pieces = new Piece[Most];
+        private readonly Mesh _sliver = MeshFactory.Lathe("sliver", new[] { new Vector2(0.14f, -0.5f), new Vector2(0.42f, -0.36f), new Vector2(0.5f, 0.05f), new Vector2(0f, 0.5f) }, 4, false);
         private int _next;
 
         /// <summary>Pieces that fly, and all that can be seen.</summary>
@@ -63,7 +64,8 @@ namespace Afterfall.Presentation
         {
             if (under == Ground.Water) return;
             Material material = Of(under);
-            bool wood = under == Ground.Wood;
+            // Now and then a long thin one: roots in the earth, splinters in a floor. Stone and metal have none.
+            float slivers = under == Ground.Wood ? 0.85f : under == Ground.Grass || under == Ground.Mud || under == Ground.Dirt ? 0.12f : 0f;
             for (int n = 0; n < count; n++)
             {
                 ref Piece p = ref _pieces[_next];
@@ -72,9 +74,8 @@ namespace Afterfall.Presentation
                 p.Speed = new Vector3(Mathf.Cos(a) * Mathf.Cos(steep), Mathf.Sin(steep), Mathf.Sin(a) * Mathf.Cos(steep)) * fast;
                 p.Turn = Random.onUnitSphere * Random.Range(200f, 900f);
                 p.Size = Mathf.Lerp(0.035f, 0.17f, Random.value * Random.value);
-                // Now and then a long thin one: roots in the earth, splinters in a floor.
-                bool splinter = Random.value < (wood ? 0.85f : 0.12f);
-                p.Shape.sharedMesh = splinter ? MeshFactory.Box(Vector3.one) : MeshFactory.Rock(420 + n % 6, 0.34f, 0.75f);
+                bool splinter = Random.value < slivers;
+                p.Shape.sharedMesh = splinter ? _sliver : MeshFactory.Rock(420 + n % 6, 0.34f, 0.75f);
                 p.At.localScale = Of(p.Size, splinter);
                 p.At.SetPositionAndRotation(at + new Vector3(Mathf.Cos(a), 0.5f, Mathf.Sin(a)) * Random.Range(0.1f, 0.35f), Random.rotationUniform);
                 p.Renderer.sharedMaterial = material;
@@ -84,7 +85,7 @@ namespace Afterfall.Presentation
             }
         }
 
-        private static Vector3 Of(float size, bool splinter) => splinter ? new Vector3(size * 0.22f, size * 0.14f, size * 2.6f) : Vector3.one * size;
+        private static Vector3 Of(float size, bool splinter) => splinter ? new Vector3(size * 0.3f, size * 2.4f, size * 0.16f) : Vector3.one * size;
 
         internal void Update(float dt)
         {
