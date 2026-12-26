@@ -16,6 +16,9 @@ namespace Afterfall.Presentation
 
         private const float SmokesTo = 90f;
 
+        /// <summary>The walls of a room throw the light of burning fuel back, which nobody works out: there the same fire is given so much of it.</summary>
+        private const float InARoom = 0.13f;
+
         /// <summary>Seconds the coals go on glowing, and seconds a fire that went out goes on smoking.</summary>
         private const float CoalsLast = 32f, WispLasts = 16f;
 
@@ -68,13 +71,12 @@ namespace Afterfall.Presentation
             get
             {
                 float t = Time.time + _seed * 7f, flicker = 0.8f + 0.28f * Mathf.PerlinNoise(t * 4.6f, _seed) - 0.16f * Mathf.PerlinNoise(_seed, t * 11f);
-                // The walls of a room throw it back, which nobody works out: there the same fire is given less.
-                return _candela * (_spilt > 0f && _roofed ? 0.28f : 1f) * (_strength * flicker + 0.12f * _glow);
+                return _candela * (_spilt > 0f && _roofed ? InARoom : 1f) * (_strength * flicker + 0.12f * _glow);
             }
         }
 
         /// <summary>What its light will be worth once it has caught: a fire that is just blazing up is not passed over for being small.</summary>
-        internal float Promise => _candela * (_spilt > 0f && _roofed ? 0.28f : 1f) * Mathf.Max(Mathf.Max(_strength, Wanted), 0.12f * _glow);
+        internal float Promise => _candela * (_spilt > 0f && _roofed ? InARoom : 1f) * Mathf.Max(Mathf.Max(_strength, Wanted), 0.12f * _glow);
 
         /// <summary>
         /// Flames of a shape under <paramref name="parent"/>. <paramref name="lightAt"/> is where its light comes from, from
@@ -127,15 +129,16 @@ namespace Afterfall.Presentation
             FlameView f = Under(parent, Vector3.zero, mesh);
             f.transform.position = at;
             f._own = mesh;
-            f._lightAt = new Vector3(0f, 1.3f, 0f);
-            f._candela = 5f + radius * 6f;
+            // From the height of its flames, or they would light nothing but the ground at their own foot.
+            f._lightAt = new Vector3(0f, under ? 1.3f : 2f, 0f);
+            f._candela = 11f + radius * 13f;
             f.Reach = 9f + radius * 4f;
             f._spilt = 1f;
             f.Free = true;
             f._wind = 1f;
             f._smokeAt = new Vector3(0f, 1f, 0f);
-            f._smokeColour = new Color(0.16f, 0.155f, 0.15f, 0.52f);
-            f._smokeEvery = 0.12f;
+            f._smokeColour = new Color(0.16f, 0.155f, 0.15f, 0.44f);
+            f._smokeEvery = 0.085f;
             f._smokeSize = 1f + radius * 0.35f;
             f._spread = radius * 0.6f;
             f._seed = salt % 97 * 0.13f;
