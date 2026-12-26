@@ -1,0 +1,276 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using Afterfall.Domain.World;
+using NUnit.Framework;
+
+namespace Afterfall.Tests
+{
+    /// <summary>The city after dark: the light of its lamps in the streets, its glow in the sky, and how the eye takes both.</summary>
+    public class CityNightTests
+    {
+        private static StreetSource Post(float x, float z, float ground = 20f) => new StreetSource { X = x, Z = z, Ground = ground, Strength = 1f, Reach = 38f };
+
+        private static StreetLightMap Map(List<StreetSource> lamps, params Footprint[] houses)
+        {
+            var map = new StreetLightMap();
+            new StreetLight().Build(map, 0f, 0f, lamps, houses.ToList());
+            return map;
+        }
+
+        private static float Night(StreetLightMap m, float x, float z) => m.At(x, z, 1f, 1f, 1f, 1f);
+
+        private static Footprint House(float x, float z, float halfWidth, float halfDepth) =>
+            new Footprint { X = x, Z = z, Cos = 1f, HalfWidth = halfWidth, HalfDepth = halfDepth };
+
+        // ------------------------------------------------------------------ the streets
+
+        [Test]
+        public void ALampsLightFallsOffSoftlyToNothing()
+        {
+            StreetLightMap map = Map(new List<StreetSource> { Post(500f, 500f) });
+            float last = Night(map, 500f, 500f);
+            Assert.That(last, Is.GreaterThan(0.5f));
+            for (float d = 2f; d < 50f; d += 2f)
+            {
+                float here = Night(map, 500f + d, 500f);
+                Assert.That(here, Is.LessThanOrEqualTo(last + 0.012f), $"{d} m");
+                Assert.That(last - here, Is.LessThan(0.17f), $"no edge at {d} m");
+                last = here;
+            }
+            Assert.That(Night(map, 512f, 500f), Is.GreaterThan(0.15f), "it reaches the front across the street");
+            Assert.That(last, Is.Zero);
+        }
+
+        [Test]
+        public void ABuildingKeepsTheLightOutOfTheAlleyBehindIt_ButSomeComesRoundItsCorner()
+        {
+            // A lamp before a row of 40 m; behind the row an alley.
+            Footprint row = House(500f, 520f, 20f, 8f);
+            StreetLightMap map = Map(new List<StreetSource> { Post(500f, 506f) }, row);
+            Assert.That(Night(map, 500f, 509f), Is.GreaterThan(0.4f), "the pavement before the front");
+            Assert.That(Night(map, 500f, 533f), Is.Zero, "right behind the building");
+            Assert.That(Night(map, 500f, 520f), Is.Zero, "in the middle of it");
+            Assert.That(Night(map, 500f, 512.5f), Is.GreaterThan(0.2f), "the front itself, just inside its line");
+            float corner = Night(map, 523f, 513f), round = Night(map, 523f, 519f);
+            Assert.That(corner, Is.GreaterThan(round));
+            Assert.That(round, Is.GreaterThan(0f), "thrown back round the corner");
+        }
+
+        [Test]
+        public void AShopLightsThePavementBeforeItAndGoesOutWithItsHours()
+        {
+            var shop = new StreetSource { X = 500f, Z = 500f, Ground = 5f, Strength = 0.6f, Reach = 18f, TowardsX = 0f, TowardsZ = 1f, Hours = LampHours.Evening };
+            StreetLightMap map = Map(new List<StreetSource> { shop }, House(500f, 492f, 9f, 7f));
+            Assert.That(Night(map, 500f, 504f), Is.GreaterThan(0.25f));
+            Assert.That(Night(map, 507f, 499.5f), Is.LessThan(Night(map, 500f, 506f)), "less to the side than straight out");
+            Assert.That(map.At(500f, 504f, 1f, 0f, 1f, 1f), Is.Zero, "its own hours, nobody else's");
+            Assert.That(NightStreets.Burning(LampHours.Evening, 21f), Is.GreaterThan(0.8f));
+            Assert.That(NightStreets.Burning(LampHours.Evening, 23f), Is.Zero);
+            Assert.That(NightStreets.Burning(LampHours.ShopHours, 21f), Is.Zero);
+            Assert.That(NightStreets.Burning(LampHours.ShopHours, 19f), Is.GreaterThan(0.8f));
+            Assert.That(NightStreets.Burning(LampHours.Night, 3f), Is.GreaterThan(0.8f));
+        }
+
+        [Test]
+        public void TheLightKnowsWhereItComesFromAndHowHighItsStreetLies()
+        {
+            StreetLightMap map = Map(new List<StreetSource> { Post(500f, 500f, 33f) });
+            int At(float x, float z) => ((int)(z / 4f) * StreetLightMap.Coarse + (int)(x / 4f)) * 3;
+            int east = At(515f, 500f);
+            Assert.That(map.From[east], Is.LessThan(-0.85f), "to the east of the lamp the light comes from the west");
+            Assert.That(Math.Abs(map.From[east + 1]), Is.LessThan(0.2f));
+            Assert.That(map.From[east + 2], Is.EqualTo(33f).Within(0.01f));
+            int below = At(501f, 501f);
+            Assert.That(Math.Sqrt(map.From[below] * map.From[below] + map.From[below + 1] * map.From[below + 1]), Is.LessThan(0.5), "right below it from above");
+            Assert.That(map.From.All(v => !float.IsNaN(v)));
+        }
+
+        [Test]
+        public void TheMiddleOfNorthbridgeIsLitAndItsDarkCornersAreNot()
+        {
+            WorldLayout layout = WorldGenerator.Generate(20261107, 3, coast: true, northbridge: true, hillside: true);
+            var lamps = new List<StreetSource>();
+            var houses = new List<Footprint>();
+            for (int cz = 12; cz <= 14; cz++)
+                for (int cx = 1; cx <= 3; cx++)
+                {
+                    ChunkContent c = layout.EnsureChunk(cx, cz);
+                    foreach (var side in c.StreetSides)
+                        if (side.Detail == ChunkContent.Kerb.Lamp) lamps.Add(Post(side.Point.X, side.Point.Z, side.Point.Y));
+                    foreach (var (p, _) in c.TownLamps) lamps.Add(Post(p.X, p.Z, p.Y));
+                    foreach (PropPlacement b in c.Blocks)
+                        if (BuildingPlans.IsCityBlock(b.Kind)) houses.Add(Footprint.Of(b));
+                }
+            var map = new StreetLightMap();
+            var work = new StreetLight();
+            work.Build(map, 1360f - 512f, 6970f - 512f, lamps, houses);
+            var watch = Stopwatch.StartNew();
+            work.Build(map, 1360f - 512f, 6970f - 512f, lamps, houses);
+            TestContext.WriteLine($"{map.Lamps} lamps, {houses.Count} buildings: {watch.Elapsed.TotalMilliseconds:0.0} ms");
+            int open = 0, dark = 0, lit = 0;
+            for (float z = 6750f; z < 7200f; z += 2f)
+                for (float x = 1150f; x < 1600f; x += 2f)
+                {
+                    if (map.Inside(x, z)) continue;
+                    open++;
+                    float light = Night(map, x, z);
+                    if (light < 0.02f) dark++;
+                    if (light > 0.12f) lit++;
+                }
+            TestContext.WriteLine($"open ground {open}, lit {100f * lit / open:0} %, dark {100f * dark / open:0} %");
+            Assert.That(map.Lamps, Is.GreaterThan(60));
+            Assert.That(lit, Is.GreaterThan(open * 0.15f));
+            Assert.That(dark, Is.GreaterThan(open * 0.1f));
+            Assert.That(watch.Elapsed.TotalMilliseconds, Is.LessThan(1500));
+        }
+
+        [Test]
+        public void ALampIsSeenAcrossTheStreetAndNotThroughAHouse()
+        {
+            StreetLightMap map = Map(new List<StreetSource>(), House(500f, 520f, 20f, 8f));
+            Assert.That(map.Open(500f, 480f, 540f, 500f), Is.True);
+            Assert.That(map.Open(500f, 500f, 500f, 545f), Is.False);
+            Assert.That(map.Open(500f, 500f, 500f, 513f), Is.True, "a lamp in the line of its own front");
+        }
+
+        // ------------------------------------------------------------------ the sky
+
+        private static SkyGlow Glow(List<GlowSource> sources, float x, float z, float power = 1f, float cloud = 0f, float rain = 0f, float storm = 0f)
+        {
+            var glow = new SkyGlow();
+            glow.Look(sources, sources.Select(_ => power).ToArray(), x, z, cloud, rain, storm);
+            return glow;
+        }
+
+        private static readonly List<GlowSource> Town = new List<GlowSource> { new GlowSource { X = 10000f, Z = 10000f, Amount = 1f }, new GlowSource { X = 10400f, Z = 10000f, Amount = 1f } };
+
+        [Test]
+        public void FromOutsideTheGlowStandsOverTheTownAndFadesWithTheDistance()
+        {
+            SkyGlow near = Glow(Town, 7500f, 10000f), far = Glow(Town, 4500f, 10000f);
+            int best = Array.IndexOf(near.Low, near.Low.Max());
+            Assert.That(best == 0 || best == SkyGlow.Sides - 1, $"to the east, not side {best}");
+            Assert.That(near.Low[SkyGlow.Sides / 2], Is.LessThan(near.Low[0] * 0.02f), "nothing behind one's back");
+            Assert.That(near.Low.Max(), Is.GreaterThan(near.High.Max() * 3f), "over the land, not overhead");
+            Assert.That(far.Low.Max(), Is.LessThan(near.Low.Max() * 0.5f));
+        }
+
+        [Test]
+        public void WithinTheTownItIsOverhead()
+        {
+            SkyGlow glow = Glow(Town, 10200f, 10000f);
+            Assert.That(glow.High.Min(), Is.GreaterThan(glow.High.Max() * 0.4f), "on all sides");
+            Assert.That(glow.Overhead, Is.GreaterThan(glow.Low.Average() * 3f));
+        }
+
+        [Test]
+        public void CloudsAndRainThrowMoreOfItBack_AndADownpourHidesAFarTown()
+        {
+            Assert.That(Glow(Town, 10200f, 10000f, cloud: 1f).Overhead, Is.GreaterThan(Glow(Town, 10200f, 10000f).Overhead * 2f));
+            Assert.That(SkyGlow.Weather(1f, 1f, 0f), Is.GreaterThan(SkyGlow.Weather(1f, 0f, 0f)));
+            float clear = Glow(Town, 4000f, 10000f).Low.Max(), pouring = Glow(Town, 4000f, 10000f, cloud: 1f, rain: 1f, storm: 1f).Low.Max();
+            Assert.That(pouring / clear, Is.LessThan(SkyGlow.Weather(1f, 1f, 1f) * 0.4f));
+        }
+
+        [Test]
+        public void ItGoesWithThePowerAndIsGoneAfterTheFall()
+        {
+            var power = new[] { 1f, 0f };
+            Assert.That(SkyGlow.Share(Town, power), Is.EqualTo(0.5f).Within(1e-5f));
+            var half = new SkyGlow();
+            half.Look(Town, power, 7500f, 10000f, 0f, 0f, 0f);
+            float whole = Glow(Town, 7500f, 10000f).Low.Max();
+            Assert.That(half.Low.Max(), Is.InRange(whole * 0.35f, whole * 0.75f));
+            SkyGlow gone = Glow(Town, 7500f, 10000f, 0f, 1f, 1f, 1f);
+            Assert.That(gone.Low.Concat(gone.High), Has.All.Zero);
+            Assert.That(SkyGlow.Share(Town, new float[2]), Is.Zero);
+        }
+
+        [Test]
+        public void PutTogetherInStepsItIsTheSame()
+        {
+            SkyGlow whole = Glow(Town, 9000f, 9500f, cloud: 0.5f), steps = new SkyGlow();
+            steps.Begin(9000f, 9500f, 0.5f, 0f, 0f);
+            foreach (GlowSource s in Town) steps.Add(s, 1f);
+            steps.Finish();
+            Assert.That(steps.Low, Is.EqualTo(whole.Low));
+            Assert.That(steps.High, Is.EqualTo(whole.High));
+        }
+
+        [Test]
+        public void TheGlowChangesWithoutAJumpOnTheWayIntoTown()
+        {
+            SkyGlow last = null;
+            for (float x = 5000f; x < 10200f; x += 10f)
+            {
+                SkyGlow here = Glow(Town, x, 10050f);
+                for (int i = 0; last != null && i < SkyGlow.Sides; i++)
+                {
+                    Assert.That(Math.Abs(here.High[i] - last.High[i]), Is.LessThan(0.004f), $"{x}: side {i}");
+                    Assert.That(Math.Abs(here.Low[i] - last.Low[i]), Is.LessThan(0.004f), $"{x}: side {i}");
+                }
+                last = here;
+            }
+        }
+
+        [Test]
+        public void TheCoastsLightIsItsCityFirst()
+        {
+            var layout = WorldGenerator.Generate(20261107, 3, coast: true, northbridge: true, hillside: true);
+            List<GlowSource> sources = ((BasinWorld)layout.Chunks).GlowSources();
+            bool InCity(GlowSource s) => s.X > 440f && s.X < 2220f && s.Z > 6180f && s.Z < 7960f;
+            float city = sources.Where(InCity).Sum(s => s.Amount), all = sources.Sum(s => s.Amount);
+            TestContext.WriteLine($"{sources.Count} places, {all:0.0} in all, the city {city:0.0}");
+            Assert.That(sources.Count, Is.InRange(20, 300));
+            Assert.That(city, Is.GreaterThan(4f));
+            var on = sources.Select(_ => 1f).ToArray();
+            var glow = new SkyGlow();
+            glow.Look(sources, on, 1360f, 6970f, 0f, 0f, 0f);
+            float inside = glow.Overhead;
+            glow.Look(sources, on, 3600f, 6000f, 0f, 0f, 0f);
+            TestContext.WriteLine($"overhead in the middle {inside:0.00}; from the hills low {glow.Low.Max():0.00}, overhead {glow.Overhead:0.00}");
+            Assert.That(inside, Is.InRange(0.15f, 0.7f));
+            Assert.That(glow.Low.Max(), Is.InRange(0.08f, 0.8f));
+            Assert.That(glow.Overhead, Is.LessThan(inside * 0.4f));
+        }
+
+        // ------------------------------------------------------------------ the eye
+
+        [Test]
+        public void TheEyeClosesUnderLampsAndOpensInAnAlley_AndNothingChangesOutsideTheCity()
+        {
+            Assert.That(NightStreets.Eye(0.6f, 1f, 1f), Is.LessThan(-0.25f).And.GreaterThanOrEqualTo(-NightStreets.Closes));
+            Assert.That(NightStreets.Eye(0f, 1f, 1f), Is.GreaterThan(0.2f).And.LessThanOrEqualTo(NightStreets.Opens));
+            foreach (float light in new[] { 0f, 0.1f, 1f })
+            {
+                Assert.That(NightStreets.Eye(light, 0f, 1f), Is.Zero, "in the country");
+                Assert.That(NightStreets.Eye(light, 1f, 0f), Is.Zero, "by day");
+            }
+        }
+
+        [Test]
+        public void TheStepFromALitStreetIntoADarkOneTakesAMoment()
+        {
+            float lit = NightStreets.Eye(0.6f, 1f, 1f), dark = NightStreets.Eye(0f, 1f, 1f), eye = lit;
+            for (int i = 0; i < 60; i++) eye = NightStreets.Settle(eye, dark, 1f / 60f);
+            Assert.That((eye - lit) / (dark - lit), Is.InRange(0.2f, 0.5f), "after a second in the alley");
+            for (int i = 0; i < 480; i++) eye = NightStreets.Settle(eye, dark, 1f / 60f);
+            Assert.That(eye, Is.EqualTo(dark).Within(0.03f), "after nine");
+            for (int i = 0; i < 90; i++) eye = NightStreets.Settle(eye, lit, 1f / 60f);
+            Assert.That((eye - lit) / (dark - lit), Is.LessThan(0.2f), "and back faster");
+        }
+
+        [Test]
+        public void LampsBleedIntoFogAndRain()
+        {
+            Assert.That(NightStreets.Air(0f, 0f, 0f), Is.LessThan(0.15f));
+            Assert.That(NightStreets.Air(0f, 1f, 0f), Is.GreaterThan(0.6f));
+            Assert.That(NightStreets.Air(0.004f, 0f, 0f), Is.GreaterThan(0.6f));
+            Assert.That(NightStreets.Air(1f, 1f, 1f), Is.EqualTo(1f));
+            Assert.That(NightStreets.Colour(0.3f, 1f), Is.EqualTo(1f));
+            Assert.That(NightStreets.Colour(0f, 1f), Is.Zero);
+        }
+    }
+}
