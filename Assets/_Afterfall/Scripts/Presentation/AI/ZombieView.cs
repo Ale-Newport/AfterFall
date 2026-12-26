@@ -1,6 +1,7 @@
 using System;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
+using Afterfall.Domain.Construction;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -97,13 +98,31 @@ namespace Afterfall.Presentation
             agent.speed = 1f;
             agent.angularSpeed = 300f;
             agent.acceleration = 10f;
-            agent.stoppingDistance = 1.1f;
+            agent.stoppingDistance = StopsBefore;
             agent.autoBraking = true;
             agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
             view.Agent = agent;
             agent.enabled = false;
             view.Wake(z);
             return view;
+        }
+
+        /// <summary>How far before its goal a body stops (m).</summary>
+        private const float StopsBefore = 1.1f;
+
+        /// <summary>
+        /// Lets it stop that far before the goal and not before the end of its way: somebody on a table is reached from the edge
+        /// of it. A way that ends at a wall is left as it is.
+        /// </summary>
+        public void StopBeforeGoal()
+        {
+            float stop = StopsBefore;
+            if (!Agent.pathPending && Agent.pathStatus == NavMeshPathStatus.PathComplete && !float.IsNaN(LastDestination.x))
+            {
+                Vector3 end = Agent.pathEndPosition - LastDestination;
+                stop = Mathf.Max(0f, StopsBefore - new Vector2(end.x, end.z).magnitude);
+            }
+            if (Mathf.Abs(Agent.stoppingDistance - stop) > 0.02f) Agent.stoppingDistance = stop;
         }
 
         public bool OnNavMesh => Agent != null && Agent.enabled && Agent.isOnNavMesh;
@@ -201,16 +220,16 @@ namespace Afterfall.Presentation
             // The end of a partial path (a wall or barricade in the way) is not the goal: keep pursuing,
             // so the stall turns into a breach instead of the infected giving up and searching.
             Vector3 end = a.pathEndPosition - v.LastDestination;
-            bool known = !float.IsNaN(v.LastDestination.x), off = known && new Vector2(end.x, end.z).magnitude > 1.0f;
+            // The floor below the goal is not the goal either.
+            bool known = !float.IsNaN(v.LastDestination.x), off = known && (new Vector2(end.x, end.z).magnitude > 1.0f || Mathf.Abs(end.y) > DoorRules.FloorReach);
             bool shortOfGoal = a.pathStatus == NavMeshPathStatus.PathPartial && off;
             var s = new ZombieNavStatus
             {
                 // Still on the way to an older goal while the new one waits for its path.
                 ReachedDestination = arrived && !shortOfGoal && !v.WantsPath,
                 PathFailed = v.PathFailed,
-                // A goal that is on no NavMesh itself has a whole way to the nearest place that is: that is short of it too.
                 Way = !known || a.pathPending || v.WantsPath ? WayToGoal.Pending : a.pathStatus == NavMeshPathStatus.PathInvalid ? WayToGoal.Unknown
-                    : off || a.pathStatus == NavMeshPathStatus.PathPartial ? WayToGoal.Short : WayToGoal.Whole
+                    : a.pathStatus == NavMeshPathStatus.PathPartial || (off && !SleepRoutes.Beside(v.LastDestination, a.pathEndPosition)) ? WayToGoal.Short : WayToGoal.Whole
             };
             v.PathFailed = false;
             return s;
@@ -219,7 +238,11 @@ namespace Afterfall.Presentation
         public WayToGoal WayTo(ZombieState zombie, Vec3 place)
         {
             ZombieView v = _gc.Sync.ZombieViewOf(zombie.Id);
-            return v == null || !v.OnNavMesh ? WayToGoal.Unknown : SleepRoutes.Way(v.transform.position, place.ToUnity(), v.Agent.areaMask);
+            if (v == null || !v.OnNavMesh) return WayToGoal.Unknown;
+            WayToGoal way = SleepRoutes.Way(v.transform.position, place.ToUnity(), v.Agent.areaMask);
+            // The way it was given before that opened still ends at the barrier: it asks for a new one.
+            if (way == WayToGoal.Whole && v.Agent.pathStatus != NavMeshPathStatus.PathComplete) v.LastDestination = new Vector3(float.NaN, 0, 0);
+            return way;
         }
 
         public void Apply(ZombieState zombie, ZombieArchetype archetype, ZombieDecision decision, float dt)
@@ -253,6 +276,7 @@ namespace Afterfall.Presentation
                 Vector3 dest = decision.Destination.ToUnity();
                 // Avoid flooding the pathfinder: only re-path when the goal moved meaningfully.
                 if (v.MayPathTo(dest) && !v.PathTo(dest)) v.PathFailed = true;
+                v.StopBeforeGoal();
                 if (!a.pathPending && a.pathStatus == NavMeshPathStatus.PathInvalid) v.PathFailed = true;
                 bool stuck = a.velocity.sqrMagnitude < 0.01f && a.remainingDistance > a.stoppingDistance + 0.5f && !a.pathPending;
                 v.StuckTime = stuck ? v.StuckTime + dt : 0f;

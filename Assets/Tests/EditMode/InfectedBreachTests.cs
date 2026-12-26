@@ -119,6 +119,8 @@ namespace Afterfall.Tests
             {
                 ZombieNavStatus s = _straight.GetNavStatus(zombie);
                 s.Way = Way;
+                // As the bodies in the game say it: the end of a way that stops short is not the goal.
+                if (Way == WayToGoal.Short) s.ReachedDestination = false;
                 return s;
             }
         }
@@ -210,6 +212,95 @@ namespace Afterfall.Tests
             Assert.Less(Vec3.DistanceXZ(closet.Position, z.Position), Vec3.DistanceXZ(room.Position, z.Position));
             Turn(s, z);
             Assert.AreEqual(room.Id, z.BreachTarget, "though the closet is nearer");
+        }
+
+        /// <summary>One on its way to a noise that has been getting no nearer for long enough to look for something to break.</summary>
+        private static ZombieState Stalled(GameSession s, Vec3 at, Vec3 noise, ulong seed)
+        {
+            ZombieState z = s.Zombies.Spawn(at, "wanderer", new DeterministicRandom(seed));
+            z.Mode = ZombieMode.Investigate;
+            z.MoveTarget = noise;
+            z.StallTime = ZombieSystem.StallSeconds + 0.1f;
+            return z;
+        }
+
+        [Test]
+        public void WhenOneDoorIsFull_TheNextOneTriesTheOther()
+        {
+            GameSession s = Quiet(5162);
+            s.Zombies.Adapter = new Ways();
+            Vec3 p = s.Player.Position, noise = p + new Vec3(0f, 0f, 64f);
+            Structure front = TestSupport.Build(s.World, "door_entrance", p + new Vec3(0.5f, 0f, 60f));
+            Structure side = TestSupport.Build(s.World, "door_entrance", p + new Vec3(5f, 0f, 60f));
+            front.Health = side.Health = 1e6f;
+            for (int i = 0; i < ZombieSystem.MostBatterers; i++)
+                Stalled(s, p + new Vec3(-0.6f + i * 0.6f, 0f, 59.2f), noise, 10ul + (ulong)i).BreachTarget = front.Id;
+            ZombieState fifth = Stalled(s, p + new Vec3(0.4f, 0f, 58.4f), noise, 20);
+            Turn(s, fifth);
+            Assert.AreEqual(side.Id, fifth.BreachTarget);
+        }
+
+        [Test]
+        public void ANoiseJustBehindTheDoor_IsStillBehindIt()
+        {
+            GameSession s = Quiet(5163);
+            var ways = new Ways { Blocked = place => true, Reached = place => false };
+            s.Zombies.Adapter = ways;
+            Vec3 p = s.Player.Position;
+            Structure door = TestSupport.Build(s.World, "door_entrance", p + new Vec3(0f, 0f, 60f));
+            ZombieState z = Stalled(s, p + new Vec3(0f, 0f, 59.4f), p + new Vec3(0f, 0f, 60.6f), 5);
+            z.StallTime = 0f;
+            for (int i = 0; i < 40 && !z.BreachTarget.IsValid; i++) Turn(s, z);
+            Assert.AreEqual(door.Id, z.BreachTarget, "a step away on the map, but on the other side");
+        }
+
+        [Test]
+        public void TheBlowsAtADoor_DoNotTurnRoundThoseWhoAreAfterAnotherNoise()
+        {
+            GameSession s = Quiet(5164);
+            var ways = new Ways { Reached = place => false };
+            s.Zombies.Adapter = ways;
+            Vec3 p = s.Player.Position, noise = p + new Vec3(0f, 0f, 68f);
+            Structure door = TestSupport.Build(s.World, "door_entrance", p + new Vec3(0f, 0f, 60f));
+            door.Health = 1e6f;
+            ZombieState one = Stalled(s, p + new Vec3(-0.4f, 0f, 59.3f), noise, 5), two = Stalled(s, p + new Vec3(0.4f, 0f, 59.3f), noise, 6);
+            one.BreachTarget = two.BreachTarget = door.Id;
+            two.AttackCooldown = 0.8f;
+            for (int i = 0; i < 30; i++) s.Zombies.Tick(0.1);
+            Assert.Less(door.Health, 1e6f);
+            // Somebody opened another way in: both go on to where the noise was, not to where the blows fell.
+            ways.Reached = place => true;
+            ways.Way = WayToGoal.Whole;
+            for (int i = 0; i < 25; i++) s.Zombies.Tick(0.1);
+            foreach (ZombieState z in new[] { one, two })
+            {
+                Assert.IsFalse(z.BreachTarget.IsValid);
+                Assert.AreEqual(ZombieMode.Investigate, z.Mode);
+                Assert.AreEqual(noise, z.MoveTarget);
+            }
+        }
+
+        [Test]
+        public void ANoiseUpstairs_TakesThemToTheDoorUpThere_AndNotToOneBelowIt()
+        {
+            GameSession s = Quiet(5165);
+            Vec3 p = s.Player.Position, up = new Vec3(0f, 3.2f, 0f);
+            Structure below = TestSupport.Build(s.World, "door_interior", p + new Vec3(1f, 0f, 60f));
+            Structure above = TestSupport.Build(s.World, "door_interior", p + new Vec3(1.5f, 0f, 63f) + up);
+            above.Health = 1e6f;
+            s.Zombies.Adapter = new Ways { Reached = at => at.Z < p.Z + 63f };
+            ZombieState z = Stalled(s, p + new Vec3(0f, 0f, 59.3f), p + new Vec3(0f, 0f, 65f) + up, 5);
+            Turn(s, z);
+            Assert.AreEqual(above.Id, z.BreachTarget);
+            // Right under it there is nothing to strike.
+            z.Position = p + new Vec3(1.5f, 0f, 62.6f);
+            for (int i = 0; i < 20; i++) s.Zombies.Tick(0.1);
+            Assert.AreEqual(1e6f, above.Health);
+            z.Position = p + new Vec3(1.5f, 0f, 62.4f) + up;
+            z.AttackCooldown = 0f;
+            for (int i = 0; i < 20; i++) s.Zombies.Tick(0.1);
+            Assert.Less(above.Health, 1e6f, "once up the stairs it batters it");
+            Assert.AreEqual(TestSupport.Content.Building(below.DefId).MaxHealth, below.Health);
         }
 
         [Test]

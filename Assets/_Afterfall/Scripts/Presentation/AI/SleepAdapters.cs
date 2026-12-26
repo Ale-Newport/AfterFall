@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
+using Afterfall.Domain.Construction;
 using Afterfall.Domain.Animals;
 using Afterfall.Domain.Colony;
 using UnityEngine;
@@ -50,7 +51,9 @@ namespace Afterfall.Presentation
         public static WayToGoal Way(Vector3 from, Vector3 to, int areas)
         {
             if (!NavMesh.SamplePosition(from, out NavMeshHit a, 1.5f, areas)) return WayToGoal.Unknown;
-            if (!NavMesh.SamplePosition(to, out NavMeshHit b, 0.7f, areas)) return WayToGoal.Short;
+            // A machine or a car stands in a hole of the NavMesh: the ground beside it does, as long as no wall is between.
+            if (!NavMesh.SamplePosition(to, out NavMeshHit b, 0.7f, areas) &&
+                !(NavMesh.SamplePosition(to, out b, 2.5f, areas) && Beside(to, b.position))) return WayToGoal.Short;
             if (_probe == null) _probe = new NavMeshPath();
             return NavMesh.CalculatePath(a.position, b.position, areas, _probe) && _probe.status == NavMeshPathStatus.PathComplete ? WayToGoal.Whole : WayToGoal.Short;
         }
@@ -62,6 +65,10 @@ namespace Afterfall.Presentation
         /// <summary>Simulated seconds someone has stood at the end of a route that does not reach this goal; 0 for one not tried yet.</summary>
         public float Stood(EntityId id, Vec3 goal) => _routes.TryGetValue(id, out Route r) && r.Partial && Vec3.Distance(goal, r.Goal) <= SameGoal ? r.Stood : 0f;
 
+        /// <summary>Whether nothing solid is between a place and the ground near it; what stands on the place itself does not count.</summary>
+        public static bool Beside(Vector3 place, Vector3 ground) => Mathf.Abs(place.y - ground.y) < DoorRules.FloorReach &&
+            !Physics.Linecast(place + Vector3.up, ground + Vector3.up, Layers.SolidMask, QueryTriggerInteraction.Ignore);
+
         /// <summary>Whether the route someone is on ends before its goal, however near that is: just behind a door, for one.</summary>
         public bool StopsShort(EntityId id) => _routes.TryGetValue(id, out Route r) && r.OnMesh && r.Partial;
 
@@ -70,7 +77,7 @@ namespace Afterfall.Presentation
             if (!_routes.TryGetValue(id, out Route r)) return Walk.Arrived;
             if (!r.OnMesh) return Walk.NoMesh;
             if (r.Next < r.Corners.Count) return Walk.Underway;
-            return r.Partial && Vec3.DistanceXZ(at, r.Goal) > arrive ? Walk.Blocked : Walk.Arrived;
+            return r.Partial && (Vec3.DistanceXZ(at, r.Goal) > arrive || Mathf.Abs(at.Y - r.Goal.Y) > DoorRules.FloorReach) ? Walk.Blocked : Walk.Arrived;
         }
 
         /// <summary>One step of <paramref name="speed"/> × <paramref name="dt"/> along the way to the goal.</summary>
@@ -154,7 +161,7 @@ namespace Afterfall.Presentation
             // A route that stops short is not the goal: the stall turns into a breach, as with a body.
             return w == SleepRoutes.Walk.NoMesh ? _straight.GetNavStatus(zombie) : new ZombieNavStatus
             {
-                ReachedDestination = w == SleepRoutes.Walk.Arrived,
+                ReachedDestination = w == SleepRoutes.Walk.Arrived && !_routes.StopsShort(zombie.Id),
                 Way = _routes.StopsShort(zombie.Id) ? WayToGoal.Short : WayToGoal.Whole
             };
         }

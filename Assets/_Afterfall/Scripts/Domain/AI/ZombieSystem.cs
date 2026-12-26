@@ -218,7 +218,9 @@ namespace Afterfall.Domain.AI
                     }
                 }
                 // Once it is after someone, noises no longer matter to it.
-                if (!Hunts(z) && Noise.TryHear(z.Position, a.HearingMultiplier * hearingFactor, out NoiseEvent heard))
+                // On its way to a noise it is not turned round by blows at a barrier, its own among them.
+                if (!Hunts(z) && Noise.TryHear(z.Position, a.HearingMultiplier * hearingFactor, out NoiseEvent heard) &&
+                    !(z.Mode == ZombieMode.Investigate && heard.Source == BreachSource))
                 {
                     p.HeardNoise = true;
                     p.NoisePosition = heard.Position;
@@ -242,7 +244,7 @@ namespace Afterfall.Domain.AI
                     if (atSurvivor && !turn) _room--;
                 }
                 Adapter.Apply(z, a, d, fdt);
-                TrackProgress(z, d, fdt);
+                TrackProgress(z, d, nav.Way, fdt);
                 if (d.Attack && z.WindUp <= 0f) LandBlow(z, a, player, alive);
             }
             foreach (EntityId id in _gone) _world.Zombies.Remove(id);
@@ -306,7 +308,7 @@ namespace Afterfall.Domain.AI
                 }
                 d.Attack = true;
                 z.AttackCooldown = a.AttackCooldown;
-                Noise.Emit(target.Position, 14f, now, "breach");
+                Noise.Emit(target.Position, 14f, now, BreachSource);
                 BuildingDefinition def = _content.Building(target.DefId);
                 if (!_breachWarnings.TryGetValue(target.Id, out double last) || now - last > 20.0)
                 {
@@ -327,7 +329,7 @@ namespace Afterfall.Domain.AI
             return true;
         }
 
-        private void TrackProgress(ZombieState z, ZombieDecision d, float dt)
+        private void TrackProgress(ZombieState z, ZombieDecision d, WayToGoal way, float dt)
         {
             bool pursuing = d.Move && (z.Mode == ZombieMode.Chase || z.Mode == ZombieMode.Investigate);
             if (!pursuing)
@@ -342,8 +344,9 @@ namespace Afterfall.Domain.AI
                 z.LastGoalDistance = dist;
                 z.StallTime = 0f;
             }
-            else if (dist > 1.5f)
+            else if (dist > 1.5f || way == WayToGoal.Short)
             {
+                // However near on the map: it may be just behind the door, or on the floor above.
                 z.StallTime += dt;
             }
         }
