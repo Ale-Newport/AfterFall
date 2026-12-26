@@ -634,14 +634,25 @@ namespace Afterfall.Tests.PlayMode
         {
             yield return StartGame(20261107, coast: true);
             var game = Game;
-            var view = Object.FindObjectsByType<VehicleView>(FindObjectsSortMode.None)
-                .First(v => v.Def.Doors > 0 && v.TryGetComponent<LODGroup>(out _));
+            var view = Object.FindObjectsByType<VehicleView>(FindObjectsSortMode.None).First(v => v.Def.Doors > 0);
             var state = game.Session.World.Vehicles[view.Id];
-            var lod = view.GetComponent<LODGroup>();
-            var levels = lod.GetLODs();
-            Assert.Greater(levels[0].renderers.Length, 4);
-            Assert.AreEqual(1, levels[1].renderers.Length);
-            var door = view.transform.Find("Model/Door0");
+            var lod = view.GetComponentInChildren<LODGroup>();
+            // Shut, each level draws the whole car by itself, the next one with fewer faces.
+            Renderer[] Shown(int level) => lod.GetLODs()[level].renderers.Where(r => r.enabled && r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly).ToArray();
+            Assert.AreEqual(VehicleKit.Levels, lod.lodCount);
+            uint faces = uint.MaxValue;
+            for (int i = 0; i < lod.lodCount; i++)
+            {
+                uint now = 0;
+                foreach (Renderer r in Shown(i))
+                {
+                    Mesh mesh = r.GetComponent<MeshFilter>().sharedMesh;
+                    for (int part = 0; part < mesh.subMeshCount; part++) now += mesh.GetIndexCount(part) / 3;
+                }
+                Assert.That(now, Is.InRange(200u, faces - 1), $"level {i}");
+                faces = now;
+            }
+            var door = view.transform.Find("Model/Door front left");
             var hit = door.Find("DoorCollider").GetComponent<BoxCollider>();
             state.Locked = false;
             lod.ForceLOD(1);
@@ -649,10 +660,12 @@ namespace Afterfall.Tests.PlayMode
             yield return new WaitForSeconds(.8f);
             Assert.IsTrue(hit.enabled && hit.gameObject.activeInHierarchy);
             Assert.Greater(Quaternion.Angle(Quaternion.identity, door.localRotation), 45f);
+            Assert.IsTrue(Shown(1).Any(r => r.transform.IsChildOf(door)), "The door is seen to swing from across the street too");
             lod.ForceLOD(0);
             Assert.IsTrue(Afterfall.Domain.Vehicles.VehicleRules.SetDoor(state, view.Def, 0, false, game.Session.Player.Inventory).Ok);
             yield return new WaitForSeconds(.8f);
             Assert.Less(Quaternion.Angle(Quaternion.identity, door.localRotation), .1f);
+            Assert.IsFalse(Shown(0).Any(r => r.transform.IsChildOf(door)), "Shut, it is one with the car again");
             Assert.IsTrue(hit.enabled && hit.gameObject.activeInHierarchy);
             lod.ForceLOD(-1);
         }
