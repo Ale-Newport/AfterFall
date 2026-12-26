@@ -44,8 +44,11 @@ namespace Afterfall.Presentation
             float k = Ease((t - 0.3f) / (contact - 0.3f)) * (1f - Ease((t - contact - 0.1f) / 0.3f));
             float reach = Mathf.Clamp(away, 0.3f, 0.74f) - 0.42f;
             p.FootR.z += reach * k;
-            p.FootR.y += Mathf.Clamp(at.y - 0.13f, -0.06f, 0.2f) * k;
+            // The sole on the clothes: the target is a little under them, the pose itself treads on something 0.15 m high.
+            p.FootR.y += Mathf.Clamp(at.y + 0.04f - 0.15f, -0.06f, 0.3f) * k;
             p.Pelvis.z += Mathf.Max(0f, reach) * 0.55f * k;
+            // Off it again upwards, not back through it.
+            p.FootR.y += 0.2f * Mathf.Sin(Mathf.Clamp01((t - contact - 0.08f) / 0.4f) * Mathf.PI);
             return p;
         }
 
@@ -73,6 +76,16 @@ namespace Afterfall.Presentation
                     _ikTargetR = fist.Point;
                     _ikWeightR = k;
                 }
+                return;
+            }
+            if (_act == BodyAction.Shove)
+            {
+                // What is in the fist points out to the side and up, not into the one that is pushed.
+                float aside = Ease(t / 0.24f) * (1f - Ease((t - contact - 0.25f) / 0.35f)) * _actWeight;
+                if (aside <= 0f || _held == null || _carry != Carry.Fist) return;
+                _strokeWeight = aside;
+                _strokeTwo = false;
+                _strokeLine = Quaternion.LookRotation((transform.right + Vector3.up * 0.6f - transform.forward * 0.15f).normalized, Vector3.up);
                 return;
             }
             if (_act != BodyAction.Takedown) return;
