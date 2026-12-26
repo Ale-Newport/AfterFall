@@ -71,9 +71,17 @@ namespace Afterfall.Tests.PlayMode
             VehicleView car = null;
             yield return Until(() => (car = gc.Sync.VehicleViewOf(v.Id)) != null, 10f);
             Assert.IsNotNull(car, "the car stands there");
+            // Beside the driver's door, once the car has come to rest on its wheels.
+            yield return new WaitForSeconds(0.5f);
+            Vector3 door = car.transform.position - car.transform.right * 2.2f;
+            door.y = gc.GroundHeight(door) + 0.05f;
+            gc.Player.Teleport(door);
+            yield return new WaitForSeconds(0.3f);
+            string why = s.Vehicles.EnterProblem(v.Id);
+            Assert.AreEqual("", why, "nothing keeps the survivor out");
             gc.EnterVehicle(car);
             yield return Until(() => gc.Player.Vehicle == car, 10f);
-            Assert.IsTrue(car.Driven, "at the wheel");
+            Assert.IsTrue(car.Driven, $"at the wheel (time runs at {Time.timeScale}, paused {s.Paused}, {Vector3.Distance(gc.Player.transform.position, car.transform.position):0.0} m from the car, now: '{s.Vehicles.EnterProblem(v.Id)}')");
 
             ZombieState infected = s.Zombies.Spawn(Ahead(gc, car.transform.position, way, 7f).ToSim(), "wanderer", s.Rng);
             s.Zombies.Hold(infected.Id, 60f);
