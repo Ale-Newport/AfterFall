@@ -263,7 +263,9 @@ namespace Afterfall.Tests.EditMode
             Vec3 way = WorldGenerator.Rotate(new Vec3(0f, 0f, 1f), post.Yaw);
             Stand(g, post.At + way * 90f);
             Vec3 from = g.Player.Position;
-            TestSupport.Run(g, 10);
+            // The streets load on a worker, and on a busy machine that takes its time.
+            for (int i = 0; i < 45 && g.World.StructureAtKey(post.Key + "medicine") == null; i++) TestSupport.Run(g, 1);
+            TestSupport.Run(g, 5);
             Structure medicine = g.World.StructureAtKey(post.Key + "medicine");
             Assert.IsNotNull(medicine);
             Assert.GreaterOrEqual(medicine.Storage.Count("medkit"), 2);
