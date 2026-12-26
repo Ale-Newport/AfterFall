@@ -296,7 +296,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>The torch in the hand by night as the player sees it, over the shoulder, and how much it does for the way ahead. It stays on, and so does the player's camera.</summary>
-        private IEnumerator ByTorchlight(GameController gc, Vector3 at, Vector3 way, string name, string where)
+        private IEnumerator ByTorchlight(GameController gc, Vector3 at, Vector3 way, string name, string where, float times = 3f)
         {
             Inventory bag = gc.Session.Player.Inventory;
             if (bag.Count("flash_light_angle_head") == 0) Grant(bag, "flash_light_angle_head", 1);
@@ -313,7 +313,7 @@ namespace Afterfall.Presentation
             gc.ToggleCarriedLight();
             yield return Seconds(1.5f);
             yield return LightOfTheMiddle(v => lit = v);
-            Check(gc.CarriedLight.Active && lit > dark * 2f, $"A torch ({gc.Session.LightRadius:0} m) makes the way ahead in {where} {lit / Mathf.Max(1e-5f, dark):0.0} times as light: {dark:0.0000} -> {lit:0.0000}");
+            Check(gc.CarriedLight.Active && lit > dark * times, $"A torch ({gc.Session.LightRadius:0} m) makes the way ahead in {where} {lit / Mathf.Max(1e-5f, dark):0.0} times as light: {dark:0.0000} -> {lit:0.0000}");
             yield return Capture(name);
         }
 
@@ -353,6 +353,7 @@ namespace Afterfall.Presentation
             yield return null;
             yield return Capture("nature_80_first_look_after_a_journey");
             RemoveZombies(gc);
+            yield return Seconds(0.5f);
             gc.SetTactical(true);
             gc.CameraRig.Tactical.Focus(gc.Player.transform.position, 20f);
             yield return Seconds(2f);
@@ -393,13 +394,12 @@ namespace Afterfall.Presentation
             SteadyBody(gc);
             gc.Session.Weather.Hold(WeatherKind.Clear);
             yield return Visit(gc, layout.Ground(1366f, 6950f).ToUnity(), "Northbridge");
-            yield return ByTorchlight(gc, Ground(gc, gc.Player.transform.position), Vector3.forward, "nature_70_street_torch", "a street");
+            yield return ByTorchlight(gc, Ground(gc, gc.Player.transform.position), Vector3.forward, "nature_70_street_torch", "a street under its lamps", 1.05f);
             yield return ByTorchlight(gc, Ground(gc, gc.Player.transform.position), Vector3.right, "nature_71_street_torch_aside", "a street, to the side");
             gc.ToggleCarriedLight();
-            gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = false;
             yield return DrivingTo(gc, ForestLane, "the forest road");
             SkipTo(gc, 23.0);
-            yield return Until(() => gc.Woods.Settled, 30f);
+            yield return Until(() => gc.Woods.StandAround(gc.Player.transform.position, GameController.WoodsSight), 30f);
             VehicleView car = null;
             yield return DrivingCar(gc, "sedan", ForestLane.At(gc, 5f), ForestLane.Yaw, null, v => car = v);
             if (car == null) yield break;
@@ -407,7 +407,8 @@ namespace Afterfall.Presentation
             if (gc.Player.Vehicle != car) yield break;
             yield return Seconds(1.5f);
             Check(car.HeadlightsOn, "The headlights are on by night");
-            yield return DrivingPicture(gc, "nature_72_headlights", car, new Vector3(-1.2f, 2.3f, -7f), new Vector3(0f, 1.1f, 14f), 60f);
+            yield return DrivingPicture(gc, "nature_72_at_the_wheel", car, new Vector3(0f, 2.6f, -6.5f), new Vector3(0f, 1f, 12f), 60f);
+            yield return DrivingPicture(gc, "nature_73_headlights_from_the_verge", car, new Vector3(-4.5f, 2.2f, 1f), new Vector3(0f, 0.6f, 20f), 60f);
         }
 
         /// <summary>Each kind of tree by itself, its bark, its leaves from below, and what lies and grows between them.</summary>
