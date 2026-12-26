@@ -311,6 +311,9 @@ namespace Afterfall.Tests.EditMode
             WorldState loaded = Reload(g.World);
             var resumed = new GameSession(TestSupport.Content, loaded);
             resumed.Streaming.Warm(loaded.Player.Position);
+            // 85 m from the station nothing comes out of the air; it is there when the survivor comes back.
+            Assert.IsFalse(loaded.Vehicles.Values.Any(v => cruisers.Any(c => c.SeedKey == v.SeedKey)));
+            GoTo(resumed, station + new Vec3(300f, 0f, 0f));
             foreach (VehicleState v in old)
             {
                 VehicleState now = loaded.Vehicles[v.Id];
@@ -332,6 +335,50 @@ namespace Afterfall.Tests.EditMode
             new GameSession(TestSupport.Content, twice).Streaming.Warm(twice.Player.Position);
             Assert.AreEqual(Vehicles(loaded), Vehicles(twice));
             Assert.AreEqual(Count(came.Storage), Count(twice.Vehicles[came.Id].Storage));
+        }
+
+        private static void GoTo(GameSession g, Vec3 at)
+        {
+            g.Player.Position = g.World.Layout.Ground(at.X, at.Z);
+            g.Streaming.Warm(g.Player.Position);
+        }
+
+        [Test]
+        public void AVehicleThatWasHeldBack_ComesOnceTheSurvivorIsAway_LoadedOrNot()
+        {
+            var station = new Vec3(1309f, 0f, 6771f);
+            GameSession g = CoastGame(station + new Vec3(300f, 0f, 0f));
+            VehicleState[] own = g.World.Vehicles.Values.Where(v => v.SeedKey.StartsWith(BasinWorld.ServicePrefix)).ToArray();
+            VehicleState cruiser = own.Where(v => v.DefId == "police").OrderBy(v => v.SeedKey, StringComparer.Ordinal).First();
+            foreach (VehicleState v in own) g.World.Vehicles.Remove(v.Id);
+            // An older save, made in front of the police station, with somebody's car where the cruiser belongs.
+            g.Player.Position = g.World.Layout.Ground(cruiser.Position.X + 4f, cruiser.Position.Z);
+            VehicleState guest = VehicleService.Create(g.World, g.Content, g.Content.Vehicle("sedan"), cruiser.Position, cruiser.Yaw);
+            g.World.AddVehicle(guest);
+            var played = new GameSession(TestSupport.Content, Reload(g.World));
+            bool There(GameSession s) => s.World.Vehicles.Values.Any(v => v.SeedKey == cruiser.SeedKey);
+            string Known(GameSession s) => string.Join("\n", s.World.Vehicles.Values.Select(v => v.SeedKey + " " + v.DefId + " " + v.Position).OrderBy(t => t, StringComparer.Ordinal));
+            played.Streaming.Warm(played.Player.Position);
+            Assert.IsFalse(There(played), "beside the survivor");
+            foreach (Vec3 at in new[] { station + new Vec3(0f, 0f, 100f), station + new Vec3(0f, 0f, 300f) })
+            {
+                GoTo(played, at);
+                Assert.IsFalse(There(played), "in sight, or in the way of the other car");
+            }
+            played.World.Vehicles[guest.Id].Position += new Vec3(30f, 0f, 30f);
+            GoTo(played, station + new Vec3(0f, 0f, 100f));
+            Assert.IsFalse(There(played), "in sight");
+            var loaded = new GameSession(TestSupport.Content, Reload(played.World));
+            loaded.Streaming.Warm(loaded.Player.Position);
+            Assert.AreEqual(Known(played), Known(loaded), "a loaded game has no more than the one played on");
+            foreach (GameSession s in new[] { played, loaded })
+            {
+                GoTo(s, station + new Vec3(0f, 0f, 300f));
+                Assert.IsTrue(There(s), "out of sight, and its place is free");
+                GoTo(s, station);
+                Assert.IsTrue(There(s));
+            }
+            Assert.AreEqual(Known(played), Known(loaded));
         }
 
         /// <summary>The vehicles as they are saved: kind, place, paint, state and everything in them.</summary>
@@ -416,8 +463,8 @@ namespace Afterfall.Tests.EditMode
             Assert.IsNotEmpty(before);
             foreach (VehicleState v in g.World.Vehicles.Values.Where(v => v.SeedKey.StartsWith(BasinWorld.ServicePrefix)).ToArray()) g.World.Vehicles.Remove(v.Id);
             var resumed = new GameSession(TestSupport.Content, Reload(g.World));
-            resumed.Streaming.Warm(resumed.Player.Position);
-            CollectionAssert.AreEqual(before, FoodIn(resumed).Where(f => f.In.SeedKey.StartsWith(BasinWorld.ServicePrefix, StringComparison.Ordinal)).Select(f => f.In.SeedKey + f.Since.ToString("0.0")).OrderBy(t => t, StringComparer.Ordinal).ToArray());
+            foreach (float away in new[] { 280f, -280f }) GoTo(resumed, new Vec3(1309f + away, 0f, 6771f));
+            CollectionAssert.IsSubsetOf(before, FoodIn(resumed).Where(f => f.In.SeedKey.StartsWith(BasinWorld.ServicePrefix, StringComparison.Ordinal)).Select(f => f.In.SeedKey + f.Since.ToString("0.0")).OrderBy(t => t, StringComparer.Ordinal).ToArray());
 
             // Where everybody still lives it was bought today.
             GameSession calm = CoastGame(new Vec3(1309f, 0f, 6771f), OutbreakMode.FirstDays);

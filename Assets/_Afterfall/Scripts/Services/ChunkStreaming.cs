@@ -45,7 +45,8 @@ namespace Afterfall.Services
         public Vec3? ViewFocus { get; set; }
         private Vec3? _lastPosition;
 
-        private readonly HashSet<long> _vehiclesChecked = new HashSet<long>();
+        // The parked vehicles of a seeded chunk that are not in the world yet, looked up once per session.
+        private readonly Dictionary<long, List<VehicleSeed>> _vehiclesMissing = new Dictionary<long, List<VehicleSeed>>();
         private readonly HashSet<long> _survivorsChecked = new HashSet<long>();
         private readonly HashSet<long> _animalsChecked = new HashSet<long>();
 
@@ -106,13 +107,35 @@ namespace Afterfall.Services
                         if (stalls.Count > 0) WorldSeeding.SeedFixtures(World, _session.Content, stalls, new List<VehicleSeed>(), _session.LootDate);
                     }
                     // Likewise parked vehicles (each is made once, by its key).
-                    if (c.Vehicles.Count > 0 && _vehiclesChecked.Add(c.Key)) WorldSeeding.SeedFixtures(World, _session.Content, new List<FixtureSeed>(), c.Vehicles, null, _session.LootDate);
+                    if (c.Vehicles.Count > 0) ParkMissing(c);
                     // And livestock, in saves made before there was any.
                     if (c.Animals.Count > 0 && _animalsChecked.Add(c.Key)) WorldSeeding.SeedAnimals(World, c.Animals);
                 }
                 ActivateNodes(c);
             });
             DropFarNodes(p);
+        }
+
+        /// <summary>
+        /// Makes the vehicles that a chunk seeded earlier does not have: those of a building wait until the survivor is out of
+        /// sight and nothing stands in their place, however long that takes. A loaded game goes by the same rule as one that is
+        /// played on, so both get them at the same moment.
+        /// </summary>
+        private void ParkMissing(ChunkContent c)
+        {
+            if (!_vehiclesMissing.TryGetValue(c.Key, out List<VehicleSeed> missing))
+            {
+                var there = new HashSet<string>(StringComparer.Ordinal);
+                foreach (Domain.Vehicles.VehicleState v in World.Vehicles.Values) there.Add(v.SeedKey ?? "");
+                _vehiclesMissing[c.Key] = missing = c.Vehicles.FindAll(v => !there.Contains(v.Key));
+            }
+            if (missing.Count == 0) return;
+            List<VehicleSeed> now = null;
+            foreach (VehicleSeed v in missing)
+                if (VehicleLoot.SpotIsFree(World, v, StreetTraffic.OutOfSight)) (now ??= new List<VehicleSeed>()).Add(v);
+            if (now == null) return;
+            foreach (VehicleSeed v in now) missing.Remove(v);
+            WorldSeeding.SeedFixtures(World, _session.Content, new List<FixtureSeed>(), now, null, _session.LootDate);
         }
 
         private void ForChunks(Vec3 p, float radius, Action<int, int> each)

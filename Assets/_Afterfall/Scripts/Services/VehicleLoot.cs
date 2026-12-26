@@ -41,13 +41,14 @@ namespace Afterfall.Services
 
         /// <summary>
         /// Whether the vehicle of a building may appear in a world that has been lived in: not on top of something that was built,
-        /// not into another vehicle and not beside the survivor. The others stand where they always did and are not asked.
+        /// not into another vehicle and not nearer to the survivor than <paramref name="clear"/>. The others stand where they always
+        /// did and are not asked.
         /// </summary>
-        public static bool SpotIsFree(WorldState world, VehicleSeed seed)
+        public static bool SpotIsFree(WorldState world, VehicleSeed seed, float clear = FleetRules.ClearOfSurvivor)
         {
             if (!seed.Key.StartsWith(BasinWorld.ServicePrefix, StringComparison.Ordinal)) return true;
             float wide = FleetRules.HalfWidth(seed.DefId), half = FleetRules.HalfLength(seed.DefId);
-            if (world.Player != null && Vec3.DistanceXZ(world.Player.Position, seed.Position) < half + FleetRules.ClearOfSurvivor) return false;
+            if (world.Player != null && Vec3.DistanceXZ(world.Player.Position, seed.Position) < half + clear) return false;
             foreach (VehicleState o in world.Vehicles.Values)
                 if (Vec3.DistanceXZ(o.Position, seed.Position) < 8f &&
                     FleetRules.Touch(seed.Position, seed.Yaw, wide + 0.3f, half + 0.3f, o.Position, o.Yaw, FleetRules.HalfWidth(o.DefId), FleetRules.HalfLength(o.DefId))) return false;
