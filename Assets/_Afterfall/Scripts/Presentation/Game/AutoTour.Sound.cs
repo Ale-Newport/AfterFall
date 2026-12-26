@@ -425,6 +425,7 @@ namespace Afterfall.Presentation
                 return verge > 1.4f;
             });
             yield return SoundPicture(gc, "sound_09_verge_dust", car, new Vector3(5.5f, 2.4f, -10f), new Vector3(0f, 0.6f, -3f));
+            yield return DustCost(gc, car);
             Check(gc.Tyres.Puffs - thrown > 10, $"The verge ({from:0.0} to {to:0.0} m from the middle of the road) at {car.Speed * 3.6f:0} km/h on {car.Voices.Under}: {gc.Tyres.Puffs - thrown} puffs of dust");
 
             // Over the field: ruts, dust, the springs.
@@ -494,6 +495,40 @@ namespace Afterfall.Presentation
             gc.TuneCarRadio();
             yield return Seconds(0.8f);
             Check(radio.Playing != RadioPlayer.Set.Car, $"One more turn of the knob and it is off ({radio.Playing})");
+        }
+
+        /// <summary>The same standing picture with the dust and without it, by turns.</summary>
+        private IEnumerator DustCost(GameController gc, VehicleView car)
+        {
+            Film(gc, true);
+            Vector3 eye = car.transform.TransformPoint(new Vector3(0f, 2.6f, -9f));
+            PlaceCamera(gc, eye, car.transform.TransformPoint(new Vector3(0f, 0.6f, -2f)), 60f);
+            Time.timeScale = 0.01f;
+            var timing = new FrameTiming[1];
+            var with = new List<double>();
+            var without = new List<double>();
+            for (int turn = 0; turn < 8; turn++)
+            {
+                gc.Tyres.Cloud.Hidden = turn % 2 == 1;
+                for (int frame = 0; frame < 45; frame++)
+                {
+                    FrameTimingManager.CaptureFrameTimings();
+                    // The timings come some frames late.
+                    if (frame > 12 && FrameTimingManager.GetLatestTimings(1, timing) == 1 && timing[0].gpuFrameTime > 0) (turn % 2 == 0 ? with : without).Add(timing[0].gpuFrameTime);
+                    yield return null;
+                }
+            }
+            gc.Tyres.Cloud.Hidden = false;
+            Time.timeScale = 1f;
+            Film(gc, false);
+            if (with.Count == 0 || without.Count == 0)
+            {
+                Line("The GPU gives no timings, so the cost of the dust is not known");
+                yield break;
+            }
+            with.Sort();
+            without.Sort();
+            Line($"Behind the car in its own dust the GPU takes {with[with.Count / 2]:0.00} ms a frame, {without[without.Count / 2]:0.00} ms without the dust (medians of {with.Count} and {without.Count} frames)");
         }
 
         private IEnumerator SoundPicture(GameController gc, string name, VehicleView car, Vector3 eye, Vector3 at)

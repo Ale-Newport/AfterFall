@@ -54,7 +54,7 @@ Shader "Afterfall/TyreDust"
                 float3 at = ground + input.drift * ((1.0 - exp(-2.2 * age)) / 2.2) + float3(0.0, radius * 0.55 + age * 0.22, 0.0);
                 at += (UNITY_MATRIX_V[0].xyz * input.look.x + UNITY_MATRIX_V[1].xyz * input.look.y) * radius;
                 output.positionCS = TransformWorldToHClip(at);
-                half3 light = SampleSH(half3(0.0h, 1.0h, 0.0h)) + _MainLightColor.rgb * (0.2h + 0.5h * (half)saturate(_MainLightPosition.y));
+                half3 light = SampleSH(half3(0.0h, 1.0h, 0.0h)) + _MainLightColor.rgb * (0.25h + 0.65h * (half)saturate(_MainLightPosition.y));
                 half thin = (half)(saturate(age / 0.07) * pow(1.0 - gone, 1.4));
                 output.color = half4(input.color.rgb * light, input.color.a * thin);
                 output.look = float3(input.look.xy, frac(input.look.z * 7.31) * 40.0);
@@ -79,7 +79,8 @@ Shader "Afterfall/TyreDust"
                 float2 p = input.look.xy;
                 float cloud = PuffNoise(p * 1.7 + input.look.z) * 0.65 + PuffNoise(p * 4.1 + input.look.z * 1.7) * 0.35;
                 // The billows bite into the edge, so that no puff is a disc.
-                half body = (half)(1.0 - smoothstep(0.15, 1.0, length(p) + (0.5 - cloud) * 0.7));
+                float out01 = length(p);
+                half body = (half)((1.0 - smoothstep(0.15, 1.0, out01 + (0.5 - cloud) * 0.7)) * (1.0 - smoothstep(0.7, 1.0, out01)));
                 half rises = (half)smoothstep(0.0, 0.45, input.air.x);
                 half4 color = input.color;
                 color.a *= body * rises * (half)(0.6 + 0.4 * cloud);
