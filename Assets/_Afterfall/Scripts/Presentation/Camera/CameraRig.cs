@@ -176,11 +176,12 @@ namespace Afterfall.Presentation
         public float ViewDistance { get; private set; } = 650f;
 
         /// <summary>The world (and the followed survivor) jumped by <paramref name="delta"/>: keep the camera where it was relative to them, without damping.</summary>
-        public void OnWorldShifted(Transform target, Vector3 delta)
+        public void OnWorldShifted(Vector3 delta)
         {
             transform.position += delta;
             if (_camera != null && _camera.transform.parent != transform) _camera.transform.position += delta;
-            Unity.Cinemachine.CinemachineCore.OnTargetObjectWarped(target, delta);
+            // The cameras follow the rig's own target, not the survivor: told of any other, they are left behind by as much and fly after.
+            CinemachineCore.OnTargetObjectWarped(_target, delta);
         }
 
         /// <summary>The survivor was put somewhere else: the camera is behind them at once instead of flying over.</summary>

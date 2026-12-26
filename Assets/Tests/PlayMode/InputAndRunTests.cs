@@ -340,6 +340,12 @@ namespace Afterfall.Tests.PlayMode
             yield return gc.TeleportTo(far.ToUnity(), "Far away", true, 90f);
             Assert.Greater(Vec3.DistanceXZ(gc.Session.Player.Position, bed.Position), 1500f);
             Assert.IsTrue(gc.Woods.StandAround(gc.Player.transform.position, GameController.WoodsSight), "The trees stand in the first moment somewhere else");
+            yield return TheViewStaysBehind(gc, "after a journey");
+            // Whoever goes on for two kilometres is moved back to the middle together with the world.
+            int shifts = gc.OriginShifts;
+            gc.ShiftOrigin(new Vector3(1536f, 0f, -1536f));
+            Assert.Greater(gc.OriginShifts, shifts);
+            yield return TheViewStaysBehind(gc, "after the world has moved");
             gc.Session.DamagePlayer(1000f, "a test");
             yield return null;
             Assert.IsTrue(gc.IsDead);
@@ -352,6 +358,15 @@ namespace Afterfall.Tests.PlayMode
             yield return new WaitForSeconds(2f);
             Assert.Less(Vec3.Distance(gc.Session.Player.Position, bed.Position), 5f);
             Assert.IsTrue(Physics.Raycast(gc.Player.transform.position + Vector3.up, Vector3.down, 2.5f, ~0, QueryTriggerInteraction.Ignore), "Something solid is underfoot");
+        }
+
+        private static IEnumerator TheViewStaysBehind(GameController gc, string when)
+        {
+            for (int frame = 0; frame < 5; frame++)
+            {
+                yield return null;
+                Assert.Less(Vector3.Distance(gc.CameraRig.Camera.transform.position, gc.Player.transform.position), 12f, $"The camera is with the survivor {when} (frame {frame})");
+            }
         }
 
         private static Structure BedBeside(GameController gc)

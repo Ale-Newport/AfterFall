@@ -299,7 +299,7 @@ namespace Afterfall.Presentation
             // At the wheel or on a ladder the survivor moves with the world (placed from the vehicle or the ladder).
             if (Player.Climbing) Player.transform.position -= delta;
             else if (Player.Vehicle == null) Player.Teleport(Player.transform.position - delta);
-            CameraRig.OnWorldShifted(Player.transform, -delta);
+            CameraRig.OnWorldShifted(-delta);
             Shader.SetGlobalVector("_AfterfallOrigin", new Vector4(Conversions.Origin.x, 0f, Conversions.Origin.z, 0f));
             Physics.SyncTransforms();
             if (_surface != null)
