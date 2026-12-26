@@ -46,7 +46,7 @@ The people with names, who can be talked to and invited (`ColonySystem.Fear.cs`)
 Buses, trains, ferries and flights stop two hours before the first of their two ends falls. The timetable names the last departure, and afterwards when it left.
 
 ## News and stories
-`Bulletins` composes what the radio reads from the timeline: every two hours, hourly while a district is about to go, a recorded loop once Northbridge is lost, then static. One time in five the authorities give a wrong hour, never one that has passed. A ham radio also picks up other survivors, who are right. A radio that is on, or a television the survivor put up with power, is enough to hear them; the last ten are in the map's side panel.
+`Bulletins` composes what the radio reads from the timeline: every two hours, hourly while a district is about to go, a recorded loop once Northbridge is lost, then static: from then on neither the stages of other places nor anything the army does is announced (`GameSession.HearsNews`). One time in five the authorities give a wrong hour, never one that has passed. A ham radio also picks up other survivors, who are right. A radio that is on, or a television the survivor put up with power, is enough to hear them; the last ten are in the map's side panel.
 
 `StreetStories` decides what a named person says and asks for by the stage of their district. On a calm day someone who needs nothing stays at home; from the evacuation on a bed is all anyone asks for. Two in five of those not taken in leave with the evacuation, and one in four of the rest is still alive after the fall; some of the others turn. This happens out of sight.
 

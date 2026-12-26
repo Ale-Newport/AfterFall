@@ -91,7 +91,7 @@ namespace Afterfall.Services
             if (!State.SweepTold)
             {
                 State.SweepTold = true;
-                if (_s.HearsBroadcast())
+                if (_s.HearsNews())
                 {
                     var b = new Bulletin { Text = $"An army helicopter will search the coast from {_s.Outbreak.When(_s.Outbreak.TimeOf(_sweepHour))}. Stay indoors and keep quiet: the noise draws them into the streets." };
                     World.Outbreak.Radio.Add(new HeardBulletin { At = now, Text = b.Text });

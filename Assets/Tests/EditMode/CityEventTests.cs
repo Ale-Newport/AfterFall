@@ -468,6 +468,34 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void ADeadStationDoesNotAnnounceTheHelicopter()
+        {
+            GameSession g = OutbreakTests.StandAt(OutbreakTests.Start(OutbreakMode.WeeksLater), Northbridge);
+            g.World.Settings.SurvivalDrain = 0;
+            // One whose battery does not run down with the days this test skips.
+            Assert.IsTrue(g.Player.Inventory.TryAdd("radio", 1));
+            Assert.IsTrue(g.ToggleRadio(Enumerable.Range(0, g.Player.Inventory.SlotCount).First(n => g.Player.Inventory.GetSlot(n).ItemId == "radio")).Ok);
+            var news = new List<string>();
+            var warnings = new List<string>();
+            g.Events.Subscribe<BulletinHeard>(b => news.Add(b.Bulletin.Text));
+            g.Events.Subscribe<ThreatWarningIssued>(w => warnings.Add(w.Message));
+            g.World.CityEvents.Window = long.MaxValue;
+            double sweep = CityEventRules.SweepHour(g.World.Seed, true);
+            OutbreakTests.At(g, sweep - 1.9);
+            Assert.IsTrue(g.HearsBroadcast(), "The radio is on");
+            Assert.IsFalse(g.HearsNews(), "and only hisses");
+            Assert.IsTrue(g.World.CityEvents.SweepTold);
+            Assert.IsFalse(news.Concat(g.World.Outbreak.Radio.Select(r => r.Text)).Any(t => t.Contains("helicopter")), string.Join(" / ", news));
+            g.World.CityEvents.Active = null;
+            g.World.CityEvents.Window = long.MaxValue;
+            g.World.Clock.Advance(g.Outbreak.TimeOf(sweep) - g.Now + 1);
+            g.World.CityEvents.Window = (long)Math.Floor(g.Now / (CityEventRules.WindowHours * g.World.Clock.SecondsPerGameHour));
+            TestSupport.Run(g, 2.2f);
+            Assert.AreEqual(CityEventKind.Helicopter, g.World.CityEvents.Active?.Kind);
+            Assert.IsTrue(warnings.Any(w => w.Contains("helicopter")), "Its own noise still warns them");
+        }
+
+        [Test]
         public void ThePlayerIsToldWhyThereIsNoneHere()
         {
             GameSession g = InTown();

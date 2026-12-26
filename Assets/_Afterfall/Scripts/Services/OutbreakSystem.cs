@@ -86,7 +86,7 @@ namespace Afterfall.Services
                     State.Known[place.Id] = stage;
                     Say(OutbreakWords.Seen(stage, place.Name), stage);
                 }
-                else if (stage >= DistrictStage.Evacuation && _s.HearsBroadcast())
+                else if (stage >= DistrictStage.Evacuation && _s.HearsNews())
                 {
                     State.Known[place.Id] = stage;
                     Say(OutbreakWords.Heard(stage, place.Name), stage);
