@@ -57,6 +57,17 @@ namespace Afterfall.Presentation
         /// <summary>The map in use, null while there is none.</summary>
         internal StreetLightMap Map => _shown?.Map;
 
+        /// <summary>As in a game that begins here: no map yet (the tour).</summary>
+        internal void Forget()
+        {
+            if (_work != null || _shown == null) return;
+            _next = _shown;
+            _shown = null;
+            _fade = 0f;
+            _have = 0;
+            Shader.SetGlobalVector(AreaId, Vector4.zero);
+        }
+
         internal bool Settled => _work == null && _shown != null && _have == _wanted;
 
         internal static void Clear()
@@ -87,12 +98,13 @@ namespace Afterfall.Presentation
 
         private void Publish()
         {
-            float night = CityNight.Shown ? CityLights.Night * _fade : 0f, hour = CityLights.Hour;
+            // The foot of a far front is lit by the hour alone, wherever the survivor has been: only the map itself fades in.
+            float night = CityNight.Shown ? CityLights.Night : 0f, hour = CityLights.Hour;
             _burning = new Vector4(NightStreets.Burning(LampHours.Night, hour), NightStreets.Burning(LampHours.Evening, hour), NightStreets.Burning(LampHours.ShopHours, hour), NightStreets.Burning(LampHours.AllNight, hour)) * night;
             float strength = StreetLightMap.Full * (QualitySettings.GetQualityLevel() <= 0 ? Alone : 1f);
             Shader.SetGlobalVector(BurningId, _burning * strength);
             Shader.SetGlobalVector(PostId, Post);
-            if (_shown != null) Shader.SetGlobalVector(AreaId, new Vector4(_shown.Map.CornerX, _shown.Map.CornerZ, 1f / StreetLightMap.Metres, 1f));
+            if (_shown != null) Shader.SetGlobalVector(AreaId, new Vector4(_shown.Map.CornerX, _shown.Map.CornerZ, 1f / StreetLightMap.Metres, _fade));
         }
 
         // Which chunks have lamps now. One that is being drawn again has none for a moment: only what stays away is taken out.
@@ -259,7 +271,7 @@ namespace Afterfall.Presentation
             if (light <= 0f) return 0f;
             // From a window high up the street is below, not around.
             float height = world.y - Street(world);
-            return light * CityLights.Power(world) * (height < 5f ? 1f : Mathf.Exp(-(height - 5f) * (height - 5f) * 0.012f));
+            return light * _fade * CityLights.Power(world) * (height < 5f ? 1f : Mathf.Exp(-(height - 5f) * (height - 5f) * 0.012f));
         }
 
         /// <summary>The height of the street a place belongs to.</summary>
