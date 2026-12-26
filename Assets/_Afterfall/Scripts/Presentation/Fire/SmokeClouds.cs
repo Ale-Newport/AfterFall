@@ -74,6 +74,9 @@ namespace Afterfall.Presentation
 
         internal int InView { get; private set; }
 
+        /// <summary>Left out of the picture (the tour: what would be seen without them).</summary>
+        internal bool Hidden { get; set; }
+
         /// <summary>How far the smoke closes in round the survivor in the picture: 0 not at all, 1 to the distance at which the simulation hides somebody.</summary>
         internal float Within { get; private set; }
 
@@ -243,6 +246,7 @@ namespace Afterfall.Presentation
         internal bool Look(Camera view)
         {
             InView = 0;
+            if (Hidden) return false;
             Vector3 eye = view.transform.position;
             GeometryUtility.CalculateFrustumPlanes(view, _view);
             Color above = RenderSettings.ambientSkyColor.linear, around = RenderSettings.ambientEquatorColor.linear;

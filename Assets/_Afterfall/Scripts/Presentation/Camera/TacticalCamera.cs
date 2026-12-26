@@ -25,8 +25,10 @@ namespace Afterfall.Presentation
             _gc = gc;
         }
 
-        public void Focus(Vector3 point, float yaw)
+        /// <summary>Looks at a place, from <paramref name="distance"/> metres off (0: as far as before).</summary>
+        public void Focus(Vector3 point, float yaw, float distance = 0f)
         {
+            if (distance > 0f) _distance = distance;
             _focus = point;
             _yaw = yaw;
             Apply();

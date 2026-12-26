@@ -51,6 +51,8 @@ namespace Afterfall.Presentation
             yield return BreatheSmoke(gc, smoke, smokeAt, forward);
             StandAndLook(gc, spot, spot + forward * 10f);
             RemoveDevices(s);
+            // Its smoke hangs about for a few seconds more and would hide the blast.
+            yield return Until(() => gc.Fires.Clouds.There == 0, 12f);
 
             // A pipe bomb thrown past an infected that has its back turned lands at its feet, and the blast kills it. The tour
             // cuts the fuse short so the blast finds it near where it stands: whether it would have stayed to look or turned to
