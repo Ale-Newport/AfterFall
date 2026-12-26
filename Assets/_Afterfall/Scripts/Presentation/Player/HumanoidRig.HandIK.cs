@@ -174,21 +174,30 @@ namespace Afterfall.Presentation
             _fkForeL = _foreL.localRotation;
             _fkForeR = _foreR.localRotation;
             bool any = _ikWeightL > 0.001f || _ikWeightR > 0.001f;
+            // Where the hands would be without a hold: one that is only partly on its way is measured against the way, not the end.
+            Vector3 freeL = Vector3.zero, freeR = Vector3.zero;
+            if (_skin != null && any)
+            {
+                _skin.Sync();
+                freeL = _skin.GripL.position;
+                freeR = _skin.Grip.position;
+            }
             PoseHands(_ikTargetL, _ikTargetR);
             if (_skin != null)
             {
                 _skin.Sync();
-                Vector3 aimL = _ikTargetL, aimR = _ikTargetR;
+                Vector3 missL = Vector3.zero, missR = Vector3.zero;
                 // A hand close in with the elbow folded (a ladder's rungs) needs more passes to settle.
                 bool gun = _gun && _gunWeight > 0f && _held != null;
                 bool strikes = _strokeWeight > 0f;
-                int passes = _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes ? 4 : 2;
+                int passes = _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes ? 6 : 2;
                 for (int i = 0; any && i < passes; i++)
                 {
                     if (gun) PlaceSupport();
                     else if (strikes && _strokeTwo) PlaceOtherHand();
-                    aimL += (_ikTargetL - _skin.GripL.position) * _ikWeightL;
-                    aimR += (_ikTargetR - _skin.Grip.position) * _ikWeightR;
+                    // What an arm cannot reach must not add up, or the trunk is bent after it.
+                    missL = Vector3.ClampMagnitude(missL + Vector3.Lerp(freeL, _ikTargetL, _ikWeightL) - _skin.GripL.position, MostMissed);
+                    missR = Vector3.ClampMagnitude(missR + Vector3.Lerp(freeR, _ikTargetR, _ikWeightR) - _skin.Grip.position, MostMissed);
                     _chest.localRotation = _fkChest;
                     _armL.localRotation = _fkArmL;
                     _armR.localRotation = _fkArmR;
@@ -196,7 +205,7 @@ namespace Afterfall.Presentation
                     _foreR.localRotation = _fkForeR;
                     _wristL.localRotation = Quaternion.identity;
                     _wristR.localRotation = Quaternion.identity;
-                    PoseHands(aimL, aimR);
+                    PoseHands(_ikTargetL + missL, _ikTargetR + missR);
                     _skin.Sync();
                 }
                 _skin.Curl(Curl(false), Curl(true));
@@ -218,6 +227,9 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>The most a hand's aim is moved to make up for the model's own arms and the bend of the wrist (metres).</summary>
+        private const float MostMissed = 0.2f;
+
         /// <summary>How far the fingers close: relaxed standing, a loose fist running, round a handle, the wheel or a tool.</summary>
         private float Curl(bool right)
         {
@@ -237,7 +249,7 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Turns a hand: toward its hold's palm and finger directions by <paramref name="hold"/>'s weight, and
-        /// otherwise (holding nothing) to hang with the palm toward the body, fingers along the forearm.
+        /// otherwise to hang with the palm toward the body, fingers along the forearm.
         /// </summary>
         private void OrientHand(bool right, HandHold hold, float weight)
         {
@@ -245,13 +257,9 @@ namespace Afterfall.Presentation
             if (right && (TurnGun(fore, wrist) || TurnWeapon(fore, wrist))) return;
             Quaternion fk = wrist.rotation;
             Quaternion relaxed = fk;
-            bool holdingItem = right && _heldItem.Length > 0;
-            if (!holdingItem)
-            {
-                Vector3 along = fore.TransformDirection(Vector3.down);
-                Vector3 medial = _chest.TransformDirection(right ? Vector3.left : Vector3.right);
-                if (Aim(right, along, medial, out Quaternion r)) relaxed = r;
-            }
+            Vector3 along = fore.TransformDirection(Vector3.down);
+            Vector3 medial = _chest.TransformDirection(right ? Vector3.left : Vector3.right);
+            if (Aim(right, along, medial, out Quaternion r)) relaxed = r;
             Quaternion desired = relaxed;
             if (weight > 0.001f && hold.Oriented && Aim(right, hold.Fingers, hold.Palm, out Quaternion h))
                 desired = Quaternion.Slerp(relaxed, h, weight);

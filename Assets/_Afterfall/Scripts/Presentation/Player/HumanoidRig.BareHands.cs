@@ -59,8 +59,8 @@ namespace Afterfall.Presentation
                 float k = Mathf.Pow(Mathf.Clamp01((t - 0.24f) / (contact - 0.24f)), 1.5f) * (1f - Ease((t - contact - 0.08f) / 0.36f)) * _actWeight;
                 if (k <= 0f) return;
                 Vector3 line = (_actTarget - (Backhand ? _armL : _armR).position).normalized;
-                // The knuckles meet it, half a hand ahead of the grip; the back of the hand is up.
-                var fist = new HandHold(_actTarget - line * 0.07f, Vector3.down, line);
+                // The knuckles meet it, a finger's breadth ahead of the grip and above it; the back of the hand is up.
+                var fist = new HandHold(_actTarget - line * 0.035f - Vector3.up * 0.02f, Vector3.down, line);
                 if (Backhand)
                 {
                     _holdL = fist;
