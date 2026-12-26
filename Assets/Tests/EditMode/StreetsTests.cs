@@ -128,6 +128,25 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void NoStubOfKerbLiesInTheRoadWhereTwoCarriagewaysPart()
+        {
+            int islands = 0;
+            foreach (var (x, z) in new[] { (1, 7), (0, 6), (3, 12), (3, 13), (3, 7) })
+            {
+                var source = new StreetPlan.Source(x, z);
+                foreach (RoadPath r in Coast.Value.Roads) source.Add(r);
+                foreach (List<KerbPoint> run in StreetPlan.Build(source).Kerbs)
+                {
+                    KerbPoint a = run[0], b = run[run.Count - 1];
+                    if (Math.Abs(a.X - b.X) > 0.01f || Math.Abs(a.Z - b.Z) > 0.01f) continue;
+                    islands++;
+                    Assert.Greater(b.Along, StreetPlan.SmallestIsland, $"An island {b.Along:0.0} m round at {a.X:0.0}, {a.Z:0.0}");
+                }
+            }
+            Assert.Greater(islands, 5, "The real islands keep their kerbs");
+        }
+
+        [Test]
         public void ALaneWithoutKerbsHasNoSquareRepairs()
         {
             int kerbed = 0;

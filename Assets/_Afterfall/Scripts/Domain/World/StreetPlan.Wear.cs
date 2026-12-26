@@ -238,6 +238,9 @@ namespace Afterfall.Domain.World
             return edge.Value;
         }
 
+        /// <summary>Metres of kerb round the smallest island that gets any.</summary>
+        public const float SmallestIsland = 8f;
+
         private void AddRun(List<Vec3> points)
         {
             // Drop crowded points and those a straight kerb does not need; the first and last meet the next chunk's.
@@ -268,7 +271,9 @@ namespace Afterfall.Domain.World
                 if (n < 1e-4f) n = 1f;
                 run.Add(new KerbPoint { X = p.X, Z = p.Z, Nx = nx / n, Nz = nz / n, Along = along, Height = KerbHeight(p.X, p.Z) });
             }
-            if (along > 1.5f) Kerbs.Add(run);
+            // Between two carriageways that part, the outline can close round less than a square metre: no island, only a stub in the road.
+            bool ring = points[0].Equals(points[points.Count - 1]);
+            if (along > (ring ? SmallestIsland : 1.5f)) Kerbs.Add(run);
         }
 
         /// <summary>
