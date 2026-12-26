@@ -192,10 +192,14 @@ namespace Afterfall.Services
         {
             if (Route == null) return null;
             Guide(out string turn, out string left);
-            return turn.Length > 0 ? $"{turn} · {left}" : left;
+            if (Arrived) return left;
+            return turn == Straight ? $"{left} across country" : turn.Length > 0 ? $"{turn} · {left} to go" : $"{left} to go";
         }
 
-        /// <summary>The same in its two parts, each empty when there is nothing to say.</summary>
+        /// <summary>What the first part says where no road helps.</summary>
+        public const string Straight = "Across country";
+
+        /// <summary>The same in its two parts, what to do next and how far it is, each empty when there is nothing to say.</summary>
         public void Guide(out string turn, out string left)
         {
             turn = left = "";
@@ -208,7 +212,7 @@ namespace Afterfall.Services
             left = MapGeometry.Distance(Remaining);
             bool turns = Route.NextTurn(Along, out RouteTurn next) && next.Kind != TurnKind.Arrive;
             if (turns) turn = $"{RouteTurn.Describe(next.Kind)} in {MapGeometry.Distance(Math.Max(0f, next.Along - Along))}";
-            left += !turns && Route.Direct && Remaining > ArriveDistance ? " across country" : " to go";
+            else if (Route.Direct && Remaining > ArriveDistance) turn = Straight;
         }
     }
 }
