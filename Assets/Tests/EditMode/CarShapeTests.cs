@@ -80,7 +80,7 @@ namespace Afterfall.Tests.EditMode
                     foreach (CarVertex v in part.Mesh.Vertices)
                     {
                         Assert.IsTrue(!float.IsNaN(v.P.X + v.P.Y + v.P.Z) && Math.Abs(v.N.Length() - 1f) < 0.02f, $"{part.Name}, level {level}: {v.P}, {v.N}");
-                        Assert.IsTrue(v.C.X >= 0f && v.C.X <= 1f && v.C.W >= 0f && v.C.W <= 1f && v.K.X >= 0f && v.K.X <= 15f && v.K.Y >= 0f && v.K.Y <= 15f && Math.Abs(v.K.Z) <= 1f && v.K.W >= 0f && v.K.W <= 1f, part.Name + " is dressed");
+                        Assert.IsTrue(v.C.X >= 0f && v.C.X <= 1f && v.C.W >= 0f && v.C.W <= 1f && v.K.X >= 0f && v.K.X <= (float)CarStuff.Line && v.K.Y >= 0f && v.K.Y <= 15f && Math.Abs(v.K.Z) <= 1f && v.K.W >= 0f && v.K.W <= 1f, part.Name + " is dressed");
                     }
                     List<int> solid = part.Mesh.Solid;
                     for (int t = 0; t < solid.Count; t += 3)
@@ -191,6 +191,55 @@ namespace Afterfall.Tests.EditMode
                         }
                 }
             return on;
+        }
+
+        /// <summary>
+        /// From across the street the gap of a door is finer than a pixel, and drawn as it is it falls apart into dashes. With its ribbon
+        /// opened to a pixel, as the shader does it, every spot along it shows, unless something else stands before it.
+        /// </summary>
+        [Test]
+        public void ShutLines_ShowWithoutABreak_FromAcrossTheStreet([Values("sedan", "hatchback", "wagon", "suv", "pickup", "van", "taxi", "police", "ambulance")] string visual, [Values(0, 1)] int level)
+        {
+            const float pixel = 0.013f; // of a picture 900 high, ten metres away
+            CarMesh mesh = CarForge.Make(visual, level).Whole(true);
+            Vector3 way = -Vector3.UnitX;
+            var lines = new List<(Vector3 A, Vector3 B)>();
+            for (int t = 0; t < mesh.Solid.Count; t += 3)
+            {
+                CarVertex a = mesh.Vertices[mesh.Solid[t]], b = mesh.Vertices[mesh.Solid[t + 2]];
+                if (a.K.X == (float)CarStuff.Line && Vector3.Dot(a.N, way) > 0.5f && a.P.X < 0f && (a.P - b.P).LengthSquared() > 1e-8f) lines.Add((a.P, b.P));
+            }
+            for (int i = 0; i < mesh.Vertices.Count; i++)
+            {
+                CarVertex v = mesh.Vertices[i];
+                if (v.K.X != (float)CarStuff.Line) continue;
+                var across = new Vector3(CarForge.Unpacked(v.C.X), CarForge.Unpacked(v.C.Y), CarForge.Unpacked(v.C.Z));
+                Assert.AreEqual(1f, across.Length(), 0.02f);
+                Assert.Less(Math.Abs(Vector3.Dot(across, v.N)), 0.2f, "it lies in the panel");
+                v.P += across * (0.6f * pixel / MathF.Max(0.3f, (across - way * Vector3.Dot(across, way)).Length())) + way * (0.003f + 0.3f * pixel);
+                mesh.Vertices[i] = v;
+            }
+            int[] on = Picture(mesh, way, pixel, out float[] depth);
+            (Vector3 right, Vector3 up) = Axes(way);
+            int all = 0, shown = 0;
+            var missing = new Dictionary<string, int>();
+            foreach ((Vector3 a, Vector3 b) in lines)
+            {
+                int n = (int)(Vector3.Distance(a, b) / pixel) + 1;
+                for (int i = 0; i <= n; i++)
+                {
+                    Vector3 p = Vector3.Lerp(a, b, i / (float)n);
+                    int x = (int)MathF.Floor(Vector3.Dot(p, right) / pixel + Wide / 2f), y = (int)MathF.Floor(Vector3.Dot(p, up) / pixel + Wide / 2f), k = y * Wide + x;
+                    if (depth[k] > Vector3.Dot(p, way) + 0.009f) continue;
+                    all++;
+                    if (new[] { k, k - 1, k + 1, k - Wide, k + Wide }.Any(c => on[c] != 0 && Stuff(mesh, on[c]) == CarStuff.Line)) shown++;
+                    else Count(missing, $"{p.Y:0.0} {p.Z:0.0}");
+                }
+            }
+            TestContext.WriteLine($"{visual} {level}: {shown} of {all} spots; missing at " + string.Join(", ", missing.OrderByDescending(m => m.Value).Take(8).Select(m => $"{m.Key} ({m.Value})")));
+            // Two faces between two corners: every spot was looked at twice.
+            Assert.Greater(all * pixel * 0.5f, 5f, "metres of shut lines on a side");
+            Assert.Greater(shown / (float)all, 0.985f);
         }
 
         [Test]
@@ -594,7 +643,7 @@ namespace Afterfall.Tests.EditMode
             Assert.Less(worstBack, 0.05f, name + how);
         }
 
-        private static void Count(Dictionary<CarStuff, int> of, CarStuff stuff) => of[stuff] = of.TryGetValue(stuff, out int n) ? n + 1 : 1;
+        private static void Count<T>(Dictionary<T, int> of, T what) => of[what] = of.TryGetValue(what, out int n) ? n + 1 : 1;
 
         private static CarStuff Stuff(CarMesh mesh, int seen) => (CarStuff)(int)mesh.Vertices[Math.Abs(seen) - 1].K.X;
 

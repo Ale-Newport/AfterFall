@@ -85,7 +85,7 @@ namespace Afterfall.Presentation.Art
                     }
                     Put(Tube(path, 0.011f, Near ? 6 : 4), CarPlans.Black);
                     if (Near)
-                        for (int i = 2; i < 8; i += 2) Put(Box(path[i] - V(0f, 0.022f, 0f), V(0.02f, 0.05f, 0.05f), 0.006f), CarPlans.Black);
+                        for (int i = 2; i < 8; i += 2) Put(Rod(path[i] - V(0f, 0.05f, 0f), path[i], 0.013f, 6, false), CarPlans.Black);
                 }
             if (p.Steps)
                 Twice(body, Box(V(-p.SideAt(0.6f, 0f) + 0.02f, p.SillLine.At(0f) - 0.035f, (p.FrontAxle + p.RearAxle) * 0.5f), V(0.13f, 0.035f, p.FrontAxle - p.RearAxle - p.Arch * 2f - 0.1f), 0.012f).Dress(CarPlans.Black));
@@ -94,7 +94,7 @@ namespace Afterfall.Presentation.Art
                 // The spare hangs on the tailgate, under a cover.
                 float r = p.Radius * 0.92f, z = p.Tail + 0.01f;
                 Vector2[] cover = { V(0f, 0.2f), V(r * 0.7f, 0.2f), V(r * 0.9f, 0.185f), V(r, 0.14f), V(r, 0.02f), V(r * 0.8f, 0f) };
-                (_model.Lids.Count > 0 ? _model.Lids[0] : body).Mesh.Add(Lathe(cover, Near ? 28 : _level == 1 ? 16 : 10, 40f).Moved(Set(V(0.22f, 0.98f, z), 0f, 90f)).Dress(CarPlans.Black));
+                (_model.Lids.Count > 0 ? _model.Lids[0] : body).Mesh.Add(Lathe(cover, Near ? 24 : _level == 1 ? 16 : 10, 40f).Moved(Set(V(0.22f, 0.98f, z), 0f, 90f)).Dress(CarPlans.Black));
             }
             switch (p.Visual)
             {

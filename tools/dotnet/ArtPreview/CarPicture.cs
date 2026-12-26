@@ -95,6 +95,7 @@ internal sealed class CarPicture
         _u = Vector3.Cross(_f, _r);
         _scale = _h * 0.5f / MathF.Tan(fov * 0.5f * MathF.PI / 180f);
         Shadows(target);
+        foreach (Item it in _items) Widen(it.World);
         Array.Fill(_depth, 1e9f);
         Array.Fill(_what, -1);
         const int bands = 24;
@@ -150,6 +151,26 @@ internal sealed class CarPicture
                 image[o + 3] = 255;
             }
         return image;
+    }
+
+    /// <summary>Gives the shut lines the width of a pixel, as the shader of the game does.</summary>
+    private void Widen(CarVertex[] world)
+    {
+        for (int i = 0; i < world.Length; i++)
+        {
+            CarVertex v = world[i];
+            if (v.K.X != (float)CarStuff.Line) continue;
+            Vector3 across = new(CarForge.Unpacked(v.C.X), CarForge.Unpacked(v.C.Y), CarForge.Unpacked(v.C.Z)), see = Vector3.Normalize(_eye - v.P);
+            float gap = v.K.W * CarForge.Widest, slant = MathF.Max(0.3f, (across - see * Vector3.Dot(across, see)).Length()), pixel = Vector3.Dot(v.P - _eye, _f) / _scale * Over, wide = 0.6f * pixel / slant;
+            v.K.W = 0f;
+            v.C = new Vector4(v.K.Z != 0f && MathF.Abs(v.K.Z) > 0.5f ? 0.8f : 1f);
+            if (wide > gap)
+            {
+                v.P += across * wide + see * (0.003f + 0.3f * pixel);
+                v.K.W = gap / wide;
+            }
+            world[i] = v;
+        }
     }
 
     private static Vector3 Tone(Vector3 c)
@@ -241,6 +262,11 @@ internal sealed class CarPicture
                 c *= look.Paint;
                 gloss = 1f;
                 mirror = 0.045f;
+                break;
+            case CarStuff.Line:
+                c *= (v.C.X < 0.9f ? Vector3.One : look.Paint) * (1f - v.K.W);
+                gloss = 1f - v.K.W;
+                mirror = 0.045f * gloss;
                 break;
             case CarStuff.Enamel:
                 gloss = 1f;

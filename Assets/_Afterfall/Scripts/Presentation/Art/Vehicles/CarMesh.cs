@@ -34,7 +34,12 @@ namespace Afterfall.Presentation.Art
         /// <summary>Alloy wheels: bright cast metal under lacquer.</summary>
         Alloy = 14,
         /// <summary>A pane one looks through. Only in the second half of a mesh.</summary>
-        Glass = 15
+        Glass = 15,
+        /// <summary>
+        /// A shut line for where its gap is finer than a pixel: a ribbon without width along the gap, which the shader draws one pixel
+        /// wide and so much the fainter. Its colour is the way across it, its figure half the width of the gap (<see cref="CarForge.Widest"/>).
+        /// </summary>
+        Line = 16
     }
 
     /// <summary>The lamp that lights a cover or a bowl. AfterfallCar.shader knows the same numbers.</summary>

@@ -133,6 +133,7 @@ namespace Afterfall.Presentation.Art
         internal static CarSheet OtherSide(CarSheet sheet) => sheet.Mirrored().Each(v =>
         {
             v.K.Y = Opposite((int)v.K.Y);
+            if (v.K.X == (float)CarStuff.Line) v.C.X = Packed(-Unpacked(v.C.X));
             return v;
         });
 

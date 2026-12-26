@@ -30,6 +30,7 @@ float4 _AfterfallCarPaints[64]; // linear colour; w: how much metal is in it
 #define CAR_MIRROR 13
 #define CAR_ALLOY 14
 #define CAR_GLASS 15
+#define CAR_LINE 16
 
 #define CAR_BAR_LEFT 10
 #define CAR_BAR_RIGHT 11
@@ -123,6 +124,22 @@ struct CarAttributes
 
 int CarStuff(half4 kind) { return (int)(kind.x * 255.0h + 0.5h); }
 int CarLight(half4 kind) { return (int)(kind.y * 255.0h + 0.5h); }
+
+// A shut line is a ribbon without width in the mesh: its colour is the way across it, its figure half the width of the gap
+// (in fiftieths of a metre). Where the gap is finer than a pixel the ribbon gets the width of one, and what is returned is
+// how much of it the gap would cover; nearer by, where the gap shows by itself, it stays folded.
+float CarLine(CarAttributes input, inout float3 positionOS, inout float3 positionWS)
+{
+    float3 across = input.color.rgb * 2.0 - 1.0, way = TransformObjectToWorldDir(across, false), see = GetWorldSpaceNormalizeViewDir(positionWS);
+    float gap = input.kind.z * 0.02, depth = max(0.01, -TransformWorldToView(positionWS).z);
+    float pixel = 2.0 * (unity_OrthoParams.w > 0.5 ? 1.0 : depth) / (abs(UNITY_MATRIX_P._m11) * _ScaledScreenParams.y);
+    float wide = 0.6 * pixel / max(0.3, length(way - see * dot(way, see)));
+    if (wide <= gap) return 0.0;
+    positionOS += across * wide;
+    // Before the panels, which are a little rounder than a ribbon.
+    positionWS += way * wide + see * (0.003 + 0.3 * pixel);
+    return gap / wide;
+}
 
 #define CAR_NOWHERE float4(2.0, 2.0, 2.0, 1.0)
 

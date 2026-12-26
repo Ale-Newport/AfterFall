@@ -61,12 +61,14 @@ Shader "Afterfall/Car"
             {
                 Varyings output = (Varyings)0;
                 output.positionWS = TransformObjectToWorld(input.positionOS);
+                output.positionOS = input.positionOS;
+                half figure = input.kind.z;
+                if (CarStuff(input.kind) == CAR_LINE) figure = half(CarLine(input, output.positionOS, output.positionWS));
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS.xyz);
-                output.positionOS = input.positionOS;
                 output.normalOS = half3(input.normalOS.xyz);
                 output.color = input.color;
-                output.more = half4(half(input.normalOS.w), input.kind.z, input.kind.w, half(ComputeFogFactor(output.positionCS.z)));
+                output.more = half4(half(input.normalOS.w), figure, input.kind.w, half(ComputeFogFactor(output.positionCS.z)));
                 output.kind = input.kind.xy;
             #ifdef _ADDITIONAL_LIGHTS_VERTEX
                 output.vertexLight = VertexLighting(output.positionWS, output.normalWS);
@@ -79,7 +81,8 @@ Shader "Afterfall/Car"
             #ifdef LOD_FADE_CROSSFADE
                 LODFadeCrossFade(input.positionCS);
             #endif
-                half side = IS_FRONT_VFACE(facing, 1.0h, -1.0h);
+                int stuff = CarStuff(input.kind.xyxy);
+                half side = stuff == CAR_LINE ? 1.0h : IS_FRONT_VFACE(facing, 1.0h, -1.0h), line_ = 0.0h;
                 CarSpot s;
                 s.at = input.positionOS;
                 s.normal = normalize(input.normalOS) * side;
@@ -88,11 +91,20 @@ Shader "Afterfall/Car"
                 s.roofed = saturate(input.more.x * -50.0h);
                 s.figure = input.more.y;
                 s.bare = input.more.z;
-                s.stuff = CarStuff(input.kind.xyxy);
+                s.stuff = stuff;
                 s.light = CarLight(input.kind.xyxy);
                 s.grain = max(length(ddx(input.positionOS)), length(ddy(input.positionOS)));
                 s.away = length(_WorldSpaceCameraPos - input.positionWS);
                 half3 face = normalize(input.normalWS) * side;
+                if (stuff == CAR_LINE)
+                {
+                    // The paint on both sides of the gap, and over it as much shade as the gap takes up.
+                    line_ = s.figure;
+                    s.figure = 0.0h;
+                    s.stuff = s.rust > 0.5h ? CAR_ENAMEL : CAR_PAINT;
+                    s.colour = s.rust > 0.5h ? half3(0.8h, 0.8h, 0.8h) : half3(1.0h, 1.0h, 1.0h);
+                    s.rust = 0.3h;
+                }
 
                 CarSkin k;
                 if (CarIs(CAR_BURNT)) k = CarRuin(s);
@@ -102,6 +114,10 @@ Shader "Afterfall/Car"
                     CarAge(s, k);
                 }
                 CarRain(s, input.positionWS, face, k);
+                k.albedo *= 1.0h - line_;
+                k.coat *= 1.0h - line_;
+                k.metallic *= 1.0h - line_;
+                k.smoothness *= 1.0h - line_;
 
                 SurfaceData surface = (SurfaceData)0;
                 surface.albedo = k.albedo;
@@ -149,6 +165,7 @@ Shader "Afterfall/Car"
 
             float4 ShadowVertex(CarAttributes input) : SV_POSITION
             {
+                // The ribbons of the shut lines have no width here, and throw no shadow.
                 float3 positionWS = TransformObjectToWorld(input.positionOS);
                 float3 normalWS = TransformObjectToWorldNormal(input.normalOS.xyz);
             #if _CASTING_PUNCTUAL_LIGHT_SHADOW
@@ -187,7 +204,9 @@ Shader "Afterfall/Car"
 
             float4 DepthVertex(CarAttributes input) : SV_POSITION
             {
-                return TransformObjectToHClip(input.positionOS);
+                float3 positionOS = input.positionOS, positionWS = TransformObjectToWorld(positionOS);
+                if (CarStuff(input.kind) == CAR_LINE) CarLine(input, positionOS, positionWS);
+                return TransformWorldToHClip(positionWS);
             }
 
             half DepthFragment(float4 positionCS : SV_POSITION) : SV_Target

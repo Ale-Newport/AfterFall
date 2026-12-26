@@ -9,7 +9,10 @@ namespace Afterfall.Presentation.Art
     public sealed partial class CarForge
     {
         /// <summary>Half the width of a shut line. Further off it is wider: drawn thinner than a pixel it would break into dashes.</summary>
-        private float Gap => Near ? 0.0037f : 0.006f;
+        private const float Gap = 0.0037f;
+
+        /// <summary>The same for what is flush and small, or never opens.</summary>
+        private const float Slit = 0.0025f;
 
         private static readonly Coat Jamb = new Coat(CarStuff.Paint, 0.7f, 0.7f, 0.7f, 0.5f);
         private static readonly Coat Lining = new Coat(CarStuff.Trim, 0.3f, 0.295f, 0.28f);
@@ -298,6 +301,7 @@ namespace Afterfall.Presentation.Art
                 rest.Out.DrawBack(rim, Gap);
                 if (Near) Twice(_model.Body, Edge(rim, DoorDepth, Jamb));
                 else Twice(_model.Body, CarSheet.Band(rim, new[] { V(0f, 0f), V(Gap * 2f, -0.004f) }).Dress(Shut));
+                Thread(rest.Out, rim, Gap * 2f);
             }
         }
 
@@ -340,6 +344,87 @@ namespace Afterfall.Presentation.Art
         /// <summary>The panes of a treatment room let in light and nothing else.</summary>
         private static readonly Coat Frosted = new Coat(CarStuff.Enamel, 0.36f, 0.4f, 0.4f, 0f, CarLight.None, 0.1f);
 
+        /// <summary>Metres that a figure of 1 stands for on a <see cref="CarStuff.Line"/>.</summary>
+        public const float Widest = 0.02f;
+
+        /// <summary>A way between -1 and 1 as a colour whose square root is what the shader gets.</summary>
+        private static float Packed(float x) => (x * 0.5f + 0.5f) * (x * 0.5f + 0.5f);
+
+        internal static float Unpacked(float c) => MathF.Sqrt(c) * 2f - 1f;
+
+        private void Thread(CarSheet sheet, CarRim rim, float wide)
+        {
+            if (!_wreck) Twice(_model.Body, Line(sheet, rim, wide));
+        }
+
+        /// <summary>The thread along a gap that begins at the border of a sheet and is so many metres wide.</summary>
+        private static CarSheet Line(CarSheet sheet, CarRim rim, float wide)
+        {
+            var next = new Dictionary<int, int>();
+            var led = new HashSet<int>();
+            foreach (RimEdge e in rim.Edges)
+            {
+                if (!rim.Frames.ContainsKey(e.A) || !rim.Frames.ContainsKey(e.B)) continue;
+                next[e.A] = e.B;
+                led.Add(e.B);
+            }
+            var line = new CarSheet();
+            void Run(int from)
+            {
+                var run = new List<RimFrame> { rim.Frames[from] };
+                var pale = new List<bool> { Pale(sheet.Vertices[from]) };
+                while (next.TryGetValue(from, out int to))
+                {
+                    next.Remove(from);
+                    run.Add(rim.Frames[to]);
+                    pale.Add(Pale(sheet.Vertices[to]));
+                    from = to;
+                }
+                int last = -1;
+                for (int i = 0; i < run.Count; i = i + 1 < run.Count ? Further(run, i) : run.Count)
+                {
+                    RimFrame f = run[i];
+                    var across = new Vector4(Packed(f.Out.X), Packed(f.Out.Y), Packed(f.Out.Z), 1f);
+                    Vector3 p = f.P + f.Out * (wide * 0.5f * f.Reach) + f.Up * 0.001f;
+                    int at = line.Vertices.Count;
+                    var coat = new Vector4((float)CarStuff.Line, 0f, pale[i] ? 1f : 0f, wide * 0.5f / Widest);
+                    line.Vertices.Add(new CarVertex { P = p, N = f.Up, C = across, K = coat });
+                    // The other bank: the same way turned round.
+                    line.Vertices.Add(new CarVertex { P = p, N = f.Up, C = new Vector4(Packed(-f.Out.X), Packed(-f.Out.Y), Packed(-f.Out.Z), 1f), K = coat });
+                    if (last >= 0)
+                    {
+                        line.Face(last, last + 1, at + 1);
+                        line.Face(last, at + 1, at);
+                    }
+                    last = at;
+                }
+            }
+            foreach (RimEdge e in rim.Edges)
+                if (!led.Contains(e.A) && next.ContainsKey(e.A)) Run(e.A);
+            foreach (RimEdge e in rim.Edges)
+                if (next.ContainsKey(e.A)) Run(e.A);
+            return line;
+        }
+
+        /// <summary>Whether a spot is painted white whatever the vehicle's colour is.</summary>
+        private static bool Pale(CarVertex v) => v.K.X == (float)CarStuff.Enamel && v.C.X + v.C.Y + v.C.Z > 1.2f;
+
+        /// <summary>The next corner a straight run from this one must take: none on the way lies more than a millimetre off.</summary>
+        private static int Further(List<RimFrame> run, int from)
+        {
+            int to = from + 1;
+            for (int next = to + 1; next < run.Count; next++)
+            {
+                Vector3 a = run[from].P, d = run[next].P - a;
+                float length = d.LengthSquared();
+                if (length < 1e-8f || length > 1f || Vector3.Dot(run[from].Out, run[next].Out) < 0.96f) return to;
+                for (int i = from + 1; i < next; i++)
+                    if (Vector3.DistanceSquared(run[i].P, a + d * (Vector3.Dot(run[i].P - a, d) / length)) > 1e-6f) return to;
+                to = next;
+            }
+            return to;
+        }
+
         /// <summary>A shut line as a dark thread, for where nothing opens.</summary>
         private static readonly Coat Shut = new Coat(CarStuff.Under, 0.006f, 0.006f, 0.006f);
 
@@ -381,6 +466,7 @@ namespace Afterfall.Presentation.Art
                 Twice(_model.Body, Edge(rest, (p, n) => frame, Jamb));
             }
             else Twice(_model.Body, CarSheet.Band(rest, new[] { V(0f, 0f), V(Gap * 2f, -0.004f) }).Dress(Shut));
+            Thread(from.Out, rest, Gap * 2f);
             // The side of a tailgate that looks into the bed.
             if (drop) Give(Edge(leaf.Out.Rim(Above, _plan.Bed), (p, n) => new Vector3(0f, _plan.LidBack[0].Y - p.Y, 0f), CarPlans.Paint));
         }
@@ -398,11 +484,12 @@ namespace Afterfall.Presentation.Art
                 CarRim rest = skin.Out.Rim(Beside, region);
                 if (!gap)
                 {
-                    piece.DrawBack(piece.Rim(Beside, region), 0.002f);
-                    skin.Out.DrawBack(rest, 0.002f);
+                    piece.DrawBack(piece.Rim(Beside, region), Slit);
+                    skin.Out.DrawBack(rest, Slit);
                     skin.Out.Append(piece);
                 }
-                Twice(_model.Body, CarSheet.Band(rest, new[] { V(0f, 0f), V(0f, -0.006f), V(gap ? 0.009f : 0.006f, -0.006f) }).Dress(Shut));
+                Twice(_model.Body, CarSheet.Band(rest, new[] { V(0f, 0f), V(0f, -0.006f), V(gap ? 0.009f : Slit * 2f + 0.002f, -0.006f) }).Dress(Shut));
+                Thread(skin.Out, rest, gap ? 0.007f : Slit * 2f);
             }
         }
 
@@ -449,10 +536,11 @@ namespace Afterfall.Presentation.Art
             {
                 CarSheet lid = right.Cut(Beside, _plan.Flap);
                 CarRim rim = lid.Rim(Beside, _plan.Flap), rest = right.Rim(Beside, _plan.Flap);
-                lid.DrawBack(rim, 0.002f);
-                right.DrawBack(rest, 0.002f);
+                lid.DrawBack(rim, Slit);
+                right.DrawBack(rest, Slit);
                 _model.Body.Mesh.Add(lid);
                 _model.Body.Mesh.Add(CarSheet.Band(rest, new[] { V(0f, 0f), V(0.002f, -0.006f), V(0.02f, -0.006f) }).Dress(Shut));
+                if (!_wreck) _model.Body.Mesh.Add(Line(right, rest, Slit * 2f));
             }
             _model.Body.Mesh.Add(right);
             Twice(_model.Body, _upper.Out);
