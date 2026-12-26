@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Content;
+using Afterfall.Domain.Items;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
 using Afterfall.Services;
@@ -26,6 +27,7 @@ namespace Afterfall.Presentation
             _scenes["nature"] = gc => WithoutInterface(gc, NatureScene(gc));
             _scenes["nature_work"] = NatureWork;
             _scenes["nature_drive"] = NatureDrive;
+            _scenes["nature_night"] = gc => WithoutInterface(gc, NatureNight(gc));
             _scenes["nature_crops"] = gc => WithoutInterface(gc, NatureCrops(gc));
         }
 
@@ -208,23 +210,10 @@ namespace Afterfall.Presentation
             yield return MeasureFrames("the wood in the rain", 4f);
             gc.Session.Weather.Hold(WeatherKind.Clear);
             yield return Until(() => gc.Session.WeatherNow.Rain < 0.02f, 60f);
-            gc.Player.Rig.SetVisible(true);
-            Grant(gc.Session.Player.Inventory, "flash_light_angle_head", 1);
-            gc.Player.Teleport(On(noon, 0.05f) + aside * 2.4f);
-            gc.CameraRig.Look(Mathf.Atan2(aside.x, aside.z) * Mathf.Rad2Deg, 8f);
-            yield return Hour(23.0);
-            if (gc.Session.LightRadius <= 0f) gc.ToggleCarriedLight();
-            yield return Seconds(2f);
-            Check(gc.Session.LightRadius > 0f && gc.CarriedLight.Active, $"A torch lights {gc.Session.LightRadius:0} m of the wood");
-            // As the player sees it: over the shoulder, the light ahead.
-            var brain = gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>();
-            brain.enabled = true;
-            gc.Player.FaceAim(6f);
-            yield return Seconds(2.5f);
-            yield return Capture("nature_10_forest_night_torch");
+            yield return ByTorchlight(gc, On(noon, 0.05f) + aside * 2.4f, aside, "nature_10_forest_night_torch", "the wood");
             yield return MeasureFrames("the wood by torchlight", 4f);
-            brain.enabled = false;
-            if (gc.Session.LightRadius > 0f) gc.ToggleCarriedLight();
+            gc.ToggleCarriedLight();
+            gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = false;
             gc.Player.Rig.SetVisible(false);
 
             yield return NaturePortraits(gc, wood);
@@ -283,6 +272,73 @@ namespace Afterfall.Presentation
             });
             Line($"The flight went {now.Z - start.Z:0} m");
             gc.Player.Rig.SetVisible(true);
+        }
+
+        /// <summary>The torch in the hand by night as the player sees it, over the shoulder, and how much it does for the way ahead. It stays on, and so does the player's camera.</summary>
+        private IEnumerator ByTorchlight(GameController gc, Vector3 at, Vector3 way, string name, string where)
+        {
+            Inventory bag = gc.Session.Player.Inventory;
+            if (bag.Count("flash_light_angle_head") == 0) Grant(bag, "flash_light_angle_head", 1);
+            if (gc.Session.LightRadius > 0f) gc.ToggleCarriedLight();
+            gc.Player.Rig.SetVisible(true);
+            gc.Player.Teleport(at);
+            gc.CameraRig.Look(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 8f);
+            SkipTo(gc, 23.0);
+            gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = true;
+            gc.Player.FaceAim(12f);
+            yield return Seconds(2.5f);
+            float dark = 0f, lit = 0f;
+            yield return LightOfTheMiddle(v => dark = v);
+            gc.ToggleCarriedLight();
+            yield return Seconds(1.5f);
+            yield return LightOfTheMiddle(v => lit = v);
+            Check(gc.CarriedLight.Active && lit > dark * 2f, $"A torch ({gc.Session.LightRadius:0} m) makes the way ahead in {where} {lit / Mathf.Max(1e-5f, dark):0.0} times as light: {dark:0.0000} -> {lit:0.0000}");
+            yield return Capture(name);
+        }
+
+        /// <summary>How light the middle of the picture is (linear, 0 to 1).</summary>
+        private static IEnumerator LightOfTheMiddle(System.Action<float> take)
+        {
+            yield return new WaitForEndOfFrame();
+            Texture2D picture = ScreenCapture.CaptureScreenshotAsTexture();
+            int x0 = picture.width * 3 / 10, y0 = picture.height * 3 / 10, w = picture.width * 4 / 10, h = picture.height * 4 / 10;
+            double sum = 0;
+            foreach (Color c in picture.GetPixels(x0, y0, w, h))
+            {
+                Color l = c.linear;
+                sum += 0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b;
+            }
+            Destroy(picture);
+            take((float)(sum / (w * h)));
+        }
+
+        /// <summary>A torch in a street by night, and a car's lamps on the forest road.</summary>
+        private IEnumerator NatureNight(GameController gc)
+        {
+            WorldLayout layout = gc.Session.World.Layout;
+            if (layout.Size < 10000f)
+            {
+                Check(false, "The scene needs the coast");
+                yield break;
+            }
+            SteadyBody(gc);
+            gc.Session.Weather.Hold(WeatherKind.Clear);
+            yield return Visit(gc, layout.Ground(1366f, 6950f).ToUnity(), "Northbridge");
+            yield return ByTorchlight(gc, Ground(gc, gc.Player.transform.position), Vector3.forward, "nature_70_street_torch", "a street");
+            yield return ByTorchlight(gc, Ground(gc, gc.Player.transform.position), Vector3.right, "nature_71_street_torch_aside", "a street, to the side");
+            gc.ToggleCarriedLight();
+            gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = false;
+            yield return DrivingTo(gc, ForestLane, "the forest road");
+            SkipTo(gc, 23.0);
+            yield return Until(() => gc.Woods.Settled, 30f);
+            VehicleView car = null;
+            yield return DrivingCar(gc, "sedan", ForestLane.At(gc, 5f), ForestLane.Yaw, null, v => car = v);
+            if (car == null) yield break;
+            yield return DrivingTakeWheel(gc, car);
+            if (gc.Player.Vehicle != car) yield break;
+            yield return Seconds(1.5f);
+            Check(car.HeadlightsOn, "The headlights are on by night");
+            yield return DrivingPicture(gc, "nature_72_headlights", car, new Vector3(-1.2f, 2.3f, -7f), new Vector3(0f, 1.1f, 14f), 60f);
         }
 
         /// <summary>Each kind of tree by itself, its bark, its leaves from below, and what lies and grows between them.</summary>

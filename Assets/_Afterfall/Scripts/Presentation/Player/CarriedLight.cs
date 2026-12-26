@@ -4,27 +4,43 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// The light the survivor carries: a beam ahead for a battery torch or a weapon light, a warm flickering glow
-    /// for a candle, a torch or a lantern. It follows <c>GameSession.LightRadius</c> (what the infected see by).
+    /// The light the survivor carries: a beam ahead for a battery torch or a weapon light with some stray light round it, a
+    /// glow all round for a lantern, a warm flickering one for a candle or a burning torch. It follows
+    /// <c>GameSession.LightRadius</c> (what the infected see by): so far the light still shows something.
     /// </summary>
     public sealed class CarriedLight : MonoBehaviour
     {
+        // The pipeline's lamps fade with the square of the distance, so a lamp is as strong as what it lights is far away:
+        // this much light arrives at the end of the radius, about what the full moon gives.
+        private const float BeamAtReach = 0.42f, GlowAtReach = 0.1f;
+        // Before a wall or a trunk close by the eye gets used to the glare: from this far on the beam is at its full strength.
+        private const float FullFrom = 7f;
+
         private GameController _gc;
-        private Light _beam, _glow;
+        private Light _beam, _spill, _glow;
+        private float _open = 1f;
 
         /// <summary>True while a light is shown (the tour checks it).</summary>
         public bool Active { get; private set; }
 
-        /// <summary>The range of the light shown, in metres (0 when none).</summary>
+        /// <summary>The radius of the light shown, in metres (0 when none).</summary>
         public float Range { get; private set; }
+
+        /// <summary>Whether what is carried throws its light ahead, and not all round.</summary>
+        public bool Beam => Active && _beam.enabled;
 
         public void Initialize(GameController gc)
         {
             _gc = gc;
-            _beam = Make("Carried beam", LightType.Spot, new Color(1f, 0.96f, 0.86f));
-            _beam.spotAngle = 58f;
-            _beam.innerSpotAngle = 24f;
+            _beam = Make("Carried beam", LightType.Spot, new Color(1f, 0.95f, 0.84f));
+            _beam.spotAngle = 52f;
+            _beam.innerSpotAngle = 14f;
             _beam.shadows = LightShadows.Soft;
+            _beam.shadowStrength = 0.92f;
+            _beam.shadowNearPlane = 0.25f;
+            _spill = Make("Carried stray light", LightType.Spot, new Color(1f, 0.95f, 0.84f));
+            _spill.spotAngle = 118f;
+            _spill.innerSpotAngle = 30f;
             _glow = Make("Carried glow", LightType.Point, new Color(1f, 0.62f, 0.3f));
         }
 
@@ -40,6 +56,9 @@ namespace Afterfall.Presentation
             return l;
         }
 
+        /// <summary>The light of a beam (candela) that still shows something at the end of its radius.</summary>
+        public static float BeamStrength(float radius) => BeamAtReach * radius * radius;
+
         private void LateUpdate()
         {
             if (_gc == null || _gc.Session == null || _gc.Player == null) return;
@@ -51,12 +70,12 @@ namespace Afterfall.Presentation
                 ItemStack st = _gc.Session.Player.Inventory.GetSlot(slot);
                 if (!st.IsEmpty) _gc.Session.Content.Items.TryGet(st.ItemId, out def);
             }
-            bool flame = def?.Light != null && def.Light.Power != "battery";
-            bool beam = def != null && !flame;
+            bool flame = def?.Light != null && def.Light.Power != "battery", lantern = def?.Light != null && def.Id.StartsWith("lantern", System.StringComparison.Ordinal);
+            bool beam = def != null && !flame && !lantern;
             Active = def != null;
             Range = Active ? radius : 0f;
-            _beam.enabled = beam;
-            _glow.enabled = flame;
+            _beam.enabled = _spill.enabled = beam;
+            _glow.enabled = Active && !beam;
             if (!Active) return;
 
             Transform body = _gc.Player.transform;
@@ -64,19 +83,25 @@ namespace Afterfall.Presentation
             Vector3 at = hand != null ? hand.position : body.position + Vector3.up * 1.3f + body.forward * 0.3f;
             if (beam)
             {
-                // The beam points where the survivor looks while aiming or shooting, else ahead and a little down.
-                Vector3 dir = _gc.Player.IsAiming ? _gc.CameraRig.AimRay(false).direction : body.forward - Vector3.up * 0.18f;
-                _beam.transform.position = at + body.forward * 0.15f;
-                _beam.transform.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
-                _beam.range = radius * 1.8f;
-                _beam.intensity = 3.2f;
+                // The beam points where the survivor looks while aiming or shooting, else along the way ahead.
+                Vector3 dir = (_gc.Player.IsAiming ? _gc.CameraRig.AimRay(false).direction : body.forward - Vector3.up * 0.11f).normalized;
+                Vector3 from = at + body.forward * 0.18f;
+                float open = Physics.Raycast(from, dir, out RaycastHit hit, FullFrom, Layers.SolidMask, QueryTriggerInteraction.Ignore) ? Mathf.Max(0.12f, hit.distance / FullFrom) : 1f;
+                _open = Mathf.Lerp(_open, open, 1f - Mathf.Exp(-7f * Time.deltaTime));
+                _beam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(dir, Vector3.up));
+                _beam.range = radius * 2.6f;
+                _beam.intensity = BeamStrength(radius) * _open;
+                _spill.transform.SetPositionAndRotation(from, Quaternion.LookRotation((dir - Vector3.up * 0.25f).normalized, Vector3.up));
+                _spill.range = radius * 0.9f;
+                _spill.intensity = BeamStrength(radius) * 0.05f * Mathf.Lerp(0.4f, 1f, _open);
             }
             else
             {
-                float n = Mathf.PerlinNoise(Time.time * 6f, 0.3f);
+                float n = flame && !lantern ? Mathf.PerlinNoise(Time.time * 6f, 0.3f) : flame ? 0.5f + 0.25f * Mathf.PerlinNoise(Time.time * 3f, 0.3f) : 0.6f;
+                _glow.color = flame ? new Color(1f, 0.62f, 0.3f) : new Color(1f, 0.93f, 0.8f);
                 _glow.transform.position = at + Vector3.up * 0.15f;
-                _glow.range = radius * (1.25f + 0.08f * n);
-                _glow.intensity = 1.1f + 0.45f * n;
+                _glow.range = radius * (2f + 0.1f * n);
+                _glow.intensity = GlowAtReach * radius * radius * (0.8f + 0.4f * n);
             }
         }
     }
