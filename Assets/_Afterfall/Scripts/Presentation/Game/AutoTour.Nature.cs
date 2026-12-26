@@ -593,6 +593,7 @@ namespace Afterfall.Presentation
                 QualitySettings.vSyncCount = 0;
                 Application.targetFrameRate = -1;
                 float fastest = 0f;
+                gc.Woods.TakeWorstMs();
                 yield return MeasureFrames("the wheel on the forest road", 12f, () =>
                 {
                     bool end = ForestLane.Along(car.transform.position) > ForestLane.Length - 45f;
@@ -600,7 +601,7 @@ namespace Afterfall.Presentation
                     if (end) gc.ScriptedDriving = new Vector3(gc.ScriptedDriving.Value.x, car.ForwardSpeed > 0.8f ? -1f : 0f, car.ForwardSpeed > 0.8f ? 0f : 1f);
                     fastest = Mathf.Max(fastest, car.ForwardSpeed * 3.6f);
                 });
-                Line($"The fastest on the forest road was {fastest:0} km/h");
+                Line($"The fastest on the forest road was {fastest:0} km/h; the woods took {gc.Woods.TakeWorstMs():0.0} ms of a frame at the worst");
                 yield return Capture("nature_51_at_the_end_of_the_road");
             }
             finally
