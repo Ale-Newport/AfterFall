@@ -45,7 +45,7 @@ namespace Afterfall.Domain.AI
         /// <summary>Dealt by the survivor's own hand.</summary>
         public bool ByPlayer;
 
-        /// <summary>No one dealt it (fire): it tells the infected nothing about where anybody is.</summary>
+        /// <summary>No one dealt it (fire, wire): it tells the infected nothing about where anybody is.</summary>
         public bool FromNobody;
 
         /// <summary>A vehicle went over it.</summary>

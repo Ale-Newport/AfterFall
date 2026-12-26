@@ -399,6 +399,29 @@ namespace Afterfall.Tests
             Assert.Less(door.Health, 1e6f - 4f * 12f, "blow after blow");
         }
 
+        // Over the NavMesh the way to a wire ends at its foot, on this side of it or on the other.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TheWireThatCutsThem_DoesNotMakeThemForgetWhatTheyAreAfter(bool footOnThisSide)
+        {
+            GameSession s = Quiet(5171);
+            Vec3 p = s.Player.Position, noise = p + new Vec3(0f, 0f, 70f);
+            Structure wire = TestSupport.Build(s.World, "barbed_wire_fence", p + new Vec3(0f, 0f, 60f));
+            s.Zombies.Adapter = new Ways { Seen = at => false, Reached = at => footOnThisSide && at.Z < wire.Position.Z + 0.1f, Blocked = at => s.Zombies.IsInsideBlocker(at, 0.35f) };
+            ZombieState z = Stalled(s, p + new Vec3(0f, 0f, 59.1f), noise, 5);
+            z.Health = 1000f;
+            for (int i = 0; i < 400 && s.World.Structures.ContainsKey(wire.Id); i++) TestSupport.Run(s, 0.1, 0.1);
+            Assert.IsFalse(s.World.Structures.ContainsKey(wire.Id), "it tears the wire down");
+            Assert.Less(z.Health, 1000f, "and is cut");
+            float nearest = float.MaxValue;
+            for (int i = 0; i < 100; i++)
+            {
+                TestSupport.Run(s, 0.1, 0.1);
+                nearest = System.Math.Min(nearest, Vec3.DistanceXZ(z.Position, noise));
+            }
+            Assert.Less(nearest, ZombieBrain.InvestigateArrival + 0.2f, "then it goes on to where the noise was");
+        }
+
         [Test]
         public void OnlyADoorNearTheSurvivor_IsReported()
         {
