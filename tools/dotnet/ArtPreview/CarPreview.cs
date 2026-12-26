@@ -19,7 +19,7 @@ internal static class CarPreview
     {
         string[] words = (filter ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries);
         bool clay = words.Contains("clay");
-        int level = words.Contains("l1") ? 1 : words.Contains("l2") ? 2 : 0;
+        int level = words.Contains("l1") ? 1 : words.Contains("l2") ? 2 : words.Contains("l3") ? 3 : 0;
         string[] visuals = CarForge.Visuals.Where(v => words.Length == 0 || words.Contains(v)).ToArray();
         if (visuals.Length == 0) visuals = CarForge.Visuals.ToArray();
         string[] views = Views.Keys.Concat(new[] { "wheel", "door", "seat", "open", "lamp", "back", "pillar", "hood", "post", "mirror" }).Where(words.Contains).ToArray();
@@ -28,7 +28,7 @@ internal static class CarPreview
         foreach (string visual in visuals)
         {
             var watch = Stopwatch.StartNew();
-            CarModel car = CarForge.Make(visual, level);
+            CarModel car = Drawn(l => CarForge.Make(visual, l), level);
             double ms = watch.Elapsed.TotalMilliseconds;
             int body = 0, all = 0;
             foreach (CarPart p in car.Parts())
@@ -47,7 +47,7 @@ internal static class CarPreview
             if (words.Contains("dented")) Dent(car);
             if (words.Contains("count"))
             {
-                foreach (CarPart p in car.Parts().Append(car.WheelLeft))
+                foreach (CarPart p in car.Parts().Append(car.WheelLeft).Where(p => p != null))
                     Console.WriteLine("  " + p.Name + ": " + string.Join(", ", p.Mesh.Solid.Concat(p.Mesh.Glass).Where((_, i) => i % 3 == 0).GroupBy(i => (CarStuff)(int)p.Mesh.Vertices[i].K.X).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}")));
                 continue;
             }
@@ -118,12 +118,23 @@ internal static class CarPreview
         return 0;
     }
 
+    /// <summary>A model at a level; the one after the last is the mesh of few faces.</summary>
+    private static CarModel Drawn(Func<int, CarModel> make, int level)
+    {
+        CarModel car = make(Math.Min(level, CarForge.Levels - 1));
+        if (level < CarForge.Levels) return car;
+        var few = new CarModel { Visual = car.Visual, Level = level, Figures = car.Figures };
+        few.Body.Mesh = CarForge.Few(car);
+        return few;
+    }
+
     private static int Wrecks(string dir, int level, string[] views, string[] words)
     {
         for (int i = 0; i < CarForge.Wrecks; i++)
         {
             var watch = Stopwatch.StartNew();
-            CarModel car = CarForge.Wreck(i, level);
+            int number = i;
+            CarModel car = Drawn(l => CarForge.Wreck(number, l), level);
             car.Body.Mesh.Bounds(out Vector3 low, out Vector3 high);
             Console.WriteLine($"wreck {i} ({car.Visual}) level {level}: {car.Body.Mesh.Triangles} triangles, {watch.Elapsed.TotalMilliseconds:0} ms, from {low} to {high}");
             if (words.Contains("count")) continue;

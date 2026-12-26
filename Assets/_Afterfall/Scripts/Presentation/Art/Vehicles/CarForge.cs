@@ -49,6 +49,14 @@ namespace Afterfall.Presentation.Art
 
         public static CarModel Make(string visual, int level) => new CarForge(CarPlans.Of(visual), level).Forge();
 
+        /// <summary>A whole vehicle or wreck of the farthest level drawn again with few faces, for the distance beyond it.</summary>
+        public static CarMesh Few(CarModel far)
+        {
+            CarMesh whole = far.Whole(true), few = CarFew.Of(whole, Math.Clamp(whole.Triangles * 2 / 7, 900, 1300));
+            CarShade.Bake(new[] { few }, 0.07f, true);
+            return few;
+        }
+
         private bool Near => _level == 0;
 
         private CarModel Forge()

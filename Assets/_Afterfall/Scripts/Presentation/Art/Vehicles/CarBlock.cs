@@ -34,9 +34,6 @@ namespace Afterfall.Presentation.Art
         public int Solid, Wheels;
         public Vector3 Low, High;
 
-        /// <summary>The cells in which the corners of a vehicle far off are gathered.</summary>
-        public static readonly Vector3 FarCell = new Vector3(0.26f, 0.18f, 0.34f);
-
         public bool Empty => Indices.Length == 0;
 
         public static CarBlock Of(string name, CarMesh mesh)
@@ -89,78 +86,6 @@ namespace Afterfall.Presentation.Art
             }
             all.Measure();
             return all;
-        }
-
-        /// <summary>
-        /// The same shape with far fewer faces, for a vehicle that is a few pixels high: all corners within a cell of
-        /// <paramref name="cell"/> metres become one. A solid block only.
-        /// </summary>
-        public CarBlock Sparse(string name, Vector3 cell)
-        {
-            var places = new Dictionary<(int, int, int), (Vector3 Sum, int Count)>();
-            var spots = new Dictionary<(int, int, int, int), int>();
-            var first = new List<CarCorner>();
-            var sums = new List<(Vector3 N, Vector4 C, int Count, (int, int, int) At)>();
-            var of = new int[Corners.Length];
-            for (int i = 0; i < Corners.Length; i++)
-            {
-                CarCorner c = Corners[i];
-                var at = ((int)MathF.Floor(c.P.X / cell.X + 0.5f), (int)MathF.Floor(c.P.Y / cell.Y), (int)MathF.Floor(c.P.Z / cell.Z));
-                places.TryGetValue(at, out var place);
-                places[at] = (place.Sum + c.P, place.Count + 1);
-                var key = (at.Item1, at.Item2, at.Item3, c.Stuff << 8 | c.Light);
-                if (!spots.TryGetValue(key, out int k))
-                {
-                    spots[key] = k = first.Count;
-                    first.Add(c);
-                    sums.Add((Vector3.Zero, Vector4.Zero, 0, at));
-                }
-                var sum = sums[k];
-                sums[k] = (sum.N + c.N, sum.C + new Vector4(c.R, c.G, c.B, c.Open), sum.Count + 1, at);
-                of[i] = k;
-            }
-            var sparse = new CarBlock { Name = name, Corners = new CarCorner[first.Count] };
-            for (int k = 0; k < first.Count; k++)
-            {
-                CarCorner c = first[k];
-                var (n, colour, count, at) = sums[k];
-                var (total, many) = places[at];
-                c.P = total / many;
-                n = n.LengthSquared() > 1e-6f ? Vector3.Normalize(n) : c.N;
-                c.Nx = Signed(n.X);
-                c.Ny = Signed(n.Y);
-                c.Nz = Signed(n.Z);
-                colour /= count;
-                c.R = (byte)colour.X;
-                c.G = (byte)colour.Y;
-                c.B = (byte)colour.Z;
-                c.Open = (byte)colour.W;
-                sparse.Corners[k] = c;
-            }
-            var faces = new List<int>();
-            var seen = new HashSet<((int, int, int), (int, int, int), (int, int, int))>();
-            for (int i = 0; i < Solid; i += 3)
-            {
-                int a = of[Indices[i]], b = of[Indices[i + 1]], c = of[Indices[i + 2]];
-                var pa = sums[a].At;
-                var pb = sums[b].At;
-                var pc = sums[c].At;
-                if (pa == pb || pb == pc || pc == pa) continue;
-                // The same face twice, whichever corner comes first.
-                while (pb.CompareTo(pa) < 0 || pc.CompareTo(pa) < 0)
-                {
-                    (a, b, c) = (b, c, a);
-                    (pa, pb, pc) = (pb, pc, pa);
-                }
-                if (!seen.Add((pa, pb, pc))) continue;
-                faces.Add(a);
-                faces.Add(b);
-                faces.Add(c);
-            }
-            sparse.Indices = faces.ToArray();
-            sparse.Solid = faces.Count;
-            sparse.Measure();
-            return sparse;
         }
 
         internal void Measure()

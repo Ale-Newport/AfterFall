@@ -196,9 +196,11 @@ namespace Afterfall.Presentation
             var kit = new Kit { Name = name };
             bool picked = name.StartsWith(Picked, StringComparison.Ordinal), wreck = picked || name.StartsWith(Burnt, StringComparison.Ordinal);
             int number = wreck ? name[name.Length - 1] - '0' : 0;
+            CarBlock few = null;
             for (int i = 0; i < CarForge.Levels; i++)
             {
                 CarModel m = wreck ? CarForge.Wreck(number, i, picked) : CarForge.Make(name, i);
+                if (i == CarForge.Levels - 1) few = CarBlock.Of(name + " far", CarForge.Few(m));
                 if (i == 0) kit.Figures = m.Figures;
                 var level = new Level();
                 string title = name + " " + i;
@@ -221,7 +223,6 @@ namespace Afterfall.Presentation
             }
             kit.Hulls = Array.ConvertAll(kit.Figures.Solids.ToArray(), solid => (solid.Name, Array.ConvertAll(solid.Points, Local), solid.Faces()));
             // The roof is what a light bar is mounted on: no aerial above it.
-            CarBlock far = kit.Levels[CarForge.Levels - 1].Pieces[0].Block, few = far.Sparse(name + " far", CarBlock.FarCell);
             kit.Levels[CarForge.Levels - 1].Joined.High.Y = kit.Figures.Roof;
             kit.Levels[Levels - 1] = new Level { Pieces = new[] { new Piece { Name = "Body", Block = few } }, Joined = few };
             return kit;

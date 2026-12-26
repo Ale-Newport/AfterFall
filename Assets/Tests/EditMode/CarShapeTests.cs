@@ -122,17 +122,51 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
+        /// <summary>How many cells of the picture a mesh covers (<see cref="Picture"/>), and how many of them show the back of a face.</summary>
         private static (int Seen, int Backs, string Where) Look(CarMesh mesh, Vector3 way, float cell)
         {
-            Vector3 right = Vector3.Normalize(Vector3.Cross(Math.Abs(way.Y) > 0.9f ? Vector3.UnitZ : Vector3.UnitY, way)), up = Vector3.Cross(way, right);
-            const int size = 520;
-            var depth = new float[size * size];
-            var back = new int[size * size];
+            int[] on = Picture(mesh, way, cell, out float[] depth);
+            (Vector3 right, Vector3 up) = Axes(way);
+            int seen = 0, backs = 0;
+            var where = new Dictionary<string, int>();
+            for (int i = 0; i < on.Length; i++)
+            {
+                if (on[i] == 0) continue;
+                seen++;
+                // Down a shut line one sees a hem from behind: a hole is wider than a slit.
+                if (on[i] > 0 || on[i - 1] >= 0 || on[i - Wide] >= 0 || on[i - Wide - 1] >= 0) continue;
+                CarVertex v = mesh.Vertices[-on[i] - 1];
+                backs++;
+                Vector3 spot = right * ((i % Wide - Wide / 2 + 0.5f) * cell) + up * ((i / Wide - Wide / 2 + 0.5f) * cell) + way * depth[i];
+                string at = $"{(CarStuff)(int)v.K.X} at {spot.X:0.0} {spot.Y:0.0} {spot.Z:0.0}";
+                where[at] = where.TryGetValue(at, out int n) ? n + 1 : 1;
+            }
+            return (seen, backs, string.Join("; ", where.OrderByDescending(w => w.Value).Take(6).Select(w => $"{w.Value} {w.Key}")));
+        }
+
+        /// <summary>Cells along a side of a picture.</summary>
+        private const int Wide = 520;
+
+        private static (Vector3 Right, Vector3 Up) Axes(Vector3 way)
+        {
+            Vector3 right = Vector3.Normalize(Vector3.Cross(Math.Abs(way.Y) > 0.9f ? Vector3.UnitZ : Vector3.UnitY, way));
+            return (right, Vector3.Cross(way, right));
+        }
+
+        /// <summary>
+        /// What one sees of a mesh from far off to the side of <paramref name="way"/>, in cells of so many metres: one more than the
+        /// first corner of the nearest face, below nought where that face shows its back, and nought beside the vehicle.
+        /// </summary>
+        private static int[] Picture(CarMesh mesh, Vector3 way, float cell, out float[] depth)
+        {
+            (Vector3 right, Vector3 up) = Axes(way);
+            var on = new int[Wide * Wide];
+            depth = new float[on.Length];
             for (int i = 0; i < depth.Length; i++) depth[i] = float.MinValue;
             Vector3 On(int i)
             {
                 Vector3 p = mesh.Vertices[i].P;
-                return new Vector3(Vector3.Dot(p, right) / cell + size / 2f, Vector3.Dot(p, up) / cell + size / 2f, Vector3.Dot(p, way));
+                return new Vector3(Vector3.Dot(p, right) / cell + Wide / 2f, Vector3.Dot(p, up) / cell + Wide / 2f, Vector3.Dot(p, way));
             }
             foreach (List<int> faces in new[] { mesh.Solid, mesh.Glass })
                 for (int t = 0; t < faces.Count; t += 3)
@@ -142,8 +176,8 @@ namespace Afterfall.Tests.EditMode
                     Vector3 a = On(faces[t]), b = On(faces[t + 1]), c = On(faces[t + 2]);
                     float area = (b.X - a.X) * (c.Y - a.Y) - (c.X - a.X) * (b.Y - a.Y);
                     if (Math.Abs(area) < 1e-6f) continue;
-                    int x0 = Math.Max(0, (int)MathF.Ceiling(MathF.Min(a.X, MathF.Min(b.X, c.X)) - 0.5f)), x1 = Math.Min(size - 1, (int)MathF.Floor(MathF.Max(a.X, MathF.Max(b.X, c.X)) - 0.5f));
-                    int y0 = Math.Max(0, (int)MathF.Ceiling(MathF.Min(a.Y, MathF.Min(b.Y, c.Y)) - 0.5f)), y1 = Math.Min(size - 1, (int)MathF.Floor(MathF.Max(a.Y, MathF.Max(b.Y, c.Y)) - 0.5f));
+                    int x0 = Math.Max(0, (int)MathF.Ceiling(MathF.Min(a.X, MathF.Min(b.X, c.X)) - 0.5f)), x1 = Math.Min(Wide - 1, (int)MathF.Floor(MathF.Max(a.X, MathF.Max(b.X, c.X)) - 0.5f));
+                    int y0 = Math.Max(0, (int)MathF.Ceiling(MathF.Min(a.Y, MathF.Min(b.Y, c.Y)) - 0.5f)), y1 = Math.Min(Wide - 1, (int)MathF.Floor(MathF.Max(a.Y, MathF.Max(b.Y, c.Y)) - 0.5f));
                     for (int y = y0; y <= y1; y++)
                         for (int x = x0; x <= x1; x++)
                         {
@@ -151,26 +185,12 @@ namespace Afterfall.Tests.EditMode
                             if (w1 < 0f || w2 < 0f || w1 + w2 > 1f) continue;
                             float z = a.Z + (b.Z - a.Z) * w1 + (c.Z - a.Z) * w2;
                             // Two sheets that lie on each other to a tenth of a millimetre are one.
-                            if (z <= depth[y * size + x] + (area > 0f ? -1e-4f : 1e-4f)) continue;
-                            depth[y * size + x] = z;
-                            back[y * size + x] = area < 0f ? faces[t] + 1 : 0;
+                            if (z <= depth[y * Wide + x] + (area > 0f ? -1e-4f : 1e-4f)) continue;
+                            depth[y * Wide + x] = z;
+                            on[y * Wide + x] = area < 0f ? -faces[t] - 1 : faces[t] + 1;
                         }
                 }
-            int seen = 0, backs = 0;
-            var where = new Dictionary<string, int>();
-            for (int i = 0; i < depth.Length; i++)
-            {
-                if (depth[i] == float.MinValue) continue;
-                seen++;
-                // Down a shut line one sees a hem from behind: a hole is wider than a slit.
-                if (back[i] == 0 || back[i - 1] == 0 || back[i - size] == 0 || back[i - size - 1] == 0) continue;
-                CarVertex v = mesh.Vertices[back[i] - 1];
-                backs++;
-                Vector3 spot = right * ((i % size - size / 2 + 0.5f) * cell) + up * ((i / size - size / 2 + 0.5f) * cell) + way * depth[i];
-                string at = $"{(CarStuff)(int)v.K.X} at {spot.X:0.0} {spot.Y:0.0} {spot.Z:0.0}";
-                where[at] = where.TryGetValue(at, out int n) ? n + 1 : 1;
-            }
-            return (seen, backs, string.Join("; ", where.OrderByDescending(w => w.Value).Take(6).Select(w => $"{w.Value} {w.Key}")));
+            return on;
         }
 
         [Test]
@@ -520,20 +540,63 @@ namespace Afterfall.Tests.EditMode
             TestContext.WriteLine($"thirty models in {watch.Elapsed.TotalMilliseconds:0} ms");
         }
 
+        /// <summary>
+        /// The mesh of few faces takes over where a cell of this size is one pixel of a picture 900 high, at the lowest quality. In such
+        /// a picture it must cover what the level before it covers, in the same colours: wheels, glass and lamps in their places, no
+        /// splinters beside the body and no holes in it.
+        /// </summary>
         [Test]
-        public void AVehicleFarOff_KeepsItsShape_WithFewFaces([ValueSource(nameof(Bodies))] string visual)
+        public void AVehicleFarOff_KeepsItsShape_WithFewFaces([ValueSource(nameof(Bodies))] string visual) => LooksAlike(visual, CarForge.Make(visual, 2));
+
+        [Test]
+        public void AWreckFarOff_KeepsItsShape_WithFewFaces([Range(0, 7)] int number, [Values] bool picked) => LooksAlike("wreck " + number, CarForge.Wreck(number, 2, picked));
+
+        private static void LooksAlike(string name, CarModel far)
         {
-            CarModel far = CarForge.Make(visual, 2);
-            CarBlock whole = CarBlock.Of(visual, far.Whole(true)), sparse = whole.Sparse(visual, CarBlock.FarCell);
-            TestContext.WriteLine($"{visual}: {whole.Solid / 3} faces, {sparse.Solid / 3} far off");
-            Assert.Less(sparse.Solid / 3, 1350);
-            Assert.Greater(sparse.Solid / 3, 250);
-            for (int k = 0; k < 3; k++)
+            const float cell = 0.046f;
+            CarMesh whole = far.Whole(true), few = CarForge.Few(far);
+            Assert.AreEqual(0, few.Glass.Count);
+            Assert.Less(few.Triangles, 1350);
+            Assert.Greater(few.Triangles, 250);
+            float worstShape = 1f, worstLook = 1f, worstBack = 0f, worstBright = 1f;
+            string how = "";
+            foreach (Vector3 way in new[] { -Vector3.UnitX, Vector3.UnitX, Vector3.UnitZ, -Vector3.UnitZ, Vector3.Normalize(new Vector3(-1f, 0.3f, 1f)), Vector3.Normalize(new Vector3(1f, 0.3f, -1f)), Vector3.Normalize(new Vector3(0.4f, 1f, 1f)) })
             {
-                Assert.AreEqual(Axis(whole.Low, k), Axis(sparse.Low, k), 0.16f);
-                Assert.AreEqual(Axis(whole.High, k), Axis(sparse.High, k), 0.2f);
+                int[] a = Picture(whole, way, cell, out _), b = Picture(few, way, cell, out _);
+                int either = 0, both = 0, alike = 0, backs = 0;
+                var bright = new Dictionary<CarStuff, int>();
+                var lost = new Dictionary<CarStuff, int>();
+                for (int i = 0; i < a.Length; i++)
+                {
+                    if (a[i] == 0 && b[i] == 0) continue;
+                    either++;
+                    // Through the empty windows of a wreck one sees its other side from within, near by as well.
+                    if (b[i] < 0 && a[i] >= 0) backs++;
+                    if (a[i] != 0) Count(bright, Stuff(whole, a[i]));
+                    if (a[i] == 0 || b[i] == 0) continue;
+                    both++;
+                    CarStuff was = Stuff(whole, a[i]);
+                    if (was == Stuff(few, b[i])) alike++;
+                    else Count(lost, was);
+                }
+                worstShape = MathF.Min(worstShape, both / (float)either);
+                worstLook = MathF.Min(worstLook, alike / (float)both);
+                worstBack = MathF.Max(worstBack, backs / (float)either);
+                // Lamps and plates of more than a few pixels are still there.
+                foreach (CarStuff s in new[] { CarStuff.Lens, CarStuff.Enamel })
+                    if (bright.TryGetValue(s, out int all) && all >= 16) worstBright = MathF.Min(worstBright, 1f - (lost.TryGetValue(s, out int gone) ? gone : 0) / (float)all);
+                how += $"\n  from {way}: {both} of {either} cells covered, {alike} alike, {backs} backs; other than before: " + string.Join(", ", lost.OrderByDescending(p => p.Value).Take(4).Select(p => $"{p.Value} {p.Key}"));
             }
+            TestContext.WriteLine($"{name}: {whole.Triangles} faces, {few.Triangles} far off; shape {worstShape:0.000}, look {worstLook:0.000}, lamps and plates {worstBright:0.00}, backs {worstBack:0.0000}{how}");
+            Assert.Greater(worstShape, 0.92f, name + how);
+            Assert.Greater(worstLook, 0.9f, name + how);
+            Assert.Greater(worstBright, 0.5f, name + how);
+            Assert.Less(worstBack, 0.05f, name + how);
         }
+
+        private static void Count(Dictionary<CarStuff, int> of, CarStuff stuff) => of[stuff] = of.TryGetValue(stuff, out int n) ? n + 1 : 1;
+
+        private static CarStuff Stuff(CarMesh mesh, int seen) => (CarStuff)(int)mesh.Vertices[Math.Abs(seen) - 1].K.X;
 
         [Test]
         public void PartsJoined_AreTheWholeVehicle_PanesAndWheelsApart()

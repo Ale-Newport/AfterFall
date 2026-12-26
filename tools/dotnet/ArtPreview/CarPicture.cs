@@ -78,6 +78,8 @@ internal sealed class CarPicture
             foreach (CarPlate plate in car.Figures.Plates)
                 if (plate.On == part.Name && car.Level < 2) Add(CarForge.Number(plate, "MB-2187"), m, look);
         }
+        // The mesh of few faces has its wheels on it.
+        if (car.WheelLeft == null) return;
         foreach (Vector3 at in car.Figures.Wheels)
         {
             Matrix4x4 m = Matrix4x4.CreateRotationX(0.3f + at.Z) * Matrix4x4.CreateRotationY(at.Z > 0f ? steer * MathF.PI / 180f : 0f) * Matrix4x4.CreateTranslation(at) * pose;
