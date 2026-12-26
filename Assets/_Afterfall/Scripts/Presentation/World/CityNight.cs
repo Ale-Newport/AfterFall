@@ -118,7 +118,8 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Under the glow of a city the night's own light is a little warmer and less blue: by the glow overhead, so not outside it. Clouds
-        /// give the streets less of it than of the moon they hide, so that an alley is darker under them.
+        /// give the streets less of it than of the moon they hide, so that an alley is darker under them. What is left of the moon behind
+        /// them drowns in it, or it would glint blue in the wet street.
         /// </summary>
         internal static void Tint(ref SkyLook look)
         {
@@ -127,6 +128,7 @@ namespace Afterfall.Presentation
             float city = Mathf.Clamp01(over * 4f), glow = over * (1f - 0.5f * Cloud), dim = 1f - 0.25f * city * Cloud;
             look.AmbientSky = (Paler(look.AmbientSky.linear, 0.4f * city) * dim + SkyColour * (glow * 0.3f)).gamma;
             look.AmbientEquator = (Paler(look.AmbientEquator.linear, 0.4f * city) * dim + SkyColour * (glow * 0.25f)).gamma;
+            look.MoonIntensity *= 1f - city * Mathf.InverseLerp(0.3f, 0.8f, Cloud);
         }
 
         // As bright as before.
