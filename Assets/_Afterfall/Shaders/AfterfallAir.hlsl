@@ -14,7 +14,7 @@ float4 _AfterfallAirGlow;    // w: that height
 float4 _AfterfallAirHalo;    // w: 1 / metres until the haze is a third as thick
 float4 _AfterfallAirSun;     // direction towards the sun; w: how blue thin air looks
 float4 _AfterfallMistLayer;  // mist: height of the ground it lies on, 1 / its depth, thickness per metre there, most it hides
-float4 _AfterfallMistGlow;   // drift of its billows in metres (xy), share of the sun's light it scatters
+float4 _AfterfallMistGlow;   // drift of its billows in metres (xy), share of the sun's light it scatters; w: 1 / metres to where the air closes
 float _AfterfallBeamsDrawn;  // 1 while the sun's beams are in the texture (AirLight.cs)
 TEXTURE2D_X(_AfterfallBeams);
 
@@ -66,7 +66,10 @@ float4 AfterfallAirOver(float3 eye, float3 dir, float away, float fogged)
     float keep = min(1.0, min(share.r, min(share.g, share.b))); // never subtract: the picture has no negative colours
     float4 over = float4((air - keep * flat_) * fogged, lerp(1.0, keep, fogged));
     float depth = AfterfallLayerDepth(eye.y - _AfterfallAirGlow.w, dir.y, away, _AfterfallAirZenith.w, _AfterfallAirHalo.w);
-    float through = exp(-depth);
+    // Clear for a good way, then closed before the land ends (AirModel.Edge).
+    float end = away * _AfterfallMistGlow.w;
+    end *= end;
+    float through = exp(-depth - end * end);
     // Thin air scatters blue: hills in the middle distance are cooler than those that have almost gone.
     float3 thin = lerp(float3(1.0, 1.0, 1.0), float3(0.84, 0.96, 1.13), _AfterfallAirSun.w * through);
     return float4(over.rgb * through + air * thin * (1.0 - through), over.a * through);

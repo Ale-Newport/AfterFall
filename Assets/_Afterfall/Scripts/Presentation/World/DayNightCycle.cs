@@ -14,6 +14,9 @@ namespace Afterfall.Presentation
         /// <summary>Scales the fog (the basin thins it so the city's skyline shows across the river).</summary>
         public static float FogScale = 1f;
 
+        /// <summary>Share of the fog left to the pipeline while <see cref="GroundMist"/> has the air itself hide what is far away.</summary>
+        internal static float FogShare = 1f;
+
         /// <summary>The light in the sky now, the sun or the moon: URP's main light. Null at dusk, when neither shines.</summary>
         internal static Light Shining { get; private set; }
 
@@ -104,7 +107,7 @@ namespace Afterfall.Presentation
             RenderSettings.ambientGroundColor = look.AmbientGround;
             Color fog = SkyRig.FogColor(look);
             RenderSettings.fogColor = fog;
-            RenderSettings.fogDensity = look.FogDensity * FogScale;
+            RenderSettings.fogDensity = look.FogDensity * FogScale * FogShare;
 
             SkyRig rig = sun.GetComponent<SkyRig>();
             if (rig != null) rig.Apply(look, toSun, toMoon, elevation);

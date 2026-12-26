@@ -36,18 +36,32 @@ namespace Afterfall.Tests
             Assert.That(AirModel.At(2f, 0f, 0f, 0f, 1f).Mist, Is.EqualTo(Dry(2f).Mist), "not in the dark");
         }
 
+        // The pipeline's fog in the open world by night and by day (SkyPalette.FogDensity at the basin's scale).
+        private static readonly float[] Fogs = { 0.006f * 0.33f, 0.0034f * 0.33f, 0.0024f * 0.33f };
+
         [Test]
-        public void HazeLeavesTheStreetClearAndHidesWhereTheLandIsSimplified()
+        public void AClearDayShowsTheCityFromAHill_AndNothingOfWhereTheLandIsSimplified()
         {
-            // What still comes through the haze, with the pipeline's own fog of the open world at midday.
-            float Through(float metres, float haze) => (float)Math.Exp(-metres * haze - Math.Pow(metres * 0.0024 * 0.4, 2));
             for (float hour = 0f; hour < 24f; hour += 0.5f)
             {
-                float haze = Dry(hour).Haze;
-                Assert.That(Through(60f, haze), Is.GreaterThan(0.95f), $"{hour}: across a street");
-                Assert.That(Through(600f, haze), Is.InRange(0.4f, 0.75f), $"{hour}: the far end of the avenue");
-                Assert.That(Through(2600f, haze), Is.LessThan(0.01f), $"{hour}: where the skyline ends");
+                AirLook air = Dry(hour);
+                float fog = Fogs[hour < 5f || hour > 21f ? 0 : hour < 8f || hour > 17f ? 1 : 2];
+                Assert.That(AirModel.Through(air, 60f, fog), Is.GreaterThan(0.97f), $"{hour}: across a street");
+                Assert.That(AirModel.Through(air, 600f, fog), Is.GreaterThan(0.65f), $"{hour}: the far end of the avenue");
+                Assert.That(AirModel.Through(air, 2600f, fog), Is.LessThan(0.01f), $"{hour}: where the skyline ends");
             }
+            Assert.That(AirModel.Through(Dry(12f), 1500f, Fogs[2]), Is.InRange(0.38f, 0.6f), "the towers from a hill");
+            Assert.That(AirModel.Through(Dry(18.6f), 1500f, Fogs[1]), Is.InRange(0.3f, 0.5f), "and against the evening");
+        }
+
+        [Test]
+        public void ADownpourHidesTheSameCity()
+        {
+            // SkyPalette.ApplyWeather thickens the fog as well.
+            AirLook rain = AirModel.At(12f, 0.6f, 1f, 0f, 1f);
+            Assert.That(rain.Fog, Is.EqualTo(1f).Within(1e-4f));
+            Assert.That(AirModel.Through(rain, 1000f, Fogs[2] * 2.6f), Is.LessThan(0.02f));
+            Assert.That(AirModel.Through(rain, 100f, Fogs[2] * 2.6f), Is.GreaterThan(0.88f));
         }
 
         [Test]

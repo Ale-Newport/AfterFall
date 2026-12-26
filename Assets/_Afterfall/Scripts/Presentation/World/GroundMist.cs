@@ -27,7 +27,7 @@ namespace Afterfall.Presentation
         private AirLook _air;
         private float _thickness, _depth = 20f, _floor = float.NaN, _wait;
         private float _ground; // what the last survey found
-        private float _haze, _dust;
+        private float _haze, _dust, _fog = 1f;
         private Vector2 _drift;
         private static bool _drawn;
 
@@ -72,6 +72,9 @@ namespace Afterfall.Presentation
             _depth = jump ? _air.MistDepth : Mathf.MoveTowards(_depth, _air.MistDepth, Time.deltaTime * 0.6f);
             _haze = jump ? _air.Haze : Mathf.MoveTowards(_haze, _air.Haze, Time.deltaTime * 0.00002f);
             _dust = jump ? _air.Dust : Mathf.MoveTowards(_dust, _air.Dust, Time.deltaTime * 0.0002f);
+            _fog = jump ? _air.Fog : Mathf.MoveTowards(_fog, _air.Fog, Time.deltaTime * 0.05f);
+            // The smoke of a fallen town keeps all of it.
+            DayNightCycle.FogShare = chunked ? Mathf.Lerp(_fog, 1f, FallenSky.Haze) : 1f;
             float thickness = _thickness * (chunked ? 0.4f : 1f), floor = _floor - Conversions.Origin.y;
 
             _drift += new Vector2(0.9f, 0.35f) * Time.deltaTime;
@@ -79,7 +82,7 @@ namespace Afterfall.Presentation
             float up = sun != null ? -sun.transform.forward.y : 1f;
             float glow = sun != null && sun.isActiveAndEnabled ? 0.3f * Mathf.InverseLerp(0.6f, 0.05f, up) : 0.02f;
             Shader.SetGlobalVector(LayerId, new Vector4(floor, 1f / _depth, thickness < Clear ? 0f : thickness, 0.88f));
-            Shader.SetGlobalVector(GlowId, new Vector4(_drift.x, _drift.y, glow, 0f));
+            Shader.SetGlobalVector(GlowId, new Vector4(_drift.x, _drift.y, glow, chunked ? 1f / AirModel.Edge : 0f));
 
             // The small worlds have a thicker fog of their own, so the haze on top of it is thinner.
             float haze = _haze * (chunked ? 1f : 0.4f);
@@ -109,6 +112,7 @@ namespace Afterfall.Presentation
             if (!_drawn) return;
             _drawn = false;
             AirNow.Eye = null;
+            DayNightCycle.FogShare = 1f;
             Shader.SetGlobalVector(LayerId, Vector4.zero);
             Shader.SetGlobalVector(HorizonId, Vector4.zero);
         }
