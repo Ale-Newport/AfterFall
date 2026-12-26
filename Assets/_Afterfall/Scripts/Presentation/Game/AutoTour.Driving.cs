@@ -449,7 +449,7 @@ namespace Afterfall.Presentation
             s.World.AddVehicle(v);
             VehicleView view = null;
             yield return Until(() => (view = gc.Sync.VehicleViewOf(v.Id)) != null, 10f);
-            Check(view != null, $"A {def.Name.ToLowerInvariant()} stands on the road");
+            Check(view != null, $"{VehicleWords.A(def)} stands on the road");
             yield return Seconds(1f);
             done(view);
         }

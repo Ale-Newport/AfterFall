@@ -142,7 +142,8 @@ namespace Afterfall.Presentation.UI
             VehicleState v = gc.Session.Vehicles.Get(id);
             VehicleDefinition def = gc.Session.Vehicles.Def(v);
             if (def == null) return "Vehicle";
-            string name = string.IsNullOrEmpty(v.LockId) ? def.Name : $"{def.Name} — {v.LockId}";
+            // What is on its key names it already ("Police cruiser · LW-5804").
+            string name = string.IsNullOrEmpty(v.LockId) ? def.Name : v.LockId.StartsWith(FleetRules.Word(def.Id), System.StringComparison.OrdinalIgnoreCase) ? v.LockId : $"{def.Name} — {v.LockId}";
             switch (mode)
             {
                 case Mode.Cargo: return $"{name} · {CargoWord(def)}";

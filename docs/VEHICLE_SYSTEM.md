@@ -53,7 +53,7 @@ Each definition sets mass, torque, brakes, top speed, steering lock, fuel use, s
 | `engineSound` | `four`, `six` or `single`: the recorded engine (`EngineSoundRules.KindOf`) |
 | `tyreGrip` | the tyres' share of a sedan's grip: braking and corners |
 | `massHeight` | height of the centre of mass (m) |
-| `lean` | how much the body rolls and dives against a sedan |
+| `lean` | how much the body rolls and dives against a sedan: softer springs and weaker roll bars (`HandlingRules.SpringRate`, `RollBar`, `LeanDegrees`) at the same ride height |
 | `softGround` | how much soft ground holds it back against a sedan; low for the off-road ones |
 | `towMass` | the heaviest vehicle it pulls (kg) |
 | `factory` | parts it leaves the factory with (`"lightbar": "lightbar"`), copied into `Fitted` when it comes into the world |

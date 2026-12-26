@@ -135,12 +135,12 @@ namespace Afterfall.Presentation
                 WheelCollider w = wgo.AddComponent<WheelCollider>();
                 w.radius = Def.WheelRadius;
                 w.mass = Def.Mass * 0.015f;
-                w.suspensionDistance = 0.24f;
-                w.forceAppPointDistance = 0.1f;
+                w.suspensionDistance = HandlingRules.SuspensionTravel;
+                w.forceAppPointDistance = HandlingRules.WheelForceHeight;
                 JointSpring spring = w.suspensionSpring;
-                spring.spring = Def.Mass * 26f;
+                spring.spring = Def.Mass * HandlingRules.SpringRate(Def);
                 spring.damper = Def.Mass * 2.6f;
-                spring.targetPosition = 0.45f;
+                spring.targetPosition = HandlingRules.SpringTarget(Def);
                 w.suspensionSpring = spring;
                 WheelFrictionCurve f = w.forwardFriction;
                 f.stiffness = 1.6f;

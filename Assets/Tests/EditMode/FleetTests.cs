@@ -193,5 +193,25 @@ namespace Afterfall.Tests.EditMode
             Assert.IsTrue(loaded.Vehicles[cruiser.Id].LightbarOn);
             Assert.AreEqual("lightbar", loaded.Vehicles[cruiser.Id].Fitted[VehicleFitRules.Lightbar]);
         }
+
+        [Test]
+        public void TallVehicles_LeanInACorner_AndRideAsHighAsTheOthers()
+        {
+            VehicleDefinition Def(string id) => TestSupport.Content.Vehicle(id);
+            foreach (VehicleDefinition d in TestSupport.Content.Vehicles.Values)
+            {
+                TestContext.WriteLine($"{d.Name,-15} leans {HandlingRules.LeanDegrees(d, 0.7f):0.0} degrees at 0.7 g");
+                // The weight on softer springs, from where they are set: every body rides as high above its wheels.
+                Assert.AreEqual(0.45f - 9.81f / (4f * 26f * HandlingRules.SuspensionTravel), HandlingRules.SpringTarget(d) - 9.81f / (4f * HandlingRules.SpringRate(d) * HandlingRules.SuspensionTravel), 1e-4f, d.Id);
+                Assert.That(HandlingRules.SpringTarget(d), Is.InRange(0.3f, 0.7f), d.Id);
+                Assert.Less(HandlingRules.LeanDegrees(d, 0.7f), 6f, d.Id);
+            }
+            Assert.AreEqual(26f, HandlingRules.SpringRate(Def("sedan")), 1e-4f, "a sedan drives as it did");
+            Assert.AreEqual(8f, HandlingRules.RollBar(Def("sedan")), 1e-4f);
+            float sedan = HandlingRules.LeanDegrees(Def("sedan"), 0.7f);
+            Assert.Greater(HandlingRules.LeanDegrees(Def("van"), 0.7f), sedan * 2.5f);
+            Assert.Greater(HandlingRules.LeanDegrees(Def("ambulance"), 0.7f), sedan * 2.5f);
+            Assert.Less(HandlingRules.LeanDegrees(Def("police"), 0.7f), sedan * 1.1f, "a cruiser stays level");
+        }
     }
 }

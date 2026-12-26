@@ -249,13 +249,15 @@ namespace Afterfall.Domain.World
             float yaw = (float)(Math.Atan2(seg.B.X - seg.A.X, seg.B.Z - seg.A.Z) * 180 / Math.PI);
             Vec3 local = WorldGenerator.Rotate(stop.Position - stop.Approach, -yaw);
             int side = local.X < 0f ? -1 : 1;
-            foreach (int s in new[] { side, -side })
-                for (int i = 0; i < 8; i++)
-                {
-                    float along = (i % 2 == 0 ? 1f : -1f) * (10f + i / 2 * 6f);
-                    Vec3 at = stop.Approach + WorldGenerator.Rotate(new Vec3(s * (seg.Half + 0.6f + wide), 0, along), yaw);
-                    if (Stand(c, at, yaw + (s > 0 ? 0f : 180f), FleetRules.Taxi, $"{stop.Mode}:{stop.Name}", rng)) return;
-                }
+            // A street of this width has a pavement: behind it if there is room, so that people need not walk round the taxi.
+            foreach (float aside in seg.Paved && seg.Half >= 2.5f ? new[] { 2.8f, 0.6f } : new[] { 0.6f })
+                foreach (int s in new[] { side, -side })
+                    for (int i = 0; i < 8; i++)
+                    {
+                        float along = (i % 2 == 0 ? 1f : -1f) * (10f + i / 2 * 6f);
+                        Vec3 at = stop.Approach + WorldGenerator.Rotate(new Vec3(s * (seg.Half + aside + wide), 0, along), yaw);
+                        if (Stand(c, at, yaw + (s > 0 ? 0f : 180f), FleetRules.Taxi, $"{stop.Mode}:{stop.Name}", rng)) return;
+                    }
         }
 
         private bool Stand(ChunkContent c, Vec3 at, float yaw, string kind, string site, DeterministicRandom rng)

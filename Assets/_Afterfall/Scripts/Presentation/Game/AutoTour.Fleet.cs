@@ -41,7 +41,7 @@ namespace Afterfall.Presentation
                 yield return FleetDowntown(gc);
                 yield return FleetPlace(gc, "the station at Gullhaven", new Vec3(919f, 0f, 3515f), 26f, "fleet_03_station_taxis", 13f, 2.6f, "taxi");
                 yield return FleetPlace(gc, "the workshops of Freight End", new Vec3(643f, 0f, 6599f), 28f, "fleet_04_workshops", 17f, 3.4f, "pickup", "van");
-                yield return FleetPlace(gc, "a farm", new Vec3(7964f, 0f, 8251f), 24f, "fleet_05_farm", 11f, 2.4f, "suv");
+                yield return FleetPlace(gc, "a farm", new Vec3(7962f, 0f, 8249f), 24f, "fleet_05_farm", 11f, 2.4f, "suv");
                 yield return FleetPlace(gc, "the hospital", new Vec3(1812f, 0f, 6920f), 24f, "fleet_06_hospital", 15f, 2.8f, "ambulance");
                 yield return FleetHolds(gc, new Vec3(1812f, 0f, 6920f), "ambulance", "fleet_07_ambulance_holds");
                 yield return FleetPlace(gc, "the police station", new Vec3(1297f, 0f, 6771f), 26f, "fleet_08_police_station", 15f, 2.8f, "police");
@@ -87,16 +87,29 @@ namespace Afterfall.Presentation
                 Check(tilt < 14f && Mathf.Abs(off) < 0.6f && into == null, $"The {FleetWord(view.Def)} stands on its wheels (tilt {tilt:0} degrees, {off:0.00} m off the ground), {(into == null ? "clear of walls, trees and other vehicles" : "but in " + into)}");
             }
             if (here.Count == 0) yield break;
-            // The largest group of them, over the roofs.
-            List<Vector3> roofs = here.Select(v => v.Position.ToUnity() + Vector3.up * (gc.Session.Content.Vehicle(v.DefId).SizeY + 0.45f)).ToList();
-            List<Vector3> group = GroupIn(roofs, 20f, out Vector3 middle);
+            yield return FleetFilm(gc, here, distance, height);
+            yield return Capture(picture);
+            Film(gc, false);
+        }
+
+        /// <summary>Puts the camera where it has the largest group of them whole in the picture, from end to end.</summary>
+        private IEnumerator FleetFilm(GameController gc, List<VehicleState> cars, float distance, float height)
+        {
+            var ends = new List<Vector3>();
+            foreach (VehicleState v in cars)
+            {
+                VehicleDefinition def = gc.Session.Content.Vehicle(v.DefId);
+                Vector3 roof = v.Position.ToUnity() + Vector3.up * (def.SizeY + 0.45f), along = Quaternion.Euler(0f, v.Yaw, 0f) * Vector3.forward * (def.SizeZ * 0.5f);
+                ends.Add(roof);
+                ends.Add(roof + along);
+                ends.Add(roof - along);
+            }
+            List<Vector3> group = GroupIn(ends, 21f, out Vector3 middle);
             Film(gc, true);
             Vector3 eye = EyeFor(gc, middle, group, distance, height, float.NaN, 52f, out int seen);
             PlaceCamera(gc, eye, middle - Vector3.up * 1.2f, 52f);
             yield return Seconds(1f);
-            Line($"In the picture: {seen} of {group.Count}");
-            yield return Capture(picture);
-            Film(gc, false);
+            Line($"In the picture: {seen} of {group.Count} ends and roofs of {cars.Count}");
         }
 
         /// <summary>The first solid thing that stands where the vehicle does, or null.</summary>
@@ -113,7 +126,8 @@ namespace Afterfall.Presentation
         private IEnumerator FleetGo(GameController gc, Vec3 at, string label)
         {
             float began = Time.realtimeSinceStartup;
-            yield return gc.TeleportTo(gc.Session.World.Layout.Ground(at.X, at.Z).ToUnity(), label, false, P(90f));
+            // From a way off: what belongs to a place does not appear where the survivor stands.
+            yield return gc.TeleportTo(gc.Session.World.Layout.Ground(at.X + 16f, at.Z + 12f).ToUnity(), label, false, P(90f));
             yield return Until(() => gc.IsWorldReadyAt(gc.Player.transform.position) && gc.NavReady && !gc.NavBaking, 40f);
             yield return Until(() => gc.Streets == null || gc.Streets.Settled, 40f);
             // Off the carriageway and out of the vehicles, now that both are there.
@@ -236,10 +250,13 @@ namespace Afterfall.Presentation
             foreach (VehicleState v in cars)
             {
                 v.Battery = 90f;
+                Vector3 car = v.Position.ToUnity();
+                StandAndLook(gc, FreeSpotNear(gc, Ground(gc, car), 2.2f), car);
+                yield return Seconds(0.4f);
                 OpResult on = s.Vehicles.SetLightbar(v.Id, true);
                 Check(on.Ok, on.Message);
             }
-            VehicleState lead = cars[0];
+            VehicleState lead = cars[cars.Count - 1];
             for (int i = 0; near.Count < 4 && i < 40; i++)
             {
                 Vector3 p = lead.Position.ToUnity() + Quaternion.Euler(0f, i * 47f, 0f) * Vector3.forward * (30f + i % 3 * 4f);
@@ -250,11 +267,7 @@ namespace Afterfall.Presentation
             VehicleView view = gc.Sync.VehicleViewOf(lead.Id);
             Check(near.Count(Comes) > 0 && view != null && view.SirenAudible, $"The light bars and the siren call the infected: {near.Count(Comes)} of {near.Count} about 30 m away come, the siren sounds {view != null && view.SirenAudible}");
             foreach (ZombieState z in near) s.Zombies.Hold(z.Id, 60f);
-            List<Vector3> roofs = cars.Select(v => v.Position.ToUnity() + Vector3.up * 1.95f).ToList();
-            GroupIn(roofs, 26f, out Vector3 middle);
-            Film(gc, true);
-            PlaceCamera(gc, EyeFor(gc, middle, roofs, 13f, 2.4f, float.NaN, 52f, out _), middle - Vector3.up * 1.2f, 52f);
-            yield return Seconds(1f);
+            yield return FleetFilm(gc, cars, 15f, 2.8f);
             yield return Capture("fleet_10_light_bars");
             yield return MeasureFrames("three light bars at night", 3f);
             Film(gc, false);
@@ -268,7 +281,7 @@ namespace Afterfall.Presentation
 
         private sealed class FleetFigures
         {
-            public float ToSixty, Stands, Field;
+            public float ToSixty, Stands, Field, Lean;
         }
 
         private IEnumerator FleetDrives(GameController gc)
@@ -294,10 +307,10 @@ namespace Afterfall.Presentation
                 all[id] = f;
                 yield return FleetDrive(gc, id, lane, aside, open, f);
             }
-            yield return FleetSwerve(gc, "van", lane);
-            yield return FleetSwerve(gc, "ambulance", lane);
+            foreach (string id in new[] { "sedan", "van", "ambulance" }) yield return FleetSwerve(gc, id, lane, all);
             FleetFigures sedan = all["sedan"], van = all["van"], suv = all["suv"];
             Check(van.ToSixty > sedan.ToSixty && van.Stands > sedan.Stands * 1.1f, $"The van drives like a heavy vehicle: {van.ToSixty:0.0} s and {van.Stands:0.0} m against the sedan's {sedan.ToSixty:0.0} s and {sedan.Stands:0.0} m");
+            Check(van.Lean > sedan.Lean * 1.4f && all["ambulance"].Lean > sedan.Lean * 1.4f, $"The tall ones lean: the van {van.Lean:0.0} degrees and the ambulance {all["ambulance"].Lean:0.0}, the sedan {sedan.Lean:0.0}");
             Check(suv.Field > sedan.Field && suv.Field > van.Field * 1.15f, $"Across the field the off-roader leaves them behind: {suv.Field:0} km/h, the sedan {sedan.Field:0}, the van {van.Field:0}");
         }
 
@@ -365,7 +378,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>The wheel thrown over at speed: a tall vehicle leans a long way out, and stays on its wheels.</summary>
-        private IEnumerator FleetSwerve(GameController gc, string id, Lane lane)
+        private IEnumerator FleetSwerve(GameController gc, string id, Lane lane, Dictionary<string, FleetFigures> all)
         {
             VehicleView car = null;
             yield return DrivingCar(gc, id, lane.At(gc, 6f), lane.Yaw, null, v => car = v);
@@ -377,13 +390,13 @@ namespace Afterfall.Presentation
                 DrivingSteer(gc, car, lane, 95f);
                 return car.ForwardSpeed * 3.6f >= 52f || lane.Along(car.transform.position) > 200f;
             }, 25f);
-            float speed = car.ForwardSpeed * 3.6f, yaw = car.transform.eulerAngles.y, lean = 0f, began = Time.time;
+            float speed = car.ForwardSpeed * 3.6f, lean = 0f, level = Mathf.DeltaAngle(0f, car.transform.eulerAngles.z), began = Time.time;
             bool shot = false;
             while (Time.time - began < 2.4f)
             {
                 // One way, then hard the other: that is what tips a van.
-                gc.ScriptedDriving = new Vector3(Time.time - began < 1.1f ? 1f : -1f, 0f, 0f);
-                lean = Mathf.Max(lean, Mathf.Abs(Mathf.DeltaAngle(0f, car.transform.eulerAngles.z)));
+                gc.ScriptedDriving = new Vector3(Time.time - began < 1.1f ? -1f : 1f, 0f, 0f);
+                lean = Mathf.Max(lean, Mathf.Abs(Mathf.DeltaAngle(level, car.transform.eulerAngles.z)));
                 if (!shot && Time.time - began > 0.8f)
                 {
                     shot = true;
@@ -392,8 +405,10 @@ namespace Afterfall.Presentation
                 yield return null;
             }
             yield return DrivingHalt(gc, car, lane);
+            if (!all.TryGetValue(id, out FleetFigures f)) all[id] = f = new FleetFigures();
+            f.Lean = lean;
             float after = Vector3.Angle(car.transform.up, Vector3.up);
-            Check(speed > 45f && lean > 1f && lean < 25f && after < 15f, $"The {FleetWord(car.Def)} thrown about at {speed:0} km/h leans {lean:0.0} degrees and stands on its wheels again (tilt {after:0} degrees)");
+            Check(speed > 45f && lean < 25f && after < 15f, $"The {FleetWord(car.Def)} thrown about at {speed:0} km/h leans {lean:0.0} degrees and stands on its wheels again (tilt {after:0} degrees)");
             yield return DrivingLeave(gc, car, true);
         }
     }

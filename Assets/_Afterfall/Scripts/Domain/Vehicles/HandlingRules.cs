@@ -50,6 +50,29 @@ namespace Afterfall.Domain.Vehicles
         /// </summary>
         public static float TipsAt(VehicleDefinition def) => def.WheelHalfTrack / Math.Max(0.1f, def.MassHeight);
 
+        /// <summary>
+        /// The springs at each wheel (N/m for each kg of the vehicle), and the bars across the axles that hold its body level (N for
+        /// each kg and the whole travel). Tall vehicles ride softly, which is what shows how heavy they are.
+        /// </summary>
+        public static float SpringRate(VehicleDefinition def) => PlainSpring / (float)Math.Sqrt(Math.Max(1f, def.Lean));
+        public static float RollBar(VehicleDefinition def) => PlainBar * Math.Max(0.15f, 1f - (def.Lean - 1f) * 1.2f);
+
+        /// <summary>Where the springs hold the wheels (0..1 of their travel): softer ones further out, so that every body rides as high.</summary>
+        public static float SpringTarget(VehicleDefinition def) => 0.45f + 9.81f / (4f * SuspensionTravel) * (1f / SpringRate(def) - 1f / PlainSpring);
+
+        /// <summary>Degrees the body leans out in a steady corner of <paramref name="g"/>.</summary>
+        public static float LeanDegrees(VehicleDefinition def, float g)
+        {
+            float half = def.WheelHalfTrack * def.WheelHalfTrack, arm = 9.81f * (def.MassHeight - WheelForceHeight);
+            float stiff = 4f * SpringRate(def) * half + 8f * RollBar(def) * half / SuspensionTravel - arm;
+            return (float)(g * arm / Math.Max(1f, stiff) * 180.0 / Math.PI);
+        }
+
+        /// <summary>How far a wheel moves (m), and how high above the ground its forces reach the body.</summary>
+        public const float SuspensionTravel = 0.24f, WheelForceHeight = 0.1f;
+
+        private const float PlainSpring = 26f, PlainBar = 8f;
+
         /// <summary>Metres to stand from a speed (m/s) with a grip (1: dry asphalt): the rule of thumb behind what the wheels do.</summary>
         public static float StoppingMetres(float speed, float grip) => speed * speed / (2f * ForwardGrip * grip * 9.81f);
     }

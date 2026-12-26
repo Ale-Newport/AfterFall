@@ -160,7 +160,7 @@ namespace Afterfall.Presentation
         private void LevelAxle(int left)
         {
             int right = left + 1;
-            float force = (_travel[left] - _travel[right]) * Def.Mass * 8f / Def.Lean;
+            float force = (_travel[left] - _travel[right]) * Def.Mass * HandlingRules.RollBar(Def);
             if (_touches[left]) _rb.AddForceAtPosition(transform.up * -force, _wheels[left].transform.position);
             if (_touches[right]) _rb.AddForceAtPosition(transform.up * force, _wheels[right].transform.position);
         }
