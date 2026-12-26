@@ -781,14 +781,15 @@ namespace Afterfall.Presentation
         private static Vector3 StandSpot(GameController gc, Structure st)
         {
             BuildingDefinition def = gc.Session.Content.Building(st.DefId);
-            return FreeSpotNear(gc, st.Position.ToUnity(), 0.5f * Mathf.Max(def.SizeX, def.SizeZ) + 1.2f);
+            return FreeSpotNear(gc, st.Position.ToUnity(), 0.5f * Mathf.Max(def.SizeX, def.SizeZ) + 1.2f, gc.Sync.StructureViewOf(st.Id));
         }
 
         /// <summary>
         /// A spot about <paramref name="distance"/> from <paramref name="center"/> where a person fits, at the centre's floor height:
-        /// at each distance first one where the camera behind them is clear of trees, posts and walls too.
+        /// at each distance first one where the camera behind them is clear of trees, posts and walls too. With <paramref name="of"/>
+        /// nothing else stands between the spot and that structure, such as the wall of the house it is in.
         /// </summary>
-        private static Vector3 FreeSpotNear(GameController gc, Vector3 center, float distance)
+        private static Vector3 FreeSpotNear(GameController gc, Vector3 center, float distance, StructureView of = null)
         {
             int solid = Layers.Mask(Layers.Structure, Layers.Prop, Layers.Resource);
             FindUprights(gc, center, distance + 12f);
@@ -800,10 +801,18 @@ namespace Afterfall.Presentation
                     Vector3 p = center + new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d);
                     // Indoors the floor can sit above the terrain: stand on whatever is below head height.
                     p.y = Physics.Raycast(new Vector3(p.x, center.y + 1.6f, p.z), Vector3.down, out RaycastHit hit, 4f, Layers.SolidMask, QueryTriggerInteraction.Ignore) ? hit.point.y + 0.05f : gc.GroundHeight(p) + 0.05f;
-                    if (!Physics.CheckCapsule(p + Vector3.up * 0.4f, p + Vector3.up * 1.6f, 0.35f, solid, QueryTriggerInteraction.Ignore) && (i >= 12 || ShoulderClear(p, center))) return p;
+                    if (!Physics.CheckCapsule(p + Vector3.up * 0.4f, p + Vector3.up * 1.6f, 0.35f, solid, QueryTriggerInteraction.Ignore) && (of == null || InTheOpen(p, center, of))
+                        && (i >= 12 || ShoulderClear(p, center))) return p;
                 }
             }
             return Ground(gc, center + new Vector3(distance, 0f, 0f));
+        }
+
+        /// <summary>Whether a structure can be reached from a spot: the first thing on the straight line to it is the structure itself.</summary>
+        private static bool InTheOpen(Vector3 spot, Vector3 center, StructureView of)
+        {
+            Vector3 to = center + Vector3.up * 0.6f;
+            return !Physics.Linecast(new Vector3(spot.x, to.y, spot.z), to, out RaycastHit hit, Layers.SolidMask, QueryTriggerInteraction.Ignore) || hit.collider.GetComponentInParent<StructureView>() == of;
         }
 
         /// <summary>

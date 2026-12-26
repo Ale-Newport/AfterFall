@@ -274,14 +274,20 @@ namespace Afterfall.Domain.AI
                 z.StallTime = 0f;
                 Structure blocker = NearestBlocker(z.Position, BreachReach);
                 if (FindWindow(z, blocker == null ? BreachReach : Vec3.DistanceXZ(blocker.Position, z.Position) - FootprintRadius(blocker))) return WorkAtWindow(z, a, p, dt, now);
+                // Neither a barrier nor a window within reach: there may be a door farther along the wall.
+                blocker = blocker ?? DoorTowards(z.Position, GoalOf(z));
                 if (blocker == null || !JoinBatterers(blocker.Id)) return false;
                 z.BreachTarget = blocker.Id;
+                z.LastKnownTarget = GoalOf(z);
+                z.LastGoalDistance = -1f;
             }
-            if (!_world.Structures.TryGetValue(z.BreachTarget, out Structure target) || Vec3.DistanceXZ(target.Position, z.Position) > BreachReach + FootprintRadius(target))
+            if (!_world.Structures.TryGetValue(z.BreachTarget, out Structure target) || !StillInTheWay(target) || PreyIsOut(z, p, target))
             {
                 z.BreachTarget = EntityId.None;
                 return false;
             }
+            if (GoesUpTo(target, z, a, dt)) return true;
+            if (!z.BreachTarget.IsValid) return false;
 
             z.AttackCooldown = Math.Max(0f, z.AttackCooldown - dt);
             var d = new ZombieDecision { FaceTarget = true, FacePosition = target.Position };
