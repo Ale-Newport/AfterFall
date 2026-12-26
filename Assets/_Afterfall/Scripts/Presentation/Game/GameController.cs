@@ -46,8 +46,8 @@ namespace Afterfall.Presentation
         /// <summary>Props, the city and the far terrain of a chunked world (null otherwise).</summary>
         public ChunkViews Chunks { get; private set; }
 
-        /// <summary>Low-poly stand-ins for the trees beyond the real tree views (chunked worlds only).</summary>
-        public FarTrees FarTrees { get; private set; }
+        /// <summary>Draws the trees of the countryside, near and far.</summary>
+        public Woods Woods { get; private set; }
 
         /// <summary>The city's real buildings around the survivor, with their floors and lifts (chunked worlds only).</summary>
         public CityBuildingViews CityBuildings { get; private set; }
@@ -123,8 +123,6 @@ namespace Afterfall.Presentation
                 // The basin: props, the city and the far terrain stream around the camera.
                 Chunks = gameObject.AddComponent<ChunkViews>();
                 Chunks.Initialize(this, Session.World.Layout, _worldRoot);
-                FarTrees = gameObject.AddComponent<FarTrees>();
-                FarTrees.Initialize(this, Session.World.Layout, _worldRoot);
                 CityBuildings = gameObject.AddComponent<CityBuildingViews>();
                 CityBuildings.Initialize(this, Session.World.Layout, _worldRoot);
                 DayNightCycle.FogScale = 0.33f;
@@ -137,6 +135,8 @@ namespace Afterfall.Presentation
             yield return null;
             ShowProgress("Growing the forest…");
             yield return null;
+            Woods = gameObject.AddComponent<Woods>();
+            Woods.Initialize(this, Session.World.Layout, _worldRoot);
 
             if (!Backdrop) Maps = new Afterfall.Presentation.UI.MapTextures(Session.World);
             Sync = new GameObject("Entities").AddComponent<WorldSync>();

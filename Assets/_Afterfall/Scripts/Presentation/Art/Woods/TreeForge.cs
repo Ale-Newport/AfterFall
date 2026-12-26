@@ -16,8 +16,8 @@ namespace Afterfall.Presentation.Art
     {
         /// <summary>Levels of detail: a few steps away, across a clearing, across a valley.</summary>
         public const int Levels = 3;
-        /// <summary>Kinds of bark, one slice of the bark sheet each.</summary>
-        public const int SpruceBark = 0, PineBark = 1, BirchBark = 2, OakBark = 3, DeadBark = 4;
+        /// <summary>Kinds of bark, one slice of the bark sheet each; the last is the stone of boulders.</summary>
+        public const int SpruceBark = 0, PineBark = 1, BirchBark = 2, OakBark = 3, DeadBark = 4, StoneBark = 5;
 
         public static int Variants(TreeKind kind) => kind == TreeKind.Dead ? 2 : kind == TreeKind.Birch || kind == TreeKind.Oak ? 3 : 4;
 
@@ -49,9 +49,29 @@ namespace Afterfall.Presentation.Art
                 case TreeKind.Oak: Oak(t, variant, level); break;
                 default: Dead(t, variant, level); break;
             }
+            if (level == Levels - 1) Join(t);
             t.Measure();
             return t;
         }
+
+        /// <summary>Puts the wood into the crown's mesh as plain coloured faces (uv.z below zero), so a tree far away is one draw.</summary>
+        private static void Join(TreeModel t)
+        {
+            TreeMesh b = t.Bark, c = t.Crown;
+            int first = c.Points.Count;
+            for (int i = 0; i < b.Points.Count; i++)
+            {
+                int kind = (int)MathF.Round(b.Uvs[i].Z);
+                Vector3 own = Vector3.Lerp(BarkSheet.Deep[kind], BarkSheet.Ridge[kind], kind == BirchBark ? 0.85f : 0.5f);
+                Vector4 k = b.Colours[i];
+                c.Add(b.Points[i], b.Normals[i], new Vector4(k.X * own.X, k.Y * own.Y, k.Z * own.Z, k.W), Solid, b.Sway[i]);
+            }
+            foreach (int i in b.Triangles) c.Triangles.Add(first + i);
+            b.Clear();
+        }
+
+        /// <summary>The place on the sheet that means: no spray, a plain face in the vertex colour.</summary>
+        private static readonly Vector3 Solid = new Vector3(0f, 0f, -1f);
 
         // ---------------------------------------------------------------- tools
 

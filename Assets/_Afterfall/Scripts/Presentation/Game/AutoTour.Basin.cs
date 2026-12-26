@@ -207,7 +207,7 @@ namespace Afterfall.Presentation
                 Check(Vector3.Distance(Flat(here), new Vector3(x, 0, z)) < 60f && gc.IsWorldReadyAt(here.FromWorld()),
                     $"At {name} {Fmt(here)}, {here.y:0} m: {l.GeneratedChunkCount} chunks made, city {v.DetailedChunks} detailed + {v.SkylineChunks} skyline, {gc.Sync.NodeViewCount} node views, {gc.TerrainTiles.LoadedTiles} tiles ({gc.TerrainTiles.PaintingTiles} painting, camera at {Fmt(gc.CameraRig.Camera.transform.position.ToWorld())}, ground {l.HeightAt(here.x, here.z):0} m)");
                 if (name == "the Lake District")
-                    Check(gc.FarTrees != null && gc.FarTrees.VisibleCells > 20, $"Distant trees stand in for the real ones beyond {WorldSync.NodeViewRadius:0} m: {gc.FarTrees?.VisibleCells} cells in {gc.FarTrees?.ChunkCount} chunks");
+                    Check(gc.Woods != null && gc.Woods.VisibleCells > 20, $"Distant trees stand in for the real ones: {gc.Woods?.VisibleCells} cells in {gc.Woods?.ChunkCount} chunks");
                 if (shot == 0)
                 {
                     float mw = Time.realtimeSinceStartup + P(20f);

@@ -43,7 +43,7 @@ namespace Afterfall.Presentation
                     Positions.Add(p);
                     Normals.Add(normal(p));
                     Colours.Add(shade(p));
-                    Uvs.Add(new Vector2(u + (right ? 0.5f - rim : rim), v + (tip ? 0.5f - rim : rim)));
+                    Uvs.Add(new Vector2(u + (right ? LeafAtlas.Wide - rim : rim), v + (tip ? LeafAtlas.Tall - rim : rim)));
                 }
                 Triangles.AddRange(new[] { first, first + 2, first + 1, first, first + 3, first + 2 });
             }

@@ -116,7 +116,7 @@ internal sealed class WoodsPicture
                         if (leaves)
                         {
                             Vector3 uv = mesh.Uvs[t[i]] * w0 + mesh.Uvs[t[i + 1]] * w1 + mesh.Uvs[t[i + 2]] * w2;
-                            if (Leaf(uv.X, uv.Y, 1).W < LeafAtlas.Cutoff) return;
+                            if (uv.Z >= 0f && Leaf(uv.X, uv.Y, 1).W < LeafAtlas.Cutoff) return;
                         }
                         float z = a.Z * w0 + c.Z * w1 + d.Z * w2;
                         if (z > _shadow[y * Map + x]) _shadow[y * Map + x] = z;
@@ -211,9 +211,10 @@ internal sealed class WoodsPicture
                 Vector3 sun = new Vector3(2.5f, 2.3f, 1.9f) * shade;
                 if (leaves)
                 {
-                    Vector4 leaf = Leaf(uv.X, uv.Y, level);
+                    bool solid = uv.Z < 0f;
+                    Vector4 leaf = solid ? new Vector4(0.6f, 0f, 0f, 9f) : Leaf(uv.X, uv.Y, level);
                     float edge = Math.Clamp(MathF.Abs(Vector3.Dot(flat, view)) * 3f - 0.15f, 0f, 1f);
-                    if (leaf.W * edge < LeafAtlas.Cutoff) return;
+                    if (!solid && leaf.W * edge < LeafAtlas.Cutoff) return;
                     Vector3 cross = Vector3.Normalize(Vector3.Cross(n, new Vector3(0.12f, 1f, 0.07f)));
                     n = Vector3.Normalize(n + (cross * leaf.Y + Vector3.Cross(cross, n) * leaf.Z) * 0.75f);
                     float facing = Vector3.Dot(n, Sun), front = Math.Clamp(facing * 0.8f + 0.2f, 0f, 1f);

@@ -5,32 +5,26 @@ namespace Afterfall.Presentation
 {
     /// <summary>
     /// Procedural visuals for harvestable resource nodes and items lying in the world. The models
-    /// come from MeshFactory.Nature (one cached mesh per material and variant, variant = id % 4);
-    /// this class picks the materials and adds the colliders gameplay and pathing rely on:
+    /// come from MeshFactory.Nature (one cached mesh per material and variant, variant = id % 4) and,
+    /// for trees, from WoodsKit; this class picks the materials and adds the colliders gameplay and pathing rely on:
     /// solid boxes or a trunk capsule on the node, trigger "Hitbox" children for foliage.
     /// </summary>
     public static class NodeVisuals
     {
-        // Trees sway as a whole from the ground: trunk and crown share the pivot and the strength,
-        // so the crown never slides off its trunk.
-        private const float PineWind = 0.22f, BirchWind = 0.32f;
-
-        private static readonly Mesh[] CrownLods = new Mesh[4];
         private static readonly Color BarkTint = new Color(0.36f, 0.29f, 0.23f);
-        private static readonly Color BirchTint = new Color(0.86f, 0.85f, 0.8f);
 
-        public static void Build(Transform root, ResourceNodeDefinition def, ResourceNodeState state)
+        /// <param name="drawn">Standing trees are drawn by <see cref="Woods"/>; the node only needs its colliders.</param>
+        public static void Build(Transform root, ResourceNodeDefinition def, ResourceNodeState state, bool drawn = false)
         {
             int v = (int)(state.Id.Value % 4);
             bool depleted = state.Depleted;
+            if (WoodsKit.TryTree(def.Visual, out Art.TreeKind kind))
+            {
+                Tree(root, kind, state, drawn);
+                return;
+            }
             switch (def.Visual)
             {
-                case "tree_pine":
-                    Tree(root, v, depleted, false);
-                    break;
-                case "tree_birch":
-                    Tree(root, v, depleted, true);
-                    break;
                 case "branches":
                     Shapes.Mesh(root, "Branches", MeshFactory.NatureBranches(v, depleted), MaterialLibrary.Surface(Art.Surface.Bark, BarkTint), Vector3.zero);
                     Collider(root, new Vector3(0, 0.3f, 0), new Vector3(1.6f, 0.6f, 1.6f), true);
@@ -111,52 +105,23 @@ namespace Afterfall.Presentation
         private static Material Rubber => MaterialLibrary.Surface(Art.Surface.Rubber, new Color(0.13f, 0.12f, 0.12f));
         private static Material Concrete => MaterialLibrary.Surface(Art.Surface.Concrete, new Color(0.56f, 0.55f, 0.52f));
 
-        /// <summary>A standing tree (trunk capsule + foliage hitbox) or its stump with a fresh cut face.</summary>
-        private static void Tree(Transform root, int v, bool depleted, bool birch)
+        /// <summary>
+        /// A standing tree (trunk capsule and a hitbox around it) or the stump of the very same trunk. In a running game
+        /// <see cref="Woods"/> draws the standing ones, so here they are colliders alone.
+        /// </summary>
+        private static void Tree(Transform root, Art.TreeKind kind, ResourceNodeState state, bool drawn)
         {
-            float radius = birch ? 0.26f : 0.38f;
-            GameObject trunk;
-            if (depleted)
+            float radius = kind == Art.TreeKind.Birch ? 0.26f : kind == Art.TreeKind.Oak ? 0.42f : 0.38f;
+            int model = state.Position.SqrMagnitude > 0f ? Woods.ModelAt(kind, state.Position) : WoodsKit.ModelOf(kind, (int)(state.Id.Value % 12));
+            if (state.Depleted)
             {
-                Mesh[] stump = MeshFactory.NatureStump(v, birch);
-                trunk = Shapes.Mesh(root, "Trunk", stump[0], birch ? MaterialLibrary.Surface(Art.NatureSurfaces.BirchBark, BirchTint) : MaterialLibrary.Surface(Art.Surface.Bark, BarkTint), Vector3.zero);
-                Color wood = birch ? new Color(0.8f, 0.7f, 0.56f) : new Color(0.74f, 0.58f, 0.42f);
-                Shapes.Mesh(root, "Cut", stump[1], MaterialLibrary.Surface(Art.NatureSurfaces.EndGrain, wood, objectSpace: true), Vector3.zero);
-                TrunkCollider(trunk, radius, 0.6f);
+                GameObject stump = Shapes.Mesh(root, "Trunk", WoodsKit.Stump(model), WoodsKit.Bark, Vector3.zero);
+                stump.GetComponent<MeshRenderer>().lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                TrunkCollider(stump, radius, 0.6f);
                 return;
             }
-            Mesh[] tree = birch ? MeshFactory.NatureBirch(v) : MeshFactory.NaturePine(v);
-            Material bark = birch
-                ? MaterialLibrary.Surface(Art.NatureSurfaces.BirchBark, BirchTint, wind: BirchWind)
-                : MaterialLibrary.Surface(Art.Surface.Bark, BarkTint, wind: PineWind);
-            Material crown = birch
-                ? LeafMaterial.Get(BirchWind)
-                : MaterialLibrary.Surface(Art.Surface.Needles, new Color(0.25f, 0.34f, 0.21f), tileScale: 0.5f, wind: PineWind);
-            trunk = Shapes.Mesh(root, "Trunk", tree[0], bark, Vector3.zero);
-            var canopy = Shapes.Mesh(root, "Crown", tree[1], crown, Vector3.zero);
-            if (birch)
-            {
-                Renderer Crown(string name, Mesh mesh, bool shadow) => Shapes.Mesh(canopy.transform, name, mesh, crown, Vector3.zero, null, shadow).GetComponent<Renderer>();
-                var group = canopy.AddComponent<LODGroup>();
-                group.SetLODs(new[]
-                {
-                    new LOD(0.16f, new[] { canopy.GetComponent<Renderer>() }),
-                    new LOD(0.045f, new[] { Crown("Middle crown", tree[2], true) }),
-                    new LOD(0f, new[] { Crown("Distant crown", tree[3], false) })
-                });
-                group.RecalculateBounds();
-            }
-            else if (CrownLods[v] != null || (CrownLods[v] = Resources.Load<Mesh>("MeshLOD/PineCrown" + v)) != null)
-            {
-                var reduced = Shapes.Mesh(canopy.transform, "Distant crown", CrownLods[v], crown, Vector3.zero);
-                var group = canopy.AddComponent<LODGroup>();
-                group.SetLODs(new[]
-                {
-                    new LOD(0.16f, new Renderer[] { canopy.GetComponent<Renderer>() }),
-                    new LOD(0f, new Renderer[] { reduced.GetComponent<Renderer>() })
-                });
-                group.RecalculateBounds();
-            }
+            GameObject trunk = drawn ? new GameObject("Trunk") : WoodsKit.Place(root, "Trunk", model);
+            if (drawn) trunk.transform.SetParent(root, false);
             TrunkCollider(trunk, radius, 2.6f);
             Collider(root, new Vector3(0, 2.5f, 0), new Vector3(1.2f, 4f, 1.2f), true);
         }

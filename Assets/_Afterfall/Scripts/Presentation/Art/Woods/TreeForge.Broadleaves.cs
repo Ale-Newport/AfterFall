@@ -70,9 +70,9 @@ namespace Afterfall.Presentation.Art
                     float at = 0.32f + 0.2f * b, side = (b & 1) == 0 ? 1f : -1f, m = l * (0.52f - 0.1f * b) * Roll(seed, i * 7 + b, 17, 0.8f, 1.25f);
                     bool main = b == arms;
                     Vector3 from = At(at), d = Unit(way * 0.65f + aside * side + Up * Roll(seed, i * 7 + b, 18, 0.1f, 0.75f), way);
-                    Func<float, Vector3> along = main ? (Func<float, Vector3>)(s => At(Mix(0.45f, 1f, s))) : s => from + d * (m * s) - Up * (0.3f * m * s * s);
+                    Func<float, Vector3> along = main ? (Func<float, Vector3>)(s => At(Mix(leader ? 0f : 0.45f, 1f, s))) : s => from + d * (m * s) - Up * (0.3f * m * s * s);
                     if (!main && level == 0) Branch(along, 0f, 1f, thick * 0.45f, 0.003f, 4, 3, swing * at, swing, 0.7f);
-                    int many = level == 0 ? (main ? 5 + (int)(l * 3f) : 3 + (int)(m * 5f)) : level == 1 ? (main ? 2 : 1) : 1 + (int)(l * 0.7f);
+                    int many = level == 0 ? (leader ? 14 : main ? 5 + (int)(l * 3f) : 3 + (int)(m * 5f)) : level == 1 ? (main ? 2 : 1) : 1 + (int)(l * 0.7f);
                     for (int j = 0; j < many; j++, twigs++)
                     {
                         int q = seed + twigs * 11 + level * 5003;

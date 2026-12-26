@@ -18,6 +18,8 @@ internal static class WoodsPreview
         if (Wanted("bark")) Bark(outDir, bark);
         if (Wanted("trees")) Trees(outDir, leaves, bark);
         if (Wanted("forest")) Forest(outDir, leaves, bark);
+        if (Wanted("shrubs")) Shrubs(outDir, leaves, bark);
+        if (Wanted("standins")) StandIns(outDir, leaves, bark);
         return 0;
     }
 
@@ -67,6 +69,55 @@ internal static class WoodsPreview
             var close = new WoodsPicture(1600, 900, leaves, bark);
             close.Add(TreeForge.Grow(kind, 0, 0), Vector3.Zero, 0.4f, 1f);
             Png.Write(Path.Combine(outDir, $"close_{kind}.png".ToLowerInvariant()), 1600, 900, close.Render(new Vector3(1.5f, 1.65f, -4.6f), new Vector3(0f, 3f, 0f), 60f));
+        }
+    }
+
+    private static void StandIns(string outDir, byte[][] leaves, BarkSheet bark)
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        StandInSheet sheet = StandInSheet.Draw(leaves, bark);
+        Console.WriteLine($"stand-ins drawn in {watch.ElapsedMilliseconds} ms");
+        for (int level = 0; level < 5; level += 2)
+        {
+            int w = StandInSheet.Width >> level, h = StandInSheet.Height >> level;
+            var image = new byte[w * h * 4];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    int i = (y * w + x) * 4, o = ((h - 1 - y) * w + x) * 4, shape = (y * 4 / h * 16 + x * 16 / w) / 4;
+                    byte[] b = sheet.Levels[level];
+                    float nx = b[i + 1] / 127.5f - 1f, light = 0.5f + 0.9f * Math.Clamp(-nx * 0.6f + 0.55f, 0f, 1f);
+                    Vector3 c = Vector3.Lerp(sheet.Leaf[shape], sheet.Wood[shape], b[i + 2] / 255f) * (b[i] / 255f * 2f) * light * 1.6f;
+                    bool on = b[i + 3] / 255f >= LeafAtlas.Cutoff;
+                    image[o] = on ? Tone(c.X) : (byte)196;
+                    image[o + 1] = on ? Tone(c.Y) : (byte)204;
+                    image[o + 2] = on ? Tone(c.Z) : (byte)212;
+                    image[o + 3] = 255;
+                }
+            Png.Write(Path.Combine(outDir, $"standins_{level}.png"), w, h, image);
+        }
+    }
+
+    private static void Shrubs(string outDir, byte[][] leaves, BarkSheet bark)
+    {
+        for (int level = 0; level < TreeForge.ShrubLevels; level++)
+        {
+            var picture = new WoodsPicture(1600, 900, leaves, bark);
+            for (int k = 0; k < TreeForge.ShrubKinds; k++)
+            {
+                string counts = "";
+                for (int v = 0; v < TreeForge.ShrubVariants; v++)
+                {
+                    TreeModel t = TreeForge.Grow((ShrubKind)k, v, level);
+                    counts += $" {t.Bark.Triangles.Count / 3}+{t.Crown.Triangles.Count / 3} ({t.Height:0.0} m, {t.Radius:0.0} m)";
+                    bool low = k >= (int)ShrubKind.Log;
+                    picture.Add(t, low ? new Vector3(k == 8 ? 2.5f : k == 9 ? 4.8f : k == 10 ? 7.6f : (k - 7f) * 5f, 0f, -3f + v * 2.1f) : new Vector3((k - 2.5f) * 3.4f, 0f, 3f + v * 4f), v, 1f);
+                }
+                Console.WriteLine($"{(ShrubKind)k} level {level}:{counts}");
+            }
+            if (level == 0)
+                for (int k = 0; k < 5; k++) picture.Add(TreeForge.CutStump((TreeKind)k, 0), new Vector3(-3f + k * 1.1f, 0f, -5.4f), k, 1f);
+            Png.Write(Path.Combine(outDir, $"shrubs_{level}.png"), 1600, 900, picture.Render(new Vector3(0f, 3.2f, -9f), new Vector3(0f, 0.6f, 3f), 55f));
         }
     }
 

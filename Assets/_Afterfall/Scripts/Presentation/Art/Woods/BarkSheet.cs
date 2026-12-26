@@ -8,26 +8,26 @@ namespace Afterfall.Presentation.Art
     /// <summary>
     /// The barks of the forest, one slice each in the order of <see cref="TreeForge.SpruceBark"/> and the rest: plates,
     /// scales, furrows and splits as slopes (red, green), how light a spot is between the crevices and the ridges
-    /// (blue) and where the kind's second colour lies (alpha). A slice wraps in both directions and covers
+    /// (blue) and where the kind's second colour lies (alpha), and the stone of boulders. A slice wraps in both directions and covers
     /// <see cref="Wide"/> by <see cref="Tall"/> metres of a trunk.
     /// </summary>
     public sealed class BarkSheet
     {
-        public const int Slices = 5, Width = 512, Height = 1024;
+        public const int Slices = 6, Width = 512, Height = 1024;
         public const float Wide = 0.85f, Tall = 1.7f;
 
         /// <summary>Linear colours of a bark: down in its cracks, on its ridges, and of its second growth (lichen, scars).</summary>
         public static readonly Vector3[] Deep =
         {
-            new Vector3(0.066f, 0.047f, 0.034f), new Vector3(0.045f, 0.028f, 0.019f), new Vector3(0.05f, 0.043f, 0.037f), new Vector3(0.036f, 0.029f, 0.022f), new Vector3(0.06f, 0.05f, 0.041f)
+            new Vector3(0.066f, 0.047f, 0.034f), new Vector3(0.045f, 0.028f, 0.019f), new Vector3(0.05f, 0.043f, 0.037f), new Vector3(0.036f, 0.029f, 0.022f), new Vector3(0.06f, 0.05f, 0.041f), new Vector3(0.075f, 0.071f, 0.063f)
         };
         public static readonly Vector3[] Ridge =
         {
-            new Vector3(0.235f, 0.18f, 0.135f), new Vector3(0.25f, 0.165f, 0.112f), new Vector3(0.62f, 0.595f, 0.535f), new Vector3(0.225f, 0.19f, 0.148f), new Vector3(0.285f, 0.262f, 0.228f)
+            new Vector3(0.235f, 0.18f, 0.135f), new Vector3(0.25f, 0.165f, 0.112f), new Vector3(0.62f, 0.595f, 0.535f), new Vector3(0.225f, 0.19f, 0.148f), new Vector3(0.285f, 0.262f, 0.228f), new Vector3(0.215f, 0.207f, 0.19f)
         };
         public static readonly Vector3[] Second =
         {
-            new Vector3(0.2f, 0.205f, 0.16f), new Vector3(0.3f, 0.215f, 0.155f), new Vector3(0.033f, 0.029f, 0.026f), new Vector3(0.21f, 0.215f, 0.165f), new Vector3(0.12f, 0.08f, 0.052f)
+            new Vector3(0.2f, 0.205f, 0.16f), new Vector3(0.3f, 0.215f, 0.155f), new Vector3(0.033f, 0.029f, 0.026f), new Vector3(0.21f, 0.215f, 0.165f), new Vector3(0.12f, 0.08f, 0.052f), new Vector3(0.3f, 0.3f, 0.245f)
         };
 
         /// <summary>The slices with their mip levels (RGBA): Levels[slice][level].</summary>
@@ -58,7 +58,8 @@ namespace Afterfall.Presentation.Art
                         case TreeForge.PineBark: Pine(u, v, out height[i], out tone[i], out second[i]); break;
                         case TreeForge.BirchBark: Birch(u, v, out height[i], out tone[i], out second[i]); break;
                         case TreeForge.OakBark: Oak(u, v, out height[i], out tone[i], out second[i]); break;
-                        default: Bare(u, v, out height[i], out tone[i], out second[i]); break;
+                        case TreeForge.DeadBark: Bare(u, v, out height[i], out tone[i], out second[i]); break;
+                        default: Stone(u, v, out height[i], out tone[i], out second[i]); break;
                     }
                 }
             });
@@ -110,7 +111,7 @@ namespace Afterfall.Presentation.Art
         /// <summary>The colour and slope at a place on a trunk, for drawing without a graphics card; <paramref name="pixels"/> are screen pixels to a metre.</summary>
         public void Sample(int slice, float u, float along, float pixels, out Vector3 albedo, out Vector2 slope)
         {
-            int level = Math.Clamp((int)MathF.Round(MathF.Log2(MathF.Max(1f, Width / Wide / MathF.Max(1f, pixels)))), 0, Levels[slice].Length - 1);
+            int level = Math.Clamp((int)MathF.Round(MathF.Log(MathF.Max(1f, Width / Wide / MathF.Max(1f, pixels)), 2f)), 0, Levels[slice].Length - 1);
             int w = Width >> level, h = Height >> level, x = Math.Clamp((int)(Frac(u) * w), 0, w - 1), y = Math.Clamp((int)(Frac(along / Tall) * h), 0, h - 1), i = (y * w + x) * 4;
             byte[] b = Levels[slice][level];
             slope = new Vector2(b[i] / 127.5f - 1f, b[i + 1] / 127.5f - 1f) * 1.3f;
@@ -210,6 +211,18 @@ namespace Afterfall.Presentation.Art
             height = grain * 0.12f + fine * 0.04f - split * 0.9f + strip * (0.45f + rough * 0.3f);
             tone = 0.68f + grain * 0.42f + fine * 0.16f + Fbm(u, v, 4, 5, 3, 1051) * 0.2f - split * 0.8f;
             second = strip * (0.8f + rough * 0.3f);
+        }
+
+        // Weathered stone: pits and grain, a few cracks through it, round spots of lichen.
+        private static void Stone(float u, float v, out float height, out float tone, out float second)
+        {
+            float broad = Fbm(u, v, 3, 6, 4, 1111), rough = Fbm(u, v, 14, 28, 4, 1117), grain = Fbm(u, v, 70, 140, 2, 1121);
+            float crack = SmoothStep(0.9f, 0.985f, Ridged(u + 0.03f * rough, v, 3, 5, 3, 1123)), pits = SmoothStep(0.22f, 0.5f, Fbm(u, v, 34, 68, 2, 1129));
+            Voronoi(u + 0.01f * rough, v + 0.005f * rough, 9, 18, 1133, out float f1, out _, out int id);
+            float spot = Hash01(id, 1139), lichen = SmoothStep(0.34f * spot, 0.34f * spot - 0.1f, f1) * SmoothStep(0.45f, 0.6f, spot);
+            height = broad * 0.7f + rough * 0.5f + grain * 0.08f - crack * 0.8f - pits * 0.2f;
+            tone = 0.55f + broad * 0.35f + rough * 0.4f + grain * 0.22f - crack * 0.5f - pits * 0.22f;
+            second = lichen * (0.7f + 0.3f * grain);
         }
     }
 }

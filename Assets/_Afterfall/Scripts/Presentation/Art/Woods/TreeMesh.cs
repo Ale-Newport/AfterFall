@@ -28,6 +28,16 @@ namespace Afterfall.Presentation.Art
             return Points.Count - 1;
         }
 
+        internal void Clear()
+        {
+            Points.Clear();
+            Normals.Clear();
+            Colours.Clear();
+            Uvs.Clear();
+            Sway.Clear();
+            Triangles.Clear();
+        }
+
         /// <summary>A triangle whose front looks along <paramref name="outward"/>.</summary>
         public void Face(int a, int b, int c, Vector3 outward)
         {

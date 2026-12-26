@@ -290,7 +290,7 @@ namespace Afterfall.Presentation.Art
             }
             float wet = Roll(seed, 91) * 6.283f;
             // On pale bark the same moss and the splashed earth stand out darker.
-            Vector3 green = bark == BirchBark || bark == DeadBark ? new Vector3(0.36f, 0.4f, 0.2f) : new Vector3(0.62f, 0.94f, 0.4f);
+            Vector3 green = bark == BirchBark || bark == DeadBark ? new Vector3(0.36f, 0.4f, 0.2f) : new Vector3(0.52f, 0.72f, 0.32f);
             Stem(m, path, width, sides, bark, (i, p, n) =>
             {
                 Vector4 c = skin(p.Y);
