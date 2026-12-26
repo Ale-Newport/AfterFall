@@ -184,7 +184,10 @@ internal static class WoodsPreview
                     float light = 0.45f + 0.75f * Math.Clamp(-0.4f * nx + 0.5f * ny + 0.75f * MathF.Sqrt(MathF.Max(0f, 1f - nx * nx - ny * ny)), 0f, 1f);
                     float[] tint = (x * LeafAtlas.Across / w + y * LeafAtlas.Down / h * LeafAtlas.Across) switch
                     {
-                        4 or 5 => new[] { 0.09f, 0.14f, 0.055f }, 6 => new[] { 0.11f, 0.15f, 0.065f }, 10 => new[] { 0.2f, 0.17f, 0.14f }, _ => new[] { 0.12f, 0.17f, 0.045f }
+                        4 or 5 => new[] { 0.09f, 0.14f, 0.055f },
+                        6 => new[] { 0.11f, 0.15f, 0.065f },
+                        10 => new[] { 0.2f, 0.17f, 0.14f },
+                        _ => new[] { 0.12f, 0.17f, 0.045f }
                     };
                     for (int c = 0; c < 3; c++) image[o + c] = inside ? (byte)(255f * Math.Clamp(MathF.Pow(tint[c] * tone * light * 1.8f, 1f / 2.2f), 0f, 1f)) : (byte)(196 + c * 8);
                     image[o + 3] = 255;

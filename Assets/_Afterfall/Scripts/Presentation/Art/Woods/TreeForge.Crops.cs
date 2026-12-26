@@ -291,7 +291,10 @@ namespace Afterfall.Presentation.Art
             }
             Vector4 colour = (n % 4) switch
             {
-                0 => new Vector4(0.78f, 0.27f, 0.02f, 1f), 1 => new Vector4(0.62f, 0.05f, 0.035f, 1f), 2 => new Vector4(0.8f, 0.78f, 0.72f, 1f), _ => new Vector4(0.3f, 0.2f, 0.58f, 1f)
+                0 => new Vector4(0.78f, 0.27f, 0.02f, 1f),
+                1 => new Vector4(0.62f, 0.05f, 0.035f, 1f),
+                2 => new Vector4(0.8f, 0.78f, 0.72f, 1f),
+                _ => new Vector4(0.3f, 0.2f, 0.58f, 1f)
             };
             var eye = n % 4 == 1 ? new Vector4(0.03f, 0.025f, 0.03f, 1f) : new Vector4(0.7f, 0.42f, 0.03f, 1f);
             var green = new Vector4(0.12f, 0.18f, 0.06f, 0.7f);

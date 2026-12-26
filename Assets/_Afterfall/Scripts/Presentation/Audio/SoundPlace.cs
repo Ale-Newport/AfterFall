@@ -18,7 +18,6 @@ namespace Afterfall.Presentation
         private const float Every = 0.5f, GlassReach = 1.3f;
 
         private readonly GameController _gc;
-        private readonly List<Terrain> _terrains = new List<Terrain>();
         private readonly List<Vec3> _glass = new List<Vec3>();
         private Task<List<Vec3>> _lookForGlass;
         private long _glassChunk = long.MinValue;
@@ -191,28 +190,8 @@ namespace Afterfall.Presentation
 
         private Ground OfTerrain(Vector3 at)
         {
-            Terrain.GetActiveTerrains(_terrains);
-            foreach (Terrain t in _terrains)
-            {
-                TerrainData data = t.terrainData;
-                Vector3 local = at - t.transform.position, size = data.size;
-                if (local.x < 0f || local.z < 0f || local.x > size.x || local.z > size.z) continue;
-                int maps = data.alphamapTextureCount, side = data.alphamapResolution, best = 0;
-                int px = Mathf.Clamp((int)(local.x / size.x * side), 0, side - 1), pz = Mathf.Clamp((int)(local.z / size.z * side), 0, side - 1);
-                float most = 0f;
-                for (int i = 0; i < maps; i++)
-                {
-                    Color c = data.GetAlphamapTexture(i).GetPixel(px, pz);
-                    for (int k = 0; k < 4; k++)
-                    {
-                        if (c[k] <= most) continue;
-                        most = c[k];
-                        best = i * 4 + k;
-                    }
-                }
-                return FootstepRules.OfTerrain(best, true, Scene.Rain > 0.05f ? Mathf.Max(Scene.Rain, Wet) : Wet * 0.6f, 0f);
-            }
-            return Ground.Dirt;
+            int layer = _gc.TerrainTiles != null ? _gc.TerrainTiles.LayerAt(at) : -1;
+            return layer < 0 ? Ground.Dirt : FootstepRules.OfTerrain(layer, true, Scene.Rain > 0.05f ? Mathf.Max(Scene.Rain, Wet) : Wet * 0.6f, 0f);
         }
 
         // ------------------------------------------------------------------ broken glass in the streets

@@ -658,6 +658,26 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator StepsAndTyresHearTheGroundThatIsPainted()
+        {
+            yield return StartGame(4332);
+            var heard = new System.Collections.Generic.HashSet<Afterfall.Domain.Audio.Ground>();
+            Vector3 middle = Game.Player.transform.position;
+            for (int i = 0; i < 1600; i++)
+            {
+                Vector3 at = middle + new Vector3((i % 40 - 20) * 6f, 80f, (i / 40 - 20) * 6f);
+                if (!Physics.Raycast(at, Vector3.down, out RaycastHit hit, 200f, Layers.SolidMask, QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider)) continue;
+                var ground = Game.Audio.Place.GroundOf(hit.point, hit.collider);
+                if (ground == Afterfall.Domain.Audio.Ground.Water) continue;
+                heard.Add(ground);
+                bool road = ground == Afterfall.Domain.Audio.Ground.Asphalt || ground == Afterfall.Domain.Audio.Ground.Concrete;
+                bool hard = Game.TerrainTiles.SurfaceAt(hit.point) == Afterfall.Domain.Vehicles.RoadSurface.Asphalt || Game.TerrainTiles.SurfaceAt(hit.point) == Afterfall.Domain.Vehicles.RoadSurface.Rock;
+                Assert.AreEqual(hard, road, $"{ground} is heard at {hit.point}, the wheels stand on {Game.TerrainTiles.SurfaceAt(hit.point)}");
+            }
+            Assert.GreaterOrEqual(heard.Count, 3, "a road, a field and a wood within 120 m of the start: " + string.Join(", ", heard));
+        }
+
+        [UnityTest]
         public IEnumerator QuitDuringTheLoadingScreenCannotStartAnotherWorld()
         {
             SceneManager.LoadScene(MainScene);
