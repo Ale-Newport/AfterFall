@@ -21,6 +21,23 @@ namespace Afterfall.Presentation.UI
         /// <summary>The panel of the vitals in the corner; what stands above it ends there.</summary>
         internal Rect Vitals => _vitals.worldBound;
 
+        /// <summary>How high the readouts of a corner that are shown now reach, from the foot of the screen.</summary>
+        private float Reaches(VisualElement a, VisualElement b, VisualElement c)
+        {
+            float foot = Root.worldBound.yMax, top = foot;
+            Look(a);
+            Look(b);
+            Look(c);
+            return foot - top;
+
+            void Look(VisualElement e)
+            {
+                if (e == null || e.resolvedStyle.display == DisplayStyle.None || !(e.worldBound.height > 1f)) return;
+                // The lamps stand above the box of the instruments.
+                top = Mathf.Min(top, e.worldBound.yMin - (e == _dial ? 14f : 0f));
+            }
+        }
+
         /// <summary>Whether a window lies over the corner the vitals stand in.</summary>
         internal bool InCorner(Rect window, Rect screen)
         {

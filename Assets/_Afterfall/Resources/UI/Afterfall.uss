@@ -379,7 +379,9 @@
 .hud-vitals--row { flex-direction: row; padding: 5px 4px; }
 .hud-vitals--row > .bar { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0 3px; }
 .hud-vitals--row > .bar > .bar-label { font-size: 12px; left: 5px; right: 0; }
-.hud-clock { position: absolute; right: 18px; top: 14px; font-size: 20px; -unity-font-style: bold; color: rgb(240, 225, 180); text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9); }
+/* On a backing of their own: they are read against a bright sky too. The messages and the panels begin 50 below the edge. */
+.hud-top { position: absolute; right: 18px; top: 10px; flex-direction: row; align-items: center; }
+.hud-clock { margin: 0; font-size: 20px; -unity-font-style: bold; color: rgb(240, 225, 180); text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9); background-color: rgba(0, 0, 0, 0.6); border-radius: 6px; padding: 3px 10px; }
 .hud-hotbar { position: absolute; bottom: 14px; left: 0; right: 0; flex-direction: row; justify-content: center; }
 /* What can be done here: right of the crosshair, clear of the survivor, a line for each key. */
 .hud-prompt {
@@ -431,7 +433,7 @@
 .journal-message.toast--Danger { background-color: rgba(60, 16, 14, 0.5); }
 .journal-message-when { font-size: 12px; color: rgb(160, 156, 145); }
 .hud-hand > .hud-equipped { margin-top: 0; margin-left: 6px; }
-.hud-craft { position: absolute; right: 18px; bottom: 308px; width: 280px; }
+.hud-craft { position: absolute; right: 18px; bottom: 330px; width: 280px; }
 .hud-placement { position: absolute; left: 50%; bottom: 100px; width: 520px; margin-left: -260px; }
 /* What kills is read at a glance, against a bright sky too. */
 .hud-warning { position: absolute; left: 14px; top: 10px; max-width: 460px; padding: 4px 10px; border-radius: 6px; background-color: rgba(0, 0, 0, 0.6); }
@@ -439,7 +441,7 @@
 .hud-conditions { position: absolute; left: 326px; bottom: 182px; height: 252px; flex-direction: column-reverse; flex-wrap: wrap; align-items: flex-start; }
 .hud-condition-row { height: 42px; align-items: center; margin-right: 6px; }
 .hud-condition { width: 38px; height: 38px; border-radius: 7px; border-width: 1px; border-color: rgba(0, 0, 0, 0.6); align-items: center; justify-content: center; }
-.hud-condition-name { margin-left: 6px; font-size: 15px; -unity-font-style: bold; color: rgb(246, 238, 218); text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95); }
+.hud-condition-name { margin: 0 0 0 5px; font-size: 15px; -unity-font-style: bold; color: rgb(246, 238, 218); text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95); background-color: rgba(0, 0, 0, 0.6); border-radius: 6px; padding: 2px 8px; }
 /* A state of the survivor by name, in the inventory. */
 .feeling { font-size: 14px; border-radius: 4px; padding: 2px 7px; margin: 2px 5px 2px 0; }
 .sleep { background-color: rgb(5, 6, 9); align-items: center; justify-content: center; }
@@ -527,7 +529,7 @@
 .run-past { padding: 8px 6px; }
 .run-past-name { -unity-font-style: bold; color: rgb(214, 170, 150); }
 .death-row { margin-top: 18px; }
-.hud-saving { position: absolute; right: 22px; bottom: 294px; font-size: 14px; color: rgb(200, 194, 172); -unity-font-style: italic; }
+.hud-saving { margin: 0 8px 0 0; font-size: 14px; color: rgb(232, 226, 204); -unity-font-style: italic; background-color: rgba(0, 0, 0, 0.6); border-radius: 6px; padding: 3px 9px; }
 
 .question { background-color: rgba(6, 7, 6, 0.72); align-items: center; justify-content: center; }
 .question-box { width: 620px; padding: 18px; background-color: rgba(20, 22, 20, 0.99); }
@@ -597,7 +599,9 @@
 .map-sym-label--town { font-size: 16px; }
 
 /* Minimap (HUD, bottom right) */
-.minimap { position: absolute; right: 18px; bottom: 18px; width: 220px; height: 276px; }
+/* The map stands on its lines: three have room below it, a fourth lifts it (HudBoxTests) */
+.minimap { position: absolute; right: 18px; bottom: 14px; width: 220px; min-height: 284px; }
+.minimap-face { width: 220px; height: 220px; margin-bottom: 6px; flex-shrink: 0; }
 .minimap-disc {
     position: absolute; left: 0; top: 0; width: 220px; height: 220px; overflow: hidden;
     border-radius: 110px; border-width: 3px; border-color: rgba(30, 28, 22, 0.95);
@@ -607,18 +611,23 @@
     position: absolute; width: 16px; height: 20px; font-size: 14px; -unity-font-style: bold; -unity-text-align: middle-center;
     color: rgb(250, 230, 170); background-color: rgba(30, 28, 22, 0.95); border-radius: 8px;
 }
-.minimap-info {
-    position: absolute; left: 0; right: 0; top: 226px; font-size: 14px; -unity-text-align: upper-center; white-space: normal;
-    color: rgb(240, 230, 200); background-color: rgba(18, 20, 18, 0.75); border-radius: 4px; padding: 2px 6px;
+.minimap-info { background-color: rgba(18, 20, 18, 0.75); border-radius: 4px; padding: 2px 6px; }
+.minimap-line {
+    height: 18px; margin: 0; padding: 0; font-size: 14px; -unity-text-align: middle-center; color: rgb(240, 230, 200);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.minimap-turn { -unity-font-style: bold; color: rgb(255, 236, 170); }
+.minimap-goal { justify-content: center; }
+.minimap-name { flex-shrink: 1; min-width: 0; }
+.minimap-left { flex-shrink: 0; margin-left: 8px; }
 
 /* Waypoint marker over the world */
 .waypoint { position: absolute; width: 0; height: 0; overflow: visible; }
 .waypoint-icon { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; -unity-background-scale-mode: scale-to-fit; }
 .waypoint-arrow { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: rgb(255, 214, 90); }
 .waypoint-label {
-    position: absolute; top: 16px; translate: -50% 0; white-space: nowrap; font-size: 14px; -unity-font-style: bold;
-    color: rgb(255, 236, 170); text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95); background-color: rgba(0, 0, 0, 0.35); border-radius: 3px; padding: 0 4px;
+    position: absolute; top: 17px; white-space: nowrap; font-size: 14px; -unity-font-style: bold;
+    color: rgb(255, 236, 170); text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95); background-color: rgba(0, 0, 0, 0.6); border-radius: 6px; margin: 0; padding: 2px 8px;
 }
 
 /* Vehicle status line above the hotbar */

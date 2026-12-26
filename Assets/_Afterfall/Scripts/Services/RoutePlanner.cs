@@ -187,15 +187,28 @@ namespace Afterfall.Services
             Version++;
         }
 
-        /// <summary>A short line for the HUD: the next turn and the distance left, or null with no route.</summary>
+        /// <summary>A short line: the next turn and the distance left, or null with no route.</summary>
         public string Guidance()
         {
             if (Route == null) return null;
-            if (Arrived) return "Arrived";
-            string left = MapGeometry.Distance(Remaining);
-            if (!Route.NextTurn(Along, out RouteTurn next) || next.Kind == TurnKind.Arrive)
-                return Route.Direct && Remaining > ArriveDistance ? $"{left} across country" : $"{left} to go";
-            return $"{RouteTurn.Describe(next.Kind)} in {MapGeometry.Distance(Math.Max(0f, next.Along - Along))} · {left} to go";
+            Guide(out string turn, out string left);
+            return turn.Length > 0 ? $"{turn} · {left}" : left;
+        }
+
+        /// <summary>The same in its two parts, each empty when there is nothing to say.</summary>
+        public void Guide(out string turn, out string left)
+        {
+            turn = left = "";
+            if (Route == null) return;
+            if (Arrived)
+            {
+                left = "Arrived";
+                return;
+            }
+            left = MapGeometry.Distance(Remaining);
+            bool turns = Route.NextTurn(Along, out RouteTurn next) && next.Kind != TurnKind.Arrive;
+            if (turns) turn = $"{RouteTurn.Describe(next.Kind)} in {MapGeometry.Distance(Math.Max(0f, next.Along - Along))}";
+            left += !turns && Route.Direct && Remaining > ArriveDistance ? " across country" : " to go";
         }
     }
 }

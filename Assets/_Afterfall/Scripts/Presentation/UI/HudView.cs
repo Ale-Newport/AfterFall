@@ -48,7 +48,8 @@ namespace Afterfall.Presentation.UI
             _equippedIcon = hand.Put(UiKit.GlyphIcon("hand", "icon-32"));
             _equipped = hand.Put(UiKit.Text("", "hud-equipped"));
 
-            _clock = Root.Put(UiKit.Text("", "hud-clock"));
+            _clock = Root.Put(UiKit.Div("hud-top")).Put(UiKit.Text("", "hud-clock"));
+            _clock.parent.pickingMode = PickingMode.Ignore;
             _mode = Root.Put(UiKit.Text("", "hud-mode"));
             _warnings = Root.Put(UiKit.Text("", "hud-warning", "warn"));
             _crosshair = Root.Put(UiKit.Div("hud-crosshair"));
@@ -128,7 +129,7 @@ namespace Afterfall.Presentation.UI
             UiKit.Show(_vitals, true);
             UiKit.Show(_crosshair, (!tactical || _gc.Input.UsingPad) && !windows && !v.IsDead);
             Minimap.Refresh(!tactical && !v.IsDead);
-            Waypoint.Refresh(!tactical && !windows && !v.IsDead);
+            Waypoint.Refresh(!tactical && !windows && !v.IsDead, Reaches(_vitals, null, null), Reaches(Minimap.Root, _dial, _craftPanel));
             for (int i = 0; i < _hotbar.Length; i++)
             {
                 _hotbar[i].Set(p.Inventory.GetSlot(i), items);
