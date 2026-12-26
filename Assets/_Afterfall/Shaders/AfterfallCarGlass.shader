@@ -171,6 +171,8 @@ Shader "Afterfall/Car Glass"
                     // Behind a blade the pane is clear, and fills again until the next one passes: with other drops each time.
                     bool cleared = wiped >= 0.0 && CarWiping();
                     if (cleared) wet *= half(saturate(wiped * 0.6) * _AfterfallWipers) + 1.0h - half(_AfterfallWipers);
+                    // Never so many that the driver sees only drops.
+                    if (side < 0.0h) wet *= 0.7h;
                     half2 bend;
                     cover = CarBeads(plane + (cleared ? frac(swing * 0.173) * 64.0 : 0.0), saturate(1.0h - abs(normalOS.y) * 0.5h), wet, bend) * close;
                     bent = normalize(bent + (right * bend.x + up * bend.y) * cover);
