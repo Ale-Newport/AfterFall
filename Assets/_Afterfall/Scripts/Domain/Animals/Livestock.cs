@@ -155,12 +155,12 @@ namespace Afterfall.Domain.Animals
             delta.Y = 0f;
             float dist = delta.Magnitude;
             if (dist <= arriveDistance) return true;
-            float step = Math.Min(dist, speed * dt);
+            float step = Math.Min(dist - arriveDistance, speed * dt);
             Vec3 next = a.Position + delta.Normalized * step;
             if (GroundHeight != null) next.Y = GroundHeight(next);
             a.Position = next;
             a.Yaw = (float)(Math.Atan2(delta.X, delta.Z) * 180.0 / Math.PI);
-            return dist - step <= arriveDistance;
+            return dist - step <= arriveDistance + 1e-3f;
         }
     }
 
@@ -232,6 +232,9 @@ namespace Afterfall.Domain.Animals
 
         /// <summary>Seconds it eats or drinks.</summary>
         public const float EatSeconds = 6f;
+
+        /// <summary>How far from the feed or the water the middle of an animal stands that eats or drinks there: the muzzle reaches it (m).</summary>
+        public const float SupplyDistance = 0.95f;
 
         public static AnimalKind KindOf(AnimalState a) => AnimalKinds.Get(a?.Kind) ?? AnimalKinds.Sheep;
 
@@ -696,8 +699,7 @@ namespace Afterfall.Domain.Animals
                 }
                 else
                 {
-                    a.MoveTarget = supply.Position;
-                    if (move.Step(a, TrotSpeed, 0.9f, dt)) a.Until = now + EatSeconds;
+                    if (StandsAt(a, supply.Position, move, dt)) a.Until = now + EatSeconds;
                     return;
                 }
             }
@@ -727,6 +729,30 @@ namespace Afterfall.Domain.Animals
             float r = radius * (float)Math.Sqrt(rng.NextFloat());
             a.MoveTarget = new Vec3(a.Home.X + (float)Math.Cos(ang) * r, a.Home.Y, a.Home.Z + (float)Math.Sin(ang) * r);
             a.Until = now + rng.Range(6f, 16f);
+        }
+
+        /// <summary>
+        /// Walks up to feed or water until the muzzle is over it, or back from it when the animal stands over it already, and turns
+        /// to it. True once it stands there.
+        /// </summary>
+        private static bool StandsAt(AnimalState a, Vec3 supply, IAnimalMovement move, float dt)
+        {
+            Vec3 off = a.Position - supply;
+            off.Y = 0f;
+            if (off.Magnitude < SupplyDistance - 0.2f)
+            {
+                double yaw = a.Yaw * Math.PI / 180.0;
+                Vec3 back = off.Magnitude > 0.05f ? off.Normalized : new Vec3(-(float)Math.Sin(yaw), 0f, -(float)Math.Cos(yaw));
+                a.MoveTarget = supply + back * SupplyDistance;
+                if (!move.Step(a, WalkSpeed, 0.1f, dt)) return false;
+            }
+            else
+            {
+                a.MoveTarget = supply;
+                if (!move.Step(a, TrotSpeed, SupplyDistance, dt)) return false;
+            }
+            a.Yaw = (float)(Math.Atan2(supply.X - a.Position.X, supply.Z - a.Position.Z) * 180.0 / Math.PI);
+            return true;
         }
 
         /// <summary>A neglected animal is the settlement's no longer: it walks away to graze for itself.</summary>

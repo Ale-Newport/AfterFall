@@ -124,7 +124,9 @@ namespace Afterfall.Presentation
             if (OnNavMesh)
             {
                 a.Position = transform.position.ToSim();
-                if (Agent.velocity.sqrMagnitude > 0.02f)
+                bool feeds = a.Until > 0.0 && (a.Activity == AnimalActivity.Eating || a.Activity == AnimalActivity.Drinking);
+                if (feeds) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, a.Yaw, 0f), dt * 5f);
+                else if (Agent.velocity.sqrMagnitude > 0.02f)
                 {
                     transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(new Vector3(Agent.velocity.x, 0f, Agent.velocity.z)), dt * 6f);
                     a.Yaw = transform.eulerAngles.y;
@@ -300,7 +302,10 @@ namespace Afterfall.Presentation
             }
             // A spot it cannot reach (inside a building, over water) counts as reached at the end of its path.
             bool stuck = !v.Agent.pathPending && v.Agent.pathStatus != NavMeshPathStatus.PathComplete && v.Agent.velocity.sqrMagnitude < 0.02f;
-            return stuck || (!v.Agent.pathPending && v.Agent.remainingDistance <= Mathf.Max(v.Agent.stoppingDistance, arriveDistance) && flat.magnitude <= arriveDistance + 1.2f);
+            bool there = stuck || (!v.Agent.pathPending && v.Agent.remainingDistance <= Mathf.Max(v.Agent.stoppingDistance, arriveDistance) && flat.magnitude <= arriveDistance + 1.2f);
+            // Told to stand, it would still walk on to the very place.
+            if (there) v.Agent.isStopped = true;
+            return there;
         }
     }
 }
