@@ -55,6 +55,9 @@ namespace Afterfall.Presentation.UI
         internal VisualElement HudLayer => _hudLayer;
         internal Rect Vitals => _hud != null ? _hud.Vitals : new Rect(0f, _root.worldBound.yMax, 0f, 0f);
         internal VisualElement Toasts => _toastColumn;
+
+        /// <summary>The line that says what the buttons of the gamepad do; not shown while there is none.</summary>
+        internal VisualElement PadLine => _padHelp;
         internal VisualElement StrategicView => _tactical?.Root;
         internal VisualElement DeathPage => _death;
         internal VisualElement QuestionPage => _question;

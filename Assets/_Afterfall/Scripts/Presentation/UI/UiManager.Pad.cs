@@ -52,10 +52,11 @@ namespace Afterfall.Presentation.UI
             _ring.pickingMode = PickingMode.Ignore;
             UiKit.Show(_ring, false);
             _root.Add(_ring);
-            _padHelp = UiKit.Text("", "pad-help");
+            var foot = _root.Put(UiKit.Div("pad-foot"));
+            foot.pickingMode = PickingMode.Ignore;
+            _padHelp = foot.Put(UiKit.Text("", "pad-help"));
             _padHelp.pickingMode = PickingMode.Ignore;
             UiKit.Show(_padHelp, false);
-            _root.Add(_padHelp);
             // Without a focused control these events go to the top of the panel, above the document's root.
             VisualElement top = _root.panel?.visualTree ?? _root;
             top.RegisterCallback<NavigationMoveEvent>(OnNavigate, TrickleDown.TrickleDown);
