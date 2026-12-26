@@ -17,6 +17,11 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 - **Runs.** Every game keeps its own saves, with three rotating autosaves; a one-life run ends with its survivor and leaves an epitaph. The whole game can be played with a gamepad, and prompts name the buttons of the device in use.
 - **People who react.** Walkers, drivers and the people who can be invited notice infected, crowds, shots, screams and alarms in every coast game: they freeze, run to a door on the far side or down the street, hide and come back, or are caught. The player is told by name when somebody they could have invited is lost.
 - **Bags on the back.** 55 bags can be worn: they show on the survivor, have slots of their own and let you carry 2 to 8 kg more.
+- **Windows.** They open, break, get cleared of splinters, boarded up from either side, curtained and climbed through, by the survivor and by the infected, who see through clear glass and not through curtains. A building can be marked as home, and the journal tells what of it stands open ([docs/INTERIORS.md](docs/INTERIORS.md)).
+- **The dead stay.** Bodies lie where and how they fell and can be searched, dragged, buried under a marked grave or burnt. Left lying they rot, and make people ill and low.
+- **Uncommon infected.** From the third day a few crawl, burst into gas, scream for others or wear armour. Each can be told apart from afar, announces what it does and has something that works against it ([docs/INFECTED.md](docs/INFECTED.md)).
+- **A city that fails.** Power goes district by district with cuts before the end, and water one to three days later; fridges, taps, sockets and traffic signals follow. Shots, bells, convoys, house fires and one helicopter happen by themselves and draw the infected; smoke stands over the towns that have fallen.
+- **A way out.** Three evacuation posts open and close one after the other. Leaving with the last bus ends the run; staying has its own reward.
 - **A living main menu.** The menu stands before a street of Northbridge at dusk (it can be switched off in Settings); loading pages show tips, and a game opens once the streets around the survivor stand.
 
 **The city and its weather**
@@ -26,6 +31,19 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 - Rooms are lit by their windows and lamps, worked out from the building's plan, with exposure that follows the eye; street doors have glazed upper halves, corners have soft contact shadows, and hotels and office towers have furnished lobbies.
 - Fallen streets tell stories: a crash with tape and cases, boarded rows, a flight, a looting, a cordon with the dead laid side by side.
 - Wet streets with puddles that mirror the sky, the walls and their lit windows, rain rings and splashes, dry places below roofs, drifting cloud shadows, and mist on low ground.
+
+- Air with depth: haze in the colour of the sky behind it, ground mist and beams of the sun; ground whose stones stand out of the grass, rock mapped from the side, surf that wets the beach, and reflections of what is on the screen in puddles, polished glass and water. The 3D resolution can be set apart from the interface.
+
+**On the road**
+
+- Five gears and an automatic, grip by ground and rain, brakes that do not lock, a handbrake to slide with, and instruments beside the minimap.
+- Bodies are pushed aside, knocked down or thrown by speed and slow the car; people of the streets jump out of the way, sooner with the horn (H).
+- Dents where the car was struck, broken lamps and glass, smoke from a failing engine; one locked car in four has an alarm.
+
+**Sound**
+
+- Every sound has been made anew, by recipes computed while the game runs: a voice for each infected near by, steps on thirteen grounds, engines by revs and load, shots with their tail, crowds, places and weather. Walls muffle, rooms and streets echo, and a shot or a blast pushes the rest back.
+- Tension music that follows the danger the survivor can know of, and a radio with four stations at home and in cars (T). Seven volume sliders ([docs/AUDIO.md](docs/AUDIO.md)).
 
 **Earlier in this version**
 

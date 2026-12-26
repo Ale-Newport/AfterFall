@@ -162,6 +162,12 @@ open -W -n Builds/macOS/AFTERFALL.app --args -afterfall-tour "$PWD/Logs/tour" -s
 | `screens` | worn bags, inventory and controls at an interface scale of 1.6, the messages of a fight, the journal's log, the map, name plates |
 | `room_light`, `room_lift` | one light on the survivor, tools, figures and blood in a room by day, in a storm and under a moon; the light of each storey on lift rides |
 | `streets` | roads, kerbs and trees by day, dawn and dusk, in the rain and after it (also valley and region) |
+| `bodies`, `kinds` | a street with its dead, and what can be done with them; each uncommon infected alone |
+| `windows` | easing open, breaking, clearing, boarding, curtains and climbing, for the survivor and for the infected; the home page |
+| `blackout`, `events`, `fallensky`, `evacuation` | one street and one tap before and after the mains; every city event; smoke over fallen towns by day and night; the post, the list and the last bus. `evacuation` ends the run, so it comes last |
+| `driving` | a country road through the gears, braking, the verge, the handbrake; bodies at three speeds and a crowd; a damaged car; a wet street and a car alarm |
+| `sound` | which voices play, on which bus and with which caption, case by case; it writes what it heard and cannot judge how it sounds |
+| `atmosphere`, `atmosphere_draws` | air, mist, beams, ground, surf and mirrors by hour and weather; the draws of the avenue with and without them |
 
 Run `horde` before `outbreak` (its bystanders need streets that still stand), and `scavenging` by itself.
 
