@@ -36,7 +36,7 @@ Preview without Unity: `dotnet run -c Release --project tools/dotnet/ArtPreview 
 - In a game with the outbreak, districts are shaded by the stage the survivor last saw there or heard on the radio, never by the real one ([OUTBREAK.md](OUTBREAK.md)).
 
 ## World map (M)
-- Drag to pan, mouse wheel to zoom around the cursor, +/−, "Centre on me", "Whole map". Labels appear when zoomed in; place names always.
+- Drag to pan, mouse wheel to zoom around the cursor, +/−, "Centre on me", "Whole map". The view ends at the edge of the land. Labels appear when zoomed in; place names always. Where symbols crowd, names are given a place in turn, above or below their symbol, and left out when there is none: the waypoint and the home first, then the markers, then what belongs to the survivor, then the places (`MapLabels`).
 - Left-click sets the single waypoint; right-click places a custom marker named from the text field (or "Marker n"). Markers are listed with Show, "Go here" (makes it the waypoint) and remove.
 - The side panel shows the cursor's coordinates and distance, the waypoint's distance, compass direction and bearing, exploration progress (share of land and places discovered), the minimap orientation setting and a legend. It scrolls, with thin bars, where the interface scale leaves it less room.
 - "Home" marks the building the survivor is in, sets the waypoint to it, and says how its street doors and ground floor windows stood when they were last there ([INTERIORS.md](INTERIORS.md)). It is the same note as in the journal.
