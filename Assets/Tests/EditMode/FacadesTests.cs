@@ -112,6 +112,34 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void AFrontGarden_EndsAtThePavement()
+        {
+            WorldLayout layout = WorldGenerator.Generate(Seed, 3, coast: true, hillside: true);
+            int cx = WorldLayout.ChunkOf(1360), cz = WorldLayout.ChunkOf(6970), houses = 0, over = 0, reached = 0, gardens = 0;
+            var problems = new List<string>();
+            for (int z = cz - 1; z <= cz + 1; z++)
+                for (int x = cx - 1; x <= cx + 1; x++)
+                    foreach (PropPlacement b in layout.EnsureChunk(x, z)?.Blocks ?? new List<PropPlacement>())
+                    {
+                        if (b.Kind != "city_semi") continue;
+                        houses++;
+                        Afterfall.Core.Vec3 At(float out_) => b.Position + WorldGenerator.Rotate(new Afterfall.Core.Vec3(0f, 0f, b.Size.Z * 0.5f + out_), b.Yaw);
+                        // Metres from a pavement, or from the edge of a road without one.
+                        float Off(Afterfall.Core.Vec3 p) => layout.Roads.Where(r => !r.Rail && !r.FootOnly).Min(r => Enumerable.Range(1, r.Points.Count - 1)
+                            .Min(i => WorldLayout.DistanceToSegmentXZ(p.X, p.Z, r.Points[i - 1], r.Points[i], out _)) - r.Width * 0.5f - (r.HasPavements ? 3f : 0f));
+                        Assert.GreaterOrEqual(b.Garden, 0f);
+                        if (b.Garden < 0.5f) continue;
+                        gardens++;
+                        if (Off(At(b.Garden - 0.15f)) < 0f && ++over < 5) problems.Add($"{b.Position.X:0}, {b.Position.Z:0}: {b.Garden:0.0} m reach over the pavement");
+                        if (Off(At(b.Garden + 0.3f)) < 0f) reached++;
+                    }
+            Assert.Greater(gardens, 60, $"of {houses} houses");
+            // A road from the side can cut a garden short.
+            Assert.LessOrEqual(over, gardens / 50, string.Join("\n", problems));
+            Assert.Greater(reached, gardens * 0.9f, "gardens that end before the pavement");
+        }
+
+        [Test]
         public void TownLamps_LightTheTownsAndKeepTheirPlace()
         {
             WorldLayout layout = WorldGenerator.Generate(Seed, 3, coast: true, hillside: true), again = WorldGenerator.Generate(Seed, 3, coast: true, hillside: true);

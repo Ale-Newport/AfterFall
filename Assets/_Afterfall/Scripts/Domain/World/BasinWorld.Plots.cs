@@ -338,7 +338,9 @@ namespace Afterfall.Domain.World
                                 c.Blocks.Add(new PropPlacement
                                 {
                                     Kind = kind, Position = G(p.X, p.Z), Yaw = yaw,
-                                    Size = new Vec3(w, height, depth), Variant = variant, PoiId = "kesselmouth"
+                                    Size = new Vec3(w, height, depth), Variant = variant, PoiId = "kesselmouth",
+                                    // Lanes (5.1 m) are 7 m wide and have no pavement, streets 8 m and main streets 12 m.
+                                    Garden = Math.Max(0f, front + trial * .65f - (verge > 8f ? 6f + Pavement : verge > 5.5f ? 4f + Pavement : 3.5f))
                                 });
                                 used = w + gap;
                                 break;

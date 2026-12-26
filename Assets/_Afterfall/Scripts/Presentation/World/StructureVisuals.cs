@@ -57,7 +57,7 @@ namespace Afterfall.Presentation
             MeshFactory.StructureModel("structure:" + def.Id, ghost, variant, k => Model(k, def, color));
 
         /// <summary>A stable variant (0..3) from the placement, so neighbouring copies differ a little.</summary>
-        private static int VariantAt(Vector3 p) =>
+        internal static int VariantAt(Vector3 p) =>
             Mathf.Min(3, (int)(MeshFactory.Hash(4211, new Vector3(Mathf.Round(p.x * 2f), Mathf.Round(p.y * 2f), Mathf.Round(p.z * 2f))) * 4f));
 
         private static void Model(StructureKit k, BuildingDefinition def, Color color)

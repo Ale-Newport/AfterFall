@@ -284,7 +284,9 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>True for a city building, whose outer walls are the street's (the drawn windows fall in the real openings).</summary>
-        private static bool FacadeWalls(BuildingPlan p) => CitySurfaces.FacadeOf(p.Facade) != null && p.Id.StartsWith(BuildingPlans.CityBlockKind + "|", StringComparison.Ordinal);
+        private static bool FacadeWalls(BuildingPlan p) => CitySurfaces.FacadeOf(p.Facade) != null && InCity(p);
+
+        private static bool InCity(BuildingPlan p) => p.Id.StartsWith(BuildingPlans.CityBlockKind + "|", StringComparison.Ordinal);
 
         /// <summary>As <see cref="FacadeWalls"/>, for the street's own parts.</summary>
         internal static bool StreetFacade(BuildingPlan p) => FacadeWalls(p);
@@ -304,7 +306,7 @@ namespace Afterfall.Presentation
         /// <summary>The parts of a city building's outside, redrawn one at a time as floors come and go.</summary>
         public enum ShellPart
         {
-            /// <summary>The roof and its plant (never changes).</summary>
+            /// <summary>The roof and its plant, and what is built onto the front (never changes).</summary>
             Roof,
 
             /// <summary>The facade below the lowest built floor, with the cap under it.</summary>
@@ -320,6 +322,9 @@ namespace Afterfall.Presentation
             public float X;
             public bool Open;
             public int Planks;
+
+            /// <summary>Which of the doors' colours it has (<see cref="StructureVisuals.VariantAt"/>).</summary>
+            public int Leaf;
         }
 
         /// <summary>
@@ -327,9 +332,9 @@ namespace Afterfall.Presentation
         /// texture's windows) below <paramref name="from"/> or above <paramref name="to"/> with plaster inside
         /// and a cap closing the built floors off from the empty ones, or the roof. Empty when there is
         /// nothing to draw (no floors below, or the top floor built). <paramref name="windows"/> (the changed ones, by key)
-        /// and <paramref name="doors"/> (the street doors) are drawn as they stand.
+        /// and <paramref name="doors"/> (the street doors) are drawn as they stand; <paramref name="garden"/> as <see cref="PlacedPlan.Garden"/>.
         /// </summary>
-        public static void BuildShellPart(Transform t, BuildingPlan p, ShellPart part, int from, int to, Dictionary<string, WindowState> windows = null, List<ShellDoor> doors = null)
+        public static void BuildShellPart(Transform t, BuildingPlan p, ShellPart part, int from, int to, Dictionary<string, WindowState> windows = null, List<ShellDoor> doors = null, float garden = 0f)
         {
             var kit = new PlanKit();
             var boxes = new BoxList();
@@ -355,7 +360,7 @@ namespace Afterfall.Presentation
                     f.Box(new Vector3(-hx + 0.11f, c, 0f), new Vector3(0.22f, h, p.Depth));
                     f.Box(new Vector3(hx - 0.11f, c, 0f), new Vector3(0.22f, h, p.Depth));
                 }
-                if (front != null) StreetDoors(front, style);
+                if (front != null) StreetDoors(front);
                 // Plaster behind, so the empty floors read as walls from inside too.
                 MeshBuilder pl = kit[Plaster];
                 pl.Color = new Color(0.8f, 0.8f, 0.8f, 0.9f);
@@ -368,10 +373,10 @@ namespace Afterfall.Presentation
                 boxes.NotWalkable(boxes.Add("Facade", new Vector3(-hx + Ext * 0.5f, c, 0f), new Vector3(Ext, h, p.Depth)));
                 boxes.NotWalkable(boxes.Add("Facade", new Vector3(hx - Ext * 0.5f, c, 0f), new Vector3(Ext, h, p.Depth)));
             }
-            void StreetDoors(StreetFront front, int style)
+            void StreetDoors(StreetFront front)
             {
                 MeshBuilder m = kit[Mat(Surface.Plain, Color.white)];
-                Shopfront.StreetDoors(m, front, style, p.Depth);
+                foreach (float x in front.Doors) Doorstep.Leaf(m, x, p.Depth, doors == null ? 0 : doors.Find(d => Mathf.Abs(d.X - x) < 0.1f).Leaf);
                 if (doors != null)
                     foreach (ShellDoor door in doors) CityMesher.PaintDoor(m, door.X, p.Depth * 0.5f, door.Open, door.Planks);
             }
@@ -400,7 +405,7 @@ namespace Afterfall.Presentation
             switch (part)
             {
                 case ShellPart.Roof:
-                    Roof(kit, p);
+                    Roof(kit, p, garden);
                     break;
                 case ShellPart.Below:
                     if (from <= 0) break;
@@ -625,7 +630,7 @@ namespace Afterfall.Presentation
                 if (only < 0 || s.FromFloor == only) Stair(kit, p, s);
             foreach (PlanRail r in p.Rails)
                 if (only < 0 || r.Floor == only) Rail(kit, p.FloorY(r.Floor), new Vector3(r.X0, 0f, r.Z0), new Vector3(r.X1, 0f, r.Z1));
-            if (only < 0) Roof(kit, p);
+            if (only < 0) Roof(kit, p, 0f);
             if (only <= 0) Entrance(kit, p);
             if (p.DomesticRevision)
                 foreach (var f in p.Fixtures)
@@ -967,14 +972,15 @@ namespace Afterfall.Presentation
             steel.Box((a + b) * 0.5f + Vector3.up * 0.5f, new Vector3(0.03f, 0.03f, d.magnitude), Quaternion.LookRotation(d.normalized, Vector3.up));
         }
 
-        private static void Roof(PlanKit kit, BuildingPlan p)
+        private static void Roof(PlanKit kit, BuildingPlan p, float garden)
         {
             float y = p.RoofY, hx = p.Width * 0.5f, hz = p.Depth * 0.5f;
             int style = Frontage.Style(p);
             if (FacadeWalls(p))
                 Frontage.Accents(kit[Mat(Surface.Plain, Color.white)], style, p.Width, p.Depth, p.TotalHeight, p.Floors, p.PitchedRoof, metro: p.DomesticRevision);
             if (FacadeWalls(p))
-                Shopfront.Build(kit[Mat(Surface.Plain, Color.white)], kit[LitSigns], kit[DisplayGlass], BuildingPlans.FrontOf(p), style, p.Use, p.Width, p.Depth, p.Hillside, false);
+                Shopfront.Build(kit[Mat(Surface.Plain, Color.white)], kit[LitSigns], kit[DisplayGlass], BuildingPlans.FrontOf(p), style, p.Use, p.Width, p.Depth, p.Hillside);
+            if (InCity(p)) Doorsteps(kit, p, style, p.HippedRoof ? garden : 0f);
             if (p.Hillside)
                 HillsideArchitecture.Build(kit[Mat(Surface.Plain, Color.white)], style, p.Width, p.Depth,
                     p.TotalHeight, p.Floors, p.PitchedRoof, p.Use, BuildingPlans.WindowsOf(p));
@@ -1073,7 +1079,8 @@ namespace Afterfall.Presentation
 
         private static void Entrance(PlanKit kit, BuildingPlan p)
         {
-            StreetFront shop = Dressed(p) ? BuildingPlans.FrontOf(p) : null;
+            // In the city that is there whether or not the ground floor is built (Doorsteps).
+            if (InCity(p)) return;
             // A small concrete canopy and step over the front door(s) on the ground floor.
             foreach (PlanWall w in p.Walls)
             {
@@ -1086,59 +1093,35 @@ namespace Afterfall.Presentation
                     WallBox(w, canopy, outward * (w.Thickness * 0.5f + 0.6f), 1.2f, out Vector3 c, out Vector3 s);
                     kit[Concrete].Color = new Color(0.9f, 0.9f, 0.9f, 1f);
                     kit[Concrete].Box(c, s, null, 0.02f);
-                    if (Dressed(p))
-                    {
-                        // Painted timber fascia and pilasters stand outside the clear opening.
-                        int style = Frontage.Style(p);
-                        var timber = kit[Trim];
-                        timber.Color = Frontage.Trim(style + 8 * Mathf.FloorToInt(o.Center / 3.6f));
-                        canopy.V0 -= .105f;
-                        canopy.V1 += .06f;
-                        WallBox(w, canopy, outward * (w.Thickness * .5f + 1.205f), .055f, out c, out s);
-                        timber.Box(c, s, null, .007f);
-                        Vector3 normal = (w.AlongX ? Vector3.forward : Vector3.right) * outward;
-                        // A shopfront already carries the name in large letters.
-                        float at = Mathf.Min(w.X0, w.X1) + o.Center;
-                        if (!Shopfront.Displays(shop.Trade) || !w.AlongX || outward < 0f || at < shop.From || at > shop.To)
-                            Lettering(kit, p.Name, c + normal * .033f, normal, SignLetters.Fit(p.Name, 2.28f, .2f));
-                        canopy.V0 += .105f;
-                        for (int side = -1; side <= 1; side += 2)
-                        {
-                            float u = o.Center + side * (o.Width / 2 + .16f);
-                            var jamb = new Piece { U0 = u - .085f, U1 = u + .085f, V0 = p.FloorY(0), V1 = canopy.V0 };
-                            WallBox(w, jamb, outward * (w.Thickness * .5f + .08f), .16f, out c, out s);
-                            timber.Box(c, s, null, .012f);
-                            if (side == 1)
-                            {
-                                var plate = new Piece { U0 = u - .074f, U1 = u + .074f, V0 = 1.15f, V1 = 1.5f };
-                                WallBox(w, plate, outward * (w.Thickness * .5f + .188f), .065f, out c, out s);
-                                kit[Steel].Color = new Color(.63f,.61f,.54f);
-                                kit[Steel].Box(c, s, null, .008f);
-                                for (int i = 0; i < 3; i++)
-                                    kit[Porcelain].Box(c + Vector3.up * (i * .06f - .1f) + normal * .034f, new Vector3(.032f,.032f,.032f));
-                            }
-                            jamb.V1 = jamb.V0 + .36f;
-                            jamb.U0 -= .03f;
-                            jamb.U1 += .03f;
-                            WallBox(w, jamb, outward * (w.Thickness * .5f + .1f), .23f, out c, out s);
-                            kit[Concrete].Box(c, s, null, .012f);
-                        }
-                    }
                     var step = new Piece { U0 = o.Center - o.Width * 0.5f - 0.3f, U1 = o.Center + o.Width * 0.5f + 0.3f, V0 = -0.3f, V1 = p.FloorY(0) - 0.005f };
                     WallBox(w, step, outward * (w.Thickness * 0.5f + 0.45f), 0.9f, out c, out s);
                     kit[Concrete].Box(c, s, null, 0.02f);
-                    if (p.HippedRoof)
-                    {
-                        // The suburban row stands 4.5 m behind the pavement. Each door gets its own garden path.
-                        var slab = new Piece { U0 = o.Center - 0.57f, U1 = o.Center + 0.57f, V0 = -0.18f, V1 = 0.035f };
-                        for (int i = 0; i < 6; i++)
-                        {
-                            float offset = w.Thickness * 0.5f + 1.2f + 0.6f * i;
-                            WallBox(w, slab, outward * offset, 0.585f, out c, out s);
-                            kit[Concrete].Box(c, s);
-                        }
-                    }
                 }
+            }
+        }
+
+        // What is built about the street doors (Doorstep), with each household's own address and bells.
+        private static void Doorsteps(PlanKit kit, BuildingPlan p, int style, float garden)
+        {
+            StreetFront front = BuildingPlans.FrontOf(p);
+            bool dressed = Dressed(p);
+            foreach (PlanFixture door in p.Fixtures)
+            {
+                if (!FrontDoors.IsStreetDoor(door)) continue;
+                bool home = dressed && Doorstep.Own(front, door.X);
+                Doorstep.Surround((timber, centre, size) =>
+                {
+                    MeshBuilder m = kit[timber ? Trim : Concrete];
+                    m.Color = timber ? Doorstep.Timber(style, door.X, p.Width) : new Color(0.9f, 0.9f, 0.9f, 1f);
+                    m.Box(centre, size, null, timber ? 0.007f : 0.012f);
+                }, door.X, p.Depth, home, garden);
+                if (!home) continue;
+                Doorstep.Address(kit[Porcelain], FrontDoors.Address(p, door), door.X, p.Depth);
+                var plate = new Vector3(door.X + 0.96f, 1.325f, p.Depth * 0.5f + 0.188f);
+                kit[Steel].Color = new Color(.63f, .61f, .54f);
+                kit[Steel].Box(plate, new Vector3(0.148f, 0.35f, 0.065f), null, .008f);
+                kit[Porcelain].Color = Color.white;
+                for (int i = 0; i < 3; i++) kit[Porcelain].Box(plate + new Vector3(0f, i * .06f - .1f, .034f), new Vector3(.032f, .032f, .032f));
             }
         }
 

@@ -262,7 +262,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
-        /// Paints what became of a street door over the shut one that is drawn there (<see cref="Shopfront.StreetDoors"/>): the dark
+        /// Paints what became of a street door over the shut one that is drawn there (<see cref="Doorstep.Leaf"/>): the dark
         /// behind it when it is open or broken down, and the planks across it. <paramref name="face"/>: the front wall's place.
         /// </summary>
         internal static void PaintDoor(MeshBuilder m, float x, float face, bool open, int planks)

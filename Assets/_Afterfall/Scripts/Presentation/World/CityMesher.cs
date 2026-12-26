@@ -260,7 +260,9 @@ namespace Afterfall.Presentation
                 kit.BeginBlock();
                 Exterior(kit, shape, style, use, front, windows, p.Position.X * 7.1f + p.Position.Z * 3.3f, p.InteriorRevision >= 3);
                 Kit.Cell cell = kit.At(pos);
-                Shopfront.Build(cell.Close, cell.Signs, kit[Display], front, style, use, shape.Width, shape.Depth, p.InteriorRevision == 5, true);
+                Shopfront.Build(cell.Close, cell.Signs, kit[Display], front, style, use, shape.Width, shape.Depth, p.InteriorRevision == 5);
+                Doorstep.FromAfar(cell.Close, front, style, shape.Width, shape.Depth, Dressed(shape, use, p.InteriorRevision >= 3), shape.HippedRoof ? p.Garden : 0f,
+                    x => StructureVisuals.VariantAt(Doorstep.Hinges(p, shape, x)));
                 Shopfront.Panes(kit[Display], front, style, shape.Width, shape.Depth);
                 Shopfront.Far(cell.Far, front, style, use, shape.Depth, p.InteriorRevision == 5);
                 if (p.InteriorRevision == 5) kit.Front(pos, shape, style, use, windows);
@@ -340,6 +342,10 @@ namespace Afterfall.Presentation
             return prep;
         }
 
+        // Homes have painted heads and shutters at the windows of the front, and surrounds at their doors (PlanBuilder.Dressed).
+        private static bool Dressed(BuildingPlans.CityShape s, Programme use, bool revised) =>
+            FacadeFor(s.Facade) != null && revised && (use == Programme.Standard || use == Programme.Flats);
+
         /// <summary>A city building's outside in its own frame (origin at the middle of its base, front +Z).</summary>
         private static void Exterior(Kit kit, BuildingPlans.CityShape s, int style, Programme use, StreetFront ground, WallWindows windows, float seedF, bool revised)
         {
@@ -348,8 +354,7 @@ namespace Afterfall.Presentation
             Material face = FacadeFor(s.Facade);
             if (face != null)
             {
-                Facades.Walls(kit[face], Frontage.Finish(s.Facade, style), style, Facades.Office(s.Kind, use),
-                    revised && (use == Programme.Standard || use == Programme.Flats), s.Width, s.Depth, -0.75f, top, ground, windows);
+                Facades.Walls(kit[face], Frontage.Finish(s.Facade, style), style, Facades.Office(s.Kind, use), Dressed(s, use, revised), s.Width, s.Depth, -0.75f, top, ground, windows);
             }
             else
             {

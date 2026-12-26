@@ -14,7 +14,8 @@ namespace Afterfall.Domain.World
             {
                 Position = G(centre.X, centre.Z), Yaw = yaw, Kind = "city_" + kind, PoiId = district,
                 Size = new Vec3(width, floors * BuildingPlans.CityFloorHeight + .9f, depth),
-                Variant = ((int)use << 4) | style.Range(0, 8)
+                Variant = ((int)use << 4) | style.Range(0, 8),
+                Garden = 1f // the houses round a centre stand this close to the pavement
             });
         }
 

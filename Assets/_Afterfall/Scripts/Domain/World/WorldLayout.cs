@@ -178,6 +178,9 @@ namespace Afterfall.Domain.World
         public string PoiId { get; set; } = "";
         public int Variant { get; set; }
 
+        /// <summary>A detached house: metres of its own ground between its front and the pavement.</summary>
+        public float Garden { get; set; } = 4.2f;
+
         /// <summary>For planned multi-storey buildings: the <see cref="BuildingPlan"/> id the shell is built from.</summary>
         public string PlanId { get; set; } = "";
 
@@ -291,6 +294,9 @@ namespace Afterfall.Domain.World
         public Vec3 Origin { get; set; }
         public float Yaw { get; set; }
         public string PoiId { get; set; } = "";
+
+        /// <summary><see cref="PropPlacement.Garden"/> of the block it stands on.</summary>
+        public float Garden { get; set; } = 4.2f;
 
         /// <summary>World position of a point in the plan's frame on a floor.</summary>
         public Vec3 ToWorld(float x, float z, int floor)

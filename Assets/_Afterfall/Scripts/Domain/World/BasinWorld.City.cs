@@ -300,7 +300,9 @@ namespace Afterfall.Domain.World
                     if (NearRoad(at.X, at.Z, Math.Max(w, depth) * 0.45f)) continue;
                     int variant = rng.Range(0, 8) | (shops ? 8 : 0);
                     float h = kind == "terraces" || kind == "semis" ? height : height * rng.Range(0.85f, 1.15f);
-                    c.Blocks.Add(new PropPlacement { Kind = blockKind, Position = G(at.X, at.Z), Yaw = faceYaw, Size = new Vec3(w, h, depth), Variant = variant, PoiId = "kesselmouth" });
+                    // The pavement is painted a little wider than the lots leave room for.
+                    float garden = Math.Max(0f, setback - streetHalf - (Pavement - 2.2f));
+                    c.Blocks.Add(new PropPlacement { Kind = blockKind, Position = G(at.X, at.Z), Yaw = faceYaw, Size = new Vec3(w, h, depth), Variant = variant, PoiId = "kesselmouth", Garden = garden });
                 }
             }
             // Landmarks: a church in some residential blocks.
@@ -313,6 +315,9 @@ namespace Afterfall.Domain.World
                 c.Nodes.Add(new NodeSeed { Key = $"c{c.X}_{c.Z}:n{ni++}", DefId = rng.NextFloat() < 0.85f ? "wreck_car" : "scrap_pile", Position = G(p.X, p.Z), Yaw = EdgeYaw(p00, p10) + rng.Range(-20f, 20f), Scale = 1f });
             }
         }
+
+        // How far a pavement reaches from the kerb.
+        private const float Pavement = 3f;
 
         private static int Mod(int a, int m) => ((a % m) + m) % m;
 

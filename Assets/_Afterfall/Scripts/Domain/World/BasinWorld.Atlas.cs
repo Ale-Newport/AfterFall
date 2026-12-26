@@ -183,6 +183,9 @@ namespace Afterfall.Domain.World
                     };
                     c.Blocks.Add(bld);
                     Vec3 doorstep = centre + WorldGenerator.Rotate(new Vec3(0, 0, V(9) * 0.5f), yaw);
+                    long way = Id(4);
+                    RoadPath road = c.Streets.Find(r => r.SourceWay == way);
+                    bld.Garden = Math.Max(0f, Vec3.DistanceXZ(doorstep, access) - (road == null ? 4f + Pavement : road.Width * 0.5f + (road.HasPavements ? Pavement : 0f)));
                     // A round path cap needs clearance along the facade normal even when
                     // its road connection runs at a shallow angle to the wall.
                     if (_parcelRevision >= 3) doorstep += WorldGenerator.Rotate(new Vec3(0, 0, .96f), yaw);
