@@ -199,6 +199,7 @@ namespace Afterfall.Presentation.UI
             {
                 case RecipeStanding.Ready: Tag(row, where, "good"); break;
                 case RecipeStanding.OneShort: Tag(row, "Lacks " + e.Lacks, "warn"); break;
+                case RecipeStanding.Short: Tag(row, $"Lacks {e.Short} things", null); break;
                 case RecipeStanding.NoStation: Tag(row, "Needs " + where, "warn"); break;
                 case RecipeStanding.Locked: Tag(row, "Locked", "bad"); break;
                 default: Tag(row, where, null); break;

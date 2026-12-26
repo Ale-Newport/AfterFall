@@ -49,6 +49,9 @@ namespace Afterfall.Services
         /// </summary>
         public string Lacks { get; internal set; } = "";
 
+        /// <summary>How many ingredients and tools are missing for a recipe made by the survivor.</summary>
+        public int Short { get; internal set; }
+
         /// <summary>The ingredients a machine is still short of, and by how much.</summary>
         public List<ItemAmount> Missing { get; } = new List<ItemAmount>();
 
@@ -171,6 +174,7 @@ namespace Afterfall.Services
                     missing++;
                     tool = need;
                 }
+            e.Short = missing;
             if (!r.IsHandRecipe && !_here.Stations.Contains(r.Station)) e.Standing = RecipeStanding.NoStation;
             else e.Standing = missing == 0 ? RecipeStanding.Ready : missing == 1 ? RecipeStanding.OneShort : RecipeStanding.Short;
             if (e.Standing == RecipeStanding.OneShort) e.Lacks = tool != null ? ToolActions.Describe(tool) : lack + " " + _s.Content.Items.NameOf(item);
