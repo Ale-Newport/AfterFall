@@ -79,6 +79,10 @@ namespace Afterfall.Domain.Crafting
                 case "workshop": return "Machine Workshop";
                 case "campfire": return "Campfire";
                 case "quern": return "Quern";
+                case "grinder": return "Bench Grinder";
+                case "key_cutter": return "Key Cutting Machine";
+                case "concrete_mixer": return "Concrete Mixer";
+                case "water_pump": return "Electric Water Pump";
                 default: return string.IsNullOrEmpty(station) ? "hands" : station;
             }
         }

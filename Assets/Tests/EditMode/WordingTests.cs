@@ -91,6 +91,13 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void TheStationOfARecipe_IsCalledByItsName_NotByItsKind()
+        {
+            foreach (RecipeDefinition r in TestSupport.Content.Recipes.Values)
+                if (!r.IsHandRecipe) Assert.AreNotEqual(r.Station, CraftingRules.StationName(r.Station), r.Id);
+        }
+
+        [Test]
         public void HowFastSomethingIsLearnt_IsSaidInPercent()
         {
             Assert.AreEqual("Learns Locks 25 % faster", ModText.Learns("Locks", 1.25f));

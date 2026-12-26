@@ -32,6 +32,9 @@ namespace Afterfall.Services
         public readonly HashSet<string> Stations = new HashSet<string>(StringComparer.Ordinal);
         public readonly List<Inventory> Tools = new List<Inventory>();
 
+        /// <summary>The names of the things that are those stations, each with the station it is: a "Gas Stove" cooks as a "campfire".</summary>
+        public readonly Dictionary<string, string> Things = new Dictionary<string, string>(StringComparer.Ordinal);
+
         /// <summary>What would be a station but does not work now, and why: "Campfire: not burning", "Gas Stove: no power".</summary>
         public readonly SortedSet<string> Idle = new SortedSet<string>(StringComparer.Ordinal);
     }
@@ -105,8 +108,12 @@ namespace Afterfall.Services
         public string StationsHere()
         {
             var names = new SortedSet<string>(StringComparer.Ordinal);
-            foreach (RecipeEntry e in _all)
-                if (!e.Recipe.IsHandRecipe && _here.Stations.Contains(e.Recipe.Station)) names.Add(CraftingRules.StationName(e.Recipe.Station));
+            foreach (KeyValuePair<string, string> thing in _here.Things)
+            {
+                if (!_all.Exists(e => e.Recipe.Station == thing.Value)) continue;
+                string station = CraftingRules.StationName(thing.Value);
+                names.Add(thing.Key == station ? station : $"{thing.Key} (works as a {station.ToLowerInvariant()})");
+            }
             return string.Join(", ", names);
         }
 
@@ -276,10 +283,15 @@ namespace Afterfall.Services
         internal void LookRound(CraftContext into)
         {
             into.Stations.Clear();
+            into.Things.Clear();
             into.Idle.Clear();
             into.Tools.Clear();
             into.Tools.Add(Player.Inventory);
-            if (_bench is Vec3 bench && InFittingRange(bench) && !(_benchKey != null && World.RemovedFittings.Contains(_benchKey))) into.Stations.Add("workbench");
+            if (_bench is Vec3 bench && InFittingRange(bench) && !(_benchKey != null && World.RemovedFittings.Contains(_benchKey)))
+            {
+                into.Stations.Add("workbench");
+                into.Things["Workbench"] = "workbench";
+            }
             // Its own list: a caller may be going through World.StructuresNear itself.
             World.StructureGrid.Query(Player.Position, StationRange, _around);
             foreach (EntityId id in _around)
@@ -295,6 +307,7 @@ namespace Afterfall.Services
                     continue;
                 }
                 into.Stations.Add(def.CraftingStation);
+                into.Things[def.Name] = def.CraftingStation;
             }
             // The backpack first, then the crates in a fixed order, so the same tool wears whatever order they were met in.
             if (into.Tools.Count > 2) into.Tools.Sort(1, into.Tools.Count - 1, ById);

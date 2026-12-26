@@ -143,6 +143,13 @@ namespace Afterfall.Tests
             s.RecipeBook.Refresh();
             Assert.AreEqual($"At hand: Campfire. {s.Content.Building(cooker).Name}: no power.", s.RecipeBook.AroundHere());
             s.World.RemoveStructure(cold.Id);
+
+            // The gas stove of a kitchen cooks like a campfire, and is called what it is.
+            Structure stove = TestSupport.Build(s.World, "stove", s.Player.Position);
+            TestSupport.Run(s, 1);
+            s.RecipeBook.Refresh();
+            Assert.AreEqual("At hand: Campfire, Gas Stove (works as a campfire).", s.RecipeBook.AroundHere());
+            s.World.RemoveStructure(stove.Id);
             s.World.RemoveStructure(fire.Id);
             TestSupport.Run(s, 1);
             s.RecipeBook.Refresh();
