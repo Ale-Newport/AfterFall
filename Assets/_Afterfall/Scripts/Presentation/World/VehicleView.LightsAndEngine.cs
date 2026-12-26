@@ -85,9 +85,9 @@ namespace Afterfall.Presentation
             }
             if (lit)
             {
-                // Right before a wall or somebody on the road the eye gets used to the glare.
+                // Right before a wall or the back of another car the eye gets used to the glare.
                 Vector3 from = transform.TransformPoint(new Vector3(0f, 1f, Def.SizeZ * 0.5f + 0.1f)), ahead = transform.forward;
-                float open = Mathf.Min(LampGlare.Open(from, ahead, BeamRays, BeamClear, 0.002f), LampGlare.Bearable(from, ahead, Def.SizeX * 0.5f + 0.4f, _beamStrength * _headlights.Length, null));
+                float open = LampGlare.Open(from, ahead, BeamRays, BeamClear, 0.002f, 3);
                 _glare = Mathf.Lerp(_glare, open, 1f - Mathf.Exp(-6f * dt));
                 foreach (Light l in _headlights) l.intensity = _beamStrength * _glare;
             }

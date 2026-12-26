@@ -22,7 +22,6 @@ namespace Afterfall.Presentation
 
         private GameController _gc;
         private Light _beam, _spill, _glow;
-        private Collider _own;
         private float _open = 1f;
 
         /// <summary>True while a light is shown (the tour checks it).</summary>
@@ -34,7 +33,6 @@ namespace Afterfall.Presentation
         public void Initialize(GameController gc)
         {
             _gc = gc;
-            _own = gc.Player.GetComponent<CharacterController>();
             _beam = Make("Carried beam", LightType.Spot, new Color(1f, 0.95f, 0.84f));
             _beam.spotAngle = 46f;
             _beam.innerSpotAngle = 20f;
@@ -90,7 +88,7 @@ namespace Afterfall.Presentation
                 // that the ground before the feet gets its edge and the way far ahead its middle.
                 Vector3 ahead = _gc.Player.IsAiming ? _gc.CameraRig.AimRay(false).direction : body.forward, dir = _gc.Player.IsAiming ? ahead : (ahead - Vector3.up * 0.04f).normalized;
                 Vector3 from = at + body.forward * 0.18f + Vector3.up * Raised;
-                float open = Mathf.Min(LampGlare.Open(from, ahead, Rays, radius * FullFrom, 0.005f), LampGlare.Bearable(from, ahead, 0.6f, BeamStrength(radius), _own));
+                float open = LampGlare.Open(from, ahead, Rays, radius * FullFrom, 0.005f, Rays.Length);
                 _open = Mathf.Lerp(_open, open, 1f - Mathf.Exp(-7f * Time.deltaTime));
                 _beam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(dir, Vector3.up));
                 _beam.range = radius * 2.6f;

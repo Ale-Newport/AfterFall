@@ -452,7 +452,7 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// A picture of somebody in the light of a lamp, and how much of them is burnt out in it. What belongs to them is what
-        /// changes when they are taken out of the picture; a pixel is burnt out when nothing of its colour is left.
+        /// changes when they are taken out of the picture; a pixel is burnt out when next to nothing of its colour is left.
         /// </summary>
         private IEnumerator NotBurntOut(GameController gc, ZombieState z, string name, string who)
         {
@@ -485,7 +485,7 @@ namespace Afterfall.Presentation
                     if (Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 18) continue;
                     all++;
                     light += (a.r + a.g + a.b) / 765f;
-                    if (Mathf.Min(a.r, Mathf.Min(a.g, a.b)) >= 245) burnt++;
+                    if (Mathf.Min(a.r, Mathf.Min(a.g, a.b)) >= 226) burnt++;
                 }
             float share = burnt / Mathf.Max(1f, all), mean = light / Mathf.Max(1f, all);
             Check(all > 500 && share < 0.03f && mean > 0.15f, $"{who} is lit and keeps its details: {share * 100f:0.0} % of its {all} pixels burnt out (at most 3), {mean:0.00} light in the mean (at least 0.15)");
