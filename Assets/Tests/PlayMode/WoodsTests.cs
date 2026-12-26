@@ -51,7 +51,7 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
-        public void UndergrowthAndStumpsAreWhole()
+        public void BushesAndStumpsAreWhole()
         {
             for (int kind = 0; kind < TreeForge.ShrubKinds; kind++)
                 for (int variant = 0; variant < TreeForge.ShrubVariants; variant++)

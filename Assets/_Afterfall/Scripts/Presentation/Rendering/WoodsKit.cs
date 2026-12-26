@@ -15,11 +15,8 @@ namespace Afterfall.Presentation
     /// </summary>
     public static class WoodsKit
     {
-        /// <summary>All models in one row: the shapes of the trees, then three of every kind of undergrowth.</summary>
+        /// <summary>All models in one row: the shapes of the trees, then three of every kind of bush, log and stone.</summary>
         public const int Trees = TreeForge.Shapes, Models = Trees + TreeForge.ShrubKinds * TreeForge.ShrubVariants, Levels = TreeForge.Levels;
-
-        /// <summary>The first of the models that cover the forest floor in patches. After them come only those that stand on their own (<see cref="Place"/>).</summary>
-        public const int Floor = Trees + (int)ShrubKind.Ferns * TreeForge.ShrubVariants;
 
         /// <summary>A model at one level of detail.</summary>
         public sealed class Look
@@ -158,7 +155,7 @@ namespace Afterfall.Presentation
             for (int i = 0; i < _looks.Length; i++)
             {
                 Grown g = p.Models[i];
-                // Undergrowth has no third level: what is asked for there is its second.
+                // Bushes have no third level: what is asked for there is its second.
                 _looks[i] = g == null ? _looks[i - 1] : new Look { Mesh = Upload(g), Wood = g.Wood > 0, Leaves = g.Indices.Length > g.Wood };
                 if (i % Levels != 0) continue;
                 Heights[i / Levels] = g.Height;

@@ -131,7 +131,7 @@ namespace Afterfall.Presentation
                 yield return Capture("nature_" + name);
             }
 
-            void Trees(string where) => Line($"Trees at {where}: {string.Join("/", gc.Woods.Drawn)} by level, {gc.Woods.ShadowsOnly} for their shadow, {gc.Woods.FloorDrawn} patches of undergrowth, {gc.Woods.Draws} draws, {gc.Woods.VisibleCells} parts as cards, {gc.Woods.Bodies} with a body");
+            void Trees(string where) => Line($"Trees at {where}: {string.Join("/", gc.Woods.Drawn)} by level, {gc.Woods.ShadowsOnly} for their shadow, {gc.Woods.Draws} draws, {gc.Woods.VisibleCells} parts as cards, {gc.Woods.Bodies} with a body");
 
             // Inside a wood with the low sun behind it.
             Vec3 wood = Place(basin, 6200f, 6940f, 700f, (x, z) => Wooded(basin, x, z) && Cover(x, z) > 0.9f && Cover(x + 25f, z) > 0.8f && Cover(x - 25f, z) > 0.8f && Cover(x, z + 25f) > 0.8f && Cover(x, z - 25f) > 0.8f);

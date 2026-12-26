@@ -17,7 +17,7 @@ namespace Afterfall.Presentation
         // Before a wall the eye gets used to the glare, so that it is never lighter than at this share of the radius, from where on
         // the beam is at its full strength. What stands in only a part of the beam (a trunk) counts for that part.
         private const float FullFrom = 1.15f, Spread = 0.16f;
-        // The hand hangs low: from there every tuft of grass would put the way ahead in its shadow.
+        // The hand hangs low: from there every hump of the ground would put the way ahead in its shadow.
         private const float Raised = 0.35f;
 
         private GameController _gc;
@@ -29,9 +29,6 @@ namespace Afterfall.Presentation
 
         /// <summary>The radius of the light shown, in metres (0 when none).</summary>
         public float Range { get; private set; }
-
-        /// <summary>Whether what is carried throws its light ahead, and not all round.</summary>
-        public bool Beam => Active && _beam.enabled;
 
         public void Initialize(GameController gc)
         {

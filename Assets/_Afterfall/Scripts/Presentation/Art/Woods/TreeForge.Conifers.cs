@@ -26,7 +26,7 @@ namespace Afterfall.Presentation.Art
 
         private static void Spruce(TreeModel t, int v, int level) => SpruceLike(t, SpruceShape(v), 3100 + v * 97, level, 1f);
 
-        /// <summary>Also the young ones of the undergrowth: <paramref name="twig"/> scales the sprays.</summary>
+        /// <summary>Also the young ones between the trees: <paramref name="twig"/> scales the sprays.</summary>
         private static void SpruceLike(TreeModel t, SpruceForm f, int seed, int level, float twig)
         {
             Vector3 Axis(float y)
