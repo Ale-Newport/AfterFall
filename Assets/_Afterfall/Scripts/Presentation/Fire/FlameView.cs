@@ -123,8 +123,8 @@ namespace Afterfall.Presentation
             f.Free = true;
             f._wind = 1f;
             f._smokeAt = new Vector3(0f, 1f, 0f);
-            f._smokeColour = new Color(0.17f, 0.165f, 0.16f, 0.42f);
-            f._smokeEvery = 0.17f;
+            f._smokeColour = new Color(0.16f, 0.155f, 0.15f, 0.52f);
+            f._smokeEvery = 0.12f;
             f._smokeSize = 1f + radius * 0.35f;
             f._spread = radius * 0.6f;
             f._seed = salt % 97 * 0.13f;
@@ -259,7 +259,7 @@ namespace Afterfall.Presentation
             {
                 At = (_chimney ? _outlet : transform.TransformPoint(new Vector3(_smokeAt.x, _smokeAt.y * low, _smokeAt.z))) + new Vector3(aside.x, 0f, aside.y),
                 Push = new Vector3(aside.x * 0.4f, dying ? 0.35f : 0.9f, aside.y * 0.4f), Drag = 1.2f, Rise = dying ? 0.4f : 0.62f, Wind = _roofed && !_chimney ? 0.05f : 0.75f,
-                Radius = 0.15f * _smokeSize * (dying ? 0.45f : 1f), Grown = 0.85f * _smokeSize * (dying ? 0.5f : 1f), Seconds = dying ? 3.4f : _roofed && !_chimney ? 2.4f : 4.6f,
+                Radius = 0.15f * _smokeSize * (dying ? 0.45f : 1f), Grown = (_chimney ? 1.35f : 0.85f) * _smokeSize * (dying ? 0.5f : 1f), Seconds = dying ? 3.4f : _chimney ? 8f : _roofed ? 2.4f : 4.6f + _spilt,
                 Colour = colour, Glow = new Color(1.5f, 0.6f, 0.14f) * hot, GlowSeconds = 1.6f
             });
         }
