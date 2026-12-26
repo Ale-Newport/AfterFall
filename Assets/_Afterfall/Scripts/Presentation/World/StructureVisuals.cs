@@ -30,7 +30,7 @@ namespace Afterfall.Presentation
             Color color = Conversions.ParseColor(def.Color, new Color(0.6f, 0.55f, 0.48f));
             bool col = solidColliders && ghost == null;
             int variant = ghost != null ? 0 : VariantAt(root.position.ToWorld());
-            StructurePart[] parts = MeshFactory.StructureModel("structure:" + def.Id, ghost != null, variant, k => Model(k, def, color));
+            StructurePart[] parts = Parts(def, color, ghost != null, variant);
             Instantiate(root, parts, ghost);
             if (col) Colliders(root, def);
 
@@ -44,6 +44,16 @@ namespace Afterfall.Presentation
             bc.center = new Vector3(0, Mathf.Max(0.3f, sy * 0.5f), 0);
             bc.size = new Vector3(Mathf.Max(0.6f, sx), Mathf.Max(0.6f, sy), Mathf.Max(0.6f, sz));
         }
+
+        /// <summary>Makes the models of a finished structure before one is seen.</summary>
+        internal static void Ready(BuildingDefinition def)
+        {
+            Color color = Conversions.ParseColor(def.Color, new Color(0.6f, 0.55f, 0.48f));
+            for (int variant = 0; variant < 4; variant++) Parts(def, color, false, variant);
+        }
+
+        private static StructurePart[] Parts(BuildingDefinition def, Color color, bool ghost, int variant) =>
+            MeshFactory.StructureModel("structure:" + def.Id, ghost, variant, k => Model(k, def, color));
 
         /// <summary>A stable variant (0..3) from the placement, so neighbouring copies differ a little.</summary>
         private static int VariantAt(Vector3 p) =>
