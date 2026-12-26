@@ -50,33 +50,12 @@ namespace Afterfall.Presentation.Art
                     t.Bark.Face(a, c, b, o);
                     t.Bark.Face(b, c, d, o);
                 }
-            // What the frost has split off it lies at its foot.
-            if (!broken)
+            // At its foot lies what the frost has split off, or the pieces nobody took.
+            int shed = level == 0 ? 8 : broken ? 5 : 3;
+            for (int i = 0; i < shed; i++)
             {
-                int shed = level == 0 ? 8 : 3;
-                for (int i = 0; i < shed; i++)
-                {
-                    float a = i * 2.39996f + Roll(seed, i, 69), r = Roll(seed, i, 70, 0.05f, 0.17f) * (level == 0 ? 1f : 1.3f);
-                    Pebble(t.Bark, new Vector3(MathF.Cos(a) * size.X, 0f, MathF.Sin(a) * size.Z) * Roll(seed, i, 71, 0.92f, 1.3f), r, seed + 300 + i * 3, level, 0.5f);
-                }
-                return;
-            }
-            // Pieces nobody took.
-            for (int i = 0; i < 6; i++)
-            {
-                float a = i * 1.1f + Roll(seed, i, 64), r = Roll(seed, i, 65, 0.09f, 0.2f);
-                Vector3 c = Flat(a) * (size.X * Roll(seed, i, 66, 0.95f, 1.35f)) + Up * (r * 0.35f);
-                int f = t.Bark.Points.Count;
-                Vector3[] ends = { Up, -Up, Vector3.UnitX, -Vector3.UnitX, Vector3.UnitZ, -Vector3.UnitZ };
-                for (int y = 0; y < 2; y++)
-                    for (int x = 2; x < 4; x++)
-                        for (int z = 4; z < 6; z++)
-                        {
-                            Vector3 o = Unit(ends[y] + ends[x] + ends[z], Up);
-                            foreach (int e in new[] { y, x, z }) t.Bark.Add(c + ends[e] * r * (0.75f + 0.5f * Roll(seed + i, e, 67)), o, new Vector4(1.1f, 1.08f, 1.05f, 0.9f), new Vector3((e & 3) * 0.12f, e * 0.07f, StoneBark), Vector2.Zero);
-                            t.Bark.Face(f, f + 1, f + 2, o);
-                            f += 3;
-                        }
+                float a = i * 2.39996f + Roll(seed, i, 69), r = Roll(seed, i, 70, 0.05f, 0.17f) * (broken ? 1.35f : level == 0 ? 1f : 1.3f);
+                Pebble(t.Bark, new Vector3(MathF.Cos(a) * size.X, 0f, MathF.Sin(a) * size.Z) * Roll(seed, i, 71, 0.92f, 1.3f), r, seed + 300 + i * 3, level, broken ? 0f : 0.5f);
             }
         }
 
