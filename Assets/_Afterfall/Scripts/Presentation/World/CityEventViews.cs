@@ -71,13 +71,14 @@ namespace Afterfall.Presentation
         {
             if (_gc == null || !_gc.Running || _gc.CameraRig == null || _gc.CameraRig.Camera == null) return;
             Vector3 eye = _gc.CameraRig.Camera.transform.position;
+            float view = _gc.CameraRig.Camera.farClipPlane;
             CityEvent e = _gc.Session.World.CityEvents.Active;
             double now = _gc.Session.Now;
             Helicopter(e != null && e.Kind == CityEventKind.Helicopter ? e : null, now, eye);
             Emergency(eye);
             Flash();
-            Fires(now, eye);
-            (_sky ??= new FallenSky(_gc, transform)).Update(now, eye);
+            Fires(now, eye, view);
+            (_sky ??= new FallenSky(_gc, transform)).Update(now, eye, view);
         }
 
         // ------------------------------------------------------------------ the helicopter

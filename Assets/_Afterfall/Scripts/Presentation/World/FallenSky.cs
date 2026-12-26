@@ -39,7 +39,7 @@ namespace Afterfall.Presentation
         /// <summary>Columns drawn now, for the tour.</summary>
         internal int Columns { get; private set; }
 
-        public void Update(double now, Vector3 eye)
+        public void Update(double now, Vector3 eye, float view)
         {
             OutbreakTimeline outbreak = _gc.Session.Outbreak;
             if (outbreak == null) return;
@@ -60,7 +60,7 @@ namespace Afterfall.Presentation
                 float far = new Vector2(way.x, way.z).magnitude;
                 // A district burns along many streets: from the next town its smoke is one tall column.
                 column.Scale = (2.6f + (place.Index % 3) * .3f) * Mathf.Lerp(1f, 2.5f, Mathf.InverseLerp(700f, 3000f, far));
-                column.Show(eye, smoke * Mathf.InverseLerp(Gone, Whole, far));
+                column.Show(eye, view, smoke * Mathf.InverseLerp(Gone, Whole, far));
                 if (column.Visible) drawn++;
             }
             Columns = drawn;
@@ -69,7 +69,7 @@ namespace Afterfall.Presentation
         private void Choose(OutbreakTimeline outbreak, double now, Vector3 eye)
         {
             foreach ((OutbreakTimeline.Place place, float _, float _) in _near)
-                if (_columns.TryGetValue(place.Id, out CitySmoke old)) old.Show(Vector3.zero, 0f);
+                if (_columns.TryGetValue(place.Id, out CitySmoke old)) old.Hide();
             _near.Clear();
             _haze = 0f;
             foreach (OutbreakTimeline.Place place in outbreak.Places)
