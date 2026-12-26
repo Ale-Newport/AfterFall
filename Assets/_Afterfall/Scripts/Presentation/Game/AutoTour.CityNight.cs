@@ -428,6 +428,9 @@ namespace Afterfall.Presentation
                 game.World.CityEvents.Fires.Clear();
             }
 
+            // The kerbs of the avenue come back when the eye does.
+            Aim(gc, avenue);
+            yield return Seconds(2.5f);
             OpResult fail = game.Creative.FailPowerHere();
             Check(fail.Ok, fail.Message);
             yield return Watch(gc, () => game.MainsAt(here) < 0.7f, 30f);
