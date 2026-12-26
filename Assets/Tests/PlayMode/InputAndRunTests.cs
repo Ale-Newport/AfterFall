@@ -330,6 +330,21 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator DyingWithTheBackpackOpen_ShowsTheDeathPageAlone()
+        {
+            yield return StartGame(4345);
+            GameController gc = Game;
+            gc.Ui.OpenInventory();
+            yield return null;
+            Assert.IsTrue(gc.Ui.WindowOpen);
+            gc.Session.DamagePlayer(1000f, "a test");
+            yield return null;
+            Assert.IsTrue(gc.IsDead);
+            Assert.IsFalse(gc.Ui.WindowOpen, "nothing lies over the page");
+            Assert.AreNotEqual(DisplayStyle.None, gc.Ui.DeathPage.style.display.value);
+        }
+
+        [UnityTest]
         public IEnumerator DyingFarFromTheBed_WakesUpBesideItOnTheGround()
         {
             yield return StartGame(20261107, coast: true);

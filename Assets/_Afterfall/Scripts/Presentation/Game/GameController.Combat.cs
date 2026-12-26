@@ -137,7 +137,7 @@ namespace Afterfall.Presentation
             bool pressed = i.Primary.WasPressedThisFrame(), held = i.Primary.IsPressed();
             bool shove = Time.time - _shoveAsked <= SwingBuffer;
             LookForFoe(pressed || shove);
-            if (CurrentPrompt == null) CurrentPrompt = FoePrompt();
+            if (CurrentPrompt == null && ArmsFree) CurrentPrompt = KeyRules.AtFoe(_foeUnaware, _foeDown, Session.EquippedItem, Session.HeldFirearmLoaded, i.Secondary.IsPressed());
             if (!held && _drawnSince < 0f) _swingHeld = false;
             if (shove && _drawnSince >= 0f) LetDown();
             if (shove && ArmsFree)
@@ -170,7 +170,7 @@ namespace Afterfall.Presentation
                 return;
             }
             ItemDefinition item = Session.EquippedItem;
-            if (item != null && (item.Extinguisher != null || item.Camera != null || GameSession.IsThrowable(item)))
+            if (!KeyRules.Strikes(item))
             {
                 if (pressed) MeleeAttack();
                 return;
@@ -201,8 +201,6 @@ namespace Afterfall.Presentation
             }
             SwingHeld(false);
         }
-
-        private string FoePrompt() => !ArmsFree ? null : _foeUnaware ? "[LMB] Take down" : !_foeDown ? null : Session.HeldFirearmLoaded ? "[V] Stomp on it" : "[LMB] Finish";
 
         /// <summary>A big weapon held back over the shoulder: let go, it strikes, harder the longer rule allows (<see cref="MeleeRules.ChargeSeconds"/>).</summary>
         private void Draw(bool held)

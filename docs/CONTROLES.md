@@ -44,7 +44,7 @@ Sirve cualquier mando, junto con el teclado y el ratón. El juego sigue el últi
 | Correr las cortinas o bajar el estor | R | RB | Sin un arma de fuego en la mano, ante una ventana que los tenga, desde dentro; los infectados de fuera no ven a través, y la habitación queda más oscura | No |
 | Silenciar una alarma | E (mantener) | X (mantener) | En su panel, junto a la puerta; sin ruido con un destornillador, con ruido con algo pesado | No |
 | Registrar un cadáver | E (mantener) | X (mantener) | Unos tres segundos; lo que llevaba encima se abre como un contenedor, y con E vuelves a mirar | No |
-| Arrastrar un cadáver | R | RB | Sin un arma de fuego en la mano: lo coges por los tobillos, y otra vez para soltarlo. Andas a la mitad de velocidad y no puedes esprintar; las puertas se siguen abriendo con E; un golpe, un empujón, cargar un arma de fuego o subir a un vehículo lo suelta | No |
+| Arrastrar un cadáver | R | RB | Sin un arma de fuego en la mano: lo coges por los tobillos, y otra vez para soltarlo. Andas a la mitad de velocidad y no puedes esprintar; las puertas se siguen abriendo con E; un golpe, un empujón o cargar un arma de fuego también lo suelta. Suéltalo antes de subir a un vehículo o usar cualquier otra cosa | No |
 | Enterrar un cadáver | X (mantener) | LB + B (mantener) | Con una pala u otra herramienta de cavar, en tierra abierta (no en una calle, una acera ni un suelo); unos 16 segundos. Lo que lleve encima se entierra con él | No |
 | Señalar una tumba | E | X | Una tabla y dos clavos | No |
 | Quemar un cadáver | F (mantener) | Cruceta abajo (mantener) | Al aire libre, con cerillas, un mechero u otra llama y medio litro de gasolina en un bidón, o 4 de madera. El fuego pasa a los cadáveres que lo tocan y quema a quien esté dentro | No |
@@ -109,7 +109,7 @@ Un golpe, un empujón o cargar un arma de fuego suelta antes el cadáver y para 
 | Mover una pila en la ventana de un contenedor | Clic izquierdo | A (RB mueve la mitad) | Con Mayús, la mitad. Si saquear lleva tiempo, la pila espera su turno; otro clic la deja donde está. Alejarse, recibir daño o cerrar la ventana lo detiene, y no se pierde nada | No |
 | Personaje | K | LB + Y | Quién eres, habilidades y lo que cambian, rasgos, heridas y el efecto de todo junto; también desde la mochila | No |
 | Menú de construcción | B | LB + A | | No |
-| Vista estratégica | Tab | LB + RB | W A S D desplazar, Q / E girar, rueda zoom, clic izquierdo seleccionar, clic derecho ordenar, arrastrar con el botón central, Mayús desplazamiento rápido, R girar plano | No |
+| Vista estratégica | Tab | LB + RB | W A S D desplazar, Q / E girar, rueda zoom, clic izquierdo seleccionar, clic derecho cancelar, arrastrar con el botón central, Mayús desplazamiento rápido, R girar plano | No |
 | Mapa del mundo | M | Vista / Select | Clic izquierdo punto de destino, clic derecho marcador, arrastrar para mover, rueda zoom | No |
 | Zoom del minimapa | = / - | LB + cruceta derecha / izquierda | | No |
 | Guardado rápido / carga rápida | F5 / F9 | LB + cruceta arriba / ninguno (Load game en el menú de pausa) | | No |

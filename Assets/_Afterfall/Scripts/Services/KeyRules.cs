@@ -53,6 +53,21 @@ namespace Afterfall.Services
             return string.IsNullOrEmpty(door) ? turn : PromptText.First(door) + " · " + turn;
         }
 
+        /// <summary>The attack button strikes with what is in the hands: with an extinguisher it sprays, with a camera it takes a picture, a stone or a bomb it throws.</summary>
+        public static bool Strikes(ItemDefinition held) => held == null || (held.Extinguisher == null && held.Camera == null && !GameSession.IsThrowable(held));
+
+        /// <summary>
+        /// What is offered against the infected in front, or null. While the survivor aims (<paramref name="aiming"/>) nobody is taken
+        /// down; and one on the ground is only finished with the attack button when that does nothing else with what is held.
+        /// </summary>
+        public static string AtFoe(bool unaware, bool down, ItemDefinition held, bool loaded, bool aiming)
+        {
+            if (unaware) return aiming ? null : "[LMB] Take down";
+            if (!down) return null;
+            bool shoots = held?.Firearm != null && (loaded || aiming);
+            return shoots || !Strikes(held) ? "[V] Stomp on it" : "[LMB] Finish";
+        }
+
         /// <summary>What X, or F (<paramref name="up"/>), does at a finished door; <paramref name="key"/> is whether the survivor can unlock it.</summary>
         public static HeldJob AtDoor(Structure s, BuildingDefinition def, bool up, bool key, bool crowbar)
         {

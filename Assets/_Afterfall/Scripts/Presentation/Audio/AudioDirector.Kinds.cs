@@ -22,13 +22,13 @@ namespace Afterfall.Presentation
         public void Swells(Vector3 position)
         {
             PlayAt("body_hiss", position, 1f, 0.03f);
-            SetCaption("[The body swells and hisses]", RankAt(position, GasReach));
+            if (Carries("body_hiss", position)) SetCaption("[The body swells and hisses]", RankAt(position, GasReach));
         }
 
         public void Bursts(Vector3 position)
         {
             PlayAt("body_burst", position, 1f, 0.05f);
-            SetCaption("[The body bursts]", RankAt(position, GasReach));
+            if (Carries("body_burst", position)) SetCaption("[The body bursts]", RankAt(position, GasReach));
         }
 
         /// <summary>A blow on armour.</summary>

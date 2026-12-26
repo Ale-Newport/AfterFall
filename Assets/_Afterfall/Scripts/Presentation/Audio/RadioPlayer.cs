@@ -224,7 +224,7 @@ namespace Afterfall.Presentation
             Caption(clip);
         }
 
-        // On the panel there is room for everything (HudView.Sound.cs); a parked car or a television has only the caption.
+        // On the panel there is room for everything (HudView.Sound.cs); a parked car has only the caption.
         private void Caption(string clip)
         {
             if (Playing != Set.Parked || _announced == clip || Item.Content == RadioContent.Attention) return;

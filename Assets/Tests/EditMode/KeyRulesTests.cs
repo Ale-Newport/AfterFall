@@ -114,6 +114,32 @@ namespace Afterfall.Tests
             Assert.AreEqual("[E] Close door · [R] Let go and clear the jam", KeyRules.InTow("[E] Close door", true, true));
         }
 
+        // ------------------------------------------------------------------ the attack button
+
+        [Test]
+        public void OneOnTheGround_IsFinishedWithTheAttackButton_OnlyWhenItStrikes()
+        {
+            string With(string item, bool loaded = false, bool aiming = false) =>
+                KeyRules.AtFoe(false, true, item == null ? null : TestSupport.Content.Items.Get(item), loaded, aiming);
+            foreach (string item in new[] { null, "hammer", "wood", "pipe_bomb_remote" }) Assert.AreEqual("[LMB] Finish", With(item), item ?? "bare hands");
+            foreach (string item in new[] { "stone", "molotov", "pipe_bomb", "extinguisher", "camera" }) Assert.AreEqual("[V] Stomp on it", With(item), item + " is thrown, sprays or takes a picture");
+            Assert.AreEqual("[V] Stomp on it", With("pistol", true), "it would be shot");
+            Assert.AreEqual("[LMB] Finish", With("pistol"), "an empty one is a club");
+            Assert.AreEqual("[V] Stomp on it", With("pistol", false, true), "held up, it only clicks");
+        }
+
+        [Test]
+        public void NobodyIsOfferedATakedown_WhileTheyAim()
+        {
+            foreach (string item in new[] { null, "hammer", "pistol", "molotov" })
+            {
+                ItemDefinition held = item == null ? null : TestSupport.Content.Items.Get(item);
+                Assert.AreEqual("[LMB] Take down", KeyRules.AtFoe(true, false, held, true, false), item ?? "bare hands");
+                Assert.IsNull(KeyRules.AtFoe(true, false, held, true, true), item ?? "bare hands");
+            }
+            Assert.IsNull(KeyRules.AtFoe(false, false, null, false, false), "one that stands and has seen the survivor");
+        }
+
         // ------------------------------------------------------------------ X and F
 
         [Test]

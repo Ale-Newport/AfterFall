@@ -70,7 +70,7 @@ There is one line, for three seconds at a time (`CaptionLine`). What is about to
 - Something new holds the line against lower ranks for its three seconds, so shots far off do not wipe out the breath of a screamer. A blow comes again and lets even an equal be read first.
 - What sounds again and again is given a name (`goesOn`: "breach", "lunge", "chase", …), whatever its words are at the moment. It keeps standing while nothing else is to be told, but it holds nothing: after its first three seconds any news takes the line from it. It comes back when that could be read (1.5 s). So a minute of blows at a door does not hide the glass that breaks in the next room, nor a stream of news the fight one is in. Not told for ten seconds, it is new again.
 - `SetCaption` returns false when something that matters more stands there. What is said only once in a while (a voice, a horde, a radio, a bell) is then said the next time it sounds.
-- A caption tells the truth about whom it concerns. An infected that strikes at a window is not lunging at anybody, and one that hunts a passer-by has not "seen you".
+- A caption tells the truth about whom it concerns. An infected that strikes at a window is not lunging at anybody, and one that hunts a passer-by has not "seen you". What is too far away to be heard has no caption (`SoundCatalogue.Carries`).
 
 `CaptionLineTests` holds these rules.
 
@@ -95,7 +95,7 @@ public interface IVehicleSound { float Rpm; float IdleRpm; float RedlineRpm; flo
 | 101.5 Harbour Talk | talk about what is happening; from Kesselmouth, likewise |
 | 106.8 The Quiet Hour | a survivor who begins to speak in the evenings, 30 hours after the city has fallen |
 
-A programme is a function of the time, the seed and the state of the coast (`RadioStations.Playing`). Switched off and on again, or after loading, it is where it would have been. Presenters leave two hours before their district falls and the machine plays on. The voice is a synthesised murmur with the rhythm of the words, not speech one can understand, so the words stand on the panel and in the captions.
+A programme is a function of the time, the seed and the state of the coast (`RadioStations.Playing`). Switched off and on again, or after loading, it is where it would have been. Presenters leave two hours before their district falls and the machine plays on. The voice is a synthesised murmur with the rhythm of the words, not speech one can understand, so with captions on the words stand on the panel, those of a television too. For a parked car a caption says that its radio talks or plays music.
 
 With the engine off the radio uses the battery (1.1 points a game hour) and stops at 3 %. The infected hear it at 14 m. Which station a car or the survivor's radio is on is saved.
 

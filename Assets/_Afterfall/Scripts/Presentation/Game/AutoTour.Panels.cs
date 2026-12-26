@@ -492,8 +492,10 @@ namespace Afterfall.Presentation
                 else Line("No evacuation post is open");
                 ui.CloseWindow();
             }
+            ui.OpenInventory();
             s.DamagePlayer(1000f, "the tour");
             yield return Until(() => gc.IsDead, 5f);
+            Check(!ui.WindowOpen, "The backpack that was open at the death does not lie over its page");
             yield return Panel("Death", () => { }, false, u => new[] { u.DeathPage });
             _boot.ReturnToMainMenu();
             yield return Seconds(1f);

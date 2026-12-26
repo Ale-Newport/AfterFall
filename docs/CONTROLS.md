@@ -44,7 +44,7 @@ Any gamepad works, together with the keyboard and mouse. The game follows the de
 | Draw the curtains or the blind | R | RB | With no firearm in hand, at a window that has them, from inside; the infected outside do not see through them, and the room is darker | No |
 | Silence an alarm | E (hold) | X (hold) | At its panel beside the door; quiet with a screwdriver, loud with something heavy | No |
 | Search a body | E (hold) | X (hold) | About three seconds; what they had on them opens as a container, and E looks again | No |
-| Drag a body | R | RB | With no firearm in hand: takes it by the ankles, again to let go. You walk at half pace and cannot sprint; doors still open with E; a blow, a shove, loading a firearm or getting into a vehicle lets go | No |
+| Drag a body | R | RB | With no firearm in hand: takes it by the ankles, again to let go. You walk at half pace and cannot sprint; doors still open with E; a blow, a shove or loading a firearm lets go too. Let go before you get into a vehicle or use anything else | No |
 | Bury a body | X (hold) | LB + B (hold) | With a shovel or another digging tool, on open ground (not a road, a pavement or a floor); about 16 seconds. What is on the body goes with it | No |
 | Mark a grave | E | X | One plank and two nails | No |
 | Burn a body | F (hold) | D-pad down (hold) | Outdoors, with matches, a lighter or another flame and half a litre of petrol in a jerrycan, or 4 wood. The fire goes over to bodies that touch it and burns whoever stands in it | No |
@@ -109,7 +109,7 @@ A blow, a shove or loading a firearm lets go of a body and stops the fuel first.
 | Move a stack in a container window | Left click | A (RB moves half) | Shift-click moves half. When looting takes time the stack waits its turn; click it again to leave it. Walking away, being hurt or closing the window stops, and nothing is lost | No |
 | Character | K | LB + Y | Who you are, skills and what they change, traits, wounds, and what it all comes to; also from the backpack | No |
 | Construction menu | B | LB + A | | No |
-| Strategic view | Tab | LB + RB | W A S D pan, Q / E rotate, wheel zoom, left click select, right click command, middle drag pan, Shift fast pan, R rotate blueprint | No |
+| Strategic view | Tab | LB + RB | W A S D pan, Q / E rotate, wheel zoom, left click select, right click cancel, middle drag pan, Shift fast pan, R rotate blueprint | No |
 | World map | M | View / Select | Left click waypoint, right click marker, drag to pan, wheel zoom | No |
 | Minimap zoom | = / - | LB + D-pad right / left | | No |
 | Quick save / quick load | F5 / F9 | LB + D-pad up / none (Load game in the pause menu) | | No |

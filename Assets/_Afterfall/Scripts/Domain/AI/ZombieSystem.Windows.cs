@@ -28,8 +28,8 @@ namespace Afterfall.Domain.AI
         /// <summary>Within this distance of a window an infected begins to climb; from further it steps up to it.</summary>
         private const float ClimbFromWithin = 1.6f;
 
-        /// <summary>Metres within which the survivor is told of a window being broken in.</summary>
-        private const float WindowWarning = 40f;
+        /// <summary>Metres within which the survivor is told of a window or a door that is not their own being broken in.</summary>
+        private const float NearbyWarning = 40f;
 
         private readonly Dictionary<string, int> _atWindow = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly Dictionary<string, double> _windowWarnings = new Dictionary<string, double>(StringComparer.Ordinal);
@@ -203,13 +203,14 @@ namespace Afterfall.Domain.AI
 
         private void Warn(WindowSite site, double now, string text)
         {
-            PlayerState p = _world.Player;
-            if (p == null || Vec3.Distance(p.Position, site.Middle) > WindowWarning) return;
+            if (!Nearby(site.Middle)) return;
             string key = site.Key + text;
             if (_windowWarnings.TryGetValue(key, out double last) && now - last <= 20.0) return;
             _windowWarnings[key] = now;
             _bus?.Publish(new Notification(text, Severity.Danger));
         }
+
+        private bool Nearby(Vec3 place) => _world.Player != null && Vec3.Distance(_world.Player.Position, place) <= NearbyWarning;
 
         private void BeginClimb(ZombieState z, WindowSite site, Vec3 to, double now)
         {

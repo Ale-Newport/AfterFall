@@ -35,22 +35,24 @@ namespace Afterfall.Presentation.UI
         partial void RefreshSound(bool visible)
         {
             RadioPlayer radio = _gc.Audio != null ? _gc.Audio.Radio : null;
-            bool own = radio != null && (radio.Playing == RadioPlayer.Set.Car || radio.Playing == RadioPlayer.Set.Carried);
-            string dial = own ? radio.Dial : "", says = "";
+            // Nobody tunes a television: of that only the words are shown.
+            bool screen = radio != null && radio.Playing == RadioPlayer.Set.Television;
+            bool own = screen || (radio != null && (radio.Playing == RadioPlayer.Set.Car || radio.Playing == RadioPlayer.Set.Carried));
+            string dial = screen ? "Television" : own ? radio.Dial : "", says = "";
             float now = Time.unscaledTime;
             if (dial != _radioDial)
             {
                 _radioDial = dial;
                 // Two stations may say the same: nothing.
                 _radioSays = "";
-                _dialUntil = now + DialShown;
+                _dialUntil = screen ? 0f : now + DialShown;
             }
             if (own)
             {
                 RadioItem item = radio.Item;
                 if (item.Content == RadioContent.Speech && _gc.Settings.Captions && radio.Clip.Length > 0) says = item.Text;
                 else if (item.Content == RadioContent.Song) says = item.Text;
-                else if (item.Content == RadioContent.Static) says = "Nothing but noise.";
+                else if (item.Content == RadioContent.Static && !screen) says = "Nothing but noise.";
                 bool title = item.Content != RadioContent.Speech;
                 if (says != _radioSays)
                 {
