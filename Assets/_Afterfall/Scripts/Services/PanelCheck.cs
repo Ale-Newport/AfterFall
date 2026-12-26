@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 
 namespace Afterfall.Services
 {
@@ -166,7 +167,10 @@ namespace Afterfall.Services
 
         /// <summary>Whether a text speaks to somebody with a mouse and a keyboard: it asks for a click, or names what only they press.</summary>
         public static bool ForTheMouse(string text) =>
-            text.IndexOf("click", StringComparison.OrdinalIgnoreCase) >= 0 || text.Contains("(Esc)") || text.Contains("LMB") || text.Contains("RMB");
+            text.IndexOf("click", StringComparison.OrdinalIgnoreCase) >= 0 || text.Contains("(Esc)") || text.Contains("LMB") || text.Contains("RMB")
+            || text.StartsWith("Cursor:", StringComparison.Ordinal) || text.Contains("mouse wheel") || FunctionKey.IsMatch(text);
+
+        private static readonly Regex FunctionKey = new Regex(@"\bF\d{1,2}\b", RegexOptions.CultureInvariant);
 
         /// <summary>
         /// The share of a window's height that its largest empty band takes: from edge to edge no text, control or slot. Over a
