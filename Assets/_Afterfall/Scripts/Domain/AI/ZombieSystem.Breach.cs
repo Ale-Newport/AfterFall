@@ -18,6 +18,15 @@ namespace Afterfall.Domain.AI
         /// <summary>How far off a closed door may be for one stuck at a wall to go to it, and how much farther than straight on the way through it may be (m).</summary>
         public const float DoorSearch = 8f, DoorDetour = 6f;
 
+        /// <summary>How long it may take without getting nearer to a door on another floor (s).</summary>
+        private const float StairSeconds = 15f;
+
+        /// <summary>What the blows at a barrier are on the noise board.</summary>
+        private const string BreachSource = "breach";
+
+        /// <summary>A door this much above or below its feet is on another floor and not in reach of its arms (m).</summary>
+        private const float StoreyApart = 1.6f;
+
         /// <summary>Seen this far from where it was when the battering began, its prey has moved (m).</summary>
         private const float PreyMoved = 2f;
 
@@ -33,16 +42,18 @@ namespace Afterfall.Domain.AI
         /// <summary>
         /// What it has to break to get on: of the barriers within reach and the closed doors of its floor farther along the wall, the
         /// one over which the way to its goal is shortest. A door it cannot walk up to, such as one inside the house it stands before,
-        /// is none, unless it has it right in front of it.
+        /// is none, unless it has it right in front of it. Nor is one that others batter already, as many as fit before it.
         /// </summary>
         private Structure BarrierTowards(ZombieState z, Vec3 goal)
         {
             Vec3 from = z.Position;
+            Structure above = DoorOnFloorOf(z, goal);
+            if (above != null) return above;
             float most = Vec3.DistanceXZ(from, goal) + DoorDetour;
             _barriers.Clear();
             foreach (Structure s in _world.StructuresNear(from, BreachReach + 16f))
             {
-                if (!s.IsComplete || !HoldsUp(s, from)) continue;
+                if (!s.IsComplete || !HoldsUp(s, from) || Full(s)) continue;
                 float to = Vec3.DistanceXZ(from, s.Position), way = to + Vec3.DistanceXZ(s.Position, goal);
                 bool within = to - FootprintRadius(s) <= BreachReach;
                 if (within || (IsDoor(s) && to <= DoorSearch && way < most)) _barriers.Add((way, within, s));
@@ -55,6 +66,27 @@ namespace Afterfall.Domain.AI
                 if (within && Adapter.HasLineOfSight(z, s.Position + ToItsSide(s, z.Position) * 0.4f)) return s;
             return null;
         }
+
+        /// <summary>
+        /// Its goal is on another floor and the stairs are free: the closed door nearest to the goal up there that it can walk up
+        /// to. Otherwise null.
+        /// </summary>
+        private Structure DoorOnFloorOf(ZombieState z, Vec3 goal)
+        {
+            if (Math.Abs(goal.Y - z.Position.Y) <= DoorRules.FloorReach || !(Adapter is IWayAdapter)) return null;
+            _barriers.Clear();
+            foreach (Structure s in _world.StructuresNear(goal, DoorSearch))
+            {
+                float to = Vec3.DistanceXZ(s.Position, goal);
+                if (s.IsComplete && to <= DoorSearch && IsDoor(s) && HoldsUp(s, goal) && !Full(s)) _barriers.Add((to, false, s));
+            }
+            _barriers.Sort((p, q) => p.Way != q.Way ? p.Way.CompareTo(q.Way) : p.Barrier.Id.CompareTo(q.Barrier.Id));
+            for (int i = 0; i < _barriers.Count && i < DoorsTried; i++)
+                if (WalksUpTo(z, _barriers[i].Barrier)) return _barriers[i].Barrier;
+            return null;
+        }
+
+        private bool Full(Structure s) => _batterers.TryGetValue(s.Id, out int n) && n >= MostBatterers;
 
         private bool IsDoor(Structure s) => _content.Building(s.DefId)?.IsDoor ?? false;
 
@@ -101,21 +133,23 @@ namespace Afterfall.Domain.AI
         /// </summary>
         private bool GoesUpTo(Structure target, ZombieState z, ZombieArchetype a, float dt)
         {
-            if (EdgeDistance(target, z.Position) <= StrikeReach)
+            bool level = !IsDoor(target) || Math.Abs(target.Position.Y - z.Position.Y) <= StoreyApart;
+            if (level && EdgeDistance(target, z.Position) <= StrikeReach)
             {
                 z.StallTime = 0f;
                 return false;
             }
-            if (z.StallTime >= StallSeconds)
+            // The stairs lead away from the door above before they lead to it.
+            if (z.StallTime >= (level ? StallSeconds : StairSeconds))
             {
                 // Others stand in the way: from close by it strikes over them, from farther off it gives up.
-                if (Vec3.DistanceXZ(target.Position, z.Position) > BreachReach + FootprintRadius(target)) GiveUpBarrier(z);
+                if (!level || Vec3.DistanceXZ(target.Position, z.Position) > BreachReach + FootprintRadius(target)) GiveUpBarrier(z);
                 return false;
             }
             z.AttackCooldown = Math.Max(0f, z.AttackCooldown - dt);
             var d = new ZombieDecision { Move = true, Destination = target.Position, Speed = z.Mode == ZombieMode.Chase ? a.ChaseSpeed : a.InvestigateSpeed };
             Adapter.Apply(z, a, d, dt);
-            TrackProgress(z, d, dt);
+            TrackProgress(z, d, WayToGoal.Unknown, dt);
             return true;
         }
 
