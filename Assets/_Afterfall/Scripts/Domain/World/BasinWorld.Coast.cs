@@ -29,7 +29,7 @@ namespace Afterfall.Domain.World
         public string Name { get; }
         public Vec3 Position { get; }
         public Vec3 Approach { get; }
-        public string Key => "transit:" + Mode + ":" + Name;
+        public string Key { get; }
         public int Interval => Mode == "Bus" ? 10 : Mode == "Rail" ? 15 : Mode == "Ferry" ? 30 : 60;
         public int Speed => Mode == "Bus" ? 26 : Mode == "Rail" ? 50 : Mode == "Ferry" ? 19 : 140;
         public Vec3 Arrival => Vec3.Lerp(Position, Approach, 2.5f / Vec3.DistanceXZ(Position, Approach));
@@ -38,6 +38,7 @@ namespace Afterfall.Domain.World
         {
             Mode = mode;
             Name = name;
+            Key = "transit:" + mode + ":" + name;
             Position = position;
             Approach = approach;
         }
