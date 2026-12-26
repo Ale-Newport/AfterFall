@@ -235,7 +235,7 @@ namespace Afterfall.Tests
                 }
             }
             TestContext.WriteLine($"of 32 lamps a place asks {(float)asked / places:0.0} and shows {(float)shown / places:0.0}");
-            Assert.That((float)asked / places, Is.LessThan(9f));
+            Assert.That((float)asked / places, Is.LessThan(6f));
         }
 
         // ------------------------------------------------------------------ the sky

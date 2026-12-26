@@ -116,7 +116,7 @@ half3 AfterfallFarStreetLight(float3 positionWS, float up, half power)
 
 float _AfterfallMirrorCount;
 float4 _AfterfallMirrorAt[AF_MIRRORS];    // where a lamp, a shop's front, a signal or a fire is
-float4 _AfterfallMirrorAlong[AF_MIRRORS]; // half the length of a front along its street; zero for a point
+float4 _AfterfallMirrorAlong[AF_MIRRORS]; // half the length of a front along its street, w: 1 / its square; zero for a point
 float4 _AfterfallMirrorLight[AF_MIRRORS];
 float4 _AfterfallMirrorSides[32];         // for two of 64 sides of the camera each: the lights that can show there, sixteen bits a number (MirrorSides.cs)
 
@@ -126,7 +126,7 @@ half3 AfterfallWetStreaks(float3 positionWS, float3 normalWS, float3 viewWS, flo
 {
     float3 sum = 0.0, mirrored = reflect(-viewWS, normalWS);
     float2 towards = -viewWS.xz / max(length(viewWS.xz), 1e-4);
-    float r2 = rough * rough, nv = max(dot(normalWS, viewWS), 0.02);
+    float r2 = rough * rough, facing = dot(normalWS, viewWS), nv = max(facing, 0.02);
     // A streak runs straight towards the eye: only the lamps behind this place, seen from there, can show in it.
     uint side = (uint)(frac(atan2(towards.y, towards.x) * 0.159154943 + 1.0) * 64.0) & 63u;
     float4 pair = _AfterfallMirrorSides[side >> 1];
@@ -137,24 +137,21 @@ half3 AfterfallWetStreaks(float3 positionWS, float3 normalWS, float3 viewWS, flo
     {
         int i = (int)FIRST_BIT_LOW(left);
         left &= left - 1u;
-        float3 to = _AfterfallMirrorAt[i].xyz - positionWS, along = _AfterfallMirrorAlong[i].xyz;
-        float length2 = dot(along, along);
+        float3 to = _AfterfallMirrorAt[i].xyz - positionWS;
+        float4 along = _AfterfallMirrorAlong[i];
         // The place of a long front that the mirror shows here.
-        if (length2 > 0.0) to += along * clamp(dot(mirrored * dot(to, mirrored) - to, along) / length2, -1.0, 1.0);
-        float aside = to.x * towards.y - to.z * towards.x;
-        aside = aside * aside / (dot(to.xz, to.xz) * 0.075 + 0.01);
-        if (aside >= 1.0 || dot(to.xz, towards) < 0.0) continue;
+        if (along.w > 0.0) to += along.xyz * clamp(dot(mirrored * dot(to, mirrored) - to, along.xyz) * along.w, -1.0, 1.0);
+        float aside = to.x * towards.y - to.z * towards.x, over = dot(normalWS, to);
+        aside = aside * aside / (dot(to.xz, to.xz) * 0.045 + 0.007); // MirrorSides.Aside
+        if (aside >= 1.0 || over <= 0.0 || dot(to.xz, towards) < 0.0) continue;
         aside = 1.0 - aside;
-        float d2 = dot(to, to) + 4.0;
-        float3 light = to * rsqrt(d2);
-        float nl = dot(normalWS, light);
-        if (nl <= 0.0) continue;
-        float3 halfway = normalize(light + viewWS);
-        float nh = saturate(dot(normalWS, halfway)), vh = saturate(dot(viewWS, halfway));
-        float spread = nh * nh * (r2 - 1.0) + 1.0;
-        float shade = 0.5 / (nl * (nv * (1.0 - rough) + rough) + nv * (nl * (1.0 - rough) + rough));
-        float fresnel = 0.03 + 0.97 * pow(1.0 - vh, 5.0);
-        sum += _AfterfallMirrorLight[i].rgb * (aside * aside * r2 / (spread * spread) * shade * fresnel * nl / d2);
+        float d2 = dot(to, to), nl = over * rsqrt(d2);
+        // Halfway between the light and the eye; between unit vectors half its length is its cosine to either.
+        float3 halfway = to * rsqrt(d2) + viewWS;
+        float h2 = dot(halfway, halfway), nh = nl + facing, spread = h2 - nh * nh * (1.0 - r2); // h2 times that of a unit vector
+        float shade = 0.45 / (nl * (nv * (1.0 - rough) + rough) + nv * (nl * (1.0 - rough) + rough));
+        float flat_ = saturate(1.0 - 0.5 * sqrt(h2)), flat2 = flat_ * flat_, fresnel = 0.03 + 0.97 * flat2 * flat2 * flat_;
+        sum += _AfterfallMirrorLight[i].rgb * (aside * aside * r2 * h2 * h2 / (spread * spread) * shade * fresnel * nl / (d2 + 4.0));
     }
     return (half3)min(sum, 6.0);
 }
@@ -165,9 +162,8 @@ half3 AfterfallWetSheen(float3 positionWS, float3 normalWS, float3 viewWS)
     if (_AfterfallStreetBurning.x <= 0.0 || _AfterfallStreetArea.w <= 0.0) return half3(0.0h, 0.0h, 0.0h);
     float3 mirrored = reflect(-viewWS, normalWS);
     float2 at = positionWS.xz + _AfterfallOrigin.xz, way = mirrored.xz / max(length(mirrored.xz), 1e-3);
-    half3 light = AfterfallStreetAt(at + way * 5.0).rgb * 0.5h + AfterfallStreetAt(at + way * 15.0).rgb * 0.5h;
-    half grazing = pow(1.0h - (half)saturate(dot(normalWS, viewWS)), 5.0h);
-    return light * ((0.03h + 0.5h * grazing) * 0.28h * AfterfallMains(positionWS));
+    half slant = 1.0h - (half)saturate(dot(normalWS, viewWS)), slant2 = slant * slant;
+    return AfterfallStreetAt(at + way * 9.0).rgb * ((0.03h + 0.5h * slant2 * slant2 * slant) * 0.28h * AfterfallMains(positionWS));
 }
 
 // ------------------------------------------------------------ thick air

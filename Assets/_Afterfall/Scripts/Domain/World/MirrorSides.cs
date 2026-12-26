@@ -15,10 +15,10 @@ namespace Afterfall.Domain.World
         /// A place shows a light whose direction from there is no farther than this from the eye's line through it: the square of the sine,
         /// as in the shader.
         /// </summary>
-        public const float Aside = 0.075f;
+        public const float Aside = 0.045f;
 
         /// <summary>The eye moves on before the picture is drawn.</summary>
-        private const float Slack = 0.09f;
+        private const float Slack = 0.07f;
 
         public readonly float[] Lights = new float[Sides * 2];
 

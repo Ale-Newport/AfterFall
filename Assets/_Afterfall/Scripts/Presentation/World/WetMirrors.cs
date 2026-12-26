@@ -66,7 +66,7 @@ namespace Afterfall.Presentation
 
         internal void Update(Vector3 eye, Camera view, float film, float dt)
         {
-            int level = QualitySettings.GetQualityLevel(), most = level <= 0 ? 0 : level == 1 ? 12 : level == 2 ? 20 : Most;
+            int level = QualitySettings.GetQualityLevel(), most = level <= 0 ? 0 : level == 1 ? 12 : level == 2 ? 14 : 24;
             if (film <= 0.002f || CityLights.Night <= 0f || most == 0 || !CityNight.Shown || !CityNight.WetShown)
             {
                 if (Shown > 0) Clear();
@@ -166,7 +166,8 @@ namespace Afterfall.Presentation
                 Near n = _best[count];
                 float weight = night * Mathf.Clamp01((n.Score - last) / Mathf.Max(1e-6f, n.Score * 0.35f));
                 _at[count] = n.World.FromWorld();
-                _along[count] = n.Along;
+                float half2 = n.Along.sqrMagnitude;
+                _along[count] = new Vector4(n.Along.x, n.Along.y, n.Along.z, half2 > 0f ? 1f / half2 : 0f);
                 _light[count] = n.Light * weight;
             }
             Shown = count;
