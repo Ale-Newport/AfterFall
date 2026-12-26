@@ -35,7 +35,8 @@ bool WoodsHidden(half2 share)
 void WoodsDissolve(half2 share, float2 pixel)
 {
     half grain = frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715))));
-    clip(min(share.x - grain - 0.002h, grain - share.y + 0.001h));
+    // What is all there keeps every pixel, also those where the grain is almost one.
+    clip(min(share.x >= 1.0h ? 1.0h : share.x - grain - 0.002h, grain - share.y + 0.001h));
 }
 
 // The trunk gives a little, more the higher; boughs swing (sway: metres in a fresh wind, the bough's phase), and the
