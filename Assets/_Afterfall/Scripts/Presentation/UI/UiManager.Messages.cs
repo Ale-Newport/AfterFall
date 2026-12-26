@@ -62,14 +62,14 @@ namespace Afterfall.Presentation.UI
         private void UpdateMessages()
         {
             Arrange();
-            // Nothing is told over the loading page; it is told when there is something to see again.
-            bool loading = _loading.style.display != DisplayStyle.None;
-            if (loading != _toastsHeld)
+            // Nothing is told over the loading page or the page of a death; it is told when there is something to see again.
+            bool page = _loading.style.display != DisplayStyle.None || (Game != null && Game.Session != null && Game.IsDead);
+            if (page != _toastsHeld)
             {
-                _toastsHeld = loading;
-                UiKit.Show(_toastColumn, !loading);
+                _toastsHeld = page;
+                UiKit.Show(_toastColumn, !page);
             }
-            if (loading)
+            if (page)
             {
                 Feed.Hold(Time.unscaledDeltaTime);
                 return;
