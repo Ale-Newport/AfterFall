@@ -95,7 +95,7 @@ public interface IVehicleSound { float Rpm; float IdleRpm; float RedlineRpm; flo
 | 101.5 Harbour Talk | talk about what is happening; from Kesselmouth, likewise |
 | 106.8 The Quiet Hour | a survivor who begins to speak in the evenings, 30 hours after the city has fallen |
 
-A programme is a function of the time, the seed and the state of the coast (`RadioStations.Playing`). Switched off and on again, or after loading, it is where it would have been. Presenters leave two hours before their district falls and the machine plays on. The voice is a synthesised murmur with the rhythm of the words, not speech one can understand, so the words stand on the panel and in the captions.
+A programme is a function of the time, the seed and the state of the coast (`RadioStations.Playing`). Switched off and on again, or after loading, it is where it would have been. Presenters leave two hours before their district falls and the machine plays on. The voice is a synthesised murmur with the rhythm of the words, not speech one can understand, so with captions on the words stand on the panel, those of a television too. For a parked car a caption says that its radio talks or plays music.
 
 With the engine off the radio uses the battery (1.1 points a game hour) and stops at 3 %. The infected hear it at 14 m. Which station a car or the survivor's radio is on is saved.
 
