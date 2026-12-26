@@ -1337,9 +1337,9 @@ namespace Afterfall.Presentation
             string engine = state.EngineOn ? "[F] Engine off" : problem.Length == 0 ? "[F] Start engine" : canHotwire ? (missing.Length == 0 ? $"[Hold F] Hotwire ({chance * 100f:0}%)" : $"Hotwiring {missing}") : problem;
             string lights = v.Lights == VehicleView.LightMode.Auto ? "auto" : v.Lights == VehicleView.LightMode.On ? "on" : "off";
             string radio = Afterfall.Domain.Vehicles.CarRadio.Has(v.Def) ? " · [T] radio" : "";
-            // A sentence that says why it will not start takes the room of what only a running car can do.
-            string wheel = state.EngineOn || problem.Length == 0 ? " · [W/S] drive · [A/D] steer" : "";
-            CurrentPrompt = $"{engine}{wheel} · [Space] handbrake · [H] horn · [L] lights ({lights}){radio} · [E] get out · [R] trunk";
+            // What only a running car can do is not offered before the engine runs: the row stays short.
+            string wheel = state.EngineOn ? " · [W/S] drive · [A/D] steer · [Space] handbrake" : "";
+            CurrentPrompt = $"{engine}{wheel} · [H] horn · [L] lights ({lights}){radio} · [E] get out · [R] trunk";
         }
 
         /// <summary>Finds clear, level ground for a vehicle about <paramref name="distance"/> ahead of the survivor (creative spawning).</summary>
