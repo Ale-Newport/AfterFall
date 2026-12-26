@@ -108,7 +108,14 @@ namespace Afterfall.Presentation
             }
             gc.Settings.Brightness = chosen;
             _boot.ApplySettings();
+            // The lamps, and what is set down by the settlement at night.
             yield return LampScene(gc, town);
+            yield return FridgeScene(gc, town);
+            yield return CookerScene(gc, town);
+            yield return AmusementScene(gc, town);
+            yield return SickbayScene(gc, town);
+            yield return WorkshopScene(gc, town);
+            yield return RaisedBedScene(gc, town);
         }
 
         private IEnumerator SeenAtNight(string name, float least)
