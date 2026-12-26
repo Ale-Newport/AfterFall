@@ -22,6 +22,7 @@ Shader "Afterfall/TyreDust"
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Assets/_Afterfall/Shaders/AfterfallAir.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 float _Now;
@@ -42,6 +43,7 @@ Shader "Afterfall/TyreDust"
                 half4 color : COLOR;
                 float3 look : TEXCOORD0; // corner, a number of its own
                 half2 air : TEXCOORD1;   // height over the ground in radii, fog
+                float3 positionWS : TEXCOORD2;
             };
 
             Varyings Vertex(Attributes input)
@@ -54,6 +56,7 @@ Shader "Afterfall/TyreDust"
                 float3 at = ground + input.drift * ((1.0 - exp(-2.2 * age)) / 2.2) + float3(0.0, radius * 0.55 + age * 0.22, 0.0);
                 at += (UNITY_MATRIX_V[0].xyz * input.look.x + UNITY_MATRIX_V[1].xyz * input.look.y) * radius;
                 output.positionCS = TransformWorldToHClip(at);
+                output.positionWS = at;
                 half3 light = SampleSH(half3(0.0h, 1.0h, 0.0h)) + _MainLightColor.rgb * (0.2h + 0.5h * (half)saturate(_MainLightPosition.y));
                 half thin = (half)(saturate(age / 0.07) * pow(1.0 - gone, 1.4));
                 output.color = half4(input.color.rgb * light, input.color.a * thin);
@@ -83,7 +86,7 @@ Shader "Afterfall/TyreDust"
                 half rises = (half)smoothstep(0.0, 0.45, input.air.x);
                 half4 color = input.color;
                 color.a *= body * rises * (half)(0.6 + 0.4 * cloud);
-                color.rgb = MixFog(color.rgb, input.air.y);
+                color.rgb = (half3)AfterfallThroughAir(color.rgb, input.positionWS, InitializeInputDataFog(float4(input.positionWS, 1.0), input.air.y), input.positionCS.xy);
                 return color;
             }
             ENDHLSL

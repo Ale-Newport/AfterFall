@@ -23,6 +23,7 @@ Shader "Afterfall/CitySmoke"
             #pragma vertex Vertex
             #pragma fragment Fragment
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Assets/_Afterfall/Shaders/AfterfallAir.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _Wind;
@@ -44,6 +45,7 @@ Shader "Afterfall/CitySmoke"
                 half4 light : TEXCOORD1; // premultiplied later: colour and how much it covers
                 half3 glow : TEXCOORD2;
                 half3 more : TEXCOORD3;  // seed, kind, age
+                half3 haze : TEXCOORD4;  // what the smoke fades into far off: the sky behind it
             };
 
             Varyings Vertex(Attributes input)
@@ -96,6 +98,7 @@ Shader "Afterfall/CitySmoke"
                     output.light.a = strength * (half)(flicker * (0.1 + 0.9 * _State.z));
                 }
                 output.corner = input.uv;
+                output.haze = _AfterfallAirHorizon.w > 0.0 ? (half3)AfterfallAirColor(normalize(at - _WorldSpaceCameraPos)) : unity_FogColor.rgb;
                 // Never a wall of smoke right before the eyes.
                 output.light.a *= (half)smoothstep(1.0, 7.0, away);
                 output.positionCS = TransformWorldToHClip(at);
@@ -141,7 +144,7 @@ Shader "Afterfall/CitySmoke"
                 half cover = saturate(puff * 1.5h) * input.light.a;
                 half3 lit = input.light.rgb * (0.7h + 0.6h * n) + input.glow * (0.4h + n);
                 // Far off it goes the way of everything in the haze.
-                lit = lerp(unity_FogColor.rgb, lit, clear);
+                lit = lerp(input.haze, lit, clear);
                 cover *= 0.25h + 0.75h * clear;
                 return half4(lit * cover, cover);
             }
