@@ -77,10 +77,9 @@ namespace Afterfall.Presentation.UI
             {
                 TraitDefinition trait = t;
                 Button card = (t.IsWeakness ? weaknesses : strengths).Put(NewGameScreen.Card(t.Name, Signed(-t.Cost), () => Toggle(trait)));
+                card.Add(NewGameScreen.Quiet(UiKit.Text(t.Description, "card-text")));
                 Label lines = card.Put(NewGameScreen.Quiet(UiKit.Text(string.Join("\n", CharacterRules.Describe(t)), "card-text")));
                 lines.AddToClassList(t.IsWeakness ? "warn" : "good");
-                card.RegisterCallback<PointerEnterEvent>(e => UiManager.Current?.ShowTooltip(trait.Description, e.position));
-                card.RegisterCallback<PointerLeaveEvent>(e => UiManager.Current?.HideTooltip());
                 _traits.Add(t.Id, card);
             }
             var outcome = columns.Put(UiKit.Div("newgame-column", "newgame-outcome"));

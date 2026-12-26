@@ -22,6 +22,9 @@ namespace Afterfall.Domain.Survival
         public string Group { get; }
 
         public string TrainedBy { get; }
+
+        /// <summary>"Grows by sprinting and working out."</summary>
+        public string Practice => "Grows by " + char.ToLowerInvariant(TrainedBy[0]) + TrainedBy.Substring(1);
     }
 
     /// <summary>What one level of a skill does to one modifier or bonus.</summary>

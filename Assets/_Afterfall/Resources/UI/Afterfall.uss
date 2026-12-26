@@ -704,8 +704,9 @@
 .skill > .bar { margin-left: 3px; }
 .skill-name { font-size: 16px; -unity-font-style: bold; }
 .skill-learning { font-size: 13px; color: rgb(238, 205, 120); }
-.skill-effects { font-size: 13px; color: rgb(160, 156, 145); white-space: normal; }
+.skill-effects { font-size: 13px; color: rgb(160, 156, 145); white-space: normal; margin-bottom: 0; padding-bottom: 0; }
 .skill-effects.good { color: rgb(130, 210, 120); }
+.skill-practice { font-size: 13px; color: rgb(206, 200, 184); white-space: normal; margin-top: 0; padding-top: 0; }
 /* Going through containers: the shade over a stack that waits, and the list of what is within reach */
 .slot-work { position: absolute; left: 0; right: 0; bottom: 0; background-color: rgba(226, 178, 84, 0.34); border-radius: 5px; }
 .nearby-list { width: 220px; flex-shrink: 0; }

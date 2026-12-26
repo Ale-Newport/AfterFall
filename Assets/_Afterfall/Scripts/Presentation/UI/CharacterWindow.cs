@@ -103,8 +103,8 @@ namespace Afterfall.Presentation.UI
             head.Add(UiKit.Div("spacer"));
             var row = new SkillRow { Info = skill, Learning = head.Put(UiKit.Text("", "skill-learning")), Bar = root.Put(new Bar(SkillColor)) };
             row.Effects = root.Put(UiKit.Text("", "skill-effects"));
-            root.RegisterCallback<PointerEnterEvent>(e => UiManager.Current?.ShowTooltip("Practice: " + skill.TrainedBy, e.position));
-            root.RegisterCallback<PointerLeaveEvent>(e => UiManager.Current?.HideTooltip());
+            // Said in the row: beside the pointer it would lie over the next skill, and with the gamepad there is no pointer.
+            root.Add(UiKit.Text(skill.Practice, "skill-practice"));
             return row;
         }
 
