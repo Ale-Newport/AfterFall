@@ -84,7 +84,7 @@ namespace Afterfall.Presentation.UI
             UiKit.Show(Root, on);
             if (!on) return;
             // Down to the vitals, not over them.
-            float room = _ui.VitalsTop - _overview.worldBound.yMin - 8f;
+            float room = _ui.Vitals.yMin - _overview.worldBound.yMin - 8f;
             if (room > 120f && Mathf.Abs(room - _overviewRoom) > 0.5f) _overview.style.maxHeight = _overviewRoom = room;
             UpdateLabels();
             UiKit.Show(_pause, _gc.MayPauseTactically);
@@ -303,10 +303,10 @@ namespace Afterfall.Presentation.UI
                     return;
                 }
                 Vector2 p = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(sp.x, Screen.height - sp.y));
-                // Half a name beside a panel says nothing.
+                // Half a name beside a panel says nothing, and over the vitals it hides them.
                 float wide = l.text.Length * 7.4f + 10f;
                 var at = new Rect(p.x, p.y, wide, 20f);
-                if (at.Overlaps(_overview.worldBound) || at.Overlaps(_orders.worldBound))
+                if (at.Overlaps(_overview.worldBound) || at.Overlaps(_orders.worldBound) || at.Overlaps(_ui.Vitals))
                 {
                     UiKit.Show(l, false);
                     return;

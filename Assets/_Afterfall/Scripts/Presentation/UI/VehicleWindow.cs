@@ -293,8 +293,8 @@ namespace Afterfall.Presentation.UI
                 }
             }
             _status.text = problem;
-            // Beside the slots the line would be a gap nearly always.
-            if (Holds(_mode)) UiKit.Show(_status, problem.Length > 0);
+            // The line would be a gap nearly always.
+            UiKit.Show(_status, problem.Length > 0);
             // Walked away from the open compartment: the window goes with it.
             if ((_mode == Mode.Cargo || _mode == Mode.Glovebox) && problem.Length > 0 && !inside && FarFrom(v)) Ui.CloseWindow();
         }

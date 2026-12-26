@@ -58,7 +58,7 @@ namespace Afterfall.Presentation.UI
         }
 
         /// <summary>The note at the foot; <paramref name="hint"/> is what it says while no item is looked at.</summary>
-        protected void AddNote(string hint) => Root.Add(Note = new ItemNote(Gc.Input.Hint(hint)));
+        protected void AddNote(string hint, VisualElement under = null) => (under ?? Root).Add(Note = new ItemNote(Gc.Input.Hint(hint)));
 
         /// <summary>Slots under a heading, eight to a row, with room for a word and buttons beside the heading.</summary>
         protected sealed class SlotPane
@@ -148,7 +148,7 @@ namespace Afterfall.Presentation.UI
             bagHead.Add(UiKit.Text("Your backpack", "subtitle"));
             _weight = bagHead.Put(UiKit.Text("", "muted", "pane-facts"));
             _slots = Grid(left, PlayerState.BackpackSlots, PlayerState.HotbarSize, OnSlot);
-            left.Add(UiKit.Text("Click to select · click another slot to move · right-click to use/equip · shift-click to split · first row = hotbar", "muted", "inventory-hint"));
+            AddNote("Click to select · click another slot to move · right-click to use/equip · shift-click to split · first row = hotbar", left);
             // What is worn: click one to take it off (right-click clothing in the backpack to put it on).
             // The rest scrolls: a full bag, many wounds and a long description together are taller than the window.
             left = left.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });

@@ -86,7 +86,7 @@ namespace Afterfall.Presentation.UI
             else if (latest != null)
             {
                 SaveHeader h = latest.Header;
-                string mode = h.Mode == "Survival" ? "" : h.Mode;
+                string mode = h.Mode == "Survival" ? "" : h.Mode?.Replace("Survival · ", "");
                 about.Add(UiKit.Text(Joined(Who(ui, h, run.Name), SimulationClock.Stamp(h.Day, h.TimeOfDay), h.Place, h.World, h.Difficulty, mode), "wrap"));
                 about.Add(UiKit.Text($"{Playtime(h.PlaytimeSeconds)} played · last on {latest.LastWriteUtc.ToLocalTime():g}", "muted"));
             }
