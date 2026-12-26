@@ -61,7 +61,7 @@
  },
  {
   "id": "unpack_adhesive_tape_box",
-  "name": "Open Box of Adhesive Tapes",
+  "name": "Open Box of Clear Tape",
   "inputs": [
    "adhesive_tape_box:1"
   ],
@@ -73,7 +73,7 @@
  },
  {
   "id": "unpack_duct_tape_box",
-  "name": "Open Box of Duct Tapes",
+  "name": "Open Box of Duct Tape",
   "inputs": [
    "duct_tape_box:1"
   ],
@@ -85,7 +85,7 @@
  },
  {
   "id": "unpack_rope_stack",
-  "name": "Open Rope Stack",
+  "name": "Take Apart Stack of Rope",
   "inputs": [
    "rope_stack:1"
   ],
@@ -97,7 +97,7 @@
  },
  {
   "id": "unpack_wire_stack",
-  "name": "Open Wire Stack",
+  "name": "Take Apart Stack of Wire",
   "inputs": [
    "wire_stack:1"
   ],
@@ -109,7 +109,7 @@
  },
  {
   "id": "unpack_barbed_wire_stack",
-  "name": "Open Barbed Wire Stack",
+  "name": "Take Apart Stack of Barbed Wire",
   "inputs": [
    "barbed_wire_stack:1"
   ],
@@ -121,7 +121,7 @@
  },
  {
   "id": "unpack_leather_strips_bundle",
-  "name": "Open Bundle of Leather Strips",
+  "name": "Untie Bundle of Leather Strips",
   "inputs": [
    "leather_strips_bundle:1"
   ],
@@ -133,7 +133,7 @@
  },
  {
   "id": "unpack_denim_strips_bundle",
-  "name": "Open Bundle of Denim Strips",
+  "name": "Untie Bundle of Denim Strips",
   "inputs": [
    "denim_strips_bundle:1"
   ],
@@ -145,7 +145,7 @@
  },
  {
   "id": "unpack_sheet_rope_bundle",
-  "name": "Open Bundle of Sheet Ropes",
+  "name": "Untie Bundle of Sheet Ropes",
   "inputs": [
    "sheet_rope_bundle:1"
   ],
@@ -157,7 +157,7 @@
  },
  {
   "id": "unpack_twigs_bundle",
-  "name": "Open Bundle of Twigs",
+  "name": "Untie Bundle of Twigs",
   "inputs": [
    "twigs_bundle:1"
   ],
@@ -169,7 +169,7 @@
  },
  {
   "id": "unpack_firewood_bundle",
-  "name": "Open Bundle of Firewoods",
+  "name": "Untie Bundle of Firewood",
   "inputs": [
    "firewood_bundle:1"
   ],
@@ -181,7 +181,7 @@
  },
  {
   "id": "unpack_log_stacks",
-  "name": "Open Log Stacks",
+  "name": "Take Apart Stack of Logs",
   "inputs": [
    "log_stacks:1"
   ],
@@ -312,20 +312,8 @@
   "category": "Unpacking"
  },
  {
-  "id": "unpack_battery_box",
-  "name": "Open Box of Batteries",
-  "inputs": [
-   "battery_box:1"
-  ],
-  "outputs": [
-   "battery:4"
-  ],
-  "duration": 1.0,
-  "category": "Unpacking"
- },
- {
   "id": "unpack_money_bundle",
-  "name": "Open Bundle of Moneys",
+  "name": "Untie Bundle of Money",
   "inputs": [
    "money_bundle:1"
   ],
@@ -361,7 +349,7 @@
  },
  {
   "id": "unpack_ripped_sheets_bundle",
-  "name": "Open Bundle of Ripped Sheets",
+  "name": "Untie Bundle of Ripped Sheets",
   "inputs": [
    "ripped_sheets_bundle:1"
   ],
@@ -373,7 +361,7 @@
  },
  {
   "id": "unpack_ripped_sheets_sterilized_bundle",
-  "name": "Open Bundle of Ripped Sheets Sterilizeds",
+  "name": "Untie Bundle of Sterile Ripped Sheets",
   "inputs": [
    "ripped_sheets_sterilized_bundle:1"
   ],
@@ -385,7 +373,7 @@
  },
  {
   "id": "unpack_magnesium_firestarter",
-  "name": "Open Magnesium Fire Starter",
+  "name": "Shave Magnesium Fire Starter",
   "inputs": [
    "magnesium_firestarter:1"
   ],
@@ -397,7 +385,7 @@
  },
  {
   "id": "unpack_beer_pack",
-  "name": "Open Beer Pack",
+  "name": "Open Six-Pack of Beer",
   "inputs": [
    "beer_pack:1"
   ],
@@ -409,7 +397,7 @@
  },
  {
   "id": "unpack_3030_box",
-  "name": "Open Box of .30-30s",
+  "name": "Open Box of .30-30 Rounds",
   "inputs": [
    "3030_box:1"
   ],
@@ -421,7 +409,7 @@
  },
  {
   "id": "unpack_3030_carton",
-  "name": "Open Carton of .30-30s",
+  "name": "Open Carton of .30-30 Rounds",
   "inputs": [
    "3030_carton:1"
   ],
@@ -433,7 +421,7 @@
  },
  {
   "id": "unpack_308_box",
-  "name": "Open Box of .308s",
+  "name": "Open Box of .308 Rounds",
   "inputs": [
    "308_box:1"
   ],
@@ -445,7 +433,7 @@
  },
  {
   "id": "unpack_308_carton",
-  "name": "Open Carton of .308s",
+  "name": "Open Carton of .308 Rounds",
   "inputs": [
    "308_carton:1"
   ],
@@ -553,7 +541,7 @@
  },
  {
   "id": "unpack_556_box",
-  "name": "Open Box of 5.56s",
+  "name": "Open Box of 5.56 Rounds",
   "inputs": [
    "556_box:1"
   ],
@@ -565,7 +553,7 @@
  },
  {
   "id": "unpack_556_carton",
-  "name": "Open Carton of 5.56s",
+  "name": "Open Carton of 5.56 Rounds",
   "inputs": [
    "556_carton:1"
   ],
@@ -613,7 +601,7 @@
  },
  {
   "id": "unpack_canned_bolognese_box",
-  "name": "Open Box of Canned Bologneses",
+  "name": "Open Box of Canned Bolognese",
   "inputs": [
    "canned_bolognese_box:1"
   ],
@@ -637,7 +625,7 @@
  },
  {
   "id": "unpack_canned_chili_box",
-  "name": "Open Box of Canned Chilis",
+  "name": "Open Box of Canned Chili",
   "inputs": [
    "canned_chili_box:1"
   ],
@@ -649,7 +637,7 @@
  },
  {
   "id": "unpack_canned_corn_box",
-  "name": "Open Box of Canned Corns",
+  "name": "Open Box of Canned Corn",
   "inputs": [
    "canned_corn_box:1"
   ],
@@ -661,7 +649,7 @@
  },
  {
   "id": "unpack_canned_corned_beef_box",
-  "name": "Open Box of Canned Corned Beefs",
+  "name": "Open Box of Canned Corned Beef",
   "inputs": [
    "canned_corned_beef_box:1"
   ],
@@ -685,7 +673,7 @@
  },
  {
   "id": "unpack_canned_fruit_cocktail_box",
-  "name": "Open Box of Canned Fruit Cocktails",
+  "name": "Open Box of Canned Fruit Cocktail",
   "inputs": [
    "canned_fruit_cocktail_box:1"
   ],
@@ -697,7 +685,7 @@
  },
  {
   "id": "unpack_canned_milk_box",
-  "name": "Open Box of Canned Milks",
+  "name": "Open Box of Canned Milk",
   "inputs": [
    "canned_milk_box:1"
   ],
@@ -709,7 +697,7 @@
  },
  {
   "id": "unpack_canned_mushroom_soup_box",
-  "name": "Open Box of Canned Mushroom Soups",
+  "name": "Open Box of Canned Mushroom Soup",
   "inputs": [
    "canned_mushroom_soup_box:1"
   ],
@@ -745,7 +733,7 @@
  },
  {
   "id": "unpack_canned_pineapple_box",
-  "name": "Open Box of Canned Pineapples",
+  "name": "Open Box of Canned Pineapple",
   "inputs": [
    "canned_pineapple_box:1"
   ],
@@ -757,7 +745,7 @@
  },
  {
   "id": "unpack_canned_potato_box",
-  "name": "Open Box of Canned Potatos",
+  "name": "Open Box of Canned Potatoes",
   "inputs": [
    "canned_potato_box:1"
   ],
@@ -781,7 +769,7 @@
  },
  {
   "id": "unpack_canned_tomato_box",
-  "name": "Open Box of Canned Tomatos",
+  "name": "Open Box of Canned Tomatoes",
   "inputs": [
    "canned_tomato_box:1"
   ],
@@ -805,7 +793,7 @@
  },
  {
   "id": "unpack_dented_can_box",
-  "name": "Open Dented Can Box",
+  "name": "Open Box of Dented Cans",
   "inputs": [
    "dented_can_box:1"
   ],
@@ -817,7 +805,7 @@
  },
  {
   "id": "unpack_dogfood_box",
-  "name": "Open Box of Dog Foods",
+  "name": "Open Box of Canned Dog Food",
   "inputs": [
    "dogfood_box:1"
   ],
@@ -829,7 +817,7 @@
  },
  {
   "id": "unpack_mystery_can_box",
-  "name": "Open Mystery Can Box",
+  "name": "Open Box of Mystery Cans",
   "inputs": [
    "mystery_can_box:1"
   ],
@@ -865,7 +853,7 @@
  },
  {
   "id": "unpack_tinned_beans_box",
-  "name": "Open Box of Canned Beans",
+  "name": "Open Box of Canned Baked Beans",
   "inputs": [
    "tinned_beans_box:1"
   ],
@@ -877,7 +865,7 @@
  },
  {
   "id": "unpack_tinned_soup_box",
-  "name": "Open Box of Canned Soups",
+  "name": "Open Box of Canned Soup",
   "inputs": [
    "tinned_soup_box:1"
   ],
@@ -901,7 +889,7 @@
  },
  {
   "id": "unpack_tuna_tin_box",
-  "name": "Open Tuna Tin Box",
+  "name": "Open Box of Canned Tuna",
   "inputs": [
    "tuna_tin_box:1"
   ],
@@ -913,7 +901,7 @@
  },
  {
   "id": "unpack_water_ration_can_box",
-  "name": "Open Water Ration Can Box",
+  "name": "Open Box of Water Ration Cans",
   "inputs": [
    "water_ration_can_box:1"
   ],

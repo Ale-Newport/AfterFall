@@ -1227,7 +1227,7 @@
  },
  {
   "id": "fry_squid_calamari",
-  "name": "Squid Calamari",
+  "name": "Calamari",
   "inputs": [
    "squid:1",
    "egg:1"
@@ -1388,7 +1388,7 @@
  },
  {
   "id": "toast_smores",
-  "name": "Smore",
+  "name": "S'more",
   "inputs": [
    "graham_crackers:1",
    "chocolate:1",
@@ -1580,7 +1580,7 @@
  },
  {
   "id": "bake_cookie_chocolate_chip",
-  "name": "Chocolate Cookie Chip",
+  "name": "Chocolate Chip Cookies",
   "inputs": [
    "cookie_chocolate_chip_dough:1"
   ],

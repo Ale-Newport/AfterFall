@@ -261,7 +261,7 @@
  {
   "id": "glove_box",
   "name": "Glove Compartment",
-  "description": "Glove Compartment. A deep moulded box and its latch: screwed in behind the dash, the glovebox holds half as much again.",
+  "description": "Glove Compartment. A deep molded box and its latch: screwed in behind the dash, the glovebox holds half as much again.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "other",
@@ -347,8 +347,8 @@
  },
  {
   "id": "jack",
-  "name": "Jack",
-  "description": "Jack. A tool for lifting vehicles.",
+  "name": "Car Jack",
+  "description": "Car Jack. A tool for lifting vehicles.",
   "category": "Tool",
   "family": "vehicle_part",
   "subcategory": "tool",
@@ -656,7 +656,7 @@
  {
   "id": "modern_tire",
   "name": "Performance Wheel",
-  "description": "Performance Wheel. A deep-treaded radial on an alloy rim: with a jack and a wrench it replaces the worst wheel (tyres +30).",
+  "description": "Performance Wheel. A deep-treaded radial on an alloy rim: with a jack and a wrench it replaces the worst wheel (tires +30).",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "tire",
@@ -926,7 +926,7 @@
  {
   "id": "normal_tire",
   "name": "Wheel",
-  "description": "Wheel. A sound tyre on its rim: with a jack and a wrench it replaces the worst wheel (tyres +25).",
+  "description": "Wheel. A sound tire on its rim: with a jack and a wrench it replaces the worst wheel (tires +25).",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "tire",
@@ -1105,7 +1105,7 @@
  {
   "id": "old_tire",
   "name": "Worn Wheel",
-  "description": "Worn Wheel. A tyre with little tread left, on its rim: with a jack and a wrench it replaces the worst wheel (tyres +20).",
+  "description": "Worn Wheel. A tire with little tread left, on its rim: with a jack and a wrench it replaces the worst wheel (tires +20).",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "tire",
@@ -1413,7 +1413,7 @@
  {
   "id": "tire_pump",
   "name": "Foot Pump",
-  "description": "Foot Pump. Pumps up soft tyres: worn tyres below 60 % come back up by 20, never past 60.",
+  "description": "Foot Pump. Pumps up soft tires: worn tires below 60 % come back up by 20, never past 60.",
   "category": "Tool",
   "family": "vehicle_part",
   "subcategory": "tire",

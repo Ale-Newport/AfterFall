@@ -1,5 +1,13 @@
 # Progress log
 
+## December 26, 2026 · What stands on the label
+
+The names of the catalogue were made from ids that file a thing by its kind, so many read backwards ("Hatchet Bone", "Clay Jar Unfired", "Protective First Small Case Aid"). All 3,465 were read one by one and 1,109 corrected; ids, values, art and loot are untouched. What was wrong through a whole family is a rule in `tools/item-catalog/names.py`, the rest a table by id in the same file. Descriptions and 370 recipe names follow, and 130 descriptions that said something odd ("Worn on the underwear", "they grow into pepper jalapeno", "A melee weapon (auto)") were put right. The original car battery is now called Storage Battery, because the catalogue has a car battery of its own.
+
+Item descriptions are spelled the American way like the names (tire, fiber, gray, liter); the vehicle window, the HUD and the recipe category "Jewellery" are not yet. Three faults in the data were found on the way and put right: a tin of tuna spoiled within a day like fresh fish and now keeps like any other tin; a box of batteries for torches opened into four storage batteries, the cells of a battery bank, and no longer opens; a jar lid held 750 ml of water and is now a steel lid, twenty of which are hammered into a piece of scrap metal.
+
+No two items and no two recipes share a name, and none is longer than 32 characters: the generator stops otherwise, and `ItemNameTests` checks the game's content. Apart from the three faults, a comparison with the content of before found only `name` and `description` changed. Not yet looked at in Unity.
+
 ## December 26, 2026 · The second round: a coast that sounds, breaks and burns
 
 The second round builds on the outbreak of December 26. Nine areas were built apart, each looked over by a second pair of eyes, joined and reviewed: twice by adversarial readers of the merged code, then by looking at every capture of the tours. What they found is repaired, or stands below.

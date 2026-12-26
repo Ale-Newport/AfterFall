@@ -82,7 +82,7 @@ namespace Afterfall.Domain.Items
                 case "measure": return "a tape measure or calipers";
                 case "screw": return "a screwdriver";
                 case "inspect": return "a loupe";
-                case "shape": return "a clay tool";
+                case "shape": return "a clay modeling tool";
                 case "scrape": return "a fleshing tool";
                 case "heading": return "a heading tool";
                 case "knap": return "a knapping tool";

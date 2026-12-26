@@ -43,7 +43,7 @@
  },
  {
   "id": "fill_bucket_concrete",
-  "name": "Bucket Concrete",
+  "name": "Bucket of Concrete",
   "inputs": [
    "bucket:1",
    "concrete_powder:2",
@@ -201,7 +201,7 @@
  },
  {
   "id": "stack_logs",
-  "name": "Log Stacks",
+  "name": "Stack of Logs",
   "inputs": [
    "wood:6",
    "rope:1"
@@ -277,7 +277,7 @@
  },
  {
   "id": "take_apart_aluminium_window",
-  "name": "Take Apart a Aluminium Window",
+  "name": "Take Apart an Aluminum Window",
   "inputs": [
    "aluminium_window:1"
   ],
@@ -327,7 +327,7 @@
  },
  {
   "id": "blow_lantern_glass",
-  "name": "Glass Lantern",
+  "name": "Lantern Glass",
   "inputs": [
    "ceramic_crucible_with_glass:1",
    "glass_blowing_pipe:1"
@@ -343,7 +343,7 @@
  },
  {
   "id": "crucible_iron",
-  "name": "Ceramic Crucible Iron",
+  "name": "Ceramic Crucible with Iron",
   "inputs": [
    "ceramic_crucible:1",
    "iron_scrap:4"
@@ -358,7 +358,7 @@
  },
  {
   "id": "crucible_steel",
-  "name": "Ceramic Crucible Steel",
+  "name": "Ceramic Crucible with Steel",
   "inputs": [
    "ceramic_crucible:1",
    "steel_scrap:4"
@@ -373,7 +373,7 @@
  },
  {
   "id": "crucible_small_iron",
-  "name": "Ceramic Crucible Small Iron",
+  "name": "Small Crucible with Iron",
   "inputs": [
    "ceramic_crucible_small:1",
    "iron_scrap:2"
@@ -388,7 +388,7 @@
  },
  {
   "id": "crucible_small_steel",
-  "name": "Ceramic Crucible Small Steel",
+  "name": "Small Crucible with Steel",
   "inputs": [
    "ceramic_crucible_small:1",
    "steel_scrap:2"
@@ -403,7 +403,7 @@
  },
  {
   "id": "pour_ceramic_crucible_iron",
-  "name": "Pour Ceramic Crucible Iron",
+  "name": "Pour Ceramic Crucible with Iron",
   "inputs": [
    "ceramic_crucible_iron:1",
    "clay_ingot_mold:1"
@@ -420,7 +420,7 @@
  },
  {
   "id": "pour_ceramic_crucible_steel",
-  "name": "Pour Ceramic Crucible Steel",
+  "name": "Pour Ceramic Crucible with Steel",
   "inputs": [
    "ceramic_crucible_steel:1",
    "clay_ingot_mold:1"
@@ -437,7 +437,7 @@
  },
  {
   "id": "pour_ceramic_crucible_small_iron",
-  "name": "Pour Ceramic Crucible Small Iron",
+  "name": "Pour Small Crucible with Iron",
   "inputs": [
    "ceramic_crucible_small_iron:1",
    "clay_ingot_mold:1"
@@ -454,7 +454,7 @@
  },
  {
   "id": "pour_ceramic_crucible_small_steel",
-  "name": "Pour Ceramic Crucible Small Steel",
+  "name": "Pour Small Crucible with Steel",
   "inputs": [
    "ceramic_crucible_small_steel:1",
    "clay_ingot_mold:1"
@@ -471,7 +471,7 @@
  },
  {
   "id": "cast_ceramic_ingot",
-  "name": "Ceramic Ingot Cast Unfired",
+  "name": "Unfired Ceramic Ingot Mold",
   "inputs": [
    "clay:2"
   ],

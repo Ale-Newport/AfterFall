@@ -1,8 +1,8 @@
 [
  {
   "id": "3030_box",
-  "name": "Box of .30-30s",
-  "description": "Box of .30-30s. Open it for the rounds inside.",
+  "name": "Box of .30-30 Rounds",
+  "description": "Box of .30-30 Rounds. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -44,8 +44,8 @@
  },
  {
   "id": "3030_carton",
-  "name": "Carton of .30-30s",
-  "description": "Carton of .30-30s. Open it for the rounds inside.",
+  "name": "Carton of .30-30 Rounds",
+  "description": "Carton of .30-30 Rounds. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -130,8 +130,8 @@
  },
  {
   "id": "308_box",
-  "name": "Box of .308s",
-  "description": "Box of .308s. Open it for the rounds inside.",
+  "name": "Box of .308 Rounds",
+  "description": "Box of .308 Rounds. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -173,8 +173,8 @@
  },
  {
   "id": "308_carton",
-  "name": "Carton of .308s",
-  "description": "Carton of .308s. Open it for the rounds inside.",
+  "name": "Carton of .308 Rounds",
+  "description": "Carton of .308 Rounds. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -775,8 +775,8 @@
  },
  {
   "id": "556_box",
-  "name": "Box of 5.56s",
-  "description": "Box of 5.56s. Open it for the rounds inside.",
+  "name": "Box of 5.56 Rounds",
+  "description": "Box of 5.56 Rounds. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -818,8 +818,8 @@
  },
  {
   "id": "556_carton",
-  "name": "Carton of 5.56s",
-  "description": "Carton of 5.56s. Open it for the rounds inside.",
+  "name": "Carton of 5.56 Rounds",
+  "description": "Carton of 5.56 Rounds. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",

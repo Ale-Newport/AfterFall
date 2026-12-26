@@ -104,8 +104,8 @@ namespace Afterfall.Domain.Items
             }
             switch (d.Trigger)
             {
-                case Sensor: return $"Set it down: it arms after {ArmSeconds:0} s and {what} when one of the infected comes within {SensorRange:0.#} m.";
-                case Remote: return $"Set it down: it {what} when a radio trigger within {RemoteRange:0} m sets it off.";
+                case Sensor: return $"Set it down: it arms after {ArmSeconds:0} s; when one of the infected comes within {SensorRange:0.#} m, it {what}.";
+                case Remote: return $"Set it down: when a radio trigger within {RemoteRange:0} m sets it off, it {what}.";
                 case Clock: return $"Set it down: {d.Fuse:0} s later it rings and {what}; then it stops, to be picked up and set again.";
                 default: return d.Fuse <= 0f ? $"Throw it: it breaks where it lands and {what}." : $"Throw it: {d.Fuse:0} s after it lands it {what}.";
             }

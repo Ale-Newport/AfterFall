@@ -44,8 +44,8 @@
  },
  {
   "id": "broken_fishing_net",
-  "name": "Fishing Broken Net",
-  "description": "Fishing Broken Net. Mend it with twine.",
+  "name": "Broken Fishing Net",
+  "description": "Broken Fishing Net. Mend it with twine.",
   "category": "Tool",
   "family": "fishing_hunting",
   "subcategory": "fishing",
@@ -306,8 +306,8 @@
  },
  {
   "id": "fishing_hook_bone",
-  "name": "Fishing Hook Bone",
-  "description": "Fishing Hook Bone. Fishing tackle: a hook for a rod's line.",
+  "name": "Bone Fishing Hook",
+  "description": "Bone Fishing Hook. Fishing tackle: a hook for a rod's line.",
   "category": "Natural",
   "family": "fishing_hunting",
   "subcategory": "fishing",
@@ -389,8 +389,8 @@
  },
  {
   "id": "fishing_hook_forged",
-  "name": "Fishing Hook Forged",
-  "description": "Fishing Hook Forged. Fishing tackle: a hook for a rod's line.",
+  "name": "Forged Fishing Hook",
+  "description": "Forged Fishing Hook. Fishing tackle: a hook for a rod's line.",
   "category": "Natural",
   "family": "fishing_hunting",
   "subcategory": "fishing",
@@ -526,8 +526,8 @@
  },
  {
   "id": "fishing_rod_break",
-  "name": "Fishing Rod Break",
-  "description": "Fishing Rod Break. Mend it with new line.",
+  "name": "Broken Fishing Rod",
+  "description": "Broken Fishing Rod. Mend it with new line.",
   "category": "Tool",
   "family": "fishing_hunting",
   "subcategory": "fishing_tool",

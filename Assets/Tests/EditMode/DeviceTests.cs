@@ -216,6 +216,13 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual(1, s.Player.Inventory.Count("smoke_bomb_sensor"), "a sensor device is set down, not thrown");
         }
 
+        [Test, SetCulture("en-US")]
+        public void ADevicesDescription_SaysWhatItsStatsSay()
+        {
+            foreach (ItemDefinition def in TestSupport.Content.Items.All)
+                if (def.Device != null) StringAssert.EndsWith(DeviceRules.Describe(def.Device), def.Description, def.Id);
+        }
+
         [Test]
         public void Devices_AreFound_NeverMade()
         {

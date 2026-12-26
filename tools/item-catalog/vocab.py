@@ -278,9 +278,15 @@ PACKS = {"box", "carton", "bundle", "pack", "crate", "case"}
 CONTAINER_NOUNS = {"box", "bag", "can", "bottle", "carton", "pack", "jar", "tin", "case"}
 
 
+# What a box or a bundle holds without counting it: "Box of Canned Corn", "Bundle of Firewood".
+MASS = {"Beef", "Bolognese", "Cheese", "Chili", "Cocktail", "Corn", "Firewood", "Food", "Hemp", "Milk", "Money", "Pineapple", "Soup", "Tape"}
+
+
 def plural(word):
-    if word.endswith(("s", "x", "ch", "sh")):
+    if word in MASS or word.endswith(("s", "x", "ch", "sh")):
         return word
+    if word.endswith("ato"):
+        return word + "es"
     if word.endswith("y") and len(word) > 2 and word[-2] not in "aeiou":
         return word[:-1] + "ies"
     return word + "s"

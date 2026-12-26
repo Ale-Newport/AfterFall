@@ -174,7 +174,7 @@ namespace Afterfall.Tests
             Assert.IsTrue(db.Items.Get("tsquare").Tool.Can("measure"));
             Assert.IsNotNull(db.Items.Get("magnesium_firestarter").FireStarter, "a magnesium block lights fires");
             Assert.IsNotNull(db.Items.Get("goblet").Fluid, "a goblet holds a drink");
-            Assert.AreEqual("Large Plush Raccoon", db.Items.Get("big").Name);
+            Assert.AreEqual("Large Raccoon Plush", db.Items.Get("big").Name);
         }
     }
 }

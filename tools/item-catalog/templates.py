@@ -10,7 +10,7 @@ for. The coverage report only counts an item IMPLEMENTED when it needs nothing t
 
 import hashlib
 
-from vocab import color_of
+from vocab import color_of, display_name
 
 # Systems that exist in AFTERFALL today (the report checks `needs` against this).
 IMPLEMENTED_SYSTEMS = {"wear", "salvage", "readable", "container", "food", "fluid", "consumable", "melee", "harvest", "material", "fuel", "fuel_can", "keys",
@@ -290,8 +290,9 @@ def food(c):
             shape, weight = ["fillet", "fish"], 0.25
         if c.has("crayfish", "lobster", "shrimp", "mussels", "oysters", "squid"):
             shape, weight = ["crab", "fish"], 0.3
-        if c.has("canned", "sardines"):
+        if c.has("canned", "sardines", "tin"):
             shape, fresh, unsafe, cookable, returns, sealed = ["tin", "can"], 0, False, False, "tin_can", True
+            p = {}
         if c.key in FISH_KG:
             # A whole fish as caught: its weight sets its length on the model, what it feeds and how many stack.
             weight = FISH_KG[c.key]
@@ -302,7 +303,7 @@ def food(c):
             catch = True
         if c.has("fried", "sushi") and not c.has("frozen"):
             unsafe = c.has("sushi")
-        loot_entries = [("fridge", 0.6), ("store", 0.2)]
+        loot_entries = [("kitchen", 1.2), ("store", 0.8), ("counter", 0.3), ("general", 0.2)] if sealed else [("fridge", 0.6), ("store", 0.2)]
     elif sub == "egg":
         kcal, fresh, cookable, unsafe, stack, weight = 80, 336, True, True, 12, 0.06
         shape, colors = ["egg"], ["#E8DCC8" if not c.has("turkey", "wild") else "#D8C8A8"]
@@ -505,8 +506,9 @@ def food(c):
         vessel = MEAL_IN[c.key][0] if c.key in MEAL_IN else PREP_IN[c.key]
         if c.key in MEAL_IN:
             servings = MEAL_IN[c.key][1]
-            item_["description"] += (f" {servings} servings; serve it into bowls, or eat it all and keep the {vessel.replace('_', ' ')}." if servings > 1
-                                     else f" The {vessel.replace('_', ' ')} is kept when it is eaten.")
+            kept = display_name(vessel, "cookware").lower()
+            item_["description"] += (f" {servings} servings; serve it into bowls, or eat it all and keep the {kept}." if servings > 1
+                                     else f" The {kept} is kept when it is eaten.")
         inside = dish_colour(c.key)
         if vessel in ("pan", "pan_forged", "griddle_pan"):
             item_["art"] = art(["pan_meal", "pan"], ["#3A3A3C", "#1E1E1E", inside])
@@ -628,6 +630,9 @@ def cookware(c):
     if c.key == "ice_pick":
         return weapon_like(c, "awl", ToolDefaults("Weapon", 8, 0.45, "Stab", rng=1.4), family_loot=[("kitchen", 0.6), ("counter", 0.2)], weight=0.15,
                            desc=f"{c.name}. A slim steel spike for breaking ice; a stabbing weapon in a pinch.")
+    if c.key == "jar_lid":
+        return plain(c, "Processed", ["coin"], ["#8A8F96"], 0.03, 20, f"{c.name}. A thin steel lid. Twenty of them, hammered flat, give a piece of scrap metal.",
+                     [("kitchen", 0.6), ("store", 0.2)], art_p={"r": 0.035, "h": 0.008, "count": 1})
     if c.key == "beer_pack":
         return plain(c, "FoodMedicine", ["drink_can"], ["#C8A040", "#2E5E9E"], 2.1, 1, f"{c.name}. Six cans of beer; open the pack for them.",
                      [("store", 0.6), ("kitchen", 0.3), ("counter", 0.2)])
@@ -646,10 +651,12 @@ def cookware(c):
             accepts, shape, start = ["paint", "water"], "bucket", ""
         elif c.has("beer", "vinegar", "mayonnaise", "remoulade"):
             start = {"beer": "beer", "vinegar": "vinegar"}.get(next((w for w in ("beer", "vinegar") if c.has(w)), ""), "")
+        holds = ("Not for drinking; emptied, it holds water." if start == "bleach" else "A wet mix for building." if c.has("cement", "concrete") else
+                 "Holds paint or water." if "paint" in accepts else "Holds water and other drinks; fill it at a water source.")
         mat = "clay" if c.has("clay", "ceramic") else ("metal" if c.has("metal", "copper", "silver", "gold", "kettle", "pot", "canteen", "bucket", "flask") else
                                                        "wood" if c.has("wood", "wooden") else "")
         colors = [color_of(c.tokens, {"clay": "#B0623A", "metal": "#8A8F96"}.get(mat, pick(c.key, ["#E8E6E0", "#2E5E9E", "#B03A2E", "#3E7B3A"]))), "#E8E6E0", "#5E6166", "#9FC4E0"]
-        it = item(c, "Tool", vary(c.key, weight), color=colors[0], desc=f"{c.name}. Holds water and other drinks; fill it at a water source.",
+        it = item(c, "Tool", vary(c.key, weight), color=colors[0], desc=f"{c.name}. {holds}",
                   tags=["vessel"], handling="light", material=mat)
         it["fluid"] = {"capacityMl": cap, "accepts": accepts, "sipMl": 250, "heatproof": heat, "startsWith": start, "startsMl": cap if start else 0}
         it["art"] = art([shape, "jar"], colors, fill=0.0 if not start else 0.8)
@@ -763,7 +770,7 @@ def weapon_like(c, shape, d, family_loot, weight=None, desc=None, extra_needs=()
     w = weight if weight is not None else (2.4 if d.two else 1.0)
     dur = int(vary(c.key, 120 if c.has("broken", "crude", "improvised", "glass", "shiv", "smashed") else 400, 0.2, "dur"))
     it = item(c, "Tool", vary(c.key, w, 0.15, "w"), color="#8A8F96", durability=dur,
-              desc=desc or f"{c.name}. A melee weapon ({d.swing.lower()}).", tags=["weapon"],
+              desc=desc or f"{c.name}. A melee weapon ({swing_of(d.type, d.swing, d.two).lower()}).", tags=["weapon"],
               handling="two_hand" if d.two else "one_hand")
     it["tool"] = tool_stats(d.type, dmg, d.cooldown, d.swing, d.rng, d.two, d.gather, d.knock + (0.1 if nails else 0), d.crit, d.actions)
     p = {"nails": 1} if nails and shape in ("bat", "club", "plank_weapon", "bowling_pin") else {}
@@ -898,7 +905,7 @@ ACTION_WORDS = {"saw": "sawing", "sew": "sewing", "punch": "punching holes", "ca
                 "scrape": "scraping hides", "heading": "heading nails", "knap": "knapping stone", "press": "pressing oil", "draw": "drawing wire",
                 "stoke": "blowing a fire hot", "snip": "cutting sheet metal", "grind": "grinding", "sharpen": "sharpening blades", "file": "filing and sharpening",
                 "pry": "prying", "cut_lock": "cutting locks", "till": "tilling", "dig": "digging", "reap": "reaping", "wrench": "turning nuts and bolts",
-                "lift": "lifting vehicles", "inflate": "pumping tyres", "extract": "taking glass out", "suture": "stitching", "lance": "lancing", "examine": "examining", "cut_dressing": "cutting dressings", "pour": "pouring", "siphon": "siphoning", "paint": "painting", "plaster": "plastering", "tow": "towing",
+                "lift": "lifting vehicles", "inflate": "pumping tires", "extract": "taking glass out", "suture": "stitching", "lance": "lancing", "examine": "examining", "cut_dressing": "cutting dressings", "pour": "pouring", "siphon": "siphoning", "paint": "painting", "plaster": "plastering", "tow": "towing",
                 "shear": "shearing", "rake": "raking", "clear_snow": "clearing snow", "open_can": "opening cans"}
 TOOL_DESC = {
     "clay_tool": "{name}. A loop and a blade for shaping wet clay at the bench.",
@@ -933,8 +940,9 @@ def tool(c):
         shape, d, weight = ("multitool" if c.key == "multitool" else c.key), ToolDefaults("Weapon", 3, 0.6, "Bash", actions=(c.sub,)), 0.5
     if c.has("stone", "crude", "flint", "primitive"):
         shape = "stone_tool" if shape in ("axe", "hammer", "knife", "pickaxe", "chisel", "drill") else shape
+    uses = " and ".join(", ".join(ACTION_WORDS.get(x, x.replace("_", " ")) for x in d.actions).rsplit(", ", 1))
     it, needs = weapon_like(c, shape, d, [("toolbox", 1.0), ("workshop", 0.8), ("barn", 0.2)], weight=weight,
-                            desc=TOOL_DESC.get(shape, f"{c.name}. A tool" + (f" for {', '.join(ACTION_WORDS.get(x, x.replace('_', ' ')) for x in d.actions)}." if d.actions else ".")).replace("{name}", c.name))
+                            desc=TOOL_DESC.get(shape, f"{c.name}. A tool" + (f" for {uses}." if uses else ".")).replace("{name}", c.name))
     if shape in ("clay_tool", "fleshing_tool") and c.has("carved", "bone"):
         it["art"]["p"]["kind"] = 1
     it["tags"] = sorted(set(it["tags"]) | {"tool"})
@@ -1031,7 +1039,7 @@ def firearm(c):
                          "pellets": pel, "noise": noise, "cooldown": cd, "reloadSeconds": rel, "jamChance": jam, "slots": gun_slots(c.key, kind)}
         if c.key in AUTOMATIC:
             it["firearm"]["automatic"] = True
-        holds = f"takes a {MAGAZINES[mag][1]}-round magazine" if mag else f"holds {cap} rounds"
+        holds = f"takes {'an' if MAGAZINES[mag][1] in (8, 11, 18) else 'a'} {MAGAZINES[mag][1]}-round magazine" if mag else f"holds {cap} rounds"
         if c.key in AUTOMATIC:
             holds += " and keeps firing while the trigger is held"
         it["description"] = f"{c.name}. A firearm that {holds}. Loud enough to draw every infected nearby; without ammunition it is a club."
@@ -1072,7 +1080,7 @@ def weapon_part(c):
     if a:
         slot, fits, stats = a
         it["attachment"] = dict({"slot": slot, "fits": fits}, **stats)
-        what = ", ".join(f"{k} {'+' if k in ('range', 'accuracy') else '×' if k in ('cooldown', 'reload') else ''}{v:g}" for k, v in stats.items())
+        what = ", ".join(f"light radius {v:g} m" if k == "lightRadius" else f"{k} {'+' if k in ('range', 'accuracy') else '×' if k in ('cooldown', 'reload') else ''}{v:g}" for k, v in stats.items())
         it["description"] = f"{c.name}. A firearm accessory ({slot}" + (f", {'/'.join(fits)}" if fits else "") + f"): {what}."
     return it, ["attachment"]
 
@@ -1111,9 +1119,9 @@ def device_words(d):
             "smoke": f"pours out smoke {d['radius']} m around that the infected cannot see through for {d['seconds']} s",
             "noise": f"makes a racket heard {d['radius']} m away for {d['seconds']} s, a lure for the infected"}[d["effect"]]
     if d["trigger"] == "sensor":
-        return f"Set it down: it arms after 4 s and {what} when one of the infected comes within 2.2 m."
+        return f"Set it down: it arms after 4 s; when one of the infected comes within 2.2 m, it {what}."
     if d["trigger"] == "remote":
-        return f"Set it down: it {what} when a radio trigger within 60 m sets it off."
+        return f"Set it down: when a radio trigger within 60 m sets it off, it {what}."
     if d["trigger"] == "clock":
         return f"Set it down: {d['fuse']} s later it rings and {what}; then it stops, to be picked up and set again."
     return f"Throw it: it breaks where it lands and {what}." if d["fuse"] <= 0 else f"Throw it: {d['fuse']} s after it lands it {what}."
@@ -1267,7 +1275,7 @@ def wearable(c):
               "TorsoMid": ["torso", "arms"], "TorsoOuter": ["torso", "arms"], "Vest": ["torso"], "Body": ["torso", "arms", "legs"],
               "Hands": ["hands"], "Legs": ["legs"], "Feet": ["feet"], "Underwear": ["groin"], "ArmGuard": ["arms"], "LegGuard": ["legs"]}.get(slot, [])
     it = item(c, "Salvaged", vary(c.key, weight), color=color, tags=["wearable", c.family],
-              desc=f"{c.name}. Worn on the {slot_word(slot)}.", handling="worn",
+              desc=f"{c.name}. Worn as underwear." if slot == "Underwear" else f"{c.name}. Worn on the {slot_word(slot, c)}.", handling="worn",
               material="leather" if c.has("leather") else ("metal" if c.has("chainmail", "gold", "silver") else "fabric"))
     it["wear"] = {"slot": slot, "insulation": round(vary(c.key, ins, 0.15, "ins"), 1), "wind": round(min(1, wind), 2),
                   "water": round(min(1, water), 2), "scratch": round(min(100, scr), 1), "bite": round(min(100, bite), 1),
@@ -1332,7 +1340,9 @@ def garment_params(c, slot):
     return p
 
 
-def slot_word(slot):
+def slot_word(slot, c):
+    if c.has("belly", "nose"):
+        return "navel" if c.has("belly") else "nose"
     return {"TorsoInner": "body, next to the skin", "TorsoMid": "body, over a shirt", "TorsoOuter": "body, over everything",
             "Vest": "chest, over clothes", "ArmGuard": "arms, over clothes", "LegGuard": "legs, over clothes", "Body": "whole body",
             "Eyes": "eyes", "Ears": "ears", "Finger": "finger", "Wrist": "wrist"}.get(slot, slot.lower())
@@ -1586,7 +1596,7 @@ def construction(c):
         return plain(c, "Construction", ["can"] if not c.has("spray") else ["spray_can"], [color_of(c.tokens, "#E8E6E0"), "#B8BCC2"],
                      1.0, 4, f"{c.name}. Paint.", [("workshop", 0.6), ("store", 0.2)], needs=("paint",))
     if c.sub == "plant_fiber" or c.has("flax", "hemp", "dogbane"):
-        return plain(c, "Natural", ["fiber"], ["#B9A65A"], 0.1, 20, f"{c.name}. Plant fibre.", [("barn", 0.6)])
+        return plain(c, "Natural", ["fiber"], ["#B9A65A"], 0.1, 20, f"{c.name}. Plant fiber.", [("barn", 0.6)])
     if c.key in WINDOWS:
         kind, colors, weight, desc = WINDOWS[c.key]
         return plain(c, "Construction", ["salvaged_window"], colors, weight, 1,
@@ -1611,8 +1621,17 @@ def construction(c):
     return plain(c, "Construction", [c.key], [color_of(c.tokens, "#8A8F96")], 0.5, 10, f"{c.name}. A component.", [("workshop", 0.6), ("toolbox", 0.3)])
 
 
+# Ware of raw clay that a furnace has yet to fire.
+UNFIRED = {k: f"Shaped clay: fired in a furnace, {v}." for k, v in {
+    "ceramic_crucible_unfired": "a ceramic crucible", "ceramic_crucible_unfired_small": "a small ceramic crucible",
+    "ceramic_ingot_cast_unfired": "a mold for ingots", "ceramic_teacup_unfired": "a teacup", "glass_blowing_pipe_unfired": "a glassblowing pipe"}.items()}
+
+
 def industrial(c):
     if c.sub == "forged_component":
+        made = next((f"A part shaped from {m}" for m in ("stone", "bone") if c.has(m)), "A forged part")
+        about = (f"A broken piece of blade: smelted down, it gives {'iron' if c.has('crude') else 'steel'}." if c.has("shard") else
+                 f"{made}, fitted to a handle at a workbench.")
         p = {"kind": 1 if c.has("axe", "hatchet") else 2 if c.has("pick", "pickaxe") else 3 if c.has("hoe", "shovel", "spade", "trowel") else 0}
         shape = ["blade_blank"] if c.has("blade", "shard", "sword", "katana", "machete", "knife", "cleaver") else ["tool_head"]
         if c.has("sawblade"):
@@ -1620,13 +1639,13 @@ def industrial(c):
             p = {"r": 0.08} if c.has("small") else {}
         if shape == ["blade_blank"]:
             p = {"l": 0.75 if c.has("sword", "katana") else 0.45 if c.has("machete") else 0.2, "curve": 0.6 if c.has("katana", "machete", "scythe", "sickle") else 0.0}
-        return plain(c, "Processed", shape, ["#5E6166"], 0.8, 4, f"{c.name}. A forged part, fitted to a handle at a workbench.",
+        return plain(c, "Processed", shape, ["#5E6166"], 0.8, 4, f"{c.name}. {about}",
                      [("workshop", 0.4), ("mining", 0.2)], art_p=p)
     if c.sub == "chemical":
         return plain(c, "Processed", ["charcoal"] if c.has("charcoal", "coke") else ["sack"], ["#2B2B2B" if c.has("charcoal", "coke") else "#E8E6E0"], 1.0, 10,
                      f"{c.name}. An industrial material.", [("workshop", 0.4), ("mining", 0.3)], burn=40 if c.has("coke", "charcoal") else 0)
     if c.sub == "ceramic":
-        return plain(c, "Processed", ["bowl", "jar", "cup"], ["#B0623A"], 0.8, 4, f"{c.name}. Fired clay.", [("workshop", 0.3)])
+        return plain(c, "Processed", ["bowl", "jar", "cup"], ["#B0623A"], 0.8, 4, f"{c.name}. {UNFIRED.get(c.key, 'Fired clay.')}", [("workshop", 0.3)])
     if c.has("bellows"):
         it = item(c, "Tool", vary(c.key, 6.0), color="#7A5634", durability=int(vary(c.key, 400, 0.2, "dur")), tags=["tool"], handling="two_hand",
                   desc=f"{c.name}. A forge's bellows; it blows a fire hot enough to work metal.")
@@ -1638,7 +1657,8 @@ def industrial(c):
     shape = (["ingot"] if c.has("ingot", "slug", "bloom", "block") else ["bar"] if c.has("bar") else ["sheet_metal"] if c.has("sheet") else
              ["chain"] if c.has("chain") else ["wire_coil"] if c.has("wire") else ["ore"] if c.has("ore", "malachite", "hematite") else
              ["pipe"] if c.has("pipe") else ["rod"] if c.has("rod") else ["scrap"])
-    return plain(c, "Processed", shape, [metal], 1.2, 20, f"{c.name}. Metal stock.", [("workshop", 0.6), ("mining", 0.5)])
+    about = UNFIRED.get(c.key) or ("Molten glass is gathered on its end and blown." if c.key == "glass_blowing_pipe" else "Metal stock.")
+    return plain(c, "Processed", shape, [metal], 1.2, 20, f"{c.name}. {about}", [("workshop", 0.6), ("mining", 0.5)])
 
 
 def electronics(c):
@@ -1801,6 +1821,15 @@ def crop_of(key):
     return key.replace("_bag_seed", "").replace("_seeds", "").replace("_seed", "")
 
 
+# What a packet's seeds are called, and what they grow into, where the word of the key does not say it.
+SEED_WORDS = {"chives": "chive", "greenpeas": "green pea", "hops": "hop", "jalapeno": "jalapeño", "lemon_grass": "lemongrass", "soybeans": "soybean"}
+CROP_WORDS = {"bell_pepper": "bell peppers", "carrot": "carrots", "chives": "chives", "cucumber": "cucumbers", "greenpeas": "green peas",
+              "habanero": "habanero peppers", "hops": "hops", "jalapeno": "jalapeño peppers", "leek": "leeks", "marigold": "marigolds",
+              "onion": "onions", "poppy": "poppies", "potato": "potatoes", "pumpkin": "pumpkins", "red_radish": "red radishes", "rose": "roses",
+              "soybeans": "soybeans", "strawberry": "strawberries", "sugar_beet": "sugar beets", "sunflower": "sunflowers",
+              "sweet_potato": "sweet potatoes", "tomato": "tomatoes", "turnip": "turnips", "watermelon": "watermelons"}
+
+
 def farming(c):
     k = c.key
     if k in ("poppies", "poppy_pods", "sunflower_head", "seed_paste", "seed_paste_bowl"):
@@ -1808,8 +1837,8 @@ def farming(c):
     if c.sub in ("seed", "seed_packet_empty") or c.has("seed", "seeds"):
         crop = crop_of(k)
         spec = CROPS.get(crop)
-        name = crop.replace("_", " ")
-        grows = spec[0].replace("_", " ") if spec else name
+        name = SEED_WORDS.get(crop, crop.replace("_", " "))
+        grows = CROP_WORDS.get(crop, name)
         if c.has("bag"):
             # A packet opens into its loose seeds (recipes.py): that recipe is what it is for.
             return plain(c, "Natural", ["seed_packet"], ["#C9A26B", color_of(c.tokens, "#3E7B3A")], 0.05, 10,
@@ -2071,9 +2100,9 @@ def comfort_kind(c):
 COMFORT_WORDS = {"games": "a game for the evenings", "hygiene": "something to wash or groom with", "sport": "something to play sport with",
                  "decor": "a decoration", "tableware": "tableware", "toys": "a toy", "curios": "a curiosity", "writing": "something to write with",
                  "screens": "a screen with power to run it", "films": "a film with a screen and power to play it",
-                 "cosmetics": "make-up or a mirror", "instruments": "an instrument to play", "band": "an electric instrument with power to play it",
+                 "cosmetics": "makeup or a mirror", "instruments": "an instrument to play", "band": "an electric instrument with power to play it",
                  "instrument_kit": "something for the instruments, with one to play",
-                 "tobacco": "tobacco for the smokers", "pipes": "a pipe, with tobacco to smoke in it",
+                 "tobacco": "tobacco for the smokers", "pipes": "a pipe with tobacco to smoke in it",
                  "music": "music with power to play it", "headphones": "a pair of headphones with a player and power", "grooming": "a luxury with power to run it"}
 
 
@@ -2148,6 +2177,7 @@ def household(c):
         it["loot"] = loot(("study", 0.6), ("office", 0.5)) if act == "inspect" else loot(("office", 0.6), ("workshop", 0.4))
         if c.key in NAME_FIXES:
             it["name"] = NAME_FIXES[c.key]
+            it["description"] = it["description"].replace(c.name, it["name"], 1)
         return it, ["melee", f"tool:{act}"]
     shape, art_fix = KEY_SHAPES.get(c.key, (None, None))
     for words, s in ([] if shape else HOUSEHOLD_SHAPES):
@@ -2246,7 +2276,7 @@ _fur(["mov_chair_wooden", "mov_dark_chair_wooden"], "wooden_chair", "Wooden Chai
 _fur(["mov_fancy_chair"], "dining_chair", "Dining Chair", "seat", (0.44, 0.44, 0.92), 7.0, "chair",
      ["#3A2A22", "#D8D2C4"], {"kind": 6}, [("store", 0.1)], "A dark dining chair with a carved back and a padded seat.", recipe="upholstered")
 _fur(["mov_chair_plastic"], "plastic_chair", "Plastic Garden Chair", "seat", (0.56, 0.54, 0.84), 2.5, "chair",
-     ["#E8E6E0"], {"kind": 1}, [("store", 0.3), ("barn", 0.2)], "A one-piece moulded garden chair, light enough to carry anywhere.",
+     ["#E8E6E0"], {"kind": 1}, [("store", 0.3), ("barn", 0.2)], "A one-piece molded garden chair, light enough to carry anywhere.",
      material="plastic")
 _fur(["mov_comfy_chair"], "armchair", "Armchair", "seat", (0.84, 0.82, 0.94), 26.0, "chair",
      ["#3A2A22", "#6E5A48", "#4A3424"], {"kind": 2}, [("store", 0.05)], "A deep upholstered armchair: the best seat in the house.",
@@ -2259,7 +2289,7 @@ _fur(["mov_folding_chair"], "folding_chair", "Folding Chair", "seat", (0.44, 0.5
 _fur(["mov_rattan_chair"], "rattan_chair", "Rattan Chair", "seat", (0.75, 0.75, 0.8), 8.0, "chair",
      ["#C8A46A", "#5A6E9A"], {"kind": 5}, [("store", 0.08)], "A round rattan tub chair with a cushion.")
 _fur(["mov_modern_chair"], "shell_chair", "Shell Chair", "seat", (0.48, 0.5, 0.8), 5.0, "chair",
-     ["#C9CDD2", "#E89A2A"], {"kind": 7}, [("store", 0.1), ("office", 0.08)], "A moulded shell chair on thin steel legs.", material="plastic")
+     ["#C9CDD2", "#E89A2A"], {"kind": 7}, [("store", 0.1), ("office", 0.08)], "A molded shell chair on thin steel legs.", material="plastic")
 _fur(["mov_beach_chair"], "deck_chair", "Deck Chair", "seat", (0.62, 0.86, 0.9), 6.0, "chair",
      ["#B08A5A", "#3A6EA8"], {"kind": 8}, [("store", 0.15), ("barn", 0.1)], "A wooden deck chair with a striped canvas sling.",
      recipe="sling")
@@ -2356,7 +2386,7 @@ _wall(["mov_painting_elisa", "mov_painting_betty", "mov_painting_shes_got_it", "
       _HOME, "A dark-haired woman in a wine-red dress, painted head and shoulders. Nobody knows who she was.")
 _wall(["mov_painting_man_with_one_ear", "mov_painting_apple_faced_man", "mov_painting_calvinist", "mov_painting_sir_brakefire",
        "mov_painting_aaaaah"], "portrait_of_a_man", "Portrait of a Man", "picture", (0.55, 0.05, 0.7), 2.5, "painting",
-      ["#3A2A22", "#1E2026"], {"subject": 5}, _HOME, "A grey-haired man in a black coat and white collar, looking stern.")
+      ["#3A2A22", "#1E2026"], {"subject": 5}, _HOME, "A gray-haired man in a black coat and white collar, looking stern.")
 _wall(["mov_painting_abe_lincoln", "mov_painting_bejamin_franklin", "mov_painting_george_washington", "mov_painting_john_adams",
        "mov_painting_thomas_jefferson"], "statesman_portrait", "Statesman's Portrait", "picture", (0.6, 0.06, 0.78), 3.5, "painting",
       ["#B8903A", "#1E2026"], {"subject": 6}, [("office", 0.08), ("study", 0.05)],
@@ -2375,11 +2405,11 @@ _POSTER = [("general", 0.05), ("store", 0.05)]
 _wall(["mov_poster_droids"], "robot_poster", "Robot Poster", "picture", (0.6, 0.01, 0.9), 0.2, "wall_poster", ["#1E2A4A"], {"graphic": 0},
       _POSTER, "A boxy tin robot among the stars, from some film nobody remembers.", material="paper")
 _wall(["mov_poster_element"], "elements_poster", "Table of Elements", "picture", (0.9, 0.01, 0.6), 0.2, "wall_poster", ["#EEEDE6"],
-      {"graphic": 1}, [("study", 0.08), ("office", 0.04)], "A school chart of the chemical elements in coloured blocks.", material="paper")
+      {"graphic": 1}, [("study", 0.08), ("office", 0.04)], "A school chart of the chemical elements in colored blocks.", material="paper")
 _wall(["mov_poster_omega"], "concert_poster", "Concert Poster", "picture", (0.6, 0.01, 0.9), 0.2, "wall_poster", ["#141414"],
       {"graphic": 2}, _POSTER, "A bill for a band's last tour: bold orange rings on black.", material="paper")
 _wall(["mov_poster_medical"], "anatomy_chart", "Anatomy Chart", "picture", (0.6, 0.01, 0.9), 0.2, "wall_poster", ["#EEE6D0"],
-      {"graphic": 3}, [("medical", 0.1), ("office", 0.03)], "A doctor's-office chart of the body, its bones and organs labelled.",
+      {"graphic": 3}, [("medical", 0.1), ("office", 0.03)], "A doctor's-office chart of the body, its bones and organs labeled.",
       material="paper")
 _wall(["mov_poster_paws"], "paw_print_poster", "Paw Print Poster", "picture", (0.6, 0.01, 0.9), 0.2, "wall_poster", ["#A8D0C8"],
       {"graphic": 4}, _POSTER, "A big dark paw print on pale green, from a pet shop.", material="paper")
@@ -2441,7 +2471,7 @@ _wall(["antlers_wall"], "mounted_antlers", "Mounted Antlers", "decor", (0.58, 0.
 _wall(["mov_cork_board"], "cork_board", "Cork Board", "decor", (0.9, 0.03, 0.6), 2.5, "cork_board", ["#A88458"], {},
       [("office", 0.08), ("study", 0.05)], "A cork board with a few notes still pinned to it.")
 _wall(["mov_map_usa"], "wall_map", "Wall Map", "picture", (1.2, 0.02, 0.8), 2.0, "wall_map", ["#1E1E20"], {},
-      [("office", 0.05), ("study", 0.05)], "A framed map of the country, its states in pastel colours.", material="paper")
+      [("office", 0.05), ("study", 0.05)], "A framed map of the country, its states in pastel colors.", material="paper")
 _wall(["mov_degree_doctor", "mov_degree_surgeon"], "framed_diploma", "Framed Diploma", "picture", (0.32, 0.03, 0.42), 1.0, "diploma",
       ["#1E1E20"], {}, [("medical", 0.08), ("office", 0.05)], "Someone's medical degree, framed with a red seal.", material="paper")
 _wall(["mov_pegboard_wood"], "pegboard", "Pegboard", "decor", (1.0, 0.06, 0.6), 4.0, "pegboard", ["#C8A878"], {},
@@ -2491,7 +2521,7 @@ _fur(["mov_scarecrow"], "scarecrow", "Scarecrow", "decor", (1.1, 0.3, 1.66), 6.0
 _fur(["mov_doghouse"], "doghouse", "Doghouse", "decor", (0.9, 1.05, 0.86), 30.0, "doghouse", ["#B08A5A", "#7A2A24"], {}, [("barn", 0.02)],
      "A wooden kennel with a red roof and an arched door.", recipe=([("planks", 8), ("nails", 16)], ("saw", "hammer")))
 _fur(["mov_brick_planter"], "brick_planter", "Brick Planter", "plant", (1.03, 0.53, 0.65), 28.0, "brick_planter",
-     ["#A8503A", "#4E8A3A", "#E8C040"], {}, [("store", 0.01), ("barn", 0.01)], "A low planter moulded like brickwork, yellow flowers growing in its earth.",
+     ["#A8503A", "#4E8A3A", "#E8C040"], {}, [("store", 0.01), ("barn", 0.01)], "A low planter molded like brickwork, yellow flowers growing in its earth.",
      material="plastic")
 _fur(["mov_haystack"], "hay_bale", "Hay Bale", "fixture", (0.9, 0.46, 0.4), 20.0, "hay_bale", ["#D8B860"], {"stack": 1}, [("barn", 0.1)],
      "A bale of hay bound with twine.", material="fabric")
@@ -2539,7 +2569,7 @@ _fur(["mov_pallet_bricks"], "pallet_of_bricks", "Pallet with Bricks", "fixture",
 
 # Bins, boxes and barrels.
 _fur(["mov_bin_garbage"], "garbage_can", "Garbage Can", "fixture", (0.53, 0.53, 0.75), 6.0, "bin", ["#9AA0A6", "#7A8088"],
-     {"kind": 0, "w": 0.55, "h": 0.75}, [("general", 0.02)], "A galvanised can with a lid and two handles.", material="metal")
+     {"kind": 0, "w": 0.55, "h": 0.75}, [("general", 0.02)], "A galvanized can with a lid and two handles.", material="metal")
 _fur(["mov_bin_round"], "round_bin", "Round Bin", "fixture", (0.45, 0.45, 0.8), 3.0, "bin", ["#3E5A3A", "#2E3E2E"],
      {"kind": 1, "w": 0.45, "h": 0.8}, [("office", 0.03)], "A round plastic bin with a swing top.", material="plastic")
 _fur(["mov_public_bin_garbage"], "street_bin", "Street Bin", "fixture", (0.6, 0.6, 1.0), 25.0, "bin", ["#3A4A3A", "#2E2E30"],
@@ -2596,7 +2626,7 @@ _store(["mov_fancy_drawers"], "white_dresser", "White Painted Dresser", (1.0, 0.
 _store(["mov_cabinet_medical"], "medicine_cabinet", "Medicine Cabinet", (0.8, 0.4, 1.8), 45.0, "tall_cabinet", ["#E8E8E2", "#9AA0A6"], 10,
        {"kind": 0}, [("medical", 0.02)], "A white steel cabinet with glazed doors over shelves of bottles, a drawer below.", material="metal")
 _store(["mov_pine_cabinet_small"], "pine_cabinet", "Small Pine Cabinet", (0.6, 0.35, 0.9), 18.0, "tall_cabinet", ["#D8B070", "#8A6A40"], 6,
-       {"kind": 1}, [("general", 0.02)], "A small pine cabinet of two panelled doors.",
+       {"kind": 1}, [("general", 0.02)], "A small pine cabinet of two paneled doors.",
        recipe=([("planks", 6), ("nails", 12)], ("saw", "hammer")))
 _store(["mov_cabinet_tool"], "tool_chest", "Tool Chest", (0.7, 0.45, 1.0), 50.0, "tool_chest", ["#B8302A", "#C8CCD0"], 10, {},
        [("workshop", 0.02)], "A red mechanic's chest of shallow drawers on castors, a lidded box on top.", material="metal")
@@ -2610,7 +2640,7 @@ _store(["mov_file_cabinet"], "filing_cabinet", "Filing Cabinet", (0.47, 0.62, 1.
 _store(["mov_first_aid_cabinet"], "first_aid_box", "First Aid Box", (0.4, 0.15, 0.5), 5.0, "first_aid_box", ["#F2F2EE", "#C8302A"], 4, {},
        [("medical", 0.02)], "A white steel box with a red cross on its door, for fixing to a wall.", material="metal", mount="wall")
 _store(["mov_locker_metal"], "steel_locker", "Steel Locker", (0.4, 0.5, 1.8), 30.0, "locker", ["#6A7A8A", "#B8BCC0"], 6, {"kind": 0},
-       [("workshop", 0.02)], "A tall grey steel locker, its door louvred at the top and the foot.", material="metal")
+       [("workshop", 0.02)], "A tall gray steel locker, its door louvered at the top and the foot.", material="metal")
 _store(["mov_wall_locker"], "wall_cabinet", "Steel Wall Cabinet", (0.6, 0.25, 0.6), 12.0, "wall_cabinet", ["#3E6AA8", "#B8BCC0"], 4, {},
        [("workshop", 0.02)], "A steel cabinet of two doors for hanging on a workshop wall.", material="metal", mount="wall")
 _store(["mov_oak_shelves"], "oak_bookcase", "Oak Bookcase", (0.9, 0.35, 1.8), 35.0, "shelf_unit", ["#A87A48", "#3A3A3C"], 10, {"kind": 0},
@@ -2647,7 +2677,7 @@ _lamp(["mov_lamp"], "floor_lamp", "Floor Lamp", (0.4, 0.4, 1.6), 6.0, "floor_lam
 _lamp(["mov_fancy_outdoor_lamp"], "lantern_post", "Lantern Post", (0.3, 0.3, 2.2), 14.0, "post_lamp", ["#2A2A2C", "#F4E8C0"], "post",
       {"kind": 0}, [("store", 0.004)], "A black lantern of four glass sides on a fluted garden post.")
 _lamp(["mov_round_outdoor_lamp"], "globe_post_lamp", "Globe Post Lamp", (0.3, 0.3, 2.4), 12.0, "post_lamp", ["#6A6E72", "#F2F0E8"],
-      "post", {"kind": 1}, [("store", 0.004)], "A white glass globe on a tall grey post.")
+      "post", {"kind": 1}, [("store", 0.004)], "A white glass globe on a tall gray post.")
 _lamp(["mov_oval_outdoor_lamp"], "garden_globe_lamp", "Garden Globe Lamp", (0.28, 0.28, 1.1), 7.0, "post_lamp", ["#3A4A3A", "#F4ECD0"],
       "small", {"kind": 2}, [("store", 0.005), ("barn", 0.004)], "An oval glass globe on a short green garden post.")
 _lamp(["mov_modern_outdoor_lamp"], "bollard_light", "Bollard Light", (0.2, 0.2, 0.8), 6.0, "post_lamp", ["#4A4E54", "#F0F2EE"], "small",
@@ -2836,7 +2866,7 @@ _piece(["mov_speaker_cabinet_wood"], "wooden_speaker", "Wooden Speaker Cabinet",
        "A tall wooden speaker on rubber feet, a woofer and a tweeter under a dark cloth grille.", material="wood")
 _piece(["mov_guitar_amplifier"], "guitar_amplifier", "Guitar Amplifier", "stage", (0.55, 0.3, 0.5), 16.0, "speaker_cabinet",
        ["#1E1E20", "#C8B890"], {"kind": 2}, [("study", 0.003), ("workshop", 0.002)],
-       "A combo amplifier for an electric guitar: a row of knobs and a red lamp over a wheat-coloured grille, a strap handle on top.")
+       "A combo amplifier for an electric guitar: a row of knobs and a red lamp over a wheat-colored grille, a strap handle on top.")
 _piece(["mov_microphone"], "microphone_stand", "Microphone Stand", "stage", (0.32, 0.45, 1.6), 4.0, "stage_microphone",
        ["#2A2A2C", "#B8BCC0"], {}, [("store", 0.003)], "A microphone in its clip on a boom stand with a round iron base, its cable coiled at the foot.")
 _piece(["mov_projector"], "film_projector", "Film Projector", "screen", (0.5, 0.6, 1.4), 14.0, "film_projector", ["#4A4E56", "#C8CCD0"], {},
@@ -2871,7 +2901,7 @@ def _bed(keys, fid, name, size, weight, shape, colors, rest, p=None, loot=(), de
 _bed(["mattress"], "single_mattress", "Single Mattress", (0.9, 1.9, 0.2), 15.0, "mattress", ["#E8E4DA", "#6A88B0"], 2, {},
      [("wardrobe", 0.004), ("store", 0.002)], "A single sprung mattress in striped ticking, piped round its edges and tufted with buttons.")
 _bed(["mov_cot"], "folding_cot", "Folding Camp Cot", (0.7, 1.9, 0.45), 9.0, "folding_cot", ["#5E6A40", "#B8BCC0"], 1, {},
-     [("barn", 0.004), ("store", 0.003)], "An olive canvas cot on folding aluminium legs, the kind kept for guests and camps.", material="metal")
+     [("barn", 0.004), ("store", 0.003)], "An olive canvas cot on folding aluminum legs, the kind kept for guests and camps.", material="metal")
 _bed(["mov_gurney"], "hospital_gurney", "Hospital Gurney", (0.7, 2.0, 0.9), 40.0, "gurney", ["#C8CCD0", "#3E6A9A"], 1, {},
      [("medical", 0.004)], "A wheeled hospital trolley with a padded top, its back rest raised and its side rails up.", material="metal")
 _piece(["mov_microscope"], "lab_microscope", "Microscope", "infirmary", (0.2, 0.3, 0.4), 4.0, "microscope", ["#ECEAE2", "#2A2A2C"], {},
@@ -2888,7 +2918,7 @@ _fur(["mov_turnstile_metal"], "turnstile", "Steel Turnstile", "fixture", (0.9, 0
      material="metal")
 _fur(["mov_satellite_dish"], "satellite_dish", "Satellite Dish", "fixture", (0.85, 0.75, 1.05), 12.0, "satellite_dish",
      ["#E4E4E0", "#3A3A3E"], {"w": 0.85, "d": 0.75, "h": 1.05}, [("workshop", 0.003), ("barn", 0.002)],
-     "A grey dish on a ground mount tilted at the sky, its receiver on an arm at the focus.", material="metal")
+     "A gray dish on a ground mount tilted at the sky, its receiver on an arm at the focus.", material="metal")
 
 # Batch 31: workshop machines, screens, fans and telephones. A workshop machine (kind "machine") is set down on the grid as
 # the building of its station (`FurnitureRules.MachineBuildingOf`): a forge smelts like a furnace, fed fuel, while its
@@ -2928,7 +2958,7 @@ _wall(["mov_extractor_hood"], "extractor_hood", "Extractor Hood", "ventilation",
       ["#C8CCD0", "#3A3A3E"], {}, [("kitchen", 0.003)], "A slimline stainless cooker hood, its fan behind a grease filter and its "
       "chimney up the wall.", material="metal")
 _wall(["mov_air_conditioner"], "air_conditioner", "Air Conditioner", "ventilation", (0.8, 0.22, 0.3), 10.0, "air_conditioner",
-      ["#EEEEEA", "#3A3A3E"], {}, [("office", 0.003), ("store", 0.002)], "A wall-mounted air conditioner: a white casing, a louvred "
+      ["#EEEEEA", "#3A3A3E"], {}, [("office", 0.003), ("store", 0.002)], "A wall-mounted air conditioner: a white casing, a louvered "
       "vent along its foot and a small display.", material="plastic")
 _piece(["mov_desktop_computer"], "desktop_computer", "Desktop Computer", "screen", (0.5, 0.45, 0.45), 12.0, "desktop_computer",
        ["#D8D0BC", "#1B2631", "#C9C4B6"], {}, [("office", 0.004), ("study", 0.003)],
@@ -2942,7 +2972,7 @@ _fur(["mov_tv_camera"], "studio_camera", "Studio Camera", "fixture", (0.6, 0.65,
      {"w": 0.6, "d": 0.65, "h": 1.6}, [("office", 0.002), ("store", 0.001)],
      "A television camera on a tripod, its lens hood forward, a viewfinder on top and a pan bar reaching back.", material="metal")
 _wall(["mov_pay_phones"], "pay_phone", "Pay Phone", "decor", (0.3, 0.2, 0.55), 9.0, "pay_phone", ["#8A9098", "#1E1E20", "#D8DCE0"], {},
-      [("store", 0.002)], "A coin telephone in a steel case, its handset on an armoured cord; the line is long dead.", material="metal")
+      [("store", 0.002)], "A coin telephone in a steel case, its handset on an armored cord; the line is long dead.", material="metal")
 _fur(["mov_rotary_phone"], "rotary_phone", "Rotary Telephone", "decor", (0.2, 0.22, 0.13), 1.5, "rotary_phone",
      ["#E6DCC4", "#F2F2EE", "#3A3A3A"], {"w": 0.2, "d": 0.22, "h": 0.13}, [("study", 0.004), ("office", 0.003), ("general", 0.002)],
      "A dial telephone with a curled cord to its handset; the line is long dead.", material="plastic")
@@ -2969,9 +2999,9 @@ WINDOWS = {
     "bathroom_window": (1, ["#F2F2EE", "#C8D8DA", "#5E8A9A"], 8.0,
                         "A small bathroom window of frosted glass in a white frame, a row of glazed tiles still on its sill."),
     "aluminium_window": (2, ["#C8CCD0", "#9FC4C8", "#5E6166"], 12.0,
-                         "A casement window in a bright aluminium frame, its pane whole and its handle still on."),
+                         "A casement window in a bright aluminum frame, its pane whole and its handle still on."),
     "sliding_window": (3, ["#D8DCE0", "#9FC4C8", "#3A3A3E"], 16.0,
-                       "A wide window of two panes that slide past each other on an aluminium track."),
+                       "A wide window of two panes that slide past each other on an aluminum track."),
 }
 
 FURNITURE_COMFORT = {"seat": "somewhere to sit", "table": "a table to eat at", "counter": "a counter to prepare food on",
@@ -3244,8 +3274,9 @@ ODDS = {
     "small_sheet": {"name": "Small Copper Sheet", "color": "#B87333", "art_colors": ["#B87333"],
                     "desc": "Small Copper Sheet. Snipped into strips and drawn, it makes copper wire."},
     "silver_sheet": {"category": "Processed", "sub": "metal", "weight": 0.4, "art_shape": "sheet_metal", "art_colors": ["#C8CCD2"],
-                     "desc": "Silver Sheet. Thin enough to snip and bend into jewellery."},
-    "tire_piece": {"weight": 0.6, "desc": "Tire Piece. Rubber cut from an old tyre: two make the soles of a pair of sandals."},
+                     "desc": "Silver Sheet. Thin enough to snip and bend into jewelry."},
+    "gold_sheet": {"desc": "Gold Sheet. Thin enough to bend into a ring and set a stone in it."},
+    "tire_piece": {"weight": 0.6, "desc": "Tire Piece. Rubber cut from an old tire: two make the soles of a pair of sandals."},
     "epoxy": {"desc": "Epoxy. A strong two-part glue: it mends a broken fishing rod."},
     "cork": {"art_shape": "cork", "art_colors": ["#C49A6C", "#7A3A3A"], "desc": "Cork. It floats: with a paper clip through it, a fishing float."},
     "scotchtape": {"art_shape": "tape_roll", "art_colors": ["#D8E4E8", "#8A9AA0"],
@@ -3271,10 +3302,10 @@ ODDS = {
                           "desc": "Small Stone Wheel. A sandstone grinding wheel: run against a dull blade, it grinds an edge back."},
     "pierced_wood": {"name": "Fire Board", "category": "Tool", "weight": 0.3, "stack": 1, "fire": (12, 0.3),
                      "loot": [("general", 0.2), ("barn", 0.3)], "needs": ["fire_start"],
-                     "desc": "Fire Board. A board with a notch and a socket worn into it: a stick spun in the socket smoulders an ember. "
+                     "desc": "Fire Board. A board with a notch and a socket worn into it: a stick spun in the socket smolders an ember. "
                              "Slow and unsure, but it needs nothing from before, and wears through after a dozen fires."},
     "clay_jar_glazed": {"category": "Tool", "sub": "fluid_container", "stack": 1, "fluid": 2000, "needs": ["fluid"], "tags": ["vessel"],
-                        "desc": "Glazed Clay Jar. Glazed inside, it holds two litres of water without seeping."},
+                        "desc": "Glazed Clay Jar. Glazed inside, it holds two liters of water without seeping."},
     "dog_chew": {"comfort": "curios", "desc": "Dog Chew. A rawhide bone, chewed: somebody's dog."},
     "fishing_hook_box": {"needs": ["material"], "desc": "Box of Fishing Hooks. Opened, twenty hooks."},
     "compass_directional": {"name": "Compass", "tags": ["compass"], "needs": ["navigation"],
@@ -3357,7 +3388,7 @@ ODDS = {
     "cigarette_rolling_papers": {"name": "Rolling Papers", "needs": ["material"], "weight": 0.01,
                                  "desc": "Rolling Papers. With loose tobacco they roll cigarettes."},
     "water_purification_tablets": {"purifier": {"uses": 10, "ml": 1000}, "needs": ["purify"], "weight": 0.05,
-                                   "desc": "Water Purification Tablets. One makes a litre of lake water safe to drink, without a fire."},
+                                   "desc": "Water Purification Tablets. One makes a liter of lake water safe to drink, without a fire."},
     "bullhorn": {"whistle": {"radius": 60, "voice": True}, "needs": ["whistle"], "weight": 0.9, "art_colors": ["#E8E6E0", "#2A2A2E", "#3A3A3E"],
                  "desc": "Bullhorn. A voice the infected hear 60 m away: call them off, then get away."},
     "whistle": {"whistle": {"radius": 45}, "needs": ["whistle"], "weight": 0.03,
@@ -3370,17 +3401,17 @@ ODDS = {
                          "desc": "Makeshift Radio. Wired together from scrap: it picks up the emergency broadcast, and eats its batteries."},
     "man_pack_radio": {"name": "Field Radio Pack", "radio": {"kind": "ham", "range": 2000, "hours": 30, "refill": "battery_box"}, "needs": ["radio"],
                        "weight": 5.0, "stack": 1,
-                       "desc": "Field Radio Pack. A set on a carrying frame: it hears the broadcast and calls out to survivors within two kilometres."},
+                       "desc": "Field Radio Pack. A set on a carrying frame: it hears the broadcast and calls out to survivors within two kilometers."},
     "ham_radio": {"radio": {"kind": "ham", "range": 4000, "power": "car_battery"}, "needs": ["radio"], "weight": 8.0, "stack": 1,
-                  "desc": "Ham Radio. A base set run off a car battery carried with it: it hears the broadcast and calls out to survivors within four kilometres."},
+                  "desc": "Ham Radio. A base set run off a car battery carried with it: it hears the broadcast and calls out to survivors within four kilometers."},
     "ham_radio_make_shift": {"name": "Makeshift Ham Radio", "radio": {"kind": "ham", "range": 2500, "power": "car_battery"}, "needs": ["radio"],
                              "weight": 6.0, "stack": 1,
-                             "desc": "Makeshift Ham Radio. Salvaged boards on a car battery: it calls out to survivors within two and a half kilometres."},
+                             "desc": "Makeshift Ham Radio. Salvaged boards on a car battery: it calls out to survivors within two and a half kilometers."},
     "walkie_talkie": {"name": "Walkie-Talkie", "radio": {"kind": "walkie", "range": 1000, "hours": 20, "refill": "battery_box"}, "needs": ["radio"], "stack": 1,
-                      "desc": "Walkie-Talkie. Leave another in the settlement's storage and your people call you, within a kilometre, when the infected are on them."},
+                      "desc": "Walkie-Talkie. Leave another in the settlement's storage and your people call you, within a kilometer, when the infected are on them."},
     "walkie_talkie_make_shift": {"name": "Makeshift Walkie-Talkie", "radio": {"kind": "walkie", "range": 500, "hours": 10, "refill": "battery_box"},
                                  "needs": ["radio"], "stack": 1,
-                                 "desc": "Makeshift Walkie-Talkie. Half a kilometre of crackle: with another in the settlement's storage, your people can call you."},
+                                 "desc": "Makeshift Walkie-Talkie. Half a kilometer of crackle: with another in the settlement's storage, your people can call you."},
     "car_battery": {"needs": ["power"], "stack": 1,
                     "desc": "Car Battery. Swapped into a car under the hood it starts it again, and its old one comes out; carried, it runs a ham radio."},
     "generator": {"name": "Portable Generator", "needs": ["deploy"], "deploys": "portable_generator", "stack": 1,
@@ -3417,11 +3448,11 @@ ODDS = {
     "antibiotics_box": {"first_aid": FA("antibiotic", strength=60), "needs": ["consumable", "first_aid"],
                         "desc": "Box of Antibiotics. Open it for the strips inside, or take a course from it."},
     "comfrey_cataplasm": {"first_aid": FA("antibiotic", strength=25), "needs": ["consumable", "first_aid"],
-                          "desc": "Comfrey Cataplasm. A poultice of comfrey: it draws some of an infection out of a wound."},
+                          "desc": "Comfrey Cataplasm. Crushed comfrey laid on a wound: it draws out some of an infection."},
     "plantain_cataplasm": {"first_aid": FA("antibiotic", strength=25), "needs": ["consumable", "first_aid"],
-                           "desc": "Plantain Cataplasm. A poultice of plantain leaves: it eases an infected wound."},
+                           "desc": "Plantain Cataplasm. Crushed plantain leaves laid on a wound: they ease an infection."},
     "wild_garlic_cataplasm": {"first_aid": FA("antibiotic", strength=25), "needs": ["consumable", "first_aid"],
-                              "desc": "Wild Garlic Cataplasm. A poultice of wild garlic: it fights an infection a little."},
+                              "desc": "Wild Garlic Cataplasm. Crushed wild garlic laid on a wound: it fights an infection a little."},
     # masonry and earthworks (batch 9): what they weigh, and what they build
     "sandbag": {"weight": 6.0, "stack": 5, "handling": "carried", "art_shape": "sack", "art_colors": ["#B5A57E", "#B5A57E"], "art_p": {"w": 0.5, "h": 0.32, "d": 0.24},
                 "desc": "Sandbag. A sack of earth tied shut: stacked in courses, a wall that stops the infected and soaks up blows."},
@@ -3452,7 +3483,7 @@ ODDS = {
     "paint_light": {"wall_finish": {"finish": "paint_light", "tool": "paint"}, "art_colors": ["#E8DFC8", "#B8BCC2"],
                     "desc": "Light Paint. A tin of cream emulsion: with a brush, it paints the inside of one wall."},
     "spray_paint": {"wall_finish": {"finish": "spray_paint", "tool": ""}, "art_colors": ["#6F7C88", "#B8BCC2"],
-                    "desc": "Spray Paint. A can of slate-grey paint that needs no brush: it sprays the inside of one wall."},
+                    "desc": "Spray Paint. A can of slate-gray paint that needs no brush: it sprays the inside of one wall."},
     "bucket_plaster": {"name": "Bucket of Plaster", "needs": ["fluid", "finish"],
                        "wall_finish": {"finish": "plaster", "tool": "plaster", "leaves": "bucket", "mends": True},
                        "desc": "Bucket of Plaster. Wet plaster: with a trowel, it plasters the inside of one wall and fills its cracks; the bucket is left."},
@@ -3470,11 +3501,11 @@ ODDS = {
                                       "across a gap that holds the infected back; Hold X folds it up again."},
     # Vehicle parts (VehicleFitRules): fitted from outside with the tools each names; what each does to the vehicle.
     "old_tire": {"name": "Worn Wheel", "weight": 14.0, "vehicle_fit": VF("tyre", tyres=20),
-                 "desc": "Worn Wheel. A tyre with little tread left, on its rim: with a jack and a wrench it replaces the worst wheel (tyres +20)."},
+                 "desc": "Worn Wheel. A tire with little tread left, on its rim: with a jack and a wrench it replaces the worst wheel (tires +20)."},
     "normal_tire": {"name": "Wheel", "weight": 15.0, "vehicle_fit": VF("tyre", tyres=25),
-                    "desc": "Wheel. A sound tyre on its rim: with a jack and a wrench it replaces the worst wheel (tyres +25)."},
+                    "desc": "Wheel. A sound tire on its rim: with a jack and a wrench it replaces the worst wheel (tires +25)."},
     "modern_tire": {"name": "Performance Wheel", "weight": 16.0, "vehicle_fit": VF("tyre", tyres=30),
-                    "desc": "Performance Wheel. A deep-treaded radial on an alloy rim: with a jack and a wrench it replaces the worst wheel (tyres +30)."},
+                    "desc": "Performance Wheel. A deep-treaded radial on an alloy rim: with a jack and a wrench it replaces the worst wheel (tires +30)."},
     "old_brake": {"name": "Worn Brakes", "weight": 4.0, "vehicle_fit": VF("brakes", 0.85),
                   "desc": "Worn Brakes. Drums and shoes from an old car: fitted, it stops at 85 % of its proper bite."},
     "normal_brake": {"name": "Brakes", "weight": 4.5, "vehicle_fit": VF("brakes", 1.0),
@@ -3528,14 +3559,14 @@ ODDS = {
     "van_seats_trunk": {"name": "Fold-Flat Rear Seats", "weight": 20.0, "art_shape": "car_seat", "vehicle_fit": VF("seat", 1.25, tools=("wrench",), fits="rear_doors"),
                         "desc": "Fold-Flat Rear Seats. Seats that fold into a load floor: bolted into a four-door, it carries a quarter more."},
     "glove_box": {"name": "Glove Compartment", "weight": 2.5, "vehicle_fit": VF("glovebox", 1.5, tools=("screw",), fits="glovebox"),
-                  "desc": "Glove Compartment. A deep moulded box and its latch: screwed in behind the dash, the glovebox holds half as much again."},
+                  "desc": "Glove Compartment. A deep molded box and its latch: screwed in behind the dash, the glovebox holds half as much again."},
     "lightbar": {"name": "Light Bar", "weight": 6.0, "vehicle_fit": VF("lightbar", tools=("screw",), fits="roof"),
                  "desc": "Light Bar. A bar of flashing lamps for a roof: fitted, switched on, its flashing draws the infected from far off, "
                              "a lure to lead them away. It drains the battery."},
     "hood_ornament": {"name": "Hood Ornament", "weight": 0.4, "art_shape": "hood_ornament", "art_colors": ["#D8DCE0", "#8A8F96"], "vehicle_fit": VF("ornament", tools=(), fits="hood"),
                       "desc": "Hood Ornament. A chromed figure for the front of a hood: fitted, it marks the vehicle as your settlement's."},
     "tire_pump": {"name": "Foot Pump", "weight": 2.5, "tool": ["inflate"], "needs": ["tool:inflate"],
-                  "desc": "Foot Pump. Pumps up soft tyres: worn tyres below 60 % come back up by 20, never past 60."},
+                  "desc": "Foot Pump. Pumps up soft tires: worn tires below 60 % come back up by 20, never past 60."},
     "car_battery_charger": {"name": "Car Battery Charger", "weight": 3.5, "needs": ["charge"],
                             "desc": "Car Battery Charger. Clipped to a vehicle's battery and plugged into a powered network within 8 m "
                                     "(a running generator or a charged battery bank), it charges the battery to full in an hour of game time."},
@@ -3580,7 +3611,7 @@ LEFTOVERS = {
     "paperclip_box": {"weight": 0.1, "art_shape": "box", "art_colors": ["#2E5E9E", "#E8E6E0", "#2E5E9E", "#B8BCC2"], "art_p": {"w": 0.07, "h": 0.03, "d": 0.045},
                       "desc": "Box of Paper Clips. A hundred of them, rattling."},
     "dental_floss": {"weight": 0.03, "art_shape": "box", "art_colors": ["#E8E6E0", "#4A8AB5", "#E8E6E0", "#4A8AB5"], "art_p": {"w": 0.045, "h": 0.05, "d": 0.018},
-                     "desc": "Dental Floss. Fifty metres of strong waxed thread in a small dispenser."},
+                     "desc": "Dental Floss. Fifty meters of strong waxed thread in a small dispenser."},
     "wire": {"art_shape": "wire_coil", "art_colors": ["#A8ADB3", "#D8DCE0", "#6E4A2E"], "art_p": {"r": 0.08, "gauge": 0.0016, "loops": 8}},
     "welding_rods": {"art_shape": "rod", "art_colors": ["#6E7378", "#C8CDD2", "#8A8F96"], "art_p": {"count": 6, "l": 0.35, "r": 0.0025}},
     "gun_powder": {"art_shape": "tin", "art_colors": ["#2B2B2B", "#5E6166", "#C9A227"], "art_p": {"r": 0.05, "h": 0.07}},
@@ -3660,7 +3691,7 @@ UTILITY = {
                    "desc": "Rag Filter. A pad of rags round a layer of charcoal: it packs an improvised gas mask for four minutes of smoke."},
     "respirator_filters": {"name": "Respirator Filters", "weight": 0.12, "stack": 4, "needs": ["filter"], "art_shape": "mask_filter",
                            "art_colors": ["#D98CA0", "#3A3E42", "#E8E6E0"], "art_p": {"kind": 3},
-                           "desc": "Respirator Filters. A pair of cartridges for a builders respirator."},
+                           "desc": "Respirator Filters. A pair of cartridges for a builder's respirator."},
     # Pests (FarmingSystem.Treat, a crop spray's effect): one more crop at the harvest.
     "insect_repellent": {"needs": ["farming"], "garden": {"effect": "protect", "uses": 4, "empty": ""},
                          "desc": "Insect Repellent. A pump spray: misted over a growing crop it keeps the insects off, one more crop at the "

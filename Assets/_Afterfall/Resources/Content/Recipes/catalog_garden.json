@@ -1,7 +1,7 @@
 [
  {
   "id": "open_barley_bag_seed",
-  "name": "Open Barley Bag Seed",
+  "name": "Open Bag of Barley Seeds",
   "inputs": [
    "barley_bag_seed:1"
   ],
@@ -13,7 +13,7 @@
  },
  {
   "id": "open_basil_bag_seed",
-  "name": "Open Basil Bag Seed",
+  "name": "Open Bag of Basil Seeds",
   "inputs": [
    "basil_bag_seed:1"
   ],
@@ -25,7 +25,7 @@
  },
  {
   "id": "open_bell_pepper_bag_seed",
-  "name": "Open Bell Pepper Bag Seed",
+  "name": "Open Bag of Bell Pepper Seeds",
   "inputs": [
    "bell_pepper_bag_seed:1"
   ],
@@ -37,7 +37,7 @@
  },
  {
   "id": "open_black_sage_bag_seed",
-  "name": "Open Black Sage Bag Seed",
+  "name": "Open Bag of Black Sage Seeds",
   "inputs": [
    "black_sage_bag_seed:1"
   ],
@@ -49,7 +49,7 @@
  },
  {
   "id": "open_broadleaf_plantain_bag_seed",
-  "name": "Open Broadleaf Plantain Bag Seed",
+  "name": "Open Bag of Broadleaf Plantain Seeds",
   "inputs": [
    "broadleaf_plantain_bag_seed:1"
   ],
@@ -61,7 +61,7 @@
  },
  {
   "id": "open_broccoli_bag_seed",
-  "name": "Open Broccoli Bag Seed",
+  "name": "Open Bag of Broccoli Seeds",
   "inputs": [
    "broccoli_bag_seed:1"
   ],
@@ -73,7 +73,7 @@
  },
  {
   "id": "open_cabbage_bag_seed",
-  "name": "Open Cabbage Bag Seed",
+  "name": "Open Bag of Cabbage Seeds",
   "inputs": [
    "cabbage_bag_seed:1"
   ],
@@ -85,7 +85,7 @@
  },
  {
   "id": "open_carrot_bag_seed",
-  "name": "Open Carrot Bag Seed",
+  "name": "Open Bag of Carrot Seeds",
   "inputs": [
    "carrot_bag_seed:1"
   ],
@@ -97,7 +97,7 @@
  },
  {
   "id": "open_cauliflower_bag_seed",
-  "name": "Open Cauliflower Bag Seed",
+  "name": "Open Bag of Cauliflower Seeds",
   "inputs": [
    "cauliflower_bag_seed:1"
   ],
@@ -109,7 +109,7 @@
  },
  {
   "id": "open_chamomile_bag_seed",
-  "name": "Open Chamomile Bag Seed",
+  "name": "Open Bag of Chamomile Seeds",
   "inputs": [
    "chamomile_bag_seed:1"
   ],
@@ -121,7 +121,7 @@
  },
  {
   "id": "open_chives_bag_seed",
-  "name": "Open Chives Bag Seed",
+  "name": "Open Bag of Chive Seeds",
   "inputs": [
    "chives_bag_seed:1"
   ],
@@ -133,7 +133,7 @@
  },
  {
   "id": "open_cilantro_bag_seed",
-  "name": "Open Cilantro Bag Seed",
+  "name": "Open Bag of Cilantro Seeds",
   "inputs": [
    "cilantro_bag_seed:1"
   ],
@@ -145,7 +145,7 @@
  },
  {
   "id": "open_comfrey_bag_seed",
-  "name": "Open Comfrey Bag Seed",
+  "name": "Open Bag of Comfrey Seeds",
   "inputs": [
    "comfrey_bag_seed:1"
   ],
@@ -157,7 +157,7 @@
  },
  {
   "id": "open_common_mallow_bag_seed",
-  "name": "Open Common Mallow Bag Seed",
+  "name": "Open Bag of Common Mallow Seeds",
   "inputs": [
    "common_mallow_bag_seed:1"
   ],
@@ -169,7 +169,7 @@
  },
  {
   "id": "open_corn_bag_seed",
-  "name": "Open Corn Bag Seed",
+  "name": "Open Bag of Corn Seeds",
   "inputs": [
    "corn_bag_seed:1"
   ],
@@ -181,7 +181,7 @@
  },
  {
   "id": "open_cucumber_bag_seed",
-  "name": "Open Cucumber Bag Seed",
+  "name": "Open Bag of Cucumber Seeds",
   "inputs": [
    "cucumber_bag_seed:1"
   ],
@@ -193,7 +193,7 @@
  },
  {
   "id": "open_flax_bag_seed",
-  "name": "Open Flax Bag Seed",
+  "name": "Open Bag of Flax Seeds",
   "inputs": [
    "flax_bag_seed:1"
   ],
@@ -205,7 +205,7 @@
  },
  {
   "id": "open_garlic_bag_seed",
-  "name": "Open Garlic Bag Seed",
+  "name": "Open Bag of Garlic Seeds",
   "inputs": [
    "garlic_bag_seed:1"
   ],
@@ -217,7 +217,7 @@
  },
  {
   "id": "open_greenpeas_bag_seed",
-  "name": "Open Green Peas Bag Seed",
+  "name": "Open Bag of Green Pea Seeds",
   "inputs": [
    "greenpeas_bag_seed:1"
   ],
@@ -229,7 +229,7 @@
  },
  {
   "id": "open_habanero_bag_seed",
-  "name": "Open Habanero Bag Seed",
+  "name": "Open Bag of Habanero Seeds",
   "inputs": [
    "habanero_bag_seed:1"
   ],
@@ -241,7 +241,7 @@
  },
  {
   "id": "open_hemp_bag_seed",
-  "name": "Open Hemp Bag Seed",
+  "name": "Open Bag of Hemp Seeds",
   "inputs": [
    "hemp_bag_seed:1"
   ],
@@ -253,7 +253,7 @@
  },
  {
   "id": "open_hops_bag_seed",
-  "name": "Open Hops Bag Seed",
+  "name": "Open Bag of Hop Seeds",
   "inputs": [
    "hops_bag_seed:1"
   ],
@@ -265,7 +265,7 @@
  },
  {
   "id": "open_jalapeno_bag_seed",
-  "name": "Open Jalapeño Bag Seed",
+  "name": "Open Bag of Jalapeño Seeds",
   "inputs": [
    "jalapeno_bag_seed:1"
   ],
@@ -277,7 +277,7 @@
  },
  {
   "id": "open_kale_bag_seed",
-  "name": "Open Kale Bag Seed",
+  "name": "Open Bag of Kale Seeds",
   "inputs": [
    "kale_bag_seed:1"
   ],
@@ -289,7 +289,7 @@
  },
  {
   "id": "open_lavender_bag_seed",
-  "name": "Open Lavender Bag Seed",
+  "name": "Open Bag of Lavender Seeds",
   "inputs": [
    "lavender_bag_seed:1"
   ],
@@ -301,7 +301,7 @@
  },
  {
   "id": "open_leek_bag_seed",
-  "name": "Open Leek Bag Seed",
+  "name": "Open Bag of Leek Seeds",
   "inputs": [
    "leek_bag_seed:1"
   ],
@@ -313,7 +313,7 @@
  },
  {
   "id": "open_lemon_grass_bag_seed",
-  "name": "Open Lemon Grass Bag Seed",
+  "name": "Open Bag of Lemongrass Seeds",
   "inputs": [
    "lemon_grass_bag_seed:1"
   ],
@@ -325,7 +325,7 @@
  },
  {
   "id": "open_lettuce_bag_seed",
-  "name": "Open Lettuce Bag Seed",
+  "name": "Open Bag of Lettuce Seeds",
   "inputs": [
    "lettuce_bag_seed:1"
   ],
@@ -337,7 +337,7 @@
  },
  {
   "id": "open_marigold_bag_seed",
-  "name": "Open Marigold Bag Seed",
+  "name": "Open Bag of Marigold Seeds",
   "inputs": [
    "marigold_bag_seed:1"
   ],
@@ -349,7 +349,7 @@
  },
  {
   "id": "open_mint_bag_seed",
-  "name": "Open Mint Bag Seed",
+  "name": "Open Bag of Mint Seeds",
   "inputs": [
    "mint_bag_seed:1"
   ],
@@ -361,7 +361,7 @@
  },
  {
   "id": "open_onion_bag_seed",
-  "name": "Open Onion Bag Seed",
+  "name": "Open Bag of Onion Seeds",
   "inputs": [
    "onion_bag_seed:1"
   ],
@@ -373,7 +373,7 @@
  },
  {
   "id": "open_oregano_bag_seed",
-  "name": "Open Oregano Bag Seed",
+  "name": "Open Bag of Oregano Seeds",
   "inputs": [
    "oregano_bag_seed:1"
   ],
@@ -385,7 +385,7 @@
  },
  {
   "id": "open_parsley_bag_seed",
-  "name": "Open Parsley Bag Seed",
+  "name": "Open Bag of Parsley Seeds",
   "inputs": [
    "parsley_bag_seed:1"
   ],
@@ -397,7 +397,7 @@
  },
  {
   "id": "open_poppy_bag_seed",
-  "name": "Open Poppy Bag Seed",
+  "name": "Open Bag of Poppy Seeds",
   "inputs": [
    "poppy_bag_seed:1"
   ],
@@ -409,7 +409,7 @@
  },
  {
   "id": "open_potato_bag_seed",
-  "name": "Open Potato Bag Seed",
+  "name": "Open Bag of Potato Seeds",
   "inputs": [
    "potato_bag_seed:1"
   ],
@@ -421,7 +421,7 @@
  },
  {
   "id": "open_pumpkin_bag_seed",
-  "name": "Open Pumpkin Bag Seed",
+  "name": "Open Bag of Pumpkin Seeds",
   "inputs": [
    "pumpkin_bag_seed:1"
   ],
@@ -433,7 +433,7 @@
  },
  {
   "id": "open_red_radish_bag_seed",
-  "name": "Open Red Radish Bag Seed",
+  "name": "Open Bag of Red Radish Seeds",
   "inputs": [
    "red_radish_bag_seed:1"
   ],
@@ -445,7 +445,7 @@
  },
  {
   "id": "open_rose_bag_seed",
-  "name": "Open Rose Bag Seed",
+  "name": "Open Bag of Rose Seeds",
   "inputs": [
    "rose_bag_seed:1"
   ],
@@ -457,7 +457,7 @@
  },
  {
   "id": "open_rosemary_bag_seed",
-  "name": "Open Rosemary Bag Seed",
+  "name": "Open Bag of Rosemary Seeds",
   "inputs": [
    "rosemary_bag_seed:1"
   ],
@@ -469,7 +469,7 @@
  },
  {
   "id": "open_rye_bag_seed",
-  "name": "Open Rye Bag Seed",
+  "name": "Open Bag of Rye Seeds",
   "inputs": [
    "rye_bag_seed:1"
   ],
@@ -481,7 +481,7 @@
  },
  {
   "id": "open_sage_bag_seed",
-  "name": "Open Sage Bag Seed",
+  "name": "Open Bag of Sage Seeds",
   "inputs": [
    "sage_bag_seed:1"
   ],
@@ -493,7 +493,7 @@
  },
  {
   "id": "open_soybeans_bag_seed",
-  "name": "Open Soybeans Bag Seed",
+  "name": "Open Bag of Soybean Seeds",
   "inputs": [
    "soybeans_bag_seed:1"
   ],
@@ -505,7 +505,7 @@
  },
  {
   "id": "open_spinach_bag_seed",
-  "name": "Open Spinach Bag Seed",
+  "name": "Open Bag of Spinach Seeds",
   "inputs": [
    "spinach_bag_seed:1"
   ],
@@ -517,7 +517,7 @@
  },
  {
   "id": "open_strawberry_bag_seed",
-  "name": "Open Strawberry Bag Seed",
+  "name": "Open Bag of Strawberry Seeds",
   "inputs": [
    "strawberry_bag_seed:1"
   ],
@@ -529,7 +529,7 @@
  },
  {
   "id": "open_sugar_beet_bag_seed",
-  "name": "Open Sugar Beet Bag Seed",
+  "name": "Open Bag of Sugar Beet Seeds",
   "inputs": [
    "sugar_beet_bag_seed:1"
   ],
@@ -541,7 +541,7 @@
  },
  {
   "id": "open_sunflower_bag_seed",
-  "name": "Open Sunflower Bag Seed",
+  "name": "Open Bag of Sunflower Seeds",
   "inputs": [
    "sunflower_bag_seed:1"
   ],
@@ -553,7 +553,7 @@
  },
  {
   "id": "open_sweet_potato_bag_seed",
-  "name": "Open Sweet Potato Bag Seed",
+  "name": "Open Bag of Sweet Potato Seeds",
   "inputs": [
    "sweet_potato_bag_seed:1"
   ],
@@ -565,7 +565,7 @@
  },
  {
   "id": "open_thyme_bag_seed",
-  "name": "Open Thyme Bag Seed",
+  "name": "Open Bag of Thyme Seeds",
   "inputs": [
    "thyme_bag_seed:1"
   ],
@@ -577,7 +577,7 @@
  },
  {
   "id": "open_tobacco_bag_seed",
-  "name": "Open Tobacco Bag Seed",
+  "name": "Open Bag of Tobacco Seeds",
   "inputs": [
    "tobacco_bag_seed:1"
   ],
@@ -589,7 +589,7 @@
  },
  {
   "id": "open_tomato_bag_seed",
-  "name": "Open Tomato Bag Seed",
+  "name": "Open Bag of Tomato Seeds",
   "inputs": [
    "tomato_bag_seed:1"
   ],
@@ -601,7 +601,7 @@
  },
  {
   "id": "open_turnip_bag_seed",
-  "name": "Open Turnip Bag Seed",
+  "name": "Open Bag of Turnip Seeds",
   "inputs": [
    "turnip_bag_seed:1"
   ],
@@ -613,7 +613,7 @@
  },
  {
   "id": "open_watermelon_bag_seed",
-  "name": "Open Watermelon Bag Seed",
+  "name": "Open Bag of Watermelon Seeds",
   "inputs": [
    "watermelon_bag_seed:1"
   ],
@@ -625,7 +625,7 @@
  },
  {
   "id": "open_wheat_bag_seed",
-  "name": "Open Wheat Bag Seed",
+  "name": "Open Bag of Wheat Seeds",
   "inputs": [
    "wheat_bag_seed:1"
   ],
@@ -637,7 +637,7 @@
  },
  {
   "id": "open_wild_garlic_bag_seed",
-  "name": "Open Wild Garlic Bag Seed",
+  "name": "Open Bag of Wild Garlic Seeds",
   "inputs": [
    "wild_garlic_bag_seed:1"
   ],
@@ -649,7 +649,7 @@
  },
  {
   "id": "open_zucchini_bag_seed",
-  "name": "Open Zucchini Bag Seed",
+  "name": "Open Bag of Zucchini Seeds",
   "inputs": [
    "zucchini_bag_seed:1"
   ],
@@ -661,7 +661,7 @@
  },
  {
   "id": "mix_gardening_spray_aphids",
-  "name": "Mix Gardening Spray Aphids",
+  "name": "Mix Aphid Garden Spray",
   "inputs": [
    "gardening_spray:1",
    "water_bottle:1",
@@ -676,7 +676,7 @@
  },
  {
   "id": "mix_gardening_spray_cigarettes",
-  "name": "Mix Gardening Spray Cigarettes",
+  "name": "Mix Tobacco Garden Spray",
   "inputs": [
    "gardening_spray:1",
    "water_bottle:1",
@@ -691,7 +691,7 @@
  },
  {
   "id": "mix_gardening_spray_milk",
-  "name": "Mix Gardening Spray Milk",
+  "name": "Mix Milk Garden Spray",
   "inputs": [
    "gardening_spray:1",
    "water_bottle:1",
@@ -721,7 +721,7 @@
  },
  {
   "id": "press_sunflower_oil",
-  "name": "Oil Vegetable",
+  "name": "Vegetable Oil",
   "inputs": [
    "sunflower_seeds:24"
   ],
@@ -737,7 +737,7 @@
  },
  {
   "id": "grind_comfrey_cataplasm",
-  "name": "Comfrey Cataplasm",
+  "name": "Comfrey Poultice",
   "inputs": [
    "comfrey:2"
   ],
@@ -752,7 +752,7 @@
  },
  {
   "id": "grind_plantain_cataplasm",
-  "name": "Plantain Cataplasm",
+  "name": "Plantain Poultice",
   "inputs": [
    "plantain:2"
   ],
@@ -767,7 +767,7 @@
  },
  {
   "id": "grind_wild_garlic_cataplasm",
-  "name": "Wild Garlic Cataplasm",
+  "name": "Wild Garlic Poultice",
   "inputs": [
    "wild_garlic:2"
   ],
@@ -782,7 +782,7 @@
  },
  {
   "id": "make_seed_paste_bowl",
-  "name": "Seed Paste Bowl",
+  "name": "Bowl of Seed Paste",
   "inputs": [
    "seed_paste:1",
    "bowl:1"

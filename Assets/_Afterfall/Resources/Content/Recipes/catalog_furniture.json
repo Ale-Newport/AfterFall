@@ -127,7 +127,7 @@
  },
  {
   "id": "build_curtains",
-  "name": "Curtains",
+  "name": "Pleated Curtains",
   "inputs": [
    "cloth:4",
    "planks:1"

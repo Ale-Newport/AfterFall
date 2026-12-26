@@ -6,7 +6,7 @@
 
 `build` reads only the committed census classification (docs/items/REFERENCE_ITEMS.csv: reference ids,
 family, subfamily, concept, variant and context columns) and AFTERFALL's own templates (templates.py,
-vocab.py). It makes one AFTERFALL item per cleaned concept; concepts that differ only in looks, brand or
+vocab.py, names.py). It makes one AFTERFALL item per cleaned concept; concepts that differ only in looks, brand or
 numbering share an item. `report` combines that with two evidence files written by the checks:
 
 - docs/items/evidence/item_visuals.json: the art preview tool's model check
@@ -27,6 +27,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import names  # noqa: E402
 import templates  # noqa: E402
 from templates import Ctx, CRAFT_TOOL_ACTIONS, FAMILY_BUILDERS, IMPLEMENTED_SYSTEMS, SHARPENING_ACTIONS, TOOL_ACTIONS_IMPLEMENTED  # noqa: E402
 from vocab import EXCLUDE, EXISTING, check_clean, clean_tail, display_name, key_tail  # noqa: E402
@@ -134,8 +135,7 @@ def build(write=True):
         family = sorted(fams, key=lambda f: (FAMILY_PRIORITY.index(f) if f in FAMILY_PRIORITY else 99))[0]
         subs = collections.Counter(m["subfamily"] for m in members if m["family"] == family)
         sub = subs.most_common(1)[0][0]
-        name = display_name(key, family)
-        check_clean(key, name)
+        name = display_name(key, family)  # the words of the key as filed; names.settle has the last word
         item_id = key
         if item_id in used_ids:
             item_id = key + "_" + family.split("_")[0]
@@ -157,11 +157,15 @@ def build(write=True):
         it["family"] = family if it.get("family") in (None, "", family) else it["family"]
         resolve_art(it, shapes)
         needs = templates.salvage(ctx, it, needs)
+        names.settle(it)
+        check_clean(key, it["name"])
         tidy(it)
         packs[it["family"]].append(it)
         meta[item_id] = {"family": it["family"], "needs": sorted(set(needs)), "refs": refs, "existing": False}
         for ref in refs:
             ref_to_id[ref] = item_id
+
+    names.check(list(existing.values()) + [i for p in packs.values() for i in p])
 
     # Food that leaves an empty tin behind only does so when the tin is in the catalogue.
     all_ids = set(existing) | {i["id"] for p in packs.values() for i in p}
@@ -173,21 +177,21 @@ def build(write=True):
     if write:
         folder = os.path.join(CONTENT, "Items")
         os.makedirs(folder, exist_ok=True)
-        names = []
+        pack_names = []
         for family in sorted(packs):
             name = "catalog_" + family
-            names.append(name)
+            pack_names.append(name)
             with open(os.path.join(folder, name + ".json"), "w", encoding="utf-8") as f:
                 json.dump(sorted(packs[family], key=lambda i: i["id"]), f, indent=1, ensure_ascii=False)
                 f.write("\n")
         for fn in os.listdir(folder):
-            if fn.endswith(".json") and fn[:-5] not in names:
+            if fn.endswith(".json") and fn[:-5] not in pack_names:
                 os.remove(os.path.join(folder, fn))
                 meta_path = os.path.join(folder, fn + ".meta")
                 if os.path.exists(meta_path):
                     os.remove(meta_path)
         with open(os.path.join(CONTENT, "item_packs.json"), "w", encoding="utf-8") as f:
-            json.dump(names, f, indent=1)
+            json.dump(pack_names, f, indent=1)
             f.write("\n")
         print(f"{sum(len(p) for p in packs.values())} catalogue items in {len(packs)} packs; "
               f"{len(ref_to_id)} reference ids covered, {len(outside)} outside the catalogue")

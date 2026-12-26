@@ -212,7 +212,7 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Smoke** covers a retreat, **noise** draws a crowd somewhere else, **fire** and **blasts** thin it, and hurt the
   survivor who stands too close.
 - **Breathing smoke.** Standing in a smoke cloud bare-faced, the survivor coughs (the infected hear it) and tires, and
-  after a few seconds it hurts. A gas mask, an improvised one or a builders respirator with a filter fitted keeps it
+  after a few seconds it hurts. A gas mask, an improvised one or a builder's respirator with a filter fitted keeps it
   out until the filter clogs; a new filter is screwed in from the backpack, and a rag or tin filter is packed by hand
   with charcoal.
 - **Found, not made.** AFTERFALL has no recipes for devices.
@@ -279,7 +279,7 @@ Structures with power components form networks: union-find over cables, rebuilt 
   when left behind. One sheep is led at a time. Walking more than 16 m ahead of it or getting into a vehicle lets the
   lead slip: the leash trails from its collar until it is taken up again. Let off the lead within 30 m of a store the
   survivor built, the sheep is **kept** there; anywhere else it grazes where it stands.
-- **Kept sheep** get hungry over 16 game hours and thirsty over 10. An **animal feed bag** set down within 20 m of
+- **Kept sheep** get hungry over 16 game hours and thirsty over 10. A **bag of animal feed** set down within 20 m of
   where a sheep is kept feeds it its fill twelve times, and a **water dish** set down and filled (from a bottle of
   water or any vessel of water, [E] at the dish) gives it a drink of 400 ml; a hungry or thirsty sheep walks over, eats or drinks a while
   and goes back to grazing. The empty bag is gone; a bag packed up early keeps what is left. A sheep left a day without

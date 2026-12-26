@@ -37,7 +37,7 @@
  },
  {
   "id": "make_cloth_from_sheet",
-  "name": "Cloth Rags from Sheet",
+  "name": "Cloth Rags from Bed Sheet",
   "inputs": [
    "sheet:1"
   ],
@@ -49,7 +49,7 @@
  },
  {
   "id": "make_cloth_from_cheese_cloth",
-  "name": "Cloth Rags from Cheese Cloth",
+  "name": "Cloth Rags from Cheesecloth",
   "inputs": [
    "cheese_cloth:2"
   ],
@@ -157,7 +157,7 @@
  },
  {
   "id": "make_thread_from_flax_heckled",
-  "name": "Thread from Flax Heckled",
+  "name": "Thread from Heckled Flax",
   "inputs": [
    "flax_heckled:1"
   ],
@@ -181,7 +181,7 @@
  },
  {
   "id": "make_flax_heckled_from_flax_scutched",
-  "name": "Flax Heckled",
+  "name": "Heckled Flax",
   "inputs": [
    "flax_scutched:1"
   ],
@@ -193,7 +193,7 @@
  },
  {
   "id": "make_flax_scutched_from_flax_rippled",
-  "name": "Flax Scutched",
+  "name": "Scutched Flax",
   "inputs": [
    "flax_rippled:1"
   ],
@@ -205,7 +205,7 @@
  },
  {
   "id": "make_flax_rippled_from_flax",
-  "name": "Flax Rippled",
+  "name": "Rippled Flax",
   "inputs": [
    "flax:2"
   ],
@@ -229,7 +229,7 @@
  },
  {
   "id": "make_hemp_from_hemp_bundle",
-  "name": "Hemp",
+  "name": "Raw Hemp Fiber",
   "inputs": [
    "hemp_bundle:1"
   ],
@@ -241,7 +241,7 @@
  },
  {
   "id": "make_hemp_scutched_from_hemp",
-  "name": "Hemp Scutched",
+  "name": "Scutched Hemp",
   "inputs": [
    "hemp:1"
   ],
@@ -253,7 +253,7 @@
  },
  {
   "id": "make_twine_from_hemp_scutched",
-  "name": "Twine from Hemp Scutched",
+  "name": "Twine from Scutched Hemp",
   "inputs": [
    "hemp_scutched:1"
   ],
@@ -322,7 +322,7 @@
  },
  {
   "id": "make_ripped_sheets_sterilized_bundle_from_ripped_sheets_bundle",
-  "name": "Bundle of Ripped Sheets Sterilizeds",
+  "name": "Bundle of Sterile Ripped Sheets",
   "inputs": [
    "ripped_sheets_bundle:1",
    "water_bottle:1"
@@ -389,7 +389,7 @@
  },
  {
   "id": "make_thread_aramid_from_fiberglass_tape",
-  "name": "Thread Aramid",
+  "name": "Aramid Thread",
   "inputs": [
    "fiberglass_tape:1"
   ],
