@@ -1347,7 +1347,7 @@ namespace Afterfall.Presentation
             string radio = Afterfall.Domain.Vehicles.CarRadio.Has(v.Def) ? " · [T] radio" : "";
             // A sentence that says why it will not start takes the room of what only a running car can do.
             string wheel = state.EngineOn || problem.Length == 0 ? " · [W/S] drive · [A/D] steer" : "";
-            CurrentPrompt = $"{engine}{wheel} · [Space] handbrake · [H] horn · [L] lights ({lights}){radio} · [E] get out · [R] trunk";
+            CurrentPrompt = $"{engine}{wheel} · [Space] handbrake · [H] horn · [L] lights ({lights}){radio} · [E] get out · [R] {Afterfall.Domain.Vehicles.VehicleWords.Cargo(v.Def)}";
         }
 
         /// <summary>Finds clear, level ground for a vehicle about <paramref name="distance"/> ahead of the survivor (creative spawning).</summary>

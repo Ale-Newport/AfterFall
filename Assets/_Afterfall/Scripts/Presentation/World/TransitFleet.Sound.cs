@@ -74,7 +74,9 @@ namespace Afterfall.Presentation
                 // Town traffic is in second or third gear: a little over idle at a crawl, a hum at speed.
                 float share = Mathf.Clamp01(_nearCar[i].Speed / CityTop);
                 _hum[at].Wanted = 0.34f + 0.42f * share;
-                _hum[at].Pitch = Mathf.MoveTowards(_hum[at].Pitch, 0.92f + 1.25f * share, Time.deltaTime * 1.2f);
+                // A big engine turns more slowly.
+                float big = EngineSoundRules.KindOf(_game.Session.Content.Vehicle(_nearCar[i].Vehicle.DefId)) == "six" ? 0.86f : 1f;
+                _hum[at].Pitch = Mathf.MoveTowards(_hum[at].Pitch, (0.92f + 1.25f * share) * big, Time.deltaTime * 1.2f);
             }
         }
 

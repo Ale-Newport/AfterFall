@@ -81,7 +81,7 @@ A blow, a shove or loading a firearm lets go of a body and stops the fuel first.
 | Function | Shortcut | Controller | How to use | Creative / dev |
 |---|---|---|---|---|
 | Use the part under the crosshair | E | X | Door: open (with the key if locked); open driver door or seat: get in; open passenger door: glovebox; trunk, bed, rack: open and look inside; hood: open, engine bay; filler: pour a jerrycan in | No |
-| Second action on a part | F | D-pad down | Close a door or the trunk, raise the tailgate, siphon the tank into a jerrycan | No |
+| Second action on a part | F | D-pad down | Close a door, the trunk or a van's rear doors, raise the tailgate, siphon the tank into a jerrycan | No |
 | Stop a fuel transfer | E | X | While pumping, pouring or siphoning; a blow, a shove or loading a firearm stops it too | No |
 | Vehicle window | R | RB | Condition, key, lock, claim, glovebox (from the seat), repairs | No |
 | Throttle / brake, reverse | W / S | RT / LT | | No |

@@ -210,20 +210,8 @@ namespace Afterfall.Presentation
                 _blue = MaterialLibrary.EmissiveInstance(new Color(.05f, .15f, 1f), new Color(.3f, 1.1f, 7f));
             }
             var def = _gc.Session.Content.Vehicle(car.Vehicle.DefId);
-            var view = new VehicleView.Commuter(transform, car, def, _brakes, new Color(.86f, .87f, .88f));
-            float roof = Roof(view.Root);
-            // A blue band along each side, and the bar on the roof.
-            Material blue = MaterialLibrary.Lit(new Color(.04f, .12f, .42f), .5f);
-            for (int side = -1; side <= 1; side += 2)
-                Shapes.Mesh(view.Root, "Band", MeshFactory.Box(new Vector3(.02f, .15f, def.SizeZ * .56f), .004f), blue, new Vector3(side * (def.SizeX * .5f - .012f), .7f, -.05f), null, false);
-            if (_gc.Session.Content.Items.TryGet("lightbar", out ItemDefinition bar) && ItemModelMeshes.For(bar) is ItemModelMeshes.Built built)
-            {
-                var mount = new GameObject("Lightbar") { layer = Layers.Vehicle };
-                mount.transform.SetParent(view.Root, false);
-                mount.transform.localPosition = new Vector3(0f, roof - .01f, -.1f);
-                mount.AddComponent<MeshFilter>().sharedMesh = built.Mesh;
-                mount.AddComponent<MeshRenderer>().sharedMaterials = built.Materials;
-            }
+            var view = new VehicleView.Commuter(transform, car, def, _brakes);
+            float roof = FactoryParts.Mount(view.Root, def, _gc.Session.Content);
             var lamp = new GameObject("Flash").AddComponent<Light>();
             lamp.transform.SetParent(view.Root, false);
             lamp.transform.localPosition = new Vector3(0f, roof + .5f, -.1f);
@@ -238,12 +226,6 @@ namespace Afterfall.Presentation
                 Red = Shapes.Mesh(view.Root, "Red", glass, _red, new Vector3(-.3f, roof + .07f, -.1f), null, false),
                 Blue = Shapes.Mesh(view.Root, "Blue", glass, _blue, new Vector3(.3f, roof + .07f, -.1f), null, false)
             };
-        }
-
-        private static float Roof(Transform car)
-        {
-            Transform body = car.Find("Through traffic");
-            return body != null && body.TryGetComponent(out MeshFilter f) && f.sharedMesh != null ? f.sharedMesh.bounds.max.y : 1.4f;
         }
 
         // ------------------------------------------------------------------ the transformer

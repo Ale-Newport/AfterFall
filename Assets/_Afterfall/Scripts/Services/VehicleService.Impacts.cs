@@ -36,7 +36,7 @@ namespace Afterfall.Services
             VehicleState v = Get(vehicleId);
             if (v == null || speed < ImpactRules.KnockFrom || !World.Colonists.TryGetValue(colonistId, out ColonistState c) || c.Activity == ColonistActivity.Down)
                 return OpResult.Fail("none", "");
-            _s.Colony.DamageColonist(colonistId, ImpactRules.Harm(speed), "a car");
+            _s.Colony.DamageColonist(colonistId, ImpactRules.Harm(speed), VehicleWords.A(Def(v), false));
             WearFromBody(v, speed);
             // Whoever died of it has been told already.
             bool killed = c.Activity == ColonistActivity.Down;
