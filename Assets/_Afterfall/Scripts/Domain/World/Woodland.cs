@@ -326,7 +326,7 @@ namespace Afterfall.Domain.World
                 if (hedge >= 0.5f && cover < 0.3f)
                 {
                     // Trees kept low by the hedging, and here and there one that was left to grow.
-                    if (roll < 0.68f) Stand(x, z, kindRoll < 0.78f ? Growth.Oak : Growth.Birch, yaw, roll < 0.1f ? 0.72f + 0.4f * size : 0.36f + 0.24f * size, k, 28f);
+                    if (roll < 0.5f) Stand(x, z, kindRoll < 0.78f ? Growth.Oak : Growth.Birch, yaw, roll < 0.09f ? 0.7f + 0.45f * size : 0.34f + 0.36f * size * size, k, 28f);
                     continue;
                 }
                 float chance = 0.74f * WoodlandField.Smooth(0.02f, 0.75f, cover);
@@ -349,7 +349,7 @@ namespace Afterfall.Domain.World
                 if (ground.At(x, z) == 2) continue;
                 if (hedge >= 0.2f && cover < 0.3f)
                 {
-                    if (roll < 0.95f * hedge) Stand(x, z, kindRoll < 0.62f ? Growth.Hazel : kindRoll < 0.9f ? Growth.Bramble : Growth.YoungBirch, yaw, 0.85f + 0.5f * size, BushSlots + k, 30f);
+                    if (roll < 0.97f * hedge) Stand(x, z, kindRoll < 0.68f ? Growth.Hazel : kindRoll < 0.96f ? Growth.Bramble : Growth.YoungBirch, yaw, kindRoll < 0.68f ? 0.85f + 0.55f * size : 1.1f + 0.6f * size, BushSlots + k, 30f);
                     continue;
                 }
                 if (field.Trail(x, z) < 1.5f) continue;

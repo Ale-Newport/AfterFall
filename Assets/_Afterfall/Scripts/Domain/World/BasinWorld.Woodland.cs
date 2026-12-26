@@ -40,10 +40,10 @@ namespace Afterfall.Domain.World
         internal float Hedge(float x, float z)
         {
             float edge = FieldPattern.Edge(x, z, out int column, out int row, out float wx, out float wz);
-            if (edge > 2.6f) return 0f;
+            if (edge > 3.4f) return 0f;
             float along = Noise.Value(_seed + 861 + column * 7 + row * 13, wx * 0.045f, wz * 0.045f);
             if (along > 0.42f || Biome(x, z).Farm < 0.4f) return 0f;
-            return S(2.6f, 1.6f, edge);
+            return S(3.4f, 2.2f, edge);
         }
 
         /// <summary>

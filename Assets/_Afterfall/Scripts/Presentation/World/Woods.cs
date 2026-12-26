@@ -24,6 +24,8 @@ namespace Afterfall.Presentation
         public const float Radius = 1250f, Drop = 1450f;
         private const int Cells = 8, Parts = 4, Levels = WoodsKit.Levels, MostInBatch = 480; // cells of 64 m, parts of 128 m
         private const float CellSize = WorldLayout.ChunkSize / Cells, PartSize = WorldLayout.ChunkSize / Parts;
+        /// <summary>Where the crown begins in the picture of an oak, out of 255.</summary>
+        private const byte CrownFrom = 100;
 
         /// <summary>One tree: its place in the world, turn times size, height, and what it looks like.</summary>
         private struct Stand
@@ -32,6 +34,8 @@ namespace Afterfall.Presentation
             public short Model;
             public byte Turn;
             public bool Gone;
+            /// <summary>For a bush of a hedge or a forest's edge: whose picture its card shows, plus one. 0: it has no card.</summary>
+            public byte Picture;
             /// <summary>Its slot among the plants between the resource nodes; -1: it is a node.</summary>
             public int Plant;
         }
@@ -85,7 +89,7 @@ namespace Afterfall.Presentation
         private float _scan, _gust = 0.3f, _shrubsGone, _shadowReach;
         private int _quality = -1;
 
-        private static readonly int GustId = Shader.PropertyToID("_AfterfallGust"), EyeId = Shader.PropertyToID("_AfterfallWoodsEye"), FarId = Shader.PropertyToID("_AfterfallWoodsFar"), FadeId = Shader.PropertyToID("_WoodFade");
+        private static readonly int GustId = Shader.PropertyToID("_AfterfallGust"), EyeId = Shader.PropertyToID("_AfterfallWoodsEye"), FarId = Shader.PropertyToID("_AfterfallWoodsFar"), LowId = Shader.PropertyToID("_AfterfallWoodsLow"), FadeId = Shader.PropertyToID("_WoodFade");
 
         /// <summary>Trees and bushes drawn in the last frame by level of detail, those drawn only for their shadow, and the draws they took (diagnostics, the tour).</summary>
         public readonly int[] Drawn = new int[Levels];
@@ -138,6 +142,7 @@ namespace Afterfall.Presentation
             for (int i = 0; i < Levels; i++) _fades[i].SetVector(FadeId, _bands[i]);
             _shrub.SetVector(FadeId, new Vector4(_bands[1].x, _bands[1].y, _shrubsGone * 0.8f, _shrubsGone));
             Shader.SetGlobalVector(FarId, new Vector4(_bands[2].z, _bands[2].w, Radius * 0.92f, Radius));
+            Shader.SetGlobalVector(LowId, new Vector4(_shrubsGone * 0.8f, _shrubsGone, Radius * 0.5f, Radius * 0.6f));
         }
 
         private readonly MaterialPropertyBlock _shrub = new MaterialPropertyBlock();
@@ -485,7 +490,16 @@ namespace Afterfall.Presentation
             }
             Woodland.Tile between = _layout.Woods.Plants(_layout, _gc.Session.World.Seed, chunk, tx, tz);
             if (between != null)
-                foreach (Plant p in between.Plants) found.Add(Make(p.Position, p.Yaw, p.Scale, ModelOf(p), p.Slot));
+            {
+                WoodlandField field = _layout.Woods.Field(_layout, _gc.Session.World.Seed, tx, tz);
+                foreach (Plant p in between.Plants)
+                {
+                    Stand s = Make(p.Position, p.Yaw, p.Scale, ModelOf(p), p.Slot);
+                    // Inside a forest nobody sees its bushes from afar; a hedge is little else.
+                    if (p.Kind >= Growth.YoungSpruce && p.Kind <= Growth.Bramble && s.Height > 0.9f && field.Cover(p.X, p.Z) < 0.55f) s.Picture = (byte)(1 + PictureOf(p));
+                    found.Add(s);
+                }
+            }
             var g = new Grove { Stands = new Stand[found.Count], Cards = new CardMesh[Parts * Parts] };
             // Sorted into cells by counting.
             var cells = new int[found.Count];
@@ -537,6 +551,9 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>The tree whose picture stands for a bush: a young one is like the grown one, the others are like an oak's crown.</summary>
+        private static int PictureOf(in Plant p) => ModelAt(p.Kind == Growth.YoungSpruce ? TreeKind.Spruce : p.Kind == Growth.YoungBirch ? TreeKind.Birch : TreeKind.Oak, p.Position);
+
         internal static int ModelAt(ShrubKind kind, Vec3 p) =>
             WoodsKit.ModelOf(kind, Mathf.FloorToInt(Noise.Hash01(8313, Mathf.RoundToInt(p.X * 16f), Mathf.RoundToInt(p.Z * 16f)) * TreeForge.ShrubVariants));
 
@@ -558,7 +575,7 @@ namespace Afterfall.Presentation
             {
                 int c = (pz + (k >> 1)) * Cells + px + (k & 1);
                 for (int i = g.First[c]; i < g.First[c + 1]; i++)
-                    if (!g.Stands[i].Gone && g.Stands[i].Model < WoodsKit.Trees) count++;
+                    if (!g.Stands[i].Gone && (g.Stands[i].Model < WoodsKit.Trees || g.Stands[i].Picture > 0)) count++;
             }
             if (count == 0) return null;
             count = Mathf.Min(count, 16000);
@@ -571,10 +588,12 @@ namespace Afterfall.Presentation
                 for (int i = g.First[c]; i < g.First[c + 1] && n < count; i++)
                 {
                     ref Stand s = ref g.Stands[i];
-                    if (s.Gone || s.Model >= WoodsKit.Trees) continue;
-                    float size = Mathf.Sqrt(s.Cos * s.Cos + s.Sin * s.Sin), half = WoodsKit.CardHalf[s.Model] * size, tall = WoodsKit.CardHeight[s.Model] * s.Tall;
+                    bool bush = s.Model >= WoodsKit.Trees;
+                    if (s.Gone || bush && s.Picture == 0) continue;
+                    float size = Mathf.Sqrt(s.Cos * s.Cos + s.Sin * s.Sin), half = bush ? s.Reach : WoodsKit.CardHalf[s.Model] * size, tall = bush ? s.Height : WoodsKit.CardHeight[s.Model] * s.Tall;
                     var foot = new Vector3(s.X - tx * WorldLayout.ChunkSize, s.Y, s.Z - tz * WorldLayout.ChunkSize);
-                    var kind = new Color32((byte)s.Model, s.Turn, 0, 255);
+                    bool crown = bush && s.Picture > WoodsKit.ModelOf(TreeKind.Oak, 0) && s.Picture <= WoodsKit.ModelOf(TreeKind.Oak, 0) + TreeForge.Variants(TreeKind.Oak);
+                    var kind = new Color32(bush ? (byte)(s.Picture - 1) : (byte)s.Model, s.Turn, crown ? CrownFrom : (byte)0, bush ? (byte)0 : (byte)255);
                     for (int j = 0; j < 4; j++)
                     {
                         m.Feet[n * 4 + j] = foot;

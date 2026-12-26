@@ -21,7 +21,7 @@ A save from before there was any woodland gets clearings round everything its su
 
 ## Drawing
 
-`TreeForge` grows sixteen trees and eleven kinds of undergrowth in code, `BarkSheet` and `LeafAtlas.Forest` draw their bark, leaves and needles. `Woods` keeps each tile's plants in still arrays and draws those in view as instances of shared meshes in three levels of detail. One level fades into the next. From there to 1,250 m stand cards with pictures of the same trees (`StandInSheet`), merged for every 128 m. How far each level reaches depends on the quality setting. The weather's wind moves boughs and tips more than trunks.
+`TreeForge` grows sixteen trees and eleven kinds of undergrowth in code, `BarkSheet` and `LeafAtlas.Forest` draw their bark, leaves and needles. `Woods` keeps each tile's plants in still arrays and draws those in view as instances of shared meshes in three levels of detail. One level fades into the next. From there to 1,250 m stand cards with pictures of the same trees (`StandInSheet`), merged for every 128 m. The bushes of hedges and forest edges have cards as well, to 750 m, with a crown or a young tree out of the same pictures. How far each level reaches depends on the quality setting. The weather's wind moves boughs and tips more than trunks.
 
 A felled tree tips over away from whoever cut it, lies for a moment and fades. Its stump is the foot of the same trunk.
 

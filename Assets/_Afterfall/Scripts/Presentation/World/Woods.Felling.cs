@@ -96,7 +96,7 @@ namespace Afterfall.Presentation
         private void Spoil(Tile tile, in Stand s)
         {
             _bodiesDone = false;
-            if (s.Model >= WoodsKit.Trees) return;
+            if (s.Model >= WoodsKit.Trees && s.Picture == 0) return;
             int px = Mathf.Clamp((int)((s.X - tile.X * WorldLayout.ChunkSize) / PartSize), 0, Parts - 1), pz = Mathf.Clamp((int)((s.Z - tile.Z * WorldLayout.ChunkSize) / PartSize), 0, Parts - 1);
             tile.Stale[pz * Parts + px] = true;
         }
