@@ -560,10 +560,11 @@ namespace Afterfall.Presentation
             if (i.MinimapZoomOut.WasPressedThisFrame()) Ui.ZoomMinimap(1);
 
             if (!menuWindow) HandleAreaKeys();
-            if (!GameplayInputActive) return;
+            // At the wheel the hands are taken, and the horn or the radio may have been given one of these keys.
+            if (!GameplayInputActive || Player.Vehicle != null) return;
             for (int h = 0; h < i.Hotbar.Length; h++)
                 if (i.Hotbar[h].WasPressedThisFrame()) Session.SelectHotbar(h);
-            if (i.HotbarStep != 0 && Player.Vehicle == null) Session.SelectHotbar((Session.Player.SelectedHotbar + i.HotbarStep + i.Hotbar.Length) % i.Hotbar.Length);
+            if (i.HotbarStep != 0) Session.SelectHotbar((Session.Player.SelectedHotbar + i.HotbarStep + i.Hotbar.Length) % i.Hotbar.Length);
             if (i.Drop.WasPressedThisFrame())
             {
                 OpResult r = Session.DropFromSlot(Session.Player.SelectedHotbar, 1);
