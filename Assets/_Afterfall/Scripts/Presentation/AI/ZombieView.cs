@@ -251,7 +251,7 @@ namespace Afterfall.Presentation
             if (v == null || !v.OnNavMesh)
             {
                 // Its body is on its way or about to find its feet: until then it stays where it is rather than walk through walls.
-                bool waits = _gc.NavReady && (v != null ? v.FindingItsFeet : Vec3.Distance(zombie.Position, _gc.Session.Player.Position) <= WorldSync.ZombieViewRadius);
+                bool waits = !_gc.NavReady || (v != null ? v.FindingItsFeet : Vec3.Distance(zombie.Position, _gc.Session.Player.Position) <= WorldSync.ZombieViewRadius);
                 if (waits) decision.Move = false;
                 _fallback.Apply(zombie, archetype, decision, dt);
                 if (_gc.Session.World.Layout != null)

@@ -57,8 +57,9 @@ namespace Afterfall.Domain.AI
         /// <summary>
         /// The noise that stands out most to a listener, if it hears any: what counts is how far inside a noise's reach it is,
         /// so a gunshot down the street drowns out footsteps next door. A wall between them takes away part of the reach.
+        /// Noises of the source <paramref name="except"/> are left out.
         /// </summary>
-        public bool TryHear(Vec3 listener, float hearingMultiplier, out NoiseEvent heard)
+        public bool TryHear(Vec3 listener, float hearingMultiplier, out NoiseEvent heard, string except = null)
         {
             heard = default;
             float best = -1f;
@@ -66,6 +67,7 @@ namespace Afterfall.Domain.AI
             for (int i = 0; i < _events.Count; i++)
             {
                 NoiseEvent e = _events[i];
+                if (except != null && e.Source == except) continue;
                 float d = Vec3.DistanceXZ(listener, e.Position), reach = e.Radius * hearingMultiplier;
                 if (d > reach || reach <= 0f) continue;
                 if (Shell != null && d > 0.5f)

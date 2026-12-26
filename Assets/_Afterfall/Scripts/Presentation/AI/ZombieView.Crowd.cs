@@ -115,7 +115,12 @@ namespace Afterfall.Presentation
         /// </summary>
         private void StayOnNavMesh()
         {
-            if (Agent == null || !_gc.NavReady) return;
+            if (Agent == null) return;
+            if (!_gc.NavReady)
+            {
+                _feetUntil = Time.time + FeetSeconds;
+                return;
+            }
             if (Agent.enabled)
             {
                 if (Agent.isOnNavMesh) return;

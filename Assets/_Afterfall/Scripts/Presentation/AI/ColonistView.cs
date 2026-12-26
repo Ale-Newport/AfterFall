@@ -189,7 +189,7 @@ namespace Afterfall.Presentation
             else
             {
                 Vector3 target = c.Position.ToUnity();
-                target.y = _gc.GroundHeight(target);
+                target.y = _gc.Session.World.Layout.FootingAt(c.Position);
                 transform.position = Vector3.MoveTowards(transform.position, target, 8f * dt);
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, c.Yaw, 0), dt * 6f);
             }

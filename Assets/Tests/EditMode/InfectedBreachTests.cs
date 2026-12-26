@@ -111,9 +111,34 @@ namespace Afterfall.Tests
             /// <summary>Where no body can go: into walls, or anywhere when others stand all round it.</summary>
             public System.Func<Vec3, bool> Blocked { set => _straight.IsBlocked = value; }
 
-            public bool HasLineOfSight(ZombieState zombie, Vec3 target) => true;
-            public WayToGoal WayTo(ZombieState zombie, Vec3 place) => Reached(place) ? WayToGoal.Whole : WayToGoal.Short;
-            public void Apply(ZombieState z, ZombieArchetype a, ZombieDecision d, float dt) => _straight.Apply(z, a, d, dt);
+            /// <summary>The bends of the only way there is, for a body that cannot go straight at its goal.</summary>
+            public Vec3[] Bends = new Vec3[0];
+
+            /// <summary>What it has clear before its eyes, and how often it was asked for a way.</summary>
+            public System.Func<Vec3, bool> Seen = place => true;
+            public int Asked;
+            private int _bend;
+
+            public bool HasLineOfSight(ZombieState zombie, Vec3 target) => Seen(target);
+
+            public WayToGoal WayTo(ZombieState zombie, Vec3 place)
+            {
+                Asked++;
+                return Reached(place) ? WayToGoal.Whole : WayToGoal.Short;
+            }
+
+            public void Apply(ZombieState z, ZombieArchetype a, ZombieDecision d, float dt)
+            {
+                if (!d.Move || _bend >= Bends.Length)
+                {
+                    _straight.Apply(z, a, d, dt);
+                    return;
+                }
+                Vec3 leg = Bends[_bend] - z.Position;
+                float step = d.Speed * dt;
+                if (leg.Magnitude <= step) z.Position = Bends[_bend++];
+                else z.Position += leg.Normalized * step;
+            }
 
             public ZombieNavStatus GetNavStatus(ZombieState zombie)
             {
@@ -296,11 +321,118 @@ namespace Afterfall.Tests
             z.Position = p + new Vec3(1.5f, 0f, 62.6f);
             for (int i = 0; i < 20; i++) s.Zombies.Tick(0.1);
             Assert.AreEqual(1e6f, above.Health);
+            for (int i = 0; i < 20 && z.BreachTarget.IsValid; i++) Turn(s, z);
+            Assert.IsFalse(z.BreachTarget.IsValid, "nor does it stand there for good");
+            z.BreachTarget = above.Id;
             z.Position = p + new Vec3(1.5f, 0f, 62.4f) + up;
             z.AttackCooldown = 0f;
             for (int i = 0; i < 20; i++) s.Zombies.Tick(0.1);
             Assert.Less(above.Health, 1e6f, "once up the stairs it batters it");
             Assert.AreEqual(TestSupport.Content.Building(below.DefId).MaxHealth, below.Health);
+        }
+
+        [TestCase("wanderer", ZombieMode.Investigate)]
+        [TestCase("wanderer", ZombieMode.Chase)]
+        [TestCase("runner", ZombieMode.Investigate)]
+        public void TheWayUp_LeadsAwayFromTheDoorFirst_AndIsWalkedToTheEnd(string archetype, ZombieMode mode)
+        {
+            GameSession s = Quiet(5166);
+            Vec3 p = s.Player.Position, up = new Vec3(0f, 3.2f, 0f);
+            Structure above = TestSupport.Build(s.World, "door_interior", p + new Vec3(1.5f, 0f, 63f) + up);
+            above.Health = 1e6f;
+            s.Zombies.Adapter = new Ways
+            {
+                Reached = at => at.Z < p.Z + 63f,
+                // Out of the room, along the hall to the stairs, up them, and back along the landing.
+                Bends = new[] { p + new Vec3(-8f, 0f, 59f), p + new Vec3(-8f, 0f, 65f) + up, p + new Vec3(-5f, 0f, 66f) + up, p + new Vec3(1.5f, 0f, 62.3f) + up }
+            };
+            ZombieState z = s.Zombies.Spawn(p + new Vec3(0f, 0f, 59.3f), archetype, new DeterministicRandom(5));
+            Assert.AreEqual(archetype, z.Archetype);
+            z.Mode = mode;
+            z.MoveTarget = z.LastKnownTarget = p + new Vec3(0f, 0f, 65f) + up;
+            z.StallTime = ZombieSystem.StallSeconds + 0.1f;
+            Turn(s, z);
+            Assert.AreEqual(above.Id, z.BreachTarget);
+            for (int i = 0; i < 900 && z.BreachTarget.IsValid && above.Health >= 1e6f; i++) s.Zombies.Tick(0.1);
+            Assert.Less(above.Health, 1e6f, "it gave up on the way");
+        }
+
+        [Test]
+        public void AnOuterRowOfWire_HoldsThemUpBeforeTheWallBehindItDoes()
+        {
+            GameSession s = Quiet(5167);
+            s.Zombies.Adapter = new Ways { Reached = place => false };
+            Vec3 p = s.Player.Position, noise = p + new Vec3(0f, 0f, 71f);
+            Structure wire = TestSupport.Build(s.World, "barbed_wire_fence", p + new Vec3(1f, 0f, 60.5f));
+            Structure wall = TestSupport.Build(s.World, "wall", p + new Vec3(1f, 0f, 62f));
+            wire.Health = wall.Health = 1e6f;
+            ZombieState first = Stalled(s, p + new Vec3(0f, 0f, 59.3f), noise, 5);
+            Turn(s, first);
+            Assert.AreEqual(wire.Id, first.BreachTarget);
+            for (int i = 1; i < ZombieSystem.MostBatterers; i++) Stalled(s, p + new Vec3(i * 0.5f, 0f, 59.4f), noise, 10ul + (ulong)i).BreachTarget = wire.Id;
+            ZombieState fifth = Stalled(s, p + new Vec3(0.2f, 0f, 58.6f), noise, 20);
+            Turn(s, fifth);
+            Assert.IsFalse(fifth.BreachTarget.IsValid, "over the heads of those at the wire it does not reach the wall");
+        }
+
+        [Test]
+        public void ADoorRoundTheCorner_IsNotStruckThroughTheWall()
+        {
+            GameSession s = Quiet(5168);
+            Vec3 p = s.Player.Position;
+            Structure door = TestSupport.Build(s.World, "door_interior", p + new Vec3(0f, 0f, 61f));
+            door.Health = 1e6f;
+            // It comes along the back of a wall, a step from the door, and round its end.
+            Vec3 corner = p + new Vec3(4f, 0f, 60f);
+            bool round = false;
+            s.Zombies.Adapter = new Ways { Reached = at => at.Z < p.Z + 61f, Seen = at => round, Bends = new[] { p + new Vec3(0f, 0f, 59.8f), corner, p + new Vec3(0f, 0f, 60.3f) } };
+            ZombieState z = Stalled(s, p + new Vec3(-2f, 0f, 59.8f), p + new Vec3(0f, 0f, 65f), 5);
+            z.BreachTarget = door.Id;
+            z.StallTime = 0f;
+            z.Mode = ZombieMode.Chase;
+            z.LastKnownTarget = z.MoveTarget;
+            for (int i = 0; i < 100 && door.Health >= 1e6f; i++)
+            {
+                s.Zombies.Tick(0.1);
+                round |= Vec3.DistanceXZ(z.Position, corner) < 0.5f;
+            }
+            Assert.IsTrue(round, "it struck from behind the wall");
+            Assert.Less(door.Health, 1e6f);
+        }
+
+        [Test]
+        public void ManyHeldUpAtOnce_TakeTurnsToLookForAWayIn()
+        {
+            GameSession s = Quiet(5169);
+            var ways = new Ways { Reached = place => false, Blocked = place => true, Seen = place => false };
+            s.Zombies.Adapter = ways;
+            Vec3 p = s.Player.Position, noise = p + new Vec3(0f, 0f, 70f);
+            for (int i = 0; i < 4; i++) TestSupport.Build(s.World, "door_interior", p + new Vec3(-3f + i * 2f, 0f, 62f));
+            var crowd = Enumerable.Range(0, 60).Select(i => Stalled(s, p + new Vec3(-3f + i % 10 * 0.6f, 0f, 57f + i / 10 * 0.5f), noise, 30ul + (ulong)i)).ToList();
+            var waiting = new System.Collections.Generic.HashSet<EntityId>(crowd.Select(z => z.Id));
+            int most = 0;
+            for (int i = 0; i < 150 && waiting.Count > 0; i++)
+            {
+                int before = ways.Asked;
+                foreach (ZombieState z in crowd) z.ModeTime = 0f;
+                s.Zombies.Tick(0.1);
+                most = System.Math.Max(most, ways.Asked - before);
+                foreach (ZombieState z in crowd) if (z.StallTime < 1f) waiting.Remove(z.Id);
+            }
+            Assert.LessOrEqual(most, 24, "searches in one tick");
+            Assert.IsEmpty(waiting, "somebody never had a turn");
+        }
+
+        [Test]
+        public void BlowsAtADoor_DoNotDrownAShot_ForThoseWhoAreOnTheirWay()
+        {
+            var board = new NoiseBoard();
+            board.Emit(new Vec3(3f, 0f, 0f), 14f, 1.0, "breach");
+            board.Emit(new Vec3(0f, 0f, 20f), 45f, 1.0, "gunshot");
+            Assert.IsTrue(board.TryHear(Vec3.Zero, 1f, out NoiseEvent heard));
+            Assert.AreEqual("breach", heard.Source);
+            Assert.IsTrue(board.TryHear(Vec3.Zero, 1f, out heard, "breach"));
+            Assert.AreEqual("gunshot", heard.Source);
         }
 
         [Test]

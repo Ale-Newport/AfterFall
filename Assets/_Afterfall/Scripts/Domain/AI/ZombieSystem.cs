@@ -173,6 +173,7 @@ namespace Afterfall.Domain.AI
             SortIds();
             CountBatterers();
             GiveTurns();
+            GiveSearches();
             IReadOnlyList<Colony.ColonistState> strangers = _ids.Count > 0 ? Strangers?.Invoke() : null;
             foreach (EntityId id in _ids)
             {
@@ -219,8 +220,7 @@ namespace Afterfall.Domain.AI
                 }
                 // Once it is after someone, noises no longer matter to it.
                 // On its way to a noise it is not turned round by blows at a barrier, its own among them.
-                if (!Hunts(z) && Noise.TryHear(z.Position, a.HearingMultiplier * hearingFactor, out NoiseEvent heard) &&
-                    !(z.Mode == ZombieMode.Investigate && heard.Source == BreachSource))
+                if (!Hunts(z) && Noise.TryHear(z.Position, a.HearingMultiplier * hearingFactor, out NoiseEvent heard, z.Mode == ZombieMode.Investigate ? BreachSource : null))
                 {
                     p.HeardNoise = true;
                     p.NoisePosition = heard.Position;
@@ -279,7 +279,7 @@ namespace Afterfall.Domain.AI
             }
             if (!z.BreachTarget.IsValid)
             {
-                if (z.StallTime < StallSeconds || way == WayToGoal.Pending) return false;
+                if (z.StallTime < StallSeconds || way == WayToGoal.Pending || !MaySearch(z)) return false;
                 // Nothing to break here, or no room at it: it looks again after another while.
                 z.StallTime = 0f;
                 if (way == WayToGoal.Whole) return false;
@@ -329,7 +329,7 @@ namespace Afterfall.Domain.AI
             return true;
         }
 
-        private void TrackProgress(ZombieState z, ZombieDecision d, WayToGoal way, float dt)
+        private static void TrackProgress(ZombieState z, ZombieDecision d, WayToGoal way, float dt, float climb = 0f)
         {
             bool pursuing = d.Move && (z.Mode == ZombieMode.Chase || z.Mode == ZombieMode.Investigate);
             if (!pursuing)
@@ -338,7 +338,7 @@ namespace Afterfall.Domain.AI
                 z.LastGoalDistance = -1f;
                 return;
             }
-            float dist = Vec3.DistanceXZ(z.Position, d.Destination);
+            float dist = Vec3.DistanceXZ(z.Position, d.Destination) + climb;
             if (z.LastGoalDistance < 0f || dist < z.LastGoalDistance - 0.1f)
             {
                 z.LastGoalDistance = dist;
