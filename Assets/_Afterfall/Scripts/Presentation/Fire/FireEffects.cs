@@ -58,7 +58,8 @@ namespace Afterfall.Presentation
             var weather = _gc.Session.WeatherNow;
             Wind.Blow(weather.Cloud, weather.Rain, weather.Storm, Time.time);
             FireMaterials.Publish(SkyRig.Exposure, SkyRig.Saturation);
-            Lights.Update(Eye, dt);
+            bool above = _gc.CameraRig.TacticalActive;
+            Lights.Update(Eye, above ? _gc.CameraRig.Tactical.LooksAt : Eye, above, dt);
             Scorches.Update(Eye, dt);
             TickPatches();
             TickSmoulder();

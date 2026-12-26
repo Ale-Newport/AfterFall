@@ -17,6 +17,9 @@ namespace Afterfall.Presentation
         private float _distance = 55f;
         private const float Pitch = 58f;
 
+        /// <summary>The place on the ground in the middle of the view (Unity metres).</summary>
+        internal Vector3 LooksAt => _focus;
+
         public void Initialize(GameController gc)
         {
             _gc = gc;
