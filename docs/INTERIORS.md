@@ -39,11 +39,13 @@ Behind a glazed shopfront the real windows are as wide as the glass seen from th
 
 ## The same house from afar and from near
 A city building is drawn as a stand-in until somebody comes near (`CityMesher`), and what has no rooms yet as a shell (`PlanBuilder.BuildShellPart`). All three show the same things in the same places:
-- **Windows.** An inner wall, a door or the lift takes the window out of some bays. `BuildingPlans.WindowsOf` says which bays of which wall have one (`WallWindows`), from the plan; `Facades.Walls` draws the other bays blank, and arches, hoods, sills, window boxes and balconies (`HillsideArchitecture`) hang only over a window. Beyond the chunks the skyline still has a window in every bay.
+- **Windows.** An inner wall, a door or the lift takes the window out of some bays. `BuildingPlans.WindowsOf` says which bays of which wall have one (`WallWindows`), from the plan; `Facades.Walls` draws the other bays blank, and arches, hoods, sills, window boxes and balconies (`HillsideArchitecture`) hang only over a window. A warehouse has sheeting instead of a facade; `CityMesher` lays its windows over that. Beyond the chunks the skyline still has a window in every bay.
 - **Street doors.** `Doorstep` has the canopy, the step, the painted surround, the garden path and the shut leaf in the colour of the real door; a path ends at the pavement (`PropPlacement.Garden`, worked out with the plot). Only the address itself is a pale stroke from afar.
 - **Roof and floor lines.** Gables come from `Frontage.Gable`, and window guards are drawn by the facade's shader where the real ones stand.
 
 A piece that is only on the outside must end within the wall, which is 0.3 m thick: one just as deep shows through the plaster of the room behind it.
+
+The front and back walls reach the sides of a building and the side walls stand between them. So the masonry and the facade of a side go on to the corner, over the ends of the front and back, and the plaster of the rooms stops behind them (`PlanBuilder.Corners.cs`).
 
 ## Windows that change
 - **State.** `WorldState.Windows` holds only windows somebody has changed, by key: the plan, the floor, the side and the place along it in decimetres (`PlanWindows`), so a key stays the same whatever order a plan lists its walls in. A `WindowState` has broken, cleared, open, drawn, the latch, what is left of the glass (50) and of the planks (100 each, as on a door). A window that has none is as its plan drew it, and three in ten are latched, fixed by the key.
