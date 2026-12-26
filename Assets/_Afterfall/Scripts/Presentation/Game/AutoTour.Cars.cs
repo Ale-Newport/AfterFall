@@ -246,6 +246,16 @@ namespace Afterfall.Presentation
                     Check(v.Dents.Count == 0 && car.BentPanels == 0, $"Hammered out: {v.Dents.Count} marks, {car.BentPanels} bent parts");
                     yield return CarsPicture(gc, $"cars_{name}_4_repaired", car, new Vector3(3.2f, 1.5f, 2.4f));
                 }
+                if (name == "tired")
+                {
+                    v.Fitted[VehicleFitRules.Lightbar] = "lightbar";
+                    v.Fitted[VehicleFitRules.Ornament] = "hood_ornament";
+                    v.LightbarOn = true;
+                    yield return Seconds(1.2f);
+                    Transform bar = car.transform.Find("Model/Lightbar"), ornament = car.transform.Find("Model/Bonnet/Ornament"), flash = car.transform.Find("Model/Flash");
+                    Check(bar != null && ornament != null && flash != null && flash.GetComponent<Light>().enabled, $"A light bar flashes on the roof of the {kind} and an ornament stands on its bonnet");
+                    yield return CarsPicture(gc, $"cars_{name}_3_fitted", car, new Vector3(2.4f, 2.1f, 3f));
+                }
                 s.World.RemoveVehicle(v.Id);
                 yield return null;
             }
