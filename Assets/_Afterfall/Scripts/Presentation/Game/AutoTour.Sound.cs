@@ -263,7 +263,8 @@ namespace Afterfall.Presentation
                 return gc.Audio.MusicLayers.Tension > 0.5f && Was("zombie_attack", SoundBus.Voices);
             });
             Check(gc.Audio.MusicLayers.Tension > 0.3f && gc.Audio.MusicLayers.Layer(0) > 0.05f,
-                $"The music rises with the danger: tension {gc.Audio.MusicLayers.Tension:0.00}, layers {string.Join(" ", Enumerable.Range(0, 4).Select(i => gc.Audio.MusicLayers.Layer(i).ToString("0.00")))}, {gc.Audio.Infected.Close} close");
+                $"The music rises with the danger: tension {gc.Audio.MusicLayers.Tension:0.00}, layers {string.Join(" ", Enumerable.Range(0, 4).Select(i => gc.Audio.MusicLayers.Layer(i).ToString("0.00")))}, {gc.Audio.Infected.Close} close: " +
+                string.Join(", ", near.Select(z => $"{z.Mode} at {Vec3.DistanceXZ(z.Position, s.Player.Position):0} m{(StealthRules.HuntsAnother(z) ? " after somebody else" : "")}")));
             Check(Was("infected_", SoundBus.Voices) || Was("zombie_attack", SoundBus.Voices), $"They growl and strike: {Heard()}");
             yield return Capture("sound_02_attack");
             Check(gc.Audio.Dropped < 40, $"{gc.Audio.Dropped} sounds found no voice, {_mostVoices} at once at most");
@@ -318,12 +319,14 @@ namespace Afterfall.Presentation
             Check(stopped && !AudioListener.pause, $"The pause holds every sound ({stopped}) and lets it go on ({!AudioListener.pause})");
 
             // Headphones are plugged in: what lasts goes on, and what comes next is heard.
-            int lasting = gc.Audio.Voices.Count(v => v.Held && v.Source.loop), renewals = gc.Audio.Renewals;
+            // A car that has driven off or music that has calmed down is given back meanwhile: only what is still kept counts.
+            SoundVoice[] lasting = gc.Audio.Voices.Where(v => v.Held && v.Source.loop).ToArray();
+            int renewals = gc.Audio.Renewals;
             AudioSettings.Reset(AudioSettings.GetConfiguration());
             float began = Time.realtimeSinceStartup;
             yield return Seconds(1f);
-            int still = gc.Audio.Voices.Count(v => v.Held && v.Source.loop);
-            Check(gc.Audio.Renewals > renewals && still >= lasting - 1 && lasting > 0, $"Another audio device: {still} of {lasting} loops go on");
+            int kept = lasting.Count(v => v.Held), still = lasting.Count(v => v.Held && v.Playing);
+            Check(gc.Audio.Renewals > renewals && still == kept && kept > 0, $"Another audio device: {still} of {kept} loops go on, {lasting.Length - kept} were no longer needed");
             float step = -1f, loud = 0f;
             yield return Until(() =>
             {

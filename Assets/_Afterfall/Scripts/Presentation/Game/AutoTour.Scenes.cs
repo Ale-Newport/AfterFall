@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Afterfall.Core;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
 using UnityEngine;
@@ -103,9 +104,21 @@ namespace Afterfall.Presentation
                 Line($"— Scene {name} —");
                 yield return Guarded(name, scene(_boot.Game));
                 Time.timeScale = 1f;
+                yield return UpAgain(_boot.Game);
             }
             Check(SaveFolderSnapshot() == playerSaves, $"The tour left the player's save folder untouched ({GameBootstrap.SaveDirectory})");
             Finish();
+        }
+
+        /// <summary>Whoever a scene has left dead (a horde needs a moment only) wakes up before the next one begins.</summary>
+        private IEnumerator UpAgain(GameController gc)
+        {
+            if (gc == null || !gc.Running || !gc.IsDead) yield break;
+            RemoveZombies(gc);
+            OpResult up = gc.Session.Respawn();
+            if (up.Ok) gc.OnRespawned();
+            Line($"The survivor was dead at the end of the scene and wakes up again: {up.Message}");
+            yield return Until(() => !gc.Respawning, P(120f));
         }
 
         /// <summary>Steps a scene and everything it waits on, turning an exception or an endless wait into a failed check.</summary>

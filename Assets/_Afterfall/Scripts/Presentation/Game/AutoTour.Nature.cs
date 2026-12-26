@@ -433,7 +433,7 @@ namespace Afterfall.Presentation
         /// <summary>An infected on the dark road three and six metres before the survivor's torch, seen past the survivor's shoulder.</summary>
         private IEnumerator InTheTorchBeam(GameController gc)
         {
-            yield return ByTorchlight(gc, ForestLane.At(gc, 30f), ForestLane.Way, "nature_74_forest_road_torch", "the forest road");
+            yield return ByTorchlight(gc, ForestLane.At(gc, 30f), ForestLane.Way, "nature_74_forest_road_torch", "the forest road", 2f);
             gc.Player.FaceAim(0f);
             gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = false;
             foreach ((float metres, string name) in new[] { (3f, "nature_75_infected_3_m_before_the_torch"), (6f, "nature_75_infected_6_m_before_the_torch") })
