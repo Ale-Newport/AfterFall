@@ -24,29 +24,34 @@ struct CarSkin
 
 half3 CarRust(float3 at, half fine, half middle)
 {
-    half3 c = lerp(half3(0.042h, 0.02h, 0.013h), half3(0.15h, 0.058h, 0.024h), smoothstep(0.25h, 0.75h, fine));
-    return lerp(c, half3(0.25h, 0.105h, 0.04h), smoothstep(0.6h, 0.85h, middle) * 0.6h);
+    // Dark scale, brown over it, and orange only as a dust on that.
+    half3 c = lerp(half3(0.03h, 0.016h, 0.011h), half3(0.105h, 0.044h, 0.021h), smoothstep(0.3h, 0.7h, fine));
+    return lerp(c, half3(0.2h, 0.085h, 0.033h), smoothstep(0.56h, 0.86h, fine * 0.65h + middle * 0.35h) * 0.75h);
 }
 
-// Burnt out: rust where it was hottest, soot round the windows, pale ash on top, blistered paint low down.
+// Burnt out: rust in fine scales, soot rising from the windows, pale ash on top, blistered paint low down. One burnt redder,
+// another to a grey scale.
 CarSkin CarRuin(CarSpot s)
 {
     float3 p = s.at, seed = CarSeed();
     half a = half(CarCloud(p * 2.6 + seed)), b = half(CarCloud(p * 9.0 + seed + 31.0)), c = half(CarCloud(p * 27.0 + 7.0)), d = half(lerp(CarCloud(p * 95.0), 0.5, saturate(s.grain * 60.0)));
     UNITY_BRANCH
     if (s.grain < 0.004) d = lerp(d, half(CarCloud(p * 260.0)), 0.45h * half(saturate(2.0 - s.grain * 500.0)));
-    half fine = a * 0.42h + b * 0.3h + c * 0.18h + d * 0.1h;
+    half streak = half(CarNoise(float3(p.x * 19.0, p.y * 1.1, p.z * 19.0) + seed)), top = max(0.0h, s.normal.y), speck = c * 0.5h + d * 0.5h;
     CarSkin k = (CarSkin)0;
-    k.albedo = lerp(half3(0.028h, 0.016h, 0.012h), half3(0.165h, 0.066h, 0.028h), smoothstep(0.32h, 0.68h, fine));
-    k.albedo = lerp(k.albedo, half3(0.24h, 0.125h, 0.066h), smoothstep(0.62h, 0.8h, b) * 0.5h);
-    half ash = max(0.0h, s.normal.y) * smoothstep(0.42h, 0.66h, a * 0.6h + b * 0.4h);
-    k.albedo = lerp(k.albedo, half3(0.24h, 0.232h, 0.222h) * (0.7h + 0.6h * d), ash * 0.7h);
-    half soot = smoothstep(0.55h, 0.3h, a * 0.55h + c * 0.45h) * smoothstep(0.5h, 1.1h, half(p.y));
-    k.albedo = lerp(k.albedo, half3(0.012h, 0.0115h, 0.011h), min(0.94h, soot + (s.stuff == CAR_UNDER ? 0.75h : 0.0h)));
+    k.albedo = lerp(half3(0.04h, 0.02h, 0.0135h), half3(0.13h, 0.054h, 0.025h), smoothstep(0.34h, 0.66h, a * 0.16h + b * 0.22h + c * 0.3h + d * 0.24h + streak * 0.08h));
+    k.albedo = lerp(k.albedo, half3(0.19h, 0.09h, 0.042h), smoothstep(0.56h, 0.78h, speck) * 0.5h);
+    half scale = half(CarHash(int3((int)seed.x, 3, 5))) * (0.55h + 0.45h * smoothstep(0.4h, 0.6h, a));
+    k.albedo = lerp(k.albedo, dot(k.albedo, half3(0.3h, 0.59h, 0.11h)) * half3(1.12h, 1.0h, 0.9h) + 0.012h, scale);
+    half ash = top * smoothstep(0.3h, 0.62h, a * 0.45h + b * 0.25h + c * 0.3h);
+    k.albedo = lerp(k.albedo, half3(0.2h, 0.193h, 0.183h) * (0.62h + 0.76h * speck), ash * 0.72h);
+    half soot = smoothstep(0.72h, 1.12h, half(p.y) + (a - 0.5h) * 0.55h + (c - 0.5h) * 0.16h) * (1.0h - top * 0.75h) * (0.8h + 0.2h * smoothstep(0.3h, 0.6h, streak));
+    k.albedo = lerp(k.albedo, half3(0.014h, 0.013h, 0.0125h), min(0.9h, soot * 0.86h + (s.stuff == CAR_UNDER ? 0.7h : 0.0h)));
     if (s.stuff == CAR_PAINT)
     {
-        half left = smoothstep(0.6h, 0.68h, a * 0.55h + b * 0.45h) * smoothstep(0.85h, 0.4h, half(p.y));
-        k.albedo = lerp(k.albedo, CarPaint().rgb * 0.35h + 0.03h, left * 0.8h);
+        half stays = a * 0.42h + b * 0.26h + c * 0.18h + d * 0.14h + (0.55h - half(p.y)) * 0.3h, left = smoothstep(0.62h, 0.655h, stays);
+        k.albedo = lerp(k.albedo, half3(0.03h, 0.024h, 0.02h), smoothstep(0.585h, 0.62h, stays) * (1.0h - left) * 0.6h);
+        k.albedo = lerp(k.albedo, CarPaint().rgb * 0.3h + 0.025h, left * (0.55h + 0.4h * d));
     }
     k.smoothness = 0.12h + 0.16h * smoothstep(0.5h, 0.8h, c);
     k.normal = normalize(s.normal + (half3(b, c, d) - 0.5h) * 0.5h * half(saturate(1.5 - s.away / 14.0)));
@@ -240,10 +245,12 @@ void CarAge(CarSpot s, inout CarSkin k)
     UNITY_BRANCH
     if (s.bare > 0.02h && metal)
     {
-        half off = smoothstep(0.42h, 0.6h, s.bare + (middle - 0.5h) * 0.5h + (fine - 0.5h) * 0.5h);
-        half primer = smoothstep(0.32h, 0.42h, s.bare + (middle - 0.5h) * 0.5h + (fine - 0.5h) * 0.5h) * (1.0h - off);
-        k.albedo = lerp(k.albedo, half3(0.4h, 0.39h, 0.37h), primer * 0.8h);
-        k.albedo = lerp(k.albedo, lerp(half3(0.36h, 0.35h, 0.34h), CarRust(s.at, fine, middle), smoothstep(0.35h, 0.65h, wear * 0.6h + fine * 0.5h)), off);
+        // Scraped along the side, and in some places only down to the primer.
+        half scrape = half(CarNoise(float3(s.at.x * 9.0, s.at.y * 70.0, s.at.z * 7.0) + seed));
+        half torn = s.bare + (middle - 0.5h) * 0.34h + (fine - 0.5h) * 0.5h + (scrape - 0.5h) * 0.34h;
+        half off = smoothstep(0.5h, 0.56h, torn), primer = smoothstep(0.4h, 0.44h, torn) * (1.0h - off) * smoothstep(0.42h, 0.56h, fine * 0.5h + scrape * 0.5h);
+        k.albedo = lerp(k.albedo, half3(0.2h, 0.195h, 0.185h), primer * 0.75h);
+        k.albedo = lerp(k.albedo, lerp(half3(0.2h, 0.195h, 0.19h), CarRust(s.at, fine, middle), smoothstep(0.3h, 0.55h, wear * 0.7h + fine * 0.45h)), off);
         k.metallic = lerp(k.metallic, 0.6h, off * (1.0h - wear));
         k.smoothness = lerp(k.smoothness, 0.42h, max(off, primer));
         k.coat *= 1.0h - max(off, primer);
@@ -252,11 +259,11 @@ void CarAge(CarSpot s, inout CarSkin k)
     UNITY_BRANCH
     if (metal && wear > 0.05h)
     {
-        half field = broad * 0.5h + middle * 0.32h + fine * 0.18h;
-        half from = 1.02h - 0.4h * wear - 0.36h * saturate(s.rust) * wear;
-        half rust = smoothstep(from, from + 0.045h, field);
-        half blister = smoothstep(from - 0.05h, from, field) * (1.0h - rust);
-        k.albedo = lerp(k.albedo, k.albedo * half3(0.75h, 0.6h, 0.5h) + half3(0.03h, 0.012h, 0.004h), blister * 0.7h);
+        half field = broad * 0.42h + middle * 0.26h + fine * 0.32h;
+        half from = 1.0h - 0.4h * wear - 0.34h * saturate(s.rust) * wear;
+        half rust = smoothstep(from, from + 0.022h, field);
+        half blister = smoothstep(from - 0.045h, from, field) * (1.0h - rust);
+        k.albedo = lerp(k.albedo, k.albedo * half3(0.8h, 0.66h, 0.55h) + half3(0.012h, 0.005h, 0.002h), blister * 0.8h);
         k.normal = normalize(k.normal + (half3(middle, fine, broad) - 0.5h) * (blister + rust * 0.7h) * half(saturate(1.5 - s.away / 12.0)));
         k.albedo = lerp(k.albedo, CarRust(s.at, fine, middle), rust);
         // Brown runs below it.
