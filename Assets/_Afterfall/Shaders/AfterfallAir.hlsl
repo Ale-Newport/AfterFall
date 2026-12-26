@@ -19,14 +19,15 @@ float _AfterfallBeamsDrawn;  // 1 while the sun's beams are in the texture (AirL
 TEXTURE2D_X(_AfterfallBeams);
 
 // A hazy band at the horizon that deepens quickly towards the zenith, and the twilight band that hugs the
-// horizon, strongest towards the sun's azimuth (both sides of the line, so what lies below it stays seamless).
+// horizon, strongest towards the sun's azimuth (both sides of the line, so what lies below it stays seamless). At
+// night the glow of the city lies on it.
 float3 AfterfallSkyBand(float3 d, float3 sun, float3 zenith, float3 horizon, float3 glow)
 {
     float3 col = lerp(horizon, zenith, (1.0 - exp(-saturate(d.y) * 4.0)) / 0.9817);
     float2 dh = d.xz / max(length(d.xz), 1e-4);
     float2 sh = sun.xz / max(length(sun.xz), 1e-4);
     float az = dot(dh, sh) * 0.5 + 0.5;
-    return col + glow * exp(-abs(d.y) * 6.0) * (az * az * az * 0.85 + 0.15);
+    return col + glow * exp(-abs(d.y) * 6.0) * (az * az * az * 0.85 + 0.15) + AfterfallSkyGlowAt(d);
 }
 
 // The wide part of the glow round the sun (forward scattering).

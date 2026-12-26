@@ -175,7 +175,9 @@ Shader "Afterfall/Sky"
                 col += _SunHaloColor.rgb * halo * above;
 
                 // Night: stars and the moon (hidden by clouds below).
-                col += Stars(d, up) * _StarIntensity;
+                // The glow of a city drowns the fainter ones over it.
+                float3 glow = AfterfallSkyGlowAt(d);
+                col += Stars(d, up) * (_StarIntensity * saturate(1.0 - glow.r * 16.0));
                 col += Moon(d, moonDir) * above;
 
                 // Cloud layer projected on a flattened dome, gathered into banks and clear patches by
@@ -190,6 +192,8 @@ Shader "Afterfall/Sky"
                 float lit = saturate(0.6 + (n - nSun) * 3.5) * (1.0 - thick * 0.4);
                 float3 cloud = lerp(_CloudShadeColor.rgb, _CloudLitColor.rgb, lit);
                 cloud += _SunHaloColor.rgb * pow(saturate(cs), 5.0) * (1.0 - thick) * 0.9;
+                // A city lights its clouds from below, their thick bellies most.
+                cloud += glow * (_AfterfallSkyGlowMore.y * (0.65 + 0.5 * thick));
                 float cloudAlpha = density * smoothstep(0.0, 0.22, up) * 0.93;
                 col = lerp(col, cloud, cloudAlpha);
 

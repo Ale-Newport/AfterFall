@@ -71,6 +71,9 @@ namespace Afterfall.Presentation
 
         private static float _hour = 12f, _homes = 0.12f;
 
+        /// <summary>The hour the lamps go by, 0 to 24.</summary>
+        internal static float Hour => _hour;
+
         /// <summary>
         /// Whether the room behind a window has its lamp lit at this hour, by the window's bay along the shader's grid and its
         /// storey: AfterfallRoomLamp in AfterfallMains.hlsl, which lights the same rooms for the street.

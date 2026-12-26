@@ -133,6 +133,8 @@ Shader "Hidden/Afterfall/AirLight"
                 }
                 float4 mist = AfterfallMist(_WorldSpaceCameraPos, dir, away);
                 over = float4(over.rgb * mist.a + mist.rgb, over.a * mist.a);
+                // Haze, rain and fog between the lamps of a street are lit by them.
+                over.rgb += AfterfallLitAir(_WorldSpaceCameraPos, dir, away);
 
                 if (_AfterfallBeamsDrawn > 0.0)
                 {

@@ -60,7 +60,7 @@ namespace Afterfall.Presentation
         /// <summary>It takes hold within a minute and dies down in the last of its hours.</summary>
         private const double Takes = 50, Dies = 100;
 
-        private const float LightReach = 90f;
+        private const float LightReach = 140f;
 
         public readonly CityFire Fire;
 
@@ -69,6 +69,7 @@ namespace Afterfall.Presentation
 
         private CitySmoke _smoke;
         private Light _light;
+        private readonly Glint _glint = new Glint();
         private Vector3 _front;
         private float _nextSparks;
 
@@ -115,11 +116,13 @@ namespace Afterfall.Presentation
             var lamp = new GameObject("Fire light").AddComponent<Light>();
             lamp.transform.SetParent(parent, false);
             lamp.type = LightType.Point;
-            lamp.range = 26f;
+            lamp.range = 46f;
             lamp.color = new Color(1f, .5f, .2f);
             lamp.shadows = LightShadows.None;
             lamp.enabled = false;
             blaze._light = lamp;
+            blaze._glint.World = blaze._front;
+            WetMirrors.Others.Add(blaze._glint);
             return blaze;
         }
 
@@ -135,10 +138,12 @@ namespace Afterfall.Presentation
             float d = Vector3.Distance(at, eye);
             bool lit = d < LightReach;
             if (_light.enabled != lit) _light.enabled = lit;
+            _glint.Light = Color.clear;
             if (!lit) return;
             _light.transform.position = at;
             float flicker = .8f + .2f * Mathf.PerlinNoise(Time.time * 6f, Fire.At.X);
-            _light.intensity = (2.5f + 22f * CityLights.Night) * strength * flicker * Mathf.Clamp01((LightReach - d) / 20f);
+            _light.intensity = (2.5f + 70f * CityLights.Night) * strength * flicker * Mathf.Clamp01((LightReach - d) / 40f);
+            _glint.Light = new Color(1f, .3f, .06f) * (_light.intensity * .8f);
             if (Time.time < _nextSparks) return;
             _nextSparks = Time.time + .9f;
             WorldEffects.Sparks(at, eye);
@@ -147,6 +152,7 @@ namespace Afterfall.Presentation
         public void Remove()
         {
             _smoke?.Remove();
+            WetMirrors.Others.Remove(_glint);
             if (_light != null) Object.Destroy(_light.gameObject);
         }
     }

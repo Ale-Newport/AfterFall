@@ -1,0 +1,144 @@
+#ifndef AFTERFALL_STREET_LIGHT_INCLUDED
+#define AFTERFALL_STREET_LIGHT_INCLUDED
+
+// The soft light of the city's lamps in its streets (StreetField.cs): what reaches walls, pavement, trees, cars and people around a
+// lamp and is thrown back between the fronts. A map seen from above, worked out by the simulation's rules (StreetLight.cs), which
+// knows the buildings; the mains switch it off place by place. Needs the core library.
+
+#include "AfterfallMains.hlsl"
+
+TEXTURE2D(_AfterfallStreetMap);  // square roots of the light of street lamps, evening shops, day shops and those open all night
+TEXTURE2D(_AfterfallStreetFrom); // the side it comes from (x, z) and the height of the street
+float4 _AfterfallStreetArea;     // xy: the world point of the map's corner, z: 1 / its metres, w: 1 while it is there
+float4 _AfterfallStreetBurning;  // how brightly each kind burns now, all zero by day
+float4 _AfterfallStreetPost, _AfterfallStreetShop; // the colours of street lamps and of shops
+
+// How far from the edge of the map a place is, 0 to 1.
+half AfterfallStreetEdge(float2 uv)
+{
+    float2 rim = min(uv, 1.0 - uv);
+    return (half)saturate(min(rim.x, rim.y) * 9.0);
+}
+
+// The light in the street at a place, before the mains: colour, and its strength in a. world: x and z.
+half4 AfterfallStreetAt(float2 world)
+{
+    float2 uv = (world - _AfterfallStreetArea.xy) * _AfterfallStreetArea.z;
+    half4 lamps = SAMPLE_TEXTURE2D_LOD(_AfterfallStreetMap, sampler_LinearClamp, uv, 0);
+    lamps *= lamps * (half4)_AfterfallStreetBurning * AfterfallStreetEdge(uv);
+    half shops = lamps.y + lamps.z + lamps.w;
+    return half4((half3)_AfterfallStreetPost.rgb * lamps.x + (half3)_AfterfallStreetShop.rgb * shops, lamps.x + shops);
+}
+
+// What a surface gets of it. faceWS: the surface's own normal, normalWS: with its relief.
+half3 AfterfallStreetLight(float3 positionWS, half3 faceWS, half3 normalWS)
+{
+    UNITY_BRANCH
+    if (_AfterfallStreetBurning.x <= 0.0 || _AfterfallStreetArea.w < 0.5) return half3(0.0h, 0.0h, 0.0h);
+    // A little off the wall: its own cell belongs to the building.
+    float2 world = positionWS.xz + _AfterfallOrigin.xz + faceWS.xz * 1.3;
+    float2 uv = (world - _AfterfallStreetArea.xy) * _AfterfallStreetArea.z;
+    UNITY_BRANCH
+    if (any(uv <= 0.0) || any(uv >= 1.0)) return half3(0.0h, 0.0h, 0.0h);
+    half4 light = AfterfallStreetAt(world);
+    UNITY_BRANCH
+    if (light.a < 0.0005h) return half3(0.0h, 0.0h, 0.0h);
+    float3 from = SAMPLE_TEXTURE2D_LOD(_AfterfallStreetFrom, sampler_LinearClamp, uv, 0).xyz;
+    // Lamps hang at six metres and look down: above them it dies away along the wall.
+    float height = positionWS.y - from.z;
+    half up = (half)(height < 4.0 ? 1.0 : exp(-(height - 4.0) * (height - 4.0) * 0.012));
+    half side = 0.52h + 0.34h * normalWS.y + 0.52h * dot((half2)from.xy, normalWS.xz);
+    return light.rgb * (max(side, 0.1h) * up * AfterfallMains(positionWS));
+}
+
+// The same light on the foot of a front too far off for the map. up: metres up the wall.
+half3 AfterfallFarStreetLight(float3 positionWS, float up, half power)
+{
+    float2 uv = (positionWS.xz + _AfterfallOrigin.xz - _AfterfallStreetArea.xy) * _AfterfallStreetArea.z;
+    half beyond = 1.0h - AfterfallStreetEdge(uv) * (half)_AfterfallStreetArea.w;
+    return (half3)_AfterfallStreetPost.rgb * (beyond * power * (half)_AfterfallStreetBurning.x * 0.16h * (half)exp(-max(up, 0.0) * 0.16));
+}
+
+// ------------------------------------------------------------ wet ground
+
+#define AF_MIRRORS 40
+
+float _AfterfallMirrorCount;
+float4 _AfterfallMirrorAt[AF_MIRRORS];    // where a lamp, a shop's front, a signal or a fire is
+float4 _AfterfallMirrorAlong[AF_MIRRORS]; // half the length of a front along its street; zero for a point
+float4 _AfterfallMirrorLight[AF_MIRRORS];
+
+// The lamps of the street on a film of water: each the bright middle of its mirror image, drawn out towards the eye as a rough mirror
+// does at a flat angle. rough: the square of the perceptual roughness.
+half3 AfterfallWetStreaks(float3 positionWS, float3 normalWS, float3 viewWS, float rough)
+{
+    float3 sum = 0.0, mirrored = reflect(-viewWS, normalWS);
+    float r2 = rough * rough, nv = max(dot(normalWS, viewWS), 0.02);
+    for (int i = 0; i < (int)_AfterfallMirrorCount; i++)
+    {
+        float3 to = _AfterfallMirrorAt[i].xyz - positionWS, along = _AfterfallMirrorAlong[i].xyz;
+        float length2 = dot(along, along);
+        // The place of a long front that the mirror shows here.
+        if (length2 > 0.0) to += along * clamp(dot(mirrored * dot(to, mirrored) - to, along) / length2, -1.0, 1.0);
+        float d2 = dot(to, to) + 4.0;
+        float3 light = to * rsqrt(d2);
+        float nl = dot(normalWS, light);
+        if (nl <= 0.0) continue;
+        float3 halfway = normalize(light + viewWS);
+        float nh = saturate(dot(normalWS, halfway)), vh = saturate(dot(viewWS, halfway));
+        float spread = nh * nh * (r2 - 1.0) + 1.0;
+        float shade = 0.5 / (nl * (nv * (1.0 - rough) + rough) + nv * (nl * (1.0 - rough) + rough));
+        float fresnel = 0.03 + 0.97 * pow(1.0 - vh, 5.0);
+        sum += _AfterfallMirrorLight[i].rgb * (r2 / (spread * spread) * shade * fresnel * nl / d2);
+    }
+    return (half3)min(sum, 6.0);
+}
+
+// The lit fronts and pavement a little farther along the mirrored ray, as a sheen: all that is too broad for the streaks.
+half3 AfterfallWetSheen(float3 positionWS, float3 normalWS, float3 viewWS)
+{
+    if (_AfterfallStreetBurning.x <= 0.0 || _AfterfallStreetArea.w < 0.5) return half3(0.0h, 0.0h, 0.0h);
+    float3 mirrored = reflect(-viewWS, normalWS);
+    float2 at = positionWS.xz + _AfterfallOrigin.xz, way = mirrored.xz / max(length(mirrored.xz), 1e-3);
+    half3 light = AfterfallStreetAt(at + way * 5.0).rgb * 0.5h + AfterfallStreetAt(at + way * 15.0).rgb * 0.5h;
+    half grazing = pow(1.0h - (half)saturate(dot(normalWS, viewWS)), 5.0h);
+    return light * ((0.03h + 0.5h * grazing) * 0.3h * AfterfallMains(positionWS));
+}
+
+// ------------------------------------------------------------ thick air
+
+float4 _AfterfallNightAir; // x: how far lamps bleed into the air, 0 to 1; y: light scattered per metre of lit street
+
+// The light a ray through the lit street picks up on its way to the eye.
+half3 AfterfallLitAir(float3 eye, float3 dir, float away)
+{
+    if (_AfterfallNightAir.y <= 0.0 || _AfterfallStreetBurning.x <= 0.0 || _AfterfallStreetArea.w < 0.5) return half3(0.0h, 0.0h, 0.0h);
+    float reach = min(away, 90.0), ground = SAMPLE_TEXTURE2D_LOD(_AfterfallStreetFrom, sampler_LinearClamp, (eye.xz + _AfterfallOrigin.xz - _AfterfallStreetArea.xy) * _AfterfallStreetArea.z, 0).z;
+    half3 sum = half3(0.0h, 0.0h, 0.0h);
+    for (int i = 0; i < 5; i++)
+    {
+        float u = (i + 0.5) / 5.0, t = reach * u * u;
+        float3 p = eye + dir * t;
+        float height = max(p.y - ground, 0.0);
+        sum += AfterfallStreetAt(p.xz + _AfterfallOrigin.xz).rgb * (half)(u * exp(-height * height * 0.012));
+    }
+    return sum * (half)(reach * 2.0 / 5.0 * _AfterfallNightAir.y) * AfterfallMains(eye + dir * (reach * 0.3));
+}
+
+// ------------------------------------------------------------ the sky over the city
+
+TEXTURE2D(_AfterfallSkyGlow);  // by the side one looks to: low over the land, and overhead
+float4 _AfterfallSkyGlowLight; // the colour of the light the air sends back; w: 1 while there is any
+float4 _AfterfallSkyGlowMore;  // the mean glow overhead, how much more of it clouds send back
+
+float3 AfterfallSkyGlowAt(float3 dir)
+{
+    UNITY_BRANCH
+    if (_AfterfallSkyGlowLight.w <= 0.0) return float3(0.0, 0.0, 0.0);
+    float up = saturate(dir.y);
+    float2 glow = SAMPLE_TEXTURE2D_LOD(_AfterfallSkyGlow, sampler_LinearRepeat, float2(atan2(dir.z, dir.x + 1e-5) * 0.159154943, 0.5), 0).rg;
+    glow.y = lerp(glow.y, _AfterfallSkyGlowMore.x, smoothstep(0.35, 0.95, up));
+    return _AfterfallSkyGlowLight.rgb * (glow.x * exp(-up * 7.0) + glow.y * (0.3 + 0.7 * exp(-up * 2.4)));
+}
+
+#endif

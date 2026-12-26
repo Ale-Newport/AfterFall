@@ -1,0 +1,100 @@
+using Afterfall.Domain.World;
+using UnityEngine;
+
+namespace Afterfall.Presentation
+{
+    /// <summary>
+    /// The city after dark around the camera: the soft light of its lamps in the streets (<see cref="StreetField"/>), its glow in the sky
+    /// (<see cref="CitySkyGlow"/>), the lamps that wet ground mirrors (<see cref="WetMirrors"/>), and how the eye takes it. All of it follows
+    /// the mains. Presentation only: how dark it is for the infected and the survivor is worked out elsewhere and does not change.
+    /// </summary>
+    internal sealed class CityNight
+    {
+        private static readonly int AirId = Shader.PropertyToID("_AfterfallNightAir");
+
+        /// <summary>Switches all of it off at once, for the tour's comparison of what it costs and gives.</summary>
+        internal static bool Shown = true;
+
+        /// <summary>The sky's glow over the camera, 0 to about 1.5 (0 out in the country, by day and without power).</summary>
+        internal static float Overhead { get; private set; }
+
+        /// <summary>The light of the street the camera is in, and how much there is of it in the streets around, 0 to 1.</summary>
+        internal static float Light { get; private set; }
+        internal static float Around { get; private set; }
+
+        /// <summary>The colour of the light a city sends up (linear).</summary>
+        internal static readonly Color SkyColour = new Color(1f, 0.68f, 0.44f) * 0.06f;
+
+        private readonly GameController _gc;
+        internal readonly StreetField Streets;
+        internal readonly CitySkyGlow Sky;
+        internal readonly WetMirrors Mirrors;
+        private float _look;
+
+        internal CityNight(GameController gc)
+        {
+            _gc = gc;
+            Reset();
+            Streets = new StreetField(gc);
+            Sky = new CitySkyGlow(gc.Session.World.Layout);
+            Mirrors = new WetMirrors(Streets);
+        }
+
+        /// <summary>Forgets a finished game's city.</summary>
+        internal static void Reset()
+        {
+            Overhead = Light = Around = 0f;
+            Shown = true;
+            SkyRig.Lamplight = 0f;
+            Shader.SetGlobalVector(AirId, Vector4.zero);
+            StreetField.Clear();
+            CitySkyGlow.Clear();
+            WetMirrors.Clear();
+            WetMirrors.Others.Clear();
+        }
+
+        internal void Update(Vector3 eye, Camera view, float dt)
+        {
+            var weather = _gc.Session.WeatherNow;
+            Streets.Update(eye, dt);
+            Sky.Update(eye.ToWorld(), weather.Cloud, weather.Rain, weather.Storm, dt);
+            Mirrors.Update(eye, view, _gc.Wet != null ? _gc.Wet.Film : 0f, dt);
+            Overhead = Shown ? Sky.Overhead * CityLights.Night : 0f;
+
+            _look -= dt;
+            if (_look <= 0f)
+            {
+                _look = 0.2f;
+                Vector3 at = eye.ToWorld();
+                Light = Shown ? Streets.At(at) : 0f;
+                Around = Shown ? Streets.Around(at) : 0f;
+            }
+            float colour = NightStreets.Colour(Light, CityLights.Night);
+            SkyRig.Lamplight = Mathf.Lerp(SkyRig.Lamplight, colour, 1f - Mathf.Exp(-dt * 1.2f));
+
+            float air = NightStreets.Air(_gc.Mist != null ? _gc.Mist.Thickness : 0f, weather.Rain, weather.Storm);
+            // In a room the street's haze stays outside.
+            float inside = RoomLighting.Shows(eye) ? 0f : 1f;
+            Shader.SetGlobalVector(AirId, Shown && CityLights.Night > 0f ? new Vector4(air, 0.0011f + 0.0075f * air * air * inside + 0.002f * air * inside, 0f, 0f) : Vector4.zero);
+        }
+
+        /// <summary>Under the glow of a city the night's own light is a little stronger and warmer: by the glow overhead, so not outside it.</summary>
+        internal static void Tint(ref SkyLook look)
+        {
+            float over = Mathf.Max(0f, Overhead - 0.16f);
+            if (over <= 0f) return;
+            look.AmbientSky = (look.AmbientSky.linear + SkyColour * (over * 0.5f)).gamma;
+            look.AmbientEquator = (look.AmbientEquator.linear + SkyColour * (over * 0.4f)).gamma;
+        }
+
+        /// <summary>The eye is used to the light of this place at once, for the tour's pictures.</summary>
+        internal void Settle(Vector3 eye)
+        {
+            Vector3 at = eye.ToWorld();
+            Light = Shown ? Streets.At(at) : 0f;
+            Around = Shown ? Streets.Around(at) : 0f;
+            SkyRig.Lamplight = NightStreets.Colour(Light, CityLights.Night);
+            if (!RoomLighting.Shows(eye)) SkyRig.Adaptation = NightStreets.Eye(Light, Around, CityLights.Night);
+        }
+    }
+}

@@ -30,6 +30,11 @@ namespace Afterfall.Presentation
 
         internal StreetLamp[] Lamps;
 
+        /// <summary>For each lamp how much of it shows from the camera past the buildings, 0 to 1 (<see cref="WetMirrors"/>).</summary>
+        internal float[] Seen => _seen ??= new float[Lamps.Length];
+
+        private float[] _seen;
+
         /// <summary>Drawn at night only.</summary>
         internal Renderer Glow;
 
@@ -56,7 +61,7 @@ namespace Afterfall.Presentation
         // pavement: the shop itself is lit by its room (RoomLighting). Pointing down, it stays out of the flats above.
         private static readonly (float Candela, float Range, float Angle, float Inner, float Lean)[] Fittings =
         {
-            (64f, 20f, 124f, 50f, 0.34f), (21f, 12f, 150f, 36f, 0.45f), (6.5f, 10f, 152f, 90f, 0.3f)
+            (62f, 26f, 138f, 22f, 0.34f), (21f, 12f, 150f, 20f, 0.45f), (6.5f, 10f, 152f, 90f, 0.3f)
         };
 
         private struct Pick

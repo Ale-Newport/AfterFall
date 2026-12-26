@@ -9,6 +9,9 @@ namespace Afterfall.Presentation
     {
         private StreetLightPool _streetLights;
 
+        /// <summary>The light of the lamps in the streets around, in the sky and on wet ground.</summary>
+        internal CityNight CityNight { get; private set; }
+
         /// <summary>How many street lamps and shop windows have a real light now (the tour checks that the country stays dark).</summary>
         public int StreetLightsShining => _streetLights?.Shining ?? 0;
 
@@ -22,6 +25,7 @@ namespace Afterfall.Presentation
             var root = new GameObject("Street lights").transform;
             root.SetParent(transform, false);
             _streetLights = new StreetLightPool(root);
+            CityNight = new CityNight(this);
         }
 
         // In a game with an outbreak each district's lights fail with it. Otherwise they stay as Reset leaves them, on.
@@ -37,6 +41,7 @@ namespace Afterfall.Presentation
             Vector3 eye = cam.transform.position;
             CityLights.UpdateMains(eye.ToWorld());
             _streetLights.Update(eye, Time.unscaledDeltaTime);
+            CityNight.Update(eye, cam, Time.unscaledDeltaTime);
         }
     }
 }

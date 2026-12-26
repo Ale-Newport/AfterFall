@@ -22,7 +22,7 @@ Shader "Afterfall/CityGlow"
             #pragma fragment Fragment
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            #include "Assets/_Afterfall/Shaders/AfterfallMains.hlsl"
+            #include "Assets/_Afterfall/Shaders/AfterfallStreetLight.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _Near;
@@ -74,7 +74,8 @@ Shader "Afterfall/CityGlow"
                     // A lamp keeps its size on the retina long after its lens has none, and does not fill the view up close.
                     light *= facing * facing * (half)smoothstep(1.0, 7.0, away);
                     float3 right = normalize(cross(float3(0.0, 1.0, 0.0), toEye) + float3(1e-4, 0.0, 0.0));
-                    float grow = 1.0 + away * 0.011;
+                    // Rain and fog spread the light around it.
+                    float grow = (1.0 + away * 0.011) * (1.25 + 1.1 * _AfterfallNightAir.x);
                     at += (right * input.uv.x + cross(toEye, right) * input.uv.y) * grow + toEye * min(away * 0.3, 0.45);
                 }
                 output.positionCS = light > 0.004h ? TransformWorldToHClip(at) : TransformWorldToHClip(AFTERFALL_NOWHERE);
@@ -86,8 +87,10 @@ Shader "Afterfall/CityGlow"
             {
                 half r2 = (half)dot(input.corner, input.corner);
                 half edge = saturate(1.0h - r2);
-                half halo = edge * edge * edge * 0.32h + exp(-r2 * 55.0h) * 1.9h;
-                half shape = input.pool > 0.5h ? edge * edge * 0.2h : halo;
+                // Falls off all the way out, so that no disc shows.
+                half wide = exp(-sqrt(r2) * 5.5h) * edge * (0.42h + 0.75h * (half)_AfterfallNightAir.x);
+                half halo = wide + exp(-r2 * 85.0h) * 1.9h;
+                half shape = input.pool > 0.5h ? edge * edge * edge * 0.2h : halo;
                 return half4(input.light * shape, 0.0h);
             }
             ENDHLSL

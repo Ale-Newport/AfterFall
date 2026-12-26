@@ -112,7 +112,7 @@ Shader "Afterfall/Foliage"
 
                 half4 mask = half4(1.0h, 1.0h, 1.0h, 1.0h);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS), input.positionWS, mask);
-                half3 lit = FoliageLight(sun, normalWS, viewWS, open) + SampleSH(normalWS) * open;
+                half3 lit = FoliageLight(sun, normalWS, viewWS, open) + (SampleSH(normalWS) + AfterfallStreetLight(input.positionWS, half3(0.0h, 1.0h, 0.0h), normalWS)) * open;
                 // The waxy side of a leaf turned to the sky glints.
                 half3 halfway = normalize(sun.direction + viewWS);
                 half gloss = smoothness * smoothness * 1.4h;

@@ -184,7 +184,7 @@ Shader "Afterfall/Blood"
                 inputData.shadowMask = half4(1.0h, 1.0h, 1.0h, 1.0h);
                 half3 lit = UniversalFragmentPBR(inputData, surfaceData).rgb;
 
-                half3 around = SampleSH(normalWS);
+                half3 around = SampleSH(normalWS) + AfterfallStreetLight(positionWS, surface, normalWS);
                 // In a room it has the room's light, like the floor it lies on.
                 half open = 1.0h;
                 AfterfallRoomAmbient(positionWS, surface, normalWS, around, open);
