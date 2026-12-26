@@ -147,17 +147,20 @@ half3 AfterfallWetSheen(float3 positionWS, float3 normalWS, float3 viewWS)
 
 // ------------------------------------------------------------ thick air
 
-float4 _AfterfallNightAir; // x: how far lamps bleed into the air, 0 to 1; y: light scattered per metre of lit street
+float4 _AfterfallNightAir; // x: how far lamps bleed into the air, 0 to 1; y: light scattered per metre of lit street; z: metres of clear air before the eye
 
 // The light a ray through the lit street picks up on its way to the eye.
 half3 AfterfallLitAir(float3 eye, float3 dir, float away)
 {
     if (_AfterfallNightAir.y <= 0.0 || _AfterfallStreetBurning.x <= 0.0 || _AfterfallStreetArea.w < 0.5) return half3(0.0h, 0.0h, 0.0h);
-    float reach = min(away, 90.0), ground = SAMPLE_TEXTURE2D_LOD(_AfterfallStreetFrom, sampler_LinearClamp, (eye.xz + _AfterfallOrigin.xz - _AfterfallStreetArea.xy) * _AfterfallStreetArea.z, 0).z;
+    // In a room the haze begins beyond its window.
+    float clear = _AfterfallNightAir.z, reach = min(away, 90.0) - clear;
+    if (reach <= 0.0) return half3(0.0h, 0.0h, 0.0h);
+    float ground = SAMPLE_TEXTURE2D_LOD(_AfterfallStreetFrom, sampler_LinearClamp, (eye.xz + _AfterfallOrigin.xz - _AfterfallStreetArea.xy) * _AfterfallStreetArea.z, 0).z;
     half3 sum = half3(0.0h, 0.0h, 0.0h);
     for (int i = 0; i < 4; i++)
     {
-        float u = (i + 0.5) / 4.0, t = reach * u * u;
+        float u = (i + 0.5) / 4.0, t = clear + reach * u * u;
         float3 p = eye + dir * t;
         float height = max(p.y - ground, 0.0);
         sum += AfterfallStreetAt(p.xz + _AfterfallOrigin.xz).rgb * (half)(u * exp(-height * height * 0.012));

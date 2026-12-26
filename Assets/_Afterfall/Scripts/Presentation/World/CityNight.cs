@@ -29,7 +29,10 @@ namespace Afterfall.Presentation
         internal readonly StreetField Streets;
         internal readonly CitySkyGlow Sky;
         internal readonly WetMirrors Mirrors;
-        private float _look;
+        private float _look, _indoors;
+
+        /// <summary>In a room so much of the air before the eye is clear (m): the street's haze stays outside, and shows through the window.</summary>
+        private const float RoomAir = 5f;
 
         internal CityNight(GameController gc)
         {
@@ -72,9 +75,9 @@ namespace Afterfall.Presentation
             SkyRig.Lamplight = Mathf.Lerp(SkyRig.Lamplight, colour, 1f - Mathf.Exp(-dt * 1.2f));
 
             float air = NightStreets.Air(_gc.Mist != null ? _gc.Mist.Thickness : 0f, weather.Rain, weather.Storm);
-            // In a room the street's haze stays outside.
-            float inside = RoomLighting.Shows(eye) ? 0f : 1f;
-            Shader.SetGlobalVector(AirId, Shown && CityLights.Night > 0f ? new Vector4(air, Mathf.Max(0f, (0.0045f * air + 0.0016f) * air * inside - 0.0004f), 0f, 0f) : Vector4.zero);
+            // Through the door it clears within a moment, not in one frame.
+            _indoors = Mathf.MoveTowards(_indoors, RoomLighting.Shows(eye) ? RoomAir : 0f, dt * 8f);
+            Shader.SetGlobalVector(AirId, Shown && CityLights.Night > 0f ? new Vector4(air, Mathf.Max(0f, (0.0045f * air + 0.0016f) * air - 0.0004f), _indoors, 0f) : Vector4.zero);
         }
 
         // The light around the eye: of the lamps and of a burning house.
@@ -98,6 +101,7 @@ namespace Afterfall.Presentation
         internal void Settle(Vector3 eye)
         {
             Survey(eye.ToWorld());
+            _indoors = RoomLighting.Shows(eye) ? RoomAir : 0f;
             SkyRig.Lamplight = NightStreets.Colour(Light, CityLights.Night);
             if (!RoomLighting.Shows(eye)) SkyRig.Adaptation = NightStreets.Eye(Light, Around, CityLights.Night);
         }
