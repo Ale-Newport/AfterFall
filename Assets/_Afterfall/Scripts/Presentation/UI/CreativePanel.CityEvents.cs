@@ -14,8 +14,8 @@ namespace Afterfall.Presentation.UI
             row.style.flexWrap = Wrap.Wrap;
             foreach ((CityEventKind kind, string name) in new[]
             {
-                (CityEventKind.Helicopter, "Helicopter"), (CityEventKind.Sirens, "Sirens"), (CityEventKind.Gunfire, "Shots"), (CityEventKind.Bell, "Church bell"),
-                (CityEventKind.Transformer, "Transformer"), (CityEventKind.Fire, "House fire"), (CityEventKind.Scream, "Scream")
+                (CityEventKind.Helicopter, "Helicopter"), (CityEventKind.Sirens, "Sirens"), (CityEventKind.Gunfire, "Shots"), (CityEventKind.Bell, "Bell"),
+                (CityEventKind.Transformer, "Transformer"), (CityEventKind.Fire, "Fire"), (CityEventKind.Scream, "Scream")
             })
             {
                 CityEventKind k = kind;
@@ -27,9 +27,9 @@ namespace Afterfall.Presentation.UI
             Services.CreativeTools tools = _gc.Session.Creative;
             fail.Add(UiKit.Btn("Power cut", () => Report(tools.CutPowerHere()), "btn--small"));
             fail.Add(UiKit.Btn("Power fails", () => Report(tools.FailPowerHere()), "btn--small"));
-            fail.Add(UiKit.Btn("Taps run dry", () => Report(tools.DrainTapsHere()), "btn--small"));
-            fail.Add(UiKit.Btn("Evacuation opens", () => Report(tools.EvacuationHere(false)), "btn--small"));
-            fail.Add(UiKit.Btn("Last bus leaves", () => Report(tools.EvacuationHere(true)), "btn--small"));
+            fail.Add(UiKit.Btn("Taps dry", () => Report(tools.DrainTapsHere()), "btn--small"));
+            fail.Add(UiKit.Btn("Evacuation", () => Report(tools.EvacuationHere(false)), "btn--small"));
+            fail.Add(UiKit.Btn("Last bus", () => Report(tools.EvacuationHere(true)), "btn--small"));
             void Show()
             {
                 bool there = _gc.Session.Outbreak != null;

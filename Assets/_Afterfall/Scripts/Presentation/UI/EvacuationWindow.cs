@@ -72,7 +72,7 @@ namespace Afterfall.Presentation.UI
             _status.text = $"{session.World.Clock.FormatTime()} · Buses leave when they are full · The last one {leaves}";
             _text.text = session.Registered
                 ? "Your name is on the list: there is a seat for you on any bus, here or at another post, until the last one has gone."
-                : "\"Name? Any bites?\" The woman at the table writes without looking up. Whoever is on the list gets a ration pack and a seat on any bus, today or later.";
+                : "\"Name? Any bites?\" The man at the table writes without looking up. Whoever is on the list gets a ration pack and a seat on any bus, today or later.";
             _register.SetEnabled(!session.Registered);
             OpResult check = session.CheckLeave(_post);
             _board.SetEnabled(check.Ok);

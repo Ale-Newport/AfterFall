@@ -193,7 +193,10 @@ namespace Afterfall.Presentation.UI
             VisualElement world = Page(Tab.World);
             var cols = world.Put(UiKit.Div("row", "grow"));
             cols.style.alignItems = Align.FlexStart;
-            var left = cols.Put(UiKit.Div("col", "creative-col"));
+            // It scrolls where the window is lower than what stands here.
+            var left = cols.Put(new ScrollView(ScrollViewMode.Vertical));
+            left.AddToClassList("creative-col");
+            left.style.alignSelf = Align.Stretch;
             left.Add(UiKit.Text("Mode", "subtitle"));
             var modeRow = left.Put(UiKit.Div("row"));
             _survivalButton = modeRow.Put(UiKit.Btn("Survival", () => Report(_gc.Session.Creative.SetMode(GameMode.Survival)), "btn--small"));
