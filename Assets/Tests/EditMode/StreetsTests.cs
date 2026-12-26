@@ -45,6 +45,30 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void ThePavedEdgeIsAStraightLineAtAnyAngleToTheGroundsTexels()
+        {
+            // The coast's ground has a texel every metre; the shader reads between them and lays the edge where paving outweighs grass.
+            for (int degrees = 0; degrees < 180; degrees += 7)
+            {
+                double yaw = degrees * Math.PI / 180;
+                float dx = (float)Math.Sin(yaw), dz = (float)Math.Cos(yaw);
+                float Paving(int x, int z) => StreetEdge.Rim(x * dz - z * dx - 0.37f, 0.22f, 1f);
+                float Read(float x, float z)
+                {
+                    int i = (int)Math.Floor(x), j = (int)Math.Floor(z);
+                    float u = x - i, v = z - j;
+                    return (Paving(i, j) * (1f - u) + Paving(i + 1, j) * u) * (1f - v) + (Paving(i, j + 1) * (1f - u) + Paving(i + 1, j + 1) * u) * v;
+                }
+                for (float along = -12f; along < 12f; along += 0.13f)
+                {
+                    float On(float side) => Read(dx * along + dz * (0.37f + side), dz * along - dx * (0.37f + side));
+                    Assert.Greater(On(-0.12f), 0.5f, $"Paved to its edge, {degrees} degrees, {along:0.0} m along");
+                    Assert.Less(On(0.12f), 0.5f, $"No tooth into the grass, {degrees} degrees, {along:0.0} m along");
+                }
+            }
+        }
+
+        [Test]
         public void AStraightStreetHasAKerbAlongEachSide()
         {
             StreetPlan plan = Plan(0, 0, Road(8f, true, "residential", (60f, 200f), (460f, 200f)));
