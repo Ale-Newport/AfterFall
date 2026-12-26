@@ -63,6 +63,18 @@ namespace Afterfall.Presentation
                 Check(plots.All(p => gc.Sync.StructureViewOf(p.Id).GetComponentsInChildren<MeshRenderer>().Any(r => r.isVisible && r.sharedMaterial == WoodsKit.Crown)), $"All plots show what grows on them from 30 m on Low, {growth * 100f:0}% grown");
                 yield return Capture(growth < 1f ? "nature_65_just_up_from_30_m_low" : "nature_66_ripe_from_30_m_low");
             }
+            // From the strategic view on Low, where the first leaves once vanished.
+            foreach (Structure p in plots) p.Crop.Growth = 0.35f;
+            var brain = gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>();
+            brain.enabled = true;
+            gc.SetTactical(true);
+            gc.CameraRig.Tactical.Focus(centre, 20f);
+            yield return Seconds(2f);
+            yield return Capture("nature_67_young_strategic_low");
+            gc.SetTactical(false);
+            yield return Seconds(1f);
+            brain.enabled = false;
+            foreach (Structure p in plots) p.Crop.Growth = 1f;
             QualitySettings.SetQualityLevel(level, true);
             QualitySettings.vSyncCount = 0;
             yield return Seconds(1f);

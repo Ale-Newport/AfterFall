@@ -28,6 +28,7 @@ namespace Afterfall.Presentation
             _scenes["nature_work"] = NatureWork;
             _scenes["nature_drive"] = NatureDrive;
             _scenes["nature_night"] = gc => WithoutInterface(gc, NatureNight(gc));
+            _scenes["nature_arrive"] = NatureArrive;
             _scenes["nature_crops"] = gc => WithoutInterface(gc, NatureCrops(gc));
         }
 
@@ -310,6 +311,54 @@ namespace Afterfall.Presentation
             }
             Destroy(picture);
             take((float)(sum / (w * h)));
+        }
+
+        /// <summary>The first look at a wood after a journey and after loading a game that was saved in it, and the same wood from the strategic view.</summary>
+        private IEnumerator NatureArrive(GameController gc)
+        {
+            WorldLayout layout = gc.Session.World.Layout;
+            if (layout.Size < 10000f)
+            {
+                Check(false, "The scene needs the coast");
+                yield break;
+            }
+            SteadyBody(gc);
+            SkipTo(gc, 11.0);
+            gc.Session.Weather.Hold(WeatherKind.Clear);
+            Vector3 wood = layout.Ground(6200f, 6940f).ToUnity();
+            float asked = Time.realtimeSinceStartup;
+            yield return gc.TeleportTo(wood, "the wood", false, P(90f));
+            yield return Until(() => !gc.Teleporting && !gc.Respawning, 90f);
+            Check(gc.Woods.StandAround(gc.Player.transform.position, GameController.WoodsSight), $"The woods stand when the page lifts after a journey of {Time.realtimeSinceStartup - asked:0.0} s");
+            yield return null;
+            yield return Capture("nature_80_first_look_after_a_journey");
+            RemoveZombies(gc);
+            gc.SetTactical(true);
+            gc.CameraRig.Tactical.Focus(gc.Player.transform.position, 20f);
+            yield return Seconds(2f);
+            yield return Capture("nature_81_forest_strategic");
+            gc.SetTactical(false);
+            yield return Seconds(1f);
+
+            const string slot = "tour_wood";
+            Check(gc.Save(slot), "Saved in the wood");
+            _boot.ScriptedMenu = true;
+            _boot.LoadGame(slot);
+            yield return RunsUntilPlaying(gc);
+            _boot.ScriptedMenu = false;
+            _boot.Saves.Store.Delete(slot);
+            gc = _boot.Game;
+            if (gc == null || !gc.Running)
+            {
+                Check(false, "The game saved in the wood was loaded");
+                yield break;
+            }
+            Check(gc.Woods.StandAround(gc.Player.transform.position, GameController.WoodsSight), $"The woods stand when the loading page lifts, after {gc.OpeningWait:0.0} s");
+            gc.Session.Threats.SpawningEnabled = false;
+            // The picture comes up out of black within the first second.
+            yield return Seconds(0.8f);
+            yield return Capture("nature_82_first_look_after_loading");
+            RemoveZombies(gc);
         }
 
         /// <summary>A torch in a street by night, and a car's lamps on the forest road.</summary>
