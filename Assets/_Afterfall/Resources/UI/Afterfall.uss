@@ -69,8 +69,8 @@
 .runs > *, .newgame > *, .question-box > * { flex-shrink: 0; }
 .inventory-side { width: 600px; flex-shrink: 0; margin-right: 16px; }
 .inventory-side > .item-note { width: 554px; margin: 4px 0 4px 3px; flex-shrink: 0; }
-/* In one column the longest description takes five lines. */
-.window--one > .item-note, .inventory-side > .item-note { height: 108px; }
+/* In one column the longest description takes five lines, on a large interface up to seven. */
+.window--one > .item-note, .inventory-side > .item-note { height: 118px; }
 
 /* Slots under a heading */
 /* Eight slots of 70 and room for the grip of a list; what must end with the last slot is .pane-wide */
@@ -83,17 +83,18 @@
 
 /* The note about the item under the pointer: its height stays, whatever it says, and holds the longest description there is (windows_ui) */
 .item-note {
-    flex-direction: row; align-items: center; height: 76px; margin: 8px 3px 0 3px; padding: 4px 10px;
+    flex-direction: row; align-items: center; height: 86px; margin: 8px 3px 0 3px; padding: 4px 10px;
     background-color: rgba(0, 0, 0, 0.28); border-width: 1px; border-color: rgba(120, 110, 84, 0.45); border-radius: 6px;
 }
 .item-note > .item-icon { margin-right: 10px; }
 /* The theme gives every label an empty edge above and below; where lines stand together they are set by hand. */
 .item-note-title, .item-note-facts, .item-note-about, .machine-row-words Label { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
 .item-note-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
-.item-note-title { font-size: 15px; -unity-font-style: bold; color: rgb(238, 226, 190); flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.item-note-facts { flex-shrink: 0; margin-left: 12px; font-size: 13px; color: rgb(238, 205, 120); }
-.item-note-about { margin-top: 3px; font-size: 13px; color: rgb(190, 184, 168); white-space: normal; }
-.item-note-about--long, .item-note-about--longest { font-size: 12px; }
+.item-note-title { font-size: 16px; -unity-font-style: bold; color: rgb(238, 226, 190); flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-note-facts { flex-shrink: 0; margin-left: 12px; font-size: 14px; color: rgb(238, 205, 120); }
+.item-note-about { margin-top: 3px; font-size: 15px; color: rgb(190, 184, 168); white-space: normal; }
+.item-note-about--long { font-size: 14px; }
+.item-note-about--longest { font-size: 13px; }
 
 /* A machine: recipes at the left, the work beside them */
 .machine-recipes { width: 456px; flex-shrink: 1; min-height: 0; }
@@ -140,8 +141,8 @@
 .tight .window--machine { width: 934px; }
 .tight .nearby-list { width: 190px; }
 .tight .window--three > .window-body { height: 202px; }
-.tight .item-note-about--longest { font-size: 11px; }
-.tight .window--one > .item-note, .tight .inventory-side > .item-note { height: 114px; }
+.tight .item-note-about--longest { font-size: 12px; }
+.tight .window--one > .item-note, .tight .inventory-side > .item-note { height: 134px; }
 .tight .machine-fuel .chip-label { font-size: 13px; }
 .tight .machine-recipes { width: 426px; }
 .tight .machine-flow { width: 448px; margin-left: 0; }
@@ -291,7 +292,8 @@
 .slot--filled { background-color: rgba(54, 55, 48, 0.97); }
 .slot:hover { border-color: rgb(236, 200, 118); background-color: rgba(66, 64, 52, 0.97); }
 .slot--selected { border-color: rgb(255, 215, 110); border-width: 2px; background-color: rgba(98, 80, 42, 0.97); }
-.slot--active { border-color: rgb(255, 222, 120); border-width: 3px; background-color: rgba(84, 72, 42, 0.97); }
+/* In the hand: a lit bar under it on a warm ground. The bright frame all round is the focus of the gamepad (.focus-ring). */
+.slot--active { border-bottom-color: rgb(255, 222, 120); border-bottom-width: 5px; background-color: rgba(120, 97, 46, 0.97); }
 .slot--locked { opacity: 0.5; }
 .slot-icon {
     position: absolute; left: 3px; top: 3px; right: 3px; bottom: 3px;
