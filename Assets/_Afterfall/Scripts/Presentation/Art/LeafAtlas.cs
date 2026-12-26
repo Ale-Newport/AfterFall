@@ -5,83 +5,98 @@ using static Afterfall.Presentation.Art.TextureSynth;
 namespace Afterfall.Presentation.Art
 {
     /// <summary>
-    /// The sprays of leaves that broadleaved crowns are built from: four of them on one sheet, two with plain oval
-    /// leaves and two with lobed ones. Red is the tone of a spot, green and blue its slope, alpha its cover, whose
-    /// smaller mip levels keep as much of it as the first, so that crowns do not thin out with distance.
-    /// Plain C# (no UnityEngine), like the other surfaces.
+    /// The sprays of leaves and needles that all crowns are built from, twelve on one sheet: two with plain oval
+    /// leaves and two with lobed ones, and those of the forest (LeafAtlas.Forest.cs). Red is the tone of a spot, green
+    /// and blue its slope, alpha its cover, whose smaller mip levels keep as much of it as the first, so that crowns do
+    /// not thin out with distance. Plain C# (no UnityEngine), like the other surfaces.
     /// </summary>
-    public static class LeafAtlas
+    public static partial class LeafAtlas
     {
-        public const int Cell = 512, Size = Cell * 2, Sprays = 4;
+        public const int Cell = 512, Across = 4, Down = 3, Size = Cell * Across, High = Cell * Down, Sprays = Across * Down;
         /// <summary>Alpha below this is cut away.</summary>
         public const float Cutoff = 0.42f;
 
-        /// <summary>The corner of a spray on the sheet (0..1); each fills a quarter, its stalk at the bottom.</summary>
+        /// <summary>The corner of a spray on the sheet (0..1), its stalk at the bottom; <see cref="Wide"/> and <see cref="Tall"/> are its size there.</summary>
         public static void Corner(int spray, out float u, out float v)
         {
-            u = (spray & 1) * 0.5f;
-            v = (spray >> 1 & 1) * 0.5f;
+            u = spray % Across * Wide;
+            v = spray / Across * Tall;
         }
+
+        public const float Wide = 1f / Across, Tall = 1f / Down;
 
         private sealed class Sheet
         {
-            public readonly float[] Tone = new float[Size * Size], Nx = new float[Size * Size], Ny = new float[Size * Size], Cover = new float[Size * Size];
+            public readonly float[] Tone = new float[Size * High], Nx = new float[Size * High], Ny = new float[Size * High], Cover = new float[Size * High];
         }
 
         /// <summary>RGBA mip levels, largest first, linear.</summary>
         public static byte[][] Generate()
         {
             var sheet = new Sheet();
-            Parallel.For(0, Sprays, n => Spray(sheet, n));
-            float[][] level = { sheet.Tone, sheet.Nx, sheet.Ny, sheet.Cover };
-            float full = Share(level[3], 1f);
-            int levels = 1;
-            for (int s = Size; s > 4; s /= 2) levels++;
-            var bytes = new byte[levels][];
-            for (int k = 0, side = Size; k < levels; k++, side /= 2)
+            Parallel.For(0, Sprays, n =>
             {
-                // Strengthen the averaged cover until the same share of the sheet passes the cut.
-                float scale = 1f;
-                if (k > 0)
+                if (n < 4) Spray(sheet, n);
+                else ForestSpray(sheet, n);
+            });
+            float[][] level = { sheet.Tone, sheet.Nx, sheet.Ny, sheet.Cover };
+            var full = new float[Sprays];
+            for (int n = 0; n < Sprays; n++) full[n] = Share(level[3], Size, n, 1f);
+            var bytes = new byte[Levels][];
+            for (int k = 0, side = Size, high = High; k < Levels; k++, side /= 2, high /= 2)
+            {
+                // Strengthen the averaged cover of every spray until the same share of it passes the cut.
+                var b = new byte[side * high * 4];
+                for (int n = 0; n < Sprays; n++)
                 {
-                    float lo = 0.5f, hi = 6f;
-                    for (int i = 0; i < 12; i++)
+                    float scale = 1f;
+                    if (k > 0 && side / Across > 1)
                     {
-                        scale = (lo + hi) * 0.5f;
-                        if (Share(level[3], scale) < full) lo = scale;
-                        else hi = scale;
+                        float lo = 0.5f, hi = 8f;
+                        for (int i = 0; i < 12; i++)
+                        {
+                            scale = (lo + hi) * 0.5f;
+                            if (Share(level[3], side, n, scale) < full[n]) lo = scale;
+                            else hi = scale;
+                        }
                     }
-                }
-                var b = new byte[side * side * 4];
-                for (int i = 0; i < side * side; i++)
-                {
-                    b[i * 4] = Byte(level[0][i]);
-                    b[i * 4 + 1] = Byte(level[1][i] * 0.5f + 0.5f);
-                    b[i * 4 + 2] = Byte(level[2][i] * 0.5f + 0.5f);
-                    b[i * 4 + 3] = Byte(level[3][i] * scale);
+                    int cell = side / Across, x0 = n % Across * cell, y0 = n / Across * cell;
+                    for (int y = y0; y < y0 + cell; y++)
+                        for (int x = x0; x < x0 + cell; x++)
+                        {
+                            int i = y * side + x;
+                            b[i * 4] = Byte(level[0][i]);
+                            b[i * 4 + 1] = Byte(level[1][i] * 0.5f + 0.5f);
+                            b[i * 4 + 2] = Byte(level[2][i] * 0.5f + 0.5f);
+                            b[i * 4 + 3] = Byte(level[3][i] * scale);
+                        }
                 }
                 bytes[k] = b;
-                if (k < levels - 1) level = Half(level, side);
+                if (k < Levels - 1) level = Half(level, side, high);
             }
             return bytes;
         }
 
+        /// <summary>Mip levels of the sheet: down to one texel a spray.</summary>
+        public const int Levels = 10;
+
         private static byte Byte(float v) => (byte)(Clamp01(v) * 255f + 0.5f);
 
-        private static float Share(float[] cover, float scale)
+        private static float Share(float[] cover, int side, int spray, float scale)
         {
-            int n = 0;
-            foreach (float a in cover)
-                if (a * scale >= Cutoff) n++;
-            return (float)n / cover.Length;
+            int n = 0, cell = side / Across, x0 = spray % Across * cell, y0 = spray / Across * cell;
+            for (int y = y0; y < y0 + cell; y++)
+                for (int x = x0; x < x0 + cell; x++)
+                    if (cover[y * side + x] * scale >= Cutoff) n++;
+            return (float)n / (cell * cell);
         }
 
         // The colour of a cut-away spot must not bleed into the leaves, so tone and slope are weighted by cover.
-        private static float[][] Half(float[][] from, int side)
+        private static float[][] Half(float[][] from, int side, int high)
         {
-            int half = side / 2;
-            var to = new[] { new float[half * half], new float[half * half], new float[half * half], new float[half * half] };
-            for (int y = 0; y < half; y++)
+            int half = side / 2, count = half * (high / 2);
+            var to = new[] { new float[count], new float[count], new float[count], new float[count] };
+            for (int y = 0; y < high / 2; y++)
                 for (int x = 0; x < half; x++)
                 {
                     int i = y * 2 * side + x * 2, o = y * half + x;
@@ -103,7 +118,7 @@ namespace Afterfall.Presentation.Art
 
         private static void Spray(Sheet s, int n)
         {
-            int ox = (n & 1) * Cell, oy = (n >> 1 & 1) * Cell;
+            int ox = n % Across * Cell, oy = n / Across * Cell;
             bool lobed = n >= 2;
             for (int y = 0; y < Cell; y++)
                 for (int x = 0; x < Cell; x++) s.Tone[(oy + y) * Size + ox + x] = 0.5f;
