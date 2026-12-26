@@ -138,6 +138,16 @@ void AfterfallWetSurface(float3 positionWS, half3 surfaceNormal, half shine, ino
     }
 }
 
+// How surely a mirror in the open looks at a wall or, tilted down, at the ground, by the roof map: the reflection probe holds
+// nothing but sky, which would stand bright beside whatever of the street was in the picture.
+half AfterfallWallAhead(float3 from, float3 ray)
+{
+    float inside = saturate(-ray.y * 14.0);
+    if (_AfterfallRoofRect.w >= 1.0)
+        for (float t = 1.5; t < 45.0 && inside < 0.98; t *= 1.6) inside = max(inside, AfterfallInside(from + ray * t, t));
+    return half(inside);
+}
+
 // Panes and polished metal seen from the side mirror the street along them (AfterfallSeen.hlsl), not the sky alone.
 void AfterfallPolished(float3 positionWS, half3 normalWS, half3 albedo, half metallic, half smoothness, inout half3 emission, inout half occlusion)
 {
@@ -151,10 +161,25 @@ void AfterfallPolished(float3 positionWS, half3 normalWS, half3 albedo, half met
         UNITY_BRANCH
         if (aside > 0.35h && away < 70.0)
         {
-            half4 seen = AfterfallSeenAlong(positionWS + normalWS * 0.04, reflect(-view, normalWS));
-            seen.a *= smoothstep(0.35h, 0.55h, aside) * half(saturate(3.5 - away / 20.0));
+            half3 ray = reflect(-view, normalWS);
+            half4 seen = AfterfallSeenAlong(positionWS + normalWS * 0.04, ray);
+            half counts = smoothstep(0.35h, 0.55h, aside) * half(saturate(3.5 - away / 20.0));
+            seen.a *= counts;
+            half3 mirrored = seen.rgb * seen.a;
+            half3 lost = half3(0.0h, 0.0h, 0.0h);
+            UNITY_BRANCH
+            if (seen.a < 0.98h)
+            {
+                // Clear of its own wall. In a room the occlusion has dimmed the sky to the room's own light.
+                float3 before = positionWS + normalWS * 1.2;
+                half hidden = AfterfallWallAhead(before, ray) * AfterfallExposure(before) * (counts - seen.a);
+                half3 facing = half3(SafeNormalize(float3(-ray.x, 0.02, -ray.z)));
+                mirrored += hidden * occlusion * lerp(AfterfallWallLight(facing, before, 0.0h, 0.0h), SampleSH(half3(0.0h, 1.0h, 0.0h)) * 0.3h, saturate(-ray.y * 14.0h));
+                lost = hidden * albedo * (1.0h - metallic) * occlusion * SampleSH(normalWS);
+                seen.a += hidden;
+            }
             half3 base = lerp(half3(0.04h, 0.04h, 0.04h), albedo, metallic);
-            emission += seen.rgb * seen.a * (base + (1.0h - base) * Pow4(aside) * aside);
+            emission += mirrored * (base + (1.0h - base) * Pow4(aside) * aside) + lost;
             occlusion *= 1.0h - seen.a;
         }
     }
