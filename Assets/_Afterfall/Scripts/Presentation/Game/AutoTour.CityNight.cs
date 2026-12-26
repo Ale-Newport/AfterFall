@@ -196,7 +196,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>What the lit haze and the mirrored lamps cost each by itself where the camera stands.</summary>
-        private IEnumerator WhatItCosts()
+        private IEnumerator WhatItCosts(string label)
         {
             var gpu = new[] { new List<float>(2048), new List<float>(2048), new List<float>(2048) };
             var timing = new FrameTiming[1];
@@ -217,45 +217,56 @@ namespace Afterfall.Presentation
             CityNight.AirShown = CityNight.WetShown = true;
             foreach (List<float> values in gpu) values.Sort();
             float Median(int part) => gpu[part].Count > 0 ? gpu[part][gpu[part].Count / 2] : 0f;
-            Line($"GPU at the boulevard in the rain: {Median(0):0.00} ms, {Median(1):0.00} without the lit haze, {Median(2):0.00} without the mirrored lamps");
+            Line($"GPU at {label}: {Median(0):0.00} ms, {Median(1):0.00} without the lit haze, {Median(2):0.00} without the mirrored lamps");
+        }
+
+        /// <summary>What the processor does for it each frame: two seconds of its work, without the pictures between.</summary>
+        private void ProcessorCost(GameController gc, string label)
+        {
+            const int frames = 600;
+            Camera view = gc.CameraRig.Camera;
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < frames; i++) gc.CityNight.Update(view.transform.position, view, 1f / 300f);
+            Line($"The processor spends {watch.Elapsed.TotalMilliseconds / frames:0.000} ms a frame on it at {label}");
         }
 
         /// <summary>The same picture on the lowest quality, and back.</summary>
-        private IEnumerator OnLow(GameController gc, string name, Action aim)
+        private IEnumerator OnLow(GameController gc, string name, Action aim, bool horizon = false)
         {
             int before = QualitySettings.GetQualityLevel();
             QualitySettings.SetQualityLevel(0, true);
             QualitySettings.vSyncCount = 0;
             yield return Seconds(1.5f);
             yield return NightShot(gc, name + "_on_low", aim, 1.5f);
+            if (horizon) yield return SkyMeetsLand(gc, name.Replace('_', ' ') + " on low");
             QualitySettings.SetQualityLevel(before, true);
             QualitySettings.vSyncCount = 0;
             yield return Seconds(1.5f);
         }
 
-        /// <summary>The pavement of the city's middle from which most lit shops line the street.</summary>
+        /// <summary>The pavement of the city's middle from which most lit shops line the street; the lobbies of flats and hotels count little.</summary>
         private static bool FindShops(GameController gc, out NightView along)
         {
             StreetLightMap map = gc.CityNight.Streets.Map;
-            var shops = new List<(Vector3 At, Vector3 Out)>();
+            var shops = new List<(Vector3 At, Vector3 Out, float Worth)>();
             foreach (LampField field in LampField.Loaded)
             {
                 if (field.Lamps == null) continue;
                 Vector3 chunk = field.transform.position.ToWorld();
                 foreach (StreetLamp lamp in field.Lamps)
                     if (lamp.Kind == LampKind.Shop && lamp.Code >= .45f && Mathf.Abs(chunk.x + lamp.Position.x - 1360f) < 460f && Mathf.Abs(chunk.z + lamp.Position.z - 6970f) < 460f)
-                        shops.Add((chunk + lamp.Position, lamp.Towards));
+                        shops.Add((chunk + lamp.Position, lamp.Towards, lamp.Colour == Shopfront.LobbyLight ? .2f : 1f));
             }
             float best = 0f;
             Vector3 from = Vector3.zero, to = Vector3.zero;
-            foreach (var (at, outward) in shops)
+            foreach (var (at, outward, _) in shops)
                 foreach (float side in new[] { -1f, 1f })
                 {
                     // The lamp hangs 2.3 m behind the glass.
                     Vector3 eye = at + outward * 6.2f, way = new Vector3(-outward.z, 0f, outward.x) * side;
                     if (map.Inside(eye.x, eye.z) || !map.Open(eye.x, eye.z, eye.x + way.x * 45f, eye.z + way.z * 45f, 0f)) continue;
                     float worth = 0f;
-                    foreach (var (shop, front) in shops)
+                    foreach (var (shop, front, kind) in shops)
                     {
                         Vector3 there = shop - eye;
                         float ahead = there.x * way.x + there.z * way.z, aside = Mathf.Abs(there.x * way.z - there.z * way.x);
@@ -263,7 +274,7 @@ namespace Afterfall.Presentation
                         // Turned to whoever stands here, and nothing in between.
                         float turned = -(there.x * front.x + there.z * front.z) / Mathf.Max(1f, new Vector2(there.x, there.z).magnitude);
                         if (turned < .08f || !map.Open(eye.x, eye.z, shop.x + front.x * 3.4f, shop.z + front.z * 3.4f, 1f)) continue;
-                        worth += (.3f + turned) / (1f + ahead / 25f);
+                        worth += kind * (.3f + turned) / (1f + ahead / 25f);
                     }
                     if (worth <= best) continue;
                     best = worth;
@@ -433,7 +444,13 @@ namespace Afterfall.Presentation
                 if (sky == "rain")
                 {
                     Check(gc.CityNight.Mirrors.Shown > 0, $"{gc.CityNight.Mirrors.Shown} lights are mirrored by the wet street");
-                    yield return WhatItCosts();
+                    yield return WhatItCosts("the boulevard in the rain");
+                    ProcessorCost(gc, "the boulevard in the rain");
+                    // The dearest place of all: the lamps of a whole avenue in the wet road right before the eye.
+                    NightView kerb = AtJunction("kerb", new Vector3(-3.4f, 1.1f, 13.5f), new Vector3(-7.4f, .1f, 19f), 55f);
+                    yield return NightShot(gc, "kerb_rain", () => Aim(gc, kerb), 2f);
+                    yield return NightCost("a kerb, the wet road before the eye");
+                    yield return WhatItCosts("a kerb in the rain");
                     yield return SignalsInTheWet(gc);
                 }
                 else yield return OnLow(gc, "avenue_dry", () => Aim(gc, middle[0]));
@@ -615,7 +632,7 @@ namespace Afterfall.Presentation
                     yield return NightShot(gc, name + "_" + sky, Look, 2.5f);
                     Line($"The sky from the {name}, {sky}: {gc.CityNight.Sky.Strongest:0.000} over the land, {gc.CityNight.Sky.Overhead:0.000} overhead; {gc.CityNight.Sky.Share:0%} of the light burns");
                     if (name == "hill") yield return SkyMeetsLand(gc, sky);
-                    if (sky == "overcast") yield return OnLow(gc, name + "_overcast", Look);
+                    if (sky == "overcast") yield return OnLow(gc, name + "_overcast", Look, name == "hill");
                 }
                 gc.Session.Weather.Hold(WeatherKind.Overcast);
                 yield return Until(() => gc.Session.WeatherNow.Rain < 0.02f, 60f);

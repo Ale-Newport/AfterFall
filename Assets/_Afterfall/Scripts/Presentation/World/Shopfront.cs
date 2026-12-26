@@ -295,6 +295,9 @@ namespace Afterfall.Presentation
         private static Color SignColour(StreetFront front, int style) =>
             front.Trade == GroundTrade.Lobby ? Letters[0] : front.Trade == GroundTrade.Public ? Letters[1] : Letters[((style >> 14) & 0xff) % Letters.Length];
 
+        /// <summary>The light of a lobby behind its glass, unlike that of a shop.</summary>
+        internal static readonly Color LobbyLight = new Color(1f, .8f, .55f);
+
         /// <summary>About how high a lit sign hangs over the pavement (m).</summary>
         internal const float SignHeight = 3.5f;
 
@@ -313,7 +316,7 @@ namespace Afterfall.Presentation
                 Towards = glow.Matrix.MultiplyVector(Vector3.forward), Colour = SignColour(front, style).gamma, Code = LampCode(hours), Kind = LampKind.Sign
             });
             if (!Displays(front.Trade)) return;
-            Color colour = front.Trade == GroundTrade.Cafe || front.Trade == GroundTrade.Pub ? new Color(1f, .66f, .34f) : front.Trade == GroundTrade.Lobby ? new Color(1f, .8f, .55f) : new Color(1f, .87f, .68f);
+            Color colour = front.Trade == GroundTrade.Cafe || front.Trade == GroundTrade.Pub ? new Color(1f, .66f, .34f) : front.Trade == GroundTrade.Lobby ? LobbyLight : new Color(1f, .87f, .68f);
             float z = depth * 0.5f, code = LampCode(hours);
             for (int i = 0; i < front.Bays.Count; i += 2)
             {
