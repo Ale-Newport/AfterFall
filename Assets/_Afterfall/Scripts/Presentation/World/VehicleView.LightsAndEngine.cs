@@ -39,11 +39,12 @@ namespace Afterfall.Presentation
                 go.transform.localRotation = Quaternion.Euler(6f, 0f, 0f); // dipped a little
                 Light l = go.AddComponent<Light>();
                 l.type = LightType.Spot;
-                l.range = 45f;
-                l.spotAngle = 62f;
-                l.innerSpotAngle = 30f;
+                // Strong enough for the road at forty metres: a lamp's light falls off with the square of the distance.
+                l.range = 80f;
+                l.spotAngle = 56f;
+                l.innerSpotAngle = 12f;
                 l.color = new Color(1f, 0.95f, 0.84f);
-                l.intensity = atv ? 9f : 7f;
+                l.intensity = atv ? 70f : 45f;
                 l.shadows = LightShadows.None;
                 l.enabled = false;
                 _headlights[i] = l;
