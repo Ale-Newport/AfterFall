@@ -15,6 +15,9 @@ namespace Afterfall.Presentation
         /// <summary>How far the bodies are apart when one holds the other from behind (metres, middle to neck).</summary>
         private const float HoldAway = 0.34f;
 
+        /// <summary>How far the right boot has come down on somebody (0..1): the ground under it no longer says how high it stands.</summary>
+        private float _treads;
+
         /// <summary>
         /// Where a body lying on the ground is struck or stepped on: the place between the hips and the chest nearest to
         /// <paramref name="from"/>, on the side that looks up.
@@ -23,8 +26,9 @@ namespace Afterfall.Presentation
         {
             Vector3 hips = _body.position, along = ChestPosition - hips, to = from - hips;
             float length = Mathf.Max(0.01f, along.x * along.x + along.z * along.z);
-            Vector3 at = hips + along * Mathf.Clamp((to.x * along.x + to.z * along.z) / length, 0.3f, 1f);
-            return at + Vector3.up * 0.1f;
+            float share = Mathf.Clamp((to.x * along.x + to.z * along.z) / length, 0.3f, 1f);
+            // On its back the belly and what is worn over it stand a little higher than the chest.
+            return hips + along * share + Vector3.up * (_fallForward ? 0.1f : 0.142f - 0.042f * share);
         }
 
         /// <summary>Moves the whole body, or only the boot, up to the one it is meant for.</summary>
@@ -42,6 +46,7 @@ namespace Afterfall.Presentation
             }
             // The boot goes as far as the body lies away and stops on it, whatever its thickness there.
             float k = Ease((t - 0.3f) / (contact - 0.3f)) * (1f - Ease((t - contact - 0.1f) / 0.3f));
+            _treads = k;
             float reach = Mathf.Clamp(away, 0.3f, 0.74f) - 0.42f;
             p.FootR.z += reach * k;
             // The sole on the clothes: the target is a little under them, the pose itself treads on something 0.15 m high.

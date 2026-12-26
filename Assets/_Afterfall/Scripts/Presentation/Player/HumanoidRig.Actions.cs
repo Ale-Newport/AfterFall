@@ -217,6 +217,7 @@ namespace Afterfall.Presentation
         private Pose ApplyAction(Pose b, float speed, float dt)
         {
             _strokeFor = BodyAction.None;
+            _treads = 0f;
             if (_act == BodyAction.None) return b;
             // Seated, only the hands act (the glovebox, the wheel): ducking in or out belongs to standing.
             if (_seated && (_act == BodyAction.EnterVehicle || _act == BodyAction.ExitVehicle || BodyActions.FullBody(_act)))

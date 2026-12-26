@@ -78,12 +78,14 @@ namespace Afterfall.Presentation
             _groundR = Mathf.Lerp(_groundR, tr, k);
             _pitchL = Mathf.Lerp(_pitchL, ptl, k);
             _pitchR = Mathf.Lerp(_pitchR, ptr, k);
-            float drop = Mathf.Min(0f, Mathf.Min(_groundL, _groundR));
+            // A boot on somebody stands on them and not on the ground below.
+            float onGround = 1f - _treads, groundR = _groundR * onGround;
+            float drop = Mathf.Min(0f, Mathf.Min(_groundL, groundR));
             p.Pelvis.y += drop;
             p.FootL.y += _groundL;
-            p.FootR.y += _groundR;
+            p.FootR.y += groundR;
             p.FootPitchL += _pitchL;
-            p.FootPitchR += _pitchR;
+            p.FootPitchR += _pitchR * onGround;
             return p;
         }
 
