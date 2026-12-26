@@ -131,7 +131,20 @@ namespace Afterfall.Presentation
             var m = new Material(Resources.Load<Shader>("CityGlow")) { name = name };
             m.SetFloat("_Mains", mains);
             m.SetVector("_Near", near);
+            m.SetShaderPassEnabled(OnTheSea, false);
             return m;
+        }
+
+        private const string OnTheSea = "UniversalForward"; // the second pass of CityGlow.shader
+
+        private static bool _sea;
+
+        /// <summary>Whether the sea lies before the camera, so that the street lamps are drawn on it as well.</summary>
+        internal static void Sea(bool near)
+        {
+            if (near == _sea) return;
+            _sea = near;
+            StreetGlow.SetShaderPassEnabled(OnTheSea, near);
         }
 
         // ------------------------------------------------------------ the mains, as a map for the shaders

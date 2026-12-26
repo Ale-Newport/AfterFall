@@ -55,6 +55,7 @@ namespace Afterfall.Presentation
             Overhead = Light = Around = Cloud = 0f;
             Shown = AirShown = WetShown = true;
             SkyRig.Lamplight = 0f;
+            CityLights.Sea(false);
             Shader.SetGlobalVector(AirId, Vector4.zero);
             StreetField.Clear();
             CitySkyGlow.Clear();
@@ -77,6 +78,7 @@ namespace Afterfall.Presentation
             {
                 _look = 0.2f;
                 Survey(eye.ToWorld());
+                CityLights.Sea(Shown && CityLights.Night > 0f && QualitySettings.GetQualityLevel() > 0 && Ashore(eye.ToWorld()));
             }
             float colour = NightStreets.Colour(Light, CityLights.Night);
             SkyRig.Lamplight = Mathf.Lerp(SkyRig.Lamplight, colour, 1f - Mathf.Exp(-dt * 1.2f));
@@ -85,6 +87,25 @@ namespace Afterfall.Presentation
             // Through the door it clears within a moment, not in one frame.
             _indoors = Mathf.MoveTowards(_indoors, RoomLighting.Shows(eye) ? RoomAir : 0f, dt * 8f);
             Shader.SetGlobalVector(AirId, Shown && AirShown && CityLights.Night > 0f ? new Vector4(air, Mathf.Max(0f, (0.0045f * air + 0.0016f) * air - 0.0004f), _indoors, 0f) : Vector4.zero);
+        }
+
+        // Whether there is sea within some hundred metres, farther from a height.
+        private bool Ashore(Vector3 at)
+        {
+            WorldLayout layout = _gc.Session.World.Layout;
+            float up = at.y - layout.SeaLevel;
+            if (!(layout.Chunks is BasinWorld) || up < 0f || up > 120f) return false;
+            float far = up > 25f ? 1200f : 400f;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 way = Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward;
+                for (int n = 1; n <= 3; n++)
+                {
+                    float x = at.x + way.x * far * n / 3f, z = at.z + way.z * far * n / 3f;
+                    if (x > 0f && z > 0f && x < layout.Size && z < layout.Size && layout.MapHeightAt(x, z) < layout.SeaLevel - 0.5f) return true;
+                }
+            }
+            return false;
         }
 
         // The light around the eye: of the lamps and of a burning house.
