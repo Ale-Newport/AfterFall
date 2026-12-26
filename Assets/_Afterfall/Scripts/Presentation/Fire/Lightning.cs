@@ -9,10 +9,10 @@ namespace Afterfall.Presentation
     /// </summary>
     internal sealed class Lightning
     {
-        private const int Bolts = 3, Pieces = 380;
+        private const int Bolts = 3, Pieces = 440;
 
         // The lowest pieces of the channel, each of which is broken up once more.
-        private const int Near = 7;
+        private const int Near = 16;
 
         /// <summary>Seconds until nothing is left of one.</summary>
         internal const float Lasts = 0.75f;
@@ -97,6 +97,14 @@ namespace Afterfall.Presentation
                 Vector3 fork = _line[Random.Range(4, 10)], end = fork + Quaternion.Euler(Random.Range(-35f, 35f), 0f, Random.Range(-35f, 35f)) * (to - fork) * Random.Range(0.4f, 0.8f);
                 Channel(_line, 8, fork, end, 0.28f);
                 Add(_line, 8, 0.05f, 0.02f, 1f, bright * 0.7f, 0f);
+            }
+            // Low down only short ones, or whoever stands near it would see a bare line.
+            for (int i = 0; i < 4; i++)
+            {
+                int from = Random.Range(36, 59);
+                Vector2 aside = Random.insideUnitCircle.normalized * Random.Range(0.7f, 1.5f);
+                Channel(_line, 8, _main[from], _main[from] + new Vector3(aside.x, -1f, aside.y).normalized * (_main[from].y * Random.Range(0.3f, 0.6f)), 0.3f);
+                Add(_line, 8, 0.05f, 0.015f, 1f, Random.Range(0.3f, 0.6f), 0f);
             }
             for (int i = _pieces * 4; i < _corners.Length; i++) _corners[i] = default;
             b.Mesh.SetVertexBufferData(_corners, 0, 0, _corners.Length, 0, MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices);
