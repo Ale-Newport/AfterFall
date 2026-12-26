@@ -131,7 +131,9 @@ Shader "Hidden/Afterfall/SmokeCloud"
                 float4 found = AfterfallCloudRay(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), TEXTURE2D_ARGS(_CloudPlan, sampler_LinearClamp), cloud, eye, ray, near, far, _CloudMiddle.w, dither, away);
                 float3 at = _WorldSpaceCameraPos + ray * away, sky, side, sun, lamps;
                 LightAt(at, (pixel + 0.5) * _CameraDepthTexture_TexelSize.xy, sky, side, sun, lamps);
-                // Lamps and fires light it from inside.
+                // Lamps and fires light it from inside; however near a fire is, its light spreads through the smoke and does not
+                // burn a white hole into it.
+                lamps /= 1.0 + 0.3 * max(lamps.r, max(lamps.g, lamps.b));
                 float3 color = float3(0.545, 0.555, 0.57) * (sky * (found.x * 0.75) + side * (found.z * 0.26) + sun * (found.y * 0.42) + lamps * (found.z * 0.42));
                 return InTheAir(color, 1.0 - found.w, at, pixel);
             }
