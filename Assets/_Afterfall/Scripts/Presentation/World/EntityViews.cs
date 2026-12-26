@@ -176,11 +176,8 @@ namespace Afterfall.Presentation
     {
         public BuildingDefinition Def;
         public bool BuiltComplete;
-        private Transform _engine, _fire, _lampHead, _indicator, _crops, _soil, _leaf;
-        // The plant shapes a plot can show (leafy, grain, tall, vine, flower), in the order of CropFormNames.
-        private Transform[] _cropForms;
-        private static readonly string[] CropFormNames = { "leafy", "grain", "tall", "vine", "flower" };
-        private static readonly string[] CropFormParts = { "Crops", "CropsGrain", "CropsTall", "CropsVine", "CropsFlower" };
+        private Transform _engine, _fire, _lampHead, _indicator, _soil, _leaf;
+        private CropPlants _crops;
         private BoxCollider _leafCollider;
         private UnityEngine.AI.NavMeshObstacle _leafObstacle;
         private float _leafAngle;
@@ -228,9 +225,8 @@ namespace Afterfall.Presentation
         public void CacheParts()
         {
             _engine = _fire = _lampHead = _indicator = _soil = _leaf = null;
-            _cropForms = new Transform[CropFormParts.Length];
             FindParts(transform);
-            _crops = _cropForms[0];
+            _crops = GetComponentInChildren<CropPlants>(true);
             if (_leaf != null && Def.IsDoor && BuiltComplete) SetUpDoorLeaf();
             if (_soil != null && BuiltComplete)
             {
@@ -348,9 +344,7 @@ namespace Afterfall.Presentation
         private void FindParts(Transform t)
         {
             string name = t.name;
-            int crop = System.Array.IndexOf(CropFormParts, name);
-            if (crop >= 0 && _cropForms[crop] == null) _cropForms[crop] = t;
-            else if (name == "Engine" && _engine == null) _engine = t;
+            if (name == "Engine" && _engine == null) _engine = t;
             else if (name == "Fire" && _fire == null) _fire = t;
             else if (name == "LampHead" && _lampHead == null) _lampHead = t;
             else if (name == "Indicator" && _indicator == null) _indicator = t;
@@ -567,17 +561,8 @@ namespace Afterfall.Presentation
             }
             if (_crops != null && s.Crop != null)
             {
-                bool planted = s.Crop.Planted;
-                int form = System.Math.Max(0, System.Array.IndexOf(CropFormNames, cropForm ?? "leafy"));
-                for (int i = 0; i < _cropForms.Length; i++)
-                    if (_cropForms[i] != null) _cropForms[i].gameObject.SetActive(planted && i == form);
-                Transform shown = _cropForms[form] ?? _crops;
-                if (planted)
-                {
-                    float g = Mathf.Clamp01(s.Crop.Growth);
-                    shown.localScale = new Vector3(1f, Mathf.Lerp(0.15f, 1.6f, g), 1f) * Mathf.Lerp(0.4f, 1f, g);
-                }
-                if (_soilMat != null) MaterialLibrary.SetColor(_soilMat, Color.Lerp(new Color(0.45f, 0.36f, 0.25f), new Color(0.16f, 0.11f, 0.07f), s.Crop.Water / 100f));
+                _crops.Show(s.Crop.Planted, cropForm, Mathf.Clamp01(s.Crop.Growth));
+                if (_soilMat != null) MaterialLibrary.SetColor(_soilMat, StructurePalette.Earth(s.Crop.Water));
             }
             if (_light != null)
             {

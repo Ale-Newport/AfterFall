@@ -22,6 +22,9 @@ namespace Afterfall.Presentation
 
         private Light[] _headlights;
         private Light _taillights;
+        private float _beamStrength, _glare = 1f;
+        // As far as this the way must be clear for the beams to have their full strength.
+        private const float BeamClear = 30f;
         private bool _wasRunning;
         private float _revs, _nextExhaust;
 
@@ -35,15 +38,18 @@ namespace Afterfall.Presentation
             {
                 var go = new GameObject("Headlight");
                 go.transform.SetParent(transform, false);
-                go.transform.localPosition = new Vector3(xs[i], y, front);
-                go.transform.localRotation = Quaternion.Euler(6f, 0f, 0f); // dipped a little
+                // Their light comes from a little above the lenses: a road seen from so low takes hardly any of it.
+                go.transform.localPosition = new Vector3(xs[i], y + 0.35f, front);
+                go.transform.localRotation = Quaternion.Euler(3f, 0f, 0f); // dipped a little
                 Light l = go.AddComponent<Light>();
                 l.type = LightType.Spot;
-                l.range = 45f;
-                l.spotAngle = 62f;
-                l.innerSpotAngle = 30f;
+                // Strong enough for the road at twenty metres and for what stands beside it at sixty: a lamp's light falls off with
+                // the square of the distance, and on a road with the cube.
+                l.range = 80f;
+                l.spotAngle = 56f;
+                l.innerSpotAngle = 12f;
                 l.color = new Color(1f, 0.95f, 0.84f);
-                l.intensity = atv ? 9f : 7f;
+                l.intensity = _beamStrength = atv ? 1000f : 600f;
                 l.shadows = LightShadows.None;
                 l.enabled = false;
                 _headlights[i] = l;
@@ -71,6 +77,13 @@ namespace Afterfall.Presentation
             {
                 bool on = lit && Works(_headlights.Length == 1 || i == 0 ? CarLamps.HeadLeft : CarLamps.HeadRight);
                 if (_headlights[i].enabled != on) _headlights[i].enabled = on;
+            }
+            if (lit)
+            {
+                // Right before a wall the eye gets used to the glare.
+                bool blocked = Physics.Raycast(transform.TransformPoint(new Vector3(0f, 1f, Def.SizeZ * 0.5f + 0.1f)), transform.forward, out RaycastHit hit, BeamClear, Layers.SolidMask | 1 << Layers.Vehicle, QueryTriggerInteraction.Ignore);
+                _glare = Mathf.Lerp(_glare, blocked ? Mathf.Max(0.01f, hit.distance * hit.distance / (BeamClear * BeamClear)) : 1f, 1f - Mathf.Exp(-6f * dt));
+                foreach (Light l in _headlights) l.intensity = _beamStrength * _glare;
             }
             bool braking = Driven && running && (Braking || Mathf.Abs(ForwardSpeed) < 0.3f), tail = lit && (Works(CarLamps.TailLeft) || Works(CarLamps.TailRight));
             if (_taillights.enabled != tail) _taillights.enabled = tail;

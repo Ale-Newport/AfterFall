@@ -7,8 +7,8 @@
 
 float _AfterfallGust;       // wind: about 0.3 on a calm day, 2 in a storm
 float4 _AfterfallWoodsEye;  // where the levels are measured from, w: how much a long lens brings closer (0: one level is all there is)
-float4 _WoodFade;           // metres from the eye: comes in from x to y, goes from z to w
-float4 _AfterfallWoodsFar;  // the same for the stand-ins far away
+float4 _WoodFade;           // w below zero: x of it has come and y of it has gone, for a tree on its way from one level into another
+float4 _AfterfallWoodsFar;  // the stand-ins far away, in metres from the eye: they come in from x to y and go from z to w
 
 // All corners of what is not drawn meet in one point outside the picture.
 #define WOODS_NOWHERE float4(2.0, 2.0, 2.0, 1.0)
@@ -21,6 +21,7 @@ float WoodsAway(float3 pivot)
 // How much of this level has come (x) and how much is gone (y).
 half2 WoodsShare(float3 pivot, float4 fade)
 {
+    if (fade.w < 0.0) return half2(fade.xy);
     if (fade.w <= 0.0 || _AfterfallWoodsEye.w <= 0.0) return half2(1.0h, 0.0h);
     float away = WoodsAway(pivot);
     return half2(fade.y > 0.0 ? saturate((away - fade.x) / max(0.01, fade.y - fade.x)) : 1.0, saturate((away - fade.z) / max(0.01, fade.w - fade.z)));

@@ -27,6 +27,9 @@ internal sealed class WoodsPicture
         _colour = new Vector3[w * h];
     }
 
+    /// <summary>What the ground is made of; plain earth without it.</summary>
+    public GroundPicture Ground;
+
     public void Add(TreeModel t, Vector3 at, float yaw, float size)
     {
         Matrix4x4 pose = Matrix4x4.CreateScale(size) * Matrix4x4.CreateRotationY(yaw) * Matrix4x4.CreateTranslation(at);
@@ -58,7 +61,12 @@ internal sealed class WoodsPicture
                     Vector3 p = eye + ray * t;
                     float n = 0.8f + 0.4f * TextureSynth.Hash01((int)MathF.Floor(p.X * 9f), (int)MathF.Floor(p.Z * 9f), 3);
                     _depth[y * _w + x] = t;
-                    _colour[y * _w + x] = new Vector3(0.1f, 0.085f, 0.05f) * n * (0.45f + 2.1f * Shadow(p));
+                    if (Ground == null) _colour[y * _w + x] = new Vector3(0.1f, 0.085f, 0.05f) * n * (0.45f + 2.1f * Shadow(p));
+                    else
+                    {
+                        Ground.Sample(p.X, p.Z, t / _scale * MathF.Max(1f, 0.25f * t / eye.Y), out Vector3 albedo, out Vector3 normal, out float hollow);
+                        _colour[y * _w + x] = albedo * (new Vector3(2.5f, 2.3f, 1.9f) * (Shadow(p) * MathF.Max(0f, Vector3.Dot(normal, Sun))) + new Vector3(0.42f, 0.5f, 0.62f) * hollow);
+                    }
                 }
             });
         var tiles = new Action<int, int>[1];

@@ -190,7 +190,7 @@ namespace Afterfall.Presentation
             Ui.AttachGame(this);
             Running = true;
             StartCoroutine(BakeNavMesh());
-            if (Chunks != null && Streets != null && App.OpensOnStreets) yield return WaitForStreets();
+            if (App.OpensOnStreets) yield return WaitForSurroundings();
             Ui.HideLoading();
             Ui.Toast(Session.World.Metrics.Saves == 0 && Session.Now < 5
                 ? OpeningWords()
@@ -299,7 +299,7 @@ namespace Afterfall.Presentation
             // At the wheel or on a ladder the survivor moves with the world (placed from the vehicle or the ladder).
             if (Player.Climbing) Player.transform.position -= delta;
             else if (Player.Vehicle == null) Player.Teleport(Player.transform.position - delta);
-            CameraRig.OnWorldShifted(Player.transform, -delta);
+            CameraRig.OnWorldShifted(-delta);
             Shader.SetGlobalVector("_AfterfallOrigin", new Vector4(Conversions.Origin.x, 0f, Conversions.Origin.z, 0f));
             Physics.SyncTransforms();
             if (_surface != null)
@@ -1039,7 +1039,8 @@ namespace Afterfall.Presentation
         {
             // Asked for again even when it is all there: that keeps it there until the survivor comes, however long the way.
             TerrainTiles?.Prefetch(position, TerrainStreamer.ArrivalRadius);
-            return Running && TerrainTiles != null && TerrainTiles.IsReadyAround(position, TerrainStreamer.ArrivalRadius);
+            bool ground = Running && TerrainTiles != null && TerrainTiles.IsReadyAround(position, TerrainStreamer.ArrivalRadius);
+            return WoodsStandAround(position) && ground;
         }
 
         /// <summary>
@@ -1099,6 +1100,7 @@ namespace Afterfall.Presentation
                 yield break;
             }
             Player.Teleport(spot);
+            CameraRig.Settle();
             Session.ReportPlayerTransform(spot.ToSim(), Session.Player.Yaw, new Afterfall.Domain.World.PlayerActivity());
             Teleporting = false;
             Toast($"Teleported to {label}.", Severity.Info);

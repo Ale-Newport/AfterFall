@@ -17,9 +17,9 @@ namespace Afterfall.Presentation.Art
         {
             switch (v)
             {
-                case 0: return new SpruceForm { Height = 15.5f, Low = 1.7f, Reach = 2.55f, Fill = 1f, Droop = 0.5f, Lean = 0.05f, Tone = new Vector3(0.056f, 0.088f, 0.042f) };
-                case 1: return new SpruceForm { Height = 18f, Low = 4.6f, Reach = 2.2f, Fill = 0.86f, Droop = 0.62f, Lean = -0.12f, Tone = new Vector3(0.062f, 0.088f, 0.036f) }; // from the depth of the forest
-                case 2: return new SpruceForm { Height = 12f, Low = 0.75f, Reach = 2.45f, Fill = 1f, Droop = 0.38f, Lean = 0.04f, Tone = new Vector3(0.05f, 0.088f, 0.05f) }; // grown in the open
+                case 0: return new SpruceForm { Height = 15.5f, Low = 3.1f, Reach = 2.55f, Fill = 1f, Droop = 0.5f, Lean = 0.05f, Tone = new Vector3(0.056f, 0.088f, 0.042f) };
+                case 1: return new SpruceForm { Height = 18f, Low = 5.6f, Reach = 2.2f, Fill = 0.86f, Droop = 0.62f, Lean = -0.12f, Tone = new Vector3(0.062f, 0.088f, 0.036f) }; // from the depth of the forest
+                case 2: return new SpruceForm { Height = 12f, Low = 1.1f, Reach = 2.45f, Fill = 1f, Droop = 0.38f, Lean = 0.04f, Tone = new Vector3(0.05f, 0.088f, 0.05f) }; // grown in the open
                 default: return new SpruceForm { Height = 8.2f, Low = 0.45f, Reach = 1.7f, Fill = 1f, Droop = 0.26f, Lean = 0.03f, Tone = new Vector3(0.068f, 0.108f, 0.046f) }; // young
             }
         }
@@ -202,7 +202,7 @@ namespace Afterfall.Presentation.Art
                 float y = Mix(2f, f.Low, (i + Roll(seed, i, 1)) / stubs), a = i * 2.4f + Roll(seed, i, 2), l = 0.12f + 0.6f * Roll(seed, i, 3) * Roll(seed, i, 4);
                 if (y > f.Low) continue;
                 Vector3 d = Unit(Flat(a) + Up * (0.35f - 0.5f * Roll(seed, i, 5)), Up), from = Axis(y) + d * (Girth(y) * 0.6f);
-                Stem(t.Bark, new[] { from, from + d * l * 0.6f, from + d * l - Up * 0.06f * l }, new[] { 0.03f, 0.022f, 0.012f }, 4, DeadBark, (k, p, n) => new Vector4(0.9f, 0.86f, 0.8f, 0.9f), k => new Vector2(0f, 0f), 1f);
+                Stem(t.Bark, new[] { from, from + d * l * 0.6f, from + d * l - Up * 0.06f * l }, new[] { 0.02f, 0.013f, 0.004f }, 4, DeadBark, (k, p, n) => new Vector4(0.7f, 0.63f, 0.56f, 0.9f), k => new Vector2(0f, 0f), 1f);
             }
 
             var heart = Axis(Mix(f.Low, f.Height, 0.45f));

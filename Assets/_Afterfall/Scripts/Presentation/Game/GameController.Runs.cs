@@ -151,30 +151,35 @@ namespace Afterfall.Presentation
         /// <summary>How far around the survivor the streets have to stand before a game is shown (m), and the longest wait for them (s).</summary>
         internal const float OpeningSight = 180f, OpeningPatience = 8f;
 
-        /// <summary>How long the loading page waited for the streets (s; the tour).</summary>
+        /// <summary>How long the loading page waited for the streets and the woods (s; the tour).</summary>
         internal float OpeningWait { get; private set; }
 
         /// <summary>
-        /// The loading page stays, and with it the pause, until the buildings and streets around the survivor stand: the first
-        /// thing to be seen of a game is not a town putting itself together. A slow computer opens after a while all the same.
-        /// The pause stops the streaming too, and a load makes less land than those streets run through, so the rest is asked for here.
+        /// The loading page stays, and with it the pause, until the buildings, the streets and the woods around the survivor stand:
+        /// the first thing to be seen of a game is not a town or a forest putting itself together. A slow computer opens after a
+        /// while all the same. The pause stops the streaming too, and a load makes less land than those streets run through, so
+        /// the rest is asked for here.
         /// </summary>
-        private IEnumerator WaitForStreets()
+        internal IEnumerator WaitForSurroundings()
         {
             Respawning = true;
             try
             {
-                Ui.ShowLoading("Opening the streets…");
+                bool town = Chunks != null && Streets != null;
                 float began = Time.realtimeSinceStartup;
                 do
                 {
                     yield return null;
-                    Session.World.Layout.RequestSurrounded(Player.transform.position.ToSim(), OpeningSight);
-                    Vector3 at = Player.transform.position.ToWorld();
                     OpeningWait = Time.realtimeSinceStartup - began;
-                    if (Chunks.CompleteAround(at, OpeningSight) && Streets.LaidAround(at, OpeningSight)) break;
+                    if (town)
+                    {
+                        Session.World.Layout.RequestSurrounded(Player.transform.position.ToSim(), OpeningSight);
+                        Vector3 at = Player.transform.position.ToWorld();
+                        town = OpeningWait < OpeningPatience && !(Chunks.CompleteAround(at, OpeningSight) && Streets.LaidAround(at, OpeningSight));
+                    }
+                    Ui.ShowLoading(town ? "Opening the streets…" : "Growing the forest…");
                 }
-                while (OpeningWait < OpeningPatience);
+                while (!WoodsStandAround(Player.transform.position) || town);
             }
             finally
             {

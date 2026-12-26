@@ -597,7 +597,7 @@ namespace Afterfall.Presentation
 
             // Only the valley and Greater Millbrook use these local ground stamps.
             if (!basinGround) PaintPoi(layout, x, z, n2, n3, n4, w);
-            float snow = layout.Chunks is BasinWorld basin ? PaintBiome(biomes?.Sample(x) ?? basin.Biome(x, z), x, z, h, slope, water, n1, n2, n3, n4, w, stamps.Cell) : 0f;
+            float snow = layout.Chunks is BasinWorld basin ? PaintBiome(basin, biomes?.Sample(x) ?? basin.Biome(x, z), x, z, h, slope, water, n1, n2, n3, n4, w, stamps.Cell) : 0f;
 
             // Objects standing on the ground.
             Over(w, TerrainSurfaces.Meadow, stamps.Grass[si]);
@@ -713,10 +713,11 @@ namespace Afterfall.Presentation
             {
                 // A dirt track: two wheel ruts with a grassy strip down the middle.
                 float track = Smooth(half + 0.8f + n3 * 0.5f, half - 0.3f, dist);
-                float rut = Smooth(0.6f, 0.2f, Mathf.Abs(dist - 1.05f));
-                float centre = Smooth(0.5f, 0.15f, dist + n4 * 0.1f);
-                Over(w, TerrainSurfaces.Dirt, track * (0.6f + rut * 0.4f) * (1f - centre * 0.7f));
-                Over(w, TerrainSurfaces.Gravel, track * rut * Smooth(0f, 0.5f, n4) * 0.35f);
+                // Wide enough for texels of a metre, and grown over in places.
+                float rut = Smooth(0.95f, 0.35f, Mathf.Abs(dist - 1.15f)), centre = Smooth(0.85f, 0.25f, dist), grown = Smooth(-0.05f, 0.45f, n3);
+                Over(w, TerrainSurfaces.Dirt, track * (0.15f + rut * 0.8f) * (1f - centre * 0.85f) * (1f - grown * 0.55f));
+                Over(w, TerrainSurfaces.DryGrass, track * centre * 0.6f);
+                Over(w, TerrainSurfaces.Gravel, track * rut * Smooth(0f, 0.5f, n4) * 0.4f);
                 return 0f;
             }
         }
@@ -726,9 +727,9 @@ namespace Afterfall.Presentation
         /// and bare rock in the Scar, heather and peat on the moor, mud and reeds in the marsh, the patchwork
         /// of the farmland (<see cref="PaintFields"/>), and worn urban ground in Kesselmouth.
         /// </summary>
-        private static float PaintBiome(BiomeSample b, float x, float z, float h, float slope, float water, float n1, float n2, float n3, float n4, float[] w, float cell)
+        private static float PaintBiome(BasinWorld basin, BiomeSample b, float x, float z, float h, float slope, float water, float n1, float n2, float n3, float n4, float[] w, float cell)
         {
-            if (b.Farm > 0.05f) PaintFields(b.Farm, cell, x, z, n1, n2, n3, n4, w);
+            if (b.Farm > 0.05f) PaintFields(basin, b.Farm, cell, x, z, n1, n2, n3, n4, w);
             if (b.Moor > 0.05f)
             {
                 Over(w, TerrainSurfaces.DryGrass, b.Moor * 0.65f);

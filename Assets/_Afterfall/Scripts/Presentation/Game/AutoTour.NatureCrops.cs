@@ -21,8 +21,11 @@ namespace Afterfall.Presentation
             gc.Player.Rig.SetVisible(false);
             Vec3 farm = layout.Chunks is BasinWorld basin && basin.IsCoast ? new Vec3(5400f, 0f, 4350f) : s.Player.Position;
             yield return Visit(gc, layout.Ground(farm.X, farm.Z).ToUnity(), "the farmland");
-            yield return Until(() => gc.Woods.Settled, 30f);
             Vector3 middle = Ground(gc, gc.Player.transform.position);
+            // The woods grow round the camera.
+            Aim(gc, middle + new Vector3(0f, 1.9f, -6.2f), middle, 52f);
+            yield return Seconds(1f);
+            yield return Until(() => gc.Woods.Settled, 30f);
             // Seed potatoes teach farming, and a hoe breaks the ground.
             Grant(s.Player.Inventory, "seed_potato", 1);
             Grant(s.Player.Inventory, "garden_hoe", 2);
@@ -43,13 +46,41 @@ namespace Afterfall.Presentation
             if (plots.Count == 0) yield break;
             Vector3 centre = Vector3.zero;
             foreach (Structure p in plots) centre += p.Position.ToUnity() / plots.Count;
-            foreach (float growth in new[] { 0.35f, 1f })
+            foreach ((float growth, string name) in new[] { (0.1f, "nature_59_crops_just_up"), (0.35f, "nature_60_crops_young"), (0.7f, "nature_60b_crops_green"), (1f, "nature_61_crops_ripe") })
             {
                 foreach (Structure p in plots) p.Crop.Growth = growth;
                 yield return Seconds(1f);
                 Aim(gc, centre + new Vector3(0f, 1.9f, -6.2f), centre + Vector3.up * 0.4f, 52f);
-                yield return Capture(growth < 1f ? "nature_60_crops_young" : "nature_61_crops_ripe");
+                yield return Capture(name);
             }
+            // Across the farm on the weakest computer: sown the day before, and ripe.
+            int level = QualitySettings.GetQualityLevel();
+            QualitySettings.SetQualityLevel(0, true);
+            foreach (float growth in new[] { 0.1f, 1f })
+            {
+                foreach (Structure p in plots) p.Crop.Growth = growth;
+                yield return Seconds(1f);
+                Vector3 off = Ground(gc, centre + new Vector3(0f, 0f, -30f)) + Vector3.up * 1.7f;
+                Aim(gc, off, centre + Vector3.up * 0.4f, 60f);
+                yield return Seconds(0.5f);
+                Check(plots.All(p => gc.Sync.StructureViewOf(p.Id).GetComponentsInChildren<MeshRenderer>().Any(r => r.isVisible && r.sharedMaterial == WoodsKit.Crown)), $"All plots show what grows on them from 30 m on Low, {growth * 100f:0}% grown");
+                yield return Capture(growth < 1f ? "nature_65_just_up_from_30_m_low" : "nature_66_ripe_from_30_m_low");
+            }
+            // From the strategic view on Low, where the first leaves once vanished.
+            foreach (Structure p in plots) p.Crop.Growth = 0.35f;
+            var brain = gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>();
+            brain.enabled = true;
+            gc.SetTactical(true);
+            gc.CameraRig.Tactical.Focus(centre, 20f);
+            yield return Seconds(2f);
+            yield return Capture("nature_67_young_strategic_low");
+            gc.SetTactical(false);
+            yield return Seconds(1f);
+            brain.enabled = false;
+            foreach (Structure p in plots) p.Crop.Growth = 1f;
+            QualitySettings.SetQualityLevel(level, true);
+            QualitySettings.vSyncCount = 0;
+            yield return Seconds(1f);
             for (int i = 0; i < plots.Count; i++)
             {
                 Vector3 at = plots[i].Position.ToUnity();

@@ -41,8 +41,7 @@ namespace Afterfall.Presentation
             ClearUnder(_gc.Session.World);
             _bodiesDone = false;
             // The infected find their way between the trees that have just come up near the survivor.
-            Vector3 middle = _gc.NavWindowCentre;
-            if (TileDistance(middle, tile.X, tile.Z) < NavRadius) _gc.MarkNavDirty(new Rect(middle.x - 1f, middle.z - 1f, 2f, 2f));
+            if (tile.Grove.Stands.Length > 0) _gc.MarkNavDirty(new Rect(tile.X * WorldLayout.ChunkSize, tile.Z * WorldLayout.ChunkSize, WorldLayout.ChunkSize, WorldLayout.ChunkSize));
         }
 
         /// <summary>Compares the trees with the world's nodes after anything in the world has changed.</summary>
@@ -98,7 +97,9 @@ namespace Afterfall.Presentation
             _bodiesDone = false;
             if (s.Model >= WoodsKit.Trees && s.Picture == 0) return;
             int px = Mathf.Clamp((int)((s.X - tile.X * WorldLayout.ChunkSize) / PartSize), 0, Parts - 1), pz = Mathf.Clamp((int)((s.Z - tile.Z * WorldLayout.ChunkSize) / PartSize), 0, Parts - 1);
+            if (tile.Stale[pz * Parts + px]) return;
             tile.Stale[pz * Parts + px] = true;
+            tile.StaleParts++;
         }
 
         private bool Find(Vec3 p, out Tile tile, out int index)
@@ -152,7 +153,7 @@ namespace Afterfall.Presentation
                 if (after > 0f) angle -= 2.2f * Mathf.Exp(-after * 4f) * Mathf.Abs(Mathf.Sin(after * 9f));
                 Vector3 at = f.World.FromWorld();
                 float share = Mathf.Clamp01((after - LieTime) / FadeTime), away = Vector3.Distance(at, eye) * zoom;
-                f.Fade.SetVector(FadeId, share <= 0f ? Vector4.zero : new Vector4(0f, 0f, away - share, away - share + 1f));
+                f.Fade.SetVector(FadeId, share <= 0f ? Vector4.zero : new Vector4(1f, share, 0f, -1f));
                 f.Pose[0] = Matrix4x4.TRS(at + Vector3.up * (0.25f * Mathf.Clamp01(k * 1.5f)), Quaternion.AngleAxis(angle, f.Axis) * f.Turn, new Vector3(f.Size.x, f.Size.y, f.Size.x));
                 WoodsKit.Look look = WoodsKit.Get(f.Model, away < 60f ? 0 : 1);
                 var rp = new RenderParams(WoodsKit.Bark)

@@ -14,8 +14,11 @@ namespace Afterfall.Presentation
     // where nothing can be built.
     public sealed partial class Woods
     {
-        /// <summary>How far from the survivor the woodland has bodies, and how far from the middle of the NavMesh it is baked in.</summary>
-        public const float SolidRadius = 70f, NavRadius = 140f;
+        /// <summary>
+        /// How far from the survivor the woodland has bodies, and how far from the middle of the NavMesh to each side it is
+        /// baked in: the window follows the survivor only every 80 m, and even then nobody walks through a trunk within 120 m of him.
+        /// </summary>
+        public const float SolidRadius = 70f, NavRadius = 200f;
         private const int MostMoved = 40;
 
         private sealed class Body
@@ -29,9 +32,11 @@ namespace Afterfall.Presentation
         }
 
         private readonly Dictionary<(Tile, int), Body> _bodies = new Dictionary<(Tile, int), Body>();
-        private readonly Stack<Body> _spare = new Stack<Body>(), _spareStumps = new Stack<Body>();
+        private readonly Stack<Body> _spare = new Stack<Body>();
         private readonly List<(Tile, int)> _gone = new List<(Tile, int)>();
         private readonly HashSet<EntityId> _built = new HashSet<EntityId>();
+        private readonly Dictionary<EntityId, List<(Tile Tile, int Index)>> _cleared = new Dictionary<EntityId, List<(Tile, int)>>();
+        private readonly List<EntityId> _torn = new List<EntityId>();
         private Transform _bodyRoot;
         private Vector3 _bodiesAt = Vector3.one * float.MaxValue;
         private float _bodyScan;
@@ -111,28 +116,25 @@ namespace Afterfall.Presentation
             Body b = _bodies[key];
             _bodies.Remove(key);
             b.Object.SetActive(false);
-            (b.View != null ? _spare : _spareStumps).Push(b);
+            _spare.Push(b);
         }
 
         private void Embody(Tile tile, int index, ref Stand s)
         {
             ResourceNodeDefinition def = _gc.Session.Content.Node(NodeOf(s.Model));
-            Stack<Body> spare = def != null ? _spare : _spareStumps;
+            if (def == null) return;
             Body b;
-            if (spare.Count > 0) b = spare.Pop();
+            if (_spare.Count > 0) b = _spare.Pop();
             else
             {
-                b = new Body { Object = new GameObject(def != null ? "Woodland tree" : "Old stump") { layer = Layers.Resource } };
+                b = new Body { Object = new GameObject("Woodland tree") { layer = Layers.Resource } };
                 b.Object.SetActive(false);
                 b.Object.transform.SetParent(_bodyRoot, false);
                 b.Trunk = b.Object.AddComponent<CapsuleCollider>();
                 b.Block = b.Object.AddComponent<BoxCollider>();
-                if (def != null)
-                {
-                    b.Hitbox = b.Object.AddComponent<BoxCollider>();
-                    b.Hitbox.isTrigger = true;
-                    b.View = b.Object.AddComponent<GrowthView>();
-                }
+                b.Hitbox = b.Object.AddComponent<BoxCollider>();
+                b.Hitbox.isTrigger = true;
+                b.View = b.Object.AddComponent<GrowthView>();
             }
             Transform t = b.Object.transform;
             float size = Mathf.Sqrt(s.Cos * s.Cos + s.Sin * s.Sin);
@@ -153,16 +155,13 @@ namespace Afterfall.Presentation
                 b.Block.center = centre;
                 b.Block.size = extent;
             }
-            if (def != null)
-            {
-                // Something to aim at that is a little wider than the trunk, as on every node.
-                b.Hitbox.center = tree ? new Vector3(0f, 2.5f, 0f) : centre;
-                b.Hitbox.size = tree ? new Vector3(1.2f, 4f, 1.2f) : extent + new Vector3(0.3f, 0.3f, 0.3f);
-                b.View.Def = def;
-                b.View.X = s.X;
-                b.View.Z = s.Z;
-                b.View.Slot = s.Plant;
-            }
+            // Something to aim at that is a little wider than the trunk, as on every node.
+            b.Hitbox.center = tree ? new Vector3(0f, 2.5f, 0f) : centre;
+            b.Hitbox.size = tree ? new Vector3(1.2f, 4f, 1.2f) : extent + new Vector3(0.3f, 0.3f, 0.3f);
+            b.View.Def = def;
+            b.View.X = s.X;
+            b.View.Z = s.Z;
+            b.View.Slot = s.Plant;
             b.Tile = tile;
             b.Index = index;
             b.Object.SetActive(true);
@@ -177,7 +176,7 @@ namespace Afterfall.Presentation
                 return kind == TreeKind.Spruce ? "tree_spruce" : kind == TreeKind.Pine ? "tree_pine" : kind == TreeKind.Birch ? "tree_birch" : kind == TreeKind.Oak ? "tree_oak" : "tree_dead";
             }
             var shrub = (ShrubKind)((model - WoodsKit.Trees) / TreeForge.ShrubVariants);
-            return shrub == ShrubKind.Log ? "log_fallen" : shrub == ShrubKind.Boulder ? "boulder_mossy" : null;
+            return shrub == ShrubKind.Log ? "log_fallen" : shrub == ShrubKind.Boulder ? "boulder_mossy" : shrub == ShrubKind.Stump ? "stump_old" : null;
         }
 
         /// <summary>What a model is to somebody walking into it: an upright trunk, or a block (centre and size, unscaled).</summary>
@@ -205,28 +204,31 @@ namespace Afterfall.Presentation
         // ---------------------------------------------------------------- navigation and building
 
         /// <summary>
-        /// Adds the solid part of the woodland round a place to what the NavMesh is built from. Farther off it is left out:
-        /// nobody sees there that somebody walks through a trunk, and the bake stays short.
+        /// Adds the solid part of the woodland in a square round a place to what the NavMesh is built from. Farther off it is
+        /// left out: nobody sees there that somebody walks through a trunk, and the bake stays short.
         /// </summary>
         public void AddNavSources(List<NavMeshBuildSource> into, Vector3 centre, float radius)
         {
             foreach (KeyValuePair<long, Tile> kv in _tiles)
             {
                 Tile tile = kv.Value;
-                if (tile.Grove == null || TileDistance(centre, tile.X, tile.Z) > radius) continue;
+                if (tile.Grove == null) continue;
+                float lx = centre.x - tile.X * WorldLayout.ChunkSize, lz = centre.z - tile.Z * WorldLayout.ChunkSize;
+                int x0 = Mathf.Max(0, Mathf.FloorToInt((lx - radius) / CellSize)), x1 = Mathf.Min(Cells - 1, Mathf.FloorToInt((lx + radius) / CellSize));
+                int z0 = Mathf.Max(0, Mathf.FloorToInt((lz - radius) / CellSize)), z1 = Mathf.Min(Cells - 1, Mathf.FloorToInt((lz + radius) / CellSize));
                 Stand[] stands = tile.Grove.Stands;
-                for (int i = 0; i < stands.Length; i++)
-                {
-                    ref Stand s = ref stands[i];
-                    if (s.Plant < 0 || s.Gone || !IsSolid(s.Model)) continue;
-                    float dx = s.X - centre.x, dz = s.Z - centre.z;
-                    if (dx * dx + dz * dz > radius * radius) continue;
-                    Shape(s.Model, out _, out Vector3 middle, out Vector3 extent);
-                    float size = Mathf.Sqrt(s.Cos * s.Cos + s.Sin * s.Sin);
-                    Quaternion turn = Quaternion.Euler(0f, Mathf.Atan2(s.Sin, s.Cos) * Mathf.Rad2Deg, 0f);
-                    Vector3 at = new Vector3(s.X, s.Y, s.Z).FromWorld() + turn * middle * size;
-                    into.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = extent * size, transform = Matrix4x4.TRS(at, turn, Vector3.one), area = 0 });
-                }
+                for (int cz = z0; cz <= z1; cz++)
+                    for (int cx = x0; cx <= x1; cx++)
+                        for (int i = tile.Grove.First[cz * Cells + cx]; i < tile.Grove.First[cz * Cells + cx + 1]; i++)
+                        {
+                            ref Stand s = ref stands[i];
+                            if (s.Plant < 0 || s.Gone || !IsSolid(s.Model) || Mathf.Abs(s.X - centre.x) > radius || Mathf.Abs(s.Z - centre.z) > radius) continue;
+                            Shape(s.Model, out _, out Vector3 middle, out Vector3 extent);
+                            float size = Mathf.Sqrt(s.Cos * s.Cos + s.Sin * s.Sin);
+                            Quaternion turn = Quaternion.Euler(0f, Mathf.Atan2(s.Sin, s.Cos) * Mathf.Rad2Deg, 0f);
+                            Vector3 at = new Vector3(s.X, s.Y, s.Z).FromWorld() + turn * middle * size;
+                            into.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = extent * size, transform = Matrix4x4.TRS(at, turn, Vector3.one), area = 0 });
+                        }
             }
         }
 
@@ -244,8 +246,7 @@ namespace Afterfall.Presentation
                 {
                     ref Stand s = ref tile.Grove.Stands[i];
                     if (s.Plant < 0 || s.Gone || !IsSolid(s.Model) || !Within(s, at, half, yaw, 0.35f)) continue;
-                    ResourceNodeDefinition def = _gc.Session.Content.Node(NodeOf(s.Model));
-                    return def != null ? def.Name : "Old Stump";
+                    return _gc.Session.Content.Node(NodeOf(s.Model))?.Name;
                 }
             }
             return null;
@@ -260,6 +261,7 @@ namespace Afterfall.Presentation
         /// <summary>Whatever a survivor builds clears the bushes under it, and a tree if it was put there without asking the ground.</summary>
         private void ClearUnder(WorldState w)
         {
+            Uncover(w);
             foreach (Structure s in w.Structures.Values)
             {
                 if (!s.PlayerBuilt || _built.Contains(s.Id)) continue;
@@ -274,19 +276,55 @@ namespace Afterfall.Presentation
                 foreach (Tile tile in _tiles.Values)
                 {
                     if (tile.Grove == null || TileDistance(at, tile.X, tile.Z) > reach) continue;
-                    int x0 = Mathf.Clamp(Mathf.FloorToInt((at.x - reach - tile.X * WorldLayout.ChunkSize) / CellSize), 0, Cells - 1), x1 = Mathf.Clamp(Mathf.FloorToInt((at.x + reach - tile.X * WorldLayout.ChunkSize) / CellSize), 0, Cells - 1);
-                    int z0 = Mathf.Clamp(Mathf.FloorToInt((at.z - reach - tile.Z * WorldLayout.ChunkSize) / CellSize), 0, Cells - 1), z1 = Mathf.Clamp(Mathf.FloorToInt((at.z + reach - tile.Z * WorldLayout.ChunkSize) / CellSize), 0, Cells - 1);
-                    for (int cz = z0; cz <= z1; cz++)
-                        for (int cx = x0; cx <= x1; cx++)
-                            for (int i = tile.Grove.First[cz * Cells + cx]; i < tile.Grove.First[cz * Cells + cx + 1]; i++)
-                            {
-                                ref Stand stand = ref tile.Grove.Stands[i];
-                                if (stand.Plant < 0 || stand.Gone || Mathf.Abs(stand.Y - at.y) > 4f || !Within(stand, at, half, s.Yaw, stand.Model < WoodsKit.Trees ? 0.3f : Mathf.Min(0.8f, stand.Reach * 0.6f))) continue;
-                                stand.Gone = true;
-                                Spoil(tile, stand);
-                            }
+                    Cover(tile, tile.Grove, 0, s, at, half, reach);
+                    if (tile.Floor != null) Cover(tile, tile.Floor, OnFloor, s, at, half, reach);
                 }
             }
+        }
+
+        private void Cover(Tile tile, Grove g, int mark, Structure s, Vector3 at, Vector3 half, float reach)
+        {
+            int x0 = Mathf.Clamp(Mathf.FloorToInt((at.x - reach - tile.X * WorldLayout.ChunkSize) / CellSize), 0, Cells - 1), x1 = Mathf.Clamp(Mathf.FloorToInt((at.x + reach - tile.X * WorldLayout.ChunkSize) / CellSize), 0, Cells - 1);
+            int z0 = Mathf.Clamp(Mathf.FloorToInt((at.z - reach - tile.Z * WorldLayout.ChunkSize) / CellSize), 0, Cells - 1), z1 = Mathf.Clamp(Mathf.FloorToInt((at.z + reach - tile.Z * WorldLayout.ChunkSize) / CellSize), 0, Cells - 1);
+            for (int cz = z0; cz <= z1; cz++)
+                for (int cx = x0; cx <= x1; cx++)
+                    for (int i = g.First[cz * Cells + cx]; i < g.First[cz * Cells + cx + 1]; i++)
+                    {
+                        ref Stand stand = ref g.Stands[i];
+                        if (stand.Plant < 0 || stand.Gone || Mathf.Abs(stand.Y - at.y) > 4f || !Within(stand, at, half, s.Yaw, stand.Model < WoodsKit.Trees ? 0.3f : Mathf.Min(0.8f, stand.Reach * 0.6f))) continue;
+                        stand.Gone = true;
+                        if (mark == 0) Spoil(tile, stand);
+                        if (!_cleared.TryGetValue(s.Id, out List<(Tile, int)> under)) _cleared[s.Id] = under = new List<(Tile, int)>();
+                        under.Add((tile, i | mark));
+                    }
+        }
+
+        /// <summary>What stood where a building was taken down comes back, as it does when the game is loaded; unless it was cut meanwhile.</summary>
+        private void Uncover(WorldState w)
+        {
+            _torn.Clear();
+            foreach (EntityId id in _cleared.Keys)
+                if (!w.Structures.ContainsKey(id)) _torn.Add(id);
+            if (_torn.Count == 0) return;
+            foreach (EntityId id in _torn)
+            {
+                foreach ((Tile tile, int i) in _cleared[id])
+                {
+                    if (!_tiles.TryGetValue(ChunkContent.ChunkKey(tile.X, tile.Z), out Tile now) || now != tile) continue;
+                    if ((i & OnFloor) != 0)
+                    {
+                        if (tile.Floor != null) tile.Floor.Stands[i & ~OnFloor].Gone = false;
+                        continue;
+                    }
+                    tile.Grove.Stands[i].Gone = false;
+                    Spoil(tile, tile.Grove.Stands[i]);
+                }
+                _cleared.Remove(id);
+            }
+            foreach (EntityId id in _felled)
+                if (w.ResourceNodes.TryGetValue(id, out ResourceNodeState n) && n.Depleted) Set(n, true);
+            // Another building may stand on some of it.
+            _built.Clear();
         }
     }
 }

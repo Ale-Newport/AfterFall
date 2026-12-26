@@ -18,6 +18,9 @@ namespace Afterfall.Presentation
         /// <summary>All models in one row: the shapes of the trees, then three of every kind of undergrowth.</summary>
         public const int Trees = TreeForge.Shapes, Models = Trees + TreeForge.ShrubKinds * TreeForge.ShrubVariants, Levels = TreeForge.Levels;
 
+        /// <summary>The first of the models that cover the forest floor in patches. After them come only those that stand on their own (<see cref="Place"/>).</summary>
+        public const int Floor = Trees + (int)ShrubKind.Ferns * TreeForge.ShrubVariants;
+
         /// <summary>A model at one level of detail.</summary>
         public sealed class Look
         {

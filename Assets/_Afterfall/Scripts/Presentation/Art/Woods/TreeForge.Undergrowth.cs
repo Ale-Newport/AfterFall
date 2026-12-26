@@ -5,12 +5,12 @@ using System.Numerics;
 namespace Afterfall.Presentation.Art
 {
     /// <summary>What grows and lies under and between the trees.</summary>
-    public enum ShrubKind { YoungSpruce, YoungBirch, Hazel, Bramble, Berries, BerriesPicked, Log, LogSplit, Stump, Boulder, BoulderBroken }
+    public enum ShrubKind { YoungSpruce, YoungBirch, Hazel, Bramble, Berries, BerriesPicked, Log, LogSplit, Stump, Boulder, BoulderBroken, Ferns, Heath, Grasses, Stones, Rock, RockMined, Ore, OreMined }
 
     // Saplings, bushes and old wood on the ground, in two levels of detail.
     public static partial class TreeForge
     {
-        public const int ShrubLevels = 2, ShrubVariants = 3, ShrubKinds = 11;
+        public const int ShrubLevels = 2, ShrubVariants = 3, ShrubKinds = 19;
 
         public static TreeModel Grow(ShrubKind kind, int variant, int level)
         {
@@ -21,7 +21,7 @@ namespace Afterfall.Presentation.Art
                 case ShrubKind.YoungSpruce:
                     SpruceLike(t, new SpruceForm
                     {
-                        Height = variant == 0 ? 2.1f : variant == 1 ? 3.3f : 1.35f, Low = 0.12f, Reach = variant == 0 ? 0.8f : variant == 1 ? 1.02f : 0.6f, Fill = 1f, Droop = 0.1f, Lean = 0.02f, Tone = new Vector3(0.072f, 0.118f, 0.05f)
+                        Height = variant == 0 ? 2.1f : variant == 1 ? 2.4f : 1.35f, Low = 0.12f, Reach = variant == 0 ? 0.8f : variant == 1 ? 0.88f : 0.6f, Fill = 1f, Droop = 0.1f, Lean = 0.02f, Tone = new Vector3(0.072f, 0.118f, 0.05f)
                     }, seed, level + 0, 0.6f);
                     break;
                 case ShrubKind.YoungBirch: YoungBirch(t, seed, variant, level); break;
@@ -32,6 +32,14 @@ namespace Afterfall.Presentation.Art
                 case ShrubKind.Log: Log(t, seed, variant, level, false); break;
                 case ShrubKind.LogSplit: Log(t, seed, variant, level, true); break;
                 case ShrubKind.Stump: OldStump(t, seed, variant, level); break;
+                case ShrubKind.Ferns: Ferns(t, seed, variant, level); break;
+                case ShrubKind.Heath: Heath(t, seed, variant, level); break;
+                case ShrubKind.Grasses: Grasses(t, seed, variant, level); break;
+                case ShrubKind.Stones: Stones(t, seed, variant, level); break;
+                case ShrubKind.Rock:
+                case ShrubKind.RockMined: Rock(t, 9400 + variant * 53, variant, level, kind == ShrubKind.RockMined); break;
+                case ShrubKind.Ore:
+                case ShrubKind.OreMined: Ore(t, 9700 + variant * 53, variant, level, kind == ShrubKind.OreMined); break;
                 default: Boulder(t, 9100 + variant * 53, variant, level, kind == ShrubKind.BoulderBroken); break;
             }
             t.Measure();
@@ -42,7 +50,7 @@ namespace Afterfall.Presentation.Art
 
         private static void YoungBirch(TreeModel t, int seed, int v, int level)
         {
-            float height = v == 0 ? 3.6f : v == 1 ? 4.6f : 2.5f;
+            float height = v == 0 ? 1.9f : v == 1 ? 2.25f : 1.5f;
             var tone = new Vector3(0.108f, 0.156f, 0.046f);
             int stems = v == 2 ? 3 : v == 0 ? 2 : 1, twig = 0;
             for (int s = 0; s < stems; s++)
@@ -59,10 +67,10 @@ namespace Afterfall.Presentation.Art
                     width[r] = Mix(0.012f + 0.006f * tall, 0.003f, r / (rows - 1f));
                 }
                 Stem(t.Bark, path, width, level == 0 ? 5 : 3, BirchBark, (r, p, n) => new Vector4(Mix(0.75f, 0.24f, r / (rows - 1f)), Mix(0.66f, 0.17f, r / (rows - 1f)), Mix(0.55f, 0.13f, r / (rows - 1f)), 0.8f), r => new Vector2(0.03f * tall * r / (rows - 1f), phase), 1f, false);
-                int many = level == 0 ? (int)(tall * 9f) : (int)(tall * 2.6f);
+                int many = level == 0 ? 6 + (int)(tall * 9f) : 2 + (int)(tall * 2.6f);
                 for (int i = 0; i < many; i++, twig++)
                 {
-                    float k = i == many - 1 ? 0.985f : Mix(0.2f, 1f, (i + Roll(seed, twig, 4)) / many), b = twig * 2.39996f, size = (level == 0 ? 0.62f : 1.15f) * Roll(seed, twig, 5, 0.75f, 1.2f) * Mix(1.1f, 0.75f, k);
+                    float k = i == many - 1 ? 0.985f : Mix(0.2f, 1f, (i + Roll(seed, twig, 4)) / many), b = twig * 2.39996f, size = (level == 0 ? 0.5f : 0.9f) * Roll(seed, twig, 5, 0.75f, 1.2f) * Mix(1.1f, 0.75f, k);
                     Vector3 way = Unit(Flat(b) + Up * Roll(seed, twig, 6, 0.1f, 1.1f), Up);
                     Vector3 side = Unit(Vector3.Cross(way, Up * 0.8f + Flat(b + 1.5f) * 0.7f), Vector3.UnitX) * (size * 0.45f);
                     float shade = Roll(seed, twig, 7, 0.84f, 1.16f), open = Mix(0.55f, 1f, k);
@@ -90,10 +98,10 @@ namespace Afterfall.Presentation.Art
                     width[r] = Mix(0.022f, 0.005f, r / (rows - 1f)) * height / 2.7f;
                 }
                 Stem(t.Bark, path, width, level == 0 ? 4 : 3, BirchBark, (r, p, n) => new Vector4(0.36f, 0.27f, 0.2f, Mix(0.35f, 0.7f, r / (rows - 1f))), r => new Vector2(0.04f * r / (rows - 1f), phase), 1f, false);
-                int many = level == 0 ? 10 : 3;
+                int many = level == 0 ? 19 : 5;
                 for (int i = 0; i < many; i++, leaf++)
                 {
-                    float k = i == many - 1 ? 0.97f : Mix(0.22f, 0.97f, (i + 0.2f + 0.6f * Roll(seed, leaf, 5)) / many), b = a + (Roll(seed, leaf, 6) - 0.5f) * 3.4f, size = (level == 0 ? 0.52f : 1.02f) * Roll(seed, leaf, 7, 0.8f, 1.2f) * height / 2.7f;
+                    float k = i == many - 1 ? 0.97f : Mix(0.1f, 0.97f, (i + 0.2f + 0.6f * Roll(seed, leaf, 5)) / many), b = a + (Roll(seed, leaf, 6) - 0.5f) * 4f, size = (level == 0 ? 0.4f : 0.86f) * Roll(seed, leaf, 7, 0.8f, 1.2f) * height / 2.7f;
                     Vector3 way = Unit(Flat(b) * 0.9f + Up * Roll(seed, leaf, 8, -0.1f, 0.85f), Up), c = At(k);
                     Vector3 side = Unit(Vector3.Cross(way, Up + Flat(b + 2f) * 0.6f), Vector3.UnitX) * (size * 0.46f);
                     float shade = Roll(seed, leaf, 9, 0.84f, 1.16f), reach = height * 0.55f;
@@ -119,7 +127,7 @@ namespace Afterfall.Presentation.Art
                 sprays.Add((c - way * (size * 0.3f), way * size, side));
                 Card(t.Crown, LeafAtlas.Shoot, c - way * (size * 0.3f), way * size, side, level == 0 ? 0.3f : 0f, 0.25f, 1, (p, n) => Unit(new Vector3(p.X, p.Y * 0.5f, p.Z) * (0.7f / wide) + Up * 0.5f + n * 0.5f, Up), (p, w) => Shade(p, shade), swing, swing + 0.02f, phase, (q & 1) == 0);
             }
-            float leafy = (level == 0 ? 0.46f : 0.9f) * (0.45f + 0.55f * tall);
+            float leafy = (level == 0 ? 0.36f : 0.8f) * (0.45f + 0.55f * tall);
             for (int s = 0; s < canes; s++)
             {
                 // Canes root here and there and arch over each other down to the ground.
@@ -127,11 +135,11 @@ namespace Afterfall.Presentation.Art
                 Vector3 foot = Flat(a + 1.9f) * stand;
                 Vector3 At(float k) => foot + Flat(a) * (reach * k) + Up * (high * MathF.Sin(MathF.Min(1f, k * 1.02f) * 2.75f) + 0.02f);
                 if (level == 0) Stem(t.Bark, new[] { At(0f) - Up * 0.1f, At(0.18f), At(0.36f), At(0.54f), At(0.72f) }, new[] { 0.01f, 0.009f, 0.007f, 0.005f, 0.003f }, 3, SpruceBark, (r, p, n) => new Vector4(0.5f, 0.36f, 0.27f, 0.4f), r => new Vector2(0.007f * r, phase), 1f, false);
-                int many = level == 0 ? 6 : 2;
+                int many = level == 0 ? 10 : 3;
                 for (int i = 0; i < many; i++) Leaves(At(Mix(0.12f, 1f, (i + 0.5f * Roll(seed, leaf, 5) + 0.25f) / many)), a, leafy, phase + i, 0.012f);
             }
             // A skirt of leaves down to the ground hides the feet of the canes.
-            int skirt = level == 0 ? 14 : 5;
+            int skirt = level == 0 ? 24 : 7;
             for (int i = 0; i < skirt; i++)
             {
                 float a = i * 6.2831853f / skirt + 0.4f * Roll(seed, i, 12);
@@ -229,25 +237,28 @@ namespace Afterfall.Presentation.Art
             Vector4 Skin(Vector3 p, Vector3 n)
             {
                 float moss = Smooth(-0.1f, 0.6f, p.Y / high + 0.5f * MathF.Sin(MathF.Atan2(n.Z, n.X) * 2f + v));
-                return new Vector4(Mix(0.75f, 0.38f, moss), Mix(0.68f, 0.44f, moss), Mix(0.58f, 0.22f, moss), Mix(0.45f, 1f, Smooth(-0.05f, 0.4f, p.Y)));
+                return new Vector4(Mix(1.15f, 0.62f, moss), Mix(1.05f, 0.72f, moss), Mix(0.94f, 0.34f, moss), Mix(0.62f, 1f, Smooth(-0.05f, 0.3f, p.Y)));
             }
             Stem(t.Bark, new[] { -Up * 0.25f, Vector3.Zero, Up * high * 0.3f, Up * high }, new[] { girth * 1.75f, girth * 1.5f, girth * 1.12f, girth }, sides, v == 1 ? OakBark : SpruceBark, (r, p, n) => Skin(p, n), r => Vector2.Zero, 0f, false, 0.3f);
-            // Its rim is jagged, its heart has rotted away.
+            // An old cut: grey wood in rings, split from the heart outwards, crumbling at the rim and green where the rain stands.
+            const int circles = 6;
             int first = t.Bark.Points.Count;
-            for (int ring = 0; ring < 3; ring++)
+            float split = Roll(seed, 0, 53) * 6.283f;
+            for (int ring = 0; ring <= circles; ring++)
                 for (int k = 0; k <= sides; k++)
                 {
-                    float a = k * 6.2831853f / sides, r = ring == 0 ? girth * 1.0f : ring == 1 ? girth * 0.8f : girth * 0.3f, y = ring == 0 ? high - 0.01f : ring == 1 ? high + 0.02f + 0.24f * Roll(seed, k % sides, 51) * Roll(seed, k % sides, 52) : high * 0.55f;
-                    var n = Unit(ring == 2 ? Up : Flat(a) * (ring == 0 ? 0.7f : -0.5f) + Up * 0.6f, Up);
-                    t.Bark.Add(Flat(a) * r + Up * y, n, ring == 2 ? new Vector4(0.3f, 0.24f, 0.17f, 0.4f) : new Vector4(0.62f, 0.52f, 0.38f, 0.95f), new Vector3(k / (float)sides * 2f, ring * 0.12f, DeadBark), Vector2.Zero);
+                    float s = 1f - ring / (float)circles, a = k * 6.2831853f / sides, chip = Roll(seed, k % sides, 51) * Roll(seed, k % sides, 52);
+                    float gap = MathF.Exp(-MathF.Pow(MathF.IEEERemainder(a - split, 6.2831853f) * (0.6f + 2.4f * s), 2f)), y = high + (ring == 0 ? -0.01f : 0.05f * chip * s - 0.05f * (1f - s) * (1f - s) - 0.035f * gap * s);
+                    float moss = Smooth(0.45f, 0.85f, Roll(seed, k % sides + ring * 19, 54) * 0.5f + 0.55f * (1f - MathF.Abs(s - 0.6f))), tone = ((ring & 1) == 0 ? 1.12f : 0.9f) * Mix(0.62f, 1f, s) * (1f - 0.45f * gap) * Roll(seed, k % sides + ring * 23, 55, 0.9f, 1.1f);
+                    var n = Unit(Up + new Vector3(Roll(seed, k % sides + ring * 29, 56) - 0.5f, 0f, Roll(seed, k % sides + ring * 31, 57) - 0.5f) * 0.4f + (ring == 0 ? Flat(a) * 0.8f : Vector3.Zero), Up);
+                    t.Bark.Add(Flat(a) * (girth * s * (ring == 0 ? 1f : 0.985f)) + Up * y, n, new Vector4(tone * Mix(1f, 0.62f, moss), tone * Mix(0.92f, 0.7f, moss), tone * Mix(0.8f, 0.36f, moss), Mix(0.7f, 1f, s)), new Vector3(k / (float)sides * 2f, s * 0.2f, DeadBark), Vector2.Zero);
                 }
-            for (int ring = 0; ring < 2; ring++)
+            for (int ring = 0; ring < circles; ring++)
                 for (int k = 0; k < sides; k++)
                 {
                     int a = first + ring * (sides + 1) + k, b = a + 1, c = a + sides + 1, d = c + 1;
-                    Vector3 o = t.Bark.Normals[a];
-                    t.Bark.Face(a, c, b, o);
-                    t.Bark.Face(b, c, d, o);
+                    t.Bark.Face(a, c, b, Up);
+                    if (ring < circles - 1) t.Bark.Face(b, c, d, Up);
                 }
         }
     }

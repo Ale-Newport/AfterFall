@@ -5,7 +5,7 @@ using Afterfall.Core;
 namespace Afterfall.Domain.World
 {
     /// <summary>What grows or lies between the resource nodes of the countryside.</summary>
-    public enum Growth : byte { Spruce, Pine, Birch, Oak, DeadTree, Log, Boulder, YoungSpruce, YoungBirch, Hazel, Bramble, Stump }
+    public enum Growth : byte { Spruce, Pine, Birch, Oak, DeadTree, Log, Boulder, YoungSpruce, YoungBirch, Hazel, Bramble, Stump, Fern, Heath, Grass, Stones }
 
     /// <summary>One plant (or trunk, or boulder) of a tile: its place, turn, size and the slot that names it.</summary>
     public struct Plant
@@ -16,7 +16,7 @@ namespace Afterfall.Domain.World
 
         public Vec3 Position => new Vec3(X, Y, Z);
 
-        /// <summary>The resource node it is once somebody works on it; null for what cannot be worked (young trees, bushes, old stumps).</summary>
+        /// <summary>The resource node it is once somebody works on it; null for what cannot be worked (young trees, bushes).</summary>
         public string NodeId => NodeOf(Kind);
 
         public static string NodeOf(Growth kind)
@@ -30,6 +30,7 @@ namespace Afterfall.Domain.World
                 case Growth.DeadTree: return "tree_dead";
                 case Growth.Log: return "log_fallen";
                 case Growth.Boulder: return "boulder_mossy";
+                case Growth.Stump: return "stump_old";
                 default: return null;
             }
         }
@@ -188,7 +189,11 @@ namespace Afterfall.Domain.World
         private const int Kept = 40;
         /// <summary>Metres between the places where a tree may stand, a bush may stand, and something heavy may lie.</summary>
         public const float TreeGrid = 512f / 104f, BushGrid = 512f / 150f, HeavyGrid = 16f;
-        private const int Trees = 104, Bushes = 150, Heavies = 32, BushSlots = 100000, HeavySlots = 200000;
+        /// <summary>Metres between the bushes that close a hedge, and between the patches that cover the forest floor.</summary>
+        public const float HedgeGrid = 2f, FloorGrid = 512f / 160f;
+        /// <summary>The first slot of the bushes that close a hedge: they are only seen from near.</summary>
+        public const int HedgeSlots = 300000;
+        private const int Trees = 104, Bushes = 150, Heavies = 32, Hedges = 256, Floors = 160, BushSlots = 100000, HeavySlots = 200000, FloorSlots = 400000;
 
         private readonly object _lock = new object();
         private readonly Dictionary<long, Tile> _tiles = new Dictionary<long, Tile>();
@@ -281,15 +286,7 @@ namespace Afterfall.Domain.World
 
             var plants = new List<Plant>(field.Any ? 8000 : 600);
             var rng = DeterministicRandom.Derive(seed, $"woodland:{tx}:{tz}");
-            float sea = Math.Max(layout.SeaLevel, layout.WaterLevel) + 0.9f;
-
-            bool Stand(float x, float z, Growth kind, float yaw, float scale, int slot, float steepest)
-            {
-                float y = layout.HeightAt(x, z);
-                if (y < sea || layout.Height.SlopeDegrees(x, z) > steepest || layout.IsWater(x + 2.5f, z) || layout.IsWater(x - 2.5f, z) || layout.IsWater(x, z + 2.5f) || layout.IsWater(x, z - 2.5f)) return false;
-                plants.Add(new Plant { X = x, Y = y, Z = z, Yaw = yaw, Scale = scale, Kind = kind, Slot = slot });
-                return true;
-            }
+            bool Stand(float x, float z, Growth kind, float yaw, float scale, int slot, float steepest) => Put(layout, plants, x, z, kind, yaw, scale, slot, steepest);
 
             // Every place draws the same count of numbers whatever becomes of it, so one thing never moves another.
             // Something heavy first: the trees keep clear of it.
@@ -349,7 +346,8 @@ namespace Afterfall.Domain.World
                 if (ground.At(x, z) == 2) continue;
                 if (hedge >= 0.2f && cover < 0.3f)
                 {
-                    if (roll < 0.97f * hedge) Stand(x, z, kindRoll < 0.68f ? Growth.Hazel : kindRoll < 0.96f ? Growth.Bramble : Growth.YoungBirch, yaw, kindRoll < 0.68f ? 0.85f + 0.55f * size : 1.1f + 0.6f * size, BushSlots + k, 30f);
+                    Growth hedged = kindRoll < 0.68f ? Growth.Hazel : kindRoll < 0.96f ? Growth.Bramble : Growth.YoungBirch;
+                    if (roll < 0.97f * hedge) Stand(x, z, hedged, yaw, BushSize(hedged, true, size), BushSlots + k, 30f);
                     continue;
                 }
                 if (field.Trail(x, z) < 1.5f) continue;
@@ -362,12 +360,124 @@ namespace Afterfall.Domain.World
                 if (kindRoll < 0.75f * spruces) kind = Growth.YoungSpruce;
                 else if (edge > 0.4f) kind = kindRoll < 0.86f ? size < 0.45f ? Growth.Bramble : Growth.Hazel : Growth.YoungBirch;
                 else kind = kindRoll < 0.5f ? Growth.Bramble : kindRoll < 0.72f ? Growth.Hazel : kindRoll < 0.9f ? Growth.YoungSpruce : Growth.YoungBirch;
-                float scale = kind == Growth.YoungSpruce ? 0.45f + 0.8f * size * size : 0.65f + 0.55f * size;
-                Stand(x, z, kind, yaw, scale, BushSlots + k, 36f);
+                Stand(x, z, kind, yaw, BushSize(kind, false, size), BushSlots + k, 36f);
+            }
+
+            // What closes the gaps of a hedge down to the ground, last of all: nothing that stood before moves for it.
+            if (farms)
+            {
+                rng = DeterministicRandom.Derive(seed, $"hedges:{tx}:{tz}");
+                for (int k = 0; k < Hedges * Hedges; k++)
+                {
+                    float x = x0 + (k % Hedges + 0.2f + 0.6f * rng.NextFloat()) * HedgeGrid, z = z0 + (k / Hedges + 0.2f + 0.6f * rng.NextFloat()) * HedgeGrid;
+                    float kindRoll = rng.NextFloat(), yaw = rng.Range(0f, 360f), size = rng.NextFloat();
+                    // Narrower than the hedge: it makes it thick, not wide.
+                    if (basin.Hedge(x, z) < 0.6f || field.Cover(x, z) >= 0.3f || ground.At(x, z) == 2) continue;
+                    Growth hedged = kindRoll < 0.6f ? Growth.Bramble : Growth.Hazel;
+                    Stand(x, z, hedged, yaw, hedged == Growth.Hazel ? 0.5f + 0.35f * size : 1f + 0.5f * size, HedgeSlots + k, 30f);
+                }
             }
 
             Sort(tile, plants);
             return tile;
+        }
+
+        /// <summary>How far the long grass of a wood runs out into the open, less and less of it (m).</summary>
+        private const float Fringe = 16f;
+
+        /// <summary>The most of a forest at <paramref name="away"/> metres to the four sides of a place.</summary>
+        private static float Beside(WoodlandField field, float x, float z, float away) =>
+            Math.Max(Math.Max(field.Cover(x + away, z), field.Cover(x - away, z)), Math.Max(field.Cover(x, z + away), field.Cover(x, z - away)));
+
+        /// <summary>Whether a tile has slopes that shed stones.</summary>
+        private static bool Slopes(WorldLayout layout, float x0, float z0)
+        {
+            for (int k = 0; k < 256; k++)
+                if (layout.Height.SlopeDegrees(x0 + 16f + k % 16 * 32f, z0 + 16f + k / 16 * 32f) > 18f) return true;
+            return false;
+        }
+
+        private static bool Put(WorldLayout layout, List<Plant> plants, float x, float z, Growth kind, float yaw, float scale, int slot, float steepest)
+        {
+            float y = layout.HeightAt(x, z);
+            if (y < Math.Max(layout.SeaLevel, layout.WaterLevel) + 0.9f || layout.Height.SlopeDegrees(x, z) > steepest || layout.IsWater(x + 2.5f, z) || layout.IsWater(x - 2.5f, z) || layout.IsWater(x, z + 2.5f) || layout.IsWater(x, z - 2.5f)) return false;
+            plants.Add(new Plant { X = x, Y = y, Z = z, Yaw = yaw, Scale = scale, Kind = kind, Slot = slot });
+            return true;
+        }
+
+        /// <summary>
+        /// What covers the floor of a tile's woods between everything that <see cref="Plants"/> holds: ferns where it is damp,
+        /// bilberries under the conifers, long grass where light falls in, along the hedges and some way out of the wood, and small stones, most of them on slopes.
+        /// It lies at fixed places like the rest but is only there to be seen: nobody can work on it, nothing walks round it, and it is not
+        /// kept here. Null as long as the tile's own content is missing.
+        /// </summary>
+        public Tile Undergrowth(WorldLayout layout, int seed, ChunkContent chunk, int tx, int tz)
+        {
+            Tile above = Plants(layout, seed, chunk, tx, tz);
+            if (above == null) return null;
+            float x0 = tx * WorldLayout.ChunkSize, z0 = tz * WorldLayout.ChunkSize;
+            WoodlandField field = Field(layout, seed, tx, tz);
+            var tile = new Tile { X = tx, Z = tz, Plants = Array.Empty<Plant>() };
+            var basin = layout.Chunks as BasinWorld;
+            bool farms = basin != null && basin.HasFarms(x0, z0), slopes = Slopes(layout, x0, z0);
+            if (!field.Any && !farms && !slopes) return tile;
+            var ground = new WoodlandGround(x0, z0);
+            Block(layout, chunk, tx, tz, ground);
+            foreach (WoodlandClearing c in Clearings) ground.Disc(c.X, c.Z, c.Radius, c.Radius);
+            foreach (Plant p in above.Plants)
+            {
+                if (p.Kind == Growth.Log) ground.Box(p.X, p.Z, 2.4f * p.Scale, 0f, p.Yaw, 0.7f, 0.7f);
+                else if (p.Kind == Growth.Boulder || p.Kind == Growth.Stump) ground.Disc(p.X, p.Z, p.Scale, p.Scale);
+            }
+            var plants = new List<Plant>(field.Any ? 12000 : 1000);
+            var rng = DeterministicRandom.Derive(seed, $"undergrowth:{tx}:{tz}");
+            for (int k = 0; k < Floors * Floors; k++)
+            {
+                float x = x0 + (k % Floors + 0.08f + 0.84f * rng.NextFloat()) * FloorGrid, z = z0 + (k / Floors + 0.08f + 0.84f * rng.NextFloat()) * FloorGrid;
+                float roll = rng.NextFloat(), kindRoll = rng.NextFloat(), yaw = rng.Range(0f, 360f), size = 0.78f + 0.46f * rng.NextFloat(), cover = field.Cover(x, z);
+                float hedge = cover < 0.3f && farms ? basin.Hedge(x, z) : 0f;
+                if (ground.At(x, z) == 2) continue;
+                if (cover < 0.02f && hedge < 0.1f)
+                {
+                    // Long grass and ferns run out into the open from under the last trees; stones lie on what is steep.
+                    float fringe = Math.Max(0.68f * WoodlandField.Smooth(0.02f, 0.4f, Beside(field, x, z, 6f)), 0.17f * WoodlandField.Smooth(0.02f, 0.4f, Beside(field, x, z, Fringe)));
+                    float shed = slopes ? 0.8f * WoodlandField.Smooth(17f, 30f, layout.Height.SlopeDegrees(x, z)) * WoodlandField.Smooth(-0.2f, 0.15f, Noise.Fbm(seed + 875, x * 0.045f, z * 0.045f, 2)) : 0f;
+                    if (roll > Math.Max(fringe, shed) || farms && basin.Biome(x, z).Farm > 0.35f) continue;
+                    if (shed > fringe) Put(layout, plants, x, z, kindRoll < 0.72f ? Growth.Stones : Growth.Grass, yaw, kindRoll < 0.72f ? size * 1.5f : size * 0.8f, FloorSlots + k, 46f);
+                    else Put(layout, plants, x, z, kindRoll < 0.76f ? Growth.Grass : kindRoll < 0.94f ? Growth.Fern : Growth.Heath, yaw, size * (0.7f + 0.5f * fringe), FloorSlots + k, 38f);
+                    continue;
+                }
+                if (hedge >= 0.1f && cover < 0.3f)
+                {
+                    if (roll < 0.35f + hedge) Put(layout, plants, x, z, kindRoll < 0.8f ? Growth.Grass : Growth.Fern, yaw, size * 1.1f, FloorSlots + k, 30f);
+                    continue;
+                }
+                float trail = field.Trail(x, z);
+                if (trail < 1.9f) continue;
+                float conifers = Noise.Fbm(seed + 821, x * 0.0075f, z * 0.0075f, 3), light = WoodlandField.Smooth(0.9f, 0.45f, cover), steep = layout.Height.SlopeDegrees(x, z);
+                float heath = WoodlandField.Smooth(-0.06f, 0.2f, Noise.Fbm(seed + 872, x * 0.034f, z * 0.034f, 2) + 0.35f * conifers);
+                float fern = WoodlandField.Smooth(-0.02f, 0.2f, Noise.Fbm(seed + 873, x * 0.038f, z * 0.038f, 2) - 0.3f * conifers);
+                float grass = Math.Max(light, 0.8f * WoodlandField.Smooth(0.02f, 0.3f, Noise.Fbm(seed + 874, x * 0.046f, z * 0.046f, 2)));
+                float stones = 0.02f + 0.1f * WoodlandField.Smooth(12f, 30f, steep), sum = heath + fern + grass + stones;
+                // Here a thicket, there bare litter.
+                if (roll > (0.1f + 0.82f * Math.Min(1f, Math.Max(heath, Math.Max(fern, grass)))) * Math.Min(1f, 0.25f + cover * 4f)) continue;
+                kindRoll *= sum;
+                Growth kind = kindRoll < stones ? Growth.Stones : kindRoll < stones + heath ? Growth.Heath : kindRoll < stones + heath + fern ? Growth.Fern : Growth.Grass;
+                Put(layout, plants, x, z, kind, yaw, trail < 3f ? size * 0.75f : size, FloorSlots + k, 38f);
+            }
+            Sort(tile, plants);
+            return tile;
+        }
+
+        /// <summary>
+        /// The size of a bush or a young tree, by a roll from 0 to 1. Young trees stay below three metres: what looks like a
+        /// tree can be cut and stands in the way, and they cannot and do not.
+        /// </summary>
+        public static float BushSize(Growth kind, bool hedge, float roll)
+        {
+            if (kind == Growth.YoungSpruce) return 0.45f + 0.8f * roll * roll;
+            if (!hedge) return 0.65f + 0.55f * roll;
+            return kind == Growth.Hazel ? 0.85f + 0.55f * roll : kind == Growth.YoungBirch ? 0.95f + 0.3f * roll : 1.1f + 0.6f * roll;
         }
 
         /// <summary>Spruce and pine high up and in their own stands, birch at the edges, oak lower down.</summary>

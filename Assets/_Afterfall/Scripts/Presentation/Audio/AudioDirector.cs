@@ -150,8 +150,8 @@ namespace Afterfall.Presentation
         {
             if (!_gc.Session.World.ResourceNodes.TryGetValue(e.NodeId, out ResourceNodeState n)) return;
             ResourceNodeDefinition def = _gc.Session.Content.Node(n.DefId);
-            string clip = def.Visual.StartsWith("tree") || def.Visual == "branches" ? "impact_wood"
-                : def.Visual == "rock" || def.Visual == "ore" ? "impact_stone"
+            string clip = def.Visual.StartsWith("tree") || def.Visual == "branches" || def.Visual == "log" || def.Visual == "stump" ? "impact_wood"
+                : def.Visual == "rock" || def.Visual == "ore" || def.Visual == "boulder" ? "impact_stone"
                 : def.Visual == "scrap" || def.Visual == "car" || def.Visual == "transformer" || def.Visual == "pump_gas" ? "impact_metal"
                 : "impact_soft";
             PlayAt(clip, n.Position.ToUnity() + Vector3.up, 0.8f);

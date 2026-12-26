@@ -19,15 +19,15 @@ namespace Afterfall.Presentation.Art
         /// <summary>Linear colours of a bark: down in its cracks, on its ridges, and of its second growth (lichen, scars).</summary>
         public static readonly Vector3[] Deep =
         {
-            new Vector3(0.074f, 0.054f, 0.04f), new Vector3(0.06f, 0.039f, 0.027f), new Vector3(0.05f, 0.043f, 0.037f), new Vector3(0.062f, 0.05f, 0.039f), new Vector3(0.06f, 0.05f, 0.041f), new Vector3(0.075f, 0.071f, 0.063f)
+            new Vector3(0.074f, 0.054f, 0.04f), new Vector3(0.06f, 0.039f, 0.027f), new Vector3(0.05f, 0.043f, 0.037f), new Vector3(0.068f, 0.055f, 0.043f), new Vector3(0.06f, 0.05f, 0.041f), new Vector3(0.075f, 0.071f, 0.063f)
         };
         public static readonly Vector3[] Ridge =
         {
-            new Vector3(0.235f, 0.18f, 0.135f), new Vector3(0.25f, 0.165f, 0.112f), new Vector3(0.62f, 0.595f, 0.535f), new Vector3(0.225f, 0.19f, 0.148f), new Vector3(0.285f, 0.262f, 0.228f), new Vector3(0.215f, 0.207f, 0.19f)
+            new Vector3(0.235f, 0.18f, 0.135f), new Vector3(0.25f, 0.165f, 0.112f), new Vector3(0.62f, 0.595f, 0.535f), new Vector3(0.225f, 0.19f, 0.148f), new Vector3(0.285f, 0.262f, 0.228f), new Vector3(0.172f, 0.164f, 0.147f)
         };
         public static readonly Vector3[] Second =
         {
-            new Vector3(0.2f, 0.205f, 0.16f), new Vector3(0.3f, 0.215f, 0.155f), new Vector3(0.033f, 0.029f, 0.026f), new Vector3(0.21f, 0.215f, 0.165f), new Vector3(0.12f, 0.08f, 0.052f), new Vector3(0.3f, 0.3f, 0.245f)
+            new Vector3(0.2f, 0.205f, 0.16f), new Vector3(0.3f, 0.215f, 0.155f), new Vector3(0.033f, 0.029f, 0.026f), new Vector3(0.21f, 0.215f, 0.165f), new Vector3(0.12f, 0.08f, 0.052f), new Vector3(0.235f, 0.235f, 0.185f)
         };
 
         /// <summary>The slices with their mip levels (RGBA): Levels[slice][level].</summary>
@@ -135,20 +135,27 @@ namespace Afterfall.Presentation.Art
             second = SmoothStep(0.02f, 0.42f, skin + rough * 0.25f) * (0.4f + 0.6f * rim) * 0.62f;
         }
 
-        // Long plates that flake in layers, parted by dark, crooked furrows.
+        // Long plates of thin, torn scales lying over each other, parted by dark, crooked furrows.
         private static void Pine(float u, float v, out float height, out float tone, out float second)
         {
-            float wu = u + Fbm(u, v, 5, 4, 4, 711) * 0.085f, wv = v + Fbm(u, v, 6, 5, 4, 717) * 0.06f;
-            Voronoi(wu, wv, 9, 7, 721, out float f1, out float f2, out int id, 0.95f);
-            float ragged = Fbm(u, v, 26, 34, 3, 727), gap = f2 - f1 + ragged * 0.13f, plate = SmoothStep(0f, 0.17f, gap);
-            // Joints that close up let two plates run into one.
-            plate = Lerp(1f, plate, 0.45f + 0.55f * SmoothStep(-0.3f, 0.1f, Fbm(u, v, 6, 7, 2, 729)));
-            float flakes = 0f, grain = Fbm(u, v, 38, 84, 3, 741), broad = Fbm(u, v, 3, 4, 3, 747);
-            for (int layer = 0; layer < 3; layer++)
-                flakes += SmoothStep(-0.02f, 0.05f, Fbm(wu, wv, 11 + 4 * layer, 13 + 5 * layer, 3, 731 + layer * 5) - 0.12f * (layer - 1)) * (0.42f - 0.1f * layer);
-            height = plate * (0.7f + 0.55f * flakes) + grain * 0.07f + (1f - plate) * ragged * 0.2f;
-            tone = plate * (0.34f + 0.3f * flakes + 0.18f * (Hash01(id, 751) - 0.5f)) + grain * 0.24f + broad * 0.16f + 0.1f;
-            second = plate * SmoothStep(0.55f, 0.95f, flakes) * 0.6f;
+            float wu = u + Fbm(u, v, 5, 4, 5, 711, 0.6f) * 0.075f, wv = v + Fbm(u, v, 6, 5, 5, 717, 0.6f) * 0.05f;
+            Voronoi(wu, wv, 7, 5, 721, out float f1, out float f2, out int id, 0.95f);
+            float torn = Fbm(u, v, 34, 26, 4, 727, 0.6f), wide = 0.1f + 0.2f * SmoothStep(-0.2f, 0.35f, Fbm(u, v, 6, 7, 2, 729));
+            float gap = f2 - f1 + torn * 0.16f, plate = SmoothStep(0.02f, wide, gap);
+            // Each scale lifts a little at its lower edge and lies over the next one down.
+            float scales = 0f, edge = 0f;
+            for (int layer = 0; layer < 2; layer++)
+            {
+                int across = layer == 0 ? 13 : 25, up = layer == 0 ? 15 : 34;
+                Voronoi(wu + torn * 0.012f, wv + torn * 0.007f, across, up, 731 + layer * 7, out float a, out float b, out int scale, 1f);
+                float lift = Hash01(scale, 733 + layer), rim = SmoothStep(0f, 0.12f, b - a);
+                scales += (lift * (0.55f + 0.45f * rim)) * (layer == 0 ? 0.62f : 0.38f);
+                edge += (1f - rim) * (0.35f + 0.65f * lift) * (layer == 0 ? 0.6f : 0.4f);
+            }
+            float grain = Fbm(u, v, 52, 96, 3, 741, 0.62f), broad = Fbm(u, v, 3, 4, 3, 747), pits = SmoothStep(0.2f, 0.5f, Fbm(u, v, 60, 70, 2, 749));
+            height = plate * (0.85f + 0.5f * scales - 0.16f * edge) + grain * 0.09f + (1f - plate) * torn * 0.25f;
+            tone = plate * (0.34f + 0.36f * scales - 0.2f * edge + 0.16f * (Hash01(id, 751) - 0.5f)) + (1f - plate) * (0.09f + 0.12f * torn) + grain * 0.3f - pits * 0.08f * plate + broad * 0.14f + 0.06f;
+            second = plate * SmoothStep(0.5f, 0.85f, scales + grain * 0.3f) * 0.5f;
         }
 
         // Smooth and white, with dark slits lying across it and black, cracked scars.
@@ -182,16 +189,19 @@ namespace Afterfall.Presentation.Art
             second = Clamp01(MathF.Max(slits * 0.85f, MathF.Max(scar * (1.1f - 0.55f * rough), crack)));
         }
 
-        // Deep furrows between long ridges that run into each other, broken across by short cracks.
+        // Rough ridges as long as a hand that part and meet again, split along their backs and broken across, with furrows between them.
         private static void Oak(float u, float v, out float height, out float tone, out float second)
         {
-            float wu = u + Fbm(u, v, 4, 6, 3, 911) * 0.05f;
-            float weave = Fbm(wu, v, 13, 5, 2, 921, 0.35f), ridge = SmoothStep(0.03f, 0.3f, MathF.Abs(weave) + Fbm(u, v, 30, 22, 2, 923) * 0.05f);
-            float cracks = SmoothStep(0.86f, 0.97f, Ridged(u, v + Fbm(u, v, 12, 12, 2, 927) * 0.02f, 7, 34, 2, 931)), grain = Fbm(u, v, 44, 60, 3, 941);
-            float crown = SmoothStep(0.05f, 0.75f, MathF.Abs(weave));
-            height = ridge * 1.35f + crown * 0.5f - cracks * ridge * 0.5f + grain * 0.13f;
-            tone = ridge * (0.42f + 0.34f * crown) - cracks * 0.22f * ridge + grain * 0.24f + 0.05f;
-            second = SmoothStep(0.12f, 0.42f, Fbm(u, v, 5, 6, 4, 951)) * ridge * 0.7f;
+            float wu = u + Fbm(u, v, 6, 5, 5, 911, 0.62f) * 0.05f, wv = v + Fbm(u, v, 9, 6, 4, 913, 0.6f) * 0.03f;
+            Voronoi(wu, wv, 14, 6, 921, out float f1, out float f2, out int id, 1f);
+            float torn = Fbm(u, v, 40, 24, 4, 923, 0.62f), wide = 0.16f + 0.22f * SmoothStep(-0.3f, 0.35f, Fbm(u, v, 7, 5, 3, 925));
+            float gap = f2 - f1 + torn * 0.2f, ridge = SmoothStep(0.01f, wide, gap), back = SmoothStep(0.1f, 0.62f, gap);
+            // Splits along the back of a ridge and the short breaks that cut it into pieces.
+            float splits = SmoothStep(0.66f, 0.92f, Ridged(wu + torn * 0.01f, wv, 26, 7, 3, 927)), breaks = SmoothStep(0.72f, 0.93f, Ridged(wu, wv + torn * 0.012f, 9, 22, 3, 931));
+            float cut = MathF.Max(splits * 0.8f, breaks), grain = Fbm(u, v, 60, 46, 4, 941, 0.65f), broad = Fbm(u, v, 3, 3, 3, 947);
+            height = ridge * (0.95f + 0.6f * back + 0.3f * (Hash01(id, 943) - 0.5f)) - cut * ridge * 0.42f + grain * 0.2f + torn * 0.12f;
+            tone = Lerp(0.13f + 0.1f * torn, 0.4f + 0.24f * back + 0.14f * (Hash01(id, 945) - 0.5f), ridge) - cut * 0.2f * ridge + grain * 0.36f + broad * 0.12f;
+            second = SmoothStep(0.08f, 0.5f, Fbm(u, v, 5, 5, 5, 951, 0.62f) + grain * 0.25f) * ridge * (1f - 0.7f * cut) * 0.55f;
         }
 
         // Grey wood without bark: long grain, drying cracks, a last few strips of bark.
@@ -218,11 +228,13 @@ namespace Afterfall.Presentation.Art
         {
             float broad = Fbm(u, v, 3, 6, 4, 1111), rough = Fbm(u, v, 14, 28, 4, 1117), grain = Fbm(u, v, 70, 140, 2, 1121);
             float crack = SmoothStep(0.9f, 0.985f, Ridged(u + 0.03f * rough, v, 3, 5, 3, 1123)), pits = SmoothStep(0.22f, 0.5f, Fbm(u, v, 34, 68, 2, 1129));
-            Voronoi(u + 0.01f * rough, v + 0.005f * rough, 9, 18, 1133, out float f1, out _, out int id);
-            float spot = Hash01(id, 1139), lichen = SmoothStep(0.34f * spot, 0.34f * spot - 0.1f, f1) * SmoothStep(0.45f, 0.6f, spot);
+            // Lichen grows in crusts with ragged rims, large and small, thinner in the middle.
+            float ragged = Fbm(u, v, 40, 80, 3, 1131, 0.62f);
+            Voronoi(u + 0.03f * rough, v + 0.015f * rough, 8, 16, 1133, out float f1, out _, out int id);
+            float spot = Hash01(id, 1139), reach = 0.12f + 0.34f * spot, lichen = SmoothStep(reach, reach - 0.07f, f1 + ragged * 0.22f) * SmoothStep(0.5f, 0.62f, spot) * (0.45f + 0.55f * SmoothStep(0f, reach, f1));
             height = broad * 0.7f + rough * 0.5f + grain * 0.08f - crack * 0.8f - pits * 0.2f;
             tone = 0.55f + broad * 0.35f + rough * 0.4f + grain * 0.22f - crack * 0.5f - pits * 0.22f;
-            second = lichen * (0.7f + 0.3f * grain);
+            second = lichen * (0.55f + 0.5f * ragged);
         }
     }
 }

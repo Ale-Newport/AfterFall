@@ -202,17 +202,25 @@ namespace Afterfall.Presentation.Art
                 Vector3 foot = top + Flat(a) * (r * 0.62f) - Up * 0.1f;
                 Stem(t.Bark, new[] { foot, foot + Up * l * 0.6f, foot + Up * l + Flat(a) * 0.02f }, new[] { r * 0.42f, r * 0.26f, 0.004f }, 4, DeadBark, (k, p, n) => new Vector4(1.15f, 0.98f, 0.78f, 1f), k => Vector2.Zero, 1f, false);
             }
-            int limbs = v == 0 ? 10 : 26;
+            int limbs = v == 0 ? 15 : 30;
             for (int i = 0; i < limbs; i++)
             {
                 float k = (i + Roll(seed, i, 11)) / limbs, y = Mix(height * 0.26f, height * 0.95f, k), a = i * 2.39996f + Roll(seed, i, 12), phase = Roll(seed, i, 13) * 6.283f;
                 bool snapped = Roll(seed, i, 14) < 0.42f;
-                float l = (snapped ? 0.35f : 1.5f) * Mix(1.15f, 0.55f, k) * Roll(seed, i, 15, 0.7f, 1.3f), drop = Roll(seed, i, 16, -0.45f, 0.4f);
+                float l = (snapped ? 0.4f : i % 5 == 1 ? 2.7f : 1.6f) * Mix(1.15f, 0.55f, k) * Roll(seed, i, 15, 0.7f, 1.3f), drop = Roll(seed, i, 16, -0.45f, 0.4f);
                 Vector3 way = Flat(a), root = Axis(y);
                 Vector3 At(float s) => root + way * (l * s) + Up * (l * (drop * s + 0.12f * MathF.Sin(s * 5f + i)));
-                float thick = MathF.Min(Girth(y) * 0.5f, 0.02f + 0.026f * l);
+                float thick = MathF.Min(Girth(y) * 0.55f, 0.022f + 0.03f * l);
                 Limb(t, At, 0f, 1f, snapped ? thick * 1.2f : thick, snapped ? thick * 0.7f : 0.006f, level, DeadBark, 0.012f * l, phase);
                 if (snapped) continue;
+                // The big limbs fork.
+                if (l > 1.5f && level < 2)
+                    for (int j = 0; j < 2; j++)
+                    {
+                        float s0 = 0.38f + 0.27f * j, out1 = l * Roll(seed, i * 3 + j, 19, 0.32f, 0.5f);
+                        Vector3 from = At(s0), d = Unit(way + Vector3.Cross(way, Up) * (j == 0 ? 0.9f : -0.9f) + Up * Roll(seed, i * 3 + j, 20, -0.1f, 0.7f), way);
+                        Limb(t, s => from + d * (out1 * s) + Up * (0.1f * out1 * MathF.Sin(s * 4f + j)), 0f, 1f, thick * 0.6f, 0.005f, level, DeadBark, 0.014f * l, phase);
+                    }
                 int twigs = level == 0 ? 4 : level == 1 ? 2 : 1;
                 for (int j = 0; j < twigs; j++)
                 {

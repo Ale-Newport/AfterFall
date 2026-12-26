@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Content;
+using Afterfall.Domain.Items;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
+using Afterfall.Presentation.Art;
 using Afterfall.Services;
 using UnityEngine;
 using UnityEngine.AI;
@@ -26,6 +28,8 @@ namespace Afterfall.Presentation
             _scenes["nature"] = gc => WithoutInterface(gc, NatureScene(gc));
             _scenes["nature_work"] = NatureWork;
             _scenes["nature_drive"] = NatureDrive;
+            _scenes["nature_night"] = gc => WithoutInterface(gc, NatureNight(gc));
+            _scenes["nature_arrive"] = NatureArrive;
             _scenes["nature_crops"] = gc => WithoutInterface(gc, NatureCrops(gc));
         }
 
@@ -127,7 +131,7 @@ namespace Afterfall.Presentation
                 yield return Capture("nature_" + name);
             }
 
-            void Trees(string where) => Line($"Trees at {where}: {string.Join("/", gc.Woods.Drawn)} by level, {gc.Woods.ShadowsOnly} for their shadow, {gc.Woods.Draws} draws, {gc.Woods.VisibleCells} parts as cards, {gc.Woods.Bodies} with a body");
+            void Trees(string where) => Line($"Trees at {where}: {string.Join("/", gc.Woods.Drawn)} by level, {gc.Woods.ShadowsOnly} for their shadow, {gc.Woods.FloorDrawn} patches of undergrowth, {gc.Woods.Draws} draws, {gc.Woods.VisibleCells} parts as cards, {gc.Woods.Bodies} with a body");
 
             // Inside a wood with the low sun behind it.
             Vec3 wood = Place(basin, 6200f, 6940f, 700f, (x, z) => Wooded(basin, x, z) && Cover(x, z) > 0.9f && Cover(x + 25f, z) > 0.8f && Cover(x - 25f, z) > 0.8f && Cover(x, z + 25f) > 0.8f && Cover(x, z - 25f) > 0.8f);
@@ -208,23 +212,10 @@ namespace Afterfall.Presentation
             yield return MeasureFrames("the wood in the rain", 4f);
             gc.Session.Weather.Hold(WeatherKind.Clear);
             yield return Until(() => gc.Session.WeatherNow.Rain < 0.02f, 60f);
-            gc.Player.Rig.SetVisible(true);
-            Grant(gc.Session.Player.Inventory, "flash_light_angle_head", 1);
-            gc.Player.Teleport(On(noon, 0.05f) + aside * 2.4f);
-            gc.CameraRig.Look(Mathf.Atan2(aside.x, aside.z) * Mathf.Rad2Deg, 8f);
-            yield return Hour(23.0);
-            if (gc.Session.LightRadius <= 0f) gc.ToggleCarriedLight();
-            yield return Seconds(2f);
-            Check(gc.Session.LightRadius > 0f && gc.CarriedLight.Active, $"A torch lights {gc.Session.LightRadius:0} m of the wood");
-            // As the player sees it: over the shoulder, the light ahead.
-            var brain = gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>();
-            brain.enabled = true;
-            gc.Player.FaceAim(6f);
-            yield return Seconds(2.5f);
-            yield return Capture("nature_10_forest_night_torch");
+            yield return ByTorchlight(gc, On(noon, 0.05f) + aside * 2.4f, aside, "nature_10_forest_night_torch", "the wood");
             yield return MeasureFrames("the wood by torchlight", 4f);
-            brain.enabled = false;
-            if (gc.Session.LightRadius > 0f) gc.ToggleCarriedLight();
+            gc.ToggleCarriedLight();
+            gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = false;
             gc.Player.Rig.SetVisible(false);
 
             yield return NaturePortraits(gc, wood);
@@ -253,6 +244,25 @@ namespace Afterfall.Presentation
             Vec3 field2 = WoodsEye(gc, lane, new Vector3(1f, 0f, -0.6f), 30f, 30f);
             yield return Shot("26_field_and_hedge", On(field2, 1.7f), On(field2, 1.4f) + new Vector3(30f, 0f, -18f), 62f);
             yield return MeasureFrames("the farmland", 4f);
+            // Along a hedge from as near as somebody who walks beside it.
+            Vec3 hedge = default;
+            float nearestHedge = float.MaxValue;
+            for (float z = lane.Z - 150f; z < lane.Z + 150f; z += 2f)
+                for (float x = lane.X - 150f; x < lane.X + 150f; x += 2f)
+                {
+                    if (FieldPattern.Edge(x, z, out int column, out int row, out float wx, out float wz) > 1f || basin.HedgeStands(column, row, wx, wz) < 1f || basin.Biome(x, z).Farm < 0.5f) continue;
+                    // One that goes on to the north or the east, with nothing but the field before it.
+                    float along = Enumerable.Range(1, 8).Count(k => FieldPattern.Edge(x, z + k * 3f, out int c, out int r, out float u, out float v) < 1.5f && basin.HedgeStands(c, r, u, v) > 0.9f), away = Vec3.DistanceXZ(new Vec3(x, 0f, z), lane);
+                    if (along < 8f || away >= nearestHedge) continue;
+                    nearestHedge = away;
+                    hedge = new Vec3(x, 0f, z);
+                }
+            Check(nearestHedge < float.MaxValue, "A hedge that runs north near the farmland's lane");
+            if (nearestHedge < float.MaxValue)
+            {
+                yield return Visit(gc, On(hedge, 0.1f) + new Vector3(8f, 0f, -14f), "the hedge");
+                yield return Shot("27_along_the_hedge", On(new Vec3(hedge.X + 6f, 0f, hedge.Z - 7f), 1.7f), On(new Vec3(hedge.X, 0f, hedge.Z + 9f), 1f), 62f, 2f);
+            }
 
             // The same wood on the Low profile and back.
             yield return Visit(gc, On(wood, 0.1f), "the wood");
@@ -275,14 +285,133 @@ namespace Afterfall.Presentation
             yield return Visit(gc, On(start, 0.1f), "the start of the flight");
             yield return Until(() => gc.Woods.Settled, 30f);
             Vec3 now = start;
+            gc.Woods.TakeWorstMs();
             yield return MeasureFrames("a flight through the forest at 80 km/h", 30f, () =>
             {
                 now = new Vec3(now.X, 0f, now.Z + 22.2f * Time.unscaledDeltaTime);
                 gc.Player.Teleport(On(now, 0.05f));
                 Aim(gc, On(now, 3f), On(now, 3f) + to * 20f, 66f);
             });
-            Line($"The flight went {now.Z - start.Z:0} m");
+            Line($"The flight went {now.Z - start.Z:0} m; the woods took {gc.Woods.TakeWorstMs():0.0} ms of a frame at the worst");
             gc.Player.Rig.SetVisible(true);
+        }
+
+        /// <summary>The torch in the hand by night as the player sees it, over the shoulder, and how much it does for the way ahead. It stays on, and so does the player's camera.</summary>
+        private IEnumerator ByTorchlight(GameController gc, Vector3 at, Vector3 way, string name, string where, float times = 3f)
+        {
+            Inventory bag = gc.Session.Player.Inventory;
+            if (bag.Count("flash_light_angle_head") == 0) Grant(bag, "flash_light_angle_head", 1);
+            if (gc.Session.LightRadius > 0f) gc.ToggleCarriedLight();
+            gc.Player.Rig.SetVisible(true);
+            gc.Player.Teleport(at);
+            gc.CameraRig.Look(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 8f);
+            SkipTo(gc, 23.0);
+            gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = true;
+            gc.Player.FaceAim(12f);
+            yield return Seconds(2.5f);
+            float dark = 0f, lit = 0f;
+            yield return LightOfTheMiddle(v => dark = v);
+            gc.ToggleCarriedLight();
+            yield return Seconds(1.5f);
+            yield return LightOfTheMiddle(v => lit = v);
+            Check(gc.CarriedLight.Active && lit > dark * times, $"A torch ({gc.Session.LightRadius:0} m) makes the way ahead in {where} {lit / Mathf.Max(1e-5f, dark):0.0} times as light: {dark:0.0000} -> {lit:0.0000}");
+            yield return Capture(name);
+        }
+
+        /// <summary>How light the middle of the picture is (linear, 0 to 1).</summary>
+        private static IEnumerator LightOfTheMiddle(System.Action<float> take)
+        {
+            yield return new WaitForEndOfFrame();
+            Texture2D picture = ScreenCapture.CaptureScreenshotAsTexture();
+            int x0 = picture.width * 3 / 10, y0 = picture.height * 3 / 10, w = picture.width * 4 / 10, h = picture.height * 4 / 10;
+            double sum = 0;
+            foreach (Color c in picture.GetPixels(x0, y0, w, h))
+            {
+                Color l = c.linear;
+                sum += 0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b;
+            }
+            Destroy(picture);
+            take((float)(sum / (w * h)));
+        }
+
+        /// <summary>The first look at a wood after a journey and after loading a game that was saved in it, and the same wood from the strategic view.</summary>
+        private IEnumerator NatureArrive(GameController gc)
+        {
+            WorldLayout layout = gc.Session.World.Layout;
+            if (layout.Size < 10000f)
+            {
+                Check(false, "The scene needs the coast");
+                yield break;
+            }
+            SteadyBody(gc);
+            SkipTo(gc, 11.0);
+            gc.Session.Weather.Hold(WeatherKind.Clear);
+            Vector3 wood = layout.Ground(6200f, 6940f).ToUnity();
+            float asked = Time.realtimeSinceStartup;
+            yield return gc.TeleportTo(wood, "the wood", false, P(90f));
+            yield return Until(() => !gc.Teleporting && !gc.Respawning, 90f);
+            Check(gc.Woods.StandAround(gc.Player.transform.position, GameController.WoodsSight), $"The woods stand when the page lifts after a journey of {Time.realtimeSinceStartup - asked:0.0} s");
+            yield return null;
+            yield return Capture("nature_80_first_look_after_a_journey");
+            RemoveZombies(gc);
+            yield return Seconds(0.5f);
+            gc.SetTactical(true);
+            gc.CameraRig.Tactical.Focus(gc.Player.transform.position, 20f);
+            yield return Seconds(2f);
+            Vector3 off = gc.CameraRig.Tactical.LooksAt - gc.Player.transform.position;
+            Check(new Vector2(off.x, off.z).magnitude < 2f, $"The strategic view opens above the survivor ({new Vector2(off.x, off.z).magnitude:0} m off)");
+            yield return Capture("nature_81_forest_strategic");
+            gc.SetTactical(false);
+            yield return Seconds(1f);
+
+            const string slot = "tour_wood";
+            Check(gc.Save(slot), "Saved in the wood");
+            _boot.ScriptedMenu = true;
+            _boot.LoadGame(slot);
+            yield return RunsUntilPlaying(gc);
+            _boot.ScriptedMenu = false;
+            _boot.Saves.Store.Delete(slot);
+            gc = _boot.Game;
+            if (gc == null || !gc.Running)
+            {
+                Check(false, "The game saved in the wood was loaded");
+                yield break;
+            }
+            Check(gc.Woods.StandAround(gc.Player.transform.position, GameController.WoodsSight), $"The woods stand when the loading page lifts, after {gc.OpeningWait:0.0} s");
+            gc.Session.Threats.SpawningEnabled = false;
+            // The picture comes up out of black within the first second.
+            yield return Seconds(0.8f);
+            yield return Capture("nature_82_first_look_after_loading");
+            RemoveZombies(gc);
+        }
+
+        /// <summary>A torch in a street by night, and a car's lamps on the forest road.</summary>
+        private IEnumerator NatureNight(GameController gc)
+        {
+            WorldLayout layout = gc.Session.World.Layout;
+            if (layout.Size < 10000f)
+            {
+                Check(false, "The scene needs the coast");
+                yield break;
+            }
+            SteadyBody(gc);
+            gc.Session.Weather.Hold(WeatherKind.Clear);
+            yield return Visit(gc, layout.Ground(1366f, 6950f).ToUnity(), "Northbridge");
+            yield return ByTorchlight(gc, Ground(gc, gc.Player.transform.position), Vector3.forward, "nature_70_street_torch", "a street under its lamps", 1.05f);
+            yield return ByTorchlight(gc, Ground(gc, gc.Player.transform.position), Vector3.right, "nature_71_street_torch_aside", "a street, to the side");
+            gc.ToggleCarriedLight();
+            yield return DrivingTo(gc, ForestLane, "the forest road");
+            SkipTo(gc, 23.0);
+            yield return Until(() => gc.Woods.StandAround(gc.Player.transform.position, GameController.WoodsSight), 30f);
+            VehicleView car = null;
+            yield return DrivingCar(gc, "sedan", ForestLane.At(gc, 5f), ForestLane.Yaw, null, v => car = v);
+            if (car == null) yield break;
+            yield return DrivingTakeWheel(gc, car);
+            if (gc.Player.Vehicle != car) yield break;
+            yield return Seconds(1.5f);
+            Check(car.HeadlightsOn, "The headlights are on by night");
+            yield return DrivingPicture(gc, "nature_72_at_the_wheel", car, new Vector3(0f, 2.6f, -6.5f), new Vector3(0f, 1f, 12f), 60f);
+            yield return DrivingPicture(gc, "nature_73_headlights_from_the_verge", car, new Vector3(-4.5f, 2.2f, 1f), new Vector3(0f, 0.6f, 20f), 60f);
         }
 
         /// <summary>Each kind of tree by itself, its bark, its leaves from below, and what lies and grows between them.</summary>
@@ -302,7 +431,8 @@ namespace Afterfall.Presentation
                 Grown best = default;
                 Vec3 eye = default;
                 float least = float.MaxValue, away = tree ? kind == Growth.Oak ? 15f : 13f : 4.5f;
-                foreach (Grown g in all.Where(g => g.Kind == kind && (!tree || g.Scale > 0.8f)).OrderBy(g => Vec3.DistanceXZ(g.At, wood)).Take(160))
+                // Of the spruces those whose trunk can be seen.
+                foreach (Grown g in all.Where(g => g.Kind == kind && (!tree || g.Scale > 0.8f) && (kind != Growth.Spruce || Woods.ModelAt(TreeKind.Spruce, g.At) <= WoodsKit.ModelOf(TreeKind.Spruce, 1))).OrderBy(g => Vec3.DistanceXZ(g.At, wood)).Take(160))
                 {
                     List<Grown> close = all.Where(o => Vec3.DistanceXZ(o.At, g.At) < away + 4f && Vec3.DistanceXZ(o.At, g.At) > 0.1f).ToList();
                     for (int i = 0; i < 12; i++)
@@ -322,8 +452,11 @@ namespace Afterfall.Presentation
                     Check(false, $"A {kind} near the wood");
                     continue;
                 }
-                yield return Visit(gc, On(eye, 0.1f), kind.ToString());
                 Vector3 toEye = Flat(On(eye, 0f) - On(best.At, 0f)).normalized;
+                Vector3 behind = On(eye, 0f) + toEye * 4f;
+                yield return Visit(gc, Ground(gc, behind), kind.ToString());
+                RemoveZombies(gc);
+                gc.Player.Rig.SetVisible(false);
                 string name = $"{number:00}_{kind.ToString().ToLowerInvariant()}";
                 Aim(gc, On(eye, 1.7f), On(best.At, tree ? 5.4f * best.Scale : 0.4f), tree ? 66f : 46f);
                 yield return Seconds(1.2f);
@@ -361,7 +494,8 @@ namespace Afterfall.Presentation
                 break;
             }
             GrowthView[] near = FindObjectsByType<GrowthView>(FindObjectsSortMode.None);
-            GrowthView tree = near.Where(v => v.Def.Id == "tree_spruce" || v.Def.Id == "tree_pine").OrderBy(v => Flat(v.transform.position - gc.Player.transform.position).sqrMagnitude).FirstOrDefault();
+            // One with room to fall in and to look at it from.
+            GrowthView tree = near.Where(v => v.Def.Id == "tree_spruce" || v.Def.Id == "tree_pine").OrderBy(v => Flat(v.transform.position - gc.Player.transform.position).magnitude * 0.2f + GrownNear(gc, v.transform.position.ToSim(), 7f).Sum(g => g.Tree ? 4f : 1f)).FirstOrDefault();
             Check(tree != null, "A tree to cut stands near");
             if (tree == null) yield break;
             Vec3 at = tree.transform.position.ToSim();
@@ -411,6 +545,18 @@ namespace Afterfall.Presentation
                 if (NavMesh.SamplePosition(v.transform.position + Vector3.up * 0.1f, out NavMeshHit hit, 0.25f, NavMesh.AllAreas) && Flat(hit.position - v.transform.position).magnitude < 0.2f) through++;
             }
             Check(asked > 10 && through == 0, $"{asked - through} of {asked} trunks around are cut out of the walkable ground");
+            // As far from the middle of the window as it lets the survivor go before it follows.
+            Vector3 corner = gc.NavWindowCentre + new Vector3(74f, 0f, 74f);
+            yield return Visit(gc, Ground(gc, corner.FromWorld()), "the corner of the walkable window");
+            yield return Until(() => gc.Woods.Settled && gc.NavReady && !gc.NavBaking, 20f);
+            yield return Seconds(2f);
+            through = asked = 0;
+            foreach (GrowthView v in FindObjectsByType<GrowthView>(FindObjectsSortMode.None).Where(v => v.Def.Visual.StartsWith("tree_")))
+            {
+                asked++;
+                if (NavMesh.SamplePosition(v.transform.position + Vector3.up * 0.1f, out NavMeshHit hit, 0.25f, NavMesh.AllAreas) && Flat(hit.position - v.transform.position).magnitude < 0.2f) through++;
+            }
+            Check(asked > 10 && through == 0, $"{asked - through} of {asked} trunks are cut out {Flat(gc.Player.transform.position.ToWorld() - gc.NavWindowCentre).magnitude:0} m from the middle of the window; the bake began in {gc.SlowestNavStartMs:0.0} ms at the worst");
             Vector3 here = Ground(gc, gc.Player.transform.position);
             var path = new NavMeshPath();
             int reached = 0;
@@ -447,6 +593,7 @@ namespace Afterfall.Presentation
                 QualitySettings.vSyncCount = 0;
                 Application.targetFrameRate = -1;
                 float fastest = 0f;
+                gc.Woods.TakeWorstMs();
                 yield return MeasureFrames("the wheel on the forest road", 12f, () =>
                 {
                     bool end = ForestLane.Along(car.transform.position) > ForestLane.Length - 45f;
@@ -454,7 +601,7 @@ namespace Afterfall.Presentation
                     if (end) gc.ScriptedDriving = new Vector3(gc.ScriptedDriving.Value.x, car.ForwardSpeed > 0.8f ? -1f : 0f, car.ForwardSpeed > 0.8f ? 0f : 1f);
                     fastest = Mathf.Max(fastest, car.ForwardSpeed * 3.6f);
                 });
-                Line($"The fastest on the forest road was {fastest:0} km/h");
+                Line($"The fastest on the forest road was {fastest:0} km/h; the woods took {gc.Woods.TakeWorstMs():0.0} ms of a frame at the worst");
                 yield return Capture("nature_51_at_the_end_of_the_road");
             }
             finally

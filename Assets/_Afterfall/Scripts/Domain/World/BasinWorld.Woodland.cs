@@ -41,10 +41,16 @@ namespace Afterfall.Domain.World
         {
             float edge = FieldPattern.Edge(x, z, out int column, out int row, out float wx, out float wz);
             if (edge > 3.4f) return 0f;
-            float along = Noise.Value(_seed + 861 + column * 7 + row * 13, wx * 0.045f, wz * 0.045f);
-            if (along > 0.42f || Biome(x, z).Farm < 0.4f) return 0f;
+            if (HedgeAlong(column, row, wx, wz) > HedgeEnds || Biome(x, z).Farm < 0.4f) return 0f;
             return S(3.4f, 2.2f, edge);
         }
+
+        private const float HedgeEnds = 0.42f;
+
+        private float HedgeAlong(int column, int row, float wx, float wz) => Noise.Value(_seed + 861 + column * 7 + row * 13, wx * 0.045f, wz * 0.045f);
+
+        /// <summary>0 to 1: whether a hedge stands at a place on the boundary of a field (see <see cref="FieldPattern.Edge"/>), for what lies under it on the ground.</summary>
+        public float HedgeStands(int column, int row, float wx, float wz) => S(HedgeEnds + 0.06f, HedgeEnds - 0.06f, HedgeAlong(column, row, wx, wz));
 
         /// <summary>
         /// The biome mix as the ground shows it. The coast's survey knows one kind of cover for each 8 m, whose steps would show
