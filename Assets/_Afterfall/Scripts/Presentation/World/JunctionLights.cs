@@ -85,6 +85,7 @@ namespace Afterfall.Presentation
                 {
                     Glint glint = _glints[arm * 2 + i];
                     glint.World = _discs[arm, i].transform.position.ToWorld();
+                    glint.Facing = _poles[arm].forward;
                     glint.Light = power ? Shine[phase] : Color.clear;
                 }
                 bool walk = power && NorthbridgeJunction.Walk(now) && traffic.CrossingClear(arm);

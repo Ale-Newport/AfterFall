@@ -10,6 +10,9 @@ namespace Afterfall.Presentation
 
         /// <summary>Linear colour times candela; black while it is out.</summary>
         public Color Light;
+
+        /// <summary>The way it shines, zero for all of them: nobody sees the streak of a signal that is turned away.</summary>
+        public Vector3 Facing;
     }
 
     /// <summary>
@@ -129,7 +132,11 @@ namespace Afterfall.Presentation
             level.Normalize();
             foreach (Near n in _near) Offer(n, eye, level, down, edge, whole, most);
             foreach (Glint g in Others)
-                if (g.Light.maxColorComponent > 0.01f) Offer(new Near { World = g.World, Light = g.Light }, eye, level, down, edge, whole, most);
+            {
+                if (g.Light.maxColorComponent <= 0.01f) continue;
+                float shown = g.Facing == Vector3.zero ? 1f : Mathf.Clamp01(Vector3.Dot(g.Facing, (eye - g.World).normalized) * 3f);
+                if (shown > 0f) Offer(new Near { World = g.World, Light = g.Light * shown }, eye, level, down, edge, whole, most);
+            }
             float last = _best[most].Score, night = CityLights.Night;
             int count = 0;
             for (; count < most && _best[count].Score > 0f; count++)
