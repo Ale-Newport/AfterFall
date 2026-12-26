@@ -1,5 +1,24 @@
 # Reconstruction benchmarks
 
+## The outbreak on the Kessel Coast
+
+December 26, 2026. Apple M2 Max, Metal, Unity 6000.3.28f1, 1920 × 1080, High, VSync 1, target 120, full 3D scale. Two alternating pairs of the [cadence tour](../TESTING.md#kessel-coast-and-native-player) on seed 20261107 compare the native IL2CPP release of December 21 with the new state. **The two are not built alike:** the new one is the regular build, which runs its scripts in Mono and takes as many job workers as Unity wants, where the release has three. So the difference in main thread time is not the cost of the new features alone; graphics work can be compared. Other builds and tests ran on the machine during the runs, the most during new2.
+
+| Run | Load | Frames | Mean | P95 | P99 | Peak | >16.67 | >25 | >50 | CPU | Main | GPU | GPU P95 | Draws | Triangles | Unity MiB | Texture MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| old1 avenue | 7–8 | 2285 | 8.8 | 12.0 | 13.4 | 22.5 | 16 | 0 | 0 | 8.75 | 5.50 | 4.10 | 6.22 | 1010 | 1484539 | 363 | 201 |
+| old1 market | 7–8 | 2257 | 8.9 | 11.9 | 23.1 | 40.5 | 47 | 15 | 0 | 8.86 | 4.77 | 4.41 | 6.84 | 803 | 1553438 | 374 | 201 |
+| new1 avenue | 7–11 | 2387 | 8.4 | 9.5 | 9.7 | 27.7 | 3 | 1 | 0 | 8.38 | 6.73 | 4.87 | 6.28 | 1119 | 1755423 | 338 | 241 |
+| new1 market | 7–11 | 2005 | 10.0 | 16.7 | 18.1 | 42.0 | 111 | 10 | 0 | 9.97 | 8.42 | 4.85 | 7.35 | 939 | 1761500 | 344 | 241 |
+| old2 avenue | 6–11 | 2393 | 8.4 | 8.8 | 9.0 | 31.7 | 2 | 1 | 0 | 8.36 | 8.32 | 4.14 | 6.61 | 1015 | 1527536 | 363 | 201 |
+| old2 market | 6–11 | 2378 | 8.4 | 8.9 | 9.3 | 67.1 | 4 | 2 | 2 | 8.41 | 8.34 | 5.07 | 6.93 | 807 | 1551316 | 374 | 201 |
+| new2 avenue | 9–53 | 1714 | 11.7 | 16.9 | 20.8 | 41.9 | 107 | 5 | 0 | 11.67 | 9.64 | 4.81 | 8.18 | 1098 | 1723152 | 338 | 220 |
+| new2 market | 9–53 | 2094 | 9.6 | 14.6 | 16.5 | 42.3 | 15 | 4 | 0 | 9.56 | 7.27 | 5.52 | 7.62 | 924 | 1760239 | 344 | 241 |
+
+Both show the same two streets for 20 s each. The new state draws about 100 more objects and 0.2 million more triangles there and holds 40 MiB more of textures. The GPU needs 0.4 to 0.8 ms more in each pair. Frames over 25 ms went from 18 of 9,313 to 20 of 8,200, over 50 ms from two to none; those over 16.67 ms from 69 to 236, half of them in the run with the loaded machine. A native build of the new state on a quiet machine is still to be measured.
+
+The tour scene `streets` on the same regular build at 1600 × 900: the avenue by day had a mean of 8.3 ms, a P99 of 9.0 and a peak of 9.3, no frame over 16.67 ms, 3.06 ms on the GPU, 1115 draws and 1.79 million triangles; in heavy rain a mean of 8.8 ms, a peak of 15.8 and 3506 draws.
+
 ## Northbridge under CPU load
 
 December 21, 2026. macOS arm64, Apple M2 Max with 12 logical CPUs, Metal and Unity 6000.3.28f1. Each native IL2CPP release ran independently via Launch Services with three Unity job workers. No launcher, extra power assertion, Editor test or compilation ran alongside the comparison. The normal profile is High at 1920 × 1080 with VSync 1, a target of 120, render scale 1, three sun shadow cascades, a 2048 atlas and a 120 m shadow distance. The display can limit throughput. Uncapped and 4K checks are separate.

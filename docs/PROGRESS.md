@@ -1,5 +1,27 @@
 # Progress log
 
+## December 26, 2026 · The outbreak on the Kessel Coast
+
+ASTRA had left a large, detailed and calm coast. This round makes it a place to survive in. A new coast game begins on the first morning of the outbreak and tells it street by street ([OUTBREAK.md](OUTBREAK.md)):
+
+- **The fall.** Every named place falls at its own seeded hour. People freeze, run indoors, hide or are caught and turn; drivers steer round the infected or leave their cars; buses and trains stop. The survivor learns about it only by being there or from a radio. The mains go out district by district, for good.
+- **A finite number of infected** ([INFECTED.md](INFECTED.md)). They live in the streets they were in; a killed one stays dead. Noise empties the streets around it and hordes walk from the second day. Each has a look and a gait of its own, and up to 90 stand near the survivor on High.
+- **Fighting.** Attacks are announced, blows stagger and knock down, weapons differ in reach, arc and weight, and the body falls the way it was hit and lies on the slope it fell on. Shove, stomp, takedowns from behind, aimed fire.
+- **A body** ([CONDITION.md](CONDITION.md)): sleep, fatigue, panic, pain, boredom, infection, falls, wounds that go bad, wet clothes. Fifteen skills, eleven occupations, 26 traits and a page of world rules in New Game.
+- **Scavenging.** A house of one's own at the arrival stop, furniture that comes apart, locked doors and alarms, boarded doors, timed looting, a journal.
+- **Runs.** Saves belong to a run, one-life runs end with an epitaph, and the game can be played from the menu to the grave with a gamepad.
+- **The look.** Glass with rooms behind it, lit shops, street lamps, kerbs, markings, litter, wet streets and puddles, leaf crowns, cloud shadows, rooms lit by their own windows and lamps, a living main menu.
+
+Five adversarial reviews of the merged code (the last three also covered the round that follows this one) found 92 defects, all fixed. Looking at every capture of the tours found four more, fixed as well: a lift that arrived in the dark for a frame, a body near the camera drawn without its head and hands, blue patches on people in dark rooms, and warehouses that stood black until one came near.
+
+**Checked.** In Unity: 961 EditMode tests pass and the two long measurements are left out; all 49 PlayMode tests pass, among them the pad driven by a simulated controller. The same 962 simulation tests pass without Unity. The macOS build finishes the full tour of the valley and the region without a failed check or a logged error, and so do ten more tours of the coast: fights, hordes, the outbreak, scavenging, the body and its skills, runs, rooms, streets, facades and menus. Their captures were looked at.
+
+**Balance**, played by a bot on five valley worlds for up to seven days per setting (`TheLongMatrix`): on Exploration all five survivors see the seventh evening, on Survival two of five die before it, on Hardcore all five die, after four days in the median. Two coast games on Survival were alive after three days. The bot walks through walls and never builds, so these numbers compare settings and do not say how hard the game feels.
+
+**Frame times** against the release of December 21: over the same two streets the mean went from 8.4–8.9 ms to 8.4–11.7 ms, frames over 25 ms from 18 of 9,313 to 20 of 8,200, and the GPU needs 0.4 to 0.8 ms more. The new state was the regular Mono build on a machine busy with other work, the old one a native release, so this only says that nothing went badly wrong; the like-for-like measurement is still to be made ([details](performance/BENCHMARKS.md#the-outbreak-on-the-kessel-coast)).
+
+**Not done or not known.** Nobody has played it by hand: pace, difficulty, keyboard, mouse and a real gamepad need a person. The Windows build has not been run. Lit windows of flats show a drawn room until the real one stands there. Named people are not hunted in the street and cannot be rescued yet. A sleep in progress and the queue of things being looted are not saved. All numbers are first values.
+
 ## December 21, 2026 · Northbridge under CPU load
 
 Street furniture now uses local mesh groups. The game schedules less scenery work after a long frame and prepares inventory and recipe icons on demand. In three pairs at full scale, High at 1920 × 1080, Unity reported 201 MiB of current textures in all six new street samples, down from 470–493 MiB. This counter measures only textures. The Mac High preset offers adaptive 3D resolution for sustained GPU pressure.
@@ -1484,9 +1506,9 @@ Bugs that only showed up in the engine, all fixed:
 - **Raw state names in the UI** (`WaitingForInput`, "Idle: Idle"), recipe buttons overflowing the panel, and toasts covering the strategic panel.
 
 ## Known issues and risks (severity)
-- **High — no human playtest yet.** The tour grants building materials and drives commands directly, so gathering pace, mouse-and-keyboard building, and the overall feel still need someone at the keyboard. Follow the manual script in docs/TESTING.md.
+- **High — no human playtest yet.** The tour grants building materials and drives commands directly, so gathering pace, mouse-and-keyboard building, the feel of fighting, the difficulty of the outbreak and a real gamepad still need someone at the controls. Follow the manual script in docs/TESTING.md.
 - **Medium — weather balance is untested by a person.** Storm frequency, lightning pressure, cold-snap depth and campfire fuel use are first guesses (see session 6).
-- **Low.** Rain streaks ignore roofs: they are hidden while the survivor is sheltered in the third-person view, but still drawn around the strategic camera and through open-sided structures. There are no splashes or wet surfaces.
+- **Low.** Rain streaks ignore roofs: they are hidden while the survivor is sheltered in the third-person view, but still drawn around the strategic camera and through open-sided structures. What lies under a roof does stay dry.
 - **Low.** Saves made before session 6 have no campfire at the start camp (its decorative fire pit is gone); building one is cheap.
 - **Low.** Repairing a generator costs a circuit board however small the damage (repair costs round each material up). Lightning now damages before it breaks, but a rarer-material rule may be needed.
 - **Low.** Tree canopies can poke through structures built right next to them, and the camera can end up inside one.
@@ -1494,15 +1516,13 @@ Bugs that only showed up in the engine, all fixed:
 - **Medium — visuals judged on stills.** The gallery and tour take stills, so motion (wind sway, procedural animation) has not been seen by a person. Check them in the playtest.
 - **Medium.** A new game takes 2.4 s instead of 1.1 s: procedural textures and terrain layers are generated on load. This is shorter when the player spends a few seconds in the menu first.
 - **Low — draw calls.**
-  - Characters use about 20 renderers each, and a POI house about 25 (one per material and part). The SRP batcher keeps this at 8.3 ms per frame, but crowds of infected may need merging.
+  - A POI house uses about 25 renderers (one per material and part).
   - Car wrecks, fuel pumps and transformers use 4 renderers, above the target of 3.
 - **Low — close-up flaws.**
-  - Rigid limb parts show seams at knees and elbows.
   - Terrain rock patches stretch on steep slopes (URP terrain has no triplanar mapping).
 - **Low.** Low-sun shadows are deliberately dark (ACES). Raise the low-sun ambient if the playtest finds it too dark. The charcoal icon reads somewhat like dark stone.
 - **Low.** At 1600×900 the HUD vitals panel overlaps the bottom-left corner of centred windows, and the strategic view's left panel reaches a few pixels into it.
 - **Medium.** The fog of war is only partly opaque, and trees taller than its 9 m layer show through.
-- **Medium.** The threat director treats distance as "out of sight" and does not check the camera frustum.
 - **Medium.** Irrigation does not add electrical load; a pump irrigates whenever its grid has supply.
 - **Low.** The colony planner, machine automation and the climate (shelter and heat for the survivor and each colonist) scan all structures (fine at prototype scale).
 - **Low.** UI glyphs (·, —, …, ×) rely on the default font; untested.
@@ -1523,7 +1543,7 @@ Bugs that only showed up in the engine, all fixed:
 1. **Playtest the acceptance scenario and the realism overhaul's manual checks** (docs/PLAYTEST_REALISM_OVERHAUL.md) ([#1](https://github.com/Ale-Newport/AfterFall/issues/1), docs/TESTING.md) by hand in the editor or the macOS build, including a session into days 2–3 for storms and a cold snap. Tune movement, camera, harvest and colonist pacing, day length, and weather balance. Record time to first construction and to first machine output.
 2. Repairing worn weapons (a mechanic at a workbench); survivors who travel between places before they are found; tour waits that follow game time rather than the clock, so a loaded machine does not fail them.
 3. Conveyors (automation level 3) between storage and machines.
-4. Recorded audio where licensed assets are available; skinned characters to hide joint seams.
+4. The named people of the coast: infected hunt them in the street, and the survivor can save them.
 5. Play the Windows build on a real PC ([#2](https://github.com/Ale-Newport/AfterFall/issues/2)); a WebGL demo ([#8](https://github.com/Ale-Newport/AfterFall/issues/8)).
 6. Visual follow-ups: power lines between poles and pylons ([#3](https://github.com/Ale-Newport/AfterFall/issues/3)), interior furnishing of POI buildings, a closable door leaf, construction-stage visuals for blueprints, a performance pass on renderer counts.
 
