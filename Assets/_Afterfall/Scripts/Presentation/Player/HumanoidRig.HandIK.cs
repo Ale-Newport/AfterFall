@@ -192,13 +192,14 @@ namespace Afterfall.Presentation
                 bool gun = _gun && _gunWeight > 0f && _held != null;
                 bool strikes = _strokeWeight > 0f;
                 int passes = _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes ? 6 : 2;
+                float most = strikes ? MostMissedInABlow : MostMissed;
                 for (int i = 0; any && i < passes; i++)
                 {
                     if (gun) PlaceSupport();
                     else if (strikes && _strokeTwo) PlaceOtherHand();
                     // What an arm cannot reach must not add up, or the trunk is bent after it.
-                    missL = Vector3.ClampMagnitude(missL + Vector3.Lerp(freeL, _ikTargetL, _ikWeightL) - _skin.GripL.position, MostMissed);
-                    missR = Vector3.ClampMagnitude(missR + Vector3.Lerp(freeR, _ikTargetR, _ikWeightR) - _skin.Grip.position, MostMissed);
+                    missL = Vector3.ClampMagnitude(missL + Vector3.Lerp(freeL, _ikTargetL, _ikWeightL) - _skin.GripL.position, most);
+                    missR = Vector3.ClampMagnitude(missR + Vector3.Lerp(freeR, _ikTargetR, _ikWeightR) - _skin.Grip.position, most);
                     _chest.localRotation = _fkChest;
                     _armL.localRotation = _fkArmL;
                     _armR.localRotation = _fkArmR;
@@ -228,8 +229,12 @@ namespace Afterfall.Presentation
             }
         }
 
-        /// <summary>The most a hand's aim is moved to make up for the model's own arms and the bend of the wrist (metres).</summary>
-        private const float MostMissed = 0.2f;
+        /// <summary>
+        /// The most a hand's aim is moved to make up for the model's own arms and the bend of the wrist (metres): 23 cm for hands
+        /// bent over a steering wheel's rim. In a blow, where a body may be out of reach, the trunk would be bent after more.
+        /// </summary>
+        private const float MostMissed = 0.3f, MostMissedInABlow = 0.2f;
+
 
         /// <summary>How far the fingers close: relaxed standing, a loose fist running, round a handle, the wheel or a tool.</summary>
         private float Curl(bool right)
