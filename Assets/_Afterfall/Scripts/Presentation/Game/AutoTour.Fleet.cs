@@ -17,7 +17,8 @@ namespace Afterfall.Presentation
     /// <summary>
     /// The scripted tour's vehicles (<c>-afterfall-tour-scene fleet</c>): what stands in a residential street, at a station, a
     /// police station, a hospital, a workshop and a farm, and what drives downtown; what a police car and an ambulance hold; the
-    /// light bars at night; and the sedan, the van and the off-roader on the same road and the same field.
+    /// light bars at night; the sedan, the van and the off-roader on the same road and the same field; and the tall ones thrown
+    /// about.
     /// </summary>
     public sealed partial class AutoTour
     {
@@ -293,6 +294,8 @@ namespace Afterfall.Presentation
                 all[id] = f;
                 yield return FleetDrive(gc, id, lane, aside, open, f);
             }
+            yield return FleetSwerve(gc, "van", lane);
+            yield return FleetSwerve(gc, "ambulance", lane);
             FleetFigures sedan = all["sedan"], van = all["van"], suv = all["suv"];
             Check(van.ToSixty > sedan.ToSixty && van.Stands > sedan.Stands * 1.1f, $"The van drives like a heavy vehicle: {van.ToSixty:0.0} s and {van.Stands:0.0} m against the sedan's {sedan.ToSixty:0.0} s and {sedan.Stands:0.0} m");
             Check(suv.Field > sedan.Field && suv.Field > van.Field * 1.15f, $"Across the field the off-roader leaves them behind: {suv.Field:0} km/h, the sedan {sedan.Field:0}, the van {van.Field:0}");
@@ -358,6 +361,39 @@ namespace Afterfall.Presentation
             f.Field = top;
             Check(top > 25f, $"The {name} off the road ({car.Surface}): {top:0} km/h at most within {Time.time - went:0.0} s and {lane.Along(car.transform.position) - FieldFrom:0} m");
             yield return DrivingHalt(gc, car, lane);
+            yield return DrivingLeave(gc, car, true);
+        }
+
+        /// <summary>The wheel thrown over at speed: a tall vehicle leans a long way out, and stays on its wheels.</summary>
+        private IEnumerator FleetSwerve(GameController gc, string id, Lane lane)
+        {
+            VehicleView car = null;
+            yield return DrivingCar(gc, id, lane.At(gc, 6f), lane.Yaw, null, v => car = v);
+            if (car == null) yield break;
+            yield return DrivingTakeWheel(gc, car);
+            if (gc.Player.Vehicle != car) yield break;
+            yield return Until(() =>
+            {
+                DrivingSteer(gc, car, lane, 95f);
+                return car.ForwardSpeed * 3.6f >= 52f || lane.Along(car.transform.position) > 200f;
+            }, 25f);
+            float speed = car.ForwardSpeed * 3.6f, yaw = car.transform.eulerAngles.y, lean = 0f, began = Time.time;
+            bool shot = false;
+            while (Time.time - began < 2.4f)
+            {
+                // One way, then hard the other: that is what tips a van.
+                gc.ScriptedDriving = new Vector3(Time.time - began < 1.1f ? 1f : -1f, 0f, 0f);
+                lean = Mathf.Max(lean, Mathf.Abs(Mathf.DeltaAngle(0f, car.transform.eulerAngles.z)));
+                if (!shot && Time.time - began > 0.8f)
+                {
+                    shot = true;
+                    yield return DrivingPicture(gc, $"fleet_23_{id}_swerves", car, new Vector3(-1.2f, 1.6f, 8.6f), new Vector3(0f, 1f, 0f), 46f);
+                }
+                yield return null;
+            }
+            yield return DrivingHalt(gc, car, lane);
+            float after = Vector3.Angle(car.transform.up, Vector3.up);
+            Check(speed > 45f && lean > 1f && lean < 25f && after < 15f, $"The {FleetWord(car.Def)} thrown about at {speed:0} km/h leans {lean:0.0} degrees and stands on its wheels again (tilt {after:0} degrees)");
             yield return DrivingLeave(gc, car, true);
         }
     }
