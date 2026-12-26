@@ -46,11 +46,15 @@ namespace Afterfall.Tests
             Assert.AreEqual("outside", g.MarkHome().Code);
             Stand(g, inside);
             Assert.IsFalse(g.AtMarkedHome);
+            MapMarker start = g.World.Navigation.Markers.Single(m => m.Name == "Your house");
+            Assert.IsFalse(StartingHouse.SaysHomeTwice(g.World, start));
             OpResult r = g.MarkHome();
             Assert.IsTrue(r.Ok, r.Message);
             Assert.IsTrue(g.AtMarkedHome);
             Assert.AreEqual(g.World.Home.Name, g.World.Safehouse.Name, "the address on its front door");
             Assert.AreEqual("home", g.MarkHome().Code);
+            Assert.IsTrue(StartingHouse.SaysHomeTwice(g.World, start), "one name on the map for one house");
+            Assert.IsFalse(StartingHouse.SaysHomeTwice(g.World, new MapMarker { Name = "Tools", Position = start.Position }), "a marker of the player's own stays");
             Assert.Less(Vec3.DistanceXZ(g.World.Safehouse.Position, house.Origin), house.Plan.Width);
             Assert.AreEqual(1, g.World.Safehouse.Reading.Doors, "its own street door and not next door's");
             Assert.Less(g.World.Safehouse.Reading.Windows, PlanWindows.On(house.Plan, 0).Length);

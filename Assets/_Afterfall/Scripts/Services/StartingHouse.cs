@@ -64,6 +64,14 @@ namespace Afterfall.Services
             session.Journal.Refill();
         }
 
+        /// <summary>
+        /// Whether a marker is the one of the starting house while that very house is marked as home: the home is on the map
+        /// already, and a second name would lie over the first.
+        /// </summary>
+        public static bool SaysHomeTwice(WorldState w, MapMarker marker) =>
+            w.Home != null && w.Safehouse != null && w.Safehouse.Plan == w.Home.Plan && w.Safehouse.Name == w.Home.Name
+            && marker.Name == MarkerName && Vec3.DistanceXZ(marker.Position, w.Home.Door) < 1f;
+
         /// <summary>Being back home: the waypoint has done its work.</summary>
         internal static void Arrive(WorldState w)
         {

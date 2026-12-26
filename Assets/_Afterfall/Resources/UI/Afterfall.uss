@@ -587,7 +587,8 @@
 .map-key { flex-direction: row; align-items: center; width: 50%; margin-bottom: 3px; }
 .map-key-patch { width: 18px; height: 13px; flex-shrink: 0; margin-right: 8px; border-width: 1px; border-color: rgba(0, 0, 0, 0.7); border-radius: 2px; }
 .map-key-patch--line { height: 4px; border-width: 0; }
-.map-key-text { font-size: 14px; color: rgb(206, 200, 184); }
+.map-key-patch--dark { border-color: rgb(196, 190, 172); }
+.map-key-text { font-size: 14px; color: rgb(206, 200, 184); flex-shrink: 1; white-space: normal; }
 .map-sym { position: absolute; width: 0; height: 0; overflow: visible; }
 .map-sym-icon { position: absolute; -unity-background-scale-mode: scale-to-fit; }
 .map-sym-label {

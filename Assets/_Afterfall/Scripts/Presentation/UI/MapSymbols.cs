@@ -84,7 +84,7 @@ namespace Afterfall.Presentation.UI
                 into.Add(new MapSymbol { Kind = MapSymbolKind.Vehicle, X = v.Position.X, Z = v.Position.Z, Label = (vdef?.Name ?? "Vehicle") + (v.Claimed ? " (yours)" : ""), Ref = v.Id });
             }
             foreach (MapMarker m in w.Navigation.Markers)
-                into.Add(new MapSymbol { Kind = m.Kind == MarkerKind.Bookmark ? MapSymbolKind.Bookmark : MapSymbolKind.Marker, X = m.Position.X, Z = m.Position.Z, Label = m.Name, Ref = m.Id });
+                if (!StartingHouse.SaysHomeTwice(w, m)) into.Add(new MapSymbol { Kind = m.Kind == MarkerKind.Bookmark ? MapSymbolKind.Bookmark : MapSymbolKind.Marker, X = m.Position.X, Z = m.Position.Z, Label = m.Name, Ref = m.Id });
             foreach (BuildingAlarm a in w.Alarms)
                 if (Vec3.DistanceXZ(a.Position, w.Player.Position) <= AlarmRules.Loudness)
                     into.Add(new MapSymbol { Kind = MapSymbolKind.Alarm, X = a.Position.X, Z = a.Position.Z, Label = "Alarm ringing" });
