@@ -50,7 +50,23 @@ namespace Afterfall.Core
         /// <summary>Ensures ids loaded from a save are never handed out again.</summary>
         public void EnsureAbove(EntityId id)
         {
-            if (id.Value >= _next) _next = id.Value + 1;
+            if (id.Value >= _next && !IsKeyed(id)) _next = id.Value + 1;
         }
+
+        /// <summary>From here on ids are not counted: they follow from a key. Counting never comes near.</summary>
+        private const long FirstKeyed = 1L << 48;
+
+        public static bool IsKeyed(EntityId id) => id.Value >= FirstKeyed;
+
+        /// <summary>Whether an id can be somebody's: handed out already, or one that follows from a key.</summary>
+        public bool Knows(EntityId id) => id.Value < _next || IsKeyed(id);
+
+        /// <summary>
+        /// The id of something that was added to generated places later. It uses up none of the counted ones, so whoever is made
+        /// after it keeps the id, and the looks and habits that follow from it. <paramref name="part"/> (0 to 7) is the thing
+        /// itself or one of its inventories.
+        /// </summary>
+        public static EntityId Keyed(string key, int part) =>
+            new EntityId(FirstKeyed + (long)(DeterministicRandom.Derive(0, "id:" + key).NextULong() >> 20) * 8 + part);
     }
 }

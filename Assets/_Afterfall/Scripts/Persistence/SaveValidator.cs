@@ -21,7 +21,7 @@ namespace Afterfall.Persistence
             {
                 if (!id.IsValid) problems.Add($"{what} has an invalid id.");
                 else if (!seen.Add(id)) problems.Add($"Duplicate id {id} ({what}).");
-                else if (id.Value >= w.Ids.NextValue) problems.Add($"Id {id} ({what}) is not below the allocator ({w.Ids.NextValue}).");
+                else if (!w.Ids.Knows(id)) problems.Add($"Id {id} ({what}) is not below the allocator ({w.Ids.NextValue}).");
             }
             if (w.Player != null)
             {
@@ -82,7 +82,7 @@ namespace Afterfall.Persistence
             {
                 if (!id.IsValid) problems.Add($"{what} has an invalid id.");
                 else if (!seen.Add(id)) problems.Add($"Duplicate id {id} ({what}).");
-                else if (id.Value >= w.Ids.NextValue) problems.Add($"Id {id} ({what}) is not below the allocator ({w.Ids.NextValue}).");
+                else if (!w.Ids.Knows(id)) problems.Add($"Id {id} ({what}) is not below the allocator ({w.Ids.NextValue}).");
             }
             if (w.Player?.Worn != null) Check(w.Player.Worn.Id, "worn items");
             foreach (var v in w.Vehicles.Values)

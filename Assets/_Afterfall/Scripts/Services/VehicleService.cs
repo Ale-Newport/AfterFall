@@ -530,22 +530,22 @@ namespace Afterfall.Services
 
         // ------------------------------------------------------------ creation
 
-        /// <summary>Creates a vehicle in the world (seeding and the creative panel).</summary>
-        public static VehicleState Create(WorldState world, Afterfall.Domain.Content.ContentDatabase content, VehicleDefinition def, Vec3 position, float yaw)
+        /// <summary>
+        /// Creates a vehicle in the world (seeding and the creative panel). With a <paramref name="key"/> the ids from
+        /// <paramref name="keyed"/> on (0 the vehicle, 1 its cargo space, 2 its glovebox) follow from it instead of being counted.
+        /// </summary>
+        public static VehicleState Create(WorldState world, Afterfall.Domain.Content.ContentDatabase content, VehicleDefinition def, Vec3 position, float yaw, string key = null, int keyed = 0)
         {
-            var v = new VehicleState { Id = world.Ids.Allocate(), DefId = def.Id, Position = position, Yaw = yaw, Fuel = def.FuelCapacity * 0.5f };
-            v.Storage = new Inventory(world.Ids.Allocate(), content.Items, def.StorageSlots, def.StorageMaxWeight, null, CargoLabel(def));
-            v.Glovebox = NewGlovebox(world, content, def);
+            EntityId Id(int part) => key != null && part >= keyed ? IdAllocator.Keyed(key, part) : world.Ids.Allocate();
+            var v = new VehicleState { Id = Id(0), DefId = def.Id, Position = position, Yaw = yaw, Fuel = def.FuelCapacity * 0.5f };
+            v.Storage = new Inventory(Id(1), content.Items, def.StorageSlots, def.StorageMaxWeight, null, CargoLabel(def));
+            if (def.HasGlovebox) v.Glovebox = new Inventory(Id(2), content.Items, def.GloveboxSlots, def.GloveboxMaxWeight, InventoryFilter.Small(def.GloveboxItemWeight), def.Name + " glovebox");
             foreach (KeyValuePair<string, string> part in def.Factory) v.Fitted[part.Key] = part.Value;
             return v;
         }
 
         public static string CargoLabel(VehicleDefinition def) =>
             def.Name + " " + VehicleWords.Cargo(def);
-
-        /// <summary>A vehicle's glovebox (null if it has none): small things only.</summary>
-        public static Inventory NewGlovebox(WorldState world, Afterfall.Domain.Content.ContentDatabase content, VehicleDefinition def) =>
-            def.HasGlovebox ? new Inventory(world.Ids.Allocate(), content.Items, def.GloveboxSlots, def.GloveboxMaxWeight, InventoryFilter.Small(def.GloveboxItemWeight), def.Name + " glovebox") : null;
     }
 
     /// <summary>Running engines are noise the infected follow; a running engine with nobody reporting it idles its fuel away.</summary>

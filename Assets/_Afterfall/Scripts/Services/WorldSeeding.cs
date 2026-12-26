@@ -116,7 +116,7 @@ namespace Afterfall.Services
                 if (vehicles.Contains(seed.Key) || !VehicleLoot.SpotIsFree(world, seed)) continue;
                 Afterfall.Domain.Vehicles.VehicleDefinition def = content.Vehicle(seed.DefId);
                 if (def == null) continue;
-                Afterfall.Domain.Vehicles.VehicleState v = VehicleService.Create(world, content, def, seed.Position, seed.Yaw);
+                Afterfall.Domain.Vehicles.VehicleState v = Make(world, content, def, seed);
                 v.SeedKey = seed.Key;
                 v.Paint = seed.Paint;
                 v.Fuel = Math.Min(def.FuelCapacity, seed.Fuel);
@@ -143,6 +143,20 @@ namespace Afterfall.Services
                 created++;
             }
             return created;
+        }
+
+        /// <summary>
+        /// A vehicle that uses up exactly the ids that the old draw of three kinds used up in its place (none for those of a
+        /// building, which it did not have), so that the people and animals made after it are who they always were.
+        /// </summary>
+        private static Afterfall.Domain.Vehicles.VehicleState Make(WorldState world, ContentDatabase content, Afterfall.Domain.Vehicles.VehicleDefinition def, VehicleSeed seed)
+        {
+            if (seed.Key.StartsWith(BasinWorld.ServicePrefix, StringComparison.Ordinal)) return VehicleService.Create(world, content, def, seed.Position, seed.Yaw, seed.Key);
+            bool had = (content.Vehicle(seed.Drawn) ?? def).HasGlovebox;
+            if (def.HasGlovebox && !had) return VehicleService.Create(world, content, def, seed.Position, seed.Yaw, seed.Key, 2);
+            Afterfall.Domain.Vehicles.VehicleState v = VehicleService.Create(world, content, def, seed.Position, seed.Yaw);
+            if (had && !def.HasGlovebox) world.Ids.Allocate();
+            return v;
         }
     }
 }

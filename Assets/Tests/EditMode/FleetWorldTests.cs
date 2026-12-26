@@ -428,6 +428,30 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual(first, Line(CoastGame(at + new Vec3(40f, 0f, 40f)).World));
         }
 
+        [Test]
+        public void ThePeopleOfAKnownSeed_AreWhoTheyWereBeforeThereWereSoManyVehicles()
+        {
+            // Taken from the game as it was with three kinds: looks, voices and habits follow from the ids.
+            void Are(GameSession g, params (string Key, long Id)[] was)
+            {
+                Dictionary<string, long> now = g.World.Colonists.Values.Where(c => c.SeedKey != "").ToDictionary(c => c.SeedKey, c => c.Id.Value);
+                foreach ((string key, long id) in was) Assert.AreEqual(id, now[key], key);
+                CollectionAssert.IsSubsetOf(new long[] { 1047, 1048, 1049 }, g.World.Zombies.Keys.Select(k => k.Value));
+                foreach (VehicleState v in g.World.Vehicles.Values)
+                    Assert.AreEqual(v.SeedKey.StartsWith(BasinWorld.ServicePrefix, StringComparison.Ordinal), IdAllocator.IsKeyed(v.Id), v.SeedKey);
+                Assert.IsEmpty(SaveValidator.Validate(g.World));
+                Assert.AreEqual(g.World.Ids.NextValue, Reload(g.World).Ids.NextValue, "and what is made next goes on counting");
+            }
+            Are(CoastGame(new Vec3(1823f, 0f, 6925f)), ("survivor:cross:0", 1545), ("survivor:cross:3", 1551), ("survivor:market:1383:6965", 1541), ("survivor:market:1340:6950", 1543),
+                ("survivor:walk:111645:681620", 1589), ("survivor:walk:114600:685944", 1593));
+            Are(CoastGame(new Vec3(1309f, 0f, 6771f)), ("survivor:cross:0", 1188), ("survivor:cross:3", 1194), ("survivor:market:1459:7060", 1176), ("survivor:market:1340:6950", 1186),
+                ("survivor:market:851:7054", 1578), ("survivor:market:851:7072", 1582));
+
+            // Each has ids of its own.
+            string[] keys = Parked().Select(v => v.Key).ToArray();
+            Assert.AreEqual(keys.Length * 3, keys.SelectMany(k => Enumerable.Range(0, 3).Select(i => IdAllocator.Keyed(k, i).Value)).Distinct().Count());
+        }
+
         /// <summary>The perishable food in a world's vehicles, with where it is and since when it has aged (game hours).</summary>
         private static List<(VehicleState In, double Since, Freshness Now)> FoodIn(GameSession g)
         {
