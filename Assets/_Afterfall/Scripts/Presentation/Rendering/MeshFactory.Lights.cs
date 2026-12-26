@@ -7,13 +7,9 @@ namespace Afterfall.Presentation
     {
         private void Corner(Vector3 at, Vector3 normal, float u, float v)
         {
-            if (!_hasUV)
-            {
-                _hasUV = true;
-                while (_uv.Count < VertexCount) _uv.Add(Vector2.zero);
-            }
-            Vertex(at, normal);
-            _uv[_uv.Count - 1] = new Vector2(u, v);
+            Unwrap();
+            int i = Vertex(at, normal);
+            _uv[i] = new Vector2(u, v);
         }
 
         /// <summary>A halo of <paramref name="size"/> metres that faces the camera, for a lamp shining <paramref name="towards"/> (down: seen from all round).</summary>

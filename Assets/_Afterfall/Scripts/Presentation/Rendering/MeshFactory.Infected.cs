@@ -285,7 +285,8 @@ namespace Afterfall.Presentation
         /// <summary>Paints vertices that are there already, each by where it is.</summary>
         internal void Repaint(int first, int count, System.Func<Vector3, Color> paint)
         {
-            for (int i = first; i < first + count && i < _c.Count; i++) _c[i] = paint(_v[i]);
+            for (int i = first; i < first + count && i < _corners; i++) _v[i].Colour = paint(_v[i].Position);
+            _packed = -1;
         }
     }
 }

@@ -95,6 +95,27 @@ namespace Afterfall.Domain.Outbreak
             return null;
         }
 
+        /// <summary>
+        /// Whether a far view made with this will show a building's windows right once the building has given way to it, so that it
+        /// need not be made again. <paramref name="traces"/>: the fall has got to windows of that front.
+        /// </summary>
+        public bool StillRight(WorldState world, string plan, bool traces)
+        {
+            bool own = world.IsOwnHouse(plan), forgotten = !own && world.StandingFronts.Contains(plan) && world.KnowsHouse(plan);
+            if (traces && _standing.Contains(plan) != own) return false;
+            Dictionary<string, WindowState> then = Of(plan), now = world.WindowsIn(plan);
+            int left = then?.Count ?? 0;
+            if (now != null)
+                foreach (KeyValuePair<string, WindowState> kv in now)
+                {
+                    // What the fall did goes with the building (GameSession.FrontGone), and is painted from the street again.
+                    if (forgotten && kv.Value.Found) continue;
+                    if (then == null || !then.TryGetValue(kv.Key, out WindowState was) || !WindowRules.LooksLike(was, kv.Value)) return false;
+                    left--;
+                }
+            return left == 0;
+        }
+
         private static bool Within(string id, ChunkContent c)
         {
             if (!BuildingPlans.TryPlaceOf(id, out Vec3 at)) return false;

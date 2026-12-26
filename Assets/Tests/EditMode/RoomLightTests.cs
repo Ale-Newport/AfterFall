@@ -113,6 +113,25 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void AStoreyIsLitInTheRoomOfTheLastOne()
+        {
+            BuildingPlan large = BuildingPlans.Get(BuildingPlans.MillbrookApartmentsId), small = TwoRooms(true);
+            List<RoomLamp> lamps = RoomLight.Lamps(small, 0);
+            float[] on = lamps.Select(l => 1f).ToArray(), warm = lamps.Select(l => 0.5f).ToArray();
+            RoomLightMap day = RoomLight.Daylight(small, 0), night = RoomLight.Lamplight(small, 0, lamps, on, warm);
+            RoomLight.Daylight(large, 0);
+            // What a larger storey left behind does not shine into a smaller one.
+            CollectionAssert.AreEqual(day.Data, RoomLight.Daylight(small, 0).Data);
+            CollectionAssert.AreEqual(night.Data, RoomLight.Lamplight(small, 0, lamps, on, warm).Data);
+
+            // A street of houses goes by in seconds: nothing but the finished maps is new.
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 4; i++) RoomLight.Daylight(large, 0);
+            long each = (GC.GetAllocatedBytesForCurrentThread() - before) / 4;
+            Assert.That(each, Is.LessThan(2 * RoomLight.Size * RoomLight.Size * 4), "bytes a storey");
+        }
+
+        [Test]
         public void EveryKindOfBuildingHasItsLight()
         {
             foreach (string id in new[] { BuildingPlans.MillbrookApartmentsId, BuildingPlans.EastgateApartmentsId })

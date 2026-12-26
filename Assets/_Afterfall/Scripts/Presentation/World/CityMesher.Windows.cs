@@ -86,23 +86,27 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
-        /// Paints the changed windows of a chunk's buildings that are drawn from afar. <paramref name="exclude"/>: those that stand
-        /// for real and show them themselves.
+        /// Paints the changed windows of a chunk's buildings for the view from afar. They belong to their building, which shows them
+        /// itself while it stands for real.
         /// </summary>
-        internal static void ChangedWindows(Kit kit, ChunkContent c, HashSet<string> exclude, StreetWindows windows, Vector3 origin)
+        internal static void ChangedWindows(Kit kit, ChunkContent c, StreetWindows windows, Vector3 origin)
         {
             if (!windows.Any) return;
-            foreach (PropPlacement b in c.Blocks)
+            for (int block = 0; block < c.Blocks.Count; block++)
             {
+                PropPlacement b = c.Blocks[block];
                 if (!BuildingPlans.IsCityBlock(b.Kind)) continue;
                 string plan = BuildingPlans.CityBlockPlanId(b);
                 Dictionary<string, WindowState> changed = windows.Of(plan);
-                if (changed == null || (exclude != null && exclude.Contains(plan))) continue;
+                if (changed == null) continue;
                 Vec3 o = BuildingPlans.CityOrigin(b, BuildingPlans.ShapeOf(b));
                 Vector3 at = new Vector3(o.X, o.Y, o.Z) - origin;
                 kit.Matrix = Matrix4x4.TRS(at, Quaternion.Euler(0f, b.Yaw, 0f), Vector3.one);
+                Kit.Cell cell = kit.At(at);
+                kit.BeginBlock();
                 foreach (KeyValuePair<string, WindowState> kv in changed)
-                    if (TryWindow(plan, kv.Key, out FarWindow w)) PaintWindow(kit.At(at), w.In(kit.Matrix), w, kv.Value);
+                    if (TryWindow(plan, kv.Key, out FarWindow w)) PaintWindow(cell, w.In(kit.Matrix), w, kv.Value);
+                kit.EndBlock(block);
             }
             kit.Matrix = Matrix4x4.identity;
         }
@@ -120,15 +124,17 @@ namespace Afterfall.Presentation
 
         // A window the fall got to: painted until somebody comes near enough for the building to stand, and the glass of a broken one
         // on the pavement whether it stands or not. kit.Matrix is at the foot of the wall, in the middle of the bay.
-        private static void FallenWindow(Kit kit, Kit.Cell cell, ChunkContent c, DecorPiece piece, HashSet<string> exclude, StreetWindows windows)
+        private static void FallenWindow(Kit kit, Kit.Cell cell, ChunkContent c, DecorPiece piece, StreetWindows windows)
         {
             PropPlacement b = c.Blocks[piece.Block];
             string plan = BuildingPlans.CityBlockPlanId(b);
             FarWindow w = FarWindow.At(BuildingPlans.FrontOf(b), Frontage.Style(b), plan, piece.Along, b.InteriorRevision);
             if (w.Shut) return;
             if (windows.Shattered(plan, piece)) Shards(cell.Close, piece.Seed, 20, 1.9f, 0.25f, 1.2f);
-            if (!windows.Due(plan, piece) || (exclude != null && exclude.Contains(plan))) return;
+            if (!windows.Due(plan, piece)) return;
+            kit.BeginBlock();
             PaintWindow(cell, kit.Matrix, w, piece.Kind == DecorKind.BoardedWindow ? NailedUp : KnockedOut);
+            kit.EndBlock(piece.Block);
         }
 
         private static void PaintWindow(Kit.Cell cell, Matrix4x4 at, FarWindow w, WindowState s)

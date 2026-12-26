@@ -364,6 +364,63 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void AHouseGivesWayToItsFarView_UnlessThatShowsOtherWindows()
+        {
+            GameSession g = OutbreakTests.Start(OutbreakMode.WeeksLater);
+            var house = House(g, g.Now, 2, 0);
+            string id = house.Placed.Plan.Id;
+            StreetWindows Seen() => StreetWindows.In(g.World, house.Chunk);
+            PlanWindow upstairs = PlanWindows.On(house.Placed.Plan, 1).First();
+
+            // Visited and left as it was: the far view from before is right.
+            StreetWindows before = Seen();
+            Visit(g, house, g.Now);
+            Assert.IsTrue(before.StillRight(g.World, id, true));
+            // One that was made while the house stood has nothing of the fall on it.
+            StreetWindows during = Seen();
+            Assert.IsFalse(during.StillRight(g.World, id, true));
+
+            // Planks taken off are gone from the far view too, and once it was made again it is right.
+            WindowSite site = Boarded(g, house.Placed);
+            StandBefore(g, site);
+            Assert.IsTrue(g.Player.Inventory.TryAdd("hammer", 1));
+            Assert.IsTrue(Keep(g, () => g.UnboardWindow(site.Key, .2)).Ok);
+            Assert.IsFalse(before.StillRight(g.World, id, true));
+            Leave(g, house.Placed);
+            StreetWindows after = Seen();
+            Visit(g, house, g.Now);
+            Assert.IsTrue(after.StillRight(g.World, id, true));
+
+            // A window upstairs is seen from the street as well; how firmly it is latched is not.
+            WindowState state = g.World.Windows[upstairs.Key] = new WindowState { Open = true };
+            Assert.IsFalse(after.StillRight(g.World, id, true));
+            Leave(g, house.Placed);
+            after = Seen();
+            Visit(g, house, g.Now);
+            state.Latch = !(state.Latch ?? false);
+            state.GlassHealth -= 1f;
+            Assert.IsTrue(after.StillRight(g.World, id, true));
+            state.Open = false;
+            Assert.IsFalse(after.StillRight(g.World, id, true));
+            g.World.Windows.Remove(upstairs.Key);
+            Assert.IsFalse(after.StillRight(g.World, id, true));
+        }
+
+        [Test]
+        public void TheFarViewOfAHomeIsRight_OnceItWasMadeForAHome()
+        {
+            GameSession g = OutbreakTests.Start(OutbreakMode.WeeksLater);
+            var house = House(g, g.Now, 2, 0);
+            string id = house.Placed.Plan.Id;
+            StreetWindows stranger = StreetWindows.In(g.World, house.Chunk);
+            g.World.Safehouse = new Safehouse { Plan = id, Name = "Here", Position = house.Placed.Origin };
+            Visit(g, house, g.Now);
+            Assert.IsFalse(stranger.StillRight(g.World, id, true), "It is nailed up there");
+            Assert.IsTrue(StreetWindows.In(g.World, house.Chunk).StillRight(g.World, id, true));
+            Assert.IsTrue(stranger.StillRight(g.World, id, false), "Where the fall did nothing there is no difference");
+        }
+
+        [Test]
         public void OneHouseHasTheWindowsItHasInItsStreet()
         {
             GameSession g = OutbreakTests.Start(OutbreakMode.WeeksLater);

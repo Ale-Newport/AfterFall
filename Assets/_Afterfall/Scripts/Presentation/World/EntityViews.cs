@@ -227,15 +227,10 @@ namespace Afterfall.Presentation
 
         public void CacheParts()
         {
-            _engine = FindDeep(transform, "Engine");
-            _fire = FindDeep(transform, "Fire");
-            _lampHead = FindDeep(transform, "LampHead");
-            _indicator = FindDeep(transform, "Indicator");
-            _crops = FindDeep(transform, "Crops");
+            _engine = _fire = _lampHead = _indicator = _soil = _leaf = null;
             _cropForms = new Transform[CropFormParts.Length];
-            for (int i = 0; i < CropFormParts.Length; i++) _cropForms[i] = FindDeep(transform, CropFormParts[i]);
-            _soil = FindDeep(transform, "Soil");
-            _leaf = FindDeep(transform, "Leaf");
+            FindParts(transform);
+            _crops = _cropForms[0];
             if (_leaf != null && Def.IsDoor && BuiltComplete) SetUpDoorLeaf();
             if (_soil != null && BuiltComplete)
             {
@@ -349,15 +344,19 @@ namespace Afterfall.Presentation
         /// <summary>Whether the door's NavMesh obstacle is carving (closed and intact).</summary>
         public bool DoorBlocksNavigation => _leafObstacle != null && _leafObstacle.enabled;
 
-        private static Transform FindDeep(Transform t, string name)
+        // Every name is read once: Unity makes a new string each time it is asked for one. The first part of a name counts.
+        private void FindParts(Transform t)
         {
-            if (t.name == name) return t;
-            foreach (Transform c in t)
-            {
-                Transform f = FindDeep(c, name);
-                if (f != null) return f;
-            }
-            return null;
+            string name = t.name;
+            int crop = System.Array.IndexOf(CropFormParts, name);
+            if (crop >= 0 && _cropForms[crop] == null) _cropForms[crop] = t;
+            else if (name == "Engine" && _engine == null) _engine = t;
+            else if (name == "Fire" && _fire == null) _fire = t;
+            else if (name == "LampHead" && _lampHead == null) _lampHead = t;
+            else if (name == "Indicator" && _indicator == null) _indicator = t;
+            else if (name == "Soil" && _soil == null) _soil = t;
+            else if (name == "Leaf" && _leaf == null) _leaf = t;
+            for (int i = 0; i < t.childCount; i++) FindParts(t.GetChild(i));
         }
 
         /// <summary>Lines the wall's inside face with its finish (paint, wallpaper, plaster), or takes the lining away.</summary>

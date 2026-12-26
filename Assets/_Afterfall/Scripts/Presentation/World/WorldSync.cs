@@ -59,7 +59,17 @@ namespace Afterfall.Presentation
             _animalsRoot = Root("Livestock");
             _streamNodes = gc.Session.World.Layout.Size > 600f;
             _nodeFocus = NodeFocus();
+            ReadyModels();
             Reconcile(true);
+        }
+
+        // What stands in the houses and streets of the world is modelled behind the loading screen. Each of these models takes a
+        // few milliseconds the first time, and a street has several nobody has seen yet.
+        private void ReadyModels()
+        {
+            foreach (BuildingDefinition def in _gc.Session.Content.Buildings.Values)
+                if (def.Category == BuildingCategory.WorldProp) StructureVisuals.Ready(def);
+            for (int v = 0; v < 4; v++) MeshFactory.NatureCar(v, true);
         }
 
         private Transform Root(string name)

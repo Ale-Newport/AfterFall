@@ -10,10 +10,9 @@ namespace Afterfall.Presentation
         /// <summary>
         /// Adds what the fall left in a chunk's streets to its trim meshes: no draw calls, materials or colliders of its
         /// own (worker thread). Burnt-out cars are not among it, they are salvage nodes of the world; the soot and what broke
-        /// off them are. Boarded and broken windows are painted only while their building is drawn from afar
-        /// (<paramref name="exclude"/>: the others) and nobody has touched them.
+        /// off them are. Boarded and broken windows are painted only while nobody has touched them, and belong to their building.
         /// </summary>
-        internal static void Aftermath(Kit kit, ChunkContent c, List<DecorPiece> pieces, HashSet<string> exclude, StreetWindows windows, Vector3 origin)
+        internal static void Aftermath(Kit kit, ChunkContent c, List<DecorPiece> pieces, StreetWindows windows, Vector3 origin)
         {
             foreach (DecorPiece p in pieces)
             {
@@ -26,7 +25,7 @@ namespace Afterfall.Presentation
                     case DecorKind.PoliceTape: PoliceTape(cell, p.Seed); break;
                     case DecorKind.Luggage: Luggage(cell.Close, p.Seed); break;
                     case DecorKind.BoardedWindow:
-                    case DecorKind.BrokenGlass: FallenWindow(kit, cell, c, p, exclude, windows); break;
+                    case DecorKind.BrokenGlass: FallenWindow(kit, cell, c, p, windows); break;
                     case DecorKind.Warning: Warning(cell.Close, p.Seed); break;
                     case DecorKind.Body: SheetedBody(cell.Close, p.Seed); break;
                 }

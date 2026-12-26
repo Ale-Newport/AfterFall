@@ -41,42 +41,47 @@ namespace Afterfall.Presentation
         /// <summary>One mesh waiting for the main thread.</summary>
         internal sealed class Buffers
         {
-            internal readonly List<int> Indices = new List<int>();
-            private readonly List<Vertex> _vertices = new List<Vertex>();
+            private Vertex[] _vertices = Array.Empty<Vertex>();
+            private int[] _indices = Array.Empty<int>();
+            private int _corners, _count;
             private Vector3 _min = Vector3.positiveInfinity, _max = Vector3.negativeInfinity;
 
-            public int Triangles => Indices.Count / 3;
+            public int Triangles => _count / 3;
 
             internal int Add(float x, float y, float z, uint normal, uint tangent, Color32 colour, float u, float v)
             {
                 var p = new Vector3(x, y, z);
                 _min = Vector3.Min(_min, p);
                 _max = Vector3.Max(_max, p);
-                _vertices.Add(new Vertex { Position = p, Normal = normal, Tangent = tangent, Colour = colour, Uv = new Vector2(u, v) });
-                return _vertices.Count - 1;
+                if (_corners == _vertices.Length) MeshBuffers.Grow(ref _vertices, _corners, _corners + 1);
+                _vertices[_corners] = new Vertex { Position = p, Normal = normal, Tangent = tangent, Colour = colour, Uv = new Vector2(u, v) };
+                return _corners++;
             }
 
             internal void Quad(int a, int b, int c, int d)
             {
-                Indices.Add(a);
-                Indices.Add(b);
-                Indices.Add(c);
-                Indices.Add(a);
-                Indices.Add(c);
-                Indices.Add(d);
+                if (_count + 6 > _indices.Length) MeshBuffers.Grow(ref _indices, _count, _count + 6);
+                _indices[_count++] = a;
+                _indices[_count++] = b;
+                _indices[_count++] = c;
+                _indices[_count++] = a;
+                _indices[_count++] = c;
+                _indices[_count++] = d;
             }
 
+            /// <summary>Makes the mesh and gives the arrays away: once only.</summary>
             public Mesh Upload(string name)
             {
                 var mesh = new Mesh { name = name };
-                bool wide = _vertices.Count > 65535;
-                mesh.SetVertexBufferParams(_vertices.Count, Format);
-                mesh.SetVertexBufferData(_vertices, 0, 0, _vertices.Count, 0, MeshUpdateFlags.DontRecalculateBounds);
-                mesh.indexFormat = wide ? IndexFormat.UInt32 : IndexFormat.UInt16;
-                mesh.SetTriangles(Indices, 0, false);
+                mesh.SetVertexBufferParams(_corners, Format);
+                mesh.SetVertexBufferData(_vertices, 0, 0, _corners, 0, MeshUpdateFlags.DontRecalculateBounds);
+                mesh.indexFormat = _corners > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+                mesh.SetTriangles(_indices, 0, _count, 0, false);
                 // Room for the lift that keeps the surface above coarser ground in the distance.
                 mesh.bounds = new Bounds((_min + _max) * 0.5f + Vector3.up * 0.4f, _max - _min + new Vector3(0.1f, 0.9f, 0.1f));
                 mesh.UploadMeshData(true);
+                MeshBuffers.Return(ref _vertices);
+                MeshBuffers.Return(ref _indices);
                 return mesh;
             }
         }

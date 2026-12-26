@@ -379,6 +379,7 @@ namespace Afterfall.Presentation
                     MeshBuilder b = g.Layers[i];
                     if (b == null || b.VertexCount == 0) continue;
                     Mesh m = b.Build($"{name}/{g.Name}/{(StructureSlot)i}");
+                    b.Recycle();
                     SanitizeNormals(m);
                     if (GroundShade) ShadeGround(m, g.Origin.y, (StructureSlot)i);
                     layers[i] = m;
