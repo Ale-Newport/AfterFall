@@ -81,6 +81,29 @@ namespace Afterfall.Tests
             Assert.AreEqual(1, foot.Messages);
         }
 
+        // The creative window as low as what it shows, over the hotbar: the messages stand under its right side, where the minimap is.
+        [Test]
+        public void UnderALowWindow_TheMessagesAreNotOnTheMinimap([Values(0.8f, 1f, 1.3f, 1.6f)] float scale)
+        {
+            const float map = 18f + 220f, slots = 8f * 70f;
+            float screen = 1920f / scale, wide = screen * 0.84f, left = (screen - wide) * 0.5f, hotbar = (screen + slots) * 0.5f;
+            var foot = new WindowFoot(330f, left, wide, screen, false, false, hotbar, map);
+            Assert.IsTrue(foot.Row);
+            float begins = screen - foot.Right - foot.Width, ends = screen - foot.Right;
+            if (foot.Map) Assert.LessOrEqual(ends, screen - map - 8f, "they end before it");
+            else Assert.Less(screen - map - hotbar, WindowFoot.BesideMap + 40f, "it goes only where there is no room for both");
+            Assert.GreaterOrEqual(ends - begins, 199f);
+            if (scale <= 1f) Assert.IsTrue(foot.Map);
+        }
+
+        [Test]
+        public void ANarrowWindow_LeavesTheMinimapAlone()
+        {
+            var foot = new WindowFoot(120f, 460f, 1000f, 1920f, false, false, 0f, 238f);
+            Assert.IsTrue(foot.Map);
+            Assert.GreaterOrEqual(foot.Right, 238f);
+        }
+
         [Test]
         public void BesideTheHotbar_MessagesBeginWhereItEnds()
         {

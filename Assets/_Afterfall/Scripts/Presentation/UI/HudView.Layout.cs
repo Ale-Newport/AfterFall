@@ -9,7 +9,7 @@ namespace Afterfall.Presentation.UI
     // eating, dressing a wound or sorting a pack, stand in one row under it.
     public sealed partial class HudView
     {
-        private bool _row, _behind;
+        private bool _row, _behind, _mapGoes;
         private float _fullHeight = 230f;
 
         /// <summary>True while the vitals stand in one row under a window (the scripted tour).</summary>
@@ -45,10 +45,19 @@ namespace Afterfall.Presentation.UI
             return window.width > 0f && window.Overlaps(new Rect(screen.xMin, screen.yMax - 18f - _fullHeight, 330f, _fullHeight));
         }
 
+        /// <summary>How far in from the right the minimap reaches, or 0 where a window lies over it.</summary>
+        internal float MapStands(Rect window, Rect screen)
+        {
+            Rect map = Minimap.Root.worldBound;
+            if (!(map.width > 1f) || Minimap.Root.resolvedStyle.display == DisplayStyle.None || map.Overlaps(window)) return 0f;
+            return screen.xMax - map.xMin;
+        }
+
         /// <summary>Lays the readouts out for a window over <paramref name="window"/> (empty: none).</summary>
-        internal void SetWindow(Rect window, Rect screen, in WindowFoot foot)
+        internal void SetWindow(Rect window, Rect screen, in WindowFoot foot, bool messagesBelow)
         {
             _behind = InCorner(window, screen) && !foot.Vitals;
+            _mapGoes = window.width > 0f && messagesBelow && !foot.Map;
             if (_row != foot.Vitals)
             {
                 _row = !_row;
@@ -89,7 +98,7 @@ namespace Afterfall.Presentation.UI
                 if (r.width >= all.width - 1f && r.height >= all.height - 1f) continue;
                 bool hide = e == _vitals ? _behind
                     : e == _hotbarRow ? pad || _row || r.Overlaps(window)
-                    : e == Minimap.Root ? _row || r.Overlaps(window)
+                    : e == Minimap.Root ? _row || _mapGoes || r.Overlaps(window)
                     : r.width > 0f && r.Overlaps(window);
                 Visibility want = hide ? Visibility.Hidden : Visibility.Visible;
                 if (e.style.visibility != want) e.style.visibility = want;
