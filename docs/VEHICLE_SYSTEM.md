@@ -150,7 +150,10 @@ one is as solid as before.
 Each body takes its share of the vehicle's speed by its mass, wears the body and the tyres a little, and leaves blood in the
 combat area's pool. A crowd holds the car back by up to half a g, so it bogs down in a horde. The same holds for colonists
 and for the people of the streets, who see a car coming and leap out of its way when there is time, sooner with the horn.
-Someone run over there stays down or dead in the save (`StreetPersonDto.Hurt`).
+Someone run over there stays down or dead in the save (`StreetPersonDto.Hurt`). A person killed by a car stays dead, whether
+they had a name or not: only whom the infected caught gets up again. Whoever is thrown stops at a wall, a tree or a parked
+vehicle, and the gas of a bloated one goes with its body. The people at an evacuation post are not hit: they step aside
+(docs/OUTBREAK.md).
 
 ## Horn, alarms and noise (Domain/Vehicles/CarAlarmRules.cs, Services/VehicleService.Noise.cs)
 - **Horn**: hold **H** at the wheel. It is heard 45 m away and needs a battery.

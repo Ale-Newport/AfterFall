@@ -36,12 +36,15 @@ namespace Afterfall.Services
 
         public PostStage StageOf(EvacuationPost post) => post.StageAt(Outbreak.Hours(Now));
 
+        /// <summary>Whether the player could be looking at a post. Nothing comes or goes there while they do.</summary>
+        public bool PostInView(EvacuationPost post) => _evacuation.Seen(post);
+
         private OpResult AtTable(EvacuationPost post)
         {
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
             Structure table = World.StructureAtKey(post.Key + EvacuationRules.Table);
             if (table == null || Vec3.Distance(Player.Position, table.Position) > 4.5f) return OpResult.Fail("far", "Stand at the table of the evacuation post.");
-            if (StageOf(post) != PostStage.Open) return OpResult.Fail("closed", $"Nobody is here any more. The last bus left {Outbreak.When(Outbreak.TimeOf(post.LeavesAt))}.");
+            if (StageOf(post) != PostStage.Open) return OpResult.Fail("closed", $"Nobody else is taken. The last bus left {Outbreak.When(Outbreak.TimeOf(post.LeavesAt))}.");
             // They look at everyone who comes to the table, and a bite is a bite.
             if (Player.Condition != null && Player.Condition.Infected) return OpResult.Fail("bitten", "The medic sees the bite and steps back. The infected are not taken aboard.");
             return OpResult.Success();

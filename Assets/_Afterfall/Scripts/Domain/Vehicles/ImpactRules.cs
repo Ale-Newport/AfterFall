@@ -84,5 +84,24 @@ namespace Afterfall.Domain.Vehicles
         /// far when it sounds its horn.
         /// </summary>
         public const float WarningSeconds = 0.7f, LookAhead = 1.7f, LookAheadHorn = 3.4f;
+
+        /// <summary>Metres people keep between themselves and the side of a vehicle they step aside for.</summary>
+        public const float Berth = 0.7f;
+
+        /// <summary>
+        /// Whether somebody who waits at a place has to step aside for a vehicle: it stands there, or is on its way there. The place
+        /// is given from the middle of the vehicle, metres to the right and <paramref name="ahead"/> along the way it goes.
+        /// </summary>
+        public static bool InItsWay(float right, float ahead, float speed, float halfWidth, float halfLength, bool horn)
+        {
+            float reach = halfLength + Berth + (speed < ShoveFrom ? 0f : 3.3f + speed * (horn ? LookAheadHorn : LookAhead));
+            return Math.Abs(right) < halfWidth + Berth && ahead > -halfLength - Berth && ahead < reach;
+        }
+
+        /// <summary>
+        /// Where they step to, metres to the right of the vehicle's middle, on the left when <paramref name="toLeft"/>: clear of it,
+        /// and whoever stood further out goes further, so that nobody ends up in another's place.
+        /// </summary>
+        public static float Aside(float right, bool toLeft, float halfWidth) => (toLeft ? -1f : 1f) * (halfWidth + Berth + 0.3f + 0.6f * Math.Abs(right));
     }
 }

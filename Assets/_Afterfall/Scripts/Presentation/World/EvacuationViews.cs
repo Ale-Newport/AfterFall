@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 using Afterfall.Presentation.Art;
 using UnityEngine;
@@ -9,12 +10,24 @@ namespace Afterfall.Presentation
 {
     /// <summary>
     /// What stands at an evacuation post besides its fixtures: the sign over the table, a floodlight, and while it is open the
-    /// bus, the two at the table and the people who wait. The sign and the lamp stay when they have gone. Only the post the
-    /// survivor is near is built.
+    /// bus, the two at the table and the people who wait, who step out of the way of a car. The sign and the lamp stay when they
+    /// have gone, and they go when nobody looks. Only the post the survivor is near is built.
     /// </summary>
     internal sealed class EvacuationViews : MonoBehaviour
     {
         private const float Shown = 240f, Dropped = 280f, PeopleShown = 75f, LampReach = 90f;
+
+        /// <summary>Metres from the post within which cars are watched, and how long people wait beside one before they go back (seconds).</summary>
+        private const float CarsWatched = 120f, WaitAside = 1f;
+
+        /// <summary>One of them, with their place and where they have stepped to, both from the middle of the post.</summary>
+        private sealed class Person
+        {
+            public HumanoidRig Rig;
+            public Transform Body;
+            public Vector3 Home, Aside;
+            public float Yaw, AsideUntil, Hurry, Speed;
+        }
 
         private GameController _gc;
         private EvacuationPost _post;
@@ -22,8 +35,10 @@ namespace Afterfall.Presentation
         private Mesh _board;
         private Light _lamp;
         private GameObject _glow;
-        private readonly List<HumanoidRig> _people = new List<HumanoidRig>();
+        private readonly List<Person> _people = new List<Person>();
+        private readonly List<VehicleView> _cars = new List<VehicleView>();
         private float _look, _step;
+        private bool _here;
 
         /// <summary>Where they stand (from the middle of the post) and which way they face.</summary>
         private static readonly (float X, float Z, float Yaw)[] Places =
@@ -36,6 +51,9 @@ namespace Afterfall.Presentation
         public void Initialize(GameController gc) => _gc = gc;
 
         internal Transform Root => _root;
+
+        /// <summary>Whether the bus and its people are still at a post, though it may have closed.</summary>
+        internal bool StillThere(EvacuationPost post) => _here && _post == post;
 
         private void OnDestroy() => Drop();
 
@@ -50,20 +68,27 @@ namespace Afterfall.Presentation
             if (_root == null) return;
             _root.position = _post.At.ToUnity();
             float far = Vector3.Distance(_root.position, _gc.CameraRig.Camera.transform.position);
-            bool open = _gc.Session.StageOf(_post) == PostStage.Open;
-            if (_bus.gameObject.activeSelf != open) _bus.gameObject.SetActive(open);
-            bool lit = open && CityLights.Night > .05f;
+            // The hour the post closes they are still there for whoever is looking: they are gone when the survivor looks again.
+            _here = _gc.Session.StageOf(_post) == PostStage.Open || (_here && !_gc.Session.Asleep && _gc.Session.PostInView(_post));
+            if (_bus.gameObject.activeSelf != _here) _bus.gameObject.SetActive(_here);
+            bool lit = _here && CityLights.Night > .05f;
             if (_glow.activeSelf != lit) _glow.SetActive(lit);
             bool near = lit && far < LampReach;
             if (_lamp.enabled != near) _lamp.enabled = near;
-            People(open && far < PeopleShown);
+            People(_here && far < PeopleShown);
         }
 
         private void Choose()
         {
             Vec3 me = _gc.Session.Player.Position;
             if (_post != null && (Vec3.DistanceXZ(_post.At, me) > Dropped || !Stands(_post))) Drop();
-            if (_post != null) return;
+            _cars.Clear();
+            if (_post != null)
+            {
+                foreach (VehicleView car in _gc.Sync.Vehicles)
+                    if (car != null && (car.transform.position - _root.position).sqrMagnitude < CarsWatched * CarsWatched) _cars.Add(car);
+                return;
+            }
             foreach (EvacuationPost post in _gc.Session.EvacuationPosts)
                 if (Vec3.DistanceXZ(post.At, me) < Shown && Stands(post))
                 {
@@ -81,6 +106,7 @@ namespace Afterfall.Presentation
             if (_board != null) Destroy(_board);
             _root = null;
             _post = null;
+            _here = false;
         }
 
         private void Make(EvacuationPost post)
@@ -124,6 +150,7 @@ namespace Afterfall.Presentation
             _bus.localPosition = new Vector3(0f, Ground(0f, -5.4f), -5.4f);
             _bus.localRotation = Quaternion.Euler(0f, 90f, 0f);
             PropBuilder.ServiceVehicle(_bus, "Bus");
+            _bus.gameObject.SetActive(false);
         }
 
         /// <summary>The height of the ground at a point of the post, above its middle.</summary>
@@ -133,14 +160,14 @@ namespace Afterfall.Presentation
             return _gc.Session.World.Layout.Ground(p.X, p.Z).Y - _post.At.Y;
         }
 
-        /// <summary>One body per frame at the most, and a lazy idle fifteen times a second.</summary>
+        /// <summary>One body per frame at the most, and a lazy idle fifteen times a second while nobody has to move.</summary>
         private void People(bool shown)
         {
             if (!shown)
             {
                 if (_people.Count == 0) return;
-                foreach (HumanoidRig rig in _people)
-                    if (rig != null) Destroy(rig.transform.parent.gameObject);
+                foreach (Person p in _people)
+                    if (p.Body != null) Destroy(p.Body.gameObject);
                 _people.Clear();
                 return;
             }
@@ -158,13 +185,80 @@ namespace Afterfall.Presentation
                 hull.radius = .28f;
                 hull.height = 1.75f;
                 hull.center = Vector3.up * .9f;
-                _people.Add(rig);
+                // They step aside themselves, and never push a car that stops beside them.
+                hull.excludeLayers = Layers.Mask(Layers.Vehicle);
+                _people.Add(new Person { Rig = rig, Body = body.transform, Home = body.transform.localPosition, Yaw = yaw });
             }
-            _step += Time.deltaTime;
-            if (_step < 1f / 15f) return;
-            foreach (HumanoidRig rig in _people) rig.Animate(0f, false, true, _step);
+            float dt = Time.deltaTime;
+            bool moving = false;
+            foreach (Person p in _people) moving |= Walk(p, dt);
+            _step += dt;
+            if (!moving && _step < 1f / 15f) return;
+            foreach (Person p in _people) p.Rig.Animate(p.Speed, false, true, _step);
             _step = 0f;
         }
+
+        /// <summary>
+        /// Out of the way of a car while there is time, and back to their place when it has passed. False when they stand still.
+        /// </summary>
+        private bool Walk(Person p, float dt)
+        {
+            Vector3 at = p.Body.localPosition;
+            p.Speed = 0f;
+            if (dt <= 0f || (_cars.Count == 0 && at == p.Home && p.Body.localRotation == Quaternion.Euler(0f, p.Yaw, 0f))) return false;
+            if (InTheWay(p.Home, p) || InTheWay(at, p)) p.AsideUntil = Time.time + WaitAside;
+            bool aside = Time.time < p.AsideUntil;
+            Vector3 to = Vector3.MoveTowards(at, aside ? p.Aside : p.Home, (aside ? p.Hurry : StreetPerson.WalkSpeed) * dt);
+            // A car that has stopped between them and their place is not walked through.
+            if (!aside && to != at && InTheWay(to, null)) to = at;
+            Vector3 way = new Vector3(to.x - at.x, 0f, to.z - at.z);
+            if (way.sqrMagnitude > 1e-8f)
+            {
+                p.Speed = way.magnitude / dt;
+                to.y = Ground(to.x, to.z);
+                p.Body.localPosition = to;
+            }
+            else way = to == p.Home ? Quaternion.Euler(0f, p.Yaw, 0f) * Vector3.forward : new Vector3(p.Home.x - at.x, 0f, p.Home.z - at.z);
+            if (way.sqrMagnitude > 1e-8f) p.Body.localRotation = Quaternion.RotateTowards(p.Body.localRotation, Quaternion.LookRotation(way), 540f * dt);
+            return p.Speed > 0f;
+        }
+
+        /// <summary>
+        /// Whether a car stands at a place or is on its way there; <paramref name="p"/>, if anybody is given, then learns where to
+        /// go, on the side they are on unless something solid is in the way.
+        /// </summary>
+        private bool InTheWay(Vector3 place, Person p)
+        {
+            Vector3 world = _root.TransformPoint(place);
+            foreach (VehicleView car in _cars)
+            {
+                if (car == null) continue;
+                Vector3 middle = car.transform.position, from = world - middle, ahead = car.transform.forward;
+                if (Mathf.Abs(from.y) > 3f) continue;
+                float speed = car.ForwardSpeed, halfWidth = car.Def.SizeX * .5f, halfLength = car.Def.SizeZ * .5f;
+                ahead.y = 0f;
+                ahead = ahead.normalized * (speed < 0f ? -1f : 1f);
+                speed = Mathf.Abs(speed);
+                var right = new Vector3(ahead.z, 0f, -ahead.x);
+                float side = Vector3.Dot(from, right);
+                if (!ImpactRules.InItsWay(side, Vector3.Dot(from, ahead), speed, halfWidth, halfLength, car.HornSounding)) continue;
+                if (p == null) return true;
+                Vector3 body = p.Body.position, off = body - middle;
+                float now = Vector3.Dot(off, right);
+                Vector3 To(bool left) => world + right * (ImpactRules.Aside(side, left, halfWidth) - side);
+                bool toLeft = now < 0f;
+                if (Walled(body, To(toLeft)) && !Walled(body, To(!toLeft))) toLeft = !toLeft;
+                p.Aside = _root.InverseTransformPoint(To(toLeft));
+                p.Aside.y = Ground(p.Aside.x, p.Aside.z);
+                // On its bumper already, they are quicker than it is.
+                p.Hurry = ImpactRules.InItsWay(now, Vector3.Dot(off, ahead), 0f, halfWidth, halfLength, false) ? Mathf.Max(StreetPerson.RunSpeed, speed * 1.3f) : StreetPerson.RunSpeed;
+                return true;
+            }
+            return false;
+        }
+
+        private static bool Walled(Vector3 from, Vector3 to) =>
+            Physics.Linecast(from + Vector3.up * .5f, to + Vector3.up * .5f, Layers.SolidMask & ~(1 << Layers.Terrain), QueryTriggerInteraction.Ignore);
 
         /// <summary>Two volunteers in green overalls behind the table; before it people of the town, no two alike.</summary>
         private static HumanoidRig.Palette Look(int i)

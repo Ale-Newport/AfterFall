@@ -150,7 +150,9 @@ namespace Afterfall.Presentation
             {
                 Vec3 at = zombie.Position;
                 float yaw = zombie.Yaw;
-                if (_routes.Step(zombie.Id, ref at, ref yaw, decision.Destination, decision.Speed, Arrive, dt, _gc.Session.Now) == SleepRoutes.Walk.NoMesh)
+                // One that crawls gets over no sill, asleep or awake.
+                int areas = archetype.Crawls ? GameController.OnFoot : NavMesh.AllAreas;
+                if (_routes.Step(zombie.Id, ref at, ref yaw, decision.Destination, decision.Speed, Arrive, dt, _gc.Session.Now, areas) == SleepRoutes.Walk.NoMesh)
                 {
                     _straight.Apply(zombie, archetype, decision, dt);
                     Vec3 p = zombie.Position;

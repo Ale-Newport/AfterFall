@@ -153,7 +153,12 @@ namespace Afterfall.Presentation
         {
             if (_gc?.Session == null || !_gc.Session.World.Colonists.TryGetValue(Id, out ColonistState c)) return;
             bool down = c.Activity == ColonistActivity.Down;
-            if (down && !Rig.IsDead) Rig.LieAs(CorpseRules.PoseSeed(CorpseRules.LookOf(c)), c.Fall, c.FellForward);
+            if (down && !Rig.IsDead)
+            {
+                // The body that is laid there later lies the way they faced (WorldSync.Lay), however far this one has turned.
+                transform.rotation = Quaternion.Euler(0f, c.Yaw, 0f);
+                Rig.LieAs(CorpseRules.PoseSeed(CorpseRules.LookOf(c)), c.Fall, c.FellForward);
+            }
             Rig.SetDead(down);
             if (down)
             {

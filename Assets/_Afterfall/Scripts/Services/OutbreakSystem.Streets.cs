@@ -76,6 +76,12 @@ namespace Afterfall.Services
             z.Look = person.Look;
             z.Yaw = person.Yaw;
             z.Down = lying;
+            if (lying > 0f)
+            {
+                // On the ground as they fell: nobody turns over in the moment they turn.
+                z.Fall = person.Fall;
+                z.FellForward = person.OnFace;
+            }
             // Up and swaying for a moment before they notice anyone.
             z.IdleTimer = rng.Range(1.5f, 3f);
             // The street puts their body away in this frame; theirs as an infected must be there in the same one.
@@ -97,7 +103,7 @@ namespace Afterfall.Services
                 if (there)
                 {
                     bool turns = CanRise(c.Position) && _s.Traffic.RoomForTurned(World.Player.Position);
-                    if (turns) Rise(new StreetPerson { Look = CorpseRules.LookOf(c), At = c.Position, Yaw = c.Yaw }, ZombieSystem.GetUpSeconds + .5f);
+                    if (turns) Rise(new StreetPerson { Look = CorpseRules.LookOf(c), At = c.Position, Yaw = c.Yaw, Fall = c.Fall, OnFace = c.FellForward }, ZombieSystem.GetUpSeconds + .5f);
                     World.Colonists.Remove(c.Id);
                     if (!turns) World.AddCorpse(CorpseRules.Of(c, World));
                     streets.Gone.Add(c.SeedKey);

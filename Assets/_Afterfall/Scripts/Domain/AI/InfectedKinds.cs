@@ -116,6 +116,9 @@ namespace Afterfall.Domain.AI
 
         public Vec3 Position { get; set; }
 
+        /// <summary>The body it comes out of. Until it bursts the gas goes with it: a car may have thrown it.</summary>
+        public EntityId Body { get; set; }
+
         /// <summary>Seconds until it bursts (0: it has).</summary>
         public float BurstsIn { get; set; } = SwellSeconds;
 
@@ -123,6 +126,13 @@ namespace Afterfall.Domain.AI
         public float Left { get; set; } = HangSeconds;
 
         public bool Hangs => BurstsIn <= 0f && Left > 0f;
+
+        /// <summary>The middle of a body that lies there; its position is where its feet are.</summary>
+        public static Vec3 MiddleOf(ZombieState z)
+        {
+            double yaw = z.Yaw * Math.PI / 180.0, way = z.FellForward ? 0.9 : -0.9;
+            return z.Position + new Vec3((float)(Math.Sin(yaw) * way), 0f, (float)(Math.Cos(yaw) * way));
+        }
     }
 
     public sealed partial class ZombieState

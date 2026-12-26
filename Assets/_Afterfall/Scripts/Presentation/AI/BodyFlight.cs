@@ -38,9 +38,10 @@ namespace Afterfall.Presentation
             _time += dt;
             Vector3 at = root.position, step = _velocity * dt;
             Vector3 flat = new Vector3(step.x, 0f, step.z);
-            // What stands in the way stops it: a wall, a tree, a parked car.
+            // What stands in the way stops it: a wall, a tree, a parked car, but not the one that threw it.
             if (flat.sqrMagnitude > 1e-6f && Physics.SphereCast(at + Vector3.up * 0.7f, 0.25f, flat.normalized, out RaycastHit wall, flat.magnitude + 0.05f,
-                    Layers.SolidMask & ~(1 << Layers.Terrain), QueryTriggerInteraction.Ignore) && Mathf.Abs(wall.normal.y) < 0.6f)
+                    (Layers.SolidMask | 1 << Layers.Vehicle) & ~(1 << Layers.Terrain), QueryTriggerInteraction.Ignore) && Mathf.Abs(wall.normal.y) < 0.6f
+                && (wall.rigidbody == null || wall.rigidbody.linearVelocity.sqrMagnitude < 1f))
             {
                 _velocity.x = wall.normal.x * 0.8f;
                 _velocity.z = wall.normal.z * 0.8f;

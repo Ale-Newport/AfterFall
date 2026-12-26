@@ -26,6 +26,9 @@ namespace Afterfall.Domain.Colony
 
         private const string Running = "Running from the infected", Hiding = "Hiding from the infected";
 
+        /// <summary>The one cause of death after which people get up again.</summary>
+        private const string TheInfected = "the infected";
+
         /// <summary>The living streets, which know the doors and the danger; null where there are none.</summary>
         public StreetTraffic Streets { get; set; }
 
@@ -133,8 +136,8 @@ namespace Afterfall.Domain.Colony
         }
 
         /// <summary>
-        /// The infected got someone who was not one of ours yet. The survivor is told, and the street keeps the body: with the
-        /// infection about it gets up again, as one of them.
+        /// Someone died who was not one of ours yet. The survivor is told, and the street keeps the body: whom the infected got
+        /// gets up again as one of them, anybody else stays dead and lies there like the rest (<see cref="ColonistState.DiedAt"/>).
         /// </summary>
         private void Caught(ColonistState c, string source)
         {
@@ -143,11 +146,12 @@ namespace Afterfall.Domain.Colony
             c.Activity = ColonistActivity.Down;
             c.HasMoveTarget = false;
             c.Status = $"Dead ({source})";
+            c.DiedAt = _world.Clock.ElapsedSeconds;
             DropPack(c);
             streets.Scared.Remove(id);
             streets.Hidden.Remove(id);
-            streets.Lying[id] = _world.Clock.ElapsedSeconds + DeterministicRandom.Derive(_world.Seed, "caught:" + c.SeedKey).Range(LiesFrom, LiesTo);
-            _bus?.Publish(new Notification(source == "the infected" ? $"The infected have caught {c.Name}." : $"{c.Name} is dead ({source}).", Severity.Danger));
+            if (source == TheInfected) streets.Lying[id] = _world.Clock.ElapsedSeconds + DeterministicRandom.Derive(_world.Seed, "caught:" + c.SeedKey).Range(LiesFrom, LiesTo);
+            _bus?.Publish(new Notification(source == TheInfected ? $"The infected have caught {c.Name}." : $"{c.Name} is dead ({source}).", Severity.Danger));
         }
     }
 }

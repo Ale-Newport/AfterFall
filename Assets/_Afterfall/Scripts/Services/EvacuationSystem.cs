@@ -64,7 +64,8 @@ namespace Afterfall.Services
             bool there = far < EvacuationRules.Noticed && State.Built.ContainsKey(post.Name);
             if (stage == PostStage.Closed)
             {
-                if (told == PostNews.None || (!there && !Hears())) return;
+                // Nobody is told that a bus has gone which they are looking at: it is taken away when they turn round.
+                if (told == PostNews.None || (there ? Seen(post) : !Hears())) return;
                 bool last = post == Posts[Posts.Count - 1];
                 Say(post, PostNews.Gone, $"The last bus from {post.Name} has left." + (last ? " Nobody else is taken out of the region. Whoever is still here must look after themselves." : ""), Severity.Warning, there);
                 return;
@@ -128,11 +129,13 @@ namespace Afterfall.Services
             return true;
         }
 
-        private bool Seen(EvacuationPost post)
+        /// <summary>Whether the player could be looking at any part of a post, from the queue to the bus behind the tents.</summary>
+        internal bool Seen(EvacuationPost post)
         {
             if (_s.PlaceInView == null) return false;
             for (int i = -1; i <= 1; i++)
-                if (_s.PlaceInView(post.At + WorldGenerator.Rotate(new Vec3(i * BasinWorld.PostHalfWidth, 1f, 0f), post.Yaw))) return true;
+                for (int j = -1; j <= 1; j++)
+                    if (_s.PlaceInView(post.At + WorldGenerator.Rotate(new Vec3(i * BasinWorld.PostHalfWidth, 1f, j * BasinWorld.PostHalfDepth), post.Yaw))) return true;
             return false;
         }
 

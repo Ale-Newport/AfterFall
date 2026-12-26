@@ -677,6 +677,29 @@ namespace Afterfall.Tests
             Assert.Greater(site.Outward(z.Position), 0f);
         }
 
+        [Test]
+        public void AClimberShotInTheLegs_DropsBackOnTheNearerSide_AndCrawls()
+        {
+            foreach (double climbed in new[] { 0.8, 1.8 })
+            {
+                GameSession g = AtHome(out PlacedPlan house);
+                WindowSite site = Site(g, house);
+                g.World.Windows[site.Key] = new WindowState { Broken = true };
+                Stand(g, site, true, 3f);
+                ZombieState z = Hunter(g, house, site, 1f);
+                Assert.IsTrue(g.Zombies.ClimbThrough(z, site.Key));
+                Think(g, climbed);
+                Assert.IsTrue(z.IsClimbing);
+                Vec3 side = climbed < WindowRules.InfectedClimbSeconds * 0.5 ? z.ClimbFrom : z.ClimbTo;
+                g.Zombies.Damage(z.Id, z.Health * 0.7f, g.Player.Position, new HitImpact { Kind = HitKind.Shot, Zone = HitZone.Legs, ByPlayer = true });
+                Assert.AreEqual(InfectedKinds.Crawler, z.Archetype);
+                Assert.IsTrue(z.IsDown);
+                Assert.IsFalse(z.IsClimbing, "It does not crawl over the sill");
+                Assert.AreEqual("", z.AtWindow);
+                Assert.AreEqual(side, z.Position);
+            }
+        }
+
         // ------------------------------------------------------------------ saves
 
         [Test]
