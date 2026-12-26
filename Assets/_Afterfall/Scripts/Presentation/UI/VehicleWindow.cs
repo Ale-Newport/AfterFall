@@ -233,10 +233,13 @@ namespace Afterfall.Presentation.UI
                 case Mode.Overview:
                 {
                     string startProblem = VehicleRules.StartProblem(v, def, Gc.Session.Player.Inventory);
-                    string how = v.KeyInIgnition ? "The key is in the ignition." : v.Hotwired ? "Hotwired: it starts without a key." : VehicleRules.HasKey(Gc.Session.Player.Inventory, v) ? "You have its key." : "You do not have its key.";
+                    bool hasKey = VehicleRules.HasKey(Gc.Session.Player.Inventory, v);
+                    // Without any key that is the first thing wrong with it, and said there.
+                    string how = v.KeyInIgnition ? "The key is in the ignition. " : v.Hotwired ? "Hotwired: it starts without a key. " : hasKey ? "You have its key. " : "";
                     string cargo = $"{CargoWord(def)} {def.StorageSlots} slots up to {def.StorageMaxWeight:0} kg" + (def.HasGlovebox ? $", glovebox {def.GloveboxSlots} small items" : "");
-                    _starts.text = $"{how} {(startProblem.Length == 0 ? "It will start." : startProblem)} {(def.Doors == 0 ? "No doors." : v.Locked ? "Locked." : "Unlocked.")} Seats {def.Seats}; {cargo}. {v.OdometerMetres / 1000.0:0.0} km driven here{(v.WindowBroken ? "; a window is smashed" : "")}.";
-                    _lock.text = def.Doors == 0 ? "No doors to lock" : v.Locked ? "Unlock with the key" : "Lock with the key";
+                    _starts.text = $"{how}{(startProblem.Length == 0 ? "It will start." : startProblem)} {(def.Doors == 0 ? "No doors." : v.Locked ? "Locked." : "Unlocked.")} Seats {def.Seats}; {cargo}. {v.OdometerMetres / 1000.0:0.0} km driven here{(v.WindowBroken ? "; a window is smashed" : "")}.";
+                    _lock.text = def.Doors == 0 ? "No doors to lock" : !hasKey ? (v.Locked ? "Locked, and you have no key" : "No key to lock it with") : v.Locked ? "Unlock with the key" : "Lock with the key";
+                    _lock.SetEnabled(def.Doors > 0 && hasKey);
                     _claim.text = v.Claimed ? "Release from the settlement" : "Claim for the settlement";
                     _doors.text = def.Doors == 0 ? "No doors" : v.DoorsOpen != 0 ? "Close the doors" : "Open the doors";
                     _doors.SetEnabled(def.Doors > 0 && !inside);
