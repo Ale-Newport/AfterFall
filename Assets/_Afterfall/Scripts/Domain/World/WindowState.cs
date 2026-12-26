@@ -57,10 +57,29 @@ namespace Afterfall.Domain.World
         {
             if (plan == null) return false;
             if (Home?.Plan == plan || Safehouse?.Plan == plan) return true;
-            if (Layout == null || !BuildingPlans.TryPlaceOf(plan, out Vec3 at)) return false;
-            foreach (PropPlacement b in HousesLivedIn(Layout.GetChunk(WorldLayout.ChunkOf(at.X), WorldLayout.ChunkOf(at.Z))))
-                if (BuildingPlans.CityBlockPlanId(b) == plan) return true;
+            foreach ((int x, int z) in ChunksOf(plan))
+                foreach (PropPlacement b in HousesLivedIn(Layout.GetChunk(x, z)))
+                    if (BuildingPlans.CityBlockPlanId(b) == plan) return true;
             return false;
+        }
+
+        /// <summary>
+        /// Whether <see cref="IsOwnHouse"/> can tell of a building now: what stands in it is only known while its sector is loaded.
+        /// </summary>
+        public bool KnowsHouse(string plan)
+        {
+            foreach ((int x, int z) in ChunksOf(plan))
+                if (Layout.GetChunk(x, z) == null) return false;
+            return true;
+        }
+
+        // The sector a city building stands in: two or more when it stands at an edge, since its id may give the place to the metre only.
+        private IEnumerable<(int X, int Z)> ChunksOf(string plan)
+        {
+            if (Layout == null || !BuildingPlans.TryPlaceOf(plan, out Vec3 at)) yield break;
+            int x0 = WorldLayout.ChunkOf(at.X - 1f), x1 = WorldLayout.ChunkOf(at.X + 1f), z0 = WorldLayout.ChunkOf(at.Z - 1f), z1 = WorldLayout.ChunkOf(at.Z + 1f);
+            for (int z = z0; z <= z1; z++)
+                for (int x = x0; x <= x1; x++) yield return (x, z);
         }
 
         /// <summary>The city buildings of a chunk in which something the survivor built stands (a list of its own, usually empty).</summary>

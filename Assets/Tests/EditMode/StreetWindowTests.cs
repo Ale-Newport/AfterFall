@@ -242,7 +242,7 @@ namespace Afterfall.Tests.EditMode
             Assert.IsTrue(Painted());
 
             // A bedroll of its own on the upper floor, in a house nobody has called home: a base all the same.
-            var bed = new Structure { Id = g.World.Ids.Allocate(), DefId = "bedroll", Position = house.Placed.ToWorld(0f, 0f, 1), Health = 50f, State = StructureState.Complete };
+            var bed = new Structure { Id = g.World.Ids.Allocate(), DefId = "bed", Position = house.Placed.ToWorld(0f, 0f, 1), Health = 50f, State = StructureState.Complete };
             g.World.AddStructure(bed);
             Assert.IsTrue(bed.IsComplete);
             Assert.IsTrue(g.World.IsOwnHouse(id));
@@ -259,6 +259,35 @@ namespace Afterfall.Tests.EditMode
             Leave(g, house.Placed);
             Visit(g, house, g.Now);
             Assert.AreEqual(pieces.Count, g.World.Windows.Count);
+        }
+
+        [Test]
+        public void AHouseBuiltIn_KeepsWhatWasFoundThere_WhileItsStreetIsNotLoaded()
+        {
+            GameSession g = OutbreakTests.Start(OutbreakMode.WeeksLater);
+            var house = House(g, g.Now, 2, 0);
+            string id = house.Placed.Plan.Id;
+            Visit(g, house, g.Now);
+            int found = g.World.Windows.Count;
+            Assert.Greater(found, 0);
+            g.World.AddStructure(new Structure { Id = g.World.Ids.Allocate(), DefId = "bed", Position = house.Placed.ToWorld(0f, 0f, 1), Health = 50f, State = StructureState.Complete, PlayerBuilt = true });
+            g.FrontGone(id);
+            Assert.AreEqual(found, g.World.Windows.Count, "it is lived in");
+
+            // Loaded again at the other end of the world: nobody can tell yet whose house that is.
+            var warnings = new List<string>();
+            WorldState loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(g.World, "windows", 1), TestSupport.Content, warnings);
+            Assert.IsEmpty(warnings);
+            var again = new GameSession(TestSupport.Content, loaded);
+            Assert.IsNull(loaded.Layout.GetChunk(house.Chunk.X, house.Chunk.Z), "its street is not there yet");
+            Assert.IsFalse(loaded.KnowsHouse(id));
+            again.FrontGone(id);
+            Assert.AreEqual(found, loaded.Windows.Count, "so nothing is forgotten");
+            Assert.IsTrue(loaded.StandingFronts.Contains(id));
+            loaded.Layout.EnsureChunk(house.Chunk.X, house.Chunk.Z);
+            Assert.IsTrue(loaded.KnowsHouse(id));
+            again.FrontGone(id);
+            Assert.AreEqual(found, loaded.Windows.Count);
         }
 
         [Test]

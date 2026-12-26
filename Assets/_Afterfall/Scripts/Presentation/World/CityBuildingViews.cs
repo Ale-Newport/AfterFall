@@ -181,6 +181,10 @@ namespace Afterfall.Presentation
             _gc.RecordStreamingTime((float)((Time.realtimeSinceStartupAsDouble - started) * 1000));
         }
 
+        /// <summary>Seconds between two looks for fronts that no longer stand.</summary>
+        private const float SweepEvery = 4f;
+        private float _nextSweep;
+
         private void Scan(Vector3 me)
         {
             // Blocks near the survivor, in the chunks around them.
@@ -267,8 +271,10 @@ namespace Afterfall.Presentation
             }
             foreach (string id in gone) Remove(id);
 
-            // Fronts that no longer stand: of a loaded game, or a house that was home until now.
-            if (!everywhere) return;
+            // Fronts that no longer stand: of a loaded game, or a house that was home until now. The survivor's own are asked about
+            // again every time, so not at every look around.
+            if (!everywhere || Time.unscaledTime < _nextSweep) return;
+            _nextSweep = Time.unscaledTime + SweepEvery;
             gone.Clear();
             foreach (string id in standing)
                 if (!near.Contains(id) && !_entries.ContainsKey(id)) gone.Add(id);

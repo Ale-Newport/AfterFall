@@ -117,11 +117,12 @@ namespace Afterfall.Services
 
         /// <summary>
         /// The building has given way to its far view again. The windows nobody touched are forgotten: by the next visit the fall may
-        /// have got to more of them. A house the survivor made their own keeps what they found there.
+        /// have got to more of them. A house the survivor made their own keeps what they found there, and so does one too far off to tell.
         /// </summary>
         public void FrontGone(string planId)
         {
-            if (World.IsOwnHouse(planId) || !World.StandingFronts.Remove(planId)) return;
+            if (!World.StandingFronts.Contains(planId) || !World.KnowsHouse(planId) || World.IsOwnHouse(planId)) return;
+            World.StandingFronts.Remove(planId);
             Dictionary<string, WindowState> windows = World.WindowsIn(planId);
             if (windows == null) return;
             foreach (KeyValuePair<string, WindowState> kv in windows)
