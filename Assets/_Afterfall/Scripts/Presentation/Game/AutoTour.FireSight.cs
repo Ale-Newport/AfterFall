@@ -131,6 +131,8 @@ namespace Afterfall.Presentation
             yield return Shoot();
             Color32[] without = _shot;
             foreach (Renderer r in shown) r.enabled = true;
+            // A capture taken now would still be of the frame without them.
+            yield return null;
             var said = new List<string>();
             bool agree = true;
             foreach (ZombieState z in them)
