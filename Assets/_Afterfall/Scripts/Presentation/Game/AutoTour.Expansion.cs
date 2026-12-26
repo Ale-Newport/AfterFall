@@ -755,6 +755,25 @@ namespace Afterfall.Presentation
             Structure desk = Fixture("flat3:desk1");
             Check(desk != null && s.CanAccess(desk.Storage.Id, out _) , "The study's desk can be searched from inside the flat");
 
+            // Up on that desk the survivor is out of nobody's reach: the infected come to its edge and strike.
+            if (desk != null)
+            {
+                Vector3 top = desk.Position.ToUnity(), before = Quaternion.Euler(0f, desk.Yaw, 0f) * Vector3.forward;
+                gc.Player.Teleport(top + Vector3.up * 0.8f);
+                yield return Seconds(0.4f);
+                float whole = s.Player.Vitals.Health;
+                var climber = s.Zombies.Spawn((top + before * 2.6f).ToSim(), "wanderer", s.Rng);
+                float strike = Time.realtimeSinceStartup + P(15f);
+                while (Time.realtimeSinceStartup < strike && s.Player.Vitals.Health >= whole && !climber.IsDead) yield return null;
+                if (s.Player.Vitals.Health >= whole) LogZombie(gc, climber);
+                Check(s.Player.Vitals.Health < whole, $"An infected reaches a survivor who stands on a desk ({gc.Player.transform.position.y - top.y:0.0} m up)");
+                w.Zombies.Remove(climber.Id);
+                w.MarkChanged();
+                s.Player.Vitals.Health = s.Player.Vitals.MaxHealth;
+                s.Player.Vitals.Wounds.Clear();
+                yield return null;
+            }
+
             // Close and lock it again with the key; the lock survives a save.
             StandAndLook(gc, At(-2.6f, 2.6f, 2), flat3.Position.ToUnity() + Vector3.up);
             yield return null;
