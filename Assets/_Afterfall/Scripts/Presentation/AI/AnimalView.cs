@@ -144,6 +144,13 @@ namespace Afterfall.Presentation
             Dress(a);
         }
 
+        /// <summary>The floating origin moved, and the body with it: it has walked nowhere, and is put back on the moved NavMesh in the next frame.</summary>
+        internal void Shifted()
+        {
+            if (Agent != null && Agent.enabled) Agent.enabled = false;
+            _lastPos = transform.position;
+        }
+
         /// <summary>Legs walk with the speed; the head goes down to crop the grass when it stands, and to the feed or the water.</summary>
         private void Animate(AnimalState a, float dt)
         {
