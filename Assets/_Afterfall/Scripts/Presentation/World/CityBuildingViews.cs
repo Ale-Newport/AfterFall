@@ -108,6 +108,12 @@ namespace Afterfall.Presentation
         private void Stand(Entry e, bool real)
         {
             _gc.Chunks.Stand(e.Chunk, e.Index, real);
+            Walked(e);
+        }
+
+        // Where one can walk changes with a building that comes or goes.
+        private void Walked(Entry e)
+        {
             float r = (e.Block.Size.X + e.Block.Size.Z) * .5f;
             _gc.MarkNavDirty(new Rect(e.Block.Position.X - r, e.Block.Position.Z - r, 2f * r, 2f * r));
         }
@@ -257,7 +263,10 @@ namespace Afterfall.Presentation
                 if (e.Leaving)
                 {
                     int v = _gc.Chunks.DetailVersion(e.Chunk);
-                    if (v < 0 || v > e.LeaveVersion) gone.Add(e.Id);
+                    if (v >= 0 && v <= e.LeaveVersion) continue;
+                    // The street drawn again brought its stand-in with it.
+                    Walked(e);
+                    gone.Add(e.Id);
                     continue;
                 }
                 if (e.Placed == null) continue;
