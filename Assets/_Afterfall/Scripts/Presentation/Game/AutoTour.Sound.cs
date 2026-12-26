@@ -406,6 +406,27 @@ namespace Afterfall.Presentation
 
             yield return SoundStations(gc, car);
 
+            // Along the verge: dust.
+            float from = 0f, to = 0f, here = Vector3.Dot(car.transform.position - SoundRoad.ToUnity(), SoundWay) + 40f;
+            for (float a = 2f; a < 11f; a += 0.25f)
+            {
+                Ground g = gc.Audio.Place.GroundOf(SoundLane(gc, here, a), null);
+                if (g != Afterfall.Domain.Audio.Ground.Gravel && g != Afterfall.Domain.Audio.Ground.Dirt) continue;
+                if (from <= 0f) from = a;
+                if (a - from < 4f) to = a;
+            }
+            Forget();
+            int thrown = gc.Tyres.Puffs;
+            float verge = 0f;
+            yield return HearkenFor(gc, 20f, () =>
+            {
+                SoundSteer(gc, car, 48f, (from + to) * 0.5f);
+                if ((car.Voices.Under == Afterfall.Domain.Audio.Ground.Gravel || car.Voices.Under == Afterfall.Domain.Audio.Ground.Dirt) && car.Speed > 9f) verge += Time.deltaTime;
+                return verge > 1.4f;
+            });
+            yield return SoundPicture(gc, "sound_09_verge_dust", car, new Vector3(5.5f, 2.4f, -10f), new Vector3(0f, 0.6f, -3f));
+            Check(gc.Tyres.Puffs - thrown > 10, $"The verge ({from:0.0} to {to:0.0} m from the middle of the road) at {car.Speed * 3.6f:0} km/h on {car.Voices.Under}: {gc.Tyres.Puffs - thrown} puffs of dust");
+
             // Over the field: ruts, dust, the springs.
             Forget();
             laid = gc.Tyres.Laid;
@@ -449,9 +470,13 @@ namespace Afterfall.Presentation
             {
                 Forget();
                 gc.TuneCarRadio();
-                yield return HearkenFor(gc, 25f, () => radio.Clip.Length > 0 && (radio.Item.Content == RadioContent.Speech || radio.Item.Content == RadioContent.Song));
+                float tuned = Time.unscaledTime;
+                yield return HearkenFor(gc, 40f, () => radio.Item.Content == RadioContent.Static
+                    ? Time.unscaledTime > tuned + 2f
+                    : radio.Clip.Length > 0 && (radio.Item.Content == RadioContent.Speech || radio.Item.Content == RadioContent.Song) && radio.Item.Length - radio.Item.Into > 2.5f);
                 yield return HearkenFor(gc, 1f);
                 string shown = gc.Ui.Hud.RadioShown;
+                if (radio.Item.Content == RadioContent.Static) Check(shown.Contains("Nothing but noise"), $"A station that sends nothing says so: \"{shown}\"");
                 words.Add($"{radio.Dial}: {radio.Item.Content} {radio.Clip}");
                 Check(radio.Playing == RadioPlayer.Set.Car && radio.Station == i && Was("radio_tune", SoundBus.Radio) && _heard.Any(h => h.Value.Bus == SoundBus.Radio && h.Value.Loud > 0.002f),
                     $"{radio.Dial} in the car: {radio.Item.Content}, \"{radio.Item.Text}\" ({radio.Clip}), on the panel \"{shown}\"");

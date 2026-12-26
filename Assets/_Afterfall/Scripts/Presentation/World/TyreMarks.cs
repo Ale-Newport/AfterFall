@@ -30,6 +30,9 @@ namespace Afterfall.Presentation
             public bool Down;
             public Vector3 At, Left, Right;
             public float Dark;
+
+            /// <summary>When it throws up the next puff.</summary>
+            public float Puff;
         }
 
         private static readonly int Now = Shader.PropertyToID("_Now");
@@ -41,12 +44,13 @@ namespace Afterfall.Presentation
         private Material _material;
         private MeshRenderer _renderer;
         private int _next, _from = int.MaxValue, _to = -1;
-        private float _last = -Life, _nextDust;
+        private float _last = -Life;
+        private TyreDust _dust;
 
         /// <summary>Pieces laid since the game began, and puffs of dust (for the scripted tour).</summary>
         public int Laid { get; private set; }
 
-        public int Puffs { get; private set; }
+        public int Puffs => _dust.Thrown;
 
         public static TyreMarks Create(GameController gc)
         {
@@ -90,6 +94,7 @@ namespace Afterfall.Presentation
             _renderer.lightProbeUsage = LightProbeUsage.Off;
             _renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
             _renderer.enabled = false;
+            _dust = TyreDust.Create(transform);
         }
 
         private void OnDestroy()
@@ -102,11 +107,11 @@ namespace Afterfall.Presentation
         internal void Lift(int wheel) => _wheels[wheel].Down = false;
 
         /// <summary>A wheel on the ground this frame. Whether it leaves anything follows from the ground, the slip and the speed.</summary>
-        internal void Roll(int wheel, Vector3 at, Vector3 up, Vector3 right, float slip, float speed, Ground under, float wet, float width)
+        internal void Roll(int wheel, Vector3 at, Vector3 up, Vector3 right, float slip, Vector3 velocity, Ground under, float wet, float width)
         {
-            float dark = TyreRules.Mark(under, slip, speed, wet);
-            Dust(at, slip, speed, under, wet);
+            float speed = velocity.magnitude, dark = TyreRules.Mark(under, slip, speed, wet);
             ref Wheel w = ref _wheels[wheel];
+            Dust(ref w, wheel, at, slip, velocity, speed, under, wet);
             if (dark <= 0.02f)
             {
                 w.Down = false;
@@ -115,7 +120,7 @@ namespace Afterfall.Presentation
             Vector3 here = transform.InverseTransformPoint(at + up * Above), side = Vector3.ProjectOnPlane(right, up).normalized * (width * 0.5f);
             if (!w.Down)
             {
-                w = new Wheel { Down = true, At = here, Left = here - side, Right = here + side, Dark = 0f };
+                w = new Wheel { Down = true, At = here, Left = here - side, Right = here + side, Dark = 0f, Puff = w.Puff };
                 return;
             }
             Vector3 way = here - w.At;
@@ -154,14 +159,17 @@ namespace Afterfall.Presentation
             _mesh.bounds = new Bounds(c, Vector3.one * (Pieces * Step * 2f));
         }
 
-        private void Dust(Vector3 at, float slip, float speed, Ground under, float wet)
+        private void Dust(ref Wheel w, int wheel, Vector3 at, float slip, Vector3 velocity, float speed, Ground under, float wet)
         {
-            if (Time.time < _nextDust) return;
+            if (Time.time < w.Puff) return;
             float size = TyreRules.Dust(under, slip, speed, wet);
-            if (size <= 0f) return;
-            _nextDust = Time.time + Mathf.Lerp(0.22f, 0.1f, Mathf.Clamp01(speed / 25f));
+            // What the front wheels raise while they only roll stays under the car.
+            if (size <= 0f || (wheel < 2 && EngineSoundRules.Skid(slip, speed) < 0.45f)) return;
+            w.Puff = Time.time + Mathf.Lerp(0.2f, 0.07f, Mathf.Clamp01(speed / 20f)) * UnityEngine.Random.Range(0.8f, 1.2f);
             (float r, float g, float b) = TyreRules.DustColour(under);
-            if (WorldEffects.TyreDust(at, _gc.CameraRig.Camera.transform.position, size, new Color(r, g, b, 0.75f))) Puffs++;
+            Vector3 aside = new Vector3(UnityEngine.Random.Range(-0.6f, 0.6f), UnityEngine.Random.Range(0.3f, 0.9f), UnityEngine.Random.Range(-0.6f, 0.6f));
+            // The car drags the air behind it along.
+            _dust.Throw(at, velocity * 0.22f + aside, size * UnityEngine.Random.Range(0.85f, 1.25f), new Color(r, g, b, TyreRules.DustThickness(under)));
         }
 
         private void LateUpdate()
