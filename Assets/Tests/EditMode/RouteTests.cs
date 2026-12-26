@@ -216,5 +216,47 @@ namespace Afterfall.Tests
             Assert.IsNull(s.Routes.Route);
             Assert.IsNull(s.Routes.Guidance());
         }
+
+        [Test]
+        public void Planner_SomebodyCarriedOffAtTheEndOfTheWay_HasNotArrived()
+        {
+            GameSession s = TestSupport.NewSession();
+            WorldLayout l = s.World.Layout;
+            Vec3 start = s.Player.Position;
+            PoiInfo target = l.Pois.OrderByDescending(p => Vec3.DistanceXZ(p.Center, start)).First();
+            Assert.IsTrue(s.SetWaypoint(target.Center, target.Name).Ok);
+            Vec3 there = s.World.Navigation.Waypoint;
+
+            s.Routes.PlanNow(there + new Vec3(20f, 0f, 0f));
+            Assert.AreEqual("Arrived", s.Routes.Guidance());
+            int planned = s.Routes.Planned;
+
+            // Straight back to where the game began, as the creative window and a new life do it.
+            s.Routes.Update(start, 0.25f);
+            Assert.That(s.Routes.Guidance(), Does.Not.Contain("Arrived"));
+            Assert.GreaterOrEqual(s.Routes.Remaining, Vec3.DistanceXZ(start, there) - 0.5f, "never less than the straight line");
+            var sw = Stopwatch.StartNew();
+            while (s.Routes.Planned == planned && sw.ElapsedMilliseconds < 5000)
+            {
+                s.Routes.Update(start, 0.5f);
+                Thread.Sleep(2);
+            }
+            Assert.Greater(s.Routes.Planned, planned, "a new way from where the survivor is now");
+            Assert.That(s.Routes.Guidance(), Does.Not.Contain("Arrived"));
+            Assert.That(s.Routes.Guidance(), Does.Contain("to go").Or.Contain("across country"));
+        }
+
+        [Test]
+        public void Planner_TheWayHomeEndsAtTheDoor_WhereTheJournalSaysSoToo()
+        {
+            GameSession s = TestSupport.NewSession();
+            Vec3 door = s.World.Layout.Pois[0].Center;
+            s.World.Home = new StartingHome { Plan = "p", Name = "1", Door = door };
+            Assert.IsTrue(s.SetWaypoint(door, "Your house").Ok);
+            s.Routes.PlanNow(door + new Vec3(StartingHouse.HomeReach + 1f, 0f, 0f));
+            Assert.AreEqual("8 m to go", s.Routes.Guidance());
+            s.Routes.PlanNow(door + new Vec3(StartingHouse.HomeReach - 1f, 0f, 0f));
+            Assert.AreEqual("Arrived", s.Routes.Guidance());
+        }
     }
 }

@@ -20,7 +20,7 @@ namespace Afterfall.Services
 
         public const float StraySeconds = 2f;
 
-        /// <summary>Within this distance of the destination the route is done.</summary>
+        /// <summary>Within this distance of the destination the route is done (at the survivor's own house, see <see cref="Reach"/>).</summary>
         public const float ArriveDistance = 25f;
 
         private const float RebuildSeconds = 20f;
@@ -42,7 +42,7 @@ namespace Afterfall.Services
             Task.WhenAll(build ?? Task.CompletedTask, route ?? Task.CompletedTask).GetAwaiter().GetResult();
         }
         private int _waypointVersion = -1, _hint;
-        private float _sinceBuild, _strayFor;
+        private float _sinceBuild, _strayFor, _away;
         private bool _replan;
 
         public RoutePlanner(GameSession session)
@@ -61,8 +61,21 @@ namespace Afterfall.Services
 
         public float OffRoute { get; private set; }
 
-        /// <summary>Metres still to go along the route.</summary>
-        public float Remaining => Route == null ? 0f : Math.Max(0f, Route.Length - Along);
+        /// <summary>Metres still to go: along the route, and never less than the straight line (somebody carried off is not there).</summary>
+        public float Remaining => Route == null ? 0f : Math.Max(Route.Length - Along, _away);
+
+        /// <summary>Whether the survivor is at the waypoint, wherever the route says they are.</summary>
+        public bool Arrived => Route != null && _away <= Reach;
+
+        /// <summary>How near is near enough. The way home ends at the door, where the journal says so too.</summary>
+        private float Reach
+        {
+            get
+            {
+                StartingHome home = _session.World.Home;
+                return home != null && Vec3.DistanceXZ(home.Door, _session.World.Navigation.Waypoint) < 1f ? StartingHouse.HomeReach : ArriveDistance;
+            }
+        }
 
         /// <summary>Changes whenever a new route is adopted (the map redraws it).</summary>
         public int Version { get; private set; }
@@ -119,7 +132,8 @@ namespace Afterfall.Services
             {
                 Along = Route.Locate(survivor, ref _hint, out float off);
                 OffRoute = off;
-                _strayFor = off > StrayDistance && Remaining > ArriveDistance ? _strayFor + dt : 0f;
+                _away = Vec3.DistanceXZ(survivor, nav.Waypoint);
+                _strayFor = off > StrayDistance && !Arrived ? _strayFor + dt : 0f;
                 if (_strayFor > StraySeconds) _replan = true;
             }
             if (_replan && _routing == null)
@@ -168,6 +182,7 @@ namespace Afterfall.Services
             _hint = 0;
             Along = route.Locate(survivor, ref _hint, out float off);
             OffRoute = off;
+            _away = Vec3.DistanceXZ(survivor, _session.World.Navigation.Waypoint);
             Planned++;
             Version++;
         }
@@ -176,10 +191,10 @@ namespace Afterfall.Services
         public string Guidance()
         {
             if (Route == null) return null;
-            if (Remaining <= ArriveDistance) return "Arrived";
+            if (Arrived) return "Arrived";
             string left = MapGeometry.Distance(Remaining);
             if (!Route.NextTurn(Along, out RouteTurn next) || next.Kind == TurnKind.Arrive)
-                return Route.Direct ? $"{left} across country" : $"{left} to go";
+                return Route.Direct && Remaining > ArriveDistance ? $"{left} across country" : $"{left} to go";
             return $"{RouteTurn.Describe(next.Kind)} in {MapGeometry.Distance(Math.Max(0f, next.Along - Along))} · {left} to go";
         }
     }
