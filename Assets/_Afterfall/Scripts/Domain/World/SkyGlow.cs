@@ -88,7 +88,7 @@ namespace Afterfall.Domain.World
             if (light < 0.0005f) return;
             float over = 1f / (1f + d * d / (Above * Above));
             // Right among it the light comes from all sides, from far off from one.
-            float narrow = 1.2f + 22f * d * d / (d * d + 2400f * 2400f), ux = d > 1f ? dx / d : 0f, uz = d > 1f ? dz / d : 0f;
+            float narrow = 1.2f + 60f * d * d / (d * d + 2400f * 2400f), ux = d > 1f ? dx / d : 0f, uz = d > 1f ? dz / d : 0f;
             for (int i = 0; i < Sides; i++)
             {
                 float towards = (float)Math.Pow(Math.Max(0f, 0.5f + 0.5f * (ux * Cos[i] + uz * Sin[i])), narrow);

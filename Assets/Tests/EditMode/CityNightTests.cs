@@ -337,6 +337,15 @@ namespace Afterfall.Tests
             Assert.That(inside, Is.InRange(0.15f, 0.7f));
             Assert.That(glow.Low.Max(), Is.InRange(0.08f, 0.8f));
             Assert.That(glow.Overhead, Is.LessThan(inside * 0.4f));
+
+            // From the beach far south of it the sky says where the city is.
+            glow.Look(sources, on, 2296f, 2090f, 1f, 0f, 0f);
+            int city0 = (int)Math.Floor(Math.Atan2(6970 - 2090, 1360 - 2296) / (2 * Math.PI) * SkyGlow.Sides);
+            string round = "by sides from the city: " + string.Join(" ", Enumerable.Range(-6, 13).Select(i => glow.Low[(city0 + i + SkyGlow.Sides) % SkyGlow.Sides].ToString("0.00")));
+            float there = Math.Max(glow.Low[city0], glow.Low[city0 + 1]);
+            Assert.That(there, Is.GreaterThan(glow.Low.Max() * 0.9f), round);
+            Assert.That(glow.Low[city0 - 5], Is.LessThan(there * 0.4f), round);
+            Assert.That(glow.Low[city0 + 7], Is.LessThan(there * 0.4f), round);
         }
 
         // ------------------------------------------------------------------ the eye

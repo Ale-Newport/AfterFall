@@ -28,8 +28,8 @@ namespace Afterfall.Presentation
         /// <summary>How much of the moon the clouds hide, 0 to 1.</summary>
         internal static float Cloud { get; private set; }
 
-        /// <summary>The colour of the light a city sends up (linear).</summary>
-        internal static readonly Color SkyColour = new Color(1f, 0.52f, 0.21f) * 0.066f;
+        /// <summary>The colour of the light a city sends up (linear): its lamps, and the whiter light of its windows and shops.</summary>
+        internal static readonly Color SkyColour = new Color(1f, 0.58f, 0.3f) * 0.061f;
 
         private readonly GameController _gc;
         internal readonly StreetField Streets;
