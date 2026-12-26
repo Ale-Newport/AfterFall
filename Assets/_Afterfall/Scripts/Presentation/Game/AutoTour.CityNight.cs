@@ -481,6 +481,8 @@ namespace Afterfall.Presentation
                     }
                     yield return NightShot(gc, "alley_from_the_street_" + sky, () => Aim(gc, inwards), 2f);
                 }
+                // Before the stalls close.
+                SkipTo(gc, 21.0);
                 yield return Visit(gc, layout.Ground(1465, 7069).ToUnity(), "Northbridge market");
                 var market = new NightView("market", new Vec3(1457f, 0f, 7064.1f), 1.8f, new Vec3(1464.5f, 0f, 7077.5f), 1.5f, 64f);
                 yield return NightShot(gc, "market_" + sky, () => Aim(gc, market), 2f);
