@@ -190,6 +190,8 @@
     --unity-cursor-color: rgb(240, 214, 140);
     --unity-selection-color: rgba(200, 160, 70, 0.45);
 }
+/* As high as the buttons beside it. */
+.root .unity-base-text-field__input, .root .unity-base-popup-field__input { min-height: 28px; padding: 2px 8px; }
 .unity-base-field__label { color: rgb(220, 214, 196); }
 /* What a field is for stands on its middle line, and in the settings all fields begin at one line. */
 .unity-base-field > .unity-base-field__label { align-self: center; padding-top: 0; -unity-text-align: middle-left; }
@@ -331,6 +333,16 @@
 .help-columns { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; align-items: stretch; margin-bottom: 8px; }
 .help-keys { flex-grow: 0; flex-shrink: 1; flex-basis: 60%; margin-right: 16px; }
 .help-guide { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.guide-line { font-size: 15px; white-space: normal; margin-bottom: 4px; }
+/* The table of keys: what a key does with how it is used below, the keyboard, the gamepad */
+.keys-head { margin-top: 8px; border-bottom-width: 1px; border-bottom-color: rgba(150, 138, 100, 0.55); }
+.keys-row { padding: 4px 0; border-bottom-width: 1px; border-bottom-color: rgba(90, 86, 72, 0.3); }
+.keys-what { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.keys-cell { width: 21%; flex-shrink: 0; margin-left: 12px; white-space: normal; }
+.keys-key { font-size: 15px; -unity-font-style: bold; }
+.keys-function { font-size: 15px; white-space: normal; }
+.keys-how { font-size: 13px; }
+.keys-what > Label { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
 .crafting { min-height: 0; }
 .crafting > * { flex-shrink: 0; }
 .crafting > .recipe-chosen { flex-grow: 0; flex-shrink: 1; min-height: 96px; }
@@ -533,6 +545,8 @@
 
 /* Creative & developer panel (F6) */
 .creative .creative-page { margin-top: 6px; }
+.window-layer .creative.creative--short { bottom: auto; max-height: 80%; }
+.creative--short .creative-destinations { flex-basis: auto; }
 .creative-mode { margin-left: 12px; color: rgb(140, 200, 230); font-size: 15px; -unity-font-style: bold; }
 .creative-locked { background-color: rgba(70, 50, 20, 0.6); border-radius: 5px; padding: 6px; margin-top: 4px; }
 .wrap-row { flex-wrap: wrap; }

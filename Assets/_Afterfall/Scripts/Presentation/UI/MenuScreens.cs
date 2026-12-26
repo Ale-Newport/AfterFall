@@ -172,7 +172,10 @@ namespace Afterfall.Presentation.UI
         public HelpWindow(UiManager ui)
         {
             Root = UiKit.Div("window", "window-center");
-            Root.Add(UiKit.Text("Controls", "title"));
+            var head = Root.Put(UiKit.Div("row", "window-head"));
+            head.Add(UiKit.Text("Controls", "title"));
+            head.Add(UiKit.Div("spacer"));
+            head.Add(UiKit.Btn($"Close ({ui.App.Input.Name(ui.App.Input.Pause)})", () => ui.CloseWindow(), "btn--small", "window-close"));
             var cols = Root.Put(UiKit.Div("row"));
             cols.AddToClassList("help-columns");
             // The keys as bound now (rebinding shows here at once), with how to use them.
@@ -183,11 +186,13 @@ namespace Afterfall.Presentation.UI
             var guideBox = cols.Put(new ScrollView(ScrollViewMode.Vertical).Reading());
             guideBox.AddToClassList("help-guide");
             guideBox.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-            Label guide = guideBox.Put(UiKit.Text(ui.App.Input.Hint(HelpGuide.Text(ui.Game?.Session)), "wrap"));
-            guide.style.whiteSpace = WhiteSpace.Normal;
-            guide.style.flexShrink = 1;
-            guide.style.minWidth = 0;
-            Root.Add(UiKit.Btn("Close", () => ui.CloseWindow(), "btn--primary"));
+            // Each part begins with what it is about, on a line of its own or before a colon.
+            foreach (string part in ui.App.Input.Hint(HelpGuide.Text(ui.Game?.Session)).Split(new[] { "\n\n" }, System.StringSplitOptions.RemoveEmptyEntries))
+            {
+                int end = part.IndexOfAny(new[] { ':', '\n' });
+                guideBox.Add(UiKit.Text(part.Substring(0, end), "subtitle"));
+                foreach (string line in part.Substring(end + 1).Trim().Split('\n')) guideBox.Add(UiKit.Text(char.ToUpperInvariant(line[0]) + line.Substring(1), "guide-line"));
+            }
         }
 
         public VisualElement Root { get; }
