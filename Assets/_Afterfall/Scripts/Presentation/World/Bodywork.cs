@@ -296,6 +296,18 @@ namespace Afterfall.Presentation
             _group.size = size;
         }
 
+        /// <summary>Metres from which on the level after this one is drawn, for a lens of so many degrees on the present graphics quality (the tour).</summary>
+        internal float ChangesAt(int level, float fov) => _group.size * QualitySettings.lodBias / (2f * Mathf.Tan(fov * Mathf.Deg2Rad * 0.5f) * _group.GetLODs()[level].screenRelativeTransitionHeight);
+
+        /// <summary>The middle of the vehicle, from which that is measured.</summary>
+        internal Vector3 Middle => _group.transform.TransformPoint(_group.localReferencePoint);
+
+        /// <summary>The levels some camera draws now, both of them while one fades into the other.</summary>
+        internal string Shown => string.Join("+", Array.ConvertAll(Array.FindAll(new[] { 0, 1, 2, 3 }, i => _whole[i].isVisible), i => i.ToString()));
+
+        /// <summary>Holds one level whatever the distance, to compare it with the next; -1 lets go.</summary>
+        internal void Hold(int level) => _group.ForceLOD(level);
+
         // ---------------------------------------------------------------- dents
 
         /// <summary>Panels that are bent now, at the finest level that has its dents.</summary>

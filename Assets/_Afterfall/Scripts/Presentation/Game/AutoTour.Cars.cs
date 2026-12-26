@@ -61,6 +61,7 @@ namespace Afterfall.Presentation
                 foreach (VehicleView v in row) s.World.RemoveVehicle(v.Id);
                 yield return null;
                 yield return CarsPlates(gc);
+                yield return CarsLevels(gc);
                 yield return CarsWorn(gc);
                 yield return CarsWrecks(gc);
                 foreach (string kind in new[] { "sedan", "van", "suv", "atv" }) yield return CarsAtTheWheel(gc, kind);
@@ -246,6 +247,67 @@ namespace Afterfall.Presentation
             yield return null;
         }
 
+        // ------------------------------------------------------------------ levels of detail
+
+        /// <summary>
+        /// Every change of a level as a player who walks away sees it, on High and on Low, where the changes come nearest: the same
+        /// view with the one mesh and with the next, and the moment in which one fades into the other.
+        /// </summary>
+        private IEnumerator CarsLevels(GameController gc)
+        {
+            GameSession s = gc.Session;
+            int before = QualitySettings.GetQualityLevel();
+            float lens = gc.Settings.FieldOfView;
+            foreach (string kind in new[] { "sedan", "ambulance" })
+            {
+                VehicleView car = null;
+                yield return DrivingCar(gc, kind, CountryLane.At(gc, CarsStand, -1f), CountryLane.Yaw + 28f, "cars:levels:" + kind, v => car = v);
+                if (car == null) continue;
+                StandAndLook(gc, Ground(gc, car.transform.position + car.transform.right * 9f), car.transform.position);
+                yield return Seconds(1f);
+                Film(gc, true);
+                try
+                {
+                    foreach (string quality in kind == "sedan" ? new[] { "High", "Low" } : new[] { "Low" })
+                    {
+                        QualitySettings.SetQualityLevel(Array.IndexOf(QualitySettings.names, quality), true);
+                        yield return Seconds(1f);
+                        Vector3 middle = car.Body.Middle, way = (car.transform.forward * 0.72f + car.transform.right * 0.69f).normalized;
+                        void From(float away) => PlaceCamera(gc, middle + way * away + Vector3.up * (0.1f * away / (1f + 0.08f * away) + 0.35f), middle, lens);
+                        for (int i = 0; i + 1 < VehicleKit.Levels; i++)
+                        {
+                            float change = car.Body.ChangesAt(i, lens);
+                            string name = $"cars_levels_{kind}_{quality.ToLowerInvariant()}_{i + 1}";
+                            for (int k = 0; k < 2; k++)
+                            {
+                                From(change);
+                                car.Body.Hold(i + k);
+                                yield return Seconds(1f);
+                                yield return Capture($"{name}{(k == 0 ? "a_before" : "b_after")}");
+                            }
+                            car.Body.Hold(-1);
+                            From(change * 0.9f);
+                            yield return Seconds(1.2f);
+                            string near = car.Body.Shown;
+                            From(change * 1.1f);
+                            yield return Seconds(0.12f);
+                            yield return Capture(name + "c_fading");
+                            yield return Seconds(1.2f);
+                            Check(near == i.ToString() && car.Body.Shown == (i + 1).ToString(), $"{quality}, the {kind} changes from mesh {i} to {i + 1} at {change:0.0} m: {near} before, {car.Body.Shown} after");
+                        }
+                    }
+                }
+                finally
+                {
+                    car.Body.Hold(-1);
+                    QualitySettings.SetQualityLevel(before, true);
+                    Film(gc, false);
+                }
+                s.World.RemoveVehicle(car.Id);
+                yield return null;
+            }
+        }
+
         // ------------------------------------------------------------------ worn, dented, burnt
 
         private IEnumerator CarsWorn(GameController gc)
@@ -362,6 +424,16 @@ namespace Afterfall.Presentation
             Vector3 eye = car.Figures.Eye.Local(), seen = car.transform.InverseTransformPoint(rig.HeadPosition);
             Check((car.Figures.Doors.Length == 0 || head < car.Figures.Roof) && reach < 0.09f, $"The driver of the {kind} sits with the crown at {head:0.00} m under a roof of {car.Figures.Roof:0.00} m, both hands within {reach * 100f:0} cm of the wheel; the eyes of the view {Vector3.Distance(eye, seen) * 100f:0} cm from the head");
             yield return Capture($"cars_wheel_{kind}_1_behind");
+            if (kind == "sedan")
+            {
+                int before = QualitySettings.GetQualityLevel();
+                QualitySettings.SetQualityLevel(Array.IndexOf(QualitySettings.names, "Low"), true);
+                yield return Seconds(1.5f);
+                Line($"On Low the driver sees mesh {car.Body.Shown} of the own vehicle from behind");
+                yield return Capture("cars_wheel_sedan_1_behind_on_low");
+                QualitySettings.SetQualityLevel(before, true);
+                yield return Seconds(1f);
+            }
             // As the player gets it by bringing the camera in: looking a little down, at the road, the wheel and the dials.
             gc.CameraRig.Look(CountryLane.Yaw, 14f);
             gc.CameraRig.SetFromSeat(true);
@@ -472,6 +544,16 @@ namespace Afterfall.Presentation
             Aim(gc, centre + new Vector3(-4.6f, 1.6f, -14f), centre + new Vector3(-6.5f, 1f, 20f), 55f);
             yield return Seconds(0.8f);
             yield return Capture("cars_city_4_along_the_kerb");
+            int before = QualitySettings.GetQualityLevel();
+            QualitySettings.SetQualityLevel(Array.IndexOf(QualitySettings.names, "Low"), true);
+            yield return Seconds(2f);
+            yield return Capture("cars_city_6_along_the_kerb_on_low");
+            Aim(gc, eye, at - Vector3.up * 14f, 61f);
+            yield return Seconds(1.5f);
+            yield return MeasureFrames("the avenue full of parked cars on Low", 4f);
+            yield return Capture("cars_city_7_sixty_cars_on_low");
+            QualitySettings.SetQualityLevel(before, true);
+            yield return Seconds(1f);
             SkipTo(gc, 21.5);
             yield return Seconds(3f);
             Aim(gc, eye, at - Vector3.up * 14f, 61f);
