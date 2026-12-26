@@ -43,6 +43,16 @@ namespace Afterfall.Domain.World
             Building.ToPlan(p, out float x, out float z, out _);
             return (x - Window.X) * Window.OutX + (z - Window.Z) * Window.OutZ;
         }
+
+        /// <summary>Metres on the ground from a point to the wall at this window; more where it stands beside the opening.</summary>
+        public float DistanceTo(Vec3 p)
+        {
+            Building.ToPlan(p, out float x, out float z, out _);
+            float dx = x - Window.X, dz = z - Window.Z;
+            float off = Math.Max(0f, Math.Abs(dx * Window.OutX + dz * Window.OutZ) - Window.Wall.Thickness * 0.5f);
+            float beside = Math.Max(0f, Math.Abs(dx * Window.OutZ) + Math.Abs(dz * Window.OutX) - Window.Width * 0.5f);
+            return (float)Math.Sqrt(off * off + beside * beside);
+        }
     }
 
     /// <summary>

@@ -133,6 +133,8 @@ namespace Afterfall.Domain.AI
                 else BeginClimb(z, site, to, now);
                 return true;
             }
+            if (GoesUpToWindow(site, z, a, dt)) return true;
+            if (z.AtWindow.Length == 0) return false;
             if (z.AttackCooldown <= 0f)
             {
                 d.Attack = d.Breaks = true;
@@ -146,6 +148,32 @@ namespace Afterfall.Domain.AI
                 _bus?.Publish(new WindowChanged(site.Key, broke ? WindowChange.Broken : gone ? WindowChange.Unboarded : WindowChange.Struck, site.Middle));
             }
             Adapter.Apply(z, a, d, dt);
+            return true;
+        }
+
+        /// <summary>
+        /// Takes one that a blow threw off back to the glass before it strikes again. True while it is on its way; one that
+        /// cannot get there strikes over whoever stands before it if it is close enough, and gives the window up otherwise.
+        /// </summary>
+        private bool GoesUpToWindow(WindowSite site, ZombieState z, ZombieArchetype a, float dt)
+        {
+            float off = site.DistanceTo(z.Position);
+            if (off <= StrikeReach)
+            {
+                z.StallTime = 0f;
+                return false;
+            }
+            if (z.StallTime >= StallSeconds)
+            {
+                if (off > BreachReach) z.LeaveWindow();
+                return false;
+            }
+            float side = site.Outward(z.Position) > 0f ? 1f : -1f;
+            Vec3 at = site.At(0f, 0f, side * (site.Window.Wall.Thickness * 0.5f + 0.5f));
+            at.Y = z.Position.Y;
+            var d = new ZombieDecision { Move = true, Destination = at, Speed = z.Mode == ZombieMode.Chase ? a.ChaseSpeed : a.InvestigateSpeed };
+            Adapter.Apply(z, a, d, dt);
+            TrackProgress(z, d, dt);
             return true;
         }
 

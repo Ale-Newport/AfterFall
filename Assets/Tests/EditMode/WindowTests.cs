@@ -594,6 +594,32 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void OneThrownBack_ComesUpToTheWindowBeforeItStrikesAgain()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house);
+            g.World.Windows[site.Key] = new WindowState { PlankHealth = PlankRules.PlankHealth };
+            Stand(g, site, true, 3f);
+            ZombieState z = Hunter(g, house, site);
+            Think(g, 5);
+            Assert.AreEqual(site.Key, z.AtWindow);
+            WindowState s = g.World.WindowAt(site.Key);
+            Vec3 thrown = site.At(0f, 0f, 3.1f);
+            thrown.Y = z.Position.Y;
+            z.Position = thrown;
+            z.AttackCooldown = 0f;
+            float planks = s.PlankHealth, struckFrom = -1f;
+            Think(g, 10, () =>
+            {
+                if (s.PlankHealth < planks && struckFrom < 0f) struckFrom = site.DistanceTo(z.Position);
+                return struckFrom >= 0f;
+            });
+            Assert.AreEqual(site.Key, z.AtWindow, "It stays with its window.");
+            Assert.GreaterOrEqual(struckFrom, 0f, "It strikes again,");
+            Assert.LessOrEqual(struckFrom, ZombieSystem.StrikeReach + 0.01f, "and not from where it was thrown to.");
+        }
+
+        [Test]
         public void OneThatCrawls_LeavesTheWindowsAlone()
         {
             GameSession g = AtHome(out PlacedPlan house);
