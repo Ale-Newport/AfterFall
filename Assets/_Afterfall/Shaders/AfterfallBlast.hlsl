@@ -69,11 +69,13 @@ float4 AfterfallBlastRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
     // Held in by a room it thins as it runs along the ceiling and into the next one.
     if (blast.ceiling < 50.0) thick *= lerp(1.0, 0.42, saturate(t / 2.0));
     float3 soot = lerp(float3(0.066, 0.061, 0.056), float3(0.23, 0.22, 0.21), saturate(t / 7.0));
-    // Its lumps are lit from where most of the light comes: from the sun, and in the shade of a house from above. The light of the
-    // sky is thrown about in it until little of its blue is left.
+    // Its lumps are lit from where most of the light comes: from the sun, and in the shade of a house from above. Light is thrown
+    // about in it until little of its colour is left, or by night it would be a blue ghost.
     float grey = dot(sky, float3(0.33, 0.34, 0.33)), shines = dot(sunlight, float3(0.33, 0.34, 0.33));
     float3 from = normalize(lerp(float3(0.3, 1.0, 0.15), blast.sun, shines / max(shines + grey, 1e-4)));
-    sky = lerp(float3(grey, grey, grey), sky, 0.5);
+    sky = lerp(float3(grey, grey, grey), sky, 0.3);
+    sunlight = lerp(float3(shines, shines, shines), sunlight, 0.6);
+    float bright = lerp(2.7, 1.3, saturate((t - 2.0) / 5.0)); // grown thin it is no brighter than what is round it
     float through = 1.0, weight = 0.0, pace = (far - near) / steps, at = near + pace * dither;
     float3 gathered = float3(0.0, 0.0, 0.0);
     where = 0.0;
@@ -97,7 +99,7 @@ float4 AfterfallBlastRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
             float lit = exp(-(beyond * 1.5 + here.x * 0.4) * thick * 0.75);
             float open_ = 0.35 + 0.65 * exp(-here.y * 1.7);
             // Also where no sun gets to, its lumps stand out from the hollows between them.
-            float3 own = soot * (sky * (open_ * (0.35 + 2.7 * lit)) + sunlight * lit);
+            float3 own = soot * (sky * (open_ * (0.35 + bright * lit)) + sunlight * lit);
             gathered += through * gone * (own + fire * glow);
             weight += through * gone;
             where += through * gone * float2(at, at * at);
