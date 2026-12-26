@@ -74,8 +74,8 @@ namespace Afterfall.Presentation.UI
             else if (mode == Mode.Engine)
             {
                 var actions = Root.Put(UiKit.Div("row", "wrap-row"));
-                foreach (VehicleComponent c in new[] { VehicleComponent.Engine, VehicleComponent.Battery, VehicleComponent.Body, VehicleComponent.Tyres })
-                    AddRepair(actions, c);
+                // The body and the tyres are seen to from the overview.
+                foreach (VehicleComponent c in new[] { VehicleComponent.Engine, VehicleComponent.Battery }) AddRepair(actions, c);
             }
             else if (mode == Mode.Parts)
             {
@@ -223,9 +223,17 @@ namespace Afterfall.Presentation.UI
             }
             foreach (var kv in _repair)
             {
+                string part = kv.Key.ToString();
+                bool worn = VehicleRules.Condition(v, kv.Key) < 99.5f;
+                kv.Value.SetEnabled(worn);
+                if (!worn)
+                {
+                    kv.Value.text = $"{part}: no repair needed";
+                    continue;
+                }
                 var cost = new List<string>();
                 foreach (ItemAmount a in VehicleRules.RepairCost(kv.Key)) cost.Add($"{a.Quantity} {items.NameOf(a.ItemId)}");
-                kv.Value.text = $"Repair {kv.Key.ToString().ToLowerInvariant()} {VehicleRules.Condition(v, kv.Key):0}% ({string.Join(", ", cost)}{(kv.Key == VehicleComponent.Battery ? "" : " + hammer")})";
+                kv.Value.text = $"Repair the {part.ToLowerInvariant()} ({string.Join(", ", cost)}{(kv.Key == VehicleComponent.Battery ? "" : " + hammer")})";
             }
             string problem = "";
             switch (_mode)

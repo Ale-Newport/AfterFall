@@ -367,7 +367,13 @@ namespace Afterfall.Presentation
                 yield return Seconds(0.5f);
                 yield return Panel("Vehicle", () => gc.OpenVehicle(view));
                 yield return Panel("Vehicle parts", () => gc.OpenVehicle(view, VehicleWindow.Mode.Parts));
+                float engine = car.Engine, tyres = car.Tyres;
+                car.Engine = 58f;
+                car.Tyres = 41f;
                 yield return Panel("Vehicle engine", () => gc.OpenVehicle(view, VehicleWindow.Mode.Engine));
+                yield return Panel("Vehicle worn", () => gc.OpenVehicle(view));
+                car.Engine = engine;
+                car.Tyres = tyres;
                 s.Vehicles.SetDoor(car.Id, 0, true);
                 s.Vehicles.SetGlovebox(car.Id, true);
                 car.Glovebox?.TryAdd("bandage", 2);
