@@ -221,12 +221,7 @@ namespace Afterfall.Presentation.UI
 
         private void RefreshRecipes(Inventory inv)
         {
-            if (_book.Refresh() || _stationsHere.text.Length == 0)
-            {
-                string here = _book.StationsHere(), idle = _book.IdleHere();
-                _stationsHere.text = here.Length > 0 ? "At hand: " + here + "."
-                    : idle.Length > 0 ? idle + ": does not work now. A fire has to burn, a cooker needs power." : "No station here. Many recipes need one.";
-            }
+            if (_book.Refresh() || _stationsHere.text.Length == 0) _stationsHere.text = _book.AroundHere();
             RowChange change = _order.Update(_book.Revision, Ui.Browses(_recipeList, _overList));
             if (change == RowChange.Order)
             {

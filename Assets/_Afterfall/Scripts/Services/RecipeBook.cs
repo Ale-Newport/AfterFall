@@ -32,7 +32,7 @@ namespace Afterfall.Services
         public readonly HashSet<string> Stations = new HashSet<string>(StringComparer.Ordinal);
         public readonly List<Inventory> Tools = new List<Inventory>();
 
-        /// <summary>The names of what would be a station, but does not burn or has no power.</summary>
+        /// <summary>What would be a station but does not work now, and why: "Campfire: not burning", "Gas Stove: no power".</summary>
         public readonly SortedSet<string> Idle = new SortedSet<string>(StringComparer.Ordinal);
     }
 
@@ -110,8 +110,22 @@ namespace Afterfall.Services
             return string.Join(", ", names);
         }
 
-        /// <summary>What stands within reach and would be a station, but does not burn or has no power ("Campfire"); "" without any.</summary>
-        public string IdleHere() => string.Join(", ", _here.Idle);
+        /// <summary>
+        /// What there is within reach to craft at, and what would be but does not work now: "At hand: Campfire. Cooker: no power."
+        /// </summary>
+        public string AroundHere()
+        {
+            string here = StationsHere();
+            var said = new List<string>();
+            if (here.Length > 0) said.Add($"At hand: {here}.");
+            foreach (string idle in _here.Idle)
+            {
+                // One that burns is enough: the cold one beside it does not matter.
+                string name = idle.Substring(0, idle.LastIndexOf(':'));
+                if (Array.IndexOf(here.Split(new[] { ", " }, StringSplitOptions.None), name) < 0) said.Add(idle + ".");
+            }
+            return said.Count > 0 ? string.Join(" ", said) : "No station here. Many recipes need one.";
+        }
 
         public RecipeEntry Find(string recipeId) => recipeId != null && _byId.TryGetValue(recipeId, out RecipeEntry e) ? e : null;
 
@@ -277,7 +291,7 @@ namespace Afterfall.Services
                 // A fire is a cooking station only while it burns, a cooker only while it has power (it draws it while the survivor stands at it).
                 if ((s.Heater != null && !s.Heater.Lit) || (def.Cooker != null && (s.Power == null || !s.Power.Powered)))
                 {
-                    into.Idle.Add(def.Name);
+                    into.Idle.Add(def.Name + (s.Heater != null ? ": not burning" : ": no power"));
                     continue;
                 }
                 into.Stations.Add(def.CraftingStation);

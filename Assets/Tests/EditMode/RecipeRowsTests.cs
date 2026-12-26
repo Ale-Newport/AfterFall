@@ -128,18 +128,26 @@ namespace Afterfall.Tests
             fire.Heater.Lit = false;
             s.RecipeBook.Refresh();
             Assert.AreEqual("", s.RecipeBook.StationsHere());
-            Assert.AreEqual("Campfire", s.RecipeBook.IdleHere());
+            Assert.AreEqual("Campfire: not burning.", s.RecipeBook.AroundHere());
             fire.Enabled = fire.Heater.Lit = true;
             fire.Heater.BurnRemaining = 600f;
             TestSupport.Run(s, 1);
             s.RecipeBook.Refresh();
-            Assert.AreEqual("Campfire", s.RecipeBook.StationsHere());
-            Assert.AreEqual("", s.RecipeBook.IdleHere());
+            Assert.AreEqual("At hand: Campfire.", s.RecipeBook.AroundHere());
+
+            // A cooker without power beside the fire: both are told.
+            string cooker = s.Content.Buildings.Values.First(b => b.Cooker != null && !string.IsNullOrEmpty(b.CraftingStation)).Id;
+            Structure cold = TestSupport.Build(s.World, cooker, s.Player.Position);
+            s.RecipeBook.Refresh();
+            TestSupport.Run(s, 1);
+            s.RecipeBook.Refresh();
+            Assert.AreEqual($"At hand: Campfire. {s.Content.Building(cooker).Name}: no power.", s.RecipeBook.AroundHere());
+            s.World.RemoveStructure(cold.Id);
             s.World.RemoveStructure(fire.Id);
             TestSupport.Run(s, 1);
             s.RecipeBook.Refresh();
             Assert.AreEqual("", s.RecipeBook.StationsHere());
-            Assert.AreEqual("", s.RecipeBook.IdleHere(), "nothing is out of order where nothing stands");
+            Assert.AreEqual("No station here. Many recipes need one.", s.RecipeBook.AroundHere(), "nothing is out of order where nothing stands");
         }
 
         [Test]
