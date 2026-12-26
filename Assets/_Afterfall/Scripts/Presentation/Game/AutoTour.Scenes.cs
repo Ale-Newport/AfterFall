@@ -110,10 +110,20 @@ namespace Afterfall.Presentation
             Finish();
         }
 
-        /// <summary>Whoever a scene has left dead (a horde needs a moment only) wakes up before the next one begins.</summary>
+        /// <summary>
+        /// Whoever a scene has left dead (a horde needs a moment only) wakes up before the next one begins, and whoever it has left
+        /// hurt is whole again: with open wounds they would bleed to death as soon as the next one lets a day go by.
+        /// </summary>
         private IEnumerator UpAgain(GameController gc)
         {
-            if (gc == null || !gc.Running || !gc.IsDead) yield break;
+            if (gc == null || !gc.Running) yield break;
+            if (!gc.IsDead)
+            {
+                gc.Session.Player.Vitals.ResetForRespawn();
+                gc.Session.Player.Condition?.ResetForRespawn();
+                gc.Session.Player.Vitals.Health = 100f;
+                yield break;
+            }
             RemoveZombies(gc);
             OpResult up = gc.Session.Respawn();
             if (up.Ok) gc.OnRespawned();

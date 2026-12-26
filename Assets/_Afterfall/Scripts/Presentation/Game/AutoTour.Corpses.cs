@@ -245,6 +245,7 @@ namespace Afterfall.Presentation
             }
             w.Settings.TimedLooting = timed;
             Check(c.Searched, $"Searched in {Time.time - began:0.0} s; it had {(c.Contents == null || c.Contents.IsEmpty ? "nothing" : string.Join(", ", c.Contents.Totals().Select(kv => $"{kv.Value} {kv.Key}")))}");
+            if (!c.Searched) yield break;
             yield return Seconds(1.2f);
             Check(c.Contents.IsEmpty || gc.Ui.CurrentWindow != null, "What was found is shown");
             yield return Capture("bodies_12_what_was_in_the_pockets");
