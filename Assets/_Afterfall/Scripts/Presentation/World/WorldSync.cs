@@ -294,8 +294,10 @@ namespace Afterfall.Presentation
                 Shapes.SetLayerRecursive(go, Layers.Interactable);
                 Transform beacon = go.transform.Find("Beacon");
                 if (beacon != null) beacon.gameObject.layer = 0; // Default: not distance-culled, visible from the strategic view
-                go.AddComponent<DropView>().Id = d.Id;
-                _drops[d.Id] = go.GetComponent<DropView>();
+                DropView view = go.AddComponent<DropView>();
+                view.Id = d.Id;
+                view.Shine(_gc, beacon != null ? beacon.gameObject : null);
+                _drops[d.Id] = view;
             }
 
             // Survivors and colonists

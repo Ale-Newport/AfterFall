@@ -132,6 +132,23 @@ namespace Afterfall.Presentation
 
     public sealed class DropView : EntityView, IInteractable
     {
+        private GameController _gc;
+        private GameObject _beacon;
+
+        /// <summary>The light over the lost belongings shows the way back to them; over the page of a death it would stand in its text.</summary>
+        internal void Shine(GameController gc, GameObject beacon)
+        {
+            _gc = gc;
+            _beacon = beacon;
+            enabled = beacon != null;
+            LateUpdate();
+        }
+
+        private void LateUpdate()
+        {
+            if (_beacon != null && _beacon.activeSelf == _gc.IsDead) _beacon.SetActive(!_gc.IsDead);
+        }
+
         public bool HoldToInteract => false;
         public bool PrimaryHarvests => false;
         public Vector3 FocusPoint => transform.position + Vector3.up * 0.3f;
