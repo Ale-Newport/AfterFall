@@ -202,7 +202,7 @@ namespace Afterfall.Presentation.Art
                 float y = Mix(2f, f.Low, (i + Roll(seed, i, 1)) / stubs), a = i * 2.4f + Roll(seed, i, 2), l = 0.12f + 0.6f * Roll(seed, i, 3) * Roll(seed, i, 4);
                 if (y > f.Low) continue;
                 Vector3 d = Unit(Flat(a) + Up * (0.35f - 0.5f * Roll(seed, i, 5)), Up), from = Axis(y) + d * (Girth(y) * 0.6f);
-                Stem(t.Bark, new[] { from, from + d * l * 0.6f, from + d * l - Up * 0.06f * l }, new[] { 0.03f, 0.022f, 0.012f }, 4, DeadBark, (k, p, n) => new Vector4(0.9f, 0.86f, 0.8f, 0.9f), k => new Vector2(0f, 0f), 1f);
+                Stem(t.Bark, new[] { from, from + d * l * 0.6f, from + d * l - Up * 0.06f * l }, new[] { 0.02f, 0.013f, 0.004f }, 4, DeadBark, (k, p, n) => new Vector4(0.7f, 0.63f, 0.56f, 0.9f), k => new Vector2(0f, 0f), 1f);
             }
 
             var heart = Axis(Mix(f.Low, f.Height, 0.45f));
