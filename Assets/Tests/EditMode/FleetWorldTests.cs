@@ -115,7 +115,14 @@ namespace Afterfall.Tests.EditMode
             // No rank in the corner of the big junction, where the lights are.
             Assert.IsEmpty(parked.Where(v => v.Key.StartsWith(BasinWorld.ServicePrefix + "Bus", StringComparison.Ordinal) && Vec3.DistanceXZ(v.Position, NorthbridgeJunction.Centre) < 38f).Select(v => v.Key));
             foreach (TransitStop s in ((BasinWorld)_coast.Chunks).Stops.Where(s => s.Mode == "Rail"))
-                Assert.IsTrue(parked.Any(v => v.DefId == "taxi" && Vec3.DistanceXZ(v.Position, s.Position) < 60f), "a taxi at " + s.Name);
+            {
+                // Two of them, one behind the other on the same side of the road.
+                VehicleSeed[] rank = parked.Where(v => v.Key.StartsWith($"{BasinWorld.ServicePrefix}Rail:{s.Name}:", StringComparison.Ordinal)).ToArray();
+                Assert.AreEqual(2, rank.Length, "taxis at " + s.Name);
+                Assert.Less(Vec3.DistanceXZ(rank[0].Position, s.Position), 60f, s.Name);
+                Assert.That(Vec3.DistanceXZ(rank[0].Position, rank[1].Position), Is.InRange(5f, 13f), s.Name);
+                Assert.AreEqual(rank[0].Yaw, rank[1].Yaw, 0.1f, s.Name);
+            }
             // Nobody parks a police car or an ambulance anywhere else.
             foreach (VehicleSeed v in parked.Where(v => v.DefId == "police" || v.DefId == "ambulance"))
                 StringAssert.StartsWith(BasinWorld.ServicePrefix, v.Key);

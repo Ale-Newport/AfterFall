@@ -200,7 +200,7 @@ namespace Afterfall.Domain.World
                 var rng = DeterministicRandom.Derive(_seed, ServicePrefix + s.Key);
                 // At railway stations and airfields, and where a bus or a ferry comes into a town of some size.
                 int cabs = s.Mode == "Rail" || s.Mode == "Air" ? 2 : LotsWithin(s.Position, 130f) >= 12 ? 1 : 0;
-                for (int i = 0; i < cabs; i++) Rank(c, s, i, rng);
+                if (cabs > 0) Rank(c, s, cabs, rng);
             }
         }
 
@@ -244,8 +244,8 @@ namespace Afterfall.Domain.World
             }
         }
 
-        /// <summary>Stands a taxi at the roadside near a stop, off the carriageway.</summary>
-        private void Rank(ChunkContent c, TransitStop stop, int index, DeterministicRandom rng)
+        /// <summary>Stands taxis at the roadside near a stop, off the carriageway: one behind the other, as they wait for a fare.</summary>
+        private void Rank(ChunkContent c, TransitStop stop, int cabs, DeterministicRandom rng)
         {
             float wide = FleetRules.HalfWidth(FleetRules.Taxi);
             int nearest = -1;
@@ -278,14 +278,24 @@ namespace Afterfall.Domain.World
             }
             Vec3 local = WorldGenerator.Rotate(stop.Position - stop.Approach, -yaw);
             int side = local.X < 0f ? -1 : 1;
+            bool Cab(int s, float aside, float along)
+            {
+                Vec3 at = stop.Approach + WorldGenerator.Rotate(new Vec3(s * (seg.Half + aside + wide), 0, along), yaw);
+                return !Corner(at) && Stand(c, at, yaw + (s > 0 ? 0f : 180f), FleetRules.Taxi, $"{stop.Mode}:{stop.Name}", rng);
+            }
+            // Further than 22 m from a bus stop it would stand in front of somebody's house, not at the stop.
+            int tries = stop.Mode == "Bus" ? 6 : 14;
             // A street of this width has a pavement: behind it if there is room, so that people need not walk round the taxi.
             foreach (float aside in seg.Paved && seg.Half >= 2.5f ? new[] { 2.8f, 0.6f } : new[] { 0.6f })
                 foreach (int s in new[] { side, -side })
-                    for (int i = 0; i < 14; i++)
+                    for (int i = 0; i < tries; i++)
                     {
-                        float along = (i % 2 == 0 ? 1f : -1f) * (10f + i / 2 * 6f);
-                        Vec3 at = stop.Approach + WorldGenerator.Rotate(new Vec3(s * (seg.Half + aside + wide), 0, along), yaw);
-                        if (!Corner(at) && Stand(c, at, yaw + (s > 0 ? 0f : 180f), FleetRules.Taxi, $"{stop.Mode}:{stop.Name}", rng)) return;
+                        float away = i % 2 == 0 ? 1f : -1f, along = away * (10f + i / 2 * 6f);
+                        if (!Cab(s, aside, along)) continue;
+                        if (--cabs == 0) return;
+                        // The next one behind it, or in front of it if there is no room.
+                        foreach (float next in new[] { 6f, 12f, -6f })
+                            if (Cab(s, aside, along + away * next) && --cabs == 0) return;
                     }
         }
 
