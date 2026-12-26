@@ -620,6 +620,34 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void OneThatCannotGetQuiteThere_StrikesAllTheSame_OrGivesUp()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house);
+            g.World.Windows[site.Key] = new WindowState { PlankHealth = PlankRules.PlankHealth };
+            Stand(g, site, true, 3f);
+            ZombieState z = Hunter(g, house, site);
+            Think(g, 5);
+            Assert.AreEqual(site.Key, z.AtWindow);
+            WindowState s = g.World.WindowAt(site.Key);
+            // Something stands under the window: a step out of reach, and no nearer.
+            Vec3 kept = site.At(0f, 0f, 1.9f);
+            kept.Y = z.Position.Y;
+            Assert.Greater(site.DistanceTo(kept), ZombieSystem.StrikeReach);
+            Assert.Less(site.DistanceTo(kept), ZombieSystem.BreachReach);
+            z.StallTime = 0f;
+            z.LastGoalDistance = -1f;
+            z.AttackCooldown = 0f;
+            float planks = s.PlankHealth;
+            for (int i = 0; i < 60 && s.PlankHealth >= planks; i++)
+            {
+                z.Position = kept;
+                g.Zombies.Tick(0.1);
+            }
+            Assert.Less(s.PlankHealth, planks, "It does not stand there for good.");
+        }
+
+        [Test]
         public void OneThatCrawls_LeavesTheWindowsAlone()
         {
             GameSession g = AtHome(out PlacedPlan house);

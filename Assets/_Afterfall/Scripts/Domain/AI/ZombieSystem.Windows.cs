@@ -67,6 +67,8 @@ namespace Afterfall.Domain.AI
             if (n >= MostBatterers) return false;
             _atWindow[key] = n + 1;
             z.AtWindow = key;
+            z.StallTime = 0f;
+            z.LastGoalDistance = -1f;
             return true;
         }
 
@@ -161,6 +163,7 @@ namespace Afterfall.Domain.AI
             if (off <= StrikeReach)
             {
                 z.StallTime = 0f;
+                z.LastGoalDistance = -1f;
                 return false;
             }
             if (z.StallTime >= StallSeconds)
@@ -168,12 +171,18 @@ namespace Afterfall.Domain.AI
                 if (off > BreachReach) z.LeaveWindow();
                 return false;
             }
+            // Its patience counts from the glass itself, down to the last step: whatever keeps it off, it does not stand there for good.
+            if (z.LastGoalDistance < 0f || off < z.LastGoalDistance - 0.1f)
+            {
+                z.LastGoalDistance = off;
+                z.StallTime = 0f;
+            }
+            else z.StallTime += dt;
             float side = site.Outward(z.Position) > 0f ? 1f : -1f;
             Vec3 at = site.At(0f, 0f, side * (site.Window.Wall.Thickness * 0.5f + 0.5f));
             at.Y = z.Position.Y;
             var d = new ZombieDecision { Move = true, Destination = at, Speed = z.Mode == ZombieMode.Chase ? a.ChaseSpeed : a.InvestigateSpeed };
             Adapter.Apply(z, a, d, dt);
-            TrackProgress(z, d, dt);
             return true;
         }
 
