@@ -216,11 +216,14 @@ namespace Afterfall.Tests.EditMode
             GameSession back = Reload(s);
             Assert.AreEqual(left, streets.Sum(back.Population.Total), "Loading brings nobody back");
             Vec3 there = back.Player.Position;
+            // A crowd that was already on its way through the city may arrive meanwhile; it is counted among the living throughout.
+            int everyone = Everyone(back), onTheWay = back.World.Population.Groups.Sum(g => g.Count);
             Move(back, X + 900f, Z);
             Run(back, 30);
             Move(back, there.X, there.Z);
             Run(back, 30);
-            Assert.LessOrEqual(streets.Sum(back.Population.Total), left + 4, "nor does going away for a minute");
+            Assert.LessOrEqual(Everyone(back), everyone + 4, "nor does going away for a minute");
+            Assert.LessOrEqual(streets.Sum(back.Population.Total), left + onTheWay + 4, "nor do they stand in these streets again");
         }
 
         [Test]
