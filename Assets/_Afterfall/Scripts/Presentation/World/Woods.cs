@@ -85,6 +85,7 @@ namespace Afterfall.Presentation
         private readonly List<int> _used = new List<int>();
         private readonly Plane[] _planes = new Plane[6];
         private readonly MaterialPropertyBlock[] _fades = new MaterialPropertyBlock[Levels];
+        private MaterialPropertyBlock _shrub;
         private readonly Vector4[] _bands = new Vector4[Levels];
         private float _scan, _gust = 0.3f, _shrubsGone, _shadowReach;
         private int _quality = -1;
@@ -108,6 +109,7 @@ namespace Afterfall.Presentation
             _layout = layout;
             _root = root;
             for (int i = 0; i < Levels; i++) _fades[i] = new MaterialPropertyBlock();
+            _shrub = new MaterialPropertyBlock();
             WoodsKit.Get(0, 0);
             Scan(Focus());
         }
@@ -144,8 +146,6 @@ namespace Afterfall.Presentation
             Shader.SetGlobalVector(FarId, new Vector4(_bands[2].z, _bands[2].w, Radius * 0.92f, Radius));
             Shader.SetGlobalVector(LowId, new Vector4(_shrubsGone * 0.8f, _shrubsGone, Radius * 0.5f, Radius * 0.6f));
         }
-
-        private readonly MaterialPropertyBlock _shrub = new MaterialPropertyBlock();
 
         private void LateUpdate()
         {
