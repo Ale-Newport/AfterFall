@@ -280,17 +280,28 @@ namespace Afterfall.Presentation
             float hx = p.Width * 0.5f, hz = p.Depth * 0.5f;
             void Span(float y0, float y1)
             {
-                // A corrugated warehouse has no window-grid texture. Its unbuilt shell shares
-                // the real wall material until the streamed floor replaces it.
-                MeshBuilder f = kit[FacadeWalls(p) ? FacadeKey(p) : WallMaterial(p)];
+                float h = y1 - y0, c = (y0 + y1) * 0.5f;
                 StreetFront front = y0 < 0f ? BuildingPlans.FrontOf(p) : null;
                 int style = Frontage.Style(p);
-                Facades.Walls(f, Frontage.Finish(p.Facade, style), style, Offices(p), Dressed(p), p.Width, p.Depth, y0, y1, front);
-                if (front != null && FacadeWalls(p) && Shopfront.Displays(front.Trade)) Shopfront.Panes(kit[DisplayGlass], front, style, p.Width, p.Depth);
+                if (FacadeWalls(p))
+                {
+                    Facades.Walls(kit[FacadeKey(p)], Frontage.Finish(p.Facade, style), style, Offices(p), Dressed(p), p.Width, p.Depth, y0, y1, front);
+                    if (front != null && Shopfront.Displays(front.Trade)) Shopfront.Panes(kit[DisplayGlass], front, style, p.Width, p.Depth);
+                }
+                else
+                {
+                    // A corrugated warehouse has no windows to draw. Its unbuilt shell shares the real walls' material and
+                    // colour until the streamed floor replaces it: the facades' vertex alpha would be shade in that one.
+                    MeshBuilder f = kit[WallMaterial(p)];
+                    f.Color = Color.white;
+                    f.Box(new Vector3(0f, c, hz - 0.11f), new Vector3(p.Width, h, 0.22f));
+                    f.Box(new Vector3(0f, c, -hz + 0.11f), new Vector3(p.Width, h, 0.22f));
+                    f.Box(new Vector3(-hx + 0.11f, c, 0f), new Vector3(0.22f, h, p.Depth));
+                    f.Box(new Vector3(hx - 0.11f, c, 0f), new Vector3(0.22f, h, p.Depth));
+                }
                 // Plaster behind, so the empty floors read as walls from inside too.
                 MeshBuilder pl = kit[Plaster];
                 pl.Color = new Color(0.8f, 0.8f, 0.8f, 0.9f);
-                float h = y1 - y0, c = (y0 + y1) * 0.5f;
                 pl.Box(new Vector3(0f, c, hz - Ext), new Vector3(p.Width, h, 0.1f));
                 pl.Box(new Vector3(0f, c, -hz + Ext), new Vector3(p.Width, h, 0.1f));
                 pl.Box(new Vector3(-hx + Ext, c, 0f), new Vector3(0.1f, h, p.Depth));
@@ -555,12 +566,15 @@ namespace Afterfall.Presentation
             Facades.Piece(f, style, Offices(p), p.Width, p.Depth, side, start + pc.U0, start + pc.U1, pc.V0, pc.V1, 0.004f);
         }
 
+        /// <summary>The sheeting of a warehouse's walls, near and far.</summary>
+        internal static M Sheeting => Mat(PropSurfaces.CorrugatedHorizontal, new Color(0.62f, 0.64f, 0.62f), 0.35f, 0.5f);
+
         private static M WallMaterial(BuildingPlan p)
         {
             switch (p.Facade)
             {
                 case "stone": return Mat(Surface.Stone, new Color(0.78f, 0.75f, 0.68f));
-                case "corrugated": return Mat(PropSurfaces.CorrugatedHorizontal, new Color(0.62f, 0.64f, 0.62f), 0.35f, 0.5f);
+                case "corrugated": return Sheeting;
                 case "render": return Mat(Surface.Plaster, new Color(0.86f, 0.84f, 0.78f));
                 case "concrete": return Concrete;
                 default: return Brick;

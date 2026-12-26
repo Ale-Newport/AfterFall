@@ -27,7 +27,7 @@ namespace Afterfall.Presentation
             Slate = MaterialLibrary.Surface(Surface.Shingles, new Color(0.42f, 0.44f, 0.48f));
             Tiles = MaterialLibrary.Surface(Surface.Shingles, new Color(0.55f, 0.32f, 0.24f));
             Glass = MaterialLibrary.Surface(Surface.Glass, new Color(0.2f, 0.24f, 0.27f), 0.9f);
-            Metal = MaterialLibrary.Surface(Surface.Corrugated, Color.white);
+            Metal = PlanBuilder.Sheeting.Resolve();
             Wood = MaterialLibrary.Surface(Surface.Plain, Color.white, 0.2f);
             Skyline = MaterialLibrary.City(CitySurfaces.FacadeRender, CityLook.Windows);
             Paint = MaterialLibrary.Surface(Surface.PaintedMetal, Color.white, 0.35f, 0.3f);
@@ -308,7 +308,7 @@ namespace Afterfall.Presentation
             {
                 // A shed's corrugated cladding, a church's stone.
                 MeshBuilder w = kit[s.Facade == "corrugated" ? Metal : PlainStone];
-                w.Color = s.Facade == "corrugated" ? Tone(new Color(0.75f, 0.78f, 0.76f), 0.9f + Hash(seed, 1) * 0.15f) : Color.white;
+                w.Color = Color.white;
                 w.Box(new Vector3(0f, top * 0.5f - 0.375f, 0f), new Vector3(s.Width, top + 0.75f, s.Depth));
                 if (s.Facade != "corrugated")
                 {
