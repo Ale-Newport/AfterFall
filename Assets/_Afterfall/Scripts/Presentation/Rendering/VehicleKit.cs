@@ -81,6 +81,7 @@ namespace Afterfall.Presentation
         };
 
         private static readonly Dictionary<string, Task<Kit>> Work = new Dictionary<string, Task<Kit>>();
+        private const string Burnt = "wreck ", Picked = "picked ";
         private static readonly List<Task> Bending = new List<Task>();
         private static Material _paint, _glass;
         private static Material[] _still, _live, _solid;
@@ -120,30 +121,45 @@ namespace Afterfall.Presentation
         /// <summary>One of the burnt-out wrecks, as it stands or picked clean.</summary>
         public static Kit Wreck(int number, bool picked = false) => Of(WreckName((number % CarForge.Wrecks + CarForge.Wrecks) % CarForge.Wrecks, picked));
 
-        private static string WreckName(int number, bool picked) => (picked ? "picked " : "wreck ") + number;
+        private static string WreckName(int number, bool picked) => (picked ? Picked : Burnt) + number;
 
-        /// <summary>Uploads what a game will show, a few milliseconds a frame, behind the loading screen.</summary>
+        /// <summary>How long the meshes kept the loading screen, and how much of that the main thread worked on them (ms).</summary>
+        internal static double WaitedMs { get; private set; }
+        internal static double UploadMs { get; private set; }
+
+        /// <summary>
+        /// Uploads what a game will show, a few milliseconds a frame, behind the loading screen. The parts of a vehicle by themselves
+        /// follow when the first of its kind is opened, a wreck picked clean when there is one.
+        /// </summary>
         public static IEnumerator Ready()
         {
             var clock = System.Diagnostics.Stopwatch.StartNew();
-            foreach (Task<Kit> work in new List<Task<Kit>>(Work.Values))
+            double began = clock.Elapsed.TotalMilliseconds, frame = began;
+            foreach (KeyValuePair<string, Task<Kit>> work in new List<KeyValuePair<string, Task<Kit>>>(Work))
             {
-                while (!work.IsCompleted) yield return null;
-                Kit kit = work.Result;
+                if (work.Key.StartsWith(Picked, StringComparison.Ordinal)) continue;
+                while (!work.Value.IsCompleted)
+                {
+                    yield return null;
+                    frame = clock.Elapsed.TotalMilliseconds;
+                }
+                double from = clock.Elapsed.TotalMilliseconds;
+                Kit kit = work.Value.Result;
                 foreach (Level level in kit.Levels)
                 {
                     _ = level.Mesh;
-                    if (level.Pieces.Length > 1)
-                        foreach (Piece p in level.Pieces) _ = p.Mesh;
                     _ = level.WheelLeft?.Mesh;
                     _ = level.WheelRight?.Mesh;
-                    if (clock.ElapsedMilliseconds < 12) continue;
-                    yield return null;
-                    clock.Restart();
                 }
                 _ = kit.Bar?.Mesh;
                 _ = kit.Solids;
+                double now = clock.Elapsed.TotalMilliseconds;
+                UploadMs += now - from;
+                if (now - frame < 12.0) continue;
+                yield return null;
+                frame = clock.Elapsed.TotalMilliseconds;
             }
+            WaitedMs += clock.Elapsed.TotalMilliseconds - began;
         }
 
         // ---------------------------------------------------------------- materials
@@ -178,7 +194,7 @@ namespace Afterfall.Presentation
         private static Kit Draw(string name)
         {
             var kit = new Kit { Name = name };
-            bool picked = name.StartsWith("picked ", StringComparison.Ordinal), wreck = picked || name.StartsWith("wreck ", StringComparison.Ordinal);
+            bool picked = name.StartsWith(Picked, StringComparison.Ordinal), wreck = picked || name.StartsWith(Burnt, StringComparison.Ordinal);
             int number = wreck ? name[name.Length - 1] - '0' : 0;
             for (int i = 0; i < CarForge.Levels; i++)
             {

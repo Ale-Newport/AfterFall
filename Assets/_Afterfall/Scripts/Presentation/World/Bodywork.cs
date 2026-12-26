@@ -131,6 +131,9 @@ namespace Afterfall.Presentation
             return r;
         }
 
+        /// <summary>The faces of each level, for the report of the tour.</summary>
+        internal string Lods => string.Join("/", Array.ConvertAll(Kit.Levels, l => $"{l.Mesh.GetIndexCount(0) / 3 + (l.Mesh.subMeshCount > 1 ? l.Mesh.GetIndexCount(1) / 3 : 0) + (l.Mesh.subMeshCount > 2 ? l.Mesh.GetIndexCount(2) / 3 : 0)}")) + " faces";
+
         // ---------------------------------------------------------------- how it looks
 
         /// <summary>Paint, wear, lamps and breakage (<see cref="CarBits"/>).</summary>

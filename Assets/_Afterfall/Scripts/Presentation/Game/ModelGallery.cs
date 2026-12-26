@@ -18,18 +18,18 @@ namespace Afterfall.Presentation
 {
     /// <summary>
     /// Visual review mode for builds: <c>-afterfall-gallery &lt;dir&gt;</c> photographs every model in a
-    /// lit studio (structures, resource nodes, world props, characters and held items), renders the
+    /// lit studio (structures, resource nodes, vehicles, world props, characters and held items), renders the
     /// item icon sheet, then starts a game and photographs the camp, the backpack and every point of
     /// interest at several times of day. Screenshots land in &lt;dir&gt;/&lt;section&gt;/, a report with
     /// timings and every error logged in &lt;dir&gt;/gallery-report.txt; then the game quits.
-    /// <c>-afterfall-gallery-sections a,b</c> limits it to some of: structures, nodes, props,
+    /// <c>-afterfall-gallery-sections a,b</c> limits it to some of: structures, nodes, vehicles, props,
     /// characters, items (the item model kit), icons, world.
     /// </summary>
     public sealed partial class ModelGallery : MonoBehaviour
     {
         public const string Flag = "-afterfall-gallery";
         public const string SectionsFlag = "-afterfall-gallery-sections";
-        private static readonly string[] AllSections = { "structures", "nodes", "props", "characters", "items", "icons", "world" };
+        private static readonly string[] AllSections = { "structures", "nodes", "vehicles", "props", "characters", "items", "icons", "world" };
 
         private GameBootstrap _boot;
         private string _dir;
@@ -86,6 +86,7 @@ namespace Afterfall.Presentation
 
             if (_sections.Contains("structures")) yield return Structures();
             if (_sections.Contains("nodes")) yield return Nodes();
+            if (_sections.Contains("vehicles")) yield return Vehicles();
             if (_sections.Contains("props")) yield return Props();
             if (_sections.Contains("characters")) yield return Characters();
             if (_sections.Contains("items")) yield return ItemModels();

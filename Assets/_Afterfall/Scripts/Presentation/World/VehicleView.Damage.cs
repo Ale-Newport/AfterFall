@@ -12,9 +12,9 @@ namespace Afterfall.Presentation
 
         private CarLamps _broken;
         private Light _blinker;
-        private uint _ownBits, _lampBits;
+        private uint _look, _ownBits, _lampBits;
         private int _dentsShown;
-        private float _nextLook, _nextFume;
+        private float _nextLook, _nextFume, _bodyShown = -1f;
 
         /// <summary>The lamps that are smashed.</summary>
         public CarLamps BrokenLamps => _broken;
@@ -43,8 +43,13 @@ namespace Afterfall.Presentation
                     _body.Dent(MarksOf(v, Def));
                     _broken = DentRules.Broken(v, Def);
                 }
+                if (v.Body != _bodyShown)
+                {
+                    _bodyShown = v.Body;
+                    _look = LookOf(v, Def);
+                }
                 int screen = v.Body < DentRules.Crazed ? 2 : v.Body < DentRules.Cracked ? 1 : 0;
-                _ownBits = LookOf(v, Def, v.Body) | CarBits.Broken(_broken, screen) | (v.WindowBroken ? CarBits.NoWindow : 0);
+                _ownBits = _look | CarBits.Broken(_broken, screen) | (v.WindowBroken ? CarBits.NoWindow : 0);
             }
             Smoking = v.EngineOn && v.Engine < DentRules.Smokes;
             if (!Smoking || Time.time < _nextFume || _gc.CameraRig == null || _gc.CameraRig.Camera == null) return;
@@ -56,14 +61,14 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>The paint, the wear and the dirt of a vehicle (<see cref="CarBits"/>).</summary>
-        private static uint LookOf(VehicleState v, VehicleDefinition def, float body, Color? coat = null)
+        private static uint LookOf(VehicleState v, VehicleDefinition def, Color? coat = null)
         {
             Color paint = Color.gray;
             if (def.Paints != null && def.Paints.Length > 0) ColorUtility.TryParseHtmlString(def.Paints[v.Paint % def.Paints.Length], out paint);
             int own = CarBits.Own(v.SeedKey ?? v.Id.ToString());
             // What has been driven or stood about for long is dirty, some more than others.
-            float dirt = 0.15f + 0.5f * (own * 7 % 16) / 15f + 0.3f * (1f - body / 100f);
-            return CarBits.Of(coat ?? paint, body, dirt, own);
+            float dirt = 0.15f + 0.5f * (own * 7 % 16) / 15f + 0.3f * (1f - v.Body / 100f);
+            return CarBits.Of(coat ?? paint, v.Body, dirt, own);
         }
 
         /// <summary>The marks of a vehicle, ready to bend its panels.</summary>

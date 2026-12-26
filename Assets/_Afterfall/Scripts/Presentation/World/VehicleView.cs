@@ -38,6 +38,8 @@ namespace Afterfall.Presentation
 
         /// <summary>Where things are on its model: seat, handles, lamps, hooks.</summary>
         public Art.CarFigures Figures => _body.Kit.Figures;
+        internal VehicleKit.Kit Kit => _body.Kit;
+        internal Bodywork Body => _body;
         public Transform Seat { get; private set; }
 
         /// <summary>Throttle (−1 reverse … 1), steering (−1 … 1) and handbrake from the driver this frame.</summary>

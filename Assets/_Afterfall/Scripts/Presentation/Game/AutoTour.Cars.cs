@@ -1,0 +1,427 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Afterfall.Core;
+using Afterfall.Domain.Vehicles;
+using Afterfall.Domain.Weather;
+using Afterfall.Domain.World;
+using Afterfall.Services;
+using UnityEngine;
+using EntityId = Afterfall.Core.EntityId;
+
+namespace Afterfall.Presentation
+{
+    /// <summary>
+    /// The scripted tour's look at the vehicles (<c>-afterfall-tour-scene cars</c>): each of them from three sides and with
+    /// everything open; all of them in a row by noon, in low sun, in the rain and at night with their lights on; the view from the
+    /// driver's seat; damage and rust; the wrecks; and an avenue of Northbridge with its traffic and full of parked cars.
+    /// </summary>
+    public sealed partial class AutoTour
+    {
+        /// <summary>How far along the country road each vehicle has its picture taken, and where the row begins (m).</summary>
+        private const float CarsStand = 150f, CarsRow = 60f, CarsApart = 3.7f;
+
+        partial void RegisterCarsScenes()
+        {
+            _scenes["cars"] = CarsScene;
+            _scenes["cars_streets"] = CarsStreets;
+        }
+
+        private static readonly string[] CarsKinds = { "sedan", "hatchback", "wagon", "suv", "pickup", "van", "taxi", "police", "ambulance", "atv" };
+
+        private IEnumerator CarsScene(GameController gc)
+        {
+            GameSession s = gc.Session;
+            if (s.World.Layout.Size < 10000f)
+            {
+                Line("FAIL: the cars scene needs the coast's roads (the default world of the scenes)");
+                yield break;
+            }
+            SteadyBody(gc);
+            SkipTo(gc, 11.0);
+            s.Weather.Hold(WeatherKind.Clear);
+            Line($"The meshes of all vehicles kept the loading screen {VehicleKit.WaitedMs:0} ms, {VehicleKit.UploadMs:0} ms of them at work");
+            var row = new List<VehicleView>();
+            try
+            {
+                yield return DrivingTo(gc, CountryLane, "a country road");
+                yield return Until(() => gc.Woods == null || gc.Woods.Settled, 40f);
+                foreach (string kind in CarsKinds)
+                {
+                    VehicleView car = null;
+                    yield return CarsEach(gc, kind, v => car = v);
+                    if (car == null) continue;
+                    car.Place(CarsPlace(gc, row.Count).ToSim(), CountryLane.Yaw + 90f);
+                    row.Add(car);
+                }
+                yield return CarsInARow(gc, row);
+                foreach (VehicleView v in row) s.World.RemoveVehicle(v.Id);
+                yield return null;
+                yield return CarsWorn(gc);
+                yield return CarsWrecks(gc);
+                foreach (string kind in new[] { "sedan", "van", "suv", "atv" }) yield return CarsAtTheWheel(gc, kind);
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                gc.ScriptedDriving = null;
+                Film(gc, false);
+                if (gc.Player.Vehicle != null) gc.ExitVehicle(true);
+                RemoveZombies(gc);
+                s.Weather.Hold(WeatherKind.Clear);
+                SkipTo(gc, 11.0);
+            }
+        }
+
+        private static Vector3 CarsPlace(GameController gc, int i) => CountryLane.At(gc, CarsRow + i * CarsApart, -2f);
+
+        /// <summary>The camera round a vehicle: how far to its right, up and ahead, in metres for a saloon and wider for a larger one.</summary>
+        private IEnumerator CarsPicture(GameController gc, string name, VehicleView car, Vector3 eye, float fov = 40f)
+        {
+            float k = Mathf.Max(car.Def.SizeZ / 4.7f, car.Figures.Roof / 1.75f), over = car.Def.SizeZ * 0.5f * Mathf.Sign(eye.z) * Mathf.Min(1f, Mathf.Abs(eye.z));
+            var at = new Vector3(0f, car.Figures.Roof * 0.46f, 0f);
+            yield return DrivingPicture(gc, name, car, new Vector3(eye.x * k, eye.y * Mathf.Max(1f, k), over + eye.z * k), at, fov);
+        }
+
+        private IEnumerator CarsEach(GameController gc, string kind, Action<VehicleView> done)
+        {
+            GameSession s = gc.Session;
+            VehicleView car = null;
+            yield return DrivingCar(gc, kind, CountryLane.At(gc, CarsStand, -1f), CountryLane.Yaw + 28f, "cars:" + kind, v => car = v);
+            if (car == null) yield break;
+            VehicleState v = s.World.Vehicles[car.Id];
+            if (car.Kit.Bar != null) v.Fitted[VehicleFitRules.Lightbar] = "lightbar";
+            StandAndLook(gc, Ground(gc, car.transform.position + car.transform.right * 9f), car.transform.position);
+            yield return Until(() => car.Speed < 0.02f, 4f);
+            yield return Seconds(0.5f);
+            CarsStands(gc, car, kind);
+            yield return CarsPicture(gc, $"cars_{kind}_1_front", car, new Vector3(3.4f, 1.45f, 2.6f));
+            yield return CarsPicture(gc, $"cars_{kind}_2_side", car, new Vector3(6.2f, 1.15f, 0f));
+            yield return CarsPicture(gc, $"cars_{kind}_3_rear", car, new Vector3(3.2f, 1.7f, -2.7f));
+            v.DoorsOpen = (1 << Mathf.Max(1, car.Figures.Doors.Length)) - 1;
+            if (car.Figures.Doors.Length == 0) v.DoorsOpen = 0;
+            v.HoodOpen = v.TrunkOpen = v.GloveboxOpen = true;
+            yield return Seconds(1.8f);
+            CarsOpen(car, kind);
+            yield return CarsPicture(gc, $"cars_{kind}_4_open", car, new Vector3(3.6f, 2.1f, 2.7f), 46f);
+            yield return CarsPicture(gc, $"cars_{kind}_5_open_rear", car, new Vector3(3.2f, 1.9f, -3f), 46f);
+            v.DoorsOpen = 0;
+            v.HoodOpen = v.TrunkOpen = v.GloveboxOpen = false;
+            yield return Seconds(1.4f);
+            done(car);
+        }
+
+        /// <summary>It stands on the road as it was modelled: wheels in their places and on the ground.</summary>
+        private void CarsStands(GameController gc, VehicleView car, string kind)
+        {
+            float rise = 0f, off = 0f;
+            for (int i = 0; i < 4; i++)
+            {
+                Transform hub = car.Body.Wheels[i];
+                rise = Mathf.Max(rise, Mathf.Abs(hub.localPosition.y - car.Def.WheelRadius));
+                Vector3 low = hub.position - car.transform.up * car.Def.WheelRadius;
+                if (Physics.Raycast(low + Vector3.up, Vector3.down, out RaycastHit ground, 3f, Layers.PlacementSurfaceMask, QueryTriggerInteraction.Ignore)) off = Mathf.Max(off, Mathf.Abs(low.y - ground.point.y));
+                else off = 9f;
+            }
+            Check(rise < 0.035f && off < 0.04f, $"The {kind} stands as it was modelled: wheels {rise * 100f:0.0} cm from their places, {off * 100f:0.0} cm from the ground ({car.Body.Lods})");
+        }
+
+        /// <summary>The handles are where the open doors are, the lids stand open, and the aim finds each part.</summary>
+        private void CarsOpen(VehicleView car, string kind)
+        {
+            int doors = car.Figures.Doors.Length, met = 0;
+            for (int i = 0; i < doors; i++)
+            {
+                Vector3 handle = car.DoorHandle(i);
+                if (car.PartAt(handle).Part == VehiclePart.Door && car.PartAt(handle).Door == i) met++;
+            }
+            bool lids = car.Body.Lids.All(l => l.Share > 0.99f) && (car.Body.Bonnet == null || car.Body.Bonnet.Share > 0.99f);
+            Check(met == doors && lids, $"Everything on the {kind} is open: the hand finds {met} of {doors} doors by their handles, {car.Body.Lids.Length} lids behind");
+        }
+
+        // ------------------------------------------------------------------ the row
+
+        private IEnumerator CarsInARow(GameController gc, List<VehicleView> row)
+        {
+            GameSession s = gc.Session;
+            if (row.Count == 0) yield break;
+            Vector3 middle = CountryLane.At(gc, CarsRow + (row.Count - 1) * CarsApart * 0.5f, -2f), front = CountryLane.Right;
+            StandAndLook(gc, Ground(gc, middle + front * 14f), middle);
+            yield return Seconds(2f);
+            Film(gc, true);
+            void Front(float away, float up, float aside, float fov) => PlaceCamera(gc, Ground(gc, middle + front * away + CountryLane.Way * aside) + Vector3.up * up, middle + Vector3.up * 0.8f, fov);
+            Front(23f, 2.6f, 0f, 46f);
+            yield return Seconds(1f);
+            yield return Capture("cars_row_1_noon");
+            yield return MeasureFrames("ten vehicles in a row by noon", 3f);
+            Front(9f, 1.6f, -19f, 50f);
+            yield return Seconds(0.6f);
+            yield return Capture("cars_row_2_noon_along");
+            SkipTo(gc, 17.6);
+            yield return Seconds(3f);
+            Front(20f, 1.7f, -10f, 48f);
+            yield return Capture("cars_row_3_low_sun");
+            SkipTo(gc, 14.0);
+            s.Weather.Hold(WeatherKind.Storm);
+            yield return Until(() => gc.Session.WeatherNow.Rain > 0.9f, 60f);
+            gc.Wet.Settle();
+            yield return Seconds(2f);
+            Front(7f, 1.6f, -16f, 46f);
+            yield return Capture("cars_row_4_rain");
+            if (row.Count > 0)
+            {
+                Vector3 side = row[0].transform.position;
+                PlaceCamera(gc, side + row[0].transform.forward * 3.6f - row[0].transform.right * 1.7f + Vector3.up * 1.35f, side + Vector3.up * 0.85f + row[0].transform.forward * 1f, 40f);
+                yield return Seconds(0.4f);
+                yield return Capture("cars_row_5_rain_near");
+            }
+            s.Weather.Hold(WeatherKind.Clear);
+            SkipTo(gc, 22.5);
+            foreach (VehicleView v in row)
+            {
+                VehicleState state = s.World.Vehicles[v.Id];
+                state.EngineOn = true;
+                v.Lights = VehicleView.LightMode.On;
+                if (v.Kit.Bar != null) state.LightbarOn = true;
+            }
+            yield return Until(() => gc.Session.WeatherNow.Rain < 0.05f, 60f);
+            yield return Seconds(2f);
+            Check(row.All(v => v.HeadlightsOn), $"The lights of {row.Count(v => v.HeadlightsOn)} of {row.Count} vehicles are on");
+            Front(21f, 2.4f, -8f, 48f);
+            yield return Capture("cars_row_6_night");
+            yield return MeasureFrames("ten vehicles in a row with their lights on", 3f);
+            PlaceCamera(gc, Ground(gc, middle - front * 13f - CountryLane.Way * 12f) + Vector3.up * 2.1f, middle + Vector3.up * 0.8f, 50f);
+            yield return Seconds(0.6f);
+            yield return Capture("cars_row_7_night_behind");
+            foreach (VehicleView v in row)
+            {
+                s.World.Vehicles[v.Id].EngineOn = s.World.Vehicles[v.Id].LightbarOn = false;
+                v.Lights = VehicleView.LightMode.Auto;
+            }
+            SkipTo(gc, 11.0);
+            Film(gc, false);
+            yield return Seconds(2f);
+        }
+
+        // ------------------------------------------------------------------ worn, dented, burnt
+
+        private IEnumerator CarsWorn(GameController gc)
+        {
+            GameSession s = gc.Session;
+            foreach ((string name, string kind, float body, bool hit) in new[] { ("rusty", "hatchback", 8f, false), ("tired", "wagon", 45f, false), ("damaged", "sedan", 22f, true), ("damaged_van", "van", 60f, true) })
+            {
+                VehicleView car = null;
+                yield return DrivingCar(gc, kind, CountryLane.At(gc, CarsStand, -1f), CountryLane.Yaw + 28f, "cars:" + name, v => car = v);
+                if (car == null) continue;
+                VehicleState v = s.World.Vehicles[car.Id];
+                StandAndLook(gc, Ground(gc, car.transform.position + car.transform.right * 9f), car.transform.position);
+                v.Body = body;
+                if (hit)
+                {
+                    float x = car.Def.SizeX * 0.5f, z = car.Def.SizeZ * 0.5f;
+                    DentRules.Add(v, car.Def, new Vec3(x * 0.6f, 0.68f, z), 19f);
+                    DentRules.Add(v, car.Def, new Vec3(x * 0.1f, 0.6f, z), 12f);
+                    DentRules.Add(v, car.Def, new Vec3(x, 0.75f, 0.35f), 15f);
+                    DentRules.Add(v, car.Def, new Vec3(x, 0.7f, -1.3f), 11f);
+                    DentRules.Add(v, car.Def, new Vec3(-x * 0.5f, 0.7f, -z), 14f);
+                    v.WindowBroken = true;
+                    float began = Time.realtimeSinceStartup;
+                    yield return Until(() => car.BentPanels > 0 && !car.Body.Bending, 6f);
+                    Check(car.BentPanels > 1, $"The blows bent {car.BentPanels} parts of the {kind}, seen after {Time.realtimeSinceStartup - began:0.00} s; smashed lamps: {car.BrokenLamps}");
+                }
+                yield return Seconds(1f);
+                yield return CarsPicture(gc, $"cars_{name}_1", car, new Vector3(3.2f, 1.5f, 2.4f));
+                yield return CarsPicture(gc, $"cars_{name}_2", car, new Vector3(4.6f, 1.2f, 0.4f));
+                if (hit)
+                {
+                    yield return CarsPicture(gc, $"cars_{name}_3_window", car, new Vector3(-2.2f, 1.6f, 0.2f));
+                    DentRules.Hammer(v);
+                    v.Body = 100f;
+                    DentRules.Hammer(v);
+                    v.WindowBroken = false;
+                    yield return Until(() => car.BentPanels == 0, 4f);
+                    Check(v.Dents.Count == 0 && car.BentPanels == 0, $"Hammered out: {v.Dents.Count} marks, {car.BentPanels} bent parts");
+                    yield return CarsPicture(gc, $"cars_{name}_4_repaired", car, new Vector3(3.2f, 1.5f, 2.4f));
+                }
+                s.World.RemoveVehicle(v.Id);
+                yield return null;
+            }
+        }
+
+        private IEnumerator CarsWrecks(GameController gc)
+        {
+            ResourceNodeDefinition def = gc.Session.Content.ResourceNodes["wreck_car"];
+            var all = new GameObject("Wrecks of the tour");
+            for (int i = 0; i < Art.CarForge.Wrecks + 2; i++)
+            {
+                bool picked = i >= Art.CarForge.Wrecks;
+                var go = new GameObject("Wreck");
+                go.transform.SetParent(all.transform, false);
+                go.transform.SetPositionAndRotation(CarsPlace(gc, i) + Vector3.up * 0.02f, Quaternion.Euler(0f, CountryLane.Yaw + 90f + i * 37 % 50 - 25f, 0f));
+                NodeVisuals.Build(go.transform, def, new ResourceNodeState { Id = new EntityId(picked ? i - Art.CarForge.Wrecks : i), DefId = def.Id, Depleted = picked, RemainingHarvests = picked ? 0 : def.Harvests });
+            }
+            Vector3 middle = CountryLane.At(gc, CarsRow + 4.5f * CarsApart, -2f), front = CountryLane.Right;
+            StandAndLook(gc, Ground(gc, middle + front * 14f), middle);
+            Film(gc, true);
+            PlaceCamera(gc, Ground(gc, middle + front * 23f) + Vector3.up * 2.6f, middle + Vector3.up * 0.6f, 46f);
+            yield return Seconds(1.5f);
+            yield return Capture("cars_wrecks_1");
+            for (int i = 0; i < 3; i++)
+            {
+                Transform wreck = all.transform.GetChild(new[] { 0, 3, 5 }[i]);
+                PlaceCamera(gc, wreck.TransformPoint(new Vector3(-3.2f, 1.6f, 4.6f)), wreck.TransformPoint(new Vector3(0f, 0.6f, 0.2f)), 44f);
+                yield return Seconds(0.8f);
+                yield return Capture($"cars_wrecks_{i + 2}");
+            }
+            Transform last = all.transform.GetChild(Art.CarForge.Wrecks);
+            PlaceCamera(gc, last.TransformPoint(new Vector3(-3.2f, 1.6f, 4.6f)), last.TransformPoint(new Vector3(0f, 0.6f, 0.2f)), 44f);
+            yield return Seconds(0.8f);
+            yield return Capture("cars_wrecks_5_picked_clean");
+            Film(gc, false);
+            Destroy(all);
+            yield return null;
+        }
+
+        // ------------------------------------------------------------------ at the wheel
+
+        private IEnumerator CarsAtTheWheel(GameController gc, string kind)
+        {
+            VehicleView car = null;
+            yield return DrivingCar(gc, kind, CountryLane.At(gc, 30f), CountryLane.Yaw, "cars:wheel:" + kind, v => car = v);
+            if (car == null) yield break;
+            yield return DrivingTakeWheel(gc, car);
+            if (gc.Player.Vehicle != car)
+            {
+                Check(false, $"The survivor sits in the {kind}");
+                yield break;
+            }
+            gc.CameraRig.Look(CountryLane.Yaw, 14f);
+            yield return Seconds(1.2f);
+            HumanoidRig rig = gc.Player.Rig;
+            float head = car.transform.InverseTransformPoint(rig.HeadPosition).y + 0.13f;
+            car.SteeringGrips(out Vector3 left, out Vector3 right);
+            float reach = Mathf.Max(Vector3.Distance(rig.GripPoint(false), left), Vector3.Distance(rig.GripPoint(true), right));
+            Vector3 eye = car.Figures.Eye.Local(), seen = car.transform.InverseTransformPoint(rig.HeadPosition);
+            Check((car.Figures.Doors.Length == 0 || head < car.Figures.Roof) && reach < 0.09f, $"The driver of the {kind} sits with the crown at {head:0.00} m under a roof of {car.Figures.Roof:0.00} m, both hands within {reach * 100f:0} cm of the wheel; the eyes of the view {Vector3.Distance(eye, seen) * 100f:0} cm from the head");
+            yield return Capture($"cars_wheel_{kind}_1_behind");
+            gc.CameraRig.SetFromSeat(true);
+            gc.CameraRig.Look(CountryLane.Yaw, 6f);
+            yield return Seconds(0.8f);
+            Check(gc.CameraRig.FromSeat, $"The view from the seat of the {kind}");
+            yield return Capture($"cars_wheel_{kind}_2_seat");
+            gc.CameraRig.Look(CountryLane.Yaw + 58f, 16f);
+            yield return Seconds(0.5f);
+            yield return Capture($"cars_wheel_{kind}_3_aside");
+            gc.CameraRig.Look(CountryLane.Yaw - 125f, 6f);
+            yield return Seconds(0.5f);
+            yield return Capture($"cars_wheel_{kind}_4_back");
+            gc.CameraRig.Look(CountryLane.Yaw, 4f);
+            float began = Time.time;
+            yield return Until(() =>
+            {
+                DrivingSteer(gc, car, CountryLane, 45f);
+                return Time.time - began > 6f || CountryLane.Along(car.transform.position) > 200f;
+            }, 8f);
+            yield return Capture($"cars_wheel_{kind}_5_driving");
+            if (kind == "sedan")
+            {
+                yield return MeasureFrames("the driver's seat", 3f, () => DrivingSteer(gc, car, CountryLane, 30f));
+                yield return DrivingHalt(gc, car, CountryLane);
+                SkipTo(gc, 22.5);
+                car.Lights = VehicleView.LightMode.On;
+                yield return Seconds(2.5f);
+                yield return Capture("cars_wheel_sedan_6_night");
+                SkipTo(gc, 14.0);
+                gc.Session.Weather.Hold(WeatherKind.Storm);
+                yield return Until(() => gc.Session.WeatherNow.Rain > 0.9f, 60f);
+                gc.Wet.Settle();
+                yield return Seconds(2f);
+                yield return Capture("cars_wheel_sedan_7_rain");
+                gc.Session.Weather.Hold(WeatherKind.Clear);
+                SkipTo(gc, 11.0);
+                yield return Until(() => gc.Session.WeatherNow.Rain < 0.05f, 60f);
+            }
+            gc.CameraRig.SetFromSeat(false);
+            yield return DrivingHalt(gc, car, CountryLane);
+            yield return DrivingLeave(gc, car, true);
+        }
+
+        // ------------------------------------------------------------------ the city
+
+        private IEnumerator CarsStreets(GameController gc)
+        {
+            WorldLayout layout = gc.Session.World.Layout;
+            GameSession s = gc.Session;
+            if (!(layout.Chunks is BasinWorld basin) || !s.World.Settings.HasHillside())
+            {
+                Check(false, "The scene needs the coast");
+                yield break;
+            }
+            SteadyBody(gc);
+            TransitStop stop = basin.Stops.Single(t => t.Name == "Northbridge");
+            SkipTo(gc, 15.5);
+            yield return Visit(gc, stop.Arrival.ToUnity(), stop.Name);
+            yield return Until(() => gc.Streets.Settled && gc.CityBuildings.Count > 0, 60f);
+            yield return Seconds(4f);
+            Vector3 centre = layout.Ground(1360, 6970).ToUnity(), eye = centre + new Vector3(0f, 2.1f, -16f), at = centre + new Vector3(0f, 16f, 78f);
+            Film(gc, true);
+
+            string InSight()
+            {
+                Plane[] sides = GeometryUtility.CalculateFrustumPlanes(gc.CameraRig.Camera);
+                int parked = 0, passing = 0;
+                foreach (LODGroup g in FindObjectsByType<LODGroup>(FindObjectsSortMode.None))
+                {
+                    if (g.gameObject.layer != Layers.Vehicle || !GeometryUtility.TestPlanesAABB(sides, new Bounds(g.transform.position + Vector3.up, Vector3.one * 3f)) || Vector3.Distance(g.transform.position, gc.CameraRig.Camera.transform.position) > 220f) continue;
+                    if (g.GetComponentInParent<VehicleView>() != null) parked++;
+                    else passing++;
+                }
+                return $"{parked} parked and {passing} passing";
+            }
+
+            // The same place as in the scene atmosphere_draws, for the two to be compared.
+            Aim(gc, eye, at, 61f);
+            yield return Seconds(1.5f);
+            Line($"In sight on the avenue: {InSight()}");
+            yield return MeasureFrames("the avenue with its traffic", 4f);
+            yield return Capture("cars_city_1_avenue");
+            Aim(gc, centre + new Vector3(-2f, 1.7f, -16f), centre + new Vector3(0f, 1.2f, 30f), 50f);
+            yield return Until(() => s.Traffic.Cars.Count(c => c.OnDuty && s.Traffic.Active(c) && Vec3.DistanceXZ(c.Vehicle.Position, centre.ToSim()) < 30f) > 1, 30f);
+            yield return Still("cars_city_2_traffic");
+
+            // Sixty cars along the kerbs of the avenue.
+            var added = new List<EntityId>();
+            for (int i = 0; i < 60; i++)
+            {
+                VehicleDefinition def = s.Content.Vehicle(CarsKinds[i * 7 % (CarsKinds.Length - 1)]);
+                Vector3 p = centre + new Vector3((i % 2 == 0 ? -1f : 1f) * 7.6f, 0f, -20f + i / 2 * 6.6f);
+                VehicleState v = VehicleService.Create(s.World, s.Content, def, layout.Ground(p.ToSim().X, p.ToSim().Z), i % 2 == 0 ? 180f : 0f);
+                v.SeedKey = "cars:kerb:" + i;
+                v.Paint = i * 5;
+                v.Body = 30f + i * 37 % 70;
+                s.World.AddVehicle(v);
+                added.Add(v.Id);
+            }
+            yield return Until(() => added.All(id => gc.Sync.VehicleViewOf(id) != null), 20f);
+            yield return Seconds(3f);
+            Aim(gc, eye, at - Vector3.up * 14f, 61f);
+            yield return Seconds(1.5f);
+            Line($"In sight on the full avenue: {InSight()}");
+            yield return MeasureFrames("the avenue full of parked cars", 4f);
+            yield return Capture("cars_city_3_sixty_cars");
+            Aim(gc, centre + new Vector3(-4.6f, 1.6f, -14f), centre + new Vector3(-6.5f, 1f, 20f), 55f);
+            yield return Seconds(0.8f);
+            yield return Capture("cars_city_4_along_the_kerb");
+            SkipTo(gc, 21.5);
+            yield return Seconds(3f);
+            Aim(gc, eye, at - Vector3.up * 14f, 61f);
+            yield return Seconds(1f);
+            yield return MeasureFrames("the avenue full of parked cars at night", 4f);
+            yield return Capture("cars_city_5_night");
+            foreach (EntityId id in added) s.World.RemoveVehicle(id);
+            SkipTo(gc, 11.0);
+            Film(gc, false);
+        }
+    }
+}

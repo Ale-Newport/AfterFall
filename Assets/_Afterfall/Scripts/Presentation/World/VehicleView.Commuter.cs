@@ -43,7 +43,7 @@ namespace Afterfall.Presentation
                     hull.sharedMesh = solid;
                 }
                 _radius = def.WheelRadius;
-                _look = LookOf(state, def, state.Body, coat);
+                _look = LookOf(state, def, coat);
                 _body = new Bodywork(Root, kit, "Through traffic") { Bits = _look };
                 Headlight = MeshFactory.CarHeadlight(kit.Figures);
                 _glow = Shapes.Mesh(Root, "Glow", MeshFactory.CarGlow(kit), CityLights.CarGlow, Vector3.zero, null, false);
