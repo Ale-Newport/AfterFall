@@ -121,8 +121,8 @@ namespace Afterfall.Presentation.UI
             Afterfall.Domain.Weather.WeatherReadout weather = _gc.Session.WeatherNow;
             Afterfall.Domain.Weather.WeatherForecast forecast = _gc.Session.Forecast();
             string sky = $"\nWeather: {Afterfall.Domain.Weather.WeatherTuning.Describe(weather.Kind)}, {weather.OutdoorC:0} °C{(forecast.ColdSnapActive ? " (cold snap)" : "")}";
-            if (forecast.StormInHours >= 0) sky += $"\n! Storm expected in about {forecast.StormInHours:0.#} h";
-            if (forecast.ColdSnapInHours >= 0) sky += $"\n! Cold snap expected in about {forecast.ColdSnapInHours:0.#} h";
+            if (forecast.StormInHours >= 0) sky += $"\n! Storm expected {forecast.StormWhen}";
+            if (forecast.ColdSnapInHours >= 0) sky += $"\n! Cold snap expected {forecast.ColdSnapWhen}";
             if (forecast.ByRadio && forecast.NextInHours >= 0 && forecast.NextKind != Afterfall.Domain.Weather.WeatherKind.Storm)
                 sky += $"\nRadio: {Afterfall.Domain.Weather.WeatherTuning.Describe(forecast.NextKind).ToLowerInvariant()} {forecast.NextWhen}";
             _threat.text = $"Noise/attention: {t.Heat:0}%\nInfected recently seen: {seen}{raid}{sky}";

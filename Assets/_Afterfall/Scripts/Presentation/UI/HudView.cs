@@ -265,8 +265,8 @@ namespace Afterfall.Presentation.UI
             if (v.Warmth <= 0f && !v.IsDead) lines.Add("! Freezing — you are losing health. Get to a fire or under a roof.");
             WeatherForecast forecast = _gc.Session.Forecast();
             string by = forecast.ByRadio ? " (radio)" : "";
-            if (forecast.StormInHours >= 0) lines.Add($"! A thunderstorm is coming (about {forecast.StormInHours:0.#} h){by}: lightning hits exposed poles, lamps and generators");
-            if (forecast.ColdSnapInHours >= 0) lines.Add($"! A cold snap sets in within {forecast.ColdSnapInHours:0.#} h{by}: build a fire, stock fuel, get under a roof");
+            if (forecast.StormInHours >= 0) lines.Add($"! A thunderstorm breaks {forecast.StormWhen}{by}: lightning hits exposed poles, lamps and generators");
+            if (forecast.ColdSnapInHours >= 0) lines.Add($"! A cold snap sets in {forecast.ColdSnapWhen}{by}: build a fire, stock fuel, get under a roof");
             if (forecast.ByRadio && forecast.NextInHours >= 0 && forecast.NextKind != WeatherKind.Storm)
                 lines.Add($"Radio: {WeatherTuning.Describe(forecast.NextKind).ToLowerInvariant()} {forecast.NextWhen}");
             float heat = _gc.Session.World.Threat.Heat;

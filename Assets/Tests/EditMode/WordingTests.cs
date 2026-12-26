@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Afterfall.Core;
+using Afterfall.Domain.Audio;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Weather;
 using Afterfall.Services;
 using NUnit.Framework;
 
@@ -35,6 +37,20 @@ namespace Afterfall.Tests
             for (int i = 0; i < s.Player.Inventory.SlotCount; i++)
                 if (s.Player.Inventory.GetSlot(i).ItemId == "wood") dropped = s.DropFromSlot(i, 2);
             Assert.AreEqual($"Dropped {s.Content.Items.NameOf("wood")} ×2.", dropped.Message);
+        }
+
+        [TestCase(0.4, "within the hour", "within the hour")]
+        [TestCase(1.4, "in about 1 h", "in one hour")]
+        [TestCase(4.6, "in about 5 h", "in 5 hours")]
+        [TestCase(12.4, "in about 12 h", "in 12 hours")]
+        [TestCase(18.7, "in about 18 h", "in 18 hours")]
+        [TestCase(23.9, "in about 24 h", "in 24 hours")]
+        public void AForecast_SpeaksInWholeHours_TheSameOnTheScreenAndOnTheAir(double hours, string shown, string spoken)
+        {
+            var f = new WeatherForecast { NextKind = WeatherKind.Overcast, NextInHours = hours, StormInHours = hours, ColdSnapInHours = -1 };
+            Assert.AreEqual(shown, f.NextWhen);
+            Assert.AreEqual(shown, f.StormWhen);
+            StringAssert.Contains("Clouds " + spoken + ".", RadioStations.WeatherLine(f));
         }
     }
 }

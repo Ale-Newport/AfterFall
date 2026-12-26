@@ -395,7 +395,16 @@ namespace Afterfall.Domain.Weather
         public double NextInHours;
 
         /// <summary>When the next front comes, said as a person would: "within the hour" or "in about 5 h".</summary>
-        public string NextWhen => NextInHours < 1.0 ? "within the hour" : $"in about {NextInHours:0.#} h";
+        public string NextWhen => When(NextInHours);
+
+        /// <summary>When the storm breaks and the cold snap sets in, said the same way.</summary>
+        public string StormWhen => When(StormInHours);
+        public string ColdSnapWhen => When(ColdSnapInHours);
+
+        /// <summary>As exactly as a forecast can know it: whole hours, and beyond half a day steps of three.</summary>
+        public static int WholeHours(double hours) => (int)(hours <= 12.0 ? Math.Round(hours) : Math.Round(hours / 3.0) * 3.0);
+
+        private static string When(double hours) => hours < 1.0 ? "within the hour" : $"in about {WholeHours(hours)} h";
 
         /// <summary>The forecast comes from the emergency broadcast on a radio: a day ahead.</summary>
         public bool ByRadio;
