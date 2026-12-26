@@ -5,6 +5,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
+using Afterfall.Services;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -172,17 +173,6 @@ namespace Afterfall.Presentation
             if (r.Ok) Player.Act(BodyAction.Reach, pane.FocusPoint + Vector3.up * 0.3f);
             else ToastThrottled(r.Message, Severity.Warning);
             return true;
-        }
-
-        private HeldJob WindowJob(WindowPane pane, bool up)
-        {
-            WindowState s = Session.World.WindowAt(pane.Key);
-            if (Session.Windows.ShutterDown(pane.Window)) return HeldJob.None;
-            if (up) return WindowRules.Open(s) ? HeldJob.None : HeldJob.BoardWindow;
-            if (WindowRules.Planks(s) > 0) return HeldJob.UnboardWindow;
-            if (WindowRules.Splinters(s)) return HeldJob.ClearWindow;
-            if (WindowRules.Broken(s)) return HeldJob.None;
-            return WindowRules.Open(s) ? HeldJob.ShutWindow : HeldJob.SmashWindow;
         }
 
         /// <summary>One tick of what X or F does at a window.</summary>

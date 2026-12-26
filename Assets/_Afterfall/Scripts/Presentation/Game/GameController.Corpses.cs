@@ -17,11 +17,9 @@ namespace Afterfall.Presentation
             if (c.Burning) return $"{who} — burning";
             float done = Session.SearchedBody01(c.Id);
             if (done > 0f) return $"Searching {GameSession.CalledBody(c)}… {done * 100f:0}%";
-            string prompt = who + (!c.Searched ? " · [Hold E] Search" : c.Contents != null && !c.Contents.IsEmpty ? " · [E] Look again" : " (searched)");
-            // With a firearm in hand R loads it: there are bodies about where that matters.
-            if (Session.HeldFirearm == null) prompt += " · [R] Drag";
+            string prompt = who + (!c.Searched ? " · [Hold E] Search" : c.Contents != null && !c.Contents.IsEmpty ? " · [E] Look again" : " (searched)") + " · [R] Drag";
             if (_canDig && Session.SoftGround(CorpseRules.Middle(c))) prompt += " · [Hold X] Bury";
-            if (_canBurn) prompt += " · [Hold F] Burn";
+            if (_canBurn && Session.BurnsHere(CorpseRules.Middle(c))) prompt += " · [Hold F] Burn";
             return prompt;
         }
 
@@ -52,24 +50,20 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
-        /// R takes a body by the ankles and lets go of it again. True while one is in tow: then nothing else is used but doors, and
-        /// a blow lets go of it first.
+        /// A body in tow: R lets go of it. True while there is one: then nothing else is used but doors
+        /// (<paramref name="prompt"/> is what the target says), and a blow, a shove or loading a firearm lets go of it first.
         /// </summary>
-        private bool HaulBody(GameInput i)
+        private bool HaulBody(GameInput i, string prompt)
         {
-            if (!Session.DraggedBody.IsValid)
-            {
-                if (i.Rotate.WasPressedThisFrame() && _target is CorpseView body && !_takingHold && Session.HeldFirearm == null) StartCoroutine(TakeHoldOf(body));
-                return false;
-            }
-            if (i.Primary.WasPressedThisFrame() || i.Shove.WasPressedThisFrame())
+            if (!Session.DraggedBody.IsValid) return false;
+            if (Fights(i))
             {
                 Session.LetGo();
                 return false;
             }
             var door = _target as StructureView;
             if (door != null && !door.Def.IsDoor) door = null;
-            CurrentPrompt = (door != null ? door.Prompt(this) + " · " : "") + "[R] Let go of the body";
+            CurrentPrompt = KeyRules.InTow(door != null ? prompt : null, Session.HeldFirearmLoads, Session.HeldFirearmJammed);
             if (i.Rotate.WasPressedThisFrame()) Session.LetGo();
             else if (door != null && i.Interact.WasPressedThisFrame()) door.Interact(this);
             return true;

@@ -45,6 +45,29 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void OneKey_SaysSomethingElse_OrIsLeftOut_AndTheRestStays()
+        {
+            const string car = "[E] Open the hood · [R] Inspect\nPickup: fuel 12 L", door = "Locked — needs the key to Elm Wharf  · [Hold X] Try your shoulder  · [Hold F] Board up";
+            Assert.AreEqual("[E] Open the hood · [R] Reload\nPickup: fuel 12 L", PromptText.Instead(car, "R", "Reload"));
+            Assert.AreEqual("[E] Open the hood\nPickup: fuel 12 L", PromptText.Instead(car, "R", null));
+            Assert.AreEqual("[R] Inspect\nPickup: fuel 12 L", PromptText.Instead(car, "E", null));
+            Assert.AreEqual("Locked — needs the key to Elm Wharf  · [Hold F] Board up", PromptText.Instead(door, "Hold X", null));
+            Assert.AreEqual("Locked — needs the key to Elm Wharf  · [Hold X] Try your shoulder", PromptText.Instead(door, "Hold F", null));
+            Assert.AreSame(door, PromptText.Instead(door, "R", "Reload"), "a key it does not name");
+            Assert.AreEqual("", PromptText.Instead("[R] Inspect", "R", null));
+            Assert.IsNull(PromptText.Instead(null, "R", null));
+        }
+
+        [Test]
+        public void TheFirstKey_StandsWithWhatItIsAbout()
+        {
+            Assert.AreEqual("[E] Open door", PromptText.First("[E] Open door · [R] Lock with your key (its lock is broken)  · [Hold F] Board up"));
+            Assert.AreEqual("Door, 2 planks — a crowbar or a hammer takes them off", PromptText.First("Door, 2 planks — a crowbar or a hammer takes them off  · [Hold F] Board up"));
+            Assert.AreEqual("[E] Close door", PromptText.First("[E] Close door"));
+            Assert.IsNull(PromptText.First(null));
+        }
+
+        [Test]
         public void Nothing_IsNoLine()
         {
             Assert.IsEmpty(Split(null));

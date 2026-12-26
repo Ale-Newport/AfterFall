@@ -184,7 +184,8 @@ namespace Afterfall.Presentation.UI
         private static VisualElement Death(UiManager ui)
         {
             var root = UiKit.Div("layer", "death");
-            Label heading = root.Put(UiKit.Text("YOU DIED", "death-title"));
+            // Empty until it is known what happened: this page also ends the run of one who got out.
+            Label heading = root.Put(UiKit.Text("", "death-title"));
             Label cause = root.Put(UiKit.Text("", "subtitle"));
             Label info = root.Put(UiKit.Text("", "wrap"));
             info.style.maxWidth = 760;
@@ -194,21 +195,28 @@ namespace Afterfall.Presentation.UI
             {
                 var r = ui.Game.Session.Respawn();
                 ui.Toast(r.Message, r.Ok ? Severity.Info : Severity.Danger);
-                if (r.Ok) ui.Game.OnRespawned();
+                if (!r.Ok) return;
+                heading.text = cause.text = info.text = "";
+                UiKit.Show(row, false);
+                ui.Game.OnRespawned();
             }, "menu-btn", "btn--primary"));
             row.Add(UiKit.Btn("Main Menu", () => ui.App.ReturnToMainMenu(), "menu-btn"));
+            // The whole row, or a pad would take the first button there is before "Wake up" shows.
+            UiKit.Show(row, false);
             GameController.Death shown = null;
             root.schedule.Execute(() =>
             {
                 GameController.Death death = ui.Game != null ? ui.Game.LastDeath : null;
                 if (death == null || death == shown) return;
                 shown = death;
+                UiKit.Show(row, true);
                 if (death.EvacuatedFrom != null)
                 {
                     GotOut(ui, death, root, heading, cause, info);
                     UiKit.Show(respawn, false);
                     return;
                 }
+                heading.text = "YOU DIED";
                 cause.text = $"{SimulationClock.Stamp(death.Day, death.TimeOfDay)}. Cause of death: {death.Cause}.";
                 if (death.EndsRun)
                 {

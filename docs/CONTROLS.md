@@ -41,17 +41,40 @@ Any gamepad works, together with the keyboard and mouse. The game follows the de
 | Board up a door or a window | F (hold) | D-pad down (hold) | At any closed door or a window that is not standing open, with a hammer, a plank and nails; up to four planks | No |
 | Open or climb through a window | E (hold to open, press to climb) | X | Easing it open takes a moment and is quiet; from outside only when it is not latched. An open or a broken one is climbed on the ground floor; from higher up only with something to stand on outside | No |
 | Break, clear or shut a window | X (hold) | LB + B (hold) | Breaks the glass (loud, and bare hands get cut), picks the splinters out of a broken one so nobody is cut climbing it, shuts one that stands open, takes the planks off one that is boarded up (crowbar or hammer) | No |
-| Draw the curtains or the blind | R | RB | At a window that has them, from inside; the infected outside do not see through them, and the room is darker | No |
+| Draw the curtains or the blind | R | RB | With no firearm in hand, at a window that has them, from inside; the infected outside do not see through them, and the room is darker | No |
 | Silence an alarm | E (hold) | X (hold) | At its panel beside the door; quiet with a screwdriver, loud with something heavy | No |
 | Search a body | E (hold) | X (hold) | About three seconds; what they had on them opens as a container, and E looks again | No |
-| Drag a body | R | RB | With no firearm in hand: takes it by the ankles, again to let go. You walk at half pace and cannot sprint; doors still open with E; a blow, a shove or getting into a vehicle lets go | No |
+| Drag a body | R | RB | With no firearm in hand: takes it by the ankles, again to let go. You walk at half pace and cannot sprint; doors still open with E; a blow, a shove, loading a firearm or getting into a vehicle lets go | No |
 | Bury a body | X (hold) | LB + B (hold) | With a shovel or another digging tool, on open ground (not a road, a pavement or a floor); about 16 seconds. What is on the body goes with it | No |
 | Mark a grave | E | X | One plank and two nails | No |
 | Burn a body | F (hold) | D-pad down (hold) | Outdoors, with matches, a lighter or another flame and half a litre of petrol in a jerrycan, or 4 wood. The fire goes over to bodies that touch it and burns whoever stands in it | No |
 | Everything within reach | G | LB + X | One window for every container around you and what lies on the ground; G again closes it | No |
-| Rotate blueprint / vehicle window / reload | R | RB | Rotates while placing; at a vehicle opens its window; holding a firearm, reloads it (the fullest magazine, or loose rounds) or clears a jam | No |
+| Rotate blueprint / vehicle window / reload | R | RB | Rotates while placing; at a vehicle opens its window; holding a firearm, reloads it (the fullest magazine, or loose rounds) or clears a jam, wherever you stand (see below) | No |
 | Carried light | L | D-pad up | A torch, lantern or candle on and off (the one on goes off first); a flame light is lit with matches or a lighter | No |
 | Vehicle part's second action | F | D-pad down | Close a door, raise a tailgate, siphon fuel into a jerrycan | No |
+
+### When several things are near
+
+A key has one meaning at a time, and the prompt names it. The thing under the crosshair counts; when there is none, the nearest thing in front of you; a window only when nothing else is there.
+
+| At | E | R | F | X |
+|---|---|---|---|---|
+| **Any of these, with a firearm in hand that has room and something to load, or a jam** | as below | **Reload or clear the jam** | as below | as below |
+| Fuel flowing | Stop | – | – | – |
+| A body in tow | Open or close the door ahead | Let go | – | – |
+| Window | Open (hold), climb through | Curtains or blind, from inside * | Nail up a plank (hold) | Break, clear, shut, take the planks off (hold) |
+| Body | Search (hold) | Drag * | Burn (hold) | Bury (hold) |
+| Door | Open, close | Lock or unlock with your key | Board up (hold) | Take the planks off, or force a lock you have no key to; your own: demolish (hold) |
+| Vehicle | Use the part | Vehicle window | Second action of the part | Smash a window, locked and without its key (hold) |
+| Animal | Lead, let go | Shear | – | Untie its bow tie (hold) |
+| Sink with things under it | Search | Use the tap | – | – |
+| Furniture | Use, search | – | – | Take apart; your own: pack up or demolish (hold) |
+| Blueprint that stands there | Deliver, build (hold) | – | – | Cancel (hold) |
+| Blueprint you are placing | – | Turn it (also with a firearm in hand) | – | – |
+
+\* Only with no firearm in hand; with one that takes nothing, R says why.
+
+A blow, a shove or loading a firearm lets go of a body and stops the fuel first. After X has done its work (or cannot), let go of the key: nothing behind it is touched before that.
 
 ## Vehicles
 
@@ -59,7 +82,7 @@ Any gamepad works, together with the keyboard and mouse. The game follows the de
 |---|---|---|---|---|
 | Use the part under the crosshair | E | X | Door: open (with the key if locked); open driver door or seat: get in; open passenger door: glovebox; trunk, bed, rack: open and look inside; hood: open, engine bay; filler: pour a jerrycan in | No |
 | Second action on a part | F | D-pad down | Close a door or the trunk, raise the tailgate, siphon the tank into a jerrycan | No |
-| Stop a fuel transfer | E | X | While pumping, pouring or siphoning | No |
+| Stop a fuel transfer | E | X | While pumping, pouring or siphoning; a blow, a shove or loading a firearm stops it too | No |
 | Vehicle window | R | RB | Condition, key, lock, claim, glovebox (from the seat), repairs | No |
 | Throttle / brake, reverse | W / S | RT / LT | | No |
 | Steer | A / D | Left stick | | No |

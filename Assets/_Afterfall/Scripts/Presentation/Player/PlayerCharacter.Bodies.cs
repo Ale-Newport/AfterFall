@@ -29,15 +29,17 @@ namespace Afterfall.Presentation
         private Vector3 _rummageAt;
         private float _rummageUntil, _steppedUp;
 
-        /// <summary>Goes through the pockets of somebody who lies there, while this is called every frame: steps to the nearer side of them (<paramref name="across"/> is the way over the body), kneels, and both hands feel about.</summary>
+        // Longer than the quarter of a second between two calls of a held key.
+        private const float RummageHold = 0.4f;
+
+        /// <summary>Goes through the pockets of somebody who lies there, while this is called again within <see cref="RummageHold"/>: steps to the nearer side of them (<paramref name="across"/> is the way over the body), kneels, and both hands feel about.</summary>
         public void Rummage(Vector3 at, Vector3 across)
         {
             if (Rig == null || Vehicle != null) return;
             if (Time.time > _rummageUntil + 0.3f) _steppedUp = Time.time + StepTo(at + across * (Vector3.Dot(transform.position - at, across) < 0f ? -WorkStandOff : WorkStandOff));
             _rummageAt = at;
-            _rummageUntil = Time.time + 0.12f;
             _actFace = at;
-            _actFaceUntil = Time.time + 0.2f;
+            _rummageUntil = _actFaceUntil = Time.time + RummageHold;
         }
 
         private float StepTo(Vector3 spot)

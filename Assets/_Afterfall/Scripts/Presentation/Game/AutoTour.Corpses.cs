@@ -223,9 +223,16 @@ namespace Afterfall.Presentation
             Instruments(gc, false);
             float until = Time.realtimeSinceStartup + P(12f), began = Time.time;
             bool half = false;
+            float tick = 0f;
             while (!c.Searched && Time.realtimeSinceStartup < until)
             {
-                gc.TouchBody(view, Time.deltaTime);
+                // In the steps of a held key (GameController.UpdateInteraction).
+                tick += Time.deltaTime;
+                if (tick >= 0.25f)
+                {
+                    gc.TouchBody(view, tick);
+                    tick = 0f;
+                }
                 if (!half && s.SearchedBody01(c.Id) > 0.55f)
                 {
                     half = true;
