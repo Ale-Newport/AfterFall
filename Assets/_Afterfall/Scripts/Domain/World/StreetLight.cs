@@ -314,7 +314,7 @@ namespace Afterfall.Domain.World
         // What the houses around leave of the sky, over fronts some storeys high.
         private void Look(StreetLightMap map)
         {
-            const float High = 14f, Street = 0.45f, Least = 0.3f;
+            const float High = 14f, Street = 0.55f, Least = 0.3f;
             for (int j = 0; j < Coarse; j++)
                 for (int i = 0; i < Coarse; i++)
                 {
@@ -336,7 +336,8 @@ namespace Afterfall.Domain.World
                         float d = (n - 0.5f) * Cell * ((way & 1) == 0 ? 1f : 1.414f);
                         sky += n >= most ? 1f : d * d / (d * d + High * High);
                     }
-                    _sky[j * Coarse + i] = Math.Max(Least, Math.Min(1f, sky / (8f * Street)));
+                    sky = Math.Min(1f, sky / (8f * Street));
+                    _sky[j * Coarse + i] = Math.Max(Least, sky * (float)Math.Sqrt(sky));
                 }
             for (int j = 0; j < Coarse; j++)
                 for (int i = 0; i < Coarse; i++)
@@ -347,8 +348,10 @@ namespace Afterfall.Domain.World
                         {
                             float sky = _sky[z * Coarse + x];
                             if (sky < 0f) continue;
-                            sum += sky;
-                            cells++;
+                            // The gaps between houses are hardly wider than a cell.
+                            float w = x == i && z == j ? 6f : 1f;
+                            sum += sky * w;
+                            cells += w;
                         }
                     map.Sky[j * Coarse + i] = cells > 0f ? sum / cells : 1f;
                 }
