@@ -100,7 +100,7 @@ namespace Afterfall.Presentation
         private readonly Plane[] _planes = new Plane[6];
         private readonly MaterialPropertyBlock[] _fades = new MaterialPropertyBlock[Ways];
         private readonly float[] _limits = new float[Levels];
-        private float _scan, _gust = 0.3f, _shrubsGone, _workGone, _shadowReach, _cardsFrom, _zoom = 1f, _now;
+        private float _scan, _gust = 0.3f, _shrubsGone, _workGone, _shadowReach, _cardsFrom, _lowCardsFrom, _zoom = 1f, _now;
         private int _quality = -1, _frame;
 
         private static readonly int GustId = Shader.PropertyToID("_AfterfallGust"), EyeId = Shader.PropertyToID("_AfterfallWoodsEye"), FarId = Shader.PropertyToID("_AfterfallWoodsFar"), LowId = Shader.PropertyToID("_AfterfallWoodsLow"), FadeId = Shader.PropertyToID("_WoodFade");
@@ -202,9 +202,9 @@ namespace Afterfall.Presentation
             _shadowReach = level == 0 ? 50f : level == 1 ? 80f : level == 2 ? 120f : 180f;
             // The cards are there a little before the last level begins to go, so it always goes in front of its own picture.
             _cardsFrom = _limits[2] - Mathf.Min(10f, _limits[2] * 0.12f);
-            float low = _shrubsGone - Mathf.Min(10f, _shrubsGone * 0.12f);
+            _lowCardsFrom = _shrubsGone - Mathf.Min(10f, _shrubsGone * 0.12f);
             Shader.SetGlobalVector(FarId, new Vector4(_cardsFrom, _cardsFrom + 0.01f, Radius * 0.92f, Radius));
-            Shader.SetGlobalVector(LowId, new Vector4(low, low + 0.01f, Radius * 0.5f, Radius * 0.6f));
+            Shader.SetGlobalVector(LowId, new Vector4(_lowCardsFrom, _lowCardsFrom + 0.01f, Radius * 0.5f, Radius * 0.6f));
         }
 
         private void LateUpdate()
@@ -284,6 +284,8 @@ namespace Afterfall.Presentation
             float near = away * zoom;
             bool tree = s.Model < WoodsKit.Trees;
             float gone = tree ? _limits[2] : s.Plant < 0 || IsSolid(s.Model) ? _workGone : _shrubsGone;
+            // Up to where its card stands behind it; nothing for what has none.
+            float card = tree ? _cardsFrom : s.Picture > 0 ? _lowCardsFrom : 0f;
             bool followed = s.Frame == _frame - 1;
             if (near >= gone + Watched && !(followed && (s.Level != None || _now - s.Turned < Change))) return;
             var middle = new Vector3(x, s.Y + s.Height * 0.5f, z);
@@ -292,7 +294,7 @@ namespace Afterfall.Presentation
             {
                 // What comes into the picture from the side has its level at once, what is in it already changes in front of
                 // everybody's eyes; so does what was too far off a moment ago.
-                byte level = LevelAt(near, tree, gone, followed ? s.Level : (byte)0);
+                byte level = LevelAt(near, tree, gone, card > 0f ? gone - 1.5f : gone * 0.95f, followed ? s.Level : (byte)0);
                 if (!followed)
                 {
                     s.Level = level;
@@ -306,6 +308,8 @@ namespace Afterfall.Presentation
                     s.From = s.Level;
                     s.Level = level;
                 }
+                // It comes in before its own card. Where the card ends, which a fast car or an aimed gun reaches at once, it is whole.
+                if (s.From == None && near < card) s.Turned = float.NegativeInfinity;
                 s.Frame = _frame;
                 float share = (_now - s.Turned) / Change;
                 if (share >= 1f)
@@ -325,10 +329,10 @@ namespace Afterfall.Presentation
             Put(ref s, x, z, tree ? near < _limits[1] ? 1 : 2 : 1, Shade);
         }
 
-        /// <summary>The level for a distance. One that is already coarser has to come a little nearer again: nobody can stand on the line and see it change back and forth.</summary>
-        private byte LevelAt(float near, bool tree, float gone, byte had)
+        /// <summary>The level for a distance. One that is already coarser has to come a little nearer again: nobody can stand on the line and see it change back and forth. What is not drawn comes back at <paramref name="back"/>.</summary>
+        private byte LevelAt(float near, bool tree, float gone, float back, byte had)
         {
-            if (near >= (had == None ? gone * 0.95f : gone)) return None;
+            if (near >= (had == None ? back : gone)) return None;
             int last = tree ? Levels - 1 : TreeForge.ShrubLevels - 1;
             for (int l = 0; l < last; l++)
                 if (near < (had > l ? _limits[l] * 0.93f : _limits[l])) return (byte)l;
