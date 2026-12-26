@@ -3,6 +3,7 @@ using System.Globalization;
 using Afterfall.Core;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.World;
+using Afterfall.Services;
 using UnityEngine;
 using UnityEngine.UIElements;
 using EntityId = Afterfall.Core.EntityId;
@@ -30,7 +31,8 @@ namespace Afterfall.Presentation.UI
         private readonly HomeNote _home;
         private readonly Toggle _reveal, _rotate;
         private readonly List<MapSymbol> _found = new List<MapSymbol>();
-        private readonly List<(Rect Place, string Text)> _taken = new List<(Rect Place, string Text)>();
+        private readonly MapLabels _names = new MapLabels();
+        private readonly List<(VisualElement Symbol, int Name)> _named = new List<(VisualElement, int)>();
         private float _cx, _cz, _mpp;
         private bool _dragging, _pressed;
         private int _button;
@@ -203,11 +205,12 @@ namespace Afterfall.Presentation.UI
             _symbols.Clear();
             MapSymbols.Collect(_gc, _gc.Maps.RevealAll, _found);
             bool labels = _mpp < 2.5f;
-            _taken.Clear();
+            _names.Clear();
+            _named.Clear();
             // No name under the arrow of the survivor.
             Vector3 me = _gc.Player.transform.position.ToWorld();
             view.WorldToScreen(me.x, me.z, out float mx, out float my);
-            _taken.Add((new Rect(mx - 13f, my - 13f, 26f, 26f), ""));
+            _names.KeepFree(mx - 13f, my - 13f, 26f, 26f);
             foreach (MapSymbol s in _found)
             {
                 view.WorldToScreen(s.X, s.Z, out float px, out float py);
@@ -215,11 +218,17 @@ namespace Afterfall.Presentation.UI
                 float iconSize = s.Kind == MapSymbolKind.Player ? 30f : s.Kind == MapSymbolKind.Poi ? 18f : s.Kind == MapSymbolKind.Survivor ? 12f : 24f;
                 bool showLabel = s.Kind != MapSymbolKind.Player && (labels || s.Kind == MapSymbolKind.Poi || s.Kind == MapSymbolKind.Waypoint || s.Kind == MapSymbolKind.Home);
                 VisualElement e = MapSymbols.Make(s, iconSize, showLabel);
-                if (showLabel && e.childCount > 1) MapSymbols.PlaceLabel((Label)e[1], px, py, iconSize, _taken);
+                if (showLabel && e.childCount > 1) _named.Add((e, _names.Add(s.Label, px, py, iconSize, MapSymbols.IsTown(s), MapSymbols.RankOf(s.Kind))));
                 e.style.left = px;
                 e.style.top = py;
                 if (s.Kind == MapSymbolKind.Player) e[0].style.rotate = new Rotate(new Angle(s.Heading, AngleUnit.Degree));
                 _symbols.Add(e);
+            }
+            _names.Place();
+            foreach ((VisualElement symbol, int name) in _named)
+            {
+                if (_names.Find(name, out float below)) symbol[1].style.top = below;
+                else symbol[1].style.display = DisplayStyle.None;
             }
         }
 
@@ -228,8 +237,10 @@ namespace Afterfall.Presentation.UI
             float size = _gc.Session.World.Layout.Size;
             float fit = size / Mathf.Max(64f, Mathf.Min(vw, vh)) * 1.05f;
             _mpp = Mathf.Clamp(_mpp, 0.12f, Mathf.Max(0.2f, fit));
-            _cx = Mathf.Clamp(_cx, 0f, size);
-            _cz = Mathf.Clamp(_cz, 0f, size);
+            // Nothing beyond the edge of the land, unless all of it is in sight; the cross of the gamepad stands in the middle and has to come to the edge itself.
+            float halfW = _gc.Input.UsingPad ? 0f : Mathf.Min(size * 0.5f, vw * _mpp * 0.5f), halfH = _gc.Input.UsingPad ? 0f : Mathf.Min(size * 0.5f, vh * _mpp * 0.5f);
+            _cx = Mathf.Clamp(_cx, halfW, size - halfW);
+            _cz = Mathf.Clamp(_cz, halfH, size - halfH);
         }
 
         private void CenterOnPlayer()
