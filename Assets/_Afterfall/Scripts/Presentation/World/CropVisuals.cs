@@ -104,12 +104,14 @@ namespace Afterfall.Presentation
         /// <summary>
         /// The colour of the bed they stand in, seen from <paramref name="away"/> metres. Near by it is the earth; from across
         /// the farm and from the strategic view the first leaves are smaller than a pixel, and it takes on their green, so that
-        /// a sown plot can be told from bare earth. Once the crop covers the bed its own leaves do that.
+        /// a sown plot can be told from bare earth: a trace of it when they are just up, more as they spread. Once the crop
+        /// covers the bed its own leaves do that.
         /// </summary>
         public Color Bed(Color earth, float growth, float away)
         {
             if (Stage == null) return earth;
-            return Color.Lerp(earth, FirstLeaves[_form], 0.55f * Mathf.InverseLerp(10f, 26f, away) * (1f - Mathf.InverseLerp(0.5f, 0.8f, growth)));
+            float green = Mathf.Lerp(0.08f, 0.55f, Mathf.InverseLerp(0.04f, 0.32f, growth));
+            return Color.Lerp(earth, FirstLeaves[_form], green * Mathf.InverseLerp(10f, 26f, away) * (1f - Mathf.InverseLerp(0.5f, 0.8f, growth)));
         }
 
         /// <summary>Shows a crop of a form at its growth (0 to 1); without a name the form stays the one shown.</summary>
