@@ -52,6 +52,13 @@ namespace Afterfall.Presentation.UI
             Feed.Post(message, severity, Time.unscaledTime, when, wound);
         }
 
+        /// <summary>What the game reports: on the screen and in the log, or only in the log when a page of its own says it.</summary>
+        public void Tell(Notification n)
+        {
+            if (n.LogOnly) Feed.Keep(n.Message, n.Severity, Game.Session.World.Clock.Stamp());
+            else Toast(n.Message, n.Severity, n.Wound);
+        }
+
         private void UpdateMessages()
         {
             Arrange();

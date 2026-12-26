@@ -167,10 +167,13 @@ namespace Afterfall.Tests
             Vec3 at = s.Player.Position;
             SurvivorTurned turned = null;
             s.Events.Subscribe<SurvivorTurned>(t => turned = t);
+            bool said = false;
+            s.Events.Subscribe<PlayerDied>(e => said = e.Turned);
             int drops = s.World.Drops.Count;
             s.DamagePlayer(1000f, "a test");
             Assert.IsNotNull(turned);
             Assert.AreEqual(drops, s.World.Drops.Count, "no pile: they carry it");
+            Assert.IsTrue(said, "the page of the death says who has the belongings");
             TurnedSurvivor risen = s.World.Turned.Single();
             Assert.AreEqual(7, risen.Belongings.Count("planks"));
             Assert.AreEqual(3, risen.Belongings.Count("bandage"));

@@ -78,6 +78,9 @@ namespace Afterfall.Presentation
             public string TimeOfDay;
             public bool EndsRun;
 
+            /// <summary>Where the belongings are: with what the survivor became, or in a heap where the body lies (or there were none).</summary>
+            public bool Turned, LeftThings;
+
             /// <summary>The town whose last buses took the survivor out of the region: the run is over, and not by death.</summary>
             public string EvacuatedFrom;
             public Epitaph Epitaph;
@@ -94,7 +97,7 @@ namespace Afterfall.Presentation
         private void OnDied(PlayerDied e)
         {
             WorldState w = Session.World;
-            var death = new Death { Cause = e.Cause, Day = w.Clock.Day, TimeOfDay = w.Clock.FormatTime(), EndsRun = w.Settings.Permadeath };
+            var death = new Death { Cause = e.Cause, Day = w.Clock.Day, TimeOfDay = w.Clock.FormatTime(), EndsRun = w.Settings.Permadeath, Turned = e.Turned, LeftThings = e.BelongingsDropId.IsValid };
             LastDeath = death;
             if (!death.EndsRun) return;
             try

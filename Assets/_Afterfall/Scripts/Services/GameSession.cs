@@ -536,8 +536,8 @@ namespace Afterfall.Services
             if (!turned && stacks.Count > 0) dropId = Construction.CreateDrop(stacks, p.Position, "Your belongings", true).Id;
             p.Deaths++;
             World.Metrics.Deaths++;
-            Events.Publish(new PlayerDied(p.Position, cause, dropId));
-            Events.Publish(new Notification(World.Settings.Permadeath ? "You died. This run is over." : turned ? "You died, and you will not lie still. What you became has your belongings." : "You died. Your belongings remain where you fell.", Severity.Danger));
+            Events.Publish(new PlayerDied(p.Position, cause, dropId, turned));
+            Events.Publish(new Notification(World.Settings.Permadeath ? "You died. This run is over." : turned ? "You died, and you will not lie still. What you became has your belongings." : "You died. Your belongings remain where you fell.", Severity.Danger, logOnly: true));
             if (World.Settings.Permadeath) GameOver = true;
         }
 

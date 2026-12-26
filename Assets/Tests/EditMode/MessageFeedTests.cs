@@ -115,6 +115,16 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void WhatAPageSaysIsOnlyKeptInTheLog()
+        {
+            var f = new MessageFeed();
+            f.Keep("You died.", Severity.Danger, "Day 1, 08:00");
+            Assert.That(f.Tick(1), Is.False);
+            Assert.That(f.Shown, Is.Empty);
+            Assert.That(f.Log[0].Text, Is.EqualTo("You died."));
+        }
+
+        [Test]
         public void ACoveredScreenTakesNothingFromTheTimeToRead()
         {
             var f = new MessageFeed();

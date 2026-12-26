@@ -217,13 +217,15 @@ namespace Afterfall.Presentation.UI
                     return;
                 }
                 heading.text = "YOU DIED";
-                cause.text = $"{SimulationClock.Stamp(death.Day, death.TimeOfDay)}. Cause of death: {death.Cause}.";
+                // The lines of a run that ended begin with the cause.
+                cause.text = SimulationClock.Stamp(death.Day, death.TimeOfDay) + (death.Epitaph != null ? "" : $". Cause of death: {death.Cause}.");
                 if (death.EndsRun)
                 {
                     string lines = death.Epitaph == null ? "" : string.Join("\n", EpitaphLines(death.Epitaph)) + "\n\n";
                     info.text = lines + "This run allowed one life." + (death.Epitaph == null ? "" : " Its saves are gone; it is remembered under Load Game, Past runs.");
                 }
-                else info.text = "Your carried belongings lie where you fell, marked by a blue beacon. You will wake at your bed if you set one, otherwise where you first awoke.";
+                else info.text = (death.Turned ? "You will not lie still: what you became has your belongings. " : death.LeftThings ? "Your carried belongings lie where you fell, marked by a blue beacon. " : "")
+                    + "You will wake at your bed if you set one, otherwise where you first awoke.";
                 UiKit.Show(respawn, !death.EndsRun);
             }).Every(100);
             return root;

@@ -13,11 +13,12 @@ namespace Afterfall.Domain.Events
     /// <summary>Player-facing message (toast). Domain systems use this to explain outcomes.</summary>
     public sealed class Notification : IGameEvent
     {
-        public Notification(string message, Severity severity = Severity.Info, Survival.Wound wound = null)
+        public Notification(string message, Severity severity = Severity.Info, Survival.Wound wound = null, bool logOnly = false)
         {
             Message = message;
             Severity = severity;
             Wound = wound;
+            LogOnly = logOnly;
         }
 
         public string Message { get; }
@@ -25,6 +26,9 @@ namespace Afterfall.Domain.Events
 
         /// <summary>The wound it tells of, or null: the wounds of one fight are told together (<see cref="MessageFeed"/>).</summary>
         public Survival.Wound Wound { get; }
+
+        /// <summary>A page of its own says it on the screen: it is only kept in the log.</summary>
+        public bool LogOnly { get; }
         public override string ToString() => $"Notification[{Severity}] {Message}";
     }
 
@@ -175,16 +179,20 @@ namespace Afterfall.Domain.Events
 
     public sealed class PlayerDied : IGameEvent
     {
-        public PlayerDied(Vec3 position, string cause, EntityId belongingsDropId)
+        public PlayerDied(Vec3 position, string cause, EntityId belongingsDropId, bool turned = false)
         {
             Position = position;
             Cause = cause;
             BelongingsDropId = belongingsDropId;
+            Turned = turned;
         }
 
         public Vec3 Position { get; }
         public string Cause { get; }
         public EntityId BelongingsDropId { get; }
+
+        /// <summary>The dead survivor walks on as one of the infected, with the belongings.</summary>
+        public bool Turned { get; }
         public override string ToString() => $"PlayerDied at {Position} ({Cause})";
     }
 

@@ -243,7 +243,8 @@ namespace Afterfall.Domain.Events
             return string.Join(", ", parts.GetRange(0, parts.Count - 1)) + " and " + parts[parts.Count - 1];
         }
 
-        private void Keep(string text, Severity severity, string when)
+        /// <summary>Notes a message in the log only.</summary>
+        public void Keep(string text, Severity severity, string when)
         {
             LoggedMessage last = _log.Count > 0 ? _log[_log.Count - 1] : null;
             if (last != null && last.Text == text && last.Severity == severity)
