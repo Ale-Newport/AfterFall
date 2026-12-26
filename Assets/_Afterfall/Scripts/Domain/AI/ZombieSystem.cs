@@ -257,15 +257,19 @@ namespace Afterfall.Domain.AI
                 if (z.StallTime < StallSeconds) return false;
                 // Nothing to break here, or no room at it: it looks again after another while.
                 z.StallTime = 0f;
-                Structure blocker = NearestBlocker(z.Position, BreachReach);
+                Structure blocker = NearestBlocker(z.Position, BreachReach) ?? DoorTowards(z.Position, GoalOf(z));
                 if (blocker == null || !JoinBatterers(blocker.Id)) return false;
                 z.BreachTarget = blocker.Id;
+                z.LastKnownTarget = GoalOf(z);
+                z.LastGoalDistance = -1f;
             }
-            if (!_world.Structures.TryGetValue(z.BreachTarget, out Structure target) || Vec3.DistanceXZ(target.Position, z.Position) > BreachReach + FootprintRadius(target))
+            if (!_world.Structures.TryGetValue(z.BreachTarget, out Structure target) || !StillInTheWay(target) || PreyIsOut(z, p, target))
             {
                 z.BreachTarget = EntityId.None;
                 return false;
             }
+            if (GoesUpTo(target, z, a, dt)) return true;
+            if (!z.BreachTarget.IsValid) return false;
 
             z.AttackCooldown = Math.Max(0f, z.AttackCooldown - dt);
             var d = new ZombieDecision { FaceTarget = true, FacePosition = target.Position };
