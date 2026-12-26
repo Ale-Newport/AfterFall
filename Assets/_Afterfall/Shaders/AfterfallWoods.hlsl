@@ -9,7 +9,7 @@
 float _AfterfallGust;       // wind: about 0.3 on a calm day, 2 in a storm
 float4 _AfterfallWoodsEye;  // where the levels are measured from, w: how much a long lens brings closer (0: one level is all there is)
 float4 _WoodFade;           // w below zero: x of it has come and y of it has gone, for a tree on its way from one level into another
-float4 _AfterfallWoodsFar;  // the stand-ins far away, in metres from the eye: they come in from x to y and go from z to w
+float4 _AfterfallWoodsFar;  // the stand-ins far away, in metres from the eye: they come in from x to y and go one by one from z to w
 
 // All corners of what is not drawn meet in one point outside the picture.
 #define WOODS_NOWHERE float4(2.0, 2.0, 2.0, 1.0)
