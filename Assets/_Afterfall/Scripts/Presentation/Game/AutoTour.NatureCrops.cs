@@ -21,8 +21,11 @@ namespace Afterfall.Presentation
             gc.Player.Rig.SetVisible(false);
             Vec3 farm = layout.Chunks is BasinWorld basin && basin.IsCoast ? new Vec3(5400f, 0f, 4350f) : s.Player.Position;
             yield return Visit(gc, layout.Ground(farm.X, farm.Z).ToUnity(), "the farmland");
-            yield return Until(() => gc.Woods.Settled, 30f);
             Vector3 middle = Ground(gc, gc.Player.transform.position);
+            // The woods grow round the camera.
+            Aim(gc, middle + new Vector3(0f, 1.9f, -6.2f), middle, 52f);
+            yield return Seconds(1f);
+            yield return Until(() => gc.Woods.Settled, 30f);
             // Seed potatoes teach farming, and a hoe breaks the ground.
             Grant(s.Player.Inventory, "seed_potato", 1);
             Grant(s.Player.Inventory, "garden_hoe", 2);
