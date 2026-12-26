@@ -84,7 +84,7 @@ namespace Afterfall.Presentation.UI
             _effects = right.Put(UiKit.Div("col"));
 
             var actions = Root.Put(UiKit.Div("row"));
-            actions.Add(UiKit.Btn($"Inventory ({gc.Input.Name(gc.Input.Inventory)})", () => Ui.OpenInventory(false)));
+            actions.Add(UiKit.Btn("", () => Ui.OpenInventory(false)).Keyed(() => $"Inventory ({gc.Input.Name(gc.Input.Inventory)})"));
         }
 
         private static ScrollView Column(VisualElement body, string cls)

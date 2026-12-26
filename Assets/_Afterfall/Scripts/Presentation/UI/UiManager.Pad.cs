@@ -338,6 +338,7 @@ namespace Afterfall.Presentation.UI
             {
                 _padBefore = pad;
                 if (pad) HideTooltip();
+                UiKit.WriteKeys(_root);
             }
             if (scope != _scope)
             {

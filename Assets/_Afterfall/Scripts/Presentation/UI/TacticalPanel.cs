@@ -64,7 +64,7 @@ namespace Afterfall.Presentation.UI
             _right = Root.Put(UiKit.Div("panel", "tactical-right"));
             _selection = _right;
             _selTitle = _right.Put(UiKit.Text("Nothing selected", "title"));
-            _selStatus = _right.Put(UiKit.Text("Click one of your structures to inspect it and give orders.", "wrap"));
+            _selStatus = _right.Put(UiKit.Text("Choose one of your structures to inspect it and give orders.", "wrap"));
             _orders = _right;
             _right = _right.Put(Rest());
             _selDetail = _right.Put(UiKit.Text("", "muted"));
@@ -175,7 +175,7 @@ namespace Afterfall.Presentation.UI
             if (!id.IsValid || !_gc.Session.World.Structures.TryGetValue(id, out Structure s))
             {
                 _selTitle.text = _gc.Tactical.LinkSource.IsValid ? "Running a cable…" : "Nothing selected";
-                _selStatus.text = _gc.Tactical.LinkSource.IsValid ? _gc.Input.Hint("Click the structure to connect to (RMB cancels).") : "Click one of your structures to inspect it and give orders. Unexplored areas stay hidden.";
+                _selStatus.text = _gc.Tactical.LinkSource.IsValid ? _gc.Input.Hint("Choose the structure to connect to (RMB cancels).") : "Choose one of your structures to inspect it and give orders. Unexplored areas stay hidden.";
                 _selDetail.text = "";
                 if (_builtFor.IsValid)
                 {
@@ -225,7 +225,9 @@ namespace Afterfall.Presentation.UI
             if (s.PlayerBuilt && s.IsComplete && s.Storage != null && s.Machine == null)
             {
                 // Storage designation: which kinds of item colonists put here (designated crates fill first).
-                _recipeList.Add(UiKit.Text(s.StorageFilter == 0 ? "Stores: everything (click to designate)" : "Stores (designated)", "subtitle"));
+                bool all = s.StorageFilter == 0;
+                _recipeList.Add(UiKit.Text(all ? "Stores everything" : "Stores only", "subtitle"));
+                _recipeList.Add(UiKit.Text(all ? "Choose a kind to keep only that here." : "Choose a kind to add it, or to leave it out. Colonists fill this one first.", "muted", "wrap"));
                 foreach (Afterfall.Domain.Items.ItemCategory cat in (Afterfall.Domain.Items.ItemCategory[])System.Enum.GetValues(typeof(Afterfall.Domain.Items.ItemCategory)))
                 {
                     Afterfall.Domain.Items.ItemCategory c = cat;

@@ -21,6 +21,7 @@ namespace Afterfall.Presentation.UI
         private ItemSlot[] _wornSlots;
         private readonly int[] _wornAt = new int[PlayerState.WornSlots];
         private int _wornShown = -1, _wornRows = -1, _wornVersion = -1;
+        private bool _wornPad;
 
         private void BuildWorn(VisualElement column)
         {
@@ -48,8 +49,9 @@ namespace Afterfall.Presentation.UI
         private void RefreshWornSlots(ItemCatalog items)
         {
             Inventory worn = Gc.Session.Player.Worn;
-            if (worn == null || worn.Version == _wornVersion) return;
+            if (worn == null || (worn.Version == _wornVersion && Gc.Input.UsingPad == _wornPad)) return;
             _wornVersion = worn.Version;
+            _wornPad = Gc.Input.UsingPad;
             _wornShown = 0;
             for (int i = 0; i < worn.SlotCount && _wornShown < _wornAt.Length; i++)
                 if (!worn.GetSlot(i).IsEmpty) _wornAt[_wornShown++] = i;
@@ -61,7 +63,7 @@ namespace Afterfall.Presentation.UI
                 _wornSlots[i].Set(i < _wornShown ? worn.GetSlot(_wornAt[i]) : ItemStack.Empty, items);
             }
             _wornRows = rows;
-            _wornInfo.text = _wornShown == 0 ? Gc.Input.UsingPad ? "Nothing extra. Use clothing to put it on." : "Nothing extra. Right-click clothing to put it on."
+            _wornInfo.text = _wornShown == 0 ? _wornPad ? "Nothing extra. Use clothing to put it on." : "Nothing extra. Right-click clothing to put it on."
                 : $"Warmth +{WearRules.Insulation(worn, items):0.#} °C · protection {WearRules.Protection(worn, items) * 100f:0} % · choose one to take off";
         }
 
@@ -107,7 +109,7 @@ namespace Afterfall.Presentation.UI
             if (d == null) return;
             for (int i = 0; i < show; i++) _bagSlots[i].Set(i < inside.Count ? inside[i] : ItemStack.Empty, items);
             _bagInfo.text = $"{d.Name} on your back: {inside.Count}/{d.Container.Slots} stacks, {BagRules.ContentsWeight(items, bag):0.#}/{d.Container.MaxWeight:0.#} kg. "
-                + (_selected >= 0 ? "Click here to put the chosen stack in." : inside.Count > 0 ? "Click a stack to take it out." : "Choose something above, then click here to put it in.");
+                + (_selected >= 0 ? "Choose a place here to put the chosen stack in." : inside.Count > 0 ? "Choose a stack to take it out." : "Choose something above, then a place here to put it in.");
         }
     }
 }

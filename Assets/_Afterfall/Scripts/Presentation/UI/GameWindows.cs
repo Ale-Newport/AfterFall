@@ -36,7 +36,7 @@ namespace Afterfall.Presentation.UI
             _head = Root.Put(UiKit.Div("row", "window-head"));
             _head.Add(UiKit.Text(title, "title"));
             HeadRoom = _head.Put(UiKit.Div("spacer", "window-head-room"));
-            _head.Add(UiKit.Btn(ui.App.Input.Hint("Close (Esc)"), () => Ui.CloseWindow(), "btn--small", "window-close"));
+            _head.Add(UiKit.Btn("", () => Ui.CloseWindow(), "btn--small", "window-close").Keyed(() => ui.App.Input.Hint("Close (Esc)")));
         }
 
         private readonly VisualElement _head;
@@ -140,7 +140,7 @@ namespace Afterfall.Presentation.UI
             ItemCatalog items = gc.Session.Content.Items;
             var body = Root.Put(UiKit.Div("window-body", "grow"));
             VisualElement left = body.Put(UiKit.Div("col", "inventory-side"));
-            HeadTool($"Character ({gc.Input.Name(gc.Input.Character)})", () => Ui.ToggleCharacter());
+            HeadTool("", () => Ui.ToggleCharacter()).Keyed(() => $"Character ({gc.Input.Name(gc.Input.Character)})");
             var bagHead = left.Put(UiKit.Div("row", "pane-head"));
             bagHead.Add(UiKit.Text("Your backpack", "subtitle"));
             _weight = bagHead.Put(UiKit.Text("", "muted", "pane-facts"));
@@ -752,7 +752,7 @@ namespace Afterfall.Presentation.UI
 
         public BuildMenuWindow(UiManager ui, GameController gc) : base(ui, gc, "Construction")
         {
-            Root.Add(UiKit.Text(gc.Input.Hint("Pick a blueprint. Blueprints can be placed without materials; deliver materials and hold E to build. Unlock more by discovering knowledge and building infrastructure."), "muted"));
+            Root.Add(UiKit.Text("", "muted").Keyed(() => gc.Input.Hint("Pick a blueprint. Blueprints can be placed without materials; deliver materials and hold E to build. Unlock more by discovering knowledge and building infrastructure.")));
             var tabs = Root.Put(UiKit.Div("row", "wrap-row"));
             tabs.Add(UiKit.Btn("All", () => { _filter = null; Rebuild(); }, "btn--small"));
             foreach (BuildingCategory c in new[] { BuildingCategory.Structure, BuildingCategory.Storage, BuildingCategory.Crafting, BuildingCategory.Industry, BuildingCategory.Power, BuildingCategory.Lighting, BuildingCategory.Defense, BuildingCategory.Furniture, BuildingCategory.Farming })

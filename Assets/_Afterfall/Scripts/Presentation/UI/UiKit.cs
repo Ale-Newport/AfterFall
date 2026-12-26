@@ -30,6 +30,26 @@ namespace Afterfall.Presentation.UI
             return b;
         }
 
+        private const string KeyedClass = "keyed";
+
+        /// <summary>
+        /// A text that names keys or buttons and is not written again by itself. <paramref name="text"/> is asked anew whenever the
+        /// player takes up the gamepad or puts it down (<see cref="WriteKeys"/>).
+        /// </summary>
+        public static T Keyed<T>(this T e, Func<string> text) where T : TextElement
+        {
+            e.AddToClassList(KeyedClass);
+            e.userData = text;
+            e.text = text();
+            return e;
+        }
+
+        /// <summary>Names the keys, or the buttons, of the device in use in every keyed text under <paramref name="root"/>.</summary>
+        public static void WriteKeys(VisualElement root) => root.Query<TextElement>(null, KeyedClass).ForEach(e =>
+        {
+            if (e.userData is Func<string> text) e.text = text();
+        });
+
         public static void Show(VisualElement e, bool visible) => e.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
 
         public static T Put<T>(this VisualElement parent, T child) where T : VisualElement

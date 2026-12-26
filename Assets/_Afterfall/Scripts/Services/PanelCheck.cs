@@ -164,6 +164,10 @@ namespace Afterfall.Services
             return wrong;
         }
 
+        /// <summary>Whether a text speaks to somebody with a mouse and a keyboard: it asks for a click, or names what only they press.</summary>
+        public static bool ForTheMouse(string text) =>
+            text.IndexOf("click", StringComparison.OrdinalIgnoreCase) >= 0 || text.Contains("(Esc)") || text.Contains("LMB") || text.Contains("RMB");
+
         /// <summary>
         /// The share of a window's height that its largest empty band takes: from edge to edge no text, control or slot. Over a
         /// quarter at the ordinary size looks as if something had failed to load.

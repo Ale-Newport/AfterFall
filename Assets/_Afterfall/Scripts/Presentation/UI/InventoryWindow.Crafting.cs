@@ -228,7 +228,7 @@ namespace Afterfall.Presentation.UI
                 if (_recipe == null && _order.Shown.Count > 0) _order.Standing = _order.Shown[0].Recipe.Id;
                 SelectPicked();
                 UiKit.Show(_emptyLabel, _order.Shown.Count == 0);
-                _emptyLabel.text = _group == Favourites && _words == null ? "No favourites yet. Right-click a recipe, or use the button below, to keep it at the top."
+                _emptyLabel.text = _group == Favourites && _words == null ? "No favourites yet. The button below keeps a recipe at the top."
                     : _onlyCraftable.value ? "Nothing here can be made with what you carry." : "No recipe matches.";
             }
             if (change != RowChange.None) _recipeList.RefreshItems();

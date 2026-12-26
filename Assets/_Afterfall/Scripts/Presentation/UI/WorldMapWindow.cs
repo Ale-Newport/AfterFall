@@ -64,7 +64,7 @@ namespace Afterfall.Presentation.UI
 
             var head = side.Put(UiKit.Div("row"));
             head.Add(UiKit.Text("Map", "title", "grow"));
-            head.Add(UiKit.Btn(gc.Input.Hint("Close [M]"), () => _ui.CloseWindow(), "btn--small", "window-close"));
+            head.Add(UiKit.Btn("", () => _ui.CloseWindow(), "btn--small", "window-close").Keyed(() => $"Close ({gc.Input.Name(gc.Input.UsingPad ? gc.Input.Back : gc.Input.WorldMap)})"));
             var zoomRow = side.Put(UiKit.Div("row"));
             zoomRow.Add(UiKit.Btn("+", () => ZoomAround(0.66f, null), "btn--small"));
             zoomRow.Add(UiKit.Btn("−", () => ZoomAround(1.5f, null), "btn--small"));
@@ -91,8 +91,9 @@ namespace Afterfall.Presentation.UI
             _waypointInfo = side.Put(UiKit.Text("", "wrap"));
             var wpRow = side.Put(UiKit.Div("row"));
             wpRow.Add(UiKit.Btn("Clear waypoint", () => Report(_gc.Session.ClearWaypoint()), "btn--small"));
-            side.Add(UiKit.Text(gc.Input.UsingPad ? $"{gc.Input.Name(gc.Input.WindowPick)} sets the waypoint at the cross. {gc.Input.Name(gc.Input.WindowUse)} places a marker with the name below."
-                : "Left-click the map to set the waypoint. Right-click to place a marker with the name below.", "muted"));
+            side.Add(UiKit.Text("", "muted").Keyed(() => gc.Input.UsingPad
+                ? $"{gc.Input.Name(gc.Input.WindowPick)} sets the waypoint at the cross. {gc.Input.Name(gc.Input.WindowUse)} places a marker with the name below."
+                : "Left-click the map to set the waypoint. Right-click to place a marker with the name below."));
             _markerName = side.Put(new TextField { value = "" });
 
             _home = side.Put(new HomeNote(gc, true));

@@ -188,6 +188,12 @@ namespace Afterfall.Tests
             Assert.AreEqual(0, PanelCheck.Under(window, new[] { Box("Game saved.", PanelKind.Text, -1, 300, 505, 200, 24) }).Count);
         }
 
+        [TestCase("Right-click clothing to put it on.", true)]
+        [TestCase("Close (Esc)", true)]
+        [TestCase("Close (B)", false)]
+        [TestCase("Choose a stack to take it out.", false)]
+        public void ATextForTheMouse_IsFound(string text, bool found) => Assert.AreEqual(found, PanelCheck.ForTheMouse(text));
+
         [Test]
         public void Message_OverTheHotbar_IsFound()
         {

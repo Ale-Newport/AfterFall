@@ -154,6 +154,7 @@ namespace Afterfall.Presentation
                 wrong.AddRange(PanelProbe.Check(part));
                 wrong.AddRange(PanelProbe.Under(part, ui.Toasts));
                 wrong.AddRange(PanelProbe.Under(part, ui.PadLine));
+                if (_boot.Input.UsingPad) wrong.AddRange(PanelProbe.ForTheMouse(part));
                 if (part != ui.CurrentWindow?.Root && !part.ClassListContains("panel")) continue;
                 wrong.AddRange(PanelProbe.Beside(ui.HudLayer, part));
                 wrong.AddRange(PanelProbe.Beside(ui.Toasts, part));
