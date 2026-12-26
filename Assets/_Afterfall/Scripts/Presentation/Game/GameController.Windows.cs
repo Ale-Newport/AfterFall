@@ -49,7 +49,7 @@ namespace Afterfall.Presentation
                 if (!Session.Windows.TryFind(e.Window, out WindowSite site)) return;
                 Vector3 at = site.Middle.ToUnity();
                 Audio.PlayAt("impact_soft", at, 0.8f);
-                if (Player != null && Vector3.Distance(at, Player.transform.position) < 18f) Audio.SetCaption("[Something climbs through a window]");
+                if (Player != null && Vector3.Distance(at, Player.transform.position) < 18f) Audio.SetCaption($"[Something climbs through a window {Audio.Direction(at)}]", Domain.Audio.CaptionRank.Danger);
             }));
         }
 
@@ -96,7 +96,7 @@ namespace Afterfall.Presentation
                 case WindowChange.Closed: Audio.PlayAt("window", at, 0.6f); break;
                 case WindowChange.Broken:
                     Audio.PlayAt("glass_break", at, 1f, 0.12f);
-                    Audio.SetCaption("[Glass breaks]");
+                    Audio.SetCaption($"[Glass breaks {Audio.Direction(at)}]", Audio.RankAt(at));
                     WorldEffects.Impact(at, eye, 0.5f);
                     break;
                 case WindowChange.Cleared: Audio.PlayAt("glass_clear", at, 0.7f, 0.12f); break;

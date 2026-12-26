@@ -18,7 +18,7 @@ namespace Afterfall.Presentation
             public ZombieView View;
             public ZombieState State;
             public InfectedMood Mood;
-            public bool Runner, Left;
+            public bool Runner, Left, Another;
             public int Own;
             public float NextAt, Metres, Walked;
             public Vector3 At;
@@ -96,7 +96,7 @@ namespace Afterfall.Presentation
         private void Call(Slot s, float now)
         {
             string clip = InfectedVoiceRules.Clip(s.Mood, s.Runner, s.Own, Random.value);
-            Vector3 from = s.At + Vector3.up * (s.State.IsDown ? 0.4f : 1.6f);
+            Vector3 from = s.At + Vector3.up * InfectedVoiceRules.MouthHeight(LiesLow(s));
             SoundVoice v = _audio.Begin(clip, from, InfectedVoiceRules.Volume(s.Mood), InfectedVoiceRules.Pitch(s.Own) * Random.Range(0.97f, 1.03f));
             (float min, float max) = InfectedVoiceRules.Pause(s.Mood);
             s.NextAt = now + Random.Range(min, max);
@@ -104,11 +104,19 @@ namespace Afterfall.Presentation
             _started++;
             Calls++;
             if (v.Near < 0.05f) return;
-            int kind = (int)s.Mood;
+            int kind = s.Another ? 0 : (int)s.Mood;
             if (now < _captionAt[kind]) return;
-            _captionAt[kind] = now + (s.Mood == InfectedMood.Idle ? 6f : 2.5f);
-            _audio.SetCaption($"[{Capital(InfectedVoiceRules.Caption(s.Mood, s.Runner))} — {_audio.Direction(from)}, {InfectedVoiceRules.Distance(s.Metres)}]", s.Mood == InfectedMood.Idle ? 0.5f : s.Mood == InfectedMood.Searching ? 1f : 2f);
+            // One that found no room on the line is told with the next call.
+            if (_audio.SetCaption($"[{Capital(InfectedVoiceRules.Caption(s.Mood, s.Runner, s.Another))} — {_audio.Direction(from)}, {InfectedVoiceRules.Distance(s.Metres)}]",
+                InfectedVoiceRules.Rank(s.Mood, s.Another), Subjects[kind])) _captionAt[kind] = now + (s.Mood == InfectedMood.Idle ? 6f : 2.5f);
         }
+
+        // What goes on, by mood, with those after somebody else in the place of the silent. The blows at a door and the voices of
+        // those who strike them are one thing (AudioDirector.InfectedStrikes).
+        private static readonly string[] Subjects = { "others", "idle", "search", "chase", "breach" };
+
+        /// <summary>On the ground, or one that crawls: it is heard from down there.</summary>
+        private bool LiesLow(Slot s) => _gc.Session.Zombies.LiesLow(s.State);
 
         private static string Capital(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
 
@@ -124,11 +132,12 @@ namespace Afterfall.Presentation
             float d = new Vector2(at.x - s.At.x, at.z - s.At.z).magnitude;
             if (d > 1.5f || s.State.IsDown) return;
             s.Walked += d;
-            if (s.Walked < (s.Runner && s.Mood == InfectedMood.Chasing ? 1.15f : 0.68f)) return;
+            bool sprints = s.Runner && s.Mood == InfectedMood.Chasing;
+            if (s.Walked < (sprints ? 1.15f : 0.68f)) return;
             s.Walked = 0f;
             s.Left = !s.Left;
-            // One foot steps, the other is dragged after it.
-            if (s.Left && !(s.Runner && s.Mood == InfectedMood.Chasing)) _audio.PlayAt("drag", at, 0.5f, 0.1f);
+            // One foot steps, the other is dragged after it; one that crawls has nothing to step with.
+            if (InfectedVoiceRules.Drags(LiesLow(s), s.Left, sprints)) _audio.PlayAt("drag", at, 0.5f, 0.1f);
             else _audio.PlayAt(FootstepRules.Clip(_place.GroundOf(at, null), Random.Range(0, FootstepRules.Takes)), at, 0.5f, 0.08f);
         }
 
@@ -175,7 +184,8 @@ namespace Afterfall.Presentation
         // Only what has noticed the survivor counts: the music must not tell of one that stands behind a door.
         private static void Weigh(ZombieState z, float d, ref Danger danger)
         {
-            if (z.BreachTarget.IsValid && d < 25f) danger.Breach = true;
+            if (InfectedVoiceRules.BreaksIn(z) && d < 25f) danger.Breach = true;
+            if (StealthRules.HuntsAnother(z)) return;
             if ((z.Mode == ZombieMode.Chase || z.Mode == ZombieMode.Attack) && d < 45f)
             {
                 danger.Chasing++;
@@ -218,24 +228,10 @@ namespace Afterfall.Presentation
                 s.View = _bodies[_ids[k]];
                 s.State = z;
                 s.Metres = _distances[k];
-                InfectedMood mood = MoodOf(z);
+                InfectedMood mood = InfectedVoiceRules.Mood(z);
+                s.Another = mood == InfectedMood.Chasing && StealthRules.HuntsAnother(z);
                 if (mood > s.Mood && mood >= InfectedMood.Searching && s.Mood != InfectedMood.Silent) s.NextAt = Mathf.Min(s.NextAt, Time.time + Random.Range(0.05f, 0.35f));
                 s.Mood = mood;
-            }
-        }
-
-        private static InfectedMood MoodOf(ZombieState z)
-        {
-            if (z.IsDead || z.Stagger > 0f) return InfectedMood.Silent;
-            if (z.IsDown) return InfectedMood.Idle;
-            if (z.BreachTarget.IsValid) return InfectedMood.Breaching;
-            switch (z.Mode)
-            {
-                case ZombieMode.Attack:
-                case ZombieMode.Chase: return InfectedMood.Chasing;
-                case ZombieMode.Investigate:
-                case ZombieMode.Search: return InfectedMood.Searching;
-                default: return InfectedMood.Idle;
             }
         }
 

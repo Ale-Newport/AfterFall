@@ -103,6 +103,9 @@ namespace Afterfall.Tests
             private readonly PlacedPlan _house;
             private readonly DirectZombieAdapter _direct = new DirectZombieAdapter();
 
+            /// <summary>Every blow that was begun, and what it was meant for.</summary>
+            public readonly List<ZombieDecision> Blows = new List<ZombieDecision>();
+
             public HouseAdapter(GameSession g, PlacedPlan house)
             {
                 _g = g;
@@ -115,6 +118,7 @@ namespace Afterfall.Tests
 
             public void Apply(ZombieState z, ZombieArchetype a, ZombieDecision d, float dt)
             {
+                if (d.Attack) Blows.Add(d);
                 Vec3 before = z.Position;
                 _direct.Apply(z, a, d, dt);
                 if (Clear(before, z.Position, 0.5f, 0.5f, w => false)) return;
@@ -612,13 +616,18 @@ namespace Afterfall.Tests
             Stand(g, site, true, 0.3f);
             float health = g.Player.Vitals.Health;
             ZombieState z = Hunter(g, house, site, 0.5f);
+            List<ZombieDecision> blows = ((HouseAdapter)g.Zombies.Adapter).Blows;
             Assert.Less(Vec3.Distance(z.Position, g.Player.Position), 1.7f);
             Think(g, 3);
             Assert.AreEqual(health, g.Player.Vitals.Health, "Its arms do not go through glass.");
             Assert.AreEqual(site.Key, z.AtWindow, "It goes for the pane at once.");
             Think(g, 20, () => WindowRules.Broken(g.World.WindowAt(site.Key)));
             Assert.IsTrue(WindowRules.Broken(g.World.WindowAt(site.Key)));
+            Assert.IsNotEmpty(blows);
+            Assert.IsTrue(blows.All(b => b.Breaks && Vec3.Distance(b.FacePosition, site.Middle) < 0.01f), "Every one of them was meant for the window, the last one as well.");
+            blows.Clear();
             Think(g, 6, () => g.Player.Vitals.Health < health);
+            Assert.IsTrue(blows.Count > 0 && blows.All(b => !b.Breaks), "and this one for the survivor.");
             Assert.Less(g.Player.Vitals.Health, health, "Through the hole it reaches them.");
         }
 

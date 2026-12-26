@@ -212,8 +212,9 @@ namespace Afterfall.Domain.AI
                 p.NoRoom = atSurvivor && !turn && _room <= 0;
                 bool hunted = Hunts(z);
                 ZombieDecision d = ZombieBrain.Think(z, a, p, _rng, fdt);
-                if (!hunted && p.TargetVisible && Hunts(z)) Moan(z, now);
                 KeepOff(z, a, p, atSurvivor, ref d);
+                // One that draws breath to scream does not call as well: the breath is all the warning there is.
+                if (!hunted && p.TargetVisible && Hunts(z) && z.ScreamIn <= 0f) Moan(z, now);
                 CrawlOn(z, a, d, fdt);
                 // The arms go up now; the blow lands when the wind-up runs out (Fighting).
                 if (d.Attack)
@@ -293,7 +294,7 @@ namespace Afterfall.Domain.AI
             var d = new ZombieDecision { FaceTarget = true, FacePosition = target.Position };
             if (z.AttackCooldown <= 0f)
             {
-                d.Attack = true;
+                d.Attack = d.Breaks = true;
                 z.AttackCooldown = a.AttackCooldown;
                 Noise.Emit(target.Position, 14f, now, "breach");
                 BuildingDefinition def = _content.Building(target.DefId);

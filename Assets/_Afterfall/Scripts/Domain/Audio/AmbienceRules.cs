@@ -146,7 +146,7 @@ namespace Afterfall.Domain.Audio
         /// <summary>Infected that search for the survivor (they heard or saw something).</summary>
         public int Searching;
 
-        /// <summary>Somebody beats at a door of the building the survivor is in.</summary>
+        /// <summary>One of them beats at a door or a window near the survivor, or climbs in.</summary>
         public bool Breach;
 
         /// <summary>A group is on its way, and the survivor has been warned of it.</summary>

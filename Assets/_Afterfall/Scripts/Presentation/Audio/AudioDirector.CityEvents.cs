@@ -7,9 +7,10 @@ namespace Afterfall.Presentation
     public sealed partial class AudioDirector
     {
         private SoundVoice _rotorLoop, _sirenLoop, _blazeLoop;
+        private bool _bellTold;
 
-        /// <summary>One stroke, burst or bang of an event at <paramref name="at"/>.</summary>
-        internal void CityEventAt(CityEventKind kind, Vector3 at)
+        /// <summary>One stroke, burst or bang of an event at <paramref name="at"/>; <paramref name="first"/>: the event begins with it.</summary>
+        internal void CityEventAt(CityEventKind kind, Vector3 at, bool first)
         {
             switch (kind)
             {
@@ -20,7 +21,9 @@ namespace Afterfall.Presentation
                 case CityEventKind.Bell:
                     // One bell has one pitch.
                     PlayFar("church_bell", at + Vector3.up * 8f, 0.9f, 0f);
-                    SetCaption($"[A church bell {Direction(at)}]");
+                    // It tolls for a minute and is told once, at the first stroke that finds room on the line.
+                    if (first) _bellTold = false;
+                    if (!_bellTold) _bellTold = SetCaption($"[A church bell {Direction(at)}]");
                     break;
                 case CityEventKind.Transformer:
                     PlayFar("transformer", at + Vector3.up * 6f, 1f);

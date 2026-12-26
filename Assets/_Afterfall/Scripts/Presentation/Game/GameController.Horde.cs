@@ -1,4 +1,5 @@
 using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Threats;
 using UnityEngine;
@@ -26,7 +27,7 @@ namespace Afterfall.Presentation
         partial void InitializeHorde()
         {
             Session.Threats.InView = InPlayersView;
-            _subscriptions.Add(Session.Events.Subscribe<InfectedMoaned>(e => Audio.InfectedCall(e.Position.ToUnity())));
+            _subscriptions.Add(Session.Events.Subscribe<InfectedMoaned>(e => Audio.InfectedCall(Session.World.Zombies.TryGetValue(e.ZombieId, out ZombieState z) ? z : null, e.Position.ToUnity())));
             ApplyHordeQuality();
         }
 
@@ -117,9 +118,7 @@ namespace Afterfall.Presentation
             if (nearest == null) return;
             float near = 1f - best / HordeHeard;
             _hordeCallAt = Time.time + Mathf.Lerp(7f, 2f, near) * Random.Range(0.7f, 1.3f);
-            bool say = Time.time >= _hordeCaptionAt;
-            if (say) _hordeCaptionAt = Time.time + 15f;
-            Audio.DistantHorde(nearest.Position.ToUnity(), 0.6f + 0.4f * near, HordeHeard + 40f, say);
+            if (Audio.DistantHorde(nearest.Position.ToUnity(), 0.6f + 0.4f * near, HordeHeard + 40f, Time.time >= _hordeCaptionAt)) _hordeCaptionAt = Time.time + 15f;
         }
 
         /// <summary>How far a crowd is heard groaning (m).</summary>

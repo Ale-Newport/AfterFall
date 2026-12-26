@@ -193,6 +193,27 @@ namespace Afterfall.Tests
 {
     public class BreachTests
     {
+        /// <summary>Remembers every blow that is begun; everything else is as it was.</summary>
+        private sealed class Blows : IZombieWorldAdapter
+        {
+            private readonly IZombieWorldAdapter _inner;
+            public readonly System.Collections.Generic.List<ZombieDecision> Begun = new System.Collections.Generic.List<ZombieDecision>();
+
+            public Blows(IZombieWorldAdapter inner)
+            {
+                _inner = inner;
+            }
+
+            public bool HasLineOfSight(ZombieState z, Vec3 target) => _inner.HasLineOfSight(z, target);
+            public ZombieNavStatus GetNavStatus(ZombieState z) => _inner.GetNavStatus(z);
+
+            public void Apply(ZombieState z, ZombieArchetype a, ZombieDecision d, float dt)
+            {
+                if (d.Attack) Begun.Add(d);
+                _inner.Apply(z, a, d, dt);
+            }
+        }
+
         [Test]
         public void Zombie_BattersBarricadeInItsPath_ThenReachesPlayer()
         {
@@ -210,6 +231,9 @@ namespace Afterfall.Tests
             int hits = 0;
             s.Events.Subscribe<PlayerDamaged>(e => hits++);
 
+            var blows = new Blows(s.Zombies.Adapter);
+            s.Zombies.Adapter = blows;
+
             TestSupport.Run(s, 6, 0.1);
             Assert.Greater(z.Position.X, p.X + 4.3f, "the barricade stops the zombie");
             Assert.AreEqual(0, hits);
@@ -217,7 +241,12 @@ namespace Afterfall.Tests
             Assert.Less(barricade.Health, 500f);
             Assert.IsTrue(warnings.Any(w => w.Contains("breaking through")), "the player is warned");
 
-            TestSupport.Run(s, 60, 0.1);
+            for (int i = 0; i < 600 && s.World.Structures.ContainsKey(barricade.Id); i++) TestSupport.Run(s, 0.1, 0.1);
+            Assert.IsNotEmpty(blows.Begun);
+            Assert.IsTrue(blows.Begun.All(d => d.Breaks), "every blow so far was meant for the barricade, also the one that broke it");
+            blows.Begun.Clear();
+            TestSupport.Run(s, 20, 0.1);
+            Assert.IsTrue(blows.Begun.Count > 0 && blows.Begun.All(d => !d.Breaks), "and from then on for the survivor");
             Assert.IsFalse(s.World.Structures.ContainsKey(barricade.Id), "the barricade eventually breaks");
             Assert.Greater(hits, 0, "then the zombie reaches the player");
         }

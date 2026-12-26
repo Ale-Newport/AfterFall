@@ -135,7 +135,7 @@ namespace Afterfall.Domain.AI
             }
             if (z.AttackCooldown <= 0f)
             {
-                d.Attack = true;
+                d.Attack = d.Breaks = true;
                 z.AttackCooldown = a.AttackCooldown;
                 if (s == null) _world.Windows[site.Key] = s = new WindowState { Drawn = site.Window.DrawnAtFirst };
                 bool planks = s.PlankHealth > 0f;
