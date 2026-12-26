@@ -41,17 +41,40 @@ Sirve cualquier mando, junto con el teclado y el ratón. El juego sigue el últi
 | Tapiar una puerta o una ventana | F (mantener) | Cruceta abajo (mantener) | Ante cualquier puerta cerrada o una ventana que no esté abierta, con un martillo, una tabla y clavos; hasta cuatro tablas | No |
 | Abrir una ventana o pasar por ella | E (mantener para abrir, pulsar para pasar) | X | Abrirla con cuidado lleva un momento y no hace ruido; desde fuera, solo si no tiene echado el pestillo. Por una abierta o rota se pasa en la planta baja; desde más arriba, solo si fuera hay algo donde pisar | No |
 | Romper, limpiar o cerrar una ventana | X (mantener) | LB + B (mantener) | Rompe el cristal (ruidoso, y a manos desnudas te cortas), quita las esquirlas de una rota para que nadie se corte al pasar, cierra una abierta y quita las tablas de una tapiada (palanca o martillo) | No |
-| Correr las cortinas o bajar el estor | R | RB | Ante una ventana que los tenga, desde dentro; los infectados de fuera no ven a través, y la habitación queda más oscura | No |
+| Correr las cortinas o bajar el estor | R | RB | Sin un arma de fuego en la mano, ante una ventana que los tenga, desde dentro; los infectados de fuera no ven a través, y la habitación queda más oscura | No |
 | Silenciar una alarma | E (mantener) | X (mantener) | En su panel, junto a la puerta; sin ruido con un destornillador, con ruido con algo pesado | No |
 | Registrar un cadáver | E (mantener) | X (mantener) | Unos tres segundos; lo que llevaba encima se abre como un contenedor, y con E vuelves a mirar | No |
-| Arrastrar un cadáver | R | RB | Sin un arma de fuego en la mano: lo coges por los tobillos, y otra vez para soltarlo. Andas a la mitad de velocidad y no puedes esprintar; las puertas se siguen abriendo con E; un golpe, un empujón o subir a un vehículo lo suelta | No |
+| Arrastrar un cadáver | R | RB | Sin un arma de fuego en la mano: lo coges por los tobillos, y otra vez para soltarlo. Andas a la mitad de velocidad y no puedes esprintar; las puertas se siguen abriendo con E; un golpe, un empujón, cargar un arma de fuego o subir a un vehículo lo suelta | No |
 | Enterrar un cadáver | X (mantener) | LB + B (mantener) | Con una pala u otra herramienta de cavar, en tierra abierta (no en una calle, una acera ni un suelo); unos 16 segundos. Lo que lleve encima se entierra con él | No |
 | Señalar una tumba | E | X | Una tabla y dos clavos | No |
 | Quemar un cadáver | F (mantener) | Cruceta abajo (mantener) | Al aire libre, con cerillas, un mechero u otra llama y medio litro de gasolina en un bidón, o 4 de madera. El fuego pasa a los cadáveres que lo tocan y quema a quien esté dentro | No |
 | Todo lo que está al alcance | G | LB + X | Una sola ventana con todos los contenedores de alrededor y lo que hay en el suelo; G otra vez la cierra | No |
-| Girar plano / ventana del vehículo / recargar | R | RB | Gira mientras colocas; junto a un vehículo abre su ventana; con un arma de fuego en la mano, recarga (el cargador más lleno o cartuchos sueltos) o desencasquilla | No |
+| Girar plano / ventana del vehículo / recargar | R | RB | Gira mientras colocas; junto a un vehículo abre su ventana; con un arma de fuego en la mano, recarga (el cargador más lleno o cartuchos sueltos) o desencasquilla, estés donde estés (ver más abajo) | No |
 | Luz que llevas | L | Cruceta arriba | Enciende y apaga una linterna, un farol o una vela (primero apaga la que está encendida); una luz de llama se enciende con cerillas o un mechero | No |
 | Segunda acción de una parte del vehículo | F | Cruceta abajo | Cerrar una puerta, subir la compuerta, sacar combustible a un bidón | No |
+
+### Cuando hay varias cosas cerca
+
+Una tecla significa una sola cosa a la vez, y el aviso en pantalla la nombra. Cuenta lo que apunta la mira; si no hay nada, lo más cercano que tengas delante; una ventana, solo cuando no hay otra cosa.
+
+| Ante | E | R | F | X |
+|---|---|---|---|---|
+| **Cualquiera de estas cosas, con un arma de fuego en la mano a la que le quepa algo que lleves, o encasquillada** | lo de abajo | **Recargar o desencasquillar** | lo de abajo | lo de abajo |
+| Combustible pasando | Parar | – | – | – |
+| Un cadáver a rastras | Abrir o cerrar la puerta de delante | Soltarlo | – | – |
+| Ventana | Abrir (mantener), pasar por ella | Cortinas o estor, desde dentro * | Clavar una tabla (mantener) | Romper, limpiar, cerrar, quitar las tablas (mantener) |
+| Cadáver | Registrar (mantener) | Arrastrar * | Quemar (mantener) | Enterrar (mantener) |
+| Puerta | Abrir, cerrar | Echar o quitar la llave, si la tienes | Tapiar (mantener) | Quitar las tablas o forzar una cerradura de la que no tienes llave; la tuya: demoler (mantener) |
+| Vehículo | Usar la parte | Ventana del vehículo | Segunda acción de la parte | Romper una ventanilla, si está cerrado y no tienes la llave (mantener) |
+| Animal | Llevar, soltar | Esquilar | – | Quitarle la pajarita (mantener) |
+| Fregadero con cosas debajo | Registrar | Usar el grifo | – | – |
+| Mueble | Usar, registrar | – | – | Desmontar; el tuyo: recoger o demoler (mantener) |
+| Plano ya colocado | Llevar material, construir (mantener) | – | – | Cancelar (mantener) |
+| Plano que estás colocando | – | Girarlo (también con un arma de fuego en la mano) | – | – |
+
+\* Solo sin un arma de fuego en la mano; con una a la que no le cabe nada, R dice por qué.
+
+Un golpe, un empujón o cargar un arma de fuego suelta antes el cadáver y para el combustible. Cuando X ha terminado su trabajo (o no puede), suelta la tecla: hasta entonces no se toca nada de lo que haya detrás.
 
 ## Vehículos
 
@@ -59,7 +82,7 @@ Sirve cualquier mando, junto con el teclado y el ratón. El juego sigue el últi
 |---|---|---|---|---|
 | Usar la parte que apunta la mira | E | X | Puerta: abrir (con la llave si está cerrada); puerta del conductor abierta o asiento: subir; puerta del acompañante abierta: guantera; maletero, caja o portaequipajes: abrir y mirar dentro; capó: abrir, compartimento del motor; boca de llenado: vaciar un bidón | No |
 | Segunda acción sobre una parte | F | Cruceta abajo | Cerrar puerta o maletero, subir la compuerta, sacar combustible del depósito a un bidón | No |
-| Parar un trasvase de combustible | E | X | Mientras bombeas, viertes o sacas combustible | No |
+| Parar un trasvase de combustible | E | X | Mientras bombeas, viertes o sacas combustible; un golpe, un empujón o cargar un arma de fuego también lo para | No |
 | Ventana del vehículo | R | RB | Estado, llave, cierre, reclamar, guantera (desde el asiento), reparaciones | No |
 | Acelerar / frenar, marcha atrás | W / S | RT / LT | | No |
 | Girar | A / D | Stick izquierdo | | No |

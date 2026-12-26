@@ -92,20 +92,20 @@ namespace Afterfall.Presentation.UI
                 R("Board up a door or window", K(i.Engine) + " (hold)", "At a closed door or a window, with a hammer, planks and nails; a plank at a time, up to four"),
                 R("Open or climb through a window", K(i.Interact), "Hold it to ease a window open, quietly; press it at one that is open or broken to climb through"),
                 R("Break, clear or shut a window", K(i.Deconstruct) + " (hold)", "Breaks the glass (loud; bare hands get cut), picks the splinters out of a broken one, shuts an open one, takes its planks off"),
-                R("Curtains or blind", K(i.Rotate), "At a window, from inside; behind them nobody sees you"),
+                R("Curtains or blind", K(i.Rotate), "With no firearm in hand, at a window from inside; behind them nobody sees you"),
                 R("Search a body", K(i.Interact) + " (hold)", "What somebody had on them; what you find opens as a container"),
-                R("Drag a body", K(i.Rotate), "With no firearm in hand: takes it by the ankles, again to let go; you walk at half pace, and a blow lets go too"),
+                R("Drag a body", K(i.Rotate), "With no firearm in hand: takes it by the ankles, again to let go; you walk at half pace, and a blow or loading a firearm lets go too"),
                 R("Bury a body / mark the grave", K(i.Deconstruct) + " (hold)", $"With a shovel on open ground; {K(i.Interact).Board} at the grave puts up a marker (a plank, 2 nails)"),
                 R("Burn a body", K(i.Engine) + " (hold)", "Outdoors, with a flame and half a litre of petrol in a jerrycan or 4 wood; the fire spreads to bodies touching it and burns whoever stands in it"),
                 R("Everything within reach", K(i.Search), "The containers around you and the ground in one window; again to close"),
-                R("Rotate blueprint / vehicle window / reload", K(i.Rotate), "While placing / at a vehicle / holding a firearm (also clears a jam)"),
+                R("Rotate blueprint / vehicle window / reload", K(i.Rotate), "While placing / at a vehicle / holding a firearm: loading it or clearing a jam comes before anything you stand at"),
                 R("Carried light", K(i.Lights), "Torch, lantern or candle on and off; a flame light takes a match")
             };
             var car = new List<Row>
             {
                 R("Use the part you aim at", K(i.Interact), "Door: open (key if locked); open driver door or seat: get in; passenger door: glovebox; trunk, bed, rack, hood: open and look in; filler: pour a jerrycan"),
                 R("Second action on a part", K(i.Engine), "Close a door or the trunk, raise a tailgate, siphon into a jerrycan"),
-                R("Stop fuel flowing", K(i.Interact), "While pumping, pouring or siphoning"),
+                R("Stop fuel flowing", K(i.Interact), "While pumping, pouring or siphoning; a blow or loading a firearm stops it too"),
                 R("Drive / brake, reverse / steer", new Keys(Composite(i.Move).Board, $"{GameInput.PadName(i.Throttle)} / {GameInput.PadName(i.Brake)} / {GameInput.PadName(i.Move)}"), ""),
                 R("Handbrake", K(i.Jump), ""),
                 R("Engine on / off (hold: hotwire)", K(i.Engine), "Hotwiring needs a screwdriver and copper wire"),
