@@ -18,8 +18,14 @@ namespace Afterfall.Domain.AI
         /// <summary>How far off a closed door may be for one stuck at a wall to go to it, and how much farther than straight on the way through it may be (m).</summary>
         public const float DoorSearch = 8f, DoorDetour = 6f;
 
-        /// <summary>How long it may take without getting nearer to a door on another floor (s).</summary>
-        private const float StairSeconds = 15f;
+        /// <summary>
+        /// To a door on another floor the way leads off to the stairs first: how far it may go without getting nearer (m, and s
+        /// at least), and how much a metre of height counts against a metre on the ground.
+        /// </summary>
+        private const float StairDetour = 21f, StairSeconds = 15f, StairWeight = 10f;
+
+        /// <summary>Metres one may go without getting nearer to a door on its own floor before it takes it for blocked: a corner, or the end of a landing.</summary>
+        private const float DoorCorner = 3.5f;
 
         /// <summary>What the blows at a barrier are on the noise board.</summary>
         private const string BreachSource = "breach";
@@ -61,10 +67,32 @@ namespace Afterfall.Domain.AI
             _barriers.Sort((p, q) => p.Way != q.Way ? p.Way.CompareTo(q.Way) : p.Barrier.Id.CompareTo(q.Barrier.Id));
             int tried = 0;
             foreach ((float _, bool _, Structure s) in _barriers)
-                if (!IsDoor(s) || (tried++ < DoorsTried && WalksUpTo(z, s))) return s;
+            {
+                if (!IsDoor(s)) return FirstBefore(s, from);
+                if (tried++ < DoorsTried && WalksUpTo(z, s)) return s;
+            }
             foreach ((float _, bool within, Structure s) in _barriers)
                 if (within && Adapter.HasLineOfSight(z, s.Position + ToItsSide(s, z.Position) * 0.4f)) return s;
             return null;
+        }
+
+        /// <summary>
+        /// What stands before a wall or barricade, or that itself: an outer row of wire holds them up before the wall behind it does.
+        /// Null when that is taken already by as many as fit.
+        /// </summary>
+        private Structure FirstBefore(Structure chosen, Vec3 from)
+        {
+            Structure first = chosen;
+            float nearest = EdgeDistance(chosen, from);
+            foreach (Structure s in _world.StructuresNear(from, BreachReach + 16f))
+            {
+                if (s == chosen || !s.IsComplete || !HoldsUp(s, from)) continue;
+                float off = EdgeDistance(s, from);
+                if (off >= nearest || !Crosses(s, from, chosen.Position)) continue;
+                first = s;
+                nearest = off;
+            }
+            return Full(first) ? null : first;
         }
 
         /// <summary>
@@ -90,10 +118,32 @@ namespace Afterfall.Domain.AI
 
         private bool IsDoor(Structure s) => _content.Building(s.DefId)?.IsDoor ?? false;
 
+        /// <summary>Searches for a way in one tick: a siege of a house full of closed doors would ask for hundreds a second.</summary>
+        private const int SearchesPerTick = 16;
+
+        private int _searches;
+        private float _longestWait, _nextLongest;
+
+        private void GiveSearches()
+        {
+            _searches = SearchesPerTick;
+            _longestWait = _nextLongest;
+            _nextLongest = 0f;
+        }
+
+        /// <summary>Whether it may look for something to break in this tick. Those who have been held up longest come first.</summary>
+        private bool MaySearch(ZombieState z)
+        {
+            if (!(Adapter is IWayAdapter) || (_searches > 0 && z.StallTime >= _longestWait - 0.05f)) return true;
+            _nextLongest = Math.Max(_nextLongest, z.StallTime);
+            return false;
+        }
+
         /// <summary>Whether it gets to one side of a door on foot: the doors inside a house are of no use to one that stands before it.</summary>
         private bool WalksUpTo(ZombieState z, Structure door)
         {
             if (!(Adapter is IWayAdapter ways)) return true;
+            _searches -= 2;
             Vec3 across = ToItsSide(door, z.Position) * BeforeDoor;
             return ways.WayTo(z, door.Position + across) != WayToGoal.Short || ways.WayTo(z, door.Position - across) != WayToGoal.Short;
         }
@@ -133,23 +183,27 @@ namespace Afterfall.Domain.AI
         /// </summary>
         private bool GoesUpTo(Structure target, ZombieState z, ZombieArchetype a, float dt)
         {
-            bool level = !IsDoor(target) || Math.Abs(target.Position.Y - z.Position.Y) <= StoreyApart;
-            if (level && EdgeDistance(target, z.Position) <= StrikeReach)
+            bool door = IsDoor(target), level = !door || Math.Abs(target.Position.Y - z.Position.Y) <= StoreyApart;
+            // Round a corner a door may be a step away on the map with a wall before it.
+            bool seen = !door || (level && Adapter.HasLineOfSight(z, target.Position + ToItsSide(target, z.Position) * 0.4f));
+            if (level && seen && EdgeDistance(target, z.Position) <= StrikeReach)
             {
                 z.StallTime = 0f;
                 return false;
             }
-            // The stairs lead away from the door above before they lead to it.
-            if (z.StallTime >= (level ? StallSeconds : StairSeconds))
+            float speed = z.Mode == ZombieMode.Chase ? a.ChaseSpeed : a.InvestigateSpeed;
+            float patience = level ? Math.Max(StallSeconds, DoorCorner / Math.Max(speed, 0.1f)) : Math.Max(StairSeconds, StairDetour / Math.Max(speed, 0.1f));
+            if (z.StallTime >= patience)
             {
                 // Others stand in the way: from close by it strikes over them, from farther off it gives up.
                 if (!level || Vec3.DistanceXZ(target.Position, z.Position) > BreachReach + FootprintRadius(target)) GiveUpBarrier(z);
                 return false;
             }
             z.AttackCooldown = Math.Max(0f, z.AttackCooldown - dt);
-            var d = new ZombieDecision { Move = true, Destination = target.Position, Speed = z.Mode == ZombieMode.Chase ? a.ChaseSpeed : a.InvestigateSpeed };
+            var d = new ZombieDecision { Move = true, Destination = target.Position, Speed = speed };
             Adapter.Apply(z, a, d, dt);
-            TrackProgress(z, d, WayToGoal.Unknown, dt);
+            // Every step up the stairs counts, and one that comes to rest right under the door does not stand there for good.
+            TrackProgress(z, d, seen ? WayToGoal.Unknown : WayToGoal.Short, dt, door ? Math.Abs(target.Position.Y - z.Position.Y) * StairWeight : 0f);
             return true;
         }
 
