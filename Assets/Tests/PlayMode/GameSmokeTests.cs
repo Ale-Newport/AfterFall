@@ -312,6 +312,93 @@ namespace Afterfall.Tests.PlayMode
             Assert.AreEqual(1f, budget.Scale, "missing GPU timings must restore full resolution");
         }
 
+        private static CityMesher.Raising Raise(CityMesher.Prepared chunk, Transform parent)
+        {
+            var raising = new CityMesher.Raising(chunk, parent);
+            while (raising.Step()) { }
+            raising.Root.SetActive(true);
+            return raising;
+        }
+
+        private static ChunkContent TwoHouses()
+        {
+            var chunk = new ChunkContent(2, 13);
+            for (int i = 0; i < 2; i++)
+                chunk.Blocks.Add(new PropPlacement { Kind = "city_midrise", Position = new Afterfall.Core.Vec3(chunk.MinX + 40 + i * 30, 0, chunk.MinZ + 60), Size = new Afterfall.Core.Vec3(21.6f, 11.7f, 14.4f), Variant = 245, InteriorRevision = 5 });
+            return chunk;
+        }
+
+        [UnityTest]
+        public IEnumerator AHouseLeavesTheMergedStreetAndComesBackWithTheRestUntouched()
+        {
+            CityMesher.Prepare();
+            var parent = new GameObject("Two houses");
+            try
+            {
+                CityMesher.Raising street = Raise(CityMesher.PrepareDetailed(TwoHouses()), parent.transform);
+                yield return new WaitUntil(() => street.Drawn.Settled);
+                Mesh[] meshes = street.Root.GetComponentsInChildren<MeshFilter>().Select(f => f.sharedMesh).ToArray();
+                int[][] whole = meshes.Select(Indices).ToArray();
+                street.Drawn.Show(0, false);
+                yield return null;
+                int gone = 0, kept = 0;
+                for (int m = 0; m < meshes.Length; m++)
+                {
+                    int[] now = Indices(meshes[m]);
+                    for (int i = 0; i < now.Length; i += 3)
+                    {
+                        if (now[i] == whole[m][i] && now[i + 1] == whole[m][i + 1] && now[i + 2] == whole[m][i + 2]) kept++;
+                        else if (now[i] == 0 && now[i + 1] == 0 && now[i + 2] == 0) gone++;
+                        else Assert.Fail($"{meshes[m].name}: a triangle is neither there nor gone");
+                    }
+                }
+                Assert.Greater(gone, 1000);
+                Assert.Greater(kept, 1000);
+                street.Drawn.Show(1, false);
+                street.Drawn.Show(1, true);
+                street.Drawn.Show(0, true);
+                yield return null;
+                for (int m = 0; m < meshes.Length; m++) CollectionAssert.AreEqual(whole[m], Indices(meshes[m]), meshes[m].name);
+                street.Abandon();
+            }
+            finally { Object.Destroy(parent); }
+        }
+
+        // As the graphics card has them: the mesh is not kept in main memory.
+        private static int[] Indices(Mesh mesh)
+        {
+            using GraphicsBuffer buffer = mesh.GetIndexBuffer();
+            var all = new ushort[buffer.count];
+            buffer.GetData(all);
+            return System.Array.ConvertAll(all, i => (int)i);
+        }
+
+        [UnityTest]
+        public IEnumerator AStreetDrawnAgainMakesNoNewArrays()
+        {
+            CityMesher.Prepare();
+            var parent = new GameObject("A street twice");
+            var kit = new CityMesher.Kit();
+            ChunkContent chunk = TwoHouses();
+            void Draw()
+            {
+                CityMesher.Raising street = Raise(CityMesher.PrepareDetailed(chunk, kit), parent.transform);
+                street.Abandon();
+                kit.Recycle();
+            }
+            try
+            {
+                Draw();
+                int made = MeshBuffers.Made;
+                Draw();
+                Draw();
+                Assert.AreEqual(made, MeshBuffers.Made);
+                Assert.LessOrEqual(MeshBuffers.Held, MeshBuffers.Most);
+            }
+            finally { Object.Destroy(parent); }
+            yield return null;
+        }
+
         [UnityTest]
         public IEnumerator SmallStreetFurnitureStaysInItsOwnCell()
         {
@@ -327,7 +414,7 @@ namespace Afterfall.Tests.PlayMode
             var parent = new GameObject("Local street furniture");
             try
             {
-                var root = CityMesher.Finish(CityMesher.PrepareDetailed(chunk), parent.transform);
+                var root = Raise(CityMesher.PrepareDetailed(chunk), parent.transform).Root;
                 var groups = root.GetComponentsInChildren<LODGroup>().OrderBy(g => g.localReferencePoint.x).ToArray();
                 Assert.AreEqual(2, groups.Length);
                 int count = 0;
@@ -367,7 +454,7 @@ namespace Afterfall.Tests.PlayMode
             var parent = new GameObject("Street test");
             try
             {
-                var cellRoot = CityMesher.Finish(CityMesher.PrepareDetailed(chunk), parent.transform);
+                var cellRoot = Raise(CityMesher.PrepareDetailed(chunk), parent.transform).Root;
                 var groups = cellRoot.GetComponentsInChildren<LODGroup>().OrderBy(g => g.localReferencePoint.x).ToArray();
                 Assert.AreEqual(3, groups.Length);
                 Assert.IsEmpty(cellRoot.GetComponentsInChildren<Collider>());

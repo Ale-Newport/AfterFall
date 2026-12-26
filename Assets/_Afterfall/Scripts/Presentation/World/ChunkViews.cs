@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
     /// buildings with colliders within <see cref="CityDetailRadius"/>; its skyline of boxes out to
     /// <see cref="SkylineRadius"/>; and a coarse far-terrain mesh (12 km, coloured by biome) under the
     /// detailed terrain tiles so the land and the city reach the horizon. Geometry is prepared on worker
-    /// threads; at most one chunk is turned into GameObjects per frame.
+    /// threads and turned into GameObjects a mesh at a time; what it replaces stays until all of it is there.
     /// </summary>
     public sealed class ChunkViews : MonoBehaviour
     {
@@ -27,10 +27,14 @@ namespace Afterfall.Presentation
         {
             public GameObject Props, Detail, Skyline;
             public CityMesher.Obstacles Obstacles;
+            public CityMesher.Drawn Drawn;
             public Task<CityMesher.Prepared> Pending;
             public bool PendingDetail;
 
-            /// <summary>The detailed mesh must be made again (a building in it now stands for real, or no longer does).</summary>
+            /// <summary>What was known of its windows when the detailed mesh was made, and for the one being made.</summary>
+            public StreetWindows Windows, PendingWindows;
+
+            /// <summary>The detailed mesh must be made again (windows in it have changed, or the fall got further).</summary>
             public bool Dirty;
 
             /// <summary>
@@ -44,15 +48,14 @@ namespace Afterfall.Presentation
             public int Version, RemainingProps;
         }
 
-        /// <summary>The plan ids of the buildings standing for real in a chunk (left out of its merged mesh).</summary>
-        public System.Func<long, HashSet<string>> Excluded;
+        /// <summary>Lists the buildings standing for real in a chunk, by their places in <see cref="ChunkContent.Blocks"/> (not shown in its merged mesh).</summary>
+        public System.Action<long, List<int>> Standing;
 
         /// <summary>What the fall had left in a chunk's streets by a time (asked from the workers); null without an outbreak.</summary>
         public System.Func<ChunkContent, double, List<DecorPiece>> Traces;
 
         /// <summary>
-        /// Asks for a chunk's detailed mesh to be made again (with the current exclusions). What the fall left there only
-        /// changes with <paramref name="traces"/>.
+        /// Asks for a chunk's detailed mesh to be made again. What the fall left there only changes with <paramref name="traces"/>.
         /// </summary>
         public void Rebuild(long chunkKey, bool traces = false)
         {
@@ -61,11 +64,33 @@ namespace Afterfall.Presentation
             v.Retrace |= traces;
         }
 
+        /// <summary>
+        /// A building of a chunk now stands for real, or gives way to its stand-in again: the merged mesh and the colliders follow
+        /// at once. One that is not drawn yet asks when it is (<see cref="Standing"/>).
+        /// </summary>
+        internal void Stand(long chunkKey, int block, bool real)
+        {
+            if (!_views.TryGetValue(chunkKey, out View v) || v.Detail == null) return;
+            v.Drawn.Show(block, !real);
+            v.Obstacles.Show(block, !real);
+        }
+
+        /// <summary>Whether a building can give way to its stand-in as that is drawn now (<see cref="StreetWindows.StillRight"/>).</summary>
+        internal bool StandInReady(long chunkKey, string plan, bool traces)
+        {
+            if (!_views.TryGetValue(chunkKey, out View v) || v.Detail == null || v.Dirty) return false;
+            // Neither may the mesh on its way show it otherwise.
+            if (Coming(chunkKey, v) && !v.PendingWindows.StillRight(_gc.Session.World, plan, traces)) return false;
+            return v.Windows.StillRight(_gc.Session.World, plan, traces);
+        }
+
         /// <summary>The time as of which a chunk's streets show what the fall left in them; now for one that is not drawn yet.</summary>
-        internal double TracedAt(long chunkKey) => _views.TryGetValue(chunkKey, out View v) && !v.Retrace && (v.Detail != null || (v.Pending != null && v.PendingDetail)) ? v.TracedAt : _gc.Session.Now;
+        internal double TracedAt(long chunkKey) => _views.TryGetValue(chunkKey, out View v) && !v.Retrace && (v.Detail != null || (Coming(chunkKey, v) && v.PendingDetail)) ? v.TracedAt : _gc.Session.Now;
 
         /// <summary>Whether a chunk's streets are drawn in detail, or about to be.</summary>
-        public bool Detailed(long chunkKey) => _views.TryGetValue(chunkKey, out View v) && (v.Detail != null || (v.Pending != null && v.PendingDetail));
+        public bool Detailed(long chunkKey) => _views.TryGetValue(chunkKey, out View v) && (v.Detail != null || (Coming(chunkKey, v) && v.PendingDetail));
+
+        private bool Coming(long key, View v) => v.Pending != null || Raised(key);
 
         /// <summary>How many detailed meshes a chunk has had (0 when it has none).</summary>
         public int DetailVersion(long chunkKey) => _views.TryGetValue(chunkKey, out View v) && v.Detail != null ? v.Version : -1;
@@ -96,6 +121,11 @@ namespace Afterfall.Presentation
         // each kind can exist, including those still in flight. Nothing is static.
         private readonly Stack<CityMesher.Kit> _cityBuffers = new Stack<CityMesher.Kit>(MaxCityJobs);
         private readonly Stack<MeshBuilder> _skyBuffers = new Stack<MeshBuilder>(MaxCityJobs);
+        // The chunk that is being turned into objects.
+        private CityMesher.Raising _raising;
+        private CityMesher.Prepared _raisingFrom;
+        private long _raisingKey;
+        private readonly List<int> _standing = new List<int>();
         internal int DetailedReuses { get; private set; }
         internal int SkylineReuses { get; private set; }
         private int _nextSkylineFrame;
@@ -155,6 +185,7 @@ namespace Afterfall.Presentation
             if (_gc == null || _layout == null) return;
             Vector3 f = Focus();
             _gc.Session.Streaming.ViewFocus = new Vec3(f.x, f.y, f.z);
+            foreach (View v in _views.Values) v.Drawn?.CatchUp();
             UpdateFar(f);
             _scan -= Time.unscaledDeltaTime;
             if (_gc.DeferScenery(ref _deferred)) return;
@@ -165,49 +196,7 @@ namespace Afterfall.Presentation
             float budget = _gc.SceneryUnderLoad ? integrationBudgetMs * .5f : integrationBudgetMs;
             double propDeadline = started + Mathf.Max(.2f, budget - _gc.StreamingThisFrameMs) * .001;
             // Finish at most one prepared city chunk, then a few props, per frame.
-            foreach (var kv in _views)
-            {
-                View v = kv.Value;
-                if (v.Pending == null || !v.Pending.IsCompleted) continue;
-                CityMesher.Prepared prep = v.Pending.Result;
-                v.Pending = null;
-                _cityJobs--;
-                ChunkContent.FromKey(kv.Key, out int x, out int z);
-                if (Distance(f, x, z) > (v.PendingDetail ? CityDetailDrop : SkylineDrop))
-                {
-                    Recycle(prep);
-                    continue;
-                }
-                if (v.PendingDetail)
-                {
-                    // A more recent exclusion list may have arrived while regenerating the
-                    // mesh. Never acknowledge the old version to a departing building.
-                    if (v.Dirty && v.Detail != null)
-                    {
-                        _cityQueue.Add((Distance(f, x, z), kv.Key));
-                        Recycle(prep);
-                        continue;
-                    }
-                    // A rebuild replaces the old mesh only now that the new one is ready (no gap).
-                    if (v.Detail != null)
-                    {
-                        // Destroying waits for the end of the frame: until then its lamps would count twice.
-                        v.Detail.SetActive(false);
-                        Destroy(v.Detail);
-                    }
-                    v.Detail = CityMesher.Finish(prep, _root);
-                    if (v.Obstacles == null) v.Obstacles = new CityMesher.Obstacles(prep, _root);
-                    else v.Obstacles.Apply(prep);
-                    v.Version++;
-                    MarkNavDirty(kv.Key);
-                    if (v.Skyline != null) Destroy(v.Skyline);
-                    v.Skyline = null;
-                }
-                else if (v.Detail == null && v.Skyline == null) v.Skyline = CityMesher.Finish(prep, _root);
-                // Obstacles copy their seats from the kit. Return only after that copy.
-                Recycle(prep);
-                break;
-            }
+            RaiseCity(f, propDeadline);
             // A chunk's buildings are obstacles (and floors) for the NavMesh once they all stand.
             for (int i = 0; i < 6 && _propQueue.Count > 0; i++)
             {
@@ -234,6 +223,98 @@ namespace Afterfall.Presentation
             _gc.RecordStreamingTime((float)((Time.realtimeSinceStartupAsDouble - started) * 1000));
         }
 
+        /// <summary>A chunk this near should have been drawn long ago (somebody arrived from far away): it is finished in one frame.</summary>
+        private const float Overdue = 300f;
+
+        // Turns the prepared chunk into objects until the time is up, and shows it once it is whole.
+        private void RaiseCity(Vector3 f, double deadline)
+        {
+            if (_raising == null && !BeginCity(f)) return;
+            View v = _views[_raisingKey];
+            ChunkContent.FromKey(_raisingKey, out int x, out int z);
+            bool whole = v.Detail == null && Distance(f, x, z) < Overdue;
+            while (!_raising.Whole && _raising.Step())
+                if (!whole && Time.realtimeSinceStartupAsDouble >= deadline) return;
+            // The buildings that stand for real can be taken out in the frame it is shown in.
+            if (!whole && v.PendingDetail && !_raising.Drawn.Settled) return;
+            CityMesher.Raising made = _raising;
+            CityMesher.Prepared from = _raisingFrom;
+            _raising = null;
+            _raisingFrom = null;
+            if (!Wanted(v, f, x, z)) made.Abandon();
+            else if (v.PendingDetail) ShowDetail(v, made, from);
+            else
+            {
+                v.Skyline = made.Root;
+                v.Skyline.SetActive(true);
+            }
+            // Obstacles copy their seats from the kit. Return only after that copy.
+            Recycle(from);
+        }
+
+        private bool BeginCity(Vector3 f)
+        {
+            foreach (var kv in _views)
+            {
+                View v = kv.Value;
+                if (v.Pending == null || !v.Pending.IsCompleted) continue;
+                CityMesher.Prepared prep = v.Pending.Result;
+                v.Pending = null;
+                _cityJobs--;
+                ChunkContent.FromKey(kv.Key, out int x, out int z);
+                if (!Wanted(v, f, x, z))
+                {
+                    Recycle(prep);
+                    continue;
+                }
+                _raisingKey = kv.Key;
+                _raisingFrom = prep;
+                _raising = new CityMesher.Raising(prep, _root);
+                return true;
+            }
+            return false;
+        }
+
+        // Whether a prepared chunk is still to be shown. It is not when what is in it changed meanwhile: a departing building
+        // must never take the old mesh for its new one.
+        private bool Wanted(View v, Vector3 f, int x, int z)
+        {
+            float d = Distance(f, x, z);
+            if (d > (v.PendingDetail ? CityDetailDrop : SkylineDrop)) return false;
+            if (!v.PendingDetail) return v.Detail == null && v.Skyline == null;
+            if (!v.Dirty || v.Detail == null) return true;
+            _cityQueue.Add((d, ChunkContent.ChunkKey(x, z)));
+            return false;
+        }
+
+        private void ShowDetail(View v, CityMesher.Raising made, CityMesher.Prepared from)
+        {
+            // A rebuild replaces the old mesh only now that the new one is ready (no gap).
+            if (v.Detail != null)
+            {
+                // Destroying waits for the end of the frame: until then its lamps would count twice.
+                v.Detail.SetActive(false);
+                Destroy(v.Detail);
+                v.Drawn.Release();
+            }
+            v.Detail = made.Root;
+            v.Drawn = made.Drawn;
+            v.Windows = v.PendingWindows;
+            if (v.Obstacles == null)
+            {
+                v.Obstacles = new CityMesher.Obstacles(from, _root);
+                MarkNavDirty(_raisingKey);
+            }
+            _standing.Clear();
+            Standing?.Invoke(_raisingKey, _standing);
+            foreach (var spec in from.Colliders) v.Obstacles.Show(spec.Block, !_standing.Contains(spec.Block));
+            foreach (int block in _standing) v.Drawn.Show(block, false);
+            v.Detail.SetActive(true);
+            v.Version++;
+            if (v.Skyline != null) Destroy(v.Skyline);
+            v.Skyline = null;
+        }
+
         // A superseded or out-of-range mesh still owns a completed worker's buffers.
         private void Recycle(CityMesher.Prepared prep)
         {
@@ -245,9 +326,13 @@ namespace Afterfall.Presentation
             else
             {
                 prep.Sky.Recycle();
+                prep.SkyGlow.Recycle();
                 _skyBuffers.Push(prep.Sky);
             }
         }
+
+        // Whether a chunk's mesh is on its way from a worker's hands to the street.
+        private bool Raised(long key) => _raising != null && _raisingKey == key;
 
         private void StartCityJobs(Vector3 focus)
         {
@@ -258,7 +343,7 @@ namespace Afterfall.Presentation
                 int last = _cityQueue.Count - 1;
                 long key = _cityQueue[last].Key;
                 _cityQueue.RemoveAt(last);
-                if (!_views.TryGetValue(key, out View v) || v.Pending != null) continue;
+                if (!_views.TryGetValue(key, out View v) || v.Pending != null || Raised(key)) continue;
                 ChunkContent.FromKey(key, out int x, out int z);
                 float d = Distance(focus, x, z);
                 if (d >= SkylineRadius) continue;
@@ -272,16 +357,16 @@ namespace Afterfall.Presentation
                     if (v.Detail == null || v.Retrace) v.TracedAt = _gc.Session.Now;
                     v.Retrace = false;
                     double at = v.TracedAt;
-                    HashSet<string> skip = Excluded?.Invoke(key);
                     if (_cityBuffers.Count > 0) DetailedReuses++;
                     var kit = _cityBuffers.Count > 0 ? _cityBuffers.Pop() : new CityMesher.Kit();
                     var traces = Traces;
-                    var windows = StreetWindows.In(_gc.Session.World, c);
+                    StreetWindows windows = v.PendingWindows = StreetWindows.In(_gc.Session.World, c);
                     v.Pending = _gc.PrepareScenery(() =>
                     {
-                        CityMesher.Prepared prep = CityMesher.PrepareDetailed(c, skip, kit);
-                        CityMesher.ChangedWindows(kit, c, skip, windows, prep.Origin);
-                        if (traces != null) CityMesher.Aftermath(kit, c, traces(c, at), skip, windows, prep.Origin);
+                        CityMesher.Prepared prep = CityMesher.PrepareDetailed(c, kit);
+                        CityMesher.ChangedWindows(kit, c, windows, prep.Origin);
+                        if (traces != null) CityMesher.Aftermath(kit, c, traces(c, at), windows, prep.Origin);
+                        kit.Pack();
                         return prep;
                     });
                 }
@@ -318,7 +403,7 @@ namespace Afterfall.Presentation
                     foreach (PropPlacement p in c.Props) _propQueue.Add((c.Key, v.Props, p));
                     addedProps = true;
                 }
-                if (c.Blocks.Count == 0 || v.Pending != null || d >= SkylineRadius) return;
+                if (c.Blocks.Count == 0 || v.Pending != null || Raised(c.Key) || d >= SkylineRadius) return;
                 if (d < CityDetailRadius ? v.Detail == null || v.Dirty : v.Detail == null && v.Skyline == null)
                     _cityQueue.Add((d, c.Key));
             });
@@ -379,6 +464,8 @@ namespace Afterfall.Presentation
                 {
                     Destroy(v.Detail);
                     v.Detail = null;
+                    v.Drawn.Release();
+                    v.Drawn = null;
                     v.Obstacles.Release();
                     v.Obstacles = null;
                 }
@@ -388,7 +475,7 @@ namespace Afterfall.Presentation
                     v.Skyline = null;
                 }
                 // Leaving detail range: the skyline takes over (next scan prepares it).
-                if (v.Props == null && v.Detail == null && v.Skyline == null && v.Pending == null && d > SkylineDrop) drop.Add(kv.Key);
+                if (v.Props == null && v.Detail == null && v.Skyline == null && v.Pending == null && !Raised(kv.Key) && d > SkylineDrop) drop.Add(kv.Key);
                 if (v.Detail != null) detailed++;
                 if (v.Skyline != null) sky++;
                 if (v.Props != null) props++;
@@ -486,6 +573,7 @@ namespace Afterfall.Presentation
 
         private void OnDestroy()
         {
+            _raising?.Abandon();
             if (_farMesh != null) Destroy(_farMesh);
             if (_horizon != null) Destroy(_horizon);
             if (_loadedTiles != null) Destroy(_loadedTiles);

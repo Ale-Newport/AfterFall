@@ -27,6 +27,9 @@ namespace Afterfall.Presentation
             public string Id;
             public long Chunk;
             public PropPlacement Block;
+
+            /// <summary>Its place in <see cref="ChunkContent.Blocks"/>.</summary>
+            public int Index;
             public Task<PlacedPlan> Planning;
             public PlacedPlan Placed;
 
@@ -92,15 +95,21 @@ namespace Afterfall.Presentation
             _gc = gc;
             _layout = layout;
             _root = root;
-            if (gc.Chunks != null) gc.Chunks.Excluded = ExcludedIn;
+            if (gc.Chunks != null) gc.Chunks.Standing = StandingIn;
         }
 
-        private HashSet<string> ExcludedIn(long chunk)
+        private void StandingIn(long chunk, List<int> blocks)
         {
-            var set = new HashSet<string>();
             foreach (Entry e in _entries.Values)
-                if (e.Chunk == chunk && e.Root != null && !e.Leaving) set.Add(e.Id);
-            return set;
+                if (e.Chunk == chunk && e.Root != null && !e.Leaving) blocks.Add(e.Index);
+        }
+
+        // The stand-in goes, or comes back, in the same frame as the building.
+        private void Stand(Entry e, bool real)
+        {
+            _gc.Chunks.Stand(e.Chunk, e.Index, real);
+            float r = (e.Block.Size.X + e.Block.Size.Z) * .5f;
+            _gc.MarkNavDirty(new Rect(e.Block.Position.X - r, e.Block.Position.Z - r, 2f * r, 2f * r));
         }
 
         /// <summary>The real building the survivor is in (or next to), if any.</summary>
@@ -202,8 +211,9 @@ namespace Afterfall.Presentation
                         everywhere = false;
                         continue;
                     }
-                    foreach (PropPlacement b in c.Blocks)
+                    for (int i = 0; i < c.Blocks.Count; i++)
                     {
+                        PropPlacement b = c.Blocks[i];
                         // Conservative even at 45 degrees. Skip the inverse rotation for distant parcels.
                         float limit = DropRadius + (b.Size.X + b.Size.Z) * .5f;
                         if (Mathf.Abs(me.x - b.Position.X) > limit || Mathf.Abs(me.z - b.Position.Z) > limit) continue;
@@ -214,7 +224,7 @@ namespace Afterfall.Presentation
                         near.Add(id);
                         if (_entries.ContainsKey(id)) continue;
                         // One that stood when the game was saved stands again, as it would have without the save.
-                        if (d < BuildRadius || (standing.Contains(id) && !_gc.Session.World.IsOwnHouse(id))) _entries[id] = Plan(id, c, b);
+                        if (d < BuildRadius || (standing.Contains(id) && !_gc.Session.World.IsOwnHouse(id))) _entries[id] = Plan(id, c, i);
                     }
                 }
 
@@ -224,10 +234,17 @@ namespace Afterfall.Presentation
             {
                 if (!near.Contains(e.Id) && !e.Leaving)
                 {
-                    // Out of range: bring the stand-in back, then remove the building once it is drawn.
+                    // Out of range: bring the stand-in back, and with that the building goes. Where its windows are not those of
+                    // the stand-in any more, that is drawn again first.
                     e.Leaving = true;
                     if (e.Root == null)
                     {
+                        gone.Add(e.Id);
+                        continue;
+                    }
+                    if (_gc.Chunks.StandInReady(e.Chunk, e.Id, e.Traces != null && e.Traces.Count > 0))
+                    {
+                        Stand(e, false);
                         gone.Add(e.Id);
                         continue;
                     }
@@ -281,11 +298,12 @@ namespace Afterfall.Presentation
             foreach (string id in gone) _gc.Session.FrontGone(id);
         }
 
-        private Entry Plan(string id, ChunkContent c, PropPlacement block)
+        private Entry Plan(string id, ChunkContent c, int index)
         {
+            PropPlacement block = c.Blocks[index];
             StreetDecor decor = _gc.Session.Outbreak != null ? _gc.Session.StreetDecor : null;
             double at = _gc.Chunks.TracedAt(c.Key);
-            var e = new Entry { Id = id, Chunk = c.Key, Block = block, TracedAt = _gc.Session.World.StandingFronts.Contains(id) ? -1 : at };
+            var e = new Entry { Id = id, Chunk = c.Key, Block = block, Index = index, TracedAt = _gc.Session.World.StandingFronts.Contains(id) ? -1 : at };
             e.Planning = _gc.PrepareScenery(() =>
             {
                 if (decor != null) e.Traces = decor.WindowsOf(c, block, at);
@@ -320,8 +338,7 @@ namespace Afterfall.Presentation
             Part(e, PlanBuilder.ShellPart.Roof, 0, -1);
             Reshell(e);
             AlarmPanels.HangBells(e.Root.transform, e.Placed.Plan, _gc.Session);
-            // The stand-in leaves the chunk mesh now the building stands.
-            _gc.Chunks.Rebuild(e.Chunk);
+            Stand(e, true);
         }
 
         /// <summary>The longest main-thread step of a floor build since <see cref="ResetTimings"/>, in ms, and what it spent (performance checks).</summary>

@@ -59,7 +59,7 @@ namespace Afterfall.Presentation
         {
             internal Kit Kit;
             internal MeshBuilder Sky, SkyGlow;
-            internal readonly List<(Vector3 Pos, Quaternion Rot, Vector3 Size, bool Enabled)> Colliders = new List<(Vector3, Quaternion, Vector3, bool)>();
+            internal readonly List<(int Block, Vector3 Pos, Quaternion Rot, Vector3 Size)> Colliders = new List<(int, Vector3, Quaternion, Vector3)>();
             internal Vector3 Origin;
             internal string Name;
         }
@@ -67,6 +67,11 @@ namespace Afterfall.Presentation
         internal sealed class Kit
         {
             private readonly Dictionary<Material, MeshBuilder> _parts = new Dictionary<Material, MeshBuilder>();
+            private readonly List<MeshBuilder> _all = new List<MeshBuilder>();
+
+            /// <summary>Which triangles are a building's, mesh by mesh: they go while it stands for real (<see cref="Drawn"/>).</summary>
+            internal readonly List<Run> Runs = new List<Run>();
+
             // Keep shells, colliders and entrances independent of the screen size of small trim.
             // One LOD group covers several buildings, with meshes prepared entirely on the worker.
             internal sealed class Cell
@@ -81,7 +86,15 @@ namespace Afterfall.Presentation
             internal Cell At(Vector3 position)
             {
                 var key = (Mathf.FloorToInt(position.x / CellSize), Mathf.FloorToInt(position.z / CellSize));
-                if (!_trim.TryGetValue(key, out var cell)) _trim[key] = cell = new Cell();
+                if (!_trim.TryGetValue(key, out var cell))
+                {
+                    _trim[key] = cell = new Cell();
+                    _all.Add(cell.Close);
+                    _all.Add(cell.Far);
+                    _all.Add(cell.Posts);
+                    _all.Add(cell.Lenses);
+                    _all.Add(cell.Signs);
+                }
                 cell.Close.Matrix = cell.Far.Matrix = cell.Posts.Matrix = cell.Lenses.Matrix = cell.Signs.Matrix = Matrix;
                 return cell;
             }
@@ -110,34 +123,50 @@ namespace Afterfall.Presentation
             {
                 get
                 {
-                    if (!_parts.TryGetValue(m, out MeshBuilder b)) _parts[m] = b = new MeshBuilder();
+                    if (!_parts.TryGetValue(m, out MeshBuilder b))
+                    {
+                        _parts[m] = b = new MeshBuilder();
+                        _all.Add(b);
+                    }
                     b.Matrix = Matrix;
                     return b;
                 }
             }
 
+            /// <summary>What is drawn from here to <see cref="EndBlock"/> belongs to one building.</summary>
+            internal void BeginBlock()
+            {
+                foreach (MeshBuilder b in _all) b.Mark = b.IndexCount;
+            }
+
+            internal void EndBlock(int block)
+            {
+                foreach (MeshBuilder b in _all)
+                    if (b.IndexCount > b.Mark) Runs.Add(new Run { Block = block, In = b, From = b.Mark, Count = b.IndexCount - b.Mark });
+            }
+
+            /// <summary>The last of the work that needs no main thread.</summary>
+            internal void Pack()
+            {
+                foreach (MeshBuilder b in _all) b.Pack();
+            }
+
             internal void Recycle()
             {
-                foreach (var b in _parts.Values) b.Recycle();
-                foreach (var pair in _trim.Values)
-                {
-                    pair.Close.Recycle();
-                    pair.Far.Recycle();
-                    pair.Posts.Recycle();
-                    pair.Lenses.Recycle();
-                    pair.Signs.Recycle();
-                }
+                foreach (MeshBuilder b in _all) b.Recycle();
+                Runs.Clear();
                 Seats.Clear();
                 Lamps.Clear();
                 Matrix = Matrix4x4.identity;
             }
 
-            public void Spawn(Transform parent, string name, bool shadows)
+            /// <summary>Makes the renderers under <paramref name="parent"/>, one mesh at each step; <paramref name="drawn"/> gets the buildings in them.</summary>
+            public IEnumerable<MeshBuilder> Spawn(Transform parent, string name, bool shadows, Drawn drawn)
             {
                 foreach (var pair in _trim.Values)
                 {
                     if (pair.Close.VertexCount == 0 && pair.Posts.VertexCount == 0) continue;
-                    var cell = new GameObject("Street frontage");
+                    var cell = new GameObject("Street frontage") { layer = parent.gameObject.layer };
                     cell.transform.SetParent(parent, false);
                     // A crossing can be the only object in a cell. Include its posts
                     // when locating the group, independent of the building mix.
@@ -145,35 +174,57 @@ namespace Afterfall.Presentation
                         (pair.Posts.VertexCount > 0 ? 1 : 0) + (pair.Lenses.VertexCount > 0 ? 1 : 0) + (pair.Signs.VertexCount > 0 ? 1 : 0)];
                     int count = 0;
                     Bounds bounds = default;
-                    void Add(MeshBuilder builder, Material material, string label)
+                    for (int i = 0; i < 4; i++)
                     {
-                        if (builder.VertexCount == 0) return;
-                        var mesh = builder.Build(label);
-                        if (count == 0) bounds = mesh.bounds;
+                        MeshBuilder builder = i == 0 ? pair.Close : i == 1 ? pair.Posts : i == 2 ? pair.Lenses : pair.Signs;
+                        if (builder.VertexCount == 0) continue;
+                        Material material = i == 0 ? Wood : i == 1 ? Paint : i == 2 ? Glass : Lit;
+                        near[count] = Draw(cell.transform, i == 0 ? "Facade details" : i == 1 ? "Street posts" : i == 2 ? "Shelter glass" : "Signs", builder, material, material != Lit, out Mesh mesh);
+                        drawn.Add(this, builder, mesh);
+                        if (count++ == 0) bounds = mesh.bounds;
                         else bounds.Encapsulate(mesh.bounds);
-                        near[count++] = Shapes.Mesh(cell.transform, label, mesh, material, Vector3.zero, null, material != Lit).GetComponent<Renderer>();
+                        yield return builder;
                     }
-                    Add(pair.Close, Wood, "Facade details");
-                    Add(pair.Posts, Paint, "Street posts");
-                    Add(pair.Lenses, Glass, "Shelter glass");
-                    Add(pair.Signs, Lit, "Signs");
                     var group = cell.AddComponent<LODGroup>();
                     // Do not draw the full street furniture of a distant 512 m chunk
                     // just because one building intersects the shadow frustum.
                     var high = new LOD(.98f, near);
                     if (pair.Far.VertexCount > 0)
                     {
-                        var far = Shapes.Mesh(cell.transform, "Rooflines and awnings", pair.Far.Build("Distant trim"),
-                            Wood, Vector3.zero, null, false).GetComponent<Renderer>();
-                        group.SetLODs(new[] { high, new LOD(0, new Renderer[] { far }) });
+                        Renderer far = Draw(cell.transform, "Rooflines and awnings", pair.Far, Wood, false, out Mesh mesh);
+                        drawn.Add(this, pair.Far, mesh);
+                        group.SetLODs(new[] { high, new LOD(0, new[] { far }) });
                     }
                     else group.SetLODs(new[] { high });
                     group.localReferencePoint = bounds.center;
                     group.size = CellSize;
+                    if (pair.Far.VertexCount > 0) yield return pair.Far;
                 }
                 foreach (var kv in _parts)
-                    if (kv.Value.VertexCount > 0) Shapes.Mesh(parent, name + " " + kv.Key.name, kv.Value.Build(name), kv.Key, Vector3.zero, null, shadows && kv.Key != Lit && kv.Key != Glow);
+                {
+                    if (kv.Value.VertexCount == 0) continue;
+                    Draw(parent, name + " " + kv.Key.name, kv.Value, kv.Key, shadows && kv.Key != Lit && kv.Key != Glow, out Mesh mesh);
+                    drawn.Add(this, kv.Value, mesh);
+                    yield return kv.Value;
+                }
             }
+        }
+
+        /// <summary>A stretch of a mesh's triangles that belong to a building of the chunk, by its place in <see cref="ChunkContent.Blocks"/>.</summary>
+        internal struct Run
+        {
+            public int Block, From, Count;
+            public MeshBuilder In;
+        }
+
+        // The mesh leaves main memory at once: nothing reads it, and an upload put off would come all in one frame.
+        private static Renderer Draw(Transform parent, string name, MeshBuilder builder, Material material, bool shadows, out Mesh mesh)
+        {
+            mesh = builder.Build(name);
+            mesh.UploadMeshData(true);
+            GameObject go = Shapes.Mesh(parent, name, mesh, material, Vector3.zero, null, shadows);
+            go.layer = parent.gameObject.layer;
+            return go.GetComponent<Renderer>();
         }
 
         private static Color Tone(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, 1f);
@@ -182,35 +233,30 @@ namespace Afterfall.Presentation
         /// <summary>
         /// The detailed buildings of a chunk (with colliders): every block drawn as the outside of its
         /// real building (BuildingPlans.ShapeOf: the same size, floors and facade, the facade texture's
-        /// windows on the real windows' bay grid, a flat roof with a parapet and plant). Buildings in
-        /// <paramref name="exclude"/> (plan ids) are left out: they stand there for real, built with their
-        /// insides. Geometry only, safe on a worker thread.
+        /// windows on the real windows' bay grid, a flat roof with a parapet and plant). Where one stands for
+        /// real, built with its insides, <see cref="Drawn"/> takes it out. Geometry only, safe on a worker thread.
         /// </summary>
-        public static Prepared PrepareDetailed(ChunkContent c, HashSet<string> exclude = null) =>
-            PrepareDetailed(c, exclude, new Kit());
-
-        internal static Prepared PrepareDetailed(ChunkContent c, HashSet<string> exclude, Kit kit)
+        internal static Prepared PrepareDetailed(ChunkContent c, Kit kit = null)
         {
+            kit ??= new Kit();
             var prep = new Prepared { Kit = kit, Origin = new Vector3(c.MinX, 0f, c.MinZ), Name = $"City {c.X},{c.Z}" };
             kit.Origin = prep.Origin;
-            foreach (PropPlacement p in c.Blocks)
+            for (int block = 0; block < c.Blocks.Count; block++)
             {
+                PropPlacement p = c.Blocks[block];
                 if (!BuildingPlans.IsCityBlock(p.Kind)) continue;
-                // Retain the slot even when a real building replaces this proxy. The chunk's
-                // deterministic block order lets subsequent rebuilds reuse all physics objects.
-                bool draw = exclude == null || exclude.Count == 0 || !exclude.Contains(BuildingPlans.CityBlockPlanId(p));
                 BuildingPlans.CityShape shape = BuildingPlans.ShapeOf(p);
                 Afterfall.Core.Vec3 o = BuildingPlans.CityOrigin(p, shape);
                 var pos = new Vector3(o.X, o.Y, o.Z) - prep.Origin;
                 Quaternion rot = Quaternion.Euler(0f, p.Yaw, 0f);
-                prep.Colliders.Add((pos + rot * new Vector3(0f, shape.TotalHeight * 0.5f - 0.75f, 0f), rot, new Vector3(shape.Width, shape.TotalHeight + 1.5f, shape.Depth), draw));
+                prep.Colliders.Add((block, pos + rot * new Vector3(0f, shape.TotalHeight * 0.5f - 0.75f, 0f), rot, new Vector3(shape.Width, shape.TotalHeight + 1.5f, shape.Depth)));
                 kit.Matrix = Matrix4x4.TRS(pos, rot, Vector3.one);
                 int style = Frontage.Style(p);
                 var use = (Programme)(p.Variant >> 4);
                 StreetFront front = BuildingPlans.FrontOf(p);
                 // The shop lights its pavement whether or not the real building has taken over.
                 if (Shopfront.Displays(front.Trade)) Shopfront.Spill(kit[Glow], kit.Lamps, front, style, shape.Depth);
-                if (!draw) continue;
+                kit.BeginBlock();
                 Exterior(kit, shape, style, use, front, p.Position.X * 7.1f + p.Position.Z * 3.3f, p.InteriorRevision >= 3);
                 Kit.Cell cell = kit.At(pos);
                 Shopfront.Build(cell.Close, cell.Signs, kit[Display], front, style, use, shape.Width, shape.Depth, p.InteriorRevision == 5, true);
@@ -219,6 +265,7 @@ namespace Afterfall.Presentation
                 if (p.InteriorRevision == 5) kit.Front(pos, shape, style, use);
                 else Frontage.Accents(kit[Wood], style, shape.Width, shape.Depth, shape.TotalHeight,
                     shape.Floors, shape.PitchedRoof, metro: p.InteriorRevision >= 4);
+                kit.EndBlock(block);
             }
             foreach (RoadPath r in c.Streets) StreetFurniture(kit, r, prep.Origin);
             foreach (var side in c.StreetSides)
@@ -676,15 +723,17 @@ namespace Afterfall.Presentation
                         shape.PitchedRoof, use, true);
             }
             prep.SkyGlow = FarLamps(c, prep.Origin);
+            mb.Pack();
+            prep.SkyGlow.Pack();
             return prep;
         }
 
-        // Separate lifetime from the meshes. Only the exclusions can change until this
+        // Separate lifetime from the meshes. Only what stands for real can change until this
         // descriptor leaves the detail radius. Never detach the modifier from its children.
         internal sealed class Obstacles
         {
             private readonly GameObject _root;
-            private readonly BoxCollider[] _boxes;
+            private readonly Dictionary<int, BoxCollider> _boxes = new Dictionary<int, BoxCollider>();
 
             public Obstacles(Prepared prep, Transform parent)
             {
@@ -692,58 +741,214 @@ namespace Afterfall.Presentation
                 _root.transform.SetParent(parent, false);
                 _root.transform.localPosition = prep.Origin;
                 Shapes.NotWalkable(_root);
-                _boxes = new BoxCollider[prep.Colliders.Count];
-                for (int i = 0; i < _boxes.Length; i++)
+                foreach (var spec in prep.Colliders)
                 {
-                    var spec = prep.Colliders[i];
                     var block = new GameObject("B");
                     block.transform.SetParent(_root.transform, false);
                     block.transform.SetLocalPositionAndRotation(spec.Pos, spec.Rot);
                     var box = block.AddComponent<BoxCollider>();
                     box.size = spec.Size;
-                    box.enabled = spec.Enabled;
-                    _boxes[i] = box;
+                    _boxes[spec.Block] = box;
                 }
                 Shapes.SetLayerRecursive(_root, Layers.Prop);
                 foreach (var seat in prep.Kit.Seats)
                     FittingView.Seat(_root.transform, seat.Center, seat.Rotation, seat.Size);
             }
 
-            public void Apply(Prepared prep)
+            /// <summary>Whether a building's stand-in is in the way; false while the building stands for real.</summary>
+            public void Show(int block, bool shown)
             {
-                for (int i = 0; i < _boxes.Length; i++)
-                {
-                    bool active = prep.Colliders[i].Enabled;
-                    if (_boxes[i].enabled != active) _boxes[i].enabled = active;
-                }
+                if (_boxes.TryGetValue(block, out BoxCollider box) && box.enabled != shown) box.enabled = shown;
             }
 
             public void Release() => Object.Destroy(_root);
         }
 
-        /// <summary>Turns prepared geometry into meshes, renderers and colliders under <paramref name="parent"/> (main thread).</summary>
-        public static GameObject Finish(Prepared prep, Transform parent)
+        /// <summary>
+        /// A chunk's detailed meshes as they are drawn. A building that stands for real is taken out by blanking its triangles in
+        /// the index buffers, and put back by writing them there again: neither works out or uploads anything else.
+        /// </summary>
+        internal sealed class Drawn
         {
-            var root = new GameObject(prep.Name);
-            root.transform.SetParent(parent, false);
-            root.transform.localPosition = prep.Origin; // under the world anchor
-            prep.Kit?.Spawn(root.transform, "City", true);
-            if (prep.Sky != null && prep.Sky.VertexCount > 0) Shapes.Mesh(root.transform, "Skyline", prep.Sky.Build("skyline"), Skyline, Vector3.zero, null, false);
-            Transform glow = null;
-            if (prep.SkyGlow != null && prep.SkyGlow.VertexCount > 0) glow = Shapes.Mesh(root.transform, "Street lamps", prep.SkyGlow.Build("street lamps"), Glow, Vector3.zero, null, false).transform;
-            else if (prep.Kit != null && prep.Kit.Lamps.Count > 0) glow = root.transform.Find("City " + Glow.name);
-            if (glow != null)
+            private struct Part
             {
-                root.SetActive(false); // the field announces itself complete
-                var field = root.AddComponent<LampField>();
-                field.Lamps = prep.Kit?.Lamps.ToArray();
-                field.Glow = glow.GetComponent<Renderer>();
-                root.SetActive(true);
+                public Mesh Mesh;
+
+                /// <summary>The index buffer as it is on the graphics card; one of the two is empty.</summary>
+                public ushort[] Narrow;
+                public int[] Wide;
+                public int Count;
+
+                /// <summary>The frame it was made in.</summary>
+                public int Made;
             }
-            StreamedMeshes.TakeOwnership(root);
-            Shapes.SetLayerRecursive(root, Layers.Prop);
-            return root;
+
+            private struct Stretch
+            {
+                public int Block, Part, From, Count;
+
+                /// <summary>What belongs there, while it is blank.</summary>
+                public int[] Hidden;
+
+                /// <summary>The graphics card does not know yet.</summary>
+                public bool Late;
+            }
+
+            /// <summary>
+            /// Frames until the index buffer of a new mesh may be written to: before the first upload has gone through, Metal copies
+            /// from memory that is not there, and the game is gone.
+            /// </summary>
+            private const int Settling = 3;
+
+            private readonly List<Part> _parts = new List<Part>();
+            private readonly List<Stretch> _stretches = new List<Stretch>();
+            private bool _late;
+
+            /// <summary>Whether all of its meshes may be written to.</summary>
+            internal bool Settled => _parts.Count == 0 || Time.frameCount - _parts[_parts.Count - 1].Made >= Settling;
+
+            /// <summary>Keeps the index buffer of a mesh just built, if buildings of the chunk are in it.</summary>
+            internal void Add(Kit kit, MeshBuilder builder, Mesh mesh)
+            {
+                int count = builder.IndexCount, before = _stretches.Count;
+                foreach (Run r in kit.Runs)
+                    if (ReferenceEquals(r.In, builder)) _stretches.Add(new Stretch { Block = r.Block, Part = _parts.Count, From = r.From, Count = r.Count });
+                if (_stretches.Count == before) return;
+                builder.HandOver(out ushort[] narrow, out int[] wide);
+                _parts.Add(new Part { Mesh = mesh, Narrow = narrow, Wide = wide, Count = count, Made = Time.frameCount });
+            }
+
+            /// <summary>Shows or hides a building, in this frame unless its mesh is brand new (<see cref="CatchUp"/>).</summary>
+            public void Show(int block, bool shown)
+            {
+                for (int i = 0; i < _stretches.Count; i++)
+                {
+                    Stretch s = _stretches[i];
+                    if (s.Block != block || s.Hidden == null == shown) continue;
+                    Part p = _parts[s.Part];
+                    bool wide = p.Wide.Length > 0;
+                    if (shown)
+                    {
+                        for (int k = 0; k < s.Count; k++)
+                            if (wide) p.Wide[s.From + k] = s.Hidden[k];
+                            else p.Narrow[s.From + k] = (ushort)s.Hidden[k];
+                        MeshBuffers.Return(ref s.Hidden);
+                        s.Hidden = null;
+                    }
+                    else
+                    {
+                        s.Hidden = MeshBuffers.Rent<int>(s.Count);
+                        for (int k = 0; k < s.Count; k++) s.Hidden[k] = wide ? p.Wide[s.From + k] : p.Narrow[s.From + k];
+                        if (wide) System.Array.Clear(p.Wide, s.From, s.Count);
+                        else System.Array.Clear(p.Narrow, s.From, s.Count);
+                    }
+                    s.Late = Time.frameCount - p.Made < Settling;
+                    _late |= s.Late;
+                    _stretches[i] = s;
+                    if (!s.Late) Write(s);
+                }
+            }
+
+            /// <summary>Does what <see cref="Show"/> had to put off (every frame).</summary>
+            public void CatchUp()
+            {
+                if (!_late || !Settled) return;
+                _late = false;
+                for (int i = 0; i < _stretches.Count; i++)
+                {
+                    Stretch s = _stretches[i];
+                    if (!s.Late) continue;
+                    s.Late = false;
+                    _stretches[i] = s;
+                    Write(s);
+                }
+            }
+
+            // Graphics cards take whole words: two narrow indices at a time.
+            private void Write(in Stretch s)
+            {
+                Part p = _parts[s.Part];
+                int from = s.From & ~1, count = Mathf.Min(p.Count, (s.From + s.Count + 1) & ~1) - from;
+                using GraphicsBuffer buffer = p.Mesh.GetIndexBuffer();
+                if (p.Wide.Length > 0) buffer.SetData(p.Wide, from, from, count);
+                else buffer.SetData(p.Narrow, from, from, count);
+            }
+
+            /// <summary>Gives its arrays back. The meshes belong to the chunk's object.</summary>
+            public void Release()
+            {
+                foreach (Part part in _parts)
+                {
+                    Part p = part;
+                    MeshBuffers.Return(ref p.Narrow);
+                    MeshBuffers.Return(ref p.Wide);
+                }
+                for (int i = 0; i < _stretches.Count; i++)
+                {
+                    int[] hidden = _stretches[i].Hidden;
+                    if (hidden != null) MeshBuffers.Return(ref hidden);
+                }
+                _parts.Clear();
+                _stretches.Clear();
+            }
         }
 
+        /// <summary>
+        /// Prepared geometry on its way to becoming a chunk's meshes and renderers, one mesh at a time (main thread). Nothing of it is
+        /// seen until all of it is there.
+        /// </summary>
+        internal sealed class Raising
+        {
+            private readonly Prepared _prep;
+            private readonly IEnumerator<MeshBuilder> _parts;
+
+            public readonly GameObject Root;
+
+            /// <summary>The buildings in it (null for a skyline).</summary>
+            public readonly Drawn Drawn;
+
+            public Raising(Prepared prep, Transform parent)
+            {
+                _prep = prep;
+                Root = new GameObject(prep.Name) { layer = Layers.Prop };
+                Root.SetActive(false);
+                Root.transform.SetParent(parent, false);
+                Root.transform.localPosition = prep.Origin; // under the world anchor
+                if (prep.Kit == null) return;
+                Drawn = new Drawn();
+                _parts = prep.Kit.Spawn(Root.transform, "City", true, Drawn).GetEnumerator();
+            }
+
+            /// <summary>All of it is there: <see cref="Root"/> can be shown.</summary>
+            public bool Whole { get; private set; }
+
+            /// <summary>Makes one more mesh. False once they are all there.</summary>
+            public bool Step()
+            {
+                if (_parts != null && _parts.MoveNext()) return true;
+                Renderer glow = null;
+                if (_prep.Sky != null && _prep.Sky.VertexCount > 0) Draw(Root.transform, "Skyline", _prep.Sky, Skyline, false, out _);
+                if (_prep.SkyGlow != null && _prep.SkyGlow.VertexCount > 0) glow = Draw(Root.transform, "Street lamps", _prep.SkyGlow, Glow, false, out _);
+                else if (_prep.Kit != null && _prep.Kit.Lamps.Count > 0) glow = Root.transform.Find("City " + Glow.name).GetComponent<Renderer>();
+                if (glow != null)
+                {
+                    var field = Root.AddComponent<LampField>(); // announces itself when the chunk is shown
+                    field.Lamps = _prep.Kit?.Lamps.ToArray();
+                    field.Glow = glow;
+                }
+                StreamedMeshes.TakeOwnership(Root);
+                Whole = true;
+                return false;
+            }
+
+            /// <summary>Throws away what there is of it.</summary>
+            public void Abandon()
+            {
+                Drawn?.Release();
+                // What was never active is not told that it goes, so its meshes are not either.
+                foreach (MeshFilter f in Root.GetComponentsInChildren<MeshFilter>(true)) Object.Destroy(f.sharedMesh);
+                Object.Destroy(Root);
+            }
+        }
     }
 }

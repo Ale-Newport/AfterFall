@@ -48,6 +48,10 @@ namespace Afterfall.Domain.World
         /// <summary>Planks across it, as <see cref="PlankRules.Count(Structure)"/> counts them.</summary>
         public static int Planks(WindowState s) => s == null ? 0 : PlankRules.Count(s.PlankHealth);
 
+        /// <summary>Whether two states of one window cannot be told apart from the street.</summary>
+        public static bool LooksLike(WindowState a, WindowState b) =>
+            a.Broken == b.Broken && a.Cleared == b.Cleared && a.Open == b.Open && a.Drawn == b.Drawn && Planks(a) == Planks(b);
+
         /// <summary>Latched from inside: as its people left it, or as somebody last did.</summary>
         public static bool Latched(int seed, PlanWindow w, WindowState s) => !w.Fixed && (s?.Latch ?? DeterministicRandom.Derive(seed, "latch:" + w.Key).Chance(LatchedShare));
 
