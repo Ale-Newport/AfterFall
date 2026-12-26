@@ -78,6 +78,12 @@ namespace Afterfall.Presentation
                 Line("FAIL: the sound scene needs the coast world");
                 yield break;
             }
+            yield return Until(() => gc.Audio.StandsStill, 3.5f);
+            if (gc.Audio.StandsStill)
+            {
+                Line("FAIL: nothing about sound was judged: this machine takes none now (is its screen locked?)");
+                yield break;
+            }
             SteadyBody(gc);
             RemoveZombies(gc);
             SkipTo(gc, 11.0);

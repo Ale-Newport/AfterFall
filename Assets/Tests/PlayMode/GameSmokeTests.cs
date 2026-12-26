@@ -770,6 +770,8 @@ namespace Afterfall.Tests.PlayMode
             yield return StartGame(4332);
             AudioDirector audio = Game.Audio;
             for (float until = Time.realtimeSinceStartup + 30f; Time.realtimeSinceStartup < until && !audio.Voices.Any(v => v.Held && v.Source.loop);) yield return null;
+            for (float until = Time.realtimeSinceStartup + 3.5f; Time.realtimeSinceStartup < until && !audio.StandsStill;) yield return null;
+            if (audio.StandsStill) Assert.Ignore("This machine takes no sound now (is its screen locked?).");
             SoundVoice[] loops = audio.Voices.Where(v => v.Held && v.Source.loop).ToArray();
             Assert.IsNotEmpty(loops, "a wind, a field or a wood is heard at the start");
             AudioClip bed = loops[0].Source.clip;

@@ -2,25 +2,23 @@ using UnityEngine;
 
 namespace Afterfall.Presentation
 {
-    // The machine behind the sounds can stop or be exchanged while the game runs: headphones are plugged in, a screen with
-    // speakers goes to sleep, the system restarts its audio. Unity then ends everything that sounds, and with an engine that
-    // stands still no one-shot ever ends and none is free for the next.
+    // The machine behind the sounds can be exchanged or stand still while the game runs: headphones are plugged in, a screen
+    // with speakers goes to sleep, the session is locked. With another device Unity ends everything that sounds. With an
+    // engine that stands still no one-shot ever ends by itself, and none would be free for the next.
     public sealed partial class AudioDirector
     {
         /// <summary>Seconds a one-shot may take longer than its length before its voice is taken back.</summary>
         private const float Grace = 1f;
 
-        /// <summary>Seconds without a single new sample until the engine is started again, and how often that is tried.</summary>
+        /// <summary>Seconds without a single new sample until the engine counts as standing still.</summary>
         private const float StillFor = 2f;
-
-        private const int Tries = 3;
 
         /// <summary>Seconds in which sounds could go on; it stands still while a pause holds them.</summary>
         private float _heardTime;
 
         private double _samplesAt;
         private float _still;
-        private int _tried, _stillFrames;
+        private int _stillFrames;
         private bool _renew;
 
         /// <summary>How often the sounds were begun anew because the device had changed or stood still.</summary>
@@ -28,6 +26,9 @@ namespace Afterfall.Presentation
 
         /// <summary>One-shots that had to be stopped because they did not end by themselves.</summary>
         public int Overdue { get; private set; }
+
+        /// <summary>The machine takes no sound at the moment (a locked session, a device that has gone).</summary>
+        public bool StandsStill { get; private set; }
 
         private void OnDevice(bool changed) => _renew = true;
 
@@ -39,11 +40,6 @@ namespace Afterfall.Presentation
         private void WatchDevice(float dt)
         {
             _heardTime += dt;
-            if (_renew)
-            {
-                _renew = false;
-                Renew();
-            }
             foreach (SoundVoice v in _voices)
             {
                 if (_heardTime <= v.Ends || !v.Playing) continue;
@@ -57,20 +53,22 @@ namespace Afterfall.Presentation
                 _samplesAt = samples;
                 _still = 0f;
                 _stillFrames = 0;
-                _tried = 0;
-                return;
+                _renew |= StandsStill;
+                StandsStill = false;
             }
-            // One long frame is no engine that stands still.
-            _still += dt;
-            if (++_stillFrames < 30 || _still < StillFor || _tried >= Tries) return;
-            _tried++;
-            _still = 0f;
-            _stillFrames = 0;
-            Debug.LogWarning("[Afterfall] The audio engine stands still and is started again.");
-            AudioSettings.Reset(AudioSettings.GetConfiguration());
+            else
+            {
+                // One long frame is no engine that stands still.
+                _still += dt;
+                StandsStill |= ++_stillFrames >= 30 && _still >= StillFor;
+            }
+            // What is begun on an engine that stands still is not heard later either: wait until it runs.
+            if (!_renew || StandsStill) return;
+            _renew = false;
+            Renew();
         }
 
-        /// <summary>The device is another one or new: loops go on, music and radio come in again where they should be by now.</summary>
+        /// <summary>The device is another one or runs again: loops go on, music and radio come in where they should be by now.</summary>
         private void Renew()
         {
             Renewals++;
