@@ -65,6 +65,48 @@ namespace Afterfall.Tests
             return s.World.Corpses[z.Id];
         }
 
+        /// <summary>The least distance between two bodies from ankles to neck.</summary>
+        private static float Apart(CorpseState a, CorpseState b)
+        {
+            float least = float.MaxValue;
+            for (float i = 0.15f; i < CorpseRules.Length; i += 0.1f)
+                for (float j = 0.15f; j < CorpseRules.Length; j += 0.1f)
+                    least = Math.Min(least, Vec3.DistanceXZ(a.Position + CorpseRules.Along(a) * i, b.Position + CorpseRules.Along(b) * j));
+            return least;
+        }
+
+        [Test]
+        public void KilledOnOneSpot_TheyLieBesideEachOther_NotInEachOther()
+        {
+            GameSession s = Session(9120);
+            Vec3 p = s.Player.Position;
+            var bodies = new List<CorpseState>();
+            for (int i = 0; i < 3; i++) bodies.Add(Killed(s, Facing(s, 6f), p, new HitImpact { Kind = HitKind.Stab }));
+            Assert.AreEqual(p.X + 6f, bodies[0].Position.X, 1e-3f, "the first lies where it fell");
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.LessOrEqual(Vec3.DistanceXZ(bodies[i].Position, bodies[0].Position), CorpseRules.MostAside + 0.01f);
+                for (int j = 0; j < i; j++) Assert.Greater(Apart(bodies[i], bodies[j]), 0.35f, $"{i} and {j}");
+            }
+            // Two that die in the same moment make room for each other too.
+            ZombieState a = Facing(s, 12f), b = Facing(s, 12f);
+            s.Zombies.Damage(a.Id, 1000f, p, new HitImpact { Kind = HitKind.Stab });
+            s.Zombies.Damage(b.Id, 1000f, p, new HitImpact { Kind = HitKind.Stab });
+            TestSupport.Run(s, CorpseRules.SettleSeconds + 0.2, 0.1);
+            Assert.Greater(Apart(s.World.Corpses[a.Id], s.World.Corpses[b.Id]), 0.35f);
+        }
+
+        [Test]
+        public void WhereAWallIsInTheWay_ABodyStaysOnItsSide()
+        {
+            Vec3 along = new Vec3(0f, 0f, 1f), feet = new Vec3(10f, 0f, 10f);
+            var others = new List<(Vec3, Vec3)> { (feet, along) };
+            Vec3 at = CorpseRules.Beside(feet, along, others, to => to.X > 10.1f ? new Vec3(10.1f, 0f, to.Z) : to);
+            Assert.Less(at.X, 10f - CorpseRules.LieApart + 0.01f, "it falls to the free side");
+            Assert.AreEqual(feet, CorpseRules.Beside(feet, along, others, _ => feet), "shut in, it lies where it fell");
+            Assert.AreEqual(feet, CorpseRules.Beside(feet, along, new List<(Vec3, Vec3)> { (feet + new Vec3(2f, 0f, 0f), along) }, to => to), "there is room");
+        }
+
         [Test]
         public void AKilledInfected_BecomesABodyThatStays()
         {

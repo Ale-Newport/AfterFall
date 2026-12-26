@@ -111,14 +111,58 @@ namespace Afterfall.Domain.Corpses
         public const float Length = 1.75f;
 
         /// <summary>Which way a body lies from its feet, in the ground plane.</summary>
-        public static Vec3 Along(CorpseState c)
+        public static Vec3 Along(CorpseState c) => Along(c.Yaw, c.OnFace);
+
+        public static Vec3 Along(float yaw, bool onFace)
         {
-            double r = c.Yaw * Math.PI / 180.0, s = c.OnFace ? 1.0 : -1.0;
+            double r = yaw * Math.PI / 180.0, s = onFace ? 1.0 : -1.0;
             return new Vec3((float)(Math.Sin(r) * s), 0f, (float)(Math.Cos(r) * s));
         }
 
         /// <summary>The middle of a body, about where its pockets are.</summary>
         public static Vec3 Middle(CorpseState c) => c.Position + Along(c) * (Length * 0.5f);
+
+        /// <summary>How far apart bodies lie beside each other (m), and how far one goes for that as it falls.</summary>
+        public const float LieApart = 0.5f, MostAside = 0.9f;
+
+        /// <summary>
+        /// Where the feet of a body that lies <paramref name="along"/> come to rest, so that it does not lie in one of the
+        /// <paramref name="others"/>: where it falls when there is room, else the nearest place beside it, else the one with the
+        /// most room. <paramref name="reach"/> says how far towards a place it gets (walls).
+        /// </summary>
+        public static Vec3 Beside(Vec3 feet, Vec3 along, IReadOnlyList<(Vec3 Feet, Vec3 Along)> others, Func<Vec3, Vec3> reach)
+        {
+            float most = Room(feet, along, others);
+            Vec3 best = feet, side = new Vec3(along.Z, 0f, -along.X);
+            for (int step = 1; step <= 3 && most < LieApart; step++)
+                for (int way = 0; way < 8 && most < LieApart; way++)
+                {
+                    // To its sides first, then slantwise, last along its own length.
+                    double turn = AsideTurns[way] * Math.PI / 180.0;
+                    Vec3 at = reach(feet + (side * (float)Math.Cos(turn) + along * (float)Math.Sin(turn)) * (MostAside * step / 3f));
+                    float room = Room(at, along, others);
+                    if (room <= most + 0.01f) continue;
+                    most = room;
+                    best = at;
+                }
+            return best;
+        }
+
+        private static readonly int[] AsideTurns = { 0, 180, 45, 135, -45, -135, 90, -90 };
+
+        /// <summary>The least distance between a body and those that lie around it, from ankles to neck (m).</summary>
+        private static float Room(Vec3 feet, Vec3 along, IReadOnlyList<(Vec3 Feet, Vec3 Along)> others)
+        {
+            float least = float.MaxValue;
+            for (int i = 0; i < others.Count; i++)
+                for (float a = 0.15f; a < Length; a += 0.45f)
+                    for (float b = 0.15f; b < Length; b += 0.45f)
+                    {
+                        Vec3 p = feet + along * a, q = others[i].Feet + others[i].Along * b;
+                        if (Math.Abs(p.Y - q.Y) < 0.8f) least = Math.Min(least, Vec3.DistanceXZ(p, q));
+                    }
+            return least;
+        }
 
         /// <summary>
         /// Draws a body behind somebody who has it by the ankles: the feet come after them, the rest follows the feet like a

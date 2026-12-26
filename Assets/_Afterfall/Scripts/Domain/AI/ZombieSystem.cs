@@ -40,6 +40,13 @@ namespace Afterfall.Domain.AI
         WayToGoal WayTo(ZombieState zombie, Vec3 place);
     }
 
+    /// <summary>For adapters that know the walls around an infected.</summary>
+    public interface IRoomAdapter
+    {
+        /// <summary>How far an infected gets on its way straight to <paramref name="place"/>, a step away.</summary>
+        Vec3 Towards(ZombieState zombie, Vec3 place);
+    }
+
     /// <summary>
     /// Bridges the pure AI to a physical world. The game implements it with raycasts and
     /// NavMeshAgents; tests use <see cref="DirectZombieAdapter"/>.
@@ -52,7 +59,7 @@ namespace Afterfall.Domain.AI
     }
 
     /// <summary>Straight-line movement with unobstructed sight. Used headless and in tests.</summary>
-    public sealed class DirectZombieAdapter : IZombieWorldAdapter
+    public sealed class DirectZombieAdapter : IZombieWorldAdapter, IRoomAdapter
     {
         private readonly Dictionary<EntityId, Vec3> _destinations = new Dictionary<EntityId, Vec3>();
 
@@ -60,6 +67,8 @@ namespace Afterfall.Domain.AI
         public Func<Vec3, bool> IsBlocked { get; set; }
 
         public bool HasLineOfSight(ZombieState zombie, Vec3 target) => true;
+
+        public Vec3 Towards(ZombieState zombie, Vec3 place) => IsBlocked != null && IsBlocked(place) ? zombie.Position : place;
 
         public ZombieNavStatus GetNavStatus(ZombieState zombie)
         {
@@ -462,6 +471,7 @@ namespace Afterfall.Domain.AI
                 _world.Metrics.ZombiesKilled++;
                 Announce(z, attackerPosition, amount, impact);
                 EndFight(z);
+                if (!impact.RunOver) MakeRoom(z, a);
                 _bus?.Publish(new ZombieKilled(z.Id, z.Position));
                 Swell(z, a);
                 return true;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Corpses;
@@ -241,6 +242,31 @@ namespace Afterfall.Domain.AI
             if (impact.Kind == HitKind.None || along.X * along.X + along.Z * along.Z < 1e-4f) return;
             double yaw = z.Yaw * Math.PI / 180.0;
             z.FellForward = along.X * Math.Sin(yaw) + along.Z * Math.Cos(yaw) > 0.0;
+        }
+
+        private readonly List<(Vec3 Feet, Vec3 Along)> _lying = new List<(Vec3, Vec3)>();
+
+        /// <summary>One that is killed where others lie already comes down beside them, not in them.</summary>
+        private void MakeRoom(ZombieState z, ZombieArchetype a)
+        {
+            if (!(Adapter is IRoomAdapter room)) return;
+            const float near = 2f * CorpseRules.Length + CorpseRules.MostAside;
+            _lying.Clear();
+            foreach (CorpseState c in _world.Corpses.Values)
+                if (!c.Held && Vec3.Distance(c.Position, z.Position) < near) _lying.Add((c.Position, CorpseRules.Along(c)));
+            foreach (ZombieState o in _world.Zombies.Values)
+                if (o.IsDead && !o.Id.Equals(z.Id) && Vec3.Distance(o.Position, z.Position) < near) _lying.Add(Lies(o, _content.Archetype(o.Archetype)));
+            if (_lying.Count == 0) return;
+            (Vec3 feet, Vec3 along) = Lies(z, a);
+            Vec3 at = z.Position, ahead = at - feet;
+            z.Position = CorpseRules.Beside(feet, along, _lying, place => room.Towards(z, place + ahead) - ahead) + ahead;
+        }
+
+        /// <summary>Where the feet of a fallen infected are and which way it lies from there (see <see cref="CorpseRules.Of(ZombieState, WorldState, bool)"/>).</summary>
+        private static (Vec3 Feet, Vec3 Along) Lies(ZombieState z, ZombieArchetype a)
+        {
+            Vec3 along = CorpseRules.Along(z.Yaw, z.FellForward || a.Crawls);
+            return (a.Crawls ? z.Position - along * z.Ahead : z.Position, along);
         }
 
         private void Announce(ZombieState z, Vec3 from, float amount, HitImpact impact)
