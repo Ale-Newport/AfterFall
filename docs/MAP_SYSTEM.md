@@ -59,7 +59,7 @@ Preview without Unity: `dotnet run -c Release --project tools/dotnet/ArtPreview 
 - In the basin the network has about 23 500 junctions and bends before any chunk streets; it builds in 40–60 ms and a 64 km route is planned in about 10 ms (headless, Apple M2 Max).
 
 ## Strategic view
-The strategic camera keeps its own fog plane over the 3D world (from the same `ExplorationState`) for local management. The world map is for regional travel. Both use world coordinates and the same discovery data, so what is explored in one is explored in the other.
+The strategic camera lays the same `ExplorationState` over the 3D world for local management: one sheet over the picture (`Resources/FogOfWar.shader`) asks the depth texture where each pixel stands, so a crown or a roof on unexplored land is as dark as the ground under it. The world map is for regional travel. Both use world coordinates and the same discovery data, so what is explored in one is explored in the other.
 
 ## Saves
 `WorldDto.Navigation` holds the markers (id, name, position, kind) and the waypoint. Older saves have none and load with an empty list. Marker ids come from the world's id allocator and are never reused.
