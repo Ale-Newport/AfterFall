@@ -16,7 +16,9 @@ namespace Afterfall.Presentation
                 Color paint = Color.grey;
                 if (def.Paints != null && def.Paints.Length > 0) ColorUtility.TryParseHtmlString(def.Paints[n % def.Paints.Length], out paint);
                 GameObject go = Subject(def.Id);
-                var body = new Bodywork(go.transform, VehicleKit.Of(def.Visual), "Whole") { Bits = CarBits.Of(paint, 100f, 0.1f, n) };
+                string number = NumberPlates.Of(new VehicleState { SeedKey = "gallery:" + def.Id });
+                var body = new Bodywork(go.transform, VehicleKit.Of(def.Visual), "Whole", number) { Bits = CarBits.Of(paint, 100f, 0.1f, n) };
+                body.Tick(0f);
                 body.Bar(true);
                 yield return Shoot("vehicles/" + def.Id, go, 35f, 12f, 1.3f);
                 yield return Shoot("vehicles/" + def.Id + "_side", go, 90f, 6f, 1.3f);
@@ -35,7 +37,9 @@ namespace Afterfall.Presentation
                     var one = new GameObject("Level " + i);
                     one.transform.SetParent(levels.transform, false);
                     one.transform.localPosition = new Vector3(i * -(def.SizeX + 0.7f), 0f, 0f);
-                    new Bodywork(one.transform, VehicleKit.Of(def.Visual), "Whole") { Bits = CarBits.Of(paint, 100f, 0.1f, n) }.Root.GetComponent<LODGroup>().ForceLOD(i);
+                    var at = new Bodywork(one.transform, VehicleKit.Of(def.Visual), "Whole", number) { Bits = CarBits.Of(paint, 100f, 0.1f, n) };
+                    at.Tick(0f);
+                    at.Root.GetComponent<LODGroup>().ForceLOD(i);
                 }
                 yield return Shoot("vehicles/" + def.Id + "_levels", levels, 25f, 14f, 1.5f);
                 Destroy(levels);

@@ -243,7 +243,7 @@ namespace Afterfall.Presentation.Art
                 Windscreen = Pane(-1.02f, 0.07f, 1.02f, 0.9f, 0.09f), RearPane = Pane(-0.99f, 0.08f, 0.99f, 0.88f, 0.1f),
                 Back = BackDoor.Lid, LidHinge = V(0f, 0.98f, -1.62f), BonnetHinge = V(0f, 0.92f, 1.08f),
                 Filler = V(0.9f, 0.82f, -1.72f), Flap = Pane(-1.8f, 0.745f, -1.64f, 0.895f, 0.03f), Seat = V(-0.38f, 0.2f, -0.02f), RearSeatZ = -0.92f, FloorY = 0.236f, CabinBack = -1.42f, DashZ = 0.62f, SteeringWheel = V(-0.38f, 0.92f, 0.42f),
-                MirrorZ = 0.64f, MirrorY = 1.03f, StripLow = 0.47f, StripHigh = 0.535f, Strip = Black, PlateText = "KB 48 217"
+                MirrorZ = 0.64f, MirrorY = 1.03f, StripLow = 0.47f, StripHigh = 0.535f, Strip = Black
             };
             p.Joined();
             p.Doors = new[] { Fore(p, -0.13f, 0.04f, 0.27f, 1.38f), Aft(p, -0.13f, 0.04f, 0.27f, 1.38f, -1.16f, -0.93f) };
@@ -276,7 +276,6 @@ namespace Afterfall.Presentation.Art
             p.StripLow = p.StripHigh = 0f;
             p.MirrorCoat = Black;
             p.HandleCoat = Chrome;
-            p.PlateText = "KT 3107";
             p.Cloth = new Coat(CarStuff.Trim, 0.035f, 0.03f, 0.027f);
             return p;
         }
@@ -306,7 +305,7 @@ namespace Afterfall.Presentation.Art
                 Windscreen = Pane(-1.02f, 0.07f, 1.02f, 0.9f, 0.09f), RearPane = Pane(-0.94f, 0.14f, 0.94f, 0.86f, 0.1f),
                 Back = BackDoor.Hatch, LidHinge = V(0f, 1.4f, -1.39f), BonnetHinge = V(0f, 0.93f, 0.92f), Open = true,
                 Filler = V(0.85f, 0.84f, -1.45f), Flap = Pane(-1.53f, 0.79f, -1.38f, 0.92f, 0.06f), Seat = V(-0.36f, 0.2f, -0.02f), RearSeatZ = -0.86f, FloorY = 0.236f, CabinBack = -1.12f, DashZ = 0.56f, SteeringWheel = V(-0.36f, 0.92f, 0.4f),
-                MirrorZ = 0.53f, MirrorY = 1.04f, StripLow = 0.44f, StripHigh = 0.5f, Strip = Black, PlateText = "NB 71 604", ExhaustX = -0.46f, PlateBackY = 0.74f, PlateFrontY = 0.44f,
+                MirrorZ = 0.53f, MirrorY = 1.04f, StripLow = 0.44f, StripHigh = 0.5f, Strip = Black, ExhaustX = -0.46f, PlateBackY = 0.74f, PlateFrontY = 0.44f,
                 Cloth = new Coat(CarStuff.Cloth, 0.06f, 0.062f, 0.066f, 0f, CarLight.None, 0.5f)
             };
             p.Joined();
@@ -350,7 +349,7 @@ namespace Afterfall.Presentation.Art
                 Windscreen = Pane(-1.03f, 0.07f, 1.03f, 0.9f, 0.08f), RearPane = Pane(-0.95f, 0.13f, 0.95f, 0.87f, 0.08f),
                 Back = BackDoor.Hatch, LidHinge = V(0f, 1.43f, -2.05f), BonnetHinge = V(0f, 0.95f, 1.13f), Open = true, Rails = true,
                 Filler = V(0.9f, 0.84f, -1.85f), Flap = Pane(-1.93f, 0.77f, -1.78f, 0.91f, 0.02f), Seat = V(-0.38f, 0.2f, -0.02f), RearSeatZ = -0.95f, FloorY = 0.236f, CabinBack = -1.24f, DashZ = 0.66f, SteeringWheel = V(-0.38f, 0.92f, 0.44f),
-                MirrorZ = 0.72f, MirrorY = 1.03f, StripLow = 0.44f, StripHigh = 0.51f, Strip = Black, PlateText = "MB 30 958", ExhaustX = -0.55f, PlateBackY = 0.72f, PlateFrontY = 0.42f, HandleCoat = Chrome,
+                MirrorZ = 0.72f, MirrorY = 1.03f, StripLow = 0.44f, StripHigh = 0.51f, Strip = Black, ExhaustX = -0.55f, PlateBackY = 0.72f, PlateFrontY = 0.42f, HandleCoat = Chrome,
                 Cloth = new Coat(CarStuff.Cloth, 0.11f, 0.08f, 0.055f), Fascia = new Coat(CarStuff.Trim, 0.075f, 0.055f, 0.04f), Carpet = new Coat(CarStuff.Cloth, 0.05f, 0.038f, 0.028f, 0f, CarLight.None, 1f)
             };
             p.Joined();
@@ -394,7 +393,7 @@ namespace Afterfall.Presentation.Art
                 Windscreen = Pane(-1.03f, 0.07f, 1.03f, 0.9f, 0.08f), RearPane = Pane(-0.93f, 0.16f, 0.93f, 0.84f, 0.08f),
                 Back = BackDoor.Hatch, LidHinge = V(0f, 1.73f, -2.03f), BonnetHinge = V(0f, 1.12f, 1.02f), Open = true, Rails = true, Spare = true, Steps = true,
                 Filler = V(0.96f, 0.98f, -1.7f), Flap = Pane(-1.78f, 0.91f, -1.62f, 1.05f, 0.02f), Seat = V(-0.4f, 0.42f, -0.02f), RearSeatZ = -0.92f, FloorY = 0.436f, CabinBack = -1.2f, DashZ = 0.6f, SteeringWheel = V(-0.4f, 1.13f, 0.4f),
-                MirrorZ = 0.72f, MirrorY = 1.235f, StripLow = 0.6f, StripHigh = 0.72f, Strip = Black, PlateText = "PC 12 480", ExhaustX = -0.6f, PlateBackY = 0.62f, PlateBackOnBumper = true, PlateFrontY = 0.62f,
+                MirrorZ = 0.72f, MirrorY = 1.235f, StripLow = 0.6f, StripHigh = 0.72f, Strip = Black, ExhaustX = -0.6f, PlateBackY = 0.62f, PlateBackOnBumper = true, PlateFrontY = 0.62f,
                 Cloth = new Coat(CarStuff.Cloth, 0.08f, 0.078f, 0.07f)
             };
             p.Joined();

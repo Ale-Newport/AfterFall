@@ -75,6 +75,8 @@ internal sealed class CarPicture
             Matrix4x4 m = part.Swing == 0f || open == 0f ? pose
                 : Matrix4x4.CreateTranslation(-part.Hinge) * Matrix4x4.CreateFromAxisAngle(part.Axis, part.Swing * open * MathF.PI / 180f) * Matrix4x4.CreateTranslation(part.Hinge) * pose;
             Add(part.Mesh, m, look);
+            foreach (CarPlate plate in car.Figures.Plates)
+                if (plate.On == part.Name && car.Level < 2) Add(CarForge.Number(plate, "MB-2187"), m, look);
         }
         foreach (Vector3 at in car.Figures.Wheels)
         {

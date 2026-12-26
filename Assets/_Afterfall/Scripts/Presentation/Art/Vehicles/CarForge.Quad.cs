@@ -83,11 +83,8 @@ namespace Afterfall.Presentation.Art
                 Matrix4x4 board = Matrix4x4.CreateRotationX(65f * MathF.PI / 180f) * Matrix4x4.CreateTranslation(0f, middle.Y + 0.027f, middle.Z + 0.009f);
                 if (Near) Dial(board, V(0f, 0f), 0.032f, 6, 0.05f);
             }
-            if (Near)
-            {
-                NumberPlate(body, V(0f, 0.66f, -0.985f), false);
-                Put(Box(V(0f, 0.66f, -0.977f), V(0.3f, 0.145f, 0.006f), 0f), black);
-            }
+            NumberPlate(body, V(0f, 0.66f, -0.985f), false);
+            Put(Box(V(0f, 0.66f, -0.977f), V(0.3f, 0.145f, 0.006f), 0f), black);
         }
 
         /// <summary>The guard over a wheel of the left side.</summary>

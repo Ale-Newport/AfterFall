@@ -60,6 +60,7 @@ namespace Afterfall.Presentation
                 yield return CarsInARow(gc, row);
                 foreach (VehicleView v in row) s.World.RemoveVehicle(v.Id);
                 yield return null;
+                yield return CarsPlates(gc);
                 yield return CarsWorn(gc);
                 yield return CarsWrecks(gc);
                 foreach (string kind in new[] { "sedan", "van", "suv", "atv" }) yield return CarsAtTheWheel(gc, kind);
@@ -204,6 +205,45 @@ namespace Afterfall.Presentation
             SkipTo(gc, 11.0);
             Film(gc, false);
             yield return Seconds(2f);
+        }
+
+        // ------------------------------------------------------------------ number plates
+
+        /// <summary>Two sedans side by side: each wears its own number, and the one with a key the number on it.</summary>
+        private IEnumerator CarsPlates(GameController gc)
+        {
+            GameSession s = gc.Session;
+            var pair = new List<VehicleView>();
+            foreach (string lockId in new[] { "Blue sedan · MB-2187", "" })
+            {
+                VehicleState v = VehicleService.Create(s.World, s.Content, s.Content.Vehicle("sedan"), CountryLane.At(gc, CarsStand + pair.Count * 2.5f, -1f).ToSim(), CountryLane.Yaw + 90f);
+                v.SeedKey = "cars:plate:" + pair.Count;
+                v.Paint = pair.Count * 2;
+                v.LockId = lockId;
+                s.World.AddVehicle(v);
+                yield return Until(() => gc.Sync.VehicleViewOf(v.Id) != null, 10f);
+                pair.Add(gc.Sync.VehicleViewOf(v.Id));
+            }
+            yield return Seconds(1f);
+            Check(pair.All(v => v != null && v.Body.Signed == 2) && pair[0].Body.Number == "MB-2187" && pair[1].Body.Number != pair[0].Body.Number,
+                $"Two sedans wear numbers of their own: {pair[0]?.Body.Number}, as on its key, and {pair[1]?.Body.Number}");
+            if (pair.All(v => v != null))
+            {
+                StandAndLook(gc, Ground(gc, pair[0].transform.position + pair[0].transform.right * 6f), pair[0].transform.position);
+                Film(gc, true);
+                Vector3 nose = (pair[0].transform.position + pair[1].transform.position) * 0.5f + pair[0].transform.forward * 2.2f;
+                PlaceCamera(gc, nose + pair[0].transform.forward * 3.4f + Vector3.up * 1.1f, nose + Vector3.up * 0.55f, 46f);
+                yield return Seconds(0.8f);
+                yield return Capture("cars_plates_1_front");
+                Vector3 tail = nose - pair[0].transform.forward * 4.4f;
+                PlaceCamera(gc, tail - pair[0].transform.forward * 9f + Vector3.up * 1.5f, tail + Vector3.up * 0.75f, 30f);
+                yield return Seconds(0.8f);
+                yield return Capture("cars_plates_2_behind_at_nine_metres");
+                Film(gc, false);
+            }
+            foreach (VehicleView v in pair)
+                if (v != null) s.World.RemoveVehicle(v.Id);
+            yield return null;
         }
 
         // ------------------------------------------------------------------ worn, dented, burnt

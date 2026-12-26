@@ -44,7 +44,7 @@ namespace Afterfall.Presentation
                 }
                 _radius = def.WheelRadius;
                 _look = LookOf(state, def, coat);
-                _body = new Bodywork(Root, kit, "Through traffic") { Bits = _look };
+                _body = new Bodywork(Root, kit, "Through traffic", NumberPlates.Of(state)) { Bits = _look };
                 Headlight = MeshFactory.CarHeadlight(kit.Figures);
                 _glow = Shapes.Mesh(Root, "Glow", MeshFactory.CarGlow(kit), CityLights.CarGlow, Vector3.zero, null, false);
                 _glow.SetActive(false);
@@ -59,6 +59,7 @@ namespace Afterfall.Presentation
                 bool dark = CityLights.Night > 0.02f;
                 if (_glow.activeSelf != dark) _glow.SetActive(dark);
                 _body.Bits = _look | (dark ? CarBits.Lamps : 0) | (car.Braking && distanceSquared < Brakes * Brakes ? CarBits.Brakes : 0);
+                _body.Tick(Mathf.Sqrt(distanceSquared));
                 bool rolls = distanceSquared < Rolls * Rolls;
                 _body.Live = rolls;
                 if (rolls)

@@ -28,6 +28,15 @@ namespace Afterfall.Presentation.Art
         public Vector3 Handle;
     }
 
+    /// <summary>Where a number plate is: its face looks along -z before it is posed.</summary>
+    public struct CarPlate
+    {
+        public Matrix4x4 Pose;
+
+        /// <summary>The name of the part it is screwed to.</summary>
+        public string On;
+    }
+
     /// <summary>A simple solid around a stretch of a vehicle, for the physics: the corners of a convex body.</summary>
     public sealed class CarSolid
     {
@@ -91,6 +100,9 @@ namespace Afterfall.Presentation.Art
         public float SteeringRadius, SteeringLean;
 
         public CarDoor[] Doors = Array.Empty<CarDoor>();
+
+        /// <summary>Its number plates: the one in front, if it has one, and the one behind.</summary>
+        public CarPlate[] Plates = Array.Empty<CarPlate>();
         public Vector3 Filler, Glovebox;
 
         /// <summary>Where the chain is hooked in, and the open end of the exhaust.</summary>

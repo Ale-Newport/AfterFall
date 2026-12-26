@@ -147,7 +147,6 @@ namespace Afterfall.Presentation.Art
         public Vector3 Seat;
         public float RearSeatZ, FloorY, CabinBack, DashZ;
         public bool RearSeats = true;
-        public string PlateText;
 
         public float Deck(float x, float z)
         {

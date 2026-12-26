@@ -300,6 +300,49 @@ namespace Afterfall.Tests.EditMode
             foreach (VehiclePart part in new[] { VehiclePart.Hood, VehiclePart.Trunk, VehiclePart.Door, VehiclePart.FuelFiller }) Assert.Greater(hits.TryGetValue(part, out int n) ? n : 0, part == VehiclePart.FuelFiller ? 0 : 60, part.ToString());
         }
 
+        /// <summary>The boards are shared by all vehicles of a kind, so no number may be on them; each vehicle's own lies just before them.</summary>
+        [Test]
+        public void Plates_AreBlank_AndCarryTheNumberOfEachVehicle([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarPlate[] plates = Car(visual).Figures.Plates;
+            Assert.AreEqual(visual == "atv" ? 1 : 2, plates.Length);
+            for (int level = 0; level < CarForge.Levels; level++)
+            {
+                CarModel m = Car(visual, level);
+                Assert.AreEqual(plates.Length, m.Figures.Plates.Length);
+                for (int i = 0; i < plates.Length; i++)
+                {
+                    // Far off nothing opens and all of it is one body.
+                    Assert.AreEqual(level < 2 ? plates[i].On : m.Body.Name, m.Figures.Plates[i].On);
+                    Assert.Less(Vector3.Distance(plates[i].Pose.Translation, m.Figures.Plates[i].Pose.Translation), 0.001f, "at every distance in the same place");
+                    CarPart part = m.Parts().Single(p => p.Name == m.Figures.Plates[i].On);
+                    Matrix4x4.Invert(plates[i].Pose, out Matrix4x4 into);
+                    int board = 0;
+                    foreach (CarVertex v in part.Mesh.Vertices)
+                    {
+                        Vector3 p = Vector3.Transform(v.P, into);
+                        if (v.K.X != (float)CarStuff.Enamel || Math.Abs(p.X) > 0.156f || Math.Abs(p.Y) > 0.079f || Math.Abs(p.Z) > 0.0125f) continue;
+                        if (v.C.X > 0.3f) board++;
+                        else Assert.IsTrue(level == 0 && p.Y > 0.035f, $"something is written on the shared board at {p}, level {level}");
+                    }
+                    Assert.GreaterOrEqual(board, 8, "the board of the plate");
+                }
+            }
+            foreach (CarPlate plate in plates)
+            {
+                CarMesh one = CarForge.Number(plate, "MB-2187"), two = CarForge.Number(plate, "KC-4410");
+                Matrix4x4.Invert(plate.Pose, out Matrix4x4 into);
+                foreach (CarVertex v in one.Vertices.Concat(two.Vertices))
+                {
+                    Vector3 p = Vector3.Transform(v.P, into);
+                    Assert.IsTrue(Math.Abs(p.X) < 0.146f && p.Y > -0.06f && p.Y < 0.03f, $"on the board, below the name of the district: {p}");
+                    Assert.That(p.Z, Is.InRange(-0.004f, -0.001f), "just before it");
+                }
+                Assert.Greater(one.Triangles, 40);
+                Assert.IsFalse(one.Vertices.Select(v => v.P).SequenceEqual(two.Vertices.Select(v => v.P)));
+            }
+        }
+
         [Test]
         public void Lamps_AreWhereTheDentsLookForThem([ValueSource(nameof(Bodies))] string visual)
         {

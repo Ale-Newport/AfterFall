@@ -33,6 +33,8 @@ namespace Afterfall.Presentation.Art
                 new Skin { Out = Out.Cut(view, region, only), In = In?.Cut(view, region, only) };
         }
 
+        private readonly List<CarPlate> _plates = new List<CarPlate>();
+
         /// <summary>What a fire left: no glass, no plastic, no tyres.</summary>
         private bool _wreck;
 

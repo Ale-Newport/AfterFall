@@ -156,16 +156,23 @@ namespace Afterfall.Presentation.Art
             return far + (b.StripHigh > b.StripLow ? 0.007f : 0f);
         }
 
-        /// <summary>A number plate of the district of Kessel Basin.</summary>
+        private static readonly Coat Ink = new Coat(CarStuff.Enamel, 0.012f, 0.05f, 0.1f, 0.2f);
+
+        /// <summary>A number plate of the district of Kessel Basin. The number is each vehicle's own (<see cref="Number"/>).</summary>
         private void NumberPlate(CarPart to, Vector3 at, bool front)
         {
             Matrix4x4 pose = Set(at, 0f, front ? 180f : 0f);
+            _plates.Add(new CarPlate { Pose = pose, On = to.Name });
             to.Mesh.Add(Plate(Pane(-0.155f, -0.0775f, 0.155f, 0.0775f, 0.012f, Near ? 3 : 1), 0.012f).Moved(pose).Dress(new Coat(CarStuff.Enamel, 0.62f, 0.63f, 0.6f, 0.4f)));
-            if (_level > 1) return;
-            var ink = new Coat(CarStuff.Enamel, 0.012f, 0.05f, 0.1f, 0.2f);
-            float before = Near ? -0.0012f : -0.003f;
-            to.Mesh.Add(Letters(_plan.PlateText, 0.066f, 0.285f).Moved(Set(V(0f, -0.014f, before)) * pose).Dress(ink));
-            if (Near) to.Mesh.Add(Letters("KESSEL BASIN", 0.021f).Moved(Set(V(0f, 0.053f, before)) * pose).Dress(ink));
+            if (Near) to.Mesh.Add(Letters("KESSEL BASIN", 0.021f).Moved(Set(V(0f, 0.053f, -0.0012f)) * pose).Dress(Ink));
+        }
+
+        /// <summary>The signs of a number on one of the plates, in the frame of the vehicle.</summary>
+        public static CarMesh Number(CarPlate plate, string number)
+        {
+            var m = new CarMesh();
+            m.Add(Letters(number, 0.066f, 0.285f).Moved(Set(V(0f, -0.014f, -0.002f)) * plate.Pose).Dress(Ink));
+            return m;
         }
 
         private void Wipers()

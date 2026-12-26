@@ -450,6 +450,7 @@ namespace Afterfall.Tests.EditMode
             {
                 Assert.IsTrue(v.KeyInIgnition);
                 Assert.IsFalse(v.EngineOn);
+                StringAssert.EndsWith(" · " + NumberPlates.Of(new VehicleState { SeedKey = v.SeedKey }), v.LockId, "It wears the plate it was driven with");
                 Assert.AreEqual(1, v.DoorsOpen);
                 Assert.Greater(v.Fuel, 0);
                 Assert.IsFalse(g.Traffic.Districts.Any(d => d.Heads.Any(h => Vec3.DistanceXZ(h.Bar, v.Position) < 1.5f)), "Not on a stop line");

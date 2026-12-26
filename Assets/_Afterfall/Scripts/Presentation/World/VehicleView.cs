@@ -76,7 +76,7 @@ namespace Afterfall.Presentation
             VehicleKit.Kit kit = VehicleKit.Of(Def.Visual);
             var model = new GameObject("Model") { layer = Layers.Vehicle };
             model.transform.SetParent(transform, false);
-            _body = new Bodywork(model.transform, kit, "Whole");
+            _body = new Bodywork(model.transform, kit, "Whole", NumberPlates.Of(v));
             Art.CarFigures figures = kit.Figures;
             _doorAngles = new float[_body.Doors.Length];
             _doorLatch = new float[_body.Doors.Length];

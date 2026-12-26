@@ -68,6 +68,7 @@ namespace Afterfall.Presentation
         }
 
         public readonly VehicleKit.Kit Kit;
+        public readonly string Number;
         public readonly Transform Root;
         public readonly Flap[] Doors, Lids;
         public readonly Flap Bonnet, Glovebox;
@@ -82,14 +83,17 @@ namespace Afterfall.Presentation
         private readonly Dented[] _dented = new Dented[CarForge.Levels];
         private CarMark[] _marks = Array.Empty<CarMark>();
         private MeshRenderer _bar;
+        private MeshRenderer[] _signs;
         private uint _bits;
         private bool _live, _open;
 
         /// <param name="root">The object it is drawn under, in the vehicle's frame.</param>
         /// <param name="name">The name of the object that shows it across the street.</param>
-        public Bodywork(Transform root, VehicleKit.Kit kit, string name)
+        /// <param name="number">What its plates say (<see cref="Afterfall.Domain.Vehicles.NumberPlates"/>); null leaves them blank.</param>
+        public Bodywork(Transform root, VehicleKit.Kit kit, string name, string number = null)
         {
             Kit = kit;
+            Number = number;
             Root = root;
             VehicleKit.Piece[] pieces = kit.Levels[0].Pieces;
             _flaps = new Flap[pieces.Length];
@@ -149,6 +153,7 @@ namespace Afterfall.Presentation
                 Set(_shade);
                 foreach (MeshRenderer[] row in _pieces) Set(row);
                 foreach (MeshRenderer[] row in _wheels) Set(row);
+                Set(_signs);
                 if (_bar != null) _bar.SetShaderUserValue(_bits);
             }
         }
@@ -194,6 +199,29 @@ namespace Afterfall.Presentation
             }
             _bar.gameObject.SetActive(on);
             return true;
+        }
+
+        /// <summary>How many plates show its number now.</summary>
+        internal int Signed => _signs?.Length ?? 0;
+
+        /// <summary>Writes the number on the plates, as they are bent now: the only shape that is not shared with others of its kind.</summary>
+        private void Sign()
+        {
+            MeshRenderer[] old = _signs;
+            CarPlate[] plates = Kit.Figures.Plates;
+            _signs = new MeshRenderer[plates.Length];
+            for (int i = 0; i < plates.Length; i++)
+            {
+                CarBlock number = CarBlock.Of("Number " + Number, CarForge.Number(plates[i], Number));
+                if (_marks.Length > 0) number = CarDents.Bend(number, System.Numerics.Vector3.Zero, _marks) ?? number;
+                Flap flap = Array.Find(_flaps, f => f != null && f.Name == plates[i].On);
+                _signs[i] = Draw(flap != null ? flap.Pivot : Root, "Number", VehicleKit.Upload(number), ShadowCastingMode.Off);
+                if (flap != null) _signs[i].transform.localPosition = -flap.Hinge;
+                StreamedMeshes.TakeOwnership(_signs[i].gameObject);
+            }
+            if (old != null)
+                foreach (MeshRenderer r in old) UnityEngine.Object.Destroy(r.gameObject);
+            Sort();
         }
 
         private void Show()
@@ -258,6 +286,7 @@ namespace Afterfall.Presentation
                     rows.Add(_shade[i]);
                     if (_pieces[i] != null) rows.AddRange(_pieces[i]);
                     if (_wheels[i] != null) rows.AddRange(_wheels[i]);
+                    if (_signs != null) rows.AddRange(_signs);
                 }
                 if (_bar != null) rows.Add(_bar);
                 lods[i] = new LOD(i < Reach.Length ? size / (2f * Mathf.Tan(Mathf.PI / 6f) * Reach[i]) : 0f, rows.ToArray());
@@ -290,11 +319,16 @@ namespace Afterfall.Presentation
             for (int i = 0; i < _dented.Length; i++)
                 if (marks.Length == 0) Forget(i);
                 else if (_dented[i] != null) _dented[i].Old = true;
+            if (marks.Length == 0 && _signs != null) Sign();
         }
 
-        /// <summary>Bends the levels that can be seen from <paramref name="away"/> metres, and lets go of those that cannot.</summary>
+        /// <summary>
+        /// Writes its number when somebody at <paramref name="away"/> metres could make it out, bends the levels that can be seen from
+        /// there, and lets go of those that cannot.
+        /// </summary>
         public void Tick(float away)
         {
+            if (_signs == null && Number != null && away < DentsWithin[Parted - 1]) Sign();
             if (_marks.Length == 0) return;
             for (int i = 0; i < _dented.Length; i++)
             {
@@ -303,6 +337,7 @@ namespace Afterfall.Presentation
                 {
                     if (!d.Work.IsCompleted) continue;
                     Take(i, d);
+                    if (i < Parted && _signs != null) Sign();
                     return; // one level a frame
                 }
                 if (d != null && away > DentsWithin[i] * Keep) Forget(i);

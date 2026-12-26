@@ -140,7 +140,7 @@ namespace Afterfall.Services
             left.Body = rng.Range(45f, 90f);
             left.Tyres = rng.Range(50f, 90f);
             left.Battery = rng.Range(40f, 90f);
-            left.LockId = $"{(source.DefId == "pickup" ? "Pickup" : "Sedan")} · KC-{1000 + rng.Range(0, 9000)}";
+            left.LockId = $"{(source.DefId == "pickup" ? "Pickup" : "Sedan")} · {NumberPlates.Of(source)}";
         }
     }
 }

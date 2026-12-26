@@ -15,7 +15,7 @@ namespace Afterfall.Presentation.Art
             {
                 Wheels = new[] { V(-p.HalfTrack, p.Radius, p.FrontAxle), V(p.HalfTrack, p.Radius, p.FrontAxle), V(-p.HalfTrack, p.Radius, p.RearAxle), V(p.HalfTrack, p.Radius, p.RearAxle) },
                 WheelRadius = p.Radius, Seat = p.Seat, Eye = p.Seat + V(0f, 1.02f, 0.1f), Filler = p.Filler,
-                SteeringWheel = p.SteeringWheel, SteeringRadius = p.SteeringRadius, SteeringLean = p.SteeringLean
+                SteeringWheel = p.SteeringWheel, SteeringRadius = p.SteeringRadius, SteeringLean = p.SteeringLean, Plates = _plates.ToArray()
             };
             if (p.Lower == null) OfQuad(f);
             else OfCar(f);
