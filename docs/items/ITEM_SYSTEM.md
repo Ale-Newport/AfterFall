@@ -237,7 +237,7 @@ Cooking is crafting at a lit campfire with the kitchen's tools (`catalog_kitchen
 
 Kitchen names were tidied ("Pot of Water and Pasta", "Bowl of Stew", "Forged Pot", "Slice of Pizza", "Processed
 Cheese"); a saucepan is a small pot (it held nothing before), an ice pick is a stabbing weapon, corkscrews and bottle
-openers are tableware, and a beer pack opens into six cans. New models: a saucepan, a pizza cutter, a strainer, a
+openers are tableware, and a six-pack of beer opens into six cans. New models: a saucepan, a pizza cutter, a strainer, a
 corkscrew, a basting brush, a bottle opener, a muffin tray (empty or filled) and a frying pan set down with a meal in
 it. Every dish shows what it holds: an open pot or saucepan of stew, soup, pasta or water, a bucket of soup, a bowl of
 stew or salad, a pan of eggs or vegetables, a tray of muffins.
@@ -338,7 +338,7 @@ it needs, a paste used up with it and what is left afterwards.
 | Item | Needs | Leaves the wall |
 |---|---|---|
 | Sage-Green Paint, Cream Paint (a tin each) | a paintbrush (`paint`: Paintbrush, Crafted Paintbrush, Painter's Brush) | painted sage green or cream |
-| Spray Paint | nothing | sprayed slate grey |
+| Spray Paint | nothing | sprayed slate gray |
 | Floral, Striped, Chevron and Diamond Wallpaper (a roll each) | a paintbrush and a bucket of wallpaper paste (plain or carved; the bucket comes back) | papered |
 | Bucket of Plaster, Carved Bucket of Plaster | a trowel (`plaster`: Plaster Trowel, Mason's Trowel, Wooden Mason's Trowel) | plastered, its cracks filled (mended to full health); the bucket comes back |
 
@@ -469,7 +469,7 @@ the kind's points and the colonist names it among their reasons (`ComfortStats.K
 | music | 2 | music to listen to | a CD player, a speaker; **with power** |
 | headphones | 1 | headphones for a quiet hour | headphones, earbuds; **with a player in store and power** |
 | grooming | 1 | a hair dryer that works | a hair dryer, a hair iron; **with power** |
-| cosmetics | 1 | make-up and a mirror to look their best | lipstick, eyeshadow, foundation, face paints, hair dye, a mirror |
+| cosmetics | 1 | makeup and a mirror to look their best | lipstick, eyeshadow, foundation, face paints, hair dye, a mirror |
 | instruments | 2 | an instrument to play in the evenings | acoustic guitar, banjo, violin, flute, harmonica, saxophone, trumpet |
 | band | 2 | an electric guitar and power to plug it in | electric and bass guitars, a keytar; **with power** |
 | instrument_kit | 1 | picks, sticks and a tuning fork for the instruments | a guitar pick, a drum stick, a tuning fork; **with an instrument in store** |

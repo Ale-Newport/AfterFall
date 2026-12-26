@@ -2,7 +2,9 @@
 
 ## December 26, 2026 · What stands on the label
 
-The names of the catalogue were made from ids that file a thing by its kind, so many read backwards ("Hatchet Bone", "Clay Jar Unfired", "Protective First Small Case Aid"). All 3,465 were read one by one and 1,079 corrected; ids, values, art and loot are untouched. What was wrong through a whole family is a rule in `tools/item-catalog/names.py`, the rest a table by id in the same file. Descriptions and 366 recipe names follow, and 130 descriptions that said something odd ("Worn on the underwear", "they grow into pepper jalapeno", "A melee weapon (auto)") were put right. The original car battery is now called Storage Battery, because the catalogue has a car battery of its own.
+The names of the catalogue were made from ids that file a thing by its kind, so many read backwards ("Hatchet Bone", "Clay Jar Unfired", "Protective First Small Case Aid"). All 3,465 were read one by one and 1,109 corrected; ids, values, art and loot are untouched. What was wrong through a whole family is a rule in `tools/item-catalog/names.py`, the rest a table by id in the same file. Descriptions and 370 recipe names follow, and 130 descriptions that said something odd ("Worn on the underwear", "they grow into pepper jalapeno", "A melee weapon (auto)") were put right. The original car battery is now called Storage Battery, because the catalogue has a car battery of its own.
+
+Item descriptions are spelled the American way like the names (tire, fiber, gray, liter); the vehicle window, the HUD and the recipe category "Jewellery" are not yet. Read on the way and left for a change of data: a tin of tuna is filed as fresh fish, a box of batteries opens into four storage batteries, and a cookie jar and a jar lid hold water.
 
 No two items and no two recipes share a name, and none is longer than 32 characters: the generator stops otherwise, and `ItemNameTests` checks the game's content. A comparison with the content of before found only `name` and `description` changed. Not yet looked at in Unity.
 
