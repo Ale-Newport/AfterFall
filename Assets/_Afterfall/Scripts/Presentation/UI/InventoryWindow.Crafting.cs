@@ -203,7 +203,7 @@ namespace Afterfall.Presentation.UI
                 default: Tag(row, where, null); break;
             }
             UiKit.SetClass(row.Button, "btn--selected", r.Id == _recipe);
-            UiKit.SetClass(row.Button, "btn--disabled", e.Standing != RecipeStanding.Ready);
+            UiKit.SetClass(row.Button, "recipe-row--far", e.Standing != RecipeStanding.Ready && r.Id != _recipe);
         }
 
         private static void Tag(Row row, string text, string tone)

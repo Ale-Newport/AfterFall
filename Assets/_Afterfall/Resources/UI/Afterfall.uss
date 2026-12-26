@@ -104,7 +104,10 @@
 .machine-row-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
 .machine-row-words > .row { height: 21px; }
 .recipe-needs { height: 18px; margin-left: 8px; font-size: 13px; color: rgb(170, 164, 148); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
-.recipe-row--far { background-color: rgb(40, 42, 37); border-color: rgb(78, 74, 60); }
+/* What cannot be made now: a darker row and a quieter name. The icon and what is missing stay as clear as ever. */
+.recipe-row.recipe-row--far { background-color: rgb(40, 42, 37); border-color: rgb(78, 74, 60); }
+.recipe-row.recipe-row--far:hover { background-color: rgb(58, 58, 48); }
+.recipe-row--far > .recipe-name { color: rgb(172, 166, 150); }
 .machine-facts { margin-top: 6px; min-height: 36px; font-size: 13px; }
 .machine-now { min-height: 52px; margin-top: 4px; }
 .machine-now-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
