@@ -336,6 +336,7 @@
 .guide-line { font-size: 15px; white-space: normal; margin-bottom: 4px; }
 /* The table of keys: what a key does with how it is used below, the keyboard, the gamepad */
 .keys-head { margin-top: 8px; border-bottom-width: 1px; border-bottom-color: rgba(150, 138, 100, 0.55); }
+.keys-note { font-size: 13px; }
 .keys-row { padding: 4px 0; border-bottom-width: 1px; border-bottom-color: rgba(90, 86, 72, 0.3); }
 .keys-what { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
 .keys-cell { width: 21%; flex-shrink: 0; margin-left: 12px; white-space: normal; }

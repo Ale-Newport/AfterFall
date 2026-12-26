@@ -148,7 +148,7 @@ namespace Afterfall.Presentation.UI
                 ("On foot", foot),
                 ("Vehicles", car),
                 ("Menus and views", views),
-                ("Creative and developer tools (need Creative or developer tools: ●)", creative)
+                ("Creative and developer tools", creative)
             };
         }
 
@@ -165,6 +165,7 @@ namespace Afterfall.Presentation.UI
                 head.Add(UiKit.Text(section, "subtitle", "keys-what"));
                 head.Add(UiKit.Text("Keyboard and mouse", "muted", "keys-cell"));
                 head.Add(UiKit.Text("Gamepad", "muted", "keys-cell"));
+                if (rows.Exists(r => r.NeedsTools)) root.Add(UiKit.Text("● works in Creative mode, or once the developer tools are on.", "muted", "keys-note"));
                 foreach (Row r in rows)
                 {
                     var line = root.Put(UiKit.Div("row", "keys-row"));
