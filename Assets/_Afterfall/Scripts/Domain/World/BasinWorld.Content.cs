@@ -401,6 +401,26 @@ namespace Afterfall.Domain.World
         internal bool NearValleyRoad(float x, float z, float clearance) =>
             !IsCoast && x < BlockSize && z < BlockSize && WorldLayout.NearAny(_region.Roads, x, z, clearance);
 
+        /// <summary>
+        /// Whether the street of the coast that runs a given way (of length 1) past a place has kerbs and pavements. The nearest one
+        /// counts among those that keep to that way by <paramref name="along"/>, the cosine of the angle between them.
+        /// </summary>
+        internal bool KerbedAt(Vec3 at, float dx, float dz, float along)
+        {
+            float best = float.MaxValue;
+            bool kerbed = false;
+            if (!(Lookup(_segIndex, SegCell, at.X, at.Z) is List<int> near)) return false;
+            foreach (int id in near)
+            {
+                Seg s = _segs[id];
+                float edge = WorldLayout.DistanceToSegmentXZ(at.X, at.Z, s.A, s.B, out _) - s.Half;
+                if (s.Rail || edge >= best || Math.Abs((s.B.X - s.A.X) * dx + (s.B.Z - s.A.Z) * dz) < along * Vec3.DistanceXZ(s.A, s.B)) continue;
+                best = edge;
+                kerbed = s.Kerbed;
+            }
+            return kerbed;
+        }
+
         /// <summary>Water at coarse detail: sea, lakes, rivers within their banks (plus a margin).</summary>
         internal bool OverWater(float x, float z, float margin = 4f)
         {

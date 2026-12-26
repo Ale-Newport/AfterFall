@@ -463,7 +463,7 @@ namespace Afterfall.Tests.EditMode
                 Assert.IsFalse(v.EngineOn);
                 Assert.AreEqual(1, v.DoorsOpen);
                 Assert.Greater(v.Fuel, 0);
-                Assert.IsFalse(g.Traffic.Districts.Any(d => d.Heads.Any(h => Vec3.DistanceXZ(h.Bar, v.Position) < 1.5f)), "Not on a stop line");
+                Assert.IsFalse(g.Traffic.Districts.Any(d => d.Approaches.Any(h => Vec3.DistanceXZ(h.Bar, v.Position) < 1.5f)), "Not on a stop line");
                 Assert.IsFalse(PostInside(PostsNear(g, v.Position, 4), v.Position, v.Yaw), "Not in a lamp, a tree or a signal");
             }
             Assert.AreEqual(cars - left.Count, g.Traffic.Cars.Count + g.Traffic.LocalCars.Count, "Each car is in one place only");

@@ -18,11 +18,11 @@ namespace Afterfall.Domain.World
             /// <summary>The whole metres of the street it stops.</summary>
             public int Width { get; internal set; }
 
-            /// <summary>
-            /// Whether a post and a stop line stand for it. The lanes and tracks narrower than a street with pavements have
-            /// neither: whoever drives out of one gives way as the lights have it, without a post in the grass.
-            /// </summary>
-            public bool Posted => Width >= 5;
+            /// <summary>Whether that street runs between kerbs and pavements.</summary>
+            public bool Kerbed { get; internal set; }
+
+            /// <summary>Whether a stop line is painted for it: not on the lanes and tracks, which are narrower than any street with pavements.</summary>
+            public bool Lined => Width >= 5;
             public int Phase { get; internal set; }
             public int Group { get; internal set; }
         }
@@ -41,7 +41,35 @@ namespace Afterfall.Domain.World
             public int WantsCount => Identity.WantsCount;
             internal double TalkingUntil;
             public bool Talking(double now) => HasPedestrian && !Walking && now < TalkingUntil;
-            public Signal[] Heads { get; internal set; }
+
+            /// <summary>Every way in, with a light or without: where the traffic stops and when it goes.</summary>
+            public Signal[] Approaches { get; internal set; }
+
+            /// <summary>
+            /// The traffic lights that stand here. There are some where a street with pavements comes in, for it and for the main
+            /// roads it meets; whoever comes out of a lane goes when they are red. Out in the country and where only lanes meet
+            /// there are none, and the drivers take turns (<see cref="Lit"/>).
+            /// </summary>
+            public Signal[] Heads { get; private set; }
+
+            /// <summary>Whether traffic lights stand here at all.</summary>
+            public bool Lit => Heads.Length > 0;
+
+            /// <summary>Whether the people who cross here have lights of their own: only over a street with pavements for them to wait on.</summary>
+            public bool WalkPosted { get; private set; }
+
+            internal void PlaceLights(BasinWorld basin)
+            {
+                foreach (Signal way in Approaches)
+                {
+                    double yaw = way.Heading * Math.PI / 180;
+                    way.Kerbed = basin.KerbedAt(way.Bar, (float)Math.Sin(yaw), (float)Math.Cos(yaw), .9f);
+                }
+                Heads = Array.Exists(Approaches, way => way.Kerbed) ? Array.FindAll(Approaches, way => way.Lined) : Array.Empty<Signal>();
+                Vec3 over = (B - A).Normalized;
+                WalkPosted = Lit && basin.KerbedAt(Vec3.Lerp(A, B, .5f), over.Z, -over.X, .5f);
+            }
+
             public Vec3 A { get; internal set; }
             public Vec3 B { get; internal set; }
 
@@ -49,20 +77,14 @@ namespace Afterfall.Domain.World
             public const float WalkPostAside = 1.47f;
             private Vec3[] _posts;
 
-            /// <summary>Whether the people who cross here have lights of their own: not where only lanes meet.</summary>
-            public bool WalkPosted => Array.Exists(Heads, h => h.Posted);
-
-            /// <summary>
-            /// Every post of the crossing, on the plan: the traffic lights, then the two lights for people on foot at A and at B.
-            /// Empty where only lanes meet.
-            /// </summary>
+            /// <summary>Every post of the crossing, on the plan: the traffic lights, then the two lights for people on foot at A and at B.</summary>
             public Vec3[] Posts
             {
                 get
                 {
                     if (_posts != null) return _posts;
                     var posts = new List<Vec3>();
-                    foreach (Signal head in Heads) if (head.Posted) posts.Add(head.Pole);
+                    foreach (Signal head in Heads) posts.Add(head.Pole);
                     if (WalkPosted)
                     {
                         Vec3 over = (B - A).Normalized, right = new Vec3(over.Z, 0, -over.X) * WalkPostAside;
@@ -201,15 +223,16 @@ namespace Afterfall.Domain.World
                     HasPedestrian = !settled.Contains(survivor),
                     A = Point(),
                     B = Point(),
-                    Heads = new Signal[Read()],
+                    Approaches = new Signal[Read()],
                     Key = "commuter:walk:" + Coordinate(nodes[0]),
                     Offset = ((int)nodes[0].X * 5 + (int)nodes[0].Z * 7 + 11) % NorthbridgeJunction.Cycle
                 };
-                for (int j = 0; j < area.Heads.Length; j++)
-                    heads[h++] = area.Heads[j] = new Signal
+                for (int j = 0; j < area.Approaches.Length; j++)
+                    heads[h++] = area.Approaches[j] = new Signal
                     {
                         Bar = Point(), Pole = Point(), Heading = Read() * .01f, Width = Read(), Phase = Read(), Group = i
                     };
+                area.PlaceLights(_basin);
                 if (area.HasPedestrian && _world.TrafficDelays.TryGetValue(area.Key, out double phase) && phase < 2) area.Restore(phase);
                 _districts.Add(area);
             }

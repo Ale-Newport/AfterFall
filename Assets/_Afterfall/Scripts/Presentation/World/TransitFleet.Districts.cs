@@ -122,7 +122,6 @@ namespace Afterfall.Presentation
                 var metal = new Color(.072f, .085f, .081f);
                 foreach (var head in area.Heads)
                 {
-                    if (!head.Posted) continue;
                     var facing = Quaternion.Euler(0, head.Heading, 0);
                     var pos = Ground(head.Pole);
                     var frame = Matrix4x4.TRS(pos, facing, Vector3.one);
@@ -165,7 +164,7 @@ namespace Afterfall.Presentation
                     lights[2].Box(new Vector3(post, 2.04f, .24f), new Vector3(.21f, .21f, .035f), Quaternion.Euler(0, 0, 45));
                     lights[3].Box(new Vector3(post, 2.04f, .24f), new Vector3(.315f, .105f, .035f));
                 }
-                if (paint.VertexCount == 0) return; // only lanes meet here
+                if (paint.VertexCount == 0) return; // no lights here
                 _owned[4] = paint.Build("Signal posts");
                 paint.Recycle();
                 Shapes.Mesh(_root, "Intersection", _owned[4], MaterialLibrary.Surface(Surface.PaintedMetal, Color.white, .35f, .3f), Vector3.zero);

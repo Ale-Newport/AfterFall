@@ -56,7 +56,7 @@ namespace Afterfall.Presentation
             }
 
             // Where only lanes meet: no post and no stop line in the grass.
-            StreetTraffic.District lanes = gc.Session.Traffic.Nearby.Where(d => !d.WalkPosted).OrderBy(d => Vec3.DistanceXZ(d.A, here)).FirstOrDefault();
+            StreetTraffic.District lanes = gc.Session.Traffic.Nearby.Where(d => !d.Lit).OrderBy(d => Vec3.DistanceXZ(d.A, here)).FirstOrDefault();
             Check(lanes != null && lanes.Posts.Length == 0, "Lanes meet near the start, without any post");
             PropPlacement home = layout.EnsureChunk(WorldLayout.ChunkOf(952), WorldLayout.ChunkOf(3657)).Blocks
                 .OrderBy(b => (b.Position.X - 952f) * (b.Position.X - 952f) + (b.Position.Z - 3657f) * (b.Position.Z - 3657f)).First();

@@ -477,7 +477,7 @@ namespace Afterfall.Presentation
             var traffic = gc.Session.Traffic;
             foreach (var area in traffic.Nearby)
             {
-                foreach (var head in area.Heads)
+                foreach (var head in area.Approaches)
                 {
                     if (head.Width != 10) continue;
                     float yaw = head.Heading * Mathf.Deg2Rad;

@@ -69,48 +69,59 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
-        public void NoTrafficLightOrStopLineStandsBesideALane()
+        public void TrafficLightsStandOnlyWhereAStreetWithPavementsComesIn()
         {
             var world = new WorldState(20261107, new GameSettings(), new SimulationClock(6000000), new IdAllocator(), Coast.Value.Size) { Layout = Coast.Value, Player = new PlayerState() };
             var traffic = new StreetTraffic(world);
-            var main = new List<StreetSegment>();
+            var ways = new List<StreetSegment>();
             foreach (RoadPath r in Coast.Value.Roads)
-                if (!r.Rail && (r.HasPavements || r.Width >= 9f))
-                    for (int i = 1; i < r.Points.Count; i++) main.Add(new StreetSegment(r, r.Points[i - 1], r.Points[i]));
-            int posted = 0, lanes = 0;
+                if (!r.Rail)
+                    for (int i = 1; i < r.Points.Count; i++) ways.Add(new StreetSegment(r, r.Points[i - 1], r.Points[i]));
+            // The street under a point that runs a given way, or across it.
+            StreetSegment Under(Vec3 p, float dx, float dz, float along) =>
+                ways.Where(s => Math.Abs(s.Dx * dx + s.Dz * dz) > along).Aggregate((a, b) => b.Edge(p.X, p.Z) < a.Edge(p.X, p.Z) ? b : a);
+            int lights = 0, open = 0, dark = 0, walks = 0;
             foreach (StreetTraffic.District d in traffic.Districts)
             {
-                foreach (StreetTraffic.Signal head in d.Heads)
+                bool pavements = false;
+                foreach (StreetTraffic.Signal way in d.Approaches)
                 {
-                    if (!head.Posted)
-                    {
-                        lanes++;
-                        Assert.IsFalse(d.Posts.Any(p => p.Equals(head.Pole)), $"{d.Key}: no post at a lane");
-                        continue;
-                    }
-                    posted++;
-                    double yaw = head.Heading * Math.PI / 180;
-                    float fx = (float)Math.Sin(yaw), fz = (float)Math.Cos(yaw);
-                    Assert.IsTrue(main.Any(s => Math.Abs(s.Dx * fx + s.Dz * fz) > 0.9f && s.Edge(head.Bar.X, head.Bar.Z) < 0f), $"{d.Key}: a light at {head.Pole} stops a street with pavements or a main road");
+                    double yaw = way.Heading * Math.PI / 180;
+                    StreetSegment street = Under(way.Bar, (float)Math.Sin(yaw), (float)Math.Cos(yaw), 0.9f);
+                    bool kerbed = street.Use == StreetUse.Kerbed;
+                    pavements |= kerbed;
+                    if (!d.Heads.Contains(way)) continue;
+                    lights++;
+                    if (!kerbed) open++;
+                    Assert.IsTrue(kerbed || street.Half >= 4.5f, $"{d.Key}: a light at {way.Pole} stops a street with pavements or a main road, not {street.Half * 2f} m of lane");
                 }
-                Assert.AreEqual(d.Heads.Count(h => h.Posted) + (d.Heads.Any(h => h.Posted) ? 2 : 0), d.Posts.Length, d.Key);
+                Assert.AreEqual(pavements, d.Lit, $"{d.Key}: lights where a street with pavements comes in, and nowhere else");
+                Assert.IsTrue(d.Heads.All(h => d.Approaches.Contains(h) && d.Posts.Any(p => p.Equals(h.Pole))), d.Key);
+                Vec3 over = (d.B - d.A).Normalized;
+                bool paved = Under(Vec3.Lerp(d.A, d.B, 0.5f), over.Z, -over.X, 0.5f).Use == StreetUse.Kerbed;
+                Assert.AreEqual(d.Lit && paved, d.WalkPosted, $"{d.Key}: people have a light where they cross from pavement to pavement");
+                Assert.AreEqual(d.Heads.Length + (d.WalkPosted ? 2 : 0), d.Posts.Length, d.Key);
+                if (!d.Lit) dark++;
+                if (d.WalkPosted) walks++;
             }
-            Assert.Greater(posted, 3000);
-            Assert.Greater(lanes, 1500);
-            // Around the start of the game: a stop line for every post, none for a lane.
+            TestContext.WriteLine($"{lights} lights, {open} of them at main roads without pavements that meet such a street; {walks} crossings with lights for people on foot; {dark} of {traffic.Districts.Count} without any light");
+            Assert.Greater(lights, 2000);
+            Assert.Greater(walks, 700);
+            Assert.Greater(dark, 400);
+            // Around the start of the game: a stop line on every street and main road, lit or not, none on a lane.
             var source = new StreetPlan.Source(1, 7);
             foreach (RoadPath r in Coast.Value.Roads) source.Add(r);
             foreach (StreetTraffic.District d in traffic.Districts) source.Add(d);
             StreetPlan plan = StreetPlan.Build(source);
             int bars = 0;
-            foreach (StreetTraffic.Signal head in traffic.Districts.SelectMany(d => d.Heads))
+            foreach (StreetTraffic.Signal head in traffic.Districts.SelectMany(d => d.Approaches))
             {
                 double yaw = head.Heading * Math.PI / 180;
                 float fx = (float)Math.Sin(yaw), fz = (float)Math.Cos(yaw), lane = head.Width * 0.23f;
                 float x = head.Bar.X - fx * 2.35f - fz * lane, z = head.Bar.Z - fz * 2.35f + fx * lane;
                 if (WorldLayout.ChunkOf(x) != 1 || WorldLayout.ChunkOf(z) != 7) continue;
                 bool drawn = plan.Marks.Any(m => m.Art == StreetArt.Band && Math.Abs(m.X - x) < 0.05f && Math.Abs(m.Z - z) < 0.05f);
-                Assert.AreEqual(head.Posted, drawn, $"Stop line at {x:0.0}, {z:0.0} on a street of {head.Width} m");
+                Assert.AreEqual(head.Lined, drawn, $"Stop line at {x:0.0}, {z:0.0} on a street of {head.Width} m");
                 if (drawn) bars++;
             }
             Assert.Greater(bars, 10);

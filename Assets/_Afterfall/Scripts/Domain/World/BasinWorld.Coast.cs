@@ -194,7 +194,7 @@ namespace Afterfall.Domain.World
                 route.Points.Add(b);
                 _layout.Roads.Add(route);
                 AddToIndex(_segIndex, SegCell, a, b, route.Width / 2 + 12, _segs.Count);
-                _segs.Add(new Seg { A = a, B = b, HA = a.Y, HB = b.Y, Half = route.Width / 2, Rail = route.Rail, Paved = route.Paved });
+                _segs.Add(new Seg { A = a, B = b, HA = a.Y, HB = b.Y, Half = route.Width / 2, Rail = route.Rail, Paved = route.Paved, Kerbed = route.HasPavements });
             }
             PlanFinds();
         }

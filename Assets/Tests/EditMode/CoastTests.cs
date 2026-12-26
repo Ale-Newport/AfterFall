@@ -224,7 +224,7 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual(844, fleet.Select(c => c.Vehicle.SeedKey).Distinct().Count());
             var controlled = fleet.SelectMany(c => c.Stops).Select(s => s.Head.Group).Distinct();
             CollectionAssert.AreEquivalent(Enumerable.Range(0, network.Districts.Count).ToArray(), controlled.ToArray());
-            Assert.IsTrue(network.Districts.All(a => a.Heads.Length > 0 && Vec3.DistanceXZ(a.A, a.B) < 17));
+            Assert.IsTrue(network.Districts.All(a => a.Approaches.Length > 0 && Vec3.DistanceXZ(a.A, a.B) < 17));
             Assert.IsEmpty(Start(true).Traffic.Districts);
         }
 

@@ -27,7 +27,7 @@ namespace Afterfall.Presentation
             foreach (var town in ((BasinWorld)w.Layout.Chunks).Stops.Where(s => s.Mode == "Bus"))
             {
                 var area = traffic.Districts.OrderBy(a => Afterfall.Core.Vec3.DistanceXZ(a.A, town.Position)
-                    - a.Heads.Max(h => h.Width) * 11).First();
+                    - a.Approaches.Max(h => h.Width) * 11).First();
                 var start = w.Layout.Ground(area.A.X, area.A.Z);
                 var end = w.Layout.Ground(area.B.X, area.B.Z);
                 brain.enabled = true;
@@ -35,7 +35,7 @@ namespace Afterfall.Presentation
                 RemoveZombies(gc);
                 float until = Time.realtimeSinceStartup + 6;
                 while (Time.realtimeSinceStartup < until && !gc.Fleet.HasCrossing(area)) yield return null;
-                Check(gc.Fleet.HasCrossing(area), $"Loaded {town.Name} traffic at {area.Nodes[0]} with {area.Heads.Length} heads");
+                Check(gc.Fleet.HasCrossing(area), $"Loaded {town.Name} traffic at {area.Nodes[0]} with {area.Heads.Length} lights");
                 last = area;
                 var walker = gc.Fleet.WalkerAt(area);
                 if (walker != null && walker.Prompt(gc)?.Contains(area.Name) == true &&

@@ -48,7 +48,7 @@ namespace Afterfall.Domain.World
         {
             public Vec3 A, B;
             public float HA, HB, Half;
-            public bool Rail, Paved;
+            public bool Rail, Paved, Kerbed;
         }
 
         private readonly List<Seg> _segs = new List<Seg>();
