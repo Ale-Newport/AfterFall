@@ -106,14 +106,14 @@ Shader "Afterfall/Flames"
                 {
                     float3 across = TransformWorldToViewDir(float3(_Fire.z, 0.0, _Fire.w));
                     float heat = AfterfallTongue(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), at, max(size, 0.02), seed, now, across.x, _Of.z);
-                    // One stands in the middle of it now and then: no card fills the view.
-                    float near = saturate((input.positionCS.w - 0.35) / 0.8);
+                    // One stands in the middle of it now and then: no card fills the view, a high one fades from further away.
+                    float near = smoothstep(0.6, 1.1 + 0.9 * size.y, input.positionCS.w);
                     float shown = smoothstep(0.0, 0.42, heat) * hidden * near * input.look.z;
                     result = float4(AfterfallFlameColour(heat) * shown, shown * 0.5);
                 }
                 else if (kind < 1.5)
                 {
-                    float shown = (1.0 - smoothstep(0.3, 1.0, length(at))) * input.look.z;
+                    float shown = (1.0 - smoothstep(0.3, 1.0, length(at))) * input.look.z * smoothstep(0.3, 0.9, input.positionCS.w);
                     result = float4(float3(5.2, 1.5, 0.22) * shown, shown * 0.3);
                 }
                 else if (kind < 2.5)
