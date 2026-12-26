@@ -4,6 +4,7 @@
 // Shared by the trunks, crowns and distant stand-ins of the forest (Woods.cs): one wind for a tree and its shadow,
 // and one way from each level of detail into the next. On the constants of Afterfall/Surface.
 #include "AfterfallSurfaceInput.hlsl"
+#include "AfterfallClearView.hlsl"
 
 float _AfterfallGust;       // wind: about 0.3 on a calm day, 2 in a storm
 float4 _AfterfallWoodsEye;  // where the levels are measured from, w: how much a long lens brings closer (0: one level is all there is)

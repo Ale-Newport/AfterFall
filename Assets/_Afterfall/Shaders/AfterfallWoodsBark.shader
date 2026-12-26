@@ -51,6 +51,7 @@ Shader "Afterfall/Woods Bark"
                 float3 uv : TEXCOORD3;
                 half4 fogFactorAndVertexLight : TEXCOORD4;
                 nointerpolation half2 share : TEXCOORD5;
+                half bough : TEXCOORD6;
             };
 
             Varyings ColourVertex(Attributes input)
@@ -58,6 +59,7 @@ Shader "Afterfall/Woods Bark"
                 Varyings output = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
                 BarkPoint(input, output.positionWS, output.positionCS, output.share);
+                output.bough = BarkBough(input);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.uv = float3(input.uv.x, input.uv.y / max(0.1, _AfterfallBarkTall), input.uv.z);
                 output.color = half4(input.color.rgb * lerp(half3(1.0h, 1.0h, 1.0h), WoodsTint(AfterfallObjectPivotWS(), 1.0h).ggg, 0.7h), input.color.a);
@@ -71,6 +73,7 @@ Shader "Afterfall/Woods Bark"
             half4 ColourFragment(Varyings input) : SV_Target0
             {
                 WoodsDissolve(input.share, input.positionCS.xy);
+                AfterfallClearView(input.positionWS, input.positionCS.xy, input.bough);
                 int kind = (int)(input.uv.z + 0.5);
                 half4 bark = SAMPLE_TEXTURE2D_ARRAY(_BarkMap, sampler_BarkMap, input.uv.xy, kind);
                 half3 stem = normalize(input.normalWS);
@@ -169,20 +172,23 @@ Shader "Afterfall/Woods Bark"
             {
                 float4 positionCS : SV_POSITION;
                 nointerpolation half2 share : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
+                half bough : TEXCOORD2;
             };
 
             Varyings DepthVertex(Attributes input)
             {
                 Varyings output;
                 UNITY_SETUP_INSTANCE_ID(input);
-                float3 positionWS;
-                BarkPoint(input, positionWS, output.positionCS, output.share);
+                BarkPoint(input, output.positionWS, output.positionCS, output.share);
+                output.bough = BarkBough(input);
                 return output;
             }
 
             half DepthFragment(Varyings input) : SV_TARGET
             {
                 WoodsDissolve(input.share, input.positionCS.xy);
+                AfterfallClearView(input.positionWS, input.positionCS.xy, input.bough);
                 return input.positionCS.z;
             }
             ENDHLSL

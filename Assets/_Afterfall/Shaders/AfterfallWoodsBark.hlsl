@@ -13,6 +13,12 @@ struct Attributes
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
+// Boughs swing and give way to the camera, the trunk does neither (AfterfallClearView.hlsl).
+half BarkBough(Attributes input)
+{
+    return half(saturate(input.sway.x * 1000.0));
+}
+
 void BarkPoint(Attributes input, out float3 positionWS, out float4 positionCS, out half2 share)
 {
     float3 pivot = AfterfallObjectPivotWS();

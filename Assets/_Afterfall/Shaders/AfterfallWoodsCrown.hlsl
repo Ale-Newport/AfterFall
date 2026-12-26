@@ -30,6 +30,7 @@ half4 CrownCut(float3 uv, float3 positionWS, half2 share, float2 pixel, bool edg
     half facing = edges ? saturate(abs(dot(face, view)) / max(1e-9, length(face) * length(view)) * 3.0 - 0.15) : 1.0h;
     if (uv.z < 0.0) return half4(0.6h, 0.5h, 0.5h, 1.0h);
     clip(leaf.a * facing - _Cutoff);
+    AfterfallClearView(positionWS, pixel, 1.0h);
     return leaf;
 }
 
