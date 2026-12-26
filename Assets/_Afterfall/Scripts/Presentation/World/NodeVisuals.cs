@@ -67,7 +67,7 @@ namespace Afterfall.Presentation
                     else Collider(root, new Vector3(0, 0.4f, 0), new Vector3(1.6f, 0.8f, 1.3f), false);
                     break;
                 case "car":
-                    Car(root, (int)(state.Id.Value % Art.CarForge.Wrecks), depleted);
+                    Car(root, state.LookOf(Art.CarForge.Wrecks), depleted);
                     break;
                 case "pump_gas":
                     Mesh[] pump = MeshFactory.NaturePump(v, depleted);

@@ -310,8 +310,13 @@ namespace Afterfall.Presentation
                 bool picked = i >= Art.CarForge.Wrecks;
                 var go = new GameObject("Wreck");
                 go.transform.SetParent(all.transform, false);
-                go.transform.SetPositionAndRotation(CarsPlace(gc, i) + Vector3.up * 0.02f, Quaternion.Euler(0f, CountryLane.Yaw + 90f + i * 37 % 50 - 25f, 0f));
-                NodeVisuals.Build(go.transform, def, new ResourceNodeState { Id = new EntityId(picked ? i - Art.CarForge.Wrecks : i), DefId = def.Id, Depleted = picked, RemainingHarvests = picked ? 0 : def.Harvests });
+                // On the ground itself: a lane's places lie a little above it, for cars to drop from.
+                Vector3 place = CarsPlace(gc, i);
+                place.y = gc.GroundHeight(place);
+                go.transform.SetPositionAndRotation(place, Quaternion.Euler(0f, CountryLane.Yaw + 90f + i * 37 % 50 - 25f, 0f));
+                var node = new ResourceNodeState { DefId = def.Id, Depleted = picked, RemainingHarvests = picked ? 0 : def.Harvests };
+                for (int k = 0; node.SeedKey.Length == 0 || node.LookOf(Art.CarForge.Wrecks) != i % Art.CarForge.Wrecks; k++) node.SeedKey = "tour:" + k;
+                NodeVisuals.Build(go.transform, def, node);
             }
             Vector3 middle = CountryLane.At(gc, CarsRow + 4.5f * CarsApart, -2f), front = CountryLane.Right;
             StandAndLook(gc, Ground(gc, middle + front * 14f), middle);
