@@ -209,9 +209,9 @@ namespace Afterfall.Presentation.UI
         {
             _recipeSearch.SetValueWithoutNotify(search ?? "");
             Search(search);
-            _recipe = recipeId;
+            _order.Standing = recipeId;
             Reselect();
-            int at = _shownRecipes.FindIndex(e => e.Recipe.Id == recipeId);
+            int at = _order.At(null);
             if (at >= 0) _recipeList.ScrollToItem(at);
         }
 

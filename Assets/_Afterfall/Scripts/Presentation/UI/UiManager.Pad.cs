@@ -95,6 +95,17 @@ namespace Afterfall.Presentation.UI
             return e != null && scope != null && scope.Contains(e) ? StopOf(e, scope) : null;
         }
 
+        /// <summary>
+        /// Whether the player is going through the rows of a list, which then must not change places: with the pointer over it, or with
+        /// the pad or the arrow keys on it.
+        /// </summary>
+        internal bool Browses(BaseVerticalCollectionView list, bool pointerOver)
+        {
+            // A pointer that was left lying there while the pad is used means nothing.
+            if (!UsingPad && pointerOver) return true;
+            return (UsingPad || _steering) && _root.panel?.focusController?.focusedElement is VisualElement e && (e == list || list.Contains(e));
+        }
+
         private void Collect(VisualElement scope)
         {
             _stops.Clear();
@@ -224,6 +235,7 @@ namespace Afterfall.Presentation.UI
             VisualElement e = _stops[stop];
             _stopLists[stop]?.ScrollTo(e);
             e.Focus();
+            if (e is BaseVerticalCollectionView list && list.selectedIndex >= 0) list.ScrollToItem(list.selectedIndex);
             _stood = true;
             _stoodAt = e.worldBound;
         }
@@ -352,13 +364,13 @@ namespace Afterfall.Presentation.UI
         private void ShowRing(VisualElement stop)
         {
             var list = stop?.GetFirstAncestorOfType<ScrollView>();
-            Rect r = stop != null ? stop.worldBound : default;
+            Rect r = stop != null ? RowOr(stop) : default;
             bool seen = stop != null && r.width > 0f && (list == null || list.contentViewport.worldBound.Overlaps(r));
             UiKit.Show(_ring, seen);
             if (seen)
             {
                 _stood = true;
-                _stoodAt = r;
+                _stoodAt = stop.worldBound;
                 if (_ringAt != r)
                 {
                     _ringAt = r;
@@ -379,6 +391,16 @@ namespace Afterfall.Presentation.UI
                 HideItem();
                 _tipShown = false;
             }
+        }
+
+        /// <summary>The place a control is framed at: in a list, the row that is chosen in it.</summary>
+        private static Rect RowOr(VisualElement stop)
+        {
+            Rect all = stop.worldBound;
+            if (!(stop is BaseVerticalCollectionView list) || list.selectedIndex < 0) return all;
+            Rect row = list.GetRootElementForIndex(list.selectedIndex)?.worldBound ?? default;
+            if (!(row.height > 1f) || !row.Overlaps(all)) return all;
+            return Rect.MinMaxRect(Mathf.Max(row.xMin, all.xMin), Mathf.Max(row.yMin, all.yMin), Mathf.Min(row.xMax, all.xMax), Mathf.Min(row.yMax, all.yMax));
         }
 
         private int _helpFor = -1;

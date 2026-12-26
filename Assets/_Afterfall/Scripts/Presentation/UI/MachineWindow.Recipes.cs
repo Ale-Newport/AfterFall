@@ -32,7 +32,7 @@ namespace Afterfall.Presentation.UI
             public string Told;
         }
 
-        private readonly List<RecipeEntry> _shown = new List<RecipeEntry>();
+        private RecipeRows _order;
         private readonly List<Row> _rows = new List<Row>();
         private readonly List<ItemChip> _nowChips = new List<ItemChip>();
         private readonly Dictionary<string, string> _formulas = new Dictionary<string, string>();
@@ -42,15 +42,15 @@ namespace Afterfall.Presentation.UI
         private VisualElement _nowIcon, _nowNeeds;
         private string[] _words;
         private string _nowShown, _markedRecipe;
-        private int _revision = -1;
-        private bool _reselect = true, _overList, _busy;
+        private bool _overList, _busy;
 
         /// <summary>The recipes in the order they are listed (the scripted tour).</summary>
-        internal IReadOnlyList<RecipeEntry> Listed => _shown;
+        internal IReadOnlyList<RecipeEntry> Listed => _order.Shown;
 
         private Label BuildRecipes(VisualElement body)
         {
             _recipes = new MachineRecipes(Gc.Session, _id);
+            _order = new RecipeRows(into => _recipes.Select(_words, into));
             var side = body.Put(UiKit.Div("col", "machine-recipes"));
             var head = side.Put(UiKit.Div("row", "pane-head"));
             head.Add(UiKit.Text("Recipes", "subtitle"));
@@ -62,12 +62,13 @@ namespace Afterfall.Presentation.UI
                 search.AddToClassList("machine-search");
                 search.RegisterValueChangedCallback(e => Search(e.newValue));
             }
-            _list = side.Put(new ListView(_shown, RecipeHeight, MakeRow, BindRow) { selectionType = SelectionType.Single, userData = "set this recipe" });
+            _list = side.Put(new ListView(_order.Shown, RecipeHeight, MakeRow, BindRow) { selectionType = SelectionType.Single, userData = "set this recipe" });
             _list.AddToClassList("recipe-list");
+            _list.selectionChanged += _ => _order.Standing = Picked()?.Recipe.Id ?? _order.Standing;
             _list.itemsChosen += _ =>
             {
-                int at = _list.selectedIndex;
-                if (at >= 0 && at < _shown.Count) Choose(_shown[at]);
+                RecipeEntry e = Picked();
+                if (e != null) Choose(e);
             };
             // Rows do not change places under the pointer.
             _list.RegisterCallback<PointerEnterEvent>(_ => _overList = true);
@@ -93,12 +94,20 @@ namespace Afterfall.Presentation.UI
         {
             string q = (text ?? "").Trim().ToLowerInvariant();
             _words = q.Length == 0 ? null : q.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
-            _reselect = true;
+            _order.Ask();
             Refresh();
+        }
+
+        /// <summary>The recipe of the row the keys stand on.</summary>
+        private RecipeEntry Picked()
+        {
+            int at = _list.selectedIndex;
+            return at >= 0 && at < _order.Shown.Count ? _order.Shown[at] : null;
         }
 
         private void Choose(RecipeEntry e)
         {
+            _order.Standing = e.Recipe.Id;
             Report(Gc.Session.SetMachineRecipe(_id, e.Recipe.Id));
             Refresh();
         }
@@ -132,8 +141,8 @@ namespace Afterfall.Presentation.UI
 
         private void BindRow(VisualElement element, int index)
         {
-            if (!(element.userData is Row row) || index < 0 || index >= _shown.Count) return;
-            RecipeEntry e = _shown[index];
+            if (!(element.userData is Row row) || index < 0 || index >= _order.Shown.Count) return;
+            RecipeEntry e = _order.Shown[index];
             RecipeDefinition r = e.Recipe;
             if (row.Entry != e)
             {
@@ -201,22 +210,15 @@ namespace Afterfall.Presentation.UI
             bool moved = _markedRecipe != m.RecipeId || _busy != m.CycleActive;
             _markedRecipe = m.RecipeId;
             _busy = m.CycleActive;
-            if (_reselect || (_recipes.Revision != _revision && !_overList))
+            RowChange change = _order.Update(_recipes.Revision, Ui.Browses(_list, _overList));
+            if (change == RowChange.Order)
             {
-                _reselect = false;
-                _revision = _recipes.Revision;
-                _recipes.Select(_words, _shown);
-                // The keys carry on from the recipe that is set, wherever it is listed now.
-                int at = _shown.FindIndex(e => e.Recipe.Id == m.RecipeId);
+                // The keys carry on from the recipe they stood on, or from the one that is set, wherever it is listed now.
+                int at = _order.At(m.RecipeId);
                 _list.SetSelectionWithoutNotify(at < 0 ? System.Array.Empty<int>() : new[] { at });
-                _list.RefreshItems();
-                UiKit.Show(_none, _shown.Count == 0);
+                UiKit.Show(_none, _order.Shown.Count == 0);
             }
-            else if (moved || _recipes.Revision != _revision)
-            {
-                if (_recipes.Revision != _revision) _reselect = !_overList; // in order again once the pointer has left
-                _list.RefreshItems();
-            }
+            if (change != RowChange.None || moved) _list.RefreshItems();
             foreach (Row row in _rows)
             {
                 if (row.Waiting == null || !ItemIcons.IsReady(row.Waiting)) continue;
