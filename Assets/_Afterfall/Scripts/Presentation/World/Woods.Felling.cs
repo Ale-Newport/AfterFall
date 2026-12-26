@@ -41,8 +41,7 @@ namespace Afterfall.Presentation
             ClearUnder(_gc.Session.World);
             _bodiesDone = false;
             // The infected find their way between the trees that have just come up near the survivor.
-            Vector3 middle = _gc.NavWindowCentre;
-            if (TileDistance(middle, tile.X, tile.Z) < NavRadius) _gc.MarkNavDirty(new Rect(middle.x - 1f, middle.z - 1f, 2f, 2f));
+            if (tile.Grove.Stands.Length > 0) _gc.MarkNavDirty(new Rect(tile.X * WorldLayout.ChunkSize, tile.Z * WorldLayout.ChunkSize, WorldLayout.ChunkSize, WorldLayout.ChunkSize));
         }
 
         /// <summary>Compares the trees with the world's nodes after anything in the world has changed.</summary>

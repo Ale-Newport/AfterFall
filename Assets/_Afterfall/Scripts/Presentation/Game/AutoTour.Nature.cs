@@ -411,6 +411,18 @@ namespace Afterfall.Presentation
                 if (NavMesh.SamplePosition(v.transform.position + Vector3.up * 0.1f, out NavMeshHit hit, 0.25f, NavMesh.AllAreas) && Flat(hit.position - v.transform.position).magnitude < 0.2f) through++;
             }
             Check(asked > 10 && through == 0, $"{asked - through} of {asked} trunks around are cut out of the walkable ground");
+            // As far from the middle of the window as it lets the survivor go before it follows.
+            Vector3 corner = gc.NavWindowCentre + new Vector3(74f, 0f, 74f);
+            yield return Visit(gc, Ground(gc, corner.FromWorld()), "the corner of the walkable window");
+            yield return Until(() => gc.Woods.Settled && gc.NavReady && !gc.NavBaking, 20f);
+            yield return Seconds(2f);
+            through = asked = 0;
+            foreach (GrowthView v in FindObjectsByType<GrowthView>(FindObjectsSortMode.None).Where(v => v.Def.Visual.StartsWith("tree_")))
+            {
+                asked++;
+                if (NavMesh.SamplePosition(v.transform.position + Vector3.up * 0.1f, out NavMeshHit hit, 0.25f, NavMesh.AllAreas) && Flat(hit.position - v.transform.position).magnitude < 0.2f) through++;
+            }
+            Check(asked > 10 && through == 0, $"{asked - through} of {asked} trunks are cut out {Flat(gc.Player.transform.position.ToWorld() - gc.NavWindowCentre).magnitude:0} m from the middle of the window; the bake began in {gc.SlowestNavStartMs:0.0} ms at the worst");
             Vector3 here = Ground(gc, gc.Player.transform.position);
             var path = new NavMeshPath();
             int reached = 0;

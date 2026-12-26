@@ -14,8 +14,11 @@ namespace Afterfall.Presentation
     // where nothing can be built.
     public sealed partial class Woods
     {
-        /// <summary>How far from the survivor the woodland has bodies, and how far from the middle of the NavMesh it is baked in.</summary>
-        public const float SolidRadius = 70f, NavRadius = 140f;
+        /// <summary>
+        /// How far from the survivor the woodland has bodies, and how far from the middle of the NavMesh to each side it is
+        /// baked in: the window follows the survivor only every 80 m, and even then nobody walks through a trunk within 120 m of him.
+        /// </summary>
+        public const float SolidRadius = 70f, NavRadius = 200f;
         private const int MostMoved = 40;
 
         private sealed class Body
@@ -201,28 +204,31 @@ namespace Afterfall.Presentation
         // ---------------------------------------------------------------- navigation and building
 
         /// <summary>
-        /// Adds the solid part of the woodland round a place to what the NavMesh is built from. Farther off it is left out:
-        /// nobody sees there that somebody walks through a trunk, and the bake stays short.
+        /// Adds the solid part of the woodland in a square round a place to what the NavMesh is built from. Farther off it is
+        /// left out: nobody sees there that somebody walks through a trunk, and the bake stays short.
         /// </summary>
         public void AddNavSources(List<NavMeshBuildSource> into, Vector3 centre, float radius)
         {
             foreach (KeyValuePair<long, Tile> kv in _tiles)
             {
                 Tile tile = kv.Value;
-                if (tile.Grove == null || TileDistance(centre, tile.X, tile.Z) > radius) continue;
+                if (tile.Grove == null) continue;
+                float lx = centre.x - tile.X * WorldLayout.ChunkSize, lz = centre.z - tile.Z * WorldLayout.ChunkSize;
+                int x0 = Mathf.Max(0, Mathf.FloorToInt((lx - radius) / CellSize)), x1 = Mathf.Min(Cells - 1, Mathf.FloorToInt((lx + radius) / CellSize));
+                int z0 = Mathf.Max(0, Mathf.FloorToInt((lz - radius) / CellSize)), z1 = Mathf.Min(Cells - 1, Mathf.FloorToInt((lz + radius) / CellSize));
                 Stand[] stands = tile.Grove.Stands;
-                for (int i = 0; i < stands.Length; i++)
-                {
-                    ref Stand s = ref stands[i];
-                    if (s.Plant < 0 || s.Gone || !IsSolid(s.Model)) continue;
-                    float dx = s.X - centre.x, dz = s.Z - centre.z;
-                    if (dx * dx + dz * dz > radius * radius) continue;
-                    Shape(s.Model, out _, out Vector3 middle, out Vector3 extent);
-                    float size = Mathf.Sqrt(s.Cos * s.Cos + s.Sin * s.Sin);
-                    Quaternion turn = Quaternion.Euler(0f, Mathf.Atan2(s.Sin, s.Cos) * Mathf.Rad2Deg, 0f);
-                    Vector3 at = new Vector3(s.X, s.Y, s.Z).FromWorld() + turn * middle * size;
-                    into.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = extent * size, transform = Matrix4x4.TRS(at, turn, Vector3.one), area = 0 });
-                }
+                for (int cz = z0; cz <= z1; cz++)
+                    for (int cx = x0; cx <= x1; cx++)
+                        for (int i = tile.Grove.First[cz * Cells + cx]; i < tile.Grove.First[cz * Cells + cx + 1]; i++)
+                        {
+                            ref Stand s = ref stands[i];
+                            if (s.Plant < 0 || s.Gone || !IsSolid(s.Model) || Mathf.Abs(s.X - centre.x) > radius || Mathf.Abs(s.Z - centre.z) > radius) continue;
+                            Shape(s.Model, out _, out Vector3 middle, out Vector3 extent);
+                            float size = Mathf.Sqrt(s.Cos * s.Cos + s.Sin * s.Sin);
+                            Quaternion turn = Quaternion.Euler(0f, Mathf.Atan2(s.Sin, s.Cos) * Mathf.Rad2Deg, 0f);
+                            Vector3 at = new Vector3(s.X, s.Y, s.Z).FromWorld() + turn * middle * size;
+                            into.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = extent * size, transform = Matrix4x4.TRS(at, turn, Vector3.one), area = 0 });
+                        }
             }
         }
 
