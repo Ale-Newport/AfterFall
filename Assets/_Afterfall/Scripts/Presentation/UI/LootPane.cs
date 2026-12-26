@@ -123,7 +123,7 @@ namespace Afterfall.Presentation.UI
         {
             float carried = gc.Session.CarriedWeight;
             bool heavy = carried > gc.Session.CarryComfort;
-            label.text = $"{carried:0.0} of {gc.Session.CarryMax:0} kg" + (heavy ? " · too heavy to move at full speed" : $" · comfortable up to {gc.Session.CarryComfort:0} kg");
+            label.text = $"{carried:0.0} of {gc.Session.CarryMax:0} kg, slow from {gc.Session.CarryComfort:0} kg";
             UiKit.SetTone(label, heavy ? "warn" : null);
         }
 

@@ -140,11 +140,12 @@ namespace Afterfall.Presentation.UI
             ItemCatalog items = gc.Session.Content.Items;
             var body = Root.Put(UiKit.Div("window-body", "grow"));
             VisualElement left = body.Put(UiKit.Div("col", "inventory-side"));
-            left.Add(UiKit.Text("Click to select · click another slot to move · right-click to use/equip · shift-click to split · first row = hotbar", "muted"));
+            var bagHead = left.Put(UiKit.Div("row", "pane-head"));
+            bagHead.Add(UiKit.Text("Your backpack", "subtitle"));
+            _weight = bagHead.Put(UiKit.Text("", "muted", "pane-facts"));
+            bagHead.Add(UiKit.Btn($"Character ({gc.Input.Name(gc.Input.Character)})", () => Ui.ToggleCharacter(), "btn--small"));
             _slots = Grid(left, PlayerState.BackpackSlots, PlayerState.HotbarSize, OnSlot);
-            var load = left.Put(UiKit.Div("row"));
-            _weight = load.Put(UiKit.Text("", "muted", "grow"));
-            load.Add(UiKit.Btn($"Character ({gc.Input.Name(gc.Input.Character)})", () => Ui.ToggleCharacter(), "btn--small"));
+            left.Add(UiKit.Text("Click to select · click another slot to move · right-click to use/equip · shift-click to split · first row = hotbar", "muted", "inventory-hint"));
             // What is worn: click one to take it off (right-click clothing in the backpack to put it on).
             // The rest scrolls: a full bag, many wounds and a long description together are taller than the window.
             left = left.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
@@ -165,8 +166,9 @@ namespace Afterfall.Presentation.UI
             _detailActions = detailText.Put(UiKit.Div("row"));
 
             var right = body.Put(UiKit.Div("col", "grow", "crafting"));
-            right.Add(UiKit.Text("Crafting", "subtitle"));
-            right.Add(UiKit.Text(craftingFocus ? "You are at a crafting station: its recipes are available here." : "Some recipes need their station nearby.", "muted"));
+            var craftHead = right.Put(UiKit.Div("row", "pane-head"));
+            craftHead.Add(UiKit.Text("Crafting", "subtitle"));
+            craftHead.Add(UiKit.Text(craftingFocus ? "You are at a crafting station: its recipes are available here." : "Some recipes need their station nearby.", "muted", "pane-facts"));
             BuildRecipeList(right);
             foreach (RecipeDefinition r in gc.Session.Content.Recipes.Values)
                 if (r.NeedsTools)
@@ -250,7 +252,7 @@ namespace Afterfall.Presentation.UI
                 _slots[i].SetSelected(i == _selected);
                 _slots[i].SetActive(i == Gc.Session.Player.SelectedHotbar);
             }
-            _weight.text = $"Weight {Gc.Session.CarriedWeight:0.0} / {Gc.Session.CarryMax:0} kg (comfortable up to {Gc.Session.CarryComfort:0} kg)";
+            LootPane.Weigh(Gc, _weight);
             RefreshWorn(items);
             RefreshBag(items);
             RefreshDetail(inv, items);

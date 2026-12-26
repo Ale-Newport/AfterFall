@@ -63,11 +63,12 @@
 .window > .runs { flex-shrink: 1; min-height: 0; }
 .runs > *, .newgame > *, .question-box > * { flex-shrink: 0; }
 .inventory-side { width: 600px; flex-shrink: 0; margin-right: 16px; }
+.inventory-hint { font-size: 13px; margin: 2px 0 4px 3px; }
 
 /* Slots under a heading */
 /* Eight slots of 70 and room for the grip of a list; what must end with the last slot is .pane-wide */
 .pane { width: 580px; flex-shrink: 1; min-height: 0; }
-.pane-wide, .pane > .pane-head { width: 554px; margin-left: 3px; margin-right: 0; }
+.pane-wide, .pane > .pane-head, .inventory-side > .pane-head { width: 554px; margin-left: 3px; margin-right: 0; }
 .pane-head { height: 34px; flex-shrink: 0; margin-left: 3px; }
 .pane-head > .subtitle { margin: 0 10px 0 0; flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pane-head > .btn { flex-shrink: 0; margin-right: 0; margin-left: 6px; }
@@ -109,8 +110,9 @@
 /* A large interface on the same screen */
 .tight .slot { width: 52px; height: 52px; margin: 2px; }
 .tight .pane { width: 468px; }
-.tight .pane-wide, .tight .pane > .pane-head { width: 444px; margin-left: 2px; }
+.tight .pane-wide, .tight .pane > .pane-head, .tight .inventory-side > .pane-head { width: 444px; margin-left: 2px; }
 .tight .pane-head { height: 28px; }
+.tight .pane-facts { font-size: 13px; }
 .tight .pane-head > .btn { margin-top: 0; margin-bottom: 0; }
 .tight .machine-now { margin-top: 0; }
 .tight .window--one { width: 494px; }
