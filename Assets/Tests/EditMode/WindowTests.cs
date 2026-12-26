@@ -648,6 +648,38 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void OneKeptOffAnOpenWindow_ClimbsFromWhereItIs_OrGoesElsewhere()
+        {
+            foreach (float off in new[] { 2.25f, 2.8f })
+            {
+                GameSession g = AtHome(out PlacedPlan house);
+                WindowSite site = Site(g, house);
+                g.World.Windows[site.Key] = new WindowState { PlankHealth = PlankRules.PlankHealth };
+                Stand(g, site, true, 3f);
+                ZombieState z = Hunter(g, house, site);
+                Think(g, 5);
+                Assert.AreEqual(site.Key, z.AtWindow);
+                WindowState s = g.World.WindowAt(site.Key);
+                s.PlankHealth = 0f;
+                s.Broken = true;
+                z.StallTime = 0f;
+                z.LastGoalDistance = -1f;
+                // Something stands under the window and keeps it from the sill.
+                Vec3 kept = site.At(0f, 0f, off + site.Window.Wall.Thickness * 0.5f);
+                kept.Y = z.Position.Y;
+                bool there = true;
+                for (int i = 0; i < 60 && there; i++)
+                {
+                    z.Position = kept;
+                    g.Zombies.Tick(0.1);
+                    there = z.AtWindow == site.Key && !z.IsClimbing;
+                }
+                Assert.IsFalse(there, off + " m off it still stands before the open window");
+                Assert.AreEqual(off <= ZombieSystem.BreachReach, z.IsClimbing);
+            }
+        }
+
+        [Test]
         public void OneThatCrawls_LeavesTheWindowsAlone()
         {
             GameSession g = AtHome(out PlacedPlan house);

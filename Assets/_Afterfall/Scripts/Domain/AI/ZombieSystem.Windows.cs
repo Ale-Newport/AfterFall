@@ -125,14 +125,19 @@ namespace Afterfall.Domain.AI
                     return false;
                 }
                 if (SomeoneIn(site.Key)) Adapter.Apply(z, a, d, dt);
-                else if (Vec3.DistanceXZ(z.Position, from) > ClimbFromWithin)
+                else if (Vec3.DistanceXZ(z.Position, from) > ClimbFromWithin && !OutOfPatience(z, site, dt))
                 {
                     d.Move = true;
                     d.Destination = from;
                     d.Speed = a.InvestigateSpeed;
                     Adapter.Apply(z, a, d, dt);
                 }
-                else BeginClimb(z, site, to, now);
+                else if (site.DistanceTo(z.Position) <= BreachReach) BeginClimb(z, site, to, now);
+                else
+                {
+                    z.LeaveWindow();
+                    return false;
+                }
                 return true;
             }
             if (GoesUpToWindow(site, z, a, dt)) return true;
@@ -144,7 +149,7 @@ namespace Afterfall.Domain.AI
                 if (s == null) _world.Windows[site.Key] = s = new WindowState { Drawn = site.Window.DrawnAtFirst };
                 bool planks = s.PlankHealth > 0f;
                 bool broke = WindowRules.Hit(s, a.AttackDamage * StructureDamageMultiplier * _world.Settings.EnemyDamage, out bool gone);
-                Noise.Emit(site.Middle, broke ? WindowRules.BreakNoise : planks ? BreachNoise : WindowRules.TapNoise, now, "breach");
+                Noise.Emit(site.Middle, broke ? WindowRules.BreakNoise : planks ? BreachNoise : WindowRules.TapNoise, now, BreachSource);
                 Warn(site, now, planks ? "The infected are tearing at a boarded window!" : "The infected are breaking a window!");
                 _world.MarkChanged();
                 _bus?.Publish(new WindowChanged(site.Key, broke ? WindowChange.Broken : gone ? WindowChange.Unboarded : WindowChange.Struck, site.Middle));
@@ -166,24 +171,34 @@ namespace Afterfall.Domain.AI
                 z.LastGoalDistance = -1f;
                 return false;
             }
-            if (z.StallTime >= StallSeconds)
+            if (OutOfPatience(z, site, dt))
             {
                 if (off > BreachReach) z.LeaveWindow();
                 return false;
             }
-            // Its patience counts from the glass itself, down to the last step: whatever keeps it off, it does not stand there for good.
-            if (z.LastGoalDistance < 0f || off < z.LastGoalDistance - 0.1f)
-            {
-                z.LastGoalDistance = off;
-                z.StallTime = 0f;
-            }
-            else z.StallTime += dt;
             float side = site.Outward(z.Position) > 0f ? 1f : -1f;
             Vec3 at = site.At(0f, 0f, side * (site.Window.Wall.Thickness * 0.5f + 0.5f));
             at.Y = z.Position.Y;
             var d = new ZombieDecision { Move = true, Destination = at, Speed = z.Mode == ZombieMode.Chase ? a.ChaseSpeed : a.InvestigateSpeed };
             Adapter.Apply(z, a, d, dt);
             return true;
+        }
+
+        /// <summary>
+        /// Counts how long it has come no nearer to the glass itself, down to the last step: whatever keeps it off, it does not
+        /// stand there for good.
+        /// </summary>
+        private static bool OutOfPatience(ZombieState z, WindowSite site, float dt)
+        {
+            if (z.StallTime >= StallSeconds) return true;
+            float off = site.DistanceTo(z.Position);
+            if (z.LastGoalDistance < 0f || off < z.LastGoalDistance - 0.1f)
+            {
+                z.LastGoalDistance = off;
+                z.StallTime = 0f;
+            }
+            else z.StallTime += dt;
+            return false;
         }
 
         private void Warn(WindowSite site, double now, string text)

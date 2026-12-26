@@ -169,7 +169,10 @@ namespace Afterfall.Presentation
             };
         }
 
-        public WayToGoal WayTo(ZombieState zombie, Vec3 place) => SleepRoutes.Way(zombie.Position.ToUnity(), place.ToUnity(), NavMesh.AllAreas);
+        public WayToGoal WayTo(ZombieState zombie, Vec3 place) => SleepRoutes.Way(zombie.Position.ToUnity(), place.ToUnity(), AreasOf(_gc.Session.Content.Archetype(zombie.Archetype)));
+
+        /// <summary>One that crawls gets over no sill, asleep or awake.</summary>
+        private static int AreasOf(ZombieArchetype archetype) => archetype != null && archetype.Crawls ? GameController.OnFoot : NavMesh.AllAreas;
 
         public void Apply(ZombieState zombie, ZombieArchetype archetype, ZombieDecision decision, float dt)
         {
@@ -177,9 +180,7 @@ namespace Afterfall.Presentation
             {
                 Vec3 at = zombie.Position;
                 float yaw = zombie.Yaw;
-                // One that crawls gets over no sill, asleep or awake.
-                int areas = archetype.Crawls ? GameController.OnFoot : NavMesh.AllAreas;
-                if (_routes.Step(zombie.Id, ref at, ref yaw, decision.Destination, decision.Speed, Arrive, dt, _gc.Session.Now, areas) == SleepRoutes.Walk.NoMesh)
+                if (_routes.Step(zombie.Id, ref at, ref yaw, decision.Destination, decision.Speed, Arrive, dt, _gc.Session.Now, AreasOf(archetype)) == SleepRoutes.Walk.NoMesh)
                 {
                     _straight.Apply(zombie, archetype, decision, dt);
                     Vec3 p = zombie.Position;
