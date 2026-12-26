@@ -24,6 +24,94 @@
     padding: 12px;
 }
 .window-center { left: 8%; right: 8%; top: 8%; bottom: 10%; }
+
+/* ---- windows: one short set of rules ----
+   Build: a head (title, tools, Close), then what the window shows, then a foot (a line of state, the note about the item under
+   the pointer). Head, foot, headings, buttons, bars and slots keep their height; only the middle gives way, and it scrolls:
+   .window-body, a ScrollView, or .grow. Nothing may stand below or outside its window (PanelCheck, scene windows_ui).
+   Size: .window-center for long lists; .window--fit with a width class for everything that is as large as what it holds,
+   in the middle of the screen. A row of eight slots is one .pane; panes stand side by side, 20 apart.
+   Below a panel width of 1500 (interface scale from about 1.3) the layer is .tight: smaller slots and panes.
+   Text: 24 titles, 18 headings, 16 text, 14 facts and hints, 12 to 13 tags and bars.
+   Colour: yellow for titles and for what is chosen, green, orange and red only for a state, grey for hints.
+   Buttons: one .btn--primary for each group at most, .btn--small beside or in lists.
+   Distances in steps of 4: 12 inside a window, 8 between groups, 4 between lines. */
+.window-layer { align-items: center; justify-content: center; padding: 10px 10px 52px 10px; }
+.window--fit { position: relative; max-width: 100%; max-height: 100%; }
+.window--menu { width: 440px; }
+.window--one { width: 602px; }
+.window--wide { width: 960px; }
+.window--two { width: 1198px; }
+.window--three { width: 1440px; }
+.window--machine { width: 1078px; }
+.window > * { flex-shrink: 0; }
+.window > .window-body, .window > .grow, .window > .unity-scroll-view, .window > .unity-collection-view { flex-shrink: 1; min-height: 0; }
+.window .col > * { flex-shrink: 0; }
+.window .col > .grow, .window .col > .unity-scroll-view, .window .col > .unity-collection-view { flex-shrink: 1; min-height: 0; }
+.window-head > .title { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.window-head > .btn { flex-shrink: 0; }
+.window-body { flex-direction: row; align-items: stretch; justify-content: space-between; }
+.window-part { margin-top: 8px; }
+.window-line { min-height: 20px; font-size: 14px; }
+.window-columns { flex-direction: row; align-items: flex-start; margin-top: 4px; }
+.window-column { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-right: 12px; }
+.window-column > .btn { margin-left: 0; margin-right: 0; padding: 5px 10px; }
+.row-btn { margin-left: 10px; min-width: 72px; }
+.list-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-left: 8px; margin-right: 8px; }
+.list-about { font-size: 13px; }
+
+.window > .runs { flex-shrink: 1; min-height: 0; }
+.runs > *, .newgame > *, .question-box > * { flex-shrink: 0; }
+.inventory-side { width: 600px; flex-shrink: 0; margin-right: 16px; }
+
+/* Slots under a heading */
+.pane { width: 576px; flex-shrink: 1; min-height: 0; }
+.pane-head { height: 34px; flex-shrink: 0; }
+.pane-head > .subtitle { margin: 0 10px 0 3px; flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pane-head > .btn { flex-shrink: 0; }
+.pane-facts { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0 6px 0 0; }
+
+/* The note about the item under the pointer: its height stays, whatever it says */
+.item-note {
+    flex-direction: row; align-items: center; height: 66px; margin-top: 8px; padding: 4px 10px;
+    background-color: rgba(0, 0, 0, 0.28); border-width: 1px; border-color: rgba(120, 110, 84, 0.45); border-radius: 6px;
+}
+.item-note > .item-icon { margin-right: 10px; }
+.item-note-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.item-note-title { font-size: 15px; -unity-font-style: bold; color: rgb(238, 226, 190); flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-note-facts { flex-shrink: 0; margin-left: 12px; font-size: 13px; color: rgb(238, 205, 120); }
+.item-note-about { font-size: 13px; color: rgb(190, 184, 168); white-space: normal; max-height: 34px; overflow: hidden; }
+
+/* A machine: recipes at the left, the work beside them */
+.machine-recipes { width: 456px; flex-shrink: 1; min-height: 0; }
+.machine-recipes > .recipe-list { flex-grow: 1; flex-basis: 0; min-height: 120px; background-color: rgba(0, 0, 0, 0.18); border-radius: 4px; }
+.machine-recipes > .recipe-list .unity-collection-view__item--selected { background-color: rgba(120, 96, 44, 0.5); }
+.machine-search { width: 190px; }
+.machine-row-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.recipe-needs { margin-left: 8px; font-size: 13px; color: rgb(170, 164, 148); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -unity-text-align: middle-left; }
+.recipe-row--far { background-color: rgb(40, 42, 37); border-color: rgb(78, 74, 60); }
+.machine-facts { margin-top: 6px; min-height: 36px; font-size: 13px; }
+.machine-now { min-height: 52px; margin-top: 4px; }
+.machine-now-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.machine-now-name { font-size: 18px; -unity-font-style: bold; }
+.machine-now .formula { margin-left: 8px; }
+.machine-status { font-size: 14px; min-height: 20px; margin-left: 3px; }
+.machine-flow { flex-direction: row; align-items: flex-start; justify-content: space-between; }
+.machine-half { flex-shrink: 0; }
+.machine-fuel { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-left: 8px; }
+.lift-floor { min-width: 62px; }
+
+/* A large interface on the same screen */
+.tight .slot { width: 52px; height: 52px; margin: 2px; }
+.tight .pane { width: 464px; }
+.tight .window--one { width: 490px; }
+.tight .window--two { width: 968px; }
+.tight .window--three { width: 1178px; }
+.tight .window--machine { width: 930px; }
+.tight .nearby-list { width: 196px; }
+.tight .machine-recipes { width: 426px; }
+.tight .inventory-side { width: 480px; }
+.tight .window-center { left: 2%; right: 2%; top: 2%; bottom: 8%; }
 .title { font-size: 24px; -unity-font-style: bold; color: rgb(238, 205, 120); margin-bottom: 6px; }
 .subtitle { font-size: 18px; -unity-font-style: bold; color: rgb(210, 196, 150); margin-top: 6px; margin-bottom: 4px; }
 .muted { color: rgb(160, 156, 145); font-size: 14px; white-space: normal; }
@@ -53,7 +141,8 @@
 .btn--primary:hover { background-color: rgb(150, 112, 46); }
 .btn--danger { background-color: rgb(110, 40, 34); }
 .btn--small { padding: 2px 8px; font-size: 14px; }
-.btn--list { white-space: normal; -unity-text-align: middle-left; }
+.btn, .slot, .bar { flex-shrink: 0; }
+.btn--list { white-space: normal; -unity-text-align: middle-left; flex-shrink: 1; }
 
 /* Text inputs: the default theme draws a white field, which hides our light text. */
 .unity-base-text-field__input, .unity-text-field__input {
@@ -188,8 +277,6 @@
 .formula > .item-icon { margin-right: 10px; }
 .cost-row { margin-top: 2px; }
 .cost-label { margin-right: 8px; }
-.fuel-head { margin-top: 6px; }
-.fuel-head > .subtitle { margin-right: 12px; }
 
 /* Recipe rows: output icon, name, status tag */
 .recipe-row { flex-direction: row; align-items: center; padding: 2px 8px 2px 4px; min-height: 38px; }
@@ -347,8 +434,10 @@
 .list-item:hover { background-color: rgba(80, 72, 50, 0.35); }
 .list-item--selected { background-color: rgba(110, 90, 46, 0.55); }
 
-.tactical-left { position: absolute; left: 14px; top: 50px; width: 330px; }
-.tactical-right { position: absolute; right: 14px; top: 50px; width: 380px; }
+.tactical-left { position: absolute; left: 14px; top: 50px; width: 330px; max-height: 88%; }
+.tactical-right { position: absolute; right: 14px; top: 50px; width: 380px; max-height: 88%; }
+.tactical-left > *, .tactical-right > * { flex-shrink: 0; }
+.tactical-left > .unity-scroll-view, .tactical-right > .unity-scroll-view { flex-shrink: 1; min-height: 0; }
 .overlay-label {
     position: absolute; font-size: 13px; padding: 1px 5px; border-radius: 3px;
     background-color: rgba(0, 0, 0, 0.6); color: rgb(240, 236, 220);
@@ -527,6 +616,7 @@
 .skill-effects.good { color: rgb(130, 210, 120); }
 /* Going through containers: the shade over a stack that waits, and the list of what is within reach */
 .slot-work { position: absolute; left: 0; right: 0; bottom: 0; background-color: rgba(226, 178, 84, 0.34); border-radius: 5px; }
-.nearby-list { width: 250px; margin-right: 18px; }
+.nearby-list { width: 220px; flex-shrink: 0; }
+.window--three > .window-body { height: 380px; }
 .nearby-place { flex-direction: column; align-items: flex-start; margin-bottom: 4px; padding: 5px 9px; white-space: normal; }
 .nearby-name { font-size: 15px; -unity-font-style: bold; color: rgb(232, 226, 206); }

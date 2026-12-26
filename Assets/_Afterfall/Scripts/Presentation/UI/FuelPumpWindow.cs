@@ -27,22 +27,18 @@ namespace Afterfall.Presentation.UI
         private readonly List<KeyValuePair<FuelEnd, Bar>> _rows = new List<KeyValuePair<FuelEnd, Bar>>();
         private readonly List<KeyValuePair<FuelEnd, Button>> _buttons = new List<KeyValuePair<FuelEnd, Button>>();
 
-        public FuelPumpWindow(UiManager ui, GameController gc, EntityId pumpId) : base(ui, gc, "Fuel pump")
+        public FuelPumpWindow(UiManager ui, GameController gc, EntityId pumpId) : base(ui, gc, "Fuel pump", "window--one")
         {
             _pump = pumpId;
             _station = Root.Put(UiKit.Text("", "subtitle"));
             Root.Add(UiKit.Text($"A hand-cranked pump: {FuelService.PumpRate:0.0} L a second. Park with the vehicle's filler within {FuelService.HoseReach:0.#} m of the pump, or bring a jerrycan.", "muted"));
-            _list = Root.Put(UiKit.Div("col"));
-            _list.style.marginTop = 8;
-            _list.style.width = 620;
+            _list = Root.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
+            _list.AddToClassList("window-part");
             var bottom = Root.Put(UiKit.Div("row"));
-            bottom.style.marginTop = 10;
-            bottom.style.alignItems = Align.Center;
             _progress = bottom.Put(new Bar(new Color(0.85f, 0.6f, 0.15f)));
-            _progress.style.width = 440;
-            _stop = bottom.Put(UiKit.Btn("Stop", () => Gc.Session.Fuel.Stop("stopped."), "btn--small"));
-            _stop.style.marginLeft = 10;
-            _status = Root.Put(UiKit.Text("", "muted"));
+            _progress.AddToClassList("grow");
+            _stop = bottom.Put(UiKit.Btn("Stop", () => Gc.Session.Fuel.Stop("stopped."), "btn--small", "row-btn"));
+            _status = Root.Put(UiKit.Text("", "warn", "window-line"));
         }
 
         public override void OnClose()
@@ -135,12 +131,9 @@ namespace Afterfall.Presentation.UI
             {
                 FuelEnd end = e;
                 var row = _list.Put(UiKit.Div("row"));
-                row.style.alignItems = Align.Center;
-                row.style.marginBottom = 4;
                 Bar bar = row.Put(new Bar(e.Point == FuelPoint.Vehicle ? new Color(0.45f, 0.62f, 0.3f) : new Color(0.85f, 0.6f, 0.15f)));
-                bar.style.width = 500;
-                Button fill = row.Put(UiKit.Btn("Fill", () => Fill(end), "btn--small", "btn--primary"));
-                fill.style.marginLeft = 10;
+                bar.AddToClassList("grow");
+                Button fill = row.Put(UiKit.Btn("Fill", () => Fill(end), "btn--small", "btn--primary", "row-btn"));
                 _rows.Add(new KeyValuePair<FuelEnd, Bar>(e, bar));
                 _buttons.Add(new KeyValuePair<FuelEnd, Button>(e, fill));
             }

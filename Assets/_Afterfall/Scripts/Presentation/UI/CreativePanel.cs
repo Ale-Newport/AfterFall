@@ -80,18 +80,17 @@ namespace Afterfall.Presentation.UI
             _ui = ui;
             _gc = gc;
             Root = UiKit.Div("window", "window-center", "creative");
-            var header = Root.Put(UiKit.Div("row"));
+            var header = Root.Put(UiKit.Div("row", "window-head"));
             header.Add(UiKit.Text("Creative & Developer", "title"));
             _modeLabel = header.Put(UiKit.Text("", "creative-mode"));
-            // Tabs sit on the left, clear of the toasts in the top-right corner.
             foreach (Tab t in new[] { Tab.Items, Tab.Vehicles, Tab.World, Tab.Debug, Tab.Controls })
             {
                 Tab tab = t;
                 Button b = header.Put(UiKit.Btn(t.ToString(), () => Show(tab), "creative-tab"));
                 _tabButtons[t] = b;
             }
-            header.Add(UiKit.Btn(_ui.App.Input.Hint("Close (F6)"), () => _ui.CloseWindow(), "btn--small", "window-close"));
             header.Add(UiKit.Div("spacer"));
+            header.Add(UiKit.Btn(_ui.App.Input.Hint("Close (F6)"), () => _ui.CloseWindow(), "btn--small", "window-close"));
 
             var lockedRow = Root.Put(UiKit.Div("row", "creative-locked"));
             _lockedNote = lockedRow.Put(UiKit.Text("Developer tools are off in this Survival game. Enabling them marks this save as using developer tools for good.", "warn", "grow"));
@@ -132,7 +131,9 @@ namespace Afterfall.Presentation.UI
             _list.selectionChanged += sel => Select(sel.OfType<ItemDefinition>().FirstOrDefault());
             _list.itemsChosen += chosen => SpawnSelected(SpawnTarget.Backpack);
 
-            var detail = body.Put(UiKit.Div("panel", "creative-detail"));
+            var detail = body.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
+            detail.AddToClassList("panel");
+            detail.AddToClassList("creative-detail");
             var dHead = detail.Put(UiKit.Div("row"));
             _detailIcon = dHead.Put(UiKit.ItemIcon(null, "icon-48"));
             _detailName = dHead.Put(UiKit.Text("Choose an item", "subtitle", "grow"));
@@ -182,8 +183,8 @@ namespace Afterfall.Presentation.UI
             vScroll.AddToClassList("creative-destinations");
             _vehicleList = vScroll.contentContainer;
             vehicles.Add(UiKit.Text("The vehicle you spawned nearest to you", "subtitle"));
-            var nearRow = vehicles.Put(UiKit.Div("row"));
-            _nearestInfo = nearRow.Put(UiKit.Text("", "muted", "grow"));
+            _nearestInfo = vehicles.Put(UiKit.Text("", "muted"));
+            var nearRow = vehicles.Put(UiKit.Div("row", "wrap-row"));
             nearRow.Add(UiKit.Btn("Refuel & repair", () => WithNearest(id => Report(_gc.Session.Creative.ResetVehicle(id))), "btn--small"));
             nearRow.Add(UiKit.Btn("Move in front of me", MoveNearest, "btn--small"));
             nearRow.Add(UiKit.Btn("Delete", () => WithNearest(id => Report(_gc.Session.Creative.DeleteVehicle(id))), "btn--small", "btn--danger"));
@@ -192,18 +193,17 @@ namespace Afterfall.Presentation.UI
             // ------------------------------------------------------------ world
             VisualElement world = Page(Tab.World);
             var cols = world.Put(UiKit.Div("row", "grow"));
-            cols.style.alignItems = Align.FlexStart;
+            cols.style.alignItems = Align.Stretch;
             // It scrolls where the window is lower than what stands here.
-            var left = cols.Put(new ScrollView(ScrollViewMode.Vertical));
+            var left = cols.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
             left.AddToClassList("creative-col");
-            left.style.alignSelf = Align.Stretch;
             left.Add(UiKit.Text("Mode", "subtitle"));
-            var modeRow = left.Put(UiKit.Div("row"));
+            var modeRow = left.Put(UiKit.Div("row", "wrap-row"));
             _survivalButton = modeRow.Put(UiKit.Btn("Survival", () => Report(_gc.Session.Creative.SetMode(GameMode.Survival)), "btn--small"));
             _creativeButton = modeRow.Put(UiKit.Btn("Creative", () => Report(_gc.Session.Creative.SetMode(GameMode.Creative)), "btn--small"));
             left.Add(UiKit.Text("Creative: free, instant building with every blueprint; the survivor is never harmed. Placement rules still apply.", "muted"));
             left.Add(UiKit.Text("Free flight", "subtitle"));
-            var flightRow = left.Put(UiKit.Div("row"));
+            var flightRow = left.Put(UiKit.Div("row", "wrap-row"));
             flightRow.Add(UiKit.Btn(_ui.App.Input.Hint("Toggle flight (F7)"), () =>
             {
                 _ui.CloseWindow();
@@ -214,7 +214,7 @@ namespace Afterfall.Presentation.UI
             _flightInfo = left.Put(UiKit.Text("", "muted"));
             left.Add(UiKit.Text("Coordinates", "subtitle"));
             _positionInfo = left.Put(UiKit.Text("", "muted"));
-            var coordRow = left.Put(UiKit.Div("row"));
+            var coordRow = left.Put(UiKit.Div("row", "wrap-row"));
             coordRow.Add(UiKit.Text("X", "muted"));
             _coordX = coordRow.Put(new TextField { value = "256" });
             coordRow.Add(UiKit.Text("Z", "muted"));
@@ -230,7 +230,7 @@ namespace Afterfall.Presentation.UI
                 }
                 Teleport(new Vector3(x, 0f, z), string.Format(CultureInfo.InvariantCulture, "({0:0}, {1:0})", x, z));
             }, "btn--small", "btn--primary"));
-            var backRow = left.Put(UiKit.Div("row"));
+            var backRow = left.Put(UiKit.Div("row", "wrap-row"));
             backRow.Add(UiKit.Btn("Back to previous location", () => { _ui.CloseWindow(); _gc.TeleportBack(); }, "btn--small"));
             var waypointGo = backRow.Put(UiKit.Btn("Go to waypoint", () =>
             {
@@ -239,7 +239,7 @@ namespace Afterfall.Presentation.UI
                 else Teleport(nav.Waypoint.ToUnity(), nav.WaypointLabel);
             }, "btn--small"));
             left.Add(UiKit.Text("Bookmark this spot", "subtitle"));
-            var bmRow = left.Put(UiKit.Div("row"));
+            var bmRow = left.Put(UiKit.Div("row", "wrap-row"));
             _bookmarkName = bmRow.Put(new TextField { value = "" });
             _bookmarkName.AddToClassList("grow");
             bmRow.Add(UiKit.Btn("Save", () =>
@@ -248,13 +248,13 @@ namespace Afterfall.Presentation.UI
                 _bookmarkName.value = "";
             }, "btn--small"));
             left.Add(UiKit.Text("Time and weather", "subtitle"));
-            var timeRow = left.Put(UiKit.Div("row"));
+            var timeRow = left.Put(UiKit.Div("row", "wrap-row"));
             foreach ((string label, double hour) in new[] { ("Dawn", 6.0), ("Noon", 12.0), ("Dusk", 19.0), ("Night", 23.0) })
             {
                 double h = hour;
                 timeRow.Add(UiKit.Btn(label, () => Report(_gc.Session.Creative.SkipToHour(h)), "btn--small"));
             }
-            var weatherRow = left.Put(UiKit.Div("row"));
+            var weatherRow = left.Put(UiKit.Div("row", "wrap-row"));
             foreach (WeatherKind k in new[] { WeatherKind.Clear, WeatherKind.Overcast, WeatherKind.Rain, WeatherKind.Storm })
             {
                 WeatherKind kind = k;
@@ -280,7 +280,7 @@ namespace Afterfall.Presentation.UI
             _destinations = scroll.contentContainer;
 
             // ------------------------------------------------------------ debug
-            VisualElement debug = Page(Tab.Debug);
+            VisualElement debug = Page(Tab.Debug).Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
             debug.Add(UiKit.Text(_ui.App.Input.Hint("Diagnostics overlay (F3) sections"), "subtitle"));
             var toggles = debug.Put(UiKit.Div("row", "wrap-row"));
             foreach (DiagnosticSection s in new[] { DiagnosticSection.Performance, DiagnosticSection.Simulation, DiagnosticSection.Entities, DiagnosticSection.Position, DiagnosticSection.Navigation, DiagnosticSection.Power, DiagnosticSection.Economy, DiagnosticSection.Saves })
@@ -301,7 +301,7 @@ namespace Afterfall.Presentation.UI
                 _gc.Settings.Save();
             }, "btn--small"));
             debug.Add(UiKit.Text("Test spawns", "subtitle"));
-            var testRow = debug.Put(UiKit.Div("row"));
+            var testRow = debug.Put(UiKit.Div("row", "wrap-row"));
             testRow.Add(UiKit.Btn("Wanderer 12 m ahead", () => Report(_gc.Session.Creative.SpawnInfected(Ahead(12f).ToSim(), "wanderer")), "btn--small"));
             testRow.Add(UiKit.Btn("Runner 20 m ahead", () => Report(_gc.Session.Creative.SpawnInfected(Ahead(20f).ToSim(), "runner")), "btn--small"));
             var kindsRow = debug.Put(UiKit.Div("grid"));

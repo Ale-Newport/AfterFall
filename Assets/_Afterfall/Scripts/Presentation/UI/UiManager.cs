@@ -86,10 +86,12 @@ namespace Afterfall.Presentation.UI
             // the main menu are visible and clickable; toasts stay on top of everything.
             _menuLayer = Layer("menus", PickingMode.Ignore);
             _windowLayer = Layer("windows", PickingMode.Ignore);
+            _windowLayer.AddToClassList("window-layer");
             _toastLayer = Layer("toasts", PickingMode.Ignore);
             BuildMessages();
             _tooltip = UiKit.Text("", "tooltip");
             _tooltip.pickingMode = PickingMode.Ignore;
+            _tooltip.RegisterCallback<GeometryChangedEvent>(_ => PlaceTooltip());
             UiKit.Show(_tooltip, false);
             _toastLayer.Add(_tooltip);
             Current = this;
@@ -123,9 +125,9 @@ namespace Afterfall.Presentation.UI
                 return;
             }
             _tooltip.text = App.Input != null ? App.Input.Hint(text) : text;
-            _tooltip.style.left = panelPosition.x + 18f;
-            _tooltip.style.top = panelPosition.y + 18f;
+            _tooltipAt = panelPosition;
             UiKit.Show(_tooltip, true);
+            PlaceTooltip();
         }
 
         public void HideTooltip()
@@ -329,6 +331,7 @@ namespace Afterfall.Presentation.UI
             {
                 _refreshTimer = 0.1f;
                 _window.Refresh();
+                Note?.Refresh();
             }
         }
     }

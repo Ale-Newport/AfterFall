@@ -191,6 +191,14 @@ namespace Afterfall.Presentation.UI
         /// <summary>Name and description shown in the runtime hover tooltip (VisualElement.tooltip is editor-only).</summary>
         public string HoverText { get; private set; } = "";
 
+        /// <summary>The same in parts, for the note of a window: what it is, its weight and state, and what is said about it.</summary>
+        public string Title { get; private set; } = "";
+        public string Facts { get; private set; } = "";
+        public string About { get; private set; } = "";
+        public ItemDefinition Item { get; private set; }
+        private ItemStack _stack;
+        private bool _filled;
+
         public ItemSlot(int index, string key = null)
         {
             Index = index;
@@ -209,10 +217,10 @@ namespace Afterfall.Presentation.UI
             _key = this.Put(UiKit.Text(key ?? "", "slot-key"));
             _key.pickingMode = PickingMode.Ignore;
             RegisterCallback<PointerDownEvent>(e => Clicked?.Invoke(this, e));
-            RegisterCallback<PointerEnterEvent>(e => UiManager.Current?.ShowTooltip(HoverText, e.position));
-            RegisterCallback<PointerMoveEvent>(e => UiManager.Current?.ShowTooltip(HoverText, e.position));
-            RegisterCallback<PointerLeaveEvent>(e => UiManager.Current?.HideTooltip());
-            RegisterCallback<DetachFromPanelEvent>(e => UiManager.Current?.HideTooltip());
+            RegisterCallback<PointerEnterEvent>(e => UiManager.Current?.ShowItem(this, e.position));
+            RegisterCallback<PointerMoveEvent>(e => UiManager.Current?.ShowItem(this, e.position));
+            RegisterCallback<PointerLeaveEvent>(e => UiManager.Current?.HideItem());
+            RegisterCallback<DetachFromPanelEvent>(e => UiManager.Current?.HideItem());
         }
 
         /// <summary>The same as a click with that mouse button, for the gamepad and the keyboard.</summary>
@@ -223,8 +231,14 @@ namespace Afterfall.Presentation.UI
 
         public void Set(ItemStack stack, ItemCatalog catalog)
         {
+            // Windows fill their slots several times a second; what has not changed is not written again.
+            if (_filled && stack.ItemId == _stack.ItemId && stack.Quantity == _stack.Quantity && stack.Durability == _stack.Durability && stack.Tag == _stack.Tag) return;
+            _filled = true;
+            _stack = stack;
             if (stack.IsEmpty || !catalog.TryGet(stack.ItemId, out ItemDefinition def))
             {
+                Item = null;
+                Title = Facts = About = "";
                 if (_shownId != null)
                 {
                     _shownId = null;
@@ -255,7 +269,11 @@ namespace Afterfall.Presentation.UI
             }
             else _durTrack.style.display = DisplayStyle.None;
             string condition = fuel ? " · fuel " + Afterfall.Domain.Vehicles.FuelRules.CanLabel(stack, catalog) : def.HasDurability ? $" · durability {stack.Durability}/{def.MaxDurability}" : "";
-            HoverText = $"{def.Name}{(stack.Quantity > 1 ? $" ×{stack.Quantity}" : "")}{(stack.IsTagged ? " — " + stack.Tag : "")}\n{def.Description}\n{def.Weight * stack.Quantity:0.##} kg" + condition;
+            Item = def;
+            Title = def.Name + (stack.Quantity > 1 ? " ×" + stack.Quantity : "") + (stack.IsTagged ? " — " + stack.Tag : "");
+            About = def.Description;
+            Facts = $"{def.Weight * stack.Quantity:0.##} kg" + condition;
+            HoverText = Title + "\n" + About + "\n" + Facts;
         }
 
         public void SetSelected(bool on) => UiKit.SetClass(this, "slot--selected", on);

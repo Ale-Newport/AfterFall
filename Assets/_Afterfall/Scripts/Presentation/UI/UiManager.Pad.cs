@@ -214,7 +214,7 @@ namespace Afterfall.Presentation.UI
                 if (near >= 0) return near;
             }
             for (int i = 0; i < _stops.Count; i++)
-                if (!_boxes[i].Hidden && !_stops[i].ClassListContains("window-close") && !_stops[i].ClassListContains(TextFieldClass) && !_stops[i].ClassListContains(UiKit.ReadingClass)) return i;
+                if (!_boxes[i].Hidden && !_stops[i].ClassListContains("window-close") && !_stops[i].ClassListContains("window-tool") && !_stops[i].ClassListContains(TextFieldClass) && !_stops[i].ClassListContains(UiKit.ReadingClass)) return i;
             return _stops.Count > 0 ? 0 : -1;
         }
 
@@ -370,12 +370,12 @@ namespace Afterfall.Presentation.UI
             }
             if (seen && stop is ItemSlot slot && slot.HoverText.Length > 0)
             {
-                ShowTooltip(slot.HoverText, new Vector2(r.xMax - 12f, r.yMax - 12f));
+                ShowItem(slot, new Vector2(r.xMax - 12f, r.yMax - 12f));
                 _tipShown = true;
             }
             else if (_tipShown)
             {
-                HideTooltip();
+                HideItem();
                 _tipShown = false;
             }
         }

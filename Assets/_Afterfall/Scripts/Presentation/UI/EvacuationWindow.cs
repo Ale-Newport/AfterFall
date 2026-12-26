@@ -13,11 +13,9 @@ namespace Afterfall.Presentation.UI
         private readonly Button _register, _board;
 
         public EvacuationWindow(UiManager ui, GameController gc, EvacuationPost post)
-            : base(ui, gc, "Evacuation post · " + post.Name)
+            : base(ui, gc, "Evacuation post · " + post.Name, "window--one")
         {
             _post = post;
-            Root.style.width = 620;
-            Root.style.bottom = StyleKeyword.Auto; // as high as what it says
             _status = Root.Put(UiKit.Text("", "muted"));
             _text = Root.Put(UiKit.Text("", "wrap"));
             var row = Root.Put(UiKit.Div("row"));

@@ -109,6 +109,7 @@ namespace Afterfall.Presentation.UI
             if (window.width > 0f) _hud?.Clear(window);
             if (_arranged && window == _arrangedFor && screen == _arrangedOn && help == _arrangedHelp) return;
             _arranged = true;
+            if (screen != _arrangedOn) UiKit.SetClass(_windowLayer, "tight", screen.width < TightBelow);
             _arrangedFor = window;
             _arrangedOn = screen;
             _arrangedHelp = help;

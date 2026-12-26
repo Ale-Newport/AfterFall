@@ -44,6 +44,7 @@ namespace Afterfall.Presentation.UI
             _left = Root.Put(UiKit.Div("panel", "tactical-left"));
             _left.Add(UiKit.Text("Settlement", "title"));
             _pause = _left.Put(UiKit.Btn("", () => _gc.ToggleTacticalPause(), "btn--small"));
+            _left = _left.Put(Rest());
             _left.Add(UiKit.Text("Stockpile (backpack + your storage)", "subtitle", "wrap"));
             _resources = _left.Put(UiKit.Text("", "wrap"));
             _left.Add(UiKit.Text("Electricity", "subtitle"));
@@ -62,6 +63,7 @@ namespace Afterfall.Presentation.UI
             _selection = _right;
             _selTitle = _right.Put(UiKit.Text("Nothing selected", "title"));
             _selStatus = _right.Put(UiKit.Text("Click one of your structures to inspect it and give orders.", "wrap"));
+            _right = _right.Put(Rest());
             _selDetail = _right.Put(UiKit.Text("", "muted"));
             _selActions = _right.Put(UiKit.Div("row"));
             _selActions.style.flexWrap = Wrap.Wrap;
@@ -69,6 +71,9 @@ namespace Afterfall.Presentation.UI
             _colony = new ColonyPanel(gc);
             _right.Add(_colony.Root);
         }
+
+        /// <summary>What stands under the head of a panel: it scrolls when there is more of it than screen.</summary>
+        private static ScrollView Rest() => new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
 
         public void Refresh()
         {

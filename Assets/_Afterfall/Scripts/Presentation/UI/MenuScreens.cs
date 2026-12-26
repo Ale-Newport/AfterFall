@@ -59,10 +59,7 @@ namespace Afterfall.Presentation.UI
         public PauseWindow(UiManager ui, GameController gc)
         {
             _ui = ui;
-            Root = UiKit.Div("window");
-            Root.style.left = new Length(35, LengthUnit.Percent);
-            Root.style.right = new Length(35, LengthUnit.Percent);
-            Root.style.top = new Length(18, LengthUnit.Percent);
+            Root = UiKit.Div("window", "window--fit", "window--menu");
             Root.Add(UiKit.Text("Paused", "title"));
             Build(gc);
             Root.Add(UiKit.Btn("Settings", () => ui.OpenSettings()));

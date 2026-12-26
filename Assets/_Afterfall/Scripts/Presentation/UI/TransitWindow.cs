@@ -15,25 +15,26 @@ namespace Afterfall.Presentation.UI
         private readonly List<(TransitStop Stop, Label Text, Button Board, Button Ship)> _routes = new List<(TransitStop, Label, Button, Button)>();
 
         public TransitWindow(UiManager ui, GameController gc, TransitStop from, Structure desk)
-            : base(ui, gc, from.Name + " · " + from.Mode)
+            : base(ui, gc, from.Name + " · " + from.Mode, "window--one")
         {
             _from = from;
             _desk = desk;
-            Root.style.width = 710;
             _status = Root.Put(UiKit.Text("", "muted"));
-            Root.Add(UiKit.Btn("Load or collect freight", () => ui.OpenContainer(desk.Storage.Id, from.Name, () =>
-                gc.Player.Act(BodyAction.Reach, from.Position.ToUnity()))));
-            Root.Add(UiKit.Text("Board on foot. Use Send to ship available cargo without travelling.", "muted", "wrap"));
-            var list = Root.Put(new ScrollView());
-            list.style.height = from.Mode == "Bus" ? 380 : 185;
+            Root.Add(UiKit.Text("Board on foot. Send ships what lies in the freight crate without you.", "muted"));
+            var freight = Root.Put(UiKit.Div("row"));
+            freight.Add(UiKit.Btn("Load or collect freight", () => ui.OpenContainer(desk.Storage.Id, from.Name, () =>
+                gc.Player.Act(BodyAction.Reach, from.Position.ToUnity())), "btn--small"));
+            Root.Add(UiKit.Text("Where to?", "subtitle"));
+            var list = Root.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
             foreach (var stop in ((BasinWorld)gc.Session.World.Layout.Chunks).Stops)
             {
                 if (stop == from || stop.Mode != from.Mode) continue;
-                var row = list.Put(UiKit.Div("row"));
-                var label = row.Put(UiKit.Text(""));
-                label.style.flexGrow = 1;
-                var board = row.Put(UiKit.Btn("Board", () => gc.StartCoroutine(gc.Travel(from, stop))));
-                var send = row.Put(UiKit.Btn("Send", () => { Report(gc.Session.Dispatch(from, stop)); Refresh(); }));
+                var row = list.Put(UiKit.Div("list-item"));
+                var words = row.Put(UiKit.Div("col", "list-words"));
+                words.Add(UiKit.Text(stop.Name));
+                var label = words.Put(UiKit.Text("", "muted", "list-about"));
+                var board = row.Put(UiKit.Btn("Board", () => gc.StartCoroutine(gc.Travel(from, stop)), "btn--small", "btn--primary"));
+                var send = row.Put(UiKit.Btn("Send", () => { Report(gc.Session.Dispatch(from, stop)); Refresh(); }, "btn--small"));
                 _routes.Add((stop, label, board, send));
             }
         }
@@ -50,8 +51,8 @@ namespace Afterfall.Presentation.UI
                 OpResult service = session.Timetable(_from, row.Stop, out int travel, out double wait);
                 bool ended = service.Code == "ended";
                 double left = session.LastDeparture(_from, row.Stop) - session.Now;
-                row.Text.text = ended ? $"{row.Stop.Name} · {service.Message}" :
-                    $"{row.Stop.Name} · wait {System.Math.Ceiling(wait)} min · ride {travel} min" +
+                row.Text.text = ended ? service.Message :
+                    $"Wait {System.Math.Ceiling(wait)} min · ride {travel} min" +
                     (left < 6 * session.World.Clock.SecondsPerGameHour ? $" · last departure {session.Outbreak.Hour(session.Now + left)}" : "");
                 row.Board.SetEnabled(!ended);
                 row.Ship.SetEnabled(!ended && !_desk.Storage.IsEmpty);
