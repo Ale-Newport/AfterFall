@@ -15,7 +15,7 @@ namespace Afterfall.Presentation.UI
         private sealed class Row
         {
             public ObjectiveDefinition Objective;
-            public VisualElement Root, Mark;
+            public VisualElement Root, Mark, Heading;
             public Label Text, When, Teach;
             public int Progress = -1;
             public bool Met, Next;
@@ -53,14 +53,15 @@ namespace Afterfall.Presentation.UI
             log.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             _messages = log.contentContainer;
             string group = null;
+            Label heading = null;
             foreach (ObjectiveDefinition o in _journal.All)
             {
                 if (o.Group != group)
                 {
                     group = o.Group;
-                    scroll.Add(UiKit.Text(group, "subtitle"));
+                    heading = scroll.Put(UiKit.Text(group, "subtitle"));
                 }
-                var row = new Row { Objective = o, Root = scroll.Put(UiKit.Div("journal-row")) };
+                var row = new Row { Objective = o, Heading = heading, Root = scroll.Put(UiKit.Div("journal-row")) };
                 row.Mark = row.Root.Put(UiKit.Div("journal-mark"));
                 var text = row.Root.Put(UiKit.Div("col", "grow"));
                 text.style.flexShrink = 1;
@@ -96,10 +97,24 @@ namespace Afterfall.Presentation.UI
             _next = Time.unscaledTime + 0.5f;
             _home.Refresh();
             ObjectiveDefinition next = _journal.Next;
-            int met = 0;
+            int met = 0, count = 0;
+            // What can no longer be met is left out, and its heading with it when nothing else stands under it.
+            VisualElement heading = null;
+            bool any = false;
             foreach (Row r in _rows)
             {
                 ObjectiveDefinition o = r.Objective;
+                if (r.Heading != heading)
+                {
+                    if (heading != null) UiKit.Show(heading, any);
+                    heading = r.Heading;
+                    any = false;
+                }
+                bool missed = _journal.Missed(o);
+                UiKit.Show(r.Root, !missed);
+                if (missed) continue;
+                any = true;
+                count++;
                 r.Teach.text = Gc.Input.Hint(o.Teach);
                 bool done = _journal.Met(o), isNext = o == next;
                 int progress = _journal.Progress(o);
@@ -115,8 +130,9 @@ namespace Afterfall.Presentation.UI
                 UiKit.SetClass(r.Root, "journal-row--next", isNext);
                 UiKit.SetClass(r.Root, "journal-row--later", !done && !_journal.Offered(o));
             }
-            _summary.text = met == _rows.Count ? "Everything here is done. What comes next is yours to decide."
-                : $"Day {Gc.Session.World.Clock.Day} · {met} of {_rows.Count} done. None of it is compulsory, and there is no reward but knowing how.";
+            if (heading != null) UiKit.Show(heading, any);
+            _summary.text = met == count ? "Everything here is done. What comes next is yours to decide."
+                : $"Day {Gc.Session.World.Clock.Day} · {met} of {count} done. None of it is compulsory, and there is no reward but knowing how.";
         }
     }
 }

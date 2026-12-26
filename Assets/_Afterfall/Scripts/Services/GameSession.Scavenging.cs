@@ -13,7 +13,8 @@ namespace Afterfall.Services
         {
             Tech.Coast = World.Settings.IsCoast();
             Scheduler.Register(new AlarmSystem(World, Zombies.Noise), 2);
-            Journal = new Journal(World, Content, Events);
+            // Nobody takes names once the last bus has left.
+            Journal = new Journal(World, Content, Events) { Closed = o => o.Target == Deeds.Register && !BusesToCome() };
             Scheduler.Register(Journal, 1);
         }
 

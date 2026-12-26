@@ -71,6 +71,30 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void ADeadStationReportsNoMorePlaces()
+        {
+            GameSession g = Quiet();
+            g.World.Settings.SurvivalDrain = 0;
+            // One whose battery does not run down with the days this test skips.
+            Assert.IsTrue(g.Player.Inventory.TryAdd("radio", 1));
+            Assert.IsTrue(g.ToggleRadio(Enumerable.Range(0, g.Player.Inventory.SlotCount).First(n => g.Player.Inventory.GetSlot(n).ItemId == "radio")).Ok);
+            double silence = g.Outbreak.Find("northbridge").FallsAt + Bulletins.LoopHours;
+            int before = 0, after = 0, changes = 0;
+            g.Events.Subscribe<Afterfall.Domain.Events.Notification>(n =>
+            {
+                if (!n.Message.StartsWith("Radio: ")) return;
+                if (g.Outbreak.Hours(g.Now) < silence) before++;
+                else after++;
+            });
+            g.Events.Subscribe<DistrictStageChanged>(_ => changes += g.Outbreak.Hours(g.Now) >= silence ? 1 : 0);
+            for (double h = 2; h < 142; h += 2) OutbreakTests.At(g, h);
+            Assert.IsTrue(g.HearsBroadcast(), "The radio is still on");
+            Assert.Greater(before, 20);
+            Assert.Greater(changes, 0, "The last villages fall after the station has gone");
+            Assert.AreEqual(0, after);
+        }
+
+        [Test]
         public void OnlyALitRadioTellsTheNewsAndNothingIsHeardTwice()
         {
             GameSession g = Quiet();

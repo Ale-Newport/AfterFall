@@ -39,6 +39,14 @@ namespace Afterfall.Services
         /// <summary>Whether the player could be looking at a post. Nothing comes or goes there while they do.</summary>
         public bool PostInView(EvacuationPost post) => _evacuation.Seen(post);
 
+        /// <summary>Whether a bus out of the region leaves now or later, from any post.</summary>
+        public bool BusesToCome()
+        {
+            foreach (EvacuationPost post in EvacuationPosts)
+                if (StageOf(post) <= PostStage.Open) return true;
+            return false;
+        }
+
         private OpResult AtTable(EvacuationPost post)
         {
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);

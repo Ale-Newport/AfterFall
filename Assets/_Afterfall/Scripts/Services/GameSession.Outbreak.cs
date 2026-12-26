@@ -1,5 +1,6 @@
 using System;
 using Afterfall.Core;
+using Afterfall.Domain.Audio;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.World;
@@ -28,6 +29,12 @@ namespace Afterfall.Services
         /// <summary>The survivor carries a radio that is on and picks up the emergency broadcast, sits in a car with the radio on, or their own television is on nearby.</summary>
         public bool HearsBroadcast() => Player != null && !Player.Vitals.IsDead &&
             (RadioRules.Listening(Player.Inventory, Content.Items) || CarRadioPlays() || (_outbreak != null && _outbreak.SetPlaysNear(Player.Position)));
+
+        /// <summary>
+        /// Such a set is on and County Emergency still sends: what the authorities say reaches the survivor. Weeks later there
+        /// is only static, or somebody else with a ham radio.
+        /// </summary>
+        public bool HearsNews() => HearsBroadcast() && RadioStations.OnAir(RadioStations.Emergency, RadioNow(), out _);
 
         partial void CreateOutbreak()
         {
@@ -110,6 +117,7 @@ namespace Afterfall.Services
             OpenOutbreak();
             CreateMains();
             CreateCityEvents();
+            Journal.Refill();
             return OpResult.Success(mode == OutbreakMode.WeeksLater ? "Three weeks of the outbreak have passed." : "The outbreak has begun.");
         }
 

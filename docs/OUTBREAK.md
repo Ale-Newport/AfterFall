@@ -22,7 +22,7 @@ What follows them, only with an outbreak and only in the city's own buildings (`
 
 - **Sockets.** Arcade cabinets, washers, dryers and dishwashers run where they stand while the district has power. A refusal names the district.
 - **Taps.** R at a sink drinks, then fills up to five empty bottles or a vessel, then washes, whichever the survivor needs. Once the taps are dry a wash takes a bottle, as in a game without an outbreak.
-- **Fridges.** A fridge (`loot_fridge`) keeps food at a quarter of its usual rate while it has power, whether or not anybody was near. What is in it when it is first opened has aged from the hours it was without.
+- **Fridges.** A fridge (`loot_fridge`) keeps food at a quarter of its usual rate while it has power, whether or not anybody was near. What is in it when it is first opened has aged from the hours it was without. The cold does not count as somebody's touch, so a street nobody has searched is put away as before.
 - **Signals.** At a dark signal every driver stops at the line and the arms take turns of four seconds (`StreetTraffic.Mains.cs`). The part of the cycle in which people cross stays theirs.
 
 A settlement stays on its own grid: the city's power feeds nothing the survivor has built. `MainsSystem` publishes `MainsChanged` for the place the survivor is in. Everything follows from the seed and the clock, so nothing of this is saved.
@@ -46,7 +46,7 @@ The people with names, who can be talked to and invited (`ColonySystem.Fear.cs`)
 Buses, trains, ferries and flights stop two hours before the first of their two ends falls. The timetable names the last departure, and afterwards when it left.
 
 ## News and stories
-`Bulletins` composes what the radio reads from the timeline: every two hours, hourly while a district is about to go, a recorded loop once Northbridge is lost, then static. One time in five the authorities give a wrong hour, never one that has passed. A ham radio also picks up other survivors, who are right. A radio that is on, or a television the survivor put up with power, is enough to hear them; the last ten are in the map's side panel.
+`Bulletins` composes what the radio reads from the timeline: every two hours, hourly while a district is about to go, a recorded loop once Northbridge is lost, then static: from then on neither the stages of other places nor anything the army does is announced (`GameSession.HearsNews`). One time in five the authorities give a wrong hour, never one that has passed. A ham radio also picks up other survivors, who are right. A radio that is on, or a television the survivor put up with power, is enough to hear them; the last ten are in the map's side panel.
 
 `StreetStories` decides what a named person says and asks for by the stage of their district. On a calm day someone who needs nothing stays at home; from the evacuation on a bed is all anyone asks for. Two in five of those not taken in leave with the evacuation, and one in four of the rest is still alive after the fall; some of the others turn. This happens out of sight.
 
@@ -58,10 +58,10 @@ The pieces go into the chunk's existing trim meshes (`CityMesher.Aftermath`, wor
 ## What happens by itself
 `CityEventSystem` lets one thing at a time happen in the city around the survivor (`CityEventRules`): shots a long way off, a scream, a church bell, an emergency convoy, a house on fire, a transformer going up as the power fails, and once, 30 to 78 hours in, an army helicopter that the radio announces two hours before. The clock is cut into stretches of three hours; whether something happens in one, when and what, follows from the seed. "City events" under New Game (`GameSettings.CityEvents`) sets normal, rare or off. An hour that was slept through or jumped over brings nothing afterwards.
 
-Each is a noise at a real place (`EmitNoise`), so the infected near it go there: the rotor pulls them along under the helicopter, the bell empties the streets around the church. Rules: nothing begins within its own reach of the survivor's base, none in the first twenty minutes, while they sleep or are dead, and the loud ones begin out of sight. A line and a caption say what it is and from where.
+Each is a noise at a real place (`EmitNoise`), so the infected near it go there: the rotor pulls them along under the helicopter, the bell empties the streets around the church. Rules: the infected hear nothing of it within its own reach of the survivor's base (`Sound`, at every noise: a convoy passes such a base without drawing anybody to it), none begins in the first twenty minutes, while they sleep or are dead, and the loud ones begin out of sight. The middle of the helicopter's circles drifts less than 40 m, so it counts as one noise and empties the streets once; with a base near it begins up to 280 m off, far enough for all of its drifting. A line and a caption say what it is and from where.
 
 - **Sirens** (`StreetTraffic.Sirens.cs`) are two vehicles that drive along the fixed main roads through the traffic; other cars pull over and wait.
-- **Fires** burn for six hours, three at the most. Inside the house `InBurningHouse` counts as smoke, like a smoky room.
+- **Fires** burn for six hours, three at the most, and never within 60 m of a base, the starting house or the marked home. Inside the house `InBurningHouse` counts as smoke, like a smoky room.
 - **Views** (`CityEventViews`) read the state each frame, so a loaded game shows the same thing. Smoke, flames and glow are one mesh per fire and one shader (`Resources/CitySmoke.shader`), without simulation. Without the shader there is no smoke. The helicopter's searchlight is a real spot light with a drawn shaft (`Resources/SearchBeam.shader`) that ends before it meets a wall.
 
 ## The way out

@@ -87,7 +87,7 @@ namespace Afterfall.Services
         private bool Hears()
         {
             List<HeardBulletin> log = World.Outbreak.Radio;
-            return (log.Count == 0 || _s.Now - log[log.Count - 1].At > BulletinSeconds) && _s.HearsBroadcast();
+            return (log.Count == 0 || _s.Now - log[log.Count - 1].At > BulletinSeconds) && _s.HearsNews();
         }
 
         private static string On(string when) => when.StartsWith("day", StringComparison.Ordinal) ? "on " + when : when;

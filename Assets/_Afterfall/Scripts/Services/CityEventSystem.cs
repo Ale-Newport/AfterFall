@@ -12,8 +12,8 @@ namespace Afterfall.Services
 {
     /// <summary>
     /// Lets things happen in the city by themselves (<see cref="CityEventRules"/>), one at a time. Each is a real noise at a
-    /// real place: the infected near it go there, away from the survivor or past them. Nothing loud begins near the survivor's
-    /// base, and what a jump in time has skipped does not happen afterwards.
+    /// real place: the infected near it go there, away from the survivor or past them. None of it is heard as far as the
+    /// survivor's base, and what a jump in time has skipped does not happen afterwards.
     /// </summary>
     internal sealed class CityEventSystem : ISimulationSystem
     {
@@ -91,7 +91,7 @@ namespace Afterfall.Services
             if (!State.SweepTold)
             {
                 State.SweepTold = true;
-                if (_s.HearsBroadcast())
+                if (_s.HearsNews())
                 {
                     var b = new Bulletin { Text = $"An army helicopter will search the coast from {_s.Outbreak.When(_s.Outbreak.TimeOf(_sweepHour))}. Stay indoors and keep quiet: the noise draws them into the streets." };
                     World.Outbreak.Radio.Add(new HeardBulletin { At = now, Text = b.Text });
@@ -155,7 +155,9 @@ namespace Afterfall.Services
                     e.Until = now + 150;
                     break;
                 default:
-                    if (!Around(rng, 20f, 90f, CityEventRules.Reach(kind) * .6f, false, out at)) return Nowhere("too close to a base");
+                    // Over the survivor's own streets, or with a base there, far enough off for all of its drifting.
+                    float clear = CityEventRules.Reach(kind) + CityEventRules.MostDrift;
+                    if (!Around(rng, 20f, 90f, clear, false, out at) && !Around(rng, 90f, 280f, clear, false, out at)) return Nowhere("too close to a base");
                     e.Height = Summit(at) + CityEventRules.Clearance;
                     e.Until = now + rng.Range(240f, 360f);
                     break;
@@ -222,27 +224,37 @@ namespace Afterfall.Services
             {
                 case CityEventKind.Helicopter:
                     // One noise that goes on, under the middle of its circles.
-                    _s.EmitNoise(CityEventRules.Beneath(e, now), CityEventRules.Reach(e.Kind), CityEventRules.RotorSource);
+                    Sound(e.Kind, CityEventRules.Beneath(e, now), CityEventRules.RotorSource);
                     e.Next = now + 1;
                     if (!first) return;
                     break;
                 case CityEventKind.Bell:
-                    _s.EmitNoise(e.At, CityEventRules.Reach(e.Kind), CityEventRules.BellSource);
+                    Sound(e.Kind, e.At, CityEventRules.BellSource);
                     e.Next = now + StrokeEvery;
                     break;
                 case CityEventKind.Gunfire:
-                    _s.EmitNoise(e.At, CityEventRules.Reach(e.Kind), CityEventRules.ShotsSource);
+                    Sound(e.Kind, e.At, CityEventRules.ShotsSource);
                     e.Left--;
                     e.Next = now + 6 + 14 * DeterministicRandom.Derive(e.Salt, "burst:" + e.Left).NextFloat();
                     break;
                 default:
-                    _s.EmitNoise(e.At, CityEventRules.Reach(e.Kind), e.Kind == CityEventKind.Scream ? OutbreakSystem.ScreamSource :
+                    Sound(e.Kind, e.At, e.Kind == CityEventKind.Scream ? OutbreakSystem.ScreamSource :
                         e.Kind == CityEventKind.Fire ? CityEventRules.FireSource : CityEventRules.BlastSource);
                     e.Left = 0;
                     e.Next = e.Until;
                     break;
             }
             _s.Events.Publish(new CityEventHeard(e.Kind, e.At, first));
+        }
+
+        /// <summary>
+        /// What the infected hear of it. A convoy passes a base and a base may be built under a helicopter, so the place is
+        /// looked at each time: beside a base the player hears it and nothing follows it.
+        /// </summary>
+        private void Sound(CityEventKind kind, Vec3 at, string source)
+        {
+            float reach = CityEventRules.Reach(kind);
+            if (Fair(at, reach)) _s.EmitNoise(at, reach, source);
         }
 
         private void Drive(CityEvent e, double now)
@@ -268,7 +280,7 @@ namespace Afterfall.Services
             }
             if (now < e.Next || late) return;
             bool first = e.Next == e.Start;
-            _s.EmitNoise(lead, CityEventRules.Reach(e.Kind), CityEventRules.SirenSource);
+            Sound(e.Kind, lead, CityEventRules.SirenSource);
             e.Next = now + SirenEvery;
             if (first) _s.Events.Publish(new CityEventHeard(e.Kind, lead, true));
         }
@@ -287,7 +299,7 @@ namespace Afterfall.Services
         private bool Seen(Vec3 at) => _s.PlaceInView?.Invoke(at + new Vec3(0, 1, 0)) == true;
 
         /// <summary>
-        /// Whether something this loud may happen at a place: never within its own reach of the survivor's base, so nothing
+        /// Whether something this loud may be heard at a place: never within its own reach of the survivor's base, so nothing
         /// it draws comes to their door because of it.
         /// </summary>
         private bool Fair(Vec3 at, float reach) => !_s.Threats.NearBase(at, Math.Max(ThreatDirector.BaseExclusionRadius, reach));
@@ -325,6 +337,9 @@ namespace Afterfall.Services
             return false;
         }
 
+        /// <summary>No house burns this near the one the survivor woke up in or calls home: as far as from a base (m).</summary>
+        private const float HomeClear = 60f;
+
         /// <summary>A church, or a house nobody of the survivor's is in or beside.</summary>
         private bool House(DeterministicRandom rng, float from, float to, bool church, out PropPlacement house)
         {
@@ -340,7 +355,7 @@ namespace Afterfall.Services
                     {
                         if (church ? b.Kind != "city_church" : b.Kind != "city_semi" && b.Kind != "city_terrace" && b.Kind != "city_midrise") continue;
                         float d = Vec3.DistanceXZ(b.Position, me);
-                        if (d < from || d > to || !Fair(b.Position, church ? CityEventRules.Reach(CityEventKind.Bell) : 60f) || (!church && Lived(b.Position))) continue;
+                        if (d < from || d > to || !Fair(b.Position, CityEventRules.Reach(church ? CityEventKind.Bell : CityEventKind.Fire)) || (!church && Lived(b.Position))) continue;
                         found.Add(b);
                     }
                 }
@@ -358,6 +373,7 @@ namespace Afterfall.Services
 
         private bool Lived(Vec3 at)
         {
+            if (World.Home != null && Vec3.DistanceXZ(World.Home.Door, at) < HomeClear || World.Safehouse != null && Vec3.DistanceXZ(World.Safehouse.Position, at) < HomeClear) return true;
             foreach (CityFire f in State.Fires)
                 if (Vec3.DistanceXZ(f.At, at) < 60f) return true;
             foreach (ColonistState c in World.Colonists.Values)
@@ -383,7 +399,10 @@ namespace Afterfall.Services
         /// <summary>Main roads only: the vehicles need room beside the traffic.</summary>
         public const float RoadWidth = 7f;
 
-        /// <summary>The middle of a way past the survivor along main roads, 300 m or more to either side; null where there is none.</summary>
+        /// <summary>
+        /// The middle of a way past the survivor along main roads, 300 m or more to either side, that does not begin at their
+        /// base; null where there is none.
+        /// </summary>
         private List<Vec3> Road(DeterministicRandom rng)
         {
             RoadNetwork roads = Roads();
@@ -403,7 +422,7 @@ namespace Afterfall.Services
                     near = Math.Min(near, WorldLayout.DistanceToSegmentXZ(me.X, me.Z, points[k - 1], points[k], out _));
                 }
                 if (length < 500f || near > 220f || Vec3.DistanceXZ(points[0], me) < 240f || Vec3.DistanceXZ(points[points.Count - 1], me) < 240f ||
-                    Seen(World.Layout.Ground(points[0].X, points[0].Z))) continue;
+                    !Fair(points[0], CityEventRules.Reach(CityEventKind.Sirens)) || Seen(World.Layout.Ground(points[0].X, points[0].Z))) continue;
                 return points;
             }
             return null;

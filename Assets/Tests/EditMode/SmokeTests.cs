@@ -117,6 +117,51 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void SmokeAndGasTogether_UseTheFilterOnce_AndItSaysSoWhenItClogsInEither()
+        {
+            GameSession s = TestSupport.NewSession(9342);
+            s.Threats.SpawningEnabled = false;
+            s.Player.Inventory.ClearAll();
+            ItemDefinition gasMask = s.Content.Items.Get("hat_gas_mask");
+            Assert.IsTrue(s.Player.Inventory.TryAdd(gasMask.Id, 1));
+            Assert.IsTrue(s.Wear(SlotOf(s.Player.Inventory, gasMask.Id)).Ok);
+            int mask = MaskRules.WornMask(s.Worn, s.Content.Items, out _);
+            float Left() => MaskRules.FilterLeft(s.Worn.GetSlot(mask));
+            GasCloud Gas()
+            {
+                var gas = new GasCloud { Position = s.Player.Position, BurstsIn = 0f };
+                s.World.GasClouds.Add(gas);
+                return gas;
+            }
+
+            // The gas of a body in the middle of the smoke: one pair of lungs, one filter.
+            SmokeAtFeet(s);
+            TestSupport.Run(s, 0.2, 0.1);
+            Assert.IsTrue(s.BreathingFiltered);
+            GasCloud cloud = Gas();
+            float before = Left();
+            TestSupport.Run(s, 3.0, 0.1);
+            Assert.IsTrue(s.BreathingFiltered && s.GasAt(s.Player.Position));
+            Assert.AreEqual(3f / gasMask.Mask.Seconds, before - Left(), 0.15f / gasMask.Mask.Seconds);
+            Assert.IsFalse(s.InGas);
+            s.World.GasClouds.Remove(cloud);
+
+            // In the gas alone the filter gives out: the survivor is told, once, and the gas gets in.
+            s.Player.Position += new Vec3(30f, 0f, 0f);
+            TestSupport.Run(s, 0.3, 0.1);
+            Assert.IsFalse(s.InSmoke);
+            var told = new List<string>();
+            s.Events.Subscribe<Notification>(n => told.Add(n.Message));
+            ItemStack on = s.Worn.GetSlot(mask);
+            s.Worn.SetSlotRaw(mask, on.WithState((on.State ?? ItemState.Default).WithSpent(1f - 0.5f / gasMask.Mask.Seconds)));
+            Gas();
+            TestSupport.Run(s, 2.0, 0.1);
+            Assert.AreEqual(0f, Left(), 1e-4f);
+            Assert.AreEqual(1, told.Count(t => t.Contains("filter is clogged")), string.Join(" / ", told));
+            Assert.IsTrue(s.InGas);
+        }
+
+        [Test]
         public void EachMask_TakesItsOwnFilters_AndEveryFilterFitsAMask()
         {
             ContentDatabase db = TestSupport.Content;

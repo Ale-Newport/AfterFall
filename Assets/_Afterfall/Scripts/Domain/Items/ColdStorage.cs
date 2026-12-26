@@ -91,9 +91,19 @@ namespace Afterfall.Domain.Items
                 if (s.Power != null && s.Power.Powered && ColdStorage.IsCold(_content, s)) _cold.Add(s);
             if (Mains != null)
                 foreach (Structure s in _world.Structures.Values)
-                    if (ColdStorage.IsHouseFridge(s) && !s.Storage.IsEmpty && Mains(s.Position)) ColdStorage.Chill(s.Storage, _content.Items, hours, ColdStorage.FridgeKeep, now);
-            foreach (Structure s in _cold)
-                ColdStorage.Chill(s.Storage, _content.Items, hours, _content.Building(s.DefId).Cooler.Keep, now);
+                    if (ColdStorage.IsHouseFridge(s) && !s.Storage.IsEmpty && Mains(s.Position)) Cool(s, hours, ColdStorage.FridgeKeep, now);
+            foreach (Structure s in _cold) Cool(s, hours, _content.Building(s.DefId).Cooler.Keep, now);
+        }
+
+        /// <summary>
+        /// The cold is nobody's doing: the fridge of a house that nobody has opened stays untouched, so that its street is put
+        /// away behind the survivor. Made again, its food is dated by the hours it had power (GameSession.LootDate).
+        /// </summary>
+        private void Cool(Structure s, double hours, float keep, double now)
+        {
+            bool touched = s.Touched;
+            ColdStorage.Chill(s.Storage, _content.Items, hours, keep, now);
+            s.Touched = touched;
         }
     }
 }
