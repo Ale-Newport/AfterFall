@@ -1,0 +1,116 @@
+using System.Collections;
+using System.Linq;
+using Afterfall.Core;
+using Afterfall.Domain.Weather;
+using Afterfall.Domain.World;
+using Afterfall.Services;
+using UnityEngine;
+
+namespace Afterfall.Presentation
+{
+    /// <summary>
+    /// What the eye has to do with: unexplored land in the strategic view, crowns between the camera and the survivor, and how much
+    /// one sees at night at a settlement and in a wood, under a clear sky and in a storm, at every brightness setting. For the valley.
+    /// </summary>
+    public sealed partial class AutoTour
+    {
+        partial void RegisterEffectsScenes() => _scenes["effects"] = EffectsScene;
+
+        private IEnumerator EffectsScene(GameController gc)
+        {
+            GameSession s = gc.Session;
+            SteadyBody(gc);
+            SkipTo(gc, 12.0);
+
+            // ---- land nobody has seen
+            gc.SetTactical(true);
+            gc.CameraRig.Tactical.Focus(gc.Player.transform.position + new Vector3(140f, 0f, 60f), 0f);
+            yield return Seconds(2f);
+            float brightest = 0f;
+            yield return BrightestPatch(v => brightest = v);
+            Check(brightest < 0.05f, $"Nothing stands out of unexplored land in the strategic view (brightest patch {brightest:0.000})");
+            yield return Capture("effects_01_strategic_unexplored");
+            gc.CameraRig.Tactical.Focus(gc.Player.transform.position, 0f);
+            yield return Seconds(1.5f);
+            yield return Capture("effects_02_strategic_at_home");
+            gc.SetTactical(false);
+            yield return Seconds(1f);
+
+            // ---- a tree between the camera and the survivor, and one the camera stands in
+            Vec3 here = gc.Player.transform.position.ToSim();
+            ResourceNodeState[] trees = s.World.ResourceNodes.Values.Where(n => n.DefId.StartsWith("tree_") && !n.Depleted)
+                .OrderBy(n => Vec3.DistanceXZ(n.Position, here)).Take(3).ToArray();
+            Check(trees.Length == 3, $"{trees.Length} trees near the start");
+            for (int i = 0; i < trees.Length; i++)
+            {
+                Vector3 tree = trees[i].Position.ToUnity(), way = Quaternion.Euler(0f, i * 75f, 0f) * Vector3.forward;
+                foreach (float before in new[] { 1.8f, 3.6f })
+                {
+                    Vector3 at = Ground(gc, tree + way * before);
+                    StandAndLook(gc, at, at + way * 5f);
+                    yield return Seconds(1.5f);
+                    yield return Capture($"effects_{10 + i}_{(before < 2f ? "a_tree_behind_the_survivor" : "the_camera_in_a_crown")}");
+                }
+            }
+
+            // ---- how much one sees at night
+            Settlement town = null;
+            yield return BuildSettlement(gc, t => town = t);
+            if (town == null) yield break;
+            RemoveZombies(gc);
+            SkipTo(gc, 22.0);
+            foreach ((WeatherKind sky, string name) in new[] { (WeatherKind.Clear, "clear"), (WeatherKind.Overcast, "overcast"), (WeatherKind.Storm, "storm") })
+            {
+                s.Weather.Hold(sky);
+                gc.Wet.Settle();
+                StandAndLook(gc, town.Site + new Vector3(-9f, 0f, -7f), town.Site);
+                yield return Seconds(8f);
+                yield return SeenAtNight($"effects_20_settlement_{name}", 0.004f);
+                Vector3 tree = trees[0].Position.ToUnity();
+                StandAndLook(gc, tree + new Vector3(-3f, 0f, -6f), tree);
+                yield return Seconds(2f);
+                yield return SeenAtNight($"effects_21_by_the_trees_{name}", 0.002f);
+            }
+            s.Weather.Hold(WeatherKind.Clear);
+            gc.Wet.Settle();
+            StandAndLook(gc, town.Site + new Vector3(-9f, 0f, -7f), town.Site);
+            float chosen = gc.Settings.Brightness, last = 0f;
+            foreach ((float value, string name) in new[] { (AppSettings.Darkest, "darkest"), (1f, "as_it_is"), (AppSettings.Brightest, "brightest") })
+            {
+                gc.Settings.Brightness = value;
+                _boot.ApplySettings();
+                yield return Seconds(value == AppSettings.Darkest ? 8f : 1.5f);
+                float light = 0f;
+                yield return LightOfTheMiddle(v => light = v);
+                Check(light > last * 1.15f, $"Brightness {value:0.0} shows the settlement at night at {light:0.0000}");
+                last = light;
+                yield return Capture($"effects_22_brightness_{name}");
+            }
+            gc.Settings.Brightness = chosen;
+            _boot.ApplySettings();
+            yield return LampScene(gc, town);
+        }
+
+        private IEnumerator SeenAtNight(string name, float least)
+        {
+            float light = 0f;
+            yield return LightOfTheMiddle(v => light = v);
+            Check(light > least, $"{name}: the middle of the picture is {light:0.0000} light");
+            yield return Capture(name);
+        }
+
+        /// <summary>The lightest patch, a thirty-second of the picture wide, between the panels of the picture (linear, 0 to 1).</summary>
+        private static IEnumerator BrightestPatch(System.Action<float> take)
+        {
+            yield return new WaitForEndOfFrame();
+            Texture2D picture = ScreenCapture.CaptureScreenshotAsTexture();
+            float most = 0f;
+            int w = picture.width / 32, h = picture.height / 18;
+            for (int y = 2; y < 15; y++)
+                for (int x = 6; x < 25; x++)
+                    most = Mathf.Max(most, picture.GetPixels(x * w, y * h, w, h).Average(c => c.linear.g));
+            Destroy(picture);
+            take(most);
+        }
+    }
+}
