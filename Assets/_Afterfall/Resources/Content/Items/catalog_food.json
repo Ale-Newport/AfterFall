@@ -29598,7 +29598,7 @@
  {
   "id": "tuna_tin",
   "name": "Canned Tuna",
-  "description": "Canned Tuna. Spoils within a day. Cook it before eating.",
+  "description": "Canned Tuna. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -29620,32 +29620,42 @@
    "calories": 266,
    "hunger": 31,
    "thirst": 0,
-   "freshHours": 24,
-   "cookable": true,
-   "unsafeRaw": true,
+   "freshHours": 0,
+   "cookable": false,
+   "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "fish"
+   "returns": "tin_can",
+   "group": "fish",
+   "sealed": true
   },
   "art": {
-   "shape": "fish",
+   "shape": "tin",
    "colors": [
     "#B05A4A",
     "#EDE6D8"
-   ],
-   "p": {
-    "l": 0.348
-   }
+   ]
   },
   "loot": [
    {
-    "in": "fridge",
-    "weight": 0.6,
+    "in": "kitchen",
+    "weight": 1.2,
     "min": 1,
     "max": 1
    },
    {
     "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
     "weight": 0.2,
     "min": 1,
     "max": 1
@@ -29655,7 +29665,7 @@
  {
   "id": "tuna_tin_box",
   "name": "Box of Canned Tuna",
-  "description": "Box of Canned Tuna. Spoils within a day. Cook it before eating.",
+  "description": "Box of Canned Tuna. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -29676,32 +29686,42 @@
    "calories": 225,
    "hunger": 31,
    "thirst": 0,
-   "freshHours": 24,
-   "cookable": true,
-   "unsafeRaw": true,
+   "freshHours": 0,
+   "cookable": false,
+   "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "fish"
+   "returns": "tin_can",
+   "group": "fish",
+   "sealed": true
   },
   "art": {
-   "shape": "fish",
+   "shape": "tin",
    "colors": [
     "#B05A4A",
     "#EDE6D8"
-   ],
-   "p": {
-    "l": 0.225
-   }
+   ]
   },
   "loot": [
    {
-    "in": "fridge",
-    "weight": 0.6,
+    "in": "kitchen",
+    "weight": 1.2,
     "min": 1,
     "max": 1
    },
    {
     "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
     "weight": 0.2,
     "min": 1,
     "max": 1

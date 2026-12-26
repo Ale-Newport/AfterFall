@@ -107,7 +107,7 @@ UNPACK = {
     "twigs_bundle": ("twigs", 8), "firewood_bundle": ("wood", 4), "log_stacks": ("wood", 6), "claybag": ("clay", 6),
     "tissue_box": ("tissue", 20), "cap_gun_cap_box": ("cap_gun_cap", 10), "fishing_hook_box": ("fishing_hook", 20),
     "suture_needle_box": ("suture_needle", 10), "bandage_box": ("bandage", 6), "cotton_balls_box": ("cotton_balls", 20),
-    "garbagebag_box": ("garbagebag", 10), "candle_box": ("candle", 6), "light_bulb_box": ("light_bulb", 4), "battery_box": ("battery", 4),
+    "garbagebag_box": ("garbagebag", 10), "candle_box": ("candle", 6), "light_bulb_box": ("light_bulb", 4),
     "money_bundle": ("money", 20), "egg_carton": ("egg", 12), "cigarette_carton": ("cigarette_pack", 10),
     "ripped_sheets_bundle": ("cloth", 6), "ripped_sheets_sterilized_bundle": ("cloth", 6), "magnesium_firestarter": ("magnesium_shavings", 6),
     "beer_pack": ("beer_can", 6),
@@ -124,8 +124,9 @@ for box, (inside, q) in UNPACK.items():
     B.add("catalog_unpacking", f"unpack_{box}", opened(box), [(box, 1)], [(inside, q)], HAND, category="Unpacking", duration=1.0)
 
 # Every boxed food, drink and ammunition carton opens into its contents. Things that only end in "box" are left
-# alone: a bag (a cigar box holds what is put in it), a drink sold in a box, a car's glove box.
-NOT_A_BOX = {"glove_box", "juice_box", "wine_box", "macandcheese_box"}
+# alone: a bag (a cigar box holds what is put in it), a drink sold in a box, a car's glove box; and the small batteries
+# of a torch, which are fitted by the box and are not the batteries of a battery bank.
+NOT_A_BOX = {"glove_box", "juice_box", "wine_box", "macandcheese_box", "battery_box"}
 for i in sorted(NAMES):
     m = re.match(r"^(.*)_(box|carton)$", i)
     if not m or i in UNPACK or i in NOT_A_BOX or any(k in DEFS[i] for k in ("container", "wear")):
@@ -747,6 +748,7 @@ B.add(W, "draw_copper_wire_sheet", n("copper_wire"), [("small_sheet", 1)], [("co
       tools=("snip", "draw"))
 B.add(W, "pour_ceramic_crucible_iron_cast", n("iron_ingot"), [("ceramic_crucible_iron", 1), ("ceramic_ingot_cast", 1)],
       [("iron_ingot", 2), ("ceramic_crucible", 1), ("ceramic_ingot_cast", 1)], BENCH, "metalworking", "Casting", 3.0)
+B.add(W, "flatten_jar_lids", "Flatten Jar Lids", [("jar_lid", 20)], [("scrap_metal", 1)], BENCH, "", "Metalworking", 4.0, tools=("hammer",))
 B.add(W, "weld_sheet_metal", n("sheet_metal"), [("scrap_metal", 3), ("welding_rods", 1)], [("sheet_metal", 1)], SHOP, "", "Metalworking", 12.0)
 B.add(W, "cooper_bucket_large_wood", n("bucket_large_wood"), [("planks", 3), ("iron_band_small", 2)], [("bucket_large_wood", 1)], BENCH,
       category="Carpentry", duration=12.0, tools=("saw", "hammer"))

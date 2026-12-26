@@ -285,16 +285,24 @@ namespace Afterfall.Tests.EditMode
         [Test]
         public void TheFoodInItsStoresHasLainThereSinceTheLastBus()
         {
-            GameSession g = Start();
-            EvacuationPost post = Post(g, "Gullhaven");
-            Visit(g, post, post.Place.FallsAt + OutbreakTimeline.FallingHours + 1);
-            Structure rations = g.World.StructureAtKey(post.Key + "rations");
-            Assert.IsNotNull(rations);
-            double closed = g.Outbreak.TimeOf(post.LeavesAt) / g.World.Clock.SecondsPerGameHour;
-            Assert.Less(closed, g.World.Clock.GameHours);
-            List<ItemStack> food = Enumerable.Range(0, rations.Storage.SlotCount).Select(i => rations.Storage.GetSlot(i)).Where(st => st.State != null && st.State.HasCreated).ToList();
-            Assert.IsNotEmpty(food, "Something in there spoils");
-            foreach (ItemStack st in food) Assert.AreEqual(closed, st.State.Created, 1e-6, st.ItemId);
+            // What lies between the tins is up to the seed, and in one post it can all be food that keeps.
+            int spoils = 0;
+            foreach (int seed in new[] { 20261107, 7, 4242 })
+            {
+                GameSession g = Start(OutbreakMode.FirstDays, seed);
+                EvacuationPost post = Post(g, "Gullhaven");
+                Visit(g, post, post.Place.FallsAt + OutbreakTimeline.FallingHours + 1);
+                Structure rations = g.World.StructureAtKey(post.Key + "rations");
+                Assert.IsNotNull(rations);
+                double closed = g.Outbreak.TimeOf(post.LeavesAt) / g.World.Clock.SecondsPerGameHour;
+                Assert.Less(closed, g.World.Clock.GameHours);
+                foreach (ItemStack st in Enumerable.Range(0, rations.Storage.SlotCount).Select(i => rations.Storage.GetSlot(i)).Where(st => st.State != null && st.State.HasCreated))
+                {
+                    spoils++;
+                    Assert.AreEqual(closed, st.State.Created, 1e-6, st.ItemId);
+                }
+            }
+            Assert.Greater(spoils, 0, "Something in there spoils");
         }
 
         [Test]

@@ -53,6 +53,22 @@
   "category": "Casting"
  },
  {
+  "id": "flatten_jar_lids",
+  "name": "Flatten Jar Lids",
+  "inputs": [
+   "jar_lid:20"
+  ],
+  "outputs": [
+   "scrap_metal:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
+  "duration": 4.0,
+  "category": "Metalworking"
+ },
+ {
   "id": "weld_sheet_metal",
   "name": "Metal Sheet (Scrap Metal)",
   "inputs": [

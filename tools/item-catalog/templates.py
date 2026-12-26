@@ -290,8 +290,9 @@ def food(c):
             shape, weight = ["fillet", "fish"], 0.25
         if c.has("crayfish", "lobster", "shrimp", "mussels", "oysters", "squid"):
             shape, weight = ["crab", "fish"], 0.3
-        if c.has("canned", "sardines"):
+        if c.has("canned", "sardines", "tin"):
             shape, fresh, unsafe, cookable, returns, sealed = ["tin", "can"], 0, False, False, "tin_can", True
+            p = {}
         if c.key in FISH_KG:
             # A whole fish as caught: its weight sets its length on the model, what it feeds and how many stack.
             weight = FISH_KG[c.key]
@@ -302,7 +303,7 @@ def food(c):
             catch = True
         if c.has("fried", "sushi") and not c.has("frozen"):
             unsafe = c.has("sushi")
-        loot_entries = [("fridge", 0.6), ("store", 0.2)]
+        loot_entries = [("kitchen", 1.2), ("store", 0.8), ("counter", 0.3), ("general", 0.2)] if sealed else [("fridge", 0.6), ("store", 0.2)]
     elif sub == "egg":
         kcal, fresh, cookable, unsafe, stack, weight = 80, 336, True, True, 12, 0.06
         shape, colors = ["egg"], ["#E8DCC8" if not c.has("turkey", "wild") else "#D8C8A8"]
@@ -629,6 +630,9 @@ def cookware(c):
     if c.key == "ice_pick":
         return weapon_like(c, "awl", ToolDefaults("Weapon", 8, 0.45, "Stab", rng=1.4), family_loot=[("kitchen", 0.6), ("counter", 0.2)], weight=0.15,
                            desc=f"{c.name}. A slim steel spike for breaking ice; a stabbing weapon in a pinch.")
+    if c.key == "jar_lid":
+        return plain(c, "Processed", ["coin"], ["#8A8F96"], 0.03, 20, f"{c.name}. A thin steel lid. Twenty of them, hammered flat, give a piece of scrap metal.",
+                     [("kitchen", 0.6), ("store", 0.2)], art_p={"r": 0.035, "h": 0.008, "count": 1})
     if c.key == "beer_pack":
         return plain(c, "FoodMedicine", ["drink_can"], ["#C8A040", "#2E5E9E"], 2.1, 1, f"{c.name}. Six cans of beer; open the pack for them.",
                      [("store", 0.6), ("kitchen", 0.3), ("counter", 0.2)])

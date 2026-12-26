@@ -4899,8 +4899,7 @@
         "table:electrical_minor",
         "table:office",
         "table:study",
-        "node:wreck_car",
-        "recipe:unpack_battery_box"
+        "node:wreck_car"
       ],
       "usedBy": [
         "build:battery_bank"
@@ -4914,16 +4913,13 @@
       "integrated": true,
       "capabilities": [
         "light",
-        "fire_start",
-        "material"
+        "fire_start"
       ],
       "sources": [
         "loot:electrical_minor",
         "loot:workshop"
       ],
-      "usedBy": [
-        "recipe:unpack_battery_box"
-      ],
+      "usedBy": [],
       "errors": []
     },
     "battle_rifle_magazine": {
@@ -30035,14 +30031,15 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "fluid"
+        "material"
       ],
       "sources": [
-        "loot:general",
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:flatten_jar_lids"
+      ],
       "errors": []
     },
     "jawbone_bovide": {
@@ -45027,6 +45024,7 @@
         "node:scrap_pile",
         "node:wreck_car",
         "node:transformer_wreck",
+        "recipe:flatten_jar_lids",
         "recipe:take_apart_aluminium_window",
         "recipe:take_apart_sliding_window"
       ],
@@ -55797,7 +55795,9 @@
         "food"
       ],
       "sources": [
-        "loot:fridge",
+        "loot:counter",
+        "loot:general",
+        "loot:kitchen",
         "loot:store",
         "recipe:unpack_tuna_tin_box"
       ],
@@ -55814,7 +55814,9 @@
         "material"
       ],
       "sources": [
-        "loot:fridge",
+        "loot:counter",
+        "loot:general",
+        "loot:kitchen",
         "loot:store"
       ],
       "usedBy": [

@@ -3969,8 +3969,8 @@
  {
   "id": "jar_lid",
   "name": "Jar Lid",
-  "description": "Jar Lid. Holds water and other drinks; fill it at a water source.",
-  "category": "Tool",
+  "description": "Jar Lid. A thin steel lid. Twenty of them, hammered flat, give a piece of scrap metal.",
+  "category": "Processed",
   "family": "cookware",
   "subcategory": "storage_container",
   "rarity": "common",
@@ -3978,52 +3978,31 @@
    "Base.JarLid"
   ],
   "handling": "light",
-  "maxStack": 1,
-  "weight": 0.374,
+  "maxStack": 20,
+  "weight": 0.028,
   "maxDurability": 0,
-  "tags": [
-   "vessel"
-  ],
   "icon": "JL",
-  "color": "#3E7B3A",
-  "fluid": {
-   "capacityMl": 750,
-   "accepts": [
-    "water",
-    "drink"
-   ],
-   "sipMl": 250,
-   "heatproof": false,
-   "startsWith": "",
-   "startsMl": 0
-  },
+  "color": "#8A8F96",
   "art": {
-   "shape": "jar",
+   "shape": "coin",
    "colors": [
-    "#3E7B3A",
-    "#E8E6E0",
-    "#5E6166",
-    "#9FC4E0"
+    "#8A8F96"
    ],
    "p": {
-    "fill": 0.0
+    "r": 0.035,
+    "h": 0.008,
+    "count": 1
    }
   },
   "loot": [
    {
     "in": "kitchen",
-    "weight": 1.0,
+    "weight": 0.6,
     "min": 1,
     "max": 1
    },
    {
     "in": "store",
-    "weight": 0.3,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "in": "general",
     "weight": 0.2,
     "min": 1,
     "max": 1

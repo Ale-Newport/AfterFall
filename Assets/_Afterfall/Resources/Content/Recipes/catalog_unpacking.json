@@ -312,18 +312,6 @@
   "category": "Unpacking"
  },
  {
-  "id": "unpack_battery_box",
-  "name": "Open Box of Batteries",
-  "inputs": [
-   "battery_box:1"
-  ],
-  "outputs": [
-   "battery:4"
-  ],
-  "duration": 1.0,
-  "category": "Unpacking"
- },
- {
   "id": "unpack_money_bundle",
   "name": "Untie Bundle of Money",
   "inputs": [
