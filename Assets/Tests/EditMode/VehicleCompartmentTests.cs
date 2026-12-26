@@ -113,7 +113,9 @@ namespace Afterfall.Tests
             OpResult shut = s.Vehicles.Repair(pickup.Id, VehicleComponent.Engine);
             Assert.IsFalse(shut.Ok);
             StringAssert.Contains("hood", shut.Message);
+            Assert.AreEqual(shut.Message, VehicleRules.RepairProblem(pickup, VehicleComponent.Engine, s.Vehicles.Def(pickup)), "the window says so before the click");
             Assert.IsTrue(s.Vehicles.SetHood(pickup.Id, true).Ok && pickup.HoodOpen);
+            Assert.AreEqual("", VehicleRules.RepairProblem(pickup, VehicleComponent.Engine, s.Vehicles.Def(pickup)));
             OpResult fixedEngine = s.Vehicles.Repair(pickup.Id, VehicleComponent.Engine);
             Assert.IsTrue(fixedEngine.Ok, fixedEngine.Message);
             Assert.IsTrue(s.CanAccess(pickup.Storage.Id, out string bed), "a pickup's bed is open: " + bed);

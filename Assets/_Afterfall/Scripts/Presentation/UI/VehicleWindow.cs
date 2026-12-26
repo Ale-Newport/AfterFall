@@ -225,10 +225,11 @@ namespace Afterfall.Presentation.UI
             {
                 string part = kv.Key.ToString();
                 bool worn = VehicleRules.Condition(v, kv.Key) < 99.5f;
-                kv.Value.SetEnabled(worn);
-                if (!worn)
+                string why = VehicleRules.RepairProblem(v, kv.Key, def);
+                kv.Value.SetEnabled(why.Length == 0);
+                if (why.Length > 0)
                 {
-                    kv.Value.text = $"{part}: no repair needed";
+                    kv.Value.text = worn ? $"{part}, worn: open the hood to repair it" : $"{part}: no repair needed";
                     continue;
                 }
                 var cost = new List<string>();
@@ -255,8 +256,9 @@ namespace Afterfall.Presentation.UI
                 case Mode.Parts:
                 {
                     string fitted = VehicleFitRules.FittedSummary(v, items);
-                    _starts.text = $"Braking {VehicleFitRules.Factor(v, items, VehicleFitRules.Brakes) * 100f:0}% · crash damage {VehicleFitRules.CrashFactor(v, items) * 100f:0}%"
-                                   + $" · engine heard {VehicleFitRules.EngineNoise(v, def, items):0} m · tank {VehicleFitRules.FuelCapacity(v, def, items):0} L"
+                    string handling = VehicleFitRules.Handling(v, items);
+                    _starts.text = (handling.Length > 0 ? handling + " · engine" : "Engine")
+                                   + $" heard {VehicleFitRules.EngineNoise(v, def, items):0} m away · tank {VehicleFitRules.FuelCapacity(v, def, items):0} L"
                                    + $" · {VehicleFitRules.CargoWord(def)} {VehicleFitRules.CargoWeight(v, def, items):0} kg"
                                    + (fitted.Length > 0 ? $". Fitted: {fitted}." : ". Its own parts throughout.")
                                    + (string.IsNullOrEmpty(v.Charger) ? "" : v.ChargingFrom.IsValid ? " A charger is on the battery: charging." : " A charger is clipped on, not charging.");

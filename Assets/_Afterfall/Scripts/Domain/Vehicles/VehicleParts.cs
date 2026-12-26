@@ -86,6 +86,26 @@ namespace Afterfall.Domain.Vehicles
         public static float EngineNoise(VehicleState v, VehicleDefinition def, ItemCatalog items) => def.EngineNoise * Factor(v, items, Muffler);
         public static float BrakeTorque(VehicleState v, VehicleDefinition def, ItemCatalog items) => def.BrakeTorque * Factor(v, items, Brakes);
         public static float CrashFactor(VehicleState v, ItemCatalog items) => Factor(v, items, Suspension);
+
+        /// <summary>"brakes 20 % harder", "brakes as it was built to".</summary>
+        private static string BrakeWords(float factor) => Ordinary(factor) ? "brakes as it was built to" : $"brakes {Math.Abs(factor - 1f) * 100f:0} % {(factor > 1f ? "harder" : "less hard")}";
+
+        /// <summary>"takes 30 % less in a crash", "takes a crash as it was built to".</summary>
+        private static string CrashWords(float factor) => Ordinary(factor) ? "takes a crash as it was built to" : $"takes {Math.Abs(factor - 1f) * 100f:0} % {(factor < 1f ? "less" : "more")} in a crash";
+
+        private static bool Ordinary(float factor) => Math.Abs(factor - 1f) < 0.005f;
+
+        /// <summary>
+        /// How the vehicle's brakes and suspension differ from the ones it was built with ("Brakes 20 % harder · takes 30 % less in
+        /// a crash"); "" while they do not.
+        /// </summary>
+        public static string Handling(VehicleState v, ItemCatalog items)
+        {
+            float brakes = Factor(v, items, Brakes), crash = CrashFactor(v, items);
+            string said = Ordinary(brakes) ? "" : BrakeWords(brakes);
+            if (!Ordinary(crash)) said += (said.Length > 0 ? " · " : "") + CrashWords(crash);
+            return said.Length == 0 ? "" : char.ToUpperInvariant(said[0]) + said.Substring(1);
+        }
         public static float CargoWeight(VehicleState v, VehicleDefinition def, ItemCatalog items) => def.StorageMaxWeight * Factor(v, items, Trunk) * Factor(v, items, Seat);
         public static float GloveboxWeight(VehicleState v, VehicleDefinition def, ItemCatalog items) => def.GloveboxMaxWeight * Factor(v, items, GloveboxSlot);
 
@@ -199,8 +219,8 @@ namespace Afterfall.Domain.Vehicles
                 ApplyCapacities(v, def, inv.Catalog);
                 switch (f.Slot)
                 {
-                    case Brakes: said.Add($"braking {Factor(v, inv.Catalog, Brakes) * 100f:0}% of its own"); break;
-                    case Suspension: said.Add($"crash damage {Factor(v, inv.Catalog, Suspension) * 100f:0}%"); break;
+                    case Brakes: said.Add("it " + BrakeWords(Factor(v, inv.Catalog, Brakes))); break;
+                    case Suspension: said.Add("it " + CrashWords(Factor(v, inv.Catalog, Suspension))); break;
                     case Muffler: said.Add($"the engine is heard {EngineNoise(v, def, inv.Catalog):0} m away"); break;
                     case Tank: said.Add($"the tank holds {FuelCapacity(v, def, inv.Catalog):0} L"); break;
                     case Trunk:
