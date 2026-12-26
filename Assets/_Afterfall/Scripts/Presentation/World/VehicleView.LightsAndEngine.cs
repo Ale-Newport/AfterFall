@@ -23,9 +23,13 @@ namespace Afterfall.Presentation
         private Light[] _headlights;
         private Light _taillights;
         private float _beamStrength, _glare = 1f;
-        // As far as this the way must be clear for the beams to have their full strength.
+        // As far as this the way must be clear for the beams to have their full strength, over as much of it as the road is wide
+        // there: a trunk or a post straight ahead takes one ray's part of it.
         private const float BeamClear = 30f;
-        private static readonly Vector2[] BeamRays = { Vector2.zero };
+        private static readonly Vector2[] BeamRays =
+        {
+            Vector2.zero, new Vector2(0.045f, 0f), new Vector2(-0.045f, 0f), new Vector2(0.09f, 0f), new Vector2(-0.09f, 0f), new Vector2(0.135f, 0f), new Vector2(-0.135f, 0f)
+        };
         private bool _wasRunning;
         private float _revs, _nextExhaust;
 
