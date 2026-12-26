@@ -246,7 +246,7 @@ namespace Afterfall.Presentation.Art
             CarSheet pane = from.Cut(view, region, only).Out;
             if (pane.Empty) return;
             CarRim rim = pane.Rim(view, region);
-            if (_box != null && from == _box) clear = Frosted;
+            if (_box != null && from == _box) clear = Darkened;
             else if (region == _plan.Windscreen) clear = clear.With(CarLight.Screen);
             void Give(CarSheet s, bool through = false)
             {
@@ -353,7 +353,7 @@ namespace Afterfall.Presentation.Art
         }
 
         /// <summary>The panes of a treatment room let in light and nothing else.</summary>
-        private static readonly Coat Frosted = new Coat(CarStuff.Enamel, 0.36f, 0.4f, 0.4f, 0f, CarLight.None, 0.1f);
+        private static readonly Coat Darkened = new Coat(CarStuff.DarkGlass, 0.03f, 0.036f, 0.036f);
 
         /// <summary>Metres that a figure of 1 stands for on a <see cref="CarStuff.Line"/>.</summary>
         public const float Widest = 0.02f;

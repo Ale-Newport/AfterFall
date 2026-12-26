@@ -195,7 +195,7 @@ namespace Afterfall.Presentation.Art
             body.Mesh.Add(Box(V(0f, 0.42f, back - 0.02f), V(1.9f, 0.05f, 0.2f), 0.012f).Dress(CarPlans.Black));
             var ink = new Coat(CarStuff.Enamel, 0.55f, 0.05f, 0.012f, 0.2f);
             Write(body, body, "AMBULANCE", -1.6f, 2.18f, 0.2f, 1.9f, ink);
-            Write(body, body, "GREATER MILLBROOK HOSPITAL", -1.68f, 1.42f, 0.07f, 1.5f, ink);
+            Write(body, body, "GREATER MILLBROOK HOSPITAL", -1.6f, 1.42f, 0.12f, 2.1f, ink);
             if (_level == 2) return;
             // Drivers ahead read it in their mirrors.
             CarSheet mirrored = Letters("AMBULANCE", 0.13f, 1.0f).Each(v =>
