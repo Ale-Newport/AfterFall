@@ -13,6 +13,9 @@ namespace Afterfall.Presentation.UI
     {
         private const float Margin = 46f;
 
+        /// <summary>How high above the lower edge an arrow is pinned.</summary>
+        private const float AboveHud = 300f;
+
         private readonly GameController _gc;
         private readonly VisualElement _icon, _arrow;
         private readonly Label _label;
@@ -58,10 +61,12 @@ namespace Afterfall.Presentation.UI
             {
                 // Pin to the screen edge along the direction from the centre.
                 // (A point behind the camera was mirrored above, so it pins to the side it lies on.)
+                // The lower corners belong to the vitals, the instruments and the minimap.
+                float low = Mathf.Max(centre.y + 30f, panelSize.y - AboveHud);
                 Vector2 d = p - centre;
                 if (d.sqrMagnitude < 1f) d = Vector2.down;
                 float sx = d.x != 0f ? ((d.x > 0 ? max.x : min.x) - centre.x) / d.x : float.MaxValue;
-                float sy = d.y != 0f ? ((d.y > 0 ? max.y : min.y) - centre.y) / d.y : float.MaxValue;
+                float sy = d.y != 0f ? ((d.y > 0 ? low : min.y) - centre.y) / d.y : float.MaxValue;
                 float k = Mathf.Min(Mathf.Abs(sx), Mathf.Abs(sy));
                 p = centre + d * k;
                 float angle = Mathf.Atan2(d.x, -d.y) * Mathf.Rad2Deg;
