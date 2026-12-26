@@ -12,7 +12,9 @@ namespace Afterfall.Presentation
     internal sealed class FlameView : MonoBehaviour
     {
         /// <summary>Metres from the eye beyond which no flame is drawn, and beyond which no smoke is let go.</summary>
-        private const float SeenTo = 220f, SmokesTo = 90f;
+        internal const float SeenTo = 220f;
+
+        private const float SmokesTo = 90f;
 
         /// <summary>Seconds the coals go on glowing, and seconds a fire that went out goes on smoking.</summary>
         private const float CoalsLast = 32f, WispLasts = 16f;
@@ -33,6 +35,8 @@ namespace Afterfall.Presentation
         private float _candela, _smokeEvery, _smokeSize, _spread, _spilt, _seed, _wind;
         private float _strength, _glow, _flare, _wisp, _nextSmoke, _nextLook;
         private bool _chimney, _roofed, _begun;
+
+        /// <summary>Where its smoke comes out, from the fire itself: the world's origin moves under both.</summary>
         private Vector3 _outlet;
 
         /// <summary>How strongly it burns now: 0 out, 1 at its height, a little more while it flares up.</summary>
@@ -260,7 +264,7 @@ namespace Afterfall.Presentation
             float low = dying ? 0.3f : _strength;
             here.Puffs.Release(new Puffs.Puff
             {
-                At = (_chimney ? _outlet : transform.TransformPoint(new Vector3(_smokeAt.x, _smokeAt.y * low, _smokeAt.z))) + new Vector3(aside.x, 0f, aside.y),
+                At = transform.TransformPoint(_chimney ? _outlet : new Vector3(_smokeAt.x, _smokeAt.y * low, _smokeAt.z)) + new Vector3(aside.x, 0f, aside.y),
                 Push = new Vector3(aside.x * 0.4f, dying ? 0.35f : 0.9f, aside.y * 0.4f), Drag = 1.2f, Rise = dying ? 0.4f : 0.62f, Wind = _roofed && !_chimney ? 0.05f : 0.75f,
                 Radius = 0.15f * _smokeSize * (dying ? 0.45f : 1f), Grown = (_chimney ? 1.35f : 0.85f) * _smokeSize * (dying ? 0.5f : 1f), Seconds = dying ? 3.4f : _chimney ? 8f : _roofed ? 2.4f : 4.6f + _spilt,
                 Colour = colour, Glow = new Color(1.5f, 0.6f, 0.14f) * hot, GlowSeconds = 1.6f
@@ -272,10 +276,10 @@ namespace Afterfall.Presentation
         {
             const float storeys = 14f;
             Vector3 from = transform.TransformPoint(_smokeAt);
-            _outlet = from;
+            _outlet = _smokeAt;
             _roofed = Physics.Raycast(from + Vector3.up * 0.25f, Vector3.up, storeys, Layers.SolidMask, QueryTriggerInteraction.Ignore);
             if (_roofed && _chimney && Physics.Raycast(from + Vector3.up * storeys, Vector3.down, out RaycastHit roof, storeys, Layers.SolidMask, QueryTriggerInteraction.Ignore))
-                _outlet = roof.point + Vector3.up * 0.35f;
+                _outlet = transform.InverseTransformPoint(roof.point + Vector3.up * 0.35f);
         }
     }
 }
