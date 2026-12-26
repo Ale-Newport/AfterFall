@@ -1031,9 +1031,9 @@ namespace Afterfall.Presentation
         /// </summary>
         private bool LoadsForArrival(Vector3 position)
         {
-            if (Running && TerrainTiles != null && TerrainTiles.IsReadyAround(position, TerrainStreamer.ArrivalRadius)) return true;
+            // Asked for again even when it is all there: that keeps it there until the survivor comes, however long the way.
             TerrainTiles?.Prefetch(position, TerrainStreamer.ArrivalRadius);
-            return false;
+            return Running && TerrainTiles != null && TerrainTiles.IsReadyAround(position, TerrainStreamer.ArrivalRadius);
         }
 
         /// <summary>

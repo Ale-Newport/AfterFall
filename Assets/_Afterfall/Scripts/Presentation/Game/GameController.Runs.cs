@@ -208,7 +208,7 @@ namespace Afterfall.Presentation
             {
                 // The place is kept in the simulation's coordinates: the floating origin follows the survivor while the ground loads.
                 MoveBody(place.ToUnity() + Vector3.up * 0.2f);
-                if (!StandsAt(place, bed))
+                if (!LoadsForArrival(place.ToUnity()) || !StandsAt(place, bed))
                 {
                     // The loading screen pauses the game, so nothing happens to a body with no floor yet.
                     Ui.ShowLoading(words);
