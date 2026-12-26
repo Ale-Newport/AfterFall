@@ -65,7 +65,7 @@ namespace Afterfall.Presentation
             public GameObject Root;
             public readonly Renderer[] Far = new Renderer[Parts * Parts];
             public readonly bool[] Stale = new bool[Parts * Parts];
-            public int Built;
+            public int Built, StaleParts;
         }
 
         private sealed class Batch
@@ -81,6 +81,7 @@ namespace Afterfall.Presentation
         private readonly Dictionary<long, Tile> _tiles = new Dictionary<long, Tile>();
         private readonly List<Tile> _near = new List<Tile>();
         private readonly List<long> _drop = new List<long>();
+        private readonly List<(float Away, int X, int Z)> _wanted = new List<(float, int, int)>();
         private readonly Batch[] _batches = new Batch[WoodsKit.Models * Levels * 2];
         private readonly List<int> _used = new List<int>();
         private readonly Plane[] _planes = new Plane[6];
@@ -102,6 +103,39 @@ namespace Afterfall.Presentation
 
         /// <summary>Whether everything around the camera has grown.</summary>
         public bool Settled { get; private set; }
+
+        // Where the survivor is about to be put down: grown like the surroundings of the camera, and kept until they are there.
+        private Vector3 _ahead;
+        private float _aheadUntil;
+        private int _askedIn = -10;
+        private static readonly double Tick = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+
+        /// <summary>
+        /// Grows the woods round a place the survivor is about to see (Unity's coordinates). True once every tree within
+        /// <paramref name="sight"/> of it stands, near by as well as in the distance; call it every frame until then, and as
+        /// long as they are on their way.
+        /// </summary>
+        public bool StandAround(Vector3 place, float sight)
+        {
+            _ahead = place.ToWorld();
+            _aheadUntil = Time.unscaledTime + 6f;
+            _askedIn = Time.frameCount;
+            int last = Across - 1;
+            bool all = true;
+            for (int z = Mathf.Max(0, WorldLayout.ChunkOf(_ahead.z - sight)); z <= Mathf.Min(last, WorldLayout.ChunkOf(_ahead.z + sight)); z++)
+                for (int x = Mathf.Max(0, WorldLayout.ChunkOf(_ahead.x - sight)); x <= Mathf.Min(last, WorldLayout.ChunkOf(_ahead.x + sight)); x++)
+                {
+                    if (TileDistance(_ahead, x, z) > sight) continue;
+                    if (_tiles.TryGetValue(ChunkContent.ChunkKey(x, z), out Tile t) && t.Grove != null && t.Built == Parts * Parts) continue;
+                    all = false;
+                    // The streaming of the land stands still behind a loading page, and it only knows where the survivor is now.
+                    if (_layout.IsChunked) _layout.RequestChunk(x, z);
+                }
+            return all;
+        }
+
+        /// <summary>Whether somebody waits behind a loading page for the woods: then they may take their time in every frame.</summary>
+        private bool Awaited => Time.frameCount - _askedIn <= 2;
 
         public void Initialize(GameController gc, WorldLayout layout, Transform root)
         {
@@ -161,11 +195,13 @@ namespace Afterfall.Presentation
             _gust = Mathf.MoveTowards(_gust, blow, Time.deltaTime * 0.4f);
             Shader.SetGlobalFloat(GustId, _gust);
 
-            FinishOne();
+            // One step in a frame while somebody plays; behind a loading page as many as fit.
+            long began = System.Diagnostics.Stopwatch.GetTimestamp();
+            while (FinishOne(eye.ToWorld()) && Awaited && (System.Diagnostics.Stopwatch.GetTimestamp() - began) * Tick < 8.0) { }
             _scan -= Time.unscaledDeltaTime;
             if (_scan <= 0f)
             {
-                _scan = 0.5f;
+                _scan = Awaited ? 0.05f : 0.5f;
                 Scan(eye.ToWorld());
             }
             WatchFelled();
@@ -322,38 +358,26 @@ namespace Afterfall.Presentation
         private void Scan(Vector3 f)
         {
             const float size = WorldLayout.ChunkSize;
-            int last = Across - 1, started = 0;
-            int x0 = Mathf.Max(0, WorldLayout.ChunkOf(f.x - Radius)), x1 = Mathf.Min(last, WorldLayout.ChunkOf(f.x + Radius));
-            int z0 = Mathf.Max(0, WorldLayout.ChunkOf(f.z - Radius)), z1 = Mathf.Min(last, WorldLayout.ChunkOf(f.z + Radius));
-            bool settled = true;
-            // The survivor's own tile and its neighbours first.
-            for (int ring = 0; ring < 2; ring++)
-                for (int z = z0; z <= z1; z++)
-                    for (int x = x0; x <= x1; x++)
-                    {
-                        float away = TileDistance(f, x, z);
-                        if (away > Radius || (ring == 0) != (away < 200f)) continue;
-                        long key = ChunkContent.ChunkKey(x, z);
-                        if (_tiles.TryGetValue(key, out Tile known))
-                        {
-                            if (ring == 0 && known.Grove == null) settled = false;
-                            continue;
-                        }
-                        ChunkContent chunk = _layout.IsChunked ? _layout.GetChunk(x, z) : null;
-                        if (_layout.IsChunked && chunk == null)
-                        {
-                            if (ring == 0) settled = false;
-                            continue;
-                        }
-                        if (started >= 3) continue;
-                        if (ring == 0) settled = false;
-                        var tile = new Tile { X = x, Z = z };
-                        _tiles[key] = tile;
-                        int tx = x, tz = z;
-                        tile.Pending = _gc.PrepareScenery(() => Plant(chunk, tx, tz));
-                        started++;
-                    }
+            bool held = Time.unscaledTime < _aheadUntil, settled = true;
+            _wanted.Clear();
+            Want(f, ref settled);
+            if (held) Want(_ahead, ref settled);
             Settled = settled;
+            // The nearest first, wherever they lie: nobody should see the wood on the horizon before the one round him.
+            _wanted.Sort((a, b) => a.Away.CompareTo(b.Away));
+            int busy = 0, most = Awaited ? Mathf.Clamp(System.Environment.ProcessorCount - 2, 3, 8) : 3;
+            foreach (Tile t in _tiles.Values)
+                if (t.Pending != null) busy++;
+            foreach ((float _, int x, int z) in _wanted)
+            {
+                if (busy >= most) break;
+                long key = ChunkContent.ChunkKey(x, z);
+                if (_tiles.ContainsKey(key)) continue;
+                ChunkContent chunk = _layout.IsChunked ? _layout.GetChunk(x, z) : null;
+                int tx = x, tz = z;
+                _tiles[key] = new Tile { X = x, Z = z, Pending = _gc.PrepareScenery(() => Plant(chunk, tx, tz)) };
+                busy++;
+            }
 
             _near.Clear();
             _drop.Clear();
@@ -362,7 +386,7 @@ namespace Afterfall.Presentation
             {
                 Tile tile = kv.Value;
                 float away = TileDistance(f, tile.X, tile.Z);
-                if (away > Drop)
+                if (away > Drop && !(held && TileDistance(_ahead, tile.X, tile.Z) <= Drop))
                 {
                     _drop.Add(kv.Key);
                     continue;
@@ -389,6 +413,27 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>Notes the tiles round a place that are not there yet though their land is. Its own tile and its neighbours are what settles it.</summary>
+        private void Want(Vector3 f, ref bool settled)
+        {
+            int last = Across - 1;
+            int x0 = Mathf.Max(0, WorldLayout.ChunkOf(f.x - Radius)), x1 = Mathf.Min(last, WorldLayout.ChunkOf(f.x + Radius));
+            int z0 = Mathf.Max(0, WorldLayout.ChunkOf(f.z - Radius)), z1 = Mathf.Min(last, WorldLayout.ChunkOf(f.z + Radius));
+            for (int z = z0; z <= z1; z++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    float away = TileDistance(f, x, z);
+                    if (away > Radius) continue;
+                    if (_tiles.TryGetValue(ChunkContent.ChunkKey(x, z), out Tile known))
+                    {
+                        if (away < 200f && known.Grove == null) settled = false;
+                        continue;
+                    }
+                    if (away < 200f) settled = false;
+                    if (!_layout.IsChunked || _layout.HasChunk(x, z)) _wanted.Add((away, x, z));
+                }
+        }
+
         private static float TileDistance(Vector3 p, int x, int z)
         {
             const float size = WorldLayout.ChunkSize;
@@ -396,42 +441,52 @@ namespace Afterfall.Presentation
             return Mathf.Sqrt(dx * dx + dz * dz);
         }
 
-        /// <summary>One small step of what workers have made ready, so that no frame has to take a whole tile.</summary>
-        private void FinishOne()
+        /// <summary>One small step of what workers have made ready, the nearest tile's first, so that no frame has to take a whole tile. False if there was none.</summary>
+        private bool FinishOne(Vector3 f)
         {
+            bool held = Time.unscaledTime < _aheadUntil;
+            Tile next = null;
+            float least = float.MaxValue;
             foreach (KeyValuePair<long, Tile> kv in _tiles)
             {
-                Tile tile = kv.Value;
-                if (tile.Pending != null)
-                {
-                    if (!tile.Pending.IsCompleted) continue;
-                    tile.Grove = tile.Pending.Result;
-                    tile.Pending = null;
-                    _scan = 0f;
-                    Arrived(tile);
-                    return;
-                }
-                if (tile.Grove == null) continue;
-                if (tile.Built < Parts * Parts)
-                {
-                    BuildPart(tile, tile.Built++);
-                    return;
-                }
-                for (int i = 0; i < Parts * Parts; i++)
-                {
-                    if (!tile.Stale[i]) continue;
-                    tile.Stale[i] = false;
-                    tile.Grove.Cards[i] = Cards(tile.Grove, tile.X, tile.Z, i);
-                    if (tile.Far[i] != null)
-                    {
-                        Destroy(tile.Far[i].GetComponent<MeshFilter>().sharedMesh);
-                        Destroy(tile.Far[i].gameObject);
-                        tile.Far[i] = null;
-                    }
-                    BuildPart(tile, i);
-                    return;
-                }
+                Tile t = kv.Value;
+                if (t.Pending != null ? !t.Pending.IsCompleted : t.Grove == null || t.Built == Parts * Parts && t.StaleParts == 0) continue;
+                float away = TileDistance(f, t.X, t.Z);
+                if (held) away = Mathf.Min(away, TileDistance(_ahead, t.X, t.Z));
+                if (away >= least) continue;
+                least = away;
+                next = t;
             }
+            if (next == null) return false;
+            if (next.Pending != null)
+            {
+                next.Grove = next.Pending.Result;
+                next.Pending = null;
+                _scan = 0f;
+                Arrived(next);
+                return true;
+            }
+            if (next.Built < Parts * Parts)
+            {
+                BuildPart(next, next.Built++);
+                return true;
+            }
+            for (int i = 0; i < Parts * Parts; i++)
+            {
+                if (!next.Stale[i]) continue;
+                next.Stale[i] = false;
+                next.StaleParts--;
+                next.Grove.Cards[i] = Cards(next.Grove, next.X, next.Z, i);
+                if (next.Far[i] != null)
+                {
+                    Destroy(next.Far[i].GetComponent<MeshFilter>().sharedMesh);
+                    Destroy(next.Far[i].gameObject);
+                    next.Far[i] = null;
+                }
+                BuildPart(next, i);
+                break;
+            }
+            return true;
         }
 
         private void BuildPart(Tile tile, int part)

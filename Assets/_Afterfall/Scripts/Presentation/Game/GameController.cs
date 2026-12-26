@@ -190,7 +190,7 @@ namespace Afterfall.Presentation
             Ui.AttachGame(this);
             Running = true;
             StartCoroutine(BakeNavMesh());
-            if (Chunks != null && Streets != null && App.OpensOnStreets) yield return WaitForStreets();
+            if (App.OpensOnStreets) yield return WaitForSurroundings();
             Ui.HideLoading();
             Ui.Toast(Session.World.Metrics.Saves == 0 && Session.Now < 5
                 ? OpeningWords()
@@ -1039,7 +1039,8 @@ namespace Afterfall.Presentation
         {
             // Asked for again even when it is all there: that keeps it there until the survivor comes, however long the way.
             TerrainTiles?.Prefetch(position, TerrainStreamer.ArrivalRadius);
-            return Running && TerrainTiles != null && TerrainTiles.IsReadyAround(position, TerrainStreamer.ArrivalRadius);
+            bool ground = Running && TerrainTiles != null && TerrainTiles.IsReadyAround(position, TerrainStreamer.ArrivalRadius);
+            return WoodsStandAround(position) && ground;
         }
 
         /// <summary>

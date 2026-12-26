@@ -130,8 +130,9 @@ namespace Afterfall.Presentation
                 yield return null;
                 waited = Time.realtimeSinceStartup - started;
                 Vector3 eye = CameraRig.Camera.transform.position.ToWorld();
+                bool wooded = Woods.StandAround(CameraRig.Camera.transform.position, MenuSight);
                 string missing = !Chunks.CompleteAround(eye, MenuSight) ? "buildings" : !Streets.LaidAround(eye, MenuSight) ? "streets" :
-                    TerrainTiles.PaintingTiles > 0 ? "ground" : CityBuildings.BuiltFloors != stood ? "rooms" : null;
+                    !wooded ? "woods" : TerrainTiles.PaintingTiles > 0 ? "ground" : CityBuildings.BuiltFloors != stood ? "rooms" : null;
                 stood = CityBuildings.BuiltFloors;
                 quiet = missing == null ? quiet + Mathf.Min(Time.unscaledDeltaTime, 0.1f) : 0f;
                 if (missing != null && missing != last) BackdropStages += $", {missing} from {waited:0.0} s";

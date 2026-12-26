@@ -9,6 +9,31 @@ namespace Afterfall.Presentation
 {
     public sealed partial class GameController
     {
+        /// <summary>
+        /// How far round somebody who arrives the woods have to stand before they are shown (m); how long a page waits for the
+        /// rest, to where the last tree is drawn, and how long at most a slow computer is given for the near ones (s).
+        /// </summary>
+        public const float WoodsSight = 640f, WoodsPatience = 6f, WoodsLimit = 25f;
+
+        private Vector3 _woodsFor;
+        private float _woodsSince, _woodsAsked = float.NegativeInfinity;
+
+        /// <summary>Whether nobody who is put down at a place (Unity's coordinates) would look at bare ground where a wood is. Grows it; call it every frame.</summary>
+        private bool WoodsStandAround(Vector3 position)
+        {
+            if (Woods == null) return true;
+            float now = Time.realtimeSinceStartup;
+            Vector3 at = position.ToWorld();
+            if (now - _woodsAsked > 1f || (at - _woodsFor).sqrMagnitude > 25f)
+            {
+                _woodsFor = at;
+                _woodsSince = now;
+            }
+            _woodsAsked = now;
+            float waited = now - _woodsSince;
+            return Woods.StandAround(position, waited < WoodsPatience ? Woods.Radius : WoodsSight) || waited > WoodsLimit;
+        }
+
         /// <summary>Swings at a tree, trunk or boulder of the woodland; like any node it gives at the moment the tool lands.</summary>
         public void HarvestGrowth(GrowthView growth)
         {

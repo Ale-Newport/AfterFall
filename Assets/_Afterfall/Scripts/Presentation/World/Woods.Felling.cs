@@ -98,7 +98,9 @@ namespace Afterfall.Presentation
             _bodiesDone = false;
             if (s.Model >= WoodsKit.Trees && s.Picture == 0) return;
             int px = Mathf.Clamp((int)((s.X - tile.X * WorldLayout.ChunkSize) / PartSize), 0, Parts - 1), pz = Mathf.Clamp((int)((s.Z - tile.Z * WorldLayout.ChunkSize) / PartSize), 0, Parts - 1);
+            if (tile.Stale[pz * Parts + px]) return;
             tile.Stale[pz * Parts + px] = true;
+            tile.StaleParts++;
         }
 
         private bool Find(Vec3 p, out Tile tile, out int index)

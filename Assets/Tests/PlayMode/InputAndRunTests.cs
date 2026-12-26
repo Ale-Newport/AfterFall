@@ -339,6 +339,7 @@ namespace Afterfall.Tests.PlayMode
             Vec3 far = bed.Position + new Vec3(2000f, 0f, 0f);
             yield return gc.TeleportTo(far.ToUnity(), "Far away", true, 90f);
             Assert.Greater(Vec3.DistanceXZ(gc.Session.Player.Position, bed.Position), 1500f);
+            Assert.IsTrue(gc.Woods.StandAround(gc.Player.transform.position, GameController.WoodsSight), "The trees stand in the first moment somewhere else");
             gc.Session.DamagePlayer(1000f, "a test");
             yield return null;
             Assert.IsTrue(gc.IsDead);
@@ -347,6 +348,7 @@ namespace Afterfall.Tests.PlayMode
             float timeout = Time.realtimeSinceStartup + 120f;
             while (gc.Respawning && Time.realtimeSinceStartup < timeout) yield return null;
             Assert.IsFalse(gc.Respawning);
+            Assert.IsTrue(gc.Woods.StandAround(gc.Player.transform.position, GameController.WoodsSight), "The trees stand when the page goes");
             yield return new WaitForSeconds(2f);
             Assert.Less(Vec3.Distance(gc.Session.Player.Position, bed.Position), 5f);
             Assert.IsTrue(Physics.Raycast(gc.Player.transform.position + Vector3.up, Vector3.down, 2.5f, ~0, QueryTriggerInteraction.Ignore), "Something solid is underfoot");
