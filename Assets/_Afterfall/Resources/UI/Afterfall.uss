@@ -73,14 +73,15 @@
 
 /* The note about the item under the pointer: its height stays, whatever it says */
 .item-note {
-    flex-direction: row; align-items: center; height: 66px; margin-top: 8px; padding: 4px 10px;
+    flex-direction: row; align-items: center; height: 76px; margin-top: 8px; padding: 4px 10px;
     background-color: rgba(0, 0, 0, 0.28); border-width: 1px; border-color: rgba(120, 110, 84, 0.45); border-radius: 6px;
 }
 .item-note > .item-icon { margin-right: 10px; }
 .item-note-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
 .item-note-title { font-size: 15px; -unity-font-style: bold; color: rgb(238, 226, 190); flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .item-note-facts { flex-shrink: 0; margin-left: 12px; font-size: 13px; color: rgb(238, 205, 120); }
-.item-note-about { font-size: 13px; color: rgb(190, 184, 168); white-space: normal; max-height: 34px; overflow: hidden; }
+.item-note-about { font-size: 13px; color: rgb(190, 184, 168); white-space: normal; }
+.item-note-about--long { font-size: 12px; }
 
 /* A machine: recipes at the left, the work beside them */
 .machine-recipes { width: 456px; flex-shrink: 1; min-height: 0; }
@@ -104,6 +105,9 @@
 /* A large interface on the same screen */
 .tight .slot { width: 52px; height: 52px; margin: 2px; }
 .tight .pane { width: 464px; }
+.tight .pane-head { height: 28px; }
+.tight .pane-head > .btn { margin-top: 0; margin-bottom: 0; }
+.tight .machine-now { margin-top: 0; }
 .tight .window--one { width: 490px; }
 .tight .window--two { width: 968px; }
 .tight .window--three { width: 1178px; }

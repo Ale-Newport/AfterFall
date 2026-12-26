@@ -12,6 +12,9 @@ namespace Afterfall.Presentation.UI
         /// <summary>Milliseconds an item stays after the pointer has left it: between two slots there is a gap.</summary>
         private const long Lingers = 220;
 
+        /// <summary>From this many letters on a description is set smaller, to keep to its three lines.</summary>
+        private const int Long = 150;
+
         private readonly VisualElement _icon;
         private readonly Label _title, _facts, _about;
         private readonly string _hint;
@@ -75,6 +78,7 @@ namespace Afterfall.Presentation.UI
                 _facts.text = _slot.Facts;
             }
             _about.text = any ? _slot.About : _hint;
+            UiKit.SetClass(_about, "item-note-about--long", any && _slot.About.Length > Long);
             ItemDefinition item = any ? _slot.Item : null;
             if (item == _iconOf) return;
             _iconOf = item;

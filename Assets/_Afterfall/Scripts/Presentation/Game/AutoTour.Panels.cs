@@ -52,6 +52,10 @@ namespace Afterfall.Presentation
                 yield break;
             }
             yield return Seconds(0.35f);
+            // The pointer over the item there is most to say about.
+            VisualElement opened = ui.CurrentWindow?.Root;
+            ItemSlot talked = opened?.Query<ItemSlot>().ToList().OrderByDescending(x => x.About.Length).FirstOrDefault();
+            if (talked != null && ui.CurrentWindow is WindowBase noted && noted.Note != null) ui.ShowItem(talked, talked.worldBound.center);
             if (parts == null) parts = u => u.CurrentWindow != null ? new[] { u.CurrentWindow.Root } : Enumerable.Empty<VisualElement>();
             string file = $"ui{++_panelShot:00}_" + Regex.Replace(name.ToLowerInvariant(), "[^a-z0-9]+", "_").Trim('_');
             var found = new Dictionary<string, (string First, List<string> At)>();
