@@ -1,0 +1,135 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using static Afterfall.Presentation.Art.CarWork;
+
+namespace Afterfall.Presentation.Art
+{
+    /// <summary>
+    /// Makes the vehicles: a body is a lower shell and a cabin with true curved surfaces, out of which windows, doors, lids, lamps
+    /// and wheel arches are cut along their outlines, then what is bolted to it, its cabin and its wheels. Free of the engine.
+    /// </summary>
+    public sealed partial class CarForge
+    {
+        /// <summary>How many levels of detail a vehicle has: near by with everything that opens, across the street, and far off.</summary>
+        public const int Levels = 3;
+
+        private readonly CarPlan _plan;
+        private readonly int _level;
+        private readonly CarModel _model;
+
+        /// <summary>The left halves of the outer skin, from which the pieces are cut.</summary>
+        private Skin _lower, _upper, _box;
+
+        /// <summary>
+        /// A piece of the skin and, near by, what lies behind it: the same surface drawn with fewer steps, which becomes the
+        /// inside of the door, wing or roof.
+        /// </summary>
+        private sealed class Skin
+        {
+            public CarSheet Out, In;
+
+            public Skin Cut(Func<CarVertex, Vector2> view, Vector2[] region, Func<CarVertex, bool> only = null) =>
+                new Skin { Out = Out.Cut(view, region, only), In = In?.Cut(view, region, only) };
+        }
+
+        /// <summary>What a fire left: no glass, no plastic, no tyres.</summary>
+        private bool _wreck;
+
+        private CarForge(CarPlan plan, int level)
+        {
+            _plan = plan;
+            _level = level;
+            _model = new CarModel { Visual = plan.Visual, Level = level };
+        }
+
+        public static IReadOnlyList<string> Visuals => CarPlans.Visuals;
+
+        public static CarModel Make(string visual, int level) => new CarForge(CarPlans.Of(visual), level).Forge();
+
+        private bool Near => _level == 0;
+
+        private CarModel Forge()
+        {
+            if (_plan.Lower == null)
+            {
+                Quad();
+                Wheels();
+                _model.Figures = Figures();
+                Shaded();
+                return _model;
+            }
+            float fine = Near ? 1f : _level == 1 ? 0.5f : 0.26f;
+            if (!Near) _plan.Sparser(_level == 1 ? 0.004f : 0.015f);
+            // With so few corners the cabin's foot would hang over the deck here and there: it goes in a little.
+            if (_level == 2) _plan.Upper.FootAt = (x, z) => _plan.Deck(x, z) - 0.03f;
+            _lower = Drawn(_plan.Lower, fine);
+            _upper = Drawn(_plan.Upper, fine);
+            if (_plan.Box != null) _box = Drawn(_plan.Box, fine);
+            if (!_wreck) Livery();
+            Arches();
+            Lamps();
+            Bumpers();
+            Openings();
+            if (_wreck) Ashes();
+            else Fittings();
+            Equipment();
+            Remains();
+            if (_level < 2 && _wreck) Frames();
+            else if (_level < 2) Cabin();
+            Wheels();
+            _model.Figures = Figures();
+            Shaded();
+            return _model;
+        }
+
+        private void Shaded()
+        {
+            var all = new List<CarMesh>();
+            foreach (CarPart part in _model.Parts()) all.Add(part.Mesh);
+            if (_model.Bar != null) all.Add(_model.Bar.Mesh);
+            CarShade.Bake(all, Near ? 0.045f : 0.07f, true);
+            CarShade.Bake(new[] { _model.WheelLeft.Mesh }, 0.028f, false);
+            CarShade.Bake(new[] { _model.WheelRight.Mesh }, 0.028f, false);
+        }
+
+        private Skin Drawn(CarShell shell, float fine)
+        {
+            CarShell drawn = fine < 1f ? shell.Coarser(fine) : shell;
+            var skin = new Skin { Out = drawn.Left().Dress(CarPlans.Paint), In = Near ? shell.Coarser(0.42f).Left() : null };
+            shell.Length = drawn.Length;
+            return skin;
+        }
+
+        // ---------------------------------------------------------------- how a sheet is looked at when it is cut
+
+        private static Vector2 Beside(CarVertex v) => new Vector2(v.P.Z, v.P.Y);
+        private static Vector2 Above(CarVertex v) => new Vector2(v.P.X, v.P.Z);
+        private static Vector2 Behind(CarVertex v) => new Vector2(v.P.X, v.P.Y);
+        private static Vector2 Round(CarVertex v) => new Vector2(-v.A.X, v.P.Y);
+        private Vector2 RoundBack(CarVertex v) => new Vector2((_plan.Box ?? _plan.Lower).Length + v.A.X, v.P.Y);
+        private static Vector2 Screen(CarVertex v) => new Vector2(v.A.X, v.A.Y);
+        private static Vector2 RearScreen(CarVertex v) => new Vector2(v.A.X + 5f, v.A.Y);
+
+        /// <summary>Puts a sheet of the left side into a part, and its mirror image too.</summary>
+        private static void Twice(CarPart part, CarSheet sheet, bool glass = false)
+        {
+            if (sheet == null || sheet.Empty) return;
+            part.Mesh.Add(sheet, glass);
+            part.Mesh.Add(OtherSide(sheet), glass);
+        }
+
+        /// <summary>The mirror image, with the lamps of the other side.</summary>
+        internal static CarSheet OtherSide(CarSheet sheet) => sheet.Mirrored().Each(v =>
+        {
+            v.K.Y = Opposite((int)v.K.Y);
+            return v;
+        });
+
+        private static int Opposite(int light)
+        {
+            if (light >= (int)CarLight.HeadLeft && light <= (int)CarLight.TurnRight) return light % 2 == 1 ? light + 1 : light - 1;
+            return light == (int)CarLight.BarLeft ? (int)CarLight.BarRight : light == (int)CarLight.BarRight ? (int)CarLight.BarLeft : light;
+        }
+    }
+}

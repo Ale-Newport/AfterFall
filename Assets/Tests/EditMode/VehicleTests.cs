@@ -240,7 +240,7 @@ namespace Afterfall.Tests
             GameSession s = TestSupport.NewSession();
             Assert.IsFalse(s.Creative.SpawnVehicle("sedan", s.Player.Position + new Vec3(6, 0, 0), 0f, new VehicleSpawnOptions(), out _).Ok, "locked in survival");
             s.Creative.EnableDeveloperTools();
-            CollectionAssert.AreEquivalent(new[] { "atv", "pickup", "sedan" }, s.Creative.VehicleTypes().Select(d => d.Id).ToArray());
+            CollectionAssert.AreEquivalent(new[] { "ambulance", "atv", "hatchback", "pickup", "police", "sedan", "suv", "taxi", "van", "wagon" }, s.Creative.VehicleTypes().Select(d => d.Id).ToArray());
             Assert.AreEqual(1, s.Creative.VehicleTypes("quad").Count);
             OpResult made = s.Creative.SpawnVehicle("pickup", s.Player.Position + new Vec3(6, 0, 0), 30f, new VehicleSpawnOptions { FuelFraction = 0.5f, Condition = 60f, Locked = true, Paint = 2 }, out VehicleState v);
             Assert.IsTrue(made.Ok, made.Message);

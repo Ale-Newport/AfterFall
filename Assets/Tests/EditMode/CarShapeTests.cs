@@ -1,0 +1,432 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Numerics;
+using Afterfall.Core;
+using Afterfall.Domain.Vehicles;
+using Afterfall.Presentation;
+using Afterfall.Presentation.Art;
+using NUnit.Framework;
+
+namespace Afterfall.Tests.EditMode
+{
+    /// <summary>The models of the vehicles, measured: closed skins, wheels and doors that move free, and everything where the game reaches for it.</summary>
+    public sealed class CarShapeTests
+    {
+        private static readonly Dictionary<(string, int), CarModel> Made = new Dictionary<(string, int), CarModel>();
+        private static readonly string[] Bodies = CarForge.Visuals.ToArray();
+
+        private static CarModel Car(string visual, int level = 0)
+        {
+            lock (Made)
+            {
+                if (!Made.TryGetValue((visual, level), out CarModel m)) Made[(visual, level)] = m = CarForge.Make(visual, level);
+                return m;
+            }
+        }
+
+        private static VehicleDefinition Def(string visual) => TestSupport.Content.Vehicles.Values.First(d => d.Visual == visual);
+
+        [Test]
+        public void EveryVehicleOfTheGame_HasABodyOfItsOwn()
+        {
+            foreach (VehicleDefinition d in TestSupport.Content.Vehicles.Values) Assert.Contains(d.Visual, Bodies, d.Id);
+            Assert.AreEqual(10, Bodies.Distinct().Count());
+        }
+
+        [Test]
+        public void Models_StandAsTheDefinitionsSay([ValueSource(nameof(Bodies))] string visual)
+        {
+            VehicleDefinition d = Def(visual);
+            CarModel m = Car(visual);
+            CarFigures f = m.Figures;
+            Assert.AreEqual(d.WheelFrontZ, f.Wheels[0].Z, 1e-3f);
+            Assert.AreEqual(d.WheelRearZ, f.Wheels[2].Z, 1e-3f);
+            Assert.AreEqual(d.WheelHalfTrack, f.Wheels[1].X, 1e-3f);
+            Assert.AreEqual(d.WheelRadius, f.WheelRadius, 1e-3f);
+            Assert.Less(Vector3.Distance(new Vector3(d.FillerX, d.FillerY, d.FillerZ), f.Filler), 0.005f, "the filler");
+            m.Bounds(out Vector3 low, out Vector3 high);
+            // Mirrors, bumpers, a step and a push bar stand out by a few centimetres; aerials and roof signs by more, upwards only.
+            Assert.Less(high.X, d.SizeX * 0.5f + 0.055f);
+            Assert.Greater(low.X, -d.SizeX * 0.5f - 0.055f);
+            Assert.Less(high.Z, d.SizeZ * 0.5f + 0.065f);
+            Assert.Greater(low.Z, -d.SizeZ * 0.5f - 0.065f);
+            Assert.Less(high.Y, d.SizeY + 0.15f);
+            Assert.Less(f.Roof, d.SizeY + 0.045f);
+            Assert.Greater(f.Roof, d.SizeY - (visual == "atv" ? 0.2f : 0.13f));
+            Assert.AreEqual(0f, low.Y, 0.01f, "the tyres stand on the ground");
+            Assert.Less(m.Body.Mesh.Vertices.Where(v => v.K.X == (float)CarStuff.Trim || v.K.X == (float)CarStuff.Cloth).Max(v => v.P.Y), f.Roof + 0.001f, "the lining stays inside");
+            for (int level = 1; level < CarForge.Levels; level++)
+            {
+                Car(visual, level).Bounds(out Vector3 l, out Vector3 h);
+                Assert.Less(Math.Abs(h.Z - high.Z) + Math.Abs(l.Z - low.Z), 0.06f, "level " + level + " is as long");
+                Assert.Less(Math.Abs(h.X - high.X), 0.15f, "level " + level + " is as wide but for its mirrors");
+            }
+        }
+
+        [Test]
+        public void Models_AreSound_AndWithinTheirBudget([ValueSource(nameof(Bodies))] string visual)
+        {
+            int[] most = { 64000, 18500, 5600 };
+            for (int level = 0; level < CarForge.Levels; level++)
+            {
+                CarModel m = Car(visual, level);
+                int count = m.Whole(true).Triangles;
+                Assert.Less(count, most[level], $"triangles at level {level}");
+                var wrong = new Dictionary<string, float>();
+                foreach (CarPart part in m.Parts().Append(m.WheelLeft).Append(m.WheelRight))
+                {
+                    foreach (CarVertex v in part.Mesh.Vertices)
+                    {
+                        Assert.IsTrue(!float.IsNaN(v.P.X + v.P.Y + v.P.Z) && Math.Abs(v.N.Length() - 1f) < 0.02f, $"{part.Name}, level {level}: {v.P}, {v.N}");
+                        Assert.IsTrue(v.C.X >= 0f && v.C.X <= 1f && v.C.W >= 0f && v.C.W <= 1f && v.K.X >= 0f && v.K.X <= 15f && v.K.Y >= 0f && v.K.Y <= 15f && v.K.Z >= 0f && v.K.Z <= 1f && v.K.W >= 0f && v.K.W <= 1f, part.Name + " is dressed");
+                    }
+                    List<int> solid = part.Mesh.Solid;
+                    for (int t = 0; t < solid.Count; t += 3)
+                    {
+                        CarVertex a = part.Mesh.Vertices[solid[t]], b = part.Mesh.Vertices[solid[t + 1]], c = part.Mesh.Vertices[solid[t + 2]];
+                        Vector3 face = Vector3.Cross(b.P - a.P, c.P - a.P);
+                        // Both the drawing order and the light must say the same of which side is out.
+                        if (Vector3.Dot(Vector3.Normalize(face), a.N + b.N + c.N) < -0.6f)
+                        {
+                            string at = $"{part.Name} {(CarStuff)(int)a.K.X} {a.P.X:0.0} {a.P.Y:0.0} {a.P.Z:0.0}";
+                            wrong[at] = (wrong.TryGetValue(at, out float area) ? area : 0f) + face.Length() * 5000f;
+                        }
+                    }
+                    Assert.IsTrue(part.Mesh.Solid.Concat(part.Mesh.Glass).All(i => i >= 0 && i < part.Mesh.Vertices.Count));
+                    Assert.IsTrue(part.Mesh.Glass.All(i => part.Mesh.Vertices[i].K.X == (float)CarStuff.Glass), part.Name + ": only glass is seen through");
+                }
+                Assert.Less(wrong.Values.Sum(), 130f, $"square centimetres turned inside out at level {level}: " + string.Join("; ", wrong.OrderByDescending(w => w.Value).Take(9).Select(w => $"{w.Value:0.00} {w.Key}")));
+                if (level == 2) Assert.AreEqual(0, m.Whole(true).Glass.Count, "far off one mesh hides all");
+            }
+        }
+
+        /// <summary>
+        /// Looks at the vehicle from seven sides and asks of every spot whether the nearest face there looks back: a hole in the skin
+        /// or a panel turned inside out shows the back of something.
+        /// </summary>
+        [Test]
+        public void Skins_AreClosed_AndLookOutwards([ValueSource(nameof(Bodies))] string visual)
+        {
+            var ways = new[] { Vector3.UnitX, -Vector3.UnitX, Vector3.UnitZ, -Vector3.UnitZ, Vector3.UnitY, Vector3.Normalize(new Vector3(-1f, 0.5f, 1f)), Vector3.Normalize(new Vector3(1f, 0.5f, -1f)) };
+            for (int level = 0; level < CarForge.Levels; level++)
+            {
+                CarMesh mesh = Car(visual, level).Whole(true);
+                foreach (Vector3 way in ways)
+                {
+                    (int seen, int backs, string where) = Look(mesh, way, 0.012f);
+                    Assert.Greater(seen, 5000);
+                    Assert.Less(backs / (float)seen, 0.002f, $"backs seen from {way} at level {level}: {backs} of {seen}, most of {where}");
+                }
+            }
+        }
+
+        private static (int Seen, int Backs, string Where) Look(CarMesh mesh, Vector3 way, float cell)
+        {
+            Vector3 right = Vector3.Normalize(Vector3.Cross(Math.Abs(way.Y) > 0.9f ? Vector3.UnitZ : Vector3.UnitY, way)), up = Vector3.Cross(way, right);
+            const int size = 520;
+            var depth = new float[size * size];
+            var back = new int[size * size];
+            for (int i = 0; i < depth.Length; i++) depth[i] = float.MinValue;
+            Vector3 On(int i)
+            {
+                Vector3 p = mesh.Vertices[i].P;
+                return new Vector3(Vector3.Dot(p, right) / cell + size / 2f, Vector3.Dot(p, up) / cell + size / 2f, Vector3.Dot(p, way));
+            }
+            foreach (List<int> faces in new[] { mesh.Solid, mesh.Glass })
+                for (int t = 0; t < faces.Count; t += 3)
+                {
+                    // What is left of a smashed window is not there while the window is.
+                    if (mesh.Vertices[faces[t]].K.Y == (float)CarLight.Shards) continue;
+                    Vector3 a = On(faces[t]), b = On(faces[t + 1]), c = On(faces[t + 2]);
+                    float area = (b.X - a.X) * (c.Y - a.Y) - (c.X - a.X) * (b.Y - a.Y);
+                    if (Math.Abs(area) < 1e-6f) continue;
+                    int x0 = Math.Max(0, (int)MathF.Ceiling(MathF.Min(a.X, MathF.Min(b.X, c.X)) - 0.5f)), x1 = Math.Min(size - 1, (int)MathF.Floor(MathF.Max(a.X, MathF.Max(b.X, c.X)) - 0.5f));
+                    int y0 = Math.Max(0, (int)MathF.Ceiling(MathF.Min(a.Y, MathF.Min(b.Y, c.Y)) - 0.5f)), y1 = Math.Min(size - 1, (int)MathF.Floor(MathF.Max(a.Y, MathF.Max(b.Y, c.Y)) - 0.5f));
+                    for (int y = y0; y <= y1; y++)
+                        for (int x = x0; x <= x1; x++)
+                        {
+                            float px = x + 0.5f, py = y + 0.5f, w1 = ((px - a.X) * (c.Y - a.Y) - (c.X - a.X) * (py - a.Y)) / area, w2 = ((b.X - a.X) * (py - a.Y) - (px - a.X) * (b.Y - a.Y)) / area;
+                            if (w1 < 0f || w2 < 0f || w1 + w2 > 1f) continue;
+                            float z = a.Z + (b.Z - a.Z) * w1 + (c.Z - a.Z) * w2;
+                            // Two sheets that lie on each other to a tenth of a millimetre are one.
+                            if (z <= depth[y * size + x] + (area > 0f ? -1e-4f : 1e-4f)) continue;
+                            depth[y * size + x] = z;
+                            back[y * size + x] = area < 0f ? faces[t] + 1 : 0;
+                        }
+                }
+            int seen = 0, backs = 0;
+            var where = new Dictionary<string, int>();
+            for (int i = 0; i < depth.Length; i++)
+            {
+                if (depth[i] == float.MinValue) continue;
+                seen++;
+                // Down a shut line one sees a hem from behind: a hole is wider than a slit.
+                if (back[i] == 0 || back[i - 1] == 0 || back[i - size] == 0 || back[i - size - 1] == 0) continue;
+                CarVertex v = mesh.Vertices[back[i] - 1];
+                backs++;
+                Vector3 spot = right * ((i % size - size / 2 + 0.5f) * cell) + up * ((i / size - size / 2 + 0.5f) * cell) + way * depth[i];
+                string at = $"{(CarStuff)(int)v.K.X} at {spot.X:0.0} {spot.Y:0.0} {spot.Z:0.0}";
+                where[at] = where.TryGetValue(at, out int n) ? n + 1 : 1;
+            }
+            return (seen, backs, string.Join("; ", where.OrderByDescending(w => w.Value).Take(6).Select(w => $"{w.Value} {w.Key}")));
+        }
+
+        [Test]
+        public void Wheels_TurnFreeInTheirArches_AtFullLock([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual);
+            float r = m.Figures.WheelRadius - 0.012f, lockAt = Def(visual).MaxSteerDegrees * MathF.PI / 180f;
+            m.WheelRight.Mesh.Bounds(out Vector3 low, out Vector3 high);
+            for (int w = 0; w < 4; w++)
+                foreach (float turn in w < 2 ? new[] { -lockAt, 0f, lockAt } : new[] { 0f })
+                {
+                    Matrix4x4 into = Matrix4x4.CreateTranslation(-m.Figures.Wheels[w]) * Matrix4x4.CreateRotationY(-turn);
+                    float half = (high.X - low.X) * 0.5f - 0.012f;
+                    CarMesh body = m.Body.Mesh;
+                    for (int t = 0; t < body.Solid.Count; t += 3)
+                    {
+                        CarVertex a = body.Vertices[body.Solid[t]], b = body.Vertices[body.Solid[t + 1]], c = body.Vertices[body.Solid[t + 2]];
+                        foreach (Vector3 q in new[] { a.P, (a.P + b.P) * 0.5f, (b.P + c.P) * 0.5f, (c.P + a.P) * 0.5f, (a.P + b.P + c.P) / 3f })
+                        {
+                            Vector3 p = Vector3.Transform(q, into);
+                            float off = MathF.Sqrt(p.Y * p.Y + p.Z * p.Z);
+                            // The axle ends in the wheel.
+                            Assert.IsFalse(Math.Abs(p.X) < half && off < r && off > r * 0.62f, $"wheel {w} at {turn * 57.3f:0} degrees rubs on {(CarStuff)(int)a.K.X} at {q}");
+                        }
+                    }
+                }
+        }
+
+        [Test]
+        public void Doors_SwingClearOfTheBody([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual);
+            foreach (CarPart part in m.Doors.Concat(m.Lids).Concat(m.Bonnet != null ? new[] { m.Bonnet } : Array.Empty<CarPart>()))
+            {
+                // The outer skin of the body near the part, as a set of faces: in its frame a door may dip.
+                part.Mesh.Bounds(out Vector3 low, out Vector3 high);
+                List<int> skin = new List<int>();
+                CarMesh body = m.Body.Mesh;
+                for (int t = 0; t < body.Solid.Count; t += 3)
+                {
+                    Vector3 a = body.Vertices[body.Solid[t]].P;
+                    var stuff = (CarStuff)(int)body.Vertices[body.Solid[t]].K.X;
+                    if (stuff != CarStuff.Paint && stuff != CarStuff.Enamel || body.Vertices[body.Solid[t]].C.X < 0.9f) continue;
+                    if (a.X > low.X - 0.3f && a.X < high.X + 0.3f && a.Z > low.Z - 0.3f && a.Z < high.Z + 0.3f && a.Y > low.Y - 0.3f && a.Y < high.Y + 0.3f) skin.Add(t);
+                }
+                // Outward edges of the part must not cross it on the way open.
+                int crossed = 0, edges = 0;
+                string where = "";
+                foreach (float share in new[] { 0.1f, 0.3f, 0.6f, 1f })
+                {
+                    Matrix4x4 pose = part.Pose(share);
+                    for (int t = 0; t < part.Mesh.Solid.Count; t += 3)
+                    {
+                        CarVertex a = part.Mesh.Vertices[part.Mesh.Solid[t]], b = part.Mesh.Vertices[part.Mesh.Solid[t + 1]];
+                        if ((CarStuff)(int)a.K.X != CarStuff.Paint || a.C.X < 0.9f || Vector3.DistanceSquared(a.P, b.P) < 1e-5f) continue;
+                        Vector3 p = Vector3.Transform(a.P, pose), q = Vector3.Transform(b.P, pose);
+                        edges++;
+                        foreach (int s in skin)
+                            if (Crosses(p, q, body.Vertices[body.Solid[s]].P, body.Vertices[body.Solid[s + 1]].P, body.Vertices[body.Solid[s + 2]].P))
+                            {
+                                crossed++;
+                                where = $"{p} through {(CarStuff)(int)body.Vertices[body.Solid[s]].K.X} {body.Vertices[body.Solid[s]].P} at {share}";
+                                break;
+                            }
+                    }
+                }
+                Assert.Greater(edges, 0);
+                Assert.Less(crossed, 3, $"{part.Name}: {crossed} of {edges} edges cut through the body, one at {where}");
+            }
+        }
+
+        private static bool Crosses(Vector3 p, Vector3 q, Vector3 a, Vector3 b, Vector3 c)
+        {
+            Vector3 d = q - p, e = b - a, f = c - a, h = Vector3.Cross(d, f);
+            float det = Vector3.Dot(e, h);
+            if (Math.Abs(det) < 1e-10f) return false;
+            Vector3 s = p - a;
+            float u = Vector3.Dot(s, h) / det;
+            if (u < 0f || u > 1f) return false;
+            Vector3 k = Vector3.Cross(s, e);
+            float v = Vector3.Dot(d, k) / det, t = Vector3.Dot(f, k) / det;
+            return v >= 0f && u + v <= 1f && t > 0.02f && t < 0.98f;
+        }
+
+        [Test]
+        public void AimedZones_ReachEveryPart([ValueSource(nameof(Bodies))] string visual)
+        {
+            VehicleDefinition d = Def(visual);
+            CarFigures f = Car(visual).Figures;
+            bool atv = d.Category == VehicleCategory.Atv;
+            VehiclePart At(Vector3 p, int open, out int door) => CarZones.At(f, atv, p, open, out door);
+            Assert.AreEqual(VehiclePart.FuelFiller, At(f.Filler, 0, out _));
+            Assert.AreEqual(VehiclePart.Trunk, At(f.LidHand, 0, out _), "the boot, bed or rack");
+            if (atv)
+            {
+                Assert.AreEqual(VehiclePart.Seat, At(f.Seat + new Vector3(0f, 0.3f, 0f), 0, out _));
+                return;
+            }
+            Assert.AreEqual(d.Doors, f.Doors.Length);
+            Assert.AreEqual(VehiclePart.Hood, At(f.BonnetHand, 0, out _));
+            for (int i = 0; i < f.Doors.Length; i++)
+            {
+                CarDoor at = f.Doors[i];
+                Assert.AreEqual(i % 2 == 0 ? -1 : 1, at.Side);
+                Assert.AreEqual(VehiclePart.Door, At(at.Handle, 0, out int door), "the handle of door " + i);
+                Assert.AreEqual(i, door);
+                // Standing open, the door is where its handle went.
+                CarPart part = Car(visual).Doors[i];
+                Assert.AreEqual(VehiclePart.Door, At(Vector3.Transform(at.Handle, part.Pose(1f)), 1 << i, out door));
+                Assert.AreEqual(i, door);
+                if (i > 1) continue;
+                Assert.AreEqual(i == 0 ? VehiclePart.Seat : VehiclePart.Glovebox, At(new Vector3(at.Side * f.Side * 0.95f, at.Belt + 0.12f, (at.Front + at.Back) * 0.5f), 1 << i, out _), "into the cabin");
+            }
+            // Wherever the eye meets the metal some part answers, and each of them with a fair share of it.
+            var hits = new Dictionary<VehiclePart, int>();
+            foreach (CarVertex v in Car(visual, 2).Body.Mesh.Vertices)
+            {
+                VehiclePart part = At(v.P, 0, out _);
+                hits[part] = hits.TryGetValue(part, out int n) ? n + 1 : 1;
+            }
+            foreach (VehiclePart part in new[] { VehiclePart.Hood, VehiclePart.Trunk, VehiclePart.Door, VehiclePart.FuelFiller }) Assert.Greater(hits.TryGetValue(part, out int n) ? n : 0, part == VehiclePart.FuelFiller ? 0 : 60, part.ToString());
+        }
+
+        [Test]
+        public void Lamps_AreWhereTheDentsLookForThem([ValueSource(nameof(Bodies))] string visual)
+        {
+            VehicleDefinition d = Def(visual);
+            CarFigures f = Car(visual).Figures;
+            foreach (CarLight light in new[] { CarLight.HeadLeft, CarLight.HeadRight }) Assert.IsTrue(f.FrontLamps[(int)light].HasValue && f.FrontLamps[(int)light].Value.Z > f.Nose - 0.3f, light.ToString());
+            foreach (CarLight light in new[] { CarLight.TailLeft, CarLight.TailRight, CarLight.BrakeLeft, CarLight.BrakeRight }) Assert.IsTrue(f.RearLamps[(int)light].HasValue && f.RearLamps[(int)light].Value.Z < f.Tail + 0.3f, light.ToString());
+            if (d.Category == VehicleCategory.Atv) return;
+            foreach (CarLight light in new[] { CarLight.TurnLeft, CarLight.TurnRight }) Assert.IsTrue(f.FrontLamps[(int)light].HasValue && f.RearLamps[(int)light].HasValue, light.ToString());
+            void Near(CarLamps lamp, Vector3 a, Vector3 b, float reach)
+            {
+                Vec3 at = DentRules.LampAt(d, lamp);
+                Vector3 m = (a + b) * 0.5f;
+                Assert.Less(Vector2.Distance(new Vector2(at.X, at.Y), new Vector2(m.X, m.Y)), reach, lamp.ToString());
+                Assert.Less(Math.Abs(at.Z - m.Z), 0.25f, lamp.ToString());
+            }
+            Near(CarLamps.HeadLeft, f.FrontLamps[1].Value, f.FrontLamps[1].Value, 0.05f);
+            Near(CarLamps.HeadRight, f.FrontLamps[2].Value, f.FrontLamps[2].Value, 0.05f);
+            Near(CarLamps.TailLeft, f.RearLamps[3].Value, f.RearLamps[5].Value, 0.1f);
+            Near(CarLamps.TailRight, f.RearLamps[4].Value, f.RearLamps[6].Value, 0.1f);
+        }
+
+        [Test]
+        public void Drivers_SitUnderTheRoof_WithTheWheelInReach([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual);
+            CarFigures f = m.Figures;
+            Assert.Less(Vector3.Distance(f.SteeringWheel, f.Seat + new Vector3(0f, 0.75f, 0.05f)), 0.75f, "the hands reach the wheel");
+            if (visual == "atv") return;
+            float roof = float.MaxValue;
+            CarMesh body = m.Body.Mesh;
+            for (int t = 0; t < body.Solid.Count; t += 3)
+            {
+                Vector3 a = body.Vertices[body.Solid[t]].P, b = body.Vertices[body.Solid[t + 1]].P, c = body.Vertices[body.Solid[t + 2]].P;
+                foreach (float z in new[] { -0.1f, 0f, 0.1f })
+                    if (Crosses(f.Eye + new Vector3(0f, 0f, z), f.Eye + new Vector3(0f, 1.6f, z), a, b, c)) roof = MathF.Min(roof, (a.Y + b.Y + c.Y) / 3f);
+            }
+            Assert.Greater(roof - f.Eye.Y, 0.1f, "a head's height over the eyes");
+            Assert.Less(roof, 2.6f);
+            Assert.IsTrue(f.Eye.X > f.CabinLow.X && f.Eye.X < f.CabinHigh.X && f.Eye.Y < f.CabinHigh.Y && f.Eye.Z > f.CabinLow.Z && f.Eye.Z < f.CabinHigh.Z, "the eyes are out of the rain");
+        }
+
+        [Test]
+        public void Solids_FollowTheSkin([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual, 2);
+            Assert.LessOrEqual(m.Figures.Solids.Count, 3);
+            foreach (CarSolid s in m.Figures.Solids) Assert.Less(s.Points.Length, 100, s.Name + " stays simple");
+            if (visual == "atv") return;
+            // A hand that reaches for the side meets the metal: at the height of the handles the solid ends where the skin does.
+            foreach (CarDoor d in m.Figures.Doors)
+            {
+                float side = 0f;
+                foreach (Vector3 p in m.Figures.Solids[0].Points)
+                    if (Math.Abs(p.Z - d.Handle.Z) < 1.3f) side = MathF.Max(side, p.X * d.Side);
+                Assert.AreEqual(MathF.Abs(d.Handle.X), side, 0.045f);
+            }
+        }
+
+        [Test]
+        public void Blows_BendTheMetalInwards_AndCostLittle([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual);
+            CarBlock body = CarBlock.Of("body", m.Whole(false));
+            CarFigures f = m.Figures;
+            var marks = new[] { new CarMark { At = new Vector3(-0.4f, 0.65f, f.Nose), Way = -Vector3.UnitZ, Depth = 0.2f, Radius = 0.66f }, new CarMark { At = new Vector3(-f.Side, 0.7f, -0.5f), Way = Vector3.UnitX, Depth = 0.12f, Radius = 0.5f } };
+            CarBlock bent = CarDents.Bend(body, Vector3.Zero, marks), again = CarDents.Bend(body, Vector3.Zero, marks);
+            Assert.IsNotNull(bent);
+            Assert.AreEqual(bent.Corners.Length, again.Corners.Length);
+            Assert.Less(bent.Indices.Length, body.Indices.Length * (visual == "atv" ? 1.9f : 1.6f));
+            int moved = 0;
+            for (int i = 0; i < body.Corners.Length; i++)
+            {
+                Vector3 by = bent.Corners[i].P - body.Corners[i].P;
+                Assert.AreEqual(again.Corners[i].P, bent.Corners[i].P);
+                Assert.Less(by.Length(), 0.4f);
+                Assert.Less(Math.Abs(bent.Corners[i].N.Length() - 1f), 0.02f);
+                if (by.Length() > 0.03f) moved++;
+                if (body.Corners[i].P.Z < -1f && body.Corners[i].P.X > 0f) Assert.AreEqual(Vector3.Zero, by, "the far corner is as it was");
+            }
+            Assert.Greater(moved, 100);
+            Assert.IsTrue(bent.Corners.Any(c => c.Bare > 60), "the paint is off");
+            Assert.IsNull(CarDents.Bend(body, Vector3.Zero, new[] { new CarMark { At = new Vector3(9f, 0f, 0f), Way = Vector3.UnitX, Depth = 0.2f, Radius = 0.5f } }));
+        }
+
+        [Test]
+        public void Wrecks_StandOnTheirRims_WithoutGlassOrTyres()
+        {
+            Assert.GreaterOrEqual(CarForge.Wrecks, 6);
+            for (int i = 0; i < CarForge.Wrecks; i++)
+                for (int level = 0; level < CarForge.Levels; level++)
+                {
+                    CarModel w = CarForge.Wreck(i, level);
+                    CarMesh mesh = w.Body.Mesh;
+                    mesh.Bounds(out Vector3 low, out Vector3 high);
+                    Assert.AreEqual(0, mesh.Glass.Count, "the glass is gone");
+                    Assert.IsEmpty(mesh.Vertices.Where(v => v.K.X == (float)CarStuff.Rubber || v.K.X == (float)CarStuff.Lens || v.K.X == (float)CarStuff.Cloth).Select(v => $"{(CarStuff)(int)v.K.X} {v.P}").Take(5), $"tyres, lamps and seats of wreck {i} have burnt");
+                    Assert.IsTrue(mesh.Vertices.All(v => !float.IsNaN(v.P.X + v.N.X)));
+                    Assert.AreEqual(-0.02f, low.Y, 0.05f, "it stands on the ground");
+                    Car(w.Visual).Bounds(out _, out Vector3 whole);
+                    Assert.Less(high.Y, whole.Y - 0.05f, "it has sunk");
+                    Assert.Less(mesh.Triangles, new[] { 30000, 11000, 4200 }[level], $"wreck {i}, level {level}");
+                }
+        }
+
+        [Test]
+        public void Models_ArePacked_WithoutLoss()
+        {
+            CarMesh mesh = Car("sedan").Body.Mesh;
+            CarBlock b = CarBlock.Of("sedan", mesh);
+            Assert.AreEqual(28, System.Runtime.InteropServices.Marshal.SizeOf<CarCorner>());
+            Assert.AreEqual(mesh.Solid.Count, b.Solid);
+            for (int i = 0; i < b.Corners.Length; i++)
+            {
+                CarVertex v = mesh.Vertices[i];
+                CarCorner c = b.Corners[i];
+                Assert.AreEqual(v.P, c.P);
+                Assert.Less(Vector3.Distance(v.N, c.N), 1e-3f);
+                Assert.AreEqual(v.C.X, c.R / 255f * (c.R / 255f), 0.005f);
+                Assert.AreEqual((byte)v.K.X, c.Stuff);
+            }
+        }
+
+        [Test]
+        public void Models_AreMadeQuicklyEnough_ForTheLoadingScreen()
+        {
+            CarForge.Make("sedan", 0);
+            var watch = Stopwatch.StartNew();
+            foreach (string visual in Bodies)
+                for (int level = 0; level < CarForge.Levels; level++) CarForge.Make(visual, level);
+            // About a second and a half on one core of the development machine; several share it while a game loads.
+            Assert.Less(watch.Elapsed.TotalSeconds, 25.0);
+            TestContext.WriteLine($"thirty models in {watch.Elapsed.TotalMilliseconds:0} ms");
+        }
+    }
+}
