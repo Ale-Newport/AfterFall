@@ -66,10 +66,12 @@ namespace Afterfall.Domain.World
 
         /// <summary>
         /// Makes nodes of what grows in a gathering area and may be taken there, so that colonists work the whole wood and
-        /// not only the trees the world began with. They belong to the area from now on: they are saved.
+        /// not only the trees the world began with. They belong to the area from now on: they are saved. What a building
+        /// stands on is left out and noted in <paramref name="covered"/>, to be taken in once the building is gone.
         /// </summary>
-        public static int Enlist(WorldState w, ContentDatabase content, WorkZone zone)
+        public static int Enlist(WorldState w, ContentDatabase content, WorkZone zone, List<Vec3> covered = null)
         {
+            covered?.Clear();
             int made = 0;
             var near = new List<int>();
             // An area is smaller than a tile, so its corners name all the tiles it reaches.
@@ -87,7 +89,12 @@ namespace Afterfall.Domain.World
                 foreach (int i in near)
                 {
                     ResourceNodeDefinition def = content.Node(tile.Plants[i].NodeId);
-                    if (def == null || (GatherRules.KindsOf(def, content.Items) & zone.Gather) == 0 || UnderBuilding(w, tile.Plants[i].Position)) continue;
+                    if (def == null || (GatherRules.KindsOf(def, content.Items) & zone.Gather) == 0) continue;
+                    if (UnderBuilding(w, tile.Plants[i].Position))
+                    {
+                        covered?.Add(tile.Plants[i].Position);
+                        continue;
+                    }
                     int before = w.ResourceNodes.Count;
                     ResourceNodeState node = NodeFor(w, content, tile, tile.Plants[i]);
                     node.Touched = true;
