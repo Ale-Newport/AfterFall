@@ -63,6 +63,8 @@ namespace Afterfall.Presentation
             view.Id = v.Id;
             view.Def = def;
             view.Build(v);
+            // Light bars that stand side by side do not flash in step.
+            view._flashClock = v.Id.Value % 7 * 0.1f;
             return view;
         }
 
