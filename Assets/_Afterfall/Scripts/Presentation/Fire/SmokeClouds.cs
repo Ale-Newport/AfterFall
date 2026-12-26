@@ -345,7 +345,7 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Where the nine billows of a blast are at its age: five make the ball, low and round, the others are thrown up and
-        /// become the column.
+        /// become the column. Two of the ball stay down, or the whole of it would lift off the ground.
         /// </summary>
         private static void Billows(Cloud c)
         {
@@ -355,9 +355,9 @@ namespace Afterfall.Presentation
             for (int i = 0; i < BillowCount; i++)
             {
                 float r = Frac(Mathf.Sin((i + 1) * 12.9898f + c.Seed * 7.1f) * 43758.547f), q = Frac(r * 57.31f), a = i * 2.399963f + c.Seed * 3f;
-                bool ball = i < 5;
-                float aside = (ball ? 0.8f + 1.2f * r : 0.4f + 0.75f * r) * s, up = (ball ? 0.5f + 0.95f * q : 1.5f + 0.45f * (i - 5)) * s;
-                float climbs = (ball ? 0.9f + 1.5f * q : 2.3f + 1.05f * (i - 5)) * s;
+                bool ball = i < 5, foot = i < 2;
+                float aside = (ball ? 0.8f + 1.2f * r : 0.4f + 0.75f * r) * s, up = (foot ? 0.4f + 0.3f * q : ball ? 0.5f + 0.95f * q : 1.5f + 0.45f * (i - 5)) * s;
+                float climbs = (foot ? 0.2f + 0.3f * q : ball ? 0.9f + 1.5f * q : 2.3f + 1.05f * (i - 5)) * s;
                 var at = new Vector3(Mathf.Cos(a) * aside * thrown, up * thrown + climbs * risen, Mathf.Sin(a) * aside * thrown);
                 float wide = s * ((ball ? 0.85f + 0.8f * Frac(q * 31.7f) : 1f + 0.6f * q) * (0.25f + 0.75f * thrown) + (ball ? 0.34f + 0.14f * r : 0.4f + 0.06f * (i - 5)) * Mathf.Pow(t, 0.72f));
                 // Under a ceiling it cannot rise: it runs out along it.
