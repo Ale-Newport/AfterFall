@@ -107,8 +107,8 @@ namespace Afterfall.Presentation.Art
             for (int i = 0; i < stems; i++)
             {
                 int k = 7700 + i * 23, place = i * 5 % stems;
-                float across = (place + 0.5f) / stems * 2f - 1f, front = i / (float)stems, tone = Lerp(0.42f, 0.7f, front);
-                float x = 0.5f + across * 0.25f, y = 0f, way = across * 0.4f + 0.24f * (Roll(k, 1) - 0.5f), tall = (0.62f + 0.32f * Roll(k, 2)) * (1f - 0.35f * across * across);
+                float across = (place + 0.5f) / stems * 2f - 1f, front = i / (float)stems, tone = Lerp(0.27f, 0.74f, front);
+                float x = 0.5f + across * 0.27f, y = 0f, way = across * 0.4f + 0.24f * (Roll(k, 1) - 0.5f), tall = (0.62f + 0.32f * Roll(k, 2)) * (1f - 0.35f * across * across);
                 const int steps = 9;
                 for (int j = 0; j < steps; j++)
                 {
@@ -119,7 +119,7 @@ namespace Afterfall.Presentation.Art
                     for (int leaf = 0; leaf < 3 && j > 0; leaf++)
                     {
                         float side = ((j + leaf) & 1) == 0 ? 1f : -1f, turn = way + side * (0.35f + 0.9f * Roll(q, 3 + leaf)), back = l * Roll(q, 6 + leaf);
-                        SmallLeaf(s, ox, oy, nx - MathF.Sin(way) * back, ny - MathF.Cos(way) * back, turn, 0.072f * (0.7f + 0.5f * Roll(q, 9 + leaf)), q * 3 + leaf, tone * (0.82f + 0.36f * Roll(q, 12 + leaf)));
+                        SmallLeaf(s, ox, oy, nx - MathF.Sin(way) * back, ny - MathF.Cos(way) * back, turn, 0.056f * (0.65f + 0.6f * Roll(q, 9 + leaf)), q * 3 + leaf, tone * (0.74f + 0.52f * Roll(q, 12 + leaf)));
                     }
                     x = nx;
                     y = ny;
