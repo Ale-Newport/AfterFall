@@ -92,7 +92,7 @@ Shader "Afterfall/Puffs"
                 float body = AfterfallPuffBody(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), input.look.xy, input.glow.w, input.look.z, input.look.w, slope);
                 float alpha = body * input.color.a;
                 // Soft where it meets the ground, a wall or a body, and gone before it fills the view.
-                float soft = max(input.more.x * 0.5, 0.05);
+                float soft = max(input.more.x, 0.05);
                 if (_AfterfallFireLook.y > 0.5)
                 {
                     float behind = LinearEyeDepth(SampleSceneDepth(GetNormalizedScreenSpaceUV(input.positionCS)), _ZBufferParams);
