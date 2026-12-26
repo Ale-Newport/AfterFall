@@ -42,10 +42,58 @@ namespace Afterfall.Services
             FocusBox from = boxes[current];
             if (from.List != 0)
             {
-                int inside = Best(boxes, current, way, true);
+                int inside = Best(boxes, current, from, way, true);
                 if (inside >= 0) return inside;
             }
-            return Best(boxes, current, way, false);
+            return Best(boxes, current, from, way, false);
+        }
+
+        /// <summary>
+        /// The controls that no way leads to from <paramref name="start"/>, however the stick is pushed (the check of the windows).
+        /// A row that is out of sight now is left from the edge of its list: standing on it scrolls it there.
+        /// </summary>
+        public static List<int> Unreached(IReadOnlyList<FocusBox> boxes, int start)
+        {
+            var reached = new bool[boxes.Count];
+            var next = new Queue<int>();
+            if (start >= 0 && start < boxes.Count)
+            {
+                reached[start] = true;
+                next.Enqueue(start);
+            }
+            while (next.Count > 0)
+            {
+                int at = next.Dequeue();
+                foreach (Way way in Ways)
+                {
+                    int to = boxes[at].List != 0 ? Best(boxes, at, boxes[at], way, true) : -1;
+                    if (to < 0) to = Best(boxes, at, InSight(boxes, at), way, false);
+                    if (to < 0 || reached[to]) continue;
+                    reached[to] = true;
+                    next.Enqueue(to);
+                }
+            }
+            var missed = new List<int>();
+            for (int i = 0; i < reached.Length; i++)
+                if (!reached[i]) missed.Add(i);
+            return missed;
+        }
+
+        private static readonly Way[] Ways = { Way.Up, Way.Down, Way.Left, Way.Right };
+
+        private static FocusBox InSight(IReadOnlyList<FocusBox> boxes, int at)
+        {
+            FocusBox b = boxes[at];
+            if (!b.Hidden) return b;
+            float top = float.MaxValue, bottom = float.MinValue;
+            for (int i = 0; i < boxes.Count; i++)
+            {
+                if (boxes[i].Hidden || boxes[i].List != b.List) continue;
+                top = Math.Min(top, boxes[i].Y);
+                bottom = Math.Max(bottom, boxes[i].Bottom);
+            }
+            if (bottom > top) b.Y = Math.Max(top, Math.Min(bottom - b.Height, b.Y));
+            return b;
         }
 
         /// <summary>The visible control nearest to a point, for when the one in focus has gone; -1 without any.</summary>
@@ -67,9 +115,8 @@ namespace Afterfall.Services
             return best;
         }
 
-        private static int Best(IReadOnlyList<FocusBox> boxes, int current, Way way, bool sameList)
+        private static int Best(IReadOnlyList<FocusBox> boxes, int current, FocusBox from, Way way, bool sameList)
         {
-            FocusBox from = boxes[current];
             bool vertical = way == Way.Up || way == Way.Down;
             int best = -1;
             float bestScore = float.MaxValue;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -39,6 +40,17 @@ namespace Afterfall.Presentation.UI
         }
 
         private Vector2 _tooltipAt;
+
+        /// <summary>The controls of the open window that neither the arrow keys nor the D-pad come to, by what is written on them.</summary>
+        internal IEnumerable<string> OutOfReach()
+        {
+            VisualElement scope = Scope();
+            if (scope == null) yield break;
+            _stood = false;
+            Collect(scope);
+            foreach (int i in Afterfall.Services.FocusFinder.Unreached(_boxes, Closest()))
+                yield return $"no key comes to {(_stops[i] is Button b && b.text.Length > 0 ? "'" + b.text + "'" : _stops[i] is ItemSlot s ? "slot " + (s.Index + 1) : "a " + _stops[i].GetType().Name)}";
+        }
 
         internal VisualElement HudLayer => _hudLayer;
         internal VisualElement Toasts => _toastColumn;

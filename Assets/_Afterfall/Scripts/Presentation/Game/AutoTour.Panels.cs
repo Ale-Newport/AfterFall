@@ -75,7 +75,9 @@ namespace Afterfall.Presentation
                         if (part?.panel == null || !(part.worldBound.width > 1f)) continue;
                         shown++;
                         wrong.AddRange(PanelProbe.Check(part));
-                        if (part == ui.CurrentWindow?.Root) wrong.AddRange(PanelProbe.Beside(ui.HudLayer, part));
+                        if (part != ui.CurrentWindow?.Root) continue;
+                        wrong.AddRange(PanelProbe.Beside(ui.HudLayer, part));
+                        wrong.AddRange(ui.OutOfReach());
                     }
                     if (shown == 0) wrong.Add("nothing is open");
                     places++;
