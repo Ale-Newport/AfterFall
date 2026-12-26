@@ -86,6 +86,7 @@ namespace Afterfall.Presentation
         }
 
         private GameController _gc;
+        private bool _byTorch;
         private WorldLayout _layout;
         private Transform _root;
         private readonly Dictionary<long, Tile> _tiles = new Dictionary<long, Tile>();
@@ -253,6 +254,8 @@ namespace Afterfall.Presentation
                 Walk(tile, tile.Grove, reach, eye, zoom, shadows, way);
                 if (tile.Floor != null) Walk(tile, tile.Floor, _floorGone / zoom + 2f, eye, zoom, false, way);
             }
+            // In the beam of a torch held low, grass and ferns would leave nothing of the ground behind them.
+            _byTorch = _gc.CarriedLight != null && _gc.CarriedLight.Beam;
             foreach (int key in _used) Draw(key);
             _used.Clear();
         }
@@ -383,7 +386,7 @@ namespace Afterfall.Presentation
             var rp = new RenderParams(WoodsKit.Bark)
             {
                 layer = Layers.Prop, receiveShadows = true, lightProbeUsage = LightProbeUsage.Off, worldBounds = bounds,
-                shadowCastingMode = way == Shade ? ShadowCastingMode.ShadowsOnly : ThrowsShadow(way) && (model < WoodsKit.Floor || level == 0 && _quality > 0) ? ShadowCastingMode.On : ShadowCastingMode.Off, matProps = _fades[way]
+                shadowCastingMode = way == Shade ? ShadowCastingMode.ShadowsOnly : ThrowsShadow(way) && (model < WoodsKit.Floor || level == 0 && _quality > 0 && !_byTorch) ? ShadowCastingMode.On : ShadowCastingMode.Off, matProps = _fades[way]
             };
             if (look.Wood)
             {
