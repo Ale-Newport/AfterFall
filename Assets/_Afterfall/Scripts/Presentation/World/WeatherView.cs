@@ -27,23 +27,16 @@ namespace Afterfall.Presentation
         private Mesh _rain;
         private Material _rainMat;
         private float _rainAlpha;
-        private readonly List<Bolt> _bolts = new List<Bolt>();
+        private Lightning _lightning;
         private readonly List<System.IDisposable> _subs = new List<System.IDisposable>();
         private float _flashPeak, _flashAge = 10f;
-
-        private sealed class Bolt
-        {
-            public GameObject Go;
-            public Material Mat;
-            public Light Light;
-            public float Age;
-        }
 
         public void Initialize(GameController gc)
         {
             _gc = gc;
             _rain = BuildRainMesh();
             _rainMat = MaterialLibrary.UnlitTransparentTextured(StreakTexture());
+            _lightning = new Lightning(transform);
             _subs.Add(gc.Session.Events.Subscribe<LightningStruck>(OnStrike));
         }
 
@@ -51,8 +44,7 @@ namespace Afterfall.Presentation
         {
             foreach (System.IDisposable s in _subs) s.Dispose();
             _subs.Clear();
-            foreach (Bolt b in _bolts)
-                if (b.Go != null) Destroy(b.Go);
+            _lightning?.Dispose();
             Flash = 0f;
         }
 
@@ -69,20 +61,8 @@ namespace Afterfall.Presentation
             if (_rainAlpha > 0.005f && cam != null) DrawRain(cam.transform.position, w.Storm);
 
             _flashAge += dt;
-            // Two quick pulses, then a fading afterglow.
-            float pulse = _flashAge < 0.07f ? 1f : _flashAge < 0.12f ? 0.25f : _flashAge < 0.2f ? 0.85f : Mathf.Exp(-(_flashAge - 0.2f) * 9f) * 0.6f;
-            Flash = _flashAge > 1.2f ? 0f : _flashPeak * pulse;
-            for (int i = _bolts.Count - 1; i >= 0; i--)
-            {
-                Bolt b = _bolts[i];
-                b.Age += dt;
-                bool on = b.Age < 0.07f || (b.Age > 0.12f && b.Age < 0.28f);
-                b.Go.SetActive(on);
-                if (b.Light != null) b.Light.intensity = on ? 6f : 0f;
-                if (b.Age < 0.6f) continue;
-                Destroy(b.Go);
-                _bolts.RemoveAt(i);
-            }
+            Flash = _flashAge > 1.2f ? 0f : _flashPeak * Lightning.Pulse(_flashAge);
+            _lightning.Update(dt);
         }
 
         // ------------------------------------------------------------ rain
@@ -171,69 +151,10 @@ namespace Afterfall.Presentation
             _flashAge = 0f;
             if (e.StructureId.IsValid && _gc.Session.World.Structures.TryGetValue(e.StructureId, out Afterfall.Domain.Construction.Structure hit))
                 ground = hit.Position.ToUnity() + Vector3.up * (_gc.Session.Content.Building(hit.DefId)?.SizeY ?? 2f);
-            _bolts.Add(MakeBolt(ground, e.StructureId.IsValid || dist < 90f));
-        }
-
-        /// <summary>A jagged channel from the cloud base down to the strike point, with a branch or two and a flash of light.</summary>
-        private Bolt MakeBolt(Vector3 strike, bool light)
-        {
-            var rng = new System.Random(Time.frameCount * 7919 + (int)(strike.x * 31f));
-            var go = new GameObject("Lightning");
-            go.transform.SetParent(transform, false);
-            var b = new MeshBuilder();
-            Vector3 start = strike + new Vector3((float)(rng.NextDouble() - 0.5) * 40f, 110f, (float)(rng.NextDouble() - 0.5) * 40f);
-            List<Vector3> main = Channel(start, strike, 14, 6f, rng);
-            AddChannel(b, main, 0.35f);
-            for (int n = 0; n < 2; n++)
-            {
-                Vector3 from = main[2 + rng.Next(main.Count / 2)];
-                Vector3 to = from + new Vector3((float)(rng.NextDouble() - 0.5) * 30f, -20f - (float)rng.NextDouble() * 25f, (float)(rng.NextDouble() - 0.5) * 30f);
-                AddChannel(b, Channel(from, to, 6, 3f, rng), 0.18f);
-            }
-            Material mat = MaterialLibrary.EmissiveInstance(new Color(0.85f, 0.9f, 1f), new Color(0.75f, 0.82f, 1f) * 12f);
-            Shapes.Mesh(go.transform, "Bolt", b.Build("Lightning bolt"), mat, Vector3.zero, null, false);
-            Light l = null;
-            if (light)
-            {
-                var lgo = new GameObject("Strike light");
-                lgo.transform.SetParent(go.transform, false);
-                lgo.transform.position = strike + Vector3.up * 6f;
-                l = lgo.AddComponent<Light>();
-                l.type = LightType.Point;
-                l.range = 40f;
-                l.color = new Color(0.8f, 0.85f, 1f);
-                l.shadows = LightShadows.None;
-            }
-            return new Bolt { Go = go, Mat = mat, Light = l };
-        }
-
-        private static List<Vector3> Channel(Vector3 from, Vector3 to, int segments, float jag, System.Random rng)
-        {
-            var pts = new List<Vector3> { from };
-            for (int i = 1; i < segments; i++)
-            {
-                float t = i / (float)segments;
-                Vector3 p = Vector3.Lerp(from, to, t);
-                float k = jag * (1f - t * 0.6f);
-                pts.Add(p + new Vector3((float)(rng.NextDouble() - 0.5) * k, (float)(rng.NextDouble() - 0.5) * k * 0.4f, (float)(rng.NextDouble() - 0.5) * k));
-            }
-            pts.Add(to);
-            return pts;
-        }
-
-        /// <summary>Two crossed ribbons per segment, so the channel reads from any side.</summary>
-        private static void AddChannel(MeshBuilder b, List<Vector3> pts, float width)
-        {
-            for (int i = 0; i + 1 < pts.Count; i++)
-            {
-                Vector3 a = pts[i], c = pts[i + 1];
-                foreach (Vector3 side in new[] { Vector3.right * width, Vector3.forward * width })
-                {
-                    // Both windings, so the ribbon shows from either side.
-                    b.Quad(a - side, a + side, c + side, c - side);
-                    b.Quad(c - side, c + side, a + side, a - side);
-                }
-            }
+            // Out of the low clouds, not from straight above.
+            Vector2 aside = UnityEngine.Random.insideUnitCircle * 70f;
+            _lightning.Strike(ground + new Vector3(aside.x, UnityEngine.Random.Range(210f, 280f), aside.y), ground);
+            FireEffects.Here?.Struck(ground, !e.StructureId.IsValid);
         }
     }
 }

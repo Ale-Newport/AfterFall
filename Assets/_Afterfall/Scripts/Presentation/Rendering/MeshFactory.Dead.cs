@@ -5,7 +5,7 @@ namespace Afterfall.Presentation
     /// <summary>Graves, ashes and the flames of a pyre.</summary>
     public static partial class MeshFactory
     {
-        private static Mesh _graveMound, _graveMarker, _ashes, _flames;
+        private static Mesh _graveMound, _graveMarker, _ashes;
 
         /// <summary>Earth heaped over a body, the head towards +Z.</summary>
         public static Mesh GraveMound()
@@ -70,43 +70,6 @@ namespace Afterfall.Presentation
                     Quaternion.Euler((Fixed(i, 45) - 0.5f) * 14f, Fixed(i, 46) * 360f, 0f), 0.002f);
             }
             return _ashes = b.Build("Ashes");
-        }
-
-        /// <summary>
-        /// The cards the flames of a burning body are drawn on (PyreFlames.shader), from its heels at the origin to its head at +Z.
-        /// All corners of a card lie at its foot; the shader spreads them, so the bounds are given here.
-        /// </summary>
-        public static Mesh PyreFlames()
-        {
-            if (_flames != null) return _flames;
-            const int cards = 15;
-            var at = new Vector3[cards * 4];
-            var shape = new Vector3[cards * 4];
-            var uv = new Vector2[cards * 4];
-            var tris = new int[cards * 6];
-            for (int i = 0; i < cards; i++)
-            {
-                float along = (i + 0.5f) / cards, middle = 1f - Mathf.Abs(along - 0.55f) * 1.5f;
-                var foot = new Vector3((Fixed(i, 21) - 0.5f) * 0.5f, 0.03f + Fixed(i, 22) * 0.08f, along * 1.7f + (Fixed(i, 23) - 0.5f) * 0.16f);
-                var size = new Vector3(0.26f + Fixed(i, 24) * 0.2f, 0.36f + middle * 0.5f + Fixed(i, 25) * 0.5f, Fixed(i, 26));
-                for (int k = 0; k < 4; k++)
-                {
-                    at[i * 4 + k] = foot;
-                    shape[i * 4 + k] = size;
-                    uv[i * 4 + k] = new Vector2(k == 1 || k == 2 ? 1f : -1f, k >= 2 ? 1f : 0f);
-                }
-                int v = i * 4, t = i * 6;
-                tris[t] = v;
-                tris[t + 1] = v + 2;
-                tris[t + 2] = v + 1;
-                tris[t + 3] = v;
-                tris[t + 4] = v + 3;
-                tris[t + 5] = v + 2;
-            }
-            _flames = new Mesh { name = "Pyre flames", vertices = at, normals = shape, uv = uv, triangles = tris };
-            _flames.bounds = new Bounds(new Vector3(0f, 0.8f, 0.85f), new Vector3(1.6f, 1.9f, 2.6f));
-            _flames.UploadMeshData(true);
-            return _flames;
         }
 
         private static float Fixed(int i, int salt) => Hash(salt * 7919 + i * 131 + 5, new Vector3(i * 0.173f, salt * 0.29f, 0.71f));

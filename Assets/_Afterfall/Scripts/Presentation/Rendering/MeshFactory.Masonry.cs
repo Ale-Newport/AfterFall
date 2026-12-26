@@ -167,7 +167,7 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// A brick fireplace on a stone hearth: a sooty firebox under an iron lintel, a timber mantel, a stepped breast
-        /// and a chimney of socketed clay pipes. Logs lie on iron dogs; the flames are the "Fire" part.
+        /// and a chimney of socketed clay pipes. Logs lie on iron dogs; the flames stand on the "Fire" part, its coals.
         /// </summary>
         public static void Fireplace(StructureKit k, float sx, float sy, float sz)
         {
@@ -216,14 +216,7 @@ namespace Afterfall.Presentation
             k.Cylinder(S.Bark, new Vector3(-0.3f, floor + 0.13f, zb + 0.3f), new Vector3(0.3f, floor + 0.14f, zb + 0.27f), 0.055f, 0.05f, 9, T(0.35f, 0.8f));
 
             k.Group("Fire", new Vector3(0f, floor, zb + 0.2f));
-            for (int i = 0; i < 5; i++)
-            {
-                float x = -0.22f + i * 0.11f, h = 0.18f + Fixed(i + 900) * 0.16f;
-                int seed = i;
-                k.Sphere(S.Glow, new Vector3(x, floor + 0.14f + h * 0.5f, zb + 0.2f + (Fixed(i + 910) - 0.5f) * 0.08f), new Vector3(0.06f, h * 0.5f, 0.05f), T(1f), 1, true,
-                    d => d.y > 0f ? 1f - d.y * 0.55f + (MeshFactory.Hash(seed + 920, d) - 0.5f) * 0.2f : 1f);
-            }
-            k.Sphere(S.Glow, new Vector3(0f, floor + 0.02f, zb + 0.22f), new Vector3(0.3f, 0.025f, 0.16f), T(1f), 1, false, d => 1f + (MeshFactory.Hash(931, d) - 0.5f) * 0.5f);
+            k.Sphere(S.Rubber, new Vector3(0f, floor + 0.01f, zb + 0.22f), new Vector3(0.3f, 0.016f, 0.16f), T(0.12f), 1, false, d => 1f + (MeshFactory.Hash(931, d) - 0.5f) * 0.5f);
             k.EndGroup();
 
             if (!k.Detail) return;
