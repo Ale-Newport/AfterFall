@@ -200,6 +200,7 @@ Shader "Hidden/Afterfall/SmokeCloud"
                 blast.sun = _MainLightPosition.xyz;
                 blast.who = float4(_CloudWho.xyz + float3(0.0, 1.0, 0.0), _CloudClose.z);
                 float first = 1e5, last = 0.0;
+                UNITY_UNROLL
                 for (int i = 0; i < AFTERFALL_BILLOWS; i++)
                 {
                     blast.billows[i] = _CloudBillows[i];
