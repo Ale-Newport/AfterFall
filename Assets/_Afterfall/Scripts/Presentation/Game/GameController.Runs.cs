@@ -97,6 +97,8 @@ namespace Afterfall.Presentation
         private void OnDied(PlayerDied e)
         {
             WorldState w = Session.World;
+            // Windows lie over the pages: one left open would hide the way to wake up.
+            Ui.CloseWindow();
             var death = new Death { Cause = e.Cause, Day = w.Clock.Day, TimeOfDay = w.Clock.FormatTime(), EndsRun = w.Settings.Permadeath, Turned = e.Turned, LeftThings = e.BelongingsDropId.IsValid };
             LastDeath = death;
             if (!death.EndsRun) return;
