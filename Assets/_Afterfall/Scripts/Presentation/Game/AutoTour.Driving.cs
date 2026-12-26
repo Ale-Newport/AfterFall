@@ -288,7 +288,7 @@ namespace Afterfall.Presentation
             yield return DrivingTo(gc, lane, "the country road again");
             VehicleView car = null, other = null;
             yield return DrivingCar(gc, "sedan", lane.At(gc, 6f), lane.Yaw, null, v => car = v);
-            yield return DrivingCar(gc, "pickup", lane.At(gc, 72f, 0.9f), lane.Yaw, null, v => other = v);
+            yield return DrivingCar(gc, "pickup", lane.At(gc, 72f, 1.2f), lane.Yaw, null, v => other = v);
             if (car == null || other == null) yield break;
             VehicleState v1 = s.World.Vehicles[car.Id], v2 = s.World.Vehicles[other.Id];
             yield return DrivingTakeWheel(gc, car);
@@ -303,7 +303,7 @@ namespace Afterfall.Presentation
             gc.ScriptedDriving = new Vector3(0f, 0f, 1f);
             yield return Until(() => car.Speed < 0.3f, 6f);
             yield return Seconds(0.5f);
-            Check(v1.Dents.Count > 0 && v2.Dents.Count > 0 && car.BentPanels > 0 && other.BentPanels > 0,
+            Check(v1.Dents.Count > 0 && v2.Dents.Count > 0 && car.BentPanels > 0 && other.BentPanels > 0 && car.BrokenLamps == CarLamps.HeadRight,
                 $"Into a parked pickup at {speed * 3.6f:0} km/h: {v1.Dents.Count} and {v2.Dents.Count} marks, {car.BentPanels} and {other.BentPanels} bent panels, body {v1.Body:0} and {v2.Body:0}, broken lamps {car.BrokenLamps} and {other.BrokenLamps}");
             yield return DrivingPicture(gc, "driving_20_crash", car, new Vector3(-5.6f, 2f, 4.6f), new Vector3(0.4f, 0.7f, 2.4f), 50f);
             yield return DrivingLeave(gc, car, false);
