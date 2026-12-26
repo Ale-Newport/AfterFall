@@ -12,35 +12,42 @@ namespace Afterfall.Presentation
         private static readonly Color Rail = new Color(.055f, .072f, .079f);
         private static readonly Color Copper = new Color(.046f, .21f, .195f);
 
-        // A suspended maintenance stair between the first two upper landings.
-        // Like the balconies this is architectural detail, outside the walkable shell.
-        private static void RearIronwork(MeshBuilder mesh, float z)
+        // The fire escape: a landing at every upper floor, flights to and fro between them, and a ladder that ends out of reach of
+        // the pavement. Like the balconies this is architectural detail, outside the walkable shell.
+        private static void RearIronwork(MeshBuilder mesh, float z, int floors)
         {
-            const float rise = BuildingPlans.CityFloorHeight;
+            const float rise = BuildingPlans.CityFloorHeight, reach = 1.42f, lowest = 2.5f;
             mesh.Color = Rail;
-            for (int level = 1; level <= 2; level++)
+            for (int level = 1; level < floors; level++)
             {
-                float y = level * rise + .11f;
-                float x = level == 1 ? -2.31f : 2.31f;
+                float y = level * rise + .11f, way = level % 2 == 1 ? 1f : -1f, x = way * -2.31f;
                 mesh.Box(new Vector3(x, y, -z - .72f), new Vector3(1.42f, .12f, 1.49f));
-                mesh.Box(new Vector3(x, y + 1.06f, -z - 1.42f), new Vector3(1.46f, .074f, .078f));
-                for (int n = -2; n <= 2; n++)
-                    mesh.Box(new Vector3(x + n * .34f, y + .54f, -z - 1.42f), new Vector3(.052f, 1.07f, .052f));
+                mesh.Box(new Vector3(x, y + 1.06f, -z - reach), new Vector3(1.46f, .074f, .078f));
+                for (int n = -1; n <= 1; n++)
+                    mesh.Box(new Vector3(x + n * .68f, y + .54f, -z - reach), new Vector3(.052f, 1.07f, .052f));
                 mesh.Cylinder(new Vector3(x, y - .94f, -z), new Vector3(x, y, -z - 1.39f), .071f, .071f, 5);
+                if (level == floors - 1) break;
+                // The flight to the next one: treads, two strings and a handrail.
+                for (int step = 0; step < 16; step++)
+                {
+                    float u = way * (-1.5f + step * .2f), top = y + rise * (step + .5f) / 16 + .033f;
+                    Vector3 a = new Vector3(u - .115f, top, -z - 1.415f), b = new Vector3(u - .115f, top, -z - .305f), c = new Vector3(u + .115f, top, -z - .305f), d = new Vector3(u + .115f, top, -z - 1.415f), thick = Vector3.down * .066f;
+                    mesh.Quad(a, b, c, d);
+                    mesh.Quad(d + thick, c + thick, b + thick, a + thick);
+                    mesh.Quad(d + thick, a + thick, a, d);
+                    if (step % 5 == 0) mesh.Box(new Vector3(u, top + .5f, -z - 1.39f), new Vector3(.05f, 1.07f, .05f));
+                }
+                for (int i = 0; i < 3; i++)
+                {
+                    float depth = -z - (i == 0 ? .34f : 1.39f), offset = i == 2 ? 1.06f : 0f;
+                    mesh.Cylinder(new Vector3(way * -1.6f, y + offset, depth), new Vector3(way * 1.6f, y + rise + offset, depth), .055f, .055f, 5);
+                }
             }
-            for (int step = 0; step < 16; step++)
-            {
-                float x = -1.5f + step * .2f, y = rise + .11f + rise * (step + .5f) / 16;
-                mesh.Box(new Vector3(x, y, -z - .86f), new Vector3(.23f, .066f, 1.11f));
-                if (step % 3 == 0)
-                    mesh.Box(new Vector3(x, y + .53f, -z - 1.39f), new Vector3(.05f, 1.07f, .05f));
-            }
-            for (int i = 0; i < 3; i++)
-            {
-                float depth = -z - (i == 0 ? .34f : 1.39f), offset = i == 2 ? 1.17f : .11f;
-                mesh.Cylinder(new Vector3(-1.6f, rise + offset, depth), new Vector3(1.6f, 2 * rise + offset, depth),
-                    .055f, .055f, 5);
-            }
+            float foot = rise + .05f;
+            for (int side = -1; side <= 1; side += 2)
+                mesh.Box(new Vector3(-2.31f + side * .22f, (lowest + foot + 1.1f) * .5f, -z - 1.5f), new Vector3(.05f, foot + 1.1f - lowest, .05f));
+            for (float y = lowest + .12f; y < foot; y += .29f)
+                mesh.Box(new Vector3(-2.31f, y, -z - 1.5f), new Vector3(.44f, .035f, .035f));
         }
 
         internal static bool HasAwning(Programme use) =>
@@ -149,7 +156,7 @@ namespace Afterfall.Presentation
                 }
                 else if (finish < 6)
                 {
-                    // Painted lap siding in the spandrels, with a deep drip edge.
+                    // Painted lap siding in the spandrels, with a deep drip edge. The boards overlap, every second one in front.
                     for (int sign = -1; sign <= 1; sign += 2)
                     {
                         for (int j = 0; j < 6; j++)
@@ -282,7 +289,7 @@ namespace Afterfall.Presentation
             if (far) return;
             if (floors >= 3 && floors <= 8 && (use == Programme.Flats || use == Programme.Hotel))
             {
-                if (finish < 3) RearIronwork(mesh, z);
+                if (finish < 3) RearIronwork(mesh, z, floors);
                 else if (finish < 6)
                 {
                     // A continuous brick cornice and projecting dentils.
