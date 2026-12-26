@@ -679,7 +679,7 @@ namespace Afterfall.Presentation
             ZombieView v = gc.Sync.ZombieViewOf(z.Id);
             string agent = v == null ? "no view" : !v.OnNavMesh ? "off NavMesh" : $"path {v.Agent.pathStatus}, remaining {v.Agent.remainingDistance:0.0} m, speed {v.Agent.velocity.magnitude:0.0}";
             float toPlayer = Vector3.Distance(z.Position.ToUnity(), gc.Player.transform.position);
-            Line($"  infected: {z.Mode} at {Fmt(z.Position.ToUnity())}, {toPlayer:0.0} m from the survivor, health {z.Health:0}, stall {z.StallTime:0.0} s, breaching {(z.BreachTarget.IsValid ? gc.Session.World.Structures.TryGetValue(z.BreachTarget, out Structure t) ? t.DefId : "?" : "nothing")}; {agent}");
+            Line($"  infected: {z.Mode} at {Fmt(z.Position.ToUnity())} y {z.Position.Y:0.0}, {toPlayer:0.0} m from the survivor, health {z.Health:0}, stall {z.StallTime:0.0} s, breaching {(z.BreachTarget.IsValid ? gc.Session.World.Structures.TryGetValue(z.BreachTarget, out Structure t) ? $"{t.DefId} {t.SeedKey}" : "?" : "nothing")}; {agent}");
         }
 
         private void LogColonist(GameController gc, ColonistState c)

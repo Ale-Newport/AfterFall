@@ -297,12 +297,9 @@ namespace Afterfall.Domain.AI
                 // Nothing to break here, or no room at it: it looks again after another while.
                 z.StallTime = 0f;
                 // Held up by others and not by a wall, it leaves doors and barriers alone. The house whose door they fill has windows too.
-                bool walled = way != WayToGoal.Whole;
-                Structure blocker = walled ? NearestBlocker(z.Position, BreachReach) : null;
+                Structure blocker = way != WayToGoal.Whole ? BarrierTowards(z, GoalOf(z)) : null;
+                // A window at its elbow comes before a door farther along the wall.
                 if (FindWindow(z, blocker == null ? BreachReach : Vec3.DistanceXZ(blocker.Position, z.Position) - FootprintRadius(blocker))) return WorkAtWindow(z, a, p, dt, now);
-                if (!walled) return false;
-                // Neither a barrier nor a window within reach: there may be a door farther along the wall.
-                blocker = blocker ?? DoorTowards(z, GoalOf(z));
                 if (blocker == null || !JoinBatterers(blocker.Id)) return false;
                 z.BreachTarget = blocker.Id;
                 z.LastKnownTarget = GoalOf(z);
