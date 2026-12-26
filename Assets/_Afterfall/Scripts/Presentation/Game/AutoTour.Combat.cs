@@ -18,7 +18,11 @@ namespace Afterfall.Presentation
     /// </summary>
     public sealed partial class AutoTour
     {
-        partial void RegisterCombatScenes() => _scenes["combat"] = CombatScene;
+        partial void RegisterCombatScenes()
+        {
+            _scenes["combat"] = CombatScene;
+            _scenes["in_hand"] = InHandScene;
+        }
 
         /// <summary>A weapon of each class and the name of its picture.</summary>
         private static readonly string[] FightWeapons = { "", "hunting_knife", "machete", "metal_axe", "lead_pipe", "baseball_bat", "spear_crafted", "sledgehammer" };
