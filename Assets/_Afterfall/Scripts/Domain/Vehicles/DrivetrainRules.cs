@@ -60,8 +60,18 @@ namespace Afterfall.Domain.Vehicles
             return Math.Max(0.05f, (pull - RollingForce(def, RoadSurface.Asphalt)) / (top * top));
         }
 
-        /// <summary>Force that holds back the wheels on the ground (N).</summary>
-        public static float RollingForce(VehicleDefinition def, RoadSurface surface) => def.Mass * Gravity * SurfaceRules.Rolling(surface);
+        /// <summary>Share of the weight that rough ground adds for every metre a second: a low car is beaten to a crawl where big wheels roll on.</summary>
+        private const float Jolts = 0.008f;
+
+        /// <summary>
+        /// Force that holds back the wheels on the ground (N). What loose and rough ground adds to a road's, a vehicle feels as its
+        /// wheels and its clearance let it (<see cref="VehicleDefinition.SoftGround"/>).
+        /// </summary>
+        public static float RollingForce(VehicleDefinition def, RoadSurface surface, float speed = 0f)
+        {
+            float road = SurfaceRules.Rolling(RoadSurface.Asphalt), more = SurfaceRules.Rolling(surface) - road + SurfaceRules.Roughness(surface) * Jolts * Math.Abs(speed);
+            return def.Mass * Gravity * (road + more * def.SoftGround);
+        }
 
         /// <summary>The revs at which an automatic box shifts up and down: early with a light foot, late with a heavy one.</summary>
         public static float ShiftUpAt(VehicleDefinition def, float throttle) => Redline(def) * (0.45f + 0.45f * Math.Max(0f, Math.Min(1f, throttle)));

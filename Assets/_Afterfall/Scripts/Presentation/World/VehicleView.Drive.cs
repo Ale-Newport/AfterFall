@@ -76,7 +76,7 @@ namespace Afterfall.Presentation
             float brake = braking ? brakeTorque * Mathf.Abs(throttle) : driven && Mathf.Abs(throttle) <= 0.05f && Mathf.Abs(fwd) < 0.4f ? brakeTorque * 0.2f : 0f;
             bool hand = !driven || Handbrake, assisted = Def.Category != VehicleCategory.Atv;
 
-            float tyres = Mathf.Lerp(0.6f, 1f, v.Tyres / 100f), under = SurfaceRules.Grip(Surface, Wet) * tyres;
+            float tyres = Mathf.Lerp(0.6f, 1f, v.Tyres / 100f) * Def.TyreGrip, under = SurfaceRules.Grip(Surface, Wet) * tyres;
             _hands = HandlingRules.Steer(_hands, driven ? Steer : 0f, dt);
             WheelAngle = _hands * HandlingRules.SteerLimit(Def.MaxSteerDegrees, fwd, under, Def.WheelFrontZ - Def.WheelRearZ);
 
@@ -93,7 +93,7 @@ namespace Afterfall.Presentation
                 float along = HandlingRules.ForwardGrip * grip * (pulls && motor != 0f ? SurfaceRules.Traction(_under[i], Def.FourWheelDrive) : 1f);
                 float across = HandlingRules.SideGrip * grip * (driven && Handbrake && !front ? HandlingRules.HandbrakeGrip : 1f);
                 SetGrip(w, along, across);
-                if (_touches[i]) drag += DrivetrainRules.RollingForce(Def, _under[i]) * 0.25f;
+                if (_touches[i]) drag += DrivetrainRules.RollingForce(Def, _under[i], speed) * 0.25f;
             }
             LevelAxle(0);
             LevelAxle(2);
@@ -160,7 +160,7 @@ namespace Afterfall.Presentation
         private void LevelAxle(int left)
         {
             int right = left + 1;
-            float force = (_travel[left] - _travel[right]) * Def.Mass * 8f;
+            float force = (_travel[left] - _travel[right]) * Def.Mass * 8f / Def.Lean;
             if (_touches[left]) _rb.AddForceAtPosition(transform.up * -force, _wheels[left].transform.position);
             if (_touches[right]) _rb.AddForceAtPosition(transform.up * force, _wheels[right].transform.position);
         }

@@ -297,7 +297,7 @@ namespace Afterfall.Services
             Afterfall.Domain.Vehicles.VehicleState towed = v.TowedBy.IsValid ? v : _session.Vehicles.TowedBehind(v);
             if (towed != null && !string.IsNullOrEmpty(towed.TowChain))
                 stacks.Add(new ItemStack(towed.TowChain, 1, towed.TowChainDurability));
-            if (stacks.Count > 0) _session.Construction.CreateDrop(stacks, v.Position, "Trunk contents", false);
+            if (stacks.Count > 0) _session.Construction.CreateDrop(stacks, v.Position, "Vehicle contents", false);
             World.RemoveVehicle(id);
             return OpResult.Success("Vehicle removed.");
         }

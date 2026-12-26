@@ -385,7 +385,7 @@ namespace Afterfall.Domain.Items
         /// <summary>The vehicle part slots a part can go in, and what a vehicle may be asked to have for it.</summary>
         public static readonly string[] VehicleSlots = { "tyre", "brakes", "suspension", "muffler", "tank", "trunk", "seat", "door", "lid", "hood", "window",
                                                          "windshield", "glovebox", "lightbar", "ornament" };
-        public static readonly string[] VehicleFits = { "", "doors", "rear_doors", "roof", "hood", "cargo", "lid", "glovebox" };
+        public static readonly string[] VehicleFits = { "", "doors", "rear_doors", "load_doors", "rear_seats", "roof", "hood", "cargo", "lid", "glovebox" };
 
         /// <summary>A vehicle part names a known slot and fit, changes something, and needs only tools some item has.</summary>
         private static void CheckVehicleFit(ContentDatabase db, ItemDefinition i, string who, List<string> errors)

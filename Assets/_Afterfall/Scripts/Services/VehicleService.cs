@@ -83,19 +83,19 @@ namespace Afterfall.Services
 
         public OpResult Hail(StreetTraffic.Car car)
         {
-            if (!_s.Traffic.Active(car)) return OpResult.Fail("missing", "The car has gone.");
-            if (Player.InVehicle || Player.Vitals.IsDead) return OpResult.Fail("busy", "You cannot signal a car now.");
+            if (!_s.Traffic.Active(car)) return OpResult.Fail("missing", "It has gone.");
+            if (Player.InVehicle || Player.Vitals.IsDead) return OpResult.Fail("busy", "You cannot signal a driver now.");
             var d = Player.Position - car.Vehicle.Position;
-            if (d.Magnitude > HailRange) return OpResult.Fail("too_far", "Move closer to the car.");
+            if (d.Magnitude > HailRange) return OpResult.Fail("too_far", "Move closer to it.");
             if (!car.CanPullOver())
-                return OpResult.Fail("crossing", "Wait for the car to clear the crossing.");
+                return OpResult.Fail("crossing", "Wait until it is clear of the crossing.");
             car.HoldForDriver(_s.Now);
-            return OpResult.Success("The driver is stopping. Approach the car and press E to take the wheel.");
+            return OpResult.Success("The driver is stopping. Walk up to it and press E to take the wheel.");
         }
 
         public OpResult TakeWheel(StreetTraffic.Car car)
         {
-            if (!_s.Traffic.Active(car)) return OpResult.Fail("missing", "The car has gone.");
+            if (!_s.Traffic.Active(car)) return OpResult.Fail("missing", "It has gone.");
             if (Player.InVehicle || Player.Vitals.IsDead) return OpResult.Fail("busy", "You cannot drive now.");
             var source = car.Vehicle;
             var def = Def(source);
@@ -349,6 +349,13 @@ namespace Afterfall.Services
             return TowRules.Unhitch(towed, Get(towed.TowedBy), Player.Inventory);
         }
 
+        /// <summary>The most a vehicle does now (km/h): its own top speed, or what the tow behind it leaves of that.</summary>
+        public float TopKmh(VehicleState v)
+        {
+            VehicleDefinition def = Def(v), towed = Def(TowedBehind(v));
+            return def == null ? 0f : towed == null ? def.MaxSpeedKmh : Math.Min(def.MaxSpeedKmh, TowRules.MaxKmh(def, towed));
+        }
+
         /// <summary>The vehicle hitched behind <paramref name="v"/>, or null.</summary>
         public VehicleState TowedBehind(VehicleState v) => v != null && v.Towing.IsValid ? Get(v.Towing) : null;
 
@@ -385,7 +392,7 @@ namespace Afterfall.Services
         {
             OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);
             if (!r.Ok) return r;
-            if (Player.VehicleId == id) return OpResult.Fail("inside", "Get out to reach the trunk.");
+            if (Player.VehicleId == id) return OpResult.Fail("inside", $"Get out to reach the {VehicleWords.Cargo(def)}.");
             return VehicleRules.SetTrunk(v, def, open, Player.Inventory);
         }
 
@@ -447,7 +454,7 @@ namespace Afterfall.Services
             // Towing, the engine works harder for every metre, and the vehicle behind is pulled after it.
             VehicleState towed = TowedBehind(v);
             VehicleDefinition towedDef = Def(towed);
-            VehicleRules.BurnFuel(v, def, metres, throttle, seconds, towed != null ? TowRules.FuelFactor : 1f);
+            VehicleRules.BurnFuel(v, def, metres, throttle, seconds, towedDef != null ? TowRules.FuelFactor(def, towedDef) : 1f);
             if (towedDef != null) TowRules.Follow(towed, towedDef, v, def);
             if (Player.VehicleId == id)
             {
@@ -478,7 +485,7 @@ namespace Afterfall.Services
             VehicleState v = Get(id);
             if (v == null || speed < 4f) return;
             bool running = v.EngineOn;
-            VehicleRules.Crash(v, speed, VehicleFitRules.CrashFactor(v, _s.Content.Items));
+            VehicleRules.Crash(v, speed, VehicleFitRules.CrashFactor(v, _s.Content.Items) * ImpactRules.CrashShare(Def(v)));
             if (at.HasValue) DentRules.Add(v, Def(v), at.Value, speed);
             HearCrash(v, speed);
             if (Player.VehicleId == id && speed > 14f)
@@ -511,7 +518,7 @@ namespace Afterfall.Services
         {
             VehicleState v = Current;
             if (v == null || v.Body <= 0f) return false;
-            v.Body = Math.Max(0f, v.Body - damage * 0.6f);
+            v.Body = Math.Max(0f, v.Body - damage * ImpactRules.InfectedShare(Def(v)));
             if (_s.Now - _lastHitWarning > 8.0)
             {
                 _lastHitWarning = _s.Now;
@@ -528,11 +535,12 @@ namespace Afterfall.Services
             var v = new VehicleState { Id = world.Ids.Allocate(), DefId = def.Id, Position = position, Yaw = yaw, Fuel = def.FuelCapacity * 0.5f };
             v.Storage = new Inventory(world.Ids.Allocate(), content.Items, def.StorageSlots, def.StorageMaxWeight, null, CargoLabel(def));
             v.Glovebox = NewGlovebox(world, content, def);
+            foreach (KeyValuePair<string, string> part in def.Factory) v.Fitted[part.Key] = part.Value;
             return v;
         }
 
         public static string CargoLabel(VehicleDefinition def) =>
-            def.Name + (def.Cargo == VehicleCargo.Rack ? " rack" : def.Cargo == VehicleCargo.Bed ? " bed" : " trunk");
+            def.Name + " " + VehicleWords.Cargo(def);
 
         /// <summary>A vehicle's glovebox (null if it has none): small things only.</summary>
         public static Inventory NewGlovebox(WorldState world, Afterfall.Domain.Content.ContentDatabase content, VehicleDefinition def) =>

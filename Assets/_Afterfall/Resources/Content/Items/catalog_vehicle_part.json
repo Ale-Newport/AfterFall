@@ -826,7 +826,7 @@
    "tools": [
     "wrench"
    ],
-   "fits": "doors"
+   "fits": "rear_seats"
   },
   "salvage": [
    "cloth:2",
@@ -1192,7 +1192,7 @@
  {
   "id": "rear_car_door_double",
   "name": "Rear Van Doors",
-  "description": "Rear Van Doors. A pair of rear doors on one frame: on a four-door, bolted on in place of battered ones, the body +20.",
+  "description": "Rear Van Doors. A pair of rear doors on one frame: on a van or an ambulance, bolted on in place of battered ones, the body +20.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "door",
@@ -1228,7 +1228,7 @@
    "tools": [
     "wrench"
    ],
-   "fits": "rear_doors"
+   "fits": "load_doors"
   },
   "salvage": [
    "scrap_metal:4"
@@ -1558,7 +1558,7 @@
  {
   "id": "van_seats_trunk",
   "name": "Fold-Flat Rear Seats",
-  "description": "Fold-Flat Rear Seats. Seats that fold into a load floor: bolted into a four-door, it carries a quarter more.",
+  "description": "Fold-Flat Rear Seats. Seats that fold into a load floor: bolted into a car with a rear bench, it carries a quarter more.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "seat",
@@ -1592,7 +1592,7 @@
    "tools": [
     "wrench"
    ],
-   "fits": "rear_doors"
+   "fits": "rear_seats"
   },
   "salvage": [
    "cloth:2",

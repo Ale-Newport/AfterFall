@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Afterfall.Core;
 using Afterfall.Domain.Items;
 
@@ -28,7 +29,7 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>Tool requirements, every one needed (each may name alternatives, "screw|pry").</summary>
         public string[] Tools { get; set; } = Array.Empty<string>();
 
-        /// <summary>What the vehicle must have: "doors", "rear_doors", "roof", "hood", "cargo", "lid", "glovebox", or "" for any.</summary>
+        /// <summary>What the vehicle must have: "doors", "rear_doors", "load_doors", "rear_seats", "roof", "hood", "cargo", "lid", "glovebox", or "" for any.</summary>
         public string Fits { get; set; } = "";
 
         /// <summary>Glass for a door: fitting it replaces a smashed side window.</summary>
@@ -99,16 +100,20 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>Why the part cannot go on this kind of vehicle at all ("" if it can).</summary>
         public static string Suits(VehicleDefinition def, VehicleFitStats f)
         {
-            string kind = def.Name.ToLowerInvariant();
+            string kind = VehicleWords.A(def);
             switch (f.Fits ?? "")
             {
-                case "doors": return def.Doors > 0 ? "" : $"A {kind} has no doors or glass for that.";
-                case "rear_doors": return def.Doors >= 4 ? "" : $"That is for a four-door; a {kind} has {def.Doors}.";
-                case "roof": return def.Doors > 0 ? "" : $"A {kind} has no roof for that.";
-                case "hood": return def.HasHood ? "" : $"A {kind} has no hood.";
-                case "cargo":
-                case "lid": return def.Cargo != VehicleCargo.Rack ? "" : $"A {kind}'s rack has no floor or lid for that.";
-                case "glovebox": return def.HasGlovebox ? "" : $"A {kind} has no glovebox.";
+                case "doors": return def.Doors > 0 ? "" : $"{kind} has no doors or glass for that.";
+                case "rear_doors": return def.Doors >= 4 ? "" : $"That is for a four-door; {VehicleWords.A(def, false)} has {(def.Doors == 0 ? "none" : def.Doors.ToString(CultureInfo.InvariantCulture))}.";
+                case "load_doors": return def.Cargo == VehicleCargo.Trunk && def.TrunkDoor == TrunkDoor.Doors ? "" : $"That is for a van; {VehicleWords.A(def, false)} has no pair of doors at the back.";
+                case "rear_seats": return def.Seats >= 4 ? "" : $"{kind} has no rear seats.";
+                case "roof": return def.Doors > 0 ? "" : $"{kind} has no roof for that.";
+                case "hood": return def.HasHood ? "" : $"{kind} has no hood.";
+                case "lid":
+                    if (def.Cargo == VehicleCargo.Trunk && def.TrunkDoor == TrunkDoor.Doors) return $"{kind} has a pair of doors at the back, not a lid.";
+                    goto case "cargo";
+                case "cargo": return def.Cargo != VehicleCargo.Rack ? "" : $"{kind}'s rack has no floor or lid for that.";
+                case "glovebox": return def.HasGlovebox ? "" : $"{kind} has no glovebox.";
                 default: return "";
             }
         }
@@ -308,15 +313,14 @@ namespace Afterfall.Domain.Vehicles
             return string.Join(", ", names);
         }
 
-        public static string CargoWord(VehicleDefinition def) => def.Cargo == VehicleCargo.Rack ? "rack" : def.Cargo == VehicleCargo.Bed ? "bed" : "trunk";
+        public static string CargoWord(VehicleDefinition def) => VehicleWords.Cargo(def);
 
         private static float Nz(float f) => f > 0f ? f : 1f;
 
         private static string Article(string name)
         {
             string n = (name ?? "part").ToLowerInvariant();
-            if (n.EndsWith("s")) return n; // brakes, shock absorbers, door glass
-            return ("aeiou".IndexOf(n[0]) >= 0 ? "an " : "a ") + n;
+            return n.EndsWith("s") ? n : VehicleWords.WithArticle(n); // brakes, shock absorbers, door glass
         }
     }
 }

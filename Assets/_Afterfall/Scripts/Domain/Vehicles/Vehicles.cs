@@ -20,6 +20,14 @@ namespace Afterfall.Domain.Vehicles
         Rack
     }
 
+    /// <summary>What closes a trunk: a lid, a tailgate hinged at the roof, or a pair of doors at the back.</summary>
+    public enum TrunkDoor
+    {
+        Lid,
+        Hatch,
+        Doors
+    }
+
     /// <summary>The parts of a vehicle someone outside it can use (each has its own place on the body).</summary>
     public enum VehiclePart
     {
@@ -63,6 +71,10 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>How the cargo space is reached (a lidded trunk must be opened; a bed or rack is open).</summary>
         public VehicleCargo Cargo { get; set; } = VehicleCargo.Trunk;
 
+        /// <summary>What closes the trunk, and what the space is called where "trunk" is not the word for it ("load bay").</summary>
+        public TrunkDoor TrunkDoor { get; set; }
+        public string CargoName { get; set; } = "";
+
         /// <summary>The glovebox: a few small things (0 slots: none, as on a quad bike).</summary>
         public int GloveboxSlots { get; set; } = 4;
         public float GloveboxMaxWeight { get; set; } = 3f;
@@ -93,6 +105,26 @@ namespace Afterfall.Domain.Vehicles
 
         /// <summary>How far the running engine can be heard by the infected (m).</summary>
         public float EngineNoise { get; set; } = 26f;
+
+        /// <summary>The engine one hears: "four" cylinders, "six" or a "single" (<see cref="Audio.EngineSoundRules.KindOf"/>).</summary>
+        public string EngineSound { get; set; } = "four";
+
+        /// <summary>
+        /// How it holds the road: its tyres' share of a car tyre's grip, metres of its centre of mass above the ground, and how far
+        /// it leans in a bend (1: a car).
+        /// </summary>
+        public float TyreGrip { get; set; } = 1f;
+        public float MassHeight { get; set; } = 0.45f;
+        public float Lean { get; set; } = 1f;
+
+        /// <summary>How much of what loose ground holds a car back with it feels (1: all of it; less with big wheels and clearance).</summary>
+        public float SoftGround { get; set; } = 1f;
+
+        /// <summary>Kilograms of the heaviest vehicle it pulls on a tow chain (<see cref="TowRules"/>).</summary>
+        public float TowMass { get; set; } = 1500f;
+
+        /// <summary>Parts it leaves the factory with that are not on every vehicle (slot → item id): the light bar of a police cruiser.</summary>
+        public Dictionary<string, string> Factory { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
         /// <summary>Presentation key that selects the procedural model.</summary>
         public string Visual { get; set; } = "sedan";
@@ -252,7 +284,7 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>Locks or unlocks the doors with the key (from inside or out).</summary>
         public static OpResult SetLocked(VehicleState v, VehicleDefinition def, Inventory keys, bool locked)
         {
-            if (def.Doors == 0) return OpResult.Fail("no_doors", $"A {def.Name.ToLowerInvariant()} has no doors to lock.");
+            if (def.Doors == 0) return OpResult.Fail("no_doors", $"{VehicleWords.A(def)} has no doors to lock.");
             if (v.Locked == locked) return OpResult.Success(locked ? "Already locked." : "Already unlocked.");
             if (locked && v.WindowBroken) return OpResult.Fail("window", "With a smashed window, locking it is pointless.");
             if (!HasKey(keys, v)) return OpResult.Fail("no_key", $"You need the key to {Name(v, def)}.");
@@ -289,7 +321,7 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>Opens or closes one door; opening a locked door uses its key (and unlocks it).</summary>
         public static OpResult SetDoor(VehicleState v, VehicleDefinition def, int door, bool open, Inventory keys)
         {
-            if (def.Doors == 0) return OpResult.Fail("no_doors", $"A {def.Name.ToLowerInvariant()} has no doors.");
+            if (def.Doors == 0) return OpResult.Fail("no_doors", $"{VehicleWords.A(def)} has no doors.");
             if (door < 0 || door >= def.Doors) return OpResult.Fail("no_door", "There is no such door.");
             if (v.DoorOpen(door) == open) return OpResult.Success(open ? "It is already open." : "It is already shut.");
             if (open)
@@ -304,29 +336,28 @@ namespace Afterfall.Domain.Vehicles
             return OpResult.Success($"You shut the {DoorName(def, door)}.");
         }
 
-        /// <summary>Opens or closes the trunk lid (or drops and raises a pickup's tailgate). A quad bike's rack has nothing to open.</summary>
+        /// <summary>Opens or closes what shuts the trunk (or drops and raises a pickup's tailgate). A quad bike's rack has nothing to open.</summary>
         public static OpResult SetTrunk(VehicleState v, VehicleDefinition def, bool open, Inventory keys)
         {
             if (def.Cargo == VehicleCargo.Rack) return OpResult.Fail("rack", "A quad bike's rack is open: just reach in.");
             if (v.TrunkOpen == open) return OpResult.Success(open ? "It is already open." : "It is already shut.");
-            string what = def.Cargo == VehicleCargo.Bed ? "tailgate" : "trunk";
             if (open && def.Cargo == VehicleCargo.Trunk)
             {
                 OpResult r = UnlockForUse(v, def, keys, out bool unlocked);
                 if (!r.Ok) return r;
                 v.TrunkOpen = true;
                 v.Known = true;
-                return OpResult.Success(unlocked ? "You unlock it with its key and lift the trunk lid." : "You lift the trunk lid.");
+                return OpResult.Success(unlocked ? $"You unlock it with its key and {VehicleWords.OpenTrunk(def)}." : $"You {VehicleWords.OpenTrunk(def)}.");
             }
             v.TrunkOpen = open;
             v.Known = true;
-            return OpResult.Success(open ? $"You drop the {what}." : def.Cargo == VehicleCargo.Bed ? "You raise the tailgate." : "You shut the trunk.");
+            return OpResult.Success($"You {(open ? VehicleWords.OpenTrunk(def) : VehicleWords.ShutTrunk(def))}.");
         }
 
         /// <summary>Opens or closes the hood (its release is inside: a locked vehicle needs its key).</summary>
         public static OpResult SetHood(VehicleState v, VehicleDefinition def, bool open, Inventory keys)
         {
-            if (!def.HasHood) return OpResult.Fail("no_hood", $"A {def.Name.ToLowerInvariant()} has no hood: the engine is in plain sight.");
+            if (!def.HasHood) return OpResult.Fail("no_hood", $"{VehicleWords.A(def)} has no hood: the engine is in plain sight.");
             if (v.HoodOpen == open) return OpResult.Success(open ? "It is already open." : "It is already shut.");
             if (open)
             {
@@ -343,7 +374,7 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>Opens or closes the glovebox: from the seat, or through an open front door.</summary>
         public static OpResult SetGlovebox(VehicleState v, VehicleDefinition def, bool open, bool inside)
         {
-            if (!def.HasGlovebox) return OpResult.Fail("no_glovebox", $"A {def.Name.ToLowerInvariant()} has no glovebox.");
+            if (!def.HasGlovebox) return OpResult.Fail("no_glovebox", $"{VehicleWords.A(def)} has no glovebox.");
             if (v.GloveboxOpen == open) return OpResult.Success(open ? "It is already open." : "It is already shut.");
             if (!inside && !v.FrontDoorOpen) return OpResult.Fail("reach", "Open a front door to reach the glovebox.");
             v.GloveboxOpen = open;
@@ -354,8 +385,8 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>Why the cargo space cannot be reached now ("" if it can).</summary>
         public static string CargoProblem(VehicleState v, VehicleDefinition def, bool inside)
         {
-            if (inside && def.Cargo != VehicleCargo.Rack) return def.Cargo == VehicleCargo.Bed ? "Get out to reach the bed." : "You cannot reach the trunk from the seat.";
-            if (def.Cargo == VehicleCargo.Trunk && !v.TrunkOpen) return v.Locked ? "The trunk is locked." : "The trunk is shut.";
+            if (inside && def.Cargo != VehicleCargo.Rack) return def.Cargo == VehicleCargo.Bed ? "Get out to reach the bed." : $"You cannot reach the {VehicleWords.Cargo(def)} from the seat.";
+            if (def.Cargo == VehicleCargo.Trunk && !v.TrunkOpen) return $"The {VehicleWords.Cargo(def)} is {(v.Locked ? "locked" : "shut")}.";
             return "";
         }
 
@@ -548,7 +579,7 @@ namespace Afterfall.Domain.Vehicles
             ItemState was = (fresh.State ?? ItemState.Default).WithSpent(Math.Min(1f, Math.Max(0f, 1f - old / 100f)));
             bag.SetSlotRaw(slot, fresh.WithState(was));
             v.Battery = charge;
-            return OpResult.Success($"You swap the battery: the car takes one at {charge:0} %, and its old one ({old:0} %) is in your backpack.");
+            return OpResult.Success($"You swap the battery: it takes one at {charge:0} %, and its old one ({old:0} %) is in your backpack.");
         }
 
         /// <summary>

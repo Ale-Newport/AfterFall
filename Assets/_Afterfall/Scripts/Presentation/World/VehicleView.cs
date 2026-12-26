@@ -174,7 +174,7 @@ namespace Afterfall.Presentation
             _rb.linearDamping = 0.05f;
             _rb.angularDamping = 0.6f;
             _rb.interpolation = RigidbodyInterpolation.Interpolate;
-            _rb.centerOfMass = new Vector3(0f, Def.Category == VehicleCategory.Atv ? 0.35f : 0.45f, 0.05f);
+            _rb.centerOfMass = new Vector3(0f, Def.MassHeight, 0.05f);
 
             _obstacle = gameObject.AddComponent<NavMeshObstacle>();
             _obstacle.shape = NavMeshObstacleShape.Box;

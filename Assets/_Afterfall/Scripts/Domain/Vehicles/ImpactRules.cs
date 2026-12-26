@@ -54,6 +54,15 @@ namespace Afterfall.Domain.Vehicles
         public static float BodyWear(float speed, float vehicleMass) =>
             speed * 0.25f * Math.Max(0.7f, Math.Min(2f, (float)Math.Sqrt(PlainMass / Math.Max(1f, vehicleMass))));
 
+        /// <summary>The share of a crash's damage a vehicle takes: a heavy one has more metal to bend and is stopped less hard.</summary>
+        public static float CrashShare(VehicleDefinition def) => def == null ? 1f : Math.Max(0.75f, Math.Min(1.25f, (float)Math.Sqrt(PlainMass / Math.Max(1f, def.Mass))));
+
+        /// <summary>
+        /// The share of the infected's blows that does harm to a vehicle with somebody in it: the glass of a car is in front of
+        /// their hands, that of a van's cab above them, and they beat on its doors.
+        /// </summary>
+        public static float InfectedShare(VehicleDefinition def) => 0.6f * (def == null ? 1f : Math.Max(0.55f, Math.Min(1f, 1f - (def.SizeY - 1.55f) * 0.45f)));
+
         /// <summary>The speed left after a body has been brought up to it: the heavier the vehicle, the less it notices.</summary>
         public static float SpeedAfter(float speed, float vehicleMass, bool lying) =>
             speed * vehicleMass / (vehicleMass + BodyMass * (lying ? LyingShare : 1f));

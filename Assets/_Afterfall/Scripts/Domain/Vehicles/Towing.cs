@@ -8,8 +8,8 @@ namespace Afterfall.Domain.Vehicles
     /// Towing a vehicle that will not drive. A tow chain (an item with the <see cref="Action"/> tool action: a heavy chain, a
     /// chain with a hook, a large hook) hitches a vehicle's front to the back of another parked within
     /// <see cref="HitchReach"/>. As the tower drives, the towed vehicle is pulled after it at the chain's length and turns
-    /// after it like a trailer (<see cref="Follow"/>). Towing burns the tower's fuel faster and caps its speed; the towed
-    /// vehicle cannot be got into until it is unhitched, and the chain then comes back with its wear.
+    /// after it like a trailer (<see cref="Follow"/>). Each vehicle has a weight it can pull; towing burns its fuel faster and
+    /// caps its speed, the more the nearer it is to that. The towed vehicle cannot be got into until it is unhitched, and the chain then comes back with its wear.
     /// </summary>
     public static class TowRules
     {
@@ -22,11 +22,14 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>How close the tower's back must be to the towed vehicle's front to hitch them (m).</summary>
         public const float HitchReach = 4.5f;
 
-        /// <summary>The tower burns this many times its fuel while it tows.</summary>
-        public const float FuelFactor = 1.6f;
+        /// <summary>What it tows as a share of the most it can (<see cref="VehicleDefinition.TowMass"/>).</summary>
+        public static float Load(VehicleDefinition tower, VehicleDefinition towed) => Math.Max(0f, Math.Min(1f, towed.Mass / Math.Max(1f, tower.TowMass)));
 
-        /// <summary>The tower's top speed while it tows (km/h): above it the engine gives no more.</summary>
-        public const float MaxKmh = 50f;
+        /// <summary>The tower burns this many times its fuel while it tows: 1.6 for a pickup with a sedan behind it.</summary>
+        public static float FuelFactor(VehicleDefinition tower, VehicleDefinition towed) => 1f + 1.33f * Load(tower, towed);
+
+        /// <summary>The tower's top speed while it tows (km/h, in fives): above it the engine gives no more. A pickup with a sedan does 50.</summary>
+        public static float MaxKmh(VehicleDefinition tower, VehicleDefinition towed) => 5f * (float)Math.Round((60f - 22f * Load(tower, towed)) / 5f);
 
         /// <summary>The middle of the vehicle's front, on its centre's height.</summary>
         public static Vec3 Front(VehicleState v, VehicleDefinition def) => VehicleRules.Local(v, 0f, 0f, def.SizeZ * 0.5f);
@@ -60,6 +63,8 @@ namespace Afterfall.Domain.Vehicles
             if (Busy(tower).Length > 0) return OpResult.Fail("busy", $"The {towerDef.Name} is already in a tow.");
             float gap = Gap(towed, towedDef, tower, towerDef);
             if (gap > HitchReach) return OpResult.Fail("too_far", $"The {towerDef.Name}'s back is {gap:0.#} m from this one's front: a chain reaches {HitchReach:0.#} m.");
+            if (towedDef.Mass > towerDef.TowMass)
+                return OpResult.Fail("too_heavy", $"The {towerDef.Name.ToLowerInvariant()} pulls {towerDef.TowMass:0} kg at most, and this weighs {towedDef.Mass:0} kg.");
             ToolRef chain = ToolActions.Find(Action, new[] { inv });
             if (!chain.Found) return OpResult.Fail("no_chain", "You need a tow chain: a heavy chain, a chain with a hook or a large hook.");
             ItemDefinition def = inv.Catalog.Get(chain.ItemId);

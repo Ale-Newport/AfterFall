@@ -365,7 +365,7 @@ namespace Afterfall.Presentation.UI
                 var row = _vehicleList.Put(UiKit.Div("list-item"));
                 var col = row.Put(UiKit.Div("col", "grow"));
                 col.Add(UiKit.Text($"{d.Name} · {d.Category}", "subtitle"));
-                col.Add(UiKit.Text($"{d.Description} {d.Seats} seats, {d.Doors} doors, {d.FuelCapacity:0} L tank, {d.MaxSpeedKmh:0} km/h, {(d.FourWheelDrive ? "4x4" : "2WD")}, trunk {d.StorageSlots} slots.", "muted"));
+                col.Add(UiKit.Text($"{d.Description} {d.Seats} seats, {d.Doors} doors, {d.FuelCapacity:0} L tank, {d.MaxSpeedKmh:0} km/h, {(d.FourWheelDrive ? "4x4" : "2WD")}, {Afterfall.Domain.Vehicles.VehicleWords.Cargo(d)} {d.StorageSlots} slots up to {d.StorageMaxWeight:0} kg, tows {d.TowMass:0} kg.", "muted"));
                 row.Add(UiKit.Btn("Spawn in front of me", () => SpawnVehicle(def.Id), "btn--small", "btn--primary"));
             }
         }

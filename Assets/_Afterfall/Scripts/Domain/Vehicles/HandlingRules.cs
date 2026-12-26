@@ -44,6 +44,12 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>Share of the drive a wheel gets that spins.</summary>
         public static float Drive(bool control, float slip) => control && Math.Abs(slip) > SpinSlip ? SpinShare : 1f;
 
+        /// <summary>
+        /// Sideways pull (in g) at which a vehicle would go over: half its track over the height of its weight. More than its tyres
+        /// hold, so that it slides before it falls.
+        /// </summary>
+        public static float TipsAt(VehicleDefinition def) => def.WheelHalfTrack / Math.Max(0.1f, def.MassHeight);
+
         /// <summary>Metres to stand from a speed (m/s) with a grip (1: dry asphalt): the rule of thumb behind what the wheels do.</summary>
         public static float StoppingMetres(float speed, float grip) => speed * speed / (2f * ForwardGrip * grip * 9.81f);
     }

@@ -20,8 +20,8 @@ namespace Afterfall.Domain.Audio
     {
         public const float IdleRpm = 850f, RedlineRpm = 5600f;
 
-        /// <summary>The kind of engine a class of vehicle has.</summary>
-        public static string KindOf(VehicleCategory category) => category == VehicleCategory.Atv ? "single" : category == VehicleCategory.Pickup ? "six" : "four";
+        /// <summary>The recorded engine a vehicle sounds like (<see cref="SoundCatalogue.EngineKinds"/>): its definition names it.</summary>
+        public static string KindOf(VehicleDefinition def) => Array.IndexOf(SoundCatalogue.EngineKinds, def.EngineSound) >= 0 ? def.EngineSound : SoundCatalogue.EngineKinds[0];
 
         public static EngineMix Mix(float rpm, float load)
         {

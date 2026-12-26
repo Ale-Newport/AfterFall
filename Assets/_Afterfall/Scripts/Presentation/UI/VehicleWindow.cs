@@ -135,8 +135,7 @@ namespace Afterfall.Presentation.UI
             }, "btn--small", "btn--list"));
         }
 
-        private static string CargoWord(VehicleDefinition def) =>
-            def.Cargo == VehicleCargo.Rack ? "rack" : def.Cargo == VehicleCargo.Bed ? "bed" : "trunk";
+        private static string CargoWord(VehicleDefinition def) => VehicleWords.Cargo(def);
 
         private static string Title(GameController gc, EntityId id, Mode mode)
         {
@@ -241,7 +240,7 @@ namespace Afterfall.Presentation.UI
                     _doors.text = def.Doors == 0 ? "No doors" : v.DoorsOpen != 0 ? "Close the doors" : "Open the doors";
                     _doors.SetEnabled(def.Doors > 0 && !inside);
                     if (_glove != null) _glove.text = v.GloveboxOpen ? "Look in the glovebox" : "Open the glovebox";
-                    problem = inside ? Gc.Input.Hint("Inside: the glovebox is within reach; get out [E] for the trunk and the hood.") : "";
+                    problem = inside ? Gc.Input.Hint("Inside: the glovebox is within reach; get out [E] for the " + CargoWord(def) + (def.HasHood ? " and the hood." : ".")) : "";
                     break;
                 }
                 case Mode.Parts:
@@ -349,7 +348,8 @@ namespace Afterfall.Presentation.UI
             VehicleState other = Gc.Session.Vehicles.Get(v.TowedBy.IsValid ? v.TowedBy : v.Towing);
             string name = other != null ? (Gc.Session.Vehicles.Def(other)?.Name ?? "vehicle").ToLowerInvariant() : "";
             if (v.TowedBy.IsValid) return $" On a tow chain behind the {name}.";
-            return v.Towing.IsValid ? $" Towing the {name} (top speed {TowRules.MaxKmh:0} km/h, fuel ×{TowRules.FuelFactor:0.0})." : "";
+            VehicleDefinition def = Gc.Session.Vehicles.Def(v), behind = Gc.Session.Vehicles.Def(other);
+            return behind != null ? $" Towing the {name} (top speed {Gc.Session.Vehicles.TopKmh(v):0} km/h, fuel ×{TowRules.FuelFactor(def, behind):0.0})." : $" It tows up to {def?.TowMass:0} kg.";
         }
 
         private void ToggleCharger()
