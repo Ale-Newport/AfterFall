@@ -172,6 +172,7 @@ namespace Afterfall.Presentation.UI
         private void Cards(VisualElement page, (int Value, string Name, string Text, string Numbers)[] cards, Func<int> chosen, Action<int> choose)
         {
             var row = page.Put(UiKit.Div("cards"));
+            UiKit.SetClass(row, "cards--four", cards.Length == 4);
             var buttons = new List<(int Value, Button Card)>();
             void Mark()
             {

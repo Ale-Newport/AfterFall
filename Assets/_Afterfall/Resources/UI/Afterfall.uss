@@ -667,6 +667,9 @@
 .cards { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
 .card { flex-grow: 1; flex-shrink: 1; flex-basis: 260px; min-width: 240px; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 6px 10px; white-space: normal; -unity-text-align: upper-left; }
 .newgame-column > .card { flex-grow: 0; flex-basis: auto; margin-left: 0; }
+/* Four in a row, or two by two: never three and one. */
+.cards--four > .card { flex-basis: 45%; }
+.roomy .cards--four > .card { flex-basis: 23%; }
 .card-title { flex-grow: 1; font-size: 17px; -unity-font-style: bold; color: rgb(238, 226, 190); -unity-text-align: middle-left; }
 .card-right { font-size: 16px; -unity-font-style: bold; color: rgb(238, 205, 120); }
 .card-text { font-size: 14px; white-space: normal; -unity-text-align: upper-left; }
