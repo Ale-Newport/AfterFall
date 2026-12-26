@@ -22,7 +22,7 @@ internal static class CarPreview
         int level = words.Contains("l1") ? 1 : words.Contains("l2") ? 2 : 0;
         string[] visuals = CarForge.Visuals.Where(v => words.Length == 0 || words.Contains(v)).ToArray();
         if (visuals.Length == 0) visuals = CarForge.Visuals.ToArray();
-        string[] views = Views.Keys.Concat(new[] { "wheel", "door", "seat", "open", "lamp", "back", "pillar", "hood", "post" }).Where(words.Contains).ToArray();
+        string[] views = Views.Keys.Concat(new[] { "wheel", "door", "seat", "open", "lamp", "back", "pillar", "hood", "post", "mirror" }).Where(words.Contains).ToArray();
         if (views.Length == 0) views = new[] { "front", "side", "rear", "wheel", "door" };
         if (words.Contains("wrecks")) return Wrecks(dir, level, views, words);
         foreach (string visual in visuals)
@@ -88,6 +88,10 @@ internal static class CarPreview
                     case "pillar":
                         at = new Vector3(-0.75f, high.Y * 0.63f, -1.45f);
                         eye = at + new Vector3(-0.9f, 0.55f, -0.75f);
+                        break;
+                    case "mirror":
+                        at = f.Eye + new Vector3(-0.62f, -0.12f, 0.6f);
+                        eye = at + new Vector3(-0.35f, 0.2f, -0.9f);
                         break;
                     case "post":
                         eye = f.Eye;

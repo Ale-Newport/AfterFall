@@ -54,7 +54,7 @@ namespace Afterfall.Presentation.Art
             Coat shell = p.MirrorCoat ?? CarPlans.Black;
             var at = V(x - w * 0.5f - 0.025f, p.MirrorY, p.MirrorZ);
             door.Mesh.Add(Cushion(V(w * 1.12f, 0.115f), V(w * 0.86f, 0.08f), 0.1f, 0.022f, 0.004f, 5, 2).Moved(Set(at - V(0f, 0f, 0.045f), 90f, 6f)).Dress(shell));
-            door.Mesh.Add(Box(V(0f, 0f, 0f), V(w * 0.98f, 0.095f, 0.004f), 0.001f, Set(at - V(0f, 0f, 0.0475f), 0f, 6f)).Dress(new Coat(CarStuff.Mirror, 0.7f, 0.72f, 0.75f)));
+            door.Mesh.Add(Plate(Pane(-w * 0.46f, -0.045f, w * 0.46f, 0.045f, 0.02f, Near ? 4 : 1), 0.004f).Moved(Set(at - V(0f, 0f, 0.0475f), 0f, 6f)).Dress(new Coat(CarStuff.Mirror, 0.7f, 0.72f, 0.75f)));
             door.Mesh.Add(Taper(V(x - 0.02f, p.MirrorY - 0.085f, p.MirrorZ + 0.015f), V(0.085f, 0.09f), V(0.04f, 0.05f), 0.06f, 0.012f, V(-0.02f, 0f, 0f)).Dress(CarPlans.Black));
         }
 
