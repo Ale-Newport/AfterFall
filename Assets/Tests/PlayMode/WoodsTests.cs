@@ -100,23 +100,77 @@ namespace Afterfall.Tests.PlayMode
         {
             foreach (CropKind kind in (CropKind[])System.Enum.GetValues(typeof(CropKind)))
                 foreach (var (width, depth) in new[] { (2.1f, 1.2f), (1.9f, 1.1f), (1.4f, 0.65f), (0.5f, 0.5f) })
-                {
-                    string what = $"{kind} on {width} x {depth}";
-                    TreeModel ripe = TreeForge.Grow(kind, width, depth), low = TreeForge.Grow(kind, width, depth, 1.6f);
-                    Whole(ripe.Crown, what);
-                    Assert.Less(ripe.Crown.Triangles.Count / 3, 6000, what);
-                    Assert.AreEqual(ripe.Height / 1.6f, low.Height, 1e-3f, what + ", squashed for the view that stretches it");
-                    float left = 0f, right = 0f;
-                    for (int i = 0; i < ripe.Crown.Points.Count; i++)
+                    for (int stage = 0; stage < TreeForge.CropStages; stage++)
                     {
-                        Assert.That(ripe.Crown.Points[i].Y, Is.GreaterThan(-0.12f), what);
-                        Assert.That(Mathf.Abs(ripe.Crown.Points[i].X) - width * 0.5f, Is.LessThan(0.55f), what);
-                        Assert.That(Mathf.Abs(ripe.Crown.Points[i].Z) - depth * 0.5f, Is.LessThan(0.6f), what);
-                        left = Mathf.Min(left, ripe.Crown.Points[i].X);
-                        right = Mathf.Max(right, ripe.Crown.Points[i].X);
+                        string what = $"{kind}, {(CropStage)stage}, on {width} x {depth}";
+                        TreeModel plot = TreeForge.Grow(kind, width, depth, (CropStage)stage), far = TreeForge.Grow(kind, width, depth, (CropStage)stage, 1);
+                        Whole(plot.Crown, what);
+                        Whole(far.Crown, what + ", from afar");
+                        // Drawn within thirty metres only; from farther off a plot costs a third of it at most.
+                        Assert.Less(plot.Crown.Triangles.Count / 3, 11000, what);
+                        Assert.Less(far.Crown.Triangles.Count / 3, 3500, what);
+                        Assert.LessOrEqual(far.Crown.Triangles.Count, plot.Crown.Triangles.Count, what);
+                        Assert.AreEqual(plot.Height, far.Height, plot.Height * 0.35f + 0.03f, what + ": as tall from afar");
+                        float left = 0f, right = 0f;
+                        for (int i = 0; i < plot.Crown.Points.Count; i++)
+                        {
+                            Assert.That(plot.Crown.Points[i].Y, Is.GreaterThan(-0.16f), what);
+                            Assert.That(Mathf.Abs(plot.Crown.Points[i].X) - width * 0.5f, Is.LessThan(0.62f), what);
+                            Assert.That(Mathf.Abs(plot.Crown.Points[i].Z) - depth * 0.5f, Is.LessThan(0.62f), what);
+                            left = Mathf.Min(left, plot.Crown.Points[i].X);
+                            right = Mathf.Max(right, plot.Crown.Points[i].X);
+                        }
+                        Assert.Greater(right - left, width * 0.2f, what);
                     }
-                    Assert.Greater(right - left, width * 0.3f, what);
-                }
+        }
+
+        [Test]
+        public void OnlyWhatCanBeHarvestedLooksRipe()
+        {
+            // Orange, golden, red: more red than green, and bright.
+            float Warm(CropKind kind, CropStage stage)
+            {
+                TreeModel t = TreeForge.Grow(kind, 2.1f, 1.2f, stage);
+                return t.Crown.Colours.Count(c => c.X > c.Y * 1.25f && c.X > 0.3f) / (float)t.Crown.Colours.Count;
+            }
+            foreach (CropKind kind in new[] { CropKind.Grain, CropKind.Vine, CropKind.Flower })
+            {
+                Assert.AreEqual(0f, Warm(kind, CropStage.Sprout), $"{kind}, just up");
+                Assert.AreEqual(0f, Warm(kind, CropStage.Young), $"{kind}, half grown");
+                Assert.AreEqual(0f, Warm(kind, CropStage.Green), $"{kind}, full grown and green");
+                Assert.Greater(Warm(kind, CropStage.Ripe), 0.05f, $"{kind}, ripe");
+            }
+            Assert.AreEqual(CropStage.Ripe, CropPlants.StageOf(1f));
+            Assert.AreNotEqual(CropStage.Ripe, CropPlants.StageOf(0.999f), "it cannot be harvested yet");
+            float tall = 0f;
+            for (int stage = 0; stage < TreeForge.CropStages - 1; stage++)
+            {
+                float now = TreeForge.Grow(CropKind.Tall, 2.1f, 1.2f, (CropStage)stage).Height;
+                Assert.GreaterOrEqual(now, tall);
+                tall = now;
+            }
+        }
+
+        [Test]
+        public void ACropStaysWhatWasSownWhenNobodySaysItsForm()
+        {
+            // The hours of sleep are drawn without asking what a seed grows into.
+            var plot = new GameObject("Plot");
+            StructureVisuals.Build(plot.transform, new BuildingDefinition { Id = "field_in_a_test", Visual = "field", SizeX = 2.2f, SizeY = 0.15f, SizeZ = 1.3f }, null, false);
+            CropPlants plants = plot.GetComponentsInChildren<CropPlants>(true).Single();
+            Assert.IsNull(plants.Stage, "nothing grows on a plot that was not sown");
+            plants.Show(true, "grain", 0.6f);
+            string grain = plants.GetComponentsInChildren<MeshFilter>()[0].sharedMesh.name;
+            plants.Show(true, null, 1f);
+            string later = plants.GetComponentsInChildren<MeshFilter>()[0].sharedMesh.name;
+            CropStage? ripe = plants.Stage;
+            plants.Show(false, null, 0f);
+            CropStage? none = plants.Stage;
+            Object.DestroyImmediate(plot);
+            StringAssert.Contains("Grain", grain);
+            StringAssert.Contains("Grain", later);
+            Assert.AreEqual(CropStage.Ripe, ripe);
+            Assert.IsNull(none);
         }
 
         [Test]
@@ -132,7 +186,7 @@ namespace Afterfall.Tests.PlayMode
             view.RefreshVisualState(new Structure { DefId = def.Id, State = StructureState.Complete, Crop = new CropState { SeedId = "wheat_seed", Growth = growth, Water = 80f } }, 0.02f, Vector3.zero, "grain");
             LODGroup group = plot.GetComponentsInChildren<LODGroup>().Single();
             LOD[] levels = group.GetLODs();
-            int shown = levels.SelectMany(l => l.renderers).Count(r => r != null && r.gameObject.activeInHierarchy);
+            int shown = levels[levels.Length - 1].renderers.Count(r => r != null && r.gameObject.activeInHierarchy && r.GetComponent<MeshFilter>().sharedMesh != null);
             float size = group.size * group.transform.lossyScale.y, gone = levels[levels.Length - 1].screenRelativeTransitionHeight;
             Object.DestroyImmediate(plot);
             Assert.Greater(shown, 0, "the crop that was sown is drawn");

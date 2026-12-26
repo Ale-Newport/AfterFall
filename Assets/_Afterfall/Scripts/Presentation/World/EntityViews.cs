@@ -176,11 +176,8 @@ namespace Afterfall.Presentation
     {
         public BuildingDefinition Def;
         public bool BuiltComplete;
-        private Transform _engine, _fire, _lampHead, _indicator, _crops, _soil, _leaf;
-        // The plant shapes a plot can show (leafy, grain, tall, vine, flower), in the order of CropFormNames.
-        private Transform[] _cropForms;
-        private static readonly string[] CropFormNames = { "leafy", "grain", "tall", "vine", "flower" };
-        private static readonly string[] CropFormParts = { "Crops", "CropsGrain", "CropsTall", "CropsVine", "CropsFlower" };
+        private Transform _engine, _fire, _lampHead, _indicator, _soil, _leaf;
+        private CropPlants _crops;
         private BoxCollider _leafCollider;
         private UnityEngine.AI.NavMeshObstacle _leafObstacle;
         private float _leafAngle;
@@ -231,9 +228,7 @@ namespace Afterfall.Presentation
             _fire = FindDeep(transform, "Fire");
             _lampHead = FindDeep(transform, "LampHead");
             _indicator = FindDeep(transform, "Indicator");
-            _crops = FindDeep(transform, "Crops");
-            _cropForms = new Transform[CropFormParts.Length];
-            for (int i = 0; i < CropFormParts.Length; i++) _cropForms[i] = FindDeep(transform, CropFormParts[i]);
+            _crops = GetComponentInChildren<CropPlants>(true);
             _soil = FindDeep(transform, "Soil");
             _leaf = FindDeep(transform, "Leaf");
             if (_leaf != null && Def.IsDoor && BuiltComplete) SetUpDoorLeaf();
@@ -568,16 +563,7 @@ namespace Afterfall.Presentation
             }
             if (_crops != null && s.Crop != null)
             {
-                bool planted = s.Crop.Planted;
-                int form = System.Math.Max(0, System.Array.IndexOf(CropFormNames, cropForm ?? "leafy"));
-                for (int i = 0; i < _cropForms.Length; i++)
-                    if (_cropForms[i] != null) _cropForms[i].gameObject.SetActive(planted && i == form);
-                Transform shown = _cropForms[form] ?? _crops;
-                if (planted)
-                {
-                    float g = Mathf.Clamp01(s.Crop.Growth);
-                    shown.localScale = new Vector3(1f, Mathf.Lerp(0.15f, 1.6f, g), 1f) * Mathf.Lerp(0.4f, 1f, g);
-                }
+                _crops.Show(s.Crop.Planted, cropForm, Mathf.Clamp01(s.Crop.Growth));
                 if (_soilMat != null) MaterialLibrary.SetColor(_soilMat, StructurePalette.Earth(s.Crop.Water));
             }
             if (_light != null)

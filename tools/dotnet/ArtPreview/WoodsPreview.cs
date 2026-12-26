@@ -129,12 +129,29 @@ internal static class WoodsPreview
 
     private static void Crops(string outDir, byte[][] leaves, BarkSheet bark)
     {
+        // Every form through its stages, from left to right.
+        for (int k = 0; k < 5; k++)
+        {
+            var row = new WoodsPicture(1600, 900, leaves, bark);
+            string counts = "";
+            for (int stage = 0; stage < TreeForge.CropStages; stage++)
+            {
+                TreeModel plot = TreeForge.Grow((CropKind)k, 2.1f, 1.2f, (CropStage)stage);
+                counts += $" {plot.Crown.Triangles.Count / 3}/{TreeForge.Grow((CropKind)k, 2.1f, 1.2f, (CropStage)stage, 1).Crown.Triangles.Count / 3} ({plot.Height:0.00} m)";
+                row.Add(plot, new Vector3((stage - 2f) * 2.35f, 0f, 0f), 0f, 1f);
+                row.Add(TreeForge.Grow((CropKind)k, 2.1f, 1.2f, (CropStage)stage, 1), new Vector3((stage - 2f) * 2.35f, 0f, 3f), 0f, 1f);
+            }
+            Console.WriteLine($"{(CropKind)k}:{counts}");
+            var near = new WoodsPicture(1600, 900, leaves, bark);
+            near.Add(TreeForge.Grow((CropKind)k, 2.1f, 1.2f), Vector3.Zero, 0f, 1f);
+            Png.Write(Path.Combine(outDir, $"crop_{(CropKind)k}_near.png".ToLowerInvariant()), 1600, 900, near.Render(new Vector3(0.7f, 1.35f, -1.9f), new Vector3(0f, 0.35f, 0f), 50f));
+            Png.Write(Path.Combine(outDir, $"crop_{(CropKind)k}.png".ToLowerInvariant()), 1600, 900, row.Render(new Vector3(0f, 2.6f, -5.6f), new Vector3(0f, 0.4f, 0.6f), 58f));
+        }
+        // Ripe ones as close as whoever harvests them, and in pots.
         var picture = new WoodsPicture(1600, 900, leaves, bark);
         for (int k = 0; k < 5; k++)
         {
-            TreeModel plot = TreeForge.Grow((CropKind)k, 2.2f, 1.3f);
-            Console.WriteLine($"{(CropKind)k}: {plot.Crown.Triangles.Count / 3} triangles, {plot.Height:0.00} m, {plot.Radius:0.00} m");
-            picture.Add(plot, new Vector3((k % 3 - 1f) * 2.7f + k / 3 * 1.3f, 0f, k / 3 * 2.2f), 0f, 1f);
+            picture.Add(TreeForge.Grow((CropKind)k, 2.1f, 1.2f), new Vector3((k % 3 - 1f) * 2.4f + k / 3 * 1.3f, 0f, k / 3 * 2.2f), 0f, 1f);
             picture.Add(TreeForge.Grow((CropKind)k, 0.5f, 0.5f), new Vector3((k - 2f) * 0.8f, 0f, -1.4f), 0f, 1f);
         }
         Png.Write(Path.Combine(outDir, "crops.png"), 1600, 900, picture.Render(new Vector3(0f, 1.7f, -4.2f), new Vector3(0f, 0.3f, 0.4f), 50f));

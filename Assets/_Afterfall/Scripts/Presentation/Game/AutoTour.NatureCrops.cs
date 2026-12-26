@@ -43,13 +43,29 @@ namespace Afterfall.Presentation
             if (plots.Count == 0) yield break;
             Vector3 centre = Vector3.zero;
             foreach (Structure p in plots) centre += p.Position.ToUnity() / plots.Count;
-            foreach (float growth in new[] { 0.35f, 1f })
+            foreach ((float growth, string name) in new[] { (0.1f, "nature_59_crops_just_up"), (0.35f, "nature_60_crops_young"), (0.7f, "nature_60b_crops_green"), (1f, "nature_61_crops_ripe") })
             {
                 foreach (Structure p in plots) p.Crop.Growth = growth;
                 yield return Seconds(1f);
                 Aim(gc, centre + new Vector3(0f, 1.9f, -6.2f), centre + Vector3.up * 0.4f, 52f);
-                yield return Capture(growth < 1f ? "nature_60_crops_young" : "nature_61_crops_ripe");
+                yield return Capture(name);
             }
+            // Across the farm on the weakest computer: sown the day before, and ripe.
+            int level = QualitySettings.GetQualityLevel();
+            QualitySettings.SetQualityLevel(0, true);
+            foreach (float growth in new[] { 0.1f, 1f })
+            {
+                foreach (Structure p in plots) p.Crop.Growth = growth;
+                yield return Seconds(1f);
+                Vector3 off = Ground(gc, centre + new Vector3(0f, 0f, -30f)) + Vector3.up * 1.7f;
+                Aim(gc, off, centre + Vector3.up * 0.4f, 60f);
+                yield return Seconds(0.5f);
+                Check(plots.All(p => gc.Sync.StructureViewOf(p.Id).GetComponentsInChildren<MeshRenderer>().Any(r => r.isVisible && r.sharedMaterial == WoodsKit.Crown)), $"All plots show what grows on them from 30 m on Low, {growth * 100f:0}% grown");
+                yield return Capture(growth < 1f ? "nature_65_just_up_from_30_m_low" : "nature_66_ripe_from_30_m_low");
+            }
+            QualitySettings.SetQualityLevel(level, true);
+            QualitySettings.vSyncCount = 0;
+            yield return Seconds(1f);
             for (int i = 0; i < plots.Count; i++)
             {
                 Vector3 at = plots[i].Position.ToUnity();
