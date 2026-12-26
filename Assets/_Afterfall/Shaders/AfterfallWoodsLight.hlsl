@@ -18,6 +18,8 @@ half3 WoodsLeaves(InputData inputData, half3 albedo, half open, half smoothness,
 {
     half4 mask = half4(1.0h, 1.0h, 1.0h, 1.0h);
     half3 normalWS = inputData.normalWS, viewWS = inputData.viewDirectionWS;
+    // Light comes through green leaves, not through dead twigs, straw or fruit.
+    through *= saturate((albedo.g - albedo.r * 0.92h) / max(0.004h, albedo.g) * 12.0h);
     Light sun = GetMainLight(TransformWorldToShadowCoord(inputData.positionWS), inputData.positionWS, mask);
     // The inside of a crown is dim, not black: what falls on the leaves above comes through them, turned green.
     half3 lit = WoodsLeafLight(sun, normalWS, viewWS, open, through) + SampleSH(normalWS) * lerp(0.42h, 1.0h, open) + SampleSH(half3(0.0h, 1.0h, 0.0h)) * through * (0.1h + 0.1h * open);

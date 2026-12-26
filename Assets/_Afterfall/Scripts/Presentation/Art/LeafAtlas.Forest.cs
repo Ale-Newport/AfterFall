@@ -327,17 +327,18 @@ namespace Afterfall.Presentation.Art
         {
             void Fork(float x, float y, float way, float length, float thick, int depth, int seed)
             {
-                const int parts = 3;
+                // Dead wood bends in many small ways, never in a few straight pieces.
+                const int parts = 9;
                 for (int i = 0; i < parts; i++)
                 {
-                    int k = seed * 5 + i;
-                    way += (Roll(k, 91) - 0.5f) * 0.42f;
-                    float l = length / parts, ex = x + MathF.Sin(way) * l, ey = y + MathF.Cos(way) * l, end = thick * 0.8f;
+                    int k = seed * 11 + i;
+                    way += (Roll(k, 91) - 0.5f) * 0.44f;
+                    float l = length / parts, ex = x + MathF.Sin(way) * l, ey = y + MathF.Cos(way) * l, end = thick * 0.925f;
                     if (ex < 0.02f || ex > 0.98f || ey > 0.98f) return;
                     Stroke(s, ox, oy, x, y, ex, ey, thick, end, 0.5f + 0.16f * Roll(k, 92), 0.6f, 0f, 0f);
-                    if (depth > 0)
+                    if (depth > 0 && i % 3 == 2 - (seed & 1))
                     {
-                        float side = ((i + seed) & 1) == 0 ? 1f : -1f;
+                        float side = ((i / 3 + seed) & 1) == 0 ? 1f : -1f;
                         Fork(ex, ey, way + side * (0.55f + 0.4f * Roll(k, 93)), length * (0.5f + 0.25f * Roll(k, 94)), end * 0.66f, depth - 1, k + 7);
                     }
                     x = ex;
@@ -345,9 +346,9 @@ namespace Afterfall.Presentation.Art
                     thick = end;
                 }
             }
-            Fork(0.5f, 0f, 0f, 0.9f, 4.2f, 4, 77);
-            Fork(0.5f, 0.12f, 0.75f, 0.62f, 2.6f, 3, 78);
-            Fork(0.5f, 0.2f, -0.8f, 0.62f, 2.6f, 3, 79);
+            Fork(0.5f, 0f, 0f, 0.92f, 3f, 4, 77);
+            Fork(0.5f, 0.12f, 0.75f, 0.62f, 2f, 3, 78);
+            Fork(0.5f, 0.2f, -0.8f, 0.62f, 2f, 3, 79);
         }
 
         // An arching shoot of hazel or bramble: oval, toothed leaves in pairs along it.
