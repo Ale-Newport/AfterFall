@@ -286,7 +286,7 @@ namespace Afterfall.Domain.Survival
             { Mod.JamChance, Less("Jams") },
             { Mod.DamageTaken, Less("Harm from the infected") },
             { Mod.WoundChance, Less("Chance of a wound") },
-            { Mod.SneakSight, Less("Range you are seen at crouching") },
+            { Mod.SneakSight, Less("Visibility when crouching") },
             { Mod.HungerRate, Less("Hunger") },
             { Mod.ThirstRate, Less("Thirst") },
             { Mod.FatigueRate, Less("Tiredness") },
@@ -336,6 +336,20 @@ namespace Afterfall.Domain.Survival
             float percent = (float)Math.Round((known && e.Bonus ? value : value - 1f) * 100f);
             if (Math.Abs(percent) < 0.5f) return "";
             return $"{label ?? (known ? e.Name : name)} {(percent > 0f ? "+" : "−")}{Math.Abs(percent).ToString("0", CultureInfo.InvariantCulture)} %";
+        }
+
+        /// <summary>"Learns Locks 25 % faster", "Learns everything 25 % slower"; "" when it makes no difference worth a percent.</summary>
+        public static string Learns(string what, float factor)
+        {
+            string change = Learning(factor);
+            return change.Length == 0 ? "" : $"Learns {what} {change}";
+        }
+
+        /// <summary>"25 % faster", "10 % slower", or "" for the ordinary pace.</summary>
+        public static string Learning(float factor)
+        {
+            float percent = (float)Math.Round((factor - 1f) * 100f);
+            return Math.Abs(percent) < 0.5f ? "" : $"{Math.Abs(percent).ToString("0", CultureInfo.InvariantCulture)} % {(percent > 0f ? "faster" : "slower")}";
         }
 
         /// <summary>What a skill's effect is called where the plain name would not say which work it means.</summary>
