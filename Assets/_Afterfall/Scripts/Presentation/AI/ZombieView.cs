@@ -130,7 +130,16 @@ namespace Afterfall.Presentation
         {
             if (_gc?.Session == null) return;
             if (!_gc.Session.World.Zombies.TryGetValue(Id, out ZombieState z)) return;
-            if (z.IsDead) SetDead();
+            if (z.IsDead)
+            {
+                if (_overSill)
+                {
+                    // Killed half way through a window: it falls on the side the domain says, and its body is laid there.
+                    _overSill = false;
+                    transform.position = _lastPos = z.Position.ToUnity();
+                }
+                SetDead();
+            }
             if (_gc.Session.Paused)
             {
                 // The simulation is frozen: agents must not keep walking to their last destination.
