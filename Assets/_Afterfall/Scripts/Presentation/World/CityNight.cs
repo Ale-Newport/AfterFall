@@ -51,6 +51,7 @@ namespace Afterfall.Presentation
             CitySkyGlow.Clear();
             WetMirrors.Clear();
             WetMirrors.Others.Clear();
+            BlazeField.Reset();
         }
 
         internal void Update(Vector3 eye, Camera view, float dt)

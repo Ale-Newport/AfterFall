@@ -148,6 +148,31 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void ABurningHouseLightsItsStreet_AndNothingBehindOrInsideTheHousesAround()
+        {
+            // The burning house, its front towards +Z at z 508; across the street a row from z 530 to 542; something small in the street.
+            Footprint own = House(500f, 500f, 10f, 8f), row = House(500f, 536f, 22f, 6f), kiosk = House(520f, 515f, 2f, 2f);
+            BlazeMap map = BlazeMap.Of(500f, 510f, 4f, 0f, new List<Footprint> { own, row, kiosk });
+            Assert.That(map.At(500f, 512f), Is.GreaterThan(0.9f), "right before it");
+            Assert.That(map.At(500f, 528f), Is.InRange(0.2f, 0.8f), "the front across the street");
+            Assert.That(map.At(500f, 536f), Is.Zero, "the rooms behind that front");
+            Assert.That(map.At(500f, 530.4f), Is.GreaterThan(0.15f), "the front itself, just inside its line");
+            Assert.That(map.At(500f, 546f), Is.LessThan(0.03f), "the yard behind the row has only what the smoke gives");
+            Assert.That(map.At(500f, 485f), Is.LessThan(0.06f), "behind the burning house");
+            Assert.That(map.At(500f, 500f), Is.Zero, "in the middle of it");
+            Assert.That(map.At(535f, 519f), Is.LessThan(map.At(535f, 509f) * 0.75f), "the kiosk throws a shadow");
+            Assert.That(map.At(436.5f, 512f), Is.Zero);
+            Assert.That(map.At(300f, 512f), Is.Zero, "off the map");
+            float last = map.At(500f, 512f);
+            for (float x = 501f; x < 562f; x++)
+            {
+                float here = map.At(x, 511.5f);
+                Assert.That(here, Is.LessThanOrEqualTo(last + 0.012f), $"{x - 500f} m along the street");
+                last = here;
+            }
+        }
+
+        [Test]
         public void ALampIsSeenAcrossTheStreetAndNotThroughAHouse()
         {
             StreetLightMap map = Map(new List<StreetSource>(), House(500f, 520f, 20f, 8f));
