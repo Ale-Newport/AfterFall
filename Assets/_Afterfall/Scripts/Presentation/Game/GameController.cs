@@ -1052,6 +1052,17 @@ namespace Afterfall.Presentation
         public bool IsWorldReadyAt(Vector3 position) => Running && TerrainTiles != null && TerrainTiles.IsReadyAt(position);
 
         /// <summary>
+        /// Loads the ground around a place where the survivor is about to arrive at once (a journey, waking up, a teleport).
+        /// True once all of it that is seen from there is resident; call it every frame until then.
+        /// </summary>
+        private bool LoadsForArrival(Vector3 position)
+        {
+            if (Running && TerrainTiles != null && TerrainTiles.IsReadyAround(position, TerrainStreamer.ArrivalRadius)) return true;
+            TerrainTiles?.Prefetch(position, TerrainStreamer.ArrivalRadius);
+            return false;
+        }
+
+        /// <summary>
         /// Teleports the survivor (developer tools): waits until the destination is ready, then lands
         /// on safe ground near it (a building's floor, never its roof). While flying, the flight
         /// camera moves there instead, 25 m above the ground. Await the returned coroutine to
@@ -1081,11 +1092,7 @@ namespace Afterfall.Presentation
             Vector3 worldTarget = target.ToWorld();
             float timeout = Time.realtimeSinceStartup + loadSeconds;
             // In a chunked world the destination's chunk is generated first (on a worker), then its tile painted.
-            while (!IsWorldReadyAt(worldTarget.FromWorld()) && Time.realtimeSinceStartup < timeout)
-            {
-                TerrainTiles.Prefetch(worldTarget.FromWorld());
-                yield return null;
-            }
+            while (!LoadsForArrival(worldTarget.FromWorld()) && Time.realtimeSinceStartup < timeout) yield return null;
             target = worldTarget.FromWorld();
             if (!IsWorldReadyAt(target))
             {

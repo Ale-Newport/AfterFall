@@ -25,10 +25,9 @@ namespace Afterfall.Presentation
             try
             {
                 float until = Time.realtimeSinceStartup + 120;
-                while (!IsWorldReadyAt(to.Arrival.ToUnity()) && Time.realtimeSinceStartup < until)
+                while (!LoadsForArrival(to.Arrival.ToUnity()) && Time.realtimeSinceStartup < until)
                 {
                     if (!StillWaiting()) yield break;
-                    TerrainTiles.Prefetch(to.Arrival.ToUnity());
                     yield return null;
                 }
                 Vector3 p = to.Arrival.ToUnity();
@@ -39,7 +38,7 @@ namespace Afterfall.Presentation
                 }
                 while (Session.Now < due && !IsDead)
                 {
-                    TerrainTiles.Prefetch(to.Arrival.ToUnity());
+                    LoadsForArrival(to.Arrival.ToUnity());
                     Session.Paused = false;
                     for (int i = 0; i < 6 && Session.Now < due && !IsDead; i++)
                     {

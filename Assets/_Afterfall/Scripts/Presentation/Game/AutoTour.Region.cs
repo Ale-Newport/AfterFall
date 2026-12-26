@@ -129,7 +129,7 @@ namespace Afterfall.Presentation
                 Vector3 here = gc.Player.transform.position;
                 StandAndLook(gc, here, poi.Center.ToUnity() + Vector3.up * 3f);
                 yield return Seconds(1.5f);
-                Check(Vector3.Distance(Flat(here), Flat(poi.Center.ToUnity())) < poi.Radius + 20f && gc.IsWorldReadyAt(here), $"At {poi.Name} {Fmt(here)}: terrain ready, {gc.TerrainTiles.LoadedTiles} tiles loaded, {gc.Sync.NodeViewCount} node views");
+                Check(Vector3.Distance(Flat(here), Flat(poi.Center.ToUnity())) < poi.Radius + 20f && gc.TerrainTiles.IsReadyAround(here, TerrainStreamer.ArrivalRadius), $"At {poi.Name} {Fmt(here)}: terrain ready all around, {gc.TerrainTiles.LoadedTiles} tiles loaded, {gc.Sync.NodeViewCount} node views");
                 yield return Capture("82_region_" + id);
                 yield return MeasureFrames(poi.Name, 3f);
             }

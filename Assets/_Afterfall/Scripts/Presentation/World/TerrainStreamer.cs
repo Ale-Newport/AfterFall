@@ -19,6 +19,9 @@ namespace Afterfall.Presentation
         public const float LoadRadius = 480f;
         public const float UnloadRadius = 720f;
 
+        /// <summary>The ground that must be there before the survivor arrives somewhere at once (m): nobody lands beside a hole in the world.</summary>
+        public const float ArrivalRadius = 160f;
+
         // Each background tile occupies one worker. A priority destination can split its rows.
         private const int MaxBackgroundPaints = 2;
 
@@ -119,6 +122,14 @@ namespace Afterfall.Presentation
             return _tiles.TryGetValue(Key(x, z), out Tile t) && t.Terrain != null;
         }
 
+        /// <summary>True once every tile within <paramref name="radius"/> of a point is built.</summary>
+        public bool IsReadyAround(Vector3 p, float radius)
+        {
+            bool ready = true;
+            ForTilesNear(p.ToWorld(), radius, (x, z) => ready &= _tiles.TryGetValue(Key(x, z), out Tile t) && t.Terrain != null);
+            return ready;
+        }
+
         /// <summary>Reports which part of a requested tile is holding up a developer teleport.</summary>
         public string LoadingStatus(Vector3 position)
         {
@@ -129,8 +140,11 @@ namespace Afterfall.Presentation
             return $"tile {x},{z}, sector generated {_layout.HasChunk(x, z)}, pending sectors {_layout.PendingChunks}, paint {terrain}, active paints {PaintingTiles}";
         }
 
-        /// <summary>Starts painting the tiles around a point now (a teleport is about to go there).</summary>
-        public void Prefetch(Vector3 p)
+        /// <summary>
+        /// Starts painting the tile under a point now, and with <paramref name="around"/> every tile within that many metres
+        /// (somebody is about to arrive there).
+        /// </summary>
+        public void Prefetch(Vector3 p, float around = 0f)
         {
             p = p.ToWorld();
             // Keep the destination's tiles while the camera is still far away (a teleport is waiting for them).
@@ -138,12 +152,16 @@ namespace Afterfall.Presentation
             _holdUntil = Time.unscaledTime + 6f;
             int x = Mathf.Clamp(Mathf.FloorToInt(p.x / WorldBuilder.TileSize), 0, _across - 1);
             int z = Mathf.Clamp(Mathf.FloorToInt(p.z / WorldBuilder.TileSize), 0, _across - 1);
+            PaintNow(x, z);
+            if (around > 0f) ForTilesNear(p, around, PaintNow);
+        }
+
+        private void PaintNow(int x, int z)
+        {
             Tile t = Get(x, z);
-            if (t.Terrain == null && t.Painting == null)
-            {
-                if (_layout.IsChunked && !_layout.HasChunk(x, z)) _layout.IntegrateReady(4);
-                t.Painting = Paint(x, z, destination: true);
-            }
+            if (t.Terrain != null || t.Painting != null) return;
+            if (_layout.IsChunked && !_layout.HasChunk(x, z)) _layout.IntegrateReady(4);
+            t.Painting = Paint(x, z, destination: true);
         }
 
         private Tile Get(int x, int z)

@@ -213,11 +213,7 @@ namespace Afterfall.Presentation
                     // The loading screen pauses the game, so nothing happens to a body with no floor yet.
                     Ui.ShowLoading(words);
                     float until = Time.realtimeSinceStartup + 90f;
-                    while (!IsWorldReadyAt(place.ToUnity()) && Time.realtimeSinceStartup < until)
-                    {
-                        TerrainTiles.Prefetch(place.ToUnity());
-                        yield return null;
-                    }
+                    while (!LoadsForArrival(place.ToUnity()) && Time.realtimeSinceStartup < until) yield return null;
                     until = Time.realtimeSinceStartup + 20f;
                     while (!StandsAt(place, bed) && Time.realtimeSinceStartup < until) yield return null;
                     // Props and furniture are placed in the frame they are made in; colliders follow.
