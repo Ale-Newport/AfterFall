@@ -214,11 +214,11 @@ namespace Afterfall.Presentation
 
             // Ten bombs on one trigger and a blast among them: each keeps its place.
             var many = new List<Structure>();
-            for (int i = 0; i < 10; i++) many.Add(GoesOff(gc, "smoke_bomb", Ground(gc, at + new Vector3(-14f + (i % 5) * 7f, 0f, -26f + (i / 5) * 9f))));
-            PlaceCamera(gc, Ground(gc, at + new Vector3(0f, 0f, -48f)) + Vector3.up * 5f, at + new Vector3(0f, 1f, -20f), 62f);
+            for (int i = 0; i < 10; i++) many.Add(GoesOff(gc, "smoke_bomb", Ground(gc, at + new Vector3(-13f + (i % 5) * 6.5f, 0f, -19f + (i / 5) * 9f))));
+            PlaceCamera(gc, Ground(gc, at + new Vector3(0f, 0f, 11f)) + Vector3.up * 7f, at + new Vector3(0f, 1f, -13f), 62f);
             yield return Until(() => many.All(b => b.EndsAt >= 0.0), 6f);
             yield return Seconds(4f);
-            gc.Fires.Blast(Ground(gc, at + new Vector3(3f, 0f, -30f)), 6f);
+            gc.Fires.Blast(Ground(gc, at + new Vector3(3f, 0f, -14.5f)), 6f);
             yield return Seconds(1f);
             int there = gc.Fires.Clouds.There, least = there, most = there;
             for (int i = 0; i < 40; i++)
@@ -306,9 +306,13 @@ namespace Afterfall.Presentation
             for (int i = 0; i < kinds.Length; i++)
                 fires.Add(SetDown(gc, kinds[i], Ground(gc, at + new Vector3(-10f + i * 5f, 0f, i % 2 * 6f)), 180f, kinds[i] == FurnitureRules.PlacedBrazier ? "fire_brazier" : ""));
             yield return Until(() => fires.All(f => gc.Sync.StructureViewOf(f.Id) != null), 10f);
+            gc.SetTactical(true);
+            gc.CameraRig.Tactical.Focus(at, 0f, 65f);
+            yield return Seconds(4f);
+            yield return MeasureFrames("the strategic view by night before the fires are lit", 3f);
             foreach (Structure f in fires) Burning(f, true);
             yield return Seconds(3f);
-            gc.SetTactical(true);
+            yield return MeasureFrames("the strategic view by night with five fires", 3f);
             foreach (float far in new[] { 30f, 65f, 130f })
             {
                 gc.CameraRig.Tactical.Focus(at, 0f, far);
@@ -317,7 +321,6 @@ namespace Afterfall.Presentation
                 Check(lit >= Mathf.Min(fires.Count, gc.Fires.Lights.Most - 2), $"From {far:0} m above {lit} of {fires.Count} fires light the ground");
                 yield return Moment($"fire_98_fires_from_{far:0}m_above_night");
             }
-            yield return MeasureFrames("five fires from the strategic view", 3f);
             // Smoke is no wall round the strategic view, wherever the survivor stands.
             SkipTo(gc, 12.0);
             Structure bomb = GoesOff(gc, "smoke_bomb", Ground(gc, at + new Vector3(0f, 0f, -3f)));
