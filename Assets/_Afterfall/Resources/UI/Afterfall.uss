@@ -68,19 +68,20 @@
 .window > .runs { flex-shrink: 1; min-height: 0; }
 .runs > *, .newgame > *, .question-box > * { flex-shrink: 0; }
 .inventory-side { width: 600px; flex-shrink: 0; margin-right: 16px; }
-/* Narrower than in a window of its own, so its words may take three lines. */
-.inventory-side > .item-note { width: 554px; height: 84px; margin: 4px 0 4px 3px; flex-shrink: 0; }
+.inventory-side > .item-note { width: 554px; margin: 4px 0 4px 3px; flex-shrink: 0; }
+/* In one column the longest description takes five lines. */
+.window--one > .item-note, .inventory-side > .item-note { height: 108px; }
 
 /* Slots under a heading */
 /* Eight slots of 70 and room for the grip of a list; what must end with the last slot is .pane-wide */
 .pane { width: 580px; flex-shrink: 1; min-height: 0; }
-.pane-wide, .pane > .pane-head, .inventory-side > .pane-head { width: 554px; margin-left: 3px; margin-right: 0; }
+.pane-wide, .pane > .pane-head, .inventory-side > .pane-head, .inventory-rest .pane-head { width: 554px; margin-left: 3px; margin-right: 0; }
 .pane-head { height: 34px; flex-shrink: 0; margin-left: 3px; }
 .pane-head > .subtitle { margin: 0 10px 0 0; flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pane-head > .btn { flex-shrink: 0; margin-right: 0; margin-left: 6px; }
 .pane-facts { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0 6px 0 0; }
 
-/* The note about the item under the pointer: its height stays, whatever it says */
+/* The note about the item under the pointer: its height stays, whatever it says, and holds the longest description there is (windows_ui) */
 .item-note {
     flex-direction: row; align-items: center; height: 76px; margin: 8px 3px 0 3px; padding: 4px 10px;
     background-color: rgba(0, 0, 0, 0.28); border-width: 1px; border-color: rgba(120, 110, 84, 0.45); border-radius: 6px;
@@ -92,7 +93,7 @@
 .item-note-title { font-size: 15px; -unity-font-style: bold; color: rgb(238, 226, 190); flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .item-note-facts { flex-shrink: 0; margin-left: 12px; font-size: 13px; color: rgb(238, 205, 120); }
 .item-note-about { margin-top: 3px; font-size: 13px; color: rgb(190, 184, 168); white-space: normal; }
-.item-note-about--long { font-size: 12px; }
+.item-note-about--long, .item-note-about--longest { font-size: 12px; }
 
 /* A machine: recipes at the left, the work beside them */
 .machine-recipes { width: 456px; flex-shrink: 1; min-height: 0; }
@@ -124,7 +125,7 @@
 /* A large interface on the same screen */
 .tight .slot { width: 52px; height: 52px; margin: 2px; }
 .tight .pane { width: 468px; }
-.tight .pane-wide, .tight .pane > .pane-head, .tight .inventory-side > .pane-head { width: 444px; margin-left: 2px; }
+.tight .pane-wide, .tight .pane > .pane-head, .tight .inventory-side > .pane-head, .tight .inventory-rest .pane-head { width: 444px; margin-left: 2px; }
 .tight .pane-head { height: 28px; }
 .tight .pane-facts { font-size: 13px; }
 .tight .pane-head > .btn { margin-top: 0; margin-bottom: 0; }
@@ -135,13 +136,14 @@
 .tight .window--machine { width: 934px; }
 .tight .nearby-list { width: 190px; }
 .tight .window--three > .window-body { height: 256px; }
-.tight .item-note { height: 68px; }
+.tight .item-note-about--longest { font-size: 11px; }
+.tight .window--one > .item-note, .tight .inventory-side > .item-note { height: 114px; }
 .tight .machine-fuel .chip-label { font-size: 13px; }
 .tight .machine-recipes { width: 426px; }
 .tight .machine-flow { width: 448px; margin-left: 0; }
 .tight .pane .bar { margin-left: 2px; }
 .tight .inventory-side { width: 480px; }
-.tight .inventory-side > .item-note { width: 444px; height: 84px; margin-left: 2px; }
+.tight .inventory-side > .item-note { width: 444px; margin-left: 2px; }
 .tight .window-center { left: 2%; right: 2%; top: 2%; bottom: 52px; }
 /* With a gamepad in use the line about its buttons stands under the vitals and the messages. */
 .helped.window-layer { padding-bottom: 84px; }
@@ -347,8 +349,8 @@
     border-width: 1px; border-color: rgba(120, 110, 84, 0.45); border-radius: 6px;
 }
 .recipe-panel > .formula { margin-top: 6px; margin-bottom: 4px; }
-.item-detail { margin-top: 6px; }
-.item-detail > .item-icon { margin-right: 10px; margin-top: 6px; }
+.item-detail { margin: 2px 0 4px 0; }
+.item-detail-text { font-size: 14px; }
 .queue-row { margin-bottom: 2px; }
 .queue-name { margin-left: 6px; }
 
@@ -500,6 +502,7 @@
 .runs { width: 960px; max-height: 860px; }
 .runs-window .runs { width: auto; max-height: none; flex-grow: 1; background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .runs-list { flex-shrink: 1; }
+.inventory-rest .muted { font-size: 13px; }
 .inventory-rest { flex-grow: 1; flex-shrink: 1; min-height: 0; }
 .run { padding: 8px 10px; margin-bottom: 8px; background-color: rgba(0, 0, 0, 0.28); border-width: 1px; border-color: rgba(120, 110, 84, 0.45); border-radius: 6px; }
 .run-about { flex-shrink: 1; flex-basis: 0; margin-right: 10px; }

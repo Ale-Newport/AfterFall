@@ -58,7 +58,7 @@ namespace Afterfall.Presentation.UI
         }
 
         /// <summary>The note at the foot; <paramref name="hint"/> is what it says while no item is looked at.</summary>
-        protected void AddNote(string hint, VisualElement under = null) => (under ?? Root).Add(Note = new ItemNote(Gc.Input.Hint(hint)));
+        protected void AddNote(string hint, VisualElement under = null) => (under ?? Root).Add(Note = new ItemNote(hint));
 
         /// <summary>Slots under a heading, eight to a row, with room for a word and buttons beside the heading.</summary>
         protected sealed class SlotPane
@@ -119,8 +119,8 @@ namespace Afterfall.Presentation.UI
     public sealed partial class InventoryWindow : WindowBase
     {
         private readonly ItemSlot[] _slots;
-        private readonly Label _weight, _detailTitle, _detailText;
-        private readonly VisualElement _detailIcon, _detailActions, _queue;
+        private readonly Label _weight, _detailText;
+        private readonly VisualElement _detail, _detailActions, _queue;
         private readonly VisualElement _recipeIcon, _ingredients;
         private readonly Label _recipeName, _recipeMeta, _recipeStatus, _recipeTools;
         private readonly HashSet<string> _recipesTake = new HashSet<string>();
@@ -128,12 +128,9 @@ namespace Afterfall.Presentation.UI
         private readonly List<ItemChip> _ingredientChips = new List<ItemChip>();
         private readonly Button _craftButton;
         private int _selected = -1;
-        private string _detailShown;
         private int _queueCount = -1;
-        private readonly Label _wornInfo;
-        private readonly VisualElement _wornList;
-        private string _wornShown;
-        private readonly Label _woundsInfo;
+        private readonly VisualElement _woundsHead;
+        private readonly Label _woundsInfo, _bodyInfo;
         private readonly Label _lockInfo;
         private readonly VisualElement _lockRow;
         private string _lockShown;
@@ -148,25 +145,25 @@ namespace Afterfall.Presentation.UI
             bagHead.Add(UiKit.Text("Your backpack", "subtitle"));
             _weight = bagHead.Put(UiKit.Text("", "muted", "pane-facts"));
             _slots = Grid(left, PlayerState.BackpackSlots, PlayerState.HotbarSize, OnSlot);
-            AddNote("Click to select · click another slot to move · right-click to use/equip · shift-click to split · first row = hotbar", left);
-            // What is worn: click one to take it off (right-click clothing in the backpack to put it on).
-            // The rest scrolls: a full bag, many wounds and a long description together are taller than the window.
+            // The one place that says what an item is: the one under the pointer, else the one chosen, with what can be done with it below.
+            AddNote("Click to choose · click another slot to move it there · right-click to use or equip · shift-click to split · the first row is the hotbar", left);
+            // The rest scrolls: a full bag, many wounds and all that can be said of an item together are taller than the window.
             left = left.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
             left.AddToClassList("inventory-rest");
-            _wornInfo = left.Put(UiKit.Text("", "muted"));
-            _wornList = left.Put(UiKit.Div("row", "wrap-row"));
+            _detail = left.Put(UiKit.Div("col", "item-detail"));
+            _detailActions = _detail.Put(UiKit.Div("row", "wrap-row"));
+            _detailText = _detail.Put(UiKit.Text("", "wrap", "item-detail-text"));
+            BuildWorn(left);
             BuildBag(left);
+            left.Put(UiKit.Div("row", "pane-head")).Add(UiKit.Text("Condition", "subtitle"));
             BuildCondition(left);
+            _bodyInfo = left.Put(UiKit.Text("", "muted"));
+            _woundsHead = left.Put(UiKit.Div("row", "pane-head"));
+            _woundsHead.Add(UiKit.Text("Wounds", "subtitle"));
+            _woundsHead.Add(UiKit.Text("Choose a dressing, a remedy or an instrument to treat one.", "muted", "pane-facts"));
             _woundsInfo = left.Put(UiKit.Text("", "wrap"));
             _lockInfo = left.Put(UiKit.Text("", "wrap"));
             _lockRow = left.Put(UiKit.Div("row", "wrap-row"));
-            var detail = left.Put(UiKit.Div("row", "item-detail"));
-            detail.style.alignItems = Align.FlexStart;
-            _detailIcon = detail.Put(UiKit.ItemIcon(null, "icon-64"));
-            var detailText = detail.Put(UiKit.Div("col", "grow"));
-            _detailTitle = detailText.Put(UiKit.Text("", "subtitle"));
-            _detailText = detailText.Put(UiKit.Text("", "wrap"));
-            _detailActions = detailText.Put(UiKit.Div("row"));
 
             var right = body.Put(UiKit.Div("col", "grow", "crafting"));
             var craftHead = right.Put(UiKit.Div("row", "pane-head"));
@@ -256,42 +253,27 @@ namespace Afterfall.Presentation.UI
                 _slots[i].SetActive(i == Gc.Session.Player.SelectedHotbar);
             }
             LootPane.Weigh(Gc, _weight);
-            RefreshWorn(items);
+            RefreshBody(items);
             RefreshBag(items);
             RefreshDetail(inv, items);
             RefreshRecipes(inv);
         }
 
-        private void RefreshWorn(ItemCatalog items)
+        private void RefreshBody(ItemCatalog items)
         {
-            Inventory worn = Gc.Session.Player.Worn;
-            var ids = new List<string>();
-            if (worn != null)
-                for (int i = 0; i < worn.SlotCount; i++)
-                    ids.Add(worn.GetSlot(i).ItemId ?? "");
-            string sig = string.Join("|", ids);
-            if (sig != _wornShown)
-            {
-                _wornShown = sig;
-                _wornList.Clear();
-                for (int i = 0; i < ids.Count; i++)
-                {
-                    if (string.IsNullOrEmpty(ids[i])) continue;
-                    int slot = i;
-                    _wornList.Add(UiKit.Btn(items.NameOf(ids[i]) + " ✕", () => Report(Gc.Session.TakeOff(slot)), "btn--small"));
-                }
-            }
-            bool any = _wornList.childCount > 0;
-            _wornInfo.text = any
-                ? $"Worn: warmth +{WearRules.Insulation(worn, items):0.#} °C · protection {WearRules.Protection(worn, items) * 100f:0} % (click to take off)"
-                : "Wearing nothing extra. Right-click clothing to put it on.";
+            RefreshWornSlots(items);
             SurvivalState vitals = Gc.Session.Player.Vitals;
-            var wounds = new List<string>();
-            foreach (Wound w in vitals.Wounds) wounds.Add("• " + WoundRules.Describe(w));
-            _woundsInfo.text = wounds.Count == 0 ? "" : "Wounds (select a dressing, a remedy or an instrument to treat one):\n" + string.Join("\n", wounds);
+            UiKit.Show(_woundsHead, vitals.Wounds.Count > 0);
+            UiKit.Show(_woundsInfo, vitals.Wounds.Count > 0);
+            if (vitals.Wounds.Count > 0)
+            {
+                var wounds = new List<string>();
+                foreach (Wound w in vitals.Wounds) wounds.Add("• " + WoundRules.Describe(w));
+                _woundsInfo.text = string.Join("\n", wounds);
+            }
             bool needs = Gc.Session.World.Settings.HasDistrictLinks();
-            if (needs) _woundsInfo.text += (wounds.Count > 0 ? "\n" : "") + $"Hygiene {vitals.Hygiene:0}% · Bladder {vitals.Bladder:0}%";
-            UiKit.Show(_woundsInfo, wounds.Count > 0 || needs);
+            UiKit.Show(_bodyInfo, needs);
+            if (needs) _bodyInfo.text = $"Hygiene {vitals.Hygiene:0}% · Bladder {vitals.Bladder:0}%";
             RefreshCondition();
             RefreshLock(items);
         }
@@ -601,28 +583,16 @@ namespace Afterfall.Presentation.UI
             ItemStack st = _selected >= 0 ? inv.GetSlot(_selected) : ItemStack.Empty;
             if (st.IsEmpty)
             {
-                _detailTitle.text = "";
-                _detailText.text = "Select an item to see details.";
-                _detailActions.Clear();
-                if (_detailShown != null)
-                {
-                    _detailShown = null;
-                    UiKit.SetIcon(_detailIcon, null);
-                }
-                UiKit.Show(_detailIcon, false);
+                Note.Keep(null);
+                if (_detailActions.childCount > 0) _detailActions.Clear();
+                UiKit.Show(_detail, false);
                 return;
             }
+            // The note says its name, its weight, its state and what it is; here follows what follows from that.
+            Note.Keep(_slots[_selected]);
+            UiKit.Show(_detail, true);
             ItemDefinition d = items.Get(st.ItemId);
-            if (_detailShown != d.Id)
-            {
-                _detailShown = d.Id;
-                UiKit.SetIcon(_detailIcon, d);
-            }
-            UiKit.Show(_detailIcon, true);
-            _detailTitle.text = $"{d.Name} ×{st.Quantity}";
-            var lines = new List<string> { Gc.Input.Hint(d.Description), $"Category: {d.Category} · {d.Weight:0.##} kg each" };
-            if (Afterfall.Domain.Vehicles.FuelRules.IsJerrycan(d.Id)) lines.Add("Fuel " + Afterfall.Domain.Vehicles.FuelRules.CanLabel(st, Gc.Session.Content.Items));
-            else if (d.HasDurability) lines.Add($"Durability {st.Durability}/{d.MaxDurability}");
+            var lines = new List<string> { st.Quantity > 1 ? $"{d.Category} · {d.Weight:0.##} kg each" : d.Category.ToString() };
             if (d.Consumable != null)
             {
                 var fx = new List<string>();

@@ -4,24 +4,26 @@ using UnityEngine.UIElements;
 namespace Afterfall.Presentation.UI
 {
     /// <summary>
-    /// The one place of a window that describes an item: whatever slot the pointer is over or the focus stands on. It keeps its
-    /// height, so nothing moves while the pointer wanders; without an item it says what a click does.
+    /// The one place of a window that describes an item: whatever slot the pointer is over or the focus stands on, else the one
+    /// that was chosen. It keeps its height, so nothing moves while the pointer wanders, and that is enough for the longest
+    /// description there is (checked in the scene windows_ui); without an item it says what a click does.
     /// </summary>
     public sealed class ItemNote : VisualElement
     {
         /// <summary>Milliseconds an item stays after the pointer has left it: between two slots there is a gap.</summary>
         private const long Lingers = 220;
 
-        /// <summary>From this many letters on a description is set smaller, to keep to its three lines.</summary>
-        private const int Long = 150;
+        /// <summary>From this many letters on a description is set smaller, and from this many as small as it gets.</summary>
+        private const int Long = 150, Longest = 260;
 
         private readonly VisualElement _icon;
         private readonly Label _title, _facts, _about;
         private readonly string _hint;
         private readonly IVisualElementScheduledItem _clear;
-        private ItemSlot _slot;
+        private ItemSlot _slot, _kept;
         private ItemDefinition _iconOf;
         private string _shown;
+        private bool _forPad;
 
         public ItemNote(string hint)
         {
@@ -40,7 +42,15 @@ namespace Afterfall.Presentation.UI
         }
 
         /// <summary>The slot it speaks of; null for none.</summary>
-        public ItemSlot Slot => _slot;
+        public ItemSlot Slot => _slot ?? _kept;
+
+        /// <summary>The slot it goes back to when no other is looked at: the one that was chosen; null for none.</summary>
+        public void Keep(ItemSlot slot)
+        {
+            if (_kept == slot) return;
+            _kept = slot;
+            Write();
+        }
 
         /// <summary>Turns to a slot at once; away from it only after a moment.</summary>
         public void Show(ItemSlot slot)
@@ -65,21 +75,28 @@ namespace Afterfall.Presentation.UI
 
         private void Write()
         {
-            string text = _slot != null ? _slot.HoverText : "";
-            if (text == _shown) return;
+            ItemSlot of = Slot;
+            GameInput input = UiManager.Current?.App?.Input;
+            bool pad = input != null && input.UsingPad;
+            string text = of != null ? of.HoverText : "";
+            if (text == _shown && pad == _forPad) return;
             _shown = text;
+            _forPad = pad;
             bool any = text.Length > 0;
             UiKit.Show(_icon, any);
             UiKit.Show(_title.parent, any);
             UiKit.SetClass(this, "item-note--idle", !any);
             if (any)
             {
-                _title.text = _slot.Title;
-                _facts.text = _slot.Facts;
+                _title.text = of.Title;
+                _facts.text = of.Facts;
             }
-            _about.text = any ? _slot.About : _hint;
-            UiKit.SetClass(_about, "item-note-about--long", any && _slot.About.Length > Long);
-            ItemDefinition item = any ? _slot.Item : null;
+            // Descriptions name keys as they are at first; the player may have changed them, or hold a gamepad.
+            string about = any ? of.About : _hint;
+            _about.text = input != null ? input.Hint(about) : about;
+            UiKit.SetClass(_about, "item-note-about--long", any && about.Length > Long && about.Length <= Longest);
+            UiKit.SetClass(_about, "item-note-about--longest", any && about.Length > Longest);
+            ItemDefinition item = any ? of.Item : null;
             if (item == _iconOf) return;
             _iconOf = item;
             UiKit.SetIcon(_icon, item);
