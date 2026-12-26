@@ -120,10 +120,8 @@ namespace Afterfall.Presentation.UI
             if (screen != _arrangedOn)
             {
                 UiKit.SetClass(_windowLayer, "tight", screen.width < TightBelow);
-                UiKit.SetClass(_mainMenu, "roomy", screen.width >= TightBelow);
             }
             UiKit.SetClass(_windowLayer, "helped", help);
-            UiKit.SetClass(_mainMenu, "helped", help);
             _arrangedFor = window;
             _arrangedOn = screen;
             _arrangedHelp = help;
