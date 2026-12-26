@@ -44,36 +44,37 @@ namespace Afterfall.Presentation.UI
                 left.Add(UiKit.Text(job.Description, "muted"));
             }
             _facts = left.Put(UiKit.Text("", "wrap", "character-facts"));
-            left.Add(UiKit.Text("Traits", "subtitle"));
             bool any = false;
             foreach (string id in who.Traits)
             {
                 if (!s.Content.Traits.TryGetValue(id, out TraitDefinition t)) continue;
+                if (!any) left.Add(UiKit.Text("Traits", "subtitle"));
                 any = true;
                 var card = left.Put(UiKit.Div("character-trait"));
                 card.Add(UiKit.Text(t.Name, "card-title"));
                 card.Add(UiKit.Text(t.Description, "muted"));
-                foreach (string line in CharacterRules.Describe(t)) card.Add(UiKit.Text(line, t.IsWeakness ? "warn" : "good"));
+                foreach (string line in CharacterRules.Describe(t)) card.Add(UiKit.Text(line, t.IsWeakness ? "warn" : "good", "character-line"));
             }
-            if (!any) left.Add(UiKit.Text("Nothing out of the ordinary.", "muted"));
 
             ScrollView middle = Column(body, "character-skills");
             var columns = middle.Put(UiKit.Div("character-columns"));
-            // Two columns of groups: the body and the trades, fighting and the land.
-            VisualElement first = columns.Put(UiKit.Div("character-column")), second = columns.Put(UiKit.Div("character-column"));
+            // Three columns of groups: the body and fighting, the trades, the land.
+            var three = new VisualElement[3];
+            for (int i = 0; i < three.Length; i++) three[i] = columns.Put(UiKit.Div("character-column"));
             var heads = new Dictionary<string, VisualElement>(StringComparer.Ordinal);
             foreach (SkillInfo skill in SkillRules.All)
             {
                 if (!heads.TryGetValue(skill.Group, out VisualElement group))
                 {
-                    group = (heads.Count % 2 == 0 ? first : second).Put(UiKit.Div("col"));
+                    group = three[Mathf.Clamp(heads.Count - 1, 0, 2)].Put(UiKit.Div("col"));
                     group.Add(UiKit.Text(skill.Group, "subtitle"));
                     heads.Add(skill.Group, group);
                 }
                 _skills.Add(Row(group, skill));
             }
 
-            ScrollView right = Column(body, "character-side");
+            // Of a survivor without a trade and traits (a game from before there were any) there is not enough to say for two columns.
+            ScrollView right = any || job != null ? Column(body, "character-side") : left;
             right.Add(UiKit.Text("Condition", "subtitle"));
             _needs = right.Put(UiKit.Text("", "wrap"));
             right.Add(UiKit.Text("Wounds", "subtitle"));
@@ -177,7 +178,7 @@ namespace Afterfall.Presentation.UI
             if (shown == _effectsShown) return;
             _effectsShown = shown;
             _effects.Clear();
-            foreach ((string text, bool helps) in lines) _effects.Add(UiKit.Text(text, helps ? "good" : "warn"));
+            foreach ((string text, bool helps) in lines) _effects.Add(UiKit.Text(text, helps ? "good" : "warn", "character-line"));
             if (lines.Count == 0) _effects.Add(UiKit.Text("Nothing changes the ordinary numbers.", "muted"));
         }
     }

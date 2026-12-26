@@ -38,6 +38,7 @@ namespace Afterfall.Presentation.UI
                 _pages[i].AddToClassList("newgame-page");
                 _pages[i].horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             }
+            _pages[0].AddToClassList("newgame-world");
             WorldPage(_pages[0]);
             MenuScreens.AddNewGameAreas(_pages[0], _pages[1], _pages[2], _setup);
             Seed(_pages[0]);

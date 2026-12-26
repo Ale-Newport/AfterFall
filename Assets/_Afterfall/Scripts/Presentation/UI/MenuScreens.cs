@@ -175,7 +175,7 @@ namespace Afterfall.Presentation.UI
             var head = Root.Put(UiKit.Div("row", "window-head"));
             head.Add(UiKit.Text("Controls", "title"));
             head.Add(UiKit.Div("spacer"));
-            head.Add(UiKit.Btn($"Close ({ui.App.Input.Name(ui.App.Input.Pause)})", () => ui.CloseWindow(), "btn--small", "window-close"));
+            head.Add(UiKit.Btn(ui.App.Input.Hint("Close (Esc)"), () => ui.CloseWindow(), "btn--small", "window-close"));
             var cols = Root.Put(UiKit.Div("row"));
             cols.AddToClassList("help-columns");
             // The keys as bound now (rebinding shows here at once), with how to use them.
