@@ -108,11 +108,11 @@ namespace Afterfall.Tests
             public WayToGoal Way = WayToGoal.Short;
             public System.Func<Vec3, bool> Reached = place => true;
 
-            /// <summary>Whether bodies stand where they are, with others all round them.</summary>
-            public bool Packed { set => _straight.IsBlocked = value ? (System.Func<Vec3, bool>)(p => true) : null; }
+            /// <summary>Where no body can go: into walls, or anywhere when others stand all round it.</summary>
+            public System.Func<Vec3, bool> Blocked { set => _straight.IsBlocked = value; }
 
             public bool HasLineOfSight(ZombieState zombie, Vec3 target) => true;
-            public bool LeadsTo(ZombieState zombie, Vec3 place) => Reached(place);
+            public WayToGoal WayTo(ZombieState zombie, Vec3 place) => Reached(place) ? WayToGoal.Whole : WayToGoal.Short;
             public void Apply(ZombieState z, ZombieArchetype a, ZombieDecision d, float dt) => _straight.Apply(z, a, d, dt);
 
             public ZombieNavStatus GetNavStatus(ZombieState zombie)
@@ -127,7 +127,7 @@ namespace Afterfall.Tests
         public void HeldUpByOthers_ItStaysWithItsPrey_AndLeavesTheDoorsBesideItAlone()
         {
             GameSession s = Quiet(5155);
-            var ways = new Ways { Way = WayToGoal.Whole, Packed = true };
+            var ways = new Ways { Way = WayToGoal.Whole, Blocked = place => true, Reached = place => false };
             s.Zombies.Adapter = ways;
             Vec3 p = s.Player.Position;
             Structure near = TestSupport.Build(s.World, "door_entrance", p + new Vec3(1.5f, 0f, 60f));
@@ -148,6 +148,25 @@ namespace Afterfall.Tests
             ways.Way = WayToGoal.Short;
             Stalled();
             Assert.AreEqual(near.Id, z.BreachTarget, "a wall is");
+        }
+
+        [Test]
+        public void OnceThereIsAWayIn_ItLeavesTheWallItBatters()
+        {
+            GameSession s = Quiet(5159);
+            var ways = new Ways { Reached = place => false, Blocked = place => s.Zombies.IsInsideBlocker(place, 0.35f) };
+            s.Zombies.Adapter = ways;
+            ZombieState z = AtTheBarricade(s, out Structure barricade);
+            TestSupport.Run(s, 4.0, 0.1);
+            Assert.AreEqual(barricade.Id, z.BreachTarget, "it goes on while there is no other way");
+            // Somebody opened the door beside it.
+            float health = barricade.Health;
+            ways.Reached = place => true;
+            ways.Way = WayToGoal.Whole;
+            for (int i = 0; i < 30 && z.BreachTarget.IsValid; i++) TestSupport.Run(s, 0.1, 0.1);
+            Assert.IsFalse(z.BreachTarget.IsValid);
+            Assert.AreEqual(health, barricade.Health, "without another blow");
+            Assert.AreEqual(ZombieMode.Chase, z.Mode, "and goes after the survivor");
         }
 
         [Test]

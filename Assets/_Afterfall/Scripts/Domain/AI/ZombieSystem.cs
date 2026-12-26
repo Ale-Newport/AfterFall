@@ -16,7 +16,7 @@ namespace Afterfall.Domain.AI
         public WayToGoal Way;
     }
 
-    /// <summary>What an adapter knows of the way to an infected's current destination.</summary>
+    /// <summary>What an adapter knows of an infected's way to a place, such as its current destination.</summary>
     public enum WayToGoal
     {
         /// <summary>It cannot tell (it moves bodies in straight lines).</summary>
@@ -35,7 +35,7 @@ namespace Afterfall.Domain.AI
     /// <summary>For adapters that can tell whether an infected gets to a place on foot.</summary>
     public interface IWayAdapter
     {
-        bool LeadsTo(ZombieState zombie, Vec3 place);
+        WayToGoal WayTo(ZombieState zombie, Vec3 place);
     }
 
     /// <summary>
@@ -299,6 +299,11 @@ namespace Afterfall.Domain.AI
             var d = new ZombieDecision { FaceTarget = true, FacePosition = target.Position };
             if (z.AttackCooldown <= 0f)
             {
+                if (WayRound(z))
+                {
+                    GiveUpBarrier(z);
+                    return false;
+                }
                 d.Attack = true;
                 z.AttackCooldown = a.AttackCooldown;
                 Noise.Emit(target.Position, 14f, now, "breach");

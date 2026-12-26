@@ -47,11 +47,12 @@ namespace Afterfall.Presentation
         private static NavMeshPath _probe;
 
         /// <summary>Whether a way over the NavMesh leads from one place all the way to another.</summary>
-        public static bool Whole(Vector3 from, Vector3 to, int areas)
+        public static WayToGoal Way(Vector3 from, Vector3 to, int areas)
         {
-            if (!NavMesh.SamplePosition(from, out NavMeshHit a, 1.5f, areas) || !NavMesh.SamplePosition(to, out NavMeshHit b, 0.7f, areas)) return false;
+            if (!NavMesh.SamplePosition(from, out NavMeshHit a, 1.5f, areas)) return WayToGoal.Unknown;
+            if (!NavMesh.SamplePosition(to, out NavMeshHit b, 0.7f, areas)) return WayToGoal.Short;
             if (_probe == null) _probe = new NavMeshPath();
-            return NavMesh.CalculatePath(a.position, b.position, areas, _probe) && _probe.status == NavMeshPathStatus.PathComplete;
+            return NavMesh.CalculatePath(a.position, b.position, areas, _probe) && _probe.status == NavMeshPathStatus.PathComplete ? WayToGoal.Whole : WayToGoal.Short;
         }
 
         public void Clear() => _routes.Clear();
@@ -158,7 +159,7 @@ namespace Afterfall.Presentation
             };
         }
 
-        public bool LeadsTo(ZombieState zombie, Vec3 place) => SleepRoutes.Whole(zombie.Position.ToUnity(), place.ToUnity(), NavMesh.AllAreas);
+        public WayToGoal WayTo(ZombieState zombie, Vec3 place) => SleepRoutes.Way(zombie.Position.ToUnity(), place.ToUnity(), NavMesh.AllAreas);
 
         public void Apply(ZombieState zombie, ZombieArchetype archetype, ZombieDecision decision, float dt)
         {

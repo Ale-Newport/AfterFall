@@ -216,11 +216,10 @@ namespace Afterfall.Presentation
             return s;
         }
 
-        public bool LeadsTo(ZombieState zombie, Vec3 place)
+        public WayToGoal WayTo(ZombieState zombie, Vec3 place)
         {
             ZombieView v = _gc.Sync.ZombieViewOf(zombie.Id);
-            if (v == null || !v.OnNavMesh) return true;
-            return SleepRoutes.Whole(v.transform.position, place.ToUnity(), v.Agent.areaMask);
+            return v == null || !v.OnNavMesh ? WayToGoal.Unknown : SleepRoutes.Way(v.transform.position, place.ToUnity(), v.Agent.areaMask);
         }
 
         public void Apply(ZombieState zombie, ZombieArchetype archetype, ZombieDecision decision, float dt)

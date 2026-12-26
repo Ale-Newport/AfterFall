@@ -56,7 +56,21 @@ namespace Afterfall.Domain.AI
             double r = door.Yaw * Math.PI / 180.0;
             var across = new Vec3((float)Math.Sin(r) * BeforeDoor, 0f, (float)Math.Cos(r) * BeforeDoor);
             if (Vec3.DistanceXZ(door.Position - across, z.Position) < Vec3.DistanceXZ(door.Position + across, z.Position)) across = across * -1f;
-            return ways.LeadsTo(z, door.Position + across) || ways.LeadsTo(z, door.Position - across);
+            return ways.WayTo(z, door.Position + across) != WayToGoal.Short || ways.WayTo(z, door.Position - across) != WayToGoal.Short;
+        }
+
+        /// <summary>
+        /// Whether there is a way in by now that needs no breaking: somebody opened the door beside it, or others got through
+        /// elsewhere. Asked before every blow, so the rest of them pour through the first gap.
+        /// </summary>
+        private bool WayRound(ZombieState z) => Adapter is IWayAdapter ways && ways.WayTo(z, GoalOf(z)) == WayToGoal.Whole;
+
+        /// <summary>It thinks for itself again for a while, and may lose interest, before it tries another barrier.</summary>
+        private static void GiveUpBarrier(ZombieState z)
+        {
+            z.BreachTarget = EntityId.None;
+            z.StallTime = 0f;
+            z.LastGoalDistance = -1f;
         }
 
         /// <summary>A door that was opened or broken in the meantime holds nobody up any more.</summary>
@@ -80,13 +94,7 @@ namespace Afterfall.Domain.AI
             if (z.StallTime >= StallSeconds)
             {
                 // Others stand in the way: from close by it strikes over them, from farther off it gives up.
-                if (Vec3.DistanceXZ(target.Position, z.Position) > BreachReach + FootprintRadius(target))
-                {
-                    z.BreachTarget = EntityId.None;
-                    // It thinks for itself again for a while, and may lose interest, before it tries another barrier.
-                    z.StallTime = 0f;
-                    z.LastGoalDistance = -1f;
-                }
+                if (Vec3.DistanceXZ(target.Position, z.Position) > BreachReach + FootprintRadius(target)) GiveUpBarrier(z);
                 return false;
             }
             z.AttackCooldown = Math.Max(0f, z.AttackCooldown - dt);
