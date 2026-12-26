@@ -2,6 +2,7 @@ using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.World;
 using Afterfall.Services;
@@ -79,30 +80,6 @@ namespace Afterfall.Tests
             door.DoorOpen = true;
             s.Zombies.Tick(0.1);
             Assert.IsFalse(z.BreachTarget.IsValid, "nobody batters a door that stands open");
-        }
-
-        [TestCase(20f, false, 1)]
-        [TestCase(100f, false, 0)]
-        [TestCase(100f, true, 1)]
-        public void OnlyADoorNearby_IsSaidToBeNearby(float away, bool own, int told)
-        {
-            GameSession s = Quiet(5154);
-            Vec3 p = s.Player.Position;
-            Structure door = TestSupport.Build(s.World, "door_interior", p + new Vec3(0f, 0f, away));
-            door.PlayerBuilt = own;
-            door.Health = 1e6f;
-            var warnings = new System.Collections.Generic.List<string>();
-            s.Events.Subscribe<Notification>(n =>
-            {
-                if (n.Message.Contains("breaking through")) warnings.Add(n.Message);
-            });
-            ZombieState z = s.Zombies.Spawn(p + new Vec3(0f, 0f, away + 1f), "wanderer", new DeterministicRandom(5));
-            z.Mode = ZombieMode.Investigate;
-            z.MoveTarget = p + new Vec3(0f, 0f, away - 3f);
-            z.StallTime = ZombieSystem.StallSeconds + 0.1f;
-            for (int i = 0; i < 150 && door.Health >= 1e6f; i++) s.Zombies.Tick(0.1);
-            Assert.Less(door.Health, 1e6f, "it batters the door");
-            Assert.AreEqual(told, warnings.Count, string.Join(" ", warnings));
         }
 
         [Test]
@@ -400,6 +377,84 @@ namespace Afterfall.Tests
             ZombieState fifth = Stalled(s, p + new Vec3(0.2f, 0f, 58.6f), noise, 20);
             Turn(s, fifth);
             Assert.IsFalse(fifth.BreachTarget.IsValid, "over the heads of those at the wire it does not reach the wall");
+        }
+
+        [Test]
+        public void ABurningBodyAtTheDoor_DoesNotTakeThemOffTheDoor()
+        {
+            GameSession s = Quiet(5170);
+            Vec3 p = s.Player.Position, noise = p + new Vec3(0f, 0f, 66f);
+            Structure door = TestSupport.Build(s.World, "door_entrance", p + new Vec3(0f, 0f, 60f));
+            door.Health = 1e6f;
+            s.Zombies.Adapter = new Ways { Seen = at => false, Reached = at => at.Z < door.Position.Z, Blocked = at => s.Zombies.IsInsideBlocker(at, 0.35f) };
+            var body = new CorpseState { Id = s.World.Ids.Allocate(), Position = p + new Vec3(0.6f, 0f, 59f), Yaw = 90f, DiedAt = s.Now, FireLeft = CorpseRules.BurnSeconds - CorpseRules.FlareSeconds };
+            s.World.AddCorpse(body);
+            ZombieState z = Stalled(s, p + new Vec3(0f, 0f, 59.1f), noise, 5);
+            z.Health = 1000f;
+            Assert.Less(Vec3.Distance(CorpseRules.Middle(body), z.Position), CorpseRules.FireRange);
+            TestSupport.Run(s, 9.0, 0.1);
+            Assert.Less(z.Health, 990f, "it stands in the flames");
+            Assert.AreEqual(door.Id, z.BreachTarget, "and batters on");
+            Assert.AreEqual(noise, z.LastKnownTarget, "after what it heard behind the door");
+            Assert.Less(door.Health, 1e6f - 4f * 12f, "blow after blow");
+        }
+
+        // Over the NavMesh the way to a wire ends at its foot, on this side of it or on the other.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TheWireThatCutsThem_DoesNotMakeThemForgetWhatTheyAreAfter(bool footOnThisSide)
+        {
+            GameSession s = Quiet(5171);
+            Vec3 p = s.Player.Position, noise = p + new Vec3(0f, 0f, 70f);
+            Structure wire = TestSupport.Build(s.World, "barbed_wire_fence", p + new Vec3(0f, 0f, 60f));
+            s.Zombies.Adapter = new Ways { Seen = at => false, Reached = at => footOnThisSide && at.Z < wire.Position.Z + 0.1f, Blocked = at => s.Zombies.IsInsideBlocker(at, 0.35f) };
+            ZombieState z = Stalled(s, p + new Vec3(0f, 0f, 59.1f), noise, 5);
+            z.Health = 1000f;
+            for (int i = 0; i < 400 && s.World.Structures.ContainsKey(wire.Id); i++) TestSupport.Run(s, 0.1, 0.1);
+            Assert.IsFalse(s.World.Structures.ContainsKey(wire.Id), "it tears the wire down");
+            Assert.Less(z.Health, 1000f, "and is cut");
+            float nearest = float.MaxValue;
+            for (int i = 0; i < 100; i++)
+            {
+                TestSupport.Run(s, 0.1, 0.1);
+                nearest = System.Math.Min(nearest, Vec3.DistanceXZ(z.Position, noise));
+            }
+            Assert.Less(nearest, ZombieBrain.InvestigateArrival + 0.2f, "then it goes on to where the noise was");
+        }
+
+        [Test]
+        public void OnlyADoorNearTheSurvivor_IsReported()
+        {
+            GameSession s = Quiet(5172);
+            Vec3 p = s.Player.Position;
+            var told = new System.Collections.Generic.List<string>();
+            s.Events.Subscribe<Notification>(n => told.Add(n.Message));
+            var ways = new Ways { Seen = at => false, Blocked = at => s.Zombies.IsInsideBlocker(at, 0.35f) };
+            s.Zombies.Adapter = ways;
+            void Battered(float off)
+            {
+                ways.Reached = at => at.Z < p.Z + off;
+                Structure door = TestSupport.Build(s.World, "door_entrance", p + new Vec3(0f, 0f, off));
+                door.PlayerBuilt = false;
+                float whole = door.Health;
+                ZombieState z = Stalled(s, p + new Vec3(0f, 0f, off - 0.9f), p + new Vec3(0f, 0f, off + 6f), 5);
+                for (int i = 0; i < 100; i++) s.Zombies.Tick(0.1);
+                Assert.Less(door.Health, whole, "it batters the door");
+                s.World.Zombies.Remove(z.Id);
+            }
+            Battered(120f);
+            Assert.IsEmpty(told, "a hundred metres off nobody knows of it");
+            Battered(20f);
+            Assert.AreEqual(new[] { "The infected are breaking through an entrance door nearby!" }, told);
+
+            // Of what they built themselves they hear wherever they are.
+            told.Clear();
+            ways.Reached = at => at.Z < p.Z + 140f;
+            Structure own = TestSupport.Build(s.World, "barricade", p + new Vec3(0f, 0f, 140f));
+            Stalled(s, p + new Vec3(0f, 0f, 138.8f), p + new Vec3(0f, 0f, 146f), 5);
+            for (int i = 0; i < 60 && told.Count == 0; i++) s.Zombies.Tick(0.1);
+            Assert.IsTrue(own.PlayerBuilt);
+            Assert.AreEqual(new[] { "The infected are breaking through your Log Barricade!" }, told);
         }
 
         [Test]

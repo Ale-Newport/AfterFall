@@ -5,6 +5,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Events;
+using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
 
 namespace Afterfall.Domain.AI
@@ -332,13 +333,13 @@ namespace Afterfall.Domain.AI
                 if ((target.PlayerBuilt || Nearby(target.Position)) && (!_breachWarnings.TryGetValue(target.Id, out double last) || now - last > 20.0))
                 {
                     _breachWarnings[target.Id] = now;
-                    string what = target.PlayerBuilt ? $"your {def?.Name ?? "structure"}" : $"a {(def?.Name ?? "door").ToLowerInvariant()} nearby";
+                    string what = target.PlayerBuilt ? $"your {def?.Name ?? "structure"}" : Names.Article(def?.Name ?? "door") + " nearby";
                     _bus?.Publish(new Notification($"The infected are breaking through {what}!", Severity.Danger));
                 }
                 if (Construction.Damage(target, a.AttackDamage * StructureDamageMultiplier * _world.Settings.EnemyDamage, "the infected"))
                     z.BreachTarget = EntityId.None;
                 // Barbed wire cuts whoever tears at it.
-                if (def != null && def.Thorns > 0f && Damage(z.Id, def.Thorns, target.Position))
+                if (def != null && def.Thorns > 0f && Damage(z.Id, def.Thorns, target.Position, new HitImpact { FromNobody = true }))
                 {
                     z.BreachTarget = EntityId.None;
                     return true;
@@ -435,7 +436,7 @@ namespace Afterfall.Domain.AI
             return z;
         }
 
-        /// <summary>Damages a zombie. Being hit reveals the attacker's position. Returns true if it died.</summary>
+        /// <summary>Damages a zombie. Being hit reveals the attacker's position (see <see cref="HitImpact.FromNobody"/>). Returns true if it died.</summary>
         public bool Damage(EntityId id, float amount, Vec3 attackerPosition) => Damage(id, amount, attackerPosition, default);
 
         /// <summary>As above, with what the blow does besides the harm: throwing back, staggering, knocking down.</summary>
@@ -467,7 +468,7 @@ namespace Afterfall.Domain.AI
             }
             if (!Cripple(z, a, impact)) Feel(z, attackerPosition, impact);
             Announce(z, attackerPosition, amount, impact);
-            Notice(z, attackerPosition, impact);
+            if (!impact.FromNobody) Notice(z, attackerPosition, impact);
             return false;
         }
     }

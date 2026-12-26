@@ -394,7 +394,7 @@ namespace Afterfall.Domain.Items
             if (d.Effect == DeviceRules.Fire)
             {
                 foreach (ZombieState z in new List<ZombieState>(_world.Zombies.Values))
-                    if (!z.IsDead && Vec3.DistanceXZ(z.Position, s.Position) < d.Radius) _zombies.Damage(z.Id, DeviceRules.FireDps * dt, s.Position);
+                    if (!z.IsDead && Vec3.DistanceXZ(z.Position, s.Position) < d.Radius) _zombies.Damage(z.Id, DeviceRules.FireDps * dt, s.Position, new HitImpact { FromNobody = true });
                 Vec3? player = PlayerPosition?.Invoke();
                 if (player.HasValue && Vec3.DistanceXZ(player.Value, s.Position) < d.Radius)
                     DamagePlayer?.Invoke(DeviceRules.FirePlayerDps * dt, "the flames of a " + Names.Common(_content.Items.NameOf(s.SourceItem)), s.Position);

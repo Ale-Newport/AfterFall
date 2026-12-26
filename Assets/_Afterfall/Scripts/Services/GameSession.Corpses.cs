@@ -307,7 +307,7 @@ namespace Afterfall.Services
             }
             if (scorched && !Player.InVehicle && !Asleep) DamagePlayer(CorpseRules.FireDamage * dt, "a fire");
             _scorched.Sort((a, b) => a.Value.CompareTo(b.Value));
-            foreach (EntityId id in _scorched) Zombies.Damage(id, CorpseRules.FireDamage * dt, World.Zombies[id].Position);
+            foreach (EntityId id in _scorched) Zombies.Damage(id, CorpseRules.FireDamage * dt, World.Zombies[id].Position, new Domain.AI.HitImpact { FromNobody = true });
             _caught.Sort((a, b) => a.Id.Value.CompareTo(b.Id.Value));
             foreach (CorpseState c in _caught) SetAlight(c);
             foreach (CorpseState c in _burning)

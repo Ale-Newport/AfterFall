@@ -177,6 +177,26 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void WhoeverFollowsANoise_GoesOnThroughTheFlamesOfABottle()
+        {
+            GameSession s = Alone(new Vec3(0f, 0f, 90f), out ZombieState z);
+            DeviceStats fire = s.Content.Items.Get("molotov").Device;
+            Vec3 at = s.Player.Position + new Vec3(0f, 0f, 12f);
+            Assert.IsTrue(s.ThrowItem(Hold(s, "molotov"), at, EntityId.None).Ok);
+            // Nobody in sight, and the breaking of the glass has died away.
+            s.Player.Position += new Vec3(0f, 0f, -40f);
+            TestSupport.Run(s, 2.5, 0.1);
+            z.Position = at + new Vec3(0f, 0f, -fire.Radius - 0.5f);
+            z.Mode = ZombieMode.Investigate;
+            z.MoveTarget = at + new Vec3(0f, 0f, 8f);
+            z.Health = 1000f;
+            TestSupport.Run(s, 8.0, 0.1);
+            Assert.AreEqual(1, Devices(s).Count, "it still burns");
+            Assert.Less(z.Health, 1000f, "it was burnt on its way");
+            Assert.Greater(z.Position.Z, at.Z + fire.Radius, "and is through");
+        }
+
+        [Test]
         public void ASetDevice_IsSaved_WithItsArmingTime_AndCanBePickedUpUntilItGoes()
         {
             GameSession s = Alone(new Vec3(0f, 0f, 60f), out _);
