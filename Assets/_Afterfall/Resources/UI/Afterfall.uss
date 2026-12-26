@@ -697,7 +697,7 @@
 .character-name { font-size: 26px; -unity-font-style: bold; color: rgb(240, 232, 208); white-space: normal; }
 .character-facts { margin-top: 6px; }
 .character-trait { padding: 5px 8px; margin-bottom: 4px; background-color: rgba(0, 0, 0, 0.28); border-radius: 5px; }
-.skill { margin-bottom: 7px; }
+.skill { margin-bottom: 3px; }
 .skill > .bar { margin-left: 3px; }
 .skill-name { font-size: 16px; -unity-font-style: bold; }
 .skill-learning { font-size: 13px; color: rgb(238, 205, 120); }
