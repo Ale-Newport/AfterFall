@@ -69,6 +69,8 @@ namespace Afterfall.Presentation
             _cableRoot.gameObject.SetActive(visible);
             _zoneRoot.gameObject.SetActive(visible);
             if (_fog != null) _fog.SetActive(visible);
+            // The fog asks how far away everything is, also where the graphics settings do without that.
+            CameraSetup.NeedDepth(_gc.CameraRig.Camera, visible);
             if (!visible)
             {
                 _selectionRing.SetActive(false);
@@ -272,50 +274,18 @@ namespace Afterfall.Presentation
             ExplorationState e = _gc.Session.World.Exploration;
             int n = e.CellsPerSide;
             _fogTex = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, name = "FogOfWar" };
-            // A terrain-following grid so the fog sits just above the ground everywhere (at most 256² cells,
-            // on the coarse map heights in a chunked world so no terrain tiles are made for it).
-            WorldLayout l = _gc.Session.World.Layout;
-            int steps = Mathf.Min(n, 256);
-            float step = n * e.CellSize / steps;
-            int verts = steps + 1;
-            var mesh = new Mesh { name = "FogGrid", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-            var v = new Vector3[verts * verts];
-            var uv = new Vector2[verts * verts];
-            for (int z = 0; z < verts; z++)
-                for (int x = 0; x < verts; x++)
-                {
-                    float wx = Mathf.Min(x * step, l.Size);
-                    float wz = Mathf.Min(z * step, l.Size);
-                    float h = Mathf.Max(l.IsChunked ? l.MapHeightAt(wx, wz) : l.HeightAt(wx, wz), l.WaterLevel) + (l.IsChunked ? 24f : 9f);
-                    v[z * verts + x] = new Vector3(wx, h, wz);
-                    uv[z * verts + x] = new Vector2(wx / (n * e.CellSize), wz / (n * e.CellSize));
-                }
-            var tris = new int[steps * steps * 6];
-            int t = 0;
-            for (int z = 0; z < steps; z++)
-                for (int x = 0; x < steps; x++)
-                {
-                    int i = z * verts + x;
-                    tris[t++] = i;
-                    tris[t++] = i + verts;
-                    tris[t++] = i + 1;
-                    tris[t++] = i + 1;
-                    tris[t++] = i + verts;
-                    tris[t++] = i + verts + 1;
-                }
-            mesh.vertices = v;
-            mesh.uv = uv;
-            mesh.triangles = tris;
-            mesh.RecalculateNormals();
-            mesh.RecalculateBounds();
-            _fog = new GameObject("FogOfWar");
-            // Built in world coordinates under the world anchor (the floating origin moves it).
-            _fog.transform.SetParent(_gc.WorldRoot, false);
-            _fog.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var r = _fog.AddComponent<MeshRenderer>();
-            r.sharedMaterial = MaterialLibrary.UnlitTransparentTextured(_fogTex);
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            r.receiveShadows = false;
+            // One sheet over the whole picture; its shader finds out where each pixel stands.
+            var mesh = new Mesh
+            {
+                name = "FogSheet",
+                vertices = new[] { new Vector3(-1f, -1f, 0f), new Vector3(-1f, 3f, 0f), new Vector3(3f, -1f, 0f) },
+                triangles = new[] { 0, 1, 2 },
+                bounds = new Bounds(Vector3.zero, Vector3.one * 3e5f)
+            };
+            var unseen = new Material(Resources.Load<Shader>("FogOfWar")) { name = "Fog of war" };
+            unseen.SetTexture("_Unseen", _fogTex);
+            unseen.SetFloat("_PerMetre", 1f / (n * e.CellSize));
+            _fog = Shapes.Mesh(_gc.WorldRoot, "FogOfWar", mesh, unseen, Vector3.zero, null, false);
             RefreshFog();
         }
 

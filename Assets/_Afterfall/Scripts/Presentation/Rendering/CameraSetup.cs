@@ -29,6 +29,13 @@ namespace Afterfall.Presentation
             Set(data, "stopNaN", true);
         }
 
+        /// <summary>Has the camera keep a picture of the distances even where the quality level does not ask for one.</summary>
+        public static void NeedDepth(Camera cam, bool needed)
+        {
+            Component data = cam != null && DataType != null ? cam.GetComponent(DataType) : null;
+            if (data != null) Set(data, "requiresDepthOption", needed ? "On" : "UsePipelineSettings");
+        }
+
         /// <summary>Sets a property by name; enum values may be given as their names.</summary>
         public static void Set(Component data, string property, object value)
         {
