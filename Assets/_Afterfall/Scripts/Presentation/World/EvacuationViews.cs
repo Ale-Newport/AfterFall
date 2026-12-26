@@ -34,6 +34,7 @@ namespace Afterfall.Presentation
         private Transform _root, _bus;
         private Mesh _board;
         private Light _lamp;
+        private readonly Light[] _signLamps = new Light[2];
         private GameObject _glow;
         private readonly List<Person> _people = new List<Person>();
         private readonly List<VehicleView> _cars = new List<VehicleView>();
@@ -47,6 +48,10 @@ namespace Afterfall.Presentation
         };
 
         private static readonly int[] Variants = { 8, 3, 2, 4, 7 };
+
+        // How far the lamps over the sign stand from its middle, and how they look down at it.
+        private const float SignLampAside = 1.05f;
+        private static readonly Quaternion SignLampTilt = Quaternion.Euler(40f, 0f, 0f);
 
         public void Initialize(GameController gc) => _gc = gc;
 
@@ -74,7 +79,11 @@ namespace Afterfall.Presentation
             bool lit = _here && CityLights.Night > .05f;
             if (_glow.activeSelf != lit) _glow.SetActive(lit);
             bool near = lit && far < LampReach;
-            if (_lamp.enabled != near) _lamp.enabled = near;
+            if (_lamp.enabled != near)
+            {
+                _lamp.enabled = near;
+                foreach (Light l in _signLamps) l.enabled = near;
+            }
             People(_here && far < PeopleShown);
         }
 
@@ -126,11 +135,35 @@ namespace Afterfall.Presentation
             float mast = Ground(3.3f, 2.2f);
             b.Cylinder(new Vector3(3.3f, mast - .1f, 2.2f), new Vector3(3.3f, mast + 3.7f, 2.2f), .045f, .035f, 8);
             b.Box(new Vector3(3.3f, mast + 3.75f, 2.3f), new Vector3(.6f, .3f, .16f), Quaternion.Euler(24f, 0f, 0f), .02f);
+            // Two lamps on arms before the board: the floodlight stands behind its face.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var head = new Vector3(side * SignLampAside, ground + 3.32f, 4.12f);
+                b.Cylinder(new Vector3(head.x, ground + 2.86f, 3.38f), new Vector3(head.x, head.y + .06f, 4.06f), .014f, .014f, 6);
+                b.Box(head, new Vector3(.2f, .07f, .12f), SignLampTilt, .012f);
+            }
             const string title = "EVACUATION POST";
             PlanBuilder.Lettering(b, title, new Vector3(0f, ground + 2.55f, 3.43f), Vector3.forward, SignLetters.Fit(title, 3.7f, .38f), new Color(.82f, .8f, .68f));
             _board = b.Build("Evacuation board");
             Shapes.Mesh(_root, "Board", _board, MaterialLibrary.Surface(Surface.PaintedMetal, Color.white, .3f, .1f), Vector3.zero);
             _glow = Shapes.Mesh(_root, "Lamp glass", MeshFactory.Box(new Vector3(.52f, .22f, .02f), .004f), CityLights.CarLamp, new Vector3(3.3f, mast + 3.72f, 2.395f), Quaternion.Euler(24f, 0f, 0f), false);
+            for (int i = 0; i < _signLamps.Length; i++)
+            {
+                var head = new Vector3((i * 2 - 1) * SignLampAside, ground + 3.32f, 4.12f);
+                Shapes.Mesh(_root, "Sign lamp glass", MeshFactory.Box(new Vector3(.16f, .012f, .09f), .003f), CityLights.CarLamp, head + SignLampTilt * new Vector3(0f, -.037f, 0f), SignLampTilt, false).transform.SetParent(_glow.transform, true);
+                Light l = _signLamps[i] = new GameObject("Sign lamp").AddComponent<Light>();
+                l.transform.SetParent(_root, false);
+                l.transform.localPosition = head + SignLampTilt * new Vector3(0f, -.05f, 0f);
+                l.transform.localRotation = Quaternion.LookRotation(new Vector3(0f, -.8f, -.68f));
+                l.type = LightType.Spot;
+                l.spotAngle = 124f;
+                l.innerSpotAngle = 60f;
+                l.range = 3.5f;
+                l.intensity = 1.6f;
+                l.color = new Color(1f, .95f, .84f);
+                l.shadows = LightShadows.None;
+                l.enabled = false;
+            }
             _glow.SetActive(false);
             _lamp = new GameObject("Floodlight").AddComponent<Light>();
             _lamp.transform.SetParent(_root, false);
