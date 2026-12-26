@@ -47,7 +47,8 @@ float2 AfterfallBlastAt(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, clam
         billow = billow * 0.58 + (small.r * 0.5 + small.g * 0.5) * 0.42;
         cracks = small.b;
     }
-    float body = saturate(min(sum, 1.0) * 1.7 + (billow - 0.64) * 3.0);
+    // It bursts out in tongues and lumps and closes up as it slows.
+    float body = saturate(min(sum, 1.0) * 1.7 + (billow - 0.64) * lerp(4.4, 3.0, saturate(t * 1.5)));
     float4 plan = SAMPLE_TEXTURE2D_LOD(field, clampSmp, p.xz / AFTERFALL_SMOKE_SPAN + 0.5, 0.0);
     body *= smoothstep(0.42, 0.58, plan.y) * saturate((blast.ceiling - p.y) * 20.0) * step(-0.5, p.y - plan.z);
     return float2(body, core);
@@ -55,12 +56,14 @@ float2 AfterfallBlastAt(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, clam
 
 // rgb: light that comes out of it (its own and what `sky` and `sunlight` give), w: what gets through.
 float4 AfterfallBlastRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, clampSmp), AfterfallBlast blast, float3 eye, float3 ray, float near, float far, float steps, float dither,
-    float3 sky, float3 sunlight, float glow, out float where)
+    float3 sky, float3 sunlight, float glow, float more, out float where)
 {
     float t = blast.age, lasts = AfterfallBlastLasts(blast.size), old = saturate(t / lasts);
     // Hot for an instant; the last fire is seen through the smoke that closes over it.
-    float heat = 1.25 * exp(-t / 0.42) * smoothstep(1.7, 0.5, t);
+    float heat = 1.2 * exp(-t / 0.38) * smoothstep(1.7, 0.5, t);
     float thick = lerp(3.4, 0.7, saturate(t / 6.0)) * pow(1.0 - old, 1.2) / blast.size;
+    // Held in by a room it thins as it runs along the ceiling and into the next one.
+    if (blast.ceiling < 50.0) thick *= lerp(1.0, 0.42, saturate(t / 2.0));
     float3 soot = lerp(float3(0.035, 0.032, 0.03), float3(0.2, 0.195, 0.19), saturate(t / 7.0));
     float through = 1.0, weight = 0.0, pace = (far - near) / steps, at = near + pace * dither;
     float3 gathered = float3(0.0, 0.0, 0.0);
@@ -75,7 +78,7 @@ float4 AfterfallBlastRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
         {
             float gone = 1.0 - exp(-here.x * thick * pace * saturate((at - 0.3) / 1.2));
             float hot = heat * (0.55 + 0.75 * here.y) + (cracks - 0.62) * (0.35 + heat * 1.1) - (1.0 - here.y) * 0.32 * saturate(t * 3.0);
-            float3 fire = AfterfallFlameColour(max(hot, 0.0) * 1.5) * smoothstep(0.05, 0.4, hot) * (1.0 + 5.0 * exp(-t / 0.09));
+            float3 fire = AfterfallFireHue(AfterfallFlameColour(max(hot, 0.0) * 1.3) * smoothstep(0.05, 0.4, hot), more) * (1.0 + 5.0 * exp(-t / 0.08));
             float beyond = AfterfallBlastAt(TEXTURE3D_ARGS(noise, smp), TEXTURE2D_ARGS(field, clampSmp), blast, p + blast.sun * 0.7 * blast.size, 0.0, unused).x;
             float lit = exp(-(beyond * 1.5 + here.x * 0.4) * thick * 0.75);
             float open_ = 0.35 + 0.65 * exp(-here.y * 1.7);

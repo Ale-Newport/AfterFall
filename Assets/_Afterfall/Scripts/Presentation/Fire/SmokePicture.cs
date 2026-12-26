@@ -14,8 +14,11 @@ namespace Afterfall.Presentation
     /// </summary>
     internal sealed class SmokePicture
     {
-        // Before the small puffs and the flames, or after them.
-        private const int Behind = 3009, Before = 3017;
+        // Before the small puffs and the flames, after them, or after the haloes of the lamps as well (CityGlow.shader).
+        private const int Behind = 3009, Before = 3017, Over = 3021;
+
+        // Nearer than this no lamp stands between the eye and a cloud (m).
+        private const float Near = 25f;
 
         private static readonly int CoverId = Shader.PropertyToID("_Cover"), PictureId = Shader.PropertyToID("_AfterfallClouds");
 
@@ -78,7 +81,7 @@ namespace Afterfall.Presentation
             bool before = false;
             if (!inside)
                 foreach (FlameView f in FlameView.Giving) before |= Vector3.Distance(f.transform.position, eye) < front;
-            int queue = before ? Behind : Before;
+            int queue = before ? Behind : front < Near ? Over : Before;
             if (_over.renderQueue != queue) _over.renderQueue = queue;
 
             // The part of the view they cover.

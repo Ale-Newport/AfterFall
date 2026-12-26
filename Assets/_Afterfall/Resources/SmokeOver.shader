@@ -47,16 +47,18 @@ Shader "Hidden/Afterfall/SmokeOver"
             {
                 int2 at = (int2)input.positionCS.xy, last = (int2)_CameraDepthTexture_TexelSize.zw - 1;
                 float eye = LinearEyeDepth(LOAD_TEXTURE2D_X(_CameraDepthTexture, at).r, _ZBufferParams);
-                float2 place = (at + 0.5) * 0.5 - 0.5;
-                int2 low = (int2)floor(place);
-                float2 f = place - low;
+                float2 place = (at + 0.5) * 0.5;
+                int2 middle = (int2)floor(place);
+                float2 f = place - middle;
                 float4 sum = 0.0;
                 float weight = 1e-5;
-                for (int i = 0; i < 4; i++)
+                for (uint i = 0u; i < 9u; i++)
                 {
-                    int2 c = int2(i & 1, i >> 1), from = clamp(low + c, 0, last >> 1);
+                    int2 c = (int2)uint2(i % 3u, i / 3u) - 1, from = clamp(middle + c, 0, last >> 1);
                     float there = LinearEyeDepth(LOAD_TEXTURE2D_X(_CameraDepthTexture, min(from * 2, last)).r, _ZBufferParams);
-                    float k = ((c.x ? f.x : 1.0 - f.x) * (c.y ? f.y : 1.0 - f.y) + 0.002) / (0.04 + abs(there - eye) / min(there, eye));
+                    // Every other pixel of a row weighs as much as those between, so what the steps leave behind cancels out.
+                    float2 share = float2(c == 0) * 0.5 + float2(c < 0) * (0.5 - 0.5 * f) + float2(c > 0) * 0.5 * f;
+                    float k = (share.x * share.y + 0.001) / (0.04 + abs(there - eye) / min(there, eye));
                     sum += LOAD_TEXTURE2D_X(_AfterfallClouds, from) * k;
                     weight += k;
                 }

@@ -17,7 +17,7 @@ Shader "Hidden/Afterfall/SmokeCloud"
     TEXTURE3D(_AfterfallCloudNoise);
     SAMPLER(sampler_AfterfallCloudNoise);
     TEXTURE2D(_CloudPlan);
-    float4 _AfterfallFireLook; // brightness for the hour's exposure
+    float4 _AfterfallFireLook; // brightness for the hour's exposure; z: colour for its grading
     float4 _CloudMiddle; // xyz, steps
     float4 _CloudState;  // smoke: reach, thickness, height, age; blast: age, size, a number of its own, ceiling
     float4 _CloudDrift;  // smoke: metres the wind has carried it; blast: metres a second; w: a number of its own
@@ -54,7 +54,9 @@ Shader "Hidden/Afterfall/SmokeCloud"
         float3 a = (_CloudLow.xyz - eye) / ray, b = (_CloudHigh.xyz - eye) / ray;
         near = max(max(min(a.x, b.x), min(a.y, b.y)), max(min(a.z, b.z), 0.05));
         far = min(min(min(max(a.x, b.x), max(a.y, b.y)), max(a.z, b.z)), solid);
-        dither = InterleavedGradientNoise(input.positionCS.xy, 0);
+        // Four pixels in a square share the work of four times the steps: SmokeOver.shader averages them again exactly.
+        int2 at = (int2)input.positionCS.xy & 1;
+        dither = (at.y == 0 ? (at.x == 0 ? 0.125 : 0.625) : (at.x == 0 ? 0.875 : 0.375));
         return far > near;
     }
 
@@ -130,7 +132,7 @@ Shader "Hidden/Afterfall/SmokeCloud"
                 float3 at = _WorldSpaceCameraPos + ray * away, sky, side, sun, lamps;
                 LightAt(at, (pixel + 0.5) * _CameraDepthTexture_TexelSize.xy, sky, side, sun, lamps);
                 // Lamps and fires light it from inside.
-                float3 color = 0.44 * (sky * (found.x * 0.75) + side * (found.z * 0.18) + sun * (found.y * 0.42) + lamps * (found.z * 0.5));
+                float3 color = float3(0.545, 0.555, 0.57) * (sky * (found.x * 0.75) + side * (found.z * 0.26) + sun * (found.y * 0.42) + lamps * (found.z * 0.42));
                 return InTheAir(color, 1.0 - found.w, at, pixel);
             }
             ENDHLSL
@@ -180,7 +182,7 @@ Shader "Hidden/Afterfall/SmokeCloud"
                 float3 sky, side, sun, lamps;
                 LightAt(_WorldSpaceCameraPos + ray * min(near + blast.size, far), (pixel + 0.5) * _CameraDepthTexture_TexelSize.xy, sky, side, sun, lamps);
                 float4 found = AfterfallBlastRay(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), TEXTURE2D_ARGS(_CloudPlan, sampler_LinearClamp), blast, eye, ray, near, far,
-                    _CloudMiddle.w, dither, sky + lamps * 0.6, sun * 0.8, _AfterfallFireLook.x, away);
+                    _CloudMiddle.w, dither, sky + lamps * 0.6, sun * 0.8, _AfterfallFireLook.x, _AfterfallFireLook.z, away);
                 return InTheAir(found.rgb, 1.0 - found.w, _WorldSpaceCameraPos + ray * away, pixel);
             }
             ENDHLSL
