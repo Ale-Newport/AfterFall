@@ -144,6 +144,38 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void TickBox_WithoutAWidth_IsFound()
+        {
+            PanelBox box = Box("the tick box", PanelKind.Control, 1, 330, 112, 0, 22), field = Box("a field", PanelKind.Control, 0, 112, 112, 218, 24);
+            box.NeedsWidth = 20;
+            StringAssert.Contains("the tick box is 0 wide and needs 20", Wrong(Window(field, box)));
+            box.Place = box.Ink = new PanelRect(300, 112, 28, 22);
+            Assert.AreEqual("", Wrong(Window(field, box)));
+        }
+
+        [Test]
+        public void Message_OverAButtonOfAWindow_IsFound_ButNotOverAMap()
+        {
+            PanelBox next = Box("next", PanelKind.Control, 0, 780, 660, 108, 28), map = Box("the picture", PanelKind.Control, 0, 200, 150, 560, 500);
+            map.Picture = true;
+            List<PanelBox> window = Window(next, map);
+            var message = new[] { Box("the messages", PanelKind.Frame, -1, 600, 600, 280, 90), Box("You died.", PanelKind.Text, 0, 640, 664, 230, 24) };
+            CollectionAssert.AreEqual(new[] { "the message You died. lies over next" }, PanelCheck.Under(window, message).ToArray());
+            message[1] = Box("You died.", PanelKind.Text, 0, 400, 610, 230, 24);
+            Assert.AreEqual(0, PanelCheck.Under(window, message).Count);
+        }
+
+        [Test]
+        public void Message_OverARowTheListHides_IsNoFault()
+        {
+            PanelBox list = Box("the list", PanelKind.List, 0, 112, 150, 700, 300);
+            list.Content = new PanelRect(112, 150, 700, 900);
+            list.ScrollsDown = true;
+            List<PanelBox> window = Window(list, Box("a row", PanelKind.Control, 1, 112, 500, 700, 30));
+            Assert.AreEqual(0, PanelCheck.Under(window, new[] { Box("Game saved.", PanelKind.Text, -1, 300, 505, 200, 24) }).Count);
+        }
+
+        [Test]
         public void Message_OverTheHotbar_IsFound()
         {
             var boxes = new List<PanelBox>

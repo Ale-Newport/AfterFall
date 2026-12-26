@@ -14,6 +14,9 @@ namespace Afterfall.Presentation.UI
         /// <summary>Which readouts under <paramref name="layer"/> a window covers in part.</summary>
         public static List<string> Beside(VisualElement layer, VisualElement window) => PanelCheck.Beside(Read(layer, window), Of(window.worldBound));
 
+        /// <summary>Which texts and controls of a window the messages of <paramref name="layer"/> lie over.</summary>
+        public static List<string> Under(VisualElement window, VisualElement layer) => PanelCheck.Under(Read(window), Read(layer));
+
         /// <summary>Which readouts and messages of these layers lie over each other.</summary>
         public static List<string> Apart(params VisualElement[] layers)
         {
@@ -63,6 +66,15 @@ namespace Afterfall.Presentation.UI
             {
                 b.Kind = PanelKind.Control;
                 b.Name = "the picture" + Known(e);
+                b.Picture = true;
+                leaf = true;
+            }
+            else if (e.ClassListContains("unity-toggle__input"))
+            {
+                // Beside a long text the box can lose all of its width, and with it what there is to click.
+                b.Kind = PanelKind.Control;
+                b.Name = "the tick box";
+                b.NeedsWidth = b.NeedsHeight = 20f;
                 leaf = true;
             }
             else if (e is TextElement text)

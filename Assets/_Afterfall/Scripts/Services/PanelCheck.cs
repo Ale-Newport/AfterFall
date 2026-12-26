@@ -63,6 +63,9 @@ namespace Afterfall.Services
         /// <summary>Lies over others on purpose, as the words on a bar do.</summary>
         public bool Floats;
 
+        /// <summary>A map or an image: a message may lie over it, there is nothing on it to press or to read.</summary>
+        public bool Picture;
+
         /// <summary>For a list: all that is in it, at the place it is scrolled to now, and which ways it scrolls.</summary>
         public PanelRect Content;
         public bool ScrollsAcross, ScrollsDown;
@@ -134,6 +137,29 @@ namespace Afterfall.Services
                 if (r.Empty || both.Width <= Slack || both.Height <= Slack) continue;
                 if (both.Width >= r.Width - Slack && both.Height >= r.Height - Slack) continue;
                 wrong.Add($"{b.Name} is half behind the window");
+            }
+            return wrong;
+        }
+
+        /// <summary>
+        /// The texts and controls of a window that a message lies over: messages stand in front of the windows, so they need a free place.
+        /// </summary>
+        public static List<string> Under(IReadOnlyList<PanelBox> window, IReadOnlyList<PanelBox> messages)
+        {
+            var wrong = new List<string>();
+            foreach (PanelBox m in messages)
+            {
+                if (m.Kind != PanelKind.Text) continue;
+                for (int i = 0; i < window.Count; i++)
+                {
+                    PanelBox b = window[i];
+                    if (!Solid(b) || b.Kind == PanelKind.List || b.Picture) continue;
+                    PanelRect r = b.Kind == PanelKind.Text ? b.Ink : b.Place;
+                    for (int p = b.Parent; p >= 0; p = window[p].Parent)
+                        if (window[p].Kind == PanelKind.List) r = r.Within(window[p].Place);
+                    PanelRect both = r.Within(m.Ink);
+                    if (!r.Empty && both.Width > Slack && both.Height > Slack) wrong.Add($"the message {m.Name} lies over {b.Name}");
+                }
             }
             return wrong;
         }
