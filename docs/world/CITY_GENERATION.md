@@ -19,7 +19,7 @@ The terrain paints only asphalt and paving. Everything finer comes from `StreetP
 
 Chance is seeded by place, so a street that crosses a chunk border is dressed the same from both sides. `StreetMesher` turns a plan into one flat mesh and one kerb mesh per 128 m cell on a worker thread, and `StreetViews` streams them within 440 m. All of it shares one generated sheet (`StreetAtlas`) and the `Afterfall/Street` shader, which fades litter at 72 m, covers and patches at 110 m and paint at 440 m. There are no colliders: driving and navigation do not change. Preview a chunk without Unity with `dotnet run -c Release --project tools/dotnet/ArtPreview -- street-surface <outdir>`.
 
-Street trees (`StreetTrees`) are not objects either. Four shapes with three levels of detail are drawn as instances: bark on the surface shader, crowns of leaf sprays (`LeafAtlas`) on `Afterfall/Foliage`, both bending with the same wind. Birches in the forest wear the same sprays (`LeafMaterial`, `MeshFactory.Clothe`).
+Street trees (`StreetTrees`) are not objects either. Four shapes with three levels of detail are drawn as instances: bark on the surface shader, crowns of leaf sprays (`LeafAtlas`) on `Afterfall/Foliage`, both bending with the same wind. The trees of the countryside have models of their own ([woodland](WOODLAND.md)).
 
 ## Wet ground
 
