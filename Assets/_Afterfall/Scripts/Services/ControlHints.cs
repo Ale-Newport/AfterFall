@@ -17,7 +17,8 @@ namespace Afterfall.Services
 
         /// <summary>
         /// <paramref name="text"/> with its keys named by <paramref name="nameOf"/>, which gives null for a key that keeps
-        /// its name and "" for one that the device in use does not have: "Show the overlay (F3)" loses its bracket then.
+        /// its name and "" for one that the device in use does not have: "Show the overlay (F3)" and "(F1 for help)" lose their
+        /// bracket then.
         /// The same string comes back when nothing changes.
         /// </summary>
         public static string Translate(string text, Func<string, string> nameOf)
@@ -64,11 +65,11 @@ namespace Afterfall.Services
                 }
                 if (name != null && name.Length == 0)
                 {
-                    bool aside = start > 1 && text[start - 1] == '(' && text[start - 2] == ' ' && end < text.Length && text[end] == ')';
-                    if (aside)
+                    int shut = start > 1 && text[start - 1] == '(' && text[start - 2] == ' ' ? text.IndexOf(')', end) : -1;
+                    if (shut >= 0)
                     {
                         start -= 2;
-                        end++;
+                        end = shut + 1;
                     }
                     else name = null;
                 }

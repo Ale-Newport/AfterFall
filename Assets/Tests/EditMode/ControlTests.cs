@@ -51,6 +51,7 @@ namespace Afterfall.Tests
         [TestCase("Pick it with [1 to 8].", "Pick it with [D-pad left / D-pad right].")]
         [TestCase("Show performance overlay (F3)", "Show performance overlay")]
         [TestCase("Diagnostics overlay (F3) sections", "Diagnostics overlay sections")]
+        [TestCase("It is marked on your map. (F3 for help)", "It is marked on your map.")]
         [TestCase("Tools can be turned on later (F6), which marks the save.", "Tools can be turned on later (LB + left stick press), which marks the save.")]
         [TestCase("Press F3 or [F3], and Esc to go back.", "Press F3 or [F3], and B to go back.")]
         [TestCase("Click. The Pistol is empty: reload [R].", "Click. The Pistol is empty: reload [RB].")]
