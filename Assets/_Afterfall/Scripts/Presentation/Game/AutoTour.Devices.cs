@@ -149,7 +149,7 @@ namespace Afterfall.Presentation
                 pointed = gc.Player.Rig.Action == BodyAction.Reach;
                 start = Time.realtimeSinceStartup;
                 while (trap.EndsAt > s.Now && Time.realtimeSinceStartup - start < P(3f)) yield return null;
-                yield return Seconds(0.35f);
+                yield return Seconds(1f);
                 yield return Capture("20v_flames_put_out_with_an_extinguisher");
                 putOut = trap.EndsAt <= s.Now;
             }

@@ -33,7 +33,7 @@ namespace Afterfall.Presentation
         private Vector3 _lightAt, _smokeAt;
         private Color _smokeColour;
         private float _candela, _smokeEvery, _smokeSize, _spread, _spilt, _seed, _wind;
-        private float _strength, _glow, _flare, _wisp, _nextSmoke, _nextLook;
+        private float _strength, _glow, _flare, _wisp, _nextSmoke, _nextLook, _dies = 0.32f;
         private bool _chimney, _roofed, _begun;
 
         /// <summary>Where its smoke comes out, from the fire itself: the world's origin moves under both.</summary>
@@ -88,14 +88,14 @@ namespace Afterfall.Presentation
             f.Free = shape == FireShape.Campfire || shape == FireShape.Brazier || shape == FireShape.Pyre;
             f._wind = f.Free || shape == FireShape.Grill ? 1f : 0f;
             f._smokeAt = new Vector3(0f, 0.75f, 0f);
-            f._smokeColour = new Color(0.52f, 0.51f, 0.5f, 0.3f);
-            f._smokeEvery = 0.34f;
+            f._smokeColour = new Color(0.52f, 0.51f, 0.5f, 0.42f);
+            f._smokeEvery = 0.24f;
             f._smokeSize = 1f;
             switch (shape)
             {
                 case FireShape.Campfire: f._candela = 2.5f; break;
                 case FireShape.Brazier: f._candela = 2.2f; f.Clear = 1.05f; break;
-                case FireShape.Grill: f._candela = 0.9f; f._smokeSize = 0.55f; f._smokeAt = new Vector3(0f, 0.25f, 0f); break;
+                case FireShape.Grill: f._candela = 0.9f; f._smokeEvery = 0.34f; f._smokeSize = 0.55f; f._smokeAt = new Vector3(0f, 0.25f, 0f); break;
                 case FireShape.Hearth: f._candela = 2.1f; break;
                 case FireShape.StoveWindow: f._candela = 0.8f; f._smokeEvery = 0f; break;
                 case FireShape.Furnace: f._candela = 1.5f; f._smokeColour = new Color(0.36f, 0.35f, 0.34f, 0.42f); break;
@@ -114,7 +114,8 @@ namespace Afterfall.Presentation
         {
             GroundCards.Clear();
             Vector3 middle = at + Vector3.up * 0.4f;
-            GroundCards.Ground(radius, salt & 1023, (x, z) =>
+            bool under = Physics.Raycast(middle, Vector3.up, out RaycastHit ceiling, 4.5f, Layers.SolidMask, QueryTriggerInteraction.Ignore);
+            GroundCards.Ground(radius, salt & 1023, under ? Mathf.Clamp(ceiling.distance / 3.4f, 0.4f, 1f) : 1f, under ? 0.6f : 1f, (x, z) =>
             {
                 Vector3 over = middle + new Vector3(x, 0f, z);
                 // It neither runs through a wall nor over the edge of a roof.
@@ -177,6 +178,8 @@ namespace Afterfall.Presentation
                 _glow = wanted > 0f ? 1f : 0f;
             }
             else if (wanted > 0f && Wanted <= 0f) _flare = 1f;
+            // Fuel that burns out has died down by itself before; when it stops at its height it was put out.
+            if (_spilt > 0f && wanted <= 0f && Wanted > 0.3f) _dies = 1.7f;
             _begun = true;
             Wanted = wanted;
             if (wanted > 0f && !enabled) enabled = true;
@@ -216,7 +219,7 @@ namespace Afterfall.Presentation
             float to = Wanted * (1f + 0.3f * _flare);
             bool burnt = _strength > 0f;
             // Logs take a moment to catch, spilt fuel is in flames at once.
-            _strength = Mathf.MoveTowards(_strength, to, dt * (to > _strength ? 1.5f + 4.5f * _spilt : 0.32f));
+            _strength = Mathf.MoveTowards(_strength, to, dt * (to > _strength ? 1.5f + 4.5f * _spilt : _dies));
             if (burnt && _strength <= 0f) _wisp = WispLasts;
             _glow = Mathf.MoveTowards(_glow, Wanted > 0f ? 1f : 0f, dt / (Wanted > 0f ? 4f : CoalsLast));
             _wisp = Mathf.Max(0f, _wisp - dt);
@@ -271,7 +274,7 @@ namespace Afterfall.Presentation
             {
                 At = transform.TransformPoint(_chimney ? _outlet : new Vector3(_smokeAt.x, _smokeAt.y * low, _smokeAt.z)) + new Vector3(aside.x, 0f, aside.y),
                 Push = new Vector3(aside.x * 0.4f, dying ? 0.35f : 0.9f, aside.y * 0.4f), Drag = 1.2f, Rise = dying ? 0.4f : 0.62f, Wind = _roofed && !_chimney ? 0.05f : 0.75f,
-                Radius = (0.15f + 0.2f * _spilt) * _smokeSize * (dying ? 0.45f : 1f), Grown = (_chimney ? 1.35f : 0.85f) * _smokeSize * (dying ? 0.5f : 1f), Seconds = dying ? 3.4f : _chimney ? 8f : _roofed ? 2.4f : 4.6f + _spilt,
+                Radius = (_chimney ? 0.22f : 0.15f + 0.2f * _spilt) * _smokeSize * (dying ? 0.45f : 1f), Grown = (_chimney ? 1.35f : 0.85f) * _smokeSize * (dying ? 0.5f : 1f), Seconds = dying ? 3.4f : _chimney ? 8f : _roofed ? 2.4f : 4.6f + _spilt,
                 Colour = colour, Glow = new Color(1.5f, 0.6f, 0.14f) * hot, GlowSeconds = 1.6f - 0.8f * _spilt
             });
         }

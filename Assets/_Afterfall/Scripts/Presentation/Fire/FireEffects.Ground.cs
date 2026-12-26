@@ -7,7 +7,7 @@ namespace Afterfall.Presentation
     internal sealed partial class FireEffects
     {
         /// <summary>Seconds after which a burning patch nobody speaks for any more (its device is spent or was put out) dies down.</summary>
-        private const float Forgotten = 0.4f;
+        private const float Forgotten = 0.25f;
 
         private readonly List<FlameView> _patches = new List<FlameView>();
 
