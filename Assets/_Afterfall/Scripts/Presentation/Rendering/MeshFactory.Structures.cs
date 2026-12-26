@@ -32,6 +32,9 @@ namespace Afterfall.Presentation
         /// <summary>A pane to look through.</summary>
         Window,
         Plain,
+
+        /// <summary>Ground broken up in the open, lighter than the damp soil in a tub.</summary>
+        Tilth,
         Glow
     }
 
@@ -57,6 +60,7 @@ namespace Afterfall.Presentation
         public static readonly Color Foliage = new Color(0.36f, 0.5f, 0.24f);
         public static readonly Color Glass = new Color(0.55f, 0.7f, 0.66f);
         public static readonly Color Plain = new Color(0.9f, 0.9f, 0.9f);
+        public static readonly Color Tilth = new Color(0.43f, 0.33f, 0.24f);
 
         /// <summary>The vertex colour that turns a material of tint <paramref name="tint"/> into <paramref name="srgb"/>.</summary>
         public static Color Rel(Color srgb, Color tint, float ao = 1f)
@@ -1197,10 +1201,10 @@ namespace Afterfall.Presentation
                 float clod = (MeshFactory.Hash(93, new Vector3(Mathf.Round(x * 16f), 0f, Mathf.Round(z * 16f))) - 0.5f) * 0.022f;
                 return Mathf.Lerp(-0.05f, level + Row(z) * 0.05f + clod - 0.01f, Mathf.SmoothStep(0f, 1f, edge));
             }
-            k.Heightfield(S.Soil, -hx, hx, -hz, hz, 40, 26, Height, (x, y, z) =>
+            k.Heightfield(S.Tilth, -hx, hx, -hz, hz, 40, 26, Height, (x, y, z) =>
             {
                 // Dry on the crests and at the thin edge, damp in the furrow.
-                float furrow = 1f - Mathf.Clamp01(Row(z)), dry = 1.5f - 0.35f * furrow - 6f * Mathf.Clamp(y - 0.02f, 0f, 0.04f);
+                float furrow = 1f - Mathf.Clamp01(Row(z)), dry = 1f - 0.24f * furrow - 3f * Mathf.Clamp(y - 0.02f, 0f, 0.04f);
                 return new Color(dry, dry * 0.98f, dry * 0.94f, 1f - furrow * 0.25f);
             });
         }

@@ -1,4 +1,5 @@
 using System.Linq;
+using Afterfall.Domain.Construction;
 using Afterfall.Domain.World;
 using Afterfall.Presentation;
 using Afterfall.Presentation.Art;
@@ -53,6 +54,22 @@ namespace Afterfall.Tests.PlayMode
                 Whole(stump.Bark, $"{kind} {variant} stump");
                 Assert.That(stump.Height, Is.InRange(0.35f, 0.8f), $"{kind} {variant} stump");
             }
+        }
+
+        [Test]
+        public void TheSoilOfAPlotIsTurnedEarthAndNoBlackSlab()
+        {
+            var plot = new GameObject("Plot");
+            StructureVisuals.Build(plot.transform, new BuildingDefinition { Id = "plot_in_a_test", Visual = "field", SizeX = 2.2f, SizeY = 0.15f, SizeZ = 1.3f }, null, false);
+            MeshRenderer soil = plot.GetComponentsInChildren<MeshRenderer>().Single();
+            Color tint = soil.sharedMaterial.GetColor("_BaseColor").linear;
+            Color[] worn = soil.GetComponent<MeshFilter>().sharedMesh.colors;
+            float red = worn.Average(c => c.r) * tint.r, green = worn.Average(c => c.g) * tint.g, blue = worn.Average(c => c.b) * tint.b;
+            Object.DestroyImmediate(plot);
+            Assert.LessOrEqual(worn.Max(c => c.r), 1f, "a mesh may keep its colours in bytes");
+            Assert.That(0.2126f * red + 0.7152f * green + 0.0722f * blue, Is.InRange(0.05f, 0.14f), "damp earth beside the dry earth of the field (0.11)");
+            Assert.That(red, Is.InRange(green * 1.2f, green * 2.2f));
+            Assert.Greater(green, blue * 1.2f);
         }
 
         [Test]
