@@ -70,7 +70,9 @@
 .inventory-side { width: 600px; flex-shrink: 0; margin-right: 16px; }
 .inventory-side > .item-note { width: 554px; margin: 4px 0 4px 3px; flex-shrink: 0; }
 /* In one column the longest description takes five lines, on a large interface six. */
-.window--one > .item-note, .inventory-side > .item-note { height: 118px; }
+.window--one > .item-note { height: 118px; }
+/* The column beside the recipes is narrower: one line more */
+.inventory-side > .item-note { height: 128px; }
 
 /* Slots under a heading */
 /* Eight slots of 70 and room for the grip of a list; what must end with the last slot is .pane-wide */
@@ -142,7 +144,8 @@
 .tight .nearby-list { width: 190px; }
 .tight .window--three > .window-body { height: 202px; }
 .tight .item-note-about--longest { font-size: 12px; }
-.tight .window--one > .item-note, .tight .inventory-side > .item-note { height: 124px; }
+.tight .window--one > .item-note { height: 124px; }
+.tight .inventory-side > .item-note { height: 134px; }
 .tight .machine-fuel .chip-label { font-size: 13px; }
 .tight .machine-recipes { width: 426px; }
 .tight .machine-flow { width: 448px; margin-left: 0; }

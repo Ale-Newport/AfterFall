@@ -399,7 +399,7 @@ namespace Afterfall.Presentation.UI
             keys.Add(Key(new Color32(146, 120, 108, 255), "building"));
             keys.Add(Key(new Color32(126, 166, 112, 255), "woodland"));
             keys.Add(Key(new Color32(142, 186, 222, 255), "water"));
-            keys.Add(Key(new Color32(150, 116, 82, 255), "contour lines every 5 m", true));
+            keys.Add(Key(new Color32(150, 116, 82, 255), "contours every 5 m", true));
             // Open land under the fog of the map; so dark a patch needs a light frame to be seen on the window.
             VisualElement unexplored = keys.Put(Key(new Color32(70, 73, 62, 255), "unexplored"));
             unexplored[0].AddToClassList("map-key-patch--dark");
