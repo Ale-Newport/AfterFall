@@ -251,6 +251,42 @@ namespace Afterfall.Presentation
             else if (!w.Inward) Leaves(m, at, w, hw, bar, z);
         }
 
+        /// <summary>
+        /// The windows of a warehouse, whose sheeting has none drawn in it as a facade has: glass, frame, bars and sill where the
+        /// plan has them. A changed one is painted over that (<see cref="ChangedWindows"/>). kit.Matrix places the building.
+        /// </summary>
+        private static void SheetedWindows(Kit kit, BuildingPlans.CityShape s, WallWindows windows)
+        {
+            if (windows == null || windows.Width <= 0f) return;
+            MeshBuilder glass = kit[Glass], trim = kit[Wood];
+            glass.Color = Color.white;
+            trim.Color = Bar;
+            Matrix4x4 building = kit.Matrix;
+            float hw = windows.Width * 0.5f, y0 = windows.Bottom, y1 = windows.Top, bar = y1 - PlanBuilder.TransomDown;
+            const float edge = 0.04f, half = 0.025f, pane = 0.01f, frame = 0.018f;
+            for (int side = 0; side < 4; side++)
+            {
+                bool front = (side & 1) == 0;
+                float length = front ? s.Width : s.Depth, face = (front ? s.Depth : s.Width) * 0.5f;
+                for (int bay = WallWindows.Bays(length) - 1; bay >= 0; bay--)
+                {
+                    if (!windows.Has(side, 0, bay)) continue;
+                    // Turned to that side, the length of a wall runs the other way on the right and at the back.
+                    float at = WallWindows.Middle(length, bay) * (side == 0 || side == 3 ? 1f : -1f);
+                    glass.Matrix = trim.Matrix = building * Matrix4x4.Rotate(Quaternion.Euler(0f, 90f * side, 0f)) * Matrix4x4.Translate(new Vector3(at, 0f, face));
+                    Patch(glass, -hw, hw, y0, y1, pane);
+                    Patch(trim, -hw, -hw + edge, y0, y1, frame);
+                    Patch(trim, hw - edge, hw, y0, y1, frame);
+                    Patch(trim, -hw + edge, hw - edge, y1 - edge, y1, frame);
+                    Patch(trim, -hw + edge, hw - edge, bar, bar + 2f * half, frame);
+                    Patch(trim, -half, half, y0, bar, frame);
+                    Patch(trim, -half, half, bar + 2f * half, y1 - edge, frame);
+                    trim.Box(new Vector3(0f, y0 - 0.03f, 0.1f), new Vector3(windows.Width + 0.12f, 0.06f, 0.2f));
+                }
+            }
+            glass.Matrix = trim.Matrix = building;
+        }
+
         private static int Seed(string key)
         {
             int seed = 17;

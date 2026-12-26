@@ -94,6 +94,9 @@ namespace Afterfall.Tests
                         if (!windows.Has(side, w.Floor, bay)) problems.Add($"{plan.Id}: no window at side {side}, floor {w.Floor}, bay {bay}");
                         // The street draws a window in the middle of its bay: the real one has to be there.
                         if (Math.Abs(WallWindows.Middle(length, bay) - start - o.Center) > 0.05f) problems.Add($"{plan.Id}: a window beside the middle of bay {bay} of side {side}");
+                        // A warehouse has no facade to draw them: its outside takes their size from here.
+                        if (plan.Facade == "corrugated" && (Math.Abs(windows.Width - o.Width) > 0.001f || Math.Abs(windows.Bottom - plan.FloorY(0) - o.Bottom) > 0.001f || Math.Abs(windows.Top - plan.FloorY(0) - o.Top) > 0.001f))
+                            problems.Add($"{plan.Id}: the size of the window in bay {bay} of side {side}");
                         if ((windows.TallRow(side, w.Floor) >> bay & 1UL) != 0UL != o.Bottom < 0.75f) problems.Add($"{plan.Id}: the height of the window in bay {bay} of side {side}");
                     }
                 }

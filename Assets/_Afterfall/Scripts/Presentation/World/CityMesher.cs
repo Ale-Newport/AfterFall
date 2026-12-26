@@ -362,7 +362,8 @@ namespace Afterfall.Presentation
                 MeshBuilder w = kit[s.Facade == "corrugated" ? Metal : PlainStone];
                 w.Color = Color.white;
                 w.Box(new Vector3(0f, top * 0.5f - 0.375f, 0f), new Vector3(s.Width, top + 0.75f, s.Depth));
-                if (s.Facade != "corrugated")
+                if (s.Facade == "corrugated") SheetedWindows(kit, s, windows);
+                else
                 {
                     // Tall church windows.
                     MeshBuilder g = kit[Glass];

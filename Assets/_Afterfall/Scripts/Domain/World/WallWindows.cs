@@ -21,6 +21,9 @@ namespace Afterfall.Domain.World
         public float Bottom { get; }
         public float Top { get; }
 
+        /// <summary>And how wide they are.</summary>
+        public float Width { get; }
+
         public WallWindows(BuildingPlan p)
         {
             Floors = p.Floors;
@@ -41,6 +44,7 @@ namespace Afterfall.Domain.World
                     if (w.Floor != 0 || Top > 0f) continue;
                     Bottom = p.FloorY(0) + o.Bottom;
                     Top = p.FloorY(0) + o.Top;
+                    Width = o.Width;
                 }
             }
         }
