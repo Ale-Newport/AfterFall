@@ -27,19 +27,38 @@ namespace Afterfall.Presentation.Art
             low -= new Vector3(cell * 2f);
             high += new Vector3(cell * 2f);
             int nx = (int)((high.X - low.X) / cell) + 1, ny = (int)((high.Y - low.Y) / cell) + 1, nz = (int)((high.Z - low.Z) / cell) + 1;
-            var full = new bool[nx * ny * nz];
-            foreach (CarMesh m in meshes)
-                for (int t = 0; t < m.Solid.Count; t += 3)
+            // What stops light, and what stops rain: panes do the one and not the other.
+            bool[] full = new bool[nx * ny * nz], over = new bool[ground ? nx * ny * nz : 0];
+            void Fill(bool[] grid, CarMesh m, List<int> faces)
+            {
+                for (int t = 0; t < faces.Count; t += 3)
                 {
-                    Vector3 a = m.Vertices[m.Solid[t]].P, b = m.Vertices[m.Solid[t + 1]].P - a, c = m.Vertices[m.Solid[t + 2]].P - a;
+                    Vector3 a = m.Vertices[faces[t]].P, b = m.Vertices[faces[t + 1]].P - a, c = m.Vertices[faces[t + 2]].P - a;
                     int n = (int)(MathF.Sqrt(MathF.Max(b.LengthSquared(), MathF.Max(c.LengthSquared(), (b - c).LengthSquared()))) / (cell * 0.7f)) + 1;
                     for (int i = 0; i <= n; i++)
                         for (int j = 0; j <= n - i; j++)
                         {
                             Vector3 q = (a + b * (i / (float)n) + c * (j / (float)n) - low) / cell;
-                            full[((int)q.Z * ny + (int)q.Y) * nx + (int)q.X] = true;
+                            grid[((int)q.Z * ny + (int)q.Y) * nx + (int)q.X] = true;
                         }
                 }
+            }
+            foreach (CarMesh m in meshes)
+            {
+                Fill(full, m, m.Solid);
+                if (ground) Fill(over, m, m.Glass);
+            }
+            for (int i = 0; i < over.Length; i++) over[i] |= full[i];
+            // Straight up from a hand's breadth before the spot.
+            bool Roofed(CarVertex v)
+            {
+                Vector3 q = (v.P + v.N * (cell * 1.6f) - low) / cell;
+                int x = (int)q.X, z = (int)q.Z;
+                if (q.X < 0f || q.Z < 0f || x >= nx || z >= nz) return false;
+                for (int y = Math.Max(0, (int)q.Y + 2); y < ny; y++)
+                    if (over[(z * ny + y) * nx + x]) return true;
+                return false;
+            }
             foreach (CarMesh m in meshes)
             {
                 List<CarVertex> vertices = m.Vertices;
@@ -72,7 +91,10 @@ namespace Afterfall.Presentation.Art
                         }
                     }
                     float open = 1f - hidden / Looks;
-                    v.C.W *= 0.06f + 0.94f * MathF.Pow(open, 1.15f);
+                    // The linings and seats of a cabin throw light at each other; under the car nothing does.
+                    float least = v.K.X == (float)CarStuff.Trim || v.K.X == (float)CarStuff.Cloth || v.K.X == (float)CarStuff.Dial ? 0.36f : 0.06f;
+                    v.C.W *= least + (1f - least) * MathF.Pow(open, 1.15f);
+                    if (ground) v.K.Z = Roofed(v) ? -MathF.Max(0.02f, MathF.Abs(v.K.Z)) : MathF.Abs(v.K.Z);
                     vertices[i] = v;
                 }
             }

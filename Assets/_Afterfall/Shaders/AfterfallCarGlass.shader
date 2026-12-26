@@ -77,14 +77,15 @@ Shader "Afterfall/Car Glass"
                 float spokes = 13.0;
                 float bent = turn * spokes + (CarNoise(float3(d * 9.0, seed)) - 0.5) * 0.9;
                 float n = floor(bent);
-                float wide = lerp(0.0011, 0.0003, saturate(r / reach)) + grain * 0.7;
+                float thin = lerp(0.0011, 0.0003, saturate(r / reach)), wide = thin + grain * 0.6;
                 float spoke = abs(frac(bent) - 0.5) * r * TWO_PI / spokes;
                 half length_ = reach * half(0.45 + 0.75 * CarHash(int3((int)n, 7, (int)seed)));
                 half line_ = half(smoothstep(wide, wide * 0.3, spoke)) * step(half(r), length_);
                 float rings = r * 26.0 + CarHash(int3((int)n, 9, (int)seed)) * 1.4;
                 half ring = half(smoothstep(wide * 26.0, wide * 8.0, abs(frac(rings) - 0.5))) * step(half(r), reach * 0.36h) * 0.7h;
                 half heart = half(smoothstep(0.03, 0.004, r));
-                return max(max(line_, ring), heart);
+                // Finer than a pixel they are drawn as wide as one, and so much the fainter.
+                return max(max(line_, ring), heart) * half(saturate(0.16 + 5.0 * thin / wide));
             }
 
             half4 GlassFragment(Varyings input, FRONT_FACE_TYPE facing : FRONT_FACE_SEMANTIC) : SV_Target0
@@ -191,6 +192,8 @@ Shader "Afterfall/Car Glass"
                 LIGHT_LOOP_END
             #endif
                 half through = dot(tint, half3(0.3h, 0.5h, 0.2h));
+                // The eye behind the pane is used to its tint.
+                if (side < 0.0h) through = sqrt(through);
                 half3 colour = seen * (mirrors * outside) + shine;
                 half alpha = 1.0h - through * (1.0h - mirrors * outside);
                 // The tint of the glass itself, where light falls through it.

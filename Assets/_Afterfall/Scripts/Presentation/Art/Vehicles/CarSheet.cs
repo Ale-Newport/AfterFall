@@ -565,6 +565,9 @@ namespace Afterfall.Presentation.Art
         public void DrawBack(CarRim rim, float gap)
         {
             var moved = new Dictionary<(int, int, int), Vector3>();
+            var sides = new List<(Vector3 A, Vector3 B, Vector3 In)>();
+            foreach (RimEdge e in rim.Edges)
+                if (rim.Frames.TryGetValue(e.A, out RimFrame a) && rim.Frames.TryGetValue(e.B, out RimFrame b)) sides.Add((a.P, b.P, (a.Out + b.Out) * (-0.5f * gap)));
             foreach (int k in new List<int>(rim.Frames.Keys))
             {
                 RimFrame f = rim.Frames[k];
@@ -575,11 +578,28 @@ namespace Afterfall.Presentation.Art
             }
             for (int i = 0; i < Vertices.Count; i++)
             {
-                if (!moved.TryGetValue(Spot(Vertices[i].P), out Vector3 by)) continue;
+                if (!moved.TryGetValue(Spot(Vertices[i].P), out Vector3 by)) by = Yield(Vertices[i].P, sides, gap * 3f);
                 CarVertex v = Vertices[i];
                 v.P += by;
                 Vertices[i] = v;
             }
+        }
+
+        /// <summary>What lies close behind a border gives way with it, less the further in it lies: overtaken, a face would turn over.</summary>
+        private static Vector3 Yield(Vector3 p, List<(Vector3 A, Vector3 B, Vector3 In)> sides, float reach)
+        {
+            float nearest = reach * reach;
+            Vector3 by = default;
+            foreach ((Vector3 a, Vector3 b, Vector3 way) in sides)
+            {
+                if (MathF.Min(a.Z, b.Z) - reach > p.Z || MathF.Max(a.Z, b.Z) + reach < p.Z) continue;
+                Vector3 along = b - a;
+                float t = Math.Clamp(Vector3.Dot(p - a, along) / MathF.Max(1e-10f, along.LengthSquared()), 0f, 1f), d = Vector3.DistanceSquared(p, a + along * t);
+                if (d >= nearest) continue;
+                nearest = d;
+                by = way * (1f - MathF.Sqrt(d) / reach);
+            }
+            return by;
         }
 
         /// <summary>

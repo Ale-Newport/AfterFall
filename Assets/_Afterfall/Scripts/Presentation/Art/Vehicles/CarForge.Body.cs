@@ -8,8 +8,8 @@ namespace Afterfall.Presentation.Art
     /// <summary>The outer skin: wheel arches, doors, lids and windows cut from the two shells, and everything behind their edges.</summary>
     public sealed partial class CarForge
     {
-        /// <summary>Half the width of a shut line.</summary>
-        private const float Gap = 0.0028f;
+        /// <summary>Half the width of a shut line. Further off it is wider: drawn thinner than a pixel it would break into dashes.</summary>
+        private float Gap => Near ? 0.0037f : 0.006f;
 
         private static readonly Coat Jamb = new Coat(CarStuff.Paint, 0.7f, 0.7f, 0.7f, 0.5f);
         private static readonly Coat Lining = new Coat(CarStuff.Trim, 0.3f, 0.295f, 0.28f);
@@ -262,7 +262,7 @@ namespace Afterfall.Presentation.Art
                 return;
             }
             CarSheet band = Near
-                ? CarSheet.Band(rim, new[] { V(0.012f, -0.032f), V(-seal, -0.032f), V(-seal * 0.9f, 0.002f), V(-seal * 0.25f, 0.0035f), V(0.002f, 0.0003f) })
+                ? CarSheet.Band(rim, new[] { V(0.013f, -0.026f), V(0.011f, -0.038f), V(-seal, -0.038f), V(-seal * 0.9f, 0.002f), V(-seal * 0.25f, 0.0035f), V(0.002f, 0.0003f) })
                 : CarSheet.Band(rim, new[] { V(-seal, 0.001f), V(0f, 0.001f) });
             Give(band.Dress(CarPlans.Rubber));
             Give(pane.Raised(-0.004f).Dress(clear), clear.Stuff == CarStuff.Glass);

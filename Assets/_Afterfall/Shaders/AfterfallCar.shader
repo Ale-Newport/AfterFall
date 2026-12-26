@@ -84,7 +84,8 @@ Shader "Afterfall/Car"
                 s.at = input.positionOS;
                 s.normal = normalize(input.normalOS) * side;
                 s.colour = input.color.rgb * input.color.rgb * half3(_BaseColor.rgb);
-                s.rust = input.more.x;
+                s.rust = abs(input.more.x);
+                s.roofed = saturate(input.more.x * -50.0h);
                 s.figure = input.more.y;
                 s.bare = input.more.z;
                 s.stuff = CarStuff(input.kind.xyxy);

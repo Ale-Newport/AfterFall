@@ -106,10 +106,17 @@ float CarNoise(float3 p)
     return lerp(row.x, row.y, f.y);
 }
 
+// The same with its lattice turned and bent: square to the panels its cells would show as blocks.
+float CarCloud(float3 p)
+{
+    float3 q = float3(dot(p, float3(0.36, 0.48, -0.8)), dot(p, float3(-0.8, 0.6, 0.0)), dot(p, float3(0.48, 0.64, 0.6)));
+    return CarNoise(q + 0.35 * sin(q.yzx * 2.3 + 1.7 * sin(q.zxy * 1.1)));
+}
+
 struct CarAttributes
 {
     float3 positionOS : POSITION;
-    float4 normalOS : NORMAL; // w: how soon the spot rusts
+    float4 normalOS : NORMAL; // w: how soon the spot rusts, negative where it has a roof
     half4 color : COLOR;      // the square root of the linear colour; a: how open the spot lies
     half4 kind : TEXCOORD0;   // stuff, light, figure, how bare a blow left it
 };

@@ -11,7 +11,7 @@ namespace Afterfall.Presentation.Art
     {
         public Vector3 P;
 
-        /// <summary>The normal, and how readily the spot rusts.</summary>
+        /// <summary>The normal, and how readily the spot rusts; below nought where a roof or a pane keeps the rain off.</summary>
         public short Nx, Ny, Nz, Rust;
 
         /// <summary>The square root of the linear colour, which keeps the dark ones apart; how open the spot lies.</summary>

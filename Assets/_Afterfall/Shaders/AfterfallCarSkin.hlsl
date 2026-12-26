@@ -10,6 +10,7 @@ struct CarSpot
     half3 normal;   // in the car's frame
     half3 colour;
     half rust, figure, bare;
+    half roofed;    // 1 where no rain falls
     int stuff, light;
     float grain;    // metres one pixel covers there
     float away;     // metres from the eye
@@ -31,7 +32,9 @@ half3 CarRust(float3 at, half fine, half middle)
 CarSkin CarRuin(CarSpot s)
 {
     float3 p = s.at, seed = CarSeed();
-    half a = half(CarNoise(p * 2.6 + seed)), b = half(CarNoise(p * 9.0 + seed + 31.0)), c = half(CarNoise(p * 27.0 + 7.0)), d = half(lerp(CarNoise(p * 95.0), 0.5, saturate(s.grain * 60.0)));
+    half a = half(CarCloud(p * 2.6 + seed)), b = half(CarCloud(p * 9.0 + seed + 31.0)), c = half(CarCloud(p * 27.0 + 7.0)), d = half(lerp(CarCloud(p * 95.0), 0.5, saturate(s.grain * 60.0)));
+    UNITY_BRANCH
+    if (s.grain < 0.004) d = lerp(d, half(CarCloud(p * 260.0)), 0.45h * half(saturate(2.0 - s.grain * 500.0)));
     half fine = a * 0.42h + b * 0.3h + c * 0.18h + d * 0.1h;
     CarSkin k = (CarSkin)0;
     k.albedo = lerp(half3(0.028h, 0.016h, 0.012h), half3(0.165h, 0.066h, 0.028h), smoothstep(0.32h, 0.68h, fine));
@@ -188,9 +191,16 @@ void CarAge(CarSpot s, inout CarSkin k)
     bool metal = painted || s.stuff == CAR_CHROME || s.stuff == CAR_STEEL;
     bool cabin = s.stuff == CAR_CLOTH || s.stuff == CAR_TRIM || s.stuff == CAR_DIAL || s.stuff == CAR_MIRROR;
     float3 seed = CarSeed();
-    half broad = half(CarNoise(s.at * 3.1 + seed)), middle = half(CarNoise(s.at * 11.0 + seed)), fine = 0.5h;
+    half broad = half(CarCloud(s.at * 3.1 + seed)), middle = half(CarCloud(s.at * 11.0 + seed)), fine = 0.5h;
     UNITY_BRANCH
-    if (s.grain < 0.02) fine = half(lerp(CarNoise(s.at * 43.0 + seed), 0.5, saturate(s.grain * 60.0 - 0.2)));
+    if (s.grain < 0.02) fine = half(lerp(CarCloud(s.at * 43.0 + seed), 0.5, saturate(s.grain * 60.0 - 0.2)));
+    UNITY_BRANCH
+    if (s.grain < 0.004 && metal && wear + s.bare > 0.05h)
+    {
+        // Rust eats ragged edges.
+        half ragged = half(CarCloud(s.at * 103.0 + seed) * 0.29 + CarCloud(s.at * 251.0 + seed) * 0.15);
+        fine = lerp(fine, saturate(0.5h + 1.45h * (fine * 0.56h + ragged - 0.5h)), half(saturate(2.0 - s.grain * 500.0)));
+    }
 
     UNITY_BRANCH
     if (painted && wear > 0.02h)
@@ -232,7 +242,7 @@ void CarAge(CarSpot s, inout CarSkin k)
     {
         half off = smoothstep(0.42h, 0.6h, s.bare + (middle - 0.5h) * 0.5h + (fine - 0.5h) * 0.5h);
         half primer = smoothstep(0.32h, 0.42h, s.bare + (middle - 0.5h) * 0.5h + (fine - 0.5h) * 0.5h) * (1.0h - off);
-        k.albedo = lerp(k.albedo, half3(0.24h, 0.23h, 0.22h), primer * 0.8h);
+        k.albedo = lerp(k.albedo, half3(0.4h, 0.39h, 0.37h), primer * 0.8h);
         k.albedo = lerp(k.albedo, lerp(half3(0.36h, 0.35h, 0.34h), CarRust(s.at, fine, middle), smoothstep(0.35h, 0.65h, wear * 0.6h + fine * 0.5h)), off);
         k.metallic = lerp(k.metallic, 0.6h, off * (1.0h - wear));
         k.smoothness = lerp(k.smoothness, 0.42h, max(off, primer));
@@ -285,9 +295,9 @@ void CarAge(CarSpot s, inout CarSkin k)
 void CarRain(CarSpot s, float3 positionWS, half3 face, inout CarSkin k)
 {
     UNITY_BRANCH
-    if (_AfterfallWet > 0.002 && face.y > -0.35h && (CarIs(CAR_BURNT) || (s.stuff != CAR_CLOTH && s.stuff != CAR_TRIM && s.stuff != CAR_DIAL && s.stuff != CAR_MIRROR)))
+    if (_AfterfallWet > 0.002 && face.y > -0.35h && s.roofed < 0.99h)
     {
-        half wet = half(_AfterfallWet) * AfterfallExposure(positionWS) * saturate(face.y * 1.6h + 0.75h);
+        half wet = half(_AfterfallWet) * (1.0h - s.roofed) * AfterfallExposure(positionWS) * saturate(face.y * 1.6h + 0.75h);
         half sealed = max(k.coat, saturate(k.smoothness * 1.4h - 0.1h));
         k.albedo *= lerp(1.0h, lerp(0.58h, 0.96h, sealed), wet);
         k.smoothness = lerp(k.smoothness, max(k.smoothness, lerp(0.5h, 0.8h, sealed)), wet);

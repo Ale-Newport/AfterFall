@@ -22,10 +22,15 @@ namespace Afterfall.Presentation.Art
                 foreach ((float a, float b) in Stretches(front, back))
                 {
                     float low = ByWheel((a + b) * 0.5f) ? p.Radius + p.Arch + 0.02f : p.FloorY;
-                    foreach (float s in new[] { -w, w }) Quad(tub, V(s, low, a), V(s, low, b), V(s, belt, b), V(s, belt, a), V(-MathF.Sign(s), 0f, 0f));
+                    // Beside the dashboard the wing falls away, and the wall stays below its edge.
+                    float Top(float z) => z < p.DashZ - 0.15f ? belt : MathF.Min(belt, p.TopLine.At(z)) - 0.11f;
+                    foreach (float s in new[] { -w, w }) Quad(tub, V(s, low, a), V(s, low, b), V(s, Top(b), b), V(s, Top(a), a), V(-MathF.Sign(s), 0f, 0f));
                 }
                 Stand(tub, back, p.FloorY, belt, w, Vector3.UnitZ);
-                Quad(tub, V(-w, belt, front), V(w, belt, front), V(w, belt, p.DashZ), V(-w, belt, p.DashZ), Vector3.UnitY);
+                // The shelf under the screen, whose foot sweeps back to the sides.
+                float side = MathF.Min(w, p.Upper.Foot.HalfAt(p.Upper.Foot.FrontSide) - 0.06f), swept = MathF.Max(p.DashZ, p.ScreenAt(side) - 0.02f);
+                Quad(tub, V(-side, belt, swept), V(side, belt, swept), V(side, belt, p.DashZ), V(-side, belt, p.DashZ), Vector3.UnitY);
+                Quad(tub, V(-side * 0.5f, belt, front), V(side * 0.5f, belt, front), V(side, belt, swept), V(-side, belt, swept), Vector3.UnitY);
                 Quad(tub, V(-w, belt, p.DashZ), V(w, belt, p.DashZ), V(w, p.FloorY, p.DashZ + 0.1f), V(-w, p.FloorY, p.DashZ + 0.1f), -Vector3.UnitZ);
                 body.Mesh.Add(tub.Dress(Card.Tinted(0.7f)));
                 foreach (float x in new[] { p.Seat.X, -p.Seat.X }) body.Mesh.Add(PlainSeat(V(x, p.Seat.Y, p.Seat.Z), 0.48f).Dress(p.Cloth));

@@ -16,7 +16,7 @@ namespace Afterfall.Presentation
     internal sealed class Bodywork
     {
         /// <summary>Metres at which the next simpler level takes over, for a lens of 60 degrees and a level bias of 1.</summary>
-        private static readonly float[] Reach = { 7.5f, 21f, 62f };
+        private static readonly float[] Reach = { 6.8f, 19f, 56f };
 
         /// <summary>Metres within which each level of a dented vehicle gets its dents, and how much further it keeps them.</summary>
         private static readonly float[] DentsWithin = { 30f, 80f, 220f };

@@ -80,7 +80,7 @@ namespace Afterfall.Tests.EditMode
                     foreach (CarVertex v in part.Mesh.Vertices)
                     {
                         Assert.IsTrue(!float.IsNaN(v.P.X + v.P.Y + v.P.Z) && Math.Abs(v.N.Length() - 1f) < 0.02f, $"{part.Name}, level {level}: {v.P}, {v.N}");
-                        Assert.IsTrue(v.C.X >= 0f && v.C.X <= 1f && v.C.W >= 0f && v.C.W <= 1f && v.K.X >= 0f && v.K.X <= 15f && v.K.Y >= 0f && v.K.Y <= 15f && v.K.Z >= 0f && v.K.Z <= 1f && v.K.W >= 0f && v.K.W <= 1f, part.Name + " is dressed");
+                        Assert.IsTrue(v.C.X >= 0f && v.C.X <= 1f && v.C.W >= 0f && v.C.W <= 1f && v.K.X >= 0f && v.K.X <= 15f && v.K.Y >= 0f && v.K.Y <= 15f && Math.Abs(v.K.Z) <= 1f && v.K.W >= 0f && v.K.W <= 1f, part.Name + " is dressed");
                     }
                     List<int> solid = part.Mesh.Solid;
                     for (int t = 0; t < solid.Count; t += 3)
@@ -403,6 +403,31 @@ namespace Afterfall.Tests.EditMode
                     Assert.Less(high.Y, whole.Y - 0.05f, "it has sunk");
                     Assert.Less(mesh.Triangles, new[] { 30000, 11000, 4200 }[level], $"wreck {i}, level {level}");
                 }
+        }
+
+        /// <summary>Rain wets and beads on what is not marked as having a roof: the skin from above and from the side, but nothing in the cabin.</summary>
+        [Test]
+        public void Rain_FallsOnTheSkin_AndNotIntoTheCabin([ValueSource(nameof(Bodies))] string visual, [Values(0, 1)] int level)
+        {
+            CarModel m = Car(visual, level);
+            Vector3 eye = m.Figures.Eye;
+            int inside = 0, wet = 0, skin = 0, dry = 0;
+            foreach (CarPart part in m.Parts())
+                foreach (CarVertex v in part.Mesh.Vertices)
+                {
+                    bool roofed = v.K.Z < 0f;
+                    if (Math.Abs(v.P.X) < Math.Abs(eye.X) + 0.15f && Math.Abs(v.P.Y - eye.Y + 0.25f) < 0.25f && Math.Abs(v.P.Z - eye.Z) < 0.4f)
+                    {
+                        inside++;
+                        if (!roofed) wet++;
+                    }
+                    bool above = v.N.Y > 0.7f && v.P.Y > m.Figures.Roof - 0.1f, beside = Math.Abs(v.N.X) > 0.8f && Math.Abs(v.P.X) > m.Figures.Side - 0.06f && v.P.Y > 0.45f && v.P.X * v.N.X > 0f;
+                    if (v.K.X != (float)CarStuff.Paint || !above && !beside) continue;
+                    skin++;
+                    if (roofed) dry++;
+                }
+            if (m.Doors.Count > 0) Assert.LessOrEqual(wet, inside * 0.02f + 3f, $"rain in the cabin, of {inside} corners");
+            Assert.LessOrEqual(dry, skin * 0.12f + 3f, $"dry skin, of {skin} corners");
         }
 
         [Test]

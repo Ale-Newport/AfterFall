@@ -51,9 +51,13 @@ namespace Afterfall.Presentation
             var tail = new GameObject("Taillights");
             tail.transform.SetParent(transform, false);
             float high = (LampAt(figures.RearLamps, Art.CarLight.TailLeft) ?? new Vector3(0f, 0.75f, 0f)).y;
-            tail.transform.localPosition = new Vector3(0f, high - 0.05f, figures.Tail - 0.75f);
+            tail.transform.localPosition = new Vector3(0f, high + 0.08f, figures.Tail - 0.7f);
+            tail.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             _taillights = tail.AddComponent<Light>();
-            _taillights.type = LightType.Point;
+            // Downwards, on the road and the tail: a light all round would shine through the boot and redden the cabin.
+            _taillights.type = LightType.Spot;
+            _taillights.spotAngle = 172f;
+            _taillights.innerSpotAngle = 130f;
             _taillights.range = 5f;
             _taillights.color = new Color(1f, 0.1f, 0.06f);
             _taillights.intensity = 1.7f;
