@@ -713,10 +713,11 @@ namespace Afterfall.Presentation
             {
                 // A dirt track: two wheel ruts with a grassy strip down the middle.
                 float track = Smooth(half + 0.8f + n3 * 0.5f, half - 0.3f, dist);
-                float rut = Smooth(0.6f, 0.2f, Mathf.Abs(dist - 1.05f));
-                float centre = Smooth(0.5f, 0.15f, dist + n4 * 0.1f);
-                Over(w, TerrainSurfaces.Dirt, track * (0.6f + rut * 0.4f) * (1f - centre * 0.7f));
-                Over(w, TerrainSurfaces.Gravel, track * rut * Smooth(0f, 0.5f, n4) * 0.35f);
+                // Wide enough for texels of a metre, and grown over in places.
+                float rut = Smooth(0.95f, 0.35f, Mathf.Abs(dist - 1.15f)), centre = Smooth(0.85f, 0.25f, dist), grown = Smooth(-0.05f, 0.45f, n3);
+                Over(w, TerrainSurfaces.Dirt, track * (0.15f + rut * 0.8f) * (1f - centre * 0.85f) * (1f - grown * 0.55f));
+                Over(w, TerrainSurfaces.DryGrass, track * centre * 0.6f);
+                Over(w, TerrainSurfaces.Gravel, track * rut * Smooth(0f, 0.5f, n4) * 0.4f);
                 return 0f;
             }
         }
