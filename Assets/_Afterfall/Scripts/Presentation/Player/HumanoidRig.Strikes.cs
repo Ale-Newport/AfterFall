@@ -40,7 +40,7 @@ namespace Afterfall.Presentation
         private static readonly Stroke
             StabHigh = new Stroke { Load = new Grasp(0.24f, -0.3f, 0.1f, -6f, 8f, 0f), Through = new Grasp(0.04f, -0.08f, 0.56f, -4f, 0f, 0f), Edge = 0f, Strikes = 0.8f, Cock = 72f, Drawn = 0.24f, Straight = true },
             StabLow = new Stroke { Load = new Grasp(0.26f, -0.5f, 0.02f, -8f, 14f, 0f), Through = new Grasp(0.02f, -0.24f, 0.54f, -4f, 14f, 0f), Edge = 0f, Strikes = 0.8f, Cock = 66f, Drawn = 0.24f, Straight = true },
-            Lunge = new Stroke { Load = new Grasp(0.24f, -0.3f, -0.2f, -5f, 3f, 0f), Through = new Grasp(0.14f, -0.2f, 0.36f, -3f, 0f, 0f), Edge = 0f, Strikes = 0.96f, Cock = 62f, Other = 1f, Drawn = 0.28f, Straight = true },
+            Lunge = new Stroke { Load = new Grasp(0.33f, -0.4f, -0.14f, -5f, 3f, 0f), Through = new Grasp(0.14f, -0.2f, 0.36f, -3f, 0f, 0f), Edge = 0f, Strikes = 0.96f, Cock = 62f, Other = 1f, Drawn = 0.28f, Straight = true },
             Cut = new Stroke { Load = new Grasp(0.46f, 0.2f, -0.06f, 118f, 48f, 58f), Through = new Grasp(-0.24f, -0.3f, 0.32f, -92f, -28f, 74f), Edge = 64f, Strikes = 0.74f, Cock = 48f, Drawn = 0.26f },
             CutBack = new Stroke { Load = new Grasp(-0.2f, 0.02f, 0.32f, -126f, 26f, -84f), Through = new Grasp(0.46f, -0.14f, 0.24f, 88f, -8f, -84f), Edge = -84f, Strikes = 0.74f, Cock = 48f, Drawn = 0.26f },
             Blow = new Stroke { Load = new Grasp(0.32f, 0.27f, -0.04f, 34f, 142f, 20f), Through = new Grasp(-0.02f, -0.34f, 0.38f, -30f, -58f, 20f), Edge = 20f, Strikes = 0.84f, Cock = 44f, Drawn = 0.3f },
@@ -53,7 +53,7 @@ namespace Afterfall.Presentation
         private float _strokeWeight, _strokeAt, _weaponEnd, _weaponButt;
         private BodyAction _strokeFor;
         private Quaternion _strokeLine = Quaternion.identity;
-        private float _strokeOther;
+        private float _strokeOther, _elbowBack;
         private bool _strokeTwo;
 
         /// <summary>
@@ -148,7 +148,7 @@ namespace Afterfall.Presentation
         /// </summary>
         private void PlaceStrikingHands()
         {
-            _strokeWeight = 0f;
+            _strokeWeight = _elbowBack = 0f;
             if (_strokeFor == BodyAction.None || _held == null || _gun || _umbrellaUp || _dead || _seated || _climbing || !StrokeOf(_strokeFor, out Stroke s, out float contact))
             {
                 if (!_gun && _held != null) _held.localRotation = _atRest;
@@ -172,9 +172,10 @@ namespace Afterfall.Presentation
             float length = _weaponEnd * s.Strikes, far = at.magnitude;
             // At contact the fist is out towards it as far as the weapon leaves room, a little to its own side.
             float near = s.Other > 0f ? 0.08f : s.Other < 0f ? 0.2f : 0.3f, arm = Mathf.Clamp(far - length, near, 0.6f);
-            // Held close, a long shaft passes beside the ribs, not through them.
+            // Held close, a long shaft passes beside the hip, with the forearm behind it, and nothing passes through the ribs.
             float beside = Mathf.Clamp01((0.42f - arm) / 0.3f);
-            Vector3 fist = at / far * arm + new Vector3(0.06f + 0.12f * beside, (s.Straight ? -0.05f : 0f) - (s.Other > 0f ? 0.1f : 0.16f) * beside, 0f);
+            _elbowBack = s.Other > 0f ? _strokeWeight : 0f;
+            Vector3 fist = at / far * arm + new Vector3(0.06f + (s.Other > 0f ? 0.25f : 0.12f) * beside, (s.Straight ? -0.05f : 0f) - (s.Other > 0f ? 0.32f : 0.16f) * beside, 0f);
             Vector3 shaft = at - fist;
             var hit = new Grasp(fist.x, fist.y, fist.z, Mathf.Atan2(shaft.x, shaft.z) * Mathf.Rad2Deg, Mathf.Atan2(shaft.y, new Vector2(shaft.x, shaft.z).magnitude) * Mathf.Rad2Deg, s.Edge);
             Quaternion toward = Quaternion.Euler(0f, yaw, 0f);
@@ -211,7 +212,14 @@ namespace Afterfall.Presentation
             _strokeLine = transform.rotation * Quaternion.Euler(0f, now.Yaw, 0f) * Quaternion.Euler(-now.Pitch, 0f, 0f) * Quaternion.Euler(0f, 0f, -now.Edge);
             _held.localRotation = Quaternion.Slerp(_atRest, Quaternion.Euler(s.Cock, 0f, 0f) * Quaternion.Euler(0f, -90f, 0f), _strokeWeight);
             _ikTargetR = transform.TransformPoint(pivot + now.Fist);
-            _ikWeightR = Mathf.Max(_ikWeightR, _strokeWeight);
+            float solved = _strokeWeight;
+            if (s.Other > 0f && _strokeWeight < 1f)
+            {
+                // Taken up and let down with a long shaft, the fist passes round the hip.
+                _ikTargetR = Vector3.Lerp(_hand.position, _ikTargetR, _strokeWeight) + transform.right * (0.14f * Mathf.Sin(_strokeWeight * Mathf.PI));
+                solved = Ease(_strokeWeight * 4f);
+            }
+            _ikWeightR = Mathf.Max(_ikWeightR, solved);
             _holdR = new HandHold(_ikTargetR, Vector3.zero, Vector3.zero);
             _strokeTwo = s.Other != 0f;
             if (!_strokeTwo) return;

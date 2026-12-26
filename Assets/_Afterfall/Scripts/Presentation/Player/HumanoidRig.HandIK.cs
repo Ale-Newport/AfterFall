@@ -357,9 +357,9 @@ namespace Afterfall.Presentation
             Vector3 dir = to / d;
             d = Mathf.Clamp(d, Mathf.Abs(l1 - l2) + 0.02f, l1 + l2 - 0.002f);
 
-            // The elbow points down, outward and slightly back from the chest.
+            // The elbow points down, outward and slightly back from the chest; well back with a long shaft held at the hip.
             float side = right ? 1f : -1f;
-            Vector3 poleDir = _chest.TransformDirection(new Vector3(side * 0.7f, -1f, -0.45f));
+            Vector3 poleDir = _chest.TransformDirection(Vector3.Lerp(new Vector3(side * 0.7f, -1f, -0.45f), new Vector3(side * 0.75f, -0.1f, -1f), right ? _elbowBack : 0f));
             Vector3 pole = Vector3.ProjectOnPlane(poleDir, dir);
             if (pole.sqrMagnitude < 1e-6f) pole = Vector3.ProjectOnPlane(-_chest.forward, dir);
             pole.Normalize();
