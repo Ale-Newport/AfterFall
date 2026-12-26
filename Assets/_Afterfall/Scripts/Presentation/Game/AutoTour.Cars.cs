@@ -52,7 +52,9 @@ namespace Afterfall.Presentation
                     VehicleView car = null;
                     yield return CarsEach(gc, kind, v => car = v);
                     if (car == null) continue;
-                    car.Place(CarsPlace(gc, row.Count).ToSim(), CountryLane.Yaw + 90f);
+                    Vec3 place = CarsPlace(gc, row.Count).ToSim();
+                    car.Place(place, CountryLane.Yaw + 90f);
+                    s.Vehicles.ReportResting(car.Id, place, CountryLane.Yaw + 90f);
                     row.Add(car);
                 }
                 yield return CarsInARow(gc, row);
