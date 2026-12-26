@@ -264,7 +264,7 @@ namespace Afterfall.Presentation.UI
                 foreach (RecipeDefinition r in order.Select(e => e.Recipe).OrderBy(x => x.Id == s.Machine.RecipeId ? 0 : 1))
                 {
                     bool unlocked = _gc.Session.World.Tech.IsUnlocked(r.RequiredTech);
-                    string label = $"{r.Name}  ({string.Join(" + ", r.Inputs.Select(a => $"{a.Quantity} {_gc.Session.Content.Items.NameOf(a.ItemId)}"))} -> {string.Join(", ", r.Outputs.Select(a => $"{a.Quantity} {_gc.Session.Content.Items.NameOf(a.ItemId)}"))})";
+                    string label = $"{r.Name}  ({string.Join(" + ", r.Inputs.Select(a => $"{a.Quantity} {_gc.Session.Content.Items.NameOf(a.ItemId)}"))} → {string.Join(", ", r.Outputs.Select(a => $"{a.Quantity} {_gc.Session.Content.Items.NameOf(a.ItemId)}"))})";
                     Button b = UiKit.Btn(unlocked ? label : "Locked: " + r.Name, () => { Toast(_gc.Session.SetMachineRecipe(id, r.Id)); _builtFor = EntityId.None; }, "btn--small", "btn--list");
                     if (s.Machine.RecipeId == r.Id) b.AddToClassList("btn--selected");
                     if (!unlocked) b.AddToClassList("btn--disabled");

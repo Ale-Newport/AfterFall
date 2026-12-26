@@ -52,6 +52,9 @@ namespace Afterfall.Presentation.UI
             return list;
         }
 
+        /// <summary>Keeps numbers and their units on one line.</summary>
+        public static string Whole(string text) => text.Replace(" %", "\u00A0%").Replace(" kg", "\u00A0kg");
+
         public static void SetClass(VisualElement e, string cls, bool on)
         {
             if (on) e.AddToClassList(cls);

@@ -160,7 +160,7 @@ namespace Afterfall.Presentation.UI
             _bodyInfo = left.Put(UiKit.Text("", "muted"));
             _woundsHead = left.Put(UiKit.Div("row", "pane-head"));
             _woundsHead.Add(UiKit.Text("Wounds", "subtitle"));
-            _woundsHead.Add(UiKit.Text("Choose a dressing, a remedy or an instrument to treat one.", "muted", "pane-facts"));
+            _woundsHead.Add(UiKit.Text("Choose a dressing, a remedy or a tool to treat one.", "muted", "pane-facts"));
             _woundsInfo = left.Put(UiKit.Text("", "wrap"));
             _lockInfo = left.Put(UiKit.Text("", "wrap"));
             _lockRow = left.Put(UiKit.Div("row", "wrap-row"));

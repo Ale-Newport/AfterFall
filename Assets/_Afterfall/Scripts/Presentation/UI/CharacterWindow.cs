@@ -122,7 +122,7 @@ namespace Afterfall.Presentation.UI
                 $"Health {v.Health:0} / {v.MaxHealth:0}",
                 $"Food {v.Hunger:0} % · water {v.Thirst:0} %",
                 $"Warmth {v.Warmth:0} %{(SurvivalRules.IsCold(v, s.Content.Survival) ? " (cold)" : "")}",
-                $"Carrying {s.CarriedWeight:0.0} kg: easy to {s.CarryComfort:0} kg, {s.CarryMax:0} kg at most"
+                UiKit.Whole($"Carrying {s.CarriedWeight:0.0} kg: easy to {s.CarryComfort:0} kg, {s.CarryMax:0} kg at most")
             };
             if (v.Sickness > 0f) needs.Add($"Food poisoning {v.Sickness:0} %");
             _needs.text = string.Join("\n", needs);
@@ -157,7 +157,7 @@ namespace Afterfall.Presentation.UI
             row.Bar.Set(SkillRules.Progress(practice), top ? $"Level {level}" : $"Level {level}  ·  {practice - from:0} / {SkillRules.PracticeFor(level + 1) - from:0}");
             var lines = new List<string>();
             foreach (SkillEffect e in SkillRules.Effects)
-                if (e.Skill == id) lines.Add(ModText.Describe(e.Target, e.At(Math.Max(1, level)), ModText.LabelFor(e)));
+                if (e.Skill == id) lines.Add(UiKit.Whole(ModText.Describe(e.Target, e.At(Math.Max(1, level)), ModText.LabelFor(e))));
             row.Effects.text = (level == 0 ? "At level 1: " : "") + string.Join(" · ", lines);
             UiKit.SetTone(row.Effects, level == 0 ? null : "good");
         }
