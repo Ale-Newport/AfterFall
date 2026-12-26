@@ -156,10 +156,9 @@ half3 AfterfallWetStreaks(float3 positionWS, float3 normalWS, float3 viewWS, flo
     return (half3)min(sum, 6.0);
 }
 
-// The lit fronts and pavement a little farther along the mirrored ray, as a sheen: all that is too broad for the streaks.
-half3 AfterfallWetSheen(float3 positionWS, float3 normalWS, float3 viewWS)
+// The light of the street a little farther along the mirrored ray, as a sheen: all that is too broad for the streaks.
+half3 AfterfallStreetSheen(float3 positionWS, float3 normalWS, float3 viewWS)
 {
-    if (_AfterfallStreetBurning.x <= 0.0 || _AfterfallStreetArea.w <= 0.0) return half3(0.0h, 0.0h, 0.0h);
     float3 mirrored = reflect(-viewWS, normalWS);
     float2 at = positionWS.xz + _AfterfallOrigin.xz, way = mirrored.xz / max(length(mirrored.xz), 1e-3);
     half slant = 1.0h - (half)saturate(dot(normalWS, viewWS)), slant2 = slant * slant;
