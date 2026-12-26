@@ -14,7 +14,8 @@ namespace Afterfall.Presentation
     /// Draws every tree of the countryside. They are not objects: each tile of 512 m keeps its trees in still arrays,
     /// sorted into cells, and each frame those in view are drawn as instances of a few shared meshes in three levels of
     /// detail. Farther off, to <see cref="Radius"/>, cards with pictures of the same trees stand for them, merged into one
-    /// mesh for every 128 m. One level fades into the next. The trees that can be cut are resource nodes, whose views hold
+    /// mesh for every 128 m. A tree that gets another level changes into it within a moment and then stays as it is, however
+    /// long somebody looks at it from there. The trees that can be cut are resource nodes, whose views hold
     /// the colliders; what the world says is felled falls over here and is gone.
     /// </summary>
     [DefaultExecutionOrder(200)] // after the camera has moved
@@ -38,6 +39,10 @@ namespace Afterfall.Presentation
             public byte Picture;
             /// <summary>Its slot among the plants between the resource nodes; -1: it is a node.</summary>
             public int Plant;
+            /// <summary>The level it is drawn in and the one it had before, when it changed, and the last frame it was in the picture.</summary>
+            public byte Level, From;
+            public float Turned;
+            public int Frame;
         }
 
         private sealed class Grove
@@ -82,14 +87,19 @@ namespace Afterfall.Presentation
         private readonly List<Tile> _near = new List<Tile>();
         private readonly List<long> _drop = new List<long>();
         private readonly List<(float Away, int X, int Z)> _wanted = new List<(float, int, int)>();
-        private readonly Batch[] _batches = new Batch[WoodsKit.Models * Levels * 2];
+        // Ways to draw a model: whole, only for its shadow, coming in one of a few steps, going in one of them.
+        private const int Steps = 6, Whole = 0, Shade = 1, Coming = 2, Going = Coming + Steps, Ways = Going + Steps;
+        /// <summary>Seconds in which one level takes the place of another.</summary>
+        private const float Change = 0.4f;
+        /// <summary>The level of a tree that is not drawn at all.</summary>
+        private const byte None = Levels;
+        private readonly Batch[] _batches = new Batch[WoodsKit.Models * Levels * Ways];
         private readonly List<int> _used = new List<int>();
         private readonly Plane[] _planes = new Plane[6];
-        private readonly MaterialPropertyBlock[] _fades = new MaterialPropertyBlock[Levels];
-        private MaterialPropertyBlock _shrub;
-        private readonly Vector4[] _bands = new Vector4[Levels];
-        private float _scan, _gust = 0.3f, _shrubsGone, _shadowReach;
-        private int _quality = -1;
+        private readonly MaterialPropertyBlock[] _fades = new MaterialPropertyBlock[Ways];
+        private readonly float[] _limits = new float[Levels];
+        private float _scan, _gust = 0.3f, _shrubsGone, _workGone, _shadowReach, _cardsFrom, _zoom = 1f, _now;
+        private int _quality = -1, _frame;
 
         private static readonly int GustId = Shader.PropertyToID("_AfterfallGust"), EyeId = Shader.PropertyToID("_AfterfallWoodsEye"), FarId = Shader.PropertyToID("_AfterfallWoodsFar"), LowId = Shader.PropertyToID("_AfterfallWoodsLow"), FadeId = Shader.PropertyToID("_WoodFade");
 
@@ -142,8 +152,12 @@ namespace Afterfall.Presentation
             _gc = gc;
             _layout = layout;
             _root = root;
-            for (int i = 0; i < Levels; i++) _fades[i] = new MaterialPropertyBlock();
-            _shrub = new MaterialPropertyBlock();
+            for (int i = 0; i < Steps; i++)
+            {
+                float share = (i + 0.5f) / Steps;
+                (_fades[Coming + i] = new MaterialPropertyBlock()).SetVector(FadeId, new Vector4(share, 0f, 0f, -1f));
+                (_fades[Going + i] = new MaterialPropertyBlock()).SetVector(FadeId, new Vector4(1f, share, 0f, -1f));
+            }
             WoodsKit.Get(0, 0);
             Scan(Focus());
         }
@@ -167,18 +181,18 @@ namespace Afterfall.Presentation
             int level = QualitySettings.GetQualityLevel();
             if (level == _quality) return;
             _quality = level;
-            float near = level == 0 ? 8f : level == 1 ? 15f : level == 2 ? 24f : 34f, middle = level == 0 ? 26f : level == 1 ? 42f : level == 2 ? 64f : 90f, last = level == 0 ? 72f : level == 1 ? 105f : level == 2 ? 132f : 185f;
+            _limits[0] = level == 0 ? 8f : level == 1 ? 15f : level == 2 ? 24f : 34f;
+            _limits[1] = level == 0 ? 26f : level == 1 ? 42f : level == 2 ? 64f : 90f;
+            _limits[2] = level == 0 ? 72f : level == 1 ? 105f : level == 2 ? 132f : 185f;
             _shrubsGone = level == 0 ? 38f : level == 1 ? 70f : level == 2 ? 105f : 150f;
+            // Who looks for berries, wood or stone sees them from farther off than the bushes between them.
+            _workGone = level == 0 ? 120f : level == 1 ? 160f : level == 2 ? 200f : 260f;
             _shadowReach = level == 0 ? 50f : level == 1 ? 80f : level == 2 ? 120f : 180f;
-            // Two levels share a tree only over a short way: the grain of the change shows where it lasts.
-            float early = near - Mathf.Min(2.2f, near * 0.2f), half = middle - Mathf.Min(4f, middle * 0.12f);
-            _bands[0] = new Vector4(0f, 0f, early, near);
-            _bands[1] = new Vector4(early, near, half, middle);
-            _bands[2] = new Vector4(half, middle, last * 0.92f, last);
-            for (int i = 0; i < Levels; i++) _fades[i].SetVector(FadeId, _bands[i]);
-            _shrub.SetVector(FadeId, new Vector4(_bands[1].x, _bands[1].y, _shrubsGone * 0.8f, _shrubsGone));
-            Shader.SetGlobalVector(FarId, new Vector4(_bands[2].z, _bands[2].w, Radius * 0.92f, Radius));
-            Shader.SetGlobalVector(LowId, new Vector4(_shrubsGone * 0.8f, _shrubsGone, Radius * 0.5f, Radius * 0.6f));
+            // The cards are there a little before the last level begins to go, so it always goes in front of its own picture.
+            _cardsFrom = _limits[2] - Mathf.Min(10f, _limits[2] * 0.12f);
+            float low = _shrubsGone - Mathf.Min(10f, _shrubsGone * 0.12f);
+            Shader.SetGlobalVector(FarId, new Vector4(_cardsFrom, _cardsFrom + 0.01f, Radius * 0.92f, Radius));
+            Shader.SetGlobalVector(LowId, new Vector4(low, low + 0.01f, Radius * 0.5f, Radius * 0.6f));
         }
 
         private void LateUpdate()
@@ -188,7 +202,9 @@ namespace Afterfall.Presentation
             Camera view = _gc.CameraRig.Camera;
             Vector3 eye = view.transform.position;
             // A long lens brings distant trees close.
-            float zoom = Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad) / 0.577f;
+            float zoom = _zoom = Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad) / 0.577f;
+            _now = Time.unscaledTime;
+            _frame = Time.frameCount;
             Shader.SetGlobalVector(EyeId, new Vector4(eye.x, eye.y, eye.z, zoom));
             WeatherReadout weather = WeatherReadout.Of(_gc.Session.World);
             float t = Time.time, blow = (0.3f + 0.4f * weather.Rain + 1.35f * weather.Storm) * (0.86f + 0.14f * Mathf.Sin(t * 0.31f) + 0.1f * Mathf.Sin(t * 0.83f + 1f));
@@ -223,7 +239,7 @@ namespace Afterfall.Presentation
             Light sun = RenderSettings.sun;
             bool shadows = sun != null && sun.isActiveAndEnabled && sun.shadows != LightShadows.None && sun.intensity > 0.01f;
             Vector3 way = shadows ? sun.transform.forward : Vector3.down;
-            float reach = Mathf.Max(_bands[2].w, _shrubsGone) / zoom;
+            float reach = Mathf.Max(_limits[2], _workGone) / zoom + 10f;
             foreach (Tile tile in _near)
             {
                 Grove g = tile.Grove;
@@ -252,33 +268,60 @@ namespace Afterfall.Presentation
             float x = s.X - origin.x, z = s.Z - origin.z, dx = x - eye.x, dy = s.Y - eye.y, dz = z - eye.z, away = Mathf.Sqrt(dx * dx + dy * dy + dz * dz);
             float near = away * zoom;
             bool tree = s.Model < WoodsKit.Trees;
-            if (near >= (tree ? _bands[2].w : _shrubsGone)) return;
+            float gone = tree ? _limits[2] : s.Plant < 0 || IsSolid(s.Model) ? _workGone : _shrubsGone;
+            bool followed = s.Frame == _frame - 1;
+            if (near >= gone && !(followed && (s.Level != None || _now - s.Turned < Change))) return;
             var middle = new Vector3(x, s.Y + s.Height * 0.5f, z);
             float radius = s.Height * 0.5f + s.Reach * 0.7f;
             if (Seen(middle, radius))
             {
-                if (tree)
+                // What comes into the picture has its level at once, what is in it already changes in front of everybody's eyes.
+                byte level = LevelAt(near, tree, gone, followed ? s.Level : (byte)0);
+                if (!followed)
                 {
-                    for (int level = 0; level < Levels; level++)
-                        if (near < _bands[level].w && near >= _bands[level].x) Put(ref s, x, z, level, false);
+                    s.Level = level;
+                    s.Turned = float.NegativeInfinity;
                 }
-                else
+                else if (level != s.Level)
                 {
-                    if (near < _bands[0].w) Put(ref s, x, z, 0, false);
-                    if (near >= _bands[1].x) Put(ref s, x, z, 1, false);
+                    // Turned back half-way it goes back from there.
+                    float since = _now - s.Turned;
+                    s.Turned = since < Change && level == s.From ? _now - (Change - since) : _now;
+                    s.From = s.Level;
+                    s.Level = level;
                 }
+                s.Frame = _frame;
+                float share = (_now - s.Turned) / Change;
+                if (share >= 1f)
+                {
+                    if (level != None) Put(ref s, x, z, level, Whole);
+                    return;
+                }
+                int step = Mathf.Clamp((int)(share * Steps), 0, Steps - 1);
+                if (level != None) Put(ref s, x, z, level, Coming + step);
+                if (s.From != None) Put(ref s, x, z, s.From, Going + step);
                 return;
             }
             // Out of the picture, but its shadow may not be. A coarser tree throws much the same one.
             if (!shadows || away > _shadowReach) return;
             Vector3 shade = way * Mathf.Min(45f, s.Height * 0.6f / Mathf.Max(0.05f, -way.y));
             if (!Seen(middle + shade * 0.5f, radius) && !Seen(middle + shade, radius)) return;
-            Put(ref s, x, z, tree ? near < (_bands[1].z + _bands[1].w) * 0.5f ? 1 : 2 : 1, true);
+            Put(ref s, x, z, tree ? near < _limits[1] ? 1 : 2 : 1, Shade);
         }
 
-        private void Put(ref Stand s, float x, float z, int level, bool shadowOnly)
+        /// <summary>The level for a distance. One that is already coarser has to come a little nearer again: nobody can stand on the line and see it change back and forth.</summary>
+        private byte LevelAt(float near, bool tree, float gone, byte had)
         {
-            int key = (s.Model * Levels + level) * 2 + (shadowOnly ? 1 : 0);
+            if (near >= (had == None ? gone * 0.95f : gone)) return None;
+            int last = tree ? Levels - 1 : TreeForge.ShrubLevels - 1;
+            for (int l = 0; l < last; l++)
+                if (near < (had > l ? _limits[l] * 0.93f : _limits[l])) return (byte)l;
+            return (byte)last;
+        }
+
+        private void Put(ref Stand s, float x, float z, int level, int way)
+        {
+            int key = (s.Model * Levels + level) * Ways + way;
             Batch b = _batches[key] ??= new Batch();
             var low = new Vector3(x - s.Reach, s.Y, z - s.Reach);
             var high = new Vector3(x + s.Reach, s.Y + s.Height, z + s.Reach);
@@ -304,7 +347,7 @@ namespace Afterfall.Presentation
             m.m13 = s.Y;
             m.m23 = z;
             m.m33 = 1f;
-            if (shadowOnly) ShadowsOnly++;
+            if (way == Shade) ShadowsOnly++;
             else Drawn[level]++;
             if (b.Count < MostInBatch) return;
             Draw(key);
@@ -315,17 +358,14 @@ namespace Afterfall.Presentation
         {
             Batch b = _batches[key];
             if (b.Count == 0) return;
-            int model = key / 2 / Levels, level = key / 2 % Levels;
-            bool only = (key & 1) == 1;
+            int model = key / Ways / Levels, level = key / Ways % Levels, way = key % Ways;
             WoodsKit.Look look = WoodsKit.Get(model, level);
             var bounds = new Bounds();
             bounds.SetMinMax(b.Low, b.High);
             var rp = new RenderParams(WoodsKit.Bark)
             {
                 layer = Layers.Prop, receiveShadows = true, lightProbeUsage = LightProbeUsage.Off, worldBounds = bounds,
-                shadowCastingMode = only ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On,
-                // A tree out of the picture has only one level.
-                matProps = only ? null : model >= WoodsKit.Trees && level == 1 ? _shrub : _fades[level]
+                shadowCastingMode = way == Shade ? ShadowCastingMode.ShadowsOnly : ThrowsShadow(way) ? ShadowCastingMode.On : ShadowCastingMode.Off, matProps = _fades[way]
             };
             if (look.Wood)
             {
@@ -340,6 +380,9 @@ namespace Afterfall.Presentation
             }
             b.Count = 0;
         }
+
+        /// <summary>While two levels of a tree share its place, the one that covers more of it throws the shadow of both.</summary>
+        private static bool ThrowsShadow(int way) => way < Coming || (way < Going ? way - Coming >= Steps / 2 : way - Going < Steps / 2);
 
         private bool Seen(Vector3 p, float radius)
         {
@@ -400,7 +443,8 @@ namespace Afterfall.Presentation
                     float ax = tile.X * size + i % Parts * PartSize, az = tile.Z * size + i / Parts * PartSize;
                     float dx = Mathf.Max(Mathf.Abs(ax - f.x), Mathf.Abs(ax + PartSize - f.x)), dz = Mathf.Max(Mathf.Abs(az - f.z), Mathf.Abs(az + PartSize - f.z)), dy = f.y - r.bounds.min.y;
                     // Not while all of its trees are near enough to be there themselves.
-                    bool show = dx * dx + dz * dz + dy * dy > _bands[2].z * _bands[2].z * 0.8f;
+                    float shown = Mathf.Min(_cardsFrom, _shrubsGone * 0.85f) / Mathf.Max(1f, _zoom) - 8f;
+                    bool show = dx * dx + dz * dz + dy * dy > shown * shown;
                     if (r.enabled != show) r.enabled = show;
                     if (show) visible++;
                 }
