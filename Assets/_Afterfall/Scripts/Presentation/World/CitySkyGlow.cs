@@ -41,6 +41,15 @@ namespace Afterfall.Presentation
 
         internal static void Clear() => Shader.SetGlobalVector(LightId, Vector4.zero);
 
+        /// <summary>The glow right over the land that way (linear), as AfterfallSkyGlowAt has it there.</summary>
+        internal Color Horizon(Vector3 way)
+        {
+            if (Overhead + Strongest <= 0.0005f) return Color.clear;
+            float side = Mathf.Repeat(Mathf.Atan2(way.z, way.x) / (2f * Mathf.PI) * SkyGlow.Sides - 0.5f, SkyGlow.Sides), next = side - Mathf.Floor(side);
+            int a = (int)side % SkyGlow.Sides, b = (a + 1) % SkyGlow.Sides;
+            return CityNight.SkyColour * (CityLights.Night * (Mathf.Lerp(_low[a], _low[b], next) * 1.9f + Mathf.Lerp(_high[a], _high[b], next) * 0.63f));
+        }
+
         internal void Update(Vector3 world, float cloud, float rain, float storm, float dt)
         {
             float night = CityLights.Night;

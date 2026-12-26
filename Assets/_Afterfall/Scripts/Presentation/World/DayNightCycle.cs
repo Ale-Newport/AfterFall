@@ -106,7 +106,7 @@ namespace Afterfall.Presentation
             RenderSettings.ambientSkyColor = look.AmbientSky;
             RenderSettings.ambientEquatorColor = look.AmbientEquator;
             RenderSettings.ambientGroundColor = look.AmbientGround;
-            Color fog = SkyRig.FogColor(look);
+            Color fog = CityNight.Fog(SkyRig.FogColor(look));
             RenderSettings.fogColor = fog;
             RenderSettings.fogDensity = look.FogDensity * FogScale * FogShare;
 
