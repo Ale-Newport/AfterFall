@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
@@ -23,21 +24,39 @@ namespace Afterfall.Domain.AI
         /// <summary>Where an infected on the hunt is trying to get to.</summary>
         private static Vec3 GoalOf(ZombieState z) => z.Mode == ZombieMode.Investigate ? z.MoveTarget : z.LastKnownTarget;
 
-        /// <summary>The closed door on its floor that leads with the least detour to where it wants to go, or null.</summary>
-        private Structure DoorTowards(Vec3 from, Vec3 goal)
+        /// <summary>How many doors one stuck at a wall tries the way to, and how far before a door it would stand (m).</summary>
+        private const int DoorsTried = 4;
+        private const float BeforeDoor = 0.9f;
+
+        private readonly List<(float Way, Structure Door)> _doors = new List<(float, Structure)>();
+
+        /// <summary>The closed door on its floor that it can walk up to and that leads with the least detour to where it wants to go, or null.</summary>
+        private Structure DoorTowards(ZombieState z, Vec3 goal)
         {
-            Structure best = null;
-            float least = Vec3.DistanceXZ(from, goal) + DoorDetour;
+            Vec3 from = z.Position;
+            float most = Vec3.DistanceXZ(from, goal) + DoorDetour;
+            _doors.Clear();
             foreach (Structure s in _world.StructuresNear(from, DoorSearch))
             {
                 BuildingDefinition def = s.IsComplete ? _content.Building(s.DefId) : null;
                 if (def == null || !def.IsDoor || DoorRules.IsPassable(s, def) || Math.Abs(s.Position.Y - from.Y) > DoorRules.FloorReach) continue;
                 float to = Vec3.DistanceXZ(from, s.Position), way = to + Vec3.DistanceXZ(s.Position, goal);
-                if (to > DoorSearch || way >= least) continue;
-                least = way;
-                best = s;
+                if (to <= DoorSearch && way < most) _doors.Add((way, s));
             }
-            return best;
+            _doors.Sort((p, q) => p.Way != q.Way ? p.Way.CompareTo(q.Way) : p.Door.Id.CompareTo(q.Door.Id));
+            for (int i = 0; i < _doors.Count && i < DoorsTried; i++)
+                if (WalksUpTo(z, _doors[i].Door)) return _doors[i].Door;
+            return null;
+        }
+
+        /// <summary>Whether it gets to one side of a door on foot: the doors inside a house are of no use to one that stands before it.</summary>
+        private bool WalksUpTo(ZombieState z, Structure door)
+        {
+            if (!(Adapter is IWayAdapter ways)) return true;
+            double r = door.Yaw * Math.PI / 180.0;
+            var across = new Vec3((float)Math.Sin(r) * BeforeDoor, 0f, (float)Math.Cos(r) * BeforeDoor);
+            if (Vec3.DistanceXZ(door.Position - across, z.Position) < Vec3.DistanceXZ(door.Position + across, z.Position)) across = across * -1f;
+            return ways.LeadsTo(z, door.Position + across) || ways.LeadsTo(z, door.Position - across);
         }
 
         /// <summary>A door that was opened or broken in the meantime holds nobody up any more.</summary>
@@ -61,7 +80,13 @@ namespace Afterfall.Domain.AI
             if (z.StallTime >= StallSeconds)
             {
                 // Others stand in the way: from close by it strikes over them, from farther off it gives up.
-                if (Vec3.DistanceXZ(target.Position, z.Position) > BreachReach + FootprintRadius(target)) z.BreachTarget = EntityId.None;
+                if (Vec3.DistanceXZ(target.Position, z.Position) > BreachReach + FootprintRadius(target))
+                {
+                    z.BreachTarget = EntityId.None;
+                    // It thinks for itself again for a while, and may lose interest, before it tries another barrier.
+                    z.StallTime = 0f;
+                    z.LastGoalDistance = -1f;
+                }
                 return false;
             }
             z.AttackCooldown = Math.Max(0f, z.AttackCooldown - dt);
@@ -71,9 +96,28 @@ namespace Afterfall.Domain.AI
             return true;
         }
 
-        /// <summary>Its prey is in plain sight somewhere else than when the battering began, and the barrier is not between them.</summary>
+        /// <summary>Its prey is in plain sight somewhere else than when the battering began, and no barrier is between them.</summary>
         private bool PreyIsOut(ZombieState z, ZombiePerception p, Structure barrier) =>
-            p.TargetVisible && p.TargetAlive && Vec3.DistanceXZ(p.TargetPosition, z.LastKnownTarget) > PreyMoved && !Crosses(barrier, z.Position, p.TargetPosition);
+            p.TargetVisible && p.TargetAlive && Vec3.DistanceXZ(p.TargetPosition, z.LastKnownTarget) > PreyMoved &&
+            !Crosses(barrier, z.Position, p.TargetPosition) && !Barred(z.Position, p.TargetPosition);
+
+        /// <summary>Whether a closed door or one of the player's barriers, seen over or not, stands on the straight way between two points.</summary>
+        private bool Barred(Vec3 from, Vec3 to)
+        {
+            foreach (Structure s in _world.StructuresNear(from, Math.Min(Vec3.DistanceXZ(from, to), 24f) + 2f))
+                if (s.IsComplete && HoldsUp(s, from) && Crosses(s, from, to)) return true;
+            return false;
+        }
+
+        /// <summary>Whether a structure is one the infected have to break: a closed door on their floor, or a barrier the player built (not a crate or a machine).</summary>
+        private bool HoldsUp(Structure s, Vec3 from)
+        {
+            BuildingDefinition def = _content.Building(s.DefId);
+            if (def == null) return false;
+            // Doors on other floors of a building are not in reach, whatever the map distance.
+            if (def.IsDoor) return !DoorRules.IsPassable(s, def) && Math.Abs(s.Position.Y - from.Y) <= DoorRules.FloorReach;
+            return s.PlayerBuilt && def.BlocksMovement && def.IsDefensive;
+        }
 
         /// <summary>Metres on the ground from a point to the nearest side of a structure's footprint (0 inside it).</summary>
         private float EdgeDistance(Structure s, Vec3 p)

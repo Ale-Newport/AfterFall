@@ -174,7 +174,7 @@ namespace Afterfall.Presentation
     /// path status from NavMeshAgents. Infected without a view (far away) keep moving in
     /// simplified straight lines so the world stays alive without full simulation cost.
     /// </summary>
-    public sealed class NavZombieAdapter : IZombieWorldAdapter
+    public sealed class NavZombieAdapter : IZombieWorldAdapter, IWayAdapter
     {
         private readonly GameController _gc;
         private readonly DirectZombieAdapter _fallback = new DirectZombieAdapter();
@@ -201,15 +201,26 @@ namespace Afterfall.Presentation
             // The end of a partial path (a wall or barricade in the way) is not the goal: keep pursuing,
             // so the stall turns into a breach instead of the infected giving up and searching.
             Vector3 end = a.pathEndPosition - v.LastDestination;
-            bool shortOfGoal = a.pathStatus == NavMeshPathStatus.PathPartial && !float.IsNaN(v.LastDestination.x) && new Vector2(end.x, end.z).magnitude > 1.0f;
+            bool known = !float.IsNaN(v.LastDestination.x), off = known && new Vector2(end.x, end.z).magnitude > 1.0f;
+            bool shortOfGoal = a.pathStatus == NavMeshPathStatus.PathPartial && off;
             var s = new ZombieNavStatus
             {
                 // Still on the way to an older goal while the new one waits for its path.
                 ReachedDestination = arrived && !shortOfGoal && !v.WantsPath,
-                PathFailed = v.PathFailed
+                PathFailed = v.PathFailed,
+                // A goal that is on no NavMesh itself has a whole way to the nearest place that is: that is short of it too.
+                Way = !known || a.pathPending || v.WantsPath ? WayToGoal.Pending : a.pathStatus == NavMeshPathStatus.PathInvalid ? WayToGoal.Unknown
+                    : off || a.pathStatus == NavMeshPathStatus.PathPartial ? WayToGoal.Short : WayToGoal.Whole
             };
             v.PathFailed = false;
             return s;
+        }
+
+        public bool LeadsTo(ZombieState zombie, Vec3 place)
+        {
+            ZombieView v = _gc.Sync.ZombieViewOf(zombie.Id);
+            if (v == null || !v.OnNavMesh) return true;
+            return SleepRoutes.Whole(v.transform.position, place.ToUnity(), v.Agent.areaMask);
         }
 
         public void Apply(ZombieState zombie, ZombieArchetype archetype, ZombieDecision decision, float dt)

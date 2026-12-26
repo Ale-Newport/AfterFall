@@ -44,12 +44,25 @@ namespace Afterfall.Presentation
         private readonly NavMeshPath _path = new NavMeshPath();
         private readonly Vector3[] _corners = new Vector3[96];
 
+        private static NavMeshPath _probe;
+
+        /// <summary>Whether a way over the NavMesh leads from one place all the way to another.</summary>
+        public static bool Whole(Vector3 from, Vector3 to, int areas)
+        {
+            if (!NavMesh.SamplePosition(from, out NavMeshHit a, 1.5f, areas) || !NavMesh.SamplePosition(to, out NavMeshHit b, 0.7f, areas)) return false;
+            if (_probe == null) _probe = new NavMeshPath();
+            return NavMesh.CalculatePath(a.position, b.position, areas, _probe) && _probe.status == NavMeshPathStatus.PathComplete;
+        }
+
         public void Clear() => _routes.Clear();
 
         public void Forget(EntityId id) => _routes.Remove(id);
 
         /// <summary>Simulated seconds someone has stood at the end of a route that does not reach this goal; 0 for one not tried yet.</summary>
         public float Stood(EntityId id, Vec3 goal) => _routes.TryGetValue(id, out Route r) && r.Partial && Vec3.Distance(goal, r.Goal) <= SameGoal ? r.Stood : 0f;
+
+        /// <summary>Whether the route someone is on ends before its goal, however near that is: just behind a door, for one.</summary>
+        public bool StopsShort(EntityId id) => _routes.TryGetValue(id, out Route r) && r.OnMesh && r.Partial;
 
         public Walk Last(EntityId id, Vec3 at, float arrive)
         {
@@ -111,7 +124,7 @@ namespace Afterfall.Presentation
     }
 
     /// <summary>The infected while the survivor sleeps: sight is the same linecast, movement follows <see cref="SleepRoutes"/>.</summary>
-    internal sealed class SleepZombieAdapter : IZombieWorldAdapter
+    internal sealed class SleepZombieAdapter : IZombieWorldAdapter, IWayAdapter
     {
         private const float Arrive = 1.5f;
 
@@ -138,8 +151,14 @@ namespace Afterfall.Presentation
         {
             SleepRoutes.Walk w = _routes.Last(zombie.Id, zombie.Position, Arrive);
             // A route that stops short is not the goal: the stall turns into a breach, as with a body.
-            return w == SleepRoutes.Walk.NoMesh ? _straight.GetNavStatus(zombie) : new ZombieNavStatus { ReachedDestination = w == SleepRoutes.Walk.Arrived };
+            return w == SleepRoutes.Walk.NoMesh ? _straight.GetNavStatus(zombie) : new ZombieNavStatus
+            {
+                ReachedDestination = w == SleepRoutes.Walk.Arrived,
+                Way = _routes.StopsShort(zombie.Id) ? WayToGoal.Short : WayToGoal.Whole
+            };
         }
+
+        public bool LeadsTo(ZombieState zombie, Vec3 place) => SleepRoutes.Whole(zombie.Position.ToUnity(), place.ToUnity(), NavMesh.AllAreas);
 
         public void Apply(ZombieState zombie, ZombieArchetype archetype, ZombieDecision decision, float dt)
         {
