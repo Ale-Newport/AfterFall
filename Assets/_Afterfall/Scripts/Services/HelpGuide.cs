@@ -31,8 +31,12 @@ namespace Afterfall.Services
             sb.Append("7. Build a Machine Workshop beside it and machine gears to unlock the electric water pump: clean water for good.\n");
             sb.Append("Your journal [J] says what to do next. [G] shows every container within reach, and the floor, in one window.\n");
             sb.Append("Noise and light attract the infected. Night is dangerous. Machines explain why they stop.\n");
-            sb.Append("From the third day some infected are different. Stamp on a crawler [V]. Step back when a bloated one falls: it bursts. Hit a screamer while it draws breath. ");
-            sb.Append("Knock an armoured one down first, or shoot its legs.\n");
+            // An older save has none of them, and a new game can leave them out.
+            if (session == null || session.World.Settings.UncommonInfected)
+            {
+                sb.Append("From the third day some infected are different. Stamp on a crawler [V]. Step back when a bloated one falls: it bursts. Hit a screamer while it draws breath. ");
+                sb.Append("Knock an armoured one down first, or shoot its legs.\n");
+            }
             sb.Append("The dead stay where they fall. Hold E to search one, [R] drags it, hold X with a shovel buries it, hold F burns it. Bodies left near your base make people ill.\n\n");
             sb.Append("Locked doors: a crowbar opens them quietly enough, an axe or a sledgehammer goes through them loudly, and a shoulder is a last resort (hold X). ");
             sb.Append("A yellow bell box over the door means an alarm: hold E at the ringing panel inside to silence it.\n\n");

@@ -27,6 +27,21 @@ namespace Afterfall.Tests
 
         private static HitImpact Blow(HitKind kind, HitZone zone = HitZone.Torso) => new HitImpact { Kind = kind, Zone = zone, ByPlayer = true };
 
+        [Test]
+        public void TheHelpTellsOfThemOnlyWhereTheyAre()
+        {
+            GameSession s = CorpseTests.Session(9320);
+            s.World.Settings.UncommonInfected = true;
+            string with = HelpGuide.Text(s);
+            foreach (string kind in new[] { "crawler", "bloated", "screamer", "armoured" }) StringAssert.Contains(kind, with);
+            s.World.Settings.UncommonInfected = false;
+            string without = HelpGuide.Text(s);
+            foreach (string kind in new[] { "crawler", "bloated", "screamer", "armoured", "third day" }) StringAssert.DoesNotContain(kind, without);
+            StringAssert.Contains("Night is dangerous", without);
+            StringAssert.Contains("The dead stay where they fall", without);
+            StringAssert.Contains("crawler", HelpGuide.Text(null), "From the main menu it speaks of any game");
+        }
+
         // ------------------------------------------------------------------ who, where and when
 
         [Test]
