@@ -459,30 +459,35 @@ namespace Afterfall.Presentation.Art
             var c = new Canvas(n);
             var palette = new[]
             {
-                Col.S(138, 134, 126), Col.S(118, 112, 104), Col.S(156, 146, 128), Col.S(100, 98, 96), Col.S(128, 116, 100), Col.S(146, 140, 134)
+                Col.S(138, 134, 126), Col.S(118, 112, 104), Col.S(152, 143, 127), Col.S(100, 98, 96), Col.S(128, 116, 100), Col.S(142, 137, 131)
             };
-            Col dust = Col.S(132, 118, 96), gap = Col.S(58, 52, 44);
+            Col earth = Col.S(104, 92, 74), gap = Col.S(66, 58, 47);
             c.Each((i, u, v) =>
             {
-                float dustMask = SmoothStep(-0.1f, 0.5f, Fbm(u, v, 3, 3, 4501));
-                VoronoiLocal(u, v, 56, 4502, 0.95f, out float f1, out float f2, out int id, out _, out _);
-                float edge = f2 - f1;
-                float stone = SmoothStep(0.03f, 0.13f, edge);
-                float dome = MathF.Sqrt(Clamp01(edge * 2.4f));
-                Col sc = palette[(int)(Hash01(id, 4503) * palette.Length) % palette.Length] * (0.85f + Hash01(id, 4504) * 0.3f);
-                float facet = Fbm(u, v, 96, 2, 4505);
-                sc = sc * (1f + facet * 0.08f + (dome - 0.5f) * 0.12f);
-                // Smaller stones fill the gaps.
+                float bare = SmoothStep(-0.15f, 0.4f, Fbm(u, v, 3, 3, 4501)), fine = Fbm(u, v, 96, 2, 4505);
+                // Grit trodden into earth.
                 VoronoiLocal(u, v, 150, 4506, 0.95f, out float g1, out float g2, out int gid, out _, out _);
-                float small = SmoothStep(0.04f, 0.16f, g2 - g1);
-                Col fill = Col.Mix(gap, palette[(int)(Hash01(gid, 4507) * palette.Length) % palette.Length] * 0.8f, small);
-                Col col = Col.Mix(fill, sc, stone);
-                float dusty = dustMask * (0.35f + (1f - stone) * 0.5f);
-                col = Col.Mix(col, dust, Clamp01(dusty));
+                float grit = SmoothStep(0.06f, 0.2f, g2 - g1) * SmoothStep(0.25f + 0.4f * bare, 0.35f + 0.4f * bare, Hash01(gid, 4508));
+                Col col = Col.Mix(Col.Mix(gap, earth, 0.45f + 0.55f * bare) * (1f + fine * 0.2f), palette[(int)(Hash01(gid, 4507) * palette.Length) % palette.Length] * 0.86f, grit);
+                float h = 0.16f + grit * 0.14f + bare * 0.06f + fine * 0.02f, smooth = 0.08f, crevice = Lerp(0.72f, 1f, MathF.Max(grit, bare));
+                // Broken stones of three sizes, no two alike, that lie over each other.
+                for (int size = 0; size < 3; size++)
+                {
+                    int cells = size == 0 ? 64 : size == 1 ? 34 : 15;
+                    float many = (size == 0 ? 0.86f : size == 1 ? 0.6f : 0.26f) * (1f - 0.55f * bare);
+                    float at = Blobs(u, v, cells, 4510 + size * 20, many, 0.22f, 0.56f, 0.62f, cells / (float)n, out float tone, out float px, out float py);
+                    if (at <= 0f) continue;
+                    float round = MathF.Sqrt(Clamp01(1f - (px * px + py * py) * 0.9f)), broken = MathF.Abs(px * (tone - 0.3f) + py * (0.8f - tone));
+                    Col stone = palette[(int)(tone * 97f) % palette.Length] * (0.76f + 0.24f * round + 0.3f * (tone - 0.5f) + fine * 0.12f);
+                    col = Col.Mix(col, stone, at);
+                    h = Lerp(h, 0.3f + size * 0.1f + round * (0.2f + size * 0.07f) - broken * 0.12f, at);
+                    smooth = Lerp(smooth, 0.18f, at);
+                    crevice = Lerp(crevice * (1f - 0.3f * at), 1f, at);
+                }
                 Put(c, i, col);
-                c.H[i] = stone * (0.5f + dome * 0.4f) + (1f - stone) * (0.15f + small * 0.15f) + dustMask * 0.05f;
-                c.Crevice[i] = Lerp(0.45f, 1f, Clamp01(stone + small * 0.4f + dustMask * 0.3f));
-                c.Smooth[i] = 0.08f + stone * 0.12f;
+                c.H[i] = h;
+                c.Crevice[i] = crevice;
+                c.Smooth[i] = smooth;
             });
             return FinishTerrain(c, 1.3f, 2.5f, 2, 0.8f);
         }
@@ -578,49 +583,53 @@ namespace Afterfall.Presentation.Art
         public static TerrainMaps TerrainRock(int n)
         {
             var c = new Canvas(n);
-            Col grey = Col.S(112, 110, 104), warm = Col.S(118, 108, 94), dark = Col.S(56, 55, 52);
+            Col grey = Col.S(112, 111, 107), warm = Col.S(128, 116, 99), dark = Col.S(50, 48, 45);
             Col lichenY = Col.S(140, 136, 84), lichenP = Col.S(150, 154, 142), moss = Col.S(62, 76, 40), soil = Col.S(72, 60, 46);
+            // Broken stone: faces of three sizes, each tilted its own way, so that light catches some and leaves others dark.
+            float Faces(float u, float v, int cells, int seed, float tilt, out float edge, out int id)
+            {
+                VoronoiLocal(Frac(u), Frac(v), cells, seed, 1f, out float f1, out float f2, out id, out float ox, out float oy);
+                edge = f2 - f1;
+                float way = Hash01(id, seed + 1) * 6.2831853f, lean = tilt * (0.25f + 0.75f * Hash01(id, seed + 2));
+                return (Hash01(id, seed + 3) - 0.5f) + (ox * MathF.Cos(way) + oy * MathF.Sin(way)) * lean;
+            }
             c.Each((i, u, v) =>
             {
-                // Domain-warped fractures so the blocks read as broken rock, not paving.
-                float wu = u + Fbm(u, v, 3, 3, 4720) * 0.06f, wv = v + Fbm(u, v, 3, 3, 4721) * 0.06f;
-                VoronoiLocal(Frac(wu), Frac(wv), 3, 4701, 0.9f, out float f1, out float f2, out int id, out _, out _);
-                float crackMask = SmoothStep(0.05f, 0.35f, Fbm(u, v, 3, 2, 4722));
-                float crack = (1f - SmoothStep(0.004f, 0.022f, f2 - f1 + Fbm(u, v, 24, 2, 4702) * 0.01f)) * crackMask;
-                float slabTone = Hash01(id, 4703);
-                float relief = Fbm(u, v, 5, 5, 4704);
-                float fine = Fbm(u, v, 36, 2, 4705);
-                float strata = 0.5f + 0.5f * MathF.Sin((v * 11f + relief * 1.4f + Fbm(u, v, 2, 2, 4706) * 0.8f) * 6.2831853f);
-                float fract = SmoothStep(0.88f, 0.96f, Ridged(u, v, 6, 6, 3, 4707)) * SmoothStep(0f, 0.3f, Fbm(u, v, 4, 2, 4723));
-                float speck = Hash01((int)(u * n * 0.5f), (int)(v * n * 0.5f), 4708);
+                float wu = u + Fbm(u, v, 4, 4, 4720) * 0.05f, wv = v + Fbm(u, v, 4, 4, 4721) * 0.05f;
+                // The great faces lie in beds: longer along them than across.
+                float big = Faces(wu, wv, 4, 4701, 1.5f, out float bigEdge, out int bigId);
+                float mid = Faces(wu + 0.013f, wv, 13, 4731, 1.3f, out float midEdge, out int midId);
+                float small = Faces(wu, wv + 0.021f, 37, 4741, 1.2f, out _, out int smallId);
+                float relief = Fbm(u, v, 5, 5, 4704), fine = Fbm(u, v, 40, 3, 4705), where = Fbm(u, v, 3, 3, 4722);
+                float speck = Hash01((int)(u * n), (int)(v * n), 4708);
+                // Where the stone has split open; not every edge has.
+                float split = (1f - SmoothStep(0.01f, 0.05f, bigEdge + fine * 0.03f)) * SmoothStep(0.05f, 0.3f, where) * 0.8f;
+                float crack = MathF.Max(split, (1f - SmoothStep(0.015f, 0.07f, midEdge + fine * 0.04f)) * SmoothStep(0.1f, 0.45f, Fbm(u, v, 5, 2, 4723)) * 0.55f);
+                float h = 0.5f + big * 0.24f + mid * 0.13f + small * 0.05f + relief * 0.16f + fine * 0.05f - crack * 0.22f;
 
-                Col col = Col.Mix(grey, warm, Clamp01(slabTone * 0.4f + relief * 0.4f + 0.25f));
-                float weather = Fbm(u, v, 3, 3, 4724);
-                col = col * (0.8f + relief * 0.24f + strata * 0.08f + fine * 0.08f + (speck - 0.5f) * 0.1f);
-                col = Col.Mix(col, dark, SmoothStep(0.05f, 0.5f, weather) * 0.35f);
-                col = Col.Mix(col, dark, Clamp01(crack * 0.55f + fract * 0.35f));
-                float h = 0.5f + relief * 0.35f + strata * 0.06f + fine * 0.04f - crack * 0.4f - fract * 0.2f;
+                Col col = Col.Mix(grey, warm, Clamp01(0.25f + Hash01(bigId, 4703) * 0.35f + Hash01(midId, 4735) * 0.25f + relief * 0.4f));
+                col = col * (0.36f + h * 0.76f + (Hash01(midId, 4736) - 0.5f) * 0.16f + (Hash01(smallId, 4746) - 0.5f) * 0.12f + fine * 0.14f + (speck - 0.5f) * 0.1f);
+                col = Col.Mix(col, dark, SmoothStep(0.05f, 0.5f, Fbm(u, v, 3, 3, 4724)) * 0.25f + crack * 0.36f);
 
                 // Moss and soil collect in fractures and hollows.
-                float hollow = Clamp01(crack * 0.7f + fract * 0.4f + SmoothStep(-0.05f, -0.45f, relief) * 0.7f);
+                float hollow = Clamp01(crack * 0.8f + SmoothStep(0.44f, 0.28f, h) * 0.8f);
                 float green = SmoothStep(-0.1f, 0.35f, Fbm(u, v, 4, 3, 4709));
-                col = Col.Mix(col, Col.Mix(soil, moss, green), hollow * 0.6f);
+                col = Col.Mix(col, Col.Mix(soil, moss, green), hollow * 0.55f);
 
                 // Crusty lichen patches on the exposed tops.
-                float lichen = SmoothStep(0.22f, 0.38f, Fbm(u, v, 6, 3, 4710) + Fbm(u, v, 48, 2, 4711) * 0.12f) * SmoothStep(-0.25f, 0.15f, relief);
+                float lichen = SmoothStep(0.2f, 0.32f, Fbm(u, v, 9, 4, 4710) + Fbm(u, v, 48, 2, 4711) * 0.16f) * SmoothStep(0.45f, 0.6f, h);
                 if (lichen > 0f)
                 {
-                    float kind = SmoothStep(-0.2f, 0.2f, Fbm(u, v, 3, 2, 4712));
                     float crust = 0.85f + Fbm(u, v, 96, 2, 4713) * 0.3f;
-                    col = Col.Mix(col, Col.Mix(lichenY, lichenP, kind) * crust, lichen * (1f - crack) * 0.7f);
-                    h += lichen * 0.03f;
+                    col = Col.Mix(col, Col.Mix(lichenY, lichenP, SmoothStep(-0.2f, 0.2f, Fbm(u, v, 3, 2, 4712))) * crust, lichen * (1f - crack) * 0.55f);
+                    h += lichen * 0.015f;
                 }
                 Put(c, i, col);
                 c.H[i] = h;
                 c.Crevice[i] = 1f - crack * 0.5f;
-                c.Smooth[i] = 0.1f + speck * 0.12f + (1f - hollow) * 0.04f;
+                c.Smooth[i] = 0.1f + speck * 0.1f + (1f - hollow) * 0.04f;
             });
-            return FinishTerrain(c, 1.3f, 2.5f, 3, 0.85f);
+            return FinishTerrain(c, 1.7f, 2.5f, 3, 0.85f);
         }
 
         /// <summary>
