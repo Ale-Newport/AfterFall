@@ -382,6 +382,13 @@ namespace Afterfall.Domain.World
             return tile;
         }
 
+        /// <summary>How far the long grass of a wood runs out into the open, less and less of it (m).</summary>
+        private const float Fringe = 16f;
+
+        /// <summary>The most of a forest at <paramref name="away"/> metres to the four sides of a place.</summary>
+        private static float Beside(WoodlandField field, float x, float z, float away) =>
+            Math.Max(Math.Max(field.Cover(x + away, z), field.Cover(x - away, z)), Math.Max(field.Cover(x, z + away), field.Cover(x, z - away)));
+
         /// <summary>Whether a tile has slopes that shed stones.</summary>
         private static bool Slopes(WorldLayout layout, float x0, float z0)
         {
@@ -433,8 +440,7 @@ namespace Afterfall.Domain.World
                 if (cover < 0.02f && hedge < 0.1f)
                 {
                     // Long grass and ferns run out into the open from under the last trees; stones lie on what is steep.
-                    float beside = Math.Max(Math.Max(field.Cover(x + 6f, z), field.Cover(x - 6f, z)), Math.Max(field.Cover(x, z + 6f), field.Cover(x, z - 6f)));
-                    float fringe = 0.68f * WoodlandField.Smooth(0.02f, 0.4f, beside);
+                    float fringe = Math.Max(0.68f * WoodlandField.Smooth(0.02f, 0.4f, Beside(field, x, z, 6f)), 0.17f * WoodlandField.Smooth(0.02f, 0.4f, Beside(field, x, z, Fringe)));
                     float shed = slopes ? 0.8f * WoodlandField.Smooth(17f, 30f, layout.Height.SlopeDegrees(x, z)) * WoodlandField.Smooth(-0.2f, 0.15f, Noise.Fbm(seed + 875, x * 0.045f, z * 0.045f, 2)) : 0f;
                     if (roll > Math.Max(fringe, shed) || farms && basin.Biome(x, z).Farm > 0.35f) continue;
                     if (shed > fringe) Put(layout, plants, x, z, kindRoll < 0.72f ? Growth.Stones : Growth.Grass, yaw, kindRoll < 0.72f ? size * 1.5f : size * 0.8f, FloorSlots + k, 46f);

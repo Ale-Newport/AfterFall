@@ -239,7 +239,7 @@ namespace Afterfall.Tests
             int fringe = 0, far = 0;
             foreach (Plant p in low.Where(p => f.Cover(p.X, p.Z) < 0.02f && FieldPattern.Edge(p.X, p.Z, out _, out _, out _, out _) > 6f && l.Height.SlopeDegrees(p.X, p.Z) < 20f))
             {
-                bool beside = new[] { (6f, 0f), (-6f, 0f), (0f, 6f), (0f, -6f) }.Any(d => f.Cover(p.X + d.Item1, p.Z + d.Item2) >= 0.02f);
+                bool beside = new[] { (6f, 0f), (-6f, 0f), (0f, 6f), (0f, -6f), (16f, 0f), (-16f, 0f), (0f, 16f), (0f, -16f) }.Any(d => f.Cover(p.X + d.Item1, p.Z + d.Item2) >= 0.02f);
                 if (beside) fringe++;
                 else far++;
             }
