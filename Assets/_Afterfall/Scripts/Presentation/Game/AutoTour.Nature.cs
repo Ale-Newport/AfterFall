@@ -6,6 +6,7 @@ using Afterfall.Domain.Content;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
+using Afterfall.Presentation.Art;
 using Afterfall.Services;
 using UnityEngine;
 using UnityEngine.AI;
@@ -130,7 +131,7 @@ namespace Afterfall.Presentation
                 yield return Capture("nature_" + name);
             }
 
-            void Trees(string where) => Line($"Trees at {where}: {string.Join("/", gc.Woods.Drawn)} by level, {gc.Woods.ShadowsOnly} for their shadow, {gc.Woods.Draws} draws, {gc.Woods.VisibleCells} parts as cards, {gc.Woods.Bodies} with a body");
+            void Trees(string where) => Line($"Trees at {where}: {string.Join("/", gc.Woods.Drawn)} by level, {gc.Woods.ShadowsOnly} for their shadow, {gc.Woods.FloorDrawn} patches of undergrowth, {gc.Woods.Draws} draws, {gc.Woods.VisibleCells} parts as cards, {gc.Woods.Bodies} with a body");
 
             // Inside a wood with the low sun behind it.
             Vec3 wood = Place(basin, 6200f, 6940f, 700f, (x, z) => Wooded(basin, x, z) && Cover(x, z) > 0.9f && Cover(x + 25f, z) > 0.8f && Cover(x - 25f, z) > 0.8f && Cover(x, z + 25f) > 0.8f && Cover(x, z - 25f) > 0.8f);
@@ -243,6 +244,25 @@ namespace Afterfall.Presentation
             Vec3 field2 = WoodsEye(gc, lane, new Vector3(1f, 0f, -0.6f), 30f, 30f);
             yield return Shot("26_field_and_hedge", On(field2, 1.7f), On(field2, 1.4f) + new Vector3(30f, 0f, -18f), 62f);
             yield return MeasureFrames("the farmland", 4f);
+            // Along a hedge from as near as somebody who walks beside it.
+            Vec3 hedge = default;
+            float nearestHedge = float.MaxValue;
+            for (float z = lane.Z - 150f; z < lane.Z + 150f; z += 2f)
+                for (float x = lane.X - 150f; x < lane.X + 150f; x += 2f)
+                {
+                    if (FieldPattern.Edge(x, z, out int column, out int row, out float wx, out float wz) > 1f || basin.HedgeStands(column, row, wx, wz) < 1f || basin.Biome(x, z).Farm < 0.5f) continue;
+                    // One that goes on to the north or the east, with nothing but the field before it.
+                    float along = Enumerable.Range(1, 8).Count(k => FieldPattern.Edge(x, z + k * 3f, out int c, out int r, out float u, out float v) < 1.5f && basin.HedgeStands(c, r, u, v) > 0.9f), away = Vec3.DistanceXZ(new Vec3(x, 0f, z), lane);
+                    if (along < 8f || away >= nearestHedge) continue;
+                    nearestHedge = away;
+                    hedge = new Vec3(x, 0f, z);
+                }
+            Check(nearestHedge < float.MaxValue, "A hedge that runs north near the farmland's lane");
+            if (nearestHedge < float.MaxValue)
+            {
+                yield return Visit(gc, On(hedge, 0.1f) + new Vector3(8f, 0f, -14f), "the hedge");
+                yield return Shot("27_along_the_hedge", On(new Vec3(hedge.X + 6f, 0f, hedge.Z - 7f), 1.7f), On(new Vec3(hedge.X, 0f, hedge.Z + 9f), 1f), 62f, 2f);
+            }
 
             // The same wood on the Low profile and back.
             yield return Visit(gc, On(wood, 0.1f), "the wood");
@@ -407,7 +427,8 @@ namespace Afterfall.Presentation
                 Grown best = default;
                 Vec3 eye = default;
                 float least = float.MaxValue, away = tree ? kind == Growth.Oak ? 15f : 13f : 4.5f;
-                foreach (Grown g in all.Where(g => g.Kind == kind && (!tree || g.Scale > 0.8f)).OrderBy(g => Vec3.DistanceXZ(g.At, wood)).Take(160))
+                // Of the spruces those whose trunk can be seen.
+                foreach (Grown g in all.Where(g => g.Kind == kind && (!tree || g.Scale > 0.8f) && (kind != Growth.Spruce || Woods.ModelAt(TreeKind.Spruce, g.At) <= WoodsKit.ModelOf(TreeKind.Spruce, 1))).OrderBy(g => Vec3.DistanceXZ(g.At, wood)).Take(160))
                 {
                     List<Grown> close = all.Where(o => Vec3.DistanceXZ(o.At, g.At) < away + 4f && Vec3.DistanceXZ(o.At, g.At) > 0.1f).ToList();
                     for (int i = 0; i < 12; i++)
@@ -427,8 +448,11 @@ namespace Afterfall.Presentation
                     Check(false, $"A {kind} near the wood");
                     continue;
                 }
-                yield return Visit(gc, On(eye, 0.1f), kind.ToString());
                 Vector3 toEye = Flat(On(eye, 0f) - On(best.At, 0f)).normalized;
+                Vector3 behind = On(eye, 0f) + toEye * 4f;
+                yield return Visit(gc, Ground(gc, behind), kind.ToString());
+                RemoveZombies(gc);
+                gc.Player.Rig.SetVisible(false);
                 string name = $"{number:00}_{kind.ToString().ToLowerInvariant()}";
                 Aim(gc, On(eye, 1.7f), On(best.At, tree ? 5.4f * best.Scale : 0.4f), tree ? 66f : 46f);
                 yield return Seconds(1.2f);
@@ -466,7 +490,8 @@ namespace Afterfall.Presentation
                 break;
             }
             GrowthView[] near = FindObjectsByType<GrowthView>(FindObjectsSortMode.None);
-            GrowthView tree = near.Where(v => v.Def.Id == "tree_spruce" || v.Def.Id == "tree_pine").OrderBy(v => Flat(v.transform.position - gc.Player.transform.position).sqrMagnitude).FirstOrDefault();
+            // One with room to fall in and to look at it from.
+            GrowthView tree = near.Where(v => v.Def.Id == "tree_spruce" || v.Def.Id == "tree_pine").OrderBy(v => Flat(v.transform.position - gc.Player.transform.position).magnitude * 0.2f + GrownNear(gc, v.transform.position.ToSim(), 7f).Sum(g => g.Tree ? 4f : 1f)).FirstOrDefault();
             Check(tree != null, "A tree to cut stands near");
             if (tree == null) yield break;
             Vec3 at = tree.transform.position.ToSim();
