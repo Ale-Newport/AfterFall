@@ -389,15 +389,16 @@ namespace Afterfall.Tests.EditMode
             return posts;
         }
 
-        /// <summary>Whether a post stands within the outline of a car.</summary>
-        internal static bool PostInside(List<Vec3> posts, Vec3 car, float yaw)
+        /// <summary>Whether a post stands within the outline of a vehicle of some kind, or closer to it than a hand's breadth.</summary>
+        internal static bool PostInside(List<Vec3> posts, Vec3 car, float yaw, VehicleDefinition kind)
         {
+            float wide = kind.SizeX * .5f + .1f, far = kind.SizeZ * .5f + .15f;
             double turn = yaw * System.Math.PI / 180;
             float s = (float)System.Math.Sin(turn), c = (float)System.Math.Cos(turn);
             foreach (Vec3 post in posts)
             {
                 float dx = post.X - car.X, dz = post.Z - car.Z;
-                if (System.Math.Abs(dx * c - dz * s) < 1f && System.Math.Abs(dx * s + dz * c) < 2.4f) return true;
+                if (System.Math.Abs(dx * c - dz * s) < wide && System.Math.Abs(dx * s + dz * c) < far) return true;
             }
             return false;
         }
@@ -464,7 +465,7 @@ namespace Afterfall.Tests.EditMode
                 Assert.AreEqual(1, v.DoorsOpen);
                 Assert.Greater(v.Fuel, 0);
                 Assert.IsFalse(g.Traffic.Districts.Any(d => d.Approaches.Any(h => Vec3.DistanceXZ(h.Bar, v.Position) < 1.5f)), "Not on a stop line");
-                Assert.IsFalse(PostInside(PostsNear(g, v.Position, 4), v.Position, v.Yaw), "Not in a lamp, a tree or a signal");
+                Assert.IsFalse(PostInside(PostsNear(g, v.Position, 4), v.Position, v.Yaw, g.Content.Vehicle(v.DefId)), "Not in a lamp, a tree or a signal");
             }
             Assert.AreEqual(cars - left.Count, g.Traffic.Cars.Count + g.Traffic.LocalCars.Count, "Each car is in one place only");
             // Reloading keeps the car where it stands and off the timetable.

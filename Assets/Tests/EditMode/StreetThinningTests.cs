@@ -150,7 +150,7 @@ namespace Afterfall.Tests.EditMode
             foreach (VehicleState v in left)
             {
                 Assert.IsFalse(g.Traffic.Districts.Any(d => WorldLayout.DistanceToSegmentXZ(v.Position.X, v.Position.Z, d.A, d.B, out _) < 3f), "Not on a crossing");
-                Assert.IsFalse(StreetPanicTests.PostInside(StreetPanicTests.PostsNear(g, v.Position, 4), v.Position, v.Yaw), "Not in a lamp, a tree or a signal");
+                Assert.IsFalse(StreetPanicTests.PostInside(StreetPanicTests.PostsNear(g, v.Position, 4), v.Position, v.Yaw, g.Content.Vehicle(v.DefId)), "Not in a lamp, a tree or a signal");
             }
             GameSession copy = OutbreakTests.Reload(g);
             Assert.AreEqual(OutbreakTests.Payload(g), OutbreakTests.Payload(copy));
@@ -181,11 +181,12 @@ namespace Afterfall.Tests.EditMode
                         allowed++;
                         // On the kerb beside where it is now, and as far on as it rolls.
                         float speed = System.Math.Min(8.8f, car.Speed);
+                        VehicleDefinition kind = g.Content.Vehicle(car.Vehicle.DefId);
                         Vec3 f = car.Forward, beside = car.Vehicle.Position + new Vec3(f.Z, 0, -f.X) * (StreetTraffic.KerbSide - car.Side);
                         for (float on = 0; on <= speed * speed / 14f; on += .5f)
-                            if (StreetPanicTests.PostInside(posts, beside + f * on, (float)(System.Math.Atan2(f.X, f.Z) * 180 / System.Math.PI)))
+                            if (StreetPanicTests.PostInside(posts, beside + f * on, (float)(System.Math.Atan2(f.X, f.Z) * 180 / System.Math.PI), kind))
                             {
-                                wrong.Add($"{car.Vehicle.SeedKey} at {beside + f * on}, {car.Vehicle.Yaw:0}");
+                                wrong.Add($"{car.Vehicle.DefId} {car.Vehicle.SeedKey} at {beside + f * on}, {car.Vehicle.Yaw:0}");
                                 break;
                             }
                     }
