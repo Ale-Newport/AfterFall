@@ -22,7 +22,7 @@ What follows them, only with an outbreak and only in the city's own buildings (`
 
 - **Sockets.** Arcade cabinets, washers, dryers and dishwashers run where they stand while the district has power. A refusal names the district.
 - **Taps.** R at a sink drinks, then fills up to five empty bottles or a vessel, then washes, whichever the survivor needs. Once the taps are dry a wash takes a bottle, as in a game without an outbreak.
-- **Fridges.** A fridge (`loot_fridge`) keeps food at a quarter of its usual rate while it has power, whether or not anybody was near. What is in it when it is first opened has aged from the hours it was without.
+- **Fridges.** A fridge (`loot_fridge`) keeps food at a quarter of its usual rate while it has power, whether or not anybody was near. What is in it when it is first opened has aged from the hours it was without. The cold does not count as somebody's touch, so a street nobody has searched is put away as before.
 - **Signals.** At a dark signal every driver stops at the line and the arms take turns of four seconds (`StreetTraffic.Mains.cs`). The part of the cycle in which people cross stays theirs.
 
 A settlement stays on its own grid: the city's power feeds nothing the survivor has built. `MainsSystem` publishes `MainsChanged` for the place the survivor is in. Everything follows from the seed and the clock, so nothing of this is saved.

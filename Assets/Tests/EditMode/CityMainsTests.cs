@@ -235,6 +235,47 @@ namespace Afterfall.Tests.EditMode
             Assert.Less(cold, plain - 10);
         }
 
+        private static ItemStack Perishable(GameSession g, Structure fridge) => Enumerable.Range(0, fridge.Storage.SlotCount).Select(fridge.Storage.GetSlot)
+            .FirstOrDefault(st => !st.IsEmpty && st.State != null && st.State.HasCreated && ColdStorage.Keeps(g.Content.Items.Get(st.ItemId)));
+
+        [Test]
+        public void AColdFridgeNobodyOpenedIsPutAwayWithItsStreet()
+        {
+            GameSession g = OutbreakTests.StandAt(Start(MainsEnd.AfterTheFall), Middle);
+            g.World.Settings.SurvivalDrain = 0;
+            List<Structure> fridges = Fixtures(g, ColdStorage.HouseFridge).Where(f => Perishable(g, f).ItemId != null).ToList();
+            Assert.Greater(fridges.Count, 5);
+            Assert.IsTrue(fridges.All(f => !f.Touched));
+            Structure opened = fridges[0];
+            Assert.IsTrue(opened.Storage.TryRemove(Perishable(g, opened).ItemId, 1));
+            Assert.IsTrue(opened.Touched, "Taking something out is somebody's doing");
+            Dictionary<EntityId, double> made = fridges.Skip(1).ToDictionary(f => f.Id, f => Perishable(g, f).State.Created);
+            for (int i = 0; i < 5; i++)
+            {
+                g.World.Clock.Advance(g.World.Clock.SecondsPerGameHour * .1);
+                TestSupport.Run(g, 1.1, .1);
+            }
+            foreach (Structure f in fridges.Skip(1))
+            {
+                Assert.AreEqual(true, g.FridgeRuns(f));
+                Assert.Greater(Perishable(g, f).State.Created, made[f.Id], "It keeps its food");
+                Assert.IsFalse(f.Touched, "and nobody has been at it: " + f.SeedKey);
+            }
+            Assert.IsTrue(opened.Touched);
+
+            // Across the country, past everything that is kept around the survivor.
+            int before = g.World.Structures.Count, floors = g.World.SeededFloors.Count;
+            g.Player.Position = g.World.Layout.Ground(977f, 3617f);
+            g.Streaming.Warm(g.Player.Position);
+            TestSupport.Run(g, 12, .25);
+            List<string> left = g.World.Structures.Values.Where(s => ColdStorage.IsHouseFridge(s) && Vec3.DistanceXZ(s.Position, Middle) < 700).Select(s => s.SeedKey).ToList();
+            CollectionAssert.Contains(left, opened.SeedKey);
+            string Home(Structure s) => s.SeedKey.Substring(0, s.SeedKey.LastIndexOf(':'));
+            foreach (Structure f in fridges.Skip(1).Where(f => Home(f) != Home(opened))) CollectionAssert.DoesNotContain(left, f.SeedKey);
+            Assert.Less(g.World.SeededFloors.Count, floors);
+            Assert.Greater(before, g.World.Structures.Count);
+        }
+
         [Test]
         public void DriversStopAtDarkSignalsAndTakeTurns()
         {
