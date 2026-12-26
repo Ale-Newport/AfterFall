@@ -1,8 +1,10 @@
+using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
+using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Survival;
 using Afterfall.Domain.World;
@@ -44,16 +46,22 @@ namespace Afterfall.Tests
 
             // Bare-faced: stamina drains and does not come back, a cough is heard, and after a few seconds it hurts.
             v.Stamina = v.MaxStamina;
-            int coughs = 0;
+            int coughs = 0, heard = 0;
+            var noises = new HashSet<double>();
+            s.Events.Subscribe<SurvivorCoughs>(_ => heard++);
             for (int i = 0; i < 30; i++)
             {
                 TestSupport.Run(s, 0.1, 0.1);
                 if (s.Zombies.Noise.Events.Any(n => n.Source == "cough" && n.Radius >= MaskRules.CoughNoise - 0.01f && s.Now - n.Time < 0.11)) coughs++;
+                // By the moment of each, for one that is just made is found in two steps.
+                foreach (var n in s.Zombies.Noise.Events)
+                    if (n.Source == "cough") noises.Add(n.Time);
             }
             Assert.IsTrue(s.InSmoke);
             Assert.IsFalse(s.BreathingFiltered);
             Assert.AreEqual(v.MaxStamina - MaskRules.StaminaPerSecond * 3f, v.Stamina, 1.5f, "the smoke takes stamina, and none comes back");
             Assert.That(coughs, Is.InRange(1, 2), "a cough is heard at once and every few seconds");
+            Assert.AreEqual(noises.Count, heard, "the player hears every cough that the infected hear");
             Assert.AreEqual(v.MaxHealth, v.Health, 1e-3f, "not hurt yet");
             TestSupport.Run(s, 3.0, 0.1);
             Assert.Less(v.Health, v.MaxHealth, "a few seconds in, the smoke hurts");

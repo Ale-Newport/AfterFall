@@ -53,9 +53,16 @@ namespace Afterfall.Services
             if (_sinceCough >= MaskRules.CoughEvery)
             {
                 _sinceCough = 0f;
-                EmitNoise(Player.Position, MaskRules.CoughNoise, "cough");
+                Cough();
             }
             if (_smokeSeconds > MaskRules.GraceSeconds) DamagePlayer(MaskRules.HealthPerSecond * s, "smoke");
+        }
+
+        /// <summary>What gives the survivor away is always heard by the player too.</summary>
+        private void Cough()
+        {
+            EmitNoise(Player.Position, MaskRules.CoughNoise, "cough");
+            Events.Publish(new SurvivorCoughs(Player.Position));
         }
 
         /// <summary>Fits a new filter from the backpack into the mask in backpack slot <paramref name="slot"/>.</summary>

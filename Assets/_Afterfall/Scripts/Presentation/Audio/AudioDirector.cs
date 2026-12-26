@@ -52,6 +52,11 @@ namespace Afterfall.Presentation
                 float d = Vector3.Distance(_ear, e.Position.ToUnity());
                 _thunder.Add((Time.time + d / SpeedOfSound, d < 60f, Mathf.Clamp(1.2f - d / 250f, 0.25f, 1f)));
             }));
+            _subs.Add(bus.Subscribe<SurvivorCoughs>(_ =>
+            {
+                PlayAt("cough", _gc.Player.transform.position + Vector3.up * 1.5f, 0.8f);
+                SetCaption("[You cough]", CaptionRank.News, "cough");
+            }));
             _subs.Add(bus.Subscribe<ZombieKilled>(e =>
             {
                 bool crawled = _gc.Session.World.Zombies.TryGetValue(e.ZombieId, out ZombieState z) && _gc.Session.Content.Archetype(z.Archetype).Crawls;

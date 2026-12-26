@@ -313,6 +313,8 @@ namespace Afterfall.Tests
             var bursts = new List<BodyBurst>();
             s.Events.Subscribe<BodySwells>(swells.Add);
             s.Events.Subscribe<BodyBurst>(bursts.Add);
+            int coughs = 0;
+            s.Events.Subscribe<SurvivorCoughs>(_ => coughs++);
             ZombieState z = CorpseTests.Facing(s, 1.4f, InfectedKinds.Bloated);
             float health = s.Player.Vitals.Health, sick = s.Player.Vitals.Sickness;
             Assert.IsTrue(s.Zombies.Damage(z.Id, 1000f, s.Player.Position, Blow(HitKind.Blunt)));
@@ -323,6 +325,7 @@ namespace Afterfall.Tests
             TestSupport.Run(s, 1.0, 0.1);
             Assert.AreEqual(1, bursts.Count);
             Assert.IsTrue(s.InGas);
+            Assert.AreEqual(1, coughs, "the first breath of it is heard");
             TestSupport.Run(s, 2.0, 0.1);
             Assert.Less(s.Player.Vitals.Health, health - 3f);
             Assert.Greater(s.Player.Vitals.Sickness, sick + 5f);

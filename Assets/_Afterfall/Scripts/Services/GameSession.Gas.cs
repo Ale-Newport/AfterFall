@@ -69,7 +69,7 @@ namespace Afterfall.Services
             if (_gasCough <= 0f)
             {
                 _gasCough = MaskRules.CoughEvery;
-                EmitNoise(Player.Position, MaskRules.CoughNoise, "cough");
+                Cough();
             }
             Player.Vitals.Sickness = Sickened(Player.Vitals.Sickness, dt);
             DamagePlayer(GasCloud.Damage * dt, "the gas of a dead body");

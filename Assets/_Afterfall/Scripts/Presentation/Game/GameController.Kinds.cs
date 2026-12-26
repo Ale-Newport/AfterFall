@@ -9,7 +9,6 @@ namespace Afterfall.Presentation
     public sealed partial class GameController
     {
         private readonly List<GasView> _gas = new List<GasView>();
-        private float _coughAt;
 
         private void InitializeKinds()
         {
@@ -46,9 +45,6 @@ namespace Afterfall.Presentation
             }
             for (int i = shown; i < _gas.Count; i++)
                 if (_gas[i].gameObject.activeSelf) _gas[i].Show(null);
-            if (!Session.InGas || Time.time < _coughAt) return;
-            _coughAt = Time.time + Afterfall.Domain.Items.MaskRules.CoughEvery;
-            Audio.PlayAt("cough", Player.transform.position + Vector3.up * 1.5f, 0.8f);
         }
 
         /// <summary>A blow or a round that a vest or a helmet took: it rings, and little comes of it.</summary>
