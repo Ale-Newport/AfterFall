@@ -166,7 +166,8 @@ namespace Afterfall.Presentation.UI
                     case RecipeStanding.Ready: Tag(row, _busy ? "Can start next" : "Can start", "good"); break;
                     case RecipeStanding.AtHand: Tag(row, e.Lacks.Length > 0 ? "Load " + e.Lacks : "Load from backpack", "good"); break;
                     case RecipeStanding.Stopped: Tag(row, e.Lacks, "warn"); break;
-                    case RecipeStanding.OneShort: Tag(row, "Lacks " + e.Lacks, "warn"); break;
+                    // What it is stands in the line below.
+                    case RecipeStanding.OneShort: Tag(row, "Lacks 1 thing", "warn"); break;
                     case RecipeStanding.Locked: Tag(row, "Locked", "bad"); break;
                     default: Tag(row, $"Lacks {e.Missing.Count} things", "warn"); break;
                 }
@@ -189,18 +190,21 @@ namespace Afterfall.Presentation.UI
         /// <summary>"2 Iron Ore, 1 Charcoal in 20 s"; put together once for each recipe.</summary>
         private string NeedsOf(RecipeDefinition r) => _formulas.TryGetValue(r.Id, out string text) ? text : _formulas[r.Id] = NeedsOf(r, null);
 
-        /// <summary>The same with what is missing in the colour of a warning.</summary>
+        /// <summary>The same with what is missing first, in the colour of a warning: "3 Iron Ore (1 more), 2 Charcoal in 16 s".</summary>
         private string NeedsOf(RecipeDefinition r, List<ItemAmount> missing)
         {
             var s = new StringBuilder();
-            foreach (ItemAmount a in r.Inputs)
-            {
-                if (s.Length > 0) s.Append(", ");
-                bool lacks = missing != null && missing.Exists(m => m.ItemId == a.ItemId);
-                if (lacks) s.Append(Short);
-                s.Append(a.Quantity).Append(' ').Append(Name(a.ItemId));
-                if (lacks) s.Append(Rest);
-            }
+            for (int lacking = missing != null ? 1 : 0; lacking >= 0; lacking--)
+                foreach (ItemAmount a in r.Inputs)
+                {
+                    int more = missing?.Find(m => m.ItemId == a.ItemId).Quantity ?? 0;
+                    if (more > 0 != (lacking == 1)) continue;
+                    if (s.Length > 0) s.Append(", ");
+                    if (more > 0) s.Append(Short);
+                    s.Append(a.Quantity).Append(' ').Append(Name(a.ItemId));
+                    if (more > 0 && more < a.Quantity) s.Append(" (").Append(more).Append(" more)");
+                    if (more > 0) s.Append(Rest);
+                }
             return s.Append(s.Length > 0 ? " in " : "In ").Append(r.Duration.ToString("0.#")).Append(" s").ToString();
         }
 

@@ -187,8 +187,10 @@ namespace Afterfall.Presentation.UI
             Say(working ? "Working" : string.IsNullOrEmpty(m.StatusDetail) ? UiKit.Describe(m.Status) : m.StatusDetail,
                 working ? "good" : m.Status == MachineStatus.Idle ? null : m.Status == MachineStatus.Damaged || m.Status == MachineStatus.MissingPower ? "bad" : "warn");
             _progress.Set(r == null ? 0f : m.Progress / r.Duration, r == null ? "" : $"{m.Progress:0.0} of {r.Duration:0.#} s");
-            string power = def.Machine.PowerWatts > 0
-                ? $"Needs {UiKit.Watts(def.Machine.PowerWatts)} while it works: {(s.Power == null ? "not connected" : s.Power.Powered ? "powered" : s.Power.Reason)}. " : "";
+            // The description of most machines says how much power they take, and the line of state when it is not there.
+            string watts = UiKit.Watts(def.Machine.PowerWatts);
+            string power = def.Machine.PowerWatts <= 0f ? ""
+                : (def.Description.Contains(watts) ? "" : $"Needs {watts} while it works. ") + (s.Power != null && s.Power.Powered ? "It has power. " : "");
             string crates = def.Machine.AutoTransferRange > 0 ? $"Takes what it needs from storage crates within {def.Machine.AutoTransferRange:0.#} m and puts its products there." : "";
             _facts.text = $"{Gc.Input.Hint(def.Description)}\n{power}{crates}";
             if (_burns != null) _burns.text = m.FuelBurnRemaining > 0f ? $"Burns {m.FuelBurnRemaining:0} s more" : m.Fuel.IsEmpty ? "Nothing to burn" : "Not lit";

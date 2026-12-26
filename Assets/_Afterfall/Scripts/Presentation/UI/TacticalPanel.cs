@@ -256,7 +256,12 @@ namespace Afterfall.Presentation.UI
             if (s.Machine != null && def.Machine != null)
             {
                 _recipeList.Add(UiKit.Text("Production order", "subtitle"));
-                foreach (RecipeDefinition r in _gc.Session.Content.RecipesForStation(def.Machine.Station))
+                // As in the window of the machine: the one that is set, what can start now, what lacks something, and last what is not known yet.
+                var recipes = new MachineRecipes(_gc.Session, id);
+                recipes.Refresh();
+                var order = new List<RecipeEntry>();
+                recipes.Select(null, order);
+                foreach (RecipeDefinition r in order.Select(e => e.Recipe).OrderBy(x => x.Id == s.Machine.RecipeId ? 0 : 1))
                 {
                     bool unlocked = _gc.Session.World.Tech.IsUnlocked(r.RequiredTech);
                     string label = $"{r.Name}  ({string.Join(" + ", r.Inputs.Select(a => $"{a.Quantity} {_gc.Session.Content.Items.NameOf(a.ItemId)}"))} -> {string.Join(", ", r.Outputs.Select(a => $"{a.Quantity} {_gc.Session.Content.Items.NameOf(a.ItemId)}"))})";
