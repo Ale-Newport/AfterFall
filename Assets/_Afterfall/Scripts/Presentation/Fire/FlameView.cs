@@ -30,7 +30,7 @@ namespace Afterfall.Presentation
         private Mesh _own;
         private Vector3 _lightAt, _smokeAt;
         private Color _smokeColour;
-        private float _candela, _smokeEvery, _smokeSize, _spread, _seed, _wind;
+        private float _candela, _smokeEvery, _smokeSize, _spread, _spilt, _seed, _wind;
         private float _strength, _glow, _flare, _wisp, _nextSmoke, _nextLook;
         private bool _chimney, _roofed, _begun;
         private Vector3 _outlet;
@@ -61,7 +61,8 @@ namespace Afterfall.Presentation
             get
             {
                 float t = Time.time + _seed * 7f, flicker = 0.8f + 0.28f * Mathf.PerlinNoise(t * 4.6f, _seed) - 0.16f * Mathf.PerlinNoise(_seed, t * 11f);
-                return _candela * (_strength * flicker + 0.12f * _glow);
+                // The walls of a room throw it back, which nobody works out: there the same fire is given less.
+                return _candela * (_spilt > 0f && _roofed ? 0.6f : 1f) * (_strength * flicker + 0.12f * _glow);
             }
         }
 
@@ -115,9 +116,10 @@ namespace Afterfall.Presentation
             FlameView f = Under(parent, Vector3.zero, mesh);
             f.transform.position = at;
             f._own = mesh;
-            f._lightAt = new Vector3(0f, 1f, 0f);
-            f._candela = 2f + radius * 1.4f;
-            f.Reach = 5f + radius * 2.2f;
+            f._lightAt = new Vector3(0f, 1.3f, 0f);
+            f._candela = 3f + radius * 2.4f;
+            f.Reach = 7f + radius * 3f;
+            f._spilt = 1f;
             f.Free = true;
             f._wind = 1f;
             f._smokeAt = new Vector3(0f, 1f, 0f);
@@ -227,7 +229,7 @@ namespace Afterfall.Presentation
             Vector3 lean = _roofed ? Vector3.zero : Wind.Now * (_wind * 0.11f);
             lean = Vector3.ClampMagnitude(lean, 0.75f);
             _block.SetVector(FireId, new Vector4(_strength, _glow, lean.x, lean.z));
-            _block.SetVector(OfId, new Vector4(_seed, 1f, 0f, 0f));
+            _block.SetVector(OfId, new Vector4(_seed, 1f, _spilt, 0f));
             _renderer.SetPropertyBlock(_block);
         }
 

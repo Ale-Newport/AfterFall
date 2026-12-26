@@ -105,6 +105,15 @@ namespace Afterfall.Presentation
                     Fixed(i, salt + 2) * 9f + i * 0.31f, r * 0.8f + 0.2f * Fixed(i, salt + 3));
                 if (i % 5 == 0) Ember(new Vector3(x, y + 0.2f, z), 0.007f, 2.6f, i * 1.7f, i / (float)count);
             }
+            // Between and before them a low sheet of flame that runs over the whole of it.
+            count = Mathf.Clamp(Mathf.RoundToInt(radius * radius * 6f), 16, 60);
+            for (int i = 0; i < count; i++)
+            {
+                float a = i * 2.399963f + salt + 1.1f, r = Mathf.Sqrt((i + 0.5f) / count), x = Mathf.Cos(a) * r * radius * 0.97f, z = Mathf.Sin(a) * r * radius * 0.97f;
+                float y = standOn(x, z);
+                if (float.IsNaN(y)) continue;
+                Tongue(new Vector3(x, y - 0.03f, z), Mathf.Lerp(0.5f, 0.85f, Fixed(i, salt + 5)), Mathf.Lerp(0.2f, 0.42f, Fixed(i, salt + 6)), Fixed(i, salt + 7) * 9f + i * 0.43f, r * 0.85f);
+            }
             return this;
         }
 
@@ -159,7 +168,7 @@ namespace Afterfall.Presentation
                     c.Coals(new Vector3(0f, 0.02f, 0.02f), 0.33f, 4.9f);
                     return c.Heap(new Vector3(0f, 0.07f, 0f), 0.27f, 0.1f, 12, new Vector2(0.18f, 0.62f), new Vector2(0.09f, 0.16f), 5, 0.6f, 31);
                 case FireShape.StoveWindow:
-                    c.Behind(Vector3.zero, 0.5f, 1f, 5.3f);
+                    c.Behind(Vector3.zero, 0.17f, 0.18f, 5.3f);
                     return c;
                 case FireShape.Furnace:
                     c.Behind(new Vector3(0f, 0.02f, -0.12f), 0.24f, 0.34f, 6.1f);

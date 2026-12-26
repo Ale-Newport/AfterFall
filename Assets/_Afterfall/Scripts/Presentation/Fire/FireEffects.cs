@@ -56,7 +56,7 @@ namespace Afterfall.Presentation
             Eye = _gc.CameraRig.Camera.transform.position;
             var weather = _gc.Session.WeatherNow;
             Wind.Blow(weather.Cloud, weather.Rain, weather.Storm, Time.time);
-            FireMaterials.Publish(SkyRig.Exposure);
+            FireMaterials.Publish(SkyRig.Exposure, SkyRig.Saturation);
             Lights.Update(Eye, dt);
             Scorches.Update(Eye, dt);
             TickPatches();
@@ -70,6 +70,7 @@ namespace Afterfall.Presentation
             Scorches?.Dispose();
             Clouds?.Dispose();
             if (Here == this) Here = null;
+            SkyRig.Firelight = 0f;
         }
     }
 }

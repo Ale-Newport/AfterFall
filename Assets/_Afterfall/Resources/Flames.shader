@@ -6,7 +6,7 @@ Shader "Afterfall/Flames"
     Properties
     {
         _Fire("Strength, glow of the coals, lean (xz)", Vector) = (1, 1, 0, 0)
-        _Of("A number of its own, brightness", Vector) = (0, 1, 0, 0)
+        _Of("A number of its own, brightness, 1 for spilt fuel", Vector) = (0, 1, 0, 0)
     }
     SubShader
     {
@@ -33,7 +33,7 @@ Shader "Afterfall/Flames"
 
             TEXTURE3D(_AfterfallCloudNoise);
             SAMPLER(sampler_AfterfallCloudNoise);
-            float4 _AfterfallFireLook; // brightness for the hour's exposure, 1 where there is a depth texture
+            float4 _AfterfallFireLook; // brightness for the hour's exposure, 1 where there is a depth texture, colour for its grading
 
             struct Attributes
             {
@@ -79,7 +79,7 @@ Shader "Afterfall/Flames"
                 }
                 else
                 {
-                    at += TransformObjectToWorldDir(float3(corner.x * size.x, 0.0, 0.0), false) + float3(0.0, corner.y * size.y, 0.0);
+                    at += TransformObjectToWorldDir(float3(corner.x * size.x, corner.y * size.y, 0.0), false);
                     shown = saturate(_Fire.x * 3.0);
                 }
                 output.positionWS = at;
@@ -104,7 +104,7 @@ Shader "Afterfall/Flames"
                 if (kind < 0.5)
                 {
                     float3 across = TransformWorldToViewDir(float3(_Fire.z, 0.0, _Fire.w));
-                    float heat = AfterfallTongue(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), at, max(size, 0.02), seed, now, across.x);
+                    float heat = AfterfallTongue(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), at, max(size, 0.02), seed, now, across.x, _Of.z);
                     // One stands in the middle of it now and then: no card fills the view.
                     float near = saturate((input.positionCS.w - 0.35) / 0.8);
                     float shown = smoothstep(0.0, 0.42, heat) * hidden * near * input.look.z;
@@ -119,7 +119,7 @@ Shader "Afterfall/Flames"
                 {
                     float2 coals = AfterfallCoals(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), at, size.x, seed, now);
                     float3 ash = float3(0.045, 0.042, 0.04) * (SampleSH(float3(0.0, 1.0, 0.0)) + _MainLightColor.rgb * saturate(_MainLightPosition.y) * 0.3);
-                    result = float4((ash + AfterfallCoalColour(coals.x * _Fire.y * 1.25) * gain) * coals.y, coals.y * 0.94);
+                    result = float4((ash + AfterfallFireHue(AfterfallCoalColour(coals.x * _Fire.y * 1.25), _AfterfallFireLook.z) * gain) * coals.y, coals.y * 0.94);
                     gain = 1.0;
                 }
                 else
@@ -130,6 +130,7 @@ Shader "Afterfall/Flames"
                     // Behind the flames it is black with soot.
                     result = float4(AfterfallFlameColour(heat) * shown + float3(0.4, 0.06, 0.004) * glow, 0.93 * max(input.look.z, saturate(_Fire.y * 2.0)));
                 }
+                if (kind < 1.5 || kind > 2.5) result.rgb = AfterfallFireHue(result.rgb, _AfterfallFireLook.z);
                 return half4(result.rgb * gain, result.a) * input.look.w;
             }
             ENDHLSL

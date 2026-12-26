@@ -48,6 +48,15 @@ namespace Afterfall.Presentation
         /// <summary>How the picture is exposed now, in stops; what glows is drawn the dimmer for it (<see cref="FireMaterials"/>).</summary>
         public static float Exposure { get; private set; } = 0.35f;
 
+        /// <summary>How much colour the picture is given (above 0) or loses (below) at this hour, as the grading has it: -100 to 100.</summary>
+        public static float Saturation { get; private set; }
+
+        /// <summary>
+        /// How much firelight there is where the player looks from, 0 to 1. In the dark the eye sees hardly any colour, by a fire it
+        /// does again, so the night's cold and grey grading gives way there (<see cref="FireLights"/> says so).
+        /// </summary>
+        public static float Firelight;
+
         private ReflectionProbe _probe;
         private float _probeElevation = float.NaN, _probeCover;
         private int _capture = -1;
@@ -163,8 +172,9 @@ namespace Afterfall.Presentation
                 Exposure = look.Exposure + Adaptation;
                 _exposure?.Invoke(Exposure);
                 _contrast?.Invoke(look.Contrast);
-                _saturation?.Invoke(look.Saturation);
-                _temperature?.Invoke(look.Temperature);
+                Saturation = Mathf.Lerp(look.Saturation, Mathf.Max(look.Saturation, -4f), Firelight * 0.8f);
+                _saturation?.Invoke(Saturation);
+                _temperature?.Invoke(Mathf.Lerp(look.Temperature, Mathf.Max(look.Temperature, 0f), Firelight * 0.8f));
                 // After dark lamps glow wider; the day keeps the values of the base profile.
                 float night = Mathf.Clamp01(-sunElevation / 8f);
                 _bloomThreshold?.Invoke(Mathf.Lerp(1f, 0.95f, night));

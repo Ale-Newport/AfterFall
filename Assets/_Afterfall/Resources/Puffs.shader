@@ -26,6 +26,7 @@ Shader "Afterfall/Puffs"
             #include "Assets/_Afterfall/Shaders/AfterfallAir.hlsl"
             #include "Assets/_Afterfall/Shaders/AfterfallRooms.hlsl"
             #include "Assets/_Afterfall/Shaders/AfterfallPuffs.hlsl"
+            #include "Assets/_Afterfall/Shaders/AfterfallFlames.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 float _Now;
@@ -33,7 +34,7 @@ Shader "Afterfall/Puffs"
 
             TEXTURE3D(_AfterfallCloudNoise);
             SAMPLER(sampler_AfterfallCloudNoise);
-            float4 _AfterfallFireLook; // brightness for the hour's exposure, 1 where there is a depth texture
+            float4 _AfterfallFireLook; // brightness for the hour's exposure, 1 where there is a depth texture, colour for its grading
             float4 _AfterfallWind;     // metres a second
 
             struct Attributes
@@ -81,7 +82,7 @@ Shader "Afterfall/Puffs"
                 output.look = float4(input.look.xy, age, gone);
                 float thin = saturate(age / 0.12) * pow(1.0 - gone, 1.3);
                 output.color = float4(input.color.rgb, input.color.a * thin);
-                output.glow = float4(input.glow.rgb * saturate(1.0 - age / max(input.glow.w, 0.01)), frac(input.look.z * 3.7 + input.size.x * 17.0));
+                output.glow = float4(AfterfallFireHue(input.glow.rgb, _AfterfallFireLook.z) * saturate(1.0 - age / max(input.glow.w, 0.01)), frac(input.look.z * 3.7 + input.size.x * 17.0));
                 return output;
             }
 

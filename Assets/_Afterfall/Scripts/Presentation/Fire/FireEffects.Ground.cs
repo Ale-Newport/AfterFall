@@ -25,7 +25,7 @@ namespace Afterfall.Presentation
             if (lit)
             {
                 // It goes up with a whoosh: a blink of light, drops of burning fuel, and a roll of black smoke.
-                Lights.Burst(at + Vector3.up * 0.8f, FireLights.Warm, 14f, 6f + radius * 3f, 0.6f);
+                Lights.Burst(at + Vector3.up * 0.8f, FireMaterials.Warm, 14f, 6f + radius * 3f, 0.6f);
                 Sparks.Throw(at + Vector3.up * 0.15f, Vector3.up * 0.5f, 10 + Level * 6, 3.2f + radius, 0.9f, 0.014f);
                 for (int i = 0; i < 7; i++)
                 {
@@ -34,7 +34,7 @@ namespace Afterfall.Presentation
                     Puffs.Release(new Puffs.Puff
                     {
                         At = at + way * (radius * Random.Range(0.1f, 0.5f)) + Vector3.up * 1.1f, Push = way * Random.Range(0.5f, 1.6f) + Vector3.up * Random.Range(1.2f, 2.6f), Drag = 1.3f, Rise = 0.8f, Wind = 0.8f, Radius = 0.3f,
-                        Grown = Random.Range(0.9f, 1.5f), Seconds = Random.Range(1.8f, 3f), Colour = new Color(0.13f, 0.12f, 0.115f, 0.55f), Glow = FireLights.Warm * 1.6f, GlowSeconds = 0.8f
+                        Grown = Random.Range(0.9f, 1.5f), Seconds = Random.Range(1.8f, 3f), Colour = new Color(0.13f, 0.12f, 0.115f, 0.55f), Glow = FireMaterials.Warm * 1.6f, GlowSeconds = 0.8f
                     });
                 }
             }

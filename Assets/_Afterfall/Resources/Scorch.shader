@@ -34,7 +34,7 @@ Shader "Afterfall/Scorch"
 
             TEXTURE3D(_AfterfallCloudNoise);
             SAMPLER(sampler_AfterfallCloudNoise);
-            float4 _AfterfallFireLook; // brightness for the hour's exposure, 1 where there is a depth texture
+            float4 _AfterfallFireLook; // brightness for the hour's exposure, 1 where there is a depth texture, colour for its grading
 
             struct Attributes
             {
@@ -76,7 +76,9 @@ Shader "Afterfall/Scorch"
                 float lies = max(turned, smoothstep(0.35, 0.75, abs(dot(facing, up)))) * saturate((0.5 - abs(at.y)) * 5.0);
                 float4 mark = AfterfallScorch(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), at.xz * 2.0, radius, _Burn.w, _Time.y, _Burn.x, _Burn.y, _Burn.z);
                 float air = ComputeFogIntensity(ComputeFogFactor(TransformWorldToHClip(seen).z)) * lies;
-                return half4(mark.rgb * (_AfterfallFireLook.x * air), lerp(1.0, mark.w, air));
+                // In daylight embers hardly show.
+                float seenBy = _AfterfallFireLook.x * lerp(1.0, 0.3, saturate(_MainLightColor.g * 0.7));
+                return half4(AfterfallFireHue(mark.rgb, _AfterfallFireLook.z) * (seenBy * air), lerp(1.0, mark.w, air));
             }
             ENDHLSL
         }

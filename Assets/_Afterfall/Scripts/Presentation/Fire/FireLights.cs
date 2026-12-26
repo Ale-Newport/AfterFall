@@ -29,9 +29,6 @@ namespace Afterfall.Presentation
             public float Begun, Seconds, Candela;
         }
 
-        /// <summary>What a fire's light looks like: that of <c>AfterfallFlameColour</c> on the ground.</summary>
-        internal static readonly Color Warm = new Color(1f, 0.69f, 0.38f);
-
         private readonly Transform _parent;
         private readonly Flash[] _flashes = new Flash[Flashes];
         private Slot[] _slots = new Slot[0];
@@ -57,7 +54,7 @@ namespace Afterfall.Presentation
             go.transform.SetParent(_parent, false);
             var l = go.AddComponent<Light>();
             l.type = LightType.Point;
-            l.color = Warm;
+            l.color = FireMaterials.Warm;
             l.shadows = LightShadows.None;
             // The stones round a fire throw long shadows, the logs in the middle of it none.
             l.shadowNearPlane = 0.5f;
@@ -90,6 +87,7 @@ namespace Afterfall.Presentation
                 Choose(eye);
             }
             Shining = 0;
+            float falls = 0f;
             FlameView shadows = level >= 2 ? Nearest(eye) : null;
             for (int i = 0; i < _slots.Length; i++)
             {
@@ -105,12 +103,15 @@ namespace Afterfall.Presentation
                 }
                 s.Light.transform.position = s.Fire.LightAt;
                 s.Light.range = s.Fire.Reach;
+                s.Light.color = FireMaterials.Warm;
                 s.Light.intensity = s.Fire.Candela * s.Power;
                 LightShadows cast = s.Fire == shadows ? LightShadows.Soft : LightShadows.None;
                 if (s.Light.shadows != cast) s.Light.shadows = cast;
                 if (!s.Light.enabled) s.Light.enabled = true;
                 Shining++;
+                falls += s.Light.intensity / ((s.Light.transform.position - eye).sqrMagnitude + 1f);
             }
+            SkyRig.Firelight = Mathf.Lerp(SkyRig.Firelight, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.16f, falls)), 1f - Mathf.Exp(-dt * 1.4f));
             for (int i = 0; i < Flashes; i++)
             {
                 ref Flash f = ref _flashes[i];
