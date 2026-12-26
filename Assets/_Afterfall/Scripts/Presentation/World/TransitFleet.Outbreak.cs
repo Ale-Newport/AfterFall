@@ -101,7 +101,15 @@ namespace Afterfall.Presentation
         {
             Vector3 to = layout.Ground(p.At.X, p.At.Z).ToUnity() - origin;
             float dt = Time.deltaTime;
-            bool lying = p.Mood == StreetMood.Down || p.Mood == StreetMood.Dead || p.Mood == StreetMood.Rising;
+            if (p.Mood == StreetMood.Rising)
+            {
+                body.localPosition = to;
+                // One that comes into view as it rises lay here before.
+                if (rig.IsDead || (!rig.IsDown && p.Timer > StreetTraffic.RiseSeconds * .8f)) rig.GetUp(p.Timer);
+                rig.Animate(0, false, true, dt);
+                return;
+            }
+            bool lying = p.Mood == StreetMood.Down || p.Mood == StreetMood.Dead;
             if (lying && !rig.IsDead)
             {
                 // Whether they lie on their face was told by the way they face: not by how far the body has turned.
@@ -113,8 +121,7 @@ namespace Afterfall.Presentation
             rig.SetDead(lying);
             if (lying)
             {
-                // Getting up is falling down played backwards, at half the speed.
-                rig.Animate(0, false, true, p.Mood == StreetMood.Rising ? -dt * .5f : dt);
+                rig.Animate(0, false, true, dt);
                 return;
             }
             body.localRotation = Quaternion.RotateTowards(body.localRotation, Quaternion.Euler(0, p.Yaw, 0), 540 * dt);

@@ -210,8 +210,9 @@ namespace Afterfall.Presentation
             {
                 switch (part.kind)
                 {
-                    case "skin": tint = SkinTones[tone]; smooth = 0.42f; break;
-                    case "cloth": tint = new Color(0.62f, 0.58f, 0.52f); smooth = 0.08f; break; // grime
+                    // Dark skin turns ashen instead of darker still.
+                    case "skin": tint = SkinTones[tone] * (part.albedo.IndexOf("darkskinned", StringComparison.Ordinal) >= 0 ? 1.55f : 1f); smooth = 0.42f; break;
+                    case "cloth": tint = new Color(0.8f, 0.76f, 0.7f); smooth = 0.08f; break; // grime
                     case "hair": tint = new Color(0.7f, 0.68f, 0.64f); break;
                 }
             }

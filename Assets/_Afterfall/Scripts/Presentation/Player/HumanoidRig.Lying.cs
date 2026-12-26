@@ -423,10 +423,8 @@ namespace Afterfall.Presentation
         {
             bool rests = true;
             if (!_lieReady) BeginFall();
-            else if (_lieStill && _dead && dt >= 0f) return;
+            else if (_lieStill && _dead) return;
             else rests = dt > 0f && AtRest();
-            // Time runs backwards for one that struggles up again (the people of the street).
-            if (dt < 0f) _lieStill = false;
             // While it is still thrown on it does not land: where it is by then, the ground may be another.
             float until = rests || _deathT > Landing ? 1f : Landing;
             _deathT = Mathf.Clamp(_deathT + dt * FallRate, 0f, until);
