@@ -52,11 +52,12 @@ namespace Afterfall.Presentation.UI
             if (s.Machine != null) BuildNow(work);
             _status = work.Put(UiKit.Text("", "machine-status"));
             _progress = work.Put(new Bar(new Color(0.8f, 0.6f, 0.25f)));
+            _progress.AddToClassList("pane-wide");
             if (s.Machine == null) _facts = work.Put(UiKit.Text("", "muted", "machine-facts"));
 
             if (s.Machine != null)
             {
-                var flow = work.Put(UiKit.Div("machine-flow"));
+                var flow = work.Put(UiKit.Div("machine-flow", "pane-wide"));
                 var goesIn = flow.Put(UiKit.Div("col", "machine-half"));
                 goesIn.Put(UiKit.Div("row", "pane-head")).Add(UiKit.Text("Goes in", "subtitle"));
                 _input = Grid(goesIn, s.Machine.Input.SlotCount, 0, (sl, e) => Take(s.Machine.Input, sl.Index));

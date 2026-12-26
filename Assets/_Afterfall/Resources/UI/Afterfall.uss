@@ -39,16 +39,16 @@
 .window-layer { align-items: center; justify-content: center; padding: 10px 10px 52px 10px; }
 .window--fit { position: relative; max-width: 100%; max-height: 100%; }
 .window--menu { width: 440px; }
-.window--one { width: 602px; }
+.window--one { width: 606px; }
 .window--wide { width: 960px; }
-.window--two { width: 1198px; }
-.window--three { width: 1440px; }
-.window--machine { width: 1078px; }
+.window--two { width: 1206px; }
+.window--three { width: 1446px; }
+.window--machine { width: 1082px; }
 .window > * { flex-shrink: 0; }
 .window > .window-body, .window > .grow, .window > .unity-scroll-view, .window > .unity-collection-view { flex-shrink: 1; min-height: 0; }
 .window .col > * { flex-shrink: 0; }
 .window .col > .grow, .window .col > .unity-scroll-view, .window .col > .unity-collection-view { flex-shrink: 1; min-height: 0; }
-.window-head > .title { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.window-head > .title { margin-left: 3px; flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .window-head > .btn { flex-shrink: 0; }
 .window-body { flex-direction: row; align-items: stretch; justify-content: space-between; }
 .window-part { margin-top: 8px; }
@@ -65,15 +65,17 @@
 .inventory-side { width: 600px; flex-shrink: 0; margin-right: 16px; }
 
 /* Slots under a heading */
-.pane { width: 576px; flex-shrink: 1; min-height: 0; }
-.pane-head { height: 34px; flex-shrink: 0; }
-.pane-head > .subtitle { margin: 0 10px 0 3px; flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pane-head > .btn { flex-shrink: 0; }
+/* Eight slots of 70 and room for the grip of a list; what must end with the last slot is .pane-wide */
+.pane { width: 580px; flex-shrink: 1; min-height: 0; }
+.pane-wide, .pane > .pane-head { width: 554px; margin-left: 3px; margin-right: 0; }
+.pane-head { height: 34px; flex-shrink: 0; margin-left: 3px; }
+.pane-head > .subtitle { margin: 0 10px 0 0; flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pane-head > .btn { flex-shrink: 0; margin-right: 0; margin-left: 6px; }
 .pane-facts { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0 6px 0 0; }
 
 /* The note about the item under the pointer: its height stays, whatever it says */
 .item-note {
-    flex-direction: row; align-items: center; height: 76px; margin-top: 8px; padding: 4px 10px;
+    flex-direction: row; align-items: center; height: 76px; margin: 8px 3px 0 3px; padding: 4px 10px;
     background-color: rgba(0, 0, 0, 0.28); border-width: 1px; border-color: rgba(120, 110, 84, 0.45); border-radius: 6px;
 }
 .item-note > .item-icon { margin-right: 10px; }
@@ -94,25 +96,31 @@
 .machine-facts { margin-top: 6px; min-height: 36px; font-size: 13px; }
 .machine-now { min-height: 52px; margin-top: 4px; }
 .machine-now-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
-.machine-now-name { font-size: 18px; -unity-font-style: bold; }
+.machine-now-name { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-left: 8px; font-size: 18px; -unity-font-style: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .machine-now .formula { margin-left: 8px; }
 .machine-status { font-size: 14px; min-height: 20px; margin-left: 3px; }
 .machine-flow { flex-direction: row; align-items: flex-start; justify-content: space-between; }
 .machine-half { flex-shrink: 0; }
 .machine-fuel { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-left: 8px; }
 .lift-floor { min-width: 62px; }
+.vehicle-state { flex-direction: row; margin: 4px 0; }
+.vehicle-state > .bar { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0 3px; }
 
 /* A large interface on the same screen */
 .tight .slot { width: 52px; height: 52px; margin: 2px; }
-.tight .pane { width: 464px; }
+.tight .pane { width: 468px; }
+.tight .pane-wide, .tight .pane > .pane-head { width: 444px; margin-left: 2px; }
 .tight .pane-head { height: 28px; }
 .tight .pane-head > .btn { margin-top: 0; margin-bottom: 0; }
 .tight .machine-now { margin-top: 0; }
-.tight .window--one { width: 490px; }
-.tight .window--two { width: 968px; }
-.tight .window--three { width: 1178px; }
-.tight .window--machine { width: 930px; }
-.tight .nearby-list { width: 196px; }
+.tight .window--one { width: 494px; }
+.tight .window--two { width: 976px; }
+.tight .window--three { width: 1180px; }
+.tight .window--machine { width: 934px; }
+.tight .nearby-list { width: 190px; }
+.tight .window--three > .window-body { height: 256px; }
+.tight .item-note { height: 68px; }
+.tight .machine-fuel .chip-label { font-size: 13px; }
 .tight .machine-recipes { width: 426px; }
 .tight .inventory-side { width: 480px; }
 .tight .window-center { left: 2%; right: 2%; top: 2%; bottom: 8%; }
@@ -621,6 +629,6 @@
 /* Going through containers: the shade over a stack that waits, and the list of what is within reach */
 .slot-work { position: absolute; left: 0; right: 0; bottom: 0; background-color: rgba(226, 178, 84, 0.34); border-radius: 5px; }
 .nearby-list { width: 220px; flex-shrink: 0; }
-.window--three > .window-body { height: 380px; }
+.window--three > .window-body { height: 318px; }
 .nearby-place { flex-direction: column; align-items: flex-start; margin-bottom: 4px; padding: 5px 9px; white-space: normal; }
 .nearby-name { font-size: 15px; -unity-font-style: bold; color: rgb(232, 226, 206); }

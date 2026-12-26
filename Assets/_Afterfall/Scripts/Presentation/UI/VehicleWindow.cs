@@ -22,7 +22,10 @@ namespace Afterfall.Presentation.UI
 
         private readonly EntityId _id;
         private readonly Mode _mode;
-        private readonly Label _summary, _starts, _status;
+        private static readonly UnityEngine.Color Sound = new UnityEngine.Color(0.36f, 0.5f, 0.24f), Worn = new UnityEngine.Color(0.72f, 0.5f, 0.2f), Broken = new UnityEngine.Color(0.64f, 0.25f, 0.2f);
+
+        private readonly Label _starts, _status;
+        private readonly Bar[] _state = new Bar[5]; // the tank and the four parts that wear
         private readonly ItemSlot[] _box, _bag;
         private readonly SlotPane _inside;
         private readonly Button _lock, _claim, _doors, _glove, _bar, _charger, _tow;
@@ -42,7 +45,11 @@ namespace Afterfall.Presentation.UI
             VehicleState v = gc.Session.Vehicles.Get(id);
             VehicleDefinition def = gc.Session.Vehicles.Def(v);
             if (mode != Mode.Overview) HeadTool("Back", () => Switch(Mode.Overview));
-            if (!Holds(mode)) _summary = Root.Put(UiKit.Text("", "subtitle", "wrap"));
+            if (!Holds(mode))
+            {
+                var state = Root.Put(UiKit.Div("vehicle-state"));
+                for (int i = 0; i < _state.Length; i++) _state[i] = state.Put(new Bar(Sound, 24f));
+            }
             _starts = Root.Put(UiKit.Text("", "muted"));
             if (mode == Mode.Overview)
             {
@@ -204,8 +211,16 @@ namespace Afterfall.Presentation.UI
                 return;
             }
             bool inside = Gc.Session.Player.VehicleId == _id;
-            if (_summary != null) _summary.text = VehicleRules.Summary(v, def, Gc.Session.Content.Items) + (v.WindowBroken ? " · smashed window" : "") + $" · {v.OdometerMetres / 1000.0:0.0} km driven here";
             ItemCatalog items = Gc.Session.Content.Items;
+            if (_state[0] != null)
+            {
+                float tank = VehicleFitRules.FuelCapacity(v, def, items);
+                State(0, tank > 0f ? v.Fuel / tank : 0f, $"Fuel {v.Fuel:0} of {tank:0} L");
+                State(1, v.Engine / 100f, $"Engine {v.Engine:0}%");
+                State(2, v.Battery / 100f, $"Battery {v.Battery:0}%");
+                State(3, v.Body / 100f, $"Body {v.Body:0}%");
+                State(4, v.Tyres / 100f, $"Tyres {v.Tyres:0}%");
+            }
             foreach (var kv in _repair)
             {
                 var cost = new List<string>();
@@ -220,7 +235,7 @@ namespace Afterfall.Presentation.UI
                     string startProblem = VehicleRules.StartProblem(v, def, Gc.Session.Player.Inventory);
                     string how = v.KeyInIgnition ? "The key is in the ignition." : v.Hotwired ? "Hotwired: it starts without a key." : VehicleRules.HasKey(Gc.Session.Player.Inventory, v) ? "You have its key." : "You do not have its key.";
                     string cargo = $"{CargoWord(def)} {def.StorageSlots} slots up to {def.StorageMaxWeight:0} kg" + (def.HasGlovebox ? $", glovebox {def.GloveboxSlots} small items" : "");
-                    _starts.text = $"{how} {(startProblem.Length == 0 ? "It will start." : startProblem)} {(def.Doors == 0 ? "No doors." : v.Locked ? "Locked." : "Unlocked.")} Seats {def.Seats}; {cargo}.";
+                    _starts.text = $"{how} {(startProblem.Length == 0 ? "It will start." : startProblem)} {(def.Doors == 0 ? "No doors." : v.Locked ? "Locked." : "Unlocked.")} Seats {def.Seats}; {cargo}. {v.OdometerMetres / 1000.0:0.0} km driven here{(v.WindowBroken ? "; a window is smashed" : "")}.";
                     _lock.text = def.Doors == 0 ? "No doors to lock" : v.Locked ? "Unlock with the key" : "Lock with the key";
                     _claim.text = v.Claimed ? "Release from the settlement" : "Claim for the settlement";
                     _doors.text = def.Doors == 0 ? "No doors" : v.DoorsOpen != 0 ? "Close the doors" : "Open the doors";
@@ -278,8 +293,16 @@ namespace Afterfall.Presentation.UI
                 }
             }
             _status.text = problem;
+            // Beside the slots the line would be a gap nearly always.
+            if (Holds(_mode)) UiKit.Show(_status, problem.Length > 0);
             // Walked away from the open compartment: the window goes with it.
             if ((_mode == Mode.Cargo || _mode == Mode.Glovebox) && problem.Length > 0 && !inside && FarFrom(v)) Ui.CloseWindow();
+        }
+
+        private void State(int bar, float share, string text)
+        {
+            _state[bar].SetColor(share < 0.2f ? Broken : share < 0.5f ? Worn : Sound);
+            _state[bar].Set(share, text);
         }
 
         /// <summary>One row per vehicle part in the backpack: a button that fits it, or why it cannot go on.</summary>

@@ -76,11 +76,11 @@ namespace Afterfall.Presentation.UI
         /// <summary>The recipe at work: what it makes, and of what it needs how much is in the machine.</summary>
         private void BuildNow(VisualElement work)
         {
-            var now = work.Put(UiKit.Div("row", "machine-now"));
+            var now = work.Put(UiKit.Div("row", "machine-now", "pane-wide"));
             _nowIcon = now.Put(UiKit.ItemIcon(null, "icon-48"));
             var words = now.Put(UiKit.Div("col", "machine-now-words"));
             var head = words.Put(UiKit.Div("row"));
-            _nowName = head.Put(UiKit.Text("", "recipe-name", "machine-now-name"));
+            _nowName = head.Put(UiKit.Text("", "machine-now-name"));
             _nowTime = head.Put(UiKit.Text("", "recipe-tag"));
             _nowNeeds = words.Put(UiKit.Div("formula"));
         }
