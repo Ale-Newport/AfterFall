@@ -30,6 +30,9 @@ namespace Afterfall.Presentation.Art.Items
         public ItemPose Pose;
         public string Shape;
 
+        /// <summary>Where the fist closes on something that hangs from it by a handle or a strap; null for what is held round its middle.</summary>
+        public P3? Handle;
+
         /// <summary>True when the item had no usable art description and got its family's stand-in.</summary>
         public bool Fallback;
 
@@ -216,7 +219,10 @@ namespace Afterfall.Presentation.Art.Items
                 return null;
             }
             if (!mesh.IsWellFormed(out _)) return null;
-            return new ItemModel { Mesh = mesh, Pose = info.Pose, Shape = info.Name, IconRoll = info.IconRoll, IconSpin = info.IconSpin };
+            return new ItemModel
+            {
+                Mesh = mesh, Pose = info.Pose, Shape = info.Name, Handle = HandleOf(info.Name, mesh), IconRoll = info.IconRoll, IconSpin = info.IconSpin
+            };
         }
 
         /// <summary>A plain crate in the item's colour: what an item without art looks like (counted as not visualised).</summary>

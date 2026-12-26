@@ -68,6 +68,7 @@ namespace Afterfall.Presentation.Art.Items
             Prim.Cylinder(m, spout, 0.022f, 0.045f, 16, fit, fit);
             Prim.Cylinder(m, spout * Xf.Move(0f, 0.045f, 0f), 0.027f, 0.018f, 16, fit.Darker(0.1f), fit.Darker(0.1f));
             Prim.Box(m, spout * Xf.Move(-0.03f, 0.03f, 0f) * Xf.RotZ(20f), 0.012f, 0.06f, 0.014f, fit);
+            m.Spout = spout.Point(new P3(0f, 0.063f, 0f));
         }
     }
 }

@@ -284,6 +284,7 @@ namespace Afterfall.Presentation
             if (_held != null) Destroy(_held.gameObject);
             _held = null;
             _umbrellaUp = _gun = false;
+            _carry = Carry.Fist;
             _heldRenderers.Clear();
             // Nothing in the fist, or a piece of furniture: that is carried in the backpack, not swung about.
             if (item == null || item.Furniture != null) return;
@@ -302,7 +303,8 @@ namespace Afterfall.Presentation
             if (kit != null)
             {
                 // Catalogue items with an art description: the item model kit, built to the same convention.
-                GameObject go = Shapes.Mesh(_held, "Model", kit.Mesh, kit.Materials[0], ItemModelMeshes.GripOffset(kit));
+                GameObject go = Shapes.Mesh(_held, "Model", kit.Mesh, kit.Materials[0], Vector3.zero);
+                SetCarry(kit, go.transform);
                 go.GetComponent<Renderer>().sharedMaterials = kit.Materials;
                 go.layer = gameObject.layer;
                 var r = go.GetComponent<Renderer>();
@@ -455,6 +457,7 @@ namespace Afterfall.Presentation
             // Whatever the fist does, an open umbrella stands upright over the head, tipped back a little (its shaft is +X).
             if (_umbrellaUp && _held != null)
                 _held.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f) * Quaternion.Euler(-12f, 0f, 0f) * Quaternion.Euler(0f, 0f, 90f);
+            TurnCarried(dt);
             _face?.Update(dt, false, _swing >= 0f);
         }
 
@@ -543,6 +546,7 @@ namespace Afterfall.Presentation
                 pose.ArmR = new Vector3(-38f - armAmp * s * 0.1f - _crouch * 10f, -6f, 14f);
                 pose.ForeR = -98f;
             }
+            else if (holding && _carry == Carry.Hung) pose = HangArm(pose, armAmp * s);
             else if (holding)
             {
                 // Carry the tool ready at the hip.

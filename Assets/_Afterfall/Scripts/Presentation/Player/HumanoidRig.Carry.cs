@@ -1,0 +1,111 @@
+using Afterfall.Presentation.Art.Items;
+using UnityEngine;
+
+namespace Afterfall.Presentation
+{
+    /// <summary>
+    /// Carrying what is no tool: a bag, a can of fuel or an extinguisher hangs from the fist by its handle, the arm down beside
+    /// the leg; a tin, a bottle or a pan is held upright by its side against the palm; a book or a cloth lies flat in the palm.
+    /// </summary>
+    public sealed partial class HumanoidRig
+    {
+        private enum Carry
+        {
+            /// <summary>Fixed in the fist: tools, weapons, books.</summary>
+            Fist,
+
+            /// <summary>Hangs from the fist by its handle.</summary>
+            Hung,
+
+            /// <summary>Stands upright beside the palm.</summary>
+            Level
+        }
+
+        /// <summary>Half the width of the hips with the leg's swing (metres).</summary>
+        private const float ClearHip = 0.2f;
+
+        private Carry _carry;
+        /// <summary>How far what is poured from tips forward (degrees).</summary>
+        private const float PourTip = 72f;
+
+        private float _tip, _carryTurn, _carryYaw, _hungDrop, _hungOut;
+        private Vector3? _spout;
+
+        /// <summary>Where the thing in the hand lets out what it holds (the end of an extinguisher's hose); the hand when it has no such place.</summary>
+        public Vector3 Spout => _spout.HasValue && _held != null ? _held.TransformPoint(_spout.Value) : Hand.position;
+
+        /// <summary>Lays the model of something that is no tool into the hand.</summary>
+        private void SetCarry(ItemModelMeshes.Built kit, Transform model)
+        {
+            _carry = Carry.Fist;
+            _carryTurn = _tip = 0f;
+            _spout = null;
+            if (kit == null || _umbrellaUp || kit.Model.Pose == ItemPose.Handled) return;
+            Bounds b = kit.Mesh.bounds;
+            if (kit.Model.Pose == ItemPose.Flat)
+            {
+                // Its back in the palm (the held thing's +Z leads out of it), its head to the thumb.
+                Quaternion lie = Quaternion.LookRotation(Vector3.right, Vector3.forward);
+                model.localRotation = lie;
+                model.localPosition = lie * -b.center + new Vector3(0f, 0f, b.extents.y - SkinnedBody.GraspDepth);
+                return;
+            }
+            // Clothes hang from the collar or the waistband.
+            P3? handle = kit.Model.Pose == ItemPose.Garment && b.size.y > 0.3f ? new P3(b.center.x, b.max.y - 0.035f, b.center.z) : kit.Model.Handle;
+            if (handle is P3 h)
+            {
+                _carry = Carry.Hung;
+                // Along the way it is carried, its face outwards; one with a spout has that in front.
+                _carryYaw = kit.Model.Mesh.Spout is P3 o && o.X > h.X ? -90f : 90f;
+                _hungDrop = h.Y - b.min.y;
+                _hungOut = Mathf.Max(b.max.z - h.Z, h.Z - b.min.z);
+                model.localPosition = new Vector3(-h.X, -h.Y, -h.Z);
+            }
+            else
+            {
+                _carry = Carry.Level;
+                // Its narrower side goes across the palm.
+                bool across = b.extents.x > b.extents.z * 1.2f;
+                _carryYaw = across ? 90f : 0f;
+                float beside = Mathf.Max(0f, (across ? b.extents.z : b.extents.x) - SkinnedBody.GraspDepth);
+                model.localPosition = -b.center + (across ? new Vector3(0f, 0f, -beside) : new Vector3(-beside, 0f, 0f));
+            }
+            if (kit.Model.Mesh.Spout is P3 s) _spout = model.localPosition + new Vector3(s.X, s.Y, s.Z);
+        }
+
+        /// <summary>The arm of one with a bag in the hand: down beside the leg, far enough out and up that the bag clears both leg and ground.</summary>
+        private Pose HangArm(Pose p, float swing)
+        {
+            float shoulder = Mathf.Abs(_armR.localPosition.x), fore = -CharacterLayout.Grip.y, down = CharacterLayout.UpperArm + fore;
+            float side = Mathf.Asin(Mathf.Clamp((ClearHip + _hungOut - shoulder) / down, 0.08f, 0.5f)) * Mathf.Rad2Deg;
+            float fist = CharacterLayout.PelvisY + CharacterLayout.WaistY + CharacterLayout.ShoulderY - down - _crouch * 0.36f;
+            float bend = Mathf.Acos(Mathf.Clamp(1f - Mathf.Max(0f, _hungDrop + 0.05f - fist) / fore, -0.4f, 0.99f)) * Mathf.Rad2Deg;
+            p.ArmR = new Vector3(-2f - swing * 0.5f - _crouch * 8f, 0f, side);
+            p.ForeR = -bend;
+            return p;
+        }
+
+        /// <summary>
+        /// What hangs or stands upright does so whatever the fist does, until it is put to the mouth, thrown or tipped out: then
+        /// it turns with the hand. Called once the arms are placed.
+        /// </summary>
+        private void TurnCarried(float dt)
+        {
+            if (_carry == Carry.Fist || _held == null) return;
+            bool lies = _dead || _down;
+            bool tipped = _act == BodyAction.Eat || _act == BodyAction.Drink || _act == BodyAction.Throw;
+            _carryTurn = lies || _strokeWeight > 0f ? 1f : Mathf.MoveTowards(_carryTurn, tipped ? 1f : 0f, dt * 4f);
+            Quaternion upright = Quaternion.Euler(0f, transform.eulerAngles.y + _carryYaw, 0f);
+            if (_carryTurn > 0f)
+            {
+                // In the fist's own frame: the handle along it, or the thing standing on it, as with the forearm held level.
+                Quaternion fixedTo = Hand.rotation * (_carry == Carry.Hung ? Quaternion.LookRotation(Vector3.right, Vector3.up)
+                    : Quaternion.LookRotation(Vector3.down, Vector3.forward) * Quaternion.Euler(0f, _carryYaw, 0f));
+                upright = Quaternion.Slerp(upright, fixedTo, Ease(_carryTurn));
+            }
+            // Poured from, it tips forward over the hand.
+            _tip = Mathf.MoveTowards(_tip, _act == BodyAction.Pour && !_actStopping ? 1f : 0f, dt * 2.5f);
+            _held.rotation = Quaternion.AngleAxis(Ease(_tip) * PourTip, transform.right) * upright;
+        }
+    }
+}

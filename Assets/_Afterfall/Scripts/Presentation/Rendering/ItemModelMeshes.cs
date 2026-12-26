@@ -113,13 +113,6 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
-        /// Where a model sits in the fist, as a local offset: tools and weapons are built around their grip;
-        /// everything else is held at the middle of its bounds.
-        /// </summary>
-        public static Vector3 GripOffset(Built b) =>
-            b.Model.Pose == ItemPose.Handled ? Vector3.zero : -b.Mesh.bounds.center;
-
-        /// <summary>
         /// How a model rests on the ground or a shelf: its local rotation and the offset that puts its lowest
         /// point on y = 0 (tools lie on their side, garments lie face up).
         /// </summary>

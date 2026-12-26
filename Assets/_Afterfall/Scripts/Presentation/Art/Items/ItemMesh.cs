@@ -150,6 +150,9 @@ namespace Afterfall.Presentation.Art.Items
         /// <summary>Surface of the triangles added next.</summary>
         public ItemSurface Surface = ItemSurface.Plain;
 
+        /// <summary>Where the thing lets out what it holds (the end of an extinguisher's hose), when that matters.</summary>
+        public P3? Spout;
+
         public int VertexCount => Positions.Count;
 
         public int TriangleCount
@@ -223,6 +226,7 @@ namespace Afterfall.Presentation.Art.Items
 
         public void Transform(Xf xf)
         {
+            if (Spout is P3 o) Spout = xf.Point(o);
             for (int i = 0; i < Positions.Count; i++)
             {
                 Positions[i] = xf.Point(Positions[i]);

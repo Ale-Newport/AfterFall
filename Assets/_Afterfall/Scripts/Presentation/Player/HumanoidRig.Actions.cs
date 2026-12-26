@@ -384,8 +384,10 @@ namespace Afterfall.Presentation
                 {
                     Vector3 tg = ActionTarget(0.9f, 0.45f);
                     float tilt = 4f * Mathf.Sin(t * Mathf.PI * 2f);
-                    AimArm(ref p, true, tg + new Vector3(0.05f, 0.12f, -0.05f));
-                    AimArm(ref p, false, tg + new Vector3(-0.22f, 0.22f, -0.1f));
+                    // A can is lifted beside the body, high enough to tip over the hand, and steadied from below by the other one.
+                    bool can = _carry == Carry.Hung;
+                    AimArm(ref p, true, tg + (can ? new Vector3(0.24f, 0.32f, -0.08f) : new Vector3(0.05f, 0.12f, -0.05f)));
+                    AimArm(ref p, false, tg + (can ? new Vector3(0.1f, 0.06f, -0.14f) : new Vector3(-0.22f, 0.22f, -0.1f)));
                     p.ArmR.x += tilt;
                     p.ArmL.x -= tilt;
                     p.ChestRot.x = b.ChestRot.x + 14f;

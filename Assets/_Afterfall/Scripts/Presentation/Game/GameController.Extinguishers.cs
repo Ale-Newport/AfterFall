@@ -47,7 +47,7 @@ namespace Afterfall.Presentation
                 Transform body = Player.transform;
                 Vector3 way = (body.forward - Vector3.up * 0.3f).normalized;
                 if (Player.Rig != null) Player.Rig.HoldReach();
-                Vector3 nozzle = (Player.Rig != null && Player.Rig.Hand != null ? Player.Rig.Hand.position : body.position + body.forward * 0.4f + Vector3.up * 1.05f) + body.forward * 0.3f;
+                Vector3 nozzle = Player.Rig != null ? Player.Rig.Spout : body.position + body.forward * 0.4f + Vector3.up * 1.05f;
                 for (; next <= t; next += FireEffects.PowderEvery) Fires.Powder(nozzle, way, next / SpraySeconds, t - next);
                 yield return null;
             }
