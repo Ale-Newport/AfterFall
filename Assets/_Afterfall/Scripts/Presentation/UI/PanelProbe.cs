@@ -1,0 +1,136 @@
+using System.Collections.Generic;
+using Afterfall.Services;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Afterfall.Presentation.UI
+{
+    /// <summary>Reads how a window was really laid out, for <see cref="PanelCheck"/>.</summary>
+    public static class PanelProbe
+    {
+        /// <summary>Everything wrong with the layout of what <paramref name="root"/> shows now.</summary>
+        public static List<string> Check(VisualElement root) => PanelCheck.Find(Read(root), Of(root.panel.visualTree.worldBound));
+
+        /// <summary>Which readouts under <paramref name="layer"/> a window covers in part.</summary>
+        public static List<string> Beside(VisualElement layer, VisualElement window) => PanelCheck.Beside(Read(layer), Of(window.worldBound));
+
+        public static List<PanelBox> Read(VisualElement root)
+        {
+            var boxes = new List<PanelBox>();
+            Read(root, -1, boxes);
+            return boxes;
+        }
+
+        private static PanelRect Of(Rect r) => new PanelRect(r.x, r.y, r.width, r.height);
+
+        private static void Read(VisualElement e, int parent, List<PanelBox> into)
+        {
+            IResolvedStyle s = e.resolvedStyle;
+            // The grips of the lists come and go with them; pictures are drawn to their own rules.
+            if (s.display == DisplayStyle.None || s.visibility == Visibility.Hidden || s.opacity <= 0.01f || e is Scroller) return;
+            var b = new PanelBox { Parent = parent, Place = Of(e.worldBound), Ink = Of(e.worldBound) };
+            bool leaf = false, take = true;
+            if (e is ItemSlot slot)
+            {
+                b.Kind = PanelKind.Slot;
+                b.Name = $"slot {slot.Index + 1}";
+                b.NeedsWidth = b.NeedsHeight = 44f;
+                leaf = true;
+            }
+            else if (e is ScrollView list)
+            {
+                b.Kind = PanelKind.List;
+                b.Name = "the list" + Known(e);
+                b.Place = Of(list.contentViewport.worldBound);
+                b.Content = Of(list.contentContainer.worldBound);
+                b.ScrollsAcross = list.mode != ScrollViewMode.Vertical;
+                b.ScrollsDown = list.mode != ScrollViewMode.Horizontal;
+                into.Add(b);
+                int at = into.Count - 1;
+                foreach (VisualElement child in list.contentContainer.hierarchy.Children()) Read(child, at, into);
+                return;
+            }
+            else if (e.ClassListContains("map-viewport") || e.ClassListContains("minimap-disc") || e is Image)
+            {
+                b.Kind = PanelKind.Control;
+                b.Name = "the picture" + Known(e);
+                leaf = true;
+            }
+            else if (e is TextElement text)
+            {
+                bool button = e is Button;
+                b.Kind = button ? PanelKind.Control : PanelKind.Text;
+                if (string.IsNullOrEmpty(text.text))
+                {
+                    if (!button) return;
+                    b.Name = "a button" + Known(e);
+                }
+                else
+                {
+                    b.Name = Quoted(text.text);
+                    Measure(text, ref b);
+                }
+                b.Floats = !button && s.position == Position.Absolute;
+            }
+            else if (e is Bar || e.ClassListContains("unity-base-field") || e is BaseVerticalCollectionView)
+            {
+                b.Kind = PanelKind.Control;
+                b.Name = (e is Bar ? "a bar" : e is BaseVerticalCollectionView ? "a list" : "a field") + Known(e);
+                b.NeedsHeight = e is Bar ? 12f : 20f;
+                // What is typed scrolls inside its field.
+                leaf = e is TextField;
+            }
+            else
+            {
+                b.Kind = PanelKind.Frame;
+                b.Name = parent < 0 ? "the window" : "the panel" + Known(e);
+                take = parent < 0 || s.backgroundColor.a > 0.02f && e.childCount > 0 || s.borderLeftWidth > 0f && s.borderRightWidth > 0f && s.borderLeftColor.a > 0.02f;
+            }
+            int here = parent;
+            if (take)
+            {
+                into.Add(b);
+                here = into.Count - 1;
+            }
+            if (leaf) return;
+            foreach (VisualElement child in e.hierarchy.Children()) Read(child, here, into);
+        }
+
+        /// <summary>How much room the letters need, and where in their box they are.</summary>
+        private static void Measure(TextElement t, ref PanelBox b)
+        {
+            IResolvedStyle s = t.resolvedStyle;
+            Rect inside = t.contentRect;
+            bool wraps = s.whiteSpace == WhiteSpace.Normal || s.whiteSpace == WhiteSpace.PreWrap;
+            Vector2 size = t.MeasureTextSize(t.text, inside.width, wraps ? VisualElement.MeasureMode.AtMost : VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
+            float across = t.layout.width - inside.width, down = t.layout.height - inside.height;
+            b.NeedsHeight = size.y + down;
+            // Three dots say that there is more; the row says the rest elsewhere.
+            if (s.textOverflow != TextOverflow.Ellipsis) b.NeedsWidth = size.x + across;
+            string anchor = s.unityTextAlign.ToString();
+            float free = inside.width - size.x, room = inside.height - size.y;
+            float x = anchor.EndsWith("Left", System.StringComparison.Ordinal) ? 0f : anchor.EndsWith("Right", System.StringComparison.Ordinal) ? free : free * 0.5f;
+            float y = anchor.StartsWith("Upper", System.StringComparison.Ordinal) ? 0f : anchor.StartsWith("Lower", System.StringComparison.Ordinal) ? room : room * 0.5f;
+            if (s.textOverflow == TextOverflow.Ellipsis && free < 0f)
+            {
+                x = 0f;
+                size.x = inside.width;
+            }
+            b.Ink = Of(t.LocalToWorld(new Rect(inside.x + x, inside.y + y, size.x, size.y)));
+        }
+
+        private static string Quoted(string text)
+        {
+            string one = text.Replace('\n', ' ');
+            return "'" + (one.Length > 40 ? one.Substring(0, 38) + "…" : one) + "'";
+        }
+
+        /// <summary>The class that says what an element is, to find it again.</summary>
+        private static string Known(VisualElement e)
+        {
+            foreach (string c in e.GetClasses())
+                if (!c.StartsWith("unity-", System.StringComparison.Ordinal) && c != "row" && c != "col" && c != "grow" && c != "layer") return " ." + c;
+            return e.name.Length > 0 && !e.name.StartsWith("unity-", System.StringComparison.Ordinal) ? " #" + e.name : "";
+        }
+    }
+}
