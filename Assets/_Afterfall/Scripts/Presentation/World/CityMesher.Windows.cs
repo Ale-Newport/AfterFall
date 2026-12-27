@@ -172,17 +172,18 @@ namespace Afterfall.Presentation
         private static void Behind(Kit kit, PropPlacement b, FarWindow w)
         {
             BuildingPlans.CityShape shape = BuildingPlans.ShapeOf(b);
-            Behind(kit[w.Shop ? Display : FacadeFor(shape.Facade)], w, BuildingPlans.FrontOf(b), shape.Facade, Frontage.Style(b), Facades.Office(shape.Kind, (Programme)(b.Variant >> 4)), shape.Width, shape.Depth);
+            var use = (Programme)(b.Variant >> 4);
+            Behind(kit[w.Shop ? Display : FacadeFor(shape.Facade)], w, BuildingPlans.FrontOf(b), shape.Facade, Frontage.Style(b), Facades.Office(shape.Kind, use), Dressed(shape, use, b.InteriorRevision >= 3), shape.Width, shape.Depth);
         }
 
         /// <summary>
         /// What is seen through a window without its pane (<see cref="FarWindow.Emptied"/>): the shop, or the room the facade draws
         /// there. <paramref name="m"/>: the mesh of the shop windows, or of the building's walls.
         /// </summary>
-        internal static void Behind(MeshBuilder m, FarWindow w, StreetFront front, string facade, int style, bool office, float width, float depth)
+        internal static void Behind(MeshBuilder m, FarWindow w, StreetFront front, string facade, int style, bool office, bool dressed, float width, float depth)
         {
             if (w.Shop) Shopfront.KnockedOut(m, front, style, width, depth, w.Along, w.Width, w.Bottom, w.Top);
-            else Facades.Empty(m, Frontage.Finish(facade, style), style, office, width, depth, w.Side, w.Along, w.Width, w.Bottom, w.Top, w.Top - w.Bottom > 1.7f);
+            else Facades.Empty(m, Frontage.Finish(facade, style), style, office, dressed, width, depth, w.Side, w.Along, w.Width, w.Bottom, w.Top, w.Top - w.Bottom > 1.7f);
         }
 
         private static void PaintWindow(Kit.Cell cell, Matrix4x4 at, FarWindow w, WindowState s)

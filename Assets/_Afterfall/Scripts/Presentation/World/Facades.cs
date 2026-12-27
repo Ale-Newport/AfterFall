@@ -79,9 +79,9 @@ namespace Afterfall.Presentation
         /// The room behind a window whose glass is gone or whose casements stand open, over the pane the wall shows there: from
         /// <paramref name="low"/> to <paramref name="high"/>, as wide as the window.
         /// </summary>
-        internal static void Empty(MeshBuilder f, Color finish, int style, bool office, float width, float depth, int side, float along, float across, float low, float high, bool tall)
+        internal static void Empty(MeshBuilder f, Color finish, int style, bool office, bool dressed, float width, float depth, int side, float along, float across, float low, float high, bool tall)
         {
-            finish.a = Code(style, false) + 64f / 255f;
+            finish.a = Code(style, dressed && side == 0) + 64f / 255f;
             f.Color = finish;
             Piece(f, style, office, width, depth, side, along - across * 0.5f, along + across * 0.5f, low, high, 0.008f, tall ? Tall : 0f);
         }

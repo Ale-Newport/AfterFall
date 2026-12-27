@@ -284,7 +284,7 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
     half3 paint = AfterfallJoinery[code & 7u] * half3(0.29h, 0.27h, 0.22h);
     const half3 frameColour = half3(0.275h, 0.26h, 0.21h);
     // Broken or open (Facades.Empty): the room without a pane before it, over nothing but the opening.
-    bool empty = i.mode == 3 && (code & 64u);
+    bool empty = i.mode == 3 && (code & 64u) != 0u;
     bool guard = false;
     if (i.mode == 3 && afar < 0.99h)
     {
@@ -353,6 +353,7 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
         s.smoothness = lerp(s.smoothness, 0.1h, shine);
         s.occlusion = lerp(s.occlusion, 1.0h, shine);
         s.emission += room * shine;
+        if (guard) AfterfallGuard(m, slope, height - p.y, lo.y, px, paint, 1.0h - afar, N, s, normalWS);
         return;
     }
     s.albedo = lerp(s.albedo, frame, open * bar);
