@@ -98,6 +98,12 @@ namespace Afterfall.Tests
             Assert.AreEqual(shown, f.NextWhen);
             Assert.AreEqual(shown, f.StormWhen);
             StringAssert.Contains("Clouds " + spoken + ".", RadioStations.WeatherLine(f));
+
+            f.ColdSnapInHours = hours;
+            Assert.AreEqual("A thunderstorm breaks " + shown, f.StormComes);
+            Assert.AreEqual("A cold snap arrives " + shown, f.ColdSnapComes);
+            foreach (string said in new[] { f.StormComes, f.ColdSnapComes, RadioStations.WeatherLine(f) })
+                Assert.IsFalse(Regex.IsMatch(said, @"\b(\w+) \1\b"), "a word twice: " + said);
         }
 
         [Test]

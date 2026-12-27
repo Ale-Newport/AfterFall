@@ -401,6 +401,10 @@ namespace Afterfall.Domain.Weather
         public string StormWhen => When(StormInHours);
         public string ColdSnapWhen => When(ColdSnapInHours);
 
+        /// <summary>The same as the beginning of a warning: "A cold snap arrives in about 5 h".</summary>
+        public string StormComes => "A thunderstorm breaks " + StormWhen;
+        public string ColdSnapComes => "A cold snap arrives " + ColdSnapWhen;
+
         /// <summary>As exactly as a forecast can know it: whole hours, and beyond half a day steps of three.</summary>
         public static int WholeHours(double hours) => (int)(hours <= 12.0 ? Math.Round(hours) : Math.Round(hours / 3.0) * 3.0);
 
