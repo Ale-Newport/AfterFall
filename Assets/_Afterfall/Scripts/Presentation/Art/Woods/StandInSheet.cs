@@ -146,6 +146,7 @@ namespace Afterfall.Presentation.Art
             const int cells = TreeForge.Shapes * Sides;
             var full = new float[cells];
             for (int c = 0; c < cells; c++) full[c] = Share(level, Width, c, 1f);
+            bool[] rows = Rows(level);
             var bytes = new List<byte[]>();
             for (int w = Width, h = Height, k = 0; k < 7; k++, w /= 2, h /= 2)
             {
@@ -174,6 +175,7 @@ namespace Afterfall.Presentation.Art
                             b[o + 2] = Byte(p.Z);
                             b[o + 3] = Byte(p.W * scale);
                         }
+                    if (k > 0) HoldTogether(b, level, w, c, k, rows);
                 }
                 bytes.Add(b);
                 var half = new Vector4[w / 2 * (h / 2)];
@@ -198,6 +200,44 @@ namespace Afterfall.Presentation.Art
                 level = half;
             }
             return bytes.ToArray();
+        }
+
+        /// <summary>Which rows of each picture show anything of the tree, at full size.</summary>
+        private static bool[] Rows(Vector4[] level)
+        {
+            var rows = new bool[TreeForge.Shapes * Sides * CellHeight];
+            for (int c = 0; c < TreeForge.Shapes * Sides; c++)
+                for (int y = 0; y < CellHeight; y++)
+                    for (int x = 0; x < CellWidth && !rows[c * CellHeight + y]; x++)
+                        rows[c * CellHeight + y] = level[(c / Across * CellHeight + y) * Width + c % Across * CellWidth + x].W >= LeafAtlas.Cutoff;
+            return rows;
+        }
+
+        /// <summary>
+        /// A trunk thinner than a pixel of a smaller level would be cut away and leave its crown in the air: where the tree has
+        /// something at this height, the pixel with the most of it stays.
+        /// </summary>
+        private static void HoldTogether(byte[] b, Vector4[] level, int w, int cell, int k, bool[] rows)
+        {
+            int cw = CellWidth >> k, ch = CellHeight >> k, tall = 1 << k;
+            for (int y = 0; y < ch; y++)
+            {
+                int shown = 0, most = -1;
+                for (int i = 0; i < tall; i++)
+                    if (rows[cell * CellHeight + y * tall + i]) shown++;
+                if (shown * 2 < tall) continue;
+                float best = 0f;
+                bool there = false;
+                for (int x = 0; x < cw; x++)
+                {
+                    int at = (cell / Across * ch + y) * w + cell % Across * cw + x;
+                    there |= b[at * 4 + 3] / 255f >= LeafAtlas.Cutoff;
+                    if (level[at].W <= best) continue;
+                    best = level[at].W;
+                    most = at;
+                }
+                if (!there && most >= 0) b[most * 4 + 3] = 255;
+            }
         }
 
         private static float Share(Vector4[] level, int w, int cell, float scale)
