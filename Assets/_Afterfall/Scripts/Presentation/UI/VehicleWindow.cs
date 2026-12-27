@@ -332,7 +332,7 @@ namespace Afterfall.Presentation.UI
                 row.Add(UiKit.ItemIcon(part, "icon-36"));
                 var words = row.Put(UiKit.Div("col", "list-words"));
                 words.Add(UiKit.Text(part.Name));
-                words.Add(UiKit.Text(why.Length > 0 ? why : part.Description, why.Length > 0 ? "warn" : "muted", "list-about"));
+                words.Add(UiKit.Text(why.Length > 0 ? why : ItemWords.About(part), why.Length > 0 ? "warn" : "muted", "list-about"));
                 Button fit = row.Put(UiKit.Btn("Fit it", () => Report(Gc.FitVehiclePart(_id, slot)), "btn--small"));
                 fit.SetEnabled(why.Length == 0);
                 shown++;
