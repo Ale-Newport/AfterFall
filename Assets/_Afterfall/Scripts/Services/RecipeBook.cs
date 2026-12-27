@@ -50,7 +50,7 @@ namespace Afterfall.Services
         public RecipeStanding Standing { get; internal set; }
 
         /// <summary>
-        /// What the only missing thing is called ("2 Rope", "a saw"). For a machine also several of them, what stops it
+        /// What the only missing thing is called ("Rope ×2", "a saw"). For a machine also several of them, what stops it
         /// ("Needs fuel"), or "fuel" when only that has to be loaded. "" otherwise.
         /// </summary>
         public string Lacks { get; internal set; } = "";
@@ -154,7 +154,7 @@ namespace Afterfall.Services
             {
                 for (int i = 1; i < _spare.Tools.Count; i++) toolsVersion = toolsVersion * 31 + (int)_spare.Tools[i].Id.Value * 17 + _spare.Tools[i].Version;
             }
-            if (!changed && toolsVersion == _toolsVersion && _spare.Stations.SetEquals(_here.Stations) && _spare.Idle.SetEquals(_here.Idle)) return false;
+            if (!changed && toolsVersion == _toolsVersion && _spare.Stations.SetEquals(_here.Stations) && _spare.Idle.SetEquals(_here.Idle) && SameThings()) return false;
             (_here, _spare) = (_spare, _here);
             _bagVersion = bag.Version;
             _techs = _s.World.Tech.Unlocked.Count;
@@ -163,6 +163,15 @@ namespace Afterfall.Services
             _tools.Clear();
             foreach (RecipeEntry e in _all) Judge(e, bag);
             Revision++;
+            return true;
+        }
+
+        /// <summary>Whether the stations now are the same things as before: a gas stove is the station a campfire is, by another name.</summary>
+        private bool SameThings()
+        {
+            if (_spare.Things.Count != _here.Things.Count) return false;
+            foreach (KeyValuePair<string, string> thing in _spare.Things)
+                if (!_here.Things.TryGetValue(thing.Key, out string station) || station != thing.Value) return false;
             return true;
         }
 
