@@ -252,19 +252,25 @@ void CarAge(CarSpot s, inout CarSkin k)
         }
     }
 
-    // A blow takes the paint off down to the metal.
+    // A blow scrapes: fine scratches all round, dull lacquer, and in the middle bare steel, which rusts on a neglected body.
     UNITY_BRANCH
     if (s.bare > 0.02h && metal)
     {
-        // Scraped along the side, and in some places only down to the primer.
-        half scrape = half(CarNoise(float3(s.at.x * 9.0, s.at.y * 70.0, s.at.z * 7.0) + seed));
-        half torn = s.bare + (middle - 0.5h) * 0.34h + (fine - 0.5h) * 0.5h + (scrape - 0.5h) * 0.34h;
-        half off = smoothstep(0.5h, 0.56h, torn), primer = smoothstep(0.4h, 0.44h, torn) * (1.0h - off) * smoothstep(0.42h, 0.56h, fine * 0.5h + scrape * 0.5h);
-        k.albedo = lerp(k.albedo, half3(0.2h, 0.195h, 0.185h), primer * 0.75h);
-        k.albedo = lerp(k.albedo, lerp(half3(0.2h, 0.195h, 0.19h), CarRust(s.at, fine, middle), smoothstep(0.3h, 0.55h, wear * 0.7h + fine * 0.45h)), off);
-        k.metallic = lerp(k.metallic, 0.6h, off * (1.0h - wear));
-        k.smoothness = lerp(k.smoothness, 0.42h, max(off, primer));
-        k.coat *= 1.0h - max(off, primer);
+        float along = dot(s.at, float3(0.1, 1.0, 0.13));
+        half drawn = half(CarNoise(float3(s.at.x * 3.0, along * 150.0, s.at.z * 3.2) + seed) * 0.6 + CarNoise(float3(s.at.x * 7.0, along * 420.0, s.at.z * 8.0) + seed) * 0.4);
+        drawn = lerp(drawn, 0.5h, half(saturate(s.grain * 400.0 - 0.5)));
+        half rubbed = smoothstep(0.1h, 0.5h, s.bare + (middle - 0.5h) * 0.3h);
+        half torn = s.bare + (middle - 0.5h) * 0.6h + (fine - 0.5h) * 0.2h + (drawn - 0.5h) * 0.18h;
+        half off = smoothstep(0.68h, 0.72h, torn);
+        half primer = max(smoothstep(0.58h, 0.72h, drawn + (s.bare - 0.45h) * 0.35h) * rubbed * 0.75h, smoothstep(0.58h, 0.68h, torn) * smoothstep(0.45h, 0.6h, half(CarCloud(s.at * 6.3 + seed + 5.0)))) * (1.0h - off);
+        k.albedo = lerp(k.albedo, k.albedo * 0.8h + 0.03h, rubbed * 0.6h);
+        k.albedo = lerp(k.albedo, half3(0.1h, 0.1h, 0.095h), primer * 0.8h);
+        half rusted = smoothstep(0.42h, 0.72h, wear * 0.75h + fine * 0.35h);
+        k.albedo = lerp(k.albedo, lerp(half3(0.2h, 0.196h, 0.19h) * (0.72h + 0.56h * drawn), CarRust(s.at, fine, middle), rusted), off);
+        k.metallic = lerp(k.metallic, 0.6h * (1.0h - rusted), off);
+        k.smoothness = lerp(k.smoothness, 0.42h - 0.28h * rusted, max(off, primer));
+        k.coat *= (1.0h - 0.35h * rubbed) * (1.0h - max(off, primer));
+        k.coatSmoothness -= 0.12h * rubbed;
     }
 
     UNITY_BRANCH
