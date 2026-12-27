@@ -76,8 +76,11 @@ Shader "Afterfall/Car Glass"
             {
                 float bent = turn * spokes + stray * wander, n = fmod(floor(bent) + spokes, spokes);
                 float thin = lerp(thick, thick * 0.25, saturate(r / reach)), wide = thin + grain * 0.55;
+                // How far off the crack lies is measured in the picture: where it bends, the way round the star says nothing about that.
+                // The steepest is where the turns end and begin again.
+                float steep = min(length(float2(ddx(bent), ddy(bent))) / grain, 4.0 * spokes / (TWO_PI * max(r, 1e-4)));
                 int3 which = int3((int)n, 7, (int)seed);
-                half crack = half(smoothstep(wide, wide * 0.3, abs(frac(bent) - 0.5) * r * TWO_PI / spokes)) * step(half(r), half(reach * (0.45 + 0.75 * CarHash(which)))) * half(0.5 + 0.5 * CarHash(which + int3(0, 10, 0)));
+                half crack = half(smoothstep(wide, wide * 0.3, abs(frac(bent) - 0.5) / max(steep, 1e-3))) * step(half(r), half(reach * (0.45 + 0.75 * CarHash(which)))) * half(0.5 + 0.5 * CarHash(which + int3(0, 10, 0)));
                 if (rings)
                 {
                     float ring = r * 24.0 + CarHash(which + int3(0, 2, 0)) * 1.9 + stray * 0.4, k = floor(ring);
@@ -93,8 +96,8 @@ Shader "Afterfall/Car Glass"
             {
                 float r = length(d), turn = atan2(d.y, d.x) / TWO_PI + 0.5;
                 float stray = CarNoise(float3(d * 9.0, seed)) - 0.5, jag = (CarNoise(float3(d * 47.0, seed)) - 0.5) * 0.2;
-                half cracks = GlassCracks(r, turn, stray + jag, seed, 17.0, 1.1, 0.0007, reach, grain, true);
-                cracks = max(cracks, GlassCracks(r, turn, stray + jag, seed + 3.0, 41.0, 1.6, 0.0005, reach * 0.34, grain, false));
+                half cracks = GlassCracks(r, turn, stray + jag, seed, 17.0, 0.7, 0.0007, reach, grain, true);
+                cracks = max(cracks, GlassCracks(r, turn, stray + jag, seed + 3.0, 41.0, 1.1, 0.0005, reach * 0.34, grain, false));
                 return max(cracks, half(smoothstep(0.022, 0.004, r) * (0.45 + 0.35 * CarNoise(float3(d * 260.0, seed)))));
             }
 
