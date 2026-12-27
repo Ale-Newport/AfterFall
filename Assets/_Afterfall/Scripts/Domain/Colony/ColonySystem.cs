@@ -1263,7 +1263,7 @@ namespace Afterfall.Domain.Colony
                     {
                         Type = JobType.Haul, TargetStructure = s.Id, SourceInventory = st.Storage.Id, ItemId = need.ItemId, Quantity = qty,
                         DeliverToBlueprint = true, CreatedAt = now,
-                        Description = $"Deliver {qty} {_content.Items.NameOf(need.ItemId)} to {_content.Building(s.DefId)?.Name} blueprint"
+                        Description = $"Deliver {Names.Counted(qty, _content.Items.NameOf(need.ItemId))} to {_content.Building(s.DefId)?.Name} blueprint"
                     });
                     missing -= qty;
                 }
@@ -1401,7 +1401,7 @@ namespace Afterfall.Domain.Colony
                 {
                     Type = JobType.Haul, TargetStructure = target.Id, SourceInventory = st.Storage.Id, DestinationInventory = destination.Id,
                     ItemId = itemId, Quantity = qty, CreatedAt = now,
-                    Description = $"Supply {qty} {_content.Items.NameOf(itemId)} to {_content.Building(target.DefId)?.Name}"
+                    Description = $"Supply {Names.Counted(qty, _content.Items.NameOf(itemId))} to {_content.Building(target.DefId)?.Name}"
                 });
                 quantity -= qty;
             }

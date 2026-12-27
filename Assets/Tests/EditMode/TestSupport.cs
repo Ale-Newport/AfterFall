@@ -54,6 +54,14 @@ namespace Afterfall.Tests
             throw new DirectoryNotFoundException("Could not locate Assets/_Afterfall/Resources/Content.");
         }
 
+        /// <summary>The game's own source, for the rules that hold in every file of it.</summary>
+        public static string ScriptsDirectory()
+        {
+            string scripts = Path.GetFullPath(Path.Combine(ContentDirectory(), "..", "..", "Scripts"));
+            for (string dir = AppContext.BaseDirectory; !Directory.Exists(scripts) && !string.IsNullOrEmpty(dir); dir = Path.GetDirectoryName(dir)) scripts = Path.Combine(dir, "Assets", "_Afterfall", "Scripts");
+            return Directory.Exists(scripts) ? scripts : throw new DirectoryNotFoundException(scripts);
+        }
+
         /// <summary>A bare world (no generated terrain) for fast unit tests of systems.</summary>
         public static WorldState BareWorld(int seed = 1)
         {

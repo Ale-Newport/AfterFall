@@ -164,7 +164,9 @@ namespace Afterfall.Tests
             CorpseState c = CorpseTests.Body(s, 1f), beside = CorpseTests.Body(s, 2f), apart = CorpseTests.Body(s, 7f);
             Assert.AreEqual("no_flame", s.BurnBody(c.Id, 3).Code);
             s.Player.Inventory.AddUpTo("matches", 1);
-            Assert.AreEqual("no_fuel", s.BurnBody(c.Id, 3).Code);
+            OpResult bare = s.BurnBody(c.Id, 3);
+            Assert.AreEqual("no_fuel", bare.Code);
+            StringAssert.EndsWith($"or {s.Content.Items.NameOf(CorpseRules.PyreWood)} ×{CorpseRules.PyreWoods}.", bare.Message);
             s.Player.Inventory.SetSlotRaw(5, new Domain.Items.ItemStack(FuelRules.Jerrycan, 1, 30));
             Assert.AreEqual("petrol", s.PyreWith());
             OpResult r = OpResult.Success();

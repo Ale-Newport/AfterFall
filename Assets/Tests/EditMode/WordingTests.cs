@@ -1,8 +1,11 @@
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 using Afterfall.Core;
 using Afterfall.Domain.Audio;
 using Afterfall.Domain.Colony;
+using Afterfall.Domain.Construction;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Survival;
@@ -40,6 +43,47 @@ namespace Afterfall.Tests
             for (int i = 0; i < s.Player.Inventory.SlotCount; i++)
                 if (s.Player.Inventory.GetSlot(i).ItemId == "wood") dropped = s.DropFromSlot(i, 2);
             Assert.AreEqual($"Dropped {s.Content.Items.NameOf("wood")} ×2.", dropped.Message);
+        }
+
+        // Read in the source, because most of these sentences need a world of their own to be said. A magazine's "12/15" may stand.
+        [Test]
+        public void NoSentenceOfTheGame_PutsANumberBeforeTheNameOfAnItem()
+        {
+            var numberFirst = new Regex(@"(?<!/)\{[^{}""\n]+\}[×x]? \{[^{}\n]*NameOf\(");
+            var wrong = new List<string>();
+            foreach (string file in Directory.GetFiles(TestSupport.ScriptsDirectory(), "*.cs", SearchOption.AllDirectories))
+                foreach (Match m in numberFirst.Matches(File.ReadAllText(file))) wrong.Add(Path.GetFileName(file) + ": " + m.Value);
+            Assert.IsEmpty(wrong, string.Join("\n", wrong));
+        }
+
+        [Test]
+        public void WhatAColonistCarriesToAMachineOrABuildingSite_IsCountedLikeEverythingElse()
+        {
+            GameSession s = TestSupport.NewSession(91);
+            s.Threats.SpawningEnabled = false;
+            s.World.Clock.Advance(s.World.Clock.DayLengthSeconds * 0.1);
+            s.World.Tech.Unlocked.Add("metalworking");
+            Vec3 p = s.Player.Position;
+            TestSupport.Build(s.World, "bed", new Vec3(p.X - 3, p.Y, p.Z));
+            Structure crate = TestSupport.Build(s.World, "storage_crate", new Vec3(p.X + 3, p.Y, p.Z));
+            Structure furnace = TestSupport.Build(s.World, "furnace", new Vec3(p.X + 12, p.Y, p.Z + 6));
+            Assert.IsTrue(s.Machines.SetRecipe(furnace, "smelt_iron").Ok);
+            Structure site = StructureFactory.Create(s.World, s.Content.Building("workbench"), new Vec3(p.X + 6, p.Y, p.Z - 6), 0f, StructureState.Blueprint);
+            StructureFactory.InitializeComponents(s.World, s.Content, site);
+            s.World.AddStructure(site);
+            ColonistState c = s.World.Colonists.Values.First();
+            c.Position = new Vec3(p.X + 1, p.Y, p.Z + 1);
+            Assert.IsTrue(s.Recruit(c.Id).Ok);
+            foreach (ItemAmount a in s.Content.Building("workbench").Cost) crate.Storage.TryAdd(a.ItemId, a.Quantity);
+            crate.Storage.TryAdd("iron_ore", 10);
+
+            s.Colony.Tick(0.1);
+
+            List<Job> hauls = s.World.Jobs.Values.Where(j => j.Type == JobType.Haul).ToList();
+            Assert.IsTrue(hauls.Any(j => j.DeliverToBlueprint) && hauls.Any(j => j.DestinationInventory == furnace.Machine.Input.Id));
+            foreach (Job j in hauls)
+                Assert.AreEqual(j.DeliverToBlueprint ? $"Deliver {Names.Counted(j.Quantity, s.Content.Items.NameOf(j.ItemId))} to Workbench blueprint"
+                    : $"Supply {Names.Counted(j.Quantity, s.Content.Items.NameOf(j.ItemId))} to {s.Content.Building("furnace").Name}", j.Description);
         }
 
         [TestCase(0.4, "within the hour", "within the hour")]
