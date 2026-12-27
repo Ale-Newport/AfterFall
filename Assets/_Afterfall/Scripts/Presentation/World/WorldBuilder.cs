@@ -626,12 +626,12 @@ namespace Afterfall.Presentation
                 float walk = Mathf.Min(Mathf.Min(dx, dz), Mathf.Min(53 - dx, 43 - dz));
                 Over(w, PavingLayer, Mathf.Max(Smooth(3.5f, 2.5f, walk), Smooth(16, 15, Mathf.Max(dx, dz))));
             }
-            PaintRoad(segs, x, z, n3, n4, w);
+            PaintRoad(segs, x, z, n3, n4, stamps.Cell, w);
         }
 
-        private static void PaintRoad(Segment[] segs, float x, float z, float n3, float n4, float[] w)
+        private static void PaintRoad(Segment[] segs, float x, float z, float n3, float n4, float cell, float[] w)
         {
-            float best = float.MaxValue, paving = 0f;
+            float best = float.MaxValue, paving = 0f, opposite = 0f, towardX = 0f, towardZ = 0f;
             int bi = -1;
             float nearestT = 0f;
             StreetEdge kerb = StreetEdge.Far;
@@ -648,9 +648,19 @@ namespace Afterfall.Presentation
                 if (d > reach * reach) continue;
                 if (s.HasPavements)
                 {
-                    float wide = s.HalfWidth + (s.StreetClass == "avenue" ? 3.6f : s.HalfWidth >= 5.5f ? 2.8f : 1.8f);
-                    paving = Mathf.Max(paving, Smooth(wide + 0.25f, wide - 0.2f, Mathf.Sqrt(d)));
+                    float part = StreetEdge.Rim(Mathf.Sqrt(d) - s.HalfWidth - s.Way.Pavement, 0.22f, cell);
                     kerb.Add(s.Way, x, z);
+                    if (part <= 0f) continue;
+                    // The pavements of two streets with next to nothing between them are one.
+                    bool facing = cx * towardX + cz * towardZ < 0f;
+                    if (part > paving)
+                    {
+                        if (facing) opposite = Mathf.Max(opposite, paving);
+                        paving = part;
+                        towardX = cx;
+                        towardZ = cz;
+                    }
+                    else if (facing) opposite = Mathf.Max(opposite, part);
                 }
                 else if (d < best)
                 {
@@ -661,13 +671,15 @@ namespace Afterfall.Presentation
             }
             // Paths end at the pavement, drives and yards cut through it, and the kerbed streets lie over them all. Their
             // lines, crossings and bays are drawn on the surface (StreetViews): the ground's texels are too coarse.
-            float drive = bi >= 0 ? PaintLane(segs[bi], Mathf.Sqrt(best), nearestT, n3, n4, w) : 0f;
-            if (paving > 0f) Over(w, PavingLayer, paving * (1f - drive));
-            if (kerb.Value < 0.18f) Over(w, TerrainSurfaces.Asphalt, Smooth(0.18f, -0.18f, kerb.Value));
+            float drive = bi >= 0 ? PaintLane(segs[bi], Mathf.Sqrt(best), nearestT, n3, n4, cell, w) : 0f;
+            if (paving > 0f) Over(w, PavingLayer, Mathf.Min(1f, paving + opposite) * (1f - drive));
+            // Their edge lies under the middle of the kerb stones (StreetMesher.Section).
+            float road = StreetEdge.Rim(kerb.Value - 0.13f, 0.18f, cell);
+            if (road > 0f) Over(w, TerrainSurfaces.Asphalt, road);
         }
 
         /// <summary>A road without kerbs. Returns how much of a pavement it cuts away here.</summary>
-        private static float PaintLane(in Segment r, float dist, float nearestT, float n3, float n4, float[] w)
+        private static float PaintLane(in Segment r, float dist, float nearestT, float n3, float n4, float cell, float[] w)
         {
             float half = r.HalfWidth;
 
@@ -675,7 +687,7 @@ namespace Afterfall.Presentation
             // Mark distances along the whole route, including segments split across a tile edge.
             if (r.Marked)
             {
-                float drive = Smooth(half + .25f, half - .25f, dist);
+                float drive = StreetEdge.Rim(dist - half, .25f, cell);
                 Over(w, TerrainSurfaces.Asphalt, drive);
                 if (dist >= half || nearestT <= 0 || nearestT >= 1) return drive;
                 float along = r.StartDistance + nearestT * r.Length;

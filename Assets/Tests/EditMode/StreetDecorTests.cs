@@ -183,6 +183,7 @@ namespace Afterfall.Tests.EditMode
                     if (g.World.Layout.EnsureChunk(x, z) is ChunkContent c) chunks.Add(c);
             var blocks = chunks.SelectMany(k => k.Blocks).Where(b => BuildingPlans.IsCityBlock(b.Kind)).Select(b => (Block: b, Front: BuildingPlans.FrontOf(b))).ToList();
             var lamps = chunks.SelectMany(k => k.TownLamps.Select(l => l.Point).Concat(k.StreetSides.Where(s => s.Detail == ChunkContent.Kerb.Lamp).Select(s => s.Point))).ToList();
+            var signals = g.Traffic.Districts.SelectMany(d => d.Posts).ToList();
             Vec3 At(PropPlacement b, float x, float z) => b.Position + WorldGenerator.Rotate(new Vec3(x, 0, b.Size.Z * .5f + z), b.Yaw);
 
             var problems = new List<string>();
@@ -204,6 +205,8 @@ namespace Afterfall.Tests.EditMode
                 if (wall || p.Kind == DecorKind.Papers) continue;
                 foreach (Vec3 lamp in lamps)
                     if (Vec3.DistanceXZ(lamp, p.At) < 5f && Overlap(p.At, p.Yaw, half, lamp, 0, (.16f, .16f))) problems.Add($"{town}: in a lamp post: {Text(p)}");
+                foreach (Vec3 post in signals)
+                    if (p.Kind == DecorKind.Wreck && Vec3.DistanceXZ(post, p.At) < 5f && Overlap(p.At, p.Yaw, half, post, 0, (.16f, .16f))) problems.Add($"{town}: in a signal: {Text(p)}");
             }
             string counts = $"{blocks.Count} fronts, {lamps.Count} lamps, " + string.Join(", ", seen.OrderBy(k => k.Key).Select(k => $"{k.Value} {k.Key}"));
             Assert.IsEmpty(problems, $"{problems.Count} of {counts}\n" + string.Join("\n", problems.OrderBy(t => t, StringComparer.Ordinal).Where((t, i) => i % (1 + problems.Count / 12) == 0)));

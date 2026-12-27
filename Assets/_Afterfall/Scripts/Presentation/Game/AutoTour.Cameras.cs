@@ -50,12 +50,8 @@ namespace Afterfall.Presentation
                 foreach (StreetTraffic.District area in traffic.Nearby)
                 {
                     // The plan of a crossing is flat; its posts stand on the ground.
-                    foreach (StreetTraffic.Signal head in area.Heads) Stand(layout.Ground(head.Pole.X, head.Pole.Z), ChunkContent.Kerb.Signal);
-                    // The lights for people on foot, on either side.
-                    Vec3 aside = (area.B - area.A).Normalized;
-                    aside = new Vec3(aside.Z, 0, -aside.X) * 1.47f;
-                    Stand(layout.Ground(area.A.X + aside.X, area.A.Z + aside.Z), ChunkContent.Kerb.Sign);
-                    Stand(layout.Ground(area.B.X - aside.X, area.B.Z - aside.Z), ChunkContent.Kerb.Sign);
+                    for (int i = 0; i < area.Posts.Length; i++)
+                        Stand(layout.Ground(area.Posts[i].X, area.Posts[i].Z), i < area.Heads.Length ? ChunkContent.Kerb.Signal : ChunkContent.Kerb.Sign);
                     if (area.Shown) Bystander.Add((area.Panic?.At ?? area.Position).ToUnity());
                 }
             foreach (Afterfall.Domain.Colony.ColonistState c in gc.Session.World.Colonists.Values)

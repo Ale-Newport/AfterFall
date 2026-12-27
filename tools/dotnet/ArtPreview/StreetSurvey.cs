@@ -23,7 +23,7 @@ internal static class StreetSurvey
         var reds = new HashSet<int>();
         var passed = new HashSet<int>();
         var moving = new HashSet<int>();
-        int visits = 0, failed = 0, closePairs = 0, ticks = 0;
+        int visits = 0, turns = 0, failed = 0, closePairs = 0, ticks = 0;
         var before = new float[StreetTraffic.Capacity + traffic.LocalCars.Count];
         var distance = new float[before.Length];
         var near = new List<StreetTraffic.Car>();
@@ -56,9 +56,11 @@ internal static class StreetSurvey
                         var zone = traffic.Districts[mark.Head.Group];
                         float gap = (mark.Metres - last + length) % length;
                         var phase = zone.Light(mark.Head, world.Clock.ElapsedSeconds);
-                        if (gap < .2f && car.Speed < .1f && phase == NorthbridgeJunction.Light.Red) reds.Add(mark.Head.Group);
+                        if (zone.Lit && gap < .2f && car.Speed < .1f && phase == NorthbridgeJunction.Light.Red) reds.Add(mark.Head.Group);
                         if (gap >= advanced || advanced < .001f) continue;
-                        if (phase != NorthbridgeJunction.Light.Green) failed++;
+                        // Where no light stands they stop at the line and take turns.
+                        if (zone.Lit ? phase != NorthbridgeJunction.Light.Green : gap > .13f) failed++;
+                        if (!zone.Lit) turns++;
                         passed.Add(mark.Head.Group);
                         visits++;
                     }
@@ -71,9 +73,9 @@ internal static class StreetSurvey
         }
         var totals = new
         {
-            seed, sites = sites.Count, ticks, groups = traffic.Districts.Count, walking = walking.Count,
-            cars = traffic.LocalCars.Count, moving = moving.Count, visits, passed = passed.Count,
-            observedStops = reds.Count, nonGreenEntries = failed, centresCloserThan205cm = closePairs
+            seed, sites = sites.Count, ticks, groups = traffic.Districts.Count, lit = traffic.Districts.Count(d => d.Lit), walking = walking.Count,
+            cars = traffic.LocalCars.Count, moving = moving.Count, visits, turns, passed = passed.Count,
+            observedStops = reds.Count, wrongEntries = failed, centresCloserThan205cm = closePairs
         };
         string report = JsonSerializer.Serialize(totals, new JsonSerializerOptions { WriteIndented = true });
         File.WriteAllText(Path.Combine(folder, "street-survey.json"), report);

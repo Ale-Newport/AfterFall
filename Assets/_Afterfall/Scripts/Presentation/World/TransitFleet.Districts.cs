@@ -95,14 +95,15 @@ namespace Afterfall.Presentation
             }
         }
 
-        // A single mesh for the poles and housings (StreetViews draws the markings). The three
-        // emissive inserts can change independently without rebuilding it.
+        // A single mesh for the poles and housings (StreetViews draws the markings). The four
+        // emissive inserts (two groups of traffic lights, a diamond to walk and a bar to wait)
+        // can change independently without rebuilding it.
         private sealed partial class Intersection
         {
             private readonly District _area;
             private readonly Transform _root;
-            private readonly MeshRenderer[] _lamps = new MeshRenderer[3];
-            private readonly Mesh[] _owned = new Mesh[4];
+            private readonly MeshRenderer[] _lamps = new MeshRenderer[4];
+            private readonly Mesh[] _owned = new Mesh[5];
             public Transform Walker { get; private set; }
             private HumanoidRig _rig;
             private int _primary = -1, _secondary = -1, _walk = -1;
@@ -116,7 +117,7 @@ namespace Afterfall.Presentation
                 _root = new GameObject("Crossing " + area.Key).transform;
                 _root.SetParent(parent, false);
                 var paint = new MeshBuilder();
-                var lights = new[] { new MeshBuilder(), new MeshBuilder(), new MeshBuilder() };
+                var lights = new[] { new MeshBuilder(), new MeshBuilder(), new MeshBuilder(), new MeshBuilder() };
                 Vector3 Ground(Vec3 p) => new Vector3(p.X - area.A.X, layout.HeightAt(p.X, p.Z), p.Z - area.A.Z);
                 var metal = new Color(.072f, .085f, .081f);
                 foreach (var head in area.Heads)
@@ -147,28 +148,32 @@ namespace Afterfall.Presentation
                 axis.y = 0;
                 _out = Quaternion.LookRotation(axis);
                 _back = Quaternion.LookRotation(-axis);
-                for (int j = 0; j < 2; j++)
+                for (int j = 0; j < 2 && area.WalkPosted; j++)
                 {
                     var frame = Matrix4x4.TRS(j == 0 ? a : b, Quaternion.LookRotation(j == 0 ? axis : -axis), Vector3.one);
-                    paint.Matrix = lights[2].Matrix = frame;
+                    paint.Matrix = lights[2].Matrix = lights[3].Matrix = frame;
                     paint.Color = new Color(.37f, .34f, .27f);
                     paint.Box(new Vector3(0, .018f, -.11f), new Vector3(1.75f, .086f, 1.08f));
                     paint.Color = new Color(.7f, .49f, .175f);
                     paint.Box(new Vector3(0, .068f, .2f), new Vector3(1.42f, .028f, .4f));
                     paint.Color = metal;
-                    paint.Cylinder(new Vector3(1.47f, -.21f, 0), new Vector3(1.47f, 2.17f, 0), .074f, .055f, 8);
-                    paint.Box(new Vector3(1.47f, 2.04f, .11f), new Vector3(.44f, .51f, .23f), bevel: .027f);
-                    lights[2].Box(new Vector3(1.47f, 2.04f, .24f), new Vector3(.21f, .21f, .035f), Quaternion.Euler(0, 0, 45));
+                    const float post = District.WalkPostAside;
+                    paint.Cylinder(new Vector3(post, -.21f, 0), new Vector3(post, 2.17f, 0), .074f, .055f, 8);
+                    paint.Box(new Vector3(post, 2.04f, .11f), new Vector3(.44f, .51f, .23f), bevel: .027f);
+                    // The shapes of the central junction (JunctionLights): nobody has to tell red from green.
+                    lights[2].Box(new Vector3(post, 2.04f, .24f), new Vector3(.21f, .21f, .035f), Quaternion.Euler(0, 0, 45));
+                    lights[3].Box(new Vector3(post, 2.04f, .24f), new Vector3(.315f, .105f, .035f));
                 }
-                _owned[3] = paint.Build("Signal posts");
+                if (paint.VertexCount == 0) return; // no lights here
+                _owned[4] = paint.Build("Signal posts");
                 paint.Recycle();
-                Shapes.Mesh(_root, "Intersection", _owned[3], MaterialLibrary.Surface(Surface.PaintedMetal, Color.white, .35f, .3f), Vector3.zero);
-                for (int i = 0; i < 3; i++)
+                Shapes.Mesh(_root, "Intersection", _owned[4], MaterialLibrary.Surface(Surface.PaintedMetal, Color.white, .35f, .3f), Vector3.zero);
+                for (int i = 0; i < lights.Length; i++)
                 {
                     if (lights[i].VertexCount == 0) continue;
                     _owned[i] = lights[i].Build("Signal lenses");
                     lights[i].Recycle();
-                    _lamps[i] = Shapes.Mesh(_root, "Aspects", _owned[i], lenses[0], Vector3.zero, null, false).GetComponent<MeshRenderer>();
+                    _lamps[i] = Shapes.Mesh(_root, "Aspects", _owned[i], lenses[i == 2 ? 2 : 0], Vector3.zero, null, false).GetComponent<MeshRenderer>();
                 }
             }
 
@@ -199,16 +204,13 @@ namespace Afterfall.Presentation
                     _lamps[i].sharedMaterial = lenses[phase];
                 }
                 bool visible = power && (!NorthbridgeJunction.Clearing(time) || time % 1 < .62);
-                if (_visible != visible || _walk < 0)
+                int walk = _area.WalkLit ? 1 : 0;
+                if (_lamps[2] != null && (_visible != visible || _walk != walk))
                 {
                     _visible = visible;
-                    _lamps[2].enabled = visible;
-                }
-                int walk = _area.WalkLit ? 2 : 0;
-                if (_walk != walk)
-                {
                     _walk = walk;
-                    _lamps[2].sharedMaterial = lenses[walk];
+                    _lamps[2].enabled = visible && walk == 1;
+                    _lamps[3].enabled = visible && walk == 0;
                 }
                 if (Walker == null) return;
                 if (!_area.HasPedestrian || (_area.Taken && _area.Panic == null))

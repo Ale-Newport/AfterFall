@@ -2375,12 +2375,16 @@ namespace Afterfall.Presentation
 
         // ================================================================== fuel station canopy
 
+        // The posts at both ends of the pump island.
+        private const float BollardAside = 4.35f;
+
         private static void Canopy(Transform t, Vector3 s)
         {
             float hx = s.x * 0.4f, hz = s.z * 0.35f;
             PropKit.Spawn(t, PropKit.Cached($"prop:canopy:{s.x:0.##}x{s.y:0.##}x{s.z:0.##}", kit => CanopyKit(kit, s, hx, hz)));
             foreach (Vector3 c in new[] { new Vector3(-hx, 0, -hz), new Vector3(hx, 0, -hz), new Vector3(-hx, 0, hz), new Vector3(hx, 0, hz) })
                 ColliderBox(t, "Pillar", c + new Vector3(0, s.y * 0.5f, 0), new Vector3(0.3f, s.y, 0.3f));
+            for (int end = -1; end <= 1; end += 2) CapsuleCollider(t, "Bollard", new Vector3(end * BollardAside, 0f, 0f), 1.1f, 0.1f);
             Shapes.NotWalkable(ColliderBox(t, "Roof", new Vector3(0, s.y, 0), new Vector3(s.x, 0.4f, s.z)));
         }
 
@@ -2417,9 +2421,9 @@ namespace Afterfall.Presentation
             yellow.Color = Tone(0.9f);
             for (int sxi = -1; sxi <= 1; sxi += 2)
             {
-                yellow.Cylinder(new Vector3(sxi * 4.35f, 0.15f, 0f), new Vector3(sxi * 4.35f, 1.1f, 0f), 0.09f, 0.09f, 12);
+                yellow.Cylinder(new Vector3(sxi * BollardAside, 0.15f, 0f), new Vector3(sxi * BollardAside, 1.1f, 0f), 0.09f, 0.09f, 12);
                 kit[DarkMetal].Color = Tone(0.8f);
-                kit[DarkMetal].Cylinder(new Vector3(sxi * 4.35f, 0.75f, 0f), new Vector3(sxi * 4.35f, 0.88f, 0f), 0.095f, 0.095f, 12);
+                kit[DarkMetal].Cylinder(new Vector3(sxi * BollardAside, 0.75f, 0f), new Vector3(sxi * BollardAside, 0.88f, 0f), 0.095f, 0.095f, 12);
             }
             MeshBuilder bin = kit[Mat(Surface.PaintedMetal, new Color(0.22f, 0.34f, 0.26f))];
             bin.Color = Tone(0.9f);

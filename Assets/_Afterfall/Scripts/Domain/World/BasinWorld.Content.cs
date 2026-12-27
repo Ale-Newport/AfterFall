@@ -397,6 +397,10 @@ namespace Afterfall.Domain.World
             return false;
         }
 
+        /// <summary>The same for the roads of the old valley in the basin's corner, which are not in the index.</summary>
+        internal bool NearValleyRoad(float x, float z, float clearance) =>
+            !IsCoast && x < BlockSize && z < BlockSize && WorldLayout.NearAny(_region.Roads, x, z, clearance);
+
         /// <summary>Water at coarse detail: sea, lakes, rivers within their banks (plus a margin).</summary>
         internal bool OverWater(float x, float z, float margin = 4f)
         {

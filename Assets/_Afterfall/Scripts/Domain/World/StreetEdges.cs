@@ -64,6 +64,17 @@ namespace Afterfall.Domain.World
 
         public readonly float Value => _edge;
 
+        /// <summary>
+        /// How much of a paved surface lies <paramref name="beyond"/> metres outside its edge (negative inside): from 1 to 0 in a
+        /// straight line over most of a texel on either side. The ground's shader reads a straight line between two texels back
+        /// as it was, so the edge comes out where it belongs at any angle to the grid; a sharper one comes out as steps.
+        /// </summary>
+        public static float Rim(float beyond, float sharpest, float texel)
+        {
+            float half = Math.Max(sharpest, texel * 0.9f);
+            return Math.Max(0f, Math.Min(1f, 0.5f - beyond / (2f * half)));
+        }
+
         public void Add(in StreetSegment s, float x, float z)
         {
             float px = x - s.Ax, pz = z - s.Az;

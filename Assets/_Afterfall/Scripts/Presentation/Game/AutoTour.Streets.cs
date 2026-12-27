@@ -9,7 +9,11 @@ namespace Afterfall.Presentation
 {
     public sealed partial class AutoTour
     {
-        partial void RegisterStreetsScenes() => _scenes["streets"] = StreetsScene;
+        partial void RegisterStreetsScenes()
+        {
+            _scenes["streets"] = StreetsScene;
+            _scenes["street_edges"] = gc => WithoutInterface(gc, StreetEdgesScene(gc));
+        }
 
         /// <summary>
         /// Northbridge's streets on foot: the boulevard, its junction, a side street, the market and a car at the

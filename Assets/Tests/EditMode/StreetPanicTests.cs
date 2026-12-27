@@ -372,22 +372,34 @@ namespace Afterfall.Tests.EditMode
             Assert.That(someone.Status, Is.Not.EqualTo("Hiding from the infected"), before.ToString());
         }
 
-        /// <summary>Whether a lamp post stands within the outline of a car.</summary>
-        internal static bool LampInside(GameSession g, VehicleState v)
+        /// <summary>Everything upright on the pavements around a point: lamps, trees, benches, stalls and the signals of every junction.</summary>
+        internal static List<Vec3> PostsNear(GameSession g, Vec3 at, float radius)
         {
-            double yaw = v.Yaw * System.Math.PI / 180;
-            float s = (float)System.Math.Sin(yaw), c = (float)System.Math.Cos(yaw);
-            for (int z = WorldLayout.ChunkOf(v.Position.Z - 70); z <= WorldLayout.ChunkOf(v.Position.Z + 70); z++)
-                for (int x = WorldLayout.ChunkOf(v.Position.X - 70); x <= WorldLayout.ChunkOf(v.Position.X + 70); x++)
+            var posts = new List<Vec3>();
+            for (int z = WorldLayout.ChunkOf(at.Z - radius - 70); z <= WorldLayout.ChunkOf(at.Z + radius + 70); z++)
+                for (int x = WorldLayout.ChunkOf(at.X - radius - 70); x <= WorldLayout.ChunkOf(at.X + radius + 70); x++)
                 {
                     ChunkContent chunk = g.World.Layout.EnsureChunk(x, z);
                     if (chunk == null) continue;
-                    foreach (Vec3 lamp in chunk.TownLamps.Select(l => l.Point).Concat(chunk.StreetSides.Where(k => k.Detail == ChunkContent.Kerb.Lamp).Select(k => k.Point)))
-                    {
-                        float dx = lamp.X - v.Position.X, dz = lamp.Z - v.Position.Z;
-                        if (System.Math.Abs(dx * c - dz * s) < 1f && System.Math.Abs(dx * s + dz * c) < 2.4f) return true;
-                    }
+                    posts.AddRange(chunk.TownLamps.Select(l => l.Point));
+                    posts.AddRange(chunk.StreetSides.Select(k => k.Point));
                 }
+            posts.AddRange(g.Traffic.Districts.SelectMany(d => d.Posts));
+            posts.RemoveAll(p => Vec3.DistanceXZ(p, at) > radius);
+            return posts;
+        }
+
+        /// <summary>Whether a post stands within the outline of a vehicle of some kind, or closer to it than so many metres.</summary>
+        internal static bool PostInside(List<Vec3> posts, Vec3 car, float yaw, VehicleDefinition kind, float beside = .1f, float ends = .15f)
+        {
+            float wide = kind.SizeX * .5f + beside, far = kind.SizeZ * .5f + ends;
+            double turn = yaw * System.Math.PI / 180;
+            float s = (float)System.Math.Sin(turn), c = (float)System.Math.Cos(turn);
+            foreach (Vec3 post in posts)
+            {
+                float dx = post.X - car.X, dz = post.Z - car.Z;
+                if (System.Math.Abs(dx * c - dz * s) < wide && System.Math.Abs(dx * s + dz * c) < far) return true;
+            }
             return false;
         }
 
@@ -452,8 +464,8 @@ namespace Afterfall.Tests.EditMode
                 Assert.IsFalse(v.EngineOn);
                 Assert.AreEqual(1, v.DoorsOpen);
                 Assert.Greater(v.Fuel, 0);
-                Assert.IsFalse(g.Traffic.Districts.Any(d => d.Heads.Any(h => Vec3.DistanceXZ(h.Bar, v.Position) < 1.5f)), "Not on a stop line");
-                Assert.IsFalse(LampInside(g, v), "Not in a lamp post");
+                Assert.IsFalse(g.Traffic.Districts.Any(d => d.Approaches.Any(h => Vec3.DistanceXZ(h.Bar, v.Position) < 1.5f)), "Not on a stop line");
+                Assert.IsFalse(PostInside(PostsNear(g, v.Position, 4), v.Position, v.Yaw, g.Content.Vehicle(v.DefId)), "Not in a lamp, a tree or a signal");
             }
             Assert.AreEqual(cars - left.Count, g.Traffic.Cars.Count + g.Traffic.LocalCars.Count, "Each car is in one place only");
             // Reloading keeps the car where it stands and off the timetable.

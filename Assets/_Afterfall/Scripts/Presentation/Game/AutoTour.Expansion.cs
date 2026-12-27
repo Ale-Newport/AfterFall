@@ -481,7 +481,7 @@ namespace Afterfall.Presentation
             var traffic = gc.Session.Traffic;
             foreach (var area in traffic.Nearby)
             {
-                foreach (var head in area.Heads)
+                foreach (var head in area.Approaches)
                 {
                     if (head.Width != 10) continue;
                     float yaw = head.Heading * Mathf.Deg2Rad;
@@ -490,7 +490,7 @@ namespace Afterfall.Presentation
                     Vec3 d = head.Bar - eye;
                     float ahead = d.X * fx + d.Z * fz;
                     if (ahead <= 0 || ahead >= gap || Mathf.Abs(d.X * fz - d.Z * fx) > head.Width * .5f) continue;
-                    if (area.Walking || area.Light(head, gc.Session.Now) != NorthbridgeJunction.Light.Green)
+                    if (area.Walking || area.Lit && area.Light(head, gc.Session.Now) != NorthbridgeJunction.Light.Green)
                         gap = ahead;
                 }
             }

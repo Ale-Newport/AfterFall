@@ -240,7 +240,7 @@ namespace Afterfall.Presentation
             go.transform.SetParent(_nodesRoot, false);
             go.transform.SetPositionAndRotation(n.Position.ToUnity(), Quaternion.Euler(0, n.Yaw, 0));
             go.transform.localScale = Vector3.one * n.Scale;
-            NodeVisuals.Build(go.transform, def, n, _gc.Woods != null);
+            NodeVisuals.Build(go.transform, def, n, _gc.Woods != null, _gc.Session.World.Layout);
             Shapes.SetLayerRecursive(go, Layers.Resource);
             var v = go.AddComponent<ResourceNodeView>();
             v.Id = n.Id;

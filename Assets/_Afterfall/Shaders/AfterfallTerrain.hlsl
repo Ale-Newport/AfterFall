@@ -143,16 +143,22 @@ void AfterfallGround(float2 uv, float3 positionWS, float3 facing, out half3 albe
     float4 a = SAMPLE_TEXTURE2D(_Weights0, sampler_Weights0, at), b = SAMPLE_TEXTURE2D(_Weights1, sampler_Weights0, at), c = SAMPLE_TEXTURE2D(_Weights2, sampler_Weights0, at);
     // The maps know squares of a metre, whose edges would be soft stains: noise tears them as roots and stones do, but never
     // the edge of anything sealed (asphalt, paving, paint).
-    float torn = saturate(1.0 - (b.y + c.z + c.w) * 12.0) * (1.0 - smoothstep(90.0, 160.0, distance(positionWS, _WorldSpaceCameraPos)));
+    float hard = b.y + c.z + c.w;
+    float torn = saturate(1.0 - hard * 12.0) * (1.0 - smoothstep(90.0, 160.0, distance(positionWS, _WorldSpaceCameraPos)));
     UNITY_BRANCH
     if (torn > 0.0)
     {
         float2 q = positionWS.xz + _AfterfallOrigin.xz;
         float2 fray = (float2(AfterfallNoise(q * 0.83), AfterfallNoise(q.yx * 0.83 + 17.3)) - 0.5) * 1.7 + (float2(AfterfallNoise(q * 3.1 + 4.7), AfterfallNoise(q.yx * 3.1 + 31.1)) - 0.5) * 0.7;
         float2 there = at + fray * (torn * _WeightsGrid.x / GROUND_SIDE);
-        a = SAMPLE_TEXTURE2D_LOD(_Weights0, sampler_Weights0, there, 0.0);
-        b = SAMPLE_TEXTURE2D_LOD(_Weights1, sampler_Weights0, there, 0.0);
-        c = SAMPLE_TEXTURE2D_LOD(_Weights2, sampler_Weights0, there, 0.0);
+        float4 ta = SAMPLE_TEXTURE2D_LOD(_Weights0, sampler_Weights0, there, 0.0);
+        float4 tb = SAMPLE_TEXTURE2D_LOD(_Weights1, sampler_Weights0, there, 0.0);
+        float4 tc = SAMPLE_TEXTURE2D_LOD(_Weights2, sampler_Weights0, there, 0.0);
+        // Nor may the noise reach over such an edge and bring back a splinter of paving into the grass.
+        float over = saturate((tb.y + tc.z + tc.w - hard) * 12.0);
+        a = lerp(ta, a, over);
+        b = lerp(tb, b, over);
+        c = lerp(tc, c, over);
     }
     float w[12] = { a.x, a.y, a.z, a.w, b.x, b.y, b.z, b.w, c.x, c.y, c.z, c.w };
 

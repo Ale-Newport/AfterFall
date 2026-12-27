@@ -47,6 +47,36 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void ARoadIsFoundFromWhateverStandsBesideIt()
+        {
+            // The trees beside a road take the shape that does not hang into it, so none of them may miss it.
+            foreach (WorldLayout l in new[] { Coast(), WorldGenerator.Generate(Seed, 3), WorldGenerator.Generate(Seed, 2) })
+            {
+                int near = 0, far = 0;
+                // In the basin the old valley's roads run through its first tiles.
+                foreach (var (tx, tz) in l.IsChunked ? new[] { (12, 13), (1, 1), (9, 9) } : new[] { (1, 1), (2, 1) })
+                {
+                    if (l.IsChunked) l.EnsureChunk(tx, tz);
+                    IEnumerable<RoadPath> roads = l.Roads.Concat(l.IsChunked ? l.EnsureChunk(tx, tz).Streets : Enumerable.Empty<RoadPath>());
+                    var ways = new List<StreetSegment>();
+                    foreach (RoadPath r in roads)
+                        for (int i = 1; i < r.Points.Count; i++) ways.Add(new StreetSegment(r, r.Points[i - 1], r.Points[i]));
+                    foreach (Plant p in Grow(l, tx, tz).Plants)
+                    {
+                        if (p.Kind != Growth.Oak) continue;
+                        float edge = ways.Count == 0 ? float.MaxValue : ways.Min(s => s.Edge(p.X, p.Z));
+                        if (Math.Abs(edge - 8f) < 0.05f) continue;
+                        Assert.AreEqual(edge < 8f, l.RoadWithin(p.X, p.Z, 8f), $"Oak at {p.Position}, {edge:0.0} m from a road, world {l.Version}");
+                        if (edge < 8f) near++;
+                        else far++;
+                    }
+                }
+                TestContext.WriteLine($"{near} oaks near a road, {far} not");
+                Assert.Greater(near + far, 20);
+            }
+        }
+
+        [Test]
         public void ItLeavesTheNodesAlone_AndKeepsClearOfThemAndOfItself()
         {
             WorldLayout l = Coast(), untouched = Coast();

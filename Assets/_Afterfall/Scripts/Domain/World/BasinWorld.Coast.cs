@@ -198,9 +198,29 @@ namespace Afterfall.Domain.World
                 _layout.Roads.Add(route);
                 _coastRoads.Add(route);
                 AddToIndex(_segIndex, SegCell, a, b, route.Width / 2 + 12, _segs.Count);
-                _segs.Add(new Seg { A = a, B = b, HA = a.Y, HB = b.Y, Half = route.Width / 2, Rail = route.Rail, Paved = route.Paved });
+                _segs.Add(new Seg { A = a, B = b, HA = a.Y, HB = b.Y, Half = route.Width / 2, Rail = route.Rail, Paved = route.Paved, Kerbed = route.HasPavements });
             }
             PlanFinds();
+        }
+
+        /// <summary>
+        /// Whether the street of the coast that runs a given way (of length 1) past a place has kerbs and pavements. The nearest one
+        /// counts among those that keep to that way by <paramref name="along"/>, the cosine of the angle between them.
+        /// </summary>
+        internal bool KerbedAt(Vec3 at, float dx, float dz, float along)
+        {
+            float best = float.MaxValue;
+            bool kerbed = false;
+            if (!(Lookup(_segIndex, SegCell, at.X, at.Z) is List<int> near)) return false;
+            foreach (int id in near)
+            {
+                Seg s = _segs[id];
+                float edge = WorldLayout.DistanceToSegmentXZ(at.X, at.Z, s.A, s.B, out _) - s.Half;
+                if (s.Rail || edge >= best || Math.Abs((s.B.X - s.A.X) * dx + (s.B.Z - s.A.Z) * dz) < along * Vec3.DistanceXZ(s.A, s.B)) continue;
+                best = edge;
+                kerbed = s.Kerbed;
+            }
+            return kerbed;
         }
 
         // "MarketHall" as people say it: "market hall".

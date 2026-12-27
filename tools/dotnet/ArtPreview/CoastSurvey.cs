@@ -61,7 +61,7 @@ internal static class CoastSurvey
                     a = new[] { zone.A.X, zone.A.Z, zone.B.X, zone.B.Z },
                     nodes = zone.Nodes.Select(p => new[] { p.X, p.Z }),
                     phase = zone.Offset,
-                    heads = zone.Heads.Select(h => new[] { h.Pole.X, h.Pole.Z, h.Phase, h.Bar.X, h.Bar.Z, h.Width }),
+                    heads = zone.Approaches.Select(h => new[] { h.Pole.X, h.Pole.Z, h.Phase, h.Bar.X, h.Bar.Z, h.Width }),
                     samples
                 });
             }

@@ -75,7 +75,7 @@ namespace Afterfall.Domain.World
         {
             public readonly List<Door> Doors = new List<Door>();
             public readonly List<Wall> Walls = new List<Wall>();
-            public readonly List<Vec3> Lamps = new List<Vec3>();
+            public readonly List<Vec3> Posts = new List<Vec3>();
         }
 
         private const int Kept = 16;
@@ -84,7 +84,7 @@ namespace Afterfall.Domain.World
         private const float Overhang = 40f;
 
         /// <summary>And a lamp post this far out of the chunk that holds the middle of its street.</summary>
-        private const float LampOverhang = 64f;
+        private const float PostOverhang = 64f;
 
         private readonly WorldLayout _layout;
         private readonly Dictionary<long, Sector> _sectors = new Dictionary<long, Sector>();
@@ -122,9 +122,8 @@ namespace Afterfall.Domain.World
                 var along = new Vec3((float)Math.Cos(yaw), 0f, (float)-Math.Sin(yaw));
                 foreach (float door in BuildingPlans.FrontOf(house).Doors) s.Doors.Add(new Door(step + along * door, kerb + along * door));
             }
-            foreach ((Vec3 point, float _) in c.TownLamps) s.Lamps.Add(point);
-            foreach ((Vec3 point, float _, ChunkContent.Kerb detail) in c.StreetSides)
-                if (detail == ChunkContent.Kerb.Lamp) s.Lamps.Add(point);
+            foreach ((Vec3 point, float _) in c.TownLamps) s.Posts.Add(point);
+            foreach ((Vec3 point, float _, ChunkContent.Kerb _) in c.StreetSides) s.Posts.Add(point);
             if (_sectors.Count >= Kept) _sectors.Clear();
             _sectors[key] = s;
             return s;
@@ -145,26 +144,31 @@ namespace Afterfall.Domain.World
         }
 
         /// <summary>
-        /// Whether a lamp post stands in the strip that begins at <paramref name="from"/> and runs along <paramref name="way"/> (of
-        /// length 1), from <paramref name="back"/> metres behind it to <paramref name="ahead"/> metres on, and as far to each side as
-        /// <paramref name="aside"/>.
+        /// Whether a lamp, a tree, a signal of the central junction or anything else of the pavement stands in the strip that begins at
+        /// <paramref name="from"/> and runs along <paramref name="way"/> (of length 1), from <paramref name="back"/> metres behind it to
+        /// <paramref name="ahead"/> metres on, and as far to each side as <paramref name="aside"/>. The signals of the other junctions
+        /// belong to the traffic (<see cref="StreetTraffic.District.Posts"/>).
         /// </summary>
-        public bool LampIn(Vec3 from, Vec3 way, float back, float ahead, float aside)
+        public bool PostIn(Vec3 from, Vec3 way, float back, float ahead, float aside)
         {
-            int x0 = WorldLayout.ChunkOf(from.X - LampOverhang), x1 = WorldLayout.ChunkOf(from.X + LampOverhang);
-            int z0 = WorldLayout.ChunkOf(from.Z - LampOverhang), z1 = WorldLayout.ChunkOf(from.Z + LampOverhang);
+            int x0 = WorldLayout.ChunkOf(from.X - PostOverhang), x1 = WorldLayout.ChunkOf(from.X + PostOverhang);
+            int z0 = WorldLayout.ChunkOf(from.Z - PostOverhang), z1 = WorldLayout.ChunkOf(from.Z + PostOverhang);
             for (int z = z0; z <= z1; z++)
                 for (int x = x0; x <= x1; x++)
                 {
                     Sector s = At(x, z);
                     if (s == null) continue;
-                    foreach (Vec3 lamp in s.Lamps)
-                    {
-                        float dx = lamp.X - from.X, dz = lamp.Z - from.Z, on = dx * way.X + dz * way.Z;
-                        if (on > -back && on < ahead && Math.Abs(dx * way.Z - dz * way.X) < aside) return true;
-                    }
+                    foreach (Vec3 post in s.Posts)
+                        if (InStrip(post, from, way, back, ahead, aside)) return true;
                 }
             return false;
+        }
+
+        /// <summary>Whether a point lies in such a strip.</summary>
+        public static bool InStrip(Vec3 point, Vec3 from, Vec3 way, float back, float ahead, float aside)
+        {
+            float dx = point.X - from.X, dz = point.Z - from.Z, on = dx * way.X + dz * way.Z;
+            return on > -back && on < ahead && Math.Abs(dx * way.Z - dz * way.X) < aside;
         }
 
         /// <summary>Adds every entrance within <paramref name="radius"/> of a point.</summary>

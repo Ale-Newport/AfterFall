@@ -11,7 +11,7 @@ The generator's resource nodes stay where they were. Between them `Woodland` pla
 - Young spruces and birches grow to three metres or a hand more, well below a tree that can be cut, so nothing that looks like timber refuses the axe.
 - In farmland the boundaries of the fields (`FieldPattern`) carry hedges of bushes and low trees with gaps in them, and now and then a tall tree. A second row of bushes, planted after everything else with random numbers and slots of its own (300,000 and up), closes a hedge where it stands. Leaves lie on the ground only there; in the gaps grows rough grass.
 - Nothing covers the floor between them: no grass, no ferns, no scatter of small things. The floor of a wood and the slopes live from the painted ground (see below).
-- Nothing stands on roads, trails, water, steep rock, in houses or on the way to their doors, or on a resource node. Every place draws the same count of random numbers whatever becomes of it, so one thing never moves another.
+- Nothing stands on roads, trails, water, steep rock, in houses or on the way to their doors, or on a resource node. Every place draws the same count of random numbers whatever becomes of it, so one thing never moves another. An oak within 8 m of a road has the shape whose lowest branches begin above the traffic (`Woods.ModelAt`).
 
 A tile takes 10 to 20 ms on a worker and the 40 used last are kept.
 

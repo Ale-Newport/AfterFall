@@ -150,13 +150,52 @@ namespace Afterfall.Tests.EditMode
             foreach (VehicleState v in left)
             {
                 Assert.IsFalse(g.Traffic.Districts.Any(d => WorldLayout.DistanceToSegmentXZ(v.Position.X, v.Position.Z, d.A, d.B, out _) < 3f), "Not on a crossing");
-                Assert.IsFalse(StreetPanicTests.LampInside(g, v), "Not in a lamp post");
+                Assert.IsFalse(StreetPanicTests.PostInside(StreetPanicTests.PostsNear(g, v.Position, 4), v.Position, v.Yaw, g.Content.Vehicle(v.DefId)), "Not in a lamp, a tree or a signal");
             }
             GameSession copy = OutbreakTests.Reload(g);
             Assert.AreEqual(OutbreakTests.Payload(g), OutbreakTests.Payload(copy));
             Assert.AreEqual(Driving(g), Driving(copy));
             Assert.AreEqual(Walking(g), Walking(copy));
             Assert.AreEqual(left.Count, copy.World.Vehicles.Values.Count(v => v.SeedKey.StartsWith("commuter:")));
+        }
+
+        [Test]
+        public void WhereADriverMayPullUpNothingStandsOnTheKerb()
+        {
+            GameSession g = Game(OutbreakMode.FirstDays, .25f);
+            int asked = 0, allowed = 0;
+            var wrong = new List<string>();
+            foreach (Vec3 at in new[] { Middle, new Vec3(1360, 0, 6970), new Vec3(1100, 0, 6800), new Vec3(857, 0, 7063), new Vec3(1600, 0, 7300), new Vec3(1000, 0, 6500) })
+            {
+                g.Player.Position = g.World.Layout.Ground(at.X, at.Z);
+                TestSupport.Run(g, 1);
+                List<Vec3> posts = StreetPanicTests.PostsNear(g, at, 320);
+                for (int i = 0; i < 160; i++)
+                {
+                    TestSupport.Run(g, .25);
+                    foreach (StreetTraffic.Car car in g.Traffic.Cars.Concat(g.Traffic.NearbyCars))
+                    {
+                        if (Vec3.DistanceXZ(car.Vehicle.Position, at) > 300) continue;
+                        asked++;
+                        if (!g.Traffic.CanPullUp(car)) continue;
+                        allowed++;
+                        // On the kerb beside where it is now, and as far on as it rolls, with room to open a door and to walk round it.
+                        float speed = System.Math.Min(8.8f, car.Speed);
+                        VehicleDefinition kind = g.Content.Vehicle(car.Vehicle.DefId);
+                        Vec3 f = car.Forward, beside = car.Vehicle.Position + new Vec3(f.Z, 0, -f.X) * (StreetTraffic.KerbSide - car.Side);
+                        for (float on = 0; on <= speed * speed / 14f; on += .5f)
+                            if (StreetPanicTests.PostInside(posts, beside + f * on, (float)(System.Math.Atan2(f.X, f.Z) * 180 / System.Math.PI), kind, .24f, .45f))
+                            {
+                                wrong.Add($"{car.Vehicle.DefId} {car.Vehicle.SeedKey} at {beside + f * on}, {car.Vehicle.Yaw:0}");
+                                break;
+                            }
+                    }
+                }
+            }
+            string counts = $"{wrong.Count} of {allowed} places allowed, {asked} asked";
+            TestContext.WriteLine(counts);
+            Assert.IsEmpty(wrong, counts);
+            Assert.Greater(allowed, 1000, counts);
         }
 
         [Test]
