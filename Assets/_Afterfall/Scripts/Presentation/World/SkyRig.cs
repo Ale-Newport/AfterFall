@@ -183,7 +183,7 @@ namespace Afterfall.Presentation
                 _saturation?.Invoke(Saturation);
                 _temperature?.Invoke(Mathf.Lerp(look.Temperature, Mathf.Max(look.Temperature, 0f), Firelight * 0.8f));
                 // An exponent on the light, so that the dark parts move and a lamp does not burn out.
-                _gamma?.Invoke(new Vector4(1f, 1f, 1f, 0.6f * (Brightness - 1f)));
+                _gamma?.Invoke(new Vector4(1f, 1f, 1f, 0.6f * (Brightness - 1f) + look.Lift));
                 // After dark lamps glow wider; the day keeps the values of the base profile.
                 float night = Mathf.Clamp01(-sunElevation / 8f);
                 _bloomThreshold?.Invoke(Mathf.Lerp(1f, 0.95f, night));

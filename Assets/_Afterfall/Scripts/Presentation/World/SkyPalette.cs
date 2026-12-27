@@ -13,6 +13,8 @@ namespace Afterfall.Presentation
         public float SunIntensity, MoonIntensity, ShadowStrength, FogDensity, Stars;
         /// <summary>Colour grade: post exposure (EV), white balance temperature, saturation and contrast.</summary>
         public float Exposure, Temperature, Saturation, Contrast;
+        /// <summary>How far the dark parts of the picture are lifted; lamps and lit windows hardly change. 0 but for clouded nights.</summary>
+        public float Lift;
 
         public static SkyLook Lerp(SkyLook a, SkyLook b, float t)
         {
@@ -102,6 +104,8 @@ namespace Afterfall.Presentation
             look.Saturation -= 18f * o;
             look.Exposure += 0.38f * spread - (0.2f * o + 0.15f * storm) * (1f - night);
             look.Contrast -= 3f * o;
+            // Wet ground swallows what little light there is.
+            look.Lift = 0.12f * glow;
             look.Temperature -= 7f * storm;
             if (flash > 0f)
             {
