@@ -137,6 +137,7 @@ namespace Afterfall.Domain.World
             {
                 if (WorldLayout.ChunkOf(d.Centre.X) != c.X || WorldLayout.ChunkOf(d.Centre.Z) != c.Z) continue;
                 Vec3 At(float x, float z) => G(d.Centre.X + x, d.Centre.Z + z);
+                int first = c.Blocks.Count;
                 foreach (int side in new[] { -1, 1 })
                 {
                     float rim = side * Perimeter;
@@ -146,6 +147,7 @@ namespace Afterfall.Domain.World
                 if (d.Records == null)
                 {
                     PopulateCentre(c, d);
+                    LayGardens(c, first, c.Streets);
                     continue;
                 }
                 foreach (string row in d.Records)
@@ -188,6 +190,7 @@ namespace Afterfall.Domain.World
                     if (_parcelRevision >= 3) doorstep += WorldGenerator.Rotate(new Vec3(0, 0, .96f), yaw);
                     AddStreet(c, doorstep, access, 1.8f, "entrance");
                 }
+                LayGardens(c, first, c.Streets);
                 if (!_districtLinks) continue;
 
                 // Authored infill in the local frame of the frozen Yorkshire extract. Each pair

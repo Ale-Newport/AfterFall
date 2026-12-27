@@ -25,7 +25,7 @@ namespace Afterfall.Presentation
                     case DecorKind.PoliceTape: PoliceTape(cell, p.Seed); break;
                     case DecorKind.Luggage: Luggage(cell.Close, p.Seed); break;
                     case DecorKind.BoardedWindow:
-                    case DecorKind.BrokenGlass: FallenWindow(kit, cell, c, p, windows); break;
+                    case DecorKind.BrokenGlass: FallenWindow(kit, cell, c, p, windows, origin); break;
                     case DecorKind.Warning: Warning(cell.Close, p.Seed); break;
                     case DecorKind.Body: SheetedBody(cell.Close, p.Seed); break;
                 }

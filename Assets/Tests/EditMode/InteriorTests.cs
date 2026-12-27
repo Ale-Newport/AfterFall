@@ -68,6 +68,35 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void ThePictures_HangOnAWallAndNotInADoorway()
+        {
+            WorldLayout coast = WorldGenerator.Generate(Seed, 3, coast: true, hillside: true);
+            var problems = new List<string>();
+            int hung = 0, taken = 0;
+            foreach ((float x, float z) in new[] { (1360f, 6970f), (1870f, 6970f), (952f, 3657f) })
+                foreach (PropPlacement b in coast.EnsureChunk(WorldLayout.ChunkOf(x), WorldLayout.ChunkOf(z)).Blocks)
+                {
+                    if (!BuildingPlans.IsCityBlock(b.Kind)) continue;
+                    BuildingPlan p = BuildingPlans.PlaceCityBlock(b).Plan;
+                    hung += p.Decor.Count(d => d.Kind == "picture");
+                    taken += p.Decor.Count(d => d.Kind == PlanDecor.Nothing);
+                    problems.AddRange(BuildingPlanValidator.Check(p));
+                }
+            TestContext.WriteLine($"{hung} pictures, {taken} taken down from openings");
+            Assert.IsEmpty(problems, string.Join("\n", problems.Take(40)));
+            // The entries stay: saves name the furniture taken out of a building by its place in the list.
+            Assert.Greater(taken, 0);
+            Assert.Greater(hung, taken * 3);
+
+            // The check sees one that hangs across the way.
+            BuildingPlan flat = BuildingPlans.MillbrookApartments();
+            PlanWall wall = flat.Walls.First(w => !w.Exterior && !w.AlongX && w.Openings.Any(o => o.Kind == PlanOpeningKind.Door));
+            BuildingPlanValidator.OpeningCentre(wall, wall.Openings.First(o => o.Kind == PlanOpeningKind.Door), out float doorX, out float doorZ);
+            flat.Decor.Add(new PlanDecor { Floor = wall.Floor, Kind = "picture", X = doorX + wall.Thickness * 0.5f + BuildingPlans.PictureBack, Z = doorZ, Yaw = 90f });
+            Assert.That(BuildingPlanValidator.Check(flat), Has.Some.Contains("hangs in an opening"));
+        }
+
+        [Test]
         public void TheRoomGraph_LinksTheApartmentsFromTheStreetToTheTopFlat()
         {
             BuildingPlan p = BuildingPlans.MillbrookApartments();

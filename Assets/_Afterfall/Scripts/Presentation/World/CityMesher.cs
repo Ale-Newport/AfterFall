@@ -103,13 +103,13 @@ namespace Afterfall.Presentation
             // of a placed kerb object. Keep the physics positions in Seats unchanged.
             internal Cell StreetCell => At(Matrix.GetColumn(3));
 
-            internal void Front(Vector3 position, BuildingPlans.CityShape s, int style, Programme use)
+            internal void Front(Vector3 position, BuildingPlans.CityShape s, int style, Programme use, WallWindows windows)
             {
                 Cell pair = At(position);
                 Frontage.Accents(pair.Close, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, metro: true);
-                HillsideArchitecture.Build(pair.Close, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, use);
+                HillsideArchitecture.Build(pair.Close, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, use, windows);
                 Frontage.Accents(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, skyline: true, metro: true);
-                HillsideArchitecture.Build(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, use, far: true);
+                HillsideArchitecture.Build(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, use, windows, far: true);
             }
 
             /// <summary>The lamps a real light can stand in for, and where the chunk is (their state follows from their place).</summary>
@@ -256,13 +256,16 @@ namespace Afterfall.Presentation
                 StreetFront front = BuildingPlans.FrontOf(p);
                 // The shop lights its pavement whether or not the real building has taken over.
                 if (Shopfront.Displays(front.Trade)) Shopfront.Spill(kit[Glow], kit.Lamps, front, style, shape.Depth);
+                WallWindows windows = BuildingPlans.WindowsOf(p);
                 kit.BeginBlock();
-                Exterior(kit, shape, style, use, front, p.Position.X * 7.1f + p.Position.Z * 3.3f, p.InteriorRevision >= 3);
+                Exterior(kit, shape, style, use, front, windows, p.Position.X * 7.1f + p.Position.Z * 3.3f, p.InteriorRevision >= 3);
                 Kit.Cell cell = kit.At(pos);
-                Shopfront.Build(cell.Close, cell.Signs, kit[Display], front, style, use, shape.Width, shape.Depth, p.InteriorRevision == 5, true);
+                Shopfront.Build(cell.Close, cell.Signs, kit[Display], front, style, use, shape.Width, shape.Depth, p.InteriorRevision == 5);
+                Doorstep.FromAfar(cell.Close, front, style, shape.Width, shape.Depth, Dressed(shape, use, p.InteriorRevision >= 3), shape.HippedRoof ? p.Garden : 0f,
+                    x => StructureVisuals.VariantAt(Doorstep.Hinges(p, shape, x)));
                 Shopfront.Panes(kit[Display], front, style, shape.Width, shape.Depth);
                 Shopfront.Far(cell.Far, front, style, use, shape.Depth, p.InteriorRevision == 5);
-                if (p.InteriorRevision == 5) kit.Front(pos, shape, style, use);
+                if (p.InteriorRevision == 5) kit.Front(pos, shape, style, use, windows);
                 else Frontage.Accents(kit[Wood], style, shape.Width, shape.Depth, shape.TotalHeight,
                     shape.Floors, shape.PitchedRoof, metro: p.InteriorRevision >= 4);
                 kit.EndBlock(block);
@@ -339,16 +342,19 @@ namespace Afterfall.Presentation
             return prep;
         }
 
+        // Homes have painted heads and shutters at the windows of the front, and surrounds at their doors (PlanBuilder.Dressed).
+        private static bool Dressed(BuildingPlans.CityShape s, Programme use, bool revised) =>
+            FacadeFor(s.Facade) != null && revised && (use == Programme.Standard || use == Programme.Flats);
+
         /// <summary>A city building's outside in its own frame (origin at the middle of its base, front +Z).</summary>
-        private static void Exterior(Kit kit, BuildingPlans.CityShape s, int style, Programme use, StreetFront ground, float seedF, bool revised)
+        private static void Exterior(Kit kit, BuildingPlans.CityShape s, int style, Programme use, StreetFront ground, WallWindows windows, float seedF, bool revised)
         {
             int seed = Mathf.Abs((int)seedF);
             float hx = s.Width * 0.5f, hz = s.Depth * 0.5f, top = s.TotalHeight;
             Material face = FacadeFor(s.Facade);
             if (face != null)
             {
-                Facades.Walls(kit[face], Frontage.Finish(s.Facade, style), style, Facades.Office(s.Kind, use),
-                    revised && (use == Programme.Standard || use == Programme.Flats), s.Width, s.Depth, -0.75f, top, ground);
+                Facades.Walls(kit[face], Frontage.Finish(s.Facade, style), style, Facades.Office(s.Kind, use), Dressed(s, use, revised), s.Width, s.Depth, -0.75f, top, ground, windows);
             }
             else
             {
@@ -356,7 +362,8 @@ namespace Afterfall.Presentation
                 MeshBuilder w = kit[s.Facade == "corrugated" ? Metal : PlainStone];
                 w.Color = Color.white;
                 w.Box(new Vector3(0f, top * 0.5f - 0.375f, 0f), new Vector3(s.Width, top + 0.75f, s.Depth));
-                if (s.Facade != "corrugated")
+                if (s.Facade == "corrugated") SheetedWindows(kit, s, windows);
+                else
                 {
                     // Tall church windows.
                     MeshBuilder g = kit[Glass];
@@ -370,7 +377,9 @@ namespace Afterfall.Presentation
             }
             if (s.PitchedRoof)
             {
-                HouseRoof.Build(kit[s.HippedRoof ? Tiles : Slate], kit[Brick], kit[Wood], s.Width, s.Depth, top, s.HippedRoof, style & 7, true);
+                MeshBuilder gables = kit[s.Facade == "brick" ? Brick : Render];
+                gables.Color = Frontage.Gable(s.Facade, style);
+                HouseRoof.Build(kit[s.HippedRoof ? Tiles : Slate], kit[Brick], gables, kit[Wood], s.Width, s.Depth, top, s.HippedRoof, style & 7, true);
                 return;
             }
             // The roof: membrane, coping on the parapet, and some plant.
@@ -702,7 +711,7 @@ namespace Afterfall.Presentation
                 float h = shape.TotalHeight;
                 if (FacadeFor(shape.Facade) != null)
                 {
-                    Facades.Walls(mb, Frontage.Finish(shape.Facade, style), style, Facades.Office(shape.Kind, use), false, shape.Width, shape.Depth, -2f, h, null);
+                    Facades.FarWalls(mb, Frontage.Finish(shape.Facade, style), style, Facades.Office(shape.Kind, use), shape.Width, shape.Depth, -2f, h);
                     if (!shape.PitchedRoof)
                     {
                         float x = shape.Width * 0.5f, z = shape.Depth * 0.5f;
@@ -715,12 +724,12 @@ namespace Afterfall.Presentation
                     mb.Color = Tone(Frontage.Finish(shape.Facade, style), 0.72f);
                     mb.Box(new Vector3(0f, h * 0.5f - 1f, 0f), new Vector3(shape.Width, h + 2f, shape.Depth));
                 }
-                if (shape.PitchedRoof) HouseRoof.Build(mb, mb, mb, shape.Width, shape.Depth, h, shape.HippedRoof, style & 7, false);
+                if (shape.PitchedRoof) HouseRoof.Build(mb, mb, mb, mb, shape.Width, shape.Depth, h, shape.HippedRoof, style & 7, false);
                 else if (shape.Floors >= 10)
                     Frontage.Accents(mb, style, shape.Width, shape.Depth, h, shape.Floors, false, true, p.InteriorRevision >= 4);
                 if (p.InteriorRevision == 5)
                     HillsideArchitecture.Build(mb, style, shape.Width, shape.Depth, h, shape.Floors,
-                        shape.PitchedRoof, use, true);
+                        shape.PitchedRoof, use, null, true);
             }
             prep.SkyGlow = FarLamps(c, prep.Origin);
             mb.Pack();

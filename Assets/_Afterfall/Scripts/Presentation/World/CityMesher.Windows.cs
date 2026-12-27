@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     // Windows that were changed, painted on an outside behind which no rooms are built: the far view of a building and the shell of
-    // one that stands. Planks are on the room's side of the glass, as PlanBuilder.BuildWindow nails them up; what lies behind is dark.
+    // one that stands. Planks are on the room's side of the glass, as PlanBuilder.BuildWindow nails them up.
     // A few flat pieces in the mesh of the facade's trim: no renderers, materials or colliders of their own (worker thread).
     public static partial class CityMesher
     {
@@ -20,6 +20,10 @@ namespace Afterfall.Presentation
 
             /// <summary>Its middle on the outer face of the wall (at height 0) and which way is out, in the building's frame.</summary>
             public Vector3 Middle, Out;
+
+            /// <summary>The wall it is in (<see cref="Facades.SideOf"/>) and its place along it.</summary>
+            public int Side;
+            public float Along;
 
             /// <summary>How wide it is, where it begins and ends above the building's origin, and how far its glass stands out of the wall.</summary>
             public float Width, Bottom, Top, Proud;
@@ -33,6 +37,12 @@ namespace Afterfall.Presentation
             /// <summary>A steel shutter is down over it: nothing of it is seen.</summary>
             public bool Shut;
 
+            /// <summary>A shop's, and one in a wall whose shader has rooms behind the windows (sheeting and churches have none).</summary>
+            public bool Shop, Roomed;
+
+            /// <summary>Whether <see cref="Behind"/> shows what is behind it, now that no pane does.</summary>
+            public bool Emptied(WindowState s) => !Shut && (Shop ? WindowRules.Broken(s) : Roomed && (WindowRules.Broken(s) || WindowRules.Open(s)));
+
             /// <summary>The frame it is painted in: x across, y up from the building's origin, z out of the wall.</summary>
             public Matrix4x4 In(Matrix4x4 building) => building * Matrix4x4.TRS(Middle, Quaternion.LookRotation(Out), Vector3.one);
 
@@ -45,22 +55,24 @@ namespace Afterfall.Presentation
                 return new FarWindow
                 {
                     Key = w.Key, Middle = new Vector3(w.X, 0f, w.Z) + way * (w.Wall.Thickness * 0.5f), Out = way,
+                    Side = Facades.SideOf(w.Wall.AlongX, w.Wall.AlongX ? w.OutZ : w.OutX), Along = w.Wall.AlongX ? w.X : w.Z, Roomed = street,
                     Width = w.Width, Bottom = floor + w.Opening.Bottom, Top = floor + w.Opening.Top,
                     // A church's glass stands out of its walls.
                     Proud = shop ? Shopfront.Lift : street ? 0f : 0.035f,
-                    Dress = w.Dress, Cloth = PlanBuilder.ClothAt(w), Inward = PlanBuilder.OpensInward(w), Shut = Shopfront.ShutterDown(w)
+                    Dress = w.Dress, Cloth = PlanBuilder.ClothAt(w), Inward = PlanBuilder.OpensInward(w), Shut = Shopfront.ShutterDown(w), Shop = shop
                 };
             }
 
             /// <summary>The window in a bay of a front whose plan is not made, painted in a frame of its own.</summary>
-            public static FarWindow At(StreetFront front, int style, string plan, float bay, int interiorRevision)
+            public static FarWindow At(StreetFront front, int style, string plan, float bay, int interiorRevision, bool roomed)
             {
                 const float floor = 0.15f;
                 PlanOpening o = BuildingPlans.OpeningAt(front, bay, interiorRevision);
+                bool shop = Shopfront.Behind(front, bay);
                 return new FarWindow
                 {
                     Key = plan + PlanWindows.Tag + "0:n" + Mathf.RoundToInt(bay * 10f), Out = Vector3.forward, Width = o.Width, Bottom = floor + o.Bottom, Top = floor + o.Top,
-                    Proud = Shopfront.Behind(front, bay) ? Shopfront.Lift : 0f, Shut = Shopfront.ShutterDown(front, style, bay)
+                    Along = bay, Roomed = roomed, Proud = shop ? Shopfront.Lift : 0f, Shut = Shopfront.ShutterDown(front, style, bay), Shop = shop
                 };
             }
         }
@@ -105,36 +117,73 @@ namespace Afterfall.Presentation
                 Kit.Cell cell = kit.At(at);
                 kit.BeginBlock();
                 foreach (KeyValuePair<string, WindowState> kv in changed)
-                    if (TryWindow(plan, kv.Key, out FarWindow w)) PaintWindow(cell, w.In(kit.Matrix), w, kv.Value);
+                {
+                    if (!TryWindow(plan, kv.Key, out FarWindow w)) continue;
+                    PaintWindow(cell, w.In(kit.Matrix), w, kv.Value);
+                    if (w.Emptied(kv.Value)) Behind(kit, b, w);
+                }
                 kit.EndBlock(block);
             }
             kit.Matrix = Matrix4x4.identity;
         }
 
         private static readonly WindowState NailedUp = new WindowState { PlankHealth = PlankRules.MaxPlanks * PlankRules.PlankHealth };
-        private static readonly WindowState KnockedOut = new WindowState { Broken = true };
+        private static readonly WindowState Smashed = new WindowState { Broken = true };
 
         /// <summary>Whether the glass of a window the fall broke is seen lying on the pavement: none does before a shutter or a house of the survivor's.</summary>
         internal static bool GlassLies(ChunkContent c, DecorPiece piece, StreetWindows windows)
         {
             if (piece.Kind != DecorKind.BrokenGlass) return false;
             PropPlacement b = c.Blocks[piece.Block];
-            return windows.Shattered(BuildingPlans.CityBlockPlanId(b), piece) && !Shopfront.ShutterDown(BuildingPlans.FrontOf(b), Frontage.Style(b), piece.Along);
+            return !Bare(b, piece.Along) && windows.Shattered(BuildingPlans.CityBlockPlanId(b), piece) && !Shopfront.ShutterDown(BuildingPlans.FrontOf(b), Frontage.Style(b), piece.Along);
+        }
+
+        // Whether a wall inside took away the window that a bay of the front should have.
+        private static bool Bare(PropPlacement b, float along)
+        {
+            WallWindows windows = BuildingPlans.WindowsOf(b);
+            return windows != null && !windows.Has(0, 0, WallWindows.BayAt(BuildingPlans.ShapeOf(b).Width, along));
         }
 
         // A window the fall got to: painted until somebody comes near enough for the building to stand, and the glass of a broken one
         // on the pavement whether it stands or not. kit.Matrix is at the foot of the wall, in the middle of the bay.
-        private static void FallenWindow(Kit kit, Kit.Cell cell, ChunkContent c, DecorPiece piece, StreetWindows windows)
+        private static void FallenWindow(Kit kit, Kit.Cell cell, ChunkContent c, DecorPiece piece, StreetWindows windows, Vector3 origin)
         {
             PropPlacement b = c.Blocks[piece.Block];
+            if (Bare(b, piece.Along)) return;
             string plan = BuildingPlans.CityBlockPlanId(b);
-            FarWindow w = FarWindow.At(BuildingPlans.FrontOf(b), Frontage.Style(b), plan, piece.Along, b.InteriorRevision);
+            FarWindow w = FarWindow.At(BuildingPlans.FrontOf(b), Frontage.Style(b), plan, piece.Along, b.InteriorRevision, FacadeFor(BuildingPlans.ShapeOf(b).Facade) != null);
             if (w.Shut) return;
             if (windows.Shattered(plan, piece)) Shards(cell.Close, piece.Seed, 20, 1.9f, 0.25f, 1.2f);
             if (!windows.Due(plan, piece)) return;
             kit.BeginBlock();
-            PaintWindow(cell, kit.Matrix, w, piece.Kind == DecorKind.BoardedWindow ? NailedUp : KnockedOut);
+            WindowState state = piece.Kind == DecorKind.BoardedWindow ? NailedUp : Smashed;
+            PaintWindow(cell, kit.Matrix, w, state);
+            if (w.Emptied(state))
+            {
+                Vec3 o = BuildingPlans.CityOrigin(b, BuildingPlans.ShapeOf(b));
+                kit.Matrix = Matrix4x4.TRS(new Vector3(o.X, o.Y, o.Z) - origin, Quaternion.Euler(0f, b.Yaw, 0f), Vector3.one);
+                Behind(kit, b, w);
+            }
             kit.EndBlock(piece.Block);
+        }
+
+        // kit.Matrix places the building.
+        private static void Behind(Kit kit, PropPlacement b, FarWindow w)
+        {
+            BuildingPlans.CityShape shape = BuildingPlans.ShapeOf(b);
+            var use = (Programme)(b.Variant >> 4);
+            Behind(kit[w.Shop ? Display : FacadeFor(shape.Facade)], w, BuildingPlans.FrontOf(b), shape.Facade, Frontage.Style(b), Facades.Office(shape.Kind, use), Dressed(shape, use, b.InteriorRevision >= 3), shape.Width, shape.Depth);
+        }
+
+        /// <summary>
+        /// What is seen through a window without its pane (<see cref="FarWindow.Emptied"/>): the shop, or the room the facade draws
+        /// there. <paramref name="m"/>: the mesh of the shop windows, or of the building's walls.
+        /// </summary>
+        internal static void Behind(MeshBuilder m, FarWindow w, StreetFront front, string facade, int style, bool office, bool dressed, float width, float depth)
+        {
+            if (w.Shop) Shopfront.KnockedOut(m, front, style, width, depth, w.Along, w.Width, w.Bottom, w.Top);
+            else Facades.Empty(m, Frontage.Finish(facade, style), style, office, dressed, width, depth, w.Side, w.Along, w.Width, w.Bottom, w.Top, w.Top - w.Bottom > 1.7f);
         }
 
         private static void PaintWindow(Kit.Cell cell, Matrix4x4 at, FarWindow w, WindowState s)
@@ -143,6 +192,7 @@ namespace Afterfall.Presentation
             PaintWindow(cell.Close, at, w, s);
             cell.Close.Matrix = close;
             if (!Look.Of(w, s, out Look look)) return;
+            if (w.Emptied(s) && look.Planks == 0 && !look.Drawn) return;
             // From the end of the street: one patch, so that no lamp burns behind planks there.
             cell.Far.Matrix = at;
             cell.Far.Color = Color.Lerp(look.Drawn ? Tone(w.Cloth, 0.8f) : Dark, Tone(Timber, 0.77f), look.Planks * 0.22f);
@@ -165,7 +215,7 @@ namespace Afterfall.Presentation
         }
 
         // Linear colours, like all of the trim's.
-        private static readonly Color Dark = new Color(0.008f, 0.009f, 0.011f), Pane = new Color(0.02f, 0.025f, 0.028f), Bar = new Color(0.46f, 0.44f, 0.37f),
+        private static readonly Color Dark = new Color(0.026f, 0.027f, 0.029f), Pane = new Color(0.02f, 0.025f, 0.028f), Bar = new Color(0.46f, 0.44f, 0.37f),
             Timber = new Color(0.26f, 0.16f, 0.075f), Splinter = new Color(0.3f, 0.34f, 0.34f);
 
         /// <summary>
@@ -178,7 +228,7 @@ namespace Afterfall.Presentation
             m.Matrix = at;
             float hw = w.Width * 0.5f, z = w.Proud + 0.008f, bar = w.Top - PlanBuilder.TransomDown;
             m.Color = look.Broken || look.Open ? Dark : Pane;
-            Patch(m, -hw, hw, w.Bottom, w.Top, z);
+            if (!w.Emptied(s)) Patch(m, -hw, hw, w.Bottom, w.Top, z);
             if (look.Drawn)
             {
                 z += 0.006f;
@@ -215,6 +265,42 @@ namespace Afterfall.Presentation
                 Splinters(m, seed + 4, new Vector3(-hw, w.Top, z), new Vector3(hw, w.Top, z), Vector3.down, 0.2f);
             }
             else if (!w.Inward) Leaves(m, at, w, hw, bar, z);
+        }
+
+        /// <summary>
+        /// The windows of a warehouse, whose sheeting has none drawn in it as a facade has: glass, frame, bars and sill where the
+        /// plan has them. A changed one is painted over that (<see cref="ChangedWindows"/>). kit.Matrix places the building.
+        /// </summary>
+        private static void SheetedWindows(Kit kit, BuildingPlans.CityShape s, WallWindows windows)
+        {
+            if (windows == null || windows.Width <= 0f) return;
+            MeshBuilder glass = kit[Glass], trim = kit[Wood];
+            glass.Color = Color.white;
+            trim.Color = Bar;
+            Matrix4x4 building = kit.Matrix;
+            float hw = windows.Width * 0.5f, y0 = windows.Bottom, y1 = windows.Top, bar = y1 - PlanBuilder.TransomDown;
+            const float edge = 0.04f, half = 0.025f, pane = 0.01f, frame = 0.018f;
+            for (int side = 0; side < 4; side++)
+            {
+                bool front = (side & 1) == 0;
+                float length = front ? s.Width : s.Depth, face = (front ? s.Depth : s.Width) * 0.5f;
+                for (int bay = WallWindows.Bays(length) - 1; bay >= 0; bay--)
+                {
+                    if (!windows.Has(side, 0, bay)) continue;
+                    // Turned to that side, the length of a wall runs the other way on the right and at the back.
+                    float at = WallWindows.Middle(length, bay) * (side == 0 || side == 3 ? 1f : -1f);
+                    glass.Matrix = trim.Matrix = building * Matrix4x4.Rotate(Quaternion.Euler(0f, 90f * side, 0f)) * Matrix4x4.Translate(new Vector3(at, 0f, face));
+                    Patch(glass, -hw, hw, y0, y1, pane);
+                    Patch(trim, -hw, -hw + edge, y0, y1, frame);
+                    Patch(trim, hw - edge, hw, y0, y1, frame);
+                    Patch(trim, -hw + edge, hw - edge, y1 - edge, y1, frame);
+                    Patch(trim, -hw + edge, hw - edge, bar, bar + 2f * half, frame);
+                    Patch(trim, -half, half, y0, bar, frame);
+                    Patch(trim, -half, half, bar + 2f * half, y1 - edge, frame);
+                    trim.Box(new Vector3(0f, y0 - 0.03f, 0.1f), new Vector3(windows.Width + 0.12f, 0.06f, 0.2f));
+                }
+            }
+            glass.Matrix = trim.Matrix = building;
         }
 
         private static int Seed(string key)
@@ -254,7 +340,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
-        /// Paints what became of a street door over the shut one that is drawn there (<see cref="Shopfront.StreetDoors"/>): the dark
+        /// Paints what became of a street door over the shut one that is drawn there (<see cref="Doorstep.Leaf"/>): the dark
         /// behind it when it is open or broken down, and the planks across it. <paramref name="face"/>: the front wall's place.
         /// </summary>
         internal static void PaintDoor(MeshBuilder m, float x, float face, bool open, int planks)

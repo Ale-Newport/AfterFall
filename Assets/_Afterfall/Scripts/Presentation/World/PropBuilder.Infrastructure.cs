@@ -39,6 +39,8 @@ namespace Afterfall.Presentation
                 frame.Box(new Vector3(0, 2.75f, 0), new Vector3(w, .17f, 3));
                 paint.Box(new Vector3(0, 2.7f, 1.51f), new Vector3(w, .32f, .06f));
                 for (int i = 0; i <= mode; i++) trim.Box(new Vector3((i - mode * .5f) * .29f, 2.7f, 1.55f), new Vector3(.16f, .21f, .03f));
+                // The board is carried by two rails from post to post.
+                foreach (float rail in new[] { 1.27f, 1.89f }) frame.Box(new Vector3(0, rail, -1.1f), new Vector3(w - .5f, .07f, .07f));
                 frame.Box(new Vector3(0, 1.58f, -1.1f), new Vector3(2.2f, .95f, .13f));
                 for (int i = 0; i < 5; i++)
                 {

@@ -28,6 +28,9 @@ namespace Afterfall.Domain.World
             Road = road;
         }
 
+        /// <summary>Metres of paving behind each kerb.</summary>
+        public float Pavement => Use != StreetUse.Kerbed ? 0f : Road.StreetClass == "avenue" ? 3.6f : Half >= 5.5f ? 2.8f : 1.8f;
+
         /// <summary>Metres from the edge of this stretch, its ends rounded: negative on the carriageway.</summary>
         public float Edge(float x, float z)
         {

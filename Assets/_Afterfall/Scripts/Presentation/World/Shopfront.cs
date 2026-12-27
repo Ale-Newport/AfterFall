@@ -6,8 +6,7 @@ namespace Afterfall.Presentation
 {
     /// <summary>
     /// The ground floor of a city building towards the street: stall risers, framed display windows, pilasters and a
-    /// fascia with the shop's name; a hotel's or tower's lobby; the band and pillars of a public building; and the
-    /// doors of homes. The street's stand-in and the real building use the same pieces, so nothing changes when
+    /// fascia with the shop's name; a hotel's or tower's lobby; and the band and pillars of a public building. The street's stand-in and the real building use the same pieces, so nothing changes when
     /// one replaces the other: only the panes of each bay give way to the real window.
     /// All in the building's frame, front towards +Z. Safe on worker threads.
     /// </summary>
@@ -88,8 +87,10 @@ namespace Afterfall.Presentation
 
         private static float LampCode(int hours) => hours == 0 ? CityLights.Dead : hours == 1 ? CityLights.Evening : hours == 3 ? CityLights.ShopHours : 0.85f;
 
-        /// <summary>The code of the lamps inside (<see cref="CityLights.LampStrength"/>): they go out with the sign.</summary>
-        internal static float InsideLamps(StreetFront front, int style) => LampCode(Hours(front, style));
+        /// <summary>The code of the lamps inside (<see cref="CityLights.LampStrength"/>): when the shop shuts one stays on, and the sign burns low.</summary>
+        internal static float InsideLamps(StreetFront front, int style) => ShopCode(Hours(front, style));
+
+        private static float ShopCode(int hours) => hours == 1 ? CityLights.EveningShop : hours == 3 ? CityLights.DayShop : LampCode(hours);
 
         private static float GlassCode(StreetFront front, int hours)
         {
@@ -116,6 +117,13 @@ namespace Afterfall.Presentation
                 }
         }
 
+        /// <summary>A window whose glass is gone, over the panes that show it whole: what stands in the shop, dim and without a reflection.</summary>
+        internal static void KnockedOut(MeshBuilder glass, StreetFront front, int style, float width, float depth, float x, float across, float low, float high)
+        {
+            glass.Color = new Color(1f, 1f, 1f, GlassCode(front, Hours(front, style)) + 1f / 255f);
+            Facades.Piece(glass, style, false, width, depth, 0, x - across * 0.5f, x + across * 0.5f, low, high, Lift + 0.006f);
+        }
+
         private static void SideLights(MeshBuilder glass, int style, float width, float depth, float bay)
         {
             Pane(glass, style, width, depth, bay - 1.55f, bay - 0.835f, Sill, Head);
@@ -132,8 +140,8 @@ namespace Afterfall.Presentation
 
         private static bool Within(StreetFront front, float x) => x > front.From && x < front.To;
 
-        /// <summary>Everything but the middle panes. <paramref name="doors"/> draws the doors too, where no real ones hang.</summary>
-        internal static void Build(MeshBuilder trim, MeshBuilder signs, MeshBuilder glass, StreetFront front, int style, Programme use, float width, float depth, bool hillside, bool doors)
+        /// <summary>Everything but the middle panes and the doors (<see cref="Doorstep"/>).</summary>
+        internal static void Build(MeshBuilder trim, MeshBuilder signs, MeshBuilder glass, StreetFront front, int style, Programme use, float width, float depth, bool hillside)
         {
             float z = depth * 0.5f;
             void Box(Color c, float x0, float x1, float y0, float y1, float d0, float d1)
@@ -141,7 +149,6 @@ namespace Afterfall.Presentation
                 trim.Color = c;
                 trim.Box(new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, z + (d0 + d1) * 0.5f), new Vector3(x1 - x0, y1 - y0, d1 - d0));
             }
-            if (doors) Doors(Box, front, style);
             if (front.Trade == GroundTrade.Public)
             {
                 Public(Box, signs, front, use, width, z);
@@ -228,34 +235,12 @@ namespace Afterfall.Presentation
             Box(light, a, b, bottom, top, 0f, face - 0.05f);
             Box(dark, a + 0.12f, b - 0.12f, bottom + 0.07f, top - 0.07f, 0.02f, face);
             Box(light, a - 0.03f, b + 0.03f, top, top + 0.09f, 0f, face + 0.1f);
-            Sign(signs, title, new Vector3((a + b) * 0.5f, (bottom + top) * 0.5f, z + face + 0.012f), b - a - 0.7f, top - bottom, lobby ? Letters[0] : Letters[((style >> 14) & 0xff) % Letters.Length], LampCode(hours));
+            Sign(signs, title, new Vector3((a + b) * 0.5f, (bottom + top) * 0.5f, z + face + 0.012f), b - a - 0.7f, top - bottom, lobby ? Letters[0] : Letters[((style >> 14) & 0xff) % Letters.Length], ShopCode(hours));
         }
 
         private static readonly float[] Posts = { -1.585f, -0.8f, 0.8f, 1.585f };
 
         private delegate void Slab(Color c, float x0, float x1, float y0, float y1, float d0, float d1);
-
-        /// <summary>The street doors alone, for a building whose ground floor is not built.</summary>
-        internal static void StreetDoors(MeshBuilder trim, StreetFront front, int style, float depth) => Doors((c, x0, x1, y0, y1, d0, d1) =>
-        {
-            trim.Color = c;
-            trim.Box(new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, depth * 0.5f + (d0 + d1) * 0.5f), new Vector3(x1 - x0, y1 - y0, d1 - d0));
-        }, front, style);
-
-        // The street doors with their canopy and step (PlanBuilder.Entrance hangs the real ones the same way).
-        private static void Doors(Slab box, StreetFront front, int style)
-        {
-            Color wood = Color.Lerp(new Color(.045f, .024f, .012f), Tone(Frontage.Trim(style), .4f), .5f);
-            var concrete = new Color(.27f, .255f, .23f);
-            foreach (float x in front.Doors)
-            {
-                box(wood, x - 0.8f, x + 0.8f, 0.15f, 2.45f, -0.05f, 0.02f);
-                for (int s = -1; s <= 1; s += 2) box(new Color(.02f, .028f, .03f), x + s * 0.38f - 0.24f, x + s * 0.38f + 0.24f, 1.2f, 2.2f, 0f, 0.028f);
-                box(new Color(.3f, .22f, .09f), x - 0.09f, x - 0.05f, 1.0f, 1.24f, 0f, 0.07f);
-                box(concrete, x - 1.3f, x + 1.3f, 2.75f, 2.9f, 0f, 1.2f);
-                box(concrete, x - 1.1f, x + 1.1f, -0.3f, 0.145f, 0f, 0.9f);
-            }
-        }
 
         // A public building: a painted band with its name over the ground floor and brick pillars between the bays.
         private static void Public(Slab box, MeshBuilder signs, StreetFront front, Programme use, float width, float z)

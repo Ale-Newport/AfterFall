@@ -48,6 +48,7 @@ namespace Afterfall.Services
 
             Tech = new TechnologyService(Content.Techs, World.Tech, Events);
             Construction = new ConstructionService(World, Content, Events, Tech);
+            GroundPlants.ClearAll(World, Content);
             Power = new PowerSystem(World, Content, Events);
             Machines = new MachineSystem(World, Content, Events, Tech);
             Zombies = new ZombieSystem(World, Content, Events);

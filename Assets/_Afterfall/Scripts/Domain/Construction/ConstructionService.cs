@@ -295,6 +295,7 @@ namespace Afterfall.Domain.Construction
                 PowerLinker.AutoConnect(_world, _content, s);
                 _world.MarkPowerTopologyChanged();
             }
+            GroundPlants.Clear(_world, _content, s);
             _world.MarkChanged();
             // Gear set up from the backpack is not construction: no milestone, no "completed" notice.
             if (def.FromItem) return;

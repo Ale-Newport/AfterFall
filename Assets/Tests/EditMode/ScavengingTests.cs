@@ -130,6 +130,32 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void PlantsUnderAFloor_StayAwayOverASave_AndGoFromOldOnes()
+        {
+            GameSession g = Coast();
+            ResourceNodeState[] plants = g.World.ResourceNodes.Values.Where(n => n.DefId == "plant_fiber").OrderBy(n => Vec3.DistanceXZ(n.Position, g.Player.Position)).Take(2).ToArray();
+            string first = plants[0].SeedKey, second = plants[1].SeedKey;
+            Structure floor = TestSupport.Build(g.World, "foundation", plants[0].Position);
+            g.Construction.Complete(floor);
+            Assert.IsFalse(g.World.HasNodeKey(first));
+            // As a save from before: the floor stands and the plant with it, picked once so that it was saved.
+            TestSupport.Build(g.World, "foundation", plants[1].Position);
+            plants[1].RemainingHarvests = 1;
+            plants[1].Touched = true;
+            Assert.IsTrue(g.World.HasNodeKey(second));
+            var resumed = new GameSession(TestSupport.Content, Reload(g.World));
+            TestSupport.Run(resumed, 1.0);
+            Assert.Greater(resumed.World.ResourceNodes.Count, 20, "the woods are back");
+            Assert.IsFalse(resumed.World.HasNodeKey(first), "the plant was made again from the layout");
+            Assert.IsFalse(resumed.World.HasNodeKey(second), "the plant of an old save");
+            // Pulled down, the ground is open again.
+            foreach (Structure s in resumed.World.Structures.Values.Where(s => s.DefId == "foundation" && s.PlayerBuilt).ToList()) resumed.World.RemoveStructure(s.Id);
+            var later = new GameSession(TestSupport.Content, Reload(resumed.World));
+            TestSupport.Run(later, 1.0);
+            Assert.IsTrue(later.World.HasNodeKey(first));
+        }
+
+        [Test]
         public void CoastGamesBeginWithAHouseOfTheirOwn()
         {
             GameSession g = Coast();

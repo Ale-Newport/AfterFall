@@ -10,6 +10,10 @@ namespace Afterfall.Presentation
         public const float DoorHingeInset = 0.07f;
         public const float DoorLeafThickness = 0.045f;
 
+        /// <summary>The paint of an entrance door (sRGB).</summary>
+        internal static Color EntrancePaint(int variant) =>
+            variant == 0 ? new Color(.36f, .51f, .49f) : variant == 1 ? new Color(.64f, .32f, .22f) : variant == 2 ? new Color(.30f, .43f, .58f) : new Color(.61f, .51f, .34f);
+
         /// <summary>
         /// A panelled door in a slim frame. The leaf is the "Leaf" part, pivoting on its hinge side
         /// (−X), which <see cref="StructureView"/> swings open and closed.
@@ -27,9 +31,7 @@ namespace Afterfall.Presentation
             k.Group("Leaf", new Vector3(x0, 0f, 0f));
             if (entrance)
             {
-                Color steel = k.Variant == 0 ? Paint(.36f, .51f, .49f) :
-                    k.Variant == 1 ? Paint(.64f, .32f, .22f) :
-                    k.Variant == 2 ? Paint(.30f, .43f, .58f) : Paint(.61f, .51f, .34f);
+                Color steel = Paint(EntrancePaint(k.Variant));
                 // The leaf is open in its upper half for a pane of glass, held by beading and divided in six.
                 float l0 = x0 + w * 0.2f, l1 = x1 - w * 0.2f, sill = 1.17f, head = h - 0.2f;
                 k.Span(S.Paint, new Vector3(x0, 0.02f, -t * 0.5f), new Vector3(x1, sill, t * 0.5f), steel, 0.008f);

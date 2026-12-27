@@ -70,6 +70,148 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void TheWindowsFromAfar_AreThoseOfThePlan([Values(true, false)] bool coast)
+        {
+            int seen = 0, bare = 0;
+            var problems = new List<string>();
+            foreach (PropPlacement b in Blocks(coast))
+            {
+                WallWindows windows = BuildingPlans.WindowsOf(b);
+                BuildingPlan plan = BuildingPlans.PlaceCityBlock(b).Plan;
+                Assert.AreEqual(plan.Floors <= 8 || plan.Hillside, windows != null, plan.Id);
+                if (windows == null) continue;
+                Assert.AreSame(windows, BuildingPlans.WindowsOf(plan), "the shell asks for the same");
+                var real = new HashSet<(int, int, int)>();
+                foreach (PlanWall w in plan.Walls)
+                {
+                    if (!w.Exterior) continue;
+                    int side = w.AlongX ? (w.Z0 > 0f ? 0 : 2) : (w.X0 > 0f ? 1 : 3);
+                    float length = w.AlongX ? plan.Width : plan.Depth, start = w.AlongX ? Math.Min(w.X0, w.X1) : Math.Min(w.Z0, w.Z1);
+                    foreach (PlanOpening o in w.Openings.Where(o => o.Kind == PlanOpeningKind.Window))
+                    {
+                        int bay = WallWindows.BayAt(length, start + o.Center);
+                        real.Add((side, w.Floor, bay));
+                        if (!windows.Has(side, w.Floor, bay)) problems.Add($"{plan.Id}: no window at side {side}, floor {w.Floor}, bay {bay}");
+                        // The street draws a window in the middle of its bay: the real one has to be there.
+                        if (Math.Abs(WallWindows.Middle(length, bay) - start - o.Center) > 0.05f) problems.Add($"{plan.Id}: a window beside the middle of bay {bay} of side {side}");
+                        // A warehouse has no facade to draw them: its outside takes their size from here.
+                        if (plan.Facade == "corrugated" && (Math.Abs(windows.Width - o.Width) > 0.001f || Math.Abs(windows.Bottom - plan.FloorY(0) - o.Bottom) > 0.001f || Math.Abs(windows.Top - plan.FloorY(0) - o.Top) > 0.001f))
+                            problems.Add($"{plan.Id}: the size of the window in bay {bay} of side {side}");
+                        if ((windows.TallRow(side, w.Floor) >> bay & 1UL) != 0UL != o.Bottom < 0.75f) problems.Add($"{plan.Id}: the height of the window in bay {bay} of side {side}");
+                    }
+                }
+                for (int side = 0; side < 4; side++)
+                    for (int floor = 0; floor < plan.Floors; floor++)
+                        for (int bay = 0; bay < WallWindows.Bays((side & 1) == 0 ? plan.Width : plan.Depth); bay++)
+                        {
+                            if (!windows.Has(side, floor, bay)) bare++;
+                            else if (!real.Contains((side, floor, bay))) problems.Add($"{plan.Id}: a window that is not there at side {side}, floor {floor}, bay {bay}");
+                            else seen++;
+                        }
+            }
+            Assert.IsEmpty(problems, $"{problems.Count}:\n" + string.Join("\n", problems.Take(12)));
+            Assert.Greater(seen, 1000);
+            Assert.Greater(bare, 100, "walls without a window behind them are what this is for");
+        }
+
+        // What the facade's shader paints in each bay of a stretch that has windows (AfterfallFacade.hlsl): the glass from 1 to 2.6 m
+        // in, the shutters of a front out to 0.61 and 2.99 m, and the height of an ordinary and of a tall window.
+        [Test]
+        public void TheWallsFromAfar_ShowEveryWindowOfThePlan_AndNoneCutOffAtACorner([Values(true, false)] bool coast)
+        {
+            int seen = 0, ends = 0;
+            var problems = new List<string>();
+            foreach (PropPlacement b in Blocks(coast))
+            {
+                BuildingPlan plan = BuildingPlans.PlaceCityBlock(b).Plan;
+                if (plan.Facade == "corrugated" || b.Kind == "city_church") continue;
+                WallWindows windows = BuildingPlans.WindowsOf(b);
+                var real = new HashSet<(int, int, int)>();
+                foreach (PlanWall w in plan.Walls.Where(w => w.Exterior))
+                {
+                    float start = w.AlongX ? Math.Min(w.X0, w.X1) : Math.Min(w.Z0, w.Z1);
+                    foreach (PlanOpening o in w.Openings.Where(o => o.Kind == PlanOpeningKind.Window))
+                        real.Add((w.AlongX ? (w.Z0 > 0f ? 0 : 2) : (w.X0 > 0f ? 1 : 3), w.Floor, (int)Math.Round((start + o.Center) * 10f)));
+                }
+                var drawn = new HashSet<(int, int, int)>();
+                float area = 0f;
+                foreach (WallStretch s in new WallStretches(plan.Width, plan.Depth, BuildingPlans.FrontOf(b), windows, 0UL).Between(-0.75f, plan.TotalHeight))
+                {
+                    area += (s.To - s.From) * (s.Top - s.Bottom);
+                    float length = (s.Side & 1) == 0 ? plan.Width : plan.Depth;
+                    if (WallWindows.WideEnds(length)) ends++;
+                    if (s.Bays == WallBay.Blank) continue;
+                    float low = s.Bays == WallBay.Tall ? 0.75f : 1.05f, high = s.Bays == WallBay.Tall ? 3.05f : 2.45f;
+                    for (int floor = 0; floor <= plan.Floors; floor++)
+                    {
+                        float storey = floor * BuildingPlans.CityBay;
+                        if (Math.Min(s.Top, storey + high) - Math.Max(s.Bottom, storey + low) < 0.01f) continue;
+                        if (s.Bottom > storey + low + 0.01f || s.Top < storey + high - 0.01f) problems.Add($"{plan.Id}: windows of floor {floor} cut off at {s.Bottom:0.00} or {s.Top:0.00}");
+                        // One bay more at either end than there are: that is where a part of one would show.
+                        for (int bay = -1; bay <= WallWindows.Bays(length); bay++)
+                        {
+                            float middle = WallWindows.Middle(length, bay), left = Math.Max(s.From, middle - 1.19f), right = Math.Min(s.To, middle + 1.19f);
+                            if (right - left < 0.01f) continue;
+                            if (right - left < 2.37f) problems.Add($"{plan.Id}: {right - left:0.00} m of a window at the edge of side {s.Side}, floor {floor}");
+                            else if (!drawn.Add((s.Side, floor, (int)Math.Round(middle * 10f)))) problems.Add($"{plan.Id}: bay {bay} of side {s.Side}, floor {floor} twice");
+                        }
+                    }
+                }
+                Assert.AreEqual(2f * (plan.Width + plan.Depth) * (plan.TotalHeight + 0.75f), area, 0.5f, plan.Id + ": the walls are covered once");
+                seen += drawn.Count;
+                if (windows == null) continue; // a tower of the older city has one in every bay
+                if (!drawn.SetEquals(real)) problems.Add($"{plan.Id}: {drawn.Except(real).Count()} windows that are not there, {real.Except(drawn).Count()} missing");
+            }
+            Assert.IsEmpty(problems, $"{problems.Count}:\n" + string.Join("\n", problems.Take(12)));
+            Assert.Greater(seen, 1000);
+            Assert.Greater(ends, 100, "walls that are not whole bays long");
+        }
+
+        // The coast's towns, the suburbs of the city as they were parcelled first and are now, and its districts with drawn and with
+        // mapped streets.
+        [TestCase("coast", 1, 7, 1, 100)]
+        [TestCase("first suburbs", 96, 80, 0, 40)]
+        [TestCase("suburbs", 96, 80, 0, 100)]
+        [TestCase("centre", 72, 63, 0, 10)]
+        [TestCase("mapped", 54, 44, 0, 20)]
+        public void AFrontGarden_EndsAtThePavement(string where, int cx, int cz, int around, int least)
+        {
+            WorldLayout layout = where == "coast" ? WorldGenerator.Generate(Seed, 3, coast: true, hillside: true) : WorldGenerator.Generate(Seed, 3, where == "first suburbs" ? 2 : WorldGenerator.CurrentBasinParcelRevision);
+            int houses = 0, gardens = 0;
+            var problems = new List<string>();
+            for (int z = cz - around; z <= cz + around; z++)
+                for (int x = cx - around; x <= cx + around; x++)
+                {
+                    ChunkContent chunk = layout.EnsureChunk(x, z);
+                    if (chunk == null || !chunk.Blocks.Any(b => b.Kind == "city_semi")) continue;
+                    var streets = layout.Roads.Where(r => r.Points.Any(p => Math.Abs(p.X - chunk.MinX - 256f) < 1200f && Math.Abs(p.Z - chunk.MinZ - 256f) < 1200f)).ToList();
+                    for (int nz = z - 1; nz <= z + 1; nz++)
+                        for (int nx = x - 1; nx <= x + 1; nx++)
+                            if (layout.EnsureChunk(nx, nz) is ChunkContent near) streets.AddRange(near.Streets);
+                    var paved = streets.Where(r => !r.Rail && !r.FootOnly).SelectMany(r => Enumerable.Range(1, r.Points.Count - 1).Select(i => new StreetSegment(r, r.Points[i - 1], r.Points[i]))).ToList();
+                    foreach (PropPlacement b in chunk.Blocks)
+                    {
+                        if (b.Kind != "city_semi") continue;
+                        houses++;
+                        BuildingPlans.CityShape shape = BuildingPlans.ShapeOf(b);
+                        // Metres from the back of a pavement, or from the edge of a road without one, straight on from the front.
+                        float Off(float out_)
+                        {
+                            Afterfall.Core.Vec3 p = BuildingPlans.CityOrigin(b, shape) + WorldGenerator.Rotate(new Afterfall.Core.Vec3(0f, 0f, shape.Depth * 0.5f + out_), b.Yaw);
+                            return paved.Min(s => s.Edge(p.X, p.Z) - s.Pavement);
+                        }
+                        Assert.GreaterOrEqual(b.Garden, 0f);
+                        if (b.Garden == 0f) continue;
+                        gardens++;
+                        float left = Off(b.Garden);
+                        if (Math.Abs(left) > 0.1f) problems.Add($"{b.Position.X:0}, {b.Position.Z:0}: the path of {b.Garden:0.0} m ends {left:0.0} m from the pavement");
+                    }
+                }
+            Assert.Greater(gardens, least, $"of {houses} houses");
+            Assert.IsEmpty(problems, $"{problems.Count} of {gardens}:\n" + string.Join("\n", problems.Take(12)));
+        }
+
+        [Test]
         public void TownLamps_LightTheTownsAndKeepTheirPlace()
         {
             WorldLayout layout = WorldGenerator.Generate(Seed, 3, coast: true, hillside: true), again = WorldGenerator.Generate(Seed, 3, coast: true, hillside: true);

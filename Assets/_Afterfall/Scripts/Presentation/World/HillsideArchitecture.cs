@@ -12,45 +12,54 @@ namespace Afterfall.Presentation
         private static readonly Color Rail = new Color(.055f, .072f, .079f);
         private static readonly Color Copper = new Color(.046f, .21f, .195f);
 
-        // A suspended maintenance stair between the first two upper landings.
-        // Like the balconies this is architectural detail, outside the walkable shell.
-        private static void RearIronwork(MeshBuilder mesh, float z)
+        // The fire escape: a landing at every upper floor, flights to and fro between them, and a ladder that ends out of reach of
+        // the pavement. Like the balconies this is architectural detail, outside the walkable shell.
+        private static void RearIronwork(MeshBuilder mesh, float z, int floors)
         {
-            const float rise = BuildingPlans.CityFloorHeight;
+            const float rise = BuildingPlans.CityFloorHeight, reach = 1.42f, lowest = 2.5f;
             mesh.Color = Rail;
-            for (int level = 1; level <= 2; level++)
+            for (int level = 1; level < floors; level++)
             {
-                float y = level * rise + .11f;
-                float x = level == 1 ? -2.31f : 2.31f;
+                float y = level * rise + .11f, way = level % 2 == 1 ? 1f : -1f, x = way * -2.31f;
                 mesh.Box(new Vector3(x, y, -z - .72f), new Vector3(1.42f, .12f, 1.49f));
-                mesh.Box(new Vector3(x, y + 1.06f, -z - 1.42f), new Vector3(1.46f, .074f, .078f));
-                for (int n = -2; n <= 2; n++)
-                    mesh.Box(new Vector3(x + n * .34f, y + .54f, -z - 1.42f), new Vector3(.052f, 1.07f, .052f));
+                mesh.Box(new Vector3(x, y + 1.06f, -z - reach), new Vector3(1.46f, .074f, .078f));
+                for (int n = -1; n <= 1; n++)
+                    mesh.Box(new Vector3(x + n * .68f, y + .54f, -z - reach), new Vector3(.052f, 1.07f, .052f));
                 mesh.Cylinder(new Vector3(x, y - .94f, -z), new Vector3(x, y, -z - 1.39f), .071f, .071f, 5);
+                if (level == floors - 1) break;
+                // The flight to the next one: treads, two strings and a handrail.
+                for (int step = 0; step < 16; step++)
+                {
+                    float u = way * (-1.5f + step * .2f), top = y + rise * (step + .5f) / 16 + .033f;
+                    Vector3 a = new Vector3(u - .115f, top, -z - 1.415f), b = new Vector3(u - .115f, top, -z - .305f), c = new Vector3(u + .115f, top, -z - .305f), d = new Vector3(u + .115f, top, -z - 1.415f), thick = Vector3.down * .066f;
+                    mesh.Quad(a, b, c, d);
+                    mesh.Quad(d + thick, c + thick, b + thick, a + thick);
+                    mesh.Quad(d + thick, a + thick, a, d);
+                    if (step % 5 == 0) mesh.Box(new Vector3(u, top + .5f, -z - 1.39f), new Vector3(.05f, 1.07f, .05f));
+                }
+                for (int i = 0; i < 3; i++)
+                {
+                    float depth = -z - (i == 0 ? .34f : 1.39f), offset = i == 2 ? 1.06f : 0f;
+                    mesh.Cylinder(new Vector3(way * -1.6f, y + offset, depth), new Vector3(way * 1.6f, y + rise + offset, depth), .055f, .055f, 5);
+                }
             }
-            for (int step = 0; step < 16; step++)
-            {
-                float x = -1.5f + step * .2f, y = rise + .11f + rise * (step + .5f) / 16;
-                mesh.Box(new Vector3(x, y, -z - .86f), new Vector3(.23f, .066f, 1.11f));
-                if (step % 3 == 0)
-                    mesh.Box(new Vector3(x, y + .53f, -z - 1.39f), new Vector3(.05f, 1.07f, .05f));
-            }
-            for (int i = 0; i < 3; i++)
-            {
-                float depth = -z - (i == 0 ? .34f : 1.39f), offset = i == 2 ? 1.17f : .11f;
-                mesh.Cylinder(new Vector3(-1.6f, rise + offset, depth), new Vector3(1.6f, 2 * rise + offset, depth),
-                    .055f, .055f, 5);
-            }
+            float foot = rise + .05f;
+            for (int side = -1; side <= 1; side += 2)
+                mesh.Box(new Vector3(-2.31f + side * .22f, (lowest + foot + 1.1f) * .5f, -z - 1.5f), new Vector3(.05f, foot + 1.1f - lowest, .05f));
+            for (float y = lowest + .12f; y < foot; y += .29f)
+                mesh.Box(new Vector3(-2.31f, y, -z - 1.5f), new Vector3(.44f, .035f, .035f));
         }
 
         internal static bool HasAwning(Programme use) =>
             use == Programme.Store || use == Programme.Pub || use == Programme.MarketHall;
 
-        // All pieces are part of the same vertex-coloured facade mesh. No objects per window.
+        // All pieces are part of the same vertex-coloured facade mesh. No objects per window. Without "windows" every bay counts as having one.
         internal static void Build(MeshBuilder mesh, int style, float width, float depth, float top, int floors,
-            bool pitched, Programme use, bool far = false)
+            bool pitched, Programme use, WallWindows windows, bool far = false)
         {
             float x = width * .5f, z = depth * .5f;
+            // Nothing is hung where there is no window to hang it on.
+            bool Window(int side, int floor, float at) => windows == null || windows.Has(side, floor, WallWindows.BayAt((side & 1) == 0 ? width : depth, at));
             int form = (style >> 12) & 3;
             Color accent = Frontage.Trim(style);
             const float pitch = BuildingPlans.CityFloorHeight;
@@ -71,6 +80,7 @@ namespace Afterfall.Presentation
                 for (int side = -1; side <= 1; side += 2)
                 {
                     float edge = side * (x + .19f);
+                    int wall = side > 0 ? 1 : 3;
                     if (floors >= 9)
                     {
                         for (float u = firstBay + pitch / 2; u < z - .55f; u += pitch)
@@ -79,7 +89,8 @@ namespace Afterfall.Presentation
                             if (profile == 1 || profile == 3)
                                 Panel(Rail, edge + side * .34f, (top + 4) * .5f, u, .09f, top - 4, .16f);
                         }
-                        Panel(profile < 2 ? Copper : Bronze, edge, 4.03f, 0, .98f, .3f, depth + .8f);
+                        // It ends within the wall: as deep as that, it showed through the plaster inside.
+                        Panel(profile < 2 ? Copper : Bronze, side * (x + .29f), 4.03f, 0, .78f, .3f, depth + .8f);
                         continue;
                     }
                     if (profile == 0 || profile == 1)
@@ -87,6 +98,7 @@ namespace Afterfall.Presentation
                         // Alternating terracotta arches and stone keys on the piano nobile.
                         for (float u = firstBay; u < z - 1; u += pitch)
                         {
+                            if (!Window(wall, 1, u)) continue;
                             float y = pitch + 2.56f;
                             for (int n = -3; n <= 3; n++)
                             {
@@ -106,6 +118,7 @@ namespace Afterfall.Presentation
                         {
                             if (profile == 2)
                             {
+                                if (!Window(wall, 1, u)) continue;
                                 Panel(accent, edge, pitch + 2.73f, u, .92f, .13f, 2.23f);
                                 for (int j = -1; j <= 1; j += 2)
                                     Panel(Rail, edge, pitch + 2.54f, u + j * .91f, .48f, .34f, .086f);
@@ -143,12 +156,12 @@ namespace Afterfall.Presentation
                 }
                 else if (finish < 6)
                 {
-                    // Painted lap siding in the spandrels, with a deep drip edge.
+                    // Painted lap siding in the spandrels, with a deep drip edge. The boards overlap, every second one in front.
                     for (int sign = -1; sign <= 1; sign += 2)
                     {
                         for (int j = 0; j < 6; j++)
                             Panel(Color.Lerp(accent, lime, j % 2 == 0 ? .35f : .21f), 0,
-                                pitch - .69f + j * .246f, sign * (z + .133f), width, .24f, .16f);
+                                pitch - .69f + j * .246f, sign * (z + .133f), width, .262f, .16f + j % 2 * .024f);
                         Panel(lime, 0, pitch + .7f, sign * (z + .19f), width + .16f, .13f, .31f);
                     }
                 }
@@ -180,6 +193,7 @@ namespace Afterfall.Presentation
                     {
                         for (float bay = -z + BuildingPlans.BayOffset(depth) + 1.8f; bay < z - 1; bay += pitch)
                         {
+                            if (!Window(sign > 0 ? 1 : 3, 1, bay)) continue;
                             if (((style >> 16) & 3) >= 2) Panel(stone, edge, pitch + .88f, bay, .31f, .14f, 1.91f);
                             if (((style >> 16) & 3) == 3) Panel(stone, edge, pitch + 2.69f, bay, .27f, .22f, 1.91f);
                             if (form > 1)
@@ -212,6 +226,7 @@ namespace Afterfall.Presentation
                 float bay = -x + BuildingPlans.BayOffset(width) + 1.8f;
                 for (; bay < x - 1; bay += 3.6f)
                 {
+                    if (!Window(0, 1, bay)) continue;
                     float y = pitch + .86f;
                     Panel(accent, bay, y, z + .16f, 1.55f, .21f, .33f);
                     if (form == 1)
@@ -274,7 +289,7 @@ namespace Afterfall.Presentation
             if (far) return;
             if (floors >= 3 && floors <= 8 && (use == Programme.Flats || use == Programme.Hotel))
             {
-                if (finish < 3) RearIronwork(mesh, z);
+                if (finish < 3) RearIronwork(mesh, z, floors);
                 else if (finish < 6)
                 {
                     // A continuous brick cornice and projecting dentils.
@@ -308,6 +323,7 @@ namespace Afterfall.Presentation
                     float y = floor * pitch + .2f;
                     for (float bay = first + (form == 2 && (floor & 1) == 0 ? pitch : 0); bay < x - 1.25f; bay += 7.2f)
                     {
+                        if (!Window(0, floor, bay)) continue;
                         Panel(Limestone, bay, y, z + .59f, 3.18f, .18f, 1.24f);
                         if (finish % 2 == 0)
                             Panel(accent, bay, y + .58f, z + 1.14f, 3.08f, .96f, .12f);

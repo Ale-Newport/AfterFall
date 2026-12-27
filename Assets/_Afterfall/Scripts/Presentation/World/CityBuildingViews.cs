@@ -624,7 +624,7 @@ namespace Afterfall.Presentation
                 doors = new List<PlanBuilder.ShellDoor>();
                 e.DoorsShown = DoorsNow(e, doors);
             }
-            PlanBuilder.BuildShellPart(go.transform, e.Placed.Plan, part, from, to, windows, doors);
+            PlanBuilder.BuildShellPart(go.transform, e.Placed.Plan, part, from, to, windows, doors, e.Placed.Garden);
             StreamedMeshes.TakeOwnership(go);
             Shapes.SetLayerRecursive(go, Layers.Prop);
             return go;
@@ -641,7 +641,9 @@ namespace Afterfall.Presentation
                 bool open = def != null && DoorRules.IsPassable(s, def);
                 int planks = PlankRules.Count(s);
                 all = all * 11 + planks * 2 + (open ? 1 : 0);
-                into?.Add(new PlanBuilder.ShellDoor { X = f.X, Open = open, Planks = planks });
+                if (into == null) continue;
+                Vec3 at = e.Placed.ToWorld(f.X, f.Z, 0);
+                into.Add(new PlanBuilder.ShellDoor { X = f.X, Open = open, Planks = planks, Leaf = StructureVisuals.VariantAt(new Vector3(at.X, at.Y, at.Z)) });
             }
             return all;
         }

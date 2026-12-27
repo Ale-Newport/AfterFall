@@ -41,6 +41,13 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>The colour of a gable over a wall of that finish: brick from the kiln is redder than the bricks of the facade's texture.</summary>
+        internal static Color Gable(string facade, int style)
+        {
+            Color wall = Finish(facade, style);
+            return facade == "brick" ? new Color(wall.r * .81f, wall.g * 1.2f, wall.b * 1.41f) : wall;
+        }
+
         internal static Color Trim(int style) => Joinery[(style >> 3) & 7];
 
         private static int Mix(int x, int z, int variant)

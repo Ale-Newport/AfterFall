@@ -208,7 +208,7 @@ namespace Afterfall.Domain.World
         private static bool IsDoor(PlanFixture f) => f.DefId.StartsWith("door", StringComparison.Ordinal);
 
         /// <summary>Decor that lies flat or hangs on a wall: it may share a doorway's floor or touch a wall.</summary>
-        private static bool Flat(string kind) => kind == "rug" || kind == "picture" || kind == "whiteboard" || kind == "lift";
+        private static bool Flat(string kind) => kind == PlanDecor.Nothing || kind == "rug" || kind == "picture" || kind == "whiteboard" || kind == "lift";
 
         /// <summary>Every problem with the plan, as readable sentences (empty when it is sound).</summary>
         public static List<string> Check(BuildingPlan p)
@@ -288,6 +288,12 @@ namespace Afterfall.Domain.World
             }
             foreach (PlanDecor d in p.Decor)
             {
+                if (d.Kind == "picture")
+                {
+                    PlanWall w = BuildingPlans.WallBehind(p, d, out float along, out float gap);
+                    if (w == null || gap > BuildingPlans.PictureBack + 0.01f) Fail($"a picture on floor {d.Floor} at ({d.X:0.0}, {d.Z:0.0}) hangs on no wall");
+                    else if (BuildingPlans.OverOpening(w, along, BuildingPlans.PictureWidth)) Fail($"a picture on floor {d.Floor} at ({d.X:0.0}, {d.Z:0.0}) hangs in an opening");
+                }
                 if (Flat(d.Kind)) continue;
                 if (p.RoomAt(d.Floor, d.X, d.Z) == null) Fail($"a {d.Kind} on floor {d.Floor} at ({d.X:0.0}, {d.Z:0.0}) is not in a room");
                 CheckClear(p, d.Floor, d.X, d.Z, "a " + d.Kind, Fail);

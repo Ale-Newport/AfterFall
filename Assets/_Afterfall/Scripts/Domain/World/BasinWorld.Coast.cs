@@ -154,6 +154,9 @@ namespace Afterfall.Domain.World
             return i < 0 || j < 0 ? 0 : _coast.Distances[i, j];
         }
 
+        // The planned roads for the workers: the layout's list grows on the main thread as chunks arrive.
+        private readonly List<RoadPath> _coastRoads = new List<RoadPath>();
+
         internal void PlanCoast(bool northbridge, bool hillside)
         {
             HasNorthbridge = northbridge;
@@ -193,6 +196,7 @@ namespace Afterfall.Domain.World
                 route.Points.Add(a);
                 route.Points.Add(b);
                 _layout.Roads.Add(route);
+                _coastRoads.Add(route);
                 AddToIndex(_segIndex, SegCell, a, b, route.Width / 2 + 12, _segs.Count);
                 _segs.Add(new Seg { A = a, B = b, HA = a.Y, HB = b.Y, Half = route.Width / 2, Rail = route.Rail, Paved = route.Paved });
             }
@@ -264,6 +268,7 @@ namespace Afterfall.Domain.World
                             G(meet.X, meet.Z), place, "near the " + InWords((Programme)lot.Use) + " in Northbridge"));
                     }
                 }
+            LayGardens(c, 0, _coastRoads);
 
             foreach (var s in _stops)
             {

@@ -32,8 +32,8 @@ namespace Afterfall.Presentation
     /// </summary>
     internal static class Facades
     {
-        // The shader's codes (AfterfallCell): whole storeys further down select the ground floor's windows.
-        private const float Tall = 10 * BuildingPlans.CityBay, Blank = 20 * BuildingPlans.CityBay;
+        // The shader's codes (AfterfallCell): a hundred storeys further down select a shop's tall windows, two hundred none.
+        private const float Tall = 100 * BuildingPlans.CityBay, Blank = 200 * BuildingPlans.CityBay;
         private const float Offices = 288 * BuildingPlans.CityBay;
 
         private static readonly Vector3[] Outward = { Vector3.forward, Vector3.right, Vector3.back, Vector3.left };
@@ -45,7 +45,7 @@ namespace Afterfall.Presentation
         internal static bool Office(string kind, Programme use) =>
             kind == "city_tower" || use != Programme.Standard && use != Programme.Flats && use != Programme.Hotel && use != Programme.Hostel && use != Programme.Pub && use != Programme.Store;
 
-        /// <summary>The house's joinery, carried by the vertex alpha: paint, window profile, and whether the front has shutters and hoods.</summary>
+        /// <summary>The house's joinery, carried by the vertex alpha: paint, window profile, and whether the front has shutters and hoods (64 more: <see cref="Empty"/>).</summary>
         internal static float Code(int style, bool dressed) => (((style >> 3) & 7) | (((style >> 8) & 3) << 3) | (dressed ? 32 : 0)) / 255f;
 
         // Where the wall starts along the shader's grid. The rooms follow from it, so neighbours differ.
@@ -76,48 +76,78 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
-        /// All four walls between two heights. With <paramref name="ground"/> the ground floor gets the windows it
-        /// has (tall ones behind a shop or a lobby, none at the doors); without it, the far view, every bay the same.
+        /// The room behind a window whose glass is gone or whose casements stand open, over the pane the wall shows there: from
+        /// <paramref name="low"/> to <paramref name="high"/>, as wide as the window.
         /// </summary>
-        internal static void Walls(MeshBuilder f, Color finish, int style, bool office, bool dressed, float width, float depth, float y0, float y1, StreetFront ground)
+        internal static void Empty(MeshBuilder f, Color finish, int style, bool office, bool dressed, float width, float depth, int side, float along, float across, float low, float high, bool tall)
         {
-            float hx = width * 0.5f, hz = depth * 0.5f;
-            for (int side = 0; side < 4; side++)
+            finish.a = Code(style, dressed && side == 0) + 64f / 255f;
+            f.Color = finish;
+            Piece(f, style, office, width, depth, side, along - across * 0.5f, along + across * 0.5f, low, high, 0.008f, tall ? Tall : 0f);
+        }
+
+        /// <summary>
+        /// A piece of the wall of a storey that is built (<see cref="Piece"/>), whose openings are real: the shader is told in which
+        /// bays there is a window, for the dirt that runs from the sills.
+        /// </summary>
+        internal static void Clad(MeshBuilder f, PlanWall wall, int style, bool office, float width, float depth, int side, float t0, float t1, float y0, float y1, float lift)
+        {
+            float length = (side & 1) == 0 ? width : depth, start = (side & 1) == 0 ? Mathf.Min(wall.X0, wall.X1) : Mathf.Min(wall.Z0, wall.Z1);
+            int last = WallWindows.Bays(length) - 1;
+            bool wide = WallWindows.WideEnds(length);
+            float KindOf(int bay)
             {
-                finish.a = Code(style, dressed && side == 0);
-                f.Color = finish;
-                float half = (side & 1) == 0 ? hx : hz, from = y0;
-                if (ground != null && y0 < BuildingPlans.CityBay && (side == 0 || ground.Glazed))
-                {
-                    float top = Mathf.Min(y1, BuildingPlans.CityBay);
-                    if (side == 0) Front(f, style, office, width, depth, y0, top, ground);
-                    else Piece(f, style, office, width, depth, side, -half, half, y0, top, 0f, Tall);
-                    from = top;
-                }
-                if (from < y1 - 0.001f) Piece(f, style, office, width, depth, side, -half, half, from, y1);
+                if (wide && (bay < 0 || bay > last)) return Blank;
+                float middle = WallWindows.Middle(length, Mathf.Clamp(bay, 0, last)) - start;
+                foreach (PlanOpening o in wall.Openings)
+                    if (o.Kind == PlanOpeningKind.Window && Mathf.Abs(o.Center - middle) < 1f) return o.Bottom < 0.75f ? Tall : 0f;
+                return Blank;
+            }
+            while (t0 < t1 - 0.001f)
+            {
+                int bay = WallWindows.BayAt(length, t0 + 0.002f);
+                float kind = KindOf(bay), to = t1;
+                for (float edge = WallWindows.Middle(length, ++bay) - BuildingPlans.CityBay * 0.5f; edge < t1 - 0.01f; edge = WallWindows.Middle(length, ++bay) - BuildingPlans.CityBay * 0.5f)
+                    if (KindOf(bay) != kind)
+                    {
+                        to = edge;
+                        break;
+                    }
+                Piece(f, style, office, width, depth, side, t0, to, y0, y1, lift, kind);
+                t0 = to;
             }
         }
 
-        // The front's ground floor, a run of bays at a time.
-        private static void Front(MeshBuilder f, int style, bool office, float width, float depth, float y0, float y1, StreetFront ground)
+        /// <summary>
+        /// All four walls between two heights, with the <paramref name="windows"/> the building has. Without them every bay above
+        /// the ground floor has one, and the ground floor has what a passer-by can tell from <paramref name="ground"/> (tall ones
+        /// behind a shop or a lobby, none at the doors).
+        /// </summary>
+        internal static void Walls(MeshBuilder f, Color finish, int style, bool office, bool dressed, float width, float depth, float y0, float y1, StreetFront ground, WallWindows windows)
         {
-            float hx = width * 0.5f, start = -hx, first = -hx + BuildingPlans.BayOffset(width);
-            float below = float.NaN;
-            bool shop = Shopfront.Displays(ground.Trade);
-            int n = 0;
-            for (float bay = first; bay < hx - 0.05f; bay += BuildingPlans.CityBay)
+            // Behind a shopfront the wall needs none (Shopfront).
+            ulong shop = 0UL;
+            if (ground != null && Shopfront.Displays(ground.Trade))
+                for (int bay = WallWindows.Bays(width) - 1; bay >= 0; bay--)
+                    if (Shopfront.Behind(ground, WallWindows.Middle(width, bay))) shop |= 1UL << bay;
+            foreach (WallStretch s in new WallStretches(width, depth, ground, windows, shop).Between(y0, y1))
             {
-                float centre = bay + BuildingPlans.CityBay * 0.5f;
-                while (n < ground.Bays.Count && ground.Bays[n] < centre - 0.1f) n++;
-                bool window = n < ground.Bays.Count && ground.Bays[n] < centre + 0.1f;
-                // Behind a shopfront the wall needs none (Shopfront).
-                float kind = !window || shop && centre > ground.From && centre < ground.To ? Blank : ground.Glazed ? Tall : 0f;
-                if (kind == below) continue;
-                if (!float.IsNaN(below) && bay > start) Piece(f, style, office, width, depth, 0, start, bay, y0, y1, 0f, below);
-                if (!float.IsNaN(below)) start = bay;
-                below = kind;
+                finish.a = Code(style, dressed && s.Side == 0);
+                f.Color = finish;
+                Piece(f, style, office, width, depth, s.Side, s.From, s.To, s.Bottom, s.Top, 0f, s.Bays == WallBay.Tall ? Tall : s.Bays == WallBay.Window ? 0f : Blank);
             }
-            Piece(f, style, office, width, depth, 0, start, hx, y0, y1, 0f, float.IsNaN(below) ? Blank : below);
+        }
+
+        /// <summary>The same for the skyline: a window in every bay, in as few pieces as it takes.</summary>
+        internal static void FarWalls(MeshBuilder f, Color finish, int style, bool office, float width, float depth, float y0, float y1)
+        {
+            finish.a = Code(style, false);
+            f.Color = finish;
+            for (int side = 0; side < 4; side++)
+            {
+                float half = ((side & 1) == 0 ? width : depth) * 0.5f;
+                Piece(f, style, office, width, depth, side, -half, half, y0, y1);
+            }
         }
     }
 }

@@ -100,6 +100,9 @@ namespace Afterfall.Domain.World
     /// <summary>Furniture and dressing drawn with the building. Volume-bearing pieces expose a use point.</summary>
     public sealed class PlanDecor
     {
+        /// <summary>The kind of an entry that holds its place in the list and is nothing: no picture, no body.</summary>
+        public const string Nothing = "";
+
         public int Floor;
         public string Kind = "";
         public float X, Z, Yaw;
