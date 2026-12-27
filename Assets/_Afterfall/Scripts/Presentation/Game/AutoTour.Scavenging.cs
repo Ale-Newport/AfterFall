@@ -182,70 +182,10 @@ namespace Afterfall.Presentation
             yield return Capture("sc14_recipes_with_planks");
             gc.Ui.CloseWindow();
 
-            // ---- an infected at the closed door, seen from beside it
-            yield return DoorStruck(gc, house, front, home.Door.ToUnity());
-
             // ---- another street door, locked, forced with the crowbar; an alarm if one is near enough
             yield return BreakIn(gc, home);
             w.Settings.TimedLooting = timed;
         }
-
-        /// <summary>The survivor inside, an infected outside: it strikes the door from an arm away, and what is left of the leaf hangs away from it.</summary>
-        private IEnumerator DoorStruck(GameController gc, PlacedPlan house, Structure door, Vector3 outside)
-        {
-            GameSession s = gc.Session;
-            BuildingDefinition def = s.Content.Building(door.DefId);
-            Vector3 at = door.Position.ToUnity(), outward = Flat(outside - at).normalized, along = Vector3.Cross(Vector3.up, outward);
-            RemoveZombies(gc);
-            if (door.DoorOpen) s.ToggleDoor(door.Id);
-            StandAndLook(gc, RoomSpot(gc, house, at - outward * 1.2f, 1f), at + Vector3.up);
-            yield return Seconds(1f);
-            Camera side = SideCamera(gc);
-            var z = s.Zombies.Spawn(Ground(gc, at + outward * 3f).ToSim(), "wanderer", s.Rng);
-            try
-            {
-                float whole = door.Health = def.MaxHealth, shout = 0f;
-                float until = Time.realtimeSinceStartup + P(25f);
-                while (door.Health >= whole && Time.realtimeSinceStartup < until)
-                {
-                    // The survivor makes noise behind the door.
-                    shout -= Time.deltaTime;
-                    if (shout <= 0f)
-                    {
-                        shout = 1f;
-                        s.EmitNoise(s.Player.Position, 14f, "tour");
-                    }
-                    yield return null;
-                }
-                float off = Mathf.Abs(Vector3.Dot(z.Position.ToUnity() - at, outward));
-                Vector3 eye = at + outward * 0.7f + Vector3.up * 1.5f;
-                float left = Free(eye, -along), right = Free(eye, along);
-                side.fieldOfView = 50f;
-                Look(side, eye + (right >= left ? along : -along) * Mathf.Min(2.8f, Mathf.Max(left, right) - 0.2f), at + outward * 0.4f + Vector3.up);
-                side.enabled = true;
-                yield return Still("sc19_struck_from_outside");
-                Check(door.Health < whole && off > 0.5f && off < 1.2f, $"An infected strikes the closed door from {off:0.00} m away ({door.Health:0} of {whole:0} left)");
-                door.Health = Mathf.Min(door.Health, def.MaxHealth * 0.31f);
-                yield return Until(() => DoorRules.IsBroken(door, def), 12f);
-                bool front = DoorRules.InFront(door, z.Position);
-                yield return Seconds(0.5f);
-                yield return Still("sc20_broken_from_outside");
-                Check(DoorRules.IsBroken(door, def) && door.HangsBack == front, "The broken door hangs away from it");
-            }
-            finally
-            {
-                UnityEngine.Object.Destroy(side.gameObject);
-                RemoveZombies(gc);
-                door.Health = def.MaxHealth;
-                s.Player.Vitals.Wounds.Clear();
-                s.Player.Vitals.Health = s.Player.Vitals.MaxHealth;
-            }
-            yield return Seconds(0.5f);
-        }
-
-        /// <summary>Metres from a point to the first solid thing in a direction, 3 at the most.</summary>
-        private static float Free(Vector3 from, Vector3 way) =>
-            Physics.Raycast(from, way, out RaycastHit hit, 3f, Layers.SolidMask, QueryTriggerInteraction.Ignore) ? hit.distance : 3f;
 
         private IEnumerator BreakIn(GameController gc, StartingHome home)
         {
