@@ -1444,7 +1444,7 @@ namespace Afterfall.Presentation
                 MeshBuilder blue = kit[Mat(Surface.PaintedMetal, new Color(0.18f, 0.27f, 0.42f))];
                 blue.Color = Tone(1f);
                 blue.Box(front.P(0f, 4.2f, 0.085f), new Vector3(5.3f, 0.08f, 0.01f), front.Rot);
-                Lettering(blue, "TYRES & REPAIRS", front.P(0f, 4.53f, 0.085f), front.Out, 0.34f, 4.6f);
+                Lettering(blue, "TIRES & REPAIRS", front.P(0f, 4.53f, 0.085f), front.Out, 0.34f, 4.6f);
                 PersonnelDoor(kit, front, 4.9f, b);
                 PersonnelDoor(kit, WallFrame(b, 1), -4.2f, b);
                 WallLamp(kit, front.P(-3.1f, 4.15f, 0f), front.Rot);
@@ -2324,7 +2324,7 @@ namespace Afterfall.Presentation
             dark.Matrix = Matrix4x4.identity;
         }
 
-        private static readonly string[] Fuels = { "DIESEL", "PETROL", "LPG" }, Prices = { "1.48", "1.62", "0.79" };
+        private static readonly string[] Fuels = { "DIESEL", "GASOLINE", "LPG" }, Prices = { "1.48", "1.62", "0.79" };
 
         private static void PriceSign(PropKit kit, Vector3 s)
         {

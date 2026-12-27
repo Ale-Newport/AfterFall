@@ -29,7 +29,7 @@ namespace Afterfall.Presentation.UI
             if (v == null) return;
             VehicleDefinition def = _gc.Session.Content.Vehicle(v.DefId);
             string how = v.KeyInIgnition ? "key in the ignition" : v.Hotwired ? "hotwired" : VehicleRules.HasKey(_gc.Session.Player.Inventory, v) ? "your key" : "no key";
-            string text = $"{def?.Name} · {how} · fuel {v.Fuel:0.0} L · engine {v.Engine:0}% · body {v.Body:0}% · tyres {v.Tyres:0}%";
+            string text = $"{def?.Name} · {how} · fuel {v.Fuel:0.0} L · engine {v.Engine:0}% · body {v.Body:0}% · tires {v.Tyres:0}%";
             if (_vehicle.text != text) _vehicle.text = text;
             UiKit.SetClass(_vehicle, "warn", v.Fuel < 2f || v.Body < 25f || v.Engine < 25f);
         }

@@ -40,7 +40,7 @@ namespace Afterfall.Domain.Outbreak
 
         private static readonly string[] UneasyLines =
         {
-            "They took my neighbour away last night. He bit the ambulance driver.",
+            "They took my neighbor away last night. He bit the ambulance driver.",
             "I'm {trade}. I've packed a bag, I just don't know where to go.",
             "Don't stay out after dark in {place}. I mean it.",
             "I heard shouting two streets over. Then I heard nothing, which was worse."

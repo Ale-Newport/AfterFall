@@ -31,7 +31,7 @@ namespace Afterfall.Presentation.UI
             Controls
         }
 
-        private const string FavoritesFilter = "★ Favourites";
+        private const string FavoritesFilter = "★ Favorites";
         private const string RecentFilter = "Recent";
         private const int MaxRecent = 12;
 

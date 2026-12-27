@@ -295,7 +295,7 @@
   {
     "id": "taxi",
     "name": "Taxi",
-    "description": "A yellow cab with a roof sign and a great many kilometres behind it.",
+    "description": "A yellow cab with a roof sign and a great many kilometers behind it.",
     "category": "Car",
     "mass": 1420,
     "motorTorque": 1500,

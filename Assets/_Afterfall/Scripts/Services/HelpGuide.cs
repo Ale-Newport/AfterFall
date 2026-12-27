@@ -35,7 +35,7 @@ namespace Afterfall.Services
             if (session == null || session.World.Settings.UncommonInfected)
             {
                 sb.Append("From the third day some infected are different. Stamp on a crawler [V]. Step back when a bloated one falls: it bursts. Hit a screamer while it draws breath. ");
-                sb.Append("Knock an armoured one down first, or shoot its legs.\n");
+                sb.Append("Knock an armored one down first, or shoot its legs.\n");
             }
             sb.Append("The dead stay where they fall. Hold E to search one, [R] drags it when you hold no firearm, hold X with a shovel buries it, hold F burns it. Bodies left near your base make people ill.\n\n");
             sb.Append("Locked doors: a crowbar opens them quietly enough, an axe or a sledgehammer goes through them loudly, and a shoulder is a last resort (hold X). ");

@@ -1075,7 +1075,7 @@ namespace Afterfall.Presentation
             {
                 Teleporting = false;
                 Debug.LogWarning($"[Afterfall] Teleport to {label} timed out ({TerrainTiles.LoadingStatus(target)}).");
-                Toast("The destination did not finish loading; teleport cancelled.", Severity.Warning);
+                Toast("The destination did not finish loading; teleport canceled.", Severity.Warning);
                 yield break;
             }
             float ground = GroundHeight(target);

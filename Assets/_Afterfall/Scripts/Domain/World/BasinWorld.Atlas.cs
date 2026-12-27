@@ -60,7 +60,7 @@ namespace Afterfall.Domain.World
                             {
                                 Id = area.Id, Kind = "district", Name = name,
                                 Center = G(px, pz - Perimeter + 5f), Radius = 240, Risk = "Medium",
-                                Description = "A neighbourhood of Kesselmouth."
+                                Description = "A neighborhood of Kesselmouth."
                             });
                             return;
                         }

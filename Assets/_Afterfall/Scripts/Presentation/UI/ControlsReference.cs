@@ -96,7 +96,7 @@ namespace Afterfall.Presentation.UI
                 R("Search a body", K(i.Interact) + " (hold)", "What somebody had on them; what you find opens as a container"),
                 R("Drag a body", K(i.Rotate), "With no firearm in hand: takes it by the ankles, again to let go; you walk at half pace, and a blow or loading a firearm lets go too"),
                 R("Bury a body / mark the grave", K(i.Deconstruct) + " (hold)", $"With a shovel on open ground; {K(i.Interact).Board} at the grave puts up a marker (a plank, 2 nails)"),
-                R("Burn a body", K(i.Engine) + " (hold)", "Outdoors, with a flame and half a litre of petrol in a jerrycan or 4 wood; the fire spreads to bodies touching it and burns whoever stands in it"),
+                R("Burn a body", K(i.Engine) + " (hold)", "Outdoors, with a flame and half a liter of gasoline in a jerrycan or 4 wood; the fire spreads to bodies touching it and burns whoever stands in it"),
                 R("Everything within reach", K(i.Search), "The containers around you and the ground in one window; again to close"),
                 R("Rotate blueprint / vehicle window / reload", K(i.Rotate), "While placing / at a vehicle / holding a firearm: loading it or clearing a jam comes before anything you stand at"),
                 R("Carried light", K(i.Lights), "Torch, lantern or candle on and off; a flame light takes a match")
@@ -135,7 +135,7 @@ namespace Afterfall.Presentation.UI
             var creative = new List<Row>
             {
                 R("Creative & developer panel", K(i.CreativePanel), "Items, Vehicles, World, Debug, Controls; does not pause"),
-                R("Search every item", K(i.CreativePanel) + " → Items", "Name, id or tag; categories, favourites, recent; to backpack, ground or the last container", true),
+                R("Search every item", K(i.CreativePanel) + " → Items", "Name, id or tag; categories, favorites, recent; to backpack, ground or the last container", true),
                 R("Spawn a vehicle", K(i.CreativePanel) + " → Vehicles", "Fuel, condition, paint, locked, its key; repair, refuel, move or delete the nearest", true),
                 R("Free flight", K(i.FreeFlight), $"{Composite(i.Move)} along the view, {K(i.Jump)} up, {Both(i.Crouch)} down, {K(i.Sprint)} ×4, wheel cruise speed", true),
                 R("Teleport, bookmarks", K(i.CreativePanel) + " → World", "Coordinates, places, waypoint, bookmarks; Back", true),

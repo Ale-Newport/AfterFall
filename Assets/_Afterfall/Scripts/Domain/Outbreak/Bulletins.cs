@@ -64,9 +64,9 @@ namespace Afterfall.Domain.Outbreak
             "County health says the fever is under control. Stay at home, wash your hands and keep calm.",
             "The hospital in St Anne asks visitors to stay away. Emergencies only.",
             "Shops and schools are open as normal. If someone with the fever is confused or violent, leave the room and lock the door.",
-            "Police ask you not to spread rumours. There is no danger to the public.",
+            "Police ask you not to spread rumors. There is no danger to the public.",
             "There are long waits at the hospital in St Anne. Please do not call for news of relatives.",
-            "Phone-in. A caller from {calm}: \"My neighbour bit the ambulance driver. Is that the fever?\" The line goes dead.",
+            "Phone-in. A caller from {calm}: \"My neighbor bit the ambulance driver. Is that the fever?\" The line goes dead.",
             "Phone-in. A nurse, no name: \"They get up again. We were told not to say it. They get up again.\" Music follows."
         };
 
@@ -108,7 +108,7 @@ namespace Afterfall.Domain.Outbreak
             "Someone reads out names of people from {fallen}. It goes on for a long time.",
             "\"{calm} is quiet tonight. We're keeping the lights off anyway.\"",
             "\"Anyone still in {place}, go before {time}. After that you won't get out.\"",
-            "\"If you left your car in {fallen}, forget it. I tried. Take one of the ones by the kerb, half of them have the key in.\"",
+            "\"If you left your car in {fallen}, forget it. I tried. Take one of the ones by the curb, half of them have the key in.\"",
             "\"We listen every evening. If you can hear this, you're not the only one.\""
         };
 

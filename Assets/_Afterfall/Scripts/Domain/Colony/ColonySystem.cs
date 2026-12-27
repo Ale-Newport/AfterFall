@@ -503,7 +503,7 @@ namespace Afterfall.Domain.Colony
             {
                 if ((slot & 1) == 0) goal = _world.Layout.Ground(end.X, end.Z);
                 doing = "Watching the street";
-                going = "Walking the neighbourhood";
+                going = "Walking the neighborhood";
             }
             else if (market)
             {

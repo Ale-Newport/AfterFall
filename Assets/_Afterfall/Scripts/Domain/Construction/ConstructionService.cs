@@ -373,13 +373,13 @@ namespace Afterfall.Domain.Construction
         /// <summary>Cancels a blueprint, returning delivered materials (overflow is dropped on the ground, never lost).</summary>
         public OpResult CancelBlueprint(Structure s, Inventory refundTo)
         {
-            if (s == null || s.IsComplete) return OpResult.Fail("invalid", "Only blueprints can be cancelled.");
+            if (s == null || s.IsComplete) return OpResult.Fail("invalid", "Only blueprints can be canceled.");
             var refund = new List<ItemAmount>();
             foreach (KeyValuePair<string, int> kv in s.Delivered) refund.Add(new ItemAmount(kv.Key, kv.Value));
             GiveOrDrop(refund, refundTo, s.Position, "Returned materials");
             _world.RemoveStructure(s.Id);
             _bus?.Publish(new BuildingRemoved(s.Id, s.DefId, "cancelled"));
-            return OpResult.Success("Blueprint cancelled.");
+            return OpResult.Success("Blueprint canceled.");
         }
 
         /// <summary>

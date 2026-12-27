@@ -186,7 +186,7 @@ namespace Afterfall.Presentation.UI
             headText.style.marginLeft = 8;
             _recipeName = headText.Put(UiKit.Text("Select a recipe.", "subtitle"));
             _recipeMeta = headText.Put(UiKit.Text("", "muted"));
-            _favourite = head.Put(UiKit.Btn("☆ Favourite", () =>
+            _favourite = head.Put(UiKit.Btn("☆ Favorite", () =>
             {
                 if (_recipe != null) Favour(_recipe);
             }, "btn--small"));
@@ -659,7 +659,7 @@ namespace Afterfall.Presentation.UI
                     + (d.Seed.Reap ? "; reap it with a scythe" : ""));
             if (d.Garden != null)
                 lines.Add((d.Garden.Effect == GardenStats.Protect ? "Crop spray: one more crop at harvest"
-                        : d.Garden.Effect == GardenStats.Mulch ? "Mulch: the soil holds its water twice as long" : "Fertiliser: the crop grows half again as fast")
+                        : d.Garden.Effect == GardenStats.Mulch ? "Mulch: the soil holds its water twice as long" : "Fertilizer: the crop grows half again as fast")
                     + (d.Garden.Uses > 1 ? $" · {Mathf.Max(1, Mathf.RoundToInt(d.Garden.Uses * (1f - LightRules.Spent(st))))}/{d.Garden.Uses} plots left" : ""));
             ComfortKind comfort = d.Comfort != null ? ComfortStats.KindOf(d.Comfort.Kind) : null;
             if (comfort != null)
@@ -706,7 +706,7 @@ namespace Afterfall.Presentation.UI
                 if (IsFarmItem(d) && Gc.Session.PlotFor(d.Id, Gc.Session.Player.Position) != null)
                 {
                     string verb = d.Garden == null ? "Plant" : d.Garden.Effect == GardenStats.Protect ? "Spray the crop"
-                        : d.Garden.Effect == GardenStats.Mulch ? "Mulch the plot" : "Fertilise the plot";
+                        : d.Garden.Effect == GardenStats.Mulch ? "Mulch the plot" : "Fertilize the plot";
                     _detailActions.Add(UiKit.Btn(verb, () => Report(Gc.UseOnPlot(slot)), "btn--small"));
                 }
                 if (d.Container != null)

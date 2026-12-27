@@ -277,7 +277,7 @@ namespace Afterfall.Services
         {
             OpResult r = Check(id, out VehicleState v, out _);
             if (!r.Ok) return r;
-            if (Player.VehicleId == id) return OpResult.Fail("inside", "Get out to reach the tyres.");
+            if (Player.VehicleId == id) return OpResult.Fail("inside", "Get out to reach the tires.");
             return VehicleFitRules.Pump(v, _s.ToolSources());
         }
 

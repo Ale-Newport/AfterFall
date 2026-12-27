@@ -128,7 +128,7 @@
  {
   "id": "engine_door",
   "name": "Car Hood",
-  "description": "Car Hood. A bonnet panel and its hinges: bolted on in place of a battered one, the body +12.",
+  "description": "Car Hood. A hood panel and its hinges: bolted on in place of a battered one, the body +12.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "door",

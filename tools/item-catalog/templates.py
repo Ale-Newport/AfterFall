@@ -3545,7 +3545,7 @@ ODDS = {
     "trunk_door": {"name": "Trunk Lid", "weight": 12.0, "art_shape": "trunk_lid", "vehicle_fit": VF("lid", body=12, tools=("wrench",), fits="lid"),
                    "desc": "Trunk Lid. A lid or tailgate and its hinges: bolted on in place of a battered one, the body +12."},
     "engine_door": {"name": "Car Hood", "weight": 14.0, "art_shape": "trunk_lid", "vehicle_fit": VF("hood", body=12, tools=("wrench",), fits="hood"),
-                    "desc": "Car Hood. A bonnet panel and its hinges: bolted on in place of a battered one, the body +12."},
+                    "desc": "Car Hood. A hood panel and its hinges: bolted on in place of a battered one, the body +12."},
     "front_window": {"name": "Front Door Glass", "weight": 3.5, "vehicle_fit": VF("window", body=3, tools=("screw",), fits="doors", mends=True),
                      "desc": "Front Door Glass. A side window for a front door: screwed into a door whose glass was smashed, it can be locked again."},
     "rear_window": {"name": "Rear Door Glass", "weight": 3.0, "vehicle_fit": VF("window", body=3, tools=("screw",), fits="rear_doors", mends=True),

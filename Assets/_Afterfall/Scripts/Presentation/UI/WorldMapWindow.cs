@@ -69,7 +69,7 @@ namespace Afterfall.Presentation.UI
             var zoomRow = side.Put(UiKit.Div("row"));
             zoomRow.Add(UiKit.Btn("+", () => ZoomAround(0.66f, null), "btn--small"));
             zoomRow.Add(UiKit.Btn("−", () => ZoomAround(1.5f, null), "btn--small"));
-            zoomRow.Add(UiKit.Btn("Centre on me", CenterOnPlayer, "btn--small"));
+            zoomRow.Add(UiKit.Btn("Center on me", CenterOnPlayer, "btn--small"));
             zoomRow.Add(UiKit.Btn("Whole map", FitAll, "btn--small"));
             _zoomInfo = side.Put(UiKit.Text("", "muted"));
             _cursorInfo = side.Put(UiKit.Text("", "muted"));

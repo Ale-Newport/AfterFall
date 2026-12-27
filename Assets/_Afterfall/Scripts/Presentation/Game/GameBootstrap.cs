@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Threading.Tasks;
 using Afterfall.Domain.Content;
@@ -42,6 +43,14 @@ namespace Afterfall.Presentation
         // The editor and standalone Mac player can share a persistentDataPath.
         public static string PlayModeSaveRoot { private get; set; }
 #endif
+
+        /// <summary>The game speaks English, so its numbers are written the English way whatever the machine is set to: 2.5 kg, not 2,5 kg.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void WriteNumbersInEnglish()
+        {
+            CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        }
 
         private void Awake()
         {

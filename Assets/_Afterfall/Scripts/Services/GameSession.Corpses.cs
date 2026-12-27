@@ -254,7 +254,7 @@ namespace Afterfall.Services
             string with = PyreWith();
             if (with.Length == 0)
                 return FireStartRules.FindFlame(bag, Content.Items) < 0 ? OpResult.Fail("no_flame", "You need matches, a lighter or another flame.")
-                    : OpResult.Fail("no_fuel", $"It takes {CorpseRules.PetrolDl / 10f:0.0} L of petrol in a jerrycan, or {Names.Counted(CorpseRules.PyreWoods, Content.Items.NameOf(CorpseRules.PyreWood))}.");
+                    : OpResult.Fail("no_fuel", $"It takes {CorpseRules.PetrolDl / 10f:0.0} L of gasoline in a jerrycan, or {Names.Counted(CorpseRules.PyreWoods, Content.Items.NameOf(CorpseRules.PyreWood))}.");
             if (!KeepAt("burn:" + id.Value, dt, CorpseRules.DouseSeconds, out _)) return OpResult.Success();
             if (!FireStartRules.Strike(bag, FireStartRules.FindFlame(bag, Content.Items), Content.Items, Rng, WeatherNow.Rain, out string failed)) return OpResult.Fail("did_not_catch", failed);
             if (with == "petrol") FuelRules.ChangeCan(bag, FuelRules.CanWithFuel(bag), -CorpseRules.PetrolDl);

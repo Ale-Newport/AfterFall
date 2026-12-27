@@ -33,7 +33,7 @@ namespace Afterfall.Presentation
                 Vector3 p = to.Arrival.ToUnity();
                 if (!IsWorldReadyAt(p) || !SafeGround.TryFind(this, p, p.y + 30, 3, out _))
                 {
-                    Toast("No safe arrival point. Service cancelled.", Severity.Warning);
+                    Toast("No safe arrival point. Service canceled.", Severity.Warning);
                     yield break;
                 }
                 while (Session.Now < due && !IsDead)

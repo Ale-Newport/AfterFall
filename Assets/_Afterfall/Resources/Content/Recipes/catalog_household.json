@@ -958,7 +958,7 @@
    "grip"
   ],
   "duration": 8.0,
-  "category": "Jewellery"
+  "category": "Jewelry"
  },
  {
   "id": "set_ring_diamond",
@@ -976,7 +976,7 @@
    "grip"
   ],
   "duration": 8.0,
-  "category": "Jewellery"
+  "category": "Jewelry"
  },
  {
   "id": "set_ring_emerald",
@@ -994,7 +994,7 @@
    "grip"
   ],
   "duration": 8.0,
-  "category": "Jewellery"
+  "category": "Jewelry"
  },
  {
   "id": "set_ring_ruby",
@@ -1012,7 +1012,7 @@
    "grip"
   ],
   "duration": 8.0,
-  "category": "Jewellery"
+  "category": "Jewelry"
  },
  {
   "id": "set_ring_sapphire",
@@ -1030,7 +1030,7 @@
    "grip"
   ],
   "duration": 8.0,
-  "category": "Jewellery"
+  "category": "Jewelry"
  },
  {
   "id": "set_ring_crystal",
@@ -1048,7 +1048,7 @@
    "grip"
   ],
   "duration": 8.0,
-  "category": "Jewellery"
+  "category": "Jewelry"
  },
  {
   "id": "set_ring_crystal_large",
@@ -1066,7 +1066,7 @@
    "grip"
   ],
   "duration": 8.0,
-  "category": "Jewellery"
+  "category": "Jewelry"
  },
  {
   "id": "melt_gold_coin",
@@ -1079,7 +1079,7 @@
   ],
   "station": "furnace",
   "duration": 8.0,
-  "category": "Jewellery"
+  "category": "Jewelry"
  },
  {
   "id": "melt_silver_coin",
@@ -1092,6 +1092,6 @@
   ],
   "station": "furnace",
   "duration": 8.0,
-  "category": "Jewellery"
+  "category": "Jewelry"
  }
 ]

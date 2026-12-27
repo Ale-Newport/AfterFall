@@ -219,7 +219,7 @@ namespace Afterfall.Domain.Farming
                 return OpResult.Fail("not_garden", $"{_content.Items.NameOf(itemId ?? "")} is not for crops.");
             string effect = def.Garden.Effect;
             if (plot.Crop.Ready) return OpResult.Fail("ready", "The crop is ready: harvest it first.");
-            if (effect == GardenStats.Fertilize && plot.Crop.Fertilized) return OpResult.Fail("fertilized", "The soil here is already fertilised.");
+            if (effect == GardenStats.Fertilize && plot.Crop.Fertilized) return OpResult.Fail("fertilized", "The soil here is already fertilized.");
             if (effect == GardenStats.Mulch && plot.Crop.Mulched) return OpResult.Fail("mulched", "The soil here is already mulched.");
             if (effect == GardenStats.Protect && !plot.Crop.Planted) return OpResult.Fail("empty", "Nothing is growing here to protect from pests.");
             if (effect == GardenStats.Protect && plot.Crop.Protected) return OpResult.Fail("protected", "This crop is already protected from pests.");
@@ -237,7 +237,7 @@ namespace Afterfall.Domain.Farming
                 return OpResult.Success($"Spread {def.Name} over the soil: it will hold its water twice as long.");
             }
             plot.Crop.Fertilized = true;
-            return OpResult.Success($"Fertilised the soil with {def.Name}: the crop will grow faster.");
+            return OpResult.Success($"Fertilized the soil with {def.Name}: the crop will grow faster.");
         }
 
         /// <summary>Uses one plot's worth of a garden item: a single-use item is taken (leaving its empty), a sprayer empties a little.</summary>

@@ -161,7 +161,7 @@ namespace Afterfall.Domain.Crafting
             }
             if (!inventory.TryAddAll(recipe.Inputs)) return OpResult.Fail("no_space", "Not enough room to refund the ingredients.");
             Jobs.RemoveAt(index);
-            return OpResult.Success($"Cancelled {recipe.Name}");
+            return OpResult.Success($"Canceled {recipe.Name}");
         }
     }
 }

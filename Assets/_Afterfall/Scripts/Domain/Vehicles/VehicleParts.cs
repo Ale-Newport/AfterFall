@@ -173,7 +173,7 @@ namespace Afterfall.Domain.Vehicles
             }
             if (f.Mends)
                 return v.WindowBroken ? "" : "None of its door glass is broken.";
-            if (f.Tyres > 0f && v.Tyres >= 99.5f) return "The tyres are sound: no wheel needs changing.";
+            if (f.Tyres > 0f && v.Tyres >= 99.5f) return "The tires are sound: no wheel needs changing.";
             if (f.Body > 0f && f.Tyres <= 0f && v.Body >= 99.5f) return "The body is sound: nothing there needs replacing.";
             return "";
         }
@@ -205,7 +205,7 @@ namespace Afterfall.Domain.Vehicles
             if (f.Tyres > 0f)
             {
                 v.Tyres = Math.Min(100f, v.Tyres + f.Tyres);
-                said.Add($"tyres {v.Tyres:0}%");
+                said.Add($"tires {v.Tyres:0}%");
             }
             if (f.Body > 0f)
             {
@@ -270,13 +270,13 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>Pumps soft tyres back up with a foot pump (a tool that can "inflate"): +20, never past 60.</summary>
         public static OpResult Pump(VehicleState v, IReadOnlyList<Inventory> toolSources)
         {
-            if (v.Tyres >= PumpCap) return OpResult.Fail("hard", $"The tyres are as hard as pumping gets them ({v.Tyres:0}%): worn treads need new wheels.");
-            if (v.Tyres < 5f) return OpResult.Fail("shredded", "The tyres are shredded: no pump will help. Fit new wheels.");
+            if (v.Tyres >= PumpCap) return OpResult.Fail("hard", $"The tires are as hard as pumping gets them ({v.Tyres:0}%): worn treads need new wheels.");
+            if (v.Tyres < 5f) return OpResult.Fail("shredded", "The tires are shredded: no pump will help. Fit new wheels.");
             ToolRef pump = ToolActions.Find(InflateAction, toolSources);
             if (!pump.Found) return OpResult.Fail("no_tool", $"You need {ToolActions.Noun(InflateAction)}.");
             ToolActions.Wear(pump);
             v.Tyres = Math.Min(PumpCap, v.Tyres + PumpGain);
-            return OpResult.Success($"You pump the tyres up: tyres {v.Tyres:0}%.");
+            return OpResult.Success($"You pump the tires up: tires {v.Tyres:0}%.");
         }
 
         // ------------------------------------------------------------ battery charger

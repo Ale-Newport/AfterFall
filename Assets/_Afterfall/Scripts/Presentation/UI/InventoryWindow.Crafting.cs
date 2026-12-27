@@ -63,7 +63,7 @@ namespace Afterfall.Presentation.UI
 
             var tabs = right.Put(UiKit.Div("row", "wrap-row"));
             AddGroup(tabs, "All", AllGroups);
-            AddGroup(tabs, "★ Favourites", Favourites);
+            AddGroup(tabs, "★ Favorites", Favourites);
             foreach (string g in RecipeGroups.All) AddGroup(tabs, g, g);
 
             _usesRow = right.Put(UiKit.Div("row"));
@@ -230,7 +230,7 @@ namespace Afterfall.Presentation.UI
                 if (_recipe == null && _order.Shown.Count > 0) _order.Standing = _order.Shown[0].Recipe.Id;
                 SelectPicked();
                 UiKit.Show(_emptyLabel, _order.Shown.Count == 0);
-                _emptyLabel.text = _group == Favourites && _words == null ? "No favourites yet. The button below keeps a recipe at the top."
+                _emptyLabel.text = _group == Favourites && _words == null ? "No favorites yet. The button below keeps a recipe at the top."
                     : _onlyCraftable.value ? "Nothing here can be made with what you carry." : "No recipe matches.";
             }
             if (change != RowChange.None) _recipeList.RefreshItems();
@@ -266,7 +266,7 @@ namespace Afterfall.Presentation.UI
                 _ingredientChips.Clear();
                 for (int k = 0; k < r.Inputs.Count; k++) _ingredientChips.Add(_ingredients.Put(new ItemChip("icon-32")));
             }
-            _favourite.text = Gc.Session.Player.FavouriteRecipes.Contains(_recipe) ? "★ Favourite" : "☆ Favourite";
+            _favourite.text = Gc.Session.Player.FavouriteRecipes.Contains(_recipe) ? "★ Favorite" : "☆ Favorite";
             for (int i = 0; i < r.Inputs.Count && i < _ingredientChips.Count; i++)
             {
                 ItemAmount a = r.Inputs[i];

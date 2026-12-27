@@ -80,7 +80,7 @@ namespace Afterfall.Presentation.UI
             else if (mode == Mode.Parts)
             {
                 var actions = Root.Put(UiKit.Div("row", "wrap-row"));
-                actions.Add(UiKit.Btn("Pump the tyres", () => Report(Gc.PumpVehicleTyres(_id)), "btn--small"));
+                actions.Add(UiKit.Btn("Pump the tires", () => Report(Gc.PumpVehicleTyres(_id)), "btn--small"));
                 _bar = actions.Put(UiKit.Btn("", ToggleLightbar, "btn--small"));
                 _charger = actions.Put(UiKit.Btn("", ToggleCharger, "btn--small"));
                 _tow = actions.Put(UiKit.Btn("", ToggleTow, "btn--small"));
@@ -219,7 +219,7 @@ namespace Afterfall.Presentation.UI
                 State(1, v.Engine / 100f, $"Engine {v.Engine:0}%");
                 State(2, v.Battery / 100f, $"Battery {v.Battery:0}%");
                 State(3, v.Body / 100f, $"Body {v.Body:0}%");
-                State(4, v.Tyres / 100f, $"Tyres {v.Tyres:0}%");
+                State(4, v.Tyres / 100f, $"Tires {v.Tyres:0}%");
             }
             foreach (var kv in _repair)
             {

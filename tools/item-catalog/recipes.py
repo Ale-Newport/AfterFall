@@ -559,10 +559,10 @@ B.add("catalog_household", "roll_cigarettes", "Roll cigarettes", [("tobacco_loos
       category="Household", duration=6.0)
 # Salvage parts from things that are only parts: what they break into is what makes them.
 for gem in ("amethyst", "diamond", "emerald", "ruby", "sapphire", "crystal", "crystal_large"):
-    B.add("catalog_household", f"set_ring_{gem}", f"Set {n(gem)} in a ring", [(gem, 1), ("gold_sheet", 1)], [("ring_finger_diamond" if gem == "diamond" else "ring_finger_ruby" if gem == "ruby" else "ring_finger", 1)], BENCH, category="Jewellery", duration=8.0,
+    B.add("catalog_household", f"set_ring_{gem}", f"Set {n(gem)} in a ring", [(gem, 1), ("gold_sheet", 1)], [("ring_finger_diamond" if gem == "diamond" else "ring_finger_ruby" if gem == "ruby" else "ring_finger", 1)], BENCH, category="Jewelry", duration=8.0,
           tools=("inspect", "grip"))
 for coin, metal in (("gold_coin", "gold_scrap"), ("silver_coin", "silver_scrap")):
-    B.add("catalog_household", f"melt_{coin}", f"Melt {n(coin)}", [(coin, 4)], [(metal, 1)], FURNACE, category="Jewellery", duration=8.0)
+    B.add("catalog_household", f"melt_{coin}", f"Melt {n(coin)}", [(coin, 4)], [(metal, 1)], FURNACE, category="Jewelry", duration=8.0)
 
 
 # ------------------------------------------------------------------------------------------------- the kitchen
@@ -769,7 +769,7 @@ B.add(W, "tape_spoon_lure", n("minnow_lure"), [("plastic_spoon", 1), ("fishing_h
       category="Fishing", duration=4.0, tools=("cut",))
 B.add(W, "glue_fishing_rod", "Mend a fishing rod (epoxy)", [("fishing_rod_break", 1), ("epoxy", 1)], [("fishing_rod", 1)], HAND,
       category="Fishing", duration=6.0)
-B.add(W, "work_silver_earrings", n("earring_loop_med"), [("silver_sheet", 1)], [("earring_loop_med", 2)], BENCH, "metalworking", "Jewellery",
+B.add(W, "work_silver_earrings", n("earring_loop_med"), [("silver_sheet", 1)], [("earring_loop_med", 2)], BENCH, "metalworking", "Jewelry",
       8.0, tools=("snip", "grip"))
 B.add(W, "dye_tshirt_tiedye", n("tshirt_tiedye"), [("tshirt", 1), ("industrial_dye", 1), ("water_bottle", 1)],
       [("tshirt_tiedye", 1), ("empty_bottle", 1)], HAND, category="Tailoring", duration=6.0)

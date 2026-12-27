@@ -13,7 +13,7 @@ namespace Afterfall.Domain.Crafting
         private static readonly Dictionary<string, string> ByCategory = Map(
             "Tools: Basics, General, Tools, Weapons, Stonework, Bone and feather",
             "Food: Cooking, Kitchen prep, Baking, Butchering, Serving, Milling, Water",
-            "Clothes: Tailoring, Textiles, Leather, Tanning, Jewellery",
+            "Clothes: Tailoring, Textiles, Leather, Tanning, Jewelry",
             "Medicine: Medicine, Medical",
             "Home: Furniture, Household, Ceramics, Glass, Carpentry, Construction",
             "Metal: Metalworking, Forging, Smelting, Casting, Machining",

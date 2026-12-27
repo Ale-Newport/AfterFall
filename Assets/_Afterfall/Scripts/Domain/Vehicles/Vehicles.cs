@@ -603,6 +603,6 @@ namespace Afterfall.Domain.Vehicles
 
         /// <summary>One line of condition for prompts and the inspect window (the tank as fitted when <paramref name="items"/> is given).</summary>
         public static string Summary(VehicleState v, VehicleDefinition def, ItemCatalog items = null) =>
-            $"fuel {v.Fuel:0}/{(items != null ? VehicleFitRules.FuelCapacity(v, def, items) : def.FuelCapacity):0} L · engine {v.Engine:0}% · body {v.Body:0}% · tyres {v.Tyres:0}% · battery {v.Battery:0}%";
+            $"fuel {v.Fuel:0}/{(items != null ? VehicleFitRules.FuelCapacity(v, def, items) : def.FuelCapacity):0} L · engine {v.Engine:0}% · body {v.Body:0}% · tires {v.Tyres:0}% · battery {v.Battery:0}%";
     }
 }

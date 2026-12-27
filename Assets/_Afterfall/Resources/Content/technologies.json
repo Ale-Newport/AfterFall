@@ -3,7 +3,7 @@
     "id": "survival",
     "name": "Survival Basics",
     "era": 1,
-    "description": "Tools, shelter, storage and simple defences.",
+    "description": "Tools, shelter, storage and simple defenses.",
     "conditions": [
       {
         "trigger": "Start"
