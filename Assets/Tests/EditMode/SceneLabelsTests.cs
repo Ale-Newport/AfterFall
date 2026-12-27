@@ -108,7 +108,8 @@ namespace Afterfall.Tests
                 Assert.IsFalse(led && over, "no line where the name lies over the thing");
                 if (!led) continue;
                 lines++;
-                Assert.IsTrue(x >= left && x <= left + wide && y >= top && y <= top + SceneLabels.Line, "it begins at the name");
+                // Its letters are narrower than what is kept free for them: "Diesel Generator: off" fills 139 of 165.
+                Assert.IsTrue(x >= left && x <= left + wide * 0.8f && y >= top && y <= top + SceneLabels.Line, "it begins under the name, not beside it");
                 int machine = i - 5;
                 if (machine < 0) continue;
                 Assert.AreEqual(960f + machine % 4 * 60f - 90f, toX, 0.01f, "and ends at the machine");
@@ -118,20 +119,40 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void ANameRightBesideItsPlace_HasNoLine()
+        {
+            var names = new SceneLabels();
+            names.Clear(1920f, 1080f);
+            // Something stands where the name of the place would be: it goes half its width aside.
+            names.KeepFree(new PanelRect(900f, 420f, 60f, 60f));
+            int town = names.Add(1, "Survivor's Clearing", 960f, 440f, SceneLabels.Rank.Area);
+            names.Place();
+            Assert.IsTrue(names.Find(town, out float left, out float top));
+            Assert.Greater(left, 960f);
+            Assert.AreEqual(440f, top, 0.01f);
+            Assert.IsFalse(names.Lead(town, out float _, out float _, out float _, out float _));
+        }
+
+        [Test]
         public void ANameCarriedFarOff_ComesBackWhenThereIsRoomAgain()
         {
             var names = new SceneLabels();
-            float Furthest(float spread)
+            // Machines whose name is more than three lines, or more than half its width, from its place.
+            int FarOff(float spread)
             {
-                float most = 0f;
-                // The machines; the people stand close together either way.
+                int far = 0;
                 foreach ((int id, string text) in CloseTogether(names, 14, SceneLabels.Rank.Stopped, spread))
-                    if (text.Contains(": ") && !text.StartsWith("Mara") && names.Lead(id, out float x, out float y, out float toX, out float toY)) most = System.Math.Max(most, System.Math.Abs(toY - y) + System.Math.Abs(toX - x));
-                return most;
+                {
+                    // The people stand close together either way.
+                    if (!text.Contains(": ") || text.StartsWith("Mara") || !names.Find(id, out float left, out float top)) continue;
+                    names.Lead(id, out float _, out float _, out float toX, out float toY);
+                    float wide = text.Length * 7.4f + 10f;
+                    if (System.Math.Abs(top + SceneLabels.Line - toY) > 3f * (SceneLabels.Line + SceneLabels.Gap) + 0.1f || System.Math.Abs(left + wide * 0.5f - toX) > wide * 0.6f) far++;
+                }
+                return far;
             }
-            const float ThreeLines = 3f * (SceneLabels.Line + SceneLabels.Gap) + 0.1f;
-            Assert.Greater(Furthest(1f), ThreeLines);
-            Assert.LessOrEqual(Furthest(4.5f), ThreeLines, "seen from closer the machines stand apart");
+            Assert.Greater(FarOff(1f), 0);
+            Assert.AreEqual(0, FarOff(4.5f), "seen from closer the machines stand apart");
         }
 
         [Test]

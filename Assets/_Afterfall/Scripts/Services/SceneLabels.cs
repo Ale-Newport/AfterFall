@@ -36,8 +36,11 @@ namespace Afterfall.Services
         /// <summary>A name far off comes back only to where there is this much room to spare, so that it does not hop.</summary>
         private const float Settle = 8f;
 
-        /// <summary>A name this near to its place needs no line back.</summary>
-        private const float Shortest = 6f;
+        /// <summary>A name this near to its place, as one right beside it, needs no line back.</summary>
+        private const float Shortest = 14f;
+
+        /// <summary>The part of the width kept for a name that its letters are sure to fill: a line begins no further along.</summary>
+        private const float Filled = 0.75f;
 
         private struct Name
         {
@@ -106,7 +109,7 @@ namespace Afterfall.Services
         }
 
         /// <summary>
-        /// The line from a name that was moved to what it names: from its edge (<paramref name="x"/>, <paramref name="y"/>) to
+        /// The line from a name that was moved to what it names: from under it (<paramref name="x"/>, <paramref name="y"/>) to
         /// <paramref name="toX"/>, <paramref name="toY"/>. False for one that stands where it belongs, or right beside that.
         /// </summary>
         public bool Lead(int name, out float x, out float y, out float toX, out float toY)
@@ -115,7 +118,7 @@ namespace Afterfall.Services
             // What is named lies under the place its name has when nothing is in the way.
             toX = n.X;
             toY = n.Y + Line;
-            x = Math.Max(n.Left, Math.Min(toX, n.Left + n.Wide));
+            x = Math.Max(n.Left, Math.Min(toX, n.Left + n.Wide * Filled));
             y = Math.Max(n.Top, Math.Min(toY, n.Top + Line));
             return n.Shown && (toX - x) * (toX - x) + (toY - y) * (toY - y) > Shortest * Shortest;
         }
