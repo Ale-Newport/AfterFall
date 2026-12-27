@@ -638,6 +638,29 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void APlankBegunAtTheFirstBlow_IsUpBeforeTheGlassGives([Values(0.9f, 1.05f, 1.3f)] float away)
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house);
+            Give(g, "hammer", 1);
+            Give(g, DismantleRules.PlankItem, 4);
+            Give(g, DismantleRules.NailItem, 12);
+            Stand(g, site, true, away);
+            Hunter(g, house, site);
+            Think(g, 10, () => (g.World.WindowAt(site.Key)?.GlassHealth ?? WindowRules.GlassHealth) < WindowRules.GlassHealth);
+            Assert.Less(g.World.WindowAt(site.Key).GlassHealth, WindowRules.GlassHealth, "It beats at the glass.");
+            OpResult nailed = Keep(() =>
+            {
+                OpResult r = g.BoardWindow(site.Key, 0.2);
+                g.Zombies.Tick(0.2);
+                return r;
+            }, g, 20);
+            Assert.IsTrue(nailed.Ok, nailed.Message);
+            Assert.AreEqual(1, WindowRules.Planks(g.World.WindowAt(site.Key)));
+            Assert.IsFalse(WindowRules.Broken(g.World.WindowAt(site.Key)), "Three blows break it, the plank takes less.");
+        }
+
+        [Test]
         public void OneThrownBack_ComesUpToTheWindowBeforeItStrikesAgain()
         {
             GameSession g = AtHome(out PlacedPlan house);
