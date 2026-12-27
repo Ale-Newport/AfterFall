@@ -127,9 +127,8 @@ namespace Afterfall.Services
             if (here.Length > 0) said.Add($"At hand: {here}.");
             foreach (string idle in _here.Idle)
             {
-                // One that burns is enough: the cold one beside it does not matter.
-                string name = idle.Substring(0, idle.LastIndexOf(':'));
-                if (Array.IndexOf(here.Split(new[] { ", " }, StringSplitOptions.None), name) < 0) said.Add(idle + ".");
+                // One that works is enough: another of its kind that does not, beside it, does not matter.
+                if (!_here.Things.ContainsKey(idle.Substring(0, idle.LastIndexOf(':')))) said.Add(idle + ".");
             }
             return said.Count > 0 ? string.Join(" ", said) : "No station here. Many recipes need one.";
         }

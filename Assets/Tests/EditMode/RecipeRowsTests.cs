@@ -181,6 +181,23 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void OfTwoCookers_TheOneThatWorksIsEnough()
+        {
+            GameSession s = TestSupport.NewSession(83);
+            foreach (Structure x in s.World.StructuresNear(s.Player.Position, 6f).ToList()) s.World.RemoveStructure(x.Id);
+            BuildingDefinition def = s.Content.Buildings.Values.First(b => b.Cooker != null && b.CraftingStation == "campfire");
+            Structure hot = TestSupport.Build(s.World, def.Id, s.Player.Position);
+            TestSupport.Build(s.World, def.Id, s.Player.Position + new Vec3(1f, 0f, 0f));
+            hot.Power.Powered = true;
+            s.RecipeBook.Refresh();
+            Assert.AreEqual($"At hand: {def.Name} (works as a campfire).", s.RecipeBook.AroundHere());
+            hot.Power.Powered = false;
+            TestSupport.Run(s, 1);
+            s.RecipeBook.Refresh();
+            Assert.AreEqual($"{def.Name}: no power.", s.RecipeBook.AroundHere(), "one line for both");
+        }
+
+        [Test]
         public void TheWorkbenchOfAHouse_IsAtHandForAsLongAsTheSurvivorStaysBesideIt()
         {
             GameSession s = TestSupport.NewSession(83);
