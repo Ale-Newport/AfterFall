@@ -98,6 +98,23 @@ Shader "Afterfall/Car Glass"
                 return max(cracks, half(smoothstep(0.022, 0.004, r) * (0.45 + 0.35 * CarNoise(float3(d * 260.0, seed)))));
             }
 
+            // What a drop on the pane shows: whatever the picture of the frame before has in that direction beyond the cabin, else the
+            // street and the sky.
+            half3 CarBeyond(half3 way, float3 positionWS, float2 screen)
+            {
+                half3 sky = GlossyEnvironmentReflection(normalize(half3(way.x, max(way.y, 0.03h), way.z)), positionWS, 0.12h, 1.0h, screen);
+                half3 beyond = lerp(CarGround(-way.y, SampleSH(half3(0.0h, 1.0h, 0.0h))), sky, smoothstep(-0.05h, 0.09h, way.y));
+                UNITY_BRANCH
+                if (_AfterfallSeenSize.z > 0.5)
+                {
+                    float3 at = AfterfallSeenAt(_WorldSpaceCameraPos + way * 40.0);
+                    float rim = min(min(at.x, 1.0 - at.x), min(at.y, 1.0 - at.y));
+                    half4 seen = half4(SAMPLE_TEXTURE2D_LOD(_AfterfallSeen, sampler_LinearClamp, saturate(at.xy), 0.0));
+                    beyond = lerp(beyond, min(seen.rgb, 24.0h), half(saturate(rim * 14.0)) * (seen.a <= 0.0h || seen.a > 3.0h ? 1.0h : 0.0h));
+                }
+                return beyond;
+            }
+
             half4 GlassFragment(Varyings input, FRONT_FACE_TYPE facing : FRONT_FACE_SEMANTIC) : SV_Target0
             {
             #ifdef LOD_FADE_CROSSFADE
@@ -184,7 +201,7 @@ Shader "Afterfall/Car Glass"
                     // Never so many that the driver sees only drops.
                     if (side < 0.0h) wet *= 0.7h;
                     half2 bend;
-                    cover = CarBeads(plane + (cleared ? frac(swing * 0.173) * 64.0 : 0.0), saturate(1.0h - abs(normalOS.y) * 0.5h), wet, bend) * close;
+                    cover = CarBeads(plane * 1.4 + (cleared ? floor(frac(swing * 0.173) * 64.0) : 0.0), saturate(1.0h - abs(normalOS.y) * 0.5h), wet, bend) * half(saturate(2.0 - grain * 600.0));
                     bent = normalize(bent + (right * bend.x + up * bend.y) * cover);
                     lens = right * bend.x + up * bend.y;
                 }
@@ -236,7 +253,10 @@ Shader "Afterfall/Car Glass"
                 if (within)
                 {
                     through_ = normalize(-inputData.viewDirectionWS - half3(TransformObjectToWorldDir(lens, false)) * 1.5h);
-                    drop = SampleSH(through_) * 0.85h + sun.color * (pow(saturate(dot(through_, sun.direction)), 24.0h) * 0.5h);
+                    drop = CarBeyond(through_, input.positionWS, inputData.normalizedScreenSpaceUV);
+                    // Towards its rim hardly any light comes through.
+                    drop *= 1.0h - 0.75h * smoothstep(0.35h, 0.85h, length(lens));
+                    drop += sun.color * (pow(saturate(dot(through_, sun.direction)), 24.0h) * 0.5h);
                 #if defined(_ADDITIONAL_LIGHTS)
                     uint lamps = GetAdditionalLightsCount();
                     LIGHT_LOOP_BEGIN(lamps)
@@ -253,8 +273,8 @@ Shader "Afterfall/Car Glass"
                 colour += tint * lay * (0.035h * open);
                 if (within)
                 {
-                    colour = lerp(colour, drop, cover * 0.62h);
-                    alpha = lerp(alpha, 1.0h, cover * 0.62h);
+                    colour = lerp(colour, drop, cover * 0.85h);
+                    alpha = lerp(alpha, 1.0h, cover * 0.85h);
                 }
                 half on = saturate(white + film);
                 half3 stuff = lerp(half3(0.17h, 0.145h, 0.11h), half3(0.5h, 0.54h, 0.54h), white / max(0.001h, white + film));

@@ -162,19 +162,29 @@ half CarBeads(float2 at, half steep, half amount, out half2 bend)
     half covered = 0.0h;
     for (int i = 0; i < 2; i++)
     {
-        float2 p = at * (i == 0 ? 62.0 : 128.0) + i * 17.7;
-        // Some of them let go and run.
+        float2 p = at * 62.0;
+        // The small ones on a lattice turned against that of the large ones, so that neither shows.
+        if (i == 1) p = float2(p.x * 1.65 + p.y * 1.24, p.y * 1.65 - p.x * 1.24) + 17.7;
+        // Some of them let go and run, a whole lane at one pace: were it to change with the slope or the rain, the way run
+        // since the game began would tear the lane apart. When it stops raining they dry up.
         float lane = floor(p.x);
         float run = CarHash(int3((int)lane, i, 5));
-        if (i == 0) p.y += steep * step(0.72, run) * _Time.y * (3.0 + 9.0 * run) * _AfterfallPuddles.y;
+        half there = amount;
+        if (i == 0 && run > 0.72 && steep > 0.38h)
+        {
+            p.y += frac(_Time.y * (3.0 + 9.0 * run) / 512.0) * 512.0;
+            there *= half(saturate(_AfterfallPuddles.y * 2.0));
+        }
         int2 cell = int2(floor(p));
+        cell.y &= 511;
         float a = CarHash(int3(cell, 11 + i)), b = CarHash(int3(cell, 23 + i)), c = CarHash(int3(cell, 37 + i));
         float2 middle = 0.5 + 0.3 * (float2(a, b) - 0.5);
-        float size = 0.46 * sqrt(c) * step(1.0 - amount * (i == 0 ? 0.75 : 0.9), CarHash(int3(cell, 53 + i)));
+        float size = 0.46 * sqrt(c) * step(1.0 - there * (i == 0 ? 0.75 : 0.9), CarHash(int3(cell, 53 + i)));
         float2 d = frac(p) - middle;
-        d.y *= 1.0 - 0.35 * steep;
+        if (i == 0) d.y *= 1.0 - 0.35 * steep;
         float r = length(d);
         half in_ = half(smoothstep(size, size * 0.72, r)) * step(0.05h, half(size));
+        if (i == 1) d = float2(d.x * 0.8 - d.y * 0.6, d.y * 0.8 + d.x * 0.6);
         bend = lerp(bend, half2(d / max(size, 1e-3)) * 0.85h, in_);
         covered = max(covered, in_);
     }
