@@ -172,14 +172,27 @@ static const half3 AfterfallJoinery[8] =
     half3(0.41h, 0.22h, 0.19h), half3(0.41h, 0.46h, 0.29h), half3(0.75h, 0.69h, 0.57h), half3(0.23h, 0.26h, 0.29h)
 };
 
-// The shallow guard outside an upper window of a dressed front: its deck, a rail and nine bars (OpeningTrim builds them on real floors).
-void AfterfallGuard(float2 p, float2 lo, float2 px, half3 paint, half near, float3 N, inout SurfaceData s, inout float3 normalWS)
+// How much of the pixel a box in front of the wall covers: "from" and "to" are metres out of the wall. The line of sight
+// passes the box by the slope times that much before it meets the wall at p.
+half AfterfallBefore(float2 p, float2 lo, float2 hi, float from, float to, float2 slope, float2 px)
 {
-    half iron = max(AfterfallBox(p, float2(0.86, lo.y - 0.12), float2(2.74, lo.y - 0.02), px), AfterfallBox(p, float2(0.89, lo.y + 0.405), float2(2.71, lo.y + 0.455), px));
-    float along = clamp(p.x, 0.92, 2.68) - 0.92, off = abs(along - floor(along / 0.22 + 0.5) * 0.22);
-    // Bars thinner than a pixel dim what is behind them together.
-    half bars = (half)(saturate((0.016 - off) / px.x + 0.5) * min(1.0, 0.032 / px.x));
-    iron = max(iron, bars * AfterfallBox(p, float2(0.904, lo.y - 0.03), float2(2.696, lo.y + 0.43), px)) * near;
+    float2 a = slope * from, b = slope * to;
+    return AfterfallBox(p, lo + min(a, b), hi + max(a, b), px);
+}
+
+// The shallow guard outside an upper window of a dressed front, where OpeningTrim builds it on real floors: a deck, a rail and nine bars.
+void AfterfallGuard(float2 m, float2 slope, float base, float sill, float2 px, half3 paint, half near, float3 N, inout SurfaceData s, inout float3 normalWS)
+{
+    // From the side it stands before the next bay.
+    const float out_ = 0.31;
+    float2 p = float2(m.x - floor((m.x - slope.x * out_) / AF_BAY) * AF_BAY, m.y - base);
+    half iron = max(AfterfallBefore(p, float2(0.86, sill - 0.12), float2(2.74, sill - 0.02), 0.0, 0.345, slope, px),
+        AfterfallBefore(p, float2(0.89, sill + 0.405), float2(2.71, sill + 0.455), 0.286, 0.334, slope, px));
+    float x = p.x - slope.x * out_, along = clamp(x, 0.92, 2.68), off = abs(x - 0.92 - floor((along - 0.92) / 0.22 + 0.5) * 0.22);
+    // As wide as it is deep: from the side both faces of a bar are seen. Bars thinner than a pixel dim what is behind them together.
+    float wide = min(0.032 * (1.0 + abs(slope.x)), 0.22);
+    half bars = (half)(saturate((wide * 0.5 - off) / px.x + 0.5) * min(1.0, wide / px.x));
+    iron = max(iron, bars * AfterfallBefore(p, float2(-99.0, sill - 0.03), float2(99.0, sill + 0.43), 0.294, 0.326, slope, px)) * near;
     s.albedo = lerp(s.albedo, paint, iron);
     s.metallic = lerp(s.metallic, 0.0h, iron);
     s.smoothness = lerp(s.smoothness, 0.3h, iron);
@@ -299,7 +312,7 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
     half open = i.mode == 5 ? 1.0h : lerp(AfterfallBox(p, lo, hi, px), (half)((hi.x - lo.x) * (hi.y - lo.y) / (AF_BAY * AF_BAY)), afar);
     if (open < 0.004h)
     {
-        if (guard) AfterfallGuard(p, lo, px, paint, 1.0h - afar, N, s, normalWS);
+        if (guard) AfterfallGuard(m, slope, height - p.y, lo.y, px, paint, 1.0h - afar, N, s, normalWS);
         return;
     }
     half3 lampColour;
@@ -341,7 +354,7 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
     float4 tilt = AfterfallCityRandom(quarter.x, quarter.y, 41) - 0.5;
     float3 glassN = normalize(N + T * (tilt.x * 0.045 + sin(m.y * 3.1 + tilt.z * 20.0) * 0.004) + float3(0.0, tilt.y * 0.035, 0.0));
     normalWS = normalize(lerp(normalWS, glassN, shine));
-    if (guard) AfterfallGuard(p, lo, px, paint, 1.0h - afar, N, s, normalWS);
+    if (guard) AfterfallGuard(m, slope, height - p.y, lo.y, px, paint, 1.0h - afar, N, s, normalWS);
 }
 
 #endif
