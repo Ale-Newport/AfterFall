@@ -318,7 +318,27 @@ namespace Afterfall.Tests.EditMode
                 g.Player.Position = g.World.Layout.Ground(step.X + 9, step.Z);
                 TestSupport.Run(g, 60, .25);
                 Assert.IsTrue(g.Colony.IsHidden(someone), "They call, but do not open yet");
-                Assert.AreEqual(1, told.Count(t => t.StartsWith(someone.Name + ", behind a door: ")), string.Join(" / ", told));
+                int Calls() => told.Count(t => t.StartsWith(someone.Name + ", behind a door to the west: "));
+                Assert.AreEqual(1, Calls(), string.Join(" / ", told));
+                // Off again without having found the door, and back later.
+                g.Player.Position = g.World.Layout.Ground(step.X + 30, step.Z);
+                TestSupport.Run(g, 5, .25);
+                g.Player.Position = g.World.Layout.Ground(step.X + 9, step.Z);
+                g.World.Zombies.Clear();
+                TestSupport.Run(g, 5, .25);
+                Assert.AreEqual(2, Calls(), "They call again whoever comes back: " + string.Join(" / ", told));
+                // With one of the infected about they only whisper; once it has gone they still call.
+                g.Player.Position = g.World.Layout.Ground(step.X + 30, step.Z);
+                Infected(g, step + new Vec3(0, 0, 4));
+                TestSupport.Run(g, 5, .25);
+                g.Player.Position = g.World.Layout.Ground(step.X + 2, step.Z);
+                TestSupport.Run(g, .5, .25);
+                Assert.AreEqual(1, told.Count(t => t.StartsWith(someone.Name + ", behind the door: ")), string.Join(" / ", told));
+                g.World.Zombies.Clear();
+                g.Player.Position = g.World.Layout.Ground(step.X + 9, step.Z);
+                TestSupport.Run(g, 90, .25);
+                Assert.IsTrue(g.Colony.IsHidden(someone));
+                Assert.AreEqual(3, Calls(), "A whisper is no call: " + string.Join(" / ", told));
                 g.Player.Position = g.World.Layout.Ground(step.X + 2, step.Z);
                 g.World.Zombies.Clear();
                 TestSupport.Run(g, 5, .25);

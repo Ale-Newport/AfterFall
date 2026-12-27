@@ -4,6 +4,7 @@ using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.Threats;
 using Afterfall.Domain.World;
 
 namespace Afterfall.Domain.Colony
@@ -36,7 +37,8 @@ namespace Afterfall.Domain.Colony
         public StreetTraffic Streets { get; set; }
 
         private readonly List<ColonistState> _open = new List<ColonistState>();
-        private readonly HashSet<long> _whispered = new HashSet<long>();
+        // Who has whispered through the door, and who has called from behind it, since the survivor last came by.
+        private readonly HashSet<long> _whispered = new HashSet<long>(), _called = new HashSet<long>();
 
         /// <summary>Behind a door: there is nobody to see, to talk to or to catch.</summary>
         public bool IsHidden(ColonistState c) => _world.Outbreak.Hidden.Contains(c.Id.Value);
@@ -123,6 +125,12 @@ namespace Afterfall.Domain.Colony
             c.HasMoveTarget = false;
             c.Activity = ColonistActivity.Idle;
             c.Status = Hiding;
+            if (toPlayer > CallRadius * 2f)
+            {
+                // Whoever comes back later is spoken to again.
+                _whispered.Remove(id);
+                _called.Remove(id);
+            }
             if (Streets.Unsafe(c.Position))
             {
                 streets.Scared[id] = now + HideSeconds + id % 30;
@@ -136,13 +144,14 @@ namespace Afterfall.Domain.Colony
             if (StaysIndoors(c, now) && toPlayer > ComfortRadius)
             {
                 c.Status = Inside;
-                if (toPlayer < CallRadius && !_world.Player.InVehicle && _whispered.Add(id))
-                    _bus?.Publish(new Notification($"{c.Name}, behind a door: \"{StreetStories.CallFromDoor(_world.Seed, c.SeedKey)}\"", Severity.Info));
+                if (toPlayer < CallRadius && !_world.Player.InVehicle && _called.Add(id))
+                    _bus?.Publish(new Notification($"{c.Name}, behind a door to the {ThreatDirector.Compass(c.Position - _world.Player.Position)}: \"{StreetStories.CallFromDoor(_world.Seed, c.SeedKey)}\"", Severity.Info));
                 return true;
             }
             streets.Hidden.Remove(id);
             streets.Scared.Remove(id);
             _whispered.Remove(id);
+            _called.Remove(id);
             return false;
         }
 
