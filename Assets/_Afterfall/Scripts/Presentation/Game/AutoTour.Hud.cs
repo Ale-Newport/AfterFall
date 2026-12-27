@@ -230,10 +230,10 @@ namespace Afterfall.Presentation
             {
                 Vector3 at = tree.Position.ToUnity();
                 StandAndLook(gc, FreeSpotNear(gc, at, 1.5f), at);
+                // The body turns too: a tree beside the crosshair is offered only to one who stands before it.
                 yield return Until(() =>
                 {
-                    // The camera goes round the survivor: once turned, the crosshair is on something else.
-                    AimAt(gc, at + Vector3.up * 1.2f);
+                    gc.Player.FaceAim();
                     return gc.CurrentPrompt != null;
                 }, 10f);
                 Grant(bag, "stone_axe", 1);
@@ -265,6 +265,8 @@ namespace Afterfall.Presentation
             // It is looked for ten times a second.
             yield return Until(() => gc.CurrentPrompt != alone, 0.5f);
             string pressed = gc.CurrentPrompt;
+            // The line on the screen may follow a frame later.
+            yield return Seconds(0.1f);
             Check(alone != null && pressed != alone, $"With nobody about: \"{alone}\"; with one of the infected coming: \"{pressed}\"");
             yield return Capture("hud_24_dead_in_a_fight");
             RemoveZombies(gc);
@@ -291,8 +293,14 @@ namespace Afterfall.Presentation
             yield return Seconds(1f);
             HudKeys(gc, "The engine off");
             yield return Capture("hud_30_engine_off");
-            Vector3 on = view.transform.position + Quaternion.Euler(0f, 60f, 0f) * view.transform.forward * 600f;
-            s.SetWaypoint(on.ToSim(), "Somewhere down the road with a long name");
+            // To one side of the car, or wherever the map goes on for so far.
+            bool set = false;
+            for (int i = 0; i < 6 && !set; i++)
+            {
+                Vector3 on = view.transform.position + Quaternion.Euler(0f, 60f + 60f * i, 0f) * view.transform.forward * 600f;
+                set = s.SetWaypoint(on.ToSim(), "Somewhere down the road with a long name").Ok;
+            }
+            Check(set, "A waypoint with a long name, 600 m away");
             Check(s.Vehicles.ToggleEngine().Ok, "The engine runs");
             yield return Seconds(1f);
             HudKeys(gc, "The engine on");
