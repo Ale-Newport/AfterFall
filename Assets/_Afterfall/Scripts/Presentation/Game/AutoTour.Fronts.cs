@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Events;
 using Afterfall.Domain.World;
 using UnityEngine;
 
@@ -10,7 +11,8 @@ namespace Afterfall.Presentation
 {
     /// <summary>
     /// The outsides of houses from near by: the drawn stand-in and the real building through the same cameras, for a detached
-    /// house, a terrace, flats with a fire escape and a warehouse; the arrival shelter; and a floor laid over plants.
+    /// house, a terrace, one with guards outside its upper windows, a broken window and an open one, flats with a fire escape and
+    /// a warehouse; the arrival shelter; and a floor laid over plants.
     /// </summary>
     public sealed partial class AutoTour
     {
@@ -42,11 +44,15 @@ namespace Afterfall.Presentation
             PropPlacement semi = town.Where(b => b.Kind == "city_semi" && b.Garden > 2.5f && b.Garden < 4.5f).OrderByDescending(b => Mathf.Min(Room(b, 0f, b.Size.Z * 0.5f + 9f), 4f)).FirstOrDefault();
             PropPlacement boards = town.Where(b => b.Kind == "city_terrace" && BuildingPlans.ShapeOf(b).Floors >= 2 && Finish(b) >= 3 && Finish(b) < 6)
                 .OrderByDescending(b => Mathf.Min(Room(b, 4f, b.Size.Z * 0.5f + 7f), 4f)).FirstOrDefault();
+            // Its walls are longer than their whole bays, too.
+            PropPlacement guarded = town.Where(b => b.Kind == "city_terrace" && b != boards && (Finish(b) & 3) >= 2 && (Programme)(b.Variant >> 4) is Programme.Standard or Programme.Flats && BuildingPlans.ShapeOf(b) is var shape
+                    && shape.Floors >= 2 && WallWindows.WideEnds(shape.Width) && WallWindows.WideEnds(shape.Depth))
+                .OrderByDescending(b => Mathf.Min(Room(b, b.Size.X * 0.5f + 3f, b.Size.Z * 0.5f + 9f), 4f)).FirstOrDefault();
             PropPlacement flats = town.Where(b => Finish(b) < 3 && BuildingPlans.ShapeOf(b).Floors >= 4 && BuildingPlans.ShapeOf(b).Floors <= 8 && (Programme)(b.Variant >> 4) is Programme.Flats or Programme.Hotel)
                 .OrderByDescending(b => Mathf.Min(Room(b, 5f, -b.Size.Z * 0.5f - 14f), 5f)).FirstOrDefault();
             PropPlacement shed = town.Where(b => BuildingPlans.ShapeOf(b).Facade == "corrugated").OrderByDescending(b => Mathf.Min(Room(b, b.Size.X * 0.5f + 4f, b.Size.Z * 0.5f + 8f), 4f)).FirstOrDefault();
 
-            foreach (var (name, block) in new[] { ("house", semi), ("terrace", boards), ("flats", flats), ("warehouse", shed) })
+            foreach (var (name, block) in new[] { ("house", semi), ("terrace", boards), ("guarded", guarded), ("flats", flats), ("warehouse", shed) })
             {
                 Check(block != null, $"Found a {name} to look at");
                 if (block == null) continue;
@@ -56,6 +62,20 @@ namespace Afterfall.Presentation
                 Vector3 On(float x, float z, float h) => placed.ToWorld(x, z, 0).ToUnity() + Vector3.up * h;
                 PlanFixture door = plan.Fixtures.FirstOrDefault(f => f.Key.EndsWith("door:entrance", System.StringComparison.Ordinal));
                 float at = door != null ? door.X : 0f;
+                PlanWindow broken = null;
+                if (name == "guarded")
+                {
+                    PlanWindow Facing(int floor) => PlanWindows.On(plan, floor).Where(x => x.OutZ > 0f && !x.Fixed).OrderByDescending(x => x.X).FirstOrDefault();
+                    broken = Facing(0);
+                    PlanWindow open = Facing(1);
+                    Check(broken != null && open != null, "It has a window to break and one to open");
+                    if (broken == null || open == null) continue;
+                    foreach (PlanWindow window in new[] { broken, open })
+                    {
+                        gc.Session.World.Windows[window.Key] = new WindowState { Broken = window == broken, Open = window == open };
+                        gc.Session.Events.Publish(new WindowChanged(window.Key, window == broken ? WindowChange.Broken : WindowChange.Opened, placed.ToWorld(window.X, window.Z, window.Floor)));
+                    }
+                }
                 foreach (var (label, away) in new[] { ("far", 110f), ("near", 9f) })
                 {
                     Vec3 spot = placed.ToWorld(at, (name == "flats" ? -1f : 1f) * (hz + away), 0);
@@ -67,6 +87,12 @@ namespace Afterfall.Presentation
                     else Aim(gc, On(hx + 3f, hz + 9f, 1.9f), On(0f, hz, 2.7f), 61f);
                     yield return Seconds(1.2f);
                     yield return Capture($"fronts_{name}_{label}");
+                    if (broken != null)
+                    {
+                        Aim(gc, On(broken.X + 2.2f, hz + 4.5f, 1.8f), On(broken.X - 0.6f, hz, 3.1f), 62f);
+                        yield return Seconds(0.8f);
+                        yield return Capture($"fronts_{name}_windows_{label}");
+                    }
                     if (name == "house" || name == "terrace")
                     {
                         Aim(gc, On(at + 1.5f, hz + 5.4f, 1.7f), On(at, hz, 1.2f), 55f);
