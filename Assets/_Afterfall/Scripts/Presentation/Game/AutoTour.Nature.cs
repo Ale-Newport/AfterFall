@@ -462,6 +462,12 @@ namespace Afterfall.Presentation
                 Check(false, who + " is there");
                 yield break;
             }
+            yield return NotBurntOut(gc, view, 1.95f, 0.15f, name, who);
+        }
+
+        /// <summary>That what stands there, as far up as it is <paramref name="tall"/> metres, shows its colours in the light on it: hardly a pixel is white, and in the mean it is at least so light.</summary>
+        private IEnumerator NotBurntOut(GameController gc, Component view, float tall, float least, string name, string who)
+        {
             yield return Capture(name);
             Time.timeScale = 0f;
             yield return Shoot();
@@ -475,7 +481,7 @@ namespace Afterfall.Presentation
 
             // As high as they stand in the picture and half as wide.
             Camera camera = gc.CameraRig.Camera;
-            Vector3 feet = view.transform.position, foot = camera.WorldToScreenPoint(feet), head = camera.WorldToScreenPoint(feet + Vector3.up * 1.95f);
+            Vector3 feet = view.transform.position, foot = camera.WorldToScreenPoint(feet), head = camera.WorldToScreenPoint(feet + Vector3.up * tall);
             int half = Mathf.CeilToInt((head.y - foot.y) * 0.25f), width = Screen.width, all = 0, burnt = 0;
             float light = 0f;
             for (int y = Mathf.Max(0, (int)foot.y); y < Mathf.Min(Screen.height, head.y); y++)
@@ -488,7 +494,7 @@ namespace Afterfall.Presentation
                     if (Mathf.Min(a.r, Mathf.Min(a.g, a.b)) >= 226) burnt++;
                 }
             float share = burnt / Mathf.Max(1f, all), mean = light / Mathf.Max(1f, all);
-            Check(all > 500 && share < 0.03f && mean > 0.15f, $"{who} is lit and keeps its details: {share * 100f:0.0} % of its {all} pixels burnt out (at most 3), {mean:0.00} light in the mean (at least 0.15)");
+            Check(all > 500 && share < 0.03f && mean > least, $"{who} is lit and keeps its details: {share * 100f:0.0} % of its {all} pixels burnt out (at most 3), {mean:0.00} light in the mean (at least {least:0.00})");
         }
 
         /// <summary>Each kind of tree by itself, its bark, its leaves from below, and what lies and grows between them.</summary>

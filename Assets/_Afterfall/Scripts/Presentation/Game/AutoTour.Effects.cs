@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Weather;
@@ -10,7 +11,8 @@ namespace Afterfall.Presentation
 {
     /// <summary>
     /// What the eye has to do with: unexplored land in the strategic view, crowns between the camera and the survivor, and how much
-    /// one sees at night at a settlement and in a wood, under a clear sky and in a storm, at every brightness setting. For the valley.
+    /// one sees from dusk to night at a settlement and in a wood, under a clear sky and in a storm, at every brightness setting.
+    /// For the valley.
     /// </summary>
     public sealed partial class AutoTour
     {
@@ -19,6 +21,7 @@ namespace Afterfall.Presentation
         private IEnumerator EffectsScene(GameController gc)
         {
             GameSession s = gc.Session;
+            _sceneEnd += P(180f);
             SteadyBody(gc);
             RemoveZombies(gc);
             SkipTo(gc, 12.0);
@@ -75,20 +78,46 @@ namespace Afterfall.Presentation
                 yield return Capture($"effects_13_under_boughs_{name}");
             }
 
-            // ---- how much one sees at night
-            SkipTo(gc, 22.0);
-            foreach ((WeatherKind sky, string name) in new[] { (WeatherKind.Clear, "clear"), (WeatherKind.Overcast, "overcast"), (WeatherKind.Storm, "storm") })
+            // ---- how much one sees from dusk to night
+            var ground = new Dictionary<(string Place, int Hour, WeatherKind Sky), float>();
+            string[] places = { "settlement", "by_the_trees" };
+            string[] hours = { "dusk_", "evening_", "" };
+            for (int h = 0; h < hours.Length; h++)
             {
-                s.Weather.Hold(sky);
-                gc.Wet.Settle();
-                RemoveZombies(gc);
-                StandAndLook(gc, town.Site + new Vector3(-9f, 0f, -7f), town.Site);
-                yield return Seconds(8f);
-                yield return SeenAtNight($"effects_20_settlement_{name}", 0.004f);
-                Vector3 tree = trees[0].Position.ToUnity();
-                StandAndLook(gc, tree + new Vector3(-3f, 0f, -6f), tree);
-                yield return Seconds(2f);
-                yield return SeenAtNight($"effects_21_by_the_trees_{name}", 0.002f);
+                SkipTo(gc, h == 0 ? 19.4 : h == 1 ? 20.0 : 22.0);
+                foreach (WeatherKind sky in new[] { WeatherKind.Clear, WeatherKind.Overcast, WeatherKind.Storm })
+                {
+                    if (sky == WeatherKind.Overcast && h < 2) continue;
+                    s.Weather.Hold(sky);
+                    gc.Wet.Settle();
+                    foreach (string place in places)
+                    {
+                        RemoveZombies(gc);
+                        Vector3 tree = trees[0].Position.ToUnity();
+                        if (place == places[0]) StandAndLook(gc, town.Site + new Vector3(-9f, 0f, -7f), town.Site);
+                        else StandAndLook(gc, tree + new Vector3(-3f, 0f, -6f), tree);
+                        yield return Seconds(place == places[0] ? 6f : 2f);
+                        yield return Until(() => WeatherView.Flash < 0.01f, 5f);
+                        float seen = 0f;
+                        yield return GroundAhead(v => seen = v);
+                        ground[(place, h, sky)] = seen;
+                        string name = $"effects_{(place == places[0] ? 20 : 21)}_{place}_{hours[h]}{sky.ToString().ToLowerInvariant()}";
+                        Check(seen >= 3f, $"{name}: the ground beside the survivor is not black (median {seen:0.0} of 255, at least 3)");
+                        yield return Capture(name);
+                    }
+                }
+            }
+            foreach (string place in places)
+            {
+                foreach (WeatherKind sky in new[] { WeatherKind.Clear, WeatherKind.Storm })
+                {
+                    float dusk = ground[(place, 0, sky)], evening = ground[(place, 1, sky)], night = ground[(place, 2, sky)];
+                    // The moon that rises lights open ground; a storm has nothing that could make it lighter.
+                    Check(dusk > evening * 0.8f && dusk > night * (sky == WeatherKind.Storm ? 0.9f : 0.6f), $"{place}, {sky}: dusk is no dark gap before the night ({dusk:0.0}, {evening:0.0}, {night:0.0} of 255)");
+                }
+                for (int h = 0; h < hours.Length; h++)
+                    Check(ground[(place, h, WeatherKind.Storm)] < ground[(place, h, WeatherKind.Clear)] * 1.1f, $"{place}: a storm is no lighter than a clear sky at {(h == 0 ? "dusk" : h == 1 ? "eight" : "night")} ({ground[(place, h, WeatherKind.Storm)]:0.0} against {ground[(place, h, WeatherKind.Clear)]:0.0})");
+                Check(ground[(place, 2, WeatherKind.Overcast)] < ground[(place, 2, WeatherKind.Clear)] * 1.1f, $"{place}: nor is an overcast one ({ground[(place, 2, WeatherKind.Overcast)]:0.0})");
             }
             RemoveZombies(gc);
             s.Weather.Hold(WeatherKind.Clear);
@@ -108,6 +137,20 @@ namespace Afterfall.Presentation
             }
             gc.Settings.Brightness = chosen;
             _boot.ApplySettings();
+
+            // ---- the lamp's own post, a hand's breadth from its light
+            Vector3 post = town.Lamp.Position.ToUnity(), arm = Quaternion.Euler(0f, town.Lamp.Yaw, 0f) * Vector3.forward;
+            gc.Player.Rig.SetVisible(false);
+            gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = false;
+            Aim(gc, post + arm * 3.4f + Vector3.Cross(Vector3.up, arm) * 1.6f + Vector3.up * 1.6f, post + Vector3.up * 1.2f, 50f);
+            yield return Seconds(1f);
+            StructureView lamp = gc.Sync.StructureViewOf(town.Lamp.Id);
+            Check(lamp != null && town.Lamp.Power.Powered, $"The lamp is lit ({town.Lamp.Power.Reason})");
+            // Up to where the bulb begins to shine for itself.
+            if (lamp != null) yield return NotBurntOut(gc, lamp, 1.8f, 0.05f, "effects_23_lamp_post", "The post of the electric lamp");
+            gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = true;
+            gc.Player.Rig.SetVisible(true);
+
             // The lamps, and what is set down by the settlement at night.
             yield return LampScene(gc, town);
             yield return FridgeScene(gc, town);
@@ -118,12 +161,15 @@ namespace Afterfall.Presentation
             yield return RaisedBedScene(gc, town);
         }
 
-        private IEnumerator SeenAtNight(string name, float least)
+        /// <summary>How light the ground to the right of the survivor's legs is in the picture: the median of its pixels, 0 to 255. Drops and lit leaves do not count.</summary>
+        private static IEnumerator GroundAhead(System.Action<float> take)
         {
-            float light = 0f;
-            yield return LightOfTheMiddle(v => light = v);
-            Check(light > least, $"{name}: the middle of the picture is {light:0.0000} light");
-            yield return Capture(name);
+            yield return new WaitForEndOfFrame();
+            Texture2D picture = ScreenCapture.CaptureScreenshotAsTexture();
+            int w = picture.width, h = picture.height;
+            float[] light = picture.GetPixels(w * 48 / 100, h * 14 / 100, w * 14 / 100, h * 26 / 100).Select(c => (0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b) * 255f).OrderBy(v => v).ToArray();
+            Destroy(picture);
+            take(light[light.Length / 2]);
         }
 
         /// <summary>The lightest patch, a thirty-second of the picture wide, between the panels of the picture (linear, 0 to 1).</summary>
