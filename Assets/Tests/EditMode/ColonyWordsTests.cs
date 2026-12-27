@@ -14,7 +14,7 @@ namespace Afterfall.Tests
         {
             WorldState w = TestSupport.NewSession().World;
             string text = ColonyWords.NobodyYet(w);
-            Assert.AreEqual("No colonists yet. Survivors are hiding at Dawson Farm and Hartley's Workshop — talk to them once you have a spare bedroll.", text);
+            Assert.AreEqual("No colonists yet. Survivors are hiding at Dawson Farm and Hartley's Workshop — talk to them once you have a spare bed.", text);
             w.Colonists.Values.First(c => c.Name == "Mara Voss").Recruited = true;
             Assert.That(ColonyWords.NobodyYet(w), Does.Not.Contain("Dawson Farm").And.Contain("Hartley's Workshop"));
         }
@@ -32,7 +32,7 @@ namespace Afterfall.Tests
             WorldState w = InfectedPopulationTests.Coast().World;
             string text = ColonyWords.NobodyYet(w);
             Assert.That(text, Does.Not.Contain("Dawson").And.Not.Contain("Hartley"));
-            Assert.That(text, Does.StartWith("No colonists yet. ").And.Contain("bedroll"));
+            Assert.That(text, Does.StartWith("No colonists yet. ").And.Contain("spare bed"));
         }
     }
 }

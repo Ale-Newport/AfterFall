@@ -25,7 +25,7 @@ namespace Afterfall.Services
             }
             string where = places.Count == 0 ? "Other survivors are out there, in houses and in the streets"
                 : $"Survivors are hiding at {string.Join(" and ", places)}{(layout.Version >= 2 ? ", and more around the world" : "")}";
-            return $"No colonists yet. {where} — talk to them once you have a spare bedroll{(layout.Version >= 2 ? "; some ask for something first" : "")}.";
+            return $"No colonists yet. {where} — talk to them once you have a spare bed{(layout.Version >= 2 ? "; some ask for something first" : "")}.";
         }
     }
 }

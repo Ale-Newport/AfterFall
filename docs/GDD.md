@@ -42,7 +42,7 @@ Health, stamina, hunger, thirst, carry weight, body warmth, wounds, clothing, fa
 - Sprinting costs 13 stamina per second. Stamina regenerates at 20 per second after a 0.9 s delay (halved while hungry or thirsty).
 - Carry weight: comfortable up to 35 kg, then slower, with a hard cap of 55 kg.
 - **Warmth (0–100):** it falls while the felt temperature is below 10 °C (1.3 points per game hour per degree) and recovers above it. Below 30 you are cold: food and water drain 1.35× faster, stamina returns at 0.6× and health does not regenerate. At 0 you freeze, losing 10 HP per game hour. The felt temperature is the outdoor temperature (about 9 °C before dawn to 20 °C mid-afternoon, lower under clouds, rain and wind) plus 10 °C under a roof or inside a building (where rain and wind are kept off) plus the strongest nearby heat: a lit campfire gives up to +22 °C within 5 m, a burning furnace +12 °C within 3.5 m. Hot food (a baked potato) restores warmth.
-- **Death (standard):** carried items and refunded crafting inputs drop as "Your belongings" (blue beacon). You respawn at your bedroll or at the start camp. **Hardcore:** permadeath.
+- **Death (standard):** carried items and refunded crafting inputs drop as "Your belongings" (blue beacon). You respawn at your bed or at the start camp. **Hardcore:** permadeath.
 - **Difficulty presets:** Exploration, Survival, Hardcore. Each sets enemy density, loot abundance, survival drain, enemy damage, weather severity (storm chance and cold-snap depth), tactical pause and permadeath independently (`GameSettings`).
 
 ## 5b. Body and mind
@@ -76,7 +76,7 @@ There are 8 categories: Natural, Salvaged, Processed, Food/Medicine, Tool, Const
 - Technology tree (prototype):
   | Tech | Era | Unlocked by | Grants |
   |---|---|---|---|
-  | Survival Basics | I | start | tools, shelter pieces, crate, workbench, bedroll, barricade |
+  | Survival Basics | I | start | tools, shelter pieces, crate, workbench, simple bed, barricade |
   | Metalworking | III | build a workbench + acquire iron ore | furnace, iron tools |
   | Electrification | IV | acquire the generator schematic + smelt 2 ingots | generator, poles, lamps, battery bank, machine workshop |
   | Water Works | V | machine 4 gears | electric water pump |
@@ -127,7 +127,7 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **The city at night** still runs on mains power: windows, shops, signs and street lamps burn, and go out as the night goes on. Places without mains (open country, the valley, old Kesselmouth) stay dark. In a game with an outbreak each district's mains fail while it falls and go off for good 8 to 30 hours after it has fallen; places that hold out keep theirs.
 
 ## 11b. Colony (Phase 6 foundation)
-- Two survivors (Mara Voss at Dawson Farm, a hauler; Eli Brandt at Hartley's Workshop, a builder) can be recruited by talking to them when you have a free bedroll. The bedroll becomes their home.
+- Two survivors (Mara Voss at Dawson Farm, a hauler; Eli Brandt at Hartley's Workshop, a builder) can be recruited by talking to them when you have a free bed. The bed becomes their home.
 - In the larger worlds more survivors wait to be found: five around the 2 km region, one on the square of every town and village of the basin, and someone in about one railway station in three. Each has two trades they are good at and a line about themself; some ask for something first (food, clean water, bandages, a medkit), which they take from your backpack when they join.
 - In Kessel Coast, aim at a pedestrian on foot and press **E** within four metres. The offer shows their name, the spare bed they need and any supplies they request. A successful invitation transfers them to the settlement under their street identity. If they decline they can finish crossing, wait to talk on the kerb and resume their route.
 - **Before they are found** survivors go about their day around their hideout (where they were met): by day they search for food, look for anything useful and keep watch within 6 m of it, an errand every 90 game seconds; at night or with infected hunting within 20 m they stay at it; they stop when someone comes within 5 m to talk. Only near the survivor and on the NavMesh; elsewhere they wait where they are.
