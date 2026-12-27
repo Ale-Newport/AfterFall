@@ -14,8 +14,8 @@ namespace Afterfall.Presentation
 {
     /// <summary>
     /// The scripted tour's windows (<c>-afterfall-tour-scene windows</c>) in the survivor's own house: curtains drawn, one eased
-    /// open and climbed, one broken and cleared, one boarded up, each from inside and outside; an infected that comes in by one;
-    /// and the home on the map and in the journal.
+    /// open and climbed, one broken and cleared, one boarded up, each from inside and outside; an infected that comes in by one,
+    /// and one in whose face a plank is nailed up; and the home on the map and in the journal.
     /// </summary>
     public sealed partial class AutoTour
     {
@@ -175,12 +175,18 @@ namespace Afterfall.Presentation
 
                 // ---- an infected comes in by the broken one
                 yield return Intruder(gc, side, first, "wi17", true);
+                // ---- the key held at the window while one climbs in, with a crate beside it
+                yield return KeyHeld(gc, first);
+                // ---- a blow of what is in hand
+                yield return NewGlass(gc, second);
+                yield return AtWindow(gc, second, true, 1f);
+                s.SelectHotbar(Slot(bag, "crowbar"));
+                yield return Seconds(0.5f);
+                Check(gc.SwingHeld(false), "Swings the crowbar at the second window");
+                yield return Until(() => WindowRules.Broken(w.WindowAt(second.Key)), 3f);
+                Check(WindowRules.Broken(w.WindowAt(second.Key)), "The blow goes through the glass");
                 // ---- and one that has to break the glass first
-                w.Windows.Remove(second.Key);
-                w.MarkChanged();
-                WindowPane.At(second.Key)?.Show(null);
-                gc.CityBuildings?.RefitFloor(house.Plan.Id, 0);
-                yield return Seconds(2f);
+                yield return NewGlass(gc, second);
                 yield return Intruder(gc, side, second, "wi19", false);
 
                 // ---- what a change costs
@@ -270,6 +276,80 @@ namespace Afterfall.Presentation
             side.enabled = false;
         }
 
+        /// <summary>The window as it was built, whatever has been done to it.</summary>
+        private static IEnumerator NewGlass(GameController gc, WindowSite site)
+        {
+            gc.Session.World.Windows.Remove(site.Key);
+            gc.Session.World.MarkChanged();
+            WindowPane.At(site.Key)?.Show(null);
+            gc.CityBuildings?.RefitFloor(site.Building.Plan.Id, 0);
+            yield return Seconds(2f);
+        }
+
+        /// <summary>
+        /// X is held at an open window, a crate of the survivor's own beside it, and one of the infected climbs in between: the crate
+        /// stays whole. Pressed at the crate itself, the same key takes it down.
+        /// </summary>
+        private IEnumerator KeyHeld(GameController gc, WindowSite site)
+        {
+            GameSession s = gc.Session;
+            Structure crate = SetDown(gc, "storage_crate", site.At(1.2f, 0f, -0.75f).ToUnity(), 0f);
+            yield return AtWindow(gc, site, true, 2.2f);
+            Check(gc.WindowAhead != null && gc.WindowAhead.Key == site.Key, "The window is meant, not the crate beside it: " + gc.CurrentPrompt);
+            gc.ScriptedHold = Held.TakeApart;
+            ZombieState z = s.Zombies.Spawn(Ground(gc, site.At(0.3f, 0f, 5f).ToUnity()).ToSim(), "wanderer", s.Rng);
+            z.Yaw = Mathf.Atan2(site.Middle.X - z.Position.X, site.Middle.Z - z.Position.Z) * Mathf.Rad2Deg;
+            z.Health = 500f;
+            yield return Until(() => z.IsClimbing, 40f);
+            yield return Until(() => !z.IsClimbing || z.Climb < WindowRules.InfectedClimbSeconds * 0.5f, 6f);
+            yield return Still("wi18_key_held_at_the_window");
+            yield return Until(() => !z.IsClimbing, 6f);
+            // As long again as it takes to demolish something.
+            yield return Seconds(1.6f);
+            gc.ScriptedHold = Held.None;
+            Check(site.Outward(z.Position) < 0f && s.World.Structures.ContainsKey(crate.Id), "The crate beside the window stays whole, however long X is held");
+            RemoveZombies(gc);
+            s.Player.Vitals.Wounds.Clear();
+            s.Player.Vitals.Health = s.Player.Vitals.MaxHealth;
+            // The body turns too: what is not right under the crosshair is offered only to one who stands before it.
+            yield return Until(() =>
+            {
+                AimAt(gc, crate.Position.ToUnity() + Vector3.up * 0.4f);
+                gc.Player.FaceAim();
+                return (gc.CurrentPrompt ?? "").Contains("Demolish");
+            }, 5f);
+            Line("At the crate: " + gc.CurrentPrompt);
+            gc.ScriptedHold = Held.TakeApart;
+            yield return Until(() => !s.World.Structures.ContainsKey(crate.Id), 4f);
+            gc.ScriptedHold = Held.None;
+            Check(!s.World.Structures.ContainsKey(crate.Id), "Pressed at the crate itself, X takes it down");
+            if (s.World.Structures.ContainsKey(crate.Id)) TakeAway(gc, crate);
+            yield return Seconds(0.3f);
+        }
+
+        /// <summary>A plank is nailed up while one of the infected beats at the glass; then it is off again, and the infected goes on.</summary>
+        private IEnumerator InItsFace(GameController gc, WindowSite site, string picture)
+        {
+            GameSession s = gc.Session;
+            yield return AtWindow(gc, site, true, 1.1f);
+            string offered = gc.CurrentPrompt ?? "";
+            Check(StealthRules.Pressed(s.World, s.Player.Position, ReachRules.FightRange) && offered.Contains("[Hold F] Nail up a plank"), "With one of them beating at the glass: " + offered);
+            yield return Still(picture + "_offered_under_attack");
+            // As from its first blow: the pictures took their time, and the third one breaks the glass before a plank is up.
+            WindowState w = s.World.WindowAt(site.Key);
+            if (w != null) w.GlassHealth = WindowRules.GlassHealth;
+            gc.ScriptedHold = Held.BoardUp;
+            yield return Until(() => WindowRules.Planks(s.World.WindowAt(site.Key)) >= 1 || s.Zombies.SomeoneIn(site.Key), 8f);
+            gc.ScriptedHold = Held.None;
+            w = s.World.WindowAt(site.Key);
+            Check(WindowRules.Planks(w) >= 1, "A plank goes up in its face");
+            yield return Capture(picture + "_boarded_under_attack");
+            if (w != null) w.PlankHealth = 0f;
+            s.World.MarkChanged();
+            WindowPane.At(site.Key)?.Show(w);
+            yield return AtWindow(gc, site, true, 2.2f);
+        }
+
         /// <summary>An infected outside sees the survivor in the room and comes in by the window.</summary>
         private IEnumerator Intruder(GameController gc, Camera side, WindowSite site, string picture, bool open)
         {
@@ -285,6 +365,7 @@ namespace Afterfall.Presentation
                 yield return Until(() => z.AtWindow == site.Key || z.IsClimbing, 30f);
                 Check(z.AtWindow == site.Key, "It goes for the glass");
                 yield return FromOutside(gc, side, site, picture + "_at_the_glass");
+                yield return InItsFace(gc, site, picture);
                 yield return Until(() => WindowRules.Broken(s.World.WindowAt(site.Key)), 40f);
                 Check(WindowRules.Broken(s.World.WindowAt(site.Key)), "It breaks the glass");
             }
@@ -292,6 +373,7 @@ namespace Afterfall.Presentation
             Check(z.IsClimbing, $"An infected climbs in ({z.Mode}, {site.Outward(z.Position):0.0} m from the wall)");
             PlaceInside(side, site, -2.6f, 1.3f);
             yield return Until(() => !z.IsClimbing || z.Climb < WindowRules.InfectedClimbSeconds * 0.56f, 6f);
+            Check(!(gc.CurrentPrompt ?? "").Contains("Climb through"), "Nothing is said of the window it is in: " + (gc.CurrentPrompt ?? "no prompt"));
             yield return Still(picture + "_infected_in_the_window");
             yield return Until(() => !z.IsClimbing || z.Climb < WindowRules.InfectedClimbSeconds * 0.3f, 6f);
             yield return Still(picture + "_infected_over");

@@ -102,6 +102,25 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void TheBelongings_LieBesideTheBody_NotUnderIt([Values(0f, 90f, 217f)] float yaw, [Values(false, true)] bool wallAtTheRight)
+        {
+            GameSession s = TestSupport.NewSession();
+            s.Player.Yaw = yaw;
+            s.Player.Inventory.TryAdd("planks", 3);
+            Vec3 fell = s.Player.Position;
+            Vec3 Side(float turn) => new Vec3((float)System.Math.Sin((yaw + turn) * System.Math.PI / 180.0), 0f, (float)System.Math.Cos((yaw + turn) * System.Math.PI / 180.0));
+            Vec3 right = Side(90f);
+            if (wallAtTheRight)
+                s.RestingPlace = (feet, ahead) => (ahead.X - feet.X) * right.X + (ahead.Z - feet.Z) * right.Z > 0f ? feet + right * 0.2f : ahead;
+            s.DamagePlayer(1000f, "a test");
+            Vec3 pile = s.World.Drops.Values.Single(d => d.IsBelongings).Position;
+            Assert.AreEqual(0.9f, Vec3.DistanceXZ(fell, pile), 0.02f, "out of the way of a body that falls forwards or backwards");
+            Vec3 off = pile - fell, ahead0 = Side(0f);
+            Assert.AreEqual(0f, off.X * ahead0.X + off.Z * ahead0.Z, 0.02f, "to the side");
+            Assert.AreEqual(wallAtTheRight ? -0.9f : 0.9f, off.X * right.X + off.Z * right.Z, 0.02f);
+        }
+
+        [Test]
         public void Zombie_DetectsChasesAndDamagesPlayer_ThenDiesToMelee()
         {
             GameSession s = TestSupport.NewSession(4242);

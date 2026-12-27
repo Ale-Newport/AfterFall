@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
@@ -77,6 +78,16 @@ namespace Afterfall.Services
 
         /// <summary>Whether the survivor is on the room's side of a window.</summary>
         public bool InsideWindow(WindowSite site) => site.Outward(Player.Position) < 0f;
+
+        /// <summary>
+        /// Whether one of the infected is in a window, or <paramref name="foe"/>, the one in front of the survivor, stands before it on
+        /// their side. One that beats at it from the other side is not in the way: it is what the planks are for.
+        /// </summary>
+        public bool WindowBlocked(string key, EntityId foe)
+        {
+            if (Zombies.SomeoneIn(key)) return true;
+            return foe.IsValid && World.Zombies.TryGetValue(foe, out ZombieState z) && Windows.TryFind(key, out WindowSite site) && (site.Outward(z.Position) < 0f) == InsideWindow(site);
+        }
 
         /// <summary>The state to change (made now if nobody has touched the window before).</summary>
         private WindowState Touch(WindowSite site)

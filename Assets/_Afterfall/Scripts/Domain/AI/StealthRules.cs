@@ -52,5 +52,16 @@ namespace Afterfall.Domain.AI
         /// <summary>It neither hunts nor has made anybody out: going about its business, or only looking for the source of a noise.</summary>
         public static bool Unaware(ZombieState z) =>
             !z.IsDead && !z.IsDown && z.Awareness < 1f && (z.Mode == ZombieMode.Idle || z.Mode == ZombieMode.Wander || z.Mode == ZombieMode.Investigate || z.Mode == ZombieMode.Search);
+
+        /// <summary>Whether one that is after the survivor, on its feet or knocked down, is within <paramref name="range"/> of them on the same floor.</summary>
+        public static bool Pressed(World.WorldState world, Vec3 survivor, float range)
+        {
+            foreach (ZombieState z in world.Zombies.Values)
+            {
+                if (z.IsDead || Vec3.DistanceXZ(z.Position, survivor) > range || Math.Abs(z.Position.Y - survivor.Y) > 2.5f) continue;
+                if (z.IsDown || (!HuntsAnother(z) && (z.Mode == ZombieMode.Chase || z.Mode == ZombieMode.Attack))) return true;
+            }
+            return false;
+        }
     }
 }

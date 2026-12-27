@@ -345,9 +345,7 @@ namespace Afterfall.Domain.Construction
         public OpResult PackUp(Structure s, Inventory to)
         {
             if (s == null || string.IsNullOrEmpty(s.SourceItem)) return OpResult.Fail("invalid", "That was not set up from an item.");
-            // An alarm clock may be picked up ticking or ringing: that stops it. Any other device going off is too late to touch.
-            bool clock = DeviceRules.StatsOf(_content, s)?.Trigger == DeviceRules.Clock;
-            if (!clock && (s.FuseAt >= 0.0 || s.EndsAt >= 0.0)) return OpResult.Fail("going_off", "Too late: it is going off!");
+            if (DeviceRules.TooLate(_content, s)) return OpResult.Fail("going_off", "Too late: it is going off!");
             string name = Names.Common(_content.Items.NameOf(s.SourceItem));
             // A chest of drawers or a locker comes up only empty and unlocked: what it keeps is the settlement's.
             if (FurnitureRules.IsStorage(s.DefId))

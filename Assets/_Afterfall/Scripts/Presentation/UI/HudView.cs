@@ -48,7 +48,8 @@ namespace Afterfall.Presentation.UI
             _equippedIcon = hand.Put(UiKit.GlyphIcon("hand", "icon-32"));
             _equipped = hand.Put(UiKit.Text("", "hud-equipped"));
 
-            _clock = Root.Put(UiKit.Text("", "hud-clock"));
+            _clock = Root.Put(UiKit.Div("hud-top")).Put(UiKit.Text("", "hud-clock"));
+            _clock.parent.pickingMode = PickingMode.Ignore;
             _mode = Root.Put(UiKit.Text("", "hud-mode"));
             _warnings = Root.Put(UiKit.Text("", "hud-warning", "warn"));
             _crosshair = Root.Put(UiKit.Div("hud-crosshair"));
@@ -128,7 +129,7 @@ namespace Afterfall.Presentation.UI
             UiKit.Show(_vitals, true);
             UiKit.Show(_crosshair, (!tactical || _gc.Input.UsingPad) && !windows && !v.IsDead);
             Minimap.Refresh(!tactical && !v.IsDead);
-            Waypoint.Refresh(!tactical && !windows && !v.IsDead);
+            Waypoint.Refresh(!tactical && !windows && !v.IsDead, Reaches(_vitals, null, null), Reaches(Minimap.Root, _dial, _craftPanel), Hangs(_warnings), Mathf.Max(Hangs(_clock), Hangs(_ui.Toasts)));
             for (int i = 0; i < _hotbar.Length; i++)
             {
                 _hotbar[i].Set(p.Inventory.GetSlot(i), items);
@@ -185,8 +186,9 @@ namespace Afterfall.Presentation.UI
         {
             BuildingDefinition def = _gc.Build.Current;
             ItemCatalog items = _gc.Session.Content.Items;
-            _placeTitle.text = def.Name;
-            _placeKeys.text = _gc.Input.Hint(_gc.Input.UsingPad ? "[LMB] place · [R] rotate · [RMB] cancel" : "[LMB] place · [R] / wheel rotate · [RMB] cancel · [B] change");
+            _placeTitle.text = _gc.Build.Doing;
+            _placeKeys.text = _gc.Input.Hint(_gc.Input.UsingPad ? "[LMB] place · [R] rotate · [RMB] cancel" : "[LMB] place · [R] / wheel rotate · [RMB] cancel" + (_gc.Build.FromItem ? "" : " · [B] change"));
+            UiKit.Show(_placeCost, !_gc.Build.FromItem);
             if (def.Id != _costShown)
             {
                 // One chip per material, built when the blueprint changes and updated every frame.

@@ -1,5 +1,7 @@
 using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.World;
+using Afterfall.Services;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -11,14 +13,15 @@ namespace Afterfall.Presentation.UI
     /// </summary>
     public sealed class WaypointIndicator
     {
-        private const float Margin = 46f;
-
-        /// <summary>How high above the lower edge an arrow is pinned.</summary>
-        private const float AboveHud = 300f;
+        /// <summary>While one of the infected is after the survivor this near, the name gives way to what matters.</summary>
+        private const float FightRange = 12f, LookEvery = 0.25f;
 
         private readonly GameController _gc;
         private readonly VisualElement _icon, _arrow;
         private readonly Label _label;
+        private float _lookAt, _nameWidth = 200f;
+        private bool _fight;
+        private int _shownVersion = -1, _shownMetres = -1, _shownRoad = -1;
 
         public VisualElement Root { get; }
 
@@ -38,7 +41,9 @@ namespace Afterfall.Presentation.UI
         /// <summary>True when the marker sits over the waypoint itself (it is on screen).</summary>
         public bool OnScreen { get; private set; }
 
-        public void Refresh(bool visible)
+        /// <param name="left">How high the readouts in the lower left corner reach now, from the foot of the panel; <paramref name="right"/> those at the right.</param>
+        /// <param name="warnings">How far down those in the upper left corner reach; <paramref name="messages"/> those at the right.</param>
+        public void Refresh(bool visible, float left, float right, float warnings, float messages)
         {
             MapNavigation nav = _gc.Session.World.Navigation;
             IPanel panel = Root.panel;
@@ -48,42 +53,44 @@ namespace Afterfall.Presentation.UI
                 return;
             }
             UiKit.Show(Root, true);
-            Camera cam = _gc.CameraRig.Camera;
-            Vector3 target = nav.Waypoint.ToUnity() + Vector3.up * 2f;
-            Vector3 sp = cam.WorldToScreenPoint(target);
-            bool behind = sp.z < 0f;
-            Vector2 panelSize = panel.visualTree.layout.size;
-            Vector2 p = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(behind ? Screen.width - sp.x : sp.x, Screen.height - (behind ? Screen.height - sp.y : sp.y)));
-            Vector2 centre = panelSize * 0.5f;
-            Vector2 min = new Vector2(Margin, Margin), max = panelSize - new Vector2(Margin, Margin + 60f);
-            OnScreen = !behind && p.x >= min.x && p.y >= min.y && p.x <= max.x && p.y <= max.y;
-            if (!OnScreen)
+            if (Time.unscaledTime >= _lookAt)
             {
-                // Pin to the screen edge along the direction from the centre.
-                // (A point behind the camera was mirrored above, so it pins to the side it lies on.)
-                // The lower corners belong to the vitals, the instruments and the minimap.
-                float low = Mathf.Max(centre.y + 30f, panelSize.y - AboveHud);
-                Vector2 d = p - centre;
-                if (d.sqrMagnitude < 1f) d = Vector2.down;
-                float sx = d.x != 0f ? ((d.x > 0 ? max.x : min.x) - centre.x) / d.x : float.MaxValue;
-                float sy = d.y != 0f ? ((d.y > 0 ? low : min.y) - centre.y) / d.y : float.MaxValue;
-                float k = Mathf.Min(Mathf.Abs(sx), Mathf.Abs(sy));
-                p = centre + d * k;
-                float angle = Mathf.Atan2(d.x, -d.y) * Mathf.Rad2Deg;
-                _arrow.style.rotate = new Rotate(new Angle(angle, AngleUnit.Degree));
+                _lookAt = Time.unscaledTime + LookEvery;
+                _fight = StealthRules.Pressed(_gc.Session.World, _gc.Session.Player.Position, FightRange);
             }
+            Name(nav);
+            float width = _label.layout.width;
+            if (width > 1f) _nameWidth = width;
+
+            Vector3 sp = _gc.CameraRig.Camera.WorldToScreenPoint(nav.Waypoint.ToUnity() + Vector3.up * 2f);
+            // A point behind the camera comes out mirrored: turned back, it is on the side it lies on.
+            bool behind = sp.z < 0f;
+            Vector2 size = panel.visualTree.layout.size;
+            Vector2 p = RuntimePanelUtils.ScreenToPanel(panel, behind ? new Vector2(Screen.width - sp.x, sp.y) : new Vector2(sp.x, Screen.height - sp.y));
+            var place = new WaypointPlace(size.x, size.y, p.x, p.y, behind, _nameWidth, left, right, warnings, messages);
+            OnScreen = place.OnScreen;
             UiKit.Show(_arrow, !OnScreen);
             UiKit.Show(_icon, OnScreen);
-            Root.style.left = p.x;
-            Root.style.top = p.y;
-            // Keep the name on screen when the marker is pinned to a side edge.
-            float shift = p.x < 220f ? 0f : p.x > panelSize.x - 220f ? -100f : -50f;
-            _label.style.translate = new Translate(Length.Percent(shift), 0f);
-            float metres = Vec3.DistanceXZ(_gc.Session.Player.Position, nav.Waypoint);
+            UiKit.Show(_label, !_fight);
+            Root.style.opacity = _fight ? 0.5f : 1f;
+            Root.style.left = place.X;
+            Root.style.top = place.Y;
+            if (!OnScreen) _arrow.style.rotate = new Rotate(new Angle(place.Angle, AngleUnit.Degree));
+            _label.style.left = place.Name - place.X;
+        }
+
+        /// <summary>Its name and distance, written again only when a number changes.</summary>
+        private void Name(MapNavigation nav)
+        {
+            float metres = Vec3.DistanceXZ(_gc.Session.Player.Position, nav.Waypoint), byRoad = _gc.Session.Routes.Remaining;
             RoadRoute route = _gc.Session.Routes.Route;
-            _label.text = route != null && !route.Direct && _gc.Session.Routes.Remaining > metres + 50f
-                ? $"{nav.WaypointLabel} · {MapGeometry.Distance(metres)} ({MapGeometry.Distance(_gc.Session.Routes.Remaining)} by road)"
-                : $"{nav.WaypointLabel} · {MapGeometry.Distance(metres)}";
+            bool road = route != null && !route.Direct && byRoad > metres + 50f;
+            int far = Mathf.RoundToInt(metres), along = road ? Mathf.RoundToInt(byRoad) : -1;
+            if (nav.Version == _shownVersion && far == _shownMetres && along == _shownRoad) return;
+            _shownVersion = nav.Version;
+            _shownMetres = far;
+            _shownRoad = along;
+            _label.text = road ? $"{nav.WaypointLabel} · {MapGeometry.Distance(metres)} ({MapGeometry.Distance(byRoad)} by road)" : $"{nav.WaypointLabel} · {MapGeometry.Distance(metres)}";
         }
     }
 }

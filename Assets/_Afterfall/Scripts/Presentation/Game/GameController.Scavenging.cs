@@ -102,12 +102,12 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// What holding X (take apart, force, take planks off) or F (board up) does to the thing aimed at. Runs before the
-        /// demolish key: true while one of these jobs is in hand.
+        /// demolish key: true while one of these jobs is in hand. <paramref name="here"/>: the key was pressed at this thing.
         /// </summary>
-        private bool HoldJob()
+        private bool HoldJob(bool here)
         {
-            bool down = Input.Deconstruct.IsPressed() || ScriptedHold == Held.TakeApart, up = !down && (Input.Engine.IsPressed() || ScriptedHold == Held.BoardUp);
-            HeldJob job = down || up ? JobAt(_target, up) : HeldJob.None;
+            bool down = Pulls, up = !down && Boards;
+            HeldJob job = here && (down || up) ? JobAt(_target, up) : HeldJob.None;
             if (job == HeldJob.None)
             {
                 if (_job != HeldJob.None) EndJob();

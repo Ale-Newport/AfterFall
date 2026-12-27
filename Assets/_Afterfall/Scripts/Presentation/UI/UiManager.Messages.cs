@@ -141,8 +141,8 @@ namespace Afterfall.Presentation.UI
             float free = screen.xMax - window.xMax - 30f;
             bool beside = !cut || free >= LeastColumn;
             var foot = new WindowFoot(window.width > 0f ? screen.yMax - window.yMax : 0f, window.xMin - screen.xMin, window.width, screen.width, help,
-                _hud != null && _hud.InCorner(window, screen), _hud != null && !help ? _hud.HotbarEnd - screen.xMin : 0f);
-            _hud?.SetWindow(window, screen, foot);
+                _hud != null && _hud.InCorner(window, screen), _hud != null && !help ? _hud.HotbarEnd(window) - screen.xMin : 0f, _hud != null ? _hud.MapStands(window, screen) : 0f);
+            _hud?.SetWindow(window, screen, foot, !beside);
             UiKit.SetClass(_toastColumn, "toasts--row", !beside && foot.Row);
             UiKit.SetClass(_toastColumn, "toasts--over", !beside && !foot.Row);
             UiKit.SetClass(_toastColumn, "toasts--small", !beside && foot.Small);

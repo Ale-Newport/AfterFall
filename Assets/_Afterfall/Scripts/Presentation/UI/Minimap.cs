@@ -18,9 +18,9 @@ namespace Afterfall.Presentation.UI
         private static readonly float[] Zooms = { 0.35f, 0.6f, 1f, 1.8f, 3f };
 
         private readonly GameController _gc;
-        private readonly VisualElement _disc, _image, _detail, _fog, _symbols, _north;
+        private readonly VisualElement _face, _disc, _image, _detail, _fog, _symbols, _north, _info, _goal;
         private readonly MapLine _route;
-        private readonly Label _info;
+        private readonly Label _turn, _goalName, _goalLeft, _place, _bearing;
         private readonly List<MapSymbol> _found = new List<MapSymbol>();
         private int _zoom = 2;
         private float _nextRefresh, _lastHeading, _lastScale;
@@ -34,15 +34,23 @@ namespace Afterfall.Presentation.UI
             _gc = gc;
             Root = UiKit.Div("minimap");
             Root.pickingMode = PickingMode.Ignore;
-            _disc = Root.Put(UiKit.Div("minimap-disc"));
+            _face = Root.Put(UiKit.Div("minimap-face"));
+            _disc = _face.Put(UiKit.Div("minimap-disc"));
             _image = _disc.Put(UiKit.Div("map-layer"));
             _detail = _disc.Put(UiKit.Div("map-layer"));
             _fog = _disc.Put(UiKit.Div("map-layer"));
             _route = _disc.Put(new MapLine());
             _symbols = _disc.Put(UiKit.Div("map-layer"));
-            _north = Root.Put(UiKit.Text("N", "minimap-north"));
-            _info = Root.Put(UiKit.Text("", "minimap-info"));
-            foreach (VisualElement e in new[] { _disc, _image, _detail, _fog, _symbols, _north, _info }) e.pickingMode = PickingMode.Ignore;
+            _north = _face.Put(UiKit.Text("N", "minimap-north"));
+            // The next turn, the waypoint with the way left, the place, and the heading: a line each, and the map stands on them.
+            _info = Root.Put(UiKit.Div("minimap-info"));
+            _turn = _info.Put(UiKit.Text("", "minimap-line", "minimap-turn"));
+            _goal = _info.Put(UiKit.Div("row", "minimap-goal"));
+            _goalName = _goal.Put(UiKit.Text("", "minimap-line", "minimap-name"));
+            _goalLeft = _goal.Put(UiKit.Text("", "minimap-line", "minimap-left"));
+            _place = _info.Put(UiKit.Text("", "minimap-line"));
+            _bearing = _info.Put(UiKit.Text("", "minimap-line"));
+            foreach (VisualElement e in new[] { _face, _disc, _image, _detail, _fog, _symbols, _north, _info, _turn, _goal, _goalName, _goalLeft, _place, _bearing }) e.pickingMode = PickingMode.Ignore;
         }
 
         private readonly List<VisualElement> _pool = new List<VisualElement>();
@@ -178,22 +186,25 @@ namespace Afterfall.Presentation.UI
             MapNavigation nav = w.Navigation;
             string place = w.Layout.PoiAt(me.x, me.z) is PoiInfo poi && w.Exploration.DiscoveredPois.Contains(poi.Id) ? poi.Name : "";
             PlanRoom room = w.Layout.RoomAt(me.ToSim(), out PlacedPlan building);
-            if (room != null) place = $"{building.Plan.Name} — {room.Name}";
-            string guidance = _gc.Session.Routes.Guidance();
-            string waypoint = !nav.HasWaypoint ? ""
-                : guidance != null ? OnTwoLines(nav.WaypointLabel, guidance)
-                : $"{nav.WaypointLabel} · {MapGeometry.Distance(Vec3.DistanceXZ(new Vec3(me.x, 0f, me.z), nav.Waypoint))}\u00A0{MapGeometry.Cardinal(MapGeometry.Bearing(new Vec3(me.x, 0f, me.z), nav.Waypoint))}";
+            // The room first: a line too long for the width ends in the name of the house.
+            if (room != null) place = $"{room.Name} · {building.Plan.Name}";
+            _gc.Session.Routes.Guide(out string turn, out string far);
+            if (nav.HasWaypoint && far.Length == 0)
+                far = $"{MapGeometry.Distance(Vec3.DistanceXZ(new Vec3(me.x, 0f, me.z), nav.Waypoint))} {MapGeometry.Cardinal(MapGeometry.Bearing(new Vec3(me.x, 0f, me.z), nav.Waypoint))}";
+            Say(_turn, turn);
+            Say(_goalName, nav.HasWaypoint ? nav.WaypointLabel : "");
+            Say(_goalLeft, nav.HasWaypoint ? far : "");
+            UiKit.Show(_goal, nav.HasWaypoint);
+            Say(_place, place);
             // A compass in the backpack gives the heading to the degree.
-            string bearing = Afterfall.Domain.Items.CompassRules.Reading(_gc.Session.Player.Inventory, _gc.Session.Content.Items, heading);
-            _info.text = string.Join("\n", new[] { place, waypoint, bearing }).Trim('\n').Replace("\n\n", "\n");
-            UiKit.Show(_info, _info.text.Length > 0);
+            Say(_bearing, Afterfall.Domain.Items.CompassRules.Reading(_gc.Session.Player.Inventory, _gc.Session.Content.Items, heading));
+            UiKit.Show(_info, nav.HasWaypoint || place.Length > 0 || _bearing.text.Length > 0);
         }
 
-        // "Your house · 4.6 km to go" and the next turn under it: broken by its own length the line would part a number from its unit.
-        private static string OnTwoLines(string label, string guidance)
+        private static void Say(Label line, string text)
         {
-            int cut = guidance.IndexOf(" · ", System.StringComparison.Ordinal);
-            return cut < 0 ? $"{label} · {guidance}" : $"{label} · {guidance.Substring(cut + 3)}\n{guidance.Substring(0, cut)}";
+            if (line.text != text) line.text = text;
+            UiKit.Show(line, text.Length > 0);
         }
     }
 }

@@ -114,6 +114,10 @@ namespace Afterfall.Domain.Items
         /// <summary>The device stats of what <paramref name="s"/> was set down from, or null.</summary>
         public static DeviceStats StatsOf(ContentDatabase content, Structure s) =>
             s == null || string.IsNullOrEmpty(s.SourceItem) || !content.Items.TryGet(s.SourceItem, out ItemDefinition d) ? null : d.Device;
+
+        /// <summary>Whether it is too late to pick a device up again: its fuse is lit, it is going off, or it is spent. An alarm clock may be picked up at any time, which stops it.</summary>
+        public static bool TooLate(ContentDatabase content, Structure s) =>
+            s != null && (s.FuseAt >= 0.0 || s.EndsAt >= 0.0) && StatsOf(content, s)?.Trigger != Clock;
     }
 
     /// <summary>A device went off at <see cref="Position"/> (the view's flash, flames or smoke).</summary>

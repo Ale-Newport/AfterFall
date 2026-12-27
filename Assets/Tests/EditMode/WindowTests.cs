@@ -594,6 +594,73 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void WhileOneBeatsAtIt_AWindowIsOfferedBoardedUpAndShut_AndRefusesWithAReasonOnceItIsInIt()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house);
+            Give(g, "hammer", 1);
+            Give(g, DismantleRules.PlankItem, 4);
+            Give(g, DismantleRules.NailItem, 12);
+            Stand(g, site, true);
+            ZombieState z = Hunter(g, house, site);
+            Reached Taken() => ReachRules.InFight(KeyTarget.Window, true, false, false, false, g.WindowBlocked(site.Key, z.Id));
+            Think(g, 5, () => z.AtWindow == site.Key && site.DistanceTo(z.Position) <= ZombieSystem.StrikeReach);
+            Assert.AreEqual(site.Key, z.AtWindow);
+            Assert.IsTrue(StealthRules.Pressed(g.World, g.Player.Position, ReachRules.FightRange), "It is after the survivor, a step from the glass.");
+            Assert.AreEqual(Reached.Offered, Taken());
+            OpResult nailed = Keep(() => g.BoardWindow(site.Key, 0.2), g);
+            Assert.IsTrue(nailed.Ok, nailed.Message);
+            Assert.AreEqual(1, WindowRules.Planks(g.World.WindowAt(site.Key)), "A plank goes up in its face.");
+
+            WindowState s = g.World.WindowAt(site.Key);
+            s.PlankHealth = 0f;
+            s.Open = true;
+            Assert.AreEqual(Reached.Offered, Taken());
+            OpResult shut = g.CloseWindow(site.Key);
+            Assert.IsTrue(shut.Ok, shut.Message);
+
+            s = g.World.WindowAt(site.Key);
+            if (s == null) g.World.Windows[site.Key] = s = new WindowState();
+            s.Open = true;
+            Assert.IsTrue(g.Zombies.ClimbThrough(z, site.Key));
+            Assert.AreEqual(Reached.Unnamed, Taken(), "Its name gives way to what climbs in,");
+            foreach (OpResult r in new[] { g.CloseWindow(site.Key), g.CanClimb(site.Key, out _, out _) }) Assert.AreEqual("blocked", r.Code, "and its keys say why not.");
+            s.Open = false;
+            s.Broken = true;
+            StringAssert.Contains("climbing", g.BoardWindow(site.Key, 0.2).Message);
+
+            Think(g, 6, () => !z.IsClimbing);
+            Assert.Less(site.Outward(z.Position), 0f);
+            Assert.AreEqual(Reached.Unnamed, Taken(), "It stands in the room before the window.");
+            Assert.IsFalse(g.WindowBlocked(site.Key, EntityId.None), "With nobody in front of the survivor the window is free again.");
+            Stand(g, site, false);
+            Assert.IsFalse(g.WindowBlocked(site.Key, z.Id), "From outside it is behind the window, not before it.");
+        }
+
+        [Test]
+        public void APlankBegunAtTheFirstBlow_IsUpBeforeTheGlassGives([Values(0.9f, 1.05f, 1.3f)] float away)
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house);
+            Give(g, "hammer", 1);
+            Give(g, DismantleRules.PlankItem, 4);
+            Give(g, DismantleRules.NailItem, 12);
+            Stand(g, site, true, away);
+            Hunter(g, house, site);
+            Think(g, 10, () => (g.World.WindowAt(site.Key)?.GlassHealth ?? WindowRules.GlassHealth) < WindowRules.GlassHealth);
+            Assert.Less(g.World.WindowAt(site.Key).GlassHealth, WindowRules.GlassHealth, "It beats at the glass.");
+            OpResult nailed = Keep(() =>
+            {
+                OpResult r = g.BoardWindow(site.Key, 0.2);
+                g.Zombies.Tick(0.2);
+                return r;
+            }, g, 20);
+            Assert.IsTrue(nailed.Ok, nailed.Message);
+            Assert.AreEqual(1, WindowRules.Planks(g.World.WindowAt(site.Key)));
+            Assert.IsFalse(WindowRules.Broken(g.World.WindowAt(site.Key)), "Three blows break it, the plank takes less.");
+        }
+
+        [Test]
         public void OneThrownBack_ComesUpToTheWindowBeforeItStrikesAgain()
         {
             GameSession g = AtHome(out PlacedPlan house);

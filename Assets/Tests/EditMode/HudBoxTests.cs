@@ -56,7 +56,7 @@ namespace Afterfall.Tests
             float width = 1920f / scale;
             Dictionary<string, string> row = Rule(".hud-prompt--row"), dial = Rule(".drive-dial"), map = Rule(".minimap"), craft = Rule(".hud-craft");
             float rowTop = Px(row["bottom"], 0f) + 2f * Px(row["padding"], 0f) + 2f * KeyLine, rowEnds = width - Px(row["right"], width);
-            float mapBegins = width - Px(map["right"], width) - Px(map["width"], width), mapTop = Px(map["bottom"], 0f) + Px(map["height"], 0f);
+            float mapBegins = width - Px(map["right"], width) - Px(map["width"], width), mapTop = MapTop(4);
             float dialEnds = width - Px(dial["right"], width), dialBottom = Px(dial["bottom"], 0f), dialTop = dialBottom + Px(dial["height"], 0f);
             Assert.GreaterOrEqual(dialBottom, rowTop, "two lines of keys end below the instruments");
             Assert.LessOrEqual(rowEnds, mapBegins, "the keys end before the minimap");
@@ -66,6 +66,50 @@ namespace Afterfall.Tests
             float radius = Px(dial["width"], 0f) * 0.5f, off = width - Px(craft["right"], width) - Px(craft["width"], width) - (dialEnds - radius);
             float faceTop = off >= radius ? 0f : dialTop - radius + (float)Math.Sqrt(radius * radius - Math.Max(0f, off) * Math.Max(0f, off));
             Assert.LessOrEqual(faceTop, Px(craft["bottom"], 0f), "the face of the instruments ends below that list");
+        }
+
+        /// <summary>How high the minimap reaches with that many lines under it.</summary>
+        private static float MapTop(int lines)
+        {
+            Dictionary<string, string> map = Rule(".minimap"), face = Rule(".minimap-face");
+            float below = lines == 0 ? 0f : lines * Px(Rule(".minimap-line")["height"], 0f) + 2f * Px(Rule(".minimap-info")["padding"], 0f);
+            return Px(map["bottom"], 0f) + Math.Max(Px(map["min-height"], 0f), Px(face["height"], 0f) + Px(face["margin-bottom"], 0f) + below);
+        }
+
+        [Test]
+        public void UnderTheMinimap_EveryLineIsOnTheScreen_AndOneMoreLiftsTheMap()
+        {
+            // The box hangs from its lower edge and grows upwards, so nothing of it can fall off the screen.
+            Assert.IsFalse(Rule(".minimap").ContainsKey("top"));
+            Assert.IsFalse(Rule(".minimap").ContainsKey("height"), "it is as high as what it holds");
+            Assert.GreaterOrEqual(Px(Rule(".minimap")["bottom"], 0f), 10f);
+            // The turn, the waypoint and the place stand under it all the time in a town: the map does not hop as they come and go.
+            Assert.AreEqual(MapTop(0), MapTop(3), 0.01f, "the turn, the waypoint and the place have room below it");
+            Assert.Greater(MapTop(4), MapTop(3), "the compass lifts it by a line");
+            foreach (string part in new[] { "white-space", "overflow", "text-overflow" }) Assert.IsTrue(Rule(".minimap-line").ContainsKey(part), "a line is never broken in two");
+            Assert.AreEqual("0", Rule(".minimap-left")["flex-shrink"], "the way left is never cut, the name of the place is");
+        }
+
+        [Test]
+        public void WhatIsReadAgainstTheSky_HasADarkBacking()
+        {
+            foreach (string name in new[] { ".hud-clock", ".hud-saving", ".hud-warning", ".hud-condition-name", ".waypoint-label" })
+            {
+                Match m = Regex.Match(Rule(name)["background-color"], @"rgba\(\d+, \d+, \d+, ([\d.]+)\)");
+                Assert.IsTrue(m.Success, name);
+                Assert.GreaterOrEqual(float.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), 0.55f, name);
+            }
+            // The clock ends above the messages and the panels of the strategic view: 20 px letters with their padding.
+            float clock = Px(Rule(".hud-top")["top"], 0f) + 1.3f * Px(Rule(".hud-clock")["font-size"], 0f) + 2f * Px(Rule(".hud-clock")["padding"], 0f);
+            Assert.LessOrEqual(clock, Px(Rule(".toasts")["top"], 0f));
+            Assert.LessOrEqual(clock, Px(Rule(".tactical-right")["top"], 0f));
+        }
+
+        [Test]
+        public void TheNameOfTheWaypoint_EndsWhereItsPlaceIsReckonedToEnd()
+        {
+            Dictionary<string, string> name = Rule(".waypoint-label");
+            Assert.LessOrEqual(Px(name["top"], 0f) + 1.3f * Px(name["font-size"], 0f) + 2f * Px(name["padding"], 0f), Afterfall.Services.WaypointPlace.Under);
         }
     }
 }

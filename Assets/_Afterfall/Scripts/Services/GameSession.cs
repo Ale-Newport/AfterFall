@@ -441,7 +441,7 @@ namespace Afterfall.Services
                 parts.Add($"+{a.Quantity} {Content.Items.NameOf(a.ItemId)}");
                 Events.Publish(new ItemsGathered(node.Id, a.ItemId, a.Quantity));
             }
-            if (node.Depleted) parts.Add($"({def.Name} exhausted)");
+            if (node.Depleted) parts.Add(HarvestRules.IsTree(def) ? "(the tree is down)" : "(nothing left)");
             return OpResult.Success(parts.Count > 0 ? string.Join("  ", parts) : "Nothing useful this time.");
         }
 
@@ -534,7 +534,7 @@ namespace Afterfall.Services
             p.Inventory.ClearAll();
             EntityId dropId = EntityId.None;
             bool turned = Turn(stacks, p.Position);
-            if (!turned && stacks.Count > 0) dropId = Construction.CreateDrop(stacks, p.Position, "Your belongings", true).Id;
+            if (!turned && stacks.Count > 0) dropId = Construction.CreateDrop(stacks, BesidePlayer(0.9f), "Your belongings", true).Id;
             p.Deaths++;
             World.Metrics.Deaths++;
             Events.Publish(new PlayerDied(p.Position, cause, dropId, turned));
@@ -1169,9 +1169,20 @@ namespace Afterfall.Services
         /// </summary>
         public Func<Vec3, Vec3, Vec3> RestingPlace { get; set; }
 
-        private Vec3 InFrontOfPlayer(float distance)
+        private Vec3 InFrontOfPlayer(float distance) => FromPlayer(0f, distance);
+
+        /// <summary>At the survivor's side, where a body that falls forwards or backwards does not come to lie: right, or left where the right is taken.</summary>
+        private Vec3 BesidePlayer(float distance)
         {
-            double r = Player.Yaw * Math.PI / 180.0;
+            Vec3 right = FromPlayer(90f, distance);
+            if (Vec3.DistanceXZ(right, Player.Position) > distance * 0.75f) return right;
+            Vec3 left = FromPlayer(-90f, distance);
+            return Vec3.DistanceXZ(left, Player.Position) > Vec3.DistanceXZ(right, Player.Position) ? left : right;
+        }
+
+        private Vec3 FromPlayer(float turn, float distance)
+        {
+            double r = (Player.Yaw + turn) * Math.PI / 180.0;
             var p = new Vec3(Player.Position.X + (float)Math.Sin(r) * distance, Player.Position.Y, Player.Position.Z + (float)Math.Cos(r) * distance);
             if (World.Layout != null) p.Y = Math.Max(p.Y, World.Layout.HeightAt(p.X, p.Z));
             return RestingPlace?.Invoke(Player.Position, p) ?? p;

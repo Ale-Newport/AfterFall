@@ -613,7 +613,8 @@ namespace Afterfall.Presentation
             _target = null;
             if (!GameplayInputActive || Build.IsPlacing) return;
             _target = FindTarget();
-            string prompt = _target != null ? _target.Prompt(this) : NearWater() ? WaterPrompt() : null;
+            bool here = HoldsHere();
+            string prompt = _quiet ? null : _target != null ? _target.Prompt(this) : NearWater() ? WaterPrompt() : null;
 
             GameInput i = Input;
             // Fuel flowing (pumping, pouring, siphoning): the survivor stays at it; E stops it, and so does a fight.
@@ -636,7 +637,7 @@ namespace Afterfall.Presentation
                 // Held on from something else, E opens no window.
                 _easeRefused = true;
                 if (_target != null) _target.Interact(this);
-                else if (NearWater())
+                else if (!_quiet && NearWater())
                 {
                     OpResult r = Session.DrinkFromWater();
                     Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
@@ -657,7 +658,7 @@ namespace Afterfall.Presentation
             if (i.Lights.WasPressedThisFrame()) ToggleCarriedLight();
 
             // X at an animal unties its bow tie; at a vehicle that is locked, without its key, it smashes a window.
-            bool pull = i.Deconstruct.IsPressed() && !_jobStopped;
+            bool pull = here && Pulls && !_jobStopped;
             if (pull && _target is AnimalView beast && Session.World.Animals.TryGetValue(beast.Id, out Afterfall.Domain.Animals.AnimalState worn) && worn.BowTie.Length > 0)
             {
                 if (HeldLongEnough("Untying the bow tie", 0.6f))
@@ -680,13 +681,13 @@ namespace Afterfall.Presentation
             }
 
             // X at furniture, a locked or boarded door: take it apart, force it, free it. F at a door: board it up.
-            if (HoldJob())
+            if (HoldJob(here))
             {
                 _demolishHold = 0f;
                 return;
             }
 
-            if (_target is StructureView sv && i.Deconstruct.IsPressed())
+            if (_target is StructureView sv && here && Pulls)
             {
                 if (HeldLongEnough("Demolishing " + sv.Def.Name, 1.2f))
                 {
@@ -708,6 +709,8 @@ namespace Afterfall.Presentation
         private IInteractable FindTarget()
         {
             AimPoint = null;
+            _quiet = false;
+            LookForFight();
             Ray ray = CameraRig.AimRay(false);
             float camToPlayer = Vector3.Distance(ray.origin, Player.transform.position + Vector3.up * 1.4f);
             if (Physics.Raycast(ray, out RaycastHit hit, camToPlayer + VehicleService.HailRange, Layers.InteractMask, QueryTriggerInteraction.Collide))
@@ -716,42 +719,34 @@ namespace Afterfall.Presentation
                 if (it != null && (hit.distance <= camToPlayer + 3.5f || it is TrafficDriver) &&
                     Vector3.Distance(Player.transform.position, hit.point) <= (it is TrafficDriver ? VehicleService.HailRange : GameSession.InteractRange + 1.2f) && InSight(it, hit.point))
                 {
+                    // It is what is meant: while it has to wait, nothing beside it gets its keys.
+                    Reached how = Taken(it);
+                    _quiet = how != Reached.Offered;
+                    if (how == Reached.LeftAlone) return null;
                     AimPoint = hit.point;
                     return it;
                 }
             }
-            // Fallback: nearest interactable in front of the player (helps at close range).
+            // Fallback: the nearest interactable before the player and about where they look (helps at close range).
             Vector3 center = Player.transform.position + Player.transform.forward * 1.2f + Vector3.up;
             int mask = Layers.Mask(Layers.Interactable, Layers.Resource, Layers.Structure, Layers.Prop);
             int count = Physics.OverlapSphereNonAlloc(center, 1.6f, _nearTargets, mask, QueryTriggerInteraction.Collide);
             Collider[] near = count == _nearTargets.Length ? Physics.OverlapSphere(center, 1.6f, mask, QueryTriggerInteraction.Collide) : _nearTargets;
             IInteractable best = null;
-            WindowPane window = null;
-            float bestD = float.MaxValue, windowD = float.MaxValue;
+            float bestD = float.MaxValue;
             for (int i = 0; i < (near == _nearTargets ? count : near.Length); i++)
             {
                 Collider c = near[i];
                 IInteractable it = c.GetComponentInParent<IInteractable>();
                 if (it == null) continue;
                 float d = Vector3.Distance(Player.transform.position, it.FocusPoint);
-                // A window behind something else is only meant when it is looked at.
-                if (it is WindowPane pane)
-                {
-                    if (d < windowD && InSight(it, c.ClosestPoint(Player.transform.position + Vector3.up * 1.2f)))
-                    {
-                        windowD = d;
-                        window = pane;
-                    }
-                    continue;
-                }
-                if (d >= bestD || !InSight(it, c.ClosestPoint(Player.transform.position + Vector3.up * 1.2f))) continue;
-                if (d < bestD)
-                {
-                    bestD = d;
-                    best = it;
-                }
+                if (d >= bestD) continue;
+                Vector3 point = c.ClosestPoint(Player.transform.position + Vector3.up * 1.2f);
+                if (!Meant(it, point) || Taken(it) == Reached.LeftAlone || !InSight(it, point)) continue;
+                bestD = d;
+                best = it;
             }
-            return best ?? window;
+            return best;
         }
 
         /// <summary>Interactables within 3 m of the survivor, with their distance and whether they are in sight (tour diagnostics).</summary>
@@ -1348,9 +1343,9 @@ namespace Afterfall.Presentation
             string engine = state.EngineOn ? "[F] Engine off" : problem.Length == 0 ? "[F] Start engine" : canHotwire ? (missing.Length == 0 ? $"[Hold F] Hotwire ({chance * 100f:0}%)" : $"Hotwiring {missing}") : problem;
             string lights = v.Lights == VehicleView.LightMode.Auto ? "auto" : v.Lights == VehicleView.LightMode.On ? "on" : "off";
             string radio = Afterfall.Domain.Vehicles.CarRadio.Has(v.Def) ? " · [T] radio" : "";
-            // A sentence that says why it will not start takes the room of what only a running car can do.
-            string wheel = state.EngineOn || problem.Length == 0 ? " · [W/S] drive · [A/D] steer" : "";
-            CurrentPrompt = $"{engine}{wheel} · [Space] handbrake · [H] horn · [L] lights ({lights}){radio} · [E] get out · [R] trunk";
+            // What only a running car can do is not offered before the engine runs: the row stays short.
+            string wheel = state.EngineOn ? " · [W/S] drive · [A/D] steer · [Space] handbrake" : "";
+            CurrentPrompt = $"{engine}{wheel} · [H] horn · [L] lights ({lights}){radio} · [E] get out · [R] trunk";
         }
 
         /// <summary>Finds clear, level ground for a vehicle about <paramref name="distance"/> ahead of the survivor (creative spawning).</summary>
