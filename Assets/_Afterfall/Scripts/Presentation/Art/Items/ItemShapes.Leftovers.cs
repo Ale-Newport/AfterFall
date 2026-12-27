@@ -131,9 +131,11 @@ namespace Afterfall.Presentation.Art.Items
             Prim.Disc(m, Xf.Move(-r * 0.15f, top + h * 0.035f, r * 0.42f) * Xf.RotX(90f), r * 0.17f, 0f, 16, P3.Up, label);
             m.Surface = ItemSurface.Rubber;
             Rgba black = new Rgba(0.1f, 0.1f, 0.1f, 1f);
-            Prim.Tube(m, Xf.Identity, new[] { new P3(-r * 0.3f, top + h * 0.02f, -r * 0.1f), new P3(-r * 1.1f, top - h * 0.02f, -r * 0.2f),
-                new P3(-r * 1.3f, body * 0.6f, -r * 0.5f), new P3(-r * 1.15f, body * 0.4f, -r * 0.7f) }, new[] { r * 0.09f }, 8, black);
-            Prim.Cone(m, Xf.Move(-r * 1.15f, body * 0.4f, -r * 0.7f) * Xf.RotX(180f), r * 0.13f, r * 0.08f, h * 0.08f, 10, black);
+            // The hose hangs down its side and points outwards at the end.
+            Prim.Tube(m, Xf.Identity, new[] { new P3(-r * 0.3f, top + h * 0.02f, 0f), new P3(-r * 1.05f, top - h * 0.01f, 0f),
+                new P3(-r * 1.32f, body * 0.72f, 0f), new P3(-r * 1.38f, body * 0.52f, 0f), new P3(-r * 1.65f, body * 0.42f, 0f), new P3(-r * 2f, body * 0.4f, 0f) }, new[] { r * 0.09f }, 8, black);
+            Prim.Cone(m, Xf.Move(-r * 1.98f, body * 0.4f, 0f) * Xf.RotZ(90f), r * 0.1f, r * 0.17f, h * 0.1f, 10, black);
+            m.Spout = new P3(-r * 1.98f - h * 0.1f, body * 0.4f, 0f);
         }
 
         /// <summary>A pocket watch lying face up: a round case, the crown and bow at twelve, a white dial with hands, its chain trailing off. Colours: case, dial, chain.</summary>

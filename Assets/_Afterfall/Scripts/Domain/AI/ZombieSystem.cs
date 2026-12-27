@@ -40,6 +40,13 @@ namespace Afterfall.Domain.AI
         WayToGoal WayTo(ZombieState zombie, Vec3 place);
     }
 
+    /// <summary>For adapters that know the walls around an infected.</summary>
+    public interface IRoomAdapter
+    {
+        /// <summary>How far an infected gets on its way straight to <paramref name="place"/>, a step away.</summary>
+        Vec3 Towards(ZombieState zombie, Vec3 place);
+    }
+
     /// <summary>
     /// Bridges the pure AI to a physical world. The game implements it with raycasts and
     /// NavMeshAgents; tests use <see cref="DirectZombieAdapter"/>.
@@ -52,7 +59,7 @@ namespace Afterfall.Domain.AI
     }
 
     /// <summary>Straight-line movement with unobstructed sight. Used headless and in tests.</summary>
-    public sealed class DirectZombieAdapter : IZombieWorldAdapter
+    public sealed class DirectZombieAdapter : IZombieWorldAdapter, IRoomAdapter
     {
         private readonly Dictionary<EntityId, Vec3> _destinations = new Dictionary<EntityId, Vec3>();
 
@@ -60,6 +67,8 @@ namespace Afterfall.Domain.AI
         public Func<Vec3, bool> IsBlocked { get; set; }
 
         public bool HasLineOfSight(ZombieState zombie, Vec3 target) => true;
+
+        public Vec3 Towards(ZombieState zombie, Vec3 place) => IsBlocked != null && IsBlocked(place) ? zombie.Position : place;
 
         public ZombieNavStatus GetNavStatus(ZombieState zombie)
         {
@@ -316,6 +325,7 @@ namespace Afterfall.Domain.AI
             if (GoesUpTo(target, z, a, dt)) return true;
             if (!z.BreachTarget.IsValid) return false;
 
+            KeepArmsOut(target, z);
             z.AttackCooldown = Math.Max(0f, z.AttackCooldown - dt);
             var d = new ZombieDecision { FaceTarget = true, FacePosition = target.Position };
             if (z.AttackCooldown <= 0f)
@@ -336,7 +346,7 @@ namespace Afterfall.Domain.AI
                     string what = target.PlayerBuilt ? $"your {def?.Name ?? "structure"}" : Names.Article(def?.Name ?? "door") + " nearby";
                     _bus?.Publish(new Notification($"The infected are breaking through {what}!", Severity.Danger));
                 }
-                if (Construction.Damage(target, a.AttackDamage * StructureDamageMultiplier * _world.Settings.EnemyDamage, "the infected"))
+                if (Construction.Damage(target, a.AttackDamage * StructureDamageMultiplier * _world.Settings.EnemyDamage, "the infected", z.Position))
                     z.BreachTarget = EntityId.None;
                 // Barbed wire cuts whoever tears at it.
                 if (def != null && def.Thorns > 0f && Damage(z.Id, def.Thorns, target.Position, new HitImpact { FromNobody = true }))
@@ -458,10 +468,13 @@ namespace Afterfall.Domain.AI
                 z.Health = 0f;
                 z.Mode = ZombieMode.Dead;
                 z.ModeTime = 0f;
+                // One that lies already stays where it lies.
+                bool falls = z.Down <= 0f && !a.Crawls && !impact.RunOver;
                 Fell(z, attackerPosition, impact);
                 _world.Metrics.ZombiesKilled++;
                 Announce(z, attackerPosition, amount, impact);
                 EndFight(z);
+                if (falls && OthersLie(z, a, out Vec3 beside)) z.Position = beside;
                 _bus?.Publish(new ZombieKilled(z.Id, z.Position));
                 Swell(z, a);
                 return true;

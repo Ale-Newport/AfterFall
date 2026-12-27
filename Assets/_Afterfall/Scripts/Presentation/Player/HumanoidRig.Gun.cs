@@ -90,7 +90,7 @@ namespace Afterfall.Presentation
             if (_gunWeight <= 0f || !_gun || _dead || _held == null) return;
             float w = Ease(_gunWeight);
             Quaternion line = GunLine;
-            Vector3 grip = _longGun ? new Vector3(0.12f, 0.02f, 0.37f) : new Vector3(0.05f, 0.08f, 0.5f);
+            Vector3 grip = _longGun ? new Vector3(0.17f, -0.03f, 0.4f) : new Vector3(0.05f, 0.08f, 0.5f);
             grip.z -= 0.05f * _recoil;
             _ikTargetR = transform.TransformPoint(_gunPivot) + line * grip;
             _ikWeightR = w;

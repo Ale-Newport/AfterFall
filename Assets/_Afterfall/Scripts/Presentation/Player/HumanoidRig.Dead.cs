@@ -128,7 +128,7 @@ namespace Afterfall.Presentation
 
         private uint? _lieSeed;
         private BodyFall _fall;
-        private bool _dragged;
+        private bool _dragged, _skirt;
 
         /// <summary>It died, and whether it has come to rest since.</summary>
         public bool IsDead => _dead;
@@ -153,6 +153,24 @@ namespace Afterfall.Presentation
         }
 
         private Rest WayToLie(uint look)
+        {
+            Rest way = AnyWayToLie(look);
+            return _skirt ? LegsTogether(way) : way;
+        }
+
+        /// <summary>A skirt lets the knees and heels come apart only so far; it would stand between them like a tent.</summary>
+        private static Rest LegsTogether(Rest r)
+        {
+            r.KneeR.x *= 0.4f;
+            r.KneeL.x *= 0.4f;
+            r.AnkleR = Together(r.AnkleR);
+            r.AnkleL = Together(r.AnkleL);
+            return r;
+        }
+
+        private static Vector3 Together(Vector3 ankle) => new Vector3(ankle.x * 0.5f, Mathf.Lerp(0.08f, ankle.y, 0.35f), ankle.z);
+
+        private Rest AnyWayToLie(uint look)
         {
             if (_dragged) return Dragged;
             Rest[] ways = _fall == BodyFall.Toppled ? (_fallForward ? OnFace : OnBack)

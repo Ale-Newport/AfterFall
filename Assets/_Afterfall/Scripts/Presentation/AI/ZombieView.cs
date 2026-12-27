@@ -173,6 +173,8 @@ namespace Afterfall.Presentation
                 // Once it lies still there is nothing left to work out.
                 if (_fallen > Settled) return;
                 _fallen += dt;
+                // Where others lie already it goes down beside them (ZombieSystem.OthersLie).
+                if (!thrown) transform.position = Vector3.MoveTowards(transform.position, z.Position.ToUnity(), 1.6f * dt);
                 if (_bursts) Rig.Fester(_fallen);
                 Rig.Animate(0f, false, true, dt);
                 return;
@@ -210,7 +212,7 @@ namespace Afterfall.Presentation
     /// path status from NavMeshAgents. Infected without a view (far away) keep moving in
     /// simplified straight lines so the world stays alive without full simulation cost.
     /// </summary>
-    public sealed class NavZombieAdapter : IZombieWorldAdapter, IReachAdapter, IWayAdapter
+    public sealed class NavZombieAdapter : IZombieWorldAdapter, IReachAdapter, IWayAdapter, IRoomAdapter
     {
         private readonly GameController _gc;
         private readonly DirectZombieAdapter _fallback = new DirectZombieAdapter();
@@ -253,6 +255,15 @@ namespace Afterfall.Presentation
             };
             v.PathFailed = false;
             return s;
+        }
+
+        public Vec3 Towards(ZombieState zombie, Vec3 place)
+        {
+            ZombieView v = _gc.Sync.ZombieViewOf(zombie.Id);
+            if (v == null || !v.OnNavMesh) return zombie.Position;
+            Vector3 to = place.ToUnity();
+            if (NavMesh.Raycast(v.transform.position, to, out NavMeshHit wall, v.Agent.areaMask)) return wall.position.ToSim();
+            return NavMesh.SamplePosition(to, out NavMeshHit there, 0.8f, v.Agent.areaMask) ? there.position.ToSim() : zombie.Position;
         }
 
         public WayToGoal WayTo(ZombieState zombie, Vec3 place)

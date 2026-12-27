@@ -70,9 +70,6 @@ namespace Afterfall.Presentation
             public Footwear Footwear;
             public bool Female, Beard, Backpack, Satchel, Bandana;
 
-            /// <summary>Only the straps of a bag whose own model hangs on the back (see <see cref="WearPack"/>).</summary>
-            public PackStraps Straps;
-
             /// <summary>Picks per-variant details such as how the infected's clothes are torn.</summary>
             public int Variant;
 
@@ -120,6 +117,7 @@ namespace Afterfall.Presentation
         private float _crouch;
         private float _air;
         private string _heldItem = "";
+        private bool _heldOpen;
 
         /// <summary>The held item is an umbrella, open and held up over the head.</summary>
         private bool _umbrellaUp;
@@ -236,15 +234,16 @@ namespace Afterfall.Presentation
             _skin = body;
             _face = CharacterFace.Bind(go, shambling, p.Variant * 7919 + name.Length);
             ModelName = name;
+            _skirt = CharacterModels.Load(name).skirt;
             _renderers.AddRange(skinRenderers);
             if (!shambling && (p.Backpack || p.Satchel))
             {
                 var gear = new GameObject("Gear").transform;
                 gear.SetParent(_chest, false);
-                Dress(gear, MeshFactory.CharacterGear(p), "Chest");
                 gear.SetParent(body.Chest, true);
                 _gear = gear;
-                _gearLook = p;
+                _torso = TorsoShape.Of(name, gear, body.Chest, skinRenderers);
+                if (p.Satchel) Dress(gear, MeshFactory.WornStraps(_torso, PackStraps.Across, p.Accent, true), "Chest");
             }
             if (shambling)
             {
@@ -275,15 +274,26 @@ namespace Afterfall.Presentation
             }
         }
 
-        /// <summary>Shows a model of the held tool, weapon or item in the right fist.</summary>
-        public void SetHeldItem(ItemDefinition item)
+        /// <summary>Something is in the hand, and the id of the item it is ("" for none).</summary>
+        public bool HoldsSomething => _heldItem.Length > 0;
+
+        public string HeldItem => _heldItem;
+
+        /// <summary>
+        /// Shows a model of the held tool, weapon or item in the right fist; one that is being <paramref name="read"/> lies open in
+        /// both hands.
+        /// </summary>
+        public void SetHeldItem(ItemDefinition item, bool read = false)
         {
-            string id = item?.Id ?? "";
-            if (id == _heldItem) return;
+            // Asked for every frame.
+            string id = item == null ? "" : item.Id;
+            if (read == _heldOpen && id == _heldItem) return;
             _heldItem = id;
+            _heldOpen = read;
             if (_held != null) Destroy(_held.gameObject);
             _held = null;
             _umbrellaUp = _gun = false;
+            _carry = Carry.Fist;
             _heldRenderers.Clear();
             // Nothing in the fist, or a piece of furniture: that is carried in the backpack, not swung about.
             if (item == null || item.Furniture != null) return;
@@ -299,10 +309,12 @@ namespace Afterfall.Presentation
                 if (open != null) kit = open;
                 _umbrellaUp = open != null;
             }
+            if (read) kit = ItemModelMeshes.As(item, "book_open") ?? kit;
             if (kit != null)
             {
                 // Catalogue items with an art description: the item model kit, built to the same convention.
-                GameObject go = Shapes.Mesh(_held, "Model", kit.Mesh, kit.Materials[0], ItemModelMeshes.GripOffset(kit));
+                GameObject go = Shapes.Mesh(_held, "Model", kit.Mesh, kit.Materials[0], Vector3.zero);
+                SetCarry(kit, go.transform, read);
                 go.GetComponent<Renderer>().sharedMaterials = kit.Materials;
                 go.layer = gameObject.layer;
                 var r = go.GetComponent<Renderer>();
@@ -455,6 +467,7 @@ namespace Afterfall.Presentation
             // Whatever the fist does, an open umbrella stands upright over the head, tipped back a little (its shaft is +X).
             if (_umbrellaUp && _held != null)
                 _held.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f) * Quaternion.Euler(-12f, 0f, 0f) * Quaternion.Euler(0f, 0f, 90f);
+            TurnCarried(dt);
             _face?.Update(dt, false, _swing >= 0f);
         }
 
@@ -543,6 +556,8 @@ namespace Afterfall.Presentation
                 pose.ArmR = new Vector3(-38f - armAmp * s * 0.1f - _crouch * 10f, -6f, 14f);
                 pose.ForeR = -98f;
             }
+            else if (holding && _carry == Carry.Hung) pose = HangArm(pose, armAmp * s);
+            else if (holding && _carry == Carry.Read) pose = ReadPose(pose, breath);
             else if (holding)
             {
                 // Carry the tool ready at the hip.

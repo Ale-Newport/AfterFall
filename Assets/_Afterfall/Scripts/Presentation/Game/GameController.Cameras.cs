@@ -20,7 +20,7 @@ namespace Afterfall.Presentation
             if (problem.Length > 0) return OpResult.Fail("camera", problem);
             string itemId = Session.Player.Inventory.GetSlot(slot).ItemId;
             Transform t = Player.transform;
-            float contact = Player.Act(BodyAction.Reach, t.position + t.forward * 0.15f + Vector3.up * 1.62f);
+            float contact = Player.ActWith(itemId, BodyAction.Reach, t.position + t.forward * 0.15f + Vector3.up * 1.62f);
             StartCoroutine(ShutterAt(itemId, slot, contact));
             return OpResult.Success("");
         }

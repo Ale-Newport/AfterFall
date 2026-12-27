@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Corpses;
@@ -219,6 +220,11 @@ namespace Afterfall.Domain.AI
                 z.LeaveWindow();
                 z.Stagger = 0f;
                 Fell(z, from, impact);
+                if (!impact.RunOver && OthersLie(z, _content.Archetype(z.Archetype), out Vec3 beside))
+                {
+                    z.PushX = beside.X - z.Position.X;
+                    z.PushZ = beside.Z - z.Position.Z;
+                }
                 z.Down = DownSeconds + GetUpSeconds;
                 return true;
             }
@@ -241,6 +247,37 @@ namespace Afterfall.Domain.AI
             if (impact.Kind == HitKind.None || along.X * along.X + along.Z * along.Z < 1e-4f) return;
             double yaw = z.Yaw * Math.PI / 180.0;
             z.FellForward = along.X * Math.Sin(yaw) + along.Z * Math.Cos(yaw) > 0.0;
+        }
+
+        private readonly List<(Vec3 Feet, Vec3 Along)> _lying = new List<(Vec3, Vec3)>();
+
+        /// <summary>
+        /// Whether others lie already where one falls, and the place <paramref name="beside"/> them it comes down on instead: from
+        /// where the blow throws it, a step aside. It is the falling that takes it there: one that lies on the ground is not
+        /// moved when it dies.
+        /// </summary>
+        private bool OthersLie(ZombieState z, ZombieArchetype a, out Vec3 beside)
+        {
+            beside = z.Position;
+            if (!(Adapter is IRoomAdapter room)) return false;
+            const float near = 2f * CorpseRules.Length + PushMax + CorpseRules.MostAside;
+            _lying.Clear();
+            foreach (CorpseState c in _world.Corpses.Values)
+                if (!c.Held && Vec3.Distance(c.Position, z.Position) < near) _lying.Add((c.Position, CorpseRules.Along(c)));
+            foreach (ZombieState o in _world.Zombies.Values)
+                if ((o.IsDead || o.Down > 0f) && !o.Id.Equals(z.Id) && Vec3.Distance(o.Position, z.Position) < near) _lying.Add(Lies(o, _content.Archetype(o.Archetype)));
+            if (_lying.Count == 0) return false;
+            // A wall may stop it before.
+            if (z.PushX != 0f || z.PushZ != 0f) beside = room.Towards(z, z.Position + new Vec3(z.PushX, 0f, z.PushZ));
+            beside = CorpseRules.Beside(beside, Lies(z, a).Along, _lying, place => room.Towards(z, place));
+            return true;
+        }
+
+        /// <summary>Where the feet of one on the ground come to rest and which way it lies from there (see <see cref="CorpseRules.Of(ZombieState, WorldState, bool)"/>).</summary>
+        private static (Vec3 Feet, Vec3 Along) Lies(ZombieState z, ZombieArchetype a)
+        {
+            Vec3 along = CorpseRules.Along(z.Yaw, z.FellForward || a.Crawls), rests = z.Position + new Vec3(z.PushX, 0f, z.PushZ);
+            return (a.Crawls ? rests - along * z.Ahead : rests, along);
         }
 
         private void Announce(ZombieState z, Vec3 from, float amount, HitImpact impact)

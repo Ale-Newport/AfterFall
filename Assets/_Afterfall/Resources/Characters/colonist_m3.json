@@ -2,6 +2,7 @@
   "name": "colonist_m3",
   "role": "colonist",
   "female": false,
+  "skirt": false,
   "rig": "game_engine",
   "bones": 53,
   "parts": [

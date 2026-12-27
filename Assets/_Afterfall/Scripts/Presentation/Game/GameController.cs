@@ -641,7 +641,7 @@ namespace Afterfall.Presentation
                 {
                     OpResult r = Session.DrinkFromWater();
                     Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
-                    if (r.Ok) Player.Act(BodyAction.Harvest, Player.transform.position + Player.transform.forward);
+                    if (r.Ok) Player.ActWith("", BodyAction.Harvest, Player.transform.position + Player.transform.forward);
                 }
             }
             else if (i.Interact.IsPressed() && _target != null && _target.HoldToInteract)
@@ -815,7 +815,7 @@ namespace Afterfall.Presentation
             if (r.Ok && def != null && Player.Vehicle == null && (def.Consumable != null || def.Food != null || def.Fluid != null))
             {
                 bool drink = def.Fluid != null || (def.Consumable != null && def.Consumable.Thirst > def.Consumable.Hunger);
-                Player.Act(drink ? BodyAction.Drink : BodyAction.Eat, Player.transform.position + Player.transform.forward * 0.3f + Vector3.up * 1.6f);
+                Player.ActWith(def.Id, drink ? BodyAction.Drink : BodyAction.Eat, Player.transform.position + Player.transform.forward * 0.3f + Vector3.up * 1.6f);
             }
             return r;
         }
@@ -1242,7 +1242,7 @@ namespace Afterfall.Presentation
             Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
             if (!r.Ok) return;
             Vector3 where = at != null ? at.ReachPoint(part) : Player.transform.position + Player.transform.forward;
-            Player.Act(from.Point == Afterfall.Services.FuelPoint.Pump ? BodyAction.Pump : BodyAction.Pour, where);
+            Player.ActWith(CanIn(from, to), from.Point == Afterfall.Services.FuelPoint.Pump ? BodyAction.Pump : BodyAction.Pour, where);
             if (from.Point == Afterfall.Services.FuelPoint.Pump) Audio.PlayAt("pump", where, 0.5f);
         }
 
@@ -1252,9 +1252,19 @@ namespace Afterfall.Presentation
             OpResult r = Session.Fuel.Start(from, to);
             Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
             if (!r.Ok) return;
-            Player.Act(from.Point == Afterfall.Services.FuelPoint.Pump ? BodyAction.Pump : BodyAction.Pour, where);
+            Player.ActWith(CanIn(from, to), from.Point == Afterfall.Services.FuelPoint.Pump ? BodyAction.Pump : BodyAction.Pour, where);
             Audio.PlayAt("pump", where, 0.5f);
         }
+
+        /// <summary>What fuel is moved with: the can at either end of it, or the bare hand on the pump's nozzle.</summary>
+        private string CanIn(Afterfall.Services.FuelEnd from, Afterfall.Services.FuelEnd to)
+        {
+            int slot = from.Point == Afterfall.Services.FuelPoint.Jerrycan ? from.Slot : from.Point == Afterfall.Services.FuelPoint.Vehicle && to.Point == Afterfall.Services.FuelPoint.Jerrycan ? to.Slot : -1;
+            return ItemIn(slot);
+        }
+
+        /// <summary>The item in a backpack slot, or "" when there is none.</summary>
+        private string ItemIn(int slot) => slot < 0 ? "" : Session.Player.Inventory.GetSlot(slot).ItemId ?? "";
 
         /// <summary>The gas station pump's window: which vehicle or jerrycan to fill.</summary>
         public void OpenPump(ResourceNodeView pump)

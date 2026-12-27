@@ -30,7 +30,7 @@ namespace Afterfall.Presentation
             BuildingDefinition def = Session.Content.Building(wall.DefId);
             float hx = def != null ? def.SizeX * 0.5f - 0.3f : 1.2f, hz = def != null ? def.SizeZ * 0.5f : 0.12f;
             Vector3 touch = origin + rot * new Vector3(Mathf.Clamp(local.x, -hx, hx), 1.35f, -hz - 0.02f);
-            float contact = Player.Act(BodyAction.Reach, touch);
+            float contact = Player.ActWith(ItemIn(slot), BodyAction.Reach, touch);
             StartCoroutine(FinishWallAt(wallId, slot, contact));
             return OpResult.Success("");
         }

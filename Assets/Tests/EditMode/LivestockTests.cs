@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
@@ -242,6 +243,24 @@ namespace Afterfall.Tests
             Assert.AreEqual(1f / 12f, LightRules.Spent(back), 0.001f);
             Assert.IsTrue(s.Construction.PackUp(dish, bag).Ok);
             Assert.AreEqual(2 * LivestockRules.BottleMl - LivestockRules.DrinkMl, FluidRules.Contents(bag.GetSlot(Slot(bag, "water_dish"))));
+        }
+
+        [TestCase(6f)]
+        [TestCase(0.1f)]
+        public void AtTheFeed_ItStandsWithItsMuzzleOverIt_NotOnIt(float away)
+        {
+            GameSession s = Farm(out Structure crate, out AnimalState sheep, out _);
+            Keep(s, crate, sheep);
+            Structure feeder = TestSupport.Build(s.World, LivestockRules.Feeder, sheep.Position + new Vec3(0f, 0f, away));
+            feeder.SourceItem = "animal_feed_bag";
+            sheep.Fed = 0.3f;
+            sheep.Until = 0.0;
+            for (int i = 0; i < 200 && !(sheep.Activity == AnimalActivity.Eating && sheep.Until > 0.0); i++) TestSupport.Run(s, 0.1, 0.1);
+            Assert.AreEqual(AnimalActivity.Eating, sheep.Activity);
+            Assert.AreEqual(LivestockRules.SupplyDistance, Vec3.DistanceXZ(sheep.Position, feeder.Position), 0.21f);
+            double yaw = sheep.Yaw * Math.PI / 180.0;
+            Vec3 to = (feeder.Position - sheep.Position).Normalized;
+            Assert.Greater(Math.Sin(yaw) * to.X + Math.Cos(yaw) * to.Z, 0.95, "it looks at the feed");
         }
 
         [Test]

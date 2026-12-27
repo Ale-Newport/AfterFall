@@ -24,7 +24,7 @@ namespace Afterfall.Presentation
             Wound w = Session.Wounds[wound];
             string itemId = Session.Player.Inventory.GetSlot(slot).ItemId;
             // At the wheel the hands still work, without the body motion.
-            float contact = Player.Vehicle == null ? Player.Act(BodyAction.Treat, WoundPoint(w)) : 0.6f;
+            float contact = Player.Vehicle == null ? Player.ActWith("", BodyAction.Treat, WoundPoint(w)) : 0.6f;
             StartCoroutine(TreatAt(w, itemId, slot, contact));
             return OpResult.Success("");
         }

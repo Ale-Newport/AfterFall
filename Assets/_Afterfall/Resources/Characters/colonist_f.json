@@ -2,6 +2,7 @@
   "name": "colonist_f",
   "role": "colonist",
   "female": true,
+  "skirt": true,
   "rig": "game_engine",
   "bones": 53,
   "parts": [
@@ -49,7 +50,7 @@
       "kind": "skin",
       "albedo": "Textures/young_lightskinned_female_diffuse3",
       "normal": "",
-      "triangles": 3509,
+      "triangles": 3508,
       "lod": 1,
       "expressions": []
     },
@@ -136,7 +137,7 @@
     }
   ],
   "triangles": 28846,
-  "lod1_triangles": 6209,
+  "lod1_triangles": 6208,
   "expressions": [
     "blink",
     "smile",

@@ -168,27 +168,39 @@ namespace Afterfall.Presentation
             PlaceGunHands();
             PlaceStrikingHands();
             PlaceBareHands();
+            PlaceReadingHands();
+            PlacePouringHand();
             _fkChest = _chest.localRotation;
             _fkArmL = _armL.localRotation;
             _fkArmR = _armR.localRotation;
             _fkForeL = _foreL.localRotation;
             _fkForeR = _foreR.localRotation;
             bool any = _ikWeightL > 0.001f || _ikWeightR > 0.001f;
+            // Where the hands would be without a hold: one that is only partly on its way is measured against the way, not the end.
+            Vector3 freeL = Vector3.zero, freeR = Vector3.zero;
+            if (_skin != null && any)
+            {
+                _skin.Sync();
+                freeL = _skin.GripL.position;
+                freeR = _skin.Grip.position;
+            }
             PoseHands(_ikTargetL, _ikTargetR);
             if (_skin != null)
             {
                 _skin.Sync();
-                Vector3 aimL = _ikTargetL, aimR = _ikTargetR;
+                Vector3 missL = Vector3.zero, missR = Vector3.zero;
                 // A hand close in with the elbow folded (a ladder's rungs) needs more passes to settle.
                 bool gun = _gun && _gunWeight > 0f && _held != null;
                 bool strikes = _strokeWeight > 0f;
-                int passes = _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes ? 4 : 2;
+                int passes = _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes ? 6 : 2;
+                float most = _act == BodyAction.Bat ? MostMissedWithABat : MostMissed;
                 for (int i = 0; any && i < passes; i++)
                 {
                     if (gun) PlaceSupport();
                     else if (strikes && _strokeTwo) PlaceOtherHand();
-                    aimL += (_ikTargetL - _skin.GripL.position) * _ikWeightL;
-                    aimR += (_ikTargetR - _skin.Grip.position) * _ikWeightR;
+                    // What an arm cannot reach must not add up, or the trunk is bent after it.
+                    missL = Vector3.ClampMagnitude(missL + Vector3.Lerp(freeL, _ikTargetL, _ikWeightL) - _skin.GripL.position, most);
+                    missR = Vector3.ClampMagnitude(missR + Vector3.Lerp(freeR, _ikTargetR, _ikWeightR) - _skin.Grip.position, most);
                     _chest.localRotation = _fkChest;
                     _armL.localRotation = _fkArmL;
                     _armR.localRotation = _fkArmR;
@@ -196,7 +208,7 @@ namespace Afterfall.Presentation
                     _foreR.localRotation = _fkForeR;
                     _wristL.localRotation = Quaternion.identity;
                     _wristR.localRotation = Quaternion.identity;
-                    PoseHands(aimL, aimR);
+                    PoseHands(_ikTargetL + missL, _ikTargetR + missR);
                     _skin.Sync();
                 }
                 _skin.Curl(Curl(false), Curl(true));
@@ -218,12 +230,21 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>
+        /// The most a hand's aim is moved to make up for the model's own arms and the bend of the wrist (metres): 23 cm for hands
+        /// bent over a steering wheel's rim. With more, the second hand on a bat that is carried through would pull the trunk round after it.
+        /// </summary>
+        private const float MostMissed = 0.3f, MostMissedWithABat = 0.2f;
+
+
         /// <summary>How far the fingers close: relaxed standing, a loose fist running, round a handle, the wheel or a tool.</summary>
         private float Curl(bool right)
         {
             float run = Mathf.Clamp01((_lastSpeed - 1.6f) / 3f);
             float relaxed = _seated ? 0.35f : Mathf.Lerp(0.4f, 0.66f, run);
+            if (_carry == Carry.Read && _heldItem.Length > 0) return 0.12f;
             if (right && _heldItem.Length > 0) return 0.85f;
+            if (_act == BodyAction.Pour) return 0.2f;
             float hold = right ? _ikWeightR : _ikWeightL;
             if (_act == BodyAction.Punch) return Mathf.Lerp(relaxed, 0.95f, _actWeight);
             return Mathf.Lerp(relaxed, 0.82f, hold);
@@ -237,7 +258,7 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Turns a hand: toward its hold's palm and finger directions by <paramref name="hold"/>'s weight, and
-        /// otherwise (holding nothing) to hang with the palm toward the body, fingers along the forearm.
+        /// otherwise to hang with the palm toward the body, fingers along the forearm.
         /// </summary>
         private void OrientHand(bool right, HandHold hold, float weight)
         {
@@ -245,13 +266,9 @@ namespace Afterfall.Presentation
             if (right && (TurnGun(fore, wrist) || TurnWeapon(fore, wrist))) return;
             Quaternion fk = wrist.rotation;
             Quaternion relaxed = fk;
-            bool holdingItem = right && _heldItem.Length > 0;
-            if (!holdingItem)
-            {
-                Vector3 along = fore.TransformDirection(Vector3.down);
-                Vector3 medial = _chest.TransformDirection(right ? Vector3.left : Vector3.right);
-                if (Aim(right, along, medial, out Quaternion r)) relaxed = r;
-            }
+            Vector3 along = fore.TransformDirection(Vector3.down);
+            Vector3 medial = _chest.TransformDirection(right ? Vector3.left : Vector3.right);
+            if (Aim(right, along, medial, out Quaternion r)) relaxed = r;
             Quaternion desired = relaxed;
             if (weight > 0.001f && hold.Oriented && Aim(right, hold.Fingers, hold.Palm, out Quaternion h))
                 desired = Quaternion.Slerp(relaxed, h, weight);
@@ -303,8 +320,8 @@ namespace Afterfall.Presentation
             wrist.rotation = target;
         }
 
-        /// <summary>The most the chest bends to bring a shoulder within reach (degrees): upright for a handle, further down to the ground, a little toward a handrail.</summary>
-        private const float MaxReachLean = 25f, MaxPickLean = 45f, MaxRailLean = 12f;
+        /// <summary>The most the chest bends to bring a shoulder within reach (degrees): upright for a handle, further down to the ground, a little toward a handrail, hardly with a full can in the hand.</summary>
+        private const float MaxReachLean = 25f, MaxPickLean = 45f, MaxRailLean = 12f, MaxPourLean = 3f;
 
         /// <summary>How fast a hand takes or leaves a handrail (weight per second).</summary>
         private const float RailEase = 3f;
@@ -323,7 +340,7 @@ namespace Afterfall.Presentation
             Quaternion full = Quaternion.FromToRotation(a, target - pivot);
             full.ToAngleAxis(out float angle, out Vector3 axis);
             if (angle < 0.01f || float.IsNaN(axis.x)) return;
-            float limit = right && (_act == BodyAction.PickUp || _act == BodyAction.OpenDoor) ? MaxPickLean : (right ? _railDrivesR : _railDrivesL) ? MaxRailLean : MaxReachLean;
+            float limit = right && (_act == BodyAction.PickUp || _act == BodyAction.OpenDoor) ? MaxPickLean : _act == BodyAction.Pour ? MaxPourLean : (right ? _railDrivesR : _railDrivesL) ? MaxRailLean : MaxReachLean;
             float max = Mathf.Min(angle, limit);
             // The smallest bend that brings the shoulder within reach (the distance falls as the bend grows).
             float lo = 0f, hi = max;
@@ -357,9 +374,9 @@ namespace Afterfall.Presentation
             Vector3 dir = to / d;
             d = Mathf.Clamp(d, Mathf.Abs(l1 - l2) + 0.02f, l1 + l2 - 0.002f);
 
-            // The elbow points down, outward and slightly back from the chest.
+            // The elbow points down, outward and slightly back from the chest; well back with a long shaft held at the hip.
             float side = right ? 1f : -1f;
-            Vector3 poleDir = _chest.TransformDirection(new Vector3(side * 0.7f, -1f, -0.45f));
+            Vector3 poleDir = _chest.TransformDirection(Vector3.Lerp(new Vector3(side * 0.7f, -1f, -0.45f), new Vector3(side * 0.75f, -0.1f, -1f), right ? _elbowBack : 0f));
             Vector3 pole = Vector3.ProjectOnPlane(poleDir, dir);
             if (pole.sqrMagnitude < 1e-6f) pole = Vector3.ProjectOnPlane(-_chest.forward, dir);
             pole.Normalize();

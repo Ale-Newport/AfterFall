@@ -54,12 +54,14 @@ namespace Afterfall.Presentation
             string heading = CompassRules.Reading(bag, s.Content.Items, gc.CameraRig.ViewTransform.eulerAngles.y);
             Check((hadCompass || noHeading.Length == 0) && heading.StartsWith("Heading "), $"A compass in the backpack gives the heading under the minimap ({heading})");
 
-            // A rod needs a hook or a lure on its line. It goes into the last hotbar slot and into the survivor's hand.
-            int selected = s.Player.SelectedHotbar, hand = PlayerState.HotbarSize - 1;
+            // A rod needs a hook or a lure on its line. It stays in the backpack: casting it brings it into the hand, whatever is
+            // picked on the hotbar.
             Grant(bag, "fishing_rod", 1);
-            int rodWas = SlotOf(bag, "fishing_rod");
-            if (rodWas >= 0 && rodWas != hand) bag.MoveSlot(rodWas, hand);
-            s.Player.SelectedHotbar = hand;
+            int rodWas = SlotOf(bag, "fishing_rod"), aside = -1;
+            for (int i = PlayerState.HotbarSize; i < bag.SlotCount && aside < 0; i++)
+                if (bag.GetSlot(i).IsEmpty) aside = i;
+            if (rodWas >= PlayerState.HotbarSize) aside = -1;
+            else if (rodWas >= 0 && aside >= 0) bag.MoveSlot(rodWas, aside);
             OpResult bare = s.CanFish(SlotOf(bag, "fishing_rod"));
             Grant(bag, "fishing_hook", 1);
             Grant(bag, "bobber", 1);
@@ -83,6 +85,8 @@ namespace Afterfall.Presentation
                     {
                         yield return Seconds(0.5f);
                         yield return Capture("20h_casting_a_line");
+                        string picked = s.EquippedItem != null ? s.EquippedItem.Name : "nothing";
+                        Check(picked != s.Content.Items.NameOf("fishing_rod") && gc.Player.Rig.HeldItem == "fishing_rod", $"With {picked} picked on the hotbar, {InHand(gc)} is in the hand while the line is out");
                     }
                 }
                 // Wait for the line to come in (the bite wait is game time, which runs slower when frames are slow).
@@ -94,9 +98,8 @@ namespace Afterfall.Presentation
             string landed = Caught(bag, fish, fishHad);
             Check(!bare.Ok && bare.Message.Contains("hook") && landed != null,
                 $"Fishing from the far shore: refused without a hook ({bare.Message}); with a hook, chum and a bobber a {s.Content.Items.NameOf(landed ?? "?")} bit in {casts} cast(s) ({last.Message})");
-            // The rod back where it came from, and the hand as it was.
-            if (rodWas >= 0 && rodWas != hand && !bag.GetSlot(hand).IsEmpty && bag.GetSlot(hand).ItemId == "fishing_rod") bag.MoveSlot(hand, rodWas);
-            s.Player.SelectedHotbar = selected;
+            // The rod back where it came from.
+            if (aside >= 0 && bag.GetSlot(aside).ItemId == "fishing_rod") bag.MoveSlot(aside, rodWas);
 
             // Camp: a tent pitched up from the shore and a sleeping bag laid out beside it.
             Vector3 side = Vector3.Cross(Vector3.up, away).normalized;

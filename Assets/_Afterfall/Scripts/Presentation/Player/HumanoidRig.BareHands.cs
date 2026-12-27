@@ -15,6 +15,9 @@ namespace Afterfall.Presentation
         /// <summary>How far the bodies are apart when one holds the other from behind (metres, middle to neck).</summary>
         private const float HoldAway = 0.34f;
 
+        /// <summary>How far the right boot has come down on somebody (0..1): the ground under it no longer says how high it stands.</summary>
+        private float _treads;
+
         /// <summary>
         /// Where a body lying on the ground is struck or stepped on: the place between the hips and the chest nearest to
         /// <paramref name="from"/>, on the side that looks up.
@@ -23,8 +26,9 @@ namespace Afterfall.Presentation
         {
             Vector3 hips = _body.position, along = ChestPosition - hips, to = from - hips;
             float length = Mathf.Max(0.01f, along.x * along.x + along.z * along.z);
-            Vector3 at = hips + along * Mathf.Clamp((to.x * along.x + to.z * along.z) / length, 0.3f, 1f);
-            return at + Vector3.up * 0.1f;
+            float share = Mathf.Clamp((to.x * along.x + to.z * along.z) / length, 0.3f, 1f);
+            // On its back the belly and what is worn over it stand a little higher than the chest.
+            return hips + along * share + Vector3.up * (_fallForward ? 0.1f : 0.142f - 0.042f * share);
         }
 
         /// <summary>Moves the whole body, or only the boot, up to the one it is meant for.</summary>
@@ -42,10 +46,14 @@ namespace Afterfall.Presentation
             }
             // The boot goes as far as the body lies away and stops on it, whatever its thickness there.
             float k = Ease((t - 0.3f) / (contact - 0.3f)) * (1f - Ease((t - contact - 0.1f) / 0.3f));
+            _treads = k;
             float reach = Mathf.Clamp(away, 0.3f, 0.74f) - 0.42f;
             p.FootR.z += reach * k;
-            p.FootR.y += Mathf.Clamp(at.y - 0.13f, -0.06f, 0.2f) * k;
+            // The sole on the clothes: the target is a little under them, the pose itself treads on something 0.15 m high.
+            p.FootR.y += Mathf.Clamp(at.y + 0.04f - 0.15f, -0.06f, 0.3f) * k;
             p.Pelvis.z += Mathf.Max(0f, reach) * 0.55f * k;
+            // Off it again upwards, not back through it.
+            p.FootR.y += 0.2f * Mathf.Sin(Mathf.Clamp01((t - contact - 0.08f) / 0.4f) * Mathf.PI);
             return p;
         }
 
@@ -59,8 +67,8 @@ namespace Afterfall.Presentation
                 float k = Mathf.Pow(Mathf.Clamp01((t - 0.24f) / (contact - 0.24f)), 1.5f) * (1f - Ease((t - contact - 0.08f) / 0.36f)) * _actWeight;
                 if (k <= 0f) return;
                 Vector3 line = (_actTarget - (Backhand ? _armL : _armR).position).normalized;
-                // The knuckles meet it, half a hand ahead of the grip; the back of the hand is up.
-                var fist = new HandHold(_actTarget - line * 0.07f, Vector3.down, line);
+                // The knuckles meet it, a finger's breadth ahead of the grip and above it; the back of the hand is up.
+                var fist = new HandHold(_actTarget - line * 0.035f - Vector3.up * 0.02f, Vector3.down, line);
                 if (Backhand)
                 {
                     _holdL = fist;
@@ -73,6 +81,16 @@ namespace Afterfall.Presentation
                     _ikTargetR = fist.Point;
                     _ikWeightR = k;
                 }
+                return;
+            }
+            if (_act == BodyAction.Shove)
+            {
+                // What is in the fist points out to the side and up, not into the one that is pushed.
+                float aside = Ease(t / 0.24f) * (1f - Ease((t - contact - 0.25f) / 0.35f)) * _actWeight;
+                if (aside <= 0f || _held == null || _carry != Carry.Fist) return;
+                _strokeWeight = aside;
+                _strokeTwo = false;
+                _strokeLine = Quaternion.LookRotation((transform.right + Vector3.up * 0.6f - transform.forward * 0.15f).normalized, Vector3.up);
                 return;
             }
             if (_act != BodyAction.Takedown) return;

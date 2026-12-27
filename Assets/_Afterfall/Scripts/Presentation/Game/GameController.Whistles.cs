@@ -21,7 +21,7 @@ namespace Afterfall.Presentation
             if (problem.Length > 0) return OpResult.Fail("whistle", problem);
             string itemId = Session.Player.Inventory.GetSlot(slot).ItemId;
             Transform t = Player.transform;
-            float contact = Player.Vehicle == null ? Player.Act(BodyAction.Reach, t.position + t.forward * 0.18f + Vector3.up * 1.58f) : 0.4f;
+            float contact = Player.Vehicle == null ? Player.ActWith(itemId, BodyAction.Reach, t.position + t.forward * 0.18f + Vector3.up * 1.58f) : 0.4f;
             StartCoroutine(BlowAt(itemId, slot, contact));
             return OpResult.Success("");
         }

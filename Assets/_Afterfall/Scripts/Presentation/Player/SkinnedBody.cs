@@ -31,6 +31,12 @@ namespace Afterfall.Presentation
         private Transform _pelvis, _body;
         private Vector3 _pelvisOffset;
 
+        /// <summary>The middle of a handle closed into a hand: before the palm, where the fingers begin (metres off the bones).</summary>
+        public const float GraspDepth = 0.027f;
+
+        private static Vector3 InGrasp(Transform hand, Transform knuckle, Vector3 palm) =>
+            Vector3.Lerp(hand.position, knuckle.position, 0.88f) + hand.TransformDirection(palm) * GraspDepth;
+
         /// <summary>The grip in the model's right hand (held items hang here).</summary>
         public Transform Grip { get; private set; }
 
@@ -100,12 +106,15 @@ namespace Afterfall.Presentation
             Link hand = body._links.Find(l => l.Bone == B("hand_r"));
             var grip = new GameObject("Grip").transform;
             grip.SetParent(B("hand_r"), false);
-            grip.position = Vector3.Lerp(B("hand_r").position, B("middle_01_r").position, 0.55f);
-            grip.localRotation = Quaternion.Inverse(hand.RestBone) * j.Hand.rotation;
+            grip.position = InGrasp(B("hand_r"), B("middle_01_r"), body._palmR);
+            // The model's hand is rolled about its own length against the procedural one: a handle lies across the palm, not aslant.
+            Quaternion roll = Quaternion.LookRotation(body.FingersR, body.PalmR) * Quaternion.Inverse(Quaternion.LookRotation(Vector3.down, Vector3.left));
+            Quaternion wristR = (j.WristR ?? j.ForeR).rotation;
+            grip.localRotation = Quaternion.Inverse(hand.RestBone) * wristR * roll * Quaternion.Inverse(wristR) * j.Hand.rotation;
             body.Grip = grip;
             var gripL = new GameObject("GripL").transform;
             gripL.SetParent(B("hand_l"), false);
-            gripL.position = bones.TryGetValue("middle_01_l", out Transform midL) ? Vector3.Lerp(B("hand_l").position, midL.position, 0.55f) : B("hand_l").position;
+            gripL.position = bones.TryGetValue("middle_01_l", out Transform midL) ? InGrasp(B("hand_l"), midL, body._palmL) : B("hand_l").position;
             body.GripL = gripL;
             return body;
         }
@@ -119,6 +128,9 @@ namespace Afterfall.Presentation
 
         private readonly List<Finger> _fingersL = new List<Finger>(), _fingersR = new List<Finger>();
         private Transform _wristL, _wristR;
+
+        // The way out of the palms in the hand bones' own space.
+        private Vector3 _palmL, _palmR;
 
         /// <summary>Which way the left and right palms face, in their wrist joints' space.</summary>
         public Vector3 PalmL { get; private set; } = Vector3.right;
@@ -145,6 +157,9 @@ namespace Afterfall.Presentation
                 Vector3 n = right ? Vector3.Cross(f, t) : Vector3.Cross(t, f);
                 if (n.sqrMagnitude > 1e-8f)
                 {
+                    Vector3 outward = hand.InverseTransformDirection(n.normalized);
+                    if (right) _palmR = outward;
+                    else _palmL = outward;
                     Vector3 fl = wrist.InverseTransformDirection(aim * f).normalized;
                     Vector3 nl = Vector3.ProjectOnPlane(wrist.InverseTransformDirection(aim * n), fl).normalized;
                     if (right)
@@ -187,8 +202,15 @@ namespace Afterfall.Presentation
             CurlHand(_fingersR, _wristR, FingersR, PalmR, right);
         }
 
-        private static readonly float[] KnuckleBend = { 60f, 80f, 55f };
+        private static readonly float[] KnuckleBend = { 60f, 92f, 62f };
         private static readonly float[] ThumbBend = { 12f, 28f, 30f };
+
+        /// <summary>
+        /// Which way the thumb's three joints point round a handle (along the fingers, out of the palm, to the thumb's side): it
+        /// comes from below the handle and closes over the fingers; and across the closed fingers with nothing in the fist.
+        /// </summary>
+        private static readonly Vector3[] ThumbRound = { new Vector3(0.45f, 0.75f, 0.45f), new Vector3(0.75f, 0.62f, -0.05f), new Vector3(0.8f, 0.1f, -0.45f) };
+        private static readonly Vector3[] ThumbAcross = { new Vector3(0.5f, 0.72f, 0.4f), new Vector3(0.62f, 0.55f, -0.35f), new Vector3(0.35f, 0.1f, -0.85f) };
 
         private static void CurlHand(List<Finger> fingers, Transform wrist, Vector3 fingersLocal, Vector3 palmLocal, float amount)
         {
@@ -205,16 +227,16 @@ namespace Afterfall.Presentation
                 float[] bend = finger.Thumb ? ThumbBend : KnuckleBend;
                 for (int i = 0; i < finger.Bones.Length; i++)
                     finger.Bones[i].rotation = Quaternion.AngleAxis(bend[Mathf.Min(i, bend.Length - 1)] * amount, axis) * finger.Bones[i].rotation;
-                if (!finger.Thumb || amount < 0.55f || finger.Bones.Length < 2) continue;
-                // In a fist, or round a handle, the thumb closes over the palm instead of standing up from it.
-                Vector3 reach = finger.Bones[finger.Bones.Length - 1].position - finger.Bones[0].position, over = Vector3.Cross(reach, n);
-                if (over.sqrMagnitude > 1e-10f) finger.Bones[0].rotation = Quaternion.AngleAxis((Mathf.Min(amount, 0.85f) - 0.55f) * 190f, over.normalized) * finger.Bones[0].rotation;
-                if (amount <= 0.85f) continue;
-                // Nothing in the fist: it lies across the closed fingers.
-                Vector3 across = Vector3.Dot(axis, reach) > 0f ? -axis : axis;
-                reach = finger.Bones[finger.Bones.Length - 1].position - finger.Bones[0].position;
-                Quaternion fold = Quaternion.FromToRotation(reach, f * 0.5f + n * 0.5f + across * 0.7f);
-                finger.Bones[0].rotation = Quaternion.Slerp(Quaternion.identity, fold, (amount - 0.85f) * 10f) * finger.Bones[0].rotation;
+                if (!finger.Thumb || amount < 0.55f || finger.Bones.Length < 3) continue;
+                // In a fist, or round a handle, the thumb closes over the fingers instead of standing up from them.
+                Vector3 side = Vector3.Dot(axis, finger.Bones[0].position - wrist.position) > 0f ? axis : -axis;
+                float round = Mathf.Min(1f, (amount - 0.55f) / 0.3f), empty = Mathf.Clamp01((amount - 0.85f) * 10f);
+                for (int i = 0; i < 3; i++)
+                {
+                    Transform joint = finger.Bones[i];
+                    Vector3 to = Vector3.Lerp(ThumbRound[i], ThumbAcross[i], empty), points = i < 2 ? finger.Bones[i + 1].position - joint.position : joint.up;
+                    joint.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(points, f * to.x + n * to.y + side * to.z), round) * joint.rotation;
+                }
             }
         }
 

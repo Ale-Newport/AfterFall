@@ -30,7 +30,7 @@ namespace Afterfall.Presentation
                 return OpResult.Fail("not_part", "That is not a vehicle part.");
             string problem = VehicleFitRules.Problem(v, def, part, Session.Content.Items);
             if (problem.Length > 0) return OpResult.Fail("cannot_fit", problem);
-            return Work(vehicleId, WorkPoint(v, def, part.VehicleFit.Slot), () => Session.Vehicles.FitPart(vehicleId, slot));
+            return Work(Session.InHandToFit(part), WorkPoint(v, def, part.VehicleFit.Slot), () => Session.Vehicles.FitPart(vehicleId, slot));
         }
 
         /// <summary>Pumps the tyres with a foot pump: crouched at the nearest wheel.</summary>
@@ -40,7 +40,7 @@ namespace Afterfall.Presentation
             VehicleState v = Session.Vehicles.Get(vehicleId);
             VehicleDefinition def = Session.Vehicles.Def(v);
             if (v == null || def == null) return OpResult.Fail("missing", "There is no vehicle there.");
-            return Work(vehicleId, WorkPoint(v, def, "tyre"), () => Session.Vehicles.PumpTyres(vehicleId));
+            return Work(Session.InHandToPumpTyres(), WorkPoint(v, def, "tyre"), () => Session.Vehicles.PumpTyres(vehicleId));
         }
 
         /// <summary>Clips a battery charger on, or takes it off: a hand into the engine bay.</summary>
@@ -50,7 +50,7 @@ namespace Afterfall.Presentation
             VehicleState v = Session.Vehicles.Get(vehicleId);
             VehicleDefinition def = Session.Vehicles.Def(v);
             if (v == null || def == null) return OpResult.Fail("missing", "There is no vehicle there.");
-            return Work(vehicleId, WorkPoint(v, def, "hood"), () => clip ? Session.Vehicles.ClipCharger(vehicleId) : Session.Vehicles.UnclipCharger(vehicleId),
+            return Work(clip ? VehicleFitRules.ChargerItem : "", WorkPoint(v, def, "hood"), () => clip ? Session.Vehicles.ClipCharger(vehicleId) : Session.Vehicles.UnclipCharger(vehicleId),
                 BodyAction.Reach);
         }
 
@@ -66,14 +66,15 @@ namespace Afterfall.Presentation
             if (v == null || def == null) return OpResult.Fail("missing", "There is no vehicle there.");
             if (Session.Player.InVehicle) return OpResult.Fail("inside", "Get out to reach the chain.");
             bool tower = !hitch && v.Towing.IsValid;
-            return Work(vehicleId, WorkPoint(v, def, tower ? "lid" : "hood"), () => hitch ? Session.Vehicles.Hitch(vehicleId) : Session.Vehicles.Unhitch(vehicleId));
+            return Work(hitch ? Session.InHandToTow() : "", WorkPoint(v, def, tower ? "lid" : "hood"), () => hitch ? Session.Vehicles.Hitch(vehicleId) : Session.Vehicles.Unhitch(vehicleId));
         }
 
         private bool Busy() => _vehicleWorkPending || _finishPending || _treatPending || _strikePending || _callPending || _whistlePending || _vesselPending || _triggerPending || _sprayPending || _photoPending || _shearPending || Session.Now < Session.Player.NextActionTime;
 
-        private OpResult Work(EntityId vehicleId, Vector3 at, System.Func<OpResult> effect, BodyAction action = BodyAction.Repair)
+        /// <summary>Plays the work with <paramref name="with"/> in the hand ("" for none) and does it at the contact moment.</summary>
+        private OpResult Work(string with, Vector3 at, System.Func<OpResult> effect, BodyAction action = BodyAction.Repair)
         {
-            float contact = Player.Act(action, at);
+            float contact = Player.ActWith(with, action, at);
             StartCoroutine(WorkAt(effect, contact));
             return OpResult.Success("");
         }

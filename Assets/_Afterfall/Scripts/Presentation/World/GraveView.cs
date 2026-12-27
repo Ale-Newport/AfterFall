@@ -116,7 +116,7 @@ namespace Afterfall.Presentation
             // The hammering only starts when there is something to put up.
             Inventory bag = gc.Session.Player.Inventory;
             if (bag.Available(DismantleRules.PlankItem) >= CorpseRules.MarkerPlanks && bag.Available(DismantleRules.NailItem) >= CorpseRules.MarkerNails)
-                gc.Player.Act(BodyAction.Hammer, transform.TransformPoint(new Vector3(0f, 0.6f, 1.1f)));
+                gc.Player.ActWith(gc.Session.InHandToHammer(), BodyAction.Hammer, transform.TransformPoint(new Vector3(0f, 0.6f, 1.1f)));
             OpResult r = gc.Session.MarkGrave(Grave.Position);
             gc.Toast(r.Message, r.Ok ? Severity.Success : Severity.Warning);
             if (r.Ok) gc.Audio.PlayAt("build", transform.position, 0.8f, 0.2f);

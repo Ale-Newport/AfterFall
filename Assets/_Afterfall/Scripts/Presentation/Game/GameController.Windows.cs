@@ -234,7 +234,7 @@ namespace Afterfall.Presentation
             {
                 BodyAction motion = job == HeldJob.BoardWindow ? BodyAction.Hammer : BodyAction.Repair;
                 if (Player.Rig.Action == motion) return;
-                Player.Act(motion, at);
+                Player.ActWith(_jobItem, motion, at);
                 return;
             }
             Toast(r.Message, Severity.Success);

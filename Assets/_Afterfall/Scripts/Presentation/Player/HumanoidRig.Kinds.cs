@@ -95,30 +95,80 @@ namespace Afterfall.Presentation
                 }
         }
 
+        /// <summary>What swells or wastes on one bone: how much wider (across, front to back) at a girth of 1, and the depth of flesh before and behind it (metres).</summary>
+        private readonly struct Flesh
+        {
+            public readonly string Bone;
+            public readonly float Wide, Deep, Front, Back;
+
+            public Flesh(string bone, float wide, float deep, float front = 0f, float back = 0f)
+            {
+                Bone = bone;
+                Wide = wide;
+                Deep = deep;
+                Front = front;
+                Back = back;
+            }
+        }
+
+        // The belly is the fullest; hips and chest go along with it, so that a shirt keeps its trousers.
+        private static readonly Flesh[] Fleshes =
+        {
+            new Flesh("pelvis", 0.27f, 0.4f, 0.11f, 0.12f), new Flesh("spine_01", 0.33f, 0.5f, 0.12f, 0.09f), new Flesh("spine_02", 0.31f, 0.49f, 0.13f, 0.09f),
+            new Flesh("spine_03", 0.17f, 0.3f, 0.13f, 0.12f), new Flesh("neck_01", 0.16f, 0.16f),
+            new Flesh("thigh_l", 0.27f, 0.27f), new Flesh("thigh_r", 0.27f, 0.27f), new Flesh("calf_l", 0.1f, 0.1f), new Flesh("calf_r", 0.1f, 0.1f),
+            new Flesh("upperarm_l", 0.2f, 0.2f), new Flesh("upperarm_r", 0.2f, 0.2f), new Flesh("lowerarm_l", 0.1f, 0.1f), new Flesh("lowerarm_r", 0.1f, 0.1f)
+        };
+
         /// <summary>
-        /// How stout the body is: 0 as modelled, 1 swollen, below 0 wasted away. The trunk's bones are widened and what hangs on
-        /// them is made its own size again.
+        /// The bones of <see cref="Fleshes"/> as the skin follows them: each a child of its bone with nothing hanging on it, so that
+        /// it is widened without moving, widening or shearing the rest of the body. Made for the first body that needs them.
+        /// </summary>
+        private Transform[] _flesh;
+        private Vector3 _headAt;
+
+        private void LoosenFlesh()
+        {
+            _flesh = new Transform[Fleshes.Length];
+            for (int i = 0; i < _flesh.Length; i++)
+            {
+                _flesh[i] = new GameObject(Fleshes[i].Bone + "_flesh").transform;
+                _flesh[i].SetParent(_bones[Fleshes[i].Bone], false);
+            }
+            _headAt = _bones["head"].localPosition;
+            foreach (SkinnedMeshRenderer r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                Transform[] bones = r.bones;
+                for (int i = 0; i < bones.Length; i++)
+                    for (int k = 0; k < _flesh.Length; k++)
+                        if (bones[i] == _flesh[k].parent) bones[i] = _flesh[k];
+                r.bones = bones;
+            }
+        }
+
+        /// <summary>
+        /// How stout the body is: 0 as modelled, 1 swollen, below 0 wasted away. Flesh cannot grow into the ground: on a body that
+        /// lies there it all rises on the upper side.
         /// </summary>
         private void SetGirth(float g)
         {
             if (_bones == null || Mathf.Approximately(g, _girth)) return;
             _girth = g;
-            var waist = new Vector3(1f + 0.38f * g, 1f, 1f + 0.82f * g);
-            float chest = 1f + 0.15f * g, limb = 1f + 0.22f * g;
-            _bones["spine_01"].localScale = waist;
-            _bones["spine_03"].localScale = new Vector3(chest / waist.x, chest, chest / waist.z);
-            // A thin neck stands out longer, a thick one sinks between the shoulders.
-            float neck = (1f - (g < 0f ? 0.36f : 0.1f) * g) / chest;
-            _bones["neck_01"].localScale = new Vector3(1f / chest, neck, 1f / chest);
-            _bones["head"].localScale = new Vector3(1f, 1f / (neck * chest), 1f);
-            foreach (string s in new[] { "_l", "_r" })
+            if (_flesh == null) LoosenFlesh();
+            // Standing, half of what the back would gain goes to the belly.
+            float faceUp = _dead ? _chest.forward.y : 0.5f, lies = Mathf.Abs(faceUp);
+            for (int i = 0; i < _flesh.Length; i++)
             {
-                _bones["clavicle" + s].localScale = Vector3.one / chest;
-                // Long arms on the thin one.
-                _bones["upperarm" + s].localScale = Vector3.one * (g < 0f ? 1f - 0.2f * g : 1f + 0.08f * g);
-                _bones["thigh" + s].localScale = new Vector3(limb, 1f, limb);
-                _bones["calf" + s].localScale = new Vector3(1f / limb, 1f, 1f / limb);
+                Flesh f = Fleshes[i];
+                float deep = f.Deep * g;
+                _flesh[i].localScale = new Vector3(1f + f.Wide * g, 1f, 1f + deep);
+                _flesh[i].localPosition = new Vector3(0f, 0f, deep * lies * (faceUp > 0f ? f.Back : -f.Front));
             }
+            // The thin one has a long neck and long arms.
+            float thin = Mathf.Max(0f, -g);
+            _bones["head"].localPosition = _headAt * (1f + 0.3f * thin);
+            _flesh[4].localScale = Vector3.Scale(_flesh[4].localScale, new Vector3(1f, 1f + 0.3f * thin, 1f));
+            _bones["upperarm_l"].localScale = _bones["upperarm_r"].localScale = Vector3.one * (1f + 0.2f * thin);
         }
 
         // ------------------------------------------------------------------ the swollen one

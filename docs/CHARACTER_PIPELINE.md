@@ -44,6 +44,7 @@ For each character it:
 - writes `<name>.fbx` (armature and meshes, no animation) and `<name>.json`: each mesh part with its kind (skin, cloth, hair, lashes, eyes), albedo and normal map, and triangle count;
 - writes each texture once to `Textures/`, downscaled with macOS's `sips`;
 - **faces**: before the hidden skin is cut, mixes MakeHuman's expression-unit targets (for the character's dominant ethnic mix) into five expressions — `blink`, `smile`, `pain`, `snarl`, `mouth_open` — and carries them from the base mesh onto every fitted mesh (body, eyes, brows, lashes, clothes) through its MHCLO/proxy vertex matches, as MPFB does for visemes. The masks are then applied with bmesh, which keeps the shape keys. They export as FBX blend shapes;
+- **Skirts**: a suit in `SKIRTS` gets its own weights below the hips. Fitted from the body, a skirt has the weights of trousers and parts into two legs when somebody walks, sits or lies; `drape_skirt` stretches it as one cloth between the thighs and lets it leave the pelvis over 16 cm, and `set_back_legs` draws the hidden skin of the thighs in by 3 cm, so that a raised leg does not come through the cloth. The manifest says `"skirt": true` for such a model, and somebody who lies in one lies with knees and heels closer together (`HumanoidRig.LegsTogether`).
 - **LOD**: every body, clothes, hair and eye part gets a decimated copy `<part>_lod1` (about a fifth of the triangles, no blend shapes); brows and lashes have none. The manifest marks each part's `lod` and its `expressions`;
 - with `AFTERFALL_FACE_PREVIEW=<dir>` it renders each character's face neutral and with each expression (Workbench) to check the shape keys.
 
@@ -56,7 +57,9 @@ Unity imports them with `Editor/CharacterImport.cs`: generic rig, no animation, 
   - arm and leg bones are re-aimed along the procedural limbs (the model stands in an A-pose);
   - each frame, every bone takes its driver joint's change of rotation since rest: spine_02 halfway between pelvis and chest, the neck halfway between chest and head, hands with the forearms, the pelvis following the procedural pelvis.
 - So **every existing animation works unchanged**: walking, running, crouching, jumping, the infected's shamble and claw attack, tool swings, flinches, the death fall and sitting in a vehicle.
-- Held tools hang from a grip in the model's right palm. The survivor's backpack and satchel (sculpted, as before) hang on the model's chest.
+- Held tools hang from a grip in the model's right palm. A worn bag hangs on the model's chest bone. `TorsoShape` measures the trunk of each model once, clothes included; straps are pulled tight over it (the outline of a cut through the trunk, its hollows bridged: `MeshFactory.WornStraps`), and a pack or duffel, drawn with the item's own model without its loose straps, leans with the back and touches it (`HumanoidRig.Pack.cs`). A satchel hangs behind the left hip, clear of the hand.
+- The glowing eyes of the infected keep only their front (`CharacterModels.FrontOf`): the back of the eyeball showed through an open mouth.
+- Cut-out hair turns the normals of its far side to the eye; seen from behind they had full reflection, and dark curls glinted white against the sky.
 - `CharacterModels.Enabled = false` (or missing assets) falls back to the procedural bodies everywhere.
 
 - `CharacterModels.Instantiate` adds a `LODGroup`: full parts until the model is 11 % of the screen high, the `_lod1` parts (no shadows) down to 0.6 %, then nothing.

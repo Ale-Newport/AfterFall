@@ -40,7 +40,7 @@ namespace Afterfall.Presentation
         internal void UseTap(Vector3 at)
         {
             if (Busy()) return;
-            float contact = Player.Act(BodyAction.Reach, at);
+            float contact = Player.ActWith(Session.InHandAtTap(at.ToSim()), BodyAction.Reach, at);
             StartCoroutine(TapAt(at, contact));
         }
 

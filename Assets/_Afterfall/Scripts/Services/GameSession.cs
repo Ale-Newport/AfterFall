@@ -689,7 +689,9 @@ namespace Afterfall.Services
             bool finished = s.IsComplete;
             OpResult r = Construction.Work(s, seconds * (hammer ? 2f : 1f) * Modifier(Mod.BuildSpeed), Player.Inventory);
             if (r.Ok && !finished && s.IsComplete) Built(s, 1f);
-            if (r.Ok) EmitNoise(s.Position, 7f, "construction");
+            if (!r.Ok) return r;
+            StopReading();
+            EmitNoise(s.Position, 7f, "construction");
             return r;
         }
 

@@ -176,6 +176,15 @@ namespace Afterfall.Presentation
             if (falls) BeginFall();
         }
 
+        /// <summary>One that lay dead gets to its feet over <paramref name="seconds"/> (the people of the street).</summary>
+        public void GetUp(float seconds)
+        {
+            if (!_dead) LieDown();
+            _dead = false;
+            _down = true;
+            SetDown(false, seconds);
+        }
+
         /// <summary>The pose of a body that is down or rising; false when it is on its feet.</summary>
         private bool AnimateDown(float dt)
         {

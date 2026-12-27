@@ -23,6 +23,46 @@ namespace Afterfall.Presentation
 
         private static Material Glowing() => MaterialLibrary.Emissive(new Color(1f, 0.86f, 0.42f), new Color(1f, 0.74f, 0.2f) * 3.2f);
 
+        private static readonly Dictionary<Mesh, Mesh> Fronts = new Dictionary<Mesh, Mesh>();
+
+        /// <summary>
+        /// The front of a pair of eyeballs, shared by all that have them. The backs glow as well, and there is no palate before
+        /// them: through a mouth wide open they shone.
+        /// </summary>
+        private static Mesh FrontOf(SkinnedMeshRenderer pair, Vector3 ahead)
+        {
+            Mesh eyes = pair.sharedMesh;
+            if (eyes == null || !eyes.isReadable) return eyes;
+            if (Fronts.TryGetValue(eyes, out Mesh front) && front != null) return front;
+            // The way the face looks in the mesh's own axes: both eyes hang on the head, which is as it was bound.
+            int head = eyes.boneWeights[0].boneIndex0;
+            ahead = (pair.bones[head].localToWorldMatrix * eyes.bindposes[head]).inverse.MultiplyVector(ahead).normalized;
+            Vector3[] points = eyes.vertices;
+            int[] all = eyes.triangles;
+            float back = float.MaxValue, tip = float.MinValue;
+            foreach (Vector3 p in points)
+            {
+                float d = Vector3.Dot(p, ahead);
+                back = Mathf.Min(back, d);
+                tip = Mathf.Max(tip, d);
+            }
+            // Both are as far forward as each other: what lies behind this is never seen between the lids.
+            float least = Mathf.Lerp(back, tip, 0.6f) * 3f;
+            var kept = new List<int>(all.Length);
+            for (int i = 0; i < all.Length; i += 3)
+            {
+                if (Vector3.Dot(points[all[i]] + points[all[i + 1]] + points[all[i + 2]], ahead) < least) continue;
+                kept.Add(all[i]);
+                kept.Add(all[i + 1]);
+                kept.Add(all[i + 2]);
+            }
+            front = UnityEngine.Object.Instantiate(eyes);
+            front.name = eyes.name;
+            front.triangles = kept.ToArray();
+            Fronts[eyes] = front;
+            return front;
+        }
+
         /// <summary>What a part is made of once the body is dead: the light goes out of an infected's eyes.</summary>
         public static Material Dulled(Material m) => m == Glowing() ? MaterialLibrary.Lit(new Color(0.42f, 0.4f, 0.33f), 0.55f) : m;
 

@@ -125,8 +125,10 @@ namespace Afterfall.Presentation
                 shot = game.Now;
                 yield return Watch(gc, () => caught.Mood != StreetMood.Down, 60);
                 Check(caught.Mood == StreetMood.Rising, $"They get up again ({caught.Mood})");
-                yield return Seconds(.6f);
+                yield return Watch(gc, () => caught.Timer < StreetTraffic.RiseSeconds * .62f, 5);
                 yield return Capture("outbreak_rising");
+                yield return Watch(gc, () => caught.Timer < StreetTraffic.RiseSeconds * .35f, 5);
+                yield return Capture("outbreak_rising_to_the_feet");
                 Line("Rising: " + Around(gc, caught.At));
                 ZombieState Turned() => w.Zombies.Values.FirstOrDefault(z => z.Look == look);
                 yield return Watch(gc, () => Turned() is ZombieState z && gc.Sync.ZombieViewOf(z.Id) != null, 10);

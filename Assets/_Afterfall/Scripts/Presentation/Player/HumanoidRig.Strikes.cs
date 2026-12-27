@@ -40,21 +40,27 @@ namespace Afterfall.Presentation
         private static readonly Stroke
             StabHigh = new Stroke { Load = new Grasp(0.24f, -0.3f, 0.1f, -6f, 8f, 0f), Through = new Grasp(0.04f, -0.08f, 0.56f, -4f, 0f, 0f), Edge = 0f, Strikes = 0.8f, Cock = 72f, Drawn = 0.24f, Straight = true },
             StabLow = new Stroke { Load = new Grasp(0.26f, -0.5f, 0.02f, -8f, 14f, 0f), Through = new Grasp(0.02f, -0.24f, 0.54f, -4f, 14f, 0f), Edge = 0f, Strikes = 0.8f, Cock = 66f, Drawn = 0.24f, Straight = true },
-            Lunge = new Stroke { Load = new Grasp(0.24f, -0.3f, -0.2f, -5f, 3f, 0f), Through = new Grasp(0.14f, -0.2f, 0.36f, -3f, 0f, 0f), Edge = 0f, Strikes = 0.96f, Cock = 62f, Other = 1f, Drawn = 0.28f, Straight = true },
+            Lunge = new Stroke { Load = new Grasp(0.33f, -0.4f, -0.14f, -5f, 3f, 0f), Through = new Grasp(0.14f, -0.2f, 0.36f, -3f, 0f, 0f), Edge = 0f, Strikes = 0.96f, Cock = 46f, Other = 1f, Drawn = 0.28f, Straight = true },
             Cut = new Stroke { Load = new Grasp(0.46f, 0.2f, -0.06f, 118f, 48f, 58f), Through = new Grasp(-0.24f, -0.3f, 0.32f, -92f, -28f, 74f), Edge = 64f, Strikes = 0.74f, Cock = 48f, Drawn = 0.26f },
             CutBack = new Stroke { Load = new Grasp(-0.2f, 0.02f, 0.32f, -126f, 26f, -84f), Through = new Grasp(0.46f, -0.14f, 0.24f, 88f, -8f, -84f), Edge = -84f, Strikes = 0.74f, Cock = 48f, Drawn = 0.26f },
             Blow = new Stroke { Load = new Grasp(0.32f, 0.27f, -0.04f, 34f, 142f, 20f), Through = new Grasp(-0.02f, -0.34f, 0.38f, -30f, -58f, 20f), Edge = 20f, Strikes = 0.84f, Cock = 44f, Drawn = 0.3f },
             BlowBack = new Stroke { Load = new Grasp(0f, 0.27f, 0.2f, -46f, 132f, -30f), Through = new Grasp(0.3f, -0.34f, 0.34f, 34f, -52f, -30f), Edge = -30f, Strikes = 0.84f, Cock = 44f, Drawn = 0.3f },
             Hew = new Stroke { Load = new Grasp(0.26f, 0.32f, -0.04f, 30f, 146f, 16f), Through = new Grasp(0.04f, -0.24f, 0.4f, -8f, -34f, 10f), Edge = 12f, Strikes = 0.92f, Cock = 42f, Other = -0.17f, Drawn = 0.3f },
-            Smash = new Stroke { Load = new Grasp(0.08f, 0.42f, -0.06f, 6f, 158f, 2f), Through = new Grasp(0.02f, -0.36f, 0.42f, -2f, -42f, 0f), Edge = 0f, Strikes = 0.95f, Cock = 38f, Other = -0.2f, Drawn = 0.38f },
+            Smash = new Stroke { Load = new Grasp(0.08f, 0.35f, 0.04f, 6f, 150f, 2f), Through = new Grasp(0.02f, -0.36f, 0.42f, -2f, -42f, 0f), Edge = 0f, Strikes = 0.95f, Cock = 38f, Other = -0.2f, Drawn = 0.38f },
             Wide = new Stroke { Load = new Grasp(0.3f, 0.1f, -0.02f, 104f, 58f, 80f), Through = new Grasp(-0.26f, -0.02f, 0.3f, -126f, 16f, 86f), Edge = 84f, Strikes = 0.82f, Cock = 44f, Other = -0.12f, Drawn = 0.32f },
             WideBack = new Stroke { Load = new Grasp(-0.26f, 0.06f, 0.2f, -112f, 46f, -80f), Through = new Grasp(0.34f, -0.04f, 0.26f, 118f, 12f, -86f), Edge = -84f, Strikes = 0.82f, Cock = 44f, Other = -0.12f, Drawn = 0.3f };
 
         private float _strokeWeight, _strokeAt, _weaponEnd, _weaponButt;
         private BodyAction _strokeFor;
         private Quaternion _strokeLine = Quaternion.identity;
-        private float _strokeOther;
-        private bool _strokeTwo;
+        private float _strokeOther, _elbowBack;
+        private bool _strokeTwo, _strokeUnder;
+
+        /// <summary>How far before the chest a fist can be with the other hand still on the same handle (metres).</summary>
+        private const float TwoHandsOut = 0.48f;
+
+        /// <summary>How far from square to the shaft the other hand may take it (radians).</summary>
+        private const float MostSlant = 0.75f;
 
         /// <summary>
         /// Where a blow meets this body: the head for what comes down on it, the chest for a thrust, a cut or a wide swing, on the
@@ -122,7 +128,7 @@ namespace Afterfall.Presentation
             else if (_held == null || !StrokeOf(act, out s, out contact)) return p;
             Vector3 at = transform.InverseTransformPoint(_actTarget);
             float shoulders = CharacterLayout.PelvisY + CharacterLayout.WaistY + CharacterLayout.ShoulderY;
-            float away = new Vector2(at.x, at.z).magnitude, reach = Mathf.Sqrt(Mathf.Max(0.04f, 0.42f - (at.y - shoulders) * (at.y - shoulders) * 0.4f)) + (fist ? 0f : _weaponEnd * s.Strikes) + 0.1f;
+            float away = new Vector2(at.x, at.z).magnitude, reach = Mathf.Sqrt(Mathf.Max(0.04f, 0.42f - (at.y - shoulders) * (at.y - shoulders) * 0.4f)) + (fist ? 0f : _weaponEnd * s.Strikes) + (s.Other != 0f ? TwoHandsOut - 0.5f : 0.1f);
             float still = 1f - Mathf.Clamp01(_lastSpeed / 1.5f);
             // Too near for a long weapon, the body draws back from it instead.
             float step = away > reach ? Mathf.Min(away - reach, Mathf.Lerp(0.12f, 0.44f, still)) : Mathf.Clamp(away - reach + 0.3f, -0.2f * still, 0f);
@@ -148,7 +154,7 @@ namespace Afterfall.Presentation
         /// </summary>
         private void PlaceStrikingHands()
         {
-            _strokeWeight = 0f;
+            _strokeWeight = _elbowBack = 0f;
             if (_strokeFor == BodyAction.None || _held == null || _gun || _umbrellaUp || _dead || _seated || _climbing || !StrokeOf(_strokeFor, out Stroke s, out float contact))
             {
                 if (!_gun && _held != null) _held.localRotation = _atRest;
@@ -171,10 +177,11 @@ namespace Afterfall.Presentation
             float yaw = Mathf.Clamp(Mathf.Atan2(at.x, at.z) * Mathf.Rad2Deg, -40f, 40f);
             float length = _weaponEnd * s.Strikes, far = at.magnitude;
             // At contact the fist is out towards it as far as the weapon leaves room, a little to its own side.
-            float near = s.Other > 0f ? 0.08f : s.Other < 0f ? 0.2f : 0.3f, arm = Mathf.Clamp(far - length, near, 0.6f);
-            // Held close, a long shaft passes beside the ribs, not through them.
+            float near = s.Other > 0f ? 0.08f : s.Other < 0f ? 0.2f : 0.3f, arm = Mathf.Clamp(far - length, near, s.Other != 0f ? TwoHandsOut : 0.6f);
+            // Held close, a long shaft passes beside the hip, with the forearm behind it, and nothing passes through the ribs.
             float beside = Mathf.Clamp01((0.42f - arm) / 0.3f);
-            Vector3 fist = at / far * arm + new Vector3(0.06f + 0.12f * beside, (s.Straight ? -0.05f : 0f) - (s.Other > 0f ? 0.1f : 0.16f) * beside, 0f);
+            _elbowBack = s.Other > 0f ? _strokeWeight : 0f;
+            Vector3 fist = at / far * arm + new Vector3(0.06f + (s.Other > 0f ? 0.25f : 0.12f) * beside, (s.Straight ? -0.05f : 0f) - (s.Other > 0f ? 0.32f : 0.16f) * beside, 0f);
             Vector3 shaft = at - fist;
             var hit = new Grasp(fist.x, fist.y, fist.z, Mathf.Atan2(shaft.x, shaft.z) * Mathf.Rad2Deg, Mathf.Atan2(shaft.y, new Vector2(shaft.x, shaft.z).magnitude) * Mathf.Rad2Deg, s.Edge);
             Quaternion toward = Quaternion.Euler(0f, yaw, 0f);
@@ -211,16 +218,22 @@ namespace Afterfall.Presentation
             _strokeLine = transform.rotation * Quaternion.Euler(0f, now.Yaw, 0f) * Quaternion.Euler(-now.Pitch, 0f, 0f) * Quaternion.Euler(0f, 0f, -now.Edge);
             _held.localRotation = Quaternion.Slerp(_atRest, Quaternion.Euler(s.Cock, 0f, 0f) * Quaternion.Euler(0f, -90f, 0f), _strokeWeight);
             _ikTargetR = transform.TransformPoint(pivot + now.Fist);
-            _ikWeightR = Mathf.Max(_ikWeightR, _strokeWeight);
+            float solved = _strokeWeight;
+            if (s.Other != 0f && _strokeWeight < 1f)
+            {
+                // Taken up and let down for both hands, the fist goes its way exactly, so that the other hand finds the shaft;
+                // with a long one it passes round the hip.
+                _ikTargetR = Vector3.Lerp(_hand.position, _ikTargetR, _strokeWeight) + transform.right * ((s.Other > 0f ? 0.14f : 0.05f) * Mathf.Sin(_strokeWeight * Mathf.PI));
+                solved = Ease(_strokeWeight * 4f);
+            }
+            _ikWeightR = Mathf.Max(_ikWeightR, solved);
             _holdR = new HandHold(_ikTargetR, Vector3.zero, Vector3.zero);
             _strokeTwo = s.Other != 0f;
             if (!_strokeTwo) return;
             _strokeOther = s.Other;
-            _ikWeightL = _strokeWeight;
-            // The other hand comes round the shaft from its own side and from below, the thumb towards the head of the weapon.
-            Vector3 along = _strokeLine * Vector3.forward, palm = transform.TransformDirection(s.Straight ? new Vector3(0.25f, 1f, 0f) : new Vector3(0.8f, 0.6f, 0f));
-            palm = Vector3.ProjectOnPlane(palm, along).normalized;
-            _holdL = new HandHold(_ikTargetR, palm, Vector3.Cross(palm, along));
+            // It is on the shaft before the swing begins and lets go when the weapon is nearly down.
+            _ikWeightL = Ease(_strokeWeight * 1.8f);
+            _strokeUnder = s.Straight;
             PlaceOtherHand();
         }
 
@@ -245,10 +258,18 @@ namespace Afterfall.Presentation
             }
             else
             {
-                Vector3 before = _armL.position + transform.TransformDirection(new Vector3(0.08f, -0.2f, 0.42f));
+                Vector3 before = _armL.position + transform.TransformDirection(new Vector3(0.08f, -0.2f, 0.3f));
                 x = Mathf.Clamp(_held.InverseTransformPoint(before).x, 0.16f, _weaponEnd * 0.62f);
             }
             _ikTargetL = _held.TransformPoint(new Vector3(x, 0f, 0f));
+            // It takes the shaft as the forearm comes to it, the thumb towards the head of the weapon: a wrist bent square to
+            // the shaft would shorten the arm. A thrust is steered from below.
+            Vector3 along = _held.right, reach = -_foreL.up;
+            Vector3 palm = Vector3.ProjectOnPlane(_strokeUnder ? transform.TransformDirection(new Vector3(0.45f, 1f, 0f)) :
+                Vector3.Cross(along, reach) + transform.TransformDirection(new Vector3(0.24f, 0.18f, 0f)), along).normalized;
+            Vector3 square = Vector3.Cross(palm, along);
+            float slant = Mathf.Clamp(Mathf.Atan2(Vector3.Dot(reach, along), Vector3.Dot(reach, square)), -MostSlant, MostSlant);
+            _holdL = new HandHold(_ikTargetL, palm, square * Mathf.Cos(slant) + along * Mathf.Sin(slant));
         }
 
         /// <summary>Turns the wrist so the shaft lies on its path. False when no blow is under way.</summary>

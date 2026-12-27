@@ -441,8 +441,11 @@ namespace Afterfall.Domain.Construction
             return OpResult.Success($"{def.Name} repaired.");
         }
 
-        /// <summary>Applies damage; destroyed structures spill their contents and are removed.</summary>
-        public bool Damage(Structure s, float amount, string source)
+        /// <summary>
+        /// Applies damage; destroyed structures spill their contents and are removed. A closed door that breaks gives way from
+        /// whoever strikes it (<paramref name="from"/>).
+        /// </summary>
+        public bool Damage(Structure s, float amount, string source, Vec3? from = null)
         {
             if (s == null || amount <= 0f) return false;
             BuildingDefinition def = _content.Building(s.DefId);
@@ -452,7 +455,11 @@ namespace Afterfall.Domain.Construction
             s.Health -= amount;
             if (s.Health > 0f)
             {
-                if (!wasBroken && s.Power != null && def != null && def.IsBroken(s.Health)) _world.MarkPowerTopologyChanged();
+                if (!wasBroken && def != null && def.IsBroken(s.Health))
+                {
+                    if (s.Power != null) _world.MarkPowerTopologyChanged();
+                    s.HangsBack = def.IsDoor && !s.DoorOpen && from.HasValue && DoorRules.InFront(s, from.Value);
+                }
                 return false;
             }
             SpillContents(s);

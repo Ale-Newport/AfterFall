@@ -22,7 +22,7 @@ namespace Afterfall.Presentation
             if (Busy() || _shearPending) return OpResult.Fail("busy", "");
             string problem = Session.ShearProblem(view.Id);
             if (problem.Length > 0) return OpResult.Fail("shear", problem);
-            float contact = Player.Act(BodyAction.Harvest, view.transform.position + Vector3.up * 0.55f);
+            float contact = Player.ActWith(ItemIn(Afterfall.Domain.Animals.LivestockRules.FindShears(new[] { Session.Player.Inventory }, out _).Slot), BodyAction.Harvest, view.transform.position + Vector3.up * 0.55f);
             StartCoroutine(ShearAt(view.Id, contact));
             return OpResult.Success("");
         }
@@ -47,7 +47,7 @@ namespace Afterfall.Presentation
             if (a == null) return OpResult.Fail("no_animal", "Walk up to an animal kept at the settlement to tie it on.");
             if (!a.Kept && !a.Led) return OpResult.Fail("stray", $"{a.Name} shies away: lead {a.Name} home first.");
             AnimalView v = Sync.AnimalViewOf(a.Id);
-            float contact = v != null ? Player.Act(BodyAction.Reach, v.CollarPoint) : 0f;
+            float contact = v != null ? Player.ActWith(ItemIn(slot), BodyAction.Reach, v.CollarPoint) : 0f;
             StartCoroutine(TieAt(a.Id, slot, Session.Player.Inventory.GetSlot(slot).ItemId, contact));
             return OpResult.Success("");
         }
@@ -71,7 +71,9 @@ namespace Afterfall.Presentation
             if (Busy()) return OpResult.Fail("busy", "");
             string problem = Session.DishProblem(dish.Id);
             if (problem.Length > 0) return OpResult.Fail("pour", problem);
-            float contact = Player.Act(BodyAction.Pour, dish.transform.position + Vector3.up * 0.1f);
+            Session.World.Structures.TryGetValue(dish.Id, out Afterfall.Domain.Construction.Structure s);
+            Afterfall.Domain.Animals.LivestockRules.FindWater(Session.Content, s, Session.Player.Inventory, out int vessel, out _);
+            float contact = Player.ActWith(ItemIn(vessel), BodyAction.Pour, dish.transform.position + Vector3.up * 0.1f);
             StartCoroutine(PourAt(dish.Id, contact));
             return OpResult.Success("");
         }

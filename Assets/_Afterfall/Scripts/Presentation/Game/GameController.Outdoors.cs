@@ -33,7 +33,9 @@ namespace Afterfall.Presentation
             OpResult can = Session.CanFish(slot);
             if (!can.Ok) return can;
             string itemId = Session.Player.Inventory.GetSlot(slot).ItemId;
-            float contact = Player.Act(BodyAction.Throw, WaterPoint());
+            float contact = Player.ActWith(itemId, BodyAction.Throw, WaterPoint());
+            // It stays in the hand while the line is out.
+            Player.HoldInUse(itemId, contact + BiteWait);
             StartCoroutine(FishAt(slot, itemId, contact + BiteWait));
             return OpResult.Success($"Cast the {Names.Common(Session.Content.Items.NameOf(itemId))}…");
         }

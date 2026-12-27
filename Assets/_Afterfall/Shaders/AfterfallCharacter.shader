@@ -74,7 +74,7 @@ Shader "Afterfall/Character"
             #include "AfterfallGlare.hlsl"
             #include "AfterfallStreetLight.hlsl"
 
-            void CharacterFragment(Varyings input, out half4 outColor : SV_Target0
+            void CharacterFragment(Varyings input, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC, out half4 outColor : SV_Target0
             #ifdef _WRITE_RENDERING_LAYERS
                 , out uint outRenderingLayers : SV_Target1
             #endif
@@ -87,6 +87,13 @@ Shader "Afterfall/Character"
                 InitializeStandardLitSurfaceData(input.uv, surfaceData);
                 InputData inputData;
                 InitializeInputData(input, surfaceData.normalTS, inputData);
+            #ifdef _ALPHATEST_ON
+                // Hair is drawn from both sides. The far side of a strand would face away from the eye, and mirror the sky at full
+                // strength: white dots in dark curls. It faces the eye, and so does the rim of the near side.
+                half3 towardsEye = inputData.viewDirectionWS;
+                half3 outwards = IS_FRONT_VFACE(face, inputData.normalWS, -inputData.normalWS);
+                inputData.normalWS = normalize(outwards + towardsEye * max(0.0h, 0.15h - dot(outwards, towardsEye)));
+            #endif
                 InitializeBakedGIData(input, inputData);
                 inputData.bakedGI = AfterfallStreetAmbient(inputData.bakedGI, input.positionWS, half3(0.0h, 1.0h, 0.0h), inputData.normalWS);
                 // From a little above: soles and whoever lies on the floor belong to the storey they are on.

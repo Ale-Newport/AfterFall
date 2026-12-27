@@ -357,7 +357,7 @@ namespace Afterfall.Presentation
                 return;
             }
             bool broken = DoorRules.IsBroken(s, Def);
-            float target = broken ? -72f : s.DoorOpen ? -95f : 0f;
+            float target = broken ? s.HangsBack ? 72f : -72f : s.DoorOpen ? -95f : 0f;
             HearDoor(broken, s.DoorOpen);
             _leafAngle = Mathf.MoveTowards(_leafAngle, target, 220f * dt);
             _leaf.localRotation = Quaternion.Euler(0f, _leafAngle, broken ? 7f : 0f);
@@ -726,7 +726,7 @@ namespace Afterfall.Presentation
                 gc.Toast(d.Message, d.Ok ? Severity.Info : Severity.Warning);
                 if (d.Ok)
                 {
-                    if (broken) gc.Player.Act(BodyAction.Hammer, transform.position + Vector3.up * 1.0f);
+                    if (broken) gc.Player.ActWith(gc.Session.InHandToHammer(), BodyAction.Hammer, transform.position + Vector3.up * 1.0f);
                     else
                     {
                         // The hand takes the knob, the latch gives at the contact moment, and the hand rides the leaf.
@@ -740,14 +740,15 @@ namespace Afterfall.Presentation
             {
                 OpResult rep = gc.Session.Repair(s.Id);
                 gc.Toast(rep.Message, rep.Ok ? Severity.Success : Severity.Warning);
-                if (rep.Ok) gc.Player.Act(BodyAction.Hammer, transform.position + Vector3.up * 0.8f);
+                if (rep.Ok) gc.Player.ActWith(gc.Session.InHandToHammer(), BodyAction.Hammer, transform.position + Vector3.up * 0.8f);
                 return;
             }
             if (s.Crop != null)
             {
+                string with = gc.Session.InHandAtPlot(s);
                 OpResult fr = !s.Crop.Planted ? gc.Session.PlantCrop(s.Id) : s.Crop.Ready ? gc.Session.HarvestCrop(s.Id) : gc.Session.WaterCrop(s.Id);
                 gc.Toast(fr.Message, fr.Ok ? Severity.Success : Severity.Warning);
-                if (fr.Ok) gc.Player.Act(BodyAction.Harvest, transform.position);
+                if (fr.Ok) gc.Player.ActWith(with, BodyAction.Harvest, transform.position);
                 return;
             }
             if (gc.Session.PostOf(s.SeedKey) is Domain.Outbreak.EvacuationPost post)
@@ -821,8 +822,7 @@ namespace Afterfall.Presentation
         {
             OpResult r = gc.Session.BuildStep(Id, dt);
             // Breaking ground is a stroke down into the soil; everything else is hammered together.
-            BodyAction motion = Def.NeedsTool ? BodyAction.Mine : BodyAction.Hammer;
-            if (gc.Player.Rig.Action != motion) gc.Player.Act(motion, transform.position + Vector3.up * (Def.NeedsTool ? 0.05f : 0.6f));
+            gc.Player.KeepAt(gc.Session.InHandToBuild(Def), Def.NeedsTool ? BodyAction.Mine : BodyAction.Hammer, transform.position + Vector3.up * (Def.NeedsTool ? 0.05f : 0.6f));
             if (!r.Ok && !string.IsNullOrEmpty(r.Message)) gc.ToastThrottled(r.Message, Severity.Warning);
         }
     }

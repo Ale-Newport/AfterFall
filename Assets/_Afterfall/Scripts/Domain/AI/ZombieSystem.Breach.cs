@@ -207,6 +207,20 @@ namespace Afterfall.Domain.AI
             return true;
         }
 
+        /// <summary>How far from a door one stands that strikes it: nearer, the arms would go through the leaf (m).</summary>
+        public const float ArmsRoom = 0.65f;
+
+        /// <summary>One that has walked right up against a door takes half a step back from it to strike.</summary>
+        private void KeepArmsOut(Structure door, ZombieState z)
+        {
+            if (!IsDoor(door) || z.PushX != 0f || z.PushZ != 0f || Math.Abs(door.Position.Y - z.Position.Y) > StoreyApart) return;
+            float off = EdgeDistance(door, z.Position);
+            if (off > ArmsRoom - 0.05f) return;
+            Vec3 back = ToItsSide(door, z.Position) * (ArmsRoom - off);
+            z.PushX = back.X;
+            z.PushZ = back.Z;
+        }
+
         /// <summary>Its prey is in plain sight somewhere else than when the battering began, and no barrier is between them.</summary>
         private bool PreyIsOut(ZombieState z, ZombiePerception p, Structure barrier) =>
             p.TargetVisible && p.TargetAlive && Vec3.DistanceXZ(p.TargetPosition, z.LastKnownTarget) > PreyMoved &&

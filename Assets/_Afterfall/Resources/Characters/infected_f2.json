@@ -2,6 +2,7 @@
   "name": "infected_f2",
   "role": "infected",
   "female": true,
+  "skirt": true,
   "rig": "game_engine",
   "bones": 53,
   "parts": [
@@ -88,7 +89,7 @@
       "kind": "skin",
       "albedo": "Textures/old_lightskinned_female_diffuse",
       "normal": "",
-      "triangles": 459,
+      "triangles": 460,
       "lod": 1,
       "expressions": []
     },
@@ -130,7 +131,7 @@
     }
   ],
   "triangles": 18766,
-  "lod1_triangles": 5105,
+  "lod1_triangles": 5106,
   "expressions": [
     "blink",
     "smile",
