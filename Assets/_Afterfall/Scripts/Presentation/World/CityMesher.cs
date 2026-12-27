@@ -711,7 +711,7 @@ namespace Afterfall.Presentation
                 float h = shape.TotalHeight;
                 if (FacadeFor(shape.Facade) != null)
                 {
-                    Facades.Walls(mb, Frontage.Finish(shape.Facade, style), style, Facades.Office(shape.Kind, use), false, shape.Width, shape.Depth, -2f, h, null);
+                    Facades.FarWalls(mb, Frontage.Finish(shape.Facade, style), style, Facades.Office(shape.Kind, use), shape.Width, shape.Depth, -2f, h);
                     if (!shape.PitchedRoof)
                     {
                         float x = shape.Width * 0.5f, z = shape.Depth * 0.5f;

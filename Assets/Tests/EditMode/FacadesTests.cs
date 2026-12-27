@@ -114,6 +114,59 @@ namespace Afterfall.Tests
             Assert.Greater(bare, 100, "walls without a window behind them are what this is for");
         }
 
+        // What the facade's shader paints in each bay of a stretch that has windows (AfterfallFacade.hlsl): the glass from 1 to 2.6 m
+        // in, the shutters of a front out to 0.61 and 2.99 m, and the height of an ordinary and of a tall window.
+        [Test]
+        public void TheWallsFromAfar_ShowEveryWindowOfThePlan_AndNoneCutOffAtACorner([Values(true, false)] bool coast)
+        {
+            int seen = 0, ends = 0;
+            var problems = new List<string>();
+            foreach (PropPlacement b in Blocks(coast))
+            {
+                BuildingPlan plan = BuildingPlans.PlaceCityBlock(b).Plan;
+                if (plan.Facade == "corrugated" || b.Kind == "city_church") continue;
+                WallWindows windows = BuildingPlans.WindowsOf(b);
+                var real = new HashSet<(int, int, int)>();
+                foreach (PlanWall w in plan.Walls.Where(w => w.Exterior))
+                {
+                    float start = w.AlongX ? Math.Min(w.X0, w.X1) : Math.Min(w.Z0, w.Z1);
+                    foreach (PlanOpening o in w.Openings.Where(o => o.Kind == PlanOpeningKind.Window))
+                        real.Add((w.AlongX ? (w.Z0 > 0f ? 0 : 2) : (w.X0 > 0f ? 1 : 3), w.Floor, (int)Math.Round((start + o.Center) * 10f)));
+                }
+                var drawn = new HashSet<(int, int, int)>();
+                float area = 0f;
+                foreach (WallStretch s in new WallStretches(plan.Width, plan.Depth, BuildingPlans.FrontOf(b), windows, 0UL).Between(-0.75f, plan.TotalHeight))
+                {
+                    area += (s.To - s.From) * (s.Top - s.Bottom);
+                    float length = (s.Side & 1) == 0 ? plan.Width : plan.Depth;
+                    if (WallWindows.WideEnds(length)) ends++;
+                    if (s.Bays == WallBay.Blank) continue;
+                    float low = s.Bays == WallBay.Tall ? 0.75f : 1.05f, high = s.Bays == WallBay.Tall ? 3.05f : 2.45f;
+                    for (int floor = 0; floor <= plan.Floors; floor++)
+                    {
+                        float storey = floor * BuildingPlans.CityBay;
+                        if (Math.Min(s.Top, storey + high) - Math.Max(s.Bottom, storey + low) < 0.01f) continue;
+                        if (s.Bottom > storey + low + 0.01f || s.Top < storey + high - 0.01f) problems.Add($"{plan.Id}: windows of floor {floor} cut off at {s.Bottom:0.00} or {s.Top:0.00}");
+                        // One bay more at either end than there are: that is where a part of one would show.
+                        for (int bay = -1; bay <= WallWindows.Bays(length); bay++)
+                        {
+                            float middle = WallWindows.Middle(length, bay), left = Math.Max(s.From, middle - 1.19f), right = Math.Min(s.To, middle + 1.19f);
+                            if (right - left < 0.01f) continue;
+                            if (right - left < 2.37f) problems.Add($"{plan.Id}: {right - left:0.00} m of a window at the edge of side {s.Side}, floor {floor}");
+                            else if (!drawn.Add((s.Side, floor, (int)Math.Round(middle * 10f)))) problems.Add($"{plan.Id}: bay {bay} of side {s.Side}, floor {floor} twice");
+                        }
+                    }
+                }
+                Assert.AreEqual(2f * (plan.Width + plan.Depth) * (plan.TotalHeight + 0.75f), area, 0.5f, plan.Id + ": the walls are covered once");
+                seen += drawn.Count;
+                if (windows == null) continue; // a tower of the older city has one in every bay
+                if (!drawn.SetEquals(real)) problems.Add($"{plan.Id}: {drawn.Except(real).Count()} windows that are not there, {real.Except(drawn).Count()} missing");
+            }
+            Assert.IsEmpty(problems, $"{problems.Count}:\n" + string.Join("\n", problems.Take(12)));
+            Assert.Greater(seen, 1000);
+            Assert.Greater(ends, 100, "walls that are not whole bays long");
+        }
+
         [Test]
         public void AFrontGarden_EndsAtThePavement()
         {

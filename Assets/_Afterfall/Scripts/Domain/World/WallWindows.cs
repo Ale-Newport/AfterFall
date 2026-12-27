@@ -66,6 +66,12 @@ namespace Afterfall.Domain.World
 
         /// <summary>How many whole bays a wall has.</summary>
         public static int Bays(float length) => Math.Max(1, (int)Math.Floor((length - 2f * BuildingPlans.BayOffset(length)) / BuildingPlans.CityBay + 0.01f));
+
+        /// <summary>
+        /// Whether what is left of a wall beside its whole bays, up to half a bay at either end, is wide enough for part of a window to
+        /// be drawn there (its shutters begin 0.61 m from the edge of a bay). No building has one there.
+        /// </summary>
+        public static bool WideEnds(float length) => BuildingPlans.BayOffset(length) > 0.6f;
     }
 
     public static partial class BuildingPlans
