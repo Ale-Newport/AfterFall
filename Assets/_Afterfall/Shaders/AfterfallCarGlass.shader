@@ -148,11 +148,21 @@ Shader "Afterfall/Car Glass"
                     if (CarScreen() > 1u)
                     {
                         // Safety glass that has given everywhere: thousands of crumbs held by the film.
-                        float2 g = at.xy * 85.0 + 0.6 * float2(CarNoise(at * 40.0), CarNoise(at * 40.0 + 7.0));
-                        half crumbs = half(smoothstep(0.34, 0.47, max(abs(frac(g.x) - 0.5), abs(frac(g.y) - 0.5)))) * half(saturate(1.6 - grain * 260.0));
+                        float2 g = at.xy * float2(95.0, 80.0);
+                        int2 cell = int2(floor(g)), own = cell;
+                        float first = 9.0, second = 9.0;
+                        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++)
+                        {
+                            int2 c = cell + int2(x, y);
+                            float2 d = float2(c) + 0.15 + 0.7 * float2(CarHash(int3(c, 1)), CarHash(int3(c, 2))) - g;
+                            float r = length(d);
+                            if (r < first) { second = first; first = r; own = c; }
+                            else second = min(second, r);
+                        }
+                        half crumbs = half(smoothstep(0.16, 0.03, second - first)) * half(saturate(1.6 - grain * 260.0));
                         half spread = smoothstep(0.38h, 0.6h, half(CarNoise(at * 3.2 + seed)));
-                        white = max(white, max(crumbs * 0.55h, 0.22h) * spread);
-                        bent = normalize(bent + (right * half(CarHash(int3(int2(floor(g)), 1)) - 0.5) + up * half(CarHash(int3(int2(floor(g)), 2)) - 0.5)) * 0.35h * spread);
+                        white = max(white, max(crumbs * 0.5h, 0.17h + 0.1h * half(CarHash(int3(own, 3)))) * spread);
+                        bent = normalize(bent + (right * half(CarHash(int3(own, 1)) - 0.5) + up * half(CarHash(int3(own, 2)) - 0.5)) * 0.35h * spread);
                     }
                 }
                 else if (light == CAR_SHARDS) white = 0.12h;
