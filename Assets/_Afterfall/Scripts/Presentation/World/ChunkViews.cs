@@ -597,9 +597,7 @@ namespace Afterfall.Presentation
                 {
                     float x = Mathf.Clamp(x0 + i * FarStep, 0f, layout.Size), z = Mathf.Clamp(z0 + j * FarStep, 0f, layout.Size);
                     float h = layout.MapHeightAt(x, z);
-                    // Below the detailed tiles everywhere, even in the hollows of rough mountain ground.
-                    float drop = 3f + (basin != null ? basin.Roughness(x, z) * 4.5f : 0f);
-                    v[j * verts + i] = new Vector3(x, h - drop, z);
+                    v[j * verts + i] = new Vector3(x, layout.FarHeightAt(x, z), z);
                     Color col = open;
                     if (basin != null)
                     {

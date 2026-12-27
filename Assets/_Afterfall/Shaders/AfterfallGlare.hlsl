@@ -3,7 +3,8 @@
 
 // People in the beam of a lamp. One exposure cannot show the way ahead and a face three metres before the lamp, so the light on
 // a body is taken as it is up to _AfterfallGlare and beyond it less and less, never more than 1.6 times as much. The colours of
-// skin and clothes keep their proportions. DayNightCycle sets it: low by night, out of reach by day. 0: no limit.
+// skin and clothes keep their proportions. The post of a lamp, a hand's breadth from its light, is spared the same way
+// (_HoldsLamp of Afterfall/Surface). DayNightCycle sets it: low by night, out of reach by day. 0: no limit.
 float _AfterfallGlare;
 
 // lit: the body's shaded colour; albedo: what it is shaded from; around: the light of the sky or the room, which is no glare.

@@ -26,6 +26,7 @@ namespace Afterfall.Presentation
         private static readonly int ObjectSpace = Shader.PropertyToID("_ObjectSpace");
         private static readonly int WindStrength = Shader.PropertyToID("_WindStrength");
         private static readonly int Cull = Shader.PropertyToID("_Cull");
+        private static readonly int LampHolder = Shader.PropertyToID("_HoldsLamp");
 
         public static bool IsUrp => GraphicsSettings.currentRenderPipeline != null;
 
@@ -148,6 +149,21 @@ namespace Afterfall.Presentation
         }
 
         public static void SetEmission(Material m, Color emission) => m.SetColor(EmissionColor, emission);
+
+        /// <summary>
+        /// A surface as the post or housing of a lamp has it: the lamp's own light, a hand's breadth away, does not burn it out
+        /// (AfterfallGlare.hlsl). All lamps share it.
+        /// </summary>
+        public static Material HoldsLamp(Material surface)
+        {
+            if (surface == null || !surface.HasFloat(LampHolder) || surface.GetFloat(LampHolder) > 0.5f) return surface;
+            string key = "lamp:" + surface.name;
+            if (Cache.TryGetValue(key, out Material m)) return m;
+            m = new Material(surface) { name = key };
+            m.SetFloat(LampHolder, 1f);
+            Cache[key] = m;
+            return m;
+        }
 
         public static Material WindowGlass()
         {

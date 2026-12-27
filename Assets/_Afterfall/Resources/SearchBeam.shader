@@ -22,6 +22,7 @@ Shader "Afterfall/SearchBeam"
             #pragma fragment Fragment
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Assets/_Afterfall/Shaders/AfterfallClouds.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
@@ -29,6 +30,8 @@ Shader "Afterfall/SearchBeam"
                 float _Strength;
                 float _Spread;
             CBUFFER_END
+
+            float4 _AfterfallFireLook; // y: 1 where there is a depth texture (FireMaterials.cs)
 
             struct Attributes
             {
@@ -59,9 +62,9 @@ Shader "Afterfall/SearchBeam"
                 at += across / max(seen, 0.05) * (input.uv.x * (0.22 + t * reach * _Spread));
                 output.positionCS = TransformWorldToHClip(at);
                 output.side = float2(input.uv.x, t);
-                // The same light spread over ever more air, gone where it meets the houses (no edge on their walls); nothing when one
-                // looks along the shaft or stands in it.
-                half light = (half)(_Strength * smoothstep(0.05, 0.4, seen) * smoothstep(6.0, 40.0, away) * (1.0 - t) * (1.0 - t) / (1.0 + t * 4.0));
+                // The same light spread over ever more air, down to the ground it lights: there it dies away over the last quarter.
+                // Nothing when one looks along the shaft or stands in it.
+                half light = (half)(_Strength * smoothstep(0.05, 0.4, seen) * smoothstep(6.0, 40.0, away) * smoothstep(1.0, 0.74, t) / (1.0 + t * 3.5));
                 output.light = light * (half)ComputeFogIntensity(ComputeFogFactor(output.positionCS.z));
                 return output;
             }
@@ -69,7 +72,15 @@ Shader "Afterfall/SearchBeam"
             half4 Fragment(Varyings input) : SV_Target
             {
                 half edge = saturate(1.0h - (half)(input.side.x * input.side.x));
-                return half4((half3)_Tint.rgb * (edge * edge * input.light * (half)AfterfallPastClouds(input.positionCS)), 0.0h);
+                half free = 1.0h;
+                UNITY_BRANCH
+                if (_AfterfallFireLook.y > 0.5)
+                {
+                    // It thins out before a roof or a wall instead of ending in a line on it.
+                    float behind = LinearEyeDepth(SampleSceneDepth(GetNormalizedScreenSpaceUV(input.positionCS)), _ZBufferParams);
+                    free = half(saturate((behind - input.positionCS.w) / 12.0));
+                }
+                return half4((half3)_Tint.rgb * (edge * edge * input.light * free * (half)AfterfallPastClouds(input.positionCS)), 0.0h);
             }
             ENDHLSL
         }

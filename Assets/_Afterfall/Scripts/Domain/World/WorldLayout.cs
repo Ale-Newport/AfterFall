@@ -628,6 +628,18 @@ namespace Afterfall.Domain.World
         public float CoarseHeightAt(float x, float z) => Chunks != null ? Chunks.CoarseHeight(x, z) : HeightAt(x, z);
 
         /// <summary>
+        /// The height at which land far away is drawn on its wide grid: a little below the real ground, hollows and all, which
+        /// takes its place in front. No lower than need be, or the trees out there stand in the air: the coast has no ground
+        /// detail beyond its map heights. Low land stays above the sea all the same, whose surface goes on under the whole coast.
+        /// </summary>
+        public float FarHeightAt(float x, float z)
+        {
+            var basin = Chunks as BasinWorld;
+            float h = MapHeightAt(x, z), drop = basin == null ? 3f : basin.IsCoast ? 1.5f : 3f + basin.Roughness(x, z) * 4.5f;
+            return h - (h > SeaLevel ? Math.Min(drop, (h - SeaLevel) * .35f) : drop);
+        }
+
+        /// <summary>
         /// Water at coarse detail, without making terrain tiles (maps): rivers within their banks,
         /// lakes, and sea where the coarse ground is below sea level.
         /// </summary>

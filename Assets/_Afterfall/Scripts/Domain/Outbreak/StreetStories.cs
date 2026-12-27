@@ -111,6 +111,13 @@ namespace Afterfall.Domain.Outbreak
             "Quiet! They don't know I'm in here."
         };
 
+        private static readonly string[] CallLines =
+        {
+            "You there! Come to the door, quietly.",
+            "Are you alive? Come closer, let me see you.",
+            "Over here. I'll open if you come to the door."
+        };
+
         /// <summary>
         /// What someone frightened says to the survivor: on the run or crouching, because of the infected or only of a noise.
         /// </summary>
@@ -123,6 +130,10 @@ namespace Afterfall.Domain.Outbreak
         /// <summary>What someone hiding behind a door says to the survivor in front of it.</summary>
         public static string BehindDoor(int seed, string key) =>
             DoorLines[DeterministicRandom.Derive(seed, "afraid:" + key + ":door").Range(0, DoorLines.Length)];
+
+        /// <summary>What someone who has shut themselves in after the fall calls to a survivor in the street.</summary>
+        public static string CallFromDoor(int seed, string key) =>
+            CallLines[DeterministicRandom.Derive(seed, "indoors:" + key).Range(0, CallLines.Length)];
 
         /// <summary>
         /// The terms of someone whose own story and wish are <paramref name="story"/>, <paramref name="item"/> and

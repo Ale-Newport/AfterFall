@@ -23,6 +23,7 @@ CBUFFER_START(UnityPerMaterial)
     half _ObjectSpace;
     half _WindStrength;
     half _Cutoff;
+    half _HoldsLamp;
 CBUFFER_END
 
 // World position of the object's pivot (the base of a tree crown, a grass tuft...).

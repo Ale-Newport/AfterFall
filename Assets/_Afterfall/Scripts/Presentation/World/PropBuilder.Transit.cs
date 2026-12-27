@@ -112,7 +112,7 @@ namespace Afterfall.Presentation
             var paint = kit[Mat(Surface.PaintedMetal, new Color(.06f, .41f, .29f))];
             var trim = kit[WhitePaint];
             var frame = kit[DarkMetal];
-            paint.Sphere(new Vector3(0, 1.5f, 0), new Vector3(1.13f, 1.17f, 2.65f), 2);
+            paint.Sphere(HullAt, Hull, 2);
             kit[Glass].Sphere(new Vector3(0, 1.79f, 1.2f), new Vector3(1.06f, .96f, 1.54f), 2);
             trim.Box(new Vector3(0, 2.6f, -.4f), new Vector3(1.38f, .58f, 2.45f), null, .27f);
             frame.Cylinder(new Vector3(0, 2.75f, -.3f), new Vector3(0, 3.3f, -.3f), .11f, .11f, 12);
@@ -124,9 +124,51 @@ namespace Afterfall.Presentation
                 frame.Capsule(new Vector3(i, .09f, -1.8f), new Vector3(i, .09f, 1.6f), .08f);
                 for (int j = -1; j <= 1; j += 2)
                     frame.Capsule(new Vector3(i, .09f, j), new Vector3(i * .66f, .95f, j), .052f);
-                trim.Box(new Vector3(i * 1.055f, 1.55f, 0), new Vector3(.16f, 1.18f, 1.65f), null, .07f);
-                kit[Glass].Box(new Vector3(i * 1.14f, 1.85f, 0), new Vector3(.06f, .53f, 1.46f));
+                HullPanel(trim, i, .98f, 2.12f, -.95f, .5f, .02f);
+                HullPanel(kit[Glass], i, 1.62f, 2.03f, -.85f, .4f, .03f);
             }
+        }
+
+        private static readonly Vector3 HullAt = new Vector3(0, 1.5f, 0), Hull = new Vector3(1.13f, 1.17f, 2.65f);
+
+        /// <summary>A door or its pane on one side of the hull: it follows the curve, <paramref name="proud"/> metres before it, with slanted edges.</summary>
+        private static void HullPanel(MeshBuilder b, int side, float y0, float y1, float z0, float z1, float proud)
+        {
+            const int rows = 5, columns = 6;
+            Vector3 On(float row, float column, float off)
+            {
+                float y = (Mathf.LerpUnclamped(y0, y1, row / rows) - HullAt.y) / Hull.y, z = Mathf.LerpUnclamped(z0, z1, column / columns) / Hull.z;
+                var d = new Vector3(side * Mathf.Sqrt(Mathf.Max(0f, 1f - y * y - z * z)), y, z);
+                return HullAt + Vector3.Scale(d, Hull) + new Vector3(d.x / Hull.x, d.y / Hull.y, d.z / Hull.z).normalized * off;
+            }
+            int first = b.VertexCount;
+            for (int r = 0; r <= rows; r++)
+                for (int c = 0; c <= columns; c++)
+                    b.Vertex(On(r, c, proud), (On(r, c, 1f) - On(r, c, 0f)).normalized);
+            for (int r = 0; r < rows; r++)
+                for (int c = 0; c < columns; c++)
+                {
+                    int v = first + r * (columns + 1) + c, up = v + columns + 1;
+                    if (side > 0)
+                    {
+                        b.Triangle(v, up, up + 1);
+                        b.Triangle(v, up + 1, v + 1);
+                    }
+                    else
+                    {
+                        b.Triangle(v, up + 1, up);
+                        b.Triangle(v, v + 1, up + 1);
+                    }
+                }
+            // The edges run down into the hull.
+            float high = .04f / (y1 - y0) * rows, wide = .04f / (z1 - z0) * columns;
+            Vector3 Edge(int r, int c) => On(r == 0 ? -high : r == rows ? rows + high : r, c == 0 ? -wide : c == columns ? columns + wide : c, -.05f);
+            for (int r = 0; r < rows; r++)
+                for (int c = 0; c <= columns; c += columns)
+                    b.Face(HullAt, On(r, c, proud), On(r + 1, c, proud), Edge(r + 1, c), Edge(r, c));
+            for (int c = 0; c < columns; c++)
+                for (int r = 0; r <= rows; r += rows)
+                    b.Face(HullAt, On(r, c, proud), On(r, c + 1, proud), Edge(r, c + 1), Edge(r, c));
         }
     }
 }

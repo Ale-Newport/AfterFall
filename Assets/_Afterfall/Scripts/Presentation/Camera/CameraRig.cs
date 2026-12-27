@@ -260,6 +260,7 @@ namespace Afterfall.Presentation
                 rot *= Quaternion.Euler(Random.Range(-1f, 1f) * _shake * 2f, Random.Range(-1f, 1f) * _shake * 2f, 0);
             }
             _target.rotation = rot * Kicked(dt) * Trembled();
+            ClearTheView();
         }
 
         /// <summary>Ray through the screen centre (third person, and everywhere with the gamepad) or the mouse cursor (strategic / menus).</summary>

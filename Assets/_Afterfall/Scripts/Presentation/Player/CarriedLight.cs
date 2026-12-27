@@ -13,7 +13,7 @@ namespace Afterfall.Presentation
         // The pipeline's lamps fade with the square of the distance, so a lamp is as strong as what it lights is far away:
         // this much light arrives at the end of the radius. For a beam it is a good deal more than the full moon gives: leaves and
         // litter give back a twentieth of it.
-        private const float BeamAtReach = 1.2f, GlowAtReach = 0.1f;
+        private const float BeamAtReach = 1.7f, GlowAtReach = 0.1f;
         // From this share of the radius on the beam is at its full strength; before anything nearer it is turned down (LampGlare).
         private const float FullFrom = 1.15f;
         private static readonly Vector2[] Rays = { Vector2.zero, new Vector2(0.16f, 0f), new Vector2(-0.16f, 0f), new Vector2(0f, 0.08f), new Vector2(0f, -0.04f) };
@@ -34,14 +34,16 @@ namespace Afterfall.Presentation
         {
             _gc = gc;
             _beam = Make("Carried beam", LightType.Spot, new Color(1f, 0.95f, 0.84f));
-            _beam.spotAngle = 46f;
-            _beam.innerSpotAngle = 20f;
+            // Bright in the middle and paler all the way to its edge, which meets the stray light before the feet: a sharp edge
+            // leaves a dark band on the ground between the two.
+            _beam.spotAngle = 56f;
+            _beam.innerSpotAngle = 3f;
             _beam.shadows = LightShadows.Soft;
             _beam.shadowStrength = 0.92f;
             _beam.shadowNearPlane = 0.25f;
             _spill = Make("Carried stray light", LightType.Spot, new Color(1f, 0.95f, 0.84f));
-            _spill.spotAngle = 118f;
-            _spill.innerSpotAngle = 30f;
+            _spill.spotAngle = 94f;
+            _spill.innerSpotAngle = 4f;
             _glow = Make("Carried glow", LightType.Point, new Color(1f, 0.62f, 0.3f));
         }
 
@@ -86,16 +88,16 @@ namespace Afterfall.Presentation
             {
                 // The beam points where the survivor looks while aiming or shooting, else along the way ahead: nearly level, so
                 // that the ground before the feet gets its edge and the way far ahead its middle.
-                Vector3 ahead = _gc.Player.IsAiming ? _gc.CameraRig.AimRay(false).direction : body.forward, dir = _gc.Player.IsAiming ? ahead : (ahead - Vector3.up * 0.04f).normalized;
+                Vector3 ahead = _gc.Player.IsAiming ? _gc.CameraRig.AimRay(false).direction : body.forward, dir = _gc.Player.IsAiming ? ahead : (ahead - Vector3.up * 0.05f).normalized;
                 Vector3 from = at + body.forward * 0.18f + Vector3.up * Raised;
                 float open = LampGlare.Open(from, ahead, Rays, radius * FullFrom, 0.005f, Rays.Length);
                 _open = Mathf.Lerp(_open, open, 1f - Mathf.Exp(-7f * Time.deltaTime));
                 _beam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(dir, Vector3.up));
                 _beam.range = radius * 2.6f;
                 _beam.intensity = BeamStrength(radius) * _open;
-                _spill.transform.SetPositionAndRotation(from, Quaternion.LookRotation((dir - Vector3.up * 0.25f).normalized, Vector3.up));
+                _spill.transform.SetPositionAndRotation(from, Quaternion.LookRotation((dir - Vector3.up * 0.32f).normalized, Vector3.up));
                 _spill.range = radius * 0.9f;
-                _spill.intensity = BeamStrength(radius) * 0.035f * Mathf.Lerp(0.15f, 1f, _open);
+                _spill.intensity = BeamStrength(radius) * 0.12f * Mathf.Lerp(0.05f, 1f, _open);
             }
             else
             {

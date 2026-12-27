@@ -203,8 +203,8 @@ namespace Afterfall.Presentation
             // The cards are there a little before the last level begins to go, so it always goes in front of its own picture.
             _cardsFrom = _limits[2] - Mathf.Min(10f, _limits[2] * 0.12f);
             _lowCardsFrom = _shrubsGone - Mathf.Min(10f, _shrubsGone * 0.12f);
-            Shader.SetGlobalVector(FarId, new Vector4(_cardsFrom, _cardsFrom + 0.01f, Radius * 0.92f, Radius));
-            Shader.SetGlobalVector(LowId, new Vector4(_lowCardsFrom, _lowCardsFrom + 0.01f, Radius * 0.5f, Radius * 0.6f));
+            Shader.SetGlobalVector(FarId, new Vector4(_cardsFrom, _cardsFrom + 0.01f, Radius * 0.7f, Radius));
+            Shader.SetGlobalVector(LowId, new Vector4(_lowCardsFrom, _lowCardsFrom + 0.01f, Radius * 0.42f, Radius * 0.6f));
         }
 
         private void LateUpdate()

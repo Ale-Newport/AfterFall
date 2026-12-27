@@ -13,6 +13,8 @@ namespace Afterfall.Presentation
         public float SunIntensity, MoonIntensity, ShadowStrength, FogDensity, Stars;
         /// <summary>Colour grade: post exposure (EV), white balance temperature, saturation and contrast.</summary>
         public float Exposure, Temperature, Saturation, Contrast;
+        /// <summary>How far the dark parts of the picture are lifted, as the eye opens after sunset; lamps and lit windows hardly change. 0 by day.</summary>
+        public float Lift;
 
         public static SkyLook Lerp(SkyLook a, SkyLook b, float t)
         {
@@ -37,6 +39,7 @@ namespace Afterfall.Presentation
                 Temperature = Mathf.Lerp(a.Temperature, b.Temperature, t),
                 Saturation = Mathf.Lerp(a.Saturation, b.Saturation, t),
                 Contrast = Mathf.Lerp(a.Contrast, b.Contrast, t),
+                Lift = Mathf.Lerp(a.Lift, b.Lift, t),
             };
         }
     }
@@ -74,14 +77,17 @@ namespace Afterfall.Presentation
         /// <summary>
         /// Turns a clear-sky look into the same moment under weather: clouds grey and darken the sky,
         /// soften the sun and its shadows and hide the stars; rain and storms thicken the fog. By day the
-        /// light the sun loses comes from the whole sky instead, so an overcast noon stays a noon, under trees too. A
-        /// lightning <paramref name="flash"/> (0–1) briefly lights everything a cold blue-white.
+        /// light the sun loses comes from the whole sky instead, so an overcast noon stays a noon, under trees too. After
+        /// sunset clouds take nothing from what the sky gives, and in the rain, on ground that is dark because it is wet, they
+        /// spread a little of the moonlight they hide: no night is lighter for its clouds, and no evening darker than the night
+        /// after it. A lightning <paramref name="flash"/> (0–1) briefly lights everything a cold blue-white.
         /// </summary>
         public static SkyLook ApplyWeather(SkyLook look, float cloud, float rain, float storm, float flash)
         {
             float o = Mathf.Clamp01((cloud - 0.15f) / 0.85f);
-            // How much of a day it is: at night clouds only take light away.
+            // How much of a day it is, and how much of a moonlit night: the moon has to be well up before the clouds shine with it.
             float day = Mathf.Clamp01(look.SunIntensity / 1.8f), spread = o * day;
+            float moon = Mathf.Clamp01(look.MoonIntensity / 0.42f), glow = 0.07f * Mathf.Clamp01(rain / 0.6f) * moon * moon;
             float dim = 1f - 0.32f * o + 0.12f * spread - 0.18f * storm;
             look.Zenith = Grey(look.Zenith, 0.7f * o, dim);
             look.Horizon = Grey(look.Horizon, 0.6f * o, dim + 0.08f * o);
@@ -89,17 +95,17 @@ namespace Afterfall.Presentation
             look.SunHalo = Grey(look.SunHalo, 0.8f * o, 1f - 0.7f * o);
             look.CloudLit = Grey(look.CloudLit, 0.6f * o, 1f - 0.35f * o - 0.2f * storm);
             look.CloudShade = Grey(look.CloudShade, 0.5f * o, 1f - 0.4f * o - 0.25f * storm);
-            look.AmbientSky = Grey(look.AmbientSky, 0.5f * o, 1f - 0.15f * o + 0.34f * spread - 0.16f * storm);
-            look.AmbientEquator = Grey(look.AmbientEquator, 0.4f * o, 1f - 0.1f * o + 0.22f * spread - 0.08f * storm);
-            look.AmbientGround = Grey(look.AmbientGround, 0.2f * o, 1f + 0.2f * spread);
+            look.AmbientSky = Grey(look.AmbientSky, 0.5f * o, 1f + 0.19f * spread - 0.16f * storm * day + glow);
+            look.AmbientEquator = Grey(look.AmbientEquator, 0.4f * o, 1f + 0.12f * spread - 0.08f * storm * day + glow);
+            look.AmbientGround = Grey(look.AmbientGround, 0.2f * o, 1f + 0.2f * spread + glow);
             look.SunIntensity *= 1f - 0.62f * o;
             look.MoonIntensity *= 1f - 0.85f * o;
             look.ShadowStrength *= 1f - 0.75f * o;
             look.Stars *= 1f - o;
             look.FogDensity *= 1f + 1.6f * rain + 1.2f * storm;
             look.Saturation -= 18f * o;
-            look.Exposure += 0.38f * spread - 0.2f * o - 0.15f * storm;
-            look.Contrast -= 3f * o;
+            look.Exposure += 0.18f * spread - 0.15f * storm * day;
+            look.Contrast -= 3f * spread;
             look.Temperature -= 7f * storm;
             if (flash > 0f)
             {
@@ -146,14 +152,14 @@ namespace Afterfall.Presentation
 
         private static readonly Key[] Keys =
         {
-            // Deep night: moonlit blue, readable silhouettes against a lighter horizon.
+            // Deep night: moonlit blue, readable silhouettes against a lighter horizon, and enough from the sky to see the ground under trees.
             new Key { Elevation = -16f, Look = new SkyLook
             {
                 Zenith = C(0.035f, 0.05f, 0.1f), Horizon = C(0.12f, 0.15f, 0.21f), HorizonGlow = C(0f, 0f, 0f), SunHalo = C(0f, 0f, 0f),
                 CloudLit = C(0.15f, 0.17f, 0.23f), CloudShade = C(0.07f, 0.08f, 0.12f),
                 SunLight = C(1f, 0.4f, 0.2f), SunIntensity = 0f, MoonIntensity = 0.42f, ShadowStrength = 0.6f,
-                AmbientSky = C(0.22f, 0.27f, 0.4f), AmbientEquator = C(0.15f, 0.17f, 0.24f), AmbientGround = C(0.08f, 0.08f, 0.09f),
-                FogDensity = 0.006f, Stars = 1f, Exposure = 1.1f, Temperature = -16f, Saturation = -28f, Contrast = 4f,
+                AmbientSky = C(0.33f, 0.38f, 0.52f), AmbientEquator = C(0.23f, 0.25f, 0.33f), AmbientGround = C(0.13f, 0.13f, 0.14f),
+                FogDensity = 0.006f, Stars = 1f, Exposure = 1.1f, Temperature = -16f, Saturation = -28f, Contrast = 4f, Lift = 0.2f,
             } },
             // Blue hour.
             new Key { Elevation = -7f, Look = new SkyLook
@@ -161,8 +167,8 @@ namespace Afterfall.Presentation
                 Zenith = C(0.08f, 0.12f, 0.24f), Horizon = C(0.27f, 0.26f, 0.32f), HorizonGlow = C(0.2f, 0.1f, 0.07f), SunHalo = C(0.08f, 0.04f, 0.03f),
                 CloudLit = C(0.3f, 0.22f, 0.25f), CloudShade = C(0.11f, 0.11f, 0.16f),
                 SunLight = C(1f, 0.4f, 0.2f), SunIntensity = 0f, MoonIntensity = 0.27f, ShadowStrength = 0.6f,
-                AmbientSky = C(0.28f, 0.32f, 0.46f), AmbientEquator = C(0.25f, 0.23f, 0.29f), AmbientGround = C(0.09f, 0.09f, 0.1f),
-                FogDensity = 0.005f, Stars = 0.45f, Exposure = 1f, Temperature = -9f, Saturation = -16f, Contrast = 4f,
+                AmbientSky = C(0.39f, 0.44f, 0.59f), AmbientEquator = C(0.35f, 0.33f, 0.38f), AmbientGround = C(0.147f, 0.134f, 0.147f),
+                FogDensity = 0.005f, Stars = 0.45f, Exposure = 1f, Temperature = -9f, Saturation = -16f, Contrast = 4f, Lift = 0.17f,
             } },
             // Civil twilight, the sun just under the horizon.
             new Key { Elevation = -1.5f, Look = new SkyLook
@@ -171,7 +177,7 @@ namespace Afterfall.Presentation
                 CloudLit = C(0.86f, 0.48f, 0.36f), CloudShade = C(0.28f, 0.25f, 0.32f),
                 SunLight = C(1f, 0.42f, 0.2f), SunIntensity = 0f, MoonIntensity = 0f, ShadowStrength = 0.75f,
                 AmbientSky = C(0.46f, 0.5f, 0.66f), AmbientEquator = C(0.56f, 0.45f, 0.43f), AmbientGround = C(0.16f, 0.13f, 0.12f),
-                FogDensity = 0.0042f, Stars = 0.04f, Exposure = 0.95f, Temperature = 3f, Saturation = -6f, Contrast = 5f,
+                FogDensity = 0.0042f, Stars = 0.04f, Exposure = 0.95f, Temperature = 3f, Saturation = -6f, Contrast = 5f, Lift = 0.125f,
             } },
             // Golden hour, low sun.
             new Key { Elevation = 4f, Look = new SkyLook
@@ -180,7 +186,7 @@ namespace Afterfall.Presentation
                 CloudLit = C(1f, 0.74f, 0.54f), CloudShade = C(0.46f, 0.42f, 0.48f),
                 SunLight = C(1f, 0.58f, 0.32f), SunIntensity = 1.5f, MoonIntensity = 0f, ShadowStrength = 0.82f,
                 AmbientSky = C(0.66f, 0.7f, 0.84f), AmbientEquator = C(0.8f, 0.67f, 0.56f), AmbientGround = C(0.3f, 0.24f, 0.18f),
-                FogDensity = 0.0034f, Stars = 0f, Exposure = 0.85f, Temperature = 10f, Saturation = 0f, Contrast = 6f,
+                FogDensity = 0.0034f, Stars = 0f, Exposure = 0.85f, Temperature = 10f, Saturation = 0f, Contrast = 6f, Lift = 0.035f,
             } },
             // Morning / late afternoon.
             new Key { Elevation = 16f, Look = new SkyLook

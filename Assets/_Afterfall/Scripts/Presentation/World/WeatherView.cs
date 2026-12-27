@@ -23,6 +23,8 @@ namespace Afterfall.Presentation
         /// <summary>Brightness (0–1) of the current lightning flash.</summary>
         public static float Flash { get; private set; }
 
+        private static readonly int TintId = Shader.PropertyToID("_Tint"), StreakId = Shader.PropertyToID("_Streak");
+
         private GameController _gc;
         private Mesh _rain;
         private Material _rainMat;
@@ -35,7 +37,8 @@ namespace Afterfall.Presentation
         {
             _gc = gc;
             _rain = BuildRainMesh();
-            _rainMat = MaterialLibrary.UnlitTransparentTextured(StreakTexture());
+            _rainMat = new Material(Resources.Load<Shader>("Rain")) { name = "Rain" };
+            _rainMat.SetTexture(StreakId, StreakTexture());
             _lightning = new Lightning(transform);
             _subs.Add(gc.Session.Events.Subscribe<LightningStruck>(OnStrike));
         }
@@ -69,7 +72,9 @@ namespace Afterfall.Presentation
 
         private void DrawRain(Vector3 camPos, float storm)
         {
-            MaterialLibrary.SetColor(_rainMat, new Color(0.86f, 0.9f, 0.97f, _rainAlpha));
+            // It has no light of its own: after dark it takes the little there is.
+            float light = Mathf.Lerp(0.55f, 1f, _gc.Session.World.Clock.Daylight01);
+            _rainMat.SetColor(TintId, new Color(0.86f * light, 0.9f * light, 0.97f * light, _rainAlpha));
             float fall = Mathf.Repeat(Time.time * FallSpeed * (1f + 0.3f * storm), Tile);
             float drift = Mathf.Repeat(fall * Slant, Tile);
             // Tiles are anchored to the world so the rain does not travel with the camera.
@@ -83,10 +88,11 @@ namespace Afterfall.Presentation
                         Graphics.RenderMesh(rp, _rain, 0, Matrix4x4.Translate(new Vector3(ox + i * Tile, oy + k * Tile, oz + j * Tile)));
         }
 
-        /// <summary>One tile of streaks: each is two crossed thin quads, slanted by the wind, fading towards its top.</summary>
+        /// <summary>One tile of streaks: each is two crossed thin blades, slanted by the wind, fading towards its top; the shader gives them their width.</summary>
         private static Mesh BuildRainMesh()
         {
             var verts = new List<Vector3>(StreaksPerTile * 8);
+            var sides = new List<Vector3>(StreaksPerTile * 8);
             var uvs = new List<Vector2>(StreaksPerTile * 8);
             var tris = new List<int>(StreaksPerTile * 12);
             var rng = new System.Random(4242);
@@ -99,19 +105,24 @@ namespace Afterfall.Presentation
                 foreach (Vector3 side in new[] { Vector3.right * width, Vector3.forward * width })
                 {
                     int b = verts.Count;
-                    verts.Add(top - side);
-                    verts.Add(top + side);
-                    verts.Add(bottom + side);
-                    verts.Add(bottom - side);
+                    verts.Add(top);
+                    verts.Add(top);
+                    verts.Add(bottom);
+                    verts.Add(bottom);
+                    sides.Add(-side);
+                    sides.Add(side);
+                    sides.Add(side);
+                    sides.Add(-side);
                     uvs.Add(new Vector2(0f, 1f));
                     uvs.Add(new Vector2(1f, 1f));
                     uvs.Add(new Vector2(1f, 0f));
                     uvs.Add(new Vector2(0f, 0f));
-                    tris.AddRange(new[] { b, b + 1, b + 2, b, b + 2, b + 3, b, b + 2, b + 1, b, b + 3, b + 2 });
+                    tris.AddRange(new[] { b, b + 1, b + 2, b, b + 2, b + 3 });
                 }
             }
             var mesh = new Mesh { name = "Rain tile" };
             mesh.SetVertices(verts);
+            mesh.SetNormals(sides);
             mesh.SetUVs(0, uvs);
             mesh.SetTriangles(tris, 0);
             // Generous bounds: the tile is drawn around the camera and must never be culled by its own box.

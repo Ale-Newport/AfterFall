@@ -248,6 +248,8 @@ namespace Afterfall.Presentation
                 _light.intensity = 0f;
                 _light.color = new Color(1f, 0.86f, 0.62f);
                 _light.shadows = LightShadows.None;
+                foreach (MeshRenderer part in GetComponentsInChildren<MeshRenderer>(true))
+                    if (part.transform != _lampHead) part.sharedMaterial = MaterialLibrary.HoldsLamp(part.sharedMaterial);
             }
         }
 
@@ -463,7 +465,7 @@ namespace Afterfall.Presentation
             int i = 0;
             foreach (Art.Items.ItemSurface surface in built.Model.Mesh.Triangles.Keys)
             {
-                if (surface == Art.Items.ItemSurface.Glass && i < materials.Length) materials[i] = _lampMat;
+                if (i < materials.Length) materials[i] = surface == Art.Items.ItemSurface.Glass ? _lampMat : MaterialLibrary.HoldsLamp(materials[i]);
                 i++;
             }
             return materials;
@@ -567,7 +569,9 @@ namespace Afterfall.Presentation
             if (_light != null)
             {
                 bool on = s.Power != null && s.Power.Powered && s.Enabled;
-                _light.intensity = Mathf.MoveTowards(_light.intensity, on ? 2.2f : 0f, dt * 6f);
+                // As strong as its circle is wide: the ground before a lamp has to stand out from the moonlight round it.
+                float full = 0.7f * _light.range;
+                _light.intensity = Mathf.MoveTowards(_light.intensity, on ? full : 0f, dt * full * 2.7f);
                 MaterialLibrary.SetEmission(_lampMat, on ? new Color(1f, 0.85f, 0.55f) * 2.5f : Color.black);
             }
         }

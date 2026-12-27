@@ -69,6 +69,8 @@ namespace Afterfall.Presentation
             if (s.Heater != null && s.Heater.Lit)
                 wanted = s.Heater.Fuel != null && !s.Heater.Fuel.IsEmpty ? 1f : Mathf.Lerp(0.5f, 1f, s.Heater.BurnRemaining / RunsLow);
             else if (s.Heater == null && s.Machine != null && s.Machine.FuelBurnRemaining > 0f && s.Machine.Status == MachineStatus.Working) wanted = 1f;
+            // It stopped with fuel left that was burning: an extinguisher or the rain put it out.
+            if (wanted <= 0f && s.Heater != null && s.Heater.BurnRemaining > 0f) _flames.Quench();
             _flames.Burn(wanted);
             // Now and then a furnace blows sparks out of its flue.
             if (_furnace == null || _flames.Strength < 0.5f || Time.time < _nextGlint) return;

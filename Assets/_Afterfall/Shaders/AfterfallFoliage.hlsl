@@ -4,6 +4,7 @@
 // Shared by every pass of Afterfall/Foliage, on the constants and the wind of Afterfall/Surface: a trunk
 // and its crown must bend together, in the picture and in its shadow.
 #include "AfterfallSurfaceInput.hlsl"
+#include "AfterfallClearView.hlsl"
 
 // Leaves tremble a little on top of the sway of the whole tree, most at the tip of a spray.
 float3 FoliageWorld(float3 positionOS, float2 uv)
