@@ -48,6 +48,92 @@ namespace Afterfall.Tests
             Assert.IsFalse(names.Find(21, out _, out _), "behind the panel nothing is named");
         }
 
+        /// <summary>Machines on a few metres, seen from 20 m above: each a step from the next, four people among them, open ground all round.</summary>
+        private static List<(int Id, string Text)> CloseTogether(SceneLabels names, int machines, SceneLabels.Rank rank, float spread = 1f)
+        {
+            names.Clear(1920f, 1080f);
+            var asked = new List<(int, string)>();
+            void Add(long key, string text, float x, float y, SceneLabels.Rank r) => asked.Add((names.Add(key, text, x, y, r), text));
+            Add(99, "You", 960f, 560f, SceneLabels.Rank.Chosen);
+            for (int i = 0; i < 4; i++) Add(90 + i, "Mara: Hauling", 930f + i * 22f, 540f - i * 9f, SceneLabels.Rank.Person);
+            for (int i = 0; i < machines; i++)
+                Add(i, i % 2 == 0 ? "Stone Furnace: No recipe chosen" : "Diesel Generator: off", 960f + (i % 4 * 60f - 90f) * spread, 540f + (i / 4 * 34f - 50f) * spread, rank);
+            names.Place();
+            return asked;
+        }
+
+        [Test]
+        public void EveryMachineThatStandsStillIsNamed_HoweverCloseTheyStand([Values(3, 8, 14)] int machines)
+        {
+            var names = new SceneLabels();
+            List<(int Id, string Text)> asked = CloseTogether(names, machines, SceneLabels.Rank.Stopped);
+            var shown = new List<PanelRect>();
+            foreach ((int id, string text) in asked)
+            {
+                Assert.IsTrue(names.Find(id, out float left, out float top), $"\"{text}\" ({id}) is left out though the ground around is empty");
+                var r = new PanelRect(left, top, text.Length * 7.4f + 10f, SceneLabels.Line);
+                foreach (PanelRect other in shown) Assert.IsTrue(r.Within(other).Empty, $"\"{text}\" lies on another");
+                shown.Add(r);
+            }
+        }
+
+        [Test]
+        public void WhatWorksByItself_IsNotCarriedFarOff_ToBeNamed()
+        {
+            var names = new SceneLabels();
+            int waiting = 0;
+            foreach ((int id, string _) in CloseTogether(names, 14, SceneLabels.Rank.Machine))
+                if (!names.Find(id, out float _, out float _)) waiting++;
+            Assert.Greater(waiting, 0, "names that matter less wait until the view is closer");
+        }
+
+        [Test]
+        public void ANameThatWasMoved_HasALineBackToWhatItNames()
+        {
+            var names = new SceneLabels();
+            List<(int Id, string Text)> asked = CloseTogether(names, 14, SceneLabels.Rank.Stopped);
+            int lines = 0;
+            for (int i = 0; i < asked.Count; i++)
+            {
+                names.Find(asked[i].Id, out float left, out float top);
+                float wide = asked[i].Text.Length * 7.4f + 10f;
+                bool led = names.Lead(asked[i].Id, out float x, out float y, out float toX, out float toY);
+                if (i == 0)
+                {
+                    Assert.IsFalse(led, "the survivor's own stands where it belongs");
+                    Assert.AreEqual(960f, toX, 0.01f);
+                    continue;
+                }
+                bool over = toX >= left && toX <= left + wide && toY >= top && toY <= top + SceneLabels.Line;
+                Assert.IsFalse(led && over, "no line where the name lies over the thing");
+                if (!led) continue;
+                lines++;
+                Assert.IsTrue(x >= left && x <= left + wide && y >= top && y <= top + SceneLabels.Line, "it begins at the name");
+                int machine = i - 5;
+                if (machine < 0) continue;
+                Assert.AreEqual(960f + machine % 4 * 60f - 90f, toX, 0.01f, "and ends at the machine");
+                Assert.AreEqual(540f + machine / 4 * 34f - 50f + SceneLabels.Line, toY, 0.01f);
+            }
+            Assert.Greater(lines, 5);
+        }
+
+        [Test]
+        public void ANameCarriedFarOff_ComesBackWhenThereIsRoomAgain()
+        {
+            var names = new SceneLabels();
+            float Furthest(float spread)
+            {
+                float most = 0f;
+                // The machines; the people stand close together either way.
+                foreach ((int id, string text) in CloseTogether(names, 14, SceneLabels.Rank.Stopped, spread))
+                    if (text.Contains(": ") && !text.StartsWith("Mara") && names.Lead(id, out float x, out float y, out float toX, out float toY)) most = System.Math.Max(most, System.Math.Abs(toY - y) + System.Math.Abs(toX - x));
+                return most;
+            }
+            const float ThreeLines = 3f * (SceneLabels.Line + SceneLabels.Gap) + 0.1f;
+            Assert.Greater(Furthest(1f), ThreeLines);
+            Assert.LessOrEqual(Furthest(4.5f), ThreeLines, "seen from closer the machines stand apart");
+        }
+
         [Test]
         public void APersonWalksThroughTheNames_AndThoseNotInTheWayStay()
         {

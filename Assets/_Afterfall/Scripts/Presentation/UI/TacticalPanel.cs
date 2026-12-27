@@ -20,6 +20,7 @@ namespace Afterfall.Presentation.UI
         private readonly UiManager _ui;
         private readonly GameController _gc;
         private readonly VisualElement _left, _right, _selection, _labels, _overview, _orders;
+        private readonly MapLine _leads;
         private float _overviewRoom = -1f;
         private readonly Label _resources, _power, _threat, _places, _selTitle, _selStatus, _selDetail;
         private readonly VisualElement _selActions, _recipeList;
@@ -39,6 +40,7 @@ namespace Afterfall.Presentation.UI
             _gc = gc;
             Root = UiKit.Div("layer");
             Root.pickingMode = PickingMode.Ignore;
+            _leads = Root.Put(new MapLine { LineWidth = 1.5f, LineColor = new Color(0.94f, 0.92f, 0.86f, 0.9f), CasingColor = new Color(0f, 0f, 0f, 0.45f) });
             _labels = Root.Put(UiKit.Div("layer"));
             _labels.pickingMode = PickingMode.Ignore;
 
@@ -332,8 +334,18 @@ namespace Afterfall.Presentation.UI
 
             _names.Place();
             int used = 0;
+            _leads.Begin();
+            bool led = _leads.PointCount > 0;
             for (int i = 0; i < _asked.Count; i++)
+            {
                 if (_names.Find(i, out float left, out float top)) Write(used++, _asked[i].Text, _asked[i].Look, left, top);
+                if (!_names.Lead(i, out float x, out float y, out float toX, out float toY)) continue;
+                _leads.Add(new Vector2(x, y));
+                _leads.Add(new Vector2(toX, toY));
+                _leads.Break();
+                led = true;
+            }
+            if (led) _leads.End();
             for (int i = used; i < _labelPool.Count; i++) UiKit.Show(_labelPool[i], false);
 
             void KeepFree(VisualElement e)
