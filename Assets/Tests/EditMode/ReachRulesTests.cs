@@ -32,16 +32,32 @@ namespace Afterfall.Tests
             Assert.IsFalse(ReachRules.Meant(KeyTarget.Window, 0f, 0f, 0.1f));
         }
 
+        private static Reached Taken(KeyTarget at, bool fight = false, bool striking = false, bool aiming = false, bool inHand = false, bool blocked = false) =>
+            ReachRules.InFight(at, fight, striking, aiming, inHand, blocked);
+
         [Test]
-        public void InAFight_TheDeadWait_AndAWindowOnlyWhileOneOfThemIsInIt()
+        public void InAFight_TheDeadWait_ButWorkBegunAtThemGoesOn()
         {
-            Assert.IsTrue(ReachRules.Waits(KeyTarget.Body, true, false, false), "one is after the survivor");
-            Assert.IsTrue(ReachRules.Waits(KeyTarget.Body, false, true, false), "a blow or an aimed shot");
-            Assert.IsFalse(ReachRules.Waits(KeyTarget.Body, false, false, false));
-            Assert.IsFalse(ReachRules.Waits(KeyTarget.Window, true, false, false), "out through the window is a way to get off");
-            Assert.IsTrue(ReachRules.Waits(KeyTarget.Window, true, false, true));
-            Assert.IsTrue(ReachRules.Waits(KeyTarget.Window, false, true, false));
-            Assert.IsFalse(ReachRules.Waits(KeyTarget.Door, true, true, true), "a door is shut in its face");
+            Assert.AreEqual(Reached.LeftAlone, Taken(KeyTarget.Body, fight: true), "one is after the survivor");
+            Assert.AreEqual(Reached.LeftAlone, Taken(KeyTarget.Body, striking: true), "a blow");
+            Assert.AreEqual(Reached.LeftAlone, Taken(KeyTarget.Body, aiming: true), "an aimed shot");
+            Assert.AreEqual(Reached.Offered, Taken(KeyTarget.Body));
+            Assert.AreEqual(Reached.Offered, Taken(KeyTarget.Body, fight: true, inHand: true), "nobody stops digging without a word");
+        }
+
+        [Test]
+        public void AWindow_IsBoardedUpUnderAttack_AndNeverLosesItsKeys()
+        {
+            Assert.AreEqual(Reached.Offered, Taken(KeyTarget.Window, fight: true), "the planks are for just that");
+            Assert.AreEqual(Reached.Offered, Taken(KeyTarget.Window, fight: true, striking: true), "the blow goes into it");
+            Assert.AreEqual(Reached.Unnamed, Taken(KeyTarget.Window, fight: true, blocked: true));
+            Assert.AreEqual(Reached.Unnamed, Taken(KeyTarget.Window, aiming: true));
+            for (int i = 0; i < 32; i++)
+            {
+                Reached window = Taken(KeyTarget.Window, (i & 1) != 0, (i & 2) != 0, (i & 4) != 0, (i & 8) != 0, (i & 16) != 0);
+                Assert.AreNotEqual(Reached.LeftAlone, window, "a key held at it would go to what stands beside it, or do nothing without a word");
+                Assert.AreEqual(Reached.Offered, Taken(KeyTarget.Door, (i & 1) != 0, (i & 2) != 0, (i & 4) != 0, (i & 8) != 0, (i & 16) != 0), "a door is shut in its face");
+            }
         }
     }
 }

@@ -8,7 +8,11 @@ namespace Afterfall.Presentation
     public sealed partial class GameController
     {
         private float _fightScan;
-        private bool _fight;
+        private bool _fight, _blocked;
+        private string _blockedAt;
+
+        /// <summary>What is under the crosshair is not named now, though it is what is meant (<see cref="Reached"/>).</summary>
+        private bool _quiet;
 
         /// <summary>One of the infected is after the survivor and near (looked for ten times a second).</summary>
         private void LookForFight()
@@ -16,20 +20,31 @@ namespace Afterfall.Presentation
             _fightScan -= Time.deltaTime;
             if (_fightScan > 0f) return;
             _fightScan = 0.1f;
+            _blockedAt = null;
             _fight = StealthRules.Pressed(Session.World, Session.Player.Position, ReachRules.FightRange);
         }
 
         private static KeyTarget KindOf(IInteractable it) => it is WindowPane ? KeyTarget.Window : it is CorpseView ? KeyTarget.Body : KeyTarget.Other;
 
-        /// <summary>Whether it is left alone until the fight is over.</summary>
-        private bool Waits(IInteractable it)
+        /// <summary>How it is taken while there is a fight.</summary>
+        private Reached Taken(IInteractable it)
         {
             KeyTarget kind = KindOf(it);
-            if (kind == KeyTarget.Other) return false;
-            // Work at it is no blow, though the arms are busy.
-            bool busy = Player.IsAiming || (!ArmsFree && _job == HeldJob.None);
-            return ReachRules.Waits(kind, _fight, busy, kind == KeyTarget.Window && (_foe.IsValid || StealthRules.Pressed(Session.World, it.FocusPoint.ToSim(), ReachRules.AtWindow)));
+            if (kind == KeyTarget.Other) return Reached.Offered;
+            bool inHand = (_job != HeldJob.None && Same(it, _jobTarget)) || (it is CorpseView body && Session.SearchedBody01(body.Id) > 0f);
+            // Work at something is no blow, though the arms are busy.
+            return ReachRules.InFight(kind, _fight, !ArmsFree && _job == HeldJob.None, Player.IsAiming, inHand, it is WindowPane pane && Blocked(pane.Key));
         }
+
+        private bool Blocked(string window)
+        {
+            if (_blockedAt == window) return _blocked;
+            _blockedAt = window;
+            return _blocked = Session.WindowBlocked(window, _foe);
+        }
+
+        /// <summary>Whether two are the same thing: a window that was made anew with its floor is still that window.</summary>
+        private static bool Same(IInteractable a, IInteractable b) => a == b || (a is WindowPane one && b is WindowPane other && one.Key == other.Key);
 
         /// <summary>Whether something near is meant though the crosshair is not on it; <paramref name="point"/> is the part of it nearest to the survivor.</summary>
         private bool Meant(IInteractable it, Vector3 point)

@@ -613,7 +613,7 @@ namespace Afterfall.Presentation
             _target = null;
             if (!GameplayInputActive || Build.IsPlacing) return;
             _target = FindTarget();
-            string prompt = _target != null ? _target.Prompt(this) : NearWater() ? WaterPrompt() : null;
+            string prompt = _quiet ? null : _target != null ? _target.Prompt(this) : NearWater() ? WaterPrompt() : null;
 
             GameInput i = Input;
             // Fuel flowing (pumping, pouring, siphoning): the survivor stays at it; E stops it, and so does a fight.
@@ -636,7 +636,7 @@ namespace Afterfall.Presentation
                 // Held on from something else, E opens no window.
                 _easeRefused = true;
                 if (_target != null) _target.Interact(this);
-                else if (NearWater())
+                else if (!_quiet && NearWater())
                 {
                     OpResult r = Session.DrinkFromWater();
                     Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
@@ -708,6 +708,7 @@ namespace Afterfall.Presentation
         private IInteractable FindTarget()
         {
             AimPoint = null;
+            _quiet = false;
             LookForFight();
             Ray ray = CameraRig.AimRay(false);
             float camToPlayer = Vector3.Distance(ray.origin, Player.transform.position + Vector3.up * 1.4f);
@@ -715,8 +716,12 @@ namespace Afterfall.Presentation
             {
                 IInteractable it = hit.collider.GetComponentInParent<IInteractable>();
                 if (it != null && (hit.distance <= camToPlayer + 3.5f || it is TrafficDriver) &&
-                    Vector3.Distance(Player.transform.position, hit.point) <= (it is TrafficDriver ? VehicleService.HailRange : GameSession.InteractRange + 1.2f) && !Waits(it) && InSight(it, hit.point))
+                    Vector3.Distance(Player.transform.position, hit.point) <= (it is TrafficDriver ? VehicleService.HailRange : GameSession.InteractRange + 1.2f) && InSight(it, hit.point))
                 {
+                    // It is what is meant: while it has to wait, nothing beside it gets its keys.
+                    Reached how = Taken(it);
+                    _quiet = how != Reached.Offered;
+                    if (how == Reached.LeftAlone) return null;
                     AimPoint = hit.point;
                     return it;
                 }
@@ -736,7 +741,7 @@ namespace Afterfall.Presentation
                 float d = Vector3.Distance(Player.transform.position, it.FocusPoint);
                 if (d >= bestD) continue;
                 Vector3 point = c.ClosestPoint(Player.transform.position + Vector3.up * 1.2f);
-                if (!Meant(it, point) || Waits(it) || !InSight(it, point)) continue;
+                if (!Meant(it, point) || Taken(it) == Reached.LeftAlone || !InSight(it, point)) continue;
                 bestD = d;
                 best = it;
             }

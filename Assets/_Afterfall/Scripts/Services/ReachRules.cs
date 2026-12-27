@@ -2,6 +2,19 @@ using System;
 
 namespace Afterfall.Services
 {
+    /// <summary>How the thing under the crosshair is taken while there is a fight.</summary>
+    public enum Reached
+    {
+        /// <summary>It is named, and the keys work at it.</summary>
+        Offered,
+
+        /// <summary>It is not named, but the keys and blows still go to it, or it says why not.</summary>
+        Unnamed,
+
+        /// <summary>It is neither named nor touched. Nothing beside it takes its place.</summary>
+        LeftAlone
+    }
+
     /// <summary>
     /// What the survivor means when nothing is under the crosshair, and what is not offered in a fight: a prompt stands in the
     /// middle of the screen, and the keys do what it says.
@@ -11,8 +24,8 @@ namespace Afterfall.Services
         /// <summary>How far aside of the view, in degrees, a thing within reach may be; one right at the feet may be anywhere.</summary>
         public const float Cone = 35f, AtFeet = 0.5f;
 
-        /// <summary>One of the infected that is after the survivor this near makes it a fight; one this near to a window is in it.</summary>
-        public const float FightRange = 4f, AtWindow = 1.6f;
+        /// <summary>One of the infected that is after the survivor this near makes it a fight.</summary>
+        public const float FightRange = 4f;
 
         /// <summary>
         /// Whether something that was found only because it is near is meant. A window never is: it is looked at or left alone.
@@ -28,10 +41,16 @@ namespace Afterfall.Services
         }
 
         /// <summary>
-        /// Whether something waits until the fight is over, also under the crosshair: the dead do while there is one
-        /// (<paramref name="fight"/>), a window while the survivor strikes or takes aim (<paramref name="busy"/>) or one of the
-        /// infected is in it (<paramref name="foe"/>). Doors never do: they are shut in its face.
+        /// How something within reach is taken. The dead wait while there is a <paramref name="fight"/>, a blow under way
+        /// (<paramref name="striking"/>) or an aim held, unless they are being worked at (<paramref name="inHand"/>): what was
+        /// begun goes on until the key is let go. A window never waits: it is boarded up or shut under attack, and a blow
+        /// goes into it. Only its name gives way, to the aim and to one of the infected that is in it or before it
+        /// (<paramref name="blocked"/>, <see cref="GameSession.WindowBlocked"/>). Doors are shut in their faces.
         /// </summary>
-        public static bool Waits(KeyTarget at, bool fight, bool busy, bool foe) => at == KeyTarget.Body ? fight || busy : at == KeyTarget.Window && (busy || foe);
+        public static Reached InFight(KeyTarget at, bool fight, bool striking, bool aiming, bool inHand, bool blocked)
+        {
+            if (at == KeyTarget.Body) return !inHand && (fight || striking || aiming) ? Reached.LeftAlone : Reached.Offered;
+            return at == KeyTarget.Window && (aiming || blocked) ? Reached.Unnamed : Reached.Offered;
+        }
     }
 }

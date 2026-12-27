@@ -55,7 +55,9 @@ Sirve cualquier mando, junto con el teclado y el ratón. El juego sigue el últi
 
 ### Cuando hay varias cosas cerca
 
-Una tecla significa una sola cosa a la vez, y el aviso en pantalla la nombra. Cuenta lo que apunta la mira; si no hay nada, lo más cercano que tengas delante; una ventana, solo cuando no hay otra cosa.
+Una tecla significa una sola cosa a la vez, y el aviso en pantalla la nombra. Cuenta lo que apunta la mira; si no hay nada, lo más cercano que tengas delante y más o menos hacia donde miras. Una ventana cuenta solo si la apunta la mira.
+
+En una pelea (un infectado que va a por ti a pocos pasos, un golpe en marcha o mientras apuntas) los cadáveres esperan: ni se nombran ni se tocan, y nada de lo que tengan al lado recibe la tecla en su lugar; lo que hayas empezado con uno sigue hasta que sueltes. Las puertas y las ventanas no esperan: se cierran y se tapian en la cara de los infectados. Mientras apuntas, y mientras un infectado está en una ventana o delante de ella por tu lado, la ventana no se nombra, pero sus teclas funcionan o dicen por qué no.
 
 | Ante | E | R | F | X |
 |---|---|---|---|---|
