@@ -285,7 +285,13 @@ namespace Afterfall.Presentation
             ZombieState fell = s.Zombies.Spawn(body.ToSim(), "wanderer", s.Rng);
             s.Zombies.Damage(fell.Id, 10000f, s.Player.Position);
             yield return Seconds(3f);
-            AimAt(gc, body + Vector3.up * 0.2f);
+            // The body turns to it too, as at the tree.
+            yield return Until(() =>
+            {
+                AimAt(gc, body + Vector3.up * 0.2f);
+                gc.Player.FaceAim();
+                return (gc.CurrentPrompt ?? "").Contains("Search");
+            }, 5f);
             yield return Seconds(0.5f);
             string alone = gc.CurrentPrompt;
             yield return Capture("hud_23_dead_at_the_feet");

@@ -311,8 +311,13 @@ namespace Afterfall.Presentation
             RemoveZombies(gc);
             s.Player.Vitals.Wounds.Clear();
             s.Player.Vitals.Health = s.Player.Vitals.MaxHealth;
-            AimAt(gc, crate.Position.ToUnity() + Vector3.up * 0.4f);
-            yield return Seconds(0.6f);
+            // The body turns too: what is not right under the crosshair is offered only to one who stands before it.
+            yield return Until(() =>
+            {
+                AimAt(gc, crate.Position.ToUnity() + Vector3.up * 0.4f);
+                gc.Player.FaceAim();
+                return (gc.CurrentPrompt ?? "").Contains("Demolish");
+            }, 5f);
             Line("At the crate: " + gc.CurrentPrompt);
             gc.ScriptedHold = Held.TakeApart;
             yield return Until(() => !s.World.Structures.ContainsKey(crate.Id), 4f);
@@ -330,10 +335,13 @@ namespace Afterfall.Presentation
             string offered = gc.CurrentPrompt ?? "";
             Check(StealthRules.Pressed(s.World, s.Player.Position, ReachRules.FightRange) && offered.Contains("[Hold F] Nail up a plank"), "With one of them beating at the glass: " + offered);
             yield return Still(picture + "_offered_under_attack");
-            gc.ScriptedHold = Held.BoardUp;
-            yield return Until(() => WindowRules.Planks(s.World.WindowAt(site.Key)) >= 1, 8f);
-            gc.ScriptedHold = Held.None;
+            // As from its first blow: the pictures took their time, and the third one breaks the glass before a plank is up.
             WindowState w = s.World.WindowAt(site.Key);
+            if (w != null) w.GlassHealth = WindowRules.GlassHealth;
+            gc.ScriptedHold = Held.BoardUp;
+            yield return Until(() => WindowRules.Planks(s.World.WindowAt(site.Key)) >= 1 || s.Zombies.SomeoneIn(site.Key), 8f);
+            gc.ScriptedHold = Held.None;
+            w = s.World.WindowAt(site.Key);
             Check(WindowRules.Planks(w) >= 1, "A plank goes up in its face");
             yield return Capture(picture + "_boarded_under_attack");
             if (w != null) w.PlankHealth = 0f;
