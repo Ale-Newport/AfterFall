@@ -159,8 +159,10 @@ namespace Afterfall.Presentation
             Material sky = SkyMaterial;
             if (sky != null)
             {
-                float sunUp = Mathf.Clamp01((toSun.y + 0.03f) / 0.06f);
-                float moonUp = Mathf.Clamp01((toMoon.y + 0.03f) / 0.06f) * Mathf.Clamp01(-sunElevation / 6f);
+                // The clouds of the sky thin out towards the horizon, where a disc would shine through the rain: a closed sky shows none.
+                float open = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.72f, 0.9f, CloudCover));
+                float sunUp = Mathf.Clamp01((toSun.y + 0.03f) / 0.06f) * open;
+                float moonUp = Mathf.Clamp01((toMoon.y + 0.03f) / 0.06f) * Mathf.Clamp01(-sunElevation / 6f) * open;
                 sky.SetVector(ZenithId, Linear(look.Zenith));
                 sky.SetVector(HorizonId, Linear(look.Horizon));
                 sky.SetVector(HorizonGlowId, Linear(look.HorizonGlow));
