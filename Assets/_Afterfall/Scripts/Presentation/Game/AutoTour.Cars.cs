@@ -273,7 +273,10 @@ namespace Afterfall.Presentation
                         QualitySettings.SetQualityLevel(Array.IndexOf(QualitySettings.names, quality), true);
                         yield return Seconds(1f);
                         Vector3 middle = car.Body.Middle, way = (car.transform.forward * 0.72f + car.transform.right * 0.69f).normalized;
-                        void From(float away) => PlaceCamera(gc, middle + way * away + Vector3.up * (0.1f * away / (1f + 0.08f * away) + 0.35f), middle, lens);
+                        // Farther than the meadow reaches there are only trees that way, so from there one looks along the road.
+                        void From(float away) => PlaceCamera(gc, away > 80f
+                            ? CountryLane.At(gc, CountryLane.Along(car.transform.position) + away, -1f) + Vector3.up * 1.8f
+                            : middle + way * away + Vector3.up * (0.1f * away / (1f + 0.08f * away) + 0.35f), middle, lens);
                         for (int i = 0; i + 1 < VehicleKit.Levels; i++)
                         {
                             float change = car.Body.ChangesAt(i, lens);
@@ -283,6 +286,11 @@ namespace Afterfall.Presentation
                                 From(change);
                                 car.Body.Hold(i + k);
                                 yield return Seconds(1f);
+                                if (k == 0)
+                                {
+                                    bool hidden = Physics.Linecast(gc.CameraRig.Camera.transform.position, middle, out RaycastHit first, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && first.collider.GetComponentInParent<VehicleView>() != car;
+                                    Check(!hidden, $"{quality}, the {kind} is in view from {change:0.0} m{(hidden ? ", hidden by " + first.collider.name : "")}");
+                                }
                                 yield return Capture($"{name}{(k == 0 ? "a_before" : "b_after")}");
                             }
                             car.Body.Hold(-1);
