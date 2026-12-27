@@ -200,15 +200,33 @@ namespace Afterfall.Tests.EditMode
         [Test]
         public void ShutLines_ShowWithoutABreak_FromAcrossTheStreet([Values("sedan", "hatchback", "wagon", "suv", "pickup", "van", "taxi", "police", "ambulance")] string visual, [Values(0, 1)] int level)
         {
-            const float pixel = 0.013f; // of a picture 900 high, ten metres away
+            Assert.Greater(ShownOfShutLines(visual, level, -Vector3.UnitX, 0.013f, 0.5f, out float metres), 0.985f); // of a picture 900 high, ten metres away
+            Assert.Greater(metres, 5f, "metres of shut lines on a side");
+        }
+
+        /// <summary>The same for a person who stands before the car and sees its bonnet nearly edge on.</summary>
+        [Test]
+        public void ShutLines_ShowWithoutABreak_OverTheBonnet([Values("sedan", "hatchback", "wagon", "suv", "pickup", "van", "taxi", "police", "ambulance")] string visual, [Values(0, 1)] int level)
+        {
+            Assert.Greater(ShownOfShutLines(visual, level, Vector3.Normalize(new Vector3(-0.42f, 0.2f, 0.88f)), 0.0095f, 0.12f, out float metres), 0.985f);
+            Assert.Greater(metres, 3f, "metres of shut lines");
+        }
+
+        /// <summary>
+        /// How much of the shut lines on the left half that face a view at least so far is seen in it, with their ribbons opened to a pixel as
+        /// CarLine in AfterfallCar.hlsl does it.
+        /// </summary>
+        private static float ShownOfShutLines(string visual, int level, Vector3 way, float pixel, float facing, out float metres)
+        {
             CarMesh mesh = CarForge.Make(visual, level).Whole(true);
-            Vector3 way = -Vector3.UnitX;
             var lines = new List<(Vector3 A, Vector3 B)>();
             for (int t = 0; t < mesh.Solid.Count; t += 3)
             {
                 CarVertex a = mesh.Vertices[mesh.Solid[t]], b = mesh.Vertices[mesh.Solid[t + 2]];
-                if (a.K.X == (float)CarStuff.Line && Vector3.Dot(a.N, way) > 0.5f && a.P.X < 0f && (a.P - b.P).LengthSquared() > 1e-8f) lines.Add((a.P, b.P));
+                if (a.K.X == (float)CarStuff.Line && Vector3.Dot(a.N, way) > facing && a.P.X < 0f && (a.P - b.P).LengthSquared() > 1e-8f) lines.Add((a.P, b.P));
             }
+            // Folded they are not in the picture: whatever is before a line there hides it.
+            Picture(mesh, way, pixel, out float[] depth);
             for (int i = 0; i < mesh.Vertices.Count; i++)
             {
                 CarVertex v = mesh.Vertices[i];
@@ -216,30 +234,33 @@ namespace Afterfall.Tests.EditMode
                 var across = new Vector3(CarForge.Unpacked(v.C.X), CarForge.Unpacked(v.C.Y), CarForge.Unpacked(v.C.Z));
                 Assert.AreEqual(1f, across.Length(), 0.02f);
                 Assert.Less(Math.Abs(Vector3.Dot(across, v.N)), 0.2f, "it lies in the panel");
-                v.P += across * (0.6f * pixel / MathF.Max(0.3f, (across - way * Vector3.Dot(across, way)).Length())) + way * (0.003f + 0.3f * pixel);
+                float along = Vector3.Dot(way, Vector3.Cross(v.N, across)), wide = 0.6f * pixel / MathF.Max(0.12f, MathF.Abs(Vector3.Dot(way, v.N)) / MathF.Sqrt(MathF.Max(0.01f, 1f - along * along)));
+                v.P += across * wide + way * (0.003f + wide);
                 mesh.Vertices[i] = v;
             }
-            int[] on = Picture(mesh, way, pixel, out float[] depth);
+            int[] on = Picture(mesh, way, pixel, out _);
             (Vector3 right, Vector3 up) = Axes(way);
             int all = 0, shown = 0;
             var missing = new Dictionary<string, int>();
             foreach ((Vector3 a, Vector3 b) in lines)
             {
                 int n = (int)(Vector3.Distance(a, b) / pixel) + 1;
+                // The next pixel across the line will do, but not the next one along it: that is a dash.
+                int aside = MathF.Abs(Vector3.Dot(b - a, right)) > MathF.Abs(Vector3.Dot(b - a, up)) ? Wide : 1;
                 for (int i = 0; i <= n; i++)
                 {
                     Vector3 p = Vector3.Lerp(a, b, i / (float)n);
                     int x = (int)MathF.Floor(Vector3.Dot(p, right) / pixel + Wide / 2f), y = (int)MathF.Floor(Vector3.Dot(p, up) / pixel + Wide / 2f), k = y * Wide + x;
                     if (depth[k] > Vector3.Dot(p, way) + 0.009f) continue;
                     all++;
-                    if (new[] { k, k - 1, k + 1, k - Wide, k + Wide }.Any(c => on[c] != 0 && Stuff(mesh, on[c]) == CarStuff.Line)) shown++;
+                    if (new[] { k, k - aside, k + aside }.Any(c => on[c] != 0 && Stuff(mesh, on[c]) == CarStuff.Line)) shown++;
                     else Count(missing, $"{p.Y:0.0} {p.Z:0.0}");
                 }
             }
-            TestContext.WriteLine($"{visual} {level}: {shown} of {all} spots; missing at " + string.Join(", ", missing.OrderByDescending(m => m.Value).Take(8).Select(m => $"{m.Key} ({m.Value})")));
+            TestContext.WriteLine($"{visual} {level}, {way.Y:0.0}: {shown} of {all} spots; missing at " + string.Join(", ", missing.OrderByDescending(m => m.Value).Take(8).Select(m => $"{m.Key} ({m.Value})")));
             // Two faces between two corners: every spot was looked at twice.
-            Assert.Greater(all * pixel * 0.5f, 5f, "metres of shut lines on a side");
-            Assert.Greater(shown / (float)all, 0.985f);
+            metres = all * pixel * 0.5f;
+            return shown / (float)all;
         }
 
         [Test]

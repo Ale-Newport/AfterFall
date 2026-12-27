@@ -132,14 +132,15 @@ int CarLight(half4 kind) { return (int)(kind.y * 255.0h + 0.5h); }
 // how much of it the gap would cover; nearer by, where the gap shows by itself, it stays folded.
 float CarLine(CarAttributes input, inout float3 positionOS, inout float3 positionWS)
 {
-    float3 across = input.color.rgb * 2.0 - 1.0, way = TransformObjectToWorldDir(across, false), see = GetWorldSpaceNormalizeViewDir(positionWS);
+    float3 across = input.color.rgb * 2.0 - 1.0, way = TransformObjectToWorldDir(across, false), see = GetWorldSpaceNormalizeViewDir(positionWS), face = TransformObjectToWorldNormal(input.normalOS.xyz);
     float gap = input.kind.z * 0.02, depth = max(0.01, -TransformWorldToView(positionWS).z);
     float pixel = 2.0 * (unity_OrthoParams.w > 0.5 ? 1.0 : depth) / (abs(UNITY_MATRIX_P._m11) * _ScaledScreenParams.y);
-    float wide = 0.6 * pixel / max(0.3, length(way - see * dot(way, see)));
+    // What counts is how wide it looks square to the line, not along it: seen flat, the way across runs with the line itself.
+    float along = dot(see, cross(face, way)), wide = 0.6 * pixel / max(0.12, abs(dot(see, face)) / sqrt(max(0.01, 1.0 - along * along)));
     if (wide <= gap) return 0.0;
     positionOS += across * wide;
     // Before the panels, which are a little rounder than a ribbon.
-    positionWS += way * wide + see * (0.003 + 0.3 * pixel);
+    positionWS += way * wide + see * (0.003 + wide);
     return gap / wide;
 }
 
