@@ -46,8 +46,7 @@ namespace Afterfall.Presentation
             // The wheels roll with the ground going by.
             _wheelTurn = (_wheelTurn + moved / Mathf.Max(0.1f, Def.WheelRadius) * Mathf.Rad2Deg) % 360f;
             for (int i = 0; i < 4; i++)
-                if (_wheelVisuals[i] != null)
-                    _wheelVisuals[i].localRotation = Quaternion.Euler(_wheelTurn, 0f, 0f);
+                _body.Wheels[i].localRotation = Quaternion.Euler(_wheelTurn, 0f, 0f);
         }
 
         /// <summary>The ground's height under <paramref name="p"/>: the first surface below (vehicles left out), else the terrain.</summary>
@@ -65,9 +64,8 @@ namespace Afterfall.Presentation
             VehicleView tower = _gc.Sync.VehicleViewOf(v.TowedBy);
             if (tower == null) return;
             if (_chain == null) BuildChain();
-            float hitchY = Mathf.Min(0.55f, Def.SizeY * 0.35f);
-            Vector3 a = transform.TransformPoint(new Vector3(0f, hitchY, Def.SizeZ * 0.5f));
-            Vector3 b = tower.transform.TransformPoint(new Vector3(0f, Mathf.Min(0.55f, tower.Def.SizeY * 0.35f), -tower.Def.SizeZ * 0.5f));
+            Vector3 a = transform.TransformPoint(Figures.HitchFront.Local());
+            Vector3 b = tower.transform.TransformPoint(tower.Figures.HitchRear.Local());
             float span = Vector3.Distance(a, b);
             float sag = span < TowRules.ChainLength ? Mathf.Sqrt(TowRules.ChainLength * TowRules.ChainLength - span * span) * 0.5f : 0.02f;
             Vector3 along = span > 1e-3f ? (b - a) / span : transform.forward;
@@ -100,7 +98,7 @@ namespace Afterfall.Presentation
         private void OnDestroy()
         {
             CloseSound();
-            ForgetDents();
+            _body?.Dispose();
             if (_chain != null && _chain.Length > 0 && _chain[0] != null) Destroy(_chain[0].parent.gameObject);
         }
     }

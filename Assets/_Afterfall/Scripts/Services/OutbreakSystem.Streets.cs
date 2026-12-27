@@ -144,7 +144,7 @@ namespace Afterfall.Services
             left.Tyres = rng.Range(50f, 90f);
             left.Battery = rng.Range(40f, 90f);
             string word = FleetRules.Word(source.DefId);
-            left.LockId = $"{char.ToUpperInvariant(word[0])}{word.Substring(1)} · KC-{1000 + rng.Range(0, 9000)}";
+            left.LockId = $"{char.ToUpperInvariant(word[0])}{word.Substring(1)} · {NumberPlates.Of(source)}";
         }
     }
 }

@@ -46,6 +46,9 @@ namespace Afterfall.Presentation
         /// <summary>The model's chest bone (gear such as a backpack hangs here).</summary>
         public Transform Chest { get; private set; }
 
+        /// <summary>The model's head with all that grows on it.</summary>
+        public Transform Head { get; private set; }
+
         /// <summary>Binds <paramref name="model"/> (a child of <paramref name="rig"/>) to the joints at rest; null if bones are missing.</summary>
         public static SkinnedBody Bind(Transform rig, Transform model, Joints j)
         {
@@ -78,7 +81,7 @@ namespace Afterfall.Presentation
             float ankle = rig.InverseTransformPoint(B("foot_l").position).y;
             model.localPosition = new Vector3(-pelvis.x, CharacterLayout.AnkleY - ankle, -pelvis.z);
 
-            var body = new SkinnedBody { _pelvis = B("pelvis"), _body = j.Body, Chest = B("spine_03") };
+            var body = new SkinnedBody { _pelvis = B("pelvis"), _body = j.Body, Chest = B("spine_03"), Head = B("head") };
             body._pelvisOffset = j.Body.InverseTransformPoint(B("pelvis").position);
             body.Add(B("pelvis"), j.Body);
             body.Add(B("spine_01"), j.Body);

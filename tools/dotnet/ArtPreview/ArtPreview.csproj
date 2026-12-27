@@ -21,6 +21,8 @@
     <Compile Include="WoodsPreview.cs" />
     <Compile Include="WoodsPicture.cs" />
     <Compile Include="GroundPicture.cs" />
+    <Compile Include="CarPreview.cs" />
+    <Compile Include="CarPicture.cs" />
     <Compile Include="BasinCensus.cs" />
     <Compile Include="Diversity.cs" />
     <Compile Include="FurnitureAudit.cs" />

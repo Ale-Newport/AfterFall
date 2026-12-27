@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Afterfall.Domain.Items;
 using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.World;
 using UnityEngine;
@@ -30,7 +29,6 @@ namespace Afterfall.Presentation
         // The emergency vehicles.
         private static readonly int StrengthId = Shader.PropertyToID("_Strength");
         private readonly List<Siren> _sirens = new List<Siren>();
-        private Material _brakes, _red, _blue;
 
         // The transformer.
         private Light _flash;
@@ -45,8 +43,8 @@ namespace Afterfall.Presentation
         private sealed class Siren
         {
             public VehicleView.Commuter View;
-            public GameObject Red, Blue;
             public Light Lamp;
+            public Color Left, Right;
         }
 
         public void Initialize(GameController gc) => _gc = gc;
@@ -62,9 +60,6 @@ namespace Afterfall.Presentation
             if (_air != null) Destroy(_air);
             foreach (CityBlaze b in _blazes) b.Remove();
             _sky?.Remove();
-            if (_brakes != null) Destroy(_brakes);
-            if (_red != null) Destroy(_red);
-            if (_blue != null) Destroy(_blue);
         }
 
         private void LateUpdate()
@@ -181,7 +176,7 @@ namespace Afterfall.Presentation
                 _sirens.Clear();
                 foreach (StreetTraffic.Car car in cars) _sirens.Add(MakeSiren(car));
             }
-            bool red = Mathf.Repeat(Time.time, .5f) < .25f;
+            bool first = Mathf.Repeat(Time.time, .5f) < .25f;
             for (int i = 0; i < _sirens.Count; i++)
             {
                 Siren s = _sirens[i];
@@ -191,41 +186,27 @@ namespace Afterfall.Presentation
                     if (s.View.Root.gameObject.activeSelf) s.View.Root.gameObject.SetActive(false);
                     continue;
                 }
+                bool left = first == (i % 2 == 0);
+                s.View.Flashing = left ? CarBits.BarLeft : CarBits.BarRight;
                 s.View.Pose(cars[i], d * d);
-                bool mine = red == (i % 2 == 0);
-                if (s.Red.activeSelf != mine) s.Red.SetActive(mine);
-                if (s.Blue.activeSelf == mine) s.Blue.SetActive(!mine);
                 bool lit = d < FlashReach;
                 if (s.Lamp.enabled != lit) s.Lamp.enabled = lit;
-                if (lit) s.Lamp.color = mine ? new Color(1f, .1f, .07f) : new Color(.12f, .3f, 1f);
+                if (lit) s.Lamp.color = left ? s.Left : s.Right;
             }
         }
 
         private Siren MakeSiren(StreetTraffic.Car car)
         {
-            if (_brakes == null)
-            {
-                _brakes = MaterialLibrary.EmissiveInstance(new Color(1f, .025f, .012f), new Color(2.6f, .05f, .01f));
-                _red = MaterialLibrary.EmissiveInstance(new Color(1f, .05f, .03f), new Color(6f, .25f, .12f));
-                _blue = MaterialLibrary.EmissiveInstance(new Color(.05f, .15f, 1f), new Color(.3f, 1.1f, 7f));
-            }
             var def = _gc.Session.Content.Vehicle(car.Vehicle.DefId);
-            var view = new VehicleView.Commuter(transform, car, def, _brakes);
-            float roof = FactoryParts.Mount(view.Root, def, _gc.Session.Content);
+            var view = new VehicleView.Commuter(transform, car, def);
             var lamp = new GameObject("Flash").AddComponent<Light>();
             lamp.transform.SetParent(view.Root, false);
-            lamp.transform.localPosition = new Vector3(0f, roof + .5f, -.1f);
+            lamp.transform.localPosition = view.Roof + Vector3.up * .5f;
             lamp.type = LightType.Point;
             lamp.range = 15f;
             lamp.intensity = 9f;
             lamp.shadows = LightShadows.None;
-            Mesh glass = MeshFactory.Box(new Vector3(.42f, .1f, .2f), .03f);
-            return new Siren
-            {
-                View = view, Lamp = lamp,
-                Red = Shapes.Mesh(view.Root, "Red", glass, _red, new Vector3(-.3f, roof + .07f, -.1f), null, false),
-                Blue = Shapes.Mesh(view.Root, "Blue", glass, _blue, new Vector3(.3f, roof + .07f, -.1f), null, false)
-            };
+            return new Siren { View = view, Lamp = lamp, Left = VehicleView.BarColour(def, true), Right = VehicleView.BarColour(def, false) };
         }
 
         // ------------------------------------------------------------------ the transformer

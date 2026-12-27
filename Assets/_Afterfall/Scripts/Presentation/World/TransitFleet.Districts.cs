@@ -76,10 +76,7 @@ namespace Afterfall.Presentation
             }
             if (arrival != null && add == null)
             {
-                if (_brakes == null)
-                    _brakes = MaterialLibrary.EmissiveInstance(new Color(1f, .025f, .012f), new Color(2.6f, .05f, .01f));
-                var car = new VehicleView.Commuter(transform, arrival, _game.Session.Content.Vehicle(arrival.Vehicle.DefId), _brakes);
-                FactoryParts.Mount(car.Root, _game.Session.Content.Vehicle(arrival.Vehicle.DefId), _game.Session.Content);
+                var car = new VehicleView.Commuter(transform, arrival, _game.Session.Content.Vehicle(arrival.Vehicle.DefId));
                 car.Root.gameObject.AddComponent<TrafficDriver>().Car = arrival;
                 _drivers.Add(arrival, car);
             }

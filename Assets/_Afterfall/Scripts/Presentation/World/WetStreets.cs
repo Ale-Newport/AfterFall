@@ -15,7 +15,7 @@ namespace Afterfall.Presentation
     public sealed class WetStreets : MonoBehaviour
     {
         private const float RecastDistance = 9f, RecastSeconds = 12f;
-        private static readonly int WetId = Shader.PropertyToID("_AfterfallWet"), PuddlesId = Shader.PropertyToID("_AfterfallPuddles");
+        private static readonly int WetId = Shader.PropertyToID("_AfterfallWet"), PuddlesId = Shader.PropertyToID("_AfterfallPuddles"), WipersId = Shader.PropertyToID("_AfterfallWipers");
         private static readonly int CabinId = Shader.PropertyToID("_AfterfallCabin"), CabinSizeId = Shader.PropertyToID("_AfterfallCabinSize");
 
         private readonly GroundWetness _ground = new GroundWetness();
@@ -23,7 +23,7 @@ namespace Afterfall.Presentation
         private RoofMap _roofs;
         private RainSplashes _splashes;
         private double _last;
-        private float _age;
+        private float _age, _wipers;
         private bool _built, _cabin, _held;
         private IDisposable _raised, _razed;
 
@@ -64,6 +64,8 @@ namespace Afterfall.Presentation
             float rain = _gc.Session.WeatherNow.Rain, passed = (float)(clock.ElapsedSeconds - _last);
             _last = clock.ElapsedSeconds;
             if (!_held) _ground.Step(passed, rain, clock.Daylight01);
+            // Wipers start with the rain and come to rest after it.
+            _wipers = Mathf.MoveTowards(_wipers, rain > 0.05f ? 1f : 0f, Time.deltaTime * 0.9f);
             Publish(rain);
             if (_ground.Film <= 0f) return;
 
@@ -89,6 +91,7 @@ namespace Afterfall.Presentation
         private void Publish(float rain)
         {
             Shader.SetGlobalFloat(WetId, _ground.Film);
+            Shader.SetGlobalFloat(WipersId, _wipers);
             Shader.SetGlobalVector(PuddlesId, new Vector4(_ground.Puddles, Mathf.Clamp01(rain * 1.4f), 26f, 0f));
         }
 
@@ -105,10 +108,11 @@ namespace Afterfall.Presentation
                 return;
             }
             Transform t = v.transform;
-            Vector3 middle = t.TransformPoint(new Vector3(0f, 0.8f, -0.1f)), ahead = t.forward;
+            Vector3 low = v.Figures.CabinLow.Local(), high = v.Figures.CabinHigh.Local(), half = (high - low) * 0.5f;
+            Vector3 middle = t.TransformPoint((low + high) * 0.5f), ahead = t.forward;
             float flat = Mathf.Max(0.01f, new Vector2(ahead.x, ahead.z).magnitude);
             Shader.SetGlobalVector(CabinId, new Vector4(middle.x, middle.y, middle.z, ahead.z / flat));
-            Shader.SetGlobalVector(CabinSizeId, new Vector4(v.Def.SizeX * 0.5f - 0.1f, 0.56f, 1.05f, ahead.x / flat));
+            Shader.SetGlobalVector(CabinSizeId, new Vector4(half.x, half.y, half.z, ahead.x / flat));
         }
 
         private void OnDestroy()
@@ -119,6 +123,7 @@ namespace Afterfall.Presentation
             _splashes?.Dispose();
             Shader.SetGlobalFloat(WetId, 0f);
             Shader.SetGlobalVector(PuddlesId, Vector4.zero);
+            Shader.SetGlobalFloat(WipersId, 0f);
             Shader.SetGlobalVector(CabinSizeId, Vector4.zero);
         }
     }

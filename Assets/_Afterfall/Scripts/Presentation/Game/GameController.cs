@@ -132,7 +132,7 @@ namespace Afterfall.Presentation
                 WorldBuilder.BuildProps(Session.World.Layout, _worldRoot);
                 DayNightCycle.FogScale = 1f;
             }
-            yield return null;
+            yield return VehicleKit.Ready();
             ShowProgress("Growing the forest…");
             yield return null;
             Woods = gameObject.AddComponent<Woods>();
@@ -1355,7 +1355,8 @@ namespace Afterfall.Presentation
             string radio = Afterfall.Domain.Vehicles.CarRadio.Has(v.Def) ? " · [T] radio" : "";
             // What only a running car can do is not offered before the engine runs: the row stays short.
             string wheel = state.EngineOn ? " · [W/S] drive · [A/D] steer · [Space] handbrake" : "";
-            CurrentPrompt = $"{engine}{wheel} · [H] horn · [L] lights ({lights}){radio} · [E] get out · [R] {Afterfall.Domain.Vehicles.VehicleWords.Cargo(v.Def)}";
+            string view = CameraRig.FromSeat ? "back behind the vehicle" : "in to the driver's seat";
+            CurrentPrompt = $"{engine}{wheel} · [H] horn · [L] lights ({lights}){radio} · [E] get out · [R] {Afterfall.Domain.Vehicles.VehicleWords.Cargo(v.Def)} · [Mouse wheel] {view}";
         }
 
         /// <summary>Finds clear, level ground for a vehicle about <paramref name="distance"/> ahead of the survivor (creative spawning).</summary>

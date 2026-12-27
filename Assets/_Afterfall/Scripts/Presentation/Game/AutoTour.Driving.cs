@@ -9,6 +9,7 @@ using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
 using Afterfall.Services;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Afterfall.Presentation
 {
@@ -298,7 +299,7 @@ namespace Afterfall.Presentation
             yield return DrivingTo(gc, lane, "the country road again");
             VehicleView car = null, other = null;
             yield return DrivingCar(gc, "sedan", lane.At(gc, 6f), lane.Yaw, null, v => car = v);
-            yield return DrivingCar(gc, "pickup", lane.At(gc, 72f, 0.9f), lane.Yaw, null, v => other = v);
+            yield return DrivingCar(gc, "pickup", lane.At(gc, 72f, 1.2f), lane.Yaw, null, v => other = v);
             if (car == null || other == null) yield break;
             VehicleState v1 = s.World.Vehicles[car.Id], v2 = s.World.Vehicles[other.Id];
             yield return DrivingTakeWheel(gc, car);
@@ -313,7 +314,7 @@ namespace Afterfall.Presentation
             gc.ScriptedDriving = new Vector3(0f, 0f, 1f);
             yield return Until(() => car.Speed < 0.3f, 6f);
             yield return Seconds(0.5f);
-            Check(v1.Dents.Count > 0 && v2.Dents.Count > 0 && car.BentPanels > 0 && other.BentPanels > 0,
+            Check(v1.Dents.Count > 0 && v2.Dents.Count > 0 && car.BentPanels > 0 && other.BentPanels > 0 && car.BrokenLamps == CarLamps.HeadRight,
                 $"Into a parked pickup at {speed * 3.6f:0} km/h: {v1.Dents.Count} and {v2.Dents.Count} marks, {car.BentPanels} and {other.BentPanels} bent panels, body {v1.Body:0} and {v2.Body:0}, broken lamps {car.BrokenLamps} and {other.BrokenLamps}");
             yield return DrivingPicture(gc, "driving_20_crash", car, new Vector3(-5.6f, 2f, 4.6f), new Vector3(0.4f, 0.7f, 2.4f), 50f);
             yield return DrivingLeave(gc, car, false);
@@ -476,9 +477,31 @@ namespace Afterfall.Presentation
             yield return Seconds(0.6f);
             gc.EnterVehicle(car);
             yield return UntilSeated(gc);
+            yield return Seconds(0.3f);
+            CheckRowOfKeys(gc, "with the engine off");
             OpResult started = gc.Player.Vehicle == car ? gc.Session.Vehicles.ToggleEngine() : OpResult.Fail("out", "nobody at the wheel");
             Check(started.Ok, $"At the wheel, the engine runs ({started.Message})");
             yield return Seconds(1f);
+            CheckRowOfKeys(gc, "with the engine running");
+        }
+
+        /// <summary>At the wheel every key stands beside its words, inside the box behind them and above the hotbar.</summary>
+        private void CheckRowOfKeys(GameController gc, string when)
+        {
+            VisualElement hud = gc.Ui.Hud.Root, row = hud.Q(className: "hud-prompt--row"), bar = hud.Q(className: "hud-hotbar");
+            // Nothing is laid out while a scene is filmed without the readouts.
+            if (row == null || bar == null || !(row.worldBound.width > 1f)) return;
+            string wrong = "";
+            int lines = 0;
+            foreach (VisualElement line in row.Children())
+            {
+                if (line.resolvedStyle.display == DisplayStyle.None) continue;
+                lines++;
+                Rect box = line.worldBound, key = line[0].worldBound, words = line[1].worldBound;
+                if (box.yMax > row.worldBound.yMax + 1f || box.yMax > bar.worldBound.yMin + 1f) wrong += $" '{((Label)line[1]).text}' leaves the box";
+                else if (line[0].resolvedStyle.display != DisplayStyle.None && key.yMax < words.yMin + 1f) wrong += $" '{((Label)line[1]).text}' stands under its key";
+            }
+            Check(lines > 4 && wrong.Length == 0, $"The {lines} keys at the wheel {when} stand in their row{wrong}");
         }
 
         /// <summary>Gets out if the survivor sits in it, and takes it off the road if it is in the way of what comes next.</summary>

@@ -1,3 +1,4 @@
+using Afterfall.Presentation.Art;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -37,39 +38,29 @@ namespace Afterfall.Presentation
 
     public static partial class MeshFactory
     {
-        private const float CarFront = 2.275f;
-
-        /// <summary>Where a passing car's headlights shine from, in its own frame.</summary>
-        public static readonly Vector3 CarHeadlight = new Vector3(0f, 0.74f, CarFront);
-
-        /// <summary>The lit lenses of a passing car's four lamps.</summary>
-        public static Mesh CarLamps(bool pickup) => Cached("car lamps:" + pickup, () =>
+        /// <summary>Where a vehicle's headlights shine from, in its own frame: between the two of them.</summary>
+        internal static Vector3 CarHeadlight(CarFigures f)
         {
-            var m = new MeshBuilder();
-            for (int s = -1; s <= 1; s += 2)
-            {
-                m.Color = new Color(1f, 0.93f, 0.8f, 0.95f);
-                m.Box(new Vector3(s * 0.6f, 0.74f, CarFront), new Vector3(0.33f, 0.11f, 0.012f));
-                // Behind the brake lights, which shine over them.
-                m.Color = new Color(1f, 0.04f, 0.02f, 0.42f);
-                m.Box(new Vector3(s * 0.62f, pickup ? 0.86f : 0.79f, (pickup ? -2.3f : -2.25f) - 0.018f), new Vector3(0.3f, 0.1f, 0.008f));
-            }
-            return m.Build("car lamps");
-        });
+            Vector3 left = Lamp(f.FrontLamps, CarLight.HeadLeft), right = Lamp(f.FrontLamps, CarLight.HeadRight);
+            return (left + right) * 0.5f;
+        }
+
+        private static Vector3 Lamp(System.Numerics.Vector3?[] lamps, CarLight light) => (lamps[(int)light] ?? new System.Numerics.Vector3(0f, 0.7f, 0f)).Local();
 
         /// <summary>The glare of a passing car's lamps and its light on the road ahead (Afterfall/CityGlow).</summary>
-        public static Mesh CarGlow(bool pickup) => Cached("car glow:" + pickup, () =>
+        internal static Mesh CarGlow(VehicleKit.Kit kit) => Cached("car glow:" + kit.Name, () =>
         {
             var m = new MeshBuilder();
-            for (int s = -1; s <= 1; s += 2)
+            CarFigures f = kit.Figures;
+            for (int s = 0; s < 2; s++)
             {
                 m.Color = new Color(1f, 0.92f, 0.78f, 0.9f);
-                m.Halo(new Vector3(s * 0.6f, 0.74f, CarFront + 0.04f), Vector3.forward, 0.55f);
+                m.Halo(Lamp(f.FrontLamps, s == 0 ? CarLight.HeadLeft : CarLight.HeadRight) + Vector3.forward * 0.05f, Vector3.forward, 0.55f);
                 m.Color = new Color(1f, 0.06f, 0.03f, 0.42f);
-                m.Halo(new Vector3(s * 0.62f, pickup ? 0.86f : 0.79f, -2.36f), Vector3.back, 0.32f);
+                m.Halo(Lamp(f.RearLamps, s == 0 ? CarLight.TailLeft : CarLight.TailRight) + Vector3.back * 0.08f, Vector3.back, 0.32f);
             }
             m.Color = new Color(1f, 0.92f, 0.78f, 0.9f);
-            m.LightPool(new Vector3(0f, 0.06f, CarFront + 8f), Vector3.forward * 8.5f, Vector3.right * 3.1f);
+            m.LightPool(new Vector3(0f, 0.06f, f.Nose + 8f), Vector3.forward * 8.5f, Vector3.right * 3.1f);
             return m.Build("car glow");
         });
     }

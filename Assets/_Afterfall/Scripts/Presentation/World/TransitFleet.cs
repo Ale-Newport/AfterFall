@@ -12,7 +12,6 @@ namespace Afterfall.Presentation
         private Transform[] _body, _rotor;
         private VehicleView.Commuter[] _local;
         private JunctionLights _signals;
-        private Material _brakes;
         internal Transform LocalBody(int index) => _local[_game.Session.Traffic.Cars[index].Slot]?.Root;
 
         private void OnDestroy()
@@ -21,7 +20,6 @@ namespace Afterfall.Presentation
             _flung.Clear();
             ReleaseDistricts();
             _signals?.Dispose();
-            if (_brakes != null) Destroy(_brakes);
         }
         public VehicleState[] Vehicles { get; private set; }
         public Transform Body(int index) => _body[index];
@@ -59,10 +57,7 @@ namespace Afterfall.Presentation
                 {
                     // Limit first-time construction in a newly streamed neighbourhood.
                     if (created) continue;
-                    if (_brakes == null)
-                        _brakes = MaterialLibrary.EmissiveInstance(new Color(1f, .025f, .012f), new Color(2.6f, .05f, .01f));
-                    _local[slot] = new VehicleView.Commuter(transform, car, _game.Session.Content.Vehicle(car.Vehicle.DefId), _brakes);
-                    FactoryParts.Mount(_local[slot].Root, _game.Session.Content.Vehicle(car.Vehicle.DefId), _game.Session.Content);
+                    _local[slot] = new VehicleView.Commuter(transform, car, _game.Session.Content.Vehicle(car.Vehicle.DefId));
                     _local[slot].Root.gameObject.AddComponent<TrafficDriver>().Car = car;
                     _slotCar[slot] = car;
                     created = true;

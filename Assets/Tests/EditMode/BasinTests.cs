@@ -940,6 +940,50 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void AnUntouchedWreck_ComesBackWithAnotherId_AndTheSameLook()
+        {
+            GameSession s = NewBasinGame();
+            TravelTo(s, 40500f, 31500f);
+            Dictionary<string, (EntityId Id, int Look)> Wrecks(GameSession g) =>
+                g.World.ResourceNodes.Values.Where(n => n.DefId == "wreck_car" && n.SeedKey.Length > 0 && !n.Touched && n.Position.X > 30000f).ToDictionary(n => n.SeedKey, n => (n.Id, n.LookOf(8)));
+            var before = Wrecks(s);
+            Assert.Greater(before.Count, 8);
+            Assert.Greater(before.Values.Select(w => w.Look).Distinct().Count(), 4, "they are of many kinds");
+
+            void Same(GameSession g, string when)
+            {
+                var after = Wrecks(g);
+                int met = 0, renamed = 0;
+                foreach (var pair in before)
+                {
+                    if (!after.TryGetValue(pair.Key, out var now)) continue;
+                    met++;
+                    if (now.Id != pair.Value.Id) renamed++;
+                    Assert.AreEqual(pair.Value.Look, now.Look, when + ": " + pair.Key);
+                }
+                Assert.Greater(met, before.Count / 2, when);
+                Assert.Greater(renamed, 0, when + ": the wrecks were made again");
+            }
+            var loaded = new GameSession(TestSupport.Content, SaveSerializer.Deserialize(SaveSerializer.Serialize(s.World, "w", 1), TestSupport.Content, new List<string>()));
+            TravelTo(loaded, 40500f, 31500f);
+            Same(loaded, "after loading");
+            TravelTo(s, 44500f, 31500f);
+            Assert.Less(Wrecks(s).Keys.Count(before.ContainsKey), before.Count / 2, "put away with their chunks");
+            TravelTo(s, 40500f, 31500f);
+            Same(s, "after a long way");
+        }
+
+        [Test]
+        public void AWreckWithoutAKey_LooksByItsPlace()
+        {
+            var node = new ResourceNodeState { Id = new EntityId(5), Position = new Vec3(196f, 3f, 268f) };
+            int look = node.LookOf(8);
+            node.Id = new EntityId(6);
+            Assert.AreEqual(look, node.LookOf(8));
+            Assert.Greater(Enumerable.Range(0, 40).Select(i => new ResourceNodeState { Position = new Vec3(196f + i, 3f, 268f) }.LookOf(8)).Distinct().Count(), 4);
+        }
+
+        [Test]
         public void Basin_UntouchedFittingsFarAway_AreDroppedFromSaves_AndComeBackTheSame()
         {
             GameSession s = NewBasinGame();

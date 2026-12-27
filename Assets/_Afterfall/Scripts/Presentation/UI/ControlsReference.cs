@@ -109,6 +109,7 @@ namespace Afterfall.Presentation.UI
                 R("Drive / brake, reverse / steer", new Keys(Composite(i.Move).Board, $"{GameInput.PadName(i.Throttle)} / {GameInput.PadName(i.Brake)} / {GameInput.PadName(i.Move)}"), ""),
                 R("Handbrake", K(i.Jump), ""),
                 R("Engine on / off (hold: hotwire)", K(i.Engine), "Hotwiring needs a screwdriver and copper wire"),
+                R("View from the driver's seat", new Keys("Mouse wheel", GameInput.PadShiftName(i.Build) + " (hold) + right stick"), "Bring the camera in all the way; move it out again to see the vehicle from behind"),
                 R("Lights", K(i.Lights), "Automatic → on → off"),
                 R("Horn", K(i.Horn), "Hold it. People get out of the way, and the infected come"),
                 R("Car radio", K(i.Radio), "Off, then each station. It uses the battery while the engine is off, and the infected hear it"),

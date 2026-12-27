@@ -91,6 +91,7 @@ Un golpe, un empujón o cargar un arma de fuego suelta antes el cadáver y para 
 | Freno de mano | Espacio | A | | No |
 | Arrancar / apagar el motor | F | Cruceta abajo | | No |
 | Hacer el puente | F (mantener) | Cruceta abajo (mantener) | Necesita un destornillador y cable de cobre | No |
+| Vista desde el asiento del conductor | Rueda del ratón, acercar del todo | LB (mantener) + stick derecho, acercar del todo | Con el ratón miras alrededor; al alejar la cámara vuelves a ver el vehículo desde atrás | No |
 | Luces | L | Cruceta arriba | Automáticas → siempre encendidas → apagadas | No |
 | Claxon | H | Pulsar el stick izquierdo | Mantener. La gente se aparta antes, y los infectados lo oyen a 45 m | No |
 | Radio del coche | T | Cruceta a la derecha | Apagada y luego cada emisora. Con el motor parado gasta batería, y los infectados la oyen a 14 m | No |

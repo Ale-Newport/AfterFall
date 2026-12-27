@@ -5,56 +5,19 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// Fitted parts a vehicle shows: a light bar on the roof (its own item model; switched on, a lamp flashes red and blue
-    /// in turn over it) and a hood ornament standing at the front of the hood, lifting with it.
+    /// Fitted parts a vehicle shows: a light bar on the roof (the vehicle's own where it was built with one, else the item's
+    /// model; switched on, a lamp flashes red and blue in turn over it) and a hood ornament standing at the front of the hood,
+    /// lifting with it.
     /// </summary>
     public sealed partial class VehicleView
     {
-        private Transform _model, _lightbar, _ornament;
-        private Vector3 _roofTop, _hoodTip;
-        private bool _hasHoodTip;
+        private Transform _lightbar, _ornament;
         private string _lightbarId = "", _ornamentId = "";
         private Light _flash;
         private float _flashClock;
+        private uint _barBits;
 
         private static readonly Color FlashRed = new Color(1f, 0.12f, 0.08f), FlashBlue = new Color(0.15f, 0.35f, 1f);
-
-        /// <summary>Finds the top of the roof (on the body) and the front of the hood (on its panel, in the hinge's frame).</summary>
-        private void MeasureMounts(VehicleMeshes m)
-        {
-            Mesh body = m.Body[0];
-            Bounds b = body.bounds;
-            float sumZ = 0f;
-            int n = 0;
-            foreach (Vector3 p in body.vertices)
-            {
-                if (p.y < b.max.y - 0.04f || Mathf.Abs(p.x) > 0.3f) continue;
-                sumZ += p.z;
-                n++;
-            }
-            _roofTop = new Vector3(0f, b.max.y, n > 0 ? sumZ / n : b.center.z);
-            _hasHoodTip = m.Hood != null && m.Hood.vertexCount > 0;
-            if (!_hasHoodTip) return;
-            // The hood's top on the centre line a little back from its front edge (+z, away from the hinge): the panel has
-            // only a few rows of vertices, so the height there is interpolated between the front row and the row behind it.
-            float frontZ = float.MinValue, frontY = 0f;
-            foreach (Vector3 p in m.Hood.vertices)
-                if (Mathf.Abs(p.x) < 0.3f && (p.z > frontZ + 1e-4f || (Mathf.Abs(p.z - frontZ) <= 1e-4f && p.y > frontY)))
-                {
-                    frontZ = p.z;
-                    frontY = p.y;
-                }
-            float backZ = float.MinValue, backY = frontY;
-            foreach (Vector3 p in m.Hood.vertices)
-                if (Mathf.Abs(p.x) < 0.3f && p.z < frontZ - 0.05f && (p.z > backZ + 1e-4f || (Mathf.Abs(p.z - backZ) <= 1e-4f && p.y > backY)))
-                {
-                    backZ = p.z;
-                    backY = p.y;
-                }
-            float z = backZ > float.MinValue ? Mathf.Max(backZ, frontZ - 0.16f) : frontZ;
-            float y = backZ > float.MinValue && frontZ - backZ > 1e-3f ? Mathf.Lerp(backY, frontY, (z - backZ) / (frontZ - backZ)) : frontY;
-            _hoodTip = new Vector3(0f, y, z);
-        }
 
         /// <summary>Puts the fitted light bar and ornament on (or takes them off) and flashes the bar while it is on.</summary>
         private void UpdateFitted(VehicleState v, float dt)
@@ -63,14 +26,16 @@ namespace Afterfall.Presentation
             if (bar != _lightbarId)
             {
                 _lightbarId = bar;
-                _lightbar = Mount(_lightbar, bar, _model, _roofTop - new Vector3(0f, 0.01f, 0f), "Lightbar");
+                bool own = _body.Bar(bar != "");
+                Vector3 roof = Figures.RoofMount.Local();
+                _lightbar = Mount(_lightbar, own ? "" : bar, _body.Root, roof - new Vector3(0f, 0.01f, 0f), "Lightbar");
+                if (_flash != null) Destroy(_flash.gameObject);
                 _flash = null;
-                if (_lightbar != null)
+                _barBits = 0;
+                if (own ? bar != "" : _lightbar != null)
                 {
-                    var lamp = new GameObject("Flash");
-                    lamp.transform.SetParent(_lightbar, false);
-                    lamp.transform.localPosition = new Vector3(0f, 0.25f, 0f);
-                    _flash = lamp.AddComponent<Light>();
+                    _flash = new GameObject("Flash").AddComponent<Light>();
+                    _flash.transform.SetParent(_body.Root, false);
                     _flash.type = LightType.Point;
                     _flash.range = 16f;
                     _flash.intensity = 3.5f;
@@ -81,16 +46,21 @@ namespace Afterfall.Presentation
             if (orn != _ornamentId)
             {
                 _ornamentId = orn;
-                _ornament = _hasHoodTip ? Mount(_ornament, orn, _hood != null ? _hood : _model, _hoodTip, "Ornament") : null;
+                _ornament = _body.Bonnet != null ? Mount(_ornament, orn, _body.Bonnet.Pivot, _body.Bonnet.On(Figures.BonnetTip.Local()), "Ornament") : null;
             }
             if (_flash == null) return;
             _flash.enabled = v.LightbarOn;
+            _barBits = 0;
             if (!v.LightbarOn) return;
             _flashClock += dt;
             bool red = Mathf.Repeat(_flashClock, 0.7f) < 0.35f;
-            _flash.color = red ? FlashRed : FlashBlue;
-            _flash.transform.localPosition = new Vector3(red ? -0.3f : 0.3f, 0.25f, 0f);
+            _flash.color = BarColour(Def, red);
+            _barBits = red ? CarBits.BarLeft : CarBits.BarRight;
+            _flash.transform.localPosition = Figures.RoofMount.Local() + new Vector3(red ? -0.3f : 0.3f, 0.25f, 0f);
         }
+
+        /// <summary>The colour one half of a light bar throws: both are red on an ambulance, the right one is blue on every other.</summary>
+        internal static Color BarColour(VehicleDefinition def, bool left) => left || def.Visual == "ambulance" ? FlashRed : FlashBlue;
 
         private static string FittedId(VehicleState v, string slot) => v.Fitted != null && v.Fitted.TryGetValue(slot, out string id) ? id : "";
 

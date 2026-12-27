@@ -413,6 +413,8 @@
 /* A key and what it does stay together: a line that has no room goes to the next row whole. */
 .hud-prompt--row > .prompt-line { margin: 2px 8px; flex-shrink: 0; flex-wrap: nowrap; max-width: 100%; }
 .hud-prompt--row .prompt-key { flex-shrink: 0; }
+/* Words that break after the row was measured would push the next line under the hotbar. */
+.hud-prompt--row > .prompt-line--whole > .prompt-text { white-space: nowrap; flex-shrink: 0; }
 .hud-prompt--row .prompt-text { font-size: 14px; }
 .hud-prompt--row .prompt-key { font-size: 13px; margin-right: 6px; }
 .hud-caption {

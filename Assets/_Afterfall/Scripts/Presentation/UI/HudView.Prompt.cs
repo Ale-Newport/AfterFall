@@ -46,6 +46,7 @@ namespace Afterfall.Presentation.UI
                 row.Key.text = line.Key;
                 UiKit.Show(row.Key, action);
                 row.Text.text = line.Text;
+                UiKit.SetClass(row.Root, "prompt-line--whole", action && line.Progress < 0f);
                 UiKit.SetClass(row.Text, "prompt-title", line.Kind == PromptKind.Title);
                 UiKit.SetClass(row.Text, "prompt-note", line.Kind == PromptKind.Note);
                 UiKit.Show(row.Track, line.Progress >= 0f);

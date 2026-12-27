@@ -93,8 +93,9 @@ namespace Afterfall.Presentation
             OpResult lit = s.Vehicles.SetLightbar(v.Id, true);
             yield return Seconds(0.5f);
             Transform bar = view.transform.Find("Model/Lightbar");
-            Transform ornament = view.transform.Find("Model/Hood/Ornament");
-            Light flash = bar != null ? bar.GetComponentInChildren<Light>() : null;
+            Transform ornament = view.transform.Find("Model/Bonnet/Ornament");
+            Transform lamp = view.transform.Find("Model/Flash");
+            Light flash = lamp != null ? lamp.GetComponent<Light>() : null;
             Check(lit.Ok && bar != null && ornament != null && flash != null && flash.enabled,
                 $"The light bar stands on the roof and flashes ({(flash != null && flash.enabled ? "on" : "off")}); the ornament stands on the hood ({(ornament != null ? "yes" : "no")})");
             StandAndLook(gc, ViewpointOf(gc, view.transform, def), view.transform.position + Vector3.up * 0.8f);

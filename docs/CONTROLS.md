@@ -91,6 +91,7 @@ A blow, a shove or loading a firearm lets go of a body and stops the fuel first.
 | Handbrake | Space | A | | No |
 | Engine on / off | F | D-pad down | | No |
 | Hotwire | F (hold) | D-pad down (hold) | Needs a screwdriver and copper wire | No |
+| View from the driver's seat | Mouse wheel, in all the way | LB (hold) + right stick, in all the way | Look round with the mouse; the wheel or the stick back out shows the vehicle from behind again | No |
 | Lights | L | D-pad up | Automatic → always on → off | No |
 | Horn | H | Left stick press | Hold it. People get out of the way sooner, and the infected hear it 45 m away | No |
 | Car radio | T | D-pad right | Off, then each station. It uses the battery while the engine is off, and the infected hear it 14 m away | No |

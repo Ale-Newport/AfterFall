@@ -32,6 +32,7 @@ namespace Afterfall.Tests
                 case "1 to 8": return "D-pad left / D-pad right";
                 case "F3": return "";
                 case "F6": return "LB + left stick press";
+                case "Mouse wheel": return "LB + right stick";
                 default: return null;
             }
         }
@@ -54,6 +55,7 @@ namespace Afterfall.Tests
         [TestCase("It is marked on your map. (F3 for help)", "It is marked on your map.")]
         [TestCase("Tools can be turned on later (F6), which marks the save.", "Tools can be turned on later (LB + left stick press), which marks the save.")]
         [TestCase("Press F3 or [F3], and Esc to go back.", "Press F3 or [F3], and B to go back.")]
+        [TestCase("[E] get out · [Mouse wheel] in to the driver's seat", "[X] get out · [LB + right stick] in to the driver's seat")]
         [TestCase("Click. The Pistol is empty: reload [R].", "Click. The Pistol is empty: reload [RB].")]
         public void Hints_NameTheButtonsInUse(string written, string shown) => Assert.AreEqual(shown, ControlHints.Translate(written, Pad));
 
@@ -71,7 +73,7 @@ namespace Afterfall.Tests
         private static readonly string[] Known =
         {
             "A/D", "B", "C", "E", "Esc", "F", "F1", "F3", "F5", "F6", "F7", "F9", "G", "I", "J", "K", "L", "LB", "LMB", "M", "Q", "R", "RMB",
-            "S", "Shift", "Space", "Tab", "V", "W", "W/S", "WASD", "X", "1 to 8"
+            "S", "Shift", "Space", "Tab", "V", "W", "W/S", "WASD", "X", "1 to 8", "Mouse wheel"
         };
 
         /// <summary>A key that is still named after every known one was replaced: "(I)", "(F4)", "[P]", "G lists", "hold U".</summary>

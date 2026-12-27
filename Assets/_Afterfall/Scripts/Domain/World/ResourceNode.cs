@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Items;
@@ -70,6 +71,16 @@ namespace Afterfall.Domain.World
 
         /// <summary>A fuel pump's litres left in its station tank (-1 until first used; see FuelRules.EnsurePump).</summary>
         public float FuelLitres { get; set; } = -1f;
+
+        /// <summary>
+        /// Which of so many looks it has. An untouched node is put away with its chunk and comes back with another id, so its key says
+        /// it, and where it has none its place.
+        /// </summary>
+        public int LookOf(int looks)
+        {
+            string name = SeedKey.Length > 0 ? SeedKey : $"{(int)Math.Round(Position.X * 10f)} {(int)Math.Round(Position.Z * 10f)}";
+            return DeterministicRandom.Derive(0, "look:" + name).Range(0, looks);
+        }
     }
 
     /// <summary>Items lying in the world: dropped stacks, the player's lost belongings, debris.</summary>

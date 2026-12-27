@@ -419,8 +419,8 @@
     "gloveboxSlots": 4,
     "gloveboxMaxWeight": 3,
     "gloveboxItemWeight": 1.5,
-    "fillerX": 1.05,
+    "fillerX": 1.0,
     "fillerY": 0.95,
-    "fillerZ": 1.0
+    "fillerZ": 0.82
   }
 ]

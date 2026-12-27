@@ -142,8 +142,38 @@ namespace Afterfall.Domain.Vehicles
         {
             bool head = lamp == CarLamps.HeadLeft || lamp == CarLamps.HeadRight, left = lamp == CarLamps.HeadLeft || lamp == CarLamps.TailLeft;
             if (def.Category == VehicleCategory.Atv) return new Vec3(0f, 0.76f, def.SizeZ * (head ? 0.5f : -0.5f));
-            float x = def.SizeX * (head ? 0.355f : 0.345f);
-            return new Vec3(left ? -x : x, head ? 0.63f : def.Category == VehicleCategory.Pickup ? 0.86f : 0.79f, def.SizeZ * (head ? 0.5f : -0.5f));
+            (float x, float y) = head ? HeadOf(def.Visual) : TailOf(def.Visual);
+            return new Vec3(left ? -x : x, y, def.SizeZ * (head ? 0.5f : -0.5f));
+        }
+
+        /// <summary>How far from the middle and how high the lamps of each body are (measured on the models; CarShapeTests holds them to it).</summary>
+        private static (float X, float Y) HeadOf(string visual)
+        {
+            switch (visual)
+            {
+                case "hatchback": return (0.56f, 0.65f);
+                case "wagon": return (0.6f, 0.7f);
+                case "suv": return (0.63f, 0.885f);
+                case "pickup": return (0.62f, 0.75f);
+                case "van": return (0.61f, 0.75f);
+                case "police": return (0.62f, 0.7f);
+                case "ambulance": return (0.62f, 0.78f);
+                default: return (0.6f, 0.65f);
+            }
+        }
+
+        private static (float X, float Y) TailOf(string visual)
+        {
+            switch (visual)
+            {
+                case "hatchback": return (0.68f, 0.8f);
+                case "wagon": return (0.74f, 0.78f);
+                case "suv": return (0.82f, 0.92f);
+                case "pickup": return (0.81f, 0.78f);
+                case "van": return (0.88f, 0.98f);
+                case "ambulance": return (0.93f, 0.9f);
+                default: return (0.68f, 0.8f);
+            }
         }
 
         private static int Slightest(List<int> dents)

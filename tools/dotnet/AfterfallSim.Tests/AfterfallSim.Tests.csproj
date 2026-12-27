@@ -17,6 +17,7 @@
     <!-- What makes the picture without the engine: art drawn in code and the light of the day (its Unity types are in UnityTypes.cs). -->
     <Compile Include="../../../Assets/_Afterfall/Scripts/Presentation/Art/**/*.cs" />
     <Compile Include="../../../Assets/_Afterfall/Scripts/Presentation/World/SkyPalette.cs" />
+    <Compile Include="../../../Assets/_Afterfall/Scripts/Presentation/World/CarZones.cs" />
     <Compile Include="UnityTypes.cs" />
   </ItemGroup>
   <ItemGroup>

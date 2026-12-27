@@ -10,7 +10,7 @@ namespace Afterfall.Presentation
         private const int Beams = 4;
 
         private Light[] _beams;
-        private readonly Transform[] _lit = new Transform[Beams];
+        private readonly VehicleView.Commuter[] _lit = new VehicleView.Commuter[Beams];
         private readonly float[] _litAt = new float[Beams];
         private int _beamLevel = -1;
 
@@ -51,7 +51,7 @@ namespace Afterfall.Presentation
                 bool on = i < count;
                 if (l.enabled != on) l.enabled = on;
                 if (!on) continue;
-                l.transform.SetPositionAndRotation(_lit[i].TransformPoint(MeshFactory.CarHeadlight), _lit[i].rotation * Quaternion.Euler(5f, 0f, 0f));
+                l.transform.SetPositionAndRotation(_lit[i].Root.TransformPoint(_lit[i].Headlight), _lit[i].Root.rotation * Quaternion.Euler(5f, 0f, 0f));
                 l.intensity = 11f * CityLights.Night * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(HeadlampStart, HeadlampReach, _litAt[i])));
                 _lit[i] = null;
             }
@@ -69,7 +69,7 @@ namespace Afterfall.Presentation
                 _lit[at] = _lit[at - 1];
             }
             _litAt[at] = d;
-            _lit[at] = car.Root;
+            _lit[at] = car;
         }
     }
 }
