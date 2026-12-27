@@ -640,7 +640,7 @@ namespace Afterfall.Presentation
                 {
                     OpResult r = Session.DrinkFromWater();
                     Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
-                    if (r.Ok) Player.Act(BodyAction.Harvest, Player.transform.position + Player.transform.forward);
+                    if (r.Ok) Player.ActWith("", BodyAction.Harvest, Player.transform.position + Player.transform.forward);
                 }
             }
             else if (i.Interact.IsPressed() && _target != null && _target.HoldToInteract)

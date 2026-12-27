@@ -202,6 +202,17 @@ namespace Afterfall.Presentation
             return contact;
         }
 
+        /// <summary>
+        /// Work that goes on while a key is held, called every fraction of a second: another stroke of <paramref name="action"/>
+        /// when the last one is over, with <paramref name="itemId"/> staying in the hand between them.
+        /// </summary>
+        public void KeepAt(string itemId, BodyAction action, Vector3 target)
+        {
+            if (Rig == null) return;
+            if (Rig.Action != action) ActWith(itemId, action, target);
+            HoldInUse(itemId, Mathf.Max(0.5f, _inUseUntil - Time.time));
+        }
+
         private ItemDefinition _inUse;
         private float _inUseUntil;
         private bool _keepInUse;

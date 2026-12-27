@@ -71,9 +71,10 @@ namespace Afterfall.Presentation
             if (_strikePending || Session.Now < Session.Player.NextActionTime) return OpResult.Fail("busy", "");
             if (!Session.World.Structures.TryGetValue(fireId, out Structure fire) || fire.Heater == null) return OpResult.Fail("missing", "There is no fire to light.");
             if (Vector3.Distance(Player.transform.position, fire.Position.ToUnity()) > GameSession.LightFireRange + 1.5f) return OpResult.Fail("too_far", "Move closer to light it.");
-            if (FireStartRules.FindFlame(Session.Player.Inventory, Session.Content.Items, starterSlot) < 0)
+            int flame = FireStartRules.FindFlame(Session.Player.Inventory, Session.Content.Items, starterSlot);
+            if (flame < 0)
                 return OpResult.Fail("no_flame", "You need matches, a lighter or another flame to light it.");
-            float contact = Player.Act(BodyAction.Kindle, fire.Position.ToUnity() + Vector3.up * 0.25f);
+            float contact = Player.ActWith(ItemIn(flame), BodyAction.Kindle, fire.Position.ToUnity() + Vector3.up * 0.25f);
             StartCoroutine(LightFireAt(fireId, starterSlot, contact));
             return OpResult.Success("");
         }

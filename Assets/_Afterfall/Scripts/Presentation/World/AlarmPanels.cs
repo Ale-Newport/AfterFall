@@ -109,13 +109,14 @@ namespace Afterfall.Presentation
 
         public void InteractHeld(GameController gc, float dt)
         {
+            string with = gc.Session.InHandAtAlarm();
             OpResult r = gc.Session.SilenceAlarm(_key, dt);
             if (!r.Ok)
             {
                 gc.ToastThrottled(r.Message, Severity.Warning);
                 return;
             }
-            if (gc.Player.Rig.Action != BodyAction.Reach) gc.Player.Act(BodyAction.Reach, FocusPoint);
+            gc.Player.KeepAt(with, BodyAction.Reach, FocusPoint);
             if (r.Message.Length == 0) return;
             gc.Toast(r.Message, Severity.Success);
             gc.Audio.PlayAt("impact_metal", FocusPoint, 0.8f);

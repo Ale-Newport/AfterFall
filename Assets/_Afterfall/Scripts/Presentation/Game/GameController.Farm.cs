@@ -21,7 +21,7 @@ namespace Afterfall.Presentation
             string itemId = inv.GetSlot(slot).ItemId;
             Structure plot = Session.PlotFor(itemId, Session.Player.Position);
             if (plot == null) return Session.UseOnPlot(slot);
-            float contact = Player.Act(BodyAction.Harvest, plot.Position.ToUnity());
+            float contact = Player.ActWith(itemId, BodyAction.Harvest, plot.Position.ToUnity());
             StartCoroutine(UseOnPlotAt(itemId, contact));
             return OpResult.Success("");
         }

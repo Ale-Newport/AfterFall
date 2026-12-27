@@ -110,6 +110,7 @@ namespace Afterfall.Tests.EditMode
             void Later() => TestSupport.Run(g, 6);
 
             Assert.AreEqual(TapUse.Drink, g.UseOfTap(at));
+            Assert.AreEqual("", g.InHandAtTap(at), "out of the hand");
             OpResult r = g.UseTap(at);
             Assert.IsTrue(r.Ok, r.Message);
             Assert.AreEqual(75, g.Player.Vitals.Thirst, .5f);
@@ -118,6 +119,7 @@ namespace Afterfall.Tests.EditMode
             Assert.IsTrue(g.UseTap(at).Ok);
             Later();
             Assert.AreEqual(TapUse.Fill, g.UseOfTap(at));
+            Assert.AreEqual("empty_bottle", g.InHandAtTap(at));
             Assert.AreEqual("Filled 5 bottles with clean water.", g.UseTap(at).Message);
             Later();
             Assert.AreEqual("Filled 2 bottles with clean water.", g.UseTap(at).Message);

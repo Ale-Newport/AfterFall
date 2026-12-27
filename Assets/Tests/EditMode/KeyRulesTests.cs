@@ -4,6 +4,7 @@ using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 using Afterfall.Services;
 using NUnit.Framework;
@@ -38,6 +39,51 @@ namespace Afterfall.Tests
             Assert.AreEqual("", s.InHandFor(HeldJob.ShutWindow));
             Assert.IsNull(s.InHandFor(HeldJob.SmashWindow), "a window is struck in with what is in the hand");
             Assert.IsNull(s.InHandFor(HeldJob.Shoulder));
+        }
+
+        [Test]
+        public void WhatIsMendedBuiltSownOrFitted_IsSeenDoneWithItsOwnTool()
+        {
+            GameSession s = TestSupport.NewSession(9391);
+            Inventory bag = s.Player.Inventory;
+            for (int i = 0; i < bag.SlotCount; i++) bag.TakeFromSlot(i, int.MaxValue);
+            void Take(params string[] ids)
+            {
+                foreach (string id in ids) Assert.IsTrue(bag.TryAdd(id, 1), id);
+            }
+            Structure plot = TestSupport.Build(s.World, "tilled_plot", s.Player.Position);
+            BuildingDefinition ground = s.Content.Building("tilled_plot"), crate = s.Content.Building("storage_crate");
+            ItemDefinition tyre = s.Content.Items.Get("normal_tire"), ornament = s.Content.Items.Get("hood_ornament");
+
+            Take("canned_potato");
+            s.Player.SelectedHotbar = 0;
+            Assert.AreEqual("canned_potato", s.EquippedItem?.Id);
+            foreach (string bare in new[] { s.InHandToHammer(), s.InHandToBuild(crate), s.InHandToBuild(ground), s.InHandAtPlot(plot), s.InHandAtAlarm(), s.InHandToTow(), s.InHandToPumpTyres() })
+                Assert.AreEqual("", bare, "never the potato");
+            Assert.AreEqual("", s.InHandToMend(VehicleComponent.Battery));
+            Assert.AreEqual("hood_ornament", s.InHandToFit(ornament), "it needs no tool");
+
+            Take("hammer_stone", "garden_hoe", "cabbage_seed", "wheat_seed", "scythe", "jack", "wrench", "heavy_chain", "tire_pump");
+            Assert.AreEqual("hammer_stone", s.InHandToHammer());
+            Assert.AreEqual("hammer_stone", s.InHandToBuild(crate));
+            Assert.AreEqual("hammer_stone", s.InHandToMend(VehicleComponent.Body));
+            Assert.AreEqual("garden_hoe", s.InHandToBuild(ground));
+            Assert.AreEqual("wrench", s.InHandToFit(tyre), "the jack is under the car");
+            Assert.AreEqual("heavy_chain", s.InHandToTow());
+            Assert.AreEqual("tire_pump", s.InHandToPumpTyres());
+            Assert.AreEqual("hammer_stone", s.InHandAtAlarm(), "beaten off the wall");
+            Take("screwdriver");
+            Assert.AreEqual("screwdriver", s.InHandAtAlarm());
+
+            string seed = s.InHandAtPlot(plot);
+            Assert.IsTrue(s.PlantCrop(plot.Id).Ok);
+            Assert.AreEqual(plot.Crop.SeedId, seed, "the seed that is sown");
+            Assert.AreEqual("water_bottle", s.InHandAtPlot(plot));
+            plot.Crop.Growth = 1f;
+            plot.Crop.SeedId = "wheat_seed";
+            Assert.AreEqual("scythe", s.InHandAtPlot(plot));
+            plot.Crop.SeedId = "cabbage_seed";
+            Assert.AreEqual("", s.InHandAtPlot(plot), "cabbages are pulled up");
         }
 
         [Test]

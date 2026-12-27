@@ -17,7 +17,7 @@ namespace Afterfall.Presentation
             if (Busy() || _triggerPending) return OpResult.Fail("busy", "");
             if (Session.Player.Inventory.GetSlot(slot).ItemId != DeviceRules.RadioTrigger) return Session.SetOffDevices(slot);
             Transform t = Player.transform;
-            float contact = Player.Act(BodyAction.Reach, t.position + t.forward * 0.45f + Vector3.up * 1.35f);
+            float contact = Player.ActWith(DeviceRules.RadioTrigger, BodyAction.Reach, t.position + t.forward * 0.45f + Vector3.up * 1.35f);
             StartCoroutine(TriggerAt(slot, contact));
             return OpResult.Success("");
         }

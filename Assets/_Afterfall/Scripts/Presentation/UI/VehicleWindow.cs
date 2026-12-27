@@ -127,11 +127,12 @@ namespace Afterfall.Presentation.UI
             VehicleComponent comp = c;
             _repair[c] = row.Put(UiKit.Btn("", () =>
             {
+                string with = Gc.Session.InHandToMend(comp);
                 OpResult r = Gc.Session.Vehicles.Repair(_id, comp);
                 Report(r);
                 VehicleState v = Gc.Session.Vehicles.Get(_id);
                 // Working on it: crouched at the engine bay or the wheels while the window stays open.
-                if (r.Ok && v != null && Gc.Player.Vehicle == null) Gc.Player.Act(BodyAction.Repair, v.Position.ToUnity() + UnityEngine.Vector3.up * 0.7f);
+                if (r.Ok && v != null && Gc.Player.Vehicle == null) Gc.Player.ActWith(with, BodyAction.Repair, v.Position.ToUnity() + UnityEngine.Vector3.up * 0.7f);
             }, "btn--small", "btn--list"));
         }
 
