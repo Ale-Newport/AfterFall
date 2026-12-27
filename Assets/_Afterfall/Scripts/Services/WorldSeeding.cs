@@ -61,8 +61,11 @@ namespace Afterfall.Services
         public static int EnsureFixtures(WorldState world, ContentDatabase content) =>
             SeedFixtures(world, content, world.Layout.Fixtures, world.Layout.Vehicles);
 
-        /// <summary>Creates the given keyed fixtures and vehicles that the world does not have yet; returns how many.</summary>
-        public static int SeedFixtures(WorldState world, ContentDatabase content, List<FixtureSeed> fixtures, List<VehicleSeed> vehicleSeeds, Func<FixtureSeed, double> lootDate = null)
+        /// <summary>
+        /// Creates the given keyed fixtures and vehicles that the world does not have yet; returns how many. What is found in
+        /// them has aged since <paramref name="lootDate"/> and <paramref name="loadDate"/> (game hours); from now on without.
+        /// </summary>
+        public static int SeedFixtures(WorldState world, ContentDatabase content, List<FixtureSeed> fixtures, List<VehicleSeed> vehicleSeeds, Func<FixtureSeed, double> lootDate = null, Func<Vec3, double> loadDate = null)
         {
             int created = 0;
             foreach (FixtureSeed f in fixtures)
@@ -110,10 +113,10 @@ namespace Afterfall.Services
                 if (!string.IsNullOrEmpty(v.SeedKey)) vehicles.Add(v.SeedKey);
             foreach (VehicleSeed seed in vehicleSeeds)
             {
-                if (vehicles.Contains(seed.Key)) continue;
+                if (vehicles.Contains(seed.Key) || !VehicleLoot.SpotIsFree(world, seed)) continue;
                 Afterfall.Domain.Vehicles.VehicleDefinition def = content.Vehicle(seed.DefId);
                 if (def == null) continue;
-                Afterfall.Domain.Vehicles.VehicleState v = VehicleService.Create(world, content, def, seed.Position, seed.Yaw);
+                Afterfall.Domain.Vehicles.VehicleState v = Make(world, content, def, seed);
                 v.SeedKey = seed.Key;
                 v.Paint = seed.Paint;
                 v.Fuel = Math.Min(def.FuelCapacity, seed.Fuel);
@@ -124,6 +127,8 @@ namespace Afterfall.Services
                 v.Locked = seed.Locked;
                 v.LockId = seed.LockId ?? "";
                 v.KeyInIgnition = seed.KeyInIgnition;
+                // Whoever parked it left when everybody did: their food is as old as that in the houses.
+                using ItemClock.Dated dated = ItemClock.At(loadDate?.Invoke(seed.Position) ?? ItemClock.Now);
                 foreach (string item in seed.TrunkItems)
                     if (content.Items.Contains(item)) v.Storage.AddUpTo(item, 1);
                 if (v.Glovebox != null)
@@ -133,10 +138,25 @@ namespace Afterfall.Services
                     if (seed.KeyInGlovebox && !string.IsNullOrEmpty(v.LockId) && content.Items.Contains(Afterfall.Domain.Vehicles.VehicleRules.KeyItem))
                         v.Glovebox.TryAddStack(new ItemStack(Afterfall.Domain.Vehicles.VehicleRules.CarKeyFor(content.Items), 1, 0, v.LockId));
                 }
+                VehicleLoot.Load(world, content, v, seed.LootTable);
                 world.AddVehicle(v);
                 created++;
             }
             return created;
+        }
+
+        /// <summary>
+        /// A vehicle that uses up exactly the ids that the old draw of three kinds used up in its place (none for those of a
+        /// building, which it did not have), so that the people and animals made after it are who they always were.
+        /// </summary>
+        private static Afterfall.Domain.Vehicles.VehicleState Make(WorldState world, ContentDatabase content, Afterfall.Domain.Vehicles.VehicleDefinition def, VehicleSeed seed)
+        {
+            if (seed.Key.StartsWith(BasinWorld.ServicePrefix, StringComparison.Ordinal)) return VehicleService.Create(world, content, def, seed.Position, seed.Yaw, seed.Key);
+            bool had = (content.Vehicle(seed.Drawn) ?? def).HasGlovebox;
+            if (def.HasGlovebox && !had) return VehicleService.Create(world, content, def, seed.Position, seed.Yaw, seed.Key, 2);
+            Afterfall.Domain.Vehicles.VehicleState v = VehicleService.Create(world, content, def, seed.Position, seed.Yaw);
+            if (had && !def.HasGlovebox) world.Ids.Allocate();
+            return v;
         }
     }
 }

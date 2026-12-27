@@ -29,7 +29,7 @@ namespace Afterfall.Domain.World
             /// <summary>Off the road for now: the driver is at home, or left the city.</summary>
             public bool Resting { get; internal set; }
 
-            /// <summary>Of the districts its round goes through, the one that falls first: nobody drives into a fallen street.</summary>
+            /// <summary>Of the districts its round goes through, the one that falls first: nobody drives into a fallen street. Null without an outbreak.</summary>
             internal OutbreakTimeline.Place Home;
 
             /// <summary>Who leaves first: the higher, the sooner.</summary>
@@ -37,6 +37,9 @@ namespace Afterfall.Domain.World
 
             /// <summary>Not one of those left at the kerb (looked up once; it follows from the seed).</summary>
             internal bool DroveOff;
+
+            /// <summary>Has stood at the kerb since its district was cleared, however late it is found.</summary>
+            public bool LongLeft { get; internal set; }
         }
 
         public sealed partial class District
@@ -48,21 +51,25 @@ namespace Afterfall.Domain.World
         private void RestoreDuty()
         {
             _fall.Off = Sized(_fall.Off, Capacity + _services.Length);
-            _fleet.Clear();
-            _fleet.AddRange(_cars);
-            _fleet.AddRange(_locals);
+            // Once only: an outbreak can begin in the night of a game without one, when some of the cars are off the road.
+            if (_fleet.Count == 0)
+            {
+                _fleet.AddRange(_cars);
+                _fleet.AddRange(_locals);
+            }
             foreach (Car car in _fleet)
             {
                 car.Home = null;
-                for (double t = 0; t < car.Route.Period; t += 6)
+                for (double t = 0; _timeline != null && t < car.Route.Period; t += 6)
                 {
                     Vec3 at = car.Route.Sample(t, out _, out _);
                     OutbreakTimeline.Place place = _timeline.PlaceAt(at.X, at.Z);
                     if (car.Home == null || Falls(place) < Falls(car.Home)) car.Home = place;
                 }
-                car.Order = OutbreakTimeline.Order(car.Vehicle.SeedKey);
+                car.Order = Leaves(car.Vehicle.DefId, OutbreakTimeline.Order(car.Vehicle.SeedKey));
                 if (_fall.Off[car.Slot]) StandDown(car);
             }
+            if (_timeline == null) return;
             foreach (District area in _districts)
             {
                 area.Home = _timeline.PlaceAt(area.A.X, area.A.Z);
@@ -133,14 +140,15 @@ namespace Afterfall.Domain.World
         {
             bool all = !_fall.Settled;
             _fall.Settled = true;
-            int round = _fall.Round = (_fall.Round + 1) % Rounds;
+            // Without an outbreak whose turn it is follows from the clock: by day there is nothing to save.
+            int round = _fall.Round = _timeline != null ? (_fall.Round + 1) % Rounds : (int)((long)(now * 4) % Rounds);
             double hour = _world.Clock.Hours24;
             bool stirred = false;
             foreach (Car car in _fleet)
             {
                 // By slot, not by place in the list: a loaded game no longer has the cars that were left behind.
                 if ((!all && car.Slot % Rounds != round) || (!car.OnDuty && !car.Resting)) continue;
-                DistrictStage stage = _timeline.StageOf(car.Home, now);
+                DistrictStage stage = _timeline?.StageOf(car.Home, now) ?? DistrictStage.Calm;
                 bool wanted = car.Order < OutbreakTimeline.CarFactor(stage, hour);
                 if (car.OnDuty)
                 {
@@ -156,6 +164,7 @@ namespace Afterfall.Domain.World
                 }
                 else if (stage >= DistrictStage.Falling && !all && !stirred) stirred = Strand(car, eye);
             }
+            if (_timeline == null) return;
             for (int i = all ? 0 : round; i < _districts.Count; i += all ? 1 : Rounds)
             {
                 District area = _districts[i];
@@ -200,9 +209,14 @@ namespace Afterfall.Domain.World
             Rejoin(car);
             car.Side = KerbSide;
             Replace(car);
+            car.LongLeft = true;
             bool left = _host.LeaveCar(car, rng.Chance(LeftWithKey));
             if (left) _fall.Off[car.Slot] = false;
-            else StandDown(car);
+            else
+            {
+                car.LongLeft = false;
+                StandDown(car);
+            }
             return left;
         }
 
@@ -223,8 +237,8 @@ namespace Afterfall.Domain.World
                 foreach (Passage gate in _passages[car.Slot - Capacity])
                 {
                     Car other = _services[gate.Other];
-                    float into = (car.Metres - gate.Start + 12f + car.Route.Length) % car.Route.Length;
-                    if (other != null && other.OnDuty && into < gate.Span + 12f) room = false;
+                    float before = 12f + car.Overhang, into = (car.Metres - gate.Start + before + car.Route.Length) % car.Route.Length;
+                    if (other != null && other.OnDuty && into < gate.Span + before + car.Overhang) room = false;
                 }
             // Round the block out of sight, and try again.
             if (!room) car.Cursor = _world.TrafficDelays[car.Vehicle.SeedKey] = (car.Cursor + 4) % car.Route.Period;

@@ -202,7 +202,7 @@ namespace Afterfall.Tests.EditMode
             var told = new List<string>();
             g.Events.Subscribe<Notification>(n => told.Add(n.Message));
             Assert.AreEqual("Killed.", g.Vehicles.HitPerson(car.Id, someone.Id, 16).Message);
-            Assert.AreEqual(1, told.Count(t => t == $"{name} is dead (a car)."), string.Join(" / ", told));
+            Assert.AreEqual(1, told.Count(t => t == $"{name} is dead (a sedan)."), string.Join(" / ", told));
             Assert.IsEmpty(g.World.Outbreak.Lying, "Only whom the infected got gets up again");
             BodyFall fall = someone.Fall;
             bool onFace = someone.FellForward;

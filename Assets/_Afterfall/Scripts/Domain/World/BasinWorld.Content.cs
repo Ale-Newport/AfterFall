@@ -162,6 +162,7 @@ namespace Afterfall.Domain.World
                 PopulateNature(layout, c, rng, Node);
                 PopulateInteriors(layout, c);
                 if (_parcelRevision >= 2) PopulateAtlas(c);
+                MixVehicles(c);
                 if (_districtLinks && c.Z == 52 && (c.X == 101 || c.X == 103)) FitLanding(layout, c);
                 if (_parcelRevision >= 3)
                     foreach (PropPlacement building in c.Blocks) building.InteriorRevision = 3;
@@ -345,7 +346,7 @@ namespace Afterfall.Domain.World
                 string def = rng.NextFloat() < 0.5f ? "sedan" : "pickup";
                 c.Vehicles.Add(new VehicleSeed
                 {
-                    Key = $"vehicle:{v.Id}", DefId = def, Position = layout.Ground(vx, vz), Yaw = rng.Range(0f, 360f), Paint = rng.Range(0, 4), Fuel = rng.Range(4f, 30f),
+                    Common = true, Key = $"vehicle:{v.Id}", DefId = def, Position = layout.Ground(vx, vz), Yaw = rng.Range(0f, 360f), Paint = rng.Range(0, 4), Fuel = rng.Range(4f, 30f),
                     Engine = rng.Range(45f, 90f), Body = rng.Range(40f, 85f), Tyres = rng.Range(50f, 95f), Battery = rng.Range(30f, 90f), LockId = $"{v.Name} {(def == "sedan" ? "sedan" : "pickup")}",
                     KeyInIgnition = rng.NextFloat() < 0.4f
                 });
@@ -400,6 +401,20 @@ namespace Afterfall.Domain.World
         /// <summary>The same for the roads of the old valley in the basin's corner, which are not in the index.</summary>
         internal bool NearValleyRoad(float x, float z, float clearance) =>
             !IsCoast && x < BlockSize && z < BlockSize && WorldLayout.NearAny(_region.Roads, x, z, clearance);
+
+        /// <summary>How wide the widest street at a point is (m); 0 off the road.</summary>
+        internal float StreetWidth(float x, float z)
+        {
+            long k = ((long)(int)Math.Floor(x / SegCell) << 32) ^ (uint)(int)Math.Floor(z / SegCell);
+            if (!_segIndex.TryGetValue(k, out List<int> list)) return 0f;
+            float half = 0f;
+            foreach (int id in list)
+            {
+                Seg s = _segs[id];
+                if (!s.Rail && s.Half > half && WorldLayout.DistanceToSegmentXZ(x, z, s.A, s.B, out _) < s.Half) half = s.Half;
+            }
+            return half * 2f;
+        }
 
         /// <summary>Water at coarse detail: sea, lakes, rivers within their banks (plus a margin).</summary>
         internal bool OverWater(float x, float z, float margin = 4f)
@@ -489,7 +504,7 @@ namespace Afterfall.Domain.World
                 Vec3 d = (s.B - s.A).Normalized;
                 var side = new Vec3(-d.Z, 0, d.X) * (parked.NextFloat() < 0.5f ? -1f : 1f) * Math.Max(0.5f, s.Half - 1.3f);
                 float yaw = (float)(Math.Atan2(d.X, d.Z) * 180.0 / Math.PI) + (parked.NextFloat() < 0.5f ? 180f : 0f) + parked.Range(-5f, 5f);
-                c.Vehicles.Add(WorldGenerator.ParkedVehicle(parked, $"vehicle:road:{c.X}_{c.Z}:{pn++}", layout.Ground(p.X + side.X, p.Z + side.Z), yaw, "Kessel", true));
+                c.Vehicles.Add(WorldGenerator.ParkedVehicle(parked, $"vehicle:road:{c.X}_{c.Z}:{pn++}", layout.Ground(p.X + side.X, p.Z + side.Z), yaw, "Kessel", true, true));
             }
             int spawns = rng.Range(0, 3);
             for (int i = 0; i < spawns; i++)

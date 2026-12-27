@@ -588,7 +588,7 @@ namespace Afterfall.Persistence
                 }
                 if (!v.Fitted.ContainsKey(Afterfall.Domain.Vehicles.VehicleFitRules.Lightbar)) v.LightbarOn = false;
                 var vdef = content.Vehicle(vd.DefId);
-                v.Storage = FromDto(vd.Storage, content, null, warnings) ?? new Inventory(w.Ids.Allocate(), content.Items, vdef.StorageSlots, vdef.StorageMaxWeight, null, vdef.Name + " trunk");
+                v.Storage = FromDto(vd.Storage, content, null, warnings) ?? new Inventory(w.Ids.Allocate(), content.Items, vdef.StorageSlots, vdef.StorageMaxWeight, null, vdef.Name + " " + Afterfall.Domain.Vehicles.VehicleWords.Cargo(vdef));
                 // Saves from before gloveboxes get an empty one (with a fresh id above every saved one).
                 if (vdef.HasGlovebox)
                     v.Glovebox = FromDto(vd.Glovebox, content, InventoryFilter.Small(vdef.GloveboxItemWeight), warnings)

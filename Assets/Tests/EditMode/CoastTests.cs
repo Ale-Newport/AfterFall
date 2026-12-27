@@ -728,7 +728,8 @@ namespace Afterfall.Tests.EditMode
                     world.Chunks.Populate(world, chunk);
                     parked.AddRange(chunk.Vehicles);
                 }
-            Assert.AreEqual(220, parked.Count);
+            // 220 at the kerbs, and those that belong to a building or a station beside them.
+            Assert.AreEqual(220, parked.Count(v => !v.Key.StartsWith(BasinWorld.ServicePrefix)));
             var routes = game.Traffic.Cars.Select(c => c.Route).Distinct().ToArray();
             Assert.AreEqual(8, routes.Length);
             foreach (var route in routes)

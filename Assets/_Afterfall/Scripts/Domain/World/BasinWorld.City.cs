@@ -183,7 +183,7 @@ namespace Afterfall.Domain.World
                 string def = rng.NextFloat() < 0.6f ? "sedan" : "pickup";
                 c.Vehicles.Add(new VehicleSeed
                 {
-                    Key = $"vehicle:city:{bi}:{bj}", DefId = def, Position = G(p.X, p.Z), Yaw = EdgeYaw(p00, p01), Paint = rng.Range(0, 4), Fuel = rng.Range(2f, 25f),
+                    Common = true, Key = $"vehicle:city:{bi}:{bj}", DefId = def, Position = G(p.X, p.Z), Yaw = EdgeYaw(p00, p01), Paint = rng.Range(0, 4), Fuel = rng.Range(2f, 25f),
                     Engine = rng.Range(40f, 90f), Body = rng.Range(35f, 80f), Tyres = rng.Range(40f, 90f), Battery = rng.Range(20f, 80f), Locked = rng.NextFloat() < 0.5f, LockId = $"Kesselmouth {def} {bi}-{bj}"
                 });
             }
@@ -194,7 +194,7 @@ namespace Afterfall.Domain.World
                 float t = parked.NextFloat() < 0.5f ? parked.Range(0.15f, 0.35f) : parked.Range(0.65f, 0.85f);
                 Vec3 p = Vec3.Lerp(p00, p01, t) + (p10 - p00).Normalized * 2.6f;
                 if (!OverWater(p.X, p.Z, 4f))
-                    c.Vehicles.Add(WorldGenerator.ParkedVehicle(parked, $"vehicle:park:{bi}:{bj}", G(p.X, p.Z), EdgeYaw(p00, p01) + (parked.NextFloat() < 0.5f ? 180f : 0f), "Kesselmouth", false));
+                    c.Vehicles.Add(WorldGenerator.ParkedVehicle(parked, $"vehicle:park:{bi}:{bj}", G(p.X, p.Z), EdgeYaw(p00, p01) + (parked.NextFloat() < 0.5f ? 180f : 0f), "Kesselmouth", false, true));
             }
         }
 

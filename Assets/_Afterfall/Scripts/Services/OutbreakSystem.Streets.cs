@@ -3,6 +3,7 @@ using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Corpses;
+using Afterfall.Domain.Items;
 using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Threats;
 using Afterfall.Domain.Vehicles;
@@ -124,6 +125,8 @@ namespace Afterfall.Services
             left.KeyInIgnition = inPanic;
             left.DoorsOpen = inPanic ? 1 : 0;
             left.Locked = !inPanic && def.Doors > 0;
+            // A driver who gets out now was on their way with fresh goods.
+            using (ItemClock.At(car.LongLeft ? _s.LootDate(left.Position) : ItemClock.Now)) VehicleLoot.Load(World, _s.Content, left, car.LoadTable);
             World.AddVehicle(left);
             _s.Traffic.Retire(car, left);
             return true;
@@ -140,7 +143,8 @@ namespace Afterfall.Services
             left.Body = rng.Range(45f, 90f);
             left.Tyres = rng.Range(50f, 90f);
             left.Battery = rng.Range(40f, 90f);
-            left.LockId = $"{(source.DefId == "pickup" ? "Pickup" : "Sedan")} · KC-{1000 + rng.Range(0, 9000)}";
+            string word = FleetRules.Word(source.DefId);
+            left.LockId = $"{char.ToUpperInvariant(word[0])}{word.Substring(1)} · KC-{1000 + rng.Range(0, 9000)}";
         }
     }
 }

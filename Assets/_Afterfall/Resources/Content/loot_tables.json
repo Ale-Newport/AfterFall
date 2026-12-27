@@ -765,5 +765,159 @@
       { "itemId": "hand_torch", "min": 1, "max": 1, "chance": 0.15 },
       { "itemId": "gloves_leather", "min": 1, "max": 1, "chance": 0.4 }
     ]
+  },
+  {
+    "id": "vehicle_police",
+    "entries": [
+      { "itemId": "vest_bullet_police", "min": 1, "max": 1, "chance": 0.35 },
+      { "itemId": "9mm_rounds", "min": 6, "max": 18, "chance": 0.55 },
+      { "itemId": "shotgun_shells", "min": 3, "max": 8, "chance": 0.35 },
+      { "itemId": "pistol", "min": 1, "max": 1, "chance": 0.2 },
+      { "itemId": "shotgun", "min": 1, "max": 1, "chance": 0.12 },
+      { "itemId": "nightstick", "min": 1, "max": 1, "chance": 0.45 },
+      { "itemId": "walkie_talkie", "min": 1, "max": 1, "chance": 0.6 },
+      { "itemId": "hand_torch", "min": 1, "max": 1, "chance": 0.5 },
+      { "itemId": "hat_riot_helmet", "min": 1, "max": 1, "chance": 0.15 },
+      { "itemId": "bandage", "min": 1, "max": 3, "chance": 0.5 },
+      { "itemId": "extinguisher", "min": 1, "max": 1, "chance": 0.25 },
+      { "itemId": "road_cone", "min": 1, "max": 3, "chance": 0.7 },
+      { "itemId": "rope", "min": 1, "max": 1, "chance": 0.2 }
+    ]
+  },
+  {
+    "id": "vehicle_ambulance",
+    "entries": [
+      { "itemId": "bandage", "min": 3, "max": 8, "chance": 0.9 },
+      { "itemId": "disinfectant", "min": 1, "max": 3, "chance": 0.7 },
+      { "itemId": "painkillers", "min": 1, "max": 3, "chance": 0.6 },
+      { "itemId": "medkit", "min": 1, "max": 2, "chance": 0.45 },
+      { "itemId": "antibiotics", "min": 1, "max": 2, "chance": 0.3 },
+      { "itemId": "splint", "min": 1, "max": 3, "chance": 0.55 },
+      { "itemId": "gloves_surgical", "min": 2, "max": 6, "chance": 0.7 },
+      { "itemId": "alcohol_wipes", "min": 2, "max": 5, "chance": 0.6 },
+      { "itemId": "suture_needle", "min": 1, "max": 2, "chance": 0.4 },
+      { "itemId": "suture_needle_holder", "min": 1, "max": 1, "chance": 0.25 },
+      { "itemId": "stethoscope", "min": 1, "max": 1, "chance": 0.4 },
+      { "itemId": "scissors_blunt_medical", "min": 1, "max": 1, "chance": 0.5 },
+      { "itemId": "tweezers", "min": 1, "max": 1, "chance": 0.4 },
+      { "itemId": "bag_medical_bag", "min": 1, "max": 1, "chance": 0.3 },
+      { "itemId": "water_bottle", "min": 1, "max": 3, "chance": 0.4 }
+    ]
+  },
+  {
+    "id": "vehicle_tools",
+    "entries": [
+      { "itemId": "toolbox", "min": 1, "max": 1, "chance": 0.25 },
+      { "itemId": "nails", "min": 8, "max": 24, "chance": 0.6 },
+      { "itemId": "screws_box", "min": 1, "max": 2, "chance": 0.4 },
+      { "itemId": "copper_wire", "min": 1, "max": 4, "chance": 0.5 },
+      { "itemId": "duct_tape", "min": 1, "max": 2, "chance": 0.45 },
+      { "itemId": "hammer", "min": 1, "max": 1, "chance": 0.35 },
+      { "itemId": "screwdriver", "min": 1, "max": 1, "chance": 0.4 },
+      { "itemId": "wrench", "min": 1, "max": 1, "chance": 0.35 },
+      { "itemId": "pipe_wrench", "min": 1, "max": 1, "chance": 0.18 },
+      { "itemId": "crowbar", "min": 1, "max": 1, "chance": 0.18 },
+      { "itemId": "blow_torch", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "mechanical_parts", "min": 1, "max": 3, "chance": 0.4 },
+      { "itemId": "planks", "min": 2, "max": 8, "chance": 0.45 },
+      { "itemId": "scrap_metal", "min": 2, "max": 8, "chance": 0.5 },
+      { "itemId": "paintbucket", "min": 1, "max": 3, "chance": 0.3 },
+      { "itemId": "hat_hard_hat", "min": 1, "max": 1, "chance": 0.35 },
+      { "itemId": "measuring_tape", "min": 1, "max": 1, "chance": 0.3 },
+      { "itemId": "rope", "min": 1, "max": 1, "chance": 0.25 }
+    ]
+  },
+  {
+    "id": "vehicle_goods",
+    "entries": [
+      { "itemId": "canned_food", "min": 2, "max": 8, "chance": 0.45 },
+      { "itemId": "water_bottle", "min": 2, "max": 8, "chance": 0.45 },
+      { "itemId": "pop", "min": 2, "max": 6, "chance": 0.4 },
+      { "itemId": "crisps", "min": 2, "max": 6, "chance": 0.4 },
+      { "itemId": "snack_bar", "min": 2, "max": 8, "chance": 0.4 },
+      { "itemId": "coffee", "min": 1, "max": 3, "chance": 0.25 },
+      { "itemId": "cloth", "min": 2, "max": 8, "chance": 0.3 },
+      { "itemId": "duct_tape", "min": 1, "max": 2, "chance": 0.25 },
+      { "itemId": "battery", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "matchbox", "min": 1, "max": 4, "chance": 0.2 },
+      { "itemId": "newspaper", "min": 2, "max": 6, "chance": 0.3 },
+      { "itemId": "umbrella", "min": 1, "max": 3, "chance": 0.12 },
+      { "itemId": "paint", "min": 1, "max": 3, "chance": 0.15 }
+    ]
+  },
+  {
+    "id": "vehicle_taxi",
+    "entries": [
+      { "itemId": "umbrella", "min": 1, "max": 1, "chance": 0.25 },
+      { "itemId": "tire_iron", "min": 1, "max": 1, "chance": 0.2 },
+      { "itemId": "water_bottle", "min": 1, "max": 1, "chance": 0.25 },
+      { "itemId": "jerrycan_empty", "min": 1, "max": 1, "chance": 0.1 },
+      { "itemId": "road_cone", "min": 1, "max": 1, "chance": 0.06 }
+    ]
+  },
+  {
+    "id": "vehicle_camping",
+    "entries": [
+      { "itemId": "sleeping_bag", "min": 1, "max": 1, "chance": 0.4 },
+      { "itemId": "camping_tent_kit", "min": 1, "max": 1, "chance": 0.22 },
+      { "itemId": "lantern_propane", "min": 1, "max": 1, "chance": 0.2 },
+      { "itemId": "lantern_hurricane", "min": 1, "max": 1, "chance": 0.15 },
+      { "itemId": "propane_refill", "min": 1, "max": 1, "chance": 0.18 },
+      { "itemId": "canteen", "min": 1, "max": 1, "chance": 0.35 },
+      { "itemId": "cooler", "min": 1, "max": 1, "chance": 0.25 },
+      { "itemId": "fishing_rod", "min": 1, "max": 1, "chance": 0.2 },
+      { "itemId": "bag_hiking_bag", "min": 1, "max": 1, "chance": 0.15 },
+      { "itemId": "rope", "min": 1, "max": 1, "chance": 0.35 },
+      { "itemId": "matchbox", "min": 1, "max": 2, "chance": 0.45 },
+      { "itemId": "canned_food", "min": 1, "max": 4, "chance": 0.45 },
+      { "itemId": "water_bottle", "min": 1, "max": 3, "chance": 0.45 },
+      { "itemId": "hand_torch", "min": 1, "max": 1, "chance": 0.25 }
+    ]
+  },
+  {
+    "id": "vehicle_farm",
+    "entries": [
+      { "itemId": "rope", "min": 1, "max": 1, "chance": 0.35 },
+      { "itemId": "jerrycan_empty", "min": 1, "max": 1, "chance": 0.3 },
+      { "itemId": "nails", "min": 6, "max": 18, "chance": 0.3 },
+      { "itemId": "planks", "min": 2, "max": 6, "chance": 0.3 },
+      { "itemId": "shovel", "min": 1, "max": 1, "chance": 0.15 },
+      { "itemId": "axe", "min": 1, "max": 1, "chance": 0.1 },
+      { "itemId": "scrap_metal", "min": 2, "max": 5, "chance": 0.3 },
+      { "itemId": "gloves_leather", "min": 1, "max": 1, "chance": 0.25 },
+      { "itemId": "duct_tape", "min": 1, "max": 1, "chance": 0.25 },
+      { "itemId": "hand_torch", "min": 1, "max": 1, "chance": 0.2 },
+      { "itemId": "shotgun_shells", "min": 2, "max": 5, "chance": 0.05 }
+    ]
+  },
+  {
+    "id": "vehicle_car",
+    "entries": [
+      { "itemId": "umbrella", "min": 1, "max": 1, "chance": 0.15 },
+      { "itemId": "jack", "min": 1, "max": 1, "chance": 0.18 },
+      { "itemId": "lug_wrench", "min": 1, "max": 1, "chance": 0.18 },
+      { "itemId": "tire_pump", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "jerrycan_empty", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "water_bottle", "min": 1, "max": 2, "chance": 0.2 },
+      { "itemId": "canned_food", "min": 1, "max": 2, "chance": 0.12 },
+      { "itemId": "cloth", "min": 1, "max": 3, "chance": 0.15 },
+      { "itemId": "duct_tape", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "hand_torch", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "bandage", "min": 1, "max": 1, "chance": 0.1 }
+    ]
+  },
+  {
+    "id": "vehicle_glovebox",
+    "entries": [
+      { "itemId": "city_map", "min": 1, "max": 1, "chance": 0.12 },
+      { "itemId": "map", "min": 1, "max": 1, "chance": 0.06 },
+      { "itemId": "lighter", "min": 1, "max": 1, "chance": 0.12 },
+      { "itemId": "snack_bar", "min": 1, "max": 1, "chance": 0.15 },
+      { "itemId": "magazine_car", "min": 1, "max": 1, "chance": 0.12 },
+      { "itemId": "newspaper", "min": 1, "max": 1, "chance": 0.15 },
+      { "itemId": "bandaid", "min": 1, "max": 2, "chance": 0.1 },
+      { "itemId": "pen", "min": 1, "max": 1, "chance": 0.15 },
+      { "itemId": "multitool", "min": 1, "max": 1, "chance": 0.03 }
+    ]
   }
 ]

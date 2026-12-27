@@ -19,7 +19,7 @@ The controls depend on what you find.
 
 On foot, aim at a car within 18 m and press **E**. Let it clear the junction first. A driver waits for up to 12 seconds. Move beside the stopped car and press **E** when the prompt says “Take the wheel”. A car already stopped at a light can be taken directly at close range. The key stays in the ignition and the engine is running. Use W/S to accelerate and brake, A/D to steer and E to get out. Scheduled public transport keeps its passenger and freight controls.
 
-The interaction also works in the other coast3 towns. There are 48 downtown cars and 796 local cars. On narrow sections drivers reserve the whole overlapping stretch before entering. Signals are staggered between nearby streets and the pedestrian phase is exclusive.
+The interaction also works in the other coast3 towns. There are 48 downtown cars and 796 local cars; which kind each is follows from the world's seed, its slot and the streets of its round (see "Which kinds stand and drive where"). On narrow sections drivers reserve the whole overlapping stretch before entering. Signals are staggered between nearby streets and the pedestrian phase is exclusive.
 
 A successful handover removes one autonomous car, reconnects any queue and keeps the model, paint and original key on a normal vehicle. The eight older circuits retain `commuter:<circuit>:<slot>`. Local cars use `commuter:local:<x>:<z>` with the service origin in centimetres. The existing vehicle save record keeps its fuel, cargo and condition. When restoring the timetable, the game skips keys already in the vehicle collection. A wave to a passing driver is temporary.
 
@@ -32,7 +32,60 @@ A successful handover removes one autonomous car, reconnects any queue and keeps
 
 In Greater Millbrook (world version 2) three more wait in the region: a locked grey sedan in Eastgate ("Grey sedan · EG-7730", its key in the Eastgate Apartments' flat 2 kitchen), a pickup on an Ashford street with its key in the ignition, and a quad bike in Pinecrest with 6 L of fuel. Roads there are graded for driving (tested: no 4 m stretch rises more than 0.35 m per metre) and two bridges cross the Kessel.
 
-Each definition sets mass, torque, brakes, top speed, steering lock, fuel use, seats, doors, trunk size, body size and wheel layout, hotwiring time and difficulty, engine noise and paint options.
+Seven more stand and drive in the Kessel worlds:
+
+| Id | Drive | Tank | Use | Doors | Cargo | What it is for |
+|---|---|---|---|---|---|---|
+| `hatchback` | front-wheel | 38 L, 0.06 L/km | 120 km/h, 1020 kg | 4 | 10 slots, 90 kg | the thriftiest and the quietest |
+| `wagon` | front-wheel | 55 L, 0.09 L/km | 125 km/h, 1480 kg | 4 | 20 slots, 220 kg | a family's room, often with camping things in it |
+| `suv` | 4x4 | 80 L, 0.14 L/km | 125 km/h, 2050 kg | 4 | 20 slots, 300 kg | the fastest across a field, tows the most |
+| `van` | front-wheel | 70 L, 0.12 L/km | 110 km/h, 1950 kg | 2 | load bay, 36 slots, 800 kg | carries the most; tall, leans, long to stop |
+| `taxi` | front-wheel | 60 L, 0.085 L/km | 130 km/h, 1420 kg | 4 | 12 slots, 120 kg | a sedan with a bigger tank; little in it |
+| `police` | front-wheel | 68 L, 0.115 L/km | 165 km/h, 1650 kg | 4 | 14 slots, 150 kg | the quickest on a road, poor off it, hard to hotwire; light bar |
+| `ambulance` | front-wheel | 85 L, 0.15 L/km | 110 km/h, 2850 kg | 2 | treatment room, 30 slots, 600 kg | medical supplies, a high cab, light bar; slow and thirsty |
+
+Each definition sets mass, torque, brakes, top speed, steering lock, fuel use, seats, doors, trunk size, body size and wheel layout, hotwiring time and difficulty, engine noise and paint options. The rest has defaults that fit a sedan:
+
+| Field | Meaning |
+|---|---|
+| `trunkDoor` | `Lid`, `Hatch` (one tailgate) or `Doors` (two rear doors); which parts suit it and what the prompts call it |
+| `cargoName` | what the cargo space is called when it is no trunk ("load bay", "treatment room") |
+| `engineSound` | `four`, `six` or `single`: the recorded engine (`EngineSoundRules.KindOf`) |
+| `tyreGrip` | the tyres' share of a sedan's grip: braking and corners |
+| `massHeight` | height of the centre of mass (m) |
+| `lean` | how much the body rolls and dives against a sedan: softer springs and weaker roll bars (`HandlingRules.SpringRate`, `RollBar`, `LeanDegrees`) at the same ride height |
+| `softGround` | how much soft ground holds it back against a sedan; low for the off-road ones |
+| `towMass` | the heaviest vehicle it pulls (kg) |
+| `factory` | parts it leaves the factory with (`"lightbar": "lightbar"`), copied into `Fitted` when it comes into the world |
+
+What the rules make of them (`DrivingFeelTests.EachVehicle_DrivesDifferently_AndEachIsBestAtSomething` prints and holds this table):
+
+| | 0–60 km/h | stands from 60 km/h in | across a dry field | wet field after 10 s | tows | heard |
+|---|---|---|---|---|---|---|
+| Hatchback | 6.0 s | 10.9 m | 74 km/h | 52 km/h | 1100 kg | 21 m |
+| Sedan | 5.7 s | 10.9 m | 77 km/h | 52 km/h | 1500 kg | 24 m |
+| Taxi | 6.0 s | 10.9 m | 75 km/h | 52 km/h | 1500 kg | 24 m |
+| Station Wagon | 6.1 s | 10.9 m | 74 km/h | 52 km/h | 1800 kg | 25 m |
+| Pickup Truck | 6.3 s | 10.9 m | 77 km/h | 63 km/h | 3000 kg | 30 m |
+| Off-Roader | 6.5 s | 11.8 m | 92 km/h | 67 km/h | 3200 kg | 30 m |
+| Panel Van | 7.3 s | 14.0 m | 62 km/h | 36 km/h | 2100 kg | 29 m |
+| Police Cruiser | 4.3 s | 10.4 m | 82 km/h | 49 km/h | 2000 kg | 31 m |
+| Ambulance | 8.7 s | 15.1 m | 49 km/h | 31 km/h | 2300 kg | 33 m |
+| Quad Bike | 7.1 s | 10.9 m | 63 km/h | 60 km/h | 450 kg | 22 m |
+
+A heavier body also takes less from the same crash and less from a body on the bumper (`ImpactRules.CrashShare`, `InfectedShare`: the hands of the infected reach less of a high cab), and dents spread over its real length (`DentRules`).
+
+## Which kinds stand and drive where (Domain/Vehicles/FleetRules.cs, BasinWorld.Fleet.cs, StreetTraffic.Fleet.cs)
+`FleetRules` holds two tables, in per cent, of what stands and what drives in each of six kinds of place: homes, centre, works, station, town, country. Small cars and estates stand among homes, vans and pickups by the sheds, taxis at the stations, pickups and off-roaders in the country.
+
+- **Parked ones** (version 3 worlds): the old draw still says where a vehicle stands, its heading, paint, condition, fuel share, lock and key. Its kind comes afterwards, once the chunk is finished, from a stream of its own (`fleet:` + key), and only a kind that has room is taken: clear of walls, trees, lamps, doors, foot paths and other vehicles by its own length and width. The region and the valley (versions 1 and 2, also where they lie inside the basin) keep their three kinds.
+- **Vehicles of a building** (coast with Northbridge and the hillside only; keys `vehicle:service:…`): two or three police cars at a police station, ambulances at a hospital and some clinics, vans and pickups at workshops, an off-roader at the barracks, taxis at stations, landings, airfields and hotels, a van behind some stores, a pickup, off-roader or quad bike at about half of the barns (a shed with fewer than four buildings within 150 m; any other shed is a workshop). They are locked more often than others and better kept. None stands before a door (the doors the building has, `BuildingPlans.FrontOf`), in a street corner or where passengers arrive.
+- **What is in them** (`VehicleLoot`, tables `vehicle_*` in loot_tables.json): each is loaded once, when it comes into the world, from a stream of its own key. Police: rounds in most, a gun in about one of four, a vest in one of three, a radio, a nightstick. Ambulance: bandages nearly always, a first aid kit or antibiotics in more than half. Van: tools and materials, or goods from the shops. Estate and off-roader: camping things in about half. Taxi: next to nothing.
+- **Traffic**: each kind is spread evenly over the streets it belongs in. A van drives only where every street of its round is at least 5 m wide, an ambulance 6 m. By the hour, in every game: from 21:00 on the vans go home first, then most private cars, and at 03:00 about a third of the traffic is left, nearly all patrols and ambulances and half of the taxis among it. They are also the last to leave when a district falls.
+- **Room by size**: the stopping line, the queue, what a driver yields to, the kerb a driver pulls up on, the stretches too narrow for two, and the crossings that wait all count the real length and width (`Car.HalfLength`, `Overhang`). `FleetTrafficTests` runs 90 minutes with nothing but vans and ambulances: nothing locks up and nothing touches.
+- **Sirens**: the emergency vehicles of the city events are a police car and an ambulance, or two police cars, by the event's number.
+- **Older saves**: a vehicle that is in the save keeps its kind, place, paint, load and lock. Chunks not yet visited get the mix. A building's own vehicles also come in chunks seen before, but never onto something the player built or into another vehicle, and only while the survivor is more than 230 m away; until then the place stays empty, in a loaded game as in one that is played on (`ChunkStreaming.ParkMissing`). The passing traffic was never saved: an older save shows the new kinds at the same places on the same rounds, and a car that was taken over or left behind stays what it was. Nothing was added to the save format.
+- **New games on a known seed** have the same people as before: the ids of a building's own vehicles follow from their keys (`IdAllocator.Keyed`), and an ordinary vehicle uses up as many counted ids as the old draw did, so nobody made after them gets another id, and with it other clothes or another voice.
 
 ## Domain (Domain/Vehicles, Services/VehicleService.cs)
 `VehicleState` (saved in `WorldDto.Vehicles`): position and yaw, paint, fuel, engine/body/tyres/battery condition (0–100), lock and lock name, key in the ignition, hotwired, smashed window, engine on, doors open, known (shown on the map), claimed (the settlement's), odometer, trunk inventory, creative-spawned flag and layout seed key. `PlayerState.VehicleId` records who is at the wheel, so a game saved while driving reloads at the wheel.
@@ -62,11 +115,11 @@ Vehicle parts from the item catalogue are fitted from outside the vehicle, engin
 | muffler | Rusted, plain and Quiet Muffler | a jack and a wrench | how far the engine is heard × 1.15 / 0.85 / 0.7 |
 | tank | Small, plain and Long-Range Fuel Tank | a jack and a wrench | fuel capacity × 0.75 / 1.0 / 1.4 (a smaller tank is refused until the fuel is below it) |
 | trunk | Shallow and Deep Cargo Tub, Cargo Tub, Cargo Box | a wrench | cargo weight × 0.8–1.6, body +4 (not on the quad bike's rack; a smaller tub is refused until the load fits) |
-| seat | Car Seat, Fold-Flat Rear Seats | a wrench | body +5; fold-flat seats add a quarter to the cargo weight (four-door vehicles) |
+| seat | Car Seat, Fold-Flat Rear Seats | a wrench | body +5; fold-flat seats add a quarter to the cargo weight (vehicles with rear seats) |
 | door, lid, hood | Front and Rear Car Door, Rear Van Doors, Trunk Lid, Car Hood | a wrench | body +12 to +20 |
 | window, windshield | Front and Rear Door Glass, Windshield, Rear Window | a screwdriver | body +3 to +10; door glass replaces a smashed side window (the doors lock again) |
 | glovebox | Glove Compartment | a screwdriver | the glovebox holds half as much again |
-| lightbar | Light Bar | a screwdriver | needs a roof; switched on it flashes red and blue and lures the infected from 55 m, taking 10 points of battery a game hour |
+| lightbar | Light Bar | a screwdriver | needs a roof; police cars and ambulances have one from the factory; switched on it flashes red and blue and lures the infected from 55 m, taking 10 points of battery a game hour |
 | ornament | Hood Ornament | none | needs a hood; it claims the vehicle for the settlement |
 
 Remembered slots (brakes, suspension, muffler, tank, trunk, seat, glovebox, light bar, ornament) are saved in
@@ -179,7 +232,7 @@ vehicle, and the gas of a bloated one goes with its body. The people at an evacu
 
 ## Towing (Domain/Vehicles/Towing.cs)
 - **Hitching**: from the vehicle window's parts page ("Hitch behind the vehicle in front (tow chain)"), a vehicle with its engine off is hitched behind the vehicle whose back is within 4.5 m of its front, with a tow chain from the backpack (tool action `tow`: a heavy chain, a chain with a hook, a large hook). The survivor crouches at its front; the chain is worn once and stays on the hitch. Refused, with the reason, without a chain, with nothing parked in front, with the engine running, from inside, or when either vehicle is already in a tow.
-- **Pulling**: as the tower reports its driving, `TowRules.Follow` keeps the towed vehicle's front 3 m from the tower's back and swings it round its own back toward the pull, like a trailer; its odometer runs and its tank is untouched. The tower burns 1.6 times the fuel per kilometre and its engine gives nothing above 50 km/h.
+- **Pulling**: as the tower reports its driving, `TowRules.Follow` keeps the towed vehicle's front 3 m from the tower's back and swings it round its own back toward the pull, like a trailer; its odometer runs and its tank is untouched. How hard it is follows from the towed one's mass against the tower's `towMass` (`TowRules.Load`): fuel per kilometre up to 2.3 times, and nothing from the engine above 40 to 60 km/h. A vehicle heavier than `towMass` is refused with the reason: a hatchback pulls no van.
 - **The towed vehicle** cannot be got into, moved from the creative panel or joined to a third vehicle. In the scene its body is kinematic and put on the ground under its axles each physics step (pitched with the slope, wheels rolling), the NavMesh obstacle is off, and 40 links hang between the hitches, sagging when the chain is slack.
 - **Unhitching** from either vehicle's end gives the chain back with its wear. The tow is saved on the towed vehicle (`TowedBy`, `TowChain`, `TowChainDurability`); the tower's side is rebuilt on load, and a tow whose tower is gone is let go with the chain in the towed vehicle's trunk.
 
@@ -192,6 +245,8 @@ A searchable list of every vehicle type with its specification; spawn options fo
 - Headless (`VehiclePartTests`, 7): wheels need a jack and a wrench and fill the tyres; brakes, suspension, muffler and tank change their figures and a smaller tank waits for the fuel to drop; panels, glass, seats, cargo tubs and the glovebox, with the vehicles each suits; the foot pump's gain, cap and refusals; the light bar's lure and drain until the battery is flat; the charger from a powered network, stopping when full and waiting without power; the fitted parts, the light bar and the charger through a save.
 - Headless (`DrivingImpactTests`, `DrivingFeelTests`, `DrivingNoiseTests`, `DrivingDamageTests`): blows by speed, what bodies take from the car, crowds, walkers and colonists; gears, torque, ground, rain, steering, ABS and stopping distances; the horn, which cars have an alarm, what sets it off and silences it, saving while it rings; dents, broken lamps, hammering out and their saves.
 - In the build (`-afterfall-tour-scene driving`): a country road through the gears, braking, the verge and the handbrake; infected at three speeds and a crowd; a crash and the damaged car by day and night; a wet city street at dusk and a car alarm.
+- Headless (`FleetTests`, `FleetWorldTests`, `FleetTrafficTests`): names, parts, towing weights, dents by size, the factory light bar; the mix by place, room round every parked vehicle and every lane, the old draw unmoved in every world version, older saves, loads over 400 vehicles each; the mix of the traffic, stopping lines by length, 90 minutes with long vehicles, sirens and a police car taken over.
+- In the build (`-afterfall-tour-scene fleet`): a residential street, downtown, taxis at the station, the police station, the hospital, a farm; what a police car and an ambulance hold; the van and the off-roader driven with their figures; the light bar at night.
 - Headless (`TowingTests`, 2): hitching and its refusals, pulling round a corner on a taut chain, fuel and the odometer, saving, unhitching with the chain's wear, a worn hook snapping, no third vehicle, a missing tower in a save.
 - In the build (tour `TowScene`, `64b`, `64c`): on the road west of the gas station a sedan with an empty tank is hitched behind a pickup with a heavy chain, pulled more than 30 m along the road on the chain, and unhitched from the pickup's back.
 - In the build (tour `VehicleFittingScene`, `20o`): a battered sedan by a fuelled generator gets its tyres pumped, three wheels, a front door, door glass, a windshield, vented brakes, a quiet muffler, a light bar and a hood ornament; its battery charges from the generator and the light bar flashes.

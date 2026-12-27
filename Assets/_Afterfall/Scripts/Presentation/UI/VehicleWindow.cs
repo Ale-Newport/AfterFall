@@ -135,15 +135,15 @@ namespace Afterfall.Presentation.UI
             }, "btn--small", "btn--list"));
         }
 
-        private static string CargoWord(VehicleDefinition def) =>
-            def.Cargo == VehicleCargo.Rack ? "rack" : def.Cargo == VehicleCargo.Bed ? "bed" : "trunk";
+        private static string CargoWord(VehicleDefinition def) => VehicleWords.Cargo(def);
 
         private static string Title(GameController gc, EntityId id, Mode mode)
         {
             VehicleState v = gc.Session.Vehicles.Get(id);
             VehicleDefinition def = gc.Session.Vehicles.Def(v);
             if (def == null) return "Vehicle";
-            string name = string.IsNullOrEmpty(v.LockId) ? def.Name : $"{def.Name} — {v.LockId}";
+            // What is on its key names it already ("Police cruiser · LW-5804").
+            string name = string.IsNullOrEmpty(v.LockId) ? def.Name : v.LockId.StartsWith(FleetRules.Word(def.Id), System.StringComparison.OrdinalIgnoreCase) ? v.LockId : $"{def.Name} — {v.LockId}";
             switch (mode)
             {
                 case Mode.Cargo: return $"{name} · {CargoWord(def)}";
@@ -242,15 +242,18 @@ namespace Afterfall.Presentation.UI
                 case Mode.Overview:
                 {
                     string startProblem = VehicleRules.StartProblem(v, def, Gc.Session.Player.Inventory);
-                    string how = v.KeyInIgnition ? "The key is in the ignition." : v.Hotwired ? "Hotwired: it starts without a key." : VehicleRules.HasKey(Gc.Session.Player.Inventory, v) ? "You have its key." : "You do not have its key.";
+                    bool hasKey = VehicleRules.HasKey(Gc.Session.Player.Inventory, v);
+                    // Without any key that is the first thing wrong with it, and said there.
+                    string how = v.KeyInIgnition ? "The key is in the ignition. " : v.Hotwired ? "Hotwired: it starts without a key. " : hasKey ? "You have its key. " : "";
                     string cargo = $"{CargoWord(def)} {def.StorageSlots} slots up to {def.StorageMaxWeight:0} kg" + (def.HasGlovebox ? $", glovebox {def.GloveboxSlots} small items" : "");
-                    _starts.text = $"{how} {(startProblem.Length == 0 ? "It will start." : startProblem)} {(def.Doors == 0 ? "No doors." : v.Locked ? "Locked." : "Unlocked.")} Seats {def.Seats}; {cargo}. {v.OdometerMetres / 1000.0:0.0} km driven here{(v.WindowBroken ? "; a window is smashed" : "")}.";
-                    _lock.text = def.Doors == 0 ? "No doors to lock" : v.Locked ? "Unlock with the key" : "Lock with the key";
+                    _starts.text = $"{how}{(startProblem.Length == 0 ? "It will start." : startProblem)} {(def.Doors == 0 ? "No doors." : v.Locked ? "Locked." : "Unlocked.")} Seats {def.Seats}; {cargo}. {v.OdometerMetres / 1000.0:0.0} km driven here{(v.WindowBroken ? "; a window is smashed" : "")}.";
+                    _lock.text = def.Doors == 0 ? "No doors to lock" : !hasKey ? (v.Locked ? "Locked, and you have no key" : "No key to lock it with") : v.Locked ? "Unlock with the key" : "Lock with the key";
+                    _lock.SetEnabled(def.Doors > 0 && hasKey);
                     _claim.text = v.Claimed ? "Release from the settlement" : "Claim for the settlement";
                     _doors.text = def.Doors == 0 ? "No doors" : v.DoorsOpen != 0 ? "Close the doors" : "Open the doors";
                     _doors.SetEnabled(def.Doors > 0 && !inside);
                     if (_glove != null) _glove.text = v.GloveboxOpen ? "Look in the glovebox" : "Open the glovebox";
-                    problem = inside ? Gc.Input.Hint("Inside: the glovebox is within reach; get out [E] for the trunk and the hood.") : "";
+                    problem = inside ? Gc.Input.Hint("Inside: the glovebox is within reach; get out [E] for the " + CargoWord(def) + (def.HasHood ? " and the hood." : ".")) : "";
                     break;
                 }
                 case Mode.Parts:
@@ -359,7 +362,8 @@ namespace Afterfall.Presentation.UI
             VehicleState other = Gc.Session.Vehicles.Get(v.TowedBy.IsValid ? v.TowedBy : v.Towing);
             string name = other != null ? (Gc.Session.Vehicles.Def(other)?.Name ?? "vehicle").ToLowerInvariant() : "";
             if (v.TowedBy.IsValid) return $" On a tow chain behind the {name}.";
-            return v.Towing.IsValid ? $" Towing the {name} (top speed {TowRules.MaxKmh:0} km/h, fuel ×{TowRules.FuelFactor:0.0})." : "";
+            VehicleDefinition def = Gc.Session.Vehicles.Def(v), behind = Gc.Session.Vehicles.Def(other);
+            return behind != null ? $" Towing the {name} (top speed {Gc.Session.Vehicles.TopKmh(v):0} km/h, fuel ×{TowRules.FuelFactor(def, behind):0.0})." : $" It tows up to {def?.TowMass:0} kg.";
         }
 
         private void ToggleCharger()

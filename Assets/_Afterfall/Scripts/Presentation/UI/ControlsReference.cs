@@ -103,8 +103,8 @@ namespace Afterfall.Presentation.UI
             };
             var car = new List<Row>
             {
-                R("Use the part you aim at", K(i.Interact), "Door: open (key if locked); open driver door or seat: get in; passenger door: glovebox; trunk, bed, rack, hood: open and look in; filler: pour a jerrycan"),
-                R("Second action on a part", K(i.Engine), "Close a door or the trunk, raise a tailgate, siphon into a jerrycan"),
+                R("Use the part you aim at", K(i.Interact), "Door: open (key if locked); open driver door or seat: get in; passenger door: glovebox; trunk, tailgate, rear doors, bed, rack, hood: open and look in; filler: pour a jerrycan"),
+                R("Second action on a part", K(i.Engine), "Close a door, the trunk or a van's rear doors, raise a tailgate, siphon into a jerrycan"),
                 R("Stop fuel flowing", K(i.Interact), "While pumping, pouring or siphoning; a blow or loading a firearm stops it too"),
                 R("Drive / brake, reverse / steer", new Keys(Composite(i.Move).Board, $"{GameInput.PadName(i.Throttle)} / {GameInput.PadName(i.Brake)} / {GameInput.PadName(i.Move)}"), ""),
                 R("Handbrake", K(i.Jump), ""),

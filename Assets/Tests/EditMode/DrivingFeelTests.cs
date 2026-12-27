@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Afterfall.Domain.Vehicles;
 using NUnit.Framework;
 
@@ -14,20 +16,20 @@ namespace Afterfall.Tests.EditMode
         {
             var box = new Gearbox(def);
             const float dt = 0.02f;
-            float v = 0f, most = SurfaceRules.Grip(surface, wet) * SurfaceRules.Traction(surface, def.FourWheelDrive) * HandlingRules.ForwardGrip * def.Mass * 9.81f * (def.FourWheelDrive ? 1f : 0.5f);
+            float v = 0f, most = SurfaceRules.Grip(surface, wet) * SurfaceRules.Traction(surface, def.FourWheelDrive) * HandlingRules.ForwardGrip * def.TyreGrip * def.Mass * 9.81f * (def.FourWheelDrive ? 1f : 0.5f);
             for (float t = 0f; t < seconds; t += dt)
             {
                 float torque = box.Step(DrivetrainRules.WheelRpm(def, v), throttle, true, throttle < 0f, dt, out float holding);
-                float force = Math.Max(-most, Math.Min(most, torque / def.WheelRadius)) - Math.Sign(v) * (holding / def.WheelRadius + DrivetrainRules.RollingForce(def, surface) + DrivetrainRules.AirDrag(def) * v * v);
+                float force = Math.Max(-most, Math.Min(most, torque / def.WheelRadius)) - Math.Sign(v) * (holding / def.WheelRadius + DrivetrainRules.RollingForce(def, surface, v) + DrivetrainRules.AirDrag(def) * v * v);
                 v += force / def.Mass * dt;
                 each?.Invoke(box, t, v);
             }
             return v;
         }
 
-        [TestCase("sedan")]
-        [TestCase("pickup")]
-        [TestCase("atv")]
+        private static string[] Kinds => TestSupport.Content.Vehicles.Keys.OrderBy(x => x, StringComparer.Ordinal).ToArray();
+
+        [TestCaseSource(nameof(Kinds))]
         public void EachVehicle_ReachesItsTopSpeed_ThroughEveryGear(string id)
         {
             VehicleDefinition def = Def(id);
@@ -56,6 +58,70 @@ namespace Afterfall.Tests.EditMode
             });
             Assert.That(fifty, Is.InRange(3f, 6f), "0 to 50 km/h");
             Assert.That(hundred, Is.InRange(10f, 18f), "0 to 100 km/h");
+        }
+
+        /// <summary>What a driver compares: seconds to 60 km/h, metres to stand from 60, the speed a field allows, litres on 100 km.</summary>
+        private sealed class Figures
+        {
+            public float ToSixty, Stands, Field, WetField, Litres;
+        }
+
+        private static Figures Measure(string id)
+        {
+            VehicleDefinition def = Def(id);
+            var f = new Figures { Stands = HandlingRules.StoppingMetres(60f / 3.6f, def.TyreGrip), Litres = def.FuelPerKm * 100f };
+            Run(def, RoadSurface.Asphalt, 0f, 1f, 40f, (box, t, v) => { if (f.ToSixty == 0f && v * 3.6f >= 60f) f.ToSixty = t; });
+            f.Field = Run(def, RoadSurface.Grass, 0f, 1f, 60f) * 3.6f;
+            f.WetField = Run(def, RoadSurface.Grass, 1f, 1f, 10f) * 3.6f;
+            return f;
+        }
+
+        [Test]
+        public void EachVehicle_DrivesDifferently_AndEachIsBestAtSomething()
+        {
+            Dictionary<string, Figures> all = Kinds.ToDictionary(id => id, Measure);
+            foreach (KeyValuePair<string, Figures> kv in all.OrderBy(k => k.Value.ToSixty))
+            {
+                VehicleDefinition d = Def(kv.Key);
+                Figures f = kv.Value;
+                TestContext.WriteLine($"{d.Name,-15} 0-60 {f.ToSixty,4:0.0} s, stands from 60 in {f.Stands,4:0.0} m, top {d.MaxSpeedKmh:0}, field {f.Field:0} (10 s wet {f.WetField:0}) km/h, {f.Litres:0.0} L/100, {d.StorageMaxWeight:0} kg, tows {d.TowMass:0}, heard {d.EngineNoise:0} m");
+            }
+            string[] roofed = Kinds.Where(id => Def(id).Doors > 0).ToArray();
+            string Best(Func<string, float> by) => roofed.OrderByDescending(by).First();
+            Assert.AreEqual("police", Best(id => -all[id].ToSixty));
+            Assert.AreEqual("police", Best(id => Def(id).MaxSpeedKmh));
+            Assert.AreEqual("hatchback", Best(id => -all[id].Litres));
+            Assert.AreEqual("hatchback", Best(id => -Def(id).EngineNoise));
+            Assert.AreEqual("taxi", Best(id => Def(id).FuelCapacity / Def(id).FuelPerKm), "a taxi goes furthest on one tank");
+            Assert.AreEqual("suv", Best(id => all[id].Field));
+            Assert.AreEqual("suv", Best(id => all[id].WetField));
+            Assert.AreEqual("suv", Best(id => Def(id).TowMass));
+            Assert.AreEqual("van", Best(id => Def(id).StorageMaxWeight));
+            Assert.AreEqual("wagon", roofed.Where(id => all[id].ToSixty < 6.2f && all[id].Stands < 11.5f).OrderByDescending(id => Def(id).StorageMaxWeight).First(), "of those that drive like a car the estate carries most");
+            Assert.AreEqual("sedan", roofed.Where(id => id != "police").OrderBy(id => all[id].ToSixty).First(), "of what everybody drives the sedan is the quickest");
+            Assert.AreEqual("pickup", roofed.Where(id => Def(id).Cargo == VehicleCargo.Bed).Single());
+            Assert.Less(all["van"].Field, all["sedan"].Field, "a van belongs on the road");
+            // The heavy ones drive like it: slow to pull away, long to stop.
+            foreach (string id in new[] { "van", "ambulance" })
+            {
+                Assert.Greater(all[id].ToSixty, all["sedan"].ToSixty * 1.2f, id);
+                Assert.Greater(all[id].Stands, all["sedan"].Stands * 1.25f, id);
+                Assert.Greater(Def(id).Lean, 1.4f, id);
+            }
+            foreach (Figures f in all.Values)
+            {
+                Assert.That(f.ToSixty, Is.InRange(3.5f, 10f));
+                Assert.That(f.Stands, Is.InRange(9f, 16f));
+                Assert.Greater(f.WetField, 25f, "none is stuck on a wet meadow");
+            }
+        }
+
+        [Test]
+        public void NoCar_FallsOver_BeforeItsTyresLetGo()
+        {
+            foreach (string id in Kinds.Where(id => Def(id).Category != VehicleCategory.Atv))
+                Assert.Greater(HandlingRules.TipsAt(Def(id)), HandlingRules.SideGrip * Def(id).TyreGrip, id);
+            Assert.Less(HandlingRules.TipsAt(Def("van")), HandlingRules.TipsAt(Def("sedan")), "a van is nearer to it");
         }
 
         [Test]

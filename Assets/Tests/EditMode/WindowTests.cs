@@ -201,6 +201,8 @@ namespace Afterfall.Tests
             Vec3 at = site.At(0f, 0f, site.Window.Wall.Thickness * 0.5f + away);
             at.Y = g.World.Layout.HeightAt(at.X, at.Z);
             ZombieState z = g.Zombies.Spawn(at, "wanderer", new DeterministicRandom(7));
+            // Its first thought would make up for a wait that depends on its id: the seconds here count from now.
+            z.Lag = 0f;
             Vec3 to = site.Middle - at;
             z.Yaw = (float)(Math.Atan2(to.X, to.Z) * 180.0 / Math.PI);
             return z;

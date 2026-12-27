@@ -62,6 +62,7 @@ namespace Afterfall.Presentation
                     if (_brakes == null)
                         _brakes = MaterialLibrary.EmissiveInstance(new Color(1f, .025f, .012f), new Color(2.6f, .05f, .01f));
                     _local[slot] = new VehicleView.Commuter(transform, car, _game.Session.Content.Vehicle(car.Vehicle.DefId), _brakes);
+                    FactoryParts.Mount(_local[slot].Root, _game.Session.Content.Vehicle(car.Vehicle.DefId), _game.Session.Content);
                     _local[slot].Root.gameObject.AddComponent<TrafficDriver>().Car = car;
                     _slotCar[slot] = car;
                     created = true;

@@ -1,0 +1,32 @@
+using System;
+
+namespace Afterfall.Domain.Vehicles
+{
+    /// <summary>What a vehicle, its cargo space and the thing that closes it are called in a sentence.</summary>
+    public static class VehicleWords
+    {
+        /// <summary>"A hatchback", "An ambulance"; in the middle of a sentence without the capital.</summary>
+        public static string A(VehicleDefinition def, bool starts = true)
+        {
+            string words = WithArticle(def.Name.ToLowerInvariant());
+            return starts ? char.ToUpperInvariant(words[0]) + words.Substring(1) : words;
+        }
+
+        public static string WithArticle(string noun) => (noun.Length > 0 && "aeiou".IndexOf(char.ToLowerInvariant(noun[0])) >= 0 ? "an " : "a ") + noun;
+
+        /// <summary>The space for cargo: trunk, bed, rack, or the name its definition gives it.</summary>
+        public static string Cargo(VehicleDefinition def) =>
+            !string.IsNullOrEmpty(def.CargoName) ? def.CargoName : def.Cargo == VehicleCargo.Rack ? "rack" : def.Cargo == VehicleCargo.Bed ? "bed" : "trunk";
+
+        /// <summary>What closes that space.</summary>
+        public static string TrunkDoor(VehicleDefinition def) =>
+            def.Cargo == VehicleCargo.Bed || def.TrunkDoor == Vehicles.TrunkDoor.Hatch ? "tailgate" : def.TrunkDoor == Vehicles.TrunkDoor.Doors ? "rear doors" : "trunk";
+
+        /// <summary>"lift the trunk lid", "drop the tailgate", "open the rear doors".</summary>
+        public static string OpenTrunk(VehicleDefinition def) =>
+            def.Cargo == VehicleCargo.Bed ? "drop the tailgate" : def.TrunkDoor == Vehicles.TrunkDoor.Hatch ? "lift the tailgate" : def.TrunkDoor == Vehicles.TrunkDoor.Doors ? "open the rear doors" : "lift the trunk lid";
+
+        public static string ShutTrunk(VehicleDefinition def) =>
+            def.Cargo == VehicleCargo.Bed ? "raise the tailgate" : def.TrunkDoor == Vehicles.TrunkDoor.Hatch ? "pull the tailgate shut" : def.TrunkDoor == Vehicles.TrunkDoor.Doors ? "shut the rear doors" : "shut the trunk";
+    }
+}

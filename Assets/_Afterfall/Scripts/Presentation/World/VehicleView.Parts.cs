@@ -252,9 +252,10 @@ namespace Afterfall.Presentation
                 case VehiclePart.Trunk:
                     if (Def.Cargo == VehicleCargo.Rack) return "[E] Search the rack" + inspect;
                     if (Def.Cargo == VehicleCargo.Bed) return $"[E] Search the bed · [F] {(v.TrunkOpen ? "Raise" : "Drop")} the tailgate" + inspect;
-                    if (v.TrunkOpen) return "[E] Search the trunk · [F] Shut the trunk" + inspect;
-                    if (v.Locked) return (key ? "[E] Unlock and open the trunk" : "The trunk is locked") + locked + inspect;
-                    return "[E] Open the trunk" + inspect;
+                    string cargo = VehicleWords.Cargo(Def);
+                    if (v.TrunkOpen) return $"[E] Search the {cargo} · [F] Shut the {VehicleWords.TrunkDoor(Def)}" + inspect;
+                    if (v.Locked) return (key ? $"[E] Unlock and open the {cargo}" : $"The {cargo} is locked") + locked + inspect;
+                    return $"[E] Open the {cargo}" + inspect;
                 case VehiclePart.Hood:
                     if (v.HoodOpen) return "[E] Work on the engine and battery · [F] Shut the hood" + inspect;
                     return (v.Locked && !key ? "The hood release is inside, and it is locked" + locked : "[E] Open the hood") + inspect;

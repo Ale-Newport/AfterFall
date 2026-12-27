@@ -6,6 +6,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
 using Afterfall.Services;
@@ -311,14 +312,15 @@ namespace Afterfall.Tests.EditMode
                         if (gap >= d) continue;
                         StreetTraffic.District area = network.Districts[mark.Head.Group];
                         Assert.IsTrue(network.SignalsOut(area));
-                        Assert.Less(gap, .13f, "Nobody drives over the line of a dark crossing without stopping");
+                        // The line is where the middle of a sedan stops; the nose of anything longer stands at the same place.
+                        Assert.Less(gap - FleetRules.Overhang(c.Vehicle.DefId), .13f, "Nobody drives over the line of a dark crossing without stopping");
                         Assert.IsTrue(StreetTraffic.MyTurn(mark.Head.Phase, g.Now + area.Offset));
                         passes++;
                     }
                     if (c.Route.Arm < 0) continue;
                     float line = (c.Route.StopMetres - was + c.Route.Length) % c.Route.Length;
                     if (line >= d) continue;
-                    Assert.Less(line, .13f);
+                    Assert.Less(line - FleetRules.Overhang(c.Vehicle.DefId), .13f);
                     Assert.IsTrue(StreetTraffic.MyTurn(c.Route.Arm, g.Now));
                     roads.Add(c.Route.Arm % 2);
                     through++;

@@ -41,7 +41,7 @@ namespace Afterfall.Services
             sb.Append("Locked doors: a crowbar opens them quietly enough, an axe or a sledgehammer goes through them loudly, and a shoulder is a last resort (hold X). ");
             sb.Append("A yellow bell box over the door means an alarm: hold E at the ringing panel inside to silence it.\n\n");
             sb.Append("Vehicles: aim at a part. [E] opens a door, gets in through the driver's door, opens the glovebox through the passenger's, ");
-            sb.Append("lifts the trunk lid or the hood; [F] closes it again. Fuel: [E] at a gas station pump fills a vehicle or a jerrycan; ");
+            sb.Append("opens the trunk, a van's rear doors or the hood; [F] closes them again. Fuel: [E] at a gas station pump fills a vehicle or a jerrycan; ");
             sb.Append("[E] at the filler pours a jerrycan in, [F] siphons. Burnt-out wrecks are scrap: hold E to salvage them.");
             return sb.ToString();
         }

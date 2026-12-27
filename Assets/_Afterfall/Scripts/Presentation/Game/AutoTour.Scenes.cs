@@ -48,6 +48,7 @@ namespace Afterfall.Presentation
         partial void RegisterEffectsScenes();
         partial void RegisterHudScenes();
         partial void RegisterCityNightScenes();
+        partial void RegisterFleetScenes();
 
         private static string ArgumentOf(string flag)
         {
@@ -83,6 +84,7 @@ namespace Afterfall.Presentation
             RegisterEffectsScenes();
             RegisterHudScenes();
             RegisterCityNightScenes();
+            RegisterFleetScenes();
             string world = ArgumentOf(WorldFlag) ?? "coast";
             float t0 = Time.realtimeSinceStartup;
             _boot.StartNewGame(DifficultyPreset.Survival, 20261107, GameMode.Survival, world == "valley" ? 1 : world == "region" ? 2 : 3, world == "coast", setup: TourRules());

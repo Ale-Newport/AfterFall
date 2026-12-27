@@ -63,6 +63,8 @@ namespace Afterfall.Presentation
             view.Id = v.Id;
             view.Def = def;
             view.Build(v);
+            // Light bars that stand side by side do not flash in step.
+            view._flashClock = v.Id.Value % 7 * 0.1f;
             return view;
         }
 
@@ -135,12 +137,12 @@ namespace Afterfall.Presentation
                 WheelCollider w = wgo.AddComponent<WheelCollider>();
                 w.radius = Def.WheelRadius;
                 w.mass = Def.Mass * 0.015f;
-                w.suspensionDistance = 0.24f;
-                w.forceAppPointDistance = 0.1f;
+                w.suspensionDistance = HandlingRules.SuspensionTravel;
+                w.forceAppPointDistance = HandlingRules.WheelForceHeight;
                 JointSpring spring = w.suspensionSpring;
-                spring.spring = Def.Mass * 26f;
+                spring.spring = Def.Mass * HandlingRules.SpringRate(Def);
                 spring.damper = Def.Mass * 2.6f;
-                spring.targetPosition = 0.45f;
+                spring.targetPosition = HandlingRules.SpringRest;
                 w.suspensionSpring = spring;
                 WheelFrictionCurve f = w.forwardFriction;
                 f.stiffness = 1.6f;
@@ -151,7 +153,8 @@ namespace Afterfall.Presentation
                 _wheels[i] = w;
                 var vis = new GameObject("Wheel" + i).transform;
                 vis.SetParent(model, false);
-                vis.localPosition = wgo.transform.localPosition;
+                // As it stands at rest, until its springs work: far from the survivor they never do.
+                vis.localPosition = wgo.transform.localPosition - Vector3.up * ((1f - HandlingRules.SpringRest) * HandlingRules.SuspensionTravel);
                 Shapes.Mesh(vis, "Tyre", m.WheelRubber, RubberMat, Vector3.zero);
                 Shapes.Mesh(vis, "Rim", m.WheelRim, TrimMat, Vector3.zero);
                 _wheelVisuals[i] = vis;
@@ -174,7 +177,7 @@ namespace Afterfall.Presentation
             _rb.linearDamping = 0.05f;
             _rb.angularDamping = 0.6f;
             _rb.interpolation = RigidbodyInterpolation.Interpolate;
-            _rb.centerOfMass = new Vector3(0f, Def.Category == VehicleCategory.Atv ? 0.35f : 0.45f, 0.05f);
+            _rb.centerOfMass = new Vector3(0f, Def.MassHeight, 0.05f);
 
             _obstacle = gameObject.AddComponent<NavMeshObstacle>();
             _obstacle.shape = NavMeshObstacleShape.Box;

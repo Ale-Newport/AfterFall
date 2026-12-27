@@ -82,8 +82,8 @@ Un golpe, un empujón o cargar un arma de fuego suelta antes el cadáver y para 
 
 | Función | Atajo | Mando | Cómo se usa | Creativo / dev |
 |---|---|---|---|---|
-| Usar la parte que apunta la mira | E | X | Puerta: abrir (con la llave si está cerrada); puerta del conductor abierta o asiento: subir; puerta del acompañante abierta: guantera; maletero, caja o portaequipajes: abrir y mirar dentro; capó: abrir, compartimento del motor; boca de llenado: vaciar un bidón | No |
-| Segunda acción sobre una parte | F | Cruceta abajo | Cerrar puerta o maletero, subir la compuerta, sacar combustible del depósito a un bidón | No |
+| Usar la parte que apunta la mira | E | X | Puerta: abrir (con la llave si está cerrada); puerta del conductor abierta o asiento: subir; puerta del acompañante abierta: guantera; maletero, portón, puertas traseras de una furgoneta o una ambulancia, caja o portaequipajes: abrir y mirar dentro; capó: abrir, compartimento del motor; boca de llenado: vaciar un bidón | No |
+| Segunda acción sobre una parte | F | Cruceta abajo | Cerrar una puerta, el maletero o las puertas traseras de una furgoneta, subir la compuerta, sacar combustible del depósito a un bidón | No |
 | Parar un trasvase de combustible | E | X | Mientras bombeas, viertes o sacas combustible; un golpe, un empujón o cargar un arma de fuego también lo para | No |
 | Ventana del vehículo | R | RB | Estado, llave, cierre, reclamar, guantera (desde el asiento), reparaciones | No |
 | Acelerar / frenar, marcha atrás | W / S | RT / LT | | No |

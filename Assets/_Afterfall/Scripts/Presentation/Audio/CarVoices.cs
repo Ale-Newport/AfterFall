@@ -27,7 +27,7 @@ namespace Afterfall.Presentation
         {
             _audio = audio;
             _car = car;
-            _kind = EngineSoundRules.KindOf(car.Def.Category);
+            _kind = EngineSoundRules.KindOf(car.Def);
             _bonnet = new Vector3(0f, 0.6f, car.Def.Category == VehicleCategory.Atv ? 0f : car.Def.SizeZ * 0.32f);
         }
 

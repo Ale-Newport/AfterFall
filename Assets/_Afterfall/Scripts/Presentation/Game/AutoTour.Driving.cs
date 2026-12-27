@@ -450,6 +450,12 @@ namespace Afterfall.Presentation
         {
             GameSession s = gc.Session;
             VehicleDefinition def = s.Content.Vehicle(id);
+            // Its springs only work near the survivor, whom the last drive may have left far down the road.
+            if (Vector3.Distance(gc.Player.transform.position, at) > 40f)
+            {
+                StandAndLook(gc, Ground(gc, at - Quaternion.Euler(0f, yaw, 0f) * Vector3.right * 5f), at);
+                yield return Until(() => gc.IsWorldReadyAt(gc.Player.transform.position) && gc.NavReady && !gc.NavBaking, 30f);
+            }
             VehicleState v = VehicleService.Create(s.World, s.Content, def, at.ToSim(), yaw);
             v.Fuel = def.FuelCapacity;
             v.Body = v.Engine = v.Tyres = v.Battery = 100f;
@@ -459,7 +465,7 @@ namespace Afterfall.Presentation
             s.World.AddVehicle(v);
             VehicleView view = null;
             yield return Until(() => (view = gc.Sync.VehicleViewOf(v.Id)) != null, 10f);
-            Check(view != null, $"A {def.Name.ToLowerInvariant()} stands on the road");
+            Check(view != null, $"{VehicleWords.A(def)} stands on the road");
             yield return Seconds(1f);
             done(view);
         }

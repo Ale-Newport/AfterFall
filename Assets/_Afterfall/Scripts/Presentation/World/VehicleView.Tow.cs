@@ -17,7 +17,7 @@ namespace Afterfall.Presentation
         public bool Towed { get; private set; }
 
         /// <summary>Speed limit of this vehicle's engine while it is driven (km/h): lower while it tows.</summary>
-        private float TopKmh(VehicleState v) => v.Towing.IsValid ? Mathf.Min(Def.MaxSpeedKmh, TowRules.MaxKmh) : Def.MaxSpeedKmh;
+        private float TopKmh(VehicleState v) => v.Towing.IsValid ? _gc.Session.Vehicles.TopKmh(v) : Def.MaxSpeedKmh;
 
         /// <summary>Starts or ends being towed: kinematic while pulled, with its height above the ground kept.</summary>
         private void UpdateTowState(VehicleState v)

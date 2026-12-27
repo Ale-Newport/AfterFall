@@ -564,9 +564,10 @@ namespace Afterfall.Domain.World
         /// <summary>
         /// An ordinary car left by the road, with its own condition, fuel and lock from <paramref name="rng"/>:
         /// some locked (its key lost, so hotwire it or smash a window), some with the key in the ignition or the
-        /// glovebox. Every abandoned car the world shows as a car is one of these; burnt-out wrecks are scrap.
+        /// glovebox. Every abandoned car the world shows as a car is one of these; burnt-out wrecks are scrap. A
+        /// <paramref name="common"/> one becomes what its surroundings make likely once they are there.
         /// </summary>
-        internal static VehicleSeed ParkedVehicle(DeterministicRandom rng, string key, Vec3 position, float yaw, string place, bool rural)
+        internal static VehicleSeed ParkedVehicle(DeterministicRandom rng, string key, Vec3 position, float yaw, string place, bool rural, bool common = false)
         {
             float roll = rng.NextFloat();
             string def = rural ? (roll < 0.45f ? "pickup" : roll < 0.88f ? "sedan" : "atv") : (roll < 0.7f ? "sedan" : "pickup");
@@ -576,7 +577,7 @@ namespace Afterfall.Domain.World
             float keyRoll = rng.NextFloat();
             var seed = new VehicleSeed
             {
-                Key = key, DefId = def, Position = position, Yaw = yaw, Paint = rng.Range(0, 4), Fuel = cap * rng.Range(0f, 0.35f),
+                Common = common, Key = key, DefId = def, Position = position, Yaw = yaw, Paint = rng.Range(0, 4), Fuel = cap * rng.Range(0f, 0.35f),
                 Engine = rng.Range(25f, 92f), Body = rng.Range(30f, 90f), Tyres = rng.Range(20f, 95f), Battery = rng.Range(0f, 85f),
                 Locked = locked, LockId = $"{place} {(def == "atv" ? "quad bike" : def)} · {plate}",
                 KeyInIgnition = !locked && keyRoll < 0.3f, KeyInGlovebox = !locked && def != "atv" && keyRoll >= 0.3f && keyRoll < 0.55f

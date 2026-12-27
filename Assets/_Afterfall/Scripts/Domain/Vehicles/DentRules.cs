@@ -43,11 +43,35 @@ namespace Afterfall.Domain.Vehicles
 
         public static float DepthAt(float speed) => speed < MarkFrom ? 0f : Math.Min(Deepest, 0.03f + (speed - MarkFrom) * 0.015f);
 
-        /// <summary>A mark as one number: across and along in steps of 2 cm, up in centimetres, deep in steps of 2 mm.</summary>
-        public static int Pack(Vec3 at, float depth) =>
-            Byte(at.X / Step + 128f) | Byte(at.Y / Height) << 8 | Byte(at.Z / Step + 128f) << 16 | Byte(depth / Fine) << 24;
+        /// <summary>Half the width a mark can lie at (in steps), and how far the ends of a long vehicle are drawn in to fit the byte.</summary>
+        private const int Across = 63, DrawnIn = 64;
 
-        public static Vec3 At(int dent) => new Vec3(((dent & 255) - 128) * Step, (dent >> 8 & 255) * Height, ((dent >> 16 & 255) - 128) * Step);
+        /// <summary>
+        /// A mark as one number: across and along in steps of 2 cm, up in centimetres, deep in steps of 2 mm. A byte reaches 2.5 m
+        /// along: beyond that, at the ends of a van, the mark is written further in and its place across moved out of the range any
+        /// vehicle is wide, which tells them apart.
+        /// </summary>
+        public static int Pack(Vec3 at, float depth)
+        {
+            int x = Math.Max(-Across, Math.Min(Across, (int)Math.Round(at.X / Step))), z = (int)Math.Round(at.Z / Step);
+            if (z < -128 || z > 127)
+            {
+                z = Math.Sign(z) * Math.Min(127, Math.Abs(z) - DrawnIn);
+                x += x < 0 ? -DrawnIn : DrawnIn;
+            }
+            return (x + 128) | Byte(at.Y / Height) << 8 | (z + 128) << 16 | Byte(depth / Fine) << 24;
+        }
+
+        public static Vec3 At(int dent)
+        {
+            int x = (dent & 255) - 128, z = (dent >> 16 & 255) - 128;
+            if (Math.Abs(x) >= DrawnIn)
+            {
+                x -= Math.Sign(x) * DrawnIn;
+                z += Math.Sign(z) * DrawnIn;
+            }
+            return new Vec3(x * Step, (dent >> 8 & 255) * Height, z * Step);
+        }
         public static float Depth(int dent) => (dent >> 24 & 255) * Fine;
 
         private static int Byte(float v) => Math.Max(0, Math.Min(255, (int)Math.Round(v)));
