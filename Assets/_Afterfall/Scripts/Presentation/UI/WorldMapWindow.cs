@@ -28,6 +28,7 @@ namespace Afterfall.Presentation.UI
         private readonly Label _cursorInfo, _waypointInfo, _exploreInfo, _zoomInfo;
         private readonly TextField _markerName;
         private readonly VisualElement _markerList;
+        private readonly Button _clearWaypoint;
         private readonly HomeNote _home;
         private readonly Toggle _reveal, _rotate;
         private readonly List<MapSymbol> _found = new List<MapSymbol>();
@@ -90,7 +91,7 @@ namespace Afterfall.Presentation.UI
             side.Add(UiKit.Text("Waypoint", "subtitle"));
             _waypointInfo = side.Put(UiKit.Text("", "wrap"));
             var wpRow = side.Put(UiKit.Div("row"));
-            wpRow.Add(UiKit.Btn("Clear waypoint", () => Report(_gc.Session.ClearWaypoint()), "btn--small"));
+            _clearWaypoint = wpRow.Put(UiKit.Btn("Clear waypoint", () => Report(_gc.Session.ClearWaypoint()), "btn--small"));
             side.Add(UiKit.Text("", "muted").Keyed(() => gc.Input.UsingPad
                 ? $"{gc.Input.Name(gc.Input.WindowPick)} sets the waypoint at the cross. {gc.Input.Name(gc.Input.WindowUse)} places a marker with the name below."
                 : "Left-click the map to set the waypoint. Right-click to place a marker with the name below."));
@@ -146,11 +147,11 @@ namespace Afterfall.Presentation.UI
                 float b = MapGeometry.Bearing(me, nav.Waypoint);
                 Afterfall.Domain.World.RoadRoute route = _gc.Session.Routes.Route;
                 string way = route == null ? (_gc.Session.Routes.Planning ? "\nPlanning the way…" : "")
-                    : route.Direct ? "\nNo road helps: straight across country."
-                    : $"\nBy road: {MapGeometry.Distance(_gc.Session.Routes.Remaining)} to go ({MapGeometry.Distance(route.OffRoad)} of it off the road).\n{_gc.Session.Routes.Guidance()}";
+                    : route.Direct ? "\nNo road helps: straight across country." : "\n" + ByRoad(route);
                 _waypointInfo.text = $"{nav.WaypointLabel}: {MapGeometry.Distance(d)} {MapGeometry.Cardinal(b)} ({b:0}°){way}";
             }
             else _waypointInfo.text = "None set.";
+            UiKit.Show(_clearWaypoint, nav.HasWaypoint);
             int known = 0;
             foreach (PoiInfo poi in w.Layout.Pois)
                 if (w.Exploration.DiscoveredPois.Contains(poi.Id)) known++;
@@ -303,8 +304,8 @@ namespace Afterfall.Presentation.UI
             Vector2 local = e.localPosition;
             float vw = _viewport.resolvedStyle.width, vh = _viewport.resolvedStyle.height;
             new MapView(_cx, _cz, _mpp, vw, vh).ScreenToWorld(local.x, local.y, out float wx, out float wz);
-            _cursorInfo.text = string.Format(CultureInfo.InvariantCulture, "Cursor: X {0:0}, Z {1:0} · {2} from you", wx, wz,
-                MapGeometry.Distance(Vec3.DistanceXZ(_gc.Session.Player.Position, new Vec3(wx, 0f, wz))));
+            // With the gamepad the pointer lies still somewhere, and the cross is what points.
+            if (!_gc.Input.UsingPad) SayPlace("Cursor", wx, wz);
             if (!_pressed) return;
             if (!_dragging && (local - _pressAt).magnitude > DragThreshold) _dragging = true;
             if (_dragging)
@@ -315,6 +316,21 @@ namespace Afterfall.Presentation.UI
                 Layout();
             }
             _lastPointer = local;
+        }
+
+        /// <summary>What the cursor or the cross of the gamepad points at, and how far it is.</summary>
+        private void SayPlace(string pointer, float x, float z) =>
+            _cursorInfo.text = string.Format(CultureInfo.InvariantCulture, "{0}: X {1:0}, Z {2:0} · {3} from you", pointer, x, z,
+                MapGeometry.Distance(Vec3.DistanceXZ(_gc.Session.Player.Position, new Vec3(x, 0f, z))));
+
+        /// <summary>"By road: 4.6 km to go, 300 m of it off the road." and the next turn under it.</summary>
+        private string ByRoad(RoadRoute route)
+        {
+            RoutePlanner routes = _gc.Session.Routes;
+            string off = route.OffRoad >= 10f ? $", {MapGeometry.Distance(route.OffRoad)} of it off the road" : "";
+            string turn = route.NextTurn(routes.Along, out RouteTurn next) && next.Kind != TurnKind.Arrive
+                ? $"\n{RouteTurn.Describe(next.Kind)} in {MapGeometry.Distance(Mathf.Max(0f, next.Along - routes.Along))}." : "";
+            return $"By road: {MapGeometry.Distance(routes.Remaining)} to go{off}.{turn}";
         }
 
         private void OnUp(PointerUpEvent e)
@@ -383,8 +399,10 @@ namespace Afterfall.Presentation.UI
             keys.Add(Key(new Color32(146, 120, 108, 255), "building"));
             keys.Add(Key(new Color32(126, 166, 112, 255), "woodland"));
             keys.Add(Key(new Color32(142, 186, 222, 255), "water"));
-            keys.Add(Key(new Color32(150, 116, 82, 255), "5 m of height", true));
-            keys.Add(Key(new Color32(28, 30, 32, 255), "unexplored"));
+            keys.Add(Key(new Color32(150, 116, 82, 255), "contours every 5 m", true));
+            // Open land under the fog of the map; so dark a patch needs a light frame to be seen on the window.
+            VisualElement unexplored = keys.Put(Key(new Color32(70, 73, 62, 255), "unexplored"));
+            unexplored[0].AddToClassList("map-key-patch--dark");
             return box;
         }
 

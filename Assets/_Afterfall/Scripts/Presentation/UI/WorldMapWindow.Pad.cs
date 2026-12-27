@@ -1,6 +1,3 @@
-using System.Globalization;
-using Afterfall.Core;
-using Afterfall.Domain.World;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -12,7 +9,7 @@ namespace Afterfall.Presentation.UI
         // Screen widths a second would depend on the window; pixels feel the same at every zoom.
         private const float PadPan = 900f;
         private VisualElement _cross;
-        private bool _crossRead;
+        private Vector2? _crossRead;
 
         public string PadHelp(GameInput i) =>
             $"{i.Name(i.WindowPick)} waypoint · {i.Name(i.WindowUse)} marker · triggers zoom · right stick scrolls · D-pad buttons · {i.Name(i.Back)} back";
@@ -36,11 +33,11 @@ namespace Afterfall.Presentation.UI
             }
             if (Mathf.Abs(zoom) > 0.1f) ZoomAround(Mathf.Pow(0.2f, zoom * dt), null);
             else if (moved) Layout();
-            if (moved || !_crossRead)
+            var under = new Vector2(_cx, _cz);
+            if (_crossRead != under)
             {
-                _crossRead = true;
-                _cursorInfo.text = string.Format(CultureInfo.InvariantCulture, "Cross: X {0:0}, Z {1:0} · {2} from you", _cx, _cz,
-                    MapGeometry.Distance(Vec3.DistanceXZ(_gc.Session.Player.Position, new Vec3(_cx, 0f, _cz))));
+                _crossRead = under;
+                SayPlace("Cross", _cx, _cz);
             }
             // With LB held the buttons mean something else (LB + A opens the construction menu).
             if (onControl || input.PadShifted) return;
@@ -51,7 +48,12 @@ namespace Afterfall.Presentation.UI
         /// <summary>The cross is only there while the pad is in use.</summary>
         private void ShowCross()
         {
-            if (_cross != null) UiKit.Show(_cross, _gc.Input.UsingPad);
+            if (_cross == null) return;
+            UiKit.Show(_cross, _gc.Input.UsingPad);
+            if (_gc.Input.UsingPad || _crossRead == null) return;
+            // Back to the mouse: the line waits for the pointer to come over the map.
+            _crossRead = null;
+            _cursorInfo.text = "";
         }
     }
 }

@@ -136,7 +136,7 @@ namespace Afterfall.Services
             GiveToPlayerOrDrop(new ItemAmount(DismantleRules.NailItem, nails), "Salvaged nails");
             Practise(SkillIds.Building, 3f);
             Did(Deeds.TakeApart);
-            return OpResult.Success($"+{planks} {Content.Items.NameOf(DismantleRules.PlankItem)}  +{nails} {Content.Items.NameOf(DismantleRules.NailItem)}");
+            return OpResult.Success($"+{Names.Counted(planks, Content.Items.NameOf(DismantleRules.PlankItem))}  +{Names.Counted(nails, Content.Items.NameOf(DismantleRules.NailItem))}");
         }
 
         private void Spill(Inventory from, Vec3 position)
@@ -190,7 +190,7 @@ namespace Afterfall.Services
             ToolActions.Wear(tool);
             World.MarkChanged();
             Events.Publish(new DoorBoarded(s.Id, 0));
-            return OpResult.Success($"Took the planks off: {planks} of them and {nails} nails are still good.");
+            return OpResult.Success($"Took the planks off. Still good: {Counted.Of(planks, "plank")} and {Counted.Of(nails, "nail")}.");
         }
 
         private OpResult AtDoor(EntityId door, out Structure s, out BuildingDefinition def)

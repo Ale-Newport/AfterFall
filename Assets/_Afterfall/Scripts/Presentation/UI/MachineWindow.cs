@@ -213,7 +213,7 @@ namespace Afterfall.Presentation.UI
             }
             _progress.Set(Mathf.Clamp01((float)(g.BufferJoules / 600000.0)), $"In the burner {g.BufferJoules / 1000:0} kJ");
             PowerNetworkInfo net = Gc.Session.Power.NetworkOf(s.Id);
-            string grid = net == null ? "Not connected to anything." : $"Grid {net.Id}: gives {UiKit.Watts(g.OutputWatts)} of {UiKit.Watts(def.Generator.CapacityWatts)}, {UiKit.Watts(net.DemandWatts)} wanted. {net.Status}";
+            string grid = net == null ? "Not connected to anything." : $"Grid {net.Id} needs {UiKit.Watts(net.DemandWatts)}{(net.RunningGenerators == 1 && g.OutputWatts > net.DemandWatts + 1f ? "; the rest charges its batteries" : "")}. {net.Status}.";
             double seconds = g.OutputWatts > 1f ? (g.BufferJoules + unit * 1000) / g.OutputWatts : 0;
             _facts.text = grid + "\nThe infected hear a generator. " + (g.OutputWatts > 1f ? "" : "It burns nothing while nobody needs its power.");
             _burns.text = g.OutputWatts > 1f ? $"Lasts about {seconds / 60:0.#} min at this load" : unit > 0 ? $"{unit:0} kJ ready to burn" : "Nothing to burn";

@@ -34,7 +34,7 @@ namespace Afterfall.Presentation
             view._use = $"[E] {Verb(kind)} · {Label(kind)}";
         }
 
-        public static string Label(string kind) => kind == "tv" ? "TV cabinet" : kind == "dining" ? "dining table" : kind == "reception" ? "reception desk" : kind == "luggage" ? "luggage trolley" : kind.Replace('_', ' ');
+        public static string Label(string kind) => FittingNames.Of(kind);
 
         public static void Seat(Transform parent, Vector3 center, Quaternion rotation, Vector3 size)
         {
@@ -127,7 +127,7 @@ namespace Afterfall.Presentation
             {
                 gc.Player.TakeFrom(point, true);
                 var origin = point.ToSim();
-                gc.Ui.OpenContainer(store.Id, store.Label, () => gc.Player.TakeFrom(origin.ToUnity(), true));
+                gc.Ui.OpenContainer(store.Id, FittingNames.Title(kind), () => gc.Player.TakeFrom(origin.ToUnity(), true));
                 return;
             }
             gc.Player.Act(BodyAction.Reach, point);

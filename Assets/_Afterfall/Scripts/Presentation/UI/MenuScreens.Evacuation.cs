@@ -21,7 +21,7 @@ namespace Afterfall.Presentation.UI
             string behind = people == 0 ? "" : people == 1 ? " One person who trusted you stays behind." : $" {people} people who trusted you stay behind.";
             string saves = end.EndsRun
                 ? "This run is over." + (end.Epitaph == null ? "" : " Its saves are gone; it is remembered under Load Game, Past runs.")
-                : "This run is over. Its saves are still there: load one to have stayed.";
+                : "This run is over. Its saves are still there: load one to stay after all.";
             info.text = "Behind you the city goes dark, street by street. Nobody on the bus says a word." + behind + "\n\n" +
                 Joined(Count(w.Metrics.ZombiesKilled, "infected killed", "infected killed"), Count(w.Metrics.StructuresBuilt, "structure built", "structures built"),
                     Playtime(ui.Game.Playtime) + " played") + "\n\n" + saves;

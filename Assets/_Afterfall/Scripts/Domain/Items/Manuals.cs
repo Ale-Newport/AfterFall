@@ -84,7 +84,7 @@ namespace Afterfall.Domain.Items
             return d;
         }
 
-        /// <summary>"Building manual: +60 practice, then Building is learnt ×1.5 faster"; "" for other reads.</summary>
+        /// <summary>"Skill manual (Building) · first read: +60 practice in Building; from then on it is learnt 50 % faster"; "" for other reads.</summary>
         public static string Describe(ItemDefinition d)
         {
             string skill = SkillFor(d);
@@ -92,7 +92,7 @@ namespace Afterfall.Domain.Items
             string name = SkillRules.Info(skill).Name;
             string practice = $"first read: +{Practice(d):0} practice in {name}";
             return IsManual(d)
-                ? $"Skill manual ({name}) · {practice}, and {name} is learnt ×{Learning(d).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)} faster from then on"
+                ? $"Skill manual ({name}) · {practice}; from then on it is learnt {ModText.Learning(Learning(d))}"
                 : $"About {name} · {practice}";
         }
     }

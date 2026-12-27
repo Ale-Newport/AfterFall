@@ -509,21 +509,25 @@ namespace Afterfall.Domain.Vehicles
             }
         }
 
+        /// <summary>Why a component cannot be repaired whatever is carried ("" when it can): it is sound, or the hood is shut over it.</summary>
+        public static string RepairProblem(VehicleState v, VehicleComponent c, VehicleDefinition def) =>
+            Condition(v, c) >= 99.5f ? $"The {c.ToString().ToLowerInvariant()} needs no repair."
+            : (c == VehicleComponent.Engine || c == VehicleComponent.Battery) && def != null && def.HasHood && !v.HoodOpen
+                ? $"Open the hood first to get at the {c.ToString().ToLowerInvariant()}." : "";
+
         /// <summary>One repair of a component with materials from <paramref name="from"/>; <paramref name="skill"/> scales the condition it brings back.</summary>
         public static OpResult Repair(VehicleState v, VehicleComponent c, Inventory from, bool hasHammer, VehicleDefinition def = null, float skill = 1f)
         {
-            float now = Condition(v, c);
-            if (now >= 99.5f) return OpResult.Fail("fine", $"The {c.ToString().ToLowerInvariant()} needs no repair.");
+            string problem = RepairProblem(v, c, def);
+            if (problem.Length > 0) return OpResult.Fail(Condition(v, c) >= 99.5f ? "fine" : "hood", problem);
             if (!hasHammer && c != VehicleComponent.Battery) return OpResult.Fail("tool", "Repairs need a hammer.");
-            if ((c == VehicleComponent.Engine || c == VehicleComponent.Battery) && def != null && def.HasHood && !v.HoodOpen)
-                return OpResult.Fail("hood", $"Open the hood first to get at the {c.ToString().ToLowerInvariant()}.");
             if (c == VehicleComponent.Battery && from != null && RadioRules.FullestCarBattery(from) is int swap && swap >= 0)
                 return SwapBattery(v, from, swap);
             ItemAmount[] cost = RepairCost(c);
             if (from == null || !from.TryConsume(cost))
             {
                 var parts = new System.Collections.Generic.List<string>();
-                foreach (ItemAmount m in from?.Missing(cost) ?? new System.Collections.Generic.List<ItemAmount>(cost)) parts.Add($"{m.Quantity} {from?.Catalog.NameOf(m.ItemId) ?? m.ItemId}");
+                foreach (ItemAmount m in from?.Missing(cost) ?? new System.Collections.Generic.List<ItemAmount>(cost)) parts.Add(Names.Counted(m.Quantity, from?.Catalog.NameOf(m.ItemId) ?? m.ItemId));
                 return OpResult.Fail("materials", "Repair needs " + string.Join(", ", parts) + ".");
             }
             switch (c)

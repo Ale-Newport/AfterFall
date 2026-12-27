@@ -207,7 +207,7 @@ namespace Afterfall.Domain.Survival
                 string line = ModText.Describe(kv.Key, kv.Value);
                 if (line.Length > 0) lines.Add(line);
             }
-            if (Math.Abs(t.Learning - 1f) > 0.001f) lines.Add(ModText.Describe("", t.Learning, "Everything you learn"));
+            if (Math.Abs(t.Learning - 1f) > 0.001f) lines.Add(ModText.Learns("everything", t.Learning));
             return lines;
         }
 

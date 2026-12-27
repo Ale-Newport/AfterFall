@@ -86,7 +86,7 @@ namespace Afterfall.Presentation.UI
                 LoggedMessage m = feed.Log[i];
                 var row = _messages.Put(UiKit.Div("journal-message", "toast--" + m.Severity));
                 row.Add(UiKit.Text(m.When + (m.Count > 1 ? $"  ·  {m.Count} times" : ""), "journal-message-when"));
-                row.Add(UiKit.Text(Gc.Input.Hint(m.Text), "wrap"));
+                row.Add(UiKit.Text("", "wrap").Keyed(() => Gc.Input.Hint(m.Text)));
             }
         }
 

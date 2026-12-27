@@ -287,7 +287,7 @@ namespace Afterfall.Domain.Industry
         private string Describe(List<ItemAmount> items)
         {
             var parts = new List<string>();
-            foreach (ItemAmount a in items) parts.Add($"{a.Quantity} {_content.Items.NameOf(a.ItemId)}");
+            foreach (ItemAmount a in items) parts.Add(Names.Counted(a.Quantity, _content.Items.NameOf(a.ItemId)));
             return string.Join(", ", parts);
         }
 

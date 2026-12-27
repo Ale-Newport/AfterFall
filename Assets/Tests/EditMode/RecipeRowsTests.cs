@@ -128,18 +128,73 @@ namespace Afterfall.Tests
             fire.Heater.Lit = false;
             s.RecipeBook.Refresh();
             Assert.AreEqual("", s.RecipeBook.StationsHere());
-            Assert.AreEqual("Campfire", s.RecipeBook.IdleHere());
+            Assert.AreEqual("Campfire: not burning.", s.RecipeBook.AroundHere());
             fire.Enabled = fire.Heater.Lit = true;
             fire.Heater.BurnRemaining = 600f;
             TestSupport.Run(s, 1);
             s.RecipeBook.Refresh();
-            Assert.AreEqual("Campfire", s.RecipeBook.StationsHere());
-            Assert.AreEqual("", s.RecipeBook.IdleHere());
+            Assert.AreEqual("At hand: Campfire.", s.RecipeBook.AroundHere());
+
+            // A cooker without power beside the fire: both are told.
+            string cooker = s.Content.Buildings.Values.First(b => b.Cooker != null && !string.IsNullOrEmpty(b.CraftingStation)).Id;
+            Structure cold = TestSupport.Build(s.World, cooker, s.Player.Position);
+            s.RecipeBook.Refresh();
+            TestSupport.Run(s, 1);
+            s.RecipeBook.Refresh();
+            Assert.AreEqual($"At hand: Campfire. {s.Content.Building(cooker).Name}: no power.", s.RecipeBook.AroundHere());
+            s.World.RemoveStructure(cold.Id);
+
+            // The gas stove of a kitchen cooks like a campfire, and is called what it is.
+            Structure stove = TestSupport.Build(s.World, "stove", s.Player.Position);
+            TestSupport.Run(s, 1);
+            s.RecipeBook.Refresh();
+            Assert.AreEqual("At hand: Campfire, Gas Stove (works as a campfire).", s.RecipeBook.AroundHere());
+            s.World.RemoveStructure(stove.Id);
             s.World.RemoveStructure(fire.Id);
             TestSupport.Run(s, 1);
             s.RecipeBook.Refresh();
             Assert.AreEqual("", s.RecipeBook.StationsHere());
-            Assert.AreEqual("", s.RecipeBook.IdleHere(), "nothing is out of order where nothing stands");
+            Assert.AreEqual("No station here. Many recipes need one.", s.RecipeBook.AroundHere(), "nothing is out of order where nothing stands");
+        }
+
+        // Both cook, so the recipes stand as they stood; what they are cooked at has another name.
+        [Test]
+        public void OneFireLeftForAnother_IsCalledByTheNameOfTheOneAtHand()
+        {
+            GameSession s = TestSupport.NewSession(83);
+            Vec3 camp = s.Player.Position, kitchen = camp + new Vec3(40f, 0f, 0f);
+            Structure fire = s.World.StructuresNear(camp, 3f).First(x => x.Heater != null);
+            fire.Enabled = fire.Heater.Lit = true;
+            fire.Heater.BurnRemaining = 600f;
+            TestSupport.Build(s.World, "stove", kitchen);
+            s.RecipeBook.Refresh();
+            foreach ((Vec3 at, string said) in new[]
+            {
+                (camp, "At hand: Campfire."), (kitchen, "At hand: Gas Stove (works as a campfire)."), (camp, "At hand: Campfire.")
+            })
+            {
+                s.Player.Position = at;
+                s.RecipeBook.Refresh();
+                Assert.AreEqual(said, s.RecipeBook.AroundHere());
+                Assert.IsFalse(s.RecipeBook.Refresh(), "standing still there is nothing to work out again");
+            }
+        }
+
+        [Test]
+        public void OfTwoCookers_TheOneThatWorksIsEnough()
+        {
+            GameSession s = TestSupport.NewSession(83);
+            foreach (Structure x in s.World.StructuresNear(s.Player.Position, 6f).ToList()) s.World.RemoveStructure(x.Id);
+            BuildingDefinition def = s.Content.Buildings.Values.First(b => b.Cooker != null && b.CraftingStation == "campfire");
+            Structure hot = TestSupport.Build(s.World, def.Id, s.Player.Position);
+            TestSupport.Build(s.World, def.Id, s.Player.Position + new Vec3(1f, 0f, 0f));
+            hot.Power.Powered = true;
+            s.RecipeBook.Refresh();
+            Assert.AreEqual($"At hand: {def.Name} (works as a campfire).", s.RecipeBook.AroundHere());
+            hot.Power.Powered = false;
+            TestSupport.Run(s, 1);
+            s.RecipeBook.Refresh();
+            Assert.AreEqual($"{def.Name}: no power.", s.RecipeBook.AroundHere(), "one line for both");
         }
 
         [Test]

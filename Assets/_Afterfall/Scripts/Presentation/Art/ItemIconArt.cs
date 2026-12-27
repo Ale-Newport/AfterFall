@@ -73,10 +73,40 @@ namespace Afterfall.Presentation.Art
             Rgba tint = Rgba.Hex(colorHex, new Rgba(0.6f, 0.6f, 0.6f));
             if (itemId != null && Drawings.TryGetValue(itemId, out Action<IconCanvas> draw)) draw(art);
             else CategorySymbol(art, category, tint);
-            art.Outline(2.2f, Ink.WithAlpha(0.92f));
-            art.Shadow(1.2f, 2.6f, 4.5f, new Rgba(0f, 0f, 0f, 0.5f));
+            Finish(art);
             return art;
         }
+
+        /// <summary>
+        /// What every item icon ends with: a dark edge and a soft shadow. Dark steel, black cloth and thin tools would sink into
+        /// the dark slot that way: what is dark is lit more strongly, and where thing and edge together stay dark a light rim
+        /// takes the place of most of the edge, the darker the brighter.
+        /// </summary>
+        public static void Finish(IconCanvas art)
+        {
+            const float edge = 2.2f, lit = 0.4f;
+            float light = art.Lightness();
+            if (light < lit)
+            {
+                float k = Math.Min(2.2f, lit / Math.Max(light, 0.01f));
+                art.Lighten(k, Math.Min(0.1f, lit - light * k));
+            }
+            // How it would look with the dark edge.
+            IconCanvas edged = art.Layer();
+            edged.Draw(art);
+            edged.Outline(edge, Ink.WithAlpha(0.92f));
+            float dark = Math.Max(0f, Math.Min(1f, (0.44f - edged.Lightness()) / 0.2f));
+            if (dark > 0f)
+            {
+                // Between two light lines a thin tool would look hollow, so the edge gives way.
+                art.Outline(edge - 1.4f * dark, Ink.WithAlpha(0.92f));
+                art.Outline(1.9f, RimLight.WithAlpha(0.7f * dark));
+            }
+            else Array.Copy(edged.Px, art.Px, art.Px.Length);
+            art.Shadow(1.2f, 2.6f, 4.5f, new Rgba(0f, 0f, 0f, 0.5f));
+        }
+
+        private static readonly Rgba RimLight = new Rgba(0.86f, 0.83f, 0.74f);
 
         // ------------------------------------------------------------ shared palette
 

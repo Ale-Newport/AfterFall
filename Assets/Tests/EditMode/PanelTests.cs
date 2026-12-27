@@ -192,6 +192,11 @@ namespace Afterfall.Tests
         [TestCase("Close (Esc)", true)]
         [TestCase("Close (B)", false)]
         [TestCase("Choose a stack to take it out.", false)]
+        [TestCase("Show performance overlay (F3)", true)]
+        [TestCase("Cursor: X 1508, Z 3600 · 514 m from you", true)]
+        [TestCase("Cross: X 1508, Z 3600 · 514 m from you", false)]
+        [TestCase("Cruise speed 24 m/s; the mouse wheel changes it in flight.", true)]
+        [TestCase("Toggle flight (LB + right stick press)", false)]
         public void ATextForTheMouse_IsFound(string text, bool found) => Assert.AreEqual(found, PanelCheck.ForTheMouse(text));
 
         [Test]

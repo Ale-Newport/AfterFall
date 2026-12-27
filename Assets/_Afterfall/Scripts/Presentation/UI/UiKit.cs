@@ -294,7 +294,7 @@ namespace Afterfall.Presentation.UI
             string condition = fuel ? " · fuel " + Afterfall.Domain.Vehicles.FuelRules.CanLabel(stack, catalog) : def.HasDurability ? $" · durability {stack.Durability}/{def.MaxDurability}" : "";
             Item = def;
             Title = def.Name + (stack.Quantity > 1 ? " ×" + stack.Quantity : "") + (stack.IsTagged ? " — " + stack.Tag : "");
-            About = def.Description;
+            About = ItemWords.About(def);
             Facts = $"{def.Weight * stack.Quantity:0.##} kg" + condition;
             HoverText = Title + "\n" + About + "\n" + Facts;
         }

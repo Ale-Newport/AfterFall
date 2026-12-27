@@ -205,11 +205,11 @@ namespace Afterfall.Presentation.UI
             left.Add(UiKit.Text("Creative: free, instant building with every blueprint; the survivor is never harmed. Placement rules still apply.", "muted"));
             left.Add(UiKit.Text("Free flight", "subtitle"));
             var flightRow = left.Put(UiKit.Div("row", "wrap-row"));
-            flightRow.Add(UiKit.Btn(_ui.App.Input.Hint("Toggle flight (F7)"), () =>
+            flightRow.Add(UiKit.Btn("", () =>
             {
                 _ui.CloseWindow();
                 _gc.ToggleFlight();
-            }, "btn--small"));
+            }, "btn--small").Keyed(() => _gc.Input.Hint("Toggle flight (F7)")));
             flightRow.Add(UiKit.Btn("Slower", () => _gc.Player.Flight.SetSpeed(_gc.Player.Flight.Speed * 0.5f), "btn--small"));
             flightRow.Add(UiKit.Btn("Faster", () => _gc.Player.Flight.SetSpeed(_gc.Player.Flight.Speed * 2f), "btn--small"));
             _flightInfo = left.Put(UiKit.Text("", "muted"));
@@ -282,7 +282,7 @@ namespace Afterfall.Presentation.UI
 
             // ------------------------------------------------------------ debug
             VisualElement debug = Page(Tab.Debug).Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
-            debug.Add(UiKit.Text(_ui.App.Input.Hint("Diagnostics overlay (F3) sections"), "subtitle"));
+            debug.Add(UiKit.Text("", "subtitle").Keyed(() => _gc.Input.Hint("Diagnostics overlay (F3) sections")));
             var toggles = debug.Put(UiKit.Div("row", "wrap-row"));
             foreach (DiagnosticSection s in new[] { DiagnosticSection.Performance, DiagnosticSection.Simulation, DiagnosticSection.Entities, DiagnosticSection.Position, DiagnosticSection.Navigation, DiagnosticSection.Power, DiagnosticSection.Economy, DiagnosticSection.Saves })
             {
@@ -296,11 +296,11 @@ namespace Afterfall.Presentation.UI
                 t.style.marginRight = 14;
             }
             var overlayRow = debug.Put(UiKit.Div("row"));
-            overlayRow.Add(UiKit.Btn(_ui.App.Input.Hint("Show / hide overlay (F3)"), () =>
+            overlayRow.Add(UiKit.Btn("", () =>
             {
                 _gc.Settings.ShowFps = !_gc.Settings.ShowFps;
                 _gc.Settings.Save();
-            }, "btn--small"));
+            }, "btn--small").Keyed(() => _gc.Input.Hint("Show / hide overlay (F3)")));
             debug.Add(UiKit.Text("Test spawns", "subtitle"));
             var testRow = debug.Put(UiKit.Div("row", "wrap-row"));
             testRow.Add(UiKit.Btn("Wanderer 12 m ahead", () => Report(_gc.Session.Creative.SpawnInfected(Ahead(12f).ToSim(), "wanderer")), "btn--small"));
@@ -338,7 +338,8 @@ namespace Afterfall.Presentation.UI
             UiKit.SetClass(_creativeButton, "btn--selected", settings.IsCreative());
             UiKit.SetClass(_survivalButton, "btn--selected", !settings.IsCreative());
             FreeFlight flight = _gc.Player.Flight;
-            _flightInfo.text = flight.Active ? $"Flying at {flight.CurrentSpeed:0} m/s (cruise {flight.Speed:0} m/s, ×{FreeFlight.BoostFactor:0} with Shift)" : $"Landed. Cruise speed {flight.Speed:0} m/s; the mouse wheel changes it in flight.";
+            _flightInfo.text = flight.Active ? $"Flying at {flight.CurrentSpeed:0} m/s (cruise {flight.Speed:0} m/s, ×{FreeFlight.BoostFactor:0} with {_gc.Input.Name(_gc.Input.Sprint)})"
+                : $"Landed. Cruise speed {flight.Speed:0} m/s; " + _gc.Input.Hint(_gc.Input.UsingPad ? "hold [LB] and move the right stick to change it in flight." : "the mouse wheel changes it in flight.");
             Vec3 p = _gc.Session.Player.Position;
             _positionInfo.text = string.Format(CultureInfo.InvariantCulture, "You are at X {0:0.0}, Y {1:0.0}, Z {2:0.0} (map {3:0} m across)", p.X, p.Y, p.Z, _gc.Session.World.Layout.Size);
             _targetInfo.text = ContainerTarget(out string label) != EntityId.None ? $"Container target: {label}" : "Container target: none — open a container first.";
@@ -529,7 +530,7 @@ namespace Afterfall.Presentation.UI
                 string.IsNullOrEmpty(d.Family) ? "" : $"\n{Words(d.Family)}" + (string.IsNullOrEmpty(d.Subcategory) ? "" : " / " + Words(d.Subcategory)) + $" · {Words(d.Rarity)}",
                 ItemFamilies.CapabilitiesOf(d).Count > 0 ? " · " + string.Join(", ", ItemFamilies.CapabilitiesOf(d)) : "",
                 d.Tags != null && d.Tags.Length > 0 ? "\ntags " + string.Join(", ", d.Tags) : "");
-            _detailDesc.text = _ui.App.Input.Hint(d?.Description) ?? "";
+            _detailDesc.text = d == null ? "" : _ui.App.Input.Hint(ItemWords.About(d));
             _favorite.text = d != null && Ids(_gc.Settings.CreativeFavorites).Contains(d.Id) ? "★" : "☆";
         }
 

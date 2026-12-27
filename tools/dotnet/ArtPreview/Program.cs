@@ -301,6 +301,29 @@ internal static class Program
         return false;
     }
 
+    /// <summary>
+    /// How far an icon is, on the whole, from the ground of a filled slot (0 to 1), at the size it has there: the mean
+    /// difference in lightness over all it covers.
+    /// </summary>
+    private static float Contrast(IconCanvas icon)
+    {
+        const int size = 64;
+        const float ground = 0.2f;
+        var px = new float[size * size * 4];
+        for (int i = 0; i < px.Length; i++) px[i] = ground;
+        Paste(px, size, icon, 0, 0, size);
+        float sum = 0f, area = 0f;
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                int d = (y * size + x) * 4, s = (y * (icon.Size / size) * icon.Size + x * (icon.Size / size)) * 4;
+                if (icon.Px[s + 3] < 0.6f) continue;
+                sum += Math.Abs(px[d] * 0.3f + px[d + 1] * 0.59f + px[d + 2] * 0.11f - ground);
+                area += 1f;
+            }
+        return area > 0f ? sum / area : 0f;
+    }
+
     /// <summary>Checks every catalogue item's model and writes item_visuals.json; returns 1 when any is broken.</summary>
     private static int Catalog(string outDir)
     {
@@ -332,12 +355,14 @@ internal static class Program
             for (int i = 3; i < icon.Px.Length; i += 4) coverage += icon.Px[i];
             coverage /= icon.Size * icon.Size;
             if (problem == null && coverage < 0.02f) problem = "icon is empty";
+            float contrast = Contrast(ItemIconRenderer.IconFor(item));
+            if (problem == null && contrast < 0.1f) problem = $"icon hardly stands out from its slot ({contrast:0.000})";
             if (problem != null && hasArt)
             {
                 bad++;
                 Console.Error.WriteLine($"{item.Id}: {problem}");
             }
-            rows[item.Id] = new { shape = model.Shape, standIn = model.Fallback || awaiting != null, awaiting, handDrawn = ItemIconArt.HasDrawing(item.Id), triangles = model.Mesh.TriangleCount, iconCoverage = Math.Round(coverage, 3), problem };
+            rows[item.Id] = new { shape = model.Shape, standIn = model.Fallback || awaiting != null, awaiting, handDrawn = ItemIconArt.HasDrawing(item.Id), triangles = model.Mesh.TriangleCount, iconCoverage = Math.Round(coverage, 3), iconContrast = Math.Round(contrast, 3), problem };
         }
         File.WriteAllText(Path.Combine(outDir, "item_visuals.json"), JsonSerializer.Serialize(new { shapes = ItemShapes.All.Select(s => s.Name).OrderBy(n => n).ToArray(), items = rows }, new JsonSerializerOptions { WriteIndented = true }));
         int own = rows.Values.Count(r => !(bool)r.GetType().GetProperty("standIn").GetValue(r));

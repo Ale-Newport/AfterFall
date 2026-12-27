@@ -286,7 +286,7 @@ namespace Afterfall.Presentation
                 return;
             }
             PlayAt("zombie_attack", position + Vector3.up * InfectedVoiceRules.MouthHeight(_gc.Session.Zombies.LiesLow(z)), 0.9f);
-            if (!InfectedVoiceRules.StrikesAnother(z)) SetCaption($"[Infected lunges {Direction(position)}]", CaptionRank.Danger, "lunge");
+            if (!InfectedVoiceRules.StrikesAnother(z)) SetCaption($"[An infected lunges — {Direction(position)}]", CaptionRank.Danger, "lunge");
             else if (Metres(position) < InfectedVoiceRules.Reach) SetCaption($"[An infected attacks somebody {Direction(position)}]", CaptionRank.News, "others");
         }
 

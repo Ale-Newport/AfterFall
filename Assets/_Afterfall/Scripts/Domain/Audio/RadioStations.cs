@@ -225,7 +225,7 @@ namespace Afterfall.Domain.Audio
             return text;
         }
 
-        private static string InHours(double hours) => hours < 1.0 ? "within the hour" : hours < 1.5 ? "in one hour" : $"in {Math.Round(hours):0} hours";
+        private static string InHours(double hours) => hours < 1.0 ? "within the hour" : hours < 1.5 ? "in one hour" : $"in {WeatherForecast.WholeHours(hours)} hours";
 
         // ------------------------------------------------------------------ music
 

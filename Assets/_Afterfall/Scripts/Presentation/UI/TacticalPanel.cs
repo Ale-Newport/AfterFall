@@ -5,6 +5,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Industry;
+using Afterfall.Domain.Items;
 using Afterfall.Domain.Power;
 using Afterfall.Domain.World;
 using Afterfall.Services;
@@ -122,8 +123,8 @@ namespace Afterfall.Presentation.UI
             Afterfall.Domain.Weather.WeatherReadout weather = _gc.Session.WeatherNow;
             Afterfall.Domain.Weather.WeatherForecast forecast = _gc.Session.Forecast();
             string sky = $"\nWeather: {Afterfall.Domain.Weather.WeatherTuning.Describe(weather.Kind)}, {weather.OutdoorC:0} °C{(forecast.ColdSnapActive ? " (cold snap)" : "")}";
-            if (forecast.StormInHours >= 0) sky += $"\n! Storm expected in about {forecast.StormInHours:0.#} h";
-            if (forecast.ColdSnapInHours >= 0) sky += $"\n! Cold snap expected in about {forecast.ColdSnapInHours:0.#} h";
+            if (forecast.StormInHours >= 0) sky += $"\n! Storm expected {forecast.StormWhen}";
+            if (forecast.ColdSnapInHours >= 0) sky += $"\n! Cold snap expected {forecast.ColdSnapWhen}";
             if (forecast.ByRadio && forecast.NextInHours >= 0 && forecast.NextKind != Afterfall.Domain.Weather.WeatherKind.Storm)
                 sky += $"\nRadio: {Afterfall.Domain.Weather.WeatherTuning.Describe(forecast.NextKind).ToLowerInvariant()} {forecast.NextWhen}";
             _threat.text = $"Noise/attention: {t.Heat:0}%\nInfected recently seen: {seen}{raid}{sky}";
@@ -196,7 +197,7 @@ namespace Afterfall.Presentation.UI
             if (!s.IsComplete)
             {
                 var remaining = _gc.Session.Construction.RemainingCost(s);
-                detail.Add(remaining.Count == 0 ? "All materials delivered — someone must do the construction work." : "Still needs: " + string.Join(", ", remaining.Select(a => $"{a.Quantity} {_gc.Session.Content.Items.NameOf(a.ItemId)}")));
+                detail.Add(remaining.Count == 0 ? "All materials delivered — someone must do the construction work." : "Still needs: " + string.Join(", ", remaining.Select(a => Names.Counted(a.Quantity, _gc.Session.Content.Items.NameOf(a.ItemId)))));
                 detail.Add(_gc.Input.Hint("Orders are carried out by people: walk there and [Hold E] to build."));
             }
             if (s.Machine != null) detail.Add($"Cycles completed: {s.Machine.CompletedCycles}");
@@ -268,7 +269,7 @@ namespace Afterfall.Presentation.UI
                 foreach (RecipeDefinition r in order.Select(e => e.Recipe).OrderBy(x => x.Id == s.Machine.RecipeId ? 0 : 1))
                 {
                     bool unlocked = _gc.Session.World.Tech.IsUnlocked(r.RequiredTech);
-                    string label = $"{r.Name}  ({string.Join(" + ", r.Inputs.Select(a => $"{a.Quantity} {_gc.Session.Content.Items.NameOf(a.ItemId)}"))} → {string.Join(", ", r.Outputs.Select(a => $"{a.Quantity} {_gc.Session.Content.Items.NameOf(a.ItemId)}"))})";
+                    string label = $"{r.Name}  ({string.Join(" + ", r.Inputs.Select(a => Names.Counted(a.Quantity, _gc.Session.Content.Items.NameOf(a.ItemId))))} → {string.Join(", ", r.Outputs.Select(a => Names.Counted(a.Quantity, _gc.Session.Content.Items.NameOf(a.ItemId))))})";
                     Button b = UiKit.Btn(unlocked ? label : "Locked: " + r.Name, () => { Toast(_gc.Session.SetMachineRecipe(id, r.Id)); _builtFor = EntityId.None; }, "btn--small", "btn--list");
                     if (s.Machine.RecipeId == r.Id) b.AddToClassList("btn--selected");
                     if (!unlocked) b.AddToClassList("btn--disabled");

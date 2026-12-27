@@ -16,7 +16,7 @@ namespace Afterfall.Presentation
             if (Time.time < _nextCall || d > 60f) return;
             _nextCall = Time.time + Random.Range(0.4f, 0.9f);
             PlayAt("infected_scream", position + Vector3.up * InfectedVoiceRules.MouthHeight(z != null && _gc.Session.Zombies.LiesLow(z)), 0.9f, 0.1f);
-            SetCaption($"[An infected calls the others {Direction(position)}, {InfectedVoiceRules.Distance(d)}]", CaptionRank.Threat, "call");
+            SetCaption($"[An infected calls the others — {Direction(position)}, {InfectedVoiceRules.Distance(d)}]", CaptionRank.Threat, "call");
             if (d < 45f) Disturb();
             _infected.Answer(position);
         }

@@ -312,7 +312,7 @@ namespace Afterfall.Domain.Power
                 g.Generator.OutputWatts = share;
                 g.Generator.Running = true;
                 BurnFuel(g, share * dt);
-                g.Generator.Status = share > 0.5f ? $"Running — {share:0} W of {cap:0} W" : "Running — idle (no load)";
+                g.Generator.Status = share > 0.5f ? $"Running, giving {share:0} of {cap:0} W" : "Running, nothing takes its power";
             }
             foreach (EntityId id in net.Members)
             {

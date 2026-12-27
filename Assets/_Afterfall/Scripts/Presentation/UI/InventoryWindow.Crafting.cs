@@ -203,7 +203,7 @@ namespace Afterfall.Presentation.UI
                 default: Tag(row, where, null); break;
             }
             UiKit.SetClass(row.Button, "btn--selected", r.Id == _recipe);
-            UiKit.SetClass(row.Button, "btn--disabled", e.Standing != RecipeStanding.Ready);
+            UiKit.SetClass(row.Button, "recipe-row--far", e.Standing != RecipeStanding.Ready && r.Id != _recipe);
         }
 
         private static void Tag(Row row, string text, string tone)
@@ -221,12 +221,7 @@ namespace Afterfall.Presentation.UI
 
         private void RefreshRecipes(Inventory inv)
         {
-            if (_book.Refresh() || _stationsHere.text.Length == 0)
-            {
-                string here = _book.StationsHere(), idle = _book.IdleHere();
-                _stationsHere.text = here.Length > 0 ? "At hand: " + here + "."
-                    : idle.Length > 0 ? idle + ": does not work now. A fire has to burn, a cooker needs power." : "No station here. Many recipes need one.";
-            }
+            if (_book.Refresh() || _stationsHere.text.Length == 0) _stationsHere.text = _book.AroundHere();
             RowChange change = _order.Update(_book.Revision, Ui.Browses(_recipeList, _overList));
             if (change == RowChange.Order)
             {
@@ -265,7 +260,7 @@ namespace Afterfall.Presentation.UI
                 _recipeShown = _recipe;
                 UiKit.SetIcon(_recipeIcon, OutputOf(r, items));
                 _recipeName.text = r.Name;
-                string outs = string.Join(", ", r.Outputs.Select(a => $"{a.Quantity} × {Name(a.ItemId)}"));
+                string outs = string.Join(", ", r.Outputs.Select(a => Names.Counted(a.Quantity, Name(a.ItemId))));
                 _recipeMeta.text = $"Makes {outs} · {r.Duration:0.#} s · {(r.IsHandRecipe ? "by hand" : "at a " + CraftingRules.StationName(r.Station))}";
                 _ingredients.Clear();
                 _ingredientChips.Clear();

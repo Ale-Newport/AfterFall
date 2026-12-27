@@ -21,7 +21,7 @@ namespace Afterfall.Domain.Items
             if (!to.Accepts(itemId))
                 return OpResult.Fail("rejected", $"{to.Label} does not accept {from.Catalog.NameOf(itemId)}.");
             if (!to.CanAccept(itemId, quantity))
-                return OpResult.Fail("no_space", $"{to.Label} has no room for {quantity} {from.Catalog.NameOf(itemId)}.");
+                return OpResult.Fail("no_space", $"{to.Label} has no room for {Names.Counted(quantity, from.Catalog.NameOf(itemId))}.");
 
             var taken = new List<ItemStack>();
             if (!from.TryTake(itemId, quantity, taken)) return OpResult.Fail("insufficient", "Items became unavailable.");
@@ -30,7 +30,7 @@ namespace Afterfall.Domain.Items
             if (!to.CanFitStacks(taken))
             {
                 AddAll(from, taken);
-                return OpResult.Fail("no_space", $"{to.Label} has no room for {quantity} {from.Catalog.NameOf(itemId)}.");
+                return OpResult.Fail("no_space", $"{to.Label} has no room for {Names.Counted(quantity, from.Catalog.NameOf(itemId))}.");
             }
             if (!AddAll(to, taken))
             {
@@ -119,7 +119,7 @@ namespace Afterfall.Domain.Items
             if (!to.TryReserveSpace(itemId, quantity, out ReservationToken dst))
             {
                 from.ReleaseReservation(src);
-                return OpResult.Fail("no_space", $"{to.Label} cannot accept {quantity} {from.Catalog.NameOf(itemId)}.");
+                return OpResult.Fail("no_space", $"{to.Label} cannot accept {Names.Counted(quantity, from.Catalog.NameOf(itemId))}.");
             }
             ticket = new TransferTicket
             {

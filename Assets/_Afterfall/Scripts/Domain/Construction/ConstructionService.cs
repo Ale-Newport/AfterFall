@@ -256,7 +256,7 @@ namespace Afterfall.Domain.Construction
             if (remaining.Count > 0)
             {
                 var parts = new List<string>();
-                foreach (ItemAmount a in remaining) parts.Add($"{a.Quantity} {_content.Items.NameOf(a.ItemId)}");
+                foreach (ItemAmount a in remaining) parts.Add(Names.Counted(a.Quantity, _content.Items.NameOf(a.ItemId)));
                 return OpResult.Fail("missing_materials", "Needs " + string.Join(", ", parts) + ".");
             }
             int tool = def.NeedsTool ? PlacementRules.ToolSlot(def, workerInventory) : -1;
@@ -363,7 +363,7 @@ namespace Afterfall.Domain.Construction
             bool durable = _content.Items.TryGet(s.SourceItem, out ItemDefinition item) && item.HasDurability;
             ItemState state = ItemState.Normalize(s.SourceState);
             bool kept = to != null && to.TryAdd(s.SourceItem, 1, durable ? s.SourceDurability : -1, state);
-            if (!kept) CreateDrop(new List<ItemStack> { new ItemStack(s.SourceItem, 1, durable ? s.SourceDurability : 0, null, state) }, s.Position, "The " + name, false);
+            if (!kept) CreateDrop(new List<ItemStack> { new ItemStack(s.SourceItem, 1, durable ? s.SourceDurability : 0, null, state) }, s.Position, _content.Items.NameOf(s.SourceItem), false);
             _world.RemoveStructure(s.Id);
             _bus?.Publish(new BuildingRemoved(s.Id, s.DefId, "packed up"));
             string done = item != null && FurnitureRules.OnWall(item.Furniture) ? "Took down" : "Packed up";
@@ -432,7 +432,7 @@ namespace Afterfall.Domain.Construction
             if (!from.TryConsume(cost))
             {
                 var parts = new List<string>();
-                foreach (ItemAmount m in from.Missing(cost)) parts.Add($"{m.Quantity} {_content.Items.NameOf(m.ItemId)}");
+                foreach (ItemAmount m in from.Missing(cost)) parts.Add(Names.Counted(m.Quantity, _content.Items.NameOf(m.ItemId)));
                 return OpResult.Fail("missing_materials", "Repair needs " + string.Join(", ", parts) + ".");
             }
             bool wasBroken = def.IsBroken(s.Health);

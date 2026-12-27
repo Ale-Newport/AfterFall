@@ -305,7 +305,7 @@ namespace Afterfall.Domain.Farming
             plot.Crop.Mulched = false;
             foreach (ItemAmount a in yield) _tech?.Record(UnlockTrigger.CraftItem, a.ItemId, a.Quantity);
             string how = plan.Reap ? (reaper >= 0 ? $" with the {tool}" : " by hand (a scythe or sickle would save half of it)") : "";
-            return OpResult.Success($"Harvested {crop} {_content.Items.NameOf(plan.Crop)}{how}" + (seeds > 0 ? $" and {Counted.Of(seeds, "seed")}." : "."));
+            return OpResult.Success($"Harvested {Names.Counted(crop, _content.Items.NameOf(plan.Crop))}{how}" + (seeds > 0 ? $" and {Counted.Of(seeds, "seed")}." : "."));
         }
 
         /// <summary>The slot of a tool in <paramref name="inv"/> that reaps (a scythe, a sickle), or -1.</summary>

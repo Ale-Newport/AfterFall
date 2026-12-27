@@ -99,7 +99,10 @@ namespace Afterfall.Tests
             ItemCatalog items = s.Content.Items;
             Tools(s, "jack", "lug_wrench");
 
-            Assert.IsTrue(Fit(s, v, "modern_brake").Ok);
+            Assert.AreEqual("", VehicleFitRules.Handling(v, items), "nothing to tell of a car as it was built");
+            OpResult brakes = Fit(s, v, "modern_brake");
+            Assert.IsTrue(brakes.Ok);
+            StringAssert.Contains("it brakes 20 % harder", brakes.Message);
             Assert.AreEqual(def.BrakeTorque * 1.2f, VehicleFitRules.BrakeTorque(v, def, items), 1e-2);
             Assert.IsTrue(Fit(s, v, "old_brake").Ok, "worn brakes can replace good ones");
             Assert.AreEqual(def.BrakeTorque * 0.85f, VehicleFitRules.BrakeTorque(v, def, items), 1e-2);
@@ -121,6 +124,7 @@ namespace Afterfall.Tests
 
             // Shock absorbers soak up a crash.
             Assert.IsTrue(Fit(s, v, "modern_suspension").Ok);
+            Assert.AreEqual("Brakes 15 % less hard · takes 30 % less in a crash", VehicleFitRules.Handling(v, items));
             v.Body = 100f;
             s.Vehicles.ReportCrash(v.Id, 20f);
             Assert.AreEqual(100f - 16f * 2.2f * 0.7f, v.Body, 1e-2);

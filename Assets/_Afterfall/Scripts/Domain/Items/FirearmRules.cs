@@ -186,7 +186,7 @@ namespace Afterfall.Domain.Items
                 if (checkOnly) return OpResult.Success("");
                 if (!inv.TryRemove(ammo, n)) return OpResult.Fail("reserved", "Those rounds are set aside.");
                 inv.SetSlotRaw(slot, inv.GetSlot(slot).WithState(state.WithRounds(state.Rounds + n)));
-                return OpResult.Success($"Loaded {n} {ammoName} ({state.Rounds + n}/{gun.Firearm.Capacity}).");
+                return OpResult.Success($"Loaded {Names.Counted(n, ammoName)} ({state.Rounds + n}/{gun.Firearm.Capacity}).");
             }
 
             string magId = gun.Firearm.Magazine;
@@ -273,14 +273,14 @@ namespace Afterfall.Domain.Items
             {
                 if (!inv.TryAdd(state.Magazine, 1, -1, MagazineState(state.Rounds))) return OpResult.Fail("inventory_full", "No room in the backpack for the magazine.");
                 inv.SetSlotRaw(slot, inv.GetSlot(slot).WithState(state.WithMagazine(null, 0)));
-                return OpResult.Success($"Took the {items.NameOf(state.Magazine)} out ({state.Rounds} rounds).");
+                return OpResult.Success($"Took the {items.NameOf(state.Magazine)} out ({Afterfall.Core.Counted.Of(state.Rounds, "round")}).");
             }
             if (state.Rounds <= 0) return OpResult.Fail("empty", $"The {def.Name} is not loaded.");
             string ammo = AmmoOf(def);
             if (inv.SpaceFor(ammo) < state.Rounds) return OpResult.Fail("inventory_full", "No room in the backpack for the rounds.");
             inv.SetSlotRaw(slot, st.WithState(state.WithRounds(0)));
             inv.TryAdd(ammo, state.Rounds);
-            return OpResult.Success($"Unloaded {state.Rounds} {items.NameOf(ammo)}.");
+            return OpResult.Success($"Unloaded {Names.Counted(state.Rounds, items.NameOf(ammo))}.");
         }
 
         /// <summary>Fits the accessory in <paramref name="partSlot"/> to the firearm in <paramref name="gunSlot"/> (one per slot).</summary>

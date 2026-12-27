@@ -47,7 +47,7 @@ namespace Afterfall.Domain.Crafting
             if (check.Missing.Count > 0 && check.Reason.Length == 0)
             {
                 var parts = new List<string>();
-                foreach (ItemAmount m in check.Missing) parts.Add($"{m.Quantity} {source.Catalog.NameOf(m.ItemId)}");
+                foreach (ItemAmount m in check.Missing) parts.Add(Names.Counted(m.Quantity, source.Catalog.NameOf(m.ItemId)));
                 check.Reason = "Missing " + string.Join(", ", parts);
             }
             if (recipe.NeedsTools)
@@ -79,6 +79,10 @@ namespace Afterfall.Domain.Crafting
                 case "workshop": return "Machine Workshop";
                 case "campfire": return "Campfire";
                 case "quern": return "Quern";
+                case "grinder": return "Bench Grinder";
+                case "key_cutter": return "Key Cutting Machine";
+                case "concrete_mixer": return "Concrete Mixer";
+                case "water_pump": return "Electric Water Pump";
                 default: return string.IsNullOrEmpty(station) ? "hands" : station;
             }
         }

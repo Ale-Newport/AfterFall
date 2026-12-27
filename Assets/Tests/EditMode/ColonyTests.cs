@@ -192,7 +192,8 @@ namespace Afterfall.Tests
             c.Position = s.Player.Position;
             OpResult r = s.Recruit(c.Id);
             Assert.AreEqual("no_bed", r.Code);
-            StringAssert.Contains("bedroll", r.Message);
+            StringAssert.Contains("Build a simple bed", r.Message);
+            Assert.AreEqual("Simple Bed", s.Content.Building("bed").Name);
             TestSupport.Build(s.World, "bed", new Vec3(s.Player.Position.X + 2, s.Player.Position.Y, s.Player.Position.Z));
             Assert.IsTrue(s.Recruit(c.Id).Ok);
             Assert.IsTrue(c.Recruited);

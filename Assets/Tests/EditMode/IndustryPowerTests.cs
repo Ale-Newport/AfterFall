@@ -45,7 +45,7 @@ namespace Afterfall.Tests
             Assert.IsTrue(_machines.SetRecipe(f, "smelt_iron").Ok);
             Run(0.5);
             Assert.AreEqual(MachineStatus.WaitingForInput, f.Machine.Status);
-            StringAssert.Contains("2 Iron Ore", f.Machine.StatusDetail);
+            StringAssert.Contains("Iron Ore ×2", f.Machine.StatusDetail);
             f.Machine.Input.TryAdd("iron_ore", 4);
             Run(0.5);
             Assert.AreEqual(MachineStatus.MissingFuel, f.Machine.Status);

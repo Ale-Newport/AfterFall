@@ -50,8 +50,7 @@ namespace Afterfall.Presentation.UI
             foreach (ColonistState c in colonists)
             {
                 if (!_rows.TryGetValue(c.Id, out var row)) continue;
-                string activity = c.Activity.ToString();
-                row.Status.text = c.Activity == ColonistActivity.Down || c.Status.StartsWith(activity, System.StringComparison.OrdinalIgnoreCase) ? c.Status : $"{activity}: {c.Status}";
+                row.Status.text = ColonistWords.Line(c.Activity, c.Status, _gc.Session.World.Jobs.TryGetValue(c.CurrentJob, out Job job) ? job.Description : null);
                 row.Needs.text = $"Health {c.Vitals.Health:0} · food {c.Vitals.Hunger:0}% · water {c.Vitals.Thirst:0}% · warmth {c.Vitals.Warmth:0}% · carrying {c.Carry.TotalWeight:0.#} kg";
                 row.Mood.text = MoodLine(c);
                 UiKit.SetClass(row.Mood, "warn", c.Striking || c.Morale < 30f);

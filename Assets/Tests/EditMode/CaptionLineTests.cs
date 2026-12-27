@@ -6,7 +6,7 @@ namespace Afterfall.Tests.EditMode
     /// <summary>The one line of captions: what is about to hurt comes first, then what is new, then what goes on.</summary>
     public sealed class CaptionLineTests
     {
-        private const string Lunge = "[Infected lunges ahead]", Breath = "[An infected draws breath behind you]", Swells = "[The body swells and hisses]", Glass = "[Glass breaks ahead]",
+        private const string Lunge = "[An infected lunges — ahead]", Breath = "[An infected draws breath behind you]", Swells = "[The body swells and hisses]", Glass = "[Glass breaks ahead]",
             Climbs = "[Something climbs through a window ahead]", Door = "[Pounding on a door]", Window = "[Pounding on a window]", Shots = "[Shots in the distance]", Moan = "[Infected moan]";
 
         private static bool Lunges(CaptionLine l, float now) => l.Offer(Lunge, CaptionRank.Danger, "lunge", now);

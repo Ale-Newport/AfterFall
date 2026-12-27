@@ -77,10 +77,9 @@ namespace Afterfall.Presentation.UI
             {
                 TraitDefinition trait = t;
                 Button card = (t.IsWeakness ? weaknesses : strengths).Put(NewGameScreen.Card(t.Name, Signed(-t.Cost), () => Toggle(trait)));
+                card.Add(NewGameScreen.Quiet(UiKit.Text(t.Description, "card-text")));
                 Label lines = card.Put(NewGameScreen.Quiet(UiKit.Text(string.Join("\n", CharacterRules.Describe(t)), "card-text")));
                 lines.AddToClassList(t.IsWeakness ? "warn" : "good");
-                card.RegisterCallback<PointerEnterEvent>(e => UiManager.Current?.ShowTooltip(trait.Description, e.position));
-                card.RegisterCallback<PointerLeaveEvent>(e => UiManager.Current?.HideTooltip());
                 _traits.Add(t.Id, card);
             }
             var outcome = columns.Put(UiKit.Div("newgame-column", "newgame-outcome"));
@@ -170,7 +169,7 @@ namespace Afterfall.Presentation.UI
                     _outcome.Add(UiKit.Text($"{skill.Name} {level}", "outcome-skill"));
                     foreach (SkillEffect e in SkillRules.Effects)
                         if (e.Skill == skill.Id) _outcome.Add(UiKit.Text(ModText.Describe(e.Target, e.At(level), ModText.LabelFor(e)), "outcome-line", "good"));
-                    _outcome.Add(UiKit.Text($"{skill.Name} is learnt ×{CharacterRules.TradeLearning:0.##} as fast", "outcome-line", "good"));
+                    _outcome.Add(UiKit.Text(ModText.Learns(skill.Name, CharacterRules.TradeLearning), "outcome-line", "good"));
                 }
                 foreach (string id in job.Techs)
                     if (_content.Techs.TryGetValue(id, out var tech)) _outcome.Add(UiKit.Text("Knows " + tech.Name, "outcome-skill"));
@@ -179,7 +178,7 @@ namespace Afterfall.Presentation.UI
                     if (!_content.Items.TryGet(a.ItemId, out ItemDefinition item)) continue;
                     var row = _outcome.Put(UiKit.Div("row"));
                     row.Add(UiKit.ItemIcon(item, "icon-28"));
-                    row.Add(UiKit.Text(a.Quantity > 1 ? $"{item.Name} ×{a.Quantity}" : item.Name, "outcome-item"));
+                    row.Add(UiKit.Text(Names.Counted(a.Quantity, item.Name), "outcome-item"));
                 }
             }
             Dictionary<string, float> all = CharacterRules.Combine(traits);
@@ -192,8 +191,8 @@ namespace Afterfall.Presentation.UI
                     string line = ModText.Describe(name, value);
                     if (line.Length > 0) _outcome.Add(UiKit.Text(line, "outcome-line", ModText.Helps(name, value) ? "good" : "warn"));
                 }
-            if (Math.Abs(learning - 1f) > 0.001f) _outcome.Add(UiKit.Text(ModText.Describe("", learning, "Everything you learn"), "outcome-line", learning > 1f ? "good" : "warn"));
-            if (_outcome.childCount == 0) _outcome.Add(UiKit.Text("Nothing but what the camp has: no practice, no things, no quirks.", "muted"));
+            if (Math.Abs(learning - 1f) > 0.001f) _outcome.Add(UiKit.Text(ModText.Learns("everything", learning), "outcome-line", learning > 1f ? "good" : "warn"));
+            if (_outcome.childCount == 0) _outcome.Add(UiKit.Text("No skills, no belongings and no traits yet.", "muted"));
         }
     }
 }

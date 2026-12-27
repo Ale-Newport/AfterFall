@@ -173,7 +173,7 @@
   },
   {
     "id": "bed",
-    "name": "Bedroll",
+    "name": "Simple Bed",
     "description": "Sleep here to set your respawn point.",
     "category": "Furniture",
     "cost": [
@@ -744,7 +744,7 @@
   },
   {
     "id": "loot_sink",
-    "name": "Bathroom Sink",
+    "name": "Sink",
     "description": "",
     "category": "WorldProp",
     "cost": [],

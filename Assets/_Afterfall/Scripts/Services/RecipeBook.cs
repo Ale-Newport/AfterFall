@@ -32,7 +32,10 @@ namespace Afterfall.Services
         public readonly HashSet<string> Stations = new HashSet<string>(StringComparer.Ordinal);
         public readonly List<Inventory> Tools = new List<Inventory>();
 
-        /// <summary>The names of what would be a station, but does not burn or has no power.</summary>
+        /// <summary>The names of the things that are those stations, each with the station it is: a "Gas Stove" cooks as a "campfire".</summary>
+        public readonly Dictionary<string, string> Things = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>What would be a station but does not work now, and why: "Campfire: not burning", "Gas Stove: no power".</summary>
         public readonly SortedSet<string> Idle = new SortedSet<string>(StringComparer.Ordinal);
     }
 
@@ -47,7 +50,7 @@ namespace Afterfall.Services
         public RecipeStanding Standing { get; internal set; }
 
         /// <summary>
-        /// What the only missing thing is called ("2 Rope", "a saw"). For a machine also several of them, what stops it
+        /// What the only missing thing is called ("Rope ×2", "a saw"). For a machine also several of them, what stops it
         /// ("Needs fuel"), or "fuel" when only that has to be loaded. "" otherwise.
         /// </summary>
         public string Lacks { get; internal set; } = "";
@@ -105,13 +108,30 @@ namespace Afterfall.Services
         public string StationsHere()
         {
             var names = new SortedSet<string>(StringComparer.Ordinal);
-            foreach (RecipeEntry e in _all)
-                if (!e.Recipe.IsHandRecipe && _here.Stations.Contains(e.Recipe.Station)) names.Add(CraftingRules.StationName(e.Recipe.Station));
+            foreach (KeyValuePair<string, string> thing in _here.Things)
+            {
+                if (!_all.Exists(e => e.Recipe.Station == thing.Value)) continue;
+                string station = CraftingRules.StationName(thing.Value);
+                names.Add(thing.Key == station ? station : $"{thing.Key} (works as a {station.ToLowerInvariant()})");
+            }
             return string.Join(", ", names);
         }
 
-        /// <summary>What stands within reach and would be a station, but does not burn or has no power ("Campfire"); "" without any.</summary>
-        public string IdleHere() => string.Join(", ", _here.Idle);
+        /// <summary>
+        /// What there is within reach to craft at, and what would be but does not work now: "At hand: Campfire. Cooker: no power."
+        /// </summary>
+        public string AroundHere()
+        {
+            string here = StationsHere();
+            var said = new List<string>();
+            if (here.Length > 0) said.Add($"At hand: {here}.");
+            foreach (string idle in _here.Idle)
+            {
+                // One that works is enough: another of its kind that does not, beside it, does not matter.
+                if (!_here.Things.ContainsKey(idle.Substring(0, idle.LastIndexOf(':')))) said.Add(idle + ".");
+            }
+            return said.Count > 0 ? string.Join(" ", said) : "No station here. Many recipes need one.";
+        }
 
         public RecipeEntry Find(string recipeId) => recipeId != null && _byId.TryGetValue(recipeId, out RecipeEntry e) ? e : null;
 
@@ -133,7 +153,7 @@ namespace Afterfall.Services
             {
                 for (int i = 1; i < _spare.Tools.Count; i++) toolsVersion = toolsVersion * 31 + (int)_spare.Tools[i].Id.Value * 17 + _spare.Tools[i].Version;
             }
-            if (!changed && toolsVersion == _toolsVersion && _spare.Stations.SetEquals(_here.Stations) && _spare.Idle.SetEquals(_here.Idle)) return false;
+            if (!changed && toolsVersion == _toolsVersion && _spare.Stations.SetEquals(_here.Stations) && _spare.Idle.SetEquals(_here.Idle) && SameThings()) return false;
             (_here, _spare) = (_spare, _here);
             _bagVersion = bag.Version;
             _techs = _s.World.Tech.Unlocked.Count;
@@ -142,6 +162,15 @@ namespace Afterfall.Services
             _tools.Clear();
             foreach (RecipeEntry e in _all) Judge(e, bag);
             Revision++;
+            return true;
+        }
+
+        /// <summary>Whether the stations now are the same things as before: a gas stove is the station a campfire is, by another name.</summary>
+        private bool SameThings()
+        {
+            if (_spare.Things.Count != _here.Things.Count) return false;
+            foreach (KeyValuePair<string, string> thing in _spare.Things)
+                if (!_here.Things.TryGetValue(thing.Key, out string station) || station != thing.Value) return false;
             return true;
         }
 
@@ -183,7 +212,7 @@ namespace Afterfall.Services
             e.Short = missing;
             if (!r.IsHandRecipe && !_here.Stations.Contains(r.Station)) e.Standing = RecipeStanding.NoStation;
             else e.Standing = missing == 0 ? RecipeStanding.Ready : missing == 1 ? RecipeStanding.OneShort : RecipeStanding.Short;
-            if (e.Standing == RecipeStanding.OneShort) e.Lacks = tool != null ? ToolActions.Describe(tool) : lack + " " + _s.Content.Items.NameOf(item);
+            if (e.Standing == RecipeStanding.OneShort) e.Lacks = tool != null ? ToolActions.Describe(tool) : Names.Counted(lack, _s.Content.Items.NameOf(item));
         }
 
         private int Carried(Inventory bag, string item)
@@ -262,10 +291,15 @@ namespace Afterfall.Services
         internal void LookRound(CraftContext into)
         {
             into.Stations.Clear();
+            into.Things.Clear();
             into.Idle.Clear();
             into.Tools.Clear();
             into.Tools.Add(Player.Inventory);
-            if (_bench is Vec3 bench && InFittingRange(bench) && !(_benchKey != null && World.RemovedFittings.Contains(_benchKey))) into.Stations.Add("workbench");
+            if (_bench is Vec3 bench && InFittingRange(bench) && !(_benchKey != null && World.RemovedFittings.Contains(_benchKey)))
+            {
+                into.Stations.Add("workbench");
+                into.Things["Workbench"] = "workbench";
+            }
             // Its own list: a caller may be going through World.StructuresNear itself.
             World.StructureGrid.Query(Player.Position, StationRange, _around);
             foreach (EntityId id in _around)
@@ -277,10 +311,11 @@ namespace Afterfall.Services
                 // A fire is a cooking station only while it burns, a cooker only while it has power (it draws it while the survivor stands at it).
                 if ((s.Heater != null && !s.Heater.Lit) || (def.Cooker != null && (s.Power == null || !s.Power.Powered)))
                 {
-                    into.Idle.Add(def.Name);
+                    into.Idle.Add(def.Name + (s.Heater != null && !s.Heater.Lit ? ": not burning" : ": no power"));
                     continue;
                 }
                 into.Stations.Add(def.CraftingStation);
+                into.Things[def.Name] = def.CraftingStation;
             }
             // The backpack first, then the crates in a fixed order, so the same tool wears whatever order they were met in.
             if (into.Tools.Count > 2) into.Tools.Sort(1, into.Tools.Count - 1, ById);

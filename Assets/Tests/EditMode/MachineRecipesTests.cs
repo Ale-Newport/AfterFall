@@ -66,8 +66,11 @@ namespace Afterfall.Tests
             s.Player.Inventory.TryAdd("wood", 1);
             recipes.Refresh();
             Assert.AreEqual(RecipeStanding.OneShort, charcoal.Standing);
-            Assert.AreEqual("2 " + s.Content.Items.NameOf("wood"), charcoal.Lacks);
+            Assert.AreEqual(s.Content.Items.NameOf("wood") + " ×2", charcoal.Lacks);
             Assert.AreEqual(2, charcoal.Missing.Single().Quantity);
+            string wood = s.Content.Items.NameOf("wood");
+            Assert.AreEqual($"{wood} ×3 in 10 s", recipes.Formula(charcoal.Recipe));
+            Assert.AreEqual($"<{wood} ×3 (2 more)> in 10 s", recipes.Formula(charcoal.Recipe, charcoal.Missing, "<", ">"));
 
             // All of the wood goes in as the ingredient: nothing is left to burn.
             furnace.Machine.Input.TryAdd("wood", 2);
@@ -99,7 +102,7 @@ namespace Afterfall.Tests
             foreach (RecipeEntry e in shorts)
             {
                 Assert.AreEqual(e.Recipe.Inputs.Count, e.Missing.Count, e.Recipe.Id);
-                foreach (ItemAmount a in e.Recipe.Inputs) StringAssert.Contains($"{a.Quantity} {s.Content.Items.NameOf(a.ItemId)}", e.Lacks);
+                foreach (ItemAmount a in e.Recipe.Inputs) StringAssert.Contains(Names.Counted(a.Quantity, s.Content.Items.NameOf(a.ItemId)), e.Lacks);
             }
         }
 

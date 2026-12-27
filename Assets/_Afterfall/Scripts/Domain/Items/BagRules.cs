@@ -60,7 +60,7 @@ namespace Afterfall.Domain.Items
                 return OpResult.Fail("full", $"The {bagDef.Name} is full.");
             }
             Repack(bagInv, bagSlot, inside);
-            return OpResult.Success($"Put {taken.Quantity} {def.Name} in the {bagDef.Name}.");
+            return OpResult.Success($"Put {Names.Counted(taken.Quantity, def.Name)} in the {bagDef.Name}.");
         }
 
         /// <summary>Takes up to <paramref name="quantity"/> of the bag's stack at <paramref name="index"/> out into <paramref name="to"/>.</summary>
@@ -85,7 +85,7 @@ namespace Afterfall.Domain.Items
                 return OpResult.Fail("inventory_full", "No room to take it out.");
             }
             Repack(bagInv, bagSlot, inside);
-            return OpResult.Success($"Took {taken.Quantity} {catalog.NameOf(taken.ItemId)} out of the {bagDef.Name}.");
+            return OpResult.Success($"Took {Names.Counted(taken.Quantity, catalog.NameOf(taken.ItemId))} out of the {bagDef.Name}.");
         }
 
         /// <summary>Takes out everything that fits; the rest stays in the bag.</summary>

@@ -25,7 +25,7 @@ namespace Afterfall.Domain.Items
             }
             gained?.AddRange(def.Salvage);
             var parts = new List<string>();
-            foreach (ItemAmount a in def.Salvage) parts.Add($"{a.Quantity} {catalog.NameOf(a.ItemId)}");
+            foreach (ItemAmount a in def.Salvage) parts.Add(Names.Counted(a.Quantity, catalog.NameOf(a.ItemId)));
             return OpResult.Success($"Broke down {def.Name}: {string.Join(", ", parts)}.");
         }
     }

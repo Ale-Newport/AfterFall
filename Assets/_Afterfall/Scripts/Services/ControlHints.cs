@@ -17,7 +17,9 @@ namespace Afterfall.Services
 
         /// <summary>
         /// <paramref name="text"/> with its keys named by <paramref name="nameOf"/>, which gives null for a key that keeps
-        /// its name. The same string comes back when nothing changes.
+        /// its name and "" for one that the device in use does not have: "Show the overlay (F3)" and "(F1 for help)" lose their
+        /// bracket then.
+        /// The same string comes back when nothing changes.
         /// </summary>
         public static string Translate(string text, Func<string, string> nameOf)
         {
@@ -61,6 +63,16 @@ namespace Afterfall.Services
                     }
                     else end = stop;
                 }
+                if (name != null && name.Length == 0)
+                {
+                    int shut = start > 1 && text[start - 1] == '(' && text[start - 2] == ' ' ? text.IndexOf(')', end) : -1;
+                    if (shut >= 0)
+                    {
+                        start -= 2;
+                        end = shut + 1;
+                    }
+                    else name = null;
+                }
                 if (name != null)
                 {
                     made ??= new StringBuilder(text.Length + 16);
@@ -79,7 +91,7 @@ namespace Afterfall.Services
             string prefix = inside.StartsWith(hold, StringComparison.Ordinal) ? hold : "";
             string keys = inside.Substring(prefix.Length);
             string whole = nameOf(keys);
-            if (whole != null) return prefix + whole;
+            if (!string.IsNullOrEmpty(whole)) return prefix + whole;
             if (keys.IndexOf('/') < 0) return null;
             string between = keys.Contains(" / ") ? " / " : "/";
             string[] parts = keys.Split('/');
@@ -88,8 +100,8 @@ namespace Afterfall.Services
             {
                 string key = parts[i].Trim();
                 string name = nameOf(key);
-                any |= name != null;
-                parts[i] = name ?? key;
+                any |= !string.IsNullOrEmpty(name);
+                parts[i] = string.IsNullOrEmpty(name) ? key : name;
             }
             return any ? prefix + string.Join(between, parts) : null;
         }

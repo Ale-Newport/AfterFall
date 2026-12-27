@@ -142,7 +142,7 @@ namespace Afterfall.Services
                             Player.Worn.SetSlotRaw(i, piece.WithState(piece.State.WithWet(0f)));
                             dried++;
                         }
-                    return dried == 0 ? OpResult.Fail("dry", "Your clothes are dry.") : OpResult.Success($"Dried {dried} worn pieces.");
+                    return dried == 0 ? OpResult.Fail("dry", "Your clothes are dry.") : OpResult.Success($"Dried {Counted.Of(dried, "worn piece")}.");
                 case FittingAction.Dishes:
                     if (!HasPower(position)) return NoMains(position);
                     for (int i = 0; i < Player.Inventory.SlotCount; i++)
@@ -213,7 +213,7 @@ namespace Afterfall.Services
             var store = new FittedStore
             {
                 Id = World.Ids.Allocate(), Key = key, Position = position, Unsearched = true,
-                Contents = new Inventory(World.Ids.Allocate(), Content.Items, slots, label: kind.Replace('_', ' '))
+                Contents = new Inventory(World.Ids.Allocate(), Content.Items, slots, label: FittingNames.Of(kind))
             };
             using (ItemClock.At(LootDate(position))) FittedLoot.Fill(Content, store.Contents, kind, key, World.Seed, World.Settings.LootAbundance);
             World.AddFittedStore(store);

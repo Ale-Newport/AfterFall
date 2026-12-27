@@ -267,7 +267,7 @@ namespace Afterfall.Presentation
         /// <summary>What the player presses for the action on the device in use.</summary>
         public string Name(InputAction action) => (UsingPad ? PadName(action) : null) ?? KeyName(action);
 
-        /// <summary>The default key of an action, as hints write it, to what it is now; null when it stays as written.</summary>
+        /// <summary>The default key of an action, as hints write it, to what it is now; null when it stays as written, "" when the gamepad has nothing for it.</summary>
         private string NameOf(string key)
         {
             if (Tactical.enabled)
@@ -292,7 +292,7 @@ namespace Afterfall.Presentation
             }
             InputAction action = ActionOf(key);
             if (action == null) return null;
-            if (UsingPad) return PadName(action);
+            if (UsingPad) return PadName(action) ?? "";
             // Letters depend on the layout of the keyboard; the names of other keys are kept as they are written.
             return key.Length == 1 || Changed(action) ? KeyName(action) : null;
         }

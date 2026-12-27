@@ -19,7 +19,7 @@ namespace Afterfall.Presentation.UI
         private readonly Button _rested, _morning, _respawn;
 
         public SleepWindow(UiManager ui, GameController gc, SleepSpot spot)
-            : base(ui, gc, "Sleep · " + char.ToUpperInvariant(SleepRules.Name(spot.Place)[0]) + SleepRules.Name(spot.Place).Substring(1), "window--menu")
+            : base(ui, gc, "Sleep · " + gc.Session.NameOf(spot), "window--menu")
         {
             _spot = spot;
             _state = Root.Put(UiKit.Text("", "wrap"));

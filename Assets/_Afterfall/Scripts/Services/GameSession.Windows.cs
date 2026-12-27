@@ -315,7 +315,7 @@ namespace Afterfall.Services
             GiveToPlayerOrDrop(new ItemAmount(DismantleRules.NailItem, nails), "Nails");
             ToolActions.Wear(tool);
             Changed(site, s, WindowChange.Unboarded);
-            return OpResult.Success($"Took the planks off: {planks} of them and {nails} nails are still good.");
+            return OpResult.Success($"Took the planks off. Still good: {Counted.Of(planks, "plank")} and {Counted.Of(nails, "nail")}.");
         }
 
         // ------------------------------------------------------------------ climbing
