@@ -60,6 +60,13 @@ namespace Afterfall.Presentation.UI
             }
         }
 
+        /// <summary>How far down a readout in an upper corner reaches now, from the top of the screen; 0 when it is not shown.</summary>
+        private float Hangs(VisualElement e)
+        {
+            Rect r = e.worldBound;
+            return e.resolvedStyle.display == DisplayStyle.None || !(r.width > 1f && r.height > 1f) ? 0f : r.yMax - Root.worldBound.yMin;
+        }
+
         /// <summary>Whether a window lies over the corner the vitals stand in.</summary>
         internal bool InCorner(Rect window, Rect screen)
         {

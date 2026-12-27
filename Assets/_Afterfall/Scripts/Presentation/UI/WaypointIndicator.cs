@@ -42,7 +42,8 @@ namespace Afterfall.Presentation.UI
         public bool OnScreen { get; private set; }
 
         /// <param name="left">How high the readouts in the lower left corner reach now, from the foot of the panel; <paramref name="right"/> those at the right.</param>
-        public void Refresh(bool visible, float left, float right)
+        /// <param name="warnings">How far down those in the upper left corner reach; <paramref name="messages"/> those at the right.</param>
+        public void Refresh(bool visible, float left, float right, float warnings, float messages)
         {
             MapNavigation nav = _gc.Session.World.Navigation;
             IPanel panel = Root.panel;
@@ -66,7 +67,7 @@ namespace Afterfall.Presentation.UI
             bool behind = sp.z < 0f;
             Vector2 size = panel.visualTree.layout.size;
             Vector2 p = RuntimePanelUtils.ScreenToPanel(panel, behind ? new Vector2(Screen.width - sp.x, sp.y) : new Vector2(sp.x, Screen.height - sp.y));
-            var place = new WaypointPlace(size.x, size.y, p.x, p.y, behind, _nameWidth, left, right);
+            var place = new WaypointPlace(size.x, size.y, p.x, p.y, behind, _nameWidth, left, right, warnings, messages);
             OnScreen = place.OnScreen;
             UiKit.Show(_arrow, !OnScreen);
             UiKit.Show(_icon, OnScreen);

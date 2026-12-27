@@ -129,7 +129,7 @@ namespace Afterfall.Presentation.UI
             UiKit.Show(_vitals, true);
             UiKit.Show(_crosshair, (!tactical || _gc.Input.UsingPad) && !windows && !v.IsDead);
             Minimap.Refresh(!tactical && !v.IsDead);
-            Waypoint.Refresh(!tactical && !windows && !v.IsDead, Reaches(_vitals, null, null), Reaches(Minimap.Root, _dial, _craftPanel));
+            Waypoint.Refresh(!tactical && !windows && !v.IsDead, Reaches(_vitals, null, null), Reaches(Minimap.Root, _dial, _craftPanel), Hangs(_warnings), Mathf.Max(Hangs(_clock), Hangs(_ui.Toasts)));
             for (int i = 0; i < _hotbar.Length; i++)
             {
                 _hotbar[i].Set(p.Inventory.GetSlot(i), items);

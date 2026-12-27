@@ -12,7 +12,10 @@ namespace Afterfall.Services
         /// <summary>How far from the edge an arrow points, and how far its name reaches below it.</summary>
         public const float Margin = 46f, Under = 40f;
 
-        /// <summary>The upper corners: warnings at the left, the clock and the messages at the right.</summary>
+        /// <summary>
+        /// The upper corners: warnings at the left, the clock and the messages at the right. An arrow keeps below
+        /// <see cref="TopBand"/> at the sides, or below what stands there now where that reaches further down.
+        /// </summary>
         public const float TopBand = 220f, TopCorner = 560f, TopSide = 480f;
 
         /// <summary>An arrow at the top stands under the line that says what the keys do now.</summary>
@@ -40,13 +43,15 @@ namespace Afterfall.Services
         /// <param name="x">The waypoint on the screen; one <paramref name="behind"/> the camera is mirrored to the side it lies on.</param>
         /// <param name="name">Width of its name.</param>
         /// <param name="left">How high the readouts in the lower left corner reach now, from the foot of the screen; <paramref name="right"/> those at the right.</param>
-        public WaypointPlace(float width, float height, float x, float y, bool behind, float name, float left, float right)
+        /// <param name="warnings">How far down the warnings in the upper left corner reach now, from the top of the screen; <paramref name="messages"/> the clock and the messages at the right.</param>
+        public WaypointPlace(float width, float height, float x, float y, bool behind, float name, float left, float right, float warnings, float messages)
         {
             float half = Math.Max(Half, name * 0.5f), edge = Edge;
             // Its name is moved in from the edge, so it reaches further on the other side.
             float from = Math.Min(x - Half, Held(x - half, width, name, Edge)), to = Math.Max(x + Half, Held(x - half, width, name, Edge) + name);
             float foot = Math.Max(MiddleFoot, Math.Max(from < LeftFoot ? left : 0f, to > width - RightFoot ? right : 0f));
-            OnScreen = !behind && x >= Margin && x <= width - Margin && y >= TopEdge && y + Under + Gap <= height - foot;
+            float head = Math.Max(from < TopSide ? warnings : 0f, to > width - TopSide ? messages : 0f);
+            OnScreen = !behind && x >= Margin && x <= width - Margin && y >= TopEdge && y - Half - Gap >= head && y + Under + Gap <= height - foot;
             Angle = 0f;
             if (!OnScreen)
             {
@@ -70,7 +75,8 @@ namespace Afterfall.Services
                     bool toLeft = dx < 0f;
                     float low = height - (toLeft ? left : right) - Under - Gap;
                     x = toLeft ? Margin : width - Margin;
-                    y = Math.Max(Math.Min(height * 0.5f + dy * Math.Min(aside, 1e4f), low), Math.Min(TopBand, low));
+                    float below = Math.Max(TopBand, (toLeft ? warnings : messages) + Half + Gap);
+                    y = Math.Max(Math.Min(height * 0.5f + dy * Math.Min(aside, 1e4f), low), Math.Min(below, low));
                 }
             }
             X = x;
