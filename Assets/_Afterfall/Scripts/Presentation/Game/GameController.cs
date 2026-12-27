@@ -613,6 +613,7 @@ namespace Afterfall.Presentation
             _target = null;
             if (!GameplayInputActive || Build.IsPlacing) return;
             _target = FindTarget();
+            bool here = HoldsHere();
             string prompt = _quiet ? null : _target != null ? _target.Prompt(this) : NearWater() ? WaterPrompt() : null;
 
             GameInput i = Input;
@@ -657,7 +658,7 @@ namespace Afterfall.Presentation
             if (i.Lights.WasPressedThisFrame()) ToggleCarriedLight();
 
             // X at an animal unties its bow tie; at a vehicle that is locked, without its key, it smashes a window.
-            bool pull = i.Deconstruct.IsPressed() && !_jobStopped;
+            bool pull = here && Pulls && !_jobStopped;
             if (pull && _target is AnimalView beast && Session.World.Animals.TryGetValue(beast.Id, out Afterfall.Domain.Animals.AnimalState worn) && worn.BowTie.Length > 0)
             {
                 if (HeldLongEnough("Untying the bow tie", 0.6f))
@@ -680,13 +681,13 @@ namespace Afterfall.Presentation
             }
 
             // X at furniture, a locked or boarded door: take it apart, force it, free it. F at a door: board it up.
-            if (HoldJob())
+            if (HoldJob(here))
             {
                 _demolishHold = 0f;
                 return;
             }
 
-            if (_target is StructureView sv && i.Deconstruct.IsPressed())
+            if (_target is StructureView sv && here && Pulls)
             {
                 if (HeldLongEnough("Demolishing " + sv.Def.Name, 1.2f))
                 {

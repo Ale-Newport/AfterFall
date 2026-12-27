@@ -11,7 +11,7 @@ namespace Afterfall.Presentation
     {
         private string _rawPrompt, _toldPrompt;
         private bool _toldLoads, _toldJammed;
-        private IInteractable _demolishAt;
+        private IInteractable _demolishAt, _heldAt;
 
         /// <summary>What the target is to R.</summary>
         private KeyTarget Near()
@@ -80,6 +80,30 @@ namespace Afterfall.Presentation
                     Warn(ShearAnimal((AnimalView)_target));
                     break;
             }
+        }
+
+        /// <summary>X is held down (the scripted tour holds it too).</summary>
+        private bool Pulls => Input.Deconstruct.IsPressed() || ScriptedHold == Held.TakeApart;
+
+        /// <summary>F is held down.</summary>
+        private bool Boards => Input.Engine.IsPressed() || ScriptedHold == Held.BoardUp;
+
+        /// <summary>
+        /// X and F, held, stay with the thing they were pressed at, or came to first. When it is lost from view, or one of the
+        /// infected comes between, whatever else stands there is not taken apart instead: the key has to be let go first.
+        /// </summary>
+        private bool HoldsHere()
+        {
+            if (!Pulls && !Boards)
+            {
+                _heldAt = null;
+                return true;
+            }
+            // At one of the dead in a fight: nothing comes of it, here or beside them.
+            if (_quiet && _target == null) _jobStopped = true;
+            // What was taken apart is gone; a window is made anew with its floor and stays the same one.
+            if (_heldAt == null || (_heldAt is Object made && made == null && !(_heldAt is WindowPane))) _heldAt = _target;
+            return Same(_heldAt, _target);
         }
 
         /// <summary>

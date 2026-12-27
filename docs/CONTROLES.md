@@ -76,7 +76,7 @@ En una pelea (un infectado que va a por ti a pocos pasos, un golpe en marcha o m
 
 \* Solo sin un arma de fuego en la mano; con una a la que no le cabe nada, R dice por qué.
 
-Un golpe, un empujón o cargar un arma de fuego suelta antes el cadáver y para el combustible. Cuando X ha terminado su trabajo (o no puede), suelta la tecla: hasta entonces no se toca nada de lo que haya detrás.
+Un golpe, un empujón o cargar un arma de fuego suelta antes el cadáver y para el combustible. Cuando X ha terminado su trabajo (o no puede), suelta la tecla: hasta entonces no se toca nada de lo que haya detrás. Mientras las mantienes, X y F se quedan con aquello en lo que las pulsaste: si lo pierdes de vista, no se desmonta ni se tapia otra cosa en su lugar.
 
 ## Vehículos
 

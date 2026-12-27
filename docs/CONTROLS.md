@@ -76,7 +76,7 @@ In a fight (an infected after you within a few steps, a blow under way, or while
 
 \* Only with no firearm in hand; with one that takes nothing, R says why.
 
-A blow, a shove or loading a firearm lets go of a body and stops the fuel first. After X has done its work (or cannot), let go of the key: nothing behind it is touched before that.
+A blow, a shove or loading a firearm lets go of a body and stops the fuel first. After X has done its work (or cannot), let go of the key: nothing behind it is touched before that. Held down, X and F stay with the thing you pressed them at: when it is lost from view, nothing else is taken apart or boarded up instead.
 
 ## Vehicles
 
