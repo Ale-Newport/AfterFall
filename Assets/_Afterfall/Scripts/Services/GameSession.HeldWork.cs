@@ -26,10 +26,11 @@ namespace Afterfall.Services
 
         /// <summary>
         /// Adds <paramref name="dt"/> to a job; true once it has had <paramref name="needed"/> seconds. <paramref name="beat"/> is
-        /// true about once a second, when its noise and effort count.
+        /// true about once a second, when its noise and effort count. Whoever works puts their book down.
         /// </summary>
         private bool KeepAt(string job, double dt, double needed, out bool beat)
         {
+            StopReading();
             if (_heldJob != job || Now - _heldLast > HeldGap)
             {
                 _heldJob = job;

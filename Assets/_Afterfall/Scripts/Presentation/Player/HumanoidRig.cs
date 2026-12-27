@@ -117,6 +117,7 @@ namespace Afterfall.Presentation
         private float _crouch;
         private float _air;
         private string _heldItem = "";
+        private bool _heldOpen;
 
         /// <summary>The held item is an umbrella, open and held up over the head.</summary>
         private bool _umbrellaUp;
@@ -273,8 +274,10 @@ namespace Afterfall.Presentation
             }
         }
 
-        /// <summary>Something is in the hand.</summary>
+        /// <summary>Something is in the hand, and the id of the item it is ("" for none).</summary>
         public bool HoldsSomething => _heldItem.Length > 0;
+
+        public string HeldItem => _heldItem;
 
         /// <summary>
         /// Shows a model of the held tool, weapon or item in the right fist; one that is being <paramref name="read"/> lies open in
@@ -282,9 +285,11 @@ namespace Afterfall.Presentation
         /// </summary>
         public void SetHeldItem(ItemDefinition item, bool read = false)
         {
-            string id = item == null ? "" : read ? item.Id + "|read" : item.Id;
-            if (id == _heldItem) return;
+            // Asked for every frame.
+            string id = item == null ? "" : item.Id;
+            if (read == _heldOpen && id == _heldItem) return;
             _heldItem = id;
+            _heldOpen = read;
             if (_held != null) Destroy(_held.gameObject);
             _held = null;
             _umbrellaUp = _gun = false;

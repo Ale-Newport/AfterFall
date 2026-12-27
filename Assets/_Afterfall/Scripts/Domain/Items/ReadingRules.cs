@@ -14,7 +14,7 @@ namespace Afterfall.Domain.Items
 
     /// <summary>
     /// Reading books, magazines and documents (<see cref="ReadableStats"/>). Reading takes game time while the
-    /// survivor stands still; moving or driving puts the item down. A finished read relaxes (stamina back over the
+    /// survivor stands still; moving, driving or working with the hands puts the item down. A finished read relaxes (stamina back over the
     /// read), is remembered (<see cref="UnlockTrigger.ReadItem"/>, which technologies may count) and, for a manual
     /// whose technology's prerequisites are known, teaches that technology outright.
     /// </summary>

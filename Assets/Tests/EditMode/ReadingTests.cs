@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Afterfall.Core;
+using Afterfall.Domain.Construction;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Technology;
 using Afterfall.Domain.World;
@@ -41,6 +42,34 @@ namespace Afterfall.Tests
             }
             Assert.IsNotNull(best, teaches ?? "a relaxing read");
             return best;
+        }
+
+        [Test]
+        public void WorkWithTheHands_PutsTheBookDown_AndKeepsThePlaceInIt()
+        {
+            GameSession s = Session();
+            ItemDefinition manual = Find(s, false, null);
+            void Read()
+            {
+                Assert.IsTrue(s.Read(Give(s, manual)).Ok);
+                s.Player.Reading.Minutes = 2f;
+            }
+            Structure door = TestSupport.Build(s.World, "door_interior", s.Player.Position + new Vec3(1f, 0f, 0f));
+            foreach (string id in new[] { "hammer_stone", "planks", "nails" }) Assert.IsTrue(s.Player.Inventory.TryAdd(id, id == "nails" ? 10 : 1), id);
+            Read();
+            OpResult r = s.BoardDoor(door.Id, 0.2);
+            Assert.IsTrue(r.Ok, r.Message);
+            Assert.IsNull(s.Player.Reading, "nobody nails up a plank with an open book in the hands");
+            Assert.AreEqual(2f, ReadingRules.HalfRead(s.Player, manual.Id), 1e-3f);
+
+            BuildingDefinition crate = s.Content.Building("storage_crate");
+            Structure plan = StructureFactory.Create(s.World, crate, s.Player.Position + new Vec3(0f, 0f, 1f), 0f, StructureState.Blueprint);
+            s.World.AddStructure(plan);
+            foreach (ItemAmount a in s.Construction.RemainingCost(plan)) Assert.IsTrue(s.Player.Inventory.TryAdd(a.ItemId, a.Quantity), a.ItemId);
+            Read();
+            r = s.BuildStep(plan.Id, 0.2f);
+            Assert.IsTrue(r.Ok, r.Message);
+            Assert.IsNull(s.Player.Reading);
         }
 
         [Test]

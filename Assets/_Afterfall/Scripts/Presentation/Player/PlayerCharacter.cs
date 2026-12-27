@@ -221,12 +221,13 @@ namespace Afterfall.Presentation
             Rig.SetHeldItem(def);
         }
 
-        /// <summary>What is seen in the hand now: an open book while reading, what an action or a job uses, or the thing picked on the hotbar.</summary>
+        /// <summary>What is seen in the hand now: what an action or a job uses, an open book while reading, or the thing picked on the hotbar.</summary>
         private void ShowInHand()
         {
             ReadingState read = _gc.Session.Player.Reading;
-            if (read != null && Rig.Action == BodyAction.None && _gc.Session.Content.Items.TryGet(read.ItemId, out ItemDefinition book)) Rig.SetHeldItem(book, true);
-            else Rig.SetHeldItem(Time.time < _inUseUntil ? _inUse : _gc.Session.EquippedItem);
+            if (Time.time < _inUseUntil) Rig.SetHeldItem(_inUse);
+            else if (read != null && Rig.Action == BodyAction.None && _gc.Session.Content.Items.TryGet(read.ItemId, out ItemDefinition book)) Rig.SetHeldItem(book, true);
+            else Rig.SetHeldItem(_gc.Session.EquippedItem);
         }
 
         /// <summary>How far from a handle the survivor stands to take it (the right hand's natural reach).</summary>
