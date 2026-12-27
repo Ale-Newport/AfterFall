@@ -78,16 +78,16 @@ namespace Afterfall.Presentation
         /// Turns a clear-sky look into the same moment under weather: clouds grey and darken the sky,
         /// soften the sun and its shadows and hide the stars; rain and storms thicken the fog. By day the
         /// light the sun loses comes from the whole sky instead, so an overcast noon stays a noon, under trees too. After
-        /// sunset clouds take nothing from what the sky gives, and spread a little of the moonlight they hide: no night is
-        /// lighter for its clouds, and no evening darker than the night after it. A lightning <paramref name="flash"/> (0–1)
-        /// briefly lights everything a cold blue-white.
+        /// sunset clouds take nothing from what the sky gives, and in the rain, on ground that is dark because it is wet, they
+        /// spread a little of the moonlight they hide: no night is lighter for its clouds, and no evening darker than the night
+        /// after it. A lightning <paramref name="flash"/> (0–1) briefly lights everything a cold blue-white.
         /// </summary>
         public static SkyLook ApplyWeather(SkyLook look, float cloud, float rain, float storm, float flash)
         {
             float o = Mathf.Clamp01((cloud - 0.15f) / 0.85f);
             // How much of a day it is, and how much of a moonlit night: the moon has to be well up before the clouds shine with it.
             float day = Mathf.Clamp01(look.SunIntensity / 1.8f), spread = o * day;
-            float moon = Mathf.Clamp01(look.MoonIntensity / 0.42f), glow = 0.07f * o * moon * moon;
+            float moon = Mathf.Clamp01(look.MoonIntensity / 0.42f), glow = 0.07f * Mathf.Clamp01(rain / 0.6f) * moon * moon;
             float dim = 1f - 0.32f * o + 0.12f * spread - 0.18f * storm;
             look.Zenith = Grey(look.Zenith, 0.7f * o, dim);
             look.Horizon = Grey(look.Horizon, 0.6f * o, dim + 0.08f * o);
