@@ -137,6 +137,7 @@ namespace Afterfall.Domain.World
             {
                 if (WorldLayout.ChunkOf(d.Centre.X) != c.X || WorldLayout.ChunkOf(d.Centre.Z) != c.Z) continue;
                 Vec3 At(float x, float z) => G(d.Centre.X + x, d.Centre.Z + z);
+                int first = c.Blocks.Count;
                 foreach (int side in new[] { -1, 1 })
                 {
                     float rim = side * Perimeter;
@@ -146,6 +147,7 @@ namespace Afterfall.Domain.World
                 if (d.Records == null)
                 {
                     PopulateCentre(c, d);
+                    LayGardens(c, first, c.Streets);
                     continue;
                 }
                 foreach (string row in d.Records)
@@ -183,14 +185,12 @@ namespace Afterfall.Domain.World
                     };
                     c.Blocks.Add(bld);
                     Vec3 doorstep = centre + WorldGenerator.Rotate(new Vec3(0, 0, V(9) * 0.5f), yaw);
-                    long way = Id(4);
-                    RoadPath road = c.Streets.Find(r => r.SourceWay == way);
-                    bld.Garden = Math.Max(0f, Vec3.DistanceXZ(doorstep, access) - (road == null ? 4f + Pavement : road.Width * 0.5f + (road.HasPavements ? Pavement : 0f)));
                     // A round path cap needs clearance along the facade normal even when
                     // its road connection runs at a shallow angle to the wall.
                     if (_parcelRevision >= 3) doorstep += WorldGenerator.Rotate(new Vec3(0, 0, .96f), yaw);
                     AddStreet(c, doorstep, access, 1.8f, "entrance");
                 }
+                LayGardens(c, first, c.Streets);
                 if (!_districtLinks) continue;
 
                 // Authored infill in the local frame of the frozen Yorkshire extract. Each pair

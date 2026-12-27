@@ -154,6 +154,9 @@ namespace Afterfall.Domain.World
             return i < 0 || j < 0 ? 0 : _coast.Distances[i, j];
         }
 
+        // The planned roads for the workers: the layout's list grows on the main thread as chunks arrive.
+        private readonly List<RoadPath> _coastRoads = new List<RoadPath>();
+
         internal void PlanCoast(bool northbridge, bool hillside)
         {
             HasNorthbridge = northbridge;
@@ -193,6 +196,7 @@ namespace Afterfall.Domain.World
                 route.Points.Add(a);
                 route.Points.Add(b);
                 _layout.Roads.Add(route);
+                _coastRoads.Add(route);
                 AddToIndex(_segIndex, SegCell, a, b, route.Width / 2 + 12, _segs.Count);
                 _segs.Add(new Seg { A = a, B = b, HA = a.Y, HB = b.Y, Half = route.Width / 2, Rail = route.Rail, Paved = route.Paved });
             }
@@ -228,25 +232,6 @@ namespace Afterfall.Domain.World
 
         private static readonly string[] CoastKinds = { "city_semi", "city_terrace", "city_midrise", "city_shed", "city_church", "city_tower" };
 
-        // From a house's front straight on to the edge of the pavement of the road it was given to.
-        private float GardenOf(in CoastSurvey.Lot lot)
-        {
-            Vec3 outward = WorldGenerator.Rotate(new Vec3(0f, 0f, 1f), lot.Yaw), front = lot.Centre + outward * (lot.Depth * 0.5f);
-            float garden = Math.Max(0f, Vec3.DistanceXZ(front, lot.Road) - 4f - Pavement), nearest = 0.5f;
-            foreach ((int width, Vec3 a, Vec3 b) in _coast.Roads)
-            {
-                if (width < 4 || Math.Min(a.X, b.X) > lot.Road.X + 1f || Math.Max(a.X, b.X) < lot.Road.X - 1f || Math.Min(a.Z, b.Z) > lot.Road.Z + 1f || Math.Max(a.Z, b.Z) < lot.Road.Z - 1f) continue;
-                float off = WorldLayout.DistanceToSegmentXZ(lot.Road.X, lot.Road.Z, a, b, out _);
-                if (off >= nearest) continue;
-                nearest = off;
-                Vec3 along = (b - a).Normalized, from = front - a;
-                float across = Math.Abs(from.X * along.Z - from.Z * along.X), square = Math.Max(0.3f, Math.Abs(outward.X * along.Z - outward.Z * along.X));
-                bool pavement = (width >= 5 && width <= 8) || (width == 10 && HasNorthbridge && InCity(a));
-                garden = Math.Max(0f, (across - width * 0.5f - (pavement ? Pavement : 0f)) / square);
-            }
-            return garden;
-        }
-
         private static bool InCity(Vec3 p) => p.X > 440 && p.X < 2220 && p.Z > 6180 && p.Z < 7960;
 
         private void PopulateCoast(ChunkContent c)
@@ -271,8 +256,7 @@ namespace Afterfall.Domain.World
                     {
                         Position = p, Kind = CoastKinds[lot.Kind], Yaw = lot.Yaw, InteriorRevision = HasHillside ? 5 : HasNorthbridge ? 4 : 3, MetreKey = true, PoiId = place,
                         Size = new Vec3(lot.Width, lot.Kind == 3 ? 6 : lot.Floors * BuildingPlans.CityFloorHeight + .9f, lot.Depth),
-                        Variant = (lot.Use << 4) | rng.Range(0, 8),
-                        Garden = lot.Kind == 0 ? GardenOf(lot) : 0f
+                        Variant = (lot.Use << 4) | rng.Range(0, 8)
                     });
                     Vec3 frontage = p + WorldGenerator.Rotate(new Vec3(0, 0, lot.Depth / 2), lot.Yaw);
                     AddStreet(c, frontage, lot.Road, 2, "entrance");
@@ -284,6 +268,7 @@ namespace Afterfall.Domain.World
                             G(meet.X, meet.Z), place, "near the " + InWords((Programme)lot.Use) + " in Northbridge"));
                     }
                 }
+            LayGardens(c, 0, _coastRoads);
 
             foreach (var s in _stops)
             {

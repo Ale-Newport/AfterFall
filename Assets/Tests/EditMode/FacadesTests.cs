@@ -167,32 +167,48 @@ namespace Afterfall.Tests
             Assert.Greater(ends, 100, "walls that are not whole bays long");
         }
 
-        [Test]
-        public void AFrontGarden_EndsAtThePavement()
+        // The coast's towns, the suburbs of the city as they were parcelled first and are now, and its districts with drawn and with
+        // mapped streets.
+        [TestCase("coast", 1, 7, 1, 100)]
+        [TestCase("first suburbs", 96, 80, 0, 40)]
+        [TestCase("suburbs", 96, 80, 0, 100)]
+        [TestCase("centre", 72, 63, 0, 10)]
+        [TestCase("mapped", 54, 44, 0, 20)]
+        public void AFrontGarden_EndsAtThePavement(string where, int cx, int cz, int around, int least)
         {
-            WorldLayout layout = WorldGenerator.Generate(Seed, 3, coast: true, hillside: true);
-            int cx = WorldLayout.ChunkOf(1360), cz = WorldLayout.ChunkOf(6970), houses = 0, over = 0, reached = 0, gardens = 0;
+            WorldLayout layout = where == "coast" ? WorldGenerator.Generate(Seed, 3, coast: true, hillside: true) : WorldGenerator.Generate(Seed, 3, where == "first suburbs" ? 2 : WorldGenerator.CurrentBasinParcelRevision);
+            int houses = 0, gardens = 0;
             var problems = new List<string>();
-            for (int z = cz - 1; z <= cz + 1; z++)
-                for (int x = cx - 1; x <= cx + 1; x++)
-                    foreach (PropPlacement b in layout.EnsureChunk(x, z)?.Blocks ?? new List<PropPlacement>())
+            for (int z = cz - around; z <= cz + around; z++)
+                for (int x = cx - around; x <= cx + around; x++)
+                {
+                    ChunkContent chunk = layout.EnsureChunk(x, z);
+                    if (chunk == null || !chunk.Blocks.Any(b => b.Kind == "city_semi")) continue;
+                    var streets = layout.Roads.Where(r => r.Points.Any(p => Math.Abs(p.X - chunk.MinX - 256f) < 1200f && Math.Abs(p.Z - chunk.MinZ - 256f) < 1200f)).ToList();
+                    for (int nz = z - 1; nz <= z + 1; nz++)
+                        for (int nx = x - 1; nx <= x + 1; nx++)
+                            if (layout.EnsureChunk(nx, nz) is ChunkContent near) streets.AddRange(near.Streets);
+                    var paved = streets.Where(r => !r.Rail && !r.FootOnly).SelectMany(r => Enumerable.Range(1, r.Points.Count - 1).Select(i => new StreetSegment(r, r.Points[i - 1], r.Points[i]))).ToList();
+                    foreach (PropPlacement b in chunk.Blocks)
                     {
                         if (b.Kind != "city_semi") continue;
                         houses++;
-                        Afterfall.Core.Vec3 At(float out_) => b.Position + WorldGenerator.Rotate(new Afterfall.Core.Vec3(0f, 0f, b.Size.Z * 0.5f + out_), b.Yaw);
-                        // Metres from a pavement, or from the edge of a road without one.
-                        float Off(Afterfall.Core.Vec3 p) => layout.Roads.Where(r => !r.Rail && !r.FootOnly).Min(r => Enumerable.Range(1, r.Points.Count - 1)
-                            .Min(i => WorldLayout.DistanceToSegmentXZ(p.X, p.Z, r.Points[i - 1], r.Points[i], out _)) - r.Width * 0.5f - (r.HasPavements ? 3f : 0f));
+                        BuildingPlans.CityShape shape = BuildingPlans.ShapeOf(b);
+                        // Metres from the back of a pavement, or from the edge of a road without one, straight on from the front.
+                        float Off(float out_)
+                        {
+                            Afterfall.Core.Vec3 p = BuildingPlans.CityOrigin(b, shape) + WorldGenerator.Rotate(new Afterfall.Core.Vec3(0f, 0f, shape.Depth * 0.5f + out_), b.Yaw);
+                            return paved.Min(s => s.Edge(p.X, p.Z) - s.Pavement);
+                        }
                         Assert.GreaterOrEqual(b.Garden, 0f);
-                        if (b.Garden < 0.5f) continue;
+                        if (b.Garden == 0f) continue;
                         gardens++;
-                        if (Off(At(b.Garden - 0.15f)) < 0f && ++over < 5) problems.Add($"{b.Position.X:0}, {b.Position.Z:0}: {b.Garden:0.0} m reach over the pavement");
-                        if (Off(At(b.Garden + 0.3f)) < 0f) reached++;
+                        float left = Off(b.Garden);
+                        if (Math.Abs(left) > 0.1f) problems.Add($"{b.Position.X:0}, {b.Position.Z:0}: the path of {b.Garden:0.0} m ends {left:0.0} m from the pavement");
                     }
-            Assert.Greater(gardens, 60, $"of {houses} houses");
-            // A road from the side can cut a garden short.
-            Assert.LessOrEqual(over, gardens / 50, string.Join("\n", problems));
-            Assert.Greater(reached, gardens * 0.9f, "gardens that end before the pavement");
+                }
+            Assert.Greater(gardens, least, $"of {houses} houses");
+            Assert.IsEmpty(problems, $"{problems.Count} of {gardens}:\n" + string.Join("\n", problems.Take(12)));
         }
 
         [Test]

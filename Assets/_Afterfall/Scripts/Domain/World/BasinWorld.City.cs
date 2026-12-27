@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Afterfall.Core;
 
 namespace Afterfall.Domain.World
@@ -124,6 +125,7 @@ namespace Afterfall.Domain.World
             var rng = DeterministicRandom.Derive(_seed, $"block:{bi}:{bj}");
             Vec3 p00 = Solve(bi, bj, centre), p10 = Solve(bi + 1, bj, centre), p11 = Solve(bi + 1, bj + 1, centre), p01 = Solve(bi, bj + 1, centre);
             bool arterialU = Mod(bi, 6) == 0, arterialV = Mod(bj, 6) == 0;
+            int first = c.Blocks.Count;
 
             // Streets: each block lays its south and west edges (the neighbours lay the others).
             Street(layout, c, p00, p10, bi, bj, true, arterialV);
@@ -172,6 +174,8 @@ namespace Afterfall.Domain.World
                 Fill(layout, c, rng, b, density, arterialU, arterialV, ref ni, ref ci);
             }
             else if (_parcelRevision < 3) Fill(layout, c, rng, new[] { p00, p10, p11, p01 }, density, arterialU, arterialV, ref ni, ref ci);
+            // The two far streets may be laid by a neighbour in another chunk.
+            LayGardens(c, first, c.Streets.Concat(new[] { Edge(p01, p11, bi, bj + 1, true, Mod(bj + 1, 6) == 0), Edge(p10, p11, bi + 1, bj, false, Mod(bi + 1, 6) == 0) }));
 
             if (rng.NextFloat() < 0.025f)
             {
@@ -300,9 +304,7 @@ namespace Afterfall.Domain.World
                     if (NearRoad(at.X, at.Z, Math.Max(w, depth) * 0.45f)) continue;
                     int variant = rng.Range(0, 8) | (shops ? 8 : 0);
                     float h = kind == "terraces" || kind == "semis" ? height : height * rng.Range(0.85f, 1.15f);
-                    // The pavement is painted a little wider than the lots leave room for.
-                    float garden = Math.Max(0f, setback - streetHalf - (Pavement - 2.2f));
-                    c.Blocks.Add(new PropPlacement { Kind = blockKind, Position = G(at.X, at.Z), Yaw = faceYaw, Size = new Vec3(w, h, depth), Variant = variant, PoiId = "kesselmouth", Garden = garden });
+                    c.Blocks.Add(new PropPlacement { Kind = blockKind, Position = G(at.X, at.Z), Yaw = faceYaw, Size = new Vec3(w, h, depth), Variant = variant, PoiId = "kesselmouth" });
                 }
             }
             // Landmarks: a church in some residential blocks.
@@ -315,9 +317,6 @@ namespace Afterfall.Domain.World
                 c.Nodes.Add(new NodeSeed { Key = $"c{c.X}_{c.Z}:n{ni++}", DefId = rng.NextFloat() < 0.85f ? "wreck_car" : "scrap_pile", Position = G(p.X, p.Z), Yaw = EdgeYaw(p00, p10) + rng.Range(-20f, 20f), Scale = 1f });
             }
         }
-
-        // How far a pavement reaches from the kerb.
-        private const float Pavement = 3f;
 
         private static int Mod(int a, int m) => ((a % m) + m) % m;
 
@@ -361,14 +360,20 @@ namespace Afterfall.Domain.World
                 }
                 if (Vec3.DistanceXZ(start, end) >= 4f) AddStreet(c, start, end, 2f, "footway");
             }
+            RoadPath r = Edge(a, b, bi, bj, alongU, arterial);
+            if (_parcelRevision >= 2 && ClipAtAtlas(c, r)) return;
+            c.Streets.Add(r);
+        }
+
+        // The street along one edge of a block: three points of its curve (the middle one solved on the fields).
+        private RoadPath Edge(Vec3 a, Vec3 b, int bi, int bj, bool alongU, bool arterial)
+        {
             var r = new RoadPath { Width = arterial ? 12f : 8f, Paved = true, HasPavements = true };
-            // Three points along the curved edge (the middle one solved on the fields).
-            Vec3 m = alongU ? Solve(bi + 0.5f, bj, mid) : Solve(bi, bj + 0.5f, mid);
+            Vec3 mid = Vec3.Lerp(a, b, 0.5f), m = alongU ? Solve(bi + 0.5f, bj, mid) : Solve(bi, bj + 0.5f, mid);
             r.Points.Add(G(a.X, a.Z));
             r.Points.Add(G(m.X, m.Z));
             r.Points.Add(G(b.X, b.Z));
-            if (_parcelRevision >= 2 && ClipAtAtlas(c, r)) return;
-            c.Streets.Add(r);
+            return r;
         }
 
         private bool NearRiver(float x, float z, float within)

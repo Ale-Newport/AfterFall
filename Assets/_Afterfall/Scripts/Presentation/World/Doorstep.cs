@@ -20,8 +20,8 @@ namespace Afterfall.Presentation
         // The front of the board over a door that has the address on it, and its height.
         private const float Board = 1.2325f, BoardAt = 2.8025f, BoardHigh = 0.315f, Letters = 0.2f, LettersWide = 2.28f;
 
-        // How far a garden path is laid out: beyond it the ground may be another height.
-        private const float LongestPath = 6f;
+        // A house further back than this turns its front to no street: a path straight on would end in the grass.
+        private const float LongestPath = 16f;
 
         // Linear, as the mains-lit and textured originals look on a plain surface.
         private static readonly Color Concrete = new Color(.247f, .237f, .21f), Painted = new Color(.477f, .448f, .367f), Casing = new Color(.453f, .426f, .349f),
@@ -50,9 +50,9 @@ namespace Afterfall.Presentation
                     Box(false, side * 0.96f, 0.23f, 0.15f, 0.51f, -0.015f, 0.215f);
                 }
             }
+            if (garden > LongestPath) return;
             // The path stops at the pavement, whatever is left of its last slab.
-            float end = Mathf.Min(garden, LongestPath);
-            for (float at = 0.9075f; at < end - 0.12f; at += 0.6f) Box(false, 0f, 1.14f, -0.18f, 0.035f, at, Mathf.Min(at + 0.585f, end));
+            for (float at = 0.9075f; at < garden - 0.12f; at += 0.6f) Box(false, 0f, 1.14f, -0.18f, 0.035f, at, Mathf.Min(at + 0.585f, garden));
         }
 
         /// <summary>The address on the board over a door.</summary>
