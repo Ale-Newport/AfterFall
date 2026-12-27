@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using Afterfall.Core;
+using Afterfall.Domain.Construction;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Vehicles;
 using Afterfall.Services;
@@ -10,7 +11,7 @@ namespace Afterfall.Presentation
 {
     /// <summary>
     /// What is in the hands (<c>-afterfall-tour-scene in_hand</c>), seen from the side: things carried by their handle, a book
-    /// being read and a jerrycan emptied into a car.
+    /// being read, a jerrycan emptied into a car, and work done with a tool from the backpack while a tin is picked on the hotbar.
     /// </summary>
     public sealed partial class AutoTour
     {
@@ -44,6 +45,9 @@ namespace Afterfall.Presentation
                 }
                 yield return ReadingShots(gc, side);
                 yield return PouringShots(gc, side);
+                StandAndLook(gc, spot, spot + forward * 10f);
+                yield return Seconds(0.5f);
+                yield return WorkShots(gc, side, spot, forward);
             }
             finally
             {
@@ -101,6 +105,102 @@ namespace Afterfall.Presentation
             Check(car.Fuel > tank && gc.Player.Rig.Action == BodyAction.Pour, $"Poured from the jerrycan with a knife on the hotbar ({tank:0.0} -> {car.Fuel:0.0} L)");
             s.Fuel.Stop();
             yield return Seconds(0.8f);
+        }
+
+        /// <summary>Building, mending, breaking ground and sowing: the tin on the hotbar is never what they are done with.</summary>
+        private IEnumerator WorkShots(GameController gc, Camera side, Vector3 spot, Vector3 forward)
+        {
+            GameSession s = gc.Session;
+            Inventory bag = s.Player.Inventory;
+            const string picked = "canned_potato";
+            float yaw = Quaternion.LookRotation(forward).eulerAngles.y;
+            Structure barricade = null, plot = null;
+            try
+            {
+                TakeInHand(s, picked, default);
+                Grant(bag, "hammer", 1);
+                barricade = BeginSite(gc, "barricade", spot + forward * 1.3f, yaw);
+                yield return WorkAt(gc, side, barricade, BodyAction.Hammer, "hammer", "hand_40_building");
+                FinishSite(gc, barricade);
+
+                barricade.PlayerBuilt = true;
+                barricade.Health *= 0.4f;
+                foreach (ItemAmount a in s.RepairCostOf(barricade)) Grant(bag, a.ItemId, a.Quantity);
+                yield return Until(() => gc.Player.Rig.Action == BodyAction.None, 3f);
+                gc.Sync.StructureViewOf(barricade.Id)?.Interact(gc);
+                yield return UntilContact(gc, BodyAction.Hammer);
+                yield return Still("hand_41_mending");
+                Check(gc.Player.Rig.HeldItem == "hammer" && barricade.Health > s.Content.Building(barricade.DefId).MaxHealth * 0.4f,
+                    $"Mending it, {InHand(gc)} is in the hand");
+                yield return Until(() => gc.Player.Rig.Action == BodyAction.None, 3f);
+                TakeAway(gc, barricade);
+                barricade = null;
+
+                TakeInHand(s, picked, default);
+                Grant(bag, "garden_hoe", 1);
+                Grant(bag, "wheat_seed", 2);
+                plot = BeginSite(gc, "tilled_plot", spot + forward * 1.2f, yaw);
+                yield return WorkAt(gc, side, plot, BodyAction.Mine, "garden_hoe", "hand_42_breaking_ground");
+                FinishSite(gc, plot);
+                yield return Until(() => gc.Player.Rig.Action == BodyAction.None, 3f);
+                gc.Sync.StructureViewOf(plot.Id)?.Interact(gc);
+                yield return UntilContact(gc, BodyAction.Harvest);
+                yield return Still("hand_43_sowing");
+                Check(gc.Player.Rig.HeldItem == "wheat_seed" && plot.Crop != null && plot.Crop.Planted, $"Sowing it, {InHand(gc)} is in the hand");
+                yield return Until(() => gc.Player.Rig.Action == BodyAction.None, 3f);
+                yield return Seconds(0.3f);
+                Check(gc.Player.Rig.HeldItem == picked, $"Then {InHand(gc)} is there again");
+            }
+            finally
+            {
+                if (barricade != null) TakeAway(gc, barricade);
+                if (plot != null) TakeAway(gc, plot);
+            }
+        }
+
+        private static string InHand(GameController gc) => string.IsNullOrEmpty(gc.Player.Rig.HeldItem) ? "nothing" : gc.Session.Content.Items.NameOf(gc.Player.Rig.HeldItem);
+
+        /// <summary>A building site with its materials in the backpack.</summary>
+        private Structure BeginSite(GameController gc, string def, Vector3 at, float yaw)
+        {
+            GameSession s = gc.Session;
+            Structure st = StructureFactory.Create(s.World, s.Content.Building(def), Ground(gc, at).ToSim(), yaw, StructureState.Blueprint);
+            s.World.AddStructure(st);
+            foreach (ItemAmount a in s.Construction.RemainingCost(st)) Grant(s.Player.Inventory, a.ItemId, a.Quantity);
+            return st;
+        }
+
+        private static void FinishSite(GameController gc, Structure st)
+        {
+            for (int i = 0; i < 60 && !st.IsComplete; i++) gc.Session.BuildStep(st.Id, 0.5f);
+        }
+
+        /// <summary>E held at a building site for three strokes. The tool has to stay in the hand between them.</summary>
+        private IEnumerator WorkAt(GameController gc, Camera side, Structure site, BodyAction stroke, string tool, string shot)
+        {
+            yield return Until(() => gc.Sync.StructureViewOf(site.Id) != null, 5f);
+            StructureView view = gc.Sync.StructureViewOf(site.Id);
+            Check(view != null, $"There is a {site.DefId} to work at");
+            if (view == null) yield break;
+            StandAndLook(gc, gc.Player.transform.position, site.Position.ToUnity());
+            yield return Seconds(0.4f);
+            int strokes = 0, without = 0;
+            bool struck = false;
+            float until = Time.realtimeSinceStartup + P(6f);
+            while (strokes < 3 && !site.IsComplete && Time.realtimeSinceStartup < until)
+            {
+                view.InteractHeld(gc, Time.deltaTime);
+                yield return null;
+                if (gc.Player.Rig.HeldItem != tool) without++;
+                bool down = gc.Player.Rig.Action == stroke && gc.Player.Rig.ActionProgress >= BodyActions.Contact(stroke);
+                if (down && !struck && ++strokes == 2)
+                {
+                    LookFrom(gc, side, 2.3f, 0.7f, 1.4f, 0.85f);
+                    yield return Still(shot);
+                }
+                struck = down;
+            }
+            Check(strokes >= 3 && without == 0, $"Working at the {site.DefId}, {InHand(gc)} is in the hand through {strokes} strokes ({without} frames without it)");
         }
     }
 }

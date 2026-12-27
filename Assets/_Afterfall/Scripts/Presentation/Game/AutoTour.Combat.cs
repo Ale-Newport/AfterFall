@@ -71,6 +71,7 @@ namespace Afterfall.Presentation
                 Check(gc.Blood.SplatsShown > 0 || gc.Settings.Gore == Gore.Off, $"Blood is left where they were hit ({gc.Blood.SplatsShown} splats)");
 
                 yield return ShoveScene(gc, side, spot, forward);
+                yield return BesideAnother(gc, side, spot, forward);
                 yield return TakedownScene(gc, side, spot, forward);
                 yield return BlowTakenScene(gc, side, spot, forward);
                 yield return ShootingScene(gc, side, spot, forward);
@@ -145,6 +146,49 @@ namespace Afterfall.Presentation
             if (z.IsDead) yield return Seconds(8f);
             LookDownOn(side, lies, forward);
             yield return Still("combat_14_blood_on_the_ground");
+            yield return Settle(gc);
+            StandAndLook(gc, spot, spot + forward * 10f);
+        }
+
+        /// <summary>
+        /// One knocked down where another lies dead comes down beside it, and is finished off there: at the last stamp it stays
+        /// where it lies, under the boot.
+        /// </summary>
+        private IEnumerator BesideAnother(GameController gc, Camera side, Vector3 spot, Vector3 forward)
+        {
+            GameSession s = gc.Session;
+            TakeInHand(s, "metal_axe", default);
+            var flat = new HitImpact { Kind = HitKind.Shove, Force = 0.6f, KnockdownChance = 1f, ByPlayer = true };
+            ZombieState dead = null, z = null;
+            yield return Foe(gc, spot + forward * 1.4f, spot, v => dead = v);
+            s.Zombies.Damage(dead.Id, 500f, s.Player.Position, new HitImpact { Kind = HitKind.Blunt, Force = 0.5f, ByPlayer = true });
+            yield return Seconds(1.5f);
+            yield return Foe(gc, dead.Position.ToUnity(), spot, v => z = v);
+            z.Down = z.Stagger = z.StaggerClock = 0f;
+            z.Staggers = 0;
+            s.Zombies.Push(z.Id, s.Player.Position, flat);
+            yield return Seconds(1.2f);
+            float apart = Vec3.DistanceXZ(dead.Position, z.Position);
+            Check(z.IsDown && apart > 0.4f, $"Knocked down where another lies, it comes down {apart:0.00} m beside it");
+            z.Down = Mathf.Max(z.Down, 8f);
+            z.Health = 1f;
+            Vector3 lies = gc.Sync.ZombieViewOf(z.Id) != null ? gc.Sync.ZombieViewOf(z.Id).Rig.ChestPosition : z.Position.ToUnity();
+            Vector3 away = Vector3.ProjectOnPlane(lies - (gc.Sync.ZombieViewOf(dead.Id) != null ? gc.Sync.ZombieViewOf(dead.Id).Rig.ChestPosition : dead.Position.ToUnity()), Vector3.up).normalized;
+            StandAndLook(gc, Ground(gc, lies + away * 0.7f), lies);
+            yield return Seconds(0.3f);
+            LookDownOn(side, lies, -away);
+            Vec3 lay = z.Position;
+            ZombieView view = gc.Sync.ZombieViewOf(z.Id);
+            Vector3 body = view != null ? view.transform.position : lies;
+            Check(gc.ShoveAhead(), "The survivor's foot is free");
+            yield return UntilContact(gc, BodyAction.Stomp);
+            yield return Until(() => z.IsDead, 2f);
+            yield return Seconds(0.12f);
+            yield return Still("combat_15_finished_beside_another");
+            yield return Seconds(1.2f);
+            float slid = Mathf.Max(Vec3.DistanceXZ(lay, z.Position), view != null ? Flat(view.transform.position - body).magnitude : 0f);
+            Check(z.IsDead && slid < 0.1f, $"Finished off with the boot, it lies where it lay ({slid:0.00} m away)");
+            yield return Still("combat_16_where_it_lay");
             yield return Settle(gc);
             StandAndLook(gc, spot, spot + forward * 10f);
         }
