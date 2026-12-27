@@ -13,7 +13,7 @@ namespace Afterfall.Presentation
         // The pipeline's lamps fade with the square of the distance, so a lamp is as strong as what it lights is far away:
         // this much light arrives at the end of the radius. For a beam it is a good deal more than the full moon gives: leaves and
         // litter give back a twentieth of it.
-        private const float BeamAtReach = 1.5f, GlowAtReach = 0.1f;
+        private const float BeamAtReach = 1.7f, GlowAtReach = 0.1f;
         // From this share of the radius on the beam is at its full strength; before anything nearer it is turned down (LampGlare).
         private const float FullFrom = 1.15f;
         private static readonly Vector2[] Rays = { Vector2.zero, new Vector2(0.16f, 0f), new Vector2(-0.16f, 0f), new Vector2(0f, 0.08f), new Vector2(0f, -0.04f) };

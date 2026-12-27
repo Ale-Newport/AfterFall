@@ -6,6 +6,7 @@
         "Afterfall.Domain",
         "Afterfall.Persistence",
         "Afterfall.Services",
+        "Afterfall.Presentation",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
