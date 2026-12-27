@@ -21,8 +21,8 @@ half AfterfallBox(float2 p, float2 lo, float2 hi, float2 px)
 }
 
 // What a ray sees in a room 7.2 m wide: walls, floor, ceiling, some furniture and the curtains or blind.
-// g: where the ray enters (metres in the bay), slope: metres sideways and up per metre in.
-half3 AfterfallRoom(float2 g, float2 slope, int2 cell, float2 lo, float2 hi, half3 day, half3 lamp, bool office)
+// g: where the ray enters (metres in the bay), slope: metres sideways and up per metre in; bare: nothing hangs at the window.
+half3 AfterfallRoom(float2 g, float2 slope, int2 cell, float2 lo, float2 hi, half3 day, half3 lamp, bool office, bool bare)
 {
     int pair = cell.x >> 1;
     float4 r = AfterfallCityRandom(pair, cell.y, 11), q = AfterfallCityRandom(pair, cell.y, 12), w = AfterfallCityRandom(cell.x, cell.y, 13);
@@ -38,7 +38,7 @@ half3 AfterfallRoom(float2 g, float2 slope, int2 cell, float2 lo, float2 hi, hal
     else if (kind < 0.56) cloth = w.y < 0.5 ? step(c.x, lo.x + wide * (0.3 + 0.3 * w.z)) : step(hi.x - wide * (0.3 + 0.3 * w.z), c.x);
     else if (kind < 0.66) cloth = 1.0;
     else if (kind < 0.86) cloth = step(hi.y - (hi.y - lo.y) * (0.15 + 0.6 * w.y), c.y);
-    if (cloth > 0.5)
+    if (cloth > 0.5 && !bare)
     {
         half3 dye = lerp(half3(0.42h, 0.37h, 0.29h), lerp(half3(0.33h, 0.11h, 0.08h), half3(0.10h, 0.17h, 0.2h), (half)r.z), (half)step(0.55, r.w));
         bool blind = office || kind >= 0.66;
@@ -283,6 +283,8 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
 
     half3 paint = AfterfallJoinery[code & 7u] * half3(0.29h, 0.27h, 0.22h);
     const half3 frameColour = half3(0.275h, 0.26h, 0.21h);
+    // Broken or open (Facades.Empty): the room without a pane before it, over nothing but the opening.
+    bool empty = i.mode == 3 && (code & 64u);
     bool guard = false;
     if (i.mode == 3 && afar < 0.99h)
     {
@@ -329,13 +331,15 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
         float2 edge = min(g - lo, hi - g);
         bar = i.mode == 5 ? 0.0h : (half)max(saturate((0.05 - min(edge.x, edge.y)) / pixel + 0.5),
             max(saturate((0.025 - abs(g.x - 1.8)) / pixel + 0.5), saturate((0.025 - abs(g.y - (hi.y - 0.425))) / pixel + 0.5)));
+        if (empty) bar = 0.0h;
         glass = pane * (1.0h - bar);
         bar *= pane;
         // What the opening's sides show: the sill from above, the head from below, a jamb.
         half3 reveal = s.albedo * (g.y < lo.y ? 0.95h : g.y > hi.y ? 0.35h : 0.6h);
         s.albedo = lerp(s.albedo, reveal, open * (1.0h - pane));
         s.occlusion = lerp(s.occlusion, 0.75h, open * (1.0h - glass));
-        room = AfterfallRoom(clamp(g, lo, hi), slope, cell, lo, hi, day, light, office);
+        // One looks deeper into it than through a pane that mirrors the street, so its far wall is not left black.
+        room = AfterfallRoom(clamp(g, lo, hi), slope, cell, lo, hi, empty ? day * 3.0h : day, light, office, empty);
     }
     else room = half3(0.05h, 0.05h, 0.048h) * day + light * 0.24h;
     room = lerp(room, half3(0.05h, 0.05h, 0.048h) * day + light * 0.24h, afar);
@@ -343,6 +347,14 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
     half facing = (half)saturate(into / max(length(V), 1e-3));
     half reflect_ = 0.09h + 0.91h * pow(1.0h - facing, 5.0h);
     half shine = open * glass;
+    if (empty)
+    {
+        s.albedo = lerp(s.albedo, half3(0.012h, 0.012h, 0.013h), shine);
+        s.smoothness = lerp(s.smoothness, 0.1h, shine);
+        s.occlusion = lerp(s.occlusion, 1.0h, shine);
+        s.emission += room * shine;
+        return;
+    }
     s.albedo = lerp(s.albedo, frame, open * bar);
     s.albedo = lerp(s.albedo, F0, shine);
     s.metallic = lerp(s.metallic, 1.0h, shine);

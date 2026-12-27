@@ -45,7 +45,7 @@ namespace Afterfall.Presentation
         internal static bool Office(string kind, Programme use) =>
             kind == "city_tower" || use != Programme.Standard && use != Programme.Flats && use != Programme.Hotel && use != Programme.Hostel && use != Programme.Pub && use != Programme.Store;
 
-        /// <summary>The house's joinery, carried by the vertex alpha: paint, window profile, and whether the front has shutters and hoods.</summary>
+        /// <summary>The house's joinery, carried by the vertex alpha: paint, window profile, and whether the front has shutters and hoods (64 more: <see cref="Empty"/>).</summary>
         internal static float Code(int style, bool dressed) => (((style >> 3) & 7) | (((style >> 8) & 3) << 3) | (dressed ? 32 : 0)) / 255f;
 
         // Where the wall starts along the shader's grid. The rooms follow from it, so neighbours differ.
@@ -73,6 +73,17 @@ namespace Afterfall.Presentation
             float u = Origin(style, side, office) - BuildingPlans.BayOffset(half * 2f) + (forward ? a + half : half - a);
             f.FacadeQuad(alongX ? new Vector3(a, 0f, n.z * face) : new Vector3(n.x * face, 0f, a),
                 alongX ? new Vector3(b, 0f, n.z * face) : new Vector3(n.x * face, 0f, b), y0, y1, n, u, below);
+        }
+
+        /// <summary>
+        /// The room behind a window whose glass is gone or whose casements stand open, over the pane the wall shows there: from
+        /// <paramref name="low"/> to <paramref name="high"/>, as wide as the window.
+        /// </summary>
+        internal static void Empty(MeshBuilder f, Color finish, int style, bool office, float width, float depth, int side, float along, float across, float low, float high, bool tall)
+        {
+            finish.a = Code(style, false) + 64f / 255f;
+            f.Color = finish;
+            Piece(f, style, office, width, depth, side, along - across * 0.5f, along + across * 0.5f, low, high, 0.008f, tall ? Tall : 0f);
         }
 
         /// <summary>
