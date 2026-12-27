@@ -248,6 +248,8 @@ namespace Afterfall.Presentation
                 _light.intensity = 0f;
                 _light.color = new Color(1f, 0.86f, 0.62f);
                 _light.shadows = LightShadows.None;
+                foreach (MeshRenderer part in GetComponentsInChildren<MeshRenderer>(true))
+                    if (part.transform != _lampHead) part.sharedMaterial = MaterialLibrary.HoldsLamp(part.sharedMaterial);
             }
         }
 
@@ -463,7 +465,7 @@ namespace Afterfall.Presentation
             int i = 0;
             foreach (Art.Items.ItemSurface surface in built.Model.Mesh.Triangles.Keys)
             {
-                if (surface == Art.Items.ItemSurface.Glass && i < materials.Length) materials[i] = _lampMat;
+                if (i < materials.Length) materials[i] = surface == Art.Items.ItemSurface.Glass ? _lampMat : MaterialLibrary.HoldsLamp(materials[i]);
                 i++;
             }
             return materials;

@@ -20,6 +20,7 @@ Shader "Afterfall/Surface"
         _WindStrength("Wind sway", Range(0, 2)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
         _Cutoff("Unused alpha cutoff", Range(0, 1)) = 0.5
+        _HoldsLamp("Post or housing of a lamp, right beside its light", Float) = 0
     }
 
     SubShader
@@ -59,6 +60,7 @@ Shader "Afterfall/Surface"
             #include "AfterfallFacade.hlsl"
             #include "AfterfallWet.hlsl"
             #include "AfterfallRooms.hlsl"
+            #include "AfterfallGlare.hlsl"
 
             struct Attributes
             {
@@ -221,6 +223,7 @@ Shader "Afterfall/Surface"
                 inputData.shadowMask = half4(1.0h, 1.0h, 1.0h, 1.0h);
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
+                if (_HoldsLamp > 0.5h) color.rgb = AfterfallGlare(color.rgb, surfaceData.albedo, inputData.bakedGI);
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);
                 color.a = 1.0h;
                 outColor = color;
