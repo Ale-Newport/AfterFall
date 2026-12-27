@@ -173,7 +173,7 @@ namespace Afterfall.Presentation
                 // Once it lies still there is nothing left to work out.
                 if (_fallen > Settled) return;
                 _fallen += dt;
-                // Where others lie already it goes down beside them (ZombieSystem.MakeRoom).
+                // Where others lie already it goes down beside them (ZombieSystem.OthersLie).
                 if (!thrown) transform.position = Vector3.MoveTowards(transform.position, z.Position.ToUnity(), 1.6f * dt);
                 if (_bursts) Rig.Fester(_fallen);
                 Rig.Animate(0f, false, true, dt);

@@ -97,6 +97,64 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void FinishedOffOnTheGround_ItStaysWhereItLies_AlsoBesideAnotherBody()
+        {
+            foreach (float off in new[] { 0f, 0.15f, 0.3f, 0.45f })
+            {
+                GameSession s = Session(9121);
+                Vec3 p = s.Player.Position;
+                Killed(s, Facing(s, 1f), p, new HitImpact { Kind = HitKind.Stab });
+                ZombieState z = Facing(s, 1f);
+                z.Position += new Vec3(0f, 0f, off);
+                z.Down = ZombieSystem.DownSeconds;
+                z.Health = 1f;
+                Vec3 lies = z.Position;
+                Assert.IsTrue(s.Stomp(z.Id).Ok);
+                Assert.IsTrue(z.IsDead);
+                Assert.AreEqual(lies, z.Position, $"{off} m beside the other, it does not slide out from under the boot");
+                TestSupport.Run(s, CorpseRules.SettleSeconds + 0.2, 0.1);
+                Assert.AreEqual(lies, s.World.Corpses[z.Id].Position);
+
+                ZombieState crawler = Facing(s, 1f, InfectedKinds.Crawler);
+                crawler.Position += new Vec3(0f, 0f, off);
+                lies = crawler.Position;
+                Assert.IsTrue(s.Zombies.Damage(crawler.Id, 1000f, p, new HitImpact { Kind = HitKind.Blunt }));
+                Assert.AreEqual(lies, crawler.Position, "one that crawls lies already");
+            }
+        }
+
+        [Test]
+        public void KnockedDownWhereOthersLie_ItComesDownBesideThem_AndIsFinishedThere()
+        {
+            GameSession s = Session(9122);
+            Vec3 p = s.Player.Position;
+            Killed(s, Facing(s, 1.6f), p, new HitImpact { Kind = HitKind.Stab });
+            for (int i = 0; i < 2; i++)
+            {
+                ZombieState z = Facing(s, 1f);
+                s.Zombies.Push(z.Id, p, new HitImpact { Kind = HitKind.Shove, Force = 0.6f, KnockdownChance = 1f, ByPlayer = true });
+                Assert.IsTrue(z.IsDown);
+                Assert.LessOrEqual(new Vec3(z.PushX, 0f, z.PushZ).Magnitude, 0.6f + CorpseRules.MostAside + 0.01f);
+                TestSupport.Run(s, 1.0, 0.1);
+                Vec3 lies = z.Position;
+                z.Health = 1f;
+                Assert.IsTrue(s.Zombies.Damage(z.Id, 5f, p, new HitImpact { Kind = HitKind.Stomp, ByPlayer = true }));
+                Assert.AreEqual(lies, z.Position);
+                TestSupport.Run(s, CorpseRules.SettleSeconds + 0.2, 0.1);
+                foreach (CorpseState c in s.World.Corpses.Values)
+                    if (c.Id != z.Id) Assert.Greater(Apart(s.World.Corpses[z.Id], c), 0.35f);
+            }
+            Assert.AreEqual(3, s.World.Corpses.Count);
+
+            // With nobody about, a blow throws it as far as ever.
+            foreach (EntityId id in s.World.Corpses.Keys.ToList()) s.World.RemoveCorpse(id);
+            ZombieState alone = Facing(s, 1f);
+            s.Zombies.Push(alone.Id, p, new HitImpact { Kind = HitKind.Shove, Force = 0.6f, KnockdownChance = 1f, ByPlayer = true });
+            Assert.AreEqual(0.6f, alone.PushX, 1e-3f);
+            Assert.AreEqual(0f, alone.PushZ, 1e-3f);
+        }
+
+        [Test]
         public void WhereAWallIsInTheWay_ABodyStaysOnItsSide()
         {
             Vec3 along = new Vec3(0f, 0f, 1f), feet = new Vec3(10f, 0f, 10f);

@@ -468,11 +468,13 @@ namespace Afterfall.Domain.AI
                 z.Health = 0f;
                 z.Mode = ZombieMode.Dead;
                 z.ModeTime = 0f;
+                // One that lies already stays where it lies.
+                bool falls = z.Down <= 0f && !a.Crawls && !impact.RunOver;
                 Fell(z, attackerPosition, impact);
                 _world.Metrics.ZombiesKilled++;
                 Announce(z, attackerPosition, amount, impact);
                 EndFight(z);
-                if (!impact.RunOver) MakeRoom(z, a);
+                if (falls && OthersLie(z, a, out Vec3 beside)) z.Position = beside;
                 _bus?.Publish(new ZombieKilled(z.Id, z.Position));
                 Swell(z, a);
                 return true;
