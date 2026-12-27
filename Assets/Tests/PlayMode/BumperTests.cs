@@ -83,6 +83,12 @@ namespace Afterfall.Tests.PlayMode
             yield return Until(() => gc.Player.Vehicle == car, 10f);
             Assert.IsTrue(car.Driven, $"at the wheel (time runs at {Time.timeScale}, paused {s.Paused}, {Vector3.Distance(gc.Player.transform.position, car.transform.position):0.0} m from the car, now: '{s.Vehicles.EnterProblem(v.Id)}')");
 
+            // What the keys do now is written above the hotbar: each beside its words, none of it hidden.
+            yield return new WaitForSeconds(0.3f);
+            string wrong = AutoTour.KeysOutOfRow(gc, out int keys);
+            Assert.Greater(keys, 4, "keys shown at the wheel");
+            Assert.AreEqual("", wrong);
+
             ZombieState infected = s.Zombies.Spawn(Ahead(gc, car.transform.position, way, 7f).ToSim(), "wanderer", s.Rng);
             s.Zombies.Hold(infected.Id, 60f);
             float health = infected.Health;

@@ -472,20 +472,30 @@ namespace Afterfall.Presentation
         /// <summary>At the wheel every key stands beside its words, inside the box behind them and above the hotbar.</summary>
         private void CheckRowOfKeys(GameController gc, string when)
         {
-            VisualElement hud = gc.Ui.Hud.Root, row = hud.Q(className: "hud-prompt--row"), bar = hud.Q(className: "hud-hotbar");
+            string wrong = KeysOutOfRow(gc, out int keys);
             // Nothing is laid out while a scene is filmed without the readouts.
-            if (row == null || bar == null || !(row.worldBound.width > 1f)) return;
+            if (keys >= 0) Check(keys > 4 && wrong.Length == 0, $"The {keys} keys at the wheel {when} stand in their row{wrong}");
+        }
+
+        /// <summary>Which keys of the row at the wheel stand anywhere else than they should, in words; empty when all is well. Their number is -1 when no row is shown.</summary>
+        public static string KeysOutOfRow(GameController gc, out int keys)
+        {
+            keys = -1;
+            VisualElement hud = gc.Ui.Hud.Root, row = hud.Q(className: "hud-prompt--row"), slot = hud.Q(className: "hud-hotbar")?[0];
+            if (row == null || slot == null || !(row.worldBound.width > 1f)) return "";
             string wrong = "";
-            int lines = 0;
+            keys = 0;
             foreach (VisualElement line in row.Children())
             {
                 if (line.resolvedStyle.display == DisplayStyle.None) continue;
-                lines++;
+                keys++;
                 Rect box = line.worldBound, key = line[0].worldBound, words = line[1].worldBound;
-                if (box.yMax > row.worldBound.yMax + 1f || box.yMax > bar.worldBound.yMin + 1f) wrong += $" '{((Label)line[1]).text}' leaves the box";
-                else if (line[0].resolvedStyle.display != DisplayStyle.None && key.yMax < words.yMin + 1f) wrong += $" '{((Label)line[1]).text}' stands under its key";
+                string name = ((Label)line[1]).text;
+                if (box.yMax > row.worldBound.yMax + 1f) wrong += $" '{name}' leaves the box by {box.yMax - row.worldBound.yMax:0.0}";
+                else if (box.yMax > slot.worldBound.yMin + 1f) wrong += $" '{name}' reaches {box.yMax - slot.worldBound.yMin:0.0} under the hotbar";
+                else if (line[0].resolvedStyle.display != DisplayStyle.None && key.yMax < words.yMin + 1f) wrong += $" '{name}' stands under its key";
             }
-            Check(lines > 4 && wrong.Length == 0, $"The {lines} keys at the wheel {when} stand in their row{wrong}");
+            return wrong;
         }
 
         /// <summary>Gets out if the survivor sits in it, and takes it off the road if it is in the way of what comes next.</summary>
