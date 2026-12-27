@@ -380,6 +380,9 @@
     flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center;
 }
 .hud-prompt--row > .prompt-line { margin: 2px 8px; }
+/* A key and its words stay side by side: one that breaks after the row was measured pushes the next line under the hotbar. */
+.hud-prompt--row > .prompt-line--whole { flex-wrap: nowrap; flex-shrink: 0; }
+.hud-prompt--row > .prompt-line--whole > .prompt-text { white-space: nowrap; flex-shrink: 0; }
 .hud-prompt--row .prompt-text { font-size: 14px; }
 .hud-prompt--row .prompt-key { font-size: 13px; margin-right: 6px; }
 .hud-caption {

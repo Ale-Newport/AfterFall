@@ -9,6 +9,7 @@ using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
 using Afterfall.Services;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Afterfall.Presentation
 {
@@ -460,9 +461,31 @@ namespace Afterfall.Presentation
             yield return Seconds(0.6f);
             gc.EnterVehicle(car);
             yield return UntilSeated(gc);
+            yield return Seconds(0.3f);
+            CheckRowOfKeys(gc, "with the engine off");
             OpResult started = gc.Player.Vehicle == car ? gc.Session.Vehicles.ToggleEngine() : OpResult.Fail("out", "nobody at the wheel");
             Check(started.Ok, $"At the wheel, the engine runs ({started.Message})");
             yield return Seconds(1f);
+            CheckRowOfKeys(gc, "with the engine running");
+        }
+
+        /// <summary>At the wheel every key stands beside its words, inside the box behind them and above the hotbar.</summary>
+        private void CheckRowOfKeys(GameController gc, string when)
+        {
+            VisualElement hud = gc.Ui.Hud.Root, row = hud.Q(className: "hud-prompt--row"), bar = hud.Q(className: "hud-hotbar");
+            // Nothing is laid out while a scene is filmed without the readouts.
+            if (row == null || bar == null || !(row.worldBound.width > 1f)) return;
+            string wrong = "";
+            int lines = 0;
+            foreach (VisualElement line in row.Children())
+            {
+                if (line.resolvedStyle.display == DisplayStyle.None) continue;
+                lines++;
+                Rect box = line.worldBound, key = line[0].worldBound, words = line[1].worldBound;
+                if (box.yMax > row.worldBound.yMax + 1f || box.yMax > bar.worldBound.yMin + 1f) wrong += $" '{((Label)line[1]).text}' leaves the box";
+                else if (line[0].resolvedStyle.display != DisplayStyle.None && key.yMax < words.yMin + 1f) wrong += $" '{((Label)line[1]).text}' stands under its key";
+            }
+            Check(lines > 4 && wrong.Length == 0, $"The {lines} keys at the wheel {when} stand in their row{wrong}");
         }
 
         /// <summary>Gets out if the survivor sits in it, and takes it off the road if it is in the way of what comes next.</summary>
