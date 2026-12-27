@@ -213,7 +213,7 @@ namespace Afterfall.Presentation
             yield return MeasureFrames("the wood in the rain", 4f);
             gc.Session.Weather.Hold(WeatherKind.Clear);
             yield return Until(() => gc.Session.WeatherNow.Rain < 0.02f, 60f);
-            yield return ByTorchlight(gc, On(noon, 0.05f) + aside * 2.4f, aside, "nature_10_forest_night_torch", "the wood");
+            yield return ByTorchlight(gc, On(noon, 0.05f) + aside * 2.4f, aside, "nature_10_forest_night_torch", "the wood", 2.5f);
             yield return MeasureFrames("the wood by torchlight", 4f);
             gc.ToggleCarriedLight();
             gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = false;
