@@ -379,6 +379,11 @@ namespace Afterfall.Presentation
                 yield return Seconds(0.5f);
                 yield return Panel("Vehicle", () => gc.OpenVehicle(view));
                 yield return Panel("Vehicle parts", () => gc.OpenVehicle(view, VehicleWindow.Mode.Parts));
+                // With brakes and springs it was not built with, which is said.
+                foreach ((string slot, string part) in new[] { (VehicleFitRules.Brakes, "old_brake"), (VehicleFitRules.Suspension, "modern_suspension") }) car.Fitted[slot] = part;
+                yield return Panel("Vehicle special parts", () => gc.OpenVehicle(view, VehicleWindow.Mode.Parts));
+                car.Fitted.Remove(VehicleFitRules.Brakes);
+                car.Fitted.Remove(VehicleFitRules.Suspension);
                 float engine = car.Engine, tyres = car.Tyres;
                 car.Engine = 58f;
                 car.Tyres = 41f;
