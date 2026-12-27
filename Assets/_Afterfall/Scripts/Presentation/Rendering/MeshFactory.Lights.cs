@@ -6,6 +6,17 @@ namespace Afterfall.Presentation
     /// <summary>The glow of lamps, for the Afterfall/CityGlow shader. The colour's alpha is the lamp's code (<see cref="CityLights"/>).</summary>
     public sealed partial class MeshBuilder
     {
+        /// <summary>
+        /// Turns the narrow sides of what was drawn since <paramref name="first"/> towards <paramref name="front"/>, as if its edges were
+        /// rounded. A side thinner than a pixel, lit from quite another way than the front, would show as a row of bright dashes.
+        /// </summary>
+        internal void RoundSides(int first, Vector3 front)
+        {
+            for (int i = first; i < _corners; i++)
+                if (Mathf.Abs(Vector3.Dot(_v[i].Normal, front)) < 0.5f) _v[i].Normal = Unit(_v[i].Normal + front * 2.5f, front);
+            _packed = -1;
+        }
+
         private void Corner(Vector3 at, Vector3 normal, float u, float v)
         {
             Unwrap();

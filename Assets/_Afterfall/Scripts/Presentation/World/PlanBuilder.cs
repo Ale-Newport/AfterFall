@@ -898,12 +898,14 @@ namespace Afterfall.Presentation
                 foreach (float side in new[] { -1f, 1f })
                 {
                     float off = side * (w.Thickness * 0.5f + 0.01f);
+                    int first = trim.VertexCount;
                     WallBox(w, new Piece { U0 = pc.U0 - 0.07f, U1 = pc.U0, V0 = pc.V0, V1 = pc.V1 + 0.07f }, off, 0.03f, out Vector3 c, out Vector3 s);
                     trim.Box(c, s);
                     WallBox(w, new Piece { U0 = pc.U1, U1 = pc.U1 + 0.07f, V0 = pc.V0, V1 = pc.V1 + 0.07f }, off, 0.03f, out c, out s);
                     trim.Box(c, s);
                     WallBox(w, new Piece { U0 = pc.U0, U1 = pc.U1, V0 = pc.V1, V1 = pc.V1 + 0.07f }, off, 0.03f, out c, out s);
                     trim.Box(c, s);
+                    trim.RoundSides(first, trim.Matrix.MultiplyVector(w.AlongX ? new Vector3(0f, 0f, side) : new Vector3(side, 0f, 0f)).normalized);
                 }
             }
         }
