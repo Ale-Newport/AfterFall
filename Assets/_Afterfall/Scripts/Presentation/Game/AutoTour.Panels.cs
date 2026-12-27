@@ -410,6 +410,29 @@ namespace Afterfall.Presentation
                 ui.OpenInventory();
                 (ui.CurrentWindow as InventoryWindow)?.ShowRecipe("stone_axe", "axe");
             }, true);
+            ui.CloseWindow();
+            if (built.TryGetValue("campfire", out Structure lit))
+            {
+                // One place that cooks and one that lacks power: the page names both.
+                Structure cold = StructureFactory.Create(w, s.Content.Buildings.Values.First(b => b.Cooker != null && b.CraftingStation == "campfire"), lit.Position + new Vec3(1.2f, 0f, 0f), 0f, StructureState.Complete);
+                StructureFactory.InitializeComponents(w, s.Content, cold);
+                w.AddStructure(cold);
+                lit.Enabled = lit.Heater.Lit = true;
+                lit.Heater.BurnRemaining = 600f;
+                yield return Near(lit);
+                yield return Panel("Crafting at the fire", () => ui.OpenInventory());
+                ui.CloseWindow();
+                w.RemoveStructure(cold.Id);
+            }
+            // The longest of the warnings, with no window open.
+            (double from, double to, double told) snap = (w.Weather.ColdSnapStartAt, w.Weather.ColdSnapEndAt, w.Weather.ColdSnapWarnedFor);
+            w.Weather.ColdSnapStartAt = w.Weather.ColdSnapWarnedFor = s.Now + 4.7 * w.Clock.SecondsPerGameHour;
+            w.Weather.ColdSnapEndAt = w.Weather.ColdSnapStartAt + 12.0 * w.Clock.SecondsPerGameHour;
+            yield return Seconds(0.5f);
+            string warned = string.Join(" ", ui.HudLayer.Query<Label>(className: "hud-warning").ToList().Select(x => x.text));
+            Check(warned.Contains(s.Forecast().ColdSnapComes) && !Regex.IsMatch(warned, @"\b(\w+) \1\b"), $"A cold snap is foretold: {warned}");
+            yield return Capture("ui_cold_snap_foretold");
+            (w.Weather.ColdSnapStartAt, w.Weather.ColdSnapEndAt, w.Weather.ColdSnapWarnedFor) = snap;
             yield return Panel("Character", () => ui.ToggleCharacter(), true);
             yield return Panel("Journal", () => ui.ToggleJournal());
             yield return Panel("Construction", () => ui.ToggleBuildMenu(), true);
