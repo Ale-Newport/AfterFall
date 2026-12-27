@@ -64,7 +64,9 @@ namespace Afterfall.Presentation
             }
             Rect n = name.worldBound;
             bool inside = n.xMin >= screen.xMin && n.xMax <= screen.xMax && n.yMin >= screen.yMin && n.yMax <= screen.yMax;
-            VisualElement under = new[] { "minimap", "slot--hotbar", "drive-dial" }.SelectMany(c => HudShown(root, c)).FirstOrDefault(e => e.worldBound.Overlaps(n));
+            VisualElement marker = HudShown(root, "waypoint-icon").Concat(HudShown(root, "waypoint-arrow")).FirstOrDefault();
+            VisualElement under = new[] { "minimap", "slot--hotbar", "drive-dial", "hud-clock", "hud-warning" }.SelectMany(c => HudShown(root, c)).Concat(HudShown(gc.Ui.Toasts, "toast"))
+                .FirstOrDefault(e => e.worldBound.Overlaps(n) || (marker != null && e.worldBound.Overlaps(marker.worldBound)));
             Check(inside && under == null, $"{when}: the waypoint's name \"{HudText(name)}\" lies on the screen{(under == null ? "" : ", but over ." + string.Join(".", under.GetClasses()))}");
         }
 
@@ -92,6 +94,17 @@ namespace Afterfall.Presentation
                 HudCorner(gc, "Waypoint " + name);
                 yield return Capture("hud_01_waypoint_" + name);
             }
+
+            // Seen high in the picture at the right, where three messages stand.
+            gc.Toast("The first message, about as long as they are when something worth telling has happened.", Severity.Info);
+            gc.Toast("A second one.", Severity.Warning);
+            gc.Toast("And a third one, which reaches further down into the picture.", Severity.Danger);
+            gc.CameraRig.Look(bearing - 33f, 22f);
+            yield return Seconds(0.8f);
+            Check(HudShown(gc.Ui.Toasts, "toast").Count > 1, "Messages stand in the upper right corner");
+            HudCorner(gc, "Waypoint behind the messages");
+            yield return Capture("hud_05_waypoint_behind_messages");
+            yield return Seconds(6f);
 
             // The sign of a save beside the clock, against the sky.
             gc.SaveInBackground(SaveService.AutoSlot);
@@ -160,11 +173,13 @@ namespace Afterfall.Presentation
             gc.CameraRig.Tactical.Focus(spot, 20f);
             yield return Seconds(2f);
             HudNames(gc, "The whole settlement");
+            HudStopped(gc, built);
             yield return Capture("hud_10_settlement");
             if (built.Count > 0) gc.Tactical.Select(built[0].Id);
             gc.CameraRig.Tactical.Focus(spot, 50f);
             yield return Seconds(1f);
             HudNames(gc, "From higher up, the furnace chosen");
+            HudStopped(gc, built);
             yield return Capture("hud_11_settlement_from_above");
             gc.Tactical.Select(Afterfall.Core.EntityId.None);
             gc.SetTactical(false);
@@ -218,6 +233,19 @@ namespace Afterfall.Presentation
             Check(names.Count > 1 && over.Count == 0, $"{when}: {names.Count} names, none on another{(over.Count > 0 ? ": " + string.Join("; ", over) : "")} ({string.Join(", ", names.Select(HudText))})");
         }
 
+        /// <summary>Every machine that stands still and is in the picture, clear of the panels, has its name.</summary>
+        private void HudStopped(GameController gc, List<Structure> built)
+        {
+            var still = built.Where(b => TacticalController.IsBlocked(b) || (b.Generator != null && !b.Generator.Running)).Where(b =>
+            {
+                Vector3 at = gc.CameraRig.Camera.WorldToViewportPoint(b.Position.ToUnity() + Vector3.up * (gc.Session.Content.Building(b.DefId).SizeY + 1f));
+                return at.z > 0f && at.x > 0.25f && at.x < 0.72f && at.y > 0.1f && at.y < 0.85f;
+            }).Select(b => gc.Session.Content.Building(b.DefId).Name).ToList();
+            List<string> named = HudShown(gc.Ui.StrategicView, "overlay-label").Select(HudText).ToList();
+            List<string> missing = still.Distinct().Where(m => named.Count(t => t.StartsWith(m + ":")) < still.Count(x => x == m)).ToList();
+            Check(still.Count > 0 && missing.Count == 0, $"{still.Count} machines that stand still are in the picture, each is named{(missing.Count > 0 ? ", but not every " + string.Join(", ", missing) : "")}");
+        }
+
         // ------------------------------------------------------------------ prompts
 
         private IEnumerator HudPrompts(GameController gc)
@@ -233,6 +261,7 @@ namespace Afterfall.Presentation
                 // The body turns too: a tree beside the crosshair is offered only to one who stands before it.
                 yield return Until(() =>
                 {
+                    AimAt(gc, at + Vector3.up * 1.3f);
                     gc.Player.FaceAim();
                     return gc.CurrentPrompt != null;
                 }, 10f);
