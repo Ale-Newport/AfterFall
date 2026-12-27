@@ -794,7 +794,8 @@ namespace Afterfall.Presentation
             while (Time.realtimeSinceStartup < seen && z.Mode != Afterfall.Domain.AI.ZombieMode.Chase) yield return null;
             Line($"  the infected noticed the survivor: {z.Mode}");
             s.ToggleDoor(bedroom.Id);
-            float batter = Time.realtimeSinceStartup + P(25f), shout = 0f;
+            float batter = Time.realtimeSinceStartup + P(25f), shout = 0f, sound = bedroom.Health;
+            bool struck = false;
             while (Time.realtimeSinceStartup < batter && !DoorRules.IsBroken(bedroom, doorDef) && !z.IsDead)
             {
                 // The survivor keeps making noise behind the door.
@@ -805,9 +806,14 @@ namespace Afterfall.Presentation
                     s.EmitNoise(s.Player.Position, 14f, "tour");
                 }
                 yield return null;
+                if (struck || bedroom.Health >= sound) continue;
+                struck = true;
+                yield return AtTheDoor(gc, bedroom, z.Position.ToUnity());
             }
             if (!DoorRules.IsBroken(bedroom, doorDef)) LogZombie(gc, z);
+            bool ahead = DoorRules.InFront(bedroom, z.Position);
             yield return Seconds(1f);
+            Line($"  it stood {(ahead ? "before" : "behind")} the door, which hangs {(bedroom.HangsBack ? "back" : "the way it opens")}");
             Check(DoorRules.IsBroken(bedroom, doorDef), $"An infected battered the closed bedroom door until it broke ({bedroom.Health:0}/{doorDef.MaxHealth:0})");
             StructureView bedroomView = gc.Sync.StructureViewOf(bedroom.Id);
             Check(bedroomView != null && !bedroomView.DoorBlocksNavigation, "The broken door no longer blocks the way");
@@ -817,6 +823,22 @@ namespace Afterfall.Presentation
             s.Player.Vitals.Health = s.Player.Vitals.MaxHealth;
             StandAndLook(gc, front, At(0f, 0f, 1) + Vector3.up * 2f);
             yield return null;
+        }
+
+        /// <summary>The moment an infected's blow lands on a door, from beside the two, on its side of the door.</summary>
+        private IEnumerator AtTheDoor(GameController gc, Structure door, Vector3 infected)
+        {
+            Vector3 at = door.Position.ToUnity(), outward = Quaternion.Euler(0f, door.Yaw, 0f) * (DoorRules.InFront(door, infected.ToSim()) ? Vector3.forward : Vector3.back);
+            Line($"  it strikes the door from {Vector3.Dot(infected - at, outward):0.00} m away");
+            Vector3 eye = at + outward * 0.8f + Vector3.up * 1.5f, along = Vector3.Cross(Vector3.up, outward);
+            float Free(Vector3 way) => Physics.Raycast(eye, way, out RaycastHit hit, 3f, Layers.SolidMask, QueryTriggerInteraction.Ignore) ? hit.distance : 3f;
+            float left = Free(-along), right = Free(along);
+            Camera side = SideCamera(gc);
+            side.fieldOfView = 55f;
+            Look(side, eye + (right >= left ? along : -along) * Mathf.Min(2.4f, Mathf.Max(left, right) - 0.25f), at + outward * 0.4f + Vector3.up * 1.1f);
+            side.enabled = true;
+            yield return Still("54a_infected_at_the_door");
+            UnityEngine.Object.Destroy(side.gameObject);
         }
 
         private IEnumerator CreativeScene(GameController gc)
