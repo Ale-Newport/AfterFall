@@ -15,6 +15,7 @@ float4 _AfterfallCabinSize;   // half its width, height and length, sine of its 
 
 #include "AfterfallSeen.hlsl"
 #include "AfterfallMains.hlsl" // the world point at Unity's origin, and the city's lamps for the mirrors
+#include "AfterfallStreetLight.hlsl"
 
 float AfterfallHash(int2 cell)
 {
@@ -189,6 +190,11 @@ void AfterfallPolished(float3 positionWS, half3 normalWS, half3 albedo, half met
 void AfterfallWetGround(float3 positionWS, half3 groundNormal, half sealedness,
     inout half3 normalWS, inout half3 albedo, inout half smoothness, inout half occlusion, inout half3 emission)
 {
+    // Worn asphalt throws the light of the street ahead back at a flat angle, and more of it when it is wet.
+    UNITY_BRANCH
+    if (sealedness > 0.03h && _AfterfallStreetBurning.x > 0.0)
+        emission += AfterfallStreetSheen(positionWS, normalize(lerp(normalWS, groundNormal, 0.6h)), normalize(_WorldSpaceCameraPos - positionWS)) * (sealedness * (0.7h + 0.3h * (half)_AfterfallWet));
+
     UNITY_BRANCH
     if (_AfterfallWet > 0.002)
     {
@@ -197,6 +203,14 @@ void AfterfallWetGround(float3 positionWS, half3 groundNormal, half sealedness,
         smoothness = lerp(smoothness, max(smoothness, lerp(0.3h, 0.6h, sealedness)), wet);
         // The film fills the grain and levels the edges of cracks, which would sparkle otherwise.
         normalWS = normalize(lerp(normalWS, groundNormal, 0.5h * sealedness * wet));
+
+        // After dark the film mirrors the lamps of the street as long streaks.
+        UNITY_BRANCH
+        if (_AfterfallMirrorCount > 0 && sealedness * wet > 0.03h)
+        {
+            float3 eye = normalize(_WorldSpaceCameraPos - positionWS), film = normalize(lerp(normalWS, groundNormal, 0.45h));
+            emission += AfterfallWetStreaks(positionWS, film, eye, lerp(0.18, 0.1, wet)) * (sealedness * wet);
+        }
 
         UNITY_BRANCH
         if (sealedness > 0.05h && _AfterfallPuddles.x > 0.0)

@@ -320,7 +320,18 @@ namespace Afterfall.Presentation
         // The eye opens slowly in the dark and shuts quickly in the light.
         private static void Adapt(Vector3 eye, float night, float dt)
         {
-            float target = Wanted(eye, night), now = SkyRig.Adaptation;
+            float now = SkyRig.Adaptation, target;
+            if (At(eye, out _)) target = Wanted(eye, night);
+            else
+            {
+                // Out of doors only the lamps of a city move it, and slowly. What it opened for a dark room it closes as fast as ever.
+                target = NightStreets.Eye(CityNight.Light, CityNight.Around, night, CityNight.Cloud);
+                if (now <= NightStreets.Opens)
+                {
+                    SkyRig.Adaptation = NightStreets.Settle(now, target, dt);
+                    return;
+                }
+            }
             SkyRig.Adaptation = Mathf.Lerp(now, target, 1f - Mathf.Exp(-dt * (target > now ? 0.9f : 2.6f)));
         }
 

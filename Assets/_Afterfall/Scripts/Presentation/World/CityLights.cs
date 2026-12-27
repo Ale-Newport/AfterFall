@@ -77,6 +77,9 @@ namespace Afterfall.Presentation
 
         private static float _hour = 12f, _homes = 0.12f;
 
+        /// <summary>The hour the lamps go by, 0 to 24.</summary>
+        internal static float Hour => _hour;
+
         /// <summary>
         /// Whether the room behind a window has its lamp lit at this hour, by the window's bay along the shader's grid and its
         /// storey: AfterfallRoomLamp in AfterfallMains.hlsl, which lights the same rooms for the street.
@@ -134,7 +137,20 @@ namespace Afterfall.Presentation
             var m = new Material(Resources.Load<Shader>("CityGlow")) { name = name };
             m.SetFloat("_Mains", mains);
             m.SetVector("_Near", near);
+            m.SetShaderPassEnabled(OnTheSea, false);
             return m;
+        }
+
+        private const string OnTheSea = "UniversalForward"; // the second pass of CityGlow.shader
+
+        private static bool _sea;
+
+        /// <summary>Whether the sea lies before the camera, so that the street lamps are drawn on it as well.</summary>
+        internal static void Sea(bool near)
+        {
+            if (near == _sea) return;
+            _sea = near;
+            StreetGlow.SetShaderPassEnabled(OnTheSea, near);
         }
 
         // ------------------------------------------------------------ the mains, as a map for the shaders

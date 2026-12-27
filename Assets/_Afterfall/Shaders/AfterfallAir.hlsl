@@ -20,13 +20,19 @@ TEXTURE2D_X(_AfterfallBeams);
 
 // A hazy band at the horizon that deepens quickly towards the zenith, and the twilight band that hugs the
 // horizon, strongest towards the sun's azimuth (both sides of the line, so what lies below it stays seamless).
-float3 AfterfallSkyBand(float3 d, float3 sun, float3 zenith, float3 horizon, float3 glow)
+float3 AfterfallSkyBare(float3 d, float3 sun, float3 zenith, float3 horizon, float3 glow)
 {
     float3 col = lerp(horizon, zenith, (1.0 - exp(-saturate(d.y) * 4.0)) / 0.9817);
     float2 dh = d.xz / max(length(d.xz), 1e-4);
     float2 sh = sun.xz / max(length(sun.xz), 1e-4);
     float az = dot(dh, sh) * 0.5 + 0.5;
     return col + glow * exp(-abs(d.y) * 6.0) * (az * az * az * 0.85 + 0.15);
+}
+
+// The same at night with the glow of the city on it.
+float3 AfterfallSkyBand(float3 d, float3 sun, float3 zenith, float3 horizon, float3 glow)
+{
+    return AfterfallSkyBare(d, sun, zenith, horizon, glow) + AfterfallSkyGlowAt(d);
 }
 
 // The wide part of the glow round the sun (forward scattering).
@@ -40,12 +46,26 @@ float AfterfallSkyAbove(float up)
     return smoothstep(-0.03, 0.02, up);
 }
 
-float3 AfterfallAirColor(float3 dir)
+// Without the glow of the city.
+float3 AfterfallAirBare(float3 dir)
 {
     float3 d = float3(dir.x, max(dir.y, 0.0), dir.z);
     float cs = dot(d, _AfterfallAirSun.xyz);
-    return AfterfallSkyBand(d, _AfterfallAirSun.xyz, _AfterfallAirZenith.rgb, _AfterfallAirHorizon.rgb, _AfterfallAirGlow.rgb)
+    return AfterfallSkyBare(d, _AfterfallAirSun.xyz, _AfterfallAirZenith.rgb, _AfterfallAirHorizon.rgb, _AfterfallAirGlow.rgb)
         + _AfterfallAirHalo.rgb * (AfterfallSkyHalo(cs) * AfterfallSkyAbove(d.y));
+}
+
+float3 AfterfallAirColor(float3 dir)
+{
+    return AfterfallAirBare(dir) + AfterfallSkyGlowAt(float3(dir.x, max(dir.y, 0.0), dir.z));
+}
+
+// The glow of the city in the haze and the mist up to so far away. It hangs over the city: at the end of the land it is all of
+// the sky's, so that nothing shows where one ends and the other begins, and before one's feet hardly any, unless the city is all around.
+float3 AfterfallGlowUpTo(float3 dir, float away)
+{
+    float reach = away * _AfterfallMistGlow.w, here = 0.4 * saturate(_AfterfallSkyGlowMore.x);
+    return AfterfallSkyGlowAt(float3(dir.x, max(dir.y, 0.0), dir.z)) * (1.0 - (1.0 - here) * exp(-4.0 * reach * reach));
 }
 
 // How much of the light gets through a layer that thins out exponentially with height, over a stretch of a ray.
@@ -59,9 +79,10 @@ float AfterfallLayerDepth(float eyeHeight, float climbPerMetre, float away, floa
 
 // What to do with a colour that already has the pipeline's own fog in it (it hides `fogged` of the surface):
 // multiply by a, then add rgb. The flat fog colour is exchanged for the sky's, then the haze comes on top.
-float4 AfterfallAirOver(float3 eye, float3 dir, float away, float fogged)
+// glow: AfterfallGlowUpTo there.
+float4 AfterfallAirOver(float3 eye, float3 dir, float away, float fogged, float3 glow)
 {
-    float3 air = AfterfallAirColor(dir), flat_ = max(unity_FogColor.rgb, 1e-4);
+    float3 air = AfterfallAirBare(dir) + glow, flat_ = max(unity_FogColor.rgb, 1e-4);
     float3 share = air / flat_;
     float keep = min(1.0, min(share.r, min(share.g, share.b))); // never subtract: the picture has no negative colours
     float4 over = float4((air - keep * flat_) * fogged, lerp(1.0, keep, fogged));
@@ -75,8 +96,9 @@ float4 AfterfallAirOver(float3 eye, float3 dir, float away, float fogged)
     return float4(over.rgb * through + air * thin * (1.0 - through), over.a * through);
 }
 
-// Mist on the low ground: rgb is its own light, alpha what it lets through of the world behind.
-float4 AfterfallMist(float3 eye, float3 dir, float away)
+// Mist on the low ground: rgb is its own light, alpha what it lets through of the world behind. It lies before the sky too, so it
+// has the city's glow like the sky, or a dark strip would lie along the horizon.
+float4 AfterfallMist(float3 eye, float3 dir, float away, float3 glow)
 {
     if (_AfterfallMistLayer.z <= 0.0) return float4(0.0, 0.0, 0.0, 1.0);
     // The sky and the far land end at the same distance, so the horizon shows no edge.
@@ -89,7 +111,7 @@ float4 AfterfallMist(float3 eye, float3 dir, float away)
     depth *= lerp(1.0, 0.45 + billow * 1.1, saturate(1.6 - clamp(height * _AfterfallMistLayer.y, -1.2, 60.0)));
     float hidden = _AfterfallMistLayer.w * (1.0 - exp(-depth));
     float toward = saturate(dot(dir, _MainLightPosition.xyz));
-    float3 light = unity_FogColor.rgb + _MainLightColor.rgb * (_AfterfallMistGlow.z * (0.12 + 0.88 * pow(toward, 9.0)));
+    float3 light = unity_FogColor.rgb + glow + _MainLightColor.rgb * (_AfterfallMistGlow.z * (0.12 + 0.88 * pow(toward, 9.0)));
     return float4(light * hidden, 1.0 - hidden);
 }
 
@@ -100,9 +122,10 @@ float3 AfterfallThroughHaze(float3 color, float3 positionWS, float fogFactor)
     if (_AfterfallAirHorizon.w <= 0.0) return color;
     float3 ray = positionWS - _WorldSpaceCameraPos;
     float away = length(ray);
-    float4 over = AfterfallAirOver(_WorldSpaceCameraPos, ray / max(away, 1e-3), away, 1.0 - ComputeFogIntensity(fogFactor));
+    float3 dir = ray / max(away, 1e-3), glow = AfterfallGlowUpTo(dir, away);
+    float4 over = AfterfallAirOver(_WorldSpaceCameraPos, dir, away, 1.0 - ComputeFogIntensity(fogFactor), glow);
     color = color * over.a + over.rgb;
-    float4 mist = AfterfallMist(_WorldSpaceCameraPos, ray / max(away, 1e-3), away);
+    float4 mist = AfterfallMist(_WorldSpaceCameraPos, dir, away, glow);
     return color * mist.a + mist.rgb;
 }
 

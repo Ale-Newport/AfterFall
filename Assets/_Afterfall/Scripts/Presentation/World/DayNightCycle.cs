@@ -49,7 +49,7 @@ namespace Afterfall.Presentation
             // The sun and moon never shine together, so whichever is up is URP's main light and casts shadows.
             moon.shadows = LightShadows.Soft;
             moon.shadowStrength = 0.6f;
-            moon.color = new Color(0.62f, 0.72f, 0.98f);
+            moon.color = SkyPalette.MoonLight;
             RenderSettings.sun = sun;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
@@ -93,6 +93,7 @@ namespace Afterfall.Presentation
             if (weather.Cloud > 0f || weather.Flash > 0f) look = SkyPalette.ApplyWeather(look, weather.Cloud, weather.Rain, weather.Storm, weather.Flash);
             FallenSky.Tint(ref look);
             CityLights.Publish(elevation, timeOfDay01, weather.Storm);
+            CityNight.Tint(ref look);
             SkyRig.CloudCover = Mathf.Lerp(0.42f, 0.97f, Mathf.Clamp01((weather.Cloud - 0.15f) / 0.85f));
             SkyRig.CloudDrift = 1f + 3f * weather.Storm;
 
@@ -114,7 +115,7 @@ namespace Afterfall.Presentation
             RenderSettings.ambientSkyColor = look.AmbientSky;
             RenderSettings.ambientEquatorColor = look.AmbientEquator;
             RenderSettings.ambientGroundColor = look.AmbientGround;
-            Color fog = SkyRig.FogColor(look);
+            Color fog = CityNight.Fog(SkyRig.FogColor(look));
             RenderSettings.fogColor = fog;
             RenderSettings.fogDensity = look.FogDensity * FogScale * FogShare;
 

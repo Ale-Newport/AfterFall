@@ -235,7 +235,7 @@ namespace Afterfall.Presentation
             Box(light, a, b, bottom, top, 0f, face - 0.05f);
             Box(dark, a + 0.12f, b - 0.12f, bottom + 0.07f, top - 0.07f, 0.02f, face);
             Box(light, a - 0.03f, b + 0.03f, top, top + 0.09f, 0f, face + 0.1f);
-            Sign(signs, title, new Vector3((a + b) * 0.5f, (bottom + top) * 0.5f, z + face + 0.012f), b - a - 0.7f, top - bottom, lobby ? Letters[0] : Letters[((style >> 14) & 0xff) % Letters.Length], ShopCode(hours));
+            Sign(signs, title, new Vector3((a + b) * 0.5f, (bottom + top) * 0.5f, z + face + 0.012f), b - a - 0.7f, top - bottom, SignColour(front, style), ShopCode(hours));
         }
 
         private static readonly float[] Posts = { -1.585f, -0.8f, 0.8f, 1.585f };
@@ -265,7 +265,7 @@ namespace Afterfall.Presentation
                 signs.Box(new Vector3(half, 4.39f, z + 0.68f), new Vector3(0.19f, 1.05f, 0.3f));
                 signs.Box(new Vector3(half, 4.39f, z + 0.68f), new Vector3(0.19f, 0.3f, 1.05f));
             }
-            Sign(signs, front.Name, new Vector3(0f, 3.29f, z + 0.332f), width - 1f, 0.48f, Letters[1], 0.85f);
+            Sign(signs, front.Name, new Vector3(0f, 3.29f, z + 0.332f), width - 1f, 0.48f, SignColour(front, 0), 0.85f);
         }
 
         // Lit letters, as large as the fascia allows.
@@ -276,15 +276,32 @@ namespace Afterfall.Presentation
             PlanBuilder.Lettering(signs, title, centre, Vector3.forward, Art.SignLetters.Fit(title, width, height * 0.62f), colour);
         }
 
+        // The letters over a shop, in linear light.
+        private static Color SignColour(StreetFront front, int style) =>
+            front.Trade == GroundTrade.Lobby ? Letters[0] : front.Trade == GroundTrade.Public ? Letters[1] : Letters[((style >> 14) & 0xff) % Letters.Length];
+
+        /// <summary>The light of a lobby behind its glass, unlike that of a shop.</summary>
+        internal static readonly Color LobbyLight = new Color(1f, .8f, .55f);
+
+        /// <summary>About how high a lit sign hangs over the pavement (m).</summary>
+        internal const float SignHeight = 3.5f;
+
         /// <summary>
         /// The light a shop throws on the pavement: a real one inside its front while the camera is near
-        /// (<see cref="StreetLightPool"/>), a drawn pool farther off. The builder's matrix places the building.
+        /// (<see cref="StreetLightPool"/>), a drawn pool farther off, and that of its sign in the sign's colour. The builder's matrix
+        /// places the building.
         /// </summary>
         internal static void Spill(MeshBuilder glow, List<StreetLamp> lamps, StreetFront front, int style, float depth)
         {
-            int hours = Hours(front, style);
-            if (!Displays(front.Trade) || hours == 0) return;
-            Color colour = front.Trade == GroundTrade.Cafe || front.Trade == GroundTrade.Pub ? new Color(1f, .66f, .34f) : front.Trade == GroundTrade.Lobby ? new Color(1f, .8f, .55f) : new Color(1f, .87f, .68f);
+            int hours = front.Trade == GroundTrade.Public ? 2 : Hours(front, style);
+            if (front.Trade == GroundTrade.None || hours == 0) return;
+            if (Title(front, style).Length > 0) lamps.Add(new StreetLamp
+            {
+                Position = glow.Matrix.MultiplyPoint3x4(new Vector3(front.Trade == GroundTrade.Public ? 0f : (front.From + front.To) * 0.5f, SignHeight, depth * 0.5f + 0.3f)),
+                Towards = glow.Matrix.MultiplyVector(Vector3.forward), Colour = SignColour(front, style).gamma, Code = LampCode(hours), Kind = LampKind.Sign
+            });
+            if (!Displays(front.Trade)) return;
+            Color colour = front.Trade == GroundTrade.Cafe || front.Trade == GroundTrade.Pub ? new Color(1f, .66f, .34f) : front.Trade == GroundTrade.Lobby ? LobbyLight : new Color(1f, .87f, .68f);
             float z = depth * 0.5f, code = LampCode(hours);
             for (int i = 0; i < front.Bays.Count; i += 2)
             {

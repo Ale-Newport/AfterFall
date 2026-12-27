@@ -104,6 +104,7 @@ namespace Afterfall.Presentation
             private readonly Transform _root;
             private readonly MeshRenderer[] _lamps = new MeshRenderer[4];
             private readonly Mesh[] _owned = new Mesh[5];
+            private readonly Glint[] _glints; // the heads for the cars, on wet asphalt
             public Transform Walker { get; private set; }
             private HumanoidRig _rig;
             private int _primary = -1, _secondary = -1, _walk = -1;
@@ -120,6 +121,11 @@ namespace Afterfall.Presentation
                 var lights = new[] { new MeshBuilder(), new MeshBuilder(), new MeshBuilder(), new MeshBuilder() };
                 Vector3 Ground(Vec3 p) => new Vector3(p.X - area.A.X, layout.HeightAt(p.X, p.Z), p.Z - area.A.Z);
                 var metal = new Color(.072f, .085f, .081f);
+                _glints = new Glint[area.Heads.Length];
+                for (int i = 0; i < _glints.Length; i++)
+                {
+                    WetMirrors.Others.Add(_glints[i] = new Glint { Facing = Quaternion.Euler(0, area.Heads[i].Heading, 0) * Vector3.forward });
+                }
                 foreach (var head in area.Heads)
                 {
                     var facing = Quaternion.Euler(0, head.Heading, 0);
@@ -203,6 +209,13 @@ namespace Afterfall.Presentation
                     _lamps[i].transform.localPosition = Vector3.up * ((1 - phase) * .43f);
                     _lamps[i].sharedMaterial = lenses[phase];
                 }
+                for (int i = 0; i < _glints.Length; i++)
+                {
+                    var head = _area.Heads[i];
+                    int phase = head.Phase == 0 ? _primary : _secondary;
+                    _glints[i].Light = power && head.Phase < 2 ? JunctionLights.Shine[phase] : Color.clear;
+                    _glints[i].World = new Vector3(head.Pole.X, layout.HeightAt(head.Pole.X, head.Pole.Z) + 3.24f + (1 - phase) * .43f, head.Pole.Z) + _glints[i].Facing * .5f;
+                }
                 bool visible = power && (!NorthbridgeJunction.Clearing(time) || time % 1 < .62);
                 int walk = _area.WalkLit ? 1 : 0;
                 if (_lamps[2] != null && (_visible != visible || _walk != walk))
@@ -247,6 +260,7 @@ namespace Afterfall.Presentation
 
             internal void Release()
             {
+                foreach (Glint g in _glints) WetMirrors.Others.Remove(g);
                 foreach (var mesh in _owned) if (mesh != null) Destroy(mesh);
                 if (_root != null) Destroy(_root.gameObject);
             }

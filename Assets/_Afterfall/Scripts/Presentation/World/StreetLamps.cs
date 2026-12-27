@@ -3,8 +3,11 @@ using UnityEngine;
 
 namespace Afterfall.Presentation
 {
-    /// <summary>What a lamp of the city hangs from, which decides the light it gives (<see cref="StreetLightPool"/>).</summary>
-    internal enum LampKind { Post, Shop, Stall }
+    /// <summary>
+    /// What a lamp of the city hangs from, which decides the light it gives (<see cref="StreetLightPool"/>). A lit sign has no real
+    /// light: it colours the street (<see cref="StreetField"/>) and wet ground mirrors it (<see cref="WetMirrors"/>).
+    /// </summary>
+    internal enum LampKind { Post, Shop, Stall, Sign }
 
     /// <summary>A lamp of the city that a real light can stand in for.</summary>
     internal struct StreetLamp
@@ -29,6 +32,11 @@ namespace Afterfall.Presentation
         internal static readonly List<LampField> Loaded = new List<LampField>();
 
         internal StreetLamp[] Lamps;
+
+        /// <summary>For each lamp how much of it shows from the camera past the buildings, 0 to 1 (<see cref="WetMirrors"/>).</summary>
+        internal float[] Seen => _seen ??= new float[Lamps.Length];
+
+        private float[] _seen;
 
         /// <summary>Drawn at night only.</summary>
         internal Renderer Glow;
@@ -56,7 +64,7 @@ namespace Afterfall.Presentation
         // pavement: the shop itself is lit by its room (RoomLighting). Pointing down, it stays out of the flats above.
         private static readonly (float Candela, float Range, float Angle, float Inner, float Lean)[] Fittings =
         {
-            (64f, 20f, 124f, 50f, 0.34f), (21f, 12f, 150f, 36f, 0.45f), (6.5f, 10f, 152f, 90f, 0.3f)
+            (72f, 26f, 138f, 22f, 0.34f), (21f, 12f, 150f, 20f, 0.45f), (6.5f, 10f, 152f, 90f, 0.3f)
         };
 
         private struct Pick
@@ -172,6 +180,7 @@ namespace Afterfall.Presentation
                 if (from.x < -Farthest || from.z < -Farthest || from.x > ChunkMetres + Farthest || from.z > ChunkMetres + Farthest) continue;
                 for (int n = 0; n < field.Lamps.Length; n++)
                 {
+                    if (field.Lamps[n].Kind == LampKind.Sign) continue;
                     float d = (field.Lamps[n].Position - from).sqrMagnitude;
                     if (d > Farthest * Farthest) continue;
                     d = Mathf.Sqrt(d);

@@ -61,8 +61,11 @@ namespace Afterfall.Presentation
         /// </summary>
         public static float Firelight;
 
+        /// <summary>The same for the lamps of a lit street (<see cref="CityNight"/>), which give back some of the colour.</summary>
+        internal static float Lamplight;
+
         private ReflectionProbe _probe;
-        private float _probeElevation = float.NaN, _probeCover;
+        private float _probeElevation = float.NaN, _probeCover, _probeGlow;
         private int _capture = -1;
         private ScriptableObject _gradeProfile;
         private Action<float> _exposure, _contrast, _saturation, _temperature, _bloomThreshold, _bloomScatter;
@@ -179,9 +182,10 @@ namespace Afterfall.Presentation
                 Exposure = look.Exposure + Adaptation;
                 _exposure?.Invoke(Exposure);
                 _contrast?.Invoke(look.Contrast);
-                Saturation = Mathf.Lerp(look.Saturation, Mathf.Max(look.Saturation, -4f), Firelight * 0.8f);
+                float warm = Mathf.Max(Firelight * 0.8f, Lamplight * 0.5f);
+                Saturation = Mathf.Lerp(look.Saturation, Mathf.Max(look.Saturation, -4f), warm);
                 _saturation?.Invoke(Saturation);
-                _temperature?.Invoke(Mathf.Lerp(look.Temperature, Mathf.Max(look.Temperature, 0f), Firelight * 0.8f));
+                _temperature?.Invoke(Mathf.Lerp(look.Temperature, Mathf.Max(look.Temperature, 0f), warm));
                 // An exponent on the light, so that the dark parts move and a lamp does not burn out.
                 _gamma?.Invoke(new Vector4(1f, 1f, 1f, 0.6f * (Brightness - 1f) + look.Lift));
                 // After dark lamps glow wider; the day keeps the values of the base profile.
@@ -193,8 +197,8 @@ namespace Afterfall.Presentation
             // The first capture has no previous elevation. Spread it and each
             // subsequent update over multiple frames, including after a time jump.
             if (_probe != null && _probe.isActiveAndEnabled && sky != null &&
-                // Wet streets mirror the sky, so a front that moves in counts as much as the sun.
-                (float.IsNaN(_probeElevation) || Mathf.Abs(sunElevation - _probeElevation) >= 1f || Mathf.Abs(CloudCover - _probeCover) >= 0.06f) &&
+                // Wet streets mirror the sky, so a front that moves in counts as much as the sun, and the glow of a city that loses its power.
+                (float.IsNaN(_probeElevation) || Mathf.Abs(sunElevation - _probeElevation) >= 1f || Mathf.Abs(CloudCover - _probeCover) >= 0.06f || Mathf.Abs(CityNight.Overhead - _probeGlow) >= 0.08f) &&
                 (_capture < 0 || _probe.IsFinishedRendering(_capture)))
             {
                 _capture = _probe.RenderProbe();
@@ -202,6 +206,7 @@ namespace Afterfall.Presentation
                 {
                     _probeElevation = sunElevation;
                     _probeCover = CloudCover;
+                    _probeGlow = CityNight.Overhead;
                 }
             }
         }

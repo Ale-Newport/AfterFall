@@ -99,7 +99,7 @@ Shader "Afterfall/Terrain"
                 inputData.fogCoord = InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactor);
             #endif
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
-                inputData.bakedGI = SampleSH(normalWS);
+                inputData.bakedGI = AfterfallStreetAmbient(SampleSH(normalWS), input.positionWS, facing, normalWS);
                 inputData.shadowMask = half4(1.0h, 1.0h, 1.0h, 1.0h);
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);

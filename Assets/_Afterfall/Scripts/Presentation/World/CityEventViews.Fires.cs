@@ -34,12 +34,13 @@ namespace Afterfall.Presentation
                 if (blaze == null)
                 {
                     ChunkContent street = StreetOf(f);
-                    blaze = CityBlaze.Create(transform, f, street != null ? Bays(f, street) : null, street == null);
+                    blaze = CityBlaze.Create(_gc, transform, f, street != null ? Bays(f, street) : null, street == null);
                     if (blaze == null) return;
                     _blazes.Add(blaze);
                 }
                 blaze.Show(now, eye, view);
             }
+            BlazeField.Update(_gc, eye);
         }
 
         /// <summary>The part of the city the burning house stands in; null while it is not loaded.</summary>
@@ -60,7 +61,13 @@ namespace Afterfall.Presentation
         /// <summary>It takes hold within a minute and dies down in the last of its hours.</summary>
         private const double Takes = 50, Dies = 100;
 
-        private const float LightReach = 90f;
+        private const float LightReach = 140f;
+
+        /// <summary>
+        /// The real light, for the front that burns and whoever stands right below it. It casts no shadow, so it must not reach the houses
+        /// across the street: the rest of the street has its light from <see cref="BlazeField"/>, which knows the buildings.
+        /// </summary>
+        private const float FrontReach = 12f, FrontLight = 34f;
 
         public readonly CityFire Fire;
 
@@ -69,7 +76,9 @@ namespace Afterfall.Presentation
 
         private CitySmoke _smoke;
         private Light _light;
-        private Vector3 _front;
+        private readonly Glint _glint = new Glint();
+        private BlazeField.Blaze _blaze;
+        private Vector3 _front, _over;
         private float _nextSparks;
 
         private CityBlaze(CityFire fire, bool unplaced)
@@ -78,7 +87,7 @@ namespace Afterfall.Presentation
             Unplaced = unplaced;
         }
 
-        public static CityBlaze Create(Transform parent, CityFire fire, List<float> windows, bool unplaced)
+        public static CityBlaze Create(GameController gc, Transform parent, CityFire fire, List<float> windows, bool unplaced)
         {
             var blaze = new CityBlaze(fire, unplaced);
             Vector3 size = fire.Size.ToOffset();
@@ -112,14 +121,18 @@ namespace Afterfall.Presentation
             blaze._smoke.Yaw = fire.Yaw;
             Quaternion turn = Quaternion.Euler(0f, fire.Yaw, 0f);
             blaze._front = blaze._smoke.World + turn * new Vector3(middle, size.y - storey * .5f, front + 2.2f);
+            blaze._over = blaze._smoke.World + turn * new Vector3(middle, size.y - storey * .7f, front + 4f);
             var lamp = new GameObject("Fire light").AddComponent<Light>();
             lamp.transform.SetParent(parent, false);
             lamp.type = LightType.Point;
-            lamp.range = 26f;
-            lamp.color = new Color(1f, .5f, .2f);
+            lamp.range = FrontReach;
             lamp.shadows = LightShadows.None;
             lamp.enabled = false;
             blaze._light = lamp;
+            blaze._glint.World = blaze._front;
+            WetMirrors.Others.Add(blaze._glint);
+            if (!unplaced)
+                blaze._blaze = BlazeField.Light(gc, blaze._front, blaze._smoke.World + turn * new Vector3(middle, 0f, front + 1.2f), turn * Vector3.right * (bays > 2 ? BuildingPlans.CityBay : 1f));
             return blaze;
         }
 
@@ -131,14 +144,19 @@ namespace Afterfall.Presentation
         {
             float strength = Strength(Fire, now);
             _smoke.Show(eye, view, strength);
+            float flicker = .8f + .2f * Mathf.PerlinNoise(Time.time * 6f, Fire.At.X);
+            if (_blaze != null) _blaze.Strength = strength * flicker;
             Vector3 at = Conversions.FromWorld(_front);
             float d = Vector3.Distance(at, eye);
             bool lit = d < LightReach;
             if (_light.enabled != lit) _light.enabled = lit;
+            _glint.Light = Color.clear;
             if (!lit) return;
-            _light.transform.position = at;
-            float flicker = .8f + .2f * Mathf.PerlinNoise(Time.time * 6f, Fire.At.X);
-            _light.intensity = (2.5f + 22f * CityLights.Night) * strength * flicker * Mathf.Clamp01((LightReach - d) / 20f);
+            _light.transform.position = Conversions.FromWorld(_over);
+            float burning = (.06f + CityLights.Night) * strength * flicker * Mathf.Clamp01((LightReach - d) / 40f);
+            _light.intensity = FrontLight * burning;
+            _light.color = FireMaterials.Warm;
+            _glint.Light = new Color(1f, .3f, .06f) * (55f * burning);
             if (Time.time < _nextSparks) return;
             _nextSparks = Time.time + .9f;
             WorldEffects.Sparks(at, eye);
@@ -147,6 +165,8 @@ namespace Afterfall.Presentation
         public void Remove()
         {
             _smoke?.Remove();
+            WetMirrors.Others.Remove(_glint);
+            if (_blaze != null) BlazeField.Out(_blaze);
             if (_light != null) Object.Destroy(_light.gameObject);
         }
     }

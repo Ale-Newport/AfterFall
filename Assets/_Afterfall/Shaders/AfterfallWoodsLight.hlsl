@@ -22,7 +22,7 @@ half3 WoodsLeaves(InputData inputData, half3 albedo, half open, half smoothness,
     through *= saturate((albedo.g - albedo.r * 0.92h) / max(0.004h, albedo.g) * 12.0h);
     Light sun = GetMainLight(TransformWorldToShadowCoord(inputData.positionWS), inputData.positionWS, mask);
     // The inside of a crown is dim, not black: what falls on the leaves above comes through them, turned green.
-    half3 lit = WoodsLeafLight(sun, normalWS, viewWS, open, through) + SampleSH(normalWS) * lerp(0.42h, 1.0h, open) + SampleSH(half3(0.0h, 1.0h, 0.0h)) * through * (0.1h + 0.1h * open);
+    half3 lit = WoodsLeafLight(sun, normalWS, viewWS, open, through) + (SampleSH(normalWS) + AfterfallStreetLight(inputData.positionWS, half3(0.0h, 1.0h, 0.0h), normalWS)) * lerp(0.42h, 1.0h, open) + SampleSH(half3(0.0h, 1.0h, 0.0h)) * through * (0.1h + 0.1h * open);
     // The waxy side turned to the sky glints.
     half gloss = smoothness * smoothness * 1.4h;
     half3 glint = sun.color * (sun.shadowAttenuation * gloss * pow(saturate(dot(normalWS, normalize(sun.direction + viewWS))), 6.0h + smoothness * 40.0h) * open * 0.3h);
@@ -48,7 +48,7 @@ half3 WoodsBark(InputData inputData, half3 albedo, half open, half smoothness, h
 {
     half4 mask = half4(1.0h, 1.0h, 1.0h, 1.0h);
     half3 normalWS = inputData.normalWS, viewWS = inputData.viewDirectionWS;
-    half3 lit = WoodsWoodLight(GetMainLight(TransformWorldToShadowCoord(inputData.positionWS), inputData.positionWS, mask), normalWS, viewWS, albedo, smoothness) + SampleSH(normalWS) * albedo * lerp(0.32h, 1.0h, open);
+    half3 lit = WoodsWoodLight(GetMainLight(TransformWorldToShadowCoord(inputData.positionWS), inputData.positionWS, mask), normalWS, viewWS, albedo, smoothness) + (SampleSH(normalWS) + AfterfallStreetLight(inputData.positionWS, half3(0.0h, 1.0h, 0.0h), normalWS)) * albedo * lerp(0.32h, 1.0h, open);
 #if defined(_ADDITIONAL_LIGHTS)
     uint count = GetAdditionalLightsCount();
     LIGHT_LOOP_BEGIN(count)

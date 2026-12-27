@@ -122,17 +122,19 @@ Shader "Hidden/Afterfall/AirLight"
                 float2 uv = (at + 0.5) * _CameraDepthTexture_TexelSize.xy;
                 float3 ray = ComputeWorldSpacePosition(uv, raw, UNITY_MATRIX_I_VP) - _WorldSpaceCameraPos;
                 float away = length(ray);
-                float3 dir = ray / max(away, 1e-3);
+                float3 dir = ray / max(away, 1e-3), glow = AfterfallGlowUpTo(dir, away);
 
                 float4 over = float4(0.0, 0.0, 0.0, 1.0);
                 if (!IsSky(raw))
                 {
                     // What the pipeline's fog has already hidden of it, as URP works it out (exponential squared).
                     float fog = unity_FogParams.x * max(eye - _ProjectionParams.y, 0.0);
-                    over = AfterfallAirOver(_WorldSpaceCameraPos, dir, away, 1.0 - saturate(exp2(-fog * fog)));
+                    over = AfterfallAirOver(_WorldSpaceCameraPos, dir, away, 1.0 - saturate(exp2(-fog * fog)), glow);
                 }
-                float4 mist = AfterfallMist(_WorldSpaceCameraPos, dir, away);
+                float4 mist = AfterfallMist(_WorldSpaceCameraPos, dir, away, glow);
                 over = float4(over.rgb * mist.a + mist.rgb, over.a * mist.a);
+                // Haze, rain and fog between the lamps of a street are lit by them.
+                over.rgb += AfterfallLitAir(_WorldSpaceCameraPos, dir, away);
 
                 if (_AfterfallBeamsDrawn > 0.0)
                 {
