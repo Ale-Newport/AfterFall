@@ -346,7 +346,7 @@ namespace Afterfall.Domain.AI
                     string what = target.PlayerBuilt ? $"your {def?.Name ?? "structure"}" : Names.Article(def?.Name ?? "door") + " nearby";
                     _bus?.Publish(new Notification($"The infected are breaking through {what}!", Severity.Danger));
                 }
-                if (Construction.Damage(target, a.AttackDamage * StructureDamageMultiplier * _world.Settings.EnemyDamage, "the infected"))
+                if (Construction.Damage(target, a.AttackDamage * StructureDamageMultiplier * _world.Settings.EnemyDamage, "the infected", z.Position))
                     z.BreachTarget = EntityId.None;
                 // Barbed wire cuts whoever tears at it.
                 if (def != null && def.Thorns > 0f && Damage(z.Id, def.Thorns, target.Position, new HitImpact { FromNobody = true }))

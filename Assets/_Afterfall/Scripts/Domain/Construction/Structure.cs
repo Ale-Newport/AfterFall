@@ -58,6 +58,9 @@ namespace Afterfall.Domain.Construction
         /// <summary>Doors: its own lock was forced and never locks again (a padlock still goes on it).</summary>
         public bool LockBroken { get; set; }
 
+        /// <summary>Doors: broken from the side it opens towards, so the leaf hangs to the other (<c>DoorRules.InFront</c>).</summary>
+        public bool HangsBack { get; set; }
+
         /// <summary>Doors: what is left of the planks nailed across it (<c>PlankRules</c>); 0 when there are none.</summary>
         public float PlankHealth { get; set; }
 

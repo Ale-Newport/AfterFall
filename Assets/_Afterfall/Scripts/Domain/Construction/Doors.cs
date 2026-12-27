@@ -24,6 +24,13 @@ namespace Afterfall.Domain.Construction
         /// <summary>Open, or broken off its hinges: people and the infected can pass.</summary>
         public static bool IsPassable(Structure s, BuildingDefinition def) => s.DoorOpen || IsBroken(s, def);
 
+        /// <summary>Whether a point lies on the side a door opens towards.</summary>
+        public static bool InFront(Structure door, Vec3 p)
+        {
+            double r = door.Yaw * System.Math.PI / 180.0;
+            return (p.X - door.Position.X) * System.Math.Sin(r) + (p.Z - door.Position.Z) * System.Math.Cos(r) > 0.0;
+        }
+
         /// <summary>Whether someone with <paramref name="inv"/> can open the door's lock: any key labelled for it, or a padlock code they know.</summary>
         public static bool HasKey(Inventory inv, Structure s) => LockRules.CanOpen(s, inv, inv?.Catalog);
 

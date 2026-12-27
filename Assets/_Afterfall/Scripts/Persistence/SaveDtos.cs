@@ -182,6 +182,7 @@ namespace Afterfall.Persistence
         public string PadlockCode { get; set; } = "";
         public bool StorageLocked { get; set; }
         public bool? LockBroken { get; set; }
+        public bool? HangsBack { get; set; }
         public float? PlankHealth { get; set; }
         public string SeedKey { get; set; } = "";
         public bool Touched { get; set; }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
@@ -5,6 +6,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.World;
+using Afterfall.Persistence;
 using Afterfall.Services;
 using NUnit.Framework;
 
@@ -104,6 +106,40 @@ namespace Afterfall.Tests
                 Assert.Less(off, ZombieSystem.StrikeReach);
                 s.World.Zombies.Remove(z.Id);
             }
+        }
+
+        [Test]
+        public void ABrokenDoor_HangsAwayFromWhoeverBrokeIt_AlsoInAReloadedGame()
+        {
+            GameSession s = Quiet(5154);
+            Vec3 p = s.Player.Position + new Vec3(0f, 0f, 60f);
+            Structure door = TestSupport.Build(s.World, "door_interior", p);
+            BuildingDefinition def = s.Content.Building(door.DefId);
+            foreach (float yaw in new[] { 0f, 90f })
+                foreach (float side in new[] { 1f, -1f })
+                {
+                    door.Yaw = yaw;
+                    door.Health = def.MaxHealth;
+                    door.DoorOpen = false;
+                    Vec3 front = yaw == 0f ? new Vec3(0f, 0f, 1f) : new Vec3(1f, 0f, 0f);
+                    ZombieState z = s.Zombies.Spawn(p + front * (0.7f * side), "wanderer", new DeterministicRandom(5));
+                    z.Mode = ZombieMode.Investigate;
+                    z.MoveTarget = p - front * (3f * side);
+                    z.BreachTarget = door.Id;
+                    for (int i = 0; i < 600 && !DoorRules.IsBroken(door, def); i++) s.Zombies.Tick(0.1);
+                    Assert.IsTrue(DoorRules.IsBroken(door, def));
+                    Assert.AreEqual(side > 0f, door.HangsBack, $"turned {yaw}, struck from {side}");
+                    s.World.Zombies.Remove(z.Id);
+                    WorldState w = SaveSerializer.Deserialize(SaveSerializer.Serialize(s.World, "door", 0), TestSupport.Content, new List<string>());
+                    Assert.AreEqual(door.HangsBack, w.Structures[door.Id].HangsBack);
+                }
+
+            // One that stood open hangs the way it was opened.
+            door.Yaw = 0f;
+            door.Health = def.MaxHealth;
+            door.DoorOpen = true;
+            s.Construction.Damage(door, def.MaxHealth * 0.8f, "the infected", p + new Vec3(0f, 0f, 1f));
+            Assert.IsFalse(door.HangsBack);
         }
 
         [Test]

@@ -294,7 +294,7 @@ namespace Afterfall.Services
             EmitNoise(s.Position, BreakInRules.BlowNoise, "a door broken down");
             bool boarded = PlankRules.Boarded(s);
             int planks = PlankRules.Count(s);
-            bool gone = Construction.Damage(s, BreakInRules.BlowDamage(tool) * Modifier(Mod.MeleeDamage), "your " + tool.Name.ToLowerInvariant());
+            bool gone = Construction.Damage(s, BreakInRules.BlowDamage(tool) * Modifier(Mod.MeleeDamage), "your " + tool.Name.ToLowerInvariant(), Player.Position);
             s.Touched = true;
             if (gone || DoorRules.IsBroken(s, def))
             {
