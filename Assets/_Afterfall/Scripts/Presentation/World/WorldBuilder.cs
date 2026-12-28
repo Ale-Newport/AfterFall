@@ -733,12 +733,13 @@ namespace Afterfall.Presentation
             }
             else
             {
-                // A dirt track: two wheel ruts with a grassy strip down the middle.
+                // A dirt track: worn bare over its whole width, most of all in two wheel ruts, and paler down the middle. The shader
+                // frays every edge by up to a metre: between ruts that are bare alone nothing would be left to read as a way.
                 float track = Smooth(half + 0.8f + n3 * 0.5f, half - 0.3f, dist);
                 // Wide enough for texels of a metre, and grown over in places.
                 float rut = Smooth(0.95f, 0.35f, Mathf.Abs(dist - 1.15f)), centre = Smooth(0.85f, 0.25f, dist), grown = Smooth(-0.05f, 0.45f, n3);
-                Over(w, TerrainSurfaces.Dirt, track * (0.15f + rut * 0.8f) * (1f - centre * 0.85f) * (1f - grown * 0.55f));
-                Over(w, TerrainSurfaces.DryGrass, track * centre * 0.6f);
+                Over(w, TerrainSurfaces.Dirt, track * (0.5f + rut * 0.45f) * (1f - centre * 0.35f) * (1f - grown * 0.27f));
+                Over(w, TerrainSurfaces.DryGrass, track * centre * 0.35f);
                 Over(w, TerrainSurfaces.Gravel, track * rut * Smooth(0f, 0.5f, n4) * 0.4f);
                 return 0f;
             }
