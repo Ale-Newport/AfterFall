@@ -798,7 +798,7 @@ namespace Afterfall.Presentation.UI
                     foreach (ItemAmount a in d.Cost)
                     {
                         int have = bag.Count(a.ItemId);
-                        cost.Put(new ItemChip("icon-28")).Set(Def(a.ItemId), $"{Name(a.ItemId)} {Mathf.Min(have, a.Quantity)}/{a.Quantity}", have >= a.Quantity ? "good" : "warn");
+                        cost.Put(new ItemChip("icon-28")).Set(Def(a.ItemId), $"{Name(a.ItemId)} {have}/{a.Quantity}", have >= a.Quantity ? "good" : "warn");
                     }
                 }
                 else

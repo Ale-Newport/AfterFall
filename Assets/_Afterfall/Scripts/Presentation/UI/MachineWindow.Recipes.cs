@@ -166,9 +166,9 @@ namespace Afterfall.Presentation.UI
                     case RecipeStanding.AtHand: Tag(row, e.Lacks.Length > 0 ? "Load " + e.Lacks : "Load from backpack", "good"); break;
                     case RecipeStanding.Stopped: Tag(row, e.Lacks, "warn"); break;
                     // What it is stands in the line below.
-                    case RecipeStanding.OneShort: Tag(row, "Lacks 1 thing", "warn"); break;
+                    case RecipeStanding.OneShort: Tag(row, "Missing 1 thing", "warn"); break;
                     case RecipeStanding.Locked: Tag(row, "Locked", "bad"); break;
-                    default: Tag(row, $"Lacks {e.Missing.Count} things", "warn"); break;
+                    default: Tag(row, $"Missing {e.Missing.Count} things", "warn"); break;
                 }
             string told = e.Standing == RecipeStanding.Locked ? Gc.Session.Tech.WhatUnlocks(r.RequiredTech) : e.Lacks;
             if (row.Told != told)
