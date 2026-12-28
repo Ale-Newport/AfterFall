@@ -33,7 +33,11 @@ namespace Afterfall.Presentation.Art
             Coat grip = p.HandleCoat ?? CarPlans.Black;
             part.Mesh.Add(Box(V(x + 0.001f, door.HandleY, door.HandleZ), V(0.012f, 0.058f, 0.185f), 0.005f).Dress(CarPlans.Black.Tinted(0.6f)));
             part.Mesh.Add(Box(V(x - 0.013f, door.HandleY + 0.012f, door.HandleZ), V(0.016f, 0.026f, 0.165f), 0.006f).Dress(grip));
-            if (!Near) return;
+            if (!Near)
+            {
+                if (_model.Doors.Count == 0) part.Mesh.Add(FarMirror());
+                return;
+            }
             part.Mesh.Add(Lathe(new[] { V(0f, 0.012f), V(0.011f, 0.011f), V(0.013f, 0f) }, 10).Moved(Set(V(x + 0.002f, door.HandleY - 0.055f, door.HandleZ - 0.02f), 0f, 180f)).Dress(CarPlans.Chrome));
             // The card: arm rest with a grip, lever, winder, pocket, and a cloth panel.
             float low = p.TopLine.At(door.HandleZ), inside = x + 0.072f, middle = (door.HingeZ + door.HandleZ) * 0.5f - 0.02f, length = MathF.Abs(door.HingeZ - door.HandleZ) * 0.62f;
@@ -58,6 +62,20 @@ namespace Afterfall.Presentation.Art
             door.Mesh.Add(Cushion(V(w * 1.12f, 0.115f), V(w * 0.86f, 0.08f), 0.1f, 0.022f, 0.004f, 5, 2).Moved(Set(at - V(0f, 0f, 0.045f), 90f, 6f)).Dress(shell));
             door.Mesh.Add(Plate(Pane(-w * 0.46f, -0.045f, w * 0.46f, 0.045f, 0.02f, Near ? 4 : 1), 0.004f).Moved(Set(at - V(0f, 0f, 0.0475f), 0f, 6f)).Dress(new Coat(CarStuff.Mirror, 0.7f, 0.72f, 0.75f)));
             door.Mesh.Add(Taper(V(x - 0.02f, p.MirrorY - 0.085f, p.MirrorZ + 0.015f), V(0.085f, 0.09f), V(0.04f, 0.05f), 0.06f, 0.012f, V(-0.02f, 0f, 0f)).Dress(CarPlans.Black));
+        }
+
+        /// <summary>The left mirror as it looks from across the street: a block on its foot with a glass; farther off only the block, which reaches to the door.</summary>
+        private CarSheet FarMirror()
+        {
+            CarPlan p = _plan;
+            float x = -p.SideAt(p.MirrorY - 0.07f, p.MirrorZ), w = 0.145f;
+            var at = V(x - w * 0.5f - 0.025f, p.MirrorY, p.MirrorZ);
+            Coat shell = p.MirrorCoat ?? CarPlans.Black;
+            if (_level == 2) return Box(at + V(0.015f, -0.01f, 0.005f), V(w * 1.06f + 0.03f, 0.11f, 0.09f), 0f).Dress(shell);
+            CarSheet block = Cushion(V(w * 1.12f, 0.115f), V(w * 0.86f, 0.08f), 0.1f, 0.022f, 0.004f, 3, 1).Moved(Set(at - V(0f, 0f, 0.045f), 90f, 6f)).Dress(shell);
+            block.Append(Box(V(0f, 0f, 0f), V(w * 0.92f, 0.09f, 0.003f), 0f).Moved(Set(at - V(0f, 0f, 0.0475f), 0f, 6f)).Dress(new Coat(CarStuff.Mirror, 0.7f, 0.72f, 0.75f)));
+            block.Append(Box(V(x - 0.022f, p.MirrorY - 0.057f, p.MirrorZ + 0.015f), V(0.065f, 0.056f, 0.075f), 0f).Dress(CarPlans.Black));
+            return block;
         }
 
         private void Fittings()

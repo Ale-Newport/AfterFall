@@ -165,6 +165,7 @@ namespace Afterfall.Presentation.Art
             {
                 // Far off nobody sees a shut line: only the glass is set in.
                 foreach (DoorPlan door in p.Doors) Window(_upper, Beside, door.Window, null, _model.Body, 0f, true);
+                if (!_wreck) Twice(_model.Body, FarMirror());
                 Func<CarVertex, bool> behind = v => v.A.X < -3f && v.A.Y < 1f;
                 if (p.Back == BackDoor.Hatch) Window(_upper, RearScreen, p.RearPane, behind, _model.Body, 0f, true);
                 if (p.LidPane != null && _box != null) Window(_box, Behind, p.LidPane, v => v.P.Z < p.RearAxle && v.A.Y < 1f, _model.Body, 0f, true);

@@ -185,10 +185,11 @@ namespace Afterfall.Presentation.Art
             CarPart body = _model.Body;
             float top = p.Box.LidAt(0f, 0f), front = p.Box.Foot.Front, back = p.Box.Foot.Back;
             LightBar(V(0f, p.RoofAt(0.5f, 1.3f) - 0.006f, 1.28f), 1.4f, 0.27f, 0.09f, CarPlans.Red, CarPlans.Red);
-            // Lamps round the head of the box.
+            // Lamps round the head of the box; far off with sharp edges, which few faces can keep.
+            float round = _level == 2 ? 0f : 0.01f;
             foreach (float x in new[] { -0.82f, 0.82f })
-                body.Mesh.Add(Box(V(x, top - 0.12f, front + 0.012f), V(0.22f, 0.1f, 0.035f), 0.012f).Dress(CarPlans.Red.With(x < 0f ? CarLight.BarLeft : CarLight.BarRight)));
-            foreach (float z in new[] { front - 0.25f, back + 0.25f }) Twice(body, Box(V(-1.05f, top - 0.12f, z), V(0.03f, 0.09f, 0.2f), 0.01f).Dress(CarPlans.Red.With(CarLight.BarLeft)));
+                body.Mesh.Add(Box(V(x, top - 0.12f, front + 0.012f), V(0.22f, 0.1f, 0.035f), round * 1.2f).Dress(CarPlans.Red.With(x < 0f ? CarLight.BarLeft : CarLight.BarRight)));
+            foreach (float z in new[] { front - 0.25f, back + 0.25f }) Twice(body, Box(V(-1.05f, top - 0.12f, z), V(0.03f, 0.09f, 0.2f), round).Dress(CarPlans.Red.With(CarLight.BarLeft)));
             // Rubbing rails and the step.
             Twice(body, Box(V(-1.05f, 0.5f, (p.RearAxle + p.Arch + front) * 0.5f), V(0.035f, 0.06f, front - p.RearAxle - p.Arch - 0.06f), 0.01f).Dress(CarPlans.Black));
             Twice(body, Box(V(-1.05f, 0.5f, (p.RearAxle - p.Arch + back) * 0.5f), V(0.035f, 0.06f, p.RearAxle - p.Arch - back - 0.04f), 0.01f).Dress(CarPlans.Black));

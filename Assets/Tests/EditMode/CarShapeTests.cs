@@ -61,7 +61,7 @@ namespace Afterfall.Tests.EditMode
             {
                 Car(visual, level).Bounds(out Vector3 l, out Vector3 h);
                 Assert.Less(Math.Abs(h.Z - high.Z) + Math.Abs(l.Z - low.Z), 0.06f, "level " + level + " is as long");
-                Assert.Less(Math.Abs(h.X - high.X), 0.15f, "level " + level + " is as wide but for its mirrors");
+                Assert.Less(Math.Abs(h.X - high.X), 0.015f, "level " + level + " is as wide, its mirrors with it");
             }
         }
 
