@@ -305,8 +305,9 @@ namespace Afterfall.Domain.World
                     c.Props.Add(new PropPlacement { Position = deck, Kind = "landing", Size = new Vec3(11, .7f, 42), PoiId = s.Key });
                     AddStreet(c, s.Position, deck + new Vec3(0, 0, 21), 3, "footway");
                 }
+                // The trade stays in the key; the name has a stream of its own, so that nobody else is called differently for it.
                 if (s.Mode == "Bus")
-                    c.Survivors.Add(new SurvivorSeed { Position = s.Position + WorldGenerator.Rotate(new Vec3(3, 0, 1), yaw), Name = "Porter · " + s.Name, PoiId = s.Key, Key = s.Key + ":porter", WantsItem = "bandage", WantsCount = 1, Story = "Keeping the coastal route open." });
+                    c.Survivors.Add(new SurvivorSeed { Position = s.Position + WorldGenerator.Rotate(new Vec3(3, 0, 1), yaw), Name = SurvivorSeeds.AnyName(DeterministicRandom.Derive(_seed, "porter:" + s.Key)), PoiId = s.Key, Key = s.Key + ":porter", WantsItem = "bandage", WantsCount = 1, Story = "Keeping the coastal route open." });
             }
 
             // Pavements in the new wards carry street encounters even on fully urban tiles.
