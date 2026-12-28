@@ -104,8 +104,12 @@ namespace Afterfall.Domain.Weather
         {
             var r = new ClimateReading { Sheltered = IsSheltered(w, content, p) };
             float t = weather.OutdoorC;
-            // Shelter keeps off the rain and wind and holds some warmth.
-            if (r.Sheltered) t += WeatherTuning.ShelterBonusC + 2.5f * weather.Rain + 2f * weather.Storm;
+            // Shelter keeps off the rain and wind and holds some warmth, but heats nothing.
+            if (r.Sheltered)
+            {
+                t += 2.5f * weather.Rain + 2f * weather.Storm;
+                t = Math.Max(t, Math.Min(t + WeatherTuning.ShelterBonusC, WeatherTuning.ShelterWarmestC));
+            }
             float best = 0f;
             foreach (EntityId id in w.SortedStructureIds())
             {

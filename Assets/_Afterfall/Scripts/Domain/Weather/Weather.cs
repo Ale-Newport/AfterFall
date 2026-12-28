@@ -70,8 +70,11 @@ namespace Afterfall.Domain.Weather
         /// <summary>Temperature drop of a full cold snap at weather severity 1.</summary>
         public const float ColdSnapDropC = 18f;
 
-        /// <summary>Shelter (a roof or a building) adds this much and keeps rain and wind off.</summary>
+        /// <summary>Shelter (a roof or a building) keeps rain and wind off and holds up to this much warmth...</summary>
         public const float ShelterBonusC = 10f;
+
+        /// <summary>...but walls alone warm no room beyond this: on a warm day it is no hotter inside than out.</summary>
+        public const float ShelterWarmestC = 20f;
 
         /// <summary>Real seconds between lightning strikes in a full storm.</summary>
         public const float StrikeIntervalMin = 12f;
