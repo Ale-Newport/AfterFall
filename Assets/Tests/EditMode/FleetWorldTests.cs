@@ -388,6 +388,29 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual(Known(played), Known(loaded));
         }
 
+        [Test]
+        public void AVehicleOfABuilding_IsNotMadeInsideABurntOutCar()
+        {
+            var station = new Vec3(1309f, 0f, 6771f);
+            GameSession g = CoastGame(station + new Vec3(300f, 0f, 0f));
+            VehicleState[] own = g.World.Vehicles.Values.Where(v => v.SeedKey.StartsWith(BasinWorld.ServicePrefix)).ToArray();
+            VehicleState cruiser = own.Where(v => v.DefId == "police").OrderBy(v => v.SeedKey, StringComparer.Ordinal).First();
+            foreach (VehicleState v in own) g.World.Vehicles.Remove(v.Id);
+            // A save from before there were police cars, with the street fallen and a car burnt out where the cruiser belongs.
+            Vec3 at = cruiser.Position + new Vec3(1.7f, 0f, 0f);
+            string key = $"c{WorldLayout.ChunkOf(at.X)}_{WorldLayout.ChunkOf(at.Z)}{OutbreakState.WreckMark}7";
+            g.World.AddNode(new ResourceNodeState { Id = g.World.Ids.Allocate(), DefId = "wreck_car", Position = at, Yaw = cruiser.Yaw + 20f, Scale = 1f, RemainingHarvests = g.Content.Node("wreck_car").Harvests, SeedKey = key });
+            var played = new GameSession(TestSupport.Content, Reload(g.World));
+            bool There() => played.World.Vehicles.Values.Any(v => v.SeedKey == cruiser.SeedKey);
+            GoTo(played, station + new Vec3(0f, 0f, 300f));
+            Assert.IsTrue(played.World.HasNodeKey(key));
+            Assert.IsFalse(There(), "the wreck stands there");
+            Assert.IsTrue(played.World.Vehicles.Values.Any(v => v.DefId == "police"), "the other place is free");
+            played.World.RemoveNode(played.World.ResourceNodes.Values.Single(n => n.SeedKey == key).Id);
+            GoTo(played, station + new Vec3(0f, 0f, 300f));
+            Assert.IsTrue(There(), "once it is gone");
+        }
+
         /// <summary>The vehicles as they are saved: kind, place, paint, state and everything in them.</summary>
         private static string Vehicles(WorldState w) => SaveSerializer.ParseObject(SaveSerializer.Serialize(w, "fleet", 0))["payload"]["World"]["Vehicles"].ToString();
 

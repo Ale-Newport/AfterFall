@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 
@@ -41,7 +43,7 @@ namespace Afterfall.Services
 
         /// <summary>
         /// Whether the vehicle of a building may appear in a world that has been lived in: not on top of something that was built,
-        /// not into another vehicle and not nearer to the survivor than <paramref name="clear"/>. The others stand where they always
+        /// not into another vehicle or a burnt-out one, and not nearer to the survivor than <paramref name="clear"/>. The others stand where they always
         /// did and are not asked.
         /// </summary>
         public static bool SpotIsFree(WorldState world, VehicleSeed seed, float clear = FleetRules.ClearOfSurvivor)
@@ -54,6 +56,12 @@ namespace Afterfall.Services
                     FleetRules.Touch(seed.Position, seed.Yaw, wide + 0.3f, half + 0.3f, o.Position, o.Yaw, FleetRules.HalfWidth(o.DefId), FleetRules.HalfLength(o.DefId))) return false;
             foreach (Structure s in world.StructuresNear(seed.Position, half + 2.5f))
                 if (s.PlayerBuilt && Vec3.DistanceXZ(s.Position, seed.Position) < half + 2.5f) return false;
+            // The burnt-out cars of a fallen street kept clear of the vehicles that were there then, not of those that came later.
+            var near = new List<EntityId>();
+            world.NodeGrid.Query(seed.Position, half + 3f, near);
+            foreach (EntityId id in near)
+                if (world.ResourceNodes.TryGetValue(id, out ResourceNodeState n) && OutbreakState.IsWreck(n.SeedKey) &&
+                    FleetRules.Touch(seed.Position, seed.Yaw, wide + 0.3f, half + 0.3f, n.Position, n.Yaw, 0.95f, 2.3f)) return false;
             return true;
         }
     }
