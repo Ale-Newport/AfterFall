@@ -223,7 +223,7 @@ namespace Afterfall.Presentation.UI
                 UiKit.SetIcon(_nowIcon, r == null ? null : OutputOf(r, items));
                 int makes = r != null && r.Outputs.Count > 0 ? r.Outputs[0].Quantity : 1;
                 _nowName.text = r == null ? "No recipe chosen" : r.Name + (makes > 1 ? "  ×" + makes : "");
-                _nowTime.text = r == null ? "" : $"{60.0 / r.Duration:0.#} a minute";
+                _nowTime.text = r == null ? "" : $"{60.0 / r.Duration * makes:0.#} a minute";
                 _nowNeeds.Clear();
                 _nowChips.Clear();
                 if (r == null) _nowNeeds.Add(UiKit.Text("Choose what this machine makes from the list.", "muted"));

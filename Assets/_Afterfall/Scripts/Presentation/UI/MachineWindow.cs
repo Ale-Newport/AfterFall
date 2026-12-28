@@ -76,7 +76,7 @@ namespace Afterfall.Presentation.UI
             {
                 float mult = def.Heater.BurnTimeMultiplier;
                 double hour = gc.Session.World.Clock.SecondsPerGameHour;
-                _fuel = Fuels(work, s.Heater.Fuel, items.All.Where(i => i.BurnSeconds > 0 && i.HasTag("fuel")).OrderByDescending(i => i.BurnSeconds).Take(3), i => $"{i.BurnSeconds * mult / hour:0.#} h");
+                _fuel = Fuels(work, s.Heater.Fuel, items.All.Where(i => i.BurnSeconds > 0 && i.HasTag("fuel")).OrderByDescending(i => i.BurnSeconds).Take(3), i => FuelWords.GameHours(i.BurnSeconds * mult / hour));
                 if (!string.IsNullOrEmpty(def.CraftingStation))
                     _cook = work.Put(UiKit.Btn("", () => Gc.Ui.OpenInventory(), "btn--primary"));
             }
@@ -199,12 +199,24 @@ namespace Afterfall.Presentation.UI
                 : (def.Description.Contains(watts) ? "" : $"Needs {watts} while it works. ") + (s.Power != null && s.Power.Powered ? "It has power. " : "");
             string crates = def.Machine.AutoTransferRange > 0 ? $"Takes what it needs from storage crates within {def.Machine.AutoTransferRange:0.#} m and puts its products there." : "";
             _facts.text = $"{Gc.Input.Hint(def.Description)}\n{power}{crates}";
-            if (_burns != null) _burns.text = m.FuelBurnRemaining > 0f ? $"Burns {m.FuelBurnRemaining:0} s more" : m.Fuel.IsEmpty ? "Nothing to burn" : "Not lit";
+            if (_burns != null) _burns.text = FuelWords.Furnace(m.FuelBurnRemaining, Loaded(m.Fuel, items));
             Fill(_input, m.Input, items);
             if (_fuel != null) Fill(_fuel, m.Fuel, items);
             Fill(_output, m.Output, items);
             RefreshNow(m, r, items);
             RefreshRecipes(m);
+        }
+
+        /// <summary>Seconds that what lies in the fuel slots burns.</summary>
+        private static float Loaded(Inventory fuel, ItemCatalog items)
+        {
+            float seconds = 0f;
+            for (int i = 0; i < fuel.SlotCount; i++)
+            {
+                ItemStack st = fuel.GetSlot(i);
+                if (!st.IsEmpty) seconds += items.Get(st.ItemId).BurnSeconds * st.Quantity;
+            }
+            return seconds;
         }
 
         private void RefreshGenerator(Structure s, BuildingDefinition def, ItemCatalog items)
@@ -232,12 +244,17 @@ namespace Afterfall.Presentation.UI
             Say(h.Lit ? "Burning" : string.IsNullOrEmpty(h.Status) ? s.Enabled ? "Out of fuel" : "Put out" : h.Status, h.Lit ? "good" : "warn");
             float left = Gc.Session.Heaters.FuelSecondsLeft(h, def.Heater);
             double hour = Gc.Session.World.Clock.SecondsPerGameHour;
-            _progress.Set(Mathf.Clamp01(left / (float)(hour * 4)), h.Lit ? $"About {left / hour:0.#} hours of fire left" : left > 0f ? $"Fuel for about {left / hour:0.#} hours" : "");
+            _progress.Set(Mathf.Clamp01(left / (float)(hour * 4)), h.Lit ? $"About {FuelWords.GameHours(left / hour)} of fire left" : left > 0f ? $"Fuel for about {FuelWords.GameHours(left / hour)}" : "");
             ClimateReading here = Gc.Session.ClimateAt(Gc.Session.Player.Position);
             WeatherReadout weather = Gc.Session.WeatherNow;
             _facts.text = $"Warms everyone within {def.Heater.Radius:0} m by up to {def.Heater.WarmthC:0} °C and lights the night{(string.IsNullOrEmpty(def.CraftingStation) ? "" : "; food cooks on it while it burns")}. "
                 + $"It is {here.TemperatureC:0} °C where you stand, {weather.OutdoorC:0} °C outdoors{(here.Sheltered ? "; you are sheltered" : "")}. Colonists keep a lit fire fed from storage.";
             _burns.text = h.Fuel.IsEmpty ? "Nothing to burn" : h.Lit ? "Burns by itself" : "Ready to light";
+            if (_cook != null)
+            {
+                _cook.text = h.Lit ? "Cook over the fire…" : "Light the fire to cook";
+                _cook.SetEnabled(h.Lit);
+            }
             Fill(_fuel, h.Fuel, items);
         }
 
@@ -250,11 +267,6 @@ namespace Afterfall.Presentation.UI
             _facts.text = Gc.Input.Hint(def.Description) + (s.Power != null ? $"\nGrid {s.Power.NetworkId}" : "");
         }
 
-            if (_cook != null)
-            {
-                _cook.text = h.Lit ? "Cook over the fire…" : "Light the fire to cook";
-                _cook.SetEnabled(h.Lit);
-            }
         private float GameSessionRange(Structure s) => GameSession.ContainerAccessRange + Gc.Session.FootprintRadius(s) + 0.5f;
     }
 }
