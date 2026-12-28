@@ -217,7 +217,7 @@ namespace Afterfall.Presentation.UI
             }
             else
             {
-                _placeReasons.text = "x " + string.Join("\nx ", r.Reasons);
+                _placeReasons.text = "× " + string.Join("\n× ", r.Reasons);
                 SetTone(_placeReasons, "bad");
             }
         }

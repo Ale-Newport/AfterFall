@@ -137,7 +137,6 @@ namespace Afterfall.Presentation
             yield return Seconds(1f);
         }
 
-        // ------------------------------------------------------------------ names over a settlement, messages, a placement
         /// <summary>From open country the line under the minimap begins with the turn onto the road, if the way bends there at all.</summary>
         private void HudOntoTheRoad(GameSession s)
         {
@@ -155,6 +154,7 @@ namespace Afterfall.Presentation
             Check(told || bend < 45f, $"The way leads {off:0} m across country to the road and bends by {bend:0} degrees there: \"{turn}\"");
         }
 
+        // ------------------------------------------------------------------ names over a settlement, messages, a placement
 
         private IEnumerator HudSettlement(GameController gc)
         {
@@ -231,6 +231,8 @@ namespace Afterfall.Presentation
             gc.Build.Begin(foundation);
             yield return Seconds(0.6f);
             Check(gc.Build.Doing == "Placing Wooden Foundation" && HudShown(gc.Ui.Hud.Root, "hud-placement").Count == 1, $"The panel of the placement says \"{gc.Build.Doing}\"");
+            string inTheWay = gc.Build.LastResult == null ? "" : string.Join(" ", gc.Build.LastResult.Reasons);
+            Check(!inTheWay.Contains("scenery"), $"What is in its way among machines and people has a name: \"{inTheWay}\"");
             yield return Capture("hud_13_placing");
             gc.Build.Cancel();
             yield return Seconds(0.2f);
