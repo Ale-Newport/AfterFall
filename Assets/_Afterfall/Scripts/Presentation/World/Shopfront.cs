@@ -298,7 +298,7 @@ namespace Afterfall.Presentation
             if (Title(front, style).Length > 0) lamps.Add(new StreetLamp
             {
                 Position = glow.Matrix.MultiplyPoint3x4(new Vector3(front.Trade == GroundTrade.Public ? 0f : (front.From + front.To) * 0.5f, SignHeight, depth * 0.5f + 0.3f)),
-                Towards = glow.Matrix.MultiplyVector(Vector3.forward), Colour = SignColour(front, style).gamma, Code = LampCode(hours), Kind = LampKind.Sign
+                Towards = glow.Matrix.MultiplyVector(Vector3.forward), Colour = SignColour(front, style).gamma, Code = ShopCode(hours), Kind = LampKind.Sign
             });
             if (!Displays(front.Trade)) return;
             Color colour = front.Trade == GroundTrade.Cafe || front.Trade == GroundTrade.Pub ? new Color(1f, .66f, .34f) : front.Trade == GroundTrade.Lobby ? LobbyLight : new Color(1f, .87f, .68f);
