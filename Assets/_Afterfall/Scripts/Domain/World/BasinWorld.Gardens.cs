@@ -14,7 +14,8 @@ namespace Afterfall.Domain.World
         /// <summary>
         /// Measures the front gardens of the detached houses among a chunk's blocks, from number <paramref name="first"/> on: from
         /// the middle of the front straight on to where the paving of the first of <paramref name="roads"/> begins
-        /// (<see cref="StreetSegment.Pavement"/>), or to the edge of a road without any. 0 where no road lies that way.
+        /// (<see cref="StreetSegment.Pavement"/>), or to the edge of a road without any. 0 where no road lies that way. The path to
+        /// each street door is measured at that door, and along both its sides: a street seldom runs square to a house.
         /// </summary>
         private static void LayGardens(ChunkContent c, int first, IEnumerable<RoadPath> roads)
         {
@@ -28,17 +29,29 @@ namespace Afterfall.Domain.World
                 near.Clear();
                 foreach (StreetSegment s in all)
                     if (Beyond(s, front) < DeepestGarden) near.Add(s);
-                // As far as the nearest paving is away, nothing lies in between: step on by that much until it is reached.
-                float garden = 0f, left = float.MaxValue;
-                while (garden < DeepestGarden)
+                house.Garden = Garden(near, front, outward);
+                Vec3 along = WorldGenerator.Rotate(new Vec3(1f, 0f, 0f), house.Yaw);
+                house.Paths = new FrontPaths();
+                foreach (float door in BuildingPlans.FrontOf(house).Doors)
                 {
-                    left = float.MaxValue;
-                    foreach (StreetSegment s in near) left = Math.Min(left, Beyond(s, front + outward * garden));
-                    if (left < 0.02f) break;
-                    garden += left;
+                    float left = Garden(near, front + along * (door - FrontPaths.Width * 0.5f), outward), right = Garden(near, front + along * (door + FrontPaths.Width * 0.5f), outward);
+                    house.Paths.Add(door, Math.Min(Garden(near, front + along * door, outward), Math.Min(left, right)));
                 }
-                house.Garden = left < 0.02f ? garden : 0f;
             }
+        }
+
+        private static float Garden(List<StreetSegment> near, Vec3 from, Vec3 outward)
+        {
+            // As far as the nearest paving is away, nothing lies in between: step on by that much until it is reached.
+            float garden = 0f;
+            while (garden < DeepestGarden)
+            {
+                float left = float.MaxValue;
+                foreach (StreetSegment s in near) left = Math.Min(left, Beyond(s, from + outward * garden));
+                if (left < 0.02f) return garden;
+                garden += left;
+            }
+            return 0f;
         }
 
         private static float Beyond(in StreetSegment s, Vec3 p) => s.Edge(p.X, p.Z) - s.Pavement;
@@ -60,6 +73,41 @@ namespace Afterfall.Domain.World
                 }
             }
             return found;
+        }
+    }
+
+    /// <summary>The slabs through a front garden, a path to each street door: from its step to where the pavement begins.</summary>
+    public sealed class FrontPaths
+    {
+        public const float Width = 1.14f, Slab = 0.585f;
+
+        // The first slab lies clear of the step, and one every so often.
+        private const float First = 0.9075f, Every = 0.6f;
+
+        // A house further back than this turns its front to no street: a path straight on would end in the grass.
+        private const float Longest = 16f;
+
+        private readonly List<(float Door, float Length)> _paths = new List<(float Door, float Length)>(2);
+
+        public void Add(float door, float length) => _paths.Add((door, length));
+
+        /// <summary>Metres from the front to the pavement at a door, over the whole width of a path; 0 where there is none.</summary>
+        public float At(float door)
+        {
+            foreach ((float Door, float Length) p in _paths)
+                if (Math.Abs(p.Door - door) < 0.3f) return p.Length;
+            return 0f;
+        }
+
+        /// <summary>
+        /// Where slab number <paramref name="i"/> of a path of so many metres begins and ends, false after the last. The last one
+        /// is cut off at the pavement; where not even one fits whole, the step meets the pavement without any.
+        /// </summary>
+        public static bool SlabAt(float path, int i, out float from, out float to)
+        {
+            from = First + i * Every;
+            to = Math.Min(from + Slab, path);
+            return path <= Longest && path >= First + Slab && from < path - 0.12f;
         }
     }
 }

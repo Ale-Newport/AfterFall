@@ -181,6 +181,12 @@ namespace Afterfall.Domain.World
         /// <summary>A detached house: metres of its own ground between its front and the pavement.</summary>
         public float Garden { get; set; } = 4.2f;
 
+        /// <summary>The same at each of its street doors, once it is measured.</summary>
+        public FrontPaths Paths { get; set; }
+
+        /// <summary>Metres from the front to the pavement at a street door.</summary>
+        public float GardenAt(float door) => Paths?.At(door) ?? Garden;
+
         /// <summary>For planned multi-storey buildings: the <see cref="BuildingPlan"/> id the shell is built from.</summary>
         public string PlanId { get; set; } = "";
 
@@ -304,8 +310,8 @@ namespace Afterfall.Domain.World
         public float Yaw { get; set; }
         public string PoiId { get; set; } = "";
 
-        /// <summary><see cref="PropPlacement.Garden"/> of the block it stands on.</summary>
-        public float Garden { get; set; } = 4.2f;
+        /// <summary>The city block it stands on: it knows how far the street is from each door. Null for others.</summary>
+        public PropPlacement Block { get; set; }
 
         /// <summary>World position of a point in the plan's frame on a floor.</summary>
         public Vec3 ToWorld(float x, float z, int floor)

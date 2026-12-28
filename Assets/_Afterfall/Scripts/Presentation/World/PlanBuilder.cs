@@ -332,9 +332,9 @@ namespace Afterfall.Presentation
         /// texture's windows) below <paramref name="from"/> or above <paramref name="to"/> with plaster inside
         /// and a cap closing the built floors off from the empty ones, or the roof. Empty when there is
         /// nothing to draw (no floors below, or the top floor built). <paramref name="windows"/> (the changed ones, by key)
-        /// and <paramref name="doors"/> (the street doors) are drawn as they stand; <paramref name="garden"/> as <see cref="PlacedPlan.Garden"/>.
+        /// and <paramref name="doors"/> (the street doors) are drawn as they stand; <paramref name="garden"/>: metres to the pavement at a door (<see cref="PropPlacement.GardenAt"/>).
         /// </summary>
-        public static void BuildShellPart(Transform t, BuildingPlan p, ShellPart part, int from, int to, Dictionary<string, WindowState> windows = null, List<ShellDoor> doors = null, float garden = 0f)
+        public static void BuildShellPart(Transform t, BuildingPlan p, ShellPart part, int from, int to, Dictionary<string, WindowState> windows = null, List<ShellDoor> doors = null, Func<float, float> garden = null)
         {
             var kit = new PlanKit();
             var boxes = new BoxList();
@@ -635,7 +635,7 @@ namespace Afterfall.Presentation
                 if (only < 0 || s.FromFloor == only) Stair(kit, p, s);
             foreach (PlanRail r in p.Rails)
                 if (only < 0 || r.Floor == only) Rail(kit, p.FloorY(r.Floor), new Vector3(r.X0, 0f, r.Z0), new Vector3(r.X1, 0f, r.Z1));
-            if (only < 0) Roof(kit, p, 0f);
+            if (only < 0) Roof(kit, p, null);
             if (only <= 0) Entrance(kit, p);
             if (p.DomesticRevision)
                 foreach (var f in p.Fixtures)
@@ -971,7 +971,7 @@ namespace Afterfall.Presentation
             steel.Box((a + b) * 0.5f + Vector3.up * 0.5f, new Vector3(0.03f, 0.03f, d.magnitude), Quaternion.LookRotation(d.normalized, Vector3.up));
         }
 
-        private static void Roof(PlanKit kit, BuildingPlan p, float garden)
+        private static void Roof(PlanKit kit, BuildingPlan p, Func<float, float> garden)
         {
             float y = p.RoofY, hx = p.Width * 0.5f, hz = p.Depth * 0.5f;
             int style = Frontage.Style(p);
@@ -979,7 +979,7 @@ namespace Afterfall.Presentation
                 Frontage.Accents(kit[Mat(Surface.Plain, Color.white)], style, p.Width, p.Depth, p.TotalHeight, p.Floors, p.PitchedRoof, metro: p.DomesticRevision);
             if (FacadeWalls(p))
                 Shopfront.Build(kit[Mat(Surface.Plain, Color.white)], kit[LitSigns], kit[DisplayGlass], BuildingPlans.FrontOf(p), style, p.Use, p.Width, p.Depth, p.Hillside);
-            if (InCity(p)) Doorsteps(kit, p, style, p.HippedRoof ? garden : 0f);
+            if (InCity(p)) Doorsteps(kit, p, style, p.HippedRoof ? garden : null);
             if (p.Hillside)
                 HillsideArchitecture.Build(kit[Mat(Surface.Plain, Color.white)], style, p.Width, p.Depth,
                     p.TotalHeight, p.Floors, p.PitchedRoof, p.Use, BuildingPlans.WindowsOf(p));
@@ -1100,7 +1100,7 @@ namespace Afterfall.Presentation
         }
 
         // What is built about the street doors (Doorstep), with each household's own address and bells.
-        private static void Doorsteps(PlanKit kit, BuildingPlan p, int style, float garden)
+        private static void Doorsteps(PlanKit kit, BuildingPlan p, int style, Func<float, float> garden)
         {
             StreetFront front = BuildingPlans.FrontOf(p);
             bool dressed = Dressed(p);
@@ -1113,7 +1113,7 @@ namespace Afterfall.Presentation
                     MeshBuilder m = kit[timber ? Trim : Concrete];
                     m.Color = timber ? Doorstep.Timber(style, door.X, p.Width) : new Color(0.9f, 0.9f, 0.9f, 1f);
                     m.Box(centre, size, null, timber ? 0.007f : 0.012f);
-                }, door.X, p.Depth, home, garden);
+                }, door.X, p.Depth, home, garden?.Invoke(door.X) ?? 0f);
                 if (!home) continue;
                 Doorstep.Address(kit[Porcelain], FrontDoors.Address(p, door), door.X, p.Depth);
                 var plate = new Vector3(door.X + 0.96f, 1.325f, p.Depth * 0.5f + 0.188f);

@@ -177,7 +177,7 @@ namespace Afterfall.Tests
         public void AFrontGarden_EndsAtThePavement(string where, int cx, int cz, int around, int least)
         {
             WorldLayout layout = where == "coast" ? WorldGenerator.Generate(Seed, 3, coast: true, hillside: true) : WorldGenerator.Generate(Seed, 3, where == "first suburbs" ? 2 : WorldGenerator.CurrentBasinParcelRevision);
-            int houses = 0, gardens = 0;
+            int houses = 0, gardens = 0, slabs = 0;
             var problems = new List<string>();
             for (int z = cz - around; z <= cz + around; z++)
                 for (int x = cx - around; x <= cx + around; x++)
@@ -195,12 +195,21 @@ namespace Afterfall.Tests
                         houses++;
                         BuildingPlans.CityShape shape = BuildingPlans.ShapeOf(b);
                         // Metres from the back of a pavement, or from the edge of a road without one, straight on from the front.
-                        float Off(float out_)
+                        float Off(float out_, float aside = 0f)
                         {
-                            Afterfall.Core.Vec3 p = BuildingPlans.CityOrigin(b, shape) + WorldGenerator.Rotate(new Afterfall.Core.Vec3(0f, 0f, shape.Depth * 0.5f + out_), b.Yaw);
+                            Afterfall.Core.Vec3 p = BuildingPlans.CityOrigin(b, shape) + WorldGenerator.Rotate(new Afterfall.Core.Vec3(aside, 0f, shape.Depth * 0.5f + out_), b.Yaw);
                             return paved.Min(s => s.Edge(p.X, p.Z) - s.Pavement);
                         }
                         Assert.GreaterOrEqual(b.Garden, 0f);
+                        foreach (float door in BuildingPlans.FrontOf(b).Doors)
+                            for (int i = 0; FrontPaths.SlabAt(b.GardenAt(door), i, out float from, out float to); i++)
+                            {
+                                slabs++;
+                                Assert.Greater(to, from);
+                                // No corner of a slab lies on the pavement.
+                                float over = Math.Min(Off(to, door - FrontPaths.Width * 0.5f), Off(to, door + FrontPaths.Width * 0.5f));
+                                if (over < -0.05f) problems.Add($"{b.Position.X:0}, {b.Position.Z:0}: slab {i} at the door {door:0.0} lies {-over:0.00} m over the pavement");
+                            }
                         if (b.Garden == 0f) continue;
                         gardens++;
                         float left = Off(b.Garden);
@@ -208,7 +217,28 @@ namespace Afterfall.Tests
                     }
                 }
             Assert.Greater(gardens, least, $"of {houses} houses");
+            Assert.Greater(slabs, least, "there are paths");
             Assert.IsEmpty(problems, $"{problems.Count} of {gardens}:\n" + string.Join("\n", problems.Take(12)));
+        }
+
+        [Test]
+        public void AFrontPath_HasNoSlabWhereNotOneFits()
+        {
+            static int Slabs(float path)
+            {
+                int n = 0;
+                while (FrontPaths.SlabAt(path, n, out float from, out float to))
+                {
+                    Assert.Greater(to - from, 0.11f, "no sliver");
+                    Assert.LessOrEqual(to, path + 1e-4f, "none over the pavement");
+                    n++;
+                }
+                return n;
+            }
+            foreach (float path in new[] { 0f, 0.9f, 1.1f, 1.45f, 17f }) Assert.AreEqual(0, Slabs(path), $"{path} m");
+            Assert.AreEqual(1, Slabs(1.5f));
+            Assert.AreEqual(3, Slabs(2.6f));
+            Assert.AreEqual(6, Slabs(4.2f));
         }
 
         [Test]

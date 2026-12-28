@@ -169,7 +169,7 @@ namespace Afterfall.Domain.World
         public static PlacedPlan PlaceCityBlock(PropPlacement b)
         {
             BuildingPlan plan = Get(CityBlockPlanId(b));
-            return new PlacedPlan { Plan = plan, Origin = CityOrigin(b, ShapeOf(b)), Yaw = b.Yaw, PoiId = b.PoiId ?? "", Garden = b.Garden };
+            return new PlacedPlan { Plan = plan, Origin = CityOrigin(b, ShapeOf(b)), Yaw = b.Yaw, PoiId = b.PoiId ?? "", Block = b };
         }
 
         /// <summary>Whether a point is inside a city block's building, worked out from the block alone.</summary>

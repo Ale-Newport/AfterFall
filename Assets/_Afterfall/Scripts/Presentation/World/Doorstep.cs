@@ -20,9 +20,6 @@ namespace Afterfall.Presentation
         // The front of the board over a door that has the address on it, and its height.
         private const float Board = 1.2325f, BoardAt = 2.8025f, BoardHigh = 0.315f, Letters = 0.2f, LettersWide = 2.28f;
 
-        // A house further back than this turns its front to no street: a path straight on would end in the grass.
-        private const float LongestPath = 16f;
-
         // Linear, as the mains-lit and textured originals look on a plain surface.
         private static readonly Color Concrete = new Color(.247f, .237f, .21f), Painted = new Color(.477f, .448f, .367f), Casing = new Color(.453f, .426f, .349f),
             Frame = new Color(.084f, .107f, .113f), Steel = new Color(.2f, .21f, .22f), Glass = new Color(.02f, .027f, .03f);
@@ -50,9 +47,7 @@ namespace Afterfall.Presentation
                     Box(false, side * 0.96f, 0.23f, 0.15f, 0.51f, -0.015f, 0.215f);
                 }
             }
-            if (garden > LongestPath) return;
-            // The path stops at the pavement, whatever is left of its last slab.
-            for (float at = 0.9075f; at < garden - 0.12f; at += 0.6f) Box(false, 0f, 1.14f, -0.18f, 0.035f, at, Mathf.Min(at + 0.585f, garden));
+            for (int i = 0; FrontPaths.SlabAt(garden, i, out float from, out float to); i++) Box(false, 0f, FrontPaths.Width, -0.18f, 0.035f, from, to);
         }
 
         /// <summary>The address on the board over a door.</summary>
@@ -61,9 +56,9 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// The street doors of a building nobody has walked up to: all that is about them, and the doors shut. <paramref name="dressed"/>
-        /// as for its windows; <paramref name="leaf"/> says which of the real doors' colours one has.
+        /// as for its windows; <paramref name="garden"/>: metres to the pavement at a door, null without gardens; <paramref name="leaf"/> says which of the real doors' colours one has.
         /// </summary>
-        internal static void FromAfar(MeshBuilder trim, StreetFront front, int style, float width, float depth, bool dressed, float garden, Func<float, int> leaf)
+        internal static void FromAfar(MeshBuilder trim, StreetFront front, int style, float width, float depth, bool dressed, Func<float, float> garden, Func<float, int> leaf)
         {
             foreach (float x in front.Doors)
             {
@@ -74,7 +69,7 @@ namespace Afterfall.Presentation
                 {
                     trim.Color = timber ? paint : Concrete;
                     trim.Box(centre, size);
-                }, x, depth, home, garden);
+                }, x, depth, home, garden?.Invoke(x) ?? 0f);
                 if (home)
                 {
                     // As much of the letters as can be made out from there.
