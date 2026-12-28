@@ -68,6 +68,98 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
+        /// <summary>How much of the ground is paved at a place that no paving covers: between these lots and the pavements of these streets.</summary>
+        private static float Leftover(float x, float z, IEnumerable<PavedLot> lots, IEnumerable<StreetSegment> streets)
+        {
+            LeftoverGround ground = LeftoverGround.None;
+            foreach (PavedLot lot in lots)
+            {
+                float beyond = lot.Beyond(x, z, out float towardX, out float towardZ);
+                ground.Add(beyond, towardX, towardZ);
+            }
+            foreach (StreetSegment s in streets)
+            {
+                float along = Math.Max(0f, Math.Min(s.Length, (x - s.Ax) * s.Dx + (z - s.Az) * s.Dz)), dx = s.Ax + s.Dx * along - x, dz = s.Az + s.Dz * along - z, d = (float)Math.Sqrt(dx * dx + dz * dz);
+                if (d > 0.01f) ground.Add(d - s.Half - s.Pavement, dx / d, dz / d);
+            }
+            return ground.Paved(1f);
+        }
+
+        private static PavedLot Lot(float x, float z, float yaw = 0f, float edge = 2f) => new PavedLot(new PropPlacement { Position = new Vec3(x, 0f, z), Size = new Vec3(12f, 8f, 10f), Yaw = yaw }, edge);
+
+        private static StreetSegment[] Kerbed(params (float X, float Z)[] points)
+        {
+            RoadPath road = Road(8f, true, "", points);
+            return Enumerable.Range(1, points.Length - 1).Select(i => new StreetSegment(road, road.Points[i - 1], road.Points[i])).ToArray();
+        }
+
+        [Test]
+        public void ALotsPavingIsMeasuredFromItsWallsHoweverItStands()
+        {
+            for (float yaw = 0f; yaw < 360f; yaw += 35f)
+            {
+                PavedLot lot = Lot(100f, 50f, yaw);
+                Vec3 at = new Vec3(100f, 0f, 50f) + WorldGenerator.Rotate(new Vec3(1f, 0f, 5f + 2f + 3f), yaw), way = WorldGenerator.Rotate(new Vec3(0f, 0f, -1f), yaw);
+                Assert.AreEqual(3f, lot.Beyond(at.X, at.Z, out float x, out float z), 1e-3f);
+                Assert.AreEqual(way.X, x, 1e-3f);
+                Assert.AreEqual(way.Z, z, 1e-3f);
+            }
+            Assert.Less(Lot(0f, 0f).Beyond(1f, 1f, out float under, out float beneath), 0f);
+            Assert.AreEqual(0f, Math.Abs(under) + Math.Abs(beneath), "nothing lies either way under a building");
+        }
+
+        [Test]
+        public void AStripTooNarrowForALawnIsPaved_AndALawnStays()
+        {
+            // The pavement of the street ends 5.8 m from its middle; the lot begins 7 m in front of the middle of its building.
+            StreetSegment[] street = Kerbed((-60f, 0f), (60f, 0f));
+            float pavement = street[0].Half + street[0].Pavement;
+            foreach (float gap in new[] { 1f, 2f, 2.6f })
+                for (float z = 0.1f; z < gap; z += 0.2f) Assert.Greater(Leftover(0f, pavement + z, new[] { Lot(0f, pavement + gap + 7f) }, street), 0.99f, $"{gap} m, {z:0.0} m from the pavement");
+            foreach (float gap in new[] { 4.7f, 6f, 9f })
+                for (float z = 0.1f; z < gap; z += 0.2f) Assert.AreEqual(0f, Leftover(0f, pavement + z, new[] { Lot(0f, pavement + gap + 7f) }, street), 1e-4f, $"{gap} m, {z:0.0} m from the pavement");
+        }
+
+        [Test]
+        public void BesideWhatLiesTheSameWay_NothingIsPaved()
+        {
+            // Behind a row of lots that touch, in the bend of a street, and beside a street alone.
+            PavedLot[] row = { Lot(0f, 0f), Lot(12f, 0f), Lot(24f, 1f) };
+            for (float x = -4f; x < 28f; x += 0.5f) Assert.AreEqual(0f, Leftover(x, 8.6f, row, new StreetSegment[0]), 1e-4f, $"behind the row at {x}");
+            StreetSegment[] bend = Kerbed((-40f, 0f), (0f, 0f), (30f, 25f));
+            for (float x = -30f; x < 0f; x += 0.5f)
+            {
+                Assert.AreEqual(0f, Leftover(x, 6.5f, new PavedLot[0], bend), 1e-4f, $"inside the bend at {x}");
+                Assert.AreEqual(0f, Leftover(x, -6.5f, new PavedLot[0], bend), 1e-4f, $"outside the bend at {x}");
+            }
+        }
+
+        // The wedge in front of a pub in Northbridge, between the rounded corners of two lots and the pavement, lay there as wet
+        // grass; and the next ground plan along the street is as much a matter of the surfaces alone, whatever is added first.
+        [Test]
+        public void TheWedgeBetweenTwoLotsAndThePavement_IsNoHole()
+        {
+            WorldLayout coast = Coast.Value;
+            var blocks = new List<PropPlacement>();
+            for (int z = 13; z <= 15; z++)
+                for (int x = 2; x <= 4; x++) blocks.AddRange(coast.EnsureChunk(x, z).Blocks);
+            List<PavedLot> lots = blocks.Where(b => b.InteriorRevision >= 4 && b.Kind == "city_midrise" && Math.Abs(b.Position.X - 1689f) < 60f && Math.Abs(b.Position.Z - 7391f) < 60f).Select(b => new PavedLot(b, 6.625f)).ToList();
+            List<StreetSegment> streets = coast.Roads.Where(r => r.HasPavements).SelectMany(r => Enumerable.Range(1, r.Points.Count - 1).Select(i => new StreetSegment(r, r.Points[i - 1], r.Points[i])))
+                .Where(s => s.Edge(1689f, 7391f) < 60f).ToList();
+            int open = 0;
+            for (float z = 7384f; z < 7398f; z += 0.5f)
+                for (float x = 1682f; x < 1696f; x += 0.5f)
+                {
+                    float lot = lots.Min(l => l.Beyond(x, z, out _, out _)), pavement = streets.Min(s => s.Edge(x, z) - s.Pavement);
+                    if (lot < 0f || pavement < 0f || pavement > 4f) continue;
+                    open++;
+                    float paved = Leftover(x, z, lots, streets);
+                    Assert.Greater(paved, 0.6f, $"{x}, {z}: {lot:0.0} m from a lot, {pavement:0.0} m from the pavement");
+                    Assert.AreEqual(paved, Leftover(x, z, Enumerable.Reverse(lots), Enumerable.Reverse(streets)), 1e-3f, "in any order");
+                }
+            Assert.Greater(open, 20, "the wedge is there");
+        }
+
         [Test]
         public void TrafficLightsStandOnlyWhereAStreetWithPavementsComesIn()
         {
