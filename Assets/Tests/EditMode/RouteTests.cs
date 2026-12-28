@@ -52,7 +52,12 @@ namespace Afterfall.Tests
             Assert.AreEqual(20f, route.OffRoad, 0.5f);
             for (int i = 1; i < route.Points.Count - 1; i++)
                 Assert.Less(DistanceToRoads(roads, route.Points[i]), 0.5f, "every point between the ends is on a road");
-            RouteTurn turn = route.Turns.First();
+            Assert.AreEqual(3, route.Turns.Count, "onto the road, at the crossing, there");
+            RouteTurn onto = route.Turns.First();
+            Assert.AreEqual(TurnKind.Left, onto.Kind, "coming south to the road, east is to the left");
+            Assert.AreEqual(10f, onto.Position.X, 0.5f);
+            Assert.AreEqual(20f, onto.Along, 0.5f, "where the road begins");
+            RouteTurn turn = route.Turns[1];
             Assert.AreEqual(TurnKind.Left, turn.Kind, "heading east, north is to the left");
             Assert.AreEqual(515f, turn.Position.X, 0.5f);
             Assert.AreEqual(0f, turn.Position.Z, 0.5f);
@@ -62,6 +67,43 @@ namespace Afterfall.Tests
             RoadRoute back = net.Route(new Vec3(515f, 0f, 470f), new Vec3(10f, 0f, 20f));
             Assert.AreEqual(TurnKind.Right, back.Turns.First().Kind);
             Assert.AreEqual(route.Length, back.Length, 0.5f);
+        }
+
+        [Test]
+        public void Route_FromOpenCountry_FirstTurnsOntoTheRoad()
+        {
+            var roads = new List<RoadPath> { Road(8f, true, 0, 0, 1000, 0), Road(8f, true, 515, -500, 515, 500) };
+            RoadNetwork net = RoadNetwork.Build(roads);
+
+            // 50 m south of the road and along it to the west; the destination lies on the same stretch.
+            RoadRoute west = net.Route(new Vec3(480f, 0f, -50f), new Vec3(30f, 0f, 2f));
+            Assert.AreEqual(new[] { TurnKind.Left, TurnKind.Arrive }, west.Turns.Select(t => t.Kind).ToArray());
+            Assert.AreEqual(50f, west.Turns[0].Along, 0.5f);
+            Assert.IsTrue(west.NextTurn(0f, out RouteTurn next));
+            Assert.AreEqual(50f, next.Along, 0.5f, "it is the first thing said");
+            RoadRoute same = net.Route(new Vec3(482f, 0f, -20f), new Vec3(508f, 0f, 4f));
+            Assert.AreEqual(new[] { TurnKind.Right, TurnKind.Arrive }, same.Turns.Select(t => t.Kind).ToArray(), "along one stretch of road and no further");
+
+            // Beside the road nobody is told to turn onto it.
+            RoadRoute beside = net.Route(new Vec3(300f, 0f, -9f), new Vec3(30f, 0f, 2f));
+            Assert.AreEqual(TurnKind.Arrive, beside.Turns[0].Kind);
+        }
+
+        [Test]
+        public void Route_OntoTheRoadBesideAJunction_TellsEachTurnAsItIs()
+        {
+            // An east–west road that ends at a north–south one, which goes on to the north only.
+            RoadNetwork tee = RoadNetwork.Build(new List<RoadPath> { Road(8f, true, 0, 0, 1000, 0), Road(8f, true, 515, 0, 515, 500) });
+            // North to the road, not ten metres along it to the right, then left. Judged past one another both would only bear.
+            RoadRoute two = tee.Route(new Vec3(505.4f, 0f, -12.5f), new Vec3(515f, 0f, 400f));
+            Assert.AreEqual(505.4f, two.Points[1].X, 0.1f);
+            Assert.AreEqual(new[] { TurnKind.Right, TurnKind.Left, TurnKind.Arrive }, two.Turns.Select(t => t.Kind).ToArray());
+
+            // Out onto the road at the junction itself: one turn, told once.
+            RoadNetwork end = RoadNetwork.Build(new List<RoadPath> { Road(8f, true, 0, 0, 515, 0), Road(8f, true, 515, -500, 515, 500) });
+            RoadRoute one = end.Route(new Vec3(535f, 0f, 3f), new Vec3(515f, 0f, -470f));
+            Assert.AreEqual(0f, one.Points[1].Z, 0.1f);
+            Assert.AreEqual(new[] { TurnKind.Left, TurnKind.Arrive }, one.Turns.Select(t => t.Kind).ToArray());
         }
 
         [Test]
