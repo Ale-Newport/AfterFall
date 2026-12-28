@@ -268,16 +268,16 @@ namespace Afterfall.Presentation
                 signs.Box(new Vector3(half, 4.39f, z + 0.68f), new Vector3(0.19f, 1.05f, 0.3f));
                 signs.Box(new Vector3(half, 4.39f, z + 0.68f), new Vector3(0.19f, 0.3f, 1.05f));
             }
-            // Read from across a wide street and along the wall: large and bold, and with less light than a shop's name.
-            Sign(signs, front.Name, new Vector3(0f, (3.05f + BandTop) * 0.5f, z + 0.332f), width - 1f, BandTop - 3.05f, SignColour(front, 0), 0.7f, true);
+            // Read from across a wide street and along the wall: large, and with less light than a shop's name.
+            Sign(signs, front.Name, new Vector3(0f, (3.05f + BandTop) * 0.5f, z + 0.332f), width - 1f, BandTop - 3.05f, SignColour(front, 0), 0.7f);
         }
 
-        // Lit letters, as large as the fascia allows.
-        private static void Sign(MeshBuilder signs, string title, Vector3 centre, float width, float height, Color colour, float code, bool bold = false)
+        // Lit letters, as large as the fascia allows and bold: seen along the street, thin uprights break up into dots.
+        private static void Sign(MeshBuilder signs, string title, Vector3 centre, float width, float height, Color colour, float code)
         {
             if (title.Length == 0) return;
             colour.a = code;
-            PlanBuilder.Lettering(signs, title, centre, Vector3.forward, Art.SignLetters.Fit(title, width, height * 0.62f, bold), colour, bold);
+            PlanBuilder.Lettering(signs, title, centre, Vector3.forward, Art.SignLetters.Fit(title, width, height * 0.62f, true), colour, true);
         }
 
         // The letters over a shop, in linear light.

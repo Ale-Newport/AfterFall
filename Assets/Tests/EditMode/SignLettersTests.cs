@@ -38,6 +38,8 @@ namespace Afterfall.Tests.EditMode
                 return g.Points.Where((_, i) => i % 2 == 0).Max() - g.Points.Where((_, i) => i % 2 == 0).Min();
             }
             Assert.Greater(Upright(true), Upright(false) * 1.4f);
+            // They are drawn with a wider pen, not with more strokes.
+            foreach (char c in All) Assert.AreEqual(SignLetters.Of(c).Triangles.Length, SignLetters.Of(c, true).Triangles.Length, c.ToString());
             const string name = "TANNER POLICE STATION";
             float wider = SignLetters.Width(name, true) - SignLetters.Width(name);
             Assert.AreEqual(name.Count(c => c != ' ') * (Upright(true) - Upright(false)), wider, 1e-3f);

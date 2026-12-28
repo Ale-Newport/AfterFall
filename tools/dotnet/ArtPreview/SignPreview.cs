@@ -13,7 +13,7 @@ internal static class SignPreview
     internal static int Write(string outDir)
     {
         // Name, capital height, bold; then how far away and at what angle to the wall it is seen.
-        var signs = new (string Text, float Cap, bool Bold)[] { ("Tanner Police Station", 0.3f, false), ("Tanner Police Station", 0.48f, true), ("ABCDEFGHIJKLMNOPQRSTUVWXYZ", 0.48f, true), ("0123456789 – ' . , : / & é", 0.48f, true) };
+        var signs = new (string Text, float Cap, bool Bold)[] { ("Tanner Police Station", 0.3f, false), ("Tanner Police Station", 0.3f, true), ("Tanner Police Station", 0.48f, true), ("ABCDEFGHIJKLMNOPQRSTUVWXYZ", 0.48f, true), ("0123456789 – ' . , : / & é", 0.48f, true) };
         var views = new (float Away, float Angle)[] { (6f, 90f), (22f, 90f), (22f, 35f), (22f, 14f) };
         var image = new byte[Wide * High * signs.Length * views.Length * 4];
         for (int v = 0; v < views.Length; v++)
