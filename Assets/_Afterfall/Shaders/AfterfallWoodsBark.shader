@@ -98,7 +98,7 @@ Shader "Afterfall/Woods Bark"
                 inputData.viewDirectionWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
                 half3 colour = WoodsBark(inputData, albedo, open, smoothness, input.fogFactorAndVertexLight.yzw);
-                return half4(MixFog(colour, InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactorAndVertexLight.x)), 1.0h);
+                return half4(AfterfallMixFog(colour, input.positionWS, InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactorAndVertexLight.x)), 1.0h);
             }
             ENDHLSL
         }

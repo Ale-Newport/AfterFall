@@ -219,7 +219,7 @@ half3 AfterfallLitAir(float3 eye, float3 dir, float away)
 
 TEXTURE2D(_AfterfallSkyGlow);  // by the side one looks to: low over the land, and overhead
 float4 _AfterfallSkyGlowLight; // the colour of the light the air sends back; w: 1 while there is any
-float4 _AfterfallSkyGlowMore;  // the mean glow overhead, how much more of it clouds send back
+float4 _AfterfallSkyGlowMore;  // the mean glow overhead, how much more of it clouds send back; z: 1 while no air is laid over the picture (the lowest quality)
 
 float3 AfterfallSkyGlowAt(float3 dir)
 {
@@ -230,6 +230,31 @@ float3 AfterfallSkyGlowAt(float3 dir)
     glow.y = lerp(glow.y, _AfterfallSkyGlowMore.x, smoothstep(0.35, 0.95, up));
     // Strongest along the skyline; high up only clouds send much of it back.
     return _AfterfallSkyGlowLight.rgb * (glow.x * 1.9 * exp(-up * 6.5) + glow.y * (0.13 + 0.5 * exp(-up * 3.2)));
+}
+
+// What the pipeline's fog lacks of the sky behind it, where nothing else lies before the far land: it has one colour for all sides, and
+// the glow of a city is on its own.
+float3 AfterfallFogGlow(float3 dir)
+{
+    UNITY_BRANCH
+    if (_AfterfallSkyGlowMore.z <= 0.0) return float3(0.0, 0.0, 0.0);
+    return AfterfallSkyGlowAt(float3(dir.x, max(dir.y, 0.0), dir.z));
+}
+
+// The pipeline's fog on whatever is solid, in place of MixFog. It has all of the glow where it has closed, and little of it half way:
+// the glow hangs over the city (AfterfallGlowUpTo is the same for the air).
+float3 AfterfallMixFog(float3 color, float3 positionWS, float fogFactor)
+{
+    color = MixFog(color, fogFactor);
+    UNITY_BRANCH
+    if (_AfterfallSkyGlowMore.z > 0.0)
+    {
+        float hidden = MixFogColor(float3(0.0, 0.0, 0.0), float3(1.0, 1.0, 1.0), fogFactor).x;
+        // Nothing to add within a street.
+        UNITY_BRANCH
+        if (hidden > 0.03) color += AfterfallFogGlow(normalize(positionWS - _WorldSpaceCameraPos)) * (hidden * hidden);
+    }
+    return color;
 }
 
 #endif

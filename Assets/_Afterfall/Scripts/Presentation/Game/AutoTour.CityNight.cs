@@ -126,6 +126,13 @@ namespace Afterfall.Presentation
                 palest = Mathf.Max(palest, high / above);
             }
             Check(worst > .75f, $"The glow in the sky reaches down to the land, {name}: along the horizon {worst:0%} of what is above it");
+            // The towers stand far within the haze, before the brightest of the sky: a little darker than it, no black cut-out.
+            float towers = float.MaxValue, behind = 0f;
+            int over = 0;
+            for (int row = Mathf.RoundToInt(Row(.8f)); row <= Row(1.2f); row++) towers = Mathf.Min(towers, Shown(row, .42f, .53f));
+            for (int row = Mathf.RoundToInt(Row(2.5f)); row <= Row(4f); row++, over++) behind += Shown(row, .42f, .53f);
+            towers /= Mathf.Max(1f, behind / Mathf.Max(1, over));
+            Check(towers > .85f, $"The towers of the city do not stand before its glow like a cut-out, {name}: {towers:0%} of the sky over them");
             Check(palest < 1.4f, $"The land does not lie before it as a pale slab, {name}: at most {palest:0%} of what is above it");
         }
 

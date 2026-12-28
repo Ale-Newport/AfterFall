@@ -118,7 +118,7 @@ float4 AfterfallMist(float3 eye, float3 dir, float away, float3 glow)
 // The same for a surface drawn after the air was laid over the picture, in place of MixFog. Without the sun's beams.
 float3 AfterfallThroughHaze(float3 color, float3 positionWS, float fogFactor)
 {
-    color = MixFog(color, fogFactor);
+    color = AfterfallMixFog(color, positionWS, fogFactor);
     if (_AfterfallAirHorizon.w <= 0.0) return color;
     float3 ray = positionWS - _WorldSpaceCameraPos;
     float away = length(ray);

@@ -41,15 +41,6 @@ namespace Afterfall.Presentation
 
         internal static void Clear() => Shader.SetGlobalVector(LightId, Vector4.zero);
 
-        /// <summary>The glow right over the land that way (linear), as AfterfallSkyGlowAt has it there.</summary>
-        internal Color Horizon(Vector3 way)
-        {
-            if (Overhead + Strongest <= 0.0005f) return Color.clear;
-            float side = Mathf.Repeat(Mathf.Atan2(way.z, way.x) / (2f * Mathf.PI) * SkyGlow.Sides - 0.5f, SkyGlow.Sides), next = side - Mathf.Floor(side);
-            int a = (int)side % SkyGlow.Sides, b = (a + 1) % SkyGlow.Sides;
-            return CityNight.SkyColour * (CityLights.Night * (Mathf.Lerp(_low[a], _low[b], next) * 1.9f + Mathf.Lerp(_high[a], _high[b], next) * 0.63f));
-        }
-
         internal void Update(Vector3 world, float cloud, float rain, float storm, float dt)
         {
             float night = CityLights.Night;
@@ -84,7 +75,8 @@ namespace Afterfall.Presentation
             Shader.SetGlobalTexture(GlowId, _picture);
             Color light = CityNight.SkyColour * night;
             Shader.SetGlobalVector(LightId, new Vector4(light.r, light.g, light.b, most + over > 0.0005f ? 1f : 0f));
-            Shader.SetGlobalVector(MoreId, new Vector4(Overhead, Clouds, 0f, 0f));
+            // On the lowest quality only the pipeline's fog lies before the far land; it takes the glow of its side from here (AfterfallMixFog).
+            Shader.SetGlobalVector(MoreId, new Vector4(Overhead, Clouds, QualitySettings.GetQualityLevel() == 0 ? 1f : 0f, 0f));
         }
 
         private void Step(Vector3 world, float cloud, float rain, float storm)

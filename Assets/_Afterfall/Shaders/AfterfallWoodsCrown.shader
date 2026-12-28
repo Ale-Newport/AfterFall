@@ -82,7 +82,7 @@ Shader "Afterfall/Woods Crown"
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
                 half3 through = input.uv.z < 0.0 ? half3(0.0h, 0.0h, 0.0h) : half3(0.95h, 1.12h, 0.45h);
                 half3 colour = WoodsLeaves(inputData, albedo, open, smoothness, through, input.fogFactorAndVertexLight.yzw);
-                return half4(MixFog(colour, InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactorAndVertexLight.x)), 1.0h);
+                return half4(AfterfallMixFog(colour, input.positionWS, InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactorAndVertexLight.x)), 1.0h);
             }
             ENDHLSL
         }

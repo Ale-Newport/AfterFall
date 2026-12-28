@@ -226,7 +226,7 @@ Shader "Afterfall/Surface"
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
                 if (_HoldsLamp > 0.5h) color.rgb = AfterfallGlare(color.rgb, surfaceData.albedo, inputData.bakedGI);
-                color.rgb = MixFog(color.rgb, inputData.fogCoord);
+                color.rgb = AfterfallMixFog(color.rgb, input.positionWS, inputData.fogCoord);
                 color.a = 1.0h;
                 outColor = color;
             #ifdef _WRITE_RENDERING_LAYERS
