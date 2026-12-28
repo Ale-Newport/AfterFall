@@ -178,7 +178,7 @@ namespace Afterfall.Presentation
             public readonly int Res;
             public readonly float Cell, X0, Z0;
             public readonly Mask Forest, Dirt, Gravel, Rock, Asphalt, Grass;
-            /// <summary>Asphalt that lies over the verge and shoulder of the road beside it.</summary>
+            /// <summary>Asphalt that lies over the verge and shoulder of the road beside it, and under its pavement.</summary>
             public readonly Mask Bays;
 
             public Stamps(int res, float x0, float z0, float size, GroundWeights.Pool pool)
@@ -635,11 +635,10 @@ namespace Afterfall.Presentation
                 float walk = Mathf.Min(Mathf.Min(dx, dz), Mathf.Min(53 - dx, 43 - dz));
                 Over(w, PavingLayer, Mathf.Max(Smooth(3.5f, 2.5f, walk), Smooth(16, 15, Mathf.Max(dx, dz))));
             }
-            PaintRoad(segs, x, z, n3, n4, stamps.Cell, w);
-            Over(w, TerrainSurfaces.Asphalt, stamps.Bays[si]);
+            PaintRoad(segs, x, z, n3, n4, stamps.Cell, stamps.Bays[si], w);
         }
 
-        private static void PaintRoad(Segment[] segs, float x, float z, float n3, float n4, float cell, float[] w)
+        private static void PaintRoad(Segment[] segs, float x, float z, float n3, float n4, float cell, float bay, float[] w)
         {
             float best = float.MaxValue, paving = 0f, opposite = 0f, towardX = 0f, towardZ = 0f;
             int bi = -1;
@@ -682,6 +681,8 @@ namespace Afterfall.Presentation
             // Paths end at the pavement, drives and yards cut through it, and the kerbed streets lie over them all. Their
             // lines, crossings and bays are drawn on the surface (StreetViews): the ground's texels are too coarse.
             float drive = bi >= 0 ? PaintLane(segs[bi], Mathf.Sqrt(best), nearestT, n3, n4, cell, w) : 0f;
+            // A bay lies over the shoulder of the road beside it, but the pavement keeps its straight edge.
+            Over(w, TerrainSurfaces.Asphalt, bay);
             if (paving > 0f) Over(w, PavingLayer, Mathf.Min(1f, paving + opposite) * (1f - drive));
             // Their edge lies under the middle of the kerb stones (StreetMesher.Section).
             float road = StreetEdge.Rim(kerb.Value - 0.13f, 0.18f, cell);
