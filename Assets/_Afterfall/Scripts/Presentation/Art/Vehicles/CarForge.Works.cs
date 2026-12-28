@@ -197,10 +197,10 @@ namespace Afterfall.Presentation.Art
             Write(body, body, "AMBULANCE", -1.6f, 2.18f, 0.2f, 1.9f, ink);
             Write(body, body, "GREATER MILLBROOK HOSPITAL", -1.6f, 1.42f, 0.12f, 2.1f, ink);
             if (_level == 2) return;
-            // Drivers ahead read it in their mirrors.
+            // Drivers ahead read it in their mirrors: from the front the word stands upright and runs from right to left.
             CarSheet mirrored = Letters("AMBULANCE", 0.13f, 1.0f).Each(v =>
             {
-                float z = 2.62f + v.P.Y;
+                float z = 2.585f - v.P.Y;
                 v.P = V(v.P.X, p.Deck(v.P.X, z) + 0.005f, z);
                 v.N = Vector3.UnitY;
                 return v;

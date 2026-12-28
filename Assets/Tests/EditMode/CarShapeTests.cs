@@ -360,6 +360,23 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
+        /// <summary>Drivers ahead read the word on the bonnet in their mirrors: its letters stand upright for who looks at it from the front, and run from right to left.</summary>
+        [Test]
+        public void TheWordOnTheBonnetOfAnAmbulance_IsReadInAMirror([Values(0, 1)] int level)
+        {
+            CarPart bonnet = Car("ambulance", level).Bonnet;
+            List<Vector3> word = bonnet.Mesh.Vertices.Where(v => v.K.X == (float)CarStuff.Enamel && v.C.X > 4f * v.C.Y && v.C.Y < 0.055f).Select(v => v.P).ToList();
+            Assert.Greater(word.Count, 50);
+            // It begins on the left side of the vehicle, which is to the right hand of who faces it.
+            float left = word.Min(p => p.X), right = word.Max(p => p.X), head = word.Min(p => p.Z), foot = word.Max(p => p.Z);
+            Assert.IsTrue(word.Where(p => p.X < left + 0.004f).All(p => p.Z > foot - 0.025f), "the A at its beginning stands on its feet, its point towards the windscreen");
+            List<Vector3> end = word.Where(p => p.X > right - 0.01f).ToList();
+            Assert.IsTrue(end.Any(p => p.Z > foot - 0.025f) && end.Any(p => p.Z < head + 0.025f), "the E at its end holds out its arms, above and below");
+            bonnet.Mesh.Bounds(out Vector3 low, out Vector3 high);
+            Assert.Greater(head, low.Z + 0.02f);
+            Assert.Less(foot, high.Z - 0.02f);
+        }
+
         private static bool Crosses(Vector3 p, Vector3 q, Vector3 a, Vector3 b, Vector3 c)
         {
             Vector3 d = q - p, e = b - a, f = c - a, h = Vector3.Cross(d, f);
