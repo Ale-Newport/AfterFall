@@ -342,6 +342,24 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
+        /// <summary>Card, pocket and handles of a door swing with it: none hangs out below its foot or into the opening over a wheel.</summary>
+        [Test]
+        public void DoorFittings_StayOnTheirDoor([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual);
+            foreach (CarPart door in m.Doors)
+            {
+                float foot = door.Mesh.Vertices.Where(v => v.K.X == (float)CarStuff.Paint).Min(v => v.P.Y);
+                foreach (CarVertex v in door.Mesh.Vertices)
+                {
+                    if (v.K.X != (float)CarStuff.Trim) continue;
+                    Assert.Greater(v.P.Y, foot - 0.015f, $"{door.Name}: {v.P} hangs below the door");
+                    foreach (Vector3 wheel in m.Figures.Wheels)
+                        Assert.Greater(new Vector2(v.P.Z - wheel.Z, v.P.Y - wheel.Y).Length(), m.Figures.WheelRadius + 0.04f, $"{door.Name}: {v.P} stands in the wheel arch");
+                }
+            }
+        }
+
         private static bool Crosses(Vector3 p, Vector3 q, Vector3 a, Vector3 b, Vector3 c)
         {
             Vector3 d = q - p, e = b - a, f = c - a, h = Vector3.Cross(d, f);

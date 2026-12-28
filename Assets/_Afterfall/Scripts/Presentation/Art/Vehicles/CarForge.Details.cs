@@ -43,7 +43,9 @@ namespace Afterfall.Presentation.Art
             part.Mesh.Add(Rod(V(inside, low - 0.36f, middle - 0.06f), V(inside + 0.035f, low - 0.36f, middle - 0.06f), 0.012f).Dress(p.Fascia));
             part.Mesh.Add(Box(V(inside + 0.036f, low - 0.36f, middle), V(0.012f, 0.02f, 0.13f), 0.005f).Dress(p.Fascia));
             part.Mesh.Add(Rod(V(inside + 0.03f, low - 0.36f, middle + 0.055f), V(inside + 0.065f, low - 0.36f, middle + 0.055f), 0.011f).Dress(CarPlans.Black));
-            part.Mesh.Add(Box(V(inside + 0.02f, 0.36f, middle), V(0.05f, 0.13f, length), 0.015f).Dress(p.Fascia));
+            // The pocket lies at the foot of this door, and ends before the opening over the wheel.
+            float foot = Lowest(door.Region) + 0.09f, ahead = MathF.Min(middle + length * 0.5f, p.FrontAxle - p.Arch - 0.08f), behind = MathF.Min(middle - length * 0.5f, ahead - 0.3f), at = (ahead + behind) * 0.5f;
+            part.Mesh.Add(Box(V(-p.SideAt(foot, at) + 0.092f, foot, at), V(0.05f, 0.13f, ahead - behind), 0.015f).Dress(p.Fascia));
             if (_model.Doors.Count == 0) Mirror(part);
         }
 
