@@ -166,9 +166,29 @@ namespace Afterfall.Presentation
                 string frame = ui.RingFault();
                 if (frame.Length > 0) wrong.Add(frame);
             }
+            wrong.AddRange(WordFaults(ui));
             if (_boot.Game != null && _boot.Game.Running) wrong.AddRange(PanelProbe.Apart(ui.HudLayer, ui.Toasts, ui.PadLine));
             if (shown == 0) wrong.Add("nothing is open");
             return wrong;
+        }
+
+        /// <summary>What a window owes its reader: every slider says what it is set to, and no name on the map runs out of it.</summary>
+        private static IEnumerable<string> WordFaults(UiManager ui)
+        {
+            VisualElement root = ui.CurrentWindow?.Root;
+            if (root == null) yield break;
+            if (ui.CurrentWindow is SettingsWindow)
+                foreach (Slider slider in root.Query<Slider>().ToList())
+                    if (!string.IsNullOrEmpty(slider.label) && string.IsNullOrEmpty(slider.Q<Label>(className: "slider-value")?.text)) yield return $"the slider '{slider.label}' does not say what it is set to";
+            VisualElement view = root.Q(className: "map-viewport");
+            if (view == null) yield break;
+            foreach (Label name in view.Query<Label>(className: "map-sym-label").ToList())
+            {
+                Rect at = name.worldBound, all = view.worldBound;
+                float sign = name.parent.worldBound.x;
+                if (name.resolvedStyle.display == DisplayStyle.None || sign < all.xMin || sign > all.xMax) continue;
+                if (at.xMin < all.xMin - 3f || at.xMax > all.xMax + 3f) yield return $"the name '{name.text}' runs out of the map at its side";
+            }
         }
 
         /// <summary>Takes up the gamepad, or puts it down for the keyboard: a button and a key that do nothing in a window.</summary>
@@ -380,7 +400,13 @@ namespace Afterfall.Presentation
                 VehicleState car = s.Vehicles.Get(view.Id);
                 StandAndLook(gc, Ground(gc, view.transform.position - view.transform.right * 2.2f), view.transform.position + Vector3.up);
                 yield return Seconds(0.5f);
+                // Its key in the ignition is not one that locks it from outside, and is not called missing.
+                bool keyIn = car.KeyInIgnition;
+                car.KeyInIgnition = true;
                 yield return Panel("Vehicle", () => gc.OpenVehicle(view));
+                List<string> said = ui.CurrentWindow?.Root.Query<Button>().ToList().Select(b => b.text).ToList() ?? new List<string>();
+                Check(car.Locked || s.Vehicles.Def(car).Doors == 0 || said.Any(t => t.Contains("in the ignition") || t == "Lock with the key"), $"The lock says where the key is: {string.Join(" | ", said.Where(t => t.Contains("key")))}");
+                car.KeyInIgnition = keyIn;
                 yield return Panel("Vehicle parts", () => gc.OpenVehicle(view, VehicleWindow.Mode.Parts));
                 // With brakes and springs it was not built with, which is said.
                 foreach ((string slot, string part) in new[] { (VehicleFitRules.Brakes, "old_brake"), (VehicleFitRules.Suspension, "modern_suspension") }) car.Fitted[slot] = part;
@@ -485,7 +511,7 @@ namespace Afterfall.Presentation
             // ---- creative
             foreach ((string tab, Action<CreativePanel> show) in new (string, Action<CreativePanel>)[]
             {
-                ("items", p => { p.ShowItems(""); p.SelectById("metal_axe"); }), ("vehicles", p => p.ShowVehicles()), ("world", p => p.ShowWorld()), ("debug", p => p.ShowDebug()), ("controls", p => p.ShowControls())
+                ("items", p => { p.ShowItems(""); p.SelectById("metal_axe"); }), ("heads", p => { p.ShowItems(" head"); p.SelectById("rabbit_head_swamp"); }), ("vehicles", p => p.ShowVehicles()), ("world", p => p.ShowWorld()), ("debug", p => p.ShowDebug()), ("controls", p => p.ShowControls())
             })
                 yield return Panel("Creative " + tab, () =>
                 {
