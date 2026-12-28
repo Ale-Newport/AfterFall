@@ -502,6 +502,40 @@ namespace Afterfall.Tests.EditMode
             Assert.IsTrue(f.Eye.X > f.CabinLow.X && f.Eye.X < f.CabinHigh.X && f.Eye.Y < f.CabinHigh.Y && f.Eye.Z > f.CabinLow.Z && f.Eye.Z < f.CabinHigh.Z, "the eyes are out of the rain");
         }
 
+        /// <summary>
+        /// Whoever looks round in the seat does not see the tail lamps from within: the lining goes on behind them. (Lit they would
+        /// glow in the cabin.)
+        /// </summary>
+        [Test]
+        public void TailLamps_AreNotSeenFromTheCabin([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual);
+            if (visual == "atv") return;
+            var faces = new List<(Vector3 A, Vector3 B, Vector3 C, bool Lamp)>();
+            foreach (CarPart part in m.Parts())
+                for (int t = 0; t < part.Mesh.Solid.Count; t += 3)
+                {
+                    CarVertex a = part.Mesh.Vertices[part.Mesh.Solid[t]];
+                    int light = (int)a.K.Y;
+                    faces.Add((a.P, part.Mesh.Vertices[part.Mesh.Solid[t + 1]].P, part.Mesh.Vertices[part.Mesh.Solid[t + 2]].P,
+                        a.P.Z < m.Figures.Seat.Z - 0.5f && (CarStuff)(int)a.K.X == CarStuff.Lens && light >= (int)CarLight.HeadLeft && light <= (int)CarLight.Reverse));
+                }
+            var lamps = faces.Where(f => f.Lamp && Vector3.Cross(f.B - f.A, f.C - f.A).Length() > 2e-5f).ToArray();
+            Assert.Greater(lamps.Length, 3);
+            foreach ((float aside, float up) in new[] { (0f, 0f), (0.2f, 0.05f), (0.4f, 0f) })
+            {
+                Vector3 eye = m.Figures.Eye + new Vector3(aside, up, 0f);
+                var bare = lamps.Where(l =>
+                {
+                    // Crosses leaves out the last fiftieth of the way: this asks up to a finger before the lamp.
+                    Vector3 to = eye + ((l.A + l.B + l.C) / 3f - eye) * (0.996f / 0.98f);
+                    return !faces.Any(f => !f.Lamp && Crosses(eye, to, f.A, f.B, f.C));
+                }).ToArray();
+                // Through the slit beside a rear door a hair of one may show.
+                Assert.Less(bare.Length, lamps.Length * 0.025f, $"pieces of the lamps show in the cabin, of {lamps.Length}, at " + string.Join(" ", bare.Select(l => (l.A + l.B + l.C) / 3f).Take(4)));
+            }
+        }
+
         /// <summary>In each mirror on their own side the driver sees the road at the foot of the glass, the sky at its head, and what stands behind between them.</summary>
         [Test]
         public void Mirrors_ShowTheRoadBehind([ValueSource(nameof(Bodies))] string visual)
