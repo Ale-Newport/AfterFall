@@ -26,6 +26,7 @@ namespace Afterfall.Presentation.Art
                     float Top(float z) => z < p.DashZ - 0.15f ? belt : MathF.Min(belt, p.TopLine.At(z)) - 0.11f;
                     foreach (float s in new[] { -w, w }) Quad(tub, V(s, low, a), V(s, low, b), V(s, Top(b), b), V(s, Top(a), a), V(-MathF.Sign(s), 0f, 0f));
                 }
+                LineDoors(tub, w, belt);
                 Stand(tub, back, p.FloorY, belt, w, Vector3.UnitZ);
                 // The shelf under the screen, whose foot sweeps back to the sides.
                 float side = MathF.Min(w, p.Upper.Foot.HalfAt(p.Upper.Foot.FrontSide) - 0.06f), swept = MathF.Max(p.DashZ, p.ScreenAt(side) - 0.02f);
@@ -48,6 +49,45 @@ namespace Afterfall.Presentation.Art
                 if (p.Back == BackDoor.Lid) Shelf(w);
             }
             Overhead();
+        }
+
+        /// <summary>
+        /// Across the street: a lining from the wall of the tub up to the windows of the doors. Without it one looked at the back of
+        /// their paint through the other window.
+        /// </summary>
+        private void LineDoors(CarSheet tub, float w, float belt)
+        {
+            CarPlan p = _plan;
+            // Along the sills alone, for the posts beside the windows lean over them.
+            var sills = new List<Vector2>();
+            foreach (DoorPlan door in p.Doors)
+            {
+                float from = float.MaxValue, to = float.MinValue, sill = float.MaxValue;
+                foreach (Vector2 q in door.Window) sill = MathF.Min(sill, q.Y);
+                foreach (Vector2 q in door.Window)
+                {
+                    if (q.Y > sill + 0.04f) continue;
+                    from = MathF.Min(from, q.X);
+                    to = MathF.Max(to, q.X);
+                }
+                for (int i = 0; i < 4; i++) sills.Add(new Vector2(from + (to - from) * i / 3f, sill + 0.012f));
+            }
+            sills.Sort((a, b) => a.X.CompareTo(b.X));
+            Vector3 Rail(int i, int row)
+            {
+                float z = sills[i].X, edge = p.TopLine.At(z);
+                if (row == 0) return V(w - 0.002f, MathF.Min(belt, edge) - 0.13f, z);
+                // The seam between body and cabin stands out into the room.
+                if (row == 1) return V(MathF.Min(w, p.Upper.Foot.HalfAt(z) - 0.045f), edge, z);
+                return V(p.SideAt(sills[i].Y, z) - 0.012f, sills[i].Y, z);
+            }
+            for (int i = 0; i + 1 < sills.Count; i++)
+                for (int row = 0; row < 2; row++)
+                    foreach (float s in new[] { -1f, 1f })
+                    {
+                        var hand = V(s, 1f, 1f);
+                        Quad(tub, Rail(i, row) * hand, Rail(i + 1, row) * hand, Rail(i + 1, row + 1) * hand, Rail(i, row + 1) * hand, V(-s, 0f, 0f));
+                    }
         }
 
         private void Floor(float w, float front, float back)

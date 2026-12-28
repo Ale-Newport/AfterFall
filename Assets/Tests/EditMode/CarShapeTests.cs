@@ -743,6 +743,25 @@ namespace Afterfall.Tests.EditMode
             return far < float.MaxValue && (stuff == CarStuff.Paint || stuff == CarStuff.Enamel);
         }
 
+        /// <summary>Through a window one sees the lining of the door on the other side up to its sill, not the back of its paint.</summary>
+        [Test]
+        public void DoorsFromInside_ShowNoPaint([ValueSource(nameof(Bodies))] string visual, [Values(0, 1)] int level)
+        {
+            CarModel m = Car(visual, level);
+            CarMesh whole = m.Whole(false);
+            foreach (CarDoor door in m.Figures.Doors)
+                // In front of that the post of the windscreen leans over the sill.
+                for (float z = door.Back + 0.15f; z < door.Front - 0.21f; z += 0.05f)
+                    for (float down = -0.1f; down < 0.03f; down += 0.02f)
+                    {
+                        var from = new Vector3(door.Side * m.Figures.Side * 0.35f, door.Belt + 0.3f, z);
+                        int hit = First(whole, from, Vector3.Normalize(new Vector3(door.Side * m.Figures.Side, door.Belt + down, z) - from), out _);
+                        if (hit < 0) continue;
+                        var stuff = (CarStuff)(int)whole.Vertices[hit].K.X;
+                        Assert.IsTrue(stuff != CarStuff.Paint && stuff != CarStuff.Enamel, $"{stuff} at {z:0.00}, {down:0.00} from the belt, side {door.Side}");
+                    }
+        }
+
         [Test]
         public void Lamps_BreakWithTheCornerTheyAreIn([ValueSource(nameof(Bodies))] string visual)
         {
