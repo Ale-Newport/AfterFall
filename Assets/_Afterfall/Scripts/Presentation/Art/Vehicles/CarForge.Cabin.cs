@@ -336,7 +336,7 @@ namespace Afterfall.Presentation.Art
         }
 
         /// <summary>Where the driver's eyes are.</summary>
-        private Vector3 Driver => _plan.Seat + V(0f, 0.96f, _plan.Lower == null ? -0.02f : -0.1f);
+        private Vector3 Driver => _plan.Seat + V(0f, 0.96f, _plan.Lower == null ? 0.03f : -0.1f);
 
         /// <summary>
         /// The glass of a mirror, set for the driver: in its middle the eyes see the road behind where it meets the sky. It is rounded

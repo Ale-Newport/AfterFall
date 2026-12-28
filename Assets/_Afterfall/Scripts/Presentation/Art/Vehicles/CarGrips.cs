@@ -26,8 +26,8 @@ namespace Afterfall.Presentation.Art
         /// <summary>The hands rest this far above the middle of the rim, clear of its spokes, and go this far round at full lock (degrees).</summary>
         public const float Rest = 14f, Turn = 40f;
 
-        /// <summary>How far a handlebar swings at full lock (degrees): the rider leans in to it as it is, and more would take the outer grip out of reach.</summary>
-        public const float BarTurn = 6f;
+        /// <summary>How far a handlebar swings at full lock (degrees): with more the outer grip goes out of reach of the shorter of the two survivors.</summary>
+        public const float BarTurn = 12f;
 
         /// <summary>How far the fingers lean toward the thumb's side, and how far the palm turns to the road (degrees).</summary>
         public const float Askew = 20f, Tuck = 10f;
