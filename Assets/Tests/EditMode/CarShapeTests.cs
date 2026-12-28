@@ -602,6 +602,21 @@ namespace Afterfall.Tests.EditMode
             Near(CarLamps.TailRight, f.RearLamps[4].Value, f.RearLamps[6].Value, 0.1f);
         }
 
+        /// <summary>Far off, where a grille is one flat piece, that piece is no mirror: chrome bars before the dark are grey together.</summary>
+        [Test]
+        public void GrillesFarOff_AreNoMirrors([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual, 2);
+            CarMesh body = m.Body.Mesh;
+            float low = m.Figures.FrontLamps[(int)CarLight.HeadLeft].Value.Y;
+            foreach (float x in new[] { -0.2f, 0f, 0.2f })
+            {
+                int seen = First(body, new Vector3(x + 0.007f, low + 0.003f, 4f), -Vector3.UnitZ, out _);
+                Assert.GreaterOrEqual(seen, 0);
+                Assert.AreNotEqual(CarStuff.Chrome, (CarStuff)(int)body.Vertices[seen].K.X);
+            }
+        }
+
         /// <summary>The bulbs behind the clear covers do not jump when the vehicle comes nearer.</summary>
         [Test]
         public void Bulbs_StayInTheirPlaces_AcrossTheStreet([ValueSource(nameof(Bodies))] string visual)

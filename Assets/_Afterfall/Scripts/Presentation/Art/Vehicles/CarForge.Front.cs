@@ -97,7 +97,8 @@ namespace Afterfall.Presentation.Art
             CarPart body = _model.Body;
             if (_level == 2)
             {
-                Twice(body, front.Dress(p.GrilleCoat.Tinted(0.7f)));
+                // Chrome bars and the dark between them: together a dull grey, and no mirror of the sky.
+                Twice(body, front.Dress(p.GrilleCoat.Stuff == CarStuff.Chrome ? CarPlans.Grey.Tinted(1.6f) : p.GrilleCoat.Tinted(0.7f)));
                 return;
             }
             Twice(body, CarSheet.Band(rim, new[] { V(-0.012f, -0.02f), V(-0.012f, 0.002f), V(-0.008f, 0.006f), V(0f, 0.006f), V(0.004f, 0.001f) }).Dress(p.GrilleCoat));
