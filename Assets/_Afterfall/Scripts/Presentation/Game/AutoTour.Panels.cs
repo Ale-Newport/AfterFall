@@ -155,6 +155,9 @@ namespace Afterfall.Presentation
                 wrong.AddRange(PanelProbe.Under(part, ui.Toasts));
                 wrong.AddRange(PanelProbe.Under(part, ui.PadLine));
                 if (_boot.Input.UsingPad) wrong.AddRange(PanelProbe.ForTheMouse(part));
+                // Only the survivor's own backpack has stacks that are used on the spot; elsewhere the line must not offer it.
+                if (_boot.Input.UsingPad && ui.CurrentWindow != null && !(ui.CurrentWindow is InventoryWindow) && ui.PadLine is Label line && line.text.Contains("use or equip"))
+                    wrong.Add($"the line of the gamepad offers to use a stack that would be moved: '{line.text}'");
                 if (part != ui.CurrentWindow?.Root && !part.ClassListContains("panel")) continue;
                 wrong.AddRange(PanelProbe.Beside(ui.HudLayer, part));
                 wrong.AddRange(PanelProbe.Beside(ui.Toasts, part));

@@ -12,7 +12,7 @@ namespace Afterfall.Presentation.UI
         private Vector2? _crossRead;
 
         public string PadHelp(GameInput i) =>
-            $"{i.Name(i.WindowPick)} waypoint · {i.Name(i.WindowUse)} marker · triggers zoom · right stick scrolls · D-pad buttons · {i.Name(i.Back)} back";
+            $"{i.Name(i.WindowPick)} waypoint · {i.Name(i.WindowUse)} marker · triggers zoom · right stick scrolls · D-pad buttons";
 
         public void PadUpdate(GameInput input, float dt, bool onControl)
         {

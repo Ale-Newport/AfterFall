@@ -112,6 +112,9 @@ namespace Afterfall.Presentation.UI
             return slots;
         }
 
+        internal override SlotAction SlotDoes(ItemSlot slot) =>
+            _bag != null && System.Array.IndexOf(_bag, slot) >= 0 ? SlotAction.PutIn : SlotAction.TakeOut;
+
         private void Take(Inventory from, int slot)
         {
             ItemStack st = from.GetSlot(slot);

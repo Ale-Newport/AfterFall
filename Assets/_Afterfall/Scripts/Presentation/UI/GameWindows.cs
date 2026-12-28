@@ -82,6 +82,9 @@ namespace Afterfall.Presentation.UI
         public abstract void Refresh();
         public virtual void OnClose() { }
 
+        /// <summary>What the gamepad's button does to the stack in one of this window's slots; the line at the foot of the screen says it.</summary>
+        internal virtual SlotAction SlotDoes(ItemSlot slot) => SlotAction.Move;
+
         protected void Report(OpResult r)
         {
             if (!string.IsNullOrEmpty(r.Message)) Gc.Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
@@ -218,6 +221,9 @@ namespace Afterfall.Presentation.UI
             _selected = slot;
             Refresh();
         }
+
+        internal override SlotAction SlotDoes(ItemSlot slot) =>
+            System.Array.IndexOf(_wornSlots, slot) >= 0 ? SlotAction.TakeOff : System.Array.IndexOf(_bagSlots, slot) >= 0 ? SlotAction.Bag : SlotAction.Choose;
 
         private void OnSlot(ItemSlot slot, PointerDownEvent e)
         {

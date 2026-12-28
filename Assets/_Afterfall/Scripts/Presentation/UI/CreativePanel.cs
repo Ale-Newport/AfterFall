@@ -90,7 +90,7 @@ namespace Afterfall.Presentation.UI
                 _tabButtons[t] = b;
             }
             header.Add(UiKit.Div("spacer"));
-            header.Add(UiKit.Btn("", () => _ui.CloseWindow(), "btn--small", "window-close").Keyed(() => _ui.App.Input.Hint("Close (F6)")));
+            header.Add(UiKit.Btn("", () => _ui.CloseWindow(), "btn--small", "window-close").Keyed(() => _ui.App.Input.UsingPad ? $"Close ({_ui.App.Input.Name(_ui.App.Input.Back)})" : _ui.App.Input.Hint("Close (F6)")));
 
             var lockedRow = Root.Put(UiKit.Div("row", "creative-locked"));
             _lockedNote = lockedRow.Put(UiKit.Text("Developer tools are off in this Survival game. Enabling them marks this save as using developer tools for good.", "warn", "grow"));
