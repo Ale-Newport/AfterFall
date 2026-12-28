@@ -7,8 +7,8 @@ namespace Afterfall.Services
     /// Where the names of people, machines and places stand in the strategic view: over what they name, else moved aside or by
     /// a line or two, and never one over another or over a panel. What matters most has its place first; up to a machine that
     /// stands still, a name goes as far as it must to be read, and a line leads back from every name that was moved
-    /// (<see cref="Lead"/>). The rest is left out where it is crowded, until the view is closer. A name keeps its place from
-    /// picture to picture as long as that is free. Panel units.
+    /// (<see cref="Lead"/>), past the other names wherever there is a way. The rest is left out where it is crowded, until the
+    /// view is closer. A name keeps its place from picture to picture as long as that is free. Panel units.
     /// </summary>
     public sealed class SceneLabels
     {
@@ -21,10 +21,12 @@ namespace Afterfall.Services
             /// <summary>One of the player's people who is down or runs.</summary>
             Trouble,
             Threat,
-            Person,
 
             /// <summary>A machine that stands still for want of something.</summary>
             Stopped,
+
+            /// <summary>One of the player's people: they walk about and are easy to tell apart, so their names move aside for a machine's.</summary>
+            Person,
             Machine,
             Area,
             Place
@@ -35,6 +37,9 @@ namespace Afterfall.Services
 
         /// <summary>A name far off comes back only to where there is this much room to spare, so that it does not hop.</summary>
         private const float Settle = 8f;
+
+        /// <summary>A name that has a place leaves it for one with a clearer line only if that line misses the others by this much.</summary>
+        private const float Past = 3f;
 
         /// <summary>A name this near to its place, as one right beside it, needs no line back.</summary>
         private const float Shortest = 14f;
@@ -62,9 +67,12 @@ namespace Afterfall.Services
         };
 
         private readonly List<Name> _names = new List<Name>();
+        // The panels, then from _named on the names that have their place.
         private readonly List<PanelRect> _taken = new List<PanelRect>();
+        private readonly List<(float X, float Y, float ToX, float ToY)> _lines = new List<(float, float, float, float)>();
         private readonly Dictionary<long, int> _spot = new Dictionary<long, int>();
         private float _width, _height;
+        private int _named;
 
         /// <summary>Begins a picture of this size.</summary>
         public void Clear(float width, float height)
@@ -73,6 +81,7 @@ namespace Afterfall.Services
             _height = height;
             _names.Clear();
             _taken.Clear();
+            _lines.Clear();
             // Those of the infected met since; the rest find their places again.
             if (_spot.Count > 400) _spot.Clear();
         }
@@ -95,6 +104,7 @@ namespace Afterfall.Services
         /// <summary>Gives out the places.</summary>
         public void Place()
         {
+            _named = _taken.Count;
             for (int rank = 0; rank <= (int)Rank.Place; rank++)
                 for (int i = 0; i < _names.Count; i++)
                     if ((int)_names[i].Rank == rank) _names[i] = Placed(_names[i]);
@@ -114,51 +124,101 @@ namespace Afterfall.Services
         /// </summary>
         public bool Lead(int name, out float x, out float y, out float toX, out float toY)
         {
-            Name n = _names[name];
+            return _names[name].Shown & Lead(_names[name], out x, out y, out toX, out toY);
+        }
+
+        private static bool Lead(in Name n, out float x, out float y, out float toX, out float toY)
+        {
             // What is named lies under the place its name has when nothing is in the way.
             toX = n.X;
             toY = n.Y + Line;
             x = Math.Max(n.Left, Math.Min(toX, n.Left + n.Wide * Filled));
             y = Math.Max(n.Top, Math.Min(toY, n.Top + Line));
-            return n.Shown && (toX - x) * (toX - x) + (toY - y) * (toY - y) > Shortest * Shortest;
+            return (toX - x) * (toX - x) + (toY - y) * (toY - y) > Shortest * Shortest;
         }
 
         private Name Placed(Name n)
         {
             if (n.X < 0f || n.Y < 0f || n.X > _width || n.Y > _height) return n;
-            bool known = _spot.TryGetValue(n.Key, out int last);
-            if (known && last < Near && Fits(ref n, last, 0f)) return n;
+            bool known = _spot.TryGetValue(n.Key, out int last), far = known && last >= Near;
+            // The first place without a line behind a name; if there is none, the one with the fewest.
+            Name best = n;
+            int at = -1, fewest = int.MaxValue;
+            bool Clean(int spot, float spare, float clear)
+            {
+                if (!Fits(ref n, spot, spare)) return false;
+                int crossed = Crossed(n, clear);
+                if (crossed >= fewest) return false;
+                best = n;
+                at = spot;
+                fewest = crossed;
+                return crossed == 0;
+            }
+            float past = known ? Past : 0f;
+            bool found = known && !far && Clean(last, 0f, 0f);
             // One far off comes back as soon as there is room to spare.
-            for (int i = 0; i < Near; i++)
-                if (Fits(ref n, i, known && last >= Near ? Settle : 0f)) return Keeps(n, i);
-            if (n.Rank > Rank.Stopped || n.Rank == Rank.Threat) return n;
-            if (known && last >= Near && Fits(ref n, last, 0f)) return n;
-            for (int i = Near; i < Spots.Length; i++)
-                if (Fits(ref n, i, 0f)) return Keeps(n, i);
-            // No room for one more name here until the view is closer.
-            return n;
+            for (int i = 0; i < Near && !found; i++) found = Clean(i, far ? Settle : 0f, past);
+            if (n.Rank <= Rank.Person && n.Rank != Rank.Threat)
+            {
+                if (!found && far) found = Clean(last, 0f, 0f);
+                for (int i = Near; i < Spots.Length && !found; i++) found = Clean(i, 0f, past);
+            }
+            // No room for one more name here until the view is closer; that of a place would only cross out the others.
+            if (at < 0 || (n.Rank >= Rank.Area && fewest > 0)) return n;
+            _spot[n.Key] = at;
+            best.Shown = true;
+            _taken.Add(new PanelRect(best.Left, best.Top, best.Wide, Line));
+            if (Lead(best, out float x, out float y, out float toX, out float toY)) _lines.Add((x, y, toX, toY));
+            return best;
         }
 
-        private Name Keeps(Name n, int spot)
-        {
-            _spot[n.Key] = spot;
-            return n;
-        }
-
+        /// <summary>Whether a name has room at a spot, with so much to spare; it is moved there.</summary>
         private bool Fits(ref Name n, int spot, float spare)
         {
             (int rows, float aside) = Spots[spot];
             float left = n.X - n.Wide * 0.5f + n.Wide * aside, top = n.Y + rows * (Line + Gap);
             if (left < 0f || top < 0f || left + n.Wide > _width || top + Line > _height) return false;
-            var r = new PanelRect(left, top, n.Wide, Line);
             float x0 = left - Gap - spare, x1 = left + n.Wide + Gap + spare, y0 = top - Gap * 0.5f - spare, y1 = top + Line + Gap * 0.5f + spare;
             foreach (PanelRect place in _taken)
                 if (place.X < x1 && place.Right > x0 && place.Y < y1 && place.Bottom > y0) return false;
             n.Left = left;
             n.Top = top;
-            n.Shown = true;
-            _taken.Add(r);
             return true;
+        }
+
+        /// <summary>
+        /// How often a line would run behind a name if this one stood where it is: its own behind others, theirs behind it, and
+        /// those of all it would hide, which could only end behind it.
+        /// </summary>
+        private int Crossed(in Name n, float clear)
+        {
+            int crossed = 0;
+            // The survivor, somebody in trouble and the infected are named where they are.
+            if (n.Rank >= Rank.Stopped)
+                foreach (Name other in _names)
+                    if (other.Key != n.Key && other.X > n.Left && other.X < n.Left + n.Wide && other.Y + Line > n.Top + 1f && other.Y + 1f < n.Top) crossed++;
+            if (Lead(n, out float x, out float y, out float toX, out float toY))
+                for (int i = _named; i < _taken.Count; i++)
+                    if (Cuts(x, y, toX, toY, _taken[i], clear)) crossed++;
+            var own = new PanelRect(n.Left, n.Top, n.Wide, Line);
+            foreach ((float X, float Y, float ToX, float ToY) line in _lines)
+                if (Cuts(line.X, line.Y, line.ToX, line.ToY, own, clear)) crossed++;
+            return crossed;
+        }
+
+        /// <summary>Whether a line runs through a name, <paramref name="clear"/> panel units around it included; one that only touches its edge does not.</summary>
+        private static bool Cuts(float x, float y, float toX, float toY, PanelRect r, float clear)
+        {
+            float from = 0f, to = 1f, room = clear - 1f;
+            bool Within(float start, float way, float low, float high)
+            {
+                if (Math.Abs(way) < 1e-4f) return start > low && start < high;
+                float a = (low - start) / way, b = (high - start) / way;
+                from = Math.Max(from, Math.Min(a, b));
+                to = Math.Min(to, Math.Max(a, b));
+                return from < to;
+            }
+            return Within(x, toX - x, r.X - room, r.Right + room) && Within(y, toY - y, r.Y - room, r.Bottom + room);
         }
     }
 }
