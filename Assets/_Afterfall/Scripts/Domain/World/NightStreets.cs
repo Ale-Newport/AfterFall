@@ -62,6 +62,13 @@ namespace Afterfall.Domain.World
         public static float Colour(float light, float night) => Clamp(light / 0.22f) * Clamp(night);
 
         /// <summary>
+        /// What is left of the moon and of the depth of its shadows among lamps that shine as brightly as <see cref="Colour"/> has it. The
+        /// lamps fill the shadows: a hard edge of moonlight across a lit wall would look like a cut in their light. Where it shines and
+        /// where it does not a street stays as bright together as it was.
+        /// </summary>
+        public static (float Moon, float Shadow) MoonAmong(float lamps) => (1f - 0.18f * Clamp(lamps), 1f - 0.52f * Clamp(lamps));
+
+        /// <summary>
         /// How much the air scatters of a lamp's light, 0 on a dry clear night to 1 in fog or a downpour. <paramref name="mist"/>: the
         /// share of the light lost per metre (<see cref="AirLook.Mist"/>).
         /// </summary>

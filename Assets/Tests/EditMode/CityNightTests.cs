@@ -432,6 +432,23 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void AmongLampsTheMoonsShadowsAreSoft_AndTheStreetIsAsBrightAsBefore()
+        {
+            // As at night: a shadow takes six tenths of the moonlight.
+            const float deep = 0.6f;
+            foreach (float lamps in new[] { 0f, 0.25f, 0.5f, 0.75f, 1f, 1.4f })
+            {
+                (float moon, float shadow) = NightStreets.MoonAmong(lamps);
+                float lit = moon, dark = moon * (1f - deep * shadow);
+                Assert.That((lit + dark) / 2f, Is.EqualTo(1f - deep / 2f).Within(0.03f), $"{lamps}: half in the light, half in the shadow");
+                Assert.That(lit - dark, Is.LessThanOrEqualTo(deep * (1f - 0.6f * Math.Min(1f, lamps)) + 0.05f), $"{lamps}: the edge");
+            }
+            Assert.That(NightStreets.MoonAmong(0f), Is.EqualTo((1f, 1f)), "an alley, the country and a fallen city keep their moon");
+            (float m, float s) = NightStreets.MoonAmong(1f);
+            Assert.That(m * deep * s, Is.LessThan(deep * 0.45f));
+        }
+
+        [Test]
         public void TheStepFromALitStreetIntoADarkOneTakesAMoment()
         {
             float lit = NightStreets.Eye(0.6f, 1f, 1f), dark = NightStreets.Eye(0f, 1f, 1f), eye = lit;
