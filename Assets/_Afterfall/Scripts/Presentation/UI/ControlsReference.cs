@@ -99,7 +99,7 @@ namespace Afterfall.Presentation.UI
                 R("Burn a body", K(i.Engine) + " (hold)", "Outdoors, with a flame and half a liter of gasoline in a jerrycan or 4 wood; the fire spreads to bodies touching it and burns whoever stands in it"),
                 R("Everything within reach", K(i.Search), "The containers around you and the ground in one window; again to close"),
                 R("Rotate blueprint / vehicle window / reload", K(i.Rotate), "While placing / at a vehicle / holding a firearm: loading it or clearing a jam comes before anything you stand at"),
-                R("Carried light", K(i.Lights), "Torch, lantern or candle on and off; a flame light takes a match")
+                R("Carried light", K(i.Lights), "Flashlight, lantern, torch or candle on and off; a flame light takes a match. At the wheel it is put down")
             };
             var car = new List<Row>
             {

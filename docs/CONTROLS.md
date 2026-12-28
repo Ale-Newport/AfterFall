@@ -50,7 +50,7 @@ Any gamepad works, together with the keyboard and mouse. The game follows the de
 | Burn a body | F (hold) | D-pad down (hold) | Outdoors, with matches, a lighter or another flame and half a litre of petrol in a jerrycan, or 4 wood. The fire goes over to bodies that touch it and burns whoever stands in it | No |
 | Everything within reach | G | LB + X | One window for every container around you and what lies on the ground; G again closes it | No |
 | Rotate blueprint / vehicle window / reload | R | RB | Rotates while placing; at a vehicle opens its window; holding a firearm, reloads it (the fullest magazine, or loose rounds) or clears a jam, wherever you stand (see below) | No |
-| Carried light | L | D-pad up | A torch, lantern or candle on and off (the one on goes off first); a flame light is lit with matches or a lighter | No |
+| Carried light | L | D-pad up | A flashlight, lantern, torch or candle on and off (the one on goes off first); a flame light is lit with matches or a lighter. In a vehicle it is put down and lights nothing until you get out | No |
 | Vehicle part's second action | F | D-pad down | Close a door, raise a tailgate, siphon fuel into a jerrycan | No |
 
 ### When several things are near

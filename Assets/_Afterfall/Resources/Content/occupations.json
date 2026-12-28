@@ -32,7 +32,7 @@
   {
     "id": "security_guard",
     "name": "Security guard",
-    "description": "Long nights, long corridors, and a heavy torch.",
+    "description": "Long nights, long corridors, and a heavy flashlight.",
     "points": -2,
     "skills": { "blunt": 2, "fitness": 1, "locks": 1 },
     "items": ["nightstick:1", "hand_torch:1"]

@@ -50,7 +50,7 @@ Sirve cualquier mando, junto con el teclado y el ratón. El juego sigue el últi
 | Quemar un cadáver | F (mantener) | Cruceta abajo (mantener) | Al aire libre, con cerillas, un mechero u otra llama y medio litro de gasolina en un bidón, o 4 de madera. El fuego pasa a los cadáveres que lo tocan y quema a quien esté dentro | No |
 | Todo lo que está al alcance | G | LB + X | Una sola ventana con todos los contenedores de alrededor y lo que hay en el suelo; G otra vez la cierra | No |
 | Girar plano / ventana del vehículo / recargar | R | RB | Gira mientras colocas; junto a un vehículo abre su ventana; con un arma de fuego en la mano, recarga (el cargador más lleno o cartuchos sueltos) o desencasquilla, estés donde estés (ver más abajo) | No |
-| Luz que llevas | L | Cruceta arriba | Enciende y apaga una linterna, un farol o una vela (primero apaga la que está encendida); una luz de llama se enciende con cerillas o un mechero | No |
+| Luz que llevas | L | Cruceta arriba | Enciende y apaga una linterna, un farol, una antorcha o una vela (primero apaga la que está encendida); una luz de llama se enciende con cerillas o un mechero. En un vehículo queda a un lado y no alumbra hasta que bajas | No |
 | Segunda acción de una parte del vehículo | F | Cruceta abajo | Cerrar una puerta, subir la compuerta, sacar combustible a un bidón | No |
 
 ### Cuando hay varias cosas cerca
