@@ -62,6 +62,11 @@ namespace Afterfall.Domain.World
         /// <summary>Metres of the route away from roads (to the first road and from the last).</summary>
         public float OffRoad { get; internal set; }
 
+        /// <summary>Metres to the first road, and from the last one to the destination.</summary>
+        public float ToRoad { get; internal set; }
+
+        public float FromRoad { get; internal set; }
+
         /// <summary>True when no road helps and the route is a straight line.</summary>
         public bool Direct { get; internal set; }
 
@@ -72,6 +77,19 @@ namespace Afterfall.Domain.World
             if (Points.Count > 0 && Vec3.DistanceXZ(Points[Points.Count - 1], p) < 0.05f) return;
             Along.Add(Points.Count == 0 ? 0f : Along[Along.Count - 1] + Vec3.DistanceXZ(Points[Points.Count - 1], p));
             Points.Add(p);
+        }
+
+        /// <summary>The place <paramref name="along"/> metres from the start.</summary>
+        public Vec3 At(float along)
+        {
+            if (along <= 0f) return Points[0];
+            for (int i = 0; i + 1 < Points.Count; i++)
+            {
+                if (Along[i + 1] < along) continue;
+                float span = Along[i + 1] - Along[i];
+                return span <= 0f ? Points[i] : Vec3.Lerp(Points[i], Points[i + 1], (along - Along[i]) / span);
+            }
+            return Points[Points.Count - 1];
         }
 
         /// <summary>
@@ -489,6 +507,8 @@ namespace Afterfall.Domain.World
                 }
                 else return Straight(route, from, to, straight);
                 route.OffRoad = s.Distance + g.Distance;
+                route.ToRoad = s.Distance;
+                route.FromRoad = g.Distance;
                 if (g.Distance > 30f) route.Turns.Add(new RouteTurn { Along = route.Length - g.Distance, Position = g.Point, Kind = TurnKind.LeaveRoad });
                 route.Turns.Add(new RouteTurn { Along = route.Length, Position = to, Kind = TurnKind.Arrive });
                 return route;
@@ -589,7 +609,7 @@ namespace Afterfall.Domain.World
         {
             if (index <= 0 || index >= route.Points.Count - 1) return;
             Vec3 p = route.Points[index];
-            Vec3 before = PointAt(route, route.Along[index] - 20f), after = PointAt(route, route.Along[index] + 20f);
+            Vec3 before = route.At(route.Along[index] - 20f), after = route.At(route.Along[index] + 20f);
             float ix = p.X - before.X, iz = p.Z - before.Z, ox = after.X - p.X, oz = after.Z - p.Z;
             if (ix * ix + iz * iz < 1f || ox * ox + oz * oz < 1f) return;
             // Positive is to the left with X east and Z north.
@@ -600,18 +620,6 @@ namespace Afterfall.Domain.World
                 : a < 135f ? (angle > 0 ? TurnKind.Left : TurnKind.Right)
                 : (angle > 0 ? TurnKind.SharpLeft : TurnKind.SharpRight);
             route.Turns.Add(new RouteTurn { Along = route.Along[index], Position = p, Kind = kind });
-        }
-
-        private static Vec3 PointAt(RoadRoute route, float along)
-        {
-            if (along <= 0f) return route.Points[0];
-            for (int i = 0; i + 1 < route.Points.Count; i++)
-            {
-                if (route.Along[i + 1] < along) continue;
-                float span = route.Along[i + 1] - route.Along[i];
-                return span <= 0f ? route.Points[i] : Vec3.Lerp(route.Points[i], route.Points[i + 1], (along - route.Along[i]) / span);
-            }
-            return route.Points[route.Points.Count - 1];
         }
 
         /// <summary>A binary min-heap of (priority, node).</summary>

@@ -490,7 +490,8 @@ namespace Afterfall.Presentation
             else if (Player.Climbing) UpdateClimbPrompt();
             else UpdateInteraction();
             Maps?.Update();
-            Session.Routes.Update(Player.transform.position.ToSim(), Time.unscaledDeltaTime);
+            Vector3 nose = Player.Vehicle != null ? Player.Vehicle.transform.forward : Vector3.zero;
+            Session.Routes.Update(Player.transform.position.ToSim(), Time.unscaledDeltaTime, Player.Vehicle != null ? new Vec3(nose.x, 0f, nose.z) : (Vec3?)null);
             Doors?.Update();
             UpdateFloatingOrigin();
             UpdateNavWindow();

@@ -328,7 +328,7 @@ namespace Afterfall.Presentation.UI
         {
             RoutePlanner routes = _gc.Session.Routes;
             string off = route.OffRoad >= 10f ? $", {MapGeometry.Distance(route.OffRoad)} of it off the road" : "";
-            string turn = route.NextTurn(routes.Along, out RouteTurn next) && next.Kind != TurnKind.Arrive
+            string turn = routes.TurnAround ? $"\n{RoutePlanner.Back}." : route.NextTurn(routes.Along, out RouteTurn next) && next.Kind != TurnKind.Arrive
                 ? $"\n{RouteTurn.Describe(next.Kind)} in {MapGeometry.Distance(Mathf.Max(0f, next.Along - routes.Along))}." : "";
             return $"By road: {MapGeometry.Distance(routes.Remaining)} to go{off}.{turn}";
         }
