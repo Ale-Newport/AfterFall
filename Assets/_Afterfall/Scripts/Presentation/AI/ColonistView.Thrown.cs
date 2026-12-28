@@ -19,7 +19,7 @@ namespace Afterfall.Presentation
                 return;
             }
             if (Agent.enabled) Agent.enabled = false;
-            _flight.Begin(transform, velocity);
+            _flight.Begin(transform, velocity, Id.Value);
         }
 
         /// <summary>Moves the body aside by <paramref name="offset"/>.</summary>

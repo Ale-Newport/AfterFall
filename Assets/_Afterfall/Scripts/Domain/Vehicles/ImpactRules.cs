@@ -86,6 +86,34 @@ namespace Afterfall.Domain.Vehicles
             return along * 2f * up / 9.81f + slide * slide / (2f * SlideBrake);
         }
 
+        /// <summary>Metres a second over the ground from which a body goes right over in the air.</summary>
+        public const float OverFrom = 9f;
+
+        /// <summary>
+        /// Degrees a body that flies at <paramref name="flat"/> m/s over the ground has pitched forward after a share of its time in
+        /// the air: thrown hard it goes over once, otherwise its feet are swept from under it and it comes down as it falls by itself.
+        /// </summary>
+        public static float Pitched(float flat, float share)
+        {
+            float t = Math.Max(0f, Math.Min(1f, share));
+            if (flat >= OverFrom) return 360f * t * t * (3f - 2f * t);
+            float most = 45f + 35f * Math.Max(0f, Math.Min(1f, (flat - ThrowFrom * 0.8f) / (OverFrom - ThrowFrom * 0.8f)));
+            return most * (float)Math.Sin(Math.PI * Math.Pow(t, 0.85));
+        }
+
+        /// <summary>
+        /// No two bodies leave a bumper alike: degrees to the side (<paramref name="aside"/>), the share of the height, and degrees
+        /// the axis they turn about lies across their way, each by who it is.
+        /// </summary>
+        public static void Scatter(long who, out float aside, out float lift, out float askew)
+        {
+            uint h = (uint)(who ^ (who >> 32)) * 2654435761u;
+            h = (h ^ (h >> 15)) * 2246822519u;
+            aside = ((h & 0xff) / 127.5f - 1f) * 16f;
+            lift = 1f + ((h >> 8 & 0xff) / 127.5f - 1f) * 0.22f;
+            askew = ((h >> 16 & 0xff) / 127.5f - 1f) * 35f;
+        }
+
         /// <summary>The share of its speed a body keeps when it lands, and how fast it then slides to a stop (m/s²).</summary>
         public const float SlideShare = 0.45f, SlideBrake = 9f;
 

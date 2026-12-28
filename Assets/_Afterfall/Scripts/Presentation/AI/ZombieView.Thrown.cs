@@ -17,7 +17,7 @@ namespace Afterfall.Presentation
         {
             if (Agent.enabled) Agent.enabled = false;
             _fallen = 0f;
-            _flight.Begin(transform, velocity);
+            _flight.Begin(transform, velocity, Id.Value);
         }
 
         /// <summary>Moves the body aside by <paramref name="offset"/>, out of a car that stands where it wants to walk.</summary>

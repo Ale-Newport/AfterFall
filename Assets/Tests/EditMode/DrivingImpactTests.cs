@@ -66,6 +66,50 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void WhoIsThrown_NeverFliesUpright_AndComesDownAsTheyFall()
+        {
+            for (float speed = ImpactRules.ThrowFrom; speed < 30f; speed += 0.5f)
+            {
+                ImpactRules.Throw(speed, out float flat, out float up);
+                float most = 0f, last = 0f;
+                for (float t = 0f; t <= 1f; t += 0.02f)
+                {
+                    float at = ImpactRules.Pitched(flat, t);
+                    Assert.GreaterOrEqual(at, 0f);
+                    Assert.Less(Math.Abs(at - last), 0.02f * 700f, $"no jerk at {speed} m/s");
+                    most = Math.Max(most, at);
+                    last = at;
+                }
+                Assert.GreaterOrEqual(most, 44f, $"the feet leave the ground first at {speed} m/s");
+                Assert.AreEqual(0f, ImpactRules.Pitched(flat, 0f), 1e-3f);
+                Assert.AreEqual(0f, ImpactRules.Pitched(flat, 1f) % 360f, 0.01f, "it lands as it lies");
+                Assert.AreEqual(flat >= ImpactRules.OverFrom, most > 200f, "only a hard throw takes it right over");
+            }
+            Assert.Greater(ImpactRules.Pitched(8f, 0.5f), ImpactRules.Pitched(5f, 0.5f) + 15f, "the harder the further");
+        }
+
+        [Test]
+        public void ACrowdOnTheBumper_IsScattered_EachTheirOwnWay()
+        {
+            var ways = new List<(float Aside, float Lift, float Askew)>();
+            for (long who = 1000; who < 1018; who++)
+            {
+                ImpactRules.Scatter(who, out float aside, out float lift, out float askew);
+                ImpactRules.Scatter(who, out float again, out _, out _);
+                Assert.AreEqual(aside, again, "the same body flies the same way");
+                Assert.That(aside, Is.InRange(-16f, 16f));
+                Assert.That(lift, Is.InRange(0.78f, 1.22f));
+                Assert.That(askew, Is.InRange(-35f, 35f));
+                ways.Add((aside, lift, askew));
+            }
+            // Neighbours in the crowd, who come into the world one after the other, part company.
+            for (int i = 1; i < ways.Count; i++)
+                Assert.Greater(Math.Abs(ways[i].Aside - ways[i - 1].Aside) / 32f + Math.Abs(ways[i].Lift - ways[i - 1].Lift) / 0.44f + Math.Abs(ways[i].Askew - ways[i - 1].Askew) / 70f, 0.2f);
+            Assert.Greater(ways.Max(w => w.Aside) - ways.Min(w => w.Aside), 20f);
+            Assert.Less(Math.Abs(ways.Average(w => w.Aside)), 6f, "to both sides alike");
+        }
+
+        [Test]
         public void TheInfected_AreShoved_KnockedDown_AndKilled_BySpeed()
         {
             GameSession g = TestSupport.NewSession();

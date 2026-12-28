@@ -4,27 +4,33 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// A body in the air after a car has struck it: it flies in an arc, turns over once when it is thrown hard, stops at a wall,
-    /// and slides out where it lands. Moves a root and tumbles the figure under it; the figure falls by its own animation.
+    /// A body in the air after a car has struck it: it flies in an arc of its own, pitches forward or, thrown hard, goes over once,
+    /// stops at a wall, and slides out where it lands. Moves a root and tumbles the figure under it; the figure falls by its own animation.
     /// </summary>
     public struct BodyFlight
     {
-        private const float Gravity = 9.81f, TumbleFrom = 9f, MostSeconds = 4f;
+        private const float Gravity = 9.81f, MostSeconds = 4f;
 
         private Vector3 _velocity, _axis;
-        private float _turn, _time, _air;
+        private float _flat, _time, _air;
         private bool _landed;
 
         /// <summary>Whether the body is still moving.</summary>
         public bool Active { get; private set; }
 
-        /// <summary>Starts a flight with the velocity (m/s, world) the body leaves the bumper with.</summary>
-        public void Begin(Transform root, Vector3 velocity)
+        /// <summary>
+        /// Starts a flight with the velocity (m/s, world) the body leaves the bumper with. Those of a crowd are thrown from nearly
+        /// the same place: by <paramref name="who"/> it is, each goes a little its own way.
+        /// </summary>
+        public void Begin(Transform root, Vector3 velocity, long who)
         {
+            ImpactRules.Scatter(who, out float aside, out float lift, out float askew);
+            velocity = Quaternion.AngleAxis(aside, Vector3.up) * velocity;
+            velocity.y *= lift;
             _velocity = velocity;
             Vector3 flat = new Vector3(velocity.x, 0f, velocity.z);
-            _axis = flat.sqrMagnitude > 0.01f ? root.InverseTransformDirection(Vector3.Cross(Vector3.up, flat.normalized)) : Vector3.right;
-            _turn = flat.magnitude >= TumbleFrom ? 360f : 0f;
+            _flat = flat.magnitude;
+            _axis = _flat > 0.1f ? root.InverseTransformDirection(Quaternion.AngleAxis(askew, Vector3.up) * Vector3.Cross(Vector3.up, flat / _flat)) : Vector3.right;
             _air = Mathf.Max(0.25f, 2f * velocity.y / Gravity);
             _time = 0f;
             _landed = false;
@@ -70,17 +76,17 @@ namespace Afterfall.Presentation
             return true;
         }
 
-        /// <summary>Turns the figure about the middle of the body, which sinks as it lies down; whole turns, so it lands as it lies.</summary>
+        /// <summary>Turns the figure about the middle of the body, which sinks as it lies down; it comes down as it falls by itself.</summary>
         private void Tumble(Transform figure)
         {
             float t = Mathf.Clamp01(_time / _air);
-            if (_turn <= 0f || t >= 1f)
+            if (t >= 1f)
             {
                 figure.localPosition = Vector3.zero;
                 figure.localRotation = Quaternion.identity;
                 return;
             }
-            Quaternion turned = Quaternion.AngleAxis(_turn * Mathf.SmoothStep(0f, 1f, t), _axis);
+            Quaternion turned = Quaternion.AngleAxis(ImpactRules.Pitched(_flat, t), _axis);
             Vector3 middle = Vector3.up * Mathf.Lerp(0.95f, 0.25f, t);
             figure.localRotation = turned;
             figure.localPosition = middle - turned * middle;
