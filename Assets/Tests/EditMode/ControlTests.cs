@@ -37,6 +37,26 @@ namespace Afterfall.Tests
             }
         }
 
+        [Test]
+        public void TheKeysAtTheWheel_GiveWayOnceTheVehicleRolls_AndComeBackWhenItStands()
+        {
+            var hints = new WheelHints();
+            for (int i = 0; i < 600; i++) Assert.IsTrue(hints.Shown(0f, true, 0.1f), "a vehicle that stands");
+            float Until(float speed)
+            {
+                float t = 0f;
+                while (hints.Shown(speed, true, 0.1f) && t < 60f) t += 0.1f;
+                return t;
+            }
+            Assert.AreEqual(WheelHints.First, Until(15f), 0.25f, "time to read them on the first stretch");
+            Assert.IsFalse(hints.Shown(1.5f, true, 0.1f), "slowing down is no halt");
+            Assert.IsTrue(hints.Shown(0f, true, 0.1f), "halted");
+            Assert.AreEqual(WheelHints.Again, Until(-4f), 0.25f, "in reverse too, and sooner than at first");
+            Assert.IsTrue(hints.Shown(15f, false, 0.1f), "the engine has died: how to start it");
+            hints.Reset();
+            Assert.AreEqual(WheelHints.First, Until(15f), 0.25f, "somebody has just got in");
+        }
+
         [TestCase("[E] Open", "[X] Open")]
         [TestCase("[Hold X] smash a window (loud)", "[Hold LB + B] smash a window (loud)")]
         [TestCase("[E / LMB] Chop Pine", "[X / RT] Chop Pine")]

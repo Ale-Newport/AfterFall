@@ -1117,6 +1117,7 @@ namespace Afterfall.Presentation
         // ------------------------------------------------------------------ vehicles
 
         private float _hotwire = -1f;
+        private readonly WheelHints _wheelHints = new WheelHints();
 
         /// <summary>Drives without a keyboard (the scripted tour): x steer, y throttle, z handbrake (0/1).</summary>
         public Vector3? ScriptedDriving { get; set; }
@@ -1210,6 +1211,7 @@ namespace Afterfall.Presentation
             CameraRig.SetVehicle(false);
             Audio.PlayAt("door", v.Seat.position, 0.6f);
             _hotwire = -1f;
+            _wheelHints.Reset();
         }
 
         public void OpenVehicle(VehicleView v, Afterfall.Presentation.UI.VehicleWindow.Mode mode = Afterfall.Presentation.UI.VehicleWindow.Mode.Overview)
@@ -1350,6 +1352,7 @@ namespace Afterfall.Presentation
                     return;
                 }
             }
+            if (!_wheelHints.Shown(v.Speed, state.EngineOn, Time.deltaTime)) return;
             string engine = state.EngineOn ? "[F] Engine off" : problem.Length == 0 ? "[F] Start engine" : canHotwire ? (missing.Length == 0 ? $"[Hold F] Hotwire ({chance * 100f:0}%)" : $"Hotwiring {missing}") : problem;
             string lights = v.Lights == VehicleView.LightMode.Auto ? "auto" : v.Lights == VehicleView.LightMode.On ? "on" : "off";
             string radio = Afterfall.Domain.Vehicles.CarRadio.Has(v.Def) ? " · [T] radio" : "";

@@ -126,7 +126,10 @@ namespace Afterfall.Presentation
             Check(car.Surface == RoadSurface.Asphalt && car.Wet < 0.05f, $"The wheels stand on dry {car.Surface}");
             yield return Capture("driving_02_country_road");
             yield return MeasureFrames("the wheel on a country road", 3f, () => DrivingSteer(gc, car, lane, 80f));
+            Check(string.IsNullOrEmpty(gc.CurrentPrompt), "The keys at the wheel have given way to the road");
             yield return DrivingStop(gc, car, lane, "a dry road");
+            yield return Seconds(0.3f);
+            Check(!string.IsNullOrEmpty(gc.CurrentPrompt), "Once the car stands they are back");
 
             // The world moves back to the middle under the car: nobody has driven anywhere.
             VehicleState state = gc.Session.World.Vehicles[car.Id];
