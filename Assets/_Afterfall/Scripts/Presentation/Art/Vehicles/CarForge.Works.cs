@@ -37,10 +37,18 @@ namespace Afterfall.Presentation.Art
             }
         }
 
-        /// <summary>Letters on the sides, on doors that open or on the body; each side reads from left to right.</summary>
+        /// <summary>
+        /// Letters on the sides, on doors that open or on the body; each side reads from left to right. Far off only the tall ones
+        /// are left, a little before the skin, which has fewer corners there.
+        /// </summary>
         private void Write(CarPart left, CarPart right, string text, float z, float y, float height, float width, Coat coat, float off = 0.0016f)
         {
-            if (_level == 2) return;
+            int before = _model.Body.Mesh.Solid.Count;
+            if (_level == 2)
+            {
+                if (height < 0.125f) return;
+                off = 0.012f;
+            }
             foreach (int side in new[] { -1, 1 })
             {
                 // Seen from the left the front is on the left hand.
@@ -54,6 +62,7 @@ namespace Afterfall.Presentation.Art
                 });
                 (side < 0 ? left : right).Mesh.Add(Facing(s, V(side, 0f, 0f)).Dress(coat));
             }
+            if (_level == 2) _model.Written = (before, _model.Body.Mesh.Solid.Count - before);
         }
 
         /// <summary>Turns the triangles of a flat sheet so that they show towards a side.</summary>
@@ -160,8 +169,8 @@ namespace Afterfall.Presentation.Art
             }
             foreach (float y in new[] { 0.46f, 0.7f }) body.Mesh.Add(Rod(V(-0.42f, y, nose + 0.01f), V(0.42f, y, nose + 0.01f), 0.017f, Near ? 8 : 5).Dress(CarPlans.Black));
             var ink = new Coat(CarStuff.Enamel, 0.012f, 0.025f, 0.06f, 0.2f);
+            Write(_level == 2 ? body : _model.Doors[0], _level == 2 ? body : _model.Doors[1], "POLICE", 0.33f, 0.71f, 0.13f, 0.78f, ink);
             if (_level == 2) return;
-            Write(_model.Doors[0], _model.Doors[1], "POLICE", 0.33f, 0.71f, 0.13f, 0.78f, ink);
             Write(_model.Doors[2], _model.Doors[3], "KESSEL BASIN", -0.5f, 0.71f, 0.07f, 0.56f, ink);
             Write(body, body, "14", -1.4f, 0.846f, 0.08f, 0.3f, White);
             // The spotlight by the driver's post.

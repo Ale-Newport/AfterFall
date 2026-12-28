@@ -53,7 +53,9 @@ namespace Afterfall.Presentation.Art
         /// <summary>A whole vehicle or wreck of the farthest level drawn again with few faces, for the distance beyond it.</summary>
         public static CarMesh Few(CarModel far)
         {
-            CarMesh whole = far.Whole(true), few = CarFew.Of(whole, Math.Clamp(whole.Triangles * 2 / 7, 900, 1300));
+            CarMesh whole = far.Whole(true);
+            whole.Solid.RemoveRange(far.Written.From, far.Written.Count);
+            CarMesh few = CarFew.Of(whole, Math.Clamp(whole.Triangles * 2 / 7, 900, 1300));
             CarShade.Bake(new[] { few }, 0.07f, true);
             return few;
         }

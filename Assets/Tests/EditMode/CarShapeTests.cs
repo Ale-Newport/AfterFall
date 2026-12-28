@@ -617,6 +617,21 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
+        /// <summary>What an ambulance and a patrol car are can still be read where nothing opens any more: the tall letters stand before the skin there, not in it.</summary>
+        [Test]
+        public void TallLetters_StandBeforeTheSkin_FarOff([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual, 2);
+            Assert.AreEqual(visual == "ambulance" || visual == "police", m.Written.Count > 0);
+            CarMesh body = m.Body.Mesh;
+            for (int t = m.Written.From; t < m.Written.From + m.Written.Count; t += 3)
+            {
+                Vector3 at = (body.Vertices[body.Solid[t]].P + body.Vertices[body.Solid[t + 1]].P + body.Vertices[body.Solid[t + 2]].P) / 3f, way = Vector3.UnitX * -MathF.Sign(at.X);
+                Assert.GreaterOrEqual(First(body, at - way, way, out float far), 0);
+                Assert.AreEqual(1f, far, 0.001f, $"a letter at {at} lies in the skin");
+            }
+        }
+
         /// <summary>The bulbs behind the clear covers do not jump when the vehicle comes nearer.</summary>
         [Test]
         public void Bulbs_StayInTheirPlaces_AcrossTheStreet([ValueSource(nameof(Bodies))] string visual)
