@@ -51,7 +51,7 @@ namespace Afterfall.Presentation
         {
             if (WantsBackdrop)
             {
-                if (!LivingMenu) _menuRoutine = StartCoroutine(StartBackdrop(GameController.MenuView.Dusk));
+                if (!LivingMenu) _menuRoutine = StartCoroutine(StartBackdrop(MenuView.Dusk));
             }
             // What is still being made is StartBackdrop's to take away.
             else if (_menuRoutine == null) EndBackdrop();
@@ -61,7 +61,7 @@ namespace Afterfall.Presentation
         /// Makes the view, and takes it away again if by then nobody wants it any more. A world cannot be stopped half-way, nor
         /// can the work a view begins with, and waiting for them would stop the picture.
         /// </summary>
-        private IEnumerator StartBackdrop(GameController.MenuView view)
+        private IEnumerator StartBackdrop(MenuView view)
         {
             // The menu itself comes first, and what an ended game leaves behind is cleared before more is made.
             yield return null;

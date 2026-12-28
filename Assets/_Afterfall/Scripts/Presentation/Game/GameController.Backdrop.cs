@@ -13,21 +13,6 @@ namespace Afterfall.Presentation
     /// </summary>
     public sealed partial class GameController
     {
-        /// <summary>Where the menu's camera and the survivor stand, in metres from the middle of Northbridge's central junction.</summary>
-        internal struct MenuView
-        {
-            public Vector3 From, To, LookAt;
-            public Vector2 Survivor;
-            public float Yaw, FieldOfView, Hour, Rain;
-
-            /// <summary>Dusk after rain: the survivor on a corner, looking up the avenue at the lit windows.</summary>
-            public static MenuView Dusk => new MenuView
-            {
-                From = new Vector3(10.2f, 1.7f, -9.6f), To = new Vector3(9.4f, 1.9f, -8.7f), LookAt = new Vector3(-11.6f, 5.2f, 41.5f),
-                Survivor = new Vector2(9.5f, -4.5f), Yaw = -28f, FieldOfView = 50f, Hour = 19.5f, Rain = 0.7f
-            };
-        }
-
         /// <summary>Seconds the menu's camera takes from one end of its path to the other.</summary>
         private const float MenuDrift = 48f;
 
@@ -160,7 +145,7 @@ namespace Afterfall.Presentation
             _drift += dt / MenuDrift;
             float t = 0.5f - 0.5f * Mathf.Cos(_drift * Mathf.PI);
             Camera cam = CameraRig.Camera;
-            Vector3 from = MenuPoint(Vector3.Lerp(_menuView.From, _menuView.To, t));
+            Vector3 from = MenuPoint(_menuView.Eye(t));
             cam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(MenuPoint(_menuView.LookAt) - from));
             cam.fieldOfView = _menuView.FieldOfView;
         }
