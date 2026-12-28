@@ -502,6 +502,38 @@ namespace Afterfall.Tests.EditMode
             Assert.IsTrue(f.Eye.X > f.CabinLow.X && f.Eye.X < f.CabinHigh.X && f.Eye.Y < f.CabinHigh.Y && f.Eye.Z > f.CabinLow.Z && f.Eye.Z < f.CabinHigh.Z, "the eyes are out of the rain");
         }
 
+        /// <summary>In each mirror on their own side the driver sees the road at the foot of the glass, the sky at its head, and what stands behind between them.</summary>
+        [Test]
+        public void Mirrors_ShowTheRoadBehind([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual);
+            if (visual == "atv") return;
+            Vector3 eye = m.Figures.Eye;
+            int glasses = 0;
+            foreach (CarPart part in m.Parts())
+                foreach (IGrouping<int, CarVertex> glass in part.Mesh.Vertices.Where(v => (CarStuff)(int)v.K.X == CarStuff.Mirror && v.N.Z < -0.5f).GroupBy(v => MathF.Abs(v.P.X) < 0.2f ? 0 : MathF.Sign(v.P.X)))
+                {
+                    glasses++;
+                    // How high above the level the eyes look by way of the glass, and how far aside from straight back.
+                    (float Up, float Aside, float Y)[] seen = glass.Select(v =>
+                    {
+                        Vector3 to = Vector3.Reflect(Vector3.Normalize(v.P - eye), v.N);
+                        return (MathF.Asin(to.Y) * 180f / MathF.PI, MathF.Atan2(to.X, -to.Z) * 180f / MathF.PI, v.P.Y);
+                    }).OrderBy(t => t.Item3).ToArray();
+                    string which = $"{part.Name} {glass.Key}: from {seen[0].Up:0.0} to {seen[^1].Up:0.0} degrees up, {seen.Min(t => t.Aside):0} to {seen.Max(t => t.Aside):0} aside";
+                    if (glass.Key == 1)
+                    {
+                        // Set like the other one; from the far seat it still shows the horizon.
+                        Assert.IsTrue(seen[0].Up < 0f && seen[^1].Up > 3f, which);
+                        continue;
+                    }
+                    Assert.IsTrue(seen[0].Up is < -0.5f and > -9f, which);
+                    Assert.IsTrue(seen[^1].Up is > 5.5f and < 13f, which);
+                    Assert.IsTrue(seen.All(t => MathF.Abs(t.Aside) < 24f), which);
+                }
+            Assert.AreEqual(3, glasses);
+        }
+
         /// <summary>The angle from the level at which a point is seen, in degrees; below is negative.</summary>
         private static float Height(Vector3 eye, Vector3 at) => MathF.Atan2(at.Y - eye.Y, new Vector2(at.X - eye.X, at.Z - eye.Z).Length()) * 180f / MathF.PI;
 

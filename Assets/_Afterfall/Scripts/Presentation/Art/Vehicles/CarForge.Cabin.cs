@@ -319,7 +319,7 @@ namespace Afterfall.Presentation.Art
             // The mirror hangs behind the screen, the lamp under the roof.
             body.Mesh.Add(Rod(V(0f, y + 0.02f, z + 0.01f), V(0f, y - 0.055f, z - 0.02f), 0.007f, 6).Dress(CarPlans.Black));
             body.Mesh.Add(Cushion(V(0.24f, 0.062f), V(0.22f, 0.05f), 0.026f, 0.011f, 0f).Moved(Set(V(0f, y - 0.075f, z - 0.045f), 90f, 8f)).Dress(CarPlans.Black));
-            body.Mesh.Add(Box(V(0f, 0f, 0f), V(0.225f, 0.05f, 0.002f), 0.0005f, Set(V(0f, y - 0.075f, z - 0.0465f), 0f, 8f)).Dress(new Coat(CarStuff.Mirror, 0.7f, 0.72f, 0.75f)));
+            body.Mesh.Add(Silver(Box(V(0f, 0f, 0f), V(0.225f, 0.05f, 0.002f), 0.0005f, Set(V(0f, y - 0.075f, z - 0.0465f), 0f, 8f)), V(0f, y - 0.075f, z - 0.0465f)));
             float mid = p.Seat.Z - 0.25f;
             body.Mesh.Add(Box(V(0f, p.RoofAt(0f, mid) - 0.04f, mid), V(0.13f, 0.02f, 0.07f), 0.006f).Dress(new Coat(CarStuff.Lens, 0.6f, 0.58f, 0.5f)));
             // Belts: from the post over the shoulder down to the sill, their buckles by the lever.
@@ -333,6 +333,26 @@ namespace Afterfall.Presentation.Art
                 body.Mesh.Add(Box(V(s * 0.115f, p.FloorY + 0.33f, p.Seat.Z - 0.14f), V(0.022f, 0.09f, 0.045f), 0.006f).Dress(CarPlans.Black));
                 body.Mesh.Add(Box(V(s * 0.115f, p.FloorY + 0.375f, p.Seat.Z - 0.14f), V(0.018f, 0.006f, 0.03f), 0.001f).Dress(new Coat(CarStuff.Plastic, 0.4f, 0.02f, 0.01f)));
             }
+        }
+
+        /// <summary>Where the driver's eyes are.</summary>
+        private Vector3 Driver => _plan.Seat + V(0f, 0.96f, _plan.Lower == null ? -0.02f : -0.1f);
+
+        /// <summary>
+        /// The glass of a mirror, set for the driver: in its middle the eyes see the road behind where it meets the sky. It is rounded
+        /// a little, as such glasses are, so that road, horizon and sky all find room on it. Only what it shows is turned; the glass
+        /// itself lies flat in its shell.
+        /// </summary>
+        private CarSheet Silver(CarSheet glass, Vector3 middle)
+        {
+            const float round = 1.1f;
+            Vector3 back = Vector3.Normalize(V(0f, 0.02f, -1f)), aim = Vector3.Normalize(Vector3.Normalize(Driver - middle) + back);
+            return glass.Dress(new Coat(CarStuff.Mirror, 0.7f, 0.72f, 0.75f)).Each(v =>
+            {
+                Vector3 off = v.P - middle;
+                if (v.N.Z < -0.7f) v.N = Vector3.Normalize(aim + (off - aim * Vector3.Dot(off, aim)) / round);
+                return v;
+            });
         }
 
         private void Strap(Vector3 a, Vector3 b, float wide)
