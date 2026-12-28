@@ -61,6 +61,7 @@ namespace Afterfall.Presentation
                 foreach (VehicleView v in row) s.World.RemoveVehicle(v.Id);
                 yield return null;
                 yield return CarsPlates(gc);
+                foreach (string kind in new[] { "taxi", "police" }) yield return CarsFleet(gc, kind);
                 yield return CarsLevels(gc);
                 yield return CarsWorn(gc);
                 yield return CarsWrecks(gc);
@@ -242,6 +243,37 @@ namespace Afterfall.Presentation
                 yield return Capture("cars_plates_2_behind_at_nine_metres");
                 Film(gc, false);
             }
+            foreach (VehicleView v in pair)
+                if (v != null) s.World.RemoveVehicle(v.Id);
+            yield return null;
+        }
+
+        /// <summary>Two of a fleet one behind the other: each shows on its side the end of its own plate.</summary>
+        private IEnumerator CarsFleet(GameController gc, string kind)
+        {
+            GameSession s = gc.Session;
+            var pair = new List<VehicleView>();
+            for (int i = 0; i < 2; i++)
+            {
+                VehicleState v = VehicleService.Create(s.World, s.Content, s.Content.Vehicle(kind), CountryLane.At(gc, CarsStand + i * 5.8f, -1f).ToSim(), CountryLane.Yaw);
+                v.SeedKey = $"cars:fleet:{kind}:{i}";
+                s.World.AddVehicle(v);
+                yield return Until(() => gc.Sync.VehicleViewOf(v.Id) != null, 10f);
+                pair.Add(gc.Sync.VehicleViewOf(v.Id));
+            }
+            if (pair.All(v => v != null))
+            {
+                Vector3 middle = (pair[0].transform.position + pair[1].transform.position) * 0.5f, right = pair[0].transform.right;
+                StandAndLook(gc, Ground(gc, middle + right * 7f), middle);
+                Film(gc, true);
+                PlaceCamera(gc, middle + right * 7.5f + Vector3.up * 1.5f, middle + Vector3.up * 0.65f, 52f);
+                yield return Seconds(1f);
+                string[] numbers = pair.Select(v => Art.CarForge.FleetNumber(v.Body.Number)).ToArray();
+                Check(pair.All(v => v.Body.Signed == 4) && numbers[0] != numbers[1], $"Two of the kind {kind} show numbers of their own on their sides: {string.Join(" and ", numbers)}");
+                yield return Capture($"cars_plates_3_{kind}_numbers");
+                Film(gc, false);
+            }
+            else Line($"FAIL: no pair of the kind {kind} to read the numbers of");
             foreach (VehicleView v in pair)
                 if (v != null) s.World.RemoveVehicle(v.Id);
             yield return null;

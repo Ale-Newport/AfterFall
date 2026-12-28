@@ -37,6 +37,19 @@ namespace Afterfall.Presentation.Art
         public string On;
     }
 
+    /// <summary>Where a cab or a patrol car shows on its side which one of the fleet it is: the figures look along -z before they are posed.</summary>
+    public struct CarBadge
+    {
+        public Matrix4x4 Pose;
+
+        /// <summary>The name of the part it is painted on.</summary>
+        public string On;
+        public float Height, Width;
+
+        /// <summary>White on dark paint, not dark on light.</summary>
+        public bool Pale;
+    }
+
     /// <summary>A simple solid around a stretch of a vehicle, for the physics: the corners of a convex body.</summary>
     public sealed class CarSolid
     {
@@ -103,6 +116,9 @@ namespace Afterfall.Presentation.Art
 
         /// <summary>Its number plates: the one in front, if it has one, and the one behind.</summary>
         public CarPlate[] Plates = Array.Empty<CarPlate>();
+
+        /// <summary>The numbers on the sides of a vehicle of a fleet, left and right.</summary>
+        public CarBadge[] Badges = Array.Empty<CarBadge>();
         public Vector3 Filler, Glovebox;
 
         /// <summary>Where the chain is hooked in, and the open end of the exhaust.</summary>

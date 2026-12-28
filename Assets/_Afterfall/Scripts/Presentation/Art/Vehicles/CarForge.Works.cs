@@ -65,6 +65,54 @@ namespace Afterfall.Presentation.Art
             if (_level == 2) _model.Written = (before, _model.Body.Mesh.Solid.Count - before);
         }
 
+        /// <summary>Room for the number of each vehicle of the fleet on both sides, as flat as the skin is there (<see cref="Numbers"/>).</summary>
+        private void Badge(CarPart left, CarPart right, float z, float y, float height, float width, bool pale)
+        {
+            foreach (int side in new[] { -1, 1 })
+            {
+                Vector3 On(float across, float up) => V(side * _plan.SideAt(y + up, z + across * side), y + up, z + across * side);
+                Vector3 middle = On(0f, 0f), x = Vector3.Normalize(On(width * 0.5f, 0f) - On(-width * 0.5f, 0f)), upwards = On(0f, height * 0.5f) - On(0f, -height * 0.5f), into = Vector3.Normalize(Vector3.Cross(x, upwards)), foot = Vector3.Cross(into, x);
+                // Before the highest spot of the skin behind it.
+                float off = 0f;
+                foreach (float a in new[] { -0.5f, -0.25f, 0f, 0.25f, 0.5f })
+                    foreach (float b in new[] { -0.5f, -0.25f, 0f, 0.25f, 0.5f }) off = MathF.Max(off, -Vector3.Dot(On(a * width, b * height) - middle, into));
+                middle -= into * (off + 0.0026f);
+                _badges.Add(new CarBadge
+                {
+                    Pose = new Matrix4x4(x.X, x.Y, x.Z, 0f, foot.X, foot.Y, foot.Z, 0f, into.X, into.Y, into.Z, 0f, middle.X, middle.Y, middle.Z, 1f),
+                    On = (side < 0 ? left : right).Name, Height = height, Width = width, Pale = pale
+                });
+            }
+        }
+
+        /// <summary>The number of a vehicle within its fleet: the last three figures of its plate.</summary>
+        public static string FleetNumber(string plate)
+        {
+            string figures = "";
+            for (int i = plate.Length - 1; i >= 0 && figures.Length < 3; i--)
+                if (plate[i] >= '0' && plate[i] <= '9') figures = plate[i] + figures;
+            return figures;
+        }
+
+        /// <summary>All that is written of a vehicle's own number, on its plates and on its sides: one mesh for each part that carries some of it, by the name of the part.</summary>
+        public static Dictionary<string, CarMesh> Numbers(CarFigures figures, string number)
+        {
+            var on = new Dictionary<string, CarMesh>();
+            void Give(string part, CarMesh mesh)
+            {
+                if (on.TryGetValue(part, out CarMesh all)) all.Add(mesh);
+                else on[part] = mesh;
+            }
+            foreach (CarPlate plate in figures.Plates) Give(plate.On, Number(plate, number));
+            foreach (CarBadge badge in figures.Badges)
+            {
+                var mesh = new CarMesh();
+                mesh.Add(Letters(FleetNumber(number), badge.Height, badge.Width).Moved(badge.Pose).Dress(badge.Pale ? White : new Coat(CarStuff.Enamel, 0.015f, 0.015f, 0.015f)));
+                Give(badge.On, mesh);
+            }
+            return on;
+        }
+
         /// <summary>Turns the triangles of a flat sheet so that they show towards a side.</summary>
         private static CarSheet Facing(CarSheet s, Vector3 way)
         {
@@ -130,7 +178,7 @@ namespace Afterfall.Presentation.Art
             if (_level == 2) return;
             foreach (float s in new[] { 0f, 180f }) body.Mesh.Add(Letters("TAXI", 0.075f).Moved(Set(V(0f, y + 0.076f, z + (s > 0f ? 0.0595f : -0.0595f)), 13f, s)).Dress(ink));
             Write(_model.Doors[0], _model.Doors[1], "BASIN CAB", 0.3f, 0.47f, 0.085f, 0.72f, ink);
-            Write(_model.Doors[2], _model.Doors[3], "31", -0.52f, 0.47f, 0.11f, 0.4f, ink);
+            Badge(_model.Doors[2], _model.Doors[3], -0.52f, 0.47f, 0.11f, 0.4f, false);
             if (!Near) return;
             // The meter on the dashboard.
             float top = p.SteeringWheel.Y;
@@ -172,7 +220,7 @@ namespace Afterfall.Presentation.Art
             Write(_level == 2 ? body : _model.Doors[0], _level == 2 ? body : _model.Doors[1], "POLICE", 0.33f, 0.71f, 0.13f, 0.78f, ink);
             if (_level == 2) return;
             Write(_model.Doors[2], _model.Doors[3], "KESSEL BASIN", -0.5f, 0.71f, 0.07f, 0.56f, ink);
-            Write(body, body, "14", -1.4f, 0.846f, 0.08f, 0.3f, White);
+            Badge(body, body, -1.4f, 0.846f, 0.08f, 0.3f, true);
             // The spotlight by the driver's post.
             var lamp = V(-p.SideAt(1.03f, 0.86f) - 0.035f, 1.06f, 0.86f);
             body.Mesh.Add(Lathe(new[] { V(0f, 0.05f), V(0.05f, 0.05f), V(0.062f, 0.042f), V(0.058f, 0f), V(0.03f, -0.05f), V(0f, -0.06f) }, Near ? 16 : 8, 35f).Moved(Set(lamp, 0f, -90f)).Dress(CarPlans.Black));

@@ -562,6 +562,45 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
+        /// <summary>Cabs and patrol cars show on both sides which one of the fleet they are: each its own number, just before the skin and the right way round, and none on the shape they share.</summary>
+        [Test]
+        public void VehiclesOfAFleet_CarryTheirOwnNumberOnBothSides([ValueSource(nameof(Bodies))] string visual, [Values(0, 1)] int level)
+        {
+            CarModel m = Car(visual, level);
+            CarBadge[] badges = m.Figures.Badges;
+            Assert.AreEqual(visual == "taxi" || visual == "police" ? 2 : 0, badges.Length);
+            Dictionary<string, CarMesh> one = CarForge.Numbers(m.Figures, "KC-4821"), other = CarForge.Numbers(m.Figures, "KC-9356");
+            foreach (string part in one.Keys) Assert.IsTrue(m.Parts().Any(p => p.Name == part), part);
+            for (int i = 0; i < badges.Length; i++)
+            {
+                int side = i == 0 ? -1 : 1;
+                CarBadge badge = badges[i];
+                CarMesh skin = m.Parts().Single(p => p.Name == badge.On).Mesh;
+                Matrix4x4.Invert(badge.Pose, out Matrix4x4 into);
+                bool In(Vector3 p) => MathF.Abs(p.X) < badge.Width * 0.5f && MathF.Abs(p.Y) < badge.Height * 0.5f && MathF.Abs(p.Z) < 0.01f;
+                Assert.IsFalse(skin.Vertices.Any(v => v.K.X == (float)CarStuff.Enamel && (v.C.X < 0.1f || visual == "police") && In(Vector3.Transform(v.P, into))), "something is written on the shape they share");
+                // To who stands beside it the figures run from left to right and stand upright.
+                Assert.Greater(Vector3.TransformNormal(Vector3.UnitX, badge.Pose).Z * side, 0.99f);
+                Assert.Greater(Vector3.TransformNormal(Vector3.UnitY, badge.Pose).Y, 0.95f);
+                CarMesh figures = one[badge.On], others = other[badge.On];
+                List<Vector3> mine = figures.Vertices.Select(v => v.P).Where(p => In(Vector3.Transform(p, into))).ToList();
+                Assert.Greater(mine.Count, 20);
+                Assert.IsFalse(mine.SequenceEqual(others.Vertices.Select(v => v.P).Where(p => In(Vector3.Transform(p, into)))), "two of them wear the same number");
+                Vector3 way = Vector3.UnitX * -side;
+                foreach (Vector3 p in mine)
+                {
+                    Assert.GreaterOrEqual(First(skin, p - way, way, out float far), 0);
+                    Assert.That(far, Is.InRange(1.0002f, 1.012f), $"the number at {p} is not on the skin");
+                }
+            }
+        }
+
+        [TestCase("KC-4821", "821")]
+        [TestCase("MB-2187", "187")]
+        [TestCase("R9-0072", "072")]
+        [TestCase("AB-7", "7")]
+        public void NumberInTheFleet_IsTheEndOfThePlate(string plate, string number) => Assert.AreEqual(number, CarForge.FleetNumber(plate));
+
         /// <summary>Nothing of the vehicle hangs before its number: not the spare wheel on the tailgate, nor a corner of the skin.</summary>
         [Test]
         public void RearPlates_AreInFullView([ValueSource(nameof(Bodies))] string visual, [Values(0, 1, 2)] int level)

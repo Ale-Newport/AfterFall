@@ -35,6 +35,7 @@ namespace Afterfall.Presentation.Art
         }
 
         private readonly List<CarPlate> _plates = new List<CarPlate>();
+        private readonly List<CarBadge> _badges = new List<CarBadge>();
 
         /// <summary>What a fire left: no glass, no plastic, no tyres.</summary>
         private bool _wreck;
