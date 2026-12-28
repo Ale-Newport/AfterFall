@@ -242,7 +242,7 @@ namespace Afterfall.Domain.World
 
         private enum FloorUse { Public, Lobby, Offices, Flats, Hotel, Shop, Cafe, HouseGround, HouseUpper, Warehouse, Nave }
 
-        private static readonly string[] Streets = { "Albany", "Bishop's", "Carver", "Dalton", "Elm", "Foundry", "Granary", "Harbour", "Iron", "King's", "Lantern", "Mercer", "North", "Orchard", "Pilgrim", "Queen's", "Rope", "Salt", "Tanner", "Union", "Vine", "Weaver" };
+        private static readonly string[] Streets = { "Albany", "Bishop's", "Carver", "Dalton", "Elm", "Foundry", "Granary", "Harbor", "Iron", "King's", "Lantern", "Mercer", "North", "Orchard", "Pilgrim", "Queen's", "Rope", "Salt", "Tanner", "Union", "Vine", "Weaver" };
 
         private static BuildingPlan MakeCityBuilding(string id, string kind, float sizeX, float sizeY, float sizeZ, int variant, bool revised)
         {

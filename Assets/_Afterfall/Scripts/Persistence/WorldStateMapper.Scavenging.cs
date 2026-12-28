@@ -60,7 +60,7 @@ namespace Afterfall.Persistence
 
         static partial void ScavengingFromDto(WorldDto dto, WorldState w, ContentDatabase content, List<string> warnings)
         {
-            if (dto.Home != null) w.Home = new StartingHome { Plan = dto.Home.Plan ?? "", Name = dto.Home.Name ?? "", Door = dto.Home.Door, Reached = dto.Home.Reached };
+            if (dto.Home != null) w.Home = new StartingHome { Plan = dto.Home.Plan ?? "", Name = SavedNames.Now(dto.Home.Name) ?? "", Door = dto.Home.Door, Reached = dto.Home.Reached };
             AddAll(dto.RemovedFittings, w.RemovedFittings);
             AddAll(dto.SpentAlarms, w.SpentAlarms);
             foreach (BuildingAlarmDto a in dto.Alarms ?? new List<BuildingAlarmDto>())

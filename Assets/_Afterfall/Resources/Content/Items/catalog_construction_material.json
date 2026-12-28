@@ -2731,7 +2731,7 @@
  {
   "id": "dirtbag",
   "name": "Bag of Earth",
-  "description": "Bag of Earth. Dug soil in a rubbish bag: it fills a sandbag, or a clay pot for planting.",
+  "description": "Bag of Earth. Dug soil in a trash bag: it fills a sandbag, or a clay pot for planting.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",
@@ -3504,7 +3504,7 @@
  {
   "id": "gravelbag",
   "name": "Bag of Gravel",
-  "description": "Bag of Gravel. Small stones in a rubbish bag, for concrete.",
+  "description": "Bag of Gravel. Small stones in a trash bag, for concrete.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",

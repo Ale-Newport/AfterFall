@@ -99,14 +99,14 @@ namespace Afterfall.Domain.Audio
         {
             new RadioStation("emergency", "County Emergency", "87.9", ""),
             new RadioStation("kesselfm", "Kessel FM", "94.2", "crownhill"),
-            new RadioStation("harbour", "Harbour Talk", "101.5", "kesselmouth"),
+            new RadioStation("harbour", "Harbor Talk", "101.5", "kesselmouth"),
             new RadioStation("free", "The Quiet Hour", "106.8", "")
         };
 
         private static readonly (string Title, string By)[] Titles =
         {
             ("Long Way from Harrowgate", "The Gravel Sisters"), ("Two Dogs and a Truck", "Hollis Dell"), ("Empty Porch", "June Marlow"), ("Breaker Nine", "The Loading Dock"), ("Night Shift", "Static Saints"),
-            ("Cut the Lights", "Vera and the Volts"), ("Harbour Lights", "Neon Ferry"), ("Cassette Summer", "Model 84"), ("Blue Room", "Ana Kessler"), ("Last Tram Home", "The Pell Street Quartet"),
+            ("Cut the Lights", "Vera and the Volts"), ("Harbor Lights", "Neon Ferry"), ("Cassette Summer", "Model 84"), ("Blue Room", "Ana Kessler"), ("Last Tram Home", "The Pell Street Quartet"),
             ("Rain on Crown Hill", "The Otis Lane Trio"), ("Slow Tide", "Mara Winn")
         };
 
@@ -169,7 +169,7 @@ namespace Afterfall.Domain.Audio
             {
                 case Emergency: return Announce(s, block, at);
                 case Music: return Play(s, block, at, staffed);
-                case Talk: return Script(s, "harbour", block, at, TalkPool(s), "Harbour Talk");
+                case Talk: return Script(s, "harbour", block, at, TalkPool(s), "Harbor Talk");
                 default:
                     // Words and music in turn.
                     return block % 2 == 0 ? Script(s, "free", block, at, FreeScripts, "The Quiet Hour") : Song(s, "free", block, at, 1f, true);
@@ -285,14 +285,14 @@ namespace Afterfall.Domain.Audio
         // Each line: who (the number of the voice), then the words. The first voice of a script is the host.
         private static readonly string[][] CalmScripts =
         {
-            new[] { "1Harbour Talk, good to have you with us. Line one, you are on.", "4Yes, hello. The gulls have been at the bins on Pell Street again.", "1Have you tried a lid?", "4It had a lid.", "1We will take that to the council. Next caller." },
-            new[] { "1You are on Harbour Talk. What is on your mind?", "4My brother works at the hospital in St Anne. He has not been home for two days.", "1They are busy up there. It is the fever.", "4He said they do not let the visitors in any more.", "1I am sure he will call you. Hold the line for me." },
+            new[] { "1Harbor Talk, good to have you with us. Line one, you are on.", "4Yes, hello. The gulls have been at the bins on Pell Street again.", "1Have you tried a lid?", "4It had a lid.", "1We will take that to the council. Next caller." },
+            new[] { "1You are on Harbor Talk. What is on your mind?", "4My brother works at the hospital in St Anne. He has not been home for two days.", "1They are busy up there. It is the fever.", "4He said they do not let the visitors in any more.", "1I am sure he will call you. Hold the line for me." },
             new[] { "1Fishing report. Mackerel off the breakwater, and the wind from the west.", "2Nobody at the fish market this morning but me.", "1Say that again? Nobody?", "2Half the stalls stayed shut. Sick, they say.", "1Get well soon, everybody. More after this." }
         };
 
         private static readonly string[][] RisingScripts =
         {
-            new[] { "1Harbour Talk. Keep it short, please, there are many waiting.", "4There is a man standing in the road. He has been there since last night.", "1Do not go out to him. Did you call the police?", "4Nobody answers.", "1Lock your door. Stay on the line." },
+            new[] { "1Harbor Talk. Keep it short, please, there are many waiting.", "4There is a man standing in the road. He has been there since last night.", "1Do not go out to him. Did you call the police?", "4Nobody answers.", "1Lock your door. Stay on the line." },
             new[] { "1We have been asked to read this. Stay off the road out of the city.", "2I am on that road. Nothing moves. People are leaving their cars.", "1Which way are they walking?", "2Down to the water. They keep looking behind them.", "1Then keep quiet, and keep walking." },
             new[] { "1You are on the air.", "4It bit him. My husband. It is only small, it hardly bleeds.", "1Is he in the room with you?", "4He is asleep. He is so warm.", "1Listen to me. Go into another room, and close the door." }
         };

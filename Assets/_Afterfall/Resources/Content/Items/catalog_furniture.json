@@ -3408,7 +3408,7 @@
  {
   "id": "fire_hydrant",
   "name": "Fire Hydrant",
-  "description": "A red cast-iron hydrant pulled from the pavement. It gives no water now. Set down where it is wanted, the infected must go round it.",
+  "description": "A red cast-iron hydrant pulled from the sidewalk. It gives no water now. Set down where it is wanted, the infected must go round it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",

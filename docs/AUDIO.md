@@ -94,7 +94,7 @@ public interface IVehicleSound { float Rpm; float IdleRpm; float RedlineRpm; flo
 |---|---|
 | 87.9 County Emergency | the bulletins of the outbreak, the forecast, instructions; it has its own power |
 | 94.2 Kessel FM | songs and a presenter; from Crown Hill, silent once its mains fail |
-| 101.5 Harbour Talk | talk about what is happening; from Kesselmouth, likewise |
+| 101.5 Harbor Talk | talk about what is happening; from Kesselmouth, likewise |
 | 106.8 The Quiet Hour | a survivor who begins to speak in the evenings, 30 hours after the city has fallen |
 
 A programme is a function of the time, the seed and the state of the coast (`RadioStations.Playing`). Switched off and on again, or after loading, it is where it would have been. Presenters leave two hours before their district falls and the machine plays on. The voice is a synthesised murmur with the rhythm of the words, not speech one can understand, so with captions on the words stand on the panel, those of a television too. For a parked car a caption says that its radio talks or plays music.

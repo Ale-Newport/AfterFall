@@ -158,7 +158,7 @@ namespace Afterfall.Tests
             Rest(s);
             r = s.BreakPadlock(other.Id, Give(s, "crowbar"));
             Assert.IsTrue(r.Ok, r.Message);
-            StringAssert.Contains("Prised", r.Message);
+            StringAssert.Contains("Pried", r.Message);
 
             Structure flat = Door(s, "flat 9", true);
             Rest(s);
@@ -249,6 +249,25 @@ namespace Afterfall.Tests
             Assert.AreEqual(crate.LockId, again.LockId);
             Assert.IsTrue(again.StorageLocked);
             Assert.AreEqual(fitted, loaded.PadlocksFitted);
+        }
+
+        // Some names are spelled otherwise since a game was saved: its keys still have to fit.
+        [Test]
+        public void ANameThatIsSpelledOtherwiseNow_KeepsItsKey()
+        {
+            GameSession s = Locksmith();
+            Structure flat = Door(s, "7 Harbour Row · Flat 2", true);
+            VehicleState car = VehicleService.Create(s.World, s.Content, s.Content.Vehicle("sedan"), s.Player.Position + new Vec3(4f, 0f, 0f), 0f);
+            car.Locked = true;
+            car.LockId = "Grey sedan · EG-7730";
+            s.World.AddVehicle(car);
+            Assert.IsTrue(s.Player.Inventory.TryAddStack(new ItemStack(DoorRules.KeyItem, 1, 0, flat.LockId)));
+            Assert.IsTrue(s.Player.Inventory.TryAddStack(new ItemStack(VehicleRules.CarKeyItem, 1, 0, car.LockId)));
+            WorldState loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(s.World, "t", 1), TestSupport.Content, new List<string>());
+            Assert.AreEqual("7 Harbor Row · Flat 2", loaded.Structures[flat.Id].LockId);
+            Assert.AreEqual(BuildingPlans.EastgateCarLock, loaded.Vehicles[car.Id].LockId, "the name a new key to it carries");
+            Assert.IsTrue(DoorRules.HasKey(loaded.Player.Inventory, loaded.Structures[flat.Id]));
+            Assert.IsTrue(VehicleRules.HasKey(loaded.Player.Inventory, loaded.Vehicles[car.Id]));
         }
     }
 }

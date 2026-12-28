@@ -187,6 +187,7 @@ namespace Afterfall.Domain.World
             "Merton", "Norwood", "Oakley", "Prospect", "Quarry", "Rowan", "Sefton", "Thornbury", "Upland", "Vale", "Wexford", "Yardley"
         };
         private static readonly string[] FlatSuffixes = { "House", "Court", "Mansions", "Buildings", "Point" };
+        // They are part of the ids their buildings are saved under: BuildingPlans.CityPlan says how they are written over the door.
         private static readonly string[] MarketNames = { "Aldwater Foods", "Marlow's Market", "Penny Basket", "Greystone Grocers", "Kessel Co-operative", "Harbour Fresh" };
 
         /// <summary>

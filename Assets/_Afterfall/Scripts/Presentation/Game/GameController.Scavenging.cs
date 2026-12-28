@@ -158,7 +158,7 @@ namespace Afterfall.Presentation
             switch (job)
             {
                 case HeldJob.Unboard: return "Taking the planks off";
-                case HeldJob.Pry: return "Prising the door open";
+                case HeldJob.Pry: return "Prying the door open";
                 case HeldJob.Shoulder: return "Throwing your shoulder at the door";
                 case HeldJob.Board: case HeldJob.BoardWindow: return "Nailing up a plank";
                 case HeldJob.UnboardWindow: return "Taking the planks off";
@@ -203,7 +203,7 @@ namespace Afterfall.Presentation
                 case HeldJob.Pry: r = Session.PryDoor(view.Id, dt); break;
                 case HeldJob.Padlock:
                     ToolRef cutter = Session.CarriedTool(LockRules.CutAction + "|" + LockRules.PryAction);
-                    r = cutter.Found ? BreakPadlock(view.Id, cutter.Slot) : OpResult.Fail("no_tool", "It is padlocked. Bolt cutters cut a padlock off; a crowbar prises its hasp off.");
+                    r = cutter.Found ? BreakPadlock(view.Id, cutter.Slot) : OpResult.Fail("no_tool", "It is padlocked. Bolt cutters cut a padlock off; a crowbar pries its hasp off.");
                     if (r.Code == "busy") return;
                     _jobStopped = true;
                     if (r.Ok) _workUntil = Time.time + BodyActions.Duration(BodyAction.Repair);

@@ -245,7 +245,7 @@ namespace Afterfall.Domain.World
         }
 
         /// <summary>The sedan parked at the Eastgate apartments; its key is in that building's flat 2 kitchen.</summary>
-        public const string EastgateCarLock = "Grey sedan · EG-7730";
+        public const string EastgateCarLock = "Gray sedan · EG-7730";
 
         /// <summary>
         /// Millbrook Apartments: a three-storey brick block, 16 × 12 m. A stair hall on the west

@@ -632,7 +632,7 @@
   {
     "id": "door_interior",
     "name": "Door",
-    "description": "A panelled interior door. Opens and closes; some are locked and need their key. The infected batter closed doors down.",
+    "description": "A paneled interior door. Opens and closes; some are locked and need their key. The infected batter closed doors down.",
     "category": "WorldProp",
     "cost": [
       "planks:4",

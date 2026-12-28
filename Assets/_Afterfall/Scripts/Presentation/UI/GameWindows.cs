@@ -329,7 +329,7 @@ namespace Afterfall.Presentation.UI
                     ? DoorRules.LockName(t) : "the " + (Gc.Session.Content.Building(t.DefId)?.Name ?? "store").ToLowerInvariant();
                 if (LockRules.IsPadlock(d)) _detailActions.Add(UiKit.Btn($"Padlock {what}", () => Report(Gc.FitPadlock(id, slot)), "btn--small"));
                 else if (BreaksLocks(d))
-                    _detailActions.Add(UiKit.Btn($"{(d.Tool.Can(LockRules.CutAction) ? "Cut" : "Prise")} the padlock off {what}", () => Report(Gc.BreakPadlock(id, slot)), "btn--small"));
+                    _detailActions.Add(UiKit.Btn($"{(d.Tool.Can(LockRules.CutAction) ? "Cut" : "Pry")} the padlock off {what}", () => Report(Gc.BreakPadlock(id, slot)), "btn--small"));
                 else _detailActions.Add(UiKit.Btn($"Slip the latch of {what}", () => Report(Gc.SlipLatch(id, slot)), "btn--small"));
             }
             if (LockRules.IsKey(d) && !string.IsNullOrEmpty(Gc.Session.Player.Inventory.GetSlot(slot).Tag))

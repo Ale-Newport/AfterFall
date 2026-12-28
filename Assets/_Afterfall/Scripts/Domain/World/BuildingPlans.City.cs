@@ -26,7 +26,7 @@ namespace Afterfall.Domain.World
             switch (parts[0])
             {
                 case FlatsKind: return Flats(id, parts[2], Math.Max(3, Math.Min(6, floors)));
-                case SupermarketKind: return Supermarket(id, parts[2]);
+                case SupermarketKind: return Supermarket(id, parts[2] == "Harbour Fresh" ? "Harbor Fresh" : parts[2]);
                 case StationKind: return Station(id, parts[2]);
                 default: return null;
             }
