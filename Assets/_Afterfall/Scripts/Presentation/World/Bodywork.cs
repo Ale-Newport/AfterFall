@@ -73,6 +73,11 @@ namespace Afterfall.Presentation
         public readonly Flap[] Doors, Lids;
         public readonly Flap Bonnet, Glovebox;
 
+        /// <summary>The steering wheel or handlebar (its share from -1, left, to 1) and the needles; null until somebody was near, or where there is none.</summary>
+        public Flap Steering { get; private set; }
+        public Flap Speed { get; private set; }
+        public Flap Revs { get; private set; }
+
         /// <summary>The hubs: front left, front right, rear left, rear right.</summary>
         public readonly Transform[] Wheels = new Transform[4];
 
@@ -83,7 +88,7 @@ namespace Afterfall.Presentation
         private readonly Dented[] _dented = new Dented[CarForge.Levels];
         private CarMark[] _marks = Array.Empty<CarMark>();
         private MeshRenderer _bar;
-        private MeshRenderer[] _signs;
+        private MeshRenderer[] _signs, _turning;
         private uint _bits;
         private bool _live, _open;
 
@@ -154,6 +159,7 @@ namespace Afterfall.Presentation
                 foreach (MeshRenderer[] row in _pieces) Set(row);
                 foreach (MeshRenderer[] row in _wheels) Set(row);
                 Set(_signs);
+                Set(_turning);
                 if (_bar != null) _bar.SetShaderUserValue(_bits);
             }
         }
@@ -199,6 +205,47 @@ namespace Afterfall.Presentation
             }
             _bar.gameObject.SetActive(on);
             return true;
+        }
+
+        /// <summary>Turns the steering wheel (-1 left .. 1 right) and the needles of speed and revs (0 .. 1), once they are drawn.</summary>
+        public void Turn(float steering, float speed, float revs)
+        {
+            Turn(Steering, Mathf.Clamp(steering, -1f, 1f));
+            Turn(Speed, Mathf.Clamp01(speed));
+            Turn(Revs, Mathf.Clamp01(revs));
+        }
+
+        private static void Turn(Flap flap, float share)
+        {
+            if (flap != null && Mathf.Abs(flap.Share - share) > 0.0004f) flap.Stand(share);
+        }
+
+        /// <summary>Puts in what turns. (The simpler levels have the wheel in the body and no dials.)</summary>
+        private void MakeTurning()
+        {
+            _turning = new MeshRenderer[Kit.Turning.Length];
+            for (int i = 0; i < _turning.Length; i++)
+            {
+                var flap = new Flap(Kit.Turning[i], Root);
+                if (flap.Name == CarModel.Steering) Steering = flap;
+                else if (flap.Name == CarModel.Speed) Speed = flap;
+                else Revs = flap;
+                _turning[i] = Draw(flap.Pivot, flap.Name, Kit.Turning[i].Mesh, ShadowCastingMode.Off);
+                _turning[i].transform.localPosition = -flap.Hinge;
+            }
+            Fasten();
+        }
+
+        /// <summary>Keeps what turns on its dashboard, wherever a blow has pushed that.</summary>
+        private void Fasten()
+        {
+            if (_turning == null) return;
+            foreach (MeshRenderer r in _turning)
+            {
+                Transform pivot = r.transform.parent;
+                Vector3 hinge = -r.transform.localPosition;
+                pivot.localPosition = hinge + CarDents.Push(_marks, new System.Numerics.Vector3(hinge.x, hinge.y, hinge.z), out _).Local();
+            }
         }
 
         /// <summary>How many plates show its number now.</summary>
@@ -288,6 +335,7 @@ namespace Afterfall.Presentation
                     if (_wheels[i] != null) rows.AddRange(_wheels[i]);
                     if (_signs != null) rows.AddRange(_signs);
                 }
+                if (i == 0 && _turning != null) rows.AddRange(_turning);
                 if (_bar != null) rows.Add(_bar);
                 lods[i] = new LOD(i < Reach.Length ? size / (2f * Mathf.Tan(Mathf.PI / 6f) * Reach[i]) : 0f, rows.ToArray());
             }
@@ -332,14 +380,20 @@ namespace Afterfall.Presentation
                 if (marks.Length == 0) Forget(i);
                 else if (_dented[i] != null) _dented[i].Old = true;
             if (marks.Length == 0 && _signs != null) Sign();
+            if (marks.Length == 0) Fasten();
         }
 
         /// <summary>
-        /// Writes its number when somebody at <paramref name="away"/> metres could make it out, bends the levels that can be seen from
+        /// Puts in its steering wheel and needles and writes its number when somebody at <paramref name="away"/> metres could make them out, bends the levels that can be seen from
         /// there, and lets go of those that cannot.
         /// </summary>
         public void Tick(float away)
         {
+            if (_turning == null && away < DentsWithin[Parted - 1])
+            {
+                MakeTurning();
+                if (_signs != null || Number == null) Sort();
+            }
             if (_signs == null && Number != null && away < DentsWithin[Parted - 1]) Sign();
             if (_marks.Length == 0) return;
             for (int i = 0; i < _dented.Length; i++)
@@ -402,6 +456,7 @@ namespace Afterfall.Presentation
             }
             Fit(level);
             Release(whole, pieces);
+            if (level == 0) Fasten();
         }
 
         /// <summary>Gives the renderers of a level the mesh it has now.</summary>

@@ -31,7 +31,7 @@ internal static class CarPreview
             CarModel car = Drawn(l => CarForge.Make(visual, l), level);
             double ms = watch.Elapsed.TotalMilliseconds;
             int body = 0, all = 0;
-            foreach (CarPart p in car.Parts())
+            foreach (CarPart p in car.Parts().Concat(car.Turning))
             {
                 all += p.Mesh.Triangles;
                 if (p == car.Body) body = p.Mesh.Triangles;

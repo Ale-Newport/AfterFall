@@ -75,7 +75,7 @@ namespace Afterfall.Tests.EditMode
                 int count = m.Whole(true).Triangles;
                 Assert.Less(count, most[level], $"triangles at level {level}");
                 var wrong = new Dictionary<string, float>();
-                foreach (CarPart part in m.Parts().Append(m.WheelLeft).Append(m.WheelRight))
+                foreach (CarPart part in m.Parts().Concat(m.Turning).Append(m.WheelLeft).Append(m.WheelRight))
                 {
                     foreach (CarVertex v in part.Mesh.Vertices)
                     {
@@ -511,7 +511,7 @@ namespace Afterfall.Tests.EditMode
         {
             CarModel m = Car(visual);
             CarFigures f = m.Figures;
-            CarMesh body = m.Body.Mesh;
+            CarMesh body = m.Body.Mesh, wheel = m.Turning.Single(p => p.Name == CarModel.Steering).Mesh;
             float rim = MathF.Cos(f.SteeringLean * MathF.PI / 180f) * f.SteeringRadius;
             if (visual == "atv")
             {
@@ -521,11 +521,12 @@ namespace Afterfall.Tests.EditMode
             foreach ((float up, float aside) in new[] { (5f, 0f), (1f, -8f), (0f, 0f), (0f, 15f), (-3f, 0f), (-5f, 12f) })
             {
                 Vector3 to = f.Eye + new Vector3(MathF.Sin(aside * MathF.PI / 180f), MathF.Tan(up * MathF.PI / 180f), MathF.Cos(aside * MathF.PI / 180f)) * 1.6f;
-                for (int t = 0; t < body.Solid.Count; t += 3)
+                foreach (CarMesh mesh in new[] { body, wheel })
+                for (int t = 0; t < mesh.Solid.Count; t += 3)
                 {
-                    CarVertex a = body.Vertices[body.Solid[t]];
+                    CarVertex a = mesh.Vertices[mesh.Solid[t]];
                     if ((CarStuff)(int)a.K.X == CarStuff.Wiper) continue;
-                    Assert.IsFalse(Crosses(f.Eye, to, a.P, body.Vertices[body.Solid[t + 1]].P, body.Vertices[body.Solid[t + 2]].P), $"{(CarStuff)(int)a.K.X} at {a.P} stands in the view {up} degrees up and {aside} aside");
+                    Assert.IsFalse(Crosses(f.Eye, to, a.P, mesh.Vertices[mesh.Solid[t + 1]].P, mesh.Vertices[mesh.Solid[t + 2]].P), $"{(CarStuff)(int)a.K.X} at {a.P} stands in the view {up} degrees up and {aside} aside");
                 }
             }
             Assert.IsTrue(Height(f.Eye, f.SteeringWheel + new Vector3(0f, rim, 0f)) is < -5f and > -20f, "the rim of the wheel ends below the road");
@@ -654,7 +655,7 @@ namespace Afterfall.Tests.EditMode
             CarModel m = Car(visual, level);
             Vector3 eye = m.Figures.Eye;
             int inside = 0, wet = 0, skin = 0, dry = 0;
-            foreach (CarPart part in m.Parts())
+            foreach (CarPart part in m.Parts().Concat(m.Turning))
                 foreach (CarVertex v in part.Mesh.Vertices)
                 {
                     bool roofed = v.K.Z < 0f;

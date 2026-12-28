@@ -70,6 +70,9 @@ namespace Afterfall.Presentation
 
             /// <summary>The light bar of the vehicles that are built for one.</summary>
             public Piece Bar;
+
+            /// <summary>What turns on its finest level while somebody drives: the steering wheel and the needles of its dials.</summary>
+            public Piece[] Turning = Array.Empty<Piece>();
         }
 
         private static readonly VertexAttributeDescriptor[] Shape =
@@ -152,6 +155,7 @@ namespace Afterfall.Presentation
                     _ = level.WheelRight?.Mesh;
                 }
                 _ = kit.Bar?.Mesh;
+                foreach (Piece turning in kit.Turning) _ = turning.Mesh;
                 _ = kit.Solids;
                 double now = clock.Elapsed.TotalMilliseconds;
                 UploadMs += now - from;
@@ -219,6 +223,7 @@ namespace Afterfall.Presentation
                 }
                 level.Joined = CarBlock.Join(title, Array.ConvertAll(level.Pieces, p => p.Block), level.Wheels);
                 if (i == 0 && m.Bar != null) kit.Bar = Of(title, m.Bar);
+                if (i == 0) kit.Turning = Array.ConvertAll(m.Turning.ToArray(), p => Of(title, p));
                 kit.Levels[i] = level;
             }
             kit.Hulls = Array.ConvertAll(kit.Figures.Solids.ToArray(), solid => (solid.Name, Array.ConvertAll(solid.Points, Local), solid.Faces()));

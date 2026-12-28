@@ -51,6 +51,18 @@ namespace Afterfall.Presentation
         /// </summary>
         public float HandsTurn { get; private set; }
 
+        private float _kmhShown, _rpmShown;
+
+        /// <summary>The steering wheel follows the hands, the needles what they measure, a little late; with the engine off that of the revs rests.</summary>
+        private void UpdateDials(VehicleState v, float dt)
+        {
+            HandsTurn = Mathf.Lerp(HandsTurn, _hands, 1f - Mathf.Exp(-30f * dt));
+            float late = 1f - Mathf.Exp(-10f * dt);
+            _kmhShown = Mathf.Lerp(_kmhShown, Mathf.Abs(ForwardSpeed) * 3.6f, late);
+            _rpmShown = Mathf.Lerp(_rpmShown, v.EngineOn ? Rpm : 0f, late);
+            _body.Turn(HandsTurn, _kmhShown / (IsAtv ? Art.CarForge.QuadSpeedEnd : Art.CarForge.SpeedEnd), _rpmShown / Art.CarForge.RevsEnd);
+        }
+
         /// <summary>One physics step with somebody at the wheel, or rolling to a stop without.</summary>
         private void Drive(VehicleState v, bool driven, float fwd)
         {

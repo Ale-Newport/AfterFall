@@ -69,9 +69,61 @@ namespace Afterfall.Tests.EditMode
                 foreach (bool right in new[] { false, true })
                 {
                     CarGrip g = CarGrips.Rim(f, right, steer);
-                    float skin = m.Body.Mesh.Vertices.Where(v => MathF.Abs(Vector3.Dot(v.P - g.Point, g.Along)) < 0.03f).Min(v => MathF.Abs((v.P - g.Point - g.Along * Vector3.Dot(v.P - g.Point, g.Along)).Length() - 0.014f));
+                    float skin = Wheel(m).Mesh.Vertices.Where(v => MathF.Abs(Vector3.Dot(v.P - g.Point, g.Along)) < 0.03f).Min(v => MathF.Abs((v.P - g.Point - g.Along * Vector3.Dot(v.P - g.Point, g.Along)).Length() - 0.014f));
                     Assert.Less(skin, 0.004f, $"a rim in the {(right ? "right" : "left")} hand at {steer}");
                 }
+        }
+
+        private static CarPart Wheel(CarModel m) => m.Turning.Single(p => p.Name == CarModel.Steering);
+
+        /// <summary>The wheel turns under the hands exactly as far as they go round, so no hand slides along it or through a spoke.</summary>
+        [Test]
+        public void Wheels_TurnWithTheHands([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual);
+            CarFigures f = m.Figures;
+            CarPart wheel = Wheel(m);
+            Assert.Less(Vector3.Distance(f.SteeringWheel, wheel.Hinge), 1e-4f);
+            foreach (float steer in new[] { -1f, -0.4f, 0.7f, 1f })
+                foreach (bool right in new[] { false, true })
+                {
+                    CarGrip At(float s) => visual == "atv" ? CarGrips.Bar(f, right, s) : CarGrips.Rim(f, right, s);
+                    Matrix4x4 turned = wheel.Pose(steer);
+                    Assert.Less(Vector3.Distance(Vector3.Transform(At(0f).Point, turned), At(steer).Point), 1e-3f, $"the {(right ? "right" : "left")} hand at {steer}");
+                    Assert.Less(Angle(Vector3.TransformNormal(At(0f).Fingers, turned), At(steer).Fingers), 0.1f);
+                }
+        }
+
+        /// <summary>Speed and revs move the needles clockwise from the first stroke to the last, a hair over the face of the dial.</summary>
+        [Test]
+        public void Needles_GoRoundTheirDials([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual);
+            CarPart[] needles = m.Turning.Where(p => p.Name != CarModel.Steering).ToArray();
+            CollectionAssert.AreEqual(visual == "atv" ? new[] { CarModel.Speed } : new[] { CarModel.Speed, CarModel.Revs }, needles.Select(p => p.Name).ToArray());
+            CarVertex[] strokes = m.Body.Mesh.Vertices.Where(v => (CarStuff)(int)v.K.X == CarStuff.Dial && v.C.Z > 0.3f).ToArray();
+            Vector3 eye = m.Figures.Eye;
+            foreach (CarPart needle in needles)
+            {
+                Vector3 up = Vector3.Normalize(Vector3.UnitY - needle.Axis * needle.Axis.Y), right = Vector3.Cross(up, needle.Axis);
+                float Turn(Vector3 p) => MathF.Atan2(Vector3.Dot(p - needle.Hinge, right), Vector3.Dot(p - needle.Hinge, up)) * 180f / MathF.PI;
+                Vector3 tip = needle.Mesh.Vertices.OrderByDescending(v => (v.P - needle.Hinge).Length()).First().P;
+                Assert.AreEqual(-135f, Turn(tip), 3f, needle.Name + " rests at the lower left");
+                Assert.AreEqual(0f, Turn(Vector3.Transform(tip, needle.Pose(0.5f))), 3f, needle.Name + " stands upright at half of it");
+                Assert.AreEqual(135f, Turn(Vector3.Transform(tip, needle.Pose(1f))), 3f, needle.Name + " ends at the lower right");
+                Assert.Greater(Vector3.Dot(eye - needle.Hinge, -needle.Axis), 0f, "the face looks at the driver");
+                foreach (float share in new[] { 0f, 0.3f, 0.6f, 1f })
+                {
+                    Matrix4x4 pose = needle.Pose(share);
+                    foreach (CarVertex v in needle.Mesh.Vertices)
+                    {
+                        float over = Vector3.Dot(Vector3.Transform(v.P, pose) - needle.Hinge, -needle.Axis);
+                        Assert.That(over, Is.InRange(0.002f, 0.004f), needle.Name + " floats over its strokes");
+                    }
+                }
+                float reach = (tip - needle.Hinge).Length();
+                Assert.IsTrue(strokes.Any(v => MathF.Abs((v.P - needle.Hinge).Length() - reach) < 0.006f && MathF.Abs(Vector3.Dot(v.P - needle.Hinge, needle.Axis)) < 0.003f), "its tip is among the strokes");
+            }
         }
     }
 }

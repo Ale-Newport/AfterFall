@@ -154,8 +154,8 @@ namespace Afterfall.Presentation.Art
             Vector2[] glass = CarWork.Round(4, new Vector3(-0.175f, -0.055f, 0.02f), new Vector3(-0.165f, 0.075f, 0.05f), new Vector3(0.165f, 0.075f, 0.05f), new Vector3(0.175f, -0.055f, 0.02f));
             Matrix4x4 board = Set(V(dx, dy, z - 0.006f), 8f);
             body.Mesh.Add(Plate(glass, 0.03f).Moved(board).Dress(new Coat(CarStuff.Trim, 0.008f, 0.008f, 0.009f)));
-            Dial(board, V(-0.075f, 0.005f), 0.052f, 9, 0.42f);
-            Dial(board, V(0.055f, 0.005f), 0.052f, 8, 0.1f);
+            Dial(board, V(-0.075f, 0.005f), 0.052f, SpeedStrokes, 0f, CarModel.Speed);
+            Dial(board, V(0.055f, 0.005f), 0.052f, RevStrokes, 0f, CarModel.Revs);
             Dial(board, V(0.138f, 0.028f), 0.024f, 4, 0.5f);
             Dial(board, V(0.138f, -0.028f), 0.024f, 4, 0.3f);
             // Middle: two vents, the radio, the heater's knobs.
@@ -177,8 +177,17 @@ namespace Afterfall.Presentation.Art
         private void Knob(Vector3 at, float r) =>
             _model.Body.Mesh.Add(Lathe(new[] { V(0f, 0.016f), V(r * 0.85f, 0.016f), V(r, 0.011f), V(r, -0.004f) }, 14, 40f).Moved(Set(at, 0f, 90f)).Dress(CarPlans.Black.Tinted(1.3f)));
 
-        /// <summary>A dial with its strokes and a needle, on the board of the instruments.</summary>
-        private void Dial(Matrix4x4 board, Vector2 at, float r, int strokes, float reading)
+        /// <summary>The long strokes of the speedometer, one every 20 km/h, and of the rev counter, one every 1,000 turns a minute.</summary>
+        private const int SpeedStrokes = 9, RevStrokes = 8, QuadStrokes = 6;
+
+        /// <summary>What the last stroke stands for: kilometers an hour, on a quad bike and on the others, and turns a minute.</summary>
+        public const float SpeedEnd = (SpeedStrokes - 1) * 20f, QuadSpeedEnd = (QuadStrokes - 1) * 20f, RevsEnd = (RevStrokes - 1) * 1000f;
+
+        /// <summary>How far round a needle goes from its first stroke to its last (degrees).</summary>
+        private const float NeedleSwing = 270f;
+
+        /// <summary>A dial with its strokes and a needle, on the board of the instruments. A needle with a name is a part of its own that turns.</summary>
+        private void Dial(Matrix4x4 board, Vector2 at, float r, int strokes, float reading, string turns = null)
         {
             var white = new Coat(CarStuff.Dial, 0.62f, 0.62f, 0.58f);
             CarPart body = _model.Body;
@@ -193,7 +202,7 @@ namespace Afterfall.Presentation.Art
             var marks = new CarSheet();
             void Stroke(float turn, float from, float to, float wide)
             {
-                float a = (225f - turn * 270f) * MathF.PI / 180f;
+                float a = (225f - turn * NeedleSwing) * MathF.PI / 180f;
                 Vector3 d = V(MathF.Cos(a), MathF.Sin(a), 0f), side = V(-d.Y, d.X, 0f) * wide, m = V(at.X, at.Y, -0.0012f);
                 Quad(marks, m + d * from - side, m + d * from + side, m + d * to + side, m + d * to - side, -Vector3.UnitZ);
             }
@@ -201,7 +210,16 @@ namespace Afterfall.Presentation.Art
             body.Mesh.Add(marks.Moved(board).Dress(white));
             marks = new CarSheet();
             Stroke(reading, -r * 0.12f, r * 0.8f, r * 0.02f);
-            body.Mesh.Add(marks.Moved(Matrix4x4.CreateTranslation(0f, 0f, -0.0015f) * board).Dress(new Coat(CarStuff.Dial, 0.75f, 0.12f, 0.03f)));
+            CarPart on = turns == null ? body : Turning(turns, Vector3.Transform(V(at.X, at.Y, 0f), board), Vector3.TransformNormal(Vector3.UnitZ, board), -NeedleSwing);
+            on.Mesh.Add(marks.Moved(Matrix4x4.CreateTranslation(0f, 0f, -0.0015f) * board).Dress(new Coat(CarStuff.Dial, 0.75f, 0.12f, 0.03f)));
+        }
+
+        /// <summary>A part that turns while somebody drives.</summary>
+        private CarPart Turning(string name, Vector3 hinge, Vector3 axis, float swing)
+        {
+            var part = new CarPart { Name = name, Hinge = hinge, Axis = axis, Swing = swing };
+            _model.Turning.Add(part);
+            return part;
         }
 
         private void Steering()
@@ -211,14 +229,16 @@ namespace Afterfall.Presentation.Art
             float r = p.SteeringRadius;
             // Its own frame: the face looks along -z before it leans.
             Matrix4x4 pose = Set(p.SteeringWheel, p.SteeringLean);
+            // Seen from the seat it turns with the hands; clockwise is backwards about the way ahead.
+            CarPart wheel = Turning(CarModel.Steering, p.SteeringWheel, Vector3.TransformNormal(Vector3.UnitZ, pose), -CarGrips.Turn);
             CarSheet rim = Ring(Vector3.Zero, r, 0.0145f, 36, 9, false);
-            body.Mesh.Add(rim.Moved(pose).Dress(CarPlans.Black.Tinted(0.9f)));
+            wheel.Mesh.Add(rim.Moved(pose).Dress(CarPlans.Black.Tinted(0.9f)));
             Vector2[] boss = CarWork.Round(4, new Vector3(-0.075f, -0.06f, 0.03f), new Vector3(-0.085f, 0.03f, 0.03f), new Vector3(0.085f, 0.03f, 0.03f), new Vector3(0.075f, -0.06f, 0.03f));
-            body.Mesh.Add(Plate(boss, 0.035f).Moved(Matrix4x4.CreateTranslation(0f, 0f, 0.002f) * pose).Dress(CarPlans.Black));
+            wheel.Mesh.Add(Plate(boss, 0.035f).Moved(Matrix4x4.CreateTranslation(0f, 0f, 0.002f) * pose).Dress(CarPlans.Black));
             foreach ((float a, float b) in new[] { (180f, 178f), (0f, 2f), (270f, 270f) })
             {
                 Vector3 On(float angle, float q) => V(MathF.Cos(angle * MathF.PI / 180f) * q, MathF.Sin(angle * MathF.PI / 180f) * q, 0f);
-                body.Mesh.Add(Tube(new[] { On(a, 0.05f) + V(0f, 0f, 0.016f), On(b, r) }, 0.013f, 6, false).Moved(Matrix4x4.CreateScale(1f, 1f, 0.7f) * pose).Dress(CarPlans.Black));
+                wheel.Mesh.Add(Tube(new[] { On(a, 0.05f) + V(0f, 0f, 0.016f), On(b, r) }, 0.013f, 6, false).Moved(Matrix4x4.CreateScale(1f, 1f, 0.7f) * pose).Dress(CarPlans.Black));
             }
             var column = Vector3.Transform(V(0f, 0f, 0.03f), pose);
             Vector3 way = Vector3.TransformNormal(Vector3.UnitZ, pose);
