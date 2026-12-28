@@ -203,7 +203,7 @@ namespace Afterfall.Presentation.Art
                 case BackDoor.Hatch:
                     lid.Swing = 82f;
                     Leaf(lid, _lower, Behind, p.LidBack, v => v.P.Z < p.RearAxle, inwards, true);
-                    Leaf(lid, _upper, RearScreen, p.LidHigh, v => v.A.X < -3f && v.A.Y < 1f, new Vector3(0f, 0f, 0.04f), true, p.RearPane);
+                    Leaf(lid, _upper, RearScreen, p.LidHigh, v => v.A.X < -3f && v.A.Y < 1f, null, true, p.RearPane);
                     break;
                 case BackDoor.Drop:
                     lid.Swing = -88f;
@@ -216,7 +216,7 @@ namespace Afterfall.Presentation.Art
                     else
                     {
                         Leaf(lid, _lower, Behind, p.LidBack, v => v.P.Z < p.RearAxle, inwards, false);
-                        Leaf(lid, _upper, RearScreen, p.LidHigh, v => v.A.X < -3f && v.A.Y < 1f, new Vector3(0f, 0f, 0.04f), false, p.LidPane);
+                        Leaf(lid, _upper, RearScreen, p.LidHigh, v => v.A.X < -3f && v.A.Y < 1f, null, false, p.LidPane);
                     }
                     BackDoorHandles(lid);
                     CarPart right = Reflected(lid);
@@ -447,10 +447,10 @@ namespace Afterfall.Presentation.Art
         }
 
         /// <summary>
-        /// Cuts a lid or a part of one out of a skin and gives it its edge and its back; the hole gets its frame. With
-        /// <paramref name="both"/> it reaches over the middle, else it ends there.
+        /// Cuts a lid or a part of one out of a skin and gives it its edge and its back; the hole gets its frame, as deep as told or
+        /// else down to the lining behind the skin. With <paramref name="both"/> it reaches over the middle, else it ends there.
         /// </summary>
-        private void Leaf(CarPart part, Skin from, Func<CarVertex, Vector2> view, Vector2[] region, Func<CarVertex, bool> only, Vector3 frame, bool both, Vector2[] pane = null)
+        private void Leaf(CarPart part, Skin from, Func<CarVertex, Vector2> view, Vector2[] region, Func<CarVertex, bool> only, Vector3? frame, bool both, Vector2[] pane = null)
         {
             Skin leaf = from.Cut(view, region, only);
             if (leaf.Out.Empty) return;
@@ -474,7 +474,7 @@ namespace Afterfall.Presentation.Art
             {
                 Give(Edge(rim, Depth, Jamb));
                 if (!drop) Give(Inside(leaf.In, Depth, Jamb));
-                Twice(_model.Body, Edge(rest, (p, n) => frame, Jamb));
+                Twice(_model.Body, Edge(rest, (p, n) => frame ?? -n * 0.032f, Jamb));
             }
             else Twice(_model.Body, CarSheet.Band(rest, new[] { V(0f, 0f), V(Gap * 2f, -0.004f) }).Dress(Shut));
             Thread(from.Out, rest, Gap * 2f);
