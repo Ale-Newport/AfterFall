@@ -428,13 +428,22 @@ namespace Afterfall.Presentation
             Rig.SetRail(right, hold);
         }
 
-        /// <summary>Ends held actions whose reason has gone (the fuel stopped, the container was closed).</summary>
+        /// <summary>How long a blade or a tipped can goes on after its work is done: the stroke is ended, and the next of a row follows on without a break.</summary>
+        private const float StrokeLingers = 0.35f;
+        private float _strokeUntil;
+
+        /// <summary>Ends held actions whose reason has gone (the fuel stopped, the container was closed, the blade is sharp).</summary>
         private void EndStaleAction()
         {
             BodyAction a = Rig.Action;
             if (a == BodyAction.None) return;
             bool stale = false;
-            if (a == BodyAction.Pump || a == BodyAction.Pour) stale = !_gc.Session.Fuel.Active;
+            if (a == BodyAction.Pump) stale = !_gc.Session.Fuel.Active;
+            else if (a == BodyAction.Pour || a == BodyAction.Saw)
+            {
+                if (_gc.StrokeUnderWay) _strokeUntil = Time.time + StrokeLingers;
+                stale = Time.time > _strokeUntil && !(a == BodyAction.Pour && _gc.Session.Fuel.Active);
+            }
             else if (a == BodyAction.Search || a == BodyAction.Repair) stale = !_gc.Ui.WindowOpen && !_gc.HandsAtWork;
             if (stale) EndAction();
         }

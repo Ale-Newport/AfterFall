@@ -86,6 +86,9 @@ namespace Afterfall.Presentation
             knife = SlotOf(bag, "kitchen_knife");
             Check(started.Ok && knife >= 0 && bag.GetSlot(knife).Durability > dull,
                 $"A dull kitchen knife was sharpened on a whetstone ({dull} -> {(knife >= 0 ? bag.GetSlot(knife).Durability : 0)} of {knifeDef.MaxDurability})");
+            yield return Seconds(0.8f);
+            Check(gc.Player.Rig.Action == BodyAction.None, $"The knife is sharp and the hands are at rest again (they {(gc.Player.Rig.Action == BodyAction.None ? "do nothing" : "still " + gc.Player.Rig.Action)})");
+            yield return Capture("20g2_the_knife_is_sharp");
 
             for (int k = 0; k < used.Length; k++)
                 for (int i = bag.SlotCount - 1; i >= 0 && bag.Count(used[k]) > had[k]; i--)

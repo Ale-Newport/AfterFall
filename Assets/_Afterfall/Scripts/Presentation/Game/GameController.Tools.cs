@@ -15,6 +15,12 @@ namespace Afterfall.Presentation
         private bool _sharpenPending;
 
         /// <summary>
+        /// A stroke that lasts until it is stopped is still wanted: the blade on the stone, the vessel over the dish, or what is
+        /// sawn or prised off a wreck and the moment until the next can begin.
+        /// </summary>
+        internal bool StrokeUnderWay => _sharpenPending || _shearPending || _strikePending || Session.Now < Session.Player.NextActionTime;
+
+        /// <summary>
         /// Sharpens the edged item in <paramref name="slot"/> on a bench grinder with power at hand, or with a whetstone or file
         /// carried in the backpack.
         /// </summary>
