@@ -129,6 +129,37 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void TaxisWait_OnAsphalt_BesideARoad()
+        {
+            Coast();
+            var world = (BasinWorld)_coast.Chunks;
+            List<RoadPath> roads = _coast.Roads.Take(_coast.FixedRoadCount).Where(r => !r.Rail).ToList();
+            PropPlacement[] stands = Coast().Cast<ChunkContent>().SelectMany(c => c.Props).Where(p => p.Kind == BasinWorld.RankKind).ToArray();
+            int cabs = 0;
+            foreach (VehicleSeed v in Parked().Where(v => v.DefId == "taxi" && world.Stops.Any(s => v.Key.StartsWith($"{BasinWorld.ServicePrefix}{s.Mode}:{s.Name}:", StringComparison.Ordinal))))
+            {
+                cabs++;
+                float edge = roads.Min(r => WorldLayout.DistanceToSegmentXZ(v.Position.X, v.Position.Z, r.Points[0], r.Points[1], out _) - r.Width * 0.5f);
+                Assert.That(edge, Is.InRange(1f, 7.1f), $"{v.Key} is {edge:0.0} m from a road");
+                // All four corners on the asphalt, that of the one behind it included, which reaches as far as the pavement.
+                bool On(Vec3 p) => stands.Any(s =>
+                {
+                    Vec3 q = WorldGenerator.Rotate(p - s.Position, -s.Yaw);
+                    return Math.Abs(q.X) <= s.Size.X * 0.5f && Math.Abs(q.Z) <= s.Size.Z * 0.5f;
+                });
+                float wide = FleetRules.HalfWidth("taxi"), half = FleetRules.HalfLength("taxi");
+                for (int i = 0; i < 4; i++)
+                {
+                    Vec3 corner = v.Position + WorldGenerator.Rotate(new Vec3(i % 2 == 0 ? wide : -wide, 0f, i < 2 ? half : -half), v.Yaw);
+                    float pavement = roads.Where(r => r.HasPavements).Select(r => new StreetSegment(r, r.Points[0], r.Points[1])).Min(s => s.Edge(corner.X, corner.Z) - s.Pavement);
+                    Assert.IsTrue(On(corner) || pavement < 0.1f, $"{v.Key}, corner {i}");
+                }
+            }
+            Assert.Greater(cabs, 20);
+            Assert.AreEqual(0, stands.Count(s => s.Size.Y > 0f), "Nothing stands there");
+        }
+
+        [Test]
         public void Barns_HaveTheVehiclesOfTheCountry_AndWorkshopsThoseOfATrade()
         {
             Coast();

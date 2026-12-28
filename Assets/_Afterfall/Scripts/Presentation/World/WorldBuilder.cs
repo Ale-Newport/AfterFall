@@ -178,6 +178,8 @@ namespace Afterfall.Presentation
             public readonly int Res;
             public readonly float Cell, X0, Z0;
             public readonly Mask Forest, Dirt, Gravel, Rock, Asphalt, Grass;
+            /// <summary>Asphalt that lies over the verge and shoulder of the road beside it.</summary>
+            public readonly Mask Bays;
 
             public Stamps(int res, float x0, float z0, float size, GroundWeights.Pool pool)
             {
@@ -192,6 +194,7 @@ namespace Afterfall.Presentation
                 Rock = new Mask(count, pool);
                 Asphalt = new Mask(count, pool);
                 Grass = new Mask(count, pool);
+                Bays = new Mask(count, pool);
             }
 
             public int Index(int x, int z) =>
@@ -205,6 +208,7 @@ namespace Afterfall.Presentation
                 Rock.Release();
                 Asphalt.Release();
                 Grass.Release();
+                Bays.Release();
             }
 
             /// <summary>Max-blends a soft disc: full inside <paramref name="inner"/>, fading out to <paramref name="outer"/>.</summary>
@@ -343,6 +347,10 @@ namespace Afterfall.Presentation
                     case "city_shed":
                         s.Paved(s.Asphalt, x, z, hx, hz, p.Yaw, 2f, 6f, 0.85f, seed + 15);
                         s.Rect(s.Gravel, x, z, hx, hz, p.Yaw, 4f, 12f, 0.8f, seed + 12);
+                        break;
+                    case BasinWorld.RankKind:
+                        s.Paved(s.Bays, x, z, hx, hz, p.Yaw, 0f, 0.5f, 1f, seed + 15);
+                        s.Rect(s.Gravel, x, z, hx, hz, p.Yaw, 0.3f, 1.4f, 0.8f, seed + 12);
                         break;
                     case "city_park":
                         s.Rect(s.Grass, x, z, hx, hz, p.Yaw, -6f, 0f, 1f, seed + 16);
@@ -627,6 +635,7 @@ namespace Afterfall.Presentation
                 Over(w, PavingLayer, Mathf.Max(Smooth(3.5f, 2.5f, walk), Smooth(16, 15, Mathf.Max(dx, dz))));
             }
             PaintRoad(segs, x, z, n3, n4, stamps.Cell, w);
+            Over(w, TerrainSurfaces.Asphalt, stamps.Bays[si]);
         }
 
         private static void PaintRoad(Segment[] segs, float x, float z, float n3, float n4, float cell, float[] w)

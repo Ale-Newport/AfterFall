@@ -15,6 +15,9 @@ namespace Afterfall.Domain.World
         /// <summary>What the keys of the vehicles that belong to a building or a station start with.</summary>
         public const string ServicePrefix = "vehicle:service:";
 
+        /// <summary>The prop that is the asphalt under a waiting taxi. The ground is painted there; nothing stands on it.</summary>
+        public const string RankKind = "taxi_rank";
+
         private void MixVehicles(ChunkContent c)
         {
             foreach (VehicleSeed v in c.Vehicles)
@@ -281,7 +284,14 @@ namespace Afterfall.Domain.World
             bool Cab(int s, float aside, float along)
             {
                 Vec3 at = stop.Approach + WorldGenerator.Rotate(new Vec3(s * (seg.Half + aside + wide), 0, along), yaw);
-                return !Corner(at) && Stand(c, at, yaw + (s > 0 ? 0f : 180f), FleetRules.Taxi, $"{stop.Mode}:{stop.Name}", rng);
+                // The road may end or bend away before the place is reached: what lies there is a lawn.
+                if (Corner(at) || !Roadside(at, out float edge) || !Stand(c, at, yaw + (s > 0 ? 0f : 180f), FleetRules.Taxi, $"{stop.Mode}:{stop.Name}", rng)) return false;
+                // Asphalt under it, from the road, or the back of its pavement, to its far side. Two behind one another share theirs.
+                float near = edge + 0.3f, far = wide + 0.35f;
+                if (near + far < 0.5f) return true;
+                Vec3 middle = at + WorldGenerator.Rotate(new Vec3(s * (far - near) * 0.5f, 0, 0), yaw);
+                c.Props.Add(new PropPlacement { Kind = RankKind, Position = G(middle.X, middle.Z), Yaw = yaw, Size = new Vec3(near + far, 0f, 6f), PoiId = stop.Key });
+                return true;
             }
             // Further than 22 m from a bus stop it would stand in front of somebody's house, not at the stop.
             int tries = stop.Mode == "Bus" ? 6 : 14;
@@ -297,6 +307,22 @@ namespace Afterfall.Domain.World
                         foreach (float next in new[] { 6f, 12f, -6f })
                             if (Cab(s, aside, along + away * next) && --cabs == 0) return;
                     }
+        }
+
+        /// <summary>Whether a taxi may wait here: close enough to a road to have come from it. How far its middle is from the road's edge, or from the back of its pavement.</summary>
+        private bool Roadside(Vec3 p, out float edge)
+        {
+            const float most = 7.1f;
+            edge = float.MaxValue;
+            if (!(Lookup(_segIndex, SegCell, p.X, p.Z) is List<int> near)) return false;
+            foreach (int id in near)
+            {
+                Seg o = _segs[id];
+                if (o.Rail) continue;
+                float d = WorldLayout.DistanceToSegmentXZ(p.X, p.Z, o.A, o.B, out _) - o.Half;
+                if (d < most) edge = Math.Min(edge, d - new StreetSegment(_coastRoads[id], o.A, o.B).Pavement);
+            }
+            return edge < most;
         }
 
         private bool Stand(ChunkContent c, Vec3 at, float yaw, string kind, string site, DeterministicRandom rng)

@@ -40,6 +40,7 @@ namespace Afterfall.Presentation
                 yield return FleetPlace(gc, "a residential street", new Vec3(1508f, 0f, 6302f), 24f, "fleet_01_residential_street", 15f, 2.6f, "hatchback");
                 yield return FleetDowntown(gc);
                 yield return FleetPlace(gc, "the station at Gullhaven", new Vec3(919f, 0f, 3515f), 26f, "fleet_03_station_taxis", 17f, 3.2f, "taxi");
+                FleetRank(gc);
                 yield return FleetPlace(gc, "the workshops of Freight End", new Vec3(643f, 0f, 6599f), 28f, "fleet_04_workshops", 17f, 3.4f, "pickup", "van");
                 yield return FleetPlace(gc, "the barns of a farm", new Vec3(9104f, 0f, 5261f), 24f, "fleet_05_farm", 13f, 2.6f, "pickup");
                 yield return FleetPlace(gc, "the hospital", new Vec3(1812f, 0f, 6920f), 24f, "fleet_06_hospital", 15f, 2.8f, "ambulance");
@@ -90,6 +91,17 @@ namespace Afterfall.Presentation
             yield return FleetFilm(gc, here, distance, height);
             yield return Capture(picture);
             Film(gc, false);
+        }
+
+        /// <summary>The taxis of the station wait on asphalt beside the road.</summary>
+        private void FleetRank(GameController gc)
+        {
+            var basin = (BasinWorld)gc.Session.World.Layout.Chunks;
+            TransitStop station = basin.Stops.First(t => t.Mode == "Rail" && t.Name == "Gullhaven");
+            ChunkContent c = gc.Session.World.Layout.EnsureChunk(WorldLayout.ChunkOf(station.Position.X), WorldLayout.ChunkOf(station.Position.Z));
+            List<VehicleState> cabs = FleetNear(gc, station.Position, 45f).Where(v => v.DefId == FleetRules.Taxi).ToList();
+            int paved = cabs.Count(v => c.Props.Any(p => p.Kind == BasinWorld.RankKind && Vec3.DistanceXZ(p.Position, v.Position) < 1.5f));
+            Check(cabs.Count > 0 && paved == cabs.Count, $"{paved} of {cabs.Count} taxis at the station stand on the asphalt made for them");
         }
 
         /// <summary>Puts the camera where it has the largest group of them whole in the picture, from end to end.</summary>

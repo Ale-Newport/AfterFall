@@ -53,6 +53,7 @@ namespace Afterfall.Presentation
                 case "interchange": Interchange(t, p.Variant); break;
                 case "landing": Landing(t); break;
                 case "rail": Rail(t, s, p.Variant); break;
+                case BasinWorld.RankKind: break; // painted on the ground (WorldBuilder)
                 case "platform": Platform(t, s, p.Variant); break;
                 default:
                     Shapes.BevelBox(t, "Block", Mat(Surface.Concrete, new Color(0.55f, 0.54f, 0.52f)), new Vector3(0, s.y * 0.5f, 0), s, 0.04f);
