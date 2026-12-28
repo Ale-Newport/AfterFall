@@ -1498,9 +1498,9 @@ namespace Afterfall.Presentation
             yield return MeasureFrames("quiet camp before effects", 4f);
             int initial = Effekseer.EffekseerSystem.restInstanceCount;
             Check(WorldEffects.Smoke(centre, camera.position, 1f) && WorldEffects.Sparks(centre, camera.position),
-                "Furnace smoke and embers both acquired particle handles");
+                "Smoke was let go, and embers acquired a handle from the particle pool");
             Check(!WorldEffects.Smoke(centre + Vector3.up * 120f, camera.position, 1f),
-                "Distant exhaust was culled");
+                "No smoke is made where nobody can see it");
             yield return Seconds(0.22f);
             yield return Capture("02e_smoke_and_embers");
             int accepted = 0;
