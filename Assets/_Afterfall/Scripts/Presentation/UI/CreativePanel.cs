@@ -61,6 +61,7 @@ namespace Afterfall.Presentation.UI
         private readonly TextField _vehicleSearch;
         private readonly VisualElement _vehicleList;
         private readonly Label _vehicleOptions, _nearestInfo;
+        private readonly VisualElement _nearestActions;
         private readonly Toggle _lockedToggle, _keyToggle;
         private readonly Dictionary<float, Button> _fuelButtons = new Dictionary<float, Button>();
         private readonly Dictionary<float, Button> _conditionButtons = new Dictionary<float, Button>();
@@ -186,6 +187,7 @@ namespace Afterfall.Presentation.UI
             vehicles.Add(UiKit.Text("The vehicle you spawned nearest to you", "subtitle"));
             _nearestInfo = vehicles.Put(UiKit.Text("", "muted"));
             var nearRow = vehicles.Put(UiKit.Div("row", "wrap-row"));
+            _nearestActions = nearRow;
             nearRow.Add(UiKit.Btn("Refuel & repair", () => WithNearest(id => Report(_gc.Session.Creative.ResetVehicle(id))), "btn--small"));
             nearRow.Add(UiKit.Btn("Move in front of me", MoveNearest, "btn--small"));
             nearRow.Add(UiKit.Btn("Delete", () => WithNearest(id => Report(_gc.Session.Creative.DeleteVehicle(id))), "btn--small", "btn--danger"));
@@ -345,6 +347,7 @@ namespace Afterfall.Presentation.UI
             _targetInfo.text = ContainerTarget(out string label) != EntityId.None ? $"Container target: {label}" : "Container target: none — open a container first.";
             if (_markersVersion != _gc.Session.World.Navigation.Version) RebuildDestinations();
             Afterfall.Domain.Vehicles.VehicleState near = NearestSpawned();
+            _nearestActions.SetEnabled(near != null);
             _nearestInfo.text = near == null ? "None spawned yet." : string.Format(CultureInfo.InvariantCulture, "{0} {1:0} m away: {2}",
                 _gc.Session.Content.Vehicle(near.DefId)?.Name, Vector3.Distance(near.Position.ToUnity(), _gc.Player.transform.position), Afterfall.Domain.Vehicles.VehicleRules.Summary(near, _gc.Session.Content.Vehicle(near.DefId)));
             RefreshVehicleOptions();

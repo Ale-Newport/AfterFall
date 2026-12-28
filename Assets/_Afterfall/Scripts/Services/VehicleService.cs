@@ -243,6 +243,15 @@ namespace Afterfall.Services
             return OpResult.Success($"Poured in {roomDl / (float)FuelRules.Dl:0.0} L ({v.Fuel:0}/{capacity:0} L); the other {(canDl - roomDl) / (float)FuelRules.Dl:0.0} L went into your jerrycan.");
         }
 
+        /// <summary>Why no sealed fuel can goes into the tank now, short enough for a button; "" when one does.</summary>
+        public string RefuelProblem(VehicleState v, VehicleDefinition def) =>
+            VehicleFitRules.FuelCapacity(v, def, _s.Content.Items) - v.Fuel < 1f ? "The tank is full: no can to pour in"
+            : Player.Inventory.Available(VehicleRules.FuelItem) <= 0 ? "No sealed fuel can to pour in" : "";
+
+        /// <summary>Why the vehicle cannot be hitched behind another now, short enough for a button; "" when it can be tried.</summary>
+        public string HitchProblem(VehicleState v, VehicleDefinition def) =>
+            TowerFor(v, def) == null ? "No vehicle in front to hitch it behind" : !ToolActions.Find(TowRules.Action, new[] { Player.Inventory }).Found ? "No tow chain to hitch it with" : "";
+
         public OpResult Repair(EntityId id, VehicleComponent c)
         {
             OpResult r = Check(id, out VehicleState v, out _);

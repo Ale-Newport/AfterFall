@@ -27,7 +27,7 @@ namespace Afterfall.Presentation.UI
         private readonly Label _status, _facts, _carried;
         private readonly Bar _progress;
         private readonly ItemSlot[] _input, _fuel, _output, _bag;
-        private readonly Button _toggle;
+        private readonly Button _toggle, _repair, _cook;
         private Label _burns;
 
         public MachineWindow(UiManager ui, GameController gc, EntityId structureId) : base(ui, gc, Title(gc, structureId), WidthOf(gc, structureId))
@@ -43,7 +43,7 @@ namespace Afterfall.Presentation.UI
                     bool light = Gc.Session.World.Structures.TryGetValue(_id, out Structure fs) && fs.Heater != null && !fs.Enabled;
                     Report(light ? Gc.LightFire(_id) : Gc.Session.ToggleEnabled(_id));
                 });
-            HeadTool("Repair", () => Report(Gc.Session.Repair(_id)));
+            _repair = HeadTool("Repair", () => Report(Gc.Session.Repair(_id)));
 
             VisualElement body = Root.Put(UiKit.Div("window-body"));
             if (s.Machine != null) _facts = BuildRecipes(body);
@@ -78,7 +78,7 @@ namespace Afterfall.Presentation.UI
                 double hour = gc.Session.World.Clock.SecondsPerGameHour;
                 _fuel = Fuels(work, s.Heater.Fuel, items.All.Where(i => i.BurnSeconds > 0 && i.HasTag("fuel")).OrderByDescending(i => i.BurnSeconds).Take(3), i => $"{i.BurnSeconds * mult / hour:0.#} h");
                 if (!string.IsNullOrEmpty(def.CraftingStation))
-                    work.Add(UiKit.Btn("Cook over the fire…", () => Gc.Ui.OpenInventory(), "btn--primary"));
+                    _cook = work.Put(UiKit.Btn("", () => Gc.Ui.OpenInventory(), "btn--primary"));
             }
             if (s.Battery != null) return;
             var bagHead = work.Put(UiKit.Div("row", "pane-head"));
@@ -165,6 +165,9 @@ namespace Afterfall.Presentation.UI
             }
             BuildingDefinition def = Gc.Session.Content.Building(s.DefId);
             ItemCatalog items = Gc.Session.Content.Items;
+            bool worn = s.Health < def.MaxHealth;
+            _repair.text = worn ? "Repair" : "No repair needed";
+            _repair.SetEnabled(worn);
             if (_toggle != null) _toggle.text = s.Heater != null ? (s.Enabled ? "Put out" : "Light") : s.Enabled ? "Switch off" : "Switch on";
             if (s.Machine != null) RefreshMachine(s, def, items);
             else if (s.Generator != null) RefreshGenerator(s, def, items);
@@ -247,6 +250,11 @@ namespace Afterfall.Presentation.UI
             _facts.text = Gc.Input.Hint(def.Description) + (s.Power != null ? $"\nGrid {s.Power.NetworkId}" : "");
         }
 
+            if (_cook != null)
+            {
+                _cook.text = h.Lit ? "Cook over the fire…" : "Light the fire to cook";
+                _cook.SetEnabled(h.Lit);
+            }
         private float GameSessionRange(Structure s) => GameSession.ContainerAccessRange + Gc.Session.FootprintRadius(s) + 0.5f;
     }
 }
