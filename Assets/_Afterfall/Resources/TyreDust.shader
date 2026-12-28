@@ -1,5 +1,6 @@
 // Dust and tyre smoke (TyreDust.cs). A puff is written once, when it is thrown up; from its age the shader lets it
-// drift, grow and thin out. It is lit by the sky and the sun as a whole, and fades towards the ground it rises from.
+// drift, grow and thin out. It is lit by the sky and the sun as a whole, fades towards the ground it rises from, and thins
+// out where its flat card would cut into a car.
 Shader "Afterfall/TyreDust"
 {
     Properties
@@ -24,6 +25,7 @@ Shader "Afterfall/TyreDust"
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Assets/_Afterfall/Shaders/AfterfallAir.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
@@ -34,6 +36,7 @@ Shader "Afterfall/TyreDust"
 
             TEXTURE2D(_Billows);
             SAMPLER(sampler_Billows);
+            float4 _AfterfallFireLook; // y: 1 where there is a depth texture
 
             struct Attributes
             {
@@ -50,6 +53,7 @@ Shader "Afterfall/TyreDust"
                 float4 look : TEXCOORD0; // corner, place in the billows
                 half2 air : TEXCOORD1;   // height over the ground in radii, fog
                 float3 positionWS : TEXCOORD2;
+                nointerpolation half soft : TEXCOORD3; // metres before a surface over which it thins out
             };
 
             Varyings Vertex(Attributes input)
@@ -65,6 +69,7 @@ Shader "Afterfall/TyreDust"
                 at += (UNITY_MATRIX_V[0].xyz * input.look.x + UNITY_MATRIX_V[1].xyz * input.look.y) * radius;
                 output.positionCS = TransformWorldToHClip(at);
                 output.positionWS = at;
+                output.soft = (half)clamp(radius * 0.6, 0.2, 0.7);
                 half3 light = SampleSH(half3(0.0h, 1.0h, 0.0h)) + _MainLightColor.rgb * (0.25h + 0.65h * (half)saturate(_MainLightPosition.y));
                 // Fresh it is dense; what it holds then spreads over a growing puff.
                 half thin = (half)(saturate(age / 0.12) * pow(1.0 - gone, 1.6) * smoothstep(0.8, 3.2, away));
@@ -87,6 +92,11 @@ Shader "Afterfall/TyreDust"
                 half rises = (half)smoothstep(0.0, 0.45, input.air.x);
                 half4 color = input.color;
                 color.a *= body * rises * (half)(0.6 + 0.4 * cloud);
+                if (color.a > 0.002h && _AfterfallFireLook.y > 0.5)
+                {
+                    float behind = LinearEyeDepth(SampleSceneDepth(GetNormalizedScreenSpaceUV(input.positionCS)), _ZBufferParams);
+                    color.a *= (half)saturate((behind - input.positionCS.w) / input.soft);
+                }
                 color.rgb = (half3)AfterfallThroughAir(color.rgb, input.positionWS, InitializeInputDataFog(float4(input.positionWS, 1.0), input.air.y), input.positionCS.xy);
                 return color;
             }
