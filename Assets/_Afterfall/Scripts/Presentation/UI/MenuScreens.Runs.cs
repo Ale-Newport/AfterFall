@@ -88,7 +88,7 @@ namespace Afterfall.Presentation.UI
                 SaveHeader h = latest.Header;
                 string mode = h.Mode == "Survival" ? "" : h.Mode?.Replace("Survival · ", "");
                 about.Add(UiKit.Text(Joined(Who(ui, h, run.Name), SimulationClock.Stamp(h.Day, h.TimeOfDay), h.Place, h.World, h.Difficulty, mode), "wrap"));
-                about.Add(UiKit.Text($"{Playtime(h.PlaytimeSeconds)} played · last on {latest.LastWriteUtc.ToLocalTime():g}", "muted"));
+                about.Add(UiKit.Text($"{Playtime(h.PlaytimeSeconds)} played · last on {When(latest)}", "muted"));
             }
             if (!legacy)
             {
@@ -124,6 +124,9 @@ namespace Afterfall.Presentation.UI
             else ui.Ask("Load this save?", "Everything since your last save in the game you are playing will be lost.", "Load", () => ui.App.LoadGame(slot));
         }
 
+        // With the month as a word: figures alone are read day first in one country and month first in the next.
+        private static string When(SaveSlotInfo s) => s.LastWriteUtc.ToLocalTime().ToString("MMM d, yyyy HH:mm", CultureInfo.InvariantCulture);
+
         private static VisualElement SaveRow(UiManager ui, SaveSlotInfo s, Action rebuild)
         {
             var row = UiKit.Div("list-item", "run-save");
@@ -131,7 +134,7 @@ namespace Afterfall.Presentation.UI
             row.Add(UiKit.Text(label, "run-save-name"));
             string what = s.FromNewerVersion ? "Made by a newer version of the game: update to load it."
                 : !s.Readable ? "Damaged; its backup may still load."
-                : Joined(SimulationClock.Stamp(s.Header.Day, s.Header.TimeOfDay), s.Header.Place, string.IsNullOrEmpty(s.RunId) ? s.Header.Difficulty : "", Playtime(s.Header.PlaytimeSeconds), s.LastWriteUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture));
+                : Joined(SimulationClock.Stamp(s.Header.Day, s.Header.TimeOfDay), s.Header.Place, string.IsNullOrEmpty(s.RunId) ? s.Header.Difficulty : "", Playtime(s.Header.PlaytimeSeconds), When(s));
             row.Add(UiKit.Text(what, "grow", "wrap", s.FromNewerVersion || !s.Readable ? "warn" : "muted"));
             if (!s.FromNewerVersion) row.Add(UiKit.Btn("Load", () => Load(ui, s.Slot), "btn--small", "btn--primary"));
             row.Add(UiKit.Btn("Delete", () => ui.Ask("Delete this save?", $"{label}{(s.Readable ? $", day {s.Header.Day}" : "")}: it cannot be brought back.", "Delete", () =>
