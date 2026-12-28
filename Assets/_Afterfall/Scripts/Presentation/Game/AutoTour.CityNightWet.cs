@@ -107,7 +107,7 @@ namespace Afterfall.Presentation
                             float shown = ShownAt(view, glass + along * x + Vector3.up * y);
                             if (shown >= 0f) front.Add(shown);
                         }
-                        for (float t = 1.4f; t < Mathf.Min(16f, far - 2f); t += .5f)
+                        for (float t = 1.4f; t < Mathf.Min(24f, far - 2f); t += .5f)
                         {
                             Vector3 at = Trodden(layout, glass + along * x + way * t);
                             float shown = Streaked(at) ? -1f : ShownAt(view, at);
