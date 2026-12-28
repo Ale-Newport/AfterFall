@@ -14,6 +14,9 @@ namespace Afterfall.Presentation.UI
         private static readonly Color Face = new Color(0.05f, 0.055f, 0.06f, 0.78f), Track = new Color(1f, 1f, 1f, 0.16f), Ink = new Color(0.96f, 0.93f, 0.84f);
         private static readonly Color Red = new Color(0.9f, 0.25f, 0.18f), Amber = new Color(0.98f, 0.72f, 0.24f), Green = new Color(0.5f, 0.85f, 0.45f);
 
+        /// <summary>The red of the words: the red of the dial is too dark for letters this small.</summary>
+        private static readonly Color RedWord = new Color(1f, 0.45f, 0.36f);
+
         private readonly Label _speed, _gear, _engine, _battery, _brake, _lights;
         private float _revs, _fuel, _redFrom = 0.88f;
         private int _kmh = -1, _ticks = 6;
@@ -58,9 +61,9 @@ namespace Afterfall.Presentation.UI
                 _shown = gear;
                 _gear.text = gear;
             }
-            Lamp(_engine, v.Engine < 15f ? Red : Amber, v.Engine < 35f);
-            Lamp(_battery, v.Battery < 8f ? Red : Amber, v.Battery < 20f || !on);
-            Lamp(_brake, Red, car.Handbrake);
+            Lamp(_engine, v.Engine < 15f ? RedWord : Amber, v.Engine < 35f);
+            Lamp(_battery, v.Battery < 8f ? RedWord : Amber, v.Battery < 20f || !on);
+            Lamp(_brake, RedWord, car.Handbrake);
             Lamp(_lights, Green, car.HeadlightsOn);
         }
 
