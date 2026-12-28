@@ -742,7 +742,7 @@ namespace Afterfall.Presentation
                 float d = Vector3.Distance(Player.transform.position, it.FocusPoint);
                 if (d >= bestD) continue;
                 Vector3 point = c.ClosestPoint(Player.transform.position + Vector3.up * 1.2f);
-                if (!Meant(it, point) || Taken(it) == Reached.LeftAlone || !InSight(it, point)) continue;
+                if (!Meant(it, point, c.bounds.max.y) || Taken(it) == Reached.LeftAlone || !InSight(it, point)) continue;
                 bestD = d;
                 best = it;
             }

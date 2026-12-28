@@ -24,6 +24,12 @@ namespace Afterfall.Services
         /// <summary>How far aside of the view, in degrees, a thing within reach may be; one right at the feet may be anywhere.</summary>
         public const float Cone = 35f, AtFeet = 0.5f;
 
+        /// <summary>
+        /// Whoever looks further up than this (degrees above the horizon) means nothing that ends below their eyes, at this many
+        /// metres: it is not even in the picture.
+        /// </summary>
+        public const float LooksUp = 20f, Eyes = 1.5f;
+
         /// <summary>One of the infected that is after the survivor this near makes it a fight.</summary>
         public const float FightRange = 4f;
 
@@ -31,11 +37,14 @@ namespace Afterfall.Services
         /// Whether something that was found only because it is near is meant. A window never is: it is looked at or left alone.
         /// </summary>
         /// <param name="view">Which way the camera looks (degrees, 0 north).</param>
+        /// <param name="pitch">How far up it looks (degrees above the horizon).</param>
         /// <param name="east">Where the thing is from the survivor; <paramref name="north"/> likewise.</param>
-        public static bool Meant(KeyTarget at, float view, float east, float north)
+        /// <param name="top">How high it reaches above the ground the survivor stands on.</param>
+        public static bool Meant(KeyTarget at, float view, float pitch, float east, float north, float top)
         {
             if (at == KeyTarget.Window) return false;
             if (east * east + north * north < AtFeet * AtFeet) return true;
+            if (pitch > LooksUp && top < Eyes) return false;
             double off = Math.Atan2(east, north) * 180.0 / Math.PI - view;
             return Math.Abs(off - 360.0 * Math.Round(off / 360.0)) <= Cone;
         }

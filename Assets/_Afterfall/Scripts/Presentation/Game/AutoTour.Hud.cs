@@ -93,6 +93,7 @@ namespace Afterfall.Presentation
                 gc.CameraRig.Look(bearing + turn, pitch);
                 yield return Seconds(0.8f);
                 HudCorner(gc, "Waypoint " + name);
+                if (pitch < -20f) Check(!(gc.CurrentPrompt ?? "").Contains("Demolish"), $"Looking up into the sky nothing on the ground is offered: {gc.CurrentPrompt ?? "nothing"}");
                 yield return Capture("hud_01_waypoint_" + name);
             }
 

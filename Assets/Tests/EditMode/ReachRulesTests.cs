@@ -12,7 +12,7 @@ namespace Afterfall.Tests
             for (float off = -180f; off <= 180f; off += 5f)
             {
                 double a = (view + off) * System.Math.PI / 180.0;
-                bool meant = ReachRules.Meant(KeyTarget.Door, view, (float)System.Math.Sin(a) * 1.5f, (float)System.Math.Cos(a) * 1.5f);
+                bool meant = ReachRules.Meant(KeyTarget.Door, view, 0f, (float)System.Math.Sin(a) * 1.5f, (float)System.Math.Cos(a) * 1.5f, 2.1f);
                 if (System.Math.Abs(off) < ReachRules.Cone - 1f) Assert.IsTrue(meant, $"{off} degrees aside");
                 if (System.Math.Abs(off) > ReachRules.Cone + 1f) Assert.IsFalse(meant, $"{off} degrees aside");
             }
@@ -21,15 +21,28 @@ namespace Afterfall.Tests
         [Test]
         public void WhatLiesAtTheFeet_IsMeantWhateverWayTheyLook()
         {
-            Assert.IsTrue(ReachRules.Meant(KeyTarget.Other, 0f, 0.1f, -0.3f));
-            Assert.IsFalse(ReachRules.Meant(KeyTarget.Other, 0f, 0.1f, -0.9f));
+            Assert.IsTrue(ReachRules.Meant(KeyTarget.Other, 0f, 0f, 0.1f, -0.3f, 0.4f));
+            Assert.IsFalse(ReachRules.Meant(KeyTarget.Other, 0f, 0f, 0.1f, -0.9f, 0.4f));
+        }
+
+        [Test]
+        public void WhoeverLooksIntoTheSky_DoesNotMeanTheFireBesideThem()
+        {
+            const float fire = 0.4f, door = 2.1f;
+            bool Before(float pitch, float top, float north = 1.4f) => ReachRules.Meant(KeyTarget.Other, 0f, pitch, 0f, north, top);
+            Assert.IsTrue(Before(0f, fire), "straight ahead");
+            Assert.IsTrue(Before(-40f, fire), "down at it");
+            Assert.IsTrue(Before(15f, fire), "a little up, as over uneven ground");
+            Assert.IsFalse(Before(30f, fire), "it is not in the picture, and X held would tear it down");
+            Assert.IsTrue(Before(30f, door), "what is taller than they are is still before them");
+            Assert.IsTrue(Before(30f, fire, 0.3f), "right at the feet it counts as before");
         }
 
         [Test]
         public void AWindow_IsNeverMeantByItsNearness()
         {
-            Assert.IsFalse(ReachRules.Meant(KeyTarget.Window, 0f, 0f, 1f));
-            Assert.IsFalse(ReachRules.Meant(KeyTarget.Window, 0f, 0f, 0.1f));
+            Assert.IsFalse(ReachRules.Meant(KeyTarget.Window, 0f, 0f, 0f, 1f, 2.3f));
+            Assert.IsFalse(ReachRules.Meant(KeyTarget.Window, 0f, 0f, 0f, 0.1f, 2.3f));
         }
 
         private static Reached Taken(KeyTarget at, bool fight = false, bool striking = false, bool aiming = false, bool inHand = false, bool blocked = false) =>
