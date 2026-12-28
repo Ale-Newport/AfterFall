@@ -50,7 +50,7 @@ Shader "Afterfall/Woods Bark"
                 half4 color : TEXCOORD2;
                 float3 uv : TEXCOORD3;
                 half4 fogFactorAndVertexLight : TEXCOORD4;
-                nointerpolation half2 share : TEXCOORD5;
+                nointerpolation half3 share : TEXCOORD5;
                 half bough : TEXCOORD6;
             };
 
@@ -72,8 +72,8 @@ Shader "Afterfall/Woods Bark"
 
             half4 ColourFragment(Varyings input) : SV_Target0
             {
-                WoodsDissolve(input.share, input.positionCS.xy);
-                AfterfallClearView(input.positionWS, input.positionCS.xy, input.bough);
+                WoodsDissolve(input.share.xy, input.positionCS.xy);
+                AfterfallClearView(input.positionWS, input.share.z, input.bough);
                 int kind = (int)(input.uv.z + 0.5);
                 half4 bark = SAMPLE_TEXTURE2D_ARRAY(_BarkMap, sampler_BarkMap, input.uv.xy, kind);
                 half3 stem = normalize(input.normalWS);
@@ -140,7 +140,7 @@ Shader "Afterfall/Woods Bark"
                 UNITY_SETUP_INSTANCE_ID(input);
                 float3 positionWS;
                 float4 positionCS;
-                half2 share;
+                half3 share;
                 BarkPoint(input, positionWS, positionCS, share);
                 return share.x < 0.5h || share.y >= 0.5h ? WOODS_NOWHERE : LampClip(positionWS, TransformObjectToWorldNormal(input.normalOS));
             }
@@ -171,7 +171,7 @@ Shader "Afterfall/Woods Bark"
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
-                nointerpolation half2 share : TEXCOORD0;
+                nointerpolation half3 share : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
                 half bough : TEXCOORD2;
             };
@@ -187,8 +187,8 @@ Shader "Afterfall/Woods Bark"
 
             half DepthFragment(Varyings input) : SV_TARGET
             {
-                WoodsDissolve(input.share, input.positionCS.xy);
-                AfterfallClearView(input.positionWS, input.positionCS.xy, input.bough);
+                WoodsDissolve(input.share.xy, input.positionCS.xy);
+                AfterfallClearView(input.positionWS, input.share.z, input.bough);
                 return input.positionCS.z;
             }
             ENDHLSL

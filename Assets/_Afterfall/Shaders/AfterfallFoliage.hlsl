@@ -16,6 +16,13 @@ float3 FoliageWorld(float3 positionOS, float2 uv)
     return positionWS;
 }
 
+// A spray's turn to give way to the camera, from where it grows. Both triangles of a card begin at that corner
+// (MeshFactory.Sprays), so without interpolation it is one number for the whole card.
+half FoliageTurn(float3 positionOS)
+{
+    return AfterfallClearViewTurn(dot(positionOS, float3(12.99, 78.23, 37.72)));
+}
+
 // Seen from its edge a card is a bundle of streaks, so it dissolves before it gets there.
 half FoliageFacing(float3 positionWS)
 {

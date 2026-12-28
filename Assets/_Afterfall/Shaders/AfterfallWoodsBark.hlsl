@@ -19,12 +19,13 @@ half BarkBough(Attributes input)
     return half(saturate(input.sway.x * 1000.0));
 }
 
-void BarkPoint(Attributes input, out float3 positionWS, out float4 positionCS, out half2 share)
+// share: how much of this level has come and gone (WoodsShare), and the bough's turn to give way to the camera.
+void BarkPoint(Attributes input, out float3 positionWS, out float4 positionCS, out half3 share)
 {
     float3 pivot = AfterfallObjectPivotWS();
-    share = WoodsShare(pivot, _WoodFade);
+    share = half3(WoodsShare(pivot, _WoodFade), AfterfallClearViewTurn(input.sway.y));
     positionWS = WoodsMove(TransformObjectToWorld(input.positionOS.xyz), pivot, input.sway, 0.0);
-    positionCS = WoodsHidden(share) ? WOODS_NOWHERE : TransformWorldToHClip(positionWS);
+    positionCS = WoodsHidden(share.xy) ? WOODS_NOWHERE : TransformWorldToHClip(positionWS);
 }
 
 #endif

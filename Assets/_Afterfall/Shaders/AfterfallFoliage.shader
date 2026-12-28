@@ -57,6 +57,7 @@ Shader "Afterfall/Foliage"
                 half4 color : TEXCOORD2;
                 float2 uv : TEXCOORD3;
                 half4 fogFactorAndVertexLight : TEXCOORD4;
+                nointerpolation half turn : TEXCOORD5;
             };
 
             Varyings FoliageVertex(Attributes input)
@@ -64,6 +65,7 @@ Shader "Afterfall/Foliage"
                 Varyings output = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
                 output.positionWS = FoliageWorld(input.positionOS.xyz, input.uv);
+                output.turn = FoliageTurn(input.positionOS.xyz);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.uv = input.uv;
@@ -92,7 +94,7 @@ Shader "Afterfall/Foliage"
             {
                 half4 leaf = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
                 clip(leaf.a * FoliageFacing(input.positionWS) - _Cutoff);
-                AfterfallClearView(input.positionWS, input.positionCS.xy, 1.0h);
+                AfterfallClearView(input.positionWS, input.turn, 1.0h);
                 half3 crown = normalize(input.normalWS);
                 half3 across = normalize(cross(crown, half3(0.12h, 1.0h, 0.07h)));
                 half2 slope = leaf.gb * 2.0h - 1.0h;
@@ -221,6 +223,7 @@ Shader "Afterfall/Foliage"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
+                nointerpolation half turn : TEXCOORD2;
             };
 
             Varyings DepthVertex(Attributes input)
@@ -228,6 +231,7 @@ Shader "Afterfall/Foliage"
                 Varyings output;
                 UNITY_SETUP_INSTANCE_ID(input);
                 output.positionWS = FoliageWorld(input.positionOS.xyz, input.uv);
+                output.turn = FoliageTurn(input.positionOS.xyz);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.uv = input.uv;
                 return output;
@@ -236,7 +240,7 @@ Shader "Afterfall/Foliage"
             half DepthFragment(Varyings input) : SV_TARGET
             {
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a * FoliageFacing(input.positionWS) - _Cutoff);
-                AfterfallClearView(input.positionWS, input.positionCS.xy, 1.0h);
+                AfterfallClearView(input.positionWS, input.turn, 1.0h);
                 return input.positionCS.z;
             }
             ENDHLSL
