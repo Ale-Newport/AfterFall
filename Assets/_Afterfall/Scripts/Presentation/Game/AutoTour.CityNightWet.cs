@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Afterfall.Presentation
 {
-    /// <summary>What wet ground may show at night: no more light than the shop before which it lies.</summary>
+    /// <summary>What wet ground may show at night: no more light than the shop before which it lies, and no window that is not there.</summary>
     public sealed partial class AutoTour
     {
         // The last picture, to ask it for the brightness of a place in the world: 0 to 255, below 0 where the place is out of sight.
@@ -132,5 +132,53 @@ namespace Afterfall.Presentation
         }
 
         private static Vector2 Level(Vector3 v) => new Vector2(v.x, v.z);
+
+        // Of the road before the camera, place by place, how bright it is.
+        private float[] _wetRoad;
+
+        /// <summary>
+        /// The road before the camera on the lowest quality, which mirrors no lamp: in the rain (first) and then dry. Its puddles may show
+        /// sky and walls, but no place may be much brighter than the dry road: that would be the light of a window nobody has lit.
+        /// </summary>
+        private IEnumerator RoadOnLow(GameController gc, bool wet)
+        {
+            yield return TakePixels();
+            Camera view = gc.CameraRig.Camera;
+            WorldLayout layout = gc.Session.World.Layout;
+            Vector3 eye = view.transform.position, ahead = Vector3.ProjectOnPlane(view.transform.forward, Vector3.up).normalized, right = Vector3.Cross(Vector3.up, ahead);
+            const int rows = 116, columns = 151;
+            const float step = .2f;
+            var road = new float[rows * columns];
+            Vector3 Place(int i) => Trodden(layout, eye + ahead * (3f + i / columns * step) + right * ((i % columns - columns / 2) * step));
+            for (int i = 0; i < road.Length; i++)
+            {
+                Vector3 at = Place(i);
+                Vec3 world = at.ToSim();
+                // A car's lamps light the road and shine in it.
+                bool car = false;
+                foreach (StreetTraffic.Car near in gc.Session.Traffic.NearbyCars) car |= Vec3.DistanceXZ(near.Vehicle.Position, world) < 16f;
+                road[i] = car ? -1f : ShownAt(view, at, hidden: true);
+            }
+            if (wet)
+            {
+                _wetRoad = road;
+                yield break;
+            }
+            if (_wetRoad == null) yield break;
+            int seen = 0, bright = 0;
+            float most = 0f;
+            for (int i = 0; i < road.Length; i++)
+            {
+                if (road[i] < 0f || _wetRoad[i] < 0f) continue;
+                seen++;
+                float more = _wetRoad[i] - road[i];
+                if (more < 50f || !Sees(eye, Place(i))) continue;
+                bright++;
+                most = Mathf.Max(most, more);
+            }
+            _wetRoad = null;
+            if (seen < road.Length / 5) Line($"Cars stand on the road: only {seen} of its {road.Length} places could be compared on low");
+            else Check(bright < seen * .001f, $"No puddle on low mirrors a lit window that is not there: {bright} of {seen} places of the road are much brighter in the rain, by at most {most:0} of 255");
+        }
     }
 }

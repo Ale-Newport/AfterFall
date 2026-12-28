@@ -238,15 +238,15 @@ namespace Afterfall.Presentation
             Line($"The processor spends {watch.Elapsed.TotalMilliseconds / frames:0.000} ms a frame on it at {label}");
         }
 
-        /// <summary>The same picture on the lowest quality, and back.</summary>
-        private IEnumerator OnLow(GameController gc, string name, Action aim, bool horizon = false)
+        /// <summary>The same picture on the lowest quality, what else is to be looked at there, and back.</summary>
+        private IEnumerator OnLow(GameController gc, string name, Action aim, Func<IEnumerator> more = null)
         {
             int before = QualitySettings.GetQualityLevel();
             QualitySettings.SetQualityLevel(0, true);
             QualitySettings.vSyncCount = 0;
             yield return Seconds(1.5f);
             yield return NightShot(gc, name + "_on_low", aim, 1.5f);
-            if (horizon) yield return SkyMeetsLand(gc, name.Replace('_', ' ') + " on low");
+            if (more != null) yield return more();
             QualitySettings.SetQualityLevel(before, true);
             QualitySettings.vSyncCount = 0;
             yield return Seconds(1.5f);
@@ -587,6 +587,7 @@ namespace Afterfall.Presentation
                 yield return Seconds(2f);
                 string name = QualitySettings.names[level].ToLowerInvariant();
                 yield return NightShot(gc, "boulevard_rain_on_" + name, () => Aim(gc, v), 2f);
+                if (level == 0) yield return RoadOnLow(gc, true);
                 Line($"{name}: {gc.CityNight.Mirrors.Shown} lights in the wet street, {gc.StreetLightsShining} real lamps");
                 yield return MeasureFrames("the boulevard in the rain on " + name, 3f);
             }
@@ -597,7 +598,7 @@ namespace Afterfall.Presentation
             SkipTo(gc, 21.0);
             gc.Wet.Settle();
             gc.Mist.Settle();
-            yield return OnLow(gc, "boulevard_dry", () => Aim(gc, v));
+            yield return OnLow(gc, "boulevard_dry", () => Aim(gc, v), () => RoadOnLow(gc, false));
             Film(gc, false);
         }
 
@@ -645,7 +646,7 @@ namespace Afterfall.Presentation
                     yield return NightShot(gc, name + "_" + sky, Look, 2.5f);
                     Line($"The sky from the {name}, {sky}: {gc.CityNight.Sky.Strongest:0.000} over the land, {gc.CityNight.Sky.Overhead:0.000} overhead; {gc.CityNight.Sky.Share:0%} of the light burns");
                     if (name == "hill") yield return SkyMeetsLand(gc, sky);
-                    if (sky == "overcast") yield return OnLow(gc, name + "_overcast", Look, name == "hill");
+                    if (sky == "overcast") yield return OnLow(gc, name + "_overcast", Look, name == "hill" ? () => SkyMeetsLand(gc, "hill overcast on low") : (Func<IEnumerator>)null);
                 }
                 gc.Session.Weather.Hold(WeatherKind.Overcast);
                 yield return Until(() => gc.Session.WeatherNow.Rain < 0.02f, 60f);

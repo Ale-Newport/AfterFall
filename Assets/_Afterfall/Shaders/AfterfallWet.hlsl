@@ -68,8 +68,9 @@ float AfterfallInside(float3 at, float away)
 }
 
 // How much of the sky a mirror on the ground sees past the walls around it, and how far along the
-// reflected ray the first wall stands: steps wider and wider apart, then halved around the hit.
-half AfterfallSkyInMirror(float3 positionWS, float3 ray, out float wall)
+// reflected ray the first wall stands: steps wider and wider apart, then halved around the hit. Three times is enough for the wall
+// alone; its windows would be torn into scales.
+half AfterfallSkyInMirror(float3 positionWS, float3 ray, int halvings, out float wall)
 {
     wall = 0.0;
     if (_AfterfallRoofRect.w < 1.0) return 1.0h;
@@ -81,7 +82,7 @@ half AfterfallSkyInMirror(float3 positionWS, float3 ray, out float wall)
         inside = max(inside, here);
     }
     float open = wall / 1.42;
-    for (int k = 0; k < 3; k++)
+    for (int k = 0; k < halvings; k++)
     {
         float middle = 0.5 * (open + wall);
         if (AfterfallInside(positionWS + ray * middle, middle) > 0.5) wall = middle;
@@ -90,20 +91,26 @@ half AfterfallSkyInMirror(float3 positionWS, float3 ray, out float wall)
     return half(1.0 - inside);
 }
 
-// The light a plastered wall sends back, whichever way it faces, with rows of windows: dark by day, some of
-// them lit after dark while the mains (power) are on. at: a point on it, its height counted from the street.
-// clear: how sharp the mirror is.
-half3 AfterfallWallLight(half3 facing, float3 at, half clear, half power)
+// The lamps' light on a wall somewhere before a mirror: of the street before it, and an even share of what shines from its windows.
+// Which of them are lit nobody knows here, so none is drawn: only the picture of the frame before shows real ones.
+half3 AfterfallLampsOnWall(float3 wallWS, half3 facing)
+{
+    UNITY_BRANCH
+    if (_AfterfallCity.x <= 0.0) return half3(0.0h, 0.0h, 0.0h);
+    return AfterfallStreetLight(wallWS, facing, facing) * 0.5h + half3(1.0h, 0.64h, 0.36h) * (0.1h * _AfterfallCity.x * _AfterfallCity.w * AfterfallMains(wallWS));
+}
+
+// The light a plastered wall sends back, whichever way it faces, by day with rows of dark windows. at: a point on it, its height
+// counted from the street. clear: how sharp the mirror is. lamps: AfterfallLampsOnWall.
+half3 AfterfallWallLight(half3 facing, float3 at, half clear, half3 lamps)
 {
     Light sun = GetMainLight();
     half3 light = SampleSH(facing) + sun.color * (0.6h * saturate(dot(facing, sun.direction)));
     light = lerp(dot(light, half3(0.3h, 0.59h, 0.11h)), light, 0.45h);
-    float2 bay = float2((at.x + at.z) / 2.9, at.y / 3.1);
-    float2 pane = abs(frac(bay) - float2(0.5, 0.55));
-    half window = smoothstep(0.31h, 0.21h, half(pane.x)) * smoothstep(0.29h, 0.2h, half(pane.y)) * clear;
-    half3 lampColour;
-    half lamp = AfterfallRoomLamp(int2((int)floor(bay.x) & 255, (int)floor(bay.y)), power, lampColour) * _AfterfallCity.x;
-    return light * lerp(0.56h, 0.15h, window) + lampColour * (window * lamp * 0.8h);
+    float2 pane = abs(frac(float2((at.x + at.z) / 2.9, at.y / 3.1)) - float2(0.5, 0.55));
+    // After dark a window is lit or it is not, and here nobody knows.
+    half window = smoothstep(0.31h, 0.21h, half(pane.x)) * smoothstep(0.29h, 0.2h, half(pane.y)) * clear * (1.0h - (half)_AfterfallCity.x);
+    return light * lerp(0.56h, 0.15h, window) + lamps;
 }
 
 // Slope of the rings drops leave on standing water.
@@ -175,7 +182,7 @@ void AfterfallPolished(float3 positionWS, half3 normalWS, half3 albedo, half met
                 float3 before = positionWS + normalWS * 1.2;
                 half hidden = AfterfallWallAhead(before, ray) * AfterfallExposure(before) * (counts - seen.a);
                 half3 facing = half3(SafeNormalize(float3(-ray.x, 0.02, -ray.z)));
-                mirrored += hidden * occlusion * lerp(AfterfallWallLight(facing, before, 0.0h, 0.0h), SampleSH(half3(0.0h, 1.0h, 0.0h)) * 0.3h, saturate(-ray.y * 14.0h));
+                mirrored += hidden * occlusion * lerp(AfterfallWallLight(facing, before, 0.0h, half3(0.0h, 0.0h, 0.0h)), SampleSH(half3(0.0h, 1.0h, 0.0h)) * 0.3h, saturate(-ray.y * 14.0h));
                 lost = hidden * albedo * (1.0h - metallic) * occlusion * SampleSH(normalWS);
                 seen.a += hidden;
             }
@@ -252,11 +259,11 @@ void AfterfallWetGround(float3 positionWS, half3 groundNormal, half sealedness,
                 if (seen.a < 0.98h)
                 {
                     float stands;
-                    half hidden = (1.0h - AfterfallSkyInMirror(positionWS, ray, stands)) * (1.0h - seen.a);
+                    half hidden = (1.0h - AfterfallSkyInMirror(positionWS, ray, 6, stands)) * (1.0h - seen.a);
                     half3 facing = half3(SafeNormalize(float3(-ray.x, 0.0, -ray.z)));
                     float3 at = ray * stands + float3(p.x, 0.0, p.y);
                     half clear = water * saturate(1.6 - length(positionWS - _WorldSpaceCameraPos) / 35.0);
-                    mirror_ += hidden * AfterfallWallLight(facing, at, clear, AfterfallMains(positionWS));
+                    mirror_ += hidden * AfterfallWallLight(facing, at, clear, AfterfallLampsOnWall(positionWS + ray * stands, facing));
                     wall += hidden;
                 }
                 emission += shine * (mirrored * mirror_ + wall * albedo * occlusion * SampleSH(normalWS));
