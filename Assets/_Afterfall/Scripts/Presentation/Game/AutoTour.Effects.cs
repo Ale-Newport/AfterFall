@@ -102,7 +102,7 @@ namespace Afterfall.Presentation
                         yield return GroundAhead(v => seen = v);
                         ground[(place, h, sky)] = seen;
                         string name = $"effects_{(place == places[0] ? 20 : 21)}_{place}_{hours[h]}{sky.ToString().ToLowerInvariant()}";
-                        Check(seen >= 3f, $"{name}: the ground beside the survivor is not black (median {seen:0.0} of 255, at least 3)");
+                        Check(seen >= 6.5f, $"{name}: the ground beside the survivor is not black (median {seen:0.0} of 255, at least 6.5)");
                         yield return Capture(name);
                     }
                 }
