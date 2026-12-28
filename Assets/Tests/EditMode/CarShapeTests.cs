@@ -420,6 +420,27 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
+        /// <summary>The racks of the quad stand on it: their struts go down into the cowl and into the guards.</summary>
+        [Test]
+        public void RacksOfTheQuad_StandOnIt([Values(0, 1)] int level)
+        {
+            CarMesh body = Car("atv", level).Body.Mesh;
+            foreach ((float x, float z) in new[] { (0.198f, 0.68f), (0.209f, -0.76f) })
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    float foot = body.Vertices.Where(v => v.K.X == (float)CarStuff.Plastic && MathF.Abs(v.P.X - side * x) < 0.016f && MathF.Abs(v.P.Z - z) < 0.016f && v.P.Y > 0.6f).Min(v => v.P.Y), skin = float.MinValue;
+                    for (int t = 0; t < body.Solid.Count; t += 3)
+                    {
+                        Vector3 a = body.Vertices[body.Solid[t]].P, b = body.Vertices[body.Solid[t + 1]].P, c = body.Vertices[body.Solid[t + 2]].P, from = new Vector3(side * x, 2f, z);
+                        if (body.Vertices[body.Solid[t]].K.X != (float)CarStuff.Paint || !Crosses(from, new Vector3(side * x, 0.5f, z), a, b, c)) continue;
+                        Vector3 n = Vector3.Cross(b - a, c - a);
+                        skin = MathF.Max(skin, a.Y + ((a.X - from.X) * n.X + (a.Z - from.Z) * n.Z) / n.Y);
+                    }
+                    Assert.Greater(skin, 0.6f);
+                    Assert.Less(foot, skin - 0.002f, $"the strut at {side * x}, {z} ends in the air");
+                }
+        }
+
         /// <summary>The first solid face a ray meets, by one of its corners, or -1.</summary>
         private static int First(CarMesh mesh, Vector3 from, Vector3 way, out float far)
         {

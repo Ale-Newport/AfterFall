@@ -152,7 +152,7 @@ namespace Afterfall.Presentation.Art
                 body.Mesh.Add(Rod(V(x, y, z0 + inset * 0.2f), V(x, y, z1 - inset * 0.2f), 0.008f, Math.Max(4, fine - 2), false).Dress(coat));
             }
             if (_level == 2) return;
-            foreach (float s in new[] { -1f, 1f }) body.Mesh.Add(Rod(V(s * half * 0.7f, y, (z0 + z1) * 0.5f), V(s * half * 0.55f, y - 0.16f, (z0 + z1) * 0.5f), 0.011f, fine).Dress(coat));
+            foreach (float s in new[] { -1f, 1f }) body.Mesh.Add(Rod(V(s * half * 0.7f, y, (z0 + z1) * 0.5f), V(s * half * 0.55f, y - 0.235f, (z0 + z1) * 0.5f), 0.011f, fine).Dress(coat));
         }
     }
 }
