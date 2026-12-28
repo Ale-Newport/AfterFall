@@ -134,7 +134,6 @@ namespace Afterfall.Presentation.UI
 
         private void AddAreaSettings(AppSettings s)
         {
-            GraphicsSettings(s);
             SoundSettings(s);
             CombatSettings(s);
             ConditionSettings(s);

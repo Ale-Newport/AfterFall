@@ -231,7 +231,8 @@
 .unity-scroller .unity-base-slider__dragger:hover:enabled { background-color: rgb(196, 170, 108); }
 .unity-scroller .unity-base-slider__dragger:active:enabled { background-color: rgb(238, 205, 120); }
 
-/* Sliders: a dark groove that fills up to a round grip */
+/* Sliders: a dark groove that fills up to a round grip, and at the right what it is set to */
+.slider-value { width: 58px; flex-shrink: 0; margin-left: 10px; align-self: center; -unity-text-align: middle-right; color: rgb(226, 214, 180); }
 .unity-base-slider--horizontal { min-height: 24px; }
 .unity-base-slider--horizontal .unity-base-slider__tracker { height: 6px; margin-top: -3px; border-width: 1px; border-color: rgb(74, 70, 56); border-radius: 3px; background-color: rgb(16, 17, 15); }
 .unity-base-slider--horizontal .unity-base-slider__tracker:hover:enabled { background-color: rgb(24, 25, 21); }
@@ -597,10 +598,10 @@
 .map-rest > * > * > * { flex-shrink: 0; }
 .map-credit { margin-top: 6px; }
 .map-credit-text { font-size: 11px; color: rgb(150, 146, 134); white-space: normal; flex-shrink: 1; flex-grow: 1; }
-.map-legend { margin-top: 8px; }
 .map-scale { align-items: center; }
 /* A bar with its two ends turned up, as on a printed map */
 .map-scale-bar { height: 7px; margin-right: 8px; flex-shrink: 0; border-color: rgb(206, 200, 184); border-width: 0 2px 2px 2px; }
+.map-legend { margin-top: 8px; }
 .map-keys { flex-direction: row; flex-wrap: wrap; margin-top: 2px; margin-bottom: 4px; }
 .map-key { flex-direction: row; align-items: center; width: 50%; margin-bottom: 3px; }
 .map-key-patch { width: 18px; height: 13px; flex-shrink: 0; margin-right: 8px; border-width: 1px; border-color: rgba(0, 0, 0, 0.7); border-radius: 2px; }

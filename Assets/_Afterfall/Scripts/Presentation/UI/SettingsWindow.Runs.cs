@@ -9,8 +9,7 @@ namespace Afterfall.Presentation.UI
     {
         partial void RunsSettings(AppSettings s)
         {
-            var pad = _body.Put(new Slider("Controller sensitivity", 0.2f, 3f) { fill = true, value = s.PadSensitivity });
-            pad.RegisterValueChangedCallback(e => { s.PadSensitivity = e.newValue; Apply(); });
+            Slide("Controller sensitivity", 0.2f, 3f, s.PadSensitivity, Times, v => s.PadSensitivity = v);
             var menu = _body.Put(new Toggle("Living main menu (a street of the game's world behind it)") { value = s.LivingMenu });
             menu.RegisterValueChangedCallback(e => { s.LivingMenu = e.newValue; Apply(); });
         }
