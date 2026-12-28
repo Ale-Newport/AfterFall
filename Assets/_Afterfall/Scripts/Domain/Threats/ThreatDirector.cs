@@ -121,7 +121,7 @@ namespace Afterfall.Domain.Threats
         {
             double angle = Math.Atan2(dir.X, dir.Z) * 180.0 / Math.PI;
             if (angle < 0) angle += 360;
-            string[] names = { "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west" };
+            string[] names = { "north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest" };
             return names[(int)Math.Round(angle / 45.0) % 8];
         }
     }

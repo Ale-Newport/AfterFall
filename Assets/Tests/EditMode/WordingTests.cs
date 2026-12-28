@@ -9,6 +9,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Survival;
+using Afterfall.Domain.Threats;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
 using Afterfall.Services;
@@ -53,6 +54,19 @@ namespace Afterfall.Tests
             var wrong = new List<string>();
             foreach (string file in Directory.GetFiles(TestSupport.ScriptsDirectory(), "*.cs", SearchOption.AllDirectories))
                 foreach (Match m in numberFirst.Matches(File.ReadAllText(file))) wrong.Add(Path.GetFileName(file) + ": " + m.Value);
+            Assert.IsEmpty(wrong, string.Join("\n", wrong));
+        }
+
+        [Test]
+        public void TheQuartersOfTheCompass_AreWrittenInOneWord()
+        {
+            Assert.AreEqual("northeast", ThreatDirector.Compass(new Vec3(1f, 0f, 1f)));
+            Assert.AreEqual("southwest", ThreatDirector.Compass(new Vec3(-1f, 0f, -1f)));
+            var halves = new Regex(@"^(?!\s*//).*""[^""\n]*\b(north|south)-(east|west)", RegexOptions.IgnoreCase | RegexOptions.Multiline);
+            var wrong = new List<string>();
+            foreach (string file in Directory.GetFiles(TestSupport.ScriptsDirectory(), "*.cs", SearchOption.AllDirectories)
+                .Concat(Directory.GetFiles(TestSupport.ContentDirectory(), "*.json", SearchOption.AllDirectories)))
+                foreach (Match m in halves.Matches(File.ReadAllText(file))) wrong.Add(Path.GetFileName(file) + ": " + m.Value.Trim());
             Assert.IsEmpty(wrong, string.Join("\n", wrong));
         }
 
