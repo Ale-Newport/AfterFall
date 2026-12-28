@@ -226,7 +226,7 @@ namespace Afterfall.Presentation.UI
             {
                 if (!float.TryParse(_coordX.value, NumberStyles.Float, CultureInfo.InvariantCulture, out float x) || !float.TryParse(_coordZ.value, NumberStyles.Float, CultureInfo.InvariantCulture, out float z))
                 {
-                    _gc.Toast("Type the X and Z coordinates in metres (for example 300 and 250).", Severity.Warning);
+                    _gc.Toast("Type the X and Z coordinates in meters (for example 300 and 250).", Severity.Warning);
                     return;
                 }
                 Teleport(new Vector3(x, 0f, z), string.Format(CultureInfo.InvariantCulture, "({0:0}, {1:0})", x, z));

@@ -112,7 +112,7 @@ namespace Afterfall.Domain.World
             V("kingsmoor", "Kingsmoor", "town", 40000, 50000, 140, "A moorland town where the north road meets the lakes road.");
             V("dunmere", "Dunmere", "village", 50500, 51500, 100, "A lakeside village in the lake district.", "Low");
             V("gullhaven", "Gullhaven", "village", 57000, 44000, 90, "A fishing village above the northern cliffs.");
-            V("saltcombe", "Saltcombe", "village", 56000, 9000, 100, "A harbour village behind the southern dunes.");
+            V("saltcombe", "Saltcombe", "village", 56000, 9000, 100, "A harbor village behind the southern dunes.");
             V("fenwick", "Fenwick", "hamlet", 53000, 19000, 70, "Stilted houses in the salt marsh of the estuary.", "High");
             _layout.Pois.Add(new PoiInfo
             {

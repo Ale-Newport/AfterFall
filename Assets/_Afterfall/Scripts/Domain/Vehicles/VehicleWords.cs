@@ -14,6 +14,9 @@ namespace Afterfall.Domain.Vehicles
 
         public static string WithArticle(string noun) => (noun.Length > 0 && "aeiou".IndexOf(char.ToLowerInvariant(noun[0])) >= 0 ? "an " : "a ") + noun;
 
+        /// <summary>A part of a vehicle: "engine", "tires".</summary>
+        public static string Part(VehicleComponent c) => c == VehicleComponent.Tyres ? "tires" : c.ToString().ToLowerInvariant();
+
         /// <summary>The space for cargo: trunk, bed, rack, or the name its definition gives it.</summary>
         public static string Cargo(VehicleDefinition def) =>
             !string.IsNullOrEmpty(def.CargoName) ? def.CargoName : def.Cargo == VehicleCargo.Rack ? "rack" : def.Cargo == VehicleCargo.Bed ? "bed" : "trunk";

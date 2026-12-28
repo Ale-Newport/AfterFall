@@ -205,6 +205,25 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void TheTiresOfAVehicle_AreCalledAlike_WhateverIsSaidOfThem()
+        {
+            GameSession s = TestSupport.NewSession();
+            VehicleState pickup = Seeded(s, "vehicle:hartley_pickup");
+            VehicleDefinition def = s.Vehicles.Def(pickup);
+            StandBy(s, pickup);
+            s.Player.Inventory.TryAdd("hammer", 1);
+            s.Player.Inventory.TryAdd("mechanical_parts", 1);
+            s.Player.Inventory.TryAdd("scrap_metal", 2);
+            pickup.Tyres = 60f;
+            OpResult mended = s.Vehicles.Repair(pickup.Id, VehicleComponent.Tyres);
+            Assert.IsTrue(mended.Ok, mended.Message);
+            StringAssert.StartsWith("Repaired the tires (", mended.Message);
+            pickup.Tyres = pickup.Body = 100f;
+            Assert.AreEqual("The tires need no repair.", VehicleRules.RepairProblem(pickup, VehicleComponent.Tyres, def));
+            Assert.AreEqual("The body needs no repair.", VehicleRules.RepairProblem(pickup, VehicleComponent.Body, def));
+        }
+
+        [Test]
         public void Vehicles_SurviveSaveAndLoad_WithKeysTrunkAndDriver()
         {
             GameSession s = TestSupport.NewSession();

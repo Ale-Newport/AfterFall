@@ -57,7 +57,7 @@
   },
   {
     "id": "drive", "group": "The first week", "text": "Get a vehicle running", "trigger": "Drive", "after": [ "first_night" ],
-    "teach": "Look for the key in the ignition, the glovebox or a house near it. It needs fuel, a battery with charge and working tyres. Fuel comes from pumps and other tanks."
+    "teach": "Look for the key in the ignition, the glovebox or a house near it. It needs fuel, a battery with charge and working tires. Fuel comes from pumps and other tanks."
   },
   {
     "id": "crop", "group": "The first week", "text": "Dig a plot to grow food", "trigger": "Build", "target": "planter_bed|tilled_plot|clay_pot_planter", "after": [ "workbench" ],

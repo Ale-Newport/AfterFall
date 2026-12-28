@@ -542,9 +542,9 @@ namespace Afterfall.Domain.Vehicles
 
         /// <summary>Why a component cannot be repaired whatever is carried ("" when it can): it is sound, or the hood is shut over it.</summary>
         public static string RepairProblem(VehicleState v, VehicleComponent c, VehicleDefinition def) =>
-            Condition(v, c) >= 99.5f ? $"The {c.ToString().ToLowerInvariant()} needs no repair."
+            Condition(v, c) >= 99.5f ? $"The {VehicleWords.Part(c)} {(c == VehicleComponent.Tyres ? "need" : "needs")} no repair."
             : (c == VehicleComponent.Engine || c == VehicleComponent.Battery) && def != null && def.HasHood && !v.HoodOpen
-                ? $"Open the hood first to get at the {c.ToString().ToLowerInvariant()}." : "";
+                ? $"Open the hood first to get at the {VehicleWords.Part(c)}." : "";
 
         /// <summary>One repair of a component with materials from <paramref name="from"/>; <paramref name="skill"/> scales the condition it brings back.</summary>
         public static OpResult Repair(VehicleState v, VehicleComponent c, Inventory from, bool hasHammer, VehicleDefinition def = null, float skill = 1f)
@@ -568,7 +568,7 @@ namespace Afterfall.Domain.Vehicles
                 case VehicleComponent.Tyres: v.Tyres = Math.Min(100f, v.Tyres + 50f * skill); break;
                 default: v.Battery = 100f; break;
             }
-            return OpResult.Success($"Repaired the {c.ToString().ToLowerInvariant()} ({Condition(v, c):0}%).");
+            return OpResult.Success($"Repaired the {VehicleWords.Part(c)} ({Condition(v, c):0}%).");
         }
 
         /// <summary>

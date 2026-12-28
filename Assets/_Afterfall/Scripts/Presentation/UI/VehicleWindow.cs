@@ -224,18 +224,18 @@ namespace Afterfall.Presentation.UI
             }
             foreach (var kv in _repair)
             {
-                string part = kv.Key.ToString();
+                string part = VehicleWords.Part(kv.Key), title = char.ToUpperInvariant(part[0]) + part.Substring(1);
                 bool worn = VehicleRules.Condition(v, kv.Key) < 99.5f;
                 string why = VehicleRules.RepairProblem(v, kv.Key, def);
                 kv.Value.SetEnabled(why.Length == 0);
                 if (why.Length > 0)
                 {
-                    kv.Value.text = worn ? $"{part}, worn: open the hood to repair it" : $"{part}: no repair needed";
+                    kv.Value.text = worn ? $"{title}, worn: open the hood to repair it" : $"{title}: no repair needed";
                     continue;
                 }
                 var cost = new List<string>();
                 foreach (ItemAmount a in VehicleRules.RepairCost(kv.Key)) cost.Add(Names.Counted(a.Quantity, items.NameOf(a.ItemId)));
-                kv.Value.text = $"Repair the {part.ToLowerInvariant()} ({string.Join(", ", cost)}{(kv.Key == VehicleComponent.Battery ? "" : " + hammer")})";
+                kv.Value.text = $"Repair the {part} ({string.Join(", ", cost)}{(kv.Key == VehicleComponent.Battery ? "" : " + hammer")})";
             }
             string problem = "";
             switch (_mode)
