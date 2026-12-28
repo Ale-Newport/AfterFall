@@ -88,7 +88,7 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// A piece of the wall of a storey that is built (<see cref="Piece"/>), whose openings are real: the shader is told in which
-        /// bays there is a window, for the dirt that runs from the sills.
+        /// bays there is a window it knows, for the dirt that runs from the sills.
         /// </summary>
         internal static void Clad(MeshBuilder f, PlanWall wall, int style, bool office, float width, float depth, int side, float t0, float t1, float y0, float y1, float lift)
         {
@@ -100,7 +100,7 @@ namespace Afterfall.Presentation
                 if (wide && (bay < 0 || bay > last)) return Blank;
                 float middle = WallWindows.Middle(length, Mathf.Clamp(bay, 0, last)) - start;
                 foreach (PlanOpening o in wall.Openings)
-                    if (o.Kind == PlanOpeningKind.Window && Mathf.Abs(o.Center - middle) < 1f) return o.Bottom < 0.75f ? Tall : 0f;
+                    if (o.Kind == PlanOpeningKind.Window && Mathf.Abs(o.Center - middle) < 1f) return !WallWindows.Paints(o) ? Blank : o.Bottom < 0.75f ? Tall : 0f;
                 return Blank;
             }
             while (t0 < t1 - 0.001f)
@@ -138,15 +138,15 @@ namespace Afterfall.Presentation
             }
         }
 
-        /// <summary>The same for the skyline: a window in every bay, in as few pieces as it takes.</summary>
-        internal static void FarWalls(MeshBuilder f, Color finish, int style, bool office, float width, float depth, float y0, float y1)
+        /// <summary>The same for the skyline: a window in every bay, or in none for what has other windows than these, in as few pieces as it takes.</summary>
+        internal static void FarWalls(MeshBuilder f, Color finish, int style, bool office, float width, float depth, float y0, float y1, bool windows)
         {
             finish.a = Code(style, false);
             f.Color = finish;
             for (int side = 0; side < 4; side++)
             {
                 float half = ((side & 1) == 0 ? width : depth) * 0.5f;
-                Piece(f, style, office, width, depth, side, -half, half, y0, y1);
+                Piece(f, style, office, width, depth, side, -half, half, y0, y1, 0f, windows ? 0f : Blank);
             }
         }
     }

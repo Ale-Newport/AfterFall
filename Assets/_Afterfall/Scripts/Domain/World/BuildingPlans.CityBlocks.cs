@@ -28,7 +28,7 @@ namespace Afterfall.Domain.World
             public float Width, Depth, FloorHeight;
             public int Floors;
 
-            /// <summary>"brick", "render", "concrete", "stone" or "corrugated" (no windows).</summary>
+            /// <summary>"brick", "render", "concrete", "stone" or <see cref="Sheeting"/>.</summary>
             public string Facade;
 
             /// <summary>Colour variant of the facade (0..7).</summary>
@@ -42,7 +42,16 @@ namespace Afterfall.Domain.World
             public float RoofY => 0.15f + Floors * FloorHeight;
             public const float ParapetHeight = 0.9f;
             public float TotalHeight => RoofY + ParapetHeight;
+
+            /// <summary>False for a warehouse and a church, whose windows are none of those a facade paints (<see cref="WallWindows.Laid"/>).</summary>
+            public bool PaintedWindows => Kind != "city_shed" && Kind != "city_church";
         }
+
+        /// <summary>The finish of a warehouse: sheets of metal, without the shader of the facades and its windows.</summary>
+        public const string Sheeting = "corrugated";
+
+        /// <summary>Whether machinery stands on the flat roof of a city building with this many storeys: not on a hall, and on a high rise the penthouse encloses it.</summary>
+        public static bool HasRoofPlant(int floors) => floors >= 3 && floors < 10;
 
         public static bool IsCityBlock(string kind) =>
             kind == "city_tower" || kind == "city_midrise" || kind == "city_terrace" || kind == "city_semi" || kind == "city_shed" || kind == "city_church";
@@ -86,7 +95,7 @@ namespace Afterfall.Domain.World
                     s.Depth = SnapBays(sizeZ, 9f);
                     s.Floors = 1;
                     s.FloorHeight = Math.Max(4.5f, Math.Min(9f, sizeY - 0.8f));
-                    s.Facade = "corrugated";
+                    s.Facade = Sheeting;
                     break;
                 default: // church
                     s.Width = SnapBays(sizeX, 10.8f);

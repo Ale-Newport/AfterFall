@@ -94,9 +94,6 @@ namespace Afterfall.Tests
                         if (!windows.Has(side, w.Floor, bay)) problems.Add($"{plan.Id}: no window at side {side}, floor {w.Floor}, bay {bay}");
                         // The street draws a window in the middle of its bay: the real one has to be there.
                         if (Math.Abs(WallWindows.Middle(length, bay) - start - o.Center) > 0.05f) problems.Add($"{plan.Id}: a window beside the middle of bay {bay} of side {side}");
-                        // A warehouse has no facade to draw them: its outside takes their size from here.
-                        if (plan.Facade == "corrugated" && (Math.Abs(windows.Width - o.Width) > 0.001f || Math.Abs(windows.Bottom - plan.FloorY(0) - o.Bottom) > 0.001f || Math.Abs(windows.Top - plan.FloorY(0) - o.Top) > 0.001f))
-                            problems.Add($"{plan.Id}: the size of the window in bay {bay} of side {side}");
                         if ((windows.TallRow(side, w.Floor) >> bay & 1UL) != 0UL != o.Bottom < 0.75f) problems.Add($"{plan.Id}: the height of the window in bay {bay} of side {side}");
                     }
                 }
@@ -114,23 +111,68 @@ namespace Afterfall.Tests
             Assert.Greater(bare, 100, "walls without a window behind them are what this is for");
         }
 
+        // Every kind of building, the halls and churches among them: what the shader does not paint is laid onto the walls, both
+        // from the street and on the shell, in the size it has in the plan.
+        [Test]
+        public void EveryWindowOfEveryKindOfBuilding_IsPaintedInItsOwnSizeOrLaid([Values(true, false)] bool coast)
+        {
+            var kinds = new Dictionary<string, (int Painted, int Laid)>();
+            var problems = new List<string>();
+            foreach (PropPlacement b in Blocks(coast))
+            {
+                WallWindows windows = BuildingPlans.WindowsOf(b);
+                if (windows == null) continue;
+                BuildingPlan plan = BuildingPlans.PlaceCityBlock(b).Plan;
+                StreetFront front = BuildingPlans.FrontOf(b);
+                kinds.TryGetValue(b.Kind, out (int Painted, int Laid) count);
+                var laid = windows.Laid.ToList();
+                foreach (PlanWall w in plan.Walls.Where(w => w.Exterior))
+                {
+                    int side = w.AlongX ? (w.Z0 > 0f ? 0 : 2) : (w.X0 > 0f ? 1 : 3);
+                    float length = w.AlongX ? plan.Width : plan.Depth, start = w.AlongX ? Math.Min(w.X0, w.X1) : Math.Min(w.Z0, w.Z1), floor = plan.FloorY(w.Floor);
+                    foreach (PlanOpening o in w.Openings.Where(o => o.Kind == PlanOpeningKind.Window))
+                    {
+                        float along = start + o.Center;
+                        string what = $"{plan.Id}: a window {o.Bottom:0.00} to {o.Top:0.00} m up, {o.Width:0.00} m wide, on side {side}, floor {w.Floor}";
+                        if (laid.RemoveAll(l => l.Side == side && Math.Abs(l.Along - along) < 0.001f && Math.Abs(l.Width - o.Width) < 0.001f && Math.Abs(l.Bottom - floor - o.Bottom) < 0.001f && Math.Abs(l.Top - floor - o.Top) < 0.001f) == 1)
+                        {
+                            count.Laid++;
+                            continue;
+                        }
+                        count.Painted++;
+                        if (plan.Facade == BuildingPlans.Sheeting) problems.Add(what + " has no facade to paint it");
+                        if ((windows.PaintedRow(side, w.Floor) >> WallWindows.BayAt(length, along) & 1UL) == 0UL) problems.Add(what + " is neither painted nor laid");
+                        bool tall = o.Bottom < 0.75f, shop = side == 0 && w.Floor == 0 && along > front.From && along < front.To;
+                        if (Math.Abs(o.Bottom - (tall ? 0.6f : 0.9f)) > 0.05f || Math.Abs(o.Top - (tall ? 2.9f : 2.3f)) > 0.05f) problems.Add(what + " is painted in another size");
+                        if (Math.Abs(o.Width - 1.6f) > 0.05f && !shop) problems.Add(what + " is painted 1.6 m wide");
+                    }
+                }
+                if (laid.Count > 0) problems.Add($"{plan.Id}: {laid.Count} windows laid where there are none");
+                if (BuildingPlans.ShapeOf(b).PaintedWindows == windows.Laid.Count > 0) problems.Add($"{plan.Id}: the skyline takes its windows for another kind");
+                kinds[b.Kind] = count;
+            }
+            TestContext.WriteLine(string.Join("; ", kinds.Select(k => $"{k.Key} {k.Value.Painted} painted, {k.Value.Laid} laid")));
+            Assert.IsEmpty(problems, $"{problems.Count}:\n" + string.Join("\n", problems.Take(12)));
+            Assert.Greater(kinds[coast ? "city_shed" : "city_church"].Laid, 0);
+            Assert.Greater(kinds["city_midrise"].Painted, 0);
+        }
+
         // What the facade's shader paints in each bay of a stretch that has windows (AfterfallFacade.hlsl): the glass from 1 to 2.6 m
         // in, the shutters of a front out to 0.61 and 2.99 m, and the height of an ordinary and of a tall window.
         [Test]
-        public void TheWallsFromAfar_ShowEveryWindowOfThePlan_AndNoneCutOffAtACorner([Values(true, false)] bool coast)
+        public void TheWallsFromAfar_ShowEveryPaintedWindowOfThePlan_AndNoneCutOffAtACorner([Values(true, false)] bool coast)
         {
             int seen = 0, ends = 0;
             var problems = new List<string>();
             foreach (PropPlacement b in Blocks(coast))
             {
                 BuildingPlan plan = BuildingPlans.PlaceCityBlock(b).Plan;
-                if (plan.Facade == "corrugated" || b.Kind == "city_church") continue;
                 WallWindows windows = BuildingPlans.WindowsOf(b);
                 var real = new HashSet<(int, int, int)>();
                 foreach (PlanWall w in plan.Walls.Where(w => w.Exterior))
                 {
                     float start = w.AlongX ? Math.Min(w.X0, w.X1) : Math.Min(w.Z0, w.Z1);
-                    foreach (PlanOpening o in w.Openings.Where(o => o.Kind == PlanOpeningKind.Window))
+                    foreach (PlanOpening o in w.Openings.Where(o => o.Kind == PlanOpeningKind.Window && plan.Facade != BuildingPlans.Sheeting && WallWindows.Paints(o)))
                         real.Add((w.AlongX ? (w.Z0 > 0f ? 0 : 2) : (w.X0 > 0f ? 1 : 3), w.Floor, (int)Math.Round((start + o.Center) * 10f)));
                 }
                 var drawn = new HashSet<(int, int, int)>();

@@ -37,7 +37,7 @@ namespace Afterfall.Presentation
             /// <summary>A steel shutter is down over it: nothing of it is seen.</summary>
             public bool Shut;
 
-            /// <summary>A shop's, and one in a wall whose shader has rooms behind the windows (sheeting and churches have none).</summary>
+            /// <summary>A shop's, and one the wall's shader paints, with a room behind it (<see cref="WallWindows.Laid"/> has none).</summary>
             public bool Shop, Roomed;
 
             /// <summary>Whether <see cref="Behind"/> shows what is behind it, now that no pane does.</summary>
@@ -50,15 +50,15 @@ namespace Afterfall.Presentation
             public static FarWindow Of(PlanWindow w, StreetFront front)
             {
                 float floor = w.Plan.FloorY(w.Floor);
-                bool street = PlanBuilder.StreetFacade(w.Plan), shop = street && w.Floor == 0 && w.OutZ > 0f && Shopfront.Behind(front, w.X);
+                bool painted = PlanBuilder.StreetFacade(w.Plan) && WallWindows.Paints(w.Opening), shop = painted && w.Floor == 0 && w.OutZ > 0f && Shopfront.Behind(front, w.X);
                 var way = new Vector3(w.OutX, 0f, w.OutZ);
                 return new FarWindow
                 {
                     Key = w.Key, Middle = new Vector3(w.X, 0f, w.Z) + way * (w.Wall.Thickness * 0.5f), Out = way,
-                    Side = Facades.SideOf(w.Wall.AlongX, w.Wall.AlongX ? w.OutZ : w.OutX), Along = w.Wall.AlongX ? w.X : w.Z, Roomed = street,
+                    Side = Facades.SideOf(w.Wall.AlongX, w.Wall.AlongX ? w.OutZ : w.OutX), Along = w.Wall.AlongX ? w.X : w.Z, Roomed = painted,
                     Width = w.Width, Bottom = floor + w.Opening.Bottom, Top = floor + w.Opening.Top,
-                    // A church's glass stands out of its walls.
-                    Proud = shop ? Shopfront.Lift : street ? 0f : 0.035f,
+                    // What is laid onto a wall stands out of it.
+                    Proud = shop ? Shopfront.Lift : painted ? 0f : 0.035f,
                     Dress = w.Dress, Cloth = PlanBuilder.ClothAt(w), Inward = PlanBuilder.OpensInward(w), Shut = Shopfront.ShutterDown(w), Shop = shop
                 };
             }
@@ -268,37 +268,30 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
-        /// The windows of a warehouse, whose sheeting has none drawn in it as a facade has: glass, frame, bars and sill where the
-        /// plan has them. A changed one is painted over that (<see cref="ChangedWindows"/>). kit.Matrix places the building.
+        /// The windows no facade paints (<see cref="WallWindows.Laid"/>), laid onto the walls between two heights: glass, frame,
+        /// bars and sill where the plan has them, for the street and for the shell of a building that stands alike. A changed one is
+        /// painted over that (<see cref="PaintWindow(MeshBuilder,Matrix4x4,FarWindow,WindowState)"/>). Leaves the builders' matrices at the building's.
         /// </summary>
-        private static void SheetedWindows(Kit kit, BuildingPlans.CityShape s, WallWindows windows)
+        internal static void LaidWindows(MeshBuilder glass, MeshBuilder trim, Matrix4x4 building, float width, float depth, WallWindows windows, float from, float to)
         {
-            if (windows == null || windows.Width <= 0f) return;
-            MeshBuilder glass = kit[Glass], trim = kit[Wood];
             glass.Color = Color.white;
             trim.Color = Bar;
-            Matrix4x4 building = kit.Matrix;
-            float hw = windows.Width * 0.5f, y0 = windows.Bottom, y1 = windows.Top, bar = y1 - PlanBuilder.TransomDown;
             const float edge = 0.04f, half = 0.025f, pane = 0.01f, frame = 0.018f;
-            for (int side = 0; side < 4; side++)
+            foreach (LaidWindow w in windows.Laid)
             {
-                bool front = (side & 1) == 0;
-                float length = front ? s.Width : s.Depth, face = (front ? s.Depth : s.Width) * 0.5f;
-                for (int bay = WallWindows.Bays(length) - 1; bay >= 0; bay--)
-                {
-                    if (!windows.Has(side, 0, bay)) continue;
-                    // Turned to that side, the length of a wall runs the other way on the right and at the back.
-                    float at = WallWindows.Middle(length, bay) * (side == 0 || side == 3 ? 1f : -1f);
-                    glass.Matrix = trim.Matrix = building * Matrix4x4.Rotate(Quaternion.Euler(0f, 90f * side, 0f)) * Matrix4x4.Translate(new Vector3(at, 0f, face));
-                    Patch(glass, -hw, hw, y0, y1, pane);
-                    Patch(trim, -hw, -hw + edge, y0, y1, frame);
-                    Patch(trim, hw - edge, hw, y0, y1, frame);
-                    Patch(trim, -hw + edge, hw - edge, y1 - edge, y1, frame);
-                    Patch(trim, -hw + edge, hw - edge, bar, bar + 2f * half, frame);
-                    Patch(trim, -half, half, y0, bar, frame);
-                    Patch(trim, -half, half, bar + 2f * half, y1 - edge, frame);
-                    trim.Box(new Vector3(0f, y0 - 0.03f, 0.1f), new Vector3(windows.Width + 0.12f, 0.06f, 0.2f));
-                }
+                if (w.Bottom < from || w.Top > to) continue;
+                float hw = w.Width * 0.5f, y0 = w.Bottom, y1 = w.Top, bar = y1 - PlanBuilder.TransomDown, face = ((w.Side & 1) == 0 ? depth : width) * 0.5f;
+                // Turned to that side, the length of a wall runs the other way on the right and at the back.
+                float at = w.Along * (w.Side == 0 || w.Side == 3 ? 1f : -1f);
+                glass.Matrix = trim.Matrix = building * Matrix4x4.Rotate(Quaternion.Euler(0f, 90f * w.Side, 0f)) * Matrix4x4.Translate(new Vector3(at, 0f, face));
+                Patch(glass, -hw, hw, y0, y1, pane);
+                Patch(trim, -hw, -hw + edge, y0, y1, frame);
+                Patch(trim, hw - edge, hw, y0, y1, frame);
+                Patch(trim, -hw + edge, hw - edge, y1 - edge, y1, frame);
+                Patch(trim, -hw + edge, hw - edge, bar, bar + 2f * half, frame);
+                Patch(trim, -half, half, y0, bar, frame);
+                Patch(trim, -half, half, bar + 2f * half, y1 - edge, frame);
+                trim.Box(new Vector3(0f, y0 - 0.03f, 0.1f), new Vector3(w.Width + 0.12f, 0.06f, 0.2f));
             }
             glass.Matrix = trim.Matrix = building;
         }

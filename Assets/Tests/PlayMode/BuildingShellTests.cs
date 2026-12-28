@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.World;
 using Afterfall.Presentation;
@@ -41,6 +42,50 @@ namespace Afterfall.Tests.PlayMode
             {
                 Object.Destroy(root);
             }
+        }
+
+        // No facade paints them, so they have to be in the mesh: from the street, on the shell and with the rooms behind them.
+        [TestCase("city_shed", 28f, 7f, 18f, 5)]
+        [TestCase("city_church", 14f, 13f, 30f, 3)]
+        public void AnUnbuiltHallHasItsWindows_AndNothingOnItsRoofThatTheStreetDoesNotShow(string kind, float width, float height, float depth, int revision)
+        {
+            var block = new PropPlacement { Kind = kind, Position = new Vec3(1000f, 0f, 2000f), Size = new Vec3(width, height, depth), InteriorRevision = revision, MetreKey = revision == 5 };
+            BuildingPlan plan = BuildingPlans.Get(BuildingPlans.CityBlockPlanId(block));
+            Assert.IsNotNull(plan, kind);
+            var root = new GameObject("Shell");
+            try
+            {
+                PlanBuilder.BuildShellPart(root.transform, plan, PlanBuilder.ShellPart.Above, -1, -1);
+                List<Vector3> corners = Corners(root);
+                List<PlanWindow> windows = PlanWindows.On(plan, 0).ToList();
+                Assert.Greater(windows.Count, 3);
+                foreach (PlanWindow w in windows)
+                {
+                    var way = new Vector3(w.OutX, 0f, w.OutZ);
+                    Vector3 sill = new Vector3(w.X, plan.FloorY(0) + w.Opening.Bottom, w.Z) + way * (w.Wall.Thickness * 0.5f + 0.01f), aside = Vector3.Cross(Vector3.up, way) * (w.Width * 0.5f);
+                    foreach (Vector3 corner in new[] { sill - aside, sill + aside, sill - aside + Vector3.up * (w.Opening.Top - w.Opening.Bottom) })
+                        Assert.IsTrue(corners.Any(c => (c - corner).sqrMagnitude < 0.0005f), $"{kind}: no glass in the window {w.Key} at {corner}");
+                }
+                for (int i = root.transform.childCount - 1; i >= 0; i--) Object.DestroyImmediate(root.transform.GetChild(i).gameObject);
+                PlanBuilder.BuildShellPart(root.transform, plan, PlanBuilder.ShellPart.Roof, -1, -1);
+                Assert.Less(Corners(root).Max(c => c.y), plan.TotalHeight + 0.3f, kind + ": something stands on the roof");
+            }
+            finally
+            {
+                Object.Destroy(root);
+            }
+        }
+
+        private static List<Vector3> Corners(GameObject root)
+        {
+            var all = new List<Vector3>();
+            var some = new List<Vector3>();
+            foreach (MeshFilter part in root.GetComponentsInChildren<MeshFilter>())
+            {
+                part.sharedMesh.GetVertices(some);
+                all.AddRange(some.Select(part.transform.TransformPoint));
+            }
+            return all;
         }
     }
 }

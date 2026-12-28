@@ -15,7 +15,7 @@ namespace Afterfall.Presentation
     public static partial class CityMesher
     {
         private static Material Brick, Render, Stone, Slate, Tiles, Glass, Metal, Wood, Skyline, Paint, Lit, Glow, Display;
-        private static Material FacadeBrick, FacadeRender, FacadeConcrete, FacadeStone, PlainStone, Roofing;
+        private static Material FacadeBrick, FacadeRender, FacadeConcrete, FacadeStone, Roofing;
 
         /// <summary>Makes the shared materials (main thread, before any preparation on workers).</summary>
         public static void Prepare()
@@ -35,7 +35,6 @@ namespace Afterfall.Presentation
             FacadeRender = MaterialLibrary.City(CitySurfaces.FacadeRender, CityLook.Windows);
             FacadeConcrete = MaterialLibrary.City(CitySurfaces.FacadeConcrete, CityLook.Windows);
             FacadeStone = MaterialLibrary.City(CitySurfaces.FacadeStone, CityLook.Windows);
-            PlainStone = MaterialLibrary.Surface(Surface.Stone, new Color(0.78f, 0.75f, 0.68f));
             Roofing = MaterialLibrary.Surface(Surface.Concrete, new Color(0.5f, 0.5f, 0.5f));
             Lit = CityLights.Lamp;
             Display = MaterialLibrary.City(Surface.Plain, CityLook.Display);
@@ -362,23 +361,12 @@ namespace Afterfall.Presentation
             }
             else
             {
-                // A shed's corrugated cladding, a church's stone.
-                MeshBuilder w = kit[s.Facade == "corrugated" ? Metal : PlainStone];
+                // A shed's corrugated cladding.
+                MeshBuilder w = kit[Metal];
                 w.Color = Color.white;
                 w.Box(new Vector3(0f, top * 0.5f - 0.375f, 0f), new Vector3(s.Width, top + 0.75f, s.Depth));
-                if (s.Facade == "corrugated") SheetedWindows(kit, s, windows);
-                else
-                {
-                    // Tall church windows.
-                    MeshBuilder g = kit[Glass];
-                    g.Color = Color.white;
-                    for (float z = -hz + 2.5f; z < hz - 2f; z += 3.6f)
-                    {
-                        g.Box(new Vector3(hx + 0.01f, 4.5f, z), new Vector3(0.04f, 4.2f, 1.4f));
-                        g.Box(new Vector3(-hx - 0.01f, 4.5f, z), new Vector3(0.04f, 4.2f, 1.4f));
-                    }
-                }
             }
+            if (windows != null && windows.Laid.Count > 0) LaidWindows(kit[Glass], kit[Wood], kit.Matrix, s.Width, s.Depth, windows, -0.75f, top);
             if (s.PitchedRoof)
             {
                 MeshBuilder gables = kit[s.Facade == "brick" ? Brick : Render];
@@ -396,7 +384,7 @@ namespace Afterfall.Presentation
             coping.Box(new Vector3(0f, top + 0.03f, -hz + 0.15f), new Vector3(s.Width + 0.04f, 0.06f, 0.36f));
             coping.Box(new Vector3(hx - 0.15f, top + 0.03f, 0f), new Vector3(0.36f, 0.06f, s.Depth));
             coping.Box(new Vector3(-hx + 0.15f, top + 0.03f, 0f), new Vector3(0.36f, 0.06f, s.Depth));
-            if (s.Floors >= 3 && s.Floors < 10)
+            if (BuildingPlans.HasRoofPlant(s.Floors))
             {
                 MeshBuilder m = kit[Paint];
                 m.Color = Tone(new Color(0.7f, 0.72f, 0.72f), 0.9f);
@@ -724,7 +712,7 @@ namespace Afterfall.Presentation
                 float h = shape.TotalHeight;
                 if (FacadeFor(shape.Facade) != null)
                 {
-                    Facades.FarWalls(mb, Frontage.Finish(shape.Facade, style), style, Facades.Office(shape.Kind, use), shape.Width, shape.Depth, -2f, h);
+                    Facades.FarWalls(mb, Frontage.Finish(shape.Facade, style), style, Facades.Office(shape.Kind, use), shape.Width, shape.Depth, -2f, h, shape.PaintedWindows);
                     if (!shape.PitchedRoof)
                     {
                         float x = shape.Width * 0.5f, z = shape.Depth * 0.5f;

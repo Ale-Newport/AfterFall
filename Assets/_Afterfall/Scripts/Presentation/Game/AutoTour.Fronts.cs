@@ -76,8 +76,10 @@ namespace Afterfall.Presentation
                         gc.Session.Events.Publish(new WindowChanged(window.Key, window == broken ? WindowChange.Broken : WindowChange.Opened, placed.ToWorld(window.X, window.Z, window.Floor)));
                     }
                 }
-                foreach (var (label, away) in new[] { ("far", 110f), ("near", 9f) })
+                foreach (var (label, away) in new[] { ("far", 110f), ("shell", 34f), ("near", 9f) })
                 {
+                    // Its outside stands but not its rooms: the same windows as before and after.
+                    if (label == "shell" && name != "warehouse") continue;
                     Vec3 spot = placed.ToWorld(at, (name == "flats" ? -1f : 1f) * (hz + away), 0);
                     yield return Visit(gc, layout.Ground(spot.X, spot.Z).ToUnity(), plan.Name);
                     if (label == "near") yield return Until(() => gc.CityBuildings.BuildingAt(On(0f, 0f, 1f), out _) != null, 20f);

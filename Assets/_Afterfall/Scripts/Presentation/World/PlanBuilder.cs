@@ -351,7 +351,7 @@ namespace Afterfall.Presentation
                 }
                 else
                 {
-                    // The shell of what has no facade (a warehouse, a church) shares the real walls' material and colour until
+                    // The shell of what has no facade (a warehouse) shares the real walls' material and colour until
                     // the streamed floor replaces it: the facades' vertex alpha would be shade in that one.
                     MeshBuilder f = kit[WallMaterial(p)];
                     f.Color = Color.white;
@@ -360,6 +360,8 @@ namespace Afterfall.Presentation
                     f.Box(new Vector3(-hx + 0.11f, c, 0f), new Vector3(0.22f, h, p.Depth));
                     f.Box(new Vector3(hx - 0.11f, c, 0f), new Vector3(0.22f, h, p.Depth));
                 }
+                WallWindows drawn = BuildingPlans.WindowsOf(p);
+                if (drawn != null && drawn.Laid.Count > 0) CityMesher.LaidWindows(kit[Glass], kit[Mat(Surface.Plain, Color.white)], Matrix4x4.identity, p.Width, p.Depth, drawn, y0, y1);
                 if (front != null) StreetDoors(front);
                 // Plaster behind, so the empty floors read as walls from inside too.
                 MeshBuilder pl = kit[Plaster];
@@ -1001,15 +1003,14 @@ namespace Afterfall.Presentation
             coping.Box(new Vector3(0f, cy, -hz + 0.15f), new Vector3(p.Width + 0.04f, 0.06f, 0.38f));
             coping.Box(new Vector3(hx - 0.15f, cy, 0f), new Vector3(0.38f, 0.06f, p.Depth));
             coping.Box(new Vector3(-hx + 0.15f, cy, 0f), new Vector3(0.38f, 0.06f, p.Depth));
-            // Keep all plant inside the parapet. On high rises the penthouse encloses it.
-            if (p.Floors >= 10 && FacadeWalls(p)) return;
+            // Keep all plant inside the parapet, and where it is seen from the street (CityMesher.Exterior).
+            if (InCity(p) && !BuildingPlans.HasRoofPlant(p.Floors)) return;
             MeshBuilder steel = kit[Steel];
             steel.Color = new Color(.85f, .85f, .85f);
             var plant = new Vector3(hx * .4f, y + .65f, -hz * .3f);
             steel.Box(plant, new Vector3(2.2f, 1.3f, 1.5f), null, .03f);
             steel.Box(plant + Vector3.up * .7f, new Vector3(1.6f, .1f, 1f));
-            kit[Wood].Color = new Color(.8f, .8f, .8f);
-            kit[Wood].Box(new Vector3(-hx * .35f, y + 1.2f, hz * .25f), new Vector3(2.4f, 2.4f, 2.4f), null, .04f);
+            steel.Box(new Vector3(-hx * .35f, y + 1.2f, hz * .25f), new Vector3(2.4f, 2.4f, 2.4f), null, .04f);
         }
 
         private static void Lettering(PlanKit kit, string title, Vector3 centre, Vector3 facing, float cap)
