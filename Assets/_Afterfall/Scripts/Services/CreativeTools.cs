@@ -311,6 +311,7 @@ namespace Afterfall.Services
             v.Fuel = Afterfall.Domain.Vehicles.VehicleFitRules.FuelCapacity(v, def, _session.Content.Items);
             v.Engine = v.Body = v.Tyres = v.Battery = 100f;
             v.WindowBroken = false;
+            v.Dents.Clear();
             return OpResult.Success("Refuelled and repaired.");
         }
 

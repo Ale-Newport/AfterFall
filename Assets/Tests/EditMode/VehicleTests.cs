@@ -267,7 +267,10 @@ namespace Afterfall.Tests
             Assert.AreEqual(60f, v.Engine, 1e-3);
             Assert.IsTrue(v.Locked && v.DebugSpawned && v.Paint == 2);
             Assert.IsTrue(s.Player.Inventory.HasTagged(VehicleRules.CarKeyItem, v.LockId), "a spawned car comes with its car key");
+            DentRules.Add(v, s.Vehicles.Def(v), new Vec3(0.6f, 0.7f, 2.6f), 15f);
+            Assert.AreEqual(1, v.Dents.Count);
             Assert.IsTrue(s.Creative.ResetVehicle(v.Id).Ok && v.Fuel == 70f && v.Body == 100f);
+            Assert.AreEqual(0, v.Dents.Count, "the marks go with it: a sound body cannot be hammered out any more");
             Assert.IsFalse(s.Creative.DeleteVehicle(Seeded(s, "vehicle:dawson_atv").Id).Ok, "world vehicles stay");
             v.Storage.TryAdd("planks", 5);
             Assert.IsTrue(s.Creative.DeleteVehicle(v.Id).Ok);
