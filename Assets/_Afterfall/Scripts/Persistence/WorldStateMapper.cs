@@ -305,8 +305,15 @@ namespace Afterfall.Persistence
                 p.Inventory = FromDto(pd.Inventory, content, null, warnings) ?? new Inventory(w.Ids.Allocate(), content.Items, PlayerState.BackpackSlots, PlayerState.CarryMaxKg, null, "Backpack");
                 foreach (var job in pd.Crafting ?? new List<Domain.Crafting.CraftJob>())
                 {
-                    if (content.Recipe(job.RecipeId) != null) p.Crafting.Jobs.Add(job);
-                    else warnings?.Add($"Dropped crafting job for unknown recipe '{job.RecipeId}'.");
+                    if (content.Recipe(job.RecipeId) != null)
+                    {
+                        p.Crafting.Jobs.Add(job);
+                        continue;
+                    }
+                    warnings?.Add($"Dropped crafting job for unknown recipe '{job.RecipeId}'.");
+                    // What it had taken: a box of batteries was opened by hand once, and is now used as it is.
+                    if (job.RecipeId == "unpack_battery_box" && content.Items.Contains("battery_box") && !p.Inventory.TryAdd("battery_box", 1))
+                        LayDown(w, content, p.Position, "battery_box");
                 }
                 w.Player = p;
                 w.Ids.EnsureAbove(p.Id);
@@ -651,6 +658,14 @@ namespace Afterfall.Persistence
             return w;
         }
 
+        // Beside the survivor, when the backpack has no room for it. The save's own ids all lie below the next one.
+        private static void LayDown(WorldState w, ContentDatabase content, Vec3 at, string itemId)
+        {
+            var drop = new WorldDrop { Id = w.Ids.Allocate(), Position = at, Contents = new Inventory(w.Ids.Allocate(), content.Items, 4, 0f, null, "Dropped items") };
+            drop.Contents.TryAdd(itemId, 1);
+            w.AddDrop(drop);
+        }
+
         public static Inventory FromDto(InventoryDto dto, ContentDatabase content, InventoryFilter filter, List<string> warnings)
         {
             if (dto == null || dto.Slots <= 0) return null;
@@ -678,7 +693,7 @@ namespace Afterfall.Persistence
                 }
                 int qty = Math.Max(0, Math.Min(s.Quantity, def.HasDurability ? 1 : def.MaxStack));
                 if (qty != s.Quantity) warnings?.Add($"Inventory {dto.Id}: clamped {s.ItemId} from {s.Quantity} to {qty}.");
-                if (qty > 0) inv.SetSlotRaw(s.Index, new ItemStack(s.ItemId, qty, s.Durability, s.Tag, FromDto(s.State, content, warnings, $"Inventory {dto.Id} slot {s.Index}", 0)));
+                if (qty > 0) inv.SetSlotRaw(s.Index, new ItemStack(s.ItemId, qty, s.Durability, s.Tag, FromDto(s.State, content, warnings, $"Inventory {dto.Id} slot {s.Index}", 0, def.Fluid != null)));
             }
             RestoreReservations(inv, dto, content, warnings);
         }
@@ -717,9 +732,10 @@ namespace Afterfall.Persistence
 
         /// <summary>
         /// Restores an item's state. Unknown fluids and items inside a bag are dropped with a warning (content can
-        /// change between versions); bags nest at most <see cref="MaxContentDepth"/> deep.
+        /// change between versions), and so is the fluid of an item that is no vessel any more; bags nest at most
+        /// <see cref="MaxContentDepth"/> deep.
         /// </summary>
-        public static ItemState FromDto(ItemStateDto dto, ContentDatabase content, List<string> warnings, string where, int depth)
+        public static ItemState FromDto(ItemStateDto dto, ContentDatabase content, List<string> warnings, string where, int depth, bool vessel = true)
         {
             if (dto == null) return null;
             CookState cook = CookState.Raw;
@@ -729,9 +745,9 @@ namespace Afterfall.Persistence
                 cook = CookState.Raw;
             }
             string fluid = dto.Fluid;
-            if (!string.IsNullOrEmpty(fluid) && !content.Fluids.ContainsKey(fluid))
+            if (!string.IsNullOrEmpty(fluid) && (!vessel || !content.Fluids.ContainsKey(fluid)))
             {
-                warnings?.Add($"{where}: unknown fluid '{fluid}' emptied out.");
+                warnings?.Add(vessel ? $"{where}: unknown fluid '{fluid}' emptied out." : $"{where}: '{fluid}' emptied out of an item that holds none any more.");
                 fluid = null;
             }
             List<ItemStack> contents = null;
@@ -759,7 +775,7 @@ namespace Afterfall.Persistence
                             continue;
                         }
                         int qty = Math.Max(0, Math.Min(c.Quantity, def.HasDurability ? 1 : def.MaxStack));
-                        if (qty > 0) slots[c.Index] = new ItemStack(c.ItemId, qty, c.Durability, c.Tag, FromDto(c.State, content, warnings, where + "/bag", depth + 1));
+                        if (qty > 0) slots[c.Index] = new ItemStack(c.ItemId, qty, c.Durability, c.Tag, FromDto(c.State, content, warnings, where + "/bag", depth + 1, def.Fluid != null));
                     }
                     contents = new List<ItemStack>(slots);
                 }

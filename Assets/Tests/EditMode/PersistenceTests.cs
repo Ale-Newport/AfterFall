@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
@@ -113,6 +114,48 @@ namespace Afterfall.Tests
             Assert.AreEqual(w.Exploration.RevealedFraction, l.Exploration.RevealedFraction, 1e-6);
             CollectionAssert.AreEquivalent(w.Tech.Unlocked, l.Tech.Unlocked);
             Assert.IsEmpty(SaveValidator.Validate(l));
+        }
+
+        [Test]
+        public void ABoxOfBatteriesBeingOpened_IsGivenBack_NowThatItIsUsedAsItIs([Values(true, false)] bool room)
+        {
+            GameSession s = TestSupport.NewSession(2024);
+            Assert.IsNull(s.Content.Recipe("unpack_battery_box"));
+            Inventory pack = s.Player.Inventory;
+            pack.ClearAll();
+            if (!room)
+                while (pack.TryAdd("stone", 1)) { }
+            s.Player.Crafting.Jobs.Add(new CraftJob { RecipeId = "unpack_battery_box", Progress = 1f, Duration = 1f, AwaitingSpace = true });
+            int drops = s.World.Drops.Count;
+
+            var warnings = new List<string>();
+            WorldState l = SaveSerializer.Deserialize(SaveSerializer.Serialize(s.World, "test", 0), TestSupport.Content, warnings);
+
+            Assert.AreEqual(1, warnings.Count, string.Join("\n", warnings));
+            Assert.IsEmpty(l.Player.Crafting.Jobs);
+            Assert.AreEqual(room ? 1 : 0, l.Player.Inventory.Count("battery_box"));
+            Assert.AreEqual(drops + (room ? 0 : 1), l.Drops.Count);
+            if (!room) Assert.AreEqual(1, l.Drops.Values.Single(d => d.Contents.Count("battery_box") > 0 && d.Position.Equals(l.Player.Position)).Contents.Count("battery_box"), "beside the survivor");
+            Assert.IsEmpty(SaveValidator.Validate(l));
+        }
+
+        [Test]
+        public void WaterInAnItemThatIsNoVesselAnyMore_IsEmptiedOut()
+        {
+            GameSession s = TestSupport.NewSession(2024);
+            Assert.IsNull(s.Content.Items.Get("jar_lid").Fluid);
+            Inventory pack = s.Player.Inventory;
+            pack.ClearAll();
+            var filled = new ItemStack("jar_lid", 1, 0, null, ItemState.Default.WithFluid("water", 750));
+            pack.SetSlotRaw(0, filled);
+            pack.SetSlotRaw(1, new ItemStack("bag_field_pack_army", 1, 0, null, ItemState.Default.WithContents(new List<ItemStack> { filled })));
+
+            var warnings = new List<string>();
+            WorldState l = SaveSerializer.Deserialize(SaveSerializer.Serialize(s.World, "test", 0), TestSupport.Content, warnings);
+
+            Assert.AreEqual(2, warnings.Count, string.Join("\n", warnings));
+            Assert.IsNull(l.Player.Inventory.GetSlot(0).State, "a plain lid, which stacks with the others");
+            Assert.IsNull(l.Player.Inventory.GetSlot(1).State.Contents[0].State);
         }
 
         [Test]
