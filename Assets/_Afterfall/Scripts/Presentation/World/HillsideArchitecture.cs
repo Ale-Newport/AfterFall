@@ -281,7 +281,9 @@ namespace Afterfall.Presentation
                     if (form == 2 || form == 1)
                         for (int i = 1; i < floors; i++)
                         {
-                            Panel(form == 2 ? Copper : Bronze, 0, pitch * i + .1f, side * (z + .14f), width, .89f, .32f);
+                            // Over the entrance it leaves the name of the house free (Shopfront), which reaches up to 3.71 m.
+                            float over = pitch * i + .545f, under = i == 1 && side > 0 ? 3.75f : over - .89f;
+                            Panel(form == 2 ? Copper : Bronze, 0, (over + under) * .5f, side * (z + .14f), width, over - under, .32f);
                             Panel(form == 2 ? Copper : Limestone, side * (x + .14f), pitch * i + .1f, 0, .32f, .89f, depth);
                         }
                 }
