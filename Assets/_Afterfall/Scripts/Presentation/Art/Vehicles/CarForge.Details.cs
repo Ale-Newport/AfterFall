@@ -148,7 +148,7 @@ namespace Afterfall.Presentation.Art
             NumberPlate(_model.Body, V(0f, p.PlateFrontY, p.Lower.Foot.Front + reach + 0.004f), true);
             // On a lid or a door it moves with it.
             CarPart lid = p.PlateBackOnBumper || _model.Lids.Count == 0 ? _model.Body : _model.Lids[0];
-            NumberPlate(lid, V(p.PlateBackX, p.PlateBackY, p.Tail - (p.PlateBackOnBumper ? Reach(p.RearBumper) : p.Box != null ? 0f : -p.Lower.BackIn.At(p.PlateBackY)) - 0.014f), false);
+            NumberPlate(lid, V(p.PlateBackX, p.PlateBackY, (p.Box != null ? p.Tail : p.TailAt(p.PlateBackX)) - (p.PlateBackOnBumper ? Reach(p.RearBumper) : p.Box != null ? 0f : -p.Lower.BackIn.At(p.PlateBackY)) - 0.014f), false);
         }
 
         private static float Reach(BumperPlan b)

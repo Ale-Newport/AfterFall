@@ -562,6 +562,24 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
+        /// <summary>Nothing of the vehicle hangs before its number: not the spare wheel on the tailgate, nor a corner of the skin.</summary>
+        [Test]
+        public void RearPlates_AreInFullView([ValueSource(nameof(Bodies))] string visual, [Values(0, 1, 2)] int level)
+        {
+            CarModel m = Car(visual, level);
+            CarMesh whole = m.Whole(false);
+            CarPlate plate = m.Figures.Plates[m.Figures.Plates.Length - 1];
+            Vector3 way = Vector3.TransformNormal(Vector3.UnitZ, plate.Pose);
+            for (float x = -0.145f; x < 0.15f; x += 0.029f)
+                for (float y = -0.068f; y < 0.07f; y += 0.034f)
+                {
+                    Vector3 at = Vector3.Transform(new Vector3(x, y, 0f), plate.Pose);
+                    int seen = First(whole, at - way, way, out float far);
+                    Assert.GreaterOrEqual(seen, 0);
+                    Assert.AreEqual(1f, far, 0.004f, $"{(CarStuff)(int)whole.Vertices[seen].K.X} hangs before the plate at {at}");
+                }
+        }
+
         [Test]
         public void Lamps_AreWhereTheDentsLookForThem([ValueSource(nameof(Bodies))] string visual)
         {
