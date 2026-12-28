@@ -898,6 +898,26 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
+        /// <summary>The light on a dent follows the faces it is drawn with, in soft shapes instead of blotches.</summary>
+        [Test]
+        public void LightOnADent_FollowsItsFaces([Values("van", "sedan", "ambulance")] string visual)
+        {
+            CarModel m = Car(visual);
+            var mark = new CarMark { At = new Vector3(-m.Figures.Side, 0.72f, -0.4f), Way = Vector3.UnitX, Depth = 0.12f, Radius = 0.5f };
+            CarBlock bent = CarDents.Bend(CarBlock.Of("body", m.Whole(false)), Vector3.Zero, new[] { mark });
+            float sum = 0f, all = 0f;
+            for (int t = 0; t < bent.Solid; t += 3)
+            {
+                CarCorner a = bent.Corners[bent.Indices[t]], b = bent.Corners[bent.Indices[t + 1]], c = bent.Corners[bent.Indices[t + 2]];
+                Vector3 middle = (a.P + b.P + c.P) / 3f, face = Vector3.Cross(b.P - a.P, c.P - a.P);
+                if (a.Stuff != (byte)CarStuff.Paint || a.N.X > -0.3f || Vector3.Distance(middle, mark.At) > 0.4f || face.Length() < 1e-8f) continue;
+                float size = face.Length(), off = Vector3.Distance(a.N, b.N) + Vector3.Distance(b.N, c.N) + Vector3.Distance(c.N, a.N);
+                sum += off * size;
+                all += size;
+            }
+            Assert.Less(sum / all, 0.42f, "how far the light turns within one face");
+        }
+
         [Test]
         public void Blows_BendTheMetalInwards_AndCostLittle([ValueSource(nameof(Bodies))] string visual)
         {
