@@ -13,7 +13,7 @@
   },
   {
     "id": "weapon", "group": "The first day", "text": "Hold something you can defend yourself with", "trigger": "Weapon",
-    "teach": "Put a knife, a tool or a bat in one of the eight quick slots and pick it with [1 to 8]. A swing tires you, and a tired swing does little."
+    "teach": "Put a knife, a tool or a bat in one of the eight slots of the hotbar and pick it with [1 to 8]. A swing tires you, and a tired swing does little."
   },
   {
     "id": "bag", "group": "The first day", "text": "Wear a bag", "trigger": "Bag",

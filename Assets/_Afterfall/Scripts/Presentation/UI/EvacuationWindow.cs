@@ -68,7 +68,7 @@ namespace Afterfall.Presentation.UI
                 _why.text = session.Registered ? "Your name is on the first page." : "";
                 return;
             }
-            _status.text = $"{session.World.Clock.FormatTime()} · Buses leave when they are full · The last one {leaves}";
+            _status.text = $"{session.World.Clock.FormatTime()} · Buses leave when they are full · The last one leaves on {leaves}";
             _text.text = session.Registered
                 ? "Your name is on the list: there is a seat for you on any bus, here or at another post, until the last one has gone."
                 : "\"Name? Any bites?\" The man at the table writes without looking up. Whoever is on the list gets a ration pack and a seat on any bus, today or later.";

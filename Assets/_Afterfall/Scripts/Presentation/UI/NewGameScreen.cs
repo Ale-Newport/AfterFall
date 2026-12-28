@@ -145,7 +145,7 @@ namespace Afterfall.Presentation.UI
             page.Add(UiKit.Text("Which game?", "subtitle"));
             Cards(page, new[]
             {
-                ((int)GameMode.Survival, "Survival", "Every rule applies. Developer tools can be turned on later (F6), which marks the save.", ""),
+                ((int)GameMode.Survival, "Standard", "Every rule applies. Developer tools can be turned on later (F6), which marks the save.", ""),
                 ((int)GameMode.Creative, "Creative", "Free, instant building with every blueprint, no harm, item and teleport tools (F6) and free flight (F7). Saves are marked Creative.", "")
             }, () => (int)_setup.Mode, v => _setup.Mode = (GameMode)v);
         }

@@ -122,7 +122,7 @@
   {
     "id": "hatchback",
     "name": "Hatchback",
-    "description": "A small five-door runabout. Sips fuel, slips through gaps and carries little.",
+    "description": "A small runabout. Sips fuel, slips through gaps and carries little.",
     "category": "Car",
     "mass": 1020,
     "motorTorque": 1080,
@@ -204,8 +204,8 @@
   },
   {
     "id": "suv",
-    "name": "Off-Roader",
-    "description": "A tall four-wheel-drive five-door. Goes nearly anywhere and drinks for it.",
+    "name": "SUV",
+    "description": "A tall four-wheel drive. Goes nearly anywhere and drinks for it.",
     "category": "Car",
     "mass": 2050,
     "motorTorque": 2500,

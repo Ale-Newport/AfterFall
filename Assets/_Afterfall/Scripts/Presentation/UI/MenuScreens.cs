@@ -67,7 +67,7 @@ namespace Afterfall.Presentation.UI
             Root.Add(UiKit.Btn("Controls & goals", () => ui.OpenHelp()));
             Root.Add(UiKit.Btn("Save & return to main menu", () => Leave(gc, ui.App.ReturnToMainMenu)));
             Root.Add(UiKit.Btn("Quit to desktop (saves first)", () => Leave(gc, ui.App.Quit), "btn--danger"));
-            Root.Add(UiKit.Text("The world keeps simulating only while this menu is closed.", "muted"));
+            Root.Add(UiKit.Text("The game is paused while this menu is open.", "muted"));
         }
 
         /// <summary>Saves, then leaves. A save that failed never ends the game on its own.</summary>
@@ -171,7 +171,7 @@ namespace Afterfall.Presentation.UI
         {
             Root = UiKit.Div("window", "window-center");
             var head = Root.Put(UiKit.Div("row", "window-head"));
-            head.Add(UiKit.Text("Controls", "title"));
+            head.Add(UiKit.Text("Controls & goals", "title"));
             head.Add(UiKit.Div("spacer"));
             head.Add(UiKit.Btn("", () => ui.CloseWindow(), "btn--small", "window-close").Keyed(() => ui.App.Input.Hint("Close (Esc)")));
             var cols = Root.Put(UiKit.Div("row"));

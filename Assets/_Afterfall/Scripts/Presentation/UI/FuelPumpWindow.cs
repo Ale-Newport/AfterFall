@@ -27,7 +27,7 @@ namespace Afterfall.Presentation.UI
         private readonly List<KeyValuePair<FuelEnd, Bar>> _rows = new List<KeyValuePair<FuelEnd, Bar>>();
         private readonly List<KeyValuePair<FuelEnd, Button>> _buttons = new List<KeyValuePair<FuelEnd, Button>>();
 
-        public FuelPumpWindow(UiManager ui, GameController gc, EntityId pumpId) : base(ui, gc, "Fuel pump", "window--one")
+        public FuelPumpWindow(UiManager ui, GameController gc, EntityId pumpId) : base(ui, gc, "Fuel Pump", "window--one")
         {
             _pump = pumpId;
             _station = Root.Put(UiKit.Text("", "subtitle"));
@@ -81,7 +81,7 @@ namespace Afterfall.Presentation.UI
             foreach (var row in _rows)
             {
                 fuel.Level(row.Key, out float litres, out float cap);
-                row.Value.Set(cap > 0f ? litres / cap : 0f, $"{fuel.Describe(row.Key)} · {litres:0.0} / {cap:0} L");
+                row.Value.Set(cap > 0f ? litres / cap : 0f, $"{PromptText.Capital(fuel.Describe(row.Key))} · {litres:0.0} / {cap:0} L");
             }
             foreach (var b in _buttons)
             {

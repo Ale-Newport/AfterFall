@@ -304,7 +304,7 @@ namespace Afterfall.Presentation.UI
                 : _picked != null && _picked.IsGround ? "Put things down here." : inv != null && !unknown ? LootPane.SlotsUsed(inv) : "";
             UiKit.Show(_takeAll, _picked != null && !unknown);
             UiKit.Show(_sort, _picked != null && !unknown);
-            _sort.text = _sorted == Order.AsItLies ? "Sort: as it lies" : _sorted == Order.ByKind ? "Sort: by kind" : "Sort: by weight";
+            _sort.text = _sorted == Order.AsItLies ? "Sort: unsorted" : _sorted == Order.ByKind ? "Sort: by kind" : "Sort: by weight";
             UiKit.Show(_look, unknown && !Gc.Session.Looting.Busy);
             while (_slots.Count < count)
             {
