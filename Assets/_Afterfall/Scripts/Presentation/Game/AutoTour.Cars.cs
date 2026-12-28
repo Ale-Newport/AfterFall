@@ -427,10 +427,9 @@ namespace Afterfall.Presentation
             yield return Seconds(1.2f);
             HumanoidRig rig = gc.Player.Rig;
             float head = car.transform.InverseTransformPoint(rig.HeadPosition).y + 0.13f;
-            car.SteeringGrips(out Vector3 left, out Vector3 right);
-            float reach = Mathf.Max(Vector3.Distance(rig.GripPoint(false), left), Vector3.Distance(rig.GripPoint(true), right));
+            VehicleView.Grasp hands = car.HeldBy(rig);
             Vector3 eye = car.Figures.Eye.Local(), seen = car.transform.InverseTransformPoint(rig.HeadPosition);
-            Check((car.Figures.Doors.Length == 0 || head < car.Figures.Roof) && reach < 0.09f, $"The driver of the {kind} sits with the crown at {head:0.00} m under a roof of {car.Figures.Roof:0.00} m, both hands within {reach * 100f:0} cm of the wheel; the eyes of the view {Vector3.Distance(eye, seen) * 100f:0} cm from the head");
+            Check((car.Figures.Doors.Length == 0 || head < car.Figures.Roof) && hands.Holds(0.04f, 25f), $"The driver of the {kind} sits with the crown at {head:0.00} m under a roof of {car.Figures.Roof:0.00} m, both hands closed round the wheel, {hands}; the eyes of the view {Vector3.Distance(eye, seen) * 100f:0} cm from the head");
             yield return Capture($"cars_wheel_{kind}_1_behind");
             if (kind == "sedan")
             {
@@ -449,6 +448,19 @@ namespace Afterfall.Presentation
             yield return Seconds(0.8f);
             Check(gc.CameraRig.FromSeat, $"The view from the seat of the {kind}");
             yield return Capture($"cars_wheel_{kind}_2_seat");
+            // At full lock both ways, standing: the hands go round with the rim and keep it in their fists.
+            foreach (float way in new[] { 1f, -1f })
+            {
+                gc.ScriptedDriving = new Vector3(way, 0f, 1f);
+                yield return Seconds(1f);
+                hands = car.HeldBy(rig);
+                string side = way > 0f ? "right" : "left";
+                Check(hands.Holds(0.04f, 35f) && Mathf.Abs(car.HandsTurn - way) < 0.05f, $"At full lock to the {side} the hands in the {kind} still hold it, {hands}");
+                yield return Capture($"cars_wheel_{kind}_2_seat_{side}");
+            }
+            gc.ScriptedDriving = new Vector3(0f, 0f, 1f);
+            yield return Seconds(0.6f);
+            gc.ScriptedDriving = null;
             gc.CameraRig.Look(CountryLane.Yaw + 58f, 16f);
             yield return Seconds(0.5f);
             yield return Capture($"cars_wheel_{kind}_3_aside");
@@ -539,6 +551,9 @@ namespace Afterfall.Presentation
             Aim(gc, centre + new Vector3(-2f, 1.7f, -16f), centre + new Vector3(0f, 1.2f, 30f), 50f);
             yield return Until(() => s.Traffic.Cars.Count(c => c.OnDuty && s.Traffic.Active(c) && Vec3.DistanceXZ(c.Vehicle.Position, centre.ToSim()) < 30f) > 1, 30f);
             yield return Still("cars_city_2_traffic");
+            // Those at the wheel hold it as the survivor does. (From eighteen meters on they are posed only fifteen times a second.)
+            VehicleView.Grasp[] held = s.Traffic.Cars.Where(c => c.OnDuty && s.Traffic.Active(c)).Select(c => gc.Fleet.HeldIn(c)).Where(g => g.HasValue).Select(g => g.Value).ToArray();
+            Check(held.Length > 0 && held.All(g => g.Askew < 25f && g.Palm < 35f), $"{held.Length} drivers of the traffic hold their wheels, at worst {(held.Length > 0 ? held.OrderBy(g => g.Askew).Last().ToString() : "none")}");
 
             // Sixty cars along the kerbs of the avenue.
             var added = new List<EntityId>();

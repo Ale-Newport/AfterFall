@@ -78,6 +78,9 @@ namespace Afterfall.Presentation
                 Drive(v, distanceSquared);
             }
 
+            /// <summary>How its driver holds the wheel; null while nobody is seen in it.</summary>
+            internal Grasp? Held => _driver == null || !_driver.gameObject.activeSelf ? (Grasp?)null : new Grasp(_driver, Root, Art.CarGrips.Rim(_body.Kit.Figures, false, 0f), Art.CarGrips.Rim(_body.Kit.Figures, true, 0f));
+
             private void Drive(VehicleState v, float distanceSquared)
             {
                 bool near = distanceSquared < Manned * Manned;
@@ -96,10 +99,7 @@ namespace Afterfall.Presentation
                 if (!near) return;
                 _driverTime += Time.deltaTime;
                 if (distanceSquared > 16f * 16f && _driverTime < 1f / 15f) return;
-                Vector3 centre = f.SteeringWheel.Local(), reach = Vector3.right * f.SteeringRadius;
-                Quaternion tilt = Root.rotation * Quaternion.Euler(f.SteeringLean, 0f, 0f);
-                HandHold Grip(Vector3 at) => RimHold(Root.TransformPoint(at), Root.TransformPoint(centre), tilt * Vector3.forward, tilt * Vector3.up);
-                _driver.SetGrips(Grip(centre - reach), Grip(centre + reach));
+                _driver.SetGrips(Hold(Root, Art.CarGrips.Rim(f, false, 0f)), Hold(Root, Art.CarGrips.Rim(f, true, 0f)));
                 _driver.Animate(0f, false, true, _driverTime);
                 _driverTime = 0f;
             }

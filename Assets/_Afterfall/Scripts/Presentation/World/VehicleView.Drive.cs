@@ -45,6 +45,12 @@ namespace Afterfall.Presentation
         /// <summary>The front wheels' angle now (degrees).</summary>
         public float WheelAngle { get; private set; }
 
+        /// <summary>
+        /// How far the driver's hands have turned the wheel (-1 left .. 1 right): the steering as it reaches the front wheels, not the
+        /// key, which would throw the hands from one side to the other in a single frame; evened out between the physics steps.
+        /// </summary>
+        public float HandsTurn { get; private set; }
+
         /// <summary>One physics step with somebody at the wheel, or rolling to a stop without.</summary>
         private void Drive(VehicleState v, bool driven, float fwd)
         {

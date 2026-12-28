@@ -174,11 +174,8 @@ namespace Afterfall.Presentation
             Check(s.Player.InVehicle && gc.Player.Vehicle == view && gc.Player.Rig.Seated, "Unlocked the sedan with its key and got in: the survivor sits at the wheel");
             Check(sedan.LockId.EndsWith(" · " + view.Body.Number), $"Its plates say {view.Body.Number}, as its key does");
             yield return Capture("61_in_the_sedan");
-            view.SteeringHolds(out HandHold rimL, out HandHold rimR);
-            float gapL = Vector3.Distance(gc.Player.Rig.GripPoint(false), rimL.Point), gapR = Vector3.Distance(gc.Player.Rig.GripPoint(true), rimR.Point);
-            float palmL = Vector3.Angle(gc.Player.Rig.PalmDirection(false), rimL.Palm), palmR = Vector3.Angle(gc.Player.Rig.PalmDirection(true), rimR.Palm);
-            Check(gapL < 0.04f && gapR < 0.04f && palmL < 35f && palmR < 35f,
-                $"Both hands are on the steering wheel's rim (left {gapL * 100f:0.0} cm, right {gapR * 100f:0.0} cm from their grips), palms toward the wheel (off by {palmL:0}° and {palmR:0}°)");
+            VehicleView.Grasp hands = view.HeldBy(gc.Player.Rig);
+            Check(hands.Holds(0.04f, 25f), $"Both hands close round the steering wheel's rim, {hands}");
             gc.CameraRig.Look(view.transform.eulerAngles.y + 90f, 4f);
             yield return Capture("61b_hands_on_the_wheel");
             OpResult start = s.Vehicles.ToggleEngine();

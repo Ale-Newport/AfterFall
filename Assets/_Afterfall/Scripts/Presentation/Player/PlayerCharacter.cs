@@ -453,7 +453,7 @@ namespace Afterfall.Presentation
             }
             if (Vehicle != null)
             {
-                Rig.SetSteer(Vehicle.Steer);
+                Rig.SetSteer(Vehicle.HandsTurn);
                 // Hands on the rim (or the quad's grips), turning with the steering.
                 Vehicle.SteeringHolds(out HandHold gripL, out HandHold gripR);
                 Rig.SetGrips(gripL, gripR);
