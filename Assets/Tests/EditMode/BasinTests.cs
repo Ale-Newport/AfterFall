@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
 using Afterfall.Services;
@@ -24,6 +25,34 @@ namespace Afterfall.Tests
             var settings = GameSettings.FromPreset(DifficultyPreset.Survival);
             settings.WorldVersion = 3;
             return NewGameFactory.Create(TestSupport.Content, Seed, settings);
+        }
+
+        [Test]
+        public void TheRailwaysOfTheBasin_EndAtBufferStopsOnClearGround()
+        {
+            WorldLayout layout = WorldGenerator.Generate(Seed, 3, 3);
+            List<RoadPath> lines = layout.Roads.Where(r => r.Rail && r.Points[0].X > 2048f).ToList();
+            Assert.AreEqual(3, lines.Count);
+            foreach (RoadPath line in lines)
+            {
+                Vec3 end = line.Points[line.Points.Count - 1];
+                var c = new ChunkContent(WorldLayout.ChunkOf(end.X), WorldLayout.ChunkOf(end.Z));
+                layout.Chunks.Populate(layout, c);
+                PropPlacement stop = c.Props.Single(p => p.Kind == BasinWorld.RailEndKind);
+                Assert.AreSame(stop, c.Props[c.Props.Count - 1], "After all that stood there already");
+                Assert.Less(Vec3.DistanceXZ(stop.Position, end), 0.05f);
+                float rise = (float)Math.Tan(stop.Pitch * Math.PI / 180);
+                Vec3 beyond = end + WorldGenerator.Rotate(new Vec3(0f, 0f, 1.4f), stop.Yaw), before = end - WorldGenerator.Rotate(new Vec3(0f, 0f, 6f), stop.Yaw);
+                Assert.Less(line.Points.Zip(line.Points.Skip(1), (a, b) => WorldLayout.DistanceToSegmentXZ(before.X, before.Z, a, b, out _)).Min(), 0.6f, "It faces away from the track");
+                Assert.That(layout.HeightAt(beyond.X, beyond.Z), Is.InRange(stop.Position.Y + 1.4f * rise - 0.12f, stop.Position.Y + 1.4f * rise + 0.3f), "Its ballast runs out on the ground at " + end);
+                // The line to the docks stops on the open ground of a park.
+                foreach (PropPlacement p in c.Blocks.Concat(c.Props).Where(p => p != stop && p.Kind != "rail" && p.Kind != "city_park"))
+                    Assert.IsFalse(FleetRules.Touch(stop.Position, stop.Yaw, 1.7f, 1.5f, p.Position, p.Yaw, p.Size.X * 0.5f, p.Size.Z * 0.5f), $"{p.Kind} at {end}");
+                Assert.IsFalse(c.Nodes.Any(n => Vec3.DistanceXZ(n.Position, end) < 2f) || c.Vehicles.Any(v => Vec3.DistanceXZ(v.Position, end) < 5f));
+            }
+            var centre = new ChunkContent(WorldLayout.ChunkOf(lines[0].Points[0].X), WorldLayout.ChunkOf(lines[0].Points[0].Z));
+            layout.Chunks.Populate(layout, centre);
+            Assert.IsFalse(centre.Props.Any(p => p.Kind == BasinWorld.RailEndKind), "The lines go on from one another where they meet");
         }
 
         [Test]

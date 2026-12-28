@@ -4,8 +4,8 @@ using Afterfall.Core;
 
 namespace Afterfall.Domain.World
 {
-    // Where the tracks of the coast stop: at each end of a rail that no other one goes on from stands a buffer stop, and the
-    // railcars that turn round there halt before it.
+    // Where the tracks stop: at each end of a rail that no other one goes on from stands a buffer stop, and the railcars of the
+    // coast that turn round there halt before it.
     public sealed partial class BasinWorld
     {
         /// <summary>The prop at the end of a track: a buffer stop, its origin on the last sleeper and +Z away from the track.</summary>
@@ -14,12 +14,15 @@ namespace Afterfall.Domain.World
         /// <summary>How far from the end of the track a railcar halts, with its middle (m): half its length and a step.</summary>
         private const float RailHalt = 8.2f;
 
-        private readonly List<(Vec3 At, float Yaw)> _railEnds = new List<(Vec3, float)>();
+        private readonly List<(Vec3 At, float Yaw, float Pitch)> _railEnds = new List<(Vec3, float, float)>();
 
-        private void FindRailEnds()
+        // The rails with their ends on the ground.
+        private void FindRailEnds(IEnumerable<(Vec3 A, Vec3 B)> all)
         {
             const float same = 0.6f;
-            var rails = _coast.Roads.FindAll(r => r.Width == 2 && Vec3.DistanceXZ(r.A, r.B) > 0.1f);
+            var rails = new List<(Vec3 A, Vec3 B)>();
+            foreach (var r in all)
+                if (Vec3.DistanceXZ(r.A, r.B) > 0.1f) rails.Add(r);
             var joints = new Dictionary<(float, float), int>();
             void Count(Vec3 p) => joints[(p.X, p.Z)] = joints.TryGetValue((p.X, p.Z), out int n) ? n + 1 : 1;
             foreach (var r in rails)
@@ -34,7 +37,7 @@ namespace Afterfall.Domain.World
                 // Its own rail is one of them; a second is one it joins between that one's ends.
                 foreach (var r in rails)
                     if (WorldLayout.DistanceToSegmentXZ(end.X, end.Z, r.A, r.B, out _) < same && ++touching > 1) return;
-                _railEnds.Add((G(end.X, end.Z), (float)(Math.Atan2(end.X - before.X, end.Z - before.Z) * 180 / Math.PI)));
+                _railEnds.Add((end, (float)(Math.Atan2(end.X - before.X, end.Z - before.Z) * 180 / Math.PI), WorldGenerator.Climb(before, end)));
             }
             foreach (var r in rails)
             {
@@ -62,9 +65,9 @@ namespace Afterfall.Domain.World
         // After everything else in the chunk, so that nothing moves for them.
         private void PlaceRailEnds(ChunkContent c)
         {
-            foreach ((Vec3 at, float yaw) in _railEnds)
+            foreach ((Vec3 at, float yaw, float pitch) in _railEnds)
                 if (WorldLayout.ChunkOf(at.X) == c.X && WorldLayout.ChunkOf(at.Z) == c.Z)
-                    c.Props.Add(new PropPlacement { Kind = RailEndKind, Position = at, Yaw = yaw, Size = new Vec3(3.2f, 0.4f, 2.6f) });
+                    c.Props.Add(new PropPlacement { Kind = RailEndKind, Position = at, Yaw = yaw, Pitch = pitch, Size = new Vec3(3.2f, 0.4f, 2.6f) });
         }
     }
 }
