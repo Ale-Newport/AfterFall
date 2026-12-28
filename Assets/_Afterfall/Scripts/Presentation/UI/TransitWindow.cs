@@ -26,9 +26,8 @@ namespace Afterfall.Presentation.UI
                 gc.Player.Act(BodyAction.Reach, from.Position.ToUnity())), "btn--small"));
             Root.Add(UiKit.Text("Where to?", "subtitle"));
             var list = Root.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
-            foreach (var stop in ((BasinWorld)gc.Session.World.Layout.Chunks).Stops)
+            foreach (TransitStop stop in gc.Session.Destinations(from))
             {
-                if (stop == from || stop.Mode != from.Mode) continue;
                 var row = list.Put(UiKit.Div("list-item"));
                 var words = row.Put(UiKit.Div("col", "list-words"));
                 words.Add(UiKit.Text(stop.Name));
