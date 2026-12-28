@@ -399,14 +399,15 @@ namespace Afterfall.Presentation
             gc.Session.Weather.Hold(WeatherKind.Clear);
             yield return Visit(gc, layout.Ground(1366f, 6950f).ToUnity(), "Northbridge");
             yield return ByTorchlight(gc, Ground(gc, gc.Player.transform.position), Vector3.forward, "nature_70_street_torch", "a street under its lamps", 1.05f);
-            yield return ByTorchlight(gc, Ground(gc, gc.Player.transform.position), Vector3.right, "nature_71_street_torch_aside", "a street, to the side");
+            yield return ByTorchlight(gc, Ground(gc, gc.Player.transform.position), Vector3.right, "nature_71_street_torch_aside", "a street, to the side", 2f);
             gc.ToggleCarriedLight();
             yield return DrivingTo(gc, ForestLane, "the forest road");
             SkipTo(gc, 23.0);
             yield return Until(() => gc.Woods.StandAround(gc.Player.transform.position, GameController.WoodsSight), 30f);
             yield return InTheTorchBeam(gc);
             VehicleView car = null;
-            yield return DrivingCar(gc, "sedan", ForestLane.At(gc, 5f), ForestLane.Yaw, null, v => car = v);
+            // In its own lane: on the middle of the road it stops the oncoming traffic, which then stands before the camera.
+            yield return DrivingCar(gc, "sedan", ForestLane.At(gc, 5f, 2.1f), ForestLane.Yaw, null, v => car = v);
             if (car == null) yield break;
             yield return DrivingTakeWheel(gc, car);
             if (gc.Player.Vehicle != car) yield break;
