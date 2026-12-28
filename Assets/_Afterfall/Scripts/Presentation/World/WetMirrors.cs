@@ -34,6 +34,7 @@ namespace Afterfall.Presentation
             AlongId = Shader.PropertyToID("_AfterfallMirrorAlong"), LightId = Shader.PropertyToID("_AfterfallMirrorLight"),
             SidesId = Shader.PropertyToID("_AfterfallMirrorSides");
 
+        // Signals and burning houses. Whoever puts one in takes it out again: a crossing may do so before the city's night begins.
         internal static readonly List<Glint> Others = new List<Glint>();
 
         // Candela by LampKind, as a mirror a street away sees them, and half the length of what shines.

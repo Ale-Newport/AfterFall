@@ -67,7 +67,6 @@ namespace Afterfall.Presentation
             StreetField.Clear();
             CitySkyGlow.Clear();
             WetMirrors.Clear();
-            WetMirrors.Others.Clear();
             BlazeField.Reset();
         }
 
