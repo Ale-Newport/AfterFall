@@ -124,7 +124,8 @@ namespace Afterfall.Tests
             Inventory pack = s.Player.Inventory;
             pack.ClearAll();
             if (!room)
-                while (pack.TryAdd("stone", 1)) { }
+                foreach (string filling in new[] { "stone", "fiber" }) // the box is light: it still fits beside stones alone
+                    while (pack.TryAdd(filling, 1)) { }
             s.Player.Crafting.Jobs.Add(new CraftJob { RecipeId = "unpack_battery_box", Progress = 1f, Duration = 1f, AwaitingSpace = true });
             int drops = s.World.Drops.Count;
 
