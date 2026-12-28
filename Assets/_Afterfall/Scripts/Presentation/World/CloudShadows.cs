@@ -10,7 +10,8 @@ namespace Afterfall.Presentation
 {
     /// <summary>
     /// Shadows of the clouds, drifting over the land with the wind: a small tiling light cookie on the sun and the moon.
-    /// Broken cloud throws the clearest ones; a clear sky, an overcast one and a sun on the horizon throw none.
+    /// Broken cloud throws the clearest ones; an overcast sky and a sun on the horizon throw none. By day the few clouds of a clear
+    /// sky throw theirs too, under a clear night none: the ground would grow dark under the stars for no reason one can see.
     /// The cookie stays on the lights all the time, so its shader variants load with the world and not at the first cloud.
     /// </summary>
     public sealed class CloudShadows : MonoBehaviour
@@ -105,6 +106,7 @@ namespace Afterfall.Presentation
             // The share of the sky that is cloud, and how sharply it stands against the blue.
             float cover = Mathf.Lerp(0.12f, 0.9f, weather.Cloud), height = -light.transform.forward.y;
             float depth = 0.62f * Mathf.InverseLerp(0.95f, 0.6f, weather.Cloud) * Mathf.InverseLerp(0.07f, 0.24f, height);
+            if (light != RenderSettings.sun) depth *= Mathf.InverseLerp(0.15f, 0.4f, weather.Cloud);
             if (Mathf.Abs(cover - _cover) < Step && Mathf.Abs(depth - _depth) < Step && (depth > 0f || _depth <= 0f)) return;
             _cover = cover;
             _depth = depth;
