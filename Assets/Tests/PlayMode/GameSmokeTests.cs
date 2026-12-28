@@ -399,6 +399,32 @@ namespace Afterfall.Tests.PlayMode
             yield return null;
         }
 
+        [Test]
+        public void ATowerKeepsItsRibsAndBandsABlockAway()
+        {
+            // As CityMesher asks for them: all of it, what is left a block away, and only the outline.
+            Mesh Tower(int style, int floors, bool far, bool ribbed)
+            {
+                var m = new MeshBuilder();
+                float top = floors * BuildingPlans.CityFloorHeight + 1f;
+                Frontage.Accents(m, style, 25.2f, 18f, top, floors, false, skyline: far && !(ribbed && floors >= 9), metro: true);
+                HillsideArchitecture.Build(m, style, 25.2f, 18f, top, floors, false, Programme.Standard, null, far, ribbed);
+                return m.Build("Tower");
+            }
+            int Corner(float v) => Mathf.RoundToInt(v * 100f);
+            for (int look = 0; look < 16; look++)
+            {
+                // The roofline and the bands by turns, the ribs at the sides along with them.
+                int style = (look & 3) << 12 | (look >> 2) << 6 | (look >> 2) << 16;
+                Mesh near = Tower(style, 14, false, false), away = Tower(style, 14, true, true), outline = Tower(style, 14, true, false);
+                var there = new System.Collections.Generic.HashSet<(int, int, int)>(near.vertices.Select(v => (Corner(v.x), Corner(v.y), Corner(v.z))));
+                Assert.IsTrue(away.vertices.All(v => there.Contains((Corner(v.x), Corner(v.y), Corner(v.z)))), $"look {look}: nothing stands elsewhere than nearby");
+                int triangles = (int)away.GetIndexCount(0) / 3, plain = (int)outline.GetIndexCount(0) / 3;
+                Assert.That(triangles - plain, Is.InRange(200, 2000), $"look {look}: {plain} triangles for the outline");
+                Assert.AreEqual(Tower(style, 6, true, false).GetIndexCount(0), Tower(style, 6, true, true).GetIndexCount(0), "a lower house is as plain as before");
+            }
+        }
+
         [UnityTest]
         public IEnumerator SmallStreetFurnitureStaysInItsOwnCell()
         {
