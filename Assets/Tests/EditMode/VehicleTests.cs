@@ -274,5 +274,16 @@ namespace Afterfall.Tests
             Assert.IsFalse(s.World.Vehicles.ContainsKey(v.Id));
             Assert.IsTrue(s.World.Drops.Values.Any(d => d.Contents.Count("planks") == 5), "its trunk spills, nothing is lost");
         }
+
+        [Test]
+        public void Creative_SaysWhatItSpawned_InWords()
+        {
+            GameSession s = TestSupport.NewSession();
+            s.Creative.EnableDeveloperTools();
+            Vec3 at = s.Player.Position + new Vec3(8, 0, 0);
+            foreach ((string id, string said) in new[] { ("ambulance", "Spawned an ambulance."), ("suv", "Spawned an off-roader."), ("van", "Spawned a panel van.") })
+                Assert.AreEqual(said, s.Creative.SpawnVehicle(id, at, 0f, new VehicleSpawnOptions { GiveKey = false }, out _).Message);
+            Assert.AreEqual("Spawned an infected: riot officer.", s.Creative.SpawnInfected(at, InfectedKinds.Police).Message);
+        }
     }
 }

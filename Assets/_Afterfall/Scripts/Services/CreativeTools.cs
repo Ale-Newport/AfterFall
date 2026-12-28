@@ -238,7 +238,7 @@ namespace Afterfall.Services
             if (!Enabled) return OpResult.Fail("locked", Locked);
             if (archetype == null || !_session.Content.Archetypes.ContainsKey(archetype)) return OpResult.Fail("unknown", $"Unknown infected type '{archetype}'.");
             _session.Zombies.Spawn(World.Layout.Ground(position.X, position.Z), archetype, World.ZombieRng);
-            return OpResult.Success($"Spawned a {archetype}.");
+            return OpResult.Success($"Spawned an infected: {_session.Content.Archetype(archetype).Name.ToLowerInvariant()}.");
         }
 
         // ------------------------------------------------------------------ vehicles
@@ -280,7 +280,7 @@ namespace Afterfall.Services
             World.AddVehicle(v);
             if (options.GiveKey) _session.Player.Inventory.TryAddStack(new ItemStack(Afterfall.Domain.Vehicles.VehicleRules.CarKeyFor(_session.Content.Items), 1, 0, v.LockId));
             vehicle = v;
-            return OpResult.Success($"Spawned a {def.Name.ToLowerInvariant()}{(options.GiveKey ? " (its key is in your backpack)" : "")}.");
+            return OpResult.Success($"Spawned {Afterfall.Domain.Vehicles.VehicleWords.A(def, false)}{(options.GiveKey ? " (its key is in your backpack)" : "")}.");
         }
 
         /// <summary>Removes a vehicle spawned from this panel (its trunk spills on the ground).</summary>
