@@ -233,16 +233,17 @@ namespace Afterfall.Presentation.Art
             CarPart wheel = Turning(CarModel.Steering, p.SteeringWheel, Vector3.TransformNormal(Vector3.UnitZ, pose), -CarGrips.Turn);
             CarSheet rim = Ring(Vector3.Zero, r, 0.0145f, 36, 9, false);
             wheel.Mesh.Add(rim.Moved(pose).Dress(CarPlans.Black.Tinted(0.9f)));
-            Vector2[] boss = CarWork.Round(4, new Vector3(-0.075f, -0.06f, 0.03f), new Vector3(-0.085f, 0.03f, 0.03f), new Vector3(0.085f, 0.03f, 0.03f), new Vector3(0.075f, -0.06f, 0.03f));
+            // The boss hangs low and the spokes drop to the rim: above them the driver reads the dials, whose needles rest at the bottom.
+            Vector2[] boss = CarWork.Round(4, new Vector3(-0.055f, -0.08f, 0.02f), new Vector3(-0.072f, 0.012f, 0.02f), new Vector3(0.072f, 0.012f, 0.02f), new Vector3(0.055f, -0.08f, 0.02f));
             wheel.Mesh.Add(Plate(boss, 0.035f).Moved(Matrix4x4.CreateTranslation(0f, 0f, 0.002f) * pose).Dress(CarPlans.Black));
-            foreach ((float a, float b) in new[] { (180f, 178f), (0f, 2f), (270f, 270f) })
+            foreach ((float a, float b) in new[] { (192f, 190f), (-12f, -10f), (270f, 270f) })
             {
                 Vector3 On(float angle, float q) => V(MathF.Cos(angle * MathF.PI / 180f) * q, MathF.Sin(angle * MathF.PI / 180f) * q, 0f);
                 wheel.Mesh.Add(Tube(new[] { On(a, 0.05f) + V(0f, 0f, 0.016f), On(b, r) }, 0.013f, 6, false).Moved(Matrix4x4.CreateScale(1f, 1f, 0.7f) * pose).Dress(CarPlans.Black));
             }
             var column = Vector3.Transform(V(0f, 0f, 0.03f), pose);
             Vector3 way = Vector3.TransformNormal(Vector3.UnitZ, pose);
-            body.Mesh.Add(Tube(new[] { column, column + way * 0.3f }, 0.032f, 10).Dress(p.Fascia));
+            body.Mesh.Add(Tube(new[] { column, column + way * 0.3f }, 0.02f, 10).Dress(p.Fascia));
             foreach (float s in new[] { -1f, 1f }) body.Mesh.Add(Tube(new[] { column + way * 0.05f, column + way * 0.05f + V(s * 0.14f, 0.02f, -0.02f) }, 0.007f, 6).Dress(CarPlans.Black));
         }
 

@@ -94,6 +94,56 @@ namespace Afterfall.Tests.EditMode
                 }
         }
 
+        /// <summary>
+        /// Straight on, the driver sees a needle over the boss and the spokes from idling and walking pace to nine tenths of its way,
+        /// and most of it at rest: nothing that stands nearer hides it.
+        /// </summary>
+        [Test]
+        public void Needles_AreSeenFromTheSeat([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual);
+            Vector3 eye = m.Figures.Eye;
+            var before = new List<(Vector3 A, Vector3 B, Vector3 C, string What)>();
+            foreach ((CarMesh mesh, string what) in new[] { (m.Body.Mesh, "body"), (Wheel(m).Mesh, "wheel") })
+                for (int t = 0; t < mesh.Solid.Count; t += 3)
+                {
+                    CarVertex a = mesh.Vertices[mesh.Solid[t]];
+                    if ((a.P - m.Figures.SteeringWheel).Length() < 0.5f) before.Add((a.P, mesh.Vertices[mesh.Solid[t + 1]].P, mesh.Vertices[mesh.Solid[t + 2]].P, $"{(CarStuff)(int)a.K.X} of the {what}"));
+                }
+            foreach (CarPart needle in m.Turning.Where(p => p.Name != CarModel.Steering))
+            {
+                Vector3 tip = needle.Mesh.Vertices.OrderByDescending(v => (v.P - needle.Hinge).Length()).First().P;
+                foreach ((float share, float least) in new[] { (0f, 0.5f), (0.11f, 0.9f), (0.3f, 0.95f), (0.6f, 0.95f), (0.9f, 0.9f) })
+                {
+                    Vector3 end = Vector3.Transform(tip, needle.Pose(share)), hub = needle.Hinge - needle.Axis * 0.0027f;
+                    int seen = 0;
+                    string hides = null;
+                    for (int i = 1; i <= 40; i++)
+                    {
+                        Vector3 to = Vector3.Lerp(hub, end, i / 40f);
+                        string first = before.FirstOrDefault(b => Between(eye, to, b.A, b.B, b.C)).What;
+                        if (first == null) seen++;
+                        else hides = first;
+                    }
+                    Assert.GreaterOrEqual(seen / 40f, least, $"the needle of {needle.Name} at {share} of its way is hidden by {hides}");
+                }
+            }
+        }
+
+        /// <summary>Whether a face stands on the way from an eye to a point, right up to it.</summary>
+        private static bool Between(Vector3 eye, Vector3 to, Vector3 a, Vector3 b, Vector3 c)
+        {
+            Vector3 d = to - eye, e = b - a, f = c - a, h = Vector3.Cross(d, f);
+            float det = Vector3.Dot(e, h);
+            if (MathF.Abs(det) < 1e-14f) return false;
+            Vector3 s = eye - a;
+            float u = Vector3.Dot(s, h) / det;
+            if (u < 0f || u > 1f) return false;
+            Vector3 q = Vector3.Cross(s, e);
+            float v = Vector3.Dot(d, q) / det, t = Vector3.Dot(f, q) / det;
+            return v >= 0f && u + v <= 1f && t > 0.01f && t < 0.999f;
+        }
+
         /// <summary>Speed and revs move the needles clockwise from the first stroke to the last, a hair over the face of the dial.</summary>
         [Test]
         public void Needles_GoRoundTheirDials([ValueSource(nameof(Bodies))] string visual)
