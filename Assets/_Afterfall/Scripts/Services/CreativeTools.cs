@@ -312,7 +312,7 @@ namespace Afterfall.Services
             v.Engine = v.Body = v.Tyres = v.Battery = 100f;
             v.WindowBroken = false;
             v.Dents.Clear();
-            return OpResult.Success("Refuelled and repaired.");
+            return OpResult.Success("Refueled and repaired.");
         }
 
         /// <summary>Moves a vehicle to a checked spot (the presentation places its body there).</summary>

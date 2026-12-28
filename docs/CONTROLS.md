@@ -47,7 +47,7 @@ Any gamepad works, together with the keyboard and mouse. The game follows the de
 | Drag a body | R | RB | With no firearm in hand: takes it by the ankles, again to let go. You walk at half pace and cannot sprint; doors still open with E; a blow, a shove or loading a firearm lets go too. Let go before you get into a vehicle or use anything else | No |
 | Bury a body | X (hold) | LB + B (hold) | With a shovel or another digging tool, on open ground (not a road, a pavement or a floor); about 16 seconds. What is on the body goes with it | No |
 | Mark a grave | E | X | One plank and two nails | No |
-| Burn a body | F (hold) | D-pad down (hold) | Outdoors, with matches, a lighter or another flame and half a litre of petrol in a jerrycan, or 4 wood. The fire goes over to bodies that touch it and burns whoever stands in it | No |
+| Burn a body | F (hold) | D-pad down (hold) | Outdoors, with matches, a lighter or another flame and half a liter of gasoline in a jerrycan, or 4 wood. The fire goes over to bodies that touch it and burns whoever stands in it | No |
 | Everything within reach | G | LB + X | One window for every container around you and what lies on the ground; G again closes it | No |
 | Rotate blueprint / vehicle window / reload | R | RB | Rotates while placing; at a vehicle opens its window; holding a firearm, reloads it (the fullest magazine, or loose rounds) or clears a jam, wherever you stand (see below) | No |
 | Carried light | L | D-pad up | A flashlight, lantern, torch or candle on and off (the one on goes off first); a flame light is lit with matches or a lighter. In a vehicle it is put down and lights nothing until you get out | No |
@@ -104,7 +104,7 @@ A blow, a shove or loading a firearm lets go of a body and stops the fuel first.
 |---|---|---|---|---|
 | Pause menu | Esc | Menu / Start | Also closes any window | No |
 | Back | Esc | B | Out of a question, a window, or whatever was begun in the strategic view, and at last out of that view. In New Game it goes back a page and keeps what you chose; asleep, it wakes you | No |
-| Move between controls, choose | Arrow keys, Enter | Left stick or D-pad, A | A frame shows the control in focus; sliders are set sideways, the right stick scrolls. A column that is only to be read (in the journal and in Controls) takes the frame too, so that it can be scrolled. In the list of recipes (and the item catalogue of the creative panel) up and down choose a row; Enter or A goes on to the Craft button (or adds the item) | No |
+| Move between controls, choose | Arrow keys, Enter | Left stick or D-pad, A | A frame shows the control in focus; sliders are set sideways, the right stick scrolls. A column that is only to be read (in the journal and in Controls) takes the frame too, so that it can be scrolled. In the list of recipes (and the item catalog of the creative panel) up and down choose a row; Enter or A goes on to the Craft button (or adds the item) | No |
 | Use or equip / split a stack | Right click / Shift + click | X / RB | On a slot of the backpack | No |
 | Help and controls | F1 | LB + Start | | No |
 | Backpack and crafting | I | Y | Also shows how you feel, and lets you sleep where you are. Right-click a recipe to keep it at the top; "Recipes with this" on an item lists what it goes into | No |
@@ -123,7 +123,7 @@ A blow, a shove or loading a firearm lets go of a body and stops the fuel first.
 | Function | Shortcut | Controller | How to use | Creative / dev |
 |---|---|---|---|---|
 | Creative & developer panel | F6 | LB + L3 | Items, Vehicles, World, Debug, Controls tabs; does not pause | Opens always; tools need Creative / dev |
-| Search the item catalogue | F6 → Items | LB + L3 → Items | Type a name, id or tag; filter by category, favourites (☆) or recent; double click or "Add to backpack"; also "Drop in front of me", "Put into container" (the last one opened) | Yes |
+| Search the item catalog | F6 → Items | LB + L3 → Items | Type a name, id or tag; filter by category, favorites (☆) or recent; double click or "Add to backpack"; also "Drop in front of me", "Put into container" (the last one opened) | Yes |
 | Spawn a vehicle | F6 → Vehicles | LB + L3 → Vehicles | Choose fuel (0 / 25 / 100 %), condition (25 / 60 / 100 %), paint, locked, "give me its key"; it appears on clear ground ahead | Yes |
 | Repair, refuel, move, delete a vehicle | F6 → Vehicles | LB + L3 → Vehicles | Acts on the nearest creative vehicle | Yes |
 | Free flight | F7 | LB + R3 | W A S D along the view, Space up, Ctrl or C down, Shift boost ×4, wheel cruise speed (2–600 m/s); F7 again lands on safe ground | Yes |

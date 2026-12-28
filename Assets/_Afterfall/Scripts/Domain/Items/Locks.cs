@@ -140,7 +140,7 @@ namespace Afterfall.Domain.Items
             string what = def.Name.ToLowerInvariant();
             if (combination) return OpResult.Success($"Padlocked the {what}. The code is {s.PadlockCode}; your people know it.");
             bag.TryAddStack(new ItemStack(DoorRules.KeyItem, 1, 0, s.LockId));
-            return OpResult.Success($"Padlocked the {what}. Its key, labelled \"{s.LockId}\", is in your backpack.");
+            return OpResult.Success($"Padlocked the {what}. Its key, labeled \"{s.LockId}\", is in your backpack.");
         }
 
         /// <summary>Locks or unlocks a padlock already on the structure (its key, or the code).</summary>
