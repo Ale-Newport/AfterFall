@@ -396,6 +396,50 @@ namespace Afterfall.Tests.EditMode
             Assert.That(top.Z, Is.InRange(back + 0.01f, front - 0.01f), $"the rods end at {top}, the rest reaches from {back} to {front}");
         }
 
+        /// <summary>The lamps of the quad are whole, for the cowl has holes for them, and one does not look into it between them.</summary>
+        [Test]
+        public void LampsOfTheQuad_LookOutOfItsNose([Values(0, 1, 2)] int level)
+        {
+            CarModel m = Car("atv", level);
+            CarMesh body = m.Body.Mesh;
+            foreach (CarLight light in new[] { CarLight.HeadLeft, CarLight.HeadRight })
+            {
+                Vector3 lamp = m.Figures.FrontLamps[(int)light].Value;
+                for (int i = 0; i < 8; i++)
+                {
+                    var at = new Vector3(lamp.X + 0.036f * MathF.Cos(i * 0.785f), lamp.Y + 0.036f * MathF.Sin(i * 0.785f), 2f);
+                    int seen = First(body, at, -Vector3.UnitZ, out _);
+                    Assert.GreaterOrEqual(seen, 0);
+                    Assert.AreEqual(CarStuff.Bowl, (CarStuff)(int)body.Vertices[seen].K.X, $"in front of the lamp at {at}");
+                }
+            }
+            for (float y = 0.63f; y < 0.77f; y += 0.02f)
+            {
+                Assert.GreaterOrEqual(First(body, new Vector3(0.013f, y, 2f), -Vector3.UnitZ, out float far), 0);
+                Assert.Greater(2f - far, 0.88f, $"the nose is open at a height of {y}");
+            }
+        }
+
+        /// <summary>The first solid face a ray meets, by one of its corners, or -1.</summary>
+        private static int First(CarMesh mesh, Vector3 from, Vector3 way, out float far)
+        {
+            far = float.MaxValue;
+            int first = -1;
+            for (int t = 0; t < mesh.Solid.Count; t += 3)
+            {
+                Vector3 a = mesh.Vertices[mesh.Solid[t]].P, u = mesh.Vertices[mesh.Solid[t + 1]].P - a, v = mesh.Vertices[mesh.Solid[t + 2]].P - a, h = Vector3.Cross(way, v);
+                float det = Vector3.Dot(u, h);
+                if (MathF.Abs(det) < 1e-12f) continue;
+                float p = Vector3.Dot(from - a, h) / det;
+                Vector3 q = Vector3.Cross(from - a, u);
+                float r = Vector3.Dot(way, q) / det, d = Vector3.Dot(v, q) / det;
+                if (p < 0f || r < 0f || p + r > 1f || d < 0f || d >= far) continue;
+                far = d;
+                first = mesh.Solid[t];
+            }
+            return first;
+        }
+
         private static bool Crosses(Vector3 p, Vector3 q, Vector3 a, Vector3 b, Vector3 c)
         {
             Vector3 d = q - p, e = b - a, f = c - a, h = Vector3.Cross(d, f);
