@@ -65,7 +65,7 @@ namespace Afterfall.Presentation.Art
             else s.Face(a, d, c);
         }
 
-        /// <summary>A box that narrows towards its top; for seats, engine parts and lamps.</summary>
+        /// <summary>A box that narrows towards its top; for seats, engine parts and lamps. The pose moves it together with its foot.</summary>
         public static CarSheet Taper(Vector3 foot, Vector2 bottom, Vector2 top, float height, float soft, Vector3 lean = default, Matrix4x4? pose = null)
         {
             CarSheet s = Cushion(bottom, top, height, soft, 0f);
@@ -76,7 +76,7 @@ namespace Afterfall.Presentation.Art
                 return v;
             });
             s.Smooth(50f);
-            return s.Moved((pose ?? Matrix4x4.Identity) * Matrix4x4.CreateTranslation(foot));
+            return s.Moved(Matrix4x4.CreateTranslation(foot) * (pose ?? Matrix4x4.Identity));
         }
 
         /// <summary>

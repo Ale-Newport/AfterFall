@@ -377,6 +377,25 @@ namespace Afterfall.Tests.EditMode
             Assert.Less(foot, high.Z - 0.02f);
         }
 
+        /// <summary>The head rests lean back with their seats: each sits on the two rods that come out of the back of the seat.</summary>
+        [Test]
+        public void HeadRests_SitOnTheirRods([ValueSource(nameof(Bodies))] string visual)
+        {
+            if (visual == "atv") return;
+            CarModel m = Car(visual);
+            CarMesh body = m.Body.Mesh;
+            Vector3 eye = m.Figures.Eye;
+            // Behind the head of the driver: chrome that stands steep and is as thin as a finger, and cloth.
+            bool Behind(Vector3 p) => MathF.Abs(p.X - eye.X) < 0.14f && p.Z < eye.Z - 0.02f && p.Z > eye.Z - 0.45f && MathF.Abs(p.Y - eye.Y) < 0.25f;
+            List<Vector3> rods = body.Vertices.Where(v => v.K.X == (float)CarStuff.Chrome && Behind(v.P)).Select(v => v.P).ToList();
+            Assert.Greater(rods.Count, 20, "the rods");
+            Vector3 top = rods.OrderByDescending(p => p.Y).First();
+            List<Vector3> rest = body.Vertices.Where(v => (v.K.X == (float)CarStuff.Cloth || v.K.X == (float)CarStuff.Trim) && Behind(v.P) && v.P.Y > top.Y - 0.04f).Select(v => v.P).ToList();
+            Assert.Greater(rest.Count, 20, "the rest");
+            float front = rest.Where(p => MathF.Abs(p.Y - top.Y) < 0.05f).Max(p => p.Z), back = rest.Where(p => MathF.Abs(p.Y - top.Y) < 0.05f).Min(p => p.Z);
+            Assert.That(top.Z, Is.InRange(back + 0.01f, front - 0.01f), $"the rods end at {top}, the rest reaches from {back} to {front}");
+        }
+
         private static bool Crosses(Vector3 p, Vector3 q, Vector3 a, Vector3 b, Vector3 c)
         {
             Vector3 d = q - p, e = b - a, f = c - a, h = Vector3.Cross(d, f);
