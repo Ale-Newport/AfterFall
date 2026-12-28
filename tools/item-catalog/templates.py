@@ -1933,8 +1933,20 @@ def animal_product(c):
         if kind == 6:
             # The kit has no raccoon head: it names its own shape and shows the stand-in.
             return plain(c, "Natural", ["raccoon_head"], ["#7A7068"], 1.0, 1, f"{c.name}. Butchering leftovers.", [("barn", 0.2)])
+        art_p = {"kind": kind, "horns": horns}
+        if kind == 0:
+            # The breeds by their coats: Angus black, Holstein black with a blaze, Simmental red with a white face. So dark a coat
+            # is lit more strongly in the icon (ItemIconArt.Finish), and a little less dark it would come out gray.
+            if c.has("angus"):
+                default, nose = "#25201E", "#5A4E49"
+            elif c.has("holstein"):
+                default, art_p["face"] = "#332E2C", 1
+            elif c.has("simmental"):
+                default, nose, art_p["face"] = "#A5673A", "#C79A88", 2
+        elif kind == 4:
+            default = "#8C7C68" if c.has("appalachian") else "#6E5A44" if c.has("swamp") else "#A58C6C"
         return plain(c, "Natural", ["animal_head"], [color_of(c.tokens, default), nose, "#D9CBB0"], 3.0, 1, f"{c.name}. Butchering leftovers.", [("barn", 0.2)],
-                     art_p={"kind": kind, "horns": horns})
+                     art_p=art_p)
     if c.sub == "bone" or c.has("skull", "bone", "teeth", "tusk", "fragment"):
         return plain(c, "Natural", ["skull"] if c.has("skull") else ["teeth"] if c.has("teeth", "tusk") else ["bones"], ["#E3D9C1"], 0.5 if c.has("skull") else 0.1,
                      4 if c.has("skull") else 20, f"{c.name}. Bone.", [("barn", 0.4)], art_p={"kind": animal_kind(c)} if c.has("skull") else None)

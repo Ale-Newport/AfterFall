@@ -34,7 +34,7 @@ namespace Afterfall.Presentation.Art.Items
             Add(g, "crucible", ItemPose.Upright, WsCrucible);
             Add(g, "sawblade", ItemPose.Flat, WsSawblade);
             Add(g, "gas_bottle", ItemPose.Upright, WsGasBottle);
-            Add(g, "animal_head", ItemPose.Flat, WsAnimalHead);
+            Add(g, "animal_head", ItemPose.Upright, WsAnimalHead);
             Add(g, "skull", ItemPose.Flat, WsSkull);
             Add(g, "teeth", ItemPose.Flat, WsTeeth);
             Add(g, "spray_bottle", ItemPose.Upright, WsSprayBottle);
@@ -1278,18 +1278,21 @@ namespace Afterfall.Presentation.Art.Items
 
         // ---------------------------------------------------------------- animal parts
 
-        /// <summary>Lays a head built snout +X, top +Y on its right side (left side up, top towards −Z) on y = 0, centred.</summary>
-        private static void WsLayOnSide(ItemMesh m)
+        /// <summary>
+        /// Stands a head built snout +X, top +Y on its neck on y = 0, centred, with the face turned half to +Z: from there both
+        /// eyes, ears and horns show, and one animal is told from another.
+        /// </summary>
+        private static void WsStandHead(ItemMesh m)
         {
-            m.Transform(Xf.RotX(-90f));
+            m.Transform(Xf.RotY(-20f));
             m.Bounds(out P3 mn, out P3 mx);
             m.Transform(Xf.Move(-(mn.X + mx.X) * 0.5f, -mn.Y, -(mn.Z + mx.Z) * 0.5f));
         }
 
         /// <summary>
-        /// A stylised animal head lying on its side, the neck closed with smooth hide: P kind (0 cow or bull, 1 deer, 2 pig,
+        /// A stylised animal head standing on its neck, closed with smooth hide: P kind (0 cow or bull, 1 deer, 2 pig,
         /// 3 sheep, 4 rabbit, 5 chicken or other fowl, 6 raccoon), horns (1; 0 hides horns, antlers or tusks), size (a raccoon's,
-        /// 1 = an adult). Colours: hide, nose or beak, horn or antler.
+        /// 1 = an adult), face (cattle: 0 as the hide, 1 a white blaze, 2 all white). Colours: hide, nose or beak, horn or antler.
         /// </summary>
         private static void WsAnimalHead(ItemMesh m, ShapeArgs a)
         {
@@ -1387,10 +1390,14 @@ namespace Afterfall.Presentation.Art.Items
                     Prim.Ellipsoid(m, Xf.Move(0f, 0.01f, 0f), 0.05f, 0.045f, 0.04f, hide, 16);
                     Prim.Ellipsoid(m, Xf.Move(0.045f, -0.012f, 0f), 0.035f, 0.03f, 0.032f, hide.Lighter(0.06f), 14);
                     Prim.Ellipsoid(m, Xf.Move(-0.045f, -0.02f, 0f), 0.04f, 0.045f, 0.04f, neck, 12);
+                    // The ears stand up and apart, their hollows to the front: they are what makes it a rabbit.
                     foreach (float s in new[] { -1f, 1f })
                     {
-                        Prim.Ellipsoid(m, Xf.Move(-0.045f, 0.075f, s * 0.02f) * Xf.RotZ(32f) * Xf.RotX(-s * 12f), 0.022f, 0.07f, 0.01f, hide, 12);
-                        Prim.Ellipsoid(m, Xf.Move(-0.045f, 0.075f, s * 0.026f) * Xf.RotZ(32f) * Xf.RotX(-s * 12f), 0.013f, 0.055f, 0.006f, Mix(hide, nose, 0.35f).Lighter(0.25f), 10);
+                        Xf ear = Xf.Move(-0.012f, 0.045f, s * 0.018f) * Xf.RotX(s * 17f) * Xf.RotZ(8f);
+                        Prim.Ellipsoid(m, ear * Xf.Move(0f, 0.06f, 0f), 0.009f, 0.074f, 0.022f, hide, 14);
+                        Prim.Ellipsoid(m, ear * Xf.Move(0.006f, 0.06f, 0f), 0.006f, 0.058f, 0.014f, Mix(hide, nose, 0.35f).Lighter(0.25f), 12);
+                        // Pale cheeks under the eyes.
+                        Prim.Ellipsoid(m, Xf.Move(0.052f, -0.022f, s * 0.013f), 0.026f, 0.017f, 0.017f, hide.Lighter(0.3f), 12);
                     }
                     m.Surface = ItemSurface.Leather;
                     Prim.Ellipsoid(m, Xf.Move(0.078f, -0.004f, 0f), 0.008f, 0.007f, 0.01f, nose, 10);
@@ -1432,8 +1439,14 @@ namespace Afterfall.Presentation.Art.Items
                     break;
                 }
                 default:
-                    Prim.Ellipsoid(m, Xf.Move(-0.02f, 0.02f, 0f), 0.17f, 0.15f, 0.125f, hide, 16);
-                    Prim.Ellipsoid(m, Xf.Move(0.19f, -0.06f, 0f) * Xf.RotZ(-14f), 0.18f, 0.105f, 0.095f, hide, 16);
+                {
+                    int face = WsKind(a, "face", 2);
+                    Rgba white = new Rgba(0.9f, 0.87f, 0.8f);
+                    // The unit sphere's X points along the snout: a blaze runs down its top, a white face covers its front.
+                    Func<P3, Rgba> brow = face == 0 ? null : u => u.X > 0.1f && (face == 2 ? u.X > 0.45f : Math.Abs(u.Z) < 0.3f) ? white : hide;
+                    Func<P3, Rgba> bridge = face == 0 ? null : u => face == 2 || Math.Abs(u.Z) < 0.42f && u.Y > 0f ? white : hide;
+                    Prim.Ellipsoid(m, Xf.Move(-0.02f, 0.02f, 0f), 0.17f, 0.15f, 0.125f, hide, face == 0 ? 16 : 32, brow);
+                    Prim.Ellipsoid(m, Xf.Move(0.19f, -0.06f, 0f) * Xf.RotZ(-14f), 0.18f, 0.105f, 0.095f, hide, face == 0 ? 16 : 32, bridge);
                     Prim.Ellipsoid(m, Xf.Move(-0.17f, -0.07f, 0f), 0.12f, 0.16f, 0.13f, neck, 14);
                     foreach (float s in new[] { -1f, 1f }) Prim.Ellipsoid(m, Xf.Move(-0.05f, 0.07f, s * 0.16f) * Xf.RotX(s * 20f), 0.055f, 0.025f, 0.1f, hide.Darker(0.1f), 12);
                     m.Surface = ItemSurface.Leather;
@@ -1448,8 +1461,9 @@ namespace Afterfall.Presentation.Art.Items
                                 new[] { 0.034f, 0.027f, 0.017f, 0.005f }, 4, 10, horn);
                     }
                     break;
+                }
             }
-            WsLayOnSide(m);
+            WsStandHead(m);
         }
 
         /// <summary>

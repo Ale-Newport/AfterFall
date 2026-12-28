@@ -47,12 +47,12 @@
   "weight": 3.017,
   "maxDurability": 0,
   "icon": "AB",
-  "color": "#8A6A4A",
+  "color": "#25201E",
   "art": {
    "shape": "animal_head",
    "colors": [
-    "#8A6A4A",
-    "#3A2A24",
+    "#25201E",
+    "#5A4E49",
     "#D9CBB0"
    ],
    "p": {
@@ -85,17 +85,18 @@
   "weight": 3.08,
   "maxDurability": 0,
   "icon": "HB",
-  "color": "#8A6A4A",
+  "color": "#332E2C",
   "art": {
    "shape": "animal_head",
    "colors": [
-    "#8A6A4A",
+    "#332E2C",
     "#3A2A24",
     "#D9CBB0"
    ],
    "p": {
     "kind": 0,
-    "horns": 1
+    "horns": 1,
+    "face": 1
    }
   },
   "loot": [
@@ -123,17 +124,18 @@
   "weight": 2.742,
   "maxDurability": 0,
   "icon": "SB",
-  "color": "#8A6A4A",
+  "color": "#A5673A",
   "art": {
    "shape": "animal_head",
    "colors": [
-    "#8A6A4A",
-    "#3A2A24",
+    "#A5673A",
+    "#C79A88",
     "#D9CBB0"
    ],
    "p": {
     "kind": 0,
-    "horns": 1
+    "horns": 1,
+    "face": 2
    }
   },
   "loot": [
@@ -196,12 +198,12 @@
   "weight": 3.399,
   "maxDurability": 0,
   "icon": "AC",
-  "color": "#8A6A4A",
+  "color": "#25201E",
   "art": {
    "shape": "animal_head",
    "colors": [
-    "#8A6A4A",
-    "#3A2A24",
+    "#25201E",
+    "#5A4E49",
     "#D9CBB0"
    ],
    "p": {
@@ -234,17 +236,18 @@
   "weight": 3.03,
   "maxDurability": 0,
   "icon": "HC",
-  "color": "#8A6A4A",
+  "color": "#332E2C",
   "art": {
    "shape": "animal_head",
    "colors": [
-    "#8A6A4A",
+    "#332E2C",
     "#3A2A24",
     "#D9CBB0"
    ],
    "p": {
     "kind": 0,
-    "horns": 0
+    "horns": 0,
+    "face": 1
    }
   },
   "loot": [
@@ -272,17 +275,18 @@
   "weight": 3.003,
   "maxDurability": 0,
   "icon": "SC",
-  "color": "#8A6A4A",
+  "color": "#A5673A",
   "art": {
    "shape": "animal_head",
    "colors": [
-    "#8A6A4A",
-    "#3A2A24",
+    "#A5673A",
+    "#C79A88",
     "#D9CBB0"
    ],
    "p": {
     "kind": 0,
-    "horns": 0
+    "horns": 0,
+    "face": 2
    }
   },
   "loot": [
@@ -598,12 +602,12 @@
   "weight": 3.113,
   "maxDurability": 0,
   "icon": "AC",
-  "color": "#8A6A4A",
+  "color": "#25201E",
   "art": {
    "shape": "animal_head",
    "colors": [
-    "#8A6A4A",
-    "#3A2A24",
+    "#25201E",
+    "#5A4E49",
     "#D9CBB0"
    ],
    "p": {
@@ -636,17 +640,18 @@
   "weight": 2.655,
   "maxDurability": 0,
   "icon": "HC",
-  "color": "#8A6A4A",
+  "color": "#332E2C",
   "art": {
    "shape": "animal_head",
    "colors": [
-    "#8A6A4A",
+    "#332E2C",
     "#3A2A24",
     "#D9CBB0"
    ],
    "p": {
     "kind": 0,
-    "horns": 1
+    "horns": 1,
+    "face": 1
    }
   },
   "loot": [
@@ -674,17 +679,18 @@
   "weight": 3.161,
   "maxDurability": 0,
   "icon": "SC",
-  "color": "#8A6A4A",
+  "color": "#A5673A",
   "art": {
    "shape": "animal_head",
    "colors": [
-    "#8A6A4A",
-    "#3A2A24",
+    "#A5673A",
+    "#C79A88",
     "#D9CBB0"
    ],
    "p": {
     "kind": 0,
-    "horns": 1
+    "horns": 1,
+    "face": 2
    }
   },
   "loot": [
@@ -1552,11 +1558,11 @@
   "weight": 3.007,
   "maxDurability": 0,
   "icon": "AR",
-  "color": "#8A6A4A",
+  "color": "#8C7C68",
   "art": {
    "shape": "animal_head",
    "colors": [
-    "#8A6A4A",
+    "#8C7C68",
     "#3A2A24",
     "#D9CBB0"
    ],
@@ -1590,11 +1596,11 @@
   "weight": 2.824,
   "maxDurability": 0,
   "icon": "SR",
-  "color": "#8A6A4A",
+  "color": "#6E5A44",
   "art": {
    "shape": "animal_head",
    "colors": [
-    "#8A6A4A",
+    "#6E5A44",
     "#3A2A24",
     "#D9CBB0"
    ],
@@ -1628,11 +1634,11 @@
   "weight": 2.663,
   "maxDurability": 0,
   "icon": "CR",
-  "color": "#8A6A4A",
+  "color": "#A58C6C",
   "art": {
    "shape": "animal_head",
    "colors": [
-    "#8A6A4A",
+    "#A58C6C",
     "#3A2A24",
     "#D9CBB0"
    ],
@@ -1666,11 +1672,11 @@
   "weight": 2.772,
   "maxDurability": 0,
   "icon": "AR",
-  "color": "#8A6A4A",
+  "color": "#8C7C68",
   "art": {
    "shape": "animal_head",
    "colors": [
-    "#8A6A4A",
+    "#8C7C68",
     "#3A2A24",
     "#D9CBB0"
    ],
@@ -1704,11 +1710,11 @@
   "weight": 2.725,
   "maxDurability": 0,
   "icon": "SR",
-  "color": "#8A6A4A",
+  "color": "#6E5A44",
   "art": {
    "shape": "animal_head",
    "colors": [
-    "#8A6A4A",
+    "#6E5A44",
     "#3A2A24",
     "#D9CBB0"
    ],
@@ -1742,11 +1748,11 @@
   "weight": 3.436,
   "maxDurability": 0,
   "icon": "CR",
-  "color": "#8A6A4A",
+  "color": "#A58C6C",
   "art": {
    "shape": "animal_head",
    "colors": [
-    "#8A6A4A",
+    "#A58C6C",
     "#3A2A24",
     "#D9CBB0"
    ],
