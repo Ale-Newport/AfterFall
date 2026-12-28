@@ -416,7 +416,7 @@ namespace Afterfall.Services
         {
             OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);
             if (!r.Ok) return r;
-            if (def.Doors == 0) return OpResult.Fail("no_doors", $"A {def.Name.ToLowerInvariant()} has no doors.");
+            if (def.Doors == 0) return OpResult.Fail("no_doors", $"{VehicleWords.A(def)} has no doors.");
             if (v.Locked && open) return OpResult.Fail("locked", "It is locked.");
             v.DoorsOpen = open ? (1 << def.Doors) - 1 : 0;
             return OpResult.Success(open ? "Doors open." : "Doors closed.");
@@ -429,7 +429,7 @@ namespace Afterfall.Services
             if (!r.Ok) return r;
             v.Claimed = claim;
             v.Known = true;
-            return OpResult.Success(claim ? $"The {def.Name.ToLowerInvariant()} now belongs to your settlement." : "No longer marked as yours.");
+            return OpResult.Success(claim ? $"The {VehicleWords.Noun(def)} now belongs to your settlement." : "No longer marked as yours.");
         }
 
         public void MarkInspected(EntityId id)
@@ -523,7 +523,7 @@ namespace Afterfall.Services
             if (_s.Now - _lastHitWarning > 8.0)
             {
                 _lastHitWarning = _s.Now;
-                _s.Events.Publish(new Notification($"The infected are tearing at the {Def(v).Name.ToLowerInvariant()} (body {v.Body:0}%)!", Severity.Danger));
+                _s.Events.Publish(new Notification($"The infected are tearing at the {VehicleWords.Noun(Def(v))} (body {v.Body:0}%)!", Severity.Danger));
             }
             return true;
         }

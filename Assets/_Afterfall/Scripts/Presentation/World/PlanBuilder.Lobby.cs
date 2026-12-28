@@ -209,7 +209,7 @@ namespace Afterfall.Presentation
                     if (room.Name == "Café") return "CAFE";
                     if (room.Function == "hotel room") return "ROOMS";
                     if (room.Function == "office") return "OFFICES";
-                    if (room.Function == "living kitchen" || room.Function == "studio" || room.Function == "bedroom") return "FLATS";
+                    if (room.Function == "living kitchen" || room.Function == "studio" || room.Function == "bedroom") return "APARTMENTS";
                 }
                 return "";
             }
@@ -218,7 +218,7 @@ namespace Afterfall.Presentation
                 string use = Use(f);
                 int last = f;
                 while (last + 1 < p.Floors && Use(last + 1) == use) last++;
-                if (use.Length > 0) lines.Add((f == last ? f.ToString() : f + " TO " + last) + "  " + use);
+                if (use.Length > 0) lines.Add((f == last ? AddressWords.Floor(f) : AddressWords.Floor(f) + " TO " + AddressWords.Floor(last)) + "  " + use);
                 f = last + 1;
             }
             // The one beside the lift is smaller.

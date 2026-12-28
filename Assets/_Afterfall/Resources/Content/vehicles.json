@@ -81,8 +81,8 @@
   },
   {
     "id": "atv",
-    "name": "Quad Bike",
-    "description": "A four-wheel all-terrain quad. Quick, frugal and at home off-road, with a small rack and nowhere to hide.",
+    "name": "ATV",
+    "description": "An all-terrain vehicle for one. Quick, frugal and at home off-road, with a small rack and nowhere to hide.",
     "category": "Atv",
     "mass": 330,
     "motorTorque": 520,
@@ -163,7 +163,7 @@
   {
     "id": "wagon",
     "name": "Station Wagon",
-    "description": "A long family estate. Drives like a car and swallows a camping trip.",
+    "description": "A long family wagon. Drives like a car and swallows a camping trip.",
     "category": "Car",
     "mass": 1480,
     "motorTorque": 1600,
@@ -249,7 +249,7 @@
   },
   {
     "id": "van",
-    "name": "Panel Van",
+    "name": "Cargo Van",
     "description": "A tall delivery van with rear doors and nothing but load space behind the seats.",
     "category": "Car",
     "mass": 1950,

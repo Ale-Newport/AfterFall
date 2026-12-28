@@ -1813,7 +1813,7 @@ namespace Afterfall.Domain.Colony
                 opener = ToolActions.Find(FoodRules.OpenerRequirement, new[] { c.Carry, src });
                 if (!opener.Found)
                 {
-                    Fail(c, j, "nothing to open the tin with");
+                    Fail(c, j, "nothing to open the can with");
                     return;
                 }
             }

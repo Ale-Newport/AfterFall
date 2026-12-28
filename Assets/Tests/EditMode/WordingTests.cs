@@ -124,8 +124,8 @@ namespace Afterfall.Tests
         }
 
         [TestCase("dining", "Dining table")]
-        [TestCase("kitchen", "Kitchen cupboards")]
-        [TestCase("prep", "Worktop")]
+        [TestCase("kitchen", "Kitchen cabinets")]
+        [TestCase("prep", "Countertop")]
         [TestCase("coffee_table", "Coffee table")]
         [TestCase("tv", "TV cabinet")]
         public void APieceOfFurniture_IsCalledByItsName_NotByItsKind(string kind, string title) => Assert.AreEqual(title, FittingNames.Title(kind));

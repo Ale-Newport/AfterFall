@@ -67,10 +67,10 @@ namespace Afterfall.Services
             ItemDefinition tool = SlotItem(slot);
             bool cut = tool?.Tool != null && tool.Tool.Can(LockRules.CutAction);
             bool pry = !cut && tool?.Tool != null && tool.Tool.Can(LockRules.PryAction);
-            if (!cut && !pry) return OpResult.Fail("no_tool", "Bolt cutters cut a padlock off; a crowbar prises its hasp off.");
+            if (!cut && !pry) return OpResult.Fail("no_tool", "Bolt cutters cut a padlock off; a crowbar pries its hasp off.");
             if (Player.Inventory.GetSlot(slot).Durability <= 0 && tool.HasDurability) return OpResult.Fail("broken", $"The {tool.Name.ToLowerInvariant()} is broken.");
             r = LockRules.Break(s, def, Player.Inventory, new ToolRef { Inventory = Player.Inventory, Slot = slot }, pry);
-            if (r.Ok && pry) EmitNoise(s.Position, LockRules.PryNoise, "a hasp prised off");
+            if (r.Ok && pry) EmitNoise(s.Position, LockRules.PryNoise, "a hasp pried off");
             if (r.Ok) Practise(SkillIds.Locks, 4f);
             return Done(r, pry ? LockRules.PrySeconds : LockRules.CutSeconds);
         }

@@ -1904,7 +1904,7 @@
  {
   "id": "disc_retail",
   "name": "Film on Disc",
-  "description": "Film on Disc. A shop-bought film. Kept in a settlement's storage, a film with a screen and power to play it lifts colonists' morale.",
+  "description": "Film on Disc. A store-bought movie. Kept in a settlement's storage, a film with a screen and power to play it lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "media",
@@ -8335,7 +8335,7 @@
  {
   "id": "vhs_retail",
   "name": "Film on Video Tape",
-  "description": "Film on Video Tape. A shop-bought film. Kept in a settlement's storage, a film with a screen and power to play it lifts colonists' morale.",
+  "description": "Film on Video Tape. A store-bought movie. Kept in a settlement's storage, a film with a screen and power to play it lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "media",

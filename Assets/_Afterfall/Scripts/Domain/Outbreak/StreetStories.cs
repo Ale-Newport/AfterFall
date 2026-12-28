@@ -34,7 +34,7 @@ namespace Afterfall.Domain.Outbreak
         private static readonly string[] CalmMarketLines =
         {
             "I work on the market. Have you heard about St Anne?",
-            "People buy tins and water this week and don't stop to talk. That's how you know.",
+            "People buy canned food and water this week and don't stop to talk. That's how you know.",
             "I've had this stall for eleven years. A fever won't close it."
         };
 
@@ -154,7 +154,7 @@ namespace Afterfall.Domain.Outbreak
                 stage == DistrictStage.Falling ? FallingLines : key.StartsWith("survivor:market:", System.StringComparison.Ordinal) ? CalmMarketLines : CalmLines;
             string line = lines[rng.Range(0, lines.Length)];
             // Nobody in St Anne asks whether you have heard about St Anne.
-            if (place == "St Anne") line = line.Replace("Have you heard about St Anne?", "Have you seen the queue outside the hospital?");
+            if (place == "St Anne") line = line.Replace("Have you heard about St Anne?", "Have you seen the line outside the hospital?");
             string ask;
             if (stage >= DistrictStage.Evacuation)
             {
@@ -178,9 +178,9 @@ namespace Afterfall.Domain.Outbreak
         {
             switch (item)
             {
-                case "canned_food": return "The shop has run out of tins. Two cans of food and a bed, and I'd come with you.";
+                case "canned_food": return "The store shelves are bare. Two cans of food and a bed, and I'd come with you.";
                 case "water_bottle": return "They told us not to drink from the tap. Two bottles of clean water and a bed, and I'm yours.";
-                case "bandage": return "The chemist has no dressings left and this cut won't close. " + (count == 1 ? "One bandage" : "Two bandages") + ", and I'd owe you.";
+                case "bandage": return "The pharmacy has no dressings left and this cut won't close. " + (count == 1 ? "One bandage" : "Two bandages") + ", and I'd owe you.";
                 case "medkit": return "I'm hurt and the hospital sends everyone away. Find me a medkit and I'll come and work for you.";
                 case "snack_bar": return "I've been on my feet since five with nothing to eat. Three snack bars and a bed, and you've got yourself a worker.";
                 default: return "Bring me what I need and give me a bed, and I'll come with you.";

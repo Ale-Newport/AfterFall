@@ -29,7 +29,7 @@ namespace Afterfall.Services
             if (CarAlarmRules.Ringing(v, _s.Now) || !CarAlarmRules.Armed(World.Seed, v, Def(v))) return;
             v.AlarmUntil = _s.Now + CarAlarmRules.RingSeconds;
             _s.EmitNoise(v.Position, CarAlarmRules.Loudness, CarAlarmRules.AlarmNoise);
-            _s.Events.Publish(new Notification($"The {Def(v).Name.ToLowerInvariant()}'s alarm goes off! It is heard streets away. Start the engine or get clear.", Severity.Danger));
+            _s.Events.Publish(new Notification($"The {VehicleWords.Noun(Def(v))}'s alarm goes off! It is heard streets away. Start the engine or get clear.", Severity.Danger));
         }
 
         /// <summary>Once a second while an alarm is on: a noise, until it runs out or is silenced.</summary>

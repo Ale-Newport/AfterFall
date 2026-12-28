@@ -861,7 +861,7 @@ namespace Afterfall.Services
                 extra = FootprintRadius(s);
                 if (s.StorageLocked && !LockRules.CanOpen(s, Player.Inventory, Content.Items))
                 {
-                    reason = $"Padlocked. It needs the key to {s.LockId}, or bolt cutters.";
+                    reason = $"Padlocked. It needs the key to {AddressWords.Shown(s.LockId)}, or bolt cutters.";
                     return false;
                 }
             }

@@ -1,5 +1,6 @@
 using Afterfall.Core;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.World;
 
 namespace Afterfall.Domain.Construction
 {
@@ -90,6 +91,6 @@ namespace Afterfall.Domain.Construction
             return OpResult.Success();
         }
 
-        public static string LockName(Structure s) => string.IsNullOrEmpty(s.LockId) ? "this door" : s.LockId;
+        public static string LockName(Structure s) => string.IsNullOrEmpty(s.LockId) ? "this door" : AddressWords.Shown(s.LockId);
     }
 }

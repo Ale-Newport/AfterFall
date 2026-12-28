@@ -3,6 +3,7 @@ using Afterfall.Core;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Vehicles;
+using Afterfall.Domain.World;
 using UnityEngine.UIElements;
 using EntityId = Afterfall.Core.EntityId;
 
@@ -144,7 +145,7 @@ namespace Afterfall.Presentation.UI
             VehicleDefinition def = gc.Session.Vehicles.Def(v);
             if (def == null) return "Vehicle";
             // What is on its key names it already ("Police cruiser · LW-5804").
-            string name = string.IsNullOrEmpty(v.LockId) ? def.Name : v.LockId.StartsWith(FleetRules.Word(def.Id), System.StringComparison.OrdinalIgnoreCase) ? v.LockId : $"{def.Name} — {v.LockId}";
+            string name = string.IsNullOrEmpty(v.LockId) ? def.Name : v.LockId.StartsWith(FleetRules.Word(def.Id), System.StringComparison.OrdinalIgnoreCase) ? AddressWords.Shown(v.LockId) : $"{def.Name} — {AddressWords.Shown(v.LockId)}";
             switch (mode)
             {
                 case Mode.Cargo: return $"{name} · {CargoWord(def)}";
@@ -361,8 +362,6 @@ namespace Afterfall.Presentation.UI
         private string TowLine(VehicleState v)
         {
             VehicleState other = Gc.Session.Vehicles.Get(v.TowedBy.IsValid ? v.TowedBy : v.Towing);
-            string name = other != null ? (Gc.Session.Vehicles.Def(other)?.Name ?? "vehicle").ToLowerInvariant() : "";
-            if (v.TowedBy.IsValid) return $" On a tow chain behind the {name}.";
             VehicleDefinition def = Gc.Session.Vehicles.Def(v), behind = Gc.Session.Vehicles.Def(other);
             return behind != null ? $" Towing the {name} (top speed {Gc.Session.Vehicles.TopKmh(v):0} km/h, fuel ×{TowRules.FuelFactor(def, behind):0.0})." : $" It tows up to {def?.TowMass:0} kg.";
         }
@@ -370,6 +369,8 @@ namespace Afterfall.Presentation.UI
         private void ToggleCharger()
         {
             VehicleState v = Gc.Session.Vehicles.Get(_id);
+            string name = behind != null ? VehicleWords.Noun(behind) : "vehicle";
+            if (v.TowedBy.IsValid) return $" On a tow chain behind the {name}.";
             if (v != null) Report(Gc.VehicleCharger(_id, string.IsNullOrEmpty(v.Charger)));
         }
 

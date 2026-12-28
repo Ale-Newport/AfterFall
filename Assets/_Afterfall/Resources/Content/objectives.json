@@ -9,7 +9,7 @@
   },
   {
     "id": "eat", "group": "The first day", "text": "Eat something", "trigger": "Deed", "target": "eat",
-    "teach": "Fresh food spoils and tins keep. A tin needs something to open it with. Food cooked over a fire feeds you better."
+    "teach": "Fresh food spoils and cans keep. A can needs something to open it with. Food cooked over a fire feeds you better."
   },
   {
     "id": "weapon", "group": "The first day", "text": "Hold something you can defend yourself with", "trigger": "Weapon",
@@ -21,7 +21,7 @@
   },
   {
     "id": "search", "group": "The first day", "text": "Search 10 containers", "trigger": "Deed", "target": "search", "count": 10,
-    "teach": "Cupboards, desks, shelves and letterboxes each hold a little, and never fill up again. [G] lists everything within reach. Some houses are locked."
+    "teach": "Cupboards, desks, shelves and mailboxes each hold a little, and never fill up again. [G] lists everything within reach. Some houses are locked."
   },
   {
     "id": "tool", "group": "The first day", "text": "Get hold of an axe, a hammer or a crowbar", "trigger": "Tool",
@@ -61,7 +61,7 @@
   },
   {
     "id": "crop", "group": "The first week", "text": "Dig a plot to grow food", "trigger": "Build", "target": "planter_bed|tilled_plot|clay_pot_planter", "after": [ "workbench" ],
-    "teach": "Sow seeds in a planter or a tilled plot and keep it watered. Tins run out; a field does not."
+    "teach": "Sow seeds in a planter or a tilled plot and keep it watered. Cans run out; a field does not."
   },
   {
     "id": "week", "group": "The first week", "text": "Live through a week", "trigger": "Night", "count": 7, "after": [ "first_night" ],

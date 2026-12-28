@@ -1,14 +1,18 @@
 using System;
+using Afterfall.Domain.Items;
 
 namespace Afterfall.Domain.Vehicles
 {
     /// <summary>What a vehicle, its cargo space and the thing that closes it are called in a sentence.</summary>
     public static class VehicleWords
     {
+        /// <summary>The kind in the middle of a sentence: "cargo van", "SUV".</summary>
+        public static string Noun(VehicleDefinition def) => Names.Common(def.Name);
+
         /// <summary>"A hatchback", "An ambulance"; in the middle of a sentence without the capital.</summary>
         public static string A(VehicleDefinition def, bool starts = true)
         {
-            string words = WithArticle(def.Name.ToLowerInvariant());
+            string words = Names.Article(def.Name);
             return starts ? char.ToUpperInvariant(words[0]) + words.Substring(1) : words;
         }
 

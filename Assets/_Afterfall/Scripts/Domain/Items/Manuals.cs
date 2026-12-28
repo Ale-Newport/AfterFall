@@ -92,7 +92,7 @@ namespace Afterfall.Domain.Items
             string name = SkillRules.Info(skill).Name;
             string practice = $"first read: +{Practice(d):0} practice in {name}";
             return IsManual(d)
-                ? $"Skill manual ({name}) · {practice}; from then on it is learnt {ModText.Learning(Learning(d))}"
+                ? $"Skill manual ({name}) · {practice}; from then on it is learned {ModText.Learning(Learning(d))}"
                 : $"About {name} · {practice}";
         }
     }

@@ -158,7 +158,7 @@ namespace Afterfall.Tests
             Rest(s);
             r = s.BreakPadlock(other.Id, Give(s, "crowbar"));
             Assert.IsTrue(r.Ok, r.Message);
-            StringAssert.Contains("Prised", r.Message);
+            StringAssert.Contains("Pried", r.Message);
 
             Structure flat = Door(s, "flat 9", true);
             Rest(s);

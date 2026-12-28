@@ -28,7 +28,7 @@ A successful handover removes one autonomous car, reconnects any queue and keeps
 |---|---|---|---|---|---|---|---|
 | `sedan` | Car | front-wheel | 45 L, 0.08 L/km | 130 km/h, 1350 kg | 4 | 12 slots, 120 kg | Locked beside Millbrook Apartments; its key ("Blue sedan · MB-2187") is in flat 2's kitchen cabinet. A fuel can in the trunk. |
 | `pickup` | Pickup | 4x4 | 70 L, 0.12 L/km | 115 km/h, 1850 kg | 2 | 24 slots, 400 kg | Unlocked at Hartley's Workshop, key lost: hotwire it. Scrap and parts in the bed. |
-| `atv` | Quad bike | 4x4 | 12 L, 0.045 L/km | 75 km/h, 330 kg | 0 | 6 slots, 45 kg (rack) | At Dawson Farm with its key in the ignition and 2.5 L of fuel. |
+| `atv` | ATV | 4x4 | 12 L, 0.045 L/km | 75 km/h, 330 kg | 0 | 6 slots, 45 kg (rack) | At Dawson Farm with its key in the ignition and 2.5 L of fuel. |
 | `hatchback` | Car | front-wheel | 38 L, 0.06 L/km | 120 km/h, 1020 kg | 4 | 10 slots, 90 kg | — |
 | `wagon` | Car | front-wheel | 55 L, 0.09 L/km | 125 km/h, 1480 kg | 4 | 20 slots, 220 kg | — |
 | `suv` | Car | 4x4 | 80 L, 0.14 L/km | 125 km/h, 2050 kg | 4 | 20 slots, 300 kg | — |
@@ -74,11 +74,11 @@ What the rules make of them (`DrivingFeelTests.EachVehicle_DrivesDifferently_And
 | Taxi | 6.0 s | 10.9 m | 75 km/h | 52 km/h | 1500 kg | 24 m |
 | Station Wagon | 6.1 s | 10.9 m | 74 km/h | 52 km/h | 1800 kg | 25 m |
 | Pickup Truck | 6.3 s | 10.9 m | 77 km/h | 63 km/h | 3000 kg | 30 m |
-| Off-Roader | 6.5 s | 11.8 m | 92 km/h | 67 km/h | 3200 kg | 30 m |
-| Panel Van | 7.3 s | 14.0 m | 62 km/h | 36 km/h | 2100 kg | 29 m |
+| SUV | 6.5 s | 11.8 m | 92 km/h | 67 km/h | 3200 kg | 30 m |
+| Cargo Van | 7.3 s | 14.0 m | 62 km/h | 36 km/h | 2100 kg | 29 m |
 | Police Cruiser | 4.3 s | 10.4 m | 82 km/h | 49 km/h | 2000 kg | 31 m |
 | Ambulance | 8.7 s | 15.1 m | 49 km/h | 31 km/h | 2300 kg | 33 m |
-| Quad Bike | 7.1 s | 10.9 m | 63 km/h | 60 km/h | 450 kg | 22 m |
+| ATV | 7.1 s | 10.9 m | 63 km/h | 60 km/h | 450 kg | 22 m |
 
 A heavier body also takes less from the same crash and less from a body on the bumper (`ImpactRules.CrashShare`, `InfectedShare`: the hands of the infected reach less of a high cab), and dents spread over its real length (`DentRules`).
 

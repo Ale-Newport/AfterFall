@@ -87,7 +87,7 @@ namespace Afterfall.Domain.Outbreak
             "Evacuation order for {place} until {time}. If the roads are blocked, walk.",
             "The last services from {place} leave at {service}. Do not wait for relatives.",
             "Police will leave {place} at {time}. After that no one will answer your call.",
-            "Phone-in. A caller from {place}: \"The road out is one long queue. People are leaving their cars.\"",
+            "Phone-in. A caller from {place}: \"The road out is one long line of cars. People are getting out and walking.\"",
             "Anyone still in {place}: do not drive with someone who has been bitten. Leave by {time}."
         };
 

@@ -528,8 +528,8 @@
  },
  {
   "id": "bacon_rashers",
-  "name": "Bacon Rashers",
-  "description": "Bacon Rashers. Keeps a few days. Cook it before eating.",
+  "name": "Bacon Strips",
+  "description": "Bacon Strips. Keeps a few days. Cook it before eating.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meat",
@@ -4109,7 +4109,7 @@
  {
   "id": "canned_bell_pepper",
   "name": "Canned Bell Peppers",
-  "description": "Canned Bell Peppers. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Bell Peppers. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4180,7 +4180,7 @@
  {
   "id": "canned_bolognese",
   "name": "Canned Bolognese",
-  "description": "Canned Bolognese. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Bolognese. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4251,7 +4251,7 @@
  {
   "id": "canned_bolognese_box",
   "name": "Box of Canned Bolognese",
-  "description": "Box of Canned Bolognese. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Bolognese. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4321,7 +4321,7 @@
  {
   "id": "canned_broccoli",
   "name": "Canned Broccoli",
-  "description": "Canned Broccoli. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Broccoli. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4392,7 +4392,7 @@
  {
   "id": "canned_cabbage",
   "name": "Canned Cabbage",
-  "description": "Canned Cabbage. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Cabbage. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4463,7 +4463,7 @@
  {
   "id": "canned_carrots",
   "name": "Canned Carrots",
-  "description": "Canned Carrots. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Carrots. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4536,7 +4536,7 @@
  {
   "id": "canned_carrots_box",
   "name": "Box of Canned Carrots",
-  "description": "Box of Canned Carrots. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Carrots. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4606,7 +4606,7 @@
  {
   "id": "canned_chili",
   "name": "Canned Chili",
-  "description": "Canned Chili. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Chili. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4677,7 +4677,7 @@
  {
   "id": "canned_chili_box",
   "name": "Box of Canned Chili",
-  "description": "Box of Canned Chili. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Chili. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4747,7 +4747,7 @@
  {
   "id": "canned_corn",
   "name": "Canned Corn",
-  "description": "Canned Corn. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Corn. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4818,7 +4818,7 @@
  {
   "id": "canned_corn_box",
   "name": "Box of Canned Corn",
-  "description": "Box of Canned Corn. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Corn. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4888,7 +4888,7 @@
  {
   "id": "canned_corned_beef",
   "name": "Canned Corned Beef",
-  "description": "Canned Corned Beef. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Corned Beef. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4959,7 +4959,7 @@
  {
   "id": "canned_corned_beef_box",
   "name": "Box of Canned Corned Beef",
-  "description": "Box of Canned Corned Beef. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Corned Beef. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5029,7 +5029,7 @@
  {
   "id": "canned_eggplant",
   "name": "Canned Eggplant",
-  "description": "Canned Eggplant. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Eggplant. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5100,7 +5100,7 @@
  {
   "id": "canned_fruit_beverage",
   "name": "Canned Fruit Beverage",
-  "description": "Canned Fruit Beverage. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Fruit Beverage. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5171,7 +5171,7 @@
  {
   "id": "canned_fruit_beverage_box",
   "name": "Box of Canned Fruit Beverages",
-  "description": "Box of Canned Fruit Beverages. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Fruit Beverages. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5241,7 +5241,7 @@
  {
   "id": "canned_fruit_cocktail",
   "name": "Canned Fruit Cocktail",
-  "description": "Canned Fruit Cocktail. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Fruit Cocktail. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5312,7 +5312,7 @@
  {
   "id": "canned_fruit_cocktail_box",
   "name": "Box of Canned Fruit Cocktail",
-  "description": "Box of Canned Fruit Cocktail. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Fruit Cocktail. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5382,7 +5382,7 @@
  {
   "id": "canned_leek",
   "name": "Canned Leeks",
-  "description": "Canned Leeks. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Leeks. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5453,7 +5453,7 @@
  {
   "id": "canned_milk",
   "name": "Canned Milk",
-  "description": "Canned Milk. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Milk. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5524,7 +5524,7 @@
  {
   "id": "canned_milk_box",
   "name": "Box of Canned Milk",
-  "description": "Box of Canned Milk. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Milk. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5594,7 +5594,7 @@
  {
   "id": "canned_mushroom_soup",
   "name": "Canned Mushroom Soup",
-  "description": "Canned Mushroom Soup. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Mushroom Soup. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5665,7 +5665,7 @@
  {
   "id": "canned_mushroom_soup_box",
   "name": "Box of Canned Mushroom Soup",
-  "description": "Box of Canned Mushroom Soup. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Mushroom Soup. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5735,7 +5735,7 @@
  {
   "id": "canned_peaches",
   "name": "Canned Peaches",
-  "description": "Canned Peaches. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Peaches. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5806,7 +5806,7 @@
  {
   "id": "canned_peaches_box",
   "name": "Box of Canned Peaches",
-  "description": "Box of Canned Peaches. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Peaches. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5876,7 +5876,7 @@
  {
   "id": "canned_peas",
   "name": "Canned Peas",
-  "description": "Canned Peas. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Peas. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5947,7 +5947,7 @@
  {
   "id": "canned_peas_box",
   "name": "Box of Canned Peas",
-  "description": "Box of Canned Peas. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Peas. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -6017,7 +6017,7 @@
  {
   "id": "canned_pineapple",
   "name": "Canned Pineapple",
-  "description": "Canned Pineapple. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Pineapple. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -6088,7 +6088,7 @@
  {
   "id": "canned_pineapple_box",
   "name": "Box of Canned Pineapple",
-  "description": "Box of Canned Pineapple. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Pineapple. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -6158,7 +6158,7 @@
  {
   "id": "canned_potato",
   "name": "Canned Potatoes",
-  "description": "Canned Potatoes. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Potatoes. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -6231,7 +6231,7 @@
  {
   "id": "canned_potato_box",
   "name": "Box of Canned Potatoes",
-  "description": "Box of Canned Potatoes. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Potatoes. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -6301,7 +6301,7 @@
  {
   "id": "canned_radish",
   "name": "Canned Radishes",
-  "description": "Canned Radishes. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Radishes. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -6372,7 +6372,7 @@
  {
   "id": "canned_roe",
   "name": "Canned Roe",
-  "description": "Canned Roe. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Roe. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "seafood",
@@ -6443,7 +6443,7 @@
  {
   "id": "canned_sardines",
   "name": "Canned Sardines",
-  "description": "Canned Sardines. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Sardines. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -6514,7 +6514,7 @@
  {
   "id": "canned_sardines_box",
   "name": "Box of Canned Sardines",
-  "description": "Box of Canned Sardines. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Sardines. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -6584,7 +6584,7 @@
  {
   "id": "canned_tomato",
   "name": "Canned Tomatoes",
-  "description": "Canned Tomatoes. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Tomatoes. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -6657,7 +6657,7 @@
  {
   "id": "canned_tomato_box",
   "name": "Box of Canned Tomatoes",
-  "description": "Box of Canned Tomatoes. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Tomatoes. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -10458,8 +10458,8 @@
  },
  {
   "id": "crisps",
-  "name": "Crisps",
-  "description": "Crisps. Keeps for a long time.",
+  "name": "Potato Chips",
+  "description": "Potato Chips. Keeps for a long time.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "snack",
@@ -11630,7 +11630,7 @@
  {
   "id": "dented_can",
   "name": "Dented Can",
-  "description": "Dented Can. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Dented Can. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -11700,7 +11700,7 @@
  {
   "id": "dented_can_box",
   "name": "Box of Dented Cans",
-  "description": "Box of Dented Cans. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Dented Cans. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -12848,8 +12848,8 @@
  },
  {
   "id": "egg_omelette",
-  "name": "Egg Omelette",
-  "description": "Egg Omelette. Keeps a few days. Better cooked.",
+  "name": "Egg Omelet",
+  "description": "Egg Omelet. Keeps a few days. Better cooked.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "egg",
@@ -18560,8 +18560,8 @@
  },
  {
   "id": "minced_meat",
-  "name": "Minced Meat",
-  "description": "Minced Meat. Keeps a few days. Cook it before eating.",
+  "name": "Ground Meat",
+  "description": "Ground Meat. Keeps a few days. Cook it before eating.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meat",
@@ -19399,7 +19399,7 @@
  {
   "id": "mystery_can",
   "name": "Mystery Can",
-  "description": "Mystery Can. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Mystery Can. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -19469,7 +19469,7 @@
  {
   "id": "mystery_can_box",
   "name": "Box of Mystery Cans",
-  "description": "Box of Mystery Cans. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Mystery Cans. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -19944,8 +19944,8 @@
  },
  {
   "id": "omelette",
-  "name": "Omelette in a Pan",
-  "description": "Omelette in a Pan. Spoils within a day. The pan is kept when it is eaten.",
+  "name": "Omelet in a Pan",
+  "description": "Omelet in a Pan. Spoils within a day. The pan is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -19999,8 +19999,8 @@
  },
  {
   "id": "omelette_forged",
-  "name": "Omelette in a Forged Pan",
-  "description": "Omelette in a Forged Pan. Spoils within a day. The forged pan is kept when it is eaten.",
+  "name": "Omelet in a Forged Pan",
+  "description": "Omelet in a Forged Pan. Spoils within a day. The forged pan is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -28798,7 +28798,7 @@
  {
   "id": "tinned_beans",
   "name": "Canned Baked Beans",
-  "description": "Canned Baked Beans. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Baked Beans. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -28868,7 +28868,7 @@
  {
   "id": "tinned_beans_box",
   "name": "Box of Canned Baked Beans",
-  "description": "Box of Canned Baked Beans. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Baked Beans. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -28938,7 +28938,7 @@
  {
   "id": "tinned_soup",
   "name": "Canned Soup",
-  "description": "Canned Soup. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Soup. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -29009,7 +29009,7 @@
  {
   "id": "tinned_soup_box",
   "name": "Box of Canned Soup",
-  "description": "Box of Canned Soup. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Soup. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -29598,7 +29598,7 @@
  {
   "id": "tuna_tin",
   "name": "Canned Tuna",
-  "description": "Canned Tuna. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Tuna. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -29665,7 +29665,7 @@
  {
   "id": "tuna_tin_box",
   "name": "Box of Canned Tuna",
-  "description": "Box of Canned Tuna. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Canned Tuna. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -30464,7 +30464,7 @@
  {
   "id": "water_ration_can_box",
   "name": "Box of Water Ration Cans",
-  "description": "Box of Water Ration Cans. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
+  "description": "Box of Water Ration Cans. Keeps for a long time. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",

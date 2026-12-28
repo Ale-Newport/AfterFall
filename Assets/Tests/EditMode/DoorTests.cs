@@ -96,7 +96,7 @@ namespace Afterfall.Tests
             StandAt(s, flat3);
             OpResult refused = s.ToggleDoor(flat3.Id);
             Assert.IsFalse(refused.Ok);
-            StringAssert.Contains("Flat 3", refused.Message);
+            StringAssert.Contains("Apt. 3", refused.Message, "the lock keeps its name, the player reads an apartment");
             Assert.IsFalse(flat3.DoorOpen);
 
             s.Player.Inventory.TryAddStack(new ItemStack(DoorRules.KeyItem, 1, 0, Storage));

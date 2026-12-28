@@ -64,7 +64,7 @@ namespace Afterfall.Domain.Vehicles
             float gap = Gap(towed, towedDef, tower, towerDef);
             if (gap > HitchReach) return OpResult.Fail("too_far", $"The {towerDef.Name}'s back is {gap:0.#} m from this one's front: a chain reaches {HitchReach:0.#} m.");
             if (towedDef.Mass > towerDef.TowMass)
-                return OpResult.Fail("too_heavy", $"The {towerDef.Name.ToLowerInvariant()} pulls {towerDef.TowMass:0} kg at most, and this weighs {towedDef.Mass:0} kg.");
+                return OpResult.Fail("too_heavy", $"The {VehicleWords.Noun(towerDef)} pulls {towerDef.TowMass:0} kg at most, and this weighs {towedDef.Mass:0} kg.");
             ToolRef chain = ToolActions.Find(Action, new[] { inv });
             if (!chain.Found) return OpResult.Fail("no_chain", "You need a tow chain: a heavy chain, a chain with a hook or a large hook.");
             ItemDefinition def = inv.Catalog.Get(chain.ItemId);
@@ -80,7 +80,7 @@ namespace Afterfall.Domain.Vehicles
             towed.TowChain = taken.ItemId;
             towed.TowChainDurability = durability;
             tower.Towing = towed.Id;
-            return OpResult.Success($"You hitch the {towedDef.Name.ToLowerInvariant()} behind the {towerDef.Name.ToLowerInvariant()} with the {def.Name}: drive it and the {towedDef.Name.ToLowerInvariant()} follows.");
+            return OpResult.Success($"You hitch the {VehicleWords.Noun(towedDef)} behind the {VehicleWords.Noun(towerDef)} with the {def.Name}: drive it and the {VehicleWords.Noun(towedDef)} follows.");
         }
 
         /// <summary>Unhitches <paramref name="towed"/> from its tower (null if it is gone) and gives the chain back to <paramref name="inv"/>.</summary>

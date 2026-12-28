@@ -4931,8 +4931,8 @@
  },
  {
   "id": "p38",
-  "name": "P-38 Tin Opener",
-  "description": "P-38 Tin Opener. A kitchen tool: it opens sealed tins.",
+  "name": "P-38 Can Opener",
+  "description": "P-38 Can Opener. A kitchen tool: it opens sealed cans.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "other",
@@ -6489,8 +6489,8 @@
  },
  {
   "id": "tin_opener",
-  "name": "Tin Opener",
-  "description": "Tin Opener. A kitchen tool: it opens sealed tins.",
+  "name": "Can Opener",
+  "description": "Can Opener. A kitchen tool: it opens sealed cans.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",

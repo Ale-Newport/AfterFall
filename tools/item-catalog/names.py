@@ -22,6 +22,20 @@ STOCK = ("industrial_material", "construction_material")
 
 # (families, pattern, replacement), applied to the filed name one after another.
 RULES = [
+    # The American word for the thing.
+    (ALL, r"\bBoiler Suit\b", "Coveralls"),
+    (ALL, r"\bCinema\b", "Movie"),
+    (ALL, r"\bCrisps\b", "Potato Chips"),
+    (ALL, r"\bDungarees\b", "Overalls"),
+    (ALL, r"\bJumper\b", "Sweater"),
+    (ALL, r"\bMinced Meat\b", "Ground Meat"),
+    (ALL, r"\bOmelette\b", "Omelet"),
+    (ALL, r"\bRashers\b", "Strips"),
+    (ALL, r"\bTin Opener\b", "Can Opener"),
+    (ALL, r"\bTrainers\b", "Sneakers"),
+    (ALL, r"\bTrousers\b", "Pants"),
+    (ALL, r"\bWellies\b", "Rubber Boots"),
+
     # Spelling.
     (ALL, r"\bAluminium\b", "Aluminum"),
     (ALL, r"\bArmour\b", "Armor"),
@@ -255,7 +269,7 @@ NAMES = {
     "hoodie_up": "Hoodie (Hood Up)", "hoodie_up_hide": "Hide Hoodie (Hood Up)", "jacket_army_drab": "Olive Drab Army Jacket",
     "jacket_army_tiger_stripe": "Tiger Stripe Army Jacket", "jacket_doctor_long": "Doctor's Coat", "jacket_padded": "Padded Jacket (Hood Up)",
     "jacket_padded_down": "Padded Jacket (Hood Down)", "jacket_rodent_leather_iron": "Leather Biker Jacket", "jacket_track_suit": "Track Suit Jacket",
-    "jumper_diamond": "Diamond Pattern Jumper", "jumper_neck": "V-Neck Jumper", "jumper_polo_neck": "Polo Neck Jumper",
+    "jumper_diamond": "Diamond Pattern Sweater", "jumper_neck": "V-Neck Sweater", "jumper_polo_neck": "Turtleneck Sweater",
     "jumper_tank_top": "Sweater Vest", "jumper_tank_top_diamond": "Diamond Pattern Sweater Vest", "long_coat_bathrobe": "Bathrobe",
     "long_coat_hide": "Long Hide Coat",
     "long_johns_bottoms": "Long John Bottoms", "long_johns_bottoms_crafted_burlap": "Crafted Burlap Long John Bottoms",
@@ -268,18 +282,18 @@ NAMES = {
     "shirt_no_sleeves_crafted_cotton": "Sleeveless Crafted Cotton Shirt", "shirt_no_sleeves_crafted_denim": "Sleeveless Crafted Denim Shirt",
     "shirt_no_sleeves_light_crafted_denim": "Sleeveless Light Denim Shirt", "shirt_officer": "Officer's Shirt", "shirt_priest": "Priest's Shirt",
     "shoes_cowboy_boots_snake_skin": "Snakeskin Cowboy Boots",
-    "shoes_flip_flop": "Flip-Flops", "shoes_footwear_crude_leather": "Crude Leather Shoes", "shoes_trainer": "Brown Trainers",
+    "shoes_flip_flop": "Flip-Flops", "shoes_footwear_crude_leather": "Crude Leather Shoes", "shoes_trainer": "Brown Sneakers",
     "shoes_wrap_burlap": "Burlap Wrap Shoes", "shoes_wrap_tarp": "Tarp Wrap Shoes", "shorts_drab_long": "Long Olive Drab Shorts",
     "shorts_sport_long": "Long Sports Shorts", "shorts_sport_short": "Short Sports Shorts", "socks_leg_warmers": "Leg Warmers",
     "stockings_semi_trans": "Semi-Sheer Stockings", "stockings_trans": "Sheer Stockings", "tights_semi_trans": "Semi-Sheer Tights",
     "tights_trans": "Sheer Tights", "trousers_jean_baggy": "Baggy Jeans", "trousers_jean_baggy_punk": "Baggy Punk Jeans",
-    "trousers_leather_crafted": "Crafted Leather Trousers", "trousers_suit": "Suit Trousers", "trousers_track_suit": "Track Suit Trousers",
+    "trousers_leather_crafted": "Crafted Leather Pants", "trousers_suit": "Suit Pants", "trousers_track_suit": "Track Suit Pants",
     "tshirt_band_stone": "Gray Band T-Shirt", "tshirt_metal": "Heavy Metal T-Shirt", "tshirt_polo": "Polo Shirt", "tshirt_print": "Printed T-Shirt",
     "tshirt_profession_fireman": "Fire Department T-Shirt", "tshirt_profession_fireman_red": "Red Fire Department T-Shirt",
     "tshirt_profession_police": "Police Department T-Shirt", "tshirt_profession_ranger": "Ranger Station T-Shirt",
     "tshirt_profession_veteran": "Veteran T-Shirt", "tshirt_sleeve_long": "Long-Sleeve T-Shirt",
     "tshirt_sleeve_super_color_long": "Long-Sleeve Multicolor T-Shirt",
-    "tshirt_super_color": "Multicolor T-Shirt", "underpants_spots": "Spotted Underpants",
+    "tshirt_super_color": "Multicolor T-Shirt", "underpants_spots": "Spotted Underpants", "vest_waistcoat": "Suit Vest",
     # Construction material.
     "adhesive_tape_box": "Box of Clear Tape", "brain": "Brain for Tanning", "ceramic_crucible_iron": "Ceramic Crucible with Iron",
     "ceramic_crucible_small_iron": "Small Crucible with Iron", "ceramic_crucible_small_steel": "Small Crucible with Steel",
@@ -295,7 +309,7 @@ NAMES = {
     "beer": "Jar of Beer", "beer_can_pack": "Beer Can Carton", "beer_pack": "Six-Pack of Beer", "bucket_carved": "Carved Bucket",
     "bucket_carved_cement_clay": "Carved Bucket of Clay Cement", "bucket_carved_concrete": "Carved Bucket of Concrete",
     "bucket_cement_clay": "Bucket of Clay Cement", "bucket_concrete": "Bucket of Concrete", "dull_knife_bone": "Dull Bone Knife",
-    "fountain_cup_water": "Fountain Water Cup", "mugl": "White Mug", "p38": "P-38 Tin Opener", "timer": "Kitchen Timer",
+    "fountain_cup_water": "Fountain Water Cup", "mugl": "White Mug", "p38": "P-38 Can Opener", "timer": "Kitchen Timer",
     # Drink.
     "curacao": "Curaçao", "fudge_ice_pop": "Fudge Soda", "hot_drink": "Mug of Coffee", "hot_drink_clay": "Clay Mug of Coffee",
     "hot_drink_metal": "Metal Mug of Coffee",
@@ -339,9 +353,11 @@ NAMES = {
     "tinned_soup_box": "Box of Canned Soup", "tuna_tin": "Canned Tuna", "tuna_tin_box": "Box of Canned Tuna", "winter_berry": "Winterberry",
     "yoghurt": "Yogurt",
     # Furniture.
-    "carved_dresser": "Dark Carved Dresser", "curtains": "Pleated Curtains", "elements_poster": "Periodic Table Poster",
-    "large_striped_flag": "Large Striped Flag", "seascape_painting": "Seascape Painting", "still_life_painting": "Still Life Painting",
-    "striped_flag": "Striped Flag",
+    "carved_dresser": "Dark Carved Dresser", "chestnut_tallboy": "Chestnut Highboy", "cloakroom_basin": "Powder Room Sink", "curtains": "Pleated Curtains", "elements_poster": "Periodic Table Poster",
+    "drinks_machine": "Soda Machine", "extractor_hood": "Range Hood", "extractor_hood": "Range Hood", "extractor_hood": "Range Hood", "large_striped_flag": "Large Striped Flag", "larder_fridge": "Single-Door Fridge",
+    "round_bin": "Round Trash Can", "seascape_painting": "Seascape Painting", "still_life_painting": "Still Life Painting",
+    "street_bin": "Street Trash Can", "striped_flag": "Striped Flag", "wheelie_bin": "Wheeled Trash Can",
+    "wide_drinks_machine": "Wide Soda Machine",
     # Household.
     "big": "Large Raccoon Plush", "birdie": "Badminton Birdie", "christmas_hanging": "Hanging Christmas Decoration", "dog_tag_pet": "Pet Tag",
     "drumstick": "Drumstick", "frog": "Toy Frog", "frog_scrubber": "Frog-Shaped Pot Scrubber", "hairdye_common": "Red Hair Dye",

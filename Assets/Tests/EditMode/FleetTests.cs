@@ -30,13 +30,13 @@ namespace Afterfall.Tests.EditMode
         [Test]
         public void EachKind_IsCalledByItsName_AndItsCargoSpaceByIts()
         {
-            Assert.AreEqual("An off-roader", VehicleWords.A(Def("suv")));
+            Assert.AreEqual("An SUV", VehicleWords.A(Def("suv")));
             Assert.AreEqual("an ambulance", VehicleWords.A(Def("ambulance"), false));
             Assert.AreEqual("A hatchback", VehicleWords.A(Def("hatchback")));
             Assert.AreEqual("bed", VehicleWords.Cargo(Def("pickup")));
             Assert.AreEqual("rack", VehicleWords.Cargo(Def("atv")));
             Assert.AreEqual("trunk", VehicleWords.Cargo(Def("wagon")));
-            Assert.AreEqual("Panel Van load bay", VehicleService.CargoLabel(Def("van")));
+            Assert.AreEqual("Cargo Van load bay", VehicleService.CargoLabel(Def("van")));
             var v = new VehicleState();
             Assert.AreEqual("You open the rear doors.", VehicleRules.SetTrunk(v, Def("van"), true, null).Message);
             Assert.AreEqual("You shut the rear doors.", VehicleRules.SetTrunk(v, Def("van"), false, null).Message);
@@ -124,8 +124,8 @@ namespace Afterfall.Tests.EditMode
                 Assert.AreEqual("", Why(id, "van_seats_trunk"), id);
                 Assert.AreEqual("", Why(id, "trunk_door"), id);
             }
-            StringAssert.Contains("an off-roader", Why("suv", "rear_car_door_double"));
-            StringAssert.Contains("a quad bike has none", Why("atv", "rear_car_door"));
+            StringAssert.Contains("an SUV", Why("suv", "rear_car_door_double"));
+            StringAssert.Contains("an ATV has none", Why("atv", "rear_car_door"));
             Assert.AreEqual("", Why("ambulance", "lightbar"));
             // Every part goes on something.
             foreach (ItemDefinition part in TestSupport.Content.Items.All.Where(VehicleFitRules.IsPart))

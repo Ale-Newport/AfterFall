@@ -2,7 +2,7 @@
  {
   "id": "adhesive_bandage_box",
   "name": "Box of Adhesive Bandages",
-  "description": "Box of Adhesive Bandages. Plasters for scratches and small cuts.",
+  "description": "Box of Adhesive Bandages. Adhesive strips for scratches and small cuts.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "dressing",

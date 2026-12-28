@@ -115,7 +115,7 @@ namespace Afterfall.Domain.Items
         /// <summary>
         /// Eats one unit from <paramref name="slot"/>: applies its effect, may cause food poisoning
         /// (<paramref name="rng"/>), and puts any leftover (a can, a wrapper) back into the inventory. A sealed tin is
-        /// opened first with a tin opener or a knife from <paramref name="tools"/> (the inventory itself when null).
+        /// opened first with a can opener or a knife from <paramref name="tools"/> (the inventory itself when null).
         /// </summary>
         public static OpResult Eat(Inventory inv, int slot, SurvivalState vitals, double nowHours, DeterministicRandom rng, IReadOnlyList<Inventory> tools = null, float sicknessFactor = 1f)
         {
@@ -129,7 +129,7 @@ namespace Afterfall.Domain.Items
             if (def.Food.Sealed)
             {
                 opener = ToolActions.Find(OpenerRequirement, tools ?? new[] { inv });
-                if (!opener.Found) return OpResult.Fail("sealed", $"The {Lower(def.Name)} is sealed: open it with a tin opener or a knife.");
+                if (!opener.Found) return OpResult.Fail("sealed", $"The {Lower(def.Name)} is sealed: open it with a can opener or a knife.");
             }
             if (!string.IsNullOrEmpty(def.Food.Returns) && inv.Catalog.TryGet(def.Food.Returns, out _) && st.Quantity > 1
                 && inv.SpaceFor(def.Food.Returns) < 1)

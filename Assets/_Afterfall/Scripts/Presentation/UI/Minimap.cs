@@ -21,6 +21,8 @@ namespace Afterfall.Presentation.UI
         private readonly VisualElement _face, _disc, _image, _detail, _fog, _symbols, _north, _info, _goal;
         private readonly MapLine _route;
         private readonly Label _turn, _goalName, _goalLeft, _place, _bearing;
+        private PlanRoom _room;
+        private string _roomName = "";
         private readonly List<MapSymbol> _found = new List<MapSymbol>();
         private int _zoom = 2;
         private float _nextRefresh, _lastHeading, _lastScale;
@@ -187,7 +189,12 @@ namespace Afterfall.Presentation.UI
             string place = w.Layout.PoiAt(me.x, me.z) is PoiInfo poi && w.Exploration.DiscoveredPois.Contains(poi.Id) ? poi.Name : "";
             PlanRoom room = w.Layout.RoomAt(me.ToSim(), out PlacedPlan building);
             // The room first: a line too long for the width ends in the name of the house.
-            if (room != null) place = $"{room.Name} · {building.Plan.Name}";
+            if (room != null)
+            {
+                if (room != _room) _roomName = $"{AddressWords.Shown(room.Name)} · {building.Plan.Name}";
+                _room = room;
+                place = _roomName;
+            }
             _gc.Session.Routes.Guide(out string turn, out string far);
             if (nav.HasWaypoint && far.Length == 0)
                 far = $"{MapGeometry.Distance(Vec3.DistanceXZ(new Vec3(me.x, 0f, me.z), nav.Waypoint))} {MapGeometry.Cardinal(MapGeometry.Bearing(new Vec3(me.x, 0f, me.z), nav.Waypoint))}";

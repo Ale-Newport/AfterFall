@@ -67,7 +67,7 @@ KITCHEN_WORDS = {"boil": "boils water, eggs and pasta at a fire", "fry": "fries 
                  "bake": "bakes bread, pies, cakes and cookies at a fire", "stir": "stirs pots and mixes doughs and batters",
                  "turn": "turns food in the pan", "grate": "grates cheese and potatoes", "roll": "rolls out dough for pies and pizza",
                  "strain": "drains pasta", "slice": "slices pizza and pies", "skewer": "toasts marshmallows over a fire",
-                 "baste": "glazes pies before they bake", "open_can": "opens sealed tins"}
+                 "baste": "glazes pies before they bake", "open_can": "opens sealed cans"}
 
 
 def kitchen_words(actions):
@@ -501,7 +501,7 @@ def food(c):
         item_["description"] += " Good bait for fishing."
     if sealed:
         item_["food"]["sealed"] = True
-        item_["description"] += " Sealed: open it with a tin opener or a knife."
+        item_["description"] += " Sealed: open it with a can opener or a knife."
     if c.key in MEAL_IN or c.key in PREP_IN:
         vessel = MEAL_IN[c.key][0] if c.key in MEAL_IN else PREP_IN[c.key]
         if c.key in MEAL_IN:
@@ -1794,7 +1794,7 @@ GARDEN = {
 # leaves (a sealed tin) or "", thirst, and what it is.
 PET_FOOD = {
     "dogfood": (["can"], ["#8A8F96", "#8A3A2E"], 0.42, 6, 380, "tin_can", 0,
-                "A tin of dog food: meaty chunks in jelly. Made for a dog, it is still a meal for a person with nothing better."),
+                "A can of dog food: meaty chunks in jelly. Made for a dog, it is still a meal for a person with nothing better."),
     "cat_treats": (["packet"], ["#3E6E8E", "#E8C04A"], 0.08, 10, 120, "", -2,
                    "A pouch of crunchy cat treats: a dry, fishy mouthful for a person, if it comes to that."),
     "cat_food_bag": (["sack"], ["#3E6E8E", "#E8E6E0"], 0.5, 2, 900, "", -8,
@@ -1813,7 +1813,7 @@ def pet_food(c):
                   "cookMinutes": 20, "returns": tin, "group": "canned" if tin else "snack"}
     if tin:
         it["food"]["sealed"] = True
-        it["description"] += " Sealed: open it with a tin opener or a knife."
+        it["description"] += " Sealed: open it with a can opener or a knife."
     return it, ["food"]
 
 
@@ -2282,7 +2282,7 @@ _fur(["mov_comfy_chair"], "armchair", "Armchair", "seat", (0.84, 0.82, 0.94), 26
      ["#3A2A22", "#6E5A48", "#4A3424"], {"kind": 2}, [("store", 0.05)], "A deep upholstered armchair: the best seat in the house.",
      material="fabric", recipe="upholstered")
 _fur(["mov_office_chair"], "office_chair", "Office Chair", "seat", (0.62, 0.62, 1.05), 13.0, "chair",
-     ["#2E2E30", "#3A3E48", "#1E1E20"], {"kind": 3}, [("office", 0.15)], "A swivel chair on castors from an office.", material="plastic")
+     ["#2E2E30", "#3A3E48", "#1E1E20"], {"kind": 3}, [("office", 0.15)], "A swivel chair on casters from an office.", material="plastic")
 _fur(["mov_folding_chair"], "folding_chair", "Folding Chair", "seat", (0.44, 0.5, 0.85), 4.0, "chair",
      ["#9AA0A6", "#4A4E54"], {"kind": 4}, [("store", 0.2), ("barn", 0.2), ("workshop", 0.15)], "A folding steel chair, the kind stacked in halls.",
      material="metal", recipe="metal")
@@ -2327,13 +2327,13 @@ _fur(["mov_low_modern_table"], "modern_coffee_table", "Modern Coffee Table", "ta
 # Counters (a cupboard under a worktop: somewhere to prepare food).
 _fur(["mov_counter", "mov_modern_counter", "mov_trailer_counter", "mov_floating_trailer_counter", "mov_mobile_counter"], "kitchen_counter",
      "Kitchen Counter", "counter", (0.8, 0.62, 0.9), 40.0, "counter", ["#E8E4DA", "#6E6A64", "#B8BCC2"], {"w": 0.8}, [("store", 0.03)],
-     "A painted kitchen cupboard with a stone worktop.", recipe="counter")
+     "A painted kitchen cabinet with a stone countertop.", recipe="counter")
 _fur(["mov_counter_wooden", "mov_birch_counter", "mov_dark_counter", "mov_oak_counter", "mov_pine_counter"], "wooden_counter",
      "Wooden Counter", "counter", (0.8, 0.62, 0.9), 42.0, "counter", ["#A88458", "#4A4642", "#2E2A26"], {"w": 0.8}, [("store", 0.03)],
-     "A wooden kitchen cupboard with a dark worktop.", recipe="counter")
+     "A wooden kitchen cabinet with a dark countertop.", recipe="counter")
 _fur(["mov_corner_counter", "mov_modern_corner_counter", "mov_corner_counter_wooden", "mov_birch_corner_counter", "mov_dark_corner_counter",
       "mov_oak_corner_counter", "mov_pine_corner_counter"], "corner_counter", "Corner Counter", "counter", (0.9, 0.9, 0.9), 48.0, "counter",
-     ["#E8E4DA", "#6E6A64", "#B8BCC2"], {"w": 0.9, "corner": 1}, [("store", 0.02)], "An L-shaped kitchen cupboard that fits into a corner.",
+     ["#E8E4DA", "#6E6A64", "#B8BCC2"], {"w": 0.9, "corner": 1}, [("store", 0.02)], "An L-shaped kitchen cabinet that fits into a corner.",
      recipe="counter")
 _fur(["mov_counter_steel", "mov_corner_counter_steel"], "steel_counter", "Steel Counter", "counter", (0.8, 0.6, 0.9), 30.0, "counter",
      ["#B8BCC2", "#C9CDD2"], {"w": 0.8, "steel": 1}, [("workshop", 0.05)], "An open stainless worktable from a restaurant kitchen.",
@@ -2485,7 +2485,7 @@ _wall(["mov_sign_warning"], "warning_sign", "Warning Sign", "decor", (0.45, 0.02
 _wall(["mov_sign_restricted"], "restricted_sign", "Restricted Area Sign", "decor", (0.6, 0.02, 0.4), 1.2, "wall_sign", ["#F2F0EA"],
       {"kind": 1}, _SIGN, "A white notice under a red band: keep out.", material="metal")
 _wall(["mov_sign_army"], "military_notice", "Military Notice", "decor", (0.6, 0.02, 0.45), 1.2, "wall_sign", ["#4E5A3A"], {"kind": 2},
-      [("workshop", 0.03), ("barn", 0.02)], "An olive-drab notice stencilled with a white star.", material="metal")
+      [("workshop", 0.03), ("barn", 0.02)], "An olive-drab notice stenciled with a white star.", material="metal")
 _wall(["mov_sign_out_of_gas"], "out_of_fuel_sign", "Out of Fuel Sign", "decor", (0.7, 0.02, 0.45), 1.3, "wall_sign", ["#F2F0EA"],
       {"kind": 3}, _SIGN, "A filling station's sign with a pump crossed out in red.", material="metal")
 _wall(["mov_sale_sign"], "for_sale_sign", "For Sale Sign", "decor", (0.6, 0.02, 0.4), 1.0, "wall_sign", ["#C8302E"], {"kind": 4},
@@ -2548,7 +2548,7 @@ _fur(["mov_upright_coffin"], "upright_coffin", "Upright Coffin", "fixture", (0.6
 # Street fixtures.
 _STREET = [("workshop", 0.02), ("store", 0.01)]
 _fur(["mov_fire_hydrant"], "fire_hydrant", "Fire Hydrant", "fixture", (0.38, 0.34, 0.73), 48.0, "fire_hydrant", ["#C83A2E", "#E8E4DA"],
-     {}, [("workshop", 0.005)], "A red cast-iron hydrant pulled from the pavement. It gives no water now.", material="metal")
+     {}, [("workshop", 0.005)], "A red cast-iron hydrant pulled up from the sidewalk. It gives no water now.", material="metal")
 _fur(["mov_mailbox"], "rural_mailbox", "Rural Mailbox", "fixture", (0.22, 0.48, 1.2), 9.0, "mailbox", ["#3A3E44"], {"kind": 0}, _STREET,
      "A round-topped tin mailbox on a post, its little red flag down.", material="metal")
 _fur(["mov_public_mail_box"], "street_mailbox", "Street Mailbox", "fixture", (0.5, 0.55, 1.28), 45.0, "mailbox", ["#2E4A8A"], {"kind": 1},
@@ -2571,17 +2571,17 @@ _fur(["mov_pallet_bricks"], "pallet_of_bricks", "Pallet with Bricks", "fixture",
 _fur(["mov_bin_garbage"], "garbage_can", "Garbage Can", "fixture", (0.53, 0.53, 0.75), 6.0, "bin", ["#9AA0A6", "#7A8088"],
      {"kind": 0, "w": 0.55, "h": 0.75}, [("general", 0.02)], "A galvanized can with a lid and two handles.", material="metal")
 _fur(["mov_bin_round"], "round_bin", "Round Bin", "fixture", (0.45, 0.45, 0.8), 3.0, "bin", ["#3E5A3A", "#2E3E2E"],
-     {"kind": 1, "w": 0.45, "h": 0.8}, [("office", 0.03)], "A round plastic bin with a swing top.", material="plastic")
+     {"kind": 1, "w": 0.45, "h": 0.8}, [("office", 0.03)], "A round plastic can with a swing top.", material="plastic")
 _fur(["mov_public_bin_garbage"], "street_bin", "Street Bin", "fixture", (0.6, 0.6, 1.0), 25.0, "bin", ["#3A4A3A", "#2E2E30"],
-     {"kind": 2, "w": 0.6, "h": 1.0}, [], "A slatted park bin under a domed lid.", material="metal",
+     {"kind": 2, "w": 0.6, "h": 1.0}, [], "A slatted park trash can under a domed lid.", material="metal",
      recipe=([("scrap_metal", 6), ("nails", 4)], ("hammer",)))
 _fur(["mov_recycle_bin"], "recycling_bin", "Recycling Bin", "fixture", (0.6, 0.6, 1.0), 8.0, "bin", ["#2E5AA8", "#1E3A7A"],
      {"kind": 3, "w": 0.6, "d": 0.6, "h": 1.0}, [("office", 0.02)], "A blue box with a lid for paper and cans.", material="plastic")
 _fur(["mov_topped_bin_large_garbage"], "dumpster", "Dumpster", "fixture", (1.4, 1.1, 1.33), 52.0, "bin", ["#3E6A3E", "#2E2E30"],
-     {"kind": 4, "w": 1.4, "d": 1.1, "h": 1.33}, [("store", 0.004)], "A big four-wheeled plastic bin with two black lids, the kind behind every shop.",
+     {"kind": 4, "w": 1.4, "d": 1.1, "h": 1.33}, [("store", 0.004)], "A big four-wheeled plastic container with two black lids, the kind behind every store.",
      material="plastic")
 _fur(["mov_wheelie_bin"], "wheelie_bin", "Wheelie Bin", "fixture", (0.6, 0.75, 1.05), 12.0, "bin", ["#3A4048", "#2E3238"],
-     {"kind": 5, "w": 0.6, "d": 0.75, "h": 1.05}, [("general", 0.01)], "A tall plastic bin on two wheels, its lid hinged at the back.", material="plastic")
+     {"kind": 5, "w": 0.6, "d": 0.75, "h": 1.05}, [("general", 0.01)], "A tall plastic trash can on two wheels, its lid hinged at the back.", material="plastic")
 _fur(["mov_cardboard_box"], "moving_box", "Moving Box", "fixture", (0.6, 0.6, 0.55), 1.0, "moving_box", ["#C8A070"], {},
      [("general", 0.04), ("store", 0.03)], "A big cardboard box, its flaps open and empty.", material="paper")
 _fur(["mov_washing_bin"], "laundry_basket", "Laundry Basket", "fixture", (0.55, 0.4, 0.36), 1.5, "laundry_basket", ["#E8E4DA"], {},
@@ -2629,7 +2629,7 @@ _store(["mov_pine_cabinet_small"], "pine_cabinet", "Small Pine Cabinet", (0.6, 0
        {"kind": 1}, [("general", 0.02)], "A small pine cabinet of two paneled doors.",
        recipe=([("planks", 6), ("nails", 12)], ("saw", "hammer")))
 _store(["mov_cabinet_tool"], "tool_chest", "Tool Chest", (0.7, 0.45, 1.0), 50.0, "tool_chest", ["#B8302A", "#C8CCD0"], 10, {},
-       [("workshop", 0.02)], "A red mechanic's chest of shallow drawers on castors, a lidded box on top.", material="metal")
+       [("workshop", 0.02)], "A red mechanic's chest of shallow drawers on casters, a lidded box on top.", material="metal")
 _store(["mov_chest_small"], "small_chest", "Small Chest", (0.7, 0.4, 0.45), 12.0, "small_chest", ["#8A5E3A", "#3A3A3C"], 6, {"kind": 0},
        [("general", 0.02), ("barn", 0.02)], "A wooden chest with a rounded lid, iron straps and a hasp.",
        recipe=([("planks", 4), ("nails", 8), ("scrap_metal", 1)], ("saw", "hammer")))
@@ -2659,7 +2659,7 @@ _store(["mov_standing_vault"], "standing_safe", "Standing Safe", (0.6, 0.6, 1.2)
 _store(["mov_shopping_baskets"], "basket_stack", "Stack of Shopping Baskets", (0.46, 0.34, 0.5), 4.0, "basket_stack",
        ["#C8302A", "#3A3A3C"], 4, {"n": 5}, [("store", 0.02)], "Five red plastic shopping baskets nested in a stack.", material="plastic")
 _store(["mov_military_crate"], "army_supply_crate", "Army Supply Crate", (0.9, 0.55, 0.5), 20.0, "supply_crate", ["#4E5A3A", "#E8DCA0"], 10, {},
-       [], "An olive crate of planks with rope handles and a pale band stencilled across its face.",
+       [], "An olive crate of planks with rope handles and a pale band stenciled across its face.",
        recipe=([("planks", 6), ("nails", 12)], ("saw", "hammer")))
 
 # Batch 25: lamps. Set down at a settlement, a lamp joins the grid at the nearest electrical structure and lights at
@@ -2702,11 +2702,11 @@ _cold(["mov_trailer_fridge", "mov_fridge_mini"], "camper_fridge", "Camper Fridge
       {"kind": 2}, [("kitchen", 0.005)], "A small cream fridge that fits under a camper's counter.")
 _cold(["mov_industrial_fridge"], "display_fridge", "Glass-Door Display Fridge", (0.7, 0.75, 2.0), 55.0, "display_fridge",
       ["#C8CCD0", "#2A2A2C"], 16, "fridge", {}, [("store", 0.006)],
-      "A tall steel shop fridge with a glass door, lit shelves behind it and a sign panel across its top.")
+      "A tall steel store fridge with a glass door, lit shelves behind it and a sign panel across its top.")
 _cold(["mov_chest_freezer"], "chest_freezer", "Chest Freezer", (1.2, 0.7, 0.85), 45.0, "chest_freezer", ["#F0EFEA", "#8A9098"], 12,
       "freezer", {"kind": 0}, [("kitchen", 0.004), ("barn", 0.004)], "A long white chest freezer with a lid that lifts at the front.")
 _cold(["mov_popsicle_freezer"], "shop_freezer", "Shop Freezer", (1.0, 0.65, 0.85), 40.0, "chest_freezer", ["#2E6AB0", "#E8E8E2"], 10,
-      "freezer", {"kind": 1}, [("store", 0.006)], "A blue shop freezer with sliding glass lids, the kind ice creams are sold from.")
+      "freezer", {"kind": 1}, [("store", 0.006)], "A blue shop freezer with sliding glass lids, the kind ice cream is sold from.")
 
 # The building a cold store becomes by its kind (FurnitureRules.BuildingOf), and its watts (buildings.json).
 COLD_BUILDINGS = {"fridge": "placed_fridge", "freezer": "placed_freezer"}
@@ -2735,11 +2735,11 @@ def _gadget(keys, fid, name, size, weight, shape, colors, p=None, loot=(), desc=
 
 
 _cooker(["mov_oven"], "kitchen_range", "Kitchen Range", (0.76, 0.66, 0.92), 50.0, "range", ["#E6E2D6", "#2A2A2C"], "range", {"kind": 0},
-        [("kitchen", 0.004)], "A freestanding enamel cooker: four rings on top, a dial panel behind them and an oven with a window below.")
+        [("kitchen", 0.004)], "A freestanding enamel stove: four burners on top, a dial panel behind them and an oven with a window below.")
 _cooker(["mov_modern_oven"], "ceramic_range", "Ceramic-Top Range", (0.6, 0.62, 0.9), 45.0, "range", ["#C8CCD0", "#1A1A1C"], "range",
-        {"kind": 1}, [("kitchen", 0.004)], "A steel cooker with a smooth black glass hob and a fan oven below.")
+        {"kind": 1}, [("kitchen", 0.004)], "A steel stove with a smooth black glass cooktop and a convection oven below.")
 _cooker(["mov_industrial_oven"], "catering_range", "Catering Range", (0.9, 0.8, 0.92), 55.0, "range", ["#B4B8BC", "#2A2A2C"], "range",
-        {"kind": 2}, [("store", 0.003)], "A broad stainless cooker from a diner's kitchen: six heavy rings over a double oven.")
+        {"kind": 2}, [("store", 0.003)], "A broad stainless stove from a diner's kitchen: six heavy burners over a double oven.")
 _cooker(["mov_deep_fryer"], "deep_fryer", "Deep Fryer", (0.42, 0.72, 1.05), 38.0, "fryer", ["#B8BCC0", "#2A2A2C"], "range", {},
         [("store", 0.003)], "A floor-standing stainless fryer with two wire baskets hung over its well.")
 _cooker(["mov_microwave"], "microwave_oven", "Microwave Oven", (0.5, 0.38, 0.3), 12.0, "microwave", ["#E8E6E0", "#2A2A2C"], "small", {},
@@ -2750,16 +2750,16 @@ _fire(["mov_brazier"], "fire_brazier", "Brazier", (0.6, 0.6, 0.9), 18.0, "brazie
       [("workshop", 0.004)], "A steel fire basket of welded bars on three legs.",
       recipe=([("scrap_metal", 8), ("metal_pipe", 3)], ("hammer",)))
 _fire(["mov_antique_stove"], "wood_stove", "Wood Stove", (0.8, 0.6, 0.9), 52.0, "wood_stove", ["#2E2E30", "#B8A070"], "stove", {},
-      [("barn", 0.003)], "An old cast-iron stove on bowed legs, with a door to its firebox, a hob on top and a flue collar at the back.")
+      [("barn", 0.003)], "An old cast-iron stove on bowed legs, with a door to its firebox, a cooktop above and a flue collar at the back.")
 _gadget(["mov_toaster"], "toaster", "Toaster", (0.28, 0.17, 0.2), 1.5, "toaster", ["#C8CCD0", "#2A2A2C"], {},
         [("kitchen", 0.01), ("store", 0.004)], "A chrome two-slot toaster with a lever down its side.")
 _gadget(["mov_coffee_maker"], "coffee_maker", "Drip Coffee Maker", (0.22, 0.25, 0.35), 2.5, "coffee_maker", ["#2A2A2C", "#C8D0D4"],
-        {"kind": 0}, [("kitchen", 0.008), ("office", 0.008)], "A black filter coffee maker with a glass jug on its warming plate.")
+        {"kind": 0}, [("kitchen", 0.008), ("office", 0.008)], "A black filter coffee maker with a glass pot on its warming plate.")
 _gadget(["mov_espresso"], "espresso_machine", "Espresso Machine", (0.32, 0.3, 0.36), 9.0, "coffee_maker", ["#B8BCC0", "#2A2A2C"],
         {"kind": 1}, [("store", 0.004), ("kitchen", 0.003)], "A steel espresso machine with a pressure gauge, a steam wand and a group head.",
         material="metal")
 _gadget(["mov_hotdog_machine"], "hot_dog_roller", "Hot Dog Roller", (0.5, 0.35, 0.22), 8.0, "hot_dog_roller", ["#B8BCC0", "#C83A2A"], {},
-        [("store", 0.004)], "A steel grill of chrome rollers that turn sausages over its heat, from a corner shop's counter.",
+        [("store", 0.004)], "A steel grill of chrome rollers that turn sausages over its heat, from a convenience store's counter.",
         material="metal")
 _gadget(["mov_popcorn_machine"], "popcorn_machine", "Popcorn Machine", (0.5, 0.4, 0.75), 14.0, "popcorn_machine", ["#C82A2A", "#E8C040"], {},
         [("store", 0.003)], "A red popcorn machine with a glass cabinet and a kettle hung in its top.", material="metal")
@@ -2784,25 +2784,25 @@ def _wash(keys, fid, name, kind, size, weight, shape, colors, p=None, loot=(), d
 
 
 _wash(["mov_sink"], "kitchen_sink", "Kitchen Sink Unit", "washroom", (0.8, 0.6, 0.9), 30.0, "sink_unit", ["#E8E4DA", "#C8CCD0"],
-      {"kind": 0}, [("kitchen", 0.004)], "A white cupboard with a steel basin and drainer set in its top and a swan-neck tap.",
+      {"kind": 0}, [("kitchen", 0.004)], "A white cabinet with a steel basin and drainboard set in its top and a gooseneck faucet.",
       material="wood")
 _wash(["mov_chrome_sink"], "steel_sink_unit", "Steel Sink Unit", "washroom", (1.0, 0.6, 0.9), 34.0, "sink_unit", ["#B8BCC0", "#D8DCE0"],
-      {"kind": 1}, [("kitchen", 0.003), ("store", 0.002)], "A stainless steel unit of two basins over a cupboard, a mixer tap between them.",
+      {"kind": 1}, [("kitchen", 0.003), ("store", 0.002)], "A stainless steel unit of two basins over a cabinet, a single faucet between them.",
       material="metal")
 _wash(["mov_dark_industrial_sink"], "utility_sink", "Utility Sink", "washroom", (0.6, 0.55, 0.9), 16.0, "utility_sink",
       ["#3A3E42", "#B8BCC0"], {"kind": 0}, [("workshop", 0.004), ("barn", 0.003)],
-      "A deep dark basin on four steel legs, a long-necked tap over it, the kind a workshop scrubs up at.", material="plastic")
+      "A deep dark basin on four steel legs, a long-necked faucet over it, the kind a workshop scrubs up at.", material="plastic")
 _wash(["mov_industrial_sink", "mov_industrial_sink_large"], "catering_sink", "Catering Sink", "washroom", (1.2, 0.6, 0.9), 30.0, "utility_sink", ["#B8BCC0", "#D8DCE0"],
-      {"kind": 1}, [("store", 0.003)], "A long stainless double sink on legs with a splashback and a shelf beneath.", material="metal")
+      {"kind": 1}, [("store", 0.003)], "A long stainless double sink on legs with a backsplash and a shelf beneath.", material="metal")
 _wash(["mov_hanging_sink"], "cloakroom_basin", "Cloakroom Basin", "washroom", (0.45, 0.25, 0.3), 9.0, "wall_basin", ["#F2F0EA", "#C8CCD0"],
-      {"kind": 0}, [("general", 0.002)], "A small white basin that hangs on the wall, a single tap over it.", wall=True)
+      {"kind": 0}, [("general", 0.002)], "A small white basin that hangs on the wall, a single faucet over it.", wall=True)
 _wash(["mov_fancy_hanging_sink"], "porcelain_wall_basin", "Porcelain Wall Basin", "washroom", (0.6, 0.25, 0.35), 14.0, "wall_basin",
       ["#F4F0E4", "#C8A048"], {"kind": 1}, [("general", 0.002)],
-      "A scalloped porcelain basin hung on the wall, with brass cross-head taps and a brass trap.", wall=True)
+      "A scalloped porcelain basin hung on the wall, with brass cross-handle faucets and a brass trap.", wall=True)
 _wash(["mov_fancy_toilet"], "porcelain_toilet", "Porcelain Toilet", "washroom", (0.4, 0.7, 0.8), 26.0, "toilet", ["#F4F2EC", "#C8CCD0"],
-      {"kind": 0}, [("bathroom", 0.004)], "A close-coupled white toilet with its cistern on the back and a chrome flush lever.")
+      {"kind": 0}, [("bathroom", 0.004)], "A white toilet with its tank on the back and a chrome flush lever.")
 _wash(["mov_low_toilet"], "low_level_toilet", "Low-Level Toilet", "washroom", (0.4, 0.6, 0.85), 24.0, "toilet", ["#E8ECEE", "#D8DCE0"],
-      {"kind": 1}, [("bathroom", 0.004)], "A plain toilet with a slim cistern on a short pipe behind it, its lever at the side.")
+      {"kind": 1}, [("bathroom", 0.004)], "A plain toilet with a slim tank on a short pipe behind it, its lever at the side.")
 _wash(["mov_chemical_toilet"], "chemical_toilet", "Chemical Toilet", "latrine", (0.4, 0.45, 0.42), 5.0, "chemical_toilet",
       ["#E8E4D8", "#3A6A9A"], {}, [("barn", 0.003), ("store", 0.002)],
       "A camper's toilet: a plastic seat on a tank that lifts off to empty, a pump on its side.", material="plastic")
@@ -2821,7 +2821,7 @@ _wash(["mov_combo_washer_dryer"], "washer_dryer", "Washer-Dryer", "laundry", (0.
       ["#E8E8E4", "#3A6A9A"], {}, [("bathroom", 0.003), ("general", 0.002)],
       "A front-loading washing machine that dries as well, with a round glass door and a dial.", material="metal")
 _gadget(["mov_water_dispenser"], "water_cooler", "Water Cooler", (0.32, 0.32, 1.1), 12.0, "water_cooler", ["#E8E8E4", "#7AB8E0"], {},
-        [("office", 0.006), ("medical", 0.003)], "A floor-standing cooler with a blue water bottle upside down on top and two taps.")
+        [("office", 0.006), ("medical", 0.003)], "A floor-standing cooler with a blue water bottle upside down on top and two spigots.")
 _wash(["mov_towel_dispenser"], "towel_dispenser", "Paper Towel Dispenser", "washroom", (0.3, 0.12, 0.35), 2.0, "towel_dispenser",
       ["#E8E8E4", "#8A9098"], {}, [("bathroom", 0.003), ("office", 0.002)],
       "A white box for paper towels screwed to the wall by a basin, a slot along its foot.", material="plastic", wall=True)
@@ -2882,7 +2882,7 @@ _cold(["mov_soda_vending_machine"], "bottle_vending_machine", "Bottle Vending Ma
       "A glass-fronted machine of chilled bottles standing in spiral coils, a keypad beside them.")
 _store(["mov_snack_vending_machine"], "snack_machine", "Snack Machine", (0.95, 0.85, 1.85), 55.0, "vending_machine", ["#3A3A40", "#C8CCD0"],
        16, {"kind": 1, "stock": 0}, [("store", 0.002), ("office", 0.002)],
-       "A glass-fronted machine of crisps and bars in spiral coils, a keypad and a coin slot beside them.", material="metal")
+       "A glass-fronted machine of chips and bars in spiral coils, a keypad and a coin slot beside them.", material="metal")
 _piece(["mov_fitness_contraption"], "multi_gym", "Multi-Gym", "fitness", (1.0, 1.6, 2.0), 55.0, "multi_gym", ["#2A2A2E", "#B82A2A"], {},
        [("workshop", 0.002)], "A steel frame with a stack of weights on guide rods, a pulley and a bar overhead, a padded seat and leg rolls.")
 _piece(["mov_gymn_mat"], "gym_mat", "Folding Gym Mat", "fitness", (1.0, 2.0, 0.1), 8.0, "gym_mat", ["#2A6AB8", "#1E3A6A"], {"panels": 4},
@@ -2903,11 +2903,11 @@ _bed(["mattress"], "single_mattress", "Single Mattress", (0.9, 1.9, 0.2), 15.0, 
 _bed(["mov_cot"], "folding_cot", "Folding Camp Cot", (0.7, 1.9, 0.45), 9.0, "folding_cot", ["#5E6A40", "#B8BCC0"], 1, {},
      [("barn", 0.004), ("store", 0.003)], "An olive canvas cot on folding aluminum legs, the kind kept for guests and camps.", material="metal")
 _bed(["mov_gurney"], "hospital_gurney", "Hospital Gurney", (0.7, 2.0, 0.9), 40.0, "gurney", ["#C8CCD0", "#3E6A9A"], 1, {},
-     [("medical", 0.004)], "A wheeled hospital trolley with a padded top, its back rest raised and its side rails up.", material="metal")
+     [("medical", 0.004)], "A wheeled hospital stretcher with a padded top, its back rest raised and its side rails up.", material="metal")
 _piece(["mov_microscope"], "lab_microscope", "Microscope", "infirmary", (0.2, 0.3, 0.4), 4.0, "microscope", ["#ECEAE2", "#2A2A2C"], {},
        [("medical", 0.004), ("study", 0.002)], "A laboratory microscope with three objectives on a turret and a lamp in its foot.")
-_piece(["mov_mobile_bloodbag"], "drip_stand", "Drip Stand", "infirmary", (0.55, 0.55, 1.9), 5.0, "drip_stand", ["#D8DCE0", "#E8F0F2"], {},
-       [("medical", 0.004)], "A chrome drip stand on five castors, a clear bag hanging from its hooks.")
+_piece(["mov_mobile_bloodbag"], "drip_stand", "IV Stand", "infirmary", (0.55, 0.55, 1.9), 5.0, "drip_stand", ["#D8DCE0", "#E8F0F2"], {},
+       [("medical", 0.004)], "A chrome IV stand on five casters, a clear bag hanging from its hooks.")
 _piece(["mov_scale_medical"], "medical_scale", "Medical Scale", "infirmary", (0.4, 0.5, 1.5), 12.0, "medical_scale", ["#ECEAE4", "#B8BCC0"], {},
        [("medical", 0.004)], "A doctor's beam scale: a platform, sliding weights on a beam and a height rod.")
 _store(["mov_cash_register"], "cash_register", "Cash Register", (0.4, 0.45, 0.3), 9.0, "cash_register", ["#2A2A2E", "#E8E2D0"], 2, {},
@@ -2947,15 +2947,15 @@ _machine(["mov_electric_blower_forge"], "blower_forge", "Electric Blower Forge",
          "through the coals.")
 _machine(["mov_key_duplicator"], "key_cutting_machine", "Key Cutting Machine", "key_cutter", (0.45, 0.35, 0.35), 14.0, "key_cutter",
          ["#B8BCC0", "#2A4A8A"], {}, [("store", 0.003), ("workshop", 0.002)],
-         "A bench-top key cutter: two vices on a sliding carriage, a tracer for the old key and a cutting wheel for the blank.")
+         "A bench-top key cutter: two vises on a sliding carriage, a tracer for the old key and a cutting wheel for the blank.")
 _machine(["mov_bench_grinder"], "bench_grinder", "Bench Grinder", "grinder", (0.5, 0.4, 1.05), 24.0, "bench_grinder",
          ["#4A6A8A", "#8A9098"], {}, [("workshop", 0.004), ("barn", 0.002)],
          "A double-ended grinder bolted to a steel pedestal, a coarse and a fine wheel under their guards.")
 _machine(["mov_concrete_mixer"], "concrete_mixer", "Concrete Mixer", "concrete_mixer", (0.8, 1.3, 1.3), 55.0, "concrete_mixer",
          ["#D8A020", "#3A3A3E"], {}, [("barn", 0.002), ("workshop", 0.002)],
-         "An electric drum mixer on a wheeled frame, its orange drum tipped up towards the mouth and a hand wheel to pour it.")
+         "An electric drum mixer on a wheeled frame, its orange drum tipped up toward the mouth and a hand wheel to pour it.")
 _wall(["mov_extractor_hood"], "extractor_hood", "Extractor Hood", "ventilation", (0.6, 0.25, 0.45), 8.0, "extractor_hood",
-      ["#C8CCD0", "#3A3A3E"], {}, [("kitchen", 0.003)], "A slimline stainless cooker hood, its fan behind a grease filter and its "
+      ["#C8CCD0", "#3A3A3E"], {}, [("kitchen", 0.003)], "A slimline stainless range hood, its fan behind a grease filter and its "
       "chimney up the wall.", material="metal")
 _wall(["mov_air_conditioner"], "air_conditioner", "Air Conditioner", "ventilation", (0.8, 0.22, 0.3), 10.0, "air_conditioner",
       ["#EEEEEA", "#3A3A3E"], {}, [("office", 0.003), ("store", 0.002)], "A wall-mounted air conditioner: a white casing, a louvered "
@@ -3344,9 +3344,9 @@ ODDS = {
     "vhs_home": {"name": "Home Video Tape", "comfort": "films",
                  "desc": "Home Video Tape. Somebody's birthdays and holidays."},
     "vhs_retail": {"name": "Film on Video Tape", "comfort": "films",
-                   "desc": "Film on Video Tape. A shop-bought film."},
+                   "desc": "Film on Video Tape. A store-bought movie."},
     "disc_retail": {"name": "Film on Disc", "comfort": "films",
-                    "desc": "Film on Disc. A shop-bought film."},
+                    "desc": "Film on Disc. A store-bought movie."},
     "cd_player": {"name": "CD Player", "comfort": "music",
                   "desc": "CD Player. A player and a stack of discs."},
     "speaker": {"comfort": "music", "desc": "Speaker. Music the whole settlement hears."},
@@ -3432,7 +3432,7 @@ ODDS = {
     "bandaid": {"first_aid": FA("dress", fits="small"), "needs": ["consumable", "first_aid"],
                 "desc": "Adhesive Bandage. Covers a scratch or a small cut; far too small for a deep gash."},
     "adhesive_bandage_box": {"first_aid": FA("dress", fits="small"), "needs": ["consumable", "first_aid"],
-                             "desc": "Box of Adhesive Bandages. Plasters for scratches and small cuts."},
+                             "desc": "Box of Adhesive Bandages. Adhesive strips for scratches and small cuts."},
     "bandage_box": {"first_aid": FA("dress"), "needs": ["consumable", "first_aid"], "desc": "Box of Bandages. Open it for the rolls inside, or dress a wound from it."},
     "alcohol_bandage": {"first_aid": FA("dress", cleans=True), "needs": ["consumable", "first_aid"],
                         "desc": "Alcohol Bandage. A bandage soaked in alcohol: it cleans the wound as it dresses it."},
@@ -3458,14 +3458,14 @@ ODDS = {
                 "desc": "Sandbag. A sack of earth tied shut: stacked in courses, a wall that stops the infected and soaks up blows."},
     "dirtbag": {"name": "Bag of Earth", "weight": 5.0, "stack": 5, "handling": "carried", "art_shape": "sack", "art_colors": ["#3E3A36", "#5A4632"],
                 "art_p": {"w": 0.4, "h": 0.5, "d": 0.2},
-                "desc": "Bag of Earth. Dug soil in a rubbish bag: it fills a sandbag, or a clay pot for planting."},
+                "desc": "Bag of Earth. Dug soil in a garbage bag: it fills a sandbag, or a clay pot for planting."},
     "claybag": {"name": "Bag of Clay", "weight": 5.0, "stack": 5, "handling": "carried", "art_shape": "sack", "art_colors": ["#3E3A36", "#9A6A48"],
                 "art_p": {"w": 0.4, "h": 0.5, "d": 0.2}, "desc": "Bag of Clay. Wet clay dug from a bank, for the potter."},
     "gravelbag": {"name": "Bag of Gravel", "weight": 5.5, "stack": 5, "handling": "carried", "art_shape": "sack", "art_colors": ["#3E3A36", "#8C8A84"],
-                  "art_p": {"w": 0.4, "h": 0.5, "d": 0.2}, "desc": "Bag of Gravel. Small stones in a rubbish bag, for concrete."},
+                  "art_p": {"w": 0.4, "h": 0.5, "d": 0.2}, "desc": "Bag of Gravel. Small stones in a garbage bag, for concrete."},
     "grass_bag": {"name": "Bag of Grass Cuttings", "art_shape": "sack", "art_colors": ["#3E3A36", "#6E8A3E"], "art_p": {"w": 0.4, "h": 0.5, "d": 0.2},
                   "needs": ["farming"], "garden": {"effect": "mulch", "uses": 1, "empty": "garbagebag"},
-                  "desc": "Bag of Grass Cuttings. Cut grass in a rubbish bag: spread over a plot as mulch, it keeps the soil moist twice as long "
+                  "desc": "Bag of Grass Cuttings. Cut grass in a garbage bag: spread over a plot as mulch, it keeps the soil moist twice as long "
                           "until the harvest, and the bag is kept."},
     "stone_wheel": {"name": "Millstone", "weight": 12.0, "stack": 2, "handling": "carried",
                     "desc": "Millstone. A dressed stone disc with a hole through it: a pair of them on a frame is a quern that grinds grain to flour."},
@@ -3479,9 +3479,9 @@ ODDS = {
     "wallpaper_diamond": {"needs": ["finish"], "wall_finish": {"finish": "wallpaper_diamond", "tool": "paint", "with": PASTE},
                           "desc": "Diamond Wallpaper. A roll printed with a lattice of diamonds: with a bucket of paste and a brush, it papers the inside of one wall."},
     "paint": {"wall_finish": {"finish": "paint", "tool": "paint"}, "art_colors": ["#8FA287", "#B8BCC2"],
-              "desc": "Paint. A tin of sage-green emulsion: with a brush, it paints the inside of one wall."},
+              "desc": "Paint. A can of sage-green latex paint: with a brush, it paints the inside of one wall."},
     "paint_light": {"wall_finish": {"finish": "paint_light", "tool": "paint"}, "art_colors": ["#E8DFC8", "#B8BCC2"],
-                    "desc": "Light Paint. A tin of cream emulsion: with a brush, it paints the inside of one wall."},
+                    "desc": "Light Paint. A can of cream latex paint: with a brush, it paints the inside of one wall."},
     "spray_paint": {"wall_finish": {"finish": "spray_paint", "tool": ""}, "art_colors": ["#6F7C88", "#B8BCC2"],
                     "desc": "Spray Paint. A can of slate-gray paint that needs no brush: it sprays the inside of one wall."},
     "bucket_plaster": {"name": "Bucket of Plaster", "needs": ["fluid", "finish"],

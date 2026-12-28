@@ -140,7 +140,7 @@ namespace Afterfall.Domain.Items
             string what = def.Name.ToLowerInvariant();
             if (combination) return OpResult.Success($"Padlocked the {what}. The code is {s.PadlockCode}; your people know it.");
             bag.TryAddStack(new ItemStack(DoorRules.KeyItem, 1, 0, s.LockId));
-            return OpResult.Success($"Padlocked the {what}. Its key, labeled \"{s.LockId}\", is in your backpack.");
+            return OpResult.Success($"Padlocked the {what}. Its key, labeled \"{AddressWords.Shown(s.LockId)}\", is in your backpack.");
         }
 
         /// <summary>Locks or unlocks a padlock already on the structure (its key, or the code).</summary>
@@ -149,7 +149,7 @@ namespace Afterfall.Domain.Items
             if (!Padlocked(s)) return OpResult.Fail("no_padlock", "There is no padlock on it.");
             if (IsLocked(s, def) == locked) return OpResult.Success(locked ? "Already locked." : "Already unlocked.");
             if (locked && def.IsDoor && s.DoorOpen) return OpResult.Fail("open", "Close the door before locking it.");
-            if (!CanOpen(s, keys, keys?.Catalog)) return OpResult.Fail("no_key", $"You need the key to {s.LockId}.");
+            if (!CanOpen(s, keys, keys?.Catalog)) return OpResult.Fail("no_key", $"You need the key to {AddressWords.Shown(s.LockId)}.");
             if (def.IsDoor) s.DoorLocked = locked;
             else s.StorageLocked = locked;
             s.Touched = true;
@@ -161,7 +161,7 @@ namespace Afterfall.Domain.Items
         public static OpResult TakeOff(Structure s, BuildingDefinition def, Inventory bag)
         {
             if (!Padlocked(s)) return OpResult.Fail("no_padlock", "There is no padlock on it.");
-            if (!CanOpen(s, bag, bag.Catalog)) return OpResult.Fail("no_key", $"You need the key to {s.LockId}, or bolt cutters.");
+            if (!CanOpen(s, bag, bag.Catalog)) return OpResult.Fail("no_key", $"You need the key to {AddressWords.Shown(s.LockId)}, or bolt cutters.");
             if (bag.SpaceFor(s.Padlock) < 1) return OpResult.Fail("inventory_full", "No room in your backpack for the padlock.");
             string lockId = s.LockId;
             bag.TryAdd(s.Padlock, 1);
@@ -182,14 +182,14 @@ namespace Afterfall.Domain.Items
                 return OpResult.Fail("no_padlock", !string.IsNullOrEmpty(s.LockId) && s.DoorLocked
                     ? "That is the door's own lock: there is no shackle to cut. Find its key, or force the door."
                     : "There is no padlock on it.");
-            if (!tool.Found) return OpResult.Fail("no_tool", pry ? "You need a crowbar to prise the hasp off." : "You need bolt cutters.");
+            if (!tool.Found) return OpResult.Fail("no_tool", pry ? "You need a crowbar to pry the hasp off." : "You need bolt cutters.");
             bool hardened = bag.Catalog.TryGet(s.Padlock, out ItemDefinition padlock) && padlock.Padlock != null && padlock.Padlock.Hardened;
             bool broke = ToolActions.Wear(tool);
             if (hardened && !broke) broke = ToolActions.Wear(tool);
             string name = padlock?.Name.ToLowerInvariant() ?? "padlock";
             if (bag.Catalog.Contains(ScrapItem)) bag.AddUpTo(ScrapItem, 1);
             Clear(s, def);
-            string how = pry ? $"Prised the {name}'s hasp off the {def.Name.ToLowerInvariant()}" : $"Cut the {name} off the {def.Name.ToLowerInvariant()}";
+            string how = pry ? $"Pried the {name}'s hasp off the {def.Name.ToLowerInvariant()}" : $"Cut the {name} off the {def.Name.ToLowerInvariant()}";
             return OpResult.Success(how + (broke ? "; the tool gave out doing it." : "."));
         }
 
@@ -231,7 +231,7 @@ namespace Afterfall.Domain.Items
             bag.TakeFromSlot(blank, 1);
             if (!machine) ToolActions.Wear(file);
             if (!bag.TryAddStack(new ItemStack(key.ItemId, 1, 0, key.Tag))) return OpResult.Fail("inventory_full", "No room for the copy.");
-            return OpResult.Success($"Cut a copy of the key to {key.Tag}" + (machine ? " on the key cutting machine." : "."));
+            return OpResult.Success($"Cut a copy of the key to {AddressWords.Shown(key.Tag)}" + (machine ? " on the key cutting machine." : "."));
         }
 
         /// <summary>The padlock's state in words for the storage window or a door's prompt: "padlocked (key)", "padlocked, code 427".</summary>
@@ -240,7 +240,7 @@ namespace Afterfall.Domain.Items
             if (!Padlocked(s)) return "";
             string name = items != null ? items.NameOf(s.Padlock) : "Padlock";
             string state = IsLocked(s, def) ? "locked" : "open";
-            return KnowsCode(s) ? $"{name}, {state} (code {s.PadlockCode})" : $"{name}, {state} ({s.LockId})";
+            return KnowsCode(s) ? $"{name}, {state} (code {s.PadlockCode})" : $"{name}, {state} ({AddressWords.Shown(s.LockId)})";
         }
 
         private static void Clear(Structure s, BuildingDefinition def)
