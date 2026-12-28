@@ -20,14 +20,18 @@ namespace Afterfall.Presentation
                 ColliderBox(t, "Parapet", new Vector3(side * (w * 0.5f - 0.15f), 0.55f, 0f), new Vector3(0.3f, 1.1f, len));
         }
 
+        /// <summary>
+        /// The shelter of a stop, open to the front (+Z) and to both sides. Its roof, posts and board are solid, for the camera
+        /// as much as for people: without them the camera hangs right under the dark roof.
+        /// </summary>
         private static void Interchange(Transform t, int mode)
         {
+            float w = mode == 1 ? 6 : 4;
             PropKit.Spawn(t, PropKit.Cached("prop:exchange:" + mode, kit =>
             {
                 MeshBuilder frame = kit[DarkMetal], trim = kit[WhitePaint], deck = kit[Concrete];
                 var paint = kit[mode == 0 ? YellowPaint : mode == 1 ? RedPaint :
                     Mat(Surface.PaintedMetal, mode == 2 ? new Color(.09f, .37f, .55f) : new Color(.12f, .44f, .32f))];
-                float w = mode == 1 ? 6 : 4;
                 deck.Box(new Vector3(0, -.06f, 0), new Vector3(w, .14f, 3));
                 for (int side = -1; side <= 1; side += 2)
                 {
@@ -55,6 +59,11 @@ namespace Afterfall.Presentation
                     trim.Box(new Vector3(0, .025f, -8), new Vector3(4, .02f, .5f));
                 }
             }));
+            Shapes.NotWalkable(ColliderBox(t, "Roof", new Vector3(0, 2.75f, .02f), new Vector3(w, .2f, 3.04f)));
+            for (int side = -1; side <= 1; side += 2)
+                ColliderBox(t, "Post", new Vector3(side * (w * .5f - .25f), 1.4f, -1), new Vector3(.15f, 2.8f, .15f));
+            // The board with the rails that carry it.
+            Shapes.NotWalkable(ColliderBox(t, "Board", new Vector3(0, 1.58f, -1.1f), new Vector3(w - .5f, .95f, .15f)));
         }
 
         // The landward end faces local +Z and the cargo berth faces -Z.
@@ -106,6 +115,8 @@ namespace Afterfall.Presentation
             ColliderBox(t, "Davit", new Vector3(-3.65f, 2.7f, -13), new Vector3(.95f, 5.4f, .95f));
             for (int side = -1; side <= 1; side += 2)
                 ColliderBox(t, "Guard", new Vector3(side * 5.2f, .55f, 6), new Vector3(.25f, 1.1f, 20));
+            Shapes.NotWalkable(ColliderBox(t, "Roof", new Vector3(-3.6f, 2.8f, 3), new Vector3(2.2f, .14f, 4.6f)));
+            foreach (int end in new[] { 1, 5 }) ColliderBox(t, "Post", new Vector3(-4.1f, 1.4f, end), new Vector3(.14f, 2.8f, .14f));
             FittingView.Attach(ColliderBox(t, "Quayside seat", new Vector3(-3.7f, .25f, 3), new Vector3(.55f, .5f, 3.5f)), "bench");
         }
 

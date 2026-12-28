@@ -117,6 +117,9 @@ namespace Afterfall.Presentation
             internal Vector3 Origin;
 
             internal readonly List<(Vector3 Center, Quaternion Rotation, Vector3 Size)> Seats = new List<(Vector3, Quaternion, Vector3)>();
+
+            /// <summary>What of the street furniture stops people and the camera: the roof and the panes of the bus shelters.</summary>
+            internal readonly List<(Vector3 Center, Quaternion Rotation, Vector3 Size)> Solids = new List<(Vector3, Quaternion, Vector3)>();
             public Matrix4x4 Matrix = Matrix4x4.identity;
 
             public MeshBuilder this[Material m]
@@ -156,6 +159,7 @@ namespace Afterfall.Presentation
                 foreach (MeshBuilder b in _all) b.Recycle();
                 Runs.Clear();
                 Seats.Clear();
+                Solids.Clear();
                 Lamps.Clear();
                 Matrix = Matrix4x4.identity;
             }
@@ -456,7 +460,8 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Lamp posts along both pavements of a street, with bins, benches, and on the main roads bus
-        /// shelters and telephone boxes. Render-only (people walk round them; nothing paths through them).
+        /// shelters and telephone boxes. Render-only (people walk round them; nothing paths through them) but for the
+        /// shelters, whose roofs would hang before the camera.
         /// </summary>
         private static void StreetFurniture(Kit kit, RoadPath r, Vector3 origin)
         {
@@ -475,6 +480,7 @@ namespace Afterfall.Presentation
                 {
                     kit.Matrix = Matrix4x4.TRS(kerb + right * side * 1.3f + post.Along * 6f, Quaternion.Euler(0f, yaw, 0f), Vector3.one);
                     Shelter(kit.StreetCell);
+                    foreach (var (at, size) in ShelterSolids) kit.Solids.Add((kit.Matrix.MultiplyPoint3x4(at), kit.Matrix.rotation, size));
                     kit.Seats.Add((kit.Matrix.MultiplyPoint3x4(new Vector3(0, .5f, -.5f)), kit.Matrix.rotation, new Vector3(2.8f, .42f, .35f)));
                 }
                 else if (main && n % 13 == 7)
@@ -662,6 +668,13 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>A bus shelter, open towards the road (+Z): a steel frame, glass back and sides, a flat roof and a seat.</summary>
+        /// <summary>Roof, back and sides of a bus shelter, which is open to the road (+Z) over its whole width.</summary>
+        private static readonly (Vector3 At, Vector3 Size)[] ShelterSolids =
+        {
+            (new Vector3(0f, 2.55f, 0f), new Vector3(3.9f, 0.12f, 1.7f)), (new Vector3(0f, 1.25f, -0.7f), new Vector3(3.68f, 2.5f, 0.1f)),
+            (new Vector3(-1.8f, 1.25f, 0f), new Vector3(0.1f, 2.5f, 1.48f)), (new Vector3(1.8f, 1.25f, 0f), new Vector3(0.1f, 2.5f, 1.48f))
+        };
+
         private static void Shelter(Kit.Cell cell)
         {
             MeshBuilder p = cell.Posts;
@@ -758,6 +771,13 @@ namespace Afterfall.Presentation
                     var box = block.AddComponent<BoxCollider>();
                     box.size = spec.Size;
                     _boxes[spec.Block] = box;
+                }
+                foreach (var (center, rotation, size) in prep.Kit.Solids)
+                {
+                    var solid = new GameObject("Shelter");
+                    solid.transform.SetParent(_root.transform, false);
+                    solid.transform.SetLocalPositionAndRotation(center, rotation);
+                    solid.AddComponent<BoxCollider>().size = size;
                 }
                 Shapes.SetLayerRecursive(_root, Layers.Prop);
                 foreach (var seat in prep.Kit.Seats)
