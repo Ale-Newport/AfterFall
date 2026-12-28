@@ -255,11 +255,9 @@ namespace Afterfall.Domain.Corpses
         }
 
         /// <summary>
-        /// Who a named person was, for the body or the infected they become: their key, and the outfit they wore unless the key
-        /// tells it (a walker of the crossings).
+        /// Who a named person was, for the body or the infected they become: their key and what they look like.
         /// </summary>
-        public static string LookOf(ColonistState c) =>
-            c.SeedKey.StartsWith("survivor:street:", StringComparison.Ordinal) ? c.SeedKey : (c.SeedKey.Length > 0 ? c.SeedKey : "settler") + StreetPerson.OutfitMark + c.Id.Value % 3;
+        public static string LookOf(ColonistState c) => (c.SeedKey.Length > 0 ? c.SeedKey : "settler") + StreetPerson.OutfitMark + c.Outfit;
 
         /// <summary>
         /// Chooses the way a body lies, the same for as long as it lies there: by its id, or by who it was for people, whose body

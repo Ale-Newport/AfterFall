@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Crafting;
@@ -128,6 +129,7 @@ namespace Afterfall.Domain.Colony
             c.Carry = new Inventory(world.Ids.Allocate(), content.Items, CarrySlots, CarryKg, null, seed.Name + "'s pack");
             foreach (KeyValuePair<string, float> kv in seed.Skills)
                 if (Enum.TryParse(kv.Key, out JobType jt)) c.Skills[jt] = kv.Value;
+            c.Outfit = seed.Outfit ?? LookFor(world, c);
             world.AddColonist(c);
             return c;
         }
@@ -138,8 +140,18 @@ namespace Afterfall.Domain.Colony
             c.Carry = new Inventory(_world.Ids.Allocate(), _content.Items, CarrySlots, CarryKg, null, name + "'s pack");
             if (skills != null)
                 foreach (KeyValuePair<JobType, float> kv in skills) c.Skills[kv.Key] = kv.Value;
+            c.Outfit = LookFor(_world, c);
             _world.AddColonist(c);
             return c;
+        }
+
+        /// <summary>The look of somebody new, unlike that of the people they stand among.</summary>
+        private static int LookFor(WorldState world, ColonistState c)
+        {
+            var around = new List<int>();
+            foreach (ColonistState other in world.Colonists.Values)
+                if (Vec3.DistanceXZ(other.Position, c.Position) < PersonLook.Together) around.Add(other.Outfit);
+            return PersonLook.Choose(c.SeedKey.Length > 0 ? c.SeedKey : c.Name, SurvivorSeeds.IsWoman(c.Name), around);
         }
 
         public Structure FreeBed()

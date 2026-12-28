@@ -279,7 +279,7 @@ namespace Afterfall.Domain.World
 
         private StreetPerson Walks(District area, Vec3 at, StreetMood mood)
         {
-            var p = new StreetPerson { Key = area.Index, Look = area.SurvivorKey, Mood = mood, At = at, Threat = at };
+            var p = new StreetPerson { Key = area.Index, Look = area.Look, Mood = mood, At = at, Threat = at };
             area.Panic = p;
             _fall.People.Add(p);
             return p;

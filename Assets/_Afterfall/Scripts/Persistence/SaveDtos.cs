@@ -409,6 +409,9 @@ namespace Afterfall.Persistence
         public int WantsCount { get; set; }
         public string Story { get; set; } = "";
 
+        /// <summary>What they look like (older saves: not kept, it followed from their key or id).</summary>
+        public int? Outfit { get; set; }
+
         /// <summary>A survivor's hideout or a leaving colonist's destination; hours on strike; leaving (older saves: none).</summary>
         public Vec3 Anchor { get; set; }
         public bool Anchored { get; set; }

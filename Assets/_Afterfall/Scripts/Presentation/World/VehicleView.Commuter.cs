@@ -1,3 +1,4 @@
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 using UnityEngine;
@@ -75,10 +76,10 @@ namespace Afterfall.Presentation
                     Quaternion turn = Quaternion.Euler(car.Metres / _radius * Mathf.Rad2Deg % 360f, 0f, 0f);
                     foreach (Transform wheel in _body.Wheels) wheel.localRotation = turn;
                 }
-                Drive(v, distanceSquared);
+                Drive(car, distanceSquared);
             }
 
-            private void Drive(VehicleState v, float distanceSquared)
+            private void Drive(StreetTraffic.Car car, float distanceSquared)
             {
                 bool near = distanceSquared < Manned * Manned;
                 Art.CarFigures f = _body.Kit.Figures;
@@ -87,7 +88,7 @@ namespace Afterfall.Presentation
                     var seat = new GameObject("Driver").transform;
                     seat.SetParent(Root, false);
                     seat.localPosition = f.Seat.Local();
-                    _driver = HumanoidRig.Create(seat, ColonistView.PaletteFor(v.Paint), false);
+                    _driver = HumanoidRig.Create(seat, ColonistView.PaletteFor(PersonLook.Driver(car.Slot)), false);
                     _driver.SetSeated(true, 0f, 0.5f);
                     Shapes.SetLayerRecursive(_driver.gameObject, Layers.Character);
                 }

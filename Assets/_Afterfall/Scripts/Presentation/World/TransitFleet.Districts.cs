@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.World;
 using Afterfall.Presentation.Art;
 using UnityEngine;
@@ -185,7 +186,7 @@ namespace Afterfall.Presentation
             {
                 Walker = new GameObject("Local pedestrian").transform;
                 Walker.SetParent(_root, false);
-                _rig = HumanoidRig.Create(Walker, ColonistView.SurvivorPalette(_area.SurvivorKey), false);
+                _rig = HumanoidRig.Create(Walker, ColonistView.PaletteFor(_area.Panic != null ? PersonLook.Read(_area.Panic.Look) : _area.Outfit), false);
                 Shapes.SetLayerRecursive(Walker.gameObject, Layers.Character);
                 Walker.gameObject.AddComponent<StreetPedestrian>().Initialize(_area);
             }

@@ -404,11 +404,11 @@ namespace Afterfall.Domain.World
 
         private static void PlaceSurvivors(WorldLayout l)
         {
-            var mara = new SurvivorSeed { Name = "Mara Voss", PoiId = "farm", Position = l.Ground(250, 126) };
+            var mara = new SurvivorSeed { Name = "Mara Voss", PoiId = "farm", Outfit = 2, Position = l.Ground(250, 126) };
             mara.Skills["Haul"] = 1.3f;
             mara.Skills["Build"] = 0.9f;
             l.Survivors.Add(mara);
-            var eli = new SurvivorSeed { Name = "Eli Brandt", PoiId = "workshop", Position = l.Ground(406, 304) };
+            var eli = new SurvivorSeed { Name = "Eli Brandt", PoiId = "workshop", Outfit = 1, Position = l.Ground(406, 304) };
             eli.Skills["Build"] = 1.5f;
             eli.Skills["Haul"] = 0.9f;
             l.Survivors.Add(eli);

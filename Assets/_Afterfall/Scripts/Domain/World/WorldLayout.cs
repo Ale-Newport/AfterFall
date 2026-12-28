@@ -354,6 +354,9 @@ namespace Afterfall.Domain.World
         /// <summary>What they say about themself.</summary>
         public string Story { get; set; } = "";
 
+        /// <summary>What they look like (<see cref="AI.PersonLook"/>), where that is settled before they are made.</summary>
+        public int? Outfit { get; set; }
+
         /// <summary>Job type name → skill multiplier (e.g. Build 1.4).</summary>
         public Dictionary<string, float> Skills { get; } = new Dictionary<string, float>();
     }

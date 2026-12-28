@@ -375,6 +375,18 @@ namespace Afterfall.Presentation
             yield return Shoot("characters/_walking", lineup, 70f, 8f);
             Destroy(lineup);
 
+            // Everybody there is among the living: a row for each body, in all its tints.
+            GameObject people = Subject("people");
+            for (int i = 0; i < PersonLook.Count; i++)
+            {
+                Transform holder = new GameObject("person" + i).transform;
+                holder.SetParent(people.transform, false);
+                holder.localPosition = new Vector3(PersonLook.Body(i) * 0.95f, 0f, -PersonLook.Tint(i) * 1.4f);
+                HumanoidRig.Create(holder, ColonistView.PaletteFor(i), false).Animate(0f, false, true, 0.02f);
+            }
+            yield return Shoot("characters/_people", people, 0f, 24f, 1.45f);
+            Destroy(people);
+
             // Every body in every dye, and the runners.
             GameObject crowd = Subject("crowd");
             for (int i = 0; i < InfectedLook.Bodies * InfectedLook.Dyes + InfectedLook.RunnerBodies; i++)
@@ -422,7 +434,7 @@ namespace Afterfall.Presentation
                     holder.localPosition = new Vector3(0f, 0f, i * 1.1f);
                     bool shambling = kind == 1 || kind == 2;
                     // The second gait is the mirrored limp; the first the limp as captured.
-                    HumanoidRig rig = HumanoidRig.Create(holder, shambling ? ZombieView.PaletteFor(kind == 2 ? InfectedLook.Bodies * InfectedLook.Dyes : 0) : ColonistView.PaletteFor(3), shambling);
+                    HumanoidRig rig = HumanoidRig.Create(holder, shambling ? ZombieView.PaletteFor(kind == 2 ? InfectedLook.Bodies * InfectedLook.Dyes : 0) : ColonistView.PaletteFor(0), shambling);
                     GaitClips.Clip clip = kind == 0 ? GaitClips.Crouch : shambling ? GaitClips.Limp : kind == 3 ? GaitClips.TurnLeft : GaitClips.Idle;
                     float speed = kind == 0 ? 0.7f : shambling ? 1f : 0f, dt = 0.02f;
                     // One full cycle to settle, then i sixths of the next.
@@ -448,7 +460,7 @@ namespace Afterfall.Presentation
                 {
                     HumanoidRig.IdleCalm = pass == 0 ? 1f : calm;
                     GameObject stand = Subject("idle_sway");
-                    HumanoidRig rig = HumanoidRig.Create(stand.transform, ColonistView.PaletteFor(3), false);
+                    HumanoidRig rig = HumanoidRig.Create(stand.transform, ColonistView.PaletteFor(0), false);
                     Transform chest = System.Array.Find(stand.GetComponentsInChildren<Transform>(), t => t.name == "Chest");
                     float dt = 0.02f, side0 = 1e9f, side1 = -1e9f, fwd0 = 1e9f, fwd1 = -1e9f, tilt = 0f;
                     int settle = Mathf.RoundToInt(1f / dt), loop = Mathf.RoundToInt(GaitClips.Idle.duration / dt);
