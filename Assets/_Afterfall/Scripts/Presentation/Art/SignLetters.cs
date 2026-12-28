@@ -22,23 +22,27 @@ namespace Afterfall.Presentation.Art
         private const float Gap = 0.17f;
         private const float Space = 0.38f;
 
+        // How much wider the upright strokes of the bold alphabet are: those are what grows thin along a wall.
+        private const float Bolder = 0.07f;
+
         private static readonly Dictionary<char, Glyph> Glyphs = Draw();
+        private static readonly Dictionary<char, Glyph> Bold = Embolden(Glyphs);
 
         /// <summary>The glyph of a character of a sign's text, or null for a space and what no sign writes.</summary>
-        public static Glyph Of(char c) => Glyphs.TryGetValue(Plain(c), out Glyph g) ? g : null;
+        public static Glyph Of(char c, bool bold = false) => (bold ? Bold : Glyphs).TryGetValue(Plain(c), out Glyph g) ? g : null;
 
         /// <summary>Width of a line of text, without the space after its last letter.</summary>
-        public static float Width(string text)
+        public static float Width(string text, bool bold = false)
         {
             float at = 0f;
-            for (int i = 0; i < text.Length; i++) at += Advance(text, i);
+            for (int i = 0; i < text.Length; i++) at += Advance(text, i, bold);
             return Math.Max(0f, at - Gap);
         }
 
         /// <summary>How far the next letter starts from this one; letters that lean into each other stand closer.</summary>
-        public static float Advance(string text, int i)
+        public static float Advance(string text, int i, bool bold = false)
         {
-            Glyph g = Of(text[i]);
+            Glyph g = Of(text[i], bold);
             if (g == null) return text[i] == ' ' ? Space : 0f;
             char a = Plain(text[i]), b = i + 1 < text.Length ? Plain(text[i + 1]) : ' ';
             bool lean = (a == 'A' && "VWYT'".IndexOf(b) >= 0) || (b == 'A' && "VWYTPF".IndexOf(a) >= 0) || (a == 'L' && "VWYT'".IndexOf(b) >= 0) || (a == 'T' && b == 'J');
@@ -46,9 +50,9 @@ namespace Afterfall.Presentation.Art
         }
 
         /// <summary>The capital height at which a line is no wider than <paramref name="width"/>, at most <paramref name="most"/>.</summary>
-        public static float Fit(string text, float width, float most)
+        public static float Fit(string text, float width, float most, bool bold = false)
         {
-            float w = Width(text);
+            float w = Width(text, bold);
             return w <= 0f ? most : Math.Min(most, width / w);
         }
 
@@ -61,6 +65,31 @@ namespace Afterfall.Presentation.Art
                 case '—': return '–';
                 default: return char.ToUpperInvariant(c);
             }
+        }
+
+        // Every letter drawn twice, one a little to the right of the other.
+        private static Dictionary<char, Glyph> Embolden(Dictionary<char, Glyph> plain)
+        {
+            var all = new Dictionary<char, Glyph>();
+            foreach (KeyValuePair<char, Glyph> g in plain)
+            {
+                float[] from = g.Value.Points;
+                int[] over = g.Value.Triangles;
+                var points = new float[from.Length * 2];
+                var triangles = new int[over.Length * 2];
+                for (int i = 0; i < from.Length; i++)
+                {
+                    points[i] = from[i];
+                    points[from.Length + i] = from[i] + (i % 2 == 0 ? Bolder : 0f);
+                }
+                for (int i = 0; i < over.Length; i++)
+                {
+                    triangles[i] = over[i];
+                    triangles[over.Length + i] = over[i] + from.Length / 2;
+                }
+                all[g.Key] = new Glyph { Points = points, Triangles = triangles, Width = g.Value.Width + Bolder };
+            }
+            return all;
         }
 
         // ------------------------------------------------------------------ the alphabet

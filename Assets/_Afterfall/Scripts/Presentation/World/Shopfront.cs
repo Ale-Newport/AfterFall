@@ -242,14 +242,17 @@ namespace Afterfall.Presentation
 
         private delegate void Slab(Color c, float x0, float x1, float y0, float y1, float d0, float d1);
 
+        // The top of that band: well below the sills of the first floor.
+        private const float BandTop = 3.83f;
+
         // A public building: a painted band with its name over the ground floor and brick pillars between the bays.
         private static void Public(Slab box, MeshBuilder signs, StreetFront front, Programme use, float width, float z)
         {
             bool civic = use == Programme.Hospital || use == Programme.Clinic;
             Color colour = civic ? new Color(.03f, .19f, .2f) : use == Programme.FireStation ? new Color(.34f, .03f, .012f) : new Color(.03f, .085f, .17f);
             float half = width * 0.5f;
-            box(colour, -half - 0.07f, half + 0.07f, 3.05f, 3.53f, -0.03f, 0.32f);
-            box(Color.Lerp(colour, Color.white, .3f), -half - 0.1f, half + 0.1f, 3.53f, 3.6f, -0.03f, 0.37f);
+            box(colour, -half - 0.07f, half + 0.07f, 3.05f, BandTop, -0.03f, 0.32f);
+            box(Color.Lerp(colour, Color.white, .3f), -half - 0.1f, half + 0.1f, BandTop, BandTop + 0.07f, -0.03f, 0.37f);
             for (float x = -half; x <= half + 0.01f; x += BuildingPlans.CityBay)
             {
                 bool clear = true;
@@ -265,15 +268,16 @@ namespace Afterfall.Presentation
                 signs.Box(new Vector3(half, 4.39f, z + 0.68f), new Vector3(0.19f, 1.05f, 0.3f));
                 signs.Box(new Vector3(half, 4.39f, z + 0.68f), new Vector3(0.19f, 0.3f, 1.05f));
             }
-            Sign(signs, front.Name, new Vector3(0f, 3.29f, z + 0.332f), width - 1f, 0.48f, SignColour(front, 0), 0.85f);
+            // Read from across a wide street and along the wall: large and bold, and with less light than a shop's name.
+            Sign(signs, front.Name, new Vector3(0f, (3.05f + BandTop) * 0.5f, z + 0.332f), width - 1f, BandTop - 3.05f, SignColour(front, 0), 0.7f, true);
         }
 
         // Lit letters, as large as the fascia allows.
-        private static void Sign(MeshBuilder signs, string title, Vector3 centre, float width, float height, Color colour, float code)
+        private static void Sign(MeshBuilder signs, string title, Vector3 centre, float width, float height, Color colour, float code, bool bold = false)
         {
             if (title.Length == 0) return;
             colour.a = code;
-            PlanBuilder.Lettering(signs, title, centre, Vector3.forward, Art.SignLetters.Fit(title, width, height * 0.62f), colour);
+            PlanBuilder.Lettering(signs, title, centre, Vector3.forward, Art.SignLetters.Fit(title, width, height * 0.62f, bold), colour, bold);
         }
 
         // The letters over a shop, in linear light.
