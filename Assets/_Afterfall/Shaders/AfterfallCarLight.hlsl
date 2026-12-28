@@ -23,8 +23,8 @@ half3 CarGround(half steep, half3 above)
 }
 
 // The surroundings along a ray from the car: the street below, houses and trees along the horizon, the sky above; close
-// to the eye also the walls the roof map knows, and whatever the picture of the frame before shows there. Paint and
-// chrome bend a wall into shreds: they show its light without its windows.
+// to the eye also the walls the roof map knows, and whatever the picture of the frame before shows there. Glass and mirrors show
+// both sharply. Paint and chrome bend them into shreds: they show the light of a wall without its windows, and a soft picture.
 half3 CarMirror(float3 positionWS, half3 normalWS, half3 viewWS, half roughness, float away, float2 screen)
 {
     half3 ray = reflect(-viewWS, normalWS);
@@ -58,7 +58,10 @@ half3 CarMirror(float3 positionWS, half3 normalWS, half3 viewWS, half roughness,
         UNITY_BRANCH
         if (aside > 0.3h)
         {
-            half4 seen = AfterfallSeenAlong(positionWS + normalWS * 0.04, ray);
+            half4 seen;
+            UNITY_BRANCH
+            if (sharp) seen = AfterfallSeenAlong(positionWS + normalWS * 0.04, ray);
+            else seen = AfterfallSeenSoftly(positionWS + normalWS * 0.04, ray);
             shown = lerp(shown, seen.rgb, seen.a * smoothstep(0.3h, 0.5h, aside) * half(saturate(3.0 - away / 13.0)));
         }
     }
