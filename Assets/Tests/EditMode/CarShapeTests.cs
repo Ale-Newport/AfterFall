@@ -602,6 +602,31 @@ namespace Afterfall.Tests.EditMode
             Near(CarLamps.TailRight, f.RearLamps[4].Value, f.RearLamps[6].Value, 0.1f);
         }
 
+        /// <summary>The bulbs behind the clear covers do not jump when the vehicle comes nearer.</summary>
+        [Test]
+        public void Bulbs_StayInTheirPlaces_AcrossTheStreet([ValueSource(nameof(Bodies))] string visual)
+        {
+            static List<Vector3> Bulbs(CarModel m)
+            {
+                // Each bulb is a small knob: the corners of a bowl that lie closest together.
+                var found = new List<Vector3>();
+                List<Vector3> all = m.Body.Mesh.Vertices.Where(v => v.K.X == (float)CarStuff.Bowl && v.C.X > 0.3f && v.P.X < 0f && v.P.Z > 0f).Select(v => v.P).ToList();
+                while (all.Count > 0)
+                {
+                    List<Vector3> one = all.Where(p => Vector3.Distance(p, all[0]) < 0.115f).ToList();
+                    found.Add(new Vector3((one.Min(p => p.X) + one.Max(p => p.X)) * 0.5f, (one.Min(p => p.Y) + one.Max(p => p.Y)) * 0.5f, one.Max(p => p.Z)));
+                    all.RemoveAll(p => one.Contains(p));
+                }
+                return found.OrderBy(p => p.X).ToList();
+            }
+
+            List<Vector3> near = Bulbs(Car(visual)), far = Bulbs(Car(visual, 1));
+            Assert.Greater(near.Count, 0);
+            Assert.AreEqual(near.Count, far.Count);
+            // The coarser net of the cover itself lies up to a finger's breadth further in.
+            for (int i = 0; i < near.Count; i++) Assert.Less(Vector3.Distance(near[i], far[i]), 0.02f, $"{near[i]} near by, {far[i]} across the street");
+        }
+
         [Test]
         public void Lamps_BreakWithTheCornerTheyAreIn([ValueSource(nameof(Bodies))] string visual)
         {

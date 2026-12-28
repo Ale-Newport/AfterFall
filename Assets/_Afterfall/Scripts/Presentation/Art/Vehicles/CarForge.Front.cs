@@ -60,14 +60,32 @@ namespace Afterfall.Presentation.Art
             }).Dress(CarPlans.Bowl.With(lamp.Light).Tinted(0.4f)));
             foreach (float along in lamp.BowlAt)
             {
-                CarVertex near = cover.Vertices[0];
-                foreach (int i in cover.Triangles)
-                    if ((view(cover.Vertices[i]) - V(along, lamp.BowlUp)).LengthSquared() < (view(near) - V(along, lamp.BowlUp)).LengthSquared()) near = cover.Vertices[i];
+                CarVertex near = Spot(cover, view, V(along, lamp.BowlUp));
                 float r = lamp.BowlSize, front = near.N.Z > 0f ? 1f : -1f;
                 CarSheet bowl = Lathe(new[] { V(0f, -r * 0.62f), V(r * 0.45f, -r * 0.5f), V(r * 0.8f, -r * 0.2f), V(r, 0f), V(r * 1.05f, -r * 0.1f) }, Near ? 20 : 10, 60f);
                 bowl.Append(Lathe(new[] { V(0f, r * 0.05f), V(r * 0.12f, 0f), V(r * 0.14f, -r * 0.5f) }, 8));
                 Twice(body, bowl.Moved(Set(V(near.P.X, lamp.BowlUp, near.P.Z - front * 0.012f), 0f, front > 0f ? -90f : 90f)).Dress(CarPlans.Bowl.With(lamp.Light)));
             }
+        }
+
+        /// <summary>A sheet at one spot of its view, between the corners of the face there, so that it is the same however fine the net is; beside the sheet its nearest corner.</summary>
+        private static CarVertex Spot(CarSheet sheet, Func<CarVertex, Vector2> view, Vector2 at)
+        {
+            CarVertex near = sheet.Vertices[0];
+            for (int t = 0; t < sheet.Triangles.Count; t += 3)
+            {
+                CarVertex a = sheet.Vertices[sheet.Triangles[t]], b = sheet.Vertices[sheet.Triangles[t + 1]], c = sheet.Vertices[sheet.Triangles[t + 2]];
+                Vector2 o = view(a), u = view(b) - o, v = view(c) - o, q = at - o;
+                float area = u.X * v.Y - u.Y * v.X, s = (q.X * v.Y - q.Y * v.X) / area, r = (u.X * q.Y - u.Y * q.X) / area;
+                if (MathF.Abs(area) > 1e-9f && s >= 0f && r >= 0f && s + r <= 1f)
+                {
+                    a.P += (b.P - a.P) * s + (c.P - a.P) * r;
+                    return a;
+                }
+                foreach (CarVertex w in new[] { a, b, c })
+                    if ((view(w) - at).LengthSquared() < (view(near) - at).LengthSquared()) near = w;
+            }
+            return near;
         }
 
         private void Grille()
