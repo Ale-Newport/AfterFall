@@ -598,6 +598,9 @@
 .map-credit { margin-top: 6px; }
 .map-credit-text { font-size: 11px; color: rgb(150, 146, 134); white-space: normal; flex-shrink: 1; flex-grow: 1; }
 .map-legend { margin-top: 8px; }
+.map-scale { align-items: center; }
+/* A bar with its two ends turned up, as on a printed map */
+.map-scale-bar { height: 7px; margin-right: 8px; flex-shrink: 0; border-color: rgb(206, 200, 184); border-width: 0 2px 2px 2px; }
 .map-keys { flex-direction: row; flex-wrap: wrap; margin-top: 2px; margin-bottom: 4px; }
 .map-key { flex-direction: row; align-items: center; width: 50%; margin-bottom: 3px; }
 .map-key-patch { width: 18px; height: 13px; flex-shrink: 0; margin-right: 8px; border-width: 1px; border-color: rgba(0, 0, 0, 0.7); border-radius: 2px; }
@@ -662,7 +665,7 @@
 /* What the buttons of a gamepad do, at the foot of the screen: under a window it has a line of its own (.helped) */
 .pad-foot { position: absolute; left: 0; right: 0; bottom: 5px; align-items: center; }
 .pad-help { max-width: 98%; margin: 0; -unity-text-align: middle-center; font-size: 15px; background-color: rgba(0, 0, 0, 0.7); border-radius: 6px; padding: 4px 12px; color: rgb(240, 226, 180); }
-.map-cross { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin-left: -11px; margin-top: -11px; border-width: 2px; border-color: rgb(255, 214, 110); border-radius: 11px; background-color: rgba(0, 0, 0, 0.25); }
+.map-ring { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin-left: -11px; margin-top: -11px; border-width: 2px; border-color: rgb(255, 214, 110); border-radius: 11px; background-color: rgba(0, 0, 0, 0.25); }
 .binding-cell { width: 240px; flex-shrink: 0; justify-content: flex-end; }
 .binding-cell--pad { justify-content: flex-start; margin-left: 8px; }
 .binding-key { min-width: 90px; }

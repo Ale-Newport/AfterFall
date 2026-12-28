@@ -37,6 +37,29 @@ namespace Afterfall.Tests
             Assert.IsFalse(names.Find(place, out _));
         }
 
+        // The label of a bus at the edge of the map read "· Gullhaven – Harrowgate".
+        [Test]
+        public void ANameAtTheEdge_IsMovedIntoTheView_AndStaysAtItsSymbol()
+        {
+            var names = new MapLabels();
+            names.Clear(800f);
+            const string text = "Bus · Gullhaven – Harrowgate";
+            int left = names.Add(text, 12f, 100f, 24f, false, MapLabels.Rank.Own);
+            int right = names.Add("Bus · Harrowgate – Gullhaven", 795f, 200f, 24f, false, MapLabels.Rank.Own);
+            int middle = names.Add("Old Quarry", 400f, 300f, 24f, false, MapLabels.Rank.Place);
+            int beyond = names.Add("Eastgate Junction", -30f, 400f, 24f, false, MapLabels.Rank.Place);
+            names.Place();
+            float half = (text.Length * 7.4f + 10f) * 0.5f;
+            Assert.IsTrue(names.Find(left, out _, out float aside));
+            Assert.AreEqual(0f, 12f + aside - half, 0.01f, "it begins at the edge");
+            Assert.IsTrue(names.Find(right, out _, out aside));
+            Assert.AreEqual(800f, 795f + aside + half, 0.01f, "it ends at the edge");
+            Assert.IsTrue(names.Find(middle, out _, out aside));
+            Assert.AreEqual(0f, aside);
+            names.Find(beyond, out _, out aside);
+            Assert.AreEqual((17 * 7.4f + 10f) * 0.5f, aside, 0.01f, "a name never leaves its symbol");
+        }
+
         [Test]
         public void ThePlaceOfTheSurvivor_StaysFree()
         {

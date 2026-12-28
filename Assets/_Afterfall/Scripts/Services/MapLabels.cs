@@ -27,7 +27,7 @@ namespace Afterfall.Services
             public float X, Y, Size;
             public bool Town;
             public Rank Rank;
-            public float Top;
+            public float Top, Aside;
             public bool Shown;
         }
 
@@ -35,10 +35,14 @@ namespace Afterfall.Services
         private readonly List<int> _order = new List<int>();
         private readonly List<(PanelRect Place, string Text)> _taken = new List<(PanelRect, string)>();
 
-        public void Clear()
+        private float _width = float.PositiveInfinity;
+
+        /// <param name="width">Width of the view: a name whose symbol stands near its edge is moved in from there.</param>
+        public void Clear(float width = float.PositiveInfinity)
         {
             _names.Clear();
             _taken.Clear();
+            _width = width;
         }
 
         /// <summary>Keeps every name off a place.</summary>
@@ -68,9 +72,13 @@ namespace Afterfall.Services
         }
 
         /// <summary>Whether a name has a place, and how far below the middle of its symbol it begins.</summary>
-        public bool Find(int name, out float top)
+        public bool Find(int name, out float top) => Find(name, out top, out _);
+
+        /// <param name="aside">How far to the right of its symbol the middle of the name stands.</param>
+        public bool Find(int name, out float top, out float aside)
         {
             top = _names[name].Top;
+            aside = _names[name].Aside;
             return _names[name].Shown;
         }
 
@@ -78,10 +86,13 @@ namespace Afterfall.Services
         {
             // The text is not measured before it is laid out; its length is near enough for this.
             float line = n.Town ? 23f : 19f, w = n.Text.Length * (n.Town ? 9.2f : 7.4f) + 10f;
+            // Whole inside the view, but never away from its symbol: a sign beyond the edge takes its name with it.
+            float left = System.Math.Max(System.Math.Min(n.X - w * 0.5f, _width - w), 0f);
+            n.Aside = float.IsInfinity(_width) ? 0f : System.Math.Min(w * 0.5f, System.Math.Max(-w * 0.5f, left + w * 0.5f - n.X));
             for (int i = 0; i < 4; i++)
             {
                 n.Top = i == 1 ? -n.Size * 0.5f - line : n.Size * 0.5f + (i > 1 ? i - 1 : 0) * line;
-                var r = new PanelRect(n.X - w * 0.5f, n.Y + n.Top, w, line);
+                var r = new PanelRect(n.X + n.Aside - w * 0.5f, n.Y + n.Top, w, line);
                 bool free = true;
                 foreach ((PanelRect place, string text) in _taken)
                 {

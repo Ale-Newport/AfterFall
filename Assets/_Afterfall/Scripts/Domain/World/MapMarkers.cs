@@ -116,6 +116,18 @@ namespace Afterfall.Domain.World
             return names[i];
         }
 
+        /// <summary>
+        /// The scale of the map: a round distance (1, 2 or 5 and noughts) and how long its bar is at <paramref name="metresPerPixel"/>,
+        /// 60 to 150 pixels of the window.
+        /// </summary>
+        public static float ScaleBar(float metresPerPixel, out float width)
+        {
+            float most = Math.Max(1e-4f, metresPerPixel) * 150f, ten = (float)Math.Pow(10, Math.Floor(Math.Log10(most)));
+            float metres = most >= ten * 5f ? ten * 5f : most >= ten * 2f ? ten * 2f : ten;
+            width = metres / Math.Max(1e-4f, metresPerPixel);
+            return metres;
+        }
+
         /// <summary>"340 m" or "2.4 km".</summary>
         public static string Distance(float metres) => metres >= 1000f
             ? (metres / 1000f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " km"

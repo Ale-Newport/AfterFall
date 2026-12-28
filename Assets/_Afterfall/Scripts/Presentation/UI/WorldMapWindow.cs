@@ -26,6 +26,7 @@ namespace Afterfall.Presentation.UI
         private readonly OutbreakMapLayer _outbreak;
         private readonly MapLine _route;
         private readonly Label _cursorInfo, _waypointInfo, _exploreInfo, _zoomInfo;
+        private readonly VisualElement _scaleBar;
         private readonly TextField _markerName;
         private readonly VisualElement _markerList;
         private readonly Button _clearWaypoint;
@@ -71,7 +72,9 @@ namespace Afterfall.Presentation.UI
             zoomRow.Add(UiKit.Btn("−", () => ZoomAround(1.5f, null), "btn--small"));
             zoomRow.Add(UiKit.Btn("Center on me", CenterOnPlayer, "btn--small"));
             zoomRow.Add(UiKit.Btn("Whole map", FitAll, "btn--small"));
-            _zoomInfo = side.Put(UiKit.Text("", "muted"));
+            var scale = side.Put(UiKit.Div("row", "map-scale"));
+            _scaleBar = scale.Put(UiKit.Div("map-scale-bar"));
+            _zoomInfo = scale.Put(UiKit.Text("", "muted"));
             _cursorInfo = side.Put(UiKit.Text("", "muted"));
 
             // Everything below the head scrolls together: with the outbreak, or a large interface, it is longer than the window.
@@ -93,7 +96,7 @@ namespace Afterfall.Presentation.UI
             var wpRow = side.Put(UiKit.Div("row"));
             _clearWaypoint = wpRow.Put(UiKit.Btn("Clear waypoint", () => Report(_gc.Session.ClearWaypoint()), "btn--small"));
             side.Add(UiKit.Text("", "muted").Keyed(() => gc.Input.UsingPad
-                ? $"{gc.Input.Name(gc.Input.WindowPick)} sets the waypoint at the cross. {gc.Input.Name(gc.Input.WindowUse)} places a marker with the name below."
+                ? $"{gc.Input.Name(gc.Input.WindowPick)} sets the waypoint at the ring in the middle. {gc.Input.Name(gc.Input.WindowUse)} places a marker with the name below."
                 : "Left-click the map to set the waypoint. Right-click to place a marker with the name below."));
             _markerName = side.Put(new TextField { value = "" });
 
@@ -195,7 +198,8 @@ namespace Afterfall.Presentation.UI
                 _detail.style.backgroundImage = new StyleBackground(_gc.Maps.Detail);
             }
             // Textures have row 0 at the south edge; UI images draw row 0 at the bottom too, so no flip is needed.
-            _zoomInfo.text = string.Format(CultureInfo.InvariantCulture, "Scale: 100 px = {0}", MapGeometry.Distance(100f * _mpp));
+            _zoomInfo.text = MapGeometry.Distance(MapGeometry.ScaleBar(_mpp, out float bar));
+            _scaleBar.style.width = bar;
 
             // The way to the waypoint, from the survivor's place on it.
             _route.Begin();
@@ -207,7 +211,7 @@ namespace Afterfall.Presentation.UI
             _symbols.Clear();
             MapSymbols.Collect(_gc, _gc.Maps.RevealAll, _found);
             bool labels = _mpp < 2.5f;
-            _names.Clear();
+            _names.Clear(vw);
             _named.Clear();
             // No name under the arrow of the survivor.
             Vector3 me = _gc.Player.transform.position.ToWorld();
@@ -229,7 +233,11 @@ namespace Afterfall.Presentation.UI
             _names.Place();
             foreach ((VisualElement symbol, int name) in _named)
             {
-                if (_names.Find(name, out float below)) symbol[1].style.top = below;
+                if (_names.Find(name, out float below, out float aside))
+                {
+                    symbol[1].style.top = below;
+                    symbol[1].style.left = aside;
+                }
                 else symbol[1].style.display = DisplayStyle.None;
             }
         }
@@ -239,7 +247,7 @@ namespace Afterfall.Presentation.UI
             float size = _gc.Session.World.Layout.Size;
             float fit = size / Mathf.Max(64f, Mathf.Min(vw, vh)) * 1.05f;
             _mpp = Mathf.Clamp(_mpp, 0.12f, Mathf.Max(0.2f, fit));
-            // Nothing beyond the edge of the land, unless all of it is in sight; the cross of the gamepad stands in the middle and has to come to the edge itself.
+            // Nothing beyond the edge of the land, unless all of it is in sight; the ring of the gamepad stands in the middle and has to come to the edge itself.
             float halfW = _gc.Input.UsingPad ? 0f : Mathf.Min(size * 0.5f, vw * _mpp * 0.5f), halfH = _gc.Input.UsingPad ? 0f : Mathf.Min(size * 0.5f, vh * _mpp * 0.5f);
             _cx = Mathf.Clamp(_cx, halfW, size - halfW);
             _cz = Mathf.Clamp(_cz, halfH, size - halfH);
@@ -304,7 +312,7 @@ namespace Afterfall.Presentation.UI
             Vector2 local = e.localPosition;
             float vw = _viewport.resolvedStyle.width, vh = _viewport.resolvedStyle.height;
             new MapView(_cx, _cz, _mpp, vw, vh).ScreenToWorld(local.x, local.y, out float wx, out float wz);
-            // With the gamepad the pointer lies still somewhere, and the cross is what points.
+            // With the gamepad the pointer lies still somewhere, and the ring is what points.
             if (!_gc.Input.UsingPad) SayPlace("Cursor", wx, wz);
             if (!_pressed) return;
             if (!_dragging && (local - _pressAt).magnitude > DragThreshold) _dragging = true;
@@ -318,7 +326,7 @@ namespace Afterfall.Presentation.UI
             _lastPointer = local;
         }
 
-        /// <summary>What the cursor or the cross of the gamepad points at, and how far it is.</summary>
+        /// <summary>What the cursor or the ring of the gamepad points at, and how far it is.</summary>
         private void SayPlace(string pointer, float x, float z) =>
             _cursorInfo.text = string.Format(CultureInfo.InvariantCulture, "{0}: X {1:0}, Z {2:0} · {3} from you", pointer, x, z,
                 MapGeometry.Distance(Vec3.DistanceXZ(_gc.Session.Player.Position, new Vec3(x, 0f, z))));
@@ -396,6 +404,7 @@ namespace Afterfall.Presentation.UI
             // The colours of MapRasterizer.
             keys.Add(Key(new Color32(250, 238, 196, 255), "paved road", true));
             keys.Add(Key(new Color32(204, 170, 120, 255), "track", true));
+            keys.Add(Key(new Color32(92, 84, 74, 255), "railway", true));
             keys.Add(Key(new Color32(146, 120, 108, 255), "building"));
             keys.Add(Key(new Color32(126, 166, 112, 255), "woodland"));
             keys.Add(Key(new Color32(142, 186, 222, 255), "water"));
