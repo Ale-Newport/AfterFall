@@ -16,6 +16,16 @@ namespace Afterfall.Presentation.Art
         /// <summary>How many different wrecks there are.</summary>
         public static int Wrecks => Burnt.Length;
 
+        /// <summary>The paint each of them had, as cars are painted: grey blue, red, sand, green, brown, white, olive and the yellow of the cabs.</summary>
+        private static readonly int[] Coats = { 0x4C6B82, 0x8C2A22, 0xB9B2A0, 0x3F5A48, 0x5B4A36, 0xDAD9D2, 0x7D8478, 0xC79A35 };
+
+        /// <summary>What is left of a wreck's paint under the soot, as sRGB between 0 and 1.</summary>
+        public static Vector3 WreckPaint(int number)
+        {
+            int coat = Coats[number % Coats.Length];
+            return new Vector3(coat >> 16, coat >> 8 & 255, coat & 255) / 255f;
+        }
+
         /// <summary>One of the wrecks, all of it in the mesh of its body; once it has been picked clean its doors and lids are gone.</summary>
         public static CarModel Wreck(int number, int level, bool picked = false)
         {

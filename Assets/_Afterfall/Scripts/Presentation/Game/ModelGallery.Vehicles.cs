@@ -51,7 +51,7 @@ namespace Afterfall.Presentation
                 var one = new GameObject("Wreck");
                 one.transform.SetParent(row.transform, false);
                 one.transform.localPosition = new Vector3(i % 4 * 3f, 0f, i / 4 * -6f);
-                _ = new Bodywork(one.transform, VehicleKit.Wreck(i, i >= Art.CarForge.Wrecks), "Wreck") { Bits = CarBits.Of(Color.grey, 0f, 1f, i) | CarBits.Burnt };
+                _ = new Bodywork(one.transform, VehicleKit.Wreck(i, i >= Art.CarForge.Wrecks), "Wreck") { Bits = CarBits.Of(NodeVisuals.WreckPaint(i), 0f, 1f, i) | CarBits.Burnt };
             }
             yield return Shoot("vehicles/_wrecks", row, 20f, 35f, 1.4f);
             Destroy(row);

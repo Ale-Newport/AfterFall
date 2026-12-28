@@ -784,6 +784,21 @@ namespace Afterfall.Tests.EditMode
                 }
         }
 
+        /// <summary>What shows under the soot is paint that cars have: no violet, no pink, and never two wrecks of a body alike.</summary>
+        [Test]
+        public void Wrecks_WereOncePaintedLikeCars()
+        {
+            var seen = new HashSet<Vector3>();
+            for (int i = 0; i < CarForge.Wrecks; i++)
+            {
+                Vector3 c = CarForge.WreckPaint(i);
+                Assert.IsTrue(seen.Add(c), $"wreck {i}");
+                // Violet and pink have the least of green, and blue next to red.
+                Assert.Greater(c.Y, MathF.Min(c.X, c.Z) - 1e-4f, $"wreck {i} is violet or pink: {c}");
+                Assert.That(MathF.Max(c.X, MathF.Max(c.Y, c.Z)), Is.InRange(0.25f, 0.9f), $"wreck {i}");
+            }
+        }
+
         /// <summary>Rain wets and beads on what is not marked as having a roof: the skin from above and from the side, but nothing in the cabin.</summary>
         [Test]
         public void Rain_FallsOnTheSkin_AndNotIntoTheCabin([ValueSource(nameof(Bodies))] string visual, [Values(0, 1)] int level)

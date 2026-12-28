@@ -142,7 +142,7 @@ internal static class CarPreview
             {
                 if (!Views.TryGetValue(view, out (float X, float Y, float Z) v)) continue;
                 var picture = new CarPicture(1280, 760);
-                picture.Add(car.Body.Mesh, Matrix4x4.Identity, new CarLook { Paint = Paint(car.Visual), Burnt = true });
+                picture.Add(car.Body.Mesh, Matrix4x4.Identity, new CarLook { Paint = Linear(CarForge.WreckPaint(number)), Burnt = true });
                 float k = (high.Z - low.Z) / 4.5f;
                 Png.Write(Path.Combine(dir, $"wreck{i}{(level > 0 ? "-l" + level : "")}-{view}.png"), 1280, 760, picture.Render(new Vector3(v.X, v.Y, v.Z) * k, new Vector3(0f, high.Y * 0.4f, 0f), 34f));
             }
@@ -182,13 +182,11 @@ internal static class CarPreview
         Console.WriteLine($"  bent in {watch.Elapsed.TotalMilliseconds:0.0} ms");
     }
 
+    private static Vector3 Linear(Vector3 c) => new(MathF.Pow(c.X, 2.2f), MathF.Pow(c.Y, 2.2f), MathF.Pow(c.Z, 2.2f));
+
     private static Vector3 Paint(string visual)
     {
-        static Vector3 C(int hex)
-        {
-            static float L(int v) => MathF.Pow(v / 255f, 2.2f);
-            return new Vector3(L(hex >> 16 & 255), L(hex >> 8 & 255), L(hex & 255));
-        }
+        static Vector3 C(int hex) => Linear(new Vector3(hex >> 16 & 255, hex >> 8 & 255, hex & 255) / 255f);
         return visual switch
         {
             "sedan" => C(0x2F5E8C),
