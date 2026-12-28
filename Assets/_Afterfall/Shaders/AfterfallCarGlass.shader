@@ -163,12 +163,13 @@ Shader "Afterfall/Car Glass"
                 else if (screen && CarScreen() > 0u)
                 {
                     float3 seed = CarSeed();
-                    float2 middle = float2(0.12 + 0.045 * (seed.x - 50.0) / 7.31, 1.12);
-                    white = GlassStar(at.xy - middle, seed.x, CarScreen() > 1u ? 0.75h : 0.34h, float(grain));
+                    float2 middle = float2(0.12 + 0.045 * (seed.x - 50.0) / 7.31, 1.12 / max(input.more.z, 0.2h));
+                    // Measured along the pane, however far it lies back.
+                    white = GlassStar(plane - middle, seed.x, CarScreen() > 1u ? 0.75h : 0.34h, float(grain));
                     if (CarScreen() > 1u)
                     {
                         // Safety glass that has given everywhere: thousands of crumbs held by the film.
-                        float2 g = at.xy * float2(95.0, 80.0);
+                        float2 g = plane * float2(95.0, 80.0);
                         int2 cell = int2(floor(g)), own = cell;
                         float first = 9.0, second = 9.0;
                         for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++)
