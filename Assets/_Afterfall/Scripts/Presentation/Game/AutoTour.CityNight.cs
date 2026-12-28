@@ -465,6 +465,7 @@ namespace Afterfall.Presentation
                 if (alley)
                 {
                     yield return NightShot(gc, "alley_" + sky, () => Aim(gc, outwards), 2f);
+                    yield return GroundBeforeShops(gc, "alley", sky == "rain");
                     Check(_sides < dimmest * .85f, $"The walls and the ground of an alley ({_sides:0.0}) are darker than those of the dimmest lit street ({dimmest:0.0})");
                     if (sky == "dry")
                     {
@@ -486,6 +487,7 @@ namespace Afterfall.Presentation
                 yield return Visit(gc, layout.Ground(1465, 7069).ToUnity(), "Northbridge market");
                 var market = new NightView("market", new Vec3(1457f, 0f, 7064.1f), 1.8f, new Vec3(1464.5f, 0f, 7077.5f), 1.5f, 64f);
                 yield return NightShot(gc, "market_" + sky, () => Aim(gc, market), 2f);
+                yield return GroundBeforeShops(gc, "market", sky == "rain");
                 // The common in Westcommon: benches and three lamps on a ring of trees.
                 Vec3 Common(float yaw, float far) => new Vec3(857f, 0f, 7063f) + WorldGenerator.Rotate(new Vec3(0f, 0f, far), yaw);
                 yield return Visit(gc, layout.Ground(Common(110f, 15f).X, Common(110f, 15f).Z).ToUnity(), "the park");
@@ -500,6 +502,7 @@ namespace Afterfall.Presentation
                     yield return Visit(gc, layout.Ground(shops.From.X, shops.From.Z).ToUnity(), "the shops");
                     SkipTo(gc, 19.9);
                     yield return NightShot(gc, "shops_" + sky, () => Aim(gc, shops), 2f);
+                    yield return GroundBeforeShops(gc, "shops", sky == "rain");
                     yield return MeasureFrames($"the shops by night, {sky}", 3f);
                 }
                 else Check(false, "There is a street of shops");

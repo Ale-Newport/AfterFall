@@ -208,7 +208,7 @@ namespace Afterfall.Tests
                 sides.Clear();
                 for (int i = 0; i < lights.Length; i++)
                 {
-                    float a = rng.Range(0f, 6.283f), r = rng.Range(1f, 150f), turn = rng.Range(0f, 6.283f), half = i % 3 == 0 ? 2f : 0f;
+                    float a = rng.Range(0f, 6.283f), r = rng.Range(1f, 150f), turn = rng.Range(0f, 6.283f), half = i % 3 == 0 ? WetStreak.WindowHalf : 0f;
                     lights[i] = ((float)Math.Cos(a) * r, (float)Math.Sin(a) * r, (float)Math.Cos(turn) * half, (float)Math.Sin(turn) * half);
                     sides.Add(lights[i].X, lights[i].Z, lights[i].AlongX, lights[i].AlongZ);
                 }
@@ -236,6 +236,59 @@ namespace Afterfall.Tests
             }
             TestContext.WriteLine($"of 32 lamps a place asks {(float)asked / places:0.0} and shows {(float)shown / places:0.0}");
             Assert.That((float)asked / places, Is.LessThan(6f));
+        }
+
+        // The brightest that a wet street before the shops shows of them, by the two of them side by side as they stand: what shines, linear.
+        private static float InTheWet(float front, float beside, float eye, float up)
+        {
+            float shown = 0f;
+            for (int bay = -1; bay <= 1; bay++)
+                shown += WetStreak.WindowLight * WetStreak.Shown(front, beside + bay * 7.2f, WetStreak.WindowHalf, WetStreak.WindowMiddle, WetStreak.WindowTall, eye, up);
+            return shown + WetStreak.SignLight * WetStreak.Shown(front, beside, WetStreak.SignHalf, 3.5f, WetStreak.SignTall, eye, up);
+        }
+
+        [Test]
+        public void TheWetGroundBeforeAShopNeverOutshinesItsWindows()
+        {
+            float most = 0f, windows = 0f, sign = 0f;
+            foreach (float up in new[] { 1.2f, 1.7f, 2.5f, 4f, 6.2f, 9f, 14f, 25f, 40f })
+                for (float eye = 1f; eye < 170f; eye *= 1.15f)
+                    for (float front = 0.3f; front < 120f; front *= 1.15f)
+                    {
+                        most = Math.Max(most, InTheWet(front, 0f, eye, up));
+                        windows = Math.Max(windows, WetStreak.Shown(front, 0f, WetStreak.WindowHalf, WetStreak.WindowMiddle, WetStreak.WindowTall, eye, up));
+                        sign = Math.Max(sign, WetStreak.Shown(front, 0f, WetStreak.SignHalf, 3.5f, WetStreak.SignTall, eye, up));
+                    }
+            TestContext.WriteLine($"at most {windows:0.000} of the windows, {sign:0.000} of a sign, {most:0.000} of light together");
+            Assert.That(windows, Is.InRange(0.15f, 0.35f), "a rough mirror shows a part of the windows, and one sees it");
+            Assert.That(sign, Is.InRange(0.008f, 0.04f), "a narrow strip fills little of it");
+            // In pictures the lit windows have a mean of 0.08 to 0.15, their brightest twentieth 0.12 to 0.32; a street lamp's streak has 0.2 to 0.43.
+            Assert.That(most, Is.LessThan(0.32f));
+        }
+
+        [Test]
+        public void AFrontInTheWetIsSpreadOverItsHeight_AndNeighboursDoNotAddUp()
+        {
+            // Along the way to the eye it rises and falls without an edge; it begins some way before the front, where the ray meets the glass.
+            const float whole = 24f;
+            float last = 0f, best = 0f, at = 0f;
+            for (float front = 0.4f; front < whole - 1f; front += 0.4f)
+            {
+                float here = InTheWet(front, 0f, whole - front, 1.7f);
+                Assert.That(Math.Abs(here - last), Is.LessThan(0.04f), $"no edge {front:0.0} m before it");
+                if (here > best) (best, at) = (here, front);
+                last = here;
+            }
+            Assert.That(at, Is.InRange(5f, 20f), "where the eye finds the windows and the sign in it");
+            Assert.That(InTheWet(0.4f, 0f, whole - 0.4f, 1.7f), Is.LessThan(best * 0.6f), "at its foot the ray runs into the wall below the glass");
+            // Two shops side by side: where their streaks meet there is less than before either, never the sum. Right before them the pier
+            // between their windows shows; from the kerb on it blurs.
+            float Windows(float front, float beside) => WetStreak.Shown(front, beside, WetStreak.WindowHalf, WetStreak.WindowMiddle, WetStreak.WindowTall, front * 1.5f, 1.7f);
+            foreach (float front in new[] { 3f, 5f, 12f, 25f })
+                for (float beside = 0f; beside <= 3.6f; beside += 0.3f)
+                    Assert.That(Windows(front, beside) + Windows(front, 7.2f - beside), Is.InRange(front < 4f ? 0f : Windows(front, 0f) * 0.15f, Windows(front, 0f) * 1.06f), $"{front} m before them, {beside:0.0} m aside");
+            Assert.That(WetStreak.Filled(0f, 1f, 0.01f), Is.EqualTo(1f).Within(0.001f), "a still pool shows all of it");
+            Assert.That(WetStreak.Filled(3f, 1f, 0.01f), Is.EqualTo(0f).Within(0.001f), "and nothing beside it");
         }
 
         // ------------------------------------------------------------------ the sky

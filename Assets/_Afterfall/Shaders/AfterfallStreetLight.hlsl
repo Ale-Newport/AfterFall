@@ -116,17 +116,30 @@ half3 AfterfallFarStreetLight(float3 positionWS, float up, half power)
 
 float _AfterfallMirrorCount;
 float4 _AfterfallMirrorAt[AF_MIRRORS];    // where a lamp, a shop's front, a signal or a fire is
-float4 _AfterfallMirrorAlong[AF_MIRRORS]; // half the length of a front along its street, w: 1 / its square; zero for a point
-float4 _AfterfallMirrorLight[AF_MIRRORS];
+float4 _AfterfallMirrorAlong[AF_MIRRORS]; // of a front half its length along the street (xz) and half its height (y), w: 1; zero for a point
+float4 _AfterfallMirrorLight[AF_MIRRORS]; // a point's strength; what the windows or the letters of a front shine with
 float4 _AfterfallMirrorSides[32];         // for two of 64 sides of the camera each: the lights that can show there, sixteen bits a number (MirrorSides.cs)
 
+// How much of what a rough mirror shows from one end to the other falls on a strip: its middle so far off, half its width, and how far
+// the mirror scatters there (WetStreak.Filled).
+float AfterfallFilled(float off, float wide, float scatter)
+{
+    float2 ends = float2(wide - off, wide + off) / scatter;
+    ends *= rsqrt(1.0 + ends * ends);
+    return 0.5 * (ends.x + ends.y);
+}
+
 // The lamps of the street on a film of water: each the bright middle of its mirror image, drawn out towards the eye as a rough mirror
-// does at a flat angle. rough: the square of the perceptual roughness.
+// does at a flat angle. The windows of a shop are no point but a wall of light: the film shows as much of them as they fill of what it
+// mirrors, so it is never brighter than they are (WetStreak.cs). rough: the square of the perceptual roughness.
 half3 AfterfallWetStreaks(float3 positionWS, float3 normalWS, float3 viewWS, float rough)
 {
     float3 sum = 0.0, mirrored = reflect(-viewWS, normalWS);
     float2 towards = -viewWS.xz / max(length(viewWS.xz), 1e-4);
+    float level = max(length(mirrored.xz), 1e-4), climb = mirrored.y / level;
+    float2 way = mirrored.xz / level;
     float r2 = rough * rough, facing = dot(normalWS, viewWS), nv = max(facing, 0.02);
+    float slant = 1.0 - saturate(facing), slant2 = slant * slant, glossy = 0.03 + 0.97 * slant2 * slant2 * slant;
     // A streak runs straight towards the eye: only the lamps behind this place, seen from there, can show in it.
     uint side = (uint)(frac(atan2(towards.y, towards.x) * 0.159154943 + 1.0) * 64.0) & 63u;
     float4 pair = _AfterfallMirrorSides[side >> 1];
@@ -139,19 +152,33 @@ half3 AfterfallWetStreaks(float3 positionWS, float3 normalWS, float3 viewWS, flo
         left &= left - 1u;
         float3 to = _AfterfallMirrorAt[i].xyz - positionWS;
         float4 along = _AfterfallMirrorAlong[i];
-        // The place of a long front that the mirror shows here.
-        if (along.w > 0.0) to += along.xyz * clamp(dot(mirrored * dot(to, mirrored) - to, along.xyz) * along.w, -1.0, 1.0);
+        bool front = along.w > 0.0;
+        float filled = 0.0;
+        if (front)
+        {
+            // How far its middle lies beside the mirrored ray and half its length, both as seen from here, and the place nearest to the ray.
+            float off = to.x * way.y - to.z * way.x, wide = along.x * way.y - along.z * way.x;
+            to.xz -= along.xz * clamp(off * wide / (wide * wide + 1e-3), -1.0, 1.0);
+            float scatter = 1.7 * rough * length(to);
+            filled = AfterfallFilled(climb * dot(to.xz, way) - to.y, along.y, scatter) * AfterfallFilled(off, abs(wide), 0.5 * scatter + 0.3);
+        }
         float aside = to.x * towards.y - to.z * towards.x, over = dot(normalWS, to);
         aside = aside * aside / (dot(to.xz, to.xz) * 0.045 + 0.007); // MirrorSides.Aside
         if (aside >= 1.0 || over <= 0.0 || dot(to.xz, towards) < 0.0) continue;
         aside = 1.0 - aside;
-        float d2 = dot(to, to), nl = over * rsqrt(d2);
-        // Halfway between the light and the eye; between unit vectors half its length is its cosine to either.
-        float3 halfway = to * rsqrt(d2) + viewWS;
-        float h2 = dot(halfway, halfway), nh = nl + facing, spread = h2 - nh * nh * (1.0 - r2); // h2 times that of a unit vector
-        float shade = 0.45 / (nl * (nv * (1.0 - rough) + rough) + nv * (nl * (1.0 - rough) + rough));
-        float flat_ = saturate(1.0 - 0.5 * sqrt(h2)), flat2 = flat_ * flat_, fresnel = 0.03 + 0.97 * flat2 * flat2 * flat_;
-        sum += _AfterfallMirrorLight[i].rgb * (aside * aside * r2 * h2 * h2 / (spread * spread) * shade * fresnel * nl / (d2 + 4.0));
+        float shown;
+        if (front) shown = filled * glossy;
+        else
+        {
+            float d2 = dot(to, to), nl = over * rsqrt(d2);
+            // Halfway between the light and the eye; between unit vectors half its length is its cosine to either.
+            float3 halfway = to * rsqrt(d2) + viewWS;
+            float h2 = dot(halfway, halfway), nh = nl + facing, spread = h2 - nh * nh * (1.0 - r2); // h2 times that of a unit vector
+            float shade = 0.45 / (nl * (nv * (1.0 - rough) + rough) + nv * (nl * (1.0 - rough) + rough));
+            float flat_ = saturate(1.0 - 0.5 * sqrt(h2)), flat2 = flat_ * flat_, fresnel = 0.03 + 0.97 * flat2 * flat2 * flat_;
+            shown = r2 * h2 * h2 / (spread * spread) * shade * fresnel * nl / (d2 + 4.0);
+        }
+        sum += _AfterfallMirrorLight[i].rgb * (aside * aside * shown);
     }
     return (half3)min(sum, 6.0);
 }
