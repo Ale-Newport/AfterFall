@@ -588,12 +588,12 @@ namespace Afterfall.Tests.EditMode
             {
                 Vector3 to = f.Eye + new Vector3(MathF.Sin(aside * MathF.PI / 180f), MathF.Tan(up * MathF.PI / 180f), MathF.Cos(aside * MathF.PI / 180f)) * 1.6f;
                 foreach (CarMesh mesh in new[] { body, wheel })
-                for (int t = 0; t < mesh.Solid.Count; t += 3)
-                {
-                    CarVertex a = mesh.Vertices[mesh.Solid[t]];
-                    if ((CarStuff)(int)a.K.X == CarStuff.Wiper) continue;
-                    Assert.IsFalse(Crosses(f.Eye, to, a.P, mesh.Vertices[mesh.Solid[t + 1]].P, mesh.Vertices[mesh.Solid[t + 2]].P), $"{(CarStuff)(int)a.K.X} at {a.P} stands in the view {up} degrees up and {aside} aside");
-                }
+                    for (int t = 0; t < mesh.Solid.Count; t += 3)
+                    {
+                        CarVertex a = mesh.Vertices[mesh.Solid[t]];
+                        if ((CarStuff)(int)a.K.X == CarStuff.Wiper) continue;
+                        Assert.IsFalse(Crosses(f.Eye, to, a.P, mesh.Vertices[mesh.Solid[t + 1]].P, mesh.Vertices[mesh.Solid[t + 2]].P), $"{(CarStuff)(int)a.K.X} at {a.P} stands in the view {up} degrees up and {aside} aside");
+                    }
             }
             Assert.IsTrue(Height(f.Eye, f.SteeringWheel + new Vector3(0f, rim, 0f)) is < -5f and > -20f, "the rim of the wheel ends below the road");
             Vector3[] dials = body.Vertices.Where(v => (CarStuff)(int)v.K.X == CarStuff.Dial && MathF.Abs(v.P.X - f.Eye.X) < 0.2f).Select(v => v.P).ToArray();

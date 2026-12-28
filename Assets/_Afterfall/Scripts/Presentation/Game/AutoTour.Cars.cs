@@ -412,6 +412,55 @@ namespace Afterfall.Presentation
 
         // ------------------------------------------------------------------ at the wheel
 
+        /// <summary>
+        /// The road in the headlights, from above the roof: lit from the bumper on without burning out to white, and fifteen metres
+        /// ahead one still sees by them.
+        /// </summary>
+        private IEnumerator HeadlightsOnTheRoad(GameController gc, VehicleView car, string name)
+        {
+            Film(gc, true);
+            DrivingFilm(gc, car, new Vector3(0f, 3.2f, 0.5f), new Vector3(0f, 0f, 12f), 60f);
+            yield return Still(name);
+            Camera camera = gc.CameraRig.Camera;
+            int white = 0, all = 0;
+
+            // How light the road is so far ahead of the bumper (linear, 0 to 1): the middle one of many places, so that no crack or line counts.
+            float Road(float from, float to)
+            {
+                var light = new List<float>();
+                white = all = 0;
+                for (float ahead = from; ahead <= to; ahead += 0.25f)
+                    for (float aside = -1f; aside <= 1f; aside += 0.2f)
+                    {
+                        Vector3 at = camera.WorldToScreenPoint(Ground(gc, car.transform.TransformPoint(new Vector3(aside, 0f, car.Def.SizeZ * 0.5f + ahead))));
+                        int x = (int)at.x, y = (int)at.y;
+                        if (at.z <= 0f || x < 0 || y < 0 || x >= Screen.width || y >= Screen.height) continue;
+                        Color32 c = _shot[y * Screen.width + x];
+                        Color l = ((Color)c).linear;
+                        light.Add(0.2126f * l.r + 0.7152f * l.g + 0.0722f * l.b);
+                        all++;
+                        if (Mathf.Min(c.r, Mathf.Min(c.g, c.b)) >= 226) white++;
+                    }
+                light.Sort();
+                return light.Count > 0 ? light[light.Count / 2] : 0f;
+            }
+
+            Time.timeScale = 0f;
+            yield return Shoot();
+            float far = Road(14f, 17f), near = Road(2.5f, 7f), burnt = white / Mathf.Max(1f, all);
+            int places = all;
+            VehicleView.LightMode was = car.Lights;
+            car.Lights = VehicleView.LightMode.Off;
+            yield return null;
+            yield return Shoot();
+            float dark = Road(14f, 17f);
+            car.Lights = was;
+            Time.timeScale = 1f;
+            Film(gc, false);
+            Check(places > 100 && near < 0.55f && burnt < 0.05f && near > far, $"The headlights light the road before the bumper without burning it out: {near:0.00} of white, {burnt * 100f:0.0} % of {places} places white");
+            Check(far > dark * 2f, $"Fifteen metres ahead the road is {far / Mathf.Max(1e-5f, dark):0.0} times as light with them: {dark:0.000} -> {far:0.000}");
+        }
+
         private IEnumerator CarsAtTheWheel(GameController gc, string kind)
         {
             VehicleView car = null;
@@ -494,6 +543,7 @@ namespace Afterfall.Presentation
                 yield return Seconds(2.5f);
                 Check(gc.Session.LightSlot >= 0 && !gc.CarriedLight.Active, $"A flashlight left on (slot {gc.Session.LightSlot}) is put down at the wheel (shines {gc.CarriedLight.Active})");
                 yield return Capture("cars_wheel_sedan_6_night");
+                yield return HeadlightsOnTheRoad(gc, car, "cars_wheel_sedan_6_night_road");
                 gc.Session.ToggleCarriedLight();
                 SkipTo(gc, 14.0);
                 gc.Session.Weather.Hold(WeatherKind.Storm);
