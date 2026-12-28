@@ -51,7 +51,7 @@ namespace Afterfall.Presentation.Art
         };
 
         /// <summary>A beam of a bumper, as older cars and trucks carry it before the body.</summary>
-        private static Vector2[] Beam(float low, float high, float outs) => new[]
+        internal static Vector2[] Beam(float low, float high, float outs) => new[]
         {
             V(-0.05f, low + 0.01f), V(outs * 0.7f, low), V(outs * 0.95f, low + 0.012f), V(outs, low + 0.03f), V(outs * 0.94f, (low + high) * 0.5f), V(outs, high - 0.03f), V(outs * 0.95f, high - 0.012f), V(outs * 0.7f, high), V(-0.05f, high - 0.005f)
         };

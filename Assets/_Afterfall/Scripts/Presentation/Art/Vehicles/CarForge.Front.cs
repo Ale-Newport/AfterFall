@@ -130,10 +130,9 @@ namespace Afterfall.Presentation.Art
             if (b == null) return;
             if (_wreck && b.Coat.Stuff != CarStuff.Chrome)
             {
-                // The cover has melted off the beam.
-                float z = front ? _plan.Lower.Foot.Front - 0.05f : _plan.Tail + 0.04f, half = _plan.Lower.Foot.HalfAt(z) - 0.16f, y = Middle(b, 0.45f);
-                _model.Body.Mesh.Add(Box(V(0f, y, z), V(half * 2f, 0.1f, 0.05f), 0.01f).Dress(CarPlans.Steel));
-                return;
+                // The cover has melted off the beam, which is bent round the body as the cover was.
+                float y = Middle(b, 0.45f);
+                b = new BumperPlan { Section = CarPlan.Sparse(CarPlans.Beam(y - 0.05f, y + 0.05f, 0.03f), 0.004f, false), Coat = CarPlans.Steel };
             }
             CarShell shell = Near ? _plan.Lower : _plan.Lower.Coarser(_level == 1 ? 0.5f : 0.26f);
             Vector2[] all = shell.Foot.Points(shell.Front, shell.Corner, shell.Side, shell.Back, out _), outs = CarLoop.Outs(all);
