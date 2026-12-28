@@ -338,9 +338,9 @@ namespace Afterfall.Domain.Survival
             if (w.Splinted) bits.Add("splinted");
             if (w.Dressed) bits.Add(DressingDirty(w) ? "dressing dirty" : "dressed");
             if (w.CleanHours > 0f) bits.Add("clean");
-            if (w.ExaminedHours > 0f) bits.Add(w.Infection >= 1f ? $"infection {w.Infection:0} %" : "no infection");
+            if (w.ExaminedHours > 0f) bits.Add(w.Infection >= 1f ? $"infection {w.Infection:0}%" : "no infection");
             else if (w.Infection >= InfectionShows) bits.Add("infected: red, hot and swollen");
-            bits.Add(Holding(w).Length == 0 ? $"healing ({w.Severity:0} % to go)" : "not healing");
+            bits.Add(Holding(w).Length == 0 ? $"healing ({w.Severity:0}% to go)" : "not healing");
             string name = w.Kind == WoundKind.Fracture ? $"Broken {w.Place}" : char.ToUpperInvariant(KindWord(w.Kind)[0]) + KindWord(w.Kind).Substring(1) + " on the " + w.Place;
             return name + ": " + string.Join(", ", bits);
         }
@@ -561,9 +561,9 @@ namespace Afterfall.Domain.Survival
                     foreach (Wound o in s.Wounds)
                     {
                         o.ExaminedHours = ExamineHours;
-                        if (o.Kind != WoundKind.Fracture) notes.Add($"{KindWord(o.Kind)} on the {o.Place}: " + (o.Infection >= 1f ? $"infection {o.Infection:0} %" : "no infection"));
+                        if (o.Kind != WoundKind.Fracture) notes.Add($"{KindWord(o.Kind)} on the {o.Place}: " + (o.Infection >= 1f ? $"infection {o.Infection:0}%" : "no infection"));
                     }
-                    if (s.Sickness > 0f) notes.Add($"fever {s.Sickness:0} %");
+                    if (s.Sickness > 0f) notes.Add($"fever {s.Sickness:0}%");
                     return notes.Count == 0 ? "You examine yourself: nothing is infected." : "You examine yourself: " + string.Join("; ", notes) + ".";
                 }
                 case CutDressing:

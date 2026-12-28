@@ -332,27 +332,27 @@ namespace Afterfall.Domain.Survival
             return e.Bonus ? value > 0f : e.LessIsBetter ? value < 1f : value > 1f;
         }
 
-        /// <summary>"Building speed +24 %"; "" when it changes nothing worth a percent.</summary>
+        /// <summary>"Building speed +24%", the number kept on the line of its word; "" when it changes nothing worth a percent.</summary>
         public static string Describe(string name, float value, string label = null)
         {
             bool known = Entries.TryGetValue(name ?? "", out Entry e);
             float percent = (float)Math.Round((known && e.Bonus ? value : value - 1f) * 100f);
             if (Math.Abs(percent) < 0.5f) return "";
-            return $"{label ?? (known ? e.Name : name)} {(percent > 0f ? "+" : "−")}{Math.Abs(percent).ToString("0", CultureInfo.InvariantCulture)} %";
+            return $"{label ?? (known ? e.Name : name)}\u00A0{(percent > 0f ? "+" : "−")}{Math.Abs(percent).ToString("0", CultureInfo.InvariantCulture)}%";
         }
 
-        /// <summary>"Learns Locks 25 % faster", "Learns everything 25 % slower"; "" when it makes no difference worth a percent.</summary>
+        /// <summary>"Learns Locks 25% faster", "Learns everything 25% slower"; "" when it makes no difference worth a percent.</summary>
         public static string Learns(string what, float factor)
         {
             string change = Learning(factor);
             return change.Length == 0 ? "" : $"Learns {what} {change}";
         }
 
-        /// <summary>"25 % faster", "10 % slower", or "" for the ordinary pace.</summary>
+        /// <summary>"25% faster", "10% slower", or "" for the ordinary pace.</summary>
         public static string Learning(float factor)
         {
             float percent = (float)Math.Round((factor - 1f) * 100f);
-            return Math.Abs(percent) < 0.5f ? "" : $"{Math.Abs(percent).ToString("0", CultureInfo.InvariantCulture)} % {(percent > 0f ? "faster" : "slower")}";
+            return Math.Abs(percent) < 0.5f ? "" : $"{Math.Abs(percent).ToString("0", CultureInfo.InvariantCulture)}% {(percent > 0f ? "faster" : "slower")}";
         }
 
         /// <summary>What a skill's effect is called where the plain name would not say which work it means.</summary>

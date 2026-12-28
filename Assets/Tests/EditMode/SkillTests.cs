@@ -88,9 +88,9 @@ namespace Afterfall.Tests
                 Assert.Greater(e.At(10), 0f, $"{e.Skill}/{e.Target} stays above zero at the top");
                 Assert.IsNotEmpty(ModText.Describe(e.Target, e.At(1)));
             }
-            Assert.AreEqual("Building speed +24 %", ModText.Describe(Mod.BuildSpeed, 1.24f));
-            Assert.AreEqual("Footstep noise −25 %", ModText.Describe(Mod.StepNoise, 0.75f));
-            Assert.AreEqual("Chance to hotwire +9 %", ModText.Describe(Mod.HotwireChance, 0.09f));
+            Assert.AreEqual("Building speed\u00A0+24%", ModText.Describe(Mod.BuildSpeed, 1.24f));
+            Assert.AreEqual("Footstep noise\u00A0−25%", ModText.Describe(Mod.StepNoise, 0.75f));
+            Assert.AreEqual("Chance to hotwire\u00A0+9%", ModText.Describe(Mod.HotwireChance, 0.09f));
             Assert.AreEqual("", ModText.Describe(Mod.BuildSpeed, 1f));
         }
 

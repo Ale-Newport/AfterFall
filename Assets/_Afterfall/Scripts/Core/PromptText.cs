@@ -61,7 +61,7 @@ namespace Afterfall.Core
                 int end = s[0] == '[' ? s.IndexOf(']') : -1;
                 if (end < 0)
                 {
-                    // Short facts one after another share a line: "fed 80 % · water 60 %".
+                    // Short facts one after another share a line: "fed 80% · water 60%".
                     if (into.Count > 0) facts = facts == null ? s : facts + " · " + s;
                     else Tell(into, PromptKind.Title, "", s);
                     continue;

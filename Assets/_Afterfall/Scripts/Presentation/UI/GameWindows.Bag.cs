@@ -64,7 +64,7 @@ namespace Afterfall.Presentation.UI
             }
             _wornRows = rows;
             _wornInfo.text = _wornShown == 0 ? _wornPad ? "Nothing extra. Use clothing to put it on." : "Nothing extra. Right-click clothing to put it on."
-                : $"Warmth +{WearRules.Insulation(worn, items):0.#} °C · protection {WearRules.Protection(worn, items) * 100f:0} % · choose one to take off";
+                : $"Warmth +{WearRules.Insulation(worn, items):0.#} °C · protection {WearRules.Protection(worn, items) * 100f:0}% · choose one to take off";
         }
 
         private void BuildBag(VisualElement column)

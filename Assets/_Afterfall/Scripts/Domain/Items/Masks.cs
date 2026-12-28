@@ -108,7 +108,7 @@ namespace Afterfall.Domain.Items
         public static string Describe(ItemDefinition def, ItemStack st, ItemCatalog items)
         {
             float left = FilterLeft(st);
-            string filter = left <= 0f ? "clogged or none fitted" : $"{left * 100f:0} % left";
+            string filter = left <= 0f ? "clogged or none fitted" : $"{left * 100f:0}% left";
             return $"Smoke mask: filter {filter} ({def.Mask.Seconds / 60f:0.#} min of smoke a filter); takes {Takes(def, items)}";
         }
     }

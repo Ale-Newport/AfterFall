@@ -88,16 +88,16 @@ namespace Afterfall.Domain.Vehicles
         public static float BrakeTorque(VehicleState v, VehicleDefinition def, ItemCatalog items) => def.BrakeTorque * Factor(v, items, Brakes);
         public static float CrashFactor(VehicleState v, ItemCatalog items) => Factor(v, items, Suspension);
 
-        /// <summary>"brakes 20 % harder", "brakes as it was built to".</summary>
-        private static string BrakeWords(float factor) => Ordinary(factor) ? "brakes as it was built to" : $"brakes {Math.Abs(factor - 1f) * 100f:0} % {(factor > 1f ? "harder" : "less hard")}";
+        /// <summary>"brakes 20% harder", "brakes as it was built to".</summary>
+        private static string BrakeWords(float factor) => Ordinary(factor) ? "brakes as it was built to" : $"brakes {Math.Abs(factor - 1f) * 100f:0}% {(factor > 1f ? "harder" : "less hard")}";
 
-        /// <summary>"takes 30 % less in a crash", "takes a crash as it was built to".</summary>
-        private static string CrashWords(float factor) => Ordinary(factor) ? "takes a crash as it was built to" : $"takes {Math.Abs(factor - 1f) * 100f:0} % {(factor < 1f ? "less" : "more")} in a crash";
+        /// <summary>"takes 30% less in a crash", "takes a crash as it was built to".</summary>
+        private static string CrashWords(float factor) => Ordinary(factor) ? "takes a crash as it was built to" : $"takes {Math.Abs(factor - 1f) * 100f:0}% {(factor < 1f ? "less" : "more")} in a crash";
 
         private static bool Ordinary(float factor) => Math.Abs(factor - 1f) < 0.005f;
 
         /// <summary>
-        /// How the vehicle's brakes and suspension differ from the ones it was built with ("Brakes 20 % harder · takes 30 % less in
+        /// How the vehicle's brakes and suspension differ from the ones it was built with ("Brakes 20% harder · takes 30% less in
         /// a crash"); "" while they do not.
         /// </summary>
         public static string Handling(VehicleState v, ItemCatalog items)

@@ -7,7 +7,7 @@ namespace Afterfall.Domain.Construction
     /// <summary>
     /// Rules for doors: structures whose definition has <see cref="BuildingDefinition.IsDoor"/>.
     /// A door is open or closed, may be locked with a named lock (opened by a key item tagged
-    /// with the same lock id), and breaks below 30 % health, after which it stays passable
+    /// with the same lock id), and breaks below 30% health, after which it stays passable
     /// until repaired. Closed doors block the infected, who batter them; colonists open unlocked ones.
     /// </summary>
     public static class DoorRules

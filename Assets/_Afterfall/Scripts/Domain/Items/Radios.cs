@@ -240,7 +240,7 @@ namespace Afterfall.Domain.Items
             if (def?.Radio == null) return "";
             string state = IsOn(st) ? "On" : "Off";
             string power = def.Radio.Power == CarBattery ? "runs off a car battery carried with it"
-                : $"batteries {100f * (1f - Math.Min(1f, st.State?.Spent ?? 0f)):0} %";
+                : $"batteries {100f * (1f - Math.Min(1f, st.State?.Spent ?? 0f)):0}%";
             return $"{state} · {power}" + (def.Radio.Range > 0f ? $" · reaches {MapGeometry.Distance(def.Radio.Range)}" : "");
         }
     }

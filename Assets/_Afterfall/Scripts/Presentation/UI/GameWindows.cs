@@ -399,10 +399,10 @@ namespace Afterfall.Presentation.UI
                 {
                     case "rod": return "Fishing rod: cast it from the water's edge with a hook or a lure carried; bait and a float help";
                     case "net": return "Fishing net: cast it from the water's edge; it takes small fish and needs no hook";
-                    case "hook": return $"Hook for a fishing rod's line; lost now and then with a fish ({d.Tackle.LossChance * 100f:0} %)";
-                    case "lure": return $"Lure for a fishing rod's line: more bites (+{d.Tackle.Bonus * 100f:0} %); lost now and then ({d.Tackle.LossChance * 100f:0} %)";
-                    case "float": return $"Float for a fishing line: a bite is seen sooner (+{d.Tackle.Bonus * 100f:0} %)";
-                    default: return $"Bait: one is used per cast and draws more bites (+{d.Tackle.Bonus * 100f:0} %)";
+                    case "hook": return $"Hook for a fishing rod's line; lost now and then with a fish ({d.Tackle.LossChance * 100f:0}%)";
+                    case "lure": return $"Lure for a fishing rod's line: more bites (+{d.Tackle.Bonus * 100f:0}%); lost now and then ({d.Tackle.LossChance * 100f:0}%)";
+                    case "float": return $"Float for a fishing line: a bite is seen sooner (+{d.Tackle.Bonus * 100f:0}%)";
+                    default: return $"Bait: one is used per cast and draws more bites (+{d.Tackle.Bonus * 100f:0}%)";
                 }
             }
             if (d.Trap != null)
@@ -614,9 +614,9 @@ namespace Afterfall.Presentation.UI
                 lines.Add($"Feed: {Mathf.Max(1, Mathf.RoundToInt((1f - LightRules.Spent(st)) * d.Animal.Servings))}/{d.Animal.Servings} feeds left");
             if (d.BurnSeconds > 0) lines.Add($"Burns for {d.BurnSeconds:0}s in a furnace");
             if (d.EnergyKJ > 0) lines.Add($"Generator fuel: {d.EnergyKJ:0} kJ");
-            if (d.Wear != null && d.Wear.Carry > 0f) lines.Add($"Worn on the back: carry {d.Wear.Carry:0.#} kg more" + (d.Wear.Mobility < 1f ? $" · {(1f - d.Wear.Mobility) * 100f:0} % slower" : ""));
+            if (d.Wear != null && d.Wear.Carry > 0f) lines.Add($"Worn on the back: carry {d.Wear.Carry:0.#} kg more" + (d.Wear.Mobility < 1f ? $" · {(1f - d.Wear.Mobility) * 100f:0}% slower" : ""));
             else if (d.Wear != null)
-                lines.Add($"Worn: {d.Wear.Slot} · warmth +{d.Wear.Insulation:0.#} °C · scratch {d.Wear.Scratch:0} % · bite {d.Wear.Bite:0} %" + (d.Wear.Covers != null && d.Wear.Covers.Length > 0 ? " · covers " + string.Join(", ", d.Wear.Covers) : ""));
+                lines.Add($"Worn: {d.Wear.Slot} · warmth +{d.Wear.Insulation:0.#} °C · scratch {d.Wear.Scratch:0}% · bite {d.Wear.Bite:0}%" + (d.Wear.Covers != null && d.Wear.Covers.Length > 0 ? " · covers " + string.Join(", ", d.Wear.Covers) : ""));
             if (d.Readable != null)
             {
                 string teaches = string.IsNullOrEmpty(d.Readable.Teaches) ? "" : " · teaches " + (Gc.Session.Content.Techs.TryGetValue(d.Readable.Teaches, out var t) ? t.Name : d.Readable.Teaches);
@@ -631,7 +631,7 @@ namespace Afterfall.Presentation.UI
             {
                 IReadOnlyList<ItemStack> inside = BagRules.Contents(st);
                 float relief = d.Container.WeightReduction > 0f ? d.Container.WeightReduction * 100f : 0f;
-                lines.Add($"Holds {inside.Count}/{d.Container.Slots} stacks · {BagRules.ContentsWeight(items, st):0.#}/{d.Container.MaxWeight:0.#} kg" + (relief > 0f ? $" · contents feel {relief:0} % lighter" : ""));
+                lines.Add($"Holds {inside.Count}/{d.Container.Slots} stacks · {BagRules.ContentsWeight(items, st):0.#}/{d.Container.MaxWeight:0.#} kg" + (relief > 0f ? $" · contents feel {relief:0}% lighter" : ""));
                 if (inside.Count > 0) lines.Add("Inside: " + string.Join(", ", inside.Select(c => Names.Counted(c.Quantity, items.NameOf(c.ItemId)))));
             }
             if (d.IsSalvageable) lines.Add("Breaks down into: " + string.Join(", ", d.Salvage.Select(x => Names.Counted(x.Quantity, Gc.Session.Content.Items.NameOf(x.ItemId)))));
@@ -639,7 +639,7 @@ namespace Afterfall.Presentation.UI
             {
                 ShotStats shot = FirearmRules.Stats(d, st, items);
                 lines.Add($"Firearm: {FirearmRules.Describe(d, st, items)}");
-                lines.Add($"Damage {shot.Damage:0}{(shot.Pellets > 1 ? $" ×{shot.Pellets} pellets" : "")} · range {shot.Range:0} m · accuracy {shot.Accuracy * 100f:0} % · heard {shot.Noise:0} m away · jams {FirearmRules.JamChance(d, st) * 100f:0.#} %");
+                lines.Add($"Damage {shot.Damage:0}{(shot.Pellets > 1 ? $" ×{shot.Pellets} pellets" : "")} · range {shot.Range:0} m · accuracy {shot.Accuracy * 100f:0}% · heard {shot.Noise:0} m away · jams {FirearmRules.JamChance(d, st) * 100f:0.#}%");
             }
             if (d.Magazine != null) lines.Add($"Magazine: {FirearmRules.Describe(d, st, items)}");
             if (d.Attachment != null)
@@ -658,7 +658,7 @@ namespace Afterfall.Presentation.UI
             if (d.Id == DeviceRules.RadioTrigger) lines.Add($"Radio trigger: sets off the remote devices you have set down within {DeviceRules.RemoteRange:0} m.");
             if (d.Purifier != null)
                 lines.Add($"Water purification: {PurifyRules.UsesLeft(st, d)}/{d.Purifier.Uses} tablets, one treats {d.Purifier.Ml} ml of untreated water without a fire");
-            if (st.ItemId == RadioRules.CarBatteryItem) lines.Add($"Charge: {RadioRules.Charge(st):0} %");
+            if (st.ItemId == RadioRules.CarBatteryItem) lines.Add($"Charge: {RadioRules.Charge(st):0}%");
             if (d.FireStarter != null) lines.Add(FireStartRules.Describe(d, st, items));
             if (d.Seed != null)
                 lines.Add($"Seed: grows {items.NameOf(d.Seed.Crop)} in {d.Seed.GrowSeconds / 60f:0} min of watered growth ({d.Seed.YieldMin}–{d.Seed.YieldMax} a harvest)"

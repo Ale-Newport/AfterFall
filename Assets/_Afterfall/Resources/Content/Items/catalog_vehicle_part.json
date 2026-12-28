@@ -2,7 +2,7 @@
  {
   "id": "big_gas_tank",
   "name": "Long-Range Fuel Tank",
-  "description": "Long-Range Fuel Tank. A deep tank that fills the spare-wheel well: fitted, the vehicle holds 40 % more fuel.",
+  "description": "Long-Range Fuel Tank. A deep tank that fills the spare-wheel well: fitted, the vehicle holds 40% more fuel.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "gas_tank",
@@ -47,7 +47,7 @@
  {
   "id": "big_trunk",
   "name": "Deep Cargo Tub",
-  "description": "Deep Cargo Tub. A deep, ribbed floor for a trunk or bed: fitted, it carries 30 % more.",
+  "description": "Deep Cargo Tub. A deep, ribbed floor for a trunk or bed: fitted, it carries 30% more.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "trunk",
@@ -566,7 +566,7 @@
  {
   "id": "modern_car_muffler",
   "name": "Quiet Muffler",
-  "description": "Quiet Muffler. A packed, double-chambered silencer: fitted, the engine is heard 30 % less far.",
+  "description": "Quiet Muffler. A packed, double-chambered silencer: fitted, the engine is heard 30% less far.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "muffler",
@@ -611,7 +611,7 @@
  {
   "id": "modern_suspension",
   "name": "Heavy-Duty Suspension",
-  "description": "Heavy-Duty Suspension. Gas struts and stiff springs: fitted, the vehicle takes 30 % less damage in a crash.",
+  "description": "Heavy-Duty Suspension. Gas struts and stiff springs: fitted, the vehicle takes 30% less damage in a crash.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "suspension",
@@ -744,7 +744,7 @@
  {
   "id": "normal_car_muffler",
   "name": "Muffler",
-  "description": "Muffler. A sound silencer box: fitted, the engine is heard 15 % less far.",
+  "description": "Muffler. A sound silencer box: fitted, the engine is heard 15% less far.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "muffler",
@@ -881,7 +881,7 @@
  {
   "id": "normal_suspension",
   "name": "Shock Absorbers",
-  "description": "Shock Absorbers. A set of springs and dampers: fitted, the vehicle takes 15 % less damage in a crash.",
+  "description": "Shock Absorbers. A set of springs and dampers: fitted, the vehicle takes 15% less damage in a crash.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "suspension",
@@ -1014,7 +1014,7 @@
  {
   "id": "old_brake",
   "name": "Worn Brakes",
-  "description": "Worn Brakes. Drums and shoes from an old car: fitted, it stops at 85 % of its proper bite.",
+  "description": "Worn Brakes. Drums and shoes from an old car: fitted, it stops at 85% of its proper bite.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "brakes",
@@ -1060,7 +1060,7 @@
  {
   "id": "old_car_muffler",
   "name": "Rusted Muffler",
-  "description": "Rusted Muffler. Holed and blowing: fitted, the engine is heard 15 % further away.",
+  "description": "Rusted Muffler. Holed and blowing: fitted, the engine is heard 15% further away.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "muffler",
@@ -1367,7 +1367,7 @@
  {
   "id": "small_trunk",
   "name": "Shallow Cargo Tub",
-  "description": "Shallow Cargo Tub. A pressed-steel floor for a trunk or bed: fitted, it carries 80 % of the usual load.",
+  "description": "Shallow Cargo Tub. A pressed-steel floor for a trunk or bed: fitted, it carries 80% of the usual load.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "trunk",
@@ -1413,7 +1413,7 @@
  {
   "id": "tire_pump",
   "name": "Foot Pump",
-  "description": "Foot Pump. Pumps up soft tires: worn tires below 60 % come back up by 20, never past 60.",
+  "description": "Foot Pump. Pumps up soft tires: worn tires below 60% come back up by 20, never past 60.",
   "category": "Tool",
   "family": "vehicle_part",
   "subcategory": "tire",
@@ -1467,7 +1467,7 @@
  {
   "id": "trailer_trunk",
   "name": "Cargo Box",
-  "description": "Cargo Box. A boxed frame with raised sides, off a trailer: bolted into a trunk or bed, it carries 60 % more.",
+  "description": "Cargo Box. A boxed frame with raised sides, off a trailer: bolted into a trunk or bed, it carries 60% more.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "trunk",

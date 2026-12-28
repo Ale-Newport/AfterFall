@@ -584,7 +584,7 @@ namespace Afterfall.Domain.Vehicles
             ItemState was = (fresh.State ?? ItemState.Default).WithSpent(Math.Min(1f, Math.Max(0f, 1f - old / 100f)));
             bag.SetSlotRaw(slot, fresh.WithState(was));
             v.Battery = charge;
-            return OpResult.Success($"You swap the battery: it takes one at {charge:0} %, and its old one ({old:0} %) is in your backpack.");
+            return OpResult.Success($"You swap the battery: it takes one at {charge:0}%, and its old one ({old:0}%) is in your backpack.");
         }
 
         /// <summary>

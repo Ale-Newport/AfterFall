@@ -396,7 +396,7 @@ namespace Afterfall.Domain.Animals
             AnimalKind kind = KindOf(a);
             if (string.IsNullOrEmpty(kind.WoolItem)) return OpResult.Fail("no_fleece", $"A {kind.Name} has no fleece.");
             if (a.Fleece < MinFleece)
-                return OpResult.Fail("short", $"{a.Name}'s fleece is too short to shear ({a.Fleece * 100f:0} % grown).");
+                return OpResult.Fail("short", $"{a.Name}'s fleece is too short to shear ({a.Fleece * 100f:0}% grown).");
             ToolRef shears = FindShears(sources, out string why);
             if (!shears.Found) return OpResult.Fail("no_shears", why);
             ItemDefinition def = shears.Inventory.Catalog.Get(shears.ItemId);

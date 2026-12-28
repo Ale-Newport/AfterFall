@@ -272,7 +272,7 @@ namespace Afterfall.Services
             return r;
         }
 
-        /// <summary>Pumps soft tyres back up with a foot pump (never past 60 %).</summary>
+        /// <summary>Pumps soft tyres back up with a foot pump (never past 60%).</summary>
         public OpResult PumpTyres(EntityId id)
         {
             OpResult r = Check(id, out VehicleState v, out _);

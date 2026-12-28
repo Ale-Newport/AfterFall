@@ -10,7 +10,7 @@ namespace Afterfall.Presentation.UI
         partial void GraphicsSettings(AppSettings s)
         {
             float[] scales = AppSettings.SceneScales;
-            List<string> names = scales.Select(f => f >= 1f ? "Full" : $"{Mathf.RoundToInt(f * 100f)} %, scaled up and sharpened").ToList();
+            List<string> names = scales.Select(f => f >= 1f ? "Full" : $"{Mathf.RoundToInt(f * 100f)}%, scaled up and sharpened").ToList();
             int now = 0;
             for (int i = 1; i < scales.Length; i++)
                 if (Mathf.Abs(scales[i] - s.SceneScale) < Mathf.Abs(scales[now] - s.SceneScale)) now = i;

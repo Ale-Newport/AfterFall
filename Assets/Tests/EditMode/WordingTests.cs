@@ -150,8 +150,8 @@ namespace Afterfall.Tests
         [Test]
         public void HowFastSomethingIsLearnt_IsSaidInPercent()
         {
-            Assert.AreEqual("Learns Locks 25 % faster", ModText.Learns("Locks", 1.25f));
-            Assert.AreEqual("Learns everything 25 % slower", ModText.Learns("everything", 0.75f));
+            Assert.AreEqual("Learns Locks 25% faster", ModText.Learns("Locks", 1.25f));
+            Assert.AreEqual("Learns everything 25% slower", ModText.Learns("everything", 0.75f));
             Assert.AreEqual("", ModText.Learns("Locks", 1f));
             foreach (ItemDefinition d in TestSupport.Content.Items.All) StringAssert.DoesNotContain("×", Manuals.Describe(d), d.Id);
         }

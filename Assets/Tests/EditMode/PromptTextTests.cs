@@ -35,8 +35,8 @@ namespace Afterfall.Tests
             CollectionAssert.AreEqual(new[] { "Action: [E] Unlock and open", "Note: You have the key to 12 Elm Avenue", "Action: [R] Unlock only" },
                 Told("[E] Unlock and open (you have the key to 12 Elm Avenue) · [R] Unlock only"));
             CollectionAssert.AreEqual(new[] { "Action: [E] Search Cupboard (empty)" }, Told("[E] Search Cupboard (empty)"), "a short remark stays");
-            CollectionAssert.AreEqual(new[] { "Action: [E] Let Daisy go", "Note: Fleece 40 % grown · fed 80 % · water 60 %", "Action: [Hold X] Untie the bow tie" },
-                Told("[E] Let Daisy go · fleece 40 % grown · fed 80 % · water 60 % · [Hold X] Untie the bow tie"));
+            CollectionAssert.AreEqual(new[] { "Action: [E] Let Daisy go", "Note: Fleece 40% grown · fed 80% · water 60%", "Action: [Hold X] Untie the bow tie" },
+                Told("[E] Let Daisy go · fleece 40% grown · fed 80% · water 60% · [Hold X] Untie the bow tie"));
             CollectionAssert.AreEqual(new[] { "Action: [E] Open the hood", "Action: [R] Inspect", "Note: Pickup: fuel 12 L" }, Told("[E] Open the hood · [R] Inspect\nPickup: fuel 12 L"));
         }
 
