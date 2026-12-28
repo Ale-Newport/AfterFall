@@ -163,11 +163,11 @@ namespace Afterfall.Presentation.Art
         /// <summary>The light bar of the vehicles that are built for one: a part by itself, for it can be taken off.</summary>
         public CarPart Bar;
 
-        /// <summary>The stretch of the body's faces, by their corners, that is writing: too fine for the mesh of few faces beyond the farthest level.</summary>
-        public (int From, int Count) Written;
-
         /// <summary>A wheel of the left and of the right side, turning about x at the origin.</summary>
         public CarPart WheelLeft, WheelRight;
+
+        /// <summary>The stretch of the body's faces, by their corners, that is writing: too fine for the mesh of few faces beyond the farthest level.</summary>
+        public (int From, int Count) Written;
 
         public CarFigures Figures;
 

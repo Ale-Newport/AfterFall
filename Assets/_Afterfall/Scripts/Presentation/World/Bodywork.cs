@@ -201,7 +201,8 @@ namespace Afterfall.Presentation
             return true;
         }
 
-        /// <summary>How many plates and, on the vehicles of a fleet, sides show its number now.</summary>
+        /// <summary>How many plates show its number now.</summary>
+        /// <remarks>The two sides of a cab or a patrol car count too.</remarks>
         internal int Signed => _signs == null ? 0 : Kit.Figures.Plates.Length + Kit.Figures.Badges.Length;
 
         /// <summary>Writes the number on the plates and the sides, as they are bent now: the only shape that is not shared with others of its kind.</summary>
