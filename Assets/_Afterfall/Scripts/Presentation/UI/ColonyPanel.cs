@@ -29,7 +29,7 @@ namespace Afterfall.Presentation.UI
         {
             _gc = gc;
             Root = UiKit.Div("col");
-            Root.Add(UiKit.Text("Settlement", "subtitle"));
+            Root.Add(UiKit.Text("People", "subtitle"));
             _summary = Root.Put(UiKit.Text("", "muted"));
             _list = Root.Put(UiKit.Div("col"));
         }
@@ -45,7 +45,7 @@ namespace Afterfall.Presentation.UI
                 if (j.State == JobState.Open) openJobs++;
             _summary.text = colonists.Count == 0
                 ? Afterfall.Services.ColonyWords.NobodyYet(_gc.Session.World)
-                : $"{Counted.Of(colonists.Count, "colonist")} · {Counted.Of(openJobs, "job")} waiting. Colonists haul, build, stock machines and eat from your storage crates. Click a job to change its priority: 1 is done first, 4 last.";
+                : $"{Counted.Of(colonists.Count, "colonist")} · {Counted.Of(openJobs, "job")} waiting. Colonists haul, build, stock machines and eat from your storage crates. Choose a job to change its priority: 1 is done first, 4 last.";
             if (colonists.Count != _builtCount) Rebuild(colonists);
             foreach (ColonistState c in colonists)
             {
