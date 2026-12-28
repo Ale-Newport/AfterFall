@@ -696,6 +696,53 @@ namespace Afterfall.Tests.EditMode
             for (int i = 0; i < near.Count; i++) Assert.Less(Vector3.Distance(near[i], far[i]), 0.02f, $"{near[i]} near by, {far[i]} across the street");
         }
 
+        /// <summary>The light runs over the sides across the street as it does near by, breaking at the same height of the waistline.</summary>
+        [Test]
+        public void LightOnTheSides_IsTheSame_AcrossTheStreet([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel near = Car(visual), far = Car(visual, 1);
+            CarFigures f = near.Figures;
+            foreach (CarDoor door in f.Doors.Where(d => d.Side < 0))
+            {
+                float sum = 0f;
+                int count = 0;
+                for (float y = door.Belt - 0.3f; y < door.Belt - 0.04f; y += 0.01f)
+                    for (float z = door.Back + 0.12f; z < door.Front - 0.12f; z += 0.07f)
+                    {
+                        var from = new Vector3(-f.Side - 0.3f, y, z);
+                        if (!Lit(near, from, out Vector3 n) || !Lit(far, from, out Vector3 m)) continue;
+                        sum += MathF.Acos(Math.Clamp(Vector3.Dot(n, m), -1f, 1f)) * 180f / MathF.PI;
+                        count++;
+                    }
+                Assert.Greater(count, 100);
+                Assert.Less(sum / count, 4.7f, $"degrees between near by and across the street, on the door that begins at {door.Front:0.00}");
+            }
+        }
+
+        /// <summary>The direction of the light on the paint a ray to the right meets first.</summary>
+        private static bool Lit(CarModel m, Vector3 from, out Vector3 normal)
+        {
+            normal = Vector3.Zero;
+            float far = float.MaxValue;
+            CarStuff stuff = CarStuff.Paint;
+            foreach (CarPart part in m.Doors.Append(m.Body))
+                for (int t = 0; t < part.Mesh.Solid.Count; t += 3)
+                {
+                    CarVertex a = part.Mesh.Vertices[part.Mesh.Solid[t]], b = part.Mesh.Vertices[part.Mesh.Solid[t + 1]], c = part.Mesh.Vertices[part.Mesh.Solid[t + 2]];
+                    Vector3 p = a.P, u = b.P - a.P, v = c.P - a.P;
+                    float det = v.Y * u.Z - u.Y * v.Z;
+                    if (MathF.Abs(det) < 1e-9f) continue;
+                    float y = from.Y - p.Y, z = from.Z - p.Z, r = (v.Y * z - y * v.Z) / det, s = (y * u.Z - u.Y * z) / det;
+                    if (r < 0f || s < 0f || r + s > 1f) continue;
+                    float x = p.X + u.X * r + v.X * s;
+                    if (x < from.X || x >= far) continue;
+                    far = x;
+                    stuff = (CarStuff)(int)a.K.X;
+                    normal = Vector3.Normalize(a.N * (1f - r - s) + b.N * r + c.N * s);
+                }
+            return far < float.MaxValue && (stuff == CarStuff.Paint || stuff == CarStuff.Enamel);
+        }
+
         [Test]
         public void Lamps_BreakWithTheCornerTheyAreIn([ValueSource(nameof(Bodies))] string visual)
         {

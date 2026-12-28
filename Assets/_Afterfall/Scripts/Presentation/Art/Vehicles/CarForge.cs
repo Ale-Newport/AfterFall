@@ -124,7 +124,8 @@ namespace Afterfall.Presentation.Art
 
         private Skin Drawn(CarShell shell, float fine)
         {
-            CarShell drawn = fine < 1f ? shell.Coarser(fine) : shell;
+            // Across the street the light on the paint still breaks at the waistline; on burnt metal nothing shines.
+            CarShell drawn = fine < 1f ? shell.Coarser(fine, _level == 1 && !_wreck) : shell;
             var skin = new Skin { Out = drawn.Left().Dress(CarPlans.Paint), In = Near ? shell.Coarser(0.42f).Left() : null };
             shell.Length = drawn.Length;
             return skin;
