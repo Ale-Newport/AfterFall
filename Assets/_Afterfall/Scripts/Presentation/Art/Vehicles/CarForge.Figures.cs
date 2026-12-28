@@ -53,6 +53,8 @@ namespace Afterfall.Presentation.Art
             float over = p.Box != null ? p.Box.Foot.Front - 0.4f : p.Seat.Z - 0.15f;
             f.Roof = p.Box != null ? p.Box.LidAt(0f, 0f) : p.RoofAt(0f, over);
             f.RoofMount = p.Box != null ? V(0f, p.RoofAt(0f, 1.28f), 1.28f) : V(0f, p.RoofAt(0f, over), over);
+            // Behind the sign on the roof of a taxi (Taxi in CarForge.Works).
+            if (p.Visual == "taxi") f.RoofMount = V(0f, p.RoofAt(0f, over - 0.25f), over - 0.25f);
             f.Glovebox = V(p.Seat.X < 0f ? 0.4f : -0.4f, MathF.Min(p.TopLine.At(p.ScreenAt(0f)), p.SteeringWheel.Y) - 0.2f, p.DashZ);
             var doors = new List<CarDoor>();
             foreach (DoorPlan d in p.Doors)

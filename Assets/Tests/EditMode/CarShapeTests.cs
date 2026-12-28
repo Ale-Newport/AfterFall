@@ -290,6 +290,16 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void AFoundLightBar_StandsFreeOnTheRoof([Values("sedan", "hatchback", "wagon", "suv", "pickup", "van", "taxi")] string visual, [Values(0, 1, 2)] int level)
+        {
+            // The police car and the ambulance have a bar of their own. The found one is 0.9 m long and 0.26 m deep.
+            CarModel m = Car(visual, level);
+            Vector3 at = m.Figures.RoofMount;
+            int inTheWay = m.Body.Mesh.Vertices.Count(v => Math.Abs(v.P.X) < 0.45f && Math.Abs(v.P.Z - at.Z) < 0.15f && v.P.Y > at.Y + 0.03f);
+            Assert.AreEqual(0, inTheWay, "corners of the body inside the bar");
+        }
+
+        [Test]
         public void Doors_SwingClearOfTheBody([ValueSource(nameof(Bodies))] string visual)
         {
             CarModel m = Car(visual);

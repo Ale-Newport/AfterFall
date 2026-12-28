@@ -313,7 +313,7 @@ namespace Afterfall.Presentation
         private IEnumerator CarsWorn(GameController gc)
         {
             GameSession s = gc.Session;
-            foreach ((string name, string kind, float body, bool hit) in new[] { ("rusty", "hatchback", 8f, false), ("tired", "wagon", 45f, false), ("damaged", "sedan", 22f, true), ("damaged_van", "van", 60f, true) })
+            foreach ((string name, string kind, float body, bool hit) in new[] { ("rusty", "hatchback", 8f, false), ("tired", "wagon", 45f, false), ("cab", "taxi", 88f, false), ("damaged", "sedan", 22f, true), ("damaged_van", "van", 60f, true) })
             {
                 VehicleView car = null;
                 yield return DrivingCar(gc, kind, CountryLane.At(gc, CarsStand, -1f), CountryLane.Yaw + 28f, "cars:" + name, v => car = v);
@@ -348,7 +348,7 @@ namespace Afterfall.Presentation
                     Check(v.Dents.Count == 0 && car.BentPanels == 0, $"Hammered out: {v.Dents.Count} marks, {car.BentPanels} bent parts");
                     yield return CarsPicture(gc, $"cars_{name}_4_repaired", car, new Vector3(3.2f, 1.5f, 2.4f));
                 }
-                if (name == "tired")
+                if (name == "tired" || name == "cab")
                 {
                     v.Fitted[VehicleFitRules.Lightbar] = "lightbar";
                     v.Fitted[VehicleFitRules.Ornament] = "hood_ornament";
