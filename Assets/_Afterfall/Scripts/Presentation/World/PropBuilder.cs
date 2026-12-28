@@ -53,6 +53,7 @@ namespace Afterfall.Presentation
                 case "interchange": Interchange(t, p.Variant); break;
                 case "landing": Landing(t); break;
                 case "rail": Rail(t, s, p.Variant); break;
+                case BasinWorld.RailEndKind: RailEnd(t); break;
                 case BasinWorld.RankKind: break; // painted on the ground (WorldBuilder)
                 case "platform": Platform(t, s, p.Variant); break;
                 default:

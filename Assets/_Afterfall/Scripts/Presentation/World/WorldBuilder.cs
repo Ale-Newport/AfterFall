@@ -352,6 +352,7 @@ namespace Afterfall.Presentation
                         s.Paved(s.Bays, x, z, hx, hz, p.Yaw, 0f, 0.5f, 1f, seed + 15);
                         s.Rect(s.Gravel, x, z, hx, hz, p.Yaw, 0.3f, 1.4f, 0.8f, seed + 12);
                         break;
+                    case BasinWorld.RailEndKind: s.Rect(s.Gravel, x, z, hx, hz, p.Yaw, 0f, 1.6f, 0.8f, seed + 12); break;
                     case "city_park":
                         s.Rect(s.Grass, x, z, hx, hz, p.Yaw, -6f, 0f, 1f, seed + 16);
                         break;

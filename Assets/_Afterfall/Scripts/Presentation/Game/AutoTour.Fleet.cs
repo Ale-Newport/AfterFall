@@ -40,7 +40,7 @@ namespace Afterfall.Presentation
                 yield return FleetPlace(gc, "a residential street", new Vec3(1508f, 0f, 6302f), 24f, "fleet_01_residential_street", 15f, 2.6f, "hatchback");
                 yield return FleetDowntown(gc);
                 yield return FleetPlace(gc, "the station at Gullhaven", new Vec3(919f, 0f, 3515f), 26f, "fleet_03_station_taxis", 17f, 3.2f, "taxi");
-                FleetRank(gc);
+                yield return FleetTrackEnd(gc);
                 yield return FleetPlace(gc, "the workshops of Freight End", new Vec3(643f, 0f, 6599f), 28f, "fleet_04_workshops", 17f, 3.4f, "pickup", "van");
                 yield return FleetPlace(gc, "the barns of a farm", new Vec3(9104f, 0f, 5261f), 24f, "fleet_05_farm", 13f, 2.6f, "pickup");
                 yield return FleetPlace(gc, "the hospital", new Vec3(1812f, 0f, 6920f), 24f, "fleet_06_hospital", 15f, 2.8f, "ambulance");
@@ -93,8 +93,8 @@ namespace Afterfall.Presentation
             Film(gc, false);
         }
 
-        /// <summary>The taxis of the station wait on asphalt beside the road.</summary>
-        private void FleetRank(GameController gc)
+        /// <summary>The taxis of the station wait on asphalt beside the road, and its track ends at a buffer stop that the railcar halts before.</summary>
+        private IEnumerator FleetTrackEnd(GameController gc)
         {
             var basin = (BasinWorld)gc.Session.World.Layout.Chunks;
             TransitStop station = basin.Stops.First(t => t.Mode == "Rail" && t.Name == "Gullhaven");
@@ -102,6 +102,22 @@ namespace Afterfall.Presentation
             List<VehicleState> cabs = FleetNear(gc, station.Position, 45f).Where(v => v.DefId == FleetRules.Taxi).ToList();
             int paved = cabs.Count(v => c.Props.Any(p => p.Kind == BasinWorld.RankKind && Vec3.DistanceXZ(p.Position, v.Position) < 1.5f));
             Check(cabs.Count > 0 && paved == cabs.Count, $"{paved} of {cabs.Count} taxis at the station stand on the asphalt made for them");
+
+            PropPlacement stop = c.Props.Where(p => p.Kind == BasinWorld.RailEndKind).OrderBy(p => Vec3.DistanceXZ(p.Position, station.Position)).First();
+            Vector3 end = stop.Position.ToUnity();
+            yield return Until(() => Physics.OverlapSphere(end + Vector3.up * 0.6f, 1.5f).Any(o => o.name == "Buffer stop"), 15f);
+            Check(Physics.OverlapSphere(end + Vector3.up * 0.6f, 1.5f).Any(o => o.name == "Buffer stop"), "A buffer stop stands at the end of the track");
+            TransitLine line = basin.Lines.First(l => l.From == station || l.To == station);
+            VehicleState car = line.CreateVehicle();
+            line.Locate(line.HalfPeriod * (line.From == station ? 4 : 5) - line.Phase + 1, car);
+            float nose = Vec3.DistanceXZ(car.Position, stop.Position) - 6.5f;
+            Check(nose > 1f && nose < 4f, $"The railcar halts with its nose {nose:0.0} m from the end of the track");
+            Film(gc, true);
+            Vector3 beam = end + Vector3.up * 0.8f;
+            PlaceCamera(gc, EyeFor(gc, beam, 5.5f, 1.8f, stop.Yaw + 150f, 52f), beam, 52f);
+            yield return Seconds(1f);
+            yield return Capture("fleet_03_end_of_the_track");
+            Film(gc, false);
         }
 
         /// <summary>Puts the camera where it has the largest group of them whole in the picture, from end to end.</summary>

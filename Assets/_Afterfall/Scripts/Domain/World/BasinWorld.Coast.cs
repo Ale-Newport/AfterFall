@@ -181,6 +181,7 @@ namespace Afterfall.Domain.World
                 _stops.Add(stop);
                 _layout.Pois.Add(new PoiInfo { Id = stop.Key, Center = stop.Position, Kind = "station", Name = s.Name + " · " + s.Mode, Radius = 12, Risk = "Low", Description = "Passengers and cargo" });
             }
+            FindRailEnds();
             PlanLines();
             _layout.PlayerSpawn = _stops[0].Arrival;
             foreach (var edge in _coast.Roads)
@@ -545,6 +546,7 @@ namespace Afterfall.Domain.World
             if (HasHillside) PlaceTownLamps(c);
             MixVehicles(c);
             if (HasHillside) PlaceServices(c);
+            PlaceRailEnds(c);
         }
     }
 }
