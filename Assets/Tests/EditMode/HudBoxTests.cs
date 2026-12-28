@@ -68,6 +68,30 @@ namespace Afterfall.Tests
             Assert.LessOrEqual(faceTop, Px(craft["bottom"], 0f), "the face of the instruments ends below that list");
         }
 
+        // Colours are mixed in linear light, and a sunlit cloud is not far from white.
+        [Test]
+        public void WhatCanBeDoneHere_IsReadBeforeACloud([Values(".prompt-text", ".prompt-title", ".prompt-note")] string line)
+        {
+            float[] back = Rgba(Rule(".hud-prompt")["background-color"]), ink = Rgba(Rule(line)["color"]);
+            float behind = Light(back) * back[3] + 0.8f * (1f - back[3]);
+            Assert.GreaterOrEqual((Light(ink) + 0.05f) / (behind + 0.05f), 4.5f, "contrast of " + line);
+        }
+
+        /// <summary>The parts of a colour from 0 to 1, the last its opacity.</summary>
+        private static float[] Rgba(string value)
+        {
+            string[] parts = value.Substring(value.IndexOf('(') + 1).TrimEnd(')').Split(',');
+            var c = new[] { 0f, 0f, 0f, 1f };
+            for (int i = 0; i < parts.Length; i++) c[i] = float.Parse(parts[i], CultureInfo.InvariantCulture) / (i < 3 ? 255f : 1f);
+            return c;
+        }
+
+        private static float Light(float[] c)
+        {
+            double Linear(float v) => v <= 0.04045f ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
+            return (float)(0.2126 * Linear(c[0]) + 0.7152 * Linear(c[1]) + 0.0722 * Linear(c[2]));
+        }
+
         /// <summary>How high the minimap reaches with that many lines under it.</summary>
         private static float MapTop(int lines)
         {
