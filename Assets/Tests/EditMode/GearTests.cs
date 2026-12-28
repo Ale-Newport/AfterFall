@@ -5,6 +5,7 @@ using Afterfall.Domain.AI;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
@@ -318,6 +319,24 @@ namespace Afterfall.Tests
             Assert.IsTrue(s.ToggleLight(lamp).Ok, "it works again with fresh batteries");
             Assert.IsTrue(s.ToggleCarriedLight().Ok);
             Assert.IsFalse(LightRules.IsOn(inv.GetSlot(lamp)), "the light key switches it off again");
+        }
+
+        [Test]
+        public void ALightLeftOn_IsPutDownInAVehicle_AndLightsAgainOnGettingOut()
+        {
+            GameSession s = Session();
+            int lamp = Add(s, "hand_torch");
+            Assert.IsTrue(s.ToggleCarriedLight().Ok);
+            float reach = s.LightRadius;
+            Assert.Greater(reach, 0f);
+            VehicleState quad = s.World.Vehicles.Values.Single(v => v.SeedKey == "vehicle:dawson_atv");
+            s.Player.Position = quad.Position + new Vec3(1.8f, 0f, 0f);
+            OpResult seated = s.Vehicles.Enter(quad.Id);
+            Assert.IsTrue(seated.Ok, seated.Message);
+            Assert.AreEqual(0f, s.LightRadius, "nothing shines over the wheel, and nobody is seen by it");
+            Assert.IsTrue(LightRules.IsOn(s.Player.Inventory.GetSlot(lamp)), "it stays switched on");
+            Assert.IsTrue(s.Vehicles.Exit().Ok);
+            Assert.AreEqual(reach, s.LightRadius, 1e-3, "on foot it lights the way again");
         }
 
         [Test]

@@ -154,8 +154,11 @@ namespace Afterfall.Services
 
         // ------------------------------------------------------------------ lights
 
-        /// <summary>Metres the survivor's carried light reaches (0 in the dark): the infected see a lit survivor at night as by day.</summary>
-        public float LightRadius => Player == null || Player.Vitals.IsDead ? 0f : LightRules.Radius(Player.Inventory, Content.Items, Player.SelectedHotbar);
+        /// <summary>
+        /// Metres the survivor's carried light reaches (0 in the dark): the infected see a lit survivor at night as by day. In a
+        /// vehicle it is put down, still switched on: held over the wheel it would only light the dashboard.
+        /// </summary>
+        public float LightRadius => Player == null || Player.Vitals.IsDead || Player.InVehicle ? 0f : LightRules.Radius(Player.Inventory, Content.Items, Player.SelectedHotbar);
 
         /// <summary>The slot of the light that gives <see cref="LightRadius"/>, -1 when none is on.</summary>
         public int LightSlot => Player == null ? -1 : LightRules.Brightest(Player.Inventory, Content.Items, Player.SelectedHotbar);

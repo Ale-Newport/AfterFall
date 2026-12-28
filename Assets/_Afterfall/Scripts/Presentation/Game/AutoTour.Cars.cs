@@ -461,8 +461,16 @@ namespace Afterfall.Presentation
                 yield return DrivingHalt(gc, car, CountryLane);
                 SkipTo(gc, 22.5);
                 car.Lights = VehicleView.LightMode.On;
+                // With a flashlight left on, which must not shine over the dashboard.
+                if (gc.Session.LightSlot < 0)
+                {
+                    Grant(gc.Session.Player.Inventory, "hand_torch", 1);
+                    gc.Session.ToggleCarriedLight();
+                }
                 yield return Seconds(2.5f);
+                Check(gc.Session.LightSlot >= 0 && !gc.CarriedLight.Active, $"A flashlight left on (slot {gc.Session.LightSlot}) is put down at the wheel (shines {gc.CarriedLight.Active})");
                 yield return Capture("cars_wheel_sedan_6_night");
+                gc.Session.ToggleCarriedLight();
                 SkipTo(gc, 14.0);
                 gc.Session.Weather.Hold(WeatherKind.Storm);
                 yield return Until(() => gc.Session.WeatherNow.Rain > 0.9f, 60f);
