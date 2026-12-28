@@ -100,8 +100,23 @@ namespace Afterfall.Presentation.Art
             foreach (CarPart part in _model.Parts()) all.Add(part.Mesh);
             if (_model.Bar != null) all.Add(_model.Bar.Mesh);
             CarShade.Bake(all, Near ? 0.045f : 0.07f, true);
+            foreach (CarPart lid in _model.Lids) Aired(lid, n => n.Y < -0.5f || n.Z > 0.5f);
+            if (_model.Bonnet != null) Aired(_model.Bonnet, n => n.Y < -0.5f);
             CarShade.Bake(new[] { _model.WheelLeft.Mesh }, 0.028f, false);
             CarShade.Bake(new[] { _model.WheelRight.Mesh }, 0.028f, false);
+        }
+
+        /// <summary>The inside of a lid is only seen when it stands open, and then half the sky lights it: the dark it lies in while it is shut must not stick to it.</summary>
+        private static void Aired(CarPart lid, Func<Vector3, bool> inside)
+        {
+            List<CarVertex> all = lid.Mesh.Vertices;
+            for (int i = 0; i < all.Count; i++)
+            {
+                CarVertex v = all[i];
+                if (!inside(v.N)) continue;
+                v.C.W = MathF.Max(v.C.W, 0.5f);
+                all[i] = v;
+            }
         }
 
         private Skin Drawn(CarShell shell, float fine)

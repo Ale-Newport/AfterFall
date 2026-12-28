@@ -799,6 +799,19 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
+        /// <summary>The underside of an open bonnet or lid lies in daylight, though it was shaded while all was shut.</summary>
+        [Test]
+        public void InsidesOfLids_AreNotBlack([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual);
+            foreach (CarPart lid in m.Lids.Append(m.Bonnet).Where(p => p != null))
+            {
+                List<CarVertex> under = lid.Mesh.Vertices.Where(v => v.K.X == (float)CarStuff.Paint && (v.N.Y < -0.6f || lid != m.Bonnet && v.N.Z > 0.6f)).ToList();
+                // The flap of a pickup shows its inside to the open bed.
+                if (under.Count > 0) Assert.Greater(under.Min(v => v.C.W), 0.3f, lid.Name);
+            }
+        }
+
         /// <summary>Rain wets and beads on what is not marked as having a roof: the skin from above and from the side, but nothing in the cabin.</summary>
         [Test]
         public void Rain_FallsOnTheSkin_AndNotIntoTheCabin([ValueSource(nameof(Bodies))] string visual, [Values(0, 1)] int level)
