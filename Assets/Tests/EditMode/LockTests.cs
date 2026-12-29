@@ -272,6 +272,8 @@ namespace Afterfall.Tests
 
         [TestCase("St Mill Lane's Church", "St. Mill Lane's Church")]
         [TestCase("Stonebridge Apartments · Flat 3B", "Stonebridge Apartments · Apt. 3B")]
+        [TestCase("St. Queen's's Church", "St. Queen's Church")]
+        [TestCase("St Bishop's's Church", "St. Bishop's Church")]
         [TestCase("Flatiron House", "Flatiron House")]
         public void TheNameOfABuilding_IsReadAsItIsWrittenNow(string saved, string now) => Assert.AreEqual(now, SavedNames.Now(saved));
     }

@@ -265,7 +265,7 @@ namespace Afterfall.Domain.World
                 "city_terrace" => $"{1 + rng.Range(0, 180)} {street} Row",
                 "city_semi" => $"{1 + rng.Range(0, 220)} {street} Avenue",
                 "city_shed" => $"{street} Wharf Store",
-                _ => $"St. {street}'s Church"
+                _ => $"St. {street}{(street.EndsWith("'s", StringComparison.Ordinal) ? "" : "'s")} Church"
             };
             var p = new BuildingPlan
             {

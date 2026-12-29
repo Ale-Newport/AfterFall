@@ -14,7 +14,8 @@ namespace Afterfall.Persistence
             if (string.IsNullOrEmpty(name)) return name;
             if (name == "Grey sedan · EG-7730") return Domain.World.BuildingPlans.EastgateCarLock;
             if (name.StartsWith("St ", StringComparison.Ordinal)) name = "St. " + name.Substring(3);
-            return name.Replace("Harbour", "Harbor").Replace(" · Flat ", " · Apt. ");
+            // The churches of Bishop's, King's and Queen's had it twice.
+            return name.Replace("Harbour", "Harbor").Replace(" · Flat ", " · Apt. ").Replace("'s's ", "'s ");
         }
     }
 }
