@@ -99,6 +99,9 @@ namespace Afterfall.Domain.World
             return 0f;
         }
 
+        /// <summary>Whether a path this long leads from the street to its door, on slabs or, where not even one fits, from the step right on to the pavement.</summary>
+        public static bool Leads(float path) => path > 0f && path <= Longest;
+
         /// <summary>
         /// Where slab number <paramref name="i"/> of a path of so many metres begins and ends, false after the last. The last one
         /// is cut off at the pavement; where not even one fits whole, the step meets the pavement without any.

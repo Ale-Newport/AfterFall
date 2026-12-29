@@ -117,9 +117,10 @@ namespace Afterfall.Domain.World
             {
                 if (road.Rail) return;
                 float m = Margin + road.Width * 0.5f;
-                for (int i = 1; i < road.Points.Count; i++)
+                List<Vec3> points = road.Surface;
+                for (int i = 1; i < points.Count; i++)
                 {
-                    Vec3 a = road.Points[i - 1], b = road.Points[i];
+                    Vec3 a = points[i - 1], b = points[i];
                     if (Math.Max(a.X, b.X) < MinX - m || Math.Min(a.X, b.X) > MinX + Size + m ||
                         Math.Max(a.Z, b.Z) < MinZ - m || Math.Min(a.Z, b.Z) > MinZ + Size + m) continue;
                     var s = new StreetSegment(road, a, b);
@@ -435,13 +436,13 @@ namespace Afterfall.Domain.World
             {
                 if (b.Segment == a.Segment || _segments[b.Segment].Half < 2.4f) continue;
                 float dot = -(a.Dx * b.Dx + a.Dz * b.Dz), side = -a.Dx * b.Dz + a.Dz * b.Dx; // relative to travelling towards the node
-                if (dot > 0.7f) ahead = true;
                 if (dot < -0.7f) continue; // back the way one came, down the other roadway
+                if (dot > 0.7f) ahead = true;
                 else if (side > 0f) left = true;
                 else right = true;
             }
-            StreetArt art;
             if (left && right) return; // every way is open, or both turns and nothing ahead: nobody needs telling
+            StreetArt art;
             bool mirrored = false;
             if (ahead && right) art = StreetArt.ArrowBoth;
             else if (ahead && left)

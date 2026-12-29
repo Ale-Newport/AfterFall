@@ -441,13 +441,14 @@ namespace Afterfall.Presentation
             foreach (RoadPath r in layout.Roads)
             {
                 float streetLength = 0f, along = 0f;
+                List<Vec3> points = r.Surface;
                 bool marked = r.Airside || r.StreetClass == "parking" || r.StreetClass == "loading";
                 bool measure = marked || r.HasPavements;
                 if (measure)
-                    for (int i = 1; i < r.Points.Count; i++) streetLength += Vec3.DistanceXZ(r.Points[i - 1], r.Points[i]);
-                for (int i = 0; i + 1 < r.Points.Count; i++)
+                    for (int i = 1; i < points.Count; i++) streetLength += Vec3.DistanceXZ(points[i - 1], points[i]);
+                for (int i = 0; i + 1 < points.Count; i++)
                 {
-                    Vec3 a = r.Points[i], b = r.Points[i + 1];
+                    Vec3 a = points[i], b = points[i + 1];
                     float start = along;
                     float length = measure ? Vec3.DistanceXZ(a, b) : 0f;
                     along += length;

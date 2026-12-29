@@ -548,8 +548,9 @@ namespace Afterfall.Domain.World
             if (HasHillside) PlaceTownLamps(c);
             MixVehicles(c);
             if (HasHillside) PlaceServices(c);
+            LayWaysIn(c);
             PlaceRailEnds(c);
-        }
             PlaceLaneEnds(c);
+        }
     }
 }
