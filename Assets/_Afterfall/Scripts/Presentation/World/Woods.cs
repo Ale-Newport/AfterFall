@@ -615,8 +615,7 @@ namespace Afterfall.Presentation
                 foreach (Plant p in between.Plants)
                 {
                     Stand s = Make(p.Position, p.Yaw, p.Scale, ModelOf(p), p.Slot);
-                    // Inside a forest nobody sees its bushes from afar; a hedge is little else.
-                    if (p.Kind >= Growth.YoungSpruce && p.Kind <= Growth.Bramble && p.Slot < Woodland.HedgeSlots && s.Height > 0.9f && field.Cover(p.X, p.Z) < 0.55f) s.Picture = (byte)(1 + PictureOf(p));
+                    if (Woodland.SeenFromAfar(p, s.Height, field.Cover(p.X, p.Z))) s.Picture = (byte)(1 + PictureOf(p));
                     found.Add(s);
                 }
             }
