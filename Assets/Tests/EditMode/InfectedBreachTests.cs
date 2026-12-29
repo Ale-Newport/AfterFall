@@ -84,28 +84,90 @@ namespace Afterfall.Tests
             Assert.IsFalse(z.BreachTarget.IsValid, "nobody batters a door that stands open");
         }
 
+        /// <summary>One that has come up to a door at a place beside or before it (door axes: along the leaf, out from its middle) and batters it for a few seconds.</summary>
+        private static ZombieState Battering(GameSession s, Structure door, float along, float outward, ulong seed, float seconds = 6f)
+        {
+            double r = door.Yaw * System.Math.PI / 180.0;
+            var ahead = new Vec3((float)System.Math.Sin(r), 0f, (float)System.Math.Cos(r));
+            var right = new Vec3((float)System.Math.Cos(r), 0f, -(float)System.Math.Sin(r));
+            ZombieState z = s.Zombies.Spawn(door.Position + right * along + ahead * outward, "wanderer", new DeterministicRandom(seed));
+            z.Mode = ZombieMode.Investigate;
+            z.MoveTarget = door.Position - ahead * (3f * System.Math.Sign(outward));
+            z.BreachTarget = door.Id;
+            for (int i = 0; i < seconds * 10f; i++) s.Zombies.Tick(0.1);
+            return z;
+        }
+
+        /// <summary>Where a body stands before a door: along the leaf from its middle, and out from the leaf's own face.</summary>
+        private static void At(Structure door, Vec3 p, out float along, out float off)
+        {
+            double r = door.Yaw * System.Math.PI / 180.0;
+            float dx = p.X - door.Position.X, dz = p.Z - door.Position.Z;
+            along = (float)(dx * System.Math.Cos(r) - dz * System.Math.Sin(r));
+            off = System.Math.Abs((float)(dx * System.Math.Sin(r) + dz * System.Math.Cos(r))) - TestSupport.Content.Building(door.DefId).SizeZ * 0.5f;
+        }
+
         [Test]
-        public void RightUpAgainstADoor_ItStepsBackToStrike_SoItsArmsDoNotGoThroughIt()
+        public void BeforeItStrikesADoor_ItStandsStraightBeforeTheLeaf_AtArmsLength()
         {
             GameSession s = Quiet(5153);
-            Vec3 p = s.Player.Position + new Vec3(0f, 0f, 60f);
-            Structure door = TestSupport.Build(s.World, "door_interior", p);
+            Structure door = TestSupport.Build(s.World, "door_interior", s.Player.Position + new Vec3(0f, 0f, 60f));
+            float half = TestSupport.Content.Building(door.DefId).SizeX * 0.5f;
+            // Right up against it, beside the opening, and two steps off; on both sides of a door that is turned.
+            foreach (float yaw in new[] { 0f, 90f, 215f })
+                foreach (float side in new[] { 1f, -1f })
+                    foreach (var from in new[] { new Vec3(0.1f, 0f, 0.25f), new Vec3(1.08f, 0f, 0.59f), new Vec3(-1.3f, 0f, 0.4f), new Vec3(0.2f, 0f, 1.6f) })
+                    {
+                        door.Yaw = yaw;
+                        door.Health = 1e6f;
+                        ZombieState z = Battering(s, door, from.X, from.Z * side, 5);
+                        string what = $"turned {yaw}, from {from.X} m along and {from.Z * side} m out";
+                        Assert.Less(door.Health, 1e6f, "it batters the door: " + what);
+                        Assert.AreEqual(door.Id, z.BreachTarget);
+                        At(door, z.Position, out float along, out float off);
+                        Assert.AreEqual(ZombieSystem.ArmsRoom, off, 0.1f, "at arm's length from the leaf: " + what);
+                        Assert.LessOrEqual(System.Math.Abs(along), half - ZombieSystem.LeafSide + 0.1f, "before the leaf and not beside it: " + what);
+                        Assert.AreEqual(side > 0f, DoorRules.InFront(door, z.Position), "on its own side: " + what);
+                        // It faces the leaf square on.
+                        double toLeaf = (yaw + (side > 0f ? 180.0 : 0.0) - z.Yaw) * System.Math.PI / 180.0;
+                        Assert.Greater(System.Math.Cos(toLeaf), 0.97, "its face to the leaf: " + what);
+                        s.World.Zombies.Remove(z.Id);
+                    }
+        }
+
+        [Test]
+        public void WithNoRoomBeforeTheDoor_ItStrikesFromWhereItGotTo()
+        {
+            GameSession s = Quiet(5163);
+            Structure door = TestSupport.Build(s.World, "door_interior", s.Player.Position + new Vec3(0f, 0f, 60f));
             door.Health = 1e6f;
-            foreach (float side in new[] { 1f, -1f })
-            {
-                ZombieState z = s.Zombies.Spawn(p + new Vec3(0.1f, 0f, 0.25f * side), "wanderer", new DeterministicRandom(5));
-                z.Mode = ZombieMode.Investigate;
-                z.MoveTarget = p + new Vec3(0f, 0f, -3f * side);
-                z.BreachTarget = door.Id;
-                float health = door.Health;
-                for (int i = 0; i < 60; i++) s.Zombies.Tick(0.1);
-                Assert.Less(door.Health, health, "it batters the door");
-                Assert.AreEqual(door.Id, z.BreachTarget);
-                float off = (z.Position.Z - p.Z) * side;
-                Assert.GreaterOrEqual(off, ZombieSystem.ArmsRoom - 0.05f, "at arm's length from the leaf, on its own side");
-                Assert.Less(off, ZombieSystem.StrikeReach);
-                s.World.Zombies.Remove(z.Id);
-            }
+            // A wall at its back, half a step from the leaf.
+            s.Zombies.Adapter = new Ways { Way = WayToGoal.Short, Reached = place => false, Blocked = place => place.Z > door.Position.Z + 0.4f };
+            ZombieState z = Battering(s, door, 0f, 0.3f, 5);
+            Assert.Less(door.Health, 1e6f);
+            Assert.AreEqual(door.Id, z.BreachTarget);
+
+            // One stands before the leaf: the next one strikes over it from behind and does not push into it.
+            s.Zombies.Adapter = new Ways { Way = WayToGoal.Short, Reached = place => false };
+            float before = door.Health;
+            ZombieState behind = Battering(s, door, 0f, 1.5f, 6);
+            Assert.Less(door.Health, before);
+            Assert.GreaterOrEqual(Vec3.DistanceXZ(z.Position, behind.Position), 0.5f, "they do not stand in each other");
+        }
+
+        [Test]
+        public void ThrownBackFromADoor_ItComesUpToItAgain()
+        {
+            GameSession s = Quiet(5164);
+            Structure door = TestSupport.Build(s.World, "door_interior", s.Player.Position + new Vec3(0f, 0f, 60f));
+            door.Health = 1e6f;
+            ZombieState z = Battering(s, door, 1.0f, 0.5f, 5);
+            z.Position = door.Position + new Vec3(0f, 0f, 4.5f);
+            float health = door.Health;
+            for (int i = 0; i < 100 && door.Health >= health; i++) s.Zombies.Tick(0.1);
+            Assert.Less(door.Health, health);
+            At(door, z.Position, out _, out float off);
+            Assert.AreEqual(ZombieSystem.ArmsRoom, off, 0.1f, "it is up at the leaf again before it strikes");
         }
 
         [Test]

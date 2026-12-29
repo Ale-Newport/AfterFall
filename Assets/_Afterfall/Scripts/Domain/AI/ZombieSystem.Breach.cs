@@ -188,6 +188,7 @@ namespace Afterfall.Domain.AI
             bool seen = !door || (level && Adapter.HasLineOfSight(z, target.Position + ToItsSide(target, z.Position) * 0.4f));
             if (level && seen && EdgeDistance(target, z.Position) <= StrikeReach)
             {
+                if (door) return TakesItsPlace(target, z, a, dt);
                 z.StallTime = 0f;
                 return false;
             }
@@ -207,18 +208,83 @@ namespace Afterfall.Domain.AI
             return true;
         }
 
-        /// <summary>How far from a door one stands that strikes it: nearer, the arms would go through the leaf (m).</summary>
-        public const float ArmsRoom = 0.65f;
+        /// <summary>How far from a door's leaf one stands that strikes it: nearer, the arms would go through it, farther off they would not reach it (m).</summary>
+        public const float ArmsRoom = 0.85f;
 
-        /// <summary>One that has walked right up against a door takes half a step back from it to strike.</summary>
-        private void KeepArmsOut(Structure door, ZombieState z)
+        /// <summary>How far from the side of a door's leaf it keeps, so that both hands land on the leaf and not on the wall beside it (m).</summary>
+        public const float LeafSide = 0.4f;
+
+        /// <summary>How near its place before a door is near enough, how fast it shuffles there (m/s), and the seconds after which it strikes from where it got to.</summary>
+        private const float InPlaceWithin = 0.08f, ShufflePace = 1.1f, ShuffleSeconds = 1.6f;
+
+        /// <summary>The room two of them need side by side before a door, and what a body needs from its middle to the leaf (m).</summary>
+        private const float Elbows = 0.55f, BodyRoom = 0.4f;
+
+        /// <summary>
+        /// Brings one that batters a door straight before the leaf, at arm's length: from right up against it half a step back,
+        /// from beside the opening half a step over. True while it is getting there. Where others or the walls leave it no room
+        /// it strikes from where it stands.
+        /// </summary>
+        private bool TakesItsPlace(Structure door, ZombieState z, ZombieArchetype a, float dt)
         {
-            if (!IsDoor(door) || z.PushX != 0f || z.PushZ != 0f || Math.Abs(door.Position.Y - z.Position.Y) > StoreyApart) return;
-            float off = EdgeDistance(door, z.Position);
-            if (off > ArmsRoom - 0.05f) return;
-            Vec3 back = ToItsSide(door, z.Position) * (ArmsRoom - off);
-            z.PushX = back.X;
-            z.PushZ = back.Z;
+            Vec3 way = PlaceBefore(door, z.Position) - z.Position;
+            way.Y = 0f;
+            float left = way.Magnitude;
+            // Thrown back from here, its way to the door begins anew.
+            z.LastGoalDistance = -1f;
+            if (left <= InPlaceWithin)
+            {
+                z.StallTime = 0f;
+                return false;
+            }
+            if (z.StallTime < ShuffleSeconds) z.StallTime += dt;
+            // What a blow still throws it comes first.
+            if (z.PushX == 0f && z.PushZ == 0f)
+            {
+                // Off a leaf it leans on at once: a body is never moved to a place inside a barrier.
+                float pace = Math.Max(ShufflePace * dt, BodyRoom - EdgeDistance(door, z.Position));
+                Vec3 step = left <= pace ? way : way * (pace / left);
+                if (!SomeoneAt(z, z.Position + step))
+                {
+                    z.PushX = step.X;
+                    z.PushZ = step.Z;
+                }
+            }
+            if (z.StallTime >= ShuffleSeconds) return false;
+            z.AttackCooldown = Math.Max(0f, z.AttackCooldown - dt);
+            Adapter.Apply(z, a, new ZombieDecision { FaceTarget = true, FacePosition = Before(door, z.Position) }, dt);
+            return true;
+        }
+
+        /// <summary>Where one stands to strike a door, on the side of it on which it is.</summary>
+        private Vec3 PlaceBefore(Structure door, Vec3 p)
+        {
+            Vec3 place = Before(door, p) + ToItsSide(door, p) * ((_content.Building(door.DefId)?.SizeZ ?? 0f) * 0.5f + ArmsRoom);
+            place.Y = p.Y;
+            return place;
+        }
+
+        /// <summary>The point of a barrier an infected strikes at: straight before it on a door's leaf, the middle of anything else.</summary>
+        private Vec3 Before(Structure barrier, Vec3 p)
+        {
+            if (!IsDoor(barrier)) return barrier.Position;
+            Local(barrier, p, out float x, out _);
+            float most = Math.Max(0f, _content.Building(barrier.DefId).SizeX * 0.5f - LeafSide);
+            x = Math.Max(-most, Math.Min(most, x));
+            double r = barrier.Yaw * Math.PI / 180.0;
+            return barrier.Position + new Vec3((float)Math.Cos(r) * x, 0f, -(float)Math.Sin(r) * x);
+        }
+
+        /// <summary>Whether another one is in the way of a step: nearer to where it leads than this one is now.</summary>
+        private bool SomeoneAt(ZombieState z, Vec3 place)
+        {
+            foreach (ZombieState other in _world.Zombies.Values)
+            {
+                if (other.Id == z.Id || other.IsDead || Math.Abs(other.Position.Y - place.Y) > StoreyApart) continue;
+                float then = Vec3.DistanceXZ(other.Position, place);
+                if (then < Elbows && then < Vec3.DistanceXZ(other.Position, z.Position)) return true;
+            }
+            return false;
         }
 
         /// <summary>Its prey is in plain sight somewhere else than when the battering began, and no barrier is between them.</summary>

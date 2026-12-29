@@ -168,6 +168,7 @@ namespace Afterfall.Presentation
                 _ikWeightR = _railWeightR;
             }
 
+            PlacePoundingHands();
             PlaceGunHands();
             PlaceStrikingHands();
             PlaceBareHands();

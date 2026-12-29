@@ -815,7 +815,7 @@ namespace Afterfall.Presentation
                 yield return null;
                 if (struck || bedroom.Health >= sound) continue;
                 struck = true;
-                yield return AtTheDoor(gc, bedroom, z.Position.ToUnity());
+                yield return AtTheDoor(gc, bedroom, z);
             }
             if (!DoorRules.IsBroken(bedroom, doorDef)) LogZombie(gc, z);
             bool ahead = DoorRules.InFront(bedroom, z.Position);
@@ -832,19 +832,34 @@ namespace Afterfall.Presentation
             yield return null;
         }
 
-        /// <summary>The moment an infected's blow lands on a door, from beside the two, on its side of the door.</summary>
-        private IEnumerator AtTheDoor(GameController gc, Structure door, Vector3 infected)
+        /// <summary>The moment an infected's blow lands on a door, from beside the two, on its side of the door: it stands before the leaf, and its hands stop at the wood.</summary>
+        private IEnumerator AtTheDoor(GameController gc, Structure door, Afterfall.Domain.AI.ZombieState z)
         {
-            Vector3 at = door.Position.ToUnity(), outward = Quaternion.Euler(0f, door.Yaw, 0f) * (DoorRules.InFront(door, infected.ToSim()) ? Vector3.forward : Vector3.back);
-            Line($"  it strikes the door from {Vector3.Dot(infected - at, outward):0.00} m away");
-            Vector3 eye = at + outward * 0.8f + Vector3.up * 1.5f, along = Vector3.Cross(Vector3.up, outward);
+            Vector3 at = door.Position.ToUnity(), outward = Quaternion.Euler(0f, door.Yaw, 0f) * (DoorRules.InFront(door, z.Position) ? Vector3.forward : Vector3.back);
+            Vector3 eye = at + outward * 0.8f + Vector3.up * 1.5f, along = Vector3.Cross(Vector3.up, outward), stands = z.Position.ToUnity() - at;
+            BuildingDefinition def = gc.Session.Content.Building(door.DefId);
+            float aside = Mathf.Abs(Vector3.Dot(stands, along));
+            Check(aside <= def.SizeX * 0.5f, $"The infected strikes the door from before its leaf ({Vector3.Dot(stands, outward):0.00} m off, {aside:0.00} m beside the middle)");
             float Free(Vector3 way) => Physics.Raycast(eye, way, out RaycastHit hit, 3f, Layers.SolidMask, QueryTriggerInteraction.Ignore) ? hit.distance : 3f;
             float left = Free(-along), right = Free(along);
             Camera side = SideCamera(gc);
             side.fieldOfView = 55f;
             Look(side, eye + (right >= left ? along : -along) * Mathf.Min(2.4f, Mathf.Max(left, right) - 0.25f), at + outward * 0.4f + Vector3.up * 1.1f);
             side.enabled = true;
-            yield return Still("54a_infected_at_the_door");
+            HumanoidRig rig = gc.Sync.ZombieViewOf(z.Id)?.Rig;
+            float Off(bool hand) => Vector3.Dot(rig.GripPoint(hand) - at, outward) - def.SizeZ * 0.5f;
+            float nearest = 9f;
+            bool taken = false;
+            for (float t = 0f; rig != null && t < 0.8f && !z.IsDead; t += Time.deltaTime)
+            {
+                yield return null;
+                float now = Mathf.Min(Off(false), Off(true));
+                nearest = Mathf.Min(nearest, now);
+                if (taken || (now > 0.06f && t < 0.35f)) continue;
+                taken = true;
+                yield return Still("54a_infected_at_the_door");
+            }
+            Check(taken && nearest > -0.03f && nearest < 0.12f, $"Its hands come down on the leaf and not through it (nearest {nearest * 100f:0.0} cm before the wood)");
             UnityEngine.Object.Destroy(side.gameObject);
         }
 
