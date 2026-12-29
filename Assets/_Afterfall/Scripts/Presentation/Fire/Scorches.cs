@@ -67,6 +67,12 @@ namespace Afterfall.Presentation
             ref Mark m = ref _marks[i];
             if (again && m.At.localScale.x >= radius * 1.6f)
             {
+                // Fuel has burnt there: a blast still tears it up.
+                if (torn && m.Torn <= 0f)
+                {
+                    m.Torn = 1f;
+                    m.Rays = rays;
+                }
                 m.Heat = Mathf.Max(m.Heat, heat);
                 m.Cools = Mathf.Max(m.Cools, cools);
                 return i;
