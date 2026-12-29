@@ -134,14 +134,12 @@ namespace Afterfall.Presentation
             StructureView fireView = gc.Sync.StructureViewOf(brazier.Id);
             string firePrompt = fireView != null ? fireView.Prompt(gc) : "";
             Check(brazier.Heater.Lit && firePrompt.StartsWith("[E] Tend Brazier"), $"The brazier is lit and burns: \"{firePrompt}\" ({lit.Message})");
-            Vector3 both = (at + fireAt) * 0.5f + Vector3.up * 0.7f;
-            StandAndLook(gc, ClearViewOf(gc, both, new[]
-            {
-                at + dir * 3.4f + side * 1.1f, at + dir * 3.4f - side * 0.8f, at + dir * 3.4f + side * 3f, at + dir * 4.5f + side * 1.1f,
-                at + dir * 2.8f - side * 2f, at + dir * 2.8f + side * 4.2f,
-            }) + Vector3.up * 0.2f, both);
+            // Trees stand all around: the camera hangs where it has both of them in the picture, the front of the range too.
+            FilmAt(gc, (at + fireAt) * 0.5f + Vector3.up * 0.6f, new[] { Over(gc, range, 0.1f), at + dir * 0.55f + Vector3.up * 0.4f, Over(gc, brazier, 0.1f) }, 4.6f, 1.9f, Bearing(dir), 50f,
+                "The range and the brazier");
             yield return Seconds(1.5f);
             yield return Capture("21g_a_range_and_a_brazier");
+            Film(gc, false);
 
             // Burning, the brazier stays where it is; put out, it comes up with its fuel, and the range with its cable. The
             // two together are more than the survivor can carry, so the range is taken back out of the backpack first.
