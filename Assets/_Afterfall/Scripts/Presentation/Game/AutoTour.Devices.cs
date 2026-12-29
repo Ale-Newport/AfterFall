@@ -144,15 +144,29 @@ namespace Afterfall.Presentation
             {
                 Vector3 flames = trap.Position.ToUnity();
                 StandAndLook(gc, flames - forward * 2.6f - side * 1.2f, flames + Vector3.up * 0.2f);
-                yield return Seconds(0.4f);
+                yield return Seconds(0.2f);
+                gc.Player.FaceAim(1f);
+                yield return Seconds(0.8f);
+                // From the side: from behind, the body hides the extinguisher and the jet.
+                Vector3 me = gc.Player.transform.position, between = Vector3.Lerp(me, flames, 0.45f) + Vector3.up * 0.7f;
+                var brain = gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>();
+                brain.enabled = false;
+                PlaceCamera(gc, EyeFor(gc, between, new[] { me + Vector3.up * 1.2f, flames + Vector3.up * 0.3f }, 4.2f, 1.5f, Bearing(flames - me) + 80f, 55f, out _), between, 55f);
+                // Straight out of the backpack, with another place of the hotbar chosen.
+                int slot = SlotOf(bag, "extinguisher");
+                s.SelectHotbar(slot == 7 ? 0 : 7);
                 s.Player.NextActionTime = 0;
-                spray = gc.Extinguish(SlotOf(bag, "extinguisher"));
+                spray = gc.Extinguish(slot);
                 yield return null;
                 pointed = gc.Player.Rig.Action == BodyAction.Reach;
                 // While the powder flies.
                 yield return UntilContact(gc, BodyAction.Reach);
-                yield return Seconds(0.35f);
-                yield return Capture("20v_flames_put_out_with_an_extinguisher");
+                yield return new WaitForSeconds(0.15f);
+                yield return Still("20v_flames_put_out_with_an_extinguisher");
+                yield return new WaitForSeconds(0.5f);
+                string sprayed = s.Content.Items.Get("extinguisher").Name;
+                Check(gc.Player.Rig.Action == BodyAction.Reach && gc.Ui.Hud.InHandLine.Contains(sprayed), $"The extinguisher is in the hand for as long as powder comes out of it: \"{gc.Ui.Hud.InHandLine}\"");
+                brain.enabled = true;
                 start = Time.realtimeSinceStartup;
                 while (trap.EndsAt > s.Now && Time.realtimeSinceStartup - start < P(3f)) yield return null;
                 yield return Seconds(1f);
