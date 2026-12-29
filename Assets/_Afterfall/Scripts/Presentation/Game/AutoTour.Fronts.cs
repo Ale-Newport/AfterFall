@@ -12,7 +12,7 @@ namespace Afterfall.Presentation
     /// <summary>
     /// The outsides of houses from near by: the drawn stand-in and the real building through the same cameras, for a detached
     /// house, a terrace, one with guards outside its upper windows, a broken window and an open one, flats with a fire escape,
-    /// a warehouse and a church; a pub and flats with balconies, their far meshes as well; the arrival shelter; and a floor laid
+    /// a warehouse and a church; a pub, flats with balconies and a town hall; the far meshes of most of them; the arrival shelter; and a floor laid
     /// over plants.
     /// </summary>
     public sealed partial class AutoTour
@@ -58,8 +58,9 @@ namespace Afterfall.Presentation
                 .OrderByDescending(b => Mathf.Min(Room(b, b.Size.X * 0.5f + 3f, b.Size.Z * 0.5f + 9f), 4f)).FirstOrDefault();
             PropPlacement pub = Open(b => (Programme)(b.Variant >> 4) == Programme.Pub);
             PropPlacement balconies = Open(b => b != flats && (Programme)(b.Variant >> 4) == Programme.Flats && BuildingPlans.ShapeOf(b).Floors >= 4);
+            PropPlacement hall = Open(b => (Programme)(b.Variant >> 4) == Programme.TownHall);
 
-            foreach (var (name, block) in new[] { ("house", semi), ("terrace", boards), ("guarded", guarded), ("flats", flats), ("warehouse", shed), ("church", church), ("pub", pub), ("balconies", balconies) })
+            foreach (var (name, block) in new[] { ("house", semi), ("terrace", boards), ("guarded", guarded), ("flats", flats), ("warehouse", shed), ("church", church), ("pub", pub), ("balconies", balconies), ("hall", hall) })
             {
                 Check(block != null, $"Found a {name} to look at");
                 if (block == null) continue;
@@ -107,13 +108,15 @@ namespace Afterfall.Presentation
                     }
                     if (name == "flats") Aim(gc, On(5f, -hz - 14f, 1.8f), On(0f, -hz, plan.Floors * 1.7f), 66f);
                     else if (name == "balconies") Aim(gc, On(hx + 2f, hz + 13f, 1.8f), On(0f, hz, plan.Floors * 1.7f), 66f);
+                    else if (name == "hall") Aim(gc, On(hx + 2f, hz + 26f, 1.9f), On(0f, hz, 8f), 60f);
                     else if (name == "church") Aim(gc, On(hx + 5f, hz + 7f, 1.9f), On(hx, hz * 0.4f, 3.6f), 66f);
                     else Aim(gc, On(hx + 3f, hz + 9f, 1.9f), On(0f, hz, 2.7f), 61f);
                     yield return Seconds(1.2f);
                     yield return Capture($"fronts_{name}_{label}");
-                    if (label == "far" && (name == "pub" || name == "balconies"))
+                    if (label == "far" && name is "pub" or "balconies" or "house" or "flats" or "hall")
                     {
-                        // Through the same camera the far mesh, which on Low stands from 75 m on: the awning, the balconies and the corners are still there.
+                        // Through the same camera the far mesh, which on Low stands from 75 m on: the awning, the balconies, the corners, the street
+                        // doors, the fire escape and the clock tower are still there.
                         float detail = QualitySettings.lodBias;
                         QualitySettings.lodBias = 0.02f;
                         yield return Seconds(0.6f);
