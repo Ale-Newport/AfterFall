@@ -93,5 +93,11 @@ namespace Afterfall.Domain.World
 
         /// <summary>The player's belongings after death (highlighted, never despawns).</summary>
         public bool IsBelongings { get; set; }
+
+        /// <summary>What it is, over what is in it: "Sack: Round Table". The label alone would name a sack after the thing it holds.</summary>
+        public string Title => IsBelongings ? "Your belongings" : "Sack: " + Label;
+
+        /// <summary>What can be done with it, after "[E]".</summary>
+        public string Offer => IsBelongings ? "Look through your belongings" : "Open sack: " + Label;
     }
 }

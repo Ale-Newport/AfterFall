@@ -166,7 +166,7 @@ namespace Afterfall.Presentation
         public string Prompt(GameController gc)
         {
             if (!gc.Session.World.Drops.TryGetValue(Id, out WorldDrop d)) return null;
-            return $"[E] Open {d.Label}";
+            return "[E] " + d.Offer;
         }
 
         public void Interact(GameController gc)
@@ -174,7 +174,7 @@ namespace Afterfall.Presentation
             if (!gc.Session.World.Drops.TryGetValue(Id, out WorldDrop d)) return;
             gc.Player.Act(BodyAction.PickUp, PickPoint(transform, gc.Player.transform.position));
             // Each thing taken out of the bundle is picked up off the ground again.
-            gc.Ui.OpenContainer(d.Contents.Id, d.Label, () =>
+            gc.Ui.OpenContainer(d.Contents.Id, d.Title, () =>
             {
                 if (this != null) gc.Player.Act(BodyAction.PickUp, PickPoint(transform, gc.Player.transform.position));
             });
