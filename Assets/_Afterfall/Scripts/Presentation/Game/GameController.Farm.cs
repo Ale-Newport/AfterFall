@@ -41,7 +41,10 @@ namespace Afterfall.Presentation
             Quaternion turn = Quaternion.Euler(0f, plot.Yaw, 0f);
             Vector3 local = Quaternion.Inverse(turn) * (me - middle);
             float x = Mathf.Max(0f, def.SizeX * 0.5f - inside), z = Mathf.Max(0f, def.SizeZ * 0.5f - inside);
-            Vector3 at = middle + turn * new Vector3(Mathf.Clamp(local.x, -x, x), 0f, Mathf.Clamp(local.z, -z, z));
+            x = Mathf.Clamp(local.x, -x, x);
+            z = Mathf.Clamp(local.z, -z, z);
+            // The bed slopes as its ground does.
+            Vector3 at = middle + turn * new Vector3(x, GroundFit.Of(Session.World, Session.Content, plot).FootAt(x, z), z);
             Vector3 way = Flat(at - me);
             if (way.sqrMagnitude > 0.09f) return at;
             way = Flat(middle - me);
