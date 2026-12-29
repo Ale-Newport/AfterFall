@@ -28,6 +28,12 @@ namespace Afterfall.Presentation
         /// <summary>How much of the moon the clouds hide, 0 to 1.</summary>
         internal static float Cloud { get; private set; }
 
+        /// <summary>How far the lamps around outdo the moon now, 0 to 1 (<see cref="NightStreets.HighMoon"/>): only in a lit city, late on a clear night.</summary>
+        internal static float High { get; private set; }
+
+        // How much of a lit city the eye is used to, 0 to 1, and the sine of the moon's height.
+        private static float _among, _moonUp;
+
         /// <summary>The colour of the light a city sends up (linear): its lamps, and the whiter light of its windows and shops.</summary>
         internal static readonly Color SkyColour = new Color(1f, 0.58f, 0.3f) * 0.061f;
 
@@ -52,7 +58,7 @@ namespace Afterfall.Presentation
         /// <summary>Forgets a finished game's city.</summary>
         internal static void Reset()
         {
-            Overhead = Light = Around = Cloud = 0f;
+            Overhead = Light = Around = Cloud = High = _among = _moonUp = 0f;
             Shown = AirShown = WetShown = true;
             SkyRig.Lamplight = 0f;
             CityLights.Sea(false);
@@ -79,6 +85,10 @@ namespace Afterfall.Presentation
                 Survey(eye.ToWorld());
                 CityLights.Sea(Shown && CityLights.Night > 0f && QualitySettings.GetQualityLevel() > 0 && Ashore(eye.ToWorld()));
             }
+            // When the lamps go out it takes some seconds until one sees by the moon again.
+            float among = Among;
+            _among = Mathf.Lerp(_among, among, 1f - Mathf.Exp(-dt * (among > _among ? 1.5f : 0.4f)));
+            High = NightStreets.HighMoon(_moonUp) * _among * (1f - Cloud);
             float colour = NightStreets.Colour(Light, CityLights.Night);
             SkyRig.Lamplight = Mathf.Lerp(SkyRig.Lamplight, colour, 1f - Mathf.Exp(-dt * 1.2f));
 
@@ -87,6 +97,9 @@ namespace Afterfall.Presentation
             _indoors = Mathf.MoveTowards(_indoors, RoomLighting.Shows(eye) ? RoomAir : 0f, dt * 8f);
             Shader.SetGlobalVector(AirId, Shown && AirShown && CityLights.Night > 0f ? new Vector4(air, Mathf.Max(0f, (0.0045f * air + 0.0016f) * air - 0.0004f), _indoors, 0f) : Vector4.zero);
         }
+
+        // Lamps around, and a city that lights the sky.
+        private static float Among => Mathf.Clamp01((Overhead - 0.16f) * 4f) * Around;
 
         // Whether there is sea within some hundred metres, farther from a height.
         private bool Ashore(Vector3 at)
@@ -119,14 +132,29 @@ namespace Afterfall.Presentation
         /// Under the glow of a city the night's own light is a little warmer and less blue: by the glow overhead, so not outside it. Clouds
         /// give the streets less of it than of the moon they hide, so that an alley is darker under them. What is left of the moon behind
         /// them drowns in it, or it would glint blue in the wet street. Among street lamps its shadows are filled (<see cref="NightStreets.MoonAmong"/>).
+        /// A high moon and the clear sky around it are held back there (<see cref="NightStreets.Late"/>); <paramref name="moonUp"/> is the
+        /// sine of its height.
         /// </summary>
-        internal static void Tint(ref SkyLook look)
+        internal static void Tint(ref SkyLook look, float moonUp)
         {
+            _moonUp = moonUp;
             if (look.SunIntensity <= 0.005f)
             {
                 (float moon, float shadow) = NightStreets.MoonAmong(SkyRig.Lamplight);
                 look.MoonIntensity *= moon;
                 look.ShadowStrength *= shadow;
+            }
+            if (High > 0.001f)
+            {
+                (float moon, float sky) = NightStreets.Late(High);
+                look.MoonIntensity *= moon;
+                look.AmbientSky = Dimmer(look.AmbientSky, sky);
+                look.AmbientEquator = Dimmer(look.AmbientEquator, sky);
+                look.AmbientGround = Dimmer(look.AmbientGround, sky);
+                look.Zenith = Dimmer(look.Zenith, sky);
+                look.Horizon = Dimmer(look.Horizon, sky);
+                look.CloudLit = Dimmer(look.CloudLit, sky);
+                look.CloudShade = Dimmer(look.CloudShade, sky);
             }
             float over = Mathf.Max(0f, Overhead - 0.16f);
             if (over <= 0f) return;
@@ -134,6 +162,13 @@ namespace Afterfall.Presentation
             look.AmbientSky = (Paler(look.AmbientSky.linear, 0.4f * city) * dim + SkyColour * (glow * 0.3f)).gamma;
             look.AmbientEquator = (Paler(look.AmbientEquator.linear, 0.4f * city) * dim + SkyColour * (glow * 0.25f)).gamma;
             look.MoonIntensity *= 1f - city * Mathf.InverseLerp(0.3f, 0.8f, Cloud);
+        }
+
+        private static Color Dimmer(Color c, float by)
+        {
+            Color light = c.linear * by;
+            light.a = c.a;
+            return light.gamma;
         }
 
         // As bright as before.
@@ -147,9 +182,11 @@ namespace Afterfall.Presentation
         internal void Settle(Vector3 eye)
         {
             Survey(eye.ToWorld());
+            _among = Among;
+            High = NightStreets.HighMoon(_moonUp) * _among * (1f - Cloud);
             _indoors = RoomLighting.Shows(eye) ? RoomAir : 0f;
             SkyRig.Lamplight = NightStreets.Colour(Light, CityLights.Night);
-            if (!RoomLighting.Shows(eye)) SkyRig.Adaptation = NightStreets.Eye(Light, Around, CityLights.Night, Cloud);
+            if (!RoomLighting.Shows(eye)) SkyRig.Adaptation = NightStreets.Eye(Light, Around, CityLights.Night, Cloud, High);
         }
     }
 }
