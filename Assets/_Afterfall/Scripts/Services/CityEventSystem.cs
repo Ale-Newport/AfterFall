@@ -254,7 +254,8 @@ namespace Afterfall.Services
         private void Sound(CityEventKind kind, Vec3 at, string source)
         {
             float reach = CityEventRules.Reach(kind);
-            if (Fair(at, reach)) _s.EmitNoise(at, reach, source);
+            // A bell hangs high in its tower, whose openings let it out on every side.
+            if (Fair(at, reach)) _s.Zombies.Noise.Emit(at, reach, _s.Now, source, kind == CityEventKind.Bell);
         }
 
         private void Drive(CityEvent e, double now)

@@ -152,9 +152,9 @@ namespace Afterfall.Tests.EditMode
             g.World.CityEvents.Active = null;
             CityEvent bell = Make(g, CityEventKind.Bell);
             var rng = DeterministicRandom.Derive(4, "test");
-            // Out of doors, and near enough: the walls of the church take four tenths of the reach. Further off only a horn that happened to sound called it nearer.
+            // Out of doors, and further off than a bell could be heard that the walls of the church held back.
             var streets = new StreetMap(g.World.Layout);
-            Vec3 aside = Enumerable.Range(0, 24).Select(i => bell.At + WorldGenerator.Rotate((g.Player.Position - bell.At).Normalized * 45f, i * 15f)).First(p => !streets.Inside(p, 1f));
+            Vec3 aside = Enumerable.Range(0, 24).Select(i => bell.At + WorldGenerator.Rotate((g.Player.Position - bell.At).Normalized * 75f, i * 15f)).First(p => !streets.Inside(p, 1f));
             var z = g.Zombies.Spawn(g.World.Layout.Ground(aside.X, aside.Z), "wanderer", rng);
             bool follows = false;
             // The horns of frightened drivers beside it may call it for a moment.
