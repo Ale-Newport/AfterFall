@@ -477,6 +477,10 @@ namespace Afterfall.Presentation
             yield return Seconds(1f);
             Check(game.StageOf(post) == PostStage.Open, $"Open at night as well (hour {opened:0.0})");
             yield return Capture("evacuation_6_night");
+            // From where it was measured by day: here the floodlight casts shadows as well, on High and Ultra.
+            PlaceCamera(gc, Front(-9f, 13f) + Vector3.up * 5f, Front(0f) + Vector3.up, 58);
+            yield return Seconds(.5f);
+            yield return MeasureFrames("the evacuation post at night", 5);
             Film(gc, false);
             yield return StaffPictures(gc, post, "evacuation_6b_staff_night");
 
