@@ -1231,7 +1231,7 @@ namespace Afterfall.Presentation
             if (inside && Player.Vehicle == null && v.ReachOver(part.Part, Player.transform.position, out Vector3 before, out Vector3? round, out System.Func<HandHold> hold))
                 return Player.ActFrom(action, hold().Point, hold, before, round);
             if (part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox && Player.Vehicle == null && v.ReachIn(Player.transform.position, out Vector3 spot, out Vector3? by, out Vector3 hand))
-                return Player.ActFrom(action, hand, null, spot, by);
+                return Player.ActFrom(action, hand, v.HoldWithin(spot, hand), spot, by);
             return Player.Act(action, v.ReachPoint(part));
         }
 
