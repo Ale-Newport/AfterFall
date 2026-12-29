@@ -172,5 +172,34 @@ namespace Afterfall.Tests
             Assert.Less(Lit(0.3f), 0.025f, "beside its fire the smoke is as dark as a street by night");
             Assert.Less(Lit(0.3f) / Lit(4f), 1.3f, "and hardly brighter than four metres from it");
         }
+
+        // ------------------------------------------------------------------ the dust of a blast
+
+        [TestCase(0f)]
+        [TestCase(0.1f)]
+        [TestCase(0.35f)]
+        [TestCase(-0.35f)]
+        public void TheRingOfDust_HasNoGapWhereTheGroundRises(float rises)
+        {
+            var land = new Around { Rises = rises };
+            Vec3 up = new Vec3(-rises, 1f, 0f).Normalized;
+            for (int i = 0; i < 40; i++)
+            {
+                Vec3 way = BlastDust.Along(up, i * 0.157f);
+                Assert.AreEqual(1f, way.Magnitude, 1e-4f);
+                Assert.AreEqual(way.X * rises, way.Y, 1e-4f, "along the ground");
+                Assert.AreEqual(1f, BlastDust.Free(land, way * 0.5f, way, 6.5f), $"way {i}");
+            }
+        }
+
+        [Test]
+        public void TheRingOfDust_GoesOverASwell_AndStopsAtAWall()
+        {
+            // Level where the bomb lay, and a tenth steeper farther on.
+            Vec3 east = BlastDust.Along(new Vec3(0f, 1f, 0f), 0f);
+            Assert.AreEqual(1f, BlastDust.Free(new Around { Rises = 0.1f }, Vec3.Zero, east, 5f));
+            Assert.AreEqual(0.54f, BlastDust.Free(new Around { Wall = 3f }, Vec3.Zero, east, 5f), 0.01f);
+            Assert.AreEqual(0f, BlastDust.Along(new Vec3(1f, 0.05f, 0f).Normalized, 1f).Y, "the side of a wall is no slope");
+        }
     }
 }

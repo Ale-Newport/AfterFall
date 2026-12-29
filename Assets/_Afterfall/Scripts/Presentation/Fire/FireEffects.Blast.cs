@@ -1,3 +1,4 @@
+using Afterfall.Core;
 using Afterfall.Domain.Audio;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Vehicles;
@@ -46,7 +47,7 @@ namespace Afterfall.Presentation
             Flash(ground, size, field.Overhead);
             if ((ground - Eye).sqrMagnitude < 120f * 120f)
             {
-                Dust(ground, size, under);
+                Dust(ground, stands ? hit.normal : Vector3.up, size, under);
                 Sparks.Throw(ground + Vector3.up * 0.3f, Vector3.up * 0.35f, Mathf.RoundToInt(Glints[Level] * Mathf.Min(size, 1.2f)), 19f * size, 1.5f, 0.017f);
                 Clods.Throw(ground, under, Mathf.RoundToInt(Torn[Level] * Mathf.Min(size, 1.3f)), 13f * Mathf.Sqrt(size));
             }
@@ -95,7 +96,8 @@ namespace Afterfall.Presentation
             }
         }
 
-        private void Dust(Vector3 ground, float size, Ground under)
+        /// <summary>A ring of dust driven along the ground, which faces <paramref name="up"/>.</summary>
+        private void Dust(Vector3 ground, Vector3 up, float size, Ground under)
         {
             // Under grass there is earth.
             (float r, float g, float b) = TyreRules.DustColour(under == Ground.Grass || under == Ground.Mud ? Ground.Dirt : under);
@@ -106,19 +108,22 @@ namespace Afterfall.Presentation
             var colour = new Color(r * soot, g * soot, b * soot, Mathf.Lerp(0.6f, 0.78f, Mathf.InverseLerp(0.5f, 1f, size)));
             int count = Mathf.RoundToInt(Dusts[Level] * Mathf.Clamp(size, 0.8f, 1.3f));
             float turn = Random.value * 6.28f;
+            var faces = new Vec3(up.x, up.y, up.z);
             for (int i = 0; i < count; i++)
             {
                 float a = turn + (i + Random.Range(-0.35f, 0.35f)) * Mathf.PI * 2f / count, push = Mathf.Lerp(9f, 17f, Mathf.Sqrt(Random.value)) * size;
-                var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                Vector3 from = ground + way * (0.5f * size) + Vector3.up * 0.25f;
+                Vec3 along = BlastDust.Along(faces, a);
+                var way = new Vector3(along.X, along.Y, along.Z);
+                Vector3 from = ground + way * (0.5f * size);
                 const float drag = 2.6f;
-                float room = Free(from, way, push / drag), grown = Random.Range(1.7f, 2.9f) * wide * Mathf.Lerp(0.5f, 1f, room);
+                float room = BlastDust.Free(Space, from.ToSim(), along, push / drag), grown = Random.Range(1.7f, 2.9f) * wide * Mathf.Lerp(0.5f, 1f, room);
                 Puffs.Release(new Puffs.Puff
                 {
                     // Its middle climbs as it swells, or the ground would cut it off in a line. It is wide from the start: small ones
                     // driven apart would be a row of bushes.
-                    At = from, Push = way * (push * room) + Vector3.up * (0.75f * grown), Drag = drag, Rise = 0.035f * grown, Wind = 0.35f,
-                    Radius = 0.9f * wide, Grown = grown, Seconds = Random.Range(3f, 6.5f), Colour = colour, Glow = FireMaterials.Warm * 0.8f, GlowSeconds = 0.35f
+                    At = from + Vector3.up * 0.25f, Push = way * (push * room) + Vector3.up * (0.75f * grown), Drag = drag, Rise = 0.035f * grown, Wind = 0.35f,
+                    // Puffs of one size and one moment would all be the same picture (Puffs.shader).
+                    Radius = Random.Range(0.8f, 1f) * wide, Grown = grown, Seconds = Random.Range(3f, 6.5f), Colour = colour, Glow = FireMaterials.Warm * 0.8f, GlowSeconds = 0.35f
                 });
             }
             // Indoors it shakes the dust out of the ceiling.
