@@ -92,7 +92,11 @@ namespace Afterfall.Presentation
             yield return LastPicture(gc, picture);
             if (block != null)
             {
-                Check(scene != null && scene.Blocked > 0, $"What stands in a street and in no plan is found there ({scene?.Blocked} times)");
+                // It is not even looked for where something moved on that street just then: the bus takes a quiet one before.
+                DepartureWay taken = scene?.Way;
+                Afterfall.Core.Vec3 there = ways[0].At(6f, out _, out _);
+                bool past = taken == null || Enumerable.Range(0, (int)taken.Length + 1).All(m => Afterfall.Core.Vec3.DistanceXZ(taken.At(m, out _, out _), there) > 3f);
+                Check(scene != null && (scene.Blocked > 0 || past), $"What stands in a street and in no plan is found there ({scene?.Blocked} times) or never met");
                 Destroy(block);
             }
             game.World.Evacuation.Left = null;

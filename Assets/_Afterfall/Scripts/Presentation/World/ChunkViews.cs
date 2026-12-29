@@ -377,6 +377,7 @@ namespace Afterfall.Presentation
                     if (_cityBuffers.Count > 0) DetailedReuses++;
                     var kit = _cityBuffers.Count > 0 ? _cityBuffers.Pop() : new CityMesher.Kit();
                     var traces = Traces;
+                    WorldLayout layout = _layout;
                     StreetWindows windows = v.PendingWindows = StreetWindows.In(_gc.Session.World, c);
                     v.Pending = _gc.PrepareScenery(() =>
                     {
@@ -385,7 +386,7 @@ namespace Afterfall.Presentation
                         if (traces != null)
                         {
                             List<DecorPiece> left = traces(c, at);
-                            CityMesher.Aftermath(kit, c, left, windows, prep.Origin);
+                            CityMesher.Aftermath(kit, layout, c, left, windows, prep.Origin);
                             prep.Burnt = left.FindAll(p => p.Kind == DecorKind.Wreck);
                         }
                         kit.Pack();

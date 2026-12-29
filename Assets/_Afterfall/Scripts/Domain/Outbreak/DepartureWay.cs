@@ -130,6 +130,24 @@ namespace Afterfall.Domain.Outbreak
             return false;
         }
 
+        /// <summary>
+        /// The ways the bus may take now, in the order they are tried: none where it would stand on somebody, or where a bus of the
+        /// city is <paramref name="coming"/>. Those with nothing on the part that is seen come first (<paramref name="quiet"/> of
+        /// them), for on the others it might have to wait before it has got anywhere.
+        /// </summary>
+        public static List<DepartureWay> Open(List<DepartureWay> ways, StreetThings moving, StreetThings coming, out int quiet)
+        {
+            var open = new List<DepartureWay>();
+            quiet = 0;
+            foreach (DepartureWay way in ways)
+            {
+                if (way.Taken(moving) || way.Crosses(coming)) continue;
+                if (way.Crosses(moving)) open.Add(way);
+                else open.Insert(quiet++, way);
+            }
+            return open;
+        }
+
         // ------------------------------------------------------------------ the search
 
         private readonly struct Link
@@ -453,6 +471,18 @@ namespace Afterfall.Domain.Outbreak
             foreach (Colony.ColonistState c in world.Colonists.Values) Add(c.Position, .5f);
             for (int i = 0; services != null && i < services.Count; i++)
                 if (services[i].DefId == ServiceBus) AddCar(services[i].Position, services[i].Yaw, DepartureWay.HalfWidth, DepartureWay.HalfLength);
+        }
+
+        /// <summary>Adds the way that whoever is on a crossing still has before them: they will be in the street when the bus comes.</summary>
+        public void Walkers(StreetTraffic traffic)
+        {
+            foreach (StreetTraffic.District area in traffic.Nearby)
+            {
+                if (!area.Walking || !area.Shown || area.Panic != null) continue;
+                Vec3 from = area.Position, to = area.Returning ? area.A : area.B;
+                float far = Vec3.DistanceXZ(from, to);
+                for (float m = 1f; m < far; m++) Add(Vec3.Lerp(from, to, m / far), .5f);
+            }
         }
 
         private void AddCars(IReadOnlyList<StreetTraffic.Car> cars)

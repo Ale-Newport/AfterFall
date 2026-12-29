@@ -118,8 +118,9 @@ namespace Afterfall.Presentation
             var paint = kit[Mat(Surface.PaintedMetal, new Color(.06f, .41f, .29f))];
             var trim = kit[WhitePaint];
             var frame = kit[DarkMetal];
-            paint.Sphere(HullAt, Hull, 2);
-            kit[ServiceGlass].Sphere(new Vector3(0, 1.79f, 1.2f), new Vector3(1.06f, .96f, 1.54f), 2);
+            // They cut through each other at a flat angle: with larger faces the edge of the bubble wanders to and fro.
+            paint.Sphere(HullAt, Hull, 3);
+            kit[ServiceGlass].Sphere(new Vector3(0, 1.79f, 1.2f), new Vector3(1.06f, .96f, 1.54f), 3);
             trim.Box(new Vector3(0, 2.6f, -.4f), new Vector3(1.38f, .58f, 2.45f), null, .27f);
             frame.Cylinder(new Vector3(0, 2.75f, -.3f), new Vector3(0, 3.3f, -.3f), .11f, .11f, 12);
             paint.Cylinder(new Vector3(0, 1.53f, -1.1f), new Vector3(0, 2.02f, -6), .68f, .14f, 12);

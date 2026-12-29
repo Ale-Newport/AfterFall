@@ -133,18 +133,18 @@ namespace Afterfall.Presentation
             var buses = new StreetThings();
             buses.Clear(_post.At, DepartureWay.Reach + DepartureWay.Longest);
             buses.Timetable(Session.World, Session.Outbreak, DepartureRun.LongestSeconds);
+            _moving.Walkers(Session.Traffic);
+            List<DepartureWay> open = DepartureWay.Open(ways, _moving, buses, out int quiet);
             float best = Watchable;
-            int solid = 0, taken = 0, unseen = 0;
-            foreach (DepartureWay way in ways)
+            int solid = 0, unseen = 0;
+            for (int i = 0; i < open.Count; i++)
             {
+                // Any that can be watched and has nothing on it is better than one on which the bus would have to wait.
+                if (i == quiet && _way != null) break;
+                DepartureWay way = open[i];
                 if (!Free(way))
                 {
                     solid++;
-                    continue;
-                }
-                if (way.Taken(_moving) || way.Crosses(buses))
-                {
-                    taken++;
                     continue;
                 }
                 float seen = Stand(way, out Vec3 stand);
@@ -155,7 +155,7 @@ namespace Afterfall.Presentation
                 _stand = stand;
                 if (seen >= Good) break;
             }
-            Chosen = $"{ways.Count} ways, {solid} blocked, {taken} with somebody on them or a bus of the city to come, {unseen} out of sight: " +
+            Chosen = $"{ways.Count} ways, {ways.Count - open.Count} with somebody at their beginning or a bus of the city to come, {open.Count - quiet} on which something moves, {solid} blocked, {unseen} out of sight: " +
                 (_way == null ? "none" : $"{_way.Length:0} m along a street {_way.StreetWidth:0.0} m wide, {Vec3.DistanceXZ(_way.At(0f, out _, out _), _post.At):0} m from the post, {best * 100f:0}% in sight");
         }
 

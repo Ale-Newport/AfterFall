@@ -18,6 +18,14 @@ namespace Afterfall.Presentation
             _controlMaps = data.alphamapTextures;
         }
 
+        /// <summary>Puts newly painted ground in the place of the old, which is released. Heights and collider stay.</summary>
+        internal void Repaint(GroundTile ground)
+        {
+            GetComponent<Terrain>().materialTemplate = ground.Material;
+            _ground?.Release();
+            _ground = ground;
+        }
+
         private void OnDestroy()
         {
             if (_data != null) Destroy(_data);
