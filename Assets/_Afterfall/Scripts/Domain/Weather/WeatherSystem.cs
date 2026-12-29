@@ -95,7 +95,10 @@ namespace Afterfall.Domain.Weather
             if (!s.Initialized) Initialize(s);
             if (!Enabled) return;
             double now = Now;
+            // After a jump of the clock several fronts have passed at once: what is told is how the sky has changed, not each of them.
+            WeatherKind before = s.Kind;
             while (now >= s.EndsAt) BeginFront(s, s.NextKind, s.EndsAt);
+            Tell(before, s.Kind);
             ForetellStorm(s, now);
             ColdSnaps(s, now);
             WeatherReadout r = Current;
@@ -127,6 +130,10 @@ namespace Afterfall.Domain.Weather
             s.EndsAt = at + Math.Max(0.1, WeatherTuning.RollDurationHours(kind, _rng)) * Hour;
             bool calm = s.EndsAt < WeatherTuning.CalmStartHours * Hour;
             s.NextKind = WeatherTuning.RollNext(kind, _world.Settings.WeatherSeverity, calm, _rng);
+        }
+
+        private void Tell(WeatherKind old, WeatherKind kind)
+        {
             if (old == kind) return;
             _bus?.Publish(new WeatherChanged(old, kind));
             string msg = Announce(old, kind);
@@ -203,7 +210,8 @@ namespace Afterfall.Domain.Weather
             }
             if (now >= s.ColdSnapEndAt)
             {
-                _bus?.Publish(new Notification("The cold snap is over. The air softens.", Severity.Info));
+                // One that came and went in a jump of the clock was never felt.
+                if (s.ColdSnapAnnounced) _bus?.Publish(new Notification("The cold snap is over. The air softens.", Severity.Info));
                 ScheduleColdSnap(s, now, 2 + _rng.Range(0, 2));
                 return;
             }
@@ -237,7 +245,9 @@ namespace Afterfall.Domain.Weather
         {
             WeatherState s = _world.Weather;
             if (!s.Initialized) Initialize(s);
+            WeatherKind before = s.Kind;
             BeginFront(s, kind, instant ? Now - WeatherTuning.FrontBlendHours * Hour : Now);
+            Tell(before, kind);
             s.EndsAt = Now + hours * Hour;
             if (instant) s.PreviousKind = kind;
         }
