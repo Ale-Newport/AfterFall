@@ -81,17 +81,17 @@ namespace Afterfall.Presentation
         /// Turns a clear-sky look into the same moment under weather: clouds grey and darken the sky,
         /// soften the sun and its shadows and hide the stars; rain and storms thicken the fog. By day the
         /// light the sun loses comes from the whole sky instead, so an overcast noon stays a noon, under trees too. After
-        /// sunset clouds take nothing from what the sky gives, but it comes from overhead and less of it from the side; and rain
-        /// spreads as much light as the wet earth swallows, so that the ground is no black hole under whoever stands on it: no
-        /// night is lighter for its clouds, and no evening darker than the night after it. A lightning
-        /// <paramref name="flash"/> (0–1) briefly lights everything a cold blue-white.
+        /// sunset clouds take nothing from what the sky gives, but it comes from overhead and less of it from the side; and while the
+        /// ground is <paramref name="wet"/> (0–1), long after the rain too, the sky gives as much more as the dark earth swallows, so
+        /// that it is no black hole under whoever stands on it: no night is lighter for its clouds, and no evening darker than the
+        /// night after it. A lightning <paramref name="flash"/> (0–1) briefly lights everything a cold blue-white.
         /// </summary>
-        public static SkyLook ApplyWeather(SkyLook look, float cloud, float rain, float storm, float flash)
+        public static SkyLook ApplyWeather(SkyLook look, float cloud, float rain, float storm, float flash, float wet)
         {
             float o = Mathf.Clamp01((cloud - 0.15f) / 0.85f);
             // How much of a day it is. What falls from the sky at night makes up for the dark of wet earth (AfterfallWet.hlsl: 0.7).
             float day = Mathf.Clamp01(look.SunIntensity / 1.8f), spread = o * day, night = 1f - day;
-            float glow = 0.175f * Mathf.Clamp01(rain / 0.6f) * night, aside = 0.05f * o * night;
+            float glow = 0.175f * Mathf.Clamp01(wet) * night, aside = 0.05f * o * night;
             float dim = 1f - 0.32f * o + 0.12f * spread - 0.18f * storm;
             // At night the sky keeps more of its light than by day: woods and roofs stay outlines against it, however thick the clouds.
             look.Zenith = Grey(look.Zenith, 0.7f * o, dim + 0.1f * o * night);

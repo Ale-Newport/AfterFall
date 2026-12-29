@@ -27,10 +27,11 @@ namespace Afterfall.Tests
         // A white shirt, and what is left of it in the rain (AfterfallWetSurface over the smoothness of cloth in CharacterModels).
         private const double Shirt = 0.757, Drenched = 0.7;
 
-        private static SkyLook Look(double hour, WeatherKind sky) =>
-            SkyPalette.ApplyWeather(SkyPalette.Evaluate(Elevation(hour)), WeatherTuning.Cloud(sky), WeatherTuning.Rain(sky), WeatherTuning.Storm(sky), 0f);
+        private static SkyLook Look(double hour, WeatherKind sky, float wet) =>
+            SkyPalette.ApplyWeather(SkyPalette.Evaluate(Elevation(hour)), WeatherTuning.Cloud(sky), WeatherTuning.Rain(sky), WeatherTuning.Storm(sky), 0f, wet);
 
-        private static double Film(WeatherKind sky)
+        // How wet a sky leaves the ground in the end; it stays so for hours after the rain.
+        private static float Film(WeatherKind sky)
         {
             var wet = new GroundWetness();
             wet.Settle(WeatherTuning.Rain(sky));
@@ -40,22 +41,24 @@ namespace Afterfall.Tests
         /// <summary>
         /// What leaf litter on the ground looks like in the picture, from 0 to 255, darker where the rain has soaked it: the light of
         /// the sky and of the sun or the moon, or in the shade what the shadows leave of them (<paramref name="shining"/>: not even that).
+        /// <paramref name="film"/>: as wet as an earlier rain has left it.
         /// </summary>
-        private static double Ground(double hour, WeatherKind sky, bool open = false, bool shining = true)
+        private static double Ground(double hour, WeatherKind sky, bool open = false, bool shining = true, float film = 0f)
         {
-            SkyLook look = Look(hour, sky);
+            film = Math.Max(film, Film(sky));
+            SkyLook look = Look(hour, sky, film);
             float day = (float)(hour / 24.0 % 1.0);
             double sun = Math.Max(0.0, SkyPalette.SunDirection(day).y), moon = Math.Max(0.0, SkyPalette.MoonDirection(day).y);
             double shine = look.SunIntensity * sun * Light(look.SunLight);
             if (look.SunIntensity <= 0.005f) shine = look.MoonIntensity * Math.Min(1.0, moon * 6.0) * moon * Light(SkyPalette.MoonLight);
             double falls = Light(look.AmbientSky) + (shining ? shine * (open ? 1.0 : 1.0 - look.ShadowStrength) : 0.0);
-            return Shown(look, Litter * (1.0 - (1.0 - Soaked) * Film(sky)) * falls + Sheen * Light(look.Horizon));
+            return Shown(look, Litter * (1.0 - (1.0 - Soaked) * film) * falls + Sheen * Light(look.Horizon));
         }
 
         /// <summary>The back of whoever stands on it, away from the moon: most of its light comes from the side, as in the tour's pictures.</summary>
         private static double Back(double hour, WeatherKind sky)
         {
-            SkyLook look = Look(hour, sky);
+            SkyLook look = Look(hour, sky, Film(sky));
             return Shown(look, Shirt * (1.0 - (1.0 - Drenched) * Film(sky)) * (0.86 * Light(look.AmbientEquator) + 0.14 * Light(look.AmbientSky)));
         }
 
@@ -114,6 +117,19 @@ namespace Afterfall.Tests
             TestContext.WriteLine($"{sky}: {darkest:0.0} at the darkest, {Ground(22.4, sky, true):0.0} in the open at ten, {Ground(19.5, sky):0.0} at dusk");
             Assert.That(darkest, Is.GreaterThan(9.0), "dry or wet: below that earth, roots and stones run together");
             Assert.That(Ground(24.5, sky, shining: false), Is.LessThan(Ground(18.0, sky) * 0.8), "It is a night all the same");
+        }
+
+        [Test]
+        public void TheGroundIsNoDarkerForTheRainThatIsOver([Values(WeatherKind.Clear, WeatherKind.Overcast)] WeatherKind sky)
+        {
+            // Wet earth is darker than dry one until it has dried, which takes most of a night.
+            foreach (double hour in Evening.Where(h => Elevation(h) <= -1.5f))
+                foreach (float film in new[] { 0.25f, 0.5f, 1f })
+                {
+                    double under = Ground(hour, sky, film: film), open = Ground(hour, sky, true, film: film);
+                    Assert.That(under, Is.GreaterThan(9.0).And.LessThan(Ground(hour, sky) * 1.05), $"{hour:0.00}, under trees, {film:0.00} wet");
+                    Assert.That(open, Is.GreaterThan(Ground(hour, WeatherKind.Storm, true) * 0.97).And.LessThan(Ground(hour, sky, true) * 1.05), $"{hour:0.00}, in the open, {film:0.00} wet");
+                }
         }
 
         [Test]
