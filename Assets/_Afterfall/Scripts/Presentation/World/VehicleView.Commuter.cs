@@ -15,13 +15,17 @@ namespace Afterfall.Presentation
             /// <summary>Metres within which its wheels turn, somebody sits in it, and its brake lights burn.</summary>
             private const float Rolls = 46f, Manned = 40f, Brakes = 100f;
 
+            /// <summary>Metres over which its bend is measured; after a longer leap it has been put somewhere else.</summary>
+            private const float Bend = 0.4f, Leap = 3f;
+
             internal readonly Transform Root;
             private readonly Bodywork _body;
             private readonly GameObject _glow;
-            private readonly float _radius;
+            private readonly VehicleDefinition _def;
             private readonly uint _look;
             private HumanoidRig _driver;
-            private float _driverTime;
+            private float _driverTime, _yaw, _wanted, _steer, _heldAt;
+            private Vector3 _from;
 
             /// <summary>Where its headlights shine from, in its own frame.</summary>
             internal readonly Vector3 Headlight;
@@ -48,7 +52,7 @@ namespace Afterfall.Presentation
                     hull.convex = true;
                     hull.sharedMesh = solid;
                 }
-                _radius = def.WheelRadius;
+                _def = def;
                 _look = LookOf(state, def);
                 _body = new Bodywork(Root, kit, "Through traffic", NumberPlates.Of(state)) { Bits = _look };
                 // A police car and an ambulance leave the factory with one.
@@ -72,14 +76,33 @@ namespace Afterfall.Presentation
                 _body.Live = rolls;
                 if (rolls)
                 {
-                    Quaternion turn = Quaternion.Euler(car.Metres / _radius * Mathf.Rad2Deg % 360f, 0f, 0f);
-                    foreach (Transform wheel in _body.Wheels) wheel.localRotation = turn;
+                    Steer(v.Yaw);
+                    Quaternion turn = Quaternion.Euler(car.Metres / _def.WheelRadius * Mathf.Rad2Deg % 360f, 0f, 0f), front = Quaternion.Euler(0f, _steer * _def.MaxSteerDegrees, 0f) * turn;
+                    for (int i = 0; i < 4; i++) _body.Wheels[i].localRotation = i < 2 ? front : turn;
+                    float kmh = car.Speed * 3.6f;
+                    _body.Turn(_steer, kmh / Art.CarForge.SpeedEnd, (Idles + kmh * RevsPerKmh) / Art.CarForge.RevsEnd, 0.6f);
                 }
                 Drive(v, distanceSquared);
             }
 
+            /// <summary>Its engine, for the needle alone: turns a minute at rest and what each kilometer an hour adds.</summary>
+            private const float Idles = 800f, RevsPerKmh = 32f;
+
+            /// <summary>The wheel follows the bend the car drives: it goes along its route and knows no steering. Standing it stays as it is.</summary>
+            private void Steer(float yaw)
+            {
+                float moved = Vector3.Dot(Root.position - _from, Root.forward);
+                if (Mathf.Abs(moved) > Bend)
+                {
+                    _wanted = Mathf.Abs(moved) > Leap ? 0f : HandlingRules.SteerFor(Mathf.DeltaAngle(_yaw, yaw), moved, _def.WheelFrontZ - _def.WheelRearZ, _def.MaxSteerDegrees);
+                    _from = Root.position;
+                    _yaw = yaw;
+                }
+                _steer = HandlingRules.Steer(_steer, _wanted, Time.deltaTime);
+            }
+
             /// <summary>How its driver holds the wheel; null while nobody is seen in it.</summary>
-            internal Grasp? Held => _driver == null || !_driver.gameObject.activeSelf ? (Grasp?)null : new Grasp(_driver, Root, Art.CarGrips.Rim(_body.Kit.Figures, false, 0f), Art.CarGrips.Rim(_body.Kit.Figures, true, 0f));
+            internal Grasp? Held => _driver == null || !_driver.gameObject.activeSelf ? (Grasp?)null : new Grasp(_driver, Root, Art.CarGrips.Rim(_body.Kit.Figures, false, _heldAt), Art.CarGrips.Rim(_body.Kit.Figures, true, _heldAt));
 
             private void Drive(VehicleState v, float distanceSquared)
             {
@@ -99,7 +122,8 @@ namespace Afterfall.Presentation
                 if (!near) return;
                 _driverTime += Time.deltaTime;
                 if (distanceSquared > 16f * 16f && _driverTime < 1f / 15f) return;
-                _driver.SetGrips(Hold(Root, Art.CarGrips.Rim(f, false, 0f)), Hold(Root, Art.CarGrips.Rim(f, true, 0f)));
+                _heldAt = _steer;
+                _driver.SetGrips(Hold(Root, Art.CarGrips.Rim(f, false, _heldAt)), Hold(Root, Art.CarGrips.Rim(f, true, _heldAt)));
                 _driver.Animate(0f, false, true, _driverTime);
                 _driverTime = 0f;
             }

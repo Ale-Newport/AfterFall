@@ -247,6 +247,56 @@ namespace Afterfall.Tests.EditMode
             Assert.LessOrEqual(before.Count, 2);
         }
 
+        /// <summary>The wheel of a car that goes along its route, worked out from the bend it drives: straight on it stands still, in a turn it goes the right way round.</summary>
+        [Test]
+        public void TheDrivers_SteerIntoTheirBends()
+        {
+            // On a circle the angle is that of the wheelbase to the radius; backing up it is the same one.
+            Assert.AreEqual(0f, HandlingRules.SteerFor(0f, 1f, 2.6f, 34f), 1e-5f);
+            float ten = (float)(Math.Atan(2.6 / 10.0) * 180 / Math.PI) / 34f, turned = (float)(0.5 / 10.0 * 180 / Math.PI);
+            Assert.AreEqual(ten, HandlingRules.SteerFor(turned, 0.5f, 2.6f, 34f), 1e-3f, "to the right");
+            Assert.AreEqual(-ten, HandlingRules.SteerFor(-turned, 0.5f, 2.6f, 34f), 1e-3f, "to the left");
+            Assert.AreEqual(ten, HandlingRules.SteerFor(-turned, -0.5f, 2.6f, 34f), 1e-3f, "backwards");
+            Assert.AreEqual(1f, HandlingRules.SteerFor(80f, 0.5f, 2.6f, 34f));
+            Assert.AreEqual(0f, HandlingRules.SteerFor(80f, 0f, 2.6f, 34f));
+
+            GameSession g = City();
+            foreach (StreetTraffic.Car car in g.Traffic.Cars.Take(4))
+            {
+                VehicleDefinition def = TestSupport.Content.Vehicles[car.Vehicle.DefId];
+                float wheel = 0f, wanted = 0f, last = 0f, still = 0f, bends = 0f, wrong = 0f, most = 0f, jerk = 0f;
+                Vec3 from = car.Route.Sample(0, out Vec3 was, out _);
+                float yaw = Yaw(was);
+                const float dt = 1f / 60f;
+                for (double t = dt; t < car.Route.Period; t += dt)
+                {
+                    Vec3 p = car.Route.Sample(t, out Vec3 way, out _);
+                    float moved = (p.X - from.X) * way.X + (p.Z - from.Z) * way.Z, round = MathF.IEEERemainder(Yaw(way) - yaw, 360f);
+                    if (MathF.Abs(moved) > 0.4f)
+                    {
+                        wanted = HandlingRules.SteerFor(round, moved, def.WheelFrontZ - def.WheelRearZ, def.MaxSteerDegrees);
+                        from = p;
+                        yaw = Yaw(way);
+                    }
+                    wheel = HandlingRules.Steer(wheel, wanted, dt);
+                    jerk = MathF.Max(jerk, MathF.Abs(wheel - last));
+                    last = wheel;
+                    most = MathF.Max(most, MathF.Abs(wheel));
+                    if (MathF.Abs(wanted) < 0.02f) still += dt;
+                    if (MathF.Abs(wanted) < 0.15f) continue;
+                    bends += dt;
+                    if (wheel * wanted < 0f) wrong += dt;
+                }
+                TestContext.WriteLine($"{car.Vehicle.SeedKey} {car.Vehicle.DefId}: {bends:0.0} of {car.Route.Period:0} s in bends, {wrong:0.00} s with the wheel the wrong way, at most {most:0.00}, {still:0.0} s straight on");
+                Assert.Greater(still, car.Route.Period * 0.8f, "straight on the wheel does not tremble");
+                Assert.Greater(most, 0.3f, "they go round corners");
+                Assert.Less(wrong, bends * 0.1f, "with the bend, not against it");
+                Assert.Less(jerk, HandlingRules.ReturnRate * dt + 1e-4f);
+            }
+        }
+
+        private static float Yaw(Vec3 way) => (float)(Math.Atan2(way.X, way.Z) * 180 / Math.PI);
+
         [Test]
         public void TheSirens_AreAPoliceCarAndAnAmbulance_AndTheSameAfterLoading()
         {
