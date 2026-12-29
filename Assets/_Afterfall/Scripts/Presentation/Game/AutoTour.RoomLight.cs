@@ -19,6 +19,7 @@ namespace Afterfall.Presentation
         {
             _scenes["room_light"] = gc => WithoutInterface(gc, RoomLightScene(gc));
             _scenes["room_lift"] = RoomLiftScene;
+            _scenes["room_walls"] = gc => WithoutInterface(gc, RoomWallsScene(gc));
         }
 
         /// <summary>
