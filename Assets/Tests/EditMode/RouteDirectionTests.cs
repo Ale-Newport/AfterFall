@@ -173,6 +173,28 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void ARoutePlannedAgain_DoesNotCountTheSameStepsTwice()
+        {
+            RoadNetwork net = Straight();
+            var m = new Mover(P(1000f, 2f));
+            m.Take(net.Route(m.At, P(10f, 0f)));
+            // Eight metres back for something left behind, while the streets of three new chunks come in one after the other.
+            for (int i = 1; i <= 4; i++)
+            {
+                m.Go(P(1000f + i * 2f, 2f), 1.6f);
+                m.Take(net.Route(m.At, P(10f, 0f)));
+            }
+            Assert.IsFalse(m.Against, "eight metres are eight metres");
+            m.Go(P(1016f, 2f), 1.6f);
+            Assert.IsTrue(m.Against);
+            Assert.That(m.SaidAfter, Is.InRange(11f, 15f));
+            m.Go(P(1013.5f, 2f), 1.6f);
+            for (int i = 0; i < 4; i++) m.Take(net.Route(m.At, P(10f, 0f)));
+            Assert.IsTrue(m.Against, "nor does one step back along the route become two");
+            Assert.AreEqual(1, m.Changes);
+        }
+
+        [Test]
         public void StandingStillChangesNothing()
         {
             RoadNetwork net = Straight();

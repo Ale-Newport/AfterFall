@@ -113,7 +113,9 @@ namespace Afterfall.Domain.World
         /// </summary>
         public void Take(RoadRoute route)
         {
-            if (route == null || _route == null || Vec3.DistanceXZ(route.Destination, _route.Destination) > 1f) Settle(0f);
+            bool same = route != null && _route != null && Vec3.DistanceXZ(route.Destination, _route.Destination) <= 1f;
+            // What the last steps come to is counted anew below, and not on top of what they came to on the old route.
+            Settle(same && Against ? 1f : 0f);
             _route = route;
             _hint = 0;
             if (route == null || !_placed) return;
