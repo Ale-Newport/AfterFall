@@ -203,10 +203,11 @@ namespace Afterfall.Presentation.Art.Items
             float w = 0.34f, h = 0.26f, d = 0.1f;
             m.Surface = a.Flag("canvas") ? ItemSurface.Fabric : ItemSurface.Leather;
             Prim.RoundBox(m, Xf.Move(0f, h * 0.5f, 0f), w, h, d, 0.3f, body, 16);
-            Rgba flap = body.Darker(0.08f);
+            // Lighter than the body, which shows below it: a flap of the same colour made one dark block of the two.
+            Rgba flap = body.Lighter(0.14f);
             Prim.Box(m, Xf.Move(0f, h + 0.004f, 0f), w * 0.98f, 0.01f, d * 1.02f, flap);
             var o = new List<float>();
-            float fy0 = 0.07f, r = 0.04f;
+            float fy0 = 0.095f, r = 0.05f;
             o.Add(-w * 0.49f);
             o.Add(h + 0.008f);
             for (int i = 0; i <= 5; i++)
@@ -231,13 +232,15 @@ namespace Afterfall.Presentation.Art.Items
                 BagBuckle(m, Xf.Move(x, 0.085f, d * 0.5f + 0.016f), 0.034f, 0.03f, buckle);
                 m.Surface = ItemSurface.Leather;
             }
-            var arc = new List<P3>();
-            for (int i = 0; i <= 14; i++)
+            // The shoulder strap has fallen: loosely over the top and down beside the bag. Standing up in a bow it made a padlock of it.
+            float x1 = w * 0.5f;
+            WearRibbon(m, Xf.Identity, new[]
             {
-                float t = MathF.PI * i / 14f;
-                arc.Add(new P3(-(w * 0.5f + 0.005f) * MathF.Cos(t), h * 0.75f + 0.32f * MathF.Pow(Math.Max(0f, MathF.Sin(t)), 0.8f), 0f));
-            }
-            WearRibbon(m, Xf.Identity, arc.ToArray(), P3.Forward, 0.006f, 0.035f, strap);
+                new P3(-x1 - 0.004f, h * 0.72f, 0f), new P3(-x1 - 0.006f, h * 0.95f, -0.004f), new P3(-x1 * 0.86f, h + 0.036f, -0.01f), new P3(-x1 * 0.45f, h + 0.052f, -0.014f),
+                new P3(x1 * 0.1f, h + 0.044f, -0.014f), new P3(x1 * 0.62f, h + 0.048f, -0.008f), new P3(x1 + 0.022f, h + 0.02f, 0.004f), new P3(x1 + 0.066f, h * 0.7f, 0.018f),
+                new P3(x1 + 0.082f, h * 0.36f, 0.028f), new P3(x1 + 0.074f, 0.045f, 0.034f), new P3(x1 + 0.05f, 0.012f, 0.032f), new P3(x1 + 0.026f, 0.04f, 0.022f),
+                new P3(x1 + 0.01f, h * 0.36f, 0.008f), new P3(x1 + 0.004f, h * 0.72f, 0f)
+            }, P3.Forward, 0.034f, 0.009f, strap);
             BagScale(m, BagSize(a));
         }
 
