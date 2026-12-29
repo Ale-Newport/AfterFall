@@ -7,7 +7,7 @@ using Afterfall.Domain.World;
 
 namespace Afterfall.Services
 {
-    /// <summary>Where fuel comes from or goes: a gas station pump, a vehicle's tank, or a jerrycan in the backpack.</summary>
+    /// <summary>Where fuel comes from or goes: a gas station pump, a vehicle's tank, or a jerrycan in the backpack or a worn bag.</summary>
     public enum FuelPoint
     {
         Pump,
@@ -15,7 +15,7 @@ namespace Afterfall.Services
         Jerrycan
     }
 
-    /// <summary>One end of a fuel transfer: a pump or vehicle by id, or a jerrycan by backpack slot.</summary>
+    /// <summary>One end of a fuel transfer: a pump or vehicle by id, or a jerrycan by its slot at hand (<see cref="Inventory.SlotsAtHand"/>).</summary>
     public struct FuelEnd
     {
         public FuelPoint Point;
@@ -106,7 +106,7 @@ namespace Afterfall.Services
                     }
                     break;
                 default:
-                    if (e.Slot >= 0 && e.Slot < Bag.SlotCount && FuelRules.IsJerrycan(Bag.GetSlot(e.Slot).ItemId))
+                    if (e.Slot >= 0 && e.Slot < Bag.SlotsAtHand && FuelRules.IsJerrycan(Bag.GetSlot(e.Slot).ItemId))
                     {
                         litres = FuelRules.CanLitres(Bag.GetSlot(e.Slot));
                         capacity = FuelRules.CanCapacityDl(Bag.Catalog) / (float)FuelRules.Dl;
@@ -171,7 +171,7 @@ namespace Afterfall.Services
             return "";
         }
 
-        private string SlotItem(int slot) => slot >= 0 && slot < Bag.SlotCount ? Bag.GetSlot(slot).ItemId : null;
+        private string SlotItem(int slot) => slot >= 0 && slot < Bag.SlotsAtHand ? Bag.GetSlot(slot).ItemId : null;
 
         private string ReachProblem(FuelEnd from, FuelEnd to)
         {

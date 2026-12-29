@@ -78,7 +78,7 @@ namespace Afterfall.Domain.Construction
         public static int ToolSlot(BuildingDefinition def, Inventory inv)
         {
             if (def == null || !def.NeedsTool || inv == null) return -1;
-            for (int i = 0; i < inv.SlotCount; i++)
+            for (int i = 0; i < inv.SlotsAtHand; i++)
             {
                 ItemStack st = inv.GetSlot(i);
                 if (st.IsEmpty || !inv.Catalog.TryGet(st.ItemId, out ItemDefinition d) || d.Tool == null) continue;

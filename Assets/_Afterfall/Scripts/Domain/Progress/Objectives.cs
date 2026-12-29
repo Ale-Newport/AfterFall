@@ -126,7 +126,7 @@ namespace Afterfall.Domain.Progress
                     n = w.Clock.Day - 1 - (w.Clock.Hours24 < 6.0 ? 1 : 0);
                     break;
                 case ObjectiveTrigger.Acquire:
-                    n = Math.Max(w.Tech.GetProgress(UnlockTrigger.AcquireItem, o.Target), o.Count > 1 ? w.Player.Inventory.Count(o.Target) : 0);
+                    n = Math.Max(w.Tech.GetProgress(UnlockTrigger.AcquireItem, o.Target), o.Count > 1 ? w.Player.Inventory.Available(o.Target) : 0);
                     break;
                 case ObjectiveTrigger.Tool:
                     n = HasTool(w, content) ? 1 : 0;
@@ -157,7 +157,7 @@ namespace Afterfall.Domain.Progress
         private static bool HasTool(WorldState w, ContentDatabase content)
         {
             Inventory bag = w.Player.Inventory;
-            for (int i = 0; i < bag.SlotCount; i++)
+            for (int i = 0; i < bag.SlotsAtHand; i++)
             {
                 ItemStack st = bag.GetSlot(i);
                 if (!st.IsEmpty && content.Items.TryGet(st.ItemId, out ItemDefinition held) && ToolActions.Satisfies(held, DismantleRules.Tools) && (!held.HasDurability || st.Durability > 0)) return true;

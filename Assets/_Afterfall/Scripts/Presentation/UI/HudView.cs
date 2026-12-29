@@ -114,7 +114,7 @@ namespace Afterfall.Presentation.UI
             {
                 _iconInventory = pack;
                 _iconVersion = pack.Version;
-                for (int i = 0; i < pack.SlotCount; i++)
+                for (int i = 0; i < pack.SlotsAtHand; i++)
                 {
                     ItemStack stack = pack.GetSlot(i);
                     if (!stack.IsEmpty && items.TryGet(stack.ItemId, out var def)) ItemIcons.Request(items, def);
@@ -201,7 +201,7 @@ namespace Afterfall.Presentation.UI
             for (int i = 0; i < def.Cost.Count && i < _costChips.Count; i++)
             {
                 ItemAmount a = def.Cost[i];
-                int have = _gc.Session.Player.Inventory.Count(a.ItemId);
+                int have = _gc.Session.Player.Inventory.Available(a.ItemId);
                 _costChips[i].Set(items.TryGet(a.ItemId, out ItemDefinition d) ? d : null, $"{d?.Name ?? a.ItemId} {have}/{a.Quantity}", have >= a.Quantity ? "good" : "warn");
             }
             PlacementResult r = _gc.Build.LastResult;

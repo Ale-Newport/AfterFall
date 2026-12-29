@@ -361,7 +361,7 @@ namespace Afterfall.Domain.Animals
             foreach (Inventory inv in sources)
             {
                 if (inv == null) continue;
-                for (int i = 0; i < inv.SlotCount; i++)
+                for (int i = 0; i < inv.SlotsAtHand; i++)
                 {
                     ItemStack st = inv.GetSlot(i);
                     if (st.IsEmpty || !inv.Catalog.TryGet(st.ItemId, out ItemDefinition d) || d.Tool == null || !d.Tool.Can(ShearAction)) continue;

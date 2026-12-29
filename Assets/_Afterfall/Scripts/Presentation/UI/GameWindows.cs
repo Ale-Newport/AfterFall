@@ -169,6 +169,7 @@ namespace Afterfall.Presentation.UI
             _woundsHead.Add(UiKit.Text("Wounds", "subtitle"));
             _woundsHead.Add(UiKit.Text("Choose a dressing, a remedy or a tool to treat one.", "muted", "pane-facts"));
             _woundsInfo = left.Put(UiKit.Text("", "wrap"));
+            _bagAid = left.Put(UiKit.Div("row", "wrap-row"));
             _lockInfo = left.Put(UiKit.Text("", "wrap"));
             _lockRow = left.Put(UiKit.Div("row", "wrap-row"));
 
@@ -281,6 +282,7 @@ namespace Afterfall.Presentation.UI
                 foreach (Wound w in vitals.Wounds) wounds.Add("• " + WoundRules.Describe(w));
                 _woundsInfo.text = string.Join("\n", wounds);
             }
+            RefreshBagAid(items);
             bool needs = Gc.Session.World.Settings.HasDistrictLinks();
             UiKit.Show(_bodyInfo, needs);
             if (needs) _bodyInfo.text = $"Hygiene {vitals.Hygiene:0}% · Bladder {vitals.Bladder:0}%";
@@ -796,12 +798,12 @@ namespace Afterfall.Presentation.UI
                 col.Add(UiKit.Text(Gc.Input.Hint(d.Description), "muted"));
                 if (unlocked)
                 {
-                    // Cost as icon chips; each one green when the backpack already holds enough.
+                    // Cost as icon chips; each one green when enough of it is at hand.
                     var cost = col.Put(UiKit.Div("formula", "cost-row"));
                     cost.Add(UiKit.Text(d.Cost.Count > 0 ? "Cost" : "Free", "muted", "cost-label"));
                     foreach (ItemAmount a in d.Cost)
                     {
-                        int have = bag.Count(a.ItemId);
+                        int have = bag.Available(a.ItemId);
                         cost.Put(new ItemChip("icon-28")).Set(Def(a.ItemId), $"{Name(a.ItemId)} {have}/{a.Quantity}", have >= a.Quantity ? "good" : "warn");
                     }
                 }

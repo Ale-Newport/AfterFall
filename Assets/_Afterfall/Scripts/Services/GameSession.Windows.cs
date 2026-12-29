@@ -303,7 +303,7 @@ namespace Afterfall.Services
             if (!PlankRules.Use(Player.Inventory)) return OpResult.Fail("materials", $"Each plank takes one wooden plank and {PlankRules.NailsEach} nails.");
             s = Touch(site);
             s.PlankHealth = PlankRules.WithOneMore(s.PlankHealth);
-            ToolActions.Wear(hammer);
+            ToolActions.Wear(CarriedTool("hammer"));
             Practise(SkillIds.Building, 2f);
             Did(Deeds.Board);
             int n = WindowRules.Planks(s);

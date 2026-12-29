@@ -35,7 +35,7 @@ namespace Afterfall.Domain.Vehicles
         /// </summary>
         public static int ChangeCan(Inventory inv, int slot, int dl)
         {
-            if (inv == null || slot < 0 || slot >= inv.SlotCount || dl == 0) return 0;
+            if (inv == null || slot < 0 || slot >= inv.SlotsAtHand || dl == 0) return 0;
             ItemStack s = inv.GetSlot(slot);
             if (s.IsEmpty || !IsJerrycan(s.ItemId) || s.Quantity != 1) return 0;
             int cap = CanCapacityDl(inv.Catalog);
@@ -51,7 +51,7 @@ namespace Afterfall.Domain.Vehicles
         {
             if (inv == null) return -1;
             int cap = CanCapacityDl(inv.Catalog);
-            for (int i = 0; i < inv.SlotCount; i++)
+            for (int i = 0; i < inv.SlotsAtHand; i++)
             {
                 ItemStack s = inv.GetSlot(i);
                 if (!s.IsEmpty && IsJerrycan(s.ItemId) && (s.ItemId == JerrycanEmpty || s.Durability < cap)) return i;
@@ -64,7 +64,7 @@ namespace Afterfall.Domain.Vehicles
         {
             if (inv == null) return -1;
             int best = -1, bestDl = 0;
-            for (int i = 0; i < inv.SlotCount; i++)
+            for (int i = 0; i < inv.SlotsAtHand; i++)
             {
                 ItemStack s = inv.GetSlot(i);
                 if (!s.IsEmpty && s.ItemId == Jerrycan && s.Durability > bestDl)

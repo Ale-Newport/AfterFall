@@ -326,14 +326,14 @@ namespace Afterfall.Presentation.UI
             _state[bar].Set(share, text);
         }
 
-        /// <summary>One row per vehicle part in the backpack: a button that fits it, or why it cannot go on.</summary>
+        /// <summary>One row per vehicle part in the backpack and the worn bags: a button that fits it, or why it cannot go on.</summary>
         private void FillParts(VehicleState v, VehicleDefinition def)
         {
             _parts.Clear();
             Inventory bag = Gc.Session.Player.Inventory;
             ItemCatalog items = Gc.Session.Content.Items;
             int shown = 0;
-            for (int i = 0; i < bag.SlotCount; i++)
+            for (int i = 0; i < bag.SlotsAtHand; i++)
             {
                 ItemStack st = bag.GetSlot(i);
                 if (st.IsEmpty || !items.TryGet(st.ItemId, out ItemDefinition part) || !VehicleFitRules.IsPart(part)) continue;
@@ -349,7 +349,7 @@ namespace Afterfall.Presentation.UI
                 shown++;
             }
             if (shown == 0)
-                _parts.Add(UiKit.Text("No vehicle parts in your backpack. Wheels, brakes, panels, glass and the like turn up in garages and workshops.", "muted"));
+                _parts.Add(UiKit.Text("You carry no vehicle parts. Wheels, brakes, panels, glass and the like turn up in garages and workshops.", "muted"));
         }
 
         private void ToggleLightbar()

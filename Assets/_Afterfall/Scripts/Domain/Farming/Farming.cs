@@ -200,7 +200,7 @@ namespace Afterfall.Domain.Farming
             if (!from.TryAdd("empty_bottle", 1))
             {
                 // Put the water back (its space was just freed) rather than destroy the bottle.
-                from.TryAdd("water_bottle", 1);
+                from.PutBack(new ItemStack("water_bottle", 1));
                 return OpResult.Fail("inventory_full", "Make room for the empty bottle first.");
             }
             plot.Crop.Water = 100f;
@@ -263,7 +263,7 @@ namespace Afterfall.Domain.Farming
             }
             if (!inv.TryRemove(def.Id, 1)) return false;
             if (string.IsNullOrEmpty(def.Garden.Empty) || inv.TryAdd(def.Garden.Empty, 1)) return true;
-            inv.TryAdd(def.Id, 1);
+            inv.PutBack(new ItemStack(def.Id, 1));
             return false;
         }
 
@@ -311,7 +311,7 @@ namespace Afterfall.Domain.Farming
         /// <summary>The slot of a tool in <paramref name="inv"/> that reaps (a scythe, a sickle), or -1.</summary>
         public int ReapingTool(Inventory inv)
         {
-            for (int i = 0; i < inv.SlotCount; i++)
+            for (int i = 0; i < inv.SlotsAtHand; i++)
             {
                 ItemStack st = inv.GetSlot(i);
                 if (!st.IsEmpty && _content.Items.TryGet(st.ItemId, out ItemDefinition d) && d.Tool != null && d.Tool.Can("reap")) return i;

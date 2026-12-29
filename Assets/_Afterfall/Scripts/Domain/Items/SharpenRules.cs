@@ -21,7 +21,7 @@ namespace Afterfall.Domain.Items
         /// <summary>The slot of a sharpener in <paramref name="inv"/> other than <paramref name="except"/>, or -1.</summary>
         public static int SharpenerSlot(Inventory inv, int except = -1)
         {
-            for (int i = 0; i < inv.SlotCount; i++)
+            for (int i = 0; i < inv.SlotsAtHand; i++)
             {
                 if (i == except) continue;
                 ItemStack st = inv.GetSlot(i);

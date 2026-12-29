@@ -26,7 +26,7 @@ namespace Afterfall.Domain.Crafting
 
         /// <summary>
         /// Whether <paramref name="recipe"/> can be crafted from <paramref name="source"/>. Tools are looked for in
-        /// <paramref name="toolSources"/> (the backpack, then storage within reach), or in <paramref name="source"/> alone.
+        /// <paramref name="toolSources"/> (the backpack with the worn bag, then storage within reach), or in <paramref name="source"/> alone.
         /// </summary>
         public static CraftCheck Check(RecipeDefinition recipe, Inventory source, TechnologyState tech, ICollection<string> stationsInRange, TechnologyService techService = null,
             IReadOnlyList<Inventory> toolSources = null)

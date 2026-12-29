@@ -247,7 +247,7 @@ namespace Afterfall.Services
             bool spoiled = FoodRules.FreshnessOf(Content.Items.Get(ingredient), state, ItemClock.Now) == Freshness.Rotten || state?.Cook == CookState.Burnt;
             if (!spoiled && bag.TryAdd(meal, 1, state: (state ?? new ItemState()).WithCook(CookState.Cooked)))
                 return OpResult.Success("Prepared " + Content.Items.NameOf(meal) + ".");
-            bag.TryAddStack(taken[0]);
+            bag.PutBack(taken[0]);
             return OpResult.Fail("food", spoiled ? "Use an unspoiled ingredient." : "Make room in your backpack.");
         }
 
@@ -265,7 +265,7 @@ namespace Afterfall.Services
             var taken = new List<ItemStack>();
             if (!bag.TryTake("water_bottle", 1, taken)) return NoWater(position);
             if (bag.TryAdd("empty_bottle", 1)) return OpResult.Success("Returned the empty bottle.");
-            foreach (ItemStack stack in taken) bag.TryAddStack(stack);
+            foreach (ItemStack stack in taken) bag.PutBack(stack);
             return OpResult.Fail("space", "Make space for the empty bottle.");
         }
 

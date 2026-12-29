@@ -185,21 +185,18 @@ namespace Afterfall.Domain.Vehicles
         public static OpResult Fit(VehicleState v, VehicleDefinition def, Inventory inv, int slot, IReadOnlyList<Inventory> toolSources)
         {
             if (v == null || def == null) return OpResult.Fail("missing", "There is no vehicle there.");
-            if (inv == null || slot < 0 || slot >= inv.SlotCount || inv.GetSlot(slot).IsEmpty) return OpResult.Fail("no_part", "Hold the part in your backpack.");
+            if (inv == null || slot < 0 || slot >= inv.SlotsAtHand || inv.GetSlot(slot).IsEmpty) return OpResult.Fail("no_part", "Hold the part in your backpack.");
             ItemStack st = inv.GetSlot(slot);
             if (!inv.Catalog.TryGet(st.ItemId, out ItemDefinition part) || !IsPart(part)) return OpResult.Fail("not_part", "That is not a vehicle part.");
             string problem = Problem(v, def, part, inv.Catalog);
             if (problem.Length > 0) return OpResult.Fail("cannot_fit", problem);
             VehicleFitStats f = part.VehicleFit;
-            var tools = new List<ToolRef>();
-            foreach (string req in f.Tools ?? Array.Empty<string>())
-            {
-                ToolRef t = ToolActions.Find(req, toolSources);
-                if (!t.Found) return OpResult.Fail("no_tool", $"You need {ToolActions.Describe(req)} to fit {Article(part.Name)}.");
-                tools.Add(t);
-            }
+            string[] tools = f.Tools ?? Array.Empty<string>();
+            foreach (string req in tools)
+                if (!ToolActions.Find(req, toolSources).Found) return OpResult.Fail("no_tool", $"You need {ToolActions.Describe(req)} to fit {Article(part.Name)}.");
             if (inv.TakeFromSlot(slot, 1).IsEmpty) return OpResult.Fail("no_part", "Hold the part in your backpack.");
-            foreach (ToolRef t in tools) ToolActions.Wear(t);
+            // Looked for again one by one: a tool that breaks leaves its place in a worn bag to the next.
+            foreach (string req in tools) ToolActions.Wear(ToolActions.Find(req, toolSources));
 
             var said = new List<string>();
             if (f.Tyres > 0f)
@@ -291,7 +288,7 @@ namespace Afterfall.Domain.Vehicles
             if (v.EngineOn) return OpResult.Fail("running", "Switch the engine off first.");
             if (v.Battery >= 99.5f) return OpResult.Fail("full", "The battery is fully charged.");
             if (def.HasHood && !v.HoodOpen) return OpResult.Fail("hood", "Open the hood first to get at the battery.");
-            if (inv == null || inv.Count(ChargerItem) <= 0) return OpResult.Fail("no_charger", "You need a car battery charger.");
+            if (inv == null || inv.Available(ChargerItem) <= 0) return OpResult.Fail("no_charger", "You need a car battery charger.");
             if (!plug.IsValid) return OpResult.Fail("no_power", $"Nothing with power within {ChargerReach:0} m: park by a running generator or a charged battery bank.");
             if (!inv.TryRemove(ChargerItem, 1)) return OpResult.Fail("no_charger", "You need a car battery charger.");
             v.Charger = ChargerItem;

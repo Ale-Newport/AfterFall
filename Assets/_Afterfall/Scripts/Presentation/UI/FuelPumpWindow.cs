@@ -60,7 +60,7 @@ namespace Afterfall.Presentation.UI
             string dry = FuelRules.PumpProblem(pump);
             _station.text = dry.Length > 0 ? dry : $"{pump.FuelLitres:0.0} L left in the station's tank.";
 
-            // The rows: vehicles within the hose's reach, then the jerrycans in the backpack.
+            // The rows: vehicles within the hose's reach, then the jerrycans in the backpack and the worn bags.
             var ends = new List<FuelEnd>();
             var sb = new StringBuilder();
             foreach (VehicleState v in fuel.VehiclesAtPump(_pump))
@@ -69,7 +69,7 @@ namespace Afterfall.Presentation.UI
                 sb.Append('v').Append(v.Id.Value).Append(',');
             }
             Inventory bag = Gc.Session.Player.Inventory;
-            for (int i = 0; i < bag.SlotCount; i++)
+            for (int i = 0; i < bag.SlotsAtHand; i++)
             {
                 ItemStack s = bag.GetSlot(i);
                 if (s.IsEmpty || !FuelRules.IsJerrycan(s.ItemId)) continue;

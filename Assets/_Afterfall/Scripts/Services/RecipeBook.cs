@@ -11,7 +11,7 @@ namespace Afterfall.Services
     {
         Ready,
 
-        /// <summary>A machine only has to be loaded from the backpack.</summary>
+        /// <summary>A machine only has to be loaded from what the survivor carries.</summary>
         AtHand,
 
         /// <summary>All of it is there, but the machine cannot work: no fuel, no power, no room.</summary>
@@ -317,7 +317,7 @@ namespace Afterfall.Services
                 into.Stations.Add(def.CraftingStation);
                 into.Things[def.Name] = def.CraftingStation;
             }
-            // The backpack first, then the crates in a fixed order, so the same tool wears whatever order they were met in.
+            // The backpack and the worn bag first, then the crates in a fixed order, so the same tool wears whatever order they were met in.
             if (into.Tools.Count > 2) into.Tools.Sort(1, into.Tools.Count - 1, ById);
         }
 

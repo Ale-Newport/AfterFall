@@ -38,10 +38,28 @@ namespace Afterfall.Domain.World
         public Vec3 Position { get; set; }
         public float Yaw { get; set; }
         public SurvivalState Vitals { get; set; } = new SurvivalState();
-        public Inventory Inventory { get; set; }
+        public Inventory Inventory
+        {
+            get => _inventory;
+            set
+            {
+                _inventory = value;
+                if (_inventory != null) _inventory.Worn = _worn;
+            }
+        }
 
-        /// <summary>Clothing, armour and accessories being worn, one per <see cref="Afterfall.Domain.Items.EquipSlot"/> (see <see cref="Afterfall.Domain.Items.WearRules"/>); null until something is worn in older saves and bare test worlds.</summary>
-        public Inventory Worn { get; set; }
+        /// <summary>Clothing, armour and accessories being worn, one per <see cref="Afterfall.Domain.Items.EquipSlot"/> (see <see cref="Afterfall.Domain.Items.WearRules"/>); null until something is worn in older saves and bare test worlds. What worn bags hold is at hand like the backpack (<see cref="Afterfall.Domain.Items.Inventory.Worn"/>).</summary>
+        public Inventory Worn
+        {
+            get => _worn;
+            set
+            {
+                _worn = value;
+                if (_inventory != null) _inventory.Worn = _worn;
+            }
+        }
+
+        private Inventory _inventory, _worn;
         public CraftingQueue Crafting { get; set; } = new CraftingQueue();
 
         /// <summary>The book, magazine or document being read (null when not reading).</summary>

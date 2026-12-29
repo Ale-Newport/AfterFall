@@ -273,7 +273,7 @@ namespace Afterfall.Presentation.UI
                 int have = inv.Available(a.ItemId);
                 _ingredientChips[i].Set(Def(a.ItemId), $"{Name(a.ItemId)} {have}/{a.Quantity}", have >= a.Quantity ? "good" : "bad");
             }
-            // The tools it needs, found (in the backpack or a crate within reach) or missing.
+            // The tools it needs, found (in the backpack, the worn bag or a crate within reach) or missing.
             if (r.NeedsTools)
             {
                 var parts = new List<string>();
@@ -282,7 +282,8 @@ namespace Afterfall.Presentation.UI
                 UiKit.SetTone(_recipeTools, c.MissingTools.Count > 0 ? "bad" : "good");
             }
             else _recipeTools.text = "";
-            _recipeStatus.text = c.CanCraft ? "Ready to craft." : c.Reason;
+            bool fromBag = c.CanCraft && r.Inputs.Exists(a => inv.Count(a.ItemId) < a.Quantity);
+            _recipeStatus.text = !c.CanCraft ? c.Reason : fromBag ? $"Ready to craft. What the backpack lacks comes out of the {Name(Gc.Session.WornBag.ItemId)} on your back." : "Ready to craft.";
             UiKit.SetTone(_recipeStatus, c.CanCraft ? "good" : "bad");
             UiKit.SetClass(_craftButton, "btn--disabled", !c.CanCraft);
         }

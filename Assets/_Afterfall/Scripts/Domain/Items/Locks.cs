@@ -84,7 +84,7 @@ namespace Afterfall.Domain.Items
         public static bool HasKey(Inventory inv, ItemCatalog items, string lockId)
         {
             if (inv == null || string.IsNullOrEmpty(lockId)) return false;
-            for (int i = 0; i < inv.SlotCount; i++)
+            for (int i = 0; i < inv.SlotsAtHand; i++)
             {
                 ItemStack st = inv.GetSlot(i);
                 if (st.IsEmpty || st.Tag != lockId) continue;
@@ -255,7 +255,8 @@ namespace Afterfall.Domain.Items
 
         private static void RemoveKeys(Inventory bag, string lockId)
         {
-            for (int i = 0; i < bag.SlotCount; i++)
+            // From the last on: what lies in a worn bag moves up when something before it goes.
+            for (int i = bag.SlotsAtHand - 1; i >= 0; i--)
             {
                 ItemStack st = bag.GetSlot(i);
                 if (!st.IsEmpty && st.Tag == lockId && bag.Catalog.TryGet(st.ItemId, out ItemDefinition d) && IsKey(d)) bag.TakeFromSlot(i, st.Quantity);

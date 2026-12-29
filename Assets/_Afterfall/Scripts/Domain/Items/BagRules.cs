@@ -34,7 +34,7 @@ namespace Afterfall.Domain.Items
         public static OpResult PutIn(Inventory bagInv, int bagSlot, Inventory from, int fromSlot, int quantity, ItemCatalog catalog)
         {
             ItemStack bag = bagInv.GetSlot(bagSlot);
-            ItemStack item = from.GetSlot(fromSlot);
+            ItemStack item = fromSlot >= 0 && fromSlot < from.SlotCount ? from.GetSlot(fromSlot) : ItemStack.Empty;
             if (bag.IsEmpty || !catalog.TryGet(bag.ItemId, out ItemDefinition bagDef) || bagDef.Container == null)
                 return OpResult.Fail("not_bag", "That is not something to put things in.");
             if (item.IsEmpty) return OpResult.Fail("empty", "Nothing to put in.");
@@ -99,6 +99,17 @@ namespace Afterfall.Domain.Items
                 moved++;
             }
             return OpResult.Success(moved > 0 ? $"Emptied the {catalog.NameOf(bagInv.GetSlot(bagSlot).ItemId)}." : "It is already empty.");
+        }
+
+        /// <summary>Puts a stack back into a bag whole, or not at all.</summary>
+        internal static bool Return(Inventory bagInv, int bagSlot, ItemStack stack, ItemCatalog catalog)
+        {
+            ItemStack bag = bagInv.GetSlot(bagSlot);
+            if (!catalog.TryGet(bag.ItemId, out ItemDefinition bagDef) || !catalog.TryGet(stack.ItemId, out ItemDefinition def) || !Accepts(bagDef.Container, def)) return false;
+            Inventory inside = Unpack(bag, bagDef, catalog);
+            if (!inside.TryAddStack(stack)) return false;
+            Repack(bagInv, bagSlot, inside);
+            return true;
         }
 
         private static bool Accepts(ContainerStats c, ItemDefinition def)

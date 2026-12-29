@@ -48,7 +48,7 @@ namespace Afterfall.Services
 
         private readonly List<Inventory> _bagOnly = new List<Inventory>(1);
 
-        /// <summary>A tool in the backpack for any of the actions ("pry|chop"), the one in hand first.</summary>
+        /// <summary>A tool in the backpack or a worn bag for any of the actions ("pry|chop"), the one in hand first.</summary>
         public ToolRef CarriedTool(string actions)
         {
             Inventory bag = Player.Inventory;
@@ -193,7 +193,8 @@ namespace Afterfall.Services
             if (!done) return OpResult.Success();
             r = PlankRules.Board(s, def, Player.Inventory);
             if (!r.Ok) return r;
-            ToolActions.Wear(hammer);
+            // Looked for again: in a worn bag it may have moved up into the place of the planks.
+            ToolActions.Wear(CarriedTool("hammer"));
             World.MarkChanged();
             Events.Publish(new DoorBoarded(s.Id, PlankRules.Count(s)));
             Practise(SkillIds.Building, 2f);
