@@ -325,6 +325,24 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void WorkThatIsGoneBeforeItIsBegun_IsNotCalledNoWork()
+        {
+            GameSession s = Base(out ColonistState c, out Structure crate);
+            TestSupport.Run(s, 3, 0.1);
+            Assert.AreEqual(ColonySystem.NoWork, c.Status);
+            // Somebody else has taken the gear meanwhile.
+            var haul = new Job { Id = s.World.Ids.Allocate(), Type = JobType.Haul, Priority = JobPriority.Productive, TargetStructure = crate.Id, SourceInventory = crate.Storage.Id, DestinationInventory = c.Carry.Id, ItemId = "gear", Quantity = 1, Description = "Store Gear", CreatedAt = s.World.Clock.ElapsedSeconds };
+            s.World.Jobs[haul.Id] = haul;
+            c.Status = "Done: Store Planks";
+            c.NextAssignAt = 0;
+            for (int i = 0; i < 5 && s.World.Jobs.ContainsKey(haul.Id); i++) s.Update(0.1);
+            Assert.IsFalse(s.World.Jobs.ContainsKey(haul.Id), "it was looked at");
+            Assert.AreEqual("Done: Store Planks", c.Status);
+            TestSupport.Run(s, 1.5, 0.1);
+            Assert.AreEqual(ColonySystem.NoWork, c.Status, "the next look finds nothing");
+        }
+
+        [Test]
         public void InterruptedHaul_ReleasesReservations_AndKeepsItems()
         {
             GameSession s = Base(out ColonistState c, out Structure crate);

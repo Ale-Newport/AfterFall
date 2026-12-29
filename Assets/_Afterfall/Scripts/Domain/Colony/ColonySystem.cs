@@ -1485,6 +1485,7 @@ namespace Afterfall.Domain.Colony
         private void Assign(ColonistState c, double now)
         {
             c.CurrentJob = EntityId.None;
+            string before = c.Status;
             c.Status = NoWork;
             if (TryPersonalJob(c, now)) return;
             if (c.Striking)
@@ -1510,7 +1511,10 @@ namespace Afterfall.Domain.Colony
                 bestPersonal = personal;
                 bestScore = score;
             }
-            if (best != null && !Claim(c, best)) _world.Jobs.Remove(best.Id); // stale plan; the planner recreates it
+            if (best == null || Claim(c, best)) return;
+            _world.Jobs.Remove(best.Id); // stale plan; the planner recreates it
+            // There was work, only not this: that there is none is not known before the next look.
+            if (c.Status == NoWork) c.Status = before;
         }
 
         private bool TryPersonalJob(ColonistState c, double now)
