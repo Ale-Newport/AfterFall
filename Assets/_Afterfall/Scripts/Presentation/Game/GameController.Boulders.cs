@@ -9,13 +9,13 @@ namespace Afterfall.Presentation
     // Nobody walks over the rocks: agents climb as high as a boulder is, and would stand on it.
     public sealed partial class GameController
     {
-        /// <summary>What lies about up to this high is stepped over (m); anything higher is walked round.</summary>
-        internal const float StepsOver = 0.4f;
+        /// <summary>What lies about up to this high is stepped over (m), as every fallen trunk of the woods is; anything higher is walked round.</summary>
+        internal const float StepsOver = 0.5f;
 
         /// <summary>The second of the areas every project has.</summary>
         internal const int NotWalkable = 1;
 
-        /// <summary>Rocks, ore, scrap, trunks and wrecks stand in the way, but their tops are no ground.</summary>
+        /// <summary>Rocks, ore, scrap, trees and wrecks stand in the way, but their tops are no ground.</summary>
         private static void KeepOffTheRocks(List<NavMeshBuildSource> sources)
         {
             for (int i = 0; i < sources.Count; i++)
@@ -39,7 +39,8 @@ namespace Afterfall.Presentation
                 string looks = Session.Content.Node(n.DefId)?.Visual;
                 if (looks != "rock" && looks != "ore" && looks != "scrap" && looks != "boulder") continue;
                 Vector3 at = n.Position.ToUnity();
-                if (Vector3.Distance(at, me) > radius) continue;
+                // Where there is no NavMesh nothing can be told.
+                if (Vector3.Distance(at, me) > radius || !NavMesh.SamplePosition(at, out _, 4f, NavMesh.AllAreas)) continue;
                 seen++;
                 if (NavMesh.SamplePosition(at + Vector3.up * 0.8f, out NavMeshHit hit, 0.45f, NavMesh.AllAreas) && hit.position.y > at.y + StepsOver) walked++;
             }
