@@ -9,11 +9,12 @@ namespace Afterfall.Presentation
         /// <summary>
         /// Turns the narrow sides of what was drawn since <paramref name="first"/> towards <paramref name="front"/>, as if its edges were
         /// rounded. A side thinner than a pixel, lit from quite another way than the front, would show as a row of bright dashes.
+        /// A side that goes on in a broader face, as a casing's in its doorway, is as bright as that: <paramref name="keep"/> is where it looks.
         /// </summary>
-        internal void RoundSides(int first, Vector3 front)
+        internal void RoundSides(int first, Vector3 front, Vector3 keep = default)
         {
             for (int i = first; i < _corners; i++)
-                if (Mathf.Abs(Vector3.Dot(_v[i].Normal, front)) < 0.5f) _v[i].Normal = Unit(_v[i].Normal + front * 2.5f, front);
+                if (Mathf.Abs(Vector3.Dot(_v[i].Normal, front)) < 0.5f && Vector3.Dot(_v[i].Normal, keep) < 0.5f) _v[i].Normal = Unit(_v[i].Normal + front * 2.5f, front);
             _packed = -1;
         }
 

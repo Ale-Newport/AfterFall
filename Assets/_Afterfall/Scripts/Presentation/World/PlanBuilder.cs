@@ -590,10 +590,10 @@ namespace Afterfall.Presentation
                 foreach (Piece pc in Pieces(p, w))
                 {
                     float deck = p.FloorY(w.Floor);
-                    Piece room = BetweenTheSides(p, w, pc);
-                    if (p.DomesticRevision && pc.V0 <= deck + .015f && pc.V1 >= deck + .15f && room.U1 > room.U0 + 0.01f)
+                    Piece room = BetweenTheSides(p, w, pc), foot = BesideCasings(w, room);
+                    if (p.DomesticRevision && pc.V0 <= deck + .015f && pc.V1 >= deck + .15f && foot.U1 > foot.U0 + 0.01f)
                     {
-                        Piece skirt = room;
+                        Piece skirt = foot;
                         skirt.V0 = deck + .01f;
                         skirt.V1 = deck + .145f;
                         float offset = w.Exterior ? -Outward(w) * w.Thickness * .5f : 0;
@@ -603,11 +603,12 @@ namespace Afterfall.Presentation
                         board.Box(pos, size);
                         if (p.Hillside && pc.V1 >= deck + .88f)
                         {
-                            if (w.Exterior) WallFinish(kit, p, w, pc, -Outward(w));
+                            Piece tiled = BesideCasings(w, pc);
+                            if (w.Exterior) WallFinish(kit, p, w, tiled, -Outward(w));
                             else
                             {
-                                WallFinish(kit, p, w, pc, 1);
-                                WallFinish(kit, p, w, pc, -1);
+                                WallFinish(kit, p, w, tiled, 1);
+                                WallFinish(kit, p, w, tiled, -1);
                             }
                         }
                     }
@@ -830,6 +831,21 @@ namespace Afterfall.Presentation
             }
         }
 
+        // The width of a door's casing on the wall.
+        private const float DoorCasing = 0.07f;
+
+        // What runs along the foot of a wall ends where the casing of a door begins.
+        private static Piece BesideCasings(PlanWall w, Piece pc)
+        {
+            foreach (PlanOpening o in w.Openings)
+            {
+                if (o.Kind != PlanOpeningKind.Door) continue;
+                if (Mathf.Abs(pc.U1 - (o.Center - o.Width * 0.5f)) < 0.01f) pc.U1 -= DoorCasing;
+                if (Mathf.Abs(pc.U0 - (o.Center + o.Width * 0.5f)) < 0.01f) pc.U0 += DoorCasing;
+            }
+            return pc;
+        }
+
         private static void OpeningTrim(PlanKit kit, BuildingPlan p, PlanWall w, PlanOpening o)
         {
             float floor = p.FloorY(w.Floor);
@@ -888,14 +904,17 @@ namespace Afterfall.Presentation
                 foreach (float side in new[] { -1f, 1f })
                 {
                     float off = side * (w.Thickness * 0.5f + 0.01f);
-                    int first = trim.VertexCount;
-                    WallBox(w, new Piece { U0 = pc.U0 - 0.07f, U1 = pc.U0, V0 = pc.V0, V1 = pc.V1 + 0.07f }, off, 0.03f, out Vector3 c, out Vector3 s);
-                    trim.Box(c, s);
-                    WallBox(w, new Piece { U0 = pc.U1, U1 = pc.U1 + 0.07f, V0 = pc.V0, V1 = pc.V1 + 0.07f }, off, 0.03f, out c, out s);
-                    trim.Box(c, s);
-                    WallBox(w, new Piece { U0 = pc.U0, U1 = pc.U1, V0 = pc.V1, V1 = pc.V1 + 0.07f }, off, 0.03f, out c, out s);
-                    trim.Box(c, s);
-                    trim.RoundSides(first, trim.Matrix.MultiplyVector(w.AlongX ? new Vector3(0f, 0f, side) : new Vector3(side, 0f, 0f)).normalized);
+                    Vector3 front = w.AlongX ? new Vector3(0f, 0f, side) : new Vector3(side, 0f, 0f), along = w.AlongX ? Vector3.right : Vector3.forward;
+                    void Board(float u0, float u1, float v0, Vector3 into)
+                    {
+                        int first = trim.VertexCount;
+                        WallBox(w, new Piece { U0 = u0, U1 = u1, V0 = v0, V1 = pc.V1 + DoorCasing }, off, 0.03f, out Vector3 c, out Vector3 s);
+                        trim.Box(c, s);
+                        trim.RoundSides(first, trim.Matrix.MultiplyVector(front).normalized, trim.Matrix.MultiplyVector(into).normalized);
+                    }
+                    Board(pc.U0 - DoorCasing, pc.U0, pc.V0, along);
+                    Board(pc.U1, pc.U1 + DoorCasing, pc.V0, -along);
+                    Board(pc.U0, pc.U1, pc.V1, Vector3.down);
                 }
             }
         }
