@@ -447,10 +447,10 @@ namespace Afterfall.Presentation
             Rig.SetRail(right, hold);
         }
 
-        /// <summary>Ends held actions whose reason has gone (the fuel stopped, the container was closed).</summary>
+        /// <summary>Ends held actions whose reason has gone (the fuel stopped, the container was closed), also on the way to where they begin.</summary>
         private void EndStaleAction()
         {
-            BodyAction a = Rig.Action;
+            BodyAction a = _pendingAct != BodyAction.None ? _pendingAct : Rig.Action;
             if (a == BodyAction.None) return;
             bool stale = false;
             if (a == BodyAction.Pump || a == BodyAction.Pour) stale = !_gc.Session.Fuel.Active;
