@@ -199,7 +199,8 @@ namespace Afterfall.Presentation
             if (infected && part.kind == "eyes") return Glowing();
             int tone = infected && part.kind == "skin" ? tintIndex >> ToneShift : 0;
             tintIndex = part.kind == "cloth" ? tintIndex & ((1 << ToneShift) - 1) : 0;
-            string cloth = infected || string.IsNullOrEmpty(part.living) ? part.albedo : part.living;
+            // Who turned still wears what they wore: only the usual infected have dyes.
+            string cloth = string.IsNullOrEmpty(part.living) || (infected && tintIndex >= DyeTint) ? part.albedo : part.living;
             string key = $"{part.kind}:{cloth}:{part.normal}:{(infected ? 1 : 0)}:{tintIndex}{(tone > 0 ? ":" + tone : "")}";
             if (Materials.TryGetValue(key, out Material m) && m != null) return m;
             bool cutout = part.kind == "hair" || part.kind == "lashes";
