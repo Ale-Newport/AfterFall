@@ -684,8 +684,15 @@ namespace Afterfall.Presentation
             Check(reached >= 10, $"{reached} of 12 places 60 m off can be walked to through the forest");
         }
 
-        /// <summary>Along the forest road at eighty, with the frames' times.</summary>
+        /// <summary>Along the forest road at eighty, with the frames' times. The car does not stay behind.</summary>
         private IEnumerator NatureDrive(GameController gc)
+        {
+            VehicleView car = null;
+            yield return AlongTheForestRoad(gc, v => car = v);
+            if (car != null) yield return DrivingLeave(gc, car, true);
+        }
+
+        private IEnumerator AlongTheForestRoad(GameController gc, System.Action<VehicleView> there)
         {
             if (gc.Session.World.Layout.Size < 10000f)
             {
@@ -702,6 +709,8 @@ namespace Afterfall.Presentation
                 yield return Until(() => gc.Woods.Settled, 30f);
                 yield return DrivingCar(gc, "sedan", ForestLane.At(gc, 5f), ForestLane.Yaw, null, v => car = v);
                 if (car == null) yield break;
+                there(car);
+                yield return UntilNobodyDrivesBy(gc, car.transform.position, 60f);
                 yield return DrivingPicture(gc, "nature_50_forest_road", car, new Vector3(-3.4f, 1.6f, -6.5f), new Vector3(0f, 1.4f, 8f), 60f);
                 yield return DrivingTakeWheel(gc, car);
                 if (gc.Player.Vehicle != car) yield break;

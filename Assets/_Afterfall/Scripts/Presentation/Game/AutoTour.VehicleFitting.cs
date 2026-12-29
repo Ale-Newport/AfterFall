@@ -114,6 +114,8 @@ namespace Afterfall.Presentation
                 if (kv.Value > was) extra.Add(new KeyValuePair<string, int>(kv.Key, kv.Value - was));
             }
             foreach (KeyValuePair<string, int> kv in extra) bag.TryRemove(kv.Key, kv.Value);
+            // The scenes after this one build around here.
+            s.World.RemoveVehicle(v.Id);
         }
 
         /// <summary>Grants <paramref name="part"/> and fits it: crouched at its place, it goes on at the contact moment.</summary>
