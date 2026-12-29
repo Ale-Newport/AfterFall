@@ -35,7 +35,7 @@ namespace Afterfall.Presentation
         /// Nothing the wet street shows is still on its way: the roofs are known as they stand, and the lamps' light lies in the streets. What
         /// came later would change the picture under the eyes of whoever looks at the menu.
         /// </summary>
-        internal bool StreetsSettled => Wet.RoofsKnown && CityNight.Streets.Whole;
+        internal bool StreetsSettled => Wet.RoofsKnown && CityNight.Streets.LiesAround(CameraRig.Camera.transform.position.ToWorld(), MenuSight);
 
         /// <summary>What the view waited for, and when (the tour).</summary>
         internal string BackdropStages { get; private set; } = "";
@@ -133,7 +133,7 @@ namespace Afterfall.Presentation
                     cast = true;
                     Wet.Recast();
                 }
-                missing ??= !Wet.RoofsKnown ? "roofs" : !CityNight.Streets.Whole ? "lamps" : null;
+                missing ??= !Wet.RoofsKnown ? "roofs" : !CityNight.Streets.LiesAround(eye, MenuSight) ? "lamps" : null;
                 quiet = missing == null ? quiet + Mathf.Min(Time.unscaledDeltaTime, 0.1f) : 0f;
                 if (missing != null && missing != last) BackdropStages += $", {missing} from {waited:0.0} s";
                 last = missing ?? last;
