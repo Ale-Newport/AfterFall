@@ -56,11 +56,13 @@ namespace Afterfall.Presentation
         /// <summary>The steering wheel follows the hands, the needles what they measure, a little late; with the engine off that of the revs rests.</summary>
         private void UpdateDials(VehicleState v, float dt)
         {
+            // Nobody has been near enough to see any of it.
+            if (_body.Steering == null) return;
             HandsTurn = Mathf.Lerp(HandsTurn, _hands, 1f - Mathf.Exp(-30f * dt));
             float late = 1f - Mathf.Exp(-10f * dt);
             _kmhShown = Mathf.Lerp(_kmhShown, Mathf.Abs(ForwardSpeed) * 3.6f, late);
             _rpmShown = Mathf.Lerp(_rpmShown, v.EngineOn ? Rpm : 0f, late);
-            _body.Turn(HandsTurn, _kmhShown / (IsAtv ? Art.CarForge.QuadSpeedEnd : Art.CarForge.SpeedEnd), _rpmShown / Art.CarForge.RevsEnd);
+            _body.Turn(HandsTurn, _kmhShown / (IsAtv ? Art.CarForge.QuadSpeedEnd : Art.CarForge.SpeedEnd), _rpmShown / Art.CarForge.RevsEnd, v.Fuel / Mathf.Max(1f, VehicleFitRules.FuelCapacity(v, Def, _gc.Session.Content.Items)));
         }
 
         /// <summary>One physics step with somebody at the wheel, or rolling to a stop without.</summary>

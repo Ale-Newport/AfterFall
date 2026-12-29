@@ -156,7 +156,7 @@ namespace Afterfall.Presentation.Art
             body.Mesh.Add(Plate(glass, 0.03f).Moved(board).Dress(new Coat(CarStuff.Trim, 0.008f, 0.008f, 0.009f)));
             Dial(board, V(-0.075f, 0.005f), 0.052f, SpeedStrokes, 0f, CarModel.Speed);
             Dial(board, V(0.055f, 0.005f), 0.052f, RevStrokes, 0f, CarModel.Revs);
-            Dial(board, V(0.138f, 0.028f), 0.024f, 4, 0.5f);
+            Dial(board, V(0.138f, 0.028f), 0.024f, 4, 0f, CarModel.Fuel);
             Dial(board, V(0.138f, -0.028f), 0.024f, 4, 0.3f);
             // Middle: two vents, the radio, the heater's knobs.
             foreach (float s in new[] { -0.075f, 0.075f }) Vent(V(s, top - 0.055f, z - 0.004f), 0.12f);

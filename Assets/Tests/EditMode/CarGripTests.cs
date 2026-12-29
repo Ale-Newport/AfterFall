@@ -150,7 +150,7 @@ namespace Afterfall.Tests.EditMode
         {
             CarModel m = Car(visual);
             CarPart[] needles = m.Turning.Where(p => p.Name != CarModel.Steering).ToArray();
-            CollectionAssert.AreEqual(visual == "atv" ? new[] { CarModel.Speed } : new[] { CarModel.Speed, CarModel.Revs }, needles.Select(p => p.Name).ToArray());
+            CollectionAssert.AreEqual(visual == "atv" ? new[] { CarModel.Speed } : new[] { CarModel.Speed, CarModel.Revs, CarModel.Fuel }, needles.Select(p => p.Name).ToArray());
             CarVertex[] strokes = m.Body.Mesh.Vertices.Where(v => (CarStuff)(int)v.K.X == CarStuff.Dial && v.C.Z > 0.3f).ToArray();
             Vector3 eye = m.Figures.Eye;
             foreach (CarPart needle in needles)

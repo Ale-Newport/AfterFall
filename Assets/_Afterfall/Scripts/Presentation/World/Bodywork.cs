@@ -77,6 +77,7 @@ namespace Afterfall.Presentation
         public Flap Steering { get; private set; }
         public Flap Speed { get; private set; }
         public Flap Revs { get; private set; }
+        public Flap Fuel { get; private set; }
 
         /// <summary>The hubs: front left, front right, rear left, rear right.</summary>
         public readonly Transform[] Wheels = new Transform[4];
@@ -207,12 +208,13 @@ namespace Afterfall.Presentation
             return true;
         }
 
-        /// <summary>Turns the steering wheel (-1 left .. 1 right) and the needles of speed and revs (0 .. 1), once they are drawn.</summary>
-        public void Turn(float steering, float speed, float revs)
+        /// <summary>Turns the steering wheel (-1 left .. 1 right) and the needles of speed, revs and fuel (0 .. 1), once they are drawn.</summary>
+        public void Turn(float steering, float speed, float revs, float fuel)
         {
             Turn(Steering, Mathf.Clamp(steering, -1f, 1f));
             Turn(Speed, Mathf.Clamp01(speed));
             Turn(Revs, Mathf.Clamp01(revs));
+            Turn(Fuel, Mathf.Clamp01(fuel));
         }
 
         private static void Turn(Flap flap, float share)
@@ -229,7 +231,8 @@ namespace Afterfall.Presentation
                 var flap = new Flap(Kit.Turning[i], Root);
                 if (flap.Name == CarModel.Steering) Steering = flap;
                 else if (flap.Name == CarModel.Speed) Speed = flap;
-                else Revs = flap;
+                else if (flap.Name == CarModel.Revs) Revs = flap;
+                else Fuel = flap;
                 _turning[i] = Draw(flap.Pivot, flap.Name, Kit.Turning[i].Mesh, ShadowCastingMode.Off);
                 _turning[i].transform.localPosition = -flap.Hinge;
             }

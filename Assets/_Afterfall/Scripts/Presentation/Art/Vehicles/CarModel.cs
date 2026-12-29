@@ -149,10 +149,10 @@ namespace Afterfall.Presentation.Art
 
         /// <summary>
         /// Near by, what turns while somebody drives: the steering wheel or handlebar (<see cref="Steering"/>), and the needles of the
-        /// two large dials (<see cref="Speed"/>, <see cref="Revs"/>). Each lies as it stands with the wheel straight and at nought.
+        /// two large dials (<see cref="Speed"/>, <see cref="Revs"/>) and of the small one for the tank (<see cref="Fuel"/>). Each lies as it stands with the wheel straight and at nought.
         /// </summary>
         public readonly List<CarPart> Turning = new List<CarPart>();
-        public const string Steering = "Steering", Speed = "Speed", Revs = "Revs";
+        public const string Steering = "Steering", Speed = "Speed", Revs = "Revs", Fuel = "Fuel";
 
         /// <summary>A wheel of the left and of the right side, turning about x at the origin.</summary>
         public CarPart WheelLeft, WheelRight;

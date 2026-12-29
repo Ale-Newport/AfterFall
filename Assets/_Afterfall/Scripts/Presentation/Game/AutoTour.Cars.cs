@@ -497,8 +497,8 @@ namespace Afterfall.Presentation
             yield return Seconds(0.8f);
             Check(gc.CameraRig.FromSeat, $"The view from the seat of the {kind}");
             float end = kind == "atv" ? Art.CarForge.QuadSpeedEnd : Art.CarForge.SpeedEnd;
-            string Dials() => $"the needles stand at {car.Body.Speed.Share * end:0} km/h" + (car.Body.Revs == null ? "" : $" and {car.Body.Revs.Share * Art.CarForge.RevsEnd:0} turns a minute") + $" (it does {car.Speed * 3.6f:0} km/h, the engine {car.Rpm:0})";
-            Check(car.Body.Speed.Share < 0.02f && (car.Body.Revs == null || Mathf.Abs(car.Body.Revs.Share * Art.CarForge.RevsEnd - car.Rpm) < 250f), $"Standing in the {kind}, {Dials()}");
+            string Dials() => $"the needles stand at {car.Body.Speed.Share * end:0} km/h" + (car.Body.Revs == null ? "" : $" and {car.Body.Revs.Share * Art.CarForge.RevsEnd:0} turns a minute, the tank at {car.Body.Fuel.Share * 100f:0} %") + $" (it does {car.Speed * 3.6f:0} km/h, the engine {car.Rpm:0})";
+            Check(car.Body.Speed.Share < 0.02f && (car.Body.Revs == null || (Mathf.Abs(car.Body.Revs.Share * Art.CarForge.RevsEnd - car.Rpm) < 250f && Mathf.Abs(car.Body.Fuel.Share - Mathf.Clamp01(gc.Session.World.Vehicles[car.Id].Fuel / car.Def.FuelCapacity)) < 0.02f)), $"Standing in the {kind}, {Dials()}");
             yield return Capture($"cars_wheel_{kind}_2_seat");
             // At full lock both ways, standing: the hands go round with the rim and keep it in their fists.
             foreach (float way in new[] { 1f, -1f })
@@ -526,6 +526,12 @@ namespace Afterfall.Presentation
                 DrivingSteer(gc, car, CountryLane, 45f);
                 return Time.time - began > 6f || CountryLane.Along(car.transform.position) > 200f;
             }, 8f);
+            // The needle lags behind the engine for a moment after a shift.
+            yield return Until(() =>
+            {
+                DrivingSteer(gc, car, CountryLane, 45f);
+                return car.Body.Revs == null || Mathf.Abs(car.Body.Revs.Share * Art.CarForge.RevsEnd - car.Rpm) < 400f;
+            }, 2f);
             Check(car.Speed > 5f && Mathf.Abs(car.Body.Speed.Share * end - car.Speed * 3.6f) < 6f && (car.Body.Revs == null || Mathf.Abs(car.Body.Revs.Share * Art.CarForge.RevsEnd - car.Rpm) < 700f), $"Driving the {kind}, {Dials()}");
             yield return Capture($"cars_wheel_{kind}_5_driving");
             if (kind == "sedan")
