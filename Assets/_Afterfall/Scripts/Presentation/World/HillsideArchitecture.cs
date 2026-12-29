@@ -135,8 +135,9 @@ namespace Afterfall.Presentation
                     }
                     if (floors > 2)
                     {
-                        Panel(profile % 2 == 0 ? Bronze : Copper, edge, .48f, 0, .27f, .52f, depth);
-                        Panel(pale, edge, .756f, 0, .34f, .082f, depth);
+                        // Like the course under it, it goes on round the corners (below).
+                        Panel(profile % 2 == 0 ? Bronze : Copper, side * (x + .0225f), .48f, 0, .605f, .52f, depth + .44f);
+                        Panel(pale, side * (x + .04f), .756f, 0, .64f, .082f, depth + .5f);
                     }
                 }
             }
@@ -170,12 +171,16 @@ namespace Afterfall.Presentation
                 }
                 else
                 {
+                    // Long and short stones by turns up to the eaves, a hair's joint between them, round the corner as deep as the front wall. Set apart,
+                    // before the front alone and with the post of the corner showing between them, they looked like loose blocks.
+                    int courses = Mathf.FloorToInt((top - 1f) / .63f);
+                    float course = (top - 1f) / courses;
                     for (int sign = -1; sign <= 1; sign += 2)
-                        for (int j = 0; j < 11; j++)
+                        for (int j = 0; j < courses; j++)
                         {
-                            float span = j % 2 == 0 ? .67f : .42f;
-                            Panel(j % 3 == 0 ? clay : Limestone, sign * (x - span * .5f), .32f + j * .631f,
-                                z + .125f, span, .57f, .23f);
+                            float span = j % 2 == 0 ? .67f : .42f, foot = j == 0 ? -.3f : j * course, head = (j + 1) * course - .008f;
+                            Panel(j % 3 == 0 ? clay : Limestone, sign * (x + .03f - span * .5f), (foot + head) * .5f,
+                                z - .06f, span + .06f, head - foot, .42f);
                         }
                 }
             }
@@ -188,9 +193,11 @@ namespace Afterfall.Presentation
                 for (int sign = -1; sign <= 1; sign += 2)
                 {
                     float edge = sign * (x + .088f);
-                    Panel(stone, edge, .22f, 0, .185f, .55f, depth);
+                    // The base course and the band go on round the corners, the course as a block under the corner's trim. Cut off
+                    // at the front they stood there like a bench. All that is inside of the wall is no deeper than the wall.
+                    Panel(stone, sign * (x - .055f), .0975f, 0, .47f, .795f, depth + .34f);
                     Panel(accent, edge, parapet, 0, .26f, .23f, depth + .26f);
-                    Panel(stone, edge, pitch, 0, .23f, .27f, depth + .06f);
+                    Panel(stone, edge, pitch, 0, .23f, .27f, depth + .36f);
                     Panel(stone, 0, pitch, sign * (z + .09f), width, .27f, .19f);
                     if (pitched)
                     {
@@ -209,13 +216,13 @@ namespace Afterfall.Presentation
                     else if (form == 0 || form == 3)
                     {
                         for (int corner = -1; corner <= 1; corner += 2)
-                            Panel(form == 0 ? stone : accent, edge, parapet * .5f, corner * (z - .36f),
-                                .29f, parapet, .7f);
+                            Panel(form == 0 ? stone : accent, edge, parapet * .5f, corner * (z - .3f),
+                                .29f, parapet, .82f);
                     }
                     else if (floors < 9)
                     {
                         for (int i = 2; i < floors; i++)
-                            Panel(form == 1 ? stone : accent, edge, i * pitch, 0, .23f, .36f, depth);
+                            Panel(form == 1 ? stone : accent, edge, i * pitch, 0, .23f, .36f, depth + .26f);
                     }
                 }
             }
@@ -224,7 +231,9 @@ namespace Afterfall.Presentation
                 if (far) return;
                 // Painted fascia, gutters, downpipes and upper window boxes.
                 Panel(accent, 0, top - .84f, z + .15f, width + .26f, .16f, .29f);
-                Panel(Rail, x - .26f, (top - .9f) * .5f, z + .15f, .11f, top - .9f, .13f);
+                // The pipe stands on the wall and passes in front of boards and bands; with its face between those of two boards it came and
+                // went. A corner of stones has no room beside it for one, so there it is at the back.
+                Panel(Rail, x - .26f, (top - .9f) * .5f, finish < 6 ? z + .145f : -z - .145f, .11f, top - .9f, .21f);
                 if (form == 0) return;
                 float bay = -x + BuildingPlans.BayOffset(width) + 1.8f;
                 for (; bay < x - 1; bay += 3.6f)
