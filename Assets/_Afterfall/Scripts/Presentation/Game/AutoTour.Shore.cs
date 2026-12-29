@@ -35,6 +35,19 @@ namespace Afterfall.Presentation
             return false;
         }
 
+        /// <summary>A still picture from <see cref="Beside"/>, without the instruments and windows.</summary>
+        private IEnumerator FromBeside(GameController gc, Vector3 hands, float far, float ahead, float up, string capture)
+        {
+            Camera side = SideCamera(gc);
+            side.fieldOfView = 40f;
+            Instruments(gc, false);
+            if (!Beside(gc, side, hands, far, ahead, up)) Line(capture + ": the hands are not in clear view from any side");
+            side.enabled = true;
+            yield return Still(capture);
+            Instruments(gc, true);
+            Object.Destroy(side.gameObject);
+        }
+
         /// <summary>
         /// A vessel filled at the lake and water drunk out of both hands, by a survivor who stood sideways to it: they go to the water
         /// itself, turn to it, and the hand is at its surface when it happens. Looking away from it, nothing is offered.
@@ -51,54 +64,34 @@ namespace Afterfall.Presentation
             string toward = gc.CurrentPrompt ?? "";
             Check(toward.Contains("Drink from the lake") && !away.Contains("Drink from"), $"At the shore, looking at the lake offers \"{toward}\"; with the back to it {(away.Length == 0 ? "nothing" : "\"" + away + "\"")} is offered");
 
-            Camera side = SideCamera(gc);
-            side.fieldOfView = 40f;
-            try
-            {
-                int slot = SlotOf(bag, vessel);
-                s.Player.NextActionTime = 0;
-                OpResult fill = gc.FillAtWater(slot);
-                yield return UntilContact(gc, BodyAction.Dip);
-                yield return null;
-                bool there = HandInWater(gc, lake, out string where);
-                string held = InHand(gc);
-                Instruments(gc, false);
-                Beside(gc, side, gc.Player.Rig.Hand.position, 2.1f, 0.7f, 0.95f);
-                side.enabled = true;
-                yield return Still("19b_a_bottle_filled_at_the_lake");
-                side.enabled = false;
-                Instruments(gc, true);
-                yield return Until(() => gc.Player.Rig.Action == BodyAction.None, 4f);
-                Check(fill.Ok && there && FluidRules.FluidOf(bag.GetSlot(slot)) == "water_untreated", $"Filled a {s.Content.Items.NameOf(vessel)} at the lake from the backpack, {held} in the hand: {where}{(fill.Ok ? "" : " (" + fill.Message + ")")}");
+            int slot = SlotOf(bag, vessel);
+            s.Player.NextActionTime = 0;
+            OpResult fill = gc.FillAtWater(slot);
+            yield return UntilContact(gc, BodyAction.Dip);
+            yield return null;
+            bool there = HandInWater(gc, lake, out string where);
+            string held = InHand(gc);
+            yield return FromBeside(gc, gc.Player.Rig.Hand.position, 2.1f, 0.7f, 0.95f, "19b_a_bottle_filled_at_the_lake");
+            yield return Until(() => gc.Player.Rig.Action == BodyAction.None, 4f);
+            Check(fill.Ok && there && FluidRules.FluidOf(bag.GetSlot(slot)) == "water_untreated", $"Filled a {s.Content.Items.NameOf(vessel)} at the lake from the backpack, {held} in the hand: {where}{(fill.Ok ? "" : " (" + fill.Message + ")")}");
 
-                float thirst = s.Player.Vitals.Thirst;
-                s.Player.Vitals.Thirst = 50f;
-                s.Player.NextActionTime = 0;
-                OpResult drink = gc.DrinkAtWater();
-                yield return Until(() => gc.Player.Rig.Action == BodyAction.Scoop && gc.Player.Rig.ActionProgress > 0.38f, 4f);
-                there = HandInWater(gc, lake, out where);
-                float before = s.Player.Vitals.Thirst;
-                Instruments(gc, false);
-                Beside(gc, side, gc.Player.Rig.Hand.position, 2.1f, 0.7f, 0.95f);
-                side.enabled = true;
-                yield return Still("19c_hands_cupped_in_the_lake");
-                yield return UntilContact(gc, BodyAction.Scoop);
-                yield return null;
-                float toMouth = Vector3.Distance(gc.Player.Rig.Hand.position, gc.Player.Rig.HeadCentre);
-                yield return Still("19d_drinking_from_both_hands");
-                side.enabled = false;
-                Instruments(gc, true);
-                yield return Until(() => gc.Player.Rig.Action == BodyAction.None, 4f);
-                Check(drink.Ok && there && before < 51f && s.Player.Vitals.Thirst > 60f && toMouth < 0.35f,
-                    $"Drank from the lake out of both hands ({where}; nothing drunk before the water was at the mouth, {toMouth * 100f:0} cm from the head){(drink.Ok ? "" : ": " + drink.Message)}");
-                s.Player.Vitals.Thirst = Mathf.Max(thirst, s.Player.Vitals.Thirst);
-                s.Player.Vitals.Sickness = 0f;
-            }
-            finally
-            {
-                Instruments(gc, true);
-                Object.Destroy(side.gameObject);
-            }
+            float thirst = s.Player.Vitals.Thirst, sick = s.Player.Vitals.Sickness;
+            s.Player.Vitals.Thirst = 50f;
+            s.Player.NextActionTime = 0;
+            OpResult drink = gc.DrinkAtWater();
+            yield return Until(() => gc.Player.Rig.Action == BodyAction.Scoop && gc.Player.Rig.ActionProgress > 0.38f, 4f);
+            there = HandInWater(gc, lake, out where);
+            float before = s.Player.Vitals.Thirst;
+            yield return FromBeside(gc, gc.Player.Rig.Hand.position, 2.1f, 0.7f, 0.95f, "19c_hands_cupped_in_the_lake");
+            yield return UntilContact(gc, BodyAction.Scoop);
+            yield return null;
+            float toMouth = Vector3.Distance(gc.Player.Rig.Hand.position, gc.Player.Rig.HeadCentre);
+            yield return FromBeside(gc, gc.Player.Rig.Hand.position, 2.1f, 0.7f, 1.1f, "19d_drinking_from_both_hands");
+            yield return Until(() => gc.Player.Rig.Action == BodyAction.None, 4f);
+            Check(drink.Ok && there && before < 51f && s.Player.Vitals.Thirst > 60f && toMouth < 0.35f,
+                $"Drank from the lake out of both hands ({where}; nothing drunk before the water was at the mouth, {toMouth * 100f:0} cm from the head){(drink.Ok ? "" : ": " + drink.Message)}");
+            s.Player.Vitals.Thirst = Mathf.Max(thirst, s.Player.Vitals.Thirst);
+            s.Player.Vitals.Sickness = sick;
         }
 
         /// <summary>The flame at the kindling of a campfire that is being lit: both hands inside its ring of stones, seen from the side.</summary>
@@ -111,14 +104,7 @@ namespace Afterfall.Presentation
             float turned = Vector3.Angle(rig.transform.forward, Flat(fire - gc.Player.transform.position));
             Check(rig.Action == BodyAction.Kindle && Flat(right).magnitude < 0.5f && Flat(left).magnitude < 0.6f && right.y < 0.4f && left.y < 0.4f && turned < 40f,
                 $"The flame is held to the kindling: the right hand {Flat(right).magnitude * 100f:0} cm from the middle of the fire and {right.y * 100f:0} cm up, the left {Flat(left).magnitude * 100f:0} cm and {left.y * 100f:0} cm, {turned:0}° turned from it");
-            Camera side = SideCamera(gc);
-            side.fieldOfView = 40f;
-            Instruments(gc, false);
-            Beside(gc, side, fire + Vector3.up * 0.15f, 2.2f, 0.5f, 0.9f);
-            side.enabled = true;
-            yield return Still(capture);
-            Instruments(gc, true);
-            Object.Destroy(side.gameObject);
+            yield return FromBeside(gc, fire + Vector3.up * 0.15f, 2.2f, 0.5f, 0.9f, capture);
         }
 
         /// <summary>Whether the right hand is over or in water, near its surface, and the survivor faces it.</summary>

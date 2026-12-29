@@ -1,6 +1,9 @@
+using System.Collections;
 using System.Collections.Generic;
 using Afterfall.Core;
+using Afterfall.Domain.Construction;
 using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
 using Afterfall.Services;
 using UnityEngine;
@@ -273,6 +276,40 @@ namespace Afterfall.Presentation
             gc.Player.Rig.SetVisible(!on);
             gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = !on;
             gc.Ui.Hud.Root.visible = gc.Ui.OverlayLayer.parent.visible = !on;
+        }
+
+        /// <summary>
+        /// Films a thing in the world: takes the camera off the shoulder and hangs it where <see cref="EyeFor(GameController, Vector3, IReadOnlyList{Vector3}, float, float, float, float, out int)"/>
+        /// sees most of the points that have to be in the picture. Ends with <see cref="Film"/> off.
+        /// </summary>
+        private void FilmAt(GameController gc, Vector3 subject, IReadOnlyList<Vector3> points, float distance, float height, float bearing, float fov, string what)
+        {
+            Film(gc, true);
+            PlaceCamera(gc, EyeFor(gc, subject, points, distance, height, bearing, fov, out int seen), subject, fov);
+            if (seen * 2 < points.Count) Line($"{what}: only {seen} of {points.Count} points of it are in clear view");
+        }
+
+        /// <summary>A little over a structure that stands in the world.</summary>
+        private static Vector3 Over(GameController gc, Structure st, float by = 0.35f) => st.Position.ToUnity() + Vector3.up * (gc.Session.Content.Building(st.DefId).SizeY + by);
+
+        /// <summary>
+        /// A stroke of lightning that came down on a structure, in a picture that has the whole of it and the sky over it: the same
+        /// stroke is shown once more when the camera hangs, and does nothing else.
+        /// </summary>
+        private IEnumerator FilmStroke(GameController gc, LightningStruck stroke, string capture)
+        {
+            Structure st = gc.Session.World.Structures[stroke.StructureId];
+            Vector3 foot = st.Position.ToUnity(), top = Over(gc, st), middle = Vector3.Lerp(foot, top, 0.5f);
+            float high = top.y - foot.y;
+            // From far enough to have the tip well inside the picture, and as much again of the sky.
+            FilmAt(gc, middle + Vector3.up * (high * 0.3f + 1f), new[] { top, middle + Vector3.up * high * 0.2f }, 6f + high * 1.6f, 1.7f, float.NaN, 62f, capture);
+            yield return null;
+            // Its light on the clouds and the ground follows in the next frame, while time all but stands still.
+            Time.timeScale = 0.01f;
+            gc.Session.Events.Publish(stroke);
+            yield return null;
+            yield return Still(capture);
+            Film(gc, false);
         }
 
         /// <summary>Everybody who runs from the infected within <paramref name="reach"/> of a place: where they are and where they are going.</summary>

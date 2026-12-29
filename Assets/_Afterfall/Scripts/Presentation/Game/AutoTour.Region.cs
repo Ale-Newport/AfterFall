@@ -99,7 +99,7 @@ namespace Afterfall.Presentation
                 float lowest = float.MaxValue;
                 bool onDeck = false;
                 Vector3 start = pv.transform.position;
-                IEnumerator drive = DriveRoute(gc, pv, route.ToArray(), 35f, P(70f), "81_region_driving_over_the_bridge");
+                IEnumerator drive = DriveRoute(gc, pv, route.ToArray(), 35f, P(70f), "81_region_driving_over_the_bridge", when: () => Vector3.Distance(Flat(pv.transform.position), Flat(deck)) < 6f);
                 while (drive.MoveNext())
                 {
                     Vector3 vp = pv.transform.position;
