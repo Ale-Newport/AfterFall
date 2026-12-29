@@ -98,7 +98,7 @@ namespace Afterfall.Domain.Items
                 case "till": return "a hoe or garden fork";
                 case "dig": return "a spade or shovel";
                 case "reap": return "a scythe or sickle";
-                case "open_can": return "a tin opener";
+                case "open_can": return "a can opener";
                 case "paint": return "a paintbrush";
                 case "plaster": return "a trowel";
                 case "wrench": return "a wrench";

@@ -11,7 +11,7 @@ namespace Afterfall.Presentation.UI
     {
         void PadUpdate(GameInput input, float dt, bool onControl);
 
-        /// <summary>What the buttons do here, written with <see cref="GameInput.Name"/>.</summary>
+        /// <summary>What the buttons do here, written with <see cref="GameInput.Name"/>, without the way out.</summary>
         string PadHelp(GameInput input);
     }
 
@@ -285,7 +285,10 @@ namespace Afterfall.Presentation.UI
             // LB + X closes a window of its own; the plain button does not act then.
             if (now is ItemSlot slot && !input.PadShifted)
             {
-                if (input.WindowUse.WasPressedThisFrame()) slot.Press(1, false);
+                if (input.WindowUse.WasPressedThisFrame())
+                {
+                    if (PadWords.Uses(SlotDoes(slot))) slot.Press(1, false);
+                }
                 else if (input.WindowSplit.WasPressedThisFrame()) slot.Press(0, true);
             }
             if (scope == _window?.Root && _window is IPadWindow view)
@@ -430,7 +433,23 @@ namespace Afterfall.Presentation.UI
         }
 
         private int _helpFor = -1;
+        private SlotAction _helpDoes;
+        private IWindow _helpIn;
+        private string _helpWay;
         private bool _padBefore;
+
+        /// <summary>What the pad does to a slot of the window that is open.</summary>
+        private SlotAction SlotDoes(ItemSlot slot) => _window is WindowBase w ? w.SlotDoes(slot) : SlotAction.Choose;
+
+        /// <summary>Where the pad's way back leads from here: "" for nowhere (the first page of the main menu, the death screen).</summary>
+        private string WayOut()
+        {
+            if (Asking) return "back";
+            // These were opened from the pause menu and lead there again (GameController.StepBack).
+            if (WindowOpen) return Game != null && (_window is SettingsWindow || _window is LoadWindow || _window is WorldRulesWindow) ? "back" : "close";
+            if (MenuOpen) return _menuPage ? "back" : "";
+            return Game != null && Game.CameraRig.TacticalActive ? "back" : "";
+        }
 
         private void ShowHelp(bool show, VisualElement now)
         {
@@ -438,26 +457,34 @@ namespace Afterfall.Presentation.UI
             {
                 UiKit.Show(_padHelp, false);
                 _helpFor = -1;
+                _helpIn = null;
                 return;
             }
             // The strategic view has its line at the top of the screen.
             bool view = StickMovesView;
             int kind = view ? (WindowOpen ? 1 : 2) : now is ItemSlot ? 3 : now != null && now.ClassListContains(SliderClass) ? 4 : now is BaseVerticalCollectionView ? 5 : now != null && now.ClassListContains(TextFieldClass) ? 6 : now is ScrollView ? 7 : 8;
-            if (kind == _helpFor) return;
+            string way = WayOut();
+            // What a slot does can change under the frame: the place that was picked has gone out of reach.
+            SlotAction does = kind == 3 ? SlotDoes((ItemSlot)now) : SlotAction.None;
+            if (kind == _helpFor && does == _helpDoes && _window == _helpIn && way == _helpWay) return;
             _helpFor = kind;
+            _helpDoes = does;
+            _helpIn = _window;
+            _helpWay = way;
             GameInput i = App.Input;
-            string pick = i.Name(i.WindowPick), back = i.Name(i.Back), use = i.Name(i.WindowUse), half = i.Name(i.WindowSplit);
+            string pick = i.Name(i.WindowPick), line;
             switch (kind)
             {
-                case 1: _padHelp.text = ((IPadWindow)_window).PadHelp(i); break;
-                case 2: _padHelp.text = ""; break;
-                case 3: _padHelp.text = $"{pick} pick up / put down · {use} use or equip · {half} take half · {back} back"; break;
-                case 4: _padHelp.text = $"left / right change · {back} back"; break;
-                case 5: _padHelp.text = now.userData is string does ? $"up / down choose · {pick} {does} · {back} back" : $"up / down choose · {back} back"; break;
-                case 6: _padHelp.text = $"type with a keyboard · {back} back"; break;
-                case 7: _padHelp.text = $"right stick scrolls · {back} back"; break;
-                default: _padHelp.text = $"{pick} choose · {back} back"; break;
+                case 1: line = ((IPadWindow)_window).PadHelp(i); break;
+                case 2: line = ""; break;
+                case 3: line = PadWords.Slot(does, pick, i.Name(i.WindowUse), i.Name(i.WindowSplit)); break;
+                case 4: line = "left / right change"; break;
+                case 5: line = now.userData is string verb ? $"up / down choose · {pick} {verb}" : "up / down choose"; break;
+                case 6: line = "type with a keyboard"; break;
+                case 7: line = "right stick scrolls"; break;
+                default: line = $"{pick} choose"; break;
             }
+            _padHelp.text = kind == 2 ? "" : PadWords.With(line, i.Name(i.Back), way);
             UiKit.Show(_padHelp, _padHelp.text.Length > 0);
         }
 

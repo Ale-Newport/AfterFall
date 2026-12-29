@@ -47,7 +47,8 @@ namespace Afterfall.Tests.EditMode
                 Assert.AreEqual(d.FuelCapacity, FleetRules.Tank(d.Id), d.Id);
                 Assert.LessOrEqual(FleetRules.HalfWidth(d.Id), FleetRules.WidestHalf);
                 Assert.LessOrEqual(FleetRules.HalfLength(d.Id), FleetRules.LongestHalf);
-                Assert.IsTrue(d.Name.ToLowerInvariant().Contains(FleetRules.Word(d.Id).Split(' ')[0]), $"{d.Name} is written {FleetRules.Word(d.Id)} on its key");
+                string written = AddressWords.Shown(FleetRules.Word(d.Id));
+                Assert.IsTrue(d.Name.ToLowerInvariant().Contains(written.Split(' ')[0].ToLowerInvariant()), $"{d.Name} is written {written} on its key");
             }
             foreach (FleetQuarter q in Enum.GetValues(typeof(FleetQuarter)))
                 foreach (bool driving in new[] { false, true })

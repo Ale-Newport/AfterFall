@@ -107,7 +107,7 @@ namespace Afterfall.Domain.World
             V("harrowgate", "Harrowgate", "town", 14000, 9000, 150, "A market town on the highway: shops, a garage, a clinic and rows of houses.");
             V("oxley", "Oxley", "village", 25000, 7000, 90, "A farming village among wheat fields.", "Low");
             V("stonebridge", "Stonebridge", "village", 19000, 22000, 100, "A village at the crossroads below the foothills.");
-            V("ashbycross", "Ashby Cross", "village", 27000, 18000, 80, "A crossroads hamlet with a pub and a chapel.", "Low");
+            V("ashbycross", "Ashby Cross", "village", 27000, 18000, 80, "A crossroads hamlet with a bar and a chapel.", "Low");
             V("cragholm", "Cragholm", "village", 6500, 22000, 90, "A stone village in a high mountain valley.");
             V("redrock", "Redrock", "outpost", 12000, 5500, 70, "A dusty outpost in the red badlands of the Scar.", "High");
             V("hightor", "High Tor", "hamlet", 31000, 55000, 60, "A few farmhouses on the bare High Moor.", "Low");
@@ -119,7 +119,7 @@ namespace Afterfall.Domain.World
             _layout.Pois.Add(new PoiInfo
             {
                 Id = "kesselmouth", Name = "Kesselmouth", Kind = "city", Center = CityCenter, Radius = CityRadius, Risk = "High",
-                Description = "A metropolis on the Aldwater, about the size of a capital city: towers, terraces, docks, parks and millions of empty windows."
+                Description = "A metropolis on the Aldwater, about the size of a capital city: towers, rowhouses, docks, parks and millions of empty windows."
             });
             foreach ((string id, string name, float x, float z, string desc) in CityDistricts)
                 _layout.Pois.Add(new PoiInfo { Id = id, Name = name, Kind = "district", Center = new Vec3(x, 0, z), Radius = 2200, Risk = "High", Description = desc });
@@ -135,13 +135,13 @@ namespace Afterfall.Domain.World
         internal static readonly (string Id, string Name, float X, float Z, string Desc)[] CityDistricts =
         {
             ("oldquarter", "Old Quarter", 40000, 30600, "The heart of Kesselmouth: towers of glass and stone around the old bridges."),
-            ("docklands", "Docklands", 52500, 28800, "Warehouses, cranes and basins where the Aldwater widens towards the sea."),
-            ("westford", "Westford", 30500, 30500, "Long terraces of brick houses and busy high streets."),
-            ("northfield", "Northfield", 39500, 38500, "Mansion blocks and parks on the hill north of the river."),
-            ("southbank", "Southbank", 40500, 24000, "Riverside flats, markets and railway arches south of the river."),
-            ("eastholm", "Eastholm", 47000, 34500, "Terraced streets and factories between the city and the marshes."),
+            ("docklands", "Docklands", 52500, 28800, "Warehouses, cranes and basins where the Aldwater widens toward the sea."),
+            ("westford", "Westford", 30500, 30500, "Long rows of brick houses and busy main streets."),
+            ("northfield", "Northfield", 39500, 38500, "Grand apartment houses and parks on the hill north of the river."),
+            ("southbank", "Southbank", 40500, 24000, "Riverside apartments, markets and railroad arches south of the river."),
+            ("eastholm", "Eastholm", 47000, 34500, "Rowhouses and factories between the city and the marshes."),
             ("brookmere", "Brookmere", 34500, 37500, "Leafy streets along the Brack."),
-            ("cedarrise", "Cedar Rise", 27500, 22500, "Suburban avenues of semi-detached houses."),
+            ("cedarrise", "Cedar Rise", 27500, 22500, "Suburban avenues of duplexes."),
             ("hollinheath", "Hollin Heath", 44500, 41000, "A great heath of grass and woods inside the city.")
         };
 

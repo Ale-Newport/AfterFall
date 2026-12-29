@@ -1,5 +1,4 @@
 using System;
-using UnityEngine.UIElements;
 
 namespace Afterfall.Presentation.UI
 {
@@ -16,10 +15,6 @@ namespace Afterfall.Presentation.UI
             Volume("Interface volume", s.InterfaceVolume, v => s.InterfaceVolume = v);
         }
 
-        private void Volume(string label, float value, Action<float> set)
-        {
-            var slider = _body.Put(new Slider(label, 0f, 1f) { fill = true, value = value });
-            slider.RegisterValueChangedCallback(e => { set(e.newValue); Apply(); });
-        }
+        private void Volume(string label, float value, Action<float> set) => Slide(label, 0f, 1f, value, Percent, set);
     }
 }

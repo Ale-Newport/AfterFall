@@ -1044,7 +1044,7 @@
  },
  {
   "id": "fold_omelette",
-  "name": "Egg Omelette",
+  "name": "Egg Omelet",
   "inputs": [
    "egg:2",
    "butter:1"
@@ -1062,7 +1062,7 @@
  },
  {
   "id": "cook_omelette",
-  "name": "Omelette in a Pan",
+  "name": "Omelet in a Pan",
   "inputs": [
    "pan:1",
    "egg:2",
@@ -1080,7 +1080,7 @@
  },
  {
   "id": "cook_omelette_forged",
-  "name": "Omelette in a Forged Pan",
+  "name": "Omelet in a Forged Pan",
   "inputs": [
    "pan_forged:1",
    "egg:2",

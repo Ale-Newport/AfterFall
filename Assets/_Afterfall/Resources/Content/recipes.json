@@ -219,7 +219,7 @@
   },
   {
     "id": "gears",
-    "name": "Machine Gears",
+    "name": "Gears",
     "inputs": [
       "iron_ingot:1"
     ],

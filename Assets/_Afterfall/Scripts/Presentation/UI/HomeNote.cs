@@ -1,6 +1,7 @@
 using Afterfall.Core;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.World;
+using Afterfall.Services;
 using UnityEngine.UIElements;
 
 namespace Afterfall.Presentation.UI
@@ -41,7 +42,7 @@ namespace Afterfall.Presentation.UI
             Safehouse home = _gc.Session.World.Safehouse;
             bool there = _gc.Session.AtMarkedHome, inside = there || _gc.Session.HouseAround(out _) != null;
             Set(_title, home == null ? "Home" : "Home: " + home.Name);
-            if (home == null) Set(_text, inside ? "You are in a building. Mark it to keep track of its doors and windows." : "None marked. Go into a building to mark it as home.");
+            if (home == null) Set(_text, inside ? "You are in a building. Mark it to keep track of its doors and windows." : StartingHouse.NoHomeYet(_gc.Session.World));
             else
             {
                 double ago = _gc.Session.Now - home.SeenAt;

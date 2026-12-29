@@ -196,8 +196,8 @@ namespace Afterfall.Presentation.UI
             switch (e.Standing)
             {
                 case RecipeStanding.Ready: Tag(row, where, "good"); break;
-                case RecipeStanding.OneShort: Tag(row, "Lacks " + e.Lacks, "warn"); break;
-                case RecipeStanding.Short: Tag(row, $"Lacks {e.Short} things", null); break;
+                case RecipeStanding.OneShort: Tag(row, "Missing " + e.Lacks, "warn"); break;
+                case RecipeStanding.Short: Tag(row, $"Missing {e.Short} things", null); break;
                 case RecipeStanding.NoStation: Tag(row, "Needs " + where, "warn"); break;
                 case RecipeStanding.Locked: Tag(row, "Locked", "bad"); break;
                 default: Tag(row, where, null); break;
@@ -271,7 +271,7 @@ namespace Afterfall.Presentation.UI
             {
                 ItemAmount a = r.Inputs[i];
                 int have = inv.Available(a.ItemId);
-                _ingredientChips[i].Set(Def(a.ItemId), $"{Name(a.ItemId)} {Mathf.Min(have, a.Quantity)}/{a.Quantity}", have >= a.Quantity ? "good" : "bad");
+                _ingredientChips[i].Set(Def(a.ItemId), $"{Name(a.ItemId)} {have}/{a.Quantity}", have >= a.Quantity ? "good" : "bad");
             }
             // The tools it needs, found (in the backpack or a crate within reach) or missing.
             if (r.NeedsTools)

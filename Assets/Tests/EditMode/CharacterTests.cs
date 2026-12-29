@@ -160,8 +160,8 @@ namespace Afterfall.Tests
                 Assert.AreEqual(t.Effects.Count + (Math.Abs(t.Learning - 1f) > 0.001f ? 1 : 0), lines.Count, t.Id);
                 foreach (string line in lines) Assert.IsNotEmpty(line, t.Id);
             }
-            CollectionAssert.AreEqual(new[] { "Learns everything 30 % faster" }, CharacterRules.Describe(Traits["quick_learner"]));
-            CollectionAssert.AreEqual(new[] { "Hunger −20 %" }, CharacterRules.Describe(Traits["small_appetite"]));
+            CollectionAssert.AreEqual(new[] { "Learns everything 30% faster" }, CharacterRules.Describe(Traits["quick_learner"]));
+            CollectionAssert.AreEqual(new[] { "Hunger\u00A0−20%" }, CharacterRules.Describe(Traits["small_appetite"]));
         }
 
         [Test]

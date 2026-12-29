@@ -202,7 +202,7 @@ namespace Afterfall.Presentation.UI
             {
                 ItemAmount a = def.Cost[i];
                 int have = _gc.Session.Player.Inventory.Count(a.ItemId);
-                _costChips[i].Set(items.TryGet(a.ItemId, out ItemDefinition d) ? d : null, $"{d?.Name ?? a.ItemId} {Mathf.Min(have, a.Quantity)}/{a.Quantity}", have >= a.Quantity ? "good" : "warn");
+                _costChips[i].Set(items.TryGet(a.ItemId, out ItemDefinition d) ? d : null, $"{d?.Name ?? a.ItemId} {have}/{a.Quantity}", have >= a.Quantity ? "good" : "warn");
             }
             PlacementResult r = _gc.Build.LastResult;
             if (r == null)
@@ -242,7 +242,8 @@ namespace Afterfall.Presentation.UI
             _warmth.SetColor(cold ? ColdColor : WarmColor);
             if (_row) RowReadouts(v);
             float carried = _gc.Session.CarriedWeight;
-            _carry.text = $"Carrying {carried:0.0} / {_gc.Session.CarryMax:0} kg{(carried > _gc.Session.CarryComfort ? "  (encumbered)" : "")}";
+            int load = ConditionIcons.Level(ConditionIcon.Overloaded, _gc.Session.Player, _gc.Session.World.Settings, carried, _gc.Session.CarryComfort, _gc.Session.CarryMax);
+            _carry.text = $"Carrying {carried:0.0} / {_gc.Session.CarryMax:0} kg{(load > 0 ? $"  ({ConditionIcons.Name(ConditionIcon.Overloaded, load).ToLowerInvariant()})" : "")}";
             UiKit.SetClass(_carry, "warn", carried > _gc.Session.CarryComfort);
             var clock = _gc.Session.World.Clock;
             WeatherReadout weather = _gc.Session.WeatherNow;

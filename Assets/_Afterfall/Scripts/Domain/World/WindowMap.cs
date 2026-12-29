@@ -289,12 +289,12 @@ namespace Afterfall.Domain.World
                 case "dining": return "A dining table";
                 case "reading": return "A reading table";
                 case "prep":
-                case "kitchen": return "A worktop";
+                case "kitchen": return "A countertop";
                 case "display": return "A display case";
-                case "mailboxes": return "A row of letterboxes";
+                case "mailboxes": return "A row of mailboxes";
                 case "washer": return "A washing machine";
                 case "reception": return "A reception desk";
-                case "luggage": return "A luggage trolley";
+                case "luggage": return "A luggage cart";
                 default: return "A " + kind.Replace('_', ' ');
             }
         }

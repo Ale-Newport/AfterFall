@@ -45,7 +45,7 @@ namespace Afterfall.Services
                 c.Fall = ImpactRules.FallAt(speed);
                 c.FellForward = CorpseRules.FallsOnFace(c.Yaw, c.Position - v.Position);
             }
-            if (!killed) _s.Events.Publish(new Notification($"You have hit {c.Name} with the {Def(v).Name.ToLowerInvariant()}.", Severity.Danger));
+            if (!killed) _s.Events.Publish(new Notification($"You have hit {c.Name} with the {VehicleWords.Noun(Def(v))}.", Severity.Danger));
             return OpResult.Success(killed ? "Killed." : "Hit.");
         }
 

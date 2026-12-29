@@ -67,7 +67,7 @@ namespace Afterfall.Presentation.UI
             Root.Add(UiKit.Btn("Controls & goals", () => ui.OpenHelp()));
             Root.Add(UiKit.Btn("Save & return to main menu", () => Leave(gc, ui.App.ReturnToMainMenu)));
             Root.Add(UiKit.Btn("Quit to desktop (saves first)", () => Leave(gc, ui.App.Quit), "btn--danger"));
-            Root.Add(UiKit.Text("The world keeps simulating only while this menu is closed.", "muted"));
+            Root.Add(UiKit.Text("The game is paused while this menu is open.", "muted"));
         }
 
         /// <summary>Saves, then leaves. A save that failed never ends the game on its own.</summary>
@@ -120,17 +120,14 @@ namespace Afterfall.Presentation.UI
             var quality = _body.Put(new DropdownField("Graphics quality", new List<string>(QualitySettings.names), QualitySettings.GetQualityLevel()));
             quality.RegisterValueChangedCallback(e => { s.GraphicsQuality = e.newValue; Apply(); });
 #if AFTERFALL_URP && UNITY_STANDALONE_OSX && !UNITY_EDITOR
-            var adaptive = _body.Put(new Toggle("Adapt 3D resolution under GPU load (High)") { value = s.AdaptiveScale });
+            var adaptive = _body.Put(new Toggle("Lower the 3D resolution when the graphics card is busy (High quality)") { value = s.AdaptiveScale });
             adaptive.RegisterValueChangedCallback(e => { s.AdaptiveScale = e.newValue; Apply(); });
 #endif
-            var sens = _body.Put(new Slider("Mouse sensitivity", 0.1f, 4f) { fill = true, value = s.MouseSensitivity });
-            sens.RegisterValueChangedCallback(e => { s.MouseSensitivity = e.newValue; Apply(); });
-            var fov = _body.Put(new Slider("Field of view", 40f, 80f) { fill = true, value = s.FieldOfView });
-            fov.RegisterValueChangedCallback(e => { s.FieldOfView = e.newValue; Apply(); });
-            var scale = _body.Put(new Slider("Interface scale", 0.7f, 1.6f) { fill = true, value = s.UiScale });
-            scale.RegisterValueChangedCallback(e => { s.UiScale = e.newValue; Apply(); });
-            var volume = _body.Put(new Slider("Master volume", 0f, 1f) { fill = true, value = s.MasterVolume });
-            volume.RegisterValueChangedCallback(e => { s.MasterVolume = e.newValue; Apply(); });
+            GraphicsSettings(s);
+            Slide("Mouse sensitivity", 0.1f, 4f, s.MouseSensitivity, Times, v => s.MouseSensitivity = v);
+            Slide("Field of view", 40f, 80f, s.FieldOfView, v => $"{v:0}°", v => s.FieldOfView = v);
+            Slide("Interface scale", 0.7f, 1.6f, s.UiScale, Percent, v => s.UiScale = v);
+            Slide("Master volume", 0f, 1f, s.MasterVolume, Percent, v => s.MasterVolume = v);
             var captions = _body.Put(new Toggle("Sound captions (subtitles for important sounds)") { value = s.Captions });
             captions.RegisterValueChangedCallback(e => { s.Captions = e.newValue; Apply(); });
             var invert = _body.Put(new Toggle("Invert vertical look") { value = s.InvertY });
@@ -174,7 +171,7 @@ namespace Afterfall.Presentation.UI
         {
             Root = UiKit.Div("window", "window-center");
             var head = Root.Put(UiKit.Div("row", "window-head"));
-            head.Add(UiKit.Text("Controls", "title"));
+            head.Add(UiKit.Text("Controls & goals", "title"));
             head.Add(UiKit.Div("spacer"));
             head.Add(UiKit.Btn("", () => ui.CloseWindow(), "btn--small", "window-close").Keyed(() => ui.App.Input.Hint("Close (Esc)")));
             var cols = Root.Put(UiKit.Div("row"));

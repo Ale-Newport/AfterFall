@@ -59,14 +59,14 @@ namespace Afterfall.Tests
 
             OpResult shut = s.UseItem(SlotOf(bag, tin.Id));
             Assert.IsFalse(shut.Ok);
-            StringAssert.Contains("tin opener", shut.Message);
+            StringAssert.Contains("can opener", shut.Message);
             Assert.AreEqual(2, bag.Count(tin.Id));
 
             Assert.IsTrue(bag.TryAdd("tin_opener", 1));
             s.Player.NextActionTime = 0;
             OpResult opened = s.UseItem(SlotOf(bag, tin.Id));
             Assert.IsTrue(opened.Ok, opened.Message);
-            StringAssert.Contains("tin opener", opened.Message);
+            StringAssert.Contains("can opener", opened.Message);
             Assert.AreEqual(1, bag.Count(tin.Id));
             Assert.AreEqual(1, bag.Count("tin_can"), "the empty tin is kept");
             Assert.AreEqual(1, bag.Count("tin_opener"), "the opener is kept");

@@ -84,7 +84,7 @@ namespace Afterfall.Domain.Items
             return d;
         }
 
-        /// <summary>"Skill manual (Building) · first read: +60 practice in Building; from then on it is learned 50 % faster"; "" for other reads.</summary>
+        /// <summary>"Skill manual (Building) · first read: +60 practice in Building; from then on it is learned 50% faster"; "" for other reads.</summary>
         public static string Describe(ItemDefinition d)
         {
             string skill = SkillFor(d);

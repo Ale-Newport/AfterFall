@@ -310,7 +310,7 @@ namespace Afterfall.Domain.Items
     /// <summary>Item names inside sentences.</summary>
     public static class Names
     {
-        /// <summary>"Tin Opener" → "tin opener"; words with digits ("P38") keep their case.</summary>
+        /// <summary>"Can Opener" → "can opener"; words with digits ("P-38") and those written in capitals ("SUV", "TV") keep their case.</summary>
         public static string Common(string name)
         {
             if (string.IsNullOrEmpty(name)) return name ?? "";
@@ -319,16 +319,29 @@ namespace Afterfall.Domain.Items
             {
                 bool digits = false;
                 foreach (char ch in words[i]) digits |= char.IsDigit(ch);
-                if (!digits) words[i] = words[i].ToLowerInvariant();
+                if (!digits && !Capitals(words[i])) words[i] = words[i].ToLowerInvariant();
             }
             return string.Join(" ", words);
         }
 
-        /// <summary>"a bluegill", "an alligator gar".</summary>
+        private static bool Capitals(string word)
+        {
+            int letters = 0;
+            foreach (char ch in word)
+            {
+                if (char.IsLower(ch)) return false;
+                if (char.IsLetter(ch)) letters++;
+            }
+            return letters > 1;
+        }
+
+        /// <summary>"a bluegill", "an alligator gar", "an SUV": what is spelled out letter by letter goes by the sound of its first one.</summary>
         public static string Article(string name)
         {
             string n = Common(name);
-            return (n.Length > 0 && "aeiou".IndexOf(n[0]) >= 0 ? "an " : "a ") + n;
+            string first = n.Split(' ')[0];
+            bool vowel = n.Length > 0 && (Capitals(first) && first != "SWAT" ? "AEFHILMNORSX" : "aeiouAEIOU").IndexOf(n[0]) >= 0;
+            return (vowel ? "an " : "a ") + n;
         }
 
         /// <summary>

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
+using Afterfall.Services;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -128,6 +129,10 @@ namespace Afterfall.Presentation.UI
             }
             Show();
         }
+
+        /// <summary>Nothing while no place is picked; the dead give up what is in their pockets and take nothing in.</summary>
+        internal override SlotAction SlotDoes(ItemSlot slot) =>
+            _picked == null ? SlotAction.None : _picked.IsGround ? SlotAction.Move : SlotBeside(_picked.Inventory, System.Array.IndexOf(_bag, slot) >= 0);
 
         internal void TakeAll()
         {
@@ -304,7 +309,7 @@ namespace Afterfall.Presentation.UI
                 : _picked != null && _picked.IsGround ? "Put things down here." : inv != null && !unknown ? LootPane.SlotsUsed(inv) : "";
             UiKit.Show(_takeAll, _picked != null && !unknown);
             UiKit.Show(_sort, _picked != null && !unknown);
-            _sort.text = _sorted == Order.AsItLies ? "Sort: as it lies" : _sorted == Order.ByKind ? "Sort: by kind" : "Sort: by weight";
+            _sort.text = _sorted == Order.AsItLies ? "Sort: unsorted" : _sorted == Order.ByKind ? "Sort: by kind" : "Sort: by weight";
             UiKit.Show(_look, unknown && !Gc.Session.Looting.Busy);
             while (_slots.Count < count)
             {

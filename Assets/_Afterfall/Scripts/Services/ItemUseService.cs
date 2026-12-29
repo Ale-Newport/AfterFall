@@ -99,7 +99,7 @@ namespace Afterfall.Services
         public OpResult Boil(int slot)
         {
             if (!Ready(out OpResult fail)) return fail;
-            if (LitFireNear(_s.Player.Position) == null) return OpResult.Fail("no_fire", "You need a lit campfire, a stove or a cooker with power close by.");
+            if (LitFireNear(_s.Player.Position) == null) return OpResult.Fail("no_fire", "You need a lit campfire, a stove or a microwave with power close by.");
             OpResult r = FluidRules.Boil(Inv, slot, _s.Content.Fluids);
             if (r.Ok) Busy(4f);
             return Report(r);
@@ -109,7 +109,7 @@ namespace Afterfall.Services
         public OpResult Cook(int slot)
         {
             if (!Ready(out OpResult fail)) return fail;
-            if (LitFireNear(_s.Player.Position) == null) return OpResult.Fail("no_fire", "You need a lit campfire, a stove or a cooker with power close by.");
+            if (LitFireNear(_s.Player.Position) == null) return OpResult.Fail("no_fire", "You need a lit campfire, a stove or a microwave with power close by.");
             ItemStack st = slot >= 0 && slot < Inv.SlotCount ? Inv.GetSlot(slot) : ItemStack.Empty;
             ItemDefinition def = st.IsEmpty ? null : _s.Content.Items.Get(st.ItemId);
             OpResult r = FoodRules.Cook(Inv, slot);

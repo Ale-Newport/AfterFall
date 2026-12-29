@@ -919,7 +919,7 @@
  },
  {
   "id": "sew_trousers_crafted_burlap",
-  "name": "Sew Crafted Burlap Trousers",
+  "name": "Sew Crafted Burlap Pants",
   "inputs": [
    "burlap_piece:4",
    "thread:1"
@@ -937,7 +937,7 @@
  },
  {
   "id": "sew_trousers_crafted_cotton",
-  "name": "Sew Crafted Cotton Trousers",
+  "name": "Sew Crafted Cotton Pants",
   "inputs": [
    "cloth:8",
    "thread:1"
@@ -955,7 +955,7 @@
  },
  {
   "id": "sew_trousers_crafted_denim",
-  "name": "Sew Crafted Denim Trousers",
+  "name": "Sew Crafted Denim Pants",
   "inputs": [
    "denim_strips:8",
    "thread:1"
@@ -973,7 +973,7 @@
  },
  {
   "id": "sew_trousers_denim",
-  "name": "Sew Denim Trousers",
+  "name": "Sew Denim Pants",
   "inputs": [
    "denim_strips:8",
    "thread:1"
@@ -991,7 +991,7 @@
  },
  {
   "id": "sew_trousers_light_crafted_denim",
-  "name": "Sew Crafted Light Denim Trousers",
+  "name": "Sew Crafted Light Denim Pants",
   "inputs": [
    "denim_strips:8",
    "thread:1"
@@ -1009,7 +1009,7 @@
  },
  {
   "id": "sew_trousers_mesh_light_denim",
-  "name": "Sew Light Denim Mesh Trousers",
+  "name": "Sew Light Denim Mesh Pants",
   "inputs": [
    "denim_strips:4",
    "thread:1"
@@ -1027,7 +1027,7 @@
  },
  {
   "id": "sew_trousers_punk_denim",
-  "name": "Sew Denim Punk Trousers",
+  "name": "Sew Denim Punk Pants",
   "inputs": [
    "denim_strips:4",
    "thread:1"
@@ -2035,7 +2035,7 @@
  },
  {
   "id": "sew_trousers_deer_hide",
-  "name": "Sew Deer Hide Trousers",
+  "name": "Sew Deer Hide Pants",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -2053,7 +2053,7 @@
  },
  {
   "id": "sew_trousers_faun_hide",
-  "name": "Sew Fawn Hide Trousers",
+  "name": "Sew Fawn Hide Pants",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -2071,7 +2071,7 @@
  },
  {
   "id": "sew_trousers_hide",
-  "name": "Sew Hide Trousers",
+  "name": "Sew Hide Pants",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -2089,7 +2089,7 @@
  },
  {
   "id": "sew_trousers_leather",
-  "name": "Sew Leather Trousers",
+  "name": "Sew Leather Pants",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"
@@ -2107,7 +2107,7 @@
  },
  {
   "id": "sew_trousers_mesh_leather",
-  "name": "Sew Leather Mesh Trousers",
+  "name": "Sew Leather Mesh Pants",
   "inputs": [
    "leather_crude_large:1",
    "thread_sinew:2"

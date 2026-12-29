@@ -32,6 +32,7 @@ namespace Afterfall.Presentation.UI
         private readonly VisualElement _zones;
         private string _zonesShown;
         private readonly Button _pause;
+        private Button _repair;
 
         public VisualElement Root { get; }
 
@@ -112,7 +113,7 @@ namespace Afterfall.Presentation.UI
             {
                 if (n.Members.Count == 0) continue;
                 string storage = n.StorageCapacityJoules > 0 ? $", battery {n.StoredJoules / n.StorageCapacityJoules * 100:0}%" : "";
-                lines.Add($"Grid {n.Id}: supply {UiKit.Watts(n.CapacityWatts)} / demand {UiKit.Watts(n.DemandWatts)}{storage}\n  {n.Status}");
+                lines.Add($"Grid {n.Id}: supply up to {UiKit.Watts(n.CapacityWatts)} / demand {UiKit.Watts(n.DemandWatts)}{storage}\n  {n.Status}");
             }
             _power.text = lines.Count == 0 ? "No electrical network yet." : string.Join("\n", lines);
             UiKit.SetClass(_power, "warn", nets.Any(n => n.UnpoweredConsumers > 0));
@@ -172,6 +173,15 @@ namespace Afterfall.Presentation.UI
             }
         }
 
+        /// <summary>A button that can do nothing says why, and is gray.</summary>
+        private void ShowRepair(Structure s, BuildingDefinition def)
+        {
+            if (_repair == null) return;
+            bool worn = s.IsComplete && s.Health < def.MaxHealth;
+            _repair.text = !s.IsComplete ? "Not built yet" : worn ? "Repair" : "No repair needed";
+            _repair.SetEnabled(worn);
+        }
+
         private void RefreshSelection()
         {
             EntityId id = _gc.Tactical.Selected;
@@ -203,8 +213,13 @@ namespace Afterfall.Presentation.UI
             if (s.Machine != null) detail.Add($"Cycles completed: {s.Machine.CompletedCycles}");
             _selDetail.text = string.Join("\n", detail);
 
-            if (_builtFor == id) return;
+            if (_builtFor == id)
+            {
+                ShowRepair(s, def);
+                return;
+            }
             _builtFor = id;
+            _repair = null;
             _selActions.Clear();
             _recipeList.Clear();
             if (s.PlayerBuilt && (s.Machine != null || s.Generator != null || s.Heater != null || def.Light != null))
@@ -222,7 +237,8 @@ namespace Afterfall.Presentation.UI
             if (s.PlayerBuilt)
             {
                 // Physical actions: the session enforces that the survivor is standing next to it.
-                _selActions.Add(UiKit.Btn("Repair", () => Toast(_gc.Session.Repair(id)), "btn--small"));
+                _repair = _selActions.Put(UiKit.Btn("", () => Toast(_gc.Session.Repair(id)), "btn--small"));
+                ShowRepair(s, def);
                 _selActions.Add(UiKit.Btn(s.IsComplete ? "Demolish" : "Cancel blueprint", () => { Toast(_gc.Session.Demolish(id)); _gc.Tactical.Select(EntityId.None); }, "btn--small", "btn--danger"));
             }
             if (s.PlayerBuilt && s.IsComplete && s.Storage != null && s.Machine == null)

@@ -17,7 +17,7 @@ How many infected the world holds, where they are, how they become bodies and ho
 - **Share.** What is about at any moment is that number × enemy density × the smaller of the district's `GameSession.InfectedIntensity` and the first days' factor (a fifth at first, everything after two and a half days; the days are those of the game or of the outbreak, whichever is longer, so *Weeks Later* starts with full streets). Both only rise, and the rounding keeps the number from ever falling as they do.
 - **Changes** (`PopulationState.Cells`, saved, only squares that differ). Someone who steps out as a body is taken from the square (−1), someone who goes back in is added (+1), and whoever is killed is simply never added again. So a cleared street stays cleared.
 - **Drift.** Every game hour 0.25 % of the difference between neighbouring squares walks over, never within about 90 m of the survivor's base.
-- **Infected return** (New Game and pause menu, `GameSettings.InfectedRespawn`): *Off*; *Slow* (the default: six days after the last visit, 5 % of the missing a day); *Normal* (two days, 25 % a day).
+- **Infected return** (New Game and pause menu, `GameSettings.InfectedRespawn`): *Off*; *Slow* (the default: six days after the last visit, 5 % of the missing a day); *Fast* (`InfectedReturn.Normal`: two days, 25 % a day).
 
 ## Bodies
 `InfectedPopulation` (2 Hz) brings out up to four at a time from squares within 190 m, nearest first: all of a square's infected at night, 55 % by day (more when the base is loud). A body appears

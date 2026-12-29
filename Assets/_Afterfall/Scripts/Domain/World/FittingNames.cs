@@ -17,13 +17,13 @@ namespace Afterfall.Domain.World
                 case "tv": return "TV cabinet";
                 case "dining": return "dining table";
                 case "reading": return "reading table";
-                case "prep": return "worktop";
-                case "kitchen": return "kitchen cupboards";
+                case "prep": return "countertop";
+                case "kitchen": return "kitchen cabinets";
                 case "display": return "display case";
-                case "mailboxes": return "letterboxes";
+                case "mailboxes": return "mailboxes";
                 case "washer": return "washing machine";
                 case "reception": return "reception desk";
-                case "luggage": return "luggage trolley";
+                case "luggage": return "luggage cart";
                 default: return (kind ?? "").Replace('_', ' ');
             }
         }

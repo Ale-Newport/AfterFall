@@ -1,18 +1,27 @@
 using System;
+using Afterfall.Domain.Items;
 
 namespace Afterfall.Domain.Vehicles
 {
     /// <summary>What a vehicle, its cargo space and the thing that closes it are called in a sentence.</summary>
     public static class VehicleWords
     {
+        /// <summary>The kind in the middle of a sentence: "cargo van", "SUV".</summary>
+        public static string Noun(VehicleDefinition def) => Names.Common(def.Name);
+
         /// <summary>"A hatchback", "An ambulance"; in the middle of a sentence without the capital.</summary>
         public static string A(VehicleDefinition def, bool starts = true)
         {
-            string words = WithArticle(def.Name.ToLowerInvariant());
+            string words = Names.Article(def.Name);
             return starts ? char.ToUpperInvariant(words[0]) + words.Substring(1) : words;
         }
 
         public static string WithArticle(string noun) => (noun.Length > 0 && "aeiou".IndexOf(char.ToLowerInvariant(noun[0])) >= 0 ? "an " : "a ") + noun;
+
+        /// <summary>What the button for the lock says, by the key in the backpack: a car with its key in the ignition is not one without a key.</summary>
+        public static string LockChoice(VehicleState v, VehicleDefinition def, bool hasKey) =>
+            def.Doors == 0 ? "No doors to lock" : hasKey ? (v.Locked ? "Unlock with the key" : "Lock with the key")
+            : v.Locked ? (v.KeyInIgnition ? "Locked, with the key in the ignition" : "Locked, and you have no key") : v.KeyInIgnition ? "The key is in the ignition: nothing to lock it with" : "No key to lock it with";
 
         /// <summary>A part of a vehicle: "engine", "tires".</summary>
         public static string Part(VehicleComponent c) => c == VehicleComponent.Tyres ? "tires" : c.ToString().ToLowerInvariant();

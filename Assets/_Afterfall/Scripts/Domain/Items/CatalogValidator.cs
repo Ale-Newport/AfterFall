@@ -158,7 +158,7 @@ namespace Afterfall.Domain.Items
             WearableStats w = i.Wear;
             if (i.MaxStack != 1) errors.Add($"{who}: wearables must have MaxStack 1.");
             if (w.Slot == EquipSlot.None) errors.Add($"{who}: wearable has no slot.");
-            if (w.Scratch < 0f || w.Scratch > 100f || w.Bite < 0f || w.Bite > 100f) errors.Add($"{who}: protection must be 0..100 %.");
+            if (w.Scratch < 0f || w.Scratch > 100f || w.Bite < 0f || w.Bite > 100f) errors.Add($"{who}: protection must be 0..100%.");
             if (w.Wind < 0f || w.Wind > 1f || w.Water < 0f || w.Water > 1f) errors.Add($"{who}: wind and water resistance must be 0..1.");
             if (w.Mobility <= 0.3f || w.Mobility > 1.2f) errors.Add($"{who}: mobility multiplier out of range.");
             if (w.Insulation < -5f || w.Insulation > 40f) errors.Add($"{who}: insulation out of range.");

@@ -932,7 +932,7 @@
     "id": "brick_wall",
     "pack": "catalog_masonry",
     "name": "Brick Wall",
-    "description": "Fired bricks laid in lime mortar: a wall that takes more than twice the blows of a wooden one before it falls.",
+    "description": "Fired bricks laid in mortar: a wall that takes more than twice the blows of a wooden one before it falls.",
     "category": "Structure",
     "cost": [
       "clay_brick:20",
@@ -1391,7 +1391,7 @@
   },
   {
     "id": "placed_cooker",
-    "name": "Cooker",
+    "name": "Electric Stove",
     "description": "A kitchen range or a fryer set down from the backpack. Within a cable's reach of the grid it is wired in and cooks what a campfire cooks while there is power, drawing 1200 W only while someone stands at it to cook. Hold X to pack it up again.",
     "category": "Crafting",
     "cost": [],
@@ -1414,7 +1414,7 @@
   },
   {
     "id": "placed_small_cooker",
-    "name": "Small Cooker",
+    "name": "Microwave Oven",
     "description": "A microwave set down from the backpack. Within a cable's reach of the grid it is wired in and cooks what a campfire cooks while there is power, drawing 700 W only while someone stands at it to cook. Hold X to pack it up again.",
     "category": "Crafting",
     "cost": [],

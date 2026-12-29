@@ -1483,8 +1483,8 @@
  },
  {
   "id": "book_cinema",
-  "name": "Cinema Book",
-  "description": "Cinema Book. Something to read.",
+  "name": "Movie Book",
+  "description": "Movie Book. Something to read.",
   "category": "Processed",
   "family": "literature",
   "subcategory": "book",
@@ -10485,8 +10485,8 @@
  },
  {
   "id": "magazine_cinema",
-  "name": "Cinema Magazine",
-  "description": "Cinema Magazine. Something to read.",
+  "name": "Movie Magazine",
+  "description": "Movie Magazine. Something to read.",
   "category": "Processed",
   "family": "literature",
   "subcategory": "magazine",
@@ -13290,8 +13290,8 @@
  },
  {
   "id": "paperback_cinema",
-  "name": "Cinema Paperback",
-  "description": "Cinema Paperback. Something to read.",
+  "name": "Movie Paperback",
+  "description": "Movie Paperback. Something to read.",
   "category": "Processed",
   "family": "literature",
   "subcategory": "document",

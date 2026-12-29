@@ -230,18 +230,43 @@ namespace Afterfall.Services
             float capacity = VehicleFitRules.FuelCapacity(v, def, _s.Content.Items);
             float room = capacity - v.Fuel;
             if (room < 1f) return OpResult.Fail("full", "The tank is full.");
-            int canDl = (int)Math.Round(VehicleRules.LitresPerCan * FuelRules.Dl);
-            int roomDl = (int)Math.Floor(room * FuelRules.Dl);
-            if (roomDl >= canDl) return VehicleRules.Refuel(v, def, inv);
-            int spareSlot = FuelRules.CanWithRoom(inv);
-            int spareRoom = spareSlot < 0 ? 0 : FuelRules.CanCapacityDl(inv.Catalog) - (int)Math.Round(FuelRules.CanLitres(inv.GetSlot(spareSlot)) * FuelRules.Dl);
-            if (spareRoom < canDl - roomDl)
+            if (!CanGoesIn(inv, room, out int over, out int spareSlot))
                 return OpResult.Fail("overflow", $"The tank only takes {room:0.0} L and a can holds {VehicleRules.LitresPerCan:0} L. Carry a jerrycan with room for the rest, or pour from a jerrycan.");
+            if (over <= 0) return VehicleRules.Refuel(v, def, inv);
+            float poured = VehicleRules.LitresPerCan - over / (float)FuelRules.Dl;
             inv.TryRemove(VehicleRules.FuelItem, 1);
-            v.Fuel += roomDl / (float)FuelRules.Dl;
-            FuelRules.ChangeCan(inv, spareSlot, canDl - roomDl);
-            return OpResult.Success($"Poured in {roomDl / (float)FuelRules.Dl:0.0} L ({v.Fuel:0}/{capacity:0} L); the other {(canDl - roomDl) / (float)FuelRules.Dl:0.0} L went into your jerrycan.");
+            v.Fuel += poured;
+            FuelRules.ChangeCan(inv, spareSlot, over);
+            return OpResult.Success($"Poured in {poured:0.0} L ({v.Fuel:0}/{capacity:0} L); the other {over / (float)FuelRules.Dl:0.0} L went into your jerrycan.");
         }
+
+        /// <summary>
+        /// Whether a sealed can may be emptied into a tank with so much <paramref name="room"/> (L): what is <paramref name="over"/> (dl)
+        /// has to fit into the jerrycan at <paramref name="spareSlot"/>.
+        /// </summary>
+        private static bool CanGoesIn(Inventory inv, float room, out int over, out int spareSlot)
+        {
+            spareSlot = -1;
+            over = (int)Math.Round(VehicleRules.LitresPerCan * FuelRules.Dl) - (int)Math.Floor(room * FuelRules.Dl);
+            if (over <= 0) return true;
+            spareSlot = FuelRules.CanWithRoom(inv);
+            return spareSlot >= 0 && FuelRules.CanCapacityDl(inv.Catalog) - (int)Math.Round(FuelRules.CanLitres(inv.GetSlot(spareSlot)) * FuelRules.Dl) >= over;
+        }
+
+        /// <summary>Why no sealed fuel can goes into the tank now, short enough for a button; "" when one does.</summary>
+        public string RefuelProblem(VehicleState v, VehicleDefinition def)
+        {
+            float room = VehicleFitRules.FuelCapacity(v, def, _s.Content.Items) - v.Fuel;
+            if (room < 1f) return "The tank is full";
+            if (Player.Inventory.Available(VehicleRules.FuelItem) <= 0) return "No sealed fuel can to pour in";
+            return CanGoesIn(Player.Inventory, room, out _, out _) ? ""
+                : $"Room for {room:0.0} L, and a can holds {VehicleRules.LitresPerCan:0} L: carry a jerrycan for the rest";
+        }
+
+        /// <summary>What it takes to hitch the vehicle behind another, short enough for a button; "" when it can be tried now.</summary>
+        public string HitchProblem(VehicleState v, VehicleDefinition def) =>
+            TowerFor(v, def) == null ? $"To tow it, park a vehicle with its back within {TowRules.HitchReach:0.#} m of this one's front"
+            : !ToolActions.Find(TowRules.Action, new[] { Player.Inventory }).Found ? "To tow it, carry a heavy chain, a chain with a hook or a large hook" : "";
 
         public OpResult Repair(EntityId id, VehicleComponent c)
         {
@@ -272,7 +297,7 @@ namespace Afterfall.Services
             return r;
         }
 
-        /// <summary>Pumps soft tyres back up with a foot pump (never past 60 %).</summary>
+        /// <summary>Pumps soft tyres back up with a foot pump (never past 60%).</summary>
         public OpResult PumpTyres(EntityId id)
         {
             OpResult r = Check(id, out VehicleState v, out _);
@@ -416,7 +441,7 @@ namespace Afterfall.Services
         {
             OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);
             if (!r.Ok) return r;
-            if (def.Doors == 0) return OpResult.Fail("no_doors", $"A {def.Name.ToLowerInvariant()} has no doors.");
+            if (def.Doors == 0) return OpResult.Fail("no_doors", $"{VehicleWords.A(def)} has no doors.");
             if (v.Locked && open) return OpResult.Fail("locked", "It is locked.");
             v.DoorsOpen = open ? (1 << def.Doors) - 1 : 0;
             return OpResult.Success(open ? "Doors open." : "Doors closed.");
@@ -429,7 +454,7 @@ namespace Afterfall.Services
             if (!r.Ok) return r;
             v.Claimed = claim;
             v.Known = true;
-            return OpResult.Success(claim ? $"The {def.Name.ToLowerInvariant()} now belongs to your settlement." : "No longer marked as yours.");
+            return OpResult.Success(claim ? $"The {VehicleWords.Noun(def)} now belongs to your settlement." : "No longer marked as yours.");
         }
 
         public void MarkInspected(EntityId id)
@@ -523,7 +548,7 @@ namespace Afterfall.Services
             if (_s.Now - _lastHitWarning > 8.0)
             {
                 _lastHitWarning = _s.Now;
-                _s.Events.Publish(new Notification($"The infected are tearing at the {Def(v).Name.ToLowerInvariant()} (body {v.Body:0}%)!", Severity.Danger));
+                _s.Events.Publish(new Notification($"The infected are tearing at the {VehicleWords.Noun(Def(v))} (body {v.Body:0}%)!", Severity.Danger));
             }
             return true;
         }

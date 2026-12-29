@@ -191,7 +191,7 @@ namespace Afterfall.Domain.Audio
         {
             "If you are in a safe place, stay there. Do not open the door to noise.",
             "Keep one bag packed. Water first, then medicine, then warm clothes.",
-            "Boil water before you drink it. Do not eat from open tins.",
+            "Boil water before you drink it. Do not eat from open cans.",
             "They come to sound and to light. Cover your windows after dark.",
             "Wash and bind every wound. A bite is not a wound you can wait with."
         };

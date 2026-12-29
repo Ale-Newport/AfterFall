@@ -81,8 +81,8 @@
   },
   {
     "id": "atv",
-    "name": "Quad Bike",
-    "description": "A four-wheel all-terrain quad. Quick, frugal and at home off-road, with a small rack and nowhere to hide.",
+    "name": "ATV",
+    "description": "An all-terrain vehicle for one. Quick, frugal and at home off-road, with a small rack and nowhere to hide.",
     "category": "Atv",
     "mass": 330,
     "motorTorque": 520,
@@ -122,7 +122,7 @@
   {
     "id": "hatchback",
     "name": "Hatchback",
-    "description": "A small five-door runabout. Sips fuel, slips through gaps and carries little.",
+    "description": "A small runabout. Sips fuel, slips through gaps and carries little.",
     "category": "Car",
     "mass": 1020,
     "motorTorque": 1080,
@@ -204,8 +204,8 @@
   },
   {
     "id": "suv",
-    "name": "Off-Roader",
-    "description": "A tall four-wheel-drive five-door. Goes nearly anywhere and drinks for it.",
+    "name": "SUV",
+    "description": "A tall four-wheel drive. Goes nearly anywhere and drinks for it.",
     "category": "Car",
     "mass": 2050,
     "motorTorque": 2500,
@@ -249,7 +249,7 @@
   },
   {
     "id": "van",
-    "name": "Panel Van",
+    "name": "Cargo Van",
     "description": "A tall delivery van with rear doors and nothing but load space behind the seats.",
     "category": "Car",
     "mass": 1950,

@@ -27,7 +27,7 @@ namespace Afterfall.Presentation.UI
         private readonly Label _status, _facts, _carried;
         private readonly Bar _progress;
         private readonly ItemSlot[] _input, _fuel, _output, _bag;
-        private readonly Button _toggle;
+        private readonly Button _toggle, _repair, _cook;
         private Label _burns;
 
         public MachineWindow(UiManager ui, GameController gc, EntityId structureId) : base(ui, gc, Title(gc, structureId), WidthOf(gc, structureId))
@@ -43,7 +43,7 @@ namespace Afterfall.Presentation.UI
                     bool light = Gc.Session.World.Structures.TryGetValue(_id, out Structure fs) && fs.Heater != null && !fs.Enabled;
                     Report(light ? Gc.LightFire(_id) : Gc.Session.ToggleEnabled(_id));
                 });
-            HeadTool("Repair", () => Report(Gc.Session.Repair(_id)));
+            _repair = HeadTool("Repair", () => Report(Gc.Session.Repair(_id)));
 
             VisualElement body = Root.Put(UiKit.Div("window-body"));
             if (s.Machine != null) _facts = BuildRecipes(body);
@@ -76,9 +76,9 @@ namespace Afterfall.Presentation.UI
             {
                 float mult = def.Heater.BurnTimeMultiplier;
                 double hour = gc.Session.World.Clock.SecondsPerGameHour;
-                _fuel = Fuels(work, s.Heater.Fuel, items.All.Where(i => i.BurnSeconds > 0 && i.HasTag("fuel")).OrderByDescending(i => i.BurnSeconds).Take(3), i => $"{i.BurnSeconds * mult / hour:0.#} h");
+                _fuel = Fuels(work, s.Heater.Fuel, items.All.Where(i => i.BurnSeconds > 0 && i.HasTag("fuel")).OrderByDescending(i => i.BurnSeconds).Take(3), i => FuelWords.GameHours(i.BurnSeconds * mult / hour));
                 if (!string.IsNullOrEmpty(def.CraftingStation))
-                    work.Add(UiKit.Btn("Cook over the fire…", () => Gc.Ui.OpenInventory(), "btn--primary"));
+                    _cook = work.Put(UiKit.Btn("", () => Gc.Ui.OpenInventory(), "btn--primary"));
             }
             if (s.Battery != null) return;
             var bagHead = work.Put(UiKit.Div("row", "pane-head"));
@@ -111,6 +111,9 @@ namespace Afterfall.Presentation.UI
             foreach (ItemDefinition f in best) chips.Put(new ItemChip("icon-24")).Set(f, $"{f.Name} {value(f)}");
             return slots;
         }
+
+        internal override SlotAction SlotDoes(ItemSlot slot) =>
+            _bag != null && System.Array.IndexOf(_bag, slot) >= 0 ? SlotAction.PutIn : SlotAction.TakeOut;
 
         private void Take(Inventory from, int slot)
         {
@@ -162,6 +165,9 @@ namespace Afterfall.Presentation.UI
             }
             BuildingDefinition def = Gc.Session.Content.Building(s.DefId);
             ItemCatalog items = Gc.Session.Content.Items;
+            bool worn = s.Health < def.MaxHealth;
+            _repair.text = worn ? "Repair" : "No repair needed";
+            _repair.SetEnabled(worn);
             if (_toggle != null) _toggle.text = s.Heater != null ? (s.Enabled ? "Put out" : "Light") : s.Enabled ? "Switch off" : "Switch on";
             if (s.Machine != null) RefreshMachine(s, def, items);
             else if (s.Generator != null) RefreshGenerator(s, def, items);
@@ -193,12 +199,24 @@ namespace Afterfall.Presentation.UI
                 : (def.Description.Contains(watts) ? "" : $"Needs {watts} while it works. ") + (s.Power != null && s.Power.Powered ? "It has power. " : "");
             string crates = def.Machine.AutoTransferRange > 0 ? $"Takes what it needs from storage crates within {def.Machine.AutoTransferRange:0.#} m and puts its products there." : "";
             _facts.text = $"{Gc.Input.Hint(def.Description)}\n{power}{crates}";
-            if (_burns != null) _burns.text = m.FuelBurnRemaining > 0f ? $"Burns {m.FuelBurnRemaining:0} s more" : m.Fuel.IsEmpty ? "Nothing to burn" : "Not lit";
+            if (_burns != null) _burns.text = FuelWords.Furnace(m.FuelBurnRemaining, Loaded(m.Fuel, items));
             Fill(_input, m.Input, items);
             if (_fuel != null) Fill(_fuel, m.Fuel, items);
             Fill(_output, m.Output, items);
             RefreshNow(m, r, items);
             RefreshRecipes(m);
+        }
+
+        /// <summary>Seconds that what lies in the fuel slots burns.</summary>
+        private static float Loaded(Inventory fuel, ItemCatalog items)
+        {
+            float seconds = 0f;
+            for (int i = 0; i < fuel.SlotCount; i++)
+            {
+                ItemStack st = fuel.GetSlot(i);
+                if (!st.IsEmpty) seconds += items.Get(st.ItemId).BurnSeconds * st.Quantity;
+            }
+            return seconds;
         }
 
         private void RefreshGenerator(Structure s, BuildingDefinition def, ItemCatalog items)
@@ -226,12 +244,17 @@ namespace Afterfall.Presentation.UI
             Say(h.Lit ? "Burning" : string.IsNullOrEmpty(h.Status) ? s.Enabled ? "Out of fuel" : "Put out" : h.Status, h.Lit ? "good" : "warn");
             float left = Gc.Session.Heaters.FuelSecondsLeft(h, def.Heater);
             double hour = Gc.Session.World.Clock.SecondsPerGameHour;
-            _progress.Set(Mathf.Clamp01(left / (float)(hour * 4)), h.Lit ? $"About {left / hour:0.#} hours of fire left" : left > 0f ? $"Fuel for about {left / hour:0.#} hours" : "");
+            _progress.Set(Mathf.Clamp01(left / (float)(hour * 4)), h.Lit ? $"About {FuelWords.GameHours(left / hour)} of fire left" : left > 0f ? $"Fuel for about {FuelWords.GameHours(left / hour)}" : "");
             ClimateReading here = Gc.Session.ClimateAt(Gc.Session.Player.Position);
             WeatherReadout weather = Gc.Session.WeatherNow;
             _facts.text = $"Warms everyone within {def.Heater.Radius:0} m by up to {def.Heater.WarmthC:0} °C and lights the night{(string.IsNullOrEmpty(def.CraftingStation) ? "" : "; food cooks on it while it burns")}. "
                 + $"It is {here.TemperatureC:0} °C where you stand, {weather.OutdoorC:0} °C outdoors{(here.Sheltered ? "; you are sheltered" : "")}. Colonists keep a lit fire fed from storage.";
             _burns.text = h.Fuel.IsEmpty ? "Nothing to burn" : h.Lit ? "Burns by itself" : "Ready to light";
+            if (_cook != null)
+            {
+                _cook.text = h.Lit ? "Cook over the fire…" : "Light the fire to cook";
+                _cook.SetEnabled(h.Lit);
+            }
             Fill(_fuel, h.Fuel, items);
         }
 

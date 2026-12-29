@@ -2,6 +2,7 @@ using Afterfall.Core;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Vehicles;
+using Afterfall.Domain.World;
 using Afterfall.Services;
 using UnityEngine;
 
@@ -217,7 +218,7 @@ namespace Afterfall.Presentation
                         return a.Door == 0 ? $"[E] Get in · [F] Shut the {door}" + inspect
                             : a.Door == 1 && Def.HasGlovebox ? $"[E] {(v.GloveboxOpen ? "Search" : "Open")} the glovebox · [F] Shut the {door}" + inspect
                             : $"[E] Shut the {door}" + inspect;
-                    if (v.Locked) return (key ? $"[E] Unlock and open the {door} (you have its key)" : $"Locked: the {door} needs its key ({v.LockId})") + locked + inspect;
+                    if (v.Locked) return (key ? $"[E] Unlock and open the {door} (you have its key)" : $"Locked: the {door} needs its key ({AddressWords.Shown(v.LockId)})") + locked + inspect;
                     return $"[E] Open the {door}" + inspect;
                 case VehiclePart.Glovebox:
                     return v.GloveboxOpen ? "[E] Search the glovebox · [F] Shut it" + inspect : "[E] Open the glovebox · [F] Shut the door" + inspect;
@@ -235,7 +236,7 @@ namespace Afterfall.Presentation
                     return FillerPrompt(gc, v) + inspect;
                 default:
                     if (IsAtv) return "[E] Get on" + inspect;
-                    return "[E] Inspect the " + Def.Name.ToLowerInvariant() + (v.Locked ? locked : "");
+                    return "[E] Inspect the " + VehicleWords.Noun(Def) + (v.Locked ? locked : "");
             }
         }
 

@@ -260,7 +260,7 @@ namespace Afterfall.Tests
             Assert.IsFalse(s.Creative.SpawnVehicle("sedan", s.Player.Position + new Vec3(6, 0, 0), 0f, new VehicleSpawnOptions(), out _).Ok, "locked in survival");
             s.Creative.EnableDeveloperTools();
             CollectionAssert.AreEquivalent(new[] { "ambulance", "atv", "hatchback", "pickup", "police", "sedan", "suv", "taxi", "van", "wagon" }, s.Creative.VehicleTypes().Select(d => d.Id).ToArray());
-            Assert.AreEqual(1, s.Creative.VehicleTypes("quad").Count);
+            Assert.AreEqual(1, s.Creative.VehicleTypes("atv").Count);
             OpResult made = s.Creative.SpawnVehicle("pickup", s.Player.Position + new Vec3(6, 0, 0), 30f, new VehicleSpawnOptions { FuelFraction = 0.5f, Condition = 60f, Locked = true, Paint = 2 }, out VehicleState v);
             Assert.IsTrue(made.Ok, made.Message);
             Assert.AreEqual(35f, v.Fuel, 1e-3);
@@ -284,7 +284,7 @@ namespace Afterfall.Tests
             GameSession s = TestSupport.NewSession();
             s.Creative.EnableDeveloperTools();
             Vec3 at = s.Player.Position + new Vec3(8, 0, 0);
-            foreach ((string id, string said) in new[] { ("ambulance", "Spawned an ambulance."), ("suv", "Spawned an off-roader."), ("van", "Spawned a panel van.") })
+            foreach ((string id, string said) in new[] { ("ambulance", "Spawned an ambulance."), ("suv", "Spawned an SUV."), ("van", "Spawned a cargo van.") })
                 Assert.AreEqual(said, s.Creative.SpawnVehicle(id, at, 0f, new VehicleSpawnOptions { GiveKey = false }, out _).Message);
             Assert.AreEqual("Spawned an infected: riot officer.", s.Creative.SpawnInfected(at, InfectedKinds.Police).Message);
         }

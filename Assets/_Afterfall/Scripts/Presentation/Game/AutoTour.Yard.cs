@@ -53,7 +53,7 @@ namespace Afterfall.Presentation
             StructureView binView = bin != null ? gc.Sync.StructureViewOf(bin.Id) : null;
             bool solid = binView != null && binView.GetComponentsInChildren<BoxCollider>().Any(b => !b.isTrigger);
             string prompt = binView != null ? binView.Prompt(gc) : "";
-            Check(solid && prompt.StartsWith("Wheelie Bin"), $"The wheelie bin is solid and named for what it is: \"{prompt}\"");
+            Check(solid && prompt.StartsWith("Wheeled Trash Can"), $"The trash can is solid and named for what it is: \"{prompt}\"");
 
             StandAndLook(gc, spot + forward * 4.2f - side * 0.8f + Vector3.up * 0.3f, spot + Vector3.up * 0.5f);
             gc.CameraRig.Look(face + 180f + 10f, 16f);

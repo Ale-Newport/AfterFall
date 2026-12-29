@@ -10,7 +10,7 @@ Sirve cualquier mando, junto con el teclado y el ratón. El juego sigue el últi
 
 - **LB es un segundo juego de botones**: mantenlo y pulsa otro. El botón solo no actúa entonces.
 - En la **vista estratégica** el stick izquierdo desplaza (L3 más rápido), el derecho gira, los gatillos hacen zoom, A selecciona o coloca lo que está en el centro de la pantalla, RB gira el plano, B cancela y la cruceta llega al panel de la derecha.
-- En el **mapa del mundo** el stick izquierdo mueve el mapa bajo una cruz, el derecho desplaza el panel del lado, los gatillos hacen zoom, A pone el punto de destino y X un marcador ahí; la cruceta llega a los botones del lado.
+- En el **mapa del mundo** el stick izquierdo mueve el mapa bajo un anillo en el centro, el derecho desplaza el panel del lado, los gatillos hacen zoom, A pone el punto de destino y X un marcador ahí; la cruceta llega a los botones del lado.
 - Si se desconecta el mando, el juego se pausa.
 - Para escribir (buscadores, nombres) hace falta un teclado.
 - La velocidad del stick derecho está en **Ajustes → Controller sensitivity**; al apuntar es la mitad. "Invert vertical look" vale para los dos dispositivos.

@@ -64,7 +64,7 @@ namespace Afterfall.Services
         {
             string problem = AnimalProblem(id, out AnimalState a);
             if (problem.Length > 0) return problem;
-            if (a.Fleece < LivestockRules.MinFleece) return $"{a.Name}'s fleece is too short to shear ({a.Fleece * 100f:0} % grown).";
+            if (a.Fleece < LivestockRules.MinFleece) return $"{a.Name}'s fleece is too short to shear ({a.Fleece * 100f:0}% grown).";
             return LivestockRules.FindShears(new List<Inventory> { Player.Inventory }, out string why).Found ? "" : why;
         }
 

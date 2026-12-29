@@ -2731,7 +2731,7 @@
  {
   "id": "dirtbag",
   "name": "Bag of Earth",
-  "description": "Bag of Earth. Dug soil in a trash bag: it fills a sandbag, or a clay pot for planting.",
+  "description": "Bag of Earth. Dug soil in a garbage bag: it fills a sandbag, or a clay pot for planting.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",
@@ -3504,7 +3504,7 @@
  {
   "id": "gravelbag",
   "name": "Bag of Gravel",
-  "description": "Bag of Gravel. Small stones in a trash bag, for concrete.",
+  "description": "Bag of Gravel. Small stones in a garbage bag, for concrete.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",
@@ -4415,7 +4415,7 @@
  {
   "id": "paint",
   "name": "Sage-Green Paint",
-  "description": "Sage-Green Paint. A tin of sage-green emulsion: with a brush, it paints the inside of one wall.",
+  "description": "Sage-Green Paint. A can of sage-green latex paint: with a brush, it paints the inside of one wall.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "paint",
@@ -4470,7 +4470,7 @@
  {
   "id": "paint_light",
   "name": "Cream Paint",
-  "description": "Cream Paint. A tin of cream emulsion: with a brush, it paints the inside of one wall.",
+  "description": "Cream Paint. A can of cream latex paint: with a brush, it paints the inside of one wall.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "paint",

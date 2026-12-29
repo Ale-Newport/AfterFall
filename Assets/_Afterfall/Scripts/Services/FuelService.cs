@@ -123,7 +123,7 @@ namespace Afterfall.Services
                 case FuelPoint.Vehicle:
                     VehicleState v = _s.Vehicles.Get(e.Id);
                     VehicleDefinition def = _s.Vehicles.Def(v);
-                    return def == null ? "the vehicle" : "the " + def.Name.ToLowerInvariant();
+                    return def == null ? "the vehicle" : "the " + VehicleWords.Noun(def);
                 default: return "your jerrycan";
             }
         }

@@ -1330,7 +1330,7 @@
  {
   "id": "cash_register",
   "name": "Cash Register",
-  "description": "An electronic till with a sloping keyboard, a display on a stalk and a cash drawer that springs open. Set down at a settlement, it holds 2 stacks of its goods for your people; it is packed up only when empty.",
+  "description": "An electronic cash register with a sloping keyboard, a display on a stalk and a cash drawer that springs open. Set down at a settlement, it holds 2 stacks of its goods for your people; it is packed up only when empty.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -1435,7 +1435,7 @@
  {
   "id": "catering_range",
   "name": "Catering Range",
-  "description": "A broad stainless cooker from a diner's kitchen: six heavy rings over a double oven. Set down within a cable's reach of a settlement's grid, it cooks what a campfire cooks while there is power, drawing 1200 W only while someone stands at it to cook.",
+  "description": "A broad stainless stove from a diner's kitchen: six heavy burners over a double oven. Set down within a cable's reach of a settlement's grid, it cooks what a campfire cooks while there is power, drawing 1200 W only while someone stands at it to cook.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "appliance",
@@ -1486,7 +1486,7 @@
  {
   "id": "catering_sink",
   "name": "Catering Sink",
-  "description": "A long stainless double sink on legs with a splashback and a shelf beneath. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "description": "A long stainless double sink on legs with a backsplash and a shelf beneath. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -1537,7 +1537,7 @@
  {
   "id": "ceramic_range",
   "name": "Ceramic-Top Range",
-  "description": "A steel cooker with a smooth black glass hob and a fan oven below. Set down within a cable's reach of a settlement's grid, it cooks what a campfire cooks while there is power, drawing 1200 W only while someone stands at it to cook.",
+  "description": "A steel stove with a smooth black glass cooktop and a convection oven below. Set down within a cable's reach of a settlement's grid, it cooks what a campfire cooks while there is power, drawing 1200 W only while someone stands at it to cook.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "appliance",
@@ -1700,7 +1700,7 @@
  },
  {
   "id": "chestnut_tallboy",
-  "name": "Chestnut Tallboy",
+  "name": "Chestnut Highboy",
   "description": "A tall chestnut chest of six drawers with brass pulls. Set down at a settlement, it holds 12 stacks of its goods for your people; it is packed up only when empty.",
   "category": "Construction",
   "family": "furniture",
@@ -1805,8 +1805,8 @@
  },
  {
   "id": "cloakroom_basin",
-  "name": "Cloakroom Basin",
-  "description": "A small white basin that hangs on the wall, a single tap over it. Hung on a wall near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "name": "Powder Room Sink",
+  "description": "A small white basin that hangs on the wall, a single faucet over it. Hung on a wall near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -1857,7 +1857,7 @@
  {
   "id": "clothes_rack",
   "name": "Clothes Rack",
-  "description": "A chrome rail on wheels with clothes on hangers. Set down where it is wanted, the infected must go round it.",
+  "description": "A chrome rail on wheels with clothes on hangers. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -1906,7 +1906,7 @@
  {
   "id": "coffee_maker",
   "name": "Drip Coffee Maker",
-  "description": "A black filter coffee maker with a glass jug on its warming plate. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
+  "description": "A black filter coffee maker with a glass pot on its warming plate. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -2013,7 +2013,7 @@
  {
   "id": "coffin",
   "name": "Coffin",
-  "description": "A plain wooden coffin with brass handles, its lid on. Set down where it is wanted, the infected must go round it.",
+  "description": "A plain wooden coffin with brass handles, its lid on. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -2104,7 +2104,7 @@
  {
   "id": "concrete_mixer",
   "name": "Concrete Mixer",
-  "description": "An electric drum mixer on a wheeled frame, its orange drum tipped up towards the mouth and a hand wheel to pour it. Set down within a cable's reach of a settlement's grid, it mixes three buckets of concrete at once while there is power, drawing 650 W only while someone works at it.",
+  "description": "An electric drum mixer on a wheeled frame, its orange drum tipped up toward the mouth and a hand wheel to pour it. Set down within a cable's reach of a settlement's grid, it mixes three buckets of concrete at once while there is power, drawing 650 W only while someone works at it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -2215,7 +2215,7 @@
  {
   "id": "corner_counter",
   "name": "Corner Counter",
-  "description": "An L-shaped kitchen cupboard that fits into a corner. Set down near a settlement's storage, a counter to prepare food on lifts colonists' morale.",
+  "description": "An L-shaped kitchen cabinet that fits into a corner. Set down near a settlement's storage, a counter to prepare food on lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "table",
@@ -2693,7 +2693,7 @@
  {
   "id": "display_fridge",
   "name": "Glass-Door Display Fridge",
-  "description": "A tall steel shop fridge with a glass door, lit shelves behind it and a sign panel across its top. Set down within a cable's reach of a settlement's grid, it holds 16 stacks of its goods for your people and, while there is power (150 W, day and night), food in it spoils at a quarter of the pace; your people put food that spoils in it first. It is packed up only when empty.",
+  "description": "A tall steel store fridge with a glass door, lit shelves behind it and a sign panel across its top. Set down within a cable's reach of a settlement's grid, it holds 16 stacks of its goods for your people and, while there is power (150 W, day and night), food in it spoils at a quarter of the pace; your people put food that spoils in it first. It is packed up only when empty.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "appliance",
@@ -2892,7 +2892,7 @@
  },
  {
   "id": "drinks_machine",
-  "name": "Drinks Machine",
+  "name": "Soda Machine",
   "description": "A red can machine: a lit picture across its front, a column of selection buttons and a flap at the foot. Set down within a cable's reach of a settlement's grid, it holds 16 stacks of its goods for your people and, while there is power (150 W, day and night), food in it spoils at a quarter of the pace; your people put food that spoils in it first. It is packed up only when empty.",
   "category": "Construction",
   "family": "furniture",
@@ -2944,8 +2944,8 @@
  },
  {
   "id": "drip_stand",
-  "name": "Drip Stand",
-  "description": "A chrome drip stand on five castors, a clear bag hanging from its hooks. Set down near a settlement's storage, a sickbay's equipment lifts colonists' morale.",
+  "name": "IV Stand",
+  "description": "A chrome IV stand on five casters, a clear bag hanging from its hooks. Set down near a settlement's storage, a sickbay's equipment lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -2961,7 +2961,7 @@
    "furniture",
    "infirmary"
   ],
-  "icon": "DS",
+  "icon": "IS",
   "color": "#D8DCE0",
   "art": {
    "shape": "drip_stand",
@@ -3041,7 +3041,7 @@
  {
   "id": "dumpster",
   "name": "Dumpster",
-  "description": "A big four-wheeled plastic bin with two black lids, the kind behind every shop. Set down where it is wanted, the infected must go round it.",
+  "description": "A big four-wheeled plastic container with two black lids, the kind behind every store. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -3202,8 +3202,8 @@
  },
  {
   "id": "extractor_hood",
-  "name": "Extractor Hood",
-  "description": "A slimline stainless cooker hood, its fan behind a grease filter and its chimney up the wall. Hung on a wall near a settlement's storage, it lifts colonists' morale while the settlement has power.",
+  "name": "Range Hood",
+  "description": "A slimline stainless range hood, its fan behind a grease filter and its chimney up the wall. Hung on a wall near a settlement's storage, it lifts colonists' morale while the settlement has power.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -3408,7 +3408,7 @@
  {
   "id": "fire_hydrant",
   "name": "Fire Hydrant",
-  "description": "A red cast-iron hydrant pulled from the sidewalk. It gives no water now. Set down where it is wanted, the infected must go round it.",
+  "description": "A red cast-iron hydrant pulled up from the sidewalk. It gives no water now. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -3947,7 +3947,7 @@
  {
   "id": "garbage_can",
   "name": "Garbage Can",
-  "description": "A galvanized can with a lid and two handles. Set down where it is wanted, the infected must go round it.",
+  "description": "A galvanized can with a lid and two handles. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -4305,7 +4305,7 @@
  {
   "id": "hay_bale",
   "name": "Hay Bale",
-  "description": "A bale of hay bound with twine. Set down where it is wanted, the infected must go round it.",
+  "description": "A bale of hay bound with twine. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -4351,7 +4351,7 @@
  {
   "id": "hay_bales",
   "name": "Stacked Hay Bales",
-  "description": "Two bales of hay, one on the other. Set down where it is wanted, the infected must go round it.",
+  "description": "Two bales of hay, one on the other. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -4397,7 +4397,7 @@
  {
   "id": "hospital_gurney",
   "name": "Hospital Gurney",
-  "description": "A wheeled hospital trolley with a padded top, its back rest raised and its side rails up. Set down, it is a bed: a colonist claims it, and resting in it makes it your respawn point; sleeping in it lifts the sleeper's morale.",
+  "description": "A wheeled hospital stretcher with a padded top, its back rest raised and its side rails up. Set down, it is a bed: a colonist claims it, and resting in it makes it your respawn point; sleeping in it lifts the sleeper's morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -4447,7 +4447,7 @@
  {
   "id": "hot_dog_roller",
   "name": "Hot Dog Roller",
-  "description": "A steel grill of chrome rollers that turn sausages over its heat, from a corner shop's counter. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
+  "description": "A steel grill of chrome rollers that turn sausages over its heat, from a convenience store's counter. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -4602,7 +4602,7 @@
  {
   "id": "key_cutting_machine",
   "name": "Key Cutting Machine",
-  "description": "A bench-top key cutter: two vices on a sliding carriage, a tracer for the old key and a cutting wheel for the blank. Set down within a cable's reach of a settlement's grid, it cuts a copy of a key from a blank without a file while there is power, drawing 250 W only while someone works at it.",
+  "description": "A bench-top key cutter: two vises on a sliding carriage, a tracer for the old key and a cutting wheel for the blank. Set down within a cable's reach of a settlement's grid, it cuts a copy of a key from a blank without a file while there is power, drawing 250 W only while someone works at it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -4710,7 +4710,7 @@
  {
   "id": "kitchen_counter",
   "name": "Kitchen Counter",
-  "description": "A painted kitchen cupboard with a stone worktop. Set down near a settlement's storage, a counter to prepare food on lifts colonists' morale.",
+  "description": "A painted kitchen cabinet with a stone countertop. Set down near a settlement's storage, a counter to prepare food on lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "table",
@@ -4820,7 +4820,7 @@
  {
   "id": "kitchen_range",
   "name": "Kitchen Range",
-  "description": "A freestanding enamel cooker: four rings on top, a dial panel behind them and an oven with a window below. Set down within a cable's reach of a settlement's grid, it cooks what a campfire cooks while there is power, drawing 1200 W only while someone stands at it to cook.",
+  "description": "A freestanding enamel stove: four burners on top, a dial panel behind them and an oven with a window below. Set down within a cable's reach of a settlement's grid, it cooks what a campfire cooks while there is power, drawing 1200 W only while someone stands at it to cook.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "appliance",
@@ -4873,7 +4873,7 @@
  {
   "id": "kitchen_sink",
   "name": "Kitchen Sink Unit",
-  "description": "A white cupboard with a steel basin and drainer set in its top and a swan-neck tap. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "description": "A white cabinet with a steel basin and drainboard set in its top and a gooseneck faucet. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -5094,7 +5094,7 @@
  },
  {
   "id": "larder_fridge",
-  "name": "Larder Fridge",
+  "name": "Single-Door Fridge",
   "description": "A plain white fridge of one door, shelves all the way up. Set down within a cable's reach of a settlement's grid, it holds 10 stacks of its goods for your people and, while there is power (150 W, day and night), food in it spoils at a quarter of the pace; your people put food that spoils in it first. It is packed up only when empty.",
   "category": "Construction",
   "family": "furniture",
@@ -5197,7 +5197,7 @@
  {
   "id": "laundry_basket",
   "name": "Laundry Basket",
-  "description": "A plastic laundry basket, still full of somebody's washing. Set down where it is wanted, the infected must go round it.",
+  "description": "A plastic laundry basket, still full of somebody's washing. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -5467,7 +5467,7 @@
  {
   "id": "low_level_toilet",
   "name": "Low-Level Toilet",
-  "description": "A plain toilet with a slim cistern on a short pipe behind it, its lever at the side. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "description": "A plain toilet with a slim tank on a short pipe behind it, its lever at the side. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -6373,7 +6373,7 @@
  {
   "id": "moving_box",
   "name": "Moving Box",
-  "description": "A big cardboard box, its flaps open and empty. Set down where it is wanted, the infected must go round it.",
+  "description": "A big cardboard box, its flaps open and empty. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -6683,7 +6683,7 @@
  {
   "id": "office_chair",
   "name": "Office Chair",
-  "description": "A swivel chair on castors from an office. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "description": "A swivel chair on casters from an office. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "seating",
@@ -7600,7 +7600,7 @@
  {
   "id": "porcelain_toilet",
   "name": "Porcelain Toilet",
-  "description": "A close-coupled white toilet with its cistern on the back and a chrome flush lever. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "description": "A white toilet with its tank on the back and a chrome flush lever. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -7650,7 +7650,7 @@
  {
   "id": "porcelain_wall_basin",
   "name": "Porcelain Wall Basin",
-  "description": "A scalloped porcelain basin hung on the wall, with brass cross-head taps and a brass trap. Hung on a wall near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "description": "A scalloped porcelain basin hung on the wall, with brass cross-handle faucets and a brass trap. Hung on a wall near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -8108,7 +8108,7 @@
  {
   "id": "recycling_bin",
   "name": "Recycling Bin",
-  "description": "A blue box with a lid for paper and cans. Set down where it is wanted, the infected must go round it.",
+  "description": "A blue box with a lid for paper and cans. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -8214,7 +8214,7 @@
  {
   "id": "road_barrier",
   "name": "Road Barrier",
-  "description": "A barricade of two striped boards on folding steel legs. Set down where it is wanted, the infected must go round it.",
+  "description": "A barricade of two striped boards on folding steel legs. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -8263,7 +8263,7 @@
  {
   "id": "road_block",
   "name": "Plastic Road Block",
-  "description": "A hollow orange barrier from highway works, shaped like the concrete kind and drained of the water that weighed it down. Set down where it is wanted, the infected must go round it.",
+  "description": "A hollow orange barrier from highway works, shaped like the concrete kind and drained of the water that weighed it down. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -8316,7 +8316,7 @@
  {
   "id": "road_cone",
   "name": "Traffic Cone",
-  "description": "An orange rubber cone with two white bands. Set down where it is wanted, the infected must go round it.",
+  "description": "An orange rubber cone with two white bands. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -8486,8 +8486,8 @@
  },
  {
   "id": "round_bin",
-  "name": "Round Bin",
-  "description": "A round plastic bin with a swing top. Set down where it is wanted, the infected must go round it.",
+  "name": "Round Trash Can",
+  "description": "A round plastic can with a swing top. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -8687,7 +8687,7 @@
  {
   "id": "rural_mailbox",
   "name": "Rural Mailbox",
-  "description": "A round-topped tin mailbox on a post, its little red flag down. Set down where it is wanted, the infected must go round it.",
+  "description": "A round-topped tin mailbox on a post, its little red flag down. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -8782,7 +8782,7 @@
  {
   "id": "satellite_dish",
   "name": "Satellite Dish",
-  "description": "A gray dish on a ground mount tilted at the sky, its receiver on an arm at the focus. Set down where it is wanted, the infected must go round it.",
+  "description": "A gray dish on a ground mount tilted at the sky, its receiver on an arm at the focus. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -9097,7 +9097,7 @@
  {
   "id": "shop_freezer",
   "name": "Shop Freezer",
-  "description": "A blue shop freezer with sliding glass lids, the kind ice creams are sold from. Set down within a cable's reach of a settlement's grid, it holds 10 stacks of its goods for your people and, while there is power (200 W, day and night), food in it does not spoil; your people put food that spoils in it first. It is packed up only when empty.",
+  "description": "A blue shop freezer with sliding glass lids, the kind ice cream is sold from. Set down within a cable's reach of a settlement's grid, it holds 10 stacks of its goods for your people and, while there is power (200 W, day and night), food in it does not spoil; your people put food that spoils in it first. It is packed up only when empty.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "appliance",
@@ -9473,7 +9473,7 @@
  {
   "id": "snack_machine",
   "name": "Snack Machine",
-  "description": "A glass-fronted machine of crisps and bars in spiral coils, a keypad and a coin slot beside them. Set down at a settlement, it holds 16 stacks of its goods for your people; it is packed up only when empty.",
+  "description": "A glass-fronted machine of chips and bars in spiral coils, a keypad and a coin slot beside them. Set down at a settlement, it holds 16 stacks of its goods for your people; it is packed up only when empty.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -9952,7 +9952,7 @@
  {
   "id": "steel_drum",
   "name": "Steel Drum",
-  "description": "A blue steel drum with rolled rims, empty. Set down where it is wanted, the infected must go round it.",
+  "description": "A blue steel drum with rolled rims, empty. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -10050,7 +10050,7 @@
  {
   "id": "steel_sink_unit",
   "name": "Steel Sink Unit",
-  "description": "A stainless steel unit of two basins over a cupboard, a mixer tap between them. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "description": "A stainless steel unit of two basins over a cabinet, a single faucet between them. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -10218,8 +10218,8 @@
  },
  {
   "id": "street_bin",
-  "name": "Street Bin",
-  "description": "A slatted park bin under a domed lid. Set down where it is wanted, the infected must go round it.",
+  "name": "Street Trash Can",
+  "description": "A slatted park trash can under a domed lid. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -10260,7 +10260,7 @@
  {
   "id": "street_mailbox",
   "name": "Street Mailbox",
-  "description": "A blue street box with a domed top. The last collection never came. Set down where it is wanted, the infected must go round it.",
+  "description": "A blue street box with a domed top. The last collection never came. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -10354,7 +10354,7 @@
  {
   "id": "studio_camera",
   "name": "Studio Camera",
-  "description": "A television camera on a tripod, its lens hood forward, a viewfinder on top and a pan bar reaching back. Set down where it is wanted, the infected must go round it.",
+  "description": "A television camera on a tripod, its lens hood forward, a viewfinder on top and a pan bar reaching back. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "appliance",
@@ -10520,7 +10520,7 @@
  {
   "id": "tool_chest",
   "name": "Tool Chest",
-  "description": "A red mechanic's chest of shallow drawers on castors, a lidded box on top. Set down at a settlement, it holds 10 stacks of its goods for your people; it is packed up only when empty.",
+  "description": "A red mechanic's chest of shallow drawers on casters, a lidded box on top. Set down at a settlement, it holds 10 stacks of its goods for your people; it is packed up only when empty.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -10675,7 +10675,7 @@
  {
   "id": "turnstile",
   "name": "Steel Turnstile",
-  "description": "A waist-high steel turnstile with three arms, one always barring the way. Set down where it is wanted, the infected must go round it.",
+  "description": "A waist-high steel turnstile with three arms, one always barring the way. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -10724,7 +10724,7 @@
  {
   "id": "upright_coffin",
   "name": "Upright Coffin",
-  "description": "A dark coffin stood on end, the way undertakers display them. Set down where it is wanted, the infected must go round it.",
+  "description": "A dark coffin stood on end, the way undertakers display them. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -10762,7 +10762,7 @@
  {
   "id": "utility_sink",
   "name": "Utility Sink",
-  "description": "A deep dark basin on four steel legs, a long-necked tap over it, the kind a workshop scrubs up at. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "description": "A deep dark basin on four steel legs, a long-necked faucet over it, the kind a workshop scrubs up at. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -11194,7 +11194,7 @@
  {
   "id": "water_cooler",
   "name": "Water Cooler",
-  "description": "A floor-standing cooler with a blue water bottle upside down on top and two taps. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
+  "description": "A floor-standing cooler with a blue water bottle upside down on top and two spigots. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -11303,8 +11303,8 @@
  },
  {
   "id": "wheelie_bin",
-  "name": "Wheelie Bin",
-  "description": "A tall plastic bin on two wheels, its lid hinged at the back. Set down where it is wanted, the infected must go round it.",
+  "name": "Wheeled Trash Can",
+  "description": "A tall plastic trash can on two wheels, its lid hinged at the back. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -11404,7 +11404,7 @@
  },
  {
   "id": "wide_drinks_machine",
-  "name": "Wide Drinks Machine",
+  "name": "Wide Soda Machine",
   "description": "A broad blue can machine with a lit picture across its front and two rows of selection buttons. Set down within a cable's reach of a settlement's grid, it holds 20 stacks of its goods for your people and, while there is power (150 W, day and night), food in it spoils at a quarter of the pace; your people put food that spoils in it first. It is packed up only when empty.",
   "category": "Construction",
   "family": "furniture",
@@ -11457,7 +11457,7 @@
  {
   "id": "wood_stove",
   "name": "Wood Stove",
-  "description": "An old cast-iron stove on bowed legs, with a door to its firebox, a hob on top and a flue collar at the back. Set down, fed with logs or charcoal and lit with a flame, it warms a room as well as a fireplace and cooks what a campfire cooks. Put it out to pack it up.",
+  "description": "An old cast-iron stove on bowed legs, with a door to its firebox, a cooktop above and a flue collar at the back. Set down, fed with logs or charcoal and lit with a flame, it warms a room as well as a fireplace and cooks what a campfire cooks. Put it out to pack it up.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "appliance",
@@ -11507,7 +11507,7 @@
  {
   "id": "wooden_barrel",
   "name": "Wooden Barrel",
-  "description": "An oak barrel bound with iron hoops. Set down where it is wanted, the infected must go round it.",
+  "description": "An oak barrel bound with iron hoops. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -11613,7 +11613,7 @@
  {
   "id": "wooden_counter",
   "name": "Wooden Counter",
-  "description": "A wooden kitchen cupboard with a dark worktop. Set down near a settlement's storage, a counter to prepare food on lifts colonists' morale.",
+  "description": "A wooden kitchen cabinet with a dark countertop. Set down near a settlement's storage, a counter to prepare food on lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "table",

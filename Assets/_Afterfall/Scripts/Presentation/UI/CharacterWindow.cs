@@ -121,11 +121,11 @@ namespace Afterfall.Presentation.UI
             var needs = new List<string>
             {
                 $"Health {v.Health:0} / {v.MaxHealth:0}",
-                $"Food {v.Hunger:0} % · water {v.Thirst:0} %",
-                $"Warmth {v.Warmth:0} %{(SurvivalRules.IsCold(v, s.Content.Survival) ? " (cold)" : "")}",
+                $"Food {v.Hunger:0}% · water {v.Thirst:0}%",
+                $"Warmth {v.Warmth:0}%{(SurvivalRules.IsCold(v, s.Content.Survival) ? " (cold)" : "")}",
                 UiKit.Whole($"Carrying {s.CarriedWeight:0.0} kg: easy to {s.CarryComfort:0} kg, {s.CarryMax:0} kg at most")
             };
-            if (v.Sickness > 0f) needs.Add($"Food poisoning {v.Sickness:0} %");
+            if (v.Sickness > 0f) needs.Add($"Food poisoning {v.Sickness:0}%");
             _needs.text = string.Join("\n", needs);
             if (v.Wounds.Count == 0) _wounds.text = "None.";
             else

@@ -2,6 +2,7 @@ using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
+using Afterfall.Services;
 using UnityEngine;
 using UnityEngine.UIElements;
 using EntityId = Afterfall.Core.EntityId;
@@ -26,7 +27,7 @@ namespace Afterfall.Presentation.UI
             _all = _inside.Head.Put(UiKit.Btn("Take all", TakeAll, "btn--small", "btn--primary"));
             _bag = Pane(body, "Your backpack", PlayerState.BackpackSlots, PlayerState.HotbarSize, (s, e) => Move(Gc.Session.Player.Inventory.Id, _inventoryId, s.Index, e.shiftKey));
             if (gc.Session.World.Structures.TryGetValue(gc.Session.World.OwnerOf(inventoryId), out Structure piece)
-                && Afterfall.Services.GameSession.CanSlide(piece))
+                && GameSession.CanSlide(piece))
             {
                 var row = Root.Put(UiKit.Div("row"));
                 row.Add(UiKit.Text("Empty, it can be pushed along:", "muted"));
@@ -48,7 +49,7 @@ namespace Afterfall.Presentation.UI
             {
                 var def = view.Def;
                 var middle = Vec3.Lerp(from, to, .5f).ToUnity() + Vector3.up * (def.SizeY * .5f);
-                var half = new Vector3((def.SizeX + Afterfall.Services.GameSession.SlideMetres) * .5f,
+                var half = new Vector3((def.SizeX + GameSession.SlideMetres) * .5f,
                     def.SizeY * .5f - .06f, def.SizeZ * .5f);
                 foreach (var hit in Physics.OverlapBox(middle, half, view.transform.rotation, ~0, QueryTriggerInteraction.Ignore))
                     if (!hit.transform.IsChildOf(view.transform)) return false;
@@ -63,6 +64,8 @@ namespace Afterfall.Presentation.UI
             }
             return result;
         }
+
+        internal override SlotAction SlotDoes(ItemSlot slot) => SlotBeside(_inventoryId, System.Array.IndexOf(_bag.Slots, slot) >= 0);
 
         private void Move(EntityId from, EntityId to, int slot, bool half)
         {

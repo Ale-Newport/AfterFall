@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Construction;
@@ -28,6 +29,22 @@ namespace Afterfall.Services
             wait = Math.Ceiling(minute / from.Interval) * from.Interval - minute;
             journey = 2 + (int)Math.Ceiling(metres * .06 / from.Speed);
             return CheckService(from, to, wait);
+        }
+
+        /// <summary>Where the services of a stop go, the shortest ride first.</summary>
+        public List<TransitStop> Destinations(TransitStop from)
+        {
+            var found = new List<(int Ride, TransitStop Stop)>();
+            if (World.Layout.Chunks is BasinWorld basin)
+                foreach (TransitStop stop in basin.Stops)
+                {
+                    if (stop == from || stop.Mode != from.Mode) continue;
+                    Timetable(from, stop, out int ride, out _);
+                    // Without a service it stands at the end, with the reason beside it.
+                    found.Add((ride > 0 ? ride : int.MaxValue, stop));
+                }
+            found.Sort((a, b) => a.Ride != b.Ride ? a.Ride.CompareTo(b.Ride) : string.CompareOrdinal(a.Stop.Name, b.Stop.Name));
+            return found.ConvertAll(f => f.Stop);
         }
 
         public OpResult CheckDeparture(TransitStop from, TransitStop to, out double due)

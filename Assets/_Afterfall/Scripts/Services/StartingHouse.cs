@@ -72,6 +72,13 @@ namespace Afterfall.Services
             w.Home != null && w.Safehouse != null && w.Safehouse.Plan == w.Home.Plan && w.Safehouse.Name == w.Home.Name
             && marker.Name == MarkerName && Vec3.DistanceXZ(marker.Position, w.Home.Door) < 1f;
 
+        /// <summary>
+        /// What the journal and the map say while no building is marked as home. A game that began with a house of one's own names it:
+        /// its marker and the first goal speak of it on the same page.
+        /// </summary>
+        public static string NoHomeYet(WorldState w) => w.Home == null ? "None marked. Go into a building to mark it as home."
+            : $"None chosen yet. Your own house is {w.Home.Name}: go inside to make it your home.";
+
         /// <summary>Being back home: the waypoint has done its work.</summary>
         internal static void Arrive(WorldState w)
         {

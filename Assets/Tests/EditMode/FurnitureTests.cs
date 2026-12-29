@@ -608,7 +608,7 @@ namespace Afterfall.Tests.EditMode
             Assert.IsFalse(Cheered(c, "decor"), "neither the crate nor the bin is a decoration");
             Assert.IsNull(FurnitureRules.ComfortOf(null));
             Assert.IsTrue(FurnitureRules.Solid(FurnitureRules.StatsOf(s.Content, bin)), "a wheelie bin is in the way");
-            StringAssert.Contains("go round it", FurnitureRules.Describe(s.Content.Items.Get("wheelie_bin").Furniture));
+            StringAssert.Contains("go around it", FurnitureRules.Describe(s.Content.Items.Get("wheelie_bin").Furniture));
             Assert.IsTrue(bag.TryAdd("arched_headstone", 1));
             Assert.IsTrue(s.PlaceFromItem(Slot(s, "arched_headstone"), crate.Position + new Vec3(3f, 0f, 3f), 0f, new PlacementProbe(), out _).Ok);
             TestSupport.Run(s, ColonySystem.MoraleInterval * 1.5, 0.25);

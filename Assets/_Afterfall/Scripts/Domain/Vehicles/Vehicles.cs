@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.World;
 
 namespace Afterfall.Domain.Vehicles
 {
@@ -278,7 +279,7 @@ namespace Afterfall.Domain.Vehicles
                 return OpResult.Success($"Unlocked {Name(v, def)} with its key.");
             }
             v.Known = true;
-            return OpResult.Success($"You get into the {def.Name.ToLowerInvariant()}.");
+            return OpResult.Success($"You get into the {VehicleWords.Noun(def)}.");
         }
 
         /// <summary>Locks or unlocks the doors with the key (from inside or out).</summary>
@@ -339,7 +340,7 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>Opens or closes what shuts the trunk (or drops and raises a pickup's tailgate). A quad bike's rack has nothing to open.</summary>
         public static OpResult SetTrunk(VehicleState v, VehicleDefinition def, bool open, Inventory keys)
         {
-            if (def.Cargo == VehicleCargo.Rack) return OpResult.Fail("rack", "A quad bike's rack is open: just reach in.");
+            if (def.Cargo == VehicleCargo.Rack) return OpResult.Fail("rack", "An ATV's rack is open: just reach in.");
             if (v.TrunkOpen == open) return OpResult.Success(open ? "It is already open." : "It is already shut.");
             if (open && def.Cargo == VehicleCargo.Trunk)
             {
@@ -583,7 +584,7 @@ namespace Afterfall.Domain.Vehicles
             ItemState was = (fresh.State ?? ItemState.Default).WithSpent(Math.Min(1f, Math.Max(0f, 1f - old / 100f)));
             bag.SetSlotRaw(slot, fresh.WithState(was));
             v.Battery = charge;
-            return OpResult.Success($"You swap the battery: it takes one at {charge:0} %, and its old one ({old:0} %) is in your backpack.");
+            return OpResult.Success($"You swap the battery: it takes one at {charge:0}%, and its old one ({old:0}%) is in your backpack.");
         }
 
         /// <summary>
@@ -599,7 +600,7 @@ namespace Afterfall.Domain.Vehicles
             if (v.Engine < 10f) v.EngineOn = false;
         }
 
-        public static string Name(VehicleState v, VehicleDefinition def) => string.IsNullOrEmpty(v.LockId) ? "this " + def.Name.ToLowerInvariant() : v.LockId;
+        public static string Name(VehicleState v, VehicleDefinition def) => string.IsNullOrEmpty(v.LockId) ? "this " + VehicleWords.Noun(def) : AddressWords.Shown(v.LockId);
 
         /// <summary>One line of condition for prompts and the inspect window (the tank as fitted when <paramref name="items"/> is given).</summary>
         public static string Summary(VehicleState v, VehicleDefinition def, ItemCatalog items = null) =>

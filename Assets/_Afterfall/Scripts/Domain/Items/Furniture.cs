@@ -389,7 +389,7 @@ namespace Afterfall.Domain.Items
                 case Memorial: what = "a place to remember the dead"; break;
                 case Fixture:
                     return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. Set down where it is wanted; " +
-                           (Solid(f) ? "the infected must go round it." : "it is small enough to step past.");
+                           (Solid(f) ? "the infected must go around it." : "it is small enough to step past.");
                 case Storage:
                     if (!string.IsNullOrEmpty(f.Cold))
                         return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. Set down within a cable's reach of the settlement's grid, " +

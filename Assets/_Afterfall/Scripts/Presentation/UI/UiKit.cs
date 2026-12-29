@@ -293,7 +293,7 @@ namespace Afterfall.Presentation.UI
             else _durTrack.style.display = DisplayStyle.None;
             string condition = fuel ? " · fuel " + Afterfall.Domain.Vehicles.FuelRules.CanLabel(stack, catalog) : def.HasDurability ? $" · durability {stack.Durability}/{def.MaxDurability}" : "";
             Item = def;
-            Title = def.Name + (stack.Quantity > 1 ? " ×" + stack.Quantity : "") + (stack.IsTagged ? " — " + stack.Tag : "");
+            Title = def.Name + (stack.Quantity > 1 ? " ×" + stack.Quantity : "") + (stack.IsTagged ? " — " + Afterfall.Domain.World.AddressWords.Shown(stack.Tag) : "");
             About = ItemWords.About(def);
             Facts = $"{def.Weight * stack.Quantity:0.##} kg" + condition;
             HoverText = Title + "\n" + About + "\n" + Facts;

@@ -732,7 +732,7 @@
  },
  {
   "id": "build_street_bin",
-  "name": "Street Bin",
+  "name": "Street Trash Can",
   "inputs": [
    "scrap_metal:6",
    "nails:4"

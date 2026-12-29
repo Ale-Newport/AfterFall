@@ -62,13 +62,13 @@ namespace Afterfall.Services
         /// <summary>Switches between Survival and Creative. Leaving Survival marks the save as using developer tools.</summary>
         public OpResult SetMode(GameMode mode)
         {
-            if (World.Settings.Mode == mode) return OpResult.Success($"Already in {mode} mode.");
+            if (World.Settings.Mode == mode) return OpResult.Success(mode == GameMode.Creative ? "This is a creative game already." : "This is a standard game already.");
             if (mode == GameMode.Creative) World.Settings.DeveloperTools = true;
             World.Settings.Mode = mode;
             _session.Events.Publish(new Notification(mode == GameMode.Creative
                 ? "Creative mode: free and instant building, every blueprint, no harm."
-                : "Survival mode: every rule applies again.", Severity.Info));
-            return OpResult.Success($"{mode} mode.");
+                : "Standard game: every rule applies again.", Severity.Info));
+            return OpResult.Success(mode == GameMode.Creative ? "Creative game." : "Standard game.");
         }
 
         // ------------------------------------------------------------------ item browser

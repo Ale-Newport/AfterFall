@@ -61,7 +61,7 @@ namespace Afterfall.Core
                 int end = s[0] == '[' ? s.IndexOf(']') : -1;
                 if (end < 0)
                 {
-                    // Short facts one after another share a line: "fed 80 % · water 60 %".
+                    // Short facts one after another share a line: "fed 80% · water 60%".
                     if (into.Count > 0) facts = facts == null ? s : facts + " · " + s;
                     else Tell(into, PromptKind.Title, "", s);
                     continue;
@@ -142,6 +142,7 @@ namespace Afterfall.Core
             return Math.Max(0f, Math.Min(1f, percent / 100f));
         }
 
-        private static string Capital(string s) => s.Length > 0 && char.IsLower(s[0]) ? char.ToUpperInvariant(s[0]) + s.Substring(1) : s;
+        /// <summary>The same words at the start of a line.</summary>
+        public static string Capital(string s) => s.Length > 0 && char.IsLower(s[0]) ? char.ToUpperInvariant(s[0]) + s.Substring(1) : s;
     }
 }

@@ -3,6 +3,7 @@ using Afterfall.Core;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Vehicles;
+using Afterfall.Domain.World;
 using UnityEngine.UIElements;
 using EntityId = Afterfall.Core.EntityId;
 
@@ -28,7 +29,7 @@ namespace Afterfall.Presentation.UI
         private readonly Bar[] _state = new Bar[5]; // the tank and the four parts that wear
         private readonly ItemSlot[] _box, _bag;
         private readonly SlotPane _inside;
-        private readonly Button _lock, _claim, _doors, _glove, _bar, _charger, _tow;
+        private readonly Button _lock, _claim, _doors, _glove, _bar, _charger, _tow, _pour;
         private readonly VisualElement _parts;
         private readonly LootPane _hands;
         private string _partsKey = "";
@@ -68,7 +69,7 @@ namespace Afterfall.Presentation.UI
                     if (cur != null) Report(Gc.Session.Vehicles.Claim(_id, !cur.Claimed));
                 }));
                 VisualElement care = Group(groups, "Fuel and repairs");
-                care.Add(Choice("Pour in a sealed fuel can", () => Report(Gc.Session.Vehicles.Refuel(_id))));
+                _pour = care.Put(Choice("", () => Report(Gc.Session.Vehicles.Refuel(_id))));
                 foreach (VehicleComponent c in new[] { VehicleComponent.Body, VehicleComponent.Tyres }) AddRepair(care, c);
             }
             else if (mode == Mode.Engine)
@@ -144,7 +145,7 @@ namespace Afterfall.Presentation.UI
             VehicleDefinition def = gc.Session.Vehicles.Def(v);
             if (def == null) return "Vehicle";
             // What is on its key names it already ("Police cruiser · LW-5804").
-            string name = string.IsNullOrEmpty(v.LockId) ? def.Name : v.LockId.StartsWith(FleetRules.Word(def.Id), System.StringComparison.OrdinalIgnoreCase) ? v.LockId : $"{def.Name} — {v.LockId}";
+            string name = string.IsNullOrEmpty(v.LockId) ? def.Name : v.LockId.StartsWith(FleetRules.Word(def.Id), System.StringComparison.OrdinalIgnoreCase) ? AddressWords.Shown(v.LockId) : $"{def.Name} — {AddressWords.Shown(v.LockId)}";
             switch (mode)
             {
                 case Mode.Cargo: return $"{name} · {CargoWord(def)}";
@@ -248,8 +249,11 @@ namespace Afterfall.Presentation.UI
                     string how = v.KeyInIgnition ? "The key is in the ignition. " : v.Hotwired ? "Hotwired: it starts without a key. " : hasKey ? "You have its key. " : "";
                     string cargo = $"{CargoWord(def)} {def.StorageSlots} slots up to {def.StorageMaxWeight:0} kg" + (def.HasGlovebox ? $", glovebox {def.GloveboxSlots} small items" : "");
                     _starts.text = $"{how}{(startProblem.Length == 0 ? "It will start." : startProblem)} {(def.Doors == 0 ? "No doors." : v.Locked ? "Locked." : "Unlocked.")} Seats {def.Seats}; {cargo}. {v.OdometerMetres / 1000.0:0.0} km driven here{(v.WindowBroken ? "; a window is smashed" : "")}.";
-                    _lock.text = def.Doors == 0 ? "No doors to lock" : !hasKey ? (v.Locked ? "Locked, and you have no key" : "No key to lock it with") : v.Locked ? "Unlock with the key" : "Lock with the key";
+                    _lock.text = VehicleWords.LockChoice(v, def, hasKey);
                     _lock.SetEnabled(def.Doors > 0 && hasKey);
+                    string full = Gc.Session.Vehicles.RefuelProblem(v, def);
+                    _pour.text = full.Length > 0 ? full : "Pour in a sealed fuel can";
+                    _pour.SetEnabled(full.Length == 0);
                     _claim.text = v.Claimed ? "Release from the settlement" : "Claim for the settlement";
                     _doors.text = def.Doors == 0 ? "No doors" : v.DoorsOpen != 0 ? "Close the doors" : "Open the doors";
                     _doors.SetEnabled(def.Doors > 0 && !inside);
@@ -270,7 +274,10 @@ namespace Afterfall.Presentation.UI
                     _bar.text = !hasBar ? "No light bar fitted" : v.LightbarOn ? "Switch the light bar off" : "Flash the light bar (a lure)";
                     _bar.SetEnabled(hasBar);
                     _charger.text = string.IsNullOrEmpty(v.Charger) ? "Clip on a battery charger" : "Unclip the charger";
-                    _tow.text = v.TowedBy.IsValid || v.Towing.IsValid ? "Unhitch the tow chain" : "Hitch behind the vehicle in front (tow chain)";
+                    bool towed = v.TowedBy.IsValid || v.Towing.IsValid;
+                    string loose = towed ? "" : Gc.Session.Vehicles.HitchProblem(v, def);
+                    _tow.text = towed ? "Unhitch the tow chain" : loose.Length > 0 ? loose : "Hitch behind the vehicle in front (tow chain)";
+                    _tow.SetEnabled(loose.Length == 0);
                     _starts.text += TowLine(v);
                     Inventory bag = Gc.Session.Player.Inventory;
                     string key = $"{bag.Version}:{v.Tyres:0}:{v.Body:0}:{v.WindowBroken}:{v.EngineOn}:{v.Fuel:0}:{fitted}:{v.Storage?.TotalWeight:0}";
@@ -361,9 +368,9 @@ namespace Afterfall.Presentation.UI
         private string TowLine(VehicleState v)
         {
             VehicleState other = Gc.Session.Vehicles.Get(v.TowedBy.IsValid ? v.TowedBy : v.Towing);
-            string name = other != null ? (Gc.Session.Vehicles.Def(other)?.Name ?? "vehicle").ToLowerInvariant() : "";
-            if (v.TowedBy.IsValid) return $" On a tow chain behind the {name}.";
             VehicleDefinition def = Gc.Session.Vehicles.Def(v), behind = Gc.Session.Vehicles.Def(other);
+            string name = behind != null ? VehicleWords.Noun(behind) : "vehicle";
+            if (v.TowedBy.IsValid) return $" On a tow chain behind the {name}.";
             return behind != null ? $" Towing the {name} (top speed {Gc.Session.Vehicles.TopKmh(v):0} km/h, fuel ×{TowRules.FuelFactor(def, behind):0.0})." : $" It tows up to {def?.TowMass:0} kg.";
         }
 

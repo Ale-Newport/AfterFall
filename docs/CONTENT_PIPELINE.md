@@ -24,7 +24,7 @@ Field names are case-insensitive camelCase versions of the C# properties. Item a
 
 ## Recipes: `recipes.json`
 ```json
-{ "id": "gears", "name": "Machine Gears", "inputs": ["iron_ingot:1"], "outputs": ["gear:2"],
+{ "id": "gears", "name": "Gears", "inputs": ["iron_ingot:1"], "outputs": ["gear:2"],
   "station": "workshop", "requiredTech": "electricity", "duration": 6, "category": "Machining" }
 ```
 - `station: ""` makes a hand recipe. `"workbench"` needs a completed workbench within 5 m; `"campfire"` needs a lit campfire within 5 m. Machine stations (`furnace`, `workshop`, `water_pump`) are run by machines and selected in the machine panel.

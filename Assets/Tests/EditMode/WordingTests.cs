@@ -176,8 +176,8 @@ namespace Afterfall.Tests
         }
 
         [TestCase("dining", "Dining table")]
-        [TestCase("kitchen", "Kitchen cupboards")]
-        [TestCase("prep", "Worktop")]
+        [TestCase("kitchen", "Kitchen cabinets")]
+        [TestCase("prep", "Countertop")]
         [TestCase("coffee_table", "Coffee table")]
         [TestCase("tv", "TV cabinet")]
         public void APieceOfFurniture_IsCalledByItsName_NotByItsKind(string kind, string title) => Assert.AreEqual(title, FittingNames.Title(kind));
@@ -202,8 +202,8 @@ namespace Afterfall.Tests
         [Test]
         public void HowFastSomethingIsLearnt_IsSaidInPercent()
         {
-            Assert.AreEqual("Learns Locks 25 % faster", ModText.Learns("Locks", 1.25f));
-            Assert.AreEqual("Learns everything 25 % slower", ModText.Learns("everything", 0.75f));
+            Assert.AreEqual("Learns Locks 25% faster", ModText.Learns("Locks", 1.25f));
+            Assert.AreEqual("Learns everything 25% slower", ModText.Learns("everything", 0.75f));
             Assert.AreEqual("", ModText.Learns("Locks", 1f));
             foreach (ItemDefinition d in TestSupport.Content.Items.All) StringAssert.DoesNotContain("×", Manuals.Describe(d), d.Id);
         }

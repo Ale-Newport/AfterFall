@@ -166,9 +166,9 @@ namespace Afterfall.Presentation.UI
                     case RecipeStanding.AtHand: Tag(row, e.Lacks.Length > 0 ? "Load " + e.Lacks : "Load from backpack", "good"); break;
                     case RecipeStanding.Stopped: Tag(row, e.Lacks, "warn"); break;
                     // What it is stands in the line below.
-                    case RecipeStanding.OneShort: Tag(row, "Lacks 1 thing", "warn"); break;
+                    case RecipeStanding.OneShort: Tag(row, "Missing 1 thing", "warn"); break;
                     case RecipeStanding.Locked: Tag(row, "Locked", "bad"); break;
-                    default: Tag(row, $"Lacks {e.Missing.Count} things", "warn"); break;
+                    default: Tag(row, $"Missing {e.Missing.Count} things", "warn"); break;
                 }
             string told = e.Standing == RecipeStanding.Locked ? Gc.Session.Tech.WhatUnlocks(r.RequiredTech) : e.Lacks;
             if (row.Told != told)
@@ -223,7 +223,7 @@ namespace Afterfall.Presentation.UI
                 UiKit.SetIcon(_nowIcon, r == null ? null : OutputOf(r, items));
                 int makes = r != null && r.Outputs.Count > 0 ? r.Outputs[0].Quantity : 1;
                 _nowName.text = r == null ? "No recipe chosen" : r.Name + (makes > 1 ? "  ×" + makes : "");
-                _nowTime.text = r == null ? "" : $"{60.0 / r.Duration:0.#} a minute";
+                _nowTime.text = r == null ? "" : $"{60.0 / r.Duration * makes:0.#} a minute";
                 _nowNeeds.Clear();
                 _nowChips.Clear();
                 if (r == null) _nowNeeds.Add(UiKit.Text("Choose what this machine makes from the list.", "muted"));

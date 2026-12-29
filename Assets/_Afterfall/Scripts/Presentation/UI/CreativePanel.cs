@@ -61,6 +61,7 @@ namespace Afterfall.Presentation.UI
         private readonly TextField _vehicleSearch;
         private readonly VisualElement _vehicleList;
         private readonly Label _vehicleOptions, _nearestInfo;
+        private readonly VisualElement _nearestActions;
         private readonly Toggle _lockedToggle, _keyToggle;
         private readonly Dictionary<float, Button> _fuelButtons = new Dictionary<float, Button>();
         private readonly Dictionary<float, Button> _conditionButtons = new Dictionary<float, Button>();
@@ -90,10 +91,10 @@ namespace Afterfall.Presentation.UI
                 _tabButtons[t] = b;
             }
             header.Add(UiKit.Div("spacer"));
-            header.Add(UiKit.Btn("", () => _ui.CloseWindow(), "btn--small", "window-close").Keyed(() => _ui.App.Input.Hint("Close (F6)")));
+            header.Add(UiKit.Btn("", () => _ui.CloseWindow(), "btn--small", "window-close").Keyed(() => _ui.App.Input.UsingPad ? $"Close ({_ui.App.Input.Name(_ui.App.Input.Back)})" : _ui.App.Input.Hint("Close (F6)")));
 
             var lockedRow = Root.Put(UiKit.Div("row", "creative-locked"));
-            _lockedNote = lockedRow.Put(UiKit.Text("Developer tools are off in this Survival game. Enabling them marks this save as using developer tools for good.", "warn", "grow"));
+            _lockedNote = lockedRow.Put(UiKit.Text("Developer tools are off in this game. Enabling them marks this save as using developer tools for good.", "warn", "grow"));
             _enableTools = lockedRow.Put(UiKit.Btn("Enable developer tools", () => Report(_gc.Session.Creative.EnableDeveloperTools()), "btn--primary"));
 
             // ------------------------------------------------------------ items
@@ -186,6 +187,7 @@ namespace Afterfall.Presentation.UI
             vehicles.Add(UiKit.Text("The vehicle you spawned nearest to you", "subtitle"));
             _nearestInfo = vehicles.Put(UiKit.Text("", "muted"));
             var nearRow = vehicles.Put(UiKit.Div("row", "wrap-row"));
+            _nearestActions = nearRow;
             nearRow.Add(UiKit.Btn("Refuel & repair", () => WithNearest(id => Report(_gc.Session.Creative.ResetVehicle(id))), "btn--small"));
             nearRow.Add(UiKit.Btn("Move in front of me", MoveNearest, "btn--small"));
             nearRow.Add(UiKit.Btn("Delete", () => WithNearest(id => Report(_gc.Session.Creative.DeleteVehicle(id))), "btn--small", "btn--danger"));
@@ -200,7 +202,7 @@ namespace Afterfall.Presentation.UI
             left.AddToClassList("creative-col");
             left.Add(UiKit.Text("Mode", "subtitle"));
             var modeRow = left.Put(UiKit.Div("row", "wrap-row"));
-            _survivalButton = modeRow.Put(UiKit.Btn("Survival", () => Report(_gc.Session.Creative.SetMode(GameMode.Survival)), "btn--small"));
+            _survivalButton = modeRow.Put(UiKit.Btn("Standard", () => Report(_gc.Session.Creative.SetMode(GameMode.Survival)), "btn--small"));
             _creativeButton = modeRow.Put(UiKit.Btn("Creative", () => Report(_gc.Session.Creative.SetMode(GameMode.Creative)), "btn--small"));
             left.Add(UiKit.Text("Creative: free, instant building with every blueprint; the survivor is never harmed. Placement rules still apply.", "muted"));
             left.Add(UiKit.Text("Free flight", "subtitle"));
@@ -333,7 +335,8 @@ namespace Afterfall.Presentation.UI
         {
             CreativeTools tools = _gc.Session.Creative;
             GameSettings settings = _gc.Session.World.Settings;
-            _modeLabel.text = settings.ModeLabel();
+            // "Survival" is also a difficulty; the saves keep the word for the mode, the player reads the one of New Game.
+            _modeLabel.text = settings.ModeLabel().Replace("Survival", "Standard");
             UiKit.Show(_lockedNote.parent, !tools.Enabled);
             UiKit.SetClass(_creativeButton, "btn--selected", settings.IsCreative());
             UiKit.SetClass(_survivalButton, "btn--selected", !settings.IsCreative());
@@ -345,6 +348,7 @@ namespace Afterfall.Presentation.UI
             _targetInfo.text = ContainerTarget(out string label) != EntityId.None ? $"Container target: {label}" : "Container target: none — open a container first.";
             if (_markersVersion != _gc.Session.World.Navigation.Version) RebuildDestinations();
             Afterfall.Domain.Vehicles.VehicleState near = NearestSpawned();
+            _nearestActions.SetEnabled(near != null);
             _nearestInfo.text = near == null ? "None spawned yet." : string.Format(CultureInfo.InvariantCulture, "{0} {1:0} m away: {2}",
                 _gc.Session.Content.Vehicle(near.DefId)?.Name, Vector3.Distance(near.Position.ToUnity(), _gc.Player.transform.position), Afterfall.Domain.Vehicles.VehicleRules.Summary(near, _gc.Session.Content.Vehicle(near.DefId)));
             RefreshVehicleOptions();
