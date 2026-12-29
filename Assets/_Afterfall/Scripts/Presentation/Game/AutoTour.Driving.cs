@@ -532,11 +532,12 @@ namespace Afterfall.Presentation
             {
                 if (line.resolvedStyle.display == DisplayStyle.None) continue;
                 keys++;
-                Rect box = line.worldBound, key = line[0].worldBound, words = line[1].worldBound;
-                string name = ((Label)line[1]).text;
+                VisualElement said = line[0];
+                Rect box = line.worldBound, key = said[0].worldBound, words = said[1].worldBound;
+                string name = ((Label)said[1]).text;
                 if (box.yMax > row.worldBound.yMax + 1f) wrong += $" '{name}' leaves the box by {box.yMax - row.worldBound.yMax:0.0}";
                 else if (box.yMax > slot.worldBound.yMin + 1f) wrong += $" '{name}' reaches {box.yMax - slot.worldBound.yMin:0.0} under the hotbar";
-                else if (line[0].resolvedStyle.display != DisplayStyle.None && key.yMax < words.yMin + 1f) wrong += $" '{name}' stands under its key";
+                else if (said[0].resolvedStyle.display != DisplayStyle.None && key.yMax < words.yMin + 1f) wrong += $" '{name}' stands under its key";
             }
             return wrong;
         }

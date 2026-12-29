@@ -398,9 +398,11 @@
     position: absolute; left: 53%; top: 53%; max-width: 420px;
     align-items: flex-start; background-color: rgba(10, 11, 10, 0.92); border-radius: 6px; padding: 6px 12px 6px 8px;
 }
-.prompt-line { flex-direction: row; align-items: center; flex-wrap: wrap; margin: 2px 0; }
+/* A key and what it does side by side: words too long for the box break behind the key, never under it. A bar stands below both. */
+.prompt-line { margin: 2px 0; max-width: 100%; }
+.prompt-words { flex-direction: row; align-items: center; }
 .prompt-key {
-    min-width: 26px; margin-right: 8px; padding: 1px 7px; -unity-text-align: middle-center; -unity-font-style: bold; font-size: 15px;
+    flex-shrink: 0; min-width: 26px; margin-right: 8px; padding: 1px 7px; -unity-text-align: middle-center; -unity-font-style: bold; font-size: 15px;
     color: rgb(28, 26, 20); background-color: rgb(232, 206, 140); border-radius: 4px; border-bottom-width: 2px; border-bottom-color: rgb(150, 124, 70);
 }
 .prompt-text { font-size: 17px; color: rgb(246, 240, 224); white-space: normal; flex-shrink: 1; margin: 0; padding: 0; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9); }
@@ -412,11 +414,10 @@
     left: 20%; right: 20%; top: auto; bottom: 78px; max-width: none; padding: 3px 8px;
     flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center;
 }
-/* A key and what it does stay together: a line that has no room goes to the next row whole. */
-.hud-prompt--row > .prompt-line { margin: 2px 8px; flex-shrink: 0; flex-wrap: nowrap; max-width: 100%; }
-.hud-prompt--row .prompt-key { flex-shrink: 0; }
+/* A line that has no room goes to the next row whole. */
+.hud-prompt--row > .prompt-line { flex-direction: row; align-items: center; margin: 2px 8px; flex-shrink: 0; }
 /* Words that break after the row was measured would push the next line under the hotbar. */
-.hud-prompt--row > .prompt-line--whole > .prompt-text { white-space: nowrap; flex-shrink: 0; }
+.hud-prompt--row > .prompt-line--whole > .prompt-words > .prompt-text { white-space: nowrap; flex-shrink: 0; }
 .hud-prompt--row .prompt-text { font-size: 14px; }
 .hud-prompt--row .prompt-key { font-size: 13px; margin-right: 6px; }
 .hud-caption {
