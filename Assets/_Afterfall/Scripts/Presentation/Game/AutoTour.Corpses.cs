@@ -287,7 +287,7 @@ namespace Afterfall.Presentation
             yield return Until(() => area.LookedAt >= fell, 12f);
             Check(area.LookedAt >= fell && Vec3.DistanceXZ(area.Position, at) > 1.5f, $"Somebody on foot stops {Vec3.DistanceXZ(area.Position, at):0.0} m before a body that lies on the crossing, and looks");
             yield return Seconds(1f);
-            Vector3 between = Vector3.Lerp(area.Position.ToUnity(), at.ToUnity(), 0.5f) + Vector3.up * 0.8f;
+            Vector3 between = Ground(gc, Vector3.Lerp(area.Position.ToUnity(), at.ToUnity(), 0.5f)) + Vector3.up * 0.8f;
             Instruments(gc, false);
             SideView(gc, side, between, 6f, 1.7f, Bearing(new Vector3(over.Z, 0f, -over.X)));
             yield return Still("bodies_07_somebody_stops_at_a_body");
