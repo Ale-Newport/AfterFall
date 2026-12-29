@@ -10,11 +10,12 @@ namespace Afterfall.Presentation
         private const int Beams = 4;
 
         private Light[] _beams;
-        private readonly VehicleView.Commuter[] _lit = new VehicleView.Commuter[Beams];
+        private readonly Transform[] _lit = new Transform[Beams];
+        private readonly Vector3[] _litLamp = new Vector3[Beams];
         private readonly float[] _litAt = new float[Beams];
         private int _beamLevel = -1;
 
-        /// <summary>Real headlights for the nearest few cars of the traffic; all of them have lit lenses (Commuter).</summary>
+        /// <summary>Real headlights for the nearest few of the traffic; all of them have lit lenses (Commuter, BusLights).</summary>
         private void HeadlampSpots(Vector3 eye)
         {
             int count = 0, level = QualitySettings.GetQualityLevel();
@@ -27,6 +28,8 @@ namespace Afterfall.Presentation
             {
                 foreach (VehicleView.Commuter car in _local) Offer(car, eye, ref count);
                 foreach (var pair in _drivers) Offer(pair.Value, eye, ref count);
+                foreach (BusLights bus in _busLights)
+                    if (bus != null && bus.Lit) Offer(bus.Root, PropBuilder.BusHeadlight, eye, ref count);
             }
             if (_beams == null)
             {
@@ -51,7 +54,7 @@ namespace Afterfall.Presentation
                 bool on = i < count;
                 if (l.enabled != on) l.enabled = on;
                 if (!on) continue;
-                l.transform.SetPositionAndRotation(_lit[i].Root.TransformPoint(_lit[i].Headlight), _lit[i].Root.rotation * Quaternion.Euler(5f, 0f, 0f));
+                l.transform.SetPositionAndRotation(_lit[i].TransformPoint(_litLamp[i]), _lit[i].rotation * Quaternion.Euler(5f, 0f, 0f));
                 l.intensity = 11f * CityLights.Night * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(HeadlampStart, HeadlampReach, _litAt[i])));
                 _lit[i] = null;
             }
@@ -59,17 +62,24 @@ namespace Afterfall.Presentation
 
         private void Offer(VehicleView.Commuter car, Vector3 eye, ref int count)
         {
-            if (car == null || car.Root == null || !car.Root.gameObject.activeSelf) return;
-            float d = Vector3.Distance(car.Root.position, eye);
+            if (car != null) Offer(car.Root, car.Headlight, eye, ref count);
+        }
+
+        private void Offer(Transform root, Vector3 lamp, Vector3 eye, ref int count)
+        {
+            if (root == null || !root.gameObject.activeSelf) return;
+            float d = Vector3.Distance(root.position, eye);
             if (d > HeadlampReach || count == Beams && d >= _litAt[Beams - 1]) return;
             int at = count < Beams ? count++ : Beams - 1;
             for (; at > 0 && _litAt[at - 1] > d; at--)
             {
                 _litAt[at] = _litAt[at - 1];
                 _lit[at] = _lit[at - 1];
+                _litLamp[at] = _litLamp[at - 1];
             }
             _litAt[at] = d;
-            _lit[at] = car;
+            _lit[at] = root;
+            _litLamp[at] = lamp;
         }
     }
 }

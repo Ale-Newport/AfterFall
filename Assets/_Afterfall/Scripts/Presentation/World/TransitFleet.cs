@@ -1,3 +1,4 @@
+using Afterfall.Core;
 using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 using UnityEngine;
@@ -34,6 +35,7 @@ namespace Afterfall.Presentation
             _rotor = new Transform[n];
             Vehicles = new VehicleState[n];
             for (int i = 0; i < n; i++) Vehicles[i] = coast.Lines[i].CreateVehicle();
+            MeetBuses();
             LateUpdate();
         }
 
@@ -87,7 +89,8 @@ namespace Afterfall.Presentation
                 TransitLine line = _coast.Lines[i];
                 var v = Vehicles[i];
                 double at = ServiceTime(line, now);
-                var axis = line.Locate(at, v);
+                StreetTraffic.Bus bus = _buses[i];
+                Vec3 axis = bus != null ? LocateBus(bus, at, v) : line.Locate(at, v);
                 Vector3 p = v.Position.ToUnity();
                 float range = line.From.Mode == "Air" ? 750 : 400;
                 if ((eye - p).sqrMagnitude > range * range &&
@@ -102,15 +105,17 @@ namespace Afterfall.Presentation
                     _body[i] = new GameObject(line.Key).transform;
                     _body[i].SetParent(transform, false);
                     _rotor[i] = PropBuilder.ServiceVehicle(_body[i], line.From.Mode);
+                    if (bus != null) _busLights[i] = new BusLights(_body[i]);
                 }
                 var pitch = -Mathf.Asin(Mathf.Clamp(axis.Y, -1, 1)) * Mathf.Rad2Deg;
-                if (line.From.Mode == "Bus" && (at + line.Phase) % (line.HalfPeriod * 2) >= line.HalfPeriod) pitch = -pitch;
                 _body[i].SetPositionAndRotation(p, Quaternion.Euler(pitch, v.Yaw, 0));
                 if (!_body[i].gameObject.activeSelf) _body[i].gameObject.SetActive(true);
                 if (_rotor[i] != null) _rotor[i].localRotation = Quaternion.Euler(0, (float)(at * 910 % 360), 0);
+                if (bus != null) ShowBus(i, bus, at, now);
                 // A line that has ended stands at its stop with everything off.
                 ServiceSound(i, line.From.Mode, at >= now, line.Pace(at));
             }
+            BusBodies();
         }
     }
 }
