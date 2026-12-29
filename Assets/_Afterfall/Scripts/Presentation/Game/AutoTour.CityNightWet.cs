@@ -196,7 +196,8 @@ namespace Afterfall.Presentation
                 if (road[i] < 0f || _wetRoad[i] < 0f) continue;
                 seen++;
                 float more = _wetRoad[i] - road[i];
-                if (more < 50f || !Sees(eye, Place(i))) continue;
+                // A lit window in the water shows 170 to 180 of 255; the film on a kerb and on white paint gleams with less.
+                if (more < 50f || _wetRoad[i] < 150f || !Sees(eye, Place(i))) continue;
                 bright++;
                 most = Mathf.Max(most, more);
             }
