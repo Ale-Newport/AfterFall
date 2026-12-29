@@ -5,8 +5,9 @@ A suit's texture holds a whole outfit; it is split into its garments here (by pl
 cloth colour with its folds and seams kept, and grime and dried blood are painted on inside the pieces, away from their
 seams. Every suit yields <suit>_worn.png (about its own colours, worn), _a, _b, _c (dyed) and _soaked.png (the runners').
 
-The survivor wears male_worksuit01 as it is, and nobody else may: its _worn has colours of its own, _green is a clean one for
-the living, and _uniform, its own light colours worn, is only ever dyed over by the game (police, army, fire service).
+The survivor wears male_worksuit01 as it is, and nobody else may: its _worn has colours of its own, also under the blood of
+_soaked, _green is a clean one for the living, and _uniform, its own light colours worn, is only ever dyed over by the game
+(police, army, fire service). A dye in which too much of the survivor's own cloth shows is refused.
 Deterministic: the same inputs give the same files.
 
 Usage: python3 tools/characters/dye_clothes.py [outdir] [--only suit,...]     needs numpy, scipy and Pillow
@@ -65,6 +66,7 @@ SUITS = {
     },
 }
 CLEAN = ("green",)
+SURVIVORS, OWN = "male_worksuit01", 0.03  # the survivor's suit, and the most of a garment that may still look like it on others
 SOAKED = ("male_casualsuit01", "male_casualsuit03", "male_casualsuit05", "male_worksuit01")
 UPPER = ("shirt", "vest", "suit", "overalls", "tee")
 
@@ -153,7 +155,7 @@ def worn(suit, name, rgb):
     seed = sum(ord(c) * (i + 3) for i, c in enumerate(suit + ("worn" if name == "uniform" else name)))
     rng = np.random.default_rng(seed)
     soaked = name == "soaked"
-    dyes = SUITS[suit].get("uniform", SUITS[suit]["worn"]) if soaked else SUITS[suit][name]
+    dyes = SUITS[suit]["worn" if soaked else name]
     light = rgb.mean(-1)
     piece = ndimage.binary_opening(ndimage.gaussian_filter(np.abs(ndimage.sobel(light, 0)) + np.abs(ndimage.sobel(light, 1)) + light, 2) > 0.012, iterations=2)
     out = rgb.copy()
@@ -203,6 +205,12 @@ def worn(suit, name, rgb):
     return out
 
 
+def own_cloth(suit, rgb, pixels):
+    """The largest share of a garment that has about the colour it has undyed."""
+    near = np.linalg.norm(pixels / 255.0 - srgb(rgb), axis=-1) < 0.2
+    return max(float(near[part & (rgb.mean(-1) > 0.02)].mean()) for part in garments(suit, rgb).values())
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
@@ -215,6 +223,8 @@ def main():
         rgb = linear(np.asarray(image.convert("RGB").resize((N, N), Image.LANCZOS)))
         for name in list(dyes) + (["soaked"] if suit in SOAKED else []):
             pixels = (srgb(worn(suit, name, rgb)) * 255 + 0.5).astype(np.uint8)
+            if suit == SURVIVORS and name != "uniform" and own_cloth(suit, rgb, pixels) > OWN:
+                raise SystemExit(f"{suit}_{name}: {own_cloth(suit, rgb, pixels):.0%} of a garment is still the survivor's own")
             Image.fromarray(pixels).save(os.path.join(out, f"{suit}_{name}.png"), optimize=True)
             print(suit, name)
 

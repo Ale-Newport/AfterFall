@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
@@ -70,8 +72,67 @@ namespace Afterfall.Tests
             Assert.Greater(others, 0);
             // What the infected wear of it: only those in uniform keep its own colors.
             foreach (string dye in new[] { "_worn", "_a", "_b", "_c", "_soaked" }) CollectionAssert.AreNotEqual(uniform, Texture(suit + dye), dye);
+            // Without Git LFS (the build server) there are no pictures to look into.
+            if (own.Length < 1000) return;
+            Assert.Greater(LooksLike(own, uniform), 0.6f, "Its own colors are not known again");
+            foreach (string dye in new[] { "_worn", "_a", "_b", "_c", "_soaked", "_green" }) Assert.Less(LooksLike(own, Texture(suit + dye)), 0.05f, $"{suit}{dye} shows the survivor's own cloth");
         }
 
         private static byte[] Texture(string name) => File.ReadAllBytes(Path.Combine(Folder, name + ".png"));
+
+        /// <summary>The share of the cloth in a suit's picture that has about the same color in another picture of it.</summary>
+        private static float LooksLike(byte[] suit, byte[] other)
+        {
+            byte[] a = Pixels(suit, out int wide, out int high, out int step), b = Pixels(other, out int otherWide, out int otherHigh, out int otherStep);
+            const int cells = 256;
+            int cloth = 0, same = 0;
+            for (int y = 0; y < cells; y++)
+                for (int x = 0; x < cells; x++)
+                {
+                    int i = ((2 * y + 1) * high / (2 * cells) * wide + (2 * x + 1) * wide / (2 * cells)) * step;
+                    int k = ((2 * y + 1) * otherHigh / (2 * cells) * otherWide + (2 * x + 1) * otherWide / (2 * cells)) * otherStep;
+                    if (a[i] + a[i + 1] + a[i + 2] < 240) continue;
+                    cloth++;
+                    int r = a[i] - b[k], g = a[i + 1] - b[k + 1], l = a[i + 2] - b[k + 2];
+                    if (r * r + g * g + l * l < 51 * 51) same++;
+                }
+            Assert.Greater(cloth, 1000);
+            return same / (float)cloth;
+        }
+
+        /// <summary>The pixels of a PNG of eight bits a channel, not interlaced, in color with or without alpha.</summary>
+        private static byte[] Pixels(byte[] png, out int wide, out int high, out int step)
+        {
+            int Whole(int i) => png[i] << 24 | png[i + 1] << 16 | png[i + 2] << 8 | png[i + 3];
+            wide = Whole(16);
+            high = Whole(20);
+            step = png[25] == 6 ? 4 : 3;
+            Assert.IsTrue(png[24] == 8 && (png[25] == 2 || png[25] == 6) && png[28] == 0, "Another kind of PNG");
+            var packed = new MemoryStream();
+            for (int i = 8; i < png.Length; i += Whole(i) + 12)
+                if (png[i + 4] == 'I' && png[i + 5] == 'D') packed.Write(png, i + 8, Whole(i));
+            packed.Position = 2;
+            var raw = new MemoryStream();
+            using (var deflate = new DeflateStream(packed, CompressionMode.Decompress)) deflate.CopyTo(raw);
+            byte[] lines = raw.ToArray(), to = new byte[wide * high * step];
+            int row = wide * step;
+            for (int y = 0; y < high; y++)
+                for (int x = 0; x < row; x++)
+                {
+                    int left = x >= step ? to[y * row + x - step] : 0, above = y > 0 ? to[(y - 1) * row + x] : 0, corner = x >= step && y > 0 ? to[(y - 1) * row + x - step] : 0, by = 0;
+                    switch (lines[y * (row + 1)])
+                    {
+                        case 1: by = left; break;
+                        case 2: by = above; break;
+                        case 3: by = (left + above) / 2; break;
+                        case 4:
+                            int p = left + above - corner, pa = Math.Abs(p - left), pb = Math.Abs(p - above), pc = Math.Abs(p - corner);
+                            by = pa <= pb && pa <= pc ? left : pb <= pc ? above : corner;
+                            break;
+                    }
+                    to[y * row + x] = (byte)(lines[y * (row + 1) + 1 + x] + by);
+                }
+            return to;
+        }
     }
 }
