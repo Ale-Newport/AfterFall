@@ -214,7 +214,9 @@ namespace Afterfall.Tests.PlayMode
             float bare = Green("", 30f), near = Green("wheat_seed", 3f), far = Green("wheat_seed", 30f);
             Object.DestroyImmediate(plot);
             Assert.AreEqual(bare, near, 0.001f, "from near by the bed is earth, and the leaves can be seen");
-            Assert.Greater(far, bare * 1.4f, "from afar it has the green of what grows on it");
+            // Just sown it is a trace, or the bed would look like a painted strip; it grows as the leaves spread.
+            Assert.Greater(far, bare * (growth < 0.05f ? 1.06f : growth < 0.2f ? 1.2f : 1.4f), "from afar it has the green of what grows on it");
+            if (growth < 0.05f) Assert.Less(far, bare * 1.25f, "nothing covers a bed that has just been sown");
         }
 
         [Test]

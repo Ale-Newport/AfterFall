@@ -33,12 +33,20 @@ namespace Afterfall.Tests.EditMode
             if (g.Outbreak.Hours(g.Now) < hour) OutbreakTests.At(g, hour);
         }
 
+        /// <summary>The ground a post stands on, generated here and now: a worker takes as long as the machine is busy, whatever the game's clock says.</summary>
+        private static void Load(GameSession g, EvacuationPost post)
+        {
+            for (int i = -1; i <= 1; i++)
+                for (int j = -1; j <= 1; j++) g.World.Layout.EnsureChunk(WorldLayout.ChunkOf(post.At.X + i * 9f), WorldLayout.ChunkOf(post.At.Z + j * 9f));
+        }
+
         /// <summary>Goes to a post, lets the streets load and the tents be put up, and steps to the table.</summary>
         private static Structure Visit(GameSession g, EvacuationPost post, double hour)
         {
             Vec3 way = WorldGenerator.Rotate(new Vec3(0f, 0f, 1f), post.Yaw);
             Until(g, hour);
             Stand(g, post.At + way * 40f);
+            Load(g, post);
             Structure table = null;
             for (int i = 0; i < 45 && table == null; i++)
             {
@@ -264,7 +272,7 @@ namespace Afterfall.Tests.EditMode
             Vec3 way = WorldGenerator.Rotate(new Vec3(0f, 0f, 1f), post.Yaw);
             Stand(g, post.At + way * 90f);
             Vec3 from = g.Player.Position;
-            // The streets load on a worker, and on a busy machine that takes its time.
+            Load(g, post);
             for (int i = 0; i < 45 && g.World.StructureAtKey(post.Key + "medicine") == null; i++) TestSupport.Run(g, 1);
             TestSupport.Run(g, 5);
             Structure medicine = g.World.StructureAtKey(post.Key + "medicine");

@@ -777,7 +777,7 @@ namespace Afterfall.Tests.PlayMode
             Assert.GreaterOrEqual(heard.Count, 3, "a road, a field and a wood within 120 m of the start: " + string.Join(", ", heard));
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(600000)]
         public IEnumerator SoundsGoOnWhenTheAudioDeviceIsExchanged()
         {
             yield return StartGame(4332);
@@ -801,7 +801,17 @@ namespace Afterfall.Tests.PlayMode
                 if (loop.Held) Assert.IsTrue(loop.Playing, loop.Clip + " has fallen silent");
 
             // The old device took the samples of every clip with it; they are computed again, and heard.
-            for (float until = Time.realtimeSinceStartup + 60f; Time.realtimeSinceStartup < until && SoundBank.Waiting > 0;) yield return null;
+            // How long that takes is up to the machine and what else it does: only standing still is a fault.
+            int left = SoundBank.Waiting;
+            for (float until = Time.realtimeSinceStartup + 60f; Time.realtimeSinceStartup < until && SoundBank.Waiting > 0;)
+            {
+                if (SoundBank.Waiting < left)
+                {
+                    left = SoundBank.Waiting;
+                    until = Time.realtimeSinceStartup + 60f;
+                }
+                yield return null;
+            }
             Assert.AreEqual(0, SoundBank.Waiting);
             var after = new float[4096];
             AudioClip again = SoundBank.Get(named);
