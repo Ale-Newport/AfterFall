@@ -260,7 +260,7 @@ namespace Afterfall.Presentation
             bool seen = away < SeenTo && (_strength > 0f || _glow > 0f);
             if (_renderer.enabled != seen) _renderer.enabled = seen;
             if (seen) Show();
-            if (here != null && away < SmokesTo) Smoke(here);
+            if (here != null && away < SmokesTo) Smoke(here, away > ThreadTo);
         }
 
         private void Show()
@@ -273,7 +273,10 @@ namespace Afterfall.Presentation
             _renderer.SetPropertyBlock(_block);
         }
 
-        private void Smoke(FireEffects here)
+        /// <summary>Farther than this from the eye half as many puffs, each denser, make the same thread, or a few camps would use up all there are (m).</summary>
+        private const float ThreadTo = 35f;
+
+        private void Smoke(FireEffects here, bool distant)
         {
             if (_smokeEvery <= 0f) return;
             if (Time.time >= _nextLook)
@@ -287,12 +290,14 @@ namespace Afterfall.Presentation
             // A room does not fill with smoke: what little there is under a roof is thin.
             float thick = dying ? 0.5f * _wisp / WispLasts : Mathf.Clamp01(_strength * 1.5f);
             if (_roofed && !_chimney) thick *= 0.3f;
-            _nextSmoke = Time.time + _smokeEvery * Random.Range(0.8f, 1.25f) * (dying ? 1.6f : 1f);
+            distant &= !_chimney;
+            _nextSmoke = Time.time + _smokeEvery * Random.Range(0.8f, 1.25f) * (dying ? 1.6f : 1f) * (distant ? 2f : 1f);
             if (thick < 0.03f) return;
             Vector2 aside = Random.insideUnitCircle * (_spread + 0.06f);
             Color colour = _smokeColour;
             if (dying) colour = Color.Lerp(colour, new Color(0.66f, 0.66f, 0.66f, colour.a), 0.6f);
             colour.a *= thick;
+            if (distant) colour.a *= 2f - colour.a;
             // Over burning fuel it is black from the flames on: what they light of it is soon hidden by the rest.
             float hot = _chimney ? 0f : _strength * FireMaterials.Brightness * (1f - 0.55f * _spilt);
             float low = dying ? 0.3f : _strength;
