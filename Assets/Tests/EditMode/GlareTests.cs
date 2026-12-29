@@ -29,11 +29,11 @@ namespace Afterfall.Tests
             return light - over + Math.Min(soft * (float)Math.Log(1f + over / soft), most);
         }
 
-        /// <summary>The light on a spot that is turned from both the lamp and the eye by an angle (degrees).</summary>
+        /// <summary>The light on a spot that is turned from the lamp by an angle (degrees).</summary>
         private static float Body(float lamp, float turned)
         {
             float facing = (float)Math.Cos(turned * Math.PI / 180.0), light = Math.Min(lamp * facing, 1000f), held = Eased(light);
-            return held * (1f - Number(@"\(1\.0h - ([\d.]+)h \* saturate\(1\.0h - kept\)") * (1f - held / light) * (1f - facing));
+            return held * (1f - Number(@"held \*= 1\.0h - ([\d.]+)h \* lost \* \(1\.0h - AfterfallStraight\(inputData\)\)") * (1f - held / light) * (1f - facing));
         }
 
         /// <summary>How light grey of an albedo is on the screen (0 to 1).</summary>
@@ -71,6 +71,37 @@ namespace Afterfall.Tests
                 Assert.Greater(brow - cheek, 0.035f, $"albedo {albedo}: what is turned away by half a right angle is darker");
                 Assert.Greater(cheek - rim, 0.055f, $"albedo {albedo}: and the rim darker still");
                 Assert.Greater(rim, 0.2f, $"albedo {albedo}: without a black line round the body");
+            }
+        }
+
+        // A fire beside somebody, a lamp behind their shoulder: what counts is how a spot is turned to the lamp, wherever one looks from.
+        [TestCase(5f)]
+        [TestCase(12f)]
+        [TestCase(27f)]
+        [TestCase(100f)]
+        public void WhatFacesALampIsLighterThanWhatItGrazes(float lamp)
+        {
+            float last = Shown(Body(lamp, 75f), 0.25f);
+            for (float turned = 60f; turned >= 0f; turned -= 15f)
+            {
+                float now = Shown(Body(lamp, turned), 0.25f);
+                Assert.Greater(now, last, $"turned away by {turned} degrees");
+                last = now;
+            }
+        }
+
+        [Test]
+        public void WhoeverComesNearerToALamp_IsNotDarkerForIt()
+        {
+            foreach (float turned in new[] { 0f, 30f, 60f, 75f })
+            {
+                float most = 0f;
+                for (float lamp = 2f; lamp < 300f; lamp *= 1.3f)
+                {
+                    float now = Shown(Body(lamp, turned), 0.25f);
+                    Assert.Greater(now, most - 0.02f, $"{lamp:0.0}, turned away by {turned} degrees");
+                    most = Math.Max(most, now);
+                }
             }
         }
 

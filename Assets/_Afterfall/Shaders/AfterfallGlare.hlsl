@@ -1,6 +1,8 @@
 #ifndef AFTERFALL_GLARE_INCLUDED
 #define AFTERFALL_GLARE_INCLUDED
 
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
 // People in the beam of a lamp. One exposure cannot show the way ahead and a face three metres before the lamp, so the light on
 // a body is taken as it is up to half of _AfterfallGlare, and beyond it ever more slowly: ten times the light is not twice as
 // bright, but it is brighter, so that the near side of a body still stands out from the far one. Beyond twice _AfterfallGlare, two
@@ -24,14 +26,34 @@ half3 AfterfallEased(half3 light, half3 around)
     return lerp(held, light * (max(max(held.r, held.g), held.b) / max(0.001h, most)), 0.35h);
 }
 
-// lit: the body's shaded colour, without its own light; albedo: what it is shaded from; facing: how far the spot is turned to the
-// eye. A light held back is held back on brow and cheek alike, and the face is a white disc. A torch and headlights shine the way
-// one looks, so what turns away from the eye has less of them: it gets that back in the measure in which the light was held back.
-half3 AfterfallGlare(half3 lit, half3 albedo, half3 around, half facing)
+// How straight the lamps shine on a spot: 1 where it faces them, 0 where they only graze it. The one that gives it the most light
+// counts most. Their shadows are left out: where they lie, there is little light to hold back.
+half AfterfallStraight(InputData inputData)
 {
-    half3 own = max(0.04h, albedo), light = min(lit / own, 1000.0h), held = AfterfallEased(light, around);
-    half kept = max(max(held.r, held.g), held.b) / max(0.001h, max(max(light.r, light.g), light.b));
-    return held * own * (1.0h - 0.9h * saturate(1.0h - kept) * (1.0h - saturate(facing)));
+    float given = 1e-4, straight = 1e-4;
+#if defined(_ADDITIONAL_LIGHTS)
+    uint count = GetAdditionalLightsCount();
+    LIGHT_LOOP_BEGIN(count)
+        Light lamp = GetAdditionalLight(lightIndex, inputData.positionWS);
+        float faces = saturate(dot(inputData.normalWS, lamp.direction)), falls = min(lamp.distanceAttenuation * max(max(lamp.color.r, lamp.color.g), lamp.color.b), 1000.0) * faces;
+        given += falls;
+        straight += falls * faces;
+    LIGHT_LOOP_END
+#endif
+    return half(straight / given);
+}
+
+// lit: the body's shaded colour, without its own light; albedo: what it is shaded from. A light held back is held back on brow and
+// cheek alike, and the face is a white disc. So what turns away from the lamp gets darker again, in the measure in which its light was
+// held back: from the lamp and not from the eye, or the side towards a fire would be the darker one.
+half3 AfterfallGlare(half3 lit, half3 albedo, InputData inputData)
+{
+    half3 own = max(0.04h, albedo), light = min(lit / own, 1000.0h), held = AfterfallEased(light, inputData.bakedGI);
+    half most = max(max(light.r, light.g), light.b), lost = (most - max(max(held.r, held.g), held.b)) / max(0.001h, most);
+    // Most people stand in no such light.
+    UNITY_BRANCH
+    if (lost > 0.02h) held *= 1.0h - 0.9h * lost * (1.0h - AfterfallStraight(inputData));
+    return held * own;
 }
 
 #endif
