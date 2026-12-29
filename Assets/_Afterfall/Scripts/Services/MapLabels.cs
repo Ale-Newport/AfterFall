@@ -4,8 +4,8 @@ namespace Afterfall.Services
 {
     /// <summary>
     /// Which names on the map are shown, and where: under their symbols, or over them where another name stands, or a line or
-    /// two further down. Where there is no room for all of them, the player's own (the waypoint, the home, the markers) come
-    /// first, whatever order the symbols are drawn in.
+    /// two further down, and nowhere cut off by the edge of the view. Where there is no room for all of them, the player's own
+    /// (the waypoint, the home, the markers) come first, whatever order the symbols are drawn in.
     /// </summary>
     public sealed class MapLabels
     {
@@ -35,14 +35,16 @@ namespace Afterfall.Services
         private readonly List<int> _order = new List<int>();
         private readonly List<(PanelRect Place, string Text)> _taken = new List<(PanelRect, string)>();
 
-        private float _width = float.PositiveInfinity;
+        private float _width = float.PositiveInfinity, _height = float.PositiveInfinity;
 
         /// <param name="width">Width of the view: a name whose symbol stands near its edge is moved in from there.</param>
-        public void Clear(float width = float.PositiveInfinity)
+        /// <param name="height">Its height: at the foot a name stands over its symbol, not half below the edge.</param>
+        public void Clear(float width = float.PositiveInfinity, float height = float.PositiveInfinity)
         {
             _names.Clear();
             _taken.Clear();
             _width = width;
+            _height = height;
         }
 
         /// <summary>Keeps every name off a place.</summary>
@@ -89,9 +91,12 @@ namespace Afterfall.Services
             // Whole inside the view, but never away from its symbol: a sign beyond the edge takes its name with it.
             float left = System.Math.Max(System.Math.Min(n.X - w * 0.5f, _width - w), 0f);
             n.Aside = float.IsInfinity(_width) ? 0f : System.Math.Min(w * 0.5f, System.Math.Max(-w * 0.5f, left + w * 0.5f - n.X));
+            bool within = n.Y >= 0f && n.Y <= _height;
             for (int i = 0; i < 4; i++)
             {
                 n.Top = i == 1 ? -n.Size * 0.5f - line : n.Size * 0.5f + (i > 1 ? i - 1 : 0) * line;
+                // A symbol that has gone over the edge takes its name with it; one in sight has the whole of it or none.
+                if (within && (n.Y + n.Top < 0f || n.Y + n.Top + line > _height)) continue;
                 var r = new PanelRect(n.X + n.Aside - w * 0.5f, n.Y + n.Top, w, line);
                 bool free = true;
                 foreach ((PanelRect place, string text) in _taken)

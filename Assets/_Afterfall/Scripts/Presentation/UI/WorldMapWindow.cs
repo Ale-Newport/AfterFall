@@ -211,7 +211,7 @@ namespace Afterfall.Presentation.UI
             _symbols.Clear();
             MapSymbols.Collect(_gc, _gc.Maps.RevealAll, _found);
             bool labels = _mpp < 2.5f;
-            _names.Clear(vw);
+            _names.Clear(vw, vh);
             _named.Clear();
             // No name under the arrow of the survivor.
             Vector3 me = _gc.Player.transform.position.ToWorld();

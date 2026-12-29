@@ -60,6 +60,34 @@ namespace Afterfall.Tests
             Assert.AreEqual((17 * 7.4f + 10f) * 0.5f, aside, 0.01f, "a name never leaves its symbol");
         }
 
+        // At the foot of the map only the upper third of "Bus · Gullhaven – Saltcombe" was to be seen.
+        [Test]
+        public void ANameAtTheUpperOrLowerEdge_StandsWhereAllOfItIsInSight()
+        {
+            const float high = 600f, size = 24f;
+            for (float y = 0f; y <= high; y += 5f)
+            {
+                var names = new MapLabels();
+                names.Clear(800f, high);
+                int bus = names.Add("Bus · Gullhaven – Saltcombe", 400f, y, size, false, MapLabels.Rank.Own);
+                names.Place();
+                Assert.IsTrue(names.Find(bus, out float top), $"at {y}: alone there it has room");
+                Assert.GreaterOrEqual(y + top, 0f, $"at {y}");
+                Assert.LessOrEqual(y + top + 19f, high, $"at {y}");
+                Assert.AreEqual(y + size * 0.5f + 19f <= high ? size * 0.5f : -size * 0.5f - 19f, top, 0.01f, $"at {y}: under its symbol, and over it only at the foot");
+            }
+            // Where another one has the place above, its symbol stands alone: a third of a name says nothing.
+            var two = new MapLabels();
+            two.Clear(800f, high);
+            int home = two.Add("Home", 400f, high - 6f, size, false, MapLabels.Rank.Home), shop = two.Add("Shop", 402f, high - 6f, size, false, MapLabels.Rank.Place);
+            // Beyond the edge a name goes with its symbol.
+            int gone = two.Add("Old Quarry", 600f, high + 2f, size, false, MapLabels.Rank.Place);
+            two.Place();
+            Assert.IsTrue(two.Find(home, out _));
+            Assert.IsFalse(two.Find(shop, out _));
+            Assert.IsTrue(two.Find(gone, out float below) && below > 0f);
+        }
+
         [Test]
         public void ThePlaceOfTheSurvivor_StaysFree()
         {
