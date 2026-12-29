@@ -69,6 +69,29 @@ namespace Afterfall.Tests.PlayMode
             }
         });
 
+        /// <summary>A wall right behind the car keeps them from its trunk: the arms are not drawn out after it.</summary>
+        [Test]
+        public void WorkOutOfReach_TheHandsStayBeforeTheBody([Values(1.4f, 2.2f)] float ahead) => With((rig, body) =>
+        {
+            Vector3 place = body.TransformPoint(new Vector3(0f, 0.8f, ahead));
+            var hold = new HandHold(place, Vector3.down, body.TransformDirection(new Vector3(0f, -0.5f, 1f)).normalized);
+            var free = new List<Vector3>();
+            foreach (bool held in new[] { false, true })
+            {
+                rig.StopAction();
+                for (int i = 0; i < 60; i++) rig.Animate(0f, false, true, Dt);
+                if (held) rig.PlayAction(BodyAction.Search, place, () => hold);
+                else rig.PlayAction(BodyAction.Search, place);
+                for (int i = 0; i < 90; i++) rig.Animate(0f, false, true, Dt);
+                foreach (bool right in new[] { false, true })
+                {
+                    Vector3 hand = body.InverseTransformPoint(rig.GripPoint(right));
+                    if (held) Assert.Less(Vector3.Distance(hand, free[right ? 1 : 0]), 0.12f, "as in any search");
+                    else free.Add(hand);
+                }
+            }
+        });
+
         [Test]
         public void Drinking_BothHandsGoIntoTheWater_AndThenToTheMouth() => With((rig, body) =>
         {

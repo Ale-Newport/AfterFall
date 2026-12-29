@@ -41,6 +41,10 @@ namespace Afterfall.Presentation
         private void PlaceHandsWithin()
         {
             if (!WithinPlace || _actWeight <= 0f) return;
+            // Whoever could not get up to it (a wall right behind the car) does not stretch after it: the pose alone goes on.
+            Vector3 off = _actTarget - transform.position;
+            float near = Mathf.InverseLerp(1.35f, 1.1f, Mathf.Sqrt(off.x * off.x + off.z * off.z));
+            if (near <= 0f) return;
             // One moves about while the other steadies what it found, and by turns.
             float turn = Mathf.Repeat(_actT / BodyActions.Duration(_act), 1f) * Mathf.PI * 2f, wide = _act == BodyAction.Search ? 1f : 0.5f;
             Vector3 ahead = Vector3.ProjectOnPlane(_actFingers, Vector3.up).normalized, aside = Vector3.Cross(Vector3.up, ahead);
@@ -51,7 +55,7 @@ namespace Afterfall.Presentation
             _holdL = new HandHold(left, _actPalm, _actFingers);
             _ikTargetR = right;
             _ikTargetL = left;
-            _ikWeightR = _ikWeightL = _actWeight;
+            _ikWeightR = _ikWeightL = _actWeight * near;
         }
     }
 }
