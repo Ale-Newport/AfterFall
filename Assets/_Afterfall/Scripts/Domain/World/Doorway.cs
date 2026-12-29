@@ -17,6 +17,9 @@ namespace Afterfall.Domain.World
         /// <summary>So near to each other two people come at a door.</summary>
         public const float Apart = .7f;
 
+        /// <summary>So far open (degrees) whoever pulls lets go of the handle: the leaf goes on by itself, and nobody bends after it.</summary>
+        public const float LetsGo = 40f;
+
         private const float Opens = 260f, Shuts = 200f, WideEnough = 62f, HandSeconds = .3f, Lingers = .25f, Longest = 9f;
         private const float HandleX = .62f, HandleZ = .72f, BackX = .68f, BackZ = 1f, OutX = -.16f, ClearX = 0f, ClearZ = 1.6f;
 
@@ -177,7 +180,9 @@ namespace Afterfall.Domain.World
                         else Back(g, dt);
                         return;
                     }
-                    Go(index, g, BackX, BackZ, speed, dt);
+                    // Whoever waits leaves the first one room for that step.
+                    if ((g.X - BackX) * (g.X - BackX) + (g.Z - BackZ) * (g.Z - BackZ) < Apart * Apart) Stand(g);
+                    else Go(index, g, BackX, BackZ, speed, dt);
                     return;
                 case 1:
                     if (Go(index, g, .12f, .22f, Math.Min(speed, 2.8f), dt)) g.Stage = 2;

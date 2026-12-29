@@ -28,9 +28,10 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Those who got on, as they are seen through the panes: head and shoulders at the windows, and the driver at the wheel on the
-        /// left. On the right the door and the pane before it take the place of two.
+        /// left. On the right the door and the pane before it take the place of two. <paramref name="lit"/>: as the lamps of the saloon
+        /// show them after dark (for CityLights.CarLamp).
         /// </summary>
-        internal static Mesh BusPassengers() => Cached("bus:people", () =>
+        internal static Mesh BusPassengers(bool lit = false) => Cached("bus:people:" + lit, () =>
         {
             var b = new MeshBuilder();
             for (int side = -1; side <= 1; side += 2)
@@ -41,7 +42,7 @@ namespace Afterfall.Presentation
                     int look = i * 2 + (side > 0 ? 1 : 0);
                     if (look % 5 == 3) continue; // an empty seat
                     float z = BusPaneAt(i) + (wheel ? .1f : (Art.TextureSynth.Hash01(look, 1, 7) - .5f) * .3f), size = .94f + .1f * Art.TextureSynth.Hash01(look, 2, 7);
-                    Passenger(b, side, z, size, look);
+                    Passenger(b, side, z, size, look, lit);
                 }
             return b.Build("bus passengers");
         });
@@ -51,9 +52,16 @@ namespace Afterfall.Presentation
             Sculpt.Lin(.16f, .19f, .25f), Sculpt.Lin(.25f, .2f, .15f), Sculpt.Lin(.2f, .24f, .18f), Sculpt.Lin(.3f, .16f, .14f), Sculpt.Lin(.22f, .22f, .23f)
         };
 
-        private static void Passenger(MeshBuilder b, int side, float z, float size, int look)
+        private static void Passenger(MeshBuilder b, int side, float z, float size, int look, bool lit)
         {
             Color coat = PassengerCoats[look % PassengerCoats.Length], skin = look % 3 == 0 ? Sculpt.Lin(.26f, .17f, .12f) : Sculpt.Lin(.44f, .32f, .25f), hair = Sculpt.Lin(.09f, .07f, .06f);
+            if (lit)
+            {
+                Color Under(Color c) => new Color(c.r * Art.BusSaloon.OnPeople, c.g * Art.BusSaloon.OnPeople * .92f, c.b * Art.BusSaloon.OnPeople * .8f, Art.BusSaloon.Code);
+                coat = Under(coat);
+                skin = Under(skin);
+                hair = Under(hair);
+            }
             // Before the lit saloon with the backs of its seats (PropBuilder.BusLit).
             float x = side * (BusSide + .052f);
             Vector3 At(float along, float up, float off) => new Vector3(x + side * off, BusSill + .02f + up * size, z + along * size);

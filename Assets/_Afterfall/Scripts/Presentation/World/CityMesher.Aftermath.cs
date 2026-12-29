@@ -13,7 +13,7 @@ namespace Afterfall.Presentation
         /// own (worker thread). Burnt-out cars are not among it, they are salvage nodes of the world, nor the soot under them
         /// (<see cref="WreckSoot"/>); what broke off them is. Boarded and broken windows are painted only while nobody has touched them, and belong to their building.
         /// </summary>
-        internal static void Aftermath(Kit kit, ChunkContent c, List<DecorPiece> pieces, StreetWindows windows, Vector3 origin)
+        internal static void Aftermath(Kit kit, WorldLayout layout, ChunkContent c, List<DecorPiece> pieces, StreetWindows windows, Vector3 origin)
         {
             foreach (DecorPiece p in pieces)
             {
@@ -24,7 +24,7 @@ namespace Afterfall.Presentation
                     case DecorKind.Wreck: CrashSite(cell.Close, p.Seed); break;
                     case DecorKind.Papers: Papers(cell.Close, p.Seed, p.Drift); break;
                     case DecorKind.PoliceTape: PoliceTape(cell, p.Seed); break;
-                    case DecorKind.Luggage: Luggage(cell.Close, p.Seed); break;
+                    case DecorKind.Luggage: Luggage(cell.Close, layout, p); break;
                     case DecorKind.BoardedWindow:
                     case DecorKind.BrokenGlass: FallenWindow(kit, cell, c, p, windows, origin); break;
                     case DecorKind.Warning: Warning(cell.Close, p.Seed); break;
@@ -103,8 +103,18 @@ namespace Afterfall.Presentation
             new Color(0.32f, 0.3f, 0.27f), new Color(0.05f, 0.075f, 0.16f), new Color(0.24f, 0.05f, 0.045f), new Color(0.2f, 0.17f, 0.07f), new Color(0.06f, 0.06f, 0.065f)
         };
 
-        private static void Luggage(MeshBuilder m, int seed)
+        /// <summary>So far from the road (m) the middle of something flat has to lie: before that the paving rises to the kerb stones and would cover it.</summary>
+        private const float OffTheKerb = 1.1f;
+
+        private static void Luggage(MeshBuilder m, WorldLayout layout, DecorPiece piece)
         {
+            int seed = piece.Seed;
+            Quaternion street = Quaternion.Euler(0f, piece.Yaw, 0f);
+            bool Level(Vector3 there)
+            {
+                Vector3 off = street * there;
+                return !layout.RoadWithin(piece.At.X + off.x, piece.At.Z + off.z, OffTheKerb);
+            }
             int n = Hash(seed, 0) < 0.55f ? 1 : 2;
             var black = new Color(0.02f, 0.02f, 0.02f);
             for (int i = 0; i < n; i++)
@@ -125,8 +135,12 @@ namespace Afterfall.Presentation
                     for (int s = -1; s <= 1; s += 2) m.Box(at + turn * new Vector3(s * size.x * 0.36f, 0.02f, 0f), new Vector3(0.05f, 0.05f, size.z * 0.8f), turn);
                     continue;
                 }
-                // Whoever dropped it did not stop to close it: what was in it lies about.
-                for (int c = 0; c < 3; c++) Garment(m, at + turn * new Vector3(0.38f + 0.12f * c, 0f, -0.28f + 0.3f * c), Clothes[(seed / 7 + i + c) % Clothes.Length], seed + c * 31 + i);
+                // Whoever dropped it did not stop to close it: what was in it lies about, on the side where the paving is level.
+                for (int c = 0; c < 3; c++)
+                {
+                    Vector3 there = at + turn * new Vector3(0.38f + 0.12f * c, 0f, -0.28f + 0.3f * c), beyond = at + turn * new Vector3(-0.38f - 0.12f * c, 0f, -0.28f + 0.3f * c);
+                    if (Level(there) || Level(there = beyond)) Garment(m, there, Clothes[(seed / 7 + i + c) % Clothes.Length], seed + c * 31 + i);
+                }
             }
         }
 

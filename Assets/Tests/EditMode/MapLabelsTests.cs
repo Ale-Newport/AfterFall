@@ -112,5 +112,20 @@ namespace Afterfall.Tests
             Assert.IsTrue(names.Find(marker, out float top));
             Assert.Less(top, 0f, "over its symbol: the arrow stands below it");
         }
+
+        // A district known from the news alone has no symbol: "Crown Hill" lay under the bus that stood in its middle.
+        [Test]
+        public void ANameWithoutASymbol_StandsClearOfABusOnTheSameSpot([Values(0f, -8f, 5f)] float beside)
+        {
+            var names = new MapLabels();
+            names.KeepFree(289f + beside, 189f + beside, 22f, 22f);
+            int bus = names.Add("Bus · Gullhaven – Saltcombe", 300f + beside, 200f + beside, 24f, false, MapLabels.Rank.Own);
+            int district = names.Add("Crown Hill", 300f, 200f, 0f, false, MapLabels.Rank.Place);
+            names.Place();
+            Assert.IsTrue(names.Find(bus, out float own));
+            Assert.AreEqual(12f, own, "the bus keeps its own name right under it");
+            Assert.IsTrue(names.Find(district, out float top));
+            Assert.IsTrue(200f + top >= 211f + beside || 200f + top + 19f <= 189f + beside, $"at {top}: beside the symbol, not under it");
+        }
     }
 }
