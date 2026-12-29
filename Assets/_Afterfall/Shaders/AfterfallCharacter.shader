@@ -78,6 +78,7 @@ Shader "Afterfall/Character"
             #include "AfterfallRooms.hlsl"
             #include "AfterfallGlare.hlsl"
             #include "AfterfallWet.hlsl"
+            #include "AfterfallAir.hlsl"
 
             void CharacterFragment(Varyings input, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC, out half4 outColor : SV_Target0
             #ifdef _WRITE_RENDERING_LAYERS
@@ -112,6 +113,11 @@ Shader "Afterfall/Character"
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
                 color.rgb = AfterfallGlare(color.rgb, surfaceData.albedo, inputData.bakedGI);
+            #ifdef _ALPHATEST_ON
+                // Brows and lashes are drawn after the haze and the mist have been laid over the face under them.
+                if (blended) color.rgb = AfterfallThroughAir(color.rgb, inputData.positionWS, inputData.fogCoord, input.positionCS.xy);
+                else
+            #endif
                 color.rgb = AfterfallMixFog(color.rgb, inputData.positionWS, inputData.fogCoord);
                 color.a = blended ? saturate(surfaceData.alpha) : 1.0h;
                 outColor = color;
