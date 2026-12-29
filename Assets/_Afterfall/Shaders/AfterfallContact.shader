@@ -113,6 +113,8 @@ Shader "Hidden/Afterfall/Contact"
                 open = saturate(open / SLICES);
                 // Light bounces between the surfaces of a corner: a mid grey one is not half dark (the same paper).
                 open = max(open, ((0.38 * open - 1.04) * open + 1.66) * open);
+                // And no corner of a room or a street is without any light, whatever the depth of its neighbours says.
+                open = max(open, 0.35);
                 return float4(lerp(1.0, open, _ContactShape.y * (1.0 - fade)), z, 0.0, 0.0);
             }
             ENDHLSL

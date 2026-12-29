@@ -24,6 +24,9 @@ namespace Afterfall.Presentation
         [Tooltip("It fades out between these distances from the camera, in metres.")]
         [SerializeField] private Vector2 _fade = new Vector2(45f, 70f);
 
+        /// <summary>Whether it is drawn: the tour looks at a wall with it and without.</summary>
+        internal static bool Shown = true;
+
         private Material _material;
         private Pass _pass;
 
@@ -35,7 +38,7 @@ namespace Afterfall.Presentation
         public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
         {
             CameraType kind = renderingData.cameraData.cameraType;
-            if (_strength <= 0f || (kind != CameraType.Game && kind != CameraType.SceneView)) return;
+            if (!Shown || _strength <= 0f || (kind != CameraType.Game && kind != CameraType.SceneView)) return;
             if (_material == null)
             {
                 if (_shader == null || !_shader.isSupported) return;

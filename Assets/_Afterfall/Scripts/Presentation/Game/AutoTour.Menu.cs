@@ -250,6 +250,16 @@ namespace Afterfall.Presentation
             Aim(gc, chest - me.forward * 1.9f + me.right * 0.9f + Vector3.up * 0.2f, chest, 42f);
             yield return Seconds(0.4f);
             yield return Capture("screens_worn_" + id);
+#if AFTERFALL_URP
+            if (id == "bag_satchel")
+            {
+                // The wall close to the camera, without the shade that gathers in corners.
+                ContactShade.Shown = false;
+                yield return Seconds(0.2f);
+                yield return Capture("screens_worn_bag_satchel_no_contact_shade");
+                ContactShade.Shown = true;
+            }
+#endif
             if (id != "bag_field_pack") yield break;
             Aim(gc, chest + me.forward * 1.9f + me.right * 0.7f + Vector3.up * 0.15f, chest, 42f);
             yield return Seconds(0.4f);
