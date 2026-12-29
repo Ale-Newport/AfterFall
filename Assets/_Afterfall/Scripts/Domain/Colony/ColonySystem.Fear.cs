@@ -28,7 +28,7 @@ namespace Afterfall.Domain.Colony
         /// <summary>Someone the infected killed lies there this long before they get up.</summary>
         public const float LiesFrom = 12f, LiesTo = 25f;
 
-        private const string Running = "Running from the infected", Hiding = "Hiding from the infected", Fleeing = "Fleeing from the infected!";
+        private const string Running = "Running from the infected", Hiding = "Hiding from the infected", Fleeing = "Fleeing from the infected!", Homewards = "Running back to their hideout";
 
         /// <summary>The one cause of death after which people get up again.</summary>
         private const string TheInfected = "the infected", DeadOfThem = "Dead (" + TheInfected + ")";
@@ -43,11 +43,11 @@ namespace Afterfall.Domain.Colony
         /// <summary>Whether it was the infected that somebody who is down died of.</summary>
         public static bool KilledByInfected(ColonistState c) => c.Activity == ColonistActivity.Down && c.Status == DeadOfThem;
 
-        /// <summary>They run for their life: from the infected near the settlement, or down the street.</summary>
-        public static bool IsFleeing(ColonistState c) => c.Activity == ColonistActivity.Moving && (c.Status == Running || c.Status == Fleeing);
+        /// <summary>They run for their life: from the infected near the settlement, down the street, or back to their hideout.</summary>
+        public static bool IsFleeing(ColonistState c) => c.Activity == ColonistActivity.Moving && (c.Status == Running || c.Status == Fleeing || c.Status == Homewards);
 
-        /// <summary>They are afraid of the infected, whether they run or crouch.</summary>
-        public static bool IsAfraid(ColonistState c) => IsFleeing(c) || (c.Activity == ColonistActivity.Resting && c.Status == Hiding);
+        /// <summary>They are afraid of the infected, whether they run, crouch or stand still in their hideout.</summary>
+        public static bool IsAfraid(ColonistState c) => IsFleeing(c) || (c.Activity != ColonistActivity.Down && c.Status == Hiding);
 
         /// <summary>Behind a door: there is nobody to see, to talk to or to catch.</summary>
         public bool IsHidden(ColonistState c) => _world.Outbreak.Hidden.Contains(c.Id.Value);

@@ -524,8 +524,8 @@ namespace Afterfall.Domain.Colony
             bool work = false;
             if (threat)
             {
-                doing = "Hiding from the infected";
-                going = "Running back to their hideout";
+                doing = Hiding;
+                going = Homewards;
             }
             else if (_world.Clock.IsNight)
             {
