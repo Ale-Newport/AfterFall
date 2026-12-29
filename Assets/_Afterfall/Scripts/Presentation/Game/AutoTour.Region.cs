@@ -133,6 +133,20 @@ namespace Afterfall.Presentation
                 yield return Capture("82_region_" + id);
                 yield return MeasureFrames(poi.Name, 3f);
             }
+            // The freight line: along the slope without steps, and a buffer stop at its end.
+            PropPlacement stop = l.Props.First(p => p.Kind == BasinWorld.RailEndKind);
+            Vector3 beam = stop.Position.ToUnity() + Vector3.up * 0.8f;
+            gc.TeleportTo(beam + Quaternion.Euler(0f, stop.Yaw, 0f) * new Vector3(6f, 0f, 6f), "The end of the freight line", false);
+            yield return null;
+            tpWait = Time.realtimeSinceStartup + P(40f);
+            while (gc.Teleporting && Time.realtimeSinceStartup < tpWait) yield return null;
+            yield return Seconds(2f);
+            Check(Physics.OverlapSphere(beam, 1.5f).Any(o => o.name == "Buffer stop"), "A buffer stop stands at the end of the freight line");
+            Film(gc, true);
+            PlaceCamera(gc, EyeFor(gc, beam, 6.5f, 2f, stop.Yaw + 150f, 52f), beam, 52f);
+            yield return Seconds(1f);
+            yield return Capture("82_region_rail_end");
+            Film(gc, false);
             Check(s.World.Exploration.DiscoveredPois.Contains("eastgate") && s.World.Exploration.DiscoveredPois.Contains("pinecrest"), $"Visited places are discovered on the map ({s.World.Exploration.DiscoveredPois.Count} so far)");
         }
     }
