@@ -138,6 +138,13 @@
     "snarl",
     "mouth_open"
   ],
+  "fit": {
+    "hairUnderClothes": 0.2,
+    "eyesBehindHair": 0.06,
+    "scalpThroughHair": 0.0,
+    "hairThroughHat": 0.0,
+    "shoesThroughTrousers": 0.0
+  },
   "assets": {
     "proxy": "female_generic",
     "skin": "middleage_african_female",

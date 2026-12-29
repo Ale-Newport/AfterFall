@@ -20,7 +20,7 @@
       "kind": "hair",
       "albedo": "Textures/bob01_diffuse",
       "normal": "",
-      "triangles": 2964,
+      "triangles": 2965,
       "lod": 1,
       "expressions": []
     },
@@ -131,7 +131,7 @@
     }
   ],
   "triangles": 18766,
-  "lod1_triangles": 5106,
+  "lod1_triangles": 5107,
   "expressions": [
     "blink",
     "smile",
@@ -139,6 +139,13 @@
     "snarl",
     "mouth_open"
   ],
+  "fit": {
+    "hairUnderClothes": 0.0,
+    "eyesBehindHair": 0.0,
+    "scalpThroughHair": 0.0,
+    "hairThroughHat": 0.0,
+    "shoesThroughTrousers": 0.0
+  },
   "assets": {
     "proxy": "female1605",
     "skin": "old_caucasian_female",

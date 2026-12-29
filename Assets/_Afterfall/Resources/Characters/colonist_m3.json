@@ -109,7 +109,7 @@
       "kind": "cloth",
       "albedo": "Textures/male_casualsuit03_diffuse",
       "normal": "Textures/male_casualsuit03_normal",
-      "triangles": 1055,
+      "triangles": 1056,
       "lod": 1,
       "expressions": []
     },
@@ -118,7 +118,7 @@
       "kind": "cloth",
       "albedo": "Textures/shoes05_diffuse",
       "normal": "",
-      "triangles": 3064,
+      "triangles": 2920,
       "lod": 0,
       "expressions": []
     },
@@ -127,7 +127,7 @@
       "kind": "cloth",
       "albedo": "Textures/shoes05_diffuse",
       "normal": "",
-      "triangles": 674,
+      "triangles": 642,
       "lod": 1,
       "expressions": []
     },
@@ -136,7 +136,7 @@
       "kind": "hair",
       "albedo": "Textures/short01_diffuse",
       "normal": "",
-      "triangles": 3678,
+      "triangles": 1254,
       "lod": 0,
       "expressions": [
         "snarl",
@@ -148,13 +148,13 @@
       "kind": "hair",
       "albedo": "Textures/short01_diffuse",
       "normal": "",
-      "triangles": 1287,
+      "triangles": 437,
       "lod": 1,
       "expressions": []
     }
   ],
-  "triangles": 29474,
-  "lod1_triangles": 6564,
+  "triangles": 26906,
+  "lod1_triangles": 5683,
   "expressions": [
     "blink",
     "smile",
@@ -162,6 +162,13 @@
     "snarl",
     "mouth_open"
   ],
+  "fit": {
+    "hairUnderClothes": 0.0,
+    "eyesBehindHair": 0.0,
+    "scalpThroughHair": 0.0,
+    "hairThroughHat": 0.0,
+    "shoesThroughTrousers": 0.0
+  },
   "assets": {
     "proxy": "male_generic",
     "skin": "old_asian_male",

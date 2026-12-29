@@ -98,7 +98,7 @@
       "kind": "cloth",
       "albedo": "Textures/shoes04_diffuse",
       "normal": "Textures/shoes04_normal",
-      "triangles": 3320,
+      "triangles": 3176,
       "lod": 0,
       "expressions": []
     },
@@ -107,7 +107,7 @@
       "kind": "cloth",
       "albedo": "Textures/shoes04_diffuse",
       "normal": "Textures/shoes04_normal",
-      "triangles": 729,
+      "triangles": 698,
       "lod": 1,
       "expressions": []
     },
@@ -133,8 +133,8 @@
       "expressions": []
     }
   ],
-  "triangles": 26462,
-  "lod1_triangles": 6179,
+  "triangles": 26318,
+  "lod1_triangles": 6148,
   "expressions": [
     "blink",
     "smile",
@@ -142,6 +142,13 @@
     "snarl",
     "mouth_open"
   ],
+  "fit": {
+    "hairUnderClothes": 0.0,
+    "eyesBehindHair": 0.0,
+    "scalpThroughHair": 0.0,
+    "hairThroughHat": 0.0,
+    "shoesThroughTrousers": 0.0
+  },
   "assets": {
     "proxy": "male1591",
     "skin": "old_african_male",
