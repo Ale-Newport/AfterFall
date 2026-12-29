@@ -148,6 +148,8 @@ namespace Afterfall.Presentation
             f.Way.StandsOpen = !f.Door.Real || (def != null && DoorRules.IsPassable(s, def));
             f.Real = s != null && _game.Sync != null && _game.CityBuildings != null && _game.CityBuildings.Stands(f.Plan, 0) ? _game.Sync.StructureViewOf(s.Id) : null;
             f.Way.Depth = f.Real != null ? 1.9f : 0.45f;
+            // The survivor can shut it in front of somebody: it goes on from where it stands then.
+            if (f.Way.StandsOpen && f.Real != null) f.Way.TakeAngle(f.Real.LeafAngle);
         }
 
         private void Swing(Front f)

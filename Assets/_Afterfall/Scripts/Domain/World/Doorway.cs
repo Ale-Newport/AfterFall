@@ -73,8 +73,8 @@ namespace Afterfall.Domain.World
         /// <summary>How far behind the wall they are out of sight. More where there is a room to see behind the door.</summary>
         public float Depth { get; set; } = .45f;
 
-        /// <summary>Nobody is at the door, and it is shut.</summary>
-        public bool Idle => _guests.Count == 0 && Angle <= 0f;
+        /// <summary>Nobody is at the door, and it is shut or stands open by itself.</summary>
+        public bool Idle => _guests.Count == 0 && (StandsOpen || Angle <= 0f);
 
         private bool Free => StandsOpen || Angle >= WideEnough;
 

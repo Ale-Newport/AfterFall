@@ -140,6 +140,35 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void ADoorShutInFrontOfSomebodyIsPulledOpenAgainFromWhereItStands()
+        {
+            // As the picture does it (StreetDoors): while it stands open it follows the leaf of the house.
+            var door = new Doorway { Depth = 1.9f, StandsOpen = true };
+            door.TakeAngle(Doorway.OpenAngle);
+            Doorway.Guest g = door.GoIn(.6f, 3.9f, true);
+            float was = door.Angle;
+            for (float t = 0; t < 8f && !g.Done; t += Dt)
+            {
+                if (door.StandsOpen && t > .1f) door.StandsOpen = false;
+                if (door.StandsOpen) door.TakeAngle(Doorway.OpenAngle);
+                door.Step(Dt);
+                Assert.Less(Math.Abs(door.Angle - was), 6f, "The leaf does not jump");
+                was = door.Angle;
+            }
+            Assert.IsTrue(g.Done && g.Z < -1f, "They are in all the same");
+        }
+
+        [Test]
+        public void NobodyIsNeededAtADoorThatStandsOpen()
+        {
+            var door = new Doorway { StandsOpen = true };
+            door.TakeAngle(Doorway.OpenAngle);
+            Assert.IsTrue(door.Idle, "It is not watched for as long as it is open");
+            door.StandsOpen = false;
+            Assert.IsFalse(door.Idle);
+        }
+
+        [Test]
         public void WhoeverTurnsRoundOnTheWayGoesTheOtherWay()
         {
             var door = new Doorway { Depth = 1.9f };
