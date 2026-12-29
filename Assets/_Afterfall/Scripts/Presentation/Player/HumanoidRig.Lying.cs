@@ -146,12 +146,12 @@ namespace Afterfall.Presentation
         /// </summary>
         private void Show(Frame a, Frame b, float hips, float trunk, float limbs)
         {
-            _body.localPosition = Vector3.Lerp(a.Pelvis, b.Pelvis, hips);
+            _body.localPosition = Sink(a.Pelvis, b.Pelvis, hips);
             _body.localRotation = Quaternion.Slerp(a.PelvisRot, b.PelvisRot, trunk);
             Transform[] j = Joints;
             for (int i = 0; i < j.Length; i++) j[i].localRotation = Quaternion.Slerp(a.Joints[i], b.Joints[i], i < 2 ? trunk : limbs);
             Raise(Mathf.Max(Under(_body.position, BackDepth - 0.015f), Mathf.Max(Under(_chest.TransformPoint(new Vector3(0f, 0.3f, 0f)), BackDepth - 0.03f), Under(_head.TransformPoint(new Vector3(0f, 0.11f, 0f)), 0.09f))));
-            Vector3 left = Vector3.Lerp(a.AnkleL, b.AnkleL, limbs), right = Vector3.Lerp(a.AnkleR, b.AnkleR, limbs);
+            Vector3 left = Sink(a.AnkleL, b.AnkleL, limbs), right = Sink(a.AnkleR, b.AnkleR, limbs);
             for (int pass = 0; pass < 2; pass++)
             {
                 StandLeg(_legL, _shinL, left);
@@ -162,6 +162,14 @@ namespace Afterfall.Presentation
             }
             KeepArm(_armL, _foreL, _wristL);
             KeepArm(_armR, _foreR, _wristR);
+        }
+
+        /// <summary>From place to place, straight; off a bed over its edge first and down only then.</summary>
+        private Vector3 Sink(Vector3 from, Vector3 to, float share)
+        {
+            Vector3 at = Vector3.Lerp(from, to, share);
+            if (_offBed) at.y = Mathf.Lerp(from.y, to.y, share * share);
+            return at;
         }
 
         private void Raise(float by)
@@ -259,6 +267,9 @@ namespace Afterfall.Presentation
             _rest = WayToLie(look);
             Take(_lieFrom);
             SurveyGround(dir);
+            // Those who lay already without being crawlers lay in a bed (FallOutOfBed).
+            _offBed = _crawling && !_crawls;
+            _fallPace = 1f;
             if (_crawling)
             {
                 // It lay already: nothing gives under it, it only comes to rest.
@@ -311,6 +322,8 @@ namespace Afterfall.Presentation
         {
             Lay(dir, 0f);
             Take(_lieTo);
+            // The longer the way off a bed or out of a tent, the longer it takes.
+            if (_offBed) _fallPace = Mathf.Clamp(0.75f / Mathf.Max(0.1f, Vector3.Distance(_lieFrom.Pelvis, _lieTo.Pelvis)), 0.35f, 1f);
             _skin?.Sync();
             BoxLying();
             Show(_lieFrom);
@@ -431,7 +444,7 @@ namespace Afterfall.Presentation
             else rests = dt > 0f && AtRest();
             // While it is still thrown on it does not land: where it is by then, the ground may be another.
             float until = rests || _deathT > Landing ? 1f : Landing;
-            _deathT = Mathf.Clamp(_deathT + dt * FallRate, 0f, until);
+            _deathT = Mathf.Clamp(_deathT + dt * FallRate * _fallPace, 0f, until);
             float dir = _fallForward ? 1f : -1f, u = _deathT;
             if (u < 1f)
             {
@@ -461,6 +474,9 @@ namespace Afterfall.Presentation
         }
 
         private const float FallRate = 1.35f;
+
+        private float _fallPace = 1f;
+        private bool _offBed;
 
         // ------------------------------------------------------------------ getting up
 

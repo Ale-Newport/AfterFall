@@ -100,8 +100,12 @@ namespace Afterfall.Presentation.UI
             _left = Root.Put(UiKit.Text("", "muted"));
             var wake = Root.Put(UiKit.Btn("Wake up", () => _gc.Session.WakeUp("You wake up.", false), "btn--primary"));
             wake.style.marginTop = 26;
+            Darken(0f);
             Refresh();
         }
+
+        /// <summary>From nothing (0) to a black screen with the clock on it (1).</summary>
+        public void Darken(float share) => Root.style.opacity = share;
 
         public VisualElement Root { get; }
 

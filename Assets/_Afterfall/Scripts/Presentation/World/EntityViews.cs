@@ -503,18 +503,42 @@ namespace Afterfall.Presentation
             obstacle.size = box.size;
         }
 
-        /// <summary>A lamp's own materials: its glass (a bulb, a globe, panes, lenses) glows while it is lit (<c>_lampMat</c>).</summary>
+        /// <summary>
+        /// A lamp's own materials: its glass (a bulb, a globe, panes, lenses) glows while it is lit (<c>_lampMat</c>), and a shade of
+        /// cloth lets a part of that through (<see cref="LightShade"/>).
+        /// </summary>
         private Material[] LampMaterials(ItemModelMeshes.Built built)
         {
             var materials = (Material[])built.Materials.Clone();
+            _shadeSlot = -1;
+            _shadeLit = false;
             if (_lampMat == null) _lampMat = MaterialLibrary.EmissiveInstance(new Color(0.92f, 0.9f, 0.82f), Color.black);
             int i = 0;
             foreach (Art.Items.ItemSurface surface in built.Model.Mesh.Triangles.Keys)
             {
                 if (i < materials.Length) materials[i] = surface == Art.Items.ItemSurface.Glass ? _lampMat : MaterialLibrary.HoldsLamp(materials[i]);
+                if (surface == Art.Items.ItemSurface.Fabric) _shadeSlot = i;
                 i++;
             }
             return materials;
+        }
+
+        private int _shadeSlot = -1;
+        private bool _shadeLit;
+
+        /// <summary>The light of the bulb that comes through the cloth round it: warm, and much weaker than the bulb.</summary>
+        private static readonly Color ShadeGlow = new Color(1f, 0.74f, 0.42f) * 0.9f;
+
+        /// <summary>Lets the shade glow, or not. All shades share the two materials.</summary>
+        private void LightShade(bool on)
+        {
+            if (_shadeSlot < 0 || on == _shadeLit || _furnitureModel == null) return;
+            _shadeLit = on;
+            var cloth = _furnitureModel.GetComponent<MeshRenderer>();
+            Material[] materials = cloth.sharedMaterials;
+            materials[_shadeSlot] = MaterialLibrary.HoldsLamp(on ? MaterialLibrary.Surface(Art.Surface.Fabric, Color.white, objectSpace: true, emission: ShadeGlow)
+                : ItemModelMeshes.MaterialOf(Art.Items.ItemSurface.Fabric));
+            cloth.sharedMaterials = materials;
         }
 
         /// <summary>A lamp set down shines from near its top (a work light from its heads, forward), as far as its building says.</summary>
@@ -613,6 +637,7 @@ namespace Afterfall.Presentation
                 _light.intensity = Mathf.MoveTowards(_light.intensity, on ? full : 0f, dt * full * 2.7f);
                 if (_underHood != null) _underHood.intensity = _light.intensity * HoodShare;
                 MaterialLibrary.SetEmission(_lampMat, on ? new Color(1f, 0.85f, 0.55f) * 2.5f : Color.black);
+                LightShade(on);
             }
         }
 

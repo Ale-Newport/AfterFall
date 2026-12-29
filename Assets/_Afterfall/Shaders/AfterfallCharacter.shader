@@ -87,13 +87,15 @@ Shader "Afterfall/Character"
                 InitializeStandardLitSurfaceData(input.uv, surfaceData);
                 InputData inputData;
                 InitializeInputData(input, surfaceData.normalTS, inputData);
-            #ifdef _ALPHATEST_ON
-                // Hair is drawn from both sides. The far side of a strand would face away from the eye, and mirror the sky at full
-                // strength: white dots in dark curls. It faces the eye, and so does the rim of the near side.
+                // Where a normal faces away from the eye, as at the rim of a cheek or a sleeve or where the normal map leans over it, the
+                // surface would mirror the sky at full strength: white dots along a jaw in a dark room. It is turned back towards the eye.
                 half3 towardsEye = inputData.viewDirectionWS;
-                half3 outwards = IS_FRONT_VFACE(face, inputData.normalWS, -inputData.normalWS);
-                inputData.normalWS = normalize(outwards + towardsEye * max(0.0h, 0.15h - dot(outwards, towardsEye)));
+                half3 outwards = inputData.normalWS;
+            #ifdef _ALPHATEST_ON
+                // Hair is drawn from both sides: the far side of a strand faces the eye as well.
+                outwards = IS_FRONT_VFACE(face, outwards, -outwards);
             #endif
+                inputData.normalWS = normalize(outwards + towardsEye * max(0.0h, 0.15h - dot(outwards, towardsEye)));
                 // Rain soaks cloth and hair from every side as it does the ground: a dry shirt over wet earth would shine at night.
                 AfterfallWetSurface(input.positionWS, half3(0.0h, 0.6h, 0.0h), 0.45h, surfaceData.albedo, surfaceData.smoothness);
                 InitializeBakedGIData(input, inputData);

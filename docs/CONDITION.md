@@ -35,7 +35,10 @@ clothes and the risk of untreated water are part of every game.
 in the same steps as ever while the survivor sleeps. `GameController.Condition.cs` only runs more of them in a frame (about 130 game
 seconds in a real one, never more than 12 ms of a frame), so a night takes about eight seconds.
 
-Bodies cannot follow a clock that fast. While asleep `WorldSync.PutBodiesAway` hides the infected, colonists and animals, and the
+The survivor lies down first (docs/ANIMATION.md → In bed) while the screen darkens over at most three seconds of ordinary time; only
+then does the clock run fast. They can be woken before that like at any other time.
+
+Bodies cannot follow a clock that fast. In the dark `WorldSync.PutBodiesAway` hides the infected, colonists and animals, and the
 `Sleep*` adapters (`Presentation/AI/SleepAdapters.cs`) walk everyone along real NavMesh paths by arithmetic: walls and closed doors
 count, barricades are battered, colonists work the night. On waking every body is placed where the simulation has it.
 

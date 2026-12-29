@@ -107,7 +107,11 @@ namespace Afterfall.Presentation
                     yield return Seconds(0.3f);
                     StructureView dishView = gc.Sync.StructureViewOf(dish.Id);
                     OpResult pour = gc.FillWaterDish(dishView);
+                    yield return UntilContact(gc, BodyAction.Pour);
+                    yield return Capture("21m_water_into_the_dish");
                     yield return Until(() => LivestockRules.Left(s.Content, dish) >= LivestockRules.BottleMl, 6f);
+                    yield return Seconds(1f);
+                    Check(gc.Player.Rig.Action == BodyAction.None, $"The bottle was tipped over the dish and put away ({gc.Player.Rig.Action})");
                     OpResult second = s.FillWaterDish(dish.Id);
                     string dishPrompt = dishView != null ? dishView.Prompt(gc) : "";
                     int water = LivestockRules.Left(s.Content, dish);

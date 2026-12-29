@@ -223,6 +223,7 @@ namespace Afterfall.Presentation
             yield return Capture("sc15_locked_door");
             gc.ScriptedHold = Held.TakeApart;
             yield return Until(() => s.HeldWork01 > 0.5f || door.DoorOpen, 15f);
+            Check(gc.Ui.Hud.InHandLine.Contains("Crowbar"), $"The status box names the tool at work: \"{gc.Ui.Hud.InHandLine}\"");
             yield return Capture("sc16_prying");
             yield return Until(() => door.DoorOpen, 20f);
             gc.ScriptedHold = Held.None;

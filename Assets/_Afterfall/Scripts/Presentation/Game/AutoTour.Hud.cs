@@ -397,6 +397,10 @@ namespace Afterfall.Presentation
             DropView view = gc.Sync.DropViewOf(pile.Id);
             float beside = Vec3.DistanceXZ(pile.Position, s.Player.Position);
             Check(beside > 0.5f && view != null && !view.Shines, $"The belongings lie {beside:0.0} m beside the body, and their light is out as long as the page of the death stands");
+            // Hips and head: the body lies in the picture, under the words.
+            Vector3 hips = gc.CameraRig.Camera.WorldToViewportPoint(gc.Player.Rig.HipsPosition), head = gc.CameraRig.Camera.WorldToViewportPoint(gc.Player.Rig.HeadCentre);
+            bool InPicture(Vector3 p) => p.z > 0f && p.x > 0.05f && p.x < 0.95f && p.y > 0.05f && p.y < 0.9f;
+            Check(InPicture(hips) && InPicture(head), $"The body lies in the picture: hips at {hips.x:0.00}, {hips.y:0.00}, head at {head.x:0.00}, {head.y:0.00} of it");
             yield return Capture("hud_40_death");
             yield return UpAgain(gc);
             yield return Seconds(1f);

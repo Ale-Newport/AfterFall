@@ -8,9 +8,14 @@ namespace Afterfall.Presentation
     {
         private BodyFlight _flight;
 
-        /// <summary>Struck by a car going <paramref name="velocity"/>: thrown when it was the end of them, sent reeling otherwise.</summary>
+        /// <summary>Struck by a car going <paramref name="velocity"/>: thrown when it was the end of them, sent reeling otherwise. Whoever is in bed does not leave the ground, but is up at once.</summary>
         public void Struck(Vector3 velocity, bool killed)
         {
+            if (Abed)
+            {
+                _startled = 6f;
+                return;
+            }
             var along = new Vector3(velocity.x, 0f, velocity.z);
             if (!killed)
             {
@@ -25,7 +30,7 @@ namespace Afterfall.Presentation
         /// <summary>Moves the body aside by <paramref name="offset"/>.</summary>
         public void Budge(Vector3 offset)
         {
-            if (_flight.Active) return;
+            if (_flight.Active || Abed) return;
             if (OnNavMesh) Agent.Move(offset);
             else transform.position += offset;
         }

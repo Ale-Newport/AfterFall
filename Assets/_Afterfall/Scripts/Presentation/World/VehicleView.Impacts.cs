@@ -61,10 +61,10 @@ namespace Afterfall.Presentation
                 Layers.Mask(Layers.Zombie, Layers.Character), QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
-                // What is hit of an infected is a child of it (ZombieView.Create).
+                // What is hit of an infected is a child of it (ZombieView.Create), and so is whoever sleeps on the ground (ColonistView.Cover).
                 ZombieView z = _around[i].GetComponentInParent<ZombieView>();
                 if (z != null) MeetInfected(z, velocity, halfX, halfZ, dt);
-                else if (_around[i].TryGetComponent(out ColonistView c)) MeetColonist(c, velocity, halfX, halfZ, dt);
+                else if (_around[i].GetComponentInParent<ColonistView>() is ColonistView c && c != null) MeetColonist(c, velocity, halfX, halfZ, dt);
             }
             MeetWalkers(velocity, ahead, halfX, halfZ + sweep);
             // A crowd on the bumper holds it back.
@@ -120,7 +120,8 @@ namespace Afterfall.Presentation
 
         private void MeetColonist(ColonistView c, Vector3 velocity, float halfX, float halfZ, float dt)
         {
-            Against(c.transform.position, velocity, halfX, halfZ, out float closing, out Vector3 aside);
+            Vector3 body = c.Underfoot;
+            Against(body, velocity, halfX, halfZ, out float closing, out Vector3 aside);
             if (closing < ImpactRules.KnockFrom)
             {
                 c.Budge(aside * (Mathf.Max(PushAside, closing * 1.3f) * dt));
@@ -130,8 +131,8 @@ namespace Afterfall.Presentation
             OpResult hit = _gc.Session.Vehicles.HitPerson(Id, c.Id, closing);
             if (!hit.Ok) return;
             bool killed = _gc.Session.World.Colonists.TryGetValue(c.Id, out var state) && state.Activity == Domain.Colony.ColonistActivity.Down;
-            Strike(c.transform.position, velocity, closing, false);
-            c.Struck(killed ? Launch(c.transform.position, velocity, closing) : velocity, killed);
+            Strike(body, velocity, closing, c.OnBed);
+            c.Struck(killed ? Launch(body, velocity, closing) : velocity, killed);
         }
 
         /// <summary>The people of the streets have no bodies to bump into: the traffic says who stands where.</summary>

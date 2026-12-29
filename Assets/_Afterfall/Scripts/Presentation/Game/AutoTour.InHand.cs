@@ -16,7 +16,7 @@ namespace Afterfall.Presentation
     public sealed partial class AutoTour
     {
         private static readonly string[] CarriedThings =
-            { "bag_field_pack", "bag_duffel_bag", "suitcase", "toolbox", "jerrycan", "extinguisher", "lantern_hurricane", "water_bottle", "canned_potato", "book_carpentry" };
+            { "bag_field_pack", "bag_duffel_bag", "suitcase", "toolbox", "jerrycan", "extinguisher", "lantern_hurricane", "water_bottle", "canned_potato", "book_carpentry", "schematic_generator" };
 
         private IEnumerator InHandScene(GameController gc)
         {

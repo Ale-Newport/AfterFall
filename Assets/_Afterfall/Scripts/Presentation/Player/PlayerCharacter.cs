@@ -44,6 +44,7 @@ namespace Afterfall.Presentation
         /// <summary>Sits the survivor in a vehicle's seat: the controller is off and the body rides along, seated.</summary>
         public void SitIn(VehicleView v)
         {
+            LeaveBed();
             Vehicle = v;
             _cc.enabled = false;
             transform.SetParent(v.Seat, false);
@@ -131,6 +132,7 @@ namespace Afterfall.Presentation
 
         public void Teleport(Vector3 position)
         {
+            LeaveBed();
             LetGo();
             if (Flight != null && Flight.Active)
             {
@@ -218,6 +220,13 @@ namespace Afterfall.Presentation
         private ItemDefinition _inUse;
         private float _inUseUntil;
         private bool _keepInUse;
+
+        /// <summary>Whether something other than the thing picked on the hotbar is in the hand, for a job (null: the hand is empty for it).</summary>
+        public bool HoldsInUse(out ItemDefinition used)
+        {
+            used = _inUse;
+            return Time.time < _inUseUntil;
+        }
 
         /// <summary>
         /// What the hand holds for the next <paramref name="seconds"/> in place of the thing picked on the hotbar: the tool a job
@@ -430,13 +439,22 @@ namespace Afterfall.Presentation
             Rig.SetRail(right, hold);
         }
 
-        /// <summary>Ends held actions whose reason has gone (the fuel stopped, the container was closed).</summary>
+        /// <summary>How long a blade or a tipped can goes on after its work is done: the stroke is ended, and the next of a row follows on without a break.</summary>
+        private const float StrokeLingers = 0.35f;
+        private float _strokeUntil;
+
+        /// <summary>Ends held actions whose reason has gone (the fuel stopped, the container was closed, the blade is sharp).</summary>
         private void EndStaleAction()
         {
             BodyAction a = Rig.Action;
             if (a == BodyAction.None) return;
             bool stale = false;
-            if (a == BodyAction.Pump || a == BodyAction.Pour) stale = !_gc.Session.Fuel.Active;
+            if (a == BodyAction.Pump) stale = !_gc.Session.Fuel.Active;
+            else if (a == BodyAction.Pour || a == BodyAction.Saw)
+            {
+                if (_gc.StrokeUnderWay) _strokeUntil = Time.time + StrokeLingers;
+                stale = Time.time > _strokeUntil && !(a == BodyAction.Pour && _gc.Session.Fuel.Active);
+            }
             else if (a == BodyAction.Search || a == BodyAction.Repair) stale = !_gc.Ui.WindowOpen && !_gc.HandsAtWork;
             if (stale) EndAction();
         }
@@ -460,13 +478,14 @@ namespace Afterfall.Presentation
                 Vehicle.SteeringHolds(out HandHold gripL, out HandHold gripR);
                 Rig.SetGrips(gripL, gripR);
                 Rig.SetDead(_gc.Session.Player.Vitals.IsDead);
+                Rig.Doze(_gc.Sleeping);
                 Rig.Animate(0f, false, true, dt);
                 _gc.Session.ReportPlayerTransform(transform.position.ToSim(), transform.eulerAngles.y, new PlayerActivity { Driving = true });
                 return;
             }
             PlayerState state = _gc.Session.Player;
             bool dead = state.Vitals.IsDead;
-            if (UpdateClimb(dt, dead)) return;
+            if (UpdateClimb(dt, dead) || UpdateBed(dt, dead)) return;
             Rig.SetDead(dead);
             ShowInHand();
             ShowPack();

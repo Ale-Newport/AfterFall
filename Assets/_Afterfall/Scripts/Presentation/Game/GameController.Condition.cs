@@ -25,15 +25,21 @@ namespace Afterfall.Presentation
         /// <summary>How much of the world's sound gets through to a sleeper.</summary>
         private const float SleepVolume = 0.15f;
 
+        /// <summary>How long the survivor is seen going to bed before it gets dark, at most, and how long nightfall takes behind their lids (s).</summary>
+        private const float ToBed = 2f, EyesClose = 1.2f;
+
         private readonly Stopwatch _sleepWatch = new Stopwatch();
         private SleepRoutes _sleepRoutes;
         private IZombieWorldAdapter _awakeInfected;
         private IColonistMovement _awakeColony;
         private IAnimalMovement _awakeAnimals;
         private SurvivorWoke _woke;
-        private float _sleepDebt, _heartbeatAt;
+        private float _sleepDebt, _heartbeatAt, _toBed, _dark;
 
-        /// <summary>Whether the screen is dark and the clock runs fast.</summary>
+        /// <summary>The screen is dark, bodies are put away and everyone walks by arithmetic.</summary>
+        private bool _deepAsleep;
+
+        /// <summary>From lying down until waking up; the clock runs fast once the screen is dark.</summary>
         public bool Sleeping { get; private set; }
 
         /// <summary>Real seconds the last sleep took, and the slices it ran (for the scripted tour).</summary>
@@ -72,7 +78,28 @@ namespace Afterfall.Presentation
             _woke = null;
             _sleepDebt = 0f;
             LastSleepSeconds = 0f;
+            _toBed = _dark = 0f;
             Sleeping = true;
+            Player.LieDown(spot);
+            Ui.OpenWindow(new SleepOverlay(this));
+            return r;
+        }
+
+        /// <summary>The survivor lies down and it gets dark around them, at the pace of the waking world.</summary>
+        private void CloseEyes()
+        {
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            _toBed += dt;
+            if (Player.OnBed || Player.Vehicle != null || _toBed >= ToBed) _dark = Mathf.MoveTowards(_dark, 1f, dt / EyesClose);
+            if (Ui.CurrentWindow is SleepOverlay overlay) overlay.Darken(_dark);
+            AudioListener.volume = Settings.MasterVolume * Mathf.Lerp(1f, SleepVolume, _dark);
+            if (_dark >= 1f) SinkIntoSleep();
+        }
+
+        private void SinkIntoSleep()
+        {
+            _deepAsleep = true;
+            Player.SleepNow();
             _sleepRoutes.Clear();
             _awakeInfected = Session.Zombies.Adapter;
             _awakeColony = Session.Colony.Movement;
@@ -81,9 +108,6 @@ namespace Afterfall.Presentation
             Session.Colony.Movement = new SleepColonistMovement(this, _sleepRoutes);
             Session.Animals.Movement = new SleepAnimalMovement(this, _sleepRoutes);
             Sync.PutBodiesAway();
-            AudioListener.volume = Settings.MasterVolume * SleepVolume;
-            Ui.OpenWindow(new SleepOverlay(this));
-            return r;
         }
 
         /// <summary>While asleep only waking up is possible: true when the other keys are to be ignored.</summary>
@@ -104,7 +128,8 @@ namespace Afterfall.Presentation
         private void RunSleep()
         {
             LastSleepSeconds += Time.unscaledDeltaTime;
-            if (Session.Asleep && !Session.Paused)
+            if (Session.Asleep && !Session.Paused && !_deepAsleep) CloseEyes();
+            else if (Session.Asleep && !Session.Paused)
             {
                 // A slow frame is not made up for: the night only takes a little longer.
                 _sleepDebt = Mathf.Min(_sleepDebt + Mathf.Min(Time.unscaledDeltaTime, 0.1f) * SleepSpeed, SleepSpeed * 0.1f);
@@ -121,13 +146,21 @@ namespace Afterfall.Presentation
         private void EndSleep()
         {
             Sleeping = false;
-            Session.Zombies.Adapter = _awakeInfected;
-            Session.Colony.Movement = _awakeColony;
-            Session.Animals.Movement = _awakeAnimals;
-            _sleepRoutes.Clear();
-            Sync.PlaceBodies();
+            if (_deepAsleep)
+            {
+                Session.Zombies.Adapter = _awakeInfected;
+                Session.Colony.Movement = _awakeColony;
+                Session.Animals.Movement = _awakeAnimals;
+                _sleepRoutes.Clear();
+                Sync.PlaceBodies();
+            }
+            _deepAsleep = false;
             AudioListener.volume = Settings.MasterVolume;
             if (Ui.CurrentWindow is SleepOverlay) Ui.CloseWindow();
+            bool alarmed = _woke != null && _woke.Disturbed;
+            // The lids open wide at once when something is wrong.
+            Ui.LiftCurtain(alarmed ? _dark * 0.4f : _dark);
+            Player.GetUp(alarmed);
             if (IsDead) return;
             if (_woke != null) Toast(_woke.Reason, _woke.Disturbed ? Severity.Danger : Severity.Success);
             // Waking in danger is no moment to save over the evening before.
