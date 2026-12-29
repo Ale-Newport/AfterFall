@@ -19,7 +19,7 @@ namespace Afterfall.Presentation
         private const float FingerBend = 0.045f;
 
         /// <summary>How far off the hollow of the palm something flat lies: on the ball of the thumb and the pads of the fingers (metres).</summary>
-        private const float OffPalm = 0.02f;
+        private const float OffPalm = 0.05f;
 
         private float _balance;
         private bool _flat;
@@ -58,7 +58,7 @@ namespace Afterfall.Presentation
         /// <summary>The arm that carries a long shaft or something flat hangs down beside the leg, swinging less than an empty one.</summary>
         private Pose TrailArm(Pose p, float swing, float run)
         {
-            p.ArmR = new Vector3((_flat ? -4f : -2f) - swing * 0.4f - _crouch * 30f, 0f, _flat ? 11f : 13f);
+            p.ArmR = new Vector3((_flat ? -4f : -2f) - swing * 0.4f - _crouch * 30f, 0f, 13f);
             p.ForeR = -(_flat ? 20f : 14f) - run * 25f - _crouch * 22f;
             return p;
         }
