@@ -435,6 +435,7 @@ namespace Afterfall.Presentation
             _lastYaw = yaw;
 
             Pose pose = _seated ? SeatedPose() : _shambling ? (_runner ? Frantic(speed, dt) : AsKind(Shamble(speed, dt), speed, dt)) : Locomotion(speed, dt);
+            if (_shambling && !_seated) pose = Cram(pose, dt);
             pose = BendToBody(ApplyAction(pose, speed, dt), dt);
             pose = RaiseGun(pose, dt);
             if (GroundFeet && !_seated) pose = PlantFeet(pose, grounded, dt);

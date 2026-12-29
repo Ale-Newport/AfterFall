@@ -197,6 +197,25 @@ namespace Afterfall.Presentation
             float range = _gc.Player != null ? (pos - _gc.Player.transform.position).sqrMagnitude : 0f;
             ObstacleAvoidanceType avoid = !_lying && range < AvoidanceRange * AvoidanceRange ? ObstacleAvoidanceType.LowQualityObstacleAvoidance : ObstacleAvoidanceType.NoObstacleAvoidance;
             if (Agent.obstacleAvoidanceType != avoid) Agent.obstacleAvoidanceType = avoid;
+            KeepRoom(z, Mathf.Sqrt(range));
+        }
+
+        /// <summary>The room a body keeps to the others on its way, and in the press around the survivor, where backs are bent and arms reach out (m).</summary>
+        private const float Room = 0.35f, RoomInCrowd = 0.42f, CrowdAround = 4f;
+
+        /// <summary>From this far on one that stands still has others before it (m); its attack begins closer in.</summary>
+        private const float SecondRow = 1.8f;
+
+        /// <summary>
+        /// Around the survivor they stand a little farther apart, and those of the second row, who get no nearer, hold their arms
+        /// in. In a house they stay as slim as on their way: a doorway lets one through at a time. The hit volume does not change.
+        /// </summary>
+        private void KeepRoom(ZombieState z, float range)
+        {
+            bool near = range < CrowdAround && !_lying && !_overSill;
+            float room = near && !(_gc.Audio?.Place?.Indoors ?? false) ? RoomInCrowd : Room;
+            if (Agent.radius != room) Agent.radius = room;
+            Rig.Crammed = near && range > SecondRow && _speed < 0.35f && z.Mode == ZombieMode.Chase && z.WindUp <= 0f && z.Stagger <= 0f;
         }
     }
 }
