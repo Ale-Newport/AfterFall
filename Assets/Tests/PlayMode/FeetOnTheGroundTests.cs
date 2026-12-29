@@ -149,7 +149,7 @@ namespace Afterfall.Tests.PlayMode
             Assert.Greater(Ankles(rig, true, Near, 1).x, stood.x + 0.03f);
         }
 
-        /// <summary>No ray meets the stones of a curb: the hands and heels of the dead lie on them all the same, and the trunk where it lay.</summary>
+        /// <summary>No ray meets the stones of a curb: the hands, heels and heads of the dead lie on them all the same, and the trunk where it lay.</summary>
         [TestCase(true)]
         [TestCase(false)]
         public void WhoeverFallsAcrossACurb_HasTheHandsOnItsStones(bool onFace)
@@ -161,7 +161,7 @@ namespace Afterfall.Tests.PlayMode
             try
             {
                 var limbs = new float[2, 4];
-                var lies = new float[2];
+                float[] lies = new float[2], heads = new float[2];
                 for (int i = 0; i < 2; i++)
                 {
                     float stone = i * Stone;
@@ -178,9 +178,11 @@ namespace Afterfall.Tests.PlayMode
                         limbs[i, 2 + hand] = rig.AnklePosition(hand == 0).y;
                     }
                     lies[i] = rig.LieHeight;
+                    heads[i] = rig.HeadPosition.y;
                     Object.DestroyImmediate(rig.gameObject);
                 }
                 Assert.AreEqual(lies[0], lies[1], 1e-3f, "the trunk");
+                Assert.AreEqual(Stone, heads[1] - heads[0], 0.03f, "the head");
                 int on = 0;
                 for (int limb = 0; limb < 4; limb++)
                     // A hand that lies on the body stays there.
