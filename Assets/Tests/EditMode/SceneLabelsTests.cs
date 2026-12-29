@@ -232,6 +232,56 @@ namespace Afterfall.Tests
             Assert.LessOrEqual(behind.Select(b => b.Substring(0, b.IndexOf('→'))).Distinct().Count(), machines > 8 ? 2 : 0, string.Join("; ", behind));
         }
 
+        // Two settlements as they were seen from above: four machines at a standstill, the survivor between them and people beside a furnace.
+        private const string Furnace = "Stone Furnace: No recipe chosen", Workshop = "Machine Workshop: No recipe chosen", Generator = "Diesel Generator: off";
+
+        private static readonly (string Text, float X, float Y, SceneLabels.Rank Rank)[] OnTheCoast =
+        {
+            ("You", 960f, 489f, SceneLabels.Rank.Chosen), (Furnace, 973f, 474f, SceneLabels.Rank.Stopped), (Furnace, 1000f, 495f, SceneLabels.Rank.Stopped), (Workshop, 914f, 506f, SceneLabels.Rank.Stopped),
+            (Generator, 929f, 539f, SceneLabels.Rank.Stopped), ("Bram Kemp: Idle", 974f, 506f, SceneLabels.Rank.Person), ("Abel Novak: Idle", 1022f, 491f, SceneLabels.Rank.Person), ("Nico Novak: Idle", 1022f, 492f, SceneLabels.Rank.Person)
+        };
+
+        private static readonly (string Text, float X, float Y, SceneLabels.Rank Rank)[] InTheRegion =
+        {
+            ("You", 960f, 489f, SceneLabels.Rank.Chosen), (Furnace, 974f, 473f, SceneLabels.Rank.Stopped), (Furnace, 1001f, 494f, SceneLabels.Rank.Stopped), (Workshop, 918f, 508f, SceneLabels.Rank.Stopped),
+            (Generator, 937f, 484f, SceneLabels.Rank.Stopped), ("Mara Voss: Idle", 977f, 504f, SceneLabels.Rank.Person), ("Eli Brandt: Idle", 1027f, 492f, SceneLabels.Rank.Person),
+            ("Vera Lowe: Idle", 1022f, 484f, SceneLabels.Rank.Person), ("Petra Orme: Idle", 1034f, 484f, SceneLabels.Rank.Person)
+        };
+
+        /// <summary>
+        /// The names of machines were given out before those of people, and nothing went back: about 0.8 lines on the coast and 1.9 in
+        /// the region ran behind a name, over many arrangements a step or so apart.
+        /// </summary>
+        [Test]
+        public void NamesGivenOutEarly_MakeWayForTheLinesOfLaterOnes([Values(false, true)] bool region)
+        {
+            var random = new Afterfall.Core.DeterministicRandom(17);
+            const int Times = 200;
+            int behind = 0;
+            for (int t = 0; t < Times; t++)
+            {
+                (string Text, float X, float Y, SceneLabels.Rank Rank)[] all = (region ? InTheRegion : OnTheCoast)
+                    .Select(n => n.Rank == SceneLabels.Rank.Chosen ? n : (n.Text, n.X + random.Range(-12f, 12f), n.Y + random.Range(-12f, 12f), n.Rank)).ToArray();
+                var names = new SceneLabels();
+                List<(int Id, string Text)> asked = null;
+                List<(float, float)> Picture()
+                {
+                    names.Clear(1920f, 1080f);
+                    asked = all.Select((n, i) => (names.Add(i, n.Text, n.X, n.Y, n.Rank), n.Text)).ToList();
+                    names.Place();
+                    return asked.Select(a => names.Find(a.Id, out float left, out float top) ? (left, top) : (-1f, -1f)).ToList();
+                }
+                for (int i = 0; i < 3; i++) Picture();
+                List<(float, float)> settled = Picture();
+                CollectionAssert.AreEqual(settled, Picture(), "whoever stands still keeps their name where it is");
+                Assert.AreEqual((960f - (3 * 7.4f + 10f) * 0.5f, 489f), settled[0], "the survivor is named where they are, whoever makes way");
+                CollectionAssert.DoesNotContain(settled, (-1f, -1f), "nobody loses their name");
+                behind += Behind(names, asked).Count;
+            }
+            TestContext.WriteLine($"{(float)behind / Times:0.00} lines behind names");
+            Assert.Less((float)behind / Times, region ? 0.9f : 0.6f);
+        }
+
         [Test]
         public void TheNameOfAMachineThatStandsStill_StaysAndThatOfAPersonMoves()
         {

@@ -8,8 +8,9 @@ namespace Afterfall.Services
     /// a line or two, and never one over another or over a panel. What matters most has its place first; up to a machine that
     /// stands still, a name goes as far as it must to be read, and a line leads back from every name that was moved
     /// (<see cref="Lead"/>), past the other names wherever there is a way and never through the text of a panel. The rest is
-    /// left out where it is crowded, until the view is closer. A name keeps its place from picture to picture as long as that
-    /// is free. Panel units.
+    /// left out where it is crowded, until the view is closer. Once all have a place, those that a line still runs behind, or
+    /// whose own line does, look for a clearer one. A name keeps its place from picture to picture as long as that is free.
+    /// Panel units.
     /// </summary>
     public sealed class SceneLabels
     {
@@ -48,12 +49,18 @@ namespace Afterfall.Services
         /// <summary>The part of the width kept for a name that its letters are sure to fill: a line begins no further along.</summary>
         private const float Filled = 0.75f;
 
+        /// <summary>How often all names are gone through again in one picture; what is left then has the next one.</summary>
+        private const int Rounds = 3;
+
         private struct Name
         {
             public long Key;
             public float X, Y, Wide, Left, Top;
             public Rank Rank;
             public bool Shown;
+
+            /// <summary>Which of the given places is its own.</summary>
+            public int At;
         }
 
         // How far a name moves: lines up or down, and parts of its width to the side. Down comes late: there stands what it names. After the first ones, only what matters goes on.
@@ -71,8 +78,10 @@ namespace Afterfall.Services
         // The panels, then from _named on the names that have their place.
         private readonly List<PanelRect> _taken = new List<PanelRect>();
         private readonly List<PanelRect> _panels = new List<PanelRect>();
+        // The line of each of these names, in the same order; a name without one has it far outside.
         private readonly List<(float X, float Y, float ToX, float ToY)> _lines = new List<(float, float, float, float)>();
-        private readonly Dictionary<long, int> _spot = new Dictionary<long, int>();
+        // Where a name stood last, and how many lines ran behind names on its account there.
+        private readonly Dictionary<long, (int Spot, int Crossed)> _spot = new Dictionary<long, (int, int)>();
         private float _width, _height;
         private int _named;
 
@@ -113,6 +122,15 @@ namespace Afterfall.Services
             for (int rank = 0; rank <= (int)Rank.Place; rank++)
                 for (int i = 0; i < _names.Count; i++)
                     if ((int)_names[i].Rank == rank) _names[i] = Placed(_names[i]);
+            // The first ones knew nothing of the names that came after them. What matters least moves first.
+            bool moved = true;
+            for (int round = 0; round < Rounds && moved; round++)
+            {
+                moved = false;
+                for (int rank = (int)Rank.Place; rank >= 0; rank--)
+                    for (int i = 0; i < _names.Count; i++)
+                        if ((int)_names[i].Rank == rank && _names[i].Shown) moved |= Again(i);
+            }
         }
 
         /// <summary>Whether a name has a place, and where its upper left corner is.</summary>
@@ -161,36 +179,82 @@ namespace Afterfall.Services
         private Name Placed(Name n)
         {
             if (n.X < 0f || n.Y < 0f || n.X > _width || n.Y > _height) return n;
-            bool known = _spot.TryGetValue(n.Key, out int last), far = known && last >= Near;
-            // The first place without a line behind a name; if there is none, the one with the fewest.
-            Name best = n;
-            int at = -1, fewest = int.MaxValue;
-            bool Clean(int spot, float spare, float clear)
-            {
-                if (!Fits(ref n, spot, spare)) return false;
-                int crossed = Crossed(n, clear);
-                if (crossed >= fewest) return false;
-                best = n;
-                at = spot;
-                fewest = crossed;
-                return crossed == 0;
-            }
-            float past = known ? Past : 0f;
-            bool found = known && !far && Clean(last, 0f, 0f);
-            // One far off comes back as soon as there is room to spare.
-            for (int i = 0; i < Near && !found; i++) found = Clean(i, far ? Settle : 0f, past);
-            if (n.Rank <= Rank.Person && n.Rank != Rank.Threat)
-            {
-                if (!found && far) found = Clean(last, 0f, 0f);
-                for (int i = Near; i < Spots.Length && !found; i++) found = Clean(i, 0f, past);
-            }
+            bool known = _spot.TryGetValue(n.Key, out (int Spot, int Crossed) last);
+            // Where it stood it stays, unless something new is in the way: whether there is a better place is seen once all have theirs.
+            if (known && Fits(ref n, last.Spot, 0f) && Crossed(n, 0f) <= last.Crossed) return Given(n, last.Spot, last.Crossed);
+            int at = Search(ref n, known && last.Spot >= Near ? Settle : 0f, known ? Past : 0f, Goes(n), int.MaxValue, out int crossed);
             // No room for one more name here until the view is closer; that of a place would only cross out the others.
-            if (at < 0 || (n.Rank >= Rank.Area && fewest > 0)) return n;
-            _spot[n.Key] = at;
-            best.Shown = true;
-            _taken.Add(new PanelRect(best.Left, best.Top, best.Wide, Line));
-            if (Drawn(best, out float x, out float y, out float toX, out float toY)) _lines.Add((x, y, toX, toY));
-            return best;
+            return at < 0 || (n.Rank >= Rank.Area && crossed > 0) ? n : Given(n, at, crossed);
+        }
+
+        /// <summary>
+        /// Looks round once more for a name that has its place, now that the others have theirs: for a clearer one if a line runs
+        /// behind a name on its account, for a nearer one if it stands far off. Whether it has moved.
+        /// </summary>
+        private bool Again(int name)
+        {
+            Name n = _names[name];
+            int spot = _spot[n.Key].Spot;
+            // The survivor, somebody in trouble and the infected are named where they are: the others make way.
+            if (spot == 0 && n.Rank < Rank.Stopped) return false;
+            _taken[n.At] = Nowhere;
+            _lines[n.At - _named] = NoLine;
+            int crossed = Crossed(n, 0f);
+            Name now = n;
+            int at = crossed > 0 ? Search(ref now, 0f, Past, Goes(n), crossed, out int left) : spot >= Near ? Search(ref now, Settle, Past, Near, 1, out left) : Nothing(out left);
+            _names[name] = at >= 0 ? Given(now, at, left) : Given(n, spot, crossed);
+            return at >= 0;
+        }
+
+        private static int Nothing(out int crossed)
+        {
+            crossed = 0;
+            return -1;
+        }
+
+        /// <summary>How many of the spots a name may go to.</summary>
+        private static int Goes(in Name n) => n.Rank <= Rank.Person && n.Rank != Rank.Threat ? Spots.Length : Near;
+
+        /// <summary>
+        /// Moves a name to the first spot without a line behind a name on its account, or else to the one with the fewest, if they are
+        /// fewer than <paramref name="limit"/>. The spot, or -1.
+        /// </summary>
+        /// <param name="spare">Room to spare around it at the near spots.</param>
+        private int Search(ref Name n, float spare, float clear, int spots, int limit, out int crossed)
+        {
+            Name best = n, tried = n;
+            int at = -1;
+            crossed = limit;
+            for (int i = 0; i < spots && crossed > 0; i++)
+            {
+                if (!Fits(ref tried, i, i < Near ? spare : 0f)) continue;
+                int lines = Crossed(tried, clear);
+                if (lines >= crossed) continue;
+                best = tried;
+                at = i;
+                crossed = lines;
+            }
+            n = best;
+            return at;
+        }
+
+        private static readonly PanelRect Nowhere = new PanelRect(-1e6f, -1e6f, 0f, 0f);
+        private static readonly (float X, float Y, float ToX, float ToY) NoLine = (-1e6f, -1e6f, -1e6f, -1e6f);
+
+        /// <summary>Gives a name the place it was moved to.</summary>
+        private Name Given(Name n, int spot, int crossed)
+        {
+            _spot[n.Key] = (spot, crossed);
+            if (!n.Shown)
+            {
+                n.Shown = true;
+                n.At = _taken.Count;
+                _taken.Add(default);
+                _lines.Add(default);
+            }
+            _taken[n.At] = new PanelRect(n.Left, n.Top, n.Wide, Line);
+            _lines[n.At - _named] = Drawn(n, out float x, out float y, out float toX, out float toY) ? (x, y, toX, toY) : NoLine;
+            return n;
         }
 
         /// <summary>Whether a name has room at a spot, with so much to spare; it is moved there.</summary>
