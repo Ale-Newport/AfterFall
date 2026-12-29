@@ -127,7 +127,8 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Of each of them: how much of their chest is left in the picture, and whether the simulation has them hidden from somebody
-        /// who stands at <paramref name="me"/>.
+        /// who stands at <paramref name="me"/>. What is left is the light that gets through the smoke: how far they stand out from it,
+        /// against how far they would without any before them, by light and not by the numbers of the picture.
         /// </summary>
         private IEnumerator CompareSight(GameController gc, Vector3 me, List<ZombieState> them, string when)
         {
@@ -154,10 +155,16 @@ namespace Afterfall.Presentation
             {
                 Vector3 chest = z.Position.ToUnity() + Vector3.up * 1.25f, p = gc.CameraRig.Camera.WorldToScreenPoint(chest);
                 float half = 0.11f * Screen.height / (2f * Mathf.Tan(gc.CameraRig.Camera.fieldOfView * Mathf.Deg2Rad * 0.5f) * Mathf.Max(p.z, 0.5f));
-                float left = Differs(with, without, p, half), whole = Differs(clear, clearWithout, p, half);
-                if (whole < 4f)
+                if (Differs(clear, clearWithout, p, half) < 4f)
                 {
                     said.Add("one out of view");
+                    continue;
+                }
+                float left = Differs(with, without, p, half, true), whole = Differs(clear, without, p, half, true);
+                // Whoever is as gray as the smoke itself says nothing about it.
+                if (whole < 0.03f)
+                {
+                    said.Add("one as gray as the smoke");
                     continue;
                 }
                 bool hidden = s.Devices.Obscures(me.ToSim(), z.Position);
@@ -169,9 +176,10 @@ namespace Afterfall.Presentation
             Check(agree, $"Smoke {when}: {string.Join("; ", said)}");
         }
 
-        /// <summary>The mean difference between two pictures in a small square.</summary>
-        private static float Differs(Color32[] a, Color32[] b, Vector3 middle, float half)
+        /// <summary>The mean difference between two pictures in a small square: of their numbers (0 to 255), or of the <paramref name="light"/> they stand for (0 to 1).</summary>
+        private static float Differs(Color32[] a, Color32[] b, Vector3 middle, float half, bool light = false)
         {
+            float Apart(byte p, byte q) => Mathf.Abs(light ? Mathf.GammaToLinearSpace(p / 255f) - Mathf.GammaToLinearSpace(q / 255f) : p - q);
             int x0 = Mathf.Max(0, Mathf.RoundToInt(middle.x - half)), x1 = Mathf.Min(Screen.width - 1, Mathf.RoundToInt(middle.x + half));
             int y0 = Mathf.Max(0, Mathf.RoundToInt(middle.y - half)), y1 = Mathf.Min(Screen.height - 1, Mathf.RoundToInt(middle.y + half)), n = 0;
             float sum = 0f;
@@ -179,7 +187,7 @@ namespace Afterfall.Presentation
                 for (int x = x0; x <= x1; x++, n++)
                 {
                     Color32 p = a[y * Screen.width + x], q = b[y * Screen.width + x];
-                    sum += (Mathf.Abs(p.r - q.r) + Mathf.Abs(p.g - q.g) + Mathf.Abs(p.b - q.b)) / 3f;
+                    sum += (Apart(p.r, q.r) + Apart(p.g, q.g) + Apart(p.b, q.b)) / 3f;
                 }
             return n > 0 ? sum / n : 0f;
         }
