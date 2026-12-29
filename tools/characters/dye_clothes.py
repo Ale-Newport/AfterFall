@@ -8,6 +8,8 @@ seams. Every suit yields <suit>_worn.png (about its own colours, worn), _a, _b, 
 The survivor wears male_worksuit01 as it is, and nobody else may: its _worn has colours of its own, also under the blood of
 _soaked, _green is a clean one for the living, and _uniform, its own light colours worn, is only ever dyed over by the game
 (police, army, fire service). A dye in which too much of the survivor's own cloth shows is refused.
+_bitten is what the living wear once the infected had them, as they lie there and when they get up: their own clothes, with
+the blood of the bite from the neck down (tools/characters/bites, made from the bodies by bites.py).
 Deterministic: the same inputs give the same files.
 
 Usage: python3 tools/characters/dye_clothes.py [outdir] [--only suit,...]     needs numpy, scipy and Pillow
@@ -21,6 +23,7 @@ from PIL import Image
 from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+BITES = os.path.join(HERE, "bites")
 TEXTURES = os.path.join(HERE, "..", "..", "Assets", "_Afterfall", "Resources", "Characters", "Textures")
 N = 1024
 
@@ -67,6 +70,7 @@ SUITS = {
 }
 CLEAN = ("green",)
 SURVIVORS, OWN = "male_worksuit01", 0.03  # the survivor's suit, and the most of a garment that may still look like it on others
+BITTEN = ("male_casualsuit01", "male_casualsuit03", "male_casualsuit05", "female_elegantsuit01", "male_worksuit01")
 SOAKED = ("male_casualsuit01", "male_casualsuit03", "male_casualsuit05", "male_worksuit01")
 UPPER = ("shirt", "vest", "suit", "overalls", "tee")
 
@@ -157,6 +161,25 @@ def metal(rgb):
     return rgb * (1 - w) + (np.array([1.0, 0.95, 0.86], np.float32) * np.clip(light * 1.7, 0, 0.55)[..., None]) * w
 
 
+def bitten(suit, rgb):
+    """The suit as the living wear it, and the blood of a bite in the neck."""
+    if suit == SURVIVORS:
+        rgb = worn(suit, "green", rgb)
+    near = np.asarray(Image.open(os.path.join(BITES, suit + ".png")).convert("L").resize((N, N), Image.BICUBIC)).astype(np.float32) / 255.0
+    rng = np.random.default_rng(sum(ord(c) * (i + 3) for i, c in enumerate(suit + "bitten")))
+    edge = fbm(rng, 12, 4)
+    stain = smooth(0.2, 0.34, near + (edge - 0.5) * 0.34) * (near > 0.02)
+    # Drops beside it, and thinner cloth at its rim where it has only been drawn in.
+    stain = np.maximum(stain, smooth(0.78, 0.84, fbm(rng, 56, 2)) * smooth(0.05, 0.2, near) * 0.85)
+    stain = (stain * (0.72 + 0.28 * smooth(0.3, 0.6, near)))[..., None]
+    light = rgb.mean(-1)
+    fold = 0.65 + 0.6 * np.clip(light / max(1e-3, float(np.median(light[light > 0.02]))), 0.2, 1.4)[..., None]
+    # The colors of the blood on the ground (Afterfall/Blood): bright where it is thin, nearly black where the cloth is full of it.
+    full = smooth(0.25, 0.7, near)[..., None]
+    blood = np.array([0.092, 0.0065, 0.0057], np.float32) * (1 - full) + np.array([0.036, 0.0022, 0.002], np.float32) * full
+    return rgb * (1 - stain) + blood * fold * (1.2 - 0.45 * edge[..., None]) * stain
+
+
 def worn(suit, name, rgb):
     parts = garments(suit, rgb)
     seed = sum(ord(c) * (i + 3) for i, c in enumerate(suit + ("worn" if name == "uniform" else name)))
@@ -230,8 +253,8 @@ def main():
             continue
         image = Image.open(os.path.join(TEXTURES, suit + "_diffuse.png"))
         rgb = linear(np.asarray(image.convert("RGB").resize((N, N), Image.LANCZOS)))
-        for name in list(dyes) + (["soaked"] if suit in SOAKED else []):
-            pixels = (srgb(worn(suit, name, rgb)) * 255 + 0.5).astype(np.uint8)
+        for name in list(dyes) + (["soaked"] if suit in SOAKED else []) + (["bitten"] if suit in BITTEN else []):
+            pixels = (srgb(bitten(suit, rgb) if name == "bitten" else worn(suit, name, rgb)) * 255 + 0.5).astype(np.uint8)
             if suit == SURVIVORS and name != "uniform" and own_cloth(suit, rgb, pixels) > OWN:
                 raise SystemExit(f"{suit}_{name}: {own_cloth(suit, rgb, pixels):.0%} of a garment is still the survivor's own")
             Image.fromarray(pixels).save(os.path.join(out, f"{suit}_{name}.png"), optimize=True)

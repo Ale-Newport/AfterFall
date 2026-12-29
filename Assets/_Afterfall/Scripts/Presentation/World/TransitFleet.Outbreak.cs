@@ -63,7 +63,7 @@ namespace Afterfall.Presentation
                     Shapes.SetLayerRecursive(r.Body.gameObject, Layers.Character);
                     _runners.Add(p, r);
                 }
-                Pose(r.Body, r.Rig, p, layout, origin);
+                Pose(r.Body, r.Rig, p, layout, origin, _game.Blood);
             }
             _gone.Clear();
             foreach (KeyValuePair<StreetPerson, Runner> kv in _runners)
@@ -86,7 +86,7 @@ namespace Afterfall.Presentation
         internal static HumanoidRig.Palette StreetLook(string look) => ColonistView.PaletteFor(PersonLook.Read(look));
 
         /// <summary>Sets a body where its person is: standing, running, crouched, or lying in the street.</summary>
-        private static void Pose(Transform body, HumanoidRig rig, StreetPerson p, WorldLayout layout, Vector3 origin)
+        private static void Pose(Transform body, HumanoidRig rig, StreetPerson p, WorldLayout layout, Vector3 origin, BloodEffects blood)
         {
             Vector3 to = layout.Ground(p.At.X, p.At.Z).ToUnity() - origin;
             float dt = Time.deltaTime;
@@ -94,6 +94,7 @@ namespace Afterfall.Presentation
             rig.Fleeing = flees;
             rig.Frightened = flees || p.Mood == StreetMood.Cower;
             rig.FleesFrom = flees ? p.Threat.ToUnity() : (Vector3?)null;
+            if (p.Bitten) rig.BleedOut(blood, dt);
             if (p.Mood == StreetMood.Rising)
             {
                 body.localPosition = to;
@@ -126,14 +127,14 @@ namespace Afterfall.Presentation
         private sealed partial class Intersection
         {
             /// <summary>Draws the walker while something other than the lights decides where they go. True when it did.</summary>
-            private bool ShowPanic(WorldLayout layout, Vector3 origin)
+            private bool ShowPanic(WorldLayout layout, Vector3 origin, BloodEffects blood)
             {
                 bool shown = _area.Shown;
                 if (Walker.gameObject.activeSelf != shown) Walker.gameObject.SetActive(shown);
                 if (shown && _area.Panic == null) return false;
                 // Whatever happens next, their place at the crossing has to be set again.
                 _progress = -1;
-                if (shown) Pose(Walker, _rig, _area.Panic, layout, origin);
+                if (shown) Pose(Walker, _rig, _area.Panic, layout, origin, blood);
                 return true;
             }
         }

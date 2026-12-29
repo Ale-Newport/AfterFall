@@ -15,8 +15,17 @@ namespace Afterfall.Presentation
 
         private const int Soaked = 4;
 
-        /// <summary>Tints from here on are dyes; below it are <see cref="ClothTints"/>.</summary>
-        private const int DyeTint = 16;
+        /// <summary>
+        /// Tints from here on are dyes; below it are <see cref="ClothTints"/>, and from <see cref="BiteTint"/> on the same ones again
+        /// with the blood of a bite on the clothes (their own texture for each suit of the living, tools/characters/bites.py).
+        /// </summary>
+        private const int DyeTint = 16, BiteTint = 8;
+
+        /// <summary>False without blood (the setting): then a bite is not seen on the clothes of whoever is dressed from now on.</summary>
+        public static bool ShowsBites = true;
+
+        /// <summary>The same tint with the blood of a bite. Whoever wears a dye has blood enough on it.</summary>
+        public static int Stained(int tint) => ShowsBites && (tint & 255) < BiteTint ? tint + BiteTint : tint;
 
         /// <summary>Height on the screen from which a survivor's body shows its full face on an infected (about five metres away).</summary>
         private const float FaceHeight = 0.3f;
@@ -115,25 +124,35 @@ namespace Afterfall.Presentation
         /// </summary>
         public static int TintOf(HumanoidRig.Palette p) => ClothOf(p) | (p.Kind == HumanoidRig.BodyKind.Screamer ? 1 : p.Kind == HumanoidRig.BodyKind.Bloated ? 2 : 0) << ToneShift;
 
-        private static int ClothOf(HumanoidRig.Palette p) => p.Kind >= HumanoidRig.BodyKind.Police ? UniformTint + (p.Kind - HumanoidRig.BodyKind.Police) : string.IsNullOrEmpty(p.Model) ? ((p.Variant % ClothTints.Length) + ClothTints.Length) % ClothTints.Length
-            : DyeTint + (p.Runner ? Soaked : ((p.Dye % Soaked) + Soaked) % Soaked);
+        private static int ClothOf(HumanoidRig.Palette p)
+        {
+            if (p.Kind >= HumanoidRig.BodyKind.Police) return UniformTint + (p.Kind - HumanoidRig.BodyKind.Police);
+            if (!string.IsNullOrEmpty(p.Model)) return DyeTint + (p.Runner ? Soaked : ((p.Dye % Soaked) + Soaked) % Soaked);
+            int own = ((p.Variant % ClothTints.Length) + ClothTints.Length) % ClothTints.Length;
+            return p.Bitten ? Stained(own) : own;
+        }
 
         /// <summary>The tint of what has no dyed texture (shoes and hats of the dyed outfits too).</summary>
-        private static Color ClothTint(int index) => index >= UniformTint ? Uniforms[index - UniformTint] : index == DyeTint + Soaked ? SoakedCloth : ClothTints[index % DyeTint % ClothTints.Length];
+        private static Color ClothTint(int index) => index >= UniformTint ? Uniforms[index - UniformTint] : index == DyeTint + Soaked ? SoakedCloth : ClothTints[index % DyeTint % BiteTint % ClothTints.Length];
 
-        /// <summary>A suit's texture in one of the dyes, or null where there is none. Uniforms are dyed over a light one of their own.</summary>
+        /// <summary>A suit's texture in one of the dyes or with the blood of a bite, or null where there is none. Uniforms are dyed over a light one of their own.</summary>
         private static Texture2D Dyed(Part part, int tint)
         {
             const string plain = "_diffuse";
-            if (tint < DyeTint || part.kind != "cloth" || !part.albedo.EndsWith(plain, StringComparison.Ordinal) || part.albedo.IndexOf("suit", StringComparison.Ordinal) < 0) return null;
+            if (tint < BiteTint || part.kind != "cloth" || !part.albedo.EndsWith(plain, StringComparison.Ordinal) || part.albedo.IndexOf("suit", StringComparison.Ordinal) < 0) return null;
             string suit = Folder + part.albedo.Substring(0, part.albedo.Length - plain.Length) + "_";
+            if (tint < DyeTint) return Resources.Load<Texture2D>(suit + "bitten");
             Texture2D uniform = tint >= UniformTint ? Resources.Load<Texture2D>(suit + "uniform") : null;
             return uniform != null ? uniform : Resources.Load<Texture2D>(suit + Dyes[tint >= UniformTint ? 0 : tint - DyeTint]);
         }
 
-        /// <summary>Loads the infected's clothes in every dye, so none is read from the disk when one of them comes into view.</summary>
+        /// <summary>Loads the infected's clothes in every dye, and those of the living as a bite leaves them, so none is read from the disk when one of them comes into view.</summary>
         private static void PreloadDyes()
         {
+            foreach (string[] set in new[] { SurvivorsMale, SurvivorsFemale })
+                for (int i = set == SurvivorsMale ? 1 : 0; i < set.Length; i++)
+                    foreach (Part p in Load(set[i])?.parts ?? System.Array.Empty<Part>())
+                        if (p.kind == "cloth") MaterialFor(p, false, BiteTint);
             foreach (string[] set in new[] { InfectedMale, InfectedFemale, SurvivorsMale, SurvivorsFemale })
                 foreach (string name in set)
                 {

@@ -78,10 +78,30 @@ namespace Afterfall.Tests
             foreach (string dye in new[] { "_worn", "_a", "_b", "_c", "_soaked", "_green" }) Assert.Less(LooksLike(own, Texture(suit + dye)), 0.05f, $"{suit}{dye} shows the survivor's own cloth");
         }
 
+        /// <summary>Whoever can be bitten, which is all the living but the survivor in his own suit, has a version of theirs with the wound.</summary>
+        [Test]
+        public void EverySuitOfTheLiving_HasABittenVersion_ThatIsTheSameSuit()
+        {
+            var suits = new HashSet<string>();
+            foreach (JObject m in Manifests().Where(m => (string)m["role"] != "infected" && (string)m["name"] != "survivor_m"))
+                foreach (JObject p in m["parts"].Children<JObject>().Where(p => (string)p["kind"] == "cloth" && ((string)p["albedo"]).Contains("suit")))
+                    suits.Add(string.IsNullOrEmpty((string)p["living"]) ? (string)p["albedo"] : (string)p["living"]);
+            Assert.AreEqual(5, suits.Count);
+            foreach (string clean in suits)
+            {
+                string bitten = clean.Substring(0, clean.LastIndexOf('_')) + "_bitten";
+                Assert.IsTrue(File.Exists(Path.Combine(Folder, bitten + ".png")), $"{clean} has no bitten version");
+                byte[] before = Texture(clean), after = Texture(bitten);
+                CollectionAssert.AreNotEqual(before, after);
+                if (after.Length < 1000) continue;
+                Assert.That(LooksLike(before, after), Is.InRange(0.75f, 0.995f), $"{bitten}: the same cloth, but for the blood");
+            }
+        }
+
         [Test]
         public void TheButtonsOfADyedWorksuit_AreSteel()
         {
-            foreach (string dye in new[] { "worn", "a", "b", "c", "soaked", "green", "uniform" })
+            foreach (string dye in new[] { "worn", "a", "b", "c", "soaked", "green", "uniform", "bitten" })
             {
                 byte[] png = Texture("Textures/male_worksuit01_" + dye);
                 if (png.Length < 1000) return;

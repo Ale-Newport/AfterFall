@@ -83,6 +83,9 @@ namespace Afterfall.Presentation
             /// <summary>Someone who turned: a survivor's model and clothes with the skin and eyes of the infected.</summary>
             public bool Turned;
 
+            /// <summary>The infected had them: the blood of the bite is on their clothes.</summary>
+            public bool Bitten;
+
             /// <summary>An uncommon infected: its gear, girth and gait (see <see cref="Become"/>).</summary>
             public BodyKind Kind;
         }
@@ -156,8 +159,11 @@ namespace Afterfall.Presentation
             _backpack = !shambling && p.Backpack;
             _variant = ((p.Variant % 3) + 3) % 3;
             _runner = p.Runner;
+            _bitten = p.Bitten;
             _time = p.Variant * 1.7f;
             _idleT = p.Variant * 2.3f; // people standing together do not shift their weight in step
+            _hangL = Mathf.Lerp(StandElbowLeast, StandElbowMost, Mathf.Repeat(0.35f + p.Variant * 0.618f, 1f));
+            _hangR = Mathf.Lerp(StandElbowLeast, StandElbowMost, Mathf.Repeat(0.6f + p.Variant * 0.414f, 1f));
             _hipX = CharacterLayout.HipX(p);
             float shoulderX = CharacterLayout.ShoulderX(p, shambling);
             // A skinned MPFB model when the assets are present; otherwise the sculpted procedural body.
@@ -218,7 +224,7 @@ namespace Afterfall.Presentation
         {
             string name = CharacterModels.Pick(p, shambling);
             var skinRenderers = new List<Renderer>();
-            GameObject go = CharacterModels.Instantiate(name, transform, shambling, skinRenderers, CharacterModels.TintOf(p));
+            GameObject go = CharacterModels.Instantiate(name, transform, shambling, skinRenderers, _tint = CharacterModels.TintOf(p));
             if (go == null) return false;
             var joints = new SkinnedBody.Joints
             {
@@ -440,6 +446,7 @@ namespace Afterfall.Presentation
 
             Pose pose = _seated ? Dozing(SeatedPose(), dt) : _shambling ? (_runner ? Frantic(speed, dt) : AsKind(Shamble(speed, dt), speed, dt)) : Locomotion(speed, dt);
             if (_shambling && !_seated) pose = Cram(pose, dt);
+            if (!_shambling && !_seated) pose = Flee(pose, speed, dt);
             pose = BendToBody(ApplyAction(pose, speed, dt), dt);
             pose = RaiseGun(pose, dt);
             if (GroundFeet && !_seated) pose = PlantFeet(pose, grounded, dt);
@@ -769,11 +776,6 @@ namespace Afterfall.Presentation
         private const float WalkElbowShare = 0.62f;
 
         /// <summary>
-        /// Standing (the captured weight shifts, calmed by <see cref="IdleCalm"/>, or stepping round on the spot):
-        /// the hips sway half as far as given, the arms hang, the hands stay clear of the hips, and the eyes wander a little.
-        /// </summary>
-        private Pose StandPose(GaitClips.Sample g, float spread, float breath)
-        /// <summary>
         /// Standing, the captured elbows are bent by 30° and more, which held the forearms out as if with a tray on them. Of that
         /// bend each arm of each person keeps a share of its own.
         /// </summary>
@@ -781,16 +783,21 @@ namespace Afterfall.Presentation
 
         private float _hangL = StandElbowLeast, _hangR = StandElbowLeast;
 
+        /// <summary>
+        /// Standing (the captured weight shifts, calmed by <see cref="IdleCalm"/>, or stepping round on the spot):
+        /// the hips sway half as far as given, the arms hang, the hands stay clear of the hips, and the eyes wander a little.
+        /// </summary>
+        private Pose StandPose(GaitClips.Sample g, float spread, float breath)
         {
             Pose p = MocapPose(g, 0f, spread, breath);
             p.Pelvis.x *= 0.5f;
+            p.ForeL *= _hangL;
+            p.ForeR *= _hangR;
             p.ArmL.z = Mathf.Min(p.ArmL.z, -3f);
             p.ArmR.z = Mathf.Max(p.ArmR.z, 3f);
             p.HeadRot.y += Mathf.Sin(_time * 0.31f) * 1.1f;
             return p;
         }
-            p.ForeL *= _hangL;
-            p.ForeR *= _hangR;
 
         /// <summary>
         /// Fraction of the weight shift about the captured mean. The gallery compares a complete

@@ -179,6 +179,7 @@ namespace Afterfall.Presentation
             }
             // People keep what they wore, hats and bags too: one figure, made again for each.
             look = TransitFleet.StreetLook(c.Look);
+            look.Bitten = c.Bitten;
             if (_moulds.TryGetValue("person", out HumanoidRig last) && last != null) Destroy(last.transform.parent.gameObject);
             return _moulds["person"] = NewMould(look, false);
         }

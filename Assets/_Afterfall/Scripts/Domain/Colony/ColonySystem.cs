@@ -1018,17 +1018,27 @@ namespace Afterfall.Domain.Colony
             return true;
         }
 
-        public void DamageColonist(EntityId id, float amount, string source)
+        /// <summary>A blow of the infected standing at <paramref name="from"/>.</summary>
+        public void Bite(EntityId id, float amount, Vec3 from)
         {
-            if (!_world.Colonists.TryGetValue(id, out ColonistState c) || c.Activity == ColonistActivity.Down) return;
+            if (!_world.Colonists.TryGetValue(id, out ColonistState c)) return;
+            Vec3 stood = c.Position;
+            if (DamageColonist(id, amount, TheInfected)) _bus?.Publish(new PersonStruck(stood, from, amount, c.Activity == ColonistActivity.Down));
+        }
+
+        /// <summary>Hurts one of the living; false when nothing has reached them.</summary>
+        public bool DamageColonist(EntityId id, float amount, string source)
+        {
+            if (!_world.Colonists.TryGetValue(id, out ColonistState c) || c.Activity == ColonistActivity.Down) return false;
             // The arms were up already when the door closed: they come down on the door.
-            if (!c.Recruited && IsHidden(c)) return;
+            if (!c.Recruited && IsHidden(c)) return false;
             if (SurvivalRules.Damage(c.Vitals, amount))
             {
                 if (Streets != null && !c.Recruited && c.SeedKey.Length > 0) Caught(c, source);
                 else Down(c, source);
             }
             else if (c.Recruited) MoraleRules.Remember(c, $"attacked by {source}", -6f, _world.Clock.ElapsedSeconds, _world.Clock.SecondsPerGameHour, 6f);
+            return true;
         }
 
         // ================================================================== planning

@@ -131,6 +131,7 @@ namespace Afterfall.Presentation
                 yield return Seconds(.4f);
                 yield return Capture("outbreak_caught");
                 yield return Watch(gc, () => game.Now - fell > 4, 10);
+                Check(gc.Settings.Gore == Gore.Off || gc.Blood.SplatsShown > 0, $"There is blood where they were caught ({gc.Blood.SplatsShown} stains)");
                 yield return Capture("outbreak_lying");
 
                 game.EmitNoise(area.A, 80, "gunshot");
@@ -150,6 +151,7 @@ namespace Afterfall.Presentation
                 {
                     yield return Watch(gc, () => false, 1.5f);
                     Line("Turned: " + Around(gc, turned.Position));
+                    Check(gc.Settings.Gore == Gore.Off || gc.Sync.ZombieViewOf(turned.Id)?.Rig.Bitten == true, "The blood of the bite is on the clothes they turned in");
                     Vector3 stands = turned.Position.ToUnity() + Vector3.up;
                     PlaceCamera(gc, EyeFor(gc, stands, 3.6f, 1.6f, turned.Yaw), stands, 48);
                     yield return null;

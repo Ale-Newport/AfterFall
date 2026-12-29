@@ -31,7 +31,7 @@ namespace Afterfall.Domain.Colony
         private const string Running = "Running from the infected", Hiding = "Hiding from the infected", Fleeing = "Fleeing from the infected!";
 
         /// <summary>The one cause of death after which people get up again.</summary>
-        private const string TheInfected = "the infected";
+        private const string TheInfected = "the infected", DeadOfThem = "Dead (" + TheInfected + ")";
 
         /// <summary>The living streets, which know the doors and the danger; null where there are none.</summary>
         public StreetTraffic Streets { get; set; }
@@ -39,6 +39,9 @@ namespace Afterfall.Domain.Colony
         private readonly List<ColonistState> _open = new List<ColonistState>();
         // Who has whispered through the door, and who has called from behind it, since the survivor last came by.
         private readonly HashSet<long> _whispered = new HashSet<long>(), _called = new HashSet<long>();
+
+        /// <summary>Whether it was the infected that somebody who is down died of.</summary>
+        public static bool KilledByInfected(ColonistState c) => c.Activity == ColonistActivity.Down && c.Status == DeadOfThem;
 
         /// <summary>They run for their life: from the infected near the settlement, or down the street.</summary>
         public static bool IsFleeing(ColonistState c) => c.Activity == ColonistActivity.Moving && (c.Status == Running || c.Status == Fleeing);

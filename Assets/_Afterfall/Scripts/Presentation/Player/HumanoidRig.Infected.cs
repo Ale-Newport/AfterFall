@@ -61,7 +61,8 @@ namespace Afterfall.Presentation
             _phase = _limpGait = _gait = p.Variant * 0.13f % 1f;
             _turnRate = 0f;
             _lastYaw = float.NaN;
-            CharacterModels.Retint(_renderers, ModelName, true, CharacterModels.TintOf(p));
+            CharacterModels.Retint(_renderers, ModelName, true, _tint = CharacterModels.TintOf(p));
+            _bitten = p.Bitten;
             RestyleCombat();
             Become(p.Kind);
             Animate(0f, false, true, 0f);

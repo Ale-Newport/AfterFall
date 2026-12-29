@@ -47,6 +47,9 @@ namespace Afterfall.Domain.Corpses
         /// <summary>It lies on its face (the feet at <see cref="Position"/>, the head the way it looked), not on its back.</summary>
         public bool OnFace { get; set; }
 
+        /// <summary>A person whom the infected killed: there is the blood of the bite on their clothes.</summary>
+        public bool Bitten { get; set; }
+
         public double DiedAt { get; set; }
 
         /// <summary>What kind of place it died in (<see cref="CorpseRules.PlaceOf"/>), wherever it is carried afterwards.</summary>

@@ -720,12 +720,14 @@ namespace Afterfall.Domain.World
             if (caught == null) caught = Alarm(_districts[key], at, from, 0);
             caught.Mood = StreetMood.Down;
             caught.Hurt = false;
+            caught.Bitten = true;
             caught.At = LieApart(caught, caught.At, caught.At);
             caught.Threat = from;
             caught.Path.Clear();
             caught.ToDoor = false;
             caught.Timer = 12f + 13f * Roll(key, "turn");
             if (!caught.IsDriver) _districts[key].Taken = _fall.Taken[key] = true;
+            _host.Bite(at, from, damage);
             Scream(caught, _world.Clock.ElapsedSeconds);
         }
     }

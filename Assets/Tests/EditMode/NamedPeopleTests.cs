@@ -169,6 +169,30 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void TheInfectedLeaveTheirMarkOnWhoeverTheyCatchAndNothingElseDoes()
+        {
+            GameSession g = Street(out ColonistState someone);
+            g.World.Settings.Infection = InfectionMode.Off;
+            var struck = new List<PersonStruck>();
+            using (g.Events.Subscribe<PersonStruck>(struck.Add)) Catch(g, someone);
+            Assert.AreEqual(1, struck.Count(s => s.Down));
+            Assert.IsTrue(struck.All(s => s.Amount > 0 && Vec3.DistanceXZ(s.From, s.Position) > .1f));
+            Assert.IsTrue(ColonySystem.KilledByInfected(someone));
+            GameSession copy = OutbreakTests.Reload(g);
+            copy.Threats.SpawningEnabled = false;
+            Assert.IsTrue(ColonySystem.KilledByInfected(copy.World.Colonists[someone.Id]));
+            TestSupport.Run(copy, ColonySystem.LiesTo + 2, .1);
+            Assert.IsTrue(copy.World.Corpses.Values.Single(c => c.Look.StartsWith(someone.SeedKey)).Bitten);
+
+            g = Street(out someone);
+            struck.Clear();
+            using (g.Events.Subscribe<PersonStruck>(struck.Add)) Assert.IsTrue(g.Colony.DamageColonist(someone.Id, 1000, "a fall"));
+            Assert.IsEmpty(struck);
+            Assert.IsFalse(ColonySystem.KilledByInfected(someone));
+            Assert.IsFalse(CorpseRules.Of(someone, g.World).Bitten);
+        }
+
+        [Test]
         public void WhoTurnsRisesFromWhereTheyLayAndAsTheyLay()
         {
             GameSession g = Street(out ColonistState someone);
@@ -238,7 +262,7 @@ namespace Afterfall.Tests.EditMode
             }
             Assert.AreEqual(someone.Id, z.WindUpTarget, "Its arms are up");
             int landed = 0;
-            g.Zombies.ColonistHit += (id, harm) => landed++;
+            g.Zombies.ColonistHit += (id, harm, from) => landed++;
             var told = new List<string>();
             using (g.Events.Subscribe<Notification>(n => told.Add(n.Message)))
             {

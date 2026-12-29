@@ -251,6 +251,7 @@ namespace Afterfall.Domain.Corpses
             body.Fall = c.Fall;
             body.OnFace = c.FellForward;
             body.Name = c.Name;
+            body.Bitten = ColonySystem.KilledByInfected(c);
             return body;
         }
 

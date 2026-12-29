@@ -170,7 +170,7 @@ namespace Afterfall.Domain.AI
             else if (colonist.IsValid)
             {
                 if (_world.Colonists.TryGetValue(colonist, out ColonistState c) && c.Activity != ColonistActivity.Down && Reaches(z, a, c.Position))
-                    ColonistHit?.Invoke(colonist, harm);
+                    ColonistHit?.Invoke(colonist, harm, z.Position);
             }
             else if (alive && Reaches(z, a, player.Position)) PlayerHit?.Invoke(z, harm);
         }

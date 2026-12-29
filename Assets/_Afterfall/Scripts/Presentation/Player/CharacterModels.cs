@@ -221,7 +221,8 @@ namespace Afterfall.Presentation
             bool normal = !cutout && !string.IsNullOrEmpty(part.normal);
             Material template = cutout ? Base(ref _cutout, "AfterfallCharacterCutout") : normal ? Base(ref _normal, "AfterfallCharacterNormal") : Base(ref _opaque, "AfterfallCharacter");
             m = new Material(template) { name = "Character " + key, enableInstancing = true };
-            Texture2D dyed = infected ? Dyed(part, tintIndex) : null, albedo = dyed != null ? dyed : Resources.Load<Texture2D>(Folder + cloth);
+            bool bitten = part.kind == "cloth" && tintIndex >= BiteTint && tintIndex < DyeTint;
+            Texture2D dyed = infected || bitten ? Dyed(part, tintIndex) : null, albedo = dyed != null ? dyed : Resources.Load<Texture2D>(Folder + cloth);
             if (albedo != null) m.SetTexture("_BaseMap", albedo);
             if (normal)
             {
@@ -236,12 +237,13 @@ namespace Afterfall.Presentation
                 {
                     // Dark skin turns ashen instead of darker still.
                     case "skin": tint = SkinTones[tone] * (part.albedo.IndexOf("darkskinned", StringComparison.Ordinal) >= 0 ? 1.55f : 1f); smooth = 0.42f; break;
-                    case "cloth": tint = new Color(0.8f, 0.76f, 0.7f); smooth = 0.08f; break; // grime
+                    // Whoever has just turned has not lain in the dirt yet.
+                    case "cloth": tint = bitten ? Color.white : new Color(0.8f, 0.76f, 0.7f); smooth = 0.08f; break; // grime
                     case "hair": tint = new Color(0.7f, 0.68f, 0.64f); break;
                 }
             }
             // Dirt and blood are in the dyed textures already.
-            m.SetColor("_BaseColor", dyed != null ? new Color(0.94f, 0.92f, 0.89f) * (tintIndex >= UniformTint ? ClothTint(tintIndex) : Color.white) : tint * ClothTint(tintIndex));
+            m.SetColor("_BaseColor", dyed != null && !bitten ? new Color(0.94f, 0.92f, 0.89f) * (tintIndex >= UniformTint ? ClothTint(tintIndex) : Color.white) : tint * ClothTint(tintIndex));
             m.SetFloat("_Smoothness", smooth);
             Materials[key] = m;
             return m;

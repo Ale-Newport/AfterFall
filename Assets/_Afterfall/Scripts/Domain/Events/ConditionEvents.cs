@@ -62,6 +62,29 @@ namespace Afterfall.Domain.Events
         public override string ToString() => $"InfectedPlaced {ZombieId}";
     }
 
+    /// <summary>An infected's blow or bite has landed on somebody of the living, other than the survivor.</summary>
+    public sealed class PersonStruck : IGameEvent
+    {
+        public PersonStruck(Vec3 position, Vec3 from, float amount, bool down)
+        {
+            Position = position;
+            From = from;
+            Amount = amount;
+            Down = down;
+        }
+
+        /// <summary>Where they stood (their feet) and where the blow came from.</summary>
+        public Vec3 Position { get; }
+
+        public Vec3 From { get; }
+        public float Amount { get; }
+
+        /// <summary>It was their last.</summary>
+        public bool Down { get; }
+
+        public override string ToString() => $"PersonStruck {Amount:0.#}{(Down ? " down" : "")}";
+    }
+
     /// <summary>One of the settlement died.</summary>
     public sealed class ColonistDown : IGameEvent
     {

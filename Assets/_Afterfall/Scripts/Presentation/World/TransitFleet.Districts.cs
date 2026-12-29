@@ -39,7 +39,7 @@ namespace Afterfall.Presentation
             foreach (var item in _streets)
             {
                 if (Vec3.DistanceXZ(eye, item.Key.A) > 222) _leave.Add(item.Key);
-                else item.Value.Show(layout, now, _lenses, eye.ToUnity());
+                else item.Value.Show(layout, now, _lenses, eye.ToUnity(), _game.Blood);
             }
             foreach (var area in _leave)
             {
@@ -65,7 +65,7 @@ namespace Afterfall.Presentation
                 }
                 if (_streets.TryGetValue(add, out var other)) other.AddWalker();
                 else _streets[add] = new Intersection(transform, layout, add, _lenses);
-                _streets[add].Show(layout, now, _lenses, eye.ToUnity());
+                _streets[add].Show(layout, now, _lenses, eye.ToUnity(), _game.Blood);
             }
 
             StreetTraffic.Car arrival = null;
@@ -194,7 +194,7 @@ namespace Afterfall.Presentation
                 Walker.gameObject.AddComponent<StreetPedestrian>().Initialize(_area);
             }
 
-            internal void Show(WorldLayout layout, double now, Material[] lenses, Vector3 playerPosition)
+            internal void Show(WorldLayout layout, double now, Material[] lenses, Vector3 playerPosition, BloodEffects blood)
             {
                 Vector3 origin = _area.A.ToUnity();
                 if (_root.position != origin) _root.position = origin;
@@ -235,7 +235,7 @@ namespace Afterfall.Presentation
                     _rig = null;
                     return;
                 }
-                if (ShowPanic(layout, origin)) return;
+                if (ShowPanic(layout, origin, blood)) return;
                 if (_area.Progress != _progress || _sidles)
                 {
                     Vec3 p = _area.Position;

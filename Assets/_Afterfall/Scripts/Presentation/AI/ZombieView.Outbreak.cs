@@ -14,6 +14,7 @@ namespace Afterfall.Presentation
             HumanoidRig.Palette p = TransitFleet.StreetLook(z.Look);
             p.Skin = Color.Lerp(p.Skin, usual.Skin, .7f);
             p.Turned = true;
+            p.Bitten = true;
             p.Runner = runner;
             p.Kind = KindOf(z.Archetype);
             return p;

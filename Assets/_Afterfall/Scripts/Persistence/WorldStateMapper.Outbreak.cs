@@ -67,6 +67,9 @@ namespace Afterfall.Persistence
 
         /// <summary>Knocked down by a car, not caught by the infected (null: no).</summary>
         public bool? Hurt { get; set; }
+
+        /// <summary>The infected had them. Absent in saves from before it was kept: there it follows from the rest.</summary>
+        public bool? Bitten { get; set; }
         public BodyFall? Fall { get; set; }
         public bool? OnFace { get; set; }
     }
@@ -127,7 +130,7 @@ namespace Afterfall.Persistence
                     dto.Outbreak.People.Add(new StreetPersonDto
                     {
                         Key = p.Key, Look = p.Look, Mood = p.Mood, At = p.At, Yaw = p.Yaw, Timer = p.Timer, Threat = p.Threat,
-                        Path = p.Path.Count == 0 ? null : new List<Vec3>(p.Path), ToDoor = p.ToDoor, Hurt = p.Hurt ? true : (bool?)null,
+                        Path = p.Path.Count == 0 ? null : new List<Vec3>(p.Path), ToDoor = p.ToDoor, Hurt = p.Hurt ? true : (bool?)null, Bitten = p.Bitten ? true : (bool?)null,
                         Fall = p.Fall != BodyFall.Toppled ? p.Fall : (BodyFall?)null, OnFace = p.OnFace ? true : (bool?)null
                     });
             }
@@ -205,6 +208,8 @@ namespace Afterfall.Persistence
                     var person = new StreetPerson
                     {
                         Key = p.Key, Look = p.Look ?? "", Mood = p.Mood, At = p.At, Yaw = p.Yaw, Timer = Math.Min(p.Timer, 180f), Threat = p.Threat, ToDoor = p.ToDoor, Hurt = p.Hurt == true,
+                        // Whom a car only knocked down is hurt; whom it killed is dead.
+                        Bitten = p.Bitten ?? (p.Hurt != true && (p.Mood == StreetMood.Down || p.Mood == StreetMood.Rising)),
                         Fall = p.Fall ?? BodyFall.Toppled, OnFace = p.OnFace == true
                     };
                     if (p.Path != null)
