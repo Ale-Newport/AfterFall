@@ -88,15 +88,17 @@ namespace Afterfall.Services
         {
             // The text is not measured before it is laid out; its length is near enough for this.
             float line = n.Town ? 23f : 19f, w = n.Text.Length * (n.Town ? 9.2f : 7.4f) + 10f;
-            // Whole inside the view, but never away from its symbol: a sign beyond the edge takes its name with it.
-            float left = System.Math.Max(System.Math.Min(n.X - w * 0.5f, _width - w), 0f);
-            n.Aside = float.IsInfinity(_width) ? 0f : System.Math.Min(w * 0.5f, System.Math.Max(-w * 0.5f, left + w * 0.5f - n.X));
-            bool within = n.Y >= 0f && n.Y <= _height;
-            for (int i = 0; i < 4; i++)
+            // Whole inside the view, but never away from its symbol: with the last of that over the edge, the name goes too.
+            if (n.X < -n.Size * 0.5f || n.X > _width + n.Size * 0.5f) return n;
+            float left = System.Math.Max(System.Math.Min(n.X - w * 0.5f, _width - w), 0f), most = (w + n.Size) * 0.5f;
+            n.Aside = float.IsInfinity(_width) ? 0f : System.Math.Min(most, System.Math.Max(-most, left + w * 0.5f - n.X));
+            // A line or two further down only what is in sight is named: nobody would see what the name belongs to.
+            int places = n.Y >= 0f && n.Y <= _height ? 4 : 2;
+            for (int i = 0; i < places; i++)
             {
                 n.Top = i == 1 ? -n.Size * 0.5f - line : n.Size * 0.5f + (i > 1 ? i - 1 : 0) * line;
-                // A symbol that has gone over the edge takes its name with it; one in sight has the whole of it or none.
-                if (within && (n.Y + n.Top < 0f || n.Y + n.Top + line > _height)) continue;
+                // The whole of it or none.
+                if (n.Y + n.Top < 0f || n.Y + n.Top + line > _height) continue;
                 var r = new PanelRect(n.X + n.Aside - w * 0.5f, n.Y + n.Top, w, line);
                 bool free = true;
                 foreach ((PanelRect place, string text) in _taken)

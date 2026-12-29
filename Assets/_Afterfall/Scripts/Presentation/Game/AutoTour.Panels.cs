@@ -189,11 +189,9 @@ namespace Afterfall.Presentation
             foreach (Label name in view.Query<Label>(className: "map-sym-label").ToList())
             {
                 Rect at = name.worldBound, all = view.worldBound;
-                float sign = name.parent.worldBound.x;
-                if (name.resolvedStyle.display == DisplayStyle.None || sign < all.xMin || sign > all.xMax) continue;
+                if (name.resolvedStyle.display == DisplayStyle.None) continue;
+                if (at.yMin < all.yMin - 3f || at.yMax > all.yMax + 3f) yield return $"the name '{name.text}' runs out of the map at its upper or lower edge";
                 if (at.xMin < all.xMin - 3f || at.xMax > all.xMax + 3f) yield return $"the name '{name.text}' runs out of the map at its side";
-                float height = name.parent.worldBound.y;
-                if (height >= all.yMin && height <= all.yMax && (at.yMin < all.yMin - 3f || at.yMax > all.yMax + 3f)) yield return $"the name '{name.text}' runs out of the map at its upper or lower edge";
             }
         }
 
