@@ -358,11 +358,10 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
     }
     s.albedo = lerp(s.albedo, frame, open * bar);
     s.albedo = lerp(s.albedo, F0, shine);
-    // Near the eye a pixel on the edge of a bar is the one or the other: half a mirror, half as smooth, would glint in the moon brighter
+    s.metallic = lerp(s.metallic, 1.0h, shine);
+    // Near the eye a pixel on the edge of a bar is as smooth as the one or the other: half as smooth it would glint in the moon brighter
     // than either, a row of white stitches along every frame.
-    half mirror = lerp(step(0.5h, shine), shine, afar);
-    s.metallic = lerp(s.metallic, 1.0h, mirror);
-    s.smoothness = lerp(s.smoothness, 0.92h, mirror);
+    s.smoothness = lerp(s.smoothness, 0.92h, lerp(step(0.5h, shine), shine, afar));
     s.occlusion = lerp(s.occlusion, 1.0h, shine);
     s.emission += room * (1.0h - reflect_) * shine;
     // No two panes hang quite true, so each mirrors its own piece of the sky.
