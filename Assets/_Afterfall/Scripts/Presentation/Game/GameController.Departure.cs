@@ -86,14 +86,21 @@ namespace Afterfall.Presentation
         private static readonly GamepadButton[] PadButtons =
         {
             GamepadButton.South, GamepadButton.East, GamepadButton.West, GamepadButton.North, GamepadButton.LeftShoulder, GamepadButton.RightShoulder,
-            GamepadButton.LeftTrigger, GamepadButton.RightTrigger, GamepadButton.Start, GamepadButton.Select, GamepadButton.DpadUp, GamepadButton.DpadDown
+            GamepadButton.LeftTrigger, GamepadButton.RightTrigger, GamepadButton.Start, GamepadButton.Select, GamepadButton.DpadUp, GamepadButton.DpadDown,
+            GamepadButton.DpadLeft, GamepadButton.DpadRight, GamepadButton.LeftStick, GamepadButton.RightStick
         };
 
+        /// <summary>Any key or button at all, also while another is held down.</summary>
         private static bool AnythingPressed()
         {
-            if (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) return true;
+            Keyboard keys = Keyboard.current;
+            // The key that stands for all of them goes down only once, with the first.
+            if (keys != null && keys.anyKey.isPressed)
+                for (int i = 0; i < keys.allKeys.Count; i++)
+                    if (keys.allKeys[i] != null && keys.allKeys[i].wasPressedThisFrame) return true;
             Mouse mouse = Mouse.current;
-            if (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame || mouse.middleButton.wasPressedThisFrame)) return true;
+            if (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame || mouse.middleButton.wasPressedThisFrame ||
+                mouse.forwardButton.wasPressedThisFrame || mouse.backButton.wasPressedThisFrame)) return true;
             Gamepad pad = Gamepad.current;
             if (pad == null) return false;
             foreach (GamepadButton button in PadButtons)
