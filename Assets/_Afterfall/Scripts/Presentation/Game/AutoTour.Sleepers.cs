@@ -22,17 +22,32 @@ namespace Afterfall.Presentation
         /// <summary>The beds of the pictures: a building, and the item that was set down where it is one.</summary>
         private static readonly (string Def, string Item)[] BedsToTry =
         {
-            ("bed", ""), ("bed_double", ""), ("laid_sleeping_bag", ""), ("placed_bed", "folding_cot"), ("placed_bed", "single_mattress"), ("placed_bed", "hospital_gurney"), ("pitched_improvised_tent", "")
+            ("bed", ""), ("bed_double", ""), ("laid_sleeping_bag", ""), ("placed_bed", "folding_cot"), ("placed_bed", "single_mattress"), ("placed_bed", "hospital_gurney"), ("pitched_improvised_tent", ""),
+            ("pitched_tent", "")
         };
 
         /// <summary>How high the hips and the head are over what is lain on, and whether that is a body lying on it.</summary>
-        private static bool LiesOn(HumanoidRig rig, Structure bed, Berth b, out string how)
+        private static bool LiesOn(GameController gc, HumanoidRig rig, Vec3 bed, Berth b, out string how)
         {
-            float hips = rig.HipsPosition.y - bed.Position.Y - b.Height, head = rig.HeadCentre.y - bed.Position.Y - b.Height;
+            // Whoever lies on the ground lies on the bag or on the ground that comes up through it, whichever is higher there.
+            float Over(Vector3 p)
+            {
+                float top = bed.Y + b.Height;
+                return p.y - (b.OnGround ? Mathf.Max(top, gc.GroundHeight(p) + Mathf.Min(b.Height, 0.02f)) : top);
+            }
+            float hips = Over(rig.HipsPosition), head = Over(rig.HeadCentre), uneven = b.OnGround ? 0.04f : 0f;
             how = $"hips {hips * 100f:0} cm and head {head * 100f:0} cm over the mattress";
-            // A bag on uneven ground lies on whatever is higher; against a back rest the head is up.
-            float slope = b.OnGround ? 0.25f : 0f;
-            return hips > 0.05f - slope && hips < 0.18f + slope && head > 0.05f - slope && head < (b.Recline > 0f ? 0.65f : 0.27f + slope);
+            // Against a back rest the head is up.
+            return hips > 0.06f - uneven && hips < 0.15f + uneven && head > 0.08f - uneven && head < (b.Recline > 0f ? 0.55f : 0.23f + uneven);
+        }
+
+        /// <summary>Whether what is bumped into and run over is where the body lies, and not beside the bed.</summary>
+        private static bool IsHitWhereTheyLie(ColonistView view)
+        {
+            Vector3 hips = view.Rig.HipsPosition, off = view.Underfoot - hips;
+            foreach (Collider c in Physics.OverlapSphere(hips, 0.15f, Layers.Mask(Layers.Character), QueryTriggerInteraction.Ignore))
+                if (c.GetComponentInParent<ColonistView>() == view) return off.x * off.x + off.z * off.z < 0.09f;
+            return false;
         }
 
         private static Structure MakeBed(GameController gc, string def, string item, Vector3 at, float yaw)
@@ -104,7 +119,7 @@ namespace Afterfall.Presentation
                     {
                         // The bed goes away under them: down to the ground, up, and on to the next.
                         Structure old = bed;
-                        bed = MakeBed(gc, def, item, at + (i % 2 == 0 ? Vector3.zero : new Vector3(0f, 0f, 3f)), 20f);
+                        bed = MakeBed(gc, def, item, i % 2 == 0 ? at : Ground(gc, at + new Vector3(0f, 0f, 3f)) - Vector3.up * 0.05f, 20f);
                         c.HomeBed = bed.Id;
                         s.World.RemoveStructure(old.Id);
                         yield return UntilThey(() => !view.Abed, 12f);
@@ -115,15 +130,19 @@ namespace Afterfall.Presentation
                     {
                         yield return UntilThey(() => view.Abed, 40f);
                         yield return Seconds(1.6f);
-                        LookAtBed(side, view, bed);
+                        LookAtBed(side, view, bed, default);
                         yield return Capture("condition_80_going_to_bed");
                     }
                     yield return UntilThey(() => view.LiesInBed, 40f);
-                    yield return Seconds(0.6f);
+                    // Long enough for the next orders of the settlement: they stay where they are.
+                    yield return Seconds(2f);
                     Berth b = Berths.Of(s.Content.Building(def), item.Length > 0 ? s.Content.Items.Get(item) : null);
-                    bool lies = LiesOn(view.Rig, bed, b, out string how);
+                    bool lies = LiesOn(gc, view.Rig, bed.Position, b, out string how);
                     Check(view.LiesInBed && lies && fastest < 6f, $"{c.Name} sleeps on the {name}: {how}, on the way at most {fastest:0.0} m/s");
-                    LookAtBed(side, view, bed);
+                    Check(IsHitWhereTheyLie(view), "Whoever bumps into them there meets the body, not the place beside the bed");
+                    LookAtBed(side, view, bed, b);
+                    // Into a tent, with the lantern held before it.
+                    if (b.ByTheFoot || b.Side != 0) lamp.transform.position = side.transform.position + Vector3.up * 0.3f;
                     yield return Seconds(0.3f);
                     yield return Capture($"condition_8{i + 1}_asleep_{name}_by_night");
                     if (i != 0 && i != 3) continue;
@@ -132,7 +151,7 @@ namespace Afterfall.Presentation
                     lamp.enabled = false;
                     SkipTo(gc, 14.0);
                     yield return Seconds(1f);
-                    Check(LiesOn(view.Rig, bed, b, out how), $"The same by day: {how}");
+                    Check(LiesOn(gc, view.Rig, bed.Position, b, out how), $"The same by day: {how}");
                     yield return Capture($"condition_8{i + 1}_asleep_{name}_by_day");
                     SkipTo(gc, 21.5);
                     lamp.enabled = true;
@@ -167,14 +186,68 @@ namespace Afterfall.Presentation
             }
         }
 
-        /// <summary>From beside the bed, a little above the mattress.</summary>
-        private static void LookAtBed(Camera side, ColonistView view, Structure bed)
+        /// <summary>The survivor on what nobody else sleeps on: a futon they have set down, and the bare ground.</summary>
+        private IEnumerator SurvivorLies(GameController gc)
         {
-            Vector3 middle = view.LiesInBed ? view.FocusPoint : bed.Position.ToUnity() + Vector3.up * 0.7f;
-            Vector3 along = view.LiesInBed ? Vector3.ProjectOnPlane(view.Rig.HeadCentre - view.Rig.HipsPosition, Vector3.up).normalized : bed.Position.ToUnity() - middle;
-            if (along.sqrMagnitude < 0.5f) along = Vector3.right;
-            Vector3 from = middle + Vector3.Cross(Vector3.up, along) * 3.4f + Vector3.up * 0.45f;
-            Look(side, from, middle);
+            GameSession s = gc.Session;
+            PlayerCharacter me = gc.Player;
+            SkipTo(gc, 14.0);
+            OpenGround(gc, me.transform.position, out Vector3 spot, out Vector3 forward);
+            StandAndLook(gc, spot, spot + forward * 4f);
+            yield return Seconds(1f);
+            Camera side = SideCamera(gc);
+            side.fieldOfView = 34f;
+            Structure futon = MakeBed(gc, FurnitureRules.Placed, "futon", Ground(gc, spot + forward * 1.3f) - Vector3.up * 0.05f, Mathf.Atan2(-forward.x, -forward.z) * Mathf.Rad2Deg);
+            try
+            {
+                yield return Seconds(0.5f);
+                bool couch = GameSession.TrySpotOn(s.PlacedUse(futon) ?? "", futon.Position, out SleepSpot onIt);
+                Check(couch, "A futon that was set down is slept on");
+                foreach (bool ground in new[] { false, true })
+                {
+                    Berth b = ground ? Berths.Floor() : Berths.Fitted("sofa", 1.9f, 0.9f);
+                    string where = ground ? "the_ground" : "a_futon";
+                    me.LieDown(ground ? s.SpotHere() : onIt);
+                    for (float end = Time.realtimeSinceStartup + P(12f); !me.LiesInBed && Time.realtimeSinceStartup < end;) yield return null;
+                    yield return Seconds(0.6f);
+                    bool lies = LiesOn(gc, me.Rig, ground ? s.Player.Position : futon.Position, b, out string how);
+                    Check(me.LiesInBed && lies, $"The survivor lies on {where.Replace('_', ' ')}: {how}");
+                    LookAtLying(side, me.Rig, b);
+                    yield return Seconds(0.3f);
+                    yield return Capture("condition_8_survivor_on_" + where);
+                    side.enabled = false;
+                    me.GetUp(false);
+                    for (float end = Time.realtimeSinceStartup + P(12f); me.Abed && Time.realtimeSinceStartup < end;) yield return null;
+                    Check(!me.Abed, "On their feet again");
+                }
+            }
+            finally
+            {
+                Object.Destroy(side.gameObject);
+                s.World.RemoveStructure(futon.Id);
+                me.LeaveBed();
+            }
+        }
+
+        /// <summary>From beside the bed, a little above the mattress, or the bed itself while nobody lies on it.</summary>
+        private static void LookAtBed(Camera side, ColonistView view, Structure bed, Berth b)
+        {
+            if (view.LiesInBed)
+            {
+                LookAtLying(side, view.Rig, b);
+                return;
+            }
+            Vector3 middle = bed.Position.ToUnity() + Vector3.up * 0.7f;
+            Look(side, middle + new Vector3(0f, 0.45f, -3.4f), middle);
+            side.enabled = true;
+        }
+
+        /// <summary>From the side the bed is got into from: over the foot end, or where neither a back nor a tarp is in the way.</summary>
+        private static void LookAtLying(Camera side, HumanoidRig rig, Berth b)
+        {
+            Vector3 middle = Vector3.Lerp(rig.HipsPosition, rig.HeadCentre, 0.3f), along = Vector3.ProjectOnPlane(rig.HeadCentre - rig.HipsPosition, Vector3.up).normalized;
+            Vector3 right = Vector3.Cross(along, Vector3.up), off = b.ByTheFoot && b.Height > 0f ? -along : b.Side > 0 ? right : -right;
+            Look(side, middle + off * 3.4f + Vector3.up * 0.45f, middle);
             side.enabled = true;
         }
     }
