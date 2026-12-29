@@ -252,15 +252,23 @@ namespace Afterfall.Presentation
             Check((gc.CurrentPrompt ?? "").Contains("Silence"), "At the panel: " + (gc.CurrentPrompt ?? "nothing"));
             yield return Seconds(0.5f);
             yield return Capture("sc18_alarm_panel");
-            float t = 0f;
-            OpResult quiet = OpResult.Fail("none", "");
-            while (w.Alarms.Count > 0 && t < 12f)
+            // What the held key calls, as often as it does.
+            AlarmPanel box = Object.FindObjectsByType<AlarmPanel>(FindObjectsSortMode.None).OrderBy(p => (p.FocusPoint - panel).sqrMagnitude).FirstOrDefault();
+            float t = 0f, tick = 0f;
+            bool hands = false;
+            while (box != null && w.Alarms.Count > 0 && t < 12f)
             {
-                quiet = s.SilenceAlarm(alarm.Key, Time.deltaTime);
                 t += Time.deltaTime;
+                tick += Time.deltaTime;
+                if (tick >= 0.25f)
+                {
+                    box.InteractHeld(gc, tick);
+                    tick = 0f;
+                }
+                hands |= gc.Player.Rig.Action == BodyAction.Reach;
                 yield return null;
             }
-            Check(w.Alarms.Count == 0, $"Silenced it in {t:0.0} s: {quiet.Message}");
+            Check(w.Alarms.Count == 0 && hands, $"Silenced it in {t:0.0} s, the hand at it");
         }
 
         /// <summary>The buildings of the nine chunks around the starting house.</summary>
