@@ -2168,6 +2168,37 @@ namespace Afterfall.Presentation
                 q => Mathf.Repeat(q.x * 45f + q.y * 8f, 1f) < 0.18f ? Sculpt.Lin(0.1f, 0.1f, 0.1f) : Sculpt.Lin(0.2f, 0.2f, 0.19f));
         }
 
+        /// <summary>A drawing rolled up, the blue side out: the white frame of the sheet at both ends, its loose edge along the roll, and a string round it.</summary>
+        private static void Blueprint(Func<CharacterSurface, MeshBuilder> B)
+        {
+            const float from = -0.15f, to = 0.25f, r = 0.0175f;
+            Color blue = Sculpt.Lin(0.17f, 0.36f, 0.62f), line = Sculpt.Lin(0.84f, 0.9f, 0.97f), back = Sculpt.Lin(0.9f, 0.87f, 0.78f);
+            MeshBuilder paper = B(CharacterSurface.Canvas);
+            // Rings close together where a line begins and ends, for the colours are those of the corners.
+            var at = new[] { from, from + 0.014f, from + 0.0145f, from + 0.0165f, from + 0.017f, 0.02f, to - 0.017f, to - 0.0165f, to - 0.0145f, to - 0.014f, to };
+            var path = new Vector3[at.Length];
+            var round = new float[at.Length];
+            for (int i = 0; i < at.Length; i++)
+            {
+                path[i] = new Vector3(at[i], 0f, 0f);
+                round[i] = r;
+            }
+            bool Frame(float x) => (x > from + 0.0142f && x < from + 0.0168f) || (x < to - 0.0142f && x > to - 0.0168f);
+            Sculpt.Tube(paper, path, round, round, Vector3.up, 14, q => Frame(q.x) ? line : blue);
+            // The loose edge, and the layers of paper seen from the ends.
+            paper.Color = back;
+            Sculpt.Box(paper, new Vector3((from + to) * 0.5f, r + 0.0004f, 0.004f), new Vector3(to - from - 0.002f, 0.0012f, 0.0035f), null, 0.0004f);
+            foreach (float x in new[] { from, to })
+            {
+                float outward = x == from ? -1f : 1f;
+                paper.Color = back;
+                Sculpt.Cylinder(paper, new Vector3(x, 0f, 0f), new Vector3(x + outward * 0.0008f, 0f, 0f), r - 0.001f, 14);
+                paper.Color = Sculpt.Lin(0.2f, 0.19f, 0.17f);
+                Sculpt.Cylinder(paper, new Vector3(x, 0f, 0f), new Vector3(x + outward * 0.0014f, 0f, 0f), r * 0.45f, 10);
+            }
+            Sculpt.Loop(B(CharacterSurface.Twine), new Vector3(0.12f, 0f, 0f), Vector3.up, Vector3.forward, r + 0.001f, r + 0.001f, 0.0025f, 0.003f, 14, Cord);
+        }
+
         private static float[] Same3(float v) => new[] { v, v, v };
 
         /// <summary>Resources and supplies: a log, a rock, a fibre sheaf, a bottle, a can, or a tied cloth bundle in the item's colour.</summary>
@@ -2226,6 +2257,11 @@ namespace Afterfall.Presentation
                     new Ring(-0.055f, 0.034f, 0.034f, 0.034f, 2f), new Ring(-0.05f, 0.036f, 0.036f, 0.036f, 2f), new Ring(0.05f, 0.036f, 0.036f, 0.036f, 2f),
                     new Ring(0.055f, 0.034f, 0.034f, 0.034f, 2f)
                 }, 16, q => Mathf.Abs(q.y) < 0.042f ? tint : Bright, true, true);
+                return;
+            }
+            if (item.HasTag("schematic"))
+            {
+                Blueprint(B);
                 return;
             }
             // A cloth bundle tied at the neck, in the item's colour.
