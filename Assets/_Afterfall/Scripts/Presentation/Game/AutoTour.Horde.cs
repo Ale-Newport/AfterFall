@@ -117,8 +117,7 @@ namespace Afterfall.Presentation
         /// </summary>
         private static void Calm(GameController gc, List<ZombieState> crowd)
         {
-            gc.Session.Player.Vitals.Health = 100f;
-            gc.Session.Player.Vitals.Wounds.Clear();
+            Unharmed(gc);
             foreach (ZombieState z in crowd)
             {
                 z.Mode = ZombieMode.Idle;
@@ -127,10 +126,17 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>Whole again, also what would bleed on: a wound is not healed by health, and many of them kill within a picture.</summary>
+        private static void Unharmed(GameController gc)
+        {
+            gc.Session.Player.Vitals.Health = 100f;
+            gc.Session.Player.Vitals.Wounds.Clear();
+        }
+
         private static void Chase(GameController gc, List<ZombieState> crowd)
         {
             PlayerState player = gc.Session.Player;
-            player.Vitals.Health = 100f;
+            Unharmed(gc);
             foreach (ZombieState z in crowd)
             {
                 if (z.IsDead || z.Mode == ZombieMode.Attack) continue;
@@ -231,7 +237,7 @@ namespace Afterfall.Presentation
             yield return Alive(gc, 20f, null);
             Check(born > 10 && seen == 0, $"{born} infected stepped out around the survivor, {seen} of them in the picture; {s.Zombies.AliveCount} of at most {s.Population.ActiveCap} about");
             yield return Capture("horde_living_street");
-            yield return MeasureFrames($"avenue at night with its own {s.Zombies.AliveCount} infected", HordeSeconds, () => s.Player.Vitals.Health = 100f);
+            yield return MeasureFrames($"avenue at night with its own {s.Zombies.AliveCount} infected", HordeSeconds, () => Unharmed(gc));
 
             s.EmitNoise(s.World.Layout.Ground(here.X, here.Z), 90f, "device");
             int drawn = s.World.Population.Groups.Sum(g => g.Count);
@@ -256,15 +262,16 @@ namespace Afterfall.Presentation
             Check(warnings.Any(w => w.Contains("horde")), $"A horde of {strong} is announced: {warnings.LastOrDefault()}");
             Check(seen == 0, $"and still nobody appeared in the picture ({seen} of {born})");
             StandAndLook(gc, gc.Player.transform.position, horde.Position.ToUnity());
-            yield return Seconds(0.8f);
+            yield return Alive(gc, 0.8f, null);
             // Over the survivor's shoulder and higher up, whatever wall the usual camera has behind it.
             Vector3 me = gc.Player.transform.position, comes = Flat(horde.Position.ToUnity() - me).normalized;
             Camera high = SideCamera(gc);
             Look(high, me - comes * 4.2f + Vector3.Cross(Vector3.up, comes) * 1.6f + Vector3.up * 2.9f, me + comes * 9f + Vector3.up * 0.8f);
             high.enabled = true;
+            Check(!s.Player.Vitals.IsDead, "The survivor lives to see it");
             yield return Capture("horde_arrives");
             UnityEngine.Object.Destroy(high.gameObject);
-            yield return MeasureFrames("a horde on the avenue at night", HordeSeconds, () => s.Player.Vitals.Health = 100f);
+            yield return MeasureFrames("a horde on the avenue at night", HordeSeconds, () => Unharmed(gc));
             // Nobody keeps the survivor whole any more: the streets give out no others, or whatever scene comes next begins with a dead one.
             s.Threats.SpawningEnabled = false;
             RemoveZombies(gc);
@@ -277,7 +284,7 @@ namespace Afterfall.Presentation
             float limit = Time.realtimeSinceStartup + P(seconds * 3f);
             while (gc.Session.Now < end && Time.realtimeSinceStartup < limit && (until == null || !until()))
             {
-                gc.Session.Player.Vitals.Health = 100f;
+                Unharmed(gc);
                 yield return null;
             }
         }

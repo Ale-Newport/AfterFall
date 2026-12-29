@@ -57,14 +57,14 @@ namespace Afterfall.Presentation
 
             Vector3 centre = layout.Ground(1360, 6970).ToUnity();
             VehicleView car = null;
-            IEnumerator View(string name, Vector3 from, Vector3 to, float angle = 61f, float settle = 1.5f)
+            IEnumerator View(string name, Vector3 from, Vector3 to, float angle = 61f, float settle = 1.5f, bool traffic = true)
             {
                 camera.fieldOfView = angle;
                 camera.transform.position = centre + from;
                 camera.transform.LookAt(centre + to);
                 yield return Seconds(settle);
                 // No van right before the lens, if it moves on in time.
-                yield return Until(() => OpenView(gc, centre + from, centre + to), P(12f));
+                if (traffic) yield return Until(() => OpenView(gc, centre + from, centre + to), P(12f));
                 yield return Capture(name);
             }
             IEnumerator Street(string light)
@@ -86,8 +86,10 @@ namespace Afterfall.Presentation
                 Check(gc.Player.Vehicle == car, "Back at the wheel: " + light);
                 Vector3 At(float x, float y, float z) => car.transform.TransformPoint(new Vector3(x, y, z)) - centre;
                 yield return Seconds(1.5f);
-                yield return View(light + "_at_wheel", At(-4.3f, 1.6f, 5f), At(0f, 1f, 0f), 54f, 0.1f);
-                yield return View(light + "_driving", At(0f, 2.3f, -6.8f), At(0f, 0.9f, 14f), 64f, 0.1f);
+                // The cars around change to another level of detail when the camera leaps, and dissolve into dots for half a second.
+                yield return View(light + "_at_wheel", At(-4.3f, 1.6f, 5f), At(0f, 1f, 0f), 54f, 0.8f);
+                // Over the roof, right behind it: whoever is held up by it stands behind the lens.
+                yield return View(light + "_driving", At(0f, 3.2f, -5f), At(0f, 0.9f, 14f), 64f, 0.8f, false);
                 gc.ExitVehicle(true);
                 yield return Seconds(0.5f);
             }

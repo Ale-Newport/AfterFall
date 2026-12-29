@@ -24,17 +24,22 @@ namespace Afterfall.Presentation
             SkipTo(gc, 11.0);
             yield return Visit(gc, home.Door.ToUnity(), home.Name);
 
-            // The fullest wall of every room on the ground floor that has one.
+            // The fullest wall of every room on the ground floor that has one. An outer wall runs past several rooms.
             List<WallPatch> all = WallSpace.Standing(plan, 0);
             WallSpace.Prints(plan, 0, all);
             foreach (PlanDecor d in plan.Decor)
                 if (d.Floor == 0 && d.Kind == "picture" && WallSpace.Picture(plan, d, out WallPatch picture)) all.Add(picture);
             int shot = 1;
             var seen = new HashSet<PlanRoom>();
-            foreach (IGrouping<(PlanWall, int), WallPatch> wall in all.Where(o => o.Hangs).GroupBy(o => (o.Wall, o.Face)).OrderByDescending(g => g.Count()))
+            PlanRoom RoomOf(WallPatch o)
+            {
+                (float ox, float oz) = Before(o, 0.3f);
+                return plan.RoomAt(0, ox, oz);
+            }
+            foreach (IGrouping<(PlanWall, int, PlanRoom Room), WallPatch> wall in all.Where(o => o.Hangs).GroupBy(o => (o.Wall, o.Face, RoomOf(o))).OrderByDescending(g => g.Count()))
             {
                 (float x, float z) = Before(wall.First(), 0.3f);
-                PlanRoom room = plan.RoomAt(0, x, z);
+                PlanRoom room = wall.Key.Room;
                 if (room == null || shot > 3 || !seen.Add(room)) continue;
                 List<Vector3> on = wall.Select(o => On(house, o)).ToList();
                 Vector3 middle = on.Aggregate((a, b) => a + b) / on.Count;
