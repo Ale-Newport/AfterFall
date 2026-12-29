@@ -7,9 +7,10 @@ namespace Afterfall.Presentation.UI
     public sealed class LiftWindow : WindowBase
     {
         public LiftWindow(UiManager ui, GameController gc, CityBuildingViews views, string buildingId, PlacedPlan building, int current)
-            : base(ui, gc, building.Plan.Name + " · elevator", "window--menu")
+            : base(ui, gc, "Elevator", "window--menu")
         {
-            Root.Add(UiKit.Text($"{building.Plan.Floors} floors. You are on floor {AddressWords.Floor(current)}.", "muted"));
+            // The name of the house stands where it can go on in a second line: many are longer than the head of so narrow a window.
+            Root.Add(UiKit.Text($"{building.Plan.Name}, {building.Plan.Floors} floors. You are on floor {AddressWords.Floor(current)}.", "muted"));
             var floors = Root.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
             var grid = floors.Put(UiKit.Div("row", "wrap-row"));
             for (int f = building.Plan.Floors - 1; f >= 0; f--)
