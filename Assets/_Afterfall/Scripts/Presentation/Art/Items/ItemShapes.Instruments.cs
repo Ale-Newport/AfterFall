@@ -281,8 +281,11 @@ namespace Afterfall.Presentation.Art.Items
                 horn.At(0.045f + 0.06f * t * t, 0.24f * t, shell);
             }
             horn.Lathe(m, at * Xf.Move(0.02f, 0f, 0f) * Xf.RotZ(-90f), 28, false, false);
+            var mouth = new Profile();
+            for (int i = 10; i >= 4; i--) mouth.At(0.043f + 0.06f * i * i / 100f, 0.024f * i, shell.Darker(0.15f));
+            mouth.Lathe(m, at * Xf.Move(0.02f, 0f, 0f) * Xf.RotZ(-90f), 28, false, false);
             Prim.Torus(m, at * Xf.Move(0.26f, 0f, 0f) * Xf.RotZ(-90f), 0.104f, 0.006f, 28, 6, shell.Darker(0.1f));
-            Prim.Disc(m, at * Xf.Move(0.14f, 0f, 0f) * Xf.RotZ(-90f), 0.075f, 0f, 24, P3.Up, grille);
+            Prim.Disc(m, at * Xf.Move(0.14f, 0f, 0f) * Xf.RotZ(-90f), 0.059f, 0f, 28, P3.Up, grille);
             new Profile().At(0.0001f, 0f, shell).At(0.05f, 0f, shell).At(0.055f, 0.02f, shell).At(0.055f, 0.1f, shell).At(0.045f, 0.12f, shell)
                 .Lathe(m, at * Xf.Move(-0.1f, 0f, 0f) * Xf.RotZ(-90f), 24, true, false);
             // Pistol grip and trigger under the body, a strap ring on top.

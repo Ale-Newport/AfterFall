@@ -65,7 +65,7 @@
       "kind": "cloth",
       "albedo": "Textures/male_worksuit01_diffuse",
       "normal": "Textures/male_worksuit01_normal",
-      "triangles": 1535,
+      "triangles": 1536,
       "lod": 1,
       "expressions": []
     },
@@ -74,7 +74,7 @@
       "kind": "cloth",
       "albedo": "Textures/shoes06_diffuse",
       "normal": "",
-      "triangles": 3064,
+      "triangles": 2872,
       "lod": 0,
       "expressions": []
     },
@@ -83,7 +83,7 @@
       "kind": "cloth",
       "albedo": "Textures/shoes06_diffuse",
       "normal": "",
-      "triangles": 674,
+      "triangles": 631,
       "lod": 1,
       "expressions": []
     },
@@ -134,8 +134,8 @@
       "expressions": []
     }
   ],
-  "triangles": 31058,
-  "lod1_triangles": 6851,
+  "triangles": 30866,
+  "lod1_triangles": 6809,
   "expressions": [
     "blink",
     "smile",
@@ -143,6 +143,13 @@
     "snarl",
     "mouth_open"
   ],
+  "fit": {
+    "hairUnderClothes": 0.0,
+    "eyesBehindHair": 0.0,
+    "scalpThroughHair": 0.0,
+    "hairThroughHat": 0.0,
+    "shoesThroughTrousers": 0.0
+  },
   "assets": {
     "proxy": "male_generic",
     "skin": "middleage_caucasian_male",

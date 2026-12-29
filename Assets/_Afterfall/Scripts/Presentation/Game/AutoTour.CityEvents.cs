@@ -441,6 +441,9 @@ namespace Afterfall.Presentation
             PlaceCamera(gc, Before(), Front(1f) + Vector3.up * 1.3f, 62);
             yield return Seconds(1f);
             yield return Capture("evacuation_1_open");
+            HumanoidRig[] people = gc.Evacuation.Root.GetComponentsInChildren<HumanoidRig>();
+            Check(people.Length == 5 && !people.Any(r => InTheSurvivorsClothes(gc, r) || r.ModelName == gc.Player.Rig.ModelName),
+                $"{people.Length} people at the post, none of them in the survivor's clothes: " + string.Join(", ", people.Select(r => r.ModelName)));
             PlaceCamera(gc, Front(-9f, 13f) + Vector3.up * 5f, Front(0f) + Vector3.up, 58);
             yield return Seconds(.5f);
             yield return Capture("evacuation_2_behind");

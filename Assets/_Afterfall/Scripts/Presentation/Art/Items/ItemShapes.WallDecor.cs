@@ -522,6 +522,7 @@ namespace Afterfall.Presentation.Art.Items
                 m.Surface = ItemSurface.Metal;
                 Prim.Tube(m, Xf.Identity, ring, new[] { Math.Min(0.02f, d * 0.5f) }, 8, frame, false);
                 Prim.Disc(m, Xf.Move(0f, h * 0.5f, -d * 0.5f + 0.004f) * Xf.Scale(rx, ry, 1f) * Xf.RotX(90f), 1f, 0f, 32, P3.Up, frame.Darker(0.4f));
+                Prim.Disc(m, Xf.Move(0f, h * 0.5f, -d * 0.5f + 0.004f) * Xf.Scale(rx, ry, 1f) * Xf.RotX(-90f), 1f, 0f, 32, P3.Up, frame.Darker(0.4f));
                 m.Surface = ItemSurface.Glass;
                 Prim.Disc(m, Xf.Move(0f, h * 0.5f, 0f) * Xf.Scale(rx - 0.01f, ry - 0.01f, 1f) * Xf.RotX(90f), 1f, 0f, 32, P3.Up, glass);
                 Prim.Disc(m, Xf.Move(-rx * 0.25f, h * 0.5f + ry * 0.2f, 0.001f) * Xf.Scale(rx * 0.12f, ry * 0.35f, 1f) * Xf.RotX(90f), 1f, 0f, 16, P3.Up, shine);

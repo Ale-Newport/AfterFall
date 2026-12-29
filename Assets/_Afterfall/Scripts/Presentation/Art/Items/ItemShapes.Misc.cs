@@ -823,7 +823,7 @@ namespace Afterfall.Presentation.Art.Items
             MiscSlantCylinder(m, at * Xf.Move(0f, 0.05f, 0f), r * 0.68f, 0.026f, 0.014f, 16, stick, stick.Lighter(0.12f));
             m.Surface = ItemSurface.Metal;
             Xf cap = Xf.RotY(-45f) * Xf.Scale(s) * Xf.Move(0f, 0f, r * 2.9f);
-            Prim.Lathe(m, cap, new[] { r * 1.04f, r * 1.04f, r * 0.9f, r * 0.9f }, new[] { 0f, 0.034f, 0.034f, 0.004f }, 18, case_, null, true, false);
+            Prim.Lathe(m, cap, new[] { r * 1.04f, r * 1.04f, r * 0.9f, r * 0.9f }, new[] { 0f, 0.034f, 0.034f, 0.004f }, 18, case_);
         }
 
         /// <summary>A paddle hairbrush lying bristles up: P l (0.24 m). Colours: body, cushion, pin tips.</summary>
@@ -1809,6 +1809,7 @@ namespace Afterfall.Presentation.Art.Items
             xs.Add(x1 + neck); rs.Add(r * 0.3f); ws.Add(6f);
             xs.Add(x1 + neck + r * 0.12f); rs.Add(r * 0.42f); ws.Add(8f);
             xs.Add(x1 + neck + r * 0.22f); rs.Add(r * 0.46f); ws.Add(9f);
+            xs.Add(x1 + neck + r * 0.09f); rs.Add(r * 0.34f); ws.Add(9f);
             int rings = xs.Count;
             const int around = 24;
             m.Surface = ItemSurface.Fabric;

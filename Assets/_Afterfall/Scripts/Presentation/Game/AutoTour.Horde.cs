@@ -180,6 +180,16 @@ namespace Afterfall.Presentation
             Check(walkers.Count == 12 && models >= 6, $"{models} different models and {outfits} outfits among {walkers.Count} infected side by side");
             int runners = row.Skip(12).Select(z => gc.Sync.ZombieViewOf(z.Id)).Count(v => v != null && ZombieView.PaletteOf(s.World.Zombies[v.Id]).Runner);
             Check(runners == 4, $"{runners} runners in soaked clothes behind them");
+            List<string> twins = row.Select(z => gc.Sync.ZombieViewOf(z.Id)).Where(v => v != null && InTheSurvivorsClothes(gc, v)).Select(v => v.Rig.ModelName).ToList();
+            Check(twins.Count == 0, twins.Count == 0 ? "None of them wears the survivor's suit" : "In the survivor's suit: " + string.Join(", ", twins));
+        }
+
+        /// <summary>Whether somebody wears the very suit the survivor wears, which is his alone.</summary>
+        private static bool InTheSurvivorsClothes(GameController gc, Component body)
+        {
+            List<Texture> Suits(Component of) => of.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(r => r.name.Contains("suit") && r.sharedMaterial != null)
+                .Select(r => r.sharedMaterial.GetTexture("_BaseMap")).ToList();
+            return Suits(body).Intersect(Suits(gc.Player)).Any();
         }
 
         /// <summary>The population itself: nobody appears in the picture, a loud noise empties the streets, a horde is heard before it is seen.</summary>

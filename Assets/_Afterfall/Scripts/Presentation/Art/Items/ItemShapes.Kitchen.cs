@@ -89,8 +89,8 @@ namespace Afterfall.Presentation.Art.Items
             // A shallow hemisphere of mesh: darker bands read as the weave.
             var rings = new Rgba[7];
             for (int i = 0; i < rings.Length; i++) rings[i] = i % 2 == 0 ? mesh : dark;
-            Prim.Lathe(m, Xf.Move(cx, -r * 0.75f, 0f), new[] { 0.0005f, r * 0.45f, r * 0.72f, r * 0.88f, r * 0.97f, r, r * 0.98f },
-                new[] { 0f, r * 0.05f, r * 0.2f, r * 0.38f, r * 0.58f, r * 0.75f, r * 0.76f }, 22, mesh, rings, false, false);
+            Prim.Vessel(m, Xf.Move(cx, -r * 0.75f, 0f), new[] { 0.0005f, r * 0.45f, r * 0.72f, r * 0.88f, r * 0.97f, r, r * 0.98f },
+                new[] { 0f, r * 0.05f, r * 0.2f, r * 0.38f, r * 0.58f, r * 0.75f, r * 0.76f }, r * 0.02f, 22, mesh, rings);
             Prim.Torus(m, Xf.Move(cx, 0.001f, 0f), r * 1.01f, 0.003f, 24, 4, mesh);
             Prim.Torus(m, Xf.Move(cx + r * 1.08f, 0.001f, 0f), 0.012f, 0.0025f, 10, 4, mesh, 220f);
         }

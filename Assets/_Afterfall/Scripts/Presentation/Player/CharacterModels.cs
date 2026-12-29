@@ -20,6 +20,9 @@ namespace Afterfall.Presentation
             public string kind = "";
             public string albedo = "";
             public string normal = "";
+
+            /// <summary>The albedo on somebody who lives, where the clothes are the survivor's: those are his alone.</summary>
+            public string living = "";
             public int triangles;
             public int lod;
             public string[] expressions = Array.Empty<string>();
@@ -101,7 +104,10 @@ namespace Afterfall.Presentation
             if (!string.IsNullOrEmpty(p.Model)) return p.Model;
             if (p.Turned) infected = false;
             string[] set = infected ? (p.Female ? InfectedFemale : InfectedMale) : (p.Female ? SurvivorsFemale : SurvivorsMale);
-            int i = p.Backpack && !infected ? 0 : ((p.Variant % set.Length) + set.Length) % set.Length;
+            if (p.Backpack && !infected) return set[0];
+            int i = ((p.Variant % set.Length) + set.Length) % set.Length;
+            // Nobody else has the survivor's face.
+            if (i == 0 && set == SurvivorsMale) i = 1 + Mathf.Abs(p.Variant / set.Length) % (set.Length - 1);
             return set[i];
         }
 
@@ -203,13 +209,15 @@ namespace Afterfall.Presentation
             if (infected && part.kind == "eyes") return Glowing();
             int tone = infected && part.kind == "skin" ? tintIndex >> ToneShift : 0;
             tintIndex = part.kind == "cloth" ? tintIndex & ((1 << ToneShift) - 1) : 0;
-            string key = $"{part.kind}:{part.albedo}:{part.normal}:{(infected ? 1 : 0)}:{tintIndex}{(tone > 0 ? ":" + tone : "")}";
+            // Who turned still wears what they wore: only the usual infected have dyes.
+            string cloth = string.IsNullOrEmpty(part.living) || (infected && tintIndex >= DyeTint) ? part.albedo : part.living;
+            string key = $"{part.kind}:{cloth}:{part.normal}:{(infected ? 1 : 0)}:{tintIndex}{(tone > 0 ? ":" + tone : "")}";
             if (Materials.TryGetValue(key, out Material m) && m != null) return m;
             bool cutout = part.kind == "hair" || part.kind == "lashes";
             bool normal = !cutout && !string.IsNullOrEmpty(part.normal);
             Material template = cutout ? Base(ref _cutout, "AfterfallCharacterCutout") : normal ? Base(ref _normal, "AfterfallCharacterNormal") : Base(ref _opaque, "AfterfallCharacter");
             m = new Material(template) { name = "Character " + key, enableInstancing = true };
-            Texture2D dyed = infected ? Dyed(part, tintIndex) : null, albedo = dyed != null ? dyed : Resources.Load<Texture2D>(Folder + part.albedo);
+            Texture2D dyed = infected ? Dyed(part, tintIndex) : null, albedo = dyed != null ? dyed : Resources.Load<Texture2D>(Folder + cloth);
             if (albedo != null) m.SetTexture("_BaseMap", albedo);
             if (normal)
             {

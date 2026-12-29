@@ -415,6 +415,8 @@ namespace Afterfall.Presentation
             SkipTo(gc, 11.0);
             yield return Seconds(1.5f);
             Check(w.Corpses.Count == 0 && w.Graves.Count(g => g.Kind == GraveKind.Ashes) >= 3, $"{w.Graves.Count(g => g.Kind == GraveKind.Ashes)} patches of ash are left");
+            List<Vector3> heaps = FindObjectsByType<GraveView>(FindObjectsSortMode.None).Where(v => v.Shown == GraveKind.Ashes && Vector3.Distance(v.transform.position, fire) < 5f).Select(v => v.transform.Find("Ash").localScale).ToList();
+            Check(heaps.Count >= 3 && heaps.Select(h => (h.x < 0f, h.z < 0f)).Distinct().Count() == Mathf.Min(4, heaps.Count), $"The {heaps.Count} heaps of the pyre lie each another way");
             SideView(gc, side, fire, 4f, 2f, 205f);
             yield return Capture("bodies_33_ashes");
             side.enabled = false;
@@ -650,6 +652,13 @@ namespace Afterfall.Presentation
                 yield return new WaitForSeconds(0.8f);
                 Check(s.InGas && s.Player.Vitals.Health < health, $"In it, breath is short: {s.Player.Vitals.Health:0.0} health, sickness {s.Player.Vitals.Sickness:0.0}");
                 yield return Still("bodies_59_in_the_gas");
+                // At Low nothing says how far off the survivor is: the gas has to know it.
+                int quality = QualitySettings.GetQualityLevel();
+                QualitySettings.SetQualityLevel(Array.IndexOf(QualitySettings.names, "Low"), true);
+                yield return new WaitForSeconds(0.3f);
+                yield return Still("bodies_59_in_the_gas_low");
+                QualitySettings.SetQualityLevel(quality, true);
+                yield return null;
             }
             else Line("The gas had thinned before the survivor could step into it");
             yield return Until(() => w.GasClouds.Count == 0, 12f);

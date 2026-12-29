@@ -360,7 +360,7 @@ namespace Afterfall.Presentation.Art.Items
                 Prim.Cylinder(m, Xf.Move(0f, 0.04f, face * 0.3f), w * 0.33f, 0.05f, 18, Hx("#3A2214"));
                 m.Surface = ItemSurface.Plain;
                 Prim.Torus(m, Xf.Move(0f, 0.036f + 0.15f, face * 0.3f), w * 0.27f, 0.006f, 18, 4, body);
-                Prim.Torus(m, Xf.Move(w * 0.38f, 0.1f, face * 0.3f) * Xf.RotX(90f), 0.03f, 0.006f, 12, 4, body, 200f);
+                Prim.Torus(m, Xf.Move(w * 0.38f, 0.1f, face * 0.3f) * Xf.RotZ(100f) * Xf.RotX(90f), 0.03f, 0.006f, 12, 4, body, 200f);
                 Prim.Box(m, Xf.Move(w * 0.3f, 0.06f, face + 0.001f), 0.018f, 0.01f, 0.004f, Hx("#D83A2A"));
             }
             else

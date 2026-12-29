@@ -53,7 +53,7 @@ namespace Afterfall.Presentation
             }
             _pegs = new[]
             {
-                At("Head", "head"), At("Chest", "spine_03"), At("UpperArm", "upperarm_l", "lowerarm_l"), At("UpperArm", "upperarm_r", "lowerarm_r"),
+                At("Head", "head"), At("Chest", "spine_03"), At("Hips", "pelvis"), At("UpperArm", "upperarm_l", "lowerarm_l"), At("UpperArm", "upperarm_r", "lowerarm_r"),
                 At("Forearm", "lowerarm_l", "hand_l"), At("Forearm", "lowerarm_r", "hand_r")
             };
         }

@@ -12,6 +12,8 @@
 # Faces: MakeHuman's expression-unit targets (CC0, shipped in MPFB's data) are mixed into a few
 # expressions (blink, smile, pain, snarl, mouth_open) and carried from the base mesh onto the body,
 # eyes, brows, lashes and clothes as shape keys (FBX blend shapes), before the hidden skin is cut away.
+# Fit: every part is made for the bare body, so hair ran through jackets and hats, a fringe hung over an eye and socks came
+# out of trousers. fit.py puts that right once the hidden skin is cut away; a character that still has such a fault is refused.
 # Distance: every body, clothes, hair and eye part also gets a decimated copy, <part>_lod1, without
 # shape keys (brows and lashes have none), for the LODGroup the game builds.
 # Set AFTERFALL_FACE_PREVIEW=<dir> to render each expression of each character's face to PNG.
@@ -31,6 +33,9 @@ from bl_ext.blender_org.mpfb.services.clothesservice import ClothesService
 from bl_ext.blender_org.mpfb.services.humanservice import HumanService
 from bl_ext.blender_org.mpfb.services.assetservice import AssetService
 from bl_ext.blender_org.mpfb.services.targetservice import TargetService
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fit
 
 MAX_TEXTURE = 1024
 # These CC0 outfits print the MakeHuman logo on the chest; characters must not wear a brand.
@@ -379,11 +384,7 @@ def build(spec, outdir, allowed, written):
                 if part_kind(body.name, spec) == "skin":
                     set_back_legs(body, armature, hem)
 
-    parts = []
-    lods = []
     for o in meshes:
-        kind = part_kind(o.name, spec)
-        expressions = faces.get(o.name, [])
         # Bake the masks (skin hidden under clothes is deleted); keep only the armature modifier.
         for m in list(o.modifiers):
             if m.type == 'MASK':
@@ -393,6 +394,17 @@ def build(spec, outdir, allowed, written):
                     apply_modifier(o, m.name)
             elif m.type != 'ARMATURE':
                 o.modifiers.remove(m)
+
+    before, fitted = fit.Figure(armature, [(o, part_kind(o.name, spec)) for o in meshes]).repair()
+    print(f"  fit of {spec['name']}: " + ", ".join(f"{k} {before[k]} -> {fitted[k]}" for k in fitted if before[k] or fitted[k]))
+    if fit.faults(fitted):
+        raise SystemExit(f"{spec['name']} does not fit: " + "; ".join(fit.faults(fitted)))
+
+    parts = []
+    lods = []
+    for o in meshes:
+        kind = part_kind(o.name, spec)
+        expressions = faces.get(o.name, [])
         material = o.data.materials[0] if len(o.data.materials) > 0 else None
         part_name = f"{spec['name']}_{kind}" if kind in ("skin", "eyes", "hair") else o.name.replace(".", "_")
         o.name = part_name
@@ -400,14 +412,16 @@ def build(spec, outdir, allowed, written):
         albedo = save_texture(texture_of(material, False), outdir, written, False)
         normal = save_texture(texture_of(material, True), outdir, written, True) if kind in ("skin", "cloth") else ""
         o.data.calc_loop_triangles()
+        # The suit in another dye (dye_clothes.py) for somebody who lives and must not look like the survivor.
+        living = {"living": "Textures/" + dye for suit, dye in spec.get("living", {}).items() if kind == "cloth" and albedo.startswith("Textures/" + suit)}
         parts.append({"mesh": part_name, "kind": kind, "albedo": albedo, "normal": normal, "triangles": len(o.data.loop_triangles),
-                      "lod": 0, "expressions": expressions})
+                      "lod": 0, "expressions": expressions, **living})
         if kind in LOD_RATIO:
             lod = make_lod(o, kind)
             lod.data.calc_loop_triangles()
             lods.append(lod)
             parts.append({"mesh": lod.name, "kind": kind, "albedo": albedo, "normal": normal, "triangles": len(lod.data.loop_triangles),
-                          "lod": 1, "expressions": []})
+                          "lod": 1, "expressions": [], **living})
     bpy.data.objects.remove(basemesh, do_unlink=True)
     armature.name = spec["name"]
     if os.environ.get("AFTERFALL_FACE_PREVIEW"):
@@ -434,6 +448,7 @@ def build(spec, outdir, allowed, written):
         "triangles": sum(p["triangles"] for p in parts if p["lod"] == 0),
         "lod1_triangles": sum(p["triangles"] for p in parts if p["lod"] == 1),
         "expressions": list(EXPRESSIONS.keys()),
+        "fit": fitted,
         "assets": {"proxy": spec["proxy"], "skin": spec["skin"], "hair": spec["hair"], "eyebrows": spec["eyebrows"], "eyelashes": spec["eyelashes"], "clothes": spec["clothes"]},
         "source": "MakeHuman system assets (CC0) via MPFB " + mpfb_version(),
     }

@@ -82,7 +82,8 @@
       "normal": "Textures/male_worksuit01_normal",
       "triangles": 6986,
       "lod": 0,
-      "expressions": []
+      "expressions": [],
+      "living": "Textures/male_worksuit01_green"
     },
     {
       "mesh": "infected_m3_male_worksuit01_lod1",
@@ -91,14 +92,15 @@
       "normal": "Textures/male_worksuit01_normal",
       "triangles": 1536,
       "lod": 1,
-      "expressions": []
+      "expressions": [],
+      "living": "Textures/male_worksuit01_green"
     },
     {
       "mesh": "infected_m3_shoes06",
       "kind": "cloth",
       "albedo": "Textures/shoes06_diffuse",
       "normal": "",
-      "triangles": 3064,
+      "triangles": 2880,
       "lod": 0,
       "expressions": []
     },
@@ -107,7 +109,7 @@
       "kind": "cloth",
       "albedo": "Textures/shoes06_diffuse",
       "normal": "",
-      "triangles": 673,
+      "triangles": 633,
       "lod": 1,
       "expressions": []
     },
@@ -134,8 +136,8 @@
       "expressions": []
     }
   ],
-  "triangles": 14052,
-  "lod1_triangles": 3105,
+  "triangles": 13868,
+  "lod1_triangles": 3065,
   "expressions": [
     "blink",
     "smile",
@@ -143,6 +145,13 @@
     "snarl",
     "mouth_open"
   ],
+  "fit": {
+    "hairUnderClothes": 0.0,
+    "eyesBehindHair": 0.0,
+    "scalpThroughHair": 0.0,
+    "hairThroughHat": 0.0,
+    "shoesThroughTrousers": 0.0
+  },
   "assets": {
     "proxy": "male1591",
     "skin": "young_caucasian_male2",
