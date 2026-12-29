@@ -589,6 +589,31 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>
+        /// Where a camera sees a felling from the side, <paramref name="away"/> metres from the tree and <paramref name="up"/> over the ground, on the side
+        /// where less stands before it. The tree falls along <paramref name="falls"/>.
+        /// </summary>
+        private static Vector3 BesideTheFelling(GameController gc, Vec3 tree, Vector3 falls, float away, float up)
+        {
+            List<Grown> all = GrownNear(gc, tree, away + 10f);
+            all.RemoveAll(g => Vec3.DistanceXZ(g.At, tree) < 0.2f);
+            Vector3 foot = tree.ToUnity(), best = foot + Vector3.up * up;
+            float least = float.MaxValue;
+            for (int i = 0; i < 14; i++)
+            {
+                float turn = 66f + i / 2 * 9f;
+                Vector3 p = Ground(gc, foot + Quaternion.Euler(0f, i % 2 == 0 ? turn : -turn, 0f) * falls * away);
+                // What stands around the trunk's way counts as well: the picture is wide.
+                float score = InTheWoodsWay(all, p.ToSim(), tree, 0.12f, away) + 0.5f * InTheWoodsWay(all, p.ToSim(), (foot + falls * 5f).ToSim(), 0.3f, away)
+                    + Mathf.Abs(p.y - foot.y) * 0.3f + Mathf.Abs(turn - 90f) / 200f;
+                if (Physics.CheckSphere(p + Vector3.up * up, 0.5f, Layers.SolidMask, QueryTriggerInteraction.Ignore)) score += 6f;
+                if (score >= least) continue;
+                least = score;
+                best = p + Vector3.up * up;
+            }
+            return best;
+        }
+
         /// <summary>A tree of the woodland cut down with an axe as a player does it, what it gives and what stays; trunk and boulder.</summary>
         private IEnumerator NatureWork(GameController gc)
         {
@@ -644,12 +669,24 @@ namespace Afterfall.Presentation
             }
             Check(node != null && node.Depleted, $"The tree is down after {blows} blows; wood {wood0} -> {s.Player.Inventory.Count("wood")}");
             Check(gc.Woods.FallingTrees == 1, $"{gc.Woods.FallingTrees} tree falls");
+            // From the side, with the survivor beside the trunk and not before it: it falls away from whoever cut it.
+            Vector3 foot = Ground(gc, at.ToUnity()), falls = Flat(foot - gc.Player.transform.position).normalized;
+            Film(gc, true);
+            gc.Player.Rig.SetVisible(true);
+            PlaceCamera(gc, BesideTheFelling(gc, at, falls, 9f, 2.4f), foot + falls * 2.5f + Vector3.up * 2.6f, 62f);
+            yield return Seconds(0.8f);
             yield return Capture("nature_41_falling");
-            yield return Seconds(1.2f);
+            yield return Seconds(1.1f);
             yield return Capture("nature_42_down");
             yield return Until(() => gc.Woods.FallingTrees == 0, 10f);
+            PlaceCamera(gc, BesideTheFelling(gc, at, falls, 3f, 1.6f), foot + Vector3.up * 0.5f, 55f);
             yield return Seconds(0.5f);
             yield return Capture("nature_43_stump");
+            Film(gc, false);
+            // Over the stump at whatever stands behind it: it has nothing to offer, so it does not put its name there.
+            gc.CameraRig.Look(Mathf.Atan2(falls.x, falls.z) * Mathf.Rad2Deg, -12f);
+            yield return Seconds(0.6f);
+            Check(node != null && node.Depleted && !(gc.CurrentPrompt ?? "").Contains("Stump"), $"Looking past the stump at one's feet nobody is told of it (\"{gc.CurrentPrompt}\")");
             Check(FindObjectsByType<GrowthView>(FindObjectsSortMode.None).All(v => v.Slot != slot || Flat(v.transform.position - at.ToUnity()).magnitude > 0.5f), "The tree has no body of its own any more");
             // The infected walk round trunks and not through them.
             yield return Until(() => gc.NavReady && !gc.NavBaking, 20f);
