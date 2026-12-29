@@ -65,6 +65,9 @@ namespace Afterfall.Domain.World
     {
         public const float ForestCell = 8f;
 
+        /// <summary>A piece of the world wider than this (m) is an overview: woodland comes from the biomes, and the paths to the doors are left out.</summary>
+        private const float OverviewFrom = 4096f;
+
         internal struct Segment
         {
             public float Ax, Az, Bx, Bz, HalfWidth;
@@ -98,13 +101,18 @@ namespace Afterfall.Domain.World
         /// <summary>
         /// The features within a rectangle (main thread in a chunked world, whose lists grow while
         /// playing): roads, building footprints (with a chunked world's city blocks; those of the coast from its survey,
-        /// whether their chunk is made or not) and, for areas up to 4 km, an 8 m woodland grid from the trees (larger areas
-        /// take woodland from the biomes).
+        /// whether their chunk is made or not) and, for areas up to 4 km, the paths for feet and an 8 m woodland grid from the
+        /// trees (larger areas take woodland from the biomes).
         /// </summary>
         public static MapFeatures Build(WorldLayout layout, float x0, float z0, float x1, float z1)
         {
             var f = new MapFeatures();
+            bool overview = x1 - x0 > OverviewFrom;
             foreach (RoadPath r in layout.Roads)
+            {
+                // Nothing is drawn narrower than a pixel or two, which is a street there. Those to the doors would also be found only
+                // where the ground is made already, and tell that part of a town from the rest.
+                if (overview && r.FootOnly) continue;
                 for (int i = 0; i + 1 < r.Points.Count; i++)
                 {
                     Vec3 a = r.Points[i], b = r.Points[i + 1];
@@ -112,6 +120,7 @@ namespace Afterfall.Domain.World
                     if (Math.Max(a.X, b.X) < x0 - m || Math.Min(a.X, b.X) > x1 + m || Math.Max(a.Z, b.Z) < z0 - m || Math.Min(a.Z, b.Z) > z1 + m) continue;
                     f.Roads.Add(new Segment { Ax = a.X, Az = a.Z, Bx = b.X, Bz = b.Z, HalfWidth = r.Width * 0.5f, Paved = r.Paved, Rail = r.Rail });
                 }
+            }
             void Footprint(PropPlacement p)
             {
                 if (!BuildingKinds.Contains(p.Kind)) return;
@@ -132,7 +141,7 @@ namespace Afterfall.Domain.World
                     if (c.MinX > x1 || c.MinX + WorldLayout.ChunkSize < x0 || c.MinZ > z1 || c.MinZ + WorldLayout.ChunkSize < z0) continue;
                     foreach (PropPlacement p in c.Blocks) Footprint(p);
                 }
-            if (x1 - x0 > 4096f)
+            if (overview)
             {
                 f.ForestCells = 0;
                 return f;
@@ -421,7 +430,8 @@ namespace Afterfall.Domain.World
             int r0 = Clamp((int)Math.Floor((b.Cz - reach - z0) / sz), h), r1 = Clamp((int)Math.Ceiling((b.Cz + reach - z0) / sz), h);
             // Tiny buildings still show as at least a pixel or so.
             float hx = Math.Max(b.Hx, pixel * 0.7f), hz = Math.Max(b.Hz, pixel * 0.7f);
-            float edge = Math.Max(0.35f, pixel * 0.9f);
+            // The rim is about a pixel wide, but leaves the most of a house its own color where a pixel is half a house.
+            float edge = Math.Max(0.35f, Math.Min(pixel * 0.9f, 0.35f * Math.Min(b.Hx, b.Hz)));
             float aa = pixel * 0.6f;
             for (int row = r0; row < r1; row++)
             {

@@ -56,7 +56,7 @@ namespace Afterfall.Presentation
             float x = width * .5f, z = depth * .5f;
             var faces = new Faces(mesh, x, z);
             Color accent = Frontage.Trim(style);
-            if (floors >= 2 && floors < 9) Trim(faces, style, x, z, top, floors, pitched, Boarded(use), windows, wall);
+            if (floors >= 2 && floors < 9) Trim(faces, style, x, z, top, floors, pitched, use, windows, wall);
             if (pitched) return;
 
             // The cornice of a block of flats, or the bands or the fire escape at its back.
@@ -128,8 +128,9 @@ namespace Afterfall.Presentation
         private static readonly Color Canopy = new Color(.247f, .237f, .21f), Timbering = new Color(.477f, .448f, .367f);
 
         // The trim of a building of two to eight floors, as Build and Frontage.Accents make it nearby.
-        private static void Trim(Faces faces, int style, float x, float z, float top, int floors, bool pitched, bool boarded, WallWindows windows, Color wall)
+        private static void Trim(Faces faces, int style, float x, float z, float top, int floors, bool pitched, Programme use, WallWindows windows, Color wall)
         {
+            bool boarded = Boarded(use);
             const float pitch = BuildingPlans.CityFloorHeight;
             int form = (style >> 12) & 3, finish = (style >> 8) & 7, profile = (style >> 6) & 3, sides = (style >> 16) & 3;
             Color accent = Frontage.Trim(style), stone = Color.Lerp(Limestone, accent, .36f), lime = PaleStone, clay = new Color(.48f, .17f, .09f);
@@ -138,7 +139,7 @@ namespace Afterfall.Presentation
             float eave = top - (pitched ? 1f : .2f), parapet = top - (pitched ? .89f : .21f);
 
             // The corners. Two faces that meet at the edge.
-            bool stones = pitched && finish >= 6, broad = !pitched && (form == 0 || form == 3), post = Frontage.HasPosts(style, floors);
+            bool stones = pitched && finish >= 6, broad = !pitched && HasCornerBoards(style), post = Frontage.HasPosts(style, floors);
             Color corner = stones ? Color.Lerp(Limestone, clay, .35f) : Strip(accent, .4f), flank = broad ? form == 0 ? stone : accent : corner;
             for (int side = -1; side <= 1; side += 2)
             {
@@ -165,7 +166,7 @@ namespace Afterfall.Presentation
                 if (side > 0 || !boarded) faces.On(side, Strip(stone, .27f), -half - .18f, half + (boarded && flankSide ? .1f : .18f), pitch - .15f, pitch + .15f, .185f);
                 if (flankSide)
                 {
-                    if (floors > 2) faces.On(side, sides % 2 == 0 ? Bronze : Copper, -half - .2f, half + .2f, .2f, .75f, .3f);
+                    if (floors > 2) faces.On(side, sides % 2 == 0 ? Bronze : Copper, -half - .2f, half + (boarded ? .1f : .2f), -.3f, .75f, .3f);
                     else faces.On(side, stone, -half - .17f, half + .17f, -.3f, .5f, .18f);
                     faces.On(side, Strip(accent, .3f), -half - .13f, half + .13f, parapet - .15f, parapet + .1f, .218f);
                     if (!pitched && (form == 1 || form == 2))
@@ -194,12 +195,12 @@ namespace Afterfall.Presentation
             // The shutters of the upper floor.
             for (int side = 0; side < 4; side++)
             {
-                if (side == 2 || form < 2) continue;
-                float half = (side & 1) == 0 ? x : z, off = side == 0 ? .11f : .17f, at = side == 0 ? .99f : 1.06f;
+                if (side == 2 || form < 2 || (side == 0 && !PlainShutters(style, use))) continue;
+                float half = (side & 1) == 0 ? x : z, off = side == 0 ? .11f : .17f, foot = side == 0 ? 1.05f : .95f, head = side == 0 ? 2.45f : 2.56f;
                 for (float bay = -half + BuildingPlans.BayOffset(half * 2f) + 1.8f; bay < half - 1f; bay += pitch)
                     if (Window(side, bay))
                         for (int leaf = -1; leaf <= 1; leaf += 2)
-                            faces.On(side, accent, bay + leaf * at - .18f, bay + leaf * at + .18f, pitch + .95f, pitch + 2.56f, off);
+                            faces.On(side, accent, bay + leaf * ShutterAt - .18f, bay + leaf * ShutterAt + .18f, pitch + foot, pitch + head, off);
             }
         }
     }

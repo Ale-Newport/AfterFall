@@ -169,6 +169,8 @@ namespace Afterfall.Presentation
                 Check(on == target && dark == 0, $"From floor {from} to {target} by lift: the survivor's storey had no light on {dark} of {frames} frames; the eye is open by {SkyRig.Adaptation:0.00} stops");
                 gc.CameraRig.Look(OpenestView(gc), 10f);
                 yield return Seconds(4f);
+                // Then the prompt has followed as well.
+                yield return Capture($"room_lift_{shot - 1:00}_floor_{target}_settled");
                 if (target != top) continue;
 
                 float level = SkyRig.Adaptation;
@@ -179,6 +181,9 @@ namespace Afterfall.Presentation
                 Check(RoomLighting.Shows(eye) && SkyRig.Adaptation > level * 0.6f,
                     $"Looking down on the top storey, {up:0.00} m above its floor, the eye stays open: {SkyRig.Adaptation:0.00} stops, {level:0.00} at eye level");
                 yield return Capture($"room_lift_{shot++:00}_floor_{target}_from_the_ceiling");
+                // The next ride is seen at eye level again.
+                gc.CameraRig.Look(OpenestView(gc), 10f);
+                yield return Seconds(1f);
             }
         }
     }

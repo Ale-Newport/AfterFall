@@ -155,8 +155,8 @@ namespace Afterfall.Tests
         public void TheLineOfKeysAtTheTop_IsNeverWiderThanItsBacking()
         {
             Dictionary<string, string> line = Rule(".hud-mode-line"), words = Rule(".hud-mode");
-            Assert.AreEqual("0", line["left"]);
-            Assert.AreEqual("0", line["right"]);
+            Assert.AreEqual(line["left"], line["right"], "in the middle of the screen");
+            Assert.AreEqual("100%", words["max-width"], "a share of the row would be taken twice");
             Assert.AreEqual("center", line["justify-content"]);
             Assert.AreEqual("normal", words["white-space"], "what has no room goes on in a second line");
             Assert.IsFalse(words.ContainsKey("left") || words.ContainsKey("translate"));

@@ -79,10 +79,11 @@ Shader "Afterfall/Terrain"
                 SurfaceData surfaceData = (SurfaceData)0;
                 surfaceData.alpha = 1.0h;
                 surfaceData.normalTS = half3(0.0h, 0.0h, 1.0h);
-                half sealedness;
+                half sealedness, road;
                 half3 facing = (half3)normalize(input.normalWS), normalWS;
-                AfterfallGround(input.uv, input.positionWS, facing, surfaceData.albedo, surfaceData.smoothness, surfaceData.occlusion, sealedness, normalWS);
+                AfterfallGround(input.uv, input.positionWS, facing, surfaceData.albedo, surfaceData.smoothness, surfaceData.occlusion, sealedness, road, normalWS);
                 AfterfallWetGround(input.positionWS, facing, sealedness, normalWS, surfaceData.albedo, surfaceData.smoothness, surfaceData.occlusion, surfaceData.emission);
+                AfterfallNightRoad(facing, road, normalWS, surfaceData.smoothness);
 
                 InputData inputData = (InputData)0;
                 inputData.positionWS = input.positionWS;

@@ -706,7 +706,7 @@ namespace Afterfall.Presentation
         {
             float best = float.MaxValue, paving = 0f, opposite = 0f, towardX = 0f, towardZ = 0f;
             int bi = -1;
-            float nearestT = 0f;
+            float nearestT = 0f, carriageway = 0f;
             StreetEdge kerb = StreetEdge.Far;
             leftover.Clear();
             for (int i = 0; i < lots.Length; i++)
@@ -743,11 +743,15 @@ namespace Afterfall.Presentation
                     }
                     else if (facing) opposite = Mathf.Max(opposite, part);
                 }
-                else if (d < best)
+                else
                 {
-                    best = d;
-                    bi = i;
-                    nearestT = t;
+                    if (d < best)
+                    {
+                        best = d;
+                        bi = i;
+                        nearestT = t;
+                    }
+                    if (s.Paved && s.Way.Use == StreetUse.Lane && d < (s.HalfWidth + 1f) * (s.HalfWidth + 1f)) carriageway = Mathf.Max(carriageway, Carriageway(s, Mathf.Sqrt(d), n4, cell));
                 }
             }
             // Paths end at the pavement, drives and yards cut through it, and the kerbed streets lie over them all. Their
@@ -758,6 +762,13 @@ namespace Afterfall.Presentation
             if (bi >= 0 && segs[bi].Way.Use == StreetUse.Foot)
                 open = Smooth(0.75f, 0.3f, w[TerrainSurfaces.Asphalt] + (w.Length > RoadPaintLayer ? w[PavingLayer] + w[RoadPaintLayer] : 0f));
             float drive = bi >= 0 ? PaintLane(segs[bi], Mathf.Sqrt(best), nearestT, n3, n4, cell, open, w) : 0f;
+            // Only the way nearest by its middle is painted: where a way in, a track or a side road ends on the asphalt of another road,
+            // or a railway crosses it, its verge of gravel and dry grass would lie in the other's lanes.
+            if (carriageway > drive)
+            {
+                Over(w, TerrainSurfaces.Asphalt, (carriageway - drive) / (1f - drive));
+                drive = carriageway;
+            }
             // A bay lies over the shoulder of the road beside it, but the pavement keeps its straight edge.
             Over(w, TerrainSurfaces.Asphalt, bay);
             if (paving > 0f) Over(w, PavingLayer, Mathf.Min(1f, paving + opposite) * (1f - drive));
@@ -773,6 +784,10 @@ namespace Afterfall.Presentation
             if (road > 0f) Over(w, TerrainSurfaces.Asphalt, road);
         }
 
+        /// <summary>How much of the ground this far from the middle of a paved road without kerbs is its asphalt: old, and crumbling at the edge.</summary>
+        private static float Carriageway(in Segment r, float dist, float n4, float cell) =>
+            r.Marked ? StreetEdge.Rim(dist - r.HalfWidth, .25f, cell) : Smooth(r.HalfWidth + 0.2f + n4 * 0.35f, r.HalfWidth - 0.3f, dist);
+
         /// <summary>A road without kerbs; open: how much of the ground beside it is free for its verge (0 to 1). Returns how much of a pavement it cuts away here.</summary>
         private static float PaintLane(in Segment r, float dist, float nearestT, float n3, float n4, float cell, float open, float[] w)
         {
@@ -782,7 +797,7 @@ namespace Afterfall.Presentation
             // Mark distances along the whole route, including segments split across a tile edge.
             if (r.Marked)
             {
-                float drive = StreetEdge.Rim(dist - half, .25f, cell);
+                float drive = Carriageway(r, dist, n4, cell);
                 Over(w, TerrainSurfaces.Asphalt, drive);
                 if (dist >= half || nearestT <= 0 || nearestT >= 1) return drive;
                 float along = r.StartDistance + nearestT * r.Length;
@@ -809,10 +824,10 @@ namespace Afterfall.Presentation
             Over(w, TerrainSurfaces.DryGrass, Smooth(half + 5.5f + n3, half + 2f, dist) * 0.55f * open);
             if (r.Paved)
             {
-                // Gravel shoulder, then old asphalt crumbling at the edge.
+                // Gravel shoulder, then the asphalt.
                 Over(w, TerrainSurfaces.Gravel, Smooth(half + 1.9f + n3 * 0.6f, half + 0.7f, dist) * 0.85f * open);
                 Over(w, TerrainSurfaces.Dirt, Smooth(half + 1.2f, half + 0.3f, dist) * Smooth(0.1f, 0.6f, n4) * 0.5f * open);
-                float drive = Smooth(half + 0.2f + n4 * 0.35f, half - 0.3f, dist);
+                float drive = Carriageway(r, dist, n4, cell);
                 Over(w, TerrainSurfaces.Asphalt, drive);
                 return r.Way.Use == StreetUse.Foot ? 0f : drive;
             }

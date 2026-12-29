@@ -195,6 +195,22 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
+        public void HolesCloseByAreFilledBeforeGroundIsPaintedAgain()
+        {
+            Vector3 car = new Vector3(513, 85, 513), east = Vector3.right * 26f;
+            GroundNeed Need(Vector3 from, Vector3 velocity, int x, int z) => TerrainStreamer.NeedOf(TerrainStreamer.TileRank(from, velocity, x, z));
+            Assert.AreEqual(GroundNeed.Underfoot, Need(car, east, 1, 1), "where it stands");
+            Assert.AreEqual(GroundNeed.OnTheWay, Need(car, east, 2, 1), "the next sector of its road");
+            Assert.AreEqual(GroundNeed.Underfoot, Need(car + Vector3.right * 480f, east, 2, 1), "and once it is right before it");
+            Assert.AreEqual(GroundNeed.Underfoot, Need(car, Vector3.zero, 0, 1), "a step away");
+            Assert.AreEqual(GroundNeed.Ahead, Need(car + Vector3.right * 200f, Vector3.zero, 0, 1));
+            Assert.AreEqual(GroundNeed.Ahead, TerrainStreamer.NeedOf(TerrainStreamer.RepaintRank));
+            Assert.Less(TerrainStreamer.TileRank(car, Vector3.zero, 0, 1), TerrainStreamer.RepaintRank);
+            Assert.Less(TerrainStreamer.TileRank(car, east, 2, 1), TerrainStreamer.RepaintRank);
+            Assert.Less(TerrainStreamer.RepaintRank, TerrainStreamer.TileRank(car + Vector3.right * 200f, Vector3.zero, 0, 1));
+        }
+
+        [Test]
         public void AirfieldHasMeasuredMarkingsAndPavedCargoStops()
         {
             var layout = WorldGenerator.Generate(20261107, 3, 3);

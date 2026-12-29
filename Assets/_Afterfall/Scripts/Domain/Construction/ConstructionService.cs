@@ -594,7 +594,8 @@ namespace Afterfall.Domain.Construction
 
         /// <summary>
         /// Relays (poles) connect to every electrical structure in range; other structures
-        /// connect to the nearest electrical structure in range. Returns cables added.
+        /// connect to the nearest electrical structure in range, those without power of their own rather to one on a grid
+        /// with a generator or a battery than to a nearer one without. Returns cables added.
         /// </summary>
         public static int AutoConnect(WorldState world, ContentDatabase content, Structure s)
         {
@@ -604,6 +605,8 @@ namespace Afterfall.Domain.Construction
             int added = 0;
             Structure nearest = null;
             float nearestDist = float.MaxValue;
+            bool nearestFed = false;
+            HashSet<EntityId> fed = relay || HasSource(s) ? null : Fed(world, content);
             foreach (EntityId id in world.SortedStructureIds())
             {
                 Structure other = world.Structures[id];
@@ -616,10 +619,12 @@ namespace Afterfall.Domain.Construction
                     continue;
                 }
                 float d = Vec3.Distance(s.Position, other.Position);
-                if (d < nearestDist)
+                bool feeds = fed != null && fed.Contains(other.Id);
+                if (feeds == nearestFed ? d < nearestDist : feeds)
                 {
                     nearestDist = d;
                     nearest = other;
+                    nearestFed = feeds;
                 }
             }
             if (!relay && nearest != null)
@@ -629,6 +634,28 @@ namespace Afterfall.Domain.Construction
             }
             if (added > 0) world.MarkPowerTopologyChanged();
             return added;
+        }
+
+        private static bool HasSource(Structure s) => s.Generator != null || s.Battery != null;
+
+        /// <summary>Every structure that cables join to a generator or a battery, these included; a plan or a broken structure passes nothing on.</summary>
+        private static HashSet<EntityId> Fed(WorldState world, ContentDatabase content)
+        {
+            bool Passes(Structure s) => s.Power != null && s.IsComplete && content.Building(s.DefId)?.IsBroken(s.Health) != true;
+            var fed = new HashSet<EntityId>();
+            foreach (Structure s in world.Structures.Values)
+                if (HasSource(s) && Passes(s)) fed.Add(s.Id);
+            for (bool more = fed.Count > 0; more;)
+            {
+                more = false;
+                foreach (PowerLink l in world.PowerLinks)
+                {
+                    if (fed.Contains(l.A) == fed.Contains(l.B)) continue;
+                    EntityId next = fed.Contains(l.A) ? l.B : l.A;
+                    if (world.Structures.TryGetValue(next, out Structure s) && Passes(s)) more |= fed.Add(next);
+                }
+            }
+            return fed;
         }
 
         public static int LinkCount(WorldState world, EntityId id)

@@ -257,7 +257,7 @@ namespace Afterfall.Services
 
         /// <summary>
         /// Creates a vehicle at a spot the caller has checked is clear (the presentation tests the
-        /// space physically first). With <see cref="VehicleSpawnOptions.GiveKey"/> its key goes in the backpack.
+        /// space physically first). With <see cref="VehicleSpawnOptions.GiveKey"/> its key goes in the backpack, or to the survivor's feet if it is full.
         /// </summary>
         public OpResult SpawnVehicle(string defId, Vec3 position, float yaw, VehicleSpawnOptions options, out Afterfall.Domain.Vehicles.VehicleState vehicle)
         {
@@ -278,9 +278,16 @@ namespace Afterfall.Services
             v.Known = true;
             v.DebugSpawned = true;
             World.AddVehicle(v);
-            if (options.GiveKey) _session.Player.Inventory.TryAddStack(new ItemStack(Afterfall.Domain.Vehicles.VehicleRules.CarKeyFor(_session.Content.Items), 1, 0, v.LockId));
             vehicle = v;
-            return OpResult.Success($"Spawned {Afterfall.Domain.Vehicles.VehicleWords.A(def, false)}{(options.GiveKey ? " (its key is in your backpack)" : "")}.");
+            string where = "";
+            if (options.GiveKey)
+            {
+                var key = new ItemStack(Afterfall.Domain.Vehicles.VehicleRules.CarKeyFor(_session.Content.Items), 1, 0, v.LockId);
+                bool fits = _session.Player.Inventory.TryAddStack(key);
+                if (!fits) _session.Construction.CreateDrop(new List<ItemStack> { key }, _session.Player.Position, _session.Content.Items.NameOf(key.ItemId), false);
+                where = fits ? " (its key is in your backpack)" : " (its key did not fit in the backpack and is at your feet)";
+            }
+            return OpResult.Success($"Spawned {Afterfall.Domain.Vehicles.VehicleWords.A(def, false)}{where}.");
         }
 
         /// <summary>Removes a vehicle spawned from this panel (its trunk spills on the ground).</summary>
