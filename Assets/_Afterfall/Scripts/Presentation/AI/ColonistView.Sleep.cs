@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
 
         private Sleeper _sleeper;
         private EntityId _bedId;
-        private float _shownFor, _bedTime;
+        private float _shownFor, _bedTime, _startled;
         private CapsuleCollider _lying;
 
         /// <summary>In bed, or on the way into it or out of it: they stand still for everyone else.</summary>
@@ -22,6 +22,20 @@ namespace Afterfall.Presentation
 
         /// <summary>On their back in it.</summary>
         public bool LiesInBed => _sleeper != null && _sleeper.Lies;
+
+        /// <summary>Off their feet, on it.</summary>
+        public bool OnBed => _sleeper != null && _sleeper.Sits;
+
+        /// <summary>The place on the floor under the body: beside the bed only while they stand there.</summary>
+        internal Vector3 Underfoot
+        {
+            get
+            {
+                if (!Abed) return transform.position;
+                Vector3 middle = _sleeper.Middle;
+                return new Vector3(middle.x, transform.position.y, middle.z);
+            }
+        }
 
         /// <summary>Lies in the bed that stands there, or is on the way into it or out of it.</summary>
         internal bool IsInBedAt(Vec3 place) => Abed && Vec3.DistanceXZ(_sleeper.Bed, place) < 0.05f;
@@ -36,7 +50,8 @@ namespace Afterfall.Presentation
             if (_gc.Session.Paused) return Abed;
             float dt = Time.deltaTime;
             _shownFor += dt;
-            Structure bed = BedOf(c);
+            _startled = Mathf.Max(0f, _startled - dt);
+            Structure bed = _startled > 0f ? null : BedOf(c);
             if (!Abed && (bed == null || _hidden)) return false;
             Camera camera = _gc.CameraRig != null ? _gc.CameraRig.Camera : null;
             float range = camera != null ? Vector3.Distance(camera.transform.position, transform.position) : 0f;
@@ -53,7 +68,7 @@ namespace Afterfall.Presentation
             _bedTime += dt;
             bool gone = !_gc.Session.World.Structures.ContainsKey(_bedId), stays = bed != null && bed.Id == _bedId;
             if (stays && !gone && (Time.frameCount + Id.Value) % period != 0) return true;
-            _sleeper.Step(stays, gone, c.Status.StartsWith("Fleeing", System.StringComparison.Ordinal), _bedTime);
+            _sleeper.Step(stays, gone, _startled > 0f || c.Status.StartsWith("Fleeing", System.StringComparison.Ordinal), _bedTime);
             _bedTime = 0f;
             Cover(_sleeper.Sits);
             if (Abed) return true;
