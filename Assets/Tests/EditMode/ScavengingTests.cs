@@ -97,6 +97,28 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void NoPlantToGatherGrowsOutOfThePavingByTheArrivalStop([Values(Seed, 1, 7, 42, 2024, 31337)] int seed)
+        {
+            WorldLayout l = WorldGenerator.Generate(seed, 3, WorldGenerator.CurrentBasinParcelRevision, coast: true, northbridge: true, hillside: true);
+            int cx = WorldLayout.ChunkOf(l.PlayerSpawn.X), cz = WorldLayout.ChunkOf(l.PlayerSpawn.Z);
+            var finds = new List<NodeSeed>();
+            for (int z = cz - 1; z <= cz + 1; z++)
+                for (int x = cx - 1; x <= cx + 1; x++) finds.AddRange(l.EnsureChunk(x, z).Nodes.Where(n => n.Key.StartsWith(BasinWorld.FindsPrefix + "start:")));
+            Assert.AreEqual(10, finds.Count);
+            foreach (NodeSeed n in finds.Where(n => n.DefId == "plant_fiber"))
+            {
+                Assert.Less(Vec3.DistanceXZ(n.Position, l.PlayerSpawn), BasinWorld.StartFindsRadius + 15f, "still a short walk away");
+                Assert.AreEqual(l.CoarseHeightAt(n.Position.X, n.Position.Z), n.Position.Y, 2.5f);
+                for (int i = 0; i < l.FixedRoadCount; i++)
+                    for (int k = 0; k + 1 < l.Roads[i].Points.Count; k++)
+                    {
+                        var s = new StreetSegment(l.Roads[i], l.Roads[i].Points[k], l.Roads[i].Points[k + 1]);
+                        if (s.Use == StreetUse.Kerbed) Assert.Greater(s.Edge(n.Position.X, n.Position.Z), s.Pavement, $"{n.Key} at {n.Position}");
+                    }
+            }
+        }
+
+        [Test]
         public void CoastHasWrecksAndPumpsOffTheRoads()
         {
             WorldLayout l = WorldGenerator.Generate(Seed, 3, WorldGenerator.CurrentBasinParcelRevision, coast: true, northbridge: true, hillside: true);
