@@ -353,8 +353,9 @@ NAMES = {
     "tinned_soup_box": "Box of Canned Soup", "tuna_tin": "Canned Tuna", "tuna_tin_box": "Box of Canned Tuna", "winter_berry": "Winterberry",
     "yoghurt": "Yogurt",
     # Furniture.
-    "carved_dresser": "Dark Carved Dresser", "chestnut_tallboy": "Chestnut Highboy", "cloakroom_basin": "Powder Room Sink", "curtains": "Pleated Curtains", "elements_poster": "Periodic Table Poster",
-    "drinks_machine": "Soda Machine", "extractor_hood": "Range Hood", "extractor_hood": "Range Hood", "extractor_hood": "Range Hood", "large_striped_flag": "Large Striped Flag", "larder_fridge": "Single-Door Fridge",
+    "carved_dresser": "Dark Carved Dresser", "chestnut_tallboy": "Chestnut Highboy", "cloakroom_basin": "Powder Room Sink", "curtains": "Pleated Curtains",
+    "drinks_machine": "Soda Machine", "elements_poster": "Periodic Table Poster", "extractor_hood": "Range Hood",
+    "large_striped_flag": "Large Striped Flag", "larder_fridge": "Single-Door Fridge",
     "round_bin": "Round Trash Can", "seascape_painting": "Seascape Painting", "still_life_painting": "Still Life Painting",
     "street_bin": "Street Trash Can", "striped_flag": "Striped Flag", "wheelie_bin": "Wheeled Trash Can",
     "wide_drinks_machine": "Wide Soda Machine",
