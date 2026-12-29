@@ -26,6 +26,15 @@ namespace Afterfall.Presentation
         private static readonly Dictionary<string, TorsoShape> Known = new Dictionary<string, TorsoShape>();
         private static readonly string[] Trunk = { "pelvis", "spine_", "clavicle_", "thigh_" };
 
+        /// <summary>
+        /// The shoulder beside the neck, where a collar and the straps of overalls lie, follows the neck more than any other bone:
+        /// it belongs to the trunk as long as the trunk has this much of it.
+        /// </summary>
+        private const float NeckShare = 0.3f;
+
+        /// <summary>How far a strap leans to its side with the cloth under it, at most: the edge of a lapel does not turn it over.</summary>
+        private const float MostAside = 0.35f;
+
         // The corners of the triangles, three and three.
         private readonly List<Vector3> _corners = new List<Vector3>();
 
@@ -51,6 +60,7 @@ namespace Afterfall.Presentation
                 int at = System.Array.IndexOf(bones, chest);
                 if (at < 0) continue;
                 var trunk = new bool[bones.Length];
+                int neck = System.Array.FindIndex(bones, b => b.name.StartsWith("neck_", System.StringComparison.Ordinal));
                 for (int i = 0; i < bones.Length; i++)
                 {
                     trunk[i] = System.Array.Exists(Trunk, n => bones[i].name.StartsWith(n, System.StringComparison.Ordinal));
@@ -61,9 +71,16 @@ namespace Afterfall.Presentation
                 Vector3[] vertices = s.sharedMesh.vertices;
                 BoneWeight[] weights = s.sharedMesh.boneWeights;
                 int[] triangles = s.sharedMesh.triangles;
+                var on = new bool[vertices.Length];
+                for (int i = 0; i < on.Length; i++)
+                {
+                    BoneWeight w = weights[i];
+                    on[i] = trunk[w.boneIndex0] || (w.boneIndex0 == neck
+                        && (trunk[w.boneIndex1] ? w.weight1 : 0f) + (trunk[w.boneIndex2] ? w.weight2 : 0f) + (trunk[w.boneIndex3] ? w.weight3 : 0f) >= NeckShare);
+                }
                 for (int i = 0; i + 2 < triangles.Length; i += 3)
                 {
-                    if (!trunk[weights[triangles[i]].boneIndex0] || !trunk[weights[triangles[i + 1]].boneIndex0] || !trunk[weights[triangles[i + 2]].boneIndex0]) continue;
+                    if (!on[triangles[i]] || !on[triangles[i + 1]] || !on[triangles[i + 2]]) continue;
                     for (int k = 0; k < 3; k++) t._corners.Add(to.MultiplyPoint3x4(vertices[triangles[i + k]]));
                 }
             }
@@ -104,20 +121,21 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// A strap round the trunk through two places (X and Y), pulled tight: the outline of the cut through them that runs front
-        /// to back, with its hollows bridged. It starts behind the first place and comes over it to the front.
+        /// to back, with its hollows bridged. It starts behind the first place and comes over it to the front. It lies on the
+        /// highest there is under its whole width (<paramref name="half"/> of it to either side), such as the strap of the overalls.
         /// </summary>
-        public Band Round(Vector2 top, Vector2 low)
+        public Band Round(Vector2 top, Vector2 low, float half)
         {
             Vector2 along = (low - top).normalized;
             float length = (low - top).magnitude;
             return Taut(p => Vector2.Dot(new Vector2(p.x, p.y) - top, new Vector2(-along.y, along.x)), p => new Vector2(-Vector2.Dot(new Vector2(p.x, p.y) - top, along), p.z),
-                q => new Vector3(top.x - along.x * q.x, top.y - along.y * q.x, q.y), q => q.x > -length - 0.02f);
+                q => new Vector3(top.x - along.x * q.x, top.y - along.y * q.x, q.y), q => q.x > -length - 0.02f, half);
         }
 
         /// <summary>A strap level across the front from one X to another, pulled tight.</summary>
-        public Band Across(float y, float from, float to)
+        public Band Across(float y, float from, float to, float half)
         {
-            Band whole = Taut(p => p.y - y, p => new Vector2(p.x, p.z), q => new Vector3(q.x, y, q.y), null), part = new Band();
+            Band whole = Taut(p => p.y - y, p => new Vector2(p.x, p.z), q => new Vector3(q.x, y, q.y), null, half), part = new Band();
             for (int i = 0; i < whole.Points.Count; i++)
                 if (whole.Points[i].z > 0f && whole.Points[i].x >= from && whole.Points[i].x <= to)
                 {
@@ -127,30 +145,38 @@ namespace Afterfall.Presentation
             return part;
         }
 
-        private Band Taut(System.Func<Vector3, float> off, System.Func<Vector3, Vector2> flat, System.Func<Vector2, Vector3> back, System.Predicate<Vector2> where)
+        private Band Taut(System.Func<Vector3, float> off, System.Func<Vector3, Vector2> flat, System.Func<Vector2, Vector3> back, System.Predicate<Vector2> where, float half)
         {
             var cuts = new List<Cut>();
             for (int i = 0; i < _corners.Count; i += 3)
                 for (int e = 0; e < 3; e++)
                 {
                     Vector3 a = _corners[i + e], b = _corners[i + (e + 1) % 3];
-                    float da = off(a), db = off(b);
-                    if (da * db > 0f || Mathf.Abs(da - db) < 1e-7f) continue;
-                    Vector2 at = flat(Vector3.Lerp(a, b, da / (da - db)));
-                    if (where != null && !where(at)) continue;
-                    cuts.Add(new Cut { At = at, Normal = Vector3.Cross(_corners[i + 1] - _corners[i], _corners[i + 2] - _corners[i]).normalized });
+                    for (int side = -1; side <= 1; side++)
+                    {
+                        float da = off(a) - side * half, db = off(b) - side * half;
+                        if (da * db > 0f || Mathf.Abs(da - db) < 1e-7f) continue;
+                        Vector2 at = flat(Vector3.Lerp(a, b, da / (da - db)));
+                        if (where != null && !where(at)) continue;
+                        cuts.Add(new Cut { At = at, Normal = Vector3.Cross(_corners[i + 1] - _corners[i], _corners[i + 2] - _corners[i]).normalized });
+                    }
                 }
             var band = new Band();
             if (cuts.Count < 3) return band;
             List<Cut> hull = Hull(cuts);
-            Vector2 middle = Vector2.zero;
-            foreach (Cut c in hull) middle += c.At / hull.Count;
-            Vector3 centre = back(middle);
+            Vector3 zero = back(Vector2.zero), across = Vector3.Cross(back(Vector2.right) - zero, back(Vector2.up) - zero);
+            // Away from the trunk as the outline goes, and a little to the side with the cloth.
+            Vector3 Outward(int i)
+            {
+                Vector2 before = (hull[i].At - hull[(i + hull.Count - 1) % hull.Count].At).normalized, after = (hull[(i + 1) % hull.Count].At - hull[i].At).normalized, way = before + after;
+                Vector3 off = (back(new Vector2(way.y, -way.x)) - zero).normalized, cloth = hull[i].Normal;
+                return (off + across * Mathf.Clamp(Vector3.Dot(cloth, across) * (Vector3.Dot(cloth, off) < 0f ? -1f : 1f), -MostAside, MostAside)).normalized;
+            }
             // Even steps along the outline, from its lowest corner on.
             for (int i = 0; i < hull.Count; i++)
             {
                 Cut a = hull[i], b = hull[(i + 1) % hull.Count];
-                Vector3 na = Outward(a, back(a.At) - centre), nb = Outward(b, back(b.At) - centre);
+                Vector3 na = Outward(i), nb = Outward((i + 1) % hull.Count);
                 int steps = Mathf.Max(1, Mathf.RoundToInt((b.At - a.At).magnitude / Step));
                 if ((b.At - a.At).magnitude < Step * 0.3f) continue;
                 for (int k = 0; k < steps; k++)
@@ -168,8 +194,6 @@ namespace Afterfall.Presentation
             }
             return band;
         }
-
-        private static Vector3 Outward(Cut c, Vector3 way) => Vector3.Dot(c.Normal, way) < 0f ? -c.Normal : c.Normal;
 
         /// <summary>The convex outline of the cuts, counter-clockwise from the leftmost one.</summary>
         private static List<Cut> Hull(List<Cut> cuts)
