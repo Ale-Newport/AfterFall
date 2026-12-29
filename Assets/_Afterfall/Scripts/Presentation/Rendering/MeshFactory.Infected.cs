@@ -157,6 +157,7 @@ namespace Afterfall.Presentation
                     float a = Mathf.Lerp(-82f, 82f, v) * Mathf.Deg2Rad, y = Mathf.Lerp(-0.088f, 0.1f, u), bow = Mathf.Sqrt(Mathf.Max(0.1f, 1f - Mathf.Pow((y - 0.05f) / 0.24f, 2f)));
                     return new Vector3(Mathf.Sin(a) * 0.127f * bow, y, 0.006f + Mathf.Cos(a) * 0.158f * bow);
                 }, new Vector3(0f, 0.02f, 0f), Sculpt.Lin(0.3f, 0.35f, 0.39f), Sculpt.Lin(0.12f, 0.14f, 0.16f), 0.004f);
+                shell.Color = Sculpt.Shade(black, 0.7f);
                 foreach (float s in new[] { -1f, 1f }) shell.Cylinder(new Vector3(0.118f * s, 0.06f, 0.012f), new Vector3(0.136f * s, 0.06f, 0.012f), 0.021f, 0.019f, 12);
 
                 MeshBuilder vest = On("Chest", CharacterSurface.Canvas);
