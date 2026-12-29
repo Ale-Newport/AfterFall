@@ -12,8 +12,8 @@ namespace Afterfall.Services
         /// </summary>
         public static string Furnace(float burning, float loaded)
         {
-            if (burning <= 0f) return loaded > 0f ? $"Not lit; what is loaded burns {Lasts(loaded)}" : "Nothing to burn";
-            return loaded > 0f ? $"Burns {Lasts(burning)} more, about {Lasts(burning + loaded)} with what is loaded" : $"Burns {Lasts(burning)} more, and then nothing is left";
+            if (burning <= 0f) return loaded > 0f ? $"Not lit; what is loaded would burn for {Lasts(loaded)}" : "Nothing to burn";
+            return loaded > 0f ? $"Burns {Lasts(burning)} more, about {Lasts(burning + loaded)} with what is loaded" : $"Burns {Lasts(burning)} more; no more fuel is loaded";
         }
 
         /// <summary>"44 s", "3 min 44 s", "12 min".</summary>

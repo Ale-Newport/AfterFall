@@ -125,6 +125,7 @@
 /* A few slots in one line: a rounded pixel must not send the last one to the next. */
 .machine-half > .grid, .machine-fuels > .grid { flex-wrap: nowrap; flex-shrink: 0; }
 .machine-fuel { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-left: 8px; }
+.machine-fuel > Label { white-space: normal; }
 .lift-floor { width: 95px; padding-left: 0; padding-right: 0; }
 .vehicle-state { flex-direction: row; margin: 4px 0; }
 .vehicle-state > .bar { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0 3px; }

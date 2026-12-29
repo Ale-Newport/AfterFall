@@ -102,8 +102,8 @@ namespace Afterfall.Tests
         public void TheFurnace_CountsWhatIsLoadedToo()
         {
             Assert.AreEqual("Burns 44 s more, about 3 min 44 s with what is loaded", FuelWords.Furnace(44f, 180f));
-            Assert.AreEqual("Burns 44 s more, and then nothing is left", FuelWords.Furnace(44f, 0f));
-            Assert.AreEqual("Not lit; what is loaded burns 3 min", FuelWords.Furnace(0f, 180f));
+            Assert.AreEqual("Burns 44 s more; no more fuel is loaded", FuelWords.Furnace(44f, 0f));
+            Assert.AreEqual("Not lit; what is loaded would burn for 3 min", FuelWords.Furnace(0f, 180f));
             Assert.AreEqual("Nothing to burn", FuelWords.Furnace(0f, 0f));
             Assert.AreEqual("12 min", FuelWords.Lasts(731f));
             Assert.AreEqual("2 min", FuelWords.Lasts(119.7f));
