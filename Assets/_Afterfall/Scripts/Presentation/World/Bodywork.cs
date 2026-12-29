@@ -206,10 +206,19 @@ namespace Afterfall.Presentation
                 _bar = Draw(Root, "Light bar", Kit.Bar.Mesh, ShadowCastingMode.On);
                 Sort();
             }
-            // On Low a dot of the sun's shadow map is as large as the bar is high: grey smears on the wall behind it, not its shadow.
-            _bar.shadowCastingMode = QualitySettings.GetQualityLevel() <= 0 ? ShadowCastingMode.Off : ShadowCastingMode.On;
+            ShadeBar(_bar);
             _bar.gameObject.SetActive(on);
             return true;
+        }
+
+        /// <summary>
+        /// Whether a light bar throws a shadow. On Low a dot of the sun's shadow map is as large as the bar is high: that makes grey smears
+        /// on the wall and the roof beside it, not its shadow. The quality may change while the bar is on the roof.
+        /// </summary>
+        internal static void ShadeBar(Renderer bar)
+        {
+            ShadowCastingMode shade = QualitySettings.GetQualityLevel() <= 0 ? ShadowCastingMode.Off : ShadowCastingMode.On;
+            if (bar.shadowCastingMode != shade) bar.shadowCastingMode = shade;
         }
 
         /// <summary>Turns the steering wheel (-1 left .. 1 right) and the needles of speed, revs and fuel (0 .. 1), once they are drawn.</summary>
@@ -399,6 +408,7 @@ namespace Afterfall.Presentation
         /// </summary>
         public void Tick(float away)
         {
+            if (_bar != null) ShadeBar(_bar);
             if (_turning == null && away < DentsWithin[Parted - 1])
             {
                 MakeTurning();

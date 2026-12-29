@@ -12,6 +12,7 @@ namespace Afterfall.Presentation
     public sealed partial class VehicleView
     {
         private Transform _lightbar, _ornament;
+        private Renderer _foundBar;
         private string _lightbarId = "", _ornamentId = "";
         private Light _flash;
         private float _flashClock;
@@ -29,6 +30,7 @@ namespace Afterfall.Presentation
                 bool own = _body.Bar(bar != "");
                 Vector3 roof = Figures.RoofMount.Local();
                 _lightbar = Mount(_lightbar, own ? "" : bar, _body.Root, roof - new Vector3(0f, 0.01f, 0f), "Lightbar");
+                _foundBar = _lightbar != null ? _lightbar.GetComponent<Renderer>() : null;
                 if (_flash != null) Destroy(_flash.gameObject);
                 _flash = null;
                 _barBits = 0;
@@ -48,6 +50,7 @@ namespace Afterfall.Presentation
                 _ornamentId = orn;
                 _ornament = _body.Bonnet != null ? Mount(_ornament, orn, _body.Bonnet.Pivot, _body.Bonnet.On(Figures.BonnetTip.Local()), "Ornament") : null;
             }
+            if (_foundBar != null) Bodywork.ShadeBar(_foundBar);
             if (_flash == null) return;
             _flash.enabled = v.LightbarOn;
             _barBits = 0;
