@@ -16,6 +16,8 @@ Take AFTERFALL as far as it will go: production quality in the spirit of a big o
 
 The five repair branches are integrated. Both desktop players built at `abee6e3b`. Both C# compile checks, all 108 shader passes, lint, 3,244 headless tests and 306 PlayMode tests passed. Unity EditMode passed 3,243 tests with two explicit skips. Both explicit tests passed separately under .NET. The initial 23 scene groups exposed six failed checks and two additional visible problems. All affected groups passed on repeat.
 
+The repairs reached `main` at `319b90dd`. The two local review packages and 17 screenshots are in `Builds/review-abee6e3b/` on the build Mac. The next steps are the hands-on checks in section 4 and the Pillow update in section 3 once a patch exists. The feature list in section 5 is a separate round.
+
 ## The plan
 
 ### 1. Finish the last wave of repairs
@@ -31,7 +33,7 @@ The five repair branches are integrated. Both desktop players built at `abee6e3b
 ### 2. See it in the game
 
 - [x] **Player coverage.** Ran the valley tour, the complete set of 23 scene groups and both Unity suites. The initial 1,568 pictures at `546d5302` and the focused repeats are separate runs. Selecting the latest result for each group gives 1,575 pictures with zero failed checks and zero logged errors. No exception was found after those reports.
-- [x] **Valley and region.** The clean macOS player at `546d5302` completed all 159 captures with zero failed checks and zero logged errors. The 25 previous failures did not recur. Verified the shelf, pump, match, fishing line, prize sheep, cabin, trunk, hood, tow, creative controls and Ashford crossing. The player kept focus in all nine timing windows.
+- [x] **Valley and region.** Both `546d5302` and the final macOS player at `abee6e3b` completed all 159 captures with zero failed checks and zero logged errors. The 25 previous failures did not recur. Verified the shelf, pump, match, fishing line, prize sheep, cabin, trunk, hood, tow, creative controls and Ashford crossing. The player kept focus in all nine timing windows.
 - [x] **Interior and street checks.** Checked the first ten groups. The 40 approach shots cover six home windows and eight shop windows at five distances under four lighting conditions. The old Kesselmouth check found road paint at all 671 points. The crafting sequence reclaimed three planks.
 - [x] **Windows, cars and driving.** Reviewed the blackout, restoration, damage, repair and driving sequences. The four driving views keep the steering wheel or handlebars clear of the HUD, including both steering limits. A day and night check covers the same avenue with sixty parked cars.
 - [x] **First pass.** Inspected the changed views in all 23 groups. The six red checks were a warning and an impact in `buses`, visibility in `fire`, the cut edge in `nature`, the ambulance search in `fleet` and the last bus at Gullhaven in `evac`. The two additional problems were a settler waking in the side of a tent and a commuter landing under a parked hatchback in the rain after a clock jump.
@@ -41,8 +43,8 @@ The five repair branches are integrated. Both desktop players built at `abee6e3b
 
 ### 3. Publish and tidy up
 
-- [ ] Correct the numbers of tests in the README and in PROGRESS, note the results there, push to `main` and look at the CI once.
-- [ ] Remove the merged branches and their worktrees (`tail/*`, `last/*`, `fix6/*` to `fix9/*`, `final/*`, `work/*`, later `wip/*` and `integrate/*`). Leave `claude/musing-austin-910c12` alone. `Builds/wave1-review.app` and old pictures in `wave2u/Logs` can go too.
+- [x] Updated the test counts in the README and progress log. Pushed to `main` and checked [CI for the repairs](https://github.com/Ale-Newport/AfterFall/actions/runs/52590015192). Linux, Windows, lint and the dependency audit passed. GitHub canceled the [macOS job](https://github.com/Ale-Newport/AfterFall/actions/runs/52590015192/job/162728775636) before it acquired a runner. The same .NET test command passed locally on macOS.
+- [x] Retired 72 merged local branches and their 16 worktrees after verifying ancestry against `origin/main`. Archived branch tips, builds and logs under `.claude/handover/history-20261229/`. Removed the two temporary verification worktrees. Kept the original `wave2u` comparison runs and left `claude/musing-austin-910c12` untouched.
 - [ ] Update Pillow in `tools/geography/coast/requirements.txt` when a patch is available. The [advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) still listed no patched release on December 29. The coast compiler imports only `Image` and `ImageDraw` and does not call `ImageMath`.
 
 ### 4. What only a person can do
