@@ -569,6 +569,19 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
+        /// <summary>Paint without a share of rust is a number plate to the shader. What is written on a door is not, or it would stay whole over bare steel.</summary>
+        [Test]
+        public void OnlyPlates_AndTheSignOfACab_NeverRust([ValueSource(nameof(Bodies))] string visual, [Values(0, 1, 2)] int level)
+        {
+            CarModel m = Car(visual, level);
+            Matrix4x4[] into = m.Figures.Plates.Select(p => Matrix4x4.Invert(p.Pose, out Matrix4x4 back) ? back : default).ToArray();
+            foreach (CarVertex v in m.Parts().SelectMany(p => p.Mesh.Vertices).Concat(CarForge.Numbers(m.Figures, "KC-4821").Values.SelectMany(n => n.Vertices)))
+            {
+                if (v.K.X != (float)CarStuff.Enamel || MathF.Abs(v.K.Z) >= 0.03f || visual == "taxi" && v.P.Y > 1.4f) continue;
+                Assert.IsTrue(into.Any(i => Vector3.Transform(v.P, i) is Vector3 p && MathF.Abs(p.X) < 0.16f && MathF.Abs(p.Y) < 0.08f && MathF.Abs(p.Z) < 0.02f), $"{v.P} never rusts");
+            }
+        }
+
         /// <summary>Cabs and patrol cars show on both sides which one of the fleet they are: each its own number, just before the skin and the right way round, and none on the shape they share.</summary>
         [Test]
         public void VehiclesOfAFleet_CarryTheirOwnNumberOnBothSides([ValueSource(nameof(Bodies))] string visual, [Values(0, 1)] int level)
