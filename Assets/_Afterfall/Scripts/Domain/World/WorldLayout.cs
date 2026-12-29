@@ -595,10 +595,17 @@ namespace Afterfall.Domain.World
                     float dz = Math.Max(0f, Math.Max(z * ChunkSize - place.Z, place.Z - (z + 1) * ChunkSize));
                     if (dx * dx + dz * dz > radius * radius || IsSurrounded(x, z)) continue;
                     all = false;
-                    for (int j = z - 1; j <= z + 1; j++)
-                        for (int i = x - 1; i <= x + 1; i++) RequestChunk(i, j);
+                    RequestWithNeighbours(x, z);
                 }
             return all;
+        }
+
+        /// <summary>Starts generating what is missing of a chunk and its neighbours, the chunk itself first (<paramref name="destination"/> as for <see cref="RequestChunk"/>).</summary>
+        public void RequestWithNeighbours(int x, int z, bool destination = false)
+        {
+            RequestChunk(x, z, destination);
+            for (int j = z - 1; j <= z + 1; j++)
+                for (int i = x - 1; i <= x + 1; i++) RequestChunk(i, j);
         }
 
         /// <summary>Join outstanding generators on session teardown without publishing abandoned tiles.</summary>
