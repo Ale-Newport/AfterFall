@@ -436,10 +436,12 @@ namespace Afterfall.Domain.World
                 if (b.Segment == a.Segment || _segments[b.Segment].Half < 2.4f) continue;
                 float dot = -(a.Dx * b.Dx + a.Dz * b.Dz), side = -a.Dx * b.Dz + a.Dz * b.Dx; // relative to travelling towards the node
                 if (dot > 0.7f) ahead = true;
+                if (dot < -0.7f) continue; // back the way one came, down the other roadway
                 else if (side > 0f) left = true;
                 else right = true;
             }
             StreetArt art;
+            if (left && right) return; // every way is open, or both turns and nothing ahead: nobody needs telling
             bool mirrored = false;
             if (ahead && right) art = StreetArt.ArrowBoth;
             else if (ahead && left)
@@ -448,12 +450,12 @@ namespace Afterfall.Domain.World
                 mirrored = true;
             }
             else if (ahead) art = StreetArt.ArrowAhead;
-            else if (left != right)
+            else if (left || right)
             {
                 art = StreetArt.ArrowTurn;
                 mirrored = left;
             }
-            else return; // both turns and nothing ahead: nobody needs telling
+            else return;
             float at = line + 7f, lane = s.Half * 0.5f;
             float x = ox + a.Dx * at - a.Dz * lane, z = oz + a.Dz * at + a.Dx * lane;
             if (Crossed(a.Segment, x, z, 2f) || OnCrossing(x, z, 2.5f)) return;
