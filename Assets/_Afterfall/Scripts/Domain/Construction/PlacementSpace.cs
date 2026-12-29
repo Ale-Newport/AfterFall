@@ -8,8 +8,8 @@ using Afterfall.Domain.World;
 namespace Afterfall.Domain.Construction
 {
     /// <summary>
-    /// The room a piece needs that is about to be put down, against what people walk over or through and physics does not stop: a
-    /// sack on the ground, a bed, a tent, a trap, a campfire, the foot of a lamp.
+    /// The room a piece needs that is about to be put down, against what physics does not stop: a sack on the ground, a sleeping bag,
+    /// a tent, a trap, a campfire, the foot of a lamp.
     /// </summary>
     public static class PlacementSpace
     {

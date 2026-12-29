@@ -19,6 +19,9 @@ namespace Afterfall.Presentation
         public static readonly Color GhostInvalid = new Color(0.95f, 0.3f, 0.25f, 0.42f);
         public static readonly Color BlueprintTint = new Color(0.35f, 0.65f, 1f, 0.38f);
 
+        /// <summary>The simple bed is lain on, and stood on, at this height (m; its berth is as high).</summary>
+        private const float BedTop = 0.325f;
+
         private static readonly Material[] SlotMaterials = new Material[(int)S.Glow + 1];
 
         /// <summary>
@@ -365,6 +368,9 @@ namespace Afterfall.Presentation
                     RootCollider(root, new Vector3(0f, 0.5f, 0f), new Vector3(sx, 1f, sz));
                     break;
                 case "bed":
+                    // As high as the blanket: no higher than a step, so that nobody is shut in or out by a bed in a narrow room.
+                    ColliderBox(root, "Mattress", new Vector3(0f, BedTop * 0.5f, 0f), new Vector3(sx, BedTop, sz));
+                    break;
                 case "sleeping_bag_laid":
                 case "tent":
                 case "hide_tent":
