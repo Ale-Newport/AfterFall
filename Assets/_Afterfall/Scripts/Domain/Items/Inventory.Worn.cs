@@ -66,6 +66,26 @@ namespace Afterfall.Domain.Items
             return false;
         }
 
+        /// <summary>Gives back several things at once, as <see cref="PutBack"/> does: all of them, or none and false.</summary>
+        public bool PutBackAll(IEnumerable<ItemAmount> items)
+        {
+            if (TryAddAll(items)) return true;
+            if (Worn == null) return false;
+            var own = (ItemStack[])_slots.Clone();
+            var worn = (ItemStack[])Worn._slots.Clone();
+            float limit = MaxWeight;
+            bool room = true;
+            foreach (KeyValuePair<string, int> kv in ItemAmount.Aggregate(items)) room = room && PutBack(new ItemStack(kv.Key, kv.Value));
+            // Something else may have been picked up since: the bag is no way round what can be carried.
+            if (room && (limit <= 0f || TotalWeight <= MaxWeight + 0.001f)) return true;
+            Array.Copy(own, _slots, own.Length);
+            Array.Copy(worn, Worn._slots, worn.Length);
+            MaxWeight = limit;
+            Worn.NotifyChanged();
+            NotifyChanged();
+            return false;
+        }
+
         private int Free(string itemId) => Count(itemId) - ReservedOutgoing(itemId);
 
         private IReadOnlyList<ItemStack> Inside(int wornSlot) => BagRules.Contents(Worn._slots[wornSlot]);

@@ -241,6 +241,29 @@ namespace Afterfall.Tests
             Assert.AreEqual(1, s.Player.Inventory.Count("baked_potato"));
         }
 
+        [Test]
+        public void ACanceledJob_GoesBackIntoTheBag_WhenTheBackpackIsFull_ButNotPastWhatCanBeCarried()
+        {
+            GameSession s = Session(("cloth", 4));
+            Inventory inv = s.Player.Inventory;
+            Assert.IsTrue(s.Craft("bandage").Ok);
+            string filler = s.Content.Items.All.First(d => d.MaxStack == 1 && d.Weight > 0f && d.Weight <= 0.1f && d.Container == null && !d.HasDurability).Id;
+            for (int i = 0; i < inv.SlotCount; i++) if (inv.GetSlot(i).IsEmpty) inv.SetSlotRaw(i, new ItemStack(filler, 1));
+            float limit = inv.MaxWeight;
+            inv.MaxWeight = inv.TotalWeight;
+            int units = TestSupport.TotalUnits(inv);
+            Assert.AreEqual("no_space", s.CancelCraft(0).Code, "neither hands nor back can carry it");
+            Assert.AreEqual(1, s.Player.Crafting.Jobs.Count);
+            Assert.AreEqual(2, InBag(s, "cloth"), "and nothing has changed");
+            Assert.AreEqual(units, TestSupport.TotalUnits(inv));
+            inv.MaxWeight = limit;
+            OpResult r = s.CancelCraft(0);
+            Assert.IsTrue(r.Ok, r.Message);
+            Assert.AreEqual(4, InBag(s, "cloth"));
+            Assert.AreEqual(units, TestSupport.TotalUnits(inv));
+            LimitHolds(s);
+        }
+
         // ------------------------------------------------------------------ building and repairing
 
         [Test]

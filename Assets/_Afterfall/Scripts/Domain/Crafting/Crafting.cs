@@ -164,7 +164,7 @@ namespace Afterfall.Domain.Crafting
             return recipe;
         }
 
-        /// <summary>Cancels a queued job and refunds its inputs (fails without changes if they do not fit).</summary>
+        /// <summary>Cancels a queued job and refunds its inputs, into the worn bag when the backpack is full (fails without changes if they fit in neither).</summary>
         public OpResult Cancel(int index, Inventory inventory, IReadOnlyDictionary<string, RecipeDefinition> recipes)
         {
             if (index < 0 || index >= Jobs.Count) return OpResult.Fail("invalid", "No such job.");
@@ -173,7 +173,7 @@ namespace Afterfall.Domain.Crafting
                 Jobs.RemoveAt(index);
                 return OpResult.Success();
             }
-            if (!inventory.TryAddAll(recipe.Inputs)) return OpResult.Fail("no_space", "Not enough room to refund the ingredients.");
+            if (!inventory.PutBackAll(recipe.Inputs)) return OpResult.Fail("no_space", "Not enough room to refund the ingredients.");
             Jobs.RemoveAt(index);
             return OpResult.Success($"Canceled {recipe.Name}");
         }
