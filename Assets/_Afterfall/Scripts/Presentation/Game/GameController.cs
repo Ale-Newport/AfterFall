@@ -716,7 +716,7 @@ namespace Afterfall.Presentation
             if (Physics.Raycast(ray, out RaycastHit hit, camToPlayer + VehicleService.HailRange, Layers.InteractMask, QueryTriggerInteraction.Collide))
             {
                 IInteractable it = hit.collider.GetComponentInParent<IInteractable>();
-                if (it != null && (hit.distance <= camToPlayer + 3.5f || it is TrafficDriver) &&
+                if (it != null && !Spent(it) && (hit.distance <= camToPlayer + 3.5f || it is TrafficDriver) &&
                     Vector3.Distance(Player.transform.position, hit.point) <= (it is TrafficDriver ? VehicleService.HailRange : GameSession.InteractRange + 1.2f) && InSight(it, hit.point))
                 {
                     // It is what is meant: while it has to wait, nothing beside it gets its keys.
@@ -738,7 +738,7 @@ namespace Afterfall.Presentation
             {
                 Collider c = near[i];
                 IInteractable it = c.GetComponentInParent<IInteractable>();
-                if (it == null) continue;
+                if (it == null || Spent(it)) continue;
                 float d = Vector3.Distance(Player.transform.position, it.FocusPoint);
                 if (d >= bestD) continue;
                 Vector3 point = c.ClosestPoint(Player.transform.position + Vector3.up * 1.2f);
