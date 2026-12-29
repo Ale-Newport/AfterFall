@@ -721,7 +721,7 @@ namespace Afterfall.Presentation
             StandAndLook(gc, At(-2.6f, 2.6f, 2), flat3.Position.ToUnity() + Vector3.up);
             yield return Seconds(0.3f);
             OpResult refused = s.ToggleDoor(flat3.Id);
-            Check(!refused.Ok && flat3.DoorLocked, "Flat 3 is locked: " + refused.Message);
+            Check(!refused.Ok && flat3.DoorLocked, "Apt. 3 is locked: " + refused.Message);
             Structure counter = Fixture("shop:counter");
             Structure shopDoor = Fixture("door:shop");
             StandAndLook(gc, At(-2.6f, 2.6f, 0), shopDoor.Position.ToUnity() + Vector3.up);

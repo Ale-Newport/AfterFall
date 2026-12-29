@@ -264,10 +264,15 @@ namespace Afterfall.Tests
             Assert.IsTrue(s.Player.Inventory.TryAddStack(new ItemStack(DoorRules.KeyItem, 1, 0, flat.LockId)));
             Assert.IsTrue(s.Player.Inventory.TryAddStack(new ItemStack(VehicleRules.CarKeyItem, 1, 0, car.LockId)));
             WorldState loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(s.World, "t", 1), TestSupport.Content, new List<string>());
-            Assert.AreEqual("7 Harbor Row · Flat 2", loaded.Structures[flat.Id].LockId);
+            Assert.AreEqual("7 Harbor Row · Apt. 2", loaded.Structures[flat.Id].LockId);
             Assert.AreEqual(BuildingPlans.EastgateCarLock, loaded.Vehicles[car.Id].LockId, "the name a new key to it carries");
             Assert.IsTrue(DoorRules.HasKey(loaded.Player.Inventory, loaded.Structures[flat.Id]));
             Assert.IsTrue(VehicleRules.HasKey(loaded.Player.Inventory, loaded.Vehicles[car.Id]));
         }
+
+        [TestCase("St Mill Lane's Church", "St. Mill Lane's Church")]
+        [TestCase("Stonebridge Apartments · Flat 3B", "Stonebridge Apartments · Apt. 3B")]
+        [TestCase("Flatiron House", "Flatiron House")]
+        public void TheNameOfABuilding_IsReadAsItIsWrittenNow(string saved, string now) => Assert.AreEqual(now, SavedNames.Now(saved));
     }
 }

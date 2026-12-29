@@ -60,7 +60,8 @@ namespace Afterfall.Tests
         /// <summary>British spellings (and a few British words) that have no business in what the player reads.</summary>
         private static readonly Regex British = new Regex(@"\b(?:harbour|labour|honour|humour|vapour|odour|flavour|behaviour|colour|neighbour|rumour|armour|favour|parlour|plough|catalogue|jewellery|mould|smoulder|cancelled|travell|labelled|levelled|signalled|panelled|fuelled|shovelled|fertilis|organis|realis|recognis|sterilis|paralys)\w*"
             + @"|\b\w*(?:pedall|stencill|modelled|modelling|tunnell|channelled|dialled|refuell|barrelled|enamell|pencilled|pressuris|specialis|galvanis|vulcanis|utilis|minimis|analys(?:e|ed|ing)\b)\w*"
-            + @"|\b(?:grey|tyres?|kerbs?|petrol|centres?|theatres?|fibres?|(?:kilo|centi|milli)?metres?|(?:milli)?litres?|defences?|offences?|licences?|aluminium|sceptical|moustaches?|pyjamas|cheques?|storeys?|programmes?|manoeuvres?|sulphur|cosy|learnt|spelt|pris(?:e|es|ed|ing)|motorways?|pavements?|rubbish)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+            + @"|\b(?:grey|tyres?|kerbs?|petrol|centres?|theatres?|fibres?|(?:kilo|centi|milli)?metres?|(?:milli)?litres?|defences?|offences?|licences?|aluminium|sceptical|moustaches?|pyjamas|cheques?|storeys?|programmes?|manoeuvres?|sulphur|cosy|learnt|spelt|pris(?:e|es|ed|ing)|motorways?|pavements?|rubbish)\b"
+            + @"|\bSt (?=\p{Lu}|$)|\b(?:phone-in|tin openers?|on the market|as normal)\b|\b(?:not|nobody|nothing|no \w+|do not|don't|before) (?:[\w{}]+ )*any more\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         /// <summary>Names of things inside the engine, notes for the inspector and the checks of the content: nobody who plays reads them.</summary>
         private static readonly Regex NotRead = new Regex(@"^\s*//|new (?:GameObject|Mesh|Material|Texture2D)\b|Shapes\.Mesh\(|\bname = |= (?:Slices|Upload)\(|\bTooltip\(|\[Header\(");
@@ -77,8 +78,8 @@ namespace Afterfall.Tests
                 if (NobodyReads.Contains(name) || name.StartsWith("AutoTour") || file.Contains(Path.DirectorySeparatorChar + "Editor" + Path.DirectorySeparatorChar)) continue;
                 foreach (string line in File.ReadAllLines(file))
                 {
-                    // The id of a market that saved games know; what is written over its door is spelled today's way.
-                    if (!British.IsMatch(line) || NotRead.IsMatch(line) || line.Contains("\"Harbour Fresh\"")) continue;
+                    // The id of a market that saved games know, and the name of a place in the survey; what is written over the door and on the map is spelled today's way.
+                    if (!British.IsMatch(line) || NotRead.IsMatch(line) || line.Contains("\"Harbour Fresh\"") || line.Contains("p.Name == \"St Anne\"")) continue;
                     foreach (Match m in Regex.Matches(line, @"""((?:[^""\\]|\\.)*)"""))
                     {
                         // Only the words between the holes, and no ids: those have neither a space nor a capital.

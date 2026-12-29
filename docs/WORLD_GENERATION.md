@@ -135,7 +135,7 @@ Three storeys, 16 × 12 m, at Millbrook (206, 322), facing south toward the hous
 |---|---|---|
 | 0 | Stair hall (mailboxes, bench), corner shop, storage room | Entrance door; shop door; storage door (locked, "Storage"); two store shelves, a drinks fridge, the shop counter (holds the key to flat 3); a workbench (crafting station), a locker, a toolbox, a crate |
 | 1 | Flat 2: living room and kitchen, bedroom, bathroom | Flat door, bedroom door, bathroom door; fridge, kitchen cabinet, gas stove (cooks like a campfire, no warmth), bookshelf, wardrobe, chest of drawers (holds the storage key), double bed (respawn point), medicine cabinet, sink |
-| 2 | Flat 3 (locked): study, bedroom, bathroom | Flat door (locked, "Flat 3"), bedroom and bathroom doors; two desks, two bookshelves (a small chance of the generator schematic), a locker, wardrobe, double bed, medicine cabinet, sink |
+| 2 | Apt. 3 (locked): study, bedroom, bathroom | Flat door (locked, "Apt. 3"), bedroom and bathroom doors; two desks, two bookshelves (a small chance of the generator schematic), a locker, wardrobe, double bed, medicine cabinet, sink |
 
 Each furniture type has its own loot: counters hold snacks, water and batteries; desks batteries, wire and the odd circuit board; bookshelves cloth, rope and rarely a schematic; sinks bandages and bottles. 35 fixtures in all.
 
@@ -149,7 +149,7 @@ A door is a structure whose definition has `isDoor` (`door_interior`, `door_entr
 - **Presentation**: the leaf is a hinged part; its collider is left out of the NavMesh bake and a NavMesh obstacle on it carves the doorway only while the door is closed and intact.
 
 ## Keys
-A key is the item `key` with a **tag**: `ItemStack.Tag` names the lock it opens ("Millbrook Apartments · Flat 3"). Tagged items always occupy one slot, never merge, and keep their tag through transfers, compacting, hauling reservations, drops on death and saves (`SlotDto.Tag`). Tooltips show the tag. The same mechanism will carry vehicle keys.
+A key is the item `key` with a **tag**: `ItemStack.Tag` names the lock it opens ("Millbrook Apartments · Apt. 3"). Tagged items always occupy one slot, never merge, and keep their tag through transfers, compacting, hauling reservations, drops on death and saves (`SlotDto.Tag`). Tooltips show the tag. The same mechanism will carry vehicle keys.
 
 ### More apartment blocks
 `BuildingPlans.Apartments(id, name, carKey)` builds the same block under another name: its lock names and keys follow the name, and a vehicle key may be left in flat 2's kitchen. Version 2 places three: Millbrook, Ashford (935, 540) and Eastgate (1724, 650, facing south; the Eastgate sedan's key is in it). Fixture keys start with the plan id, so the blocks never share keys or loot rolls.

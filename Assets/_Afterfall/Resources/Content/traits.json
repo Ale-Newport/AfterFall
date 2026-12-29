@@ -41,7 +41,7 @@
     "effects": { "build.speed": 0.85, "craft.speed": 0.85, "repair.cost": 1.15 }, "excludes": ["handy"] },
   { "id": "clumsy", "name": "Clumsy", "description": "If there is a bottle on the floor, you will find it.", "cost": -3,
     "effects": { "step.noise": 1.25 }, "excludes": ["light_footed"] },
-  { "id": "queasy", "name": "Weak stomach", "description": "You check every date on every tin, with good reason.", "cost": -3,
+  { "id": "queasy", "name": "Weak stomach", "description": "You check every date on every can, with good reason.", "cost": -3,
     "effects": { "sickness.chance": 1.4 }, "excludes": ["iron_stomach"] },
   { "id": "hearty_appetite", "name": "Hearty appetite", "description": "Is there any more of that?", "cost": -3,
     "effects": { "hunger.rate": 1.25 }, "excludes": ["small_appetite"] },

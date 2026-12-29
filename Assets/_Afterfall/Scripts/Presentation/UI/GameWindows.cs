@@ -669,7 +669,7 @@ namespace Afterfall.Presentation.UI
                 string power = comfort.Powered ? (Gc.Session.SettlementPowered() ? ", and while the settlement has power" : "; it needs power: a generator with fuel, or charged batteries") : "";
                 lines.Add($"Comfort: {comfort.Reason} (colonists' morale +{comfort.Points:0} while one is in the settlement's storage{needs}{power})");
             }
-            if (d.Food != null && d.Food.Sealed) lines.Add("Sealed tin: open it with a tin opener or a knife");
+            if (d.Food != null && d.Food.Sealed) lines.Add("Sealed can: open it with a can opener or a knife");
             if (d.Food != null && !string.IsNullOrEmpty(d.Food.Returns)) lines.Add($"Leaves {items.NameOf(d.Food.Returns)} when eaten");
             if (SharpenRules.IsEdged(d)) lines.Add("Edged: a whetstone or a file brings the edge back");
             if (d.Tool != null)

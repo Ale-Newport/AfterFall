@@ -265,7 +265,7 @@ namespace Afterfall.Domain.World
                 "city_terrace" => $"{1 + rng.Range(0, 180)} {street} Row",
                 "city_semi" => $"{1 + rng.Range(0, 220)} {street} Avenue",
                 "city_shed" => $"{street} Wharf Store",
-                _ => $"St {street}'s Church"
+                _ => $"St. {street}'s Church"
             };
             var p = new BuildingPlan
             {
@@ -677,7 +677,7 @@ namespace Afterfall.Domain.World
                 PlanFixture door = Fixture(p, $"f{f}:{tag}door:{i}", f, "door_interior", u.DoorX, u.DoorZ, u.DoorYaw);
                 if (canLock && rng.NextFloat() < 0.3f)
                 {
-                    door.LockId = $"{p.Name} · {(use == FloorUse.Hotel ? "Room" : "Flat")} {unit}";
+                    door.LockId = $"{p.Name} · {(use == FloorUse.Hotel ? "Room" : "Apt.")} {unit}";
                     door.Locked = true;
                     locked.Add(door);
                 }
@@ -709,7 +709,7 @@ namespace Afterfall.Domain.World
                         default: room = Flat(p, f, u.X0, u.Z0, u.X1, u.Z1, u.Corridor, rng); break;
                     }
                     ClearDoorways(p, f, fixturesBefore, decorBefore);
-                    string title = use == FloorUse.Flats ? $"Flat {unit} · {room}" : use == FloorUse.Hotel ? $"Room {unit}" : room;
+                    string title = use == FloorUse.Flats ? $"Apt. {unit} · {room}" : use == FloorUse.Hotel ? $"Room {unit}" : room;
                     Room(p, f, $"{label} · {title}", u.X0, u.Z0, u.X1, u.Z1, room == "kitchen-diner" || room == "bathroom" ? "tiles" : finish);
                 }
                 if (!door.Locked)

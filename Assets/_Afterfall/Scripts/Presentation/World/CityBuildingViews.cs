@@ -753,7 +753,7 @@ namespace Afterfall.Presentation
             if (lift == null || !e.Floors.ContainsKey(floor))
             {
                 e.Ride = -1;
-                _gc.Toast("The lift doors will not open. Try again.", Afterfall.Domain.Events.Severity.Warning);
+                _gc.Toast("The elevator doors will not open. Try again.", Afterfall.Domain.Events.Severity.Warning);
                 yield break;
             }
             // The doors stay shut until the storey has its light too: worked out on another thread, it can take longer than the walls.
@@ -784,7 +784,7 @@ namespace Afterfall.Presentation
         public string BuildingId;
         public int Floor;
 
-        public string Prompt(GameController gc) => $"[E] Take the lift (you are on {(Floor == 0 ? "the ground floor" : "floor " + Floor)})";
+        public string Prompt(GameController gc) => $"[E] Take the elevator (you are on {(Floor == 0 ? "the ground floor" : "floor " + Floor)})";
 
         public void Interact(GameController gc)
         {

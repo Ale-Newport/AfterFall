@@ -1689,7 +1689,7 @@
  {
   "id": "tv",
   "name": "Television",
-  "description": "Television. No station broadcasts any more, but it still plays films and games. Kept in a settlement's storage, a screen with power to run it lifts colonists' morale.",
+  "description": "Television. No station broadcasts anymore, but it still plays films and games. Kept in a settlement's storage, a screen with power to run it lifts colonists' morale.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "television",

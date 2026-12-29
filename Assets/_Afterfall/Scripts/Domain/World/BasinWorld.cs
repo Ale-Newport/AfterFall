@@ -135,10 +135,10 @@ namespace Afterfall.Domain.World
         internal static readonly (string Id, string Name, float X, float Z, string Desc)[] CityDistricts =
         {
             ("oldquarter", "Old Quarter", 40000, 30600, "The heart of Kesselmouth: towers of glass and stone around the old bridges."),
-            ("docklands", "Docklands", 52500, 28800, "Warehouses, cranes and basins where the Aldwater widens towards the sea."),
+            ("docklands", "Docklands", 52500, 28800, "Warehouses, cranes and basins where the Aldwater widens toward the sea."),
             ("westford", "Westford", 30500, 30500, "Long terraces of brick houses and busy high streets."),
             ("northfield", "Northfield", 39500, 38500, "Mansion blocks and parks on the hill north of the river."),
-            ("southbank", "Southbank", 40500, 24000, "Riverside flats, markets and railway arches south of the river."),
+            ("southbank", "Southbank", 40500, 24000, "Riverside apartments, markets and railway arches south of the river."),
             ("eastholm", "Eastholm", 47000, 34500, "Terraced streets and factories between the city and the marshes."),
             ("brookmere", "Brookmere", 34500, 37500, "Leafy streets along the Brack."),
             ("cedarrise", "Cedar Rise", 27500, 22500, "Suburban avenues of semi-detached houses."),

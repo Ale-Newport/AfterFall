@@ -295,7 +295,7 @@ NAMES = {
     "beer": "Jar of Beer", "beer_can_pack": "Beer Can Carton", "beer_pack": "Six-Pack of Beer", "bucket_carved": "Carved Bucket",
     "bucket_carved_cement_clay": "Carved Bucket of Clay Cement", "bucket_carved_concrete": "Carved Bucket of Concrete",
     "bucket_cement_clay": "Bucket of Clay Cement", "bucket_concrete": "Bucket of Concrete", "dull_knife_bone": "Dull Bone Knife",
-    "fountain_cup_water": "Fountain Water Cup", "mugl": "White Mug", "p38": "P-38 Tin Opener", "timer": "Kitchen Timer",
+    "fountain_cup_water": "Fountain Water Cup", "mugl": "White Mug", "p38": "P-38 Can Opener", "timer": "Kitchen Timer",
     # Drink.
     "curacao": "Curaçao", "fudge_ice_pop": "Fudge Soda", "hot_drink": "Mug of Coffee", "hot_drink_clay": "Clay Mug of Coffee",
     "hot_drink_metal": "Metal Mug of Coffee",

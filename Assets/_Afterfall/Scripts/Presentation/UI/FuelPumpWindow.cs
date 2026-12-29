@@ -104,7 +104,7 @@ namespace Afterfall.Presentation.UI
                 _progress.Set(0f, "Not pumping");
                 _stop.SetEnabled(false);
                 _status.text = ends.Count == 0
-                    ? "Nothing to fill: drive a vehicle up with its filler towards the pump, or carry a jerrycan."
+                    ? "Nothing to fill: drive a vehicle up with its filler toward the pump, or carry a jerrycan."
                     : FirstProblem(ends);
             }
             UiKit.Show(_status, _status.text.Length > 0);

@@ -11,7 +11,7 @@ namespace Afterfall.Presentation
     /// <summary>
     /// The scripted tour's kitchen scene at the cold-snap campfire: a beef stew is cooked in a pot and stirred with a
     /// wooden spoon (the crafting panel shows the recipe), served into two bowls with the pot given back, and a sealed tin
-    /// is opened with a tin opener.
+    /// is opened with a can opener.
     /// </summary>
     public sealed partial class AutoTour
     {
@@ -56,7 +56,7 @@ namespace Afterfall.Presentation
             yield return Capture("21c4_two_bowls_of_stew");
             gc.Ui.CloseWindow();
 
-            // A sealed tin waits for something to open it; a tin opener does.
+            // A sealed tin waits for something to open it; a can opener does.
             Grant(bag, "canned_chili", 1);
             bool knife = ToolActions.Find(FoodRules.OpenerRequirement, s.ToolSources()).Found;
             s.Player.NextActionTime = 0;
@@ -66,7 +66,7 @@ namespace Afterfall.Presentation
             int tins = bag.Count("tin_can");
             OpResult opened = s.UseItem(SlotOf(bag, "canned_chili"));
             Check(!shut.Ok && opened.Ok && bag.Count("tin_can") == tins + 1,
-                $"A sealed tin is refused without an opener ({shut.Message}) and eaten with a tin opener ({opened.Message})");
+                $"A sealed tin is refused without an opener ({shut.Message}) and eaten with a can opener ({opened.Message})");
 
             for (int k = 0; k < used.Length; k++)
                 for (int i = bag.SlotCount - 1; i >= 0 && bag.Count(used[k]) > had[k]; i--)

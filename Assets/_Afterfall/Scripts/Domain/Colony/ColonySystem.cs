@@ -1831,14 +1831,14 @@ namespace Afterfall.Domain.Colony
             }
             if (!MoveTo(c, InventoryPosition(j.SourceInventory, c), dt, SourceArrive(j.SourceInventory))) return;
             ItemDefinition food = _content.Items.Get(j.ItemId);
-            // A sealed tin needs a tin opener or a knife, in the colonist's hands or the same store.
+            // A sealed can needs a can opener or a knife, in the colonist's hands or the same store.
             ToolRef opener = default;
             if (food.Food != null && food.Food.Sealed)
             {
                 opener = ToolActions.Find(FoodRules.OpenerRequirement, new[] { c.Carry, src });
                 if (!opener.Found)
                 {
-                    Fail(c, j, "nothing to open the tin with");
+                    Fail(c, j, "nothing to open the can with");
                     return;
                 }
             }

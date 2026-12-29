@@ -7,7 +7,7 @@ namespace Afterfall.Presentation.UI
     public sealed class LiftWindow : WindowBase
     {
         public LiftWindow(UiManager ui, GameController gc, CityBuildingViews views, string buildingId, PlacedPlan building, int current)
-            : base(ui, gc, building.Plan.Name + " · lift", "window--menu")
+            : base(ui, gc, building.Plan.Name + " · elevator", "window--menu")
         {
             Root.Add(UiKit.Text($"{building.Plan.Floors} floors. You are on {(current == 0 ? "the ground floor" : "floor " + current)}.", "muted"));
             var floors = Root.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });

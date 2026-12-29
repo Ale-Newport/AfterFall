@@ -25,7 +25,7 @@ namespace Afterfall.Domain.Outbreak
 
         private static readonly string[] CalmLines =
         {
-            "I'm {trade} here in {place}. Have you heard about St Anne?",
+            "I'm {trade} here in {place}. Have you heard about St. Anne?",
             "They say it's only a fever. I'm {trade}, not a doctor, but I've never seen a fever like it.",
             "Half my street is ill. I'm {trade}, I can't just stop working.",
             "The buses are full this morning. Everyone suddenly has family in the country."
@@ -33,8 +33,8 @@ namespace Afterfall.Domain.Outbreak
 
         private static readonly string[] CalmMarketLines =
         {
-            "I work on the market. Have you heard about St Anne?",
-            "People buy tins and water this week and don't stop to talk. That's how you know.",
+            "I work at the market. Have you heard about St. Anne?",
+            "People buy cans and water this week and don't stop to talk. That's how you know.",
             "I've had this stall for eleven years. A fever won't close it."
         };
 
@@ -146,15 +146,15 @@ namespace Afterfall.Domain.Outbreak
             if (porter) trade = "a porter";
             if (stage == DistrictStage.Fallen)
             {
-                if (porter) terms.Story = "No bus comes any more, and I still stand here waiting for one. " + (terms.Item.Length > 0 ? Ask(terms.Item, count) : JoinLines[1]);
+                if (porter) terms.Story = "No bus comes anymore, and I still stand here waiting for one. " + (terms.Item.Length > 0 ? Ask(terms.Item, count) : JoinLines[1]);
                 return terms;
             }
             var rng = DeterministicRandom.Derive(seed, "story:" + key + ":" + stage);
             string[] lines = stage == DistrictStage.Uneasy ? UneasyLines : stage == DistrictStage.Evacuation ? EvacuationLines :
                 stage == DistrictStage.Falling ? FallingLines : key.StartsWith("survivor:market:", System.StringComparison.Ordinal) ? CalmMarketLines : CalmLines;
             string line = lines[rng.Range(0, lines.Length)];
-            // Nobody in St Anne asks whether you have heard about St Anne.
-            if (place == "St Anne") line = line.Replace("Have you heard about St Anne?", "Have you seen the line outside the hospital?");
+            // Nobody in St. Anne asks whether you have heard about St. Anne.
+            if (place == "St. Anne") line = line.Replace("Have you heard about St. Anne?", "Have you seen the line outside the hospital?");
             string ask;
             if (stage >= DistrictStage.Evacuation)
             {
@@ -178,7 +178,7 @@ namespace Afterfall.Domain.Outbreak
         {
             switch (item)
             {
-                case "canned_food": return "The shop has run out of tins. Two cans of food and a bed, and I'd come with you.";
+                case "canned_food": return "The shop has run out of canned food. Two cans of food and a bed, and I'd come with you.";
                 case "water_bottle": return "They told us not to drink from the tap. Two bottles of clean water and a bed, and I'm yours.";
                 case "bandage": return "The drugstore has no dressings left and this cut won't close. " + (count == 1 ? "One bandage" : "Two bandages") + ", and I'd owe you.";
                 case "medkit": return "I'm hurt and the hospital sends everyone away. Find me a medkit and I'll come and work for you.";

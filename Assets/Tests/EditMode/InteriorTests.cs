@@ -103,7 +103,7 @@ namespace Afterfall.Tests
             RoomGraph g = BuildingPlanValidator.Graph(p);
             int hall0 = g.Rooms.FindIndex(r => r.Floor == 0 && r.Name == "Stair hall");
             int hall2 = g.Rooms.FindIndex(r => r.Floor == 2 && r.Name == "Stair hall");
-            int bath3 = g.Rooms.FindIndex(r => r.Name == "Flat 3 · bathroom");
+            int bath3 = g.Rooms.FindIndex(r => r.Name == "Apt. 3 · bathroom");
             Assert.IsTrue(g.Links[g.Outside].Any(l => l.To == hall0 && l.Via == "door"), "the front door opens into the stair hall");
             Assert.IsTrue(g.Links[hall0].Any(l => l.Via == "stairs"), "the stairs rise from the hall");
             HashSet<int> reach = g.Reachable(g.Outside);
@@ -121,7 +121,7 @@ namespace Afterfall.Tests
                 w.Openings.Clear();
             p.Decor.Add(new PlanDecor { Floor = 0, Kind = "sofa", X = -3f, Z = 5.4f });
             List<string> problems = BuildingPlanValidator.Check(p);
-            Assert.IsTrue(problems.Any(x => x.Contains("Flat 2 · bathroom") && x.Contains("cannot be reached")), string.Join("\n", problems));
+            Assert.IsTrue(problems.Any(x => x.Contains("Apt. 2 · bathroom") && x.Contains("cannot be reached")), string.Join("\n", problems));
             Assert.IsTrue(problems.Any(x => x.Contains("sofa") && x.Contains("blocks a doorway")), string.Join("\n", problems));
             Assert.IsTrue(problems.Any(x => x.Contains("door:flat2_bath") && x.Contains("not in a doorway")), string.Join("\n", problems));
         }

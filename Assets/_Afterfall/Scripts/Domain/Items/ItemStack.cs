@@ -15,7 +15,7 @@ namespace Afterfall.Domain.Items
 
         /// <summary>
         /// Per-item data for single items that are not interchangeable, such as which lock a key
-        /// opens ("Millbrook Apartments · Flat 3"). Null for ordinary items. A tagged stack always
+        /// opens ("Millbrook Apartments · Apt. 3"). Null for ordinary items. A tagged stack always
         /// holds one item in its own slot and is never merged.
         /// </summary>
         public string Tag;

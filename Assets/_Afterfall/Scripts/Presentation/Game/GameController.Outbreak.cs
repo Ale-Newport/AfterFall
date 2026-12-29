@@ -16,8 +16,8 @@ namespace Afterfall.Presentation
         {
             if (Session.Outbreak == null) return;
             text = Session.World.Settings.Outbreak == OutbreakMode.WeeksLater
-                ? "Three weeks since the fever came out of the hospital in St Anne. The buses have stopped, the radio has gone quiet, and the streets belong to the infected. You are still here. "
-                : "Your first morning on the Kessel Coast. The buses still run and the shops are open, but the hospital in St Anne has been taking in people with a fever for three days. ";
+                ? "Three weeks since the fever came out of the hospital in St. Anne. The buses have stopped, the radio has gone quiet, and the streets belong to the infected. You are still here. "
+                : "Your first morning on the Kessel Coast. The buses still run and the shops are open, but the hospital in St. Anne has been taking in people with a fever for three days. ";
             text += WhereToGo() + " (F1 for help)";
         }
 

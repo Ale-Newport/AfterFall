@@ -172,7 +172,7 @@ namespace Afterfall.Domain.World
             foreach (var p in _coast.Places)
                 _layout.Pois.Add(new PoiInfo
                 {
-                    Id = p.Name.Replace(" ", "").ToLowerInvariant(), Name = p.Name, Center = G(p.Point.X, p.Point.Z),
+                    Id = p.Name.Replace(" ", "").ToLowerInvariant(), Name = p.Name == "St Anne" ? "St. Anne" : p.Name, Center = G(p.Point.X, p.Point.Z),
                     Kind = (p.Name == "Kesselmouth" || p.Name == "Northbridge") ? "city" : p.Name.StartsWith("The ", StringComparison.Ordinal) ? "region" : "village",
                     Radius = p.Name == "Northbridge" ? 470 : 280, Risk = (p.Name == "Kesselmouth" || p.Name == "Northbridge") ? "High" : "Low", Description = p.Name == "Northbridge" ? "Upland metropolis · central arcade, civic square and hospital district" : "Kessel Coast"
                 });

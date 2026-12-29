@@ -310,7 +310,7 @@ namespace Afterfall.Domain.Items
     /// <summary>Item names inside sentences.</summary>
     public static class Names
     {
-        /// <summary>"Tin Opener" → "tin opener"; words with digits ("P38") keep their case.</summary>
+        /// <summary>"Can Opener" → "can opener"; words with digits ("P38") keep their case.</summary>
         public static string Common(string name)
         {
             if (string.IsNullOrEmpty(name)) return name ?? "";

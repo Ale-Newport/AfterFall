@@ -67,7 +67,7 @@ KITCHEN_WORDS = {"boil": "boils water, eggs and pasta at a fire", "fry": "fries 
                  "bake": "bakes bread, pies, cakes and cookies at a fire", "stir": "stirs pots and mixes doughs and batters",
                  "turn": "turns food in the pan", "grate": "grates cheese and potatoes", "roll": "rolls out dough for pies and pizza",
                  "strain": "drains pasta", "slice": "slices pizza and pies", "skewer": "toasts marshmallows over a fire",
-                 "baste": "glazes pies before they bake", "open_can": "opens sealed tins"}
+                 "baste": "glazes pies before they bake", "open_can": "opens sealed cans"}
 
 
 def kitchen_words(actions):
@@ -501,7 +501,7 @@ def food(c):
         item_["description"] += " Good bait for fishing."
     if sealed:
         item_["food"]["sealed"] = True
-        item_["description"] += " Sealed: open it with a tin opener or a knife."
+        item_["description"] += " Sealed: open it with a can opener or a knife."
     if c.key in MEAL_IN or c.key in PREP_IN:
         vessel = MEAL_IN[c.key][0] if c.key in MEAL_IN else PREP_IN[c.key]
         if c.key in MEAL_IN:
@@ -1813,7 +1813,7 @@ def pet_food(c):
                   "cookMinutes": 20, "returns": tin, "group": "canned" if tin else "snack"}
     if tin:
         it["food"]["sealed"] = True
-        it["description"] += " Sealed: open it with a tin opener or a knife."
+        it["description"] += " Sealed: open it with a can opener or a knife."
     return it, ["food"]
 
 
@@ -3334,7 +3334,7 @@ ODDS = {
     "credit_card_stolen": {"name": "Stolen Credit Card", "needs": ["locks"], "art_shape": "card",
                            "desc": "Stolen Credit Card. Someone else's name on it; stiff and thin enough to slip a spring latch.", "latch": {"chance": 0.35}, "durability": 8, "stack": 1},
     "tv": {"name": "Television", "comfort": "screens",
-           "desc": "Television. No station broadcasts any more, but it still plays films and games."},
+           "desc": "Television. No station broadcasts anymore, but it still plays films and games."},
     "tv_antique": {"name": "Old Television", "comfort": "screens",
                    "desc": "Old Television. A wooden cabinet set that still shows a film."},
     "tv_screen_wide": {"name": "Widescreen Television", "comfort": "screens",

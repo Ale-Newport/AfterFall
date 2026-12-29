@@ -91,7 +91,7 @@ namespace Afterfall.Domain.Items
                 if (def.Light.BurnsAway)
                 {
                     inv.SetSlotRaw(i, ItemStack.Empty);
-                    messages?.Add($"Your {def.Name} has burnt away.");
+                    messages?.Add($"Your {def.Name} has burned away.");
                 }
                 else
                 {

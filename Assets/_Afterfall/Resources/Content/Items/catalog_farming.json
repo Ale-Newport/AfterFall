@@ -1756,7 +1756,7 @@
  {
   "id": "dogfood",
   "name": "Canned Dog Food",
-  "description": "Canned Dog Food. A tin of dog food: meaty chunks in jelly. Made for a dog, it is still a meal for a person with nothing better. Sealed: open it with a tin opener or a knife.",
+  "description": "Canned Dog Food. A tin of dog food: meaty chunks in jelly. Made for a dog, it is still a meal for a person with nothing better. Sealed: open it with a can opener or a knife.",
   "category": "FoodMedicine",
   "family": "farming",
   "subcategory": "animal_feed",

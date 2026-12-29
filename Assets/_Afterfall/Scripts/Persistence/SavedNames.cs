@@ -12,8 +12,9 @@ namespace Afterfall.Persistence
         public static string Now(string name)
         {
             if (string.IsNullOrEmpty(name)) return name;
-            if (name.IndexOf("Harbour", StringComparison.Ordinal) >= 0) return name.Replace("Harbour", "Harbor");
-            return name == "Grey sedan · EG-7730" ? Domain.World.BuildingPlans.EastgateCarLock : name;
+            if (name == "Grey sedan · EG-7730") return Domain.World.BuildingPlans.EastgateCarLock;
+            if (name.StartsWith("St ", StringComparison.Ordinal)) name = "St. " + name.Substring(3);
+            return name.Replace("Harbour", "Harbor").Replace(" · Flat ", " · Apt. ");
         }
     }
 }

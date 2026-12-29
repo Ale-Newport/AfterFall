@@ -362,7 +362,7 @@ namespace Afterfall.Tests
             var notes = new List<string>();
             LightRules.Tick(inv, s.Content.Items, s.Content.Items.Get("candle").Light.Hours + 0.1, notes);
             Assert.AreEqual(0, inv.Count("candle"), "a candle burns away");
-            StringAssert.Contains("burnt away", notes[0]);
+            StringAssert.Contains("burned away", notes[0]);
         }
 
         [Test]

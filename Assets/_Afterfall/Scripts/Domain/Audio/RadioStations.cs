@@ -191,7 +191,7 @@ namespace Afterfall.Domain.Audio
         {
             "If you are in a safe place, stay there. Do not open the door to noise.",
             "Keep one bag packed. Water first, then medicine, then warm clothes.",
-            "Boil water before you drink it. Do not eat from open tins.",
+            "Boil water before you drink it. Do not eat from open cans.",
             "They come to sound and to light. Cover your windows after dark.",
             "Wash and bind every wound. A bite is not a wound you can wait with."
         };
@@ -285,8 +285,8 @@ namespace Afterfall.Domain.Audio
         // Each line: who (the number of the voice), then the words. The first voice of a script is the host.
         private static readonly string[][] CalmScripts =
         {
-            new[] { "1Harbor Talk, good to have you with us. Line one, you are on.", "4Yes, hello. The gulls have been at the bins on Pell Street again.", "1Have you tried a lid?", "4It had a lid.", "1We will take that to the council. Next caller." },
-            new[] { "1You are on Harbor Talk. What is on your mind?", "4My brother works at the hospital in St Anne. He has not been home for two days.", "1They are busy up there. It is the fever.", "4He said they do not let the visitors in any more.", "1I am sure he will call you. Hold the line for me." },
+            new[] { "1Harbor Talk, good to have you with us. Line one, you are on.", "4Yes, hello. The gulls have been at the trash cans on Pell Street again.", "1Have you tried a lid?", "4It had a lid.", "1We will take that to the council. Next caller." },
+            new[] { "1You are on Harbor Talk. What is on your mind?", "4My brother works at the hospital in St. Anne. He has not been home for two days.", "1They are busy up there. It is the fever.", "4He said they do not let the visitors in anymore.", "1I am sure he will call you. Hold the line for me." },
             new[] { "1Fishing report. Mackerel off the breakwater, and the wind from the west.", "2Nobody at the fish market this morning but me.", "1Say that again? Nobody?", "2Half the stalls stayed shut. Sick, they say.", "1Get well soon, everybody. More after this." }
         };
 
