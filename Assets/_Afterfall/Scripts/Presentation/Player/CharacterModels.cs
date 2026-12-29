@@ -38,7 +38,10 @@ namespace Afterfall.Presentation
         }
 
         private const string Folder = "Characters/";
-        private static readonly string[][] Everybody = { new[] { BodyCast.Player }, BodyCast.Men, BodyCast.Women, BodyCast.InfectedMen, BodyCast.InfectedWomen };
+        // By the number they are picked by; the first of the men is the player's own (BodyCast).
+        private static readonly string[] SurvivorsMale = { BodyCast.Player, BodyCast.Men[0], BodyCast.Men[1], BodyCast.Men[2] };
+        private static readonly string[] SurvivorsFemale = BodyCast.Women;
+        private static readonly string[][] Everybody = { SurvivorsMale, SurvivorsFemale, BodyCast.InfectedMen, BodyCast.InfectedWomen };
 
         /// <summary>Clothes are tinted by the instance's variant (shared materials, one per tint).</summary>
         private static readonly Color[] ClothTints =
