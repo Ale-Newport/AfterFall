@@ -10,6 +10,9 @@ namespace Afterfall.Presentation
         private const float BusSide = 1.13f, BusEnd = 3.65f, BusLamps = .96f, BusAxle = 2.37f;
         internal const float BusWheel = .41f;
 
+        /// <summary>The height of its third brake lamp, on the flat panel below the rear window.</summary>
+        private const float BusThird = 1.235f;
+
         /// <summary>The door is on the right, where the kerb is: its middle and half its width along the bus.</summary>
         internal const float BusDoor = 1.25f, BusDoorHalf = .56f;
 
@@ -54,11 +57,11 @@ namespace Afterfall.Presentation
                     kit[side > 0 ? WhitePaint : RedPaint].Box(new Vector3(.75f * s, BusLamps, end), new Vector3(.37f, .18f, .08f), null, .03f);
                 // A mirror on each side of the windscreen, on two arms from the body, and the wheel arches.
                 black.Box(new Vector3(x * 1.13f, 2.15f, BusEnd - .18f), new Vector3(.15f, .42f, .18f), null, .06f);
+                for (int s = -1; s <= 1; s += 2)
+                    black.Box(new Vector3(x * 1.06f, 2.15f + .14f * s, BusEnd - .2f), new Vector3(.2f, .035f, .035f));
                 for (int axle = -1; axle <= 1; axle += 2)
                     black.Cylinder(new Vector3(x - .3f * side, BusWheel, BusAxle * axle), new Vector3(x + .012f * side, BusWheel, BusAxle * axle), .5f, .5f, 18);
             }
-                for (int s = -1; s <= 1; s += 2)
-                    black.Box(new Vector3(x * 1.06f, 2.15f + .14f * s, BusEnd - .2f), new Vector3(.2f, .035f, .035f));
             // Two leaves with a frame, down to the step.
             black.Box(new Vector3(BusSide, 1.55f, BusDoor), new Vector3(.08f, 2.12f, BusDoorHalf * 2 + .08f));
             for (int s = -1; s <= 1; s += 2)
@@ -69,6 +72,8 @@ namespace Afterfall.Presentation
             trim.Box(new Vector3(BusSide - .02f, .47f, BusDoor), new Vector3(.1f, .05f, BusDoorHalf * 2));
             // The board over the door says where it goes, too.
             black.Box(new Vector3(BusSide, 2.7f, BusDoor), new Vector3(.05f, .22f, 1.1f));
+            // The third brake lamp, dark until it burns (BusBrakes).
+            kit[RedPaint].Box(new Vector3(0, BusThird, -BusEnd), new Vector3(.42f, .07f, .02f));
         }
 
         /// <summary>Both wheels of one axle, around the middle of the axle: they turn as it rolls.</summary>
@@ -118,12 +123,12 @@ namespace Afterfall.Presentation
         {
             var m = new MeshBuilder();
             Color wall = Shine(BusSaloon.Wall), ceiling = Shine(BusSaloon.Ceiling), seat = Shine(BusSaloon.SeatLow), head = Shine(BusSaloon.SeatHigh), edge = Shine(BusSaloon.SeatEdge);
+            Color tail = Shine(BusSaloon.Tail), marker = Shine(BusSaloon.Marker);
             for (int side = -1; side <= 1; side += 2)
                 foreach (Vector2 pane in side < 0 ? BusLeft : BusRight)
                     foreach (BusSaloon.Sheet s in BusSaloon.Window(pane.x + .035f, pane.y - .035f))
                     {
                         float x = (BusSide + .038f + .004f * s.Layer) * side;
-            Color tail = Shine(BusSaloon.Tail), marker = Shine(BusSaloon.Marker);
                         Sheet(m, Vector3.right * side, new Vector3(x, s.Foot, s.A), new Vector3(x, s.Foot, s.B), new Vector3(x, s.Top, s.D), new Vector3(x, s.Top, s.C), Shine(s.Low), Shine(s.High));
                     }
             for (int s = -1; s <= 1; s += 2)
@@ -185,7 +190,7 @@ namespace Afterfall.Presentation
             var m = new MeshBuilder();
             for (int s = -1; s <= 1; s += 2)
                 EndSheet(m, -1, .75f * s - .17f, .75f * s + .17f, BusLamps - .08f, BusLamps + .08f, .044f, Color.white, Color.white);
-            EndSheet(m, -1, -.2f, .2f, 2.55f, 2.59f, .044f, Color.white, Color.white);
+            EndSheet(m, -1, -.2f, .2f, BusThird - .025f, BusThird + .025f, .004f, Color.white, Color.white);
             return m.Build("bus brakes");
         });
 
@@ -255,14 +260,14 @@ namespace Afterfall.Presentation
             _brakeGlow = Part("Brake glow", PropBuilder.BusBrakeGlow(), Spill);
             _sign = Part("Sign", null, CityLights.CarLamp);
             _name = _sign.GetComponent<MeshFilter>();
+            // After dark they are drawn with the saloon.
+            _driver = Part("Driver", MeshFactory.BusDriver(), MaterialLibrary.Surface(Surface.Fabric, Color.white));
             for (int i = 0; i < 2; i++) _axles[i] = root.Find(i == 0 ? "Front axle" : "Back axle");
         }
 
         public Transform Root => _root;
 
         public Vector3 Headlight => PropBuilder.BusHeadlight;
-            // After dark they are drawn with the saloon.
-            _driver = Part("Driver", MeshFactory.BusDriver(), MaterialLibrary.Surface(Surface.Fabric, Color.white));
 
         public float Glare { get; set; } = 1f;
 
@@ -287,13 +292,13 @@ namespace Afterfall.Presentation
             Set(_brakes, runs && braking);
             Set(_brakeGlow, Lit && braking);
             Set(_sign, runs);
+            Set(_driver, runs && !Lit);
             if (runs && _to != to)
             {
                 _to = to;
                 _name.sharedMesh = PropBuilder.BusSign(to);
             }
             if (Mathf.Abs(metres) < .0001f || Mathf.Abs(metres) > 5f) return;
-            Set(_driver, runs && !Lit);
             _turned = (_turned + metres / PropBuilder.BusWheel * Mathf.Rad2Deg) % 360f;
             foreach (Transform axle in _axles)
                 if (axle != null) axle.localRotation = Quaternion.Euler(_turned, 0f, 0f);
