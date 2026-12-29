@@ -137,7 +137,8 @@ def garments(suit, rgb):
         light = ndimage.binary_dilation(rgb.mean(-1) > 0.12, iterations=3) | box(0.335, 0.5, 0, 0.18)
         return {"suit": ~light & ~box(0.725, 1, 0.45, 0.73)}
     if suit == "female_elegantsuit01":
-        skirt = box(0, 0.785, 0, 0.53)
+        # Its hem hangs lower in the middle, beside the sleeve.
+        skirt = box(0, 0.785, 0, 0.53) | box(0.155, 0.785, 0, 0.555)
         return {"skirt": skirt, "shirt": ~skirt}
     tee = box(0.31, 0.69, 0.03, 0.35)
     return {"tee": tee, "overalls": ~tee & ~box(0.4, 0.55, 0.78, 1)}
