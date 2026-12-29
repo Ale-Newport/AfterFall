@@ -25,7 +25,8 @@ namespace Afterfall.Presentation
             p.ChestRot = new Vector3(Mathf.Lerp(32f, 16f, high), 0f, 0f);
             p.HeadRot = new Vector3(Mathf.Lerp(0f, 14f, high), 0f, 0f);
             p.FootL = new Vector3(b.FootL.x - 0.05f, CharacterLayout.AnkleY, 0.12f);
-            p.FootR = new Vector3(b.FootR.x + 0.05f, CharacterLayout.AnkleY, Mathf.Lerp(-0.16f, -0.08f, high));
+            // On its toes, the heel off the ground.
+            p.FootR = new Vector3(b.FootR.x + 0.05f, CharacterLayout.AnkleY + Mathf.Lerp(0.055f, 0.01f, high), Mathf.Lerp(-0.16f, -0.08f, high));
             p.FootPitchL = 0f;
             p.FootPitchR = Mathf.Lerp(30f, 8f, high);
             Vector3 fire = KindlingTarget();

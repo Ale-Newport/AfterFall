@@ -59,6 +59,9 @@ namespace Afterfall.Presentation
         /// <summary>How far the feet of whoever works at a fire are from the side of it that is before them (m).</summary>
         private const float BeforeFire = 0.44f;
 
+        /// <summary>The same before the door of a stove or a fireplace that is being lit: down there the head is bowed, and it must not go into them (m).</summary>
+        private const float BeforeHearth = 0.66f;
+
         /// <summary>Half the width of a campfire's ring of stones as a share of its place, and how far from its middle the kindling is, at the foot of the logs (m).</summary>
         private const float RingHalf = 0.4f, KindlingIn = 0.36f;
 
@@ -68,8 +71,19 @@ namespace Afterfall.Presentation
         /// </summary>
         public bool Kindling(Vector3 from, out Vector3 at, out Vector3 stand) => FireSide(from, false, out at, out stand);
 
-        /// <summary>As <see cref="Kindling"/>, for a pan or a pot that is held over the flames.</summary>
-        public bool OverFire(Vector3 from, out Vector3 at, out Vector3 stand) => FireSide(from, true, out at, out stand);
+        /// <summary>
+        /// As <see cref="Kindling"/>, for a pan or a pot that is held over the flames, or over the top of a range or a microwave, on
+        /// which none are seen.
+        /// </summary>
+        public void OverFire(Vector3 from, out Vector3 at, out Vector3 stand)
+        {
+            if (FireSide(from, true, out at, out stand)) return;
+            at = TakePoint(from);
+            Vector3 way = from - at;
+            way.y = 0f;
+            stand = way.sqrMagnitude > BeforeFire * BeforeFire ? at + way.normalized * BeforeFire : from;
+            at.y += 0.08f;
+        }
 
         private bool FireSide(Vector3 from, bool over, out Vector3 at, out Vector3 stand)
         {
@@ -82,10 +96,10 @@ namespace Afterfall.Presentation
             if (_stove || Def.Visual == "fireplace")
             {
                 half = Def.SizeZ * 0.5f;
-                // A stove is cooked on, a fireplace cooked in.
-                at = here + front * (half - (over ? 0.14f : 0.05f)) + up * (!over ? flame + 0.05f : _stove ? Def.SizeY + 0.08f : flame + 0.4f);
+                // A stove is cooked on and lit at its door, a fireplace is cooked and lit in.
+                at = here + front * (over ? half - 0.14f : _stove ? half + 0.05f : half - 0.05f) + up * (!over ? flame + 0.05f : _stove ? Def.SizeY + 0.08f : flame + 0.4f);
                 // Whoever comes to it from behind or from beside it reaches round it from there.
-                stand = Vector3.Dot(side, front) > half ? here + front * (half + BeforeFire) : new Vector3(from.x, here.y, from.z);
+                stand = Vector3.Dot(side, front) > half ? here + front * (half + (over ? BeforeFire : BeforeHearth)) : new Vector3(from.x, here.y, from.z);
                 return true;
             }
             Vector3 way = side.sqrMagnitude > 0.01f ? side.normalized : front;
