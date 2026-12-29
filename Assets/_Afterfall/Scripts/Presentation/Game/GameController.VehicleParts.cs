@@ -51,8 +51,12 @@ namespace Afterfall.Presentation
             VehicleState v = Session.Vehicles.Get(vehicleId);
             VehicleDefinition def = Session.Vehicles.Def(v);
             if (v == null || def == null) return OpResult.Fail("missing", "There is no vehicle there.");
-            return Work(clip ? VehicleFitRules.ChargerItem : "", WorkPoint(v, def, "hood"), () => clip ? Session.Vehicles.ClipCharger(vehicleId) : Session.Vehicles.UnclipCharger(vehicleId),
-                BodyAction.Reach, v, VehiclePart.Hood);
+            return Work(clip ? VehicleFitRules.ChargerItem : "", WorkPoint(v, def, "hood"), () =>
+            {
+                // One grip, and it hangs on the battery: the hands do not go on, nor hold it still.
+                if (Player.Rig != null && Player.Rig.Action == BodyAction.Repair) Player.EndAction();
+                return clip ? Session.Vehicles.ClipCharger(vehicleId) : Session.Vehicles.UnclipCharger(vehicleId);
+            }, BodyAction.Reach, v, VehiclePart.Hood);
         }
 
         /// <summary>The motion of a repair, with <paramref name="with"/> in the hand: over the engine under the open hood, or crouched at the vehicle.</summary>
