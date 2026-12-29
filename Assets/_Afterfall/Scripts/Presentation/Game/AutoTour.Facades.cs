@@ -407,20 +407,21 @@ namespace Afterfall.Presentation
                     yield return null;
                 }
             var middle = new Afterfall.Core.Vec3(33300f, 0f, 33900f);
+            StreetMap map = gc.Session.Streets;
+            float Shown(PlacedPlan plan) => Mathf.Min(plan.Plan.Width, 34f);
             PropPlacement row = blocks.Where(b => b.Kind == "city_terrace").OrderBy(b => Afterfall.Core.Vec3.DistanceXZ(b.Position, middle)).FirstOrDefault(b =>
             {
                 PlacedPlan plan = BuildingPlans.PlaceCityBlock(b);
-                return new[] { 6f, 13f, 20f }.All(away =>
-                {
-                    Afterfall.Core.Vec3 at = plan.ToWorld(plan.Plan.Width * 0.25f, plan.Plan.Depth * 0.5f + away, 0);
-                    return blocks.All(o => o == b || Afterfall.Core.Vec3.DistanceXZ(o.Position, at) > 0.55f * Mathf.Max(o.Size.X, o.Size.Z) + 1.5f);
-                });
+                float before = plan.Plan.Depth * 0.5f, side = Shown(plan);
+                Afterfall.Core.Vec3 eye = plan.ToWorld(side * 0.3f, before + 18f, 0), door = plan.ToWorld(-side * 0.08f, before + 1f, 0);
+                Afterfall.Core.Vec3 way = (door - eye).Normalized;
+                return !map.Inside(eye, 1.5f) && !map.Blocked(eye, plan.ToWorld(-side * 0.45f, before + 1f, 0)) && !map.Blocked(eye, plan.ToWorld(side * 0.45f, before + 1f, 0)) && !map.PostIn(eye, way, 1f, 17f, 1.5f);
             });
             Check(row != null, "A row of houses stands clear in Kesselmouth");
             if (row != null)
             {
                 PlacedPlan placed = BuildingPlans.PlaceCityBlock(row);
-                float hz = placed.Plan.Depth * 0.5f, wide = Mathf.Min(placed.Plan.Width, 34f);
+                float hz = placed.Plan.Depth * 0.5f, wide = Shown(placed);
                 Vector3 On(float along, float away, float up) => placed.ToWorld(along, away, 0).ToUnity() + Vector3.up * up;
                 Afterfall.Core.Vec3 street = placed.ToWorld(wide * 0.25f, hz + 21f, 0);
                 yield return Visit(gc, layout.Ground(street.X, street.Z).ToUnity(), placed.Plan.Name);
