@@ -89,16 +89,17 @@ namespace Afterfall.Presentation
             float turn = Random.value * 6.28f;
             for (int i = 0; i < count; i++)
             {
-                float a = turn + (i + Random.Range(-0.35f, 0.35f)) * Mathf.PI * 2f / count, push = Mathf.Lerp(5f, 19f, Mathf.Sqrt(Random.value)) * size;
+                float a = turn + (i + Random.Range(-0.35f, 0.35f)) * Mathf.PI * 2f / count, push = Mathf.Lerp(9f, 17f, Mathf.Sqrt(Random.value)) * size;
                 var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 Vector3 from = ground + way * (0.5f * size) + Vector3.up * 0.25f;
                 const float drag = 2.6f;
                 float room = Free(from, way, push / drag), grown = Random.Range(1.7f, 2.9f) * wide * Mathf.Lerp(0.5f, 1f, room);
                 Puffs.Release(new Puffs.Puff
                 {
-                    // Its middle climbs as it swells, or the ground would cut it off in a line.
+                    // Its middle climbs as it swells, or the ground would cut it off in a line. It is wide from the start: small ones
+                    // driven apart would be a row of bushes.
                     At = from, Push = way * (push * room) + Vector3.up * (0.75f * grown), Drag = drag, Rise = 0.035f * grown, Wind = 0.35f,
-                    Radius = 0.5f * wide, Grown = grown, Seconds = Random.Range(3f, 6.5f), Colour = colour, Glow = FireMaterials.Warm * 0.8f, GlowSeconds = 0.35f
+                    Radius = 0.9f * wide, Grown = grown, Seconds = Random.Range(3f, 6.5f), Colour = colour, Glow = FireMaterials.Warm * 0.8f, GlowSeconds = 0.35f
                 });
             }
             // Indoors it shakes the dust out of the ceiling.
