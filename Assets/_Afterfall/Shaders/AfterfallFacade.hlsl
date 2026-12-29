@@ -133,6 +133,38 @@ half3 AfterfallRoom(float2 g, float2 slope, int2 cell, float2 lo, float2 hi, hal
     return colour * (day * light + lamp * (fall + glow));
 }
 
+// The far wall of a lobby: every 7.2 metres something else stands before it, a desk under a sign, a door, a bench or a plant.
+// h: metres along the front and up.
+half3 AfterfallLobby(float2 h, float ground, float ceiling)
+{
+    float part = h.x / 7.2, x = (frac(part) - 0.5) * 7.2, y = h.y - ground;
+    float4 dice = AfterfallCityRandom((int)floor(part), 9, 27);
+    half3 wall = half3(0.5h, 0.46h, 0.39h), wood = half3(0.1h, 0.06h, 0.035h);
+    half3 colour = y < 0.95 ? wall * 0.7h : y < 1.0 ? wall * 0.45h : wall;
+    float off = x - (dice.y - 0.5) * 2.4;
+    if (dice.x < 0.36)
+    {
+        if (abs(x) < 1.35 && y < 1.1) colour = y > 1.04 ? wood * 3.0h : wood * (abs(frac(x / 0.9 + 0.5) - 0.5) < 0.46 ? 1.0h : 0.6h);
+        else if (abs(x) < 1.3 && abs(y - 1.95) < 0.32) colour = abs(x) < 1.24 && abs(y - 1.95) < 0.26 ? half3(0.07h, 0.16h, 0.15h) : wood;
+    }
+    else if (dice.x < 0.62)
+    {
+        if (abs(off) < 0.92 && y < 2.2) colour = abs(off) < 0.82 && y < 2.1 ? wood * (abs(off) < 0.012 ? 0.3h : abs(abs(off) - 0.41) < 0.24 && abs(y - 1.45) < 0.4 ? 1.8h : 1.2h) : wall * 0.6h;
+    }
+    else if (dice.x < 0.82)
+    {
+        if (abs(off) < 0.95 && y < 0.46) colour = y > 0.36 ? half3(0.2h, 0.08h, 0.06h) : abs(off) > 0.8 ? wood : wall * 0.3h;
+        else if (abs(off) < 0.62 && abs(y - 1.6) < 0.42) colour = abs(off) < 0.56 && abs(y - 1.6) < 0.36 ? (y < 1.5 + 0.12 * sin(x * 7.0) ? half3(0.13h, 0.17h, 0.12h) : half3(0.3h, 0.34h, 0.34h)) : wood;
+    }
+    float stand = 2.9 - dice.z * 0.5, leaf = x - (dice.w < 0.5 ? stand : -stand);
+    if (dice.z > 0.62) leaf = 99.0;
+    if (abs(leaf) < 0.2 + y * 0.08 && y < 0.42) colour = half3(0.22h, 0.1h, 0.06h);
+    else if (length(float2(leaf, (y - 0.88) * 0.72)) < 0.3 + 0.2 * AfterfallCityNoise(float2(leaf, y) * 7.0 + dice.z * 31.0)) colour = half3(0.05h, 0.1h, 0.035h) * (0.6h + 0.8h * (half)AfterfallCityNoise(float2(leaf, y) * 17.0));
+    // It is darker in the corners, under the ceiling and along the floor.
+    half shade = (half)(smoothstep(-0.5, 0.7, y) * smoothstep(-0.9, 0.8, ceiling - h.y) * (0.72 + 0.28 * smoothstep(0.0, 1.3, 3.6 - abs(x))));
+    return colour * shade;
+}
+
 // The inside of a shop from the pavement: goods on shelves, tables under low lamps, or a lobby.
 // g: metres along and up at the glass; trade 0 shop, 1 cafe, 2 pub, 3 lobby, 4 arcade.
 half3 AfterfallShop(float2 g, float2 slope, uint trade, float2 px, half3 day, half3 lamp)
@@ -146,12 +178,7 @@ half3 AfterfallShop(float2 g, float2 slope, uint trade, float2 px, half3 day, ha
     half3 colour;
     half glow = 0.0h;
     if (t < deep) colour = slope.y > 0.0 ? half3(0.42h, 0.4h, 0.36h) : (trade == 1 || trade == 2) ? half3(0.16h, 0.09h, 0.05h) : half3(0.3h, 0.29h, 0.27h);
-    else if (trade == 3)
-    {
-        colour = half3(0.5h, 0.46h, 0.39h);
-        if (h.y < 1.25 && abs(frac(h.x / 7.2) - 0.5) < 0.18) colour = half3(0.1h, 0.06h, 0.035h);
-        else if (abs(h.y - 2.1) < 0.35 && abs(frac(h.x / 7.2) - 0.5) < 0.2) colour = half3(0.07h, 0.16h, 0.15h);
-    }
+    else if (trade == 3) colour = lerp(half3(0.36h, 0.33h, 0.28h), AfterfallLobby(h, ground, ceiling), detail);
     else
     {
         // Shelves: boards every half metre with what is left of the stock.
@@ -192,6 +219,8 @@ half3 AfterfallShop(float2 g, float2 slope, uint trade, float2 px, half3 day, ha
             else if (seat < 0.012 && f.y > 2.3) { colour = half3(0.02h, 0.02h, 0.02h); t = zf; }
         }
     }
+    // Towards the far wall the floor and the ceiling of a lobby lie in its shade.
+    if (trade == 3 && t < deep) colour *= 0.7h + 0.3h * (half)saturate((deep - t) * 0.7);
     half light = (half)(0.62 / (1.0 + 0.09 * t * t));
     float hang = g.y + slope.y * t - 2.9;
     half fall = (half)(1.2 / (1.0 + 0.3 * (hang * hang + (t - 1.6) * (t - 1.6))));
