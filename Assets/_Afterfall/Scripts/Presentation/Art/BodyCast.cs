@@ -14,6 +14,9 @@ namespace Afterfall.Presentation.Art
         public static readonly string[] InfectedMen = { "infected_m1", "infected_m2", "infected_m3", "infected_m4" };
         public static readonly string[] InfectedWomen = { "infected_f1", "infected_f2" };
 
+        /// <summary>The bodies of <see cref="Afterfall.Domain.AI.PersonLook"/>, women and men by turns.</summary>
+        public static readonly string[] Looks = { "survivor_f", "colonist_m", "colonist_f2", "colonist_m2", "colonist_f", "colonist_m3", "colonist_f3" };
+
         /// <summary>The soldier at an evacuation post: overalls make the best uniform. And the volunteer beside them, in clothes of her own.</summary>
         public const string Soldier = "infected_m3", Volunteer = "colonist_f2";
 

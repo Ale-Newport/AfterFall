@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using Afterfall.Domain.AI;
+using Afterfall.Presentation.Art;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
@@ -87,14 +89,37 @@ namespace Afterfall.Tests
                 foreach (JObject p in m["parts"].Children<JObject>().Where(p => (string)p["kind"] == "cloth" && ((string)p["albedo"]).Contains("suit")))
                     suits.Add(string.IsNullOrEmpty((string)p["living"]) ? (string)p["albedo"] : (string)p["living"]);
             Assert.AreEqual(5, suits.Count);
+            foreach (JObject p in Manifests().SelectMany(m => m["parts"].Children<JObject>()).Where(p => !string.IsNullOrEmpty((string)p["other"]))) suits.Add((string)p["other"]);
+            Assert.AreEqual(7, suits.Count);
             foreach (string clean in suits)
             {
-                string bitten = clean.Substring(0, clean.LastIndexOf('_')) + "_bitten";
+                string bitten = (clean.EndsWith("_diffuse") || clean.EndsWith("_green") ? clean.Substring(0, clean.LastIndexOf('_')) : clean) + "_bitten";
                 Assert.IsTrue(File.Exists(Path.Combine(Folder, bitten + ".png")), $"{clean} has no bitten version");
                 byte[] before = Texture(clean), after = Texture(bitten);
                 CollectionAssert.AreNotEqual(before, after);
                 if (after.Length < 1000) continue;
                 Assert.That(LooksLike(before, after), Is.InRange(0.75f, 0.995f), $"{bitten}: the same cloth, but for the blood");
+            }
+        }
+
+        /// <summary>A body in the suit of another one has it in a shirt of another color too, and the numbers of the people say which bodies those are.</summary>
+        [Test]
+        public void ABodyInTheSuitOfAnotherOne_HasAnotherShirt()
+        {
+            var dressed = new HashSet<int>(Enumerable.Range(0, 300).Select(PersonLook.Driver).Where(PersonLook.OtherShirt).Select(PersonLook.Body));
+            var seen = new HashSet<string>();
+            for (int body = 0; body < PersonLook.Bodies; body++)
+            {
+                JObject m = Manifests().Single(o => (string)o["name"] == BodyCast.Looks[body]);
+                Assert.AreEqual(PersonLook.Female(body), (bool)m["female"], $"{m["name"]}");
+                var suits = m["parts"].Children<JObject>().Where(p => (string)p["kind"] == "cloth" && ((string)p["albedo"]).Contains("suit")).ToList();
+                Assert.AreEqual(2, suits.Count, "Near and far");
+                foreach (JObject p in suits) Assert.AreEqual(dressed.Contains(body), !string.IsNullOrEmpty((string)p["other"]), $"{p["mesh"]}");
+                string own = (string)suits[0]["living"] ?? (string)suits[0]["albedo"], worn = (string)suits[0]["other"] ?? own;
+                Assert.AreEqual((string)suits[0]["other"], (string)suits[1]["other"]);
+                Assert.IsTrue(seen.Add(worn), $"{m["name"]} is dressed like somebody else in the street");
+                if (worn == own || Texture(own).Length < 1000) continue;
+                Assert.Less(LooksLike(Texture(own), Texture(worn)), 0.3f, $"{worn} is hardly another color");
             }
         }
 

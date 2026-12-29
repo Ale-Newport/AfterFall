@@ -9,8 +9,10 @@ The survivor wears male_worksuit01 as it is, and nobody else may: its _worn has 
 _soaked, _green is a clean one for the living, and _uniform, its own light colours worn, is only ever dyed over by the game
 (police, army, fire service). _army is the uniform of the living at the evacuation posts, clean and camouflaged.
 A dye in which too much of the survivor's own cloth shows is refused.
+_cream and _blue are clean as well: somebody else of the living wears the same suit as it is, and a street full of one shirt looks
+like a uniform.
 _bitten is what the living wear once the infected had them, as they lie there and when they get up: their own clothes, with
-the blood of the bite from the neck down (tools/characters/bites, made from the bodies by bites.py).
+the blood of the bite from the neck down (tools/characters/bites, made from the bodies by bites.py); <dye>_bitten the same on a clean dye.
 Deterministic: the same inputs give the same files.
 
 Usage: python3 tools/characters/dye_clothes.py [outdir] [--only suit,...]     needs numpy, scipy and Pillow
@@ -41,6 +43,7 @@ SUITS = {
         "b": {"shirt": ((168, 176, 184), (70, 92, 130)), "trousers": (52, 50, 50)},
         "c": {"shirt": (72, 108, 60), "trousers": (142, 126, 92)},
         "worn": {"shirt": None, "trousers": None},
+        "cream": {"shirt": ((206, 194, 166), (136, 92, 52)), "trousers": (104, 84, 62)},
     },
     "male_casualsuit05": {
         "a": {"vest": (122, 74, 40), "shirt": (186, 178, 164), "trousers": None},
@@ -59,6 +62,7 @@ SUITS = {
         "b": {"skirt": (48, 58, 96), "shirt": ((178, 186, 192), (84, 112, 150))},
         "c": {"skirt": (46, 44, 46), "shirt": (188, 142, 48)},
         "worn": {"skirt": (84, 96, 82), "shirt": None},
+        "blue": {"skirt": (52, 62, 96), "shirt": ((190, 200, 208), (74, 106, 152))},
     },
     "male_worksuit01": {
         "a": {"overalls": (92, 98, 62), "tee": (150, 146, 134)},
@@ -69,9 +73,10 @@ SUITS = {
         "green": {"overalls": (76, 98, 62), "tee": (142, 142, 132)},
     },
 }
-CLEAN = ("green",)
+CLEAN = ("green", "cream", "blue")
 SURVIVORS, OWN = "male_worksuit01", 0.03  # the survivor's suit, and the most of a garment that may still look like it on others
 BITTEN = ("male_casualsuit01", "male_casualsuit03", "male_casualsuit05", "female_elegantsuit01", "male_worksuit01")
+OTHERS = {"male_casualsuit03": "cream", "female_elegantsuit01": "blue"}  # the clean dye that somebody wears beside those in the suit as it is
 SOAKED = ("male_casualsuit01", "male_casualsuit03", "male_casualsuit05", "male_worksuit01")
 # What the living wear, neither dirty nor torn; "camouflage" is the pattern below.
 ISSUED = {"male_worksuit01": {"army": {"overalls": "camouflage", "tee": (100, 101, 72)}}}
@@ -166,10 +171,10 @@ def metal(rgb):
     return rgb * (1 - w) + (np.array([1.0, 0.95, 0.86], np.float32) * np.clip(light * 1.7, 0, 0.55)[..., None]) * w
 
 
-def bitten(suit, rgb):
-    """The suit as the living wear it, and the blood of a bite in the neck."""
-    if suit == SURVIVORS:
-        rgb = worn(suit, "green", rgb)
+def bitten(suit, rgb, dye=None):
+    """The suit as the living wear it (or in one of its clean dyes), and the blood of a bite in the neck."""
+    if suit == SURVIVORS or dye:
+        rgb = worn(suit, dye or "green", rgb)
     near = np.asarray(Image.open(os.path.join(BITES, suit + ".png")).convert("L").resize((N, N), Image.BICUBIC)).astype(np.float32) / 255.0
     rng = np.random.default_rng(sum(ord(c) * (i + 3) for i, c in enumerate(suit + "bitten")))
     edge = fbm(rng, 12, 4)
@@ -282,8 +287,9 @@ def main():
             continue
         image = Image.open(os.path.join(TEXTURES, suit + "_diffuse.png"))
         rgb = linear(np.asarray(image.convert("RGB").resize((N, N), Image.LANCZOS)))
-        for name in list(dyes) + (["soaked"] if suit in SOAKED else []) + (["bitten"] if suit in BITTEN else []) + list(ISSUED.get(suit, ())):
-            made = issued(suit, name, rgb) if name in ISSUED.get(suit, ()) else bitten(suit, rgb) if name == "bitten" else worn(suit, name, rgb)
+        for name in list(dyes) + (["soaked"] if suit in SOAKED else []) + (["bitten"] if suit in BITTEN else []) + ([OTHERS[suit] + "_bitten"] if suit in OTHERS else []) + list(ISSUED.get(suit, ())):
+            dye = name[:-len("_bitten")] if name.endswith("_bitten") else None
+            made = issued(suit, name, rgb) if name in ISSUED.get(suit, ()) else bitten(suit, rgb, dye) if name == "bitten" or dye else worn(suit, name, rgb)
             pixels = (srgb(made) * 255 + 0.5).astype(np.uint8)
             if suit == SURVIVORS and name != "uniform" and own_cloth(suit, rgb, pixels) > OWN:
                 raise SystemExit(f"{suit}_{name}: {own_cloth(suit, rgb, pixels):.0%} of a garment is still the survivor's own")

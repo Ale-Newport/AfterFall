@@ -76,6 +76,9 @@ namespace Afterfall.Presentation
             /// <summary>A fast infected: its own gait and clothes (see <see cref="Frantic"/>).</summary>
             public bool Runner;
 
+            /// <summary>In the other shirt that there is for this body (<see cref="Afterfall.Domain.AI.PersonLook.OtherShirt"/>).</summary>
+            public bool OtherShirt;
+
             /// <summary>The body by name, for the infected (null: picked by sex and <see cref="Variant"/>), and which dye of its clothes.</summary>
             public string Model;
             public int Dye;

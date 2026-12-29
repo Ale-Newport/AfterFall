@@ -57,6 +57,26 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual(PersonLook.Count, Enumerable.Range(0, 2000).Select(i => PersonLook.Choose("k" + i, null, new List<int>())).Distinct().Count());
         }
 
+        /// <summary>Two bodies have a second shirt, so that a street does not look like a uniform. Nobody whose number was kept from before changes theirs.</summary>
+        [Test]
+        public void WhoeverIsNewWearsTheOtherShirtAndNobodyElseIsRedressed()
+        {
+            for (int n = 0; n < PersonLook.Count; n++) Assert.IsFalse(PersonLook.OtherShirt(n), "Number " + n);
+            Assert.IsFalse(PersonLook.OtherShirt(PersonLook.Read("survivor:street:3:4:5#33")));
+            var dressed = new HashSet<int>();
+            foreach (int look in Enumerable.Range(0, 2000).Select(i => PersonLook.Choose("k" + i, null, new List<int>())).Concat(Enumerable.Range(0, 300).Select(PersonLook.Driver)).Distinct())
+            {
+                int usual = PersonLook.Of(PersonLook.Body(look), PersonLook.Tint(look));
+                Assert.That(usual, Is.InRange(0, PersonLook.Count - 1));
+                Assert.AreEqual(PersonLook.Female(usual), PersonLook.Female(look));
+                Assert.AreEqual(PersonLook.OtherShirt(look), look != usual, "The number says nothing else");
+                Assert.AreEqual(look, PersonLook.Read("settler#" + look));
+                if (PersonLook.OtherShirt(look)) dressed.Add(PersonLook.Body(look));
+                Assert.AreEqual(look == usual && look < 3, PersonLook.OfOldGames(look));
+            }
+            CollectionAssert.AreEquivalent(new[] { 2, 5 }, dressed);
+        }
+
         [Test]
         public void NamesSayWhoIsAWoman()
         {

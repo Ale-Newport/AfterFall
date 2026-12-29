@@ -10,7 +10,7 @@ namespace Afterfall.Domain.AI
     /// What somebody of the living looks like, as one number: a body (face, hair and suit) and the tint of the clothes. The
     /// walkers at the crossings, the drivers, the people with a name and whatever becomes of them all go by it, so it is the
     /// same person at the wheel, on foot, as one of the infected and dead. The first three are the figures everybody had in
-    /// games from before there were more.
+    /// games from before there were more. Numbers from <see cref="Count"/> on are the same people in the other shirt of their body.
     /// </summary>
     public static class PersonLook
     {
@@ -24,6 +24,9 @@ namespace Afterfall.Domain.AI
 
         private const int Before = 3;
 
+        /// <summary>The bodies that wear the suit of another one. They have it in another color as well: a street full of one shirt looks like a uniform.</summary>
+        private static readonly bool[] Redressed = { false, false, true, false, false, true, false };
+
         public static int Body(int look) => Within(look, Count) % Bodies;
 
         public static int Tint(int look) => (Body(look) + Within(look, Count) / Bodies) % Tints;
@@ -31,10 +34,16 @@ namespace Afterfall.Domain.AI
         public static bool Female(int look) => Body(look) % 2 == 0;
 
         /// <summary>One of the three figures everybody had once, whatever their name said.</summary>
-        public static bool OfOldGames(int look) => Within(look, Count) < Before;
+        public static bool OfOldGames(int look) => Within(look, 2 * Count) < Before;
 
-        /// <summary>The number for a body in a tint.</summary>
+        /// <summary>Whether they wear the other shirt of their body. A number that was kept from before there was one never says so.</summary>
+        public static bool OtherShirt(int look) => Within(look, 2 * Count) >= Count && Redressed[Body(look)];
+
+        /// <summary>The number for a body in a tint, in the clothes it always had.</summary>
         public static int Of(int body, int tint) => body + Bodies * Within(tint - body, Tints);
+
+        /// <summary>The number for somebody new.</summary>
+        private static int New(int body, int tint) => Of(body, tint) + (Redressed[body] ? Count : 0);
 
         /// <summary>
         /// The look of somebody new: always the same for the same <paramref name="who"/>, of the sex their name says (null:
@@ -65,11 +74,11 @@ namespace Afterfall.Domain.AI
                 fewest = worn;
                 tint = t;
             }
-            return Of(body, tint);
+            return New(body, tint);
         }
 
         /// <summary>Who drives a car of the traffic, by its number. Cars numbered one after the other have different drivers.</summary>
-        public static int Driver(int slot) => Of(InfectedLook.Step((ulong)slot, 0.6180339887498949, Bodies), InfectedLook.Step((ulong)slot, 0.4142135623730951, Tints));
+        public static int Driver(int slot) => New(InfectedLook.Step((ulong)slot, 0.6180339887498949, Bodies), InfectedLook.Step((ulong)slot, 0.4142135623730951, Tints));
 
         /// <summary>
         /// The number at the end of what a body, an infected or somebody on the run keeps of who they are. Games from before

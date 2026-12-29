@@ -210,6 +210,35 @@ namespace Afterfall.Tests.PlayMode
             Assert.IsTrue(Cloth(rig).All(t => t.EndsWith("_bitten", StringComparison.Ordinal)), string.Join(", ", Cloth(rig)));
         }
 
+        /// <summary>The other shirt of a body stays the same one when somebody in it is bitten, and when they rise in it.</summary>
+        [TestCase("colonist_f2", "_blue")]
+        [TestCase("colonist_m3", "_cream")]
+        public void TheOtherShirt_KeepsItsColorThroughABite(string model, string dye)
+        {
+            HumanoidRig Dressed(bool other, bool turned)
+            {
+                if (_host != null) Object.DestroyImmediate(_host);
+                _host = new GameObject("Person");
+                return HumanoidRig.Create(_host.transform, new HumanoidRig.Palette
+                {
+                    Variant = CharacterModels.VariantOf(model, model.Contains("_f"), 1), Female = model.Contains("_f"), OtherShirt = other, Turned = turned, Bitten = turned,
+                    Skin = Color.gray, Shirt = Color.gray, Accent = Color.gray, Pants = Color.gray
+                }, turned);
+            }
+
+            Assert.IsTrue(Cloth(Dressed(false, false)).All(t => t.EndsWith("_diffuse", StringComparison.Ordinal)), "Whoever had the red one keeps it");
+            HumanoidRig rig = Dressed(true, false);
+            Assert.AreEqual(model, rig.ModelName);
+            Assert.IsNotEmpty(Cloth(rig));
+            Assert.IsTrue(Cloth(rig).All(t => t.EndsWith(dye, StringComparison.Ordinal)), string.Join(", ", Cloth(rig)));
+            rig.Bite();
+            Assert.IsTrue(Cloth(rig).All(t => t.EndsWith(dye + "_bitten", StringComparison.Ordinal)), string.Join(", ", Cloth(rig)));
+            CharacterModels.ShowsBites = false;
+            Assert.IsTrue(Cloth(rig).All(t => t.EndsWith(dye, StringComparison.Ordinal)), string.Join(", ", Cloth(rig)));
+            CharacterModels.ShowsBites = true;
+            Assert.IsTrue(Cloth(Dressed(true, true)).All(t => t.EndsWith(dye + "_bitten", StringComparison.Ordinal)), "Risen in it");
+        }
+
         /// <summary>By night the eyes of the infected are seen from afar; by day they have an iris and a pupil.</summary>
         [Test]
         public void TheInfectedsEyes_GlowAtNight_AndHaveAPupil()

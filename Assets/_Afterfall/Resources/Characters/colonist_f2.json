@@ -81,7 +81,8 @@
       "normal": "Textures/female_elegantsuit01_normal",
       "triangles": 4192,
       "lod": 0,
-      "expressions": []
+      "expressions": [],
+      "other": "Textures/female_elegantsuit01_blue"
     },
     {
       "mesh": "colonist_f2_female_elegantsuit01_lod1",
@@ -90,7 +91,8 @@
       "normal": "Textures/female_elegantsuit01_normal",
       "triangles": 921,
       "lod": 1,
-      "expressions": []
+      "expressions": [],
+      "other": "Textures/female_elegantsuit01_blue"
     },
     {
       "mesh": "colonist_f2_eyes",

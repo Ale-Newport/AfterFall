@@ -243,7 +243,10 @@
         "male_casualsuit03",
         "fedora01",
         "shoes05"
-      ]
+      ],
+      "other": {
+        "male_casualsuit03": "male_casualsuit03_cream"
+      }
     },
     {
       "name": "colonist_f2",
@@ -270,7 +273,10 @@
       "clothes": [
         "female_elegantsuit01",
         "shoes04"
-      ]
+      ],
+      "other": {
+        "female_elegantsuit01": "female_elegantsuit01_blue"
+      }
     },
     {
       "name": "colonist_f3",
