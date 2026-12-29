@@ -65,7 +65,8 @@ half3 CarMirror(float3 positionWS, half3 normalWS, half3 viewWS, half roughness,
             else
             {
                 // Never quite alone on paint: among leaves a ray finds one and misses the next, and black beside sky would be an edge.
-                seen = AfterfallSeenSoftly(positionWS + normalWS * 0.04, ray);
+                // After dark a lit sign burns a hundred times brighter than its wall, and no more of it than of a lit window is let in.
+                seen = AfterfallSeenSoftly(positionWS + normalWS * 0.04, ray, 1.0, lerp(8.0h, 0.6h, (half)_AfterfallCity.x), true);
                 seen.a *= 0.7h;
             }
             shown = lerp(shown, seen.rgb, seen.a * smoothstep(0.3h, 0.5h, aside) * half(saturate(3.0 - away / 13.0)));
