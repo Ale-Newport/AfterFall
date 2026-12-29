@@ -310,6 +310,7 @@ namespace Afterfall.Presentation
                 case S.Plain: m = MaterialLibrary.Surface(Surface.Plain, StructurePalette.Plain, objectSpace: true); break;
                 default: m = MaterialLibrary.Emissive(new Color(1f, 0.72f, 0.32f), new Color(1f, 0.55f, 0.15f) * 1.6f); break;
             }
+            if (StructureKit.HasThreads(slot)) m = MaterialLibrary.WithThreads(m);
             return SlotMaterials[(int)slot] = m;
         }
 

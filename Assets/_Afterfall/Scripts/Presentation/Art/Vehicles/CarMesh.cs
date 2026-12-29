@@ -41,7 +41,12 @@ namespace Afterfall.Presentation.Art
         /// </summary>
         Line = 16,
         /// <summary>A windscreen wiper, which the shader swings about its foot in the rain (<see cref="CarWipers"/>).</summary>
-        Wiper = 17
+        Wiper = 17,
+        /// <summary>
+        /// A round rod that would soon be finer than a pixel, as an aerial is: the shader keeps it a pixel wide. Its figure is its
+        /// radius (<see cref="CarForge.Widest"/>).
+        /// </summary>
+        Thread = 18
     }
 
     /// <summary>The lamp that lights a cover or a bowl. AfterfallCar.shader knows the same numbers.</summary>

@@ -356,7 +356,7 @@ namespace Afterfall.Presentation.Art
         /// <summary>The panes of a treatment room let in light and nothing else.</summary>
         private static readonly Coat Darkened = new Coat(CarStuff.DarkGlass, 0.03f, 0.036f, 0.036f);
 
-        /// <summary>Metres that a figure of 1 stands for on a <see cref="CarStuff.Line"/>.</summary>
+        /// <summary>Metres that a figure of 1 stands for on a <see cref="CarStuff.Line"/> or a <see cref="CarStuff.Thread"/>.</summary>
         public const float Widest = 0.02f;
 
         /// <summary>A way between -1 and 1 as a colour whose square root is what the shader gets.</summary>

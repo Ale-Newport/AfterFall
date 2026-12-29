@@ -231,6 +231,17 @@ namespace Afterfall.Presentation
             QuadIndices(start, Vector3.Dot(n, outward) < 0f);
         }
 
+        /// <summary>
+        /// Says that all corners from <paramref name="from"/> on belong to a round wire or line so thick, which the shader keeps a pixel
+        /// wide (AfterfallThin.hlsl). Its material has to know of it too: <see cref="MaterialLibrary.WithThreads"/>.
+        /// </summary>
+        internal void Thread(int from, float radius)
+        {
+            if (from >= _corners) return;
+            Unwrap();
+            for (int i = from; i < _corners; i++) _uv[i] = new Vector2(radius, 0f);
+        }
+
         // Most street meshes never use UVs. If a facade follows untextured
         // vertices, backfill once and keep the channel aligned from here on.
         private void Unwrap()

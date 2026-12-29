@@ -91,7 +91,8 @@ namespace Afterfall.Presentation.Art
             {
                 var foot = V(0.7f, p.Deck(0.7f, p.FrontAxle - 0.18f) - 0.004f, p.FrontAxle - 0.18f);
                 body.Mesh.Add(Lathe(new[] { V(0f, 0.022f), V(0.007f, 0.02f), V(0.016f, 0f) }, 10).Moved(Matrix4x4.CreateRotationZ(MathF.PI * 0.5f) * Matrix4x4.CreateTranslation(foot)).Dress(CarPlans.Black));
-                body.Mesh.Add(Tube(new[] { foot, foot + V(0.02f, 0.3f, -0.12f), foot + V(0.035f, 0.62f, -0.26f) }, 0.0028f, 5).Dress(CarPlans.Chrome));
+                const float thick = 0.0028f;
+                body.Mesh.Add(Tube(new[] { foot, foot + V(0.02f, 0.3f, -0.12f), foot + V(0.035f, 0.62f, -0.26f) }, thick, 5, false).Dress(new Coat(CarStuff.Thread, 0.62f, 0.63f, 0.65f, 0.15f, CarLight.None, thick / Widest)));
             }
             // Flaps behind the wheels, and an eye to tow by.
             foreach (float axle in new[] { p.FrontAxle, p.RearAxle })

@@ -26,7 +26,7 @@ namespace Afterfall.Presentation
         private static readonly int ObjectSpace = Shader.PropertyToID("_ObjectSpace");
         private static readonly int WindStrength = Shader.PropertyToID("_WindStrength");
         private static readonly int Cull = Shader.PropertyToID("_Cull");
-        private static readonly int LampHolder = Shader.PropertyToID("_HoldsLamp");
+        private static readonly int LampHolder = Shader.PropertyToID("_HoldsLamp"), ThreadHolder = Shader.PropertyToID("_Threads");
 
         public static bool IsUrp => GraphicsSettings.currentRenderPipeline != null;
 
@@ -161,6 +161,18 @@ namespace Afterfall.Presentation
             if (Cache.TryGetValue(key, out Material m)) return m;
             m = new Material(surface) { name = key };
             m.SetFloat(LampHolder, 1f);
+            Cache[key] = m;
+            return m;
+        }
+
+        /// <summary>A surface that keeps the wires in its meshes (<see cref="MeshBuilder.Thread"/>) a pixel wide from afar.</summary>
+        public static Material WithThreads(Material surface)
+        {
+            if (surface == null || !surface.HasFloat(ThreadHolder)) return surface;
+            string key = "threads:" + surface.name;
+            if (Cache.TryGetValue(key, out Material m)) return m;
+            m = new Material(surface) { name = key };
+            m.SetFloat(ThreadHolder, 1f);
             Cache[key] = m;
             return m;
         }

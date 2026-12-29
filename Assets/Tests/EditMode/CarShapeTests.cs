@@ -80,7 +80,7 @@ namespace Afterfall.Tests.EditMode
                     foreach (CarVertex v in part.Mesh.Vertices)
                     {
                         Assert.IsTrue(!float.IsNaN(v.P.X + v.P.Y + v.P.Z) && Math.Abs(v.N.Length() - 1f) < 0.02f, $"{part.Name}, level {level}: {v.P}, {v.N}");
-                        Assert.IsTrue(v.C.X >= 0f && v.C.X <= 1f && v.C.W >= 0f && v.C.W <= 1f && v.K.X >= 0f && v.K.X <= (float)CarStuff.Wiper && v.K.Y >= 0f && v.K.Y <= 15f && Math.Abs(v.K.Z) <= 1f && v.K.W >= 0f && v.K.W <= 1f, part.Name + " is dressed");
+                        Assert.IsTrue(v.C.X >= 0f && v.C.X <= 1f && v.C.W >= 0f && v.C.W <= 1f && v.K.X >= 0f && v.K.X <= (float)CarStuff.Thread && v.K.Y >= 0f && v.K.Y <= 15f && Math.Abs(v.K.Z) <= 1f && v.K.W >= 0f && v.K.W <= 1f, part.Name + " is dressed");
                     }
                     List<int> solid = part.Mesh.Solid;
                     for (int t = 0; t < solid.Count; t += 3)

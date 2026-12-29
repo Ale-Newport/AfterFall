@@ -7,6 +7,7 @@
 // batcher takes without a material of its own.
 #define _CLEARCOAT 1
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+#include "AfterfallThin.hlsl"
 
 CBUFFER_START(UnityPerMaterial)
 float4 _BaseColor;
@@ -33,6 +34,7 @@ float _AfterfallWipers;         // how far wipers swing now: 0 at rest .. 1 in t
 #define CAR_GLASS 15
 #define CAR_LINE 16
 #define CAR_WIPER 17
+#define CAR_THREAD 18
 
 #define CAR_BAR_LEFT 10
 #define CAR_BAR_RIGHT 11
@@ -133,8 +135,7 @@ int CarLight(half4 kind) { return (int)(kind.y * 255.0h + 0.5h); }
 float CarLine(CarAttributes input, inout float3 positionOS, inout float3 positionWS)
 {
     float3 across = input.color.rgb * 2.0 - 1.0, way = TransformObjectToWorldDir(across, false), see = GetWorldSpaceNormalizeViewDir(positionWS), face = TransformObjectToWorldNormal(input.normalOS.xyz);
-    float gap = input.kind.z * 0.02, depth = max(0.01, -TransformWorldToView(positionWS).z);
-    float pixel = 2.0 * (unity_OrthoParams.w > 0.5 ? 1.0 : depth) / (abs(UNITY_MATRIX_P._m11) * _ScaledScreenParams.y);
+    float gap = input.kind.z * 0.02, pixel = AfterfallPixel(positionWS);
     // What counts is how wide it looks square to the line, not along it: seen flat, the way across runs with the line itself.
     float along = dot(see, cross(face, way)), wide = 0.6 * pixel / max(0.12, abs(dot(see, face)) / sqrt(max(0.01, 1.0 - along * along)));
     if (wide <= gap) return 0.0;

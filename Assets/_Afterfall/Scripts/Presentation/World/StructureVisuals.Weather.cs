@@ -90,7 +90,7 @@ namespace Afterfall.Presentation
             {
                 float a = i * Mathf.PI * 2f / 3f + 0.5f;
                 var stake = new Vector3(Mathf.Cos(a) * 2.2f, 0.05f, Mathf.Sin(a) * 2.2f);
-                k.Cylinder(S.Metal, new Vector3(0f, guyY, 0f), stake, 0.007f, 0.007f, 5, T(0.7f));
+                k.Tube(S.Metal, new[] { new Vector3(0f, guyY, 0f), stake }, 0.007f, 5, T(0.7f));
                 k.Cylinder(S.Metal, stake + new Vector3(0f, -0.1f, 0f), stake + new Vector3(0f, 0.09f, 0f), 0.02f, 0.016f, 6, T(0.4f));
             }
             k.Ring(S.Metal, new Vector3(0f, guyY, 0f), Vector3.up, 0.055f, 0.012f, 12, 5, T(0.6f));
