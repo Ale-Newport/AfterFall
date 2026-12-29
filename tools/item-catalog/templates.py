@@ -2485,7 +2485,7 @@ _wall(["mov_sign_warning"], "warning_sign", "Warning Sign", "decor", (0.45, 0.02
 _wall(["mov_sign_restricted"], "restricted_sign", "Restricted Area Sign", "decor", (0.6, 0.02, 0.4), 1.2, "wall_sign", ["#F2F0EA"],
       {"kind": 1}, _SIGN, "A white notice under a red band: keep out.", material="metal")
 _wall(["mov_sign_army"], "military_notice", "Military Notice", "decor", (0.6, 0.02, 0.45), 1.2, "wall_sign", ["#4E5A3A"], {"kind": 2},
-      [("workshop", 0.03), ("barn", 0.02)], "An olive-drab notice stencilled with a white star.", material="metal")
+      [("workshop", 0.03), ("barn", 0.02)], "An olive-drab notice stenciled with a white star.", material="metal")
 _wall(["mov_sign_out_of_gas"], "out_of_fuel_sign", "Out of Fuel Sign", "decor", (0.7, 0.02, 0.45), 1.3, "wall_sign", ["#F2F0EA"],
       {"kind": 3}, _SIGN, "A filling station's sign with a pump crossed out in red.", material="metal")
 _wall(["mov_sale_sign"], "for_sale_sign", "For Sale Sign", "decor", (0.6, 0.02, 0.4), 1.0, "wall_sign", ["#C8302E"], {"kind": 4},
@@ -2548,7 +2548,7 @@ _fur(["mov_upright_coffin"], "upright_coffin", "Upright Coffin", "fixture", (0.6
 # Street fixtures.
 _STREET = [("workshop", 0.02), ("store", 0.01)]
 _fur(["mov_fire_hydrant"], "fire_hydrant", "Fire Hydrant", "fixture", (0.38, 0.34, 0.73), 48.0, "fire_hydrant", ["#C83A2E", "#E8E4DA"],
-     {}, [("workshop", 0.005)], "A red cast-iron hydrant pulled from the pavement. It gives no water now.", material="metal")
+     {}, [("workshop", 0.005)], "A red cast-iron hydrant pulled from the sidewalk. It gives no water now.", material="metal")
 _fur(["mov_mailbox"], "rural_mailbox", "Rural Mailbox", "fixture", (0.22, 0.48, 1.2), 9.0, "mailbox", ["#3A3E44"], {"kind": 0}, _STREET,
      "A round-topped tin mailbox on a post, its little red flag down.", material="metal")
 _fur(["mov_public_mail_box"], "street_mailbox", "Street Mailbox", "fixture", (0.5, 0.55, 1.28), 45.0, "mailbox", ["#2E4A8A"], {"kind": 1},
@@ -2659,7 +2659,7 @@ _store(["mov_standing_vault"], "standing_safe", "Standing Safe", (0.6, 0.6, 1.2)
 _store(["mov_shopping_baskets"], "basket_stack", "Stack of Shopping Baskets", (0.46, 0.34, 0.5), 4.0, "basket_stack",
        ["#C8302A", "#3A3A3C"], 4, {"n": 5}, [("store", 0.02)], "Five red plastic shopping baskets nested in a stack.", material="plastic")
 _store(["mov_military_crate"], "army_supply_crate", "Army Supply Crate", (0.9, 0.55, 0.5), 20.0, "supply_crate", ["#4E5A3A", "#E8DCA0"], 10, {},
-       [], "An olive crate of planks with rope handles and a pale band stencilled across its face.",
+       [], "An olive crate of planks with rope handles and a pale band stenciled across its face.",
        recipe=([("planks", 6), ("nails", 12)], ("saw", "hammer")))
 
 # Batch 25: lamps. Set down at a settlement, a lamp joins the grid at the nearest electrical structure and lights at
@@ -3432,7 +3432,7 @@ ODDS = {
     "bandaid": {"first_aid": FA("dress", fits="small"), "needs": ["consumable", "first_aid"],
                 "desc": "Adhesive Bandage. Covers a scratch or a small cut; far too small for a deep gash."},
     "adhesive_bandage_box": {"first_aid": FA("dress", fits="small"), "needs": ["consumable", "first_aid"],
-                             "desc": "Box of Adhesive Bandages. Plasters for scratches and small cuts."},
+                             "desc": "Box of Adhesive Bandages. Strips for scratches and small cuts."},
     "bandage_box": {"first_aid": FA("dress"), "needs": ["consumable", "first_aid"], "desc": "Box of Bandages. Open it for the rolls inside, or dress a wound from it."},
     "alcohol_bandage": {"first_aid": FA("dress", cleans=True), "needs": ["consumable", "first_aid"],
                         "desc": "Alcohol Bandage. A bandage soaked in alcohol: it cleans the wound as it dresses it."},
@@ -3458,14 +3458,14 @@ ODDS = {
                 "desc": "Sandbag. A sack of earth tied shut: stacked in courses, a wall that stops the infected and soaks up blows."},
     "dirtbag": {"name": "Bag of Earth", "weight": 5.0, "stack": 5, "handling": "carried", "art_shape": "sack", "art_colors": ["#3E3A36", "#5A4632"],
                 "art_p": {"w": 0.4, "h": 0.5, "d": 0.2},
-                "desc": "Bag of Earth. Dug soil in a rubbish bag: it fills a sandbag, or a clay pot for planting."},
+                "desc": "Bag of Earth. Dug soil in a trash bag: it fills a sandbag, or a clay pot for planting."},
     "claybag": {"name": "Bag of Clay", "weight": 5.0, "stack": 5, "handling": "carried", "art_shape": "sack", "art_colors": ["#3E3A36", "#9A6A48"],
                 "art_p": {"w": 0.4, "h": 0.5, "d": 0.2}, "desc": "Bag of Clay. Wet clay dug from a bank, for the potter."},
     "gravelbag": {"name": "Bag of Gravel", "weight": 5.5, "stack": 5, "handling": "carried", "art_shape": "sack", "art_colors": ["#3E3A36", "#8C8A84"],
-                  "art_p": {"w": 0.4, "h": 0.5, "d": 0.2}, "desc": "Bag of Gravel. Small stones in a rubbish bag, for concrete."},
+                  "art_p": {"w": 0.4, "h": 0.5, "d": 0.2}, "desc": "Bag of Gravel. Small stones in a trash bag, for concrete."},
     "grass_bag": {"name": "Bag of Grass Cuttings", "art_shape": "sack", "art_colors": ["#3E3A36", "#6E8A3E"], "art_p": {"w": 0.4, "h": 0.5, "d": 0.2},
                   "needs": ["farming"], "garden": {"effect": "mulch", "uses": 1, "empty": "garbagebag"},
-                  "desc": "Bag of Grass Cuttings. Cut grass in a rubbish bag: spread over a plot as mulch, it keeps the soil moist twice as long "
+                  "desc": "Bag of Grass Cuttings. Cut grass in a trash bag: spread over a plot as mulch, it keeps the soil moist twice as long "
                           "until the harvest, and the bag is kept."},
     "stone_wheel": {"name": "Millstone", "weight": 12.0, "stack": 2, "handling": "carried",
                     "desc": "Millstone. A dressed stone disc with a hole through it: a pair of them on a frame is a quern that grinds grain to flour."},

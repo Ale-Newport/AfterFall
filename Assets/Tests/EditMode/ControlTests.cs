@@ -75,7 +75,7 @@ namespace Afterfall.Tests
         [TestCase("It is marked on your map. (F3 for help)", "It is marked on your map.")]
         [TestCase("Tools can be turned on later (F6), which marks the save.", "Tools can be turned on later (LB + left stick press), which marks the save.")]
         [TestCase("Press F3 or [F3], and Esc to go back.", "Press F3 or [F3], and B to go back.")]
-        [TestCase("[E] get out · [Mouse wheel] in to the driver's seat", "[X] get out · [LB + right stick] in to the driver's seat")]
+        [TestCase("[E] get out · [Mouse wheel] driver's view", "[X] get out · [LB + right stick] driver's view")]
         [TestCase("Click. The Pistol is empty: reload [R].", "Click. The Pistol is empty: reload [RB].")]
         public void Hints_NameTheButtonsInUse(string written, string shown) => Assert.AreEqual(shown, ControlHints.Translate(written, Pad));
 

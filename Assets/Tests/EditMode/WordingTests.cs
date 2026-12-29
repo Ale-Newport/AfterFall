@@ -56,6 +56,44 @@ namespace Afterfall.Tests
             Assert.IsEmpty(wrong, string.Join("\n", wrong));
         }
 
+        /// <summary>British spellings (and a few British words) that have no business in what the player reads.</summary>
+        private static readonly Regex British = new Regex(@"\b(?:harbour|labour|honour|humour|vapour|odour|flavour|behaviour|colour|neighbour|rumour|armour|favour|parlour|plough|catalogue|jewellery|mould|smoulder|cancelled|travell|labelled|levelled|signalled|panelled|fuelled|shovelled|fertilis|organis|realis|recognis|sterilis|paralys)\w*"
+            + @"|\b\w*(?:pedall|stencill|modelled|modelling|tunnell|channelled|dialled|refuell|barrelled|enamell|pencilled|pressuris|specialis|galvanis|vulcanis|utilis|minimis|analys(?:e|ed|ing)\b)\w*"
+            + @"|\b(?:grey|tyres?|kerbs?|petrol|centres?|theatres?|fibres?|(?:kilo|centi|milli)?metres?|(?:milli)?litres?|defences?|offences?|licences?|aluminium|sceptical|moustaches?|pyjamas|cheques?|storeys?|programmes?|manoeuvres?|sulphur|cosy|learnt|spelt|pris(?:e|es|ed|ing)|motorways?|pavements?|rubbish)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        /// <summary>Names of things inside the engine, notes for the inspector and the checks of the content: nobody who plays reads them.</summary>
+        private static readonly Regex NotRead = new Regex(@"^\s*//|new (?:GameObject|Mesh|Material|Texture2D)\b|Shapes\.Mesh\(|\bname = |= (?:Slices|Upload)\(|\bTooltip\(|\[Header\(");
+
+        private static readonly HashSet<string> NobodyReads = new HashSet<string> { "CatalogValidator.cs", "ModelGallery.cs", "SavedNames.cs" };
+
+        [Test]
+        public void WhatThePlayerReads_IsSpelledTheAmericanWay()
+        {
+            var wrong = new List<string>();
+            foreach (string file in Directory.GetFiles(TestSupport.ScriptsDirectory(), "*.cs", SearchOption.AllDirectories))
+            {
+                string name = Path.GetFileName(file);
+                if (NobodyReads.Contains(name) || name.StartsWith("AutoTour") || file.Contains(Path.DirectorySeparatorChar + "Editor" + Path.DirectorySeparatorChar)) continue;
+                foreach (string line in File.ReadAllLines(file))
+                {
+                    // The id of a market that saved games know; what is written over its door is spelled today's way.
+                    if (!British.IsMatch(line) || NotRead.IsMatch(line) || line.Contains("\"Harbour Fresh\"")) continue;
+                    foreach (Match m in Regex.Matches(line, @"""((?:[^""\\]|\\.)*)"""))
+                    {
+                        // Only the words between the holes, and no ids: those have neither a space nor a capital.
+                        string said = Regex.Replace(m.Groups[1].Value, @"\{[^{}]*(?:\}|$)", " ");
+                        if (!m.Groups[1].Value.Contains(" ") && (said.Length == 0 || !char.IsUpper(said[0]))) continue;
+                        if (British.Match(said) is Match b && b.Success) wrong.Add($"{name}: \"{b.Value}\" in {said}");
+                    }
+                }
+            }
+            string content = Path.Combine(TestSupport.ScriptsDirectory(), "..", "Resources", "Content");
+            foreach (string file in Directory.GetFiles(content, "*.json", SearchOption.AllDirectories))
+                foreach (Match m in Regex.Matches(File.ReadAllText(file), @"""(?:name|description|text|title|hint|label|\w*Text)"":\s*""((?:[^""\\]|\\.)*)"""))
+                    if (British.Match(m.Groups[1].Value) is Match b && b.Success) wrong.Add($"{Path.GetFileName(file)}: \"{b.Value}\" in {m.Groups[1].Value}");
+            Assert.IsEmpty(wrong, string.Join("\n", wrong));
+        }
+
         [Test]
         public void WhatAColonistCarriesToAMachineOrABuildingSite_IsCountedLikeEverythingElse()
         {

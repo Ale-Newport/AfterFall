@@ -104,7 +104,7 @@ namespace Afterfall.Domain.World
                 _villages.Add(new Village { Id = id, Name = name, Kind = kind, Center = new Vec3(x, 0, z), Radius = radius, Pad = radius });
                 _layout.Pois.Add(new PoiInfo { Id = id, Name = name, Kind = kind, Center = new Vec3(x, 0, z), Radius = radius, Risk = risk, Description = desc });
             }
-            V("harrowgate", "Harrowgate", "town", 14000, 9000, 150, "A market town on the motorway: shops, a garage, a clinic and rows of houses.");
+            V("harrowgate", "Harrowgate", "town", 14000, 9000, 150, "A market town on the highway: shops, a garage, a clinic and rows of houses.");
             V("oxley", "Oxley", "village", 25000, 7000, 90, "A farming village among wheat fields.", "Low");
             V("stonebridge", "Stonebridge", "village", 19000, 22000, 100, "A village at the crossroads below the foothills.");
             V("ashbycross", "Ashby Cross", "village", 27000, 18000, 80, "A crossroads hamlet with a pub and a chapel.", "Low");

@@ -124,6 +124,7 @@ namespace Afterfall.Presentation
             Check(kmh >= 75f && car.Gear >= 3 && top > 3000f, $"Up through the gears to {kmh:0} km/h in {Time.time - began:0.0} s (50 km/h after {fifty:0.0} s): gear {car.Gear}, {car.Rpm:0} rpm, {top:0} at most");
             Check(gc.Ui.Hud.InstrumentsShown && gc.CameraRig.SpeedView > 1f, $"The instruments are shown and the view widens with speed (+{gc.CameraRig.SpeedView:0.0} degrees)");
             Check(car.Surface == RoadSurface.Asphalt && car.Wet < 0.05f, $"The wheels stand on dry {car.Surface}");
+            DrivingGuide(gc, car, "On the country road");
             yield return Capture("driving_02_country_road");
             yield return MeasureFrames("the wheel on a country road", 3f, () => DrivingSteer(gc, car, lane, 80f));
             Check(string.IsNullOrEmpty(gc.CurrentPrompt), "The keys at the wheel have given way to the road");
@@ -177,6 +178,23 @@ namespace Afterfall.Presentation
             Check(turned > 45f && sliding > 3f, $"The handbrake at {speed:0} km/h turns it {turned:0} degrees, sliding sideways at {sliding * 3.6f:0} km/h");
             if (!shot) yield return Capture("driving_04_handbrake");
             yield return DrivingLeave(gc, car, true);
+        }
+
+        /// <summary>What the route says fits the way the car goes: who leaves the way behind is told to turn around, and nobody else is.</summary>
+        private void DrivingGuide(GameController gc, VehicleView car, string when)
+        {
+            RoutePlanner routes = gc.Session.Routes;
+            if (routes.Route == null)
+            {
+                Line($"{when}: no waypoint, so the route says nothing");
+                return;
+            }
+            Vec3 here = car.transform.position.ToSim(), there = routes.Route.At(routes.Along + routes.OffRoute + 30f);
+            Vector3 way = new Vector3(there.X - here.X, 0f, there.Z - here.Z).normalized;
+            float with = Vector3.Dot(way, Vector3.ProjectOnPlane(car.transform.forward, Vector3.up).normalized);
+            routes.Guide(out string turn, out string left);
+            bool back = turn == RoutePlanner.Back;
+            Check(Mathf.Abs(with) < 0.3f || back == with < 0f, $"{when} the way {(with < 0f ? "leads back" : "leads on")} ({with:0.00} with the car): \"{turn}\" \"{left}\"");
         }
 
         // ------------------------------------------------------------------ bodies on the bumper
@@ -235,13 +253,15 @@ namespace Afterfall.Presentation
                 }
                 yield return Still($"driving_{10 + i}_{names[i]}");
                 Film(gc, false);
-                float after = car.ForwardSpeed;
+                float after = car.ForwardSpeed, upright = 1f;
                 yield return Until(() =>
                 {
                     DrivingSteer(gc, car, lane, speeds[i] * 0.6f);
                     ZombieView view = gc.Sync.ZombieViewOf(z.Id);
+                    if (view != null && view.Thrown) upright = Mathf.Min(upright, view.Rig.Upright);
                     return view == null || !view.Thrown;
                 }, 2.5f);
+                if (i == 2) Check(upright < -0.3f, $"Thrown this hard the whole body goes over in the air, its legs with it (feet to head {upright:0.00}, 1 is upright)");
                 float far = Vec3.DistanceXZ(stood, z.Position), hurt = health - z.Health;
                 string told = $"at {speed * 3.6f:0} km/h: moved {far:0.0} m, lost {hurt:0} health, {(z.IsDead ? "dead" : z.IsDown ? "down" : "on its feet")}; the car goes on at {after * 3.6f:0} km/h, body {body:0} -> {s.World.Vehicles[car.Id].Body:0}";
                 if (i == 0) Check(met && !z.IsDead && !z.IsDown && hurt < 1f && car.BodiesStruck == struck, "Pushed aside " + told);
@@ -388,6 +408,7 @@ namespace Afterfall.Presentation
                 return car.ForwardSpeed * 3.6f > 43f || lane.Along(car.transform.position) > 110f;
             }, 20f);
             Check(car.Wet > 0.9f && car.HeadlightsOn, $"Through the rain at {car.ForwardSpeed * 3.6f:0} km/h with the lights on: {car.Surface}, wet {car.Wet:0.00}, grip {SurfaceRules.Grip(car.Surface, car.Wet):0.00} (dry {SurfaceRules.Grip(car.Surface, 0f):0.00})");
+            DrivingGuide(gc, car, "In the city street");
             yield return Capture("driving_30_wet_street");
             yield return MeasureFrames("the wheel on a wet city street", 3f, () => DrivingSteer(gc, car, lane, 44f));
             gc.ScriptedDriving = new Vector3(0f, -0.4f, 0f);

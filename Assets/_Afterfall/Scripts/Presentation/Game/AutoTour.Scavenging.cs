@@ -227,7 +227,7 @@ namespace Afterfall.Presentation
             yield return Until(() => door.DoorOpen, 20f);
             gc.ScriptedHold = Held.None;
             yield return Seconds(0.8f);
-            Check(door.DoorOpen && door.LockBroken, "Prised it open with the crowbar; its lock is broken");
+            Check(door.DoorOpen && door.LockBroken, "Pried it open with the crowbar; its lock is broken");
             BuildingAlarm alarm = w.Alarms.FirstOrDefault();
             Check(alarm != null, "Its alarm goes off");
             yield return Capture("sc17_forced");

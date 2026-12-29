@@ -66,6 +66,11 @@ namespace Afterfall.Tests
             float radius = Px(dial["width"], 0f) * 0.5f, off = width - Px(craft["right"], width) - Px(craft["width"], width) - (dialEnds - radius);
             float faceTop = off >= radius ? 0f : dialTop - radius + (float)Math.Sqrt(radius * radius - Math.Max(0f, off) * Math.Max(0f, off));
             Assert.LessOrEqual(faceTop, Px(craft["bottom"], 0f), "the face of the instruments ends below that list");
+            // The words over the face stand clear of it (it begins a unit below the top of its box), and end below the list too.
+            Dictionary<string, string> lamps = Rule(".drive-lamps"), lamp = Rule(".drive-lamp");
+            float wordTop = Px(lamps["top"], 0f), word = 1.3f * Px(lamp["font-size"], 0f) + 2f * Px(lamp["padding"], 0f);
+            Assert.LessOrEqual(wordTop + word, -1f, "ENGINE, BATTERY, BRAKE and LIGHTS do not touch the rim");
+            Assert.LessOrEqual(dialTop - wordTop, Px(craft["bottom"], 0f));
         }
 
         /// <summary>How high the minimap reaches with that many lines under it.</summary>
@@ -93,7 +98,7 @@ namespace Afterfall.Tests
         [Test]
         public void WhatIsReadAgainstTheSky_HasADarkBacking()
         {
-            foreach (string name in new[] { ".hud-clock", ".hud-saving", ".hud-warning", ".hud-condition-name", ".waypoint-label" })
+            foreach (string name in new[] { ".hud-clock", ".hud-saving", ".hud-warning", ".hud-condition-name", ".waypoint-label", ".drive-lamp" })
             {
                 Match m = Regex.Match(Rule(name)["background-color"], @"rgba\(\d+, \d+, \d+, ([\d.]+)\)");
                 Assert.IsTrue(m.Success, name);

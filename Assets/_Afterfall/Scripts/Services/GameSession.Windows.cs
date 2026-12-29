@@ -307,7 +307,7 @@ namespace Afterfall.Services
             ToolRef tool = CarriedTool(PlankRules.RemoveTools);
             if (!tool.Found) return OpResult.Fail("tool_required", "Taking the planks off needs a crowbar or a hammer.");
             bool done = KeepAt("unboard:" + key, dt, PlankRules.RemoveSeconds * n / Math.Max(0.25f, Modifier(Mod.BuildSpeed)), out bool beat);
-            if (beat || done) EmitNoise(site.Middle, PlankRules.RemoveNoise, "prising planks off");
+            if (beat || done) EmitNoise(site.Middle, PlankRules.RemoveNoise, "prying planks off");
             if (!done) return OpResult.Success();
             PlankRules.Saved(n, out int planks, out int nails);
             s.PlankHealth = 0f;

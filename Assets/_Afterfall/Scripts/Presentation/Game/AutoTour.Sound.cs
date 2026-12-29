@@ -227,6 +227,43 @@ namespace Afterfall.Presentation
 
         // ------------------------------------------------------------------ danger
 
+        /// <summary>The nearest one who stands in the street, from the side and from the height of a knee: the soles on the ground, and the shadow from the shoes on.</summary>
+        private IEnumerator SoundFeet(GameController gc)
+        {
+            Vector3 here = gc.Player.transform.position;
+            List<SkinnedMeshRenderer> bodies = FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None)
+                .Where(r => r.enabled && r.sharedMesh != null && !r.transform.IsChildOf(gc.Player.transform) && Flat(r.bounds.center - here).magnitude > 2f && Flat(r.bounds.center - here).magnitude < 20f)
+                .OrderBy(r => Flat(r.bounds.center - here).magnitude).ToList();
+            if (bodies.Count == 0)
+            {
+                Line("Nobody stands within 20 m to look at the feet of");
+                yield break;
+            }
+            Vector3 at = bodies[0].bounds.center, sole = Vector3.up * float.MaxValue;
+            var shape = new Mesh();
+            var points = new List<Vector3>();
+            foreach (SkinnedMeshRenderer r in bodies.Where(r => Flat(r.bounds.center - at).magnitude < 0.5f))
+            {
+                r.BakeMesh(shape, true);
+                shape.GetVertices(points);
+                foreach (Vector3 v in points)
+                {
+                    Vector3 p = r.transform.TransformPoint(v);
+                    if (p.y < sole.y) sole = p;
+                }
+            }
+            Destroy(shape);
+            float floor = Physics.Raycast(sole + Vector3.up * 0.6f, Vector3.down, out RaycastHit hit, 2f, Layers.Mask(Layers.Terrain, Layers.Structure, Layers.Prop), QueryTriggerInteraction.Ignore) ? hit.point.y : gc.GroundHeight(sole);
+            Check(Mathf.Abs(sole.y - floor) < 0.04f, $"The soles of the nearest stander are {(sole.y - floor) * 100f:0.0} cm over what they stand on");
+            // Across the way the shadow falls, from the side with nothing in between.
+            Vector3 feet = new Vector3(at.x, floor + 0.3f, at.z), side = Vector3.Cross(Vector3.up, RenderSettings.sun != null ? Flat(RenderSettings.sun.transform.forward).normalized : Vector3.forward);
+            if (Physics.Raycast(feet, side, 2.8f, ~0, QueryTriggerInteraction.Ignore)) side = -side;
+            Film(gc, true);
+            PlaceCamera(gc, feet + side * 2.4f + Vector3.up * 0.25f, feet, 50f);
+            yield return Still("sound_01b_feet_and_shadow");
+            Film(gc, false);
+        }
+
         private IEnumerator SoundInfected(GameController gc)
         {
             GameSession s = gc.Session;
@@ -252,6 +289,7 @@ namespace Afterfall.Presentation
             Check(Was("groan", SoundBus.Voices) || Was("infected_", SoundBus.Voices), $"Infected behind the back are heard: {voices}");
             Check(_captions.Any(c => c.Contains("behind")), $"The captions say where: {string.Join(" ", _captions)}");
             yield return Capture("sound_01_caption_behind");
+            yield return SoundFeet(gc);
 
             // They come.
             Forget();

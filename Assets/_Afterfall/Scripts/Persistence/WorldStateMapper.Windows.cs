@@ -117,7 +117,7 @@ namespace Afterfall.Persistence
             if (dto.Safehouse == null) return;
             w.Safehouse = new Safehouse
             {
-                Plan = dto.Safehouse.Plan ?? "", Name = dto.Safehouse.Name ?? "", Position = dto.Safehouse.Position, Household = dto.Safehouse.Household ?? "", SeenAt = dto.Safehouse.SeenAt ?? 0.0
+                Plan = dto.Safehouse.Plan ?? "", Name = SavedNames.Now(dto.Safehouse.Name) ?? "", Position = dto.Safehouse.Position, Household = dto.Safehouse.Household ?? "", SeenAt = dto.Safehouse.SeenAt ?? 0.0
             };
             int[] n = dto.Safehouse.Seen;
             if (n != null && n.Length == 9)

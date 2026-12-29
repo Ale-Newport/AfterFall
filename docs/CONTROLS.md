@@ -24,7 +24,7 @@ Any gamepad works, together with the keyboard and mouse. The game follows the de
 | Camera zoom | Mouse wheel | LB (hold) + right stick | | No |
 | Sprint | Left Shift (hold) | L3 (lasts until the stick is let go) | Uses stamina | No |
 | Walk | Left Alt (toggle) | Left stick, a little way | Slow pace; footsteps carry half as far | No |
-| Aim (strafe) | Right mouse button (hold) | LT (hold) | Face the view while moving: side steps and backpedalling. With a firearm: the camera comes in over the shoulder, the weapon stays on the crosshair, walking is slower and shots stray much less than from the hip | No |
+| Aim (strafe) | Right mouse button (hold) | LT (hold) | Face the view while moving: side steps and backpedaling. With a firearm: the camera comes in over the shoulder, the weapon stays on the crosshair, walking is slower and shots stray much less than from the hip | No |
 | Crouch | C or Left Ctrl (toggle) | B (toggle) | Quieter, slower; stands only with room above | No |
 | Jump | Space | A | Uses stamina; not possible with a broken leg | No |
 | Interact | E | X | Pick up, open, search, talk, rest or sleep on a bed or sofa, get on a ladder (at its foot or from its landing), use a part of a vehicle; hold E on a blueprint to build, on a burnt-out wreck to salvage | No |

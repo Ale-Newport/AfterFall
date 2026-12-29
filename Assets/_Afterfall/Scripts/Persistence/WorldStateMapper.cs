@@ -348,7 +348,7 @@ namespace Afterfall.Persistence
                     Searched = sd.Searched,
                     DoorOpen = sd.DoorOpen,
                     DoorLocked = sd.DoorLocked,
-                    LockId = sd.LockId ?? "",
+                    LockId = SavedNames.Now(sd.LockId) ?? "",
                     Padlock = sd.Padlock ?? "",
                     PadlockCode = sd.PadlockCode ?? "",
                     StorageLocked = sd.StorageLocked,
@@ -581,7 +581,7 @@ namespace Afterfall.Persistence
                 var v = new Afterfall.Domain.Vehicles.VehicleState
                 {
                     Id = new EntityId(vd.Id), DefId = vd.DefId, Position = vd.Position, Yaw = vd.Yaw, Paint = vd.Paint, Fuel = vd.Fuel,
-                    Engine = vd.Engine, Body = vd.Body, Tyres = vd.Tyres, Battery = vd.Battery, Locked = vd.Locked, LockId = vd.LockId ?? "",
+                    Engine = vd.Engine, Body = vd.Body, Tyres = vd.Tyres, Battery = vd.Battery, Locked = vd.Locked, LockId = SavedNames.Now(vd.LockId) ?? "",
                     KeyInIgnition = vd.KeyInIgnition, Hotwired = vd.Hotwired, WindowBroken = vd.WindowBroken, EngineOn = vd.EngineOn,
                     DoorsOpen = vd.DoorsOpen, TrunkOpen = vd.TrunkOpen, HoodOpen = vd.HoodOpen, GloveboxOpen = vd.GloveboxOpen, Known = vd.Known, Claimed = vd.Claimed, OdometerMetres = vd.OdometerMetres,
                     DebugSpawned = vd.DebugSpawned, SeedKey = vd.SeedKey ?? "",
@@ -694,7 +694,7 @@ namespace Afterfall.Persistence
                 }
                 int qty = Math.Max(0, Math.Min(s.Quantity, def.HasDurability ? 1 : def.MaxStack));
                 if (qty != s.Quantity) warnings?.Add($"Inventory {dto.Id}: clamped {s.ItemId} from {s.Quantity} to {qty}.");
-                if (qty > 0) inv.SetSlotRaw(s.Index, new ItemStack(s.ItemId, qty, s.Durability, s.Tag, FromDto(s.State, content, warnings, $"Inventory {dto.Id} slot {s.Index}", 0, def.Fluid != null)));
+                if (qty > 0) inv.SetSlotRaw(s.Index, new ItemStack(s.ItemId, qty, s.Durability, SavedNames.Now(s.Tag), FromDto(s.State, content, warnings, $"Inventory {dto.Id} slot {s.Index}", 0, def.Fluid != null)));
             }
             RestoreReservations(inv, dto, content, warnings);
         }
@@ -776,7 +776,7 @@ namespace Afterfall.Persistence
                             continue;
                         }
                         int qty = Math.Max(0, Math.Min(c.Quantity, def.HasDurability ? 1 : def.MaxStack));
-                        if (qty > 0) slots[c.Index] = new ItemStack(c.ItemId, qty, c.Durability, c.Tag, FromDto(c.State, content, warnings, where + "/bag", depth + 1, def.Fluid != null));
+                        if (qty > 0) slots[c.Index] = new ItemStack(c.ItemId, qty, c.Durability, SavedNames.Now(c.Tag), FromDto(c.State, content, warnings, where + "/bag", depth + 1, def.Fluid != null));
                     }
                     contents = new List<ItemStack>(slots);
                 }
@@ -850,7 +850,7 @@ namespace Afterfall.Persistence
         {
             if (string.IsNullOrEmpty(id)) return "";
             if (content.Items.TryGet(id, out _)) return id;
-            warnings?.Add($"An animal's {what} '{id}' is no longer in the catalogue.");
+            warnings?.Add($"An animal's {what} '{id}' is no longer in the catalog.");
             return "";
         }
 

@@ -4,13 +4,13 @@ using UnityEngine.Rendering;
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// Small smoke, dust and powder: chimneys, dying fires, an extinguisher's jet, the ring of dust of a blast. One mesh with a
+    /// Small smoke, dust and powder: chimneys, exhausts and broken engines, dying fires, an extinguisher's jet, the ring of dust of a blast. One mesh with a
     /// fixed number of puffs, the oldest used again. A puff is written once; how it drifts, grows and thins out is the work of
     /// Puffs.shader, so it costs nothing after.
     /// </summary>
     internal sealed class Puffs : MonoBehaviour
     {
-        private const int Most = 384;
+        private const int Most = 512;
 
         /// <summary>A puff as it is let go, in Unity metres; colours are sRGB.</summary>
         internal struct Puff

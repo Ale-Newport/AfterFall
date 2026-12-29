@@ -139,6 +139,9 @@ namespace Afterfall.Presentation
             public float StartDistance, Length, StreetLength;
             /// <summary>The same stretch as the kerb stones and the road's lines see it.</summary>
             public StreetSegment Way;
+            /// <summary>Metres from its middle within which it paints the ground (its verge, its corners), and within which it matters at all: also to what is left over beside its pavement.</summary>
+            public float Paints => HalfWidth + 6f;
+            public float Matters => HasPavements ? Mathf.Max(Paints, HalfWidth + Way.Pavement + LeftoverGround.Reach) : Paints;
         }
 
         /// <summary>Soft masks stamped around objects on the ground, at splat resolution.</summary>
@@ -247,6 +250,31 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>The paving round a building of the city: whole to <paramref name="from"/> metres from its walls, gone at <paramref name="to"/>. False for what stands in a garden or a yard.</summary>
+        private static bool CityPaving(PropPlacement p, out float from, out float to)
+        {
+            from = 0.5f;
+            to = 3.2f;
+            switch (p.Kind)
+            {
+                case "city_midrise":
+                case "city_tower":
+                    if (p.InteriorRevision < 4) return true;
+                    from = 6f;
+                    to = 7.25f;
+                    return true;
+                case "city_terrace":
+                case "city_church":
+                case "apartment":
+                case "platform": return true;
+                case "city_shed":
+                    from = 2f;
+                    to = 6f;
+                    return true;
+                default: return false;
+            }
+        }
+
         private static bool Near(float x, float z, float x0, float z0, float size, float margin) =>
             x >= x0 - margin && z >= z0 - margin && x <= x0 + size + margin && z <= z0 + size + margin;
 
@@ -325,19 +353,21 @@ namespace Afterfall.Presentation
                     case "city_midrise":
                     case "city_tower":
                     case "city_church":
-                        if (p.InteriorRevision >= 4 && (p.Kind == "city_midrise" || p.Kind == "city_tower"))
+                        CityPaving(p, out float from, out float to);
+                        if (from > 5f)
                         {
-                            s.Paved(s.Asphalt, x, z, hx, hz, p.Yaw, 6f, 7.25f, .91f, seed + 15);
+                            s.Paved(s.Asphalt, x, z, hx, hz, p.Yaw, from, to, .91f, seed + 15);
                             s.Rect(s.Gravel, x, z, hx, hz, p.Yaw, 6.7f, 9f, .62f, seed + 12);
                             break;
                         }
-                        s.Paved(s.Asphalt, x, z, hx, hz, p.Yaw, 0.5f, 3.2f, 0.9f, seed + 15);
+                        s.Paved(s.Asphalt, x, z, hx, hz, p.Yaw, from, to, 0.9f, seed + 15);
                         s.Rect(s.Gravel, x, z, hx, hz, p.Yaw, 1f, 5f, 0.5f, seed + 12);
                         break;
                     case "apartment":
                     case "platform":
                         // Enterable city buildings and station platforms: paved under and round them (no grass through the floor).
-                        s.Paved(s.Asphalt, x, z, hx, hz, p.Yaw, 0.5f, 3.2f, 1f, seed + 15);
+                        CityPaving(p, out from, out to);
+                        s.Paved(s.Asphalt, x, z, hx, hz, p.Yaw, from, to, 1f, seed + 15);
                         s.Rect(s.Gravel, x, z, hx, hz, p.Yaw, 1f, 5f, 0.5f, seed + 12);
                         break;
                     case "city_semi":
@@ -345,7 +375,8 @@ namespace Afterfall.Presentation
                         s.Paved(s.Gravel, x, z, hx, hz, p.Yaw, 0.2f, 1.2f, 0.7f, seed + 12);
                         break;
                     case "city_shed":
-                        s.Paved(s.Asphalt, x, z, hx, hz, p.Yaw, 2f, 6f, 0.85f, seed + 15);
+                        CityPaving(p, out from, out to);
+                        s.Paved(s.Asphalt, x, z, hx, hz, p.Yaw, from, to, 0.85f, seed + 15);
                         s.Rect(s.Gravel, x, z, hx, hz, p.Yaw, 4f, 12f, 0.8f, seed + 12);
                         break;
                     case BasinWorld.RankKind:
@@ -369,6 +400,20 @@ namespace Afterfall.Presentation
             if (amount > 1f) amount = 1f;
             for (int i = 0; i < w.Length; i++) w[i] *= 1f - amount;
             w[layer] += amount;
+        }
+
+        /// <summary>Turns <paramref name="amount"/> of whatever is no hard surface yet into paving.</summary>
+        private static void Pave(float[] w, float amount)
+        {
+            if (amount < 0.002f || w.Length <= PavingLayer) return;
+            float moved = 0f;
+            for (int i = 0; i < w.Length; i++)
+            {
+                if (i == TerrainSurfaces.Asphalt || i == PavingLayer || i == RoadPaintLayer) continue;
+                moved += w[i] * amount;
+                w[i] *= 1f - amount;
+            }
+            w[PavingLayer] += moved;
         }
 
         private static float Smooth(float e0, float e1, float x)
@@ -467,7 +512,7 @@ namespace Afterfall.Presentation
             var candidates = new List<Segment>[across * across];
             foreach (Segment seg in features.Segments)
             {
-                float reach = seg.HalfWidth + 6f;
+                float reach = seg.Matters;
                 int x0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(seg.Ax, seg.Bx) - reach - ox) / (cell * block)));
                 int z0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(seg.Az, seg.Bz) - reach - oz) / (cell * block)));
                 int x1 = Mathf.Min(across - 1, Mathf.FloorToInt((Mathf.Max(seg.Ax, seg.Bx) + reach - ox) / (cell * block)));
@@ -477,12 +522,28 @@ namespace Afterfall.Presentation
                         (candidates[bz * across + bx] ??= new List<Segment>()).Add(seg);
             }
             var roads = Array.ConvertAll(candidates, list => list?.ToArray() ?? Array.Empty<Segment>());
+            // The paved lots, where there are pavements they could leave a wedge of lawn to.
+            var around = new List<PavedLot>[hasPavements ? across * across : 0];
+            if (hasPavements)
+                foreach (PropPlacement p in features.Props)
+                {
+                    if (!CityPaving(p, out float from, out float to)) continue;
+                    var lot = new PavedLot(p, (from + to) * 0.5f);
+                    float reach = lot.Reach + LeftoverGround.Reach;
+                    int x0 = Mathf.Max(0, Mathf.FloorToInt((lot.X - reach - ox) / (cell * block))), x1 = Mathf.Min(across - 1, Mathf.FloorToInt((lot.X + reach - ox) / (cell * block)));
+                    int z0 = Mathf.Max(0, Mathf.FloorToInt((lot.Z - reach - oz) / (cell * block))), z1 = Mathf.Min(across - 1, Mathf.FloorToInt((lot.Z + reach - oz) / (cell * block)));
+                    for (int bz = z0; bz <= z1; bz++)
+                        for (int bx = x0; bx <= x1; bx++)
+                            (around[bz * across + bx] ??= new List<PavedLot>()).Add(lot);
+                }
+            var lots = Array.ConvertAll(around, list => list?.ToArray() ?? Array.Empty<PavedLot>());
 
             // Background tiles already have a worker. Keep their paint serial to avoid
             // nested thread-pool work. Split the initial load or a requested destination.
             void Rows(int start, int end)
             {
                 var w = new float[layers];
+                var leftover = new LeftoverGround();
                 // Each writer owns two rows.
                 var fields = layout.Chunks is BasinWorld basin &&
                     (basin.IsCoast || ox >= BasinWorld.BlockSize || oz >= BasinWorld.BlockSize) && size == TileSize
@@ -498,7 +559,8 @@ namespace Afterfall.Presentation
                     {
                         float wx = ox + x * cell;
                         Array.Clear(w, 0, layers);
-                        PaintTexel(layout, seed, relief, roads[(z / block) * across + x / block], stamps, x, z, wx, wz, w, fields, woods);
+                        int part = (z / block) * across + x / block;
+                        PaintTexel(layout, seed, relief, roads[part], hasPavements ? lots[part] : Array.Empty<PavedLot>(), leftover, stamps, x, z, wx, wz, w, fields, woods);
                         map.Set(x, z, w);
                     }
                 }
@@ -580,7 +642,7 @@ namespace Afterfall.Presentation
             }
         }
 
-        private static void PaintTexel(WorldLayout layout, int seed, Relief relief, Segment[] segs, Stamps stamps, int sx, int sz, float x, float z, float[] w, PaintBiomes biomes, WoodlandField woods)
+        private static void PaintTexel(WorldLayout layout, int seed, Relief relief, Segment[] segs, PavedLot[] lots, LeftoverGround leftover, Stamps stamps, int sx, int sz, float x, float z, float[] w, PaintBiomes biomes, WoodlandField woods)
         {
             float h = relief.Height(sx), slope = relief.Slope(sx);
             var terrain = layout.Chunks as BasinWorld;
@@ -635,15 +697,21 @@ namespace Afterfall.Presentation
                 float walk = Mathf.Min(Mathf.Min(dx, dz), Mathf.Min(53 - dx, 43 - dz));
                 Over(w, PavingLayer, Mathf.Max(Smooth(3.5f, 2.5f, walk), Smooth(16, 15, Mathf.Max(dx, dz))));
             }
-            PaintRoad(segs, x, z, n3, n4, stamps.Cell, stamps.Bays[si], w);
+            PaintRoad(segs, lots, leftover, x, z, n3, n4, stamps.Cell, stamps.Bays[si], w);
         }
 
-        private static void PaintRoad(Segment[] segs, float x, float z, float n3, float n4, float cell, float bay, float[] w)
+        private static void PaintRoad(Segment[] segs, PavedLot[] lots, LeftoverGround leftover, float x, float z, float n3, float n4, float cell, float bay, float[] w)
         {
             float best = float.MaxValue, paving = 0f, opposite = 0f, towardX = 0f, towardZ = 0f;
             int bi = -1;
             float nearestT = 0f;
             StreetEdge kerb = StreetEdge.Far;
+            leftover.Clear();
+            for (int i = 0; i < lots.Length; i++)
+            {
+                float beyond = lots[i].Beyond(x, z, out float wayX, out float wayZ);
+                leftover.Add(beyond, wayX, wayZ);
+            }
             for (int i = 0; i < segs.Length; i++)
             {
                 Segment s = segs[i];
@@ -653,12 +721,14 @@ namespace Afterfall.Presentation
                 float cx = s.Ax + abx * t - x, cz = s.Az + abz * t - z;
                 float d = cx * cx + cz * cz;
                 // Apply the same cut-off at each texel, independent of the containing bucket.
-                float reach = s.HalfWidth + 6f;
+                float reach = s.Matters;
                 if (d > reach * reach) continue;
                 if (s.HasPavements)
                 {
-                    float part = StreetEdge.Rim(Mathf.Sqrt(d) - s.HalfWidth - s.Way.Pavement, 0.22f, cell);
-                    kerb.Add(s.Way, x, z);
+                    float away = Mathf.Sqrt(d), beyond = away - s.HalfWidth - s.Way.Pavement;
+                    float part = StreetEdge.Rim(beyond, 0.22f, cell);
+                    if (away <= s.Paints) kerb.Add(s.Way, x, z);
+                    if (away > 0.01f) leftover.Add(beyond, cx / away, cz / away);
                     if (part <= 0f) continue;
                     // The pavements of two streets with next to nothing between them are one.
                     bool facing = cx * towardX + cz * towardZ < 0f;
@@ -684,6 +754,9 @@ namespace Afterfall.Presentation
             // A bay lies over the shoulder of the road beside it, but the pavement keeps its straight edge.
             Over(w, TerrainSurfaces.Asphalt, bay);
             if (paving > 0f) Over(w, PavingLayer, Mathf.Min(1f, paving + opposite) * (1f - drive));
+            // A track or a railway that runs through between two pavings stays what it is.
+            bool way = bi >= 0 && segs[bi].Way.Use == StreetUse.Lane;
+            Pave(w, leftover.Paved(cell) * (way ? 1f - StreetEdge.Rim(Mathf.Sqrt(best) - segs[bi].HalfWidth, 0.25f, cell) : 1f));
             // Their edge lies under the middle of the kerb stones (StreetMesher.Section).
             float road = StreetEdge.Rim(kerb.Value - 0.13f, 0.18f, cell);
             if (road > 0f) Over(w, TerrainSurfaces.Asphalt, road);

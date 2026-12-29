@@ -112,4 +112,115 @@ namespace Afterfall.Domain.World
             if (smooth < _edge) _edge = smooth;
         }
     }
+
+    /// <summary>The paved ground of a city building: the rectangle it stands on and so many metres around it.</summary>
+    public readonly struct PavedLot
+    {
+        public readonly float X, Z, HalfWidth, HalfDepth, Edge;
+        private readonly float _cos, _sin;
+
+        /// <param name="edge">Metres from the walls to the edge of the paving.</param>
+        public PavedLot(PropPlacement building, float edge)
+        {
+            X = building.Position.X;
+            Z = building.Position.Z;
+            HalfWidth = building.Size.X * 0.5f;
+            HalfDepth = building.Size.Z * 0.5f;
+            Edge = edge;
+            double yaw = building.Yaw * Math.PI / 180.0;
+            _cos = (float)Math.Cos(yaw);
+            _sin = (float)Math.Sin(yaw);
+        }
+
+        /// <summary>How far the paving can be from its middle.</summary>
+        public float Reach => (float)Math.Sqrt(HalfWidth * HalfWidth + HalfDepth * HalfDepth) + Edge;
+
+        /// <summary>Metres to the paving (negative on it) and which way its building is. Under the building itself there is no way: 0, 0.</summary>
+        public float Beyond(float x, float z, out float towardX, out float towardZ)
+        {
+            float dx = x - X, dz = z - Z;
+            float lx = dx * _cos - dz * _sin, lz = dx * _sin + dz * _cos;
+            float ox = lx - Math.Max(-HalfWidth, Math.Min(HalfWidth, lx)), oz = lz - Math.Max(-HalfDepth, Math.Min(HalfDepth, lz));
+            float d = (float)Math.Sqrt(ox * ox + oz * oz), k = d > 1e-4f ? -1f / d : 0f;
+            towardX = (ox * _cos + oz * _sin) * k;
+            towardZ = (oz * _cos - ox * _sin) * k;
+            return d - Edge;
+        }
+    }
+
+    /// <summary>
+    /// The ground left over between the paving of the lots and the pavements of the streets. Where a building does not stand
+    /// square to its street, or a corner is rounded, a wedge of lawn a step or two wide would lie there like a hole; it is paved
+    /// too, and so is a small patch shut in by three of them. <see cref="Clear"/> it, add what is near a point in any order, then
+    /// read <see cref="Paved"/>. It is one's own to use again and again, so that the painter of a tile allocates nothing.
+    /// </summary>
+    public sealed class LeftoverGround
+    {
+        /// <summary>From one paving across to the other, in metres: a strip narrower than this is no lawn. Nor is a patch between three that is nearer than this to all of them.</summary>
+        public const float Narrow = 3.6f;
+
+        /// <summary>Further away than this nothing matters (<see cref="Narrow"/> and half of the widest rim).</summary>
+        public const float Reach = Narrow + 1.5f;
+
+        /// <summary>So far within a paving nothing is left over.</summary>
+        private const float Within = 2f;
+
+        private struct Side
+        {
+            public float Beyond, X, Z;
+        }
+
+        private Side[] _sides = new Side[16];
+        private int _count;
+        private bool _within;
+
+        public void Clear()
+        {
+            _count = 0;
+            _within = false;
+        }
+
+        /// <param name="beyond">Metres to the edge of a paving, negative on it.</param>
+        /// <param name="towardX">Which way it lies, a direction of length one.</param>
+        /// <param name="towardZ">See <paramref name="towardX"/>.</param>
+        public void Add(float beyond, float towardX, float towardZ)
+        {
+            if (beyond < -Within) _within = true;
+            if (_within || beyond >= Reach || towardX == 0f && towardZ == 0f) return;
+            if (_count == _sides.Length) Array.Resize(ref _sides, _count * 2);
+            _sides[_count++] = new Side { Beyond = Math.Max(0f, beyond), X = towardX, Z = towardZ };
+        }
+
+        // Two that lie the same way (the lots of a row, the two halves of a bend) have nothing between them.
+        private static float Across(in Side p, in Side q)
+        {
+            float facing = -(p.X * q.X + p.Z * q.Z);
+            return facing <= 0f ? float.MaxValue : p.Beyond + q.Beyond + Math.Max(0f, 0.3f - facing) * 10f;
+        }
+
+        // Three shut a place in when going from one to the next always turns the same way.
+        private static float Around(in Side p, in Side q, in Side r)
+        {
+            float pq = p.X * q.Z - p.Z * q.X, qr = q.X * r.Z - q.Z * r.X, rp = r.X * p.Z - r.Z * p.X;
+            float turn = pq > 0f ? Math.Min(pq, Math.Min(qr, rp)) : -Math.Max(pq, Math.Max(qr, rp));
+            return turn <= 0f ? float.MaxValue : Math.Max(p.Beyond, Math.Max(q.Beyond, r.Beyond)) + Math.Max(0f, 0.3f - turn) * 8f;
+        }
+
+        /// <summary>
+        /// How much of what is no paving yet is paved here, 0 to 1. <paramref name="texel"/>: metres from one sample to the next.
+        /// All that was added counts, so that it is the same for whoever comes from the tile next door with the streets in another order.
+        /// </summary>
+        public float Paved(float texel)
+        {
+            if (_within || _count < 2) return 0f;
+            float across = float.MaxValue;
+            for (int i = 1; i < _count; i++)
+                for (int j = 0; j < i; j++)
+                {
+                    across = Math.Min(across, Across(_sides[i], _sides[j]));
+                    for (int k = 0; k < j; k++) across = Math.Min(across, Around(_sides[i], _sides[j], _sides[k]));
+                }
+            return across == float.MaxValue ? 0f : StreetEdge.Rim(across - Narrow, 0.4f, texel);
+        }
+    }
 }

@@ -146,7 +146,7 @@ namespace Afterfall.Presentation.UI
             if (Mathf.Abs(factor - row.Factor) > 0.001f)
             {
                 row.Factor = factor;
-                row.Learning.text = Mathf.Abs(factor - 1f) < 0.005f ? "" : "learnt " + ModText.Learning(factor);
+                row.Learning.text = Mathf.Abs(factor - 1f) < 0.005f ? "" : "learned " + ModText.Learning(factor);
             }
             if (practice == row.Practice) return;
             row.Practice = practice;

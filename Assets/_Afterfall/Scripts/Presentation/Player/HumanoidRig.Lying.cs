@@ -95,6 +95,10 @@ namespace Afterfall.Presentation
         /// <summary>Counts the times the ground was felt out: when it changes, the two above have.</summary>
         public int GroundsFelt { get; private set; }
 
+        /// <summary>
+        /// Where the ground is felt out. The pose itself is laid out in the figure's own space, which is the same (<see cref="BeginFall"/>
+        /// sets it straight) until a car throws it: then the figure turns over in the air, and its legs have to go with it.
+        /// </summary>
         private Transform Stage => transform.parent != null ? transform.parent : transform;
 
         private Transform[] Joints => _lieJoints ??= new[] { _chest, _head, _armL, _foreL, _wristL, _armR, _foreR, _wristR, _legL, _shinL, _footL, _legR, _shinR, _footR };
@@ -122,8 +126,8 @@ namespace Afterfall.Presentation
         {
             f.Pelvis = _body.localPosition;
             f.PelvisRot = _body.localRotation;
-            f.AnkleL = Stage.InverseTransformPoint(_footL.position);
-            f.AnkleR = Stage.InverseTransformPoint(_footR.position);
+            f.AnkleL = transform.InverseTransformPoint(_footL.position);
+            f.AnkleR = transform.InverseTransformPoint(_footR.position);
             Transform[] j = Joints;
             for (int i = 0; i < j.Length; i++) f.Joints[i] = j[i].localRotation;
         }
@@ -165,14 +169,14 @@ namespace Afterfall.Presentation
             if (by > 0f) _body.localPosition += new Vector3(0f, Mathf.Min(by, 0.5f), 0f);
         }
 
-        private void StandLeg(Transform leg, Transform shin, Vector3 ankle) => LayLimb(leg, shin, Stage.TransformPoint(ankle), leg.forward, true);
+        private void StandLeg(Transform leg, Transform shin, Vector3 ankle) => LayLimb(leg, shin, transform.TransformPoint(ankle), leg.forward, true);
 
         /// <summary>An arm that would reach into the ground lies on it instead.</summary>
         private void KeepArm(Transform arm, Transform fore, Transform wrist)
         {
             float hand = Under(wrist.position, 0.05f), elbow = Under(fore.position, LimbDepth);
             if (hand <= 0f && elbow <= 0f) return;
-            Vector3 up = Stage.TransformDirection(_lieTilt * Vector3.up);
+            Vector3 up = transform.TransformDirection(_lieTilt * Vector3.up);
             Vector3 points = Vector3.ProjectOnPlane(fore.position - arm.position, up).normalized + up * (elbow > 0f ? 0.4f : 0f);
             LayLimb(arm, fore, wrist.position + up * Mathf.Max(0f, hand), points, false);
         }
@@ -180,7 +184,7 @@ namespace Afterfall.Presentation
         /// <summary>How far a point that should keep <paramref name="depth"/> above the ground is short of that.</summary>
         private float Under(Vector3 world, float depth)
         {
-            Vector3 p = Stage.InverseTransformPoint(world), n = _lieTilt * Vector3.up;
+            Vector3 p = transform.InverseTransformPoint(world), n = _lieTilt * Vector3.up;
             return depth - (p.y - (_lieHeight - (n.x * p.x + n.z * p.z) / Mathf.Max(0.3f, n.y)));
         }
 
@@ -375,10 +379,10 @@ namespace Afterfall.Presentation
             _body.localRotation = flat * Quaternion.Euler(_rest.Trunk + new Vector3(0f, slow * 5f * life, 0f));
             _chest.localRotation = Quaternion.Euler(_rest.Chest + new Vector3(breath * 1.5f - dir * 3f * life, quick * 5f * life, slow * 4f * life));
             _head.localRotation = Quaternion.Euler(_rest.Head * (1f - 0.35f * life) + new Vector3((dir > 0f ? -16f : 14f) * life * (0.6f + 0.4f * slow), quick * 14f * life, claw * 3f * life));
-            Transform stage = Stage;
-            Vector3 World(Vector3 p, int limb) => stage.TransformPoint(OnGround(p, dir, _lieUneven[limb]));
+            Transform own = transform;
+            Vector3 World(Vector3 p, int limb) => own.TransformPoint(OnGround(p, dir, _lieUneven[limb]));
             // Which way an elbow or knee points: sideways, along the body, up from the ground.
-            Vector3 Way(Vector3 v) => stage.TransformDirection(_lieTilt * new Vector3(v.x, v.z, dir * v.y));
+            Vector3 Way(Vector3 v) => own.TransformDirection(_lieTilt * new Vector3(v.x, v.z, dir * v.y));
             LayLimb(_armR, _foreR, World(_rest.HandR + new Vector3(0.05f * claw, 0.06f * slow, 0.05f * Mathf.Max(0f, quick)) * life, 0), Way(_rest.ElbowR), false);
             LayLimb(_armL, _foreL, World(_rest.HandL + new Vector3(0.05f * slow, 0.05f * claw, 0.06f * Mathf.Max(0f, -quick)) * life, 1), Way(_rest.ElbowL), false);
             LayHand(true, Way(_rest.PalmDownR ? Vector3.back : Vector3.forward), _rest.HandR.z > 0.15f);
@@ -414,7 +418,7 @@ namespace Afterfall.Presentation
         {
             Transform fore = right ? _foreR : _foreL, wrist = right ? _wristR : _wristL;
             wrist.localRotation = Quaternion.identity;
-            if (Aim(right, -fore.up, onBody ? -Stage.TransformDirection(_lieTilt * Vector3.up) : palm, out Quaternion hand))
+            if (Aim(right, -fore.up, onBody ? -transform.TransformDirection(_lieTilt * Vector3.up) : palm, out Quaternion hand))
                 TurnHand(fore, wrist, Quaternion.RotateTowards(wrist.rotation, hand, MaxHandTurn));
         }
 

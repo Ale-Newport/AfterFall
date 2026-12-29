@@ -210,7 +210,7 @@ namespace Afterfall.Services
             ToolRef tool = CarriedTool(PlankRules.RemoveTools);
             if (!tool.Found) return OpResult.Fail("tool_required", "Taking the planks off needs a crowbar or a hammer.");
             bool done = KeepAt("unboard:" + door.Value, dt, PlankRules.RemoveSeconds * PlankRules.Count(s) / Math.Max(0.25f, Modifier(Mod.BuildSpeed)), out bool beat);
-            if (beat || done) EmitNoise(s.Position, PlankRules.RemoveNoise, "prising planks off");
+            if (beat || done) EmitNoise(s.Position, PlankRules.RemoveNoise, "prying planks off");
             if (!done) return OpResult.Success();
             PlankRules.TakeDown(s, out int planks, out int nails);
             GiveToPlayerOrDrop(new ItemAmount(DismantleRules.PlankItem, planks), "Planks");
@@ -245,7 +245,7 @@ namespace Afterfall.Services
             string problem = BreakInRules.Problem(s, def);
             if (problem.Length > 0) return OpResult.Fail("cannot_force", problem);
             ToolRef bar = CarriedTool(BreakInRules.CrowbarAction);
-            if (!bar.Found) return OpResult.Fail("tool_required", "Prising it open needs a crowbar.");
+            if (!bar.Found) return OpResult.Fail("tool_required", "Prying it open needs a crowbar.");
             if (!Tire(2f * (float)dt)) return OpResult.Fail("exhausted", "Too exhausted. Catch your breath.");
             bool done = KeepAt("pry:" + door.Value, dt, BreakInRules.SecondsToPry(Bonus(Mod.LockChance)), out bool beat);
             if (beat) EmitNoise(s.Position, BreakInRules.PryWorkNoise, "prying");

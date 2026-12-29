@@ -111,7 +111,42 @@ Shader "Afterfall/Character"
             ENDHLSL
         }
 
-        UsePass "Universal Render Pipeline/Lit/SHADOWCASTER"
+        // URP moves the outline of a caster inwards by one and a half texels of the shadow map, against stripes on walls. Within
+        // 12 m that is 4 cm: all but nothing is left of an ankle and half of a calf, and further away only the trunk throws a
+        // shadow, so that people seem to hover. A quarter of it will do here, and never more than a centimetre: a body is round,
+        // and where the texels of the map are large it shadows itself no more for it.
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+            Cull [_Cull]
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex ShadowPassVertex
+            #pragma fragment ShadowPassFragment
+            #pragma shader_feature_local _ALPHATEST_ON
+            #pragma multi_compile_instancing
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+
+            float3 AfterfallLimbShadow(float3 positionWS, float3 normalWS, float3 lightDirectionWS)
+            {
+                float inset = max(0.25 * _ShadowBias.y, -0.01) * (1.0 - saturate(dot(lightDirectionWS, normalWS)));
+                return positionWS + lightDirectionWS * _ShadowBias.x + normalWS * inset;
+            }
+
+            #define ApplyShadowBias AfterfallLimbShadow
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
+            ENDHLSL
+        }
+
         UsePass "Universal Render Pipeline/Lit/DEPTHONLY"
         UsePass "Universal Render Pipeline/Lit/DEPTHNORMALS"
     }

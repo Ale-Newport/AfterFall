@@ -373,7 +373,7 @@
  {
   "id": "army_supply_crate",
   "name": "Army Supply Crate",
-  "description": "An olive crate of planks with rope handles and a pale band stencilled across its face. Set down at a settlement, it holds 10 stacks of its goods for your people; it is packed up only when empty.",
+  "description": "An olive crate of planks with rope handles and a pale band stenciled across its face. Set down at a settlement, it holds 10 stacks of its goods for your people; it is packed up only when empty.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -3408,7 +3408,7 @@
  {
   "id": "fire_hydrant",
   "name": "Fire Hydrant",
-  "description": "A red cast-iron hydrant pulled from the pavement. It gives no water now. Set down where it is wanted, the infected must go round it.",
+  "description": "A red cast-iron hydrant pulled from the sidewalk. It gives no water now. Set down where it is wanted, the infected must go round it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -5830,7 +5830,7 @@
  {
   "id": "military_notice",
   "name": "Military Notice",
-  "description": "An olive-drab notice stencilled with a white star. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "description": "An olive-drab notice stenciled with a white star. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "decor",

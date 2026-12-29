@@ -23,9 +23,16 @@ namespace Afterfall.Services
         /// <summary>Within this distance of the destination the route is done (at the survivor's own house, see <see cref="Reach"/>).</summary>
         public const float ArriveDistance = 25f;
 
+        /// <summary>Who goes against a route planned further away than this is given a new one first: there may be a way on by now.</summary>
+        private const float PlannedNear = 150f;
+
+        /// <summary>So near the destination people walk round looking for the door, and are not told that they go the wrong way.</summary>
+        private const float InSight = 40f;
+
         private const float RebuildSeconds = 20f;
 
         private readonly GameSession _session;
+        private readonly RouteDirection _direction = new RouteDirection();
         private Task<RoadNetwork> _building;
         private int _buildingVersion = -1, _networkVersion = -1;
         private Task<RoadRoute> _routing;
@@ -77,6 +84,13 @@ namespace Afterfall.Services
             }
         }
 
+        /// <summary>
+        /// Whether the survivor goes the wrong way, and the way from where they are leads back. It is said at the wheel too: the
+        /// planner has looked for a way on ahead first (a road with one direction is never followed against it), so where it
+        /// says so, turning round is the shortest thing to do, and often the only one.
+        /// </summary>
+        public bool TurnAround { get; private set; }
+
         /// <summary>Changes whenever a new route is adopted (the map redraws it).</summary>
         public int Version { get; private set; }
 
@@ -85,10 +99,14 @@ namespace Afterfall.Services
 
         public bool Planning => _routing != null || (_building != null && Network == null);
 
-        /// <summary>Called every frame with the survivor's position and the real time step.</summary>
-        public void Update(Vec3 survivor, float dt)
+        /// <summary>
+        /// Called every frame with the survivor's position and the real time step; <paramref name="nose"/> is where the vehicle
+        /// they drive points.
+        /// </summary>
+        public void Update(Vec3 survivor, float dt, Vec3? nose = null)
         {
             if (_shutdown) return;
+            if (!_session.Paused) _direction.Move(survivor, dt, nose);
             MapNavigation nav = _session.World.Navigation;
             WorldLayout layout = _session.World.Layout;
             _sinceBuild += dt;
@@ -109,6 +127,8 @@ namespace Afterfall.Services
                 if (Route != null)
                 {
                     Route = null;
+                    _direction.Take(null);
+                    TurnAround = false;
                     Version++;
                 }
                 _waypointVersion = nav.Version;
@@ -135,6 +155,7 @@ namespace Afterfall.Services
                 _away = Vec3.DistanceXZ(survivor, nav.Waypoint);
                 _strayFor = off > StrayDistance && !Arrived ? _strayFor + dt : 0f;
                 if (_strayFor > StraySeconds) _replan = true;
+                Direct(survivor);
             }
             if (_replan && _routing == null)
             {
@@ -185,6 +206,16 @@ namespace Afterfall.Services
             _away = Vec3.DistanceXZ(survivor, _session.World.Navigation.Waypoint);
             Planned++;
             Version++;
+            _direction.Take(route);
+            Direct(survivor);
+        }
+
+        private void Direct(Vec3 survivor)
+        {
+            bool near = Vec3.DistanceXZ(survivor, Route.Points[0]) < PlannedNear;
+            if (!_direction.Against) TurnAround = false;
+            else if (!near) _replan |= _routing == null;
+            else if (_away > InSight) TurnAround = true;
         }
 
         /// <summary>A short line: the next turn and the distance left, or null with no route.</summary>
@@ -199,6 +230,9 @@ namespace Afterfall.Services
         /// <summary>What the first part says where no road helps.</summary>
         public const string Straight = "Across country";
 
+        /// <summary>What it says to who goes the wrong way: the next turn lies behind them.</summary>
+        public const string Back = "Turn around";
+
         /// <summary>The same in its two parts, what to do next and how far it is, each empty when there is nothing to say.</summary>
         public void Guide(out string turn, out string left)
         {
@@ -210,6 +244,11 @@ namespace Afterfall.Services
                 return;
             }
             left = MapGeometry.Distance(Remaining);
+            if (TurnAround)
+            {
+                turn = Back;
+                return;
+            }
             bool turns = Route.NextTurn(Along, out RouteTurn next) && next.Kind != TurnKind.Arrive;
             if (turns) turn = $"{RouteTurn.Describe(next.Kind)} in {MapGeometry.Distance(Math.Max(0f, next.Along - Along))}";
             else if (Route.Direct && Remaining > ArriveDistance) turn = Straight;

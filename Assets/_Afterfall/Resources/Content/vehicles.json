@@ -163,7 +163,7 @@
   {
     "id": "wagon",
     "name": "Station Wagon",
-    "description": "A long family estate. Drives like a car and swallows a camping trip.",
+    "description": "A long family wagon. Drives like a car and swallows a camping trip.",
     "category": "Car",
     "mass": 1480,
     "motorTorque": 1600,

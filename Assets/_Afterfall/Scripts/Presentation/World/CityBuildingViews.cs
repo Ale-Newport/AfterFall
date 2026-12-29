@@ -624,7 +624,7 @@ namespace Afterfall.Presentation
                 doors = new List<PlanBuilder.ShellDoor>();
                 e.DoorsShown = DoorsNow(e, doors);
             }
-            PlanBuilder.BuildShellPart(go.transform, e.Placed.Plan, part, from, to, windows, doors, e.Placed.Garden);
+            PlanBuilder.BuildShellPart(go.transform, e.Placed.Plan, part, from, to, windows, doors, e.Placed.Block == null ? null : e.Placed.Block.GardenAt);
             StreamedMeshes.TakeOwnership(go);
             Shapes.SetLayerRecursive(go, Layers.Prop);
             return go;

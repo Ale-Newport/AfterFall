@@ -182,14 +182,14 @@ namespace Afterfall.Domain.Items
                 return OpResult.Fail("no_padlock", !string.IsNullOrEmpty(s.LockId) && s.DoorLocked
                     ? "That is the door's own lock: there is no shackle to cut. Find its key, or force the door."
                     : "There is no padlock on it.");
-            if (!tool.Found) return OpResult.Fail("no_tool", pry ? "You need a crowbar to prise the hasp off." : "You need bolt cutters.");
+            if (!tool.Found) return OpResult.Fail("no_tool", pry ? "You need a crowbar to pry the hasp off." : "You need bolt cutters.");
             bool hardened = bag.Catalog.TryGet(s.Padlock, out ItemDefinition padlock) && padlock.Padlock != null && padlock.Padlock.Hardened;
             bool broke = ToolActions.Wear(tool);
             if (hardened && !broke) broke = ToolActions.Wear(tool);
             string name = padlock?.Name.ToLowerInvariant() ?? "padlock";
             if (bag.Catalog.Contains(ScrapItem)) bag.AddUpTo(ScrapItem, 1);
             Clear(s, def);
-            string how = pry ? $"Prised the {name}'s hasp off the {def.Name.ToLowerInvariant()}" : $"Cut the {name} off the {def.Name.ToLowerInvariant()}";
+            string how = pry ? $"Pried the {name}'s hasp off the {def.Name.ToLowerInvariant()}" : $"Cut the {name} off the {def.Name.ToLowerInvariant()}";
             return OpResult.Success(how + (broke ? "; the tool gave out doing it." : "."));
         }
 

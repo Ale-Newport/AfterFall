@@ -76,6 +76,9 @@ namespace Afterfall.Presentation
         /// <summary>The middle of the head (world).</summary>
         public Vector3 HeadPosition => _head.position + _head.up * 0.1f;
 
+        /// <summary>How the body is held, from its feet to its head: 1 upright, 0 level, -1 upside down.</summary>
+        public float Upright => (_head.position - (_footL.position + _footR.position) * 0.5f).normalized.y;
+
         /// <summary>It lies (or fell) on its face rather than on its back.</summary>
         public bool LiesForward => _fallForward;
 

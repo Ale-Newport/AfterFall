@@ -84,7 +84,7 @@ namespace Afterfall.Presentation.UI
                 R("Attack / harvest / throw / shoot", K(i.Primary), "With the held tool or weapon; a held stone is thrown, a loaded firearm fires at the crosshair (loud; hold it with an automatic one); hold it back with a big weapon for a harder blow; an infected on the ground is finished off"),
                 R("Shove / stomp", K(i.Shove), "Throws back the infected in front of you and may knock them down, most easily from behind; stamps on one that lies there. With empty hands, attacking while you aim also shoves"),
                 R("Take down", K(i.Primary), "Crouched right behind an infected that has not noticed you: a blade kills it, anything else puts it on the ground; almost silent"),
-                R("Aim (strafe)", K(i.Secondary) + " (hold)", "Face the view while moving: side steps and backpedalling; with a firearm the view comes in and shots stray less; cancels placement"),
+                R("Aim (strafe)", K(i.Secondary) + " (hold)", "Face the view while moving: side steps and backpedaling; with a firearm the view comes in and shots stray less; cancels placement"),
                 R("Hotbar", new Keys("1 – 8", $"{GameInput.PadName(i.HotbarPrevious)} / {GameInput.PadName(i.HotbarNext)}"), "Equip the slot"),
                 R("Drop held item", K(i.Drop), ""),
                 R("Demolish / smash window", K(i.Deconstruct) + " (hold)", "Your structures; at a locked vehicle, a window (loud)"),
