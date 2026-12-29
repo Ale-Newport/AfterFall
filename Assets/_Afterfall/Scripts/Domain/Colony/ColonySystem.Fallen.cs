@@ -74,5 +74,25 @@ namespace Afterfall.Domain.Colony
             c.Status = "Keeping away from the body";
             return true;
         }
+
+        /// <summary>How far before them they look for where to set their feet (m).</summary>
+        private const float RoundAhead = 1.2f;
+
+        /// <summary>Where somebody on the crossing walks to now: to where they are going, but round the bodies that lie on the way.</summary>
+        private Vec3 RoundBodies(ColonistState c, Vec3 a, Vec3 b)
+        {
+            Vec3 goal = c.MoveTarget;
+            if (_world.Corpses.Count == 0) return goal;
+            Vec3 way = new Vec3(b.X - a.X, 0f, b.Z - a.Z);
+            float length = way.Magnitude;
+            way = way.Normalized;
+            _bodies.Clear();
+            foreach (CorpseState one in _world.Corpses.Values)
+                if (!one.Held && Vec3.Distance(one.Position, c.Position) < length + BodySight.Beside) _bodies.Add(new BodySight.Lies(one));
+            float along = (c.Position.X - a.X) * way.X + (c.Position.Z - a.Z) * way.Z + (Vec3.DistanceXZ(goal, b) < Vec3.DistanceXZ(goal, a) ? RoundAhead : -RoundAhead);
+            if (along <= 0f || along >= length) return goal;
+            float aside = BodySight.Aside(_bodies, a, b, along);
+            return aside == 0f ? goal : _world.Layout.Ground(a.X + way.X * along + way.Z * aside, a.Z + way.Z * along - way.X * aside);
+        }
     }
 }

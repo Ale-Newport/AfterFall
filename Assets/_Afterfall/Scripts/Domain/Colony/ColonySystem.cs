@@ -553,7 +553,7 @@ namespace Afterfall.Domain.Colony
             Vec3 a = c.Anchor, b = NorthbridgeJunction.Pavement(arm, true);
             float near = Vec3.DistanceXZ(c.Position, a), far = Vec3.DistanceXZ(c.Position, b);
             bool onStreet = Math.Min(near, far) > .58f;
-            if (!talking && StopsAtBody(c, arm, a, b, now, onStreet)) return;
+            if ((onStreet || !talking) && StopsAtBody(c, arm, a, b, now, onStreet)) return;
             // Keep the committed destination through clearance and save/load. Never
             // turn round or start a conversation in a lane when the phase changes.
             bool committed = c.HasMoveTarget && Vec3.DistanceXZ(c.MoveTarget, c.Position) > .58f;
@@ -575,7 +575,11 @@ namespace Afterfall.Domain.Colony
             c.HasMoveTarget = true;
             c.Activity = ColonistActivity.Moving;
             c.Status = "Crossing the street";
-            if (Movement.Step(c, WalkSpeed * .6f, .48f, dt)) c.HasMoveTarget = false;
+            Vec3 to = c.MoveTarget;
+            c.MoveTarget = RoundBodies(c, a, b);
+            bool round = Vec3.DistanceXZ(c.MoveTarget, to) > .01f;
+            if (Movement.Step(c, WalkSpeed * .6f, .48f, dt) && !round) c.HasMoveTarget = false;
+            c.MoveTarget = to;
         }
 
         private static bool IsPersonal(JobType t) => t == JobType.Eat || t == JobType.Rest || t == JobType.WarmUp;

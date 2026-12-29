@@ -181,6 +181,26 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void WhoCrossesTheMiddleJunction_WalksRoundABodyTheyHaveSeen()
+        {
+            GameSession g = OutbreakTests.StandAt(OutbreakTests.Start(OutbreakMode.Off, 20261107, .25f), new Vec3(1379, 0, 6956));
+            ColonistState someone = g.World.Colonists.Values.Single(c => c.SeedKey == NorthbridgeJunction.Walker(1));
+            Vec3 a = someone.Anchor, b = NorthbridgeJunction.Pavement(1, true);
+            CorpseState body = Body(g, Vec3.Lerp(a, b, .5f), 0f);
+            body.DiedAt = OutbreakState.Never;
+            float nearest = float.MaxValue, before = Vec3.DistanceXZ(someone.Position, b);
+            for (int i = 0; i < 4800 && Vec3.DistanceXZ(someone.Position, b) > .7f; i++)
+            {
+                g.Update(.05);
+                nearest = Math.Min(nearest, Clear(body, someone.Position));
+                Assert.IsFalse(g.Colony.LooksAtBody(someone), "It is no news");
+            }
+            Assert.Greater(before, 8f, "They began on this side");
+            Assert.Less(Vec3.DistanceXZ(someone.Position, b), .7f, "Over the road: " + someone.Status);
+            Assert.Greater(nearest, .4f, "And not over the body");
+        }
+
+        [Test]
         public void TheyPassABodyByTheShorterWayRound_AndAreBackOnTheirLine()
         {
             Vec3 a = new Vec3(0f, 0f, 0f), b = new Vec3(0f, 0f, 14f);
