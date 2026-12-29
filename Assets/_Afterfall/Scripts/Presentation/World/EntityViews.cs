@@ -273,11 +273,16 @@ namespace Afterfall.Presentation
                 _light.spotAngle = 178f;
                 _light.innerSpotAngle = 168f;
                 // What the ground and the white inside of the hood throw back, a few steps far.
-                _underHood = LampLight(_lampHead, "Under the hood", 0.3f, 3.5f);
+                _underHood = LampLight(_lampHead, HoodLight, 0.3f, 3.5f);
                 foreach (MeshRenderer part in GetComponentsInChildren<MeshRenderer>(true))
                     if (part.transform != _lampHead) part.sharedMaterial = MaterialLibrary.HoldsLamp(part.sharedMaterial);
             }
         }
+
+        /// <summary>How much of a lamp's strength its ground and the inside of its hood throw back.</summary>
+        internal const float HoodShare = 0.05f;
+
+        internal const string HoodLight = "Under the hood";
 
         /// <summary>A lamp's light, still out, hanging <paramref name="below"/> its bulb.</summary>
         private static Light LampLight(Transform bulb, string name, float below, float range)
@@ -606,7 +611,7 @@ namespace Afterfall.Presentation
                 // As strong as its circle is wide: the ground before a lamp has to stand out from the moonlight round it.
                 float full = 0.7f * _light.range;
                 _light.intensity = Mathf.MoveTowards(_light.intensity, on ? full : 0f, dt * full * 2.7f);
-                if (_underHood != null) _underHood.intensity = _light.intensity * 0.05f;
+                if (_underHood != null) _underHood.intensity = _light.intensity * HoodShare;
                 MaterialLibrary.SetEmission(_lampMat, on ? new Color(1f, 0.85f, 0.55f) * 2.5f : Color.black);
             }
         }
