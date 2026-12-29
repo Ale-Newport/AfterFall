@@ -52,11 +52,13 @@ namespace Afterfall.Presentation
                 black.Box(new Vector3(0, .52f, end), new Vector3(w - .1f, .26f, .12f), null, .04f);
                 for (int s = -1; s <= 1; s += 2)
                     kit[side > 0 ? WhitePaint : RedPaint].Box(new Vector3(.75f * s, BusLamps, end), new Vector3(.37f, .18f, .08f), null, .03f);
-                // A mirror on each side of the windscreen, and the wheel arches.
+                // A mirror on each side of the windscreen, on two arms from the body, and the wheel arches.
                 black.Box(new Vector3(x * 1.13f, 2.15f, BusEnd - .18f), new Vector3(.15f, .42f, .18f), null, .06f);
                 for (int axle = -1; axle <= 1; axle += 2)
                     black.Cylinder(new Vector3(x - .3f * side, BusWheel, BusAxle * axle), new Vector3(x + .012f * side, BusWheel, BusAxle * axle), .5f, .5f, 18);
             }
+                for (int s = -1; s <= 1; s += 2)
+                    black.Box(new Vector3(x * 1.06f, 2.15f + .14f * s, BusEnd - .2f), new Vector3(.2f, .035f, .035f));
             // Two leaves with a frame, down to the step.
             black.Box(new Vector3(BusSide, 1.55f, BusDoor), new Vector3(.08f, 2.12f, BusDoorHalf * 2 + .08f));
             for (int s = -1; s <= 1; s += 2)
