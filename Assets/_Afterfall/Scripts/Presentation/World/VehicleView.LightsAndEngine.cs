@@ -23,7 +23,7 @@ namespace Afterfall.Presentation
         private Light[] _headlights;
         // One behind each tail lamp: a single one between them would show on a wet road, and on the lid, as a lamp that is not there.
         private Light[] _taillights;
-        private const float TailStrength = 1f, BrakeStrength = 2.1f;
+        private const float TailStrength = 1f, BrakeStrength = 2.1f, TurnStrength = 1.6f;
         private static Texture2D _beamCookie;
         private float _beamStrength, _glare = 1f;
         // As far as this the way must be clear for the beams to have their full strength, over as much of it as the road is wide
@@ -64,14 +64,14 @@ namespace Afterfall.Presentation
                 l.enabled = false;
                 _headlights[i] = l;
             }
-            _taillights = LampLights("Taillight", false, Art.CarLight.TailLeft, Art.CarLight.TailRight, new Color(1f, 0.1f, 0.06f), TailStrength);
+            _taillights = LampLights("Taillight", false, Art.CarLight.TailLeft, Art.CarLight.TailRight, new Color(1f, 0.1f, 0.06f));
         }
 
         /// <summary>
         /// The light that a pair of lamps at the front or the back throws on the road (<see cref="Art.CarGlow"/>). Where the vehicle has
         /// neither lamp, one in the middle of that end.
         /// </summary>
-        private Light[] LampLights(string name, bool front, Art.CarLight left, Art.CarLight right, Color color, float strength)
+        private Light[] LampLights(string name, bool front, Art.CarLight left, Art.CarLight right, Color color)
         {
             Art.CarFigures f = Figures;
             System.Numerics.Vector3?[] lamps = front ? f.FrontLamps : f.RearLamps;
@@ -90,7 +90,6 @@ namespace Afterfall.Presentation
                 light.innerSpotAngle = Art.CarGlow.Inner;
                 light.range = Art.CarGlow.Range;
                 light.color = color;
-                light.intensity = strength;
                 light.shadows = LightShadows.None;
                 light.enabled = false;
                 lights[i] = light;
@@ -99,14 +98,21 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>Switches a pair of <see cref="LampLights"/>, but for the lamp that is smashed.</summary>
-        private void Switch(Light[] lights, bool on, CarLamps left, CarLamps right)
+        private void Switch(Light[] lights, bool on, CarLamps left, CarLamps right, float strength)
         {
             for (int i = 0; i < lights.Length; i++)
             {
-                bool lit = on && (lights.Length == 1 ? Works(left) || Works(right) : Works(i == 0 ? left : right));
+                bool lit = on && strength > 0f && (lights.Length == 1 ? Works(left) || Works(right) : Works(i == 0 ? left : right));
                 if (lights[i].enabled != lit) lights[i].enabled = lit;
+                if (lit) lights[i].intensity = strength;
             }
         }
+
+        /// <summary>
+        /// What the back leaves of the light of the lamps beside it: standing open in it (<see cref="Art.CarGlow.ReachesTheOpenBack"/>), it
+        /// takes that light from the road, and would have a patch burnt into it.
+        /// </summary>
+        private float PastTheBack => _body.Lids.Length > 0 && Art.CarGlow.ReachesTheOpenBack(_body.Lids.Length, Def.Cargo == VehicleCargo.Bed) ? 1f - _body.Lids[0].Share : 1f;
 
         // One for all headlights.
         internal static Texture2D BeamCookie()
@@ -144,9 +150,7 @@ namespace Afterfall.Presentation
                 foreach (Light l in _headlights) l.intensity = _beamStrength * _glare;
             }
             bool braking = Driven && running && (Braking || Mathf.Abs(ForwardSpeed) < 0.3f);
-            Switch(_taillights, lit, CarLamps.TailLeft, CarLamps.TailRight);
-            if (lit)
-                foreach (Light l in _taillights) l.intensity = braking ? BrakeStrength : TailStrength; // brighter braking or stopped at the wheel
+            Switch(_taillights, lit, CarLamps.TailLeft, CarLamps.TailRight, (braking ? BrakeStrength : TailStrength) * PastTheBack); // brighter braking or stopped at the wheel
             UpdateLenses(running, lit, braking);
 
             UpdateSound(v, running, dt);

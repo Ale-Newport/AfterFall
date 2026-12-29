@@ -103,11 +103,11 @@ namespace Afterfall.Presentation
             {
                 if (!flash) return;
                 var amber = new Color(1f, 0.55f, 0.12f);
-                _blinkersFront = LampLights("Indicator light", true, Art.CarLight.TurnLeft, Art.CarLight.TurnRight, amber, 1.6f);
-                _blinkersRear = LampLights("Indicator light", false, Art.CarLight.TurnLeft, Art.CarLight.TurnRight, amber, 1.6f);
+                _blinkersFront = LampLights("Indicator light", true, Art.CarLight.TurnLeft, Art.CarLight.TurnRight, amber);
+                _blinkersRear = LampLights("Indicator light", false, Art.CarLight.TurnLeft, Art.CarLight.TurnRight, amber);
             }
-            Switch(_blinkersFront, flash, CarLamps.HeadLeft, CarLamps.HeadRight);
-            Switch(_blinkersRear, flash, CarLamps.TailLeft, CarLamps.TailRight);
+            Switch(_blinkersFront, flash, CarLamps.HeadLeft, CarLamps.HeadRight, TurnStrength);
+            Switch(_blinkersRear, flash, CarLamps.TailLeft, CarLamps.TailRight, TurnStrength * PastTheBack);
         }
     }
 }

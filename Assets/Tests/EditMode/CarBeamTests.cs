@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Numerics;
+using Afterfall.Domain.Vehicles;
 using Afterfall.Presentation.Art;
 using NUnit.Framework;
 
@@ -68,6 +69,40 @@ namespace Afterfall.Tests.EditMode
                         Assert.Greater(Vector3.Dot(Vector3.Normalize(spot - at), way), Cos(CarGlow.Angle * 0.5), $"{light} lights the road at {spot}");
                 }
             Assert.Greater(lamps, 0, "lamps");
+        }
+
+        /// <summary>
+        /// Open, only the back doors of a van and the tailgate of a pickup come close before the lamps beside them, and there the light goes
+        /// out (<see cref="CarGlow.ReachesTheOpenBack"/>); no other door or lid does.
+        /// </summary>
+        [Test]
+        public void LampsOnTheRoad_ShineOnNoOpenLid_ButWhereTheyGoOut([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel car = CarForge.Make(visual, 0);
+            CarFigures f = car.Figures;
+            bool bed = TestSupport.Content.Vehicles.Values.First(d => d.Visual == visual).Cargo == VehicleCargo.Bed;
+            float Nearest(CarPart part, bool front)
+            {
+                Matrix4x4 open = part.Pose(1f);
+                float nearest = float.MaxValue;
+                foreach (CarLight light in new[] { CarLight.TurnLeft, CarLight.TurnRight, CarLight.TailLeft, CarLight.TailRight })
+                {
+                    if (!((front ? f.FrontLamps : f.RearLamps)[(int)light] is Vector3 lamp)) continue;
+                    Vector3 at = CarGlow.Before(f, lamp, front), way = CarGlow.Way(front);
+                    foreach (CarVertex v in part.Mesh.Vertices)
+                    {
+                        Vector3 to = Vector3.Transform(v.P, open) - at;
+                        if (Vector3.Dot(to, way) > to.Length() * Cos(CarGlow.Angle * 0.5)) nearest = Math.Min(nearest, to.Length());
+                    }
+                }
+                return nearest;
+            }
+            foreach (CarPart part in car.Doors.Concat(car.Lids).Append(car.Bonnet).Where(p => p != null))
+            {
+                Assert.Greater(Nearest(part, true), 0.6f, part.Name + " before the lamps at the front");
+                if (car.Lids.Contains(part) && CarGlow.ReachesTheOpenBack(car.Lids.Count, bed)) Assert.Less(Nearest(part, false), 0.6f, part.Name + ": the lamps need not go out for it");
+                else Assert.Greater(Nearest(part, false), 0.6f, part.Name + " before the lamps at the back");
+            }
         }
 
         [Test]
