@@ -19,6 +19,12 @@ The full drive at 22:30 produced a veil over the blue sedan that the shorter veh
 
 The regional leg of the diagnostic pass lost focus. It sampled only four frames at Pinecrest, missed two travel deadlines and failed the discovery check. Its timings are excluded. The clean repeat reached all five locations. The terrain upload previously emitted four warnings about releasing the active render texture. Both the clean tour and PlayMode log recorded zero after restoring the previous render target.
 
+### Visual checks in the player
+
+At the same resolution, the approach covered six windows of a house and eight of a store at five distances between 26 and 8 m, under four lighting conditions. The same lamps stayed on throughout. The store shelves still lose contrast near 15 m during the transition from the painted room. The Low profile omits some distant trim. The Kesselmouth check found road paint at 671 of 671 points in three street samples. This measures the painted surface only.
+
+The first bus scene logged a thread abort in the forest ambience after its report ended. The bootstrap now joins the audio worker on exit, after it finishes its current recipe. The sound checks measure computed samples and device output. A listening test is still needed.
+
 ## The third round: vehicles and the city by night
 
 Apple M2 Max, Metal, 1600 × 900, High, regular Mono player, screen unlocked, on a machine also busy with other work. Milliseconds.

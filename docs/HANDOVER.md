@@ -33,7 +33,8 @@ The five repair branches have been integrated. The macOS player at `546d5302` pa
 - [ ] Build and run all scene groups, the valley tour and both Unity suites: `.claude/handover/tools/full-check.sh <worktree> <folder>`. About four hours on a quiet Mac with the screen unlocked; single groups can be named.
 - [x] **Valley and region.** The clean macOS player at `546d5302` completed all 159 captures with zero failed checks and zero logged errors. The 25 previous failures did not recur. Verified the shelf, pump, match, fishing line, prize sheep, cabin, trunk, hood, tow, creative controls and Ashford crossing. The player kept focus in all nine timing windows.
 - [x] **Interior and street checks.** Checked the first ten groups. The 40 approach shots cover six home windows and eight shop windows at five distances under four lighting conditions. The old Kesselmouth check found road paint at all 671 points. The crafting sequence reclaimed three planks.
-- [ ] **Follow-up checks.** In the first twelve groups a sedan stood too far to one side for the bus, a colonist stood in the side of a tent, and a visible target at 2.1 m retained 7% of its contrast through a thinning cloud. Repeat the affected scenes in the windowed player after checking the fixes.
+- [x] **Windows, cars and driving.** Reviewed the blackout, restoration, damage, repair and driving sequences. The four driving views keep the steering wheel or handlebars clear of the HUD, including both steering limits. A day and night check covers the same avenue with sixty parked cars.
+- [ ] **Follow-up checks.** Repeat the tent exit, bus impact, thinning smoke, cut tree and ambulance search in the windowed player. The first run left the sedan outside the path of the bus, a colonist in the side of the tent, a visible figure at 7% contrast and a tree at the fixed 40 cm threshold. The saw cut is now measured against the actual edge of the stump. At the hospital both hands dropped to the survivor's sides. Inspect the new interior and rear lighting views. Check the log after the last report line as well. A background sound was interrupted at exit after the bus scene.
 - [ ] Look at every picture of what changed. The reports (`.claude/handover/reports/*.json`, field `lookAt`) say which picture shows what. First: buses by night and their driver, windows and shutters near and far, streets of Kesselmouth in the old region, feet of infected and colonists near the camera, hands in trunk, hood and glovebox, light of a blast indoors, leaves before the camera, dyed suits, the last bus leaving at Gullhaven at dawn.
 - [ ] Repair what is plain to a player, note the rest. No endless rounds: after this one, publish.
 - [ ] Frame times on a quiet machine (streets, driving, city at night, atmosphere, outbreak, horde, facades on Low, evacuation at night), into [BENCHMARKS.md](performance/BENCHMARKS.md). The last figures are older than these repairs, which touch terrain painting, wet reflections, car paint and the light of explosions.
@@ -64,10 +65,6 @@ In order of what a player would gain. Choose one, finish it, verify it, then the
 8. **A release**, once steps 1 to 4 are done.
 
 Smaller things that are known and were left on purpose stand in the newest section of [PROGRESS.md](PROGRESS.md) under "Known and left".
-
-## What was checked
-
-The state at `d7d6959a` on December 29, on the Mac: compile checks for player and editor, 108 shader passes, the lint and 3,063 of 3,063 headless tests passed. The macOS player builds. In Unity 301 of 302 PlayMode tests passed; the one failure is a hand on a ladder 0.3 mm over its limit of 60 mm (`LadderTests.OverTheLastRungs…`). The short tour of the car at the gas station logged no error and failed two checks: the palm on the door at 40°, just at its limit, and the glovebox (a car that moves; first point of the plan). Unity's own EditMode run was stopped before its end and has no result for this state.
 
 ## Commands
 
