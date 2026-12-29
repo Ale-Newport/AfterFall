@@ -52,7 +52,7 @@ namespace Afterfall.Presentation
             public bool Tree => Kind <= Growth.DeadTree;
         }
 
-        /// <summary>Everything of the woodland within <paramref name="radius"/>, and the trees, rocks and seams of ore the world began with (slot -1).</summary>
+        /// <summary>Everything of the woodland within <paramref name="radius"/>, and what else of the world stands high enough to hide something: its first trees, rocks, ore, bushes, wrecks (slot -1).</summary>
         private static List<Grown> GrownNear(GameController gc, Vec3 at, float radius)
         {
             WorldState w = gc.Session.World;
@@ -70,8 +70,8 @@ namespace Afterfall.Presentation
             foreach (ResourceNodeState n in w.ResourceNodes.Values)
             {
                 bool tree = n.DefId.StartsWith("tree_");
-                if (!tree && n.DefId != "rock_small" && n.DefId != "ore_iron" && n.DefId != "boulder_mossy" || WoodlandRules.IsGrowth(n) || Vec3.DistanceXZ(n.Position, at) >= radius) continue;
-                found.Add(new Grown { At = n.Position, Scale = n.Scale, Kind = !tree ? Growth.Boulder : n.DefId == "tree_birch" ? Growth.Birch : Growth.Pine, Slot = -1 });
+                if (n.DefId == "plant_fiber" || n.DefId == "branch_pile" || WoodlandRules.IsGrowth(n) || Vec3.DistanceXZ(n.Position, at) >= radius) continue;
+                found.Add(new Grown { At = n.Position, Scale = n.Scale, Kind = !tree ? n.DefId == "bush_berry" ? Growth.Bramble : Growth.Boulder : n.DefId == "tree_birch" ? Growth.Birch : Growth.Pine, Slot = -1 });
             }
             return found;
         }
