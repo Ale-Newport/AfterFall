@@ -43,6 +43,33 @@ namespace Afterfall.Tests.EditMode
             return (at.Value.Y, visual == "atv" ? CarBeam.QuadStrength : CarBeam.Strength, visual == "atv" ? 1 : 2);
         }
 
+        /// <summary>The light of a tail lamp or an indicator falls on the road, not on the bumper below it: the whole vehicle lies outside its cone.</summary>
+        [Test]
+        public void LampsOnTheRoad_LeaveTheirOwnBodyDark([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel car = CarForge.Make(visual, 0);
+            CarFigures f = car.Figures;
+            CarVertex[] body = car.Whole(false).Vertices.ToArray();
+            int lamps = 0;
+            foreach (bool front in new[] { true, false })
+                foreach (CarLight light in new[] { CarLight.TurnLeft, CarLight.TurnRight, CarLight.TailLeft, CarLight.TailRight })
+                {
+                    if (!((front ? f.FrontLamps : f.RearLamps)[(int)light] is Vector3 lamp)) continue;
+                    lamps++;
+                    Vector3 at = CarGlow.Before(f, lamp, front), way = CarGlow.Way(front);
+                    Assert.Less(Vector3.Distance(at, lamp), 0.4f, "from the lamp itself");
+                    foreach (CarVertex v in body)
+                    {
+                        Vector3 to = v.P - at;
+                        Assert.IsFalse(to.Length() < CarGlow.Range && Vector3.Dot(to, way) > to.Length() * Cos(CarGlow.Angle * 0.5), $"{light} at {at} shines on the body at {v.P}");
+                    }
+                    // On the road right under it, before it and beside it there is light.
+                    foreach (Vector3 spot in new[] { new Vector3(at.X, 0f, at.Z + (front ? 0.1f : -0.1f)), new Vector3(at.X, 0f, at.Z + (front ? 3f : -3f)), new Vector3(at.X + 0.8f, 0f, at.Z + (front ? 0.6f : -0.6f)) })
+                        Assert.Greater(Vector3.Dot(Vector3.Normalize(spot - at), way), Cos(CarGlow.Angle * 0.5), $"{light} lights the road at {spot}");
+                }
+            Assert.Greater(lamps, 0, "lamps");
+        }
+
         [Test]
         public void Headlights_LightTheRoadEvenly_FromTheBumperOn([ValueSource(nameof(Bodies))] string visual)
         {

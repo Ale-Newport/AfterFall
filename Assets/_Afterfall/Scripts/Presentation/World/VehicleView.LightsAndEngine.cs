@@ -64,30 +64,31 @@ namespace Afterfall.Presentation
                 l.enabled = false;
                 _headlights[i] = l;
             }
-            _taillights = LampLights("Taillight", figures.RearLamps, Art.CarLight.TailLeft, Art.CarLight.TailRight, new Vector3(0f, 0.75f, figures.Tail), new Color(1f, 0.1f, 0.06f), TailStrength);
+            _taillights = LampLights("Taillight", false, Art.CarLight.TailLeft, Art.CarLight.TailRight, new Color(1f, 0.1f, 0.06f), TailStrength);
         }
 
         /// <summary>
-        /// The light that a pair of lamps throws on the road and on what stands there: a spot close before each of them, down and away
-        /// from the body, or it would shine through the panels into the cabin. Where the vehicle has neither lamp, one at <paramref name="or"/>.
+        /// The light that a pair of lamps at the front or the back throws on the road (<see cref="Art.CarGlow"/>). Where the vehicle has
+        /// neither lamp, one in the middle of that end.
         /// </summary>
-        private Light[] LampLights(string name, System.Numerics.Vector3?[] lamps, Art.CarLight left, Art.CarLight right, Vector3 or, Color color, float strength)
+        private Light[] LampLights(string name, bool front, Art.CarLight left, Art.CarLight right, Color color, float strength)
         {
-            Vector3? l = LampAt(lamps, left), r = LampAt(lamps, right);
+            Art.CarFigures f = Figures;
+            System.Numerics.Vector3?[] lamps = front ? f.FrontLamps : f.RearLamps;
+            System.Numerics.Vector3? l = lamps[(int)left], r = lamps[(int)right];
+            var or = new System.Numerics.Vector3(0f, 0.7f, front ? f.Nose : f.Tail);
             var lights = new Light[l.HasValue && r.HasValue ? 2 : 1];
             for (int i = 0; i < lights.Length; i++)
             {
-                Vector3 at = (i == 0 ? l ?? r : r) ?? or;
-                float way = Mathf.Sign(or.z);
                 var go = new GameObject(name);
                 go.transform.SetParent(transform, false);
-                go.transform.localPosition = at + new Vector3(0f, 0f, way * 0.12f);
-                go.transform.localRotation = Quaternion.LookRotation(new Vector3(0f, -0.77f, way * 0.64f), Vector3.up);
+                go.transform.localPosition = Art.CarGlow.Before(f, (i == 0 ? l ?? r : r) ?? or, front).Local();
+                go.transform.localRotation = Quaternion.LookRotation(Art.CarGlow.Way(front).Local(), Vector3.up);
                 Light light = go.AddComponent<Light>();
                 light.type = LightType.Spot;
-                light.spotAngle = 150f;
-                light.innerSpotAngle = 90f;
-                light.range = 6f;
+                light.spotAngle = Art.CarGlow.Angle;
+                light.innerSpotAngle = Art.CarGlow.Inner;
+                light.range = Art.CarGlow.Range;
                 light.color = color;
                 light.intensity = strength;
                 light.shadows = LightShadows.None;
