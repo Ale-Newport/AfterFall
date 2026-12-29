@@ -207,7 +207,7 @@ namespace Afterfall.Domain.World
             Vec3 f = car.Forward;
             // Roughly where it comes to rest from here.
             float stretch = Math.Min(8.8f, car.Speed) * Math.Min(8.8f, car.Speed) / 14f;
-            Vec3 spot = car.Vehicle.Position + f * stretch + new Vec3(f.Z, 0, -f.X) * (KerbSide - car.Side);
+            Vec3 spot = car.Vehicle.Position + f * stretch + new Vec3(f.Z, 0, -f.X) * (KerbSide - car.Aside);
             foreach (District area in _near)
                 if (area.BlockedBy(spot, car.Overhang)) return false;
             // Both ends of it, too: a long one reaches round a corner of the house.
@@ -241,7 +241,7 @@ namespace Afterfall.Domain.World
             Vec3 f = car.Forward;
             // It brakes once it is nearly half over (Dodge, Halt).
             float v = Math.Min(8.8f, car.Speed), over = KerbSide * .45f / Math.Min(1.8f, .3f + .35f * v);
-            Vec3 from = car.Vehicle.Position + new Vec3(f.Z, 0, -f.X) * (KerbSide - car.Side);
+            Vec3 from = car.Vehicle.Position + new Vec3(f.Z, 0, -f.X) * (KerbSide - car.Aside);
             float back = 2.8f + car.Overhang, aside = 1.2f + car.Overwidth;
             float ahead = v * over + v * v / 16f + 3.3f + car.Overhang;
             foreach (District area in _near)
@@ -373,7 +373,7 @@ namespace Afterfall.Domain.World
         {
             Vec3 delta = at - car.Vehicle.Position, f = car.Forward;
             if (Math.Abs(delta.Y) > 3) return;
-            float ahead = delta.X * f.X + delta.Z * f.Z, lane = delta.X * f.Z - delta.Z * f.X + car.Side;
+            float ahead = delta.X * f.X + delta.Z * f.Z, lane = delta.X * f.Z - delta.Z * f.X + car.Aside;
             if (ahead > -2.8f - car.Overhang && ahead < 18f && Math.Abs(lane) < SwerveRoom * 2) _lanes.Add(lane);
         }
     }

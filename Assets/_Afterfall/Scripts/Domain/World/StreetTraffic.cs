@@ -193,13 +193,13 @@ namespace Afterfall.Domain.World
                 var p = Route.Sample(now + Phase - Delay, out var axis, out float distance);
                 Metres = distance;
                 Forward = axis;
-                if (Side != 0) p += new Vec3(axis.Z, 0, -axis.X) * Side;
+                if (Aside != 0) p += new Vec3(axis.Z, 0, -axis.X) * Aside;
                 Vec3 front = p + axis * 1.4f, back = p - axis * 1.4f;
                 float a = basin.CoarseHeight(front.X, front.Z), b = basin.CoarseHeight(back.X, back.Z);
                 p.Y = (a + b) * .5f + .045f;
                 Slope = (a - b) / 2.8f;
                 Vehicle.Position = p;
-                Vehicle.Yaw = (float)(Math.Atan2(axis.X, axis.Z) * 180 / Math.PI) + Lean;
+                Vehicle.Yaw = (float)(Math.Atan2(axis.X, axis.Z) * 180 / Math.PI) + Lean + Drifting;
             }
 
             // Approach a fixed target with a decreasing speed. A stopped car stays behind the line.
@@ -271,6 +271,7 @@ namespace Afterfall.Domain.World
             }
             LoadDistricts(transferred);
             Mix();
+            if (_districts.Count > 0 && _world.Player != null) RefreshWindow(_world.Player.Position);
         }
 
         public bool CrossingClear(int arm)

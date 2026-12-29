@@ -43,7 +43,7 @@ namespace Afterfall.Domain.World
             /// </summary>
             internal bool Clears(Vec3 at, float lateral)
             {
-                Vec3 delta = at - Vehicle.Position;
+                Vec3 delta = at + FromRound - Vehicle.Position;
                 float aside = Math.Abs(delta.X * Forward.Z - delta.Z * Forward.X), ahead = delta.X * Forward.X + delta.Z * Forward.Z;
                 return aside > 1.2f && aside <= lateral && ahead > 0f && ahead < 16f && Route.Clearance(at) >= lateral + Math.Abs(Side);
             }
@@ -127,7 +127,7 @@ namespace Afterfall.Domain.World
         }
 
         /// <summary>Something that stands in a street, and how much further than a sedan it reaches.</summary>
-        private readonly struct Standing
+        internal readonly struct Standing
         {
             internal readonly Vec3 At;
             internal readonly float Overhang;
