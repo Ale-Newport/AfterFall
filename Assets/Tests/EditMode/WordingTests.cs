@@ -82,10 +82,13 @@ namespace Afterfall.Tests
             + @"|\b\w*(?:pedall|stencill|modelled|modelling|tunnell|channelled|dialled|refuell|barrelled|enamell|pencilled|pressuris|specialis|galvanis|vulcanis|utilis|minimis|analys(?:e|ed|ing)\b)\w*"
             + @"|\b(?:grey|tyres?|kerbs?|petrol|centres?|theatres?|fibres?|(?:kilo|centi|milli)?metres?|(?:milli)?litres?|defences?|offences?|licences?|aluminium|sceptical|moustaches?|pyjamas|cheques?|storeys?|programmes?|manoeuvres?|sulphur|cosy|learnt|spelt|pris(?:e|es|ed|ing)|motorways?|pavements?|rubbish)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-        /// <summary>Names of things inside the engine, notes for the inspector and the checks of the content: nobody who plays reads them.</summary>
+        /// <summary>
+        /// Names of things inside the engine, notes for the inspector, the checks of the content and the tables that turn what
+        /// was called one thing into another: nobody who plays reads them.
+        /// </summary>
         private static readonly Regex NotRead = new Regex(@"^\s*//|new (?:GameObject|Mesh|Material|Texture2D)\b|Shapes\.Mesh\(|\bname = |= (?:Slices|Upload)\(|\bTooltip\(|\[Header\(");
 
-        private static readonly HashSet<string> NobodyReads = new HashSet<string> { "CatalogValidator.cs", "ModelGallery.cs", "SavedNames.cs" };
+        private static readonly HashSet<string> NobodyReads = new HashSet<string> { "CatalogValidator.cs", "ModelGallery.cs", "SavedNames.cs", "AddressWords.cs" };
 
         [Test]
         public void WhatThePlayerReads_IsSpelledTheAmericanWay()
