@@ -192,8 +192,9 @@ namespace Afterfall.Presentation
                     if (floors > 2)
                     {
                         // The base, from the ground up under a pale cap. It goes on round the corners as a block under their trim; beside a
-                        // shopfront or the pillar of a public building it ends behind the trim, as the band does (below).
-                        float lower = Boarded(use) ? .1f : .22f, cap = Boarded(use) ? .105f : .25f;
+                        // shopfront or the pillar of a public building it ends behind the trim, as the band does (below), but in front of the
+                        // board and the post of the corner, which stand on it.
+                        float lower = Boarded(use) ? .135f : .22f, cap = Boarded(use) ? .15f : .25f;
                         Panel(profile % 2 == 0 ? Bronze : Copper, side * (x + .0225f), .22f, (lower - .22f) * .5f, .605f, 1.04f, depth + .22f + lower);
                         Panel(pale, side * (x + .04f), .756f, (cap - .25f) * .5f, .64f, .082f, depth + .25f + cap);
                     }
@@ -232,15 +233,16 @@ namespace Afterfall.Presentation
                     // Long and short stones by turns up to the eaves, a hair's joint between them, round the corner as deep as the front wall. Set apart,
                     // before the front alone and with the post of the corner showing between them, they looked like loose blocks.
                     // The lowest stands on the base course, which is as wide there as a long stone; one as narrow as its end looked like a block put under it.
-                    const float plinth = .495f;
+                    // A long one ends beside the shutter of the outermost window, which begins 0.575 m from the corner of the narrowest bay.
+                    const float plinth = .495f, wide = .57f, narrow = .34f;
                     int courses = Mathf.FloorToInt((top - 1f - plinth) / .63f);
                     float course = (top - 1f - plinth) / courses;
                     for (int sign = -1; sign <= 1; sign += 2)
                     {
-                        Panel(Color.Lerp(Limestone, accent, .36f), sign * (x - .305f), (plinth - .3f) * .5f, z - .06f, .73f, plinth + .3f, .46f);
+                        Panel(Color.Lerp(Limestone, accent, .36f), sign * (x + .03f - wide * .5f), (plinth - .3f) * .5f, z - .06f, wide + .06f, plinth + .3f, .46f);
                         for (int j = 0; j < courses; j++)
                         {
-                            float span = j % 2 == 0 ? .67f : .42f, foot = plinth + j * course, head = foot + course - .008f;
+                            float span = j % 2 == 0 ? wide : narrow, foot = plinth + j * course, head = foot + course - .008f;
                             Panel(j % 3 == 0 ? clay : Limestone, sign * (x + .03f - span * .5f), (foot + head) * .5f,
                                 z - .06f, span + .06f, head - foot, .42f);
                         }

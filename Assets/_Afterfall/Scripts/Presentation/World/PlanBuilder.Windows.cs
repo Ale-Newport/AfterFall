@@ -278,7 +278,7 @@ namespace Afterfall.Presentation
             else if (!cleared)
             {
                 float stump = r.Range(0.05f, 0.14f);
-                trim.Box(new Vector3(0f, -hh + stump * 0.5f, 0.008f), new Vector3(0.045f, stump, 0.05f), Quaternion.Euler(r.Range(-9f, 9f), 0f, r.Range(-6f, 6f)));
+                trim.Box(new Vector3(0f, -hh + stump * 0.5f, FrameMiddle), new Vector3(0.045f, stump, 0.05f), Quaternion.Euler(r.Range(-9f, 9f), 0f, r.Range(-6f, 6f)));
             }
             trim.Matrix = Matrix4x4.identity;
 
