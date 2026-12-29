@@ -86,7 +86,7 @@ namespace Afterfall.Services
                 w.Metrics.ItemsCrafted++;
                 _session.Crafted(done);
                 _session.Events.Publish(new RecipeCompleted(EntityId.None, done.Id));
-                _session.Events.Publish(new Notification($"Crafted {done.Name}.", Severity.Success));
+                _session.Events.Publish(new Notification(CraftingRules.Finished(done, _session.Content.Items), Severity.Success));
                 foreach (ItemAmount o in done.Outputs) _session.Tech.Record(UnlockTrigger.CraftItem, o.ItemId, o.Quantity);
             }
 

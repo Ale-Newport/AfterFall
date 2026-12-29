@@ -70,6 +70,20 @@ namespace Afterfall.Domain.Crafting
             return check;
         }
 
+        /// <summary>
+        /// What is said when a craft by hand is done: "Crafted Rope." where the recipe is called by what it makes, else what came
+        /// of it, "Done: Bowl of Stew ×2." (the recipe is called "Serve Pot of Stew into bowls").
+        /// </summary>
+        public static string Finished(RecipeDefinition r, ItemCatalog items)
+        {
+            if (r.Outputs.Count == 0) return $"Done: {r.Name}.";
+            string made = items.NameOf(r.Outputs[0].ItemId);
+            if (r.Name.StartsWith(made, StringComparison.OrdinalIgnoreCase)) return $"Crafted {Names.Counted(r.Outputs[0].Quantity, made)}.";
+            var all = new List<string>();
+            foreach (ItemAmount o in r.Outputs) all.Add(Names.Counted(o.Quantity, items.NameOf(o.ItemId)));
+            return $"Done: {string.Join(", ", all)}.";
+        }
+
         public static string StationName(string station)
         {
             switch (station)

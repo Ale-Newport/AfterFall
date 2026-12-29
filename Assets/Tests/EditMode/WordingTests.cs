@@ -29,6 +29,26 @@ namespace Afterfall.Tests
         [TestCase(0, "Nails", "Nails ×0")]
         public void SoManyOfAnItem_KeepsItsNameAsItIs(int n, string name, string said) => Assert.AreEqual(said, Names.Counted(n, name));
 
+        [TestCase(1, "Bandage", "a bandage")]
+        [TestCase(1, "Alligator Gar", "an alligator gar")]
+        [TestCase(2, "Bandage", "bandage ×2")]
+        public void WhatSomebodyAsksFor_StandsInASentence(int n, string name, string said) => Assert.AreEqual(said, Names.Asked(n, name));
+
+        [Test]
+        public void WhatIsMadeByHand_IsReportedByWhatCameOfIt()
+        {
+            var items = TestSupport.Content.Items;
+            RecipeDefinition Called(string name) => TestSupport.Content.Recipes.Values.First(r => r.Name == name);
+            Assert.AreEqual("Crafted Rope.", CraftingRules.Finished(Called("Rope"), items));
+            StringAssert.StartsWith("Done: Bowl of Stew ×2", CraftingRules.Finished(Called("Serve Pot of Stew into bowls"), items));
+            foreach (RecipeDefinition r in TestSupport.Content.Recipes.Values)
+            {
+                string said = CraftingRules.Finished(r, items);
+                StringAssert.IsMatch(@"^(Crafted|Done:) \S.*\.$", said, r.Id);
+                StringAssert.DoesNotMatch(@"^Crafted (Serve|Open|Cut|Sew|Butcher|Take|Untie|Break|Assemble) ", said, r.Id);
+            }
+        }
+
         [Test]
         public void WhatACraftOrARepairLacks_NeverPutsANumberBeforeAName()
         {

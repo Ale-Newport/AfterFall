@@ -204,13 +204,13 @@ namespace Afterfall.Domain.Colony
             {
                 int have = pack?.Available(item) ?? 0;
                 if (have < count)
-                    return OpResult.Fail("wants", $"{name}: \"{story}\" (They ask for {Names.Counted(count, Names.Common(_content.Items.NameOf(item)))}; you have {(have == 0 ? "none" : have.ToString())}.)");
+                    return OpResult.Fail("wants", $"{name}: \"{story}\" (They ask for {Names.Asked(count, _content.Items.NameOf(item))}; you have {(have == 0 ? "none" : have.ToString())}.)");
             }
             bed = FreeBed();
             if (bed == null)
                 return OpResult.Fail("no_bed", story.Length > 0 ? $"{name}: \"{story}\" Build a simple bed for them first." : $"{name}: \"I'll come if you have a bed for me.\" Build a simple bed first.");
             if (needs && (pack == null || !pack.TryRemove(item, count)))
-                return OpResult.Fail("wants", $"{name} needs {Names.Counted(count, Names.Common(_content.Items.NameOf(item)))}.");
+                return OpResult.Fail("wants", $"{name} needs {Names.Asked(count, _content.Items.NameOf(item))}.");
             return OpResult.Success();
         }
 
@@ -1322,10 +1322,10 @@ namespace Afterfall.Domain.Colony
             BuildingDefinition def = _content.Building(plot.DefId);
             Farming.CropState crop = plot.Crop;
             if (def?.Farm == null) return;
-            string name = def.Name;
+            string name = Names.Common(def.Name);
             if (crop.Ready)
             {
-                AddJob(new Job { Type = JobType.Farm, Farm = FarmAction.Harvest, TargetStructure = plot.Id, Description = $"Harvest {name}", CreatedAt = now });
+                AddJob(new Job { Type = JobType.Farm, Farm = FarmAction.Harvest, TargetStructure = plot.Id, Description = $"Harvest the {name}", CreatedAt = now });
                 return;
             }
             FarmAction action;
@@ -1349,7 +1349,7 @@ namespace Afterfall.Domain.Colony
                 AddJob(new Job
                 {
                     Type = JobType.Farm, Farm = action, TargetStructure = plot.Id, SourceInventory = st.Storage.Id, ItemId = item, Quantity = 1, CreatedAt = now,
-                    Description = $"{(action == FarmAction.Plant ? "Plant" : "Water")} {name}"
+                    Description = action == FarmAction.Plant ? $"Plant {Names.Common(_content.Items.NameOf(item))} in the {name}" : $"Water the {name}"
                 });
                 return;
             }
@@ -1905,8 +1905,8 @@ namespace Afterfall.Domain.Colony
                 c.CurrentJob = EntityId.None;
                 c.Activity = ColonistActivity.Idle;
                 c.HasMoveTarget = false;
-                c.Status = $"Gave up: {j.Description} — {reason}";
-                c.RecordFailure($"{j.Description}: {reason}");
+                c.Status = $"Gave up: {j.Description} ({reason})";
+                c.RecordFailure($"{j.Description} ({reason})");
                 _bus?.Publish(new ColonistJobFailed(c.Id, j.Id, reason));
             }
         }
