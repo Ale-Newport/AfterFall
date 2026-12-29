@@ -108,7 +108,9 @@ namespace Afterfall.Presentation
             Grant(bag, "sleeping_bag", 1);
             float yaw = Quaternion.LookRotation(-away).eulerAngles.y - 90f;
             OpResult pitched = gc.Build.FromItemAt(s.Content.Building("pitched_tent"), SlotOf(bag, "tent"), camp, yaw, out Structure tent);
+            GroundPose tentAimed = gc.Build.LastPose;
             OpResult laid = gc.Build.FromItemAt(s.Content.Building("laid_sleeping_bag"), SlotOf(bag, "sleeping_bag"), camp + side * 3f, yaw, out Structure bed);
+            GroundPose bagAimed = gc.Build.LastPose;
             bool dry = tent != null && Climate.IsSheltered(s.World, s.Content, tent.Position + new Vec3(0f, 0.5f, 0f));
             Check(pitched.Ok && laid.Ok && tent != null && bed != null && bag.Count("tent") == had[4] && bag.Count("sleeping_bag") == had[5] && dry,
                 $"A tent was pitched ({pitched.Message}), dry inside, and a sleeping bag laid out beside it ({laid.Message})");
@@ -123,6 +125,22 @@ namespace Afterfall.Presentation
             StandAndLook(gc, camp - away * 4.5f + side * 5f + Vector3.up * 0.5f, camp + side * 1.5f);
             yield return Seconds(1f);
             yield return Capture("20i_camp_by_the_lake");
+            Check(LiesOnGround(gc, tent, tentAimed, out string how), "The tent stands on the slope as it was aimed: " + how);
+            Check(LiesOnGround(gc, bed, bagAimed, out how), "The sleeping bag lies on the slope as it was aimed: " + how);
+            if (bed != null)
+            {
+                // Nothing is put into it, nor into a sack.
+                Grant(bag, "sleeping_bag", 1);
+                WorldDrop sack = s.Construction.CreateDrop(new List<ItemStack> { new ItemStack("wood", 2) }, Ground(gc, camp - side * 3f).ToSim(), s.Content.Items.NameOf("wood"), false);
+                OpResult inBed = gc.Build.FromItemAt(s.Content.Building("laid_sleeping_bag"), SlotOf(bag, "sleeping_bag"), bed.Position.ToUnity() + side * 0.4f, yaw, out _);
+                OpResult inSack = gc.Build.FromItemAt(s.Content.Building("laid_sleeping_bag"), SlotOf(bag, "sleeping_bag"), camp - side * 3f, yaw, out _);
+                Check(!inBed.Ok && inBed.Message.Contains("sleeping bag") && !inSack.Ok && inSack.Message.Contains("sack"), $"A second bag is laid neither into the first ({inBed.Message}) nor into a sack ({inSack.Message})");
+                yield return Seconds(0.5f);
+                DropView bundle = gc.Sync.DropViewOf(sack.Id);
+                Check(bundle != null && bundle.Prompt(gc) == "[E] Open sack: " + s.Content.Items.NameOf("wood"), $"The sack is called one: \"{(bundle != null ? bundle.Prompt(gc) : "")}\"");
+                s.World.RemoveDrop(sack.Id);
+                bag.TryRemove("sleeping_bag", 1);
+            }
 
             // A snare, baited with a carrot; four days pass for it.
             Grant(bag, "trap_snare", 1);
@@ -170,6 +188,26 @@ namespace Afterfall.Presentation
                 if (kv.Value > was) extra.Add(new KeyValuePair<string, int>(kv.Key, kv.Value - was));
             }
             foreach (KeyValuePair<string, int> kv in extra) bag.TryRemove(kv.Key, kv.Value);
+        }
+
+        /// <summary>Whether what was set up touches the ground at all its corners and stands as its outline did.</summary>
+        private static bool LiesOnGround(GameController gc, Structure s, in GroundPose aimed, out string how)
+        {
+            StructureView view = s != null ? gc.Sync.StructureViewOf(s.Id) : null;
+            how = "nothing there";
+            if (view == null) return false;
+            GroundFit.Footprint(view.Def, FurnitureRules.StatsOf(gc.Session.Content, s), out float width, out float depth);
+            float least = float.MaxValue, most = float.MinValue;
+            for (int i = 0; i < 9; i++)
+            {
+                Vector3 foot = view.transform.TransformPoint(new Vector3(width * (i % 3 - 1) * 0.5f, 0f, depth * (i / 3 - 1) * 0.5f));
+                float over = foot.y - gc.GroundHeight(foot);
+                least = Mathf.Min(least, over);
+                most = Mathf.Max(most, over);
+            }
+            GroundPose now = GroundFit.Of(gc.Session.World, gc.Session.Content, s);
+            how = $"{now.Degrees:0} degrees, its foot {least * 100f:0} to {most * 100f:0} cm over the ground";
+            return least > -0.06f && most < 0.15f && Mathf.Abs(now.Lift - aimed.Lift) < 0.01f && Mathf.Abs(now.RiseX - aimed.RiseX) < 0.01f && Mathf.Abs(now.RiseZ - aimed.RiseZ) < 0.01f;
         }
 
         /// <summary>Waits until a cast line is in, or <paramref name="budget"/> real seconds pass.</summary>

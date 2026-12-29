@@ -424,6 +424,12 @@ namespace Afterfall.Presentation
                 _probe.BlockedBy = Describe(c);
                 if (_probe.BlockedBy != Scenery) break;
             }
+            // What people walk over stops no physics, but nothing is put into it.
+            if ((!_probe.Blocked || _probe.BlockedBy == Scenery) && PlacementSpace.InTheWay(_gc.Session.World, _gc.Session.Content, _def, piece, pos.ToSim(), yaw) is string there)
+            {
+                _probe.Blocked = true;
+                _probe.BlockedBy = there;
+            }
             // Trees far from the survivor have no colliders, but the strategic view builds there too.
             if (!_probe.Blocked && !onSupport && _gc.Woods != null && _gc.Woods.InTheWay(center, half, yaw) is string tree)
             {
@@ -441,7 +447,7 @@ namespace Afterfall.Presentation
             if (c.GetComponentInParent<VehicleView>() is VehicleView v) return v.Def.Name;
             if (c.GetComponentInParent<ZombieView>() != null) return "an infected";
             if (c.GetComponentInParent<ResourceNodeView>() is ResourceNodeView n) return n.Def.Name;
-            if (c.GetComponentInParent<StructureView>() is StructureView s) return s.Def.Name;
+            if (c.GetComponentInParent<StructureView>() is StructureView v2) return _gc.Session.World.Structures.TryGetValue(v2.Id, out Structure s) ? PlacementSpace.NameOf(_gc.Session.Content, s) : v2.Def.Name;
             if (c.GetComponentInParent<GrowthView>() is GrowthView g) return g.Def.Name;
             if (c.GetComponentInParent<FittingView>() is FittingView f) return FittingNames.Title(f.Kind);
             // People in the street, and what drives there, are more than scenery, but go by no name.
