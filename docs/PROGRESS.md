@@ -9,7 +9,7 @@ The first review of the integrated player found two problems the pictures made c
 - **Terrain.** The bridge mask leaves the riverbanks unpainted and preserves a road that crosses underneath. The Ashford run sampled 220 points under the deck and found no asphalt. The player crossed in a pickup. The navigation check found a path from bank to bank. See the [coverage survey](world/COVERAGE.md) for the distinction between generated placements, checked plans and travel in the player.
 - **Assets.** Three characters wear plain leather shoes. The branded texture is gone from both levels of detail, the resource directory and the export path. See [asset licenses](ASSET_LICENSES.md).
 
-**Verification.** Both C# compile passes, 108 shader passes, lint, 3,243 of 3,243 headless tests and 305 of 305 PlayMode tests passed. Unity EditMode at `546d5302` recorded 3,242 passes and two explicit skips. The first windowed review showed a settler standing in the side of a tent. The sleeping animation now uses the full width of the canvas when it chooses a route to the opening and back. See the [handover](HANDOVER.md) for the remaining validation.
+**Verification.** Both C# compile passes, 108 shader passes, lint, 3,244 of 3,244 headless tests and 305 of 305 PlayMode tests passed. Unity EditMode at `546d5302` recorded 3,242 passes and two explicit skips. The first windowed review showed a settler standing in the side of a tent. The sleeping animation now uses the full width of the canvas when it chooses a route to the opening and back. See the [handover](HANDOVER.md) for the remaining validation.
 
 ## December 29, 2026 · The repairs after the third round
 

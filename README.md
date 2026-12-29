@@ -26,9 +26,9 @@
   <a href="https://github.com/Ale-Newport/AfterFall/discussions">Discussions</a>
 </p>
 
-You wake up in a house of your own on the last calm morning of Kessel Coast. People walk to work, trains keep their timetable and the radio talks about a hospital. Then district after district falls: people run, hide, are caught and get up again, the power goes, and what is left of the city belongs to a finite number of infected that hear every shot. You search houses, board up windows, learn trades, hotwire cars, and leave with the evacuation or stay and build a settlement that makes its own power, food and steel. Everything (inventories, wounds, machines, power grids, colonists, infected, saves) runs on one authoritative simulation that works with or without rendering, and 3,243 tests check it headlessly.
+You wake up in a house of your own on the last calm morning of Kessel Coast. People walk to work, trains keep their timetable and the radio talks about a hospital. Then district after district falls: people run, hide, are caught and get up again, the power goes, and what is left of the city belongs to a finite number of infected that hear every shot. You search houses, board up windows, learn trades, hotwire cars, and leave with the evacuation or stay and build a settlement that makes its own power, food and steel. Everything (inventories, wounds, machines, power grids, colonists, infected, saves) runs on one authoritative simulation that works with or without rendering, and 3,244 tests check it headlessly.
 
-> **Status: playable prototype in active development, for macOS and Windows.** The latest release is `v0.1.1`; `main` is far ahead of it, so build from source to see what is described here. The current build passes all 3,243 headless tests and all 305 PlayMode tests in Unity 6000.3.28f1. See the [verification log](docs/PROGRESS.md) and [macOS frame times](docs/performance/BENCHMARKS.md). The scripted tours exercise game commands. A human playtest with mouse, keyboard and gamepad is still pending. Playtest reports are the most useful contribution right now.
+> **Status: playable prototype in active development, for macOS and Windows.** The latest release is `v0.1.1`; `main` is far ahead of it, so build from source to see what is described here. The current build passes all 3,244 headless tests and all 305 PlayMode tests in Unity 6000.3.28f1. See the [verification log](docs/PROGRESS.md) and [macOS frame times](docs/performance/BENCHMARKS.md). The scripted tours exercise game commands. A human playtest with mouse, keyboard and gamepad is still pending. Playtest reports are the most useful contribution right now.
 
 | | |
 |---|---|
@@ -191,7 +191,7 @@ Every binding can be changed in **Settings → Key bindings**. F1 and the creati
 dotnet test tools/dotnet/AfterfallSim.Tests/AfterfallSim.Tests.csproj
 ```
 
-This runs the EditMode test suite (3,243 tests) headlessly, as CI does on Linux, Windows and macOS: inventory conservation, reservations, crafting, construction, machines, power, AI, threats, weather and warmth, world generation, saves and colonist jobs, farming, full gameplay-loop scenarios, progression reachability on generated worlds and long soak runs with save and reload.
+This runs the EditMode test suite (3,244 tests) headlessly, as CI does on Linux, Windows and macOS: inventory conservation, reservations, crafting, construction, machines, power, AI, threats, weather and warmth, world generation, saves and colonist jobs, farming, full gameplay-loop scenarios, progression reachability on generated worlds and long soak runs with save and reload.
 
 With Unity installed and licensed, `tools/run-unity-checks.sh` runs the same suite inside Unity, the PlayMode smoke tests, a macOS build and the scripted tour (screenshots, frame times and an error count in `Logs/unity-checks/`). See [docs/TESTING.md](docs/TESTING.md).
 
