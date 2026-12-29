@@ -37,10 +37,11 @@ namespace Afterfall.Tests.PlayMode
         }
 
         /// <summary>How far before the front something stands at a place of it, as the eye across the street sees it; 0 for the bare wall.</summary>
-        private static float Out(Mesh mesh, float front, float x, float y)
+        private static float Out(Mesh mesh, float front, float x, float y) => Out((mesh.vertices, mesh.triangles), front, x, y);
+
+        private static float Out((Vector3[], int[]) shape, float front, float x, float y)
         {
-            Vector3[] v = mesh.vertices;
-            int[] t = mesh.triangles;
+            (Vector3[] v, int[] t) = shape;
             float best = front;
             for (int i = 0; i < t.Length; i += 3)
             {
@@ -52,6 +53,13 @@ namespace Afterfall.Tests.PlayMode
                 if (s >= 0f && r >= 0f && s + r <= 1f) best = Mathf.Max(best, a.z + (b.z - a.z) * s + (c.z - a.z) * r);
             }
             return best - front;
+        }
+
+        // The house turned so that this wall of it (0 front, 1 right, 2 back, 3 left) is the front.
+        private static (Vector3[], int[]) Turned(Mesh mesh, int side)
+        {
+            Vector3 Turn(Vector3 v) => side == 1 ? new Vector3(-v.z, v.y, v.x) : side == 2 ? new Vector3(-v.x, v.y, -v.z) : side == 3 ? new Vector3(v.z, v.y, -v.x) : v;
+            return (mesh.vertices.Select(Turn).ToArray(), mesh.triangles);
         }
 
         [Test]
@@ -91,6 +99,88 @@ namespace Afterfall.Tests.PlayMode
             // What lies inside of the wall is no deeper than the wall: its plaster would show it.
             foreach (Vector3 v in house.vertices)
                 if (v.y < BuildingPlans.CityFloorHeight) Assert.IsTrue(Mathf.Abs(v.x) > x - .3f || Mathf.Abs(v.z) > z - .3f, $"{v} is in a room");
+        }
+
+        [Test]
+        public void AnUpperBandOfASideEndsAtItsCorner([Values(1, 2)] int form, [Values(0, 1)] int post)
+        {
+            // Beside the post of the corner it reaches as far before the front as that; without one it would hang there as a cut block.
+            const float x = Width * .5f, z = Depth * .5f;
+            int style = Style(0, post, 0, form, 0);
+            foreach (Mesh house in new[] { Near(style, Width, Depth, 4, false, Programme.Standard), Far(style, Width, Depth, 4, false, Programme.Standard) })
+                foreach (float side in new[] { -1f, 1f })
+                    for (int floor = 2; floor < 4; floor++)
+                    {
+                        float y = floor * BuildingPlans.CityFloorHeight, before = house.vertices.Where(v => v.x * side > x && Mathf.Abs(v.y - y) < .2f).Max(v => v.z) - z;
+                        Assert.Greater(Out(Turned(house, side > 0f ? 1 : 3), x, 0f, y), .15f, "the band");
+                        Assert.That(before, post > 0 ? Is.InRange(.1f, .15f) : Is.InRange(0f, .03f), "its end");
+                    }
+        }
+
+        [Test]
+        public void AFireEscapeKeepsItsLandingsAndFlightsABlockAway()
+        {
+            const float width = 21.6f, depth = 14.4f, z = depth * .5f;
+            int style = Style(0, 1, 1, 1, 0);
+            (Vector3[], int[]) near = Turned(Near(style, width, depth, 5, false, Programme.Flats), 2), far = Turned(Far(style, width, depth, 5, false, Programme.Flats), 2);
+            int seen = 0;
+            for (int level = 1; level < 5; level++)
+                foreach (float x in new[] { -2.7f, -2.3f, -1.9f, 1.9f, 2.3f, 2.7f })
+                {
+                    float y = level * BuildingPlans.CityFloorHeight + .11f, now = Out(near, z, x, y);
+                    if (now < 1.4f) continue;
+                    Assert.AreEqual(now, Out(far, z, x, y), .1f, $"the landing of floor {level} at {x}");
+                    seen++;
+                }
+            Assert.GreaterOrEqual(seen, 12, "each of them");
+            for (int level = 1; level < 4; level++)
+                Assert.Greater(Out(far, z, 0f, (level + .5f) * BuildingPlans.CityFloorHeight + .11f), 1.3f, "the flight up from floor " + level);
+        }
+
+        [Test]
+        public void AClockTowerIsSeenFromEverywhereInItsTown()
+        {
+            const int floors = 3;
+            var skyline = new MeshBuilder();
+            HillsideArchitecture.Build(skyline, 0, 21.6f, 14.4f, Top(floors), floors, false, Programme.TownHall, null, true);
+            Mesh near = Near(0, 21.6f, 14.4f, floors, false, Programme.TownHall);
+            foreach (Mesh far in new[] { Far(0, 21.6f, 14.4f, floors, false, Programme.TownHall), skyline.Build("Skyline") })
+                for (float y = Top(floors) + .2f; y < Top(floors) + 8.8f; y += .43f)
+                    for (float x = -3.3f; x < 3.4f; x += .55f)
+                        Assert.AreEqual(Out(near, 0f, x, y), Out(far, 0f, x, y), .15f, $"{x:0.0}, {y:0.0}");
+        }
+
+        [Test]
+        public void AHouseHasItsDoorsABlockAway([Values(true, false)] bool home)
+        {
+            const float z = Depth * .5f;
+            var front = new StreetFront { Doors = { -3.6f, 3.6f } };
+            MeshBuilder close = new MeshBuilder(), away = new MeshBuilder();
+            Doorstep.FromAfar(close, front, 9, Width, Depth, home, null, _ => 1);
+            HillsideArchitecture.DoorsFromAfar(away, front, 9, Width, Depth, home, _ => 1, Wall);
+            Mesh near = close.Build("Near"), far = away.Build("Far");
+            Assert.LessOrEqual(far.triangles.Length / 3, 8 * front.Doors.Count);
+            foreach (float door in front.Doors)
+            {
+                Assert.Greater(Out(far, z, door, 1.2f), .05f, "the leaf");
+                foreach (float y in new[] { 2.8f, 2.87f }) Assert.AreEqual(Out(near, z, door, y), Out(far, z, door, y), .05f, "the canopy");
+            }
+            Assert.AreEqual(0f, Out(far, z, 0f, 1.2f), "nothing between them");
+        }
+
+        [Test]
+        public void APublicBuildingKeepsItsBandAndPillarsABlockAway([Values(Programme.Hospital, Programme.TownHall)] Programme use)
+        {
+            const float width = 28.8f, depth = 21.6f, z = depth * .5f;
+            var front = new StreetFront { Trade = GroundTrade.Public, Name = "HARBOR", Doors = { 0f } };
+            MeshBuilder close = new MeshBuilder(), away = new MeshBuilder();
+            Shopfront.Build(close, new MeshBuilder(), new MeshBuilder(), front, 0, use, width, depth, true);
+            Shopfront.Far(away, front, 0, use, width, depth, true);
+            Mesh near = close.Build("Near"), far = away.Build("Far");
+            foreach (float y in new[] { 1.5f, 3.4f, 4.5f })
+                for (float x = -width * .5f + .1f; x < width * .5f; x += .23f)
+                    Assert.AreEqual(Out(near, z, x, y), Out(far, z, x, y), .01f, $"{x:0.0}, {y:0.0}");
+            Assert.Less(far.triangles.Length / 3, 150);
         }
 
         [Test]
@@ -145,6 +235,19 @@ namespace Afterfall.Tests.PlayMode
                                 float then = Mathf.Max(Out(far, z, x - .05f, y), Out(far, z, x + .05f, y));
                                 Assert.AreEqual(now, then, .15f, $"{what}: at {x:0.0}, {y:0.0} m");
                             }
+                        // The other walls: piers, shutters and corners at the height of the windows, and the base of the sides. At the back there are only its ends.
+                        for (int side = 1; side < 4; side++)
+                        {
+                            (Vector3[], int[]) close = Turned(near, side), away = Turned(far, side);
+                            float wall = side == 2 ? z : half, along = side == 2 ? half : z;
+                            foreach (float y in new[] { .4f, BuildingPlans.CityFloorHeight * 1.5f })
+                                for (float x = -along + .43f; x < along; x += .27f)
+                                {
+                                    float now = Out(close, wall, x, y);
+                                    if (now < .15f || side == 2 && (y < 1f || now > 1f)) continue; // the bars of a fire escape
+                                    Assert.AreEqual(now, Mathf.Max(Out(away, wall, x - .05f, y), Out(away, wall, x + .05f, y)), .15f, $"{what}: at {x:0.0}, {y:0.0} m of wall {side}");
+                                }
+                        }
                         // The trim of the corners.
                         if (Out(near, z, half - .15f, 1.5f) > .1f) Assert.Greater(Out(far, z, half - .15f, 1.5f), .08f, what + ": the corner");
                     }
