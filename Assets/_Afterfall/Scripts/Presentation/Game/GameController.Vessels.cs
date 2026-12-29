@@ -20,7 +20,7 @@ namespace Afterfall.Presentation
             if (Busy() || _vesselPending) return OpResult.Fail("busy", "");
             if (!Session.WaterInReach(Session.Player.Position, out _, out bool sea) || sea) return Session.ItemUse.Fill(slot);
             float contact = Player.ActWith(ItemIn(slot), BodyAction.Dip, WaterBefore());
-            StartCoroutine(VesselAt(slot, contact, () => Session.ItemUse.Fill(slot)));
+            StartCoroutine(VesselAt(slot, contact, () => Session.ItemUse.Fill(slot), BodyAction.Dip));
             return OpResult.Success("");
         }
 
@@ -76,12 +76,14 @@ namespace Afterfall.Presentation
             return OpResult.Success("");
         }
 
-        private IEnumerator VesselAt(int slot, float delay, Func<OpResult> effect)
+        /// <summary>Does something with the vessel in a slot at the contact; not if the survivor has walked out of <paramref name="during"/> by then.</summary>
+        private IEnumerator VesselAt(int slot, float delay, Func<OpResult> effect, BodyAction during = BodyAction.None)
         {
             string itemId = Session.Player.Inventory.GetSlot(slot).ItemId;
             _vesselPending = true;
             if (delay > 0f) yield return new WaitForSeconds(delay);
             _vesselPending = false;
+            if (during != BodyAction.None && Player.Rig.Action != during) yield break;
             OpResult r = Session.Player.Inventory.GetSlot(slot).ItemId != itemId ? OpResult.Fail("moved", "It is no longer in that slot.") : effect();
             if (!string.IsNullOrEmpty(r.Message)) Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
         }

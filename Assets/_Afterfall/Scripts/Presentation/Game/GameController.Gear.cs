@@ -89,6 +89,8 @@ namespace Afterfall.Presentation
             _strikePending = true;
             if (delay > 0f) yield return new WaitForSeconds(delay);
             _strikePending = false;
+            // Whoever walked off before that lit nothing.
+            if (Player.Rig.Action != BodyAction.Kindle) yield break;
             OpResult r = Session.LightFire(fireId, starterSlot);
             // A fire that caught says so through its notification; a failure says why.
             if (!r.Ok) ToastThrottled(r.Message, Severity.Warning);
