@@ -67,7 +67,7 @@ namespace Afterfall.Services
             World.Settings.Mode = mode;
             _session.Events.Publish(new Notification(mode == GameMode.Creative
                 ? "Creative mode: free and instant building, every blueprint, no harm."
-                : "Survival mode: every rule applies again.", Severity.Info));
+                : "Standard game: every rule applies again.", Severity.Info));
             return OpResult.Success($"{mode} mode.");
         }
 
