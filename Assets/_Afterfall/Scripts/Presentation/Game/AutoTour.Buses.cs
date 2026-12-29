@@ -77,6 +77,7 @@ namespace Afterfall.Presentation
                     touched += Touching(game, bus);
                     yield return Capture($"bus_{name}_{sky}");
                 }
+                if (sky == "rain") yield return StreaksPastABus(gc, body);
                 yield return MeasureFrames("behind a bus, " + sky, 4, () =>
                 {
                     Hang(gc, body, new Vector3(-2.6f, 2.4f, -13f), new Vector3(.6f, 1.2f, 6f));
@@ -106,6 +107,33 @@ namespace Afterfall.Presentation
             game.Creative.SetOutbreakDay(1);
             yield return InTheWayOfABus(gc, line, bus, i);
             yield return ParkedBeforeABus(gc, line, bus);
+        }
+
+        /// <summary>Behind it on the wet road: no signal that it hides is mirrored in the road before it, once the streak has had time to fade.</summary>
+        private IEnumerator StreaksPastABus(GameController gc, Transform body)
+        {
+            var since = new Dictionary<Glint, float>();
+            var tall = new StreakShade.Box[TallVehicles.Most];
+            float strongest = 0f, until = Time.realtimeSinceStartup + P(5f);
+            int hidden = 0;
+            while (body != null && Time.realtimeSinceStartup < until)
+            {
+                Hang(gc, body, new Vector3(-2.6f, 2.4f, -13f), new Vector3(.6f, 1.2f, 6f));
+                yield return null;
+                Vector3 eye = gc.CameraRig.Camera.transform.position, world = eye.ToWorld();
+                int standing = TallVehicles.Around(eye, tall);
+                foreach (Glint g in WetMirrors.Others)
+                {
+                    if (g.Light.maxColorComponent <= .01f || StreakShade.Left(world.x, world.y, world.z, g.World.x, g.World.y, g.World.z, tall, standing) > 0f) since.Remove(g);
+                    else if (!since.TryGetValue(g, out float at)) since[g] = Time.time;
+                    else if (Time.time - at > 1.4f)
+                    {
+                        hidden++;
+                        strongest = Mathf.Max(strongest, g.Seen);
+                    }
+                }
+            }
+            Check(strongest < .1f, $"The wet road mirrors no signal through the bus ({since.Count} behind it at the end, {hidden} times looked at, the strongest shows {strongest:0.00})");
         }
 
         /// <summary>Somebody stands in its lane: it is heard in time, and it does not end with them under it.</summary>
