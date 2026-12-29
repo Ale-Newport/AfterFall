@@ -365,7 +365,11 @@ namespace Afterfall.Presentation
                 Panel(Limestone, 0, top + 2, 0, 6, 6, 6);
                 Panel(Copper, 0, top + 5.1f, 0, 7, .55f, 7);
                 mesh.Color = Copper;
-                mesh.Cylinder(Vector3.up * (top + 5.3f), Vector3.up * (top + 9), 4.3f, .24f, 4);
+                // Its four sides over those of the tower.
+                Matrix4x4 saved = mesh.Matrix;
+                mesh.Matrix = saved * Matrix4x4.Rotate(Quaternion.Euler(0f, 45f, 0f));
+                mesh.Cylinder(Vector3.up * (top + 5.3f), Vector3.up * (top + 9), 4.9f, .24f, 4, false);
+                mesh.Matrix = saved;
                 for (int side = -1; side <= 1; side += 2)
                 {
                     Panel(Rail, 0, top + 2.35f, side * 3.05f, 3.4f, 3.4f, .15f);

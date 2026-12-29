@@ -174,6 +174,19 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
+        public void TheRoofOfAClockTowerHasTheSidesOfItsTower()
+        {
+            Mesh house = Near(0, 21.6f, 14.4f, 3, false, Programme.TownHall);
+            float top = Top(3);
+            // The cornice reaches 3.5 m from the middle; the corners of the roof stand over its corners.
+            Vector3[] foot = house.vertices.Where(v => Mathf.Abs(v.y - top - 5.3f) < .001f).ToArray();
+            Assert.Greater(foot.Length, 0);
+            foreach (Vector3 v in foot)
+                if (new Vector2(v.x, v.z).magnitude > .1f)
+                    foreach (float along in new[] { v.x, v.z }) Assert.That(Mathf.Abs(along), Is.InRange(3.4f, 3.5f), $"a corner of the roof at {v}");
+        }
+
+        [Test]
         public void AHouseHasItsDoorsABlockAway([Values(true, false)] bool home)
         {
             const float z = Depth * .5f;
