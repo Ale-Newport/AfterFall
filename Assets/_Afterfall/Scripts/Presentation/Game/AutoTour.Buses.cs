@@ -63,8 +63,8 @@ namespace Afterfall.Presentation
                 Check(turns >= 0 && turns < 60, $"It turns round {turns:0} s later");
                 if (turns >= 0 && turns < 60)
                 {
-                    yield return Leap(gc, turns);
-                    double began = game.Now;
+                    // No leap from here on: the cars beside it need these seconds to make room.
+                    double began = game.Now + turns;
                     for (int k = 1; k <= 3 && (body = Body(gc, i)) != null; k++)
                     {
                         // By the clock of the game, by which it drives.
@@ -171,13 +171,14 @@ namespace Afterfall.Presentation
             StandAndLook(gc, Ground(gc, car.transform.position - car.transform.right * 2.2f), car.transform.position);
             yield return Seconds(.6f);
             string cannot = game.Vehicles.EnterProblem(car.Id);
+            if (string.IsNullOrEmpty(cannot)) cannot = "nothing spoke against it, but they did not get in";
             gc.EnterVehicle(car);
             yield return UntilSeated(gc);
             VehicleState state = game.Vehicles.Current;
             Check(state != null, "The survivor sits in the car" + (state == null ? ": " + cannot : ""));
             if (state == null) yield break;
             // The bus is on its way already, some seconds from here.
-            yield return Leap(gc, Wait(line, game.Now, 2) + leaves);
+            yield return Leap(gc, (Wait(line, game.Now, 2) + leaves) % (line.HalfPeriod * 2));
             float body = state.Body, warned = -1f, until = Time.realtimeSinceStartup + P(60);
             bool shot = false;
             while (state.Body > body - 1f && Time.realtimeSinceStartup < until)
