@@ -571,7 +571,9 @@ namespace Afterfall.Presentation.Art
             // Behind the wall of a cab the skin has another back.
             if (_plan.Bed != null) inner.Cut(Beside, new[] { V(_plan.CabinBack, -1f), V(_plan.CabinBack, 3f), V(-9f, 3f), V(-9f, -1f) });
             Twice(_model.Body, Inside(inner, (p, n) => p.Y < _plan.TopLine.At(p.Z) - 0.05f && n.Y < 0.5f ? new Vector3(n.Z < -0.7f ? 0f : 0.07f, 0f, n.Z < -0.7f ? 0.03f : 0f) : -n * 0.02f, _plan.Open && !_plan.RearSeats ? Lining.Tinted(0.75f) : Card));
+            int bay = _model.Body.Mesh.Vertices.Count;
             Twice(_model.Body, Inside(wings, (p, n) => -n * 0.02f, Jamb));
+            if (!_wreck) _bay.Add((bay, _model.Body.Mesh.Vertices.Count));
         }
     }
 }

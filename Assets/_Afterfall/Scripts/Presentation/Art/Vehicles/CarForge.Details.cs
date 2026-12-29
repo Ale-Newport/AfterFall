@@ -100,7 +100,9 @@ namespace Afterfall.Presentation.Art
             {
                 Eye(V(0.42f, p.SillLine.At(p.Lower.Foot.Front) - 0.015f, p.Lower.Foot.Front - 0.06f));
                 Eye(V(-0.42f, p.SillLine.At(p.Tail) - 0.04f, p.Tail + 0.06f));
+                int bay = body.Mesh.Vertices.Count;
                 Engine();
+                _bay.Add((bay, body.Mesh.Vertices.Count));
                 Boot();
             }
         }

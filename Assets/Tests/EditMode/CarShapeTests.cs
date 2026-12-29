@@ -992,6 +992,34 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
+        /// <summary>Under an open bonnet one sees the walls and the engine, not a black hole, though all was shaded while it was shut.</summary>
+        [Test]
+        public void BayUnderTheBonnet_IsNotBlack([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual);
+            if (m.Bonnet == null) return;
+            CarFigures f = m.Figures;
+            CarMesh body = m.Body.Mesh;
+            int seen = 0;
+            foreach (float side in new[] { -1f, 1f })
+                for (float x = -0.7f; x <= 0.7f; x += 0.05f)
+                    for (float z = f.BonnetBack; z < f.Nose - 0.1f; z += 0.05f)
+                    {
+                        // As one who stands beside the wing looks in.
+                        Vector3 from = new Vector3(side * 1.5f, 1.7f, f.Nose), way = Vector3.Normalize(new Vector3(x, f.BonnetLow - 0.15f, z) - from);
+                        int hit = First(body, from, way, out float far);
+                        Vector3 at = from + way * far;
+                        if (hit < 0 || at.Y > f.BonnetLow - 0.03f || at.Z > f.Nose - 0.1f || MathF.Abs(at.X) > 0.7f) continue;
+                        // The houses of the wheels are the same sheet as the dark wells outside.
+                        Vector3 wheel = f.Wheels[0] - at;
+                        if (MathF.Abs(at.X) > 0.38f && new Vector2(wheel.Y, wheel.Z).Length() < f.WheelRadius + 0.16f) continue;
+                        seen++;
+                        Assert.Greater(body.Vertices[hit].C.W, 0.2f, $"{(CarStuff)(int)body.Vertices[hit].K.X} at {at}");
+                    }
+            // Into the short nose of a van one sees little.
+            Assert.Greater(seen, 5);
+        }
+
         /// <summary>Rain wets and beads on what is not marked as having a roof: the skin from above and from the side, but nothing in the cabin.</summary>
         [Test]
         public void Rain_FallsOnTheSkin_AndNotIntoTheCabin([ValueSource(nameof(Bodies))] string visual, [Values(0, 1)] int level)
