@@ -165,7 +165,7 @@ namespace Afterfall.Presentation
                 if (side > 0 || !boarded) faces.On(side, Strip(stone, .27f), -half - .18f, half + (boarded && flankSide ? .1f : .18f), pitch - .15f, pitch + .15f, .185f);
                 if (flankSide)
                 {
-                    if (floors > 2) faces.On(side, sides % 2 == 0 ? Bronze : Copper, -half - .2f, half + .2f, .2f, .75f, .3f);
+                    if (floors > 2) faces.On(side, sides % 2 == 0 ? Bronze : Copper, -half - .2f, half + (boarded ? .1f : .2f), -.3f, .75f, .3f);
                     else faces.On(side, stone, -half - .17f, half + .17f, -.3f, .5f, .18f);
                     faces.On(side, Strip(accent, .3f), -half - .13f, half + .13f, parapet - .15f, parapet + .1f, .218f);
                     if (!pitched && (form == 1 || form == 2))

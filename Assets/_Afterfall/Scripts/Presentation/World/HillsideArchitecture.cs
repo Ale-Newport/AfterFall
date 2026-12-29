@@ -185,9 +185,11 @@ namespace Afterfall.Presentation
                     }
                     if (floors > 2)
                     {
-                        // Like the course under it, it goes on round the corners (below).
-                        Panel(profile % 2 == 0 ? Bronze : Copper, side * (x + .0225f), .48f, 0, .605f, .52f, depth + .44f);
-                        Panel(pale, side * (x + .04f), .756f, 0, .64f, .082f, depth + .5f);
+                        // The base, from the ground up under a pale cap. It goes on round the corners as a block under their trim; beside a
+                        // shopfront or the pillar of a public building it ends behind the trim, as the band does (below).
+                        float lower = Boarded(use) ? .1f : .22f, cap = Boarded(use) ? .105f : .25f;
+                        Panel(profile % 2 == 0 ? Bronze : Copper, side * (x + .0225f), .22f, (lower - .22f) * .5f, .605f, 1.04f, depth + .22f + lower);
+                        Panel(pale, side * (x + .04f), .756f, (cap - .25f) * .5f, .64f, .082f, depth + .25f + cap);
                     }
                 }
             }
@@ -248,9 +250,10 @@ namespace Afterfall.Presentation
                 for (int sign = -1; sign <= 1; sign += 2)
                 {
                     float edge = sign * (x + .088f);
-                    // The base course and the band go on round the corners, the course as a block under the corner's trim. Cut off
-                    // at the front they stood there like a bench. All that is inside of the wall is no deeper than the wall.
-                    Panel(stone, sign * (x - .055f), .0975f, 0, .47f, .795f, depth + .34f);
+                    // The base course (of a low house and a tower, the others have theirs already) and the band go on round the corners, the
+                    // course as a block under the corner's trim. Cut off at the front they stood there like a bench. All that is inside of
+                    // the wall is no deeper than the wall.
+                    if (floors < 3 || floors >= 9) Panel(stone, sign * (x - .055f), .0975f, 0, .47f, .795f, depth + .34f);
                     Panel(Strip(accent, .23f), edge, parapet, 0, .26f, .23f, depth + .26f);
                     // Under a painted board it stays behind the trim of the corner: its end stood beside the board as a loose block.
                     float end = Boarded(use) ? .1f : .18f;

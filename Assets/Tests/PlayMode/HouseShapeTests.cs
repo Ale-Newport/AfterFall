@@ -102,6 +102,19 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
+        public void TheBaseStandsOnTheGround([Values(2, 3, 5)] int floors, [Values(Programme.Standard, Programme.Store)] Programme use, [Values(0, 1, 3)] int form)
+        {
+            // On a slope the pavement lies lower than the floor: a base that began above it hung there, with the wall under it.
+            const float x = Width * .5f, z = Depth * .5f;
+            int style = Style(0, 1, 0, form, 0);
+            foreach (Mesh house in new[] { Near(style, Width, Depth, floors, floors < 4, use), Far(style, Width, Depth, floors, floors < 4, use) })
+                for (int side = 1; side < 4; side += 2)
+                    foreach (float along in new[] { -z + .1f, 0f, z - .1f })
+                        for (float y = -.27f; y < .45f; y += .1f)
+                            Assert.Greater(Out(Turned(house, side), x, along, y), .15f, $"{along:0.0} m along wall {side}, {y:0.00} m up");
+        }
+
+        [Test]
         public void ThePostOfACornerCoversTheEdgeOfTheHouse([Values(3, 5)] int floors, [Values(0, 1, 2, 3)] int form)
         {
             const float x = Width * .5f, z = Depth * .5f;
