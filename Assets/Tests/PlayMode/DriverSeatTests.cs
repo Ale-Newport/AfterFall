@@ -60,7 +60,9 @@ namespace Afterfall.Tests.PlayMode
             {
                 HumanoidRig rig = Driver(body, vehicle, steer, f);
                 int grown = 0;
-                foreach (SkinnedMeshRenderer part in rig.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(s => !s.name.Contains("suit")))
+                // The clothes of the player's own body count as well. The woman, whom nobody plays (BodyCast.Player), has a collar that comes
+                // three degrees into the view from the quad bike.
+                foreach (SkinnedMeshRenderer part in rig.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(s => body == "survivor_m" || !s.name.Contains("suit")))
                 {
                     var head = new HashSet<int>(Enumerable.Range(0, part.bones.Length).Where(i => part.bones[i].name == "head" || part.bones[i].name == "neck_01"));
                     part.BakeMesh(shape, true);
