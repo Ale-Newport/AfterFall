@@ -141,6 +141,29 @@ namespace Afterfall.Presentation.Art.Items
             if (capTop && r[n - 1] > 1e-5f) Disc(m, xf, r[n - 1], y[n - 1], segs, new P3(0, 1, 0), ringColors != null && ringColors.Length >= n ? ringColors[n - 1] : c);
         }
 
+        /// <summary>
+        /// An open vessel: a lathe from its foot up to its rim, and from there its inside, <paramref name="wall"/> thick, down to
+        /// a floor. Walls are drawn from outside alone, so that one looks right through a single one. Without
+        /// <paramref name="floor"/> it is open below as well.
+        /// </summary>
+        public static void Vessel(ItemMesh m, Xf xf, float[] r, float[] y, float wall, int segs, Rgba c, Rgba[] ringColors = null, bool floor = true)
+        {
+            int n = r.Length;
+            Lathe(m, xf, r, y, segs, c, ringColors, floor, false);
+            var ir = new float[n];
+            var iy = new float[n];
+            var ic = new Rgba[n];
+            for (int i = 0; i < n; i++)
+            {
+                int k = n - 1 - i;
+                ir[i] = Math.Max(0f, r[k] - wall);
+                iy[i] = k == 0 && floor ? y[0] + Math.Min(wall, (y[n - 1] - y[0]) * 0.5f) : y[k];
+                ic[i] = ringColors != null && k < ringColors.Length ? ringColors[k] : c;
+            }
+            Lathe(m, xf, new[] { r[n - 1], ir[0] }, new[] { y[n - 1], y[n - 1] }, segs, ic[0], null, false, false);
+            Lathe(m, xf, ir, iy, segs, c, ic, false, floor);
+        }
+
         /// <summary>A flat disc of radius <paramref name="r"/> at height <paramref name="y"/>, facing <paramref name="n"/> (up or down).</summary>
         public static void Disc(ItemMesh m, Xf xf, float r, float y, int segs, P3 n, Rgba c)
         {

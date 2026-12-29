@@ -460,7 +460,7 @@ namespace Afterfall.Presentation.Art.Items
             Rgba metal = a.C(0, "#C9CDD2");
             m.Surface = ItemSurface.Metal;
             Prim.Tube(m, Xf.Identity, new[] { new P3(-0.04f, 0f, 0f), new P3(l * 0.75f, 0f, 0f), new P3(l * 0.82f, -0.04f, 0f) }, new[] { 0.006f }, 6, metal);
-            Prim.Lathe(m, Xf.Move(l * 0.88f, -0.075f, 0f), new[] { 0.0001f, 0.03f, 0.042f, 0.04f }, new[] { 0f, 0.008f, 0.03f, 0.03f }, 16, metal, null, false, false);
+            Prim.Vessel(m, Xf.Move(l * 0.88f, -0.075f, 0f), new[] { 0.0001f, 0.03f, 0.042f }, new[] { 0f, 0.008f, 0.03f }, 0.0015f, 16, metal);
         }
 
         /// <summary>A spoon: P l. Colours: metal.</summary>
@@ -695,7 +695,7 @@ namespace Afterfall.Presentation.Art.Items
             float r = Clampf(a.P("r", 0.07f), 0.02f, 0.2f);
             Rgba body = a.C(0, "#F1C40F");
             m.Surface = ItemSurface.Plain;
-            Prim.Lathe(m, Xf.Identity, new[] { r * 0.15f, r * 0.15f, r * 0.25f, r, r }, new[] { 0f, r * 0.8f, r * 1.0f, r * 1.75f, r * 1.85f }, 18, body, null, false, false);
+            Prim.Vessel(m, Xf.Identity, new[] { r * 0.15f, r * 0.15f, r * 0.25f, r, r }, new[] { 0f, r * 0.8f, r * 1.0f, r * 1.75f, r * 1.85f }, r * 0.03f, 18, body, null, false);
         }
 
         /// <summary>A coiled garden or siphon hose: P r, turns. Colours: hose, fitting.</summary>
@@ -810,8 +810,7 @@ namespace Afterfall.Presentation.Art.Items
             float h = Clampf(a.P("h", 0.22f), 0.08f, 0.4f);
             Rgba steel = a.C(0, "#C9CDD2"), handle = a.C(1, "#2B2B2B");
             m.Surface = ItemSurface.Metal;
-            Prim.Lathe(m, Xf.Identity, new[] { h * 0.42f, h * 0.3f }, new[] { 0f, h }, 4, steel,
-                null, false, false);
+            Prim.Vessel(m, Xf.Identity, new[] { h * 0.42f, h * 0.3f }, new[] { 0f, h }, h * 0.01f, 4, steel, null, false);
             m.Surface = ItemSurface.Plain;
             Prim.Torus(m, Xf.Move(0f, h * 1.05f, 0f) * Xf.RotX(90f), h * 0.12f, h * 0.025f, 12, 6, handle, 180f);
         }

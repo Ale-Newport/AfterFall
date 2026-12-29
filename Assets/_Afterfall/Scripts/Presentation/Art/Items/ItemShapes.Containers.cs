@@ -239,7 +239,7 @@ namespace Afterfall.Presentation.Art.Items
             m.Surface = ItemSurface.Plain;
             Prim.Lathe(m, Xf.Identity, new[] { r * 0.95f, r, r, r * 0.88f, r * 0.88f }, new[] { 0f, h * 0.06f, h, h, h * 0.15f }, 20, body, null, true, false);
             m.Surface = ItemSurface.Liquid;
-            Prim.Disc(m, Xf.Identity, r * 0.88f, h * 0.82f, 18, P3.Up, inside);
+            Prim.Disc(m, Xf.Identity, r * 0.88f, h * 0.82f, 20, P3.Up, inside);
             m.Surface = ItemSurface.Plain;
             Prim.Torus(m, Xf.Move(r * 1.05f, h * 0.52f, 0f) * Xf.RotX(90f), h * 0.26f, r * 0.13f, 14, 6, body, 200f);
         }
@@ -262,7 +262,7 @@ namespace Afterfall.Presentation.Art.Items
             float h = a.P("h", 0.11f), r = a.P("r", 0.035f);
             Rgba tint = a.C(0, "#E4EEF0"), drink = a.C(1, "#F2A33A");
             m.Surface = ItemSurface.Glass;
-            Prim.Lathe(m, Xf.Identity, new[] { r * 0.82f, r }, new[] { 0f, h }, 20, tint, null, true, false);
+            Prim.Vessel(m, Xf.Identity, new[] { r * 0.82f, r }, new[] { 0f, h }, r * 0.06f, 20, tint);
             float fill = a.P("fill", 0f);
             if (fill > 0f)
             {
@@ -277,7 +277,7 @@ namespace Afterfall.Presentation.Art.Items
             float r = a.P("r", 0.075f), h = a.P("h", 0.05f);
             Rgba bowl = a.C(0, "#E8E2D4"), food = a.C(1, "#C0392B");
             m.Surface = ItemSurface.Plain;
-            Prim.Lathe(m, Xf.Identity, new[] { r * 0.45f, r * 0.5f, r * 0.85f, r, r * 0.94f, r * 0.45f }, new[] { 0f, h * 0.12f, h * 0.55f, h, h, h * 0.15f }, 22, bowl, null, true, false);
+            Prim.Lathe(m, Xf.Identity, new[] { r * 0.45f, r * 0.5f, r * 0.85f, r, r * 0.94f, r * 0.45f }, new[] { 0f, h * 0.12f, h * 0.55f, h, h, h * 0.15f }, 22, bowl);
             if (a.P("fill", 0f) > 0f)
             {
                 m.Surface = ItemSurface.Matte;
@@ -359,7 +359,7 @@ namespace Afterfall.Presentation.Art.Items
             float r = a.P("r", 0.13f), h = a.P("h", 0.26f);
             Rgba body = a.C(0, "#9AA3AB"), handle = a.C(1, "#5D6166");
             m.Surface = a.Flag("plastic") ? ItemSurface.Plain : ItemSurface.Metal;
-            Prim.Lathe(m, Xf.Identity, new[] { r * 0.78f, r, r * 1.03f }, new[] { 0f, h * 0.97f, h }, 24, body, null, true, false);
+            Prim.Vessel(m, Xf.Identity, new[] { r * 0.78f, r, r * 1.03f }, new[] { 0f, h * 0.97f, h }, r * 0.035f, 24, body);
             m.Surface = ItemSurface.Metal;
             Prim.Torus(m, Xf.Move(0f, h * 0.92f, 0f) * Xf.RotX(90f), r * 0.98f, 0.004f, 20, 5, handle, 180f);
             if (a.P("fill", 0f) > 0f)

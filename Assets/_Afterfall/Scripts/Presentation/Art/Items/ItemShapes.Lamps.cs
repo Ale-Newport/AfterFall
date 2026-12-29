@@ -31,7 +31,7 @@ namespace Afterfall.Presentation.Art.Items
             m.Surface = ItemSurface.Fabric;
             // A drum shade, open at both ends, a little wider at the foot.
             Prim.Lathe(m, Xf.Identity, new[] { 0.2f, 0.2f, 0.16f, 0.16f }, new[] { h - 0.3f, h - 0.29f, h - 0.01f, h }, 28, shade, null, false, false);
-            Prim.Lathe(m, Xf.Identity, new[] { 0.197f, 0.157f }, new[] { h - 0.29f, h - 0.01f }, 28, shade.Darker(0.25f), null, false, false);
+            Prim.Lathe(m, Xf.Identity, new[] { 0.157f, 0.157f, 0.197f, 0.197f }, new[] { h, h - 0.01f, h - 0.29f, h - 0.3f }, 28, shade.Darker(0.25f), null, false, false);
             m.Surface = ItemSurface.Metal;
             foreach (float s in Sides) Prim.Rod(m, Xf.Identity, new P3(0f, h - 0.27f, 0f), new P3(s * 0.155f, h - 0.04f, 0f), 0.004f, 6, metal);
             m.Surface = ItemSurface.Plain;

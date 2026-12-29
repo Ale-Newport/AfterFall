@@ -9,8 +9,8 @@ using NUnit.Framework;
 namespace Afterfall.Tests
 {
     /// <summary>
-    /// The models of bags are single walls that are drawn from outside alone. Where one has no lid, or no bottom inside its
-    /// mouth, one looks right through it at the ground.
+    /// The models of bags and vessels are walls that are drawn from outside alone. Where a bag has no lid, or a vessel no
+    /// inside, one looks right through it at the ground.
     /// </summary>
     public class BagShapeTests
     {
@@ -19,7 +19,12 @@ namespace Afterfall.Tests
         private static IEnumerable<string> Bags() => ItemShapes.All.Where(s => s.Group == "bags").Select(s => s.Name);
 
         [Test]
-        public void EveryBag_IsClosed_FromAllSides([ValueSource(nameof(Bags))] string shape)
+        public void EveryBag_IsClosed_FromAllSides([ValueSource(nameof(Bags))] string shape) => IsClosed(shape);
+
+        [Test]
+        public void EveryVessel_HasAnInside([Values("bucket", "glass", "mug", "cup", "bowl", "funnel", "strainer", "ladle", "pot", "pan", "wall_mirror")] string shape) => IsClosed(shape);
+
+        private static void IsClosed(string shape)
         {
             ItemModel model = ItemShapes.Build(new ItemArt { Shape = shape });
             Assert.IsFalse(model.Fallback, shape);
