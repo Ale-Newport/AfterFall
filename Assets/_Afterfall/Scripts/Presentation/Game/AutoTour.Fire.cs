@@ -177,6 +177,17 @@ namespace Afterfall.Presentation
             SkipTo(gc, 23.0);
             yield return Seconds(4f);
             yield return Moment("fire_04_hearth_stove_furnace_night");
+            // Into both, from where whoever sits before the fire has his eyes: soot lit by the fire, and nothing of it on the bricks round the opening.
+            foreach ((string what, float x, float middle) in new[] { ("hearth", -3f, 0.55f), ("furnace", 1.8f, 0.6f) })
+            {
+                PlaceCamera(gc, On(x - 0.5f, 7f) + Vector3.up * 1.1f, On(x, 9f) + Vector3.up * middle, 45f);
+                yield return Seconds(1f);
+                yield return Moment($"fire_04_inside_the_{what}_night");
+            }
+            // And from behind: a wall that is lit there is lit through the masonry.
+            PlaceCamera(gc, On(-0.6f, 13.6f) + Vector3.up * 1.8f, On(-0.6f, 9f) + Vector3.up * 0.6f, 50f);
+            yield return Seconds(1f);
+            yield return Moment("fire_04_behind_hearth_and_furnace_night");
             PlaceCamera(gc, eyeA, atA, 50f);
             yield return Seconds(1f);
             yield return Moment("fire_05_campfire_brazier_grill_night");
@@ -585,6 +596,9 @@ namespace Afterfall.Presentation
             yield return Until(() => gc.Fires.Clouds.There == 0, 20f);
 
             // A blast: the presentation alone, so the furniture and the survivor stay whole.
+            Check(!gc.CityBuildings.Hides(spot.ToSim()), "The storey a blast in the room is seen on stands");
+            PlacedPlan far = NearbyBuildings(s.World, home).OrderByDescending(b => Vec3.DistanceXZ(b.Origin, spot.ToSim())).First();
+            Check(gc.CityBuildings.Hides(far.ToWorld(0f, 0f, 0)), $"A blast in a house {Vec3.DistanceXZ(far.Origin, spot.ToSim()):0} m away gives no light, for only its shell stands");
             gc.Fires.Blast(spot, 6f);
             float done = 0f;
             foreach (float t in new[] { 0.05f, 0.25f, 0.8f, 2.5f, 7f })
@@ -599,10 +613,76 @@ namespace Afterfall.Presentation
             yield return Seconds(1f);
             gc.Fires.Blast(spot, 6f);
             yield return Pass(0.3f, 0.0125f);
+            int casting = gc.Fires.Lights.Casting;
+            Check(casting == (QualitySettings.GetQualityLevel() >= 2 ? 1 : 0), $"The light of a blast in the room is held in by {casting} light that throws shadows");
             yield return Moment("fire_68_room_blast_from_the_street");
             yield return Pass(1.5f);
             yield return Moment("fire_69_room_blast_from_the_street_later");
             Time.captureDeltaTime = 0f;
+
+            // At night, when every leak shows; and where no light throws shadows it may not get past the walls either.
+            SkipTo(gc, 23.0);
+            int quality = QualitySettings.GetQualityLevel();
+            foreach (string level in new[] { QualitySettings.names[quality], "Medium" })
+            {
+                QualitySettings.SetQualityLevel(System.Array.IndexOf(QualitySettings.names, level), true);
+                yield return Until(() => gc.Fires.Clouds.There == 0, 25f);
+                yield return Seconds(3f);
+                gc.Fires.Blast(spot, 6f);
+                yield return Pass(0.3f, 0.0125f);
+                int throwing = gc.Fires.Lights.Casting;
+                Check(throwing == (QualitySettings.GetQualityLevel() >= 2 ? 1 : 0), $"At {level} {throwing} light of a fire or a blast throws shadows");
+                yield return Moment($"fire_69_room_blast_from_the_street_night_{level}");
+                Time.captureDeltaTime = 0f;
+            }
+            QualitySettings.SetQualityLevel(quality, true);
+            yield return Until(() => gc.Fires.Clouds.There == 0, 25f);
+            // From the next room, behind a shut door: city doors throw no shadow by night, unless a light like this one is near.
+            Structure leaf = null;
+            PlanRoom beyond = null;
+            var sight = new RoomSight(house.Plan, 0);
+            foreach (Structure door in s.World.Structures.Values.Where(d => sight.Doors.Contains(d.SeedKey)).OrderBy(d => Vec3.DistanceXZ(d.Position, spot.ToSim())))
+            {
+                house.ToPlan(door.Position, out float dx, out float dz, out _);
+                PlanRoom[] sides = new[] { house.Plan.RoomAt(0, dx + 0.5f, dz), house.Plan.RoomAt(0, dx - 0.5f, dz), house.Plan.RoomAt(0, dx, dz + 0.5f), house.Plan.RoomAt(0, dx, dz - 0.5f) };
+                beyond = sides.Contains(room) ? sides.FirstOrDefault(r => r != null && r != room && StandsIn(house, r).Count > 0) : null;
+                if (beyond == null) continue;
+                leaf = door;
+                break;
+            }
+            Check(leaf != null, $"A door leads from the {room.Name} to the next room");
+            if (leaf != null)
+            {
+                bool open = leaf.DoorOpen;
+                if (open) s.ToggleDoor(leaf.Id);
+                Vector3 shut = leaf.Position.ToUnity() + Vector3.up;
+                PlaceCamera(gc, StandsIn(house, beyond).OrderBy(p => Mathf.Abs(Flat(p - shut).magnitude - 2.5f)).First() + Vector3.up * 1.5f, shut, 70f);
+                yield return Seconds(2f);
+                gc.Fires.Blast(spot, 6f);
+                yield return Pass(0.3f, 0.0125f);
+                bool stops = gc.Sync.StructureViewOf(leaf.Id).GetComponentsInChildren<Renderer>().Any(r => r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off);
+                Check(stops || gc.Fires.Lights.Thrower == null, $"The shut door to the {beyond.Name} stops the light of the blast");
+                yield return Moment("fire_69_room_blast_behind_a_shut_door_night");
+                Time.captureDeltaTime = 0f;
+                if (open) s.ToggleDoor(leaf.Id);
+                yield return Until(() => gc.Fires.Clouds.There == 0, 25f);
+                PlaceCamera(gc, street, pane, 60f);
+            }
+            // With a fire before the house and a blast in it there is still but one light with shadows.
+            Structure outside = SetDown(gc, "campfire", Ground(gc, street + Flat(pane - street).normalized * 2f), 0f);
+            yield return Until(() => gc.Sync.StructureViewOf(outside.Id) != null, 6f);
+            Burning(outside, true);
+            yield return Seconds(2f);
+            int before = gc.Fires.Lights.Casting;
+            gc.Fires.Blast(spot, 6f);
+            yield return Pass(0.2f, 0.0125f);
+            Check(before <= 1 && gc.Fires.Lights.Casting <= 1, $"A fire and a blast in a room: {before} light with shadows before it, {gc.Fires.Lights.Casting} with it");
+            Time.captureDeltaTime = 0f;
+            yield return MeasureFrames("a blast in a room and a fire before the house at night", 1.5f);
+            TakeAway(gc, outside);
+            yield return Until(() => gc.Fires.Clouds.There == 0, 25f);
+            SkipTo(gc, 12.0);
+            yield return Seconds(2f);
 
             // A window or a piece of furniture changes and the storey is made again: what is burnt stays burnt.
             bool floored = Physics.Raycast(spot + Vector3.up * 0.5f, Vector3.down, out RaycastHit floor, 1.6f, Layers.SolidMask, QueryTriggerInteraction.Ignore);

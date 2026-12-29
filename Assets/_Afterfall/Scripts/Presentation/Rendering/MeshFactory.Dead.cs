@@ -46,15 +46,13 @@ namespace Afterfall.Presentation
             if (_ashes != null) return _ashes;
             const int rings = 20, sides = 60;
             var b = new MeshBuilder { Color = Color.white };
-            // Gray where it lies deep; towards the ragged edge the soot on the ground around it shows through more and more (GraveView).
             for (int i = 0; i <= rings * sides; i++)
             {
                 float r01 = i == 0 ? 0f : ((i - 1) / sides + 1) / (float)rings, a = (i - 1) % sides * Mathf.PI * 2f / sides;
-                float x = Mathf.Cos(a) * 0.5f * r01, z = Mathf.Sin(a) * r01, high = AshHeight(x, z);
+                float x = Mathf.Cos(a) * Art.AshHeap.HalfWidth * r01, z = Mathf.Sin(a) * r01, high = Art.AshHeap.Height(x, z);
                 const float step = 0.015f;
-                Vector3 n = new Vector3(AshHeight(x - step, z) - AshHeight(x + step, z), step * 2f, AshHeight(x, z - step) - AshHeight(x, z + step)).normalized;
-                float mottled = Sculpt.Noise3(new Vector3(x * 13f, 0f, z * 13f), 353), fine = Sculpt.Noise3(new Vector3(x * 37f, 0f, z * 37f), 354);
-                float shade = Mathf.Lerp(0.05f, 0.4f, Mathf.Clamp01(high / 0.085f + (mottled - 0.5f) * 0.8f + (fine - 0.5f) * 0.45f - 0.04f));
+                Vector3 n = new Vector3(Art.AshHeap.Height(x - step, z) - Art.AshHeap.Height(x + step, z), step * 2f, Art.AshHeap.Height(x, z - step) - Art.AshHeap.Height(x, z + step)).normalized;
+                float shade = Art.AshHeap.Shade(high, x, z);
                 b.Vertex(new Vector3(x, high, z), n, new Color(shade, shade * 0.97f, shade * 0.93f).linear);
                 if (i == 0) continue;
                 int next = i % sides == 0 ? i + 1 - sides : i + 1, inner = i - sides, innerNext = next - sides;
@@ -71,7 +69,7 @@ namespace Afterfall.Presentation
                 b.Color = (new Color(0.075f, 0.07f, 0.066f) * (0.7f + Fixed(i, 14))).linear;
                 int salt = 360 + i;
                 float x = Mathf.Cos(a) * 0.46f * r01, z = Mathf.Sin(a) * 0.9f * r01;
-                b.Sphere(new Vector3(x, Mathf.Max(0f, AshHeight(x, z)) + size * 0.3f, z), new Vector3(size * 1.4f, size * 0.8f, size), 1, false, d => 1f + (Hash(salt, d) - 0.5f) * 0.7f);
+                b.Sphere(new Vector3(x, Mathf.Max(-Art.AshHeap.Lies, Art.AshHeap.Height(x, z)) + size * 0.3f, z), new Vector3(size * 1.4f, size * 0.8f, size), 1, false, d => 1f + (Hash(salt, d) - 0.5f) * 0.7f);
             }
             // Splinters of charred wood and bone.
             for (int i = 0; i < 14; i++)
@@ -79,20 +77,10 @@ namespace Afterfall.Presentation
                 float a = Fixed(i, 41) * Mathf.PI * 2f, r01 = Mathf.Sqrt(Fixed(i, 42)) * 0.85f;
                 b.Color = (i % 5 == 0 ? new Color(0.4f, 0.38f, 0.34f) : new Color(0.06f, 0.055f, 0.05f)).linear;
                 float x = Mathf.Cos(a) * 0.4f * r01, z = Mathf.Sin(a) * 0.8f * r01;
-                b.Box(new Vector3(x, Mathf.Max(0f, AshHeight(x, z)) + 0.004f, z), new Vector3(0.012f + Fixed(i, 43) * 0.01f, 0.01f, 0.07f + Fixed(i, 44) * 0.13f),
+                b.Box(new Vector3(x, Mathf.Max(-Art.AshHeap.Lies, Art.AshHeap.Height(x, z)) + 0.004f, z), new Vector3(0.012f + Fixed(i, 43) * 0.01f, 0.01f, 0.07f + Fixed(i, 44) * 0.13f),
                     Quaternion.Euler((Fixed(i, 45) - 0.5f) * 14f, Fixed(i, 46) * 360f, 0f), 0.002f);
             }
             return _ashes = b.Build("Ashes");
-        }
-
-        /// <summary>How high the ash of a pyre lies at a place (m): some 7 cm in the middle, under the ground beyond its edge.</summary>
-        private static float AshHeight(float x, float z)
-        {
-            float away = new Vector2(x / 0.5f, z).magnitude, side = away > 1e-4f ? 1f / away : 0f;
-            float edge = 0.62f + 0.42f * Sculpt.Noise3(new Vector3(x * 2f * side * 2.3f, 0f, z * side * 4.1f), 351) + 0.16f * (Sculpt.Noise3(new Vector3(x * 9f, 0f, z * 9f), 352) - 0.5f), r = away / edge;
-            float heap = r < 1f ? (1f - r * r) * (1f - r * r) : 0f;
-            float lumps = Sculpt.Noise3(new Vector3(x * 7f, 0f, z * 7f), 355), grain = Sculpt.Noise3(new Vector3(x * 21f, 0f, z * 21f), 356);
-            return heap * (0.052f + 0.045f * lumps) + (grain - 0.5f) * 0.012f * Mathf.Clamp01((1.1f - r) * 4f) - 0.02f * Mathf.Clamp01((r - 0.85f) * 3f);
         }
 
         private static float Fixed(int i, int salt) => Hash(salt * 7919 + i * 131 + 5, new Vector3(i * 0.173f, salt * 0.29f, 0.71f));

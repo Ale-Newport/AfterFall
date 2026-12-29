@@ -58,9 +58,9 @@ float2 AfterfallBlastAt(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, clam
     return float2(body, core);
 }
 
-// rgb: light that comes out of it (its own and what `sky` and `sunlight` give), w: what gets through. `where`: how far away and how deep (m).
+// rgb: light that comes out of it (its own and what `sky`, `lamps` and `sunlight` give), w: what gets through. `where`: how far away and how deep (m).
 float4 AfterfallBlastRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, clampSmp), AfterfallBlast blast, float3 eye, float3 ray, float near, float far, float steps, float dither,
-    float3 sky, float3 sunlight, float glow, float more, out float2 where)
+    float3 sky, float3 lamps, float3 sunlight, float glow, float more, out float2 where)
 {
     float t = blast.age, lasts = AfterfallBlastLasts(blast.size), old = saturate(t / lasts);
     // Hot for an instant; the last fire is seen through the smoke that closes over it.
@@ -70,10 +70,10 @@ float4 AfterfallBlastRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
     if (blast.ceiling < 50.0) thick *= lerp(1.0, 0.42, saturate(t / 2.0));
     float3 soot = lerp(float3(0.066, 0.061, 0.056), float3(0.23, 0.22, 0.21), saturate(t / 7.0));
     // Its lumps are lit from where most of the light comes: from the sun, and in the shade of a house from above. Light is thrown
-    // about in it until little of its colour is left, or by night it would be a blue ghost.
-    float grey = dot(sky, float3(0.33, 0.34, 0.33)), shines = dot(sunlight, float3(0.33, 0.34, 0.33));
-    float3 from = normalize(lerp(float3(0.3, 1.0, 0.15), blast.sun, shines / max(shines + grey, 1e-4)));
-    sky = lerp(float3(grey, grey, grey), sky, 0.3);
+    // about in it until little of its colour is left, or by night it would be a blue ghost. That of a fire stays that of a fire.
+    float grey = dot(sky, float3(0.33, 0.34, 0.33)), fires = dot(lamps, float3(0.33, 0.34, 0.33)), shines = dot(sunlight, float3(0.33, 0.34, 0.33));
+    float3 from = normalize(lerp(float3(0.3, 1.0, 0.15), blast.sun, shines / max(shines + grey + fires, 1e-4)));
+    sky = lerp(float3(grey, grey, grey), sky, 0.3) + lerp(float3(fires, fires, fires), lamps, 0.7);
     sunlight = lerp(float3(shines, shines, shines), sunlight, 0.6);
     float bright = lerp(2.7, 1.3, saturate((t - 2.0) / 5.0)); // grown thin it is no brighter than what is round it
     float through = 1.0, weight = 0.0, pace = (far - near) / steps, at = near + pace * dither;

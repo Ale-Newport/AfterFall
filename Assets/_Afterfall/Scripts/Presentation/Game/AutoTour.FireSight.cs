@@ -346,7 +346,7 @@ namespace Afterfall.Presentation
                 gc.CameraRig.Tactical.Focus(at, 0f, far);
                 yield return Seconds(2f);
                 int lit = gc.Fires.Lights.Shining;
-                Check(lit >= Mathf.Min(fires.Count, gc.Fires.Lights.Most - 2), $"From {far:0} m above {lit} of {fires.Count} fires light the ground");
+                Check(lit >= Mathf.Min(fires.Count, gc.Fires.Lights.Places), $"From {far:0} m above {lit} of {fires.Count} fires light the ground");
                 yield return Moment($"fire_98_fires_from_{far:0}m_above_night");
             }
             // Smoke is no wall round the strategic view, wherever the survivor stands.

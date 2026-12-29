@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Afterfall.Presentation.Art;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -66,7 +67,13 @@ namespace Afterfall.Presentation
         /// <summary>It burns behind an opening: its light falls out to the front, along its z, and not through its back onto the wall it stands at.</summary>
         internal bool Enclosed { get; private set; }
 
+        /// <summary>How the light of an <see cref="Enclosed"/> fire falls.</summary>
+        internal Firebox Box { get; private set; }
+
         internal Vector3 LightAt => transform.TransformPoint(_lightAt);
+
+        /// <summary>Where the light stands that looks in at an <see cref="Enclosed"/> fire.</summary>
+        internal Vector3 LightWithinAt => transform.TransformPoint(new Vector3(Box.Within.X, Box.Within.Y, Box.Within.Z));
 
         /// <summary>Metres from its light within which nothing throws a shadow: what the fire itself lies in does not, or the bars of a basket would lie on the ground as a wheel.</summary>
         internal float Clear { get; private set; } = 0.5f;
@@ -86,7 +93,7 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Flames of a shape under <paramref name="parent"/>. <paramref name="lightAt"/> is where its light comes from, from
-        /// <paramref name="at"/>; <paramref name="reach"/> how many metres that goes.
+        /// <paramref name="at"/> (behind an opening its <see cref="Firebox"/> says it); <paramref name="reach"/> how many metres that goes.
         /// </summary>
         internal static FlameView Create(Transform parent, FireShape shape, Vector3 at, Vector3 lightAt, float reach)
         {
@@ -106,9 +113,9 @@ namespace Afterfall.Presentation
                 case FireShape.Campfire: f._candela = 2.5f; break;
                 case FireShape.Brazier: f._candela = 2.2f; f.Clear = 1.05f; break;
                 case FireShape.Grill: f._candela = 0.9f; f._smokeEvery = 0.16f; f._smokeSize = 0.55f; f._smokeAt = new Vector3(0f, 0.12f, 0f); break;
-                case FireShape.Hearth: f._candela = 2.1f; break;
-                case FireShape.StoveWindow: f._candela = 0.8f; f._smokeEvery = 0f; break;
-                case FireShape.Furnace: f._candela = 1.5f; f._smokeColour = new Color(0.36f, 0.35f, 0.34f, 0.23f); break;
+                case FireShape.Hearth: f.Box = Firebox.Hearth; break;
+                case FireShape.StoveWindow: f.Box = Firebox.Stove; f._smokeEvery = 0f; break;
+                case FireShape.Furnace: f.Box = Firebox.Furnace; f._smokeColour = new Color(0.36f, 0.35f, 0.34f, 0.23f); break;
                 default:
                     f._candela = 3.4f;
                     f._smokeColour = new Color(0.2f, 0.19f, 0.18f, 0.24f);
@@ -116,6 +123,9 @@ namespace Afterfall.Presentation
                     f._smokeAt = new Vector3(0f, 0.55f, 0.86f);
                     break;
             }
+            if (!f.Enclosed) return f;
+            f._candela = f.Box.Candela;
+            f._lightAt = new Vector3(f.Box.At.X, f.Box.At.Y, f.Box.At.Z);
             return f;
         }
 

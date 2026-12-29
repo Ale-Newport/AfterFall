@@ -1,3 +1,4 @@
+using Afterfall.Core;
 using Afterfall.Domain.Audio;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Vehicles;
@@ -8,10 +9,10 @@ namespace Afterfall.Presentation
     internal sealed partial class FireEffects
     {
         /// <summary>By quality level: puffs in the ring of dust, sparks, and pieces torn out of the ground, for a blast that reaches 6 m.</summary>
-        private static readonly int[] Dusts = { 16, 32, 50, 62 }, Glints = { 24, 44, 64, 80 }, Torn = { 8, 14, 20, 24 };
+        private static readonly int[] Dusts = { 20, 40, 62, 78 }, Glints = { 24, 44, 64, 80 }, Torn = { 8, 14, 20, 24 };
 
         /// <summary>The white of the first moment, before the fire is yellow, that of an electric arc, and burning powder.</summary>
-        private static readonly Color WhiteHot = new Color(1f, 0.93f, 0.8f), ArcLight = new Color(0.72f, 0.8f, 1f), Spark = new Color(1f, 0.8f, 0.52f);
+        internal static readonly Color WhiteHot = new Color(1f, 0.93f, 0.8f), ArcLight = new Color(0.72f, 0.8f, 1f), Spark = new Color(1f, 0.8f, 0.52f);
 
         /// <summary>A burnt place that still smokes.</summary>
         private struct Ember
@@ -41,13 +42,12 @@ namespace Afterfall.Presentation
             Vector3 ground = stands ? hit.point : at;
             Ground under = stands ? Under(ground, hit.collider) : Ground.Dirt;
 
-            Clouds.Blast(ground, radius, new SmokeField(ground.ToSim(), Mathf.Min(3f + 2f * size, SmokeField.Farthest), 8f, Space, true));
-            Lights.Burst(ground + Vector3.up * (1.3f * size), WhiteHot, 130f * size, 20f + 32f * size, 0.2f);
-            // As long as the ball of fire glows it lights the ground, and it climbs with it.
-            Lights.Burst(ground + Vector3.up * (1.6f * size), FireMaterials.Warm, 52f * size, 14f + 16f * size, 1.8f, 1.6f * size);
+            var field = new SmokeField(ground.ToSim(), Mathf.Min(3f + 2f * size, SmokeField.Farthest), 8f, Space, true);
+            Clouds.Blast(ground, radius, field);
+            Flash(ground, size, field.Overhead);
             if ((ground - Eye).sqrMagnitude < 120f * 120f)
             {
-                Dust(ground, size, under);
+                Dust(ground, stands ? hit.normal : Vector3.up, size, under);
                 Sparks.Throw(ground + Vector3.up * 0.3f, Vector3.up * 0.35f, Mathf.RoundToInt(Glints[Level] * Mathf.Min(size, 1.2f)), 19f * size, 1.5f, 0.017f);
                 Clods.Throw(ground, under, Mathf.RoundToInt(Torn[Level] * Mathf.Min(size, 1.3f)), 13f * Mathf.Sqrt(size));
             }
@@ -58,6 +58,35 @@ namespace Afterfall.Presentation
                 Smoulder(ground, radius * 0.16f, 22f);
             }
             LastBlastMs = (System.Diagnostics.Stopwatch.GetTimestamp() - begun) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+        }
+
+        /// <summary>
+        /// The light of a blast: a white blink, and the glow of the ball of fire, which lights the ground as long as it lasts and climbs
+        /// with it. Under a ceiling, <paramref name="overhead"/> metres up, both are one light that stays in the room. How high the smoke
+        /// stands is no measure for that: a stairwell and a hall are higher.
+        /// </summary>
+        private void Flash(Vector3 ground, float size, float overhead)
+        {
+            // Farther off only the shell of a house stands. Nobody sees into it, so all one would see of the light is what leaks out.
+            if (_gc.CityBuildings != null && _gc.CityBuildings.Hides(ground.ToSim())) return;
+            float high = 1.6f * size, blink = 130f * size, glow = 52f * size, reach = 14f + 16f * size;
+            const float seconds = 1.8f;
+            if (overhead >= SmokeField.Shut)
+            {
+                Vec3 from = (ground + Vector3.up * high).ToSim();
+                Space.Column(from, BlastLight.Up, out _, out float ceiling);
+                if (ceiling < from.Y + BlastLight.Up - 0.05f && BlastLight.Walls(from, Space) <= BlastLight.Hall) overhead = ceiling - ground.y;
+            }
+            if (overhead >= SmokeField.Shut)
+            {
+                Lights.Burst(ground + Vector3.up * (1.3f * size), WhiteHot, blink, 20f + 32f * size, FireLights.Blink);
+                Lights.Burst(ground + Vector3.up * high, FireMaterials.Warm, glow, reach, seconds, high);
+                return;
+            }
+            float up = BlastLight.Height(high, overhead), climbs = BlastLight.Height(high * 2f, overhead) - up;
+            Vector3 at = ground + Vector3.up * up;
+            float walls = BlastLight.Walls(at.ToSim(), Space);
+            Lights.Burst(at, FireMaterials.Warm, glow, BlastLight.Held(walls, reach), seconds, climbs, blink, BlastLight.Shadowed(walls, reach));
         }
 
         /// <summary>What a blast tears up. The terrain is asked for what was painted on it, so that a street gives no earth.</summary>
@@ -76,7 +105,8 @@ namespace Afterfall.Presentation
             }
         }
 
-        private void Dust(Vector3 ground, float size, Ground under)
+        /// <summary>A ring of dust driven along the ground, which faces <paramref name="up"/>.</summary>
+        private void Dust(Vector3 ground, Vector3 up, float size, Ground under)
         {
             // Under grass there is earth.
             (float r, float g, float b) = TyreRules.DustColour(under == Ground.Grass || under == Ground.Mud ? Ground.Dirt : under);
@@ -86,20 +116,23 @@ namespace Afterfall.Presentation
             float wide = Mathf.Sqrt(size);
             var colour = new Color(r * soot, g * soot, b * soot, Mathf.Lerp(0.6f, 0.78f, Mathf.InverseLerp(0.5f, 1f, size)));
             int count = Mathf.RoundToInt(Dusts[Level] * Mathf.Clamp(size, 0.8f, 1.3f));
-            float turn = Random.value * 6.28f;
+            float turn = Random.value * 6.28f, start = Random.value;
+            var faces = new Vec3(up.x, up.y, up.z);
             for (int i = 0; i < count; i++)
             {
-                float a = turn + (i + Random.Range(-0.35f, 0.35f)) * Mathf.PI * 2f / count, push = Mathf.Lerp(9f, 17f, Mathf.Sqrt(Random.value)) * size;
-                var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                Vector3 from = ground + way * (0.5f * size) + Vector3.up * 0.25f;
+                float a = turn + (i + Random.Range(-0.15f, 0.15f)) * Mathf.PI * 2f / count, push = Mathf.Lerp(9f, 17f, BlastDust.Push(i, start)) * size;
+                Vec3 along = BlastDust.Along(faces, a);
+                var way = new Vector3(along.X, along.Y, along.Z);
+                Vector3 from = ground + way * (0.5f * size);
                 const float drag = 2.6f;
-                float room = Free(from, way, push / drag), grown = Random.Range(1.7f, 2.9f) * wide * Mathf.Lerp(0.5f, 1f, room);
+                float room = BlastDust.Free(Space, from.ToSim(), along, push / drag), grown = Random.Range(1.7f, 2.9f) * wide * Mathf.Lerp(0.5f, 1f, room);
                 Puffs.Release(new Puffs.Puff
                 {
                     // Its middle climbs as it swells, or the ground would cut it off in a line. It is wide from the start: small ones
                     // driven apart would be a row of bushes.
-                    At = from, Push = way * (push * room) + Vector3.up * (0.75f * grown), Drag = drag, Rise = 0.035f * grown, Wind = 0.35f,
-                    Radius = 0.9f * wide, Grown = grown, Seconds = Random.Range(3f, 6.5f), Colour = colour, Glow = FireMaterials.Warm * 0.8f, GlowSeconds = 0.35f
+                    At = from + Vector3.up * 0.25f, Push = way * (push * room) + Vector3.up * (0.75f * grown), Drag = drag, Rise = 0.035f * grown, Wind = 0.35f,
+                    // Puffs of one size and one moment would all be the same picture (Puffs.shader).
+                    Radius = Random.Range(0.8f, 1f) * wide, Grown = grown, Seconds = Random.Range(3f, 6.5f), Colour = colour, Glow = FireMaterials.Warm * 0.8f, GlowSeconds = 0.35f
                 });
             }
             // Indoors it shakes the dust out of the ceiling.
