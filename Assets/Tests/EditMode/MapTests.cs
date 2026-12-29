@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.World;
 using NUnit.Framework;
@@ -167,8 +168,18 @@ namespace Afterfall.Tests
             MapFeatures before = MapFeatures.Build(l, x0, z0, x1, z1);
             Assert.Greater(before.BuildingCount, 50);
             byte[] first = MapRasterizer.Render(l, before, x0, z0, x1, z1, 256, 256);
+            // What the map takes from the survey is what stands there: every house of the chunks, in its place and size.
+            var surveyed = ((BasinWorld)l.Chunks).SurveyedHouses(x0, z0, x1, z1).ToDictionary(p => (p.Position.X, p.Position.Z));
+            int built = 0;
             for (int cz = WorldLayout.ChunkOf(z0); cz < WorldLayout.ChunkOf(z1); cz++)
-                for (int cx = WorldLayout.ChunkOf(x0); cx < WorldLayout.ChunkOf(x1); cx++) l.EnsureChunk(cx, cz);
+                for (int cx = WorldLayout.ChunkOf(x0); cx < WorldLayout.ChunkOf(x1); cx++)
+                    foreach (PropPlacement b in l.EnsureChunk(cx, cz).Blocks)
+                    {
+                        built++;
+                        Assert.IsTrue(surveyed.TryGetValue((b.Position.X, b.Position.Z), out PropPlacement s), $"{b.Kind} at {b.Position} is not on the map");
+                        Assert.AreEqual((b.Kind, b.Yaw, b.Size.X, b.Size.Z), (s.Kind, s.Yaw, s.Size.X, s.Size.Z));
+                    }
+            Assert.AreEqual(surveyed.Count, built, "and none on the map that is not there");
             MapFeatures after = MapFeatures.Build(l, x0, z0, x1, z1);
             Assert.AreEqual(before.BuildingCount, after.BuildingCount, "no house twice, and none only where the ground is made");
             Assert.AreEqual(all.BuildingCount, MapFeatures.Build(l).BuildingCount);
