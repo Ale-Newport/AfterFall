@@ -28,6 +28,13 @@ namespace Afterfall.Tests.EditMode
 
         private static float Mean(Vector3 c) => (c.X + c.Y + c.Z) / 3f;
 
+        // A colour of somebody in the light of its lamps (MeshFactory.BusPassengers).
+        private static Vector3 Under(double r, double g, double b, float light)
+        {
+            float Linear(double c) => (float)Math.Pow((c + 0.055) / 1.055, 2.4);
+            return new Vector3(Linear(r) * light, Linear(g) * light * 0.92f, Linear(b) * light * 0.8f);
+        }
+
         [Test]
         public void ItIsALitRoomAndNoWhiteSheet([Values(-3f, -6f, -12f, -30f)] float elevation)
         {
@@ -55,6 +62,19 @@ namespace Afterfall.Tests.EditMode
             Assert.Greater(high, Mean(Shown(BusSaloon.Across, elevation)) + 20f, "and lighter than the night in the windows");
             Assert.Greater(high, low);
             Assert.Greater(edge, high + 25f, "with the light on their edge");
+        }
+
+        [Test]
+        public void ItsDriverStandsOutBehindTheWindscreen([Values(-3f, -6f, -12f, -30f)] float elevation)
+        {
+            // What lies behind the head and behind the shoulders.
+            Vector3 Behind(float up) => Shown(Vector3.Lerp(BusSaloon.FrontLow, BusSaloon.FrontHigh, (up - 1.56f) / 0.94f), elevation);
+            Vector3 face = Shown(Under(.44, .32, .25, BusSaloon.OnDriver), elevation), coat = Shown(Under(.16, .19, .25, BusSaloon.OnDriver), elevation), hair = Shown(Under(.09, .07, .06, BusSaloon.OnDriver), elevation);
+            TestContext.WriteLine($"face {face}, coat {coat}, hair {hair}, behind them {Behind(2.02f)} and {Behind(1.75f)}");
+            Assert.Greater(face.X, Behind(2.02f).X + 20f, "a face before the dim front of the saloon");
+            Assert.Less(Mean(coat), Mean(Behind(1.75f)) - 12f, "dark shoulders");
+            Assert.Less(Mean(hair), Mean(face) - 50f, "hair around the face");
+            Assert.Less(Mean(face), Mean(Shown(BusSaloon.Wall, elevation)), "and darker than in the saloon behind");
         }
 
         [Test]

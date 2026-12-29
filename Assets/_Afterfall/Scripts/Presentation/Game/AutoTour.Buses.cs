@@ -51,6 +51,7 @@ namespace Afterfall.Presentation
                 bool dark = CityLights.Night > .02f;
                 Check(bus.Pose.AtStop && bus.Pose.Braking && gc.Fleet.LightsOf(i).Braking, "It waits there with its foot on the brake");
                 Check(gc.Fleet.LightsOf(i).Lit == dark, $"Its lamps are {(dark ? "lit" : "off")} (dark {CityLights.Night:0.00})");
+                Check(gc.Fleet.LightsOf(i).Manned, "Somebody sits at its wheel");
                 yield return Chase(gc, body, new Vector3(6.5f, 1.9f, 8f), new Vector3(0f, 1.5f, 1f), .6f);
                 yield return Capture("bus_stop_" + sky);
                 yield return Chase(gc, body, new Vector3(-3.5f, 1.8f, -10f), new Vector3(0f, 1.4f, 0f), .3f);

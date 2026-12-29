@@ -26,8 +26,11 @@ namespace Afterfall.Presentation.Art
         /// <summary>The steps behind the door, and the front behind the windscreen: drivers keep it darker, so that nothing mirrors in the glass.</summary>
         public static readonly Vector3 Step = new Vector3(0.03f, 0.022f, 0.013f), FrontLow = new Vector3(0.012f, 0.009f, 0.006f), FrontHigh = new Vector3(0.03f, 0.023f, 0.014f);
 
-        /// <summary>How much of a coat or a face the lamps in there light up.</summary>
-        public const float OnPeople = 0.32f;
+        /// <summary>How much of a coat or a face the lamps in there light up, and what is left of it on the driver as one sees them from before.</summary>
+        public const float OnPeople = 0.32f, OnDriver = 0.24f;
+
+        /// <summary>The middle of the driver's seat, so far to the left (m).</summary>
+        public const float Driver = 0.56f;
 
         /// <summary>From the sill to the head of a window (m above the road), and the top of a seat.</summary>
         public const float Sill = 1.62f, Head = 2.52f, SeatTop = 2.05f;

@@ -130,10 +130,10 @@ namespace Afterfall.Presentation
                 float x = BusSide + .06f;
                 Sheet(m, Vector3.right, new Vector3(x, .86f, z - half), new Vector3(x, .86f, z + half), new Vector3(x, 2.4f, z + half), new Vector3(x, 2.4f, z - half), step, ceiling);
             }
-            // Through the windscreen the driver keeps it darker; he sits on the left.
+            // The driver keeps it darker behind the windscreen, and is seen through it before the back of the seat.
             EndSheet(m, 1, -.98f, .98f, 1.56f, 2.5f, 0f, Shine(BusSaloon.FrontLow), Shine(BusSaloon.FrontHigh));
-            EndSheet(m, 1, -.79f, -.33f, 1.56f, 1.86f, .004f, seat, seat);
-            EndSheet(m, 1, -.66f, -.46f, 1.86f, 2.12f, .004f, seat, seat);
+            EndSheet(m, 1, -BusSaloon.Driver - .23f, -BusSaloon.Driver + .23f, 1.56f, 1.9f, .004f, seat, seat);
+            MeshFactory.BusDriver(m, true);
             EndSheet(m, -1, -.98f, .98f, 1.56f, 2.5f, 0f, wall, ceiling);
             for (int i = 0; i < 4; i++)
             {
@@ -232,7 +232,7 @@ namespace Afterfall.Presentation
 
         private readonly Transform _root;
         private readonly Transform[] _axles = new Transform[2];
-        private readonly GameObject _lit, _beam, _glow, _brakes, _brakeGlow, _sign;
+        private readonly GameObject _lit, _beam, _glow, _brakes, _brakeGlow, _sign, _driver;
         private readonly MeshFilter _name;
         private string _to;
         private float _turned;
@@ -260,6 +260,8 @@ namespace Afterfall.Presentation
         public Transform Root => _root;
 
         public Vector3 Headlight => PropBuilder.BusHeadlight;
+            // After dark they are drawn with the saloon.
+            _driver = Part("Driver", MeshFactory.BusDriver(), MaterialLibrary.Surface(Surface.Fabric, Color.white));
 
         public float Glare { get; set; } = 1f;
 
@@ -269,7 +271,10 @@ namespace Afterfall.Presentation
         /// <summary>Whether its brake lamps burn (the tour).</summary>
         internal bool Braking => _brakes.activeSelf;
 
-        /// <param name="runs">False once its line has ended: everything is off.</param>
+        /// <summary>Whether somebody is seen at its wheel (the tour).</summary>
+        internal bool Manned => _lit.activeSelf || _driver.activeSelf;
+
+        /// <param name="runs">False once its line has ended: everything is off, and nobody sits in it.</param>
         /// <param name="to">The stop it goes to.</param>
         /// <param name="metres">How far it has rolled since the last frame, backwards below 0.</param>
         internal void Show(bool runs, bool braking, string to, float metres)
@@ -287,6 +292,7 @@ namespace Afterfall.Presentation
                 _name.sharedMesh = PropBuilder.BusSign(to);
             }
             if (Mathf.Abs(metres) < .0001f || Mathf.Abs(metres) > 5f) return;
+            Set(_driver, runs && !Lit);
             _turned = (_turned + metres / PropBuilder.BusWheel * Mathf.Rad2Deg) % 360f;
             foreach (Transform axle in _axles)
                 if (axle != null) axle.localRotation = Quaternion.Euler(_turned, 0f, 0f);
