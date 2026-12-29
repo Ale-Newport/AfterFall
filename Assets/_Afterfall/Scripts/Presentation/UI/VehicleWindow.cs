@@ -29,7 +29,7 @@ namespace Afterfall.Presentation.UI
         private readonly Bar[] _state = new Bar[5]; // the tank and the four parts that wear
         private readonly ItemSlot[] _box, _bag;
         private readonly SlotPane _inside;
-        private readonly Button _lock, _claim, _doors, _glove, _pump, _bar, _charger, _tow, _pour;
+        private readonly Button _lock, _claim, _doors, _glove, _pump, _bar, _charger, _tow, _pour, _all;
         private readonly VisualElement _parts;
         private readonly LootPane _hands;
         private string _partsKey = "";
@@ -97,7 +97,7 @@ namespace Afterfall.Presentation.UI
                     Inventory b = Compartment(Gc.Session.Vehicles.Get(_id));
                     if (b != null) Move(b.Id, Gc.Session.Player.Inventory.Id, s.Index, e.shiftKey);
                 });
-                _inside.Head.Add(UiKit.Btn("Take all", TakeAll, "btn--small", "btn--primary"));
+                _all = _inside.Head.Put(UiKit.Btn("Take all", TakeAll, "btn--small", "btn--primary"));
                 _box = _inside.Slots;
                 SlotPane bag = Pane(body, "Your backpack", Afterfall.Domain.World.PlayerState.BackpackSlots, Afterfall.Domain.World.PlayerState.HotbarSize, (s, e) =>
                 {
@@ -312,6 +312,7 @@ namespace Afterfall.Presentation.UI
                     {
                         Fill(_box, box, items);
                         _inside.Facts.text = LootPane.Filled(box);
+                        _all.SetEnabled(!box.IsEmpty);
                     }
                     if (_bag != null) Fill(_bag, Gc.Session.Player.Inventory, items);
                     if (box != null && _box != null) _hands.Mark(_box, box.Id);

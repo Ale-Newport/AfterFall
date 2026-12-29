@@ -315,15 +315,19 @@ namespace Afterfall.Presentation.UI
             {
                 _slots.Add(_grid.Put(new ItemSlot(_slots.Count) { Clicked = (s, e) => Take(s, e.shiftKey) }));
             }
+            bool anything = false;
             for (int i = 0; i < _slots.Count; i++)
             {
                 UiKit.Show(_slots[i], i < count);
                 if (i >= count) continue;
                 (EntityId from, int index) = _behind[i];
                 Inventory source = unknown ? null : Gc.Session.World.FindInventory(from);
-                _slots[i].Set(source == null ? ItemStack.Empty : source.GetSlot(index), items);
+                ItemStack there = source == null ? ItemStack.Empty : source.GetSlot(index);
+                anything |= !there.IsEmpty;
+                _slots[i].Set(there, items);
                 _hands.Mark(_slots[i], from, index);
             }
+            _takeAll.SetEnabled(anything);
             Fill(_bag, Gc.Session.Player.Inventory, items);
             _hands.Mark(_bag, Gc.Session.Player.Inventory.Id);
             _hands.Refresh();
