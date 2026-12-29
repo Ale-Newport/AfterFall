@@ -104,6 +104,7 @@ namespace Afterfall.Persistence
                         Fall = c.Fall ?? BodyFall.Toppled, OnFace = c.OnFace ?? false, Bitten = c.Bitten ?? false, DiedAt = c.DiedAt, Place = c.Place ?? "", Searched = c.Searched ?? false,
                         Contents = FromDto(c.Contents, content, null, warnings), Held = c.Held ?? false, FireLeft = c.FireLeft ?? 0f
                     });
+            CorpseRules.DressOldDead(w);
             foreach (GraveDto g in dto.Graves ?? new List<GraveDto>())
                 if (g != null) w.Graves.Add(new GraveState { Position = g.Position, Yaw = g.Yaw, Kind = g.Kind, MadeAt = g.MadeAt });
             foreach (GasDto g in dto.Gas ?? new List<GasDto>())

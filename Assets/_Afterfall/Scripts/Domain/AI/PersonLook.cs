@@ -30,6 +30,9 @@ namespace Afterfall.Domain.AI
 
         public static bool Female(int look) => Body(look) % 2 == 0;
 
+        /// <summary>One of the three figures everybody had once, whatever their name said.</summary>
+        public static bool OfOldGames(int look) => Within(look, Count) < Before;
+
         /// <summary>The number for a body in a tint.</summary>
         public static int Of(int body, int tint) => body + Bodies * Within(tint - body, Tints);
 

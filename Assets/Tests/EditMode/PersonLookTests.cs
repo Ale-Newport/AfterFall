@@ -173,5 +173,41 @@ namespace Afterfall.Tests.EditMode
             string a = SaveSerializer.Serialize(old, "new", 1), b = SaveSerializer.Serialize(SaveSerializer.Deserialize(a, TestSupport.Content, null), "new", 1);
             Assert.AreEqual(SaveSerializer.ParseObject(a)["payload"]["World"].ToString(), SaveSerializer.ParseObject(b)["payload"]["World"].ToString());
         }
+
+        [Test]
+        public void TheNamedDeadOfAnOldSaveLookAsTheirNamesSayAndNobodyElseChanges()
+        {
+            GameSession g = StreetPanicTests.City(out _);
+            Vec3 at = g.Player.Position + new Vec3(4, 0, 0);
+            // Name, what the old game kept of them, and whether it fits.
+            var dead = new (string Name, string Look, bool Fits)[]
+            {
+                ("Mara Quill", "settler#1", false), ("Vera Pike", "settler#1", false), ("Eli Stone", "settler#2", false), ("Jonas Reed", "settler#1", true),
+                ("Rosa Lind", "settler#0", true), ("Quinn Hale", "settler#1", true), ("Lena Bell", "survivor:street:3:4:5#1", false), ("", "driver:4:16", true), ("", "survivor:street:7:1:2", true)
+            };
+            var ids = new List<EntityId>();
+            foreach ((string name, string look, bool _) in dead)
+            {
+                CorpseState body = CorpseRules.Of(g.World.Ids.Allocate(), look, at + new Vec3(ids.Count, 0, 0), 30f * ids.Count, g.World);
+                body.Name = name;
+                g.World.AddCorpse(body);
+                ids.Add(body.Id);
+            }
+            WorldState now = OutbreakTests.Reload(g).World;
+            for (int i = 0; i < dead.Length; i++)
+            {
+                CorpseState body = now.Corpses[ids[i]];
+                Assert.AreEqual(dead[i].Name, body.Name);
+                if (dead[i].Fits) Assert.AreEqual(dead[i].Look, body.Look, "Whoever fits their name, or has none, stays");
+                else
+                {
+                    Assert.AreEqual(SurvivorSeeds.IsWoman(body.Name), PersonLook.Female(PersonLook.Read(body.Look)), body.Name);
+                    StringAssert.StartsWith(dead[i].Look.Substring(0, dead[i].Look.IndexOf('#') + 1), body.Look);
+                }
+            }
+            Assert.AreEqual(4, new[] { 0, 1, 4, 6 }.Select(i => PersonLook.Body(PersonLook.Read(now.Corpses[ids[i]].Look))).Distinct().Count(), "Four women, four faces");
+            string a = SaveSerializer.Serialize(now, "new", 1), b = SaveSerializer.Serialize(SaveSerializer.Deserialize(a, TestSupport.Content, null), "new", 1);
+            Assert.AreEqual(SaveSerializer.ParseObject(a)["payload"]["World"].ToString(), SaveSerializer.ParseObject(b)["payload"]["World"].ToString());
+        }
     }
 }
