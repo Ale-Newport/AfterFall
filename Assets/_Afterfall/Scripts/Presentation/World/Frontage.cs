@@ -48,6 +48,27 @@ namespace Afterfall.Presentation
             return facade == "brick" ? new Color(wall.r * .81f, wall.g * 1.2f, wall.b * 1.41f) : wall;
         }
 
+        /// <summary>The colour a wall of that finish has as a whole, for what stands before it a block away (<see cref="Faint"/>): the facades' own textures (CitySurfaces) are four fifths of white on average.</summary>
+        internal static Color Wall(string facade, int style)
+        {
+            Color wall = Finish(facade, style);
+            return new Color(wall.r * .8f, wall.g * .8f, wall.b * .8f);
+        }
+
+        // A strip narrower than this keeps only a part of its colour in the far mesh.
+        private const float Plain = 0.6f;
+
+        /// <summary>
+        /// The colour of a strip <paramref name="width"/> metres wide seen a block away against a wall. There it is a pixel wide or less and
+        /// breaks up into dashes, the brighter the worse: it leans towards the wall the more the narrower it is.
+        /// </summary>
+        internal static Color Faint(Color strip, Color wall, float width)
+        {
+            Color c = Color.Lerp(wall, strip, Mathf.Clamp(0.25f + 0.75f * width / Plain, 0.4f, 1f));
+            c.a = strip.a;
+            return c;
+        }
+
         internal static Color Trim(int style) => Joinery[(style >> 3) & 7];
 
         private static int Mix(int x, int z, int variant)
@@ -84,10 +105,12 @@ namespace Afterfall.Presentation
             return Mix(Cell(start), Cell(p.Id.IndexOf('_', start) + 1), p.FacadeTint);
         }
 
-        internal static void Accents(MeshBuilder m, int style, float width, float depth, float top, int floors, bool pitched, bool skyline = false, bool metro = false)
+        /// <summary>The trim of a front and a tower's penthouse and bands. <paramref name="skyline"/>: without what is small. <paramref name="wall"/>: the wall's colour, for the far mesh.</summary>
+        internal static void Accents(MeshBuilder m, int style, float width, float depth, float top, int floors, bool pitched, bool skyline = false, bool metro = false, Color? wall = null)
         {
             float x = width * .5f, z = depth * .5f;
             int profile = (style >> 6) & 3;
+            Color Strip(Color c, float across) => wall.HasValue ? Faint(c, wall.Value, across) : c;
             Color trim = Trim(style);
             m.Color = trim;
             if (!pitched && floors >= 10)
@@ -106,7 +129,7 @@ namespace Afterfall.Presentation
             {
                 // Articulate the floor plates between glazing bands, with narrow
                 // vertical piers on the bay grid for two of the four tower profiles.
-                m.Color = Color.Lerp(trim, new Color(.06f, .10f, .12f), .46f);
+                m.Color = Strip(Color.Lerp(trim, new Color(.06f, .10f, .12f), .46f), .38f);
                 int stride = skyline ? 5 : 2 + profile;
                 for (int f = 1; f < floors; f += stride)
                 {
@@ -126,20 +149,23 @@ namespace Afterfall.Presentation
                 }
             }
             if (skyline || floors < 2) return;
-            m.Color = trim;
             // Small profiles below the eaves and around the front corners do not span glazing.
             float lip = pitched ? top - .91f : top - .18f;
+            m.Color = Strip(trim, .19f);
             if (profile != 2) m.Box(new Vector3(0, lip, z + .064f), new Vector3(width + .19f, .19f, .18f));
             for (int side = -1; side <= 1; side += 2)
             {
                 float u = side * (x - .13f);
+                m.Color = Strip(trim, .25f);
                 if (profile != 0 || floors > 4)
                     m.Box(new Vector3(u, lip * .5f, z + .055f), new Vector3(.25f, lip, .14f));
+                m.Color = Strip(trim, .35f);
                 if (floors >= 5)
                     m.Box(new Vector3(side * (x + .055f), lip * .5f, -z + .18f), new Vector3(.14f, lip, .35f));
             }
             if (floors >= 8 && profile >= 2)
             {
+                m.Color = Strip(trim, .19f);
                 for (int f = 4; f < floors; f += 5)
                     m.Box(new Vector3(0f, .27f + f * BuildingPlans.CityFloorHeight, z + .09f), new Vector3(width, .19f, .23f));
             }

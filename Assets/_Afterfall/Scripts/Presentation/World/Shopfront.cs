@@ -339,9 +339,26 @@ namespace Afterfall.Presentation
         {
             if (!Displays(front.Trade)) return;
             bool awning = hillside && HillsideArchitecture.HasAwning(use);
-            trim.Color = Paint(front, style);
-            float bottom = awning ? 3.13f : 3.05f, top = awning ? 4.29f : 3.7f;
-            trim.Box(new Vector3((front.From + front.To) * 0.5f, (bottom + top) * 0.5f, depth * 0.5f + 0.14f), new Vector3(front.To - front.From - 0.1f, top - bottom, 0.3f));
+            Color paint = Paint(front, style), light = Color.Lerp(paint, new Color(.62f, .55f, .42f), front.Trade == GroundTrade.Lobby ? .16f : .24f);
+            float bottom = awning ? 3.13f : 3.05f, top = awning ? 4.29f : 3.7f, z = depth * 0.5f;
+            trim.Color = paint;
+            trim.Box(new Vector3((front.From + front.To) * 0.5f, (bottom + top) * 0.5f, z + 0.14f), new Vector3(front.To - front.From - 0.1f, top - bottom, 0.3f));
+            void Face(Color c, float x0, float x1, float y0, float y1, float off)
+            {
+                trim.Color = c;
+                trim.Quad(new Vector3(x0, y0, z + off), new Vector3(x1, y0, z + off), new Vector3(x1, y1, z + off), new Vector3(x0, y1, z + off));
+            }
+            // The riser under each window, its two inner posts, and the pilaster to the right of it with the posts beside that.
+            for (int i = 0; i < front.Bays.Count; i++)
+            {
+                float bay = front.Bays[i];
+                if (!Within(front, bay)) continue;
+                Face(paint, bay - Half, bay + Half, -0.2f, Sill, 0.14f);
+                for (int s = 1; s < 3; s++) Face(paint, bay + Posts[s].From, bay + Posts[s].To, Sill, bottom, 0.12f);
+                bool first = i == 0 || bay - front.Bays[i - 1] > BuildingPlans.CityBay + 0.1f || !Within(front, front.Bays[i - 1]), last = i + 1 == front.Bays.Count || front.Bays[i + 1] - bay > BuildingPlans.CityBay + 0.1f;
+                if (first) Face(light, bay - 1.96f, bay - 1.55f, -0.2f, bottom, 0.2f);
+                Face(light, bay + 1.55f, bay + (last ? 1.96f : BuildingPlans.CityBay - 1.55f), -0.2f, bottom, 0.2f);
+            }
         }
 
         private static Color Tone(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, 1f);

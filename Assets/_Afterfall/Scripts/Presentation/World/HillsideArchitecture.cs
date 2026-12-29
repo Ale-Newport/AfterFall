@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Afterfall.Domain.World;
 using Afterfall.Presentation.Art;
 using UnityEngine;
@@ -5,7 +6,7 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     /// <summary>Detail shared by the streamed block and its walk-in replacement.</summary>
-    internal static class HillsideArchitecture
+    internal static partial class HillsideArchitecture
     {
         private static readonly Color Bronze = new Color(.19f, .105f, .057f);
         private static readonly Color Limestone = new Color(.72f, .65f, .49f);
@@ -53,6 +54,18 @@ namespace Afterfall.Presentation
         internal static bool HasAwning(Programme use) =>
             use == Programme.Store || use == Programme.Pub || use == Programme.MarketHall;
 
+        // Where the balconies hang: the middle of each and the floor it is on. Nothing is hung where there is no window to hang it on.
+        private static IEnumerable<(float Bay, float Y)> Balconies(int style, float width, int floors, Programme use, WallWindows windows)
+        {
+            int form = (style >> 12) & 3;
+            if (use != Programme.Flats && use != Programme.Hotel && !(floors >= 9 && form == 3)) yield break;
+            const float pitch = BuildingPlans.CityFloorHeight;
+            float x = width * .5f, first = -x + BuildingPlans.BayOffset(width) + 1.8f;
+            for (int floor = 1; floor < floors; floor++)
+                for (float bay = first + (form == 2 && (floor & 1) == 0 ? pitch : 0); bay < x - 1.25f; bay += 7.2f)
+                    if (windows == null || windows.Has(0, floor, WallWindows.BayAt(width, bay))) yield return (bay, floor * pitch + .2f);
+        }
+
         // The painted board that hangs out over the pavement before a pub or a shop: what there is, for those who come along the street.
         private static void HangingSign(MeshBuilder mesh, Programme use, int style, Color paint, float x, float z, bool far)
         {
@@ -76,17 +89,20 @@ namespace Afterfall.Presentation
         // The letters of a hanging sign, and the stripe of an awning between two painted ones.
         private static readonly Color Pale = new Color(.86f, .8f, .64f);
 
+        private static Color Stripe(Programme use, Color accent) => use == Programme.Pub ? Copper : accent;
+
         // All pieces are part of the same vertex-coloured facade mesh. No objects per window. Without "windows" every bay counts as having one.
-        // far: only what makes the outline. ribbed: with it the ribs, corner strips and bands of a tower, a few dozen boxes, so that it does
-        // not turn into a plain slab a block away.
+        // far: only what makes the outline. With the colour of the wall as well the ribs, corner strips and bands of a tower, a few dozen
+        // boxes, so that it does not turn into a plain slab a block away (FromAfar).
         internal static void Build(MeshBuilder mesh, int style, float width, float depth, float top, int floors,
-            bool pitched, Programme use, WallWindows windows, bool far = false, bool ribbed = false)
+            bool pitched, Programme use, WallWindows windows, bool far = false, Color? wall = null)
         {
             float x = width * .5f, z = depth * .5f;
             // Nothing is hung where there is no window to hang it on.
             bool Window(int side, int floor, float at) => windows == null || windows.Has(side, floor, WallWindows.BayAt((side & 1) == 0 ? width : depth, at));
             int form = (style >> 12) & 3;
             Color accent = Frontage.Trim(style);
+            Color Strip(Color c, float across) => wall.HasValue ? Frontage.Faint(c, wall.Value, across) : c;
             const float pitch = BuildingPlans.CityFloorHeight;
             void Panel(Color c, float px, float py, float pz, float w, float h, float d)
             {
@@ -94,7 +110,7 @@ namespace Afterfall.Presentation
                 mesh.Box(new Vector3(px, py, pz), new Vector3(w, h, d));
             }
             int finish = (style >> 8) & 7;
-            bool slab = far && !(ribbed && floors >= 9);
+            bool slab = far && !(wall.HasValue && floors >= 9);
             if (!slab && floors >= 2)
             {
                 // Separate the return elevations by address. The horizontal trim stays
@@ -106,17 +122,17 @@ namespace Afterfall.Presentation
                 for (int side = -1; side <= 1; side += 2)
                 {
                     float edge = side * (x + .19f);
-                    int wall = side > 0 ? 1 : 3;
+                    int flank = side > 0 ? 1 : 3;
                     if (floors >= 9)
                     {
                         for (float u = firstBay + pitch / 2; u < z - .55f; u += pitch)
                         {
                             Panel(profile < 2 ? pale : oxide, edge, (top + 4) * .5f, u, .64f, top - 4, .44f);
                             if (profile == 1 || profile == 3)
-                                Panel(Rail, edge + side * .34f, (top + 4) * .5f, u, .09f, top - 4, .16f);
+                                Panel(Strip(Rail, .09f), edge + side * .34f, (top + 4) * .5f, u, .09f, top - 4, .16f);
                         }
                         // It ends within the wall: as deep as that, it showed through the plaster inside.
-                        Panel(profile < 2 ? Copper : Bronze, side * (x + .29f), 4.03f, 0, .78f, .3f, depth + .8f);
+                        Panel(Strip(profile < 2 ? Copper : Bronze, .3f), side * (x + .29f), 4.03f, 0, .78f, .3f, depth + .8f);
                         continue;
                     }
                     if (profile == 0 || profile == 1)
@@ -124,7 +140,7 @@ namespace Afterfall.Presentation
                         // Alternating terracotta arches and stone keys on the piano nobile.
                         for (float u = firstBay; u < z - 1; u += pitch)
                         {
-                            if (!Window(wall, 1, u)) continue;
+                            if (!Window(flank, 1, u)) continue;
                             float y = pitch + 2.56f;
                             for (int n = -3; n <= 3; n++)
                             {
@@ -144,7 +160,7 @@ namespace Afterfall.Presentation
                         {
                             if (profile == 2)
                             {
-                                if (!Window(wall, 1, u)) continue;
+                                if (!Window(flank, 1, u)) continue;
                                 Panel(accent, edge, pitch + 2.73f, u, .92f, .13f, 2.23f);
                                 for (int j = -1; j <= 1; j += 2)
                                     Panel(Rail, edge, pitch + 2.54f, u + j * .91f, .48f, .34f, .086f);
@@ -219,9 +235,9 @@ namespace Afterfall.Presentation
                     // The base course and the band go on round the corners, the course as a block under the corner's trim. Cut off
                     // at the front they stood there like a bench. All that is inside of the wall is no deeper than the wall.
                     Panel(stone, sign * (x - .055f), .0975f, 0, .47f, .795f, depth + .34f);
-                    Panel(accent, edge, parapet, 0, .26f, .23f, depth + .26f);
-                    Panel(stone, edge, pitch, 0, .23f, .27f, depth + .36f);
-                    Panel(stone, 0, pitch, sign * (z + .09f), width, .27f, .19f);
+                    Panel(Strip(accent, .23f), edge, parapet, 0, .26f, .23f, depth + .26f);
+                    Panel(Strip(stone, .27f), edge, pitch, 0, .23f, .27f, depth + .36f);
+                    Panel(Strip(stone, .27f), 0, pitch, sign * (z + .09f), width, .27f, .19f);
                     if (pitched)
                     {
                         for (float bay = -z + BuildingPlans.BayOffset(depth) + 1.8f; bay < z - 1; bay += pitch)
@@ -352,38 +368,29 @@ namespace Afterfall.Presentation
                     Panel(Rail, 0, top + 2.94f, side * 3.24f, .12f, 1.22f, .12f);
                 }
             }
-            if (use == Programme.Flats || use == Programme.Hotel || floors >= 9 && form == 3)
+            foreach ((float bay, float y) in Balconies(style, width, floors, use, windows))
             {
-                float first = -x + BuildingPlans.BayOffset(width) + 1.8f;
-                for (int floor = 1; floor < floors; floor++)
+                Panel(Limestone, bay, y, z + .59f, 3.18f, .18f, 1.24f);
+                if (finish % 2 == 0)
+                    Panel(accent, bay, y + .58f, z + 1.14f, 3.08f, .96f, .12f);
+                else
                 {
-                    float y = floor * pitch + .2f;
-                    for (float bay = first + (form == 2 && (floor & 1) == 0 ? pitch : 0); bay < x - 1.25f; bay += 7.2f)
-                    {
-                        if (!Window(0, floor, bay)) continue;
-                        Panel(Limestone, bay, y, z + .59f, 3.18f, .18f, 1.24f);
-                        if (finish % 2 == 0)
-                            Panel(accent, bay, y + .58f, z + 1.14f, 3.08f, .96f, .12f);
-                        else
-                        {
-                            Panel(Rail, bay, y + .24f, z + 1.14f, 3.08f, .19f, .097f);
-                            for (int j = -4; j <= 4; j++)
-                                Panel(Rail, bay + j * .326f, y + .68f, z + 1.14f, .053f, .84f, .053f);
-                        }
-                        if ((style + floor + Mathf.RoundToInt(bay)) % 4 == 0)
-                        {
-                            Panel(Bronze, bay + .61f, y + 1.08f, z + 1.22f, 1.21f, .28f, .35f);
-                            Panel(new Color(.088f, .21f, .063f), bay + .61f, y + 1.29f, z + 1.22f, 1.14f, .19f, .3f);
-                        }
-                        Panel(Rail, bay, y + 1.1f, z + 1.14f, 3.14f, .08f, .17f);
-                        for (int side = -1; side <= 1; side += 2)
-                            Panel(accent, bay + side * 1.5f, y + .58f, z + .59f, .12f, .96f, 1.1f);
-                    }
+                    Panel(Rail, bay, y + .24f, z + 1.14f, 3.08f, .19f, .097f);
+                    for (int j = -4; j <= 4; j++)
+                        Panel(Rail, bay + j * .326f, y + .68f, z + 1.14f, .053f, .84f, .053f);
                 }
+                if ((style + Mathf.RoundToInt((y - .2f) / pitch) + Mathf.RoundToInt(bay)) % 4 == 0)
+                {
+                    Panel(Bronze, bay + .61f, y + 1.08f, z + 1.22f, 1.21f, .28f, .35f);
+                    Panel(new Color(.088f, .21f, .063f), bay + .61f, y + 1.29f, z + 1.22f, 1.14f, .19f, .3f);
+                }
+                Panel(Rail, bay, y + 1.1f, z + 1.14f, 3.14f, .08f, .17f);
+                for (int side = -1; side <= 1; side += 2)
+                    Panel(accent, bay + side * 1.5f, y + .58f, z + .59f, .12f, .96f, 1.1f);
             }
             if (HasAwning(use))
             {
-                Color striped = use == Programme.Pub ? Copper : accent;
+                Color striped = Stripe(use, accent);
                 int n = Mathf.CeilToInt(width / .76f);
                 float span = width / n;
                 for (int i = 0; i < n; i++)

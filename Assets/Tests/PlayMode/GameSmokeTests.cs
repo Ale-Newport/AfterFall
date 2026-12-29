@@ -403,12 +403,14 @@ namespace Afterfall.Tests.PlayMode
         public void ATowerKeepsItsRibsAndBandsABlockAway()
         {
             // As CityMesher asks for them: all of it, what is left a block away, and only the outline.
+            var wall = new Color(.5f, .5f, .5f);
             Mesh Tower(int style, int floors, bool far, bool ribbed)
             {
                 var m = new MeshBuilder();
                 float top = floors * BuildingPlans.CityFloorHeight + 1f;
-                Frontage.Accents(m, style, 25.2f, 18f, top, floors, false, skyline: far && !(ribbed && floors >= 9), metro: true);
-                HillsideArchitecture.Build(m, style, 25.2f, 18f, top, floors, false, Programme.Standard, null, far, ribbed);
+                Frontage.Accents(m, style, 25.2f, 18f, top, floors, false, skyline: far && !(ribbed && floors >= 9), metro: true, wall: ribbed ? wall : (Color?)null);
+                if (ribbed) HillsideArchitecture.FromAfar(m, style, 25.2f, 18f, top, floors, false, Programme.Standard, null, wall);
+                else HillsideArchitecture.Build(m, style, 25.2f, 18f, top, floors, false, Programme.Standard, null, far);
                 return m.Build("Tower");
             }
             int Corner(float v) => Mathf.RoundToInt(v * 100f);
@@ -421,7 +423,8 @@ namespace Afterfall.Tests.PlayMode
                 Assert.IsTrue(away.vertices.All(v => there.Contains((Corner(v.x), Corner(v.y), Corner(v.z)))), $"look {look}: nothing stands elsewhere than nearby");
                 int triangles = (int)away.GetIndexCount(0) / 3, plain = (int)outline.GetIndexCount(0) / 3;
                 Assert.That(triangles - plain, Is.InRange(200, 2000), $"look {look}: {plain} triangles for the outline");
-                Assert.AreEqual(Tower(style, 6, true, false).GetIndexCount(0), Tower(style, 6, true, true).GetIndexCount(0), "a lower house is as plain as before");
+                // A lower house keeps its corners, bands and piers as well, in a few faces (HouseShapeTests): a street of them lost all its colours a block away.
+                Assert.That((int)Tower(style, 6, true, true).GetIndexCount(0) / 3, Is.InRange(16, 400), $"look {look}: a lower house");
             }
         }
 
