@@ -415,7 +415,12 @@ namespace Afterfall.Presentation
             _drop.Clear();
             foreach (Tile t in _tiles.Values)
             {
-                if (t.Painting == null) continue;
+                if (t.Painting == null)
+                {
+                    // It only waited for its neighbours, and the survivor has gone elsewhere since.
+                    if (t.Terrain == null && Time.realtimeSinceStartup - t.LastAsked > 10f) _drop.Add(Key(t.X, t.Z));
+                    continue;
+                }
                 float tx = t.X * WorldBuilder.TileSize, tz = t.Z * WorldBuilder.TileSize;
                 if (!Near(survivor, tx, tz, UnloadRadius) && !Near(p, tx, tz, UnloadRadius) &&
                     !Near(focus, tx, tz, LoadRadius)) t.Abandoned = true;
