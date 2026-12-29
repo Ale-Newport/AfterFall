@@ -77,8 +77,8 @@ namespace Afterfall.Presentation
             // The beam of the cars of the traffic: one lamp for both.
             _beam = Spot("Headlights", PropBuilder.BusHeadlight + Vector3.up * Art.CarBeam.Raise, Quaternion.Euler(Art.CarBeam.Dip, 0f, 0f), Art.CarBeam.TrafficRange, Art.CarBeam.Angle, Art.CarBeam.Inner, new Color(1f, .93f, .8f));
             _beam.cookie = VehicleView.BeamCookie();
-            // Downwards, on the street behind it.
-            _red = Spot("Taillights", new Vector3(0f, 1.05f, -4.1f), Quaternion.Euler(90f, 0f, 0f), 5f, 172f, 130f, new Color(1f, .1f, .06f));
+            // On the street behind it, and nothing on its own back, a hand's breadth away (Art.CarGlow): the lamp stands before the bumper.
+            _red = Spot("Taillights", new Vector3(0f, .96f, -3.77f), Quaternion.LookRotation(Art.CarGlow.Way(false).Local(), Vector3.up), 5f, Art.CarGlow.Angle, Art.CarGlow.Inner, new Color(1f, .1f, .06f));
             _red.intensity = 1.7f;
             Dark();
         }
