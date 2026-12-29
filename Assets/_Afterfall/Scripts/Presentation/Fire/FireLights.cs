@@ -30,7 +30,7 @@ namespace Afterfall.Presentation
         {
             public Light Light;
             public float Begun, Seconds, Candela, Climbs;
-            public Vector3 At;
+            public Vector3 At; // from the middle of the world, which may be moved while it glows
         }
 
         private readonly Transform _parent;
@@ -73,7 +73,8 @@ namespace Afterfall.Presentation
         {
             ref Flash f = ref _flashes[_flash];
             _flash = (_flash + 1) % Flashes;
-            f.Light.transform.position = f.At = at;
+            f.Light.transform.position = at;
+            f.At = f.Light.transform.localPosition;
             f.Climbs = climbs;
             f.Light.color = colour;
             f.Light.range = reach;
@@ -138,7 +139,7 @@ namespace Afterfall.Presentation
                 float t = Time.time - f.Begun;
                 // A ball of fire cools as AfterfallBlast.hlsl has it glow, a little slower: the eye sees its red longest.
                 f.Light.intensity = f.Candela * (f.Climbs > 0f ? Mathf.Exp(-t / 0.45f) * Mathf.Min(1f, left * 3f) : left * left);
-                if (f.Climbs > 0f) f.Light.transform.position = f.At + Vector3.up * (f.Climbs * (1f - Mathf.Exp(-t / 0.6f)));
+                if (f.Climbs > 0f) f.Light.transform.localPosition = f.At + Vector3.up * (f.Climbs * (1f - Mathf.Exp(-t / 0.6f)));
                 Shining++;
                 // Not lightning: that is as cold as the night.
                 if (f.Light.color.r > f.Light.color.b) falls += f.Light.intensity / ((f.Light.transform.position - eye).sqrMagnitude + 1f);
