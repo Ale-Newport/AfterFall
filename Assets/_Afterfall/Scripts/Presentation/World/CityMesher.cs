@@ -14,8 +14,8 @@ namespace Afterfall.Presentation
     /// </summary>
     public static partial class CityMesher
     {
-        private static Material Brick, Render, Stone, Slate, Tiles, Glass, Metal, Wood, Skyline, Paint, Lit, Glow, Display;
-        private static Material FacadeBrick, FacadeRender, FacadeConcrete, FacadeStone, Roofing;
+        private static Material Brick, Render, Stone, Casing, Slate, Tiles, Glass, Metal, Wood, Skyline, Paint, Lit, Glow, Display;
+        private static Material FacadeBrick, FacadeRender, FacadeConcrete, FacadeStone;
 
         /// <summary>Makes the shared materials (main thread, before any preparation on workers).</summary>
         public static void Prepare()
@@ -23,7 +23,8 @@ namespace Afterfall.Presentation
             if (Skyline != null) return;
             Brick = MaterialLibrary.Surface(Surface.Brick, Color.white);
             Render = MaterialLibrary.Surface(Surface.Plaster, Color.white);
-            Stone = MaterialLibrary.Surface(Surface.Concrete, Color.white);
+            Stone = FlatRoof.Stone.Resolve();
+            Casing = FlatRoof.Casing.Resolve();
             Slate = MaterialLibrary.Surface(Surface.Shingles, new Color(0.42f, 0.44f, 0.48f));
             Tiles = MaterialLibrary.Surface(Surface.Shingles, new Color(0.55f, 0.32f, 0.24f));
             Glass = MaterialLibrary.Surface(Surface.Glass, new Color(0.2f, 0.24f, 0.27f), 0.9f);
@@ -35,7 +36,6 @@ namespace Afterfall.Presentation
             FacadeRender = MaterialLibrary.City(CitySurfaces.FacadeRender, CityLook.Windows);
             FacadeConcrete = MaterialLibrary.City(CitySurfaces.FacadeConcrete, CityLook.Windows);
             FacadeStone = MaterialLibrary.City(CitySurfaces.FacadeStone, CityLook.Windows);
-            Roofing = MaterialLibrary.Surface(Surface.Concrete, new Color(0.5f, 0.5f, 0.5f));
             Lit = CityLights.Lamp;
             Display = MaterialLibrary.City(Surface.Plain, CityLook.Display);
             Glow = CityLights.StreetGlow;
@@ -110,10 +110,11 @@ namespace Afterfall.Presentation
                 Cell pair = At(position);
                 Frontage.Accents(pair.Close, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, metro: true);
                 HillsideArchitecture.Build(pair.Close, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, use, windows);
-                // On the lowest quality this is what stands a block away: a tower keeps its ribs, corners and bands, or it would change
-                // its look as one walks towards it.
-                Frontage.Accents(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, skyline: s.Floors < 9, metro: true);
-                HillsideArchitecture.Build(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, use, windows, far: true, ribbed: true);
+                // On the lowest quality this is what stands a block away: a house keeps its corners, bands, balconies and awning, a tower
+                // its ribs, or a whole street would change its look as one walks towards it.
+                Color wall = Frontage.Wall(s.Facade, style);
+                Frontage.Accents(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, skyline: s.Floors < 9, metro: true, wall: wall);
+                HillsideArchitecture.FromAfar(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, use, windows, wall);
             }
 
             /// <summary>The lamps a real light can stand in for, and where the chunk is (their state follows from their place).</summary>
@@ -269,10 +270,12 @@ namespace Afterfall.Presentation
                 Exterior(kit, shape, style, use, front, windows, p.Position.X * 7.1f + p.Position.Z * 3.3f, p.InteriorRevision >= 3);
                 Kit.Cell cell = kit.At(pos);
                 Shopfront.Build(cell.Close, cell.Signs, kit[Display], front, style, use, shape.Width, shape.Depth, p.InteriorRevision == 5);
-                Doorstep.FromAfar(cell.Close, front, style, shape.Width, shape.Depth, Dressed(shape, use, p.InteriorRevision >= 3), shape.HippedRoof ? p.GardenAt : (System.Func<float, float>)null,
-                    x => StructureVisuals.VariantAt(Doorstep.Hinges(p, shape, x)));
+                bool dressed = Dressed(shape, use, p.InteriorRevision >= 3);
+                int Leaf(float x) => StructureVisuals.VariantAt(Doorstep.Hinges(p, shape, x));
+                Doorstep.FromAfar(cell.Close, front, style, shape.Width, shape.Depth, dressed, shape.HippedRoof ? p.GardenAt : (System.Func<float, float>)null, Leaf);
+                HillsideArchitecture.DoorsFromAfar(cell.Far, front, style, shape.Width, shape.Depth, dressed, Leaf, Frontage.Wall(shape.Facade, style));
                 Shopfront.Panes(kit[Display], front, style, shape.Width, shape.Depth);
-                Shopfront.Far(cell.Far, front, style, use, shape.Depth, p.InteriorRevision == 5);
+                Shopfront.Far(cell.Far, front, style, use, shape.Width, shape.Depth, p.InteriorRevision == 5);
                 if (p.InteriorRevision == 5) kit.Front(pos, shape, style, use, windows);
                 else Frontage.Accents(kit[Wood], style, shape.Width, shape.Depth, shape.TotalHeight,
                     shape.Floors, shape.PitchedRoof, metro: p.InteriorRevision >= 4);
@@ -358,7 +361,7 @@ namespace Afterfall.Presentation
         private static void Exterior(Kit kit, BuildingPlans.CityShape s, int style, Programme use, StreetFront ground, WallWindows windows, float seedF, bool revised)
         {
             int seed = Mathf.Abs((int)seedF);
-            float hx = s.Width * 0.5f, hz = s.Depth * 0.5f, top = s.TotalHeight;
+            float top = s.TotalHeight;
             Material face = FacadeFor(s.Facade);
             if (face != null)
             {
@@ -379,23 +382,8 @@ namespace Afterfall.Presentation
                 HouseRoof.Build(kit[s.HippedRoof ? Tiles : Slate], kit[Brick], gables, kit[Wood], s.Width, s.Depth, top, s.HippedRoof, style & 7, true);
                 return;
             }
-            // The roof: membrane, coping on the parapet, and some plant.
-            MeshBuilder roof = kit[Roofing];
-            roof.Color = Color.white;
-            roof.Box(new Vector3(0f, s.RoofY + 0.02f, 0f), new Vector3(s.Width - 0.4f, 0.06f, s.Depth - 0.4f));
-            MeshBuilder coping = kit[Stone];
-            coping.Color = Tone(Color.white, 0.92f);
-            coping.Box(new Vector3(0f, top + 0.03f, hz - 0.15f), new Vector3(s.Width + 0.04f, 0.06f, 0.36f));
-            coping.Box(new Vector3(0f, top + 0.03f, -hz + 0.15f), new Vector3(s.Width + 0.04f, 0.06f, 0.36f));
-            coping.Box(new Vector3(hx - 0.15f, top + 0.03f, 0f), new Vector3(0.36f, 0.06f, s.Depth));
-            coping.Box(new Vector3(-hx + 0.15f, top + 0.03f, 0f), new Vector3(0.36f, 0.06f, s.Depth));
-            if (BuildingPlans.HasRoofPlant(s.Floors))
-            {
-                MeshBuilder m = kit[Paint];
-                m.Color = Tone(new Color(0.7f, 0.72f, 0.72f), 0.9f);
-                m.Box(new Vector3(hx * 0.4f, s.RoofY + 0.65f, -hz * 0.3f), new Vector3(2.2f, 1.3f, 1.5f));
-                m.Box(new Vector3(-hx * 0.35f, s.RoofY + 1.2f, hz * 0.25f), new Vector3(2.4f, 2.4f, 2.4f));
-            }
+            FlatRoof.Masonry(kit[Stone], s.Width, s.Depth, s.RoofY, top, Frontage.Finish(s.Facade, style));
+            if (BuildingPlans.HasRoofPlant(s.Floors)) FlatRoof.Machinery(kit[Casing], s.Width, s.Depth, s.RoofY);
         }
 
         // A lamp post on the kerb of a street: the frame faces the road, Side is 1 on the right of the street's direction.

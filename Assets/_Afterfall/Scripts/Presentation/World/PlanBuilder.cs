@@ -1025,7 +1025,6 @@ namespace Afterfall.Presentation
 
         private static void Roof(PlanKit kit, BuildingPlan p, Func<float, float> garden)
         {
-            float y = p.RoofY, hx = p.Width * 0.5f, hz = p.Depth * 0.5f;
             int style = Frontage.Style(p);
             if (FacadeWalls(p))
                 Frontage.Accents(kit[Mat(Surface.Plain, Color.white)], style, p.Width, p.Depth, p.TotalHeight, p.Floors, p.PitchedRoof, metro: p.DomesticRevision);
@@ -1043,24 +1042,8 @@ namespace Afterfall.Presentation
                 HouseRoof.Build(kit[Mat(Surface.Shingles, tone)], kit[Mat(Surface.Brick, Color.white)], gables, kit[Mat(Surface.Plain, Color.white)], p.Width, p.Depth, p.TotalHeight, p.HippedRoof, style & 7, true);
                 return;
             }
-            MeshBuilder tar = kit[Concrete];
-            tar.Color = new Color(0.55f, 0.55f, 0.55f, 0.9f);
-            tar.Box(new Vector3(0f, y + 0.02f, 0f), new Vector3(p.Width - 0.5f, 0.04f, p.Depth - 0.5f));
-            MeshBuilder coping = kit[Trim];
-            coping.Color = new Color(0.8f, 0.8f, 0.8f, 1f);
-            float cy = p.TotalHeight + 0.03f;
-            coping.Box(new Vector3(0f, cy, hz - 0.15f), new Vector3(p.Width + 0.04f, 0.06f, 0.38f));
-            coping.Box(new Vector3(0f, cy, -hz + 0.15f), new Vector3(p.Width + 0.04f, 0.06f, 0.38f));
-            coping.Box(new Vector3(hx - 0.15f, cy, 0f), new Vector3(0.38f, 0.06f, p.Depth));
-            coping.Box(new Vector3(-hx + 0.15f, cy, 0f), new Vector3(0.38f, 0.06f, p.Depth));
-            // Keep all plant inside the parapet, and where it is seen from the street (CityMesher.Exterior).
-            if (InCity(p) && !BuildingPlans.HasRoofPlant(p.Floors)) return;
-            MeshBuilder steel = kit[Steel];
-            steel.Color = new Color(.85f, .85f, .85f);
-            var plant = new Vector3(hx * .4f, y + .65f, -hz * .3f);
-            steel.Box(plant, new Vector3(2.2f, 1.3f, 1.5f), null, .03f);
-            steel.Box(plant + Vector3.up * .7f, new Vector3(1.6f, .1f, 1f));
-            steel.Box(new Vector3(-hx * .35f, y + 1.2f, hz * .25f), new Vector3(2.4f, 2.4f, 2.4f), null, .04f);
+            FlatRoof.Masonry(kit[FlatRoof.Stone], p.Width, p.Depth, p.RoofY, p.TotalHeight, Frontage.Finish(p.Facade, style));
+            if (!InCity(p) || BuildingPlans.HasRoofPlant(p.Floors)) FlatRoof.Machinery(kit[FlatRoof.Casing], p.Width, p.Depth, p.RoofY);
         }
 
         private static void Lettering(PlanKit kit, string title, Vector3 centre, Vector3 facing, float cap)

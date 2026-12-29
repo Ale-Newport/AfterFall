@@ -305,7 +305,7 @@ namespace Afterfall.Presentation
         /// </summary>
         private void SetUpDoorLeaf()
         {
-            float w = Def.SizeX - StructureModels.DoorHingeInset - 0.055f, h = Def.SizeY - 0.07f;
+            float w = Def.SizeX - StructureModels.DoorHingeInset - 0.055f, h = Def.SizeY - StructureModels.DoorHeadroom;
             var go = new GameObject("LeafCollider");
             go.transform.SetParent(_leaf, false);
             go.layer = Layers.Structure;

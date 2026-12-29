@@ -8,6 +8,9 @@ namespace Afterfall.Presentation
         // How far the underside of the eaves lies below the edge of the tiles.
         private const float Under = 0.01f;
 
+        // The boards along the eaves and up the gables: how high, and how far in front of the tiles' edge their middle and their face are.
+        private const float Board = 0.2f, BoardOut = 0.012f, BoardFace = BoardOut + 0.015f;
+
         /// <summary>Tiles, the chimneys' masonry, the gables in the colour their mesh has now, and the painted timber under the eaves (<paramref name="joinery"/>); without
         /// <paramref name="detailed"/> only the outline and a closed underside.</summary>
         public static void Build(MeshBuilder tiles, MeshBuilder masonry, MeshBuilder gables, MeshBuilder joinery, float width, float depth, float eave,
@@ -76,41 +79,42 @@ namespace Afterfall.Presentation
             Vector3 down = Vector3.down * Under;
             m.Quad(a + down, b + down, c + down, d + down);
             if (!detailed) return;
-            const float board = 0.17f;
-            m.Color = new Color(0.7f, 0.68f, 0.62f);
-            float x = b.x, z = c.z, y = a.y - board * 0.5f + 0.02f;
-            m.Box(new Vector3(0f, y, z + 0.012f), new Vector3(2f * x + 0.03f, board, 0.03f));
-            m.Box(new Vector3(0f, y, -z - 0.012f), new Vector3(2f * x + 0.03f, board, 0.03f));
+            // Weathered paint: a brighter white was a row of bright dashes under every roof from the next street on, where a board is less than a pixel high.
+            m.Color = new Color(0.4f, 0.385f, 0.34f);
+            float x = b.x, z = c.z, y = a.y - Board * 0.5f + 0.02f;
+            m.Box(new Vector3(0f, y, z + BoardOut), new Vector3(2f * x + 0.03f, Board, 0.03f));
+            m.Box(new Vector3(0f, y, -z - BoardOut), new Vector3(2f * x + 0.03f, Board, 0.03f));
             if (hipped)
             {
-                m.Box(new Vector3(x + 0.012f, y, 0f), new Vector3(0.03f, board, 2f * z));
-                m.Box(new Vector3(-x - 0.012f, y, 0f), new Vector3(0.03f, board, 2f * z));
+                m.Box(new Vector3(x + BoardOut, y, 0f), new Vector3(0.03f, Board, 2f * z));
+                m.Box(new Vector3(-x - BoardOut, y, 0f), new Vector3(0.03f, Board, 2f * z));
                 return;
             }
             foreach (float end in new[] { -1f, 1f })
                 foreach (Vector3 foot in new[] { new Vector3(end * x, a.y, -z), new Vector3(end * x, a.y, z) })
                 {
                     Vector3 slope = (end < 0f ? left : right) - foot;
-                    m.Box(foot + slope * 0.5f + new Vector3(end * 0.012f, -board * 0.4f, 0f), new Vector3(0.03f, board, slope.magnitude), Quaternion.LookRotation(slope));
+                    m.Box(foot + slope * 0.5f + new Vector3(end * BoardOut, -Board * 0.4f, 0f), new Vector3(0.03f, Board, slope.magnitude), Quaternion.LookRotation(slope));
                 }
         }
 
         private static void CrossGable(MeshBuilder tiles, MeshBuilder gables, float centre, float z,
             float eave, float rise, Color roofColour, Color endColour, bool detailed)
         {
+            // It stands on the board of the eaves, flush with its face. A hand's breadth farther out it hung in the air, open from below.
             const float halfWidth = 1.78f;
-            float peak = rise * 0.73f;
-            var left = new Vector3(centre - halfWidth, eave, z + 0.18f);
-            var right = new Vector3(centre + halfWidth, eave, z + 0.18f);
-            var tip = new Vector3(centre, eave + peak, z + 0.18f);
-            var back = Vector3.back * (z * 0.82f + 0.18f);
+            float peak = rise * 0.73f, face = detailed ? z + BoardFace + 0.003f : z;
+            var left = new Vector3(centre - halfWidth, eave, face);
+            var right = new Vector3(centre + halfWidth, eave, face);
+            var tip = new Vector3(centre, eave + peak, face);
+            Vector3 back = Vector3.back * (face - z * 0.18f);
             tiles.Color = roofColour;
             tiles.Quad(left, tip, tip + back, left + back);
             tiles.Quad(tip, right, right + back, tip + back);
             gables.Color = endColour;
             gables.Tri(left, right, tip);
             if (!detailed) return;
-            var vent = new Vector3(centre, eave + peak * 0.39f, z + 0.20f);
+            var vent = new Vector3(centre, eave + peak * 0.39f, face + 0.02f);
             gables.Color = new Color(0.25f, 0.22f, 0.19f);
             gables.Box(vent, new Vector3(0.58f, 0.45f, 0.06f));
             gables.Color = new Color(0.73f, 0.68f, 0.59f);

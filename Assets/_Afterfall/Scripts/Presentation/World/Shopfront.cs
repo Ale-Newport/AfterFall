@@ -28,6 +28,11 @@ namespace Afterfall.Presentation
             new Color(.36f, .3f, .2f), new Color(.016f, .09f, .095f), new Color(.2f, .095f, .03f), new Color(.075f, .03f, .06f)
         };
 
+        // The bronze of a lobby's front: nearly black, its posts tore the pale glass behind them into shapes like broken letters from the next street on.
+        private static readonly Color Bronze = new Color(.105f, .083f, .064f);
+
+        private static Color Paint(StreetFront front, int style) => front.Trade == GroundTrade.Lobby ? Bronze : Paints[(style >> 11) & 7];
+
         private static readonly Color[] Letters =
         {
             new Color(1f, .84f, .56f), new Color(1f, .93f, .8f), new Color(1f, .6f, .16f), new Color(1f, .3f, .16f), new Color(.45f, .95f, .85f)
@@ -53,6 +58,15 @@ namespace Afterfall.Presentation
                 case GroundTrade.Market: return "PUBLIC MARKET";
                 default: return front.Name;
             }
+        }
+
+        /// <summary>What the board that hangs out over the pavement says, on two lines: a pub's name, or what the shop sells, as over its door.</summary>
+        internal static (string First, string Second) Hanging(Programme use, int style)
+        {
+            int n = (style >> 9) & 0xffff;
+            string text = use == Programme.Pub ? PubNames[n % PubNames.Length] : use == Programme.MarketHall ? "PUBLIC MARKET" : ShopTrades[((n & 1) == 0 ? n / 7 : n / 2) % ShopTrades.Length];
+            int gap = text.LastIndexOf(' ');
+            return gap < 0 ? (text, "") : (text.Substring(0, gap), text.Substring(gap + 1));
         }
 
         // When the lights go out: 0 long shut, 1 late in the evening, 2 never, 3 at closing time (AfterfallFacade.hlsl).
@@ -181,8 +195,8 @@ namespace Afterfall.Presentation
             if (front.Trade == GroundTrade.None) return;
 
             bool lobby = front.Trade == GroundTrade.Lobby;
-            int pick = (style >> 11) & 7, hours = Hours(front, style);
-            Color paint = lobby ? new Color(.05f, .042f, .036f) : Paints[pick];
+            int hours = Hours(front, style);
+            Color paint = Paint(front, style);
             Color light = Color.Lerp(paint, new Color(.62f, .55f, .42f), lobby ? .16f : .24f), dark = Tone(paint, .6f);
             float a = front.From + 0.04f, b = front.To - 0.04f;
             glass.Color = new Color(1f, 1f, 1f, GlassCode(front, hours));
@@ -200,7 +214,7 @@ namespace Afterfall.Presentation
                 }
                 Box(light, bay - Half, bay + Half, Sill - 0.06f, Sill, -0.02f, 0.19f);
                 // The frame: posts, a transom at the height of the real window's, the head.
-                foreach (float x in Posts) Box(paint, bay + x - 0.035f, bay + x + 0.035f, Sill, Head, 0f, 0.12f);
+                foreach ((float from, float to) in Posts) Box(paint, bay + from, bay + to, Sill, Head, 0f, 0.12f);
                 Box(paint, bay - Half, bay + Half, 2.6f, 2.66f, 0f, 0.11f);
                 Box(paint, bay - Half, bay + Half, Head, 3.13f, 0f, 0.13f);
                 // The side lights.
@@ -268,36 +282,40 @@ namespace Afterfall.Presentation
             Sign(signs, title, new Vector3((a + b) * 0.5f, (bottom + top) * 0.5f, z + face + 0.012f), b - a - 0.7f, top - bottom, SignColour(front, style), ShopCode(hours));
         }
 
-        private static readonly float[] Posts = { -1.585f, -0.8f, 0.8f, 1.585f };
+        // From where to where the posts of a bay stand. The outer ones reach the pilasters: a slit of 2 cm there was a bright thread from afar.
+        // The inner ones are 11 cm wide, over the edges of the panes: one of 7 cm is less than a pixel from 55 m on.
+        private static readonly (float From, float To)[] Posts = { (-1.65f, -1.55f), (-0.855f, -0.745f), (0.745f, 0.855f), (1.55f, 1.65f) };
 
         private delegate void Slab(Color c, float x0, float x1, float y0, float y1, float d0, float d1);
 
         // The top of that band: well below the sills of the first floor.
         private const float BandTop = 3.83f;
 
-        // A public building: a painted band with its name over the ground floor and brick pillars between the bays.
+        // A public building: a painted band with its name over the ground floor and brick pillars between the bays. Without "signs" as it is seen a block away.
         private static void Public(Slab box, MeshBuilder signs, StreetFront front, Programme use, float width, float z)
         {
             bool civic = use == Programme.Hospital || use == Programme.Clinic;
             Color colour = civic ? new Color(.03f, .19f, .2f) : use == Programme.FireStation ? new Color(.34f, .03f, .012f) : new Color(.03f, .085f, .17f);
             float half = width * 0.5f;
             box(colour, -half - 0.07f, half + 0.07f, 3.05f, BandTop, -0.03f, 0.32f);
-            box(Color.Lerp(colour, Color.white, .3f), -half - 0.1f, half + 0.1f, BandTop, BandTop + 0.07f, -0.03f, 0.37f);
+            if (signs != null) box(Color.Lerp(colour, Color.white, .3f), -half - 0.1f, half + 0.1f, BandTop, BandTop + 0.07f, -0.03f, 0.37f);
             for (float x = -half; x <= half + 0.01f; x += BuildingPlans.CityBay)
             {
                 bool clear = true;
                 foreach (float door in front.Doors) clear &= Mathf.Abs(door - x) > 1.12f;
                 if (!clear) continue;
                 box(new Color(.24f, .085f, .05f), x - 0.195f, x + 0.195f, 0.3f, 3.05f, -0.03f, 0.27f);
-                box(new Color(.3f, .28f, .24f), x - 0.23f, x + 0.23f, -0.2f, 0.3f, -0.03f, 0.31f);
+                if (signs != null) box(new Color(.3f, .28f, .24f), x - 0.23f, x + 0.23f, -0.2f, 0.3f, -0.03f, 0.31f);
             }
             if (civic)
             {
                 box(colour, half - 0.08f, half + 0.08f, 3.65f, 5.13f, 0f, 1.42f);
+                if (signs == null) return;
                 signs.Color = new Color(1f, 1f, 1f, 0.85f);
                 signs.Box(new Vector3(half, 4.39f, z + 0.68f), new Vector3(0.19f, 1.05f, 0.3f));
                 signs.Box(new Vector3(half, 4.39f, z + 0.68f), new Vector3(0.19f, 0.3f, 1.05f));
             }
+            if (signs == null) return;
             // Read from across a wide street and along the wall: large, and with less light than a shop's name.
             Sign(signs, front.Name, new Vector3(0f, (3.05f + BandTop) * 0.5f, z + 0.332f), width - 1f, BandTop - 3.05f, SignColour(front, 0), 0.7f);
         }
@@ -350,13 +368,36 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>What still shows of a shopfront from the end of the street.</summary>
-        internal static void Far(MeshBuilder trim, StreetFront front, int style, Programme use, float depth, bool hillside)
+        internal static void Far(MeshBuilder trim, StreetFront front, int style, Programme use, float width, float depth, bool hillside)
         {
+            if (front.Trade == GroundTrade.Public)
+                Public((c, x0, x1, y0, y1, d0, d1) =>
+                {
+                    trim.Color = c;
+                    trim.Box(new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, depth * 0.5f + (d0 + d1) * 0.5f), new Vector3(x1 - x0, y1 - y0, d1 - d0));
+                }, null, front, use, width, depth * 0.5f);
             if (!Displays(front.Trade)) return;
             bool awning = hillside && HillsideArchitecture.HasAwning(use);
-            trim.Color = front.Trade == GroundTrade.Lobby ? new Color(.05f, .042f, .036f) : Paints[(style >> 11) & 7];
-            float bottom = awning ? 3.13f : 3.05f, top = awning ? 4.29f : 3.7f;
-            trim.Box(new Vector3((front.From + front.To) * 0.5f, (bottom + top) * 0.5f, depth * 0.5f + 0.14f), new Vector3(front.To - front.From - 0.1f, top - bottom, 0.3f));
+            Color paint = Paint(front, style), light = Color.Lerp(paint, new Color(.62f, .55f, .42f), front.Trade == GroundTrade.Lobby ? .16f : .24f);
+            float bottom = awning ? 3.13f : 3.05f, top = awning ? 4.29f : 3.7f, z = depth * 0.5f;
+            trim.Color = paint;
+            trim.Box(new Vector3((front.From + front.To) * 0.5f, (bottom + top) * 0.5f, z + 0.14f), new Vector3(front.To - front.From - 0.1f, top - bottom, 0.3f));
+            void Face(Color c, float x0, float x1, float y0, float y1, float off)
+            {
+                trim.Color = c;
+                trim.Quad(new Vector3(x0, y0, z + off), new Vector3(x1, y0, z + off), new Vector3(x1, y1, z + off), new Vector3(x0, y1, z + off));
+            }
+            // The riser under each window, its two inner posts, and the pilaster to the right of it with the posts beside that.
+            for (int i = 0; i < front.Bays.Count; i++)
+            {
+                float bay = front.Bays[i];
+                if (!Within(front, bay)) continue;
+                Face(paint, bay - Half, bay + Half, -0.2f, Sill, 0.14f);
+                for (int s = 1; s < 3; s++) Face(paint, bay + Posts[s].From, bay + Posts[s].To, Sill, bottom, 0.12f);
+                bool first = i == 0 || bay - front.Bays[i - 1] > BuildingPlans.CityBay + 0.1f || !Within(front, front.Bays[i - 1]), last = i + 1 == front.Bays.Count || front.Bays[i + 1] - bay > BuildingPlans.CityBay + 0.1f;
+                if (first) Face(light, bay - 1.96f, bay - 1.55f, -0.2f, bottom, 0.2f);
+                Face(light, bay + 1.55f, bay + (last ? 1.96f : BuildingPlans.CityBay - 1.55f), -0.2f, bottom, 0.2f);
+            }
         }
 
         private static Color Tone(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, 1f);
