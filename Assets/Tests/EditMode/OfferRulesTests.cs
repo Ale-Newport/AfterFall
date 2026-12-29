@@ -1,6 +1,7 @@
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Colony;
+using Afterfall.Domain.Construction;
 using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
@@ -50,6 +51,21 @@ namespace Afterfall.Tests
             Assert.IsTrue(OfferRules.Grave(GraveKind.Mound));
             Assert.IsFalse(OfferRules.Grave(GraveKind.Marked));
             Assert.IsFalse(OfferRules.Grave(GraveKind.Ashes));
+        }
+
+        [Test]
+        public void SandbagsOfTheArmy_AreJustThere_AndOnesOwnCanBeMended()
+        {
+            GameSession s = CorpseTests.Session(5);
+            Structure bags = StructureFactory.Create(s.World, s.Content.Building("sandbag_wall"), s.Player.Position, 0f, StructureState.Complete);
+            s.World.AddStructure(bags);
+            Assert.IsTrue(OfferRules.Structure(s, bags.Id), "one's own");
+            bags.PlayerBuilt = false;
+            Assert.IsFalse(OfferRules.Structure(s, bags.Id), "the army's");
+            Assert.IsFalse(OfferRules.Structure(s, EntityId.None), "one that has gone");
+            // Everything else the world puts down is for something.
+            foreach (Structure other in s.World.Structures.Values.Where(o => !o.PlayerBuilt && o.Id != bags.Id))
+                Assert.IsTrue(OfferRules.Structure(s, other.Id), other.DefId);
         }
 
         [Test]

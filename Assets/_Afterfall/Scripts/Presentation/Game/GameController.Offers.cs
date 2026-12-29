@@ -11,6 +11,7 @@ namespace Afterfall.Presentation
             switch (it)
             {
                 case ResourceNodeView node: return OfferRules.Node(Session, node.Id);
+                case StructureView thing: return OfferRules.Structure(Session, thing.Id);
                 case GraveView grave: return OfferRules.Grave(grave.Grave.Kind);
                 case CorpseView body: return OfferRules.Body(Session.World, body.Id);
                 case ColonistView someone: return OfferRules.Colonist(Session.World, someone.Id);
