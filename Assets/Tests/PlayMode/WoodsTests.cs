@@ -174,7 +174,7 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
-        public void ASownFieldIsSeenAsFarAsARipeOneAndFromAcrossTheFarm([Values(0f, 0.5f, 1f)] float growth)
+        public void AFieldIsSeenAsFarAsARipeOneAndFromAcrossTheFarm([Values(0f, 0.02f, 0.05f, 0.5f, 1f)] float growth)
         {
             var plot = new GameObject("Plot");
             var def = new BuildingDefinition { Id = "field_in_a_test", Visual = "field", SizeX = 2.2f, SizeY = 0.15f, SizeZ = 1.3f };
@@ -186,10 +186,11 @@ namespace Afterfall.Tests.PlayMode
             view.RefreshVisualState(new Structure { DefId = def.Id, State = StructureState.Complete, Crop = new CropState { SeedId = "wheat_seed", Growth = growth, Water = 80f } }, 0.02f, Vector3.zero, "grain");
             LODGroup group = plot.GetComponentsInChildren<LODGroup>().Single();
             LOD[] levels = group.GetLODs();
-            int shown = levels[levels.Length - 1].renderers.Count(r => r != null && r.gameObject.activeInHierarchy && r.GetComponent<MeshFilter>().sharedMesh != null);
+            int shown = levels[levels.Length - 1].renderers.Count(r => r != null && r.enabled && r.gameObject.activeInHierarchy && r.GetComponent<MeshFilter>().sharedMesh != null);
             float size = group.size * group.transform.lossyScale.y, gone = levels[levels.Length - 1].screenRelativeTransitionHeight;
             Object.DestroyImmediate(plot);
-            Assert.Greater(shown, 0, "the crop that was sown is drawn");
+            // Seed lies in the ground: a bed that has just been sown is bare.
+            Assert.AreEqual(growth >= CropPlants.Up ? 1 : 0, shown, "what has come up is drawn, and nothing before");
             // Low (0.65) and the strategic view (50 degrees).
             Assert.Greater(size * 0.65f / (2f * Mathf.Tan(25f * Mathf.Deg2Rad) * gone), 150f, "metres from which it is seen on Low");
         }

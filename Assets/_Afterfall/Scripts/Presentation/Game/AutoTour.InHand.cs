@@ -155,6 +155,7 @@ namespace Afterfall.Presentation
                 BuildingDefinition bed = s.Content.Building(plot.DefId);
                 Check(Mathf.Abs(sows.x) < bed.SizeX * 0.5f + 0.1f && Mathf.Abs(sows.z) < bed.SizeZ * 0.5f + 0.1f, $"The hand that sows is over the bed ({sows.x:0.0}, {sows.z:0.0} from its middle)");
                 Check(gc.Player.Rig.HeldItem == "wheat_seed" && plot.Crop != null && plot.Crop.Planted, $"Sowing it, {InHand(gc)} is in the hand");
+                Check(!gc.Sync.StructureViewOf(plot.Id).GetComponentsInChildren<MeshRenderer>().Any(r => r.enabled && r.sharedMaterial == WoodsKit.Crown), "Nothing green stands in the bed that is just being sown");
                 yield return Until(() => gc.Player.Rig.Action == BodyAction.None, 3f);
                 yield return Seconds(0.3f);
                 Check(gc.Player.Rig.HeldItem == picked, $"Then {InHand(gc)} is there again");
