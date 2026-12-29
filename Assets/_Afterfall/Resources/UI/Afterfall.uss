@@ -311,6 +311,7 @@
 .slot-key {
     position: absolute; left: 5px; top: 2px;
     font-size: 12px; -unity-font-style: bold; color: rgb(232, 220, 182);
+    -unity-text-outline-width: 1px; -unity-text-outline-color: rgba(0, 0, 0, 0.85);
     text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.95);
 }
 .slot-dur-track { position: absolute; left: 7px; right: 7px; bottom: 4px; height: 4px; background-color: rgba(0, 0, 0, 0.7); border-radius: 2px; }
