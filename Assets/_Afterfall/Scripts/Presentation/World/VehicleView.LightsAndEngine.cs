@@ -80,7 +80,7 @@ namespace Afterfall.Presentation
         }
 
         // One for all headlights.
-        private static Texture2D BeamCookie()
+        internal static Texture2D BeamCookie()
         {
             if (_beamCookie != null) return _beamCookie;
             _beamCookie = new Texture2D(Art.CarBeam.Size, Art.CarBeam.Size, TextureFormat.R16, false, true)

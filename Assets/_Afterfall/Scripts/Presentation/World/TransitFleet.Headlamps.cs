@@ -9,6 +9,10 @@ namespace Afterfall.Presentation
 
         private const int Beams = 4;
 
+        // How far a car's lamps want the road free, and where they look for it: ahead and a little to both sides.
+        private const float GlareClear = 14f;
+        private static readonly Vector2[] GlareRays = { Vector2.zero, new Vector2(-0.12f, 0f), new Vector2(0.12f, 0f) };
+
         private Light[] _beams;
         private readonly VehicleView.Commuter[] _lit = new VehicleView.Commuter[Beams];
         private readonly float[] _litAt = new float[Beams];
@@ -37,9 +41,11 @@ namespace Afterfall.Presentation
                     Light l = _beams[i] = new GameObject("Headlights").AddComponent<Light>();
                     l.transform.SetParent(transform, false);
                     l.type = LightType.Spot;
-                    l.range = 30f;
-                    l.spotAngle = 74f;
-                    l.innerSpotAngle = 30f;
+                    // The beam of the survivor's own car: even on the road, neither a white patch before the bumper nor a dark one.
+                    l.range = Art.CarBeam.TrafficRange;
+                    l.spotAngle = Art.CarBeam.Angle;
+                    l.innerSpotAngle = Art.CarBeam.Inner;
+                    l.cookie = VehicleView.BeamCookie();
                     l.color = new Color(1f, 0.93f, 0.8f);
                     l.shadows = LightShadows.None;
                     l.enabled = false;
@@ -51,8 +57,12 @@ namespace Afterfall.Presentation
                 bool on = i < count;
                 if (l.enabled != on) l.enabled = on;
                 if (!on) continue;
-                l.transform.SetPositionAndRotation(_lit[i].Root.TransformPoint(_lit[i].Headlight), _lit[i].Root.rotation * Quaternion.Euler(5f, 0f, 0f));
-                l.intensity = 11f * CityLights.Night * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(HeadlampStart, HeadlampReach, _litAt[i])));
+                Transform root = _lit[i].Root;
+                Vector3 lamp = root.TransformPoint(_lit[i].Headlight);
+                l.transform.SetPositionAndRotation(lamp + root.up * Art.CarBeam.Raise, root.rotation * Quaternion.Euler(Art.CarBeam.Dip, 0f, 0f));
+                // Behind another car or before a wall the eye gets used to the glare. One of them looks ahead each frame.
+                if (Time.frameCount % Beams == i) _lit[i].Glare = Mathf.Lerp(_lit[i].Glare, LampGlare.Open(lamp + root.forward * 0.6f, root.forward, GlareRays, GlareClear, 0.004f, 2), 1f - Mathf.Exp(-6f * Beams * Time.deltaTime));
+                l.intensity = Art.CarBeam.TrafficStrength * _lit[i].Glare * CityLights.Night * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(HeadlampStart, HeadlampReach, _litAt[i])));
                 _lit[i] = null;
             }
         }

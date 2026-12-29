@@ -31,6 +31,9 @@ namespace Afterfall.Presentation
             /// <summary>Where its headlights shine from, in its own frame.</summary>
             internal readonly Vector3 Headlight;
 
+            /// <summary>How much of their light they give, less right behind another car or before a wall (<see cref="LampGlare"/>).</summary>
+            internal float Glare = 1f;
+
             /// <summary>The middle of its roof, where a light bar stands, in its own frame.</summary>
             internal Vector3 Roof => _body.Kit.Figures.RoofMount.Local();
 
