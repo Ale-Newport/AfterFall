@@ -1169,10 +1169,11 @@ namespace Afterfall.Tests.EditMode
         /// and their outlines agree.
         /// </summary>
         [Test]
-        public void Wrecks_HaveTheSameOutline_AtEveryDistance([Range(0, 7)] int number, [Values] bool picked)
+        public void Wrecks_HaveTheSameOutline_AtEveryDistance([Range(0, 7)] int number, [Values] bool picked, [Values(0, 1, 2)] int level)
         {
             const float cell = 0.046f;
-            CarMesh near = CarForge.Wreck(number, 1, picked).Whole(true), far = CarForge.Wreck(number, 2, picked).Whole(true);
+            CarModel next = CarForge.Wreck(number, Math.Min(level + 1, 2), picked);
+            CarMesh near = level < 2 ? CarForge.Wreck(number, level, picked).Whole(true) : next.Whole(true), far = level < 2 ? next.Whole(true) : CarForge.Few(next);
             foreach (Vector3 way in new[] { -Vector3.UnitX, Vector3.UnitX, Vector3.UnitZ, -Vector3.UnitZ, Vector3.Normalize(new Vector3(-1f, 0.3f, 1f)), Vector3.Normalize(new Vector3(1f, 0.3f, -1f)) })
             {
                 int[] a = Picture(near, way, cell, out _), b = Picture(far, way, cell, out _);
@@ -1191,7 +1192,8 @@ namespace Afterfall.Tests.EditMode
                     return alone;
                 }
                 int goes = Alone(a, b), comes = Alone(b, a), all = a.Count(i => i != 0);
-                Assert.Less((goes + comes) / (float)all, 0.02f, $"wreck {number}{(picked ? ", picked clean" : "")}, from {way}: of {all} cells {goes} go and {comes} come");
+                // Only near by the seats have their springs, wires of eight millimetres, which are about a pixel wide where they go.
+                Assert.Less((goes + comes) / (float)all, level == 0 ? 0.025f : 0.02f, $"wreck {number}{(picked ? ", picked clean" : "")}, mesh {level} to the next, from {way}: of {all} cells {goes} go and {comes} come");
             }
         }
 
