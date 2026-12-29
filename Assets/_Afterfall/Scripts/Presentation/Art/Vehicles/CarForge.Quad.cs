@@ -74,14 +74,16 @@ namespace Afterfall.Presentation.Art
             Vector3 middle = p.SteeringWheel;
             Put(Rod(V(0f, 0.8f, 0.42f), V(0f, middle.Y - 0.02f, middle.Z + 0.02f), 0.025f, fine), black);
             float g = p.SteeringRadius;
-            Put(Tube(Bent(0.05f, 3, V(-g - 0.06f, middle.Y, middle.Z - 0.03f), V(-0.17f, middle.Y + 0.01f, middle.Z), V(-0.08f, middle.Y - 0.03f, middle.Z + 0.02f), V(0.08f, middle.Y - 0.03f, middle.Z + 0.02f), V(0.17f, middle.Y + 0.01f, middle.Z), V(g + 0.06f, middle.Y, middle.Z - 0.03f)), 0.011f, fine), CarPlans.Steel);
-            Both(Rod(V(-g + 0.06f, middle.Y + 0.004f, middle.Z - 0.016f), V(-g - 0.065f, middle.Y, middle.Z - 0.031f), 0.0175f, fine), CarPlans.Rubber);
+            // Near by the bar turns with the hands on it; the dial stays on the column.
+            CarPart bar = Near ? Turning(CarModel.Steering, middle, Vector3.UnitY, CarGrips.BarTurn) : body;
+            bar.Mesh.Add(Tube(Bent(0.05f, 3, V(-g - 0.06f, middle.Y, middle.Z - 0.03f), V(-0.17f, middle.Y + 0.01f, middle.Z), V(-0.08f, middle.Y - 0.03f, middle.Z + 0.02f), V(0.08f, middle.Y - 0.03f, middle.Z + 0.02f), V(0.17f, middle.Y + 0.01f, middle.Z), V(g + 0.06f, middle.Y, middle.Z - 0.03f)), 0.011f, fine).Dress(CarPlans.Steel));
+            Twice(bar, Rod(V(-g + 0.06f, middle.Y + 0.004f, middle.Z - 0.016f), V(-g - 0.065f, middle.Y, middle.Z - 0.031f), 0.0175f, fine).Dress(CarPlans.Rubber));
             if (_level < 2)
             {
-                Both(Tube(new[] { V(-0.2f, middle.Y - 0.004f, middle.Z + 0.03f), V(-g, middle.Y - 0.014f, middle.Z + 0.04f), V(-g - 0.06f, middle.Y - 0.014f, middle.Z + 0.02f) }, 0.006f, 5), CarPlans.Steel);
+                Twice(bar, Tube(new[] { V(-0.2f, middle.Y - 0.004f, middle.Z + 0.03f), V(-g, middle.Y - 0.014f, middle.Z + 0.04f), V(-g - 0.06f, middle.Y - 0.014f, middle.Z + 0.02f) }, 0.006f, 5).Dress(CarPlans.Steel));
                 Put(Cushion(V(0.15f, 0.1f), V(0.13f, 0.08f), 0.05f, 0.015f, 0.003f).Moved(Set(V(0f, middle.Y - 0.02f, middle.Z + 0.03f), -25f)), black);
                 Matrix4x4 board = Matrix4x4.CreateRotationX(65f * MathF.PI / 180f) * Matrix4x4.CreateTranslation(0f, middle.Y + 0.027f, middle.Z + 0.009f);
-                if (Near) Dial(board, V(0f, 0f), 0.032f, 6, 0.05f);
+                if (Near) Dial(board, V(0f, 0f), 0.032f, QuadStrokes, 0f, CarModel.Speed);
             }
             NumberPlate(body, V(0f, 0.66f, -0.985f), false);
             Put(Box(V(0f, 0.66f, -0.977f), V(0.3f, 0.145f, 0.006f), 0f), black);

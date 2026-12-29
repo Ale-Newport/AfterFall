@@ -147,6 +147,13 @@ namespace Afterfall.Presentation.Art
         /// <summary>The light bar of the vehicles that are built for one: a part by itself, for it can be taken off.</summary>
         public CarPart Bar;
 
+        /// <summary>
+        /// Near by, what turns while somebody drives: the steering wheel or handlebar (<see cref="Steering"/>), and the needles of the
+        /// two large dials (<see cref="Speed"/>, <see cref="Revs"/>) and of the small one for the tank (<see cref="Fuel"/>). Each lies as it stands with the wheel straight and at nought.
+        /// </summary>
+        public readonly List<CarPart> Turning = new List<CarPart>();
+        public const string Steering = "Steering", Speed = "Speed", Revs = "Revs", Fuel = "Fuel";
+
         /// <summary>A wheel of the left and of the right side, turning about x at the origin.</summary>
         public CarPart WheelLeft, WheelRight;
 
@@ -178,6 +185,7 @@ namespace Afterfall.Presentation.Art
             }
         }
 
+        /// <summary>The body and what opens on it.</summary>
         public IEnumerable<CarPart> Parts()
         {
             yield return Body;
@@ -187,11 +195,12 @@ namespace Afterfall.Presentation.Art
             if (Glovebox != null) yield return Glovebox;
         }
 
-        /// <summary>Everything in one mesh with all of it shut, with or without the wheels.</summary>
+        /// <summary>Everything in one mesh with all of it shut and at rest, with or without the wheels.</summary>
         public CarMesh Whole(bool wheels)
         {
             var m = new CarMesh();
             foreach (CarPart p in Parts()) m.Add(p.Mesh);
+            foreach (CarPart p in Turning) m.Add(p.Mesh);
             if (!wheels || WheelLeft == null) return m;
             foreach (Vector3 at in Figures.Wheels) m.Add((at.X < 0f ? WheelLeft : WheelRight).Mesh.Moved(Matrix4x4.CreateTranslation(at)));
             return m;

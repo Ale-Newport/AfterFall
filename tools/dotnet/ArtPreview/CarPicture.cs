@@ -78,6 +78,8 @@ internal sealed class CarPicture
             foreach (CarPlate plate in car.Figures.Plates)
                 if (plate.On == part.Name && car.Level < 2) Add(CarForge.Number(plate, "MB-2187"), m, look);
         }
+        // As if it drove at half its dials' reach.
+        foreach (CarPart part in car.Turning) Add(part.Mesh, part.Pose(part.Name == CarModel.Steering ? steer / 30f : 0.5f) * pose, look);
         // The mesh of few faces has its wheels on it.
         if (car.WheelLeft == null) return;
         foreach (Vector3 at in car.Figures.Wheels)

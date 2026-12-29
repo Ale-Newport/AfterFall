@@ -86,6 +86,9 @@ namespace Afterfall.Presentation
         /// <summary>Which way a palm faces now (world).</summary>
         public Vector3 PalmDirection(bool right) => (right ? _wristR : _wristL).TransformDirection(PalmLocal(right));
 
+        /// <summary>Which way the fingers leave a palm now (world), however far they are closed.</summary>
+        public Vector3 FingerDirection(bool right) => (right ? _wristR : _wristL).TransformDirection(FingersLocal(right));
+
         private Vector3 PalmLocal(bool right) => _skin != null ? (right ? _skin.PalmR : _skin.PalmL) : (right ? Vector3.left : Vector3.right);
         private Vector3 FingersLocal(bool right) => _skin != null ? (right ? _skin.FingersR : _skin.FingersL) : Vector3.down;
 

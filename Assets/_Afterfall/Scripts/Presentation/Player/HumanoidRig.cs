@@ -104,7 +104,7 @@ namespace Afterfall.Presentation
         private int _variant;
         private float _hipX;
         private bool _seated;
-        private float _seatFootDrop, _seatFootForward;
+        private float _seatFootDrop, _seatFootForward, _seatRecline;
         private float _phase;
         private float _gait, _crouchGait, _limpGait, _turnPhase, _idleT;
 
@@ -362,13 +362,14 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Sitting (driving): hips on the seat, feet forward on the pedals or footrests, hands
-        /// on the wheel or handlebars. The rig's origin is the seat's floor point.
+        /// on the wheel or handlebars, the back leaning by <paramref name="recline"/> degrees. The rig's origin is the seat's floor point.
         /// </summary>
-        public void SetSeated(bool seated, float footDrop = 0f, float footForward = 0.5f)
+        public void SetSeated(bool seated, float footDrop = 0f, float footForward = 0.5f, float recline = 18f)
         {
             _seated = seated;
             _seatFootDrop = footDrop;
             _seatFootForward = footForward;
+            _seatRecline = recline;
         }
 
         public bool Seated => _seated;
@@ -384,7 +385,7 @@ namespace Afterfall.Presentation
             var pose = new Pose
             {
                 Pelvis = new Vector3(0f, 0.3f, -0.02f),
-                PelvisRot = new Vector3(-18f, 0f, 0f),
+                PelvisRot = new Vector3(-_seatRecline, 0f, 0f),
                 ChestRot = new Vector3(2f + breath * 0.8f, 0f, 0f),
                 HeadRot = new Vector3(2f, Mathf.Sin(_time * 0.31f) * 6f, 0f),
                 FootL = new Vector3(-(_hipX + 0.04f), CharacterLayout.AnkleY - _seatFootDrop, _seatFootForward),

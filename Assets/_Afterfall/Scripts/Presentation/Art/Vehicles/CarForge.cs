@@ -98,6 +98,7 @@ namespace Afterfall.Presentation.Art
         {
             var all = new List<CarMesh>();
             foreach (CarPart part in _model.Parts()) all.Add(part.Mesh);
+            foreach (CarPart part in _model.Turning) all.Add(part.Mesh);
             if (_model.Bar != null) all.Add(_model.Bar.Mesh);
             CarShade.Bake(all, Near ? 0.045f : 0.07f, true);
             CarShade.Bake(new[] { _model.WheelLeft.Mesh }, 0.028f, false);

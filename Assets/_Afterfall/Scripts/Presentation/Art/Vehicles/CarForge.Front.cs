@@ -19,7 +19,9 @@ namespace Afterfall.Presentation.Art
 
         private void Lamp(Skin skin, LampPlan lamp, Func<CarVertex, Vector2> view, Func<CarVertex, bool> only)
         {
-            CarSheet cover = skin.Cut(view, lamp.Region, only).Out;
+            bool housed = lamp.Bowl > 0f && _level < 2;
+            // A bowl needs room behind the skin; behind a mere cover the lining goes on, or the lit lamp would glow in the cabin.
+            CarSheet cover = _wreck || housed ? skin.Cut(view, lamp.Region, only).Out : skin.Out.Cut(view, lamp.Region, only);
             if (cover.Empty) return;
             CarRim rim = cover.Rim(view, lamp.Region);
             CarPart body = _model.Body;
@@ -30,7 +32,6 @@ namespace Afterfall.Presentation.Art
                 Twice(body, cover.Raised(_level < 2 ? -0.04f : -0.002f).Dress(CarPlans.Under.Tinted(0.4f)));
                 return;
             }
-            bool housed = lamp.Bowl > 0f && _level < 2;
             if (_level < 2) Twice(body, CarSheet.Band(rim, new[] { V(-0.005f, -0.006f), V(-0.003f, 0.001f), V(0.003f, 0.0005f) }).Dress(CarPlans.Black));
             if (!housed)
             {

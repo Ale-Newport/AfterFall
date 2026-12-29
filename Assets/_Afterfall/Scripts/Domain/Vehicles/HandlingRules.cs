@@ -29,6 +29,17 @@ namespace Afterfall.Domain.Vehicles
             return (float)Math.Min(mostDegrees, follow * 1.15 + 4.0);
         }
 
+        /// <summary>
+        /// Where the wheel stands (-1 left .. 1 right) in a vehicle that has swung round by some degrees over some meters; backing up
+        /// counts as less than nothing.
+        /// </summary>
+        public static float SteerFor(float turned, float metres, float wheelbase, float mostDegrees)
+        {
+            if (Math.Abs(metres) < 0.001f || mostDegrees <= 0f) return 0f;
+            double angle = Math.Atan(wheelbase * turned * Math.PI / 180.0 / metres) * 180.0 / Math.PI;
+            return (float)Math.Max(-1.0, Math.Min(1.0, angle / mostDegrees));
+        }
+
         /// <summary>The wheel in the driver's hands, -1..1, one step nearer to where they want it.</summary>
         public static float Steer(float now, float wanted, float dt)
         {

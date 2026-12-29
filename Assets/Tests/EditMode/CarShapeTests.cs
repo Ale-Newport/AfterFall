@@ -75,7 +75,7 @@ namespace Afterfall.Tests.EditMode
                 int count = m.Whole(true).Triangles;
                 Assert.Less(count, most[level], $"triangles at level {level}");
                 var wrong = new Dictionary<string, float>();
-                foreach (CarPart part in m.Parts().Append(m.WheelLeft).Append(m.WheelRight))
+                foreach (CarPart part in m.Parts().Concat(m.Turning).Append(m.WheelLeft).Append(m.WheelRight))
                 {
                     foreach (CarVertex v in part.Mesh.Vertices)
                     {
@@ -502,6 +502,72 @@ namespace Afterfall.Tests.EditMode
             Assert.IsTrue(f.Eye.X > f.CabinLow.X && f.Eye.X < f.CabinHigh.X && f.Eye.Y < f.CabinHigh.Y && f.Eye.Z > f.CabinLow.Z && f.Eye.Z < f.CabinHigh.Z, "the eyes are out of the rain");
         }
 
+        /// <summary>
+        /// Whoever looks round in the seat does not see the tail lamps from within: the lining goes on behind them. (Lit they would
+        /// glow in the cabin.)
+        /// </summary>
+        [Test]
+        public void TailLamps_AreNotSeenFromTheCabin([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual);
+            if (visual == "atv") return;
+            var faces = new List<(Vector3 A, Vector3 B, Vector3 C, bool Lamp)>();
+            foreach (CarPart part in m.Parts())
+                for (int t = 0; t < part.Mesh.Solid.Count; t += 3)
+                {
+                    CarVertex a = part.Mesh.Vertices[part.Mesh.Solid[t]];
+                    int light = (int)a.K.Y;
+                    faces.Add((a.P, part.Mesh.Vertices[part.Mesh.Solid[t + 1]].P, part.Mesh.Vertices[part.Mesh.Solid[t + 2]].P,
+                        a.P.Z < m.Figures.Seat.Z - 0.5f && (CarStuff)(int)a.K.X == CarStuff.Lens && light >= (int)CarLight.HeadLeft && light <= (int)CarLight.Reverse));
+                }
+            var lamps = faces.Where(f => f.Lamp && Vector3.Cross(f.B - f.A, f.C - f.A).Length() > 2e-5f).ToArray();
+            Assert.Greater(lamps.Length, 3);
+            foreach ((float aside, float up) in new[] { (0f, 0f), (0.2f, 0.05f), (0.4f, 0f) })
+            {
+                Vector3 eye = m.Figures.Eye + new Vector3(aside, up, 0f);
+                var bare = lamps.Where(l =>
+                {
+                    // Crosses leaves out the last fiftieth of the way: this asks up to a finger before the lamp.
+                    Vector3 to = eye + ((l.A + l.B + l.C) / 3f - eye) * (0.996f / 0.98f);
+                    return !faces.Any(f => !f.Lamp && Crosses(eye, to, f.A, f.B, f.C));
+                }).ToArray();
+                // Through the slit beside a rear door a hair of one may show.
+                Assert.Less(bare.Length, lamps.Length * 0.025f, $"pieces of the lamps show in the cabin, of {lamps.Length}, at " + string.Join(" ", bare.Select(l => (l.A + l.B + l.C) / 3f).Take(4)));
+            }
+        }
+
+        /// <summary>In each mirror on their own side the driver sees the road at the foot of the glass, the sky at its head, and what stands behind between them.</summary>
+        [Test]
+        public void Mirrors_ShowTheRoadBehind([ValueSource(nameof(Bodies))] string visual)
+        {
+            CarModel m = Car(visual);
+            if (visual == "atv") return;
+            Vector3 eye = m.Figures.Eye;
+            int glasses = 0;
+            foreach (CarPart part in m.Parts())
+                foreach (IGrouping<int, CarVertex> glass in part.Mesh.Vertices.Where(v => (CarStuff)(int)v.K.X == CarStuff.Mirror && v.N.Z < -0.5f).GroupBy(v => MathF.Abs(v.P.X) < 0.2f ? 0 : MathF.Sign(v.P.X)))
+                {
+                    glasses++;
+                    // How high above the level the eyes look by way of the glass, and how far aside from straight back.
+                    (float Up, float Aside, float Y)[] seen = glass.Select(v =>
+                    {
+                        Vector3 to = Vector3.Reflect(Vector3.Normalize(v.P - eye), v.N);
+                        return (MathF.Asin(to.Y) * 180f / MathF.PI, MathF.Atan2(to.X, -to.Z) * 180f / MathF.PI, v.P.Y);
+                    }).OrderBy(t => t.Item3).ToArray();
+                    string which = $"{part.Name} {glass.Key}: from {seen[0].Up:0.0} to {seen[^1].Up:0.0} degrees up, {seen.Min(t => t.Aside):0} to {seen.Max(t => t.Aside):0} aside";
+                    if (glass.Key == 1)
+                    {
+                        // Set like the other one; from the far seat it still shows the horizon.
+                        Assert.IsTrue(seen[0].Up < 0f && seen[^1].Up > 3f, which);
+                        continue;
+                    }
+                    Assert.IsTrue(seen[0].Up is < -0.5f and > -9f, which);
+                    Assert.IsTrue(seen[^1].Up is > 5.5f and < 13f, which);
+                    Assert.IsTrue(seen.All(t => MathF.Abs(t.Aside) < 24f), which);
+                }
+            Assert.AreEqual(3, glasses);
+        }
+
         /// <summary>The angle from the level at which a point is seen, in degrees; below is negative.</summary>
         private static float Height(Vector3 eye, Vector3 at) => MathF.Atan2(at.Y - eye.Y, new Vector2(at.X - eye.X, at.Z - eye.Z).Length()) * 180f / MathF.PI;
 
@@ -511,7 +577,7 @@ namespace Afterfall.Tests.EditMode
         {
             CarModel m = Car(visual);
             CarFigures f = m.Figures;
-            CarMesh body = m.Body.Mesh;
+            CarMesh body = m.Body.Mesh, wheel = m.Turning.Single(p => p.Name == CarModel.Steering).Mesh;
             float rim = MathF.Cos(f.SteeringLean * MathF.PI / 180f) * f.SteeringRadius;
             if (visual == "atv")
             {
@@ -521,12 +587,13 @@ namespace Afterfall.Tests.EditMode
             foreach ((float up, float aside) in new[] { (5f, 0f), (1f, -8f), (0f, 0f), (0f, 15f), (-3f, 0f), (-5f, 12f) })
             {
                 Vector3 to = f.Eye + new Vector3(MathF.Sin(aside * MathF.PI / 180f), MathF.Tan(up * MathF.PI / 180f), MathF.Cos(aside * MathF.PI / 180f)) * 1.6f;
-                for (int t = 0; t < body.Solid.Count; t += 3)
-                {
-                    CarVertex a = body.Vertices[body.Solid[t]];
-                    if ((CarStuff)(int)a.K.X == CarStuff.Wiper) continue;
-                    Assert.IsFalse(Crosses(f.Eye, to, a.P, body.Vertices[body.Solid[t + 1]].P, body.Vertices[body.Solid[t + 2]].P), $"{(CarStuff)(int)a.K.X} at {a.P} stands in the view {up} degrees up and {aside} aside");
-                }
+                foreach (CarMesh mesh in new[] { body, wheel })
+                    for (int t = 0; t < mesh.Solid.Count; t += 3)
+                    {
+                        CarVertex a = mesh.Vertices[mesh.Solid[t]];
+                        if ((CarStuff)(int)a.K.X == CarStuff.Wiper) continue;
+                        Assert.IsFalse(Crosses(f.Eye, to, a.P, mesh.Vertices[mesh.Solid[t + 1]].P, mesh.Vertices[mesh.Solid[t + 2]].P), $"{(CarStuff)(int)a.K.X} at {a.P} stands in the view {up} degrees up and {aside} aside");
+                    }
             }
             Assert.IsTrue(Height(f.Eye, f.SteeringWheel + new Vector3(0f, rim, 0f)) is < -5f and > -20f, "the rim of the wheel ends below the road");
             Vector3[] dials = body.Vertices.Where(v => (CarStuff)(int)v.K.X == CarStuff.Dial && MathF.Abs(v.P.X - f.Eye.X) < 0.2f).Select(v => v.P).ToArray();
@@ -654,7 +721,7 @@ namespace Afterfall.Tests.EditMode
             CarModel m = Car(visual, level);
             Vector3 eye = m.Figures.Eye;
             int inside = 0, wet = 0, skin = 0, dry = 0;
-            foreach (CarPart part in m.Parts())
+            foreach (CarPart part in m.Parts().Concat(m.Turning))
                 foreach (CarVertex v in part.Mesh.Vertices)
                 {
                     bool roofed = v.K.Z < 0f;

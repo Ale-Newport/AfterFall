@@ -14,6 +14,9 @@ namespace Afterfall.Presentation
         private JunctionLights _signals;
         internal Transform LocalBody(int index) => _local[_game.Session.Traffic.Cars[index].Slot]?.Root;
 
+        /// <summary>How the driver of a car of the traffic holds its wheel; null where none is seen.</summary>
+        internal VehicleView.Grasp? HeldIn(StreetTraffic.Car car) => _local[car.Slot]?.Held;
+
         private void OnDestroy()
         {
             StopSound();

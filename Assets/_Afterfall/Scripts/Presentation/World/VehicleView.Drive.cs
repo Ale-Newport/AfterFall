@@ -45,6 +45,26 @@ namespace Afterfall.Presentation
         /// <summary>The front wheels' angle now (degrees).</summary>
         public float WheelAngle { get; private set; }
 
+        /// <summary>
+        /// How far the driver's hands have turned the wheel (-1 left .. 1 right): the steering as it reaches the front wheels, not the
+        /// key, which would throw the hands from one side to the other in a single frame; evened out between the physics steps.
+        /// </summary>
+        public float HandsTurn { get; private set; }
+
+        private float _kmhShown, _rpmShown;
+
+        /// <summary>The steering wheel follows the hands, the needles what they measure, a little late; with the engine off that of the revs rests.</summary>
+        private void UpdateDials(VehicleState v, float dt)
+        {
+            // Nobody has been near enough to see any of it.
+            if (_body.Steering == null) return;
+            HandsTurn = Mathf.Lerp(HandsTurn, _hands, 1f - Mathf.Exp(-30f * dt));
+            float late = 1f - Mathf.Exp(-10f * dt);
+            _kmhShown = Mathf.Lerp(_kmhShown, Mathf.Abs(ForwardSpeed) * 3.6f, late);
+            _rpmShown = Mathf.Lerp(_rpmShown, v.EngineOn ? Rpm : 0f, late);
+            _body.Turn(HandsTurn, _kmhShown / (IsAtv ? Art.CarForge.QuadSpeedEnd : Art.CarForge.SpeedEnd), _rpmShown / Art.CarForge.RevsEnd, v.Fuel / Mathf.Max(1f, VehicleFitRules.FuelCapacity(v, Def, _gc.Session.Content.Items)));
+        }
+
         /// <summary>One physics step with somebody at the wheel, or rolling to a stop without.</summary>
         private void Drive(VehicleState v, bool driven, float fwd)
         {

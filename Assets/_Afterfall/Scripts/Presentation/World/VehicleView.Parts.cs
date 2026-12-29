@@ -123,61 +123,44 @@ namespace Afterfall.Presentation
             if (door >= 0 && door < _doorLatch.Length) _doorLatch[door] = seconds;
         }
 
-        /// <summary>Hands on the wheel (world points) for the seated driver.</summary>
-        public void SteeringGrips(out Vector3 left, out Vector3 right)
-        {
-            SteeringHolds(out HandHold l, out HandHold r);
-            left = l.Point;
-            right = r.Point;
-        }
-
-        /// <summary>
-        /// The driver's holds on the wheel: on the rim at twenty to three, palms toward the wheel and its
-        /// centre, fingers up along the rim; on a quad bike's grips, palms down, fingers forward.
-        /// </summary>
+        /// <summary>The driver's holds on the wheel, or on a quad bike's grips; they follow the steering (<see cref="Art.CarGrips"/>).</summary>
         public void SteeringHolds(out HandHold left, out HandHold right)
         {
-            GripPoints(out Vector3 l, out Vector3 r);
-            Vector3 centre = transform.TransformPoint(Figures.SteeringWheel.Local());
-            if (IsAtv)
-            {
-                Vector3 fwd = transform.rotation * Quaternion.Euler(0f, Steer * 25f, 0f) * Vector3.forward;
-                left = new HandHold(l, -transform.up, fwd);
-                right = new HandHold(r, -transform.up, fwd);
-                return;
-            }
-            Quaternion tilt = transform.rotation * Quaternion.Euler(Figures.SteeringLean, 0f, 0f);
-            Vector3 away = tilt * Vector3.forward, wheelUp = tilt * Vector3.up;
-            left = RimHold(l, centre, away, wheelUp);
-            right = RimHold(r, centre, away, wheelUp);
+            left = Hold(transform, Grip(false));
+            right = Hold(transform, Grip(true));
         }
 
-        private static HandHold RimHold(Vector3 at, Vector3 centre, Vector3 away, Vector3 wheelUp)
-        {
-            Vector3 inward = (centre - at).normalized;
-            Vector3 along = Vector3.Cross(away, inward);
-            if (Vector3.Dot(along, wheelUp) < 0f) along = -along;
-            return new HandHold(at, (away + inward).normalized, along);
-        }
+        /// <summary>How the fists of <paramref name="driver"/> lie round the rim or the grips now.</summary>
+        internal Grasp HeldBy(HumanoidRig driver) => new Grasp(driver, transform, Grip(false), Grip(true));
 
-        private void GripPoints(out Vector3 left, out Vector3 right)
+        private Art.CarGrip Grip(bool right) => IsAtv ? Art.CarGrips.Bar(Figures, right, HandsTurn) : Art.CarGrips.Rim(Figures, right, HandsTurn);
+
+        private static HandHold Hold(Transform root, Art.CarGrip g) =>
+            new HandHold(root.TransformPoint(g.Point.Local()), root.TransformDirection(g.Palm.Local()), root.TransformDirection(g.Fingers.Local()));
+
+        /// <summary>A driver's hands measured on the figure as it is seen, against what they hold; of both the worse.</summary>
+        internal readonly struct Grasp
         {
-            // The wheel turns with the steering: the grips orbit its centre.
-            Vector3 centre = Figures.SteeringWheel.Local();
-            float r = Figures.SteeringRadius;
-            if (IsAtv)
+            /// <summary>From the palm to its place (m); between the fist's own axis and the rim; between the palm and the way it should face (degrees).</summary>
+            public readonly float Gap, Askew, Palm;
+
+            public Grasp(HumanoidRig driver, Transform root, Art.CarGrip left, Art.CarGrip right)
             {
-                // Handlebars swing about the steering column: turning right brings the left grip forward.
-                Quaternion bar = Quaternion.Euler(0f, Steer * 25f, 0f);
-                left = transform.TransformPoint(centre + bar * new Vector3(-r, 0f, 0f));
-                right = transform.TransformPoint(centre + bar * new Vector3(r, 0f, 0f));
-                return;
+                Gap = Askew = Palm = 0f;
+                foreach (bool r in new[] { false, true })
+                {
+                    Art.CarGrip g = r ? right : left;
+                    Vector3 palm = root.InverseTransformDirection(driver.PalmDirection(r)), fingers = root.InverseTransformDirection(driver.FingerDirection(r));
+                    Gap = Mathf.Max(Gap, Vector3.Distance(driver.GripPoint(r), root.TransformPoint(g.Point.Local())));
+                    Askew = Mathf.Max(Askew, Vector3.Angle(Vector3.Cross(fingers, palm) * (r ? -1f : 1f), g.Along.Local()));
+                    Palm = Mathf.Max(Palm, Vector3.Angle(palm, g.Palm.Local()));
+                }
             }
-            // Turning right (clockwise) raises the left hand and lowers the right.
-            float a = Steer * 70f * Mathf.Deg2Rad;
-            Quaternion tilt = Quaternion.Euler(Figures.SteeringLean, 0f, 0f);
-            left = transform.TransformPoint(centre + tilt * new Vector3(-Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0f));
-            right = transform.TransformPoint(centre + tilt * new Vector3(Mathf.Cos(a) * r, -Mathf.Sin(a) * r, 0f));
+
+            /// <summary>Both fists are closed round it.</summary>
+            public bool Holds(float gap, float askew) => Gap < gap && Askew < askew && Palm < 35f;
+
+            public override string ToString() => $"within {Gap * 100f:0.0} cm of their places, the fists {Askew:0}° askew to what they hold, the palms off by {Palm:0}°";
         }
 
         /// <summary>

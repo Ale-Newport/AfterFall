@@ -52,7 +52,9 @@ namespace Afterfall.Presentation
             _velocity = Vector3.zero;
             _verticalSpeed = 0f;
             bool atv = v.Def.Category == Afterfall.Domain.Vehicles.VehicleCategory.Atv;
-            Rig.SetSeated(true, atv ? 0.32f : 0f, atv ? 0.12f : 0.5f);
+            // Astride a saddle there is no backrest: leaning back as in a car would put the outer grip out of reach.
+            if (atv) Rig.SetSeated(true, 0.32f, 0.12f, 0f);
+            else Rig.SetSeated(true);
             Rig.SetHeldItem(null);
         }
 
@@ -453,7 +455,7 @@ namespace Afterfall.Presentation
             }
             if (Vehicle != null)
             {
-                Rig.SetSteer(Vehicle.Steer);
+                Rig.SetSteer(Vehicle.HandsTurn);
                 // Hands on the rim (or the quad's grips), turning with the steering.
                 Vehicle.SteeringHolds(out HandHold gripL, out HandHold gripR);
                 Rig.SetGrips(gripL, gripR);

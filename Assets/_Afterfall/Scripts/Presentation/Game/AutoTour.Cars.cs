@@ -413,6 +413,55 @@ namespace Afterfall.Presentation
 
         // ------------------------------------------------------------------ at the wheel
 
+        /// <summary>
+        /// The road in the headlights, from above the roof: lit from the bumper on without burning out to white, and fifteen metres
+        /// ahead one still sees by them.
+        /// </summary>
+        private IEnumerator HeadlightsOnTheRoad(GameController gc, VehicleView car, string name)
+        {
+            Film(gc, true);
+            DrivingFilm(gc, car, new Vector3(0f, 3.2f, 0.5f), new Vector3(0f, 0f, 12f), 60f);
+            yield return Still(name);
+            Camera camera = gc.CameraRig.Camera;
+            int white = 0, all = 0;
+
+            // How light the road is so far ahead of the bumper (linear, 0 to 1): the middle one of many places, so that no crack or line counts.
+            float Road(float from, float to)
+            {
+                var light = new List<float>();
+                white = all = 0;
+                for (float ahead = from; ahead <= to; ahead += 0.25f)
+                    for (float aside = -1f; aside <= 1f; aside += 0.2f)
+                    {
+                        Vector3 at = camera.WorldToScreenPoint(Ground(gc, car.transform.TransformPoint(new Vector3(aside, 0f, car.Def.SizeZ * 0.5f + ahead))));
+                        int x = (int)at.x, y = (int)at.y;
+                        if (at.z <= 0f || x < 0 || y < 0 || x >= Screen.width || y >= Screen.height) continue;
+                        Color32 c = _shot[y * Screen.width + x];
+                        Color l = ((Color)c).linear;
+                        light.Add(0.2126f * l.r + 0.7152f * l.g + 0.0722f * l.b);
+                        all++;
+                        if (Mathf.Min(c.r, Mathf.Min(c.g, c.b)) >= 226) white++;
+                    }
+                light.Sort();
+                return light.Count > 0 ? light[light.Count / 2] : 0f;
+            }
+
+            Time.timeScale = 0f;
+            yield return Shoot();
+            float far = Road(14f, 17f), near = Road(2.5f, 7f), burnt = white / Mathf.Max(1f, all);
+            int places = all;
+            VehicleView.LightMode was = car.Lights;
+            car.Lights = VehicleView.LightMode.Off;
+            yield return null;
+            yield return Shoot();
+            float dark = Road(14f, 17f);
+            car.Lights = was;
+            Time.timeScale = 1f;
+            Film(gc, false);
+            Check(places > 100 && near < 0.55f && burnt < 0.05f && near > far, $"The headlights light the road before the bumper without burning it out: {near:0.00} of white, {burnt * 100f:0.0} % of {places} places white");
+            Check(far > dark * 2f, $"Fifteen metres ahead the road is {far / Mathf.Max(1e-5f, dark):0.0} times as light with them: {dark:0.000} -> {far:0.000}");
+        }
+
         private IEnumerator CarsAtTheWheel(GameController gc, string kind)
         {
             VehicleView car = null;
@@ -428,10 +477,9 @@ namespace Afterfall.Presentation
             yield return Seconds(1.2f);
             HumanoidRig rig = gc.Player.Rig;
             float head = car.transform.InverseTransformPoint(rig.HeadPosition).y + 0.13f;
-            car.SteeringGrips(out Vector3 left, out Vector3 right);
-            float reach = Mathf.Max(Vector3.Distance(rig.GripPoint(false), left), Vector3.Distance(rig.GripPoint(true), right));
+            VehicleView.Grasp hands = car.HeldBy(rig);
             Vector3 eye = car.Figures.Eye.Local(), seen = car.transform.InverseTransformPoint(rig.HeadPosition);
-            Check((car.Figures.Doors.Length == 0 || head < car.Figures.Roof) && reach < 0.09f, $"The driver of the {kind} sits with the crown at {head:0.00} m under a roof of {car.Figures.Roof:0.00} m, both hands within {reach * 100f:0} cm of the wheel; the eyes of the view {Vector3.Distance(eye, seen) * 100f:0} cm from the head");
+            Check((car.Figures.Doors.Length == 0 || head < car.Figures.Roof) && hands.Holds(0.04f, 25f), $"The driver of the {kind} sits with the crown at {head:0.00} m under a roof of {car.Figures.Roof:0.00} m, both hands closed round the wheel, {hands}; the eyes of the view {Vector3.Distance(eye, seen) * 100f:0} cm from the head");
             yield return Capture($"cars_wheel_{kind}_1_behind");
             if (kind == "sedan")
             {
@@ -449,7 +497,23 @@ namespace Afterfall.Presentation
             float down = kind == "atv" ? 17f : 10f;
             yield return Seconds(0.8f);
             Check(gc.CameraRig.FromSeat, $"The view from the seat of the {kind}");
+            float end = kind == "atv" ? Art.CarForge.QuadSpeedEnd : Art.CarForge.SpeedEnd;
+            string Dials() => $"the needles stand at {car.Body.Speed.Share * end:0} km/h" + (car.Body.Revs == null ? "" : $" and {car.Body.Revs.Share * Art.CarForge.RevsEnd:0} turns a minute, the tank at {car.Body.Fuel.Share * 100f:0} %") + $" (it does {car.Speed * 3.6f:0} km/h, the engine {car.Rpm:0})";
+            Check(car.Body.Speed.Share < 0.02f && (car.Body.Revs == null || (Mathf.Abs(car.Body.Revs.Share * Art.CarForge.RevsEnd - car.Rpm) < 250f && Mathf.Abs(car.Body.Fuel.Share - Mathf.Clamp01(gc.Session.World.Vehicles[car.Id].Fuel / car.Def.FuelCapacity)) < 0.02f)), $"Standing in the {kind}, {Dials()}");
             yield return Capture($"cars_wheel_{kind}_2_seat");
+            // At full lock both ways, standing: the hands go round with the rim and keep it in their fists.
+            foreach (float way in new[] { 1f, -1f })
+            {
+                gc.ScriptedDriving = new Vector3(way, 0f, 1f);
+                yield return Seconds(1f);
+                hands = car.HeldBy(rig);
+                string side = way > 0f ? "right" : "left";
+                Check(hands.Holds(0.04f, 35f) && Mathf.Abs(car.HandsTurn - way) < 0.05f && Mathf.Abs(car.Body.Steering.Share - way) < 0.05f, $"At full lock to the {side} the wheel of the {kind} has turned with the hands, which still hold it, {hands}");
+                yield return Capture($"cars_wheel_{kind}_2_seat_{side}");
+            }
+            gc.ScriptedDriving = new Vector3(0f, 0f, 1f);
+            yield return Seconds(0.6f);
+            gc.ScriptedDriving = null;
             gc.CameraRig.Look(CountryLane.Yaw + 58f, 16f);
             yield return Seconds(0.5f);
             yield return Capture($"cars_wheel_{kind}_3_aside");
@@ -463,6 +527,13 @@ namespace Afterfall.Presentation
                 DrivingSteer(gc, car, CountryLane, 45f);
                 return Time.time - began > 6f || CountryLane.Along(car.transform.position) > 200f;
             }, 8f);
+            // The needle lags behind the engine for a moment after a shift.
+            yield return Until(() =>
+            {
+                DrivingSteer(gc, car, CountryLane, 45f);
+                return car.Body.Revs == null || Mathf.Abs(car.Body.Revs.Share * Art.CarForge.RevsEnd - car.Rpm) < 400f;
+            }, 2f);
+            Check(car.Speed > 5f && Mathf.Abs(car.Body.Speed.Share * end - car.Speed * 3.6f) < 6f && (car.Body.Revs == null || Mathf.Abs(car.Body.Revs.Share * Art.CarForge.RevsEnd - car.Rpm) < 700f), $"Driving the {kind}, {Dials()}");
             yield return Capture($"cars_wheel_{kind}_5_driving");
             if (kind == "sedan")
             {
@@ -479,6 +550,7 @@ namespace Afterfall.Presentation
                 yield return Seconds(2.5f);
                 Check(gc.Session.LightSlot >= 0 && !gc.CarriedLight.Active, $"A flashlight left on (slot {gc.Session.LightSlot}) is put down at the wheel (shines {gc.CarriedLight.Active})");
                 yield return Capture("cars_wheel_sedan_6_night");
+                yield return HeadlightsOnTheRoad(gc, car, "cars_wheel_sedan_6_night_road");
                 gc.Session.ToggleCarriedLight();
                 SkipTo(gc, 14.0);
                 gc.Session.Weather.Hold(WeatherKind.Storm);
@@ -561,6 +633,9 @@ namespace Afterfall.Presentation
             yield return Until(() => s.Traffic.Cars.Count(c => c.OnDuty && s.Traffic.Active(c) && Vec3.DistanceXZ(c.Vehicle.Position, centre.ToSim()) < 30f) > 1, 30f);
             yield return Still("cars_city_2_traffic");
             CarsPeople(gc);
+            // Those at the wheel hold it as the survivor does. (From eighteen meters on they are posed only fifteen times a second.)
+            VehicleView.Grasp[] held = s.Traffic.Cars.Where(c => c.OnDuty && s.Traffic.Active(c)).Select(c => gc.Fleet.HeldIn(c)).Where(g => g.HasValue).Select(g => g.Value).ToArray();
+            Check(held.Length > 0 && held.All(g => g.Askew < 25f && g.Palm < 35f), $"{held.Length} drivers of the traffic hold their wheels, at worst {(held.Length > 0 ? held.OrderBy(g => g.Askew).Last().ToString() : "none")}");
 
             // Sixty cars along the kerbs of the avenue.
             var added = new List<EntityId>();

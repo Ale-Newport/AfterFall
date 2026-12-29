@@ -22,6 +22,7 @@ namespace Afterfall.Presentation
 
         private Light[] _headlights;
         private Light _taillights;
+        private static Texture2D _beamCookie;
         private float _beamStrength, _glare = 1f;
         // As far as this the way must be clear for the beams to have their full strength, over as much of it as the road is wide
         // there: a trunk or a post straight ahead takes one ray's part of it.
@@ -44,17 +45,19 @@ namespace Afterfall.Presentation
                 var go = new GameObject("Headlight");
                 go.transform.SetParent(transform, false);
                 // Their light comes from a little above the lenses: a road seen from so low takes hardly any of it.
-                go.transform.localPosition = ((i == 0 ? left ?? right : right ?? left) ?? new Vector3(0f, 0.7f, figures.Nose)) + new Vector3(0f, 0.35f, 0f);
-                go.transform.localRotation = Quaternion.Euler(3f, 0f, 0f); // dipped a little
+                go.transform.localPosition = ((i == 0 ? left ?? right : right ?? left) ?? new Vector3(0f, 0.7f, figures.Nose)) + new Vector3(0f, Art.CarBeam.Raise, 0f);
+                go.transform.localRotation = Quaternion.Euler(Art.CarBeam.Dip, 0f, 0f); // dipped a little
                 Light l = go.AddComponent<Light>();
                 l.type = LightType.Spot;
                 // Strong enough for the road at twenty metres and for what stands beside it at sixty: a lamp's light falls off with
-                // the square of the distance, and on a road with the cube.
-                l.range = 80f;
-                l.spotAngle = 56f;
-                l.innerSpotAngle = 12f;
+                // the square of the distance, and on a road with the cube. The cookie takes back what would burn the ground before
+                // the bumper out to white.
+                l.range = Art.CarBeam.Range;
+                l.spotAngle = Art.CarBeam.Angle;
+                l.innerSpotAngle = Art.CarBeam.Inner;
+                l.cookie = BeamCookie();
                 l.color = new Color(1f, 0.95f, 0.84f);
-                l.intensity = _beamStrength = atv ? 1000f : 600f;
+                l.intensity = _beamStrength = atv ? Art.CarBeam.QuadStrength : Art.CarBeam.Strength;
                 l.shadows = LightShadows.None;
                 l.enabled = false;
                 _headlights[i] = l;
@@ -74,6 +77,19 @@ namespace Afterfall.Presentation
             _taillights.intensity = 1.7f;
             _taillights.shadows = LightShadows.None;
             _taillights.enabled = false;
+        }
+
+        // One for all headlights.
+        private static Texture2D BeamCookie()
+        {
+            if (_beamCookie != null) return _beamCookie;
+            _beamCookie = new Texture2D(Art.CarBeam.Size, Art.CarBeam.Size, TextureFormat.R16, false, true)
+            {
+                name = "Headlight beam", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave
+            };
+            _beamCookie.SetPixelData(Art.CarBeam.Cookie(), 0);
+            _beamCookie.Apply(false, true);
+            return _beamCookie;
         }
 
         private static Vector3? LampAt(System.Numerics.Vector3?[] lamps, Art.CarLight light) => lamps[(int)light]?.Local();

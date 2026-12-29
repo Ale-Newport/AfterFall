@@ -199,6 +199,7 @@ namespace Afterfall.Presentation
             UpdateLightsAndEngine(v, dt);
             UpdateFitted(v, dt);
             UpdateDamage(v);
+            UpdateDials(v, dt);
             _body.Tick(Vector3.Distance(_gc.CameraRig.Camera.transform.position, transform.position));
             _body.Bits = _ownBits | _lampBits | _barBits;
 
