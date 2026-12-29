@@ -762,6 +762,58 @@ namespace Afterfall.Tests.EditMode
                     }
         }
 
+        /// <summary>Behind the seats of a cab stands a wall, not the front of the box with its stripes; and no lining comes out through the skin.</summary>
+        [Test]
+        public void CabsWithABox_HaveAWallBehindTheSeats([Values(0, 1)] int level)
+        {
+            CarModel m = Car("ambulance", level);
+            CarMesh whole = m.Whole(false);
+            Vector3 eye = m.Figures.Eye;
+            for (float x = -0.8f; x <= 0.8f; x += 0.05f)
+                for (float y = m.Figures.Doors[0].Belt; y < eye.Y + 0.3f; y += 0.05f)
+                {
+                    var from = new Vector3(x * 0.5f, eye.Y + 0.1f, eye.Z + 0.1f);
+                    int hit = First(whole, from, Vector3.Normalize(new Vector3(x, y, 0.6f) - from), out _);
+                    Assert.GreaterOrEqual(hit, 0);
+                    var stuff = (CarStuff)(int)whole.Vertices[hit].K.X;
+                    Assert.IsTrue(stuff != CarStuff.Paint && stuff != CarStuff.Enamel, $"{stuff} behind the seats at {x:0.00}, {y:0.00}");
+                }
+            // Nor do the stripes on its sides show within, through the windows in its doors.
+            for (float x = -0.9f; x <= 0.9f; x += 0.1f)
+                for (float y = 0.95f; y < 2.3f; y += 0.1f)
+                {
+                    var from = new Vector3(0f, 1.65f, m.Figures.Tail + 0.4f);
+                    int hit = First(whole, from, Vector3.Normalize(new Vector3(x, y, m.Figures.Tail + 1.5f) - from), out float far);
+                    if (hit >= 0) Assert.AreNotEqual(CarStuff.Enamel, (CarStuff)(int)whole.Vertices[hit].K.X, $"stripes in the box, {far:0.0} m before {x:0.00}, {y:0.00}");
+                }
+        }
+
+        [Test]
+        public void Linings_StayWithinTheSkin([Values("van", "ambulance")] string visual, [Values(0, 1)] int level)
+        {
+            CarModel m = Car(visual, level);
+            CarMesh whole = m.Whole(false);
+            // Through a window one may see them.
+            whole.Solid.AddRange(whole.Glass);
+            float belt = m.Figures.Doors[0].Belt;
+            int looks = 0;
+            var bare = new List<Vector3>();
+            for (float z = m.Figures.Eye.Z - 3.3f; z < m.Figures.Eye.Z + 0.5f; z += 0.083f)
+            {
+                for (float y = belt - 0.1f; y < belt + 1.1f; y += 0.057f)
+                    foreach (float side in new[] { -1f, 1f }) Look(new Vector3(side * 1.6f, y, z), new Vector3(-side, 0f, 0f));
+                for (float x = -0.9f; x < 0.92f; x += 0.083f) Look(new Vector3(x, 3f, z), -Vector3.UnitY);
+            }
+            void Look(Vector3 from, Vector3 way)
+            {
+                looks++;
+                int hit = First(whole, from, way, out float far);
+                if (hit >= 0 && whole.Vertices[hit].K.X == (float)CarStuff.Trim) bare.Add(from + way * far);
+            }
+            // One look may fall into the slit beside a door.
+            Assert.LessOrEqual(bare.Count, looks / 500, string.Join(" ", bare));
+        }
+
         [Test]
         public void Lamps_BreakWithTheCornerTheyAreIn([ValueSource(nameof(Bodies))] string visual)
         {
