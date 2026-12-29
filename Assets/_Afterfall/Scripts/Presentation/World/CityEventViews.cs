@@ -33,11 +33,6 @@ namespace Afterfall.Presentation
         private static readonly int StrengthId = Shader.PropertyToID("_Strength");
         private readonly List<Siren> _sirens = new List<Siren>();
 
-        // The transformer.
-        private Light _flash;
-        private float _flashAt = -10f;
-        private Vector3 _flashWorld;
-
         // The smoke over the places that have fallen.
         private FallenSky _sky;
 
@@ -62,6 +57,7 @@ namespace Afterfall.Presentation
         {
             if (_air != null) Destroy(_air);
             foreach (CityBlaze b in _blazes) b.Remove();
+            _oil?.Remove();
             _sky?.Remove();
         }
 
@@ -211,41 +207,6 @@ namespace Afterfall.Presentation
             lamp.intensity = 9f;
             lamp.shadows = LightShadows.None;
             return new Siren { View = view, Lamp = lamp, Left = VehicleView.BarColour(def, true), Right = VehicleView.BarColour(def, false) };
-        }
-
-        // ------------------------------------------------------------------ the transformer
-
-        /// <summary>The flash and the sparks of a transformer going up, over the pavement at <paramref name="at"/>.</summary>
-        internal void Blast(Vector3 at)
-        {
-            if (_flash == null)
-            {
-                _flash = new GameObject("Transformer flash").AddComponent<Light>();
-                _flash.transform.SetParent(transform, false);
-                _flash.type = LightType.Point;
-                _flash.range = 45f;
-                _flash.color = new Color(.62f, .82f, 1f);
-                _flash.shadows = LightShadows.None;
-            }
-            _flashWorld = (at + Vector3.up * 6.5f).ToWorld();
-            _flashAt = Time.time;
-            Vector3 eye = _gc.CameraRig.Camera.transform.position;
-            for (int i = 0; i < 4; i++) WorldEffects.Sparks(at + Vector3.up * (6.2f + .3f * i), eye);
-            WorldEffects.Smoke(at + Vector3.up * 6.5f, eye, 3f);
-        }
-
-        private void Flash()
-        {
-            if (_flash == null) return;
-            float t = Time.time - _flashAt;
-            bool on = t < 1.6f;
-            if (_flash.enabled != on) _flash.enabled = on;
-            if (!on) return;
-            _flash.transform.position = Conversions.FromWorld(_flashWorld);
-            // Arcs first, then the oil burns off.
-            bool arc = t < .45f;
-            _flash.color = arc ? new Color(.62f, .82f, 1f) : new Color(1f, .5f, .18f);
-            _flash.intensity = arc ? (Mathf.Repeat(t, .09f) < .05f ? 120f : 15f) : 70f * Mathf.Exp(-(t - .45f) * 3.2f);
         }
     }
 }
