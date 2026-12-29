@@ -37,6 +37,9 @@ namespace Afterfall.Presentation
         /// <summary>Where the sawn end of the tree felled last comes to lie, seen from the middle of its stump's foot; zero when there is none (the tour).</summary>
         public Vector3 ButtLies => _falling.Count > 0 ? ToUnity(_falling[_falling.Count - 1].Fall.Butt) : Vector3.zero;
 
+        /// <summary>How long ago the tree felled last began to fall, in seconds of the game; below zero when there is none (the tour).</summary>
+        public float FellFor => _falling.Count > 0 ? Time.time - _falling[_falling.Count - 1].Start : -1f;
+
         private static Vector3 ToUnity(System.Numerics.Vector3 v) => new Vector3(v.X, v.Y, v.Z);
 
         /// <summary>A tile has grown: what was cut there before is not standing.</summary>

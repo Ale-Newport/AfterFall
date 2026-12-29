@@ -488,6 +488,13 @@ namespace Afterfall.Presentation
                 yield return Seconds(1.2f);
                 yield return UntilNobodyDrivesBy(gc, me, 70f);
                 yield return NotBurntOut(gc, z, name, $"An infected {metres:0} m before the torch");
+                if (metres < 4f && gc.Sync.ZombieViewOf(z.Id) is ZombieView seen)
+                {
+                    // Across the beam: the side towards the lamp is the lighter one right to its edge.
+                    PlaceCamera(gc, there + gc.Player.transform.right * 3f - gc.Player.transform.forward * 0.4f + Vector3.up * 1.5f, there + Vector3.up, 44f);
+                    yield return Seconds(0.5f);
+                    yield return NotBurntOut(gc, seen, 1.95f, 0.06f, "nature_75_infected_across_the_beam", "An infected with the torch to one side");
+                }
                 RemoveZombies(gc);
             }
             gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = true;
@@ -694,9 +701,13 @@ namespace Afterfall.Presentation
             Film(gc, true);
             gc.Player.Rig.SetVisible(true);
             PlaceCamera(gc, BesideTheFelling(gc, at, falls, 9f, 2.4f), foot + falls * 2.5f + Vector3.up * 2.6f, 62f);
-            yield return Seconds(0.8f);
+            yield return Until(() => gc.Woods.FellFor < 0f || gc.Woods.FellFor > 1.5f, 3f);
+            Line($"The tree has been falling for {gc.Woods.FellFor:0.0} s");
             yield return Capture("nature_41_falling");
-            yield return Seconds(1.1f);
+            yield return Until(() => gc.Woods.FellFor < 0f || gc.Woods.FellFor > TreeFall.Falls + 0.8f, 4f);
+            // It lies there for three seconds and then fades: for the pictures it waits.
+            Time.timeScale = 0f;
+            Check(gc.Woods.FellFor > TreeFall.Falls && gc.Woods.FellFor < TreeFall.Falls + TreeFall.Lies, $"The tree lies on the ground, {gc.Woods.FellFor:0.0} s after the last blow");
             yield return Capture("nature_42_down");
             // From behind the stump and a little beside it, as whoever cut it sees both: the stump, and before it on the ground the sawn end.
             float aside = Flat(butt - foot).magnitude, over = butt.y - Ground(gc, butt).y;
@@ -706,6 +717,7 @@ namespace Afterfall.Presentation
             PlaceCamera(gc, foot - falls * 1.2f + beside * 1.6f + Vector3.up * 1.7f, foot + falls * 0.7f + Vector3.up * 0.25f, 60f);
             yield return Seconds(0.3f);
             yield return Capture("nature_42_sawn_end");
+            Time.timeScale = 1f;
             yield return Until(() => gc.Woods.FallingTrees == 0, 10f);
             PlaceCamera(gc, BesideTheFelling(gc, at, falls, 3f, 1.6f), foot + Vector3.up * 0.5f, 55f);
             yield return Seconds(0.5f);
