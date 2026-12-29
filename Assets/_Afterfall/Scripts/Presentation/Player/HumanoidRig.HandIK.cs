@@ -198,16 +198,16 @@ namespace Afterfall.Presentation
                 // A hand close in with the elbow folded (a ladder's rungs) needs more passes to settle.
                 bool gun = _gun && _gunWeight > 0f && _held != null;
                 bool strikes = _strokeWeight > 0f;
-                int passes = AtEye ? 8 : _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes ? 6 : 2;
+                int passes = AtEye || AtWater ? 8 : _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes ? 6 : 2;
                 float most = _act == BodyAction.Bat ? MostMissedWithABat : MostMissed;
                 // With the arm folded right up a whole correction overshoots, from one side to the other.
-                float take = AtEye ? 0.5f : 1f;
+                float take = AtEye || _act == BodyAction.Scoop ? 0.5f : 1f, takeL = _act == BodyAction.Scoop ? 0.5f : 1f;
                 for (int i = 0; any && i < passes; i++)
                 {
                     if (gun) PlaceSupport();
                     else if (strikes && _strokeTwo) PlaceOtherHand();
                     // What an arm cannot reach must not add up, or the trunk is bent after it.
-                    missL = Vector3.ClampMagnitude(missL + Vector3.Lerp(freeL, _ikTargetL, _ikWeightL) - _skin.GripL.position, most);
+                    missL = Vector3.ClampMagnitude(missL + (Vector3.Lerp(freeL, _ikTargetL, _ikWeightL) - _skin.GripL.position) * takeL, most);
                     missR = Vector3.ClampMagnitude(missR + (Vector3.Lerp(freeR, _ikTargetR, _ikWeightR) - _skin.Grip.position) * take, most);
                     _chest.localRotation = _fkChest;
                     _armL.localRotation = _fkArmL;
@@ -227,8 +227,12 @@ namespace Afterfall.Presentation
         private void PoseHands(Vector3 targetL, Vector3 targetR)
         {
             // Lean in first when a hand's target is beyond the arm (a low handle, the wheel from a reclined seat).
-            if (_ikWeightL > 0.001f) LeanToward(_armL, _foreL, false, targetL, _ikWeightL);
-            if (_ikWeightR > 0.001f) LeanToward(_armR, _foreR, true, targetR, _ikWeightR);
+            if (_act == BodyAction.Scoop) BendToWater();
+            else
+            {
+                if (_ikWeightL > 0.001f) LeanToward(_armL, _foreL, false, targetL, _ikWeightL);
+                if (_ikWeightR > 0.001f) LeanToward(_armR, _foreR, true, targetR, _ikWeightR);
+            }
             if (_ikWeightL > 0.001f) SolveArm(_armL, _foreL, false, targetL, _ikWeightL);
             if (_ikWeightR > 0.001f) SolveArm(_armR, _foreR, true, targetR, _ikWeightR);
             if (!_dead)

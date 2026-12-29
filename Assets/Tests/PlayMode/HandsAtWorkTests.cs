@@ -36,6 +36,7 @@ namespace Afterfall.Tests.PlayMode
             rig.PlayAction(BodyAction.Dip, water);
             Until(rig, BodyAction.Dip, BodyActions.Contact(BodyAction.Dip));
             Assert.Less(Vector3.Distance(rig.GripPoint(true), water), 0.12f, "the hand at the water");
+            Assert.Less(rig.GripPoint(true).y, water.y + 0.02f, "under the surface, or the mouth of the bottle would be over it");
             Assert.Greater(body.InverseTransformPoint(rig.GripPoint(true)).z, 0.35f, "before the knees and not between them");
         });
 
@@ -46,6 +47,7 @@ namespace Afterfall.Tests.PlayMode
             rig.PlayAction(BodyAction.Scoop, water);
             Until(rig, BodyAction.Scoop, 0.4f);
             foreach (bool right in new[] { false, true }) Assert.Less(Vector3.Distance(rig.GripPoint(right), water), 0.16f, right ? "right" : "left");
+            Assert.Less(Vector3.Distance(rig.GripPoint(true), rig.GripPoint(false)), 0.16f, "cupped together");
             Until(rig, BodyAction.Scoop, BodyActions.Contact(BodyAction.Scoop));
             foreach (bool right in new[] { false, true })
             {

@@ -32,9 +32,39 @@ namespace Afterfall.Tests
             Assert.LessOrEqual(l.HeightAt(water.X, water.Z), level - WaterEdge.Deep + 1e-4f, "with enough of it to fill a bottle");
             float way = Vec3.DistanceXZ(shore, water);
             Assert.That(way, Is.InRange(WaterEdge.ArmsLength - 0.01f, WaterEdge.Farthest + 0.01f));
-            // From where the survivor then stands, at arm's length, the surface is about as high as the ground.
-            Vec3 stand = water + (shore - water) * (WaterEdge.ArmsLength / way);
-            Assert.That(level - l.HeightAt(stand.X, stand.Z), Is.InRange(-0.45f, 0.25f), "within reach of whoever kneels there");
+            // From where the survivor then stands the surface is about as high as the ground.
+            Vec3 stand = water + (shore - water) * (WaterEdge.StandOff(l, shore, water) / way);
+            Assert.That(level - l.HeightAt(stand.X, stand.Z), Is.InRange(-0.2f, 0.25f), "within reach of whoever kneels there");
+        }
+
+        [Test]
+        public void DownASteepBank_TheSurvivorGoesCloserToTheWater()
+        {
+            // The rivers of the 2 km region lie between banks.
+            WorldLayout l = WorldGenerator.Generate(4711, 2, 0);
+            int places = 0, steep = 0;
+            float highest = 0f, atArmsLength = 0f;
+            for (float x = 6f; x < l.Size; x += 9f)
+                for (float z = 6f; z < l.Size; z += 9f)
+                {
+                    if (l.IsWater(x, z) || !(l.IsWater(x + 3f, z) || l.IsWater(x - 3f, z) || l.IsWater(x, z + 3f) || l.IsWater(x, z - 3f))) continue;
+                    Vec3 bank = l.Ground(x, z);
+                    if (!WaterEdge.Nearest(l, bank, 0f, out Vec3 water) || bank.Y < water.Y) continue;
+                    float way = Vec3.DistanceXZ(bank, water), off = WaterEdge.StandOff(l, bank, water);
+                    Assert.That(off, Is.InRange(0.2f, WaterEdge.ArmsLength), $"at {x}, {z}");
+                    if (way < WaterEdge.ArmsLength) continue;
+                    places++;
+                    Vec3 near = water + (bank - water) * (off / way), far = water + (bank - water) * (WaterEdge.ArmsLength / way);
+                    float over = l.HeightAt(near.X, near.Z) - water.Y;
+                    Assert.Less(over, 0.35f, $"at {x}, {z} the feet are too high over the water for a hand to go into it");
+                    highest = Math.Max(highest, over);
+                    atArmsLength = Math.Max(atArmsLength, l.HeightAt(far.X, far.Z) - water.Y);
+                    if (off < WaterEdge.ArmsLength - 0.01f) steep++;
+                }
+            Assert.Greater(places, 50);
+            Assert.Greater(steep, 5, "some of the banks are steep");
+            Assert.Greater(atArmsLength, highest + 0.05f, "at arm's length they would stand higher over it");
+            Assert.AreEqual(WaterEdge.ArmsLength, WaterEdge.StandOff(null, default, default));
         }
 
         [Test]

@@ -10,13 +10,16 @@ namespace Afterfall.Domain.World
     public static class WaterEdge
     {
         /// <summary>How deep the water is where a bottle goes in (m).</summary>
-        public const float Deep = 0.06f;
+        public const float Deep = 0.1f;
 
         /// <summary>How far before the feet that is when the survivor stands at the edge, or in the water (m).</summary>
         public const float ArmsLength = 0.47f;
 
         /// <summary>How far the survivor walks to the water at most (m): over a beach that hardly slopes the edge lies a few steps on.</summary>
         public const float Farthest = 6f;
+
+        /// <summary>How high over the water the survivor may stand and still put a hand well into it, and how near they step to it on a steep bank (m).</summary>
+        private const float Stoop = 0.15f, Closest = 0.22f;
 
         private const int Ways = 32;
         private const float Step = 0.12f;
@@ -27,6 +30,19 @@ namespace Afterfall.Domain.World
         /// <summary>Whether there is water over the ground at a point, at least <paramref name="deep"/> of it; <paramref name="level"/> is its surface.</summary>
         public static bool Under(WorldLayout layout, float x, float z, float deep, out float level) =>
             layout.WaterAt(x, z, out level) && layout.HeightAt(x, z) <= level - deep;
+
+        /// <summary>
+        /// How far from <paramref name="water"/> somebody stands who comes to it from <paramref name="from"/>: at arm's length, and
+        /// closer down a bank so steep that they would be too high over it there.
+        /// </summary>
+        public static float StandOff(WorldLayout layout, Vec3 from, Vec3 water)
+        {
+            float way = Vec3.DistanceXZ(from, water);
+            if (layout == null || way < 1e-3f) return ArmsLength;
+            float x = (from.X - water.X) / way, z = (from.Z - water.Z) / way, off = ArmsLength;
+            while (off > Closest && layout.HeightAt(water.X + x * off, water.Z + z * off) - water.Y > Stoop) off -= 0.04f;
+            return Math.Max(off, Closest);
+        }
 
         /// <summary>
         /// The nearest water a hand can be put into, on its surface; of two as near the one toward which the survivor looks
