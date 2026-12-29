@@ -174,9 +174,11 @@ Shader "Afterfall/Surface"
                 UNITY_BRANCH
                 if (_ObjectSpace > 7.5)
                 {
-                    // A room's lamp, lit with the room.
+                    // A room's lamp, lit with the room. Off, its glass is the grey of an empty shade and not the lightest thing in the dark.
+                    half glow;
                     surfaceData.occlusion = 1.0h;
-                    surfaceData.emission = AfterfallRoomLampGlow(input.positionWS);
+                    surfaceData.emission = AfterfallRoomLampGlow(input.positionWS, glow);
+                    surfaceData.albedo *= lerp(0.45h, 1.0h, glow);
                 }
                 else if (_ObjectSpace > 6.5)
                 {
