@@ -290,6 +290,7 @@ namespace Afterfall.Presentation
                     if (c != null) traces.AddRange(game.StreetDecor.For(c, game.Now));
                 }
             Line("Left in the streets around: " + string.Join(", ", traces.GroupBy(p => p.Kind).OrderBy(g => g.Key).Select(g => $"{g.Count()} {g.Key}")));
+            List<DecorPiece> everywhere = traces.ToList();
             traces.RemoveAll(p => Vec3.DistanceXZ(p.At, here) > 150);
             bool OnHouse(DecorPiece p) => p.Kind == DecorKind.BoardedWindow || p.Kind == DecorKind.Warning || p.Kind == DecorKind.BrokenGlass;
             Vector3 Spot(DecorPiece p) => p.At.ToUnity() + Vector3.up * (OnHouse(p) ? 1.4f : p.Kind == DecorKind.Wreck ? 1.9f : 0.3f);
@@ -335,10 +336,27 @@ namespace Afterfall.Presentation
 
             foreach ((string name, DecorKind kind) in new[] { ("crash", DecorKind.Wreck), ("boarded_row", DecorKind.BoardedWindow), ("flight", DecorKind.Luggage), ("looting", DecorKind.BrokenGlass), ("cordon", DecorKind.Body) })
             {
-                List<DecorPiece> About(DecorPiece p) => traces.Where(o => Vec3.DistanceXZ(o.At, p.At) < 9).ToList();
+                List<DecorPiece> among = traces;
+                List<DecorPiece> About(DecorPiece p) => among.Where(o => Vec3.DistanceXZ(o.At, p.At) < 9).ToList();
                 // A body lies in many a street; the police were only at some of them.
                 bool cordon = name == "cordon";
-                var ranked = traces.Where(p => p.Kind == kind && (!cordon || About(p).Any(o => o.Kind == DecorKind.PoliceTape))).OrderByDescending(p => About(p).Count(o => o.Kind == kind) * 2 + About(p).Count(o => kind == DecorKind.BoardedWindow || o.Kind != DecorKind.BoardedWindow)).Take(8).ToList();
+                bool Tells(DecorPiece p) => p.Kind == kind && (!cordon || About(p).Any(o => o.Kind == DecorKind.PoliceTape));
+                bool away = false;
+                if (!among.Any(Tells))
+                {
+                    // None around here: the survivor goes to the nearest one.
+                    among = everywhere;
+                    List<DecorPiece> farther = among.Where(Tells).OrderBy(p => Vec3.DistanceXZ(p.At, here)).ToList();
+                    if (farther.Count > 0)
+                    {
+                        Vec3 there = farther[0].At;
+                        among = among.Where(p => Vec3.DistanceXZ(p.At, there) < 60).ToList();
+                        away = true;
+                        yield return gc.TeleportTo(there.ToUnity(), name, false, P(60));
+                        RemoveZombies(gc);
+                    }
+                }
+                var ranked = among.Where(Tells).OrderByDescending(p => About(p).Count(o => o.Kind == kind) * 2 + About(p).Count(o => kind == DecorKind.BoardedWindow || o.Kind != DecorKind.BoardedWindow)).Take(8).ToList();
                 float most = -1;
                 Vector3 best = Vector3.zero, at = Vector3.zero;
                 foreach (DecorPiece p in ranked)
@@ -352,10 +370,13 @@ namespace Afterfall.Presentation
                     at = subject;
                 }
                 Check(most > 0, $"A {name.Replace('_', ' ')}: {most:0} things together in one picture");
-                if (most <= 0) continue;
-                PlaceCamera(gc, best, at, 52);
-                yield return Seconds(1.2f);
-                yield return Capture("outbreak_story_" + name);
+                if (most > 0)
+                {
+                    PlaceCamera(gc, best, at, 52);
+                    yield return Seconds(1.2f);
+                    yield return Capture("outbreak_story_" + name);
+                }
+                if (away) yield return gc.TeleportTo(here.ToUnity(), "Northbridge", false, P(60));
             }
 
             foreach (var kind in traces.GroupBy(p => p.Kind).OrderBy(g => g.Key))
