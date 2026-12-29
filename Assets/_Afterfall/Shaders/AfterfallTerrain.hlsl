@@ -55,13 +55,15 @@ void AfterfallLie(float3 local, float3 dx, float3 dy, float3 facing, inout Groun
     g.v = float3(0.0, 0.0, 1.0);
     g.slant = 0.0;
     UNITY_BRANCH
-    if (facing.y < 0.96)
+    if (facing.y < 0.985)
     {
         float2 fray = float2(AfterfallNoise(local.xz * 1.7 + local.y), AfterfallNoise(local.zx * 1.9 + 5.1 - local.y)) - 0.5;
-        float rise = facing.y + fray.x * 0.07;
+        // Break up the change of projection at grain scale without a second set of layer samples.
+        float grain = AfterfallNoise(local.xz * 20.0 + local.y * float2(13.0, -17.0)) - 0.5;
+        float rise = facing.y + fray.x * 0.07 + grain * 0.05;
         if (rise < 0.924)
         {
-            bool side = abs(facing.x) + fray.y * 0.3 > abs(facing.z);
+            bool side = abs(facing.x) + fray.y * 0.3 + grain * 0.05 > abs(facing.z);
             float sgn = (side ? facing.x : facing.z) < 0.0 ? -1.0 : 1.0;
             bool upright = rise < 0.383;
             float3 run = side ? float3(1.0, 0.0, 0.0) : float3(0.0, 0.0, 1.0);

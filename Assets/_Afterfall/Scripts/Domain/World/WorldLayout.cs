@@ -437,6 +437,19 @@ namespace Afterfall.Domain.World
 
         private readonly Dictionary<long, ChunkContent> _chunks = new Dictionary<long, ChunkContent>();
 
+        private BridgeSpan[] _bridgeSpans;
+
+        /// <summary>What the bridges carry: all of the world's, whether the chunk they stand in is made or not (main thread).</summary>
+        public BridgeSpan[] BridgeSpans => _bridgeSpans ??= Chunks is BasinWorld basin ? basin.CarriedByBridges() : SpansOf(Props);
+
+        internal static BridgeSpan[] SpansOf(IEnumerable<PropPlacement> props)
+        {
+            var spans = new List<BridgeSpan>();
+            foreach (PropPlacement p in props)
+                if (p.Kind == "bridge") spans.Add(new BridgeSpan(p));
+            return spans.ToArray();
+        }
+
         /// <summary>Counts chunks generated, so views know to look for new content.</summary>
         public int ChunkVersion { get; private set; }
 

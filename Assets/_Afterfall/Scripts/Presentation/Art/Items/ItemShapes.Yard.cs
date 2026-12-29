@@ -454,7 +454,8 @@ namespace Afterfall.Presentation.Art.Items
                 case 5:
                 {
                     m.Surface = ItemSurface.Plain;
-                    Prim.Lathe(m, Xf.Move(0f, 0.04f, 0f) * Xf.Scale(1f, 1f, d / w) * Xf.RotY(45f), new[] { w * 0.6f, w * 0.7f }, new[] { 0f, h * 0.88f }, 4, c, null, true, false);
+                    // It has no top of its own: its rim stands up into the lid.
+                    Prim.Lathe(m, Xf.Move(0f, 0.04f, 0f) * Xf.Scale(1f, 1f, d / w) * Xf.RotY(45f), new[] { w * 0.6f, w * 0.7f }, new[] { 0f, h * 0.95f - 0.04f }, 4, c, null, true, false);
                     Prim.Box(m, Xf.Move(0f, h * 0.95f, 0.02f), w * 1.0f, 0.04f, d * 1.02f, lid);
                     Prim.Box(m, Xf.Move(0f, h * 0.95f, -d * 0.52f), w * 0.8f, 0.05f, 0.05f, lid.Darker(0.15f));
                     m.Surface = ItemSurface.Rubber;

@@ -81,6 +81,12 @@ namespace Afterfall.Presentation
             StandAndLook(gc, Ground(gc, beside), deck - along * 18f + Vector3.down * 9f);
             yield return Seconds(1f);
             yield return Capture("80b_region_ashford_bridge_from_below");
+            // The road lies on the deck, and not on the banks and in the river below it as well.
+            int painted = 0, looks = 0;
+            for (float m = 1.5f - bridge.Size.Z * 0.5f; m <= bridge.Size.Z * 0.5f - 1.5f; m += 1f)
+                for (float side = -0.4f; side <= 0.41f; side += 0.2f, looks++)
+                    if (gc.TerrainTiles.LayerAt(deck + along * m + Quaternion.Euler(0f, bridge.Yaw, 0f) * Vector3.right * (bridge.Size.X * side)) == Art.TerrainSurfaces.Asphalt) painted++;
+            Check(painted == 0, $"No asphalt on the ground below the Ashford bridge: {painted} of {looks} places");
             StandAndLook(gc, Ground(gc, west), deck + along * 20f + Vector3.up * 1.5f);
             yield return Seconds(0.5f);
             bool deckNav = UnityEngine.AI.NavMesh.SamplePosition(deck + Vector3.up * 0.2f, out UnityEngine.AI.NavMeshHit dh, 1.0f, UnityEngine.AI.NavMesh.AllAreas) && Mathf.Abs(dh.position.y - deck.y) < 0.5f;

@@ -70,6 +70,14 @@ namespace Afterfall.Domain.World
         /// <summary>Every bridge outside the region it copies, before its chunk is made.</summary>
         public IReadOnlyList<PropPlacement> Bridges => _bridges;
 
+        /// <summary>The same with those of the region it copies.</summary>
+        internal BridgeSpan[] CarriedByBridges()
+        {
+            var all = new List<PropPlacement>(_bridges);
+            if (_region != null && !IsCoast) all.AddRange(_region.Props);
+            return WorldLayout.SpansOf(all);
+        }
+
 
         private readonly bool _cottageUpgrades, _districtLinks;
 

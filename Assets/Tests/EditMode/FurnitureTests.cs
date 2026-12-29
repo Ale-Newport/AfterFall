@@ -59,6 +59,35 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void NoDaylightShowsBetweenAWheeledTrashCanAndItsLid()
+        {
+            ItemDefinition can = TestSupport.Content.Items.Get("wheelie_bin");
+            ItemMesh m = ItemShapes.Build(can).Mesh;
+            // Whether a level look at it meets a face that is turned to the eye.
+            bool Meets(P3 eye, P3 way)
+            {
+                foreach (List<int> list in m.Triangles.Values)
+                    for (int i = 0; i < list.Count; i += 3)
+                    {
+                        P3 a = m.Positions[list[i]], u = m.Positions[list[i + 1]] - a, v = m.Positions[list[i + 2]] - a, p = P3.Cross(way, v), t = eye - a, q = P3.Cross(t, u);
+                        P3 normal = m.Normals[list[i]] + m.Normals[list[i + 1]] + m.Normals[list[i + 2]];
+                        float det = P3.Dot(u, p);
+                        if (System.Math.Abs(det) < 1e-9f || P3.Dot(normal, way) >= 0f) continue;
+                        float x = P3.Dot(t, p) / det, y = P3.Dot(way, q) / det;
+                        if (x >= 0f && y >= 0f && x + y <= 1f) return true;
+                    }
+                return false;
+            }
+            float h = can.Art.P["h"], w = can.Art.P["w"], d = can.Art.P["d"];
+            for (float y = 0.1f; y < h * 0.95f + 0.015f; y += 0.002f)
+                foreach (float s in new[] { -0.4f, 0.013f, 0.4f })
+                {
+                    Assert.IsTrue(Meets(new P3(s * w, y, 3f), new P3(0f, 0f, -1f)), $"from the front at {y:0.000} m");
+                    Assert.IsTrue(Meets(new P3(3f, y, s * d), new P3(-1f, 0f, 0f)), $"from the side at {y:0.000} m");
+                }
+        }
+
+        [Test]
         public void EnamelIsSmoothWherePlainPaintIsRough()
         {
             // A lamp from the side shows every slope of a coat (AfterfallSurface.shader): the steepest hundredth of each, in degrees.
