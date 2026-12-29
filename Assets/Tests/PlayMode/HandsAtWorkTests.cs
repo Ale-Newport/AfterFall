@@ -157,5 +157,19 @@ namespace Afterfall.Tests.PlayMode
             Assert.Less(rightShin.From.Y, 0.16f, "that knee is on the ground");
             Assert.Greater(leftShin.From.Y, 0.3f, "and the other is not");
         });
+
+        /// <summary>Whoever sneaks up to something low goes down to it from there, and no farther than somebody who walked.</summary>
+        [Test]
+        public void LowWork_KeepsTheKneesOutOfTheGround([Values(BodyAction.PickUp, BodyAction.Harvest, BodyAction.Search, BodyAction.Treat, BodyAction.Kindle, BodyAction.Dip)] BodyAction action, [Values(false, true)] bool sneaks) => With((rig, body) =>
+        {
+            for (int i = 0; i < 30; i++) rig.Animate(0f, sneaks, true, Dt);
+            rig.PlayAction(action, body.TransformPoint(new Vector3(0f, action == BodyAction.Treat ? 0.5f : 0.15f, action == BodyAction.Treat ? 0.3f : 0.5f)));
+            for (int i = 0; i < 240 && rig.Action == action; i++)
+            {
+                rig.Animate(0f, sneaks, true, Dt);
+                List<KneelRules.Limb> limbs = rig.LimbsIn(body);
+                foreach (int shin in new[] { 4, 9 }) Assert.Greater(limbs[shin].From.Y, 0.04f, $"a knee at {rig.ActionProgress:0.00} of the way through");
+            }
+        });
     }
 }

@@ -87,6 +87,8 @@ The scripted tour measures the visible palm against its target: both hands withi
 
 **Through a window** (`HumanoidRig.Vault.cs`, 1.4 s; an infected 2.5 s): hands on the sill, one leg over and then the other with the body bent under the frame, and down into the knees. As on a ladder the controller is off and the body is placed every frame, along `ZombieState.ClimbPath`, which the infected use too; they go head first with the arms ahead. The survivor counts as through at half way (`PlayerCharacter.ClimbThrough`): noise, effort and cuts come then, and one who is killed before that stays on the side they came from.
 
+Low work sets the hips at a height over the ground (`Hips`) and not so much lower than they were: whoever sneaks up to it is partly down already, and as far down again the knees would be in the ground.
+
 Held actions end when their reason does (the window closes, the fuel stops) or when the survivor walks off; whole-body actions are cancelled by moving faster than 0.9 m/s; seated, only hand actions play (the glovebox), and the hands on the wheel follow the steering.
 
 A click during a wind-up does not start another strike (`GameController._strikePending`), but one made up to a quarter of a second before the arms are free is kept and the swing follows at once; the cooldown and stamina are the domain's (`GameSession.MeleeAttack`, `Shove`, `Stomp`, `TakeDown`, `Harvest`, `ThrowItem`, `Shoot`).
