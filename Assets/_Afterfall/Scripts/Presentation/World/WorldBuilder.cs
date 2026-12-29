@@ -1032,6 +1032,7 @@ namespace Afterfall.Presentation
             {
                 GameObject go = PropBuilder.Build(p);
                 if (go == null) continue;
+                BridgeEnds.Join(go, p, layout);
                 go.transform.SetParent(root, false); // built in world coordinates: they become local ones under the anchor
                 Shapes.SetLayerRecursive(go, Layers.Prop);
             }

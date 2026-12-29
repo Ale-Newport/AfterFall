@@ -208,6 +208,7 @@ namespace Afterfall.Presentation
                 if (--v.RemainingProps == 0) MarkNavDirty(key);
                 GameObject go = PropBuilder.Build(p);
                 if (go == null) continue;
+                BridgeEnds.Join(go, p, _layout);
                 go.transform.SetParent(v.Props.transform, false); // world coordinates as local ones under the anchor
                 Shapes.SetLayerRecursive(go, Layers.Prop);
             }
