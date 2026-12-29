@@ -506,6 +506,31 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator OneSeesIntoATelephoneBox()
+        {
+            CityMesher.Prepare();
+            var chunk = new ChunkContent(2, 13);
+            chunk.StreetSides.Add((new Afterfall.Core.Vec3(chunk.MinX + 20, 0, chunk.MinZ + 20), 0, ChunkContent.Kerb.Telephone));
+            var parent = new GameObject("Telephone test");
+            try
+            {
+                Renderer[] parts = Raise(CityMesher.PrepareDetailed(chunk), parent.transform).Root.GetComponentsInChildren<Renderer>();
+                Renderer glass = parts.Single(r => r.name == "Shelter glass"), box = parts.Single(r => r.name == "Street posts");
+                Assert.GreaterOrEqual(glass.sharedMaterial.renderQueue, (int)UnityEngine.Rendering.RenderQueue.Transparent);
+                Assert.IsTrue(glass.sharedMaterial.shader.isSupported);
+                Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.Off, glass.shadowCastingMode, "light falls into the box");
+                Mesh panes = glass.GetComponent<MeshFilter>().sharedMesh;
+                // By its place on a wall a pane would give way to a painted one farther off (HousePane.shader).
+                Assert.IsFalse(panes.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord0));
+                Assert.IsTrue(box.bounds.Contains(glass.bounds.min) && box.bounds.Contains(glass.bounds.max), "the panes stand between the posts");
+                // Frame, roof and telephone: a city has one at many a corner.
+                Assert.LessOrEqual((panes.GetIndexCount(0) + box.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0)) / 3, 160);
+            }
+            finally { Object.Destroy(parent); }
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator StreamedMeshesAreReleasedWithoutDestroyingSharedProps()
         {
             var root = new GameObject("Cell");
