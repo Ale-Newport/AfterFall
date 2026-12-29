@@ -62,6 +62,12 @@ namespace Afterfall.Presentation
         // Whether a painted board with its name or its trade goes along the whole front, over the band between the floors (Shopfront).
         private static bool Boarded(Programme use) => use != Programme.Standard && use != Programme.Flats;
 
+        // How far from the middle of its window a shutter of plain boards hangs.
+        private const float ShutterAt = 1.06f;
+
+        // Whether the upper windows of a pitched house's front have shutters of plain boards: not where louvred ones hang already.
+        private static bool PlainShutters(int style, Programme use) => ((style >> 12) & 3) >= 2 && (Boarded(use) || !Frontage.Louvred(style));
+
         // Where the balconies hang: the middle of each and the floor it is on. Nothing is hung where there is no window to hang it on.
         private static IEnumerable<(float Bay, float Y)> Balconies(int style, float width, int floors, Programme use, WallWindows windows)
         {
@@ -298,20 +304,23 @@ namespace Afterfall.Presentation
                 Panel(Rail, x - .26f, (top - .9f) * .5f, finish < 6 ? z + .145f : -z - .145f, .11f, top - .9f, .21f);
                 if (form == 0) return;
                 float bay = -x + BuildingPlans.BayOffset(width) + 1.8f;
+                bool shutters = PlainShutters(style, use);
                 for (; bay < x - 1; bay += 3.6f)
                 {
                     if (!Window(0, 1, bay)) continue;
                     float y = pitch + .86f;
-                    Panel(accent, bay, y, z + .16f, 1.55f, .21f, .33f);
+                    // Under the whole of the sill, whose ends looked out beside it.
+                    Panel(accent, bay, y, z + .16f, 1.76f, .21f, .33f);
                     if (form == 1)
                     {
-                        Panel(new Color(.092f, .18f, .055f), bay, y + .14f, z + .18f, 1.34f, .15f, .23f);
+                        Panel(new Color(.092f, .18f, .055f), bay, y + .14f, z + .18f, 1.55f, .15f, .23f);
                         Panel(Limestone, bay + .31f, y + .26f, z + .18f, .44f, .12f, .22f);
                     }
-                    else
+                    else if (shutters)
                     {
+                        // As high as the window, clear of the sill and of the guard, and under the painted head.
                         for (int side = -1; side <= 1; side += 2)
-                            Panel(accent, bay + side * .99f, y + .9f, z + .056f, .33f, 1.64f, .12f);
+                            Panel(accent, bay + side * ShutterAt, pitch + 1.75f, z + .056f, .33f, 1.4f, .12f);
                     }
                 }
                 return;

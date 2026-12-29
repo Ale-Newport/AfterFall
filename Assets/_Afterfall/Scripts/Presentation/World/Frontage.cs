@@ -105,6 +105,9 @@ namespace Afterfall.Presentation
             return Mix(Cell(start), Cell(p.Id.IndexOf('_', start) + 1), p.FacadeTint);
         }
 
+        /// <summary>Whether the windows of a dressed front have louvred shutters (PlanBuilder.OpeningTrim, and the facade's shader on floors that are not built).</summary>
+        internal static bool Louvred(int style) => ((style >> 8) & 3) % 3 == 0;
+
         /// <summary>Whether the corners of a front have a painted post up to the eaves.</summary>
         internal static bool HasPosts(int style, int floors) => ((style >> 6) & 3) != 0 || floors > 4;
 

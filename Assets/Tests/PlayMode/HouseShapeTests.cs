@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using Afterfall.Core;
 using Afterfall.Domain.World;
 using Afterfall.Presentation;
 using Afterfall.Presentation.Art;
@@ -135,6 +137,61 @@ namespace Afterfall.Tests.PlayMode
                     turned++;
                 }
             Assert.Greater(turned, 0);
+        }
+
+        [Test]
+        public void AWindowHasOnePairOfShutters_ClearOfItsSill([Values(0, 1, 2, 3)] int finish, [Values(2, 3)] int form, [Values(Programme.Standard, Programme.Store)] Programme use)
+        {
+            // Louvred ones hang there already (OpeningTrim, and the facade's shader from afar), but only on a home.
+            const float z = Depth * .5f, middle = BuildingPlans.CityFloorHeight + 1.75f;
+            bool louvred = use == Programme.Standard && Frontage.Louvred(finish << 8);
+            Assert.AreEqual(finish == 0 || finish == 3, Frontage.Louvred(finish << 8));
+            int style = Style(0, 1, finish, form, 0);
+            Mesh near = Near(style, Width, Depth, 2, true, use), far = Far(style, Width, Depth, 2, true, use);
+            for (float bay = -Width * .5f + BuildingPlans.BayOffset(Width) + 1.8f; bay < Width * .5f - 1f; bay += BuildingPlans.CityBay)
+                foreach (float side in new[] { -1f, 1f })
+                    foreach (Mesh house in new[] { near, far })
+                    {
+                        string what = (house == near ? "nearby" : "from afar") + $" at {bay:0.0}, {side}";
+                        Assert.AreEqual(louvred ? 0f : .115f, Out(house, z, bay + side * 1.06f, middle), .01f, what);
+                        // The sill and the guard reach 0.89 m from the middle of the window.
+                        foreach (float y in new[] { middle - .68f, middle, middle + .68f }) Assert.AreEqual(0f, Out(house, z, bay + side * .87f, y), .001f, what + ": over the sill");
+                    }
+        }
+
+        [Test]
+        public void TheGuardOfAWindow_IsTheOneTheFacadePaints()
+        {
+            string facade = File.ReadAllText(Path.Combine(Application.dataPath, "_Afterfall", "Shaders", "AfterfallFacade.hlsl"));
+            foreach (string face in new[]
+            {
+                "float2(0.91, sill - 0.12), float2(2.69, sill - 0.02), 0.0, 0.345,", "float2(0.94, sill + 0.405), float2(2.66, sill + 0.455), 0.286, 0.334,",
+                "along = clamp(x, 0.96, 2.64), off = abs(x - 0.96 - floor((along - 0.96) / 0.21 + 0.5) * 0.21)"
+            }) StringAssert.Contains(face, facade);
+            int seen = 0;
+            for (int n = 0; n < 60 && seen == 0; n++)
+            {
+                var block = new PropPlacement { Kind = "city_midrise", Position = new Vec3(1000f + n * 40f, 0f, 2000f), Size = new Vec3(21.6f, 14f, 14.4f), InteriorRevision = 5, MetreKey = true };
+                BuildingPlan plan = BuildingPlans.Get(BuildingPlans.CityBlockPlanId(block));
+                if (plan.Use != Programme.Flats && plan.Use != Programme.Standard || ((Frontage.Style(plan) >> 8) & 3) != 2) continue;
+                Vector3[] all = PlanBuilder.PrepareFloor(plan, 1).Kit.Bake("Floor").SelectMany(piece => piece.Mesh.vertices).ToArray();
+                foreach (PlanWindow w in PlanWindows.On(plan, 1).Where(w => w.OutZ > 0f))
+                {
+                    float sill = plan.FloorY(1) + w.Opening.Bottom, wall = plan.Depth * .5f;
+                    // Where along the wall something stands this far before it at this height, as the shader counts it in the bay.
+                    float[] At(float y, float off) => all.Where(v => Mathf.Abs(v.y - sill - y) < .002f && Mathf.Abs(v.z - wall - off) < .002f && Mathf.Abs(v.x - w.X) < 1.4f).Select(v => v.x - w.X + 1.8f).OrderBy(u => u).ToArray();
+                    float[] deck = At(-.02f, .345f), rail = At(.455f, .334f), bars = At(.43f, .326f);
+                    Assert.Greater(deck.Length * rail.Length, 0, w.Key);
+                    Assert.AreEqual(.91f, deck[0], .003f);
+                    Assert.AreEqual(2.69f, deck[deck.Length - 1], .003f);
+                    Assert.AreEqual(.94f, rail[0], .003f);
+                    Assert.AreEqual(2.66f, rail[rail.Length - 1], .003f);
+                    foreach (float u in bars) Assert.AreEqual(.016f, Mathf.Abs((u - .96f) / .21f - Mathf.Round((u - .96f) / .21f)) * .21f, .003f, "a bar at " + u);
+                    Assert.AreEqual(9, bars.Select(u => Mathf.RoundToInt((u - .96f) / .21f)).Distinct().Count());
+                    seen++;
+                }
+            }
+            Assert.Greater(seen, 0);
         }
 
         [Test]

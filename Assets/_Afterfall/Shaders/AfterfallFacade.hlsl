@@ -282,11 +282,11 @@ void AfterfallGuard(float2 m, float2 slope, float base, float sill, float2 px, h
     // From the side it stands before the next bay.
     const float out_ = 0.31;
     float2 p = float2(m.x - floor((m.x - slope.x * out_) / AF_BAY) * AF_BAY, m.y - base);
-    half iron = max(AfterfallBefore(p, float2(0.86, sill - 0.12), float2(2.74, sill - 0.02), 0.0, 0.345, slope, px),
-        AfterfallBefore(p, float2(0.89, sill + 0.405), float2(2.71, sill + 0.455), 0.286, 0.334, slope, px));
-    float x = p.x - slope.x * out_, along = clamp(x, 0.92, 2.68), off = abs(x - 0.92 - floor((along - 0.92) / 0.22 + 0.5) * 0.22);
+    half iron = max(AfterfallBefore(p, float2(0.91, sill - 0.12), float2(2.69, sill - 0.02), 0.0, 0.345, slope, px),
+        AfterfallBefore(p, float2(0.94, sill + 0.405), float2(2.66, sill + 0.455), 0.286, 0.334, slope, px));
+    float x = p.x - slope.x * out_, along = clamp(x, 0.96, 2.64), off = abs(x - 0.96 - floor((along - 0.96) / 0.21 + 0.5) * 0.21);
     // As wide as it is deep: from the side both faces of a bar are seen. Bars thinner than a pixel dim what is behind them together.
-    float wide = min(0.032 * (1.0 + abs(slope.x)), 0.22);
+    float wide = min(0.032 * (1.0 + abs(slope.x)), 0.21);
     half bars = (half)(saturate((wide * 0.5 - off) / px.x + 0.5) * min(1.0, wide / px.x));
     iron = max(iron, bars * AfterfallBefore(p, float2(-99.0, sill - 0.03), float2(99.0, sill + 0.43), 0.294, 0.326, slope, px)) * near;
     s.albedo = lerp(s.albedo, paint, iron);

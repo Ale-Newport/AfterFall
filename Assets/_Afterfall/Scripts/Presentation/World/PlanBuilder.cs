@@ -899,15 +899,18 @@ namespace Afterfall.Presentation
                     int style = Frontage.Style(p);
                     int profile = (style >> 8) & 3;
                     float z = w.Thickness * .5f;
-                    void Detail(float u, float width, float y, float height, float offset, float depth)
+                    // thin: its narrow sides have the light of the front, or they are a row of bright dashes.
+                    void Detail(float u, float width, float y, float height, float offset, float depth, bool thin = false)
                     {
                         var part = new Piece { U0 = u - width / 2, U1 = u + width / 2, V0 = y - height / 2, V1 = y + height / 2 };
+                        int first = trim.VertexCount;
                         WallBox(w, part, z + offset, depth, out var at, out var size);
                         trim.Box(at, size);
+                        if (thin) trim.RoundSides(first, trim.Matrix.MultiplyVector(Vector3.forward).normalized);
                     }
                     trim.Color = Frontage.Trim(style);
                     Detail(o.Center, o.Width + .36f, pc.V1 + .105f, .19f, .063f, .15f);
-                    if (profile == 0 || profile == 3)
+                    if (Frontage.Louvred(style))
                     {
                         // Louvered shutters stay on the masonry to either side of the opening.
                         for (int side = -1; side <= 1; side += 2)
@@ -915,16 +918,17 @@ namespace Afterfall.Presentation
                             float u = o.Center + side * (o.Width * .5f + .23f);
                             Detail(u, .32f, (pc.V0 + pc.V1) / 2, pc.V1 - pc.V0, .046f, .08f);
                             for (int i = 1; i <= 5; i++)
-                                Detail(u, .285f, Mathf.Lerp(pc.V0, pc.V1, i / 6f), .047f, .099f, .038f);
+                                Detail(u, .285f, Mathf.Lerp(pc.V0, pc.V1, i / 6f), .047f, .099f, .038f, true);
                         }
                     }
                     if (profile >= 2 && w.Floor > 0)
                     {
-                        // Shallow Juliet guards outside upper sills.
-                        Detail(o.Center, o.Width + .28f, pc.V0 - .07f, .1f, .17f, .35f);
-                        Detail(o.Center, o.Width + .22f, pc.V0 + .43f, .05f, .31f, .048f);
+                        // Shallow Juliet guards outside upper sills, between shutters of plain boards (HillsideArchitecture), which begin
+                        // 0.895 m from the middle. The facade's shader paints the same (AfterfallGuard).
+                        Detail(o.Center, o.Width + .18f, pc.V0 - .07f, .1f, .17f, .35f);
+                        Detail(o.Center, o.Width + .12f, pc.V0 + .43f, .05f, .31f, .048f, true);
                         for (int i = 0; i <= 8; i++)
-                            Detail(Mathf.Lerp(pc.U0 - .08f, pc.U1 + .08f, i / 8f), .032f, pc.V0 + .2f, .46f, .31f, .032f);
+                            Detail(Mathf.Lerp(pc.U0 - .04f, pc.U1 + .04f, i / 8f), .032f, pc.V0 + .2f, .46f, .31f, .032f, true);
                     }
                 }
             }
