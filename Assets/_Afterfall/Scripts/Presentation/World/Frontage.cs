@@ -105,6 +105,9 @@ namespace Afterfall.Presentation
             return Mix(Cell(start), Cell(p.Id.IndexOf('_', start) + 1), p.FacadeTint);
         }
 
+        /// <summary>Whether the corners of a front have a painted post up to the eaves.</summary>
+        internal static bool HasPosts(int style, int floors) => ((style >> 6) & 3) != 0 || floors > 4;
+
         /// <summary>The trim of a front and a tower's penthouse and bands. <paramref name="skyline"/>: without what is small. <paramref name="wall"/>: the wall's colour, for the far mesh.</summary>
         internal static void Accents(MeshBuilder m, int style, float width, float depth, float top, int floors, bool pitched, bool skyline = false, bool metro = false, Color? wall = null)
         {
@@ -157,7 +160,7 @@ namespace Afterfall.Presentation
             {
                 float u = side * (x - .13f);
                 m.Color = Strip(trim, .25f);
-                if (profile != 0 || floors > 4)
+                if (HasPosts(style, floors))
                     m.Box(new Vector3(u, lip * .5f, z + .055f), new Vector3(.25f, lip, .14f));
                 m.Color = Strip(trim, .35f);
                 if (floors >= 5)

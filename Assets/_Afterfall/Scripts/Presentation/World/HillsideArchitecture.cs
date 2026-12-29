@@ -54,6 +54,9 @@ namespace Afterfall.Presentation
         internal static bool HasAwning(Programme use) =>
             use == Programme.Store || use == Programme.Pub || use == Programme.MarketHall;
 
+        // Whether a painted board with its name or its trade goes along the whole front, over the band between the floors (Shopfront).
+        private static bool Boarded(Programme use) => use != Programme.Standard && use != Programme.Flats;
+
         // Where the balconies hang: the middle of each and the floor it is on. Nothing is hung where there is no window to hang it on.
         private static IEnumerable<(float Bay, float Y)> Balconies(int style, float width, int floors, Programme use, WallWindows windows)
         {
@@ -212,15 +215,20 @@ namespace Afterfall.Presentation
                 {
                     // Long and short stones by turns up to the eaves, a hair's joint between them, round the corner as deep as the front wall. Set apart,
                     // before the front alone and with the post of the corner showing between them, they looked like loose blocks.
-                    int courses = Mathf.FloorToInt((top - 1f) / .63f);
-                    float course = (top - 1f) / courses;
+                    // The lowest stands on the base course, which is as wide there as a long stone; one as narrow as its end looked like a block put under it.
+                    const float plinth = .495f;
+                    int courses = Mathf.FloorToInt((top - 1f - plinth) / .63f);
+                    float course = (top - 1f - plinth) / courses;
                     for (int sign = -1; sign <= 1; sign += 2)
+                    {
+                        Panel(Color.Lerp(Limestone, accent, .36f), sign * (x - .305f), (plinth - .3f) * .5f, z - .06f, .73f, plinth + .3f, .46f);
                         for (int j = 0; j < courses; j++)
                         {
-                            float span = j % 2 == 0 ? .67f : .42f, foot = j == 0 ? -.3f : j * course, head = (j + 1) * course - .008f;
+                            float span = j % 2 == 0 ? .67f : .42f, foot = plinth + j * course, head = foot + course - .008f;
                             Panel(j % 3 == 0 ? clay : Limestone, sign * (x + .03f - span * .5f), (foot + head) * .5f,
                                 z - .06f, span + .06f, head - foot, .42f);
                         }
+                    }
                 }
             }
             if (!slab && floors >= 2)
@@ -236,8 +244,10 @@ namespace Afterfall.Presentation
                     // at the front they stood there like a bench. All that is inside of the wall is no deeper than the wall.
                     Panel(stone, sign * (x - .055f), .0975f, 0, .47f, .795f, depth + .34f);
                     Panel(Strip(accent, .23f), edge, parapet, 0, .26f, .23f, depth + .26f);
-                    Panel(Strip(stone, .27f), edge, pitch, 0, .23f, .27f, depth + .36f);
-                    Panel(Strip(stone, .27f), 0, pitch, sign * (z + .09f), width, .27f, .19f);
+                    // Under a painted board it stays behind the trim of the corner: its end stood beside the board as a loose block.
+                    float end = Boarded(use) ? .1f : .18f;
+                    Panel(Strip(stone, .27f), edge, pitch, (end - .18f) * .5f, .23f, .27f, depth + .18f + end);
+                    Panel(Strip(stone, .27f), 0, pitch, sign * (z + .09f), sign > 0 && Boarded(use) ? width - .1f : width, .27f, .19f);
                     if (pitched)
                     {
                         for (float bay = -z + BuildingPlans.BayOffset(depth) + 1.8f; bay < z - 1; bay += pitch)
@@ -260,8 +270,10 @@ namespace Afterfall.Presentation
                     }
                     else if (floors < 9)
                     {
+                        // Beside the post of the corner, or no farther than the front where that has none.
+                        float along = depth + (Frontage.HasPosts(style, floors) ? .26f : .02f);
                         for (int i = 2; i < floors; i++)
-                            Panel(form == 1 ? stone : accent, edge, i * pitch, 0, .23f, .36f, depth + .26f);
+                            Panel(form == 1 ? stone : accent, edge, i * pitch, 0, .23f, .36f, along);
                     }
                 }
             }

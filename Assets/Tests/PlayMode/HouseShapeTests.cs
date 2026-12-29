@@ -65,8 +65,12 @@ namespace Afterfall.Tests.PlayMode
                 for (float y = 1f; y < eaves; y += .0437f)
                 {
                     if (finish < 6) Assert.Greater(Out(house, z, x - .26f, y), .24f, $"finish {finish}: the pipe goes on at {y:0.00} m");
-                    else Assert.Greater(Out(house, z, x - .2f, y), Mathf.Abs(y / .659f - Mathf.Round(y / .659f)) < .03f ? -.01f : .14f, $"finish {finish}: a stone at {y:0.00} m");
+                    // The stones stand on the base, 49.5 cm high, and are 67.55 cm high each.
+                    else Assert.Greater(Out(house, z, x - .2f, y), Mathf.Abs((y - .495f) / .6755f - Mathf.Round((y - .495f) / .6755f)) < .03f ? -.01f : .14f, $"finish {finish}: a stone at {y:0.00} m");
                 }
+                // Under the lowest, a long one, the base is as wide.
+                if (finish >= 6)
+                    for (float u = 0f; u < .7f; u += .06f) Assert.Greater(Out(house, z, x + .03f - u, .3f), .16f, $"finish {finish}: the base {u:0.00} m from the corner");
             }
         }
 
@@ -81,6 +85,9 @@ namespace Afterfall.Tests.PlayMode
                 Assert.Greater(Out(house, z, side * (x + .1f), .3f), .16f, "the end of the base");
                 Assert.Greater(Out(house, z, side * (x + .1f), BuildingPlans.CityFloorHeight), .17f, "the end of the band");
             }
+            // Not beside the board of a pub, which goes along the whole front before it.
+            foreach (Mesh pub in new[] { Near(Style(0, 1, 0, form, 2), Width, Depth, 4, false, Programme.Pub), Far(Style(0, 1, 0, form, 2), Width, Depth, 4, false, Programme.Pub) })
+                Assert.IsFalse(pub.vertices.Any(v => Mathf.Abs(v.y - BuildingPlans.CityFloorHeight) < .16f && Mathf.Abs(v.x) > x + .15f && v.z > z + .115f), "the end of a pub's band");
             // What lies inside of the wall is no deeper than the wall: its plaster would show it.
             foreach (Vector3 v in house.vertices)
                 if (v.y < BuildingPlans.CityFloorHeight) Assert.IsTrue(Mathf.Abs(v.x) > x - .3f || Mathf.Abs(v.z) > z - .3f, $"{v} is in a room");

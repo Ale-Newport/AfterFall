@@ -54,7 +54,7 @@ namespace Afterfall.Presentation
             float x = width * .5f, z = depth * .5f;
             var faces = new Faces(mesh, x, z);
             Color accent = Frontage.Trim(style);
-            if (floors >= 2 && floors < 9) Trim(faces, style, x, z, top, floors, pitched, windows, wall);
+            if (floors >= 2 && floors < 9) Trim(faces, style, x, z, top, floors, pitched, Boarded(use), windows, wall);
             if (pitched) return;
 
             // The cornice of a block of flats, or the bands at its back.
@@ -89,7 +89,7 @@ namespace Afterfall.Presentation
         }
 
         // The trim of a building of two to eight floors, as Build and Frontage.Accents make it nearby.
-        private static void Trim(Faces faces, int style, float x, float z, float top, int floors, bool pitched, WallWindows windows, Color wall)
+        private static void Trim(Faces faces, int style, float x, float z, float top, int floors, bool pitched, bool boarded, WallWindows windows, Color wall)
         {
             const float pitch = BuildingPlans.CityFloorHeight;
             int form = (style >> 12) & 3, finish = (style >> 8) & 7, profile = (style >> 6) & 3, sides = (style >> 16) & 3;
@@ -99,7 +99,7 @@ namespace Afterfall.Presentation
             float eave = top - (pitched ? 1f : .2f), parapet = top - (pitched ? .89f : .21f);
 
             // The corners. Two faces that meet at the edge.
-            bool stones = pitched && finish >= 6, broad = !pitched && (form == 0 || form == 3), post = profile != 0 || floors > 4;
+            bool stones = pitched && finish >= 6, broad = !pitched && (form == 0 || form == 3), post = Frontage.HasPosts(style, floors);
             Color corner = stones ? Color.Lerp(Limestone, clay, .35f) : Strip(accent, .4f), flank = broad ? form == 0 ? stone : accent : corner;
             for (int side = -1; side <= 1; side += 2)
             {
@@ -123,14 +123,14 @@ namespace Afterfall.Presentation
             {
                 bool flankSide = (side & 1) != 0;
                 float half = flankSide ? z : x;
-                faces.On(side, Strip(stone, .27f), -half - .18f, half + .18f, pitch - .15f, pitch + .15f, .185f);
+                if (side > 0 || !boarded) faces.On(side, Strip(stone, .27f), -half - .18f, half + (boarded && flankSide ? .1f : .18f), pitch - .15f, pitch + .15f, .185f);
                 if (flankSide)
                 {
                     if (floors > 2) faces.On(side, sides % 2 == 0 ? Bronze : Copper, -half - .2f, half + .2f, .2f, .75f, .3f);
                     else faces.On(side, stone, -half - .17f, half + .17f, -.3f, .5f, .18f);
                     faces.On(side, Strip(accent, .3f), -half - .13f, half + .13f, parapet - .15f, parapet + .1f, .218f);
                     if (!pitched && (form == 1 || form == 2))
-                        for (int i = 2; i < floors; i++) faces.On(side, Strip(form == 1 ? stone : accent, .36f), -half - .13f, half + .13f, i * pitch - .18f, i * pitch + .18f, .2f);
+                        for (int i = 2; i < floors; i++) faces.On(side, Strip(form == 1 ? stone : accent, .36f), -half - (post ? .13f : .01f), half + (post ? .13f : .01f), i * pitch - .18f, i * pitch + .18f, .2f);
                 }
                 else if (side == 0 && (pitched || profile != 2)) faces.On(side, Strip(accent, .3f), -half - .1f, half + .1f, parapet - .12f, parapet + .12f, .22f);
             }
