@@ -92,23 +92,24 @@ namespace Afterfall.Presentation
             f.Reach = reach;
             f.Free = shape == FireShape.Campfire || shape == FireShape.Brazier || shape == FireShape.Pyre;
             f._wind = f.Free || shape == FireShape.Grill ? 1f : 0f;
-            f._smokeAt = new Vector3(0f, 0.75f, 0f);
-            f._smokeColour = new Color(0.52f, 0.51f, 0.5f, 0.42f);
-            f._smokeEvery = 0.24f;
+            // Many thin puffs that begin wide, still in the flames: few and small ones would hang over the fire as single balls.
+            f._smokeAt = new Vector3(0f, 0.4f, 0f);
+            f._smokeColour = new Color(0.52f, 0.51f, 0.5f, 0.23f);
+            f._smokeEvery = 0.11f;
             f._smokeSize = 1f;
             switch (shape)
             {
                 case FireShape.Campfire: f._candela = 2.5f; break;
                 case FireShape.Brazier: f._candela = 2.2f; f.Clear = 1.05f; break;
-                case FireShape.Grill: f._candela = 0.9f; f._smokeEvery = 0.34f; f._smokeSize = 0.55f; f._smokeAt = new Vector3(0f, 0.25f, 0f); break;
+                case FireShape.Grill: f._candela = 0.9f; f._smokeEvery = 0.16f; f._smokeSize = 0.55f; f._smokeAt = new Vector3(0f, 0.12f, 0f); break;
                 case FireShape.Hearth: f._candela = 2.1f; break;
                 case FireShape.StoveWindow: f._candela = 0.8f; f._smokeEvery = 0f; break;
-                case FireShape.Furnace: f._candela = 1.5f; f._smokeColour = new Color(0.36f, 0.35f, 0.34f, 0.42f); break;
+                case FireShape.Furnace: f._candela = 1.5f; f._smokeColour = new Color(0.36f, 0.35f, 0.34f, 0.23f); break;
                 default:
                     f._candela = 3.4f;
-                    f._smokeColour = new Color(0.2f, 0.19f, 0.18f, 0.42f);
+                    f._smokeColour = new Color(0.2f, 0.19f, 0.18f, 0.24f);
                     f._smokeSize = 1.5f;
-                    f._smokeAt = new Vector3(0f, 0.9f, 0.86f);
+                    f._smokeAt = new Vector3(0f, 0.55f, 0.86f);
                     break;
             }
             return f;
@@ -166,6 +167,8 @@ namespace Afterfall.Presentation
         internal void Through(Vector3 top)
         {
             _chimney = true;
+            _smokeEvery = 0.24f;
+            _smokeColour.a = 0.42f;
             _smokeAt = top;
             _wind = 0f;
         }
@@ -293,7 +296,7 @@ namespace Afterfall.Presentation
             {
                 At = transform.TransformPoint(_chimney ? _outlet : new Vector3(_smokeAt.x, _smokeAt.y * low, _smokeAt.z)) + new Vector3(aside.x, 0f, aside.y),
                 Push = new Vector3(aside.x * 0.4f, dying ? 0.35f : 0.9f, aside.y * 0.4f), Drag = 1.2f, Rise = dying ? 0.4f : 0.62f, Wind = _roofed && !_chimney ? 0.05f : 0.75f,
-                Radius = (_chimney ? 0.22f : 0.15f + 0.2f * _spilt) * _smokeSize * (dying ? 0.45f : 1f), Grown = (_chimney ? 1.35f : 0.85f) * _smokeSize * (dying ? 0.5f : 1f), Seconds = dying ? 3.4f : _chimney ? 8f : _roofed ? 2.4f : 4.6f + _spilt,
+                Radius = (_chimney ? 0.22f : 0.24f + 0.11f * _spilt) * _smokeSize * (dying ? 0.45f : 1f), Grown = (_chimney ? 1.35f : 0.85f) * _smokeSize * (dying ? 0.5f : 1f), Seconds = dying ? 3.4f : _chimney ? 8f : _roofed ? 2.4f : 4.6f + _spilt,
                 Colour = colour, Glow = new Color(1.5f, 0.6f, 0.14f) * hot, GlowSeconds = 1.6f - 0.8f * _spilt
             });
         }

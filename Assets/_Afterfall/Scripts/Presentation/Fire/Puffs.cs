@@ -10,7 +10,7 @@ namespace Afterfall.Presentation
     /// </summary>
     internal sealed class Puffs : MonoBehaviour
     {
-        private const int Most = 384;
+        private const int Most = 512;
 
         /// <summary>A puff as it is let go, in Unity metres; colours are sRGB.</summary>
         internal struct Puff
