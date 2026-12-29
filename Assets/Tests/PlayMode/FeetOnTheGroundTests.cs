@@ -127,6 +127,27 @@ namespace Afterfall.Tests.PlayMode
             Assert.Less(HumanoidRig.GroundRays - rays, 60, "of 120 there would be");
         }
 
+        // As at a street door: on the NavMesh, on the real step a hand below it from one frame to the next, and back again.
+        [Test]
+        public void PutOnTheRealGroundAndBack_TheFeetStayWhereTheyAre()
+        {
+            HumanoidRig rig = Rig(_host.transform, false);
+            Floor(-0.12f);
+            Vector2 stood = Ankles(rig, true, Near);
+            _host.transform.position = At + Vector3.down * 0.12f;
+            Vector2 down = Ankles(rig, false, Near, 1);
+            Assert.AreEqual(stood.x, down.x, 0.01f, "not in the ground");
+            Assert.AreEqual(stood.x, Ankles(rig, false, Near).x, 0.01f);
+            Assert.AreEqual(0f, rig.Lifted, 1e-3f, "there the feet are where the pose has them");
+            _host.transform.position = At;
+            Vector2 up = Ankles(rig, true, Near, 1);
+            Assert.AreEqual(stood.x, up.x, 0.01f, "nor in the air");
+            Assert.AreEqual(stood.x, Ankles(rig, true, Near).x, 0.01f);
+            // Whoever is put down somewhere else altogether has stood nowhere before.
+            _host.transform.position = At + new Vector3(1.5f, 0.12f, 0f);
+            Assert.Greater(Ankles(rig, true, Near, 1).x, stood.x + 0.03f);
+        }
+
         [Test]
         public void WhoeverStands_DoesNotAskForTheGroundAgainInEveryFrame()
         {

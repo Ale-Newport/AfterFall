@@ -36,6 +36,11 @@ namespace Afterfall.Presentation
 
         private Footing _underL, _underR;
 
+        /// <summary>Where the body was when its feet were planted last, when that was, and whether they felt the ground then.</summary>
+        private Vector3 _stoodAt;
+        private float _stood = -1f;
+        private bool _felt;
+
         /// <summary>How many times the ground has been felt for by all feet together (for the scripted tour to see what a crowd costs).</summary>
         public static int GroundRays { get; private set; }
 
@@ -106,6 +111,7 @@ namespace Afterfall.Presentation
         private Pose PlantFeet(Pose p, bool grounded, float dt)
         {
             bool feels = GroundFeet && grounded && _air < 0.05f && !_dead;
+            if (_ofMany) KeepFeet(feels);
             if (!feels && !_planted) return p;
             float tl = 0f, tr = 0f, ptl = 0f, ptr = 0f;
             if (feels)
@@ -121,6 +127,26 @@ namespace Afterfall.Presentation
             _planted = feels || Mathf.Abs(_groundL) + Mathf.Abs(_groundR) > 0.001f || Mathf.Abs(_pitchL) + Mathf.Abs(_pitchR) > 0.1f;
             if (!_planted) LeaveGround();
             return Planted(p);
+        }
+
+        /// <summary>
+        /// Who comes off the NavMesh, or back on to it, at a street door or a window, is put on the real ground from one frame to
+        /// the next, or a hand above it. The feet were on the ground before and are after it: they stay where they are.
+        /// </summary>
+        private void KeepFeet(bool feels)
+        {
+            Vector3 at = transform.position;
+            float up = at.y - _stoodAt.y, x = at.x - _stoodAt.x, z = at.z - _stoodAt.z, way = Mathf.Sqrt(x * x + z * z);
+            // Steeper than any way they walk; and neither put somewhere else, nor on their feet again after a fall.
+            if ((feels || _felt) && Time.time - _stood < 0.25f && way < 1f && Mathf.Abs(up) < 0.4f && Mathf.Abs(up) > 0.03f + way * 1.2f)
+            {
+                _groundL = Mathf.Clamp(_groundL - up, -0.32f, 0.32f);
+                _groundR = Mathf.Clamp(_groundR - up, -0.32f, 0.32f);
+                _planted = true;
+            }
+            _stoodAt = at;
+            _stood = Time.time;
+            _felt = feels;
         }
 
         /// <summary>The pose with the feet where they were found to stand.</summary>
