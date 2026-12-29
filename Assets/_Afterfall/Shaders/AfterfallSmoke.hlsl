@@ -5,7 +5,7 @@
 #define AFTERFALL_SMOKE_INCLUDED
 
 #define AFTERFALL_SMOKE_SPAN 16.0 // metres the plan covers (SmokeField.Side * SmokeField.Cell)
-#define AFTERFALL_SMOKE_CONTRAST 0.22 // minimum contrast for a visible figure, capped by sight through the cloud
+#define AFTERFALL_SMOKE_CONTRAST 0.34 // minimum contrast for a visible figure, capped by sight through the cloud
 #define AFTERFALL_SMOKE_THICK 1.0 // hidden per metre of the first thick smoke
 #define AFTERFALL_SMOKE_CLOSE 0.09 // and how fast it closes after that: half the light gets through 0.7 m of it, a ninth through AFTERFALL_SMOKE_HIDES, nothing through 2.2 m
 #define AFTERFALL_SMOKE_HIDES 1.5 // metres of thick smoke that hide somebody in the simulation (SmokeField.HidesAfter)

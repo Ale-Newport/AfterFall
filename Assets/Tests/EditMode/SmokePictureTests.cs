@@ -15,7 +15,7 @@ namespace Afterfall.Tests
     /// </summary>
     public class SmokePictureTests
     {
-        private const float Thick = 1f, Closes = 0.09f, Shared = 1.453f, Mean = 0.43f, Radius = 6f, Seconds = 30f;
+        private const float Thick = 1f, Closes = 0.09f, Shared = 1.453f, Contrast = 0.34f, Mean = 0.43f, Radius = 6f, Seconds = 30f;
 
         private static readonly byte[] Noise = CloudNoise.Build();
 
@@ -39,7 +39,7 @@ namespace Afterfall.Tests
         private static float Fair(float left, float plain, bool several)
         {
             if (several) return Math.Max((float)Math.Exp(-Shared * (plain + 0.1f * Clamp(plain * 2f))), Math.Min((float)Math.Exp(-Shared * Math.Max(plain - 0.12f, 0f)), left));
-            float counted = Left(Math.Max(plain - 0.05f, 0f)), most = Math.Max(counted, Clamp((SmokeField.HidesAfter - 0.05f - plain) / 0.6f)), least = Math.Min(counted, 0.22f);
+            float counted = Left(Math.Max(plain - 0.05f, 0f)), most = Math.Max(counted, Clamp((SmokeField.HidesAfter - 0.05f - plain) / 0.6f)), least = Math.Min(counted, Contrast);
             return Math.Max(least, Math.Min(most, left));
         }
 
@@ -150,12 +150,15 @@ namespace Afterfall.Tests
             Assert.AreEqual(Thick, Of("AFTERFALL_SMOKE_THICK"));
             Assert.AreEqual(Closes, Of("AFTERFALL_SMOKE_CLOSE"));
             Assert.AreEqual(Shared, Of("AFTERFALL_SMOKE_SHARED"));
+            Assert.AreEqual(Contrast, Of("AFTERFALL_SMOKE_CONTRAST"));
             Assert.AreEqual(Mean, Of("AFTERFALL_SMOKE_MEAN"));
         }
 
         [Test]
         public void SomebodyIsPlainToSee_UpToTheMetreThatHidesThem_AndLostBehindIt()
         {
+            Assert.GreaterOrEqual(Fair(0f, 1f, false), 0.32f, "A billow at the rim leaves the figure visible");
+            Assert.Less(Fair(1f, 1.6f, false), 0.1f, "A gap deeper in the cloud does not reveal them");
             Assert.Greater(Left(0.7f), 0.45f);
             Assert.Greater(Left(1.2f), 0.22f);
             Assert.That(Left(SmokeField.HidesAfter), Is.InRange(0.1f, 0.13f));

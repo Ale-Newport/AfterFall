@@ -154,7 +154,8 @@ namespace Afterfall.Presentation
             int measured = 0;
             foreach (ZombieState z in them)
             {
-                Vector3 chest = z.Position.ToUnity() + Vector3.up * 1.25f, p = gc.CameraRig.Camera.WorldToScreenPoint(chest);
+                // A hunched infected leans out of the square directly above its feet.
+                Vector3 chest = gc.Sync.ZombieViewOf(z.Id).Rig.ChestPosition, p = gc.CameraRig.Camera.WorldToScreenPoint(chest);
                 float half = 0.11f * Screen.height / (2f * Mathf.Tan(gc.CameraRig.Camera.fieldOfView * Mathf.Deg2Rad * 0.5f) * Mathf.Max(p.z, 0.5f));
                 if (Differs(clear, clearWithout, p, half) < 4f)
                 {
