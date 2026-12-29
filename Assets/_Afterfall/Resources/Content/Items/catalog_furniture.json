@@ -373,7 +373,7 @@
  {
   "id": "army_supply_crate",
   "name": "Army Supply Crate",
-  "description": "An olive crate of planks with rope handles and a pale band stencilled across its face. Set down at a settlement, it holds 10 stacks of its goods for your people; it is packed up only when empty.",
+  "description": "An olive crate of planks with rope handles and a pale band stenciled across its face. Set down at a settlement, it holds 10 stacks of its goods for your people; it is packed up only when empty.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -5830,7 +5830,7 @@
  {
   "id": "military_notice",
   "name": "Military Notice",
-  "description": "An olive-drab notice stencilled with a white star. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "description": "An olive-drab notice stenciled with a white star. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "decor",

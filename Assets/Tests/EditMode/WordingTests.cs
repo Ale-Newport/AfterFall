@@ -58,6 +58,7 @@ namespace Afterfall.Tests
 
         /// <summary>British spellings (and a few British words) that have no business in what the player reads.</summary>
         private static readonly Regex British = new Regex(@"\b(?:harbour|labour|honour|humour|vapour|odour|flavour|behaviour|colour|neighbour|rumour|armour|favour|parlour|plough|catalogue|jewellery|mould|smoulder|cancelled|travell|labelled|levelled|signalled|panelled|fuelled|shovelled|fertilis|organis|realis|recognis|sterilis|paralys)\w*"
+            + @"|\b\w*(?:pedall|stencill|modelled|modelling|tunnell|channelled|dialled|refuell|barrelled|enamell|pencilled|pressuris|specialis|galvanis|vulcanis|utilis|minimis|analys(?:e|ed|ing)\b)\w*"
             + @"|\b(?:grey|tyres?|kerbs?|petrol|centres?|theatres?|fibres?|(?:kilo|centi|milli)?metres?|(?:milli)?litres?|defences?|offences?|licences?|aluminium|sceptical|moustaches?|pyjamas|cheques?|storeys?|programmes?|manoeuvres?|sulphur|cosy|learnt|spelt|pris(?:e|es|ed|ing)|motorways?|pavements?|rubbish)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         /// <summary>Names of things inside the engine, notes for the inspector and the checks of the content: nobody who plays reads them.</summary>
