@@ -15,13 +15,14 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// A breath of smoke from an exhaust, a broken engine or a barrel: puffs like those of a chimney, so the hour lights them
-        /// and by night they are as dark as the road. False when it is too far off to be seen.
+        /// and by night they are as dark as the road. The wind takes them along in the open, not in a garage or a room. False when it is
+        /// too far off to be seen.
         /// </summary>
         public static bool Smoke(Vector3 outlet, Vector3 observer, float size)
         {
             FireEffects here = FireEffects.Here;
             if (here == null || Beyond(outlet, observer)) return false;
-            float wide = Mathf.Sqrt(size);
+            float wide = Mathf.Sqrt(size), wind = Physics.Raycast(outlet, Vector3.up, 14f, Layers.SolidMask, QueryTriggerInteraction.Ignore) ? 0.05f : 0.45f;
             // The second follows the first out: a running engine is asked for more often than they last.
             for (int i = 0; i < 2; i++)
             {
@@ -30,7 +31,7 @@ namespace Afterfall.Presentation
                 colour.a = Mathf.Clamp(0.16f + 0.24f * size, 0.18f, 0.6f);
                 here.Puffs.Release(new Puffs.Puff
                 {
-                    At = outlet + new Vector3(aside.x, 0f, aside.y) * (0.04f * size), Push = new Vector3(aside.x * 0.25f, 0.6f, aside.y * 0.25f) * wide, Drag = 1.6f, Rise = 0.75f * wide, Wind = 0.45f,
+                    At = outlet + new Vector3(aside.x, 0f, aside.y) * (0.04f * size), Push = new Vector3(aside.x * 0.25f, 0.6f, aside.y * 0.25f) * wide, Drag = 1.6f, Rise = 0.75f * wide, Wind = wind,
                     Radius = 0.09f * size, Grown = Random.Range(0.26f, 0.38f) * size, Seconds = Random.Range(1.2f, 1.7f) * (0.7f + 0.5f * size), Colour = colour, Late = -0.12f * i
                 });
             }
