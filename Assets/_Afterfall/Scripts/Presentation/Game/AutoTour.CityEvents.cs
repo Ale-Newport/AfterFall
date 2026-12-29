@@ -85,9 +85,7 @@ namespace Afterfall.Presentation
                 Check(craft != null, $"The helicopter is here ({e.Height:0} m)");
                 if (craft != null)
                 {
-                    Vector3 d = craft.position - gc.Player.transform.position;
-                    gc.CameraRig.Look(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg * .75f);
-                    yield return Seconds(.5f);
+                    yield return InSight(gc, "the helicopter", () => craft != null ? craft.position : (Vector3?)null, 170f, .75f, 45f);
                     yield return Capture("events_helicopter_hud");
                     Film(gc, true);
                     Vector3 eye = Lookout(gc, Here().ToUnity(), craft.position, 26f, 2.5f);
@@ -164,13 +162,22 @@ namespace Afterfall.Presentation
             {
                 CityEvent e = game.World.CityEvents.Active;
                 Film(gc, true);
-                Vector3 at = e.At.ToUnity() + Vector3.up * 5f;
-                Vector3 eye = EyeFor(gc, at, 17f, 1.8f, float.NaN, 62f);
-                PlaceCamera(gc, eye, at, 62);
+                // Once more for the camera: the pole stands where it went up.
                 gc.CityEvents.Blast(e.At.ToUnity());
+                yield return null;
+                Vector3 at = gc.CityEvents.Can - Vector3.up * .6f;
+                Vector3 eye = EyeFor(gc, at, 15f, 1.8f, float.NaN, 58f);
+                PlaceCamera(gc, eye, at, 58);
+                yield return Seconds(.4f);
+                int thrown = gc.Fires.Sparks.Thrown;
+                gc.CityEvents.Blast(e.At.ToUnity());
+                yield return null;
                 yield return Capture("events_transformer_1");
                 yield return Seconds(.35f);
                 yield return Capture("events_transformer_2");
+                Check(Sees(eye, gc.CityEvents.Can) && gc.Fires.Sparks.Thrown > thrown, "The transformer on its pole throws sparks in plain sight");
+                yield return Seconds(4f);
+                yield return Capture("events_transformer_3_burns");
                 Film(gc, false);
                 yield return Over(gc);
             }
@@ -190,9 +197,7 @@ namespace Afterfall.Presentation
                 Check(Lead() != null, $"Emergency vehicles on the road, {nearest:0} m away at the nearest");
                 if (Lead() != null)
                 {
-                    Vector3 way = Lead().Vehicle.Position.ToUnity() - gc.Player.transform.position;
-                    gc.CameraRig.Look(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 6f);
-                    yield return Seconds(.4f);
+                    yield return InSight(gc, "the emergency vehicle", () => Lead() != null ? Lead().Vehicle.Position.ToUnity() + Vector3.up * 1.4f : (Vector3?)null, 75f, 1f, 30f);
                     yield return Capture("events_sirens_hud");
                     Film(gc, true);
                     for (int i = 1; i <= 2 && Lead() != null; i++)
@@ -262,6 +267,30 @@ namespace Afterfall.Presentation
                 yield return Capture("events_bell_hud");
                 yield return Over(gc);
             }
+        }
+
+        /// <summary>
+        /// Turns the survivor's view after something that moves until it can be seen from there, or for <paramref name="seconds"/>;
+        /// what it finds then is said, so that a picture without its subject is not taken for a fault of the game.
+        /// </summary>
+        private IEnumerator InSight(GameController gc, string what, System.Func<Vector3?> subject, float within, float lift, float seconds)
+        {
+            float end = Time.realtimeSinceStartup + P(seconds), seen = 0f;
+            float far = 0f;
+            while (Time.realtimeSinceStartup < end && seen < .5f)
+            {
+                if (!(subject() is Vector3 at)) break;
+                Vector3 d = at - gc.Player.transform.position;
+                gc.CameraRig.Look(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg * lift);
+                gc.Session.Player.Vitals.Health = 100;
+                yield return null;
+                Transform eye = gc.CameraRig.Camera.transform;
+                far = d.magnitude;
+                Vector3 inView = gc.CameraRig.Camera.WorldToViewportPoint(at);
+                bool shown = far < within && inView.z > 0f && inView.x > .1f && inView.x < .9f && inView.y > .1f && inView.y < .95f && Sees(eye.position, at);
+                seen = shown ? seen + Time.unscaledDeltaTime : 0f;
+            }
+            Line(seen >= .5f ? $"In sight: {what}, {far:0} m away" : $"NOT IN SIGHT within {seconds:0} s: {what}; the next picture shows the street without it");
         }
 
         /// <summary>Someone's eyes within a few steps of a place, where nothing for <paramref name="room"/> metres around the line hides a point in the sky.</summary>
