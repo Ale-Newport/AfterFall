@@ -201,6 +201,12 @@ namespace Afterfall.Presentation
             view.Lights = VehicleView.LightMode.Auto;
             yield return null;
             yield return Capture("62b_headlights_at_night");
+            // Compare the same stop with the tire particles hidden, then after they disperse on their own.
+            gc.Tyres.Cloud.Hidden = true;
+            yield return Still("62c_headlights_without_tire_smoke");
+            gc.Tyres.Cloud.Hidden = false;
+            yield return Seconds(3f);
+            yield return Capture("62d_headlights_after_stopping");
             SkipTo(gc, 11.0);
             yield return Seconds(0.5f);
 
