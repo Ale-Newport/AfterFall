@@ -22,7 +22,11 @@ namespace Afterfall.Presentation
         internal static Mesh BusBlinkers(int side) => Cached("bus:blink:" + side, () =>
         {
             var b = new MeshBuilder();
-            for (int end = -1; end <= 1; end += 2) b.Box(new Vector3(side * 1f, .96f, end * (BusEnd + .03f)), new Vector3(.12f, .11f, .05f), null, .01f);
+            for (int end = -1; end <= 1; end += 2)
+            {
+                System.Numerics.Vector2 at = end > 0 ? Art.BusSaloon.Indicator : Art.BusSaloon.IndicatorBehind;
+                b.Box(new Vector3(side * at.X, at.Y, end * (BusEnd + .03f)), new Vector3(.12f, .11f, .05f), null, .01f);
+            }
             return b.Build("bus blinkers");
         });
 

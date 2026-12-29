@@ -133,7 +133,8 @@ namespace Afterfall.Presentation
                     }
                 }
             }
-            Check(strongest < .1f, $"The wet road mirrors no signal through the bus ({since.Count} behind it at the end, {hidden} times looked at, the strongest shows {strongest:0.00})");
+            if (hidden == 0) Line("No signal was behind the bus for long enough to see whether the wet road mirrors it");
+            else Check(strongest < .1f, $"The wet road mirrors no signal through the bus ({since.Count} behind it at the end, {hidden} times looked at, the strongest shows {strongest:0.00})");
         }
 
         /// <summary>Somebody stands in its lane: it is heard in time, and it does not end with them under it.</summary>
@@ -152,17 +153,18 @@ namespace Afterfall.Presentation
             System.IDisposable words = game.Events.Subscribe<Notification>(n => told.Add(n.Message)), sounds = game.Events.Subscribe<StreetSound>(s => horns += s.Clip == StreetSound.Horn ? 1 : 0);
             float nearest = float.MaxValue, warned = -1f, until = Time.realtimeSinceStartup + P(60);
             bool shot = false;
-            string heard = "";
+            // Something else may be heard at the same time and take the line for a while.
+            var heard = new List<string>();
             gc.Session.Player.Vitals.Health = 100f;
             while (Time.realtimeSinceStartup < until)
             {
+                if (horns > 0 && !string.IsNullOrEmpty(gc.Audio.Caption) && !heard.Contains(gc.Audio.Caption)) heard.Add(gc.Audio.Caption);
                 float d = Vec3.DistanceXZ(bus.Pose.At, gc.Player.transform.position.ToSim());
                 if (warned < 0f && horns > 0 && game.Traffic.BusComing < float.PositiveInfinity) warned = game.Traffic.BusComing;
                 nearest = Mathf.Min(nearest, d);
                 if (!shot && d < 14f)
                 {
                     shot = true;
-                    heard = gc.Audio.Caption;
                     yield return Capture("bus_in_the_way_hud");
                 }
                 if (nearest < 6f && d > 12f) break;
@@ -172,7 +174,7 @@ namespace Afterfall.Presentation
             sounds.Dispose();
             yield return Capture("bus_in_the_way_after_hud");
             Check(warned > 2f && told.Exists(t => t.Contains("bus")), $"The horn and the message come {warned:0.0} s before the bus");
-            Check(heard == GameController.HornCaption, $"Its horn is written out as one that a bus may have: \"{heard}\"");
+            Check(!gc.Settings.Captions || heard.Contains(GameController.HornCaption), $"Its horn is written out as one that a bus may have: {string.Join(" ", heard)}");
             Check(nearest < 6f, $"It came as near as {nearest:0.0} m");
             float health = game.Player.Vitals.Health;
             Check(health > 0f && health < 100f && !gc.IsDead, $"Whoever stays is hurt ({health:0} left), but lives");
