@@ -88,7 +88,9 @@ namespace Afterfall.Presentation
         // ------------------------------------------------------------------ after dark
 
         // Strengths: over .65 a lamp's code is how strongly it burns (AfterfallLampLight).
-        private static Color Shine(float r, float g, float b) => new Color(r, g, b, .9f);
+        private static Color Shine(float r, float g, float b) => new Color(r, g, b, BusSaloon.Code);
+
+        private static Color Shine(System.Numerics.Vector3 light) => Shine(light.X, light.Y, light.Z);
 
         /// <summary>A flat sheet of light whose colour runs from its lower edge to its upper one. The corners go round it from below.</summary>
         private static void Sheet(MeshBuilder m, Vector3 outward, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color low, Color high)
@@ -102,13 +104,7 @@ namespace Afterfall.Presentation
             m.Triangle(i, outside ? i + 2 : i + 3, outside ? i + 3 : i + 2);
         }
 
-        /// <summary>A sheet on one side of the bus, <paramref name="proud"/> metres before the glass.</summary>
-        private static void SideSheet(MeshBuilder m, int side, float z0, float z1, float y0, float y1, float proud, Color low, Color high)
-        {
-            float x = (BusSide + .038f + proud) * side;
-            Sheet(m, Vector3.right * side, new Vector3(x, y0, z0), new Vector3(x, y0, z1), new Vector3(x, y1, z1), new Vector3(x, y1, z0), low, high);
-        }
-
+        /// <summary>A sheet across the front or the back of the bus, <paramref name="proud"/> metres before the glass.</summary>
         private static void EndSheet(MeshBuilder m, int end, float x0, float x1, float y0, float y1, float proud, Color low, Color high)
         {
             float z = (BusEnd + .014f + proud) * end;
@@ -119,40 +115,35 @@ namespace Afterfall.Presentation
         internal static Mesh BusLit() => MeshFactory.Cached("bus lit", () =>
         {
             var m = new MeshBuilder();
-            Color wall = Shine(.2f, .155f, .1f), ceiling = Shine(.42f, .34f, .23f), tube = Shine(1f, .9f, .7f), across = Shine(.03f, .032f, .04f), seat = Shine(.035f, .03f, .035f);
+            Color wall = Shine(BusSaloon.Wall), ceiling = Shine(BusSaloon.Ceiling), seat = Shine(BusSaloon.SeatLow), head = Shine(BusSaloon.SeatHigh), edge = Shine(BusSaloon.SeatEdge);
             for (int side = -1; side <= 1; side += 2)
-            {
                 foreach (Vector2 pane in side < 0 ? BusLeft : BusRight)
-                {
-                    float z0 = pane.x + .035f, z1 = pane.y - .035f;
-                    SideSheet(m, side, z0, z1, 1.62f, 2.52f, 0f, wall, ceiling);
-                    // The dark windows across the aisle, the row of tubes, and the backs of the seats.
-                    SideSheet(m, side, z0 + .1f, z1 - .16f, 1.86f, 2.26f, .004f, across, across);
-                    SideSheet(m, side, z0, z1, 2.42f, 2.46f, .004f, tube, tube);
-                    for (float z = Mathf.Ceil(z0 / .58f) * .58f; z < z1 - .1f && z < 2.3f; z += .58f)
+                    foreach (BusSaloon.Sheet s in BusSaloon.Window(pane.x + .035f, pane.y - .035f))
                     {
-                        SideSheet(m, side, z, z + .12f, 1.62f, 1.96f, .008f, seat, seat);
-                        SideSheet(m, side, z + .02f, z + .1f, 1.96f, 2.04f, .008f, seat, seat);
+                        float x = (BusSide + .038f + .004f * s.Layer) * side;
+                        Sheet(m, Vector3.right * side, new Vector3(x, s.Foot, s.A), new Vector3(x, s.Foot, s.B), new Vector3(x, s.Top, s.D), new Vector3(x, s.Top, s.C), Shine(s.Low), Shine(s.High));
                     }
-                }
-            }
             for (int s = -1; s <= 1; s += 2)
             {
                 float z = BusDoor + s * BusDoorHalf * .5f, half = BusDoorHalf * .5f - .06f;
-                Color step = Shine(.13f, .1f, .065f);
+                Color step = Shine(BusSaloon.Step);
                 float x = BusSide + .06f;
                 Sheet(m, Vector3.right, new Vector3(x, .86f, z - half), new Vector3(x, .86f, z + half), new Vector3(x, 2.4f, z + half), new Vector3(x, 2.4f, z - half), step, ceiling);
             }
             // Through the windscreen the driver keeps it darker; he sits on the left.
-            EndSheet(m, 1, -.98f, .98f, 1.56f, 2.5f, 0f, Shine(.05f, .04f, .028f), Shine(.13f, .105f, .07f));
+            EndSheet(m, 1, -.98f, .98f, 1.56f, 2.5f, 0f, Shine(BusSaloon.FrontLow), Shine(BusSaloon.FrontHigh));
             EndSheet(m, 1, -.79f, -.33f, 1.56f, 1.86f, .004f, seat, seat);
             EndSheet(m, 1, -.66f, -.46f, 1.86f, 2.12f, .004f, seat, seat);
             EndSheet(m, -1, -.98f, .98f, 1.56f, 2.5f, 0f, wall, ceiling);
-            for (int i = 0; i < 4; i++) EndSheet(m, -1, -.86f + i * .46f, -.52f + i * .46f, 1.56f, 1.9f, .004f, seat, seat);
+            for (int i = 0; i < 4; i++)
+            {
+                EndSheet(m, -1, -.86f + i * .46f, -.52f + i * .46f, 1.56f, 1.9f, .004f, seat, head);
+                EndSheet(m, -1, -.86f + i * .46f, -.52f + i * .46f, 1.9f, 1.915f, .004f, edge, edge);
+            }
             for (int s = -1; s <= 1; s += 2)
             {
-                Color head = Shine(1f, .92f, .78f), tail = Shine(.5f, .03f, .015f);
-                EndSheet(m, 1, .75f * s - .16f, .75f * s + .16f, BusLamps - .07f, BusLamps + .07f, .04f, head, head);
+                Color lens = Shine(1f, .92f, .78f), tail = Shine(.5f, .03f, .015f);
+                EndSheet(m, 1, .75f * s - .16f, .75f * s + .16f, BusLamps - .07f, BusLamps + .07f, .04f, lens, lens);
                 EndSheet(m, -1, .75f * s - .16f, .75f * s + .16f, BusLamps - .07f, BusLamps + .07f, .04f, tail, tail);
                 // Marker lamps at the corners of the roof.
                 EndSheet(m, 1, .98f * s - .05f, .98f * s + .05f, 2.8f, 2.84f, .004f, Shine(1f, .5f, .1f), Shine(1f, .5f, .1f));
