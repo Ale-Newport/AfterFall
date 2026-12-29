@@ -186,6 +186,9 @@ namespace Afterfall.Presentation
             // Behind a door there is nobody to see, to talk to or to walk into.
             bool hidden = !c.Recruited && _gc.Session.Colony.IsHidden(c);
             if (hidden != _hidden) Hide(hidden);
+            // Also for the way through a door, where somebody else moves the body.
+            Rig.Fleeing = ColonySystem.IsFleeing(c);
+            Rig.Frightened = ColonySystem.IsAfraid(c);
             bool passing = AtDoor(c, hidden);
             if (GoesToBed(c)) return;
             // In the large region the NavMesh follows the survivor: an agent whose tile went away is
@@ -253,8 +256,6 @@ namespace Afterfall.Presentation
             if (period == _posePeriod && (Time.frameCount + Id.Value) % period != 0 &&
                 _poseTime < (period == 2 ? .034f : .067f)) return;
             _posePeriod = period;
-            Rig.Fleeing = ColonySystem.IsFleeing(c);
-            Rig.Frightened = ColonySystem.IsAfraid(c);
             Rig.Animate(_poseDistance / _poseTime, c.Activity == ColonistActivity.Resting, true, _poseTime);
             _poseTime = _poseDistance = 0;
             if (c.Activity == ColonistActivity.Working && _speed < 0.2f) Rig.PlaySwingIfIdle();

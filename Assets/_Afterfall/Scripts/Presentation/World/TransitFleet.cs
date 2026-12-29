@@ -94,7 +94,7 @@ namespace Afterfall.Presentation
             if (_coast.HasHillside)
             {
                 OutbreakViews();
-                Doors.Show(_game.Session.Paused ? 0f : Time.deltaTime);
+                Doors.Show(_game.StandsStill ? 0f : Time.deltaTime);
             }
             HeadlampSpots(eye);
             TrafficSound(player);
