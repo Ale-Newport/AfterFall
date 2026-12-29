@@ -15,6 +15,7 @@
 #define GROUND_LAYERS 13
 #define GROUND_ROCK 3
 #define GROUND_DIRT 2
+#define GROUND_ASPHALT 5
 #define GROUND_SIDE 512.0 // metres across a tile
 
 TEXTURE2D_ARRAY(_AfterfallGroundColor);  // colour and smoothness
@@ -136,8 +137,8 @@ void AfterfallCliff(float3 local, float3 dx, float3 dy, float3 normalWS, float a
     slope = (float3(0.0, na.y, na.x) * blend.x + float3(nb.x, nb.y, 0.0) * blend.y) * _AfterfallGroundShape[GROUND_ROCK].y * (1.0 - smoothstep(60.0, 160.0, away));
 }
 
-// The ground at a point: colour, smoothness, how much the grain shades itself, how sealed it is and which way it faces.
-void AfterfallGround(float2 uv, float3 positionWS, float3 facing, out half3 albedo, out half smoothness, out half occlusion, out half sealedness, out half3 normalWS)
+// The ground at a point: colour, smoothness, how much the grain shades itself, how sealed it is, how much of it is a road and which way it faces.
+void AfterfallGround(float2 uv, float3 positionWS, float3 facing, out half3 albedo, out half smoothness, out half occlusion, out half sealedness, out half road, out half3 normalWS)
 {
     float2 at = uv * _WeightsGrid.x + _WeightsGrid.y;
     float4 a = SAMPLE_TEXTURE2D(_Weights0, sampler_Weights0, at), b = SAMPLE_TEXTURE2D(_Weights1, sampler_Weights0, at), c = SAMPLE_TEXTURE2D(_Weights2, sampler_Weights0, at);
@@ -233,6 +234,7 @@ void AfterfallGround(float2 uv, float3 positionWS, float3 facing, out half3 albe
     float sealed = looks[0].sealed * share.x + looks[1].sealed * share.y + looks[2].sealed * share.z;
     float2 slope = looks[0].slope * share.x + looks[1].slope * share.y + looks[2].slope * share.z;
     float3 lean = slope.x * g.u + slope.y * g.v;
+    road = (half)dot(share, float3(id.x == GROUND_ASPHALT ? 1.0 : 0.0, id.y == GROUND_ASPHALT ? 1.0 : 0.0, id.z == GROUND_ASPHALT ? 1.0 : 0.0));
 
     float steep = smoothstep(0.8, 0.62, lie.y);
     UNITY_BRANCH
@@ -247,6 +249,7 @@ void AfterfallGround(float2 uv, float3 positionWS, float3 facing, out half3 albe
         gloss = lerp(gloss, cliffGloss, edge);
         lean = lerp(lean, turned, edge);
         sealed *= 1.0 - edge;
+        road *= (half)(1.0 - edge);
     }
 
     // Broad tones: worn paving in patches of a few metres, open land drier and greener by the hundred metres.
@@ -276,6 +279,18 @@ void AfterfallGround(float2 uv, float3 positionWS, float3 facing, out half3 albe
         albedo = lerp(albedo, half3(0.68h, 0.7h, 0.69h), wash.z * 0.75h);
         smoothness = lerp(smoothness, 0.3h, wash.z * 0.8h);
     }
+}
+
+// A dry road after dark. A headlight stands only a metre over it: in its beam the least slope would be bright or black, and the road
+// would look like crumpled leather, its cracks as bright ridges and a spot of oil as a lit patch. What throws the light back there is
+// grain far finer than a texel, and evenly (RoadAtNightTests). A wet road stays as AfterfallWetGround left it.
+#define GROUND_NIGHT_LEVEL 0.8
+#define GROUND_NIGHT_GLOSS 0.16 // and no spot of it is smoother than this
+void AfterfallNightRoad(half3 facing, half road, inout half3 normalWS, inout half smoothness)
+{
+    half dark = road * (half)(saturate(_AfterfallCity.x * 2.0) * saturate(1.0 - _AfterfallWet * 4.0));
+    normalWS = normalize(lerp(normalWS, facing, GROUND_NIGHT_LEVEL * dark));
+    smoothness = lerp(smoothness, min(smoothness, GROUND_NIGHT_GLOSS), dark);
 }
 
 #endif
