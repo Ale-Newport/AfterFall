@@ -115,7 +115,7 @@ namespace Afterfall.Presentation.UI
             return e;
         }
 
-        public static string Watts(float w) => w >= 1000f ? $"{w / 1000f:0.0} kW" : $"{w:0} W";
+        public static string Watts(float w) => Afterfall.Domain.Power.PowerWords.Watts(w);
 
         /// <summary>Player-facing name of a machine state.</summary>
         public static string Describe(Afterfall.Domain.Industry.MachineStatus status)

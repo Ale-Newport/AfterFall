@@ -217,7 +217,7 @@ namespace Afterfall.Presentation.UI
             // The description of most machines says how much power they take, and the line of state when it is not there.
             string watts = UiKit.Watts(def.Machine.PowerWatts);
             string power = def.Machine.PowerWatts <= 0f ? ""
-                : (def.Description.Contains(watts) ? "" : $"Needs {watts} while it works. ") + (s.Power != null && s.Power.Powered ? "It has power. " : "");
+                : (def.Description.Contains(watts.Replace('\u00A0', ' ')) ? "" : $"Needs {watts} while it works. ") + (s.Power != null && s.Power.Powered ? "It has power. " : "");
             string crates = def.Machine.AutoTransferRange > 0 ? $"Takes what it needs from storage crates within {def.Machine.AutoTransferRange:0.#} m and puts its products there." : "";
             _facts.text = $"{Gc.Input.Hint(def.Description)}\n{power}{crates}";
             if (_burns != null) _burns.text = FuelWords.Furnace(m.FuelBurnRemaining, Loaded(m.Fuel, items));

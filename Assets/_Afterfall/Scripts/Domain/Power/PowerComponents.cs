@@ -35,6 +35,10 @@ namespace Afterfall.Domain.Power
         public float DemandWatts { get; set; }
 
         public bool Powered { get; set; }
+
+        /// <summary>The reason of a machine that has nothing to do.</summary>
+        internal const string NotRequested = "Not requested";
+
         public string Reason { get; set; } = "";
     }
 }
