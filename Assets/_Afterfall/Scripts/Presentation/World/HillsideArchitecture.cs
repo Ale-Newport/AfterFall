@@ -339,6 +339,22 @@ namespace Afterfall.Presentation
                         }
                 }
             }
+            if (floors >= 3 && use == Programme.TownHall)
+            {
+                // The clock tower stands over the roofs of the whole town: part of the outline, but for the hands of its clocks.
+                Panel(Limestone, 0, top + 2, 0, 6, 6, 6);
+                Panel(Copper, 0, top + 5.1f, 0, 7, .55f, 7);
+                mesh.Color = Copper;
+                mesh.Cylinder(Vector3.up * (top + 5.3f), Vector3.up * (top + 9), 4.3f, .24f, 4);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Panel(Rail, 0, top + 2.35f, side * 3.05f, 3.4f, 3.4f, .15f);
+                    Panel(Limestone, 0, top + 2.35f, side * 3.15f, 3.12f, 3.12f, .1f);
+                    if (far) continue;
+                    Panel(Rail, .42f, top + 2.35f, side * 3.24f, 1, .15f, .12f);
+                    Panel(Rail, 0, top + 2.94f, side * 3.24f, .12f, 1.22f, .12f);
+                }
+            }
             if (far) return;
             if (floors >= 3 && floors <= 8 && (use == Programme.Flats || use == Programme.Hotel))
             {
@@ -353,20 +369,6 @@ namespace Afterfall.Presentation
                 else
                     for (int f = 1; f < floors; f++)
                         Panel(Copper, 0, f * pitch + .22f, -z - .22f, width, .36f, .47f);
-            }
-            if (floors >= 3 && use == Programme.TownHall)
-            {
-                Panel(Limestone, 0, top + 2, 0, 6, 6, 6);
-                Panel(Copper, 0, top + 5.1f, 0, 7, .55f, 7);
-                mesh.Color = Copper;
-                mesh.Cylinder(Vector3.up * (top + 5.3f), Vector3.up * (top + 9), 4.3f, .24f, 4);
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    Panel(Rail, 0, top + 2.35f, side * 3.05f, 3.4f, 3.4f, .15f);
-                    Panel(Limestone, 0, top + 2.35f, side * 3.15f, 3.12f, 3.12f, .1f);
-                    Panel(Rail, .42f, top + 2.35f, side * 3.24f, 1, .15f, .12f);
-                    Panel(Rail, 0, top + 2.94f, side * 3.24f, .12f, 1.22f, .12f);
-                }
             }
             foreach ((float bay, float y) in Balconies(style, width, floors, use, windows))
             {
