@@ -395,6 +395,21 @@ namespace Afterfall.Presentation
             Check(text.x <= line.contentRect.width + 1f && text.y <= line.contentRect.height + 1f, $"{when}: the line of keys ({text.x:0} x {text.y:0}) fits its box ({line.contentRect.width:0} x {line.contentRect.height:0})");
         }
 
+        /// <summary>The words of what can be done here have room in their box, also where they go on in a second line.</summary>
+        private void HudPromptFits(GameController gc, string when)
+        {
+            VisualElement box = HudShown(gc.Ui.Hud.Root, "hud-prompt").FirstOrDefault();
+            var over = new List<string>();
+            int lines = 0;
+            foreach (Label words in HudShown(gc.Ui.Hud.Root, "prompt-line").SelectMany(l => HudShown(l, "prompt-text")).OfType<Label>())
+            {
+                lines++;
+                Vector2 text = words.MeasureTextSize(words.text, words.contentRect.width + 1f, VisualElement.MeasureMode.AtMost, 0f, VisualElement.MeasureMode.Undefined);
+                if (words.worldBound.yMin + text.y > box.worldBound.yMax + 1f || text.x > words.contentRect.width + 1.5f) over.Add($"\"{words.text}\" needs {text.x:0} x {text.y:0}");
+            }
+            Check(box != null && lines > 0 && over.Count == 0, $"{when}: {lines} lines have room in their box{(over.Count > 0 ? ", but not " + string.Join(", ", over) : "")}: {gc.CurrentPrompt}");
+        }
+
         /// <summary>Each key in the row stands on one line with what it does.</summary>
         private void HudKeys(GameController gc, string when)
         {
