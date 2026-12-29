@@ -103,6 +103,16 @@ namespace Afterfall.Presentation.Art
             return new Vector3(x, 0f, way * stand);
         }
 
+        /// <summary>
+        /// Whether somebody at <paramref name="at"/> stands behind the vehicle where its lid, tailgate or rear doors pass as they shut;
+        /// <paramref name="clear"/> is as far straight back as they need, or with a pair of doors behind the left one, within reach of it.
+        /// </summary>
+        public static bool UnderLid(CarFigures f, float body, Vector3 at, out Vector3 clear)
+        {
+            clear = new Vector3(Pair(f) ? f.LidOpen.X * 0.45f : at.X, 0f, f.Tail - f.LidSweep - body);
+            return at.Z < f.Tail && at.Z > f.Tail - f.LidSweep - body * 0.6f && MathF.Abs(at.X) < f.Side + body * 0.6f;
+        }
+
         /// <summary>How near a way comes to a wall, both from one point to another.</summary>
         private static float Apart(Vector2 from, Vector2 to, Vector2 a, Vector2 b)
         {

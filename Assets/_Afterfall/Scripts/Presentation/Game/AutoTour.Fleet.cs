@@ -272,8 +272,14 @@ namespace Afterfall.Presentation
             yield return Seconds(0.8f);
             yield return Capture(picture + "_overview");
             gc.Ui.CloseWindow();
-            s.Vehicles.SetTrunk(full.Id, false);
-            yield return Seconds(0.5f);
+            // Whoever stood between its doors steps back, and only then do they swing.
+            gc.VehicleAction(view, new VehicleView.Aimed(VehiclePart.Trunk), s.Vehicles.SetTrunk(full.Id, false));
+            yield return Until(() => view.Body.Lids.All(l => l.Share < 0.9f), 4f);
+            Vector3 stands = view.transform.InverseTransformPoint(gc.Player.transform.position);
+            float back = view.Figures.Tail - stands.z;
+            Check(back > view.Figures.LidSweep + 0.2f || back < 0f, $"They shut before the survivor, {back:0.00} m behind it, and not through them (they swing {view.Figures.LidSweep:0.00} m out)");
+            yield return Capture(picture + "_shutting");
+            yield return Seconds(0.8f);
         }
 
         /// <summary>Whether both hands are in the open trunk or load space, or under the hood, and not up at the lid or out at a door.</summary>

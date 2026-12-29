@@ -133,6 +133,9 @@ namespace Afterfall.Presentation.Art
         /// <summary>Where that point of the lid (of a pair of doors, the left one) is while it stands open.</summary>
         public Vector3 LidOpen;
 
+        /// <summary>How far behind the tail the lid, tailgate or rear doors get while they swing.</summary>
+        public float LidSweep;
+
         /// <summary>The bonnet reaches back to here; the boot, bed or load door forward to here; both not below that height.</summary>
         public float BonnetBack, LidFront, BonnetLow, LidLow;
 

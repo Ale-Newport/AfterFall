@@ -1250,13 +1250,31 @@ namespace Afterfall.Presentation
                 v.LatchDoor(door, contact);
                 Audio.PlayLater("door", v.ReachPoint(part), 0.7f, contact);
             }
-            else Audio.PlayLater(part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox ? "click" : "door", v.ReachPoint(part), 0.6f, ReachFor(v, part, BodyAction.Reach));
+            else
+            {
+                if (part.Part != Afterfall.Domain.Vehicles.VehiclePart.Trunk || !ClearOfLid(v, out float contact)) contact = ReachFor(v, part, BodyAction.Reach);
+                Audio.PlayLater(part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox ? "click" : "door", v.ReachPoint(part), 0.6f, contact);
+            }
         }
 
-        /// <summary>All doors of a vehicle were shut at once: whoever stands in the opening of one steps clear and pulls that one shut.</summary>
+        /// <summary>
+        /// The trunk was shut: whoever stands under its lid or between its doors, where they had both hands in it, steps back first,
+        /// and it swings when the hand is at it. False if nobody is in its way.
+        /// </summary>
+        private bool ClearOfLid(VehicleView v, out float contact)
+        {
+            contact = 0f;
+            if (Player.Vehicle != null || !v.UnderTheLid(Player.transform.position, out Vector3 clear)) return false;
+            contact = Player.ActFrom(BodyAction.Reach, v.ReachPoint(new VehicleView.Aimed(Afterfall.Domain.Vehicles.VehiclePart.Trunk)), null, clear);
+            v.LatchLid(contact);
+            return true;
+        }
+
+        /// <summary>All of a vehicle was shut at once: whoever stands in the opening of a door steps clear and pulls that one shut, and whoever stands under the lid of the trunk steps back.</summary>
         public void ClearOfDoors(VehicleView v)
         {
-            for (int door = 0; v != null && Player.Vehicle == null && door < v.Def.Doors; door++)
+            if (v == null || ClearOfLid(v, out _)) return;
+            for (int door = 0; Player.Vehicle == null && door < v.Def.Doors; door++)
             {
                 if (!v.InTheWayOf(door, Player.transform.position, out Vector3 clear)) continue;
                 int shut = door;

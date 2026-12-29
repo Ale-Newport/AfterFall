@@ -164,6 +164,17 @@ namespace Afterfall.Presentation
             return true;
         }
 
+        /// <summary>Whether somebody at <paramref name="at"/> stands where the lid, tailgate or rear doors pass that are to be shut; <paramref name="clear"/> is out of their way.</summary>
+        public bool UnderTheLid(Vector3 at, out Vector3 clear)
+        {
+            clear = at;
+            VehicleState v = State;
+            if (v == null || v.TrunkOpen || _body.Lids.Length == 0 || _body.Lids[0].Share < 0.5f) return false;
+            if (!Art.CarReach.UnderLid(Figures, PlayerCharacter.BodyRadius, transform.InverseTransformPoint(at).ToNumerics(), out System.Numerics.Vector3 spot)) return false;
+            clear = transform.TransformPoint(spot.Local());
+            return true;
+        }
+
         /// <summary>Which way the side with the filler looks (level); that of <paramref name="stands"/> on a quad bike, which has it in the middle.</summary>
         internal Vector3 FillerSide(Vector3 stands)
         {
@@ -191,6 +202,9 @@ namespace Afterfall.Presentation
         {
             if (door >= 0 && door < _doorLatch.Length) _doorLatch[door] = seconds;
         }
+
+        /// <summary>Holds the lid, tailgate or rear doors where they are for <paramref name="seconds"/>, as <see cref="LatchDoor"/> does a door.</summary>
+        public void LatchLid(float seconds) => _lidLatch = seconds;
 
         /// <summary>The driver's holds on the wheel, or on a quad bike's grips; they follow the steering (<see cref="Art.CarGrips"/>).</summary>
         public void SteeringHolds(out HandHold left, out HandHold right)

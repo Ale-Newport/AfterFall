@@ -406,7 +406,10 @@ namespace Afterfall.Presentation.UI
         private void ToggleLock()
         {
             VehicleState v = Gc.Session.Vehicles.Get(_id);
-            if (v != null) Report(Gc.Session.Vehicles.SetLocked(_id, !v.Locked));
+            if (v == null) return;
+            Report(Gc.Session.Vehicles.SetLocked(_id, !v.Locked));
+            // Locking shuts whatever stood open.
+            if (v.Locked) Gc.ClearOfDoors(Gc.Sync.VehicleViewOf(_id));
         }
 
         private void ToggleDoors()

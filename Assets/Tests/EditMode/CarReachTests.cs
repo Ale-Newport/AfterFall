@@ -186,6 +186,47 @@ namespace Afterfall.Tests.EditMode
         public void TheWayToTheEdge_LeadsRoundTheCornerAndTheOpenDoors([ValueSource(nameof(All))] string visual)
         {
             CarFigures f = Of(visual);
+        [Test]
+        public void WhoShutsTheTrunk_StepsOutOfTheWayOfItsLid([ValueSource(nameof(Cabs))] string visual)
+        {
+            CarModel m = Model(visual);
+            CarFigures f = m.Figures;
+            // How far behind the tail anything of the lids passes that is no farther aside than this.
+            float Out(float x, float wide)
+            {
+                float far = 0f;
+                foreach (CarPart lid in m.Lids)
+                    for (float share = 0f; share <= 1f; share += 0.02f)
+                    {
+                        Matrix4x4 pose = lid.Pose(share);
+                        foreach (CarVertex v in lid.Mesh.Vertices)
+                        {
+                            Vector3 p = Vector3.Transform(v.P, pose);
+                            if (MathF.Abs(p.X - x) < wide) far = MathF.Max(far, f.Tail - p.Z);
+                        }
+                    }
+                return far;
+            }
+            foreach (float x in new[] { -0.8f, -0.3f, 0f, 0.3f, 0.8f })
+            {
+                Vector3 worked = CarReach.Over(f, false, true, Body, new Vector3(x, 0f, f.Tail - 1.3f), out _, out _);
+                float sweep = Out(worked.X, 0.25f);
+                // Half as thick as wide, and with the hands before it.
+                bool met = f.Tail - worked.Z < sweep + 0.12f, steps = CarReach.UnderLid(f, Body, worked, out Vector3 clear);
+                if (met) Assert.IsTrue(steps, $"{visual}: from {worked} the lid, which gets {sweep:0.00} m out, would go through them");
+                if (!steps) continue;
+                if (visual == "van" || visual == "ambulance") Assert.Less(Vector2.Distance(new Vector2(clear.X, clear.Z), new Vector2(f.LidOpen.X, f.LidOpen.Z)), 0.85f, "within reach of the left door");
+                else Assert.AreEqual(worked.X, clear.X, 1e-4f, "straight back");
+                Assert.That(f.Tail - clear.Z, Is.InRange(Out(clear.X, 0.25f) + 0.3f, Out(0f, 2f) + 0.4f), "clear of it, and no farther than that");
+                Assert.IsFalse(CarReach.UnderLid(f, Body, clear, out _), "from there nobody has to step back again");
+            }
+            Assert.IsFalse(CarReach.UnderLid(f, Body, new Vector3(f.Side + 0.4f, 0f, f.Tail - 0.3f), out _), "beside it");
+            Assert.IsFalse(CarReach.UnderLid(f, Body, new Vector3(0f, 0f, f.Nose + 0.5f), out _), "before it");
+            // The doors of a van and a high tailgate pass where one stood; the lid of a saloon goes up and down before them.
+            bool high = visual == "van" || visual == "ambulance" || visual == "suv" || visual == "wagon" || visual == "hatchback";
+            Assert.AreEqual(high, CarReach.UnderLid(f, Body, CarReach.Over(f, false, true, Body, new Vector3(0f, 0f, f.Tail - 1.3f), out _, out _), out _), visual);
+        }
+
             foreach ((bool hood, bool open) in Edges(visual))
             {
                 float way = hood ? 1f : -1f, skin = hood ? f.Nose : -f.Tail;
