@@ -1695,7 +1695,7 @@ namespace Afterfall.Presentation
         /// <summary>Waits until the survivor sits in a vehicle (seated at the get-in action's contact, in game time, so a slow frame can push it past a fixed wait).</summary>
         private static IEnumerator UntilSeated(GameController gc)
         {
-            float until = Time.realtimeSinceStartup + 3f;
+            float until = Time.realtimeSinceStartup + P(4f);
             while (Time.realtimeSinceStartup < until && gc.Player.Vehicle == null) yield return null;
             yield return null;
         }
