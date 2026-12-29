@@ -92,8 +92,11 @@ namespace Afterfall.Presentation
         /// <summary>What they lie on, above the foot.</summary>
         public float Height => _bed.Height;
 
+        /// <summary>How that slopes, as seen from the foot.</summary>
+        public Quaternion Tilt => _bed.Tilt;
+
         /// <summary>The middle of the body, wherever it is.</summary>
-        public Vector3 Middle => Sits ? _foot.TransformPoint(new Vector3(0f, _bed.Height + 0.15f, -Berth.ToHips - 0.15f)) : _foot.position + Vector3.up * 1.2f;
+        public Vector3 Middle => Sits ? _foot.TransformPoint(new Vector3(0f, _bed.Height, 0f) + _bed.Tilt * new Vector3(0f, 0.15f, -Berth.ToHips - 0.15f)) : _foot.position + Vector3.up * 1.2f;
 
         /// <summary>
         /// Goes to bed: on foot, going on from the <paramref name="speed"/> they came at, or lying there <paramref name="atOnce"/>
