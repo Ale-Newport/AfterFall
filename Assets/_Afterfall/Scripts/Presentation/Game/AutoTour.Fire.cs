@@ -280,17 +280,20 @@ namespace Afterfall.Presentation
 
             // Two of the infected, one in the smoke and one just out of it: the simulation says of each what the picture shows.
             Vector3 stand = Ground(gc, at + new Vector3(0f, 0f, -11f)), within = Ground(gc, at + new Vector3(-1.2f, 0f, -0.5f)), without = Ground(gc, at + new Vector3(-7.4f, 0f, 0f));
+            var two = new List<ZombieState>();
             foreach (Vector3 p in new[] { within, without })
             {
                 ZombieState z = s.Zombies.Spawn(p.ToSim(), "wanderer", s.Rng);
                 z.Yaw = 0f;
                 s.Zombies.Hold(z.Id, 60f);
+                two.Add(z);
             }
             PlaceCamera(gc, stand + Vector3.up * 1.7f, bombAt + new Vector3(-2.5f, 1.2f, 0f), 58f);
             yield return Seconds(1f);
             bool hidden = s.Devices.Obscures(stand.ToSim(), within.ToSim()), clear = !s.Devices.Obscures(stand.ToSim(), without.ToSim());
             Check(hidden && clear, "The simulation has the one in the smoke hidden and the one beside it in sight");
             yield return Moment("fire_23_one_hidden_one_in_sight");
+            yield return CompareSight(gc, stand, two, "seen from outside");
             RemoveZombies(gc);
 
             // In it, behind the survivor's shoulder, and out again.
@@ -552,9 +555,18 @@ namespace Afterfall.Presentation
             Time.captureDeltaTime = 0f;
             SmokeField field = s.Devices.SmokeOf(bomb);
             Line($"In the {room.Name} the smoke gets into {field?.Reached} squares of half a metre, held in {field?.Bounded}");
-            Vector3 centre = house.ToWorld(0f, 0f, 0).ToUnity();
-            Vector3 street = EyeFor(gc, centre + Vector3.up * 1.5f, 13f, 1.7f, Quaternion.LookRotation(Flat(home.Door.ToUnity() - centre)).eulerAngles.y, 60f);
-            PlaceCamera(gc, street, centre + Vector3.up * 2f, 60f);
+            // Before a window of this room: past any other wall nothing of it is seen.
+            WindowSite[] glass = PlanWindows.On(house.Plan, 0).Where(w => house.Plan.RoomAt(0, w.X - w.OutX * 0.4f, w.Z - w.OutZ * 0.4f) == room).Select(w => new WindowSite(house, w)).ToArray();
+            Check(glass.Length > 0, $"The {room.Name} has a window to look in at: {glass.Length}");
+            Vector3 centre = house.ToWorld(0f, 0f, 0).ToUnity(), pane = centre + Vector3.up * 1.5f, outward = home.Door.ToUnity() - centre;
+            if (glass.Length > 0)
+            {
+                WindowSite one = glass.OrderBy(w => Flat(w.Middle.ToUnity() - spot).sqrMagnitude).First();
+                pane = one.Middle.ToUnity();
+                outward = one.At(0f, 0f, 1f).ToUnity() - one.At(0f, 0f, 0f).ToUnity();
+            }
+            Vector3 street = EyeFor(gc, pane + Flat(outward).normalized * 0.4f, 7f, 1.7f, Quaternion.LookRotation(Flat(outward)).eulerAngles.y, 60f);
+            PlaceCamera(gc, street, pane, 60f);
             yield return Seconds(1f);
             yield return Moment("fire_65_smoke_from_the_street");
             foreach (PlanRoom next in house.Plan.Rooms.Where(r => r.Floor == 0 && r != room).OrderBy(r => Flat(house.ToWorld((r.X0 + r.X1) * 0.5f, (r.Z0 + r.Z1) * 0.5f, 0).ToUnity() - spot).magnitude).Take(2))
@@ -582,7 +594,7 @@ namespace Afterfall.Presentation
             }
             Time.captureDeltaTime = 0f;
             yield return Until(() => gc.Fires.Clouds.There == 0, 25f);
-            PlaceCamera(gc, street, centre + Vector3.up * 2f, 60f);
+            PlaceCamera(gc, street, pane, 60f);
             yield return Seconds(1f);
             gc.Fires.Blast(spot, 6f);
             yield return Pass(0.3f, 0.0125f);

@@ -15,7 +15,10 @@ float AfterfallPuffBody(TEXTURE3D_PARAM(noise, smp), float2 corner, float wide, 
 {
     // What is large has more billows, not larger ones.
     float r = length(corner), finer = saturate((wide - 0.9) * 0.6);
-    float3 q = float3(corner * lerp(0.27, 0.41, finer), seed * 3.1 + age * 0.045) + float3(seed * 1.7, seed * 0.9 - age * 0.05, 0.0);
+    // Each looks at the noise turned its own way, or the cells of it would give all of them the same upright edges.
+    float turn = seed * 41.0, c = cos(turn), s = sin(turn);
+    float2 lies = corner * lerp(0.27, 0.41, finer) - float2(0.0, age * 0.05);
+    float3 q = float3(lies.x * c - lies.y * s, lies.x * s + lies.y * c, seed * 3.1 + age * 0.045) + float3(seed * 1.7, seed * 0.9, 0.0);
     float4 broad = SAMPLE_TEXTURE3D_LOD(noise, smp, q, 0.0);
     float4 small = SAMPLE_TEXTURE3D_LOD(noise, smp, q * lerp(2.3, 2.7, finer) + float3(0.0, 0.0, broad.a * 0.12), 0.0);
     float billow = broad.r * 0.6 + small.r * 0.28 + small.g * 0.12;

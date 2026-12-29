@@ -26,7 +26,8 @@ namespace Afterfall.Presentation
             FlameView f = FlameView.OnGround(transform, at, radius, salt);
             _patches.Add(f);
             Ground under = Physics.Raycast(at + Vector3.up * 0.4f, Vector3.down, out RaycastHit hit, 2f, Layers.SolidMask, QueryTriggerInteraction.Ignore) ? Under(hit.point, hit.collider) : Ground.Dirt;
-            scorch = Scorches.Burn(at, radius * 1.12f, 0.12f, 0.7f, 14f, Embers(under));
+            // Its char reaches as far as the flames stand; the rest is only singed.
+            scorch = Scorches.Burn(at, radius * 1.6f, under, false, 0.12f, 0.7f, 14f);
             if (lit)
             {
                 // It goes up with a whoosh: a blink of light, drops of burning fuel, and a roll of black smoke after the first flames.

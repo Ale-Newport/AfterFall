@@ -908,6 +908,213 @@ namespace Afterfall.Tests
             }
         }
 
+        // ------------------------------------------------------------------ blasts
+
+        /// <summary>Throws a pipe bomb to a place and waits until it has gone off; the survivor stands out of its reach.</summary>
+        private static void Bomb(GameSession g, Vec3 at, string item = "pipe_bomb")
+        {
+            g.Player.Position = at + new Vec3(9f, 0f, 0f);
+            g.Player.Vitals.Stamina = g.Player.Vitals.MaxStamina;
+            g.Player.Inventory.ClearAll();
+            Give(g, item, 1);
+            OpResult r = g.ThrowItem(0, at, EntityId.None);
+            Assert.IsTrue(r.Ok, r.Message);
+            Structure bomb = g.World.Structures.Values.Single(s => s.DefId == DeviceRules.PlacedDevice);
+            while (bomb.EndsAt < 0.0 && g.Now < bomb.FuseAt + 1.0)
+            {
+                g.World.Clock.Advance(0.1);
+                g.Devices.Tick(0.1);
+            }
+            Assert.GreaterOrEqual(bomb.EndsAt, 0.0, "It went off.");
+        }
+
+        private static void TakeAway(GameSession g, Func<Structure, bool> which)
+        {
+            foreach (Structure s in g.World.Structures.Values.Where(which).ToList()) g.World.RemoveStructure(s.Id);
+        }
+
+        private static bool Whole(GameSession g, PlanWindow w) => !WindowRules.Broken(g.World.WindowAt(w.Key));
+
+        [Test]
+        public void ABlastBeforeAHouse_BreaksThePanesThatFaceIt_AndNoneBehindAWall()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            float radius = g.Content.Items.Get("pipe_bomb").Device.Radius;
+            WindowSite site = Site(g, house, w => !g.Windows.ShutterDown(w));
+            Vec3 at = site.At(0f, 0f, 2f);
+            at.Y = g.World.Layout.HeightAt(at.X, at.Z);
+            Bomb(g, at, "smoke_bomb");
+            Assert.IsEmpty(g.World.Windows, "Smoke breaks nothing.");
+            TakeAway(g, s => s.DefId == DeviceRules.PlacedDevice);
+            Bomb(g, at);
+            Assert.IsFalse(Whole(g, site.Window), "The pane two metres from it.");
+            Assert.IsTrue(Heard(g, WindowRules.BreakNoise), "It is heard breaking.");
+            int broken = 0, kept = 0;
+            for (int f = 0; f < house.Plan.Floors; f++)
+                foreach (PlanWindow w in PlanWindows.On(house.Plan, f))
+                {
+                    var other = new WindowSite(house, w);
+                    if (Whole(g, w))
+                    {
+                        kept++;
+                        continue;
+                    }
+                    broken++;
+                    Assert.Greater(other.Outward(at), 0f, w.Key + " looks away from the blast.");
+                    Assert.Less(other.DistanceTo(at), radius, w.Key);
+                }
+            Assert.Greater(kept, broken);
+            WorldState loaded = Reload(g.World);
+            Assert.IsTrue(WindowRules.Broken(loaded.WindowAt(site.Key)), "It is still broken in a game that was loaded.");
+        }
+
+        [Test]
+        public void ABlast_GoesThroughNoWallAndNoFloor()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            BuildingPlan plan = house.Plan;
+            TakeAway(g, s => true);
+            const float radius = 6f;
+            var reached = new List<WindowSite>();
+            int hits = 0, walls = 0;
+            for (int f = 0; f < plan.Floors; f++)
+                for (float x = -plan.Width * 0.5f - 3f; x < plan.Width * 0.5f + 3f; x += 1.7f)
+                    for (float z = -plan.Depth * 0.5f - 3f; z < plan.Depth * 0.5f + 3f; z += 1.7f)
+                    {
+                        // Not in a wall itself.
+                        if (Solid(plan, x, z, f * plan.FloorHeight + 0.5f, null, 0.05f)) continue;
+                        reached.Clear();
+                        Vec3 at = house.ToWorld(x, z, f);
+                        BlastReach.Windows(g.World, g.Content, g.Windows, at, radius, reached);
+                        for (int k = 0; k < plan.Floors; k++)
+                            foreach (PlanWindow w in PlanWindows.On(plan, k))
+                            {
+                                float middle = k * plan.FloorHeight + (w.Opening.Bottom + w.Opening.Top) * 0.5f, half = w.Width * 0.5f - 0.15f;
+                                float along = Math.Max(-half, Math.Min(half, w.OutX != 0f ? z - w.Z : x - w.X));
+                                bool Way(float a) => FreeWay(plan, w, x, z, f * plan.FloorHeight + 0.5f, w.X + (w.OutX != 0f ? 0f : a), w.Z + (w.OutX != 0f ? a : 0f), middle);
+                                bool near = Vec3.Distance(at + new Vec3(0f, 0.5f, 0f), new WindowSite(house, w).At(along, middle - k * plan.FloorHeight, 0f)) < radius - 0.01f;
+                                bool isReached = reached.Exists(s => s.Window == w);
+                                if (isReached) hits++;
+                                if (isReached) Assert.IsTrue(Way(along) || Way(0f), $"{w.Key} from {x:0.0} {z:0.0} on floor {f}: something is in between.");
+                                else if (near) walls++;
+                            }
+                    }
+            Assert.Greater(hits, 40);
+            Assert.Greater(walls, 40, "Windows near enough but behind a wall or a floor.");
+        }
+
+        // Walks the way to a window in small steps; whether it meets a wall or a floor.
+        private static bool FreeWay(BuildingPlan plan, PlanWindow to, float x0, float z0, float y0, float x1, float z1, float y1)
+        {
+            float length = (float)Math.Sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0) + (z1 - z0) * (z1 - z0));
+            int steps = Math.Max(2, (int)(length / 0.01f));
+            for (int i = 1; i < steps; i++)
+            {
+                float t = i / (float)steps, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, z = z0 + (z1 - z0) * t, before = y0 + (y1 - y0) * (i - 1) / steps;
+                if (Solid(plan, x, z, y, to.Wall, 0.006f)) return false;
+                int storey = (int)Math.Floor(y / plan.FloorHeight), last = (int)Math.Floor(before / plan.FloorHeight), level = Math.Max(storey, last);
+                if (storey != last && (plan.RoomAt(level, x, z) != null || plan.RoomAt(level - 1, x, z) != null)) return false;
+            }
+            return true;
+        }
+
+        // Whether a point is within so much of the middle of a wall, beside its openings: every window of the house is whole.
+        private static bool Solid(BuildingPlan plan, float x, float z, float y, PlanWall but, float reach)
+        {
+            foreach (PlanWall w in plan.Walls)
+            {
+                float up = y - w.Floor * plan.FloorHeight;
+                if (w == but || up < 0f || up > plan.FloorHeight) continue;
+                if (Math.Abs(w.AlongX ? z - w.Z0 : x - w.X0) > reach) continue;
+                float u = w.AlongX ? x - Math.Min(w.X0, w.X1) : z - Math.Min(w.Z0, w.Z1);
+                if (u < 0.02f || u > w.Length - 0.02f) continue;
+                if (!w.Openings.Exists(o => o.Kind == PlanOpeningKind.Door && Math.Abs(u - o.Center) < o.Width * 0.5f + 0.02f && up < o.Top + 0.02f)) return true;
+            }
+            return false;
+        }
+
+        [Test]
+        public void AWallBuiltBeforeAWindow_AndAShutter_KeepABlastOff_AndAnOpenOneLetsItIn()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house);
+            Vec3 at = site.At(0f, 0f, 2.5f);
+            at.Y = site.At(0f, 0f, 0f).Y;
+            bool Reached(Vec3 from, float radius, string key)
+            {
+                var list = new List<WindowSite>();
+                BlastReach.Windows(g.World, g.Content, g.Windows, from, radius, list);
+                return list.Exists(s => s.Key == key);
+            }
+            Assert.IsTrue(Reached(at, 4f, site.Key));
+            Assert.IsFalse(Reached(at, 2f, site.Key), "Too far off.");
+            Vec3 between = site.At(0f, 0f, 1.2f);
+            BuildingDefinition def = g.Content.Building("wall");
+            float yaw = house.Yaw + (site.Window.OutX != 0f ? 90f : 0f);
+            Structure wall = StructureFactory.Create(g.World, def, between, yaw, StructureState.Complete);
+            wall.PlayerBuilt = true;
+            g.World.AddStructure(wall);
+            Assert.IsFalse(Reached(at, 4f, site.Key), "A wall stands between them.");
+            g.World.RemoveStructure(wall.Id);
+
+            g.Windows.Shuttered = w => w.Key == site.Key;
+            Bomb(g, at);
+            Assert.IsTrue(Whole(g, site.Window), "Its shutter was down.");
+            g.Windows.Shuttered = null;
+            g.World.Windows.Clear();
+            TakeAway(g, s => s.DefId == DeviceRules.PlacedDevice);
+
+            // Through a whole pane it reaches no window that looks away from it; through one that is open it does, from the height of its sill.
+            int Behind(WindowSite before)
+            {
+                Vec3 from = before.At(0f, 1f, 0.6f);
+                var list = new List<WindowSite>();
+                BlastReach.Windows(g.World, g.Content, g.Windows, from, 9f, list);
+                return list.Count(s => s.Outward(from) < 0f);
+            }
+            int through = 0;
+            foreach (PlanWindow w in PlanWindows.On(house.Plan, 0))
+            {
+                var other = new WindowSite(house, w);
+                Assert.AreEqual(0, Behind(other), "Nothing behind a whole pane: " + w.Key);
+                g.World.Windows[w.Key] = new WindowState { Open = true };
+                through += Behind(other);
+                g.World.Windows.Clear();
+            }
+            Assert.Greater(through, 0, "In through one window and out through another.");
+            g.World.Windows[site.Key] = new WindowState { Open = true };
+            Bomb(g, site.At(0f, 0f, 0.6f));
+            Assert.IsTrue(Whole(g, site.Window), "A window that stands open is left whole.");
+        }
+
+        [Test]
+        public void ADoorThatIsShut_KeepsABlastOff()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            List<Structure> doors = g.World.Structures.Values.Where(s => g.Content.Building(s.DefId).IsDoor && Vec3.DistanceXZ(s.Position, house.Origin) < house.Plan.Width + house.Plan.Depth).ToList();
+            foreach (Structure s in doors) s.DoorOpen = false;
+            HashSet<string> From(Vec3 at)
+            {
+                var list = new List<WindowSite>();
+                BlastReach.Windows(g.World, g.Content, g.Windows, at, 9f, list);
+                return new HashSet<string>(list.Select(w => w.Key));
+            }
+            int through = 0;
+            foreach (Structure door in doors)
+                foreach (float side in new[] { 1.2f, -1.2f })
+                {
+                    double turned = door.Yaw * Math.PI / 180.0;
+                    Vec3 at = door.Position + new Vec3((float)Math.Sin(turned) * side, 0f, (float)Math.Cos(turned) * side);
+                    HashSet<string> shut = From(at);
+                    door.DoorOpen = true;
+                    HashSet<string> open = From(at);
+                    door.DoorOpen = false;
+                    Assert.IsTrue(shut.IsSubsetOf(open), "It only lets more through.");
+                    through += open.Count - shut.Count;
+                }
+            Assert.Greater(through, 0, $"Windows reached through {doors.Count} doorways only while they stand open.");
+        }
+
         [Test]
         public void ASaveFromBeforeWindows_LoadsWithEveryWindowWhole()
         {

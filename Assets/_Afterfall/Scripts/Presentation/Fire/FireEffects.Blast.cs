@@ -43,7 +43,8 @@ namespace Afterfall.Presentation
 
             Clouds.Blast(ground, radius, new SmokeField(ground.ToSim(), Mathf.Min(3f + 2f * size, SmokeField.Farthest), 8f, Space, true));
             Lights.Burst(ground + Vector3.up * (1.3f * size), WhiteHot, 130f * size, 20f + 32f * size, 0.2f);
-            Lights.Burst(ground + Vector3.up * (1.6f * size), FireMaterials.Warm, 26f * size, 12f + 14f * size, 1.1f);
+            // As long as the ball of fire glows it lights the ground, and it climbs with it.
+            Lights.Burst(ground + Vector3.up * (1.6f * size), FireMaterials.Warm, 52f * size, 14f + 16f * size, 1.8f, 1.6f * size);
             if ((ground - Eye).sqrMagnitude < 120f * 120f)
             {
                 Dust(ground, size, under);
@@ -52,7 +53,8 @@ namespace Afterfall.Presentation
             }
             if (under != Ground.Water)
             {
-                Scorches.Burn(ground, radius * 0.42f, 0.45f, 0.9f, 2.4f, Embers(under));
+                // Soot is thrown over a street in rays; in grass and earth they would be the leaves of a palm.
+                Scorches.Burn(ground, radius * 0.5f, under, true, under >= Ground.Asphalt ? 0.45f : 0.2f, 0.9f, 2.4f);
                 Smoulder(ground, radius * 0.16f, 22f);
             }
             LastBlastMs = (System.Diagnostics.Stopwatch.GetTimestamp() - begun) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
@@ -74,9 +76,6 @@ namespace Afterfall.Presentation
             }
         }
 
-        /// <summary>How much is left glowing in burnt ground: on a street, on tiles or on metal there is little that could.</summary>
-        private static float Embers(Ground under) => under >= Ground.Asphalt && under != Ground.Wood ? 0.3f : 1f;
-
         private void Dust(Vector3 ground, float size, Ground under)
         {
             // Under grass there is earth.
@@ -90,16 +89,17 @@ namespace Afterfall.Presentation
             float turn = Random.value * 6.28f;
             for (int i = 0; i < count; i++)
             {
-                float a = turn + (i + Random.Range(-0.35f, 0.35f)) * Mathf.PI * 2f / count, push = Mathf.Lerp(5f, 19f, Mathf.Sqrt(Random.value)) * size;
+                float a = turn + (i + Random.Range(-0.35f, 0.35f)) * Mathf.PI * 2f / count, push = Mathf.Lerp(9f, 17f, Mathf.Sqrt(Random.value)) * size;
                 var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 Vector3 from = ground + way * (0.5f * size) + Vector3.up * 0.25f;
                 const float drag = 2.6f;
                 float room = Free(from, way, push / drag), grown = Random.Range(1.7f, 2.9f) * wide * Mathf.Lerp(0.5f, 1f, room);
                 Puffs.Release(new Puffs.Puff
                 {
-                    // Its middle climbs as it swells, or the ground would cut it off in a line.
+                    // Its middle climbs as it swells, or the ground would cut it off in a line. It is wide from the start: small ones
+                    // driven apart would be a row of bushes.
                     At = from, Push = way * (push * room) + Vector3.up * (0.75f * grown), Drag = drag, Rise = 0.035f * grown, Wind = 0.35f,
-                    Radius = 0.5f * wide, Grown = grown, Seconds = Random.Range(3f, 6.5f), Colour = colour, Glow = FireMaterials.Warm * 0.8f, GlowSeconds = 0.35f
+                    Radius = 0.9f * wide, Grown = grown, Seconds = Random.Range(3f, 6.5f), Colour = colour, Glow = FireMaterials.Warm * 0.8f, GlowSeconds = 0.35f
                 });
             }
             // Indoors it shakes the dust out of the ceiling.
@@ -175,7 +175,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
-        /// Where lightning strikes: a blink of blue-white light, sparks, and on <paramref name="open"/> ground a burnt star that
+        /// Where lightning strikes: a blink of blue-white light, sparks, and on <paramref name="open"/> ground a burnt spot that
         /// smokes for a while and the earth it threw up.
         /// </summary>
         internal void Struck(Vector3 at, bool open)
@@ -196,7 +196,7 @@ namespace Afterfall.Presentation
             }
             if (!open) return;
             Clods.Throw(at, Ground.Dirt, 4 + Level * 2, 7f);
-            Scorches.Burn(at, 1.1f, 0.6f, 1f, 1.8f);
+            Scorches.Burn(at, 1.2f, Ground.Dirt, true, 0.35f, 1f, 1.8f);
             Smoulder(at, 0.2f, 14f);
         }
 

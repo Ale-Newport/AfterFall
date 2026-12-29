@@ -56,7 +56,7 @@ namespace Afterfall.Presentation
                 yield return Moment($"fire_81_smoke_round_the_survivor_{t:0.0}s");
             }
             Time.captureDeltaTime = 0f;
-            yield return CompareSight(gc, them, "while it pours");
+            yield return CompareSight(gc, gc.Player.transform.position, them, "while it pours");
             foreach ((float pitch, string how) in new[] { (55f, "down"), (-14f, "up") })
             {
                 gc.CameraRig.Look(0f, pitch);
@@ -80,7 +80,7 @@ namespace Afterfall.Presentation
             {
                 bomb.EndsAt = s.Now + left;
                 yield return null;
-                yield return CompareSight(gc, them, $"{left:0.0} s before its end");
+                yield return CompareSight(gc, gc.Player.transform.position, them, $"{left:0.0} s before its end");
                 yield return Moment($"fire_84_smoke_thins_{left:0.0}s_left");
             }
 
@@ -96,6 +96,19 @@ namespace Afterfall.Presentation
             StandAndLook(gc, Ground(gc, at + new Vector3(0f, 0f, 8f)), at + new Vector3(0f, 1.4f, -20f));
             yield return Seconds(1f);
             yield return Moment("fire_86_before_the_smoke_looking_in");
+            // Two clouds, one before the other, hide what the simulation adds up of both.
+            Structure second = GoesOff(gc, "smoke_bomb", Ground(gc, at + new Vector3(-2.5f, 0f, 4f)));
+            yield return UntilOff(second);
+            yield return Pass(4f);
+            Time.captureDeltaTime = 0f;
+            foreach (float left in new[] { 4f, 2.5f, 1.5f })
+            {
+                bomb.EndsAt = second.EndsAt = s.Now + left;
+                yield return null;
+                yield return CompareSight(gc, gc.Player.transform.position, them, $"of two bombs {left:0.0} s before their end");
+                yield return Moment($"fire_87_two_clouds_{left:0.0}s_left");
+            }
+            second.EndsAt = s.Now + 0.5;
             RemoveZombies(gc);
             bomb.EndsAt = s.Now + 0.5;
             Heal(gc);
@@ -112,11 +125,13 @@ namespace Afterfall.Presentation
             Destroy(image);
         }
 
-        /// <summary>Of each of them: how much of their chest is left in the picture, and whether the simulation has them hidden.</summary>
-        private IEnumerator CompareSight(GameController gc, List<ZombieState> them, string when)
+        /// <summary>
+        /// Of each of them: how much of their chest is left in the picture, and whether the simulation has them hidden from somebody
+        /// who stands at <paramref name="me"/>.
+        /// </summary>
+        private IEnumerator CompareSight(GameController gc, Vector3 me, List<ZombieState> them, string when)
         {
             GameSession s = gc.Session;
-            Vector3 me = gc.Player.transform.position;
             Time.timeScale = 0f;
             yield return Shoot();
             Color32[] with = _shot;
@@ -148,7 +163,7 @@ namespace Afterfall.Presentation
                 bool hidden = s.Devices.Obscures(me.ToSim(), z.Position);
                 float share = left / whole;
                 said.Add($"{Vector3.Distance(me, z.Position.ToUnity()):0.0} m {(hidden ? "hidden" : "in sight")}, {share * 100f:0} % left");
-                agree &= hidden ? share < 0.16f : share > 0.05f;
+                agree &= hidden ? share < 0.16f : share > 0.08f;
             }
             Time.timeScale = 1f;
             Check(agree, $"Smoke {when}: {string.Join("; ", said)}");
@@ -190,10 +205,16 @@ namespace Afterfall.Presentation
             yield return Seconds(2f);
             Structure bomb = GoesOff(gc, "smoke_bomb", Ground(gc, at + new Vector3(-3.4f, 0f, 0f)));
             yield return UntilOff(bomb);
-            yield return Pass(8f, 0.04f);
+            // While part of the fence still stands free of it one sees it come over.
+            float poured = 0f;
+            foreach (float t in new[] { 0.5f, 1.2f, 8f })
+            {
+                yield return Pass(t - poured, 0.04f);
+                poured = t;
+                yield return Moment($"fire_90_smoke_over_a_fence_{t:0.0}s");
+            }
             Vector3 behind = Ground(gc, at + new Vector3(-3.4f, 0f, 3.2f));
             Check(s.Devices.SmokeAt(behind.ToSim()), "The smoke rolls over the fence: who stands behind it breathes it");
-            yield return Moment("fire_90_smoke_over_a_fence");
             PlaceCamera(gc, Ground(gc, at + new Vector3(-3f, 0f, 11f)) + Vector3.up * 1.7f, middle + Vector3.up * 1.2f, 60f);
             yield return Moment("fire_91_smoke_over_a_fence_from_behind");
             bomb.EndsAt = s.Now + 0.3;
@@ -275,7 +296,12 @@ namespace Afterfall.Presentation
             Vector3 past = Vector3.Cross(Vector3.up, way);
             PlaceCamera(gc, Ground(gc, best + way * Mathf.Min(room - 1f, 7f) + past * 6f) + Vector3.up * 1.8f, best + Vector3.up * 2.8f, 65f);
             yield return Seconds(2f);
-            gc.Fires.Blast(best, 6f);
+            int glass = s.World.Windows.Values.Count(w => w.Broken);
+            bomb = GoesOff(gc, "pipe_bomb", best);
+            yield return UntilOff(bomb);
+            int broken = s.World.Windows.Values.Count(w => w.Broken) - glass;
+            Check(broken > 0, $"A blast two metres from {home.Name} breaks its windows: {broken} panes");
+            s.Player.Vitals.Health = s.Player.Vitals.MaxHealth;
             float since = 0f;
             foreach (float t in new[] { 0.2f, 1f, 3f, 6f })
             {

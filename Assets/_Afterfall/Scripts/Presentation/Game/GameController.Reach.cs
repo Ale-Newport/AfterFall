@@ -1,4 +1,6 @@
 using Afterfall.Domain.AI;
+using Afterfall.Domain.Construction;
+using Afterfall.Domain.Items;
 using Afterfall.Services;
 using UnityEngine;
 
@@ -35,6 +37,10 @@ namespace Afterfall.Presentation
             // Work at something is no blow, though the arms are busy.
             return ReachRules.InFight(kind, _fight, !ArmsFree && _job == HeldJob.None, Player.IsAiming, inHand, it is WindowPane pane && Blocked(pane.Key));
         }
+
+        /// <summary>A device that went off is flames or smoke, and no thing to put a name to; its name warns of it only while the fuse burns.</summary>
+        private bool Spent(IInteractable it) =>
+            it is StructureView v && Session.World.Structures.TryGetValue(v.Id, out Structure s) && s.EndsAt >= 0.0 && DeviceRules.TooLate(Session.Content, s);
 
         private bool Blocked(string window)
         {

@@ -29,7 +29,8 @@ namespace Afterfall.Presentation
         private struct Flash
         {
             public Light Light;
-            public float Begun, Seconds, Candela;
+            public float Begun, Seconds, Candela, Climbs;
+            public Vector3 At; // from the middle of the world, which may be moved while it glows
         }
 
         private readonly Transform _parent;
@@ -57,6 +58,9 @@ namespace Afterfall.Presentation
             go.transform.SetParent(_parent, false);
             var l = go.AddComponent<Light>();
             l.type = LightType.Point;
+            // Out of an opening it falls nearly as far to the sides as ahead.
+            l.spotAngle = 165f;
+            l.innerSpotAngle = 110f;
             l.color = FireMaterials.Warm;
             l.shadows = LightShadows.None;
             l.shadowStrength = 0.85f;
@@ -64,12 +68,17 @@ namespace Afterfall.Presentation
             return l;
         }
 
-        /// <summary>A light that is there at once and gone in <paramref name="seconds"/>.</summary>
-        internal void Burst(Vector3 at, Color colour, float candela, float reach, float seconds)
+        /// <summary>
+        /// A light that is there at once and gone in <paramref name="seconds"/>: a flash, or a ball of fire that glows on while it
+        /// <paramref name="climbs"/> so many metres.
+        /// </summary>
+        internal void Burst(Vector3 at, Color colour, float candela, float reach, float seconds, float climbs = 0f)
         {
             ref Flash f = ref _flashes[_flash];
             _flash = (_flash + 1) % Flashes;
             f.Light.transform.position = at;
+            f.At = f.Light.transform.localPosition;
+            f.Climbs = climbs;
             f.Light.color = colour;
             f.Light.range = reach;
             f.Begun = Time.time;
@@ -113,6 +122,9 @@ namespace Afterfall.Presentation
                 }
                 s.Light.transform.position = s.Fire.LightAt;
                 s.Light.range = s.Fire.Reach;
+                LightType type = s.Fire.Enclosed ? LightType.Spot : LightType.Point;
+                if (s.Light.type != type) s.Light.type = type;
+                if (s.Fire.Enclosed) s.Light.transform.rotation = s.Fire.transform.rotation;
                 s.Light.color = FireMaterials.Warm;
                 s.Light.intensity = s.Fire.Candela * s.Power;
                 LightShadows cast = s.Fire == shadows ? LightShadows.Soft : LightShadows.None;
@@ -130,7 +142,10 @@ namespace Afterfall.Presentation
                 bool on = left > 0f;
                 if (f.Light.enabled != on) f.Light.enabled = on;
                 if (!on) continue;
-                f.Light.intensity = f.Candela * left * left;
+                float t = Time.time - f.Begun;
+                // A ball of fire cools as AfterfallBlast.hlsl has it glow, a little slower: the eye sees its red longest.
+                f.Light.intensity = f.Candela * (f.Climbs > 0f ? Mathf.Exp(-t / 0.45f) * Mathf.Min(1f, left * 3f) : left * left);
+                if (f.Climbs > 0f) f.Light.transform.localPosition = f.At + Vector3.up * (f.Climbs * (1f - Mathf.Exp(-t / 0.6f)));
                 Shining++;
                 // Not lightning: that is as cold as the night.
                 if (f.Light.color.r > f.Light.color.b) falls += f.Light.intensity / ((f.Light.transform.position - eye).sqrMagnitude + 1f);

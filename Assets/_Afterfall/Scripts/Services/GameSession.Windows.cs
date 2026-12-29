@@ -32,6 +32,20 @@ namespace Afterfall.Services
             Zombies.Noise.Leaks = Windows.LetsSoundOut;
             Func<Vec3, Vec3, bool> smoke = Zombies.Obscured;
             Zombies.Obscured = (from, to) => (smoke != null && smoke(from, to)) || Windows.Hidden(from + new Vec3(0f, EyeHeight, 0f), to + new Vec3(0f, SeenHeight(to), 0f));
+            Events.Subscribe<DeviceWentOff>(e =>
+            {
+                if (e.Effect == DeviceRules.Blast) BlastWindows(e.Position, e.Radius);
+            });
+        }
+
+        private readonly List<WindowSite> _blasted = new List<WindowSite>();
+
+        /// <summary>A blast takes the glass out of every window it reaches (<see cref="BlastReach"/>).</summary>
+        private void BlastWindows(Vec3 at, float radius)
+        {
+            _blasted.Clear();
+            BlastReach.Windows(World, Content, Windows, at, radius, _blasted);
+            foreach (WindowSite site in _blasted) ShatterWindow(site.Key);
         }
 
         private const float EyeHeight = 1.6f, ChestHeight = 1.3f, LowHeight = 0.7f;
@@ -239,7 +253,7 @@ namespace Afterfall.Services
             return OpResult.Success("The window breaks.");
         }
 
-        /// <summary>A shot, or anything else that goes through it, takes the pane out.</summary>
+        /// <summary>A shot, a blast, or anything else that goes through it, takes the pane out.</summary>
         public bool ShatterWindow(string key)
         {
             if (!Windows.TryFind(key, out WindowSite site) || Windows.ShutterDown(site.Window)) return false;

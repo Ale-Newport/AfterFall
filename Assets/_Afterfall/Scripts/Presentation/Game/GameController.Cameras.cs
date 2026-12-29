@@ -20,7 +20,9 @@ namespace Afterfall.Presentation
             if (problem.Length > 0) return OpResult.Fail("camera", problem);
             string itemId = Session.Player.Inventory.GetSlot(slot).ItemId;
             Transform t = Player.transform;
-            float contact = Player.ActWith(itemId, BodyAction.Reach, t.position + t.forward * 0.15f + Vector3.up * 1.62f);
+            // To the eye wherever the head is, however tall the survivor and whether they crouch.
+            HumanoidRig rig = Player.Rig;
+            float contact = Player.ActWith(itemId, BodyAction.Reach, t.position + t.forward * 0.5f + Vector3.up * 1.5f, rig.Finder);
             StartCoroutine(ShutterAt(itemId, slot, contact));
             return OpResult.Success("");
         }
@@ -36,10 +38,9 @@ namespace Afterfall.Presentation
                 Warn(r);
                 yield break;
             }
-            // The flash: a short burst of white light in front of the face.
-            Transform t = Player.transform;
+            // The flash: a short burst of white light in front of the camera.
             var go = new GameObject("Camera flash");
-            go.transform.position = t.position + t.forward * 0.35f + Vector3.up * 1.62f;
+            go.transform.position = Player.Rig.CameraHold().Point + Player.transform.forward * 0.2f;
             Light flash = go.AddComponent<Light>();
             flash.type = LightType.Point;
             flash.range = 9f;

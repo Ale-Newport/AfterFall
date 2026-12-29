@@ -147,10 +147,13 @@ namespace Afterfall.Presentation
                 spray = gc.Extinguish(SlotOf(bag, "extinguisher"));
                 yield return null;
                 pointed = gc.Player.Rig.Action == BodyAction.Reach;
+                // While the powder flies.
+                yield return UntilContact(gc, BodyAction.Reach);
+                yield return Seconds(0.35f);
+                yield return Capture("20v_flames_put_out_with_an_extinguisher");
                 start = Time.realtimeSinceStartup;
                 while (trap.EndsAt > s.Now && Time.realtimeSinceStartup - start < P(3f)) yield return null;
                 yield return Seconds(1f);
-                yield return Capture("20v_flames_put_out_with_an_extinguisher");
                 putOut = trap.EndsAt <= s.Now;
             }
             Check(spray.Ok && pointed && putOut,

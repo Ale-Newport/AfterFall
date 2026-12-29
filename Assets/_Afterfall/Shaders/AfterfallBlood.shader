@@ -45,7 +45,7 @@ Shader "Afterfall/Blood"
             #define _SPECULAR_SETUP 1
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "AfterfallDrawn.hlsl"
             #include "AfterfallRooms.hlsl"
             #include "AfterfallAir.hlsl"
 
@@ -114,9 +114,9 @@ Shader "Afterfall/Blood"
                 half3 surface = input.normal.xyz, normalWS;
                 half alpha, thick;
 
-                // What is drawn here, and which way it faces. Taken before any branch, as derivatives must be.
-                float3 seen = _Flat > 0.5 ? input.positionWS : ComputeWorldSpacePosition(screen, SampleSceneDepth(screen), UNITY_MATRIX_I_VP);
-                float3 facing = cross(ddx(seen), ddy(seen));
+                // What is drawn here, and which way it faces.
+                float3 seen = input.positionWS, facing = surface;
+                if (_Flat < 0.5) facing = AfterfallDrawnFacing(screen, seen);
                 float3 from = seen - input.middle.xyz;
                 float3 across = cross(input.normal.xyz, input.along.xyz);
                 float2 at = float2(dot(from, input.along.xyz) / input.middle.w, dot(from, across) / max(input.along.w, 1e-4));
@@ -145,7 +145,7 @@ Shader "Afterfall/Blood"
                     // Nothing on what turns away from the surface (a shoe, the edge of a kerb) or stands above it.
                     if (_Flat < 0.5)
                     {
-                        half turned = abs(dot(normalize(facing + 1e-9), input.normal.xyz));
+                        half turned = abs(dot(facing, input.normal.xyz));
                         alpha *= smoothstep(0.35h, 0.6h, turned) * saturate((1.0 - abs(off) / deep) * 3.0);
                     }
                     half2 slope = shape.rg * 2.0h - 1.0h;

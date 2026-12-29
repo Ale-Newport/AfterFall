@@ -314,7 +314,7 @@ namespace Afterfall.Presentation
             {
                 // Catalogue items with an art description: the item model kit, built to the same convention.
                 GameObject go = Shapes.Mesh(_held, "Model", kit.Mesh, kit.Materials[0], Vector3.zero);
-                SetCarry(kit, go.transform, read);
+                SetCarry(kit, go.transform, read, item.Camera != null);
                 go.GetComponent<Renderer>().sharedMaterials = kit.Materials;
                 go.layer = gameObject.layer;
                 var r = go.GetComponent<Renderer>();

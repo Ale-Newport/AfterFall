@@ -118,25 +118,71 @@ float3 AfterfallCoalColour(float glow)
     return lerp(float3(0.5, 0.03, 0.001), float3(2.6, 0.62, 0.05), saturate(glow)) * glow;
 }
 
-// Burnt ground (Scorch.shader), `at` -1..1 over the mark: rgb is what still glows in it, w what it leaves of the colour under it.
-float4 AfterfallScorch(TEXTURE3D_PARAM(noise, smp), float2 at, float radius, float seed, float now, float strength, float heat, float rays)
+// One look at the noise on level ground, blurred where a pixel covers more than its grain; `turn`: which way it lies, in radians.
+float4 AfterfallBurntNoise(TEXTURE3D_PARAM(noise, smp), float2 m, float turn, float often, float slice, float pixel)
 {
-    float r = length(at), a = atan2(at.y, at.x);
-    float2 m = at * radius;
-    float4 cells = SAMPLE_TEXTURE3D_LOD(noise, smp, float3(m * 0.42, seed), 0.0);
-    float4 fine = SAMPLE_TEXTURE3D_LOD(noise, smp, float3(m * 1.6, seed + 0.5), 0.0);
-    // Rays run out from the middle of a blast, thrown there in the first instant.
-    float ray = SAMPLE_TEXTURE3D_LOD(noise, smp, float3(cos(a) * 1.3, sin(a) * 1.3, seed + r * 0.1), 0.0).b;
-    float edge = r + (cells.b - 0.5) * 0.4 + (ray - 0.5) * rays + (fine.b - 0.5) * 0.18;
-    float burnt = (1.0 - smoothstep(0.28, 0.92, edge)) * (1.0 - smoothstep(0.88, 1.0, r)) * strength;
+    float s, c;
+    sincos(turn, s, c);
+    float2 q = float2(m.x * c - m.y * s, m.x * s + m.y * c) * often;
+    return SAMPLE_TEXTURE3D_LOD(noise, smp, float3(q, slice), log2(max(pixel * often * 64.0, 1.0)));
+}
+
+// Burnt ground (Scorch.shader): what of it is seen instead of the ground under it.
+struct AfterfallBurnt
+{
+    float3 albedo; // of char, ash, torn earth and singed grass
+    float cover;   // how much of the ground under it they hide
+    float3 glow;   // what still burns in it
+    float2 slope;  // of its relief, along x and z
+};
+
+// `at` -1..1 over the mark, `pixel` the metres a pixel covers there. `soft`: 1 for grass and earth, 0 for what is hard and only
+// gets sooty; `torn`: 1 for a blast, which digs itself in, 0 for fuel, which leaves ash.
+AfterfallBurnt AfterfallScorch(TEXTURE3D_PARAM(noise, smp), float2 at, float radius, float pixel, float seed, float now, float strength, float heat, float rays, float soft, float torn)
+{
+    AfterfallBurnt burnt;
+    float r = length(at), way = seed * 2.4;
+    float2 m = at * radius, round = at / max(r, 1e-4);
+    // Each look lies another way, and a slow drift bends them, or their cells and repeats would line up like a weave.
+    float4 broad = AfterfallBurntNoise(TEXTURE3D_ARGS(noise, smp), m, way, 0.23, seed, max(pixel, 0.6));
+    float2 bent = m + (broad.ba - 0.5) * 0.5;
+    float4 cells = AfterfallBurntNoise(TEXTURE3D_ARGS(noise, smp), bent, way + 0.9, 0.41, seed + 0.37, pixel);
+    float4 fine = AfterfallBurntNoise(TEXTURE3D_ARGS(noise, smp), bent, way + 2.3, 1.3, seed + 0.71, pixel);
+    float4 grit = AfterfallBurntNoise(TEXTURE3D_ARGS(noise, smp), bent, way + 3.8, 4.7, seed + 0.13, pixel);
+    // Thrown out from the middle of a blast in the first instant: a few broad tongues and thinner streaks between them.
+    float ray = SAMPLE_TEXTURE3D_LOD(noise, smp, float3(round * 0.42, seed + r * 0.1), 0.0).b * 0.6 + SAMPLE_TEXTURE3D_LOD(noise, smp, float3(round * 1.3, seed + 0.5 + r * 0.1), 0.0).b * 0.4;
+    float edge = r + (broad.b - 0.5) * 0.25 + (cells.b - 0.5) * 0.34 + (fine.b - 0.5) * 0.14 + (ray - 0.5) * rays;
+    float blades = edge + (grit.g - 0.5) * 0.16 + (grit.b - 0.5) * 0.1;
+
+    // Soot on what is hard: densest in the middle, thinner outwards, with the joints and the grain of the ground in it.
+    float soot = 1.0 - smoothstep(0.24, 0.94, edge + (grit.r - 0.5) * 0.08);
+    float3 hard = lerp(float3(0.034, 0.031, 0.028), float3(0.013, 0.0125, 0.012), saturate(soot * 1.5 - 0.2)) * (0.75 + 0.5 * grit.r);
+    // On grass the char ends in a frayed line, and beyond it a hand's breadth is singed the colour of straw.
+    float charred = 1.0 - smoothstep(0.52, 0.64, blades), singed = 1.0 - smoothstep(0.64, 0.9, blades);
+    float3 straw = lerp(float3(0.085, 0.052, 0.023), float3(0.19, 0.13, 0.058), saturate(grit.g * 0.7 + fine.r * 0.5 - 0.1));
+    float3 black = float3(0.02, 0.0165, 0.014) * (0.3 + 0.8 * grit.g + 0.6 * fine.r);
+    // A blast lays the earth bare in the middle and throws it over the grass around.
+    float bare = torn * (1.0 - smoothstep(0.16, 0.4, edge)), flung = torn * (1.0 - smoothstep(0.55, 0.98, r)) * smoothstep(0.62, 0.74, fine.g * 0.45 + grit.g * 0.55);
+    float3 earth = lerp(float3(0.026, 0.018, 0.012), float3(0.115, 0.077, 0.045), saturate(grit.g * 0.75 + fine.r * 0.6 - 0.3));
+    float3 grown = lerp(lerp(straw, black, charred), earth, max(bare * 0.85, flung * 0.75));
+
+    // Ash lies as dust where it burnt longest.
+    float ash = smoothstep(0.42, 0.78, cells.r * 0.5 + fine.r * 0.25 + grit.g * 0.35 - 0.05) * (1.0 - smoothstep(0.3, 0.6, edge)) * lerp(0.75, 0.35, torn) * lerp(0.3, 1.0, soft);
+    burnt.albedo = lerp(lerp(hard, grown, soft), float3(0.21, 0.2, 0.185) * (0.55 + 0.7 * grit.g), ash);
+    burnt.cover = lerp(soot * 0.92, max(max(charred * 0.96, singed * 0.75), flung * 0.85), soft) * (1.0 - smoothstep(0.88, 1.0, r)) * strength;
+    // The bowl a blast leaves, its rim, and the clods.
+    float bowl = torn * (smoothstep(0.0, 0.25, r) * (1.0 - smoothstep(0.25, 0.42, r)) - 0.5 * smoothstep(0.38, 0.5, r) * (1.0 - smoothstep(0.5, 0.7, r)));
+    burnt.slope = (round * (0.6 * bowl) + (fine.ba - 0.5) * 0.5 + (grit.ba - 0.5) * 0.9) * (soft * saturate(burnt.cover * 1.5));
+
     float glow = 0.0;
     if (heat > 0.0)
     {
-        float breath = SAMPLE_TEXTURE3D_LOD(noise, smp, float3(m * 0.6 + now * 0.08, now * 0.16 + seed), 0.0).b;
         // In specks, where something is left to burn.
-        glow = AfterfallCracks(TEXTURE3D_ARGS(noise, smp), m * 0.8, seed, now) * smoothstep(0.42, 0.72, breath + (fine.g - 0.5) * 0.3) * heat * (1.0 - smoothstep(0.35, 0.8, edge));
+        float breath = SAMPLE_TEXTURE3D_LOD(noise, smp, float3(bent * 0.6 + now * 0.08, now * 0.16 + seed), 0.0).b;
+        glow = AfterfallCracks(TEXTURE3D_ARGS(noise, smp), bent * 0.8, seed, now) * smoothstep(0.42, 0.72, breath + (fine.g - 0.5) * 0.3) * heat * (1.0 - smoothstep(0.35, 0.7, edge));
     }
-    return float4(AfterfallCoalColour(glow), lerp(1.0, 0.2 + 0.2 * fine.r, burnt));
+    burnt.glow = AfterfallCoalColour(glow);
+    return burnt;
 }
 
 #endif
