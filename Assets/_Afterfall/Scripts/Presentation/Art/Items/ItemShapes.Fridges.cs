@@ -25,7 +25,7 @@ namespace Afterfall.Presentation.Art.Items
             int kind = (int)a.P("kind", 0f);
             Rgba body = a.C(0, "#ECEBE6"), trim = a.C(1, "#A8ACB0");
             float face = d * 0.5f, foot = 0.04f;
-            m.Surface = ItemSurface.Painted;
+            m.Surface = ItemSurface.Enamel;
             // The cabinet on a dark plinth with a vent grille, its doors a finger's width proud of it.
             Prim.Box(m, Xf.Move(0f, foot * 0.5f, -0.04f), w - 0.04f, foot, d - 0.08f, Hx("#2A2A2C"));
             Prim.Box(m, Xf.Move(0f, foot + (h - foot) * 0.5f, -0.03f), w, h - foot, d - 0.06f, body.Darker(0.04f));
@@ -54,7 +54,7 @@ namespace Afterfall.Presentation.Art.Items
                     Prim.Box(m, Xf.Move(hx, hy, face + 0.035f), 0.022f, len, 0.022f, trim);
                     foreach (float e in Sides) Prim.Box(m, Xf.Move(hx, hy + e * (len * 0.5f - 0.02f), face + 0.012f), 0.014f, 0.014f, 0.03f, trim.Darker(0.15f));
                 }
-                m.Surface = ItemSurface.Painted;
+                m.Surface = ItemSurface.Enamel;
             }
             // Hinge covers at the top and the foot of the door side.
             m.Surface = ItemSurface.Plain;
@@ -124,7 +124,7 @@ namespace Afterfall.Presentation.Art.Items
             int kind = (int)a.P("kind", 0f);
             Rgba body = a.C(0, "#F0EFEA"), trim = a.C(1, "#8A9098");
             float face = d * 0.5f, lid = 0.07f;
-            m.Surface = ItemSurface.Painted;
+            m.Surface = ItemSurface.Enamel;
             Prim.Box(m, Xf.Move(0f, 0.03f, 0f), w - 0.06f, 0.06f, d - 0.06f, Hx("#2A2A2C"));
             if (kind == 0)
             {

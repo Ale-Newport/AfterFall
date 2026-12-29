@@ -548,6 +548,7 @@ namespace Afterfall.Domain.World
             MixVehicles(c);
             if (HasHillside) PlaceServices(c);
             PlaceRailEnds(c);
+            PlantsOffThePaving(c);
         }
     }
 }

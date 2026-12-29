@@ -25,6 +25,17 @@ namespace UnityEngine
         public static Color operator *(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, c.a * k);
     }
 
+    public struct Vector2
+    {
+        public float x, y;
+
+        public Vector2(float x, float y)
+        {
+            this.x = x;
+            this.y = y;
+        }
+    }
+
     public struct Vector3
     {
         public float x, y, z;
@@ -41,6 +52,8 @@ namespace UnityEngine
         public static Vector3 operator +(Vector3 a, Vector3 b) => new Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
 
         public static Vector3 operator *(Vector3 a, float k) => new Vector3(a.x * k, a.y * k, a.z * k);
+
+        public static Vector3 Lerp(Vector3 a, Vector3 b, float t) => a * (1f - Mathf.Clamp01(t)) + b * Mathf.Clamp01(t);
     }
 
     /// <summary>Turns about the vertical only.</summary>

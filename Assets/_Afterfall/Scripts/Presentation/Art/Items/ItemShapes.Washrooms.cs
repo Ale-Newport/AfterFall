@@ -50,7 +50,7 @@ namespace Afterfall.Presentation.Art.Items
             int kind = (int)a.P("kind", 0f);
             Rgba body = a.C(0, "#E8E4DA"), steel = a.C(1, "#C8CCD0");
             float face = d * 0.5f, plinth = 0.08f, top = 0.04f;
-            m.Surface = kind == 0 ? ItemSurface.Painted : ItemSurface.Metal;
+            m.Surface = kind == 0 ? ItemSurface.Enamel : ItemSurface.Metal;
             Prim.Box(m, Xf.Move(0f, plinth * 0.5f, -0.04f), w - 0.04f, plinth, d - 0.08f, Hx("#3A3A3C"));
             Prim.Box(m, Xf.Move(0f, plinth + (h - top - plinth) * 0.5f, 0f), w, h - top - plinth, d, body.Darker(0.05f));
             foreach (float s in Sides)
@@ -282,7 +282,7 @@ namespace Afterfall.Presentation.Art.Items
             float w = a.P("w", 0.6f), d = a.P("d", 0.6f), h = a.P("h", 0.85f);
             Rgba body = a.C(0, "#E8E8E4"), glass = a.C(1, "#3A6A9A");
             float face = d * 0.5f, door = h * 0.42f;
-            m.Surface = ItemSurface.Painted;
+            m.Surface = ItemSurface.Enamel;
             Prim.Box(m, Xf.Move(0f, h * 0.5f, 0f), w, h, d, body);
             Prim.Box(m, Xf.Move(0f, 0.03f, face + 0.002f), w - 0.02f, 0.06f, 0.006f, body.Darker(0.08f));
             // The panel: soap drawer, dial and buttons.

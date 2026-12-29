@@ -30,5 +30,35 @@ namespace Afterfall.Tests
                     }
             Assert.Greater(trunks, 10000);
         }
+
+        [Test]
+        public void ABoughIsABoughDownToItsFoot()
+        {
+            for (int shape = 0; shape < TreeForge.Shapes; shape++)
+                for (int level = 0; level < TreeForge.Levels - 1; level++)
+                {
+                    TreeForge.ShapeAt(shape, out TreeKind kind, out int variant);
+                    TreeMesh bark = TreeForge.Grow(kind, variant, level).Bark;
+                    // Every stem of the bark is one connected piece.
+                    int[] piece = Enumerable.Range(0, bark.Points.Count).ToArray();
+                    int Of(int i) => piece[i] == i ? i : piece[i] = Of(piece[i]);
+                    for (int i = 0; i < bark.Triangles.Count; i += 3)
+                    {
+                        piece[Of(bark.Triangles[i])] = Of(bark.Triangles[i + 2]);
+                        piece[Of(bark.Triangles[i + 1])] = Of(bark.Triangles[i + 2]);
+                    }
+                    int boughs = 0, still = 0;
+                    foreach (var stem in Enumerable.Range(0, piece.Length).GroupBy(Of))
+                    {
+                        // As the bark's shader tells them apart (BarkBough): all of it gives way to the camera, or nothing.
+                        float least = stem.Min(i => bark.Sway[i].X), most = stem.Max(i => bark.Sway[i].X);
+                        Assert.IsTrue(most == 0f || least >= 0.001f, $"{kind} {variant}, level {level}: a bough whose foot counts as trunk ({least} to {most})");
+                        if (most > 0f) boughs++;
+                        else still++;
+                    }
+                    Assert.Greater(boughs, 10, $"{kind} {variant}, level {level}");
+                    Assert.AreEqual(kind == TreeKind.Dead ? 8 : 1, still, $"{kind} {variant}, level {level}: the trunk, and the splinters of a snapped one");
+                }
+        }
     }
 }

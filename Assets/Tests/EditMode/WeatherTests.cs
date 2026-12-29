@@ -204,6 +204,27 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void ARoofHoldsWarmthInTheCold_ButHeatsNoRoomOnAWarmDay()
+        {
+            GameSession s = Calm(5159);
+            Vec3 inside = s.World.Layout.Props.First(p => p.Kind == "house").Position + new Vec3(0f, 0.2f, 0f);
+            Assert.IsTrue(Climate.IsSheltered(s.World, TestSupport.Content, inside));
+            float Feels(float outdoors, float rain = 0f, float storm = 0f) =>
+                Climate.At(s.World, TestSupport.Content, inside, new WeatherReadout { OutdoorC = outdoors, Rain = rain, Storm = storm }).TemperatureC;
+            foreach (float cold in new[] { -18f, -5f, 0f, 9f, 10f }) Assert.AreEqual(cold + WeatherTuning.ShelterBonusC, Feels(cold), 1e-3, $"{cold} °C outside: as warm as ever");
+            Assert.AreEqual(20f, Feels(17f), 1e-3, "a mild day");
+            Assert.AreEqual(24f, Feels(24f), 1e-3, "a hot one");
+            Assert.AreEqual(3f + 10f + 2.5f + 2f, Feels(3f, 1f, 1f), 1e-3, "the chill of rain and storm stays outside");
+            float last = float.MinValue;
+            for (float t = -20f; t < 30f; t += 0.5f)
+            {
+                float here = Feels(t);
+                Assert.That(here, Is.GreaterThanOrEqualTo(System.Math.Max(last, t)), $"{t} °C outside: never colder than there, nor than on a colder day");
+                last = here;
+            }
+        }
+
+        [Test]
         public void Lightning_BreaksExposedConductors_ButNeverDestroysThem()
         {
             GameSession s = Calm(5154);

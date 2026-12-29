@@ -74,10 +74,10 @@ namespace Afterfall.Presentation
             PlanWall w = window.Wall;
             float inside = -Outward(w);
             int tone = ClothTone(p, w.Floor);
-            void Panel(M finish, float left, float right, float bottom, float top, float inset, float shade = 1f)
+            void Panel(M finish, float left, float right, float bottom, float top, float inset, float shade = 1f, float depth = .035f)
             {
                 var part = new Piece { U0 = left, U1 = right, V0 = bottom, V1 = top };
-                WallBox(w, part, inside * (w.Thickness * .5f + inset), .035f, out var c, out var s);
+                WallBox(w, part, inside * (w.Thickness * .5f + inset), depth, out var c, out var s);
                 var mesh = kit[finish];
                 mesh.Color = new Color(shade, shade, shade);
                 mesh.Box(c, s);
@@ -94,7 +94,10 @@ namespace Afterfall.Presentation
                     float height = y - hem;
                     for (float rise = .15f; rise < height - .04f; rise += .142f)
                         Panel(FabricOf(tone + 2), a, b, hem + rise, hem + rise + .024f, .062f);
-                    Panel(Trim, b - .07f, b - .052f, hem - .13f, y, .08f);
+                    // The cord it is drawn up by, before the battens, with a small pull at its end; of a drawn one it stays above the sill.
+                    float end = Mathf.Max(hem - .13f, pc.V0 + .06f);
+                    Panel(Trim, b - .064f, b - .058f, end, y, .085f, 1f, .006f);
+                    Panel(Wood, b - .068f, b - .054f, end - .035f, end, .085f, 1f, .014f);
                 }
                 return;
             }

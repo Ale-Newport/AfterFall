@@ -59,7 +59,7 @@ namespace Afterfall.Presentation.Art
                         path[r] = at(Mix(from, to, r / (rows - 1f)));
                         width[r] = Mix(w0, w1, r / (rows - 1f));
                     }
-                    Stem(t.Bark, path, width, sides, BirchBark, (r, p, n) => Skin(Clamp01(dark0 + r / (rows - 1f))), r => new Vector2(Mix(s0, s1, r / (rows - 1f)), phase), 1f, false);
+                    Stem(t.Bark, path, width, sides, BirchBark, (r, p, n) => Skin(Clamp01(dark0 + r / (rows - 1f))), r => Bough(Mix(s0, s1, r / (rows - 1f)), phase), 1f, false);
                 }
                 if (level < 2) Branch(At, 0f, 1f, thick, 0.004f, level == 0 ? 6 : 3, level == 0 ? 4 : 3, 0f, swing, 0.3f);
 
@@ -158,7 +158,7 @@ namespace Afterfall.Presentation.Art
                 path[r] = at(s);
                 width[r] = Mix(thick, thin, MathF.Pow(r / (rows - 1f), 0.8f));
             }
-            Stem(t.Bark, path, width, level == 0 ? 6 : 3, bark, (r, p, n) => new Vector4(0.9f, 0.88f, 0.86f, 0.55f), r => new Vector2(swing * r / (rows - 1f), phase), 0f, false);
+            Stem(t.Bark, path, width, level == 0 ? 6 : 3, bark, (r, p, n) => new Vector4(0.9f, 0.88f, 0.86f, 0.55f), r => Bough(swing * r / (rows - 1f), phase), 0f, false);
         }
 
         /// <summary>A mass of sprays around <paramref name="c"/>, each turned up and outwards; the lesser levels keep fewer and larger ones.</summary>

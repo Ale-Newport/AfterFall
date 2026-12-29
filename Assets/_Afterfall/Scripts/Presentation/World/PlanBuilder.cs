@@ -607,8 +607,8 @@ namespace Afterfall.Presentation
                         WallBox(w, outer, o * (w.Thickness - Masonry) * 0.5f, Masonry, out Vector3 c, out Vector3 s);
                         MeshBuilder brick = kit[facade ? Concrete : WallMaterial(p)];
                         brick.Color = new Color(1f, 1f, 1f, 1f);
-                        // Sheeting runs on from one piece to the next without a groove.
-                        brick.Box(c, s, null, p.Facade == "corrugated" ? 0f : Bevel);
+                        // A wall runs on from one piece to the next: bevels would draw a groove from every window up and down it.
+                        brick.Box(c, s);
                         if (facade) FacadeFace(kit, p, w, ToTheCorner(p, w, pc, 0f));
                         // The inner plaster stops at the slab above (the brick carries on to the parapet).
                         Piece inner = room;
@@ -627,7 +627,7 @@ namespace Afterfall.Presentation
                         WallBox(w, pc, 0f, w.Thickness, out Vector3 c, out Vector3 s);
                         MeshBuilder pl = kit[Plaster];
                         pl.Color = new Color(0.97f, 0.97f, 0.97f, 0.9f);
-                        pl.Box(c, s, null, Bevel);
+                        pl.Box(c, s);
                     }
                 }
                 foreach (PlanOpening o in w.Openings) OpeningTrim(kit, p, w, o);

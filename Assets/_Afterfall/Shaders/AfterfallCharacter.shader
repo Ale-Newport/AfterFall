@@ -1,6 +1,6 @@
 // People and the infected: URP's own lit shading with the light of the room they stand in (AfterfallRooms.hlsl), worked out for
 // every pixel as on the walls around them, and never burnt out by a lamp (AfterfallGlare.hlsl). The properties are those of
-// Universal Render Pipeline/Lit that the character materials use.
+// Universal Render Pipeline/Lit that the character materials use. Whoever stands in the rain gets wet (AfterfallWet.hlsl).
 Shader "Afterfall/Character"
 {
     Properties
@@ -72,7 +72,7 @@ Shader "Afterfall/Character"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "AfterfallRooms.hlsl"
             #include "AfterfallGlare.hlsl"
-            #include "AfterfallStreetLight.hlsl"
+            #include "AfterfallWet.hlsl"
 
             void CharacterFragment(Varyings input, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC, out half4 outColor : SV_Target0
             #ifdef _WRITE_RENDERING_LAYERS
@@ -94,6 +94,8 @@ Shader "Afterfall/Character"
                 half3 outwards = IS_FRONT_VFACE(face, inputData.normalWS, -inputData.normalWS);
                 inputData.normalWS = normalize(outwards + towardsEye * max(0.0h, 0.15h - dot(outwards, towardsEye)));
             #endif
+                // Rain soaks cloth and hair from every side as it does the ground: a dry shirt over wet earth would shine at night.
+                AfterfallWetSurface(input.positionWS, half3(0.0h, 0.6h, 0.0h), 0.45h, surfaceData.albedo, surfaceData.smoothness);
                 InitializeBakedGIData(input, inputData);
                 inputData.bakedGI = AfterfallStreetAmbient(inputData.bakedGI, input.positionWS, half3(0.0h, 1.0h, 0.0h), inputData.normalWS);
                 // From a little above: soles and whoever lies on the floor belong to the storey they are on.

@@ -65,17 +65,17 @@ namespace Afterfall.Presentation
             SimulationClock clock = _gc.Session.World.Clock;
             Camera cam = _gc.CameraRig != null ? _gc.CameraRig.Camera : null;
             Afterfall.Domain.Weather.WeatherReadout w = _gc.Session.WeatherNow;
-            var weather = new WeatherLook { Cloud = w.Cloud, Rain = w.Rain, Storm = w.Storm, Flash = WeatherView.Flash };
+            var weather = new WeatherLook { Cloud = w.Cloud, Rain = w.Rain, Storm = w.Storm, Flash = WeatherView.Flash, Wet = _gc.Wet != null ? _gc.Wet.Film : 0f };
             Apply((float)clock.TimeOfDay01, clock.Daylight01, _sun, _moon, cam, weather);
         }
 
         // Without a sky of ours nobody says how much is too much.
         private void OnDestroy() => Shader.SetGlobalFloat(GlareId, 0f);
 
-        /// <summary>Weather for <see cref="Apply"/>: cloud, rain and storm 0–1 and a lightning flash 0–1 (default = clear).</summary>
+        /// <summary>Weather for <see cref="Apply"/>: cloud, rain and storm 0–1, a lightning flash 0–1 and how wet the ground is, 0–1 (default = clear and dry).</summary>
         public struct WeatherLook
         {
-            public float Cloud, Rain, Storm, Flash;
+            public float Cloud, Rain, Storm, Flash, Wet;
         }
 
         /// <summary>
@@ -90,7 +90,7 @@ namespace Afterfall.Presentation
             Vector3 toMoon = SkyPalette.MoonDirection(timeOfDay01);
             float elevation = Mathf.Asin(Mathf.Clamp(toSun.y, -1f, 1f)) * Mathf.Rad2Deg;
             SkyLook look = SkyPalette.Evaluate(elevation);
-            if (weather.Cloud > 0f || weather.Flash > 0f) look = SkyPalette.ApplyWeather(look, weather.Cloud, weather.Rain, weather.Storm, weather.Flash);
+            if (weather.Cloud > 0f || weather.Flash > 0f || weather.Wet > 0f) look = SkyPalette.ApplyWeather(look, weather.Cloud, weather.Rain, weather.Storm, weather.Flash, weather.Wet);
             FallenSky.Tint(ref look);
             CityLights.Publish(elevation, timeOfDay01, weather.Storm);
             CityNight.Tint(ref look);

@@ -271,7 +271,7 @@ namespace Afterfall.Presentation
             {
                 if (r.name == "LampHead") MaterialLibrary.SetEmission(r.sharedMaterial, new Color(1f, 0.85f, 0.55f) * 2.5f);
             }
-            foreach (Light l in go.GetComponentsInChildren<Light>()) l.intensity = 2.2f;
+            foreach (Light l in go.GetComponentsInChildren<Light>()) l.intensity = l.name == StructureView.HoodLight ? 2.2f * StructureView.HoodShare : 2.2f;
         }
 
         private IEnumerator Nodes()

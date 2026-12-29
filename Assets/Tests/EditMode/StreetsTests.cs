@@ -4,6 +4,7 @@ using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
+using Afterfall.Presentation;
 using NUnit.Framework;
 
 namespace Afterfall.Tests.EditMode
@@ -42,6 +43,39 @@ namespace Afterfall.Tests.EditMode
             source.Central = true;
             source.Reserved = StreetTraffic.OnRoute;
             return StreetPlan.Build(source);
+        }
+
+        [Test]
+        public void NothingStandsBeforeTheLensOfTheMainMenu()
+        {
+            MenuView view = MenuView.Dusk;
+            Vec3 centre = NorthbridgeJunction.Centre;
+            double up = Math.Tan(view.FieldOfView * 0.5 * Math.PI / 180.0);
+            for (float t = 0f; t <= 1f; t += 0.05f)
+            {
+                var eye = view.Eye(t);
+                double dx = view.LookAt.x - eye.x, dy = view.LookAt.y - eye.y, dz = view.LookAt.z - eye.z, flat = Math.Sqrt(dx * dx + dz * dz), far = Math.Sqrt(flat * flat + dy * dy);
+                // To the right of the picture's middle and how deep in it, in metres, at the height of the lens.
+                (double Side, double Deep) At(double x, double z) => (((x - eye.x) * dz - (z - eye.z) * dx) / flat, ((x - eye.x) * dx + (z - eye.z) * dz) / flat);
+                // The posts of the crossing (CityMesher.Crossing): the mast with its lights, and the one across the street from it.
+                for (int arm = 0; arm < 4; arm++)
+                    foreach (float across in new[] { -6.62f, 6.62f })
+                    {
+                        Vec3 post = NorthbridgeJunction.Point(arm, 10f, across);
+                        (double side, double deep) = At(post.X - centre.X, post.Z - centre.Z);
+                        double edge = 0.35; // half a box of lights, cornerwise
+                        if (deep > 8.0 || deep < -edge) continue;
+                        // A mast at arm's length must be out of the widest screen, the post four metres away out of a common one.
+                        double wide = Math.Sqrt(side * side + deep * deep) < 3.0 ? 21.0 / 9.0 : 16.0 / 9.0;
+                        Assert.That(Math.Abs(side) - edge, Is.GreaterThan((deep + (wide > 2.0 ? edge : 0.0)) * up * wide), $"arm {arm}, {across:0.0} across, {t:0.00} of the way: {side:0.0} m aside, {deep:0.0} m deep");
+                    }
+                (double beside, double off) = At(view.Survivor.x, view.Survivor.y);
+                Assert.That(0.5 + beside / off / (up * 16.0 / 9.0) * 0.5, Is.InRange(0.6, 0.75), "the survivor stands to the right of the menu");
+                double feet = (-eye.y * flat - off * dy) / (off * flat - eye.y * dy); // the tangent under the picture's middle
+                Assert.That(0.5 - feet / up * 0.5, Is.LessThan(0.985), "down to his feet");
+            }
+            StreetPlan plan = CoastPlan((int)Math.Floor(centre.X / 512f), (int)Math.Floor(centre.Z / 512f));
+            Assert.That(plan.EdgeAt(centre.X + view.Survivor.x, centre.Z + view.Survivor.y), Is.InRange(0.45f, 3f), "on the pavement, at the kerb");
         }
 
         [Test]

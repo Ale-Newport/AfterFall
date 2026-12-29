@@ -102,8 +102,9 @@ namespace Afterfall.Presentation
                         yield return GroundAhead(v => seen = v);
                         ground[(place, h, sky)] = seen;
                         string name = $"effects_{(place == places[0] ? 20 : 21)}_{place}_{hours[h]}{sky.ToString().ToLowerInvariant()}";
-                        Check(seen >= 3f, $"{name}: the ground beside the survivor is not black (median {seen:0.0} of 255, at least 3)");
+                        Check(seen >= 6.5f, $"{name}: the ground beside the survivor is not black (median {seen:0.0} of 255, at least 6.5)");
                         yield return Capture(name);
+                        if (sky == WeatherKind.Clear && h == 2) Check(CloudShadows.Leave(gc.Player.transform.position) > 0.99f, $"{name}: no cloud shadow under the stars ({CloudShadows.Leave(gc.Player.transform.position):0.00} of the moon is left)");
                     }
                 }
             }
@@ -119,6 +120,16 @@ namespace Afterfall.Presentation
                     Check(ground[(place, h, WeatherKind.Storm)] < ground[(place, h, WeatherKind.Clear)] * 1.1f, $"{place}: a storm is no lighter than a clear sky at {(h == 0 ? "dusk" : h == 1 ? "eight" : "night")} ({ground[(place, h, WeatherKind.Storm)]:0.0} against {ground[(place, h, WeatherKind.Clear)]:0.0})");
                 Check(ground[(place, 2, WeatherKind.Overcast)] < ground[(place, 2, WeatherKind.Clear)] * 1.1f, $"{place}: nor is an overcast one ({ground[(place, 2, WeatherKind.Overcast)]:0.0})");
             }
+            // ---- the storm of that night is over, and the earth still wet
+            RemoveZombies(gc);
+            s.Weather.Hold(WeatherKind.Overcast);
+            StandAndLook(gc, town.Site + new Vector3(-9f, 0f, -7f), town.Site);
+            yield return Seconds(6f);
+            float after = 0f;
+            yield return GroundAhead(v => after = v);
+            Check(gc.Wet.Film > 0.9f && after >= 6.5f, $"The ground does not go black when the rain is over ({after:0.0} of 255, {gc.Wet.Film:0.00} wet)");
+            yield return Capture("effects_20_settlement_after_the_rain");
+
             RemoveZombies(gc);
             s.Weather.Hold(WeatherKind.Clear);
             gc.Wet.Settle();
@@ -146,6 +157,8 @@ namespace Afterfall.Presentation
             yield return Seconds(1f);
             StructureView lamp = gc.Sync.StructureViewOf(town.Lamp.Id);
             Check(lamp != null && town.Lamp.Power.Powered, $"The lamp is lit ({town.Lamp.Power.Reason})");
+            Light hung = lamp != null ? lamp.GetComponentsInChildren<Light>().OrderByDescending(l => l.range).First() : null;
+            Check(hung != null && hung.type == LightType.Spot && hung.transform.forward.y < -0.99f, "Its hood lets the light out downwards only: the crowns above it stay dark");
             // Up to where the bulb begins to shine for itself.
             if (lamp != null) yield return NotBurntOut(gc, lamp, 1.8f, 0.05f, "effects_23_lamp_post", "The post of the electric lamp");
             gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = true;

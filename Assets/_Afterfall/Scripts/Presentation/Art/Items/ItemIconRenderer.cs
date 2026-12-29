@@ -205,7 +205,7 @@ namespace Afterfall.Presentation.Art.Items
             {
                 case ItemSurface.Metal: spec = 0.5f; power = 36f; break;
                 case ItemSurface.Plain: spec = 0.28f; power = 28f; break;
-                case ItemSurface.Painted: spec = 0.22f; power = 22f; break;
+                case ItemSurface.Painted: case ItemSurface.Enamel: spec = 0.22f; power = 22f; break;
                 case ItemSurface.Glass: spec = 0.7f; power = 60f; alpha = 0.5f; break;
                 case ItemSurface.Liquid: spec = 0.35f; power = 48f; break;
                 case ItemSurface.Rubber: spec = 0.08f; power = 10f; break;

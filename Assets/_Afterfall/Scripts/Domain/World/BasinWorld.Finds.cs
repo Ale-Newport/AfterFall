@@ -167,6 +167,43 @@ namespace Afterfall.Domain.World
             c.Nodes.AddRange(made);
         }
 
+        /// <summary>
+        /// Branches and stones may lie on paving, but nothing grows out of it: a plant among the first finds that came to stand on
+        /// a street's paving stands on the nearest green instead. Last of all in a chunk and without a draw, so everything else
+        /// stays where it was.
+        /// </summary>
+        private void PlantsOffThePaving(ChunkContent c)
+        {
+            for (int k = 0; k < c.Nodes.Count; k++)
+            {
+                NodeSeed n = c.Nodes[k];
+                if (n.DefId != "plant_fiber" || !n.Key.StartsWith(FindsPrefix, StringComparison.Ordinal) || !NearPaving(n.Position.X, n.Position.Z, .6f)) continue;
+                for (int i = 1; i <= 160; i++)
+                {
+                    // Outwards in a spiral, a step at a time.
+                    double turn = i * 2.39996, r = 1.3 * Math.Sqrt(i);
+                    float x = n.Position.X + (float)(Math.Sin(turn) * r), z = n.Position.Z + (float)(Math.Cos(turn) * r);
+                    if (WorldLayout.ChunkOf(x) != c.X || WorldLayout.ChunkOf(z) != c.Z || NearPaving(x, z, .6f)) continue;
+                    if (!OpenGround(x, z, .9f) || Crowded(c, new Vec3(x, 0, z), 2.2f)) continue;
+                    c.Nodes[k] = new NodeSeed { Key = n.Key, DefId = n.DefId, Position = G(x, z), Yaw = n.Yaw, Scale = n.Scale };
+                    break;
+                }
+            }
+        }
+
+        /// <summary>On the carriageway of a paved street or on the paving behind its kerbs, or within a margin of either.</summary>
+        private bool NearPaving(float x, float z, float margin)
+        {
+            long k = ((long)(int)Math.Floor(x / SegCell) << 32) ^ (uint)(int)Math.Floor(z / SegCell);
+            if (!_segIndex.TryGetValue(k, out List<int> list)) return false;
+            foreach (int id in list)
+            {
+                Seg s = _segs[id];
+                if (s.Paved && !s.Rail && WorldLayout.DistanceToSegmentXZ(x, z, s.A, s.B, out _) < s.Half + (s.Kerbed ? StreetSegment.WidestPavement : 0f) + margin) return true;
+            }
+            return false;
+        }
+
         /// <summary>Something of the chunk already stands within <paramref name="room"/> of a point.</summary>
         private static bool Crowded(ChunkContent c, Vec3 p, float room)
         {

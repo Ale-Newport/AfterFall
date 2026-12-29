@@ -28,8 +28,11 @@ namespace Afterfall.Domain.World
             Road = road;
         }
 
+        /// <summary>The paving behind the kerbs of the widest streets (m).</summary>
+        public const float WidestPavement = 3.6f;
+
         /// <summary>Metres of paving behind each kerb.</summary>
-        public float Pavement => Use != StreetUse.Kerbed ? 0f : Road.StreetClass == "avenue" ? 3.6f : Half >= 5.5f ? 2.8f : 1.8f;
+        public float Pavement => Use != StreetUse.Kerbed ? 0f : Road.StreetClass == "avenue" ? WidestPavement : Half >= 5.5f ? 2.8f : 1.8f;
 
         /// <summary>Metres from the edge of this stretch, its ends rounded: negative on the carriageway.</summary>
         public float Edge(float x, float z)
