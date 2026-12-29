@@ -26,6 +26,9 @@ namespace Afterfall.Presentation
             public int triangles;
             public int lod;
             public string[] expressions = Array.Empty<string>();
+
+            /// <summary>For the brows: the hair that goes with them (set when the manifest is loaded).</summary>
+            [NonSerialized] public string hair = "";
         }
 
         [Serializable]
@@ -126,6 +129,7 @@ namespace Afterfall.Presentation
             if (Manifests.TryGetValue(name, out Manifest m)) return m;
             var text = Resources.Load<TextAsset>(Folder + name);
             m = text != null ? JsonUtility.FromJson<Manifest>(text.text) : null;
+            if (m != null) MatchBrows(m);
             Manifests[name] = m;
             return m;
         }
@@ -210,9 +214,10 @@ namespace Afterfall.Presentation
             tintIndex = part.kind == "cloth" ? tintIndex & ((1 << ToneShift) - 1) : 0;
             // Who turned still wears what they wore: only the usual infected have dyes.
             string cloth = string.IsNullOrEmpty(part.living) || (infected && tintIndex >= DyeTint) ? part.albedo : part.living;
-            string key = $"{part.kind}:{cloth}:{part.normal}:{(infected ? 1 : 0)}:{tintIndex}{(tone > 0 ? ":" + tone : "")}";
+            string key = $"{part.kind}:{cloth}:{part.normal}:{(infected ? 1 : 0)}:{tintIndex}{(tone > 0 ? ":" + tone : "")}{part.hair}";
             if (Materials.TryGetValue(key, out Material m) && m != null) return m;
-            bool cutout = part.kind == "hair" || part.kind == "lashes";
+            if (part.kind == "lashes") return Materials[key] = Fine(part, infected, key);
+            bool cutout = part.kind == "hair";
             bool normal = !cutout && !string.IsNullOrEmpty(part.normal);
             Material template = cutout ? Base(ref _cutout, "AfterfallCharacterCutout") : normal ? Base(ref _normal, "AfterfallCharacterNormal") : Base(ref _opaque, "AfterfallCharacter");
             m = new Material(template) { name = "Character " + key, enableInstancing = true };
