@@ -183,6 +183,18 @@ namespace Afterfall.Tests.PlayMode
             Assert.Less(far.triangles.Length / 3, 150);
         }
 
+        /// <summary>The cross of a hospital hangs on a slab across the corner of its band, and nothing of the band comes out through its face.</summary>
+        [Test]
+        public void TheBandOfAHospitalEndsWithinTheSlabOfItsCross([Values(Programme.Hospital, Programme.Clinic)] Programme use)
+        {
+            const float width = 28.8f, depth = 21.6f, half = width * .5f;
+            var trim = new MeshBuilder();
+            Shopfront.Build(trim, new MeshBuilder(), new MeshBuilder(), new StreetFront { Trade = GroundTrade.Public, Name = "HARBOR", Doors = { 0f } }, 0, use, width, depth, true);
+            Vector3[] corner = trim.Build("Front").vertices.Where(v => v.x > half - .5f && v.y > 3.66f && v.y < 5.1f).ToArray();
+            Assert.Greater(corner.Length, 0);
+            foreach (Vector3 v in corner) Assert.Less(v.x, half + .079f, $"at {v.y:0.00} it stands out of the slab");
+        }
+
         [Test]
         public void ACrossGableStandsOnTheEaves([Values(1, 2, 3)] int tint, [Values(true, false)] bool detailed)
         {
