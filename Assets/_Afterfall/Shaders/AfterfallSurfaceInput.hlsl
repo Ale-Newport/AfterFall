@@ -24,6 +24,7 @@ CBUFFER_START(UnityPerMaterial)
     half _WindStrength;
     half _Cutoff;
     half _HoldsLamp;
+    half _Ribs;
 CBUFFER_END
 
 // World position of the object's pivot (the base of a tree crown, a grass tuft...).
@@ -77,6 +78,24 @@ half3 AfterfallDecodeNormal(half4 packed, half strength)
     return half3(xy, sqrt(saturate(1.0h - dot(xy, xy))));
 }
 
+// How much still shows of the ribs of corrugated sheet: from fewer than about four pixels a rib on they would beat with the
+// pixels of the picture, and wide arcs that are not there would cross the wall.
+half AfterfallRibs(float2 dx, float2 dy)
+{
+    float across = _Ribs > 0.0h ? max(abs(dx.x), abs(dy.x)) : max(abs(dx.y), abs(dy.y));
+    return 1.0h - (half)smoothstep(0.2, 0.42, across * abs(_Ribs));
+}
+
+// Their cavities and slopes, which are all that makes them.
+half4 AfterfallFlatten(half4 packed, float2 dx, float2 dy)
+{
+    half shown = AfterfallRibs(dx, dy);
+    if (_Ribs > 0.0h) packed.r = lerp(0.5h, packed.r, shown);
+    else packed.g = lerp(0.5h, packed.g, shown);
+    packed.b = lerp(0.86h, packed.b, shown);
+    return packed;
+}
+
 // Triplanar sampling with whiteout-blended normals (sign-corrected for back faces).
 // Returns albedo (rgb, a = smoothness multiplier), the normal in mapping space and the cavity term.
 void AfterfallSampleTriplanar(float3 pos, half3 nrm, out half4 albedo, out half3 normalOut, out half cavity)
@@ -106,6 +125,7 @@ void AfterfallSampleTriplanar(float3 pos, half3 nrm, out half4 albedo, out half3
         float2 dy = xOnly ? dyX : yOnly ? dyY : dyZ;
         albedo = SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, uv, dx, dy);
         half4 packed = SAMPLE_TEXTURE2D_GRAD(_BumpMap, sampler_BumpMap, uv, dx, dy);
+        if (_Ribs != 0.0h) packed = AfterfallFlatten(packed, dx, dy);
         cavity = packed.b;
         half3 t = AfterfallDecodeNormal(packed, _BumpScale);
         half signN = xOnly ? nrm.x : yOnly ? nrm.y : nrm.z;
@@ -125,6 +145,12 @@ void AfterfallSampleTriplanar(float3 pos, half3 nrm, out half4 albedo, out half3
         half4 bX = SAMPLE_TEXTURE2D_GRAD(_BumpMap, sampler_BumpMap, uvX, dxX, dyX);
         half4 bY = SAMPLE_TEXTURE2D_GRAD(_BumpMap, sampler_BumpMap, uvY, dxY, dyY);
         half4 bZ = SAMPLE_TEXTURE2D_GRAD(_BumpMap, sampler_BumpMap, uvZ, dxZ, dyZ);
+        if (_Ribs != 0.0h)
+        {
+            bX = AfterfallFlatten(bX, dxX, dyX);
+            bY = AfterfallFlatten(bY, dxY, dyY);
+            bZ = AfterfallFlatten(bZ, dxZ, dyZ);
+        }
         half3 tX = AfterfallDecodeNormal(bX, _BumpScale);
         half3 tY = AfterfallDecodeNormal(bY, _BumpScale);
         half3 tZ = AfterfallDecodeNormal(bZ, _BumpScale);

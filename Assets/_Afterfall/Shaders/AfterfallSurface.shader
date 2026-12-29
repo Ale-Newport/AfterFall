@@ -21,6 +21,7 @@ Shader "Afterfall/Surface"
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
         _Cutoff("Unused alpha cutoff", Range(0, 1)) = 0.5
         _HoldsLamp("Post or housing of a lamp, right beside its light", Float) = 0
+        _Ribs("Ribs of a corrugated sheet in one repeat (below 0: level ones)", Float) = 0
     }
 
     SubShader

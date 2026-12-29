@@ -643,14 +643,16 @@ namespace Afterfall.Presentation.Art
             return c.Finish(1f, 2f, 2);
         }
 
+        /// <summary>Ridges of a corrugated sheet in one repeat of the texture.</summary>
+        public const int SheetRibs = 12;
+
         /// <summary>Corrugated sheet: vertical ridges with rust drips.</summary>
         public static SurfaceMaps Corrugated(int n)
         {
-            const int ridges = 12;
             var c = new Canvas(n);
             c.Each((i, u, v) =>
             {
-                float wave = 0.5f + 0.5f * MathF.Sin(u * ridges * 6.2831853f);
+                float wave = 0.5f + 0.5f * MathF.Sin(u * SheetRibs * 6.2831853f);
                 float drip = MathF.Max(0f, Fbm(u, v, 20, 1, 3, 161)) * SmoothStep(-0.1f, 0.35f, Fbm(u, v, 2, 2, 162));
                 float blotch = Fbm(u, v, 4, 4, 163);
                 float lum = 0.95f + blotch * 0.07f - drip * 0.25f + (wave - 0.5f) * 0.05f;
