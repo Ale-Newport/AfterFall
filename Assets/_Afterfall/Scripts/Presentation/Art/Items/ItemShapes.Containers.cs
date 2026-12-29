@@ -241,7 +241,7 @@ namespace Afterfall.Presentation.Art.Items
             m.Surface = ItemSurface.Liquid;
             Prim.Disc(m, Xf.Identity, r * 0.88f, h * 0.82f, 20, P3.Up, inside);
             m.Surface = ItemSurface.Plain;
-            Prim.Torus(m, Xf.Move(r * 1.05f, h * 0.52f, 0f) * Xf.RotX(90f), h * 0.26f, r * 0.13f, 14, 6, body, 200f);
+            Prim.Torus(m, Xf.Move(r * 1.05f, h * 0.52f, 0f) * Xf.RotZ(100f) * Xf.RotX(90f), h * 0.26f, r * 0.13f, 14, 6, body, 200f);
         }
 
         /// <summary>A disposable or paper cup with a lid: P h, r. Colours: cup, lid, sleeve.</summary>
@@ -350,7 +350,7 @@ namespace Afterfall.Presentation.Art.Items
             Prim.Lathe(m, Xf.Identity, new[] { r * 0.92f, r, r * 0.95f, r * 0.62f, r * 0.3f, 0.0001f }, new[] { 0f, h * 0.1f, h * 0.55f, h * 0.8f, h * 0.88f, h * 0.9f }, 22, body);
             Prim.Tube(m, Xf.Identity, new[] { new P3(r * 0.75f, h * 0.3f, 0f), new P3(r * 1.15f, h * 0.5f, 0f), new P3(r * 1.4f, h * 0.68f, 0f) }, new[] { r * 0.16f, r * 0.11f, r * 0.08f }, 10, body);
             m.Surface = ItemSurface.Plain;
-            Prim.Torus(m, Xf.Move(0f, h * 0.86f, 0f) * Xf.RotX(90f), r * 0.55f, r * 0.07f, 16, 6, handle, 180f);
+            Prim.Torus(m, Xf.Move(0f, h * 0.79f, 0f) * Xf.RotX(-90f), r * 0.55f, r * 0.07f, 16, 6, handle, 180f);
         }
 
         /// <summary>A bucket with a wire handle: P r, h. Colours: body, handle, contents (alpha 0 = empty).</summary>
@@ -361,7 +361,8 @@ namespace Afterfall.Presentation.Art.Items
             m.Surface = a.Flag("plastic") ? ItemSurface.Plain : ItemSurface.Metal;
             Prim.Vessel(m, Xf.Identity, new[] { r * 0.78f, r, r * 1.03f }, new[] { 0f, h * 0.97f, h }, r * 0.035f, 24, body);
             m.Surface = ItemSurface.Metal;
-            Prim.Torus(m, Xf.Move(0f, h * 0.92f, 0f) * Xf.RotX(90f), r * 0.98f, 0.004f, 20, 5, handle, 180f);
+            // The wire handle is laid down on the rim.
+            Prim.Torus(m, Xf.Move(0f, h + 0.003f, 0f), r, 0.004f, 20, 5, handle, 180f);
             if (a.P("fill", 0f) > 0f)
             {
                 m.Surface = ItemSurface.Liquid;

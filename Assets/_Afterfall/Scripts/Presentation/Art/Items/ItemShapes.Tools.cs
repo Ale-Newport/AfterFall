@@ -724,7 +724,7 @@ namespace Afterfall.Presentation.Art.Items
             m.Surface = ItemSurface.Plain;
             Prim.Lathe(m, Xf.Identity, new[] { h * 0.38f, h * 0.4f, h * 0.36f, h * 0.15f }, new[] { 0f, h * 0.05f, h * 0.7f, h * 0.78f }, 20, body);
             Prim.Tube(m, Xf.Identity, new[] { new P3(h * 0.3f, h * 0.15f, 0f), new P3(h * 0.7f, h * 0.55f, 0f), new P3(h * 0.95f, h * 0.85f, 0f) }, new[] { h * 0.05f, h * 0.035f, h * 0.03f }, 8, body);
-            Prim.Torus(m, Xf.Move(-h * 0.1f, h * 0.75f, 0f) * Xf.RotX(90f), h * 0.25f, h * 0.025f, 14, 6, body, 180f);
+            Prim.Torus(m, Xf.Move(-h * 0.1f, h * 0.75f, 0f) * Xf.RotX(-90f), h * 0.25f, h * 0.025f, 14, 6, body, 180f);
             Prim.Cone(m, Xf.Move(h * 0.95f, h * 0.85f, 0f) * Xf.RotZ(-45f), h * 0.03f, h * 0.07f, h * 0.06f, 12, rose);
         }
 
@@ -812,7 +812,7 @@ namespace Afterfall.Presentation.Art.Items
             m.Surface = ItemSurface.Metal;
             Prim.Vessel(m, Xf.Identity, new[] { h * 0.42f, h * 0.3f }, new[] { 0f, h }, h * 0.01f, 4, steel, null, false);
             m.Surface = ItemSurface.Plain;
-            Prim.Torus(m, Xf.Move(0f, h * 1.05f, 0f) * Xf.RotX(90f), h * 0.12f, h * 0.025f, 12, 6, handle, 180f);
+            Prim.Torus(m, Xf.Move(0f, h * 0.99f, 0f) * Xf.Scale(1f, 0.45f, 1f) * Xf.RotX(-90f), h * 0.29f, h * 0.02f, 12, 6, handle, 180f);
         }
 
         /// <summary>A vegetable peeler: P l. Colours: blade, handle.</summary>
