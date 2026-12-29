@@ -72,7 +72,7 @@ namespace Afterfall.Presentation
                     float yaw = a;
                     float lean = 0.08f + Rnd(seed, i, 22) * 0.22f;
                     float len = 1.05f + Rnd(seed, i, 23) * 0.4f;
-                    Vector3 tip = Blade(b, basePos, yaw, lean, len, 0.013f, 0.05f, false, true);
+                    Vector3 tip = Stalk(b, basePos, yaw, lean, len, 0.05f);
                     var dir = (tip - (basePos + Vector3.up * len * 0.7f)).normalized;
                     var head = new[] { tip - dir * 0.03f, tip + dir * 0.04f, tip + dir * 0.14f, tip + dir * 0.22f, tip + dir * 0.27f };
                     var col = new Color(1.05f, 0.72f, 0.55f, 1f);
@@ -97,7 +97,7 @@ namespace Afterfall.Presentation
         });
 
         /// <summary>A curved, tapering blade (double-sided material). Returns the tip position.</summary>
-        private static Vector3 Blade(MeshBuilder b, Vector3 basePos, float yaw, float lean, float len, float width, float droop, bool cut, bool stem = false)
+        private static Vector3 Blade(MeshBuilder b, Vector3 basePos, float yaw, float lean, float len, float width, float droop, bool cut)
         {
             Vector3 fwd = Flat(yaw), side = Flat(yaw + Mathf.PI * 0.5f);
             const int segs = 3;
@@ -110,19 +110,18 @@ namespace Afterfall.Presentation
                 float s = j / (float)segs;
                 Vector3 c = basePos + Vector3.up * (len * s) + fwd * (len * (lean * s + droop * s * s));
                 c.y -= droop * len * s * s * 0.5f;
-                float w = width * (cut || stem ? 1f - s * 0.3f : 1f - s * 0.85f);
+                float w = width * (cut ? 1f - s * 0.3f : 1f - s * 0.85f);
                 l[j] = c - side * w;
                 r[j] = c + side * w;
                 tip = c;
                 Color dark = new Color(0.45f, 0.46f, 0.32f, 0.5f), mid = new Color(0.95f, 1f, 0.9f, 1f), dry = new Color(1.12f, 1.04f, 0.72f, 1f);
-                if (stem) dry = new Color(1.0f, 0.85f, 0.62f, 1f);
                 cols[j] = cut ? Color.Lerp(dark, new Color(0.8f, 0.82f, 0.6f, 0.9f), s) : (s < 0.5f ? Color.Lerp(dark, mid, s * 2f) : Color.Lerp(mid, dry, (s - 0.5f) * 2f));
             }
             Vector3 Bend(Vector3 p, Vector3 n) => (Vector3.up * 0.7f + (p - basePos).normalized * 0.2f + n * 0.25f).normalized;
             for (int j = 0; j < segs; j++)
             {
                 Vector3 outward = Vector3.Cross(l[j + 1] - l[j], r[j] - l[j]);
-                bool tipSeg = j == segs - 1 && !cut && !stem;
+                bool tipSeg = j == segs - 1 && !cut;
                 if (tipSeg)
                 {
                     FlatTri(b, l[j], r[j], (l[j + 1] + r[j + 1]) * 0.5f, outward, cols[j], cols[j], cols[j + 1], Bend);
@@ -134,6 +133,24 @@ namespace Afterfall.Presentation
                 }
             }
             return tip;
+        }
+
+        /// <summary>
+        /// The stalk that carries a seed head: round, so that it does not vanish when seen edge on as a blade does, and paler than the
+        /// leaves, so that the head does not seem to hang in the air before a lawn. Returns its tip.
+        /// </summary>
+        private static Vector3 Stalk(MeshBuilder b, Vector3 basePos, float yaw, float lean, float len, float droop)
+        {
+            Vector3 fwd = Flat(yaw);
+            var path = new Vector3[4];
+            for (int j = 0; j < path.Length; j++)
+            {
+                float s = j / (path.Length - 1f);
+                path[j] = basePos + Vector3.up * (len * s - droop * len * s * s * 0.5f) + fwd * (len * (lean * s + droop * s * s));
+            }
+            Color foot = new Color(0.6f, 0.58f, 0.38f, 0.6f), top = new Color(1.28f, 1.08f, 0.74f, 1f);
+            Tube(b, path, new[] { 0.015f, 0.0135f, 0.012f, 0.0105f }, 3, (k, p, n) => Color.Lerp(foot, top, k / 3f));
+            return path[path.Length - 1];
         }
 
         /// <summary>A pile of fallen, forked branches and twigs; depleted = a few twigs.</summary>
