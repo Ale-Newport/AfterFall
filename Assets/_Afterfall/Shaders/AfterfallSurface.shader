@@ -118,7 +118,8 @@ Shader "Afterfall/Surface"
                 }
                 else AfterfallMappingSpace(input.positionOS.xyz, input.normalOS, restWS, normalWS, output.mapPos, output.mapNormal);
 
-                AfterfallThreads(input.uv, positionWS, normalWS);
+                // The pixels are lit by the normal of the mapping, so a wire that is lit as a whole needs its own there too.
+                if (AfterfallThreads(input.uv, positionWS, normalWS)) output.mapNormal = half3(_ObjectSpace > 0.5 ? TransformWorldToObjectNormal(normalWS) : normalWS);
                 output.positionWS = positionWS;
                 output.normalWS = half3(normalWS);
                 output.positionCS = TransformWorldToHClip(positionWS);
