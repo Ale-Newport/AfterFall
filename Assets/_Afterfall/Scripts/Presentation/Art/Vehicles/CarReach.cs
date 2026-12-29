@@ -127,9 +127,9 @@ namespace Afterfall.Presentation.Art
             return least;
         }
 
-        private static float Side(CarFigures f, CarDoor door) => MathF.Max(f.Side, MathF.Abs(door.Handle.X) - 0.02f);
-    }
-}
         /// <summary>Two doors at the back that open to the sides, not a lid or a tailgate.</summary>
         private static bool Pair(CarFigures f) => MathF.Abs(f.LidOpen.X) > f.Side * 0.9f;
 
+        private static float Side(CarFigures f, CarDoor door) => MathF.Max(f.Side, MathF.Abs(door.Handle.X) - 0.02f);
+    }
+}
