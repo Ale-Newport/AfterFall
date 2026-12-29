@@ -113,7 +113,8 @@ Shader "Afterfall/Character"
 
         // URP moves the outline of a caster inwards by one and a half texels of the shadow map, against stripes on walls. Within
         // 12 m that is 4 cm: all but nothing is left of an ankle and half of a calf, and further away only the trunk throws a
-        // shadow, so that people seem to hover. A quarter of it will do here: a body is round, and shadows itself no more for it.
+        // shadow, so that people seem to hover. A quarter of it will do here, and never more than a centimetre: a body is round,
+        // and where the texels of the map are large it shadows itself no more for it.
         Pass
         {
             Name "ShadowCaster"
@@ -137,7 +138,7 @@ Shader "Afterfall/Character"
 
             float3 AfterfallLimbShadow(float3 positionWS, float3 normalWS, float3 lightDirectionWS)
             {
-                float inset = 0.25 * _ShadowBias.y * (1.0 - saturate(dot(lightDirectionWS, normalWS)));
+                float inset = max(0.25 * _ShadowBias.y, -0.01) * (1.0 - saturate(dot(lightDirectionWS, normalWS)));
                 return positionWS + lightDirectionWS * _ShadowBias.x + normalWS * inset;
             }
 

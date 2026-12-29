@@ -31,17 +31,23 @@ namespace Afterfall.Tests
         [TestCase("PC_RPAsset")]
         [TestCase("Ultra_RPAsset")]
         [TestCase("Medium_RPAsset")]
-        public void ALegKeepsMostOfItsShadow_NearTheEye(string settings)
+        [TestCase("Mobile_RPAsset", TestName = "ALegKeepsMostOfItsShadow(Low)")]
+        public void ALegKeepsMostOfItsShadow(string settings)
         {
             string asset = File.ReadAllText(Path.Combine(Root, "Settings", settings + ".asset")), shader = File.ReadAllText(Path.Combine(Root, "Shaders", "AfterfallCharacter.shader"));
             float distance = Number(asset, @"m_ShadowDistance: ([\d.]+)"), bias = Number(asset, @"m_ShadowNormalBias: ([\d.]+)");
             int cascades = (int)Number(asset, @"m_ShadowCascadeCount: (\d)");
             float split = cascades == 4 ? Number(asset, @"m_Cascade4Split: \{x: ([\d.]+)") : cascades == 3 ? Number(asset, @"m_Cascade3Split: \{x: ([\d.]+)") : cascades == 2 ? Number(asset, @"m_Cascade2Split: ([\d.]+)") : 1f;
             float map = Number(asset, @"m_MainLightShadowmapResolution: (\d+)") / (cascades > 1 ? 2f : 1f);
-            // ShadowUtils.GetShadowBias: in texels, times the radius of the medium filter.
-            float full = bias * 2f * FirstSphere(distance * split) / map * 2.5f, inset = full * Number(shader, @"float inset = ([\d.]+) \* _ShadowBias\.y");
-            Assert.Greater(Ankle - inset, Ankle * 0.6f, $"{settings}: {inset * 100f:0.0} cm go from each side of an ankle (URP's own shadow pass: {full * 100f:0.0})");
-            Assert.Greater(Calf - inset, Calf * 0.7f, settings);
+            // ShadowUtils.GetShadowBias: in texels, times the radius of the medium filter where shadows are soft.
+            float full = bias * 2f * FirstSphere(distance * split) / map * (Number(asset, @"m_SoftShadowsSupported: (\d)") > 0f ? 2.5f : 1f);
+            const string rule = @"float inset = max\(([\d.]+) \* _ShadowBias\.y, -([\d.]+)\)";
+            float most = float.Parse(Regex.Match(shader, rule).Groups[2].Value, CultureInfo.InvariantCulture), inset = Math.Min(most, full * Number(shader, rule));
+            Assert.Greater(full, inset * 3f, $"{settings}: URP's own shadow pass takes {full * 100f:0.0} cm");
+            Assert.Greater(Ankle - inset, Ankle * 0.7f, $"{settings}: {inset * 100f:0.0} cm go from each side of an ankle");
+            Assert.Greater(Calf - inset, Calf * 0.8f, settings);
+            // Further off, where the texels of the next maps are larger, no more than that is taken.
+            Assert.Greater(Ankle - most, Ankle * 0.7f, settings);
         }
     }
 }
