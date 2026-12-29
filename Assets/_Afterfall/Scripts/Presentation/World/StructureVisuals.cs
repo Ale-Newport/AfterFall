@@ -372,9 +372,16 @@ namespace Afterfall.Presentation
                     // As high as the blanket: no higher than a step, so that nobody is shut in or out by a bed in a narrow room.
                     ColliderBox(root, "Mattress", new Vector3(0f, BedTop * 0.5f, 0f), new Vector3(sx, BedTop, sz));
                     break;
-                case "sleeping_bag_laid":
                 case "tent":
                 case "hide_tent":
+                    // Steer around the canvas locally. The sleeper can still enter, and a tent cannot seal a path.
+                    var canvas = root.gameObject.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+                    canvas.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
+                    canvas.center = mid;
+                    canvas.size = whole;
+                    canvas.carving = false;
+                    break;
+                case "sleeping_bag_laid":
                 case "lean_to":
                 case "cage_trap":
                 case "snare":

@@ -171,6 +171,11 @@ namespace Afterfall.Presentation
                 var tent = s.Content.Building(bed.DefId);
                 float clear = Mathf.Max(Mathf.Abs(local.x) - tent.SizeX * 0.5f, Mathf.Abs(local.z) - tent.SizeZ * 0.5f);
                 Check(clear > 0.1f, $"{c.Name} stands {clear * 100f:0} cm clear of the tent after getting up");
+                ZombieView hunter = gc.Sync.ZombieViewOf(z.Id);
+                Vector3 feet = hunter != null ? hunter.transform.position : z.Position.ToUnity();
+                local = Quaternion.Euler(0f, -bed.Yaw, 0f) * (feet - bed.Position.ToUnity());
+                float outside = Mathf.Max(Mathf.Abs(local.x) - tent.SizeX * 0.5f, Mathf.Abs(local.z) - tent.SizeZ * 0.5f);
+                Check(hunter != null && outside >= 0f, $"The pursuing infected stands {outside * 100f:0} cm clear of the tent");
                 LookAcross(side, bed.Position.ToUnity(), Ground(gc, view.Rig.HipsPosition), spot, z.Position.ToUnity());
                 lamp.transform.position = Vector3.Lerp(side.transform.position, view.Rig.HipsPosition, 0.6f) + Vector3.up;
                 yield return Capture("condition_89_out_of_bed");

@@ -23,8 +23,16 @@ namespace Afterfall.Tests.PlayMode
             var place = new BedPlace { At = center.ToSim(), Yaw = 37f, Berth = Berths.Of(tent, null) };
             Quaternion turn = Quaternion.Euler(0f, place.Yaw, 0f);
             var body = new GameObject("Sleeper");
+            var shelter = new GameObject("Tent");
             try
             {
+                shelter.transform.SetPositionAndRotation(center, turn);
+                StructureVisuals.Colliders(shelter.transform, tent);
+                var canvas = shelter.GetComponent<UnityEngine.AI.NavMeshObstacle>();
+                Assert.IsNotNull(canvas);
+                Assert.IsFalse(canvas.carving, "A ridge tent cannot close a route to the bed");
+                Assert.AreEqual(new Vector3(tent.SizeX, tent.SizeY, tent.SizeZ), canvas.size);
+                Assert.IsEmpty(shelter.GetComponentsInChildren<Collider>());
                 HumanoidRig rig = HumanoidRig.Create(body.transform, PlayerCharacter.SurvivorPalette, false);
                 var sleeper = new Sleeper(rig, body.transform, 1u);
                 foreach (Vector3 side in new[] { Vector3.left, Vector3.forward, Vector3.back, Vector3.right })
@@ -49,6 +57,7 @@ namespace Afterfall.Tests.PlayMode
             }
             finally
             {
+                Object.DestroyImmediate(shelter);
                 Object.DestroyImmediate(body);
             }
         }
