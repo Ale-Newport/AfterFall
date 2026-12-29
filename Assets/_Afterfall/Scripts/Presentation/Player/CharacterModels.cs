@@ -232,8 +232,8 @@ namespace Afterfall.Presentation
             Material template = cutout ? Base(ref _cutout, "AfterfallCharacterCutout") : normal ? Base(ref _normal, "AfterfallCharacterNormal") : Base(ref _opaque, "AfterfallCharacter");
             m = new Material(template) { name = "Character " + key, enableInstancing = true };
             bool bitten = part.kind == "cloth" && tintIndex >= BiteTint && tintIndex < DyeTint;
-            // The shoes of the body a soldier has are bright blue trainers: in plain leather their shape does for boots.
-            bool boots = tintIndex == ArmyTint && part.albedo.IndexOf("shoes", StringComparison.Ordinal) >= 0;
+            // The unmarked shoes and the army boots share plain leather on both levels of detail.
+            bool boots = part.kind == "boots" || tintIndex == ArmyTint && part.albedo.IndexOf("shoes", StringComparison.Ordinal) >= 0;
             Texture2D dyed = infected || bitten || tintIndex == ArmyTint ? Dyed(part, tintIndex, other) : null, albedo = boots ? null : dyed != null ? dyed : Resources.Load<Texture2D>(Folder + cloth);
             if (albedo != null) m.SetTexture("_BaseMap", albedo);
             if (normal)

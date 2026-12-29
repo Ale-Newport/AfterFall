@@ -115,8 +115,8 @@
     },
     {
       "mesh": "colonist_f3_shoes06",
-      "kind": "cloth",
-      "albedo": "Textures/shoes06_diffuse",
+      "kind": "boots",
+      "albedo": "",
       "normal": "",
       "triangles": 2862,
       "lod": 0,
@@ -124,8 +124,8 @@
     },
     {
       "mesh": "colonist_f3_shoes06_lod1",
-      "kind": "cloth",
-      "albedo": "Textures/shoes06_diffuse",
+      "kind": "boots",
+      "albedo": "",
       "normal": "",
       "triangles": 629,
       "lod": 1,

@@ -102,6 +102,7 @@ namespace Afterfall.Presentation
             HumanoidRig rig = gc.Player.Rig;
             Vector3 right = rig.GripPoint(true) - fire, left = rig.GripPoint(false) - fire;
             float turned = Vector3.Angle(rig.transform.forward, Flat(fire - gc.Player.transform.position));
+            Check(rig.FlameInHand, "The match has a flame at contact");
             Check(rig.Action == BodyAction.Kindle && Flat(right).magnitude < 0.5f && Flat(left).magnitude < 0.6f && right.y < 0.4f && left.y < 0.4f && turned < 40f,
                 $"The flame is held to the kindling: the right hand {Flat(right).magnitude * 100f:0} cm from the middle of the fire and {right.y * 100f:0} cm up, the left {Flat(left).magnitude * 100f:0} cm and {left.y * 100f:0} cm, {turned:0}° turned from it");
             yield return FromBeside(gc, fire + Vector3.up * 0.15f, 2.2f, 0.5f, 0.9f, capture);

@@ -97,8 +97,8 @@
     },
     {
       "mesh": "infected_m3_shoes06",
-      "kind": "cloth",
-      "albedo": "Textures/shoes06_diffuse",
+      "kind": "boots",
+      "albedo": "",
       "normal": "",
       "triangles": 2880,
       "lod": 0,
@@ -106,8 +106,8 @@
     },
     {
       "mesh": "infected_m3_shoes06_lod1",
-      "kind": "cloth",
-      "albedo": "Textures/shoes06_diffuse",
+      "kind": "boots",
+      "albedo": "",
       "normal": "",
       "triangles": 633,
       "lod": 1,

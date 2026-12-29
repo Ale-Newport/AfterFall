@@ -374,6 +374,7 @@ namespace Afterfall.Presentation
             float beside = Vector3.Distance(Flat(gc.Player.transform.position), Flat(inside)), hands = Mathf.Abs(view.transform.InverseTransformPoint(gc.Player.Rig.GripPoint(true)).x);
             Check(opening && beside < 0.2f && hands < view.Def.SizeX * 0.5f, $"The survivor stands in the opening of the door ({beside * 100f:0} cm from the spot) and reaches into the cabin (the hand {hands:0.00} m from the car's middle, {Vector3.Distance(gc.Player.Rig.GripPoint(true), reach) * 100f:0} cm from what it reaches for; {gc.Player.Rig.Action}; the car moved {Vector3.Distance(carWas, view.transform.position) * 100f:0} cm meanwhile)");
             Line($"  {gc.Player.Rig.HandIkState}; hands {view.transform.InverseTransformPoint(gc.Player.Rig.GripPoint(true))} and {view.transform.InverseTransformPoint(gc.Player.Rig.GripPoint(false))}, body {view.transform.InverseTransformPoint(gc.Player.transform.position)}, spot {view.transform.InverseTransformPoint(inside)}, place {view.transform.InverseTransformPoint(reach)} in the car's own space");
+            yield return FromBeside(gc, gc.Player.Rig.GripPoint(true), 1.6f, 0.1f, 0.85f, "66b_reaching_into_the_cabin");
             yield return Capture("67_glovebox_window");
             bool keyInside = car.Glovebox != null && Afterfall.Domain.Items.LockRules.HasKey(car.Glovebox, s.Content.Items, car.LockId);
             OpResult tookKey = s.TakeAll(car.Glovebox.Id);
@@ -394,6 +395,7 @@ namespace Afterfall.Presentation
             gc.OpenVehicle(view, Afterfall.Presentation.UI.VehicleWindow.Mode.Cargo);
             yield return Until(() => gc.Player.Rig.Action == BodyAction.Search, 4f);
             yield return Seconds(1f);
+            yield return FromBeside(gc, gc.Player.Rig.GripPoint(true), 1.8f, 0.25f, 0.75f, "68a_searching_the_trunk");
             yield return Capture("68b_trunk_window");
             HandsWithin(gc, view, false);
             Check(car.Storage.Count(Afterfall.Domain.Vehicles.FuelRules.JerrycanEmpty) == 1 && s.TakeAll(car.Storage.Id).Ok && s.Player.Inventory.Count(Afterfall.Domain.Vehicles.FuelRules.JerrycanEmpty) >= 1,
@@ -413,6 +415,7 @@ namespace Afterfall.Presentation
             yield return Until(() => gc.Player.Rig.Action == BodyAction.Search, 4f);
             yield return Seconds(1f);
             HandsWithin(gc, view, true);
+            yield return FromBeside(gc, gc.Player.Rig.GripPoint(true), 1.8f, 0.25f, 0.75f, "69a_under_the_hood");
             yield return Capture("69b_engine_bay_window");
             gc.Ui.CloseWindow();
             yield return Seconds(0.5f);

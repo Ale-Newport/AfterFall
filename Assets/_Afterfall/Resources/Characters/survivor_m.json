@@ -71,8 +71,8 @@
     },
     {
       "mesh": "survivor_m_shoes06",
-      "kind": "cloth",
-      "albedo": "Textures/shoes06_diffuse",
+      "kind": "boots",
+      "albedo": "",
       "normal": "",
       "triangles": 2872,
       "lod": 0,
@@ -80,8 +80,8 @@
     },
     {
       "mesh": "survivor_m_shoes06_lod1",
-      "kind": "cloth",
-      "albedo": "Textures/shoes06_diffuse",
+      "kind": "boots",
+      "albedo": "",
       "normal": "",
       "triangles": 631,
       "lod": 1,

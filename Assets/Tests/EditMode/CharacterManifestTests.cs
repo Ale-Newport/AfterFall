@@ -35,6 +35,22 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void TheSixthPairOfShoesUsesPlainLeatherAtBothLevels()
+        {
+            Assert.IsFalse(File.Exists(Path.Combine(Folder, "Textures", "shoes06_diffuse.png")));
+            foreach (JObject m in Manifests().Where(m => new[] { "survivor_m", "colonist_f3", "infected_m3" }.Contains((string)m["name"])))
+            {
+                var shoes = m["parts"].Children<JObject>().Where(p => ((string)p["mesh"]).Contains("_shoes06")).ToList();
+                CollectionAssert.AreEquivalent(new[] { 0, 1 }, shoes.Select(p => (int)p["lod"]));
+                foreach (JObject p in shoes)
+                {
+                    Assert.AreEqual("boots", (string)p["kind"]);
+                    Assert.IsEmpty((string)p["albedo"]);
+                }
+            }
+        }
+
+        [Test]
         public void EveryPartHasItsTexturesAndItsTriangles()
         {
             foreach (JObject m in Manifests())
