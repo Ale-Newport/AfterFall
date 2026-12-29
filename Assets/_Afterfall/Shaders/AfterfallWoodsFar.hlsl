@@ -40,7 +40,7 @@ void StandPoint(Attributes input, out float3 positionWS, out float4 positionCS, 
     float turn = atan2(flat.x, flat.y) / 6.2831853 + 1.0 - input.kind.g * 255.0 / 256.0;
     int cell = shape * 4 + (int)(frac(turn + 1.125) * 4.0);
     uv = (float2(cell & 15, cell >> 4) + float2(input.card.x * 0.494 + 0.5, lerp(input.kind.b, 1.0, input.card.y) * 0.996 + 0.002)) / float2(16.0, 4.0);
-    positionCS = WoodsHidden(share) ? WOODS_NOWHERE : TransformWorldToHClip(positionWS);
+    positionCS = WoodsHidden(share) ? AFTERFALL_NOWHERE : TransformWorldToHClip(positionWS);
 }
 
 #endif

@@ -50,16 +50,14 @@ Shader "Afterfall/Woods Bark"
                 half4 color : TEXCOORD2;
                 float3 uv : TEXCOORD3;
                 half4 fogFactorAndVertexLight : TEXCOORD4;
-                nointerpolation half3 share : TEXCOORD5;
-                half bough : TEXCOORD6;
+                nointerpolation half2 share : TEXCOORD5;
             };
 
             Varyings ColourVertex(Attributes input)
             {
                 Varyings output = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
-                BarkPoint(input, output.positionWS, output.positionCS, output.share);
-                output.bough = BarkBough(input);
+                BarkPoint(input, true, output.positionWS, output.positionCS, output.share);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.uv = float3(input.uv.x, input.uv.y / max(0.1, _AfterfallBarkTall), input.uv.z);
                 output.color = half4(input.color.rgb * lerp(half3(1.0h, 1.0h, 1.0h), WoodsTint(WoodsPivot(), 1.0h).ggg, 0.7h), input.color.a);
@@ -72,7 +70,7 @@ Shader "Afterfall/Woods Bark"
 
             half4 ColourFragment(Varyings input) : SV_Target0
             {
-                clip(min(WoodsDissolve(input.share.xy, input.positionCS.xy), AfterfallClearView(input.positionWS, input.share.z, input.bough)));
+                clip(WoodsDissolve(input.share, input.positionCS.xy));
                 int kind = (int)(input.uv.z + 0.5);
                 half4 bark = SAMPLE_TEXTURE2D_ARRAY(_BarkMap, sampler_BarkMap, input.uv.xy, kind);
                 half3 stem = normalize(input.normalWS);
@@ -139,9 +137,9 @@ Shader "Afterfall/Woods Bark"
                 UNITY_SETUP_INSTANCE_ID(input);
                 float3 positionWS;
                 float4 positionCS;
-                half3 share;
-                BarkPoint(input, positionWS, positionCS, share);
-                return share.x < 0.5h || share.y >= 0.5h ? WOODS_NOWHERE : LampClip(positionWS, TransformObjectToWorldNormal(input.normalOS));
+                half2 share;
+                BarkPoint(input, false, positionWS, positionCS, share);
+                return share.x < 0.5h || share.y >= 0.5h ? AFTERFALL_NOWHERE : LampClip(positionWS, TransformObjectToWorldNormal(input.normalOS));
             }
 
             half4 ShadowFragment() : SV_TARGET
@@ -170,23 +168,21 @@ Shader "Afterfall/Woods Bark"
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
-                nointerpolation half3 share : TEXCOORD0;
-                float3 positionWS : TEXCOORD1;
-                half bough : TEXCOORD2;
+                nointerpolation half2 share : TEXCOORD0;
             };
 
             Varyings DepthVertex(Attributes input)
             {
                 Varyings output;
                 UNITY_SETUP_INSTANCE_ID(input);
-                BarkPoint(input, output.positionWS, output.positionCS, output.share);
-                output.bough = BarkBough(input);
+                float3 positionWS;
+                BarkPoint(input, true, positionWS, output.positionCS, output.share);
                 return output;
             }
 
             half DepthFragment(Varyings input) : SV_TARGET
             {
-                clip(min(WoodsDissolve(input.share.xy, input.positionCS.xy), AfterfallClearView(input.positionWS, input.share.z, input.bough)));
+                clip(WoodsDissolve(input.share, input.positionCS.xy));
                 return input.positionCS.z;
             }
             ENDHLSL

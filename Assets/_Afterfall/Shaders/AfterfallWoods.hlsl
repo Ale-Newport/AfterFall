@@ -12,9 +12,6 @@ float4 _WoodFade;           // w below zero: x of it has come and y of it has go
 float4 _WoodStood;          // from where a felled tree's foot is on its way down to where the tree stood; zero for all that stand
 float4 _AfterfallWoodsFar;  // the stand-ins far away, in metres from the eye: they come in from x to y and go one by one from z to w
 
-// All corners of what is not drawn meet in one point outside the picture.
-#define WOODS_NOWHERE float4(2.0, 2.0, 2.0, 1.0)
-
 // The place a tree is known by: its green, its sway and its distance go by it.
 float3 WoodsPivot()
 {

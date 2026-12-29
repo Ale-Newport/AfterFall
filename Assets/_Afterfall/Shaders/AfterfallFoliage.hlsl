@@ -7,20 +7,23 @@
 #include "AfterfallClearView.hlsl"
 
 // Leaves tremble a little on top of the sway of the whole tree, most at the tip of a spray.
-float3 FoliageWorld(float3 positionOS, float2 uv)
+float3 FoliageWorld(float3 positionWS, float2 uv)
 {
-    float3 positionWS = AfterfallApplyWind(TransformObjectToWorld(positionOS));
+    positionWS = AfterfallApplyWind(positionWS);
     float tip = frac(uv.y * 3.0), t = _Time.y;
     float3 phase = positionWS * float3(2.1, 1.7, 2.6);
     positionWS += float3(sin(t * 3.1 + phase.x + phase.y), sin(t * 4.3 + phase.z) * 0.6, sin(t * 3.7 + phase.y + phase.z)) * (tip * 0.11 * _WindStrength);
     return positionWS;
 }
 
-// A spray's turn to give way to the camera, from where it grows. Both triangles of a card begin at that corner
-// (MeshFactory.Sprays), so without interpolation it is one number for the whole card.
-half FoliageTurn(float3 positionOS)
+// A corner in the picture and in its depth, where sprays give way to the camera (AfterfallClearView.hlsl); a spray's turn comes from
+// where it grows. foot, way: MeshFactory.Sprays.
+void FoliagePoint(float3 positionOS, float2 uv, float4 foot, float3 way, out float3 positionWS, out float4 positionCS)
 {
-    return AfterfallClearViewTurn(dot(positionOS, float3(12.99, 78.23, 37.72)));
+    positionWS = TransformObjectToWorld(positionOS);
+    float left = AfterfallGiveWay(foot, way, AfterfallClearViewTurn(dot(foot.xyz, float3(12.99, 78.23, 37.72))), positionWS);
+    positionWS = FoliageWorld(positionWS, uv);
+    positionCS = left <= 0.0 ? AFTERFALL_NOWHERE : TransformWorldToHClip(positionWS);
 }
 
 // Seen from its edge a card is a bundle of streaks, so it dissolves before it gets there.

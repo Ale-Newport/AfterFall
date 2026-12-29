@@ -28,6 +28,9 @@ namespace Afterfall.Presentation
             public readonly List<Vector3> Positions = new List<Vector3>(), Normals = new List<Vector3>();
             public readonly List<Color> Colours = new List<Color>();
             public readonly List<Vector2> Uvs = new List<Vector2>();
+            /// <summary>What a spray draws back into before the camera, as in <see cref="TreeMesh.Feet"/> and <see cref="TreeMesh.Ways"/>.</summary>
+            public readonly List<Vector4> Feet = new List<Vector4>();
+            public readonly List<Vector3> Ways = new List<Vector3>();
             public readonly List<int> Triangles = new List<int>();
 
             /// <summary>A spray growing from <paramref name="foot"/> along <paramref name="grow"/>, <paramref name="side"/> being half its width.</summary>
@@ -36,6 +39,7 @@ namespace Afterfall.Presentation
                 LeafAtlas.Corner(spray, out float u, out float v);
                 const float rim = 0.004f;
                 int first = Positions.Count;
+                float length = grow.magnitude;
                 for (int i = 0; i < 4; i++)
                 {
                     bool right = i == 1 || i == 2, tip = i >= 2;
@@ -44,6 +48,8 @@ namespace Afterfall.Presentation
                     Normals.Add(normal(p));
                     Colours.Add(shade(p));
                     Uvs.Add(new Vector2(u + (right ? LeafAtlas.Wide - rim : rim), v + (tip ? LeafAtlas.Tall - rim : rim)));
+                    Feet.Add(new Vector4(foot.x, foot.y, foot.z, length * 0.5f));
+                    Ways.Add(grow / Mathf.Max(1e-5f, length));
                 }
                 Triangles.AddRange(new[] { first, first + 2, first + 1, first, first + 3, first + 2 });
             }
@@ -55,6 +61,8 @@ namespace Afterfall.Presentation
                 m.SetNormals(Normals);
                 m.SetColors(Colours);
                 m.SetUVs(0, Uvs);
+                m.SetUVs(2, Feet);
+                m.SetUVs(3, Ways);
                 m.SetTriangles(Triangles, 0);
                 m.RecalculateBounds();
                 m.UploadMeshData(true);

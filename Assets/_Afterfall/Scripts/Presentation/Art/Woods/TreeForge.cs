@@ -91,14 +91,15 @@ namespace Afterfall.Presentation.Art
         }
 
         /// <summary>
-        /// The sway of a bough at one of its points. The shader tells a bough from the trunk by it (BarkBough in AfterfallWoodsBark.hlsl),
-        /// so even its foot has a little: else the foot stays on the trunk as a lump where the rest gives way to the camera.
+        /// The sway of a bough at one of its points. By it a bough is told from the trunk (<see cref="Stem"/>), so even its foot has a
+        /// little: else the foot stays on the trunk as a lump where the rest gives way to the camera.
         /// </summary>
         private static Vector2 Bough(float swing, float phase) => new Vector2(MathF.Max(0.002f, swing), phase);
 
         /// <summary>
         /// A round stem along <paramref name="path"/>. The bark runs around it a whole number of times and along it in
-        /// metres; <paramref name="shade"/> gives the colour (linear, a multiplier of the bark's own) and openness.
+        /// metres; <paramref name="shade"/> gives the colour (linear, a multiplier of the bark's own) and openness. What sways is a
+        /// bough: before the camera it draws back ring by ring into its own middle and so ends in a point. What does not stays.
         /// </summary>
         private static void Stem(TreeMesh m, IList<Vector3> path, IList<float> girth, int sides, int bark, Func<int, Vector3, Vector3, Vector4> shade, Func<int, Vector2> sway, float turns = 0f, bool closed = true, float lumps = 0f)
         {
@@ -111,6 +112,7 @@ namespace Afterfall.Presentation.Art
                 Vector3 way = Unit(path[Math.Min(rows - 1, i + 1)] - path[Math.Max(0, i - 1)], Up);
                 right = Unit(right - way * Vector3.Dot(right, way), Vector3.UnitX);
                 Vector3 ahead = Vector3.Cross(way, right);
+                Vector2 swings = sway(i);
                 if (i > 0) along += (path[i] - path[i - 1]).Length();
                 for (int k = 0; k <= sides; k++)
                 {
@@ -119,7 +121,7 @@ namespace Afterfall.Presentation.Art
                     float r = girth[i];
                     if (lumps > 0f) r *= 1f + lumps * (0.5f * MathF.Sin(a * 3f + 1.1f) + 0.35f * MathF.Sin(a * 5f + 2.3f)) * MathF.Exp(-along * 1.5f);
                     Vector3 p = path[i] + n * r;
-                    m.Add(p, n, shade(i, p, n), new Vector3(turns * k / sides, along, bark), sway(i));
+                    m.Add(p, n, shade(i, p, n), new Vector3(turns * k / sides, along, bark), swings, new Vector4(swings.X > 0f ? path[i] : p, 0f), Vector3.Zero);
                 }
             }
             for (int i = 0; i < rows - 1; i++)
@@ -133,7 +135,9 @@ namespace Afterfall.Presentation.Art
             if (!closed) return;
             int end = first + (rows - 1) * (sides + 1);
             Vector3 tip = Unit(path[rows - 1] - path[rows - 2], Up);
-            int middle = m.Add(path[rows - 1] + tip * girth[rows - 1] * 0.6f, tip, shade(rows - 1, path[rows - 1], tip), new Vector3(turns * 0.5f, along, bark), sway(rows - 1));
+            Vector3 point = path[rows - 1] + tip * girth[rows - 1] * 0.6f;
+            Vector2 last = sway(rows - 1);
+            int middle = m.Add(point, tip, shade(rows - 1, path[rows - 1], tip), new Vector3(turns * 0.5f, along, bark), last, new Vector4(last.X > 0f ? path[rows - 1] : point, 0f), Vector3.Zero);
             for (int k = 0; k < sides; k++) m.Face(end + k, middle, end + k + 1, tip);
         }
 
@@ -149,6 +153,9 @@ namespace Afterfall.Presentation.Art
             Vector3 plane = Unit(Vector3.Cross(side, grow), Up);
             if (plane.Y < 0f) plane = -plane;
             float length = grow.Length(), half = side.Length();
+            // Before the camera a spray draws back into its foot as a whole.
+            var root = new Vector4(foot, length * 0.5f);
+            Vector3 ahead = Unit(grow, Up);
             int across = fold > 0f ? 3 : 2, first = m.Points.Count;
             for (int row = 0; row <= pieces; row++)
             {
@@ -159,7 +166,7 @@ namespace Afterfall.Presentation.Art
                     Vector3 p = foot + grow * t + side * s - Up * (sag * length * t * t) - plane * (fold * half * MathF.Abs(s) * (0.35f + 0.65f * t));
                     Vector3 face = Unit(plane + side / MathF.Max(1e-4f, half) * (s * fold * 0.8f), plane);
                     float w = mirror ? -s : s;
-                    m.Add(p, normal(p, face), shade(p, t), new Vector3(u + rim + (w * 0.5f + 0.5f) * (LeafAtlas.Wide - 2f * rim), v + rim + t * (LeafAtlas.Tall - 2f * rim), t), new Vector2(Mix(swing0, swing1, t), phase));
+                    m.Add(p, normal(p, face), shade(p, t), new Vector3(u + rim + (w * 0.5f + 0.5f) * (LeafAtlas.Wide - 2f * rim), v + rim + t * (LeafAtlas.Tall - 2f * rim), t), new Vector2(Mix(swing0, swing1, t), phase), root, ahead);
                 }
             }
             for (int row = 0; row < pieces; row++)
