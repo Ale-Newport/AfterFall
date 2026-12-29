@@ -74,7 +74,12 @@ namespace Afterfall.Presentation
             int flame = FireStartRules.FindFlame(Session.Player.Inventory, Session.Content.Items, starterSlot);
             if (flame < 0)
                 return OpResult.Fail("no_flame", "You need matches, a lighter or another flame to light it.");
-            float contact = Player.ActWith(ItemIn(flame), BodyAction.Kindle, fire.Position.ToUnity() + Vector3.up * 0.25f);
+            StructureView view = Sync.StructureViewOf(fireId);
+            float contact = view != null && view.Kindling(Player.transform.position, out Vector3 at, out Vector3 stand)
+                ? Player.ActFromWith(ItemIn(flame), BodyAction.Kindle, at, stand)
+                : Player.ActWith(ItemIn(flame), BodyAction.Kindle, at = fire.Position.ToUnity() + Vector3.up * 0.25f);
+            // It is struck above the kindling, a moment before it is held to it.
+            Audio.PlayLater("match_strike", at + Vector3.up * 0.15f, 0.8f, contact - BodyActions.Duration(BodyAction.Kindle) * 0.27f);
             StartCoroutine(LightFireAt(fireId, starterSlot, contact));
             return OpResult.Success("");
         }
@@ -84,7 +89,6 @@ namespace Afterfall.Presentation
             _strikePending = true;
             if (delay > 0f) yield return new WaitForSeconds(delay);
             _strikePending = false;
-            Audio.PlayAt("match_strike", Player.transform.position + Vector3.up * 0.6f + Player.transform.forward * 0.4f, 0.8f);
             OpResult r = Session.LightFire(fireId, starterSlot);
             // A fire that caught says so through its notification; a failure says why.
             if (!r.Ok) ToastThrottled(r.Message, Severity.Warning);

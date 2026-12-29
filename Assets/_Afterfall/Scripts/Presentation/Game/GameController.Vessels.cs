@@ -58,7 +58,10 @@ namespace Afterfall.Presentation
             if (Busy() || _vesselPending) return OpResult.Fail("busy", "");
             Structure fire = Session.ItemUse.LitFireNear(Session.Player.Position);
             if (fire == null) return OpResult.Fail("no_fire", "You need a lit campfire, a stove or a microwave with power close by.");
-            float contact = Player.ActWith(ItemIn(slot), BodyAction.Reach, fire.Position.ToUnity() + Vector3.up * 0.5f);
+            StructureView view = Sync.StructureViewOf(fire.Id);
+            float contact = view != null && view.OverFire(Player.transform.position, out Vector3 over, out Vector3 stand)
+                ? Player.ActFromWith(ItemIn(slot), BodyAction.Reach, over, stand)
+                : Player.ActWith(ItemIn(slot), BodyAction.Reach, fire.Position.ToUnity() + Vector3.up * 0.5f);
             StartCoroutine(VesselAt(slot, contact, () => cook ? Session.ItemUse.Cook(slot) : Session.ItemUse.Boil(slot)));
             return OpResult.Success("");
         }

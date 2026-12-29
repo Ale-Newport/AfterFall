@@ -169,6 +169,7 @@ namespace Afterfall.Presentation
             }
 
             PlacePoundingHands();
+            PlaceKindlingHands();
             PlaceHandsInWater();
             PlaceGunHands();
             PlaceStrikingHands();

@@ -1350,14 +1350,12 @@ namespace Afterfall.Presentation
                     if (!strike.Ok && strike.Code != "busy") Line("Lighting the campfire: " + strike.Message);
                     if (strike.Ok && !kneeled)
                     {
-                        // From the side, so the crouch and the hands at the fire are seen.
-                        Vector3 toFire = fire.Position.ToUnity() - gc.Player.transform.position;
-                        gc.CameraRig.Look(Mathf.Atan2(toFire.x, toFire.z) * Mathf.Rad2Deg - 80f, 18f);
-                        yield return UntilContact(gc, BodyAction.Kindle);
-                        yield return Capture("21c2_lighting_the_campfire");
+                        yield return HandsAtTheFire(gc, fire.Position.ToUnity(), "21c2_lighting_the_campfire");
                         kneeled = true;
                     }
-                    yield return Seconds(1.2f);
+                    // Up to the fire, down and struck: then it burns, or the match went out.
+                    yield return Until(() => gc.Player.Rig.Action == BodyAction.None, 5f);
+                    yield return Seconds(0.3f);
                 }
                 Check(fire.Enabled, $"The survivor crouched and lit the campfire with matches ({bag.Count("matchbox")} box left)");
                 // The box goes back so the backpack is as the later scenes expect.
