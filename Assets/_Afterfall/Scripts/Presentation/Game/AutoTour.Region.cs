@@ -76,6 +76,13 @@ namespace Afterfall.Presentation
                 before = y;
             }
             Check(ends != null && ends.Laid == 3 && widest < 0.12f, $"The road goes on over the Ashford bridge: slabs at its ends {(ends != null ? ends.Laid : 0)}/3, the largest step {widest * 100f:0} cm");
+            // From the river's bed beside it: the abutment and the piers go down to the ground, and the slab's side shows no hollow.
+            Vector3 beside = deck - along * 16f + Quaternion.Euler(0f, bridge.Yaw, 0f) * Vector3.right * 18f;
+            StandAndLook(gc, Ground(gc, beside), deck - along * 18f + Vector3.down * 9f);
+            yield return Seconds(1f);
+            yield return Capture("80b_region_ashford_bridge_from_below");
+            StandAndLook(gc, Ground(gc, west), deck + along * 20f + Vector3.up * 1.5f);
+            yield return Seconds(0.5f);
             bool deckNav = UnityEngine.AI.NavMesh.SamplePosition(deck + Vector3.up * 0.2f, out UnityEngine.AI.NavMeshHit dh, 1.0f, UnityEngine.AI.NavMesh.AllAreas) && Mathf.Abs(dh.position.y - deck.y) < 0.5f;
             Check(deckNav, $"The NavMesh runs over the bridge deck ({deck.y:0.0} m, {deck.y - l.HeightAt(deck.x, deck.z):0.0} m above the river bed)");
             Vector3 eastEnd = Ground(gc, deck + along * (bridge.Size.Z * 0.5f + 14f));

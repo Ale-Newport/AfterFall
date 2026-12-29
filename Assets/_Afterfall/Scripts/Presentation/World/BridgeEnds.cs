@@ -12,7 +12,8 @@ namespace Afterfall.Presentation
     /// </summary>
     internal sealed class BridgeEnds : MonoBehaviour
     {
-        private const float Foot = -3f;
+        /// <summary>How deep the slab's sides go at the least, and where the bridge's own abutments and piers end.</summary>
+        private const float Foot = -3f, Abutment = -6f, Pier = -12f;
 
         private WorldLayout _layout;
         private PropPlacement _bridge;
@@ -64,7 +65,7 @@ namespace Afterfall.Presentation
             if (!_layout.IsChunked) return true;
             for (int corner = 0; corner < 4; corner++)
             {
-                Place(end, (corner & 1) == 0 ? -_bridge.Size.X : _bridge.Size.X, (corner & 2) == 0 ? -10f : 10f, out float x, out float z, out _);
+                Place(end, (corner & 1) == 0 ? -_bridge.Size.X : _bridge.Size.X, (corner & 2) == 0 ? -PropBuilder.PierInset - 1f : BridgeApproach.Farthest + 1f, out float x, out float z, out _);
                 if (_layout.GetChunk(WorldLayout.ChunkOf(x), WorldLayout.ChunkOf(z)) == null) return false;
             }
             return true;
@@ -76,6 +77,14 @@ namespace Afterfall.Presentation
             Place(end, x, outward, out float wx, out float wz, out float along);
             float pitch = _bridge.Pitch * Mathf.Deg2Rad;
             return (_layout.HeightAt(wx, wz) - _bridge.Position.Y) * Mathf.Cos(pitch) - along * Mathf.Sin(pitch);
+        }
+
+        /// <summary>The lowest ground at the edges and in the middle of a stretch of the road, a little into it.</summary>
+        private float Lowest(int end, float from, float to, float most)
+        {
+            for (float z = from; z <= to + 0.01f; z += 0.25f)
+                for (int i = -2; i <= 2; i++) most = Mathf.Min(most, Ground(end, i * 0.25f * _bridge.Size.X, z) - 0.4f);
+            return most;
         }
 
         private void Lay(int end)
@@ -95,29 +104,39 @@ namespace Afterfall.Presentation
                     bool deck = b.Z <= 0f;
                     if (a.Z < 0f && !deck)
                     {
-                        float y = BridgeApproach.TopAt(top, 0f);
-                        Slab(asphalt, a, new BridgeApproach.Point(0f, y), road, -0.02f);
-                        a = new BridgeApproach.Point(0f, y);
+                        BridgeApproach.Point edge = BridgeApproach.PointAt(top, 0f);
+                        Slab(asphalt, a, edge, road, -0.02f);
+                        a = edge;
                     }
                     if (deck)
                     {
                         Slab(asphalt, a, b, road, -0.02f);
                         continue;
                     }
+                    float foot = Lowest(end, a.Z, b.Z, Foot);
                     Top(asphalt, a, b, -road, road);
                     for (int side = -1; side <= 1; side += 2)
                     {
                         Top(concrete, a, b, side < 0 ? -half : road, side < 0 ? -road : half);
-                        Side(concrete, a, b, side * half, Foot);
+                        Side(concrete, a, b, side * half, foot);
                     }
-                    Slab(solid, a, b, half, Foot);
+                    Slab(solid, a, b, half, foot);
                 }
                 BridgeApproach.Point last = top[top.Count - 1];
-                concrete.Face(At(0f, -1f, last.Z - 1f), At(-half, last.Y, last.Z), At(half, last.Y, last.Z), At(half, Foot, last.Z), At(-half, Foot, last.Z));
+                concrete.Face(At(0f, -1f, last.Z - 1f), At(-half, last.At(-half), last.Z), At(half, last.At(half), last.Z), At(half, Foot, last.Z), At(-half, Foot, last.Z));
                 // The joint in the road between the deck and the slab.
                 if (top[0].Z >= 0f)
                 {
                     steel.Box(At(0f, 0.006f, 0f), new Vector3(w - 2f * BridgeApproach.Kerb, 0.02f, 0.09f));
+                }
+                // Where the bank is cut away deeper than the bridge's abutment and its piers reach, they go on down to the ground.
+                concrete.Color = new Color(0.78f, 0.78f, 0.78f, 1f);
+                float bed = Lowest(end, -1.2f, 0f, Abutment);
+                if (bed < Abutment) concrete.Box(At(0f, (Abutment + 0.1f + bed) * 0.5f, -0.6f), new Vector3(w + 0.6f, Abutment + 0.1f - bed, 1.2f), null, 0.03f);
+                for (int c = -1; c <= 1; c += 2)
+                {
+                    float x = c * w * 0.22f, ground = Ground(end, x, -PropBuilder.PierInset) - 0.6f;
+                    if (ground < Pier) concrete.Cylinder(At(x, ground, -PropBuilder.PierInset), At(x, Pier + 0.02f, -PropBuilder.PierInset), 0.55f, 0.55f, 14);
                 }
             });
             foreach (PropKit.Piece p in pieces) _meshes.Add(p.Mesh);
@@ -132,10 +151,10 @@ namespace Afterfall.Presentation
             Vector3 At(float x, float y, float z) => new Vector3(x, y, end * (from + z));
 
             void Top(MeshBuilder m, BridgeApproach.Point a, BridgeApproach.Point b, float left, float right) =>
-                m.Face(At((left + right) * 0.5f, -9f, (a.Z + b.Z) * 0.5f), At(left, a.Y, a.Z), At(left, b.Y, b.Z), At(right, b.Y, b.Z), At(right, a.Y, a.Z));
+                m.Face(At((left + right) * 0.5f, -9f, (a.Z + b.Z) * 0.5f), At(left, a.At(left), a.Z), At(left, b.At(left), b.Z), At(right, b.At(right), b.Z), At(right, a.At(right), a.Z));
 
             void Side(MeshBuilder m, BridgeApproach.Point a, BridgeApproach.Point b, float x, float foot) =>
-                m.Face(At(0f, foot, (a.Z + b.Z) * 0.5f), At(x, a.Y, a.Z), At(x, b.Y, b.Z), At(x, foot, b.Z), At(x, foot, a.Z));
+                m.Face(At(0f, foot, (a.Z + b.Z) * 0.5f), At(x, a.At(x), a.Z), At(x, b.At(x), b.Z), At(x, foot, b.Z), At(x, foot, a.Z));
 
             void Slab(MeshBuilder m, BridgeApproach.Point a, BridgeApproach.Point b, float reach, float foot)
             {
