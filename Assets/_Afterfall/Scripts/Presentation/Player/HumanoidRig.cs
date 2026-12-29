@@ -776,8 +776,8 @@ namespace Afterfall.Presentation
         private const float WalkElbowShare = 0.62f;
 
         /// <summary>
-        /// Standing, the captured elbows are bent by 30° and more, which held the forearms out as if with a tray on them. Of that
-        /// bend each arm of each person keeps a share of its own.
+        /// Standing, the captured elbows are bent by 20° to 29°, stepping round by 27° to 40°, which held the forearms out as if with
+        /// a tray on them. Of that bend each arm of each person keeps a share of its own.
         /// </summary>
         private const float StandElbowLeast = 0.3f, StandElbowMost = 0.66f;
 
