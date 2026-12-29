@@ -72,7 +72,7 @@ namespace Afterfall.Tests.EditMode
                 (double beside, double off) = At(view.Survivor.x, view.Survivor.y);
                 Assert.That(0.5 + beside / off / (up * 16.0 / 9.0) * 0.5, Is.InRange(0.6, 0.75), "the survivor stands to the right of the menu");
                 double feet = (-eye.y * flat - off * dy) / (off * flat - eye.y * dy); // the tangent under the picture's middle
-                Assert.That(0.5 - feet / up * 0.5, Is.LessThan(1.01), "down to his feet");
+                Assert.That(0.5 - feet / up * 0.5, Is.LessThan(0.985), "down to his feet");
             }
             StreetPlan plan = CoastPlan((int)Math.Floor(centre.X / 512f), (int)Math.Floor(centre.Z / 512f));
             Assert.That(plan.EdgeAt(centre.X + view.Survivor.x, centre.Z + view.Survivor.y), Is.InRange(0.45f, 3f), "on the pavement, at the kerb");
