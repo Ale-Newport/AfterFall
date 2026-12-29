@@ -62,7 +62,12 @@ half3 CarMirror(float3 positionWS, half3 normalWS, half3 viewWS, half roughness,
             half4 seen;
             UNITY_BRANCH
             if (sharp) seen = AfterfallSeenAlong(positionWS + normalWS * 0.04, ray);
-            else seen = AfterfallSeenSoftly(positionWS + normalWS * 0.04, ray);
+            else
+            {
+                // Never quite alone on paint: among leaves a ray finds one and misses the next, and black beside sky would be an edge.
+                seen = AfterfallSeenSoftly(positionWS + normalWS * 0.04, ray);
+                seen.a *= 0.7h;
+            }
             shown = lerp(shown, seen.rgb, seen.a * smoothstep(0.3h, 0.5h, aside) * half(saturate(3.0 - away / 13.0)));
         }
     }

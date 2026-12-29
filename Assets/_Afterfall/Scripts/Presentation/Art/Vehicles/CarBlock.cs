@@ -131,13 +131,22 @@ namespace Afterfall.Presentation.Art
                 float k = Reach(m, p);
                 if (k <= 0f) continue;
                 k *= k;
-                // Metal does not give evenly: it folds.
-                float across = p.X * m.Way.Z - p.Z * m.Way.X;
-                float give = 0.62f + 0.76f * Noise(across * 6.5f + m.At.X * 17f, p.Y * 6.5f + m.At.Z * 13f, p.X * 1.5f + p.Z * 1.5f);
-                push += m.Way * (m.Depth * k * give);
+                push += m.Way * (m.Depth * k * Give(m, p));
                 bare = MathF.Max(bare, k * Math.Clamp(m.Depth * 4f, 0f, 1f));
             }
             return push;
+        }
+
+        /// <summary>
+        /// Metal does not give evenly: it folds. In long creases side by side, a little bent, which run another way in every mark; pits all
+        /// over it would shade like the petals of a flower.
+        /// </summary>
+        private static float Give(in CarMark m, Vector3 p)
+        {
+            float across = p.X * m.Way.Z - p.Z * m.Way.X, turn = m.At.X * 5f + m.At.Z * 7f, c = MathF.Cos(turn), s = MathF.Sin(turn);
+            float over = across * c + p.Y * s, along = p.Y * c - across * s;
+            float fold = over * 2.4f + 0.8f * Noise(over * 2f + 7f, along * 2f, p.X * 1.5f + p.Z * 1.5f) + m.At.Z * 3f;
+            return 0.76f + 0.48f * MathF.Abs(2f * (fold - MathF.Floor(fold)) - 1f);
         }
 
         /// <summary>1 in the middle of a mark, 0 where it ends.</summary>

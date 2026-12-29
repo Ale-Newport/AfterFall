@@ -14,7 +14,9 @@ namespace Afterfall.Presentation
         private const float Closest = 1.8f, LookAside = 130f;
 
         // From the seat the lens opens wider, for the wheel and the dials under the road; the driver looks a little down at first.
-        private const float SeatWidens = 8f, WidestLens = 90f, SeatPitch = 10f, SaddlePitch = 17f, LookDown = 45f;
+        // On a saddle further down, or the only dial would lie behind the line that names the vehicle.
+        internal const float SeatWidens = 8f, SeatPitch = 10f, SaddlePitch = 21f;
+        private const float WidestLens = 90f, LookDown = 45f;
 
         private float _wide, _lag, _tremble, _carYaw, _chasePitch;
         private bool _fromSeat;

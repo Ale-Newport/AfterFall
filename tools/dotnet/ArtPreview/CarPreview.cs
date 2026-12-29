@@ -22,7 +22,7 @@ internal static class CarPreview
         int level = words.Contains("l1") ? 1 : words.Contains("l2") ? 2 : words.Contains("l3") ? 3 : 0;
         string[] visuals = CarForge.Visuals.Where(v => words.Length == 0 || words.Contains(v)).ToArray();
         if (visuals.Length == 0) visuals = CarForge.Visuals.ToArray();
-        string[] views = Views.Keys.Concat(new[] { "wheel", "door", "seat", "open", "lamp", "back", "pillar", "hood", "post", "mirror", "round", "window", "plate", "plate4", "plate12" }).Where(words.Contains).ToArray();
+        string[] views = Views.Keys.Concat(new[] { "wheel", "door", "seat", "open", "lamp", "back", "pillar", "hood", "post", "mirror", "round", "dent", "jamb", "gate", "window", "plate", "plate4", "plate12" }).Where(words.Contains).ToArray();
         if (views.Length == 0) views = new[] { "front", "side", "rear", "wheel", "door" };
         if (words.Contains("wrecks")) return Wrecks(dir, level, views, words);
         foreach (string visual in visuals)
@@ -56,8 +56,8 @@ internal static class CarPreview
             foreach (string view in views)
             {
                 var picture = new CarPicture(1280, 760) { Clay = clay, Faces = words.Contains("faces") };
-                float open = view == "door" || view == "open" || view == "seat" ? 1f : 0f;
-                picture.Add(car, Matrix4x4.Identity, new CarLook { Paint = Paint(visual), Wear = 0.2f, Dirt = 0.35f, Smashed = words.Contains("smashed") }, view == "seat" ? 0f : open, view == "open" || view == "back" ? 1f : 0f, view == "wheel" ? 20f : 0f);
+                float open = view == "door" || view == "open" || view == "seat" || view == "jamb" ? 1f : 0f;
+                picture.Add(car, Matrix4x4.Identity, new CarLook { Paint = Paint(visual), Wear = 0.2f, Dirt = 0.35f, Smashed = words.Contains("smashed") }, view == "seat" ? 0f : open, view == "open" || view == "back" || view == "gate" ? 1f : 0f, view == "wheel" ? 20f : 0f);
                 Vector3 eye, at = middle;
                 float fov = 34f;
                 CarFigures f = car.Figures;
@@ -88,6 +88,23 @@ internal static class CarPreview
                     case "pillar":
                         at = new Vector3(-0.75f, high.Y * 0.63f, -1.45f);
                         eye = at + new Vector3(-0.9f, 0.55f, -0.75f);
+                        break;
+                    case "jamb":
+                        // The upper edges of the opening of a door and of the door itself.
+                        at = f.Eye + new Vector3(-0.35f, -0.1f, 0.25f);
+                        eye = at + new Vector3(-2.2f, 0.75f, -1.9f);
+                        fov = 30f;
+                        break;
+                    case "gate":
+                        // Into the open back.
+                        at = new Vector3(0f, high.Y * 0.62f, low.Z + 0.5f);
+                        eye = at + new Vector3(1.6f, 0.9f, -3.4f);
+                        fov = 30f;
+                        break;
+                    case "dent":
+                        // Where Dent hits it from the side.
+                        at = new Vector3(-f.Side, 0.75f, -0.6f);
+                        eye = at + new Vector3(-2.6f, 0.75f, 1.3f);
                         break;
                     case "window":
                         at = f.Eye + new Vector3(-0.4f, -0.16f, 0.1f);

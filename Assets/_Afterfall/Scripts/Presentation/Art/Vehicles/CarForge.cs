@@ -32,6 +32,19 @@ namespace Afterfall.Presentation.Art
 
             public Skin Cut(Func<CarVertex, Vector2> view, Vector2[] region, Func<CarVertex, bool> only = null) =>
                 new Skin { Out = Out.Cut(view, region, only), In = In?.Cut(view, region, only) };
+
+            /// <summary>
+            /// Draws the inner sheet back from a cut as the outer one was, or its edge stands out past the frame as a pale line.
+            /// <paramref name="beside"/>: the border of the outer sheet where a lamp reaches over the gap. The frame leaves off there and
+            /// nothing but the lining is between the lamp and the cabin, so there it stays.
+            /// </summary>
+            public void Follow(Func<CarVertex, Vector2> view, Vector2[] region, Func<CarVertex, bool> only, float gap, bool middle = false, CarRim beside = null)
+            {
+                if (In == null) return;
+                List<Vector3> ends = beside?.Ends();
+                bool Framed(CarVertex v) => (only == null || only(v)) && (beside == null || beside.Near(v.P, gap * 3f) && !ends.Exists(e => Vector3.DistanceSquared(e, v.P) < 4e-4f));
+                In.DrawBack(In.Rim(view, region, Framed, middle), gap);
+            }
         }
 
         private readonly List<CarPlate> _plates = new List<CarPlate>();

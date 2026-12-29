@@ -99,7 +99,8 @@ half4 AfterfallSeenAlong(float3 positionWS, float3 ray)
     return half4(min(colour, 24.0h), sure);
 }
 
-// The same for a coat of paint, which is not quite as smooth and curves away: nine places around the end of the ray together. Where only
+// The same for a coat of paint, which is not quite as smooth and curves away: thirteen places around the end of the ray together, on a
+// spiral, so that they pass the outline of a leaf one by one: with fewer the mirror gets thinner in steps one can count. Where only
 // some of them show what stands there, at the outline of a tree and among its leaves, the mirror is thin, and gone where half of them miss:
 // a ray that ends nowhere shows the sky beside it without an edge. spread: 1 for paint, less for what is flatter.
 half4 AfterfallSeenSoftly(float3 positionWS, float3 ray, float spread)
@@ -112,23 +113,36 @@ half4 AfterfallSeenSoftly(float3 positionWS, float3 ray, float spread)
     float deep = 0.4 + 0.2 * found + AfterfallSeenSlack(hit.z);
     // The road runs away from the eye: from one place to the next its distance changes by so much, the more the flatter one looks at it.
     float below = _WorldSpaceCameraPos.y - positionWS.y - ray.y * found, slope = below > 0.2 ? hit.z / (0.5 * abs(UNITY_MATRIX_P._m11) * below) : 0.0;
-    for (int i = 0; i < 9; i++)
+    for (int i = 0; i < 13; i++)
     {
-        // Around it at two distances, by turns.
-        float2 way = float2(0.0, 0.0);
-        if (i > 0) sincos(i * 0.785398, way.y, way.x);
-        way *= wide * ((i & 1) != 0 ? 1.0 : 0.55);
+        float2 way;
+        sincos(i * 2.399963, way.y, way.x);
+        way *= wide * sqrt(i / 12.0);
         float4 there = LOAD_TEXTURE2D(_AfterfallSeen, int2(clamp(hit.xy + way, 0.0, 0.9999) * _AfterfallSeenSize.xy));
         float runs = min(abs(way.y) * slope, 0.5);
         float same = there.a > 0.0 ? saturate(2.0 - abs(hit.z - there.a) / (deep + hit.z * runs / (1.0 - runs))) : 0.0;
         sum += float4(min(there.rgb, 8.0) * same, same);
     }
-    return half4(half3(sum.rgb / max(sum.a, 1e-3)), AfterfallSeenKnown(hit, found) * half(smoothstep(0.5, 1.0, sum.a / 9.0)));
+    return half4(half3(sum.rgb / max(sum.a, 1e-3)), AfterfallSeenKnown(hit, found) * half(smoothstep(0.5, 1.0, sum.a / 13.0)));
 }
 
 half4 AfterfallSeenSoftly(float3 positionWS, float3 ray)
 {
     return AfterfallSeenSoftly(positionWS, ray, 1.0);
+}
+
+// What is behind an upright rod finer than a pixel: the picture four pixels to its left (side -1) or to its right (1), before the air was
+// laid over it. a: 0 where nothing is known of it, or something nearer stands there. far: how many times as far away it is, 0 for the sky.
+half4 AfterfallSeenBeside(float3 positionWS, float side, out float far)
+{
+    far = 1.0;
+    if (_AfterfallSeenSize.z < 0.5) return half4(0.0h, 0.0h, 0.0h, 0.0h);
+    float3 at = AfterfallSeenAt(positionWS);
+    float2 uv = at.xy + float2(side * 2.0 / _AfterfallSeenSize.x, 0.0);
+    float away = AfterfallSeenDepth(uv);
+    if (any(uv <= 0.0) || any(uv >= 1.0) || away < at.z - 0.3) return half4(0.0h, 0.0h, 0.0h, 0.0h);
+    far = away < 50000.0 ? max(away / at.z, 1.0) : 0.0;
+    return half4(half3(min(SAMPLE_TEXTURE2D_LOD(_AfterfallSeen, sampler_LinearClamp, uv, 0.0).rgb, 24.0)), 1.0h);
 }
 
 #endif

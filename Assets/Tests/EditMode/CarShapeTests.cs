@@ -963,6 +963,7 @@ namespace Afterfall.Tests.EditMode
                         threads++;
                         float radius = a.K.W * CarForge.Widest;
                         Assert.That(radius, Is.InRange(0.001f, 0.006f), "metres");
+                        Assert.Less(MathF.Max(a.C.X, MathF.Max(a.C.Y, a.C.Z)), 0.15f, "a dark rod: a bright one is a white stick from a few steps on");
                         // Pushed in along its normals by its radius it is a line: so pushed out it stays round.
                         foreach (int i in new[] { faces[t], faces[t + 1], faces[t + 2] })
                         {
@@ -972,6 +973,124 @@ namespace Afterfall.Tests.EditMode
                         }
                     }
             if (visual != "atv" && Car(visual, 0).Parts().Any(p => p.Mesh.Vertices.Any(v => v.K.X == (float)CarStuff.Thread))) Assert.Greater(threads, 8, "it is there at both distances");
+        }
+
+        /// <summary>
+        /// The lining behind the skin is cut where the skin is. Around a door and a lid it ends behind the turned-in edge of the panel:
+        /// past it, it would stand out as a pale line all round the opening.
+        /// </summary>
+        [Test]
+        public void Linings_EndBehindTheFramesOfTheOpenings([ValueSource(nameof(Bodies))] string visual)
+        {
+            if (visual == "atv") return;
+            var out_ = new List<string>();
+            int beside = 0;
+            foreach (CarPart part in Car(visual).Parts())
+            {
+                CarVertex[] all = part.Mesh.Vertices.ToArray();
+                bool Paint(CarVertex v) => v.K.X == (float)CarStuff.Paint && MathF.Abs(v.C.X - 0.7f) < 1e-3f;
+                // Roof, doors and sills, the hold of a van, the treatment room.
+                bool Lining(CarVertex v) => v.K.X == (float)CarStuff.Trim && new[] { 0.3f, 0.085f, 0.225f, 0.5f }.Any(c => MathF.Abs(v.C.X - c) < 1e-3f);
+                CarVertex[] lining = all.Where(Lining).ToArray();
+                for (int t = 0; t < part.Mesh.Solid.Count; t += 3)
+                {
+                    CarVertex a = all[part.Mesh.Solid[t]], b = all[part.Mesh.Solid[t + 1]], c = all[part.Mesh.Solid[t + 2]];
+                    if (!Paint(a) || !Paint(b) || !Paint(c)) continue;
+                    Vector3 n = Vector3.Cross(b.P - a.P, c.P - a.P);
+                    float size = n.Length();
+                    // Over the shoulder of the body the edge runs along the sheet and has no depth to hide anything.
+                    float longest = MathF.Sqrt(MathF.Max((b.P - a.P).LengthSquared(), MathF.Max((c.P - b.P).LengthSquared(), (a.P - c.P).LengthSquared())));
+                    if (size < longest * 0.012f) continue;
+                    n /= Vector3.Dot(n, a.N + b.N + c.N) < 0f ? -size : size;
+                    Vector3 low = Vector3.Min(a.P, Vector3.Min(b.P, c.P)) - new Vector3(0.01f), high = Vector3.Max(a.P, Vector3.Max(b.P, c.P)) + new Vector3(0.01f);
+                    foreach (CarVertex v in lining)
+                    {
+                        if (v.P.Z < low.Z || v.P.Z > high.Z || v.P.Y < low.Y || v.P.Y > high.Y || v.P.X < low.X || v.P.X > high.X) continue;
+                        float off = Vector3.Dot(v.P - a.P, n);
+                        if (MathF.Abs(off) > 0.008f || MathF.Abs(Vector3.Dot(v.N, n)) > 0.5f) continue;
+                        Vector3 q = v.P - n * off;
+                        float Share(Vector3 from, Vector3 to) => Vector3.Dot(Vector3.Cross(to - from, q - from), Vector3.Cross(b.P - a.P, c.P - a.P)) / (size * size);
+                        if (MathF.Min(Share(a.P, b.P), MathF.Min(Share(b.P, c.P), Share(c.P, a.P))) < 0f) continue;
+                        beside++;
+                        if (off > 0.0008f) out_.Add($"{part.Name} {v.P} by {off * 1000f:0.0} mm");
+                    }
+                }
+            }
+            Assert.Greater(beside, 50, "linings that end at a frame");
+            // Where the edge turns over the shoulder of the body a corner may, and where a lamp of the van reaches over the gap of its back
+            // doors the lining stays (23 % of the van's corners, a fifth and less elsewhere). Cut at the same line as the skin, 72 to 94 % did.
+            Assert.LessOrEqual(out_.Count, beside * 0.24f, $"corners of a lining that stand out past a frame, of {beside}: " + string.Join(", ", out_.Take(8)));
+        }
+
+        /// <summary>
+        /// Between a shut door and its frame is a gap as wide as a finger. Within, a rubber seal lies over it: the driver looks at the
+        /// lining, not past the back of the door at the paint of the frame.
+        /// </summary>
+        [Test]
+        public void ShutDoors_ShowTheDriverNoPaint([ValueSource(nameof(Bodies))] string visual)
+        {
+            if (visual == "atv") return;
+            CarModel car = Car(visual);
+            Vector3 eye = car.Figures.Eye;
+            var parts = new List<CarPart>(car.Doors) { car.Body };
+            int paint = Seen(parts, eye, -Vector3.UnitX, out int left) + Seen(parts, eye, Vector3.UnitZ, out int ahead);
+            Assert.Greater(left + ahead, 60000, "the view is full of car");
+            Assert.Less(paint, 90, "spots of paint around the windows");
+
+            // How many spots of a square picture show paint above the waist; what lies behind a pane does not count.
+            int Seen(List<CarPart> shown, Vector3 from, Vector3 way, out int filled)
+            {
+                const int Side = 240;
+                const float Close = 0.05f;
+                Vector3 right = Vector3.Cross(Vector3.UnitY, way);
+                var near = new float[Side * Side];
+                var painted = new bool[Side * Side];
+                var cut = new List<Vector3>(4);
+                foreach (CarPart part in shown)
+                {
+                    Matrix4x4 pose = part.Pose(0f);
+                    var spots = new Vector3[part.Mesh.Vertices.Count];
+                    for (int i = 0; i < spots.Length; i++)
+                    {
+                        Vector3 p = Vector3.Transform(part.Mesh.Vertices[i].P, pose) - from;
+                        spots[i] = new Vector3(Vector3.Dot(p, right), p.Y, Vector3.Dot(p, way));
+                    }
+                    foreach (List<int> faces in new[] { part.Mesh.Solid, part.Mesh.Glass })
+                        for (int t = 0; t < faces.Count; t += 3)
+                        {
+                            CarVertex v = part.Mesh.Vertices[faces[t]];
+                            if (v.K.X == (float)CarStuff.Line) continue;
+                            bool coat = v.K.X == (float)CarStuff.Paint && spots[faces[t]].Y + from.Y > car.Figures.Doors[0].Belt;
+                            // What of the face lies before the eye, on the picture: x, y and one over the distance.
+                            cut.Clear();
+                            for (int k = 0; k < 3; k++)
+                            {
+                                Vector3 p = spots[faces[t + k]], q = spots[faces[t + (k + 1) % 3]];
+                                if (p.Z > Close) cut.Add(p);
+                                if (p.Z > Close != q.Z > Close) cut.Add(Vector3.Lerp(p, q, (Close - p.Z) / (q.Z - p.Z)));
+                            }
+                            for (int k = 0; k < cut.Count; k++) cut[k] = new Vector3((cut[k].X / cut[k].Z + 1f) * 0.5f * Side, (cut[k].Y / cut[k].Z + 1f) * 0.5f * Side, 1f / cut[k].Z);
+                            for (int k = 2; k < cut.Count; k++) Fill(cut[0], cut[k - 1], cut[k], coat);
+                        }
+                }
+                filled = near.Count(z => z > 0f);
+                return painted.Count(x => x);
+
+                void Fill(Vector3 a, Vector3 b, Vector3 c, bool coat)
+                {
+                    float area = (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
+                    if (MathF.Abs(area) < 1e-9f) return;
+                    for (int y = (int)MathF.Max(0f, MathF.Min(a.Y, MathF.Min(b.Y, c.Y))); y < Side && y <= MathF.Max(a.Y, MathF.Max(b.Y, c.Y)); y++)
+                        for (int x = (int)MathF.Max(0f, MathF.Min(a.X, MathF.Min(b.X, c.X))); x < Side && x <= MathF.Max(a.X, MathF.Max(b.X, c.X)); x++)
+                        {
+                            float px = x + 0.5f - a.X, py = y + 0.5f - a.Y, w = ((b.X - a.X) * py - (b.Y - a.Y) * px) / area, u = (px * (c.Y - a.Y) - py * (c.X - a.X)) / area;
+                            float z = a.Z + (b.Z - a.Z) * u + (c.Z - a.Z) * w;
+                            if (u < 0f || w < 0f || u + w > 1f || z <= near[y * Side + x]) continue;
+                            near[y * Side + x] = z;
+                            painted[y * Side + x] = coat;
+                        }
+                }
+            }
         }
 
         /// <summary>What is left of a smashed window: low, uneven, and every spot knows how far it is from where the glass broke.</summary>
@@ -1116,6 +1235,45 @@ namespace Afterfall.Tests.EditMode
                 all += size;
             }
             Assert.Less(sum / all, 0.42f, "how far the light turns within one face");
+        }
+
+        /// <summary>A blow folds the metal in long creases: across them it changes, along them hardly. With pits all over, the shade in the mark looks like a flower painted on.</summary>
+        [Test]
+        public void ABlow_LeavesCreases_NotPits()
+        {
+            var along = new List<float>();
+            var across = new List<float>();
+            for (int number = 0; number < 40; number++)
+            {
+                var mark = new CarMark { At = new Vector3(-0.9f, 0.6f + 0.01f * number, -1.8f + 0.09f * number), Way = Vector3.UnitX, Depth = 0.15f, Radius = 0.5f };
+                const float step = 0.025f;
+                // How much of the hollow's even depth the metal gives there.
+                float Give(int y, int z)
+                {
+                    var at = new Vector3(0f, y * step, z * step);
+                    float hollow = 1f - at.LengthSquared() / (mark.Radius * mark.Radius), pushed = CarDents.Push(new[] { mark }, mark.At + at, out _).X;
+                    Assert.That(pushed, Is.InRange(0f, mark.Depth * 1.35f), "meters pushed in");
+                    return pushed / (mark.Depth * hollow * hollow);
+                }
+                // How fast that changes in the calmest direction and in the wildest, per meter, over the middle of the mark.
+                float yy = 0f, yz = 0f, zz = 0f;
+                int places = 0;
+                for (int y = -9; y <= 9; y++)
+                    for (int z = -9; z <= 9; z++)
+                    {
+                        if (y * y + z * z > 81) continue;
+                        float up = (Give(y + 1, z) - Give(y - 1, z)) / (2f * step), aside = (Give(y, z + 1) - Give(y, z - 1)) / (2f * step);
+                        yy += up * up;
+                        yz += up * aside;
+                        zz += aside * aside;
+                        places++;
+                    }
+                float middle = (yy + zz) / 2f, apart = MathF.Sqrt((yy - zz) * (yy - zz) / 4f + yz * yz);
+                along.Add(MathF.Sqrt(MathF.Max(0f, middle - apart) / places));
+                across.Add(MathF.Sqrt((middle + apart) / places));
+            }
+            Assert.Less(along.Average(), 0.8f, "change along the creases, per meter");
+            Assert.Greater(across.Average(), 1.4f, "change across the creases, per meter");
         }
 
         [Test]

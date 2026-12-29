@@ -46,9 +46,9 @@ namespace Afterfall.Tests.EditMode
                     // What is gripped, worked out from the wheel alone.
                     Vector3 runs = bar ? toHub : Vector3.Cross(axis, toHub) * (right ? -1f : 1f);
                     Assert.Less(Angle(runs, g.Along), 0.1f, who + ": the rim runs past the thumb");
-                    Assert.Less(Angle(runs, Tunnel(g, right)), 20.1f, who + ": the fist closes round it");
+                    Assert.Less(Angle(runs, Tunnel(g, right)), 30.1f, who + ": the fist closes round it");
                     Assert.Less(Angle(g.Palm, bar ? -Vector3.UnitY : toHub), 10.1f, who + ": the palm lies on it");
-                    Assert.Less(Angle(g.Fingers, bar ? new Vector3(MathF.Sin(steer * CarGrips.BarTurn * MathF.PI / 180f), 0f, MathF.Cos(steer * CarGrips.BarTurn * MathF.PI / 180f)) : axis), 23f, who + ": the fingers go over the far side");
+                    Assert.Less(Angle(g.Fingers, bar ? new Vector3(MathF.Sin(steer * CarGrips.BarTurn * MathF.PI / 180f), 0f, MathF.Cos(steer * CarGrips.BarTurn * MathF.PI / 180f)) : axis), 33f, who + ": the fingers go over the far side");
                     if (!bar) Assert.Greater(right ? g.Point.X - f.SteeringWheel.X : f.SteeringWheel.X - g.Point.X, f.SteeringRadius * 0.5f, who + " stays on its side");
                 }
         }

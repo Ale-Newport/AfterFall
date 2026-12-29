@@ -28,6 +28,9 @@ internal sealed class CarPicture
     private readonly int[] _what;
     private readonly Vector2[] _where;
     private readonly Vector3[] _colour;
+
+    /// <summary>How much of a pixel on an aerial is not aerial.</summary>
+    private readonly float[] _thin;
     private readonly List<Item> _items = new();
     private Vector3 _eye, _f, _r, _u;
     private float _scale;
@@ -46,6 +49,7 @@ internal sealed class CarPicture
         _what = new int[_w * _h];
         _where = new Vector2[_w * _h];
         _colour = new Vector3[_w * _h];
+        _thin = new float[_w * _h];
     }
 
     public void Add(CarMesh mesh, Matrix4x4 pose, CarLook look)
@@ -104,6 +108,13 @@ internal sealed class CarPicture
             for (int y = y0; y < y1; y++)
                 for (int x = 0; x < _w; x++) _colour[y * _w + x] = Shade(x, y);
         });
+        // Through the rest of the pixels of an aerial one sees what is behind it.
+        for (int i = 0; i < _thin.Length; i++)
+            if (_thin[i] > 0f)
+            {
+                int x = i % _w, row = i - x;
+                _colour[i] = Vector3.Lerp(_colour[i], (_colour[row + Math.Max(0, x - 4 * Over)] + _colour[row + Math.Min(_w - 1, x + 4 * Over)]) * 0.5f, _thin[i]);
+            }
         // Glass from the far side to the near one.
         var panes = new List<(float Z, int Item, int Triangle)>();
         for (int k = 0; k < _items.Count; k++)
@@ -173,10 +184,15 @@ internal sealed class CarPicture
             if (v.K.X == (float)CarStuff.Thread)
             {
                 float radius = v.K.W * CarForge.Widest, thick = 0.72f * Vector3.Dot(v.P - _eye, _f) / _scale * Over;
-                if (thick <= radius) continue;
                 Vector3 lit = Vector3.Normalize(Vector3.Normalize(_eye - v.P) + new Vector3(0f, 0.5f, 0f));
-                v.P += v.N * ((thick > radius * 10f ? 0f : thick) - radius);
-                v.N = Vector3.Normalize(Vector3.Lerp(v.N, lit, Math.Clamp(2f * thick / radius - 2f, 0f, 1f)));
+                Vector3 outwards = v.N;
+                v.N = Vector3.Normalize(Vector3.Lerp(v.N, lit, Math.Clamp(2f * thick / radius - 1f, 0f, 1f)));
+                v.K.W = 0f;
+                if (thick > radius)
+                {
+                    v.P += outwards * ((thick > radius * 10f ? 0f : thick) - radius);
+                    v.K.W = 1f - radius / thick;
+                }
                 world[i] = v;
                 continue;
             }
@@ -252,6 +268,7 @@ internal sealed class CarPicture
         Item it = _items[what >> 20];
         int f = (what & 0xfffff) * 3;
         CarVertex v = Mixed(it.World[it.Mesh.Solid[f]], it.World[it.Mesh.Solid[f + 1]], it.World[it.Mesh.Solid[f + 2]], _where[i].X, _where[i].Y);
+        if (v.K.X == (float)CarStuff.Thread) _thin[i] = v.K.W;
         return Surface(v, it.Look, -ray);
     }
 

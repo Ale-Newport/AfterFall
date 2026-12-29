@@ -52,11 +52,15 @@ namespace Afterfall.Presentation
             transform.localRotation = Quaternion.identity;
             _velocity = Vector3.zero;
             _verticalSpeed = 0f;
-            bool atv = v.Def.Category == Afterfall.Domain.Vehicles.VehicleCategory.Atv;
-            // Astride a saddle there is no backrest: leaning back as in a car would put the outer grip out of reach.
-            if (atv) Rig.SetSeated(true, 0.32f, 0.12f, 0f);
-            else Rig.SetSeated(true);
+            Sit(Rig, v.Def.Category == Afterfall.Domain.Vehicles.VehicleCategory.Atv);
             Rig.SetHeldItem(null);
+        }
+
+        /// <summary>How a driver sits: in a seat, or astride a saddle. There is no backrest there: leaning back would put the outer grip out of reach.</summary>
+        internal static void Sit(HumanoidRig rig, bool astride)
+        {
+            if (astride) rig.SetSeated(true, 0.32f, 0.12f, 0f);
+            else rig.SetSeated(true);
         }
 
         /// <summary>Stands the survivor up beside the vehicle at <paramref name="spot"/>.</summary>

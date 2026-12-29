@@ -64,6 +64,34 @@ namespace Afterfall.Presentation.Art
         public readonly List<RimEdge> Edges = new List<RimEdge>();
         public readonly Dictionary<int, RimFrame> Frames = new Dictionary<int, RimFrame>();
         public readonly Dictionary<int, Vector2> Along = new Dictionary<int, Vector2>();
+
+        /// <summary>Where it breaks off, other than in the middle of the vehicle.</summary>
+        public List<Vector3> Ends()
+        {
+            var edges = new Dictionary<int, int>();
+            foreach (RimEdge e in Edges)
+            {
+                edges[e.A] = edges.TryGetValue(e.A, out int a) ? a + 1 : 1;
+                edges[e.B] = edges.TryGetValue(e.B, out int b) ? b + 1 : 1;
+            }
+            var ends = new List<Vector3>();
+            foreach (KeyValuePair<int, int> end in edges)
+                if (end.Value == 1 && Frames.TryGetValue(end.Key, out RimFrame f) && MathF.Abs(f.P.X) > 0.01f) ends.Add(f.P);
+            return ends;
+        }
+
+        /// <summary>Whether it runs past a point this closely.</summary>
+        public bool Near(Vector3 p, float within)
+        {
+            foreach (RimEdge e in Edges)
+            {
+                if (!Frames.TryGetValue(e.A, out RimFrame a) || !Frames.TryGetValue(e.B, out RimFrame b)) continue;
+                Vector3 along = b.P - a.P;
+                float t = Math.Clamp(Vector3.Dot(p - a.P, along) / MathF.Max(1e-10f, along.LengthSquared()), 0f, 1f);
+                if (Vector3.DistanceSquared(p, a.P + along * t) < within * within) return true;
+            }
+            return false;
+        }
     }
 
     /// <summary>

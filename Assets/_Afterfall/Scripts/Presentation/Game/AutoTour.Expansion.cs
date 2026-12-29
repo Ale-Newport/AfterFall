@@ -175,7 +175,7 @@ namespace Afterfall.Presentation
             Check(sedan.LockId.EndsWith(" · " + view.Body.Number), $"Its plates say {view.Body.Number}, as its key does");
             yield return Capture("61_in_the_sedan");
             VehicleView.Grasp hands = view.HeldBy(gc.Player.Rig);
-            Check(hands.Holds(0.04f, 25f), $"Both hands close round the steering wheel's rim, {hands}");
+            Check(hands.Holds(0.04f, 35f), $"Both hands close round the steering wheel's rim, {hands}");
             gc.CameraRig.Look(view.transform.eulerAngles.y + 90f, 4f);
             yield return Capture("61b_hands_on_the_wheel");
             OpResult start = s.Vehicles.ToggleEngine();

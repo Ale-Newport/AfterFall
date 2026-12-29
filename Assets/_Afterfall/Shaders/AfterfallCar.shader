@@ -38,6 +38,7 @@ Shader "Afterfall/Car"
             #include "AfterfallCar.hlsl"
             #include "AfterfallCarLight.hlsl"
             #include "AfterfallCarSkin.hlsl"
+            #include "AfterfallAir.hlsl"
             #ifdef LOD_FADE_CROSSFADE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
             #endif
@@ -74,9 +75,8 @@ Shader "Afterfall/Car"
                 float3 normalWS = TransformObjectToWorldNormal(normalOS);
                 if (stuff == CAR_THREAD)
                 {
-                    AfterfallThread(input.kind.z * 0.02, output.positionWS, normalWS);
+                    figure = 1.0h - AfterfallThread(input.kind.z * 0.02, output.positionWS, normalWS);
                     normalOS = TransformWorldToObjectNormal(normalWS);
-                    figure = 0.0h;
                 }
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = half3(normalWS);
@@ -97,6 +97,7 @@ Shader "Afterfall/Car"
             #endif
                 int stuff = CarStuff(input.kind.xyxy);
                 half side = stuff == CAR_LINE || stuff == CAR_THREAD ? 1.0h : IS_FRONT_VFACE(facing, 1.0h, -1.0h), line_ = 0.0h;
+                half4 behind = half4(0.0h, 0.0h, 0.0h, 0.0h);
                 CarSpot s;
                 s.at = input.positionOS;
                 s.normal = normalize(input.normalOS) * side;
@@ -126,7 +127,25 @@ Shader "Afterfall/Car"
                     s.colour = half3(0.022h, 0.022h, 0.024h);
                     s.rust = 0.1h;
                 }
-                else if (stuff == CAR_THREAD) s.stuff = CAR_STEEL;
+                else if (stuff == CAR_THREAD)
+                {
+                    // Only a part of the pixel is the rod. Through the rest one sees what is behind it, or shade where that is not known.
+                    UNITY_BRANCH
+                    if (s.figure > 0.01h)
+                    {
+                        for (int i = -1; i <= 1; i += 2)
+                        {
+                            float far;
+                            half4 beside = AfterfallSeenBeside(input.positionWS, i, far);
+                            if (beside.a > 0.0h) behind += half4(half3(AfterfallAirBehind(beside.rgb, input.positionWS, far)), 1.0h);
+                        }
+                        behind = half4(behind.rgb / max(behind.a, 1.0h), saturate(behind.a));
+                    }
+                    line_ = s.figure * (1.0h - behind.a);
+                    behind.a *= s.figure;
+                    s.figure = 0.0h;
+                    s.stuff = CAR_STEEL;
+                }
 
                 CarSkin k;
                 if (CarIs(CAR_BURNT)) k = CarRuin(s);
@@ -160,7 +179,8 @@ Shader "Afterfall/Car"
                 inputData.bakedGI = AfterfallStreetAmbient(inputData.bakedGI, input.positionWS, face, normalWS);
                 AfterfallRoomAmbient(input.positionWS, face, normalWS, inputData.bakedGI, surface.occlusion);
                 half3 lit = CarLit(inputData, surface, s.away, s.stuff == CAR_MIRROR);
-                return half4(AfterfallMixFog(lit, input.positionWS, InitializeInputDataFog(float4(input.positionWS, 1.0), input.more.w)), 1.0h);
+                lit = AfterfallMixFog(lit, input.positionWS, InitializeInputDataFog(float4(input.positionWS, 1.0), input.more.w));
+                return half4(lerp(lit, behind.rgb, behind.a), 1.0h);
             }
             ENDHLSL
         }
