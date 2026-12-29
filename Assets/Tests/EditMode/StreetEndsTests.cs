@@ -99,6 +99,35 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
+        [Test]
+        public void AFarKerbHasTheToneOfItsStones()
+        {
+            byte[] sheet = Presentation.Art.StreetAtlas.Generate().Color[0];
+            Presentation.Art.StreetAtlas.Tile tile = Presentation.Art.StreetAtlas.Kerb;
+            const int width = Presentation.Art.StreetAtlas.Width;
+            Vec3 Mean(float from, float to)
+            {
+                double r = 0, g = 0, b = 0;
+                int n = 0;
+                for (int y = (int)(from * tile.H); y < (int)(to * tile.H); y++)
+                    for (int x = 0; x < width; x += 3, n++)
+                    {
+                        int i = (y * width + x) * 4;
+                        r += Linear(sheet[i]);
+                        g += Linear(sheet[i + 1]);
+                        b += Linear(sheet[i + 2]);
+                    }
+                return new Vec3((float)(r / n), (float)(g / n), (float)(b / n));
+            }
+            double Linear(byte value) => Math.Pow((value / 255.0 + 0.055) / 1.055, 2.4);
+            // What the street shader fades to: from the street the face, from above channel, stones and mortar as wide as they lie.
+            Vec3 face = Mean(Presentation.Art.StreetAtlas.KerbFace, Presentation.Art.StreetAtlas.KerbTop);
+            Vec3 above = (Mean(0f, Presentation.Art.StreetAtlas.KerbFace) * 0.36f + Mean(Presentation.Art.StreetAtlas.KerbTop, Presentation.Art.StreetAtlas.KerbBack) * 0.18f
+                + Mean(Presentation.Art.StreetAtlas.KerbBack, 1f) * 0.44f) * (1f / 0.98f);
+            Assert.Less((face - new Vec3(0.175f, 0.17f, 0.155f)).Magnitude, 0.01f, face.ToString());
+            Assert.Less((above - new Vec3(0.217f, 0.207f, 0.181f)).Magnitude, 0.01f, above.ToString());
+        }
+
         // Seconds of green two lights have in common in one turn of the clock.
         private static int Common(StreetTraffic.Signal a, int first, StreetTraffic.Signal b, int second)
         {

@@ -122,11 +122,13 @@ Shader "Afterfall/Street"
                 half smoothness = detail.b, occlusion = detail.a;
                 // The kerb is the lowest row of the sheet. Where its face, a hand's breadth high, is hardly a line in the picture any more,
                 // pale top and dark face would take turns from pixel to pixel: there all of it takes one mean tone, lit like the ground.
+                // From the street that is mostly the face, from above the stones and the mortar behind them.
                 if (input.uv.y < 0.1875)
                 {
                     float lines = 0.074 * 0.5 * abs(UNITY_MATRIX_P._m11) * _ScaledScreenParams.y / max(distance(input.positionWS, _WorldSpaceCameraPos), 0.1);
                     half far = 1.0h - (half)smoothstep(1.1, 2.4, lines);
-                    albedo = lerp(albedo, half3(0.175h, 0.17h, 0.155h), far);
+                    half above = saturate(GetWorldSpaceNormalizeViewDir(input.positionWS).y * 2.5h);
+                    albedo = lerp(albedo, lerp(half3(0.175h, 0.17h, 0.155h), half3(0.217h, 0.207h, 0.181h), above), far);
                     occlusion = lerp(occlusion, 1.0h, far);
                     smoothness = lerp(smoothness, 0.16h, far);
                     normalWS = normalize(lerp(normalWS, half3(0.0h, 1.0h, 0.0h), far));
