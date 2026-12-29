@@ -178,7 +178,7 @@ namespace Afterfall.Tests.EditMode
             {
                 ChunkContent c = _chunks[WorldLayout.ChunkOf(end.X), WorldLayout.ChunkOf(end.Z)];
                 PropPlacement stop = c.Props.Single(p => p.Kind == BasinWorld.RailEndKind && Vec3.DistanceXZ(p.Position, end) < 0.05f);
-                Assert.Less(c.Props.FindLastIndex(p => p.Kind != BasinWorld.RailEndKind), c.Props.IndexOf(stop), "After all that stood there already");
+                Assert.Less(c.Props.FindLastIndex(p => p.Kind != BasinWorld.RailEndKind && p.Kind != BasinWorld.LaneEndKind), c.Props.IndexOf(stop), "After all that stood there already");
                 Vec3 away = WorldGenerator.Rotate(new Vec3(0f, 0f, 1f), stop.Yaw), on = (end - before).Normalized;
                 Assert.Greater(away.X * on.X + away.Z * on.Z, 0.999f, "It faces away from the track at " + end);
                 for (float beyond = 0f; beyond <= 1.4f; beyond += 0.2f)
