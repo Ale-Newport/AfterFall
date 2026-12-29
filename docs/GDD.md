@@ -110,7 +110,7 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Noise is the main lever:** anything heard 40 m away draws the streets around, turns hordes and, as gunfire or explosions, raises the threat heat; walls muffle it.
 - **Hordes and raids.** Hordes of up to about 40 roam from the second day. Raids (up to 16) come out of the streets and hordes within 600 m of the loudest part of the base, so clearing the surroundings prevents them. Groups of six or more are always announced with a direction before the first one appears, and nobody appears in view, within 50 m of the survivor or within 30 m of a base.
 - **Heat** comes from running generators and machines and from lit lamps at night. At heat ≥ 35 at night, a group is announced with a compass direction 30 s before it arrives (15-minute cooldown). A dusk warning is issued every day.
-- Armoured infected, wild animals and human factions are planned (sheep are kept as livestock: 11q).
+- From the third day some infected crawl, burst into gas, scream for others or wear armour ([INFECTED.md](INFECTED.md)). Wild animals and human factions are planned (sheep are kept as livestock: 11q).
 
 ## 11a. Fighting
 - **Blows are announced.** An infected raises its arms before it strikes (0.5 s, runners 0.3 s); being out of reach or behind a wall when they come down avoids the blow.

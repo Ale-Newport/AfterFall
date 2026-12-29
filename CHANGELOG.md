@@ -31,13 +31,16 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 - Rooms are lit by their windows and lamps, worked out from the building's plan, with exposure that follows the eye; street doors have glazed upper halves, corners have soft contact shadows, and hotels and office towers have furnished lobbies.
 - Fallen streets tell stories: a crash with tape and cases, boarded rows, a flight, a looting, a cordon with the dead laid side by side.
 - Wet streets with puddles that mirror the sky, the walls and their lit windows, rain rings and splashes, dry places below roofs, drifting cloud shadows, and mist on low ground.
+- **The city by night.** Street lamps, shop windows and lit signs throw their own colour on fronts, pavement, trees, cars and people. The glow of the city stands in the sky, stronger under clouds, and is seen from the hills and the coast. Wet asphalt draws lamps, signs, signals and fires out into long streaks, and the lamps of the shore lie on the sea. All of it follows the mains: a city goes dark district by district. A shop that has shut leaves a lamp on over the counter.
 - Air with depth: clear enough on a dry day to see the towers of the city from a hill, haze in the colour of the sky behind it, ground mist and beams of the sun; ground whose stones stand out of the grass, rock mapped from the side, surf that wets the beach, and reflections of what is on the screen in puddles, polished glass and water. The 3D resolution can be set apart from the interface.
+- A brightness setting for the picture.
 
 **Fire, smoke and blasts**
 
 - One family of flames for everything that burns, from a stove window to a pyre: it flares up when lit, dies down to glowing coals, and lights the ground and walls around it. Beside a fire at night the picture keeps its warm colours.
 - Smoke bombs make a cloud with a body that spreads through doorways and stops at walls and ceilings. It hides and chokes only where it gets to.
 - Explosions with a flash, a fireball that turns to black smoke, dust along the ground, falling pieces and a scorched place, held in by walls and ceilings. The extinguisher blows a jet of powder, racket devices crack and spark, and lightning is a branched bolt that lights the clouds.
+- A burning house lights its surroundings farther by night, but not through other houses.
 
 **The countryside**
 
@@ -53,6 +56,9 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 
 **On the road**
 
+- **Ten kinds of vehicle.** Hatchbacks, station wagons, off-roaders, panel vans, taxis, police cruisers and ambulances join the sedan, the pickup and the quad bike, parked and driving where they belong: vans at workshops, taxis at the stations, cruisers at police stations. Each has its own handling, engine, brakes, towing weight, load space and load; cruisers and ambulances have a light bar and a siren that calls the infected.
+- **New bodies for every vehicle**, unbranded and of the years 1985 to 2005, with cabins behind the glass, car paint that mirrors the sky, gathers dust, chips and rusts, number plates that match the key, drops and wipers in the rain, and burnt-out wrecks made from the same bodies.
+- **A view from the driver's seat**, at the near end of the mouse wheel.
 - Five gears and an automatic, grip by ground and rain, brakes that do not lock, a handbrake to slide with, and instruments beside the minimap.
 - Bodies are pushed aside, knocked down or thrown by speed and slow the car; people of the streets jump out of the way, sooner with the horn (H).
 - Dents where the car was struck, broken lamps and glass, smoke from a failing engine; one locked car in four has an alarm.
@@ -104,6 +110,16 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 - **Gathering areas.** In the strategic view, "Mark area…" places a gathering area on explored land; toggles choose wood, stone, fiber and food. Colonists with the new Gather work fetch an axe or pickaxe from storage when a node needs one, cut, mine or pick there, and carry the load and the tool back. Each area says what it found and what is missing. The colony panel shows each colonist's warmth and the Gather priority.
 
 ### Changed
+- Nights are easier to see in under every sky, and dusk is no longer the darkest hour of a clouded evening. At night in a city the eye takes a moment to settle between a lit street and a dark alley.
+- An amount is written after the name of an item everywhere: "Log ×3" instead of "3 Log" or "1 Nails". Texts are spelled the American way (a few British words are left), and numbers and dates look the same on every machine.
+- The wooden bed is called "Simple Bed", and the battery of the settlement's battery banks "Storage Battery".
+- The forecast on the screen and on the radio is given in whole hours.
+- The crafting page names what stands within reach and what does not work now. The slot in hand has a bar at its foot, so that the bright frame means the focus of the gamepad alone.
+- The keys at the wheel leave the screen once the vehicle has been rolling for a while, and come back when it stands.
+- Towing goes by weight and can be refused: a quad bike pulls only another quad bike, a sedan no van. Low cars are slower off the road, and most cars are off the road at night.
+- Traffic lights stand only where a street with pavements comes in; elsewhere drivers stop, take turns and let your car go first.
+- The hands show what the work is done with, whatever is picked on the hotbar, and work with the hands puts a book down. In a vehicle a carried light is put down.
+- Whoever hides behind a door in a fallen district says from which side they call.
 - Asphalt and paving look dry and grey instead of blue and shiny; nights away from lamps are properly dark; facades keep their colour in the sun.
 - **Smoother streets.** Walking and driving through the city no longer stops many times per street for the garbage collector: the arrays of street meshes are used again, houses leave and join the merged street without it being made anew, and new streets are raised over several frames.
 - Torches, lanterns and headlights light what lies ahead, and whoever stands in the beam keeps their face and clothes. A rainy afternoon is no longer as dark as evening.
@@ -119,6 +135,22 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 - A machine, generator, battery, lamp or pole at or below 30 % health is broken: it stops and leaves its grid until repaired. Broken equipment can be repaired from its prompt or panel.
 
 ### Fixed
+- A house keeps the places of its windows, its shutters and its gable when the survivor comes near, and no half windows or stray marks show on it from afar. Curtains and the brightness of the panes still change at 22 m.
+- Pavements end in a straight edge, without stubs of kerb in the road or loose slabs in the grass.
+- Nobody abandons a car in a traffic light or a tree. Oaks beside a road no longer hang into the lane.
+- The route says "Arrived" only at the waypoint itself. Marker, names and messages keep clear of each other and of the minimap, and names over the settlement no longer lie on one another.
+- Prompts offer only what the survivor looks at. In a fight the dead are left alone, and a key held stays with the thing it was pressed at. Windows can be boarded up while infected beat at them.
+- With a gamepad no window names keyboard keys any more. (The help line in trunks, crates and machines still names the wrong buttons.)
+- Leaves and branches no longer fill the view when the camera is in a tree. Trees in the distance no longer float, dissolve or lose their trunks. Unexplored land in the strategic view no longer shows its treetops.
+- A swollen infected swells as one belly. Those who are killed or knocked down where others lie come down beside them. Arms no longer go through a door being struck, and a broken door hangs away from whoever broke it, also after loading.
+- Both hands grip two-handed weapons, the spear no longer passes through the ribs, and the boot lands on the body.
+- Things with a handle are carried by it, worn bags lie against the back, and skirts hang and lie as one cloth.
+- People who turn get up over hands and feet. Animals stand before their feed, not on it.
+- The sun and the moon no longer shine through a closed sky.
+- The muzzle flash sits on the barrel; flames and raindrops close to the camera no longer smear over the view; reflections no longer end in hard lines.
+- No picture hangs across a doorway, a broken window shows the dim room behind it instead of black, and plants no longer grow through a finished floor.
+- Repairing a vehicle in creative mode also takes out its dents.
+- A box of torch batteries that was being opened when an older game was saved is given back.
 - Canned tuna keeps like other tins, a box of torch batteries no longer opens into four storage batteries, and a jar lid no longer holds water.
 - Bodies that are thrown, or drop from a jump, lie on the ground where they stop, also on slopes and steps, and can be hit where they are seen to lie; bodies on a foundation no longer sink into it after loading.
 - Drivers past their stop line did not see people on a crossing more than three metres above sea level.

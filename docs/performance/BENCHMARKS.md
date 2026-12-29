@@ -1,5 +1,53 @@
 # Reconstruction benchmarks
 
+## The third round: vehicles and the city by night
+
+Apple M2 Max, Metal, 1600 × 900, High, regular Mono player, screen unlocked, on a machine also busy with other work. Milliseconds.
+
+**The joined round** (December 28, 2026, `951fd787`), one run of each tour scene. Other worktrees were compiling and testing beside it, up to fourteen towards the end (load 20 to 30), so the wall-clock figures are an upper bound and differ from scene to scene by what else ran; draws and triangles do not.
+
+| Scene | Place | Frames | Mean | P95 | P99 | Peak | GPU P95 | Draws | Triangles |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| driving | the wheel on a country road | 329 | 9.1 | 13.6 | 30.0 | 30.3 | 7.05 | 655 | 851735 |
+| driving | the wheel on a wet city street | 327 | 9.2 | 15.1 | 17.0 | 24.2 | 7.25 | 1703 | 2464103 |
+| cars | ten vehicles in a row by noon | 344 | 8.7 | 9.0 | 29.5 | 30.4 | 6.99 | 589 | 1314684 |
+| cars | the driver's seat | 358 | 8.4 | 8.9 | 9.1 | 21.7 | 6.89 | 482 | 422713 |
+| cars | the avenue with its traffic | 456 | 8.8 | 9.8 | 23.5 | 29.9 | 6.90 | 1009 | 2124461 |
+| cars | the avenue full of parked cars | 445 | 9.0 | 15.4 | 16.5 | 16.8 | 6.15 | 1337 | 3130746 |
+| cars | the avenue full of parked cars on Low | 460 | 8.7 | 9.9 | 28.7 | 31.8 | 4.57 | 833 | 1030440 |
+| cars | the avenue full of parked cars at night | 462 | 8.7 | 9.9 | 23.5 | 31.5 | 6.07 | 1365 | 2772915 |
+| citynight | the avenue at noon | 651 | 4.6 | 5.6 | 6.1 | 12.1 | 3.38 | 836 | 1550108 |
+| citynight | the avenue by night, dry | 541 | 5.5 | 7.2 | 8.5 | 18.5 | 6.30 | 929 | 1840628 |
+| citynight | the shops by night, dry | 638 | 4.7 | 5.4 | 6.3 | 20.9 | 3.69 | 1637 | 2230594 |
+| citynight | the avenue by night, rain | 819 | 3.7 | 4.4 | 4.8 | 5.2 | 2.78 | 662 | 939610 |
+| citynight | the boulevard in the rain on low | 835 | 3.6 | 4.3 | 4.6 | 4.9 | 3.09 | 560 | 609675 |
+| citynight | the boulevard in the rain on ultra | 815 | 3.7 | 5.2 | 5.9 | 6.6 | 4.44 | 627 | 997580 |
+| citynight | a burning house after the fall | 943 | 3.2 | 3.7 | 4.0 | 12.2 | 3.52 | 1000 | 1442485 |
+| streets | Northbridge central avenue | 422 | 9.5 | 13.8 | 14.1 | 22.1 | 6.80 | 981 | 1980208 |
+| streets | Northbridge central avenue in heavy rain | 306 | 13.1 | 16.6 | 17.0 | 17.6 | 7.81 | 898 | 1778965 |
+| streets | market night | 626 | 8.0 | 9.8 | 10.8 | 31.5 | 10.84 | 875 | 1478644 |
+
+**The light of the lamps** (December 26, 2026, `3b60db4f`), switched off and on in turn within one run, median of the frame and of the GPU:
+
+| Place | Frame without | Frame with | GPU without | GPU with |
+|---|---:|---:|---:|---:|
+| avenue, dry | 3.99 | 3.90 | 2.60 | 2.75 |
+| junction, dry | 4.69 | 4.69 | 2.89 | 3.10 |
+| boulevard, dry | 3.90 | 4.01 | 2.60 | 2.76 |
+
+In the rain the mirrored lamps cost the GPU 0.13 ms at the boulevard (2.49 to 2.62) and 0.20 ms at a kerb (2.55 to 2.75). The processor needs 0.018 ms a frame. Under a closed sky the moon's shadow pass falls away, which takes a wet street by night from 878 to 525 draws. By day, where this light is off, two runs of the same place differed by up to 3.1 ms, so single wall-clock figures of that session say little.
+
+**The new vehicle bodies** (`20b1d585` before, `8804b0bc` after), medians over the same stretch of avenue with its own traffic:
+
+| Place | Draws before | Draws after | Triangles before | Triangles after |
+|---|---:|---:|---:|---:|
+| dry, on arrival | 1064 | 911 | 1837650 | 1732795 |
+| dry, after the visits | 1250 | 955 | 1681007 | 1546873 |
+| heavy rain, after the visits | 1334 | 1024 | 1933195 | 1721537 |
+| heavy rain, beside four buildings | 2266 | 1927 | 2587284 | 2205125 |
+
+Their GPU time is not settled: dry it went down (P95 3.47 to 2.34), in the rain one run was above the old bodies (5.38 against 4.15) and the run before it below (3.28). All meshes of the vehicles together take 10 ms on the loading screen.
+
 ## The second round at the regular player
 
 December 26, 2026. Apple M2 Max, Metal, 1600 × 900, High, regular Mono player at `5c23d157`, screen unlocked, no build or test beside it. One run of each tour scene, on a machine also used for other things (load 9 to 14). Milliseconds.
