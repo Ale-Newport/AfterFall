@@ -33,6 +33,12 @@ namespace Afterfall.Presentation.Art
         public const float Driver = 0.56f;
 
         /// <summary>
+        /// The tail lamps, and the marker lamps at the corners of the roof in front. The film curve bends whatever burns brighter than
+        /// this towards white, orange before red (<see cref="SignalColours"/>).
+        /// </summary>
+        public static readonly Vector3 Tail = new Vector3(0.16f, 0.002f, 0.001f), Marker = new Vector3(0.17f, 0.027f, 0f);
+
+        /// <summary>
         /// What the windows throw on the road at either side: a band as long as they are, its middle so far from that of the bus, half its
         /// length and half its width (m). The lamps hang under the ceiling, so their light comes down over the sill some way off.
         /// </summary>

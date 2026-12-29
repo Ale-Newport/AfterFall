@@ -123,6 +123,7 @@ namespace Afterfall.Presentation
                     foreach (BusSaloon.Sheet s in BusSaloon.Window(pane.x + .035f, pane.y - .035f))
                     {
                         float x = (BusSide + .038f + .004f * s.Layer) * side;
+            Color tail = Shine(BusSaloon.Tail), marker = Shine(BusSaloon.Marker);
                         Sheet(m, Vector3.right * side, new Vector3(x, s.Foot, s.A), new Vector3(x, s.Foot, s.B), new Vector3(x, s.Top, s.D), new Vector3(x, s.Top, s.C), Shine(s.Low), Shine(s.High));
                     }
             for (int s = -1; s <= 1; s += 2)
@@ -144,11 +145,11 @@ namespace Afterfall.Presentation
             }
             for (int s = -1; s <= 1; s += 2)
             {
-                Color lens = Shine(1f, .92f, .78f), tail = Shine(.5f, .03f, .015f);
+                Color lens = Shine(1f, .92f, .78f);
                 EndSheet(m, 1, .75f * s - .16f, .75f * s + .16f, BusLamps - .07f, BusLamps + .07f, .04f, lens, lens);
                 EndSheet(m, -1, .75f * s - .16f, .75f * s + .16f, BusLamps - .07f, BusLamps + .07f, .04f, tail, tail);
                 // Marker lamps at the corners of the roof.
-                EndSheet(m, 1, .98f * s - .05f, .98f * s + .05f, 2.8f, 2.84f, .004f, Shine(1f, .5f, .1f), Shine(1f, .5f, .1f));
+                EndSheet(m, 1, .98f * s - .05f, .98f * s + .05f, 2.8f, 2.84f, .004f, marker, marker);
                 EndSheet(m, -1, .98f * s - .05f, .98f * s + .05f, 2.8f, 2.84f, .004f, tail, tail);
             }
             return m.Build("bus lit");
@@ -214,9 +215,7 @@ namespace Afterfall.Presentation
     /// <summary>What a service bus shows while it runs: its lamps, the lit saloon, the brake lamps, where it goes, and wheels that turn.</summary>
     internal sealed class BusLights : IHeadlamps
     {
-        private static Material _brake, _spill;
-
-        private static Material Brake => _brake != null ? _brake : _brake = MaterialLibrary.Emissive(new Color(.5f, .03f, .02f), new Color(3.4f, .14f, .07f));
+        private static Material _spill;
 
         /// <summary>Glare and light on the road that no real lamp takes over near the camera, unlike a headlight's.</summary>
         private static Material Spill
@@ -252,7 +251,7 @@ namespace Afterfall.Presentation
             _lit = Part("Lit", PropBuilder.BusLit(), CityLights.CarLamp);
             _beam = Part("Beam", PropBuilder.BusBeam(), CityLights.CarGlow);
             _glow = Part("Glow", PropBuilder.BusGlow(), Spill);
-            _brakes = Part("Brakes", PropBuilder.BusBrakes(), Brake);
+            _brakes = Part("Brakes", PropBuilder.BusBrakes(), SignalLenses.Of(SignalColours.Brake));
             _brakeGlow = Part("Brake glow", PropBuilder.BusBrakeGlow(), Spill);
             _sign = Part("Sign", null, CityLights.CarLamp);
             _name = _sign.GetComponent<MeshFilter>();

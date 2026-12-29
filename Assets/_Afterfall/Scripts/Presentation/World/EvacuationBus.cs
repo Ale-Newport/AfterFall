@@ -70,7 +70,7 @@ namespace Afterfall.Presentation
             _lights = new BusLights(_body);
             // By day only its lenses are lit and nothing more would be seen; after dark the lamps of every bus burn.
             _lenses = Lit("Headlamps", MeshFactory.BusLenses(), new Color(1f, .97f, .9f), new Color(1f, .93f, .8f) * 3.2f);
-            _blinker = Lit("Indicators", MeshFactory.BusBlinkers(-1), new Color(1f, .55f, .1f), new Color(1f, .45f, .05f) * 2.4f);
+            _blinker = Shapes.Mesh(_body, "Indicators", MeshFactory.BusBlinkers(-1), SignalLenses.Of(Art.SignalColours.Indicator), Vector3.zero, null, false);
             _blinker.SetActive(false);
             _people = Shapes.Mesh(_body, "Passengers", MeshFactory.BusPassengers(), MaterialLibrary.Surface(Art.Surface.Fabric, Color.white), Vector3.zero, null, false);
             _peopleLit = Shapes.Mesh(_body, "Passengers under the lamps", MeshFactory.BusPassengers(true), CityLights.CarLamp, Vector3.zero, null, false);

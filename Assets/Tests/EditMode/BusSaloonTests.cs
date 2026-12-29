@@ -38,6 +38,15 @@ namespace Afterfall.Tests.EditMode
             return new Vector3(Linear(r) * light, Linear(g) * light * 0.92f, Linear(b) * light * 0.8f);
         }
 
+        // A lens that follows the eye (SignalLenses).
+        private static Vector3 Lens(int lens, float elevation, float exposure)
+        {
+            SkyLook look = SkyPalette.Evaluate(elevation);
+            (float r, float g, float b) = SignalColours.Lit[lens];
+            float share = SignalColours.Share(look.Exposure + exposure);
+            return PictureModel.Shown(r * share, g * share, b * share, (look.Exposure + exposure, look.Contrast, look.Saturation, look.Temperature, look.Lift));
+        }
+
         [Test]
         public void ItIsALitRoomAndNoWhiteSheet([Values(-3f, -6f, -12f, -30f)] float elevation)
         {
@@ -78,6 +87,30 @@ namespace Afterfall.Tests.EditMode
             Assert.Less(Mean(coat), Mean(Behind(1.75f)) - 12f, "dark shoulders");
             Assert.Less(Mean(hair), Mean(face) - 50f, "hair around the face");
             Assert.Less(Mean(face), Mean(Shown(BusSaloon.Wall, elevation)), "and darker than in the saloon behind");
+        }
+
+        [Test]
+        public void ItsLampsHaveTheirColour([Values(30f, 4f, -3f, -6f, -12f, -30f)] float elevation)
+        {
+            // In a lit street and in a dark one: the eye opens a little more there.
+            foreach (float opens in new[] { -0.3f, 0f })
+            {
+                Vector3 indicator = Lens(SignalColours.Indicator, elevation, opens), brake = Lens(SignalColours.Brake, elevation, opens);
+                TestContext.WriteLine($"{elevation} degrees: indicator {indicator}, brake {brake}, tail {Shown(BusSaloon.Tail, elevation)}, marker {Shown(BusSaloon.Marker, elevation)}");
+                Assert.Greater(indicator.X, 185f, "an indicator shines");
+                Assert.That(indicator.Y / indicator.X, Is.InRange(0.4f, 0.75f), "orange, neither red nor cream");
+                Assert.Less(indicator.Z, indicator.X * 0.5f);
+                Assert.Greater(brake.X, 225f, "a brake lamp burns");
+                Assert.Less(Math.Max(brake.Y, brake.Z), brake.X * 0.55f, "red and not white");
+                if (elevation > -2f) continue;
+                Vector3 tail = Shown(BusSaloon.Tail, elevation), marker = Shown(BusSaloon.Marker, elevation);
+                Assert.Less(tail.X, brake.X - 25f, "a tail lamp is weaker than a brake lamp");
+                Assert.Greater(tail.X, 150f);
+                Assert.Less(Math.Max(tail.Y, tail.Z), tail.X * 0.45f, "and as red");
+                Assert.Greater(marker.X, 160f);
+                Assert.That(marker.Y / marker.X, Is.InRange(0.4f, 0.75f), "the marker lamps are orange");
+                Assert.Less(marker.Z, marker.X * 0.5f);
+            }
         }
 
         [Test]
