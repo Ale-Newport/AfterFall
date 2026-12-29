@@ -152,6 +152,7 @@ namespace Afterfall.Presentation
             System.IDisposable words = game.Events.Subscribe<Notification>(n => told.Add(n.Message)), sounds = game.Events.Subscribe<StreetSound>(s => horns += s.Clip == StreetSound.Horn ? 1 : 0);
             float nearest = float.MaxValue, warned = -1f, until = Time.realtimeSinceStartup + P(60);
             bool shot = false;
+            string heard = "";
             gc.Session.Player.Vitals.Health = 100f;
             while (Time.realtimeSinceStartup < until)
             {
@@ -161,6 +162,7 @@ namespace Afterfall.Presentation
                 if (!shot && d < 14f)
                 {
                     shot = true;
+                    heard = gc.Audio.Caption;
                     yield return Capture("bus_in_the_way_hud");
                 }
                 if (nearest < 6f && d > 12f) break;
@@ -170,6 +172,7 @@ namespace Afterfall.Presentation
             sounds.Dispose();
             yield return Capture("bus_in_the_way_after_hud");
             Check(warned > 2f && told.Exists(t => t.Contains("bus")), $"The horn and the message come {warned:0.0} s before the bus");
+            Check(heard == GameController.HornCaption, $"Its horn is written out as one that a bus may have: \"{heard}\"");
             Check(nearest < 6f, $"It came as near as {nearest:0.0} m");
             float health = game.Player.Vitals.Health;
             Check(health > 0f && health < 100f && !gc.IsDead, $"Whoever stays is hurt ({health:0} left), but lives");
