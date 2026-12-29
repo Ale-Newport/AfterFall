@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Afterfall.Core;
+using Afterfall.Domain.Vehicles;
 
 namespace Afterfall.Domain.World
 {
@@ -567,14 +568,46 @@ namespace Afterfall.Domain.World
             _does[at + n] = Stands | Brakes;
         }
 
+        // Metres of the round at a time of it.
+        private float Metres(double clock, out int i, out float f)
+        {
+            double tick = clock / Tick;
+            i = Math.Clamp((int)tick, 0, _s.Length - 2);
+            f = (float)(tick - i);
+            float g = f * f, h = g * f, t = (float)Tick;
+            return _s[i] == _s[i + 1] ? _s[i]
+                : (2 * h - 3 * g + 1) * _s[i] + (h - 2 * g + f) * t * _v[i] + (3 * g - 2 * h) * _s[i + 1] + (h - g) * t * _v[i + 1];
+        }
+
+        /// <summary>Whether the bus is turning round at that time, or begins to within so many metres; and which of its turns that is.</summary>
+        internal bool TurnsWithin(float ahead, double clock, out int turn)
+        {
+            float s = Metres(clock, out _, out _), round = _metres[_metres.Count - 1];
+            for (turn = 0; turn < _turns.Count; turn++)
+            {
+                if (s < _turns[turn].To && s >= _turns[turn].From - ahead) return true;
+                // The end of the round is its beginning.
+                if (s - round >= _turns[turn].From - ahead) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Whether something that stands so is in the way of a turn, or of the first metres after it.</summary>
+        internal bool Sweeps(int turn, Vec3 at, float yaw, float halfWidth, float halfLength)
+        {
+            const float after = 9f;
+            var (from, to) = _turns[turn];
+            int i = _metres.BinarySearch(from);
+            for (i = i < 0 ? ~i : i; i < _metres.Count && _metres[i] <= to + after; i++)
+                if (Math.Abs(_at[i].X - at.X) < 9.5f && Math.Abs(_at[i].Z - at.Z) < 9.5f &&
+                    FleetRules.Touch(at, yaw, halfWidth, halfLength, _at[i], _yaw[i], HalfWidth, HalfLength)) return true;
+            return false;
+        }
+
         /// <summary>The bus at a time of its round (seconds from the moment it is due at the first stop).</summary>
         internal BusPose At(double clock)
         {
-            double tick = clock / Tick;
-            int i = Math.Clamp((int)tick, 0, _s.Length - 2);
-            float f = (float)(tick - i), g = f * f, h = g * f, t = (float)Tick;
-            float s = _s[i] == _s[i + 1] ? _s[i]
-                : (2 * h - 3 * g + 1) * _s[i] + (h - 2 * g + f) * t * _v[i] + (3 * g - 2 * h) * _s[i + 1] + (h - g) * t * _v[i + 1];
+            float s = Metres(clock, out int i, out float f);
             int k = _metres.BinarySearch(s);
             if (k < 0) k = ~k;
             k = Math.Clamp(k, 1, _metres.Count - 1);
@@ -601,7 +634,5 @@ namespace Afterfall.Domain.World
             return pose;
         }
 
-        /// <summary>How many lights the round minds (tests).</summary>
-        internal int Lights => _gates.Count;
     }
 }

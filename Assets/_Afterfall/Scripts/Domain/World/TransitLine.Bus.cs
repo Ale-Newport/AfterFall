@@ -22,18 +22,17 @@ namespace Afterfall.Domain.World
         internal BusRun Run => _run ??= _basin.PlanBus(this);
 
         /// <summary>Where the bus of this line is by the timetable, on the plan.</summary>
-        public BusPose Pose(double elapsed)
+        public BusPose Pose(double elapsed) => Run.At(Clock(elapsed));
+
+        /// <summary>Seconds of the round that have gone by.</summary>
+        internal double Clock(double elapsed)
         {
             double round = HalfPeriod * 2, clock = (elapsed + Phase) % round;
-            return Run.At(clock < 0 ? clock + round : clock);
+            return clock < 0 ? clock + round : clock;
         }
 
         /// <summary>The stop it goes to at a time; while it waits at one, the next.</summary>
-        public TransitStop Heads(double elapsed)
-        {
-            double round = HalfPeriod * 2, clock = (elapsed + Phase) % round;
-            return (clock < 0 ? clock + round : clock) < HalfPeriod ? To : From;
-        }
+        public TransitStop Heads(double elapsed) => Clock(elapsed) < HalfPeriod ? To : From;
 
         /// <summary>Puts the vehicle on the ground there. Returns the way it points, with the slope.</summary>
         internal Vec3 Stand(in BusPose pose, VehicleState vehicle)

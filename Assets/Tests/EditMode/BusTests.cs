@@ -193,7 +193,7 @@ namespace Afterfall.Tests.EditMode
             var basin = (BasinWorld)g.World.Layout.Chunks;
             var bad = new List<string>();
             double together = 0;
-            foreach (string name in new[] { "Northbridge", "Kesselmouth", "Harrowgate", "Stonebridge" })
+            foreach (string name in new[] { "Northbridge", "Kesselmouth", "Harrowgate", "Stonebridge", "Gullhaven", "Greater Millbrook" })
             {
                 TransitStop stop = basin.Stops.First(s => s.Mode == "Bus" && s.Name == name);
                 g.Player.Position = g.World.Layout.Ground(stop.Position.X, stop.Position.Z) + new Vec3(0f, 40f, 0f);
@@ -223,20 +223,74 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
-        public void WhereItIs_FollowsFromTheTimeAlone()
+        public void AsItIsShown_ItGlidesAside_AndNoTwoMeet()
         {
             GameSession g = City();
-            TransitLine line = Buses(g)[0];
-            g.Player.Position = g.World.Layout.Ground(line.From.Position.X, line.From.Position.Z);
-            Run(g, 200, .1, () => false);
-            GameSession r = OutbreakTests.Reload(g);
-            r.Traffic.Step(.0001);
-            foreach ((StreetTraffic.Bus a, StreetTraffic.Bus b) in g.Traffic.Buses.Zip(r.Traffic.Buses, (a, b) => (a, b)))
+            var basin = (BasinWorld)g.World.Layout.Chunks;
+            float widest = 0f;
+            foreach (string name in new[] { "Dunmere", "Kesselmouth", "Saltcombe" })
             {
-                Assert.AreEqual(a.Line.Key, b.Line.Key);
-                BusPose p = a.Line.Pose(g.Now), q = b.Line.Pose(r.Now);
-                Assert.Less(Vec3.DistanceXZ(p.At, q.At), .01f, a.Line.Key);
-                Assert.AreEqual(p.Yaw, q.Yaw, .01f, a.Line.Key);
+                TransitStop stop = basin.Stops.First(s => s.Mode == "Bus" && s.Name == name);
+                g.Player.Position = g.World.Layout.Ground(stop.Position.X, stop.Position.Z) + new Vec3(0f, 40f, 0f);
+                var before = new Dictionary<string, BusPose>();
+                double arrived = g.Now;
+                Run(g, 720, .1, () =>
+                {
+                    StreetTraffic.Bus[] near = g.Traffic.Buses.Where(b => b.Near).ToArray();
+                    foreach (StreetTraffic.Bus bus in near)
+                    {
+                        string say = $"{bus.Line.Key} near {name} at {g.Now - arrived:0.0}";
+                        BusPose p = bus.Pose, plan = bus.Line.Pose(g.Now);
+                        Assert.LessOrEqual(Vec3.DistanceXZ(p.At, plan.At), StreetTraffic.SwingLeft + .01f, say);
+                        widest = Math.Max(widest, Math.Abs(bus.Swing));
+                        if (before.TryGetValue(bus.Line.Key, out BusPose last) && g.Now - arrived > 1)
+                        {
+                            // As fast as it drives (at most 8.4 m/s) and 2 m/s aside.
+                            Assert.Less(Vec3.DistanceXZ(p.At, last.At), .9f, say);
+                            float turned = Math.Abs((p.Yaw - last.Yaw) % 360f);
+                            Assert.Less(Math.Min(turned, 360f - turned), 9f, say);
+                            // It does not slide where it stands.
+                            if (plan.Speed == 0f && Math.Abs(last.Speed) < .01f) Assert.Less(Vec3.DistanceXZ(p.At, last.At), .05f, say);
+                        }
+                        before[bus.Line.Key] = p;
+                        foreach (StreetTraffic.Bus other in near)
+                            if (other != bus && Vec3.DistanceXZ(other.Pose.At, p.At) < 8f)
+                                Assert.IsFalse(FleetRules.Touch(p.At, p.Yaw, HalfWidth, HalfLength, other.Pose.At, other.Pose.Yaw, HalfWidth, HalfLength), $"{say}: against {other.Line.Key}");
+                    }
+                    return false;
+                });
+            }
+            Assert.Greater(widest, .8f, "it has made room for something at all");
+        }
+
+        [Test]
+        public void InTheMiddleOfASwing_ASaveKeepsIt()
+        {
+            GameSession g = City();
+            TransitStop stop = ((BasinWorld)g.World.Layout.Chunks).Stops.First(s => s.Mode == "Bus" && s.Name == "Dunmere");
+            g.Player.Position = g.World.Layout.Ground(stop.Position.X, stop.Position.Z) + new Vec3(0f, 40f, 0f);
+            StreetTraffic.Bus swings = null;
+            Run(g, 900, .1, () => (swings = g.Traffic.Buses.FirstOrDefault(b => b.Near && b.Swing < -.3f && b.Pose.Speed > 2f)) != null);
+            Assert.IsNotNull(swings, "one gives way to something");
+            GameSession r = OutbreakTests.Reload(g);
+            for (int i = 0; i < 100; i++)
+            {
+                foreach (GameSession s in new[] { g, r })
+                {
+                    s.World.Clock.Advance(.1);
+                    s.Traffic.Step(.1);
+                }
+                foreach ((StreetTraffic.Bus a, StreetTraffic.Bus b) in g.Traffic.Buses.Zip(r.Traffic.Buses, (a, b) => (a, b)))
+                {
+                    Assert.AreEqual(a.Line.Key, b.Line.Key);
+                    Assert.AreEqual(a.Near, b.Near, a.Line.Key);
+                    if (!a.Near) continue;
+                    // The plan is the same to the hair; what it gives way to are cars, who find their places again.
+                    BusPose p = a.Line.Pose(g.Now), q = b.Line.Pose(r.Now);
+                    Assert.Less(Vec3.DistanceXZ(p.At, q.At), .01f, a.Line.Key);
+                    if (i == 0) Assert.Less(Vec3.DistanceXZ(a.Pose.At, b.Pose.At), .05f, a.Line.Key);
+                    Assert.Less(Vec3.DistanceXZ(a.Pose.At, b.Pose.At), .6f, $"{a.Line.Key} after {i * .1:0.0} s");
+                }
             }
         }
 

@@ -254,6 +254,7 @@ namespace Afterfall.Domain.World
                 if (line.IsBus) _buses.Add(new Bus(line));
             // Planned while the world loads, not in its first frame.
             foreach (Bus bus in _buses) bus.Line.Pose(0);
+            RestoreBuses();
             if (!_basin.HasHillside) return;
             var transferred = new HashSet<string>(StringComparer.Ordinal);
             foreach (var vehicle in world.Vehicles.Values) transferred.Add(vehicle.SeedKey);
