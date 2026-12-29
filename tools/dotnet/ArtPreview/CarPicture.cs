@@ -9,8 +9,7 @@ internal struct CarLook
 {
     public Vector3 Paint;
     public float Wear, Dirt;
-    public int Seed;
-    public bool Lights, Burnt, Smashed;
+    public bool Burnt, Smashed;
 }
 
 /// <summary>A small software renderer for vehicles: car paint and glass that mirror a sky, sun with shadows, a street to stand on.</summary>
@@ -20,7 +19,6 @@ internal sealed class CarPicture
     {
         public CarMesh Mesh;
         public CarVertex[] World;
-        public Matrix4x4 Back;
         public CarLook Look;
     }
 
@@ -35,7 +33,6 @@ internal sealed class CarPicture
     private float _scale;
     public static readonly Vector3 Sun = Vector3.Normalize(new Vector3(-0.62f, 0.6f, 0.5f));
     public Vector3 SunLight = new Vector3(1f, 0.92f, 0.8f) * 2.3f;
-    public float Night;
     public bool Clay;
 
     /// <summary>Shows faces that look the wrong way in a loud colour, instead of as the two-sided shader of the game draws them.</summary>
@@ -138,7 +135,7 @@ internal sealed class CarPicture
                         // White where it broke (Widen).
                         float wide = 0.0035f + z / _scale * Over * 0.55f, white = 0.05f + 0.75f * TextureSynth.SmoothStep(wide, wide * 0.25f, MathF.Min(v.C.X, v.C.Y) * 0.1f) * MathF.Min(1f, 1.5f * 0.0035f / wide);
                         tint = new Vector3(0.66f, 0.76f, 0.72f);
-                        _colour[i] = Vector3.Lerp(_colour[i], new Vector3(0.5f, 0.54f, 0.54f) * (Ambient(n) + SunLight * (1f - Night) * 0.4f * Lit(v.P + n * 0.01f)), white);
+                        _colour[i] = Vector3.Lerp(_colour[i], new Vector3(0.5f, 0.54f, 0.54f) * (Ambient(n) + SunLight * 0.4f * Lit(v.P + n * 0.01f)), white);
                     }
                     _colour[i] = _colour[i] * Vector3.Lerp(tint, Vector3.One, 0.45f) * (1f - fresnel) + mirrored * fresnel;
                 });
@@ -226,16 +223,16 @@ internal sealed class CarPicture
             c = Vector3.Lerp(c, new Vector3(0.2f, 0.185f, 0.165f) * (0.6f + 0.8f * TextureSynth.Hash01(column, 9)), edge);
         }
         else c = Vector3.Lerp(new Vector3(0.24f, 0.235f, 0.225f), new Vector3(0.13f, 0.13f, 0.13f), MathF.Min(1f, -up * 2f));
-        return c * (1f - Night * 0.97f);
+        return c;
     }
 
     private Vector3 Glint(Vector3 n, Vector3 toEye, float sharp)
     {
         float h = MathF.Max(0f, Vector3.Dot(n, Vector3.Normalize(toEye + Sun)));
-        return SunLight * (1f - Night) * (MathF.Pow(h, sharp) * sharp * 0.04f);
+        return SunLight * (MathF.Pow(h, sharp) * sharp * 0.04f);
     }
 
-    private Vector3 Ambient(Vector3 n) => Vector3.Lerp(new Vector3(0.17f, 0.16f, 0.15f), new Vector3(0.55f, 0.66f, 0.85f), n.Y * 0.5f + 0.5f) * (1f - Night * 0.95f) * 0.85f;
+    private Vector3 Ambient(Vector3 n) => Vector3.Lerp(new Vector3(0.17f, 0.16f, 0.15f), new Vector3(0.55f, 0.66f, 0.85f), n.Y * 0.5f + 0.5f) * 0.85f;
 
     private Vector3 Shade(int x, int y)
     {
@@ -249,7 +246,7 @@ internal sealed class CarPicture
             if (t > 60f) return Sky(ray);
             float grain = 0.85f + 0.3f * TextureSynth.Hash01((int)MathF.Floor(p.X * 60f), (int)MathF.Floor(p.Z * 60f), 3);
             _depth[i] = t * Vector3.Dot(ray, _f);
-            Vector3 g = new Vector3(0.105f, 0.105f, 0.108f) * grain * (SunLight * (1f - Night) * Sun.Y * Lit(p) + Ambient(Vector3.UnitY) * Near(p));
+            Vector3 g = new Vector3(0.105f, 0.105f, 0.108f) * grain * (SunLight * Sun.Y * Lit(p) + Ambient(Vector3.UnitY) * Near(p));
             return Vector3.Lerp(g, Sky(new Vector3(ray.X, 0.03f, ray.Z)), Math.Clamp(t / 60f, 0f, 1f) * 0.8f);
         }
         Item it = _items[what >> 20];
@@ -339,7 +336,7 @@ internal sealed class CarPicture
         c = Vector3.Lerp(c, new Vector3(0.16f, 0.13f, 0.095f), dirt);
         gloss *= 1f - dirt;
         mirror *= 1f - dirt;
-        Vector3 light = SunLight * (1f - Night) * (MathF.Max(0f, Vector3.Dot(n, Sun)) * lit) + Ambient(n) * open;
+        Vector3 light = SunLight * (MathF.Max(0f, Vector3.Dot(n, Sun)) * lit) + Ambient(n) * open;
         Vector3 shown = c * light * (1f - metal);
         float fresnel = mirror + (1f - mirror) * MathF.Pow(1f - facing, 5f) * gloss;
         Vector3 seen = Sky(Vector3.Reflect(-toEye, n));
@@ -366,7 +363,7 @@ internal sealed class CarPicture
             float left = TextureSynth.SmoothStep(0.62f, 0.7f, a * 0.55f + b * 0.45f) * TextureSynth.SmoothStep(0.85f, 0.4f, p.Y);
             rust = Vector3.Lerp(rust, look.Paint * 0.35f + new Vector3(0.05f), left * 0.8f);
         }
-        return rust * (SunLight * (1f - Night) * (MathF.Max(0f, Vector3.Dot(n, Sun)) * lit) + Ambient(n) * v.C.W) + Sky(Vector3.Reflect(-toEye, n)) * (0.012f * v.C.W);
+        return rust * (SunLight * (MathF.Max(0f, Vector3.Dot(n, Sun)) * lit) + Ambient(n) * v.C.W) + Sky(Vector3.Reflect(-toEye, n)) * (0.012f * v.C.W);
     }
 
     private static float Grain(Vector3 p)
