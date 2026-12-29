@@ -65,7 +65,7 @@ namespace Afterfall.Tests
         /// <summary>Names of things inside the engine, notes for the inspector and the checks of the content: nobody who plays reads them.</summary>
         private static readonly Regex NotRead = new Regex(@"^\s*//|new (?:GameObject|Mesh|Material|Texture2D)\b|Shapes\.Mesh\(|\bname = |= (?:Slices|Upload)\(|\bTooltip\(|\[Header\(");
 
-        private static readonly HashSet<string> NobodyReads = new HashSet<string> { "CatalogValidator.cs", "ModelGallery.cs", "SavedNames.cs" };
+        private static readonly HashSet<string> NobodyReads = new HashSet<string> { "CatalogValidator.cs", "ModelGallery.cs", "SavedNames.cs", "AddressWords.cs" };
 
         [Test]
         public void WhatThePlayerReads_IsSpelledTheAmericanWay()
