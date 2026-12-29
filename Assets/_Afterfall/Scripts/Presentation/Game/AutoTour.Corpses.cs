@@ -790,10 +790,30 @@ namespace Afterfall.Presentation
                 SideView(gc, side, view.Middle, 2.7f, 1.7f, c.Yaw + 70f);
                 yield return Capture("bodies_62_body_" + kind);
             }
+            yield return BloodOnACurb(gc, side, heart);
             side.enabled = false;
             Instruments(gc, true);
             RemoveBodies(gc);
             w.GasClouds.Clear();
+        }
+
+        /// <summary>A pool whose middle is under the stones of a curb, which no ray meets: it lies on them, on the paving behind and in the gutter.</summary>
+        private IEnumerator BloodOnACurb(GameController gc, Camera side, Vector3 heart)
+        {
+            WorldLayout layout = gc.Session.World.Layout;
+            for (int i = 0; i < 16 * 130; i++)
+            {
+                Vector3 away = Quaternion.Euler(0f, i % 16 * 22.5f, 0f) * Vector3.forward, stone = heart + away * (1f + i / 16 * 0.1f);
+                Vec3 at = stone.ToSim();
+                if (Mathf.Abs(layout.KerbAt(at.X, at.Z) - 0.2f) > 0.08f) continue;
+                stone = Ground(gc, stone);
+                gc.Blood.Pool(stone + Vector3.up * 0.2f);
+                SideView(gc, side, stone, 2.2f, 1.5f, Bearing(-away));
+                yield return new WaitForSeconds(9f);
+                yield return Capture("bodies_63_blood_on_a_curb");
+                yield break;
+            }
+            Line("No curb is near enough for blood on its stones");
         }
     }
 }
