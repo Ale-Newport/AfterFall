@@ -359,14 +359,24 @@ namespace Afterfall.Presentation
             Burning(fire, true);
             bomb = GoesOff(gc, "smoke_bomb", bombAt);
             yield return UntilOff(bomb);
-            // By the light of the fire, and then of the moon: a car that waits behind the camera would outshine both.
-            var beams = gc.Fleet.GetComponentsInChildren<Light>(true).Where(l => l.name == "Headlights").ToList();
-            Line($"Headlights of the traffic near the smoke: {string.Join(", ", beams.Where(l => l.enabled && l.intensity > 0.05f).Select(l => $"{Vector3.Distance(l.transform.position, bombAt):0} m"))}");
-            foreach (Light l in beams) l.gameObject.SetActive(false);
+            // By the light of the fire, and then of the moon: a car that waits behind the camera would outshine both. Asked again
+            // before each picture, for the traffic gets its headlights only when the first car with lit lamps comes near.
+            var beams = new List<Light>();
+            void NoHeadlights()
+            {
+                List<Light> on = gc.Fleet.GetComponentsInChildren<Light>().Where(l => l.name == "Headlights").ToList();
+                List<string> lit = on.Where(l => l.enabled && l.intensity > 0.05f).Select(l => $"{Vector3.Distance(l.transform.position, bombAt):0} m").ToList();
+                Line($"Headlights of the traffic near the smoke, switched off: {(lit.Count > 0 ? string.Join(", ", lit) : "none")}");
+                foreach (Light l in on) l.gameObject.SetActive(false);
+                beams.AddRange(on);
+            }
+            NoHeadlights();
             yield return Pass(6f, 0.04f);
+            NoHeadlights();
             yield return Moment("fire_29_smoke_by_a_fire_night");
             Burning(fire, false);
             yield return Pass(3f, 0.04f);
+            NoHeadlights();
             yield return Moment("fire_30_smoke_moonlight");
             Time.captureDeltaTime = 0f;
             foreach (Light l in beams) l.gameObject.SetActive(true);
