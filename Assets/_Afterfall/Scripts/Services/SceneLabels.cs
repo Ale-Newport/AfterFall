@@ -130,7 +130,13 @@ namespace Afterfall.Services
         /// </summary>
         public bool Lead(int name, out float x, out float y, out float toX, out float toY)
         {
-            if (!(_names[name].Shown & Lead(_names[name], out x, out y, out toX, out toY))) return false;
+            return _names[name].Shown & Drawn(_names[name], out x, out y, out toX, out toY);
+        }
+
+        // As much of a line as is drawn: up to the first panel.
+        private bool Drawn(in Name n, out float x, out float y, out float toX, out float toY)
+        {
+            if (!Lead(n, out x, out y, out toX, out toY)) return false;
             foreach (PanelRect panel in _panels)
             {
                 if (!Cuts(x, y, toX, toY, panel, 0f, out float until)) continue;
@@ -183,7 +189,7 @@ namespace Afterfall.Services
             _spot[n.Key] = at;
             best.Shown = true;
             _taken.Add(new PanelRect(best.Left, best.Top, best.Wide, Line));
-            if (Lead(best, out float x, out float y, out float toX, out float toY)) _lines.Add((x, y, toX, toY));
+            if (Drawn(best, out float x, out float y, out float toX, out float toY)) _lines.Add((x, y, toX, toY));
             return best;
         }
 

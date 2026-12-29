@@ -288,6 +288,26 @@ namespace Afterfall.Tests
             }
         }
 
+        /// <summary>A machine under a panel with no room beside it is named above the panel. Its line ends there, so what lies under the panel keeps its place.</summary>
+        [Test]
+        public void ALineThatEndsAtAPanel_IsInNobodysWayBeyondIt()
+        {
+            var names = new SceneLabels();
+            names.Clear(1920f, 1080f);
+            var panel = new PanelRect(0f, 500f, 1920f, 20f);
+            names.KeepFree(panel);
+            // Room for a short name only.
+            names.KeepFree(new PanelRect(0f, 522f, 640f, 400f), false);
+            names.KeepFree(new PanelRect(760f, 522f, 1160f, 400f), false);
+            int furnace = names.Add(1, "Stone Furnace: No fuel at all!", 700f, 530f, SceneLabels.Rank.Stopped), mill = names.Add(2, "Mill", 700f, 525f, SceneLabels.Rank.Machine);
+            names.Place();
+            Assert.IsTrue(names.Find(furnace, out _, out float top) && top < panel.Y, "the long name stands above the panel");
+            Assert.IsTrue(names.Lead(furnace, out _, out _, out _, out float toY) && toY <= panel.Y + 1.5f, "its line ends at the panel");
+            Assert.IsTrue(names.Find(mill, out float left, out top));
+            Assert.AreEqual(525f, top, "nothing is drawn where the short one belongs");
+            Assert.AreEqual(700f - (4 * 7.4f + 10f) * 0.5f, left, 0.01f, "nor does it move aside");
+        }
+
         [Test]
         public void WhatIsOffTheScreen_TakesNoRoom()
         {
