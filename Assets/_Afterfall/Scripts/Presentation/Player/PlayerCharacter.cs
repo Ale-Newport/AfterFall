@@ -44,6 +44,7 @@ namespace Afterfall.Presentation
         /// <summary>Sits the survivor in a vehicle's seat: the controller is off and the body rides along, seated.</summary>
         public void SitIn(VehicleView v)
         {
+            LeaveBed();
             Vehicle = v;
             _cc.enabled = false;
             transform.SetParent(v.Seat, false);
@@ -129,6 +130,7 @@ namespace Afterfall.Presentation
 
         public void Teleport(Vector3 position)
         {
+            LeaveBed();
             LetGo();
             if (Flight != null && Flight.Active)
             {
@@ -474,13 +476,14 @@ namespace Afterfall.Presentation
                 Vehicle.SteeringHolds(out HandHold gripL, out HandHold gripR);
                 Rig.SetGrips(gripL, gripR);
                 Rig.SetDead(_gc.Session.Player.Vitals.IsDead);
+                Rig.Doze(_gc.Sleeping);
                 Rig.Animate(0f, false, true, dt);
                 _gc.Session.ReportPlayerTransform(transform.position.ToSim(), transform.eulerAngles.y, new PlayerActivity { Driving = true });
                 return;
             }
             PlayerState state = _gc.Session.Player;
             bool dead = state.Vitals.IsDead;
-            if (UpdateClimb(dt, dead)) return;
+            if (UpdateClimb(dt, dead) || UpdateBed(dt, dead)) return;
             Rig.SetDead(dead);
             ShowInHand();
             ShowPack();

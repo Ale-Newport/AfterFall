@@ -4,6 +4,7 @@ using Afterfall.Domain.AI;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Survival;
 using Afterfall.Domain.World;
+using Afterfall.Presentation.Art;
 using Afterfall.Presentation.UI;
 using Afterfall.Services;
 using UnityEngine;
@@ -114,13 +115,22 @@ namespace Afterfall.Presentation
             float tired = c.Fatigue;
             OpResult r = gc.StartSleep(s.SpotOn(bed), 7);
             Check(r.Ok && gc.Sleeping, $"The survivor falls asleep ({r.Message})");
-            yield return Seconds(1.5f);
+            for (float end = Time.realtimeSinceStartup + P(6f); !gc.Player.OnBed && Time.realtimeSinceStartup < end;) yield return null;
+            yield return Capture("condition_5_going_to_bed");
+            for (float end = Time.realtimeSinceStartup + P(6f); !gc.Sync.BodiesAway && Time.realtimeSinceStartup < end;) yield return null;
+            bool lies = LiesOn(gc.Player.Rig, bed, Berths.Of(s.Content.Building(bed.DefId), null), out string how);
+            Check(gc.Player.LiesInBed && lies, "The survivor lies in bed when it is dark: " + how);
+            yield return Seconds(1f);
             yield return Capture("condition_5_asleep");
             for (float end = Time.realtimeSinceStartup + P(90f); gc.Sleeping && Time.realtimeSinceStartup < end;) yield return null;
             double slept = s.World.Clock.GameHours - from;
             Check(!gc.Sleeping && slept > 6.0 && c.Fatigue < tired - 30f, $"Slept {slept:0.0} h in {gc.LastSleepSeconds:0.0} s, fatigue {tired:0} -> {c.Fatigue:0}");
             Check(!gc.Sync.BodiesAway && !(gc.Ui.CurrentWindow is SleepOverlay), "Awake: the bodies are back and the dark is gone");
-            yield return Seconds(1f);
+            yield return Seconds(0.5f);
+            yield return Capture("condition_6_getting_up");
+            for (float end = Time.realtimeSinceStartup + P(8f); gc.Player.Abed && Time.realtimeSinceStartup < end;) yield return null;
+            Check(!gc.Player.Abed && gc.GameplayInputActive, "On their feet beside the bed again");
+            yield return Seconds(0.4f);
             yield return Capture("condition_6_awake");
 
             // Danger in the night.
@@ -166,6 +176,7 @@ namespace Afterfall.Presentation
             p.Vitals.ResetForRespawn();
             p.Vitals.Wounds.Clear();
             s.World.RemoveStructure(bed.Id);
+            yield return SleeperShots(gc);
         }
     }
 }

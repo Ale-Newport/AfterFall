@@ -105,11 +105,14 @@ namespace Afterfall.Presentation.UI
             _tip.text = App.Input != null ? App.Input.Hint(Tips[_tipAt]) : Tips[_tipAt];
         }
 
-        private void DropCurtain()
+        private void DropCurtain() => LiftCurtain(1f);
+
+        /// <summary>The screen clears from <paramref name="dark"/> (1: black) to what is behind it.</summary>
+        internal void LiftCurtain(float dark)
         {
-            _curtainLeft = CurtainSeconds;
-            _curtain.style.opacity = 1f;
-            UiKit.Show(_curtain, true);
+            _curtainLeft = CurtainSeconds * dark;
+            _curtain.style.opacity = dark;
+            UiKit.Show(_curtain, dark > 0f);
         }
 
         /// <summary>Fades the loading page in over whatever is on the screen.</summary>

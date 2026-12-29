@@ -279,6 +279,7 @@ namespace Afterfall.Presentation
         /// <summary>Puts the body where the simulation has it, after a sleep; the agent finds the NavMesh again by itself.</summary>
         internal void PlaceAt(ColonistState s)
         {
+            OutOfBed();
             if (Agent != null) Agent.enabled = false;
             LastDestination = new Vector3(float.NaN, 0f, 0f);
             transform.SetPositionAndRotation(s.Position.ToUnity(), Quaternion.Euler(0f, s.Yaw, 0f));

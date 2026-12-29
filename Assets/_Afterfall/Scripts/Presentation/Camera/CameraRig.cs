@@ -231,8 +231,7 @@ namespace Afterfall.Presentation
             }
             else
             {
-                Vector3 anchor = _gc.Player.transform.position + Vector3.up * (_gc.Player.IsCrouching ? 1.15f : 1.6f);
-                _target.position = Vector3.Lerp(_target.position, anchor, 1f - Mathf.Exp(-20f * dt));
+                _target.position = Vector3.Lerp(_target.position, Anchor(), 1f - Mathf.Exp(-20f * dt));
             }
 
             if (!TacticalActive && _gc.LookInputActive)

@@ -67,6 +67,9 @@ namespace Afterfall.Presentation
         /// <summary>How far an infected holds its mouth open at least (0..1).</summary>
         public float Gape { get; set; }
 
+        /// <summary>The eyes stay shut and the face is at ease.</summary>
+        public bool Asleep { get; set; }
+
         /// <summary>How far the jaw of the dead hangs open.</summary>
         private float DeadOpen => _infected ? 0.3f : 0.25f;
 
@@ -82,7 +85,7 @@ namespace Afterfall.Presentation
 
             // Blinks: a quick close and a slower open every 2–6 s (more often when hurt).
             float blink = 0f;
-            if (dead) blink = 1f;
+            if (dead || Asleep) blink = 1f;
             else
             {
                 _nextBlink -= dt;
@@ -109,7 +112,7 @@ namespace Afterfall.Presentation
                 if (!dead) open = Mathf.Max(open, Gape);
             }
             else if (dead) open = DeadOpen;
-            else
+            else if (!Asleep)
             {
                 pain = Mathf.Clamp01(_pain);
                 _nextSmile -= dt;

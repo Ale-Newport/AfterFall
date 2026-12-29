@@ -77,8 +77,8 @@ namespace Afterfall.Presentation
         public string CurrentPrompt { get; private set; }
 
         public bool IsDead => Session.Player.Vitals.IsDead || Session.LeftFrom != null;
-        public bool GameplayInputActive => Running && !Backdrop && !Ui.AnyWindowOpen && !CameraRig.TacticalActive && !IsDead;
-        public bool LookInputActive => GameplayInputActive;
+        public bool GameplayInputActive => LookInputActive && !Player.Abed;
+        public bool LookInputActive => Running && !Backdrop && !Ui.AnyWindowOpen && !CameraRig.TacticalActive && !IsDead;
         public bool TacticalInputActive => Running && CameraRig.TacticalActive && !Ui.AnyWindowOpen && !Ui.Typing;
         public bool PlacementInputActive => Running && Build.IsPlacing && !Ui.AnyWindowOpen && !IsDead;
 
@@ -576,7 +576,7 @@ namespace Afterfall.Presentation
         private void UpdateInputMaps()
         {
             // Never both: the same keys move the survivor and the strategic camera, and only one of them would get each press.
-            Input.SetMode(GameplayInputActive, TacticalInputActive);
+            Input.SetMode(LookInputActive, TacticalInputActive);
         }
 
         private void UpdateCursor()
@@ -1016,6 +1016,7 @@ namespace Afterfall.Presentation
 
         public void ToggleFlight()
         {
+            Player.LeaveBed();
             Player.Flight.Toggle(out string message);
             if (!string.IsNullOrEmpty(message)) Toast(message, Player.Flight.Active || message == "Landed." ? Severity.Info : Severity.Warning);
         }

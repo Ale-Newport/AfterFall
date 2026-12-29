@@ -29,7 +29,7 @@ namespace Afterfall.Presentation
 
         public bool HoldToInteract => false;
         public bool PrimaryHarvests => false;
-        public Vector3 FocusPoint => transform.position + Vector3.up * 1.4f;
+        public Vector3 FocusPoint => Abed ? _sleeper.Middle : transform.position + Vector3.up * 1.4f;
         public bool OnNavMesh => Agent != null && Agent.enabled && Agent.isOnNavMesh;
 
         /// <summary>Look of a colonist; <paramref name="variant"/> is 0..2 (different face, hair and clothes each).</summary>
@@ -157,6 +157,7 @@ namespace Afterfall.Presentation
             if (down && !Rig.IsDead)
             {
                 // The body that is laid there later lies the way they faced (WorldSync.Lay), however far this one has turned.
+                OutOfBed(Quaternion.Euler(0f, c.Yaw, 0f));
                 transform.rotation = Quaternion.Euler(0f, c.Yaw, 0f);
                 Rig.LieAs(CorpseRules.PoseSeed(CorpseRules.LookOf(c)), c.Fall, c.FellForward);
             }
@@ -172,6 +173,7 @@ namespace Afterfall.Presentation
             // Behind a door there is nobody to see, to talk to or to walk into.
             bool hidden = !c.Recruited && _gc.Session.Colony.IsHidden(c);
             if (hidden != _hidden) Hide(hidden);
+            if (GoesToBed(c)) return;
             // In the large region the NavMesh follows the survivor: an agent whose tile went away is
             // taken off and placed again when the NavMesh is back under it.
             if (Agent.enabled && _gc.NavReady && !Agent.isOnNavMesh) Agent.enabled = false;
@@ -302,6 +304,8 @@ namespace Afterfall.Presentation
         public bool Step(ColonistState c, float speed, float arriveDistance, float dt)
         {
             ColonistView v = _gc.Sync != null ? _gc.Sync.ColonistViewOf(c.Id) : null;
+            // Not before they are out of bed and on their feet.
+            if (v != null && v.Abed) return Vec3.DistanceXZ(c.Position, c.MoveTarget) <= arriveDistance;
             if (v == null || !v.OnNavMesh) return _fallback.Step(c, speed, arriveDistance, dt);
             Vector3 target = c.MoveTarget.ToUnity();
             Vector3 flat = v.transform.position - target;
