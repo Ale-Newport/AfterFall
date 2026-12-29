@@ -58,6 +58,9 @@ namespace Afterfall.Presentation
             go.transform.SetParent(_parent, false);
             var l = go.AddComponent<Light>();
             l.type = LightType.Point;
+            // Out of an opening it falls nearly as far to the sides as ahead.
+            l.spotAngle = 165f;
+            l.innerSpotAngle = 110f;
             l.color = FireMaterials.Warm;
             l.shadows = LightShadows.None;
             l.shadowStrength = 0.85f;
@@ -119,6 +122,9 @@ namespace Afterfall.Presentation
                 }
                 s.Light.transform.position = s.Fire.LightAt;
                 s.Light.range = s.Fire.Reach;
+                LightType type = s.Fire.Enclosed ? LightType.Spot : LightType.Point;
+                if (s.Light.type != type) s.Light.type = type;
+                if (s.Fire.Enclosed) s.Light.transform.rotation = s.Fire.transform.rotation;
                 s.Light.color = FireMaterials.Warm;
                 s.Light.intensity = s.Fire.Candela * s.Power;
                 LightShadows cast = s.Fire == shadows ? LightShadows.Soft : LightShadows.None;

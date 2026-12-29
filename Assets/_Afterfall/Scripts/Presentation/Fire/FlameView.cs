@@ -63,6 +63,9 @@ namespace Afterfall.Presentation
         /// <summary>Its light may throw shadows: it stands free, with nothing of its own in front of it.</summary>
         internal bool Free { get; private set; }
 
+        /// <summary>It burns behind an opening: its light falls out to the front, along its z, and not through its back onto the wall it stands at.</summary>
+        internal bool Enclosed { get; private set; }
+
         internal Vector3 LightAt => transform.TransformPoint(_lightAt);
 
         /// <summary>Metres from its light within which nothing throws a shadow: what the fire itself lies in does not, or the bars of a basket would lie on the ground as a wheel.</summary>
@@ -91,6 +94,7 @@ namespace Afterfall.Presentation
             f._lightAt = lightAt;
             f.Reach = reach;
             f.Free = shape == FireShape.Campfire || shape == FireShape.Brazier || shape == FireShape.Pyre;
+            f.Enclosed = shape == FireShape.Hearth || shape == FireShape.StoveWindow || shape == FireShape.Furnace;
             f._wind = f.Free || shape == FireShape.Grill ? 1f : 0f;
             // Many thin puffs that begin wide, still in the flames: few and small ones would hang over the fire as single balls.
             f._smokeAt = new Vector3(0f, 0.4f, 0f);
