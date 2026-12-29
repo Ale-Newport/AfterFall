@@ -14,7 +14,6 @@ namespace Afterfall.Presentation
         private readonly Dictionary<StreetTraffic.Car, VehicleView.Commuter> _drivers = new Dictionary<StreetTraffic.Car, VehicleView.Commuter>();
         private readonly List<District> _leave = new List<District>();
         private readonly List<StreetTraffic.Car> _departures = new List<StreetTraffic.Car>();
-        private Material[] _lenses;
         internal bool HasCrossing(District area) => _streets.TryGetValue(area, out var view) && view.Walker != null;
         internal StreetPedestrian WalkerAt(District area) => HasCrossing(area) ? _streets[area].Walker.GetComponent<StreetPedestrian>() : null;
         internal Transform LocalBody(StreetTraffic.Car car) => _drivers.TryGetValue(car, out var view) ? view.Root : null;
@@ -22,7 +21,6 @@ namespace Afterfall.Presentation
         private void ReleaseDistricts()
         {
             foreach (var item in _streets.Values) item.Release();
-            if (_lenses != null) foreach (var m in _lenses) Destroy(m);
         }
 
         // Only construct one new street assembly or pedestrian per frame. Separate
@@ -32,6 +30,7 @@ namespace Afterfall.Presentation
             StreetTraffic traffic = _game.Session.Traffic;
             Vec3 eye = _game.Session.Player.Position;
             var layout = _game.Session.World.Layout;
+            SignalLenses.Follow(SkyRig.Exposure);
             _leave.Clear();
             _departures.Clear();
             District add = null;
@@ -39,7 +38,7 @@ namespace Afterfall.Presentation
             foreach (var item in _streets)
             {
                 if (Vec3.DistanceXZ(eye, item.Key.A) > 222) _leave.Add(item.Key);
-                else item.Value.Show(layout, now, _lenses, eye.ToUnity());
+                else item.Value.Show(layout, now, eye.ToUnity());
             }
             foreach (var area in _leave)
             {
@@ -57,15 +56,9 @@ namespace Afterfall.Presentation
             }
             if (add != null)
             {
-                if (_lenses == null)
-                {
-                    _lenses = new Material[3];
-                    Color[] colors = { new Color(1f, .022f, .01f), new Color(1f, .48f, .015f), new Color(.02f, 1f, .34f) };
-                    for (int i = 0; i < 3; i++) _lenses[i] = MaterialLibrary.EmissiveInstance(colors[i], colors[i] * 2.8f);
-                }
                 if (_streets.TryGetValue(add, out var other)) other.AddWalker();
-                else _streets[add] = new Intersection(transform, layout, add, _lenses);
-                _streets[add].Show(layout, now, _lenses, eye.ToUnity());
+                else _streets[add] = new Intersection(transform, layout, add);
+                _streets[add].Show(layout, now, eye.ToUnity());
             }
 
             StreetTraffic.Car arrival = null;
@@ -111,7 +104,7 @@ namespace Afterfall.Presentation
             private bool _visible;
             private readonly Quaternion _out, _back;
 
-            internal Intersection(Transform parent, WorldLayout layout, District area, Material[] lenses)
+            internal Intersection(Transform parent, WorldLayout layout, District area)
             {
                 _area = area;
                 _root = new GameObject("Crossing " + area.Key).transform;
@@ -178,7 +171,7 @@ namespace Afterfall.Presentation
                     if (lights[i].VertexCount == 0) continue;
                     _owned[i] = lights[i].Build("Signal lenses");
                     lights[i].Recycle();
-                    _lamps[i] = Shapes.Mesh(_root, "Aspects", _owned[i], lenses[i == 2 ? 2 : 0], Vector3.zero, null, false).GetComponent<MeshRenderer>();
+                    _lamps[i] = Shapes.Mesh(_root, "Aspects", _owned[i], SignalLenses.Of(i == 2 ? 2 : 0), Vector3.zero, null, false).GetComponent<MeshRenderer>();
                 }
             }
 
@@ -191,7 +184,7 @@ namespace Afterfall.Presentation
                 Walker.gameObject.AddComponent<StreetPedestrian>().Initialize(_area);
             }
 
-            internal void Show(WorldLayout layout, double now, Material[] lenses, Vector3 playerPosition)
+            internal void Show(WorldLayout layout, double now, Vector3 playerPosition)
             {
                 Vector3 origin = _area.A.ToUnity();
                 if (_root.position != origin) _root.position = origin;
@@ -206,7 +199,7 @@ namespace Afterfall.Presentation
                     if (i == 0) _primary = phase;
                     else _secondary = phase;
                     _lamps[i].transform.localPosition = Vector3.up * ((1 - phase) * .43f);
-                    _lamps[i].sharedMaterial = lenses[phase];
+                    _lamps[i].sharedMaterial = SignalLenses.Of(phase);
                 }
                 for (int i = 0; i < _glints.Length; i++)
                 {

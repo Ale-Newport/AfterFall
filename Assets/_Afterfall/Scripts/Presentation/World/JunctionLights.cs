@@ -6,7 +6,6 @@ namespace Afterfall.Presentation
     // One set per streamed intersection. Reuse the same lit inserts for all eight signal heads.
     internal sealed class JunctionLights
     {
-        private readonly Material[] _lenses = new Material[3];
         private readonly Transform[] _poles = new Transform[4];
         private readonly Transform[] _heads = new Transform[4];
         private readonly GameObject[] _walk = new GameObject[4], _wait = new GameObject[4];
@@ -23,9 +22,6 @@ namespace Afterfall.Presentation
         {
             _root = new GameObject("Northbridge crossing");
             _root.transform.SetParent(parent, false);
-            var colors = new[] { new Color(1f, .022f, .01f), new Color(1f, .48f, .015f), new Color(.02f, 1f, .34f) };
-            for (int i = 0; i < 3; i++)
-                _lenses[i] = MaterialLibrary.EmissiveInstance(colors[i], colors[i] * 2.8f);
             for (int i = 0; i < _glints.Length; i++) WetMirrors.Others.Add(_glints[i] = new Glint());
             for (int arm = 0; arm < 4; arm++)
             {
@@ -37,7 +33,7 @@ namespace Afterfall.Presentation
                 for (int i = 0; i < 2; i++)
                 {
                     var p = new Vector3(i == 0 ? 0 : 4.95f, i == 0 ? 3.13f : 5.25f, .412f);
-                    _discs[arm, i] = Shapes.Part(heads, "Lens", MeshFactory.Cylinder(16), _lenses[0], p,
+                    _discs[arm, i] = Shapes.Part(heads, "Lens", MeshFactory.Cylinder(16), SignalLenses.Of(0), p,
                         new Vector3(.273f, .018f, .273f), Quaternion.Euler(90, 0, 0), false).GetComponent<MeshRenderer>();
                 }
                 var walk = Child(pole, "Walk");
@@ -48,9 +44,9 @@ namespace Afterfall.Presentation
                 foreach (float side in new[] { 1f, -1f })
                 {
                     float x = side > 0 ? .17f : 13.07f;
-                    Shapes.Mesh(walk, "Walk", MeshFactory.Box(new Vector3(.04f, .21f, .21f)), _lenses[2],
+                    Shapes.Mesh(walk, "Walk", MeshFactory.Box(new Vector3(.04f, .21f, .21f)), SignalLenses.Of(2),
                         new Vector3(x, 2.05f, 0), Quaternion.Euler(45, 0, 0), false);
-                    Shapes.Mesh(wait, "Stop", MeshFactory.Box(new Vector3(.04f, .105f, .315f)), _lenses[0],
+                    Shapes.Mesh(wait, "Stop", MeshFactory.Box(new Vector3(.04f, .105f, .315f)), SignalLenses.Of(0),
                         new Vector3(x, 2.05f, 0), null, false);
                 }
             }
@@ -81,7 +77,7 @@ namespace Afterfall.Presentation
                 {
                     _shown[arm] = phase;
                     _heads[arm].localPosition = Vector3.up * ((1 - phase) * .39f);
-                    _discs[arm, 0].sharedMaterial = _discs[arm, 1].sharedMaterial = _lenses[phase];
+                    _discs[arm, 0].sharedMaterial = _discs[arm, 1].sharedMaterial = SignalLenses.Of(phase);
                 }
                 for (int i = 0; i < 2; i++)
                 {
@@ -100,7 +96,6 @@ namespace Afterfall.Presentation
         internal void Dispose()
         {
             foreach (Glint g in _glints) WetMirrors.Others.Remove(g);
-            foreach (var m in _lenses) Object.Destroy(m);
             if (_root != null) Object.Destroy(_root);
         }
     }
