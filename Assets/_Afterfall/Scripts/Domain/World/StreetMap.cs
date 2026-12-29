@@ -17,11 +17,15 @@ namespace Afterfall.Domain.World
         public readonly struct Door
         {
             /// <summary>How many can wait before a door without standing in each other.</summary>
-            public const int Places = 6;
+            public const int Places = 9;
 
             /// <summary>Where the first of them stands: so far toward the handle from the middle of the doorway, and so far out from the wall.</summary>
             public const float Aside = .6f, Out = .8f;
             private const float Apart = .78f, OtherSide = .05f, Beside = .85f;
+
+            /// <summary>No more than so many stand behind one another; and whoever is this far to the side of a doorway and out from the wall may be there for it.</summary>
+            private const int Rows = 5;
+            internal const float Wide = 4.4f, Deep = 6.8f;
 
             public readonly Vec3 Step, Kerb;
 
@@ -76,7 +80,7 @@ namespace Afterfall.Domain.World
                 if (!Real) return Step;
                 before = Math.Max(0, Math.Min(Places - 1, before));
                 // Never out into the road.
-                int rows = Math.Max(2, 1 + (int)((Vec3.DistanceXZ(Middle, Kerb) - Out) / Apart)), row = before % rows;
+                int rows = Math.Min(Rows, Math.Max(2, 1 + (int)((Vec3.DistanceXZ(Middle, Kerb) - Out) / Apart))), row = before % rows;
                 return Middle + WorldGenerator.Rotate(new Vec3((row % 2 == 0 ? Aside : OtherSide) + before / rows * Beside, 0f, Out + Apart * row), Yaw);
             }
 
@@ -245,10 +249,9 @@ namespace Afterfall.Domain.World
         /// <summary>The door somebody at a point stands before, waits for or came out of; false where there is none.</summary>
         public bool DoorAt(Vec3 at, out Door door)
         {
-            const float reach = Door.Out + Door.Places;
             door = default;
             _near.Clear();
-            DoorsNear(at, reach, _near);
+            DoorsNear(at, Door.Deep, _near);
             float best = float.MaxValue;
             foreach (Door d in _near)
             {
@@ -257,7 +260,7 @@ namespace Afterfall.Domain.World
                 {
                     // Whoever stands three doorsteps out is still straight before their own door.
                     Vec3 from = d.Local(at);
-                    if (from.X < -1.6f || from.X > 2.8f || from.Z < -1f || from.Z > reach) continue;
+                    if (from.X < -1.6f || from.X > Door.Wide || from.Z < -1f || from.Z > Door.Deep) continue;
                     off = Math.Abs(from.X - Door.Aside) + from.Z * .2f;
                 }
                 else if ((off = Vec3.DistanceXZ(d.Step, at)) > 3f) continue;
@@ -273,8 +276,10 @@ namespace Afterfall.Domain.World
         /// <summary>Adds every entrance within <paramref name="radius"/> of a point.</summary>
         public void DoorsNear(Vec3 at, float radius, List<Door> into)
         {
-            int x0 = WorldLayout.ChunkOf(at.X - radius), x1 = WorldLayout.ChunkOf(at.X + radius);
-            int z0 = WorldLayout.ChunkOf(at.Z - radius), z1 = WorldLayout.ChunkOf(at.Z + radius);
+            // A door belongs to the chunk its house has its middle in, and the front of that may be beyond the border.
+            float reach = radius + Overhang;
+            int x0 = WorldLayout.ChunkOf(at.X - reach), x1 = WorldLayout.ChunkOf(at.X + reach);
+            int z0 = WorldLayout.ChunkOf(at.Z - reach), z1 = WorldLayout.ChunkOf(at.Z + reach);
             for (int z = z0; z <= z1; z++)
                 for (int x = x0; x <= x1; x++)
                 {

@@ -98,7 +98,7 @@ namespace Afterfall.Domain.Colony
                 c.Status = Running;
                 return true;
             }
-            if (c.HasMoveTarget && Vec3.DistanceXZ(c.Position, c.MoveTarget) < 1.6f && Streets.AtDoor(c.MoveTarget)) streets.Hidden.Add(id);
+            if (c.HasMoveTarget && Vec3.DistanceXZ(c.Position, c.MoveTarget) < 1.6f && Streets.RunsToDoor(c.MoveTarget)) streets.Hidden.Add(id);
             c.HasMoveTarget = false;
             // Arms round their knees, unless there is a door between them and it.
             c.Activity = ColonistActivity.Resting;
@@ -108,7 +108,7 @@ namespace Afterfall.Domain.Colony
 
         private void RunFrom(ColonistState c, Vec3 from)
         {
-            if (!Streets.Refuge(c.Position, from, out Vec3 to))
+            if (!Streets.Refuge(c.Position, from, c.Id.Value, out Vec3 to))
             {
                 // Nowhere to go but home, if home is not where it comes from.
                 to = c.Anchor;

@@ -89,6 +89,24 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void AsManyAsThereArePlacesForAllGetIn([Values(.45f, 1.9f)] float depth, [Values(1.6f, 5f)] float pavement)
+        {
+            var door = new Doorway { Depth = depth };
+            var map = new StreetMap.Door(default, new Vec3(0, 0, pavement), 0f, "test", false, default, 0f);
+            var all = new List<Doorway.Guest>();
+            Seen seen = Watch(door, t =>
+            {
+                if (all.Count >= StreetMap.Door.Places || t < all.Count * .2f) return;
+                Vec3 at = map.Local(map.Place(all.Count));
+                all.Add(door.GoIn(at.X, at.Z, true));
+            });
+            TestContext.WriteLine($"{all.Count} in within {seen.Seconds:0.0} s, never nearer than {seen.Closest:0.00} m");
+            Assert.AreEqual(StreetMap.Door.Places, all.Count);
+            Assert.IsTrue(all.All(g => g.Done && g.Z < 0f), "Nobody is gone from the pavement before they are in");
+            Assert.Greater(seen.Closest, .38f);
+        }
+
+        [Test]
         public void SomebodyComesOutAndCatchesUpWithTheStreet([Values(.45f, 1.9f)] float depth)
         {
             var door = new Doorway { Depth = depth };

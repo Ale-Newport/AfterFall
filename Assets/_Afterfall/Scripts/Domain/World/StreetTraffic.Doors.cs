@@ -42,6 +42,30 @@ namespace Afterfall.Domain.World
         private static Vec3 Goal(StreetPerson p) => p.Path.Count > 0 ? p.Path[p.Path.Count - 1] : p.At;
 
         /// <summary>
+        /// The first place before a door that belongs to nobody else: neither to a walker or driver but <paramref name="walker"/>, nor
+        /// to somebody with a name but the one with this id. Those who went in come out at theirs again; when there is no other left
+        /// one of those is taken, and only when all of them are taken by people on their way do two share the last.
+        /// </summary>
+        private Vec3 FreePlace(StreetMap.Door door, StreetPerson walker, long who)
+        {
+            if (!door.Real) return door.Step;
+            for (int round = 0; round < 2; round++)
+                for (int i = 0; i < StreetMap.Door.Places; i++)
+                    if (!Taken(door.Place(i), walker, who, round == 0)) return door.Place(i);
+            return door.Place(StreetMap.Door.Places - 1);
+        }
+
+        private bool Taken(Vec3 place, StreetPerson walker, long who, bool inside)
+        {
+            foreach (StreetPerson other in _fall.People)
+                if (other != walker && other.ToDoor && (inside || other.Path.Count > 0) && Vec3.DistanceXZ(Goal(other), place) < .2f) return true;
+            foreach (KeyValuePair<long, double> kv in _fall.Scared)
+                if (kv.Key != who && _world.Colonists.TryGetValue(new EntityId(kv.Key), out ColonistState c) && (c.HasMoveTarget || (inside && _fall.Hidden.Contains(kv.Key))) &&
+                    Vec3.DistanceXZ(c.MoveTarget, place) < .2f) return true;
+            return false;
+        }
+
+        /// <summary>
         /// Somebody has come to a door. If it is locked they try it for a moment and will run on, and whoever was running to the same
         /// door turns to another at once. False when it lets them in, or they were not going to a door at all.
         /// </summary>

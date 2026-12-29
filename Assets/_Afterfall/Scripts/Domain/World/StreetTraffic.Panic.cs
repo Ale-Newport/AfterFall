@@ -471,17 +471,10 @@ namespace Afterfall.Domain.World
         /// <summary>To the door along the pavement, and there behind those who are on their way to it already.</summary>
         private void TakeDoor(StreetPerson p, StreetMap.Door door)
         {
-            int place = 0;
-            for (bool taken = door.Real; taken && place < StreetMap.Door.Places - 1;)
-            {
-                taken = false;
-                foreach (StreetPerson other in _fall.People)
-                    if (other != p && other.ToDoor && Vec3.DistanceXZ(Goal(other), door.Place(place)) < .2f) taken = true;
-                if (taken) place++;
-            }
+            Vec3 place = FreePlace(door, p, 0);
             p.Path.Clear();
             p.Path.Add(door.Kerb);
-            p.Path.Add(door.Place(place));
+            p.Path.Add(place);
             p.ToDoor = true;
         }
 

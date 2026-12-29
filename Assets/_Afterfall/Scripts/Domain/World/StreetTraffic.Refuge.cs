@@ -38,15 +38,15 @@ namespace Afterfall.Domain.World
         public static bool InTheWay(Vec3 at, Vec3 goal, Vec3 threat) => Towards(at, goal, threat, 14f);
 
         /// <summary>
-        /// Where someone who lives here should run: the step of the nearest door that opens and is not on the threat's side, or else
-        /// along the street or over open ground away from it. False when every way is worse than staying.
+        /// Where someone who lives here (<paramref name="who"/>, by id) should run: before the nearest door that opens and is not on
+        /// the threat's side, or else along the street or over open ground away from it. False when every way is worse than staying.
         /// </summary>
-        public bool Refuge(Vec3 at, Vec3 from, out Vec3 to)
+        public bool Refuge(Vec3 at, Vec3 from, long who, out Vec3 to)
         {
             Vec3 away = at - from;
             away.Y = 0;
             away = away.Normalized;
-            if (NearestDoor(at, away, from, true, null, out StreetMap.Door door)) to = door.Step;
+            if (NearestDoor(at, away, from, true, null, out StreetMap.Door door)) to = FreePlace(door, null, who);
             else if (!OpenStreet(at, from, away, out to) && !OpenGround(at, away, out to))
             {
                 to = at;
@@ -91,6 +91,16 @@ namespace Afterfall.Domain.World
             _map.DoorsNear(at, 1.6f, _doors);
             foreach (StreetMap.Door d in _doors)
                 if (Opens(d)) return true;
+            return false;
+        }
+
+        /// <summary>Whether a point is one of the places before a door that opens where those stand who run to it.</summary>
+        public bool RunsToDoor(Vec3 goal)
+        {
+            if (AtDoor(goal)) return true;
+            if (!DoorAt(goal, out StreetMap.Door door) || !Opens(door)) return false;
+            for (int i = 0; i < StreetMap.Door.Places; i++)
+                if (Vec3.DistanceXZ(door.Place(i), goal) < .1f) return true;
             return false;
         }
 

@@ -96,6 +96,71 @@ namespace Afterfall.Tests.EditMode
                 }
         }
 
+        [Test]
+        public void EveryDoorOfTheCoastIsFoundFromEveryPlaceBeforeIt()
+        {
+            GameSession g = OutbreakTests.Start(OutbreakMode.FirstDays, 20261107, .25f);
+            WorldLayout layout = g.World.Layout;
+            var map = new StreetMap(layout);
+            var doors = new List<StreetMap.Door>();
+            int looked = 0, windows = 0, across = 0;
+            // One crossing in forty: the wards, the towns down the coast and the villages.
+            foreach (StreetTraffic.District area in g.Traffic.Districts.Where((_, i) => i % 40 == 0))
+            {
+                for (int z = -1; z <= 1; z++)
+                    for (int x = -1; x <= 1; x++) layout.EnsureChunk(WorldLayout.ChunkOf(area.A.X) + x, WorldLayout.ChunkOf(area.A.Z) + z);
+                doors.Clear();
+                map.DoorsNear(area.A, 90, doors);
+                foreach (StreetMap.Door door in doors.Where(d => d.Real))
+                {
+                    looked++;
+                    PlacedPlan house = House(g, door);
+                    // Its house may stand on the other side of the border between two chunks.
+                    if (WorldLayout.ChunkOf(door.Step.X) != WorldLayout.ChunkOf(door.House.X) || WorldLayout.ChunkOf(door.Step.Z) != WorldLayout.ChunkOf(door.House.Z)) across++;
+                    for (int i = 0; i < StreetMap.Door.Places; i++)
+                    {
+                        Assert.IsTrue(map.DoorAt(door.Place(i), out StreetMap.Door same) && same.Same(door), $"Place {i} of {door.Key}");
+                        Assert.IsFalse(map.Inside(door.Place(i), .2f), $"Place {i} of {door.Key} is in a house");
+                        Assert.IsTrue(g.Traffic.GoodToStand(door.Place(i), door.Place(i)), $"Place {i} of {door.Key} is in the road");
+                    }
+                    if (door.Window == 0f) continue;
+                    windows++;
+                    StreetFront front = BuildingPlans.FrontOf(house.Plan);
+                    Assert.IsTrue(front.TallFront, door.Key);
+                    float at = WorldGenerator.Rotate(new Vec3(door.At(door.Window, 0f).X - house.Origin.X, 0f, door.At(door.Window, 0f).Z - house.Origin.Z), -house.Yaw).X;
+                    Assert.IsTrue(front.Bays.Any(bay => Math.Abs(bay - at) < .3f), $"{door.Key}: no window at {at:0.0}");
+                }
+            }
+            TestContext.WriteLine($"{looked} doors, {across} across a border, {windows} beside a shop's window");
+            Assert.Greater(looked, 200);
+            Assert.Greater(across, 5);
+            Assert.Greater(windows, 10);
+        }
+
+        [Test]
+        public void PeopleWithNamesWaitBehindOneAnotherToo()
+        {
+            GameSession g = StreetPanicTests.City(out StreetTraffic.District area);
+            List<ColonistState> named = g.World.Colonists.Values.Where(c => !c.Recruited && SurvivorSeeds.OfTheStreets(c.SeedKey)).OrderBy(c => Vec3.DistanceXZ(c.Position, area.A)).Take(5).ToList();
+            for (int i = 0; i < named.Count; i++) named[i].Position = g.World.Layout.Ground(area.A.X + i * .9f, area.A.Z);
+            g.EmitNoise(g.Player.Position, 60, "gunshot");
+            int together = 0;
+            for (int i = 0; i < 200; i++)
+            {
+                TestSupport.Run(g, .1);
+                List<Vec3> goals = named.Where(c => c.HasMoveTarget && g.Traffic.RunsToDoor(c.MoveTarget)).Select(c => c.MoveTarget)
+                    .Concat(g.Traffic.People.Where(p => p.Mood == StreetMood.Flee && p.ToDoor && p.Path.Count > 0).Select(p => p.Path.Last())).ToList();
+                for (int a = 0; a < goals.Count; a++)
+                    for (int b = 0; b < a; b++)
+                    {
+                        Assert.Greater(Vec3.DistanceXZ(goals[a], goals[b]), .75f, "Nobody runs to where somebody else will stand");
+                        if (Vec3.DistanceXZ(goals[a], goals[b]) < 4f) together++;
+                    }
+            }
+            Assert.Greater(together, 0, "Two of them ran to the same door");
+            Assert.IsTrue(named.All(g.Colony.IsHidden), "And all of them got behind one");
+        }
+
         /// <summary>So many people more on foot in one spot, frightened now.</summary>
         private static List<StreetPerson> Crowd(GameSession g, Vec3 at, int count)
         {
@@ -170,6 +235,27 @@ namespace Afterfall.Tests.EditMode
                 Assert.IsTrue(g.Traffic.DoorAt(someone.At, out StreetMap.Door inside));
                 Assert.IsTrue(g.Traffic.Opens(inside), "Behind a door that opens");
             }
+        }
+
+        [Test]
+        public void ACrowdAtLockedDoorsGoesOnTheSameAfterAReload()
+        {
+            GameSession g = StreetPanicTests.City(out StreetTraffic.District area);
+            List<StreetMap.Door> doors = DoorsAround(g, area.A, 90);
+            for (int i = 0; i < doors.Count; i += 2)
+            {
+                if (g.World.StructureAtKey(doors[i].Key) == null) g.City.SeedFloors(House(g, doors[i]), 0, 0);
+                g.World.StructureAtKey(doors[i].Key).DoorLocked = true;
+            }
+            Crowd(g, area.A, 9);
+            g.EmitNoise(g.Player.Position, 60, "gunshot");
+            // Saved while somebody has a hand on a handle.
+            for (int i = 0; i < 400 && !g.Traffic.People.Any(p => p.AtShutDoor); i++) TestSupport.Run(g, .05);
+            Assert.IsTrue(g.Traffic.People.Any(p => p.AtShutDoor && p.Shut.Count > 0));
+            GameSession copy = OutbreakTests.Reload(g);
+            TestSupport.Run(g, 40);
+            TestSupport.Run(copy, 40);
+            Assert.AreEqual(OutbreakTests.Payload(g), OutbreakTests.Payload(copy));
         }
 
         [Test]
