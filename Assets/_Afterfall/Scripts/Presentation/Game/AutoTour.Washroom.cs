@@ -70,7 +70,10 @@ namespace Afterfall.Presentation
             StandAndLook(gc, stand + across * 1.2f + Vector3.up * 0.3f, at + Vector3.up * 0.5f);
             gc.CameraRig.Look(face + 180f - 15f, 14f);
             yield return Seconds(0.8f);
+            Vector3 middle = at + Vector3.up * 0.65f;
+            FilmAt(gc, middle, new[] { middle, middle - across * 1.2f, middle + across * 1.4f }, 4.2f, 1.4f, face, 54f, "washroom", inTheWood: true);
             yield return Capture("21h_a_washroom_with_running_water");
+            Film(gc, false);
 
             // Packed up one at a time, each comes back whole; the pump stays.
             back = PackUpEach(s, bag, placed);

@@ -21,6 +21,17 @@ namespace Afterfall.Tests
         private static void StandBy(GameSession s, VehicleState v) => s.Player.Position = v.Position + new Vec3(1.8f, 0f, 0f);
 
         [Test]
+        public void TheSurvivorGetsOnAndOffTheAtv()
+        {
+            GameSession s = TestSupport.NewSession();
+            VehicleState atv = Seeded(s, "vehicle:dawson_atv");
+            StandBy(s, atv);
+            StringAssert.Contains("get on the ATV", s.Vehicles.Enter(atv.Id).Message);
+            StringAssert.Contains("get off", s.Vehicles.Exit().Message);
+            Assert.AreEqual("get into", VehicleWords.Enter(TestSupport.Content.Vehicle("sedan")));
+        }
+
+        [Test]
         public void NewGame_PlacesFourAbandonedVehicles_EachReachedADifferentWay()
         {
             GameSession s = TestSupport.NewSession();

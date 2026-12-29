@@ -66,12 +66,12 @@ namespace Afterfall.Tests.EditMode
                     float a = i / 24f * MathF.PI * 0.9f;
                     var from = new Vector3(d.Side * (f.Side + 0.4f + MathF.Sin(a) * 1.8f), 0f, d.Front - length * 0.5f + MathF.Cos(a) * 2.2f);
                     if (ToLeaf(f, d, from) < Body) continue;
-                    bool past = CarReach.Past(f, d, Open, Body, from, spot, out Vector3 by);
+                    bool past = CarReach.Past(f, d, Open, Body, from, spot, out Vector3 by, out Vector3 then);
                     if (past) round++;
-                    Vector3[] way = past ? new[] { from, by, spot } : new[] { from, spot };
+                    Vector3[] way = past ? new[] { from, by, then, spot } : new[] { from, spot };
                     for (int k = 1; k < way.Length; k++)
                         for (float t = 0f; t <= 1f; t += 0.05f)
-                            Assert.Greater(ToLeaf(f, d, Vector3.Lerp(way[k - 1], way[k], t)), Body * 0.5f, $"from {from} {(past ? "round the leaf" : "straight")}: no way through it, at most a shoulder that slides along");
+                            Assert.Greater(ToLeaf(f, d, Vector3.Lerp(way[k - 1], way[k], t)), Body, $"from {from} {(past ? "round the leaf" : "straight")}: keep the body clear of the door");
                 }
                 Assert.That(round, Is.InRange(4, 20), "from before the leaf one goes round it, from behind it straight");
             }

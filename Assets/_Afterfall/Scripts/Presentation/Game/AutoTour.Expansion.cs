@@ -354,11 +354,23 @@ namespace Afterfall.Presentation
 
             // The glovebox, through the open door: the car's key is inside.
             Check(s.Vehicles.SetGlovebox(car.Id, true).Ok && car.GloveboxOpen, "Opened the glovebox through the open front door");
-            bool opening = view.ReachIn(gc.Player.transform.position, out Vector3 inside, out _, out Vector3 reach);
+            bool opening = view.ReachIn(gc.Player.transform.position, out Vector3 inside, out _, out _, out Vector3 reach);
             Vector3 carWas = view.transform.position;
             gc.OpenVehicle(view, Afterfall.Presentation.UI.VehicleWindow.Mode.Glovebox);
-            yield return Until(() => gc.Player.Rig.Action == BodyAction.Search, 4f);
-            yield return Seconds(1f);
+            float drift = 0f;
+            void MeasureDrift() => drift = Mathf.Max(drift, Vector3.Distance(carWas, view.transform.position));
+            yield return Until(() =>
+            {
+                MeasureDrift();
+                return gc.Player.Rig.Action == BodyAction.Search;
+            }, 4f);
+            float stop = Time.time + 1f;
+            while (Time.time < stop)
+            {
+                MeasureDrift();
+                yield return null;
+            }
+            Check(drift < 0.02f, $"The parked sedan stays put while the survivor walks around the open door and searches (maximum movement {drift * 100f:0.0} cm)");
             float beside = Vector3.Distance(Flat(gc.Player.transform.position), Flat(inside)), hands = Mathf.Abs(view.transform.InverseTransformPoint(gc.Player.Rig.GripPoint(true)).x);
             Check(opening && beside < 0.2f && hands < view.Def.SizeX * 0.5f, $"The survivor stands in the opening of the door ({beside * 100f:0} cm from the spot) and reaches into the cabin (the hand {hands:0.00} m from the car's middle, {Vector3.Distance(gc.Player.Rig.GripPoint(true), reach) * 100f:0} cm from what it reaches for; {gc.Player.Rig.Action}; the car moved {Vector3.Distance(carWas, view.transform.position) * 100f:0} cm meanwhile)");
             Line($"  {gc.Player.Rig.HandIkState}; hands {view.transform.InverseTransformPoint(gc.Player.Rig.GripPoint(true))} and {view.transform.InverseTransformPoint(gc.Player.Rig.GripPoint(false))}, body {view.transform.InverseTransformPoint(gc.Player.transform.position)}, spot {view.transform.InverseTransformPoint(inside)}, place {view.transform.InverseTransformPoint(reach)} in the car's own space");
@@ -413,7 +425,7 @@ namespace Afterfall.Presentation
                 Line("FAIL: no fuel pump near the gas station");
                 yield break;
             }
-            StandAndLook(gc, FreeSpotNear(gc, pump.transform.position, 1.3f), pump.transform.position + Vector3.up);
+            StandAndLook(gc, FreeSpotNear(gc, pump.transform.position, 1.3f, maxRise: 0.4f), pump.transform.position + Vector3.up);
             yield return Seconds(0.6f);
             gc.OpenPump(pump);
             yield return Seconds(0.6f);
@@ -430,7 +442,8 @@ namespace Afterfall.Presentation
             float left2 = s.Fuel.Pump(pump.Id).FuelLitres;
             Check(s.Fuel.Active && inCan > 4f && inCan < 20f, $"The pump fills the jerrycan over time ({inCan:0.0} L after 7 s at {FuelService.PumpRate} L/s)");
             Check(Mathf.Abs((station - left2) - inCan) < 0.11f, $"The station's tank gave exactly what the can took ({station:0.0} -> {left2:0.0} L)");
-            Check(gc.Player.Rig.Action == BodyAction.Pump, "The survivor holds the nozzle while it pumps");
+            Check(gc.Player.Rig.Action == BodyAction.Pump && can >= 0 && gc.Player.Rig.HeldItem == bag.GetSlot(can).ItemId && gc.Hose != null && gc.Hose.InHand
+                && gc.Player.transform.position.y < pump.transform.position.y + 0.4f, "The survivor stands beside the pump with the can and nozzle in hand");
             gc.Ui.CloseWindow();
             yield return null;
             Check(!s.Fuel.Active, "Closing the pump window stops the pump");
@@ -763,7 +776,9 @@ namespace Afterfall.Presentation
             bool hasKey = s.Player.Inventory.HasTagged(DoorRules.KeyItem, flat3.LockId);
             Check(counterWindow != null && hasKey && reachedAgain, $"Found the key to {flat3.LockId} behind the shop counter (Take all; the hand reached in for it)");
             Structure shelf = Fixture("shop:shelf1");
-            StandAndLook(gc, StandSpot(gc, shelf), shelf.Position.ToUnity() + Vector3.up);
+            // Beside its closed end where there is room: they go round the corner before they reach in.
+            Vector3 end = shelf.Position.ToUnity() + Quaternion.Euler(0f, shelf.Yaw, 0f) * Vector3.right * (s.Content.Building(shelf.DefId).SizeX * 0.5f + 0.5f);
+            StandAndLook(gc, SafeGround.Fits(end + Vector3.up * 0.05f) ? end : StandSpot(gc, shelf), shelf.Position.ToUnity() + Vector3.up);
             yield return null;
             yield return ReachInto(gc, shelf, "the shop's shelf", "52b_hand_on_the_shelf");
             gc.Ui.CloseWindow();
@@ -1108,7 +1123,8 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Uses a piece of furniture that holds things (as E does) and measures the right hand against its
-        /// take point at the reach's contact: on the top of a table or counter, on a shelf inside a tall one.
+        /// take point at the reach's contact: on the top of a table or counter, on a shelf inside a tall one, before whose
+        /// front the survivor stands by then, wherever they came from.
         /// </summary>
         private IEnumerator ReachInto(GameController gc, Structure st, string label, string capture)
         {
@@ -1124,13 +1140,16 @@ namespace Afterfall.Presentation
             Vector3 point = view.TakePoint(gc.Player.transform.position);
             float stood = Vector3.Distance(Flat(gc.Player.transform.position), Flat(point));
             view.Interact(gc);
+            bool atOnce = gc.Ui.WindowOpen;
             yield return UntilContact(gc, BodyAction.Reach);
+            point = gc.Player.TakesFrom;
+            bool before = !view.FromFront || view.Gets(gc.Player.transform.position, point);
             float gap = Vector3.Distance(gc.Player.Rig.GripPoint(true), point);
             float palm = Vector3.Angle(gc.Player.Rig.PalmDirection(true), Vector3.down);
             float walked = Vector3.Distance(Flat(gc.Player.transform.position), Flat(point));
             yield return FromBeside(gc, point, 1.9f, 0.3f, 1.5f, capture);
-            bool ok = gc.Ui.WindowOpen && gap < 0.08f && palm < 40f;
-            Check(ok, $"Opened {label}: stepped from {stood:0.0} m to {walked:0.0} m, the hand on it {point.y - st.Position.ToUnity().y:0.00} m up at the contact moment ({gap * 100f:0} cm, the palm {palm:0}° from down)");
+            bool ok = atOnce && gc.Ui.WindowOpen && before && gap < 0.08f && palm < 40f;
+            Check(ok, $"Opened {label} at once: stepped from {stood:0.0} m to {walked:0.0} m, {(before ? "before" : "NOT BEFORE")} its front, the hand on it {point.y - st.Position.ToUnity().y:0.00} m up at the contact moment ({gap * 100f:0} cm, the palm {palm:0}° from down)");
             if (!ok)
                 Line($"  take point {point}, survivor {gc.Player.transform.position} facing {gc.Player.transform.eulerAngles.y:0}°, hand {gc.Player.Rig.GripPoint(true)}, " +
                      $"{label} at {view.transform.position} yaw {view.transform.eulerAngles.y:0}° scale {view.transform.lossyScale}, action {gc.Player.Rig.Action} {gc.Player.Rig.ActionProgress:0.00}, {gc.Player.Rig.HandIkState}");

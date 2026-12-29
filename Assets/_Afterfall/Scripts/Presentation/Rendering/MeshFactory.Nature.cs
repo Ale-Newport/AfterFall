@@ -436,8 +436,9 @@ namespace Afterfall.Presentation
         private static readonly Color PumpRust = new Color(0.66f, 0.38f, 0.24f, 1f);
 
         /// <summary>
-        /// 1970s fuel pump on a small island: [0] painted body, [1] metal trim and nozzle, [2] rubber
-        /// (hose, display slots), [3] concrete island. Depleted: hose cut, nozzle gone, panel open.
+        /// 1970s fuel pump on a small island: [0] painted body, [1] metal trim, [2] rubber (display slots), [3] concrete island,
+        /// [4] the nozzle in its holster and [5] its hose, which are drawn elsewhere while somebody has the nozzle in the hand
+        /// (<see cref="FuelHose"/>). Depleted: hose cut, nozzle gone, panel open.
         /// </summary>
         public static Mesh[] NaturePump(int variant, bool depleted) => NatureSet("nat:pump:" + (variant & 3) + (depleted ? "d" : ""), () =>
         {
@@ -447,6 +448,8 @@ namespace Afterfall.Presentation
             var trim = new MeshBuilder();
             var rubber = new MeshBuilder();
             var concrete = new MeshBuilder();
+            var nozzle = new MeshBuilder();
+            var line = new MeshBuilder();
             Color main = (v & 1) == 0 ? new Color(0.82f, 0.2f, 0.15f) : new Color(0.3f, 0.5f, 0.38f);
             var cream = new Color(0.95f, 0.91f, 0.78f);
             Color Paint(Color c, Vector3 p)
@@ -509,15 +512,15 @@ namespace Afterfall.Presentation
             trim.Cylinder(new Vector3(0.33f, 1.3f, -0.12f), new Vector3(0.39f, 1.3f, -0.12f), 0.03f, 0.026f, 8, true);
             if (!depleted)
             {
-                ShadedBox(trim, new Vector3(0.405f, 1.02f, 0.03f), new Vector3(0.04f, 0.16f, 0.05f), Quaternion.Euler(15f, 0f, 0f), 0.012f, (p, n) => metal);
-                Tube(trim, new[] { new Vector3(0.405f, 1.08f, 0.06f), new Vector3(0.405f, 1.1f, 0.13f), new Vector3(0.405f, 1.05f, 0.19f) }, new[] { 0.013f, 0.012f, 0.01f }, 6, (k, p, n) => metal, false, true);
+                ShadedBox(nozzle, new Vector3(0.405f, 1.02f, 0.03f), new Vector3(0.04f, 0.16f, 0.05f), Quaternion.Euler(15f, 0f, 0f), 0.012f, (p, n) => metal);
+                Tube(nozzle, new[] { new Vector3(0.405f, 1.08f, 0.06f), new Vector3(0.405f, 1.1f, 0.13f), new Vector3(0.405f, 1.05f, 0.19f) }, new[] { 0.013f, 0.012f, 0.01f }, 6, (k, p, n) => metal, false, true);
                 var hose = new[]
                 {
-                    new Vector3(0.39f, 1.3f, -0.12f), new Vector3(0.45f, 1.24f, -0.13f), new Vector3(0.52f, 1.02f, -0.11f), new Vector3(0.56f, 0.7f, -0.06f),
+                    HoseOutlet, new Vector3(0.45f, 1.24f, -0.13f), new Vector3(0.52f, 1.02f, -0.11f), new Vector3(0.56f, 0.7f, -0.06f),
                     new Vector3(0.55f, 0.42f, 0f), new Vector3(0.5f, 0.3f, 0.05f), new Vector3(0.45f, 0.42f, 0.07f), new Vector3(0.42f, 0.7f, 0.06f), new Vector3(0.405f, 0.9f, 0.03f), new Vector3(0.405f, 0.96f, 0.02f)
                 };
                 Vector3[] smooth = Spline(hose, 4);
-                Tube(rubber, smooth, Fill(smooth.Length, 0.021f), 7, (k, p, n) => new Color(0.8f, 0.8f, 0.8f, 1f));
+                Tube(line, smooth, Fill(smooth.Length, HoseRadius), 7, (k, p, n) => new Color(0.8f, 0.8f, 0.8f, 1f));
             }
             else
             {
@@ -526,7 +529,37 @@ namespace Afterfall.Presentation
             }
             trim.Color = Color.white;
             paintB.Color = Color.white;
-            return new[] { NatureBuild(paintB, "pump paint"), NatureBuild(trim, "pump trim"), NatureBuild(rubber, "pump rubber"), NatureBuild(concrete, "pump island") };
+            return new[] { NatureBuild(paintB, "pump paint"), NatureBuild(trim, "pump trim"), NatureBuild(rubber, "pump rubber"), NatureBuild(concrete, "pump island"), NatureBuild(nozzle, "pump nozzle"), NatureBuild(line, "pump hose") };
+        });
+
+        /// <summary>Where the hose leaves the side of the pump, and how thick it is.</summary>
+        internal static readonly Vector3 HoseOutlet = new Vector3(0.39f, 1.3f, -0.12f);
+        internal const float HoseRadius = 0.021f;
+
+        /// <summary>Which way the body of the nozzle runs up from the bend of its spout, where the hand has it, and where the hose begins.</summary>
+        internal static readonly Vector3 NozzleRuns = new Vector3(0f, 0.57f, 0.822f), NozzleGrip = NozzleBend + NozzleRuns * 0.08f, NozzleEnd = NozzleBend + NozzleRuns * 0.17f;
+        private static Vector3 NozzleBend => new Vector3(0f, 0.11f, 0.05f);
+
+        /// <summary>
+        /// The pump's nozzle in the hand: about the opening it is put into, its spout down there and its body up and toward +z; [0] metal,
+        /// [1] the rubber of the grip and of the sleeve round the hose.
+        /// </summary>
+        internal static Mesh[] NozzleInHand() => NatureSet("nat:nozzle", () =>
+        {
+            var metal = new MeshBuilder();
+            var rubber = new MeshBuilder();
+            var shine = new Color(0.95f, 0.9f, 0.85f, 0.9f);
+            Color Metal(int k, Vector3 p, Vector3 q) => shine;
+            Tube(metal, Spline(new[] { new Vector3(0f, -0.03f, 0f), new Vector3(0f, 0.05f, 0f), new Vector3(0f, 0.088f, 0.018f), NozzleBend }, 4), Fill(13, 0.0125f), 10, Metal, true);
+            Quaternion runs = Quaternion.LookRotation(NozzleRuns, Vector3.up);
+            ShadedBox(metal, NozzleBend + NozzleRuns * 0.02f, new Vector3(0.036f, 0.042f, 0.05f), runs, 0.008f, (p, q) => shine);
+            Tube(rubber, new[] { NozzleBend + NozzleRuns * 0.04f, NozzleBend + NozzleRuns * 0.13f }, new[] { 0.017f, 0.0165f }, 10, (k, p, q) => new Color(0.7f, 0.7f, 0.7f, 1f), true, true);
+            // The lever under the grip, inside its guard.
+            Vector3 under = runs * Vector3.down;
+            Tube(metal, new[] { NozzleBend + under * 0.02f + NozzleRuns * 0.02f, NozzleBend + under * 0.04f + NozzleRuns * 0.07f, NozzleBend + under * 0.034f + NozzleRuns * 0.12f }, new[] { 0.005f, 0.006f, 0.005f }, 6, Metal, true, true);
+            Tube(metal, Spline(new[] { NozzleBend + under * 0.02f, NozzleBend + under * 0.062f + NozzleRuns * 0.03f, NozzleBend + under * 0.06f + NozzleRuns * 0.11f, NozzleBend + under * 0.014f + NozzleRuns * 0.14f }, 4), Fill(13, 0.004f), 6, Metal, true, true);
+            Tube(rubber, new[] { NozzleBend + NozzleRuns * 0.128f, NozzleEnd }, new[] { 0.025f, 0.023f }, 10, (k, p, q) => new Color(0.8f, 0.8f, 0.8f, 1f), true, true);
+            return new[] { NatureBuild(metal, "nozzle metal"), NatureBuild(rubber, "nozzle rubber") };
         });
 
         private static float[] Fill(int n, float value)

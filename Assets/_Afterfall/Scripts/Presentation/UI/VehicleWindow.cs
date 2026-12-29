@@ -200,7 +200,7 @@ namespace Afterfall.Presentation.UI
             }
             // Beside an open door the hands go in as well; from elsewhere there is no way to it for them.
             VehicleView car = Gc.Sync.VehicleViewOf(_id);
-            if (car != null && Gc.Player.Vehicle == null && car.ReachIn(Gc.Player.transform.position, out _, out _, out _)) Gc.OpenVehicle(car, Mode.Glovebox);
+            if (car != null && Gc.Player.Vehicle == null && car.ReachIn(Gc.Player.transform.position, out _, out _, out _, out _)) Gc.OpenVehicle(car, Mode.Glovebox);
             else Ui.OpenWindow(new VehicleWindow(Ui, Gc, _id, Mode.Glovebox));
         }
 

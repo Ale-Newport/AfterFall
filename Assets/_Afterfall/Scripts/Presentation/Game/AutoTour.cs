@@ -790,7 +790,7 @@ namespace Afterfall.Presentation
         /// at each distance first one where the camera behind them is clear of trees, posts and walls too. With <paramref name="of"/>
         /// nothing else stands between the spot and that structure, such as the wall of the house it is in.
         /// </summary>
-        private static Vector3 FreeSpotNear(GameController gc, Vector3 center, float distance, StructureView of = null)
+        private static Vector3 FreeSpotNear(GameController gc, Vector3 center, float distance, StructureView of = null, float maxRise = float.PositiveInfinity)
         {
             int solid = Layers.Mask(Layers.Structure, Layers.Prop, Layers.Resource);
             FindUprights(gc, center, distance + 12f);
@@ -802,6 +802,7 @@ namespace Afterfall.Presentation
                     Vector3 p = center + new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d);
                     // Indoors the floor can sit above the terrain: stand on whatever is below head height.
                     p.y = Physics.Raycast(new Vector3(p.x, center.y + 1.6f, p.z), Vector3.down, out RaycastHit hit, 4f, Layers.SolidMask, QueryTriggerInteraction.Ignore) ? hit.point.y + 0.05f : gc.GroundHeight(p) + 0.05f;
+                    if (p.y - center.y > maxRise) continue;
                     if (!Physics.CheckCapsule(p + Vector3.up * 0.4f, p + Vector3.up * 1.6f, 0.35f, solid, QueryTriggerInteraction.Ignore) && (of == null || InTheOpen(p, center, of))
                         && (i >= 12 || ShoulderClear(p, center))) return p;
                 }

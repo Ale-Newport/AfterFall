@@ -82,7 +82,10 @@ namespace Afterfall.Presentation
                     at + dir * 2.6f + side * 1.6f, at + dir * 2.6f - side * 0.4f, at + dir * 3.2f + side * 0.7f,
                 }), (at + cutterAt) * 0.5f + Vector3.up * 0.6f);
                 yield return Seconds(0.6f);
+                FilmAt(gc, (at + cutterAt) * 0.5f + Vector3.up * 0.65f, new[] { at + Vector3.up * 0.6f, cutterAt + Vector3.up * 0.6f },
+                    3.2f, 1.1f, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg, 52f, "grinder and cutter", inTheWood: true);
                 yield return Capture("21k_a_bench_grinder_and_a_key_cutter");
+                Film(gc, false);
 
                 // A key copied from a blank on the cutter, with no file.
                 Grant(bag, "key_blank", 1);

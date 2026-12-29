@@ -113,8 +113,8 @@ namespace Afterfall.Presentation
         {
             switch (place.View)
             {
-                case FittingView fitting when fitting != null: Player.TakeFrom(fitting.FocusPoint, true); break;
-                case StructureView piece when piece != null: Player.TakeFrom(piece.TakePoint(Player.transform.position), true); break;
+                case FittingView fitting when fitting != null: Player.TakeFrom(fitting.TakePoint(Player.transform.position), true); break;
+                case StructureView piece when piece != null: Player.TakeFrom(piece, true); break;
                 case CorpseView dead when dead != null: KneelTo(dead); break;
                 case VehicleView car when car != null:
                     // Beside its trunk the hands search in it while the window is open; from a seat, or at the glovebox, one goes there.

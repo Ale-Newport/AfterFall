@@ -326,7 +326,7 @@ namespace Afterfall.Presentation
             Vector3 foot = st.Position.ToUnity(), top = Over(gc, st), middle = Vector3.Lerp(foot, top, 0.5f);
             float high = top.y - foot.y;
             // From far enough to have the tip well inside the picture, and as much again of the sky.
-            FilmAt(gc, middle + Vector3.up * (high * 0.3f + 1f), new[] { top, middle + Vector3.up * high * 0.2f }, 6f + high * 1.6f, 1.7f, float.NaN, 62f, capture);
+            FilmAt(gc, middle + Vector3.up * (high * 0.3f + 1f), new[] { top, middle + Vector3.up * high * 0.2f }, 6f + high * 1.6f, 1.7f, float.NaN, 62f, capture, inTheWood: true);
             yield return null;
             // Its light on the clouds and the ground follows in the next frame, while time all but stands still.
             Time.timeScale = 0.01f;

@@ -328,7 +328,7 @@ namespace Afterfall.Services
             if (!Enabled) return OpResult.Fail("locked", Locked);
             if (!World.Vehicles.TryGetValue(id, out var v)) return OpResult.Fail("missing", "No such vehicle.");
             if (_session.Player.VehicleId == id) return OpResult.Fail("occupied", "Get out first.");
-            if (v.TowedBy.IsValid || v.Towing.IsValid) return OpResult.Fail("towed", "It is in a tow: unhitch the chain first.");
+            if (v.TowedBy.IsValid || v.Towing.IsValid) return OpResult.Fail("towed", "Unhitch the tow chain first.");
             v.Position = position;
             v.Yaw = yaw;
             World.MarkChanged();

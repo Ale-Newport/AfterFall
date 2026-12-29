@@ -204,7 +204,7 @@ namespace Afterfall.Presentation.UI
             Say(_goalName, nav.HasWaypoint ? nav.WaypointLabel : "");
             Say(_goalLeft, nav.HasWaypoint ? far : "");
             UiKit.Show(_goal, nav.HasWaypoint);
-            Say(_place, place);
+            Say(_place, nav.HasWaypoint && place == nav.WaypointLabel ? "" : place);
             // A compass in the backpack gives the heading to the degree.
             Say(_bearing, Afterfall.Domain.Items.CompassRules.Reading(_gc.Session.Player.Inventory, _gc.Session.Content.Items, heading));
             UiKit.Show(_info, nav.HasWaypoint || place.Length > 0 || _bearing.text.Length > 0);

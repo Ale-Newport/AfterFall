@@ -307,6 +307,7 @@ namespace Afterfall.Presentation
                 return new HandHold(point, Vector3.down, away.sqrMagnitude > 1e-4f ? away.normalized : transform.forward);
             };
             float walk = Vehicle != null ? 0f : PlanApproach(point, TakeStandOff);
+            _searchIn = null;
             if (walk > 0f)
             {
                 _pendingAct = BodyAction.Reach;
@@ -345,7 +346,7 @@ namespace Afterfall.Presentation
             Vector3 dir = to / d;
             // The right hand leads: stand a little to the left of the handle's line.
             Vector3 right = Vector3.Cross(Vector3.up, dir);
-            _approachBy = null;
+            _approachBy = _approachThen = null;
             _approachTo = handle - dir * standOff - right * aside;
             _approachTo.y = transform.position.y;
             float dist = Vector3.Distance(transform.position, _approachTo);
@@ -380,6 +381,7 @@ namespace Afterfall.Presentation
                 // The player's own movement takes over.
                 _approachUntil = 0f;
                 _keepClearUntil = 0f;
+                if (OnWayToTake) _pendingAct = BodyAction.None;
                 return false;
             }
             if (Time.time < _approachUntil)
@@ -389,8 +391,9 @@ namespace Afterfall.Presentation
                 float d = to.magnitude;
                 if (_approachBy.HasValue && d < 0.12f)
                 {
-                    _approachBy = null;
-                    to = _approachTo - transform.position;
+                    _approachBy = _approachThen;
+                    _approachThen = null;
+                    to = (_approachBy ?? _approachTo) - transform.position;
                     to.y = 0f;
                     d = to.magnitude;
                 }
@@ -477,6 +480,8 @@ namespace Afterfall.Presentation
         private void EndStaleAction()
         {
             BodyAction a = _pendingAct == BodyAction.Search ? _pendingAct : Rig.Action;
+            // Whoever closes the window again does not go on round the shelf.
+            if (OnWayToTake && _searchAt > 0f && !_gc.Ui.WindowOpen) EndAction();
             if (a == BodyAction.None) return;
             bool stale = false;
             if (a == BodyAction.Pump) stale = !_gc.Session.Fuel.Active;
@@ -499,7 +504,7 @@ namespace Afterfall.Presentation
             {
                 // After reaching in, search there while the window stays open.
                 _searchAt = 0f;
-                if (_gc.Ui.WindowOpen && Rig.Action != BodyAction.Search) StartAct(BodyAction.Search, _searchPoint, null);
+                if (_gc.Ui.WindowOpen && Rig.Action != BodyAction.Search) StartAct(BodyAction.Search, TakesFrom, null);
             }
             if (Vehicle != null)
             {
@@ -587,7 +592,7 @@ namespace Afterfall.Presentation
             if (!dead)
             {
                 Vector3 face = Time.time < _faceAimUntil || _gc.Build.IsPlacing || _aiming ? fwd : _velocity;
-                if (Time.time < _actFaceUntil && (HorizontalSpeed < 0.9f || AutoStepping)) face = _actFace - transform.position;
+                if (Time.time < _actFaceUntil && (HorizontalSpeed < 0.9f || AutoStepping)) face = FacesWay ? _velocity : _actFace - transform.position;
                 else if (Time.time < _actFaceUntil) _actFaceUntil = 0f;
                 Vector3 towed = WayToTowed();
                 if (towed != Vector3.zero) face = towed;

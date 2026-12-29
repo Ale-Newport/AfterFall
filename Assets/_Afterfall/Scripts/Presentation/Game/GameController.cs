@@ -436,6 +436,7 @@ namespace Afterfall.Presentation
             App.Saves.Finish();
             // Loading, trips and the streaming components can queue work even while Running is
             // false. Stop the producers first, including during a partial load or script reload.
+            ReelIn();
             StopAllCoroutines();
             if (Chunks != null) Chunks.enabled = false;
             if (TerrainTiles != null) TerrainTiles.enabled = false;
@@ -1231,8 +1232,8 @@ namespace Afterfall.Presentation
         {
             if (inside && Player.Vehicle == null && v.ReachOver(part.Part, Player.transform.position, out Vector3 before, out Vector3? round, out System.Func<HandHold> hold))
                 return Player.ActFrom(action, hold().Point, hold, before, round);
-            if (part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox && Player.Vehicle == null && v.ReachIn(Player.transform.position, out Vector3 spot, out Vector3? by, out Vector3 hand))
-                return Player.ActFrom(action, hand, v.HoldWithin(spot, hand), spot, by);
+            if (part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox && Player.Vehicle == null && v.ReachIn(Player.transform.position, out Vector3 spot, out Vector3? by, out Vector3? then, out Vector3 hand))
+                return Player.ActFrom(action, hand, v.HoldWithin(spot, hand), spot, by, then);
             return Player.Act(action, v.ReachPoint(part));
         }
 
@@ -1303,14 +1304,22 @@ namespace Afterfall.Presentation
             OpResult r = Session.Fuel.Start(from, to);
             Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
             if (!r.Ok) return;
-            Player.ActWith(CanIn(from, to), from.Point == Afterfall.Services.FuelPoint.Pump ? BodyAction.Pump : BodyAction.Pour, where);
+            if (from.Point == Afterfall.Services.FuelPoint.Pump && to.Point == Afterfall.Services.FuelPoint.Jerrycan && Sync.NodeViewOf(from.Id) is ResourceNodeView pump)
+            {
+                Player.FillAt(CanIn(from, to), pump.transform);
+                FuelHose.Run(this, pump);
+            }
+            else Player.ActWith(CanIn(from, to), from.Point == Afterfall.Services.FuelPoint.Pump ? BodyAction.Pump : BodyAction.Pour, where);
             Audio.PlayAt("pump", where, 0.5f);
         }
 
-        /// <summary>What fuel is moved with: the can at either end of it, or the bare hand on the pump's nozzle.</summary>
+        /// <summary>The hose of the pump that fills a can (null before the first time).</summary>
+        internal FuelHose Hose { get; set; }
+
+        /// <summary>What fuel is moved with: the can at either end of it, or the bare hand on the pump's nozzle in a filler.</summary>
         private string CanIn(Afterfall.Services.FuelEnd from, Afterfall.Services.FuelEnd to)
         {
-            int slot = from.Point == Afterfall.Services.FuelPoint.Jerrycan ? from.Slot : from.Point == Afterfall.Services.FuelPoint.Vehicle && to.Point == Afterfall.Services.FuelPoint.Jerrycan ? to.Slot : -1;
+            int slot = from.Point == Afterfall.Services.FuelPoint.Jerrycan ? from.Slot : to.Point == Afterfall.Services.FuelPoint.Jerrycan ? to.Slot : -1;
             return ItemIn(slot);
         }
 
@@ -1408,7 +1417,7 @@ namespace Afterfall.Presentation
             // What only a running car can do is not offered before the engine runs: the row stays short.
             string wheel = state.EngineOn ? " · [W/S] drive · [A/D] steer · [Space] handbrake" : "";
             string view = CameraRig.FromSeat ? "outside view" : "driver's view";
-            CurrentPrompt = $"{engine}{wheel} · [H] horn · [L] lights ({lights}){radio} · [E] get out · [R] {Afterfall.Domain.Vehicles.VehicleWords.Cargo(v.Def)} · [Mouse wheel] {view}";
+            CurrentPrompt = $"{engine}{wheel} · [H] horn · [L] lights ({lights}){radio} · [E] {Afterfall.Domain.Vehicles.VehicleWords.Exit(v.Def)} · [R] {Afterfall.Domain.Vehicles.VehicleWords.Cargo(v.Def)} · [Mouse wheel] {view}";
         }
 
         /// <summary>Finds clear, level ground for a vehicle about <paramref name="distance"/> ahead of the survivor (creative spawning).</summary>

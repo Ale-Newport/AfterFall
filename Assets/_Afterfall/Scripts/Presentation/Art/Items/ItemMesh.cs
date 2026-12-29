@@ -155,6 +155,9 @@ namespace Afterfall.Presentation.Art.Items
         /// <summary>Where the thing lets out what it holds (the end of an extinguisher's hose), when that matters.</summary>
         public P3? Spout;
 
+        /// <summary>The flame a thing gives when it is struck or lit, or null: where it stands, which way it is blown (nowhere: it rises), and how high it is (m).</summary>
+        public (P3 At, P3 Blown, float High)? Flame;
+
         public int VertexCount => Positions.Count;
 
         public int TriangleCount
@@ -229,6 +232,7 @@ namespace Afterfall.Presentation.Art.Items
         public void Transform(Xf xf)
         {
             if (Spout is P3 o) Spout = xf.Point(o);
+            if (Flame is { } f) Flame = (xf.Point(f.At), xf.Point(f.Blown) - xf.Point(P3.Zero), f.High);
             for (int i = 0; i < Positions.Count; i++)
             {
                 Positions[i] = xf.Point(Positions[i]);

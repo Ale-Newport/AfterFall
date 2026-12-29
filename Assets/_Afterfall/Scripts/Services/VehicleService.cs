@@ -142,7 +142,8 @@ namespace Afterfall.Services
             v.EngineOn = false;
             Player.VehicleId = EntityId.None;
             CurrentSpeed = 0f;
-            return OpResult.Success(wasOn ? "You switch the engine off and get out." : "You get out.");
+            string exit = VehicleWords.Exit(Def(v));
+            return OpResult.Success(wasOn ? $"You switch the engine off and {exit}." : $"You {exit}.");
         }
 
         /// <summary>Out of the vehicle at once, whatever its speed (death, teleports, loading problems).</summary>
@@ -377,7 +378,7 @@ namespace Afterfall.Services
             if (!r.Ok) return r;
             if (Player.InVehicle) return OpResult.Fail("inside", "Get out to reach the chain.");
             VehicleState towed = v.TowedBy.IsValid ? v : Get(v.Towing);
-            if (towed == null) return OpResult.Fail("none", "It is not in a tow.");
+            if (towed == null) return OpResult.Fail("none", "No tow chain is attached.");
             return TowRules.Unhitch(towed, Get(towed.TowedBy), Player.Inventory);
         }
 

@@ -416,6 +416,7 @@ namespace Afterfall.Presentation.Art.Items
             m.Surface = ItemSurface.Metal;
             Prim.Cylinder(m, Xf.Move(0f, h * 0.7f, 0f), h * 0.05f, h * 0.12f, 10, head);
             Prim.Rod(m, Xf.Identity, new P3(0f, h * 0.8f, 0f), new P3(h * 0.25f, h * 0.95f, 0f), h * 0.025f, 8, head);
+            m.Flame = (new P3(h * 0.25f, h * 0.95f, 0f), new P3(1f, 0.6f, 0f), 0.07f);
         }
 
         /// <summary>A paintbrush: P l, w. Colours: bristles, handle, ferrule.</summary>
@@ -736,6 +737,7 @@ namespace Afterfall.Presentation.Art.Items
             Handle(m, -0.08f, l * 0.85f, 0.018f, stick);
             m.Surface = ItemSurface.Fabric;
             Prim.Blob(m, Xf.Move(l * 0.9f, 0f, 0f) * Xf.RotZ(90f), 0.045f, 0.1f, 0.045f, 0.7f, 1f, 12, wrap);
+            m.Flame = (new P3(l * 0.93f, 0f, 0f), P3.Zero, 0.2f);
             if (a.P("lit", 0f) > 0f)
             {
                 m.Surface = ItemSurface.Liquid;

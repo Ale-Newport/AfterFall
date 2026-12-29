@@ -33,7 +33,15 @@ namespace Afterfall.Presentation
             OpResult can = Session.CanFish(slot);
             if (!can.Ok) return can;
             string itemId = Session.Player.Inventory.GetSlot(slot).ItemId;
-            float contact = Player.ActWith(itemId, BodyAction.Throw, WaterPoint());
+            Vector3 at = WaterPoint();
+            float contact = Player.ActWith(itemId, BodyAction.Throw, at);
+            if (Session.Content.Items.Get(itemId).Tackle.Role == "rod")
+            {
+                _rod = itemId;
+                _fishFrom = Player.transform.position.ToSim();
+                _fishAt = at.ToSim();
+                _lineAt = Time.time + contact;
+            }
             // It stays in the hand while the line is out.
             Player.HoldInUse(itemId, contact + BiteWait);
             StartCoroutine(FishAt(slot, itemId, contact + BiteWait));
@@ -45,6 +53,7 @@ namespace Afterfall.Presentation
             _fishPending = true;
             yield return new WaitForSeconds(delay);
             _fishPending = false;
+            ReelIn();
             // The rod may have been moved in the backpack while the line was out.
             Inventory inv = Session.Player.Inventory;
             if (slot < 0 || slot >= inv.SlotCount || inv.GetSlot(slot).IsEmpty || inv.GetSlot(slot).ItemId != itemId)
@@ -56,6 +65,60 @@ namespace Afterfall.Presentation
             OpResult r = slot >= 0 ? Session.Fish(slot) : OpResult.Fail("missing", $"The {Names.Common(Session.Content.Items.NameOf(itemId))} is gone.");
             LastFish = r;
             Toast(r.Message, r.Ok ? Severity.Success : Severity.Warning);
+        }
+
+        private string _rod;
+        private Vec3 _fishFrom, _fishAt;
+        private float _lineAt;
+        private Art.SlackLine _thread;
+        private SlackLineView _line;
+        private Transform _float;
+
+        internal bool LineOut => _line != null && _line.gameObject.activeSelf;
+
+        private void ReelIn()
+        {
+            _rod = null;
+            if (!LineOut) return;
+            _line.gameObject.SetActive(false);
+            _float.gameObject.SetActive(false);
+        }
+
+        // After the hand has moved. Both fixed points are in simulation coordinates across origin shifts.
+        private void LateUpdate()
+        {
+            if (_rod == null) return;
+            if (!Running || IsDead || Player == null || Player.Rig == null || Player.Vehicle != null ||
+                Vec3.DistanceXZ(Player.transform.position.ToSim(), _fishFrom) > 0.75f)
+            {
+                ReelIn();
+                return;
+            }
+            if (Session.Paused || Time.time < _lineAt) return;
+            if (Player.Rig.HeldItem != _rod)
+            {
+                ReelIn();
+                return;
+            }
+            if (_line == null)
+            {
+                _thread = new Art.SlackLine(16, 5, 0.0015f);
+                _line = SlackLineView.Create(WorldRoot, "Fishing line", MaterialLibrary.Surface(Art.Surface.Fabric, Color.white), _thread, 0.65f, true);
+                _float = Shapes.Mesh(WorldRoot, "Fishing float", MeshFactory.Sphere(2), MaterialLibrary.Surface(Art.Surface.PaintedMetal, new Color(1f, 0.18f, 0.04f)), Vector3.zero).transform;
+                _float.localScale = new Vector3(0.055f, 0.08f, 0.055f);
+                var stem = Shapes.Mesh(_float, "Stem", MeshFactory.Cylinder(), MaterialLibrary.Surface(Art.Surface.PaintedMetal, Color.white), Vector3.up * 0.55f);
+                stem.transform.localScale = new Vector3(0.22f, 0.8f, 0.22f);
+            }
+            if (!LineOut)
+            {
+                _line.gameObject.SetActive(true);
+                _float.gameObject.SetActive(true);
+            }
+            Vector3 tip = Player.Rig.RodTip, water = _fishAt.ToUnity();
+            _float.position = water + Vector3.up * (0.014f + 0.009f * Mathf.Sin(Time.time * 4f));
+            Vector3 way = _float.position + Vector3.up * 0.07f - tip;
+            _thread.Hang(way.ToNumerics(), Mathf.Min(0.12f, way.magnitude * 0.05f), water.y - tip.y);
+            _line.Show(tip);
         }
 
         /// <summary>A point on the water a few metres from the survivor, in the direction of the nearest open water.</summary>

@@ -108,13 +108,13 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Where somebody on foot at <paramref name="from"/> steps to reach the glovebox: into the opening of the open front door on
-        /// their side, by way of <paramref name="by"/> if its leaf is between; <paramref name="hand"/> is how far they get in from
+        /// their side, by way of <paramref name="by"/> and <paramref name="then"/> if its leaf is between; <paramref name="hand"/> is how far they get in from
         /// there. False if no door on that side stands open.
         /// </summary>
-        public bool ReachIn(Vector3 from, out Vector3 spot, out Vector3? by, out Vector3 hand)
+        public bool ReachIn(Vector3 from, out Vector3 spot, out Vector3? by, out Vector3? then, out Vector3 hand)
         {
             spot = from;
-            by = null;
+            by = then = null;
             hand = ReachPoint(new Aimed(VehiclePart.Glovebox));
             Vector3 here = transform.InverseTransformPoint(from);
             int door = here.x < 0f ? 0 : 1;
@@ -124,7 +124,11 @@ namespace Afterfall.Presentation
             Art.CarDoor d = Figures.Doors[door];
             const float body = PlayerCharacter.BodyRadius;
             System.Numerics.Vector3 to = Art.CarReach.Opening(Figures, d, DoorOpenDegrees, body);
-            if (Art.CarReach.Past(Figures, d, DoorOpenDegrees, body, here.ToNumerics(), to, out System.Numerics.Vector3 round)) by = transform.TransformPoint(round.Local());
+            if (Art.CarReach.Past(Figures, d, DoorOpenDegrees, body, here.ToNumerics(), to, out System.Numerics.Vector3 outside, out System.Numerics.Vector3 inside))
+            {
+                by = transform.TransformPoint(outside.Local());
+                if (outside != inside) then = transform.TransformPoint(inside.Local());
+            }
             spot = transform.TransformPoint(to.Local());
             hand = transform.TransformPoint(Art.CarReach.Hand(to, Figures.Glovebox).Local());
             return true;

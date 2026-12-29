@@ -84,6 +84,7 @@ namespace Afterfall.Presentation
         public AnimalView AnimalViewOf(EntityId id) => _animals.TryGetValue(id, out AnimalView v) ? v : null;
         public IReadOnlyDictionary<EntityId, AnimalView> Animals => _animals;
         public IEnumerable<VehicleView> Vehicles => _vehicles.Values;
+        public ResourceNodeView NodeViewOf(EntityId id) => _nodes.TryGetValue(id, out ResourceNodeView v) ? v : null;
         public DropView DropViewOf(EntityId id) => _drops.TryGetValue(id, out DropView v) ? v : null;
         public StructureView StructureViewOf(EntityId id) => _structures.TryGetValue(id, out StructureView v) ? v : null;
 

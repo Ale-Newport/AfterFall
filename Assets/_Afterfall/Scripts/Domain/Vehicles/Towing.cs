@@ -60,7 +60,7 @@ namespace Afterfall.Domain.Vehicles
             if (towed.EngineOn) return OpResult.Fail("running", "Switch its engine off first.");
             if (tower == null || towerDef == null)
                 return OpResult.Fail("no_tower", $"Park a vehicle with its back within {HitchReach:0.#} m of this one's front to tow it.");
-            if (Busy(tower).Length > 0) return OpResult.Fail("busy", $"The {towerDef.Name} is already in a tow.");
+            if (Busy(tower).Length > 0) return OpResult.Fail("busy", $"The {towerDef.Name} already has a tow chain attached.");
             float gap = Gap(towed, towedDef, tower, towerDef);
             if (gap > HitchReach) return OpResult.Fail("too_far", $"The {towerDef.Name}'s back is {gap:0.#} m from this one's front: a chain reaches {HitchReach:0.#} m.");
             if (towedDef.Mass > towerDef.TowMass)
