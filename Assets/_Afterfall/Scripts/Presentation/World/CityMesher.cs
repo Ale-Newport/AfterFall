@@ -14,8 +14,8 @@ namespace Afterfall.Presentation
     /// </summary>
     public static partial class CityMesher
     {
-        private static Material Brick, Render, Stone, Slate, Tiles, Glass, Metal, Wood, Skyline, Paint, Lit, Glow, Display;
-        private static Material FacadeBrick, FacadeRender, FacadeConcrete, FacadeStone, Roofing;
+        private static Material Brick, Render, Stone, Casing, Slate, Tiles, Glass, Metal, Wood, Skyline, Paint, Lit, Glow, Display;
+        private static Material FacadeBrick, FacadeRender, FacadeConcrete, FacadeStone;
 
         /// <summary>Makes the shared materials (main thread, before any preparation on workers).</summary>
         public static void Prepare()
@@ -23,7 +23,8 @@ namespace Afterfall.Presentation
             if (Skyline != null) return;
             Brick = MaterialLibrary.Surface(Surface.Brick, Color.white);
             Render = MaterialLibrary.Surface(Surface.Plaster, Color.white);
-            Stone = MaterialLibrary.Surface(Surface.Concrete, Color.white);
+            Stone = FlatRoof.Stone.Resolve();
+            Casing = FlatRoof.Casing.Resolve();
             Slate = MaterialLibrary.Surface(Surface.Shingles, new Color(0.42f, 0.44f, 0.48f));
             Tiles = MaterialLibrary.Surface(Surface.Shingles, new Color(0.55f, 0.32f, 0.24f));
             Glass = MaterialLibrary.Surface(Surface.Glass, new Color(0.2f, 0.24f, 0.27f), 0.9f);
@@ -35,7 +36,6 @@ namespace Afterfall.Presentation
             FacadeRender = MaterialLibrary.City(CitySurfaces.FacadeRender, CityLook.Windows);
             FacadeConcrete = MaterialLibrary.City(CitySurfaces.FacadeConcrete, CityLook.Windows);
             FacadeStone = MaterialLibrary.City(CitySurfaces.FacadeStone, CityLook.Windows);
-            Roofing = MaterialLibrary.Surface(Surface.Concrete, new Color(0.5f, 0.5f, 0.5f));
             Lit = CityLights.Lamp;
             Display = MaterialLibrary.City(Surface.Plain, CityLook.Display);
             Glow = CityLights.StreetGlow;
@@ -355,7 +355,7 @@ namespace Afterfall.Presentation
         private static void Exterior(Kit kit, BuildingPlans.CityShape s, int style, Programme use, StreetFront ground, WallWindows windows, float seedF, bool revised)
         {
             int seed = Mathf.Abs((int)seedF);
-            float hx = s.Width * 0.5f, hz = s.Depth * 0.5f, top = s.TotalHeight;
+            float top = s.TotalHeight;
             Material face = FacadeFor(s.Facade);
             if (face != null)
             {
@@ -376,23 +376,8 @@ namespace Afterfall.Presentation
                 HouseRoof.Build(kit[s.HippedRoof ? Tiles : Slate], kit[Brick], gables, kit[Wood], s.Width, s.Depth, top, s.HippedRoof, style & 7, true);
                 return;
             }
-            // The roof: membrane, coping on the parapet, and some plant.
-            MeshBuilder roof = kit[Roofing];
-            roof.Color = Color.white;
-            roof.Box(new Vector3(0f, s.RoofY + 0.02f, 0f), new Vector3(s.Width - 0.4f, 0.06f, s.Depth - 0.4f));
-            MeshBuilder coping = kit[Stone];
-            coping.Color = Tone(Color.white, 0.92f);
-            coping.Box(new Vector3(0f, top + 0.03f, hz - 0.15f), new Vector3(s.Width + 0.04f, 0.06f, 0.36f));
-            coping.Box(new Vector3(0f, top + 0.03f, -hz + 0.15f), new Vector3(s.Width + 0.04f, 0.06f, 0.36f));
-            coping.Box(new Vector3(hx - 0.15f, top + 0.03f, 0f), new Vector3(0.36f, 0.06f, s.Depth));
-            coping.Box(new Vector3(-hx + 0.15f, top + 0.03f, 0f), new Vector3(0.36f, 0.06f, s.Depth));
-            if (BuildingPlans.HasRoofPlant(s.Floors))
-            {
-                MeshBuilder m = kit[Paint];
-                m.Color = Tone(new Color(0.7f, 0.72f, 0.72f), 0.9f);
-                m.Box(new Vector3(hx * 0.4f, s.RoofY + 0.65f, -hz * 0.3f), new Vector3(2.2f, 1.3f, 1.5f));
-                m.Box(new Vector3(-hx * 0.35f, s.RoofY + 1.2f, hz * 0.25f), new Vector3(2.4f, 2.4f, 2.4f));
-            }
+            FlatRoof.Masonry(kit[Stone], s.Width, s.Depth, s.RoofY, top, Frontage.Finish(s.Facade, style));
+            if (BuildingPlans.HasRoofPlant(s.Floors)) FlatRoof.Machinery(kit[Casing], s.Width, s.Depth, s.RoofY);
         }
 
         // A lamp post on the kerb of a street: the frame faces the road, Side is 1 on the right of the street's direction.
