@@ -234,14 +234,25 @@ namespace Afterfall.Presentation
             yield return Moment("fire_15_flame_trap_burns_day");
             Time.captureDeltaTime = 0f;
 
+            // On the open lawn beside the fires: before them are a bus shelter and a street, and cars drive over whoever burns there.
+            Vector3 pyre = On(-7f, -3f);
+            foreach ((float x, float z) in new[] { (-7f, -3f), (-8f, 3f), (7f, -5f), (4f, -7f), (-7f, 8f) })
+            {
+                Vector3 p = On(x, z);
+                if (!s.SoftGround(p.ToSim()) || Physics.CheckSphere(p - side * 0.9f + Vector3.up * 2.2f, 2f, ViewMask & ~(1 << Layers.Terrain), QueryTriggerInteraction.Ignore)) continue;
+                pyre = p;
+                break;
+            }
             var body = new CorpseState
             {
-                Id = s.World.Ids.Allocate(), Kind = "wanderer", Position = On(0f, -30f).ToSim(), Yaw = 80f, Fall = BodyFall.Toppled, OnFace = false, DiedAt = s.World.Clock.ElapsedSeconds, Place = CorpseRules.PlaceOf(s.World, On(0f, -30f).ToSim())
+                Id = s.World.Ids.Allocate(), Kind = "wanderer", Position = pyre.ToSim(), Yaw = 80f, Fall = BodyFall.Toppled, OnFace = false, DiedAt = s.World.Clock.ElapsedSeconds, Place = CorpseRules.PlaceOf(s.World, pyre.ToSim())
             };
             s.World.AddCorpse(body);
             yield return Until(() => gc.Sync.CorpseViewOf(body.Id) != null, 8f);
             body.FireLeft = CorpseRules.BurnSeconds - 14f;
-            PlaceCamera(gc, On(0.8f, -34.6f) + Vector3.up * 1.5f, On(0.6f, -30f) + Vector3.up * 0.8f, 50f);
+            // Whoever lies on the back lies behind their feet.
+            Vector3 lies = CorpseRules.Middle(body).ToUnity();
+            PlaceCamera(gc, Ground(gc, lies + away * 4.6f) + Vector3.up * 1.5f, lies + Vector3.up * 0.8f, 50f);
             yield return Seconds(4f);
             yield return Moment("fire_16_pyre_day");
             SkipTo(gc, 22.5);
@@ -348,12 +359,27 @@ namespace Afterfall.Presentation
             Burning(fire, true);
             bomb = GoesOff(gc, "smoke_bomb", bombAt);
             yield return UntilOff(bomb);
+            // By the light of the fire, and then of the moon: a car that waits behind the camera would outshine both. Asked again
+            // before each picture, for the traffic gets its headlights only when the first car with lit lamps comes near.
+            var beams = new List<Light>();
+            void NoHeadlights()
+            {
+                List<Light> on = gc.Fleet.GetComponentsInChildren<Light>().Where(l => l.name == "Headlights").ToList();
+                List<string> lit = on.Where(l => l.enabled && l.intensity > 0.05f).Select(l => $"{Vector3.Distance(l.transform.position, bombAt):0} m").ToList();
+                Line($"Headlights of the traffic near the smoke, switched off: {(lit.Count > 0 ? string.Join(", ", lit) : "none")}");
+                foreach (Light l in on) l.gameObject.SetActive(false);
+                beams.AddRange(on);
+            }
+            NoHeadlights();
             yield return Pass(6f, 0.04f);
+            NoHeadlights();
             yield return Moment("fire_29_smoke_by_a_fire_night");
             Burning(fire, false);
             yield return Pass(3f, 0.04f);
+            NoHeadlights();
             yield return Moment("fire_30_smoke_moonlight");
             Time.captureDeltaTime = 0f;
+            foreach (Light l in beams) l.gameObject.SetActive(true);
             bomb.EndsAt = s.Now + 0.5;
         }
 

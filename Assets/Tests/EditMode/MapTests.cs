@@ -190,6 +190,43 @@ namespace Afterfall.Tests
             Assert.Greater(bare, 1500, "the houses show");
         }
 
+        /// <summary>At five meters to a pixel a path to a door is as wide as a street. Those paths come with the made ground: they told it from the rest of a town.</summary>
+        [Test]
+        public void ThePathsToTheDoors_AreOnTheDetailedPiece_AndNotOnTheWholeCoast()
+        {
+            var l = WorldGenerator.Generate(20261107, 3, coast: true, northbridge: true, hillside: true);
+            int before = MapFeatures.Build(l).RoadSegmentCount, near = MapFeatures.Build(l, 1024f, 6656f, 2048f, 7680f).RoadSegmentCount;
+            for (int cz = 13; cz < 15; cz++)
+                for (int cx = 2; cx < 4; cx++) l.EnsureChunk(cx, cz);
+            int ways = l.Roads.Where(r => r.FootOnly).Sum(r => r.Points.Count - 1);
+            Assert.Greater(ways, 100);
+            Assert.AreEqual(before, MapFeatures.Build(l).RoadSegmentCount, "the whole coast");
+            Assert.Greater(MapFeatures.Build(l, 1024f, 6656f, 2048f, 7680f).RoadSegmentCount, near + ways / 2, "a kilometer round the survivor");
+        }
+
+        /// <summary>The rim of a house is a pixel wide as a rule, which on the map of the whole coast would be all of many a house: a black square.</summary>
+        [Test]
+        public void AHouseOnTheWholeCoast_KeepsItsColorInsideItsRim()
+        {
+            WorldLayout l = Coast;
+            const float x0 = 1024f, z0 = 6656f, across = 1280f, pixel = 5f;
+            const int res = (int)(across / pixel);
+            MapFeatures all = MapFeatures.Build(l);
+            byte[] with = MapRasterizer.Render(l, all, x0, z0, x0 + across, z0 + across, res, res), without = MapRasterizer.Render(l, all.WithoutBuildings(), x0, z0, x0 + across, z0 + across, res, res);
+            int houses = 0, brown = 0;
+            foreach (PropPlacement h in ((BasinWorld)l.Chunks).SurveyedHouses(x0, z0, x0 + across, z0 + across))
+            {
+                // Those too small for a pixel inside their rim have none.
+                if (Math.Min(h.Size.X, h.Size.Z) < 8f) continue;
+                int o = ((int)((h.Position.Z - z0) / pixel) * res + (int)((h.Position.X - x0) / pixel)) * 4;
+                if (Math.Abs(with[o] - without[o]) < 20) continue;
+                houses++;
+                if (with[o] + with[o + 1] + with[o + 2] > 3 * 110) brown++;
+            }
+            Assert.Greater(houses, 200);
+            Assert.Greater(brown / (float)houses, 0.95f, "with the color of a house in the middle, not that of its rim");
+        }
+
         [Test]
         public void LevelGround_HasNoContourAcrossIt()
         {

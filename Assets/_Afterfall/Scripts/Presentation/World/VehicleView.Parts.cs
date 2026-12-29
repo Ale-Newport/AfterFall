@@ -146,11 +146,25 @@ namespace Afterfall.Presentation
             System.Numerics.Vector3 to = Art.CarReach.Over(Figures, hood, v.TrunkOpen, PlayerCharacter.BodyRadius, transform.InverseTransformPoint(from).ToNumerics(), out System.Numerics.Vector3 hand, out System.Numerics.Vector3? round);
             if (round.HasValue) by = transform.TransformPoint(round.Value.Local());
             spot = transform.TransformPoint(to.Local());
-            Vector3 at = hand.Local(), inward = new Vector3(0f, -0.5f, hood ? -1f : 1f).normalized;
+            hold = Within(hand.Local(), new Vector3(0f, -0.5f, hood ? -1f : 1f));
+            return true;
+        }
+
+        /// <summary>A place for the hands in the vehicle, palms down and the fingers along <paramref name="inward"/> (both in its own space).</summary>
+        private System.Func<HandHold> Within(Vector3 at, Vector3 inward)
+        {
+            inward = inward.normalized;
             HandHold last = default;
             // The search goes on while its window is open, and the vehicle may be gone before that shuts.
-            hold = () => this == null ? last : (last = new HandHold(transform.TransformPoint(at), -transform.up, transform.TransformDirection(inward)));
-            return true;
+            return () => this == null ? last : (last = new HandHold(transform.TransformPoint(at), -transform.up, transform.TransformDirection(inward)));
+        }
+
+        /// <summary>The place for the hands of somebody who reaches from <paramref name="spot"/> for <paramref name="hand"/>, both found by <see cref="ReachIn"/>.</summary>
+        public System.Func<HandHold> HoldWithin(Vector3 spot, Vector3 hand)
+        {
+            Vector3 at = transform.InverseTransformPoint(hand), way = at - transform.InverseTransformPoint(spot);
+            way.y = 0f;
+            return Within(at, way.normalized + Vector3.down * 0.3f);
         }
 
         /// <summary>Whether somebody at <paramref name="at"/> stands in the opening of a door that is to be shut; <paramref name="clear"/> is where its leaf passes them.</summary>

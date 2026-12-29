@@ -126,6 +126,32 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void ItWaits_WithItsFootOnTheBrake_AndIsOnTheRoadSoonAfter()
+        {
+            foreach (TransitLine line in Buses(City()))
+                for (int end = 0; end < 2; end++)
+                {
+                    double due = end * line.HalfPeriod - line.Phase, leaves = 8;
+                    string say = $"{line.Key} from {(end == 0 ? line.From : line.To).Name}";
+                    for (double t = 0; t < 8; t += .25)
+                    {
+                        BusPose p = line.Pose(due + t);
+                        Assert.IsTrue(p.AtStop && p.Braking && !p.Turning, $"{say}, {t:0.00} s after it was due");
+                    }
+                    bool Drives(double t)
+                    {
+                        BusPose p = line.Pose(due + t);
+                        return !p.AtStop && !p.Turning && p.Speed > 7f;
+                    }
+                    while (leaves < 200 && !Drives(leaves)) leaves += .25;
+                    // A turn takes a quarter of a minute, a red light behind it the better part of one.
+                    Assert.Less(leaves, 100, say + ": seconds until it drives along its road");
+                    // The tour films the turn of this one right behind its stop, at the hour of its other pictures.
+                    if (end == 0 && line.From.Name == "Northbridge") Assert.IsTrue(line.Pose(due + 10).Turning, say + " turns round as it leaves");
+                }
+        }
+
+        [Test]
         public void NoTwoBuses_AreEverInOnePlace()
         {
             TransitLine[] buses = Buses(City());

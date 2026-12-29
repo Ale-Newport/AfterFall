@@ -222,6 +222,8 @@ namespace Afterfall.Presentation.UI
                 view.WorldToScreen(s.X, s.Z, out float px, out float py);
                 if (!view.Contains(px, py, -40f)) continue;
                 float iconSize = s.Kind == MapSymbolKind.Player ? 30f : s.Kind == MapSymbolKind.Poi ? 18f : s.Kind == MapSymbolKind.Survivor ? 12f : s.Kind == MapSymbolKind.Heard ? 0f : 24f;
+                // Nor over a bus: what is only known from the news has no symbol of its own, and its name begins right where it stands. A little less than the symbol, whose own name follows close below.
+                if (s.Kind == MapSymbolKind.Vehicle) _names.KeepFree(px - 11f, py - 11f, 22f, 22f);
                 bool showLabel = s.Kind != MapSymbolKind.Player && (labels || s.Kind == MapSymbolKind.Poi || s.Kind == MapSymbolKind.Heard || s.Kind == MapSymbolKind.Waypoint || s.Kind == MapSymbolKind.Home || s.Kind == MapSymbolKind.Belongings);
                 VisualElement e = MapSymbols.Make(s, iconSize, showLabel);
                 if (showLabel && e.childCount > 1) _named.Add((e, _names.Add(s.Label, px, py, iconSize, MapSymbols.IsTown(s), MapSymbols.RankOf(s.Kind))));

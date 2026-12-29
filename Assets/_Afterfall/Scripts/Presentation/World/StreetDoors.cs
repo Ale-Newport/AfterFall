@@ -188,7 +188,8 @@ namespace Afterfall.Presentation
             if (_hall == null)
             {
                 var m = new MeshBuilder { Color = Color.white };
-                m.Box(new Vector3(0f, 1.13f, InWall + DarkAt - 0.01f), new Vector3(1.5f, 2.26f, 0.02f));
+                // From the wall on and as wide as the frame, so that nothing of the painted door shows beside it.
+                m.Box(new Vector3(0f, 1.15f, InWall + DarkAt * 0.5f), new Vector3(1.6f, 2.3f, DarkAt));
                 _hall = m.Build("Dark of a hall");
                 m.Recycle();
                 _dark = MaterialLibrary.Surface(Surface.Plain, new Color(0.17f, 0.175f, 0.18f), 0.05f);
@@ -313,7 +314,7 @@ namespace Afterfall.Presentation
                     Func<HandHold> handle = _doors.Handle(_front, place);
                     _rig.PlayAction(BodyAction.OpenDoor, handle().Point, handle);
                 }
-                else if (_guest.Z < 0.55f && _rig.Action == BodyAction.OpenDoor) _rig.StopAction();
+                else if ((_guest.Z < 0.55f || _front.Way.Angle > Doorway.LetsGo) && _rig.Action == BodyAction.OpenDoor) _rig.StopAction();
                 _rig.Animate(_guest.Speed, false, true, dt);
             }
 

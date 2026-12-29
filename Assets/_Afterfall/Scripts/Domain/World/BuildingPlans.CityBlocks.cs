@@ -265,7 +265,7 @@ namespace Afterfall.Domain.World
                 "city_terrace" => $"{1 + rng.Range(0, 180)} {street} Row",
                 "city_semi" => $"{1 + rng.Range(0, 220)} {street} Avenue",
                 "city_shed" => $"{street} Wharf Store",
-                _ => $"St. {street}'s Church"
+                _ => $"St. {street}{(street.EndsWith("'s", StringComparison.Ordinal) ? "" : "'s")} Church"
             };
             var p = new BuildingPlan
             {
@@ -348,7 +348,30 @@ namespace Afterfall.Domain.World
             return list;
         }
 
-        /// <summary>Windows in every bay of a floor's outer walls, except where an inner wall, a door or the lift meets the wall.</summary>
+        /// <summary>
+        /// Whether a flight of stairs up from this floor runs across a window <paramref name="at"/> metres along a side wall
+        /// (<paramref name="side"/>: -1 the left one, 1 the right one), from <paramref name="bottom"/> to <paramref name="top"/> over the
+        /// floor. One that hides no more than a corner of it is let pass.
+        /// </summary>
+        public static bool StairAcross(BuildingPlan p, int floor, float side, float at, float width, float bottom, float top)
+        {
+            const float soffit = 0.3f, corner = 0.15f;
+            foreach (PlanStair s in p.Stairs)
+            {
+                float run = Math.Abs(s.ZEnd - s.ZStart), near = side < 0f ? Math.Min(s.X0, s.X1) : Math.Max(s.X0, s.X1);
+                if (s.FromFloor != floor || run < 0.1f || Math.Abs(near - side * (p.Width * 0.5f - Ext)) > 0.3f) continue;
+                // Metres from its foot, to the millimetre: the same on every machine.
+                float from = (float)Math.Round((at - s.ZStart) * Math.Sign(s.ZEnd - s.ZStart), 3), rise = p.FloorHeight / run;
+                float a = Math.Max(from - width * 0.5f, 0f), b = Math.Min(from + width * 0.5f, run);
+                if (a < b && b * rise > bottom + corner && a * rise - soffit < top - corner) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Windows in every bay of a floor's outer walls, except where an inner wall, a door or the lift meets the wall. On the newest coast
+        /// none is behind a flight of stairs either; the older cities keep theirs. A window that is left out moves no other one, and so no key in a save.
+        /// </summary>
         private static void Windows(BuildingPlan p, int floor, float bottom = 0.9f, float top = 2.3f)
         {
             float hx = p.Width * 0.5f, hz = p.Depth * 0.5f;
@@ -381,7 +404,7 @@ namespace Afterfall.Domain.World
                         if (bx == alongX && bw == side && Math.Abs(bat - at) < 1.25f) blocked = true;
                     foreach (PlanOpening o in w.Openings)
                         if (Math.Abs(start + o.Center - at) < o.Width * 0.5f + 1.0f) blocked = true;
-                    if (blocked) continue;
+                    if (blocked || (p.Hillside && !alongX && StairAcross(p, floor, side, at, 1.6f, bottom, top))) continue;
                     w.Openings.Add(new PlanOpening { Kind = PlanOpeningKind.Window, Center = at - start, Width = 1.6f, Bottom = bottom, Top = top });
                 }
             }

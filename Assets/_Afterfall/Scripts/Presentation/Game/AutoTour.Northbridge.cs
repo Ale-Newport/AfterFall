@@ -221,11 +221,22 @@ namespace Afterfall.Presentation
                     stop = true;
                     yield return Capture("red");
                 }
-                // Without a van between the camera and the crossing, if one of the next lights has it so.
-                if (!walk && phase > 38.6 && phase < 40.2 && (game.Now - begun > 50 || OpenView(gc, camera.transform.position, centre + frame * new Vector3(-3.2f, 1.2f, 9.8f))))
+                if (!walk && phase > 36.6 && phase < 38.2)
                 {
                     walk = true;
+                    // The cars held at red wait right before the camera of the other lights: this one looks past them, at those who
+                    // cross, at both ends of the stripes and at the sign on the other side.
+                    Vector3 at = camera.transform.position, middle = centre + frame * new Vector3(0f, 1.1f, 9.4f);
+                    Quaternion look = camera.transform.rotation;
+                    var crossed = crossing.Where(c => NorthbridgeJunction.Crossing(c.SeedKey) == 0).Select(c => c.Position.ToUnity() + Vector3.up * 1.2f).ToList();
+                    crossed.AddRange(new[] { new Vector3(-5f, 0.3f, 9.4f), new Vector3(5f, 0.3f, 9.4f), new Vector3(6f, 2.05f, 10f) }.Select(p => centre + frame * p));
+                    PlaceCamera(gc, EyeFor(gc, middle, crossed, 11f, 2.4f, NorthbridgeJunction.Heading(0) - 30f, 54f, out int seen), middle, 54f);
+                    Line($"The crossing at the walk sign: {seen} of {crossed.Count} points of it in clear view");
+                    // They have left the curb and the sign is still white; what changed its level of detail with the leap has settled.
+                    yield return Until(() => game.Now % NorthbridgeJunction.Cycle > 38.4, 4);
                     yield return Capture("walk");
+                    camera.transform.SetPositionAndRotation(at, look);
+                    yield return Seconds(0.6f);
                 }
                 if (go && amber && stop && walk && moved.All(x => x)) break;
                 yield return null;

@@ -582,12 +582,13 @@ namespace Afterfall.Presentation
             yield return ArmouredDead(gc, side, heart, across);
         }
 
-        /// <summary>Takes the cars that wait before the row of infected out of its picture; returns what to show again.</summary>
+        /// <summary>Takes the cars and buses that wait before the infected out of their picture; returns what to show again.</summary>
         private static List<Renderer> WithoutCars(GameController gc, Vector3 at, float reach)
         {
             StreetTraffic traffic = gc.Session.Traffic;
             var hidden = new List<Renderer>();
-            foreach (Transform body in Enumerable.Range(0, traffic.Cars.Count).Select(i => gc.Fleet.LocalBody(i)).Concat(traffic.NearbyCars.Select(c => gc.Fleet.LocalBody(c))))
+            foreach (Transform body in Enumerable.Range(0, traffic.Cars.Count).Select(i => gc.Fleet.LocalBody(i)).Concat(traffic.NearbyCars.Select(c => gc.Fleet.LocalBody(c)))
+                .Concat(Enumerable.Range(0, gc.Fleet.Vehicles.Length).Select(i => gc.Fleet.Body(i))))
             {
                 if (body == null || Flat(body.position - at).magnitude > reach) continue;
                 foreach (Renderer r in body.GetComponentsInChildren<Renderer>())
@@ -769,7 +770,13 @@ namespace Afterfall.Presentation
                 bool swung = gc.SwingHeld(false);
                 yield return UntilContact(gc, swing);
                 yield return new WaitForSeconds(0.05f);
-                if (kind != "wanderer") yield return Still("bodies_60_blow_on_a_vest");
+                if (kind != "wanderer")
+                {
+                    List<Renderer> cars = WithoutCars(gc, stand, 45f);
+                    yield return Still("bodies_60_blow_on_a_vest");
+                    foreach (Renderer r in cars)
+                        if (r != null) r.enabled = true;
+                }
                 yield return Until(() => z.Health < MaxHealth(s, z) || z.IsDead, 2f);
                 Check(swung, $"An axe takes {MaxHealth(s, z) - z.Health:0} of {MaxHealth(s, z):0} from a {s.Content.Archetype(kind).Name}");
                 side.enabled = false;
@@ -826,9 +833,61 @@ namespace Afterfall.Presentation
                 SideView(gc, side, stone, 2.2f, 1.5f, Bearing(-away));
                 yield return new WaitForSeconds(9f);
                 yield return Capture("bodies_63_blood_on_a_curb");
+                yield return HandsOnACurb(gc, side, stone);
                 yield break;
             }
             Line("No curb is near enough for blood on its stones");
+        }
+
+        /// <summary>Whoever falls from the road onto a curb: the hands and the head lie on its stones and not in them.</summary>
+        private IEnumerator HandsOnACurb(GameController gc, Camera side, Vector3 stone)
+        {
+            WorldLayout layout = gc.Session.World.Layout;
+            Vec3 at = stone.ToSim();
+            Vector3 paving = new Vector3(layout.KerbAt(at.X + 0.3f, at.Z) - layout.KerbAt(at.X - 0.3f, at.Z), 0f, layout.KerbAt(at.X, at.Z + 0.3f) - layout.KerbAt(at.X, at.Z - 0.3f)).normalized;
+            int hands = 0, heads = 0, most = 0;
+            float deepest = 0f, lowest = 1f;
+            GameObject shown = null;
+            for (int i = 0; i < 16; i++)
+            {
+                var body = new GameObject("Fallen onto a curb");
+                Vector3 feet = stone - paving * (1.4f + i % 4 * 0.12f);
+                feet.y = gc.GroundHeight(feet);
+                body.transform.SetPositionAndRotation(feet, Quaternion.LookRotation(paving));
+                HumanoidRig rig = HumanoidRig.Create(body.transform, ZombieView.PaletteFor(i), true);
+                Shapes.SetLayerRecursive(body, Layers.Character);
+                rig.Animate(0f, false, true, 0.03f);
+                rig.LieAs((uint)i, BodyFall.Toppled, true);
+                rig.SetDead(true);
+                for (int k = 0; k < 90; k++) rig.Animate(0f, false, true, 0.03f);
+                int on = 0;
+                foreach (bool right in new[] { false, true })
+                {
+                    Vector3 palm = rig.GripPoint(right);
+                    float high = HumanoidRig.Stones?.Invoke(palm) ?? 0f;
+                    if (high < 0.05f) continue;
+                    on++;
+                    deepest = Mathf.Max(deepest, gc.GroundHeight(palm) + high - palm.y);
+                }
+                hands += on;
+                float under = HumanoidRig.Stones?.Invoke(rig.HeadPosition) ?? 0f;
+                if (under >= 0.05f)
+                {
+                    heads++;
+                    lowest = Mathf.Min(lowest, rig.HeadPosition.y - gc.GroundHeight(rig.HeadPosition) - under);
+                }
+                bool better = on > most;
+                Destroy(better ? shown : body);
+                if (!better) continue;
+                most = on;
+                shown = body;
+            }
+            Check(hands > 0 && deepest < 0.02f, $"{hands} hands of 32 came down on the stones, the deepest {deepest * 100f:0.0} cm in them");
+            // Lying on its side or its back, the middle of a head is 9 cm or more over what it lies on.
+            Check(heads == 0 || lowest > 0.05f, $"{heads} heads of 16 came down on the stones, the middle of the lowest {lowest * 100f:0.0} cm over them");
+            SideView(gc, side, stone + Vector3.up * 0.1f, 1.9f, 1.1f, Bearing(Vector3.Cross(Vector3.up, paving)));
+            yield return Capture("bodies_64_hands_on_a_curb");
+            if (shown != null) Destroy(shown);
         }
     }
 }

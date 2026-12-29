@@ -267,5 +267,26 @@ namespace Afterfall.Tests
             Assert.AreEqual(1, _power.Networks.Count, "pole joins generator and workshop into one network");
             Assert.IsTrue(far.Power.Powered);
         }
+
+        [Test]
+        public void WhatIsSetDown_GoesOnTheGridWithPower_NotOnTheNearestThingWithout()
+        {
+            Structure dark = TestSupport.Build(_w, "lamp", new Vec3(30, 0, 0));
+            Structure gen = TestSupport.Build(_w, "generator", new Vec3(36, 0, 0));
+            _w.PowerLinks.Clear();
+            Structure lamp = TestSupport.Build(_w, "lamp", new Vec3(32, 0, 0));
+            Assert.IsTrue(_w.HasPowerLink(lamp.Id, gen.Id), "the generator 4 m away, not the lamp 2 m away that has no cable");
+            Assert.IsFalse(_w.HasPowerLink(lamp.Id, dark.Id));
+            // By way of what is on the grid already, the nearest of them.
+            Structure next = TestSupport.Build(_w, "lamp", new Vec3(31, 0, 1));
+            Assert.IsTrue(_w.HasPowerLink(next.Id, lamp.Id));
+            // Where nothing has power, the nearest as ever.
+            Structure one = TestSupport.Build(_w, "lamp", new Vec3(80, 0, 0)), two = TestSupport.Build(_w, "lamp", new Vec3(82, 0, 0));
+            Assert.IsTrue(_w.HasPowerLink(one.Id, two.Id));
+            // A broken lamp passes nothing on.
+            lamp.Health = 0f;
+            Structure last = TestSupport.Build(_w, "lamp", new Vec3(32, 0, 1));
+            Assert.IsTrue(_w.HasPowerLink(last.Id, gen.Id));
+        }
     }
 }

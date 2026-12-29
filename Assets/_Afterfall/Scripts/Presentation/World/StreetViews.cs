@@ -28,6 +28,8 @@ namespace Afterfall.Presentation
             public Task<StreetMesher.Prepared> Pending;
             public StreetMesher.Prepared Ready;
             public int Next;
+            /// <summary>The lines its stones are laid along; null until they are planned, or without a street.</summary>
+            public List<List<KerbPoint>> Runs;
             public readonly MeshRenderer[] Flat = new MeshRenderer[Cells * Cells], Kerbs = new MeshRenderer[Cells * Cells];
         }
 
@@ -38,6 +40,7 @@ namespace Afterfall.Presentation
         private Texture2D _colour, _detail;
         private Task<StreetAtlas.Sheet> _sheet;
         private readonly Dictionary<long, View> _views = new Dictionary<long, View>();
+        private readonly Dictionary<long, List<List<KerbPoint>>> _asked = new Dictionary<long, List<List<KerbPoint>>>();
         private readonly List<long> _drop = new List<long>();
         private readonly Stopwatch _watch = new Stopwatch();
         private float _scan;
@@ -67,6 +70,31 @@ namespace Afterfall.Presentation
             _layout = layout;
             _root = root;
             _sheet = gc.PrepareScenery(StreetAtlas.Generate);
+            HumanoidRig.Stones = StoneAt;
+        }
+
+        /// <summary>
+        /// How high the stone of a kerb is over the ground at a place (Unity position), which no ray tells; 0 where there is none.
+        /// </summary>
+        public float StoneAt(Vector3 position)
+        {
+            Vector3 at = position.ToWorld();
+            float behind = _layout.KerbAt(at.x, at.z);
+            if (behind <= 0f || behind >= StainReach.KerbBack) return 0f;
+            List<List<KerbPoint>> runs = RunsIn(WorldLayout.ChunkOf(at.x), WorldLayout.ChunkOf(at.z));
+            return runs == null ? 0f : KerbShape.HeightAt(behind, StreetPlan.Standing(runs, at.x, at.z));
+        }
+
+        /// <summary>
+        /// The lines the stones of a chunk are laid along. In a loaded game, or after a trip, the dead are laid down before the streets
+        /// round them are planned: then they are worked out here, once, in 4 ms on average and 40 in the heart of the city.
+        /// </summary>
+        private List<List<KerbPoint>> RunsIn(int x, int z)
+        {
+            long key = ChunkContent.ChunkKey(x, z);
+            if (_views.TryGetValue(key, out View v) && v.Pending == null) return v.Runs;
+            if (!_asked.TryGetValue(key, out List<List<KerbPoint>> runs)) _asked[key] = runs = StreetPlan.Build(SourceOf(x, z)).Kerbs;
+            return runs;
         }
 
         private Vector3 Focus()
@@ -135,6 +163,8 @@ namespace Afterfall.Presentation
                 {
                     if (v.Pending.IsFaulted) Debug.LogException(v.Pending.Exception);
                     v.Ready = v.Pending.IsFaulted ? new StreetMesher.Prepared() : v.Pending.Result;
+                    v.Runs = v.Ready.Runs;
+                    _asked.Remove(kv.Key);
                     v.Pending = null;
                 }
                 if (v.Ready == null) continue;
@@ -240,9 +270,9 @@ namespace Afterfall.Presentation
             return show ? 1 : 0;
         }
 
-        private void Plan(long key)
+        /// <summary>What the streets of a chunk are planned from.</summary>
+        private StreetPlan.Source SourceOf(int x, int z)
         {
-            ChunkContent.FromKey(key, out int x, out int z);
             var source = new StreetPlan.Source(x, z);
             for (int i = 0; i < _layout.FixedRoadCount; i++) source.Add(_layout.Roads[i]);
             for (int j = z - 1; j <= z + 1; j++)
@@ -262,6 +292,13 @@ namespace Afterfall.Presentation
                 source.Central = true;
                 source.Reserved = StreetTraffic.OnRoute;
             }
+            return source;
+        }
+
+        private void Plan(long key)
+        {
+            ChunkContent.FromKey(key, out int x, out int z);
+            StreetPlan.Source source = SourceOf(x, z);
             var view = new View();
             _views[key] = view;
             if (source.Segments.Count == 0) return; // no streets here: remembered as an empty view
@@ -277,6 +314,7 @@ namespace Afterfall.Presentation
 
         private void OnDestroy()
         {
+            if (HumanoidRig.Stones == StoneAt) HumanoidRig.Stones = null;
             // The chunks' meshes belong to their own objects (StreamedMeshes); the sheet is ours.
             foreach (UnityEngine.Object o in new UnityEngine.Object[] { _colour, _detail, _marks, _stones })
                 if (o != null) Destroy(o);
