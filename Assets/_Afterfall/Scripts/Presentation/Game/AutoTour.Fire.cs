@@ -234,14 +234,16 @@ namespace Afterfall.Presentation
             yield return Moment("fire_15_flame_trap_burns_day");
             Time.captureDeltaTime = 0f;
 
+            // On the lawn, on the other side of the fires: further off is a street, and cars drive over whoever burns there.
+            Vector3 pyre = On(0f, -12f);
             var body = new CorpseState
             {
-                Id = s.World.Ids.Allocate(), Kind = "wanderer", Position = On(0f, -30f).ToSim(), Yaw = 80f, Fall = BodyFall.Toppled, OnFace = false, DiedAt = s.World.Clock.ElapsedSeconds, Place = CorpseRules.PlaceOf(s.World, On(0f, -30f).ToSim())
+                Id = s.World.Ids.Allocate(), Kind = "wanderer", Position = pyre.ToSim(), Yaw = 80f, Fall = BodyFall.Toppled, OnFace = false, DiedAt = s.World.Clock.ElapsedSeconds, Place = CorpseRules.PlaceOf(s.World, pyre.ToSim())
             };
             s.World.AddCorpse(body);
             yield return Until(() => gc.Sync.CorpseViewOf(body.Id) != null, 8f);
             body.FireLeft = CorpseRules.BurnSeconds - 14f;
-            PlaceCamera(gc, On(0.8f, -34.6f) + Vector3.up * 1.5f, On(0.6f, -30f) + Vector3.up * 0.8f, 50f);
+            PlaceCamera(gc, On(0.8f, -7.4f) + Vector3.up * 1.5f, On(0.6f, -12f) + Vector3.up * 0.8f, 50f);
             yield return Seconds(4f);
             yield return Moment("fire_16_pyre_day");
             SkipTo(gc, 22.5);
@@ -348,12 +350,17 @@ namespace Afterfall.Presentation
             Burning(fire, true);
             bomb = GoesOff(gc, "smoke_bomb", bombAt);
             yield return UntilOff(bomb);
+            // By the light of the fire, and then of the moon: a car that waits behind the camera would outshine both.
+            var beams = gc.Fleet.GetComponentsInChildren<Light>(true).Where(l => l.name == "Headlights").ToList();
+            Line($"Headlights of the traffic near the smoke: {string.Join(", ", beams.Where(l => l.enabled && l.intensity > 0.05f).Select(l => $"{Vector3.Distance(l.transform.position, bombAt):0} m"))}");
+            foreach (Light l in beams) l.gameObject.SetActive(false);
             yield return Pass(6f, 0.04f);
             yield return Moment("fire_29_smoke_by_a_fire_night");
             Burning(fire, false);
             yield return Pass(3f, 0.04f);
             yield return Moment("fire_30_smoke_moonlight");
             Time.captureDeltaTime = 0f;
+            foreach (Light l in beams) l.gameObject.SetActive(true);
             bomb.EndsAt = s.Now + 0.5;
         }
 

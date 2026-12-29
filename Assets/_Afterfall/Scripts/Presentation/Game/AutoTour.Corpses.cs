@@ -582,12 +582,13 @@ namespace Afterfall.Presentation
             yield return ArmouredDead(gc, side, heart, across);
         }
 
-        /// <summary>Takes the cars that wait before the row of infected out of its picture; returns what to show again.</summary>
+        /// <summary>Takes the cars and buses that wait before the infected out of their picture; returns what to show again.</summary>
         private static List<Renderer> WithoutCars(GameController gc, Vector3 at, float reach)
         {
             StreetTraffic traffic = gc.Session.Traffic;
             var hidden = new List<Renderer>();
-            foreach (Transform body in Enumerable.Range(0, traffic.Cars.Count).Select(i => gc.Fleet.LocalBody(i)).Concat(traffic.NearbyCars.Select(c => gc.Fleet.LocalBody(c))))
+            foreach (Transform body in Enumerable.Range(0, traffic.Cars.Count).Select(i => gc.Fleet.LocalBody(i)).Concat(traffic.NearbyCars.Select(c => gc.Fleet.LocalBody(c)))
+                .Concat(Enumerable.Range(0, gc.Fleet.Vehicles.Length).Select(i => gc.Fleet.Body(i))))
             {
                 if (body == null || Flat(body.position - at).magnitude > reach) continue;
                 foreach (Renderer r in body.GetComponentsInChildren<Renderer>())
@@ -769,7 +770,13 @@ namespace Afterfall.Presentation
                 bool swung = gc.SwingHeld(false);
                 yield return UntilContact(gc, swing);
                 yield return new WaitForSeconds(0.05f);
-                if (kind != "wanderer") yield return Still("bodies_60_blow_on_a_vest");
+                if (kind != "wanderer")
+                {
+                    List<Renderer> cars = WithoutCars(gc, stand, 45f);
+                    yield return Still("bodies_60_blow_on_a_vest");
+                    foreach (Renderer r in cars)
+                        if (r != null) r.enabled = true;
+                }
                 yield return Until(() => z.Health < MaxHealth(s, z) || z.IsDead, 2f);
                 Check(swung, $"An axe takes {MaxHealth(s, z) - z.Health:0} of {MaxHealth(s, z):0} from a {s.Content.Archetype(kind).Name}");
                 side.enabled = false;
