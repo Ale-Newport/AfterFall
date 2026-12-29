@@ -295,7 +295,7 @@ namespace Afterfall.Presentation
         private bool Room(ref Vector3 at)
         {
             Vector3 p = Origin + Turn * at;
-            int solid = Layers.Mask(Layers.Terrain, Layers.Structure, Layers.Prop);
+            int solid = Layers.SolidMask;
             if (!Physics.Raycast(p + Vector3.up * 0.8f, Vector3.down, out RaycastHit hit, 1.5f, solid, QueryTriggerInteraction.Ignore)) return true;
             at.y = Mathf.Clamp(hit.point.y - Origin.y, -0.5f, 0.5f);
             if (Mathf.Abs(hit.point.y - Origin.y) > 0.5f) return false;
@@ -310,11 +310,12 @@ namespace Afterfall.Presentation
             _bed.Height += feet - (head - feet) * 0.1f / 1.5f + Mathf.Clamp(hips - Mathf.Lerp(feet, head, 0.8f / 1.5f), 0f, 0.12f);
         }
 
+        /// <summary>How far the ground comes up through what is laid on it; a sheet or a tarp (2 cm) goes up with it.</summary>
         private float Ground(float x, float z)
         {
             Vector3 p = Origin + Turn * new Vector3(x, 0f, z);
-            return Physics.Raycast(p + Vector3.up * 0.7f, Vector3.down, out RaycastHit hit, 1.2f, Layers.Mask(Layers.Terrain, Layers.Structure, Layers.Prop), QueryTriggerInteraction.Ignore)
-                ? Mathf.Max(0f, hit.point.y - Origin.y) : 0f;
+            return Physics.Raycast(p + Vector3.up * 0.7f, Vector3.down, out RaycastHit hit, 1.2f, Layers.SolidMask, QueryTriggerInteraction.Ignore)
+                ? Mathf.Max(0f, hit.point.y - Origin.y - Mathf.Max(0f, _berth.Height - 0.02f)) : 0f;
         }
     }
 }
