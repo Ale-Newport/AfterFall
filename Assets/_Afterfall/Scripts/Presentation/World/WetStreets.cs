@@ -31,6 +31,13 @@ namespace Afterfall.Presentation
         public float Film => _ground.Film;
         public float Puddles => _ground.Puddles;
 
+        /// <summary>Whether the shaders know the roofs around a place now, and so where no rain falls.</summary>
+        internal bool KnowsRoofsAt(Vector3 world)
+        {
+            float far = RecastDistance * 2f;
+            return _ground.Film > 0f && _roofs != null && (new Vector2(world.x, world.z) - _roofs.Centre).sqrMagnitude < far * far;
+        }
+
         public void Initialize(GameController gc)
         {
             _gc = gc;

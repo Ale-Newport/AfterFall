@@ -57,10 +57,13 @@ namespace Afterfall.Presentation
             float dt = Time.deltaTime;
             WeatherReadout w = _gc.Session.WeatherNow;
             Camera cam = _gc.CameraRig.Camera;
-            // Under a roof the third-person camera stays close, so the streaks (which ignore roofs) are hidden.
+            // Under a roof one sees it through the windows: it falls only where the roof map is open. Without a map it would fall in
+            // the room, and a car's roof is in none.
             bool indoors = _gc.Session.Player.Sheltered && !_gc.CameraRig.TacticalActive;
-            float target = indoors ? 0f : w.Rain > 0.02f ? 0.35f + 0.45f * w.Rain : 0f;
-            _rainAlpha = Mathf.MoveTowards(_rainAlpha, target, dt * 0.6f);
+            bool dry = indoors && (cam == null || _gc.Player.Vehicle != null || _gc.Wet == null || !_gc.Wet.KnowsRoofsAt(cam.transform.position.ToWorld()));
+            float target = dry ? 0f : w.Rain > 0.02f ? 0.35f + 0.45f * w.Rain : 0f;
+            // The moment the map is lost there is no telling where the room ends.
+            _rainAlpha = dry && _gc.Player.Vehicle == null ? 0f : Mathf.MoveTowards(_rainAlpha, target, dt * 0.6f);
             if (_rainAlpha > 0.005f && cam != null) DrawRain(cam.transform.position, w.Storm);
 
             _flashAge += dt;
