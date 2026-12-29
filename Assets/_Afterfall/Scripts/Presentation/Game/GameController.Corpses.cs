@@ -119,7 +119,7 @@ namespace Afterfall.Presentation
         {
             Afterfall.Core.Vec3 sim = at.ToSim();
             yield return new WaitForSeconds(delay);
-            WorldEffects.Impact(sim.ToUnity(), CameraRig.ViewTransform.position, 0.35f);
+            Fires.Shovelful(sim.ToUnity(), Player.transform.right);
             Audio.PlayAt("impact_soft", sim.ToUnity(), 0.8f, 0.2f);
         }
 

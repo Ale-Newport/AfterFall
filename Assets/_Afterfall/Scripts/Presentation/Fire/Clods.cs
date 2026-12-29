@@ -4,13 +4,13 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// What a blast tears out of the ground: clods of earth, chips of stone, splinters of wood. They fly in arcs, bounce once off
-    /// what they hit, lie for a while and are gone. A fixed number of pieces, without colliders.
+    /// What a blast tears out of the ground, or a shovel lifts: clods of earth, chips of stone, splinters of wood. They fly in arcs,
+    /// bounce once off what they hit, lie for a while and are gone. A fixed number of pieces, without colliders.
     /// </summary>
     internal sealed class Clods
     {
         internal const int Most = 40;
-        private const float Pull = 9.8f, Lies = 22f, Goes = 1.5f;
+        private const float Pull = 9.8f, Lies = 22f, Goes = 1.5f, ShovelLies = 4f;
 
         private struct Piece
         {
@@ -18,7 +18,7 @@ namespace Afterfall.Presentation
             public MeshFilter Shape;
             public MeshRenderer Renderer;
             public Vector3 Speed, Turn;
-            public float Size, Rested;
+            public float Size, Rested, Lies;
             public bool Used, Flying, Bounced;
         }
 
@@ -68,21 +68,35 @@ namespace Afterfall.Presentation
             float slivers = under == Ground.Wood ? 0.85f : under == Ground.Grass || under == Ground.Mud || under == Ground.Dirt ? 0.12f : 0f;
             for (int n = 0; n < count; n++)
             {
-                ref Piece p = ref _pieces[_next];
-                _next = (_next + 1) % Most;
                 float a = Random.value * Mathf.PI * 2f, steep = Random.Range(0.45f, 1.35f), fast = speed * Random.Range(0.35f, 1f);
-                p.Speed = new Vector3(Mathf.Cos(a) * Mathf.Cos(steep), Mathf.Sin(steep), Mathf.Sin(a) * Mathf.Cos(steep)) * fast;
-                p.Turn = Random.onUnitSphere * Random.Range(200f, 900f);
-                p.Size = Mathf.Lerp(0.035f, 0.17f, Random.value * Random.value);
-                bool splinter = Random.value < slivers;
-                p.Shape.sharedMesh = splinter ? _sliver : MeshFactory.Rock(420 + n % 6, 0.34f, 0.75f);
-                p.At.localScale = Of(p.Size, splinter);
-                p.At.SetPositionAndRotation(at + new Vector3(Mathf.Cos(a), 0.5f, Mathf.Sin(a)) * Random.Range(0.1f, 0.35f), Random.rotationUniform);
-                p.Renderer.sharedMaterial = material;
-                p.Renderer.enabled = true;
-                p.Used = p.Flying = true;
-                p.Bounced = false;
+                Vector3 way = new Vector3(Mathf.Cos(a) * Mathf.Cos(steep), Mathf.Sin(steep), Mathf.Sin(a) * Mathf.Cos(steep)) * fast;
+                Loose(at + new Vector3(Mathf.Cos(a), 0.5f, Mathf.Sin(a)) * Random.Range(0.1f, 0.35f), way, Mathf.Lerp(0.035f, 0.17f, Random.value * Random.value), material, n, Random.value < slivers, Lies);
             }
+        }
+
+        /// <summary>A shovelful tossed <paramref name="way"/> (metres a second): <paramref name="count"/> crumbs close together, which are soon gone again.</summary>
+        internal void Toss(Vector3 at, Ground under, int count, Vector3 way)
+        {
+            Material material = Of(under);
+            for (int n = 0; n < count; n++)
+                Loose(at + Random.insideUnitSphere * 0.07f, way * Random.Range(0.7f, 1.1f) + Random.insideUnitSphere * 0.45f, Random.Range(0.035f, 0.085f), material, n, false, ShovelLies);
+        }
+
+        private void Loose(Vector3 at, Vector3 way, float size, Material material, int n, bool splinter, float lies)
+        {
+            ref Piece p = ref _pieces[_next];
+            _next = (_next + 1) % Most;
+            p.Speed = way;
+            p.Turn = Random.onUnitSphere * Random.Range(200f, 900f);
+            p.Size = size;
+            p.Lies = lies;
+            p.Shape.sharedMesh = splinter ? _sliver : MeshFactory.Rock(420 + n % 6, 0.34f, 0.75f);
+            p.At.localScale = Of(p.Size, splinter);
+            p.At.SetPositionAndRotation(at, Random.rotationUniform);
+            p.Renderer.sharedMaterial = material;
+            p.Renderer.enabled = true;
+            p.Used = p.Flying = true;
+            p.Bounced = false;
         }
 
         private static Vector3 Of(float size, bool splinter) => splinter ? new Vector3(size * 0.3f, size * 2.4f, size * 0.16f) : Vector3.one * size;
@@ -97,7 +111,7 @@ namespace Afterfall.Presentation
                 Shown++;
                 if (!p.Flying)
                 {
-                    float over = Time.time - p.Rested - Lies;
+                    float over = Time.time - p.Rested - p.Lies;
                     if (over <= 0f) continue;
                     // It sinks into the ground it lies on.
                     p.At.position += Vector3.down * (p.Size * dt / Goes);
