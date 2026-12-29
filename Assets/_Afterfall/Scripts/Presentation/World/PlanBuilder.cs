@@ -404,7 +404,7 @@ namespace Afterfall.Presentation
                     if (w == null || w.Floor < lowest || w.Floor > highest) continue;
                     CityMesher.FarWindow window = CityMesher.FarWindow.Of(w, front);
                     CityMesher.PaintWindow(m, window.In(Matrix4x4.identity), window, kv.Value);
-                    if (window.Emptied(kv.Value)) CityMesher.Behind(kit[window.Shop ? DisplayGlass : FacadeKey(p)], window, front, p.Facade, Frontage.Style(p), Offices(p), Dressed(p), p.Width, p.Depth);
+                    if (window.Repainted(kv.Value)) CityMesher.Repaint(kit[window.Shop ? DisplayGlass : FacadeKey(p)], window, kv.Value, front, p.Facade, Frontage.Style(p), Offices(p), Dressed(p), p.Width, p.Depth);
                 }
                 m.Matrix = Matrix4x4.identity;
             }

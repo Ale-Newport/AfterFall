@@ -141,8 +141,8 @@ Shader "Afterfall/House Pane"
                     wall.map = input.map;
                     wall.positionWS = input.positionWS;
                     wall.normalWS = face;
-                    // Facades.PaneCode has the trade and the hours of a shop in fewer bits.
-                    wall.code = shop ? (half)((((code >> 2) & 7u) << 3 | (code & 3u) << 6) / 255.0) : input.color.a;
+                    // Facades.ShopPane has the trade and the hours of a shop in fewer bits, and one for a front whose glass is gone.
+                    wall.code = shop ? (half)((((code >> 2) & 7u) << 3 | (code & 3u) << 6 | ((code >> 5) & 1u)) / 255.0) : input.color.a;
                     wall.relief = half2(0.0h, 0.0h);
                     AfterfallCityWall(wall, surface, normalWS);
                 }

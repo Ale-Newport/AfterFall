@@ -316,12 +316,12 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
         half3 inside = AfterfallShop(m, slope, trade, px, day, lamp);
         if (code & 1u)
         {
-            // The glass is gone (Shopfront.KnockedOut): a dim hole that mirrors nothing.
+            // The glass is gone (Shopfront.KnockedOut): the shop as bright as behind a pane, and no mirror before it.
             s.albedo = half3(0.012h, 0.012h, 0.013h);
             s.metallic = 0.0h;
             s.smoothness = 0.1h;
             s.occlusion = 1.0h;
-            s.emission = inside * 0.38h;
+            s.emission = inside * 0.9h;
             return;
         }
         half view = (half)saturate(into / max(length(V), 1e-3));
@@ -372,9 +372,10 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
     half3 paint = AfterfallJoinery[code & 7u] * half3(0.29h, 0.27h, 0.22h);
     const half3 frameColour = half3(0.275h, 0.26h, 0.21h);
     // Facades.Code: what hangs at the windows and, 32 for each and one more, the joinery of a dressed front.
-    // Broken or open (Facades.Empty, 16 or from 224 on): the room without a pane before it, over nothing but the opening.
-    bool dressed = i.mode == 3 && code >= 32u, empty = i.mode == 3 && (code == 16u || code >= 224u);
-    uint cloth = empty ? 1u : dressed ? (code >> 5) - 1u : code & 7u;
+    // Broken or open (Facades.EmptyCode, from 16 on, or from 224 on behind a guard): the room without a pane before it, over nothing
+    // but the opening.
+    bool dressed = i.mode == 3 && code >= 32u, empty = dressed ? code >= 224u : code >= 16u;
+    uint cloth = !dressed ? code & 7u : empty ? (code >> 3) & 3u : (code >> 5) - 1u;
     bool guard = false;
     if (i.mode == 3 && afar < 0.99h)
     {
@@ -386,7 +387,7 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
             // The painted head and louvred shutters of a front (OpeningTrim builds them on real floors).
             half head = AfterfallBox(p, float2(0.82, hi.y + 0.01), float2(2.78, hi.y + 0.2), px);
             half drop = AfterfallBox(p, float2(0.82, hi.y - 0.06), float2(2.78, hi.y + 0.01), px);
-            uint profile = (code >> 3) & 3u;
+            uint profile = empty ? 2u : (code >> 3) & 3u;
             if (profile == 0u || profile == 3u)
             {
                 float2 mirrored = float2(1.8 - abs(p.x - 1.8), p.y);
@@ -427,8 +428,7 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
         half3 reveal = s.albedo * (g.y < lo.y ? 0.95h : g.y > hi.y ? 0.35h : 0.6h);
         s.albedo = lerp(s.albedo, reveal, open * (1.0h - pane));
         s.occlusion = lerp(s.occlusion, 0.75h, open * (1.0h - glass));
-        // One looks deeper into it than through a pane that mirrors the street, so its far wall is not left black.
-        room = AfterfallRoom(clamp(g, lo, hi), slope, cell, lo, hi, empty ? day * 1.5h : day, light, office, cloth);
+        room = AfterfallRoom(clamp(g, lo, hi), slope, cell, lo, hi, day, light, office, cloth);
     }
     else room = distant;
     room = lerp(room, distant, afar);
@@ -438,6 +438,7 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
     if (empty)
     {
         s.albedo = lerp(s.albedo, half3(0.012h, 0.012h, 0.013h), shine);
+        s.metallic = lerp(s.metallic, 0.0h, shine);
         s.smoothness = lerp(s.smoothness, 0.1h, shine);
         s.occlusion = lerp(s.occlusion, 1.0h, shine);
         s.emission += room * shine;

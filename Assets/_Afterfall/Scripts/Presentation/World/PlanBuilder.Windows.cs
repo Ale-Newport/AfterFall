@@ -52,15 +52,12 @@ namespace Afterfall.Presentation
             float way = w.Exterior ? Outward(w) : 1f;
             glass.Color = Color.white;
             painted &= w.Exterior && InCity(p);
-            bool laid = painted && (!FacadeWalls(p) || !WallWindows.Paints(o));
+            bool laid = painted && !Roomed(p, o);
             Vector3 c, s;
             if (painted)
             {
                 MeshBuilder pane = kit[PaintedPane];
                 range.Room = pane.VertexCount;
-                StreetFront front = w.Floor == 0 && w.AlongX && way > 0f ? kit.FrontOf(p) : null;
-                int side = Facades.SideOf(w.AlongX, way), style = Frontage.Style(p);
-                float start = w.AlongX ? Mathf.Min(w.X0, w.X1) : Mathf.Min(w.Z0, w.Z1), inner = (w.Thickness - GlassThick) * 0.5f;
                 if (laid)
                 {
                     pane.Color = new Color(1f, 1f, 1f, Facades.LaidPane);
@@ -69,10 +66,9 @@ namespace Afterfall.Presentation
                 }
                 else
                 {
-                    bool tall = o.Bottom < 0.75f;
-                    if (Shopfront.Behind(front, start + o.Center)) Shopfront.Before(pane, front, style, p.Width, p.Depth, start + o.Center);
-                    else Facades.Pane(pane, style, Offices(p), p.Width, p.Depth, side, start + pc.U0, start + pc.U1, pc.V0, pc.V1, PaneBefore - inner, tall, cloth);
-                    Facades.Pane(glass, style, Offices(p), p.Width, p.Depth, side, start + pc.U0, start + pc.U1, pc.V0, pc.V1, -inner, tall, cloth);
+                    Before(kit, p, w, o, pc, cloth, false);
+                    float start = w.AlongX ? Mathf.Min(w.X0, w.X1) : Mathf.Min(w.Z0, w.Z1), lift = (GlassThick - w.Thickness) * 0.5f;
+                    Facades.Pane(glass, Frontage.Style(p), Offices(p), p.Width, p.Depth, Facades.SideOf(w.AlongX, way), start + pc.U0, start + pc.U1, pc.V0, pc.V1, lift, o.Bottom < 0.75f, cloth);
                     glass.Color = Color.white;
                 }
                 range.RoomCount = pane.VertexCount - range.Room;
@@ -102,6 +98,29 @@ namespace Afterfall.Presentation
                 Bar(at - 0.025f, at + 0.025f, pc.V0, pc.V1);
             }
             Bar(pc.U0, pc.U1, pc.V1 - TransomDown, pc.V1 - TransomDown + 0.05f);
+        }
+
+        // Whether the facade's shader draws the window, with a room behind it.
+        private static bool Roomed(BuildingPlan p, PlanOpening o) => FacadeWalls(p) && WallWindows.Paints(o);
+
+        // The shop's front that a window at a place along the building is in; null for any other window.
+        private static StreetFront ShopOf(PlanKit kit, BuildingPlan p, PlanWall w, float along)
+        {
+            StreetFront front = w.Floor == 0 && w.AlongX && Outward(w) > 0f ? kit.FrontOf(p) : null;
+            return Shopfront.Behind(front, along) ? front : null;
+        }
+
+        // The window as the facade paints it, before the real one: with its pane, or the room alone where that is gone or stands open.
+        private static void Before(PlanKit kit, BuildingPlan p, PlanWall w, PlanOpening o, Piece pc, WindowCloth cloth, bool gone)
+        {
+            MeshBuilder pane = kit[PaintedPane];
+            float way = Outward(w), start = w.AlongX ? Mathf.Min(w.X0, w.X1) : Mathf.Min(w.Z0, w.Z1), lift = (GlassThick - w.Thickness) * 0.5f + PaneBefore;
+            int style = Frontage.Style(p);
+            StreetFront front = ShopOf(kit, p, w, start + o.Center);
+            if (front == null)
+                Facades.Pane(pane, style, Offices(p), p.Width, p.Depth, Facades.SideOf(w.AlongX, way), start + pc.U0, start + pc.U1, pc.V0, pc.V1, lift, o.Bottom < 0.75f, cloth, gone);
+            else if (gone) Shopfront.BeforeHole(pane, front, style, p.Width, p.Depth, start + o.Center, o.Width, pc.V0, pc.V1, lift);
+            else Shopfront.Before(pane, front, style, p.Width, p.Depth, start + o.Center);
         }
 
         // How thick a pane is, and how far before it the one stands that the facade paints: as deep in the wall as the shader has it (AF_GLASS_DEPTH).
@@ -212,6 +231,8 @@ namespace Afterfall.Presentation
             if (WindowRules.Broken(state)) Remains(kit, frame, window, state.Cleared, r);
             else if (WindowRules.Open(state)) Casements(kit, frame, window, r);
             else Glazing(kit, p, window.Wall, o, pc, null, planks == 0, WindowCloths.Of(window, drawn));
+            // Planks are nailed up behind it: they are seen from afar as well (CityMesher.PaintWindow).
+            if (planks == 0 && (WindowRules.Broken(state) || WindowRules.Open(state)) && InCity(p) && Roomed(p, o)) Before(kit, p, window.Wall, o, pc, WindowCloths.Of(window, drawn), true);
             if (planks > 0) Boards(kit, frame, window, planks);
             var go = new GameObject("Window");
             go.transform.SetParent(parent, false);

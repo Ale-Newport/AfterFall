@@ -54,18 +54,23 @@ namespace Afterfall.Presentation
         /// </summary>
         internal static float Code(int style, bool dressed, WindowCloth cloth = WindowCloth.ByTheBay) => (dressed ? 32 * (1 + (int)cloth) + Joinery(style) : (int)cloth) / 255f;
 
-        // The same for a window without its pane (Empty).
-        private static float EmptyCode(int style, bool dressed) => (dressed ? 224 + Joinery(style) : 16) / 255f;
+        // The same for a window without its pane (Repaint): what hangs at it and, where a guard stands before it, the paint of that.
+        // There is no number left for a guard before drawn cloth, which hides more of the room than nine thin bars.
+        private static float EmptyCode(int style, bool guarded, WindowCloth cloth) =>
+            (guarded && cloth <= WindowCloth.Blind ? 224 + 8 * (int)cloth + (Joinery(style) & 7) : 16 + (int)cloth) / 255f;
 
         private static int Joinery(int style) => ((style >> 3) & 7) | (((style >> 8) & 3) << 3);
 
-        /// <summary>The code of a <see cref="CityLook.Pane"/>: of a window the wall paints, or of one it does not (<see cref="WallWindows.Laid"/>), dark behind.</summary>
-        internal static float PaneCode(WindowCloth cloth) => (int)cloth / 255f;
+        /// <summary>
+        /// The code of a <see cref="CityLook.Pane"/>: of a window the wall paints (<paramref name="gone"/>: its room alone, where no glass
+        /// is left or the casements stand open), or of one it does not (<see cref="WallWindows.Laid"/>), dark behind.
+        /// </summary>
+        internal static float PaneCode(WindowCloth cloth, bool gone = false) => ((int)cloth + (gone ? 16 : 0)) / 255f;
 
         internal const float LaidPane = 64f / 255f;
 
         /// <summary>That of a shop's (<see cref="Shopfront"/>).</summary>
-        internal static float ShopPane(int trade, int hours) => (128 | (trade << 2) | hours) / 255f;
+        internal static float ShopPane(int trade, int hours, bool gone = false) => (128 | (gone ? 32 : 0) | (trade << 2) | hours) / 255f;
 
         // Where the wall starts along the shader's grid. The rooms follow from it, so neighbours differ.
         private static float Origin(int style, int side, bool office) =>
@@ -98,19 +103,21 @@ namespace Afterfall.Presentation
         /// The pane of a window the walls paint, <paramref name="lift"/> metres in front of the wall, in the mesh of
         /// <see cref="CityLook.Pane"/>, or the outer face of the glass that takes its place.
         /// </summary>
-        internal static void Pane(MeshBuilder f, int style, bool office, float width, float depth, int side, float t0, float t1, float y0, float y1, float lift, bool tall, WindowCloth cloth)
+        internal static void Pane(MeshBuilder f, int style, bool office, float width, float depth, int side, float t0, float t1, float y0, float y1, float lift, bool tall, WindowCloth cloth, bool gone = false)
         {
-            f.Color = new Color(1f, 1f, 1f, PaneCode(cloth));
+            f.Color = new Color(1f, 1f, 1f, PaneCode(cloth, gone));
             Piece(f, style, office, width, depth, side, t0, t1, y0, y1, lift, tall ? Tall : 0f);
         }
 
         /// <summary>
-        /// The room behind a window whose glass is gone or whose casements stand open, over the pane the wall shows there: from
-        /// <paramref name="low"/> to <paramref name="high"/>, as wide as the window.
+        /// A window that is no longer as the wall shows it, over that one: from <paramref name="low"/> to <paramref name="high"/>, as wide
+        /// as the window, with what hangs there now. <paramref name="gone"/>: its glass is out or its casements stand open, and the
+        /// room is seen without a pane before it.
         /// </summary>
-        internal static void Empty(MeshBuilder f, Color finish, int style, bool office, bool dressed, float width, float depth, int side, float along, float across, float low, float high, bool tall)
+        internal static void Repaint(MeshBuilder f, Color finish, int style, bool office, bool dressed, float width, float depth, int side, float along, float across, float low, float high, bool tall, WindowCloth cloth, bool gone)
         {
-            finish.a = EmptyCode(style, dressed && side == 0);
+            dressed &= side == 0;
+            finish.a = gone ? EmptyCode(style, dressed && low > BuildingPlans.CityFloorHeight && ((style >> 8) & 3) >= 2, cloth) : Code(style, dressed, cloth);
             f.Color = finish;
             Piece(f, style, office, width, depth, side, along - across * 0.5f, along + across * 0.5f, low, high, 0.008f, tall ? Tall : 0f);
         }

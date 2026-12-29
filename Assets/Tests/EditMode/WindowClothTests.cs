@@ -120,6 +120,9 @@ namespace Afterfall.Tests
                         bool tall = w.Opening.Bottom < 0.75f;
                         WindowCloth painted = tall && at.Cloth == WindowCloth.ByTheBay ? WindowCloth.None : at.Cloth;
                         if (painted != real) problems.Add($"{w.Key}: {painted} on the wall, {real} in the room");
+                        // One the fall broke is painted over by itself (CityMesher.FallenWindow).
+                        WindowCloth alone = windows.ClothAt(side, floor, WallWindows.BayAt(w.Wall.AlongX ? plan.Width : plan.Depth, along));
+                        if (alone != at.Cloth) problems.Add($"{w.Key}: {alone} in its bay, {at.Cloth} on the wall");
                         hung.TryGetValue(real, out int n);
                         hung[real] = n + 1;
                     }

@@ -108,6 +108,14 @@ namespace Afterfall.Domain.World
         public WindowCloth ClothOf(ulong low, ulong high, int bay) =>
             _furnished ? WindowCloths.Of((WindowDress)((low >> bay & 1UL) | (high >> bay & 1UL) << 1)) : WindowCloth.ByTheBay;
 
+        /// <summary>The same for one bay.</summary>
+        public WindowCloth ClothAt(int side, int floor, int bay)
+        {
+            if (bay < 0 || bay >= Most) return WindowCloth.ByTheBay;
+            ClothRows(side, floor, out ulong low, out ulong high);
+            return ClothOf(low, high, bay);
+        }
+
         public bool Has(int side, int floor, int bay) => bay >= 0 && bay < Most && (Row(side, floor) >> bay & 1UL) != 0UL;
 
         /// <summary>The bay of a wall of this length at a place along it (0 at its middle).</summary>

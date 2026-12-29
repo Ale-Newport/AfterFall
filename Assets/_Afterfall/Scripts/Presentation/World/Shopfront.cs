@@ -126,7 +126,14 @@ namespace Afterfall.Presentation
                 if (Mathf.Abs(bay - along) < 0.1f) Panes(pane, front, style, width, depth, bay);
         }
 
-        /// <summary>A window whose glass is gone, over the panes that show it whole: what stands in the shop, dim and without a reflection.</summary>
+        /// <summary>The same where the glass is gone, <paramref name="lift"/> metres out of the wall: the shop without a pane before it.</summary>
+        internal static void BeforeHole(MeshBuilder pane, StreetFront front, int style, float width, float depth, float x, float across, float low, float high, float lift)
+        {
+            pane.Color = new Color(1f, 1f, 1f, Facades.ShopPane(Trade(front), Hours(front, style), true));
+            Facades.Piece(pane, style, false, width, depth, 0, x - across * 0.5f, x + across * 0.5f, low, high, lift);
+        }
+
+        /// <summary>A window whose glass is gone, over the panes that show it whole: what stands in the shop, without a reflection.</summary>
         internal static void KnockedOut(MeshBuilder glass, StreetFront front, int style, float width, float depth, float x, float across, float low, float high)
         {
             glass.Color = new Color(1f, 1f, 1f, GlassCode(front, Hours(front, style)) + 1f / 255f);
