@@ -177,6 +177,17 @@ namespace Afterfall.Presentation
             SkipTo(gc, 23.0);
             yield return Seconds(4f);
             yield return Moment("fire_04_hearth_stove_furnace_night");
+            // Into both, from where whoever sits before the fire has his eyes: soot lit by the fire, and nothing of it on the bricks round the opening.
+            foreach ((string what, float x, float middle) in new[] { ("hearth", -3f, 0.55f), ("furnace", 1.8f, 0.6f) })
+            {
+                PlaceCamera(gc, On(x - 0.5f, 7f) + Vector3.up * 1.1f, On(x, 9f) + Vector3.up * middle, 45f);
+                yield return Seconds(1f);
+                yield return Moment($"fire_04_inside_the_{what}_night");
+            }
+            // And from behind: a wall that is lit there is lit through the masonry.
+            PlaceCamera(gc, On(-0.6f, 13.6f) + Vector3.up * 1.8f, On(-0.6f, 9f) + Vector3.up * 0.6f, 50f);
+            yield return Seconds(1f);
+            yield return Moment("fire_04_behind_hearth_and_furnace_night");
             PlaceCamera(gc, eyeA, atA, 50f);
             yield return Seconds(1f);
             yield return Moment("fire_05_campfire_brazier_grill_night");

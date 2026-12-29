@@ -1,18 +1,24 @@
+using Afterfall.Presentation.Art;
 using UnityEngine;
 
 namespace Afterfall.Presentation
 {
     /// <summary>
     /// The few real lights that all fires share. They go to the fires that would light the ground round the survivor the most, or
-    /// round the place the strategic view looks at, and move from one to the next by fading; the nearest fire that stands free throws shadows where the machine can afford it. A
-    /// blast has two more of its own.
+    /// round the place the strategic view looks at, and move from one to the next by fading. One that burns behind an opening has a
+    /// second, weak one that lights the place it burns in. The nearest fire that stands free throws shadows
+    /// where the machine can afford it. A blast has two more of its own.
     /// </summary>
     internal sealed class FireLights
     {
         /// <summary>Lights by quality level (Low, Medium, High, Ultra).</summary>
         private static readonly int[] Counts = { 2, 4, 6, 8 };
 
-        private const float Every = 0.25f, Soon = 0.04f, Fade = 0.35f, ShadowsTo = 16f;
+        private const float Every = 0.25f, Soon = 0.04f, Fade = 0.35f;
+
+        /// <summary>Metres from the eye within which a fire throws shadows, and the inside of a firebox is lit.</summary>
+        private const float ShadowsTo = 16f, InsideTo = 40f;
+
         private const int Flashes = 2;
 
         /// <summary>Metres from the eye beyond which a fire gives no light, from behind the survivor and from the strategic view, which stands off up to 160 m.</summary>
@@ -20,7 +26,7 @@ namespace Afterfall.Presentation
 
         private struct Slot
         {
-            public Light Light;
+            public Light Light, Inside;
             public FlameView Fire;
             public float Power;
             public bool Keeps;
@@ -33,6 +39,9 @@ namespace Afterfall.Presentation
             public Vector3 At; // from the middle of the world, which may be moved while it glows
         }
 
+        /// <summary>From before the flames of a fire behind an opening, in at them.</summary>
+        private static readonly Quaternion Inward = Quaternion.Euler(Firebox.DownWithin, 180f, 0f);
+
         private readonly Transform _parent;
         private readonly Flash[] _flashes = new Flash[Flashes];
         private Slot[] _slots = new Slot[0];
@@ -44,7 +53,10 @@ namespace Afterfall.Presentation
         /// <summary>Lights switched on now, and how many there are at most.</summary>
         internal int Shining { get; private set; }
 
-        internal int Most => _slots.Length + Flashes;
+        internal int Most => _slots.Length * 2 + Flashes;
+
+        /// <summary>How many fires have a light at once.</summary>
+        internal int Places => _slots.Length;
 
         internal FireLights(Transform parent)
         {
@@ -58,9 +70,6 @@ namespace Afterfall.Presentation
             go.transform.SetParent(_parent, false);
             var l = go.AddComponent<Light>();
             l.type = LightType.Point;
-            // Out of an opening it falls nearly as far to the sides as ahead.
-            l.spotAngle = 165f;
-            l.innerSpotAngle = 110f;
             l.color = FireMaterials.Warm;
             l.shadows = LightShadows.None;
             l.shadowStrength = 0.85f;
@@ -118,13 +127,19 @@ namespace Afterfall.Presentation
                     }
                     s.Power = 0f;
                     if (s.Light.enabled) s.Light.enabled = false;
+                    if (s.Inside.enabled) s.Inside.enabled = false;
                     continue;
                 }
                 s.Light.transform.position = s.Fire.LightAt;
                 s.Light.range = s.Fire.Reach;
                 LightType type = s.Fire.Enclosed ? LightType.Spot : LightType.Point;
                 if (s.Light.type != type) s.Light.type = type;
-                if (s.Fire.Enclosed) s.Light.transform.rotation = s.Fire.transform.rotation;
+                if (s.Fire.Enclosed)
+                {
+                    s.Light.transform.rotation = s.Fire.transform.rotation * Quaternion.Euler(s.Fire.Box.Down, 0f, 0f);
+                    s.Light.spotAngle = s.Fire.Box.Cone;
+                    s.Light.innerSpotAngle = s.Fire.Box.Core;
+                }
                 s.Light.color = FireMaterials.Warm;
                 s.Light.intensity = s.Fire.Candela * s.Power;
                 LightShadows cast = s.Fire == shadows ? LightShadows.Soft : LightShadows.None;
@@ -133,6 +148,7 @@ namespace Afterfall.Presentation
                 if (s.Light.shadowNearPlane != s.Fire.Clear) s.Light.shadowNearPlane = s.Fire.Clear;
                 if (!s.Light.enabled) s.Light.enabled = true;
                 Shining++;
+                Within(s, eye);
                 falls += s.Light.intensity / ((s.Light.transform.position - eye).sqrMagnitude + 1f);
             }
             for (int i = 0; i < Flashes; i++)
@@ -155,12 +171,36 @@ namespace Afterfall.Presentation
             SkyRig.Firelight = Mathf.Lerp(SkyRig.Firelight, near, 1f - Mathf.Exp(-dt * (near > SkyRig.Firelight ? 14f : 1.4f)));
         }
 
+        /// <summary>What a fire behind an opening lights itself: the walls round it and the logs it burns on, from before them.</summary>
+        private void Within(in Slot s, Vector3 eye)
+        {
+            Firebox box = s.Fire.Box;
+            bool lit = box.CandelaWithin > 0f && (s.Light.transform.position - eye).sqrMagnitude < InsideTo * InsideTo;
+            if (s.Inside.enabled != lit) s.Inside.enabled = lit;
+            if (!lit) return;
+            s.Inside.transform.SetPositionAndRotation(s.Fire.transform.TransformPoint(box.Within), s.Fire.transform.rotation * Inward);
+            s.Inside.range = box.ReachWithin;
+            s.Inside.intensity = s.Light.intensity * box.CandelaWithin / box.Candela;
+            Shining++;
+        }
+
         private void Resize(int level)
         {
             _level = level;
-            foreach (Slot s in _slots) Object.Destroy(s.Light.gameObject);
+            foreach (Slot s in _slots)
+            {
+                Object.Destroy(s.Light.gameObject);
+                Object.Destroy(s.Inside.gameObject);
+            }
             _slots = new Slot[Counts[level]];
-            for (int i = 0; i < _slots.Length; i++) _slots[i].Light = Make("Firelight " + i);
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                _slots[i].Light = Make("Firelight " + i);
+                _slots[i].Inside = Make("Firebox " + i);
+                _slots[i].Inside.type = LightType.Spot;
+                _slots[i].Inside.spotAngle = 165f;
+                _slots[i].Inside.innerSpotAngle = 110f;
+            }
             _picked = new FlameView[_slots.Length];
             _worth = new float[_slots.Length];
         }
