@@ -11,7 +11,7 @@ namespace Afterfall.Presentation
     {
         private enum Carry
         {
-            /// <summary>Fixed in the fist: tools, weapons, books.</summary>
+            /// <summary>Fixed in the hand: tools and weapons, and what is flat (HumanoidRig.Shaft.cs).</summary>
             Fist,
 
             /// <summary>Hangs from the fist by its handle.</summary>
@@ -50,14 +50,12 @@ namespace Afterfall.Presentation
             _carry = read ? Carry.Read : Carry.Fist;
             _carryTurn = _tip = 0f;
             _spout = null;
+            _flat = false;
             if (kit == null || read || _umbrellaUp || kit.Model.Pose == ItemPose.Handled) return;
             Bounds b = kit.Mesh.bounds;
             if (kit.Model.Pose == ItemPose.Flat)
             {
-                // Its back in the palm (the held thing's +Z leads out of it), its head to the thumb.
-                Quaternion lie = Quaternion.LookRotation(Vector3.right, Vector3.forward);
-                model.localRotation = lie;
-                model.localPosition = lie * -b.center + new Vector3(0f, 0f, b.extents.y - SkinnedBody.GraspDepth);
+                LayFlat(model, b);
                 return;
             }
             // Clothes hang from the collar or the waistband.

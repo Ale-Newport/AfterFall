@@ -294,6 +294,7 @@ namespace Afterfall.Presentation
             _held = null;
             _umbrellaUp = _gun = false;
             _carry = Carry.Fist;
+            _flat = false;
             _heldRenderers.Clear();
             // Nothing in the fist, or a piece of furniture: that is carried in the backpack, not swung about.
             if (item == null || item.Furniture != null) return;
@@ -331,6 +332,7 @@ namespace Afterfall.Presentation
             }
             MeasureWeapon();
             SetGun(item, kit);
+            Balance();
             // Take the carrying pose right away (the next Animate may be a frame away, or never for a still).
             Animate(_lastSpeed, _lastCrouching, _lastGrounded, 0f);
         }
@@ -561,6 +563,7 @@ namespace Afterfall.Presentation
             }
             else if (holding && _carry == Carry.Hung) pose = HangArm(pose, armAmp * s);
             else if (holding && _carry == Carry.Read) pose = ReadPose(pose, breath);
+            else if (holding && (_flat || Trails)) pose = TrailArm(pose, armAmp * s, run);
             else if (holding)
             {
                 // Carry the tool ready at the hip.

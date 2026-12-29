@@ -170,6 +170,7 @@ namespace Afterfall.Presentation
             PlaceBareHands();
             PlaceReadingHands();
             PlacePouringHand();
+            SlideShaft();
             _fkChest = _chest.localRotation;
             _fkArmL = _armL.localRotation;
             _fkArmR = _armR.localRotation;
@@ -243,6 +244,7 @@ namespace Afterfall.Presentation
             float run = Mathf.Clamp01((_lastSpeed - 1.6f) / 3f);
             float relaxed = _seated ? 0.35f : Mathf.Lerp(0.4f, 0.66f, run);
             if (_carry == Carry.Read && _heldItem.Length > 0) return 0.12f;
+            if (right && _flat && _act == BodyAction.None) return 0.42f;
             if (right && _heldItem.Length > 0) return 0.85f;
             if (_act == BodyAction.Pour) return 0.2f;
             float hold = right ? _ikWeightR : _ikWeightL;
