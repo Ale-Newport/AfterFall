@@ -120,6 +120,16 @@ namespace Afterfall.Presentation
                     Check(ground[(place, h, WeatherKind.Storm)] < ground[(place, h, WeatherKind.Clear)] * 1.1f, $"{place}: a storm is no lighter than a clear sky at {(h == 0 ? "dusk" : h == 1 ? "eight" : "night")} ({ground[(place, h, WeatherKind.Storm)]:0.0} against {ground[(place, h, WeatherKind.Clear)]:0.0})");
                 Check(ground[(place, 2, WeatherKind.Overcast)] < ground[(place, 2, WeatherKind.Clear)] * 1.1f, $"{place}: nor is an overcast one ({ground[(place, 2, WeatherKind.Overcast)]:0.0})");
             }
+            // ---- the storm of that night is over, and the earth still wet
+            RemoveZombies(gc);
+            s.Weather.Hold(WeatherKind.Overcast);
+            StandAndLook(gc, town.Site + new Vector3(-9f, 0f, -7f), town.Site);
+            yield return Seconds(6f);
+            float after = 0f;
+            yield return GroundAhead(v => after = v);
+            Check(gc.Wet.Film > 0.9f && after >= 6.5f, $"The ground does not go black when the rain is over ({after:0.0} of 255, {gc.Wet.Film:0.00} wet)");
+            yield return Capture("effects_20_settlement_after_the_rain");
+
             RemoveZombies(gc);
             s.Weather.Hold(WeatherKind.Clear);
             gc.Wet.Settle();
