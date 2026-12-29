@@ -1,4 +1,6 @@
+using System;
 using Afterfall.Domain.World;
+using Afterfall.Presentation.Art;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -57,13 +59,26 @@ namespace Afterfall.Presentation
             if (floors >= 2 && floors < 9) Trim(faces, style, x, z, top, floors, pitched, Boarded(use), windows, wall);
             if (pitched) return;
 
-            // The cornice of a block of flats, or the bands at its back.
+            // The cornice of a block of flats, or the bands or the fire escape at its back.
             int finish = (style >> 8) & 7;
             if (floors >= 3 && floors <= 8 && (use == Programme.Flats || use == Programme.Hotel))
             {
                 if (finish >= 6)
                     for (int f = 1; f < floors; f++) faces.On(2, Copper, -x, x, f * BuildingPlans.CityFloorHeight + .04f, f * BuildingPlans.CityFloorHeight + .4f, .455f);
                 else if (finish >= 3) faces.On(0, Bronze, -x - .26f, x + .26f, top - .59f, top - .35f, .45f);
+                else
+                    for (int level = 1; level < floors; level++)
+                    {
+                        // A landing at every floor and the flight up from it (RearIronwork), as light as its bars and gaps are together.
+                        float y = level * BuildingPlans.CityFloorHeight + .11f, way = level % 2 == 1 ? 1f : -1f, back = -z - 1.42f, u0 = way * -2.31f - .71f, u1 = u0 + 1.42f;
+                        faces.On(2, Rail, u0, u1, y - .06f, y + .06f, 1.465f);
+                        mesh.Quad(new Vector3(u0, y + .06f, back), new Vector3(u0, y + .06f, -z), new Vector3(u1, y + .06f, -z), new Vector3(u1, y + .06f, back));
+                        mesh.Quad(new Vector3(u1, y - .06f, back), new Vector3(u1, y - .06f, -z), new Vector3(u0, y - .06f, -z), new Vector3(u0, y - .06f, back));
+                        if (level == floors - 1) break;
+                        mesh.Color = Color.Lerp(Rail, wall, .4f);
+                        float left = way > 0f ? BuildingPlans.CityFloorHeight : 0f, right = BuildingPlans.CityFloorHeight - left;
+                        mesh.Quad(new Vector3(1.6f, y + left - .1f, back), new Vector3(-1.6f, y + right - .1f, back), new Vector3(-1.6f, y + right + .2f, back), new Vector3(1.6f, y + left + .2f, back));
+                    }
             }
 
             // Balconies: the slab, and the face and the sides of the parapet; a railing is as light as its bars and gaps are together.
@@ -87,6 +102,30 @@ namespace Afterfall.Presentation
             mesh.Box(new Vector3(0f, 2.76f, z + 1.54f), new Vector3(width, .26f, .085f));
             HangingSign(mesh, use, style, striped, x, z, true);
         }
+
+        /// <summary>
+        /// The street doors in the far mesh (<see cref="Doorstep"/>): the leaf, darker by its glass, the surround of a home, and the canopy
+        /// with the board on it. The facade is blank there, so without them a house had no way in until one stood a block from it.
+        /// </summary>
+        internal static void DoorsFromAfar(MeshBuilder mesh, StreetFront front, int style, float width, float depth, bool dressed, Func<float, int> leaf, Color wall)
+        {
+            var faces = new Faces(mesh, width * .5f, depth * .5f);
+            float z = depth * .5f;
+            foreach (float x in front.Doors)
+            {
+                bool home = dressed && Doorstep.Own(front, x);
+                Color paint = Doorstep.Timber(style, x, width) * Timbering, door = StructureModels.EntrancePaint(leaf(x)).linear * .8f;
+                paint.a = door.a = 1f;
+                if (home) faces.On(0, Frontage.Faint(paint, wall, .4f), x - 1.05f, x + 1.05f, .15f, 2.75f, .1f);
+                faces.On(0, door, x - .8f, x + .8f, .15f, 2.42f, .12f);
+                faces.On(0, home ? paint : Canopy, x - 1.3f, x + 1.3f, home ? 2.645f : 2.75f, home ? 2.96f : 2.9f, home ? 1.23f : 1.2f);
+                mesh.Color = Canopy;
+                mesh.Quad(new Vector3(x - 1.3f, 2.9f, z), new Vector3(x - 1.3f, 2.9f, z + 1.2f), new Vector3(x + 1.3f, 2.9f, z + 1.2f), new Vector3(x + 1.3f, 2.9f, z));
+            }
+        }
+
+        // The concrete of the canopies, and what the painted timber round a door takes from its paint.
+        private static readonly Color Canopy = new Color(.247f, .237f, .21f), Timbering = new Color(.477f, .448f, .367f);
 
         // The trim of a building of two to eight floors, as Build and Frontage.Accents make it nearby.
         private static void Trim(Faces faces, int style, float x, float z, float top, int floors, bool pitched, bool boarded, WallWindows windows, Color wall)

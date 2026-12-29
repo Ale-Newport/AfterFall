@@ -267,10 +267,12 @@ namespace Afterfall.Presentation
                 Exterior(kit, shape, style, use, front, windows, p.Position.X * 7.1f + p.Position.Z * 3.3f, p.InteriorRevision >= 3);
                 Kit.Cell cell = kit.At(pos);
                 Shopfront.Build(cell.Close, cell.Signs, kit[Display], front, style, use, shape.Width, shape.Depth, p.InteriorRevision == 5);
-                Doorstep.FromAfar(cell.Close, front, style, shape.Width, shape.Depth, Dressed(shape, use, p.InteriorRevision >= 3), shape.HippedRoof ? p.GardenAt : (System.Func<float, float>)null,
-                    x => StructureVisuals.VariantAt(Doorstep.Hinges(p, shape, x)));
+                bool dressed = Dressed(shape, use, p.InteriorRevision >= 3);
+                int Leaf(float x) => StructureVisuals.VariantAt(Doorstep.Hinges(p, shape, x));
+                Doorstep.FromAfar(cell.Close, front, style, shape.Width, shape.Depth, dressed, shape.HippedRoof ? p.GardenAt : (System.Func<float, float>)null, Leaf);
+                HillsideArchitecture.DoorsFromAfar(cell.Far, front, style, shape.Width, shape.Depth, dressed, Leaf, Frontage.Wall(shape.Facade, style));
                 Shopfront.Panes(kit[Display], front, style, shape.Width, shape.Depth);
-                Shopfront.Far(cell.Far, front, style, use, shape.Depth, p.InteriorRevision == 5);
+                Shopfront.Far(cell.Far, front, style, use, shape.Width, shape.Depth, p.InteriorRevision == 5);
                 if (p.InteriorRevision == 5) kit.Front(pos, shape, style, use, windows);
                 else Frontage.Accents(kit[Wood], style, shape.Width, shape.Depth, shape.TotalHeight,
                     shape.Floors, shape.PitchedRoof, metro: p.InteriorRevision >= 4);

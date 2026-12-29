@@ -261,29 +261,31 @@ namespace Afterfall.Presentation
         // The top of that band: well below the sills of the first floor.
         private const float BandTop = 3.83f;
 
-        // A public building: a painted band with its name over the ground floor and brick pillars between the bays.
+        // A public building: a painted band with its name over the ground floor and brick pillars between the bays. Without "signs" as it is seen a block away.
         private static void Public(Slab box, MeshBuilder signs, StreetFront front, Programme use, float width, float z)
         {
             bool civic = use == Programme.Hospital || use == Programme.Clinic;
             Color colour = civic ? new Color(.03f, .19f, .2f) : use == Programme.FireStation ? new Color(.34f, .03f, .012f) : new Color(.03f, .085f, .17f);
             float half = width * 0.5f;
             box(colour, -half - 0.07f, half + 0.07f, 3.05f, BandTop, -0.03f, 0.32f);
-            box(Color.Lerp(colour, Color.white, .3f), -half - 0.1f, half + 0.1f, BandTop, BandTop + 0.07f, -0.03f, 0.37f);
+            if (signs != null) box(Color.Lerp(colour, Color.white, .3f), -half - 0.1f, half + 0.1f, BandTop, BandTop + 0.07f, -0.03f, 0.37f);
             for (float x = -half; x <= half + 0.01f; x += BuildingPlans.CityBay)
             {
                 bool clear = true;
                 foreach (float door in front.Doors) clear &= Mathf.Abs(door - x) > 1.12f;
                 if (!clear) continue;
                 box(new Color(.24f, .085f, .05f), x - 0.195f, x + 0.195f, 0.3f, 3.05f, -0.03f, 0.27f);
-                box(new Color(.3f, .28f, .24f), x - 0.23f, x + 0.23f, -0.2f, 0.3f, -0.03f, 0.31f);
+                if (signs != null) box(new Color(.3f, .28f, .24f), x - 0.23f, x + 0.23f, -0.2f, 0.3f, -0.03f, 0.31f);
             }
             if (civic)
             {
                 box(colour, half - 0.08f, half + 0.08f, 3.65f, 5.13f, 0f, 1.42f);
+                if (signs == null) return;
                 signs.Color = new Color(1f, 1f, 1f, 0.85f);
                 signs.Box(new Vector3(half, 4.39f, z + 0.68f), new Vector3(0.19f, 1.05f, 0.3f));
                 signs.Box(new Vector3(half, 4.39f, z + 0.68f), new Vector3(0.19f, 0.3f, 1.05f));
             }
+            if (signs == null) return;
             // Read from across a wide street and along the wall: large, and with less light than a shop's name.
             Sign(signs, front.Name, new Vector3(0f, (3.05f + BandTop) * 0.5f, z + 0.332f), width - 1f, BandTop - 3.05f, SignColour(front, 0), 0.7f);
         }
@@ -335,8 +337,14 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>What still shows of a shopfront from the end of the street.</summary>
-        internal static void Far(MeshBuilder trim, StreetFront front, int style, Programme use, float depth, bool hillside)
+        internal static void Far(MeshBuilder trim, StreetFront front, int style, Programme use, float width, float depth, bool hillside)
         {
+            if (front.Trade == GroundTrade.Public)
+                Public((c, x0, x1, y0, y1, d0, d1) =>
+                {
+                    trim.Color = c;
+                    trim.Box(new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, depth * 0.5f + (d0 + d1) * 0.5f), new Vector3(x1 - x0, y1 - y0, d1 - d0));
+                }, null, front, use, width, depth * 0.5f);
             if (!Displays(front.Trade)) return;
             bool awning = hillside && HillsideArchitecture.HasAwning(use);
             Color paint = Paint(front, style), light = Color.Lerp(paint, new Color(.62f, .55f, .42f), front.Trade == GroundTrade.Lobby ? .16f : .24f);
