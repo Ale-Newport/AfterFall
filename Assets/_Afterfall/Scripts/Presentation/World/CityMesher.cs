@@ -61,6 +61,9 @@ namespace Afterfall.Presentation
             internal readonly List<(int Block, Vector3 Pos, Quaternion Rot, Vector3 Size)> Colliders = new List<(int, Vector3, Quaternion, Vector3)>();
             internal Vector3 Origin;
             internal string Name;
+
+            /// <summary>The burnt-out cars of its streets, for the soot under them.</summary>
+            internal List<Domain.Outbreak.DecorPiece> Burnt;
         }
 
         internal sealed class Kit
