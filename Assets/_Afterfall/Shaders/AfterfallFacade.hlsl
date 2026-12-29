@@ -276,6 +276,16 @@ half AfterfallBefore(float2 p, float2 lo, float2 hi, float from, float to, float
     return AfterfallBox(p, lo + min(a, b), hi + max(a, b), px);
 }
 
+// Painted timber before the wall, as plain and as dull as the real trim: the pattern, the joints and the gloss of the masonry do not go on over it.
+void AfterfallBoard(half cover, half3 paint, float3 N, inout SurfaceData s, inout float3 normalWS)
+{
+    s.albedo = lerp(s.albedo, paint, cover);
+    s.metallic = lerp(s.metallic, 0.0h, cover);
+    s.smoothness = lerp(s.smoothness, 0.3h, cover);
+    s.occlusion = lerp(s.occlusion, 1.0h, cover);
+    normalWS = normalize(lerp(normalWS, N, cover));
+}
+
 // The shallow guard outside an upper window of a dressed front, where OpeningTrim builds it on real floors: a deck, a rail and nine bars.
 void AfterfallGuard(float2 m, float2 slope, float base, float sill, float2 px, half3 paint, half near, float3 N, inout SurfaceData s, inout float3 normalWS)
 {
@@ -289,11 +299,8 @@ void AfterfallGuard(float2 m, float2 slope, float base, float sill, float2 px, h
     float wide = min(0.032 * (1.0 + abs(slope.x)), 0.21);
     half bars = (half)(saturate((wide * 0.5 - off) / px.x + 0.5) * min(1.0, wide / px.x));
     iron = max(iron, bars * AfterfallBefore(p, float2(-99.0, sill - 0.03), float2(99.0, sill + 0.43), 0.294, 0.326, slope, px)) * near;
-    s.albedo = lerp(s.albedo, paint, iron);
-    s.metallic = lerp(s.metallic, 0.0h, iron);
-    s.smoothness = lerp(s.smoothness, 0.3h, iron);
+    AfterfallBoard(iron, paint, N, s, normalWS);
     s.emission *= 1.0h - iron;
-    normalWS = normalize(lerp(normalWS, N, iron));
 }
 
 // Turns the plain wall in "s" into the city's: weathering, relief, windows and what is behind them.
@@ -386,9 +393,10 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
     bool guard = false;
     if (i.mode == 3 && afar < 0.99h)
     {
-        half sill = AfterfallBox(p, float2(lo.x - 0.06, lo.y - 0.07), float2(hi.x + 0.06, lo.y), px);
-        half under = AfterfallBox(p, float2(lo.x - 0.06, lo.y - 0.16), float2(hi.x + 0.06, lo.y - 0.07), px);
-        s.albedo = lerp(s.albedo * (1.0h - 0.4h * under), frameColour * 1.1h, sill);
+        // The sill: a board 6 cm high, a third paler than the frame (OpeningTrim), and what little shade there is under it.
+        half sill = AfterfallBox(p, float2(lo.x - 0.06, lo.y - 0.06), float2(hi.x + 0.06, lo.y), px);
+        s.albedo *= 1.0h - 0.18h * AfterfallBox(p, float2(lo.x - 0.06, lo.y - 0.15), float2(hi.x + 0.06, lo.y - 0.06), px);
+        AfterfallBoard(sill, frameColour * 1.32h, N, s, normalWS);
         if (dressed)
         {
             // The painted head and louvred shutters of a front (OpeningTrim builds them on real floors).
@@ -400,9 +408,10 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
                 float2 mirrored = float2(1.8 - abs(p.x - 1.8), p.y);
                 half shutter = AfterfallBox(mirrored, float2(0.61, lo.y), float2(0.93, hi.y), px);
                 half louvre = 0.72h + 0.28h * (half)saturate(sin((p.y - lo.y) / (hi.y - lo.y) * 6.0 * 6.2832) * 1.5 + 0.5);
-                s.albedo = lerp(s.albedo, paint * louvre, shutter);
+                AfterfallBoard(shutter, paint * louvre, N, s, normalWS);
             }
-            s.albedo = lerp(s.albedo * (1.0h - 0.35h * drop), paint, head);
+            s.albedo *= 1.0h - 0.35h * drop;
+            AfterfallBoard(head, paint, N, s, normalWS);
             guard = profile >= 2u && cell.y > 0;
         }
     }
