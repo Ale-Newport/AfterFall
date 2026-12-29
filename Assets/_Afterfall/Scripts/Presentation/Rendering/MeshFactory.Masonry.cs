@@ -25,15 +25,22 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// A brick wall a brick thick between brick piers (the corner shared with the next wall draws the same from both),
-        /// a darker plinth course, a cement coping, and two iron tie plates on the outside face.
+        /// a darker plinth course, a cement coping, and two iron tie plates on the outside face. A concrete beam carries it over the
+        /// edge of its foundation.
         /// </summary>
         public static void BrickWall(StructureKit k, float sx, float sy, float sz)
         {
             float hx = sx * 0.5f, hz = sz * 0.5f;
             Color brick = Color.Lerp(new Color(0.95f, 0.78f, 0.7f), new Color(0.82f, 0.66f, 0.6f), k.Rand(1));
             foreach (float x in new[] { -hx, hx })
+            {
                 k.Box(S.Brick, new Vector3(x, (sy - 0.06f) * 0.5f, 0f), new Vector3(sz + 0.04f, sy - 0.06f, sz + 0.04f), Scale(brick, 0.86f));
+                k.Box(S.Concrete, new Vector3(x, -Ledger * 0.5f - 0.006f, 0f), new Vector3(sz + 0.05f, Ledger - 0.012f, sz + 0.05f), T(0.82f), 0.012f);
+            }
             float inner = hx - hz - 0.02f;
+            // Deep under the platform's floor on the inside, flush with the plinth outside.
+            k.Span(S.Concrete, new Vector3(-inner, -Ledger, -0.1f), new Vector3(inner, -0.012f, hz + 0.012f), T(0.82f), 0.01f);
+            k.Span(S.Concrete, new Vector3(-inner, -0.02f, -0.1f), new Vector3(inner, -0.006f, hz + 0.008f), T(0.7f));
             k.Span(S.Brick, new Vector3(-inner, 0.22f, -hz + 0.01f), new Vector3(inner, sy - 0.12f, hz - 0.01f), brick);
             // The plinth: two courses of harder, darker brick, a finger's width proud.
             k.Span(S.Brick, new Vector3(-inner, 0f, -hz - 0.012f), new Vector3(inner, 0.22f, hz + 0.012f), Tint(Scale(brick, 0.72f), 1f, 0.92f, 0.9f));

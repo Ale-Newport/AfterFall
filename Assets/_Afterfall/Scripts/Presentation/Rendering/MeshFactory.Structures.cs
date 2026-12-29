@@ -671,6 +671,12 @@ namespace Afterfall.Presentation
         private const float Liner = 0.025f;
 
         /// <summary>
+        /// How far a wall goes on below its foot. It stands over the edge of its foundation, half its thickness beyond it: a beam
+        /// as deep as the platform's own sills carries it there.
+        /// </summary>
+        private const float Ledger = 0.28f;
+
+        /// <summary>
         /// Timber-framed wall clad in lapped boards outside, with exposed studs inside. An opening of
         /// <paramref name="openW"/> × (<paramref name="openBottom"/>..<paramref name="openTop"/>) makes a
         /// doorway (bottom 0) or a window with casings, sill, glazing bars and shutters.
@@ -685,9 +691,21 @@ namespace Afterfall.Presentation
             // Corner posts: the same shape and colour in every wall, so the post two walls share at a
             // corner draws identically from both.
             foreach (float x in new[] { -hx, hx })
-                k.Box(S.TimberV, new Vector3(x, sy * 0.5f, 0f), new Vector3(sz, sy, sz), Scale(tone, 0.78f), 0.025f);
+                k.Box(S.TimberV, new Vector3(x, (sy - Ledger) * 0.5f, 0f), new Vector3(sz, sy + Ledger, sz), Scale(tone, 0.78f), 0.025f);
 
+            // The beam between them, bolted to the platform; under a doorway it stays a little lower than the floor.
             Color frame = Scale(tone, 0.86f);
+            Color sill = Board(k, 3, Scale(tone, 0.72f));
+            k.Span(S.Timber, new Vector3(-inner, -Ledger, -0.1f), new Vector3(inner, -0.012f, hz - 0.004f), sill, 0.01f);
+            if (opening && !window)
+            {
+                k.Span(S.Timber, new Vector3(-inner, -0.02f, -0.1f), new Vector3(-jx, -0.006f, hz - 0.004f), sill);
+                k.Span(S.Timber, new Vector3(jx, -0.02f, -0.1f), new Vector3(inner, -0.006f, hz - 0.004f), sill);
+            }
+            else k.Span(S.Timber, new Vector3(-inner, -0.02f, -0.1f), new Vector3(inner, -0.006f, hz - 0.004f), sill);
+            if (k.Detail)
+                foreach (float x in new[] { -1.05f, -0.35f, 0.35f, 1.05f })
+                    Bolt(k, new Vector3(x, -Ledger * 0.5f, hz - 0.004f), Vector3.forward, 0.016f);
             if (opening && !window)
             {
                 k.Span(S.Timber, new Vector3(-inner, 0f, studZ0), new Vector3(-jx, 0.1f, studZ1), Board(k, 1, frame), 0.01f);
