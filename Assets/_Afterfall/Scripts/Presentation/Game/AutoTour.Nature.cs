@@ -682,8 +682,10 @@ namespace Afterfall.Presentation
             }
             Check(node != null && node.Depleted, $"The tree is down after {blows} blows; wood {wood0} -> {s.Player.Inventory.Count("wood")}");
             Check(gc.Woods.FallingTrees == 1, $"{gc.Woods.FallingTrees} tree falls");
-            // From the side, with the survivor beside the trunk and not before it: it falls away from whoever cut it.
-            Vector3 foot = Ground(gc, at.ToUnity()), falls = Flat(foot - gc.Player.transform.position).normalized;
+            // From the side, with the survivor beside the trunk and not before it. It falls away from whoever cut it, but not
+            // straight: a camera placed by the cut alone may have the crown come down on it.
+            Vector3 foot = Ground(gc, at.ToUnity()), past = Flat(foot - gc.Player.transform.position).normalized, falls = gc.Woods.FallsTo;
+            if (falls == Vector3.zero) falls = past;
             Film(gc, true);
             gc.Player.Rig.SetVisible(true);
             PlaceCamera(gc, BesideTheFelling(gc, at, falls, 9f, 2.4f), foot + falls * 2.5f + Vector3.up * 2.6f, 62f);
@@ -697,7 +699,7 @@ namespace Afterfall.Presentation
             yield return Capture("nature_43_stump");
             Film(gc, false);
             // Over the stump at whatever stands behind it: it has nothing to offer, so it does not put its name there.
-            gc.CameraRig.Look(Mathf.Atan2(falls.x, falls.z) * Mathf.Rad2Deg, -12f);
+            gc.CameraRig.Look(Mathf.Atan2(past.x, past.z) * Mathf.Rad2Deg, -12f);
             yield return Seconds(0.6f);
             Check(node != null && node.Depleted && !(gc.CurrentPrompt ?? "").Contains("Stump"), $"Looking past the stump at one's feet nobody is told of it (\"{gc.CurrentPrompt}\")");
             Check(FindObjectsByType<GrowthView>(FindObjectsSortMode.None).All(v => v.Slot != slot || Flat(v.transform.position - at.ToUnity()).magnitude > 0.5f), "The tree has no body of its own any more");
