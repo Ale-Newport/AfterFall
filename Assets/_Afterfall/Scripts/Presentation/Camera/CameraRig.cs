@@ -110,6 +110,8 @@ namespace Afterfall.Presentation
             if (on) Tactical.Focus(focus, _yaw);
             _tacticalCam.Priority = on ? 20 : 0;
             _thirdPerson.Priority = on ? 0 : 10;
+            // Time can be stopped while the camera still rises: it gets there all the same.
+            _brain.IgnoreTimeScale = on;
         }
 
         /// <summary>

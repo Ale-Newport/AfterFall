@@ -166,6 +166,8 @@ namespace Afterfall.Presentation
             double before = s.Now;
             yield return Seconds(1f);
             Check(s.Paused && s.Now == before, "Time stands still in the strategic view");
+            float off = Vector3.Distance(gc.CameraRig.Camera.transform.position, gc.CameraRig.Tactical.transform.position);
+            Check(off < 0.5f, $"The camera has risen all the way although time stopped under it ({off:0.0} m short)");
             yield return Capture("skills_h_time_stopped");
             gc.SetTactical(false);
             yield return Seconds(0.6f);
