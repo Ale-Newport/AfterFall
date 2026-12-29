@@ -302,13 +302,14 @@ namespace Afterfall.Domain.World
                     float square = dx * dx + dz * dz + rise * rise, away = (float)Math.Sqrt(square);
                     float facing = (dx * inX + dz * inZ) / Math.Max(away, 0.05f);
                     return facing <= 0f ? 0f : glass * facing / (3.14f * square + glass);
-                }, 0f);
+                }, 0f, 1f); // it is as wide as that: right before it the light does not come from one point in the wall
             }
 
             public void Lamp(float x, float z, float strength, float warmth) =>
-                Shine(x, z, 9f, (dx, dz) => strength * 1.4f / (1.4f + dx * dx + dz * dz), warmth);
+                Shine(x, z, 9f, (dx, dz) => strength * 1.4f / (1.4f + dx * dx + dz * dz), warmth, 0.35f);
 
-            private void Shine(float x, float z, float reach, Func<float, float, float> strength, float warmth)
+            // Nearer than size its light comes from more and more sides at once.
+            private void Shine(float x, float z, float reach, Func<float, float, float> strength, float warmth, float size)
             {
                 int i0 = Math.Max(0, Math.Min(_across - 1, (int)((x - _x0) / _cell))), j0 = Math.Max(0, Math.Min(_deep - 1, (int)((z - _z0) / _cell)));
                 int n = (int)Math.Ceiling(reach / _cell);
@@ -321,7 +322,7 @@ namespace Afterfall.Domain.World
                         if (e < 0.004f) continue;
                         e *= Passes(i0, j0, i, j);
                         if (e <= 0f) continue;
-                        float away = Math.Max(0.35f, (float)Math.Sqrt(dx * dx + dz * dz));
+                        float away = Math.Max(size, (float)Math.Sqrt(dx * dx + dz * dz));
                         _light[at] += e;
                         _fromX[at] -= e * dx / away;
                         _fromZ[at] -= e * dz / away;
