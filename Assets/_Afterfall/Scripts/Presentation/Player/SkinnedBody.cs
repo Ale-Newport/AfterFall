@@ -49,6 +49,9 @@ namespace Afterfall.Presentation
         /// <summary>The model's head with all that grows on it.</summary>
         public Transform Head { get; private set; }
 
+        /// <summary>The model's neck, which carries the head; skin and long hair hang on both.</summary>
+        public Transform Neck { get; private set; }
+
         /// <summary>Binds <paramref name="model"/> (a child of <paramref name="rig"/>) to the joints at rest; null if bones are missing.</summary>
         public static SkinnedBody Bind(Transform rig, Transform model, Joints j)
         {
@@ -81,7 +84,7 @@ namespace Afterfall.Presentation
             float ankle = rig.InverseTransformPoint(B("foot_l").position).y;
             model.localPosition = new Vector3(-pelvis.x, CharacterLayout.AnkleY - ankle, -pelvis.z);
 
-            var body = new SkinnedBody { _pelvis = B("pelvis"), _body = j.Body, Chest = B("spine_03"), Head = B("head") };
+            var body = new SkinnedBody { _pelvis = B("pelvis"), _body = j.Body, Chest = B("spine_03"), Head = B("head"), Neck = B("neck_01") };
             body._pelvisOffset = j.Body.InverseTransformPoint(B("pelvis").position);
             body.Add(B("pelvis"), j.Body);
             body.Add(B("spine_01"), j.Body);
