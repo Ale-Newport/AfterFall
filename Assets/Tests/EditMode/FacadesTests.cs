@@ -15,7 +15,7 @@ namespace Afterfall.Tests
         {
             WorldLayout layout = WorldGenerator.Generate(Seed, 3, coast: coast, hillside: coast);
             var chunks = coast
-                ? new[] { (WorldLayout.ChunkOf(1360), WorldLayout.ChunkOf(6970)), (WorldLayout.ChunkOf(1360) + 1, WorldLayout.ChunkOf(6970)), (WorldLayout.ChunkOf(952), WorldLayout.ChunkOf(3657)) }
+                ? new[] { (WorldLayout.ChunkOf(1360), WorldLayout.ChunkOf(6970)), (WorldLayout.ChunkOf(1360) + 1, WorldLayout.ChunkOf(6970)), (WorldLayout.ChunkOf(952), WorldLayout.ChunkOf(3657)), (WorldLayout.ChunkOf(1541), WorldLayout.ChunkOf(3456)) }
                 : new[] { (78, 59), (77, 59), (65, 66) };
             var list = new List<PropPlacement>();
             foreach ((int x, int z) in chunks) list.AddRange(layout.EnsureChunk(x, z).Blocks.Where(b => BuildingPlans.IsCityBlock(b.Kind)));
@@ -153,7 +153,8 @@ namespace Afterfall.Tests
             }
             TestContext.WriteLine(string.Join("; ", kinds.Select(k => $"{k.Key} {k.Value.Painted} painted, {k.Value.Laid} laid")));
             Assert.IsEmpty(problems, $"{problems.Count}:\n" + string.Join("\n", problems.Take(12)));
-            Assert.Greater(kinds[coast ? "city_shed" : "city_church"].Laid, 0);
+            Assert.Greater(kinds["city_church"].Laid, 0);
+            if (coast) Assert.Greater(kinds["city_shed"].Laid, 0);
             Assert.Greater(kinds["city_midrise"].Painted, 0);
         }
 
