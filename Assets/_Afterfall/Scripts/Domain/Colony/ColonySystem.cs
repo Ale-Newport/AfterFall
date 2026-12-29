@@ -317,7 +317,8 @@ namespace Afterfall.Domain.Colony
                 {
                     c.Activity = ColonistActivity.Idle;
                     c.HasMoveTarget = false;
-                    c.Status = c.Striking ? StrikeStatus(c) : "Idle — no work available";
+                    // Between two jobs what was done last stays to be read: whether there is work is only known once they have looked (Assign).
+                    if (c.Striking) c.Status = StrikeStatus(c);
                 }
             }
             PruneFinishedJobs(now);
@@ -1478,9 +1479,13 @@ namespace Afterfall.Domain.Colony
 
         // ================================================================== assignment
 
+        /// <summary>What is said of a colonist who has looked for something to do and found nothing.</summary>
+        public const string NoWork = "Idle — no work available";
+
         private void Assign(ColonistState c, double now)
         {
             c.CurrentJob = EntityId.None;
+            c.Status = NoWork;
             if (TryPersonalJob(c, now)) return;
             if (c.Striking)
             {
