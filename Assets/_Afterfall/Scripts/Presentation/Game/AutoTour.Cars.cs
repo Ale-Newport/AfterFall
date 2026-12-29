@@ -662,7 +662,15 @@ namespace Afterfall.Presentation
             yield return MeasureFrames("the avenue with its traffic", 4f);
             yield return Capture("cars_city_1_avenue");
             Aim(gc, centre + new Vector3(-2f, 1.7f, -16f), centre + new Vector3(0f, 1.2f, 30f), 50f);
-            yield return Until(() => s.Traffic.Cars.Count(c => c.OnDuty && s.Traffic.Active(c) && Vec3.DistanceXZ(c.Vehicle.Position, centre.ToSim()) < 30f) > 1, 30f);
+            // Cars that are in the picture, and near enough to be seen as such.
+            int Near()
+            {
+                Plane[] sides = GeometryUtility.CalculateFrustumPlanes(gc.CameraRig.Camera);
+                return s.Traffic.Cars.Count(c => c.OnDuty && s.Traffic.Active(c) && Vec3.DistanceXZ(c.Vehicle.Position, gc.CameraRig.Camera.transform.position.ToSim()) < 45f
+                    && GeometryUtility.TestPlanesAABB(sides, new Bounds(c.Vehicle.Position.ToUnity() + Vector3.up, Vector3.one * 3f)));
+            }
+            yield return Until(() => Near() > 1, 45f);
+            Line($"In the picture of the traffic: {Near()} cars within 45 m");
             yield return Still("cars_city_2_traffic");
             CarsPeople(gc);
             // Those at the wheel hold it as the survivor does. (From eighteen meters on they are posed only fifteen times a second.)
