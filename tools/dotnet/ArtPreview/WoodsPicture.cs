@@ -217,7 +217,12 @@ internal sealed class WoodsPicture
                 float shade = Shadow(p + n * 0.05f);
                 Vector3 sky = Vector3.Lerp(new Vector3(0.16f, 0.14f, 0.1f), new Vector3(0.42f, 0.5f, 0.62f), n.Y * 0.5f + 0.5f);
                 Vector3 sun = new Vector3(2.5f, 2.3f, 1.9f) * shade;
-                if (leaves)
+                if (leaves && uv.Z < -1.5f)
+                {
+                    // Neither leaf nor bark: stone, sawn wood, iron.
+                    _colour[k] = new Vector3(col.X, col.Y, col.Z) * (sun * Math.Clamp(Vector3.Dot(n, Sun), 0f, 1f) + sky * col.W);
+                }
+                else if (leaves)
                 {
                     bool solid = uv.Z < 0f;
                     Vector4 leaf = solid ? new Vector4(0.6f, 0f, 0f, 9f) : Leaf(uv.X, uv.Y, level);

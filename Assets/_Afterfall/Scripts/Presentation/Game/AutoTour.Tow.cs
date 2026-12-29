@@ -45,6 +45,8 @@ namespace Afterfall.Presentation
             if (pv == null || sv == null)
             {
                 Line("FAIL: the towing scene's vehicles got no views");
+                s.World.RemoveVehicle(pickup.Id);
+                s.World.RemoveVehicle(sedan.Id);
                 yield break;
             }
             yield return Seconds(1.2f);
@@ -96,6 +98,10 @@ namespace Afterfall.Presentation
             yield return Seconds(0.6f);
             Check(unhitch.Ok && !sedan.TowedBy.IsValid && !pickup.Towing.IsValid && bag.Count("heavy_chain") == 1 && !sv.Towed,
                 "Unhitched the chain at the pickup's back: it is back in the backpack and the sedan stands free");
+
+            // Neither stays on the road for the scenes at the gas station.
+            s.World.RemoveVehicle(pickup.Id);
+            s.World.RemoveVehicle(sedan.Id);
 
             // Back where the quad bike stopped, so the scenes after this one start where they always have (the creative
             // scene's flight is measured from there).

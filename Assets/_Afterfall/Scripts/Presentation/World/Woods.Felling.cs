@@ -31,6 +31,9 @@ namespace Afterfall.Presentation
         /// <summary>Trees on their way to the ground or lying there (diagnostics, the tour).</summary>
         public int FallingTrees => _falling.Count;
 
+        /// <summary>Which way the tree felled last goes down, level and of length 1; zero when none falls or lies there (the tour).</summary>
+        public Vector3 FallsTo => _falling.Count > 0 ? Vector3.Cross(_falling[_falling.Count - 1].Axis, Vector3.up) : Vector3.zero;
+
         /// <summary>A tile has grown: what was cut there before is not standing.</summary>
         private void Arrived(Tile tile)
         {

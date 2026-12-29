@@ -23,6 +23,9 @@ namespace Afterfall.Presentation
             hit.size = new Vector3(.8f, 1.8f, .8f);
         }
 
+        /// <summary>Nobody to talk to any more: the walker has left the street, or does not listen.</summary>
+        internal bool Gone(GameController gc) => !gc.Session.Traffic.CanMeet(_area) && gc.Session.Traffic.AfraidLine(_area) == null;
+
         public string Prompt(GameController gc) => gc.Session.Traffic.CanMeet(_area)
             ? ColonistView.Invitation(gc, _area.Name, gc.Session.Colony.TermsOf(_area))
             : gc.Session.Traffic.AfraidLine(_area) != null ? ColonistView.Frightened(_area.Name) : null;

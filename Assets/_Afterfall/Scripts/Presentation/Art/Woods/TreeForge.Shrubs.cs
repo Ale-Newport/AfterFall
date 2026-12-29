@@ -44,6 +44,25 @@ namespace Afterfall.Presentation.Art
 
         private static Vector4 Dry(Vector3 p, Vector3 n) => new Vector4(0.8f, 0.74f, 0.66f, 0.7f);
 
+        // The coarse saplings and bushes keep every second or third twig of the fine ones, larger, so that the shape stays when
+        // the level changes. Their twigs are folded like the fine ones: a flat one is a line to whoever looks along it, and with
+        // few of them that is a hole in the bush. Stems stay so thick up to the top (radius in metres): thinner ones fall
+        // apart into dots on the screen at the distances where the coarse mesh is drawn. They end where the last twig begins,
+        // which hides their blunt end: any lower, and it would hang in the air.
+        private const float CoarseStem = 0.014f, CoarseRod = 0.01f, CoarseEnd = 0.95f, BirchTop = 0.985f;
+
+        // Where a twig of the coarse mesh begins: on the stem as it is drawn there, whose few pieces cut the bends of the fine one.
+        private static Vector3 OnStem(Vector3[] path, Vector3 p)
+        {
+            Vector3 best = path[0];
+            for (int i = 0; i + 1 < path.Length; i++)
+            {
+                Vector3 way = path[i + 1] - path[i], at = path[i] + way * Clamp01(Vector3.Dot(p - path[i], way) / way.LengthSquared());
+                if (Vector3.DistanceSquared(at, p) < Vector3.DistanceSquared(best, p)) best = at;
+            }
+            return best;
+        }
+
         private static void YoungBirch(TreeModel t, int seed, int v, int level)
         {
             float height = v == 0 ? 1.9f : v == 1 ? 2.25f : 1.5f;
@@ -59,18 +78,21 @@ namespace Afterfall.Presentation.Art
                 var width = new float[rows];
                 for (int r = 0; r < rows; r++)
                 {
-                    path[r] = At(r / (rows - 1f)) - (r == 0 ? Up * 0.15f : Vector3.Zero);
-                    width[r] = Mix(0.012f + 0.006f * tall, 0.003f, r / (rows - 1f));
+                    path[r] = At(r / (rows - 1f) * (level == 0 ? 1f : BirchTop)) - (r == 0 ? Up * 0.15f : Vector3.Zero);
+                    width[r] = Mix(0.012f + 0.006f * tall, level == 0 ? 0.003f : CoarseStem, r / (rows - 1f));
                 }
                 Stem(t.Bark, path, width, level == 0 ? 5 : 3, BirchBark, (r, p, n) => new Vector4(Mix(0.75f, 0.24f, r / (rows - 1f)), Mix(0.66f, 0.17f, r / (rows - 1f)), Mix(0.55f, 0.13f, r / (rows - 1f)), 0.8f), r => new Vector2(0.03f * tall * r / (rows - 1f), phase), 1f, false);
-                int many = level == 0 ? 6 + (int)(tall * 9f) : 2 + (int)(tall * 2.6f);
-                for (int i = 0; i < many; i++, twig++)
+                int many = 6 + (int)(tall * 9f), step = level == 0 ? 1 : 2, first = twig;
+                twig += many;
+                // The one at the top is always there.
+                for (int i = (many - 1) % step; i < many; i += step)
                 {
-                    float k = i == many - 1 ? 0.985f : Mix(0.2f, 1f, (i + Roll(seed, twig, 4)) / many), b = twig * 2.39996f, size = (level == 0 ? 0.5f : 0.9f) * Roll(seed, twig, 5, 0.75f, 1.2f) * Mix(1.1f, 0.75f, k);
-                    Vector3 way = Unit(Flat(b) + Up * Roll(seed, twig, 6, 0.1f, 1.1f), Up);
+                    int q = first + i;
+                    float k = i == many - 1 ? BirchTop : Mix(0.2f, 1f, (i + Roll(seed, q, 4)) / many), b = q * 2.39996f, size = (level == 0 ? 0.5f : 0.64f) * Roll(seed, q, 5, 0.75f, 1.2f) * Mix(1.1f, 0.75f, k);
+                    Vector3 way = Unit(Flat(b) + Up * Roll(seed, q, 6, 0.1f, 1.1f), Up);
                     Vector3 side = Unit(Vector3.Cross(way, Up * 0.8f + Flat(b + 1.5f) * 0.7f), Vector3.UnitX) * (size * 0.45f);
-                    float shade = Roll(seed, twig, 7, 0.84f, 1.16f), open = Mix(0.55f, 1f, k);
-                    Card(t.Crown, LeafAtlas.BirchTwig, At(k), way * size, side, level == 0 ? 0.25f : 0f, 0.22f, 1, (p, n) => Unit(Flat(b) * 0.6f + Up * 0.5f + n * 0.7f, Up), (p, w) => LeafShade(tone, open, shade), 0.03f * tall * k, 0.03f * tall * k + 0.03f, phase + i, (i & 1) == 0);
+                    float shade = Roll(seed, q, 7, 0.84f, 1.16f), open = Mix(0.55f, 1f, k);
+                    Card(t.Crown, LeafAtlas.BirchTwig, level == 0 ? At(k) : OnStem(path, At(k)), way * size, side, 0.25f, 0.22f, 1, (p, n) => Unit(Flat(b) * 0.6f + Up * 0.5f + n * 0.7f, Up), (p, w) => LeafShade(tone, open, shade), 0.03f * tall * k, 0.03f * tall * k + 0.03f, phase + i, (i & 1) == 0);
                 }
             }
         }
@@ -80,7 +102,8 @@ namespace Afterfall.Presentation.Art
         {
             float height = v == 0 ? 2.7f : v == 1 ? 3.5f : 1.9f;
             var tone = new Vector3(0.088f, 0.138f, 0.04f);
-            int stems = level == 0 ? 11 : 8, leaf = 0;
+            const int stems = 11, many = 19;
+            int step = level == 0 ? 1 : 3;
             for (int s = 0; s < stems; s++)
             {
                 float a = s * 2.39996f + Roll(seed, s, 1) * 0.7f, tall = height * Roll(seed, s, 2, 0.66f, 1.05f), bow = Roll(seed, s, 3, 0.18f, 0.62f), phase = Roll(seed, s, 4) * 6.283f;
@@ -90,18 +113,19 @@ namespace Afterfall.Presentation.Art
                 var width = new float[rows];
                 for (int r = 0; r < rows; r++)
                 {
-                    path[r] = At(r / (rows - 1f)) - (r == 0 ? Up * 0.12f : Vector3.Zero);
+                    path[r] = At(r / (rows - 1f) * (level == 0 ? 1f : CoarseEnd)) - (r == 0 ? Up * 0.12f : Vector3.Zero);
                     width[r] = Mix(0.022f, 0.005f, r / (rows - 1f)) * height / 2.7f;
+                    if (level > 0) width[r] = MathF.Max(width[r], CoarseRod);
                 }
                 Stem(t.Bark, path, width, level == 0 ? 4 : 3, BirchBark, (r, p, n) => new Vector4(0.36f, 0.27f, 0.2f, Mix(0.35f, 0.7f, r / (rows - 1f))), r => new Vector2(0.04f * r / (rows - 1f), phase), 1f, false);
-                int many = level == 0 ? 19 : 5;
-                for (int i = 0; i < many; i++, leaf++)
+                for (int i = (many - 1) % step; i < many; i += step)
                 {
-                    float k = i == many - 1 ? 0.97f : Mix(0.1f, 0.97f, (i + 0.2f + 0.6f * Roll(seed, leaf, 5)) / many), b = a + (Roll(seed, leaf, 6) - 0.5f) * 4f, size = (level == 0 ? 0.4f : 0.86f) * Roll(seed, leaf, 7, 0.8f, 1.2f) * height / 2.7f;
-                    Vector3 way = Unit(Flat(b) * 0.9f + Up * Roll(seed, leaf, 8, -0.1f, 0.85f), Up), c = At(k);
+                    int leaf = s * many + i;
+                    float k = i == many - 1 ? 0.97f : Mix(0.1f, 0.97f, (i + 0.2f + 0.6f * Roll(seed, leaf, 5)) / many), b = a + (Roll(seed, leaf, 6) - 0.5f) * 4f, size = (level == 0 ? 0.4f : 0.61f) * Roll(seed, leaf, 7, 0.8f, 1.2f) * height / 2.7f;
+                    Vector3 way = Unit(Flat(b) * 0.9f + Up * Roll(seed, leaf, 8, -0.1f, 0.85f), Up), c = level == 0 ? At(k) : OnStem(path, At(k));
                     Vector3 side = Unit(Vector3.Cross(way, Up + Flat(b + 2f) * 0.6f), Vector3.UnitX) * (size * 0.46f);
                     float shade = Roll(seed, leaf, 9, 0.84f, 1.16f), reach = height * 0.55f;
-                    Card(t.Crown, LeafAtlas.Shoot, c - way * (size * 0.12f), way * size, side, level == 0 ? 0.3f : 0f, 0.2f, 1, (p, n) => Unit(new Vector3(p.X, 0.6f * p.Y - 0.3f, p.Z) * (0.8f / reach) + Up * 0.45f + n * 0.5f, Up),
+                    Card(t.Crown, LeafAtlas.Shoot, c - way * (size * 0.12f), way * size, side, 0.3f, 0.2f, 1, (p, n) => Unit(new Vector3(p.X, 0.6f * p.Y - 0.3f, p.Z) * (0.8f / reach) + Up * 0.45f + n * 0.5f, Up),
                         (p, w) => LeafShade(tone, Clamp01(0.2f + 0.45f * MathF.Sqrt(p.X * p.X + p.Z * p.Z) / reach + 0.42f * p.Y / height), shade), 0.04f * k, 0.04f * k + 0.03f, phase + i, (i & 1) == 0);
                 }
             }
@@ -110,20 +134,20 @@ namespace Afterfall.Presentation.Art
         // A low mound of arching canes; berries hang in it if there are any.
         private static void Canes(TreeModel t, int seed, float tall, float wide, Vector3 tone, int level, int berries)
         {
-            int canes = level == 0 ? 15 : 7, leaf = 0;
+            const int canes = 15, many = 10, skirt = 24;
+            int step = level == 0 ? 1 : 3;
             var sprays = new List<(Vector3 Foot, Vector3 Grow, Vector3 Side)>();
             Vector4 Shade(Vector3 p, float shade) => LeafShade(tone, Clamp01(0.1f + 0.4f * (p.X * p.X + p.Z * p.Z) / (wide * wide) + 0.55f * p.Y / tall), shade);
-            void Leaves(Vector3 c, float a, float size, float phase, float swing)
+            void Leaves(int q, Vector3 c, float a, float size, float phase, float swing)
             {
-                int q = leaf++;
                 float b = a + (Roll(seed, q, 6) - 0.5f) * 2.6f, shade = Roll(seed, q, 9, 0.82f, 1.18f);
                 size *= Roll(seed, q, 7, 0.8f, 1.25f);
                 Vector3 way = Unit(Flat(b) + Up * Roll(seed, q, 8, -0.35f, 0.9f), Up), side = Unit(Vector3.Cross(way, Up + Flat(b + 2f) * 0.8f), Vector3.UnitX) * (size * 0.47f);
                 c.Y = MathF.Max(c.Y, size * 0.2f);
                 sprays.Add((c - way * (size * 0.3f), way * size, side));
-                Card(t.Crown, LeafAtlas.Shoot, c - way * (size * 0.3f), way * size, side, level == 0 ? 0.3f : 0f, 0.25f, 1, (p, n) => Unit(new Vector3(p.X, p.Y * 0.5f, p.Z) * (0.7f / wide) + Up * 0.5f + n * 0.5f, Up), (p, w) => Shade(p, shade), swing, swing + 0.02f, phase, (q & 1) == 0);
+                Card(t.Crown, LeafAtlas.Shoot, c - way * (size * 0.3f), way * size, side, 0.3f, 0.25f, 1, (p, n) => Unit(new Vector3(p.X, p.Y * 0.5f, p.Z) * (0.7f / wide) + Up * 0.5f + n * 0.5f, Up), (p, w) => Shade(p, shade), swing, swing + 0.02f, phase, (q & 1) == 0);
             }
-            float leafy = (level == 0 ? 0.36f : 0.8f) * (0.45f + 0.55f * tall);
+            float leafy = (level == 0 ? 0.36f : 0.55f) * (0.45f + 0.55f * tall);
             for (int s = 0; s < canes; s++)
             {
                 // Canes root here and there and arch over each other down to the ground.
@@ -131,15 +155,13 @@ namespace Afterfall.Presentation.Art
                 Vector3 foot = Flat(a + 1.9f) * stand;
                 Vector3 At(float k) => foot + Flat(a) * (reach * k) + Up * (high * MathF.Sin(MathF.Min(1f, k * 1.02f) * 2.75f) + 0.02f);
                 if (level == 0) Stem(t.Bark, new[] { At(0f) - Up * 0.1f, At(0.18f), At(0.36f), At(0.54f), At(0.72f) }, new[] { 0.01f, 0.009f, 0.007f, 0.005f, 0.003f }, 3, SpruceBark, (r, p, n) => new Vector4(0.5f, 0.36f, 0.27f, 0.4f), r => new Vector2(0.007f * r, phase), 1f, false);
-                int many = level == 0 ? 10 : 3;
-                for (int i = 0; i < many; i++) Leaves(At(Mix(0.12f, 1f, (i + 0.5f * Roll(seed, leaf, 5) + 0.25f) / many)), a, leafy, phase + i, 0.012f);
+                for (int i = step / 2; i < many; i += step) Leaves(s * many + i, At(Mix(0.12f, 1f, (i + 0.5f * Roll(seed, s * many + i, 5) + 0.25f) / many)), a, leafy, phase + i, 0.012f);
             }
             // A skirt of leaves down to the ground hides the feet of the canes.
-            int skirt = level == 0 ? 24 : 7;
-            for (int i = 0; i < skirt; i++)
+            for (int i = 0; i < skirt; i += level == 0 ? 1 : 2)
             {
                 float a = i * 6.2831853f / skirt + 0.4f * Roll(seed, i, 12);
-                Leaves(Flat(a) * (wide * Roll(seed, i, 13, 0.45f, 0.85f)) + Up * (tall * Roll(seed, i, 14, 0.15f, 0.42f)), a, leafy * 1.1f, i, 0.008f);
+                Leaves(canes * many + i, Flat(a) * (wide * Roll(seed, i, 13, 0.45f, 0.85f)) + Up * (tall * Roll(seed, i, 14, 0.15f, 0.42f)), a, leafy * 1.1f, i, 0.008f);
             }
             if (berries == 0) return;
             // They sit in twos and threes on the outer sprays, never beside them in the air.

@@ -459,10 +459,10 @@ namespace Afterfall.Presentation
 
         // ------------------------------------------------------------------ helpers
 
-        private IEnumerator DrivingTo(GameController gc, Lane lane, string label)
+        private IEnumerator DrivingTo(GameController gc, Lane lane, string label, float along = 4f, float aside = 1.6f)
         {
             float began = Time.realtimeSinceStartup;
-            Vector3 there = lane.At(gc, 4f, 1.6f);
+            Vector3 there = lane.At(gc, along, aside);
             Vec3 at = there.ToSim();
             yield return gc.TeleportTo(gc.Session.World.Layout.Ground(at.X, at.Z).ToUnity(), label, false, P(90f));
             yield return Until(() => gc.IsWorldReadyAt(gc.Player.transform.position) && gc.NavReady && !gc.NavBaking, 40f);
@@ -490,8 +490,11 @@ namespace Afterfall.Presentation
             s.World.AddVehicle(v);
             VehicleView view = null;
             yield return Until(() => (view = gc.Sync.VehicleViewOf(v.Id)) != null, 10f);
-            Check(view != null, $"{VehicleWords.A(def)} stands on the road");
+            Check(view != null, $"{VehicleWords.A(def)} is there");
             yield return Seconds(1f);
+            // Set into another one it is thrown into the air, and every picture of it is of the sky.
+            float over = view == null ? 0f : view.transform.position.y - gc.GroundHeight(view.transform.position);
+            Check(view != null && Mathf.Abs(over) < 1f && view.transform.up.y > 0.9f, $"{VehicleWords.A(def)} stands on the road, {over:0.0} m above the ground");
             done(view);
         }
 

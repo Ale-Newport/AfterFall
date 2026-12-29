@@ -561,7 +561,8 @@ namespace Afterfall.Presentation
             Vector3 centre = house.ToWorld(0f, 0f, 0).ToUnity(), pane = centre + Vector3.up * 1.5f, outward = home.Door.ToUnity() - centre;
             if (glass.Length > 0)
             {
-                WindowSite one = glass.OrderBy(w => Flat(w.Middle.ToUnity() - spot).sqrMagnitude).First();
+                // One whose curtains are open, if there is one.
+                WindowSite one = glass.OrderBy(w => w.Window.DrawnAtFirst ? 1 : 0).ThenBy(w => Flat(w.Middle.ToUnity() - spot).sqrMagnitude).First();
                 pane = one.Middle.ToUnity();
                 outward = one.At(0f, 0f, 1f).ToUnity() - one.At(0f, 0f, 0f).ToUnity();
             }

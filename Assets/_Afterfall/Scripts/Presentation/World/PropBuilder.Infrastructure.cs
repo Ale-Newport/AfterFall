@@ -188,12 +188,14 @@ namespace Afterfall.Presentation
             MeshBuilder ballast = kit[Mat(Surface.Gravel, new Color(0.5f, 0.48f, 0.45f))];
             MeshBuilder wood = kit[Mat(Surface.Wood, new Color(0.3f, 0.26f, 0.21f))];
             MeshBuilder rail = kit[Mat(Surface.Rust, new Color(0.45f, 0.33f, 0.25f), 0.25f, 0.5f)];
-            ballast.Color = Tone(0.95f);
-            ballast.Box(new Vector3(0f, -0.06f, 0f), new Vector3(3.2f, 0.2f, len));
-            ballast.Color = Tone(1f);
-            ballast.Box(new Vector3(0f, 0.1f, 0f), new Vector3(2.6f, 0.14f, len));
-
             int seed = 1401 + variant * 37;
+            Vector3 On(System.Numerics.Vector3 p) => new Vector3(p.X, p.Y, p.Z);
+            foreach (TrackShape.Face f in TrackShape.Bed(len, seed + 5))
+            {
+                ballast.Color = Tone(f.Tone);
+                ballast.Face(Vector3.down, On(f.A), On(f.B), On(f.C), On(f.D));
+            }
+
             int sleepers = Mathf.RoundToInt(len / 0.62f);
             for (int i = 0; i < sleepers; i++)
             {
@@ -227,7 +229,7 @@ namespace Afterfall.Presentation
         // The heap from the track outwards: place along it, height, half its width on top and at its foot.
         private static readonly float[,] Heap =
         {
-            { -1.15f, 0.14f, 0.95f, 1.32f }, { -0.55f, 0.47f, 0.8f, 1.6f }, { -0.05f, 0.54f, 0.85f, 1.66f }, { 0.65f, 0.27f, 0.8f, 1.62f }, { 1.4f, -0.06f, 0.6f, 1.15f }
+            { -1.15f, 0.14f, 0.95f, 1.32f }, { -0.55f, 0.47f, 0.95f, 1.98f }, { -0.05f, 0.54f, 1f, 1.98f }, { 0.65f, 0.27f, 0.9f, 1.8f }, { 1.4f, -0.06f, 0.6f, 1.15f }
         };
 
         private static void RailEndKit(PropKit kit)

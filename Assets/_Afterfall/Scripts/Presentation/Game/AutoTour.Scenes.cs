@@ -3,9 +3,11 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
+using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
 using UnityEngine;
+using EntityId = Afterfall.Core.EntityId;
 
 namespace Afterfall.Presentation
 {
@@ -112,13 +114,35 @@ namespace Afterfall.Presentation
                     continue;
                 }
                 Line($"— Scene {name} —");
+                var there = new HashSet<EntityId>(_boot.Game.Session.World.Vehicles.Keys);
                 yield return Guarded(name, scene(_boot.Game));
                 Time.timeScale = 1f;
+                yield return TakeCarsAway(_boot.Game, there);
                 yield return UpAgain(_boot.Game);
             }
             Check(SaveFolderSnapshot() == playerSaves, $"The tour left the player's save folder untouched ({GameBootstrap.SaveDirectory})");
             Finish();
         }
+
+        /// <summary>
+        /// The cars a scene has made go with it, also when it stopped half way: the next one may set its own on the very spot,
+        /// and one car made inside another is thrown into the air. The world's own cars have keys of the world and stay.
+        /// </summary>
+        private IEnumerator TakeCarsAway(GameController gc, HashSet<EntityId> there)
+        {
+            if (gc == null || !gc.Running) yield break;
+            WorldState w = gc.Session.World;
+            List<VehicleState> left = w.Vehicles.Values.Where(v => !there.Contains(v.Id) && MadeByTheTour(v)).ToList();
+            if (left.Count == 0) yield break;
+            gc.ScriptedDriving = null;
+            if (gc.Player.Vehicle != null) gc.ExitVehicle(true);
+            foreach (VehicleState v in left) w.RemoveVehicle(v.Id);
+            Line($"The scene left {string.Join(", ", left.Select(v => v.DefId))} behind; taken away");
+            yield return Seconds(0.8f);
+        }
+
+        private static bool MadeByTheTour(VehicleState v) =>
+            string.IsNullOrEmpty(v.SeedKey) || v.SeedKey.StartsWith("cars:", StringComparison.Ordinal) || v.SeedKey.StartsWith("tour:", StringComparison.Ordinal);
 
         /// <summary>
         /// Whoever a scene has left dead (a horde needs a moment only) wakes up before the next one begins, and whoever it has left

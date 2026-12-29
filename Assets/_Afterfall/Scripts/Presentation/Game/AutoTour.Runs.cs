@@ -215,9 +215,7 @@ namespace Afterfall.Presentation
             gc.Ui.CloseWindow();
             gc.ScriptedDriving = new Vector3(0f, 0f, 1f);
             yield return Until(() => view.Speed < 0.3f, 10f);
-            gc.ScriptedDriving = null;
-            gc.ExitVehicle(true);
-            yield return Seconds(1f);
+            yield return DrivingLeave(gc, view, true);
         }
 
         private IEnumerator RunsCar(GameController gc, Action<VehicleView> done)

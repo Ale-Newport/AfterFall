@@ -51,6 +51,7 @@ namespace Afterfall.Presentation
             if (view == null)
             {
                 Line("FAIL: the tour's sedan got no view");
+                s.World.RemoveVehicle(v.Id);
                 yield break;
             }
             Vector3 beside = Ground(gc, view.transform.position + view.transform.right * (def.SizeX * 0.5f + 1.1f));
@@ -114,6 +115,8 @@ namespace Afterfall.Presentation
                 if (kv.Value > was) extra.Add(new KeyValuePair<string, int>(kv.Key, kv.Value - was));
             }
             foreach (KeyValuePair<string, int> kv in extra) bag.TryRemove(kv.Key, kv.Value);
+            // The scenes after this one build around here.
+            s.World.RemoveVehicle(v.Id);
         }
 
         /// <summary>Grants <paramref name="part"/> and fits it: crouched at its place, it goes on at the contact moment.</summary>

@@ -24,6 +24,15 @@ namespace Afterfall.Presentation
         /// <summary>A straight track through the wood in the north-east of the coast, and what follows on from it.</summary>
         private static readonly Lane ForestLane = new Lane(7821.1f, 6725.2f, 7886.9f, 7118.5f, 0f);
 
+        /// <summary>So far to the right of its middle one stands beside the road: the traffic goes by instead of queueing in the picture.</summary>
+        private const float ForestVerge = 5.2f;
+
+        /// <summary>
+        /// How far along it the drive begins, the car stands by night and the survivor holds the torch. One car of the traffic turns
+        /// round on its first 40 m every half minute and never leaves them, others come no nearer than its end: from here on nobody drives.
+        /// </summary>
+        private const float ForestDrive = 70f, ForestPark = 130f, ForestTorch = 150f;
+
         partial void RegisterNatureScenes()
         {
             _scenes["nature"] = gc => WithoutInterface(gc, NatureScene(gc));
@@ -43,7 +52,7 @@ namespace Afterfall.Presentation
             public bool Tree => Kind <= Growth.DeadTree;
         }
 
-        /// <summary>Everything of the woodland within <paramref name="radius"/>, and the trees the world began with (slot -1).</summary>
+        /// <summary>Everything of the woodland within <paramref name="radius"/>, and what else of the world stands high enough to hide something: its first trees, rocks, ore, bushes, wrecks (slot -1).</summary>
         private static List<Grown> GrownNear(GameController gc, Vec3 at, float radius)
         {
             WorldState w = gc.Session.World;
@@ -59,8 +68,11 @@ namespace Afterfall.Presentation
                     foreach (int i in near) found.Add(new Grown { At = t.Plants[i].Position, Scale = t.Plants[i].Scale, Kind = t.Plants[i].Kind, Slot = t.Plants[i].Slot });
                 }
             foreach (ResourceNodeState n in w.ResourceNodes.Values)
-                if (n.DefId.StartsWith("tree_") && !WoodlandRules.IsGrowth(n) && Vec3.DistanceXZ(n.Position, at) < radius)
-                    found.Add(new Grown { At = n.Position, Scale = n.Scale, Kind = n.DefId == "tree_birch" ? Growth.Birch : Growth.Pine, Slot = -1 });
+            {
+                bool tree = n.DefId.StartsWith("tree_");
+                if (n.DefId == "plant_fiber" || n.DefId == "branch_pile" || WoodlandRules.IsGrowth(n) || Vec3.DistanceXZ(n.Position, at) >= radius) continue;
+                found.Add(new Grown { At = n.Position, Scale = n.Scale, Kind = !tree ? n.DefId == "bush_berry" ? Growth.Bramble : Growth.Boulder : n.DefId == "tree_birch" ? Growth.Birch : Growth.Pine, Slot = -1 });
+            }
             return found;
         }
 
@@ -386,6 +398,22 @@ namespace Afterfall.Presentation
             RemoveZombies(gc);
         }
 
+        /// <summary>
+        /// Waits until no car of the traffic is within <paramref name="reach"/> of a place, so that none drives through the picture or lights it.
+        /// Neither the survivor nor a car may stand on the road meanwhile: whoever comes stops for them and stays.
+        /// </summary>
+        private IEnumerator UntilNobodyDrivesBy(GameController gc, Vector3 at, float reach)
+        {
+            StreetTraffic traffic = gc.Session.Traffic;
+            Vec3 here = at.ToSim();
+            float began = Time.realtimeSinceStartup;
+            int About() => traffic.NearbyCars.Concat(traffic.Cars).Count(c => c.OnDuty && traffic.Active(c) && Vec3.DistanceXZ(c.Vehicle.Position, here) < reach);
+            yield return Until(() => About() == 0, 25f);
+            // How long that takes is the traffic's business and not the scene's.
+            _sceneEnd += Time.realtimeSinceStartup - began;
+            if (About() > 0) Line($"The traffic does not clear: {About()} cars within {reach:0} m of the picture");
+        }
+
         /// <summary>A torch in a street by night, and a car's lamps on the forest road.</summary>
         private IEnumerator NatureNight(GameController gc)
         {
@@ -401,20 +429,32 @@ namespace Afterfall.Presentation
             yield return ByTorchlight(gc, Ground(gc, gc.Player.transform.position), Vector3.forward, "nature_70_street_torch", "a street under its lamps", 1.05f);
             yield return ByTorchlight(gc, Ground(gc, gc.Player.transform.position), Vector3.right, "nature_71_street_torch_aside", "a street, to the side", 2f);
             gc.ToggleCarriedLight();
-            yield return DrivingTo(gc, ForestLane, "the forest road");
+            yield return DrivingTo(gc, ForestLane, "the forest road", ForestTorch, ForestVerge);
             SkipTo(gc, 23.0);
             yield return Until(() => gc.Woods.StandAround(gc.Player.transform.position, GameController.WoodsSight), 30f);
             yield return InTheTorchBeam(gc);
             VehicleView car = null;
-            // In its own lane: on the middle of the road it stops the oncoming traffic, which then stands before the camera.
-            yield return DrivingCar(gc, "sedan", ForestLane.At(gc, 5f, 2.1f), ForestLane.Yaw, null, v => car = v);
+            yield return BeforeTheHeadlights(gc, v => car = v);
+            if (car != null) yield return DrivingLeave(gc, car, true);
+        }
+
+        /// <summary>A car beside the forest road by night: at its wheel, what its lamps light, and an infected in their light. It stays where it is.</summary>
+        private IEnumerator BeforeTheHeadlights(GameController gc, System.Action<VehicleView> there)
+        {
+            VehicleView car = null;
+            // Pulled over: on the road it stops the traffic, which then stands before the camera or behind it with its own lamps on.
+            yield return DrivingCar(gc, "sedan", ForestLane.At(gc, ForestPark, ForestVerge), ForestLane.Yaw, null, v => car = v);
             if (car == null) yield break;
+            there(car);
             yield return DrivingTakeWheel(gc, car);
             if (gc.Player.Vehicle != car) yield break;
             yield return Seconds(1.5f);
             Check(car.HeadlightsOn, "The headlights are on by night");
+            yield return UntilNobodyDrivesBy(gc, car.transform.position, 70f);
             yield return DrivingPicture(gc, "nature_72_at_the_wheel", car, new Vector3(0f, 2.6f, -6.5f), new Vector3(0f, 1f, 12f), 60f);
-            yield return DrivingPicture(gc, "nature_73_headlights_from_the_verge", car, new Vector3(-4.5f, 2.2f, 1f), new Vector3(0f, 0.6f, 20f), 60f);
+            // From the road, where nothing stands before the camera.
+            yield return UntilNobodyDrivesBy(gc, car.transform.position, 70f);
+            yield return DrivingPicture(gc, "nature_73_headlights_from_the_verge", car, new Vector3(-3.2f, 2.2f, -1.5f), new Vector3(0f, 0.6f, 16f), 60f);
 
             float front = car.Def.SizeZ * 0.5f;
             Film(gc, true);
@@ -425,16 +465,18 @@ namespace Afterfall.Presentation
                 yield return Foe(gc, lamps + car.transform.forward * metres, lamps, made => z = made);
                 DrivingFilm(gc, car, new Vector3(-1.7f, 1.9f, front - 0.5f), new Vector3(0f, 1f, front + metres), metres > 10f ? 24f : 40f);
                 yield return Seconds(1.2f);
+                yield return UntilNobodyDrivesBy(gc, car.transform.position, 70f);
                 yield return NotBurntOut(gc, z, name, $"An infected {metres:0} m before the headlights");
                 RemoveZombies(gc);
             }
             Film(gc, false);
         }
 
-        /// <summary>An infected on the dark road three and six metres before the survivor's torch, seen past the survivor's shoulder.</summary>
+        /// <summary>An infected beside the dark road three and six metres before the survivor's torch, seen past the survivor's shoulder.</summary>
         private IEnumerator InTheTorchBeam(GameController gc)
         {
-            yield return ByTorchlight(gc, ForestLane.At(gc, 30f), ForestLane.Way, "nature_74_forest_road_torch", "the forest road", 2f);
+            yield return UntilNobodyDrivesBy(gc, ForestLane.At(gc, ForestTorch), 100f);
+            yield return ByTorchlight(gc, ForestLane.At(gc, ForestTorch, ForestVerge), ForestLane.Way, "nature_74_forest_road_torch", "the forest road", 2f);
             gc.Player.FaceAim(0f);
             gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = false;
             foreach ((float metres, string name) in new[] { (3f, "nature_75_infected_3_m_before_the_torch"), (6f, "nature_75_infected_6_m_before_the_torch") })
@@ -444,6 +486,7 @@ namespace Afterfall.Presentation
                 yield return Foe(gc, there, me, made => z = made);
                 PlaceCamera(gc, me + gc.Player.transform.right * 0.9f + Vector3.up * 1.65f, there + Vector3.up, metres > 4f ? 36f : 52f);
                 yield return Seconds(1.2f);
+                yield return UntilNobodyDrivesBy(gc, me, 70f);
                 yield return NotBurntOut(gc, z, name, $"An infected {metres:0} m before the torch");
                 RemoveZombies(gc);
             }
@@ -515,8 +558,8 @@ namespace Afterfall.Presentation
                 Grown best = default;
                 Vec3 eye = default;
                 float least = float.MaxValue, away = tree ? kind == Growth.Oak ? 15f : 13f : 4.5f;
-                // Of the spruces those whose trunk can be seen.
-                foreach (Grown g in all.Where(g => g.Kind == kind && (!tree || g.Scale > 0.8f) && (kind != Growth.Spruce || Woods.ModelAt(TreeKind.Spruce, g.At, null) <= WoodsKit.ModelOf(TreeKind.Spruce, 1))).OrderBy(g => Vec3.DistanceXZ(g.At, wood)).Take(160))
+                // Of the spruces those whose trunk can be seen, and of the boulders those of the wood, not bare rock.
+                foreach (Grown g in all.Where(g => g.Kind == kind && (tree ? g.Scale > 0.8f : g.Slot >= 0) && (kind != Growth.Spruce || Woods.ModelAt(TreeKind.Spruce, g.At, null) <= WoodsKit.ModelOf(TreeKind.Spruce, 1))).OrderBy(g => Vec3.DistanceXZ(g.At, wood)).Take(160))
                 {
                     List<Grown> close = all.Where(o => Vec3.DistanceXZ(o.At, g.At) < away + 4f && Vec3.DistanceXZ(o.At, g.At) > 0.1f).ToList();
                     for (int i = 0; i < 12; i++)
@@ -556,6 +599,31 @@ namespace Afterfall.Presentation
                 }
                 number++;
             }
+        }
+
+        /// <summary>
+        /// Where a camera sees a felling from the side, <paramref name="away"/> metres from the tree and <paramref name="up"/> over the ground, on the side
+        /// where less stands before it. The tree falls along <paramref name="falls"/>.
+        /// </summary>
+        private static Vector3 BesideTheFelling(GameController gc, Vec3 tree, Vector3 falls, float away, float up)
+        {
+            List<Grown> all = GrownNear(gc, tree, away + 10f);
+            all.RemoveAll(g => Vec3.DistanceXZ(g.At, tree) < 0.2f);
+            Vector3 foot = tree.ToUnity(), best = foot + Vector3.up * up;
+            float least = float.MaxValue;
+            for (int i = 0; i < 14; i++)
+            {
+                float turn = 66f + i / 2 * 9f;
+                Vector3 p = Ground(gc, foot + Quaternion.Euler(0f, i % 2 == 0 ? turn : -turn, 0f) * falls * away);
+                // What stands around the trunk's way counts as well: the picture is wide.
+                float score = InTheWoodsWay(all, p.ToSim(), tree, 0.12f, away) + 0.5f * InTheWoodsWay(all, p.ToSim(), (foot + falls * 5f).ToSim(), 0.3f, away)
+                    + Mathf.Abs(p.y - foot.y) * 0.3f + Mathf.Abs(turn - 90f) / 200f;
+                if (Physics.CheckSphere(p + Vector3.up * up, 0.5f, Layers.SolidMask, QueryTriggerInteraction.Ignore)) score += 6f;
+                if (score >= least) continue;
+                least = score;
+                best = p + Vector3.up * up;
+            }
+            return best;
         }
 
         /// <summary>A tree of the woodland cut down with an axe as a player does it, what it gives and what stays; trunk and boulder.</summary>
@@ -613,12 +681,26 @@ namespace Afterfall.Presentation
             }
             Check(node != null && node.Depleted, $"The tree is down after {blows} blows; wood {wood0} -> {s.Player.Inventory.Count("wood")}");
             Check(gc.Woods.FallingTrees == 1, $"{gc.Woods.FallingTrees} tree falls");
+            // From the side, with the survivor beside the trunk and not before it. It falls away from whoever cut it, but not
+            // straight: a camera placed by the cut alone may have the crown come down on it.
+            Vector3 foot = Ground(gc, at.ToUnity()), past = Flat(foot - gc.Player.transform.position).normalized, falls = gc.Woods.FallsTo;
+            if (falls == Vector3.zero) falls = past;
+            Film(gc, true);
+            gc.Player.Rig.SetVisible(true);
+            PlaceCamera(gc, BesideTheFelling(gc, at, falls, 9f, 2.4f), foot + falls * 2.5f + Vector3.up * 2.6f, 62f);
+            yield return Seconds(0.8f);
             yield return Capture("nature_41_falling");
-            yield return Seconds(1.2f);
+            yield return Seconds(1.1f);
             yield return Capture("nature_42_down");
             yield return Until(() => gc.Woods.FallingTrees == 0, 10f);
+            PlaceCamera(gc, BesideTheFelling(gc, at, falls, 3f, 1.6f), foot + Vector3.up * 0.5f, 55f);
             yield return Seconds(0.5f);
             yield return Capture("nature_43_stump");
+            Film(gc, false);
+            // Over the stump at whatever stands behind it: it has nothing to offer, so it does not put its name there.
+            gc.CameraRig.Look(Mathf.Atan2(past.x, past.z) * Mathf.Rad2Deg, -12f);
+            yield return Seconds(0.6f);
+            Check(node != null && node.Depleted && !(gc.CurrentPrompt ?? "").Contains("Stump"), $"Looking past the stump at one's feet nobody is told of it (\"{gc.CurrentPrompt}\")");
             Check(FindObjectsByType<GrowthView>(FindObjectsSortMode.None).All(v => v.Slot != slot || Flat(v.transform.position - at.ToUnity()).magnitude > 0.5f), "The tree has no body of its own any more");
             // The infected walk round trunks and not through them.
             yield return Until(() => gc.NavReady && !gc.NavBaking, 20f);
@@ -653,8 +735,15 @@ namespace Afterfall.Presentation
             Check(reached >= 10, $"{reached} of 12 places 60 m off can be walked to through the forest");
         }
 
-        /// <summary>Along the forest road at eighty, with the frames' times.</summary>
+        /// <summary>Along the forest road at eighty, with the frames' times. The car does not stay behind.</summary>
         private IEnumerator NatureDrive(GameController gc)
+        {
+            VehicleView car = null;
+            yield return AlongTheForestRoad(gc, v => car = v);
+            if (car != null) yield return DrivingLeave(gc, car, true);
+        }
+
+        private IEnumerator AlongTheForestRoad(GameController gc, System.Action<VehicleView> there)
         {
             if (gc.Session.World.Layout.Size < 10000f)
             {
@@ -667,10 +756,13 @@ namespace Afterfall.Presentation
             VehicleView car = null;
             try
             {
-                yield return DrivingTo(gc, ForestLane, "the forest road");
+                yield return DrivingTo(gc, ForestLane, "the forest road", ForestDrive, ForestVerge);
                 yield return Until(() => gc.Woods.Settled, 30f);
-                yield return DrivingCar(gc, "sedan", ForestLane.At(gc, 5f), ForestLane.Yaw, null, v => car = v);
+                // The road before it, and only then the car on it: for a car the traffic would stop and stay.
+                yield return UntilNobodyDrivesBy(gc, ForestLane.At(gc, ForestDrive + 45f), 70f);
+                yield return DrivingCar(gc, "sedan", ForestLane.At(gc, ForestDrive), ForestLane.Yaw, null, v => car = v);
                 if (car == null) yield break;
+                there(car);
                 yield return DrivingPicture(gc, "nature_50_forest_road", car, new Vector3(-3.4f, 1.6f, -6.5f), new Vector3(0f, 1.4f, 8f), 60f);
                 yield return DrivingTakeWheel(gc, car);
                 if (gc.Player.Vehicle != car) yield break;

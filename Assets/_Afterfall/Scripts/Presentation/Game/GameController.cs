@@ -739,7 +739,7 @@ namespace Afterfall.Presentation
             {
                 Collider c = near[i];
                 IInteractable it = c.GetComponentInParent<IInteractable>();
-                if (it == null || Spent(it)) continue;
+                if (it == null || Spent(it) || !Offers(it)) continue;
                 float d = Vector3.Distance(Player.transform.position, it.FocusPoint);
                 if (d >= bestD) continue;
                 Vector3 point = c.ClosestPoint(Player.transform.position + Vector3.up * 1.2f);
