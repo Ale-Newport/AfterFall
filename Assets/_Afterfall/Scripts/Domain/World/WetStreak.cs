@@ -13,10 +13,13 @@ namespace Afterfall.Domain.World
         /// What lit shop windows shine with (linear light, the brightest of the three colours), as a mirror far off sees them: the lamps
         /// behind the glass more than the dim shelves.
         /// </summary>
-        public const float WindowLight = 0.5f;
+        public const float WindowLight = 0.4f;
 
-        /// <summary>The same for the letters of a sign, over the whole strip they stand on. They glare like lamps.</summary>
-        public const float SignLight = 10f;
+        /// <summary>
+        /// The same for the letters of a sign, over the whole strip they stand on. They glare like lamps, but what they add to the light of
+        /// the windows below must leave the street darker than those.
+        /// </summary>
+        public const float SignLight = 4f;
 
         /// <summary>Half the length and half the height of what shines, and how high its middle is (m). The windows of two bays share one lamp.</summary>
         public const float WindowHalf = 3.1f, WindowTall = 1.1f, WindowMiddle = 1.75f, SignHalf = 1.4f, SignTall = 0.18f;

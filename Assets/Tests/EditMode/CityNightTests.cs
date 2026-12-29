@@ -262,8 +262,9 @@ namespace Afterfall.Tests
             TestContext.WriteLine($"at most {windows:0.000} of the windows, {sign:0.000} of a sign, {most:0.000} of light together");
             Assert.That(windows, Is.InRange(0.15f, 0.35f), "a rough mirror shows a part of the windows, and one sees it");
             Assert.That(sign, Is.InRange(0.008f, 0.04f), "a narrow strip fills little of it");
+            Assert.That(sign * WetStreak.SignLight, Is.InRange(0.04f, 0.08f), "its colour shows on a wet road, which has 0.03 to 0.06 of its own, and does not drown the windows'");
             // In pictures the lit windows have a mean of 0.08 to 0.15, their brightest twentieth 0.12 to 0.32; a street lamp's streak has 0.2 to 0.43.
-            Assert.That(most, Is.LessThan(0.32f));
+            Assert.That(most, Is.LessThan(0.16f));
         }
 
         [Test]
