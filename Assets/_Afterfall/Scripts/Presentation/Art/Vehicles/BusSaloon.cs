@@ -26,8 +26,29 @@ namespace Afterfall.Presentation.Art
         /// <summary>The steps behind the door, and the front behind the windscreen: drivers keep it darker, so that nothing mirrors in the glass.</summary>
         public static readonly Vector3 Step = new Vector3(0.03f, 0.022f, 0.013f), FrontLow = new Vector3(0.012f, 0.009f, 0.006f), FrontHigh = new Vector3(0.03f, 0.023f, 0.014f);
 
-        /// <summary>How much of a coat or a face the lamps in there light up.</summary>
-        public const float OnPeople = 0.32f;
+        /// <summary>How much of a coat or a face the lamps in there light up, and what is left of it on the driver as one sees them from before.</summary>
+        public const float OnPeople = 0.32f, OnDriver = 0.24f;
+
+        /// <summary>The middle of the driver's seat, so far to the left (m).</summary>
+        public const float Driver = 0.56f;
+
+        /// <summary>
+        /// The tail lamps, and the marker lamps at the corners of the roof in front. The film curve bends whatever burns brighter than
+        /// this towards white, orange before red (<see cref="SignalColours"/>).
+        /// </summary>
+        public static readonly Vector3 Tail = new Vector3(0.16f, 0.002f, 0.001f), Marker = new Vector3(0.17f, 0.027f, 0f);
+
+        /// <summary>
+        /// The letters that say where it goes, on the boards at its ends and over the door, and how long the name over the door may be (m):
+        /// read from across a square, where a stroke of them is still a pixel thick.
+        /// </summary>
+        public const float SignCap = 0.17f, DoorSign = 1.45f;
+
+        /// <summary>
+        /// What the windows throw on the road at either side: a band as long as they are, its middle so far from that of the bus, half its
+        /// length and half its width (m). The lamps hang under the ceiling, so their light comes down over the sill some way off.
+        /// </summary>
+        public const float SpillAside = 2.4f, SpillHalf = 4.4f, SpillWide = 1.9f;
 
         /// <summary>From the sill to the head of a window (m above the road), and the top of a seat.</summary>
         public const float Sill = 1.62f, Head = 2.52f, SeatTop = 2.05f;

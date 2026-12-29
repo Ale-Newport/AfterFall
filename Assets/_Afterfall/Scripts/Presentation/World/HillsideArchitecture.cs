@@ -56,8 +56,17 @@ namespace Afterfall.Presentation
         internal static bool HasAwning(Programme use) =>
             use == Programme.Store || use == Programme.Pub || use == Programme.MarketHall;
 
+        /// <summary>Whether the corners of a building with a flat roof go on round it as broad boards on the side walls.</summary>
+        internal static bool HasCornerBoards(int style) => ((style >> 12) & 3) % 3 == 0;
+
         // Whether a painted board with its name or its trade goes along the whole front, over the band between the floors (Shopfront).
         private static bool Boarded(Programme use) => use != Programme.Standard && use != Programme.Flats;
+
+        // How far from the middle of its window a shutter of plain boards hangs.
+        private const float ShutterAt = 1.06f;
+
+        // Whether the upper windows of a pitched house's front have shutters of plain boards: not where louvred ones hang already.
+        private static bool PlainShutters(int style, Programme use) => ((style >> 12) & 3) >= 2 && (Boarded(use) || !Frontage.Louvred(style));
 
         // Where the balconies hang: the middle of each and the floor it is on. Nothing is hung where there is no window to hang it on.
         private static IEnumerable<(float Bay, float Y)> Balconies(int style, float width, int floors, Programme use, WallWindows windows)
@@ -87,12 +96,15 @@ namespace Afterfall.Presentation
                     if (line.Length == 0) continue;
                     float up = second.Length == 0 ? 0f : line == first ? .21f : -.21f;
                     PlanBuilder.Lettering(mesh, line, middle + new Vector3(side * .097f, up, 0f), Vector3.right * side,
-                        SignLetters.Fit(line, .94f, .27f, true), Pale, true);
+                        SignLetters.Fit(line, .94f, .27f, true), LettersOn(paint), true);
                 }
         }
 
-        // The letters of a hanging sign, and the stripe of an awning between two painted ones.
+        // The letters of a hanging sign.
         private static readonly Color Pale = new Color(.86f, .8f, .64f);
+
+        // On a board of a light paint, as cream or ochre, pale letters cannot be read: they are dark there.
+        private static Color LettersOn(Color paint) => .21f * paint.r + .72f * paint.g + .07f * paint.b > .4f ? Rail : Pale;
 
         private static Color Stripe(Programme use, Color accent) => use == Programme.Pub ? Copper : accent;
 
@@ -179,9 +191,11 @@ namespace Afterfall.Presentation
                     }
                     if (floors > 2)
                     {
-                        // Like the course under it, it goes on round the corners (below).
-                        Panel(profile % 2 == 0 ? Bronze : Copper, side * (x + .0225f), .48f, 0, .605f, .52f, depth + .44f);
-                        Panel(pale, side * (x + .04f), .756f, 0, .64f, .082f, depth + .5f);
+                        // The base, from the ground up under a pale cap. It goes on round the corners as a block under their trim; beside a
+                        // shopfront or the pillar of a public building it ends behind the trim, as the band does (below).
+                        float lower = Boarded(use) ? .1f : .22f, cap = Boarded(use) ? .105f : .25f;
+                        Panel(profile % 2 == 0 ? Bronze : Copper, side * (x + .0225f), .22f, (lower - .22f) * .5f, .605f, 1.04f, depth + .22f + lower);
+                        Panel(pale, side * (x + .04f), .756f, (cap - .25f) * .5f, .64f, .082f, depth + .25f + cap);
                     }
                 }
             }
@@ -242,9 +256,10 @@ namespace Afterfall.Presentation
                 for (int sign = -1; sign <= 1; sign += 2)
                 {
                     float edge = sign * (x + .088f);
-                    // The base course and the band go on round the corners, the course as a block under the corner's trim. Cut off
-                    // at the front they stood there like a bench. All that is inside of the wall is no deeper than the wall.
-                    Panel(stone, sign * (x - .055f), .0975f, 0, .47f, .795f, depth + .34f);
+                    // The base course (of a low house and a tower, the others have theirs already) and the band go on round the corners, the
+                    // course as a block under the corner's trim. Cut off at the front they stood there like a bench. All that is inside of
+                    // the wall is no deeper than the wall.
+                    if (floors < 3 || floors >= 9) Panel(stone, sign * (x - .055f), .0975f, 0, .47f, .795f, depth + .34f);
                     Panel(Strip(accent, .23f), edge, parapet, 0, .26f, .23f, depth + .26f);
                     // Under a painted board it stays behind the trim of the corner: its end stood beside the board as a loose block.
                     float end = Boarded(use) ? .1f : .18f;
@@ -264,7 +279,7 @@ namespace Afterfall.Presentation
                             }
                         }
                     }
-                    else if (form == 0 || form == 3)
+                    else if (HasCornerBoards(style))
                     {
                         for (int corner = -1; corner <= 1; corner += 2)
                             Panel(form == 0 ? stone : accent, edge, parapet * .5f, corner * (z - .3f),
@@ -289,20 +304,23 @@ namespace Afterfall.Presentation
                 Panel(Rail, x - .26f, (top - .9f) * .5f, finish < 6 ? z + .145f : -z - .145f, .11f, top - .9f, .21f);
                 if (form == 0) return;
                 float bay = -x + BuildingPlans.BayOffset(width) + 1.8f;
+                bool shutters = PlainShutters(style, use);
                 for (; bay < x - 1; bay += 3.6f)
                 {
                     if (!Window(0, 1, bay)) continue;
                     float y = pitch + .86f;
-                    Panel(accent, bay, y, z + .16f, 1.55f, .21f, .33f);
+                    // Under the whole of the sill, whose ends looked out beside it.
+                    Panel(accent, bay, y, z + .16f, 1.76f, .21f, .33f);
                     if (form == 1)
                     {
-                        Panel(new Color(.092f, .18f, .055f), bay, y + .14f, z + .18f, 1.34f, .15f, .23f);
+                        Panel(new Color(.092f, .18f, .055f), bay, y + .14f, z + .18f, 1.55f, .15f, .23f);
                         Panel(Limestone, bay + .31f, y + .26f, z + .18f, .44f, .12f, .22f);
                     }
-                    else
+                    else if (shutters)
                     {
+                        // As high as the window, clear of the sill and of the guard, and under the painted head.
                         for (int side = -1; side <= 1; side += 2)
-                            Panel(accent, bay + side * .99f, y + .9f, z + .056f, .33f, 1.64f, .12f);
+                            Panel(accent, bay + side * ShutterAt, pitch + 1.75f, z + .056f, .33f, 1.4f, .12f);
                     }
                 }
                 return;
@@ -359,7 +377,11 @@ namespace Afterfall.Presentation
                 Panel(Limestone, 0, top + 2, 0, 6, 6, 6);
                 Panel(Copper, 0, top + 5.1f, 0, 7, .55f, 7);
                 mesh.Color = Copper;
-                mesh.Cylinder(Vector3.up * (top + 5.3f), Vector3.up * (top + 9), 4.3f, .24f, 4);
+                // Its four sides over those of the tower.
+                Matrix4x4 saved = mesh.Matrix;
+                mesh.Matrix = saved * Matrix4x4.Rotate(Quaternion.Euler(0f, 45f, 0f));
+                mesh.Cylinder(Vector3.up * (top + 5.3f), Vector3.up * (top + 9), 4.9f, .24f, 4, false);
+                mesh.Matrix = saved;
                 for (int side = -1; side <= 1; side += 2)
                 {
                     Panel(Rail, 0, top + 2.35f, side * 3.05f, 3.4f, 3.4f, .15f);

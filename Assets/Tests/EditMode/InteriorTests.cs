@@ -189,6 +189,47 @@ namespace Afterfall.Tests
             Assert.IsFalse(g.Links.Any(ls => ls.Any(l => l.Via == "open")), "every room of the apartments is walled: no open-plan links");
         }
 
+        // Seen from the street a flight of stairs cut across the panes, and in the hall its treads ran through the sill.
+        [Test]
+        public void AFlightOfStairs_LeavesOutTheWindowItWouldRunAcross_AndNoOther()
+        {
+            int flights = 0, left = 0;
+            var problems = new List<string>();
+            BuildingPlan last = null;
+            foreach (PropPlacement b in FacadesTests.Blocks(true))
+            {
+                BuildingPlan p = BuildingPlans.PlaceCityBlock(b).Plan;
+                if (!p.Hillside || p.Facade == BuildingPlans.Sheeting) continue;
+                foreach (PlanWall w in p.Walls.Where(w => w.Exterior && !w.AlongX))
+                {
+                    if (!p.Stairs.Any(s => s.FromFloor == w.Floor && Math.Abs((w.X0 > 0f ? Math.Max(s.X0, s.X1) : Math.Min(s.X0, s.X1)) - w.X0) < 0.5f)) continue;
+                    flights++;
+                    float start = Math.Min(w.Z0, w.Z1);
+                    var bare = new List<float>();
+                    for (int bay = 0; bay < WallWindows.Bays(p.Depth); bay++)
+                    {
+                        float at = WallWindows.Middle(p.Depth, bay);
+                        bool window = w.Openings.Any(o => o.Kind == PlanOpeningKind.Window && Math.Abs(start + o.Center - at) < 0.05f), across = BuildingPlans.StairAcross(p, w.Floor, Math.Sign(w.X0), at, 1.6f, 0.9f, 2.3f);
+                        if (window && across) problems.Add($"{p.Id}: stairs across the window at {at:0.0} on floor {w.Floor}");
+                        if (across) bare.Add(at);
+                    }
+                    if (bare.Count > 2) problems.Add($"{p.Id}: one flight takes {bare.Count} windows on floor {w.Floor}");
+                    left += bare.Count;
+                    if (bare.Count > 0) last = p;
+                }
+            }
+            TestContext.WriteLine($"{flights} flights along a side wall, {left} bays behind them");
+            Assert.IsEmpty(problems, string.Join("\n", problems.Take(12)));
+            Assert.Greater(left, 10);
+
+            // The check sees one that is put back. The same plan of an older city keeps its windows: they have states in saves.
+            Assert.IsEmpty(BuildingPlanValidator.Check(last));
+            PlanStair flight = last.Stairs.First(s => last.Walls.Any(w => w.Exterior && !w.AlongX && w.Floor == s.FromFloor && Math.Abs((w.X0 > 0f ? Math.Max(s.X0, s.X1) : Math.Min(s.X0, s.X1)) - w.X0) < 0.5f));
+            PlanWall wall = last.Walls.First(w => w.Exterior && !w.AlongX && w.Floor == flight.FromFloor && Math.Abs((w.X0 > 0f ? Math.Max(flight.X0, flight.X1) : Math.Min(flight.X0, flight.X1)) - w.X0) < 0.5f);
+            wall.Openings.Add(new PlanOpening { Kind = PlanOpeningKind.Window, Center = (flight.ZStart + flight.ZEnd) * 0.5f - Math.Min(wall.Z0, wall.Z1), Width = 1.6f, Bottom = 0.9f, Top = 2.3f });
+            Assert.That(BuildingPlanValidator.Check(last), Has.Some.Contains("runs across a window"));
+        }
+
         [Test]
         public void TheValidator_CatchesABlockedDoorAndAnUnreachableRoom()
         {

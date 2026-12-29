@@ -70,15 +70,15 @@ namespace Afterfall.Presentation
             _lights = new BusLights(_body);
             // By day only its lenses are lit and nothing more would be seen; after dark the lamps of every bus burn.
             _lenses = Lit("Headlamps", MeshFactory.BusLenses(), new Color(1f, .97f, .9f), new Color(1f, .93f, .8f) * 3.2f);
-            _blinker = Lit("Indicators", MeshFactory.BusBlinkers(-1), new Color(1f, .55f, .1f), new Color(1f, .45f, .05f) * 2.4f);
+            _blinker = Shapes.Mesh(_body, "Indicators", MeshFactory.BusBlinkers(-1), SignalLenses.Of(Art.SignalColours.Indicator), Vector3.zero, null, false);
             _blinker.SetActive(false);
             _people = Shapes.Mesh(_body, "Passengers", MeshFactory.BusPassengers(), MaterialLibrary.Surface(Art.Surface.Fabric, Color.white), Vector3.zero, null, false);
             _peopleLit = Shapes.Mesh(_body, "Passengers under the lamps", MeshFactory.BusPassengers(true), CityLights.CarLamp, Vector3.zero, null, false);
             // The beam of the cars of the traffic: one lamp for both.
             _beam = Spot("Headlights", PropBuilder.BusHeadlight + Vector3.up * Art.CarBeam.Raise, Quaternion.Euler(Art.CarBeam.Dip, 0f, 0f), Art.CarBeam.TrafficRange, Art.CarBeam.Angle, Art.CarBeam.Inner, new Color(1f, .93f, .8f));
             _beam.cookie = VehicleView.BeamCookie();
-            // Downwards, on the street behind it.
-            _red = Spot("Taillights", new Vector3(0f, 1.05f, -4.1f), Quaternion.Euler(90f, 0f, 0f), 5f, 172f, 130f, new Color(1f, .1f, .06f));
+            // On the street behind it, and nothing on its own back, a hand's breadth away (Art.CarGlow): the lamp stands before the bumper.
+            _red = Spot("Taillights", new Vector3(0f, .96f, -3.77f), Quaternion.LookRotation(Art.CarGlow.Way(false).Local(), Vector3.up), 5f, Art.CarGlow.Angle, Art.CarGlow.Inner, new Color(1f, .1f, .06f));
             _red.intensity = 1.7f;
             Dark();
         }

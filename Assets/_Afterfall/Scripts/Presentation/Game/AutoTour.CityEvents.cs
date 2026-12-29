@@ -198,14 +198,23 @@ namespace Afterfall.Presentation
                 Check(Lead() != null, $"Emergency vehicles on the road, {nearest:0} m away at the nearest");
                 if (Lead() != null)
                 {
-                    yield return InSight(gc, "the emergency vehicle", () => Lead() != null ? Lead().Vehicle.Position.ToUnity() + Vector3.up * 1.4f : (Vector3?)null, 75f, 1f, 30f);
+                    // Over its roof: a line to its middle ends in its own bodywork.
+                    Vector3 Roof() => Lead().Vehicle.Position.ToUnity() + Vector3.up * (game.Content.Vehicle(Lead().Vehicle.DefId).SizeY + .25f);
+                    // On the sidewalk down the road it comes along: where the survivor stood there may be a house between.
+                    void Await()
+                    {
+                        Quaternion way = Quaternion.Euler(0f, Lead().Vehicle.Yaw, 0f);
+                        Vector3 roof = Roof();
+                        StandAndLook(gc, Ground(gc, roof + way * new Vector3(5.5f, 0f, 32f)), roof - Vector3.up, 12f);
+                    }
+                    yield return InSight(gc, "the emergency vehicle", () => Lead() != null ? Roof() : (Vector3?)null, 75f, 1f, 30f, Await);
                     yield return Capture("events_sirens_hud");
                     Film(gc, true);
                     for (int i = 1; i <= 2 && Lead() != null; i++)
                     {
-                        Vector3 car = Lead().Vehicle.Position.ToUnity(), ahead = Quaternion.Euler(0f, Lead().Vehicle.Yaw, 0f) * Vector3.forward;
-                        Vector3 right = Vector3.Cross(Vector3.up, ahead);
-                        PlaceCamera(gc, car + ahead * 15f + right * 5.5f + Vector3.up * 1.9f, car + Vector3.up, 55);
+                        // From before it, past the posts and the cars that have pulled over.
+                        Vector3 roof = Roof();
+                        PlaceCamera(gc, EyeFor(gc, roof, 15f, 1.9f, Lead().Vehicle.Yaw + 20f, 55f), roof - Vector3.up * .7f, 55);
                         yield return Capture("events_sirens_" + i);
                         yield return Seconds(1.5f);
                     }
@@ -272,15 +281,21 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Turns the survivor's view after something that moves until it can be seen from there, or for <paramref name="seconds"/>;
-        /// what it finds then is said, so that a picture without its subject is not taken for a fault of the game.
+        /// what it finds then is said, so that a picture without its subject is not taken for a fault of the game. With
+        /// <paramref name="stand"/> the survivor goes to meet it first, and once more every few seconds while it stays out of sight.
         /// </summary>
-        private IEnumerator InSight(GameController gc, string what, System.Func<Vector3?> subject, float within, float lift, float seconds)
+        private IEnumerator InSight(GameController gc, string what, System.Func<Vector3?> subject, float within, float lift, float seconds, System.Action stand = null)
         {
-            float end = Time.realtimeSinceStartup + P(seconds), seen = 0f;
+            float end = Time.realtimeSinceStartup + P(seconds), seen = 0f, moves = 0f;
             float far = 0f;
             while (Time.realtimeSinceStartup < end && seen < .5f)
             {
                 if (!(subject() is Vector3 at)) break;
+                if (stand != null && seen <= 0f && Time.realtimeSinceStartup >= moves)
+                {
+                    stand();
+                    moves = Time.realtimeSinceStartup + P(4f);
+                }
                 Vector3 d = at - gc.Player.transform.position;
                 gc.CameraRig.Look(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg * lift);
                 gc.Session.Player.Vitals.Health = 100;

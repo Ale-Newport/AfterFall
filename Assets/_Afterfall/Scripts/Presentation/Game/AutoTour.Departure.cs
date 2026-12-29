@@ -30,6 +30,11 @@ namespace Afterfall.Presentation
             PlaceCamera(gc, Ground(gc, middle + ahead * 2.9f + Vector3.Cross(Vector3.up, ahead) * .5f) + Vector3.up * 1.6f, middle + Vector3.up * 1.25f, 42f);
             yield return Seconds(.8f);
             yield return Capture(picture);
+            // From the end of the table: the boots under it.
+            Vector3 aside = (soldier.position - volunteer.position).normalized;
+            PlaceCamera(gc, Ground(gc, soldier.position + aside * 1.7f - ahead * .3f) + Vector3.up * .8f, soldier.position + Vector3.up * .35f, 42f);
+            yield return Seconds(.4f);
+            yield return Capture(picture + "_boots");
             Film(gc, false);
         }
 
@@ -92,7 +97,11 @@ namespace Afterfall.Presentation
             yield return LastPicture(gc, picture);
             if (block != null)
             {
-                Check(scene != null && scene.Blocked > 0, $"What stands in a street and in no plan is found there ({scene?.Blocked} times)");
+                // It is not even looked for where something moved on that street just then: the bus takes a quiet one before.
+                DepartureWay taken = scene?.Way;
+                Afterfall.Core.Vec3 there = ways[0].At(6f, out _, out _);
+                bool past = taken == null || Enumerable.Range(0, (int)taken.Length + 1).All(m => Afterfall.Core.Vec3.DistanceXZ(taken.At(m, out _, out _), there) > 3f);
+                Check(scene != null && (scene.Blocked > 0 || past), $"What stands in a street and in no plan is found there ({scene?.Blocked} times) or never met");
                 Destroy(block);
             }
             game.World.Evacuation.Left = null;

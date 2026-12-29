@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using Afterfall.Core;
 using Afterfall.Domain.World;
 using Afterfall.Presentation;
 using Afterfall.Presentation.Art;
@@ -23,7 +25,7 @@ namespace Afterfall.Tests.PlayMode
         private static Mesh Near(int style, float width, float depth, int floors, bool pitched, Programme use)
         {
             var m = new MeshBuilder();
-            Frontage.Accents(m, style, width, depth, Top(floors), floors, pitched, metro: true);
+            Frontage.Accents(m, style, width, depth, Top(floors), floors, pitched, metro: true, hillside: true);
             HillsideArchitecture.Build(m, style, width, depth, Top(floors), floors, pitched, use, null);
             return m.Build("Near");
         }
@@ -31,7 +33,7 @@ namespace Afterfall.Tests.PlayMode
         private static Mesh Far(int style, float width, float depth, int floors, bool pitched, Programme use)
         {
             var m = new MeshBuilder();
-            Frontage.Accents(m, style, width, depth, Top(floors), floors, pitched, skyline: floors < 9, metro: true, wall: Wall);
+            Frontage.Accents(m, style, width, depth, Top(floors), floors, pitched, skyline: floors < 9, metro: true, wall: Wall, hillside: true);
             HillsideArchitecture.FromAfar(m, style, width, depth, Top(floors), floors, pitched, use, null, Wall);
             return m.Build("Far");
         }
@@ -102,6 +104,130 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
+        public void TheBaseStandsOnTheGround([Values(2, 3, 5)] int floors, [Values(Programme.Standard, Programme.Store)] Programme use, [Values(0, 1, 3)] int form)
+        {
+            // On a slope the pavement lies lower than the floor: a base that began above it hung there, with the wall under it.
+            const float x = Width * .5f, z = Depth * .5f;
+            int style = Style(0, 1, 0, form, 0);
+            foreach (Mesh house in new[] { Near(style, Width, Depth, floors, floors < 4, use), Far(style, Width, Depth, floors, floors < 4, use) })
+                for (int side = 1; side < 4; side += 2)
+                    foreach (float along in new[] { -z + .1f, 0f, z - .1f })
+                        for (float y = -.27f; y < .45f; y += .1f)
+                            Assert.Greater(Out(Turned(house, side), x, along, y), .15f, $"{along:0.0} m along wall {side}, {y:0.00} m up");
+        }
+
+        [Test]
+        public void ThePostOfACornerCoversTheEdgeOfTheHouse([Values(3, 5)] int floors, [Values(0, 1, 2, 3)] int form)
+        {
+            const float x = Width * .5f, z = Depth * .5f;
+            int style = Style(0, 1, 0, form, 0);
+            Mesh near = Near(style, Width, Depth, floors, false, Programme.Standard);
+            for (float y = 1f; y < Top(floors) - 1.2f; y += .37f)
+                foreach (float side in new[] { -1f, 1f })
+                    foreach (float from in new[] { .004f, .1f, .2f })
+                        Assert.Greater(Out(near, z, side * (x - from), y), .1f, $"{from} m from the edge, {y:0.0} m up");
+            // Where it stands 1.5 cm before a board round the corner, that step has the light of the front.
+            if (form != 0 && form != 3) return;
+            Vector3[] v = near.vertices, n = near.normals;
+            int turned = 0;
+            for (int i = 0; i < v.Length; i++)
+                if (Mathf.Abs(Mathf.Abs(v[i].x) - x - .005f) < .001f && v[i].z > z + .12f && v[i].y > 3f && Mathf.Abs(n[i].y) < .3f)
+                {
+                    Assert.Greater(n[i].z, .8f, $"the step at {v[i]}");
+                    turned++;
+                }
+            Assert.Greater(turned, 0);
+        }
+
+        [Test]
+        public void AWindowHasOnePairOfShutters_ClearOfItsSill([Values(0, 1, 2, 3)] int finish, [Values(2, 3)] int form, [Values(Programme.Standard, Programme.Store)] Programme use)
+        {
+            // Louvred ones hang there already (OpeningTrim, and the facade's shader from afar), but only on a home.
+            const float z = Depth * .5f, middle = BuildingPlans.CityFloorHeight + 1.75f;
+            bool louvred = use == Programme.Standard && Frontage.Louvred(finish << 8);
+            Assert.AreEqual(finish == 0 || finish == 3, Frontage.Louvred(finish << 8));
+            int style = Style(0, 1, finish, form, 0);
+            Mesh near = Near(style, Width, Depth, 2, true, use), far = Far(style, Width, Depth, 2, true, use);
+            for (float bay = -Width * .5f + BuildingPlans.BayOffset(Width) + 1.8f; bay < Width * .5f - 1f; bay += BuildingPlans.CityBay)
+                foreach (float side in new[] { -1f, 1f })
+                    foreach (Mesh house in new[] { near, far })
+                    {
+                        string what = (house == near ? "nearby" : "from afar") + $" at {bay:0.0}, {side}";
+                        Assert.AreEqual(louvred ? 0f : .115f, Out(house, z, bay + side * 1.06f, middle), .01f, what);
+                        // The sill and the guard reach 0.89 m from the middle of the window.
+                        foreach (float y in new[] { middle - .68f, middle, middle + .68f }) Assert.AreEqual(0f, Out(house, z, bay + side * .87f, y), .001f, what + ": over the sill");
+                    }
+        }
+
+        [Test]
+        public void TheGuardOfAWindow_IsTheOneTheFacadePaints()
+        {
+            string facade = File.ReadAllText(Path.Combine(Application.dataPath, "_Afterfall", "Shaders", "AfterfallFacade.hlsl"));
+            foreach (string face in new[]
+            {
+                "float2(0.91, sill - 0.12), float2(2.69, sill - 0.02), 0.0, 0.345,", "float2(0.94, sill + 0.405), float2(2.66, sill + 0.455), 0.286, 0.334,",
+                "along = clamp(x, 0.96, 2.64), off = abs(x - 0.96 - floor((along - 0.96) / 0.21 + 0.5) * 0.21)"
+            }) StringAssert.Contains(face, facade);
+            int seen = 0;
+            for (int n = 0; n < 60 && seen == 0; n++)
+            {
+                var block = new PropPlacement { Kind = "city_midrise", Position = new Vec3(1000f + n * 40f, 0f, 2000f), Size = new Vec3(21.6f, 14f, 14.4f), InteriorRevision = 5, MetreKey = true };
+                BuildingPlan plan = BuildingPlans.Get(BuildingPlans.CityBlockPlanId(block));
+                if (plan.Use != Programme.Flats && plan.Use != Programme.Standard || ((Frontage.Style(plan) >> 8) & 3) != 2) continue;
+                Vector3[] all = PlanBuilder.PrepareFloor(plan, 1).Kit.Bake("Floor").SelectMany(piece => piece.Mesh.vertices).ToArray();
+                foreach (PlanWindow w in PlanWindows.On(plan, 1).Where(w => w.OutZ > 0f))
+                {
+                    float sill = plan.FloorY(1) + w.Opening.Bottom, wall = plan.Depth * .5f;
+                    // Where along the wall something stands this far before it at this height, as the shader counts it in the bay.
+                    float[] At(float y, float off) => all.Where(v => Mathf.Abs(v.y - sill - y) < .002f && Mathf.Abs(v.z - wall - off) < .002f && Mathf.Abs(v.x - w.X) < 1.4f).Select(v => v.x - w.X + 1.8f).OrderBy(u => u).ToArray();
+                    float[] deck = At(-.02f, .345f), rail = At(.455f, .334f), bars = At(.43f, .326f);
+                    Assert.Greater(deck.Length * rail.Length, 0, w.Key);
+                    Assert.AreEqual(.91f, deck[0], .003f);
+                    Assert.AreEqual(2.69f, deck[deck.Length - 1], .003f);
+                    Assert.AreEqual(.94f, rail[0], .003f);
+                    Assert.AreEqual(2.66f, rail[rail.Length - 1], .003f);
+                    foreach (float u in bars) Assert.AreEqual(.016f, Mathf.Abs((u - .96f) / .21f - Mathf.Round((u - .96f) / .21f)) * .21f, .003f, "a bar at " + u);
+                    Assert.AreEqual(9, bars.Select(u => Mathf.RoundToInt((u - .96f) / .21f)).Distinct().Count());
+                    seen++;
+                }
+            }
+            Assert.Greater(seen, 0);
+        }
+
+        [Test]
+        public void NoNarrowSideOfAWindowStandsWhereTheStreetSeesIt()
+        {
+            // Of a frame before its painted pane, or between two folds of a curtain: a pixel wide at most, in another light, a row of dots.
+            int frames = 0, hems = 0;
+            for (int n = 0; n < 6; n++)
+            {
+                var block = new PropPlacement { Kind = "city_midrise", Position = new Vec3(1000f + n * 40f, 0f, 2000f), Size = new Vec3(21.6f, 14f, 14.4f), InteriorRevision = 5, MetreKey = true };
+                BuildingPlan plan = BuildingPlans.Get(BuildingPlans.CityBlockPlanId(block));
+                Vector3[] all = PlanBuilder.PrepareFloor(plan, 1).Kit.Bake("Floor").SelectMany(piece => piece.Mesh.vertices).ToArray();
+                foreach (PlanWindow w in PlanWindows.On(plan, 1))
+                {
+                    float sill = plan.FloorY(1) + w.Opening.Bottom, head = plan.FloorY(1) + w.Opening.Top;
+                    foreach (Vector3 v in all)
+                    {
+                        // Metres along the wall from the middle of the window, and out from the middle of the wall.
+                        float along = (v.x - w.X) * w.OutZ - (v.z - w.Z) * w.OutX, off = (v.x - w.X) * w.OutX + (v.z - w.Z) * w.OutZ;
+                        if (Mathf.Abs(along) < w.Width * .5f - .02f && v.y > sill + .02f && v.y < head - .02f && off > 0f && off < w.Wall.Thickness * .5f - .01f)
+                        {
+                            Assert.Less(off, .0215f, $"{w.Key}: {v} stands before the pane");
+                            frames++;
+                        }
+                        float room = -off - w.Wall.Thickness * .5f;
+                        if (Mathf.Abs(along) > w.Width * .5f + .08f || Mathf.Abs(v.y - sill + .12f) > .0005f && Mathf.Abs(v.y - sill + .108f) > .0005f || room < .03f || room > .065f) continue;
+                        Assert.Less(room, .035f, $"{w.Key}: a fold at {v} stands back behind the next");
+                        hems++;
+                    }
+                }
+            }
+            Assert.Greater(frames, 100);
+            Assert.Greater(hems, 100);
+        }
+
+        [Test]
         public void AnUpperBandOfASideEndsAtItsCorner([Values(1, 2)] int form, [Values(0, 1)] int post)
         {
             // Beside the post of the corner it reaches as far before the front as that; without one it would hang there as a cut block.
@@ -148,6 +274,19 @@ namespace Afterfall.Tests.PlayMode
                 for (float y = Top(floors) + .2f; y < Top(floors) + 8.8f; y += .43f)
                     for (float x = -3.3f; x < 3.4f; x += .55f)
                         Assert.AreEqual(Out(near, 0f, x, y), Out(far, 0f, x, y), .15f, $"{x:0.0}, {y:0.0}");
+        }
+
+        [Test]
+        public void TheRoofOfAClockTowerHasTheSidesOfItsTower()
+        {
+            Mesh house = Near(0, 21.6f, 14.4f, 3, false, Programme.TownHall);
+            float top = Top(3);
+            // The cornice reaches 3.5 m from the middle; the corners of the roof stand over its corners.
+            Vector3[] foot = house.vertices.Where(v => Mathf.Abs(v.y - top - 5.3f) < .001f).ToArray();
+            Assert.Greater(foot.Length, 0);
+            foreach (Vector3 v in foot)
+                if (new Vector2(v.x, v.z).magnitude > .1f)
+                    foreach (float along in new[] { v.x, v.z }) Assert.That(Mathf.Abs(along), Is.InRange(3.4f, 3.5f), $"a corner of the roof at {v}");
         }
 
         [Test]
@@ -285,6 +424,30 @@ namespace Afterfall.Tests.PlayMode
                 }
                 Assert.GreaterOrEqual(seen.Count, use == Programme.MarketHall ? 1 : 6, use.ToString());
             }
+        }
+
+        [Test]
+        public void AHangingSignCanBeReadOnEveryPaint([Values(0, 1, 2, 3, 4, 5, 6, 7)] int trim, [Values(Programme.Store, Programme.Pub)] Programme use)
+        {
+            float Light(Color c) => .2126f * c.r + .7152f * c.g + .0722f * c.b;
+            const float z = Depth * .5f, board = Width * .5f - 1.05f;
+            Mesh house = Near(Style(trim, 1, 0, 0, 0), Width, Depth, 4, false, use);
+            Vector3[] v = house.vertices;
+            Color[] c = house.colors;
+            var paint = new List<float>();
+            var letters = new List<float>();
+            for (int i = 0; i < v.Length; i++)
+            {
+                if (v[i].z < z + .37f || v[i].z > z + 1.47f || v[i].y < 3.4f || v[i].y > 4.56f) continue;
+                float off = Mathf.Abs(v[i].x - board);
+                if (Mathf.Abs(off - .09f) < .002f) paint.Add(Light(c[i]));
+                else if (Mathf.Abs(off - .097f) < .002f) letters.Add(Light(c[i]));
+            }
+            Assert.Greater(paint.Count, 0);
+            Assert.Greater(letters.Count, 0);
+            foreach (float letter in letters)
+                foreach (float under in paint)
+                    Assert.Greater((Mathf.Max(letter, under) + .05f) / (Mathf.Min(letter, under) + .05f), 2f, $"letters of {letter:0.00} on a board of {under:0.00}");
         }
 
         [TestCase(true)]

@@ -225,6 +225,9 @@ namespace Afterfall.Presentation
         /// </summary>
         private static readonly Color[] Uniforms = { new Color(0.3f, 0.34f, 0.48f), new Color(0.62f, 0.62f, 0.42f), new Color(0.86f, 0.72f, 0.48f), Color.white, Color.white };
 
+        /// <summary>The brown leather of a soldier's boots.</summary>
+        private static readonly Color BootLeather = new Color(0.26f, 0.17f, 0.105f);
+
         /// <summary>The body in uniform: overalls make the best one.</summary>
         internal const string UniformBody = BodyCast.Soldier;
 

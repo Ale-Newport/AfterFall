@@ -377,7 +377,18 @@ namespace Afterfall.Domain.World
             foreach (var car in _running) if (area.BlockedBy(car.Vehicle.Position, car.Overhang)) return false;
             foreach (var car in _cars) if (area.BlockedBy(car.Vehicle.Position, car.Overhang)) return false;
             foreach (var parked in _parked) if (area.BlockedBy(parked.At, parked.Overhang)) return false;
-            return !BusBound(area);
+            return !BusBound(area) && !GuestBound(area);
+        }
+
+        // Whoever has not set off yet lets it go by, though it has no light of its own; for those on the crossing it waits.
+        private bool GuestBound(District area)
+        {
+            if (Guest == null) return false;
+            double yaw = Guest.Yaw * Math.PI / 180;
+            var along = new Vec3((float)Math.Sin(yaw), 0f, (float)Math.Cos(yaw));
+            for (float on = 0f; on <= Outbreak.DepartureWay.SeenWay; on += 3f)
+                if (area.BlockedBy(Guest.Position + along * on)) return true;
+            return false;
         }
 
         private void ReservePassages(Car car)

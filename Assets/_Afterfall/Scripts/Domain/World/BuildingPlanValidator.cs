@@ -254,6 +254,8 @@ namespace Afterfall.Domain.World
                         Fail($"a doorway on floor {w.Floor} is {o.Width:0.00} m wide (at least {MinDoorWidth} m)");
                     if (o.Kind == PlanOpeningKind.Window && !w.Exterior)
                         Fail($"a window in an inner wall on floor {w.Floor}");
+                    if (o.Kind == PlanOpeningKind.Window && p.Hillside && !w.AlongX && BuildingPlans.StairAcross(p, w.Floor, Math.Sign(w.X0), Math.Min(w.Z0, w.Z1) + o.Center, o.Width, o.Bottom, o.Top))
+                        Fail($"a flight of stairs runs across a window on floor {w.Floor}");
                     for (int j = i + 1; j < w.Openings.Count; j++)
                     {
                         PlanOpening q = w.Openings[j];
