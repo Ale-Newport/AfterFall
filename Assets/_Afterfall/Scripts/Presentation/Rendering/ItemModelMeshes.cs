@@ -82,10 +82,11 @@ namespace Afterfall.Presentation
             var materials = new List<Material>();
             mesh.subMeshCount = m.Triangles.Count;
             int sub = 0;
+            float paint = m.PaintScale;
             foreach (KeyValuePair<ItemSurface, List<int>> g in m.Triangles)
             {
                 mesh.SetTriangles(g.Value, sub++, false);
-                materials.Add(MaterialOf(g.Key, m.PaintScale));
+                materials.Add(MaterialOf(g.Key, paint));
             }
             mesh.RecalculateBounds();
             return new Built { Mesh = mesh, Materials = materials.ToArray(), Model = model };
