@@ -24,6 +24,9 @@ namespace Afterfall.Domain.World
         /// <summary>Half the length and half the height of what shines, and how high its middle is (m). The windows of two bays share one lamp.</summary>
         public const float WindowHalf = 3.1f, WindowTall = 1.1f, WindowMiddle = 1.75f, SignHalf = 1.4f, SignTall = 0.18f;
 
+        /// <summary>The same half length where a narrow shop or the end of a long one leaves a bay with a lamp of its own.</summary>
+        public const float BayHalf = BuildingPlans.DisplayWidth * 0.5f;
+
         /// <summary>The roughness of a soaked street (squared, as the shader has it).</summary>
         public const float Soaked = 0.1f;
 

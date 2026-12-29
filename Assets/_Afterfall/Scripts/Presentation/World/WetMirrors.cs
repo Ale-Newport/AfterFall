@@ -38,8 +38,9 @@ namespace Afterfall.Presentation
         internal static readonly List<Glint> Others = new List<Glint>();
 
         // By LampKind: what it shines with, a lamp in candela, as a mirror a street away sees it, the windows and the sign of a shop as a
-        // surface (WetStreak); half its length and half its height, none for a lamp; and how much it counts in the choice, in candela.
-        private static readonly float[] Shines = { 34f, WetStreak.WindowLight, 5f, WetStreak.SignLight }, Half = { 0f, WetStreak.WindowHalf, 0f, WetStreak.SignHalf },
+        // surface (WetStreak); half its length (a shop's lamp knows that of its windows) and half its height, none for a lamp; and how much
+        // it counts in the choice, in candela.
+        private static readonly float[] Shines = { 34f, WetStreak.WindowLight, 5f, WetStreak.SignLight }, Half = { 0f, 0f, 0f, WetStreak.SignHalf },
             Tall = { 0f, WetStreak.WindowTall, 0f, WetStreak.SignTall }, Worth = { 34f, 8f, 5f, 8f };
 
         private struct Near
@@ -146,7 +147,7 @@ namespace Afterfall.Presentation
                     Color colour = lamp.Colour.linear;
                     _near.Add(new Near
                     {
-                        World = at, Along = Vector3.Cross(Vector3.up, lamp.Towards) * Half[kind], Tall = Tall[kind],
+                        World = at, Along = Vector3.Cross(Vector3.up, lamp.Towards) * (lamp.Kind == LampKind.Shop ? lamp.Half : Half[kind]), Tall = Tall[kind],
                         Light = colour * (strength * Shines[kind]), Worth = colour.maxColorComponent * strength * Worth[kind]
                     });
                 }

@@ -99,7 +99,7 @@ namespace Afterfall.Presentation
                     way /= far;
                     front.Clear();
                     ground.Clear();
-                    for (float x = -2.8f; x <= 2.8f; x += .7f)
+                    for (float x = .3f - lamp.Half; x <= lamp.Half - .29f; x += .7f)
                     {
                         // From the sill to the top of the letters.
                         for (float y = -2f; y <= .85f; y += .25f)
