@@ -29,6 +29,12 @@ namespace Afterfall.Presentation
         /// <summary>A barrel this near what it points at shoots straight ahead instead of round the corner.</summary>
         private const float TooNear = 0.8f;
 
+        /// <summary>
+        /// Metres from the shoulder within which the arms hold a firearm along the view, and from which on they point it at what the
+        /// crosshair lies on: somebody at arm's length would have it point past the crosshair, over their head.
+        /// </summary>
+        private const float HeldAhead = 1.5f, HeldOn = 2.5f;
+
         private readonly List<Landing> _landings = new List<Landing>();
         private ShotTrace _trace;
         private Vector3 _shotFrom;
@@ -61,8 +67,9 @@ namespace Afterfall.Presentation
             if (Session.HeldFirearm == null || Player.Rig == null) return;
             if (!AimingGun && Player.Rig.Action != BodyAction.Shoot) return;
             Vector3 shoulder = Player.transform.position + Vector3.up * (Player.IsCrouching ? 1.05f : 1.4f);
-            Vector3 to = CrosshairPoint(60f) - shoulder;
-            Player.Rig.AimGun(to.magnitude > TooNear ? to : CameraRig.AimRay(false).direction);
+            Vector3 to = CrosshairPoint(60f) - shoulder, ahead = CameraRig.AimRay(false).direction;
+            float far = to.magnitude;
+            Player.Rig.AimGun(far <= HeldAhead ? ahead : Vector3.Slerp(ahead, to / far, Mathf.SmoothStep(0f, 1f, (far - HeldAhead) / (HeldOn - HeldAhead))));
         }
 
         /// <summary>What the crosshair lies on beyond the survivor, at most <paramref name="reach"/> metres on.</summary>
