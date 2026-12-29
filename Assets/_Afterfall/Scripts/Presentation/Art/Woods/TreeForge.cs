@@ -91,6 +91,12 @@ namespace Afterfall.Presentation.Art
         }
 
         /// <summary>
+        /// The sway of a bough at one of its points. The shader tells a bough from the trunk by it (BarkBough in AfterfallWoodsBark.hlsl),
+        /// so even its foot has a little: else the foot stays on the trunk as a lump where the rest gives way to the camera.
+        /// </summary>
+        private static Vector2 Bough(float swing, float phase) => new Vector2(MathF.Max(0.002f, swing), phase);
+
+        /// <summary>
         /// A round stem along <paramref name="path"/>. The bark runs around it a whole number of times and along it in
         /// metres; <paramref name="shade"/> gives the colour (linear, a multiplier of the bark's own) and openness.
         /// </summary>
