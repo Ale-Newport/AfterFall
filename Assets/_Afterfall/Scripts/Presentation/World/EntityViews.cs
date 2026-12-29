@@ -377,8 +377,9 @@ namespace Afterfall.Presentation
             }
             bool broken = DoorRules.IsBroken(s, Def);
             float target = broken ? s.HangsBack ? 72f : -72f : s.DoorOpen ? -95f : 0f;
-            HearDoor(broken, s.DoorOpen);
-            _leafAngle = Mathf.MoveTowards(_leafAngle, target, 220f * dt);
+            bool passing = !broken && !s.DoorOpen && Time.frameCount - _swungFor <= 1;
+            HearDoor(broken, s.DoorOpen || (passing && _swungOpen));
+            _leafAngle = passing ? -_swungTo : Mathf.MoveTowards(_leafAngle, target, 220f * dt);
             _leaf.localRotation = Quaternion.Euler(0f, _leafAngle, broken ? 7f : 0f);
             bool blocking = !broken && !s.DoorOpen;
             if (_leafCollider != null) _leafCollider.enabled = !broken;

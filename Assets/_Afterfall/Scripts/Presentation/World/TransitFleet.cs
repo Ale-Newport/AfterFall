@@ -12,6 +12,10 @@ namespace Afterfall.Presentation
         private Transform[] _body, _rotor;
         private VehicleView.Commuter[] _local;
         private JunctionLights _signals;
+
+        /// <summary>The doors people of the street go in at and come out of.</summary>
+        internal StreetDoors Doors { get; private set; }
+
         internal Transform LocalBody(int index) => _local[_game.Session.Traffic.Cars[index].Slot]?.Root;
 
         /// <summary>How the driver of a car of the traffic holds its wheel; null where none is seen.</summary>
@@ -22,6 +26,7 @@ namespace Afterfall.Presentation
             StopSound();
             _flung.Clear();
             ReleaseDistricts();
+            Doors?.Release();
             _signals?.Dispose();
         }
         public VehicleState[] Vehicles { get; private set; }
@@ -31,6 +36,7 @@ namespace Afterfall.Presentation
         {
             _game = game;
             _coast = coast;
+            Doors = new StreetDoors(game, transform);
             _local = new VehicleView.Commuter[coast.HasHillside ? StreetTraffic.Capacity : 0];
             int n = coast.Lines.Count;
             _body = new Transform[n];
@@ -82,7 +88,11 @@ namespace Afterfall.Presentation
             }
             Vector3 player = _game.Player.transform.position;
             UpdateStreetTraffic(eye, player);
-            if (_coast.HasHillside) OutbreakViews();
+            if (_coast.HasHillside)
+            {
+                OutbreakViews();
+                Doors.Show(_game.Session.Paused ? 0f : Time.deltaTime);
+            }
             HeadlampSpots(eye);
             TrafficSound(player);
             for (int i = 0; i < Vehicles.Length; i++)

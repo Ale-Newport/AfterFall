@@ -39,7 +39,7 @@ namespace Afterfall.Presentation
             foreach (var item in _streets)
             {
                 if (Vec3.DistanceXZ(eye, item.Key.A) > 222) _leave.Add(item.Key);
-                else item.Value.Show(layout, now, _lenses, eye.ToUnity());
+                else item.Value.Show(layout, now, _lenses, eye.ToUnity(), Doors);
             }
             foreach (var area in _leave)
             {
@@ -65,7 +65,7 @@ namespace Afterfall.Presentation
                 }
                 if (_streets.TryGetValue(add, out var other)) other.AddWalker();
                 else _streets[add] = new Intersection(transform, layout, add, _lenses);
-                _streets[add].Show(layout, now, _lenses, eye.ToUnity());
+                _streets[add].Show(layout, now, _lenses, eye.ToUnity(), Doors);
             }
 
             StreetTraffic.Car arrival = null;
@@ -191,7 +191,7 @@ namespace Afterfall.Presentation
                 Walker.gameObject.AddComponent<StreetPedestrian>().Initialize(_area);
             }
 
-            internal void Show(WorldLayout layout, double now, Material[] lenses, Vector3 playerPosition)
+            internal void Show(WorldLayout layout, double now, Material[] lenses, Vector3 playerPosition, StreetDoors doors)
             {
                 Vector3 origin = _area.A.ToUnity();
                 if (_root.position != origin) _root.position = origin;
@@ -227,12 +227,14 @@ namespace Afterfall.Presentation
                 if (Walker == null) return;
                 if (!_area.HasPedestrian || (_area.Taken && _area.Panic == null))
                 {
+                    _way?.Drop();
                     Destroy(Walker.gameObject);
                     Walker = null;
                     _rig = null;
+                    _way = null;
                     return;
                 }
-                if (ShowPanic(layout, origin)) return;
+                if (ShowPanic(layout, origin, doors)) return;
                 if (_area.Progress != _progress)
                 {
                     _progress = _area.Progress;
@@ -259,6 +261,7 @@ namespace Afterfall.Presentation
 
             internal void Release()
             {
+                _way?.Drop();
                 foreach (Glint g in _glints) WetMirrors.Others.Remove(g);
                 foreach (var mesh in _owned) if (mesh != null) Destroy(mesh);
                 if (_root != null) Destroy(_root.gameObject);

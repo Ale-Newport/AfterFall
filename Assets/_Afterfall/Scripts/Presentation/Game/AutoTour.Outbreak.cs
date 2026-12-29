@@ -94,6 +94,7 @@ namespace Afterfall.Presentation
             PlaceCamera(gc, wide, look0, 55);
             yield return null;
             yield return Capture("outbreak_running_wide");
+            yield return StreetDoorIn(gc, heart);
 
             // ---- someone caught: by the infected, or else struck for the picture where there is somebody to see
             StreetPerson caught = null;
@@ -152,6 +153,8 @@ namespace Afterfall.Presentation
             PlaceCamera(gc, wide, look0, 55);
             yield return Seconds(.5f);
             yield return Capture("outbreak_crossing_empty");
+            Check(NearestVehicle(gc, wide) > 5f, $"No vehicle stands before the camera (the nearest is {NearestVehicle(gc, wide):0} m away)");
+            yield return StreetDoorOfRooms(gc, here);
 
             // ---- a driver who leaves the car
             VehicleState LeftCar() => w.Vehicles.Values.Where(v => v.SeedKey.StartsWith("commuter:", System.StringComparison.Ordinal) && !known.Contains(v.Id))
