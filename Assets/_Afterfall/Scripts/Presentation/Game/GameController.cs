@@ -287,7 +287,10 @@ namespace Afterfall.Presentation
         {
             if (!Session.World.Layout.IsChunked || Player == null || _worldRoot == null) return;
             Vector3 p = Player.transform.position;
-            if (Mathf.Abs(p.x) < OriginShiftDistance && Mathf.Abs(p.z) < OriginShiftDistance) return;
+            float far = Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z));
+            if (far < OriginShiftDistance) return;
+            // Where hands and feet are going is a place in Unity's coordinates: what they have begun is finished first.
+            if (far < OriginShiftDistance + OriginStep && (Player.Occupied || Player.AutoStepping)) return;
             ShiftOrigin(new Vector3(Mathf.Round(p.x / OriginStep) * OriginStep, 0f, Mathf.Round(p.z / OriginStep) * OriginStep));
         }
 

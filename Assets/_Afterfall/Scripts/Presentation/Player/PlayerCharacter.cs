@@ -398,7 +398,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>Whether the survivor is stepping on their own (to a handle or clear of a door).</summary>
-        private bool AutoStepping => Time.time < _approachUntil || Time.time < _keepClearUntil;
+        public bool AutoStepping => Time.time < _approachUntil || Time.time < _keepClearUntil;
 
         /// <summary>Eases out of the current body action.</summary>
         public void EndAction()
