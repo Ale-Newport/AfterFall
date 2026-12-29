@@ -32,6 +32,12 @@ namespace Afterfall.Presentation.Art
         /// <summary>The middle of the driver's seat, so far to the left (m).</summary>
         public const float Driver = 0.56f;
 
+        /// <summary>
+        /// What the windows throw on the road at either side: a band as long as they are, its middle so far from that of the bus, half its
+        /// length and half its width (m). The lamps hang under the ceiling, so their light comes down over the sill some way off.
+        /// </summary>
+        public const float SpillAside = 2.4f, SpillHalf = 4.4f, SpillWide = 1.9f;
+
         /// <summary>From the sill to the head of a window (m above the road), and the top of a seat.</summary>
         public const float Sill = 1.62f, Head = 2.52f, SeatTop = 2.05f;
 

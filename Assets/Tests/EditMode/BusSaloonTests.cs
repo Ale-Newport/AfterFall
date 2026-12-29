@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Numerics;
+using System.Text.RegularExpressions;
 using Afterfall.Presentation;
 using Afterfall.Presentation.Art;
 using NUnit.Framework;
@@ -75,6 +78,31 @@ namespace Afterfall.Tests.EditMode
             Assert.Less(Mean(coat), Mean(Behind(1.75f)) - 12f, "dark shoulders");
             Assert.Less(Mean(hair), Mean(face) - 50f, "hair around the face");
             Assert.Less(Mean(face), Mean(Shown(BusSaloon.Wall, elevation)), "and darker than in the saloon behind");
+        }
+
+        [Test]
+        public void ItsLightLiesBesideTheWholeRowOfWindows()
+        {
+            // The band in CityGlow.shader, with its numbers: soft ends, a soft edge, and how strong it is.
+            string shader = File.ReadAllText(Path.Combine(TestSupport.ScriptsDirectory(), "..", "Resources", "CityGlow.shader"));
+            Match m = Regex.Match(shader, @"shape = smoothstep\(0\.0h, ([\d.]+)h, 1\.0h - abs\(input\.corner\.x\)\) \* across \* across \* ([\d.]+)h;");
+            Assert.IsTrue(m.Success);
+            float soft = float.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), strong = float.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
+            float Light(float aside, float along)
+            {
+                float x = along / BusSaloon.SpillHalf, y = (aside - BusSaloon.SpillAside) / BusSaloon.SpillWide, end = Math.Max(0f, Math.Min(1f, (1f - Math.Abs(x)) / soft)), across = Math.Max(0f, 1f - y * y);
+                return end * end * (3f - 2f * end) * across * across * strong;
+            }
+            float middle = Light(2.4f, 0f);
+            Assert.AreEqual(Light(2.4f, -2.9f), Light(2.4f, 2.9f), 1e-6f, "as much before the first window as before the last");
+            Assert.Greater(Light(2.4f, 2.9f), middle * 0.85f);
+            Assert.Greater(Light(2.4f, 1.25f), middle * 0.95f, "and at the door");
+            Assert.Less(Light(2.4f, -4.5f), middle * 0.01f, "none lies behind the bus");
+            Assert.Greater(Light(1.4f, 0f), middle * 0.4f, "it begins at the foot of the bus");
+            Assert.Less(Light(4.3f, 0f), middle * 0.01f);
+            // Seen on dark asphalt it is a glow, and no lamp of its own.
+            Vector3 road = PictureModel.Shown(0.01, 0.01, 0.009, PictureModel.Street), lit = PictureModel.Shown(0.01 + 0.24 * middle, 0.01 + 0.184 * middle, 0.009 + 0.112 * middle, PictureModel.Street);
+            Assert.That(Mean(lit) - Mean(road), Is.InRange(18f, 45f), $"{road} becomes {lit}");
         }
 
         [Test]

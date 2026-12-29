@@ -173,7 +173,7 @@ namespace Afterfall.Presentation
                 m.Color = new Color(1f, .06f, .03f, .42f);
                 m.Halo(new Vector3(.75f * s, BusLamps, -BusEnd - .1f), Vector3.back, .34f);
                 m.Color = new Color(.3f, .23f, .14f, .8f);
-                m.LightPool(new Vector3((BusSide + 1.1f) * s, .06f, -.2f), Vector3.forward * 4.4f, Vector3.right * 1.7f);
+                m.LightBand(new Vector3(BusSaloon.SpillAside * s, .06f, 0f), Vector3.forward * BusSaloon.SpillHalf, Vector3.right * BusSaloon.SpillWide);
             }
             return m.Build("bus glow");
         });
