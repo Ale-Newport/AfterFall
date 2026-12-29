@@ -228,7 +228,7 @@ namespace Afterfall.Services
             for (int i = 0; i < spots && crossed > 0; i++)
             {
                 if (!Fits(ref tried, i, i < Near ? spare : 0f)) continue;
-                int lines = Crossed(tried, clear);
+                int lines = Crossed(tried, clear, crossed);
                 if (lines >= crossed) continue;
                 best = tried;
                 at = i;
@@ -264,8 +264,11 @@ namespace Afterfall.Services
             float left = n.X - n.Wide * 0.5f + n.Wide * aside, top = n.Y + rows * (Line + Gap);
             if (left < 0f || top < 0f || left + n.Wide > _width || top + Line > _height) return false;
             float x0 = left - Gap - spare, x1 = left + n.Wide + Gap + spare, y0 = top - Gap * 0.5f - spare, y1 = top + Line + Gap * 0.5f + spare;
-            foreach (PanelRect place in _taken)
-                if (place.X < x1 && place.Right > x0 && place.Y < y1 && place.Bottom > y0) return false;
+            for (int i = 0; i < _taken.Count; i++)
+            {
+                PanelRect place = _taken[i];
+                if (place.X < x1 && place.X + place.Width > x0 && place.Y < y1 && place.Y + place.Height > y0) return false;
+            }
             n.Left = left;
             n.Top = top;
             return true;
@@ -273,25 +276,31 @@ namespace Afterfall.Services
 
         /// <summary>
         /// How often a line would run behind a name if this one stood where it is: its own behind others or across a panel, theirs
-        /// behind it, and those of all it would hide, which could only end behind it.
+        /// behind it, and those of all it would hide, which could only end behind it. Nothing is counted beyond <paramref name="limit"/>.
         /// </summary>
-        private int Crossed(in Name n, float clear)
+        private int Crossed(in Name n, float clear, int limit = int.MaxValue)
         {
             int crossed = 0;
             // The survivor, somebody in trouble and the infected are named where they are.
             if (n.Rank >= Rank.Stopped)
-                foreach (Name other in _names)
-                    if (other.Key != n.Key && other.X > n.Left && other.X < n.Left + n.Wide && other.Y + Line > n.Top + 1f && other.Y + 1f < n.Top) crossed++;
-            if (Lead(n, out float x, out float y, out float toX, out float toY))
+                for (int i = 0; i < _names.Count && crossed < limit; i++)
+                {
+                    Name other = _names[i];
+                    if (other.X > n.Left && other.X < n.Left + n.Wide && other.Y + Line > n.Top + 1f && other.Y + 1f < n.Top && other.Key != n.Key) crossed++;
+                }
+            if (crossed < limit && Lead(n, out float x, out float y, out float toX, out float toY))
             {
-                foreach (PanelRect panel in _panels)
-                    if (Cuts(x, y, toX, toY, panel, clear, out _)) crossed++;
-                for (int i = _named; i < _taken.Count; i++)
+                for (int i = 0; i < _panels.Count && crossed < limit; i++)
+                    if (Cuts(x, y, toX, toY, _panels[i], clear, out _)) crossed++;
+                for (int i = _named; i < _taken.Count && crossed < limit; i++)
                     if (Cuts(x, y, toX, toY, _taken[i], clear, out _)) crossed++;
             }
             var own = new PanelRect(n.Left, n.Top, n.Wide, Line);
-            foreach ((float X, float Y, float ToX, float ToY) line in _lines)
+            for (int i = 0; i < _lines.Count && crossed < limit; i++)
+            {
+                (float X, float Y, float ToX, float ToY) line = _lines[i];
                 if (Cuts(line.X, line.Y, line.ToX, line.ToY, own, clear, out _)) crossed++;
+            }
             return crossed;
         }
 
@@ -299,20 +308,24 @@ namespace Afterfall.Services
         /// Whether a line runs through a name or a panel, <paramref name="clear"/> panel units around it included, and from which
         /// part of its length on; one that only touches the edge does not.
         /// </summary>
-        private static bool Cuts(float x, float y, float toX, float toY, PanelRect r, float clear, out float from)
+        private static bool Cuts(float x, float y, float toX, float toY, in PanelRect r, float clear, out float from)
         {
-            float begins = 0f, to = 1f, room = clear - 1f;
-            bool Within(float start, float way, float low, float high)
-            {
-                if (Math.Abs(way) < 1e-4f) return start > low && start < high;
-                float a = (low - start) / way, b = (high - start) / way;
-                begins = Math.Max(begins, Math.Min(a, b));
-                to = Math.Min(to, Math.Max(a, b));
-                return begins < to;
-            }
-            bool cuts = Within(x, toX - x, r.X - room, r.Right + room) && Within(y, toY - y, r.Y - room, r.Bottom + room);
-            from = begins;
-            return cuts;
+            from = 0f;
+            float room = clear - 1f, left = r.X - room, top = r.Y - room, right = r.X + r.Width + room, bottom = r.Y + r.Height + room;
+            // Nearly all lie wholly to one side of it. This is asked some ten thousand times a picture in a large settlement.
+            if ((x <= left && toX <= left) || (x >= right && toX >= right) || (y <= top && toY <= top) || (y >= bottom && toY >= bottom)) return false;
+            float to = 1f;
+            return Within(x, toX - x, left, right, ref from, ref to) && Within(y, toY - y, top, bottom, ref from, ref to);
+        }
+
+        /// <summary>Narrows the part of a line between <paramref name="from"/> and <paramref name="to"/> down to what lies between two edges.</summary>
+        private static bool Within(float start, float way, float low, float high, ref float from, ref float to)
+        {
+            if (Math.Abs(way) < 1e-4f) return start > low && start < high;
+            float a = (low - start) / way, b = (high - start) / way;
+            from = Math.Max(from, Math.Min(a, b));
+            to = Math.Min(to, Math.Max(a, b));
+            return from < to;
         }
     }
 }
