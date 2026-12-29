@@ -161,7 +161,15 @@ namespace Afterfall.Presentation
             return m.Build("bus lit");
         });
 
-        /// <summary>The glare of its lamps, its light on the road ahead and on the kerb at the door (CityLights.CarGlow).</summary>
+        /// <summary>The light of its headlights on the road ahead, which gives way to a real one near the camera (CityLights.CarGlow).</summary>
+        internal static Mesh BusBeam() => MeshFactory.Cached("bus beam", () =>
+        {
+            var m = new MeshBuilder { Color = new Color(1f, .92f, .78f, .9f) };
+            m.LightPool(new Vector3(0f, .06f, BusEnd + 8f), Vector3.forward * 8.5f, Vector3.right * 3.3f);
+            return m.Build("bus beam");
+        });
+
+        /// <summary>The glare of its lamps, and what the saloon throws on the road and on the kerb at the door.</summary>
         internal static Mesh BusGlow() => MeshFactory.Cached("bus glow", () =>
         {
             var m = new MeshBuilder();
@@ -171,12 +179,9 @@ namespace Afterfall.Presentation
                 m.Halo(new Vector3(.75f * s, BusLamps, BusEnd + .1f), Vector3.forward, .6f);
                 m.Color = new Color(1f, .06f, .03f, .42f);
                 m.Halo(new Vector3(.75f * s, BusLamps, -BusEnd - .1f), Vector3.back, .34f);
-                // What the saloon throws out on either side.
                 m.Color = new Color(.3f, .23f, .14f, .8f);
                 m.LightPool(new Vector3((BusSide + 1.1f) * s, .06f, -.2f), Vector3.forward * 4.4f, Vector3.right * 1.7f);
             }
-            m.Color = new Color(1f, .92f, .78f, .9f);
-            m.LightPool(new Vector3(0f, .06f, BusEnd + 8f), Vector3.forward * 8.5f, Vector3.right * 3.3f);
             return m.Build("bus glow");
         });
 
@@ -216,13 +221,27 @@ namespace Afterfall.Presentation
     /// <summary>What a service bus shows while it runs: its lamps, the lit saloon, the brake lamps, where it goes, and wheels that turn.</summary>
     internal sealed class BusLights
     {
-        private static Material _brake;
+        private static Material _brake, _spill;
 
         private static Material Brake => _brake != null ? _brake : _brake = MaterialLibrary.Emissive(new Color(.5f, .03f, .02f), new Color(3.4f, .14f, .07f));
 
+        /// <summary>Glare and light on the road that no real lamp takes over near the camera, unlike a headlight's.</summary>
+        private static Material Spill
+        {
+            get
+            {
+                if (_spill != null) return _spill;
+                _spill = new Material(CityLights.CarGlow) { name = "bus glow" };
+                _spill.SetVector("_Near", new Vector4(.01f, .02f, 1f, 0f));
+                // Only street lamps are drawn on the sea.
+                _spill.SetShaderPassEnabled("UniversalForward", false);
+                return _spill;
+            }
+        }
+
         private readonly Transform _root;
         private readonly Transform[] _axles = new Transform[2];
-        private readonly GameObject _lit, _glow, _brakes, _brakeGlow, _sign;
+        private readonly GameObject _lit, _beam, _glow, _brakes, _brakeGlow, _sign;
         private readonly MeshFilter _name;
         private string _to;
         private float _turned;
@@ -238,9 +257,10 @@ namespace Afterfall.Presentation
                 return part;
             }
             _lit = Part("Lit", PropBuilder.BusLit(), CityLights.CarLamp);
-            _glow = Part("Glow", PropBuilder.BusGlow(), CityLights.CarGlow);
+            _beam = Part("Beam", PropBuilder.BusBeam(), CityLights.CarGlow);
+            _glow = Part("Glow", PropBuilder.BusGlow(), Spill);
             _brakes = Part("Brakes", PropBuilder.BusBrakes(), Brake);
-            _brakeGlow = Part("Brake glow", PropBuilder.BusBrakeGlow(), CityLights.CarGlow);
+            _brakeGlow = Part("Brake glow", PropBuilder.BusBrakeGlow(), Spill);
             _sign = Part("Sign", null, CityLights.CarLamp);
             _name = _sign.GetComponent<MeshFilter>();
             for (int i = 0; i < 2; i++) _axles[i] = root.Find(i == 0 ? "Front axle" : "Back axle");
@@ -261,6 +281,7 @@ namespace Afterfall.Presentation
         {
             Lit = runs && CityLights.Night > .02f;
             Set(_lit, Lit);
+            Set(_beam, Lit);
             Set(_glow, Lit);
             Set(_brakes, runs && braking);
             Set(_brakeGlow, Lit && braking);
