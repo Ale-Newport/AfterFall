@@ -275,7 +275,12 @@ namespace Afterfall.Presentation
             Vector3 past = Vector3.Cross(Vector3.up, way);
             PlaceCamera(gc, Ground(gc, best + way * Mathf.Min(room - 1f, 7f) + past * 6f) + Vector3.up * 1.8f, best + Vector3.up * 2.8f, 65f);
             yield return Seconds(2f);
-            gc.Fires.Blast(best, 6f);
+            int glass = s.World.Windows.Values.Count(w => w.Broken);
+            bomb = GoesOff(gc, "pipe_bomb", best);
+            yield return UntilOff(bomb);
+            int broken = s.World.Windows.Values.Count(w => w.Broken) - glass;
+            Check(broken > 0, $"A blast two metres from {home.Name} breaks its windows: {broken} panes");
+            s.Player.Vitals.Health = s.Player.Vitals.MaxHealth;
             float since = 0f;
             foreach (float t in new[] { 0.2f, 1f, 3f, 6f })
             {
