@@ -90,12 +90,14 @@ namespace Afterfall.Presentation
         internal sealed class Prepared
         {
             public readonly Buffers[] Flat = new Buffers[CellsAcross * CellsAcross], Kerbs = new Buffers[CellsAcross * CellsAcross];
+            /// <summary>The lines the stones are laid along.</summary>
+            public List<List<KerbPoint>> Runs;
         }
 
         public static Prepared Build(StreetPlan.Source source, WorldLayout layout)
         {
             StreetPlan plan = StreetPlan.Build(source);
-            var result = new Prepared();
+            var result = new Prepared { Runs = plan.Kerbs };
             float x0 = source.MinX, z0 = source.MinZ;
             foreach (List<KerbPoint> run in plan.Kerbs) Stones(result.Kerbs, run, layout, x0, z0);
             // The marks come sorted from the lowest to the topmost, with the gutters' dirt between paint and leaves.
@@ -214,21 +216,9 @@ namespace Afterfall.Presentation
 
         // ------------------------------------------------------------------ kerb stones
 
-        // The section of the kerb from the channel to the paving: metres from the edge of the road, height of a
-        // standing kerb, height of a dropped one, place on the texture, and the normal's outward and upward parts.
-        private static readonly float[,] Section =
-        {
-            { -0.36f, 0.012f, 0.012f, 0f, 0f, 1f },
-            { 0f, 0.008f, 0.008f, StreetAtlas.KerbFace, 0f, 1f },
-            { 0f, 0.008f, 0.008f, StreetAtlas.KerbFace, -0.98f, 0.2f },
-            { 0.012f, 0.082f, 0.02f, StreetAtlas.KerbTop - 0.012f, -0.9f, 0.43f },
-            { 0.034f, 0.096f, 0.022f, StreetAtlas.KerbTop + 0.012f, -0.12f, 0.99f },
-            { 0.18f, 0.098f, 0.022f, StreetAtlas.KerbBack, 0.08f, 0.99f },
-            { 0.62f, 0.012f, 0.012f, 1f, 0.14f, 0.99f }
-        };
-
         private static void Stones(Buffers[] cells, List<KerbPoint> run, WorldLayout layout, float x0, float z0)
         {
+            float[,] Section = KerbShape.Section;
             StreetAtlas.Tile t = StreetAtlas.Kerb;
             Buffers cell = null;
             int before = -1;

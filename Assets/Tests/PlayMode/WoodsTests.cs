@@ -316,6 +316,37 @@ namespace Afterfall.Tests.PlayMode
             }
         }
 
+        /// <summary>A way in, a track, a side road or a railway ends on or crosses the asphalt of a road without kerbs: no gravel and dry grass lie in its lanes.</summary>
+        [Test]
+        public void TheAsphaltOfARoadWithoutKerbsIsWhole()
+        {
+            const int X = 3, Z = 6;
+            WorldLayout layout = WorldGenerator.Generate(20261107, 3, 3, coast: true, northbridge: true, hillside: true);
+            for (int x = X - 1; x <= X + 1; x++)
+                for (int z = Z - 1; z <= Z + 1; z++) layout.EnsureChunk(x, z);
+            GroundWeights here = WorldBuilder.PaintSplat(layout, 20261107, X * 512, Z * 512, 512, WorldBuilder.CollectFeatures(layout, X * 512, Z * 512, 512));
+            var w = new float[here.Layers];
+            int on = 0;
+            foreach (RoadPath r in layout.Roads.Where(r => r.Paved && !r.HasPavements && !r.FootOnly && !r.Rail))
+                for (int i = 1; i < r.Points.Count; i++)
+                {
+                    Vector3 from = r.Points[i - 1].ToUnity(), to = r.Points[i].ToUnity(), along = new Vector3(to.x - from.x, 0f, to.z - from.z);
+                    float length = along.magnitude;
+                    if (length < 0.1f) continue;
+                    along /= length;
+                    for (float t = 0.5f; t < length; t += 1f)
+                        for (int side = -1; side <= 1; side++)
+                        {
+                            Vector3 p = from + along * t + new Vector3(-along.z, 0f, along.x) * (side * (r.Width * 0.5f - 0.9f));
+                            if (p.x < X * 512 || p.x > X * 512 + 512 || p.z < Z * 512 || p.z > Z * 512 + 512) continue;
+                            here.Sample(p.x, p.z, w);
+                            on++;
+                            Assert.Greater(w[TerrainSurfaces.Asphalt] + w[GroundSurfaces.Paving] + w[GroundSurfaces.RoadPaint], 0.6f, $"{r.StreetClass} at {p.x:0.0}, {p.z:0.0}");
+                        }
+                }
+            Assert.Greater(on, 5000, "places on the lanes");
+        }
+
         private static void Whole(TreeMesh m, string what)
         {
             Assert.IsTrue(m.Triangles.All(i => i >= 0 && i < m.Points.Count), what + ": corner without a point");
