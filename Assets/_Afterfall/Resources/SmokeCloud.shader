@@ -77,8 +77,9 @@ Shader "Hidden/Afterfall/SmokeCloud"
         dither = (at.y == 0 ? (at.x == 0 ? 0.125 : 0.625) : (at.x == 0 ? 0.875 : 0.375));
     }
 
-    // The light where most of what is seen of the cloud lies: from above, from around, from the sun, and from lamps and fires.
-    void LightAt(float3 at, float2 screen, out float3 sky, out float3 side, out float3 sun, out float3 lamps)
+    // The light where most of what is seen of the cloud lies: from above, from around, from the sun, and from lamps and fires, of
+    // which one gives at most `most` of its candela, however near it is.
+    void LightAt(float3 at, float2 screen, float most, out float3 sky, out float3 side, out float3 sun, out float3 lamps)
     {
         sky = _CloudSky.rgb;
         side = _CloudSide.rgb;
@@ -101,7 +102,7 @@ Shader "Hidden/Afterfall/SmokeCloud"
         uint pixelLightCount = GetAdditionalLightsCount();
         LIGHT_LOOP_BEGIN(pixelLightCount)
             Light light = GetAdditionalLight(lightIndex, at);
-            lamps += light.color * min(light.distanceAttenuation, 1.5);
+            lamps += light.color * min(light.distanceAttenuation, most);
         LIGHT_LOOP_END
     #endif
     }
@@ -162,7 +163,7 @@ Shader "Hidden/Afterfall/SmokeCloud"
                 cloud.several = _CloudLow.w;
                 float4 found = AfterfallCloudRay(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), TEXTURE2D_ARGS(_CloudPlan, sampler_LinearClamp), cloud, eye, ray, near, far, solid, _CloudMiddle.w, dither, away);
                 float3 at = _WorldSpaceCameraPos + ray * away.x, sky, side, sun, lamps;
-                LightAt(at, (pixel + 0.5) * _CameraDepthTexture_TexelSize.xy, sky, side, sun, lamps);
+                LightAt(at, (pixel + 0.5) * _CameraDepthTexture_TexelSize.xy, 1.5, sky, side, sun, lamps);
                 // Lamps and fires light it from inside; however near a fire is, its light spreads through the smoke and does not
                 // burn a white hole into it.
                 lamps /= 1.0 + 0.3 * max(lamps.r, max(lamps.g, lamps.b));
@@ -219,11 +220,13 @@ Shader "Hidden/Afterfall/SmokeCloud"
                 near = max(near, first);
                 far = min(min(far, last), solid);
                 if (far <= near) return (Picture)0;
-                // Its light is looked up once, by the way in: the whole of it is soot.
+                // Its light is looked up once, by the way in: the whole of it is soot. The glow of its own fire climbs inside it, a
+                // hand's breadth from that place at some pixels and metres from it at others: soot lets none of that through, and it
+                // counts as no nearer than four metres, or it would burn a pale patch into the black smoke.
                 float3 sky, side, sun, lamps;
-                LightAt(_WorldSpaceCameraPos + ray * min(near + blast.size, far), (pixel + 0.5) * _CameraDepthTexture_TexelSize.xy, sky, side, sun, lamps);
+                LightAt(_WorldSpaceCameraPos + ray * min(near + blast.size, far), (pixel + 0.5) * _CameraDepthTexture_TexelSize.xy, 0.06, sky, side, sun, lamps);
                 float4 found = AfterfallBlastRay(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), TEXTURE2D_ARGS(_CloudPlan, sampler_LinearClamp), blast, eye, ray, near, far,
-                    _CloudMiddle.w, dither, sky + lamps * 0.6, sun * 0.8, _AfterfallFireLook.x, _AfterfallFireLook.z, away);
+                    _CloudMiddle.w, dither, sky, lamps, sun * 0.8, _AfterfallFireLook.x, _AfterfallFireLook.z, away);
                 return InTheAir(found.rgb, 1.0 - found.w, ray, away, solid, pixel);
             }
             ENDHLSL

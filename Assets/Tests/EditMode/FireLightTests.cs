@@ -157,5 +157,20 @@ namespace Afterfall.Tests
             Assert.Less(BlastLight.Held(Walls(12f), open), 19f);
             Assert.AreEqual(open, BlastLight.Held(Walls(1e3f), open), 0.01f, "under a canopy it shines as in the open");
         }
+
+        [Test]
+        public void SmokeOfABlast_HasNoPalePatchWhereItsOwnFireGlows()
+        {
+            string shader = File.ReadAllText(Path.Combine(TestSupport.ScriptsDirectory(), "..", "Resources", "SmokeCloud.shader"));
+            Assert.IsTrue(shader.Contains("min(light.distanceAttenuation, most)"), "a lamp gives no more than so much however near it is");
+            Match m = Regex.Match(shader, @"LightAt\(_WorldSpaceCameraPos \+ ray \* min\(near \+ blast\.size, far\),[^;]*_TexelSize\.xy, ([\d.]+), sky");
+            Assert.IsTrue(m.Success, "the light of a blast's smoke");
+            float most = float.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
+            // A second after a pipe bomb its glow has some five candela left (FireLights.Update); black smoke gives back a fifteenth.
+            float glow = 52f * (float)Math.Exp(-1.1f / 0.45f);
+            float Lit(float away) => glow * Math.Min(1f / (away * away), most) * 0.066f;
+            Assert.Less(Lit(0.3f), 0.025f, "beside its fire the smoke is as dark as a street by night");
+            Assert.Less(Lit(0.3f) / Lit(4f), 1.3f, "and hardly brighter than four metres from it");
+        }
     }
 }
