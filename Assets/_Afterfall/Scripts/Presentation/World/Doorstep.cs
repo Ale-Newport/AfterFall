@@ -17,12 +17,14 @@ namespace Afterfall.Presentation
         /// <summary>A block of concrete, or of painted timber.</summary>
         internal delegate void Block(bool timber, Vector3 centre, Vector3 size);
 
-        // The front of the board over a door that has the address on it, and its height.
-        private const float Board = 1.2325f, BoardAt = 2.8025f, BoardHigh = 0.315f, Letters = 0.2f, LettersWide = 2.28f;
+        // The front of the board over a door that has the address on it, and its height; the letters fill it, to be read from across the street.
+        private const float Board = 1.2325f, BoardAt = 2.8025f, BoardHigh = 0.315f, Letters = 0.24f, LettersWide = 2.44f;
 
         // Linear, as the mains-lit and textured originals look on a plain surface.
         private static readonly Color Concrete = new Color(.247f, .237f, .21f), Painted = new Color(.477f, .448f, .367f), Casing = new Color(.453f, .426f, .349f),
             Frame = new Color(.084f, .107f, .113f), Steel = new Color(.2f, .21f, .22f), Glass = new Color(.02f, .027f, .03f);
+
+        private static readonly Color Porcelain = new Color(1f, .98f, .89f);
 
         /// <summary>The paint of a home's door surround, over the grey of painted metal; neighbours differ.</summary>
         internal static Color Timber(int style, float x, float width) => Frontage.Trim(style + 8 * Mathf.FloorToInt((x + width * 0.5f) / BuildingPlans.CityBay));
@@ -52,7 +54,7 @@ namespace Afterfall.Presentation
 
         /// <summary>The address on the board over a door.</summary>
         internal static void Address(MeshBuilder letters, string address, float x, float depth) =>
-            PlanBuilder.Lettering(letters, address, new Vector3(x, BoardAt, depth * 0.5f + Board + 0.0055f), Vector3.forward, SignLetters.Fit(address, LettersWide, Letters));
+            PlanBuilder.Lettering(letters, address, new Vector3(x, BoardAt, depth * 0.5f + Board + 0.0055f), Vector3.forward, SignLetters.Fit(address, LettersWide, Letters, true), Porcelain, true);
 
         /// <summary>
         /// The street doors of a building nobody has walked up to: all that is about them, and the doors shut. <paramref name="dressed"/>
