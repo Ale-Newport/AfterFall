@@ -647,7 +647,7 @@ namespace Afterfall.Presentation.Art.Items
             m.Surface = ItemSurface.Leather;
             new Profile().At(0.04f, 0f, strap).At(0.042f, 0.035f, strap).Crease(body).At(0.044f, 0.04f, body).At(0.054f, h - 0.04f, body).Crease(strap).At(0.055f, h, strap)
                 .Lathe(m, Xf.Identity, 16, true, false);
-            Prim.Disc(m, Xf.Identity, 0.0545f, h - 0.002f, 16, P3.Up, Black);
+            Prim.Disc(m, Xf.Identity, 0.055f, h, 16, P3.Up, Black);
             WearRibbon(m, Xf.Identity, new[] { new P3(0f, h - 0.06f, -0.055f), new P3(0f, h * 0.5f, -0.085f), new P3(0f, 0.07f, -0.05f) }, P3.Right, 0.03f, 0.005f, strap);
             int n = (int)WearP(a, "arrows", 6f, 0f, 12f);
             Rgba shaft = new Rgba(0.78f, 0.64f, 0.44f);
