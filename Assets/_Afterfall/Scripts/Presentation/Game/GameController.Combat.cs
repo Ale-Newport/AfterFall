@@ -265,7 +265,7 @@ namespace Afterfall.Presentation
             float lands = float.MaxValue;
             Vector3 at = StrikePoint(foe, swing);
             // The weapon goes for the body as it comes, until it lands.
-            float contact = _foeDown ? Player.Act(BodyAction.Overhead, LyingAt(_foe)) :
+            float contact = _foeDown ? Player.Act(BodyAction.Overhead, LyingAt(_foe) + (swing == BodyAction.Overhead ? Vector3.up * HumanoidRig.IronUnderShaft : Vector3.zero)) :
                 Player.Act(swing, at, () => new HandHold(at = Time.time < lands ? StrikePoint(foe, swing) : at, Vector3.zero, Vector3.zero));
             if (drawn) contact -= Player.Rig.SkipWindUp();
             lands = Time.time + contact;
@@ -328,7 +328,8 @@ namespace Afterfall.Presentation
             float best = float.MaxValue;
             foreach (EntityId id in _ahead)
             {
-                if (!Session.World.Zombies.TryGetValue(id, out ZombieState z) || z.IsDead) continue;
+                // Hands do not go down to one on the ground.
+                if (!Session.World.Zombies.TryGetValue(id, out ZombieState z) || z.IsDead || Session.Zombies.LiesLow(z)) continue;
                 float d = Vec3.DistanceXZ(z.Position, Session.Player.Position);
                 if (d >= best) continue;
                 best = d;

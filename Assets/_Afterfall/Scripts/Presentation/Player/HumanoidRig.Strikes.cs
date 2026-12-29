@@ -62,6 +62,9 @@ namespace Afterfall.Presentation
         /// <summary>How far from square to the shaft the other hand may take it (radians).</summary>
         private const float MostSlant = 0.75f;
 
+        /// <summary>How far the iron of a hammer or a pick reaches down from the shaft: this much higher the shaft is led, so that the iron lies on what it strikes (metres).</summary>
+        internal const float IronUnderShaft = 0.11f;
+
         /// <summary>
         /// Where a blow meets this body: the head for what comes down on it, the chest for a thrust, a cut or a wide swing, on the
         /// side facing <paramref name="from"/>.
@@ -73,8 +76,7 @@ namespace Afterfall.Presentation
             towards.y = 0f;
             // A long shaft held at the hip runs level into the middle of the trunk.
             if (blow == BodyAction.Thrust) at.y -= 0.13f;
-            // The iron of a hammer or a pick reaches down from the shaft that is led there.
-            if (blow == BodyAction.Overhead) at.y += 0.11f;
+            if (blow == BodyAction.Overhead) at.y += IronUnderShaft;
             return at + towards.normalized * (head ? 0.05f : 0.08f);
         }
 
