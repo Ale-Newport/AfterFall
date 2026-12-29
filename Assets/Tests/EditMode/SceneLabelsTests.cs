@@ -128,7 +128,7 @@ namespace Afterfall.Tests
             var names = new SceneLabels();
             names.Clear(1920f, 1080f);
             var figure = new PanelRect(940f, 524f, 40f, 60f);
-            names.KeepFree(figure);
+            names.KeepFree(figure, false);
             int you = names.Add(0, "You", 960f, 500f, SceneLabels.Rank.Chosen), shop = names.Add(1, "Machine Workshop: Working", 975f, 506f, SceneLabels.Rank.Machine);
             names.Place();
             Assert.IsTrue(names.Find(you, out _, out float mine));
@@ -259,6 +259,33 @@ namespace Afterfall.Tests
             Once();
             List<(float, float)> third = Once();
             for (int i = 0; i < 5; i++) CollectionAssert.AreEqual(third, Once());
+        }
+
+        /// <summary>A town, a machine at a standstill and the help line at the bottom edge, under which both of them lie.</summary>
+        [Test]
+        public void NoLineRunsThroughTheTextOfAPanel()
+        {
+            var help = new PanelRect(300f, 1040f, 1300f, 30f);
+            SceneLabels Seen(float townY, SceneLabels.Rank rank, out int name)
+            {
+                var names = new SceneLabels();
+                names.Clear(1920f, 1080f);
+                names.KeepFree(help);
+                name = names.Add(1, "Gullhaven", 700f, townY, rank);
+                names.Place();
+                return names;
+            }
+            for (float y = 960f; y < 1080f; y += 3f)
+            {
+                SceneLabels names = Seen(y, SceneLabels.Rank.Place, out int town);
+                // What is named lies right under the place for its name.
+                Assert.AreEqual(y + SceneLabels.Line <= help.Y + 1f, names.Find(town, out _, out float top), $"at {y}: only a town above the help line is named");
+                if (names.Lead(town, out _, out _, out _, out float toY)) Assert.LessOrEqual(toY, help.Y + 1f, $"at {y}");
+
+                names = Seen(y, SceneLabels.Rank.Stopped, out int furnace);
+                Assert.IsTrue(names.Find(furnace, out _, out top), $"at {y}: a machine that needs something is named all the same");
+                if (names.Lead(furnace, out _, out _, out _, out toY)) Assert.IsTrue(top > help.Y || toY <= help.Y + 1.5f, $"at {y}: its line ends at {toY}, within the help line");
+            }
         }
 
         [Test]
