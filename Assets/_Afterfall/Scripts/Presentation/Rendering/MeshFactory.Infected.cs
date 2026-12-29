@@ -10,7 +10,7 @@ namespace Afterfall.Presentation
         private static readonly Dictionary<HumanoidRig.BodyKind, CharacterModel> KitCache = new Dictionary<HumanoidRig.BodyKind, CharacterModel>();
 
         /// <summary>
-        /// The gear of a kind, per bone ("Head", "Chest", "UpperArm", "Forearm"): each mesh about its bone, +Y up and +Z ahead, on
+        /// The gear of a kind, per bone ("Head", "Chest", "Hips", "UpperArm", "Forearm"): each mesh about its bone, +Y up and +Z ahead, on
         /// the arms +Y towards the hand. Shared by every body of that kind.
         /// </summary>
         public static CharacterModel InfectedKit(HumanoidRig.BodyKind kind)
@@ -235,14 +235,21 @@ namespace Afterfall.Presentation
 
                 var body = new[]
                 {
-                    new Ring(-0.22f, 0.204f, 0.21f, 0.132f, 2.4f, 0.8f), new Ring(-0.17f, 0.196f, 0.204f, 0.124f, 2.5f), new Ring(-0.1f, 0.185f, 0.196f, 0.112f, 2.6f), new Ring(0.04f, 0.183f, 0.2f, 0.11f, 2.6f),
-                    new Ring(0.14f, 0.18f, 0.2f, 0.108f, 2.6f), new Ring(0.21f, 0.168f, 0.182f, 0.102f, 2.5f), new Ring(0.27f, 0.12f, 0.15f, 0.094f, 2.3f), new Ring(0.33f, 0.086f, 0.112f, 0.074f, 2.1f)
+                    new Ring(-0.165f, 0.197f, 0.206f, 0.126f, 2.5f, 0.8f), new Ring(-0.1f, 0.186f, 0.198f, 0.113f, 2.6f), new Ring(0.04f, 0.183f, 0.2f, 0.11f, 2.6f),
+                    new Ring(0.14f, 0.18f, 0.2f, 0.108f, 2.6f), new Ring(0.21f, 0.174f, 0.182f, 0.104f, 2.5f), new Ring(0.265f, 0.156f, 0.154f, 0.1f, 2.3f), new Ring(0.32f, 0.104f, 0.122f, 0.084f, 2.1f), new Ring(0.345f, 0.088f, 0.112f, 0.076f, 2.1f)
                 };
                 Color Stripe(float y, float low, float high, Color cloth) => y < low || y > high ? cloth : y > Mathf.Lerp(low, high, 0.3f) && y < Mathf.Lerp(low, high, 0.7f) ? silver : lime;
                 MeshBuilder jacket = On("Chest", CharacterSurface.Canvas);
-                Sculpt.Loft(jacket, Fine(body, 4), 30, q => Stripe(q.y, -0.19f, -0.12f, Stripe(q.y, 0.03f, 0.1f, Worn(coat, q, 9))), true, false);
+                Sculpt.Loft(jacket, Fine(body, 4), 30, q => Stripe(q.y, 0.03f, 0.1f, Worn(coat, q, 9)), true, false);
+                // Its skirt goes with the hips, up inside the rest: whoever stoops would come through a stiff one with the thighs.
+                var skirt = new[]
+                {
+                    new Ring(-0.064f, 0.214f, 0.216f, 0.156f, 2.5f, 0.8f).At(0f, 0.01f), new Ring(-0.02f, 0.209f, 0.209f, 0.148f, 2.5f).At(0f, 0.01f), new Ring(0.04f, 0.198f, 0.19f, 0.136f, 2.5f).At(0f, 0.01f),
+                    new Ring(0.09f, 0.178f, 0.165f, 0.114f, 2.5f).At(0f, 0.01f), new Ring(0.165f, 0.15f, 0.125f, 0.09f, 2.4f).At(0f, 0.01f)
+                };
+                Sculpt.Loft(On("Hips", CharacterSurface.Canvas), Fine(skirt, 4), 30, q => Stripe(q.y, -0.035f, 0.035f, Worn(coat, q, 10)), true, false);
 
-                Ring[] sleeve = Fine(new[] { new Ring(-0.045f, 0.05f, 0.05f, 0.05f), new Ring(0f, 0.071f, 0.073f, 0.069f), new Ring(0.12f, 0.064f, 0.066f, 0.062f), new Ring(0.25f, 0.06f, 0.062f, 0.058f) }, 3);
+                Ring[] sleeve = Fine(new[] { new Ring(-0.103f, 0.008f, 0.008f, 0.008f), new Ring(-0.096f, 0.036f, 0.036f, 0.036f), new Ring(-0.074f, 0.068f, 0.069f, 0.068f), new Ring(-0.03f, 0.085f, 0.086f, 0.085f), new Ring(0.03f, 0.079f, 0.08f, 0.078f), new Ring(0.12f, 0.067f, 0.066f, 0.062f), new Ring(0.25f, 0.06f, 0.062f, 0.058f) }, 3);
                 Sculpt.Loft(On("UpperArm", CharacterSurface.Canvas), sleeve, 18, q => Worn(coat, q, 11), true, true);
                 Ring[] cuff = Fine(new[] { new Ring(-0.03f, 0.052f, 0.054f, 0.05f), new Ring(0.06f, 0.056f, 0.058f, 0.054f), new Ring(0.19f, 0.054f, 0.055f, 0.053f), new Ring(0.2f, 0.046f, 0.047f, 0.045f) }, 4);
                 Sculpt.Loft(On("Forearm", CharacterSurface.Canvas), cuff, 18, q => Stripe(q.y, 0.1f, 0.16f, Worn(coat, q, 12)), true, true);
@@ -259,8 +266,9 @@ namespace Afterfall.Presentation
                 frame.Box(new Vector3(0f, 0f, -0.122f), new Vector3(0.19f, 0.4f, 0.03f), null, 0.012f);
                 frame.Cylinder(new Vector3(-0.045f, -0.225f, -0.185f), new Vector3(0.045f, -0.225f, -0.185f), 0.014f, 0.014f, 10);
                 foreach (float s in new[] { -1f, 1f })
-                    Strap(jacket, dark, 0.02f, new Vector3(0.075f * s, 0.2f, -0.115f), new Vector3(0.09f * s, 0.295f, -0.06f), new Vector3(0.098f * s, 0.315f, 0.035f), new Vector3(0.1f * s, 0.262f, 0.135f),
-                        new Vector3(0.108f * s, 0.13f, 0.196f), new Vector3(0.13f * s, -0.02f, 0.184f), new Vector3(0.178f * s, -0.09f, 0.09f), new Vector3(0.17f * s, -0.11f, -0.07f));
+                    Strap(jacket, dark, 0.02f, new Vector3(0.075f * s, 0.2f, -0.115f), new Vector3(0.092f * s, 0.31f, -0.066f), new Vector3(0.1f * s, 0.337f, 0.035f), new Vector3(0.1f * s, 0.27f, 0.138f),
+                        new Vector3(0.108f * s, 0.13f, 0.196f), new Vector3(0.13f * s, -0.02f, 0.184f), new Vector3(0.186f * s, -0.085f, 0.1f), new Vector3(0.196f * s, -0.1f, 0.01f), new Vector3(0.18f * s, -0.112f, -0.075f),
+                        new Vector3(0.143f * s, -0.115f, -0.116f), new Vector3(0.085f * s, -0.115f, -0.124f));
             }
 
             private static float[] Same(int n, float v)
