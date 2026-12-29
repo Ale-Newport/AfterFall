@@ -243,14 +243,16 @@ Shader "Afterfall/Car Glass"
                 half3 shine = LightingPhysicallyBased(bare, coat, sun, normalWS, inputData.viewDirectionWS, 0.0h, false);
                 // What lies on the pane is lit from both sides of it.
                 half3 lay = inputData.bakedGI * dim + sun.color * (sun.distanceAttenuation * sun.shadowAttenuation * (0.25h + 0.75h * saturate(dot(face, sun.direction))) * 0.8h);
+                half3 falls = half3(0.0h, 0.0h, 0.0h);
             #if defined(_ADDITIONAL_LIGHTS)
                 uint count = GetAdditionalLightsCount();
                 LIGHT_LOOP_BEGIN(count)
                     Light other = GetAdditionalLight(lightIndex, inputData, mask, shade);
                     shine += LightingPhysicallyBased(bare, coat, other, normalWS, inputData.viewDirectionWS, 0.0h, false);
-                    lay += other.color * (other.distanceAttenuation * other.shadowAttenuation * (0.3h + 0.7h * saturate(dot(face, other.direction))) * 0.6h);
+                    falls += other.color * (other.distanceAttenuation * other.shadowAttenuation * (0.3h + 0.7h * saturate(dot(face, other.direction))) * 0.6h);
                 LIGHT_LOOP_END
             #endif
+                lay += AfterfallEased(falls, inputData.bakedGI);
                 half through = dot(tint, half3(0.3h, 0.5h, 0.2h));
                 // From within, a drop is a small lens: it shows the road and the sky upside down, and catches the lamps ahead.
                 bool within = side < 0.0h && cover > 0.0h;

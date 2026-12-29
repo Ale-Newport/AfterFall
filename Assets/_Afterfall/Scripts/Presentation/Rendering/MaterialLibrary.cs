@@ -151,8 +151,8 @@ namespace Afterfall.Presentation
         public static void SetEmission(Material m, Color emission) => m.SetColor(EmissionColor, emission);
 
         /// <summary>
-        /// A surface as the post or housing of a lamp has it: the lamp's own light, a hand's breadth away, does not burn it out
-        /// (AfterfallGlare.hlsl). All lamps share it.
+        /// A surface as the post or housing of a lamp has it, or what somebody carries: a light a hand's breadth away does not burn
+        /// it out (AfterfallGlare.hlsl). All of them share it.
         /// </summary>
         public static Material HoldsLamp(Material surface)
         {
@@ -163,6 +163,14 @@ namespace Afterfall.Presentation
             m.SetFloat(LampHolder, 1f);
             Cache[key] = m;
             return m;
+        }
+
+        /// <summary>The same for all the surfaces of a model.</summary>
+        public static Material[] HoldsLamp(Material[] surfaces)
+        {
+            var held = new Material[surfaces.Length];
+            for (int i = 0; i < held.Length; i++) held[i] = HoldsLamp(surfaces[i]);
+            return held;
         }
 
         public static Material WindowGlass()

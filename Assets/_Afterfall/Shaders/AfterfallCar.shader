@@ -151,7 +151,7 @@ Shader "Afterfall/Car"
             #endif
                 inputData.bakedGI = AfterfallStreetAmbient(inputData.bakedGI, input.positionWS, face, normalWS);
                 AfterfallRoomAmbient(input.positionWS, face, normalWS, inputData.bakedGI, surface.occlusion);
-                half3 lit = CarLit(inputData, surface, s.away);
+                half3 lit = CarLit(inputData, surface, s.away, s.stuff == CAR_MIRROR);
                 return half4(AfterfallMixFog(lit, input.positionWS, InitializeInputDataFog(float4(input.positionWS, 1.0), input.more.w)), 1.0h);
             }
             ENDHLSL

@@ -85,7 +85,7 @@ namespace Afterfall.Presentation
             foreach (Peg peg in _pegs)
                 foreach (KeyValuePair<CharacterSurface, Mesh> piece in kit.PartsOf(peg.Part))
                 {
-                    GameObject go = Shapes.Mesh(peg.Bone, "Kit " + peg.Part, piece.Value, Material(piece.Key), Vector3.zero, peg.Turn);
+                    GameObject go = Shapes.Mesh(peg.Bone, "Kit " + peg.Part, piece.Value, MaterialLibrary.HoldsLamp(Material(piece.Key)), Vector3.zero, peg.Turn);
                     go.transform.localScale = Vector3.one * peg.Size;
                     go.layer = gameObject.layer;
                     var r = go.GetComponent<Renderer>();

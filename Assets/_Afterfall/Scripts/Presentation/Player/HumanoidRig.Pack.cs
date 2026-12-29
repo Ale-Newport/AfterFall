@@ -105,7 +105,7 @@ namespace Afterfall.Presentation
             GameObject go = Shapes.Mesh(_gear, "Bag", kit.Mesh, kit.Materials[0], at, turn);
             go.transform.localScale = Vector3.one * scale;
             var r = go.GetComponent<Renderer>();
-            r.sharedMaterials = kit.Materials;
+            r.sharedMaterials = MaterialLibrary.HoldsLamp(kit.Materials);
             _renderers.Add(r);
         }
     }
