@@ -172,9 +172,7 @@ namespace Afterfall.Presentation
                 Vector3 cam = FreeSpotNear(gc, now + forward * 3.2f + side * 1.2f, 0f);
                 Pose(gc, sheep, cam - now);
                 StandAndLook(gc, cam, now);
-                AimAt(gc, now + Vector3.up * 0.55f);
-                yield return Seconds(0.6f);
-                yield return Capture("21m_prize_sheep_in_a_bow_tie");
+                yield return SheepPortrait(gc, sheep, false, "21m_prize_sheep_in_a_bow_tie");
 
                 // Electric shears take the fleece off as wool, at the sheep's side.
                 sheep.Fleece = 1f; // tour shortcut: a full fleece, grown over three days kept
@@ -190,14 +188,12 @@ namespace Afterfall.Presentation
                 int got = bag.Count("wool") - wool;
                 Check(shear.Ok && got == 5 && sheep.Fleece < 0.01f && LightRules.Spent(bag.GetSlot(SlotOf(bag, "sheep_electric_shears"))) > 0f,
                     $"Sheared {sheep.Name} with the electric shears: {got} wool, a tenth of the batteries spent (\"{prompt}\"{(shear.Ok ? "" : ", " + shear.Message)})");
-                // Side on to the camera, the shorn body and the wool in the backpack's hotbar.
+                // Side on to the camera so the legs show against the shorn body.
                 now = sheep.Position.ToUnity();
                 cam = FreeSpotNear(gc, now + forward * 3.2f - side * 1.2f, 0f);
                 Pose(gc, sheep, Vector3.Cross(Vector3.up, cam - now));
                 StandAndLook(gc, cam, now);
-                AimAt(gc, now + Vector3.up * 0.5f);
-                yield return Seconds(0.6f);
-                yield return Capture("21m_sheep_shorn_for_wool");
+                yield return SheepPortrait(gc, sheep, true, "21m_sheep_shorn_for_wool");
 
                 // The bow tie comes off again; the sheep stays at the settlement, the bag and the dish are packed up.
                 StandAt(gc, FreeSpotNear(gc, sheep.Position.ToUnity(), 1.2f), sheep.Position.ToUnity());
@@ -232,6 +228,25 @@ namespace Afterfall.Presentation
                 return d;
             }
             return prefer;
+        }
+
+        // The player camera can still be turning away from the feed bag. Frame the animal where it actually stands.
+        private IEnumerator SheepPortrait(GameController gc, AnimalState sheep, bool shorn, string capture)
+        {
+            yield return Seconds(0.6f);
+            AnimalView animal = gc.Sync.AnimalViewOf(sheep.Id);
+            Check(animal != null, $"The sheep is in view for {capture}");
+            if (animal == null) yield break;
+            Transform body = animal.transform;
+            Vector3 angle = shorn ? body.right + 0.35f * body.forward : body.forward + 0.55f * body.right;
+            Camera side = SideCamera(gc);
+            Vector3 at = body.position + Vector3.up * 0.54f + body.forward * 0.08f;
+            Look(side, at + angle.normalized * 2.15f + Vector3.up * 0.32f, at);
+            Instruments(gc, false);
+            side.enabled = true;
+            yield return Still(capture);
+            Instruments(gc, true);
+            Object.Destroy(side.gameObject);
         }
 
         /// <summary>Stands <paramref name="sheep"/> still a while, facing <paramref name="facing"/> (a tour shortcut for a picture).</summary>
