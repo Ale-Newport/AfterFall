@@ -347,6 +347,65 @@ namespace Afterfall.Tests.EditMode
             Assert.That(g.Player.Vitals.Health, Is.InRange(20f, 60f));
         }
 
+        // The survivor at the wheel of a sedan.
+        private static VehicleState Drives(GameSession g, Vec3 at, float yaw)
+        {
+            VehicleDefinition def = g.Content.Vehicles["sedan"];
+            VehicleState car = VehicleService.Create(g.World, g.Content, def, g.World.Layout.Ground(at.X, at.Z), yaw);
+            car.Body = 100f;
+            g.World.AddVehicle(car);
+            g.Player.Position = car.Position;
+            g.Player.VehicleId = car.Id;
+            return car;
+        }
+
+        [Test]
+        public void AVehicleInItsLane_IsWarned_AndTakesTheBlow()
+        {
+            GameSession g = City();
+            TransitLine line = Buses(g)[0];
+            BusPose there = OnItsWay(g, line, 9);
+            VehicleState car = Drives(g, there.At, there.Yaw);
+            float body = car.Body;
+            double warned = -1, rammed = -1;
+            int horns = 0;
+            using (g.Events.Subscribe<StreetSound>(s => horns += s.Clip == StreetSound.Horn && warned > 0 ? 1 : 0))
+                for (int i = 0; i < 160 && rammed < 0; i++)
+                {
+                    g.Update(.1);
+                    if (warned < 0 && g.Traffic.BusComing < float.PositiveInfinity) warned = g.Now - .1;
+                    if (g.BusRam > 0f) rammed = g.Now;
+                }
+            Assert.Greater(rammed, 0, "it came");
+            Assert.That(rammed - warned, Is.InRange(2, 6), "seconds of warning");
+            Assert.Greater(horns, 0, "the horn");
+            Assert.Less(car.Body, body - 5f);
+            Assert.Less(Vec3.DistanceXZ(g.BusRamAt, car.Position), 3f, "where they met");
+            Assert.IsFalse(g.Player.Vitals.IsDead);
+        }
+
+        [Test]
+        public void WhoeverDrivesBeforeIt_IsNotTold()
+        {
+            GameSession g = City();
+            TransitLine line = Buses(g)[0];
+            OnItsWay(g, line, 9);
+            const double before = 2.6;
+            VehicleState car = Drives(g, line.Pose(g.Now + before).At, line.Pose(g.Now + before).Yaw);
+            int told = 0;
+            using (g.Events.Subscribe<Notification>(n => told += n.Message.Contains("bus is coming") ? 1 : 0))
+                for (int i = 0; i < 60; i++)
+                {
+                    BusPose p = line.Pose(g.Now + .1 + before);
+                    car.Position = g.Player.Position = g.World.Layout.Ground(p.At.X, p.At.Z);
+                    car.Yaw = p.Yaw;
+                    g.Update(.1);
+                    // The first moment it does not know yet how fast they go.
+                    if (i > 15) Assert.IsTrue(float.IsPositiveInfinity(g.Traffic.BusComing), $"after {i * .1:0.0} s");
+                }
+            Assert.LessOrEqual(told, 1);
+        }
+
         [Test]
         public void BesideItNobodyIsHurt()
         {

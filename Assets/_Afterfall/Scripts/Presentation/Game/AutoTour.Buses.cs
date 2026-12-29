@@ -104,6 +104,7 @@ namespace Afterfall.Presentation
             SkipTo(gc, 13);
             game.Creative.SetOutbreakDay(1);
             yield return InTheWayOfABus(gc, line, bus, i);
+            yield return ParkedBeforeABus(gc, line, bus);
         }
 
         /// <summary>Somebody stands in its lane: it is heard in time, and it does not end with them under it.</summary>
@@ -143,6 +144,45 @@ namespace Afterfall.Presentation
             Check(nearest < 6f, $"It came as near as {nearest:0.0} m");
             float health = game.Player.Vitals.Health;
             Check(health > 0f && health < 100f && !gc.IsDead, $"Whoever stays is hurt ({health:0} left), but lives");
+            yield return UpAgain(gc);
+        }
+
+        /// <summary>A car that stands in its lane with somebody at the wheel is warned, takes the blow and is pushed out of its way.</summary>
+        private IEnumerator ParkedBeforeABus(GameController gc, TransitLine line, StreetTraffic.Bus bus)
+        {
+            GameSession game = gc.Session;
+            game.World.Clock.Advance(Wait(line, game.Now, 2));
+            double leaves = 2;
+            while (leaves < 90 && !(line.Pose(game.Now + leaves).Speed > 7f && !line.Pose(game.Now + leaves).Turning)) leaves += .5;
+            BusPose there = line.Pose(game.Now + leaves + 6);
+            Vector3 lane = game.World.Layout.Ground(there.At.X, there.At.Z).ToUnity();
+            VehicleView car = null;
+            yield return DrivingCar(gc, "sedan", lane, there.Yaw + 180f, null, v => car = v);
+            if (car == null) yield break;
+            gc.EnterVehicle(car);
+            yield return UntilSeated(gc);
+            // The time that took is made up: it is on its way again, some seconds from here.
+            game.World.Clock.Advance((Wait(line, game.Now, 2) + leaves) % (line.HalfPeriod * 2));
+            VehicleState state = game.Vehicles.Current;
+            Check(state != null, "The survivor sits in the car");
+            if (state == null) yield break;
+            float body = state.Body, warned = -1f, until = Time.realtimeSinceStartup + P(60);
+            bool shot = false;
+            while (state.Body > body - 1f && Time.realtimeSinceStartup < until)
+            {
+                if (warned < 0f && game.Traffic.BusComing < float.PositiveInfinity) warned = game.Traffic.BusComing;
+                if (!shot && Vec3.DistanceXZ(bus.Pose.At, car.transform.position.ToSim()) < 16f)
+                {
+                    shot = true;
+                    yield return Capture("bus_before_a_car_hud");
+                }
+                yield return null;
+            }
+            yield return Seconds(1.5f);
+            yield return Capture("bus_has_struck_a_car_hud");
+            Check(warned > 1.5f, $"Whoever sits there is told {warned:0.0} s before the bus");
+            Check(state.Body < body - 1f, $"The car takes the blow (body {body:0} to {state.Body:0})");
+            gc.ExitVehicle(true);
             yield return UpAgain(gc);
         }
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Colony;
+using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Vehicles;
@@ -37,6 +38,11 @@ namespace Afterfall.Services
         /// <summary>Everybody a bus has struck in the last step, for the bodies.</summary>
         public IReadOnlyList<BusBlow> BusBlows => _busBlows;
 
+        /// <summary>Where a bus has run into the vehicle the survivor sits in during the last step, and how fast it came at it (m/s, 0: nowhere).</summary>
+        public Vec3 BusRamAt { get; private set; }
+        public float BusRam { get; private set; }
+
+        private double _busRammed = double.NegativeInfinity;
         private double _busTold = double.NegativeInfinity, _busStruck = double.NegativeInfinity, _busDue = double.PositiveInfinity;
         private readonly Dictionary<EntityId, double> _byBus = new Dictionary<EntityId, double>();
         private readonly List<EntityId> _underBus = new List<EntityId>();
@@ -44,6 +50,7 @@ namespace Afterfall.Services
         private void HeedBuses()
         {
             _busBlows.Clear();
+            BusRam = 0f;
             foreach (StreetTraffic.Bus bus in Traffic.Horns)
             {
                 EmitNoise(bus.Vehicle.Position, StreetTraffic.HornNoise, "car horn");
@@ -58,7 +65,38 @@ namespace Afterfall.Services
                 Events.Publish(new Notification("A bus is coming and will not stop: get out of its way.", Severity.Danger));
             }
             foreach (StreetTraffic.Bus bus in Traffic.Buses)
-                if (bus.Near && Math.Abs(bus.Pose.Speed) >= ImpactRules.ShoveFrom) RunInto(bus);
+                if (bus.Near && Math.Abs(bus.Pose.Speed) >= ImpactRules.ShoveFrom)
+                {
+                    RunInto(bus);
+                    Ram(bus);
+                }
+        }
+
+        // The scene pushes the survivor's vehicle out of its way, and sees no more of the blow than what that vehicle brings itself:
+        // the bus has a place for every moment, and no momentum.
+        private void Ram(StreetTraffic.Bus bus)
+        {
+            VehicleState v = Vehicles.Current;
+            if (v == null || Now - _busRammed < 1.5 || Math.Abs(v.Position.Y - bus.Vehicle.Position.Y) > 2.6f) return;
+            Vec3 way = bus.Pose.Ahead * (bus.Pose.Speed < 0f ? -1f : 1f), to = v.Position - bus.Vehicle.Position;
+            float halfWidth = FleetRules.HalfWidth(v.DefId), halfLength = FleetRules.HalfLength(v.DefId), along = to.X * way.X + to.Z * way.Z, aside = to.X * way.Z - to.Z * way.X;
+            const float reach = .15f;
+            if (along <= 0f || Math.Abs(along) > 12f || !FleetRules.Touch(v.Position, v.Yaw, halfWidth + reach, halfLength + reach, bus.Vehicle.Position, bus.Vehicle.Yaw, StreetTraffic.BusHalfWidth, StreetTraffic.BusHalfLength)) return;
+            // Its nose, not its flank: the corner of the vehicle that is nearest to it is before the bus.
+            double yaw = v.Yaw * Math.PI / 180;
+            var ahead = new Vec3((float)Math.Sin(yaw), 0f, (float)Math.Cos(yaw));
+            float cos = ahead.X * way.X + ahead.Z * way.Z, sin = ahead.X * way.Z - ahead.Z * way.X;
+            float deep = StreetTraffic.BusHalfLength + Math.Abs(cos) * halfLength + Math.Abs(sin) * halfWidth - along;
+            float wide = StreetTraffic.BusHalfWidth + Math.Abs(sin) * halfLength + Math.Abs(cos) * halfWidth - Math.Abs(aside);
+            float comes = Math.Abs(bus.Pose.Speed) - Math.Max(0f, Vehicles.CurrentSpeed * cos);
+            if (deep > wide + .4f || comes < 4f) return;
+            _busRammed = Now;
+            // Where the two meet, in the frame of the vehicle.
+            Vec3 nose = bus.Vehicle.Position + way * StreetTraffic.BusHalfLength + new Vec3(way.Z, 0f, -way.X) * Math.Clamp(aside, -StreetTraffic.BusHalfWidth, StreetTraffic.BusHalfWidth) - v.Position;
+            var mark = new Vec3(Math.Clamp(nose.X * ahead.Z - nose.Z * ahead.X, -halfWidth, halfWidth), .7f, Math.Clamp(nose.X * ahead.X + nose.Z * ahead.Z, -halfLength, halfLength));
+            Vehicles.ReportCrash(v.Id, comes, mark);
+            BusRam = comes;
+            BusRamAt = v.Position + new Vec3(ahead.Z, 0f, -ahead.X) * mark.X + ahead * mark.Z + new Vec3(0f, mark.Y, 0f);
         }
 
         // The infected do not know what a bus is.
@@ -76,7 +114,11 @@ namespace Afterfall.Services
                     Zombies.Push(id, at, new HitImpact { Kind = HitKind.Shove, Force = ImpactRules.ShoveMetres });
                 else
                 {
-                    Zombies.Damage(id, ImpactRules.Harm(closing), at, new HitImpact { Kind = HitKind.Blunt, Force = 1.6f, KnockdownChance = 1f, RunOver = true });
+                    // One that is thrown flies on its own (the body in the scene): it is not pushed besides.
+                    Zombies.Damage(id, ImpactRules.Harm(closing), at, new HitImpact
+                    {
+                        Kind = HitKind.Blunt, Force = ImpactRules.BlowAt(closing) == BodyBlow.Throw ? 0f : 1.6f, KnockdownChance = 1f, RunOver = true
+                    });
                     _busBlows.Add(new BusBlow(id, false, WayOf(bus)));
                 }
             }
@@ -88,6 +130,11 @@ namespace Afterfall.Services
                     closing >= ImpactRules.KnockFrom && AgainAfter(id))
                 {
                     Colony.DamageColonist(id, ImpactRules.Harm(closing) * .5f, "a bus");
+                    if (World.Colonists.TryGetValue(id, out ColonistState c) && c.Activity == ColonistActivity.Down)
+                    {
+                        c.Fall = ImpactRules.FallAt(closing);
+                        c.FellForward = CorpseRules.FallsOnFace(c.Yaw, c.Position - at);
+                    }
                     _busBlows.Add(new BusBlow(id, true, WayOf(bus)));
                 }
         }

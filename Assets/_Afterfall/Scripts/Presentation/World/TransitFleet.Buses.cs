@@ -71,6 +71,14 @@ namespace Afterfall.Presentation
                 }
             }
             foreach (GameSession.BusBlow blow in session.BusBlows) Fling(blow);
+            if (session.BusRam > 0f)
+            {
+                Vector3 at = session.BusRamAt.ToUnity(), eye = _game.CameraRig.Camera.transform.position;
+                WorldEffects.Impact(at, eye, session.BusRam / 20f);
+                WorldEffects.Sparks(at, eye);
+                _game.CameraRig.Shake(Mathf.Clamp01(session.BusRam / 14f));
+                _game.Audio?.Crash(at, session.BusRam);
+            }
             for (int i = 0; i < _buses.Length; i++)
                 if (_buses[i] != null && _buses[i].Near && _body[i] != null && _body[i].gameObject.activeSelf && Mathf.Abs(_buses[i].Pose.Speed) > .05f &&
                     (_body[i].position - player.transform.position).sqrMagnitude < 90f * 90f) PushBodies(_buses[i], _body[i], dt);
