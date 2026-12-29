@@ -39,8 +39,12 @@ namespace Afterfall.Presentation
                 if (transform.position != rests && (transform.position - rests).sqrMagnitude < 1.5f) transform.position = Vector3.MoveTowards(transform.position, rests, ZombieView.SettlePace * dt);
                 return;
             }
-            if (_flight.Step(transform, Rig.transform, dt)) Rig.LieHere();
+            bool landed = _flight.Step(transform, Rig.transform, dt);
             c.Position = transform.position.ToSim();
+            if (!landed) return;
+            Rig.LieHere();
+            // Where a car throws somebody is known only now, and so is who lies there already.
+            _gc.Session.Colony.FallBeside(c);
         }
     }
 }

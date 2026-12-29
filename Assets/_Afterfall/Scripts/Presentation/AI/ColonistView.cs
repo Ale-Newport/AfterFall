@@ -348,9 +348,12 @@ namespace Afterfall.Presentation
         public Vec3 Towards(ColonistState c, Vec3 place)
         {
             ColonistView v = _gc.Sync != null ? _gc.Sync.ColonistViewOf(c.Id) : null;
-            if (v == null || !v.OnNavMesh) return c.Position;
-            if (NavMesh.Raycast(v.transform.position, place.ToUnity(), out NavMeshHit wall, v.Agent.areaMask)) return wall.position.ToSim();
-            return NavMesh.SamplePosition(place.ToUnity(), out NavMeshHit there, 0.8f, v.Agent.areaMask) ? there.position.ToSim() : c.Position;
+            if (v == null || !_gc.NavReady) return c.Position;
+            // Whoever a car has thrown has no agent any more: the ground is asked from where they are.
+            int walked = v.Agent.areaMask;
+            if (!NavMesh.SamplePosition(c.Position.ToUnity(), out NavMeshHit from, 0.8f, walked)) return c.Position;
+            if (NavMesh.Raycast(from.position, place.ToUnity(), out NavMeshHit wall, walked)) return wall.position.ToSim();
+            return NavMesh.SamplePosition(place.ToUnity(), out NavMeshHit there, 0.8f, walked) ? there.position.ToSim() : c.Position;
         }
 
         /// <summary>Game seconds a colonist may stand at the end of a partial path before the job is given up.</summary>
