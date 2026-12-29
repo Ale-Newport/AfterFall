@@ -46,6 +46,12 @@ namespace Afterfall.Presentation
         /// <summary>What became of the search, for the log and the tour.</summary>
         internal string Chosen { get; private set; } = "not looked for";
 
+        /// <summary>How many ways had something on them that only its collider told of.</summary>
+        internal int Blocked { get; private set; }
+
+        /// <summary>Whether the survivor has got on: nothing of theirs is at the table any more.</summary>
+        internal bool Aboard => Run.Now != DepartureRun.Part.Dip;
+
         /// <summary>The bus in the street, or null.</summary>
         internal Transform Bus => _bus?.Root;
 
@@ -162,8 +168,10 @@ namespace Afterfall.Presentation
                 int n = Physics.OverlapBoxNonAlloc(at + turn * new Vector3(0f, 1.75f, middle), new Vector3(DepartureWay.HalfWidth + .1f, 1.15f, half), _hits, turn, solid, QueryTriggerInteraction.Ignore);
                 for (int i = 0; i < n; i++)
                 {
-                    // The traffic drives on, and gives way to it.
-                    if (_hits[i].GetComponentInParent<TransitFleet>() != null) continue;
+                    // The traffic drives on, and gives way to it. (Everything in the world hangs below the object the fleet is on.)
+                    TrafficDriver driver = _hits[i].GetComponentInParent<TrafficDriver>();
+                    if (driver != null && driver.Car.OnDuty) continue;
+                    Blocked++;
                     way.Shorten(m - 1.5f);
                     return way.Length >= DepartureWay.Shortest;
                 }

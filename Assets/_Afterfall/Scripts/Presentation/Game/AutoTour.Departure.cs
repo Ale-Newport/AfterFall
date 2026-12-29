@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Outbreak;
@@ -50,8 +51,11 @@ namespace Afterfall.Presentation
             gc.Session.SelectHotbar(before);
         }
 
-        /// <summary>Goes to a post, has it opened at an hour in some weather, and watches a bus leave as at the end of a run, which goes on.</summary>
-        private IEnumerator LeaveFrom(GameController gc, string name, double hour, WeatherKind weather, string picture)
+        /// <summary>
+        /// Goes to a post, has it opened at an hour in some weather, and watches a bus leave as at the end of a run, which goes on.
+        /// With <paramref name="blocked"/> something the plan of the city knows nothing of stands on the way it would take.
+        /// </summary>
+        private IEnumerator LeaveFrom(GameController gc, string name, double hour, WeatherKind weather, string picture, bool blocked = false)
         {
             GameSession game = gc.Session;
             EvacuationPost post = game.EvacuationPosts.FirstOrDefault(p => p.Name == name);
@@ -73,9 +77,24 @@ namespace Afterfall.Presentation
             RemoveZombies(gc);
             // The street gets wet, and the lamps come on.
             yield return Watch(gc, () => false, weather == WeatherKind.Rain ? 14 : 5);
+            GameObject block = null;
+            List<DepartureWay> ways = blocked ? DepartureWay.Find(game.World, game.Streets, game.Traffic, post.At) : null;
+            if (ways != null && ways.Count > 0)
+            {
+                block = new GameObject("Unknown to the plan") { layer = Layers.Prop };
+                block.transform.SetParent(gc.WorldRoot, false);
+                block.transform.position = ways[0].At(6f, out _, out _).ToUnity() + Vector3.up * 1.5f;
+                block.AddComponent<BoxCollider>().size = Vector3.one * 2f;
+            }
             game.World.Evacuation.Left = post;
             gc.BeginDeparture(post);
+            DepartureScene scene = gc.Departure;
             yield return LastPicture(gc, picture);
+            if (block != null)
+            {
+                Check(scene != null && scene.Blocked > 0, $"What stands in a street and in no plan is found there ({scene?.Blocked} times)");
+                Destroy(block);
+            }
             game.World.Evacuation.Left = null;
             game.Creative.ResumeWeather();
             yield return Seconds(.5f);

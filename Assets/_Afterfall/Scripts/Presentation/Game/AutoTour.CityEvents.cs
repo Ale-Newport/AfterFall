@@ -482,7 +482,7 @@ namespace Afterfall.Presentation
 
             // A bus out of every post, in the dark, in the rain and at dawn; the run goes on after these.
             yield return LeaveFrom(gc, "Northbridge", 21.5, WeatherKind.Rain, "departure_northbridge_night_rain");
-            yield return LeaveFrom(gc, "Gullhaven", 6.8, WeatherKind.Overcast, "departure_gullhaven_dawn");
+            yield return LeaveFrom(gc, "Gullhaven", 6.8, WeatherKind.Overcast, "departure_gullhaven_dawn", true);
             yield return LeaveFrom(gc, "Greater Millbrook", 23, WeatherKind.Clear, "departure_millbrook_night");
 
             // What is left when the city has gone.

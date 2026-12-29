@@ -69,6 +69,8 @@ namespace Afterfall.Presentation
         {
             if (_post != post) return;
             _aboard = true;
+            // At once: what is looked for in the streets now must not run into it.
+            _bus.gameObject.SetActive(false);
             for (int i = _people.Count - 1; i >= Staff; i--)
             {
                 if (_people[i].Body != null) Destroy(_people[i].Body.gameObject);
