@@ -143,7 +143,13 @@ namespace Afterfall.Tests
             Assert.AreEqual(0.15f, GroundFit.Of(w, db, tent).RiseX, 0.01f);
             Structure lost = TestSupport.Build(w, "campfire", new Vec3(120f, 23f, 100f));
             lost.PlayerBuilt = false;
-            Assert.IsTrue(GroundFit.Of(w, db, lost).IsPlumb, "a camp of the world stands as it was made");
+            Assert.IsTrue(GroundFit.Of(w, db, lost).IsPlumb, "the world's own things stand as they were made");
+            foreach (string piece in new[] { "pitched_tent", "sandbag_wall" })
+            {
+                Structure post = TestSupport.Build(w, piece, new Vec3(140f, 26f, 100f));
+                post.PlayerBuilt = false;
+                Assert.AreEqual(0.15f, GroundFit.Of(w, db, post).RiseX, 0.01f, $"the {piece} of an evacuation post is put up on the ground like any other");
+            }
             TestSupport.Build(w, "foundation", new Vec3(80f, 17.2f, 80f));
             float top = 17.2f + db.Building("foundation").SizeY;
             Structure inside = TestSupport.Build(w, "bed", new Vec3(80f, top, 80f));
@@ -151,6 +157,15 @@ namespace Afterfall.Tests
             Assert.IsFalse(GroundFit.StandsOnGround(w, db, inside));
             Structure wall = TestSupport.Build(w, "wall", new Vec3(60f, 14f, 60f));
             Assert.IsFalse(GroundFit.StandsOnGround(w, db, wall), "a wall belongs to its platform");
+        }
+
+        [Test]
+        public void ASack_LiesAsTheGroundDoes_ButLevelOnAFloor()
+        {
+            WorldState w = Hillside(0.3f);
+            Assert.AreEqual(0.3f, GroundFit.OfSack(w.Layout, new Vec3(100f, 20f, 100f)).RiseX, 0.01f);
+            Assert.IsTrue(GroundFit.OfSack(w.Layout, new Vec3(100f, 20.5f, 100f)).IsPlumb);
+            Assert.IsTrue(GroundFit.OfSack(null, new Vec3(100f, 20f, 100f)).IsPlumb);
         }
 
         [TestCase(1.2f, 0.8f, 0.3f, 0.1f, 3)]

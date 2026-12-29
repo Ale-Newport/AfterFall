@@ -153,6 +153,17 @@ namespace Afterfall.Presentation
             LateUpdate();
         }
 
+        /// <summary>Whether it lies as the ground does already; far off in a large world that is not known yet.</summary>
+        internal bool Settled { get; private set; }
+
+        /// <summary>Lays the bundle on the slope it was dropped on. What is aimed at and the light over it stay as they are.</summary>
+        internal void Settle(WorldLayout layout, Vec3 at)
+        {
+            Settled = true;
+            GroundPose pose = GroundFit.OfSack(layout, at);
+            GroundPoses.Stand(transform.GetChild(0), transform.position, 0f, pose);
+        }
+
         public bool Shines => _beacon != null && _beacon.activeSelf;
 
         private void LateUpdate()

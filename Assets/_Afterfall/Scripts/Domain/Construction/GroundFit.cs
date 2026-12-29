@@ -136,14 +136,19 @@ namespace Afterfall.Domain.Construction
             return Fit(StanceOf(def, piece), width, depth, s.Position, s.Yaw, world.Layout.HeightAt);
         }
 
+        /// <summary>How a sack lies there: as the ground slopes, unless it was dropped onto something.</summary>
+        public static GroundPose OfSack(WorldLayout layout, Vec3 at) =>
+            layout == null || Math.Abs(layout.HeightAt(at.X, at.Z) - at.Y) > Touching ? default : Fit(GroundStance.Lie, 0.5f, 0.5f, at, 0f, layout.HeightAt);
+
         /// <summary>
         /// Whether it was put straight on the ground: not hung on a wall, not part of a building, not on a foundation or an upper
-        /// floor, and none of the world's own things, which stand where they were made for.
+        /// floor, and none of the world's own things, which stand where they were made for. The tents and sandbags of a camp in the
+        /// open are the exception: they are put up on the ground as it is there.
         /// </summary>
         public static bool StandsOnGround(WorldState world, ContentDatabase content, Structure s)
         {
             BuildingDefinition def = content.Building(s.DefId);
-            if (def == null || !s.PlayerBuilt || def.Snap != SnapMode.Free || def.Mount == BuildingDefinition.WallMount || world.Layout == null) return false;
+            if (def == null || !(s.PlayerBuilt || def.Shelter || def.Stance == GroundStance.Run) || def.Snap != SnapMode.Free || def.Mount == BuildingDefinition.WallMount || world.Layout == null) return false;
             if (Math.Abs(world.Layout.HeightAt(s.Position.X, s.Position.Z) - s.Position.Y) > Touching) return false;
             var near = new List<EntityId>();
             world.StructureGrid.Query(s.Position, 3f, near);

@@ -210,6 +210,8 @@ namespace Afterfall.Presentation
                     if (s.PlayerBuilt || InRange(s.Position, StructureViewRadius)) CreateStructureView(s);
                 }
                 else if (!view.Settled && InRange(s.Position, StructureViewRadius)) Settle(s, view);
+            foreach (KeyValuePair<EntityId, DropView> kv in _drops)
+                if (kv.Value != null && !kv.Value.Settled && w.Drops.TryGetValue(kv.Key, out WorldDrop lies) && InRange(lies.Position, StructureViewRadius)) kv.Value.Settle(w.Layout, lies.Position);
             far.Clear();
             foreach (KeyValuePair<EntityId, VehicleView> kv in _vehicles)
                 if (kv.Value != null && !kv.Value.Driven && w.Vehicles.TryGetValue(kv.Key, out var v) && (w.Player == null || w.Player.VehicleId != kv.Key) && !InRange(v.Position, VehicleViewRadius + 100f)) far.Add(kv.Key);
@@ -302,6 +304,7 @@ namespace Afterfall.Presentation
                 DropView view = go.AddComponent<DropView>();
                 view.Id = d.Id;
                 view.Shine(_gc, beacon != null ? beacon.gameObject : null);
+                if (InRange(d.Position, StructureViewRadius)) view.Settle(w.Layout, d.Position);
                 _drops[d.Id] = view;
             }
 
