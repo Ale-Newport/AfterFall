@@ -65,7 +65,7 @@ namespace Afterfall.Presentation
             Input.PadLost = false;
             if (IsDead || Ui.AnyWindowOpen) return;
             Ui.OpenPause();
-            Toast("The controller is gone. The game waits.", Severity.Warning);
+            Toast("Controller disconnected. The game is paused.", Severity.Warning);
         }
 
         // ------------------------------------------------------------------ saves and the end of a run

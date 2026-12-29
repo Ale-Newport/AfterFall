@@ -18,7 +18,7 @@ namespace Afterfall.Presentation.UI
         {
             _bindings.Clear();
             GameInput input = _ui.App.Input;
-            _bindings.Add(UiKit.Text("Choose a key or a button to change it. Esc gives up.", "muted"));
+            _bindings.Add(UiKit.Text("Choose a key or a button to change it. Esc cancels.", "muted"));
             string map = null;
             var rows = new Dictionary<string, (VisualElement Keys, VisualElement Pad)>();
             foreach (GameInput.Binding b in input.Bindings)
