@@ -45,7 +45,7 @@ namespace Afterfall.Domain.World
             {
                 Vec3 delta = at + FromRound - Vehicle.Position;
                 float aside = Math.Abs(delta.X * Forward.Z - delta.Z * Forward.X), ahead = delta.X * Forward.X + delta.Z * Forward.Z;
-                return aside > 1.2f && aside <= lateral && ahead > 0f && ahead < 16f && Route.Clearance(at) >= lateral + Math.Abs(Side);
+                return aside > 1.2f && aside <= lateral && ahead > 0f && ahead < 16f && Route.Clearance(at) >= lateral + Math.Abs(Aside - Own);
             }
 
             /// <summary>What lies in it once somebody takes it over.</summary>

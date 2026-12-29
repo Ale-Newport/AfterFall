@@ -123,6 +123,9 @@ namespace Afterfall.Domain.World
             public float Metres { get; private set; }
             public float Slope { get; private set; }
             public Vec3 Forward { get; private set; }
+
+            /// <summary>Where it is on its round, however far aside the driver steers.</summary>
+            internal Vec3 Round { get; private set; }
             public float Speed { get; internal set; }
             public int Slot { get; }
             public bool OnDuty { get; internal set; } = true;
@@ -193,6 +196,7 @@ namespace Afterfall.Domain.World
                 var p = Route.Sample(now + Phase - Delay, out var axis, out float distance);
                 Metres = distance;
                 Forward = axis;
+                Round = p;
                 if (Aside != 0) p += new Vec3(axis.Z, 0, -axis.X) * Aside;
                 Vec3 front = p + axis * 1.4f, back = p - axis * 1.4f;
                 float a = basin.CoarseHeight(front.X, front.Z), b = basin.CoarseHeight(back.X, back.Z);

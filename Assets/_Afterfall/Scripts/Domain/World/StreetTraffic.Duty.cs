@@ -89,6 +89,7 @@ namespace Afterfall.Domain.World
                 car.Nerve = null;
             }
             car.Side = car.Lean = 0;
+            car.Forget();
             if (car.Slot < Capacity)
             {
                 _cars.Remove(car);

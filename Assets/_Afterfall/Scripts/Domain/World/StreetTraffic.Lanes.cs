@@ -17,20 +17,30 @@ namespace Afterfall.Domain.World
         /// <summary>From so far before a parked car until so far behind it (m) the car is back on its round, which leads past.</summary>
         private const float BeforeParked = 18f, BehindParked = 8f;
 
-        /// <summary>Whether nothing happens that a driver steers round: then he keeps right.</summary>
-        private bool Peaceful(Car car) => car.Nerve == null && car.Side == 0 && _infected.Count == 0 && _sirens.Count == 0 && (_fall == null || _fall.People.Count == 0);
-
-        // Cars that come into the window, too far off to be seen, and all of them when a game is loaded: at once where they belong.
+        // Those that have just come into the window, and all of them when a game is loaded. The others go on from where they are.
         private void SettleLanes(Vec3 eye)
         {
+            bool settled = true;
+            foreach (Car car in _running) settled &= car.Settled;
+            if (settled) return;
             GatherObstacles(eye);
             foreach (Car car in _running)
-                if (car.KeepRight(_basin, _parked, Peaceful(car), 0f)) Replace(car);
+                if (!car.Settled) KeepLane(car, eye, 0f);
         }
 
-        private void KeepLane(Car car, float dt)
+        /// <summary>
+        /// Has a car keep to its own half of the road. Where that is follows from the place and from what is parked there, so a
+        /// loaded game has it again. If it is all at once somewhere else, because somebody has parked there, the driver steers
+        /// over (<see cref="Dodge"/>), and how far he is with that is saved with him.
+        /// </summary>
+        private void KeepLane(Car car, Vec3 eye, float dt)
         {
-            if (car.KeepRight(_basin, _parked, Peaceful(car), dt)) Replace(car);
+            float before = car.Right, lean = car.Drifting, most = Drift * 1.3f * car.Speed * dt + .02f;
+            bool leap = car.Settled && _fall != null && Vec3.DistanceXZ(car.Vehicle.Position, eye) < OutOfSight;
+            float right = car.FindLane(_basin, _parked, AtWheel, out float slope);
+            if (leap && !car.Steers && Math.Abs(right - before) > most) Unsettle(car);
+            car.Take(right, slope);
+            if (!car.Steers && (right != before || car.Drifting != lean)) Replace(car);
         }
 
         // Outside the window a car stands on its round, as the save has it.
@@ -39,69 +49,88 @@ namespace Afterfall.Domain.World
             if (car.Forget()) Replace(car);
         }
 
+        /// <summary>Where the vehicle is that the survivor drives: it is on its way, not parked.</summary>
+        private Vec3 AtWheel => _world.Player.InVehicle && _world.Vehicles.TryGetValue(_world.Player.VehicleId, out Vehicles.VehicleState v)
+            ? v.Position : new Vec3(float.MaxValue, 0f, 0f);
+
         public sealed partial class Car
         {
             private const float Every = 4f;
 
-            private float[] _room;
-            private float _drifting;
-            private bool _settled;
+            // The nose turns where it was over as many metres as this, before and after.
+            private const float Look = 2.5f;
 
-            /// <summary>Metres to the right of its round, because the street is wide enough there. It follows from where the car is, so no save needs it.</summary>
+            private float[] _room;
+            private float _slope;
+
+            /// <summary>Whether it is known which half of the road is its own here.</summary>
+            internal bool Settled { get; private set; }
+
+            /// <summary>How many metres to the right of its round its own half of the road is, because the street is wide enough there: never saved, it follows from where the car is.</summary>
             public float Right { get; private set; }
 
-            /// <summary>All it stands to the right of its round: never further than the kerb it would pull up on.</summary>
-            public float Aside => Side + Kept;
+            /// <summary>Whether the driver steers by hand now, round something or up on the kerb.</summary>
+            internal bool Steers => Nerve != null || Side != 0;
 
-            /// <summary>From its round to where it stands. What is parked is judged from the round, since the car is back on it in time.</summary>
-            internal Vec3 FromRound => new Vec3(Forward.Z, 0, -Forward.X) * Kept;
+            /// <summary>All it stands to the right of its round.</summary>
+            public float Aside => Steers ? Side : Right;
 
-            private float Kept => Math.Max(0f, Math.Min(Right, KerbSide - Side));
+            /// <summary>What of that is only its own half of the road.</summary>
+            internal float Own => Steers ? Math.Max(0f, Math.Min(Right, Side)) : Right;
 
-            /// <summary>Degrees the nose points off the round while the car moves over.</summary>
-            private float Drifting => (float)(Math.Atan(_drifting) * 180 / Math.PI);
+            /// <summary>From its round to its own half of the road. What is parked is judged from the round, since the car is back on it in time.</summary>
+            internal Vec3 FromRound => new Vec3(Forward.Z, 0, -Forward.X) * Own;
 
-            /// <summary>Moves it over as far as the street and what is parked leave room, and says whether it stands elsewhere now. Without time to do so, or on its first step, at once.</summary>
-            internal bool KeepRight(BasinWorld basin, List<Standing> parked, bool calm, float dt)
+            /// <summary>Degrees the nose points off the round where its own half of the road begins and ends.</summary>
+            internal float Drifting => Steers ? 0f : Slant;
+
+            /// <summary>The same while the driver steers by hand: with the nose turned like this he can let go of the wheel.</summary>
+            internal float Slant => (float)(Math.Atan(_slope) * 180 / Math.PI);
+
+            internal void Take(float right, float slope)
             {
-                float old = Right, want = calm ? Room(basin, parked) : 0f;
-                if (dt <= 0f || !_settled) Right = want;
-                else
-                {
-                    // Driving along never asks for more than this; only somebody who parks before it does, or an alarm.
-                    float most = Drift * 1.4f * Speed * dt + 1e-4f;
-                    Right += Math.Max(-most, Math.Min(most, want - Right));
-                    float slope = Speed > .5f ? (Right - old) / (Speed * dt) : 0f;
-                    _drifting += (slope - _drifting) * Math.Min(1f, dt * 5f);
-                    if (Math.Abs(_drifting) < 1e-4f) _drifting = 0f;
-                }
-                _settled = true;
-                return Right != old || _drifting != 0f;
+                Right = right;
+                _slope = slope;
+                Settled = true;
             }
 
             internal bool Forget()
             {
-                bool moved = Right != 0f || _drifting != 0f;
-                Right = _drifting = 0f;
-                _settled = false;
+                bool moved = Right != 0f || _slope != 0f;
+                Right = _slope = 0f;
+                Settled = false;
                 return moved;
             }
 
-            private float Room(BasinWorld basin, List<Standing> parked)
+            /// <summary>How far to the right of its round the street and what is parked leave room here, and how that changes along the way.</summary>
+            internal float FindLane(BasinWorld basin, List<Standing> parked, Vec3 driven, out float slope)
             {
                 _room ??= RoomAlong(basin);
-                float at = Metres / Every;
-                int i = (int)at % _room.Length;
-                float room = _room[i] + (_room[(i + 1) % _room.Length] - _room[i]) * (at - (int)at);
-                for (int k = 0; k < parked.Count && room > 0f; k++)
+                float before = RoomAt(Metres - Look), here = RoomAt(Metres), after = RoomAt(Metres + Look);
+                slope = 0f;
+                if (before <= 0f && here <= 0f && after <= 0f) return 0f;
+                foreach (Standing one in parked)
                 {
-                    Vec3 to = parked[k].At + FromRound - Vehicle.Position;
-                    if (Math.Abs(to.X) > 40f || Math.Abs(to.Z) > 40f || Math.Abs(to.Y) > 3f) continue;
-                    float ahead = to.X * Forward.X + to.Z * Forward.Z, more = parked[k].Overhang + Overhang;
-                    if (Math.Abs(to.X * Forward.Z - to.Z * Forward.X) > 7f) continue;
-                    room = Math.Min(room, Math.Max(0f, ((ahead > 0f ? ahead - BeforeParked : -ahead - BehindParked) - more) * Drift));
+                    Vec3 to = one.At - Round;
+                    if (Math.Abs(to.X) > 45f || Math.Abs(to.Z) > 45f || Math.Abs(one.At.Y - Vehicle.Position.Y) > 3f || one.At.Equals(driven)) continue;
+                    // Whoever moves to the right only gets further from what stands on the left.
+                    float right = to.X * Forward.Z - to.Z * Forward.X, ahead = to.X * Forward.X + to.Z * Forward.Z, more = one.Overhang + Overhang;
+                    if (right < -1.2f || right > 5f) continue;
+                    before = Math.Min(before, Past(ahead + Look, more));
+                    here = Math.Min(here, Past(ahead, more));
+                    after = Math.Min(after, Past(ahead - Look, more));
                 }
-                return room;
+                slope = (after - before) / (2f * Look);
+                return here;
+            }
+
+            private static float Past(float ahead, float more) => Math.Max(0f, ((ahead > 0f ? ahead - BeforeParked : -ahead - BehindParked) - more) * Drift);
+
+            private float RoomAt(float metres)
+            {
+                float at = (metres + Route.Length) % Route.Length / Every;
+                int i = Math.Min((int)at, _room.Length - 1);
+                return _room[i] + (_room[(i + 1) % _room.Length] - _room[i]) * (at - i);
             }
 
             // For every few metres of the round: how far it could lie further right, falling off towards bends and narrower streets.
@@ -154,7 +183,7 @@ namespace Afterfall.Domain.World
                 float side = ((p.X - s.A.X) * on.Z - (p.Z - s.A.Z) * on.X) * Math.Sign(along);
                 best = Math.Max(0f, (s.Half * 2f - 3f) * .37f - side);
             }
-            return Math.Min(best, 1.8f);
+            return Math.Min(best, StreetTraffic.SwerveRoom);
         }
     }
 }

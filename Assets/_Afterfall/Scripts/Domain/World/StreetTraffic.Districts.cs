@@ -407,8 +407,9 @@ namespace Afterfall.Domain.World
             float more = car.Overhang;
             car.YieldTo(eye, _world.Player.InVehicle ? 2.65f : 1.55f, more + (_world.Player.InVehicle ? 6.3f + Driven() : 4.2f));
             foreach (var person in _people) car.YieldTo(person, 1.55f, 4.2f + more);
+            Vec3 driven = AtWheel;
             foreach (var parked in _parked)
-                if (!car.Clears(parked.At, 2.35f)) car.YieldTo(parked.At + car.FromRound, 2.35f, 5.8f + more + parked.Overhang);
+                if (!car.Clears(parked.At, 2.35f)) car.YieldTo(parked.At.Equals(driven) ? driven : parked.At + car.FromRound, 2.35f, 5.8f + more + parked.Overhang);
             foreach (var area in _near)
             {
                 if (!area.Walking) continue;
@@ -449,7 +450,7 @@ namespace Afterfall.Domain.World
                 float old = car.Metres;
                 if (car.Hold < 1 || car.Sliding) car.Place(_basin, car.Cursor - car.Phase);
                 car.Speed = ((car.Metres - old + car.Route.Length) % car.Route.Length) / dt;
-                KeepLane(car, dt);
+                KeepLane(car, eye, dt);
             }
         }
     }
