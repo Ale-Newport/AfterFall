@@ -176,7 +176,7 @@ namespace Afterfall.Presentation
                 action == BodyAction.PickUp ? PlanApproach(target, PickStandOff) :
                 action == BodyAction.Takedown ? PlanApproach(target, TakedownStandOff) :
                 action == BodyAction.Stomp ? PlanApproach(target, StompStandOff) :
-                action == BodyAction.Pour ? PlanApproach(target, PourStandOff, PourAside) : 0f;
+                action == BodyAction.Pour ? StepUpToPour(target) : 0f;
             if (walk > 0f)
             {
                 _pendingAct = action;
@@ -253,23 +253,6 @@ namespace Afterfall.Presentation
 
         /// <summary>How far from one lying on the ground the survivor stands to stamp on it.</summary>
         private const float StompStandOff = 0.55f;
-
-        /// <summary>How far from a filler or a dish the survivor stands with the can: its spout reaches there, tipped over the hand.</summary>
-        private const float PourStandOff = 0.62f;
-
-        /// <summary>How far to the right of the way they face the filler is then: the can hangs beside the body, not before the belly.</summary>
-        private const float PourAside = 0.24f;
-
-        /// <summary>Where whoever pours from <paramref name="stands"/> faces: past the filler, which the can beside them points at.</summary>
-        private static Vector3 PastCan(Vector3 filler, Vector3 stands)
-        {
-            Vector3 to = filler - stands;
-            to.y = 0f;
-            float d = to.magnitude;
-            if (d < PourAside * 1.5f) return filler;
-            // Turned left by as much as brings the filler to that side.
-            return stands + Quaternion.Euler(0f, -Mathf.Asin(PourAside / d) * Mathf.Rad2Deg, 0f) * to;
-        }
 
         /// <summary>How far from a shelf or table top the survivor stands to take something from it.</summary>
         private const float TakeStandOff = 0.45f;

@@ -94,7 +94,8 @@ namespace Afterfall.Presentation
             car.Fuel = Mathf.Min(car.Fuel, 2f);
             Vector3 filler = VehicleRules.FillerPosition(car, view.Def).ToUnity(), outward = filler - view.transform.position;
             outward = Vector3.ProjectOnPlane(Vector3.Project(outward, view.transform.right), Vector3.up).normalized;
-            StandAndLook(gc, Ground(gc, filler + outward * 0.9f), filler);
+            // From beside the front seat: they walk along the car and stand before its filler.
+            StandAndLook(gc, Ground(gc, filler + outward * 0.9f + view.transform.forward * 1.2f), filler);
             yield return Seconds(0.6f);
             float tank = car.Fuel;
             gc.StartFuel(FuelEnd.Can(FuelRules.CanWithFuel(s.Player.Inventory)), FuelEnd.Vehicle(car.Id), view, new VehicleView.Aimed(VehiclePart.FuelFiller));
@@ -104,6 +105,8 @@ namespace Afterfall.Presentation
             yield return Capture("hand_30_pouring");
             float gap = Vector3.Distance(gc.Player.Rig.Spout, filler);
             Check(gap < 0.15f, $"The can's spout is at the filler ({gap:0.00} m from it)");
+            float turned = Vector3.Angle(Vector3.ProjectOnPlane(gc.Player.transform.forward, Vector3.up), -outward);
+            Check(turned < 20f, $"Facing the side of the car while it pours ({turned:0} degrees off)");
             Check(car.Fuel > tank && gc.Player.Rig.Action == BodyAction.Pour, $"Poured from the jerrycan with a knife on the hotbar ({tank:0.0} -> {car.Fuel:0.0} L)");
             s.Fuel.Stop();
             yield return Seconds(0.8f);

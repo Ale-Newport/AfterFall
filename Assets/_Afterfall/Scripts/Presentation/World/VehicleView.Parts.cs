@@ -105,6 +105,16 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>Which way the side with the filler looks (level); that of <paramref name="stands"/> on a quad bike, which has it in the middle.</summary>
+        internal Vector3 FillerSide(Vector3 stands)
+        {
+            float x = Figures.Filler.X;
+            if (Mathf.Abs(x) < 0.3f) x = transform.InverseTransformPoint(stands).x;
+            Vector3 side = transform.right * (x < 0f ? -1f : 1f);
+            side.y = 0f;
+            return side.normalized;
+        }
+
         /// <summary>Where a hand takes a lid; the edge it shuts against while the lid is up out of reach.</summary>
         private Vector3 Lip(Bodywork.Flap flap, System.Numerics.Vector3 hand)
         {
