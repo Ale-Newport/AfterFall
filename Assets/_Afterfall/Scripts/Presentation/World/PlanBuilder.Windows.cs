@@ -330,6 +330,8 @@ namespace Afterfall.Presentation
             trim.Matrix = glass.Matrix = frame;
             Rim(trim, -hw, hw, -hh, hh, 0.035f, 0.06f);
             trim.Box(new Vector3(0f, bar, 0f), new Vector3(o.Width, 0.05f, 0.06f));
+            // The post goes on over the crossbar, as in the shut window.
+            trim.Box(new Vector3(0f, (bar + hh) * 0.5f, 0f), new Vector3(0.05f, hh - bar - 0.06f, 0.06f));
             glass.Box(new Vector3(0f, (bar + hh) * 0.5f, 0f), new Vector3(o.Width - 0.07f, hh - bar - 0.05f, 0.012f));
             bool inward = OpensInward(window), pair = o.Width >= 0.9f;
             float wide = pair ? hw - 0.037f : o.Width - 0.074f, high = bar - 0.03f + hh - 0.037f, middle = (bar - 0.03f - hh + 0.037f) * 0.5f;
