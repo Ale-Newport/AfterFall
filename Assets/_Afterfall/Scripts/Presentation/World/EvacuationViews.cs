@@ -15,7 +15,7 @@ namespace Afterfall.Presentation
     /// </summary>
     internal sealed class EvacuationViews : MonoBehaviour
     {
-        private const float Shown = 240f, Dropped = 280f, PeopleShown = 75f, LampReach = 90f;
+        private const float Shown = 240f, Dropped = 280f, PeopleShown = 75f, LampReach = 90f, ShadowsReach = 35f;
 
         /// <summary>Metres from the post within which cars are watched, and how long people wait beside one before they go back (seconds).</summary>
         private const float CarsWatched = 120f, WaitAside = 1f;
@@ -32,14 +32,15 @@ namespace Afterfall.Presentation
         private GameController _gc;
         private EvacuationPost _post;
         private Transform _root, _bus;
-        private Mesh _board;
+        private Mesh _board, _stand;
+        private Renderer _plate;
         private Light _lamp;
         private readonly Light[] _signLamps = new Light[2];
         private GameObject _glow;
         private readonly List<Person> _people = new List<Person>();
         private readonly List<VehicleView> _cars = new List<VehicleView>();
         private float _look, _step;
-        private bool _here;
+        private bool _here, _aboard;
 
         /// <summary>Where they stand (from the middle of the post) and which way they face.</summary>
         private static readonly (float X, float Z, float Yaw)[] Places =
@@ -47,7 +48,10 @@ namespace Afterfall.Presentation
             (-.35f, 3.1f, 0f), (1.5f, 3.2f, -14f), (-1.2f, 5.2f, 160f), (-1.9f, 6.1f, 150f), (-2.3f, 7.1f, 155f)
         };
 
-        private static readonly int[] Variants = { 8, 3, 2, 4, 7 };
+        /// <summary>The first of them stand behind the table: the soldier and the volunteer.</summary>
+        private const int Staff = 2;
+
+        private static readonly int[] Variants = { 9, 6, 2, 4, 7 };
 
         // How far the lamps over the sign stand from its middle, and how they look down at it.
         private const float SignLampAside = 1.05f;
@@ -59,6 +63,20 @@ namespace Afterfall.Presentation
 
         /// <summary>Whether the bus and its people are still at a post, though it may have closed.</summary>
         internal bool StillThere(EvacuationPost post) => _here && _post == post;
+
+        /// <summary>Everybody who waited gets on, and the bus is no longer behind the tents. The two at the table stay.</summary>
+        internal void Board(EvacuationPost post)
+        {
+            if (_post != post) return;
+            _aboard = true;
+            // At once: what is looked for in the streets now must not run into it.
+            _bus.gameObject.SetActive(false);
+            for (int i = _people.Count - 1; i >= Staff; i--)
+            {
+                if (_people[i].Body != null) Destroy(_people[i].Body.gameObject);
+                _people.RemoveAt(i);
+            }
+        }
 
         private void OnDestroy() => Drop();
 
@@ -75,7 +93,10 @@ namespace Afterfall.Presentation
             float far = Vector3.Distance(_root.position, _gc.CameraRig.Camera.transform.position);
             // The hour the post closes they are still there for whoever is looking: they are gone when the survivor looks again.
             _here = _gc.Session.StageOf(_post) == PostStage.Open || (_here && !_gc.Session.Asleep && _gc.Session.PostInView(_post));
-            if (_bus.gameObject.activeSelf != _here) _bus.gameObject.SetActive(_here);
+            // They are aboard for as long as the survivor is.
+            if (_aboard && _gc.Session.LeftFrom == null) _aboard = false;
+            bool waits = _here && !_aboard;
+            if (_bus.gameObject.activeSelf != waits) _bus.gameObject.SetActive(waits);
             bool lit = _here && CityLights.Night > .05f;
             if (_glow.activeSelf != lit) _glow.SetActive(lit);
             bool near = lit && far < LampReach;
@@ -83,6 +104,14 @@ namespace Afterfall.Presentation
             {
                 _lamp.enabled = near;
                 foreach (Light l in _signLamps) l.enabled = near;
+            }
+            // Who stands in this light and throws no shadow looks pasted on the grass (one shadow more, as for the nearest fire).
+            LightShadows cast = near && far < ShadowsReach && QualitySettings.GetQualityLevel() >= 2 ? LightShadows.Soft : LightShadows.None;
+            if (_lamp.shadows != cast)
+            {
+                _lamp.shadows = cast;
+                // The board hangs before the lamp: its shadow would lie on the faces of those who wait.
+                _plate.shadowCastingMode = cast == LightShadows.None ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
             }
             People(_here && far < PeopleShown);
         }
@@ -113,9 +142,10 @@ namespace Afterfall.Presentation
             _people.Clear();
             if (_root != null) Destroy(_root.gameObject);
             if (_board != null) Destroy(_board);
+            if (_stand != null) Destroy(_stand);
             _root = null;
             _post = null;
-            _here = false;
+            _here = _aboard = false;
         }
 
         private void Make(EvacuationPost post)
@@ -127,9 +157,9 @@ namespace Afterfall.Presentation
 
             // A painted board on two posts over the table.
             float ground = Ground(0f, 3.4f);
-            var b = new MeshBuilder { Color = new Color(.05f, .11f, .06f) };
-            b.Box(new Vector3(0f, ground + 2.55f, 3.4f), new Vector3(4.2f, .72f, .05f), null, .01f);
-            b.Color = new Color(.16f, .16f, .15f);
+            var plate = new MeshBuilder { Color = new Color(.05f, .11f, .06f) };
+            plate.Box(new Vector3(0f, ground + 2.55f, 3.4f), new Vector3(4.2f, .72f, .05f), null, .01f);
+            var b = new MeshBuilder { Color = new Color(.16f, .16f, .15f) };
             for (int side = -1; side <= 1; side += 2) b.Box(new Vector3(side * 2.02f, ground + 1.4f, 3.36f), new Vector3(.07f, 3f, .07f), null, .008f);
             // The mast of the floodlight.
             float mast = Ground(3.3f, 2.2f);
@@ -143,9 +173,12 @@ namespace Afterfall.Presentation
                 b.Box(head, new Vector3(.2f, .07f, .12f), SignLampTilt, .012f);
             }
             const string title = "EVACUATION POST";
-            PlanBuilder.Lettering(b, title, new Vector3(0f, ground + 2.55f, 3.43f), Vector3.forward, SignLetters.Fit(title, 3.7f, .38f), new Color(.82f, .8f, .68f));
-            _board = b.Build("Evacuation board");
-            Shapes.Mesh(_root, "Board", _board, MaterialLibrary.Surface(Surface.PaintedMetal, Color.white, .3f, .1f), Vector3.zero);
+            PlanBuilder.Lettering(plate, title, new Vector3(0f, ground + 2.55f, 3.43f), Vector3.forward, SignLetters.Fit(title, 3.7f, .38f), new Color(.82f, .8f, .68f));
+            _board = plate.Build("Evacuation board");
+            _stand = b.Build("Evacuation board's stand");
+            Material painted = MaterialLibrary.Surface(Surface.PaintedMetal, Color.white, .3f, .1f);
+            _plate = Shapes.Mesh(_root, "Board", _board, painted, Vector3.zero).GetComponent<Renderer>();
+            Shapes.Mesh(_root, "Stand", _stand, painted, Vector3.zero);
             _glow = Shapes.Mesh(_root, "Lamp glass", MeshFactory.Box(new Vector3(.52f, .22f, .02f), .004f), CityLights.CarLamp, new Vector3(3.3f, mast + 3.72f, 2.395f), Quaternion.Euler(24f, 0f, 0f), false);
             for (int i = 0; i < _signLamps.Length; i++)
             {
@@ -178,11 +211,9 @@ namespace Afterfall.Presentation
             _lamp.shadows = LightShadows.None;
             _lamp.enabled = false;
 
-            _bus = new GameObject("Evacuation bus").transform;
-            _bus.SetParent(_root, false);
+            _bus = EvacuationBus.Waiting(_root).Root;
             _bus.localPosition = new Vector3(0f, Ground(0f, -5.4f), -5.4f);
             _bus.localRotation = Quaternion.Euler(0f, 90f, 0f);
-            PropBuilder.ServiceVehicle(_bus, "Bus");
             _bus.gameObject.SetActive(false);
         }
 
@@ -204,11 +235,11 @@ namespace Afterfall.Presentation
                 _people.Clear();
                 return;
             }
-            if (_people.Count < Places.Length)
+            if (_people.Count < (_aboard ? Staff : Places.Length))
             {
                 int i = _people.Count;
                 (float x, float z, float yaw) = Places[i];
-                var body = new GameObject(i < 2 ? "Volunteer" : "Evacuee") { layer = Layers.Character };
+                var body = new GameObject(i == 0 ? "Soldier" : i == 1 ? "Volunteer" : "Evacuee") { layer = Layers.Character };
                 body.transform.SetParent(_root, false);
                 body.transform.localPosition = new Vector3(x, Ground(x, z), z);
                 body.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
@@ -293,7 +324,10 @@ namespace Afterfall.Presentation
         private static bool Walled(Vector3 from, Vector3 to) =>
             Physics.Linecast(from + Vector3.up * .5f, to + Vector3.up * .5f, Layers.SolidMask & ~(1 << Layers.Terrain), QueryTriggerInteraction.Ignore);
 
-        /// <summary>Two volunteers in green overalls behind the table; before it people of the town, no two alike.</summary>
+        /// <summary>
+        /// A soldier in camouflage with helmet and vest and a volunteer in a safety vest behind the table; before it people of the
+        /// town, no two alike.
+        /// </summary>
         private static HumanoidRig.Palette Look(int i)
         {
             // The number picks the body and, by its remainder, the tint of the clothes (CharacterModels).
@@ -302,10 +336,13 @@ namespace Afterfall.Presentation
             p.Variant = variant;
             p.Female = i == 1 || i == 3;
             p.Satchel = p.Backpack = p.Bandana = false;
-            if (i > 1) return p;
-            p.Model = i == 0 ? "infected_m3" : "colonist_f3";
-            p.Shirt = p.Pants = new Color(.27f, .32f, .2f);
-            p.Outfit = HumanoidRig.Outfit.WorkJacket;
+            if (i >= Staff) return p;
+            p.Kind = i == 0 ? HumanoidRig.BodyKind.Guard : HumanoidRig.BodyKind.Aid;
+            p.Model = i == 0 ? BodyCast.Soldier : BodyCast.Volunteer;
+            // What the sculpted bodies wear where the models are missing.
+            p.Shirt = i == 0 ? new Color(.27f, .32f, .2f) : new Color(.9f, .36f, .08f);
+            if (i == 0) p.Pants = p.Shirt;
+            p.Outfit = i == 0 ? HumanoidRig.Outfit.FieldJacket : HumanoidRig.Outfit.Vest;
             return p;
         }
     }

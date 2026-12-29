@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Afterfall.Presentation.Art;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -40,10 +41,10 @@ namespace Afterfall.Presentation
         }
 
         private const string Folder = "Characters/";
-        private static readonly string[] SurvivorsMale = { "survivor_m", "colonist_m", "colonist_m2", "colonist_m3" };
-        private static readonly string[] SurvivorsFemale = { "survivor_f", "colonist_f", "colonist_f2", "colonist_f3" };
-        private static readonly string[] InfectedMale = { "infected_m1", "infected_m2", "infected_m3", "infected_m4" };
-        private static readonly string[] InfectedFemale = { "infected_f1", "infected_f2" };
+        // By the number they are picked by; the first of the men is the player's own (BodyCast).
+        private static readonly string[] SurvivorsMale = { BodyCast.Player, BodyCast.Men[0], BodyCast.Men[1], BodyCast.Men[2] };
+        private static readonly string[] SurvivorsFemale = BodyCast.Women;
+        private static readonly string[][] Everybody = { SurvivorsMale, SurvivorsFemale, BodyCast.InfectedMen, BodyCast.InfectedWomen };
 
         /// <summary>Clothes are tinted by the instance's variant (shared materials, one per tint).</summary>
         private static readonly Color[] ClothTints =
@@ -86,7 +87,7 @@ namespace Afterfall.Presentation
         public static void Preload()
         {
             if (!Enabled || !Available) return;
-            foreach (string[] set in new[] { SurvivorsMale, SurvivorsFemale, InfectedMale, InfectedFemale })
+            foreach (string[] set in Everybody)
                 foreach (string name in set)
                 {
                     Manifest m = Load(name);
@@ -102,20 +103,15 @@ namespace Afterfall.Presentation
         public static string Pick(HumanoidRig.Palette p, bool infected)
         {
             if (!string.IsNullOrEmpty(p.Model)) return p.Model;
-            if (p.Turned) infected = false;
-            string[] set = infected ? (p.Female ? InfectedFemale : InfectedMale) : (p.Female ? SurvivorsFemale : SurvivorsMale);
-            if (p.Backpack && !infected) return set[0];
-            int i = ((p.Variant % set.Length) + set.Length) % set.Length;
-            // Nobody else has the survivor's face.
-            if (i == 0 && set == SurvivorsMale) i = 1 + Mathf.Abs(p.Variant / set.Length) % (set.Length - 1);
-            return set[i];
+            if (infected && !p.Turned) return BodyCast.Infected(p.Female, p.Variant);
+            return p.Backpack ? p.Female ? BodyCast.Women[0] : BodyCast.Player : BodyCast.Living(p.Female, p.Variant);
         }
 
         /// <summary>The variant that <see cref="Pick"/> and <see cref="TintOf"/> take for this model in this tint, for somebody of the living.</summary>
         public static int VariantOf(string model, bool female, int tint)
         {
             string[] set = female ? SurvivorsFemale : SurvivorsMale;
-            int v = Math.Max(0, Array.IndexOf(set, model));
+            int v = Math.Max(female ? 0 : 1, Array.IndexOf(set, model));
             // There is no common divisor of models and tints, so every pair comes round.
             while (v % ClothTints.Length != tint) v += set.Length;
             return v;
@@ -217,7 +213,7 @@ namespace Afterfall.Presentation
             bool normal = !cutout && !string.IsNullOrEmpty(part.normal);
             Material template = cutout ? Base(ref _cutout, "AfterfallCharacterCutout") : normal ? Base(ref _normal, "AfterfallCharacterNormal") : Base(ref _opaque, "AfterfallCharacter");
             m = new Material(template) { name = "Character " + key, enableInstancing = true };
-            Texture2D dyed = infected ? Dyed(part, tintIndex) : null, albedo = dyed != null ? dyed : Resources.Load<Texture2D>(Folder + cloth);
+            Texture2D dyed = infected || tintIndex == ArmyTint ? Dyed(part, tintIndex) : null, albedo = dyed != null ? dyed : Resources.Load<Texture2D>(Folder + cloth);
             if (albedo != null) m.SetTexture("_BaseMap", albedo);
             if (normal)
             {

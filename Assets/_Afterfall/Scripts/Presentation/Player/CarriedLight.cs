@@ -65,7 +65,8 @@ namespace Afterfall.Presentation
         private void LateUpdate()
         {
             if (_gc == null || _gc.Session == null || _gc.Player == null) return;
-            float radius = _gc.Session.LightRadius;
+            // Whoever sits in the bus holds no light over the empty place at the table.
+            float radius = _gc.Departure != null && _gc.Departure.Aboard ? 0f : _gc.Session.LightRadius;
             int slot = radius > 0f ? _gc.Session.LightSlot : -1;
             ItemDefinition def = null;
             if (slot >= 0)

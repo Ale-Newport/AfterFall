@@ -1,0 +1,156 @@
+using Afterfall.Domain.Audio;
+using UnityEngine;
+
+namespace Afterfall.Presentation
+{
+    /// <summary>
+    /// The bus that takes people out of the region: the coach of the city's lines with its new destination over the windscreens.
+    /// Behind the tents of a post it only stands. On its last way it has its lamps on, people behind its panes, and an engine.
+    /// </summary>
+    internal sealed class EvacuationBus
+    {
+        private const float BlinkSeconds = .38f;
+
+        internal readonly Transform Root;
+        private readonly Transform _body;
+        private GameObject _glow, _cabin, _blinker;
+        private Light _beam, _red;
+        private SoundVoice _engine;
+        private float _nextSmoke, _blink, _sway, _pitch, _speed;
+
+        private EvacuationBus(Transform parent, bool leaving)
+        {
+            Root = new GameObject("Evacuation bus").transform;
+            Root.SetParent(parent, false);
+            _body = Root;
+            Transform coach = Root;
+            if (leaving)
+            {
+                _body = new GameObject("Body").transform;
+                _body.SetParent(Root, false);
+                coach = new GameObject("Coach").transform;
+                coach.SetParent(_body, false);
+            }
+            PropBuilder.ServiceVehicle(coach, "Bus");
+            if (leaving)
+            {
+                // Nothing bumps into it: it only goes where there is nobody. Its door is on the side of the kerb, for the coach is
+                // built with it on the other.
+                Object.Destroy(coach.GetComponent<Rigidbody>());
+                BoxCollider hull = coach.GetComponent<BoxCollider>();
+                hull.enabled = false;
+                Object.Destroy(hull);
+                coach.localScale = new Vector3(-1f, 1f, 1f);
+            }
+            Shapes.Mesh(_body, "Sign", MeshFactory.BusSign(), MaterialLibrary.Surface(Art.Surface.PaintedMetal, Color.white, .3f, .1f), Vector3.zero, null, false);
+            Shapes.Mesh(_body, "Letters", MeshFactory.BusSignLetters(), MaterialLibrary.Emissive(new Color(.9f, .8f, .5f), new Color(1f, .72f, .25f) * 1.1f), Vector3.zero, null, false);
+        }
+
+        private EvacuationBus(Transform root)
+        {
+            Root = root;
+        }
+
+        /// <summary>One that is only heard, at a place of its own.</summary>
+        internal static EvacuationBus Heard(Transform at) => new EvacuationBus(at);
+
+        /// <summary>The one that waits at a post.</summary>
+        internal static EvacuationBus Waiting(Transform parent) => new EvacuationBus(parent, false);
+
+        /// <summary>The one that leaves with everybody aboard.</summary>
+        internal static EvacuationBus Leaving(Transform parent)
+        {
+            var bus = new EvacuationBus(parent, true);
+            bus.Board();
+            return bus;
+        }
+
+        private void Board()
+        {
+            GameObject Lit(string name, Mesh mesh, Color color, Color light) => Shapes.Mesh(_body, name, mesh, MaterialLibrary.Emissive(color, light), Vector3.zero, null, false);
+            Lit("Headlamps", MeshFactory.BusLenses(true), new Color(1f, .97f, .9f), new Color(1f, .93f, .8f) * 3.2f);
+            Lit("Tail lamps", MeshFactory.BusLenses(false), new Color(.9f, .1f, .06f), new Color(1f, .09f, .04f) * 1.7f);
+            _blinker = Lit("Indicators", MeshFactory.BusBlinkers(-1), new Color(1f, .55f, .1f), new Color(1f, .45f, .05f) * 2.4f);
+            _blinker.SetActive(false);
+            _cabin = Shapes.Mesh(_body, "Cabin", MeshFactory.BusCabin(1), CityLights.CarLamp, Vector3.zero, null, false);
+            Shapes.Mesh(_body, "Passengers", MeshFactory.BusPassengers(1), MaterialLibrary.Surface(Art.Surface.Fabric, Color.white), Vector3.zero, null, false);
+            _glow = Shapes.Mesh(_body, "Glow", MeshFactory.BusGlow(), CityLights.CarGlow, Vector3.zero, null, false);
+            _beam = Spot("Headlights", new Vector3(0f, .96f, 3.75f), Quaternion.Euler(5f, 0f, 0f), 30f, 74f, 30f, new Color(1f, .93f, .8f));
+            // Downwards, on the street behind it.
+            _red = Spot("Taillights", new Vector3(0f, 1.05f, -4.1f), Quaternion.Euler(90f, 0f, 0f), 5f, 172f, 130f, new Color(1f, .1f, .06f));
+            _red.intensity = 1.7f;
+            Dark();
+        }
+
+        private Light Spot(string name, Vector3 at, Quaternion towards, float range, float angle, float inner, Color color)
+        {
+            Light l = new GameObject(name).AddComponent<Light>();
+            l.transform.SetParent(_body, false);
+            l.transform.localPosition = at;
+            l.transform.localRotation = towards;
+            l.type = LightType.Spot;
+            l.range = range;
+            l.spotAngle = angle;
+            l.innerSpotAngle = inner;
+            l.color = color;
+            l.shadows = LightShadows.None;
+            return l;
+        }
+
+        // By day its lenses are lit and nothing more would be seen.
+        private void Dark()
+        {
+            float night = CityLights.Night;
+            bool dark = night > .02f, real = dark && QualitySettings.GetQualityLevel() > 0;
+            if (_glow.activeSelf != dark) _glow.SetActive(dark);
+            if (_cabin.activeSelf != dark) _cabin.SetActive(dark);
+            _beam.enabled = _red.enabled = real;
+            _beam.intensity = 14f * night;
+        }
+
+        /// <summary>Puts it on the street and lets it live: its body leans, an indicator blinks while it pulls out, and it smokes.</summary>
+        internal void Pose(Vector3 at, float yaw, float slope, float speed, float metres, bool pulls, Vector3 eye, float dt)
+        {
+            Root.SetPositionAndRotation(at, Quaternion.Euler(-Mathf.Atan(slope) * Mathf.Rad2Deg, yaw, 0f));
+            float push = dt > 0f ? (speed - _speed) / dt : 0f;
+            _speed = speed;
+            _pitch = Mathf.Lerp(_pitch, Mathf.Clamp(-push * .75f, -1.4f, 1.8f), 1f - Mathf.Exp(-4f * dt));
+            // The street is not as smooth as it looks, and an old engine shakes whatever stands on it.
+            _sway = .35f * Mathf.Sin(metres * .9f) * Mathf.Clamp01(speed / 4f) + .06f * Mathf.Sin(Time.time * 34f) * (1f - Mathf.Clamp01(speed / 3f));
+            _body.localRotation = Quaternion.Euler(_pitch, 0f, _sway);
+            _blink += dt;
+            bool blinks = metres < 15f && Mathf.Repeat(_blink, BlinkSeconds * 2f) < BlinkSeconds;
+            if (_blinker.activeSelf != blinks) _blinker.SetActive(blinks);
+            Dark();
+            if (Time.time < _nextSmoke) return;
+            _nextSmoke = Time.time + (pulls ? .3f : .6f);
+            WorldEffects.Smoke(Root.TransformPoint(new Vector3(-.8f, .42f, -3.7f)), eye, pulls ? .75f : .5f);
+        }
+
+        // Where the driver changes up (m/s).
+        private static readonly float[] Gears = { 0f, 2.6f, 5.4f, 8.6f, 14f };
+
+        /// <summary>The engine: idling at the kerb, then up through the gears.</summary>
+        internal void Sound(AudioDirector audio, float speed, bool pulls)
+        {
+            if (audio == null) return;
+            if (_engine == null)
+            {
+                _engine = audio.Hold(SoundCatalogue.EngineLoop("six", 0, true), Root, new Vector3(0f, 1.2f, -2.4f), 0f, false, 90f);
+                if (_engine == null) return;
+                _engine.Fade = .9f;
+                _engine.Doppler = .5f;
+            }
+            int gear = 1;
+            while (gear < Gears.Length - 1 && speed >= Gears[gear]) gear++;
+            float turns = speed < .05f ? 0f : Mathf.Lerp(gear == 1 ? .1f : .4f, 1f, Mathf.InverseLerp(Gears[gear - 1], Gears[gear], speed));
+            _engine.Wanted = pulls ? .95f : .6f;
+            _engine.Pitch = Mathf.MoveTowards(_engine.Pitch, .56f + .42f * turns, Time.unscaledDeltaTime * 1.1f);
+        }
+
+        internal void Silence(AudioDirector audio)
+        {
+            if (audio != null) audio.Drop(ref _engine, .2f);
+        }
+    }
+}

@@ -23,7 +23,13 @@ namespace Afterfall.Presentation
             Ui.CloseWindow();
             var end = new Death { Cause = "Left by bus from " + e.From.Name, Day = w.Clock.Day, TimeOfDay = w.Clock.FormatTime(), EndsRun = w.Settings.Permadeath, EvacuatedFrom = e.From.Name };
             LastDeath = end;
-            if (!end.EndsRun) return;
+            if (end.EndsRun) WriteDown(end);
+            // Last: whatever goes wrong in a picture, the run is over and written down by then.
+            BeginDeparture(e.From);
+        }
+
+        private void WriteDown(Death end)
+        {
             try
             {
                 end.Epitaph = App.Saves.EndRun(Session, end.Cause, Playtime);

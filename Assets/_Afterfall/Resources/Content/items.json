@@ -42,7 +42,8 @@
     "maxStack": 30,
     "weight": 2.0,
     "icon": "FE",
-    "color": "#A0522D"
+    "color": "#A0522D",
+    "art": {"shape": "ore", "colors": ["#8A4B2C", "#9AA0A8", "#C7CCD2"], "p": {"r": 0.07}}
   },
   {
     "id": "berries",
@@ -53,6 +54,7 @@
     "weight": 0.05,
     "icon": "BR",
     "color": "#8E2B5E",
+    "art": {"shape": "bunch", "colors": ["#4C1734", "#4E8A3A"], "p": {"count": 9, "r": 0.012}},
     "consumable": {
       "hunger": 7,
       "thirst": 3
@@ -66,7 +68,8 @@
     "maxStack": 40,
     "weight": 0.5,
     "icon": "SC",
-    "color": "#7A7F87"
+    "color": "#7A7F87",
+    "art": {"shape": "scrap", "colors": ["#A05432", "#9AA1A8", "#6E7F92"], "p": {"r": 0.085}}
   },
   {
     "id": "cloth",
@@ -77,6 +80,7 @@
     "weight": 0.1,
     "icon": "CL",
     "color": "#C8B79A",
+    "art": {"shape": "cloth", "colors": ["#C8B48C", "#A33A34", "#E8DDC6"], "p": {"l": 0.22, "w": 0.16, "stripes": 1}},
     "burnSeconds": 3
   },
   {
@@ -87,7 +91,8 @@
     "maxStack": 10,
     "weight": 0.2,
     "icon": "EB",
-    "color": "#9FC7D9"
+    "color": "#9FC7D9",
+    "art": {"shape": "bottle", "colors": ["#C9DEE4", "#E6EEF0", "#B9CCD4"], "p": {"h": 0.22}}
   },
   {
     "id": "copper_wire",
@@ -97,7 +102,8 @@
     "maxStack": 30,
     "weight": 0.1,
     "icon": "CW",
-    "color": "#C87533"
+    "color": "#C87533",
+    "art": {"shape": "wire_coil", "colors": ["#C87533", "#F0B070", "#2E2E30"]}
   },
   {
     "id": "battery",
@@ -107,7 +113,8 @@
     "maxStack": 10,
     "weight": 1.0,
     "icon": "BT",
-    "color": "#3B4A5A"
+    "color": "#3B4A5A",
+    "art": {"shape": "battery_block", "colors": ["#3B4450", "#E0B030", "#B8463A"], "p": {"size": 1}}
   },
   {
     "id": "circuit_board",
@@ -117,7 +124,8 @@
     "maxStack": 10,
     "weight": 0.2,
     "icon": "CB",
-    "color": "#2E7D4F"
+    "color": "#2E7D4F",
+    "art": {"shape": "circuit_board", "colors": ["#2E7D4F", "#C9A227"]}
   },
   {
     "id": "schematic_generator",
@@ -128,6 +136,7 @@
     "weight": 0.1,
     "icon": "SG",
     "color": "#E3C565",
+    "art": {"shape": "sheet", "colors": ["#2F6CB5", "#CFE0F2", "#F0C54A"], "p": {"w": 0.24, "h": 0.28}},
     "tags": [
       "schematic"
     ]
@@ -151,7 +160,8 @@
     "maxStack": 20,
     "weight": 0.2,
     "icon": "RP",
-    "color": "#B59B6A"
+    "color": "#B59B6A",
+    "art": {"shape": "rope_coil", "colors": ["#B59B6A", "#8A7348", "#D8C596"]}
   },
   {
     "id": "nails",
@@ -161,7 +171,8 @@
     "maxStack": 100,
     "weight": 0.01,
     "icon": "NL",
-    "color": "#9EA4AA"
+    "color": "#9EA4AA",
+    "art": {"shape": "nails", "colors": ["#9EA4AA", "#B7BCC1", "#8A8F96"]}
   },
   {
     "id": "iron_ingot",
@@ -171,7 +182,8 @@
     "maxStack": 30,
     "weight": 1.0,
     "icon": "IN",
-    "color": "#B8BCC2"
+    "color": "#B8BCC2",
+    "art": {"shape": "ingot", "colors": ["#8E959E", "#B8BCC2", "#6E757C"], "p": {"l": 0.17}}
   },
   {
     "id": "charcoal",
@@ -182,6 +194,7 @@
     "weight": 0.5,
     "icon": "CH",
     "color": "#2B2B2B",
+    "art": {"shape": "charcoal", "colors": ["#3A3B40", "#6E7178"]},
     "burnSeconds": 45,
     "energyKJ": 150,
     "tags": [
@@ -197,6 +210,7 @@
     "weight": 4.0,
     "icon": "FU",
     "color": "#C0392B",
+    "art": {"shape": "jerrycan", "colors": ["#C0392B", "#7E241B"]},
     "energyKJ": 600,
     "tags": [
       "fuel"
@@ -211,6 +225,7 @@
     "weight": 0.4,
     "icon": "CF",
     "color": "#D4A017",
+    "art": {"shape": "can", "colors": ["#B3B8BD", "#F2BE3C", "#C9CDD2"], "p": {"h": 0.11, "r": 0.038, "ring": 1}},
     "consumable": {
       "hunger": 35,
       "thirst": -3
@@ -225,6 +240,7 @@
     "weight": 0.1,
     "icon": "SB",
     "color": "#E67E22",
+    "art": {"shape": "candy_bar", "colors": ["#E07A22", "#4A2A1C"]},
     "consumable": {
       "hunger": 15
     }
@@ -238,6 +254,7 @@
     "weight": 0.6,
     "icon": "WB",
     "color": "#3498DB",
+    "art": {"shape": "bottle", "colors": ["#3C8EDB", "#F2F5F8", "#1F5FA8"], "p": {"h": 0.22}},
     "consumable": {
       "thirst": 40,
       "returns": "empty_bottle"
@@ -255,6 +272,7 @@
     "weight": 0.05,
     "icon": "BD",
     "color": "#ECF0F1",
+    "art": {"shape": "bandage_roll", "colors": ["#F1EEE6", "#6C9BD2", "#B8BCC2"]},
     "consumable": {
       "health": 20
     }
@@ -272,6 +290,7 @@
     "weight": 0.5,
     "icon": "MK",
     "color": "#E74C3C",
+    "art": {"shape": "first_aid_kit", "colors": ["#C62828", "#3A3A3C", "#F7F7F5"]},
     "consumable": {
       "health": 55
     }
@@ -421,7 +440,8 @@
     "maxStack": 40,
     "weight": 0.3,
     "icon": "GR",
-    "color": "#A6ACAF"
+    "color": "#A6ACAF",
+    "art": {"shape": "gear", "colors": ["#A2A9B0", "#7E858C", "#3B3F44"], "p": {"r": 0.07}}
   },
   {
     "id": "mechanical_parts",
@@ -431,7 +451,8 @@
     "maxStack": 30,
     "weight": 0.5,
     "icon": "MP",
-    "color": "#7B7D7D"
+    "color": "#7B7D7D",
+    "art": {"shape": "scrap", "colors": ["#8A9098", "#B3B8BD", "#C9A24A"], "p": {"r": 0.075}}
   },
   {
     "id": "metal_pipe",
@@ -441,7 +462,8 @@
     "maxStack": 10,
     "weight": 1.5,
     "icon": "MT",
-    "color": "#85929E"
+    "color": "#85929E",
+    "art": {"shape": "pipe", "colors": ["#9AA1A8", "#34373B", "#7F868D"], "p": {"l": 0.45, "r": 0.024}}
   },
   {
     "id": "electric_motor",
@@ -451,7 +473,8 @@
     "maxStack": 5,
     "weight": 4.0,
     "icon": "EM",
-    "color": "#1F618D"
+    "color": "#1F618D",
+    "art": {"shape": "motor_small", "colors": ["#2E6E9E", "#3A4048", "#B8BCC2"], "p": {"s": 1.8}}
   },
   {
     "id": "seed_potato",
@@ -462,6 +485,7 @@
     "weight": 0.1,
     "icon": "SP",
     "color": "#9C7B4A",
+    "art": {"shape": "sack", "colors": ["#C8A56A", "#5E8A3A"], "p": {"w": 0.17, "h": 0.2, "d": 0.11}},
     "tags": [
       "seed"
     ]
@@ -475,6 +499,7 @@
     "weight": 0.2,
     "icon": "PO",
     "color": "#B8945A",
+    "art": {"shape": "potato", "colors": ["#B8945A", "#7A5A34"]},
     "consumable": {
       "hunger": 16,
       "thirst": 2
@@ -489,6 +514,7 @@
     "weight": 0.2,
     "icon": "BP",
     "color": "#C9974F",
+    "art": {"shape": "potato", "colors": ["#704725", "#4A2E16"]},
     "consumable": {
       "hunger": 26,
       "thirst": 0,
@@ -504,7 +530,8 @@
     "maxStack": 1,
     "weight": 0.02,
     "icon": "KY",
-    "color": "#C8A040"
+    "color": "#C8A040",
+    "art": {"shape": "key", "colors": ["#C9A24A"]}
   },
   {
     "id": "screwdriver",

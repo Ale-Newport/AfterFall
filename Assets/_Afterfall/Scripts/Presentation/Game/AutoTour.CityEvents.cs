@@ -4,6 +4,7 @@ using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
 using Afterfall.Presentation.UI;
 using Afterfall.Services;
@@ -449,6 +450,7 @@ namespace Afterfall.Presentation
             yield return Capture("evacuation_2_behind");
             yield return MeasureFrames("the evacuation post", 5);
             Film(gc, false);
+            yield return StaffPictures(gc, post, "evacuation_1b_staff");
 
             // To the table, and a name on the list.
             Vector3 table = Table().Position.ToUnity(), ahead = Quaternion.Euler(0f, post.Yaw, 0f) * Vector3.forward;
@@ -465,6 +467,7 @@ namespace Afterfall.Presentation
             yield return Seconds(.6f);
             yield return Capture("evacuation_5_listed");
             gc.Ui.CloseWindow();
+            yield return HeldCanPicture(gc, "evacuation_5b_can_in_hand");
 
             // The same at night.
             double opened = game.Outbreak.Hours(game.Now);
@@ -477,7 +480,17 @@ namespace Afterfall.Presentation
             yield return Seconds(1f);
             Check(game.StageOf(post) == PostStage.Open, $"Open at night as well (hour {opened:0.0})");
             yield return Capture("evacuation_6_night");
+            // From where it was measured by day: here the floodlight casts shadows as well, on High and Ultra.
+            PlaceCamera(gc, Front(-9f, 13f) + Vector3.up * 5f, Front(0f) + Vector3.up, 58);
+            yield return Seconds(.5f);
+            yield return MeasureFrames("the evacuation post at night", 5);
             Film(gc, false);
+            yield return StaffPictures(gc, post, "evacuation_6b_staff_night");
+
+            // A bus out of every post, in the dark, in the rain and at dawn; the run goes on after these.
+            yield return LeaveFrom(gc, "Northbridge", 21.5, WeatherKind.Rain, "departure_northbridge_night_rain");
+            yield return LeaveFrom(gc, "Gullhaven", 6.8, WeatherKind.Overcast, "departure_gullhaven_dawn", true);
+            yield return LeaveFrom(gc, "Greater Millbrook", 23, WeatherKind.Clear, "departure_millbrook_night");
 
             // What is left when the city has gone.
             SkipTo(gc, 13);
@@ -502,13 +515,24 @@ namespace Afterfall.Presentation
             game.Creative.SetOutbreakDay(1);
             game.Creative.EvacuationHere(false);
             yield return Seconds(5f);
+            // The world's origin may have moved on the way to the other posts.
+            if (Table() != null) table = Table().Position.ToUnity();
             StandAndLook(gc, table + ahead * 1.35f + Vector3.Cross(Vector3.up, ahead) * .5f, table);
             RemoveZombies(gc);
             yield return Seconds(1f);
             OpResult out_ = game.LeaveRegion(post);
             Check(out_.Ok && game.GameOver && gc.IsDead, out_.Message);
-            yield return Seconds(1f);
-            yield return Capture("evacuation_8_got_out");
+            yield return LastPicture(gc, "evacuation_8_departure");
+            yield return Seconds(1.5f);
+            yield return Capture("evacuation_9_got_out");
+            Check(gc.Ui.DeathPage.resolvedStyle.display != DisplayStyle.None && Time.timeScale == 0f, "The page of the run is there, and the world stands still");
+            // Seen enough: a key cuts it short.
+            gc.BeginDeparture(post);
+            yield return Until(() => gc.Departure == null || gc.Departure.Run.Metres > 1f, 15f);
+            float from = Time.realtimeSinceStartup;
+            bool skipped = gc.Departure != null && gc.Departure.Run.Skip();
+            yield return Until(() => !gc.Departing, 5f);
+            Check(skipped && !gc.Departing, $"Skipped, the page is there after {Time.realtimeSinceStartup - from:0.0} s");
             Check(!Saves(gc), "The finished run is not saved over");
         }
 

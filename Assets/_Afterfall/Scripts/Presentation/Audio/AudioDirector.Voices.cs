@@ -291,7 +291,7 @@ namespace Afterfall.Presentation
             foreach (SoundVoice v in _held) SoundBank.Touch(v.Clip);
             SoundBank.Pump();
             PlaceEars();
-            bool paused = _gc.Session.Paused;
+            bool paused = _gc.StandsStill;
             // A pause fades out quickly and then holds every sound where it was; the interface goes on.
             _open = Mathf.MoveTowards(_open, paused ? 0f : 1f, dt / 0.18f);
             bool hold = paused && _open <= 0f;
@@ -300,7 +300,7 @@ namespace Afterfall.Presentation
             for (int i = 0; i < _bus.Length; i++)
             {
                 var bus = (SoundBus)i;
-                _bus[i] = _gc.Settings.BusVolume(bus) * _mix.Ducking(bus) * (bus == SoundBus.Interface ? 1f : _open);
+                _bus[i] = _gc.Settings.BusVolume(bus) * _mix.Ducking(bus) * (bus == SoundBus.Interface ? 1f : _open * _gc.WorldSound);
             }
             if (!hold) WatchDevice(dt);
             RenewSounds();

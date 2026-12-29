@@ -18,7 +18,7 @@ namespace Afterfall.Services
         public OutbreakTimeline Outbreak { get; private set; }
 
         /// <summary>Doors and walls of the loaded streets.</summary>
-        internal StreetMap Streets => _streets ??= new StreetMap(World.Layout);
+        public StreetMap Streets => _streets ??= new StreetMap(World.Layout);
 
         /// <summary>What the fall leaves in the streets; null in a game without an outbreak.</summary>
         public StreetDecor StreetDecor { get; private set; }

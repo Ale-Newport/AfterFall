@@ -7,7 +7,8 @@ seams. Every suit yields <suit>_worn.png (about its own colours, worn), _a, _b, 
 
 The survivor wears male_worksuit01 as it is, and nobody else may: its _worn has colours of its own, also under the blood of
 _soaked, _green is a clean one for the living, and _uniform, its own light colours worn, is only ever dyed over by the game
-(police, army, fire service). A dye in which too much of the survivor's own cloth shows is refused.
+(police, army, fire service). _army is the uniform of the living at the evacuation posts, clean and camouflaged.
+A dye in which too much of the survivor's own cloth shows is refused.
 Deterministic: the same inputs give the same files.
 
 Usage: python3 tools/characters/dye_clothes.py [outdir] [--only suit,...]     needs numpy, scipy and Pillow
@@ -68,6 +69,10 @@ SUITS = {
 CLEAN = ("green",)
 SURVIVORS, OWN = "male_worksuit01", 0.03  # the survivor's suit, and the most of a garment that may still look like it on others
 SOAKED = ("male_casualsuit01", "male_casualsuit03", "male_casualsuit05", "male_worksuit01")
+# What the living wear, neither dirty nor torn; "camouflage" is the pattern below.
+ISSUED = {"male_worksuit01": {"army": {"overalls": "camouflage", "tee": (100, 101, 72)}}}
+# The ground of the pattern (its colours are those of the vests, MeshFactory.Infected.cs) and the patches on it: each lies where its own noise is over the share.
+CAMOUFLAGE = ((0.0, (112, 104, 70)), (0.5, (72, 78, 46)), (0.62, (80, 61, 40)), (0.72, (44, 47, 32)))
 UPPER = ("shirt", "vest", "suit", "overalls", "tee")
 
 
@@ -211,6 +216,30 @@ def own_cloth(suit, rgb, pixels):
     return max(float(near[part & (rgb.mean(-1) > 0.02)].mean()) for part in garments(suit, rgb).values())
 
 
+def issued(suit, name, rgb):
+    """A suit as it is handed out: dyed only."""
+    parts = garments(suit, rgb)
+    # To the ends of the straps, and their buttons.
+    parts["overalls"] = ~parts["tee"]
+    light = rgb.mean(-1)
+    piece = ndimage.binary_opening(ndimage.gaussian_filter(np.abs(ndimage.sobel(light, 0)) + np.abs(ndimage.sobel(light, 1)) + light, 2) > 0.012, iterations=2)
+    out = rgb.copy()
+    for part, colour in ISSUED[suit][name].items():
+        mask = parts[part]
+        if colour == "camouflage":
+            rng = np.random.default_rng(77)
+            fabric = dyed(rgb, mask, (128, 128, 128), piece) / linear((128, 128, 128))
+            pattern = np.zeros((N, N, 3), np.float32)
+            for share, patch in CAMOUFLAGE:
+                pattern[fbm(rng, 18, 3) >= share] = linear(patch)
+            fabric = fabric * ndimage.gaussian_filter(pattern, (0.8, 0.8, 0))
+        else:
+            fabric = dyed(rgb, mask, colour, piece)
+        w = ndimage.gaussian_filter(mask.astype(np.float32), 1.2)[..., None]
+        out = out * (1 - w) + fabric * w
+    return out
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
@@ -221,8 +250,9 @@ def main():
             continue
         image = Image.open(os.path.join(TEXTURES, suit + "_diffuse.png"))
         rgb = linear(np.asarray(image.convert("RGB").resize((N, N), Image.LANCZOS)))
-        for name in list(dyes) + (["soaked"] if suit in SOAKED else []):
-            pixels = (srgb(worn(suit, name, rgb)) * 255 + 0.5).astype(np.uint8)
+        for name in list(dyes) + (["soaked"] if suit in SOAKED else []) + list(ISSUED.get(suit, ())):
+            made = issued(suit, name, rgb) if name in ISSUED.get(suit, ()) else worn(suit, name, rgb)
+            pixels = (srgb(made) * 255 + 0.5).astype(np.uint8)
             if suit == SURVIVORS and name != "uniform" and own_cloth(suit, rgb, pixels) > OWN:
                 raise SystemExit(f"{suit}_{name}: {own_cloth(suit, rgb, pixels):.0%} of a garment is still the survivor's own")
             Image.fromarray(pixels).save(os.path.join(out, f"{suit}_{name}.png"), optimize=True)

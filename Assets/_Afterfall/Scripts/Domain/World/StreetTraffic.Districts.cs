@@ -341,7 +341,11 @@ namespace Afterfall.Domain.World
             foreach (var v in _world.Vehicles.Values)
                 if (Math.Abs(v.Position.X - eye.X) < 430 && Math.Abs(v.Position.Z - eye.Z) < 430)
                     _parked.Add(new Standing(v.Position, FleetRules.Overhang(v.DefId)));
+            if (Guest != null) _parked.Add(new Standing(Guest.Position, Outbreak.DepartureWay.HalfLength - FleetRules.HalfLength(FleetRules.Sedan)));
         }
+
+        /// <summary>A bus on a way of its own, which the others treat as if it were parked where it is (<see cref="Outbreak.DepartureWay"/>), or null.</summary>
+        public VehicleState Guest { get; set; }
 
         private bool Clear(District area)
         {

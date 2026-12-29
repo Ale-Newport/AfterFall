@@ -115,7 +115,7 @@ namespace Afterfall.Presentation
                 Agent.Warp(hit.position);
             }
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
-            if (_gc.Session.Paused)
+            if (_gc.StandsStill)
             {
                 if (OnNavMesh) Agent.isStopped = true;
                 Dress(a);

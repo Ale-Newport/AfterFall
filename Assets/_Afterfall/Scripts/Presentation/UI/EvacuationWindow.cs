@@ -63,7 +63,7 @@ namespace Afterfall.Presentation.UI
                 _status.text = $"{session.World.Clock.FormatTime()} · The last bus left {leaves}";
                 _text.text = stage == PostStage.Abandoned
                     ? "The list still lies on the table, held down by a stone. The names on the last page are not crossed out. Behind the tents stand the crates that did not fit on the bus."
-                    : Gc.Evacuation.StillThere(_post) ? "The man at the table has shut the list. \"The last bus is full. Nobody else gets a seat.\""
+                    : Gc.Evacuation.StillThere(_post) ? "The soldier at the table has shut the list. \"The last bus is full. Nobody else gets a seat.\""
                     : "The table is empty. In the dust of the yard are the tracks of a bus.";
                 _why.text = session.Registered ? "Your name is on the first page." : "";
                 return;
@@ -71,7 +71,7 @@ namespace Afterfall.Presentation.UI
             _status.text = $"{session.World.Clock.FormatTime()} · Buses leave when they are full · The last one leaves on {leaves}";
             _text.text = session.Registered
                 ? "Your name is on the list: there is a seat for you on any bus, here or at another post, until the last one has gone."
-                : "\"Name? Any bites?\" The man at the table writes without looking up. Whoever is on the list gets a ration pack and a seat on any bus, today or later.";
+                : "\"Name? Any bites?\" The soldier at the table looks you over. Whoever is on the list gets a ration pack and a seat on any bus, today or later.";
             _register.SetEnabled(!session.Registered);
             OpResult check = session.CheckLeave(_post);
             _board.SetEnabled(check.Ok);
