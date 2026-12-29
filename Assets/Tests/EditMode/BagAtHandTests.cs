@@ -323,6 +323,35 @@ namespace Afterfall.Tests
             LimitHolds(s);
         }
 
+        [TestCase("key_blank", "file")]
+        [TestCase("file", "key_blank")]
+        public void ABlankAndAFileInTheBag_CopyAKey_InEitherOrder(string first, string second)
+        {
+            GameSession s = Session((first, 1), (second, 1), ("cloth", 1));
+            Inventory inv = s.Player.Inventory;
+            Assert.IsTrue(inv.TryAddStack(new ItemStack(DoorRules.KeyItem, 1, 0, "flat 9")));
+            int key = Own(s, DoorRules.KeyItem), wear = inv.GetSlot(AtHand(s, "file")).Durability;
+            Assert.AreEqual("", s.CopyKeyProblem(key));
+
+            // No room for the copy: the blank is not wasted, nor the file used.
+            float limit = inv.MaxWeight;
+            string filler = s.Content.Items.All.First(d => d.MaxStack == 1 && d.Weight <= 0.1f && d.Container == null && !d.HasDurability).Id;
+            var filled = Enumerable.Range(0, inv.SlotCount).Where(i => inv.GetSlot(i).IsEmpty).ToList();
+            foreach (int i in filled) inv.SetSlotRaw(i, new ItemStack(filler, 1));
+            Assert.AreEqual("inventory_full", s.CopyKey(key).Code);
+            Assert.AreEqual(1, InBag(s, "key_blank"));
+            Assert.AreEqual(wear, inv.GetSlot(AtHand(s, "file")).Durability);
+            foreach (int i in filled) inv.SetSlotRaw(i, ItemStack.Empty);
+            Assert.AreEqual(limit, inv.MaxWeight, 1e-3f);
+
+            TestSupport.Run(s, 10.0);
+            OpResult r = s.CopyKey(key);
+            Assert.IsTrue(r.Ok, r.Message);
+            Assert.AreEqual(2, inv.Count(DoorRules.KeyItem));
+            Assert.AreEqual(0, InBag(s, "key_blank"));
+            Assert.Less(inv.GetSlot(AtHand(s, "file")).Durability, wear, "the file moved up in the bag and is still the one that wears");
+        }
+
         // ------------------------------------------------------------------ wounds
 
         [Test]

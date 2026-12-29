@@ -88,7 +88,7 @@ namespace Afterfall.Services
         }
 
         /// <summary>
-        /// Cuts a key blank from the backpack into a copy of the key in <paramref name="keySlot"/>: at a key cutting machine with
+        /// Cuts a key blank at hand into a copy of the key in <paramref name="keySlot"/>: at a key cutting machine with
         /// power if one is at hand, otherwise with a file.
         /// </summary>
         public OpResult CopyKey(int keySlot)
@@ -106,7 +106,7 @@ namespace Afterfall.Services
             ItemDefinition d = SlotItem(keySlot);
             if (!LockRules.IsKey(d) || string.IsNullOrEmpty(Player.Inventory.GetSlot(keySlot).Tag)) return "Choose a key to copy.";
             bool blank = false;
-            for (int i = 0; i < Player.Inventory.SlotCount && !blank; i++) blank = LockRules.IsBlank(SlotItem(i));
+            for (int i = 0; i < Player.Inventory.SlotsAtHand && !blank; i++) blank = LockRules.IsBlank(SlotItem(i));
             if (!blank) return "You need a key blank to cut the copy from.";
             if (!ToolActions.Find(LockRules.CopyAction, new[] { Player.Inventory }).Found && !StationsInRange().Contains(FurnitureRules.KeyCutterStation))
                 return "You need a file, or a key cutting machine with power, to cut the copy.";
@@ -115,7 +115,7 @@ namespace Afterfall.Services
 
         private ItemDefinition SlotItem(int slot)
         {
-            if (slot < 0 || slot >= Player.Inventory.SlotCount) return null;
+            if (slot < 0 || slot >= Player.Inventory.SlotsAtHand) return null;
             ItemStack st = Player.Inventory.GetSlot(slot);
             return st.IsEmpty ? null : Content.Items.Get(st.ItemId);
         }
