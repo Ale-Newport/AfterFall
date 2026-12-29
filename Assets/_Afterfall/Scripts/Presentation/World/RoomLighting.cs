@@ -54,6 +54,9 @@ namespace Afterfall.Presentation
 
             /// <summary>How far its light has come up since it was worked out, 0 to 1: until then its windows are those the facade paints (HousePane.shader).</summary>
             public float Risen;
+
+            /// <summary>Nearer buildings have taken its place among the lit ones: it keeps its light until its windows have gone back to those the facade paints.</summary>
+            public bool Leaving;
         }
 
         private sealed class Maps
@@ -83,6 +86,7 @@ namespace Afterfall.Presentation
         {
             h.Placed = null;
             h.Burning = h.Risen = 0f;
+            h.Leaving = false;
             foreach (Storey s in h.Storeys) Clear(s);
             foreach (Storey s in h.Next) Clear(s);
         }
@@ -104,7 +108,13 @@ namespace Afterfall.Presentation
             if (_next <= 0f) Look(gc);
             Show();
             Vector3 eye = gc.CameraRig != null && gc.CameraRig.Camera != null ? gc.CameraRig.Camera.transform.position : gc.Player.transform.position;
-            foreach (House h in Held) h.Risen = Mathf.MoveTowards(h.Risen, h.Placed != null && Array.Exists(h.Storeys, s => s.Shown) ? 1f : 0f, dt / ComesUp);
+            foreach (House h in Held)
+            {
+                h.Risen = Mathf.MoveTowards(h.Risen, h.Placed != null && !h.Leaving && Array.Exists(h.Storeys, s => s.Shown) ? 1f : 0f, dt / ComesUp);
+                if (!h.Leaving || h.Risen > 0f) continue;
+                Clear(h);
+                _next = 0f;
+            }
             Publish(eye);
             Adapt(eye, Mathf.InverseLerp(1f, 0.15f, gc.Session.World.Clock.Daylight01), dt);
         }
@@ -127,20 +137,38 @@ namespace Afterfall.Presentation
             Publish(gc.CameraRig != null && gc.CameraRig.Camera != null ? gc.CameraRig.Camera.transform.position : gc.Player.transform.position);
         }
 
-        /// <summary>Takes the nearest buildings and has their storeys worked out (at once without a game).</summary>
+        // A survivor this near to a building may be in it the next moment (metres), and one that is lit already gives way only to one
+        // that is nearer by this much: two that are as far off would change places at every step.
+        private const float AtTheDoor = 3f, Stays = 1f;
+
+        /// <summary>
+        /// Takes the nearest buildings and has their storeys worked out (at once without a game). One that is no longer among them
+        /// goes out by and by, unless the survivor is about to walk into the one that needs its place.
+        /// </summary>
         internal static void Choose(List<Candidate> near, GameController gc)
         {
+            for (int i = 0; i < near.Count; i++)
+            {
+                Candidate c = near[i];
+                foreach (House h in Held)
+                    if (h.Placed == c.Placed && !h.Leaving) c.Distance -= Stays;
+                near[i] = c;
+            }
             near.Sort(Nearest);
             foreach (House h in Held) h.Kept = false;
             for (int i = 0; i < near.Count && i < Houses; i++)
                 foreach (House h in Held)
                     if (h.Placed == near[i].Placed) h.Kept = true;
             foreach (House h in Held)
-                if (!h.Kept && h.Placed != null) Clear(h);
+            {
+                h.Leaving = !h.Kept && h.Placed != null;
+                if (h.Leaving && (gc == null || h.Risen <= 0f)) Clear(h);
+            }
             for (int i = 0; i < near.Count && i < Houses; i++)
             {
                 Candidate c = near[i];
-                House house = Array.Find(Held, h => h.Placed == c.Placed) ?? Array.Find(Held, h => h.Placed == null);
+                House house = Free(c);
+                if (house == null) continue;
                 house.Placed = c.Placed;
                 for (int f = c.Lit.From; f <= c.Lit.To; f++)
                 {
@@ -157,6 +185,21 @@ namespace Afterfall.Presentation
                 for (int f = c.Lit.NextFrom; f <= c.Lit.NextTo; f++)
                     if (house.Storeys[f % Storeys].Floor != f) Want(gc, c.Placed.Plan, house.Next[f % Storeys], f);
             }
+        }
+
+        // The place among the lit ones that a building has or can have; null while one that goes out still holds it.
+        private static House Free(Candidate c)
+        {
+            House empty = null, leaving = null;
+            foreach (House h in Held)
+            {
+                if (h.Placed == c.Placed) return h;
+                if (h.Placed == null) empty ??= h;
+                else if (h.Leaving && (leaving == null || h.Risen < leaving.Risen)) leaving = h;
+            }
+            if (empty != null || leaving == null || c.Distance > AtTheDoor) return empty;
+            Clear(leaving);
+            return leaving;
         }
 
         private static void Want(GameController gc, BuildingPlan plan, Storey s, int floor)
@@ -256,10 +299,11 @@ namespace Afterfall.Presentation
         /// How a room looks to an eye at a distance from its building's walls (less than nothing inside), against how it looks to one
         /// that is in it. The light of the maps is what an eye sees that got used to the room. One in the street is used to the open
         /// air: by day it finds the rooms behind the windows dim, after dark the lamps in them bright, as the facades paint both.
+        /// Within the walls nothing of it is left, or a room would change as the camera behind the survivor nears one of them.
         /// </summary>
         internal static void FromOutside(float away, out float day, out float lamps)
         {
-            float outside = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.5f, 2.5f, away)), far = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.5f, 10f, away));
+            float outside = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 3f, away)), far = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(3f, 10f, away));
             day = Mathf.Lerp(Mathf.Lerp(1f, DayAtTheWindow, outside), DayFromTheStreet, far);
             lamps = Mathf.Lerp(1f, LampsFromTheStreet, outside);
         }
