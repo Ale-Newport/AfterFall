@@ -526,7 +526,7 @@ namespace Afterfall.Presentation
             // As the player gets it by bringing the camera in: looking a little down, at the road, the wheel and the dials.
             gc.CameraRig.Look(CountryLane.Yaw, 14f);
             gc.CameraRig.SetFromSeat(true);
-            float down = kind == "atv" ? 17f : 10f;
+            float down = kind == "atv" ? CameraRig.SaddlePitch : CameraRig.SeatPitch;
             yield return Seconds(0.8f);
             Check(gc.CameraRig.FromSeat, $"The view from the seat of the {kind}");
             float end = kind == "atv" ? Art.CarForge.QuadSpeedEnd : Art.CarForge.SpeedEnd;
