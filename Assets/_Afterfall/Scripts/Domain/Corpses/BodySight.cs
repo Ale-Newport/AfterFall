@@ -26,6 +26,9 @@ namespace Afterfall.Domain.Corpses
         /// <summary>The room they leave between themselves and a body, the most they go aside for it, and over how many metres (m).</summary>
         public const float Berth = 0.6f, MostAside = 2.2f, EaseOver = 3.2f;
 
+        /// <summary>Farther than this from a crossing the feet of a body make no difference to anybody who walks there (m).</summary>
+        public const float Beside = MostAside + Berth + CorpseRules.Length;
+
         /// <summary>A body on the ground: from its feet to its head, and since when it lies there.</summary>
         public readonly struct Lies
         {

@@ -84,6 +84,28 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void WhoRunsFromBesideABody_WaitsAtTheKerbAgain_AndNotBesideIt()
+        {
+            GameSession g = Met(out StreetTraffic.District area, out CorpseState body);
+            // One they have seen before: they pass it, and are off their line while they do.
+            body.DiedAt = OutbreakState.Never;
+            float off = 0f;
+            for (int i = 0; i < 400 && area.Walking && off < .4f; i++)
+            {
+                g.Update(.05);
+                off = WorldLayout.DistanceToSegmentXZ(area.Position.X, area.Position.Z, area.A, area.B, out _);
+            }
+            Assert.GreaterOrEqual(off, .4f, "They go round it");
+            g.EmitNoise(g.Player.Position, 80, "gunshot");
+            for (int i = 0; i < 40 && area.Panic == null; i++) g.Update(.05);
+            Assert.IsNotNull(area.Panic, "They run");
+            for (int i = 0; i < 3000 && area.Panic != null; i++) TestSupport.Run(g, .25, .25);
+            Assert.IsNull(area.Panic, "And come back when it is over");
+            Assert.IsFalse(area.Walking);
+            Assert.AreEqual(area.Progress > .5f ? area.B : area.A, area.Position);
+        }
+
+        [Test]
         public void SomeTurnBack_AndOthersCrossOver()
         {
             int back = 0;
@@ -199,13 +221,29 @@ namespace Afterfall.Tests.EditMode
         public void PeopleOfTheStreet_ComeToLieBesideEachOther()
         {
             GameSession g = StreetPanicTests.City(out StreetTraffic.District area, OutbreakMode.Off);
-            // Somebody lies already where the walker is run over.
-            CorpseState first = Body(g, area.Position + new Vec3(0, 0, ImpactRules.ThrowMetres(18)), 0f);
+            // Somebody lies already where the walker is run over, and the same way.
+            CorpseState first = Body(g, area.Position + new Vec3(0, 0, ImpactRules.ThrowMetres(18)), 180f);
             Assert.IsTrue(g.Traffic.RunOver(area.Index, area.Position - new Vec3(0, 0, 2), new Vec3(0, 0, 18)));
             StreetPerson struck = area.Panic;
             Assert.IsNotNull(struck);
             Assert.Less(Vec3.DistanceXZ(first.Position, struck.At), CorpseRules.Length, "Thrown to where the other lies");
             Assert.Greater(Apart(first.Position, CorpseRules.Along(first), struck.At, CorpseRules.Along(struck.Yaw, struck.OnFace)), .35f);
+        }
+
+        [Test]
+        public void NobodyMakesRoomForTheDead_InAParkedCar()
+        {
+            GameSession g = StreetPanicTests.City(out StreetTraffic.District area, OutbreakMode.Off);
+            Vec3 lands = area.Position + new Vec3(0, 0, ImpactRules.ThrowMetres(18));
+            // Cars stand on both sides of where they are thrown to, and somebody lies between them.
+            foreach (float side in new[] { -1.45f, 1.45f })
+            {
+                VehicleState car = VehicleService.Create(g.World, TestSupport.Content, TestSupport.Content.Vehicle("sedan"), lands + new Vec3(side, 0, 0), 0);
+                g.World.Vehicles[car.Id] = car;
+            }
+            Body(g, lands, 180f);
+            Assert.IsTrue(g.Traffic.RunOver(area.Index, area.Position - new Vec3(0, 0, 2), new Vec3(0, 0, 18)));
+            Assert.Less(Math.Abs(area.Panic.At.X - lands.X), 1.45f - .95f + .01f, "Beside the car and not under it");
         }
 
         [TestCase(false)]

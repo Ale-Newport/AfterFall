@@ -10,29 +10,44 @@ namespace Afterfall.Domain.World
     public sealed partial class StreetTraffic
     {
         private readonly List<(Vec3 Feet, Vec3 Along)> _lying = new List<(Vec3, Vec3)>();
-        private readonly List<BodySight.Lies> _bodies = new List<BodySight.Lies>();
+        private readonly List<BodySight.Lies> _bodies = new List<BodySight.Lies>(), _onTheWay = new List<BodySight.Lies>();
         private Func<Vec3, Vec3, bool> _hides;
 
         /// <summary>
         /// Where somebody who goes down at <paramref name="at"/> comes to lie: beside those who lie there already and not in them,
-        /// but never through a wall. Settled as they fall, so the body that is laid there later does not move any more.
+        /// but never through a wall or into a parked car. Settled as they fall, so the body that is laid there later does not move
+        /// any more. <paramref name="car"/> is where the vehicle that struck them stands, if one did.
         /// </summary>
-        private Vec3 LieApart(StreetPerson who, Vec3 at)
+        private Vec3 LieApart(StreetPerson who, Vec3 at, Vec3 car)
         {
             LyingAround.Gather(_world, null, at, 2f * CorpseRules.Length + CorpseRules.MostAside, EntityId.None, who, _lying);
             if (_lying.Count == 0) return at;
-            return Ground(CorpseRules.Beside(at, CorpseRules.Along(who.Yaw, who.OnFace), _lying, place => _map.Blocked(at, place) ? at : place));
+            return Ground(CorpseRules.Beside(at, CorpseRules.Along(who.Yaw, who.OnFace), _lying, place => _map.Blocked(at, place) ? at : UpToParked(car, at, place)));
         }
 
-        /// <summary>The bodies out in the streets around the survivor. One that is dragged along or lies in a house stops nobody.</summary>
-        private void GatherBodies(Vec3 eye)
+        /// <summary>The bodies out in the streets around the survivor.</summary>
+        private void GatherBodies(Vec3 eye) => GatherBodies(eye, 400f, 400f, _bodies);
+
+        /// <summary>
+        /// The bodies on one crossing and beside it. Whoever walks there goes round them at every step, so they are asked for at
+        /// every step, and only by those who walk: the ground is not looked up for all the dead of the city.
+        /// </summary>
+        private List<BodySight.Lies> OnTheWay(District area)
         {
-            _bodies.Clear();
+            Vec3 middle = Vec3.Lerp(area.A, area.B, .5f);
+            GatherBodies(middle, Math.Abs(area.A.X - middle.X) + BodySight.Beside, Math.Abs(area.A.Z - middle.Z) + BodySight.Beside, _onTheWay);
+            return _onTheWay;
+        }
+
+        // One that is dragged along or lies in a house stops nobody.
+        private void GatherBodies(Vec3 middle, float reachX, float reachZ, List<BodySight.Lies> into)
+        {
+            into.Clear();
             if (_fall == null || _world.Corpses.Count == 0) return;
             foreach (CorpseState c in _world.Corpses.Values)
             {
-                if (c.Held || Math.Abs(c.Position.X - eye.X) > 400f || Math.Abs(c.Position.Z - eye.Z) > 400f) continue;
-                if (Math.Abs(c.Position.Y - _basin.CoarseHeight(c.Position.X, c.Position.Z)) < 2f) _bodies.Add(new BodySight.Lies(c));
+                if (c.Held || Math.Abs(c.Position.X - middle.X) > reachX || Math.Abs(c.Position.Z - middle.Z) > reachZ) continue;
+                if (Math.Abs(c.Position.Y - _basin.CoarseHeight(c.Position.X, c.Position.Z)) < 2f) into.Add(new BodySight.Lies(c));
             }
         }
 
@@ -70,7 +85,7 @@ namespace Afterfall.Domain.World
                     // Still looking: at the nearest one.
                     if (now < looked + BodySight.LookSeconds && BodySight.News(_bodies, area.Position, area.A, area.B, area.Walking, OutbreakState.Never, null, out Vec3 body)) area.LooksAt = body;
                 }
-                if (area.Walking) area.GiveBerth(_bodies);
+                if (area.Walking) area.GiveBerth(OnTheWay(area));
             }
         }
 
@@ -108,7 +123,8 @@ namespace Afterfall.Domain.World
             {
                 get
                 {
-                    if (_aside == 0f) return default;
+                    // At the kerb they stand on their place, however they came there.
+                    if (_aside == 0f || !Walking) return default;
                     Vec3 over = (B - A).Normalized;
                     return new Vec3(over.Z, 0f, -over.X) * _aside;
                 }
