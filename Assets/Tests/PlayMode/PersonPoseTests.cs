@@ -211,7 +211,9 @@ namespace Afterfall.Tests.PlayMode
         }
 
         /// <summary>The other shirt of a body stays the same one when somebody in it is bitten, and when they rise in it.</summary>
+        [TestCase("colonist_f", "_blue")]
         [TestCase("colonist_f2", "_blue")]
+        [TestCase("colonist_m", "_cream")]
         [TestCase("colonist_m3", "_cream")]
         public void TheOtherShirt_KeepsItsColorThroughABite(string model, string dye)
         {

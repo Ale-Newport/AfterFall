@@ -57,9 +57,9 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual(PersonLook.Count, Enumerable.Range(0, 2000).Select(i => PersonLook.Choose("k" + i, null, new List<int>())).Distinct().Count());
         }
 
-        /// <summary>Two bodies have a second shirt, so that a street does not look like a uniform. Nobody whose number was kept from before changes theirs.</summary>
+        /// <summary>The two suits that two bodies share come in two shirts, so that a street does not look like a uniform. Nobody whose number was kept from before changes theirs.</summary>
         [Test]
-        public void WhoeverIsNewWearsTheOtherShirtAndNobodyElseIsRedressed()
+        public void ASuitThatTwoBodiesShareComesInTwoShirtsAndNobodyFromBeforeIsRedressed()
         {
             for (int n = 0; n < PersonLook.Count; n++) Assert.IsFalse(PersonLook.OtherShirt(n), "Number " + n);
             Assert.IsFalse(PersonLook.OtherShirt(PersonLook.Read("survivor:street:3:4:5#33")));
@@ -74,7 +74,18 @@ namespace Afterfall.Tests.EditMode
                 if (PersonLook.OtherShirt(look)) dressed.Add(PersonLook.Body(look));
                 Assert.AreEqual(look == usual && look < 3, PersonLook.OfOldGames(look));
             }
-            CollectionAssert.AreEquivalent(new[] { 2, 5 }, dressed);
+            CollectionAssert.AreEquivalent(new[] { 2, 5 }, dressed, "Alone, one of the two bodies has the one shirt and one the other");
+
+            // A crowd: of each of the four bodies as many in the one as in the other.
+            var around = new List<int>();
+            for (int i = 0; i < 28; i++)
+            {
+                around.Add(PersonLook.Choose("crowd:" + i, null, around));
+                foreach (int body in new[] { 1, 2, 4, 5 })
+                    Assert.LessOrEqual(System.Math.Abs(around.Where(n => PersonLook.Body(n) == body).Sum(n => PersonLook.OtherShirt(n) ? 1 : -1)), 1, $"The shirts of body {body} among {i + 1} people");
+            }
+            CollectionAssert.AreEquivalent(new[] { 1, 2, 4, 5 }, around.Where(PersonLook.OtherShirt).Select(PersonLook.Body).Distinct());
+            CollectionAssert.IsSubsetOf(new[] { 1, 2, 4, 5 }, around.Where(n => !PersonLook.OtherShirt(n)).Select(PersonLook.Body).Distinct());
         }
 
         [Test]
@@ -105,7 +116,7 @@ namespace Afterfall.Tests.EditMode
         {
             GameSession g = StreetPanicTests.City(out _);
             IReadOnlyList<StreetTraffic.District> all = g.Traffic.Districts;
-            Assert.AreEqual(PersonLook.Count, all.Select(d => d.Outfit).Distinct().Count());
+            Assert.AreEqual(PersonLook.Count, all.Select(d => (PersonLook.Body(d.Outfit), PersonLook.Tint(d.Outfit))).Distinct().Count());
             Assert.That(all.Count(d => PersonLook.Female(d.Outfit)) / (float)all.Count, Is.InRange(.4f, .65f));
             int near = 0, sameFace = 0;
             foreach (StreetTraffic.District d in all)

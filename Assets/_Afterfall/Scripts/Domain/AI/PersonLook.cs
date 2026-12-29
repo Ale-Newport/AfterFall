@@ -24,8 +24,8 @@ namespace Afterfall.Domain.AI
 
         private const int Before = 3;
 
-        /// <summary>The bodies that wear the suit of another one. They have it in another color as well: a street full of one shirt looks like a uniform.</summary>
-        private static readonly bool[] Redressed = { false, false, true, false, false, true, false };
+        /// <summary>The bodies that share a suit with another one. Each has it in two shirts: a street full of one of them looks like a uniform.</summary>
+        private static readonly bool[] Shares = { false, true, true, false, true, true, false };
 
         public static int Body(int look) => Within(look, Count) % Bodies;
 
@@ -37,17 +37,27 @@ namespace Afterfall.Domain.AI
         public static bool OfOldGames(int look) => Within(look, 2 * Count) < Before;
 
         /// <summary>Whether they wear the other shirt of their body. A number that was kept from before there was one never says so.</summary>
-        public static bool OtherShirt(int look) => Within(look, 2 * Count) >= Count && Redressed[Body(look)];
+        public static bool OtherShirt(int look) => Within(look, 2 * Count) >= Count && Shares[Body(look)];
 
         /// <summary>The number for a body in a tint, in the clothes it always had.</summary>
         public static int Of(int body, int tint) => body + Bodies * Within(tint - body, Tints);
 
-        /// <summary>The number for somebody new.</summary>
-        private static int New(int body, int tint) => Of(body, tint) + (Redressed[body] ? Count : 0);
+        /// <summary>
+        /// The number for somebody new, in the shirt that fewer of those <paramref name="around"/> with the same body wear. While that
+        /// says nothing, of two bodies with the same suit each has another one.
+        /// </summary>
+        private static int New(int body, int tint, List<int> around)
+        {
+            int look = Of(body, tint), more = 0;
+            if (!Shares[body]) return look;
+            for (int i = 0; around != null && i < around.Count; i++)
+                if (Body(around[i]) == body) more += OtherShirt(around[i]) ? 1 : -1;
+            return more < 0 || more == 0 && (body == 2 || body == 5) ? look + Count : look;
+        }
 
         /// <summary>
         /// The look of somebody new: always the same for the same <paramref name="who"/>, of the sex their name says (null:
-        /// either), and of the bodies the one that those <paramref name="around"/> have least.
+        /// either), and of the bodies the one that those <paramref name="around"/> have least; so with the two shirts of a suit.
         /// </summary>
         public static int Choose(string who, bool? female, List<int> around)
         {
@@ -74,11 +84,11 @@ namespace Afterfall.Domain.AI
                 fewest = worn;
                 tint = t;
             }
-            return New(body, tint);
+            return New(body, tint, around);
         }
 
         /// <summary>Who drives a car of the traffic, by its number. Cars numbered one after the other have different drivers.</summary>
-        public static int Driver(int slot) => New(InfectedLook.Step((ulong)slot, 0.6180339887498949, Bodies), InfectedLook.Step((ulong)slot, 0.4142135623730951, Tints));
+        public static int Driver(int slot) => New(InfectedLook.Step((ulong)slot, 0.6180339887498949, Bodies), InfectedLook.Step((ulong)slot, 0.4142135623730951, Tints), null);
 
         /// <summary>
         /// The number at the end of what a body, an infected or somebody on the run keeps of who they are. Games from before

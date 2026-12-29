@@ -102,20 +102,27 @@ namespace Afterfall.Tests
             }
         }
 
-        /// <summary>A body in the suit of another one has it in a shirt of another color too, and the numbers of the people say which bodies those are.</summary>
+        /// <summary>A suit that two bodies share comes in a shirt of another color too, for both, and the numbers of the people say which bodies those are.</summary>
         [Test]
         public void ABodyInTheSuitOfAnotherOne_HasAnotherShirt()
         {
             var dressed = new HashSet<int>(Enumerable.Range(0, 300).Select(PersonLook.Driver).Where(PersonLook.OtherShirt).Select(PersonLook.Body));
             var seen = new HashSet<string>();
+            JObject Suit(int body) => Manifests().Single(o => (string)o["name"] == BodyCast.Looks[body])["parts"].Children<JObject>().First(p => (string)p["kind"] == "cloth" && ((string)p["albedo"]).Contains("suit"));
+            var shared = new HashSet<string>(Enumerable.Range(0, PersonLook.Bodies).GroupBy(b => (string)Suit(b)["albedo"]).Where(g => g.Count() > 1).Select(g => g.Key));
+            Assert.AreEqual(2, shared.Count);
             for (int body = 0; body < PersonLook.Bodies; body++)
             {
                 JObject m = Manifests().Single(o => (string)o["name"] == BodyCast.Looks[body]);
                 Assert.AreEqual(PersonLook.Female(body), (bool)m["female"], $"{m["name"]}");
                 var suits = m["parts"].Children<JObject>().Where(p => (string)p["kind"] == "cloth" && ((string)p["albedo"]).Contains("suit")).ToList();
                 Assert.AreEqual(2, suits.Count, "Near and far");
-                foreach (JObject p in suits) Assert.AreEqual(dressed.Contains(body), !string.IsNullOrEmpty((string)p["other"]), $"{p["mesh"]}");
-                string own = (string)suits[0]["living"] ?? (string)suits[0]["albedo"], worn = (string)suits[0]["other"] ?? own;
+                foreach (JObject p in suits)
+                {
+                    Assert.AreEqual(shared.Contains((string)p["albedo"]), !string.IsNullOrEmpty((string)p["other"]), $"{p["mesh"]}");
+                    Assert.AreEqual(shared.Contains((string)p["albedo"]), PersonLook.OtherShirt(body + PersonLook.Count), $"{p["mesh"]}");
+                }
+                string own = (string)suits[0]["living"] ?? (string)suits[0]["albedo"], worn = dressed.Contains(body) ? (string)suits[0]["other"] : own;
                 Assert.AreEqual((string)suits[0]["other"], (string)suits[1]["other"]);
                 Assert.IsTrue(seen.Add(worn), $"{m["name"]} is dressed like somebody else in the street");
                 if (worn == own || Texture(own).Length < 1000) continue;
