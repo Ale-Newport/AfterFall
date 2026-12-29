@@ -38,6 +38,17 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void TheFloatLandsBeyondTheDampShore([Values(0f, 90f, 180f, 270f)] float view)
+        {
+            WorldLayout layout = WorldGenerator.Generate(20261107, 1);
+            Vec3 shore = Shore(layout);
+            Assert.IsTrue(WaterEdge.Cast(layout, shore, view, out Vec3 at));
+            Assert.IsTrue(WaterEdge.Under(layout, at.X, at.Z, WaterEdge.Deep, out float level));
+            Assert.AreEqual(level, at.Y);
+            Assert.AreEqual(WaterEdge.Farthest, Vec3.DistanceXZ(shore, at), 0.001f);
+        }
+
+        [Test]
         public void DownASteepBank_TheSurvivorGoesCloserToTheWater()
         {
             // The rivers of the 2 km region lie between banks.
@@ -97,6 +108,7 @@ namespace Afterfall.Tests
             Assert.IsFalse(WaterEdge.Nearest(s.World.Layout, s.Player.Position, 0f, out Vec3 none));
             Assert.AreEqual(s.Player.Position, none);
             Assert.IsFalse(WaterEdge.Nearest(null, s.Player.Position, 0f, out _));
+            Assert.IsFalse(WaterEdge.Cast(s.World.Layout, s.Player.Position, 0f, out _));
         }
 
         [Test]

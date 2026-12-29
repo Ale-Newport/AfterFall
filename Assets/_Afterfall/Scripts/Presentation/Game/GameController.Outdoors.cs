@@ -33,13 +33,14 @@ namespace Afterfall.Presentation
             OpResult can = Session.CanFish(slot);
             if (!can.Ok) return can;
             string itemId = Session.Player.Inventory.GetSlot(slot).ItemId;
-            Vector3 at = WaterPoint();
-            float contact = Player.ActWith(itemId, BodyAction.Throw, at);
-            if (Session.Content.Items.Get(itemId).Tackle.Role == "rod")
+            Vec3 from = Player.transform.position.ToSim();
+            bool open = WaterEdge.Cast(Session.World.Layout, from, Player.transform.eulerAngles.y, out Vec3 water);
+            float contact = Player.ActWith(itemId, BodyAction.Throw, open ? water.ToUnity() : WaterPoint());
+            if (open && Session.Content.Items.Get(itemId).Tackle.Role == "rod")
             {
                 _rod = itemId;
-                _fishFrom = Player.transform.position.ToSim();
-                _fishAt = at.ToSim();
+                _fishFrom = from;
+                _fishAt = water;
                 _lineAt = Time.time + contact;
             }
             // It stays in the hand while the line is out.
@@ -75,6 +76,8 @@ namespace Afterfall.Presentation
         private Transform _float;
 
         internal bool LineOut => _line != null && _line.gameObject.activeSelf;
+
+        internal Vec3 FloatPosition => _float.position.ToSim();
 
         private void ReelIn()
         {

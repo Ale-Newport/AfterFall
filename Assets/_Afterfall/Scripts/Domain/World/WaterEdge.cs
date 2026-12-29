@@ -31,6 +31,30 @@ namespace Afterfall.Domain.World
         public static bool Under(WorldLayout layout, float x, float z, float deep, out float level) =>
             layout.WaterAt(x, z, out level) && layout.HeightAt(x, z) <= level - deep;
 
+        // Straight ahead first, then farther to either side.
+        private static double Direction(float view, int i, out float aside)
+        {
+            aside = ((i + 1) / 2) * 360f / Ways;
+            return (view + (i % 2 == 0 ? aside : -aside)) * Math.PI / 180.0;
+        }
+
+        /// <summary>A fishing cast lands out on open water. Shorten it on a narrow stream and favor the way the angler faces.</summary>
+        public static bool Cast(WorldLayout layout, Vec3 from, float view, out Vec3 water)
+        {
+            water = from;
+            if (layout == null) return false;
+            for (float r = Farthest; r >= 1f; r -= 0.5f)
+                for (int i = 0; i < Ways; i++)
+                {
+                    double a = Direction(view, i, out _);
+                    float x = from.X + (float)Math.Sin(a) * r, z = from.Z + (float)Math.Cos(a) * r;
+                    if (!Under(layout, x, z, Deep, out float level)) continue;
+                    water = new Vec3(x, level, z);
+                    return true;
+                }
+            return Nearest(layout, from, view, out water);
+        }
+
         /// <summary>
         /// How far from <paramref name="water"/> somebody stands who comes to it from <paramref name="from"/>: at arm's length, and
         /// closer down a bank so steep that they would be too high over it there.
@@ -55,9 +79,8 @@ namespace Afterfall.Domain.World
             float best = float.MaxValue;
             for (int i = 0; i < Ways; i++)
             {
-                // Straight ahead first, then further and further to both sides.
-                float aside = ((i + 1) / 2) * 360f / Ways, cost = aside / 180f * TurnRound;
-                double a = (view + (i % 2 == 0 ? aside : -aside)) * Math.PI / 180.0;
+                double a = Direction(view, i, out float aside);
+                float cost = aside / 180f * TurnRound;
                 float east = (float)Math.Sin(a), north = (float)Math.Cos(a);
                 for (float r = ArmsLength; r <= Farthest && r + cost < best; r += Step)
                 {

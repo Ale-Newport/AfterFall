@@ -85,7 +85,9 @@ namespace Afterfall.Presentation
                     {
                         yield return Seconds(0.5f);
                         yield return Until(() => gc.LineOut || !gc.FishPending, 2f);
-                        Check(gc.LineOut, "The line runs from the rod to a float on the water");
+                        Vec3 bobber = gc.LineOut ? gc.FloatPosition : default;
+                        Check(gc.LineOut && WaterEdge.Under(layout, bobber.X, bobber.Z, WaterEdge.Deep, out float surface) &&
+                            Mathf.Abs(bobber.Y - surface) < 0.03f, "The line runs from the rod to a float on open water");
                         yield return Capture("20h_casting_a_line");
                         string picked = s.EquippedItem != null ? s.EquippedItem.Name : "nothing";
                         Check(picked != s.Content.Items.NameOf("fishing_rod") && gc.Player.Rig.HeldItem == "fishing_rod", $"With {picked} picked on the hotbar, {InHand(gc)} is in the hand while the line is out");
