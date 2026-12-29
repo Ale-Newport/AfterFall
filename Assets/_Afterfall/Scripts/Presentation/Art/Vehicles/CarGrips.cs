@@ -17,7 +17,7 @@ namespace Afterfall.Presentation.Art
     /// The driver's hands. A closed fist is a tunnel across the fingers, so what it holds has to run across them too: on a rim the
     /// palms press inward from the outside, the fingers go over the far side and come back within the rim, the thumbs lie on the near
     /// side. The hold is a little askew, as everybody's is: the bar crosses the palm from the root of the forefinger to the heel of
-    /// the hand, which spares the wrists about twenty degrees.
+    /// the hand, which spares the wrists about thirty degrees.
     /// </summary>
     public static class CarGrips
     {
@@ -30,7 +30,7 @@ namespace Afterfall.Presentation.Art
         public const float BarTurn = 12f;
 
         /// <summary>How far the fingers lean toward the thumb's side, and how far the palm turns to the road (degrees).</summary>
-        public const float Askew = 20f, Tuck = 10f;
+        public const float Askew = 30f, Tuck = 10f;
 
         /// <summary>A steering wheel; <paramref name="steer"/> is -1 left .. 1 right, and to the right the left hand goes up.</summary>
         public static CarGrip Rim(CarFigures f, bool right, float steer)
