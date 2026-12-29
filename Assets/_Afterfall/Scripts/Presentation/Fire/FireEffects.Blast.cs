@@ -67,6 +67,8 @@ namespace Afterfall.Presentation
         /// </summary>
         private void Flash(Vector3 ground, float size, float overhead)
         {
+            // Farther off only the shell of a house stands. Nobody sees into it, so all one would see of the light is what leaks out.
+            if (_gc.CityBuildings != null && _gc.CityBuildings.Hides(ground.ToSim())) return;
             float high = 1.6f * size, blink = 130f * size, glow = 52f * size, reach = 14f + 16f * size;
             const float seconds = 1.8f;
             if (overhead >= SmokeField.Shut)

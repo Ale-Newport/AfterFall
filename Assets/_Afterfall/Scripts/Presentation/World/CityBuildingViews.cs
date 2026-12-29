@@ -704,7 +704,12 @@ namespace Afterfall.Presentation
         internal bool Stands(string id, int floor) => _entries.TryGetValue(id, out Entry e) && e.Placed != null && e.Floors.ContainsKey(floor);
 
         /// <summary>Whether the building around a place (if there is one) has the floor at that height built.</summary>
-        public bool StandsAt(Vec3 place)
+        public bool StandsAt(Vec3 place) => Built(place, 0.5f);
+
+        /// <summary>Whether a place lies in a building on a storey that is not built: there is nothing there to be seen, and no wall to ask for.</summary>
+        internal bool Hides(Vec3 place) => !Built(place, 0f);
+
+        private bool Built(Vec3 place, float round)
         {
             var at = new Vector3(place.X, place.Y, place.Z);
             int cx = WorldLayout.ChunkOf(place.X), cz = WorldLayout.ChunkOf(place.Z);
@@ -715,7 +720,7 @@ namespace Afterfall.Presentation
                     if (c == null) continue;
                     foreach (PropPlacement b in c.Blocks)
                     {
-                        if (!BuildingPlans.IsCityBlock(b.Kind) || Distance(at, b) > 0.5f) continue;
+                        if (!BuildingPlans.IsCityBlock(b.Kind) || Distance(at, b) > round) continue;
                         if (!_entries.TryGetValue(BuildingPlans.CityBlockPlanId(b), out Entry e) || e.Placed == null || e.Root == null) return false;
                         if (e.Placed.ToPlan(place, out _, out _, out int floor) && !e.Floors.ContainsKey(floor)) return false;
                     }

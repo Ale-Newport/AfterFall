@@ -596,6 +596,9 @@ namespace Afterfall.Presentation
             yield return Until(() => gc.Fires.Clouds.There == 0, 20f);
 
             // A blast: the presentation alone, so the furniture and the survivor stay whole.
+            Check(!gc.CityBuildings.Hides(spot.ToSim()), "The storey a blast in the room is seen on stands");
+            PlacedPlan far = NearbyBuildings(s.World, home).OrderByDescending(b => Vec3.DistanceXZ(b.Origin, spot.ToSim())).First();
+            Check(gc.CityBuildings.Hides(far.ToWorld(0f, 0f, 0)), $"A blast in a house {Vec3.DistanceXZ(far.Origin, spot.ToSim()):0} m away gives no light, for only its shell stands");
             gc.Fires.Blast(spot, 6f);
             float done = 0f;
             foreach (float t in new[] { 0.05f, 0.25f, 0.8f, 2.5f, 7f })
@@ -627,7 +630,8 @@ namespace Afterfall.Presentation
                 yield return Seconds(3f);
                 gc.Fires.Blast(spot, 6f);
                 yield return Pass(0.3f, 0.0125f);
-                Check(gc.Fires.Lights.Casting <= 1, $"At {level} {gc.Fires.Lights.Casting} light of a fire or a blast throws shadows");
+                int throwing = gc.Fires.Lights.Casting;
+                Check(throwing == (QualitySettings.GetQualityLevel() >= 2 ? 1 : 0), $"At {level} {throwing} light of a fire or a blast throws shadows");
                 yield return Moment($"fire_69_room_blast_from_the_street_night_{level}");
                 Time.captureDeltaTime = 0f;
             }
