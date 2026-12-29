@@ -100,15 +100,15 @@ namespace Afterfall.Tests
         {
             public float Half = 1e3f, Rises, Wall = 1e3f;
 
+            /// <summary>Half the width of an opening in the middle of the wall to the north, and of one in the wall to the east.</summary>
+            public float North, East;
+
             public float Way(Vec3 a, Vec3 b)
             {
-                float share = 1f;
-                void Meets(float from, float to, float at)
-                {
-                    if (Math.Abs(to) > at && Math.Abs(from) < at) share = Math.Min(share, (at - Math.Abs(from)) / (Math.Abs(to) - Math.Abs(from)));
-                }
-                Meets(a.X, b.X, Half);
-                Meets(a.Z, b.Z, Half);
+                float Meets(float from, float to) => Math.Abs(to) > Half && Math.Abs(from) < Half ? (Half - from * Math.Sign(to)) / Math.Abs(to - from) : 1f;
+                float x = Meets(a.X, b.X), z = Meets(a.Z, b.Z), share = Math.Min(x, z);
+                float opening = x < z ? (b.X > a.X ? East : 0f) : b.Z > a.Z ? North : 0f, aside = x < z ? a.Z + (b.Z - a.Z) * x : a.X + (b.X - a.X) * z;
+                if (Math.Abs(aside) < opening) share = 1f;
                 if (b.X > Wall && a.X < Wall) share = Math.Min(share, (Wall - a.X) / (b.X - a.X));
                 float over = a.Y - a.X * Rises, then = b.Y - b.X * Rises;
                 return then < 0f ? Math.Min(share, over / (over - then)) : share;
@@ -152,9 +152,33 @@ namespace Afterfall.Tests
                 Assert.Greater(shadowed, half * 1.42f + 2f, "with shadows it falls out of the door and the window");
                 Assert.LessOrEqual(shadowed, 14f);
             }
-            Assert.AreEqual(0f, BlastLight.Shadowed(Walls(12f), open), "a hall is not worth six maps of shadows");
-            Assert.Less(BlastLight.Held(Walls(12f), open), 19f);
             Assert.AreEqual(open, BlastLight.Held(Walls(1e3f), open), 0.01f, "under a canopy it shines as in the open");
+            Assert.AreEqual(0f, BlastLight.Shadowed(Walls(1e3f), open), "and throws no shadows");
+        }
+
+        [Test]
+        public void TheLightOfABlast_StaysInAHallToo()
+        {
+            const float open = 30f;
+            float walls = Walls(12f);
+            Assert.LessOrEqual(walls, BlastLight.Hall);
+            Assert.That(BlastLight.Held(walls, open), Is.InRange(12f, 19f));
+            Assert.GreaterOrEqual(BlastLight.Shadowed(walls, open), BlastLight.Held(walls, open), "with shadows it reaches the walls as well");
+            Assert.AreEqual(0f, BlastLight.Shadowed(Walls(20f), open), "a yard under a roof shines as in the open");
+        }
+
+        /// <summary>Open doors and broken windows do not make a room larger: its light would shine through the walls beside them.</summary>
+        [TestCase(0f, 0f)]
+        [TestCase(1.75f, 1f)]
+        [TestCase(2.9f, 0f)]
+        public void OpeningsOfARoom_DoNotMakeItLarger(float x, float z)
+        {
+            const float half = 3.5f, open = 30f;
+            var at = new Vec3(x, 1.6f, z);
+            float shut = BlastLight.Walls(at, new Around { Half = half }), broken = BlastLight.Walls(at, new Around { Half = half, North = 1f, East = 0.5f });
+            Assert.Less(BlastLight.Held(broken, open), half + 2.3f, "it ends behind the walls");
+            Assert.That(broken, Is.InRange(shut, shut * 1.8f));
+            Assert.Greater(BlastLight.Shadowed(broken, open), half * 1.42f + 2f, "and falls out where it is open");
         }
 
         [Test]

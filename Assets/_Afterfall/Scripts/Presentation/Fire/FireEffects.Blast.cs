@@ -62,12 +62,19 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// The light of a blast: a white blink, and the glow of the ball of fire, which lights the ground as long as it lasts and climbs
-        /// with it. Under a ceiling, <paramref name="overhead"/> metres up, both are one light that stays in the room.
+        /// with it. Under a ceiling, <paramref name="overhead"/> metres up, both are one light that stays in the room. How high the smoke
+        /// stands is no measure for that: a stairwell and a hall are higher.
         /// </summary>
         private void Flash(Vector3 ground, float size, float overhead)
         {
             float high = 1.6f * size, blink = 130f * size, glow = 52f * size, reach = 14f + 16f * size;
             const float seconds = 1.8f;
+            if (overhead >= SmokeField.Shut)
+            {
+                Vec3 from = (ground + Vector3.up * high).ToSim();
+                Space.Column(from, BlastLight.Up, out _, out float ceiling);
+                if (ceiling < from.Y + BlastLight.Up - 0.05f && BlastLight.Walls(from, Space) <= BlastLight.Hall) overhead = ceiling - ground.y;
+            }
             if (overhead >= SmokeField.Shut)
             {
                 Lights.Burst(ground + Vector3.up * (1.3f * size), WhiteHot, blink, 20f + 32f * size, FireLights.Blink);

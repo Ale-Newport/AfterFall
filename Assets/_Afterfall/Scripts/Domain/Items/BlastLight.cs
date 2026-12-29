@@ -15,33 +15,48 @@ namespace Afterfall.Domain.Items
 
         public const float Looks = 25f;
 
-        /// <summary>Metres to the walls beyond which it is a hall, whose light is not worth the shadows.</summary>
-        public const float Room = 8f;
+        /// <summary>
+        /// Metres to the walls beyond which it is no room any more but a canopy, a courtyard or the space under a bridge, and shines as
+        /// in the open.
+        /// </summary>
+        public const float Hall = 16f;
+
+        /// <summary>How far up a ceiling is looked for: a stairwell is a room as well, however high.</summary>
+        public const float Up = 40f;
 
         /// <summary>Metres it keeps from the ceiling: past that it would stand in the storey above.</summary>
         public const float UnderCeiling = 0.75f;
 
+        /// <summary>How many of the ways count: the longest go out through doors and broken windows, or along a corridor.</summary>
+        private const int Count = 12;
+
         private const float Least = 2.6f, Lowest = 0.4f, Farthest = 14f;
 
-        /// <summary>Metres from a place to what stands round it, the mean of all ways; <see cref="Looks"/> where nothing does.</summary>
+        /// <summary>Metres from a place to the walls round it, the mean of the shorter three quarters of all ways; <see cref="Looks"/> where there are none.</summary>
         public static float Walls(Vec3 at, ISmokeSpace space)
         {
-            float sum = 0f;
+            Span<float> ways = stackalloc float[Ways];
             for (int i = 0; i < Ways; i++)
             {
                 double a = i * Math.PI * 2.0 / Ways;
-                sum += Looks * space.Way(at, at + new Vec3((float)Math.Cos(a) * Looks, 0f, (float)Math.Sin(a) * Looks));
+                float way = Looks * space.Way(at, at + new Vec3((float)Math.Cos(a) * Looks, 0f, (float)Math.Sin(a) * Looks));
+                int k = i;
+                for (; k > 0 && ways[k - 1] > way; k--) ways[k] = ways[k - 1];
+                ways[k] = way;
             }
-            return sum / Ways;
+            float sum = 0f;
+            for (int i = 0; i < Count; i++) sum += ways[i];
+            return sum / Count;
         }
 
         /// <summary>Its height over the ground under a ceiling that is <paramref name="overhead"/> metres over it.</summary>
         public static float Height(float high, float overhead) => Math.Min(high, Math.Max(overhead - UnderCeiling, Lowest));
 
         /// <summary>Metres it reaches without shadows, where it would reach <paramref name="open"/> metres under the sky.</summary>
-        public static float Held(float walls, float open) => Math.Min(open, Math.Max(walls * 1.3f, Least));
+        public static float Held(float walls, float open) => Math.Min(open, Math.Max(walls * 1.42f, Least));
 
-        /// <summary>Metres it reaches when it throws shadows; 0 where it is to throw none.</summary>
-        public static float Shadowed(float walls, float open) => walls > Room ? 0f : Math.Min(open, Math.Min(walls * 2f + 5f, Farthest));
+        /// <summary>Metres it reaches when it throws shadows, at least to its walls; 0 where it is to throw none.</summary>
+        public static float Shadowed(float walls, float open) =>
+            walls > Hall ? 0f : Math.Max(Held(walls, open), Math.Min(open, Math.Min(walls * 2f + 5f, Farthest)));
     }
 }
