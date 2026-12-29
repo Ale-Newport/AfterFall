@@ -179,13 +179,13 @@ namespace Afterfall.Tests.EditMode
                     foreach (CarPart lid in lids)
                         foreach (Vector3 size in new[] { new Vector3(0f, 0.11f, 0f), new Vector3(0f, 0.07f, -way * 0.09f), new Vector3(0f, 0f, -way * 0.11f), new Vector3(0f, 0.07f, way * 0.09f) })
                             if (open) Assert.Greater(Hit(lid, 1f, head, head + size), 1f, at + $": the head at {head} is not in the raised lid");
+                    // And before they bend and after: the taller of the survivors measures 1.76 m.
+                    foreach (CarPart lid in lids)
+                        foreach (Vector3 aside in new[] { Vector3.Zero, new Vector3(0.09f, 0f, 0f), new Vector3(-0.09f, 0f, 0f), new Vector3(0f, 0f, 0.12f), new Vector3(0f, 0f, -0.12f) })
+                            if (open) Assert.Greater(Hit(lid, 1f, spot + aside + Vector3.UnitY * 1.2f, spot + aside + Vector3.UnitY * 1.77f), 1f, at + ": nor when they stand up there");
                 }
         }
 
-        [Test]
-        public void TheWayToTheEdge_LeadsRoundTheCornerAndTheOpenDoors([ValueSource(nameof(All))] string visual)
-        {
-            CarFigures f = Of(visual);
         [Test]
         public void WhoShutsTheTrunk_StepsOutOfTheWayOfItsLid([ValueSource(nameof(Cabs))] string visual)
         {
@@ -227,6 +227,10 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual(high, CarReach.UnderLid(f, Body, CarReach.Over(f, false, true, Body, new Vector3(0f, 0f, f.Tail - 1.3f), out _, out _), out _), visual);
         }
 
+        [Test]
+        public void TheWayToTheEdge_LeadsRoundTheCornerAndTheOpenDoors([ValueSource(nameof(All))] string visual)
+        {
+            CarFigures f = Of(visual);
             foreach ((bool hood, bool open) in Edges(visual))
             {
                 float way = hood ? 1f : -1f, skin = hood ? f.Nose : -f.Tail;

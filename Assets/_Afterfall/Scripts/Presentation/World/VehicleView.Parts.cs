@@ -98,8 +98,8 @@ namespace Afterfall.Presentation
             switch (a.Part)
             {
                 case VehiclePart.Door: return DoorHandle(a.Door);
-                case VehiclePart.Trunk: return Lip(_body.Lids.Length > 0 ? _body.Lids[0] : null, Figures.LidHand);
-                case VehiclePart.Hood: return Lip(_body.Bonnet, Figures.BonnetHand);
+                case VehiclePart.Trunk: return Lip(_body.Lids.Length > 0 ? _body.Lids[0] : null, Figures.LidHand, 1.95f);
+                case VehiclePart.Hood: return Lip(_body.Bonnet, Figures.BonnetHand, 1.8f);
                 case VehiclePart.FuelFiller: return transform.TransformPoint(Figures.Filler.Local());
                 case VehiclePart.Glovebox: return transform.TransformPoint(Figures.Glovebox.Local());
                 default: return transform.TransformPoint(new Vector3(0f, 0.9f, 0f));
@@ -185,13 +185,13 @@ namespace Afterfall.Presentation
             return side.normalized;
         }
 
-        /// <summary>Where a hand takes a lid; the edge it shuts against while the lid is up out of reach.</summary>
-        private Vector3 Lip(Bodywork.Flap flap, System.Numerics.Vector3 hand)
+        /// <summary>Where a hand takes a lid; the edge it shuts against while the lid is up out of reach, above <paramref name="high"/>.</summary>
+        private Vector3 Lip(Bodywork.Flap flap, System.Numerics.Vector3 hand, float high)
         {
             Vector3 shut = transform.TransformPoint(hand.Local());
             if (flap == null || flap.Share == 0f) return shut;
             Vector3 now = On(flap, hand);
-            return now.y - transform.position.y < 1.8f ? now : shut;
+            return now.y - transform.position.y < high ? now : shut;
         }
 
         /// <summary>

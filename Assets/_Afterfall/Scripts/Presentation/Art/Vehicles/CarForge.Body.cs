@@ -203,7 +203,7 @@ namespace Afterfall.Presentation.Art
                     Leaf(lid, _lower, Behind, p.LidBack, v => v.A.Y < 1f && v.P.Z < 0f, inwards, true);
                     break;
                 case BackDoor.Hatch:
-                    lid.Swing = 82f;
+                    lid.Swing = p.HatchSwing;
                     Leaf(lid, _lower, Behind, p.LidBack, v => v.P.Z < p.RearAxle, inwards, true);
                     Leaf(lid, _upper, RearScreen, p.LidHigh, v => v.A.X < -3f && v.A.Y < 1f, null, true, p.RearPane);
                     break;

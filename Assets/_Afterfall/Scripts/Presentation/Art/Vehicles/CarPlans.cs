@@ -347,7 +347,7 @@ namespace Afterfall.Presentation.Art
                     SideOut = 0.018f, FrontOut = 0.016f, BackOut = 0.014f, SideEdge = 0.05f, FrontEdge = 0.04f, BackEdge = 0.045f, Side = 14
                 }, true),
                 Windscreen = Pane(-1.03f, 0.07f, 1.03f, 0.9f, 0.08f), RearPane = Pane(-0.95f, 0.13f, 0.95f, 0.87f, 0.08f),
-                Back = BackDoor.Hatch, LidHinge = V(0f, 1.43f, -2.05f), BonnetHinge = V(0f, 0.95f, 1.13f), Open = true, Rails = true,
+                Back = BackDoor.Hatch, LidHinge = V(0f, 1.43f, -2.05f), HatchSwing = 100f, BonnetHinge = V(0f, 0.95f, 1.13f), Open = true, Rails = true,
                 Filler = V(0.9f, 0.84f, -1.85f), Flap = Pane(-1.93f, 0.77f, -1.78f, 0.91f, 0.02f), Seat = V(-0.38f, 0.2f, -0.02f), RearSeatZ = -0.95f, FloorY = 0.236f, CabinBack = -1.24f, DashZ = 0.66f, SteeringWheel = V(-0.38f, 0.92f, 0.44f),
                 MirrorZ = 0.72f, MirrorY = 1.03f, StripLow = 0.44f, StripHigh = 0.51f, Strip = Black, ExhaustX = -0.55f, PlateBackY = 0.72f, PlateFrontY = 0.42f, HandleCoat = Chrome,
                 Cloth = new Coat(CarStuff.Cloth, 0.11f, 0.08f, 0.055f), Fascia = new Coat(CarStuff.Trim, 0.075f, 0.055f, 0.04f), Carpet = new Coat(CarStuff.Cloth, 0.05f, 0.038f, 0.028f, 0f, CarLight.None, 1f)
@@ -391,7 +391,7 @@ namespace Afterfall.Presentation.Art
                     SideOut = 0.012f, FrontOut = 0.014f, BackOut = 0.01f, SideEdge = 0.05f, FrontEdge = 0.045f, BackEdge = 0.04f, Side = 14
                 }, true),
                 Windscreen = Pane(-1.03f, 0.07f, 1.03f, 0.9f, 0.08f), RearPane = Pane(-0.93f, 0.16f, 0.93f, 0.84f, 0.08f),
-                Back = BackDoor.Hatch, LidHinge = V(0f, 1.73f, -2.03f), BonnetHinge = V(0f, 1.12f, 1.02f), Open = true, Rails = true, Spare = true, Steps = true,
+                Back = BackDoor.Hatch, LidHinge = V(0f, 1.73f, -2.03f), HatchSwing = 94f, BonnetHinge = V(0f, 1.12f, 1.02f), Open = true, Rails = true, Spare = true, Steps = true,
                 Filler = V(0.96f, 0.98f, -1.7f), Flap = Pane(-1.78f, 0.91f, -1.62f, 1.05f, 0.02f), Seat = V(-0.4f, 0.42f, -0.02f), RearSeatZ = -0.92f, FloorY = 0.436f, CabinBack = -1.2f, DashZ = 0.6f, SteeringWheel = V(-0.4f, 1.13f, 0.4f),
                 MirrorZ = 0.72f, MirrorY = 1.235f, StripLow = 0.6f, StripHigh = 0.72f, Strip = Black, ExhaustX = -0.6f, PlateBackY = 0.62f, PlateBackX = -0.42f, PlateBackOnBumper = true, PlateFrontY = 0.62f,
                 Cloth = new Coat(CarStuff.Cloth, 0.08f, 0.078f, 0.07f)
