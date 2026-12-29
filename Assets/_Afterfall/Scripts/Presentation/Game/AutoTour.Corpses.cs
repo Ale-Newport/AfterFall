@@ -415,6 +415,8 @@ namespace Afterfall.Presentation
             SkipTo(gc, 11.0);
             yield return Seconds(1.5f);
             Check(w.Corpses.Count == 0 && w.Graves.Count(g => g.Kind == GraveKind.Ashes) >= 3, $"{w.Graves.Count(g => g.Kind == GraveKind.Ashes)} patches of ash are left");
+            List<Vector3> heaps = FindObjectsByType<GraveView>(FindObjectsSortMode.None).Where(v => v.Shown == GraveKind.Ashes).Select(v => v.transform.Find("Ash").localScale).ToList();
+            Check(heaps.Count >= 3 && heaps.Distinct().Count() == heaps.Count, $"No two of the {heaps.Count} heaps are alike");
             SideView(gc, side, fire, 4f, 2f, 205f);
             yield return Capture("bodies_33_ashes");
             side.enabled = false;

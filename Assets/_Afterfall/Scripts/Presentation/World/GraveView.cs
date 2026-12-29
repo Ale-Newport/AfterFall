@@ -2,6 +2,7 @@ using Afterfall.Core;
 using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.World;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -33,8 +34,13 @@ namespace Afterfall.Presentation
             view.Shown = g.Kind;
             if (g.Kind == GraveKind.Ashes)
             {
-                Shapes.Mesh(go.transform, "Soot", view._soot = Scorched(go.transform), SootMaterial(), Vector3.zero, null, false);
-                Shapes.Mesh(go.transform, "Ash", MeshFactory.Ashes(), MaterialLibrary.Surface(Art.Surface.Soil, Color.white, null, null, true, 0.12f), Vector3.zero, null, false);
+                // Several lie side by side after a pyre. Each has its own size and is turned or mirrored, always the same way at the same place.
+                int x = Mathf.RoundToInt(g.Position.X * 50f), z = Mathf.RoundToInt(g.Position.Z * 50f);
+                float side = Noise.Hash01(411, x, z) < 0.5f ? -1f : 1f, end = Noise.Hash01(412, x, z) < 0.5f ? -1f : 1f;
+                Shapes.Mesh(go.transform, "Soot", view._soot = Scorched(go.transform, side, end), SootMaterial(), Vector3.zero, null, false);
+                Transform ash = Shapes.Mesh(go.transform, "Ash", MeshFactory.Ashes(), MaterialLibrary.Surface(Art.Surface.Soil, Color.white, null, null, true, 0.12f), Vector3.zero, null, false).transform;
+                ash.localScale = new Vector3(side * Mathf.Lerp(0.85f, 1.15f, Noise.Hash01(413, x, z)), Mathf.Lerp(0.85f, 1.1f, Noise.Hash01(414, x, z)), end * Mathf.Lerp(0.85f, 1.1f, Noise.Hash01(415, x, z)));
+                ash.localRotation = Quaternion.Euler(0f, (Noise.Hash01(416, x, z) - 0.5f) * 24f, 0f);
                 return view;
             }
             Shapes.Mesh(go.transform, "Mound", MeshFactory.GraveMound(), MaterialLibrary.Surface(Art.Surface.Soil, Color.white, null, null, true, 0.22f), Vector3.zero);
@@ -53,8 +59,8 @@ namespace Afterfall.Presentation
         private static Material _sootMaterial;
         private Mesh _soot;
 
-        /// <summary>The ground a fire has blackened: a sheet that lies on it, cell by cell.</summary>
-        private static Mesh Scorched(Transform at)
+        /// <summary>The ground a fire has blackened: a sheet that lies on it, cell by cell. Its picture is mirrored across or along with -1.</summary>
+        private static Mesh Scorched(Transform at, float side, float end)
         {
             const float halfWidth = 1.05f, halfLength = 1.6f;
             int n = SootCells + 1;
@@ -69,6 +75,7 @@ namespace Afterfall.Presentation
                 Vector3 p = at.TransformPoint(new Vector3((uv[i].x * 2f - 1f) * halfWidth, 0f, (uv[i].y * 2f - 1f) * halfLength));
                 if (Physics.Raycast(p + Vector3.up * 0.8f, Vector3.down, out RaycastHit hit, 1.6f, Layers.SolidMask, QueryTriggerInteraction.Ignore)) p = hit.point;
                 points[i] = at.InverseTransformPoint(p + Vector3.up * 0.015f);
+                uv[i] = new Vector2(side < 0f ? 1f - uv[i].x : uv[i].x, end < 0f ? 1f - uv[i].y : uv[i].y);
                 normals[i] = Vector3.up;
                 if (x == SootCells || z == SootCells) continue;
                 tris[k++] = i;
