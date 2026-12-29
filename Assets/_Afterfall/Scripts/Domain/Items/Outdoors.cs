@@ -344,6 +344,9 @@ namespace Afterfall.Domain.Items
             return (vowel ? "an " : "a ") + n;
         }
 
+        /// <summary>What somebody asks for, inside a sentence: "a bandage", "bandage ×2".</summary>
+        public static string Asked(int n, string name) => n == 1 ? Article(name) : Counted(n, Common(name));
+
         /// <summary>
         /// So many of an item: "Rope", "Log ×2", "Wooden Planks ×8". Names keep the form of the catalogue, where some stand for
         /// one (Log) and some for many (Nails), so the number follows and no plural has to be made.

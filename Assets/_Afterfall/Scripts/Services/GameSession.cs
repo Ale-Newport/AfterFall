@@ -574,7 +574,7 @@ namespace Afterfall.Services
             return CheckRecipe(recipeId, here);
         }
 
-        /// <summary>Where a recipe's tools are looked for: the backpack first, then storage within <see cref="StationRange"/>.</summary>
+        /// <summary>Where a recipe's tools are looked for: the backpack and the worn bags first, then storage within <see cref="StationRange"/>.</summary>
         public List<Inventory> ToolSources()
         {
             var here = new CraftContext();
@@ -1106,7 +1106,7 @@ namespace Afterfall.Services
 
         // ================================================================== overview (strategic UI)
 
-        /// <summary>Totals across the player's backpack and all player-built storage.</summary>
+        /// <summary>Totals across the player's backpack and worn bags, what the colonists carry and all player-built storage.</summary>
         public Dictionary<string, int> ResourceOverview()
         {
             var totals = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -1120,6 +1120,13 @@ namespace Afterfall.Services
                 }
             }
             Add(Player.Inventory);
+            for (int i = Player.Inventory.SlotCount; i < Player.Inventory.SlotsAtHand; i++)
+            {
+                ItemStack worn = Player.Inventory.GetSlot(i);
+                if (worn.IsEmpty) continue;
+                totals.TryGetValue(worn.ItemId, out int c);
+                totals[worn.ItemId] = c + worn.Quantity;
+            }
             foreach (Structure s in World.Structures.Values)
                 if (s.PlayerBuilt && s.IsComplete) Add(s.Storage);
             foreach (ColonistState c in World.Colonists.Values)
@@ -1133,7 +1140,7 @@ namespace Afterfall.Services
         {
             ItemDefinition eq = EquippedItem;
             if (eq?.Tool != null && eq.Tool.Type == type) return true;
-            for (int i = 0; i < Player.Inventory.SlotCount; i++)
+            for (int i = 0; i < Player.Inventory.SlotsAtHand; i++)
             {
                 ItemStack st = Player.Inventory.GetSlot(i);
                 if (st.IsEmpty) continue;

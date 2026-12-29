@@ -81,16 +81,20 @@ namespace Afterfall.Presentation.UI
         }
 
         /// <summary>
-        /// Adds a route's stretches that come near the rectangle (0, 0)–(<paramref name="w"/>, <paramref name="h"/>)
-        /// of <paramref name="view"/>, skipping points closer than 2 px (no allocation: the minimap calls it every frame).
+        /// Adds what is still to go of a route, from <paramref name="along"/> metres on it, where it comes near the rectangle
+        /// (0, 0)–(<paramref name="w"/>, <paramref name="h"/>) of <paramref name="view"/>, skipping points closer than 2 px (no
+        /// allocation: the minimap calls it every frame).
         /// </summary>
-        public void AddRoute(IReadOnlyList<Afterfall.Core.Vec3> route, Afterfall.Domain.World.MapView view, float w, float h, float margin = 30f)
+        public void AddRoute(Afterfall.Domain.World.RoadRoute way, float along, Afterfall.Domain.World.MapView view, float w, float h, float margin = 30f)
         {
+            List<Afterfall.Core.Vec3> route = way.Points;
+            if (route.Count < 2) return;
             Vector2 prev = default;
             bool havePrev = false, drawn = false;
-            for (int i = 0; i < route.Count; i++)
+            for (int i = way.Next(along) - 1; i < route.Count; i++)
             {
-                view.WorldToScreen(route[i].X, route[i].Z, out float sx, out float sy);
+                Afterfall.Core.Vec3 at = havePrev ? route[i] : way.At(along);
+                view.WorldToScreen(at.X, at.Z, out float sx, out float sy);
                 var s = new Vector2(sx, sy);
                 if (havePrev)
                 {

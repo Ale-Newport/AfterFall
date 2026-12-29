@@ -16,6 +16,10 @@ namespace Afterfall.Persistence
         /// <summary>Written by a later version of the game, which this one cannot load.</summary>
         public bool FromNewerVersion { get; set; }
 
+        /// <summary>Why it cannot be loaded as it is, for the player; "" when it can.</summary>
+        public string Problem => FromNewerVersion ? "Made by a newer version of the game: update to load it."
+            : !Readable ? "Damaged; its backup may still load." : "";
+
         /// <summary>The run it belongs to, by its header or else its name; "" for saves made before runs.</summary>
         public string RunId => !string.IsNullOrEmpty(Header?.RunId) ? Header.RunId : RunSlots.RunOf(Slot);
     }

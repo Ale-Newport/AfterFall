@@ -112,8 +112,7 @@ namespace Afterfall.Presentation.UI
             foreach (PowerNetworkInfo n in nets)
             {
                 if (n.Members.Count == 0) continue;
-                string storage = n.StorageCapacityJoules > 0 ? $", battery {n.StoredJoules / n.StorageCapacityJoules * 100:0}%" : "";
-                lines.Add($"Grid {n.Id}: supply up to {UiKit.Watts(n.CapacityWatts)} / demand {UiKit.Watts(n.DemandWatts)}{storage}\n  {n.Status}");
+                lines.Add($"Grid {n.Id}: {PowerWords.Supply(n)}\n  {n.Status}");
             }
             _power.text = lines.Count == 0 ? "No electrical network yet." : string.Join("\n", lines);
             UiKit.SetClass(_power, "warn", nets.Any(n => n.UnpoweredConsumers > 0));
@@ -203,7 +202,8 @@ namespace Afterfall.Presentation.UI
             _selStatus.text = TacticalController.StatusLine(_gc, s);
             UiKit.SetClass(_selStatus, "bad", TacticalController.IsBlocked(s));
             var detail = new List<string> { $"Condition {s.Health:0}/{def.MaxHealth:0}" };
-            if (s.Power != null) detail.Add($"Power: {(s.Power.Powered ? "connected and powered" : s.Power.Reason)} (grid {s.Power.NetworkId})");
+            string power = s.Power == null ? "" : PowerWords.Standing(s.Power, _selStatus.text);
+            if (power.Length > 0) detail.Add(power);
             if (!s.IsComplete)
             {
                 var remaining = _gc.Session.Construction.RemainingCost(s);
@@ -313,7 +313,9 @@ namespace Afterfall.Presentation.UI
             _ui.Hud?.KeepClear(_names);
             foreach (VisualElement message in _ui.Toasts.Children()) KeepFree(message);
 
-            Ask(0, "You", "overlay-label--good", _gc.Player.transform.position + Vector3.up * 2.5f, SceneLabels.Rank.Chosen);
+            Vector3 me = _gc.Player.transform.position;
+            KeepFigure(me);
+            Ask(0, "You", "overlay-label--good", me + Vector3.up * 2.5f, SceneLabels.Rank.Chosen);
             EntityId selected = _gc.Tactical.Selected;
             foreach (Structure s in world.Structures.Values)
             {
@@ -372,11 +374,22 @@ namespace Afterfall.Presentation.UI
                 _names.KeepFree(new PanelRect(r.x, r.y, r.width, r.height));
             }
 
+            // The survivor and the ring round them stay in sight below their name.
+            void KeepFigure(Vector3 feet)
+            {
+                if (cam.WorldToScreenPoint(feet).z < 0f) return;
+                Vector2 foot = OnPanel(cam.WorldToScreenPoint(feet)), name = OnPanel(cam.WorldToScreenPoint(feet + Vector3.up * 2.5f));
+                float half = Mathf.Abs(OnPanel(cam.WorldToScreenPoint(feet + cam.transform.right * 0.9f)).x - foot.x), top = name.y + SceneLabels.Line + 4f;
+                _names.KeepFree(new PanelRect(foot.x - half, top, half * 2f, foot.y + half * 0.7f - top));
+            }
+
+            Vector2 OnPanel(Vector3 screen) => RuntimePanelUtils.ScreenToPanel(panel, new Vector2(screen.x, Screen.height - screen.y));
+
             void Ask(long key, string text, string look, Vector3 at, SceneLabels.Rank rank)
             {
                 Vector3 sp = cam.WorldToScreenPoint(at);
                 if (sp.z < 0f) return;
-                Vector2 p = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(sp.x, Screen.height - sp.y));
+                Vector2 p = OnPanel(sp);
                 _names.Add(key, text, p.x, p.y, rank);
                 _asked.Add((text, look));
             }

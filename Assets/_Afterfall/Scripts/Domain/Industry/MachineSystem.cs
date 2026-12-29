@@ -6,6 +6,7 @@ using Afterfall.Domain.Content;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Power;
 using Afterfall.Domain.Technology;
 using Afterfall.Domain.World;
 
@@ -291,7 +292,7 @@ namespace Afterfall.Domain.Industry
             return string.Join(", ", parts);
         }
 
-        private static bool IsUnallocated(string reason) => string.IsNullOrEmpty(reason) || reason == "Not requested";
+        private static bool IsUnallocated(string reason) => string.IsNullOrEmpty(reason) || reason == PowerState.NotRequested;
 
         private static void SetStatus(MachineState m, MachineStatus status, string detail)
         {

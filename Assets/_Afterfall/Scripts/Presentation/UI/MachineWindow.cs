@@ -26,7 +26,9 @@ namespace Afterfall.Presentation.UI
         private readonly EntityId _id;
         private readonly Label _status, _facts, _carried;
         private readonly Bar _progress;
-        private readonly ItemSlot[] _input, _fuel, _output, _bag;
+        private readonly ItemSlot[] _input, _fuel, _output, _bag, _onBack;
+        private readonly Label _onBackHead;
+        private int _onBackShown = -1;
         private readonly Button _toggle, _repair, _cook;
         private Label _burns;
 
@@ -85,8 +87,10 @@ namespace Afterfall.Presentation.UI
             bagHead.Add(UiKit.Text("Your backpack", "subtitle"));
             _carried = bagHead.Put(UiKit.Text("", "muted", "pane-facts"));
             _bag = Grid(work, PlayerState.BackpackSlots, PlayerState.HotbarSize, (sl, e) => Load(sl.Index, e.shiftKey));
-            AddNote(s.Machine != null ? "Click a stack in your backpack to load it, or one in the machine to take it out; shift-click loads half of it."
-                : "Click a stack in your backpack to put it in, or the fuel to take it out; shift-click puts in half of it.");
+            _onBackHead = work.Put(UiKit.Text("", "subtitle"));
+            _onBack = Grid(work, PlayerState.HotbarSize * 4, 0, (sl, e) => Load(Gc.Session.Player.Inventory.SlotCount + sl.Index, e.shiftKey));
+            AddNote(s.Machine != null ? "Click a stack you carry to load it, or one in the machine to take it out; shift-click loads half of it."
+                : "Click a stack you carry to put it in, or the fuel to take it out; shift-click puts in half of it.");
         }
 
         private static string Title(GameController gc, EntityId id)
@@ -113,7 +117,7 @@ namespace Afterfall.Presentation.UI
         }
 
         internal override SlotAction SlotDoes(ItemSlot slot) =>
-            _bag != null && System.Array.IndexOf(_bag, slot) >= 0 ? SlotAction.PutIn : SlotAction.TakeOut;
+            _bag != null && (System.Array.IndexOf(_bag, slot) >= 0 || System.Array.IndexOf(_onBack, slot) >= 0) ? SlotAction.PutIn : SlotAction.TakeOut;
 
         private void Take(Inventory from, int slot)
         {
@@ -175,7 +179,24 @@ namespace Afterfall.Presentation.UI
             else if (s.Battery != null) RefreshBattery(s, def);
             if (_bag == null) return;
             Fill(_bag, Gc.Session.Player.Inventory, items);
+            RefreshOnBack(Gc.Session.Player.Inventory, items);
             LootPane.Weigh(Gc, _carried);
+        }
+
+        /// <summary>What the worn bag holds goes in from there: it is at hand like the backpack.</summary>
+        private void RefreshOnBack(Inventory bag, ItemCatalog items)
+        {
+            int inside = bag.SlotsAtHand - bag.SlotCount;
+            if (inside != _onBackShown)
+            {
+                _onBackShown = inside;
+                UiKit.Show(_onBackHead, inside > 0);
+                UiKit.Show(_onBack[0].parent, inside > 0);
+                for (int i = 0; i < _onBack.Length; i++) UiKit.Show(_onBack[i], i < inside);
+            }
+            if (inside == 0) return;
+            _onBackHead.text = $"In the {Name(Gc.Session.WornBag.ItemId)} on your back";
+            for (int i = 0; i < _onBack.Length && i < inside; i++) _onBack[i].Set(bag.GetSlot(bag.SlotCount + i), items);
         }
 
         private void Say(string status, string tone)
@@ -196,7 +217,7 @@ namespace Afterfall.Presentation.UI
             // The description of most machines says how much power they take, and the line of state when it is not there.
             string watts = UiKit.Watts(def.Machine.PowerWatts);
             string power = def.Machine.PowerWatts <= 0f ? ""
-                : (def.Description.Contains(watts) ? "" : $"Needs {watts} while it works. ") + (s.Power != null && s.Power.Powered ? "It has power. " : "");
+                : (def.Description.Contains(watts.Replace('\u00A0', ' ')) ? "" : $"Needs {watts} while it works. ") + (s.Power != null && s.Power.Powered ? "It has power. " : "");
             string crates = def.Machine.AutoTransferRange > 0 ? $"Takes what it needs from storage crates within {def.Machine.AutoTransferRange:0.#} m and puts its products there." : "";
             _facts.text = $"{Gc.Input.Hint(def.Description)}\n{power}{crates}";
             if (_burns != null) _burns.text = FuelWords.Furnace(m.FuelBurnRemaining, Loaded(m.Fuel, items));

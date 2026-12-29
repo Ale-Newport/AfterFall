@@ -196,7 +196,7 @@ namespace Afterfall.Services
             VehicleDefinition def = Def(v);
             if (v.Hotwired || v.KeyInIgnition || VehicleRules.HasKey(Player.Inventory, v)) return false;
             chance = VehicleRules.HotwireChance(v, def, _s.World.Tech.IsUnlocked("electricity"), _s.Bonus(Mod.HotwireChance));
-            if (Player.Inventory.Count(VehicleRules.HotwireTool) <= 0) reason = "needs a screwdriver";
+            if (Player.Inventory.Available(VehicleRules.HotwireTool) <= 0) reason = "needs a screwdriver";
             else if (Player.Inventory.Available(VehicleRules.HotwireWire) <= 0) reason = "needs copper wire";
             return true;
         }
@@ -230,26 +230,26 @@ namespace Afterfall.Services
             float capacity = VehicleFitRules.FuelCapacity(v, def, _s.Content.Items);
             float room = capacity - v.Fuel;
             if (room < 1f) return OpResult.Fail("full", "The tank is full.");
-            if (!CanGoesIn(inv, room, out int over, out int spareSlot))
+            if (!CanGoesIn(inv, room, out int over))
                 return OpResult.Fail("overflow", $"The tank only takes {room:0.0} L and a can holds {VehicleRules.LitresPerCan:0} L. Carry a jerrycan with room for the rest, or pour from a jerrycan.");
             if (over <= 0) return VehicleRules.Refuel(v, def, inv);
             float poured = VehicleRules.LitresPerCan - over / (float)FuelRules.Dl;
             inv.TryRemove(VehicleRules.FuelItem, 1);
             v.Fuel += poured;
-            FuelRules.ChangeCan(inv, spareSlot, over);
+            // Looked for again: in a worn bag it has moved up into the place of the can.
+            FuelRules.ChangeCan(inv, FuelRules.CanWithRoom(inv), over);
             return OpResult.Success($"Poured in {poured:0.0} L ({v.Fuel:0}/{capacity:0} L); the other {over / (float)FuelRules.Dl:0.0} L went into your jerrycan.");
         }
 
         /// <summary>
         /// Whether a sealed can may be emptied into a tank with so much <paramref name="room"/> (L): what is <paramref name="over"/> (dl)
-        /// has to fit into the jerrycan at <paramref name="spareSlot"/>.
+        /// has to fit into the first jerrycan with room.
         /// </summary>
-        private static bool CanGoesIn(Inventory inv, float room, out int over, out int spareSlot)
+        private static bool CanGoesIn(Inventory inv, float room, out int over)
         {
-            spareSlot = -1;
             over = (int)Math.Round(VehicleRules.LitresPerCan * FuelRules.Dl) - (int)Math.Floor(room * FuelRules.Dl);
             if (over <= 0) return true;
-            spareSlot = FuelRules.CanWithRoom(inv);
+            int spareSlot = FuelRules.CanWithRoom(inv);
             return spareSlot >= 0 && FuelRules.CanCapacityDl(inv.Catalog) - (int)Math.Round(FuelRules.CanLitres(inv.GetSlot(spareSlot)) * FuelRules.Dl) >= over;
         }
 
@@ -259,7 +259,7 @@ namespace Afterfall.Services
             float room = VehicleFitRules.FuelCapacity(v, def, _s.Content.Items) - v.Fuel;
             if (room < 1f) return "The tank is full";
             if (Player.Inventory.Available(VehicleRules.FuelItem) <= 0) return "No sealed fuel can to pour in";
-            return CanGoesIn(Player.Inventory, room, out _, out _) ? ""
+            return CanGoesIn(Player.Inventory, room, out _) ? ""
                 : $"Room for {room:0.0} L, and a can holds {VehicleRules.LitresPerCan:0} L: carry a jerrycan for the rest";
         }
 
@@ -267,6 +267,12 @@ namespace Afterfall.Services
         public string HitchProblem(VehicleState v, VehicleDefinition def) =>
             TowerFor(v, def) == null ? $"To tow it, park a vehicle with its back within {TowRules.HitchReach:0.#} m of this one's front"
             : !ToolActions.Find(TowRules.Action, new[] { Player.Inventory }).Found ? "To tow it, carry a heavy chain, a chain with a hook or a large hook" : "";
+
+        /// <summary>What it takes to pump the tyres now, short enough for a button; "" when it can be done.</summary>
+        public string PumpProblem(VehicleState v) => VehicleFitRules.PumpProblem(v, _s.ToolSources());
+
+        /// <summary>What it takes to clip a battery charger on now, short enough for a button; "" when it can be done.</summary>
+        public string ChargerProblem(VehicleState v, VehicleDefinition def) => VehicleFitRules.ChargerProblem(v, def, Player.Inventory, PowerNear(v) != null);
 
         public OpResult Repair(EntityId id, VehicleComponent c)
         {

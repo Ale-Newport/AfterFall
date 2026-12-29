@@ -189,10 +189,10 @@ namespace Afterfall.Services
 
         private bool Burns(ItemStack st) => !st.IsEmpty && _s.Content.Items.Get(st.ItemId).BurnSeconds > 0f;
 
-        /// <summary>Whether the backpack has fuel for the machine besides what the recipe being judged takes out of it.</summary>
+        /// <summary>Whether the backpack or a worn bag has fuel for the machine besides what the recipe being judged takes out of it.</summary>
         private bool BagBurns(MachineState m, Inventory bag)
         {
-            for (int i = 0; i < bag.SlotCount; i++)
+            for (int i = 0; i < bag.SlotsAtHand; i++)
             {
                 ItemStack st = bag.GetSlot(i);
                 if (Burns(st) && m.Fuel.Accepts(st.ItemId) && bag.Available(st.ItemId) > Outside(st.ItemId) - InCrates(st.ItemId)) return true;

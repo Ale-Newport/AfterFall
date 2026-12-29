@@ -84,7 +84,7 @@ namespace Afterfall.Domain.Items
         public static bool HasKey(Inventory inv, ItemCatalog items, string lockId)
         {
             if (inv == null || string.IsNullOrEmpty(lockId)) return false;
-            for (int i = 0; i < inv.SlotCount; i++)
+            for (int i = 0; i < inv.SlotsAtHand; i++)
             {
                 ItemStack st = inv.GetSlot(i);
                 if (st.IsEmpty || st.Tag != lockId) continue;
@@ -215,8 +215,8 @@ namespace Afterfall.Domain.Items
         }
 
         /// <summary>
-        /// Cuts a key blank from the backpack into a copy of the key in <paramref name="keySlot"/> with a file, or at a key
-        /// cutting machine with power (<paramref name="machine"/>, <see cref="FurnitureRules.KeyCutterStation"/>), which needs none.
+        /// Cuts a key blank from the backpack or the worn bag into a copy of the key in <paramref name="keySlot"/> with a file, or
+        /// at a key cutting machine with power (<paramref name="machine"/>, <see cref="FurnitureRules.KeyCutterStation"/>), which needs none.
         /// </summary>
         public static OpResult CopyKey(Inventory bag, int keySlot, ToolRef file, bool machine = false)
         {
@@ -224,13 +224,24 @@ namespace Afterfall.Domain.Items
             if (key.IsEmpty || !bag.Catalog.TryGet(key.ItemId, out ItemDefinition def) || !IsKey(def) || string.IsNullOrEmpty(key.Tag))
                 return OpResult.Fail("not_key", "Choose a key to copy.");
             int blank = -1;
-            for (int i = 0; i < bag.SlotCount && blank < 0; i++)
+            for (int i = 0; i < bag.SlotsAtHand && blank < 0; i++)
                 if (!bag.GetSlot(i).IsEmpty && bag.Catalog.TryGet(bag.GetSlot(i).ItemId, out ItemDefinition b) && IsBlank(b)) blank = i;
             if (blank < 0) return OpResult.Fail("no_blank", "You need a key blank to cut the copy from.");
             if (!machine && !file.Found) return OpResult.Fail("no_tool", "You need a file, or a key cutting machine with power, to cut the copy.");
-            bag.TakeFromSlot(blank, 1);
-            if (!machine) ToolActions.Wear(file);
-            if (!bag.TryAddStack(new ItemStack(key.ItemId, 1, 0, key.Tag))) return OpResult.Fail("inventory_full", "No room for the copy.");
+            int stacks = bag.SlotsAtHand;
+            ItemStack taken = bag.TakeFromSlot(blank, 1);
+            if (taken.IsEmpty) return OpResult.Fail("reserved", "The key blank is set aside.");
+            if (!bag.TryAddStack(new ItemStack(key.ItemId, 1, 0, key.Tag)))
+            {
+                bag.PutBack(taken);
+                return OpResult.Fail("inventory_full", "No room for the copy.");
+            }
+            if (!machine)
+            {
+                // With the last blank gone out of the bag, a file behind it there has moved up.
+                if (ReferenceEquals(file.Inventory, bag) && blank < file.Slot && bag.SlotsAtHand < stacks) file.Slot--;
+                ToolActions.Wear(file);
+            }
             return OpResult.Success($"Cut a copy of the key to {AddressWords.Shown(key.Tag)}" + (machine ? " on the key cutting machine." : "."));
         }
 
@@ -255,7 +266,8 @@ namespace Afterfall.Domain.Items
 
         private static void RemoveKeys(Inventory bag, string lockId)
         {
-            for (int i = 0; i < bag.SlotCount; i++)
+            // From the last on: what lies in a worn bag moves up when something before it goes.
+            for (int i = bag.SlotsAtHand - 1; i >= 0; i--)
             {
                 ItemStack st = bag.GetSlot(i);
                 if (!st.IsEmpty && st.Tag == lockId && bag.Catalog.TryGet(st.ItemId, out ItemDefinition d) && IsKey(d)) bag.TakeFromSlot(i, st.Quantity);

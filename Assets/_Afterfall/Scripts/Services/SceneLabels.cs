@@ -55,12 +55,12 @@ namespace Afterfall.Services
             public bool Shown;
         }
 
-        // How far a name moves: lines up or down, and parts of its width to the side. After the first ones, only what matters goes on.
+        // How far a name moves: lines up or down, and parts of its width to the side. Down comes late: there stands what it names. After the first ones, only what matters goes on.
         private const int Near = 13;
 
         private static readonly (int Rows, float Aside)[] Spots =
         {
-            (0, 0f), (-1, 0f), (1, 0f), (0, 0.55f), (0, -0.55f), (-2, 0f), (2, 0f), (-1, 0.55f), (-1, -0.55f), (1, 0.55f), (1, -0.55f), (-3, 0f), (3, 0f),
+            (0, 0f), (-1, 0f), (0, 0.55f), (0, -0.55f), (-1, 0.55f), (-1, -0.55f), (-2, 0f), (1, 0f), (2, 0f), (1, 0.55f), (1, -0.55f), (-3, 0f), (3, 0f),
             (-2, 0.55f), (-2, -0.55f), (2, 0.55f), (2, -0.55f), (-4, 0f), (4, 0f), (-3, 0.55f), (-3, -0.55f), (3, 0.55f), (3, -0.55f), (0, 1.1f), (0, -1.1f),
             (-1, 1.1f), (-1, -1.1f), (1, 1.1f), (1, -1.1f), (-5, 0f), (5, 0f), (-2, 1.1f), (-2, -1.1f), (2, 1.1f), (2, -1.1f), (-4, 0.55f), (-4, -0.55f), (4, 0.55f), (4, -0.55f),
             (-3, 1.1f), (-3, -1.1f), (3, 1.1f), (3, -1.1f), (-6, 0f), (6, 0f), (-5, 1.1f), (-5, -1.1f), (5, 1.1f), (5, -1.1f), (-7, 0f), (7, 0f), (0, 1.7f), (0, -1.7f), (-2, 1.7f), (-2, -1.7f), (2, 1.7f), (2, -1.7f)

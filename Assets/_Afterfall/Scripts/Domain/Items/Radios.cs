@@ -67,7 +67,7 @@ namespace Afterfall.Domain.Items
         {
             int best = -1;
             float bestCharge = 0.5f;
-            for (int i = 0; i < inv.SlotCount; i++)
+            for (int i = 0; i < inv.SlotsAtHand; i++)
             {
                 ItemStack st = inv.GetSlot(i);
                 if (st.IsEmpty || st.ItemId != CarBatteryItem) continue;

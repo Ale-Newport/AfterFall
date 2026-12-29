@@ -368,10 +368,37 @@ namespace Afterfall.Presentation
             yield return Seconds(1f);
         }
 
+        /// <summary>The person one could speak to now stands clear of the box that says so.</summary>
+        private void HudPerson(GameController gc, string when)
+        {
+            VisualElement box = HudShown(gc.Ui.Hud.Root, "hud-prompt").FirstOrDefault();
+            if (!(gc.PersonAhead is Vector3 chest) || box == null)
+            {
+                Line($"{when}: nobody stands before the survivor");
+                return;
+            }
+            Camera cam = gc.CameraRig.Camera;
+            float shoulder = cam.WorldToViewportPoint(chest + cam.transform.right * 0.45f).x * gc.Ui.Hud.Root.worldBound.width;
+            Check(box.worldBound.xMin >= shoulder && box.worldBound.xMax <= gc.Ui.Hud.Root.worldBound.width, $"{when}: the box begins at {box.worldBound.xMin:0}, right of their shoulder at {shoulder:0}: {gc.CurrentPrompt}");
+        }
+
+        /// <summary>The line of keys at the top lies on its dark backing from end to end.</summary>
+        private void HudModeLine(GameController gc, string when)
+        {
+            var line = HudShown(gc.Ui.Hud.Root, "hud-mode").FirstOrDefault() as Label;
+            if (line == null)
+            {
+                Line($"FAIL: {when}: no line of keys at the top");
+                return;
+            }
+            Vector2 text = line.MeasureTextSize(line.text, line.contentRect.width, VisualElement.MeasureMode.AtMost, 0f, VisualElement.MeasureMode.Undefined);
+            Check(text.x <= line.contentRect.width + 1f && text.y <= line.contentRect.height + 1f, $"{when}: the line of keys ({text.x:0} x {text.y:0}) fits its box ({line.contentRect.width:0} x {line.contentRect.height:0})");
+        }
+
         /// <summary>Each key in the row stands on one line with what it does.</summary>
         private void HudKeys(GameController gc, string when)
         {
-            List<VisualElement> lines = HudShown(gc.Ui.Hud.Root, "prompt-line");
+            List<VisualElement> lines = HudShown(gc.Ui.Hud.Root, "prompt-words");
             var split = lines.Where(l => l.childCount > 1 && Mathf.Abs(l[0].worldBound.center.y - l[1].worldBound.center.y) > 6f).Select(l => HudText(l[1])).ToList();
             Check(lines.Count > 1 && split.Count == 0, $"{when}: {lines.Count} keys, each beside what it does{(split.Count > 0 ? ", but not " + string.Join(", ", split) : "")}: {gc.CurrentPrompt}");
         }

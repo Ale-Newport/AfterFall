@@ -94,6 +94,7 @@ namespace Afterfall.Presentation
             VisualElement window = gc.Ui.CurrentWindow.Root;
             int cards = window.Query<VisualElement>(className: "run").ToList().Count;
             Check(cards == runs.Count, $"The load screen shows {cards} runs, each with its day, place and time played");
+            Check(window.Query<Label>(className: "warn").ToList().Any(l => l.text.Contains("newer version")), "The run whose save cannot be loaded says why on its card");
             yield return Capture("runs_01_load_screen");
             RunsClick(window, b => b.text == $"All saves ({mine?.Saves.Count})");
             yield return Seconds(0.4f);
@@ -294,6 +295,8 @@ namespace Afterfall.Presentation
             float gap = Vec3.Distance(s.Player.Position, bed.Position);
             bool floor = Physics.Raycast(stands + Vector3.up, Vector3.down, 2.5f, ~0, QueryTriggerInteraction.Ignore);
             Check(!gc.Respawning && gap < 5f && floor, $"Woke up {gap:0.0} m from the bed on solid ground, {took:0.0} s later");
+            RoadRoute way = s.Routes.Route;
+            if (way != null) Check(Vec3.DistanceXZ(way.Points[0], s.Player.Position) < 40f, $"The way to the waypoint begins {Vec3.DistanceXZ(way.Points[0], s.Player.Position):0} m from the bed, not where the survivor died");
             yield return Capture("runs_09_awake_beside_the_bed");
         }
 

@@ -168,16 +168,26 @@ namespace Afterfall.Tests
             c.Position = p;
             Assert.IsTrue(s.Recruit(c.Id).Ok);
 
-            TestSupport.Run(s, 40, 0.1);
+            var jobs = new System.Collections.Generic.HashSet<string>();
+            void Work()
+            {
+                for (int i = 0; i < 40; i++)
+                {
+                    TestSupport.Run(s, 1, 0.1);
+                    foreach (Afterfall.Domain.Colony.Job j in s.World.Jobs.Values) jobs.Add(j.Description);
+                }
+            }
+            Work();
             Assert.IsTrue(plot.Crop.Planted, "planted with a seed from storage");
             Assert.Greater(plot.Crop.Water, 50f, "watered with a stored water bottle");
             Assert.AreEqual(1, crate.Storage.Count("seed_potato"));
 
             plot.Crop.Growth = 1f;
-            TestSupport.Run(s, 40, 0.1);
+            Work();
             Assert.GreaterOrEqual(crate.Storage.Count("potato"), 3, "the harvest was carried into storage");
             Assert.Less(plot.Crop.Growth, 0.5f, "the ripe crop was harvested");
             Assert.IsTrue(plot.Crop.Planted, "and the bed was replanted with returned seed");
+            CollectionAssert.IsSubsetOf(new[] { "Plant seed potatoes in the planter bed", "Water the planter bed", "Harvest the planter bed" }, jobs, "what the list of jobs says");
         }
     }
 }

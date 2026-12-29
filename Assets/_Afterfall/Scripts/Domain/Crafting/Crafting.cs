@@ -26,7 +26,7 @@ namespace Afterfall.Domain.Crafting
 
         /// <summary>
         /// Whether <paramref name="recipe"/> can be crafted from <paramref name="source"/>. Tools are looked for in
-        /// <paramref name="toolSources"/> (the backpack, then storage within reach), or in <paramref name="source"/> alone.
+        /// <paramref name="toolSources"/> (the backpack with the worn bag, then storage within reach), or in <paramref name="source"/> alone.
         /// </summary>
         public static CraftCheck Check(RecipeDefinition recipe, Inventory source, TechnologyState tech, ICollection<string> stationsInRange, TechnologyService techService = null,
             IReadOnlyList<Inventory> toolSources = null)
@@ -68,6 +68,20 @@ namespace Afterfall.Domain.Crafting
             }
             check.CanCraft = !check.StationMissing && check.Missing.Count == 0 && check.MissingTools.Count == 0;
             return check;
+        }
+
+        /// <summary>
+        /// What is said when a craft by hand is done: "Crafted Rope." where the recipe is called by what it makes, else what came
+        /// of it, "Done: Bowl of Stew ×2." (the recipe is called "Serve Pot of Stew into bowls").
+        /// </summary>
+        public static string Finished(RecipeDefinition r, ItemCatalog items)
+        {
+            if (r.Outputs.Count == 0) return $"Done: {r.Name}.";
+            string made = items.NameOf(r.Outputs[0].ItemId);
+            if (r.Name.StartsWith(made, StringComparison.OrdinalIgnoreCase)) return $"Crafted {Names.Counted(r.Outputs[0].Quantity, made)}.";
+            var all = new List<string>();
+            foreach (ItemAmount o in r.Outputs) all.Add(Names.Counted(o.Quantity, items.NameOf(o.ItemId)));
+            return $"Done: {string.Join(", ", all)}.";
         }
 
         public static string StationName(string station)
@@ -150,7 +164,7 @@ namespace Afterfall.Domain.Crafting
             return recipe;
         }
 
-        /// <summary>Cancels a queued job and refunds its inputs (fails without changes if they do not fit).</summary>
+        /// <summary>Cancels a queued job and refunds its inputs, into the worn bag when the backpack is full (fails without changes if they fit in neither).</summary>
         public OpResult Cancel(int index, Inventory inventory, IReadOnlyDictionary<string, RecipeDefinition> recipes)
         {
             if (index < 0 || index >= Jobs.Count) return OpResult.Fail("invalid", "No such job.");
@@ -159,7 +173,7 @@ namespace Afterfall.Domain.Crafting
                 Jobs.RemoveAt(index);
                 return OpResult.Success();
             }
-            if (!inventory.TryAddAll(recipe.Inputs)) return OpResult.Fail("no_space", "Not enough room to refund the ingredients.");
+            if (!inventory.PutBackAll(recipe.Inputs)) return OpResult.Fail("no_space", "Not enough room to refund the ingredients.");
             Jobs.RemoveAt(index);
             return OpResult.Success($"Canceled {recipe.Name}");
         }

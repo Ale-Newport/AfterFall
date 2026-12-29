@@ -54,7 +54,8 @@ namespace Afterfall.Presentation.UI
 
             _clock = Root.Put(UiKit.Div("hud-top")).Put(UiKit.Text("", "hud-clock"));
             _clock.parent.pickingMode = PickingMode.Ignore;
-            _mode = Root.Put(UiKit.Text("", "hud-mode"));
+            _mode = Root.Put(UiKit.Div("hud-mode-line")).Put(UiKit.Text("", "hud-mode"));
+            _mode.parent.pickingMode = PickingMode.Ignore;
             _warnings = Root.Put(UiKit.Text("", "hud-warning", "warn"));
             _crosshair = Root.Put(UiKit.Div("hud-crosshair"));
             Waypoint = new WaypointIndicator(gc);
@@ -119,7 +120,7 @@ namespace Afterfall.Presentation.UI
             {
                 _iconInventory = pack;
                 _iconVersion = pack.Version;
-                for (int i = 0; i < pack.SlotCount; i++)
+                for (int i = 0; i < pack.SlotsAtHand; i++)
                 {
                     ItemStack stack = pack.GetSlot(i);
                     if (!stack.IsEmpty && items.TryGet(stack.ItemId, out var def)) ItemIcons.Request(items, def);
@@ -149,7 +150,7 @@ namespace Afterfall.Presentation.UI
             else _mode.text = "";
             UiKit.Show(_mode, _mode.text.Length > 0);
             // The keys of the strategic view stand where the hotbar was: at the top its panels leave no room for them.
-            UiKit.SetClass(_mode, "hud-mode--low", tactical);
+            UiKit.SetClass(_mode.parent, "hud-mode-line--low", tactical);
 
             AudioDirector audio = _gc.Audio;
             bool caption = audio != null && Time.unscaledTime < audio.CaptionUntil && !string.IsNullOrEmpty(audio.Caption);
@@ -206,7 +207,7 @@ namespace Afterfall.Presentation.UI
             for (int i = 0; i < def.Cost.Count && i < _costChips.Count; i++)
             {
                 ItemAmount a = def.Cost[i];
-                int have = _gc.Session.Player.Inventory.Count(a.ItemId);
+                int have = _gc.Session.Player.Inventory.Available(a.ItemId);
                 _costChips[i].Set(items.TryGet(a.ItemId, out ItemDefinition d) ? d : null, $"{d?.Name ?? a.ItemId} {have}/{a.Quantity}", have >= a.Quantity ? "good" : "warn");
             }
             PlacementResult r = _gc.Build.LastResult;

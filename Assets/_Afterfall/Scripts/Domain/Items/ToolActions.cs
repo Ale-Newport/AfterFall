@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Afterfall.Domain.Items
 {
-    /// <summary>A tool found for a recipe: the inventory it is in (the backpack or a crate within reach) and its slot.</summary>
+    /// <summary>A tool found for a recipe: the inventory it is in (the backpack with the worn bags, or a crate within reach) and its slot.</summary>
     public struct ToolRef
     {
         public Inventory Inventory;
@@ -15,7 +15,7 @@ namespace Afterfall.Domain.Items
 
     /// <summary>
     /// Tool requirements by action. A requirement names one action ("saw") or alternatives ("carve|cut": a chisel or a
-    /// knife). Tools are looked for in the backpack first, then in storage within reach; one that is not broken counts.
+    /// knife). Tools are looked for in the backpack first, then in the worn bags and in storage within reach; one that is not broken counts.
     /// </summary>
     public static class ToolActions
     {
@@ -39,7 +39,7 @@ namespace Afterfall.Domain.Items
             foreach (Inventory inv in sources)
             {
                 if (inv == null) continue;
-                for (int i = 0; i < inv.SlotCount; i++)
+                for (int i = 0; i < inv.SlotsAtHand; i++)
                 {
                     ItemStack st = inv.GetSlot(i);
                     if (st.IsEmpty || !inv.Catalog.TryGet(st.ItemId, out ItemDefinition d) || !Satisfies(d, requirement)) continue;

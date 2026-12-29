@@ -71,6 +71,35 @@ namespace Afterfall.Tests
             Assert.Greater(storms, 0, "storms happen");
         }
 
+        /// <summary>A save made after days under a held sky, or a jump of the clock: the fronts in between are not told one by one.</summary>
+        [Test]
+        public void AfterAJumpOfTheClock_OnlyTheChangeIsTold([Values(3, 17, 4242)] int seed)
+        {
+            WorldState w = TestSupport.BareWorld(seed);
+            var bus = new EventBus();
+            var weather = new WeatherSystem(w, TestSupport.Content, bus);
+            weather.Tick(1.0);
+            var told = new List<(WeatherKind From, WeatherKind To)>();
+            var notes = new List<string>();
+            bus.Subscribe<WeatherChanged>(e => told.Add((e.From, e.To)));
+            bus.Subscribe<Notification>(e => notes.Add(e.Message));
+            for (int jump = 0; jump < 12; jump++)
+            {
+                WeatherKind before = w.Weather.Kind;
+                told.Clear();
+                notes.Clear();
+                bool felt = w.Weather.ColdSnapAnnounced;
+                w.Clock.Advance(2.5 * w.Clock.DayLengthSeconds);
+                weather.Tick(1.0);
+                Assert.LessOrEqual(told.Count, 1);
+                Assert.LessOrEqual(notes.Count, 2, "the sky as it is, and at most one warning of what comes: " + string.Join(" | ", notes));
+                Assert.IsTrue(felt || !notes.Any(n => n.Contains("cold snap is over")), "a cold snap nobody felt is not over");
+                Assert.AreEqual(before != w.Weather.Kind, told.Count == 1);
+                if (told.Count == 1) Assert.AreEqual((before, w.Weather.Kind), told[0]);
+                Assert.Greater(w.Weather.EndsAt, w.Clock.ElapsedSeconds);
+            }
+        }
+
         [Test]
         public void ColdSnaps_AreScheduledForEvenings_AndForetold()
         {

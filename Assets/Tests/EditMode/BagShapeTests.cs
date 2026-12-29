@@ -32,6 +32,47 @@ namespace Afterfall.Tests
                 Assert.Less(SeenThrough(model.Mesh, view.Normalized(P3.Up)), 0.005f, $"{shape}, looking along {view.X}, {view.Y}, {view.Z}");
         }
 
+        /// <summary>A strap that stands up in a bow over a dark block makes a padlock of the satchel.</summary>
+        [Test]
+        public void TheStrapOfASatchel_HasFallen()
+        {
+            ItemMesh m = ItemShapes.Build(new ItemArt { Shape = "satchel" }).Mesh;
+            float top = m.Positions.Max(p => p.Y), wide = m.Positions.Max(p => p.X) - m.Positions.Min(p => p.X);
+            Assert.Less(top, wide * 0.85f, "it lies wider than it stands");
+            Assert.GreaterOrEqual(m.Positions.Min(p => p.Y), -0.01f, "and on the ground, not in it");
+        }
+
+        /// <summary>A bunch of keys is no bag, whatever its container counts as.</summary>
+        [Test]
+        public void AKeyRing_IsDrawnAsKeysOnARing()
+        {
+            ItemDefinition[] rings = TestSupport.Content.Items.All.Where(d => d.Id.StartsWith("key_ring")).ToArray();
+            Assert.Greater(rings.Length, 10);
+            foreach (ItemDefinition d in rings) Assert.AreEqual("key_ring", d.Art.Shape, d.Id);
+        }
+
+        /// <summary>An empty mug shows its floor deep down, one with a drink the drink in its own colour.</summary>
+        [Test]
+        public void AMug_ShowsWhatIsInIt()
+        {
+            ItemMesh Mug(string id) => ItemShapes.Build(TestSupport.Content.Items.Get(id)).Mesh;
+            Assert.IsFalse(Mug("mug").Triangles.ContainsKey(ItemSurface.Liquid), "nothing in it");
+            ItemMesh full = Mug("hot_drink");
+            Rgba drink = full.Colors[full.Triangles[ItemSurface.Liquid][0]];
+            Assert.Greater(drink.R, drink.B);
+            Assert.Less(drink.R, 0.5f, "coffee is brown, not the red of the second colour");
+        }
+
+        /// <summary>The handle of a frying pan runs out from its rim, in the plane of the pan: across it, it is a mallet.</summary>
+        [Test]
+        public void AFryingPan_LiesInThePlaneOfItsHandle()
+        {
+            ItemMesh m = ItemShapes.Build(new ItemArt { Shape = "pan" }).Mesh;
+            float Span(Func<P3, float> of) => m.Positions.Max(of) - m.Positions.Min(of);
+            Assert.Less(Span(p => p.Y), 0.06f, "a flat thing");
+            Assert.Greater(Span(p => p.X), Span(p => p.Z) * 1.5f, "with a handle");
+        }
+
         [Test]
         public void AnOpenTop_IsFound()
         {

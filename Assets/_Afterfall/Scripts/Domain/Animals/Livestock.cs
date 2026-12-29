@@ -361,7 +361,7 @@ namespace Afterfall.Domain.Animals
             foreach (Inventory inv in sources)
             {
                 if (inv == null) continue;
-                for (int i = 0; i < inv.SlotCount; i++)
+                for (int i = 0; i < inv.SlotsAtHand; i++)
                 {
                     ItemStack st = inv.GetSlot(i);
                     if (st.IsEmpty || !inv.Catalog.TryGet(st.ItemId, out ItemDefinition d) || d.Tool == null || !d.Tool.Can(ShearAction)) continue;
@@ -536,7 +536,7 @@ namespace Afterfall.Domain.Animals
                 return "That is no water dish.";
             ItemState there = dish.SourceState ?? ItemState.Default;
             if (dishDef.Fluid.CapacityMl - there.FluidMl <= 0) return $"The {Names.Common(dishDef.Name)} is full.";
-            for (int i = 0; i < inv.SlotCount; i++)
+            for (int i = 0; i < inv.SlotsAtHand; i++)
             {
                 ItemStack st = inv.GetSlot(i);
                 string fluid = FluidRules.FluidOf(st);
@@ -546,7 +546,7 @@ namespace Afterfall.Domain.Animals
                 return "";
             }
             if (there.Fluid == null || there.Fluid == "water")
-                for (int i = 0; i < inv.SlotCount; i++)
+                for (int i = 0; i < inv.SlotsAtHand; i++)
                     if (!inv.GetSlot(i).IsEmpty && inv.GetSlot(i).ItemId == BottledWater)
                     {
                         slot = i;
@@ -569,10 +569,11 @@ namespace Afterfall.Domain.Animals
             if (st.ItemId == BottledWater)
             {
                 // A bottle is poured out whole (what does not fit runs over) and leaves an empty bottle.
-                if (inv.TakeFromSlot(i, 1).IsEmpty) return OpResult.Fail("reserved", "The water is set aside.");
+                ItemStack bottle = inv.TakeFromSlot(i, 1);
+                if (bottle.IsEmpty) return OpResult.Fail("reserved", "The water is set aside.");
                 if (!inv.TryAdd(EmptyBottle, 1))
                 {
-                    inv.TryAdd(BottledWater, 1);
+                    inv.PutBack(bottle);
                     return OpResult.Fail("inventory_full", "Make room for the empty bottle first.");
                 }
                 int poured = Math.Min(room, BottleMl);
@@ -616,7 +617,7 @@ namespace Afterfall.Domain.Animals
         internal static int FindUse(Inventory inv, string use)
         {
             if (inv == null) return -1;
-            for (int i = 0; i < inv.SlotCount; i++)
+            for (int i = 0; i < inv.SlotsAtHand; i++)
             {
                 ItemStack st = inv.GetSlot(i);
                 if (!st.IsEmpty && inv.Catalog.TryGet(st.ItemId, out ItemDefinition d) && UseOf(d) == use) return i;

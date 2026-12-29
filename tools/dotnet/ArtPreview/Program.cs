@@ -388,7 +388,8 @@ internal static class Program
         int seed = int.TryParse(seedText, out int s) ? s : 20261107;
         int version = int.TryParse(versionText, out int v) ? v : 1;
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        var layout = Afterfall.Domain.World.WorldGenerator.Generate(seed, version);
+        // "coast": the Kessel Coast as a new game has it.
+        var layout = versionText == "coast" ? Afterfall.Domain.World.WorldGenerator.Generate(seed, 3, coast: true, northbridge: true, hillside: true) : Afterfall.Domain.World.WorldGenerator.Generate(seed, version);
         var features = Afterfall.Domain.World.MapFeatures.Build(layout);
         long gen = sw.ElapsedMilliseconds;
         int res = layout.Size > 1000f ? 2048 : 1024;

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Afterfall.Core;
+using Afterfall.Services;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -21,6 +22,7 @@ namespace Afterfall.Presentation.UI
         private readonly List<PromptRow> _promptRows = new List<PromptRow>();
         private readonly List<PromptLine> _promptLines = new List<PromptLine>();
         private string _promptShown = "";
+        private float _promptLeft = PromptPlace.Usual;
 
         private void BuildPrompt()
         {
@@ -32,6 +34,7 @@ namespace Afterfall.Presentation.UI
         private void RefreshPrompt(string prompt)
         {
             prompt = _gc.Input.Hint(prompt) ?? "";
+            if (prompt.Length > 0) BesideThePerson();
             if (prompt == _promptShown) return;
             _promptShown = prompt;
             PromptText.Split(prompt, _promptLines);
@@ -59,11 +62,29 @@ namespace Afterfall.Presentation.UI
             UiKit.Show(_prompt, _promptLines.Count > 0);
         }
 
+        /// <summary>Who is spoken to stays in sight: the box moves to the right of them.</summary>
+        private void BesideThePerson()
+        {
+            float edge = 0f, wide = Root.worldBound.width;
+            if (_gc.PersonAhead is Vector3 chest)
+            {
+                Camera cam = _gc.CameraRig.Camera;
+                Vector3 shoulder = cam.WorldToViewportPoint(chest + cam.transform.right * 0.45f);
+                if (shoulder.z > 0f) edge = shoulder.x;
+            }
+            float left = PromptPlace.Left(edge, _promptLeft, wide > 1f ? PromptPlace.Widest / wide : 0f);
+            if (left == _promptLeft) return;
+            _promptLeft = left;
+            // The row of keys at the wheel has a place of its own, and nobody is spoken to from there.
+            _prompt.style.left = left > PromptPlace.Usual ? new StyleLength(Length.Percent(left * 100f)) : new StyleLength(StyleKeyword.Null);
+        }
+
         private PromptRow NewRow()
         {
             var row = new PromptRow { Root = _prompt.Put(UiKit.Div("prompt-line")) };
-            row.Key = row.Root.Put(UiKit.Text("", "prompt-key"));
-            row.Text = row.Root.Put(UiKit.Text("", "prompt-text"));
+            VisualElement words = row.Root.Put(UiKit.Div("prompt-words"));
+            row.Key = words.Put(UiKit.Text("", "prompt-key"));
+            row.Text = words.Put(UiKit.Text("", "prompt-text"));
             row.Track = row.Root.Put(UiKit.Div("prompt-track"));
             row.Fill = row.Track.Put(UiKit.Div("prompt-fill"));
             return row;

@@ -141,6 +141,7 @@ namespace Afterfall.Presentation
             Check(gc != null && gc.Running && gc.OpeningWait < GameController.OpeningPatience, $"Kesselmouth opens once its streets stand, after {gc?.OpeningWait:0.0} s");
             // The picture comes up out of black.
             yield return Seconds(1.5f);
+            HudPerson(gc, "At Kesselmouth");
             yield return Capture("menu_kesselmouth");
             _boot.LoadGame(home);
             yield return RunsUntilPlaying(gc);

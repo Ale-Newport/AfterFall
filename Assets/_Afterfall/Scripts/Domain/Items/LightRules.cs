@@ -166,7 +166,7 @@ namespace Afterfall.Domain.Items
         {
             if (preferSlot >= 0 && preferSlot != exceptSlot && GivesFlame(inv, preferSlot, items)) return preferSlot;
             int best = -1, bestUses = int.MaxValue, lit = -1;
-            for (int i = 0; i < inv.SlotCount; i++)
+            for (int i = 0; i < inv.SlotsAtHand; i++)
             {
                 if (i == exceptSlot) continue;
                 ItemStack st = inv.GetSlot(i);

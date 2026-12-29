@@ -253,6 +253,20 @@ namespace Afterfall.Domain.World
 
         public static bool WalkEnd(string key, out Vec3 end) => WalkEnds.TryGetValue(key, out end);
 
+        /// <summary>
+        /// Every house of the coast within a rectangle, for the map: where it stands and how large it is. Read from the survey: no
+        /// chunk is made for it. Empty in a world without the coast.
+        /// </summary>
+        public IEnumerable<PropPlacement> SurveyedHouses(float x0, float z0, float x1, float z1)
+        {
+            if (!IsCoast) yield break;
+            foreach (List<CoastSurvey.Lot> lots in _coast.Lots)
+                if (lots != null)
+                    foreach (CoastSurvey.Lot lot in lots)
+                        if (lot.Centre.X >= x0 && lot.Centre.X <= x1 && lot.Centre.Z >= z0 && lot.Centre.Z <= z1)
+                            yield return new PropPlacement { Kind = CoastKinds[lot.Kind], Position = lot.Centre, Yaw = lot.Yaw, Size = new Vec3(lot.Width, 0f, lot.Depth) };
+        }
+
         private static readonly string[] CoastKinds = { "city_semi", "city_terrace", "city_midrise", "city_shed", "city_church", "city_tower" };
 
         private static bool InCity(Vec3 p) => p.X > 440 && p.X < 2220 && p.Z > 6180 && p.Z < 7960;

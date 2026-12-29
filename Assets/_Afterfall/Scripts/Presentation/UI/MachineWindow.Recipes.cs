@@ -148,8 +148,7 @@ namespace Afterfall.Presentation.UI
                 row.Entry = e;
                 ItemDefinition output = OutputOf(r, Gc.Session.Content.Items);
                 bool ready = ItemIcons.IsReady(output);
-                row.Icon.style.backgroundImage = new StyleBackground(StyleKeyword.None);
-                if (ready) UiKit.SetIcon(row.Icon, output);
+                row.Icon.style.backgroundImage = new StyleBackground(ready ? ItemIcons.Get(output) : ItemIcons.Stand(output));
                 row.Waiting = ready ? null : output;
                 if (row.Waiting != null) ItemIcons.Request(Gc.Session.Content.Items, output);
                 int makes = r.Outputs.Count > 0 ? r.Outputs[0].Quantity : 1;
@@ -233,7 +232,7 @@ namespace Afterfall.Presentation.UI
             {
                 ItemAmount a = r.Inputs[i];
                 int have = m.Input.Count(a.ItemId);
-                _nowChips[i].Set(Def(a.ItemId), $"{Name(a.ItemId)} {have}/{a.Quantity}", have >= a.Quantity || m.CycleActive ? "good" : "warn");
+                _nowChips[i].Set(Def(a.ItemId), $"{Name(a.ItemId)} {have}/{a.Quantity}", have >= a.Quantity ? "good" : m.CycleActive ? null : "warn");
             }
         }
     }

@@ -205,7 +205,7 @@ namespace Afterfall.Presentation.UI
             _route.Begin();
             Afterfall.Domain.World.RoadRoute way = _gc.Session.Routes.Route;
             if (way != null)
-                _route.AddRoute(way.Points, view, vw, vh);
+                _route.AddRoute(way, _gc.Session.Routes.Along, view, vw, vh);
             _route.End();
 
             _symbols.Clear();

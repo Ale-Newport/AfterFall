@@ -7,7 +7,7 @@ using Afterfall.Domain.World;
 
 namespace Afterfall.Services
 {
-    // Wounds and first aid: the survivor's wounds, and treating one with a supply or an instrument from the backpack.
+    // Wounds and first aid: the survivor's wounds, and treating one with a supply or an instrument from the backpack or a worn bag (Inventory.SlotsAtHand).
     public sealed partial class GameSession
     {
         /// <summary>The survivor's wounds (most recent last).</summary>
@@ -26,16 +26,21 @@ namespace Afterfall.Services
             string p = Choose(wound, slot, out ItemDefinition item, out string act);
             if (p.Length > 0) return OpResult.Fail("first_aid", p);
             Wound w = Wounds[wound];
+            // What is used up is taken before a tool is worn: in a worn bag the rest moves up when a stack goes or a tool breaks.
             if (item.FirstAid != null)
             {
-                if (act == WoundRules.Stitch) ToolActions.Wear(ToolActions.Find(WoundRules.Suture, ToolSources()));
                 if (Player.Inventory.TakeFromSlot(slot, 1).IsEmpty) return OpResult.Fail("reserved", "Item is reserved.");
+                if (act == WoundRules.Stitch) ToolActions.Wear(ToolActions.Find(WoundRules.Suture, ToolSources()));
                 if (item.Consumable != null) ApplyTreatment(item.Consumable);
             }
             else
             {
-                if (act == WoundRules.Suture && Player.Inventory.TakeFromSlot(NeedleSlot(), 1).IsEmpty)
-                    return OpResult.Fail("reserved", "The suture needle is reserved.");
+                if (act == WoundRules.Suture)
+                {
+                    int needle = NeedleSlot(), stacks = Player.Inventory.SlotsAtHand;
+                    if (Player.Inventory.TakeFromSlot(needle, 1).IsEmpty) return OpResult.Fail("reserved", "The suture needle is reserved.");
+                    if (needle < slot && Player.Inventory.SlotsAtHand < stacks) slot--;
+                }
                 if (item.Tool != null) Player.Inventory.Wear(slot, System.Math.Max(1, item.Tool.WearPerUse));
             }
             // Looking again, or cutting a dressing off, is not treating anything.
@@ -52,7 +57,7 @@ namespace Afterfall.Services
         /// <summary>The wound the item in <paramref name="slot"/> would treat first (bleeding, glass, infection, broken bones), or -1.</summary>
         public int WoundFor(int slot)
         {
-            ItemStack st = slot >= 0 && slot < Player.Inventory.SlotCount ? Player.Inventory.GetSlot(slot) : ItemStack.Empty;
+            ItemStack st = slot >= 0 && slot < Player.Inventory.SlotsAtHand ? Player.Inventory.GetSlot(slot) : ItemStack.Empty;
             if (st.IsEmpty) return -1;
             ItemDefinition item = Content.Items.Get(st.ItemId);
             List<string> acts = WoundRules.ActsOf(item);
@@ -90,7 +95,7 @@ namespace Afterfall.Services
             item = null;
             act = "";
             if (Player.Vitals.IsDead) return DeadReason;
-            ItemStack st = slot >= 0 && slot < Player.Inventory.SlotCount ? Player.Inventory.GetSlot(slot) : ItemStack.Empty;
+            ItemStack st = slot >= 0 && slot < Player.Inventory.SlotsAtHand ? Player.Inventory.GetSlot(slot) : ItemStack.Empty;
             if (st.IsEmpty) return "Nothing there.";
             item = Content.Items.Get(st.ItemId);
             List<string> acts = WoundRules.ActsOf(item);
@@ -119,7 +124,7 @@ namespace Afterfall.Services
 
         private int NeedleSlot()
         {
-            for (int i = 0; i < Player.Inventory.SlotCount; i++)
+            for (int i = 0; i < Player.Inventory.SlotsAtHand; i++)
             {
                 ItemStack st = Player.Inventory.GetSlot(i);
                 if (!st.IsEmpty && Content.Items.TryGet(st.ItemId, out ItemDefinition d) && d.FirstAid != null && d.FirstAid.Act == WoundRules.Stitch) return i;

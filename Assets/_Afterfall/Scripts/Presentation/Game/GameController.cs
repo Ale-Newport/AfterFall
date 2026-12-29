@@ -26,6 +26,10 @@ namespace Afterfall.Presentation
         private readonly List<System.IDisposable> _subscriptions = new List<System.IDisposable>();
         private readonly Dictionary<string, float> _throttle = new Dictionary<string, float>();
         private IInteractable _target;
+
+        /// <summary>The chest of the person the survivor could speak to now; null when it is nobody.</summary>
+        internal Vector3? PersonAhead => (_target is ColonistView || _target is StreetPedestrian) && (Component)_target != null ? _target.FocusPoint : (Vector3?)null;
+
         private float _holdTick;
         private float _demolishHold;
         private float _autosave = AutosaveInterval;

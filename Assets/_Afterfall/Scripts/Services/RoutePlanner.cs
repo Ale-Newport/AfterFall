@@ -23,6 +23,11 @@ namespace Afterfall.Services
         /// <summary>Within this distance of the destination the route is done (at the survivor's own house, see <see cref="Reach"/>).</summary>
         public const float ArriveDistance = 25f;
 
+        /// <summary>Further than this from one frame to the next nobody walks or drives: they woke at a bed, took a ferry or were set down elsewhere.</summary>
+        public const float LeapDistance = 30f;
+
+        private const float LeapSpeed = 90f;
+
         /// <summary>Who goes against a route planned further away than this is given a new one first: there may be a way on by now.</summary>
         private const float PlannedNear = 150f;
 
@@ -51,6 +56,7 @@ namespace Afterfall.Services
         private int _waypointVersion = -1, _hint;
         private float _sinceBuild, _strayFor, _away;
         private bool _replan;
+        private Vec3? _last;
 
         public RoutePlanner(GameSession session)
         {
@@ -109,6 +115,9 @@ namespace Afterfall.Services
             if (!_session.Paused) _direction.Move(survivor, dt, nose);
             MapNavigation nav = _session.World.Navigation;
             WorldLayout layout = _session.World.Layout;
+            // The old way may pass close by where they are now, and would never be left behind.
+            if (_last is Vec3 before && Vec3.DistanceXZ(before, survivor) > Math.Max(LeapDistance, LeapSpeed * dt)) _replan = true;
+            _last = survivor;
             _sinceBuild += dt;
             // The network is built from the start (on its own thread, not queued behind chunk work), so a
             // waypoint set later is routed at once; it is rebuilt for new streets only while a waypoint is set.

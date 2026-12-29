@@ -28,7 +28,7 @@ namespace Afterfall.Domain.Crafting
         public string Category { get; set; } = "General";
 
         /// <summary>
-        /// Tools the crafter needs by action ("saw"; "carve|cut" takes either), found in the backpack or a crate within
+        /// Tools the crafter needs by action ("saw"; "carve|cut" takes either), found in the backpack, the worn bag or a crate within
         /// reach. They are kept and worn once per craft. Only hand, workbench and campfire recipes name tools.
         /// </summary>
         public List<string> Tools { get; set; } = new List<string>();

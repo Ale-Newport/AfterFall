@@ -23,19 +23,16 @@ namespace Afterfall.Domain.Items
             if (!to.CanAccept(itemId, quantity))
                 return OpResult.Fail("no_space", $"{to.Label} has no room for {Names.Counted(quantity, from.Catalog.NameOf(itemId))}.");
 
+            // Stacks in different states (cooked and raw, wet and dry) need slots of their own: check the
+            // real stacks before taking any, so a transfer never half happens.
+            if (!to.CanFitStacks(from.WouldTake(itemId, quantity)))
+                return OpResult.Fail("no_space", $"{to.Label} has no room for {Names.Counted(quantity, from.Catalog.NameOf(itemId))}.");
             var taken = new List<ItemStack>();
             if (!from.TryTake(itemId, quantity, taken)) return OpResult.Fail("insufficient", "Items became unavailable.");
-            // Stacks in different states (cooked and raw, wet and dry) need slots of their own: check the
-            // real stacks before adding any, so a transfer never half happens.
-            if (!to.CanFitStacks(taken))
-            {
-                AddAll(from, taken);
-                return OpResult.Fail("no_space", $"{to.Label} has no room for {Names.Counted(quantity, from.Catalog.NameOf(itemId))}.");
-            }
             if (!AddAll(to, taken))
             {
                 // Capacity was verified above; restore the source to stay conservative regardless.
-                AddAll(from, taken);
+                foreach (ItemStack s in taken) from.PutBack(s);
                 return OpResult.Fail("no_space", "Destination rejected the items.");
             }
             return OpResult.Success();
@@ -54,7 +51,7 @@ namespace Afterfall.Domain.Items
             if (taken.IsEmpty) return OpResult.Fail("insufficient", "Items are reserved.");
             if (!to.TryAddStack(taken))
             {
-                from.TryAddStack(taken);
+                from.PutBack(taken);
                 return OpResult.Fail("no_space", "Destination rejected the items.");
             }
             return amount < quantity && amount < s.Quantity

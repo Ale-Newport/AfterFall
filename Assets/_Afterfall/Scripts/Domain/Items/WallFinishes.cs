@@ -102,7 +102,7 @@ namespace Afterfall.Domain.Items
             if (!string.IsNullOrEmpty(f.With))
             {
                 foreach (string w in ToolActions.Alternatives(f.With))
-                    if (inv.Count(w) > 0)
+                    if (inv.Available(w) > 0)
                     {
                         with = w;
                         break;
@@ -120,7 +120,8 @@ namespace Afterfall.Domain.Items
 
             inv.TakeFromSlot(slot, 1);
             if (with.Length > 0) inv.TryRemove(with, 1);
-            if (tool.Found) ToolActions.Wear(tool);
+            // Looked for again: in a worn bag it may have moved up into the place of the paste.
+            if (tool.Found) ToolActions.Wear(ToolActions.Find(f.Tool, new[] { inv }));
             foreach (ItemAmount a in left) inv.TryAdd(a.ItemId, a.Quantity);
             wall.Finish = f.Finish;
             bool mended = f.Mends && wall.Health < def.MaxHealth;

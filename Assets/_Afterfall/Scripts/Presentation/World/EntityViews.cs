@@ -684,7 +684,7 @@ namespace Afterfall.Presentation
                 {
                     string seed = gc.Session.Farming.SeedToPlant(s, inv);
                     return seed.Length > 0
-                        ? $"[E] Plant {items.NameOf(seed)} (have {inv.Count(seed)}; choose another seed with Plant in the inventory) · {water}{care}{own}"
+                        ? $"[E] Plant {items.NameOf(seed)} (have {inv.Available(seed)}; choose another seed with Plant in the inventory) · {water}{care}{own}"
                         : $"{Def.Name}: no seeds to plant (seed packets turn up in barns and shops) · {water}{care}{own}";
                 }
                 if (s.Crop.Ready)

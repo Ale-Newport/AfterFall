@@ -468,7 +468,7 @@ namespace Afterfall.Domain.Vehicles
             loudFailure = false;
             if (v.Hotwired || v.KeyInIgnition || HasKey(inv, v)) return OpResult.Fail("not_needed", "No need: it starts with its key.");
             if (v.Locked) return OpResult.Fail("locked", "Get inside first.");
-            if (inv == null || inv.Count(HotwireTool) <= 0) return OpResult.Fail("no_tool", "You need a screwdriver to get at the ignition.");
+            if (inv == null || inv.Available(HotwireTool) <= 0) return OpResult.Fail("no_tool", "You need a screwdriver to get at the ignition.");
             if (inv.Available(HotwireWire) <= 0) return OpResult.Fail("no_wire", "You need a length of copper wire.");
             if (v.Battery < 5f) return OpResult.Fail("flat", "Nothing happens: the battery is flat.");
             inv.TryRemove(HotwireWire, 1);
@@ -584,7 +584,7 @@ namespace Afterfall.Domain.Vehicles
             ItemState was = (fresh.State ?? ItemState.Default).WithSpent(Math.Min(1f, Math.Max(0f, 1f - old / 100f)));
             bag.SetSlotRaw(slot, fresh.WithState(was));
             v.Battery = charge;
-            return OpResult.Success($"You swap the battery: it takes one at {charge:0}%, and its old one ({old:0}%) is in your backpack.");
+            return OpResult.Success($"You swap the battery: it takes one at {charge:0}%, and its old one ({old:0}%) is in your {(slot < bag.SlotCount ? "backpack" : "bag")}.");
         }
 
         /// <summary>

@@ -67,6 +67,33 @@ namespace Afterfall.Presentation.UI
                 : $"Warmth +{WearRules.Insulation(worn, items):0.#} °C · protection {WearRules.Protection(worn, items) * 100f:0}% · choose one to take off";
         }
 
+        private VisualElement _bagAid;
+        private string _bagAidShown = "";
+
+        /// <summary>Whatever in the bag on the back treats a wound now gets a button under the wounds: it is used where it lies.</summary>
+        private void RefreshBagAid(ItemCatalog items)
+        {
+            GameSession s = Gc.Session;
+            Inventory inv = s.Player.Inventory;
+            var key = new System.Text.StringBuilder();
+            for (int i = inv.SlotCount; s.Wounds.Count > 0 && i < inv.SlotsAtHand; i++)
+            {
+                int wound = s.WoundFor(i);
+                if (wound >= 0) key.Append(i).Append(':').Append(inv.GetSlot(i).ItemId).Append(TreatLabel(items.Get(inv.GetSlot(i).ItemId), s.Wounds[wound])).Append('|');
+            }
+            string now = key.ToString();
+            if (now == _bagAidShown) return;
+            _bagAidShown = now;
+            _bagAid.Clear();
+            for (int i = inv.SlotCount; now.Length > 0 && i < inv.SlotsAtHand; i++)
+            {
+                int wound = s.WoundFor(i), slot = i;
+                if (wound < 0) continue;
+                ItemDefinition d = items.Get(inv.GetSlot(i).ItemId);
+                _bagAid.Add(UiKit.Btn($"{TreatLabel(d, s.Wounds[wound])} ({d.Name}, in the bag)", () => Report(Gc.TreatWound(s.WoundFor(slot), slot)), "btn--small"));
+            }
+        }
+
         private void BuildBag(VisualElement column)
         {
             _bagInfo = column.Put(UiKit.Text("", "wrap"));

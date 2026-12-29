@@ -29,7 +29,7 @@ namespace Afterfall.Presentation.UI
         private readonly Bar[] _state = new Bar[5]; // the tank and the four parts that wear
         private readonly ItemSlot[] _box, _bag;
         private readonly SlotPane _inside;
-        private readonly Button _lock, _claim, _doors, _glove, _bar, _charger, _tow, _pour;
+        private readonly Button _lock, _claim, _doors, _glove, _pump, _bar, _charger, _tow, _pour;
         private readonly VisualElement _parts;
         private readonly LootPane _hands;
         private string _partsKey = "";
@@ -81,7 +81,7 @@ namespace Afterfall.Presentation.UI
             else if (mode == Mode.Parts)
             {
                 var actions = Root.Put(UiKit.Div("row", "wrap-row"));
-                actions.Add(UiKit.Btn("Pump the tires", () => Report(Gc.PumpVehicleTyres(_id)), "btn--small"));
+                _pump = actions.Put(UiKit.Btn("", () => Report(Gc.PumpVehicleTyres(_id)), "btn--small"));
                 _bar = actions.Put(UiKit.Btn("", ToggleLightbar, "btn--small"));
                 _charger = actions.Put(UiKit.Btn("", ToggleCharger, "btn--small"));
                 _tow = actions.Put(UiKit.Btn("", ToggleTow, "btn--small"));
@@ -276,7 +276,12 @@ namespace Afterfall.Presentation.UI
                     bool hasBar = v.Fitted != null && v.Fitted.ContainsKey(VehicleFitRules.Lightbar);
                     _bar.text = !hasBar ? "No light bar fitted" : v.LightbarOn ? "Switch the light bar off" : "Flash the light bar (a lure)";
                     _bar.SetEnabled(hasBar);
-                    _charger.text = string.IsNullOrEmpty(v.Charger) ? "Clip on a battery charger" : "Unclip the charger";
+                    string soft = Gc.Session.Vehicles.PumpProblem(v);
+                    _pump.text = soft.Length > 0 ? soft : "Pump the tires";
+                    _pump.SetEnabled(soft.Length == 0 && !inside);
+                    string flat = string.IsNullOrEmpty(v.Charger) ? Gc.Session.Vehicles.ChargerProblem(v, def) : "";
+                    _charger.text = !string.IsNullOrEmpty(v.Charger) ? "Unclip the charger" : flat.Length > 0 ? flat : "Clip on a battery charger";
+                    _charger.SetEnabled(flat.Length == 0 && !inside);
                     bool towed = v.TowedBy.IsValid || v.Towing.IsValid;
                     string loose = towed ? "" : Gc.Session.Vehicles.HitchProblem(v, def);
                     _tow.text = towed ? "Unhitch the tow chain" : loose.Length > 0 ? loose : "Hitch behind the vehicle in front (tow chain)";
@@ -329,14 +334,14 @@ namespace Afterfall.Presentation.UI
             _state[bar].Set(share, text);
         }
 
-        /// <summary>One row per vehicle part in the backpack: a button that fits it, or why it cannot go on.</summary>
+        /// <summary>One row per vehicle part in the backpack and the worn bags: a button that fits it, or why it cannot go on.</summary>
         private void FillParts(VehicleState v, VehicleDefinition def)
         {
             _parts.Clear();
             Inventory bag = Gc.Session.Player.Inventory;
             ItemCatalog items = Gc.Session.Content.Items;
             int shown = 0;
-            for (int i = 0; i < bag.SlotCount; i++)
+            for (int i = 0; i < bag.SlotsAtHand; i++)
             {
                 ItemStack st = bag.GetSlot(i);
                 if (st.IsEmpty || !items.TryGet(st.ItemId, out ItemDefinition part) || !VehicleFitRules.IsPart(part)) continue;
@@ -352,7 +357,7 @@ namespace Afterfall.Presentation.UI
                 shown++;
             }
             if (shown == 0)
-                _parts.Add(UiKit.Text("No vehicle parts in your backpack. Wheels, brakes, panels, glass and the like turn up in garages and workshops.", "muted"));
+                _parts.Add(UiKit.Text("You carry no vehicle parts. Wheels, brakes, panels, glass and the like turn up in garages and workshops.", "muted"));
         }
 
         private void ToggleLightbar()

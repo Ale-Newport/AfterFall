@@ -249,7 +249,7 @@ namespace Afterfall.Domain.Power
                 {
                     s.Power.Powered = false;
                     s.Power.Reason = broken ? "Broken — repair it with a hammer" : !s.Enabled ? "Switched off" : def.Light != null ? "Off (daylight)"
-                        : def.Cooker != null ? $"Idle: it draws power only while someone {def.Cooker.Use}s at it" : "Not requested";
+                        : def.Cooker != null ? $"Idle: it draws power only while someone {def.Cooker.Use}s at it" : PowerState.NotRequested;
                 }
             }
 
@@ -285,7 +285,7 @@ namespace Afterfall.Domain.Power
                     c.S.Power.Powered = false;
                     c.S.Power.Reason = generators.Count == 0 && battDischargeCap <= 0f
                         ? (HasAnyGenerator(net) ? "No power: generator out of fuel or off" : "No power source on this network")
-                        : $"Insufficient power: shed by priority ({available:0} W available, {totalDemand:0} W demanded)";
+                        : Shed(available, totalDemand);
                 }
             }
 
@@ -312,7 +312,7 @@ namespace Afterfall.Domain.Power
                 g.Generator.OutputWatts = share;
                 g.Generator.Running = true;
                 BurnFuel(g, share * dt);
-                g.Generator.Status = share > 0.5f ? $"Running, giving {share:0} of {cap:0} W" : "Running, nothing takes its power";
+                g.Generator.Status = share > 0.5f ? $"Running, giving {share:0} of {cap:0}\u00A0W" : "Running, nothing takes its power";
             }
             foreach (EntityId id in net.Members)
             {
@@ -355,6 +355,12 @@ namespace Afterfall.Domain.Power
             net.Consumers = consumers.Count;
             net.UnpoweredConsumers = unpowered;
             net.Status = unpowered > 0 ? Counted.Of(unpowered, "consumer") + " without power" : consumers.Count > 0 ? "All consumers powered" : "No load";
+        }
+
+        private static string Shed(float available, float demanded)
+        {
+            (string given, string asked) = PowerWords.Both(available, demanded);
+            return $"Insufficient power: shed by priority ({given} available, {asked} demanded)";
         }
 
         private static bool HasFuel(GeneratorState g)

@@ -262,6 +262,7 @@ namespace Afterfall.Tests
             StringAssert.Contains("newer version", r.Error);
             Assert.IsTrue(_store.Describe(slot).FromNewerVersion);
             Assert.IsNull(_store.Runs().Single().Newest, "It is listed, but not offered.");
+            StringAssert.Contains("newer version", _store.Runs().Single().Saves[0].Problem, "and its card says why");
         }
 
         [Test]
@@ -273,9 +274,12 @@ namespace Afterfall.Tests
             Save(s);
             File.WriteAllText(_store.PathFor(slot), "{ \"format\": \"afterfall-save\", \"schema\": 1, \"payl");
             Assert.IsFalse(_store.Describe(slot).Readable);
+            StringAssert.Contains("Damaged", _store.Runs().Single().Saves[0].Problem);
             LoadResult r = _saves.Load(slot, TestSupport.Content);
             Assert.IsTrue(r.Ok, r.Error);
             Assert.IsTrue(r.RecoveredFromBackup);
+            Save(s);
+            Assert.AreEqual("", _store.Describe(slot).Problem);
         }
     }
 }

@@ -48,7 +48,7 @@ namespace Afterfall.Domain.Items
     /// jobs all read and mutate items exclusively through these operations, and every
     /// mutating operation is atomic (it either fully succeeds or changes nothing).
     /// </summary>
-    public sealed class Inventory
+    public sealed partial class Inventory
     {
         private readonly ItemCatalog _catalog;
         private readonly ItemStack[] _slots;
@@ -87,7 +87,8 @@ namespace Afterfall.Domain.Items
 
         // ------------------------------------------------------------------ queries
 
-        public ItemStack GetSlot(int index) => _slots[index];
+        /// <summary>The stack in a slot; numbers past the own slots are the stacks in the worn bags (<see cref="SlotsAtHand"/>).</summary>
+        public ItemStack GetSlot(int index) => Slot(index);
 
         public bool IsEmpty
         {
@@ -99,6 +100,7 @@ namespace Afterfall.Domain.Items
             }
         }
 
+        /// <summary>Units lying in the own slots, reserved ones and all (not what the worn bags hold).</summary>
         public int Count(string itemId)
         {
             int total = 0;
@@ -110,8 +112,8 @@ namespace Afterfall.Domain.Items
         public int ReservedOutgoing(string itemId) => SumReservations(ReservationKind.Outgoing, itemId);
         public int ReservedIncoming(string itemId) => SumReservations(ReservationKind.Incoming, itemId);
 
-        /// <summary>Quantity that may be removed right now (total minus outgoing reservations).</summary>
-        public int Available(string itemId) => Count(itemId) - ReservedOutgoing(itemId);
+        /// <summary>Quantity that may be removed right now: the total minus outgoing reservations, and what the worn bags hold.</summary>
+        public int Available(string itemId) => Free(itemId) + CountWorn(itemId);
 
         public float TotalWeight
         {
@@ -386,7 +388,7 @@ namespace Afterfall.Domain.Items
         public bool TryTake(string itemId, int quantity, List<ItemStack> taken)
         {
             if (quantity <= 0 || Available(itemId) < quantity) return false;
-            TakeUnchecked(itemId, quantity, taken);
+            TakeAtHand(itemId, quantity, taken);
             NotifyChanged();
             return true;
         }
@@ -398,7 +400,7 @@ namespace Afterfall.Domain.Items
             foreach (KeyValuePair<string, int> kv in totals)
                 if (Available(kv.Key) < kv.Value) return false;
             foreach (KeyValuePair<string, int> kv in totals)
-                TakeUnchecked(kv.Key, kv.Value, null);
+                TakeAtHand(kv.Key, kv.Value, null);
             if (totals.Count > 0) NotifyChanged();
             return true;
         }
@@ -409,14 +411,14 @@ namespace Afterfall.Domain.Items
         /// </summary>
         public ItemStack TakeFromSlot(int index, int quantity)
         {
-            if (index < 0 || index >= _slots.Length) return ItemStack.Empty;
-            ItemStack s = _slots[index];
+            if (index < 0 || index >= SlotsAtHand) return ItemStack.Empty;
+            ItemStack s = Slot(index);
             if (s.IsEmpty || quantity <= 0) return ItemStack.Empty;
-            int allowed = Math.Min(s.Quantity, Math.Min(quantity, Available(s.ItemId)));
+            int allowed = Math.Min(s.Quantity, index < _slots.Length ? Math.Min(quantity, Free(s.ItemId)) : quantity);
             if (allowed <= 0) return ItemStack.Empty;
             var taken = new ItemStack(s.ItemId, allowed, s.Durability, s.Tag, s.State);
             s.Quantity -= allowed;
-            _slots[index] = s.Quantity > 0 ? s : ItemStack.Empty;
+            SetSlot(index, s.Quantity > 0 ? s : ItemStack.Empty);
             NotifyChanged();
             return taken;
         }
@@ -424,12 +426,12 @@ namespace Afterfall.Domain.Items
         /// <summary>Reduces durability of the item in a slot. Returns true if the item broke and was removed.</summary>
         public bool Wear(int index, int amount)
         {
-            if (index < 0 || index >= _slots.Length || amount <= 0) return false;
-            ItemStack s = _slots[index];
+            if (index < 0 || index >= SlotsAtHand || amount <= 0) return false;
+            ItemStack s = Slot(index);
             if (s.IsEmpty || !_catalog.TryGet(s.ItemId, out ItemDefinition def) || !def.HasDurability) return false;
             s.Durability -= amount;
             bool broke = s.Durability <= 0;
-            _slots[index] = broke ? ItemStack.Empty : s;
+            SetSlot(index, broke ? ItemStack.Empty : s);
             NotifyChanged();
             return broke;
         }
@@ -437,11 +439,11 @@ namespace Afterfall.Domain.Items
         /// <summary>Raises the durability of the item in a slot by <paramref name="amount"/>, never above its maximum.</summary>
         public void Mend(int index, int amount)
         {
-            if (index < 0 || index >= _slots.Length || amount <= 0) return;
-            ItemStack s = _slots[index];
+            if (index < 0 || index >= SlotsAtHand || amount <= 0) return;
+            ItemStack s = Slot(index);
             if (s.IsEmpty || !_catalog.TryGet(s.ItemId, out ItemDefinition def) || !def.HasDurability) return;
             s.Durability = Math.Min(def.MaxDurability, s.Durability + amount);
-            _slots[index] = s;
+            SetSlot(index, s);
             NotifyChanged();
         }
 
@@ -518,11 +520,11 @@ namespace Afterfall.Domain.Items
 
         // ------------------------------------------------------------------ reservations
 
-        /// <summary>Reserves unreserved items so nobody else can take them until committed or released.</summary>
+        /// <summary>Reserves unreserved items of the own slots so nobody else can take them until committed or released.</summary>
         public bool TryReserveItems(string itemId, int quantity, out ReservationToken token)
         {
             token = default;
-            if (quantity <= 0 || Available(itemId) < quantity) return false;
+            if (quantity <= 0 || Free(itemId) < quantity) return false;
             token = AddReservation(ReservationKind.Outgoing, itemId, quantity);
             return true;
         }
@@ -593,10 +595,10 @@ namespace Afterfall.Domain.Items
 
         // ------------------------------------------------------------------ persistence support
 
-        /// <summary>Overwrites a slot directly. Only for loading saved state and test setup.</summary>
+        /// <summary>Overwrites a slot directly, in a worn bag too. For loading saved state, test setup and what changes where it lies (a can, a battery).</summary>
         public void SetSlotRaw(int index, ItemStack stack)
         {
-            _slots[index] = stack.IsEmpty ? ItemStack.Empty : stack;
+            SetSlot(index, stack.IsEmpty ? ItemStack.Empty : stack);
             NotifyChanged();
         }
 
@@ -693,7 +695,7 @@ namespace Afterfall.Domain.Items
         /// <summary>Incoming reservations do not know the state of what will arrive: they are planned as plain items.</summary>
         private const string ReservedKey = "";
 
-        private void TakeUnchecked(string itemId, int quantity, List<ItemStack> taken)
+        private void TakeUnchecked(string itemId, int quantity, List<ItemStack> taken, bool look = false)
         {
             int remaining = quantity;
             for (int i = _slots.Length - 1; i >= 0 && remaining > 0; i--)
@@ -702,9 +704,10 @@ namespace Afterfall.Domain.Items
                 if (s.IsEmpty || s.ItemId != itemId) continue;
                 int take = Math.Min(s.Quantity, remaining);
                 taken?.Add(new ItemStack(itemId, take, s.Durability, s.Tag, s.State));
+                remaining -= take;
+                if (look) continue;
                 s.Quantity -= take;
                 _slots[i] = s.Quantity > 0 ? s : ItemStack.Empty;
-                remaining -= take;
             }
         }
 

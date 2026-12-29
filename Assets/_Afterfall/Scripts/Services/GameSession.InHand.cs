@@ -46,7 +46,7 @@ namespace Afterfall.Services
         public string InHandAtTap(Vec3 tap)
         {
             if (UseOfTap(tap) != TapUse.Fill) return "";
-            return Player.Inventory.Count("empty_bottle") > 0 ? "empty_bottle" : Player.Inventory.GetSlot(VesselForTap()).ItemId;
+            return Player.Inventory.Available("empty_bottle") > 0 ? "empty_bottle" : Player.Inventory.GetSlot(VesselForTap()).ItemId;
         }
 
         /// <summary>

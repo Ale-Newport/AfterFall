@@ -968,6 +968,7 @@ namespace Afterfall.Presentation
                 if (!captured && left < 150f)
                 {
                     captured = true;
+                    HudModeLine(gc, "In free flight");
                     yield return Capture("33_free_flight");
                 }
                 // Ease off near the target, as a player would.

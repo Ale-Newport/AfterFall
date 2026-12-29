@@ -145,6 +145,29 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void AVesselInTheWornBagIsFilledWhereItLies()
+        {
+            GameSession g = AtFixture(Start(MainsEnd.AfterTheFall), "loot_sink", out Structure sink);
+            Inventory bag = g.Player.Inventory;
+            bag.ClearAll();
+            Assert.IsTrue(bag.TryAdd("bag_framepack_large_crafted", 1));
+            Assert.IsTrue(g.UseItem(0).Ok);
+            string canteen = g.Content.Items.All.First(d => FluidRules.CanHold(d, g.Content.Fluid("water")) && d.Fluid.CapacityMl >= 400).Id;
+            Assert.IsTrue(bag.TryAdd(canteen, 1, -1, ItemState.Default));
+            Assert.IsTrue(g.PutInWornBag(Enumerable.Range(0, bag.SlotCount).First(i => bag.GetSlot(i).ItemId == canteen)).Ok);
+            Assert.AreEqual(0, bag.Count(canteen));
+            g.Player.Vitals.Thirst = 100;
+            TestSupport.Run(g, 6);
+            g.Player.Vitals.Thirst = 100;
+            Assert.AreEqual(TapUse.Fill, g.UseOfTap(sink.Position));
+            OpResult r = g.UseTap(sink.Position);
+            Assert.IsTrue(r.Ok, r.Message);
+            ItemStack filled = BagRules.Contents(g.WornBag).Single();
+            Assert.AreEqual("water", FluidRules.FluidOf(filled));
+            Assert.AreEqual(g.Content.Items.Get(canteen).Fluid.CapacityMl, FluidRules.Contents(filled));
+        }
+
+        [Test]
         public void WhenTheTapsAreDryTheReasonNamesThePlace()
         {
             GameSession g = AtFixture(Start(MainsEnd.FromTheStart), "loot_sink", out Structure sink);

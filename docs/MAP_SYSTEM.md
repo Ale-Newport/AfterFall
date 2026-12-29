@@ -25,7 +25,9 @@ No camera renders the world for either map.
 
 Rivers and lakes are drawn at their own water levels (`WorldLayout.WaterAt`), the railway as a thin dark line under the roads, bridges as the roads that cross the water.
 
-Preview without Unity: `dotnet run -c Release --project tools/dotnet/ArtPreview -- map <outdir> [seed] [world version]` writes `map.png` (2048² for the 2 km region, rendered in about 0.5 s).
+Preview without Unity: `dotnet run -c Release --project tools/dotnet/ArtPreview -- map <outdir> [seed] [world version]` writes `map.png` (2048² for the 2 km region, rendered in about 0.5 s; `coast` as the version draws Hartwell Sound).
+
+The full overview takes seconds in a large world, so a coarse one (256² or 512²) is drawn first: the minimap and the world map show the land as soon as a game opens (`MapTextures.Overview`, `Ready` once it is there in full). Level ground has no contour line, whatever its height: a line there follows nothing that anybody could see.
 
 ## Exploration and fog
 - The fog texture comes from `ExplorationState` (saved) and is rebuilt only when it changes. Unexplored land is covered by a dark wash through which the relief shows faintly.
@@ -54,8 +56,8 @@ Preview without Unity: `dotnet run -c Release --project tools/dotnet/ArtPreview 
 ## The way by road
 - `RoadNetwork` (Domain/World) turns the drivable roads (not the railways) into a graph: every road is split where it crosses another or where it ends against one (T-junctions, streets meeting at chunk edges), and points closer than 0.35 m are one junction. Tracks cost 1.3 times their length; going across country costs 3 times its length.
 - A route joins the network at the roads near the start (the nearest and any within 150 m more of it), runs A* along the graph and leaves it at the roads near the destination, unless walking or driving straight there is cheaper. Turns are named at junctions from the heading 20 m either side (bear, turn, sharp; left or right), plus the turn from open country onto the road for whoever starts more than 12 m off it, where the route leaves the road and the arrival. If the next junction is less than 20 m on from there, both turns are judged by the piece of road between them.
-- `RoutePlanner` (Services, `GameSession.Routes`) builds the network on a worker from the roads known (the world's roads and the streets of the chunks made so far; it is rebuilt at most every 20 s as more streets appear), plans the route on a worker when the waypoint changes, follows the survivor's progress along it, and plans again from where they are after 2 s more than 35 m off it. Nothing is saved: the route follows from the waypoint.
-- The world map and the minimap draw it as a gold line under the symbols (`MapLine`, the vector painter; only the stretches near the view are given each frame). The minimap's caption names the next turn and the distance left ("Turn left in 300 m · 12.4 km to go"); the map's side panel gives the distance by road and how much of it is off the road.
+- `RoutePlanner` (Services, `GameSession.Routes`) builds the network on a worker from the roads known (the world's roads and the streets of the chunks made so far; it is rebuilt at most every 20 s as more streets appear), plans the route on a worker when the waypoint changes, follows the survivor's progress along it, and plans again from where they are after 2 s more than 35 m off it, or at once when they have been moved (waking at a bed, a teleport). Nothing is saved: the route follows from the waypoint.
+- The world map and the minimap draw it as a gold line under the symbols (`MapLine`, the vector painter; only the stretches near the view, and only what is still to go, are given each frame). The minimap's caption names the next turn and the distance left ("Turn left in 300 m · 12.4 km to go"); the map's side panel gives the distance by road and how much of it is off the road.
 - In the basin the network has about 23 500 junctions and bends before any chunk streets; it builds in 40–60 ms and a 64 km route is planned in about 10 ms (headless, Apple M2 Max).
 
 ## Strategic view
@@ -65,7 +67,7 @@ The strategic camera lays the same `ExplorationState` over the 3D world for loca
 `WorldDto.Navigation` holds the markers (id, name, position, kind) and the waypoint. Older saves have none and load with an empty list. Marker ids come from the world's id allocator and are never reused.
 
 ## The 64 km basin
-The overview (2048², 32 m per pixel) is drawn from cached coarse grids (heights every 64 m, biomes every 256 m): the city in grey, snow, sand, heath, marsh, the rivers, lakes and sea, and the road and rail network; no terrain tiles are made for it. Around the survivor a **local map** (1024 m at 1 m per pixel, streets and building footprints of the generated chunks) is redrawn on a worker when they have moved 300 m or new chunks appear; the minimap shows it over the overview, and so does the world map when zoomed in.
+The overview (2048², 32 m per pixel) is drawn from cached coarse grids (heights every 64 m, biomes every 256 m): the city in grey, snow, sand, heath, marsh, the rivers, lakes and sea, and the road and rail network; no terrain tiles are made for it. Around the survivor a **local map** (1024 m at 1 m per pixel, streets and building footprints of the generated chunks) is redrawn on a worker when they have moved 300 m or new chunks appear; the minimap shows it over the overview, and so does the world map when zoomed in. On the coast the houses of the overview come from the survey (`BasinWorld.SurveyedHouses`), whether their chunks are made or not, and the local map fades out over its last 96 m, so that no straight edge shows where it ends.
 
 ## Not done yet
 - Detail tiles: one overview covers the 2 km region; at close zoom it is coarser than in the valley. Worlds beyond 2 km need the same rasterizer per tile, cached and loaded by zoom level.

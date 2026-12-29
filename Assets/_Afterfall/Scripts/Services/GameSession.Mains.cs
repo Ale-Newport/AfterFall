@@ -66,7 +66,7 @@ namespace Afterfall.Services
         {
             if (!CityWater(at)) return TapUse.None;
             if (Player.Vitals.Thirst < TapThirst) return TapUse.Drink;
-            if (Player.Inventory.Count("empty_bottle") > 0 || VesselForTap() >= 0) return TapUse.Fill;
+            if (Player.Inventory.Available("empty_bottle") > 0 || VesselForTap() >= 0) return TapUse.Fill;
             return Player.Vitals.Hygiene < TapHygiene ? TapUse.Wash : TapUse.None;
         }
 
@@ -75,7 +75,7 @@ namespace Afterfall.Services
         {
             FluidDefinition water = Content.Fluid("water");
             Inventory bag = Player.Inventory;
-            for (int i = 0; water != null && i < bag.SlotCount; i++)
+            for (int i = 0; water != null && i < bag.SlotsAtHand; i++)
             {
                 ItemStack st = bag.GetSlot(i);
                 if (st.IsEmpty || !Content.Items.TryGet(st.ItemId, out ItemDefinition def) || !FluidRules.CanHold(def, water)) continue;
@@ -112,14 +112,14 @@ namespace Afterfall.Services
         {
             Inventory bag = Player.Inventory;
             int filled = 0;
-            while (filled < TapBottles && bag.Count("empty_bottle") > 0 && bag.TryRemove("empty_bottle", 1))
+            while (filled < TapBottles && bag.TryRemove("empty_bottle", 1))
             {
                 if (bag.TryAdd("water_bottle", 1))
                 {
                     filled++;
                     continue;
                 }
-                bag.TryAdd("empty_bottle", 1);
+                bag.PutBack(new ItemStack("empty_bottle", 1));
                 break;
             }
             if (filled > 0)

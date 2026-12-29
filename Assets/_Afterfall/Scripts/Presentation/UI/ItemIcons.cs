@@ -52,6 +52,17 @@ namespace Afterfall.Presentation.UI
         /// <summary>Whether the icon of <paramref name="def"/> is ready (warmed up or drawn before), so showing it costs nothing.</summary>
         public static bool IsReady(ItemDefinition def) => def != null && Cache.TryGetValue(def.Id, out Texture2D tex) && tex != null;
 
+        /// <summary>What stands in the place of an icon until it is drawn: the symbol of the kind of thing it is, grey.</summary>
+        public static Texture2D Stand(ItemDefinition def)
+        {
+            string kind = (def?.Category ?? ItemCategory.Natural).ToString(), key = "kind " + kind;
+            if (Glyphs.TryGetValue(key, out Texture2D tex) && tex != null) return tex;
+            IconCanvas art = ItemIconArt.Render(null, kind, "#6A6860", 64);
+            tex = ToTexture(art.ToRgba32(true), art.Size, key);
+            Glyphs[key] = tex;
+            return tex;
+        }
+
         /// <summary>The icon for an item id, or null when the catalogue does not know it.</summary>
         public static Texture2D Get(ItemCatalog catalog, string itemId) =>
             catalog != null && catalog.TryGet(itemId, out ItemDefinition def) ? Get(def) : null;
