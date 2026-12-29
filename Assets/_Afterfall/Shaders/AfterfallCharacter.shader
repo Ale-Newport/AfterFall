@@ -137,7 +137,7 @@ Shader "Afterfall/Character"
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
                 color.rgb = max(0.0h, color.rgb - CharacterRim(inputData, surfaceData));
-                color.rgb = AfterfallGlare(color.rgb, surfaceData.albedo, inputData.bakedGI);
+                color.rgb = AfterfallGlare(color.rgb, surfaceData.albedo, inputData.bakedGI, dot(inputData.normalWS, towardsEye));
             #ifdef _ALPHATEST_ON
                 // Brows and lashes are drawn after the haze and the mist have been laid over the face under them.
                 if (blended) color.rgb = AfterfallThroughAir(color.rgb, inputData.positionWS, inputData.fogCoord, input.positionCS.xy);

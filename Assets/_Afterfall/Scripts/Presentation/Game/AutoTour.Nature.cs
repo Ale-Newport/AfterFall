@@ -528,6 +528,7 @@ namespace Afterfall.Presentation
             Vector3 feet = view.transform.position, foot = camera.WorldToScreenPoint(feet), head = camera.WorldToScreenPoint(feet + Vector3.up * tall);
             int half = Mathf.CeilToInt((head.y - foot.y) * 0.25f), width = Screen.width, all = 0, burnt = 0;
             float light = 0f;
+            var shades = new List<float>();
             for (int y = Mathf.Max(0, (int)foot.y); y < Mathf.Min(Screen.height, head.y); y++)
                 for (int x = Mathf.Max(0, (int)foot.x - half); x < Mathf.Min(width, foot.x + half); x++)
                 {
@@ -535,10 +536,14 @@ namespace Afterfall.Presentation
                     if (Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 18) continue;
                     all++;
                     light += (a.r + a.g + a.b) / 765f;
+                    shades.Add((a.r + a.g + a.b) / 765f);
                     if (Mathf.Min(a.r, Mathf.Min(a.g, a.b)) >= 226) burnt++;
                 }
             float share = burnt / Mathf.Max(1f, all), mean = light / Mathf.Max(1f, all);
-            Check(all > 500 && share < 0.03f && mean > least, $"{who} is lit and keeps its details: {share * 100f:0.0} % of its {all} pixels burnt out (at most 3), {mean:0.00} light in the mean (at least {least:0.00})");
+            shades.Sort();
+            // A body whose light is held back all over alike is a flat cut-out.
+            float spread = all > 0 ? shades[all * 9 / 10] - shades[all / 10] : 0f;
+            Check(all > 500 && share < 0.03f && mean > least, $"{who} is lit and keeps its details: {share * 100f:0.0} % of its {all} pixels burnt out (at most 3), {mean:0.00} light in the mean (at least {least:0.00}), {spread:0.00} between its light and its dark parts");
         }
 
         /// <summary>Each kind of tree by itself, its bark, its leaves from below, and what lies and grows between them.</summary>
