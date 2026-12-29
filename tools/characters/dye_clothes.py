@@ -134,8 +134,10 @@ def garments(suit, rgb):
         denim = ndimage.binary_closing(blue, iterations=12) & box(0, 0.6, 0.54, 1)
         return {"trousers": denim, "shirt": shirt, "vest": ~shirt & ~denim}
     if suit == "male_elegantsuit01":
-        light = ndimage.binary_dilation(rgb.mean(-1) > 0.12, iterations=3) | box(0.335, 0.5, 0, 0.18)
-        return {"suit": ~light & ~box(0.725, 1, 0.45, 0.73)}
+        # Collar and tie as far as the shoulder of the front piece beside them, and the shoes as far as the seat and the top of a sleeve.
+        collar = box(0.335, 0.418, 0, 0.19) | box(0.335, 0.45, 0, 0.115) | box(0.335, 0.5, 0, 0.1)
+        light = ndimage.binary_dilation(rgb.mean(-1) > 0.12, iterations=3) | collar
+        return {"suit": ~light & ~box(0.744, 1, 0.46, 0.705)}
     if suit == "female_elegantsuit01":
         # Its hem hangs lower in the middle, beside the sleeve.
         skirt = box(0, 0.785, 0, 0.53) | box(0.155, 0.785, 0, 0.555)

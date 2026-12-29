@@ -9,7 +9,8 @@ namespace Afterfall.Presentation
     /// The ground as 512 m terrain tiles built around the survivor: tiles near the start are built
     /// before play begins, others are painted on worker threads and uploaded a tile at a time as
     /// the survivor approaches, and far ones are released. Neighbouring tiles are stitched so LOD
-    /// seams never open. A 512 m map is a single tile, built at load as before.
+    /// seams never open. A 512 m map is a single tile, built at load as before. A tile is painted once
+    /// everything around it is generated, or early and then once more (<see cref="GroundOrder"/>).
     /// </summary>
     public sealed partial class TerrainStreamer : MonoBehaviour
     {
@@ -35,6 +36,12 @@ namespace Afterfall.Presentation
             public GroundTile Ground;
             public int NextRow, NextMap;
             public byte[] Surfaces;
+
+            /// <summary>Painted before all that reaches into it was known.</summary>
+            public bool Early;
+
+            /// <summary>When somebody began to ask for it, and when they did so last.</summary>
+            public float Asked, LastAsked = float.NegativeInfinity;
         }
 
         private GameController _gc;
@@ -88,7 +95,10 @@ namespace Afterfall.Presentation
 
         private int Key(int x, int z) => z * _across + x;
 
-        /// <summary>Builds every tile within <paramref name="radius"/> of a point now (load screens, teleports).</summary>
+        /// <summary>
+        /// Builds every tile within <paramref name="radius"/> of a point now (load screens). What a load makes of the land does not
+        /// reach round all of them, so the rest is asked for here; whatever is known so far is painted meanwhile.
+        /// </summary>
         public System.Collections.IEnumerator BuildAround(Vector3 p, float radius)
         {
             p = p.ToWorld();
@@ -96,16 +106,25 @@ namespace Afterfall.Presentation
             ForTilesNear(p, radius, (x, z) =>
             {
                 Tile t = Get(x, z);
-                if (t.Terrain == null && t.Painting == null) t.Painting = Paint(x, z, true);
                 if (t.Terrain == null) pending.Add(t);
             });
+            float began = Time.realtimeSinceStartup;
             // Allow input and the loading UI to repaint while workers run. Only upload one stage per frame.
             while (pending.Count != 0)
             {
+                if (_layout.PendingChunks > 0) _layout.IntegrateReady(4);
+                // The page never waits for good: what no worker has made by then is made here.
+                bool late = Time.realtimeSinceStartup - began > 2f * GroundOrder.Patience(GroundNeed.Arrival);
+                foreach (Tile t in pending)
+                {
+                    if (t.Painting != null) continue;
+                    if (late && _layout.IsChunked) _layout.EnsureChunk(t.X, t.Z);
+                    t.Painting = Paint(t, GroundNeed.Arrival);
+                }
                 for (int i = 0; i < pending.Count; i++)
                 {
                     var t = pending[i];
-                    if (!t.Painting.IsCompleted) continue;
+                    if (t.Painting == null || !t.Painting.IsCompleted) continue;
                     if (Advance(t)) pending.RemoveAt(i);
                     break;
                 }
@@ -137,12 +156,12 @@ namespace Afterfall.Presentation
             int x = WorldLayout.ChunkOf(world.x), z = WorldLayout.ChunkOf(world.z);
             _tiles.TryGetValue(Key(x, z), out Tile t);
             string terrain = t?.Terrain != null ? "resident" : t?.Painting != null ? t.Painting.Status.ToString() : "not started";
-            return $"tile {x},{z}, sector generated {_layout.HasChunk(x, z)}, pending sectors {_layout.PendingChunks}, paint {terrain}, active paints {PaintingTiles}";
+            return $"tile {x},{z}, sector generated {_layout.HasChunk(x, z)}, with its neighbors {_layout.IsChunked && _layout.IsSurrounded(x, z)}, pending sectors {_layout.PendingChunks}, paint {terrain}, active paints {PaintingTiles}";
         }
 
         /// <summary>
         /// Starts painting the tile under a point now, and with <paramref name="around"/> every tile within that many metres
-        /// (somebody is about to arrive there).
+        /// (somebody is about to arrive there). Without, a vehicle stands before the hole and nothing is waited for.
         /// </summary>
         public void Prefetch(Vector3 p, float around = 0f)
         {
@@ -152,16 +171,17 @@ namespace Afterfall.Presentation
             _holdUntil = Time.unscaledTime + 6f;
             int x = Mathf.Clamp(Mathf.FloorToInt(p.x / WorldBuilder.TileSize), 0, _across - 1);
             int z = Mathf.Clamp(Mathf.FloorToInt(p.z / WorldBuilder.TileSize), 0, _across - 1);
-            PaintNow(x, z);
-            if (around > 0f) ForTilesNear(p, around, PaintNow);
+            GroundNeed need = around > 0f ? GroundNeed.Arrival : GroundNeed.Underfoot;
+            PaintNow(x, z, need);
+            if (around > 0f) ForTilesNear(p, around, (i, j) => PaintNow(i, j, need));
         }
 
-        private void PaintNow(int x, int z)
+        private void PaintNow(int x, int z, GroundNeed need)
         {
             Tile t = Get(x, z);
             if (t.Terrain != null || t.Painting != null) return;
-            if (_layout.IsChunked && !_layout.HasChunk(x, z)) _layout.IntegrateReady(4);
-            t.Painting = Paint(x, z, destination: true);
+            if (_layout.IsChunked && !_layout.IsSurrounded(x, z)) _layout.IntegrateReady(4);
+            t.Painting = Paint(t, need);
         }
 
         private Tile Get(int x, int z)
@@ -172,32 +192,37 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
-        /// Starts painting a tile on a worker. In a chunked world the tile's chunk must exist first (its
-        /// streets and buildings are painted): returns null and asks for it unless <paramref name="now"/>.
+        /// Starts painting a tile on a worker, or painting it again. In a chunked world the chunks around it must exist first (their
+        /// streets and buildings reach into it): returns null and asks for them as long as the tile can wait.
         /// </summary>
-        private Task<GroundWeights> Paint(int x, int z, bool now = false, bool destination = false)
+        private Task<GroundWeights> Paint(Tile tile, GroundNeed need)
         {
             WorldLayout layout = _layout;
-            if (layout.IsChunked && !layout.HasChunk(x, z))
+            int x = tile.X, z = tile.Z;
+            bool again = tile.Terrain != null, destination = need != GroundNeed.Ahead;
+            float now = Time.realtimeSinceStartup;
+            // Whoever comes back to it later waits anew.
+            if (now - tile.LastAsked > 2f) tile.Asked = now;
+            tile.LastAsked = now;
+            GroundTurn turn = again ? GroundOrder.Again(layout, x, z) ? GroundTurn.Paint : GroundTurn.Wait : GroundOrder.For(layout, x, z, need, now - tile.Asked);
+            if (turn == GroundTurn.Wait)
             {
-                if (now) layout.EnsureChunk(x, z);
-                else
-                {
-                    layout.RequestChunk(x, z, destination);
-                    return null;
-                }
+                layout.RequestWithNeighbours(x, z, destination);
+                return null;
             }
+            tile.Early = turn == GroundTurn.Early;
+            // The land under it is the same as before.
+            if (again) tile.NextMap = 2;
             int seed = _seed;
             float ox = x * WorldBuilder.TileSize, oz = z * WorldBuilder.TileSize;
             WorldBuilder.TileFeatures features = WorldBuilder.CollectFeatures(layout, ox, oz, WorldBuilder.TileSize);
-            Tile tile = Get(x, z);
             var pool = _buffers;
             GroundWeights Prepare()
             {
                 var weights = WorldBuilder.PaintSplat(layout, seed, ox, oz, WorldBuilder.TileSize, features,
                     false, pool, () => tile.Abandoned);
                 if (weights == null) return null;
-                weights.Heights = WorldBuilder.HeightSamples(layout.Height, x, z, weights.Heights);
+                if (!again) weights.Heights = WorldBuilder.HeightSamples(layout.Height, x, z, weights.Heights);
                 tile.Surfaces = Survey(weights);
                 return weights;
             }
@@ -209,6 +234,20 @@ namespace Afterfall.Presentation
         public float MaxUploadMs { get; private set; }
         public string SlowestStage { get; private set; } = "none";
         public int AppliedTiles { get; private set; }
+
+        /// <summary>Tiles that were painted before everything around them was known, and once more afterwards.</summary>
+        public int RepaintedTiles { get; private set; }
+
+        /// <summary>How many tiles within some metres of a point are still painted without what their neighbours send into them (the tour).</summary>
+        internal int EarlyAround(Vector3 p, float radius)
+        {
+            int n = 0;
+            ForTilesNear(p.ToWorld(), radius, (x, z) =>
+            {
+                if (_tiles.TryGetValue(Key(x, z), out Tile t) && (t.Early || t.Terrain != null && t.Painting != null)) n++;
+            });
+            return n;
+        }
 
         // Only the active upload owns this scratch band during a call. A destination
         // change may interleave two unfinished tiles, so each keeps its own row cursor.
@@ -234,7 +273,7 @@ namespace Afterfall.Presentation
         private bool Advance(Tile t)
         {
             GroundWeights w = t.Painting.Result;
-            if (t.Upload == null)
+            if (t.Terrain == null && t.Upload == null)
             {
                 t.Upload = WorldBuilder.StartTile(_layout, w);
                 return false;
@@ -262,6 +301,15 @@ namespace Afterfall.Presentation
                 t.Ground.Upload(w, t.NextMap++ - 3);
                 return false;
             }
+            if (t.Terrain != null)
+            {
+                t.Terrain.GetComponent<RuntimeTerrainTile>().Repaint(t.Ground);
+                t.Ground = null;
+                t.Painting = null;
+                _buffers.Return(w);
+                RepaintedTiles++;
+                return false;
+            }
             t.Terrain = WorldBuilder.ActivateTile(t.Upload, t.Ground, t.X, t.Z, _root);
             t.Upload = null;
             t.Ground = null;
@@ -276,12 +324,12 @@ namespace Afterfall.Presentation
 
         private static void Discard(Tile t)
         {
+            t.Ground?.Release();
+            t.Ground = null;
             if (t.Upload == null) return;
             foreach (Texture2D map in t.Upload.alphamapTextures) Destroy(map);
             Destroy(t.Upload);
             t.Upload = null;
-            t.Ground?.Release();
-            t.Ground = null;
         }
 
         internal void FinishPainting()
@@ -340,6 +388,16 @@ namespace Afterfall.Presentation
             return dx * dx + dz * dz;
         }
 
+        /// <summary>The rank of ground whose paint lacks something: after every hole on the way or close by, and before all the rest.</summary>
+        public const float RepaintRank = GroundOrder.Close * GroundOrder.Close;
+
+        /// <summary>What a tile is wanted for, by its <see cref="TileRank"/>.</summary>
+        public static GroundNeed NeedOf(float rank)
+        {
+            if (rank < 0f) return rank < GroundOrder.Close - WorldBuilder.TileSize ? GroundNeed.Underfoot : GroundNeed.OnTheWay;
+            return rank < RepaintRank ? GroundNeed.Underfoot : GroundNeed.Ahead;
+        }
+
         private void Update()
         {
             if (_gc == null || _gc.Player == null) return;
@@ -357,7 +415,12 @@ namespace Afterfall.Presentation
             _drop.Clear();
             foreach (Tile t in _tiles.Values)
             {
-                if (t.Painting == null) continue;
+                if (t.Painting == null)
+                {
+                    // It only waited for its neighbours, and the survivor has gone elsewhere since.
+                    if (t.Terrain == null && Time.realtimeSinceStartup - t.LastAsked > 10f) _drop.Add(Key(t.X, t.Z));
+                    continue;
+                }
                 float tx = t.X * WorldBuilder.TileSize, tz = t.Z * WorldBuilder.TileSize;
                 if (!Near(survivor, tx, tz, UnloadRadius) && !Near(p, tx, tz, UnloadRadius) &&
                     !Near(focus, tx, tz, LoadRadius)) t.Abandoned = true;
@@ -366,7 +429,7 @@ namespace Afterfall.Presentation
                 {
                     if (t.Painting.Exception != null) Debug.LogException(t.Painting.Exception);
                     t.Painting = null;
-                    _drop.Add(Key(t.X, t.Z));
+                    if (t.Terrain == null) _drop.Add(Key(t.X, t.Z));
                     continue;
                 }
                 if (t.Abandoned && t.Painting.IsCompletedSuccessfully)
@@ -383,16 +446,24 @@ namespace Afterfall.Presentation
             }
             foreach (int key in _drop)
             {
-                var weights = _tiles[key].Painting?.Result;
+                Tile t = _tiles[key];
+                var weights = t.Painting?.Result;
                 if (weights != null) _buffers.Return(weights);
-                Discard(_tiles[key]);
-                _tiles.Remove(key);
+                Discard(t);
+                if (t.Terrain == null) _tiles.Remove(key);
+                else
+                {
+                    // Only its new paint is dropped; the ground goes when it is retired below, or gets its paint after all.
+                    t.Painting = null;
+                    t.Abandoned = false;
+                    t.Early = true;
+                }
             }
             PaintingTiles = painting;
             if (ready != null)
             {
                 double start = Time.realtimeSinceStartupAsDouble;
-                int stage = ready.Upload == null ? -1 : ready.NextMap;
+                int stage = ready.Terrain == null && ready.Upload == null ? -1 : ready.NextMap;
                 bool activated = Advance(ready);
                 if (activated)
                 {
@@ -416,7 +487,7 @@ namespace Afterfall.Presentation
                 foreach (var pair in _tiles)
                 {
                     Tile t = pair.Value;
-                    if (t.Terrain == null) continue;
+                    if (t.Terrain == null || t.Painting != null) continue;
                     float x = t.X * WorldBuilder.TileSize, z = t.Z * WorldBuilder.TileSize;
                     if (Near(survivor, x, z, UnloadRadius) || Near(p, x, z, UnloadRadius) ||
                         Near(focus, x, z, LoadRadius)) continue;
@@ -447,8 +518,9 @@ namespace Afterfall.Presentation
             _requests.Clear();
             void Offer(int x, int z)
             {
-                if (_tiles.TryGetValue(Key(x, z), out Tile t) && (t.Terrain != null || t.Painting != null)) return;
-                _requests.Add((TileRank(survivor, velocity, x, z), x, z));
+                bool there = _tiles.TryGetValue(Key(x, z), out Tile t) && t.Terrain != null;
+                if (t != null && (t.Painting != null || there && !t.Early)) return;
+                _requests.Add((there ? RepaintRank : TileRank(survivor, velocity, x, z), x, z));
             }
             // Do not fill the queue at the departure point while the destination
             // is loading. Prefetch already reserves the destination itself.
@@ -462,12 +534,11 @@ namespace Afterfall.Presentation
             _requests.Sort();
             foreach (var request in _requests)
             {
-                bool priority = request.Rank < 0;
-                if (painting >= MaxBackgroundPaints + (priority ? 1 : 0)) break;
-                var work = Paint(request.X, request.Z, destination: priority);
-                if (work == null) continue;
-                Get(request.X, request.Z).Painting = work;
-                painting++;
+                Tile tile = Get(request.X, request.Z);
+                GroundNeed need = tile.Terrain != null ? GroundNeed.Ahead : NeedOf(request.Rank);
+                if (painting >= MaxBackgroundPaints + (need != GroundNeed.Ahead ? 1 : 0)) break;
+                tile.Painting = Paint(tile, need);
+                if (tile.Painting != null) painting++;
             }
         }
 

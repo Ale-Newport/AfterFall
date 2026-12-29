@@ -106,6 +106,28 @@ namespace Afterfall.Tests.EditMode
             Assert.Greater(seen.Closest, .38f);
         }
 
+        /// <summary>Whoever waits leaves the first one room to step back from the leaf as it swings.</summary>
+        [Test]
+        public void NobodyIsCrowdedByWhoeverWaitsBehindThem([Values(false, true)] bool inLine, [Values(false, true)] bool hurries)
+        {
+            var door = new Doorway { Depth = 1.9f };
+            var map = new StreetMap.Door(default, new Vec3(0, 0, 5f), 0f, "test", false, default, 0f);
+            for (int i = 0; i < 3; i++)
+            {
+                Vec3 at = inLine ? new Vec3(.62f, 0f, 1.2f + .75f * i) : map.Local(map.Place(i));
+                door.GoIn(at.X, at.Z, hurries);
+            }
+            float closest = float.MaxValue;
+            Watch(door, _ =>
+            {
+                foreach (Doorway.Guest a in door.Guests)
+                    foreach (Doorway.Guest b in door.Guests)
+                        if (a != b && !a.Done && !b.Done && a.Z > .5f && b.Z > .5f) closest = Math.Min(closest, (float)Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Z - b.Z) * (a.Z - b.Z)));
+            });
+            TestContext.WriteLine($"Never nearer than {closest:0.00} m before the door");
+            Assert.Greater(closest, .57f);
+        }
+
         [Test]
         public void SomebodyComesOutAndCatchesUpWithTheStreet([Values(.45f, 1.9f)] float depth)
         {

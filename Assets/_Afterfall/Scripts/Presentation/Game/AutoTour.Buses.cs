@@ -43,23 +43,49 @@ namespace Afterfall.Presentation
                 Film(gc, true);
 
                 // ---- at its stop, a few seconds before it leaves
-                game.World.Clock.Advance(Wait(line, game.Now, 1.5));
+                yield return Leap(gc, Wait(line, game.Now, 4));
                 yield return Until(() => Body(gc, i) != null, 20);
                 Transform body = Body(gc, i);
                 Check(body != null, $"The bus to {line.To.Name} stands at its stop");
                 if (body == null) break;
                 bool dark = CityLights.Night > .02f;
+                Check(dark == (sky != "day"), $"The pictures of the {sky} are taken by {(sky == "day" ? "day" : "night")} ({game.World.Clock.FormatHour()})");
                 Check(bus.Pose.AtStop && bus.Pose.Braking && gc.Fleet.LightsOf(i).Braking, "It waits there with its foot on the brake");
                 Check(gc.Fleet.LightsOf(i).Lit == dark, $"Its lamps are {(dark ? "lit" : "off")} (dark {CityLights.Night:0.00})");
+                Check(gc.Fleet.LightsOf(i).Manned, "Somebody sits at its wheel");
                 yield return Chase(gc, body, new Vector3(6.5f, 1.9f, 8f), new Vector3(0f, 1.5f, 1f), .6f);
                 yield return Capture("bus_stop_" + sky);
                 yield return Chase(gc, body, new Vector3(-3.5f, 1.8f, -10f), new Vector3(0f, 1.4f, 0f), .3f);
                 yield return Capture("bus_brakes_" + sky);
 
-                // ---- under way: from before, from behind, from above
+                // ---- turning round. It does so as it leaves: at any other time the hour would be that of another round.
                 int touched = 0;
-                float until = Time.realtimeSinceStartup + P(30);
-                while ((bus.Pose.AtStop || bus.Pose.Turning || bus.Pose.Speed < 6f) && Time.realtimeSinceStartup < until)
+                double turns = NextTurn(line, game.Now, gc.Player.transform.position.ToSim());
+                Check(turns >= 0 && turns < 60, $"It turns round {turns:0} s later");
+                if (turns >= 0 && turns < 60)
+                {
+                    // No leap from here on: the cars beside it need these seconds to make room.
+                    double began = game.Now + turns;
+                    for (int k = 1; k <= 3 && (body = Body(gc, i)) != null; k++)
+                    {
+                        // By the clock of the game, by which it drives.
+                        float limit = Time.realtimeSinceStartup + P(40);
+                        while (game.Now < began + (k - 1) * 4 && Time.realtimeSinceStartup < limit)
+                        {
+                            touched += Touching(game, bus);
+                            yield return null;
+                        }
+                        Vector3 middle = body.position;
+                        PlaceCamera(gc, middle + Quaternion.Euler(0f, k == 1 ? 35f : 90f, 0f) * new Vector3(0f, 13f, -15f), middle, 58);
+                        yield return Capture($"bus_turn_{sky}_{k}");
+                    }
+                    if (body == null) break;
+                }
+
+                // ---- under way: from before, from behind, from above. Its line says when that is, but slow frames hold the clock back.
+                double due = game.Now + UnderWay(line, game.Now) + 2;
+                float until = Time.realtimeSinceStartup + P(90);
+                while ((bus.Pose.AtStop || bus.Pose.Turning || bus.Pose.Speed < 6f) && game.Now < due && Time.realtimeSinceStartup < until)
                 {
                     Hang(gc, body, new Vector3(-7f, 3f, 11f), Vector3.up * 1.4f);
                     touched += Touching(game, bus);
@@ -76,46 +102,59 @@ namespace Afterfall.Presentation
                     touched += Touching(game, bus);
                     yield return Capture($"bus_{name}_{sky}");
                 }
+                if (sky == "rain") yield return StreaksPastABus(gc, body);
                 yield return MeasureFrames("behind a bus, " + sky, 4, () =>
                 {
                     Hang(gc, body, new Vector3(-2.6f, 2.4f, -13f), new Vector3(.6f, 1.2f, 6f));
                     touched += Touching(game, bus);
                 });
                 Check(touched == 0, $"No car was in the bus on its way ({touched} frames)");
+            }
+            Film(gc, false);
+            game.Weather.Hold(WeatherKind.Clear);
+            foreach (IEnumerator meeting in new[] { InTheWayOfABus(gc, line, bus), ParkedBeforeABus(gc, line, bus) })
+            {
+                // By day, and with a minute and more before it leaves: time enough to put a car in its lane and to get in.
+                SkipTo(gc, 13);
+                game.Creative.SetOutbreakDay(1);
+                yield return meeting;
+            }
+        }
 
-                // ---- turning round at the end of its line
-                double turns = NextTurn(line, game.Now, gc.Player.transform.position.ToSim());
-                if (turns >= 0)
+        /// <summary>Behind it on the wet road: no signal that it hides is mirrored in the road before it, once the streak has had time to fade.</summary>
+        private IEnumerator StreaksPastABus(GameController gc, Transform body)
+        {
+            var since = new Dictionary<Glint, float>();
+            var tall = new StreakShade.Box[TallVehicles.Most];
+            float strongest = 0f, until = Time.realtimeSinceStartup + P(5f);
+            int hidden = 0;
+            while (body != null && Time.realtimeSinceStartup < until)
+            {
+                Hang(gc, body, new Vector3(-2.6f, 2.4f, -13f), new Vector3(.6f, 1.2f, 6f));
+                yield return null;
+                Vector3 eye = gc.CameraRig.Camera.transform.position, world = eye.ToWorld();
+                int standing = TallVehicles.Around(eye, tall);
+                foreach (Glint g in WetMirrors.Others)
                 {
-                    game.World.Clock.Advance(turns);
-                    yield return Seconds(.4f);
-                    body = Body(gc, i);
-                    for (int k = 1; k <= 3 && body != null; k++)
+                    if (g.Light.maxColorComponent <= .01f || StreakShade.Left(world.x, world.y, world.z, g.World.x, g.World.y, g.World.z, tall, standing) > 0f) since.Remove(g);
+                    else if (!since.TryGetValue(g, out float at)) since[g] = Time.time;
+                    else if (Time.time - at > 1.4f)
                     {
-                        Vector3 middle = body.position;
-                        PlaceCamera(gc, middle + Quaternion.Euler(0f, k == 1 ? 35f : 90f, 0f) * new Vector3(0f, 13f, -15f), middle, 58);
-                        yield return Capture($"bus_turn_{sky}_{k}");
-                        yield return Seconds(2.4f);
+                        hidden++;
+                        strongest = Mathf.Max(strongest, g.Seen);
                     }
                 }
-                Film(gc, false);
             }
-            game.Weather.Hold(WeatherKind.Clear);
-            SkipTo(gc, 13);
-            game.Creative.SetOutbreakDay(1);
-            yield return InTheWayOfABus(gc, line, bus, i);
-            yield return ParkedBeforeABus(gc, line, bus);
+            Check(strongest < .1f, $"The wet road mirrors no signal through the bus ({since.Count} behind it at the end, {hidden} times looked at, the strongest shows {strongest:0.00})");
         }
 
         /// <summary>Somebody stands in its lane: it is heard in time, and it does not end with them under it.</summary>
-        private IEnumerator InTheWayOfABus(GameController gc, TransitLine line, StreetTraffic.Bus bus, int i)
+        private IEnumerator InTheWayOfABus(GameController gc, TransitLine line, StreetTraffic.Bus bus)
         {
             GameSession game = gc.Session;
-            game.World.Clock.Advance(Wait(line, game.Now, 2));
+            yield return Leap(gc, Wait(line, game.Now, 2));
             // Some seconds down its lane.
-            double leaves = 2;
-            while (leaves < 90 && !(line.Pose(game.Now + leaves).Speed > 7f && !line.Pose(game.Now + leaves).Turning)) leaves += .5;
-            BusPose there = line.Pose(game.Now + leaves + 4);
+            BusPose there = line.Pose(game.Now + UnderWay(line, game.Now) + 4);
             Vec3 lane = game.World.Layout.Ground(there.At.X, there.At.Z);
             StandAndLook(gc, lane.ToUnity(), lane.ToUnity() - new Vector3(there.Ahead.X, 0f, there.Ahead.Z) * 20f);
             var told = new List<string>();
@@ -123,6 +162,7 @@ namespace Afterfall.Presentation
             System.IDisposable words = game.Events.Subscribe<Notification>(n => told.Add(n.Message)), sounds = game.Events.Subscribe<StreetSound>(s => horns += s.Clip == StreetSound.Horn ? 1 : 0);
             float nearest = float.MaxValue, warned = -1f, until = Time.realtimeSinceStartup + P(60);
             bool shot = false;
+            string heard = "";
             gc.Session.Player.Vitals.Health = 100f;
             while (Time.realtimeSinceStartup < until)
             {
@@ -132,6 +172,7 @@ namespace Afterfall.Presentation
                 if (!shot && d < 14f)
                 {
                     shot = true;
+                    heard = gc.Audio.Caption;
                     yield return Capture("bus_in_the_way_hud");
                 }
                 if (nearest < 6f && d > 12f) break;
@@ -141,6 +182,7 @@ namespace Afterfall.Presentation
             sounds.Dispose();
             yield return Capture("bus_in_the_way_after_hud");
             Check(warned > 2f && told.Exists(t => t.Contains("bus")), $"The horn and the message come {warned:0.0} s before the bus");
+            Check(heard == GameController.HornCaption, $"Its horn is written out as one that a bus may have: \"{heard}\"");
             Check(nearest < 6f, $"It came as near as {nearest:0.0} m");
             float health = game.Player.Vitals.Health;
             Check(health > 0f && health < 100f && !gc.IsDead, $"Whoever stays is hurt ({health:0} left), but lives");
@@ -151,21 +193,24 @@ namespace Afterfall.Presentation
         private IEnumerator ParkedBeforeABus(GameController gc, TransitLine line, StreetTraffic.Bus bus)
         {
             GameSession game = gc.Session;
-            game.World.Clock.Advance(Wait(line, game.Now, 2));
-            double leaves = 2;
-            while (leaves < 90 && !(line.Pose(game.Now + leaves).Speed > 7f && !line.Pose(game.Now + leaves).Turning)) leaves += .5;
-            BusPose there = line.Pose(game.Now + leaves + 6);
+            double starts = game.Now + Wait(line, game.Now, 2), leaves = UnderWay(line, starts);
+            BusPose there = line.Pose(starts + leaves + 6);
             Vector3 lane = game.World.Layout.Ground(there.At.X, there.At.Z).ToUnity();
             VehicleView car = null;
             yield return DrivingCar(gc, "sedan", lane, there.Yaw + 180f, null, v => car = v);
             if (car == null) yield break;
+            // Whoever wants to get in stands at its door, not where the last bus has left them.
+            StandAndLook(gc, Ground(gc, car.transform.position - car.transform.right * 2.2f), car.transform.position);
+            yield return Seconds(.6f);
+            string cannot = game.Vehicles.EnterProblem(car.Id);
+            if (string.IsNullOrEmpty(cannot)) cannot = "nothing spoke against it, but they did not get in";
             gc.EnterVehicle(car);
             yield return UntilSeated(gc);
-            // The time that took is made up: it is on its way again, some seconds from here.
-            game.World.Clock.Advance((Wait(line, game.Now, 2) + leaves) % (line.HalfPeriod * 2));
             VehicleState state = game.Vehicles.Current;
-            Check(state != null, "The survivor sits in the car");
+            Check(state != null, "The survivor sits in the car" + (state == null ? ": " + cannot : ""));
             if (state == null) yield break;
+            // The bus is on its way already, some seconds from here.
+            yield return Leap(gc, (Wait(line, game.Now, 2) + leaves) % (line.HalfPeriod * 2));
             float body = state.Body, warned = -1f, until = Time.realtimeSinceStartup + P(60);
             bool shot = false;
             while (state.Body > body - 1f && Time.realtimeSinceStartup < until)
@@ -190,6 +235,28 @@ namespace Afterfall.Presentation
         {
             Transform body = gc.Fleet.Body(line);
             return body != null && body.gameObject.activeInHierarchy ? body : null;
+        }
+
+        /// <summary>
+        /// Lets the clock leap, and the streets follow: the next step of the simulation puts the bus where it is by then, the end of
+        /// that frame its body and its lamps. Asked any earlier it says where it was before.
+        /// </summary>
+        private static IEnumerator Leap(GameController gc, double seconds)
+        {
+            gc.Session.World.Clock.Advance(seconds);
+            yield return null;
+            yield return null;
+        }
+
+        /// <summary>Seconds until the bus drives along its road by its timetable: no stop, no turn, no light holds it.</summary>
+        private static double UnderWay(TransitLine line, double now)
+        {
+            for (double t = 0; t < line.HalfPeriod * 2; t += .25)
+            {
+                BusPose p = line.Pose(now + t);
+                if (!p.AtStop && !p.Turning && p.Speed > 7f) return t;
+            }
+            return 0;
         }
 
         /// <summary>Seconds until the bus stands at the first stop of its line with <paramref name="left"/> seconds to go.</summary>

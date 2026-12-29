@@ -253,9 +253,11 @@ namespace Afterfall.Presentation
             yield return Seconds(0.4f);
             yield return Capture("screens_worn_" + id);
             if (id != "bag_field_pack") yield break;
-            Aim(gc, chest + me.forward * 1.9f + me.right * 0.7f + Vector3.up * 0.15f, chest, 42f);
-            yield return Seconds(0.4f);
+            // They turn round to the camera, which stays: before them there may be a wall.
+            me.Rotate(0f, 180f, 0f);
+            yield return Seconds(0.8f);
             yield return Capture("screens_worn_front");
+            me.Rotate(0f, 180f, 0f);
         }
 
         // The name plate of a block of flats whose address runs over two numbers.

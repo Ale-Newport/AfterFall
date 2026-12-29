@@ -156,8 +156,10 @@ namespace Afterfall.Domain.World
                                 case 13: Link(south, east); break;
                                 case 14: Link(west, south); break;
                                 default:
-                                    // Two opposite corners on the road: joined or apart, as the middle says.
-                                    bool joined = field[i] + field[i + 1] + field[i + side] + field[i + side + 1] < 0f;
+                                    // Two opposite corners on the road: joined or apart, as the middle says. The mean of the corners
+                                    // does not know it: the tip of an island may run between them, and would be cut off.
+                                    float midX = _minX + x + 0.5f, midZ = _minZ + z + 0.5f;
+                                    bool joined = EdgeOf(Near(midX, midZ), midX, midZ) < 0f;
                                     if (kind == 5)
                                     {
                                         Link(south, joined ? east : west);

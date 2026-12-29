@@ -71,6 +71,9 @@ namespace Afterfall.Presentation
             float t = Time.time - _flashAt;
             Vector3 at = Conversions.FromWorld(_flashWorld), eye = _gc.CameraRig.Camera.transform.position;
             _pole.position = at - Vector3.up * CanAt;
+            // A glare is a disc square to the eye: at the can itself its lower part would lean behind the pole and be cut off by it.
+            Vector3 towards = eye - at;
+            _arcGlow.transform.position = _oilGlow.transform.position = at + towards.normalized * Mathf.Min(2.5f, towards.magnitude * .3f);
             bool lit = t < Flashes, arcs = t < Arcs, struck = arcs && Mathf.Repeat(t, .11f) < .07f;
             if (_flash.enabled != lit) _flash.enabled = lit;
             Set(_arc, struck);

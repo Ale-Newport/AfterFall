@@ -20,12 +20,17 @@ namespace Afterfall.Presentation
         /// <summary>Mist on the low ground.</summary>
         public GroundMist Mist { get; private set; }
 
+        /// <summary>Before the entities: the dead of a loaded game are laid down with them, and ask how high the stones of a curb are.</summary>
+        private void LayStreets()
+        {
+            Streets = gameObject.AddComponent<StreetViews>();
+            Streets.Initialize(this, Session.World.Layout, _worldRoot);
+        }
+
         partial void InitializeWetStreets()
         {
             if (Session.World.Layout.IsChunked)
             {
-                Streets = gameObject.AddComponent<StreetViews>();
-                Streets.Initialize(this, Session.World.Layout, _worldRoot);
                 Avenues = gameObject.AddComponent<StreetTrees>();
                 Avenues.Initialize(this, Session.World.Layout);
             }
