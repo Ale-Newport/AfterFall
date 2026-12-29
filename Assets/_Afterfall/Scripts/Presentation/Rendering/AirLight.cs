@@ -136,7 +136,8 @@ namespace Afterfall.Presentation
             {
                 Vector3 eye = camera.worldSpaceCameraPos;
                 // After a cut, a teleport or a shift of the floating origin it shows another place.
-                if (Time.frameCount - _seenFrame > 1 || (eye - _seenFrom).sqrMagnitude > 9f) Blind();
+                // On a fast screen the main menu draws only every second frame or fewer.
+                if (Time.frameCount - _seenFrame > Mathf.Max(1, OnDemandRendering.renderFrameInterval) || (eye - _seenFrom).sqrMagnitude > 9f) Blind();
                 if (!picture.IsValid()) return;
                 _seenFrame = Time.frameCount;
                 _seenFrom = eye;
