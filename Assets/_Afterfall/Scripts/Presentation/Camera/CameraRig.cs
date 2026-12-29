@@ -231,7 +231,7 @@ namespace Afterfall.Presentation
             }
             else
             {
-                _target.position = Vector3.Lerp(_target.position, Anchor(), 1f - Mathf.Exp(-20f * dt));
+                _target.position = Vector3.Lerp(_target.position, Anchor(dt), 1f - Mathf.Exp(-20f * dt));
             }
 
             if (!TacticalActive && _gc.LookInputActive)

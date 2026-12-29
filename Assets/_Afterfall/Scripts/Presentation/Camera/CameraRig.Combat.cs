@@ -54,7 +54,7 @@ namespace Afterfall.Presentation
         public float AimBlend => _aim;
 
         /// <summary>The distance the third-person camera makes for now.</summary>
-        private float WantedDistance => _aim > 0f && _gc.AimingGun ? Mathf.Min(_distance, AimDistance) : _distance;
+        private float WantedDistance => _aim > 0f && _gc.AimingGun ? Mathf.Min(_distance, AimDistance) : ForTheFallen(_distance);
 
         /// <summary>Brings the camera in while a firearm is aimed, and back out.</summary>
         private void AimView(float dt)
