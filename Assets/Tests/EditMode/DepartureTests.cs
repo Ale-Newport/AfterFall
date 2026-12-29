@@ -44,6 +44,8 @@ namespace Afterfall.Tests.EditMode
                     GameSession g = At(name, out EvacuationPost post, seed);
                     List<DepartureWay> ways = Ways(g, post);
                     Assert.GreaterOrEqual(ways.Count, 3, name);
+                    Vec3 favorite = ways[0].At(0f, out _, out _);
+                    Assert.GreaterOrEqual(ways.Count(w => Vec3.DistanceXZ(w.At(0f, out _, out _), favorite) > DepartureWay.Apart), 3, name + ": where one street is closed there are others");
                     Assert.IsTrue(ways.Any(w => w.Length >= 28f), name + ": " + string.Join(", ", ways.Select(w => w.Length)));
                     foreach (DepartureWay way in ways)
                     {

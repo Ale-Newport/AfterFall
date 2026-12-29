@@ -30,6 +30,9 @@ namespace Afterfall.Domain.Outbreak
         /// <summary>Room it keeps to what stands beside its way (m).</summary>
         private const float Room = .3f;
 
+        /// <summary>So far from one another are half of the ways that are proposed (m).</summary>
+        public const float Apart = 35f;
+
         private const float NarrowestStreet = 5.5f, KerbStreet = 7f;
 
         /// <summary>A street that bends by more than this at a junction (about 35 degrees) is another street.</summary>
@@ -148,7 +151,7 @@ namespace Afterfall.Domain.Outbreak
         /// The best few ways out along the streets near a post, the best first: long, close by and clear of houses, parked cars, wrecks,
         /// bodies, posts and everything built. Empty where no street is free for long enough.
         /// </summary>
-        public static List<DepartureWay> Find(WorldState world, StreetMap map, StreetTraffic traffic, Vec3 post, int most = 10)
+        public static List<DepartureWay> Find(WorldState world, StreetMap map, StreetTraffic traffic, Vec3 post, int most = 16)
         {
             WorldLayout layout = world.Layout;
             StreetThings still = StreetThings.Standing(world, traffic, post, Reach + Longest + 20f);
@@ -175,15 +178,21 @@ namespace Afterfall.Domain.Outbreak
                 if (!links[i].OneWay) Along(layout, links, meets, i, false, map, still, post, found);
             }
             found.Sort((x, y) => y.Worth.CompareTo(x.Worth));
-            var best = new List<DepartureWay>();
-            foreach ((float _, DepartureWay way) in found)
+            var best = new List<(float Worth, DepartureWay Way)>();
+            void Take(float apart, int upTo)
             {
-                if (best.Count >= most) break;
-                // Not the same place ten times over.
-                Vec3 at = way.At(0f, out float yaw, out _);
-                if (!best.Exists(o => Vec3.DistanceXZ(o.At(0f, out float other, out _), at) < 9f && Math.Cos((other - yaw) * Math.PI / 180) > .5)) best.Add(way);
+                foreach ((float worth, DepartureWay way) in found)
+                {
+                    if (best.Count >= upTo) return;
+                    Vec3 at = way.At(0f, out float yaw, out _);
+                    if (!best.Exists(o => Vec3.DistanceXZ(o.Way.At(0f, out float other, out _), at) < apart && Math.Cos((other - yaw) * Math.PI / 180) > .5)) best.Add((worth, way));
+                }
             }
-            return best;
+            // Half of them well apart: what closes one stretch of a street mostly closes the next few metres too.
+            Take(Apart, most / 2);
+            Take(9f, most);
+            best.Sort((x, y) => y.Worth.CompareTo(x.Worth));
+            return best.ConvertAll(b => b.Way);
         }
 
         private static long Node(Vec3 p) => ((long)Math.Round(p.X * 2) << 32) ^ (uint)(int)Math.Round(p.Z * 2);
