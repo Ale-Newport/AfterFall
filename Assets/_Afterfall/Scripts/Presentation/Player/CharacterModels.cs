@@ -105,6 +105,16 @@ namespace Afterfall.Presentation
             return set[i];
         }
 
+        /// <summary>The variant that <see cref="Pick"/> and <see cref="TintOf"/> take for this model in this tint, for somebody of the living.</summary>
+        public static int VariantOf(string model, bool female, int tint)
+        {
+            string[] set = female ? SurvivorsFemale : SurvivorsMale;
+            int v = Math.Max(0, Array.IndexOf(set, model));
+            // There is no common divisor of models and tints, so every pair comes round.
+            while (v % ClothTints.Length != tint) v += set.Length;
+            return v;
+        }
+
         public static Manifest Load(string name)
         {
             if (Manifests.TryGetValue(name, out Manifest m)) return m;

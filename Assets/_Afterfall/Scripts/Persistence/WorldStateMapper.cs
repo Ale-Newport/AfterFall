@@ -89,7 +89,7 @@ namespace Afterfall.Persistence
                     Id = c.Id.Value, Name = c.Name, Recruited = c.Recruited, Position = c.Position, Yaw = c.Yaw, Vitals = c.Vitals, Carry = ToDto(c.Carry),
                     CurrentJob = c.CurrentJob.Value, Activity = c.Activity.ToString(), Status = c.Status, HomeBed = c.HomeBed.Value,
                     MoveTarget = c.MoveTarget, HasMoveTarget = c.HasMoveTarget, Morale = c.Morale, NextAssignAt = c.NextAssignAt, RecentFailures = new List<string>(c.RecentFailures),
-                    Striking = c.Striking, SeedKey = c.SeedKey, WantsItem = c.WantsItem, WantsCount = c.WantsCount, Story = c.Story,
+                    Striking = c.Striking, SeedKey = c.SeedKey, WantsItem = c.WantsItem, WantsCount = c.WantsCount, Story = c.Story, Outfit = c.Outfit,
                     Anchor = c.Anchor, Anchored = c.Anchored, MiserableHours = c.MiserableHours, Leaving = c.Leaving, HeardOnRadio = c.HeardOnRadio,
                     GuardCooldown = c.GuardCooldown > 0f ? c.GuardCooldown : (float?)null, DiedAt = c.DiedAt > 0.0 ? c.DiedAt : (double?)null, Fall = c.Fall != BodyFall.Toppled ? c.Fall : (BodyFall?)null, FellForward = c.FellForward ? true : (bool?)null
                 };
@@ -516,6 +516,7 @@ namespace Afterfall.Persistence
                     Activity = Enum.TryParse(cd.Activity, out ColonistActivity act) ? act : ColonistActivity.Idle, Status = cd.Status ?? "",
                     HomeBed = new EntityId(cd.HomeBed), MoveTarget = cd.MoveTarget, HasMoveTarget = cd.HasMoveTarget, Morale = cd.Morale, NextAssignAt = cd.NextAssignAt,
                     Striking = cd.Striking, SeedKey = cd.SeedKey ?? "", WantsItem = cd.WantsItem ?? "", WantsCount = cd.WantsCount, Story = cd.Story ?? "",
+                    Outfit = cd.Outfit ?? PersonLook.OfOldKey(cd.SeedKey ?? "", cd.Id),
                     Anchor = cd.Anchor, Anchored = cd.Anchored, MiserableHours = cd.MiserableHours, Leaving = cd.Leaving, HeardOnRadio = cd.HeardOnRadio,
                     GuardCooldown = cd.GuardCooldown ?? 0f, DiedAt = cd.DiedAt ?? 0.0, Fall = cd.Fall ?? BodyFall.Toppled, FellForward = cd.FellForward == true
                 };

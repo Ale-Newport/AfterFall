@@ -22,23 +22,27 @@ namespace Afterfall.Presentation.Art
         private const float Gap = 0.17f;
         private const float Space = 0.38f;
 
-        private static readonly Dictionary<char, Glyph> Glyphs = Draw();
+        // How much wider the upright strokes of the bold alphabet are: those are what grows thin along a wall.
+        private const float Bolder = 0.07f;
+
+        private static readonly Dictionary<char, Glyph> Glyphs = Draw(0f);
+        private static readonly Dictionary<char, Glyph> Bold = Draw(Bolder);
 
         /// <summary>The glyph of a character of a sign's text, or null for a space and what no sign writes.</summary>
-        public static Glyph Of(char c) => Glyphs.TryGetValue(Plain(c), out Glyph g) ? g : null;
+        public static Glyph Of(char c, bool bold = false) => (bold ? Bold : Glyphs).TryGetValue(Plain(c), out Glyph g) ? g : null;
 
         /// <summary>Width of a line of text, without the space after its last letter.</summary>
-        public static float Width(string text)
+        public static float Width(string text, bool bold = false)
         {
             float at = 0f;
-            for (int i = 0; i < text.Length; i++) at += Advance(text, i);
+            for (int i = 0; i < text.Length; i++) at += Advance(text, i, bold);
             return Math.Max(0f, at - Gap);
         }
 
         /// <summary>How far the next letter starts from this one; letters that lean into each other stand closer.</summary>
-        public static float Advance(string text, int i)
+        public static float Advance(string text, int i, bool bold = false)
         {
-            Glyph g = Of(text[i]);
+            Glyph g = Of(text[i], bold);
             if (g == null) return text[i] == ' ' ? Space : 0f;
             char a = Plain(text[i]), b = i + 1 < text.Length ? Plain(text[i + 1]) : ' ';
             bool lean = (a == 'A' && "VWYT'".IndexOf(b) >= 0) || (b == 'A' && "VWYTPF".IndexOf(a) >= 0) || (a == 'L' && "VWYT'".IndexOf(b) >= 0) || (a == 'T' && b == 'J');
@@ -46,9 +50,9 @@ namespace Afterfall.Presentation.Art
         }
 
         /// <summary>The capital height at which a line is no wider than <paramref name="width"/>, at most <paramref name="most"/>.</summary>
-        public static float Fit(string text, float width, float most)
+        public static float Fit(string text, float width, float most, bool bold = false)
         {
-            float w = Width(text);
+            float w = Width(text, bold);
             return w <= 0f ? most : Math.Min(most, width / w);
         }
 
@@ -65,15 +69,15 @@ namespace Afterfall.Presentation.Art
 
         // ------------------------------------------------------------------ the alphabet
 
-        private static Dictionary<char, Glyph> Draw()
+        private static Dictionary<char, Glyph> Draw(float wider)
         {
             var all = new Dictionary<char, Glyph>();
             Pen p = null;
             void Letter(char c, float width, Action draw)
             {
-                p = new Pen();
+                p = new Pen(wider);
                 draw();
-                all[c] = p.Done(width);
+                all[c] = p.Done(width + wider);
             }
             void Bar(float x0, float y0, float x1, float y1) => p.Bar(x0, y0, x1, y1);
             void Slant(float x0, float y0, float x1, float y1) => p.Slant(x0, y0, x1, y1);
@@ -129,11 +133,17 @@ namespace Afterfall.Presentation.Art
             return all;
         }
 
-        /// <summary>Lays even strokes: bars, slanted strokes cut level at both ends, and arcs.</summary>
+        /// <summary>
+        /// Lays even strokes: bars, slanted strokes cut level at both ends, and arcs. A wide pen draws out every stroke to the right
+        /// by the same length, so that the uprights grow and the level strokes keep their height.
+        /// </summary>
         private sealed class Pen
         {
             private readonly List<float> _points = new List<float>();
             private readonly List<int> _triangles = new List<int>();
+            private readonly float _wider;
+
+            public Pen(float wider) => _wider = wider;
 
             public Glyph Done(float width) => new Glyph { Points = _points.ToArray(), Triangles = _triangles.ToArray(), Width = width };
 
@@ -144,12 +154,12 @@ namespace Afterfall.Presentation.Art
                 return _points.Count / 2 - 1;
             }
 
-            /// <summary>A four-sided piece; its corners in order, clockwise.</summary>
+            /// <summary>A four-sided piece; its corners in order, clockwise from the upper left one.</summary>
             public void Four(float ax, float ay, float bx, float by, float cx, float cy, float dx, float dy)
             {
                 int s = Point(ax, ay);
-                Point(bx, by);
-                Point(cx, cy);
+                Point(bx + _wider, by);
+                Point(cx + _wider, cy);
                 Point(dx, dy);
                 _triangles.AddRange(new[] { s, s + 1, s + 2, s, s + 2, s + 3 });
             }
@@ -170,12 +180,14 @@ namespace Afterfall.Presentation.Art
                 int n = Math.Max(4, (int)Math.Ceiling(Math.Abs(to - from) / 18f));
                 bool clockwise = to < from;
                 int before = 0;
+                float drawn = _wider * 0.5f;
+                cx += drawn;
                 for (int i = 0; i <= n; i++)
                 {
                     double a = (from + (to - from) * i / n) * Math.PI / 180.0;
                     float c = (float)Math.Cos(a), s = (float)Math.Sin(a);
-                    int at = Point(cx + rx * c, cy + ry * s);
-                    Point(cx + (rx - T) * c, cy + (ry - T) * s);
+                    int at = Point(cx + (rx + drawn) * c, cy + ry * s);
+                    Point(cx + (rx - T - drawn) * c, cy + (ry - T) * s);
                     if (i > 0)
                     {
                         // Outer edge, then inner; the order turns with the direction of the arc.

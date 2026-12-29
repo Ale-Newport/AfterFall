@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using Afterfall.Core;
 
 namespace Afterfall.Domain.World
@@ -181,6 +182,7 @@ namespace Afterfall.Domain.World
                 _stops.Add(stop);
                 _layout.Pois.Add(new PoiInfo { Id = stop.Key, Center = stop.Position, Kind = "station", Name = s.Name + " · " + s.Mode, Radius = 12, Risk = "Low", Description = "Passengers and cargo" });
             }
+            FindRailEnds(_coast.Roads.Where(r => r.Width == 2).Select(r => (G(r.A.X, r.A.Z), G(r.B.X, r.B.Z))));
             PlanLines();
             _layout.PlayerSpawn = _stops[0].Arrival;
             foreach (var edge in _coast.Roads)
@@ -472,7 +474,7 @@ namespace Afterfall.Domain.World
                     }
                 }
                 if (seg.Rail && length > .1f)
-                    c.Props.Add(new PropPlacement { Position = p, Kind = "rail", Size = new Vec3(3.2f, .4f, length), Yaw = yaw });
+                    c.Props.Add(new PropPlacement { Position = p, Kind = "rail", Size = new Vec3(3.2f, .4f, length), Yaw = yaw, Pitch = WorldGenerator.Climb(seg.A, seg.B) });
                 else if (HasHillside && InCity(p))
                 {
                     // Only use the outer lane on wide streets. Keep intersections,
@@ -545,6 +547,7 @@ namespace Afterfall.Domain.World
             if (HasHillside) PlaceTownLamps(c);
             MixVehicles(c);
             if (HasHillside) PlaceServices(c);
+            PlaceRailEnds(c);
         }
     }
 }

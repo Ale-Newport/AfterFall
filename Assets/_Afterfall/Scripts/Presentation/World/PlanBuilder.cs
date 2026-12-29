@@ -1024,20 +1024,20 @@ namespace Afterfall.Presentation
         /// A line of sign lettering (<see cref="SignLetters"/>) <paramref name="cap"/> metres high, in the mesh the sign belongs to:
         /// a street of names needs neither a canvas per shop nor a font load on the worker.
         /// </summary>
-        internal static void Lettering(MeshBuilder b, string title, Vector3 centre, Vector3 facing, float cap, Color white)
+        internal static void Lettering(MeshBuilder b, string title, Vector3 centre, Vector3 facing, float cap, Color white, bool bold = false)
         {
             Vector3 right = Vector3.Cross(facing, Vector3.up) * cap, up = Vector3.up * cap;
-            Vector3 pen = centre - right * (SignLetters.Width(title) * .5f) - up * .5f;
+            Vector3 pen = centre - right * (SignLetters.Width(title, bold) * .5f) - up * .5f;
             for (int i = 0; i < title.Length; i++)
             {
-                SignLetters.Glyph g = SignLetters.Of(title[i]);
+                SignLetters.Glyph g = SignLetters.Of(title[i], bold);
                 if (g != null)
                 {
                     int start = b.VertexCount;
                     for (int k = 0; k < g.Points.Length; k += 2) b.Vertex(pen + right * g.Points[k] + up * g.Points[k + 1], facing, white);
                     for (int k = 0; k < g.Triangles.Length; k += 3) b.Triangle(start + g.Triangles[k], start + g.Triangles[k + 1], start + g.Triangles[k + 2]);
                 }
-                pen += right * SignLetters.Advance(title, i);
+                pen += right * SignLetters.Advance(title, i, bold);
             }
         }
 

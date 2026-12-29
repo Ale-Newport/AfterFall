@@ -178,6 +178,8 @@ namespace Afterfall.Presentation
             public readonly int Res;
             public readonly float Cell, X0, Z0;
             public readonly Mask Forest, Dirt, Gravel, Rock, Asphalt, Grass;
+            /// <summary>Asphalt that lies over the verge and shoulder of the road beside it, and under its pavement.</summary>
+            public readonly Mask Bays;
 
             public Stamps(int res, float x0, float z0, float size, GroundWeights.Pool pool)
             {
@@ -192,6 +194,7 @@ namespace Afterfall.Presentation
                 Rock = new Mask(count, pool);
                 Asphalt = new Mask(count, pool);
                 Grass = new Mask(count, pool);
+                Bays = new Mask(count, pool);
             }
 
             public int Index(int x, int z) =>
@@ -205,6 +208,7 @@ namespace Afterfall.Presentation
                 Rock.Release();
                 Asphalt.Release();
                 Grass.Release();
+                Bays.Release();
             }
 
             /// <summary>Max-blends a soft disc: full inside <paramref name="inner"/>, fading out to <paramref name="outer"/>.</summary>
@@ -344,6 +348,11 @@ namespace Afterfall.Presentation
                         s.Paved(s.Asphalt, x, z, hx, hz, p.Yaw, 2f, 6f, 0.85f, seed + 15);
                         s.Rect(s.Gravel, x, z, hx, hz, p.Yaw, 4f, 12f, 0.8f, seed + 12);
                         break;
+                    case BasinWorld.RankKind:
+                        s.Paved(s.Bays, x, z, hx, hz, p.Yaw, 0f, 0.5f, 1f, seed + 15);
+                        s.Rect(s.Gravel, x, z, hx, hz, p.Yaw, 0.3f, 1.4f, 0.8f, seed + 12);
+                        break;
+                    case BasinWorld.RailEndKind: s.Rect(s.Gravel, x, z, hx, hz, p.Yaw, 0f, 1.6f, 0.8f, seed + 12); break;
                     case "city_park":
                         s.Rect(s.Grass, x, z, hx, hz, p.Yaw, -6f, 0f, 1f, seed + 16);
                         break;
@@ -626,10 +635,10 @@ namespace Afterfall.Presentation
                 float walk = Mathf.Min(Mathf.Min(dx, dz), Mathf.Min(53 - dx, 43 - dz));
                 Over(w, PavingLayer, Mathf.Max(Smooth(3.5f, 2.5f, walk), Smooth(16, 15, Mathf.Max(dx, dz))));
             }
-            PaintRoad(segs, x, z, n3, n4, stamps.Cell, w);
+            PaintRoad(segs, x, z, n3, n4, stamps.Cell, stamps.Bays[si], w);
         }
 
-        private static void PaintRoad(Segment[] segs, float x, float z, float n3, float n4, float cell, float[] w)
+        private static void PaintRoad(Segment[] segs, float x, float z, float n3, float n4, float cell, float bay, float[] w)
         {
             float best = float.MaxValue, paving = 0f, opposite = 0f, towardX = 0f, towardZ = 0f;
             int bi = -1;
@@ -672,6 +681,8 @@ namespace Afterfall.Presentation
             // Paths end at the pavement, drives and yards cut through it, and the kerbed streets lie over them all. Their
             // lines, crossings and bays are drawn on the surface (StreetViews): the ground's texels are too coarse.
             float drive = bi >= 0 ? PaintLane(segs[bi], Mathf.Sqrt(best), nearestT, n3, n4, cell, w) : 0f;
+            // A bay lies over the shoulder of the road beside it, but the pavement keeps its straight edge.
+            Over(w, TerrainSurfaces.Asphalt, bay);
             if (paving > 0f) Over(w, PavingLayer, Mathf.Min(1f, paving + opposite) * (1f - drive));
             // Their edge lies under the middle of the kerb stones (StreetMesher.Section).
             float road = StreetEdge.Rim(kerb.Value - 0.13f, 0.18f, cell);
@@ -723,12 +734,13 @@ namespace Afterfall.Presentation
             }
             else
             {
-                // A dirt track: two wheel ruts with a grassy strip down the middle.
+                // A dirt track: worn bare over its whole width, most of all in two wheel ruts, and paler down the middle. The shader
+                // frays every edge by up to a metre: between ruts that are bare alone nothing would be left to read as a way.
                 float track = Smooth(half + 0.8f + n3 * 0.5f, half - 0.3f, dist);
                 // Wide enough for texels of a metre, and grown over in places.
                 float rut = Smooth(0.95f, 0.35f, Mathf.Abs(dist - 1.15f)), centre = Smooth(0.85f, 0.25f, dist), grown = Smooth(-0.05f, 0.45f, n3);
-                Over(w, TerrainSurfaces.Dirt, track * (0.15f + rut * 0.8f) * (1f - centre * 0.85f) * (1f - grown * 0.55f));
-                Over(w, TerrainSurfaces.DryGrass, track * centre * 0.6f);
+                Over(w, TerrainSurfaces.Dirt, track * (0.7f + rut * 0.25f) * (1f - centre * 0.35f) * (1f - grown * 0.22f));
+                Over(w, TerrainSurfaces.DryGrass, track * centre * 0.35f);
                 Over(w, TerrainSurfaces.Gravel, track * rut * Smooth(0f, 0.5f, n4) * 0.4f);
                 return 0f;
             }

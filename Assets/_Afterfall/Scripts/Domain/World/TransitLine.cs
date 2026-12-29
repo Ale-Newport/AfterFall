@@ -36,6 +36,7 @@ namespace Afterfall.Domain.World
                 toward.Y = 0;
                 path[end] += toward.Normalized * Math.Min(21, toward.Magnitude * .85f);
             }
+            if (From.Mode == "Rail") path = basin.ShortOfTheBuffers(path);
             _path = path;
             _metres = new float[path.Length];
             for (int i = 1; i < path.Length; i++)

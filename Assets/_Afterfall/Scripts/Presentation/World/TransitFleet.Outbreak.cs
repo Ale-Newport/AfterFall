@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using System.Globalization;
 using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.World;
@@ -82,19 +82,8 @@ namespace Afterfall.Presentation
             return false;
         }
 
-        /// <summary>The clothes and face of someone of the street: a crossing's walker by their key, a driver by their car's.</summary>
-        internal static HumanoidRig.Palette StreetLook(string look)
-        {
-            const string driver = "driver:";
-            // A named person: the number of the outfit they wore ends it.
-            int outfit = look.LastIndexOf(StreetPerson.OutfitMark, System.StringComparison.Ordinal);
-            if (outfit > 0)
-                return ColonistView.PaletteFor(int.TryParse(look.Substring(outfit + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int variant) ? variant : 0);
-            if (!look.StartsWith(driver, System.StringComparison.Ordinal)) return ColonistView.SurvivorPalette(look);
-            int end = look.IndexOf(':', driver.Length);
-            return ColonistView.PaletteFor(int.TryParse(look.Substring(driver.Length, (end < 0 ? look.Length : end) - driver.Length),
-                NumberStyles.Integer, CultureInfo.InvariantCulture, out int paint) ? paint : 0);
-        }
+        /// <summary>The clothes and face of someone of the street, on the run, turned or dead.</summary>
+        internal static HumanoidRig.Palette StreetLook(string look) => ColonistView.PaletteFor(PersonLook.Read(look));
 
         /// <summary>Sets a body where its person is: standing, running, crouched, or lying in the street.</summary>
         private static void Pose(Transform body, HumanoidRig rig, StreetPerson p, WorldLayout layout, Vector3 origin)

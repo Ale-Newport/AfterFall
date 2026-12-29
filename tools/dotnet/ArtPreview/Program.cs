@@ -24,6 +24,7 @@
 //           the coverage report; exits 1 if a registered shape builds a malformed model or an empty icon.
 // street-surface: the sheet of road paint, kerbs, repairs and litter, and Northbridge's streets seen from above.
 // blood:    the sheet of splashes, runs, pools and drops, as it looks fresh, dry and with the pools only begun.
+// signs:    the lettering of signs, plain and bold, from across the street and along the wall, sampled as the game does.
 // cars:     every vehicle from several sides, in the sun with a sky to mirror, and what it costs
 // woods:    the sheet of leaf and needle sprays, the bark of every kind of tree, every tree at each level of detail
 //           with its triangle count, and the stand-ins for far away next to the trees they replace.
@@ -49,7 +50,7 @@ internal static class Program
     {
         if (args.Length < 2)
         {
-            Console.Error.WriteLine("usage: ArtPreview <textures|icons|conditions|items|catalog|map|survey|census|diversity|furniture|plan-cost|atlas|hillside|streets|street-surface|blood|woods|cars|audio|all> <outdir> [filter | seed] [revision or world version] [furniture scope: sample|centres|full|other|region]");
+            Console.Error.WriteLine("usage: ArtPreview <textures|icons|conditions|items|catalog|map|survey|census|diversity|furniture|plan-cost|atlas|hillside|streets|street-surface|blood|signs|woods|cars|audio|all> <outdir> [filter | seed] [revision or world version] [furniture scope: sample|centres|full|other|region]");
             return 2;
         }
         string mode = args[0], outDir = Path.GetFullPath(args[1]);
@@ -57,6 +58,7 @@ internal static class Program
         Directory.CreateDirectory(outDir);
         if (mode == "street-surface") return StreetPreview.Write(outDir, filter == null ? 20261107 : int.Parse(filter));
         if (mode == "blood") return Blood(outDir);
+        if (mode == "signs") return SignPreview.Write(outDir);
         if (mode == "woods") return WoodsPreview.Write(outDir, filter);
         if (mode == "cars") return CarPreview.Write(outDir, filter);
         if (mode == "audio") return AudioPreview.Write(outDir, filter);

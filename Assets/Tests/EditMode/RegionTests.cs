@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using Afterfall.Core;
+using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
 using Afterfall.Services;
@@ -189,6 +190,34 @@ namespace Afterfall.Tests
             }
             Assert.IsTrue(Region.Roads.Any(r => r.Rail), "the freight line");
             Assert.Greater(Region.Props.Count(p => p.Kind == "rail"), 40);
+            // The track lies along the slope: each length of it begins where the one before it ends.
+            PropPlacement last = null;
+            foreach (PropPlacement p in Region.Props.Where(p => p.Kind == "rail").OrderBy(p => p.Position.X))
+            {
+                float rise = (float)Math.Tan(p.Pitch * Math.PI / 180) * p.Size.Z * 0.5f;
+                if (last != null) Assert.AreEqual(last.Position.Y + (float)Math.Tan(last.Pitch * Math.PI / 180) * last.Size.Z * 0.5f, p.Position.Y - rise, 0.02f, $"at {p.Position}");
+                last = p;
+            }
+        }
+
+        [Test]
+        public void Region_TheFreightLineEndsAtBufferStopsOnClearGround()
+        {
+            RoadPath line = Region.Roads.Single(r => r.Rail);
+            List<PropPlacement> stops = Region.Props.Where(p => p.Kind == BasinWorld.RailEndKind).ToList();
+            Assert.AreEqual(2, stops.Count);
+            foreach (PropPlacement stop in stops)
+            {
+                Assert.IsTrue(Vec3.DistanceXZ(stop.Position, line.Points[0]) < 0.01f || Vec3.DistanceXZ(stop.Position, line.Points[line.Points.Count - 1]) < 0.01f, "At an end of the rails");
+                Vec3 beyond = stop.Position + WorldGenerator.Rotate(new Vec3(0f, 0f, 1.4f), stop.Yaw);
+                Assert.Greater(line.Points.Min(p => Vec3.DistanceXZ(p, beyond)), 1.3f, "It faces away from the track");
+                float foot = stop.Position.Y + 1.4f * (float)Math.Tan(stop.Pitch * Math.PI / 180);
+                Assert.That(Region.HeightAt(beyond.X, beyond.Z), Is.InRange(foot - 0.12f, foot + 0.3f), "Its ballast runs out on the ground and is not buried");
+                foreach (PropPlacement p in Region.Props.Where(p => p != stop && p.Kind != "rail"))
+                    Assert.IsFalse(FleetRules.Touch(stop.Position, stop.Yaw, 1.7f, 1.5f, p.Position, p.Yaw, p.Size.X * 0.5f, p.Size.Z * 0.5f), p.Kind);
+                Assert.IsFalse(Region.Nodes.Any(n => Vec3.DistanceXZ(n.Position, stop.Position) < 2f));
+                Assert.IsFalse(Region.Vehicles.Any(v => Vec3.DistanceXZ(v.Position, stop.Position) < 5f));
+            }
         }
 
         [Test]

@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Colony;
+using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Vehicles;
 
 namespace Afterfall.Domain.World
@@ -36,7 +38,22 @@ namespace Afterfall.Domain.World
             internal int Seed;
             public int Index { get; internal set; }
             private SurvivorSeed _identity;
-            internal SurvivorSeed Identity => _identity ??= SurvivorSeeds.Make(Seed, SurvivorKey, A, "", "on the coast");
+            internal SurvivorSeed Identity
+            {
+                get
+                {
+                    if (_identity != null) return _identity;
+                    _identity = SurvivorSeeds.Make(Seed, SurvivorKey, A, "", "on the coast");
+                    _identity.Outfit = Outfit;
+                    return _identity;
+                }
+            }
+
+            /// <summary>What the walker looks like (<see cref="PersonLook"/>): as their name has it, and unlike those of the crossings around.</summary>
+            public int Outfit { get; internal set; }
+
+            /// <summary>Who the walker is, for as long as there is anything left of them.</summary>
+            public string Look => SurvivorKey + StreetPerson.OutfitMark + Outfit;
             public string Name => Identity.Name;
             public string WantsItem => Identity.WantsItem;
             public int WantsCount => Identity.WantsCount;
@@ -197,6 +214,17 @@ namespace Afterfall.Domain.World
             return result;
         }
 
+        private readonly List<int> _around = new List<int>();
+
+        /// <summary>The walker's look, unlike those at the crossings close by that are there already.</summary>
+        private int LookFor(District area)
+        {
+            _around.Clear();
+            foreach (District other in _districts)
+                if (Math.Abs(other.A.X - area.A.X) < PersonLook.Together && Vec3.DistanceXZ(other.A, area.A) < PersonLook.Together) _around.Add(other.Outfit);
+            return PersonLook.Choose(area.SurvivorKey, SurvivorSeeds.IsWoman(SurvivorSeeds.FirstNameOf(_world.Seed, area.SurvivorKey)), _around);
+        }
+
         private void LoadDistricts(HashSet<string> transferred)
         {
             _localTime = _world.Clock.ElapsedSeconds;
@@ -234,6 +262,7 @@ namespace Afterfall.Domain.World
                     {
                         Bar = Point(), Pole = Point(), Heading = Read() * .01f, Width = Read(), Phase = Read(), Group = i
                     };
+                area.Outfit = LookFor(area);
                 area.PlaceLights(_basin);
                 if (area.HasPedestrian && _world.TrafficDelays.TryGetValue(area.Key, out double phase) && phase < 2) area.Restore(phase);
                 _districts.Add(area);

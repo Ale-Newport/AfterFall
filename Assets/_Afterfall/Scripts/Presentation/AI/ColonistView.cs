@@ -1,4 +1,5 @@
 using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Events;
@@ -32,10 +33,29 @@ namespace Afterfall.Presentation
         public Vector3 FocusPoint => transform.position + Vector3.up * 1.4f;
         public bool OnNavMesh => Agent != null && Agent.enabled && Agent.isOnNavMesh;
 
-        /// <summary>Look of a colonist; <paramref name="variant"/> is 0..2 (different face, hair and clothes each).</summary>
-        public static HumanoidRig.Palette PaletteFor(int variant)
+        /// <summary>The models of the bodies of <see cref="PersonLook"/>.</summary>
+        private static readonly string[] Bodies = { "survivor_f", "colonist_m", "colonist_f2", "colonist_m2", "colonist_f", "colonist_m3", "colonist_f3" };
+
+        private static readonly Color[] Satchels = { new Color(0.4f, 0.33f, 0.24f), new Color(0.2f, 0.22f, 0.27f), new Color(0.31f, 0.2f, 0.13f), new Color(0.33f, 0.35f, 0.26f) };
+
+        /// <summary>
+        /// Somebody of the living by their number (<see cref="PersonLook"/>): one of seven models in one of five tints, some with
+        /// a satchel. The procedural bodies come in three figures.
+        /// </summary>
+        public static HumanoidRig.Palette PaletteFor(int look)
         {
-            switch (((variant % 3) + 3) % 3)
+            int body = PersonLook.Body(look);
+            HumanoidRig.Palette p = Figure(body % 2 == 1 ? 1 : body % 4 == 0 ? 0 : 2);
+            if (!CharacterModels.Enabled || !CharacterModels.Available) return p;
+            p.Variant = CharacterModels.VariantOf(Bodies[body], p.Female, PersonLook.Tint(look));
+            p.Satchel = look % 3 == 0;
+            if (p.Satchel) p.Accent = Satchels[look / 3 % Satchels.Length];
+            return p;
+        }
+
+        private static HumanoidRig.Palette Figure(int figure)
+        {
+            switch (figure)
             {
                 case 0:
                     // Canvas chore coat, ponytail, shoulder satchel.
@@ -96,15 +116,6 @@ namespace Afterfall.Presentation
             }
         }
 
-        // A street identity keeps the same clothes when its temporary view becomes a colonist.
-        internal static HumanoidRig.Palette SurvivorPalette(string key, int fallback = 0)
-        {
-            if (key == null || !key.StartsWith("survivor:street:", System.StringComparison.Ordinal)) return PaletteFor(fallback);
-            int hash = 0;
-            foreach (char ch in key) hash = unchecked(hash * 31 + ch);
-            return PaletteFor(hash);
-        }
-
         public static ColonistView Create(Transform parent, ColonistState c, GameController gc)
         {
             var go = new GameObject($"Colonist_{c.Name}");
@@ -120,7 +131,7 @@ namespace Afterfall.Presentation
             col.height = 1.8f;
             col.radius = 0.3f;
             view._body = col;
-            view.Rig = HumanoidRig.Create(go.transform, SurvivorPalette(c.SeedKey, (int)(c.Id.Value % 3)), false);
+            view.Rig = HumanoidRig.Create(go.transform, PaletteFor(c.Outfit), false);
             Shapes.SetLayerRecursive(view.Rig.gameObject, Layers.Character);
             // Interaction hitbox (trigger) so the survivor can be aimed at.
             var hit = new GameObject("Hitbox");

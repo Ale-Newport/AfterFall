@@ -129,6 +129,78 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void TaxisWait_OnAsphalt_BesideARoad()
+        {
+            Coast();
+            var world = (BasinWorld)_coast.Chunks;
+            List<RoadPath> roads = _coast.Roads.Take(_coast.FixedRoadCount).Where(r => !r.Rail).ToList();
+            PropPlacement[] stands = Coast().Cast<ChunkContent>().SelectMany(c => c.Props).Where(p => p.Kind == BasinWorld.RankKind).ToArray();
+            int cabs = 0;
+            foreach (VehicleSeed v in Parked().Where(v => v.DefId == "taxi" && world.Stops.Any(s => v.Key.StartsWith($"{BasinWorld.ServicePrefix}{s.Mode}:{s.Name}:", StringComparison.Ordinal))))
+            {
+                cabs++;
+                float edge = roads.Min(r => WorldLayout.DistanceToSegmentXZ(v.Position.X, v.Position.Z, r.Points[0], r.Points[1], out _) - r.Width * 0.5f);
+                Assert.That(edge, Is.InRange(1f, 7.1f), $"{v.Key} is {edge:0.0} m from a road");
+                // All four corners on the asphalt, that of the one behind it included, which reaches as far as the pavement.
+                bool On(Vec3 p) => stands.Any(s =>
+                {
+                    Vec3 q = WorldGenerator.Rotate(p - s.Position, -s.Yaw);
+                    return Math.Abs(q.X) <= s.Size.X * 0.5f && Math.Abs(q.Z) <= s.Size.Z * 0.5f;
+                });
+                float wide = FleetRules.HalfWidth("taxi"), half = FleetRules.HalfLength("taxi");
+                for (int i = 0; i < 4; i++)
+                {
+                    Vec3 corner = v.Position + WorldGenerator.Rotate(new Vec3(i % 2 == 0 ? wide : -wide, 0f, i < 2 ? half : -half), v.Yaw);
+                    float pavement = roads.Where(r => r.HasPavements).Select(r => new StreetSegment(r, r.Points[0], r.Points[1])).Min(s => s.Edge(corner.X, corner.Z) - s.Pavement);
+                    Assert.IsTrue(On(corner) || pavement < 0.1f, $"{v.Key}, corner {i}");
+                }
+            }
+            Assert.Greater(cabs, 20);
+            Assert.AreEqual(0, stands.Count(s => s.Size.Y > 0f), "Nothing stands there");
+        }
+
+        [Test]
+        public void EveryTrackThatStops_EndsAtABufferStop_ThatNothingRunsInto()
+        {
+            Coast();
+            var world = (BasinWorld)_coast.Chunks;
+            List<RoadPath> roads = _coast.Roads.Take(_coast.FixedRoadCount).ToList(), rails = roads.Where(r => r.Rail && Vec3.DistanceXZ(r.Points[0], r.Points[1]) > 0.1f).ToList();
+            var loose = new List<(Vec3 End, Vec3 Before)>();
+            foreach (RoadPath r in rails)
+                for (int i = 0; i < 2; i++)
+                {
+                    Vec3 end = r.Points[i];
+                    if (!rails.Any(o => o != r && WorldLayout.DistanceToSegmentXZ(end.X, end.Z, o.Points[0], o.Points[1], out _) < 0.6f)) loose.Add((end, r.Points[1 - i]));
+                }
+            Assert.AreEqual(10, loose.Count);
+            Assert.AreEqual(loose.Count, Coast().Cast<ChunkContent>().Sum(c => c.Props.Count(p => p.Kind == BasinWorld.RailEndKind)), "One for each, and none on a track that goes on");
+            foreach ((Vec3 end, Vec3 before) in loose)
+            {
+                ChunkContent c = _chunks[WorldLayout.ChunkOf(end.X), WorldLayout.ChunkOf(end.Z)];
+                PropPlacement stop = c.Props.Single(p => p.Kind == BasinWorld.RailEndKind && Vec3.DistanceXZ(p.Position, end) < 0.05f);
+                Assert.Less(c.Props.FindLastIndex(p => p.Kind != BasinWorld.RailEndKind), c.Props.IndexOf(stop), "After all that stood there already");
+                Vec3 away = WorldGenerator.Rotate(new Vec3(0f, 0f, 1f), stop.Yaw), on = (end - before).Normalized;
+                Assert.Greater(away.X * on.X + away.Z * on.Z, 0.999f, "It faces away from the track at " + end);
+                for (float beyond = 0f; beyond <= 1.4f; beyond += 0.2f)
+                {
+                    Vec3 p = end + away * beyond;
+                    Assert.IsFalse(roads.Any(r => !r.Rail && WorldLayout.DistanceToSegmentXZ(p.X, p.Z, r.Points[0], r.Points[1], out _) < r.Width * 0.5f + 0.3f), "A road runs over the one at " + end);
+                }
+                foreach (VehicleSeed v in Parked().Where(v => Vec3.DistanceXZ(v.Position, end) < 12f))
+                    Assert.IsFalse(FleetRules.Touch(v.Position, v.Yaw, FleetRules.HalfWidth(v.DefId), FleetRules.HalfLength(v.DefId), end, stop.Yaw, 1.7f, 1.5f), v.Key);
+                foreach (TransitLine line in world.Lines.Where(l => l.From.Mode == "Rail"))
+                {
+                    VehicleState car = line.CreateVehicle();
+                    for (int i = 0; i <= line.HalfPeriod * 2; i++)
+                    {
+                        line.Locate(i, car);
+                        Assert.IsFalse(Vec3.DistanceXZ(car.Position, end) < 12f && FleetRules.Touch(car.Position, car.Yaw, 1.4f, 6.5f, end, stop.Yaw, 1.3f, 1.4f), $"{line.Key} at {i} s runs into the one at {end}");
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void Barns_HaveTheVehiclesOfTheCountry_AndWorkshopsThoseOfATrade()
         {
             Coast();

@@ -204,6 +204,61 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
+        /// The end of a track: a painted beam across the rails on two timber posts with struts behind them, and ballast heaped over
+        /// the cut ends that runs out to the ground. The origin is the end of the rails, +Z away from them. Only the stop is solid.
+        /// </summary>
+        private static void RailEnd(Transform t)
+        {
+            PropKit.Spawn(t, PropKit.Cached("prop:rail_end", RailEndKit));
+            ColliderBox(t, "Buffer stop", new Vector3(0f, 0.55f, -0.7f), new Vector3(2.36f, 1.1f, 0.44f));
+        }
+
+        // The heap from the track outwards: place along it, height, half its width on top and at its foot.
+        private static readonly float[,] Heap =
+        {
+            { -1.15f, 0.14f, 0.95f, 1.32f }, { -0.55f, 0.47f, 0.8f, 1.6f }, { -0.05f, 0.54f, 0.85f, 1.66f }, { 0.65f, 0.27f, 0.8f, 1.62f }, { 1.4f, -0.06f, 0.6f, 1.15f }
+        };
+
+        private static void RailEndKit(PropKit kit)
+        {
+            MeshBuilder ballast = kit[Mat(Surface.Gravel, new Color(0.5f, 0.48f, 0.45f))];
+            MeshBuilder wood = kit[Mat(Surface.Wood, new Color(0.3f, 0.26f, 0.21f))];
+            MeshBuilder red = kit[RedPaint], white = kit[WhitePaint];
+            var within = new Vector3(0f, -0.6f, 0f);
+            for (int i = 0; i + 1 < Heap.GetLength(0); i++)
+            {
+                Vector3 Top(int row, float side) => new Vector3(side * Heap[row, 2], Heap[row, 1], Heap[row, 0]);
+                Vector3 Foot(int row, float side) => new Vector3(side * Heap[row, 3], -0.12f, Heap[row, 0]);
+                ballast.Color = Vary(1511, i, 0.08f);
+                ballast.Face(within, Top(i, -1f), Top(i + 1, -1f), Top(i + 1, 1f), Top(i, 1f));
+                for (int side = -1; side <= 1; side += 2)
+                    ballast.Face(within, Top(i, side), Top(i + 1, side), Foot(i + 1, side), Foot(i, side));
+            }
+            // Stones that rolled off it.
+            for (int i = 0; i < 16; i++)
+            {
+                float size = 0.05f + PropGeo.Hash(1512, i) * 0.05f, x = (PropGeo.Hash(1513, i) - 0.5f) * 3.6f, z = 0.7f + PropGeo.Hash(1514, i) * 1.2f;
+                ballast.Color = Vary(1515, i, 0.2f);
+                ballast.Sphere(new Vector3(x, size * 0.3f, z), new Vector3(size, size * 0.75f, size * 1.1f), 0, false);
+            }
+
+            const float front = -0.72f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float x = side * 0.98f;
+                wood.Color = Vary(1516, side + 1, 0.2f);
+                wood.Box(new Vector3(x, 0.42f, front + 0.12f), new Vector3(0.24f, 1.4f, 0.24f), null, 0.012f);
+                Vector3 high = new Vector3(x, 0.92f, front + 0.2f), low = new Vector3(x, 0f, 0.62f);
+                wood.Box((high + low) * 0.5f, new Vector3(0.17f, 0.17f, (high - low).magnitude), Quaternion.LookRotation(low - high), 0.01f);
+            }
+            // The beam stands at the height of the buffers, bolted to the track's side of the posts.
+            red.Color = Tone(0.8f);
+            red.Box(new Vector3(0f, 0.88f, front - 0.1f), new Vector3(1.36f, 0.32f, 0.2f), null, 0.015f);
+            white.Color = Tone(0.78f);
+            for (int side = -1; side <= 1; side += 2) white.Box(new Vector3(side * 0.93f, 0.88f, front - 0.1f), new Vector3(0.5f, 0.32f, 0.2f), null, 0.015f);
+        }
+
+        /// <summary>
         /// A station platform along +Z, its top at the local origin (level with the station's floor):
         /// a solid concrete slab reaching into the ground, a yellow safety line on the track's side
         /// (-X for variant 1, +X otherwise), and a canopy on posts over its middle (render-only).

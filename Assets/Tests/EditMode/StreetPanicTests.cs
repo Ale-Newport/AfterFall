@@ -234,7 +234,7 @@ namespace Afterfall.Tests.EditMode
                 foreach (GameSession s in new[] { g, copy })
                 {
                     // The views follow the world's version: it changes in the very step in which they get up.
-                    ZombieState Up() => s.World.Zombies.Values.SingleOrDefault(z => z.Look == area.SurvivorKey);
+                    ZombieState Up() => s.World.Zombies.Values.SingleOrDefault(z => z.Look == area.Look);
                     int version = s.World.Version;
                     for (int i = 0; i < 28 * 20; i++)
                     {
@@ -248,9 +248,9 @@ namespace Afterfall.Tests.EditMode
                     Assert.IsFalse(s.Traffic.Districts[area.Index].Shown);
                     Assert.IsFalse(s.Traffic.Districts[area.Index].OnStreet);
                 }
-                ZombieState one = g.World.Zombies.Values.Single(z => z.Look == area.SurvivorKey), two = copy.World.Zombies.Values.Single(z => z.Look == area.SurvivorKey);
+                ZombieState one = g.World.Zombies.Values.Single(z => z.Look == area.Look), two = copy.World.Zombies.Values.Single(z => z.Look == area.Look);
                 Assert.AreEqual(one.Archetype, two.Archetype);
-                Assert.AreEqual(area.SurvivorKey, OutbreakTests.Reload(g).World.Zombies.Values.Single(z => z.Look.Length > 0).Look);
+                Assert.AreEqual(area.Look, OutbreakTests.Reload(g).World.Zombies.Values.Single(z => z.Look.Length > 0).Look);
             }
         }
 
@@ -316,7 +316,7 @@ namespace Afterfall.Tests.EditMode
             }
             Assert.AreEqual(infection, moods.Contains(StreetMood.Rising));
             Assert.AreEqual(infection, !moods.Contains(StreetMood.Dead));
-            Assert.AreEqual(infection ? 1 : 0, g.World.Zombies.Values.Count(z => z.Look == far.SurvivorKey));
+            Assert.AreEqual(infection ? 1 : 0, g.World.Zombies.Values.Count(z => z.Look == far.Look));
         }
 
         [Test]
@@ -327,7 +327,7 @@ namespace Afterfall.Tests.EditMode
             g.Traffic.Strike(area.Index, EntityId.None, 10);
             TestSupport.Run(g, 29);
             Assert.IsNull(area.Panic, "The street is done with them");
-            Assert.AreEqual(1, g.World.Corpses.Values.Count(c => c.Look == area.SurvivorKey && !c.WasInfected), "Their body lies there");
+            Assert.AreEqual(1, g.World.Corpses.Values.Count(c => c.Look == area.Look && !c.WasInfected), "Their body lies there");
             Assert.IsFalse(g.World.Zombies.Values.Any(z => z.Look.Length > 0));
         }
 

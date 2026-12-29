@@ -26,7 +26,7 @@ namespace Afterfall.Domain.AI
         public static int Dye(int look) => look / Bodies % Dyes;
         public static int Gait(int look) => look / (Bodies * Dyes) % Gaits;
 
-        private static int Step(ulong id, double stride, int count)
+        internal static int Step(ulong id, double stride, int count)
         {
             // Reduced first: a long world has ids whose product would lose its fraction.
             double at = id % 1000003UL * stride;

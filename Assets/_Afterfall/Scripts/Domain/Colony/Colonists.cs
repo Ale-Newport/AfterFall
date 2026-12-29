@@ -182,6 +182,9 @@ namespace Afterfall.Domain.Colony
         /// <summary>The layout survivor this colonist was made from ("" for the valley's first two); keyed survivors are made once.</summary>
         public string SeedKey { get; set; } = "";
 
+        /// <summary>Their body and clothes (<see cref="AI.PersonLook"/>), the same for as long as there is anything left of them (saved).</summary>
+        public int Outfit { get; set; }
+
         /// <summary>What a survivor asks for before joining ("" for nothing but a bed), and how many.</summary>
         public string WantsItem { get; set; } = "";
 

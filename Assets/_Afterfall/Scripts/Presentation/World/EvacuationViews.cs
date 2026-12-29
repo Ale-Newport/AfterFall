@@ -298,7 +298,7 @@ namespace Afterfall.Presentation
         {
             // The number picks the body and, by its remainder, the tint of the clothes (CharacterModels).
             int variant = Variants[i];
-            HumanoidRig.Palette p = ColonistView.PaletteFor(variant);
+            HumanoidRig.Palette p = ColonistView.PaletteFor(variant % 3);
             p.Variant = variant;
             p.Female = i == 1 || i == 3;
             p.Satchel = p.Backpack = p.Bandana = false;

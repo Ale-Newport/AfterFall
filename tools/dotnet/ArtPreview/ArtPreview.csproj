@@ -17,6 +17,7 @@
     <Compile Include="Program.cs" />
     <Compile Include="CoastSurvey.cs" />
     <Compile Include="StreetSurvey.cs" />
+    <Compile Include="SignPreview.cs" />
     <Compile Include="StreetPreview.cs" />
     <Compile Include="WoodsPreview.cs" />
     <Compile Include="WoodsPicture.cs" />

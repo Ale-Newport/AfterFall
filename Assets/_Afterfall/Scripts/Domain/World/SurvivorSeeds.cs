@@ -56,6 +56,26 @@ namespace Afterfall.Domain.World
             ("snack_bar", 3, "Three snack bars and a bed, and you've got yourself a worker.")
         };
 
+        private static readonly HashSet<string> Women = new HashSet<string>(System.StringComparer.Ordinal)
+        {
+            "Ada", "Cora", "Edith", "Greta", "Iris", "Lena", "Mara", "Nell", "Petra", "Rosa", "Tamsin", "Vera", "Yara", "Bea", "Dora", "Faye", "Hana", "June",
+            "Maud", "Ottilie"
+        };
+
+        /// <summary>Names that say nothing about who has them.</summary>
+        private static readonly HashSet<string> Either = new HashSet<string>(System.StringComparer.Ordinal) { "Kit", "Lior", "Nico", "Quinn" };
+
+        /// <summary>Whether somebody of this name is a woman; null where the name does not tell (or is none: a bus stop's porter).</summary>
+        public static bool? IsWoman(string name)
+        {
+            int end = name.IndexOf(' ');
+            string first = end < 0 ? name : name.Substring(0, end);
+            return Women.Contains(first) ? true : first == "Porter" || Either.Contains(first) ? (bool?)null : false;
+        }
+
+        /// <summary>The first name of the survivor with this key, without making them (<see cref="Make"/>).</summary>
+        public static string FirstNameOf(int worldSeed, string key) => FirstNames[DeterministicRandom.Derive(worldSeed, "survivor:" + key).Range(0, FirstNames.Length)];
+
         /// <summary>A name for the player's survivor.</summary>
         public static string AnyName(DeterministicRandom rng) => FirstNames[rng.Range(0, FirstNames.Length)] + " " + LastNames[rng.Range(0, LastNames.Length)];
 

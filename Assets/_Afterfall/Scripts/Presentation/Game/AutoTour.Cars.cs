@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
@@ -499,6 +500,26 @@ namespace Afterfall.Presentation
 
         // ------------------------------------------------------------------ the city
 
+        /// <summary>The walkers and drivers of the streets around: many faces, and not the same one twice side by side.</summary>
+        private void CarsPeople(GameController gc)
+        {
+            StreetTraffic traffic = gc.Session.Traffic;
+            var walkers = traffic.Nearby.Select(d => (d.A, Rig: gc.Fleet.WalkerAt(d)?.GetComponentInChildren<HumanoidRig>(true))).Where(w => w.Rig != null).ToArray();
+            var drivers = traffic.NearbyCars.Select(c => gc.Fleet.LocalBody(c)?.GetComponentInChildren<HumanoidRig>(true)).Where(r => r != null).ToArray();
+            string[] models = walkers.Select(w => w.Rig.ModelName).Concat(drivers.Select(d => d.ModelName)).ToArray();
+            string List() => string.Join(", ", models.GroupBy(m => m).OrderByDescending(m => m.Count()).Select(m => $"{m.Count()} {m.Key}"));
+            Check(models.Distinct().Count() >= Mathf.Min(5, models.Length), $"{walkers.Length} walkers and {drivers.Length} drivers are of {models.Distinct().Count()} models: {List()}");
+            int alike = 0, pairs = 0;
+            foreach (var w in walkers)
+            {
+                var next = walkers.Where(o => o.Rig != w.Rig).OrderBy(o => Vec3.DistanceXZ(o.A, w.A)).FirstOrDefault();
+                if (next.Rig == null || Vec3.DistanceXZ(next.A, w.A) > PersonLook.Together) continue;
+                pairs++;
+                if (next.Rig.ModelName == w.Rig.ModelName) alike++;
+            }
+            Check(alike * 10 <= pairs, $"Of {pairs} walkers {alike} have the face of whoever walks nearest to them");
+        }
+
         private IEnumerator CarsStreets(GameController gc)
         {
             WorldLayout layout = gc.Session.World.Layout;
@@ -539,6 +560,7 @@ namespace Afterfall.Presentation
             Aim(gc, centre + new Vector3(-2f, 1.7f, -16f), centre + new Vector3(0f, 1.2f, 30f), 50f);
             yield return Until(() => s.Traffic.Cars.Count(c => c.OnDuty && s.Traffic.Active(c) && Vec3.DistanceXZ(c.Vehicle.Position, centre.ToSim()) < 30f) > 1, 30f);
             yield return Still("cars_city_2_traffic");
+            CarsPeople(gc);
 
             // Sixty cars along the kerbs of the avenue.
             var added = new List<EntityId>();

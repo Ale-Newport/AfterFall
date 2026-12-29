@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Vehicles;
 
@@ -278,7 +279,7 @@ namespace Afterfall.Domain.World
             Vec3 door = Ground(at - new Vec3(f.Z, 0, -f.X) * (1.6f + car.Overwidth));
             var p = new StreetPerson
             {
-                Key = StreetPerson.DriverKey + car.Slot, Look = $"driver:{car.Vehicle.Paint}:{car.Slot}", At = door, Yaw = car.Vehicle.Yaw - 90f,
+                Key = StreetPerson.DriverKey + car.Slot, Look = $"driver:{car.Vehicle.Paint}:{car.Slot}{StreetPerson.OutfitMark}{PersonLook.Driver(car.Slot)}", At = door, Yaw = car.Vehicle.Yaw - 90f,
                 Threat = at + f * 6f
             };
             _fall.People.Add(p);

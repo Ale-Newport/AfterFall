@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using Afterfall.Core;
 
@@ -91,6 +92,7 @@ namespace Afterfall.Domain.World
             DefineRoads();
             _layout.IndexWater();
             DefineStations();
+            FindRailEnds(_segs.Where(s => s.Rail).Select(s => (s.A, s.B)));
             if (_parcelRevision >= 2) DefineAtlas();
             CopyRegion(new ChunkContent(0, 0)); // builds the per-chunk buckets now, so worker threads only read them
         }

@@ -148,6 +148,7 @@ namespace Afterfall.Domain.World
                 PoiInfo p = l.Poi(farm);
                 PlaceFlock(l, seed, farm, new Vec3(p.Center.X + 24f, 0f, p.Center.Z - 24f), count, l.Props, l.Animals);
             }
+            PlaceRailEnds(l);
             return l;
         }
 
@@ -835,7 +836,25 @@ namespace Afterfall.Domain.World
                     Vec3 a = r.Points[i], b = r.Points[i + 1];
                     Vec3 mid = Vec3.Lerp(a, b, 0.5f);
                     float yaw = (float)(Math.Atan2(b.X - a.X, b.Z - a.Z) * 180.0 / Math.PI);
-                    l.Props.Add(new PropPlacement { Kind = "rail", Position = new Vec3(mid.X, (a.Y + b.Y) * 0.5f, mid.Z), Yaw = yaw, Size = new Vec3(3.2f, 0.4f, Vec3.DistanceXZ(a, b)), PoiId = "eastgate", Variant = i % 4 });
+                    l.Props.Add(new PropPlacement { Kind = "rail", Position = new Vec3(mid.X, (a.Y + b.Y) * 0.5f, mid.Z), Yaw = yaw, Pitch = Climb(a, b), Size = new Vec3(3.2f, 0.4f, Vec3.DistanceXZ(a, b)), PoiId = "eastgate", Variant = i % 4 });
+                }
+            }
+        }
+
+        /// <summary>How steeply the way from one point to another climbs (degrees).</summary>
+        internal static float Climb(Vec3 a, Vec3 b) => (float)(Math.Atan2(b.Y - a.Y, Vec3.DistanceXZ(a, b)) * 180.0 / Math.PI);
+
+        /// <summary>A buffer stop at both ends of the freight line, as steep as the last rails.</summary>
+        private static void PlaceRailEnds(WorldLayout l)
+        {
+            foreach (RoadPath r in l.Roads)
+            {
+                if (!r.Rail) continue;
+                for (int end = 0; end < 2; end++)
+                {
+                    Vec3 at = r.Points[end == 0 ? 0 : r.Points.Count - 1], before = r.Points[end == 0 ? 1 : r.Points.Count - 2];
+                    float yaw = (float)(Math.Atan2(at.X - before.X, at.Z - before.Z) * 180.0 / Math.PI);
+                    l.Props.Add(new PropPlacement { Kind = BasinWorld.RailEndKind, Position = at, Yaw = yaw, Pitch = Climb(before, at), Size = new Vec3(3.2f, 0.4f, 2.6f), PoiId = "eastgate" });
                 }
             }
         }

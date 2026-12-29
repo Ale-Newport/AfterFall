@@ -149,7 +149,7 @@ namespace Afterfall.Domain.World
                 if (!Inside(mid) || OverWater(mid.X, mid.Z)) continue;
                 float len = Vec3.DistanceXZ(s.A, s.B);
                 if (len < 1f) continue;
-                c.Props.Add(new PropPlacement { Kind = "rail", Position = new Vec3(mid.X, (s.HA + s.HB) * 0.5f, mid.Z), Yaw = (float)(Math.Atan2(s.B.X - s.A.X, s.B.Z - s.A.Z) * 180.0 / Math.PI), Size = new Vec3(3.2f, 0.4f, len), Variant = (int)(mid.X + mid.Z) & 3 });
+                c.Props.Add(new PropPlacement { Kind = "rail", Position = new Vec3(mid.X, (s.HA + s.HB) * 0.5f, mid.Z), Yaw = (float)(Math.Atan2(s.B.X - s.A.X, s.B.Z - s.A.Z) * 180.0 / Math.PI), Pitch = WorldGenerator.Climb(s.A, s.B), Size = new Vec3(3.2f, 0.4f, len), Variant = (int)(mid.X + mid.Z) & 3 });
             }
 
             foreach (Village v in _villages)
@@ -170,6 +170,7 @@ namespace Afterfall.Domain.World
             if (_cottageUpgrades)
                 foreach (PropPlacement prop in c.Props)
                     if (prop.Kind == "house") CottageBathroom.Fit(c, prop);
+            PlaceRailEnds(c);
         }
 
         // Two landing sites on the north bank. Fit the deck to this seed's meander without

@@ -253,7 +253,7 @@ namespace Afterfall.Domain.World
         {
             var p = new StreetPerson
             {
-                Key = area.Index, Look = area.SurvivorKey, Mood = StreetMood.Alert, At = at, Threat = from,
+                Key = area.Index, Look = area.Look, Mood = StreetMood.Alert, At = at, Threat = from,
                 Timer = freeze, Yaw = Heading(from - at)
             };
             area.Walking = false;
