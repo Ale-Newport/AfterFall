@@ -31,6 +31,9 @@ namespace Afterfall.Domain.World
 
         private bool BoardedUp(StreetMap.Door door) => door.Real && PlankRules.Boarded(_world.StructureAtKey(door.Key));
 
+        /// <summary>Whether somebody who went in at a door cannot come out of it: it has been boarded up behind them.</summary>
+        public bool ShutIn(Vec3 at) => DoorAt(at, out StreetMap.Door door) && BoardedUp(door);
+
         private static bool Tried(StreetMap.Door door, List<Vec3> shut)
         {
             foreach (Vec3 other in shut)

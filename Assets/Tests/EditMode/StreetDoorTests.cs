@@ -161,6 +161,32 @@ namespace Afterfall.Tests.EditMode
             Assert.IsTrue(named.All(g.Colony.IsHidden), "And all of them got behind one");
         }
 
+        [Test]
+        public void WhoeverIsBoardedUpInAHouseStaysThere()
+        {
+            GameSession g = StreetPanicTests.City(out StreetTraffic.District area);
+            g.EmitNoise(g.Player.Position, 60, "gunshot");
+            TestSupport.Run(g, 25);
+            StreetPerson walker = g.Traffic.People.First(p => p.Mood == StreetMood.Shelter);
+            ColonistState named = g.World.Colonists.Values.First(g.Colony.IsHidden);
+            var planks = new List<Structure>();
+            foreach (Vec3 at in new[] { walker.At, named.Position })
+            {
+                Assert.IsTrue(g.Traffic.DoorAt(at, out StreetMap.Door door));
+                if (g.World.StructureAtKey(door.Key) == null) g.City.SeedFloors(House(g, door), 0, 0);
+                planks.Add(g.World.StructureAtKey(door.Key));
+                planks.Last().PlankHealth = PlankRules.PlankHealth;
+                Assert.IsTrue(g.Traffic.ShutIn(at));
+            }
+            TestSupport.Run(g, 180);
+            Assert.AreEqual(StreetMood.Shelter, walker.Mood, "Nobody walks out through planks");
+            Assert.IsTrue(g.Colony.IsHidden(named));
+            foreach (Structure door in planks) door.PlankHealth = 0;
+            TestSupport.Run(g, 30);
+            Assert.AreNotEqual(StreetMood.Shelter, walker.Mood);
+            Assert.IsFalse(g.Colony.IsHidden(named));
+        }
+
         /// <summary>So many people more on foot in one spot, frightened now.</summary>
         private static List<StreetPerson> Crowd(GameSession g, Vec3 at, int count)
         {

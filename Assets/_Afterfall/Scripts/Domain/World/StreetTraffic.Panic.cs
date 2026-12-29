@@ -297,7 +297,9 @@ namespace Afterfall.Domain.World
                         return;
                     }
                     p.Timer -= dt;
-                    if (p.Timer <= 0) GoBack(p);
+                    if (p.Timer > 0) return;
+                    if (ShutIn(p.At)) p.Timer = 10f;
+                    else GoBack(p);
                     return;
                 case StreetMood.Return:
                 case StreetMood.Leave:

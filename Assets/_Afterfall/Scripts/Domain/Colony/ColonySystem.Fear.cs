@@ -140,7 +140,7 @@ namespace Afterfall.Domain.Colony
                 return true;
             }
             if (toPlayer < ComfortRadius && until > now + ComfortSeconds) until = streets.Scared[id] = now + ComfortSeconds;
-            if (now < until) return true;
+            if (now < until || Streets.ShutIn(c.Position)) return true;
             // Nobody goes back to their day in a district the infected have. They wait for somebody living before the door.
             if (StaysIndoors(c, now) && toPlayer > ComfortRadius)
             {
