@@ -58,6 +58,24 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
+        [Test]
+        public void EnamelIsSmoothWherePlainPaintIsRough()
+        {
+            // A lamp from the side shows every slope of a coat (AfterfallSurface.shader): the steepest hundredth of each, in degrees.
+            float Slope(Surface s)
+            {
+                SurfaceMaps maps = s.Generate(s.Resolution);
+                float[] slopes = Enumerable.Range(0, maps.Size * maps.Size)
+                    .Select(i => (float)System.Math.Sqrt(System.Math.Pow(maps.Detail[i * 4] * 2 - 1, 2) + System.Math.Pow(maps.Detail[i * 4 + 1] * 2 - 1, 2)) * s.NormalStrength * 57.3f).OrderBy(x => x).ToArray();
+                return slopes[slopes.Length * 99 / 100];
+            }
+            float enamel = Slope(Surface.Enamel), plain = Slope(Surface.Plain);
+            TestContext.WriteLine($"enamel {enamel:0.00}, plain paint {plain:0.00} degrees");
+            Assert.Less(enamel, 1f);
+            Assert.Less(enamel, plain / 5f);
+            Assert.Greater(Surface.Enamel.Smoothness, Surface.Plain.Smoothness);
+        }
+
         /// <summary>A settlement of one recruited colonist, a bed and a crate beside the survivor.</summary>
         private static ColonistState Settle(GameSession s, out Structure crate)
         {

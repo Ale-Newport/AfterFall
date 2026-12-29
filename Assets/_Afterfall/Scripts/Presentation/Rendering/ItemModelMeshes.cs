@@ -108,7 +108,7 @@ namespace Afterfall.Presentation
                 case ItemSurface.Glass: return MaterialLibrary.Surface(Art.Surface.Glass, Color.white, objectSpace: true, tileScale: 0.3f);
                 case ItemSurface.Stone: return MaterialLibrary.Surface(Art.Surface.Rock, Color.white, objectSpace: true, tileScale: 0.08f);
                 case ItemSurface.Liquid: return MaterialLibrary.Surface(Art.Surface.Plain, Color.white, 0.85f, objectSpace: true);
-                case ItemSurface.Enamel: return MaterialLibrary.Surface(Art.Surface.Plain, Color.white, 0.55f, objectSpace: true);
+                case ItemSurface.Enamel: return MaterialLibrary.Surface(Art.Surface.Enamel, Color.white, objectSpace: true);
                 case ItemSurface.Matte: return MaterialLibrary.Surface(Art.Surface.Plain, Color.white, 0.06f, objectSpace: true);
                 default: return MaterialLibrary.Surface(Art.Surface.Plain, Color.white, 0.35f, objectSpace: true);
             }
