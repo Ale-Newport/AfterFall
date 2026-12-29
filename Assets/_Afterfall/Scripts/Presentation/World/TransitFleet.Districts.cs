@@ -156,12 +156,14 @@ namespace Afterfall.Presentation
                 for (int j = 0; j < 2 && area.WalkPosted; j++)
                 {
                     var frame = Matrix4x4.TRS(j == 0 ? a : b, Quaternion.LookRotation(j == 0 ? axis : -axis), Vector3.one);
-                    paint.Matrix = lights[2].Matrix = lights[3].Matrix = frame;
+                    // Let into the pavement and lying as it slopes: whoever waits stands on it, not in it. Its top is just above what is painted there.
+                    Vec3 stand = j == 0 ? area.A : area.B;
+                    paint.Matrix = Matrix4x4.TRS(j == 0 ? a : b, Quaternion.FromToRotation(Vector3.up, StreetMesher.Up(layout, stand.X, stand.Z)) * (j == 0 ? _out : _back), Vector3.one);
                     paint.Color = new Color(.37f, .34f, .27f);
-                    // Let into the pavement: whoever waits stands on it, not in it.
-                    paint.Box(new Vector3(0, -.028f, -.11f), new Vector3(1.75f, .086f, 1.08f));
+                    paint.Box(new Vector3(0, -.025f, -.11f), new Vector3(1.75f, .086f, 1.08f));
                     paint.Color = new Color(.7f, .49f, .175f);
-                    paint.Box(new Vector3(0, .006f, .2f), new Vector3(1.42f, .028f, .4f));
+                    paint.Box(new Vector3(0, .01f, .2f), new Vector3(1.42f, .028f, .4f));
+                    paint.Matrix = lights[2].Matrix = lights[3].Matrix = frame;
                     paint.Color = metal;
                     const float post = District.WalkPostAside;
                     paint.Cylinder(new Vector3(post, -.21f, 0), new Vector3(post, 2.17f, 0), .074f, .055f, 8);
