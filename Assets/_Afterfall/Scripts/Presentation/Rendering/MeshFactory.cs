@@ -125,17 +125,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>Deterministic 0..1 hash of a seed and a direction (stable jitter for procedural shapes).</summary>
-        public static float Hash(int seed, Vector3 v)
-        {
-            unchecked
-            {
-                int h = seed * 73856093 ^ Mathf.RoundToInt(v.x * 1000f) * 19349663 ^ Mathf.RoundToInt(v.y * 1000f) * 83492791 ^ Mathf.RoundToInt(v.z * 1000f) * 2654435;
-                h ^= h >> 13;
-                h *= 0x5bd1e995;
-                h ^= h >> 15;
-                return (h & 0xffffff) / 16777216f;
-            }
-        }
+        public static float Hash(int seed, Vector3 v) => Art.SolidNoise.Hash(seed, v.x, v.y, v.z);
     }
 
     /// <summary>

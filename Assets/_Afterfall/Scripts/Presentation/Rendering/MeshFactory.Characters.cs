@@ -244,15 +244,7 @@ namespace Afterfall.Presentation
         public static float Gauss(Vector3 d, Vector3 centre, float width) => Mathf.Exp(-(d - centre.normalized).sqrMagnitude / (width * width));
 
         /// <summary>Smooth deterministic 3D value noise in 0..1.</summary>
-        public static float Noise3(Vector3 p, int seed)
-        {
-            int x0 = Mathf.FloorToInt(p.x), y0 = Mathf.FloorToInt(p.y), z0 = Mathf.FloorToInt(p.z);
-            float fx = Smooth01(p.x - x0), fy = Smooth01(p.y - y0), fz = Smooth01(p.z - z0);
-            float V(int dx, int dy, int dz) => MeshFactory.Hash(seed, new Vector3(x0 + dx, y0 + dy, z0 + dz));
-            float a = Mathf.Lerp(Mathf.Lerp(V(0, 0, 0), V(1, 0, 0), fx), Mathf.Lerp(V(0, 1, 0), V(1, 1, 0), fx), fy);
-            float b = Mathf.Lerp(Mathf.Lerp(V(0, 0, 1), V(1, 0, 1), fx), Mathf.Lerp(V(0, 1, 1), V(1, 1, 1), fx), fy);
-            return Mathf.Lerp(a, b, fz);
-        }
+        public static float Noise3(Vector3 p, int seed) => Art.SolidNoise.At(p.x, p.y, p.z, seed);
 
         // ---------------------------------------------------------------- lofts
 

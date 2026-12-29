@@ -470,6 +470,8 @@ namespace Afterfall.Presentation
             Check(heaps.Count >= 3 && heaps.Select(h => (h.x < 0f, h.z < 0f)).Distinct().Count() == Mathf.Min(4, heaps.Count), $"The {heaps.Count} heaps of the pyre lie each another way");
             SideView(gc, side, fire, 4f, 2f, 205f);
             yield return Capture("bodies_33_ashes");
+            SideView(gc, side, fire, 1.7f, 1.1f, 205f);
+            yield return Capture("bodies_33_ashes_close");
             side.enabled = false;
             Instruments(gc, true);
         }

@@ -201,5 +201,42 @@ namespace Afterfall.Tests
             Assert.AreEqual(0.54f, BlastDust.Free(new Around { Wall = 3f }, Vec3.Zero, east, 5f), 0.01f);
             Assert.AreEqual(0f, BlastDust.Along(new Vec3(1f, 0.05f, 0f).Normalized, 1f).Y, "the side of a wall is no slope");
         }
+
+        // ------------------------------------------------------------------ what a pyre leaves
+
+        [Test]
+        public void AHeapOfAsh_LiesOnTheSoot_AndEndsInTheGround()
+        {
+            Assert.Greater(AshHeap.Lies, AshHeap.Soot, "the soot under it does not cover it");
+            float middle = 0f;
+            int thin = 0, seen = 0;
+            for (int i = 0; i < 360; i++)
+            {
+                float a = i * (float)Math.PI / 180f;
+                float High(float r) => AshHeap.Height((float)Math.Cos(a) * AshHeap.HalfWidth * r, (float)Math.Sin(a) * r);
+                Assert.Less(High(1f) * 0.85f + AshHeap.Lies, -0.015f, $"at {i} degrees its rim is under the ground");
+                for (float r = 0f; r < 1f; r += 0.02f)
+                {
+                    float high = High(r);
+                    if (r < 0.2f) middle += high / 3600f;
+                    if (high + AshHeap.Lies <= 0f) continue;
+                    seen++;
+                    if (high < 0.012f) thin++;
+                }
+            }
+            Assert.AreEqual(0.07f, middle, 0.015f, "it is some seven centimetres deep");
+            Assert.Less(thin / (float)seen, 0.25f, "it is a heap and not a sheet");
+        }
+
+        [Test]
+        public void AHeapOfAsh_IsNowhereAsBlackAsTheSoot()
+        {
+            for (float x = -0.5f; x <= 0.5f; x += 0.05f)
+                for (float z = -1f; z <= 1f; z += 0.05f)
+                {
+                    float high = AshHeap.Height(x, z), shade = AshHeap.Shade(high, x, z);
+                    if (high + AshHeap.Lies > 0f) Assert.That(shade, Is.InRange(0.19f, 0.41f), $"{x:0.00}, {z:0.00}");
+                }
+        }
     }
 }
