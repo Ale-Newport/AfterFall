@@ -53,7 +53,7 @@ namespace Afterfall.Tests
             TestSupport.Run(s, 3, 0.25);
             Assert.IsFalse(s.World.Jobs.Values.Any(j => j.Type == JobType.Gather && s.World.ResourceNodes[j.TargetNode].DefId.StartsWith("tree")),
                 "no trees are cut without an axe");
-            StringAssert.Contains("need an axe in storage", zone.Status);
+            StringAssert.Contains("some need an axe in storage (yours does not count)", zone.Status);
 
             Assert.IsTrue(crate.Storage.TryAdd("stone_axe", 1));
             TestSupport.Run(s, 3, 0.25);
@@ -69,6 +69,29 @@ namespace Afterfall.Tests
             TestSupport.Run(s, 3, 0.25);
             Assert.IsFalse(s.World.Jobs.Values.Any(j => j.Type == JobType.Gather && j.IsActive), "nobody gathers once Gather work is off");
             StringAssert.Contains("no colonist has Gather work", zone.Status);
+        }
+
+        /// <summary>One chops, a second has no axe: the list says two axes, of which one is the survivor's and one is at work.</summary>
+        [Test]
+        public void WhereSomebodyIsAtWorkAlready_ASecondAxeIsSaidToHelp_NotToBeMissing()
+        {
+            GameSession s = Camp(out ColonistState c, out Structure crate, 7070);
+            Vec3 p = s.Player.Position;
+            TestSupport.Build(s.World, "bed", new Vec3(p.X - 5, p.Y, p.Z));
+            ColonistState other = s.World.Colonists.Values.FirstOrDefault(x => x.Id != c.Id);
+            if (other == null) Assert.Inconclusive("nobody else to ask here");
+            other.Position = new Vec3(p.X + 1, p.Y, p.Z - 1);
+            other.WantsItem = "";
+            Assert.IsTrue(s.Recruit(other.Id).Ok);
+            ResourceNodeState tree = Nearest(s, "tree_pine", "tree_birch");
+            Assert.IsTrue(s.AddWorkZone(tree.Position, 12f, out WorkZone zone).Ok);
+            Assert.IsTrue(s.SetZoneGather(zone.Id, GatherKinds.All, false).Ok);
+            Assert.IsTrue(s.SetZoneGather(zone.Id, GatherKinds.Wood, true).Ok);
+            foreach (ResourceNodeState n in s.World.ResourceNodes.Values.Where(n => zone.Contains(n.Position) && !n.DefId.StartsWith("tree")).ToList()) n.RemainingHarvests = 0;
+            crate.Storage.TryAdd("stone_axe", 1);
+            TestSupport.Run(s, 3, 0.25);
+            Assert.AreEqual(1, s.World.Jobs.Values.Count(j => j.Type == JobType.Gather && j.IsActive));
+            StringAssert.Contains("another axe in storage would let more hands help", zone.Status);
         }
 
         [Test]

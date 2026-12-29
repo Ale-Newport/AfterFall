@@ -1107,6 +1107,7 @@ namespace Afterfall.Domain.Colony
                 WorkZone zone = _world.WorkZones[zid];
                 int found = 0;
                 string missing = null;
+                ToolType lacks = ToolType.None, used = ToolType.None;
                 foreach (EntityId nid in nodeIds)
                 {
                     ResourceNodeState node = _world.ResourceNodes[nid];
@@ -1114,17 +1115,18 @@ namespace Afterfall.Domain.Colony
                     ResourceNodeDefinition def = _content.Node(node.DefId);
                     if (def == null || (GatherRules.KindsOf(def, _content.Items) & zone.Gather) == 0) continue;
                     found++;
+                    if (busy.Contains(nid) && def.RequiredTool != ToolType.None) used = def.RequiredTool;
                     if (busy.Contains(nid) || active >= gatherers) continue;
                     if (BestStorageFor(def.Yields[0].ItemId, 1, storages, node.Position) == null)
                     {
-                        missing = "have no storage space for what they yield";
+                        missing = "some have no storage space for what they yield";
                         continue;
                     }
                     Structure toolStore = null;
                     string toolId = null;
                     if (def.RequiredTool != ToolType.None && !FindTool(def.RequiredTool, storages, out toolStore, out toolId))
                     {
-                        missing = $"need {WithArticle(HarvestRules.ToolName(def.RequiredTool))} in storage";
+                        lacks = def.RequiredTool;
                         continue;
                     }
                     var job = new Job
@@ -1141,10 +1143,15 @@ namespace Afterfall.Domain.Colony
                     AddJob(job);
                     busy.Add(nid);
                     active++;
+                    if (def.RequiredTool != ToolType.None) used = def.RequiredTool;
                 }
+                // The one in the backpack is counted with everything the settlement owns, so it has to be said that it does not help.
+                if (lacks != ToolType.None)
+                    missing = lacks == used ? $"another {HarvestRules.ToolName(lacks)} in storage would let more hands help"
+                        : $"some need {WithArticle(HarvestRules.ToolName(lacks))} in storage (yours does not count)";
                 zone.Status = found == 0 ? $"Nothing to gather ({GatherRules.Describe(zone.Gather)})"
                     : gatherers == 0 ? $"{found} to gather — no colonist has Gather work"
-                    : missing != null ? $"{found} to gather — some {missing}" : $"{found} to gather";
+                    : missing != null ? $"{found} to gather — {missing}" : $"{found} to gather";
             }
         }
 
