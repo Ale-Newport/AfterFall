@@ -19,6 +19,7 @@ namespace Afterfall.Presentation.Art
             };
             if (p.Lower == null) OfQuad(f);
             else OfCar(f);
+            f.Badges = _badges.ToArray();
             foreach (CarPart part in _model.Parts()) LampsOf(part, f);
             if (_model.Bar != null) LampsOf(_model.Bar, f);
             return f;

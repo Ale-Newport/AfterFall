@@ -51,7 +51,7 @@ namespace Afterfall.Presentation.Art
         };
 
         /// <summary>A beam of a bumper, as older cars and trucks carry it before the body.</summary>
-        private static Vector2[] Beam(float low, float high, float outs) => new[]
+        internal static Vector2[] Beam(float low, float high, float outs) => new[]
         {
             V(-0.05f, low + 0.01f), V(outs * 0.7f, low), V(outs * 0.95f, low + 0.012f), V(outs, low + 0.03f), V(outs * 0.94f, (low + high) * 0.5f), V(outs, high - 0.03f), V(outs * 0.95f, high - 0.012f), V(outs * 0.7f, high), V(-0.05f, high - 0.005f)
         };
@@ -393,7 +393,7 @@ namespace Afterfall.Presentation.Art
                 Windscreen = Pane(-1.03f, 0.07f, 1.03f, 0.9f, 0.08f), RearPane = Pane(-0.93f, 0.16f, 0.93f, 0.84f, 0.08f),
                 Back = BackDoor.Hatch, LidHinge = V(0f, 1.73f, -2.03f), BonnetHinge = V(0f, 1.12f, 1.02f), Open = true, Rails = true, Spare = true, Steps = true,
                 Filler = V(0.96f, 0.98f, -1.7f), Flap = Pane(-1.78f, 0.91f, -1.62f, 1.05f, 0.02f), Seat = V(-0.4f, 0.42f, -0.02f), RearSeatZ = -0.92f, FloorY = 0.436f, CabinBack = -1.2f, DashZ = 0.6f, SteeringWheel = V(-0.4f, 1.13f, 0.4f),
-                MirrorZ = 0.72f, MirrorY = 1.235f, StripLow = 0.6f, StripHigh = 0.72f, Strip = Black, ExhaustX = -0.6f, PlateBackY = 0.62f, PlateBackOnBumper = true, PlateFrontY = 0.62f,
+                MirrorZ = 0.72f, MirrorY = 1.235f, StripLow = 0.6f, StripHigh = 0.72f, Strip = Black, ExhaustX = -0.6f, PlateBackY = 0.62f, PlateBackX = -0.42f, PlateBackOnBumper = true, PlateFrontY = 0.62f,
                 Cloth = new Coat(CarStuff.Cloth, 0.08f, 0.078f, 0.07f)
             };
             p.Joined();

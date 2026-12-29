@@ -174,11 +174,14 @@ namespace Afterfall.Presentation
                 hull.sharedMesh = solid;
             }
             // What is left of the paint under the soot.
-            Color paint = Color.HSVToRGB(Hash(number, 1), 0.45f * Hash(number, 2), 0.3f + 0.5f * Hash(number, 3));
-            _ = new Bodywork(root, kit, "Wreck") { Bits = CarBits.Of(paint, 0f, 1f, number * 5) | CarBits.Burnt };
+            _ = new Bodywork(root, kit, "Wreck") { Bits = CarBits.Of(WreckPaint(number), 0f, 1f, number * 5) | CarBits.Burnt };
         }
 
-        private static float Hash(int number, int k) => Art.CarDents.Hash(number, k, 23);
+        internal static Color WreckPaint(int number)
+        {
+            System.Numerics.Vector3 c = Art.CarForge.WreckPaint(number);
+            return new Color(c.X, c.Y, c.Z);
+        }
 
         /// <summary>
         /// Solid colliders go on the node itself; trigger hitboxes (for aiming at foliage) go on a

@@ -117,8 +117,8 @@ namespace Afterfall.Presentation.Art
         /// <summary>Heights at which the wall has a crease, on which a row of the net must lie.</summary>
         public float[] Creases = Array.Empty<float>();
 
-        /// <summary>The same shell drawn with fewer steps; its measures stay.</summary>
-        public CarShell Coarser(float share)
+        /// <summary>The same shell drawn with fewer steps; its measures stay. Too few rows cannot follow its creases, unless it is told to keep them.</summary>
+        public CarShell Coarser(float share, bool creased = false)
         {
             var s = (CarShell)MemberwiseClone();
             int Less(int n, int least) => Math.Max(least, (int)MathF.Round(n * share));
@@ -129,6 +129,7 @@ namespace Afterfall.Presentation.Art
             s.Rows = Less(Rows, 3);
             s.Edge = Less(Edge, 1);
             s.Across = Less(Across, 3);
+            if (creased && Creases.Length > 0) s.Rows = Math.Max(s.Rows, 6);
             if (s.Rows < 6) s.Creases = Array.Empty<float>();
             return s;
         }

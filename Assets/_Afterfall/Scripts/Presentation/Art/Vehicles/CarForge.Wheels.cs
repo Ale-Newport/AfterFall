@@ -104,10 +104,10 @@ namespace Afterfall.Presentation.Art
             RimStyle style = plan.Rim;
             Coat metal = style == RimStyle.Alloy ? new Coat(CarStuff.Alloy, 0.36f, 0.365f, 0.38f) : style == RimStyle.Heavy || style == RimStyle.Steel ? new Coat(CarStuff.Steel, 0.22f, 0.22f, 0.23f, 0.8f) : CarPlans.Steel;
             Coat dark = CarPlans.Under.Tinted(0.6f);
-            // The flange and the barrel it stands on.
+            // The flange and the barrel it stands on; far off one disc, as bright as spokes or cap and the dark between them are together.
             if (level == 2)
             {
-                s.Append(Lathe(new[] { V(0f, w * 0.6f), V(rim * 0.8f, w * 0.66f), V(rim * 0.94f, w * 0.84f), V(rim + 0.004f, w * 0.87f) }, sides, 60f).Dress(style == RimStyle.Capped ? CarPlans.Grey.Tinted(3f) : metal));
+                s.Append(Lathe(new[] { V(0f, w * 0.6f), V(rim * 0.8f, w * 0.66f), V(rim * 0.94f, w * 0.84f), V(rim + 0.004f, w * 0.87f) }, sides, 60f).Dress(style == RimStyle.Capped ? CarPlans.Grey.Tinted(2.3f) : metal.Tinted(style == RimStyle.Alloy ? 0.55f : 0.7f)));
                 return s;
             }
             s.Append(Lathe(new[] { V(rim - 0.03f, -w * 0.7f), V(rim - 0.024f, w * 0.45f), V(rim - 0.013f, w * 0.72f), V(rim - 0.006f, w * 0.83f), V(rim + 0.004f, w * 0.87f), V(rim + 0.008f, w * 0.82f), V(rim + 0.002f, w * 0.72f) }, sides, 50f).Dress(metal));

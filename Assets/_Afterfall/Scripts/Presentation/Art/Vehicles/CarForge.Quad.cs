@@ -29,7 +29,11 @@ namespace Afterfall.Presentation.Art
                 Both(edge, _level == 2 ? CarPlans.Paint : black);
             }
             // The cowl between the front guards, the tank behind it, the seat.
-            Put(Shell(new[] { (0.99f, 0.215f, 0.6f, 0.775f), (0.93f, 0.25f, 0.6f, 0.82f), (0.66f, 0.265f, 0.6f, 0.915f), (0.42f, 0.23f, 0.62f, 0.955f), (0.24f, 0.18f, 0.62f, 0.925f) }, fine), CarPlans.Paint);
+            CarSheet cowl = Shell(new[] { (0.99f, 0.215f, 0.6f, 0.775f), (0.93f, 0.25f, 0.6f, 0.82f), (0.66f, 0.265f, 0.6f, 0.915f), (0.42f, 0.23f, 0.62f, 0.955f), (0.24f, 0.18f, 0.62f, 0.925f) }, fine);
+            // The lamps sit in holes of its nose; a black panel closes the open mouth behind them.
+            foreach (int s in new[] { -1, 1 }) cowl.Cut(Behind, Disc(V(s * 0.125f, 0.705f), 0.058f, 0.058f, _level == 2 ? 8 : 16), v => v.P.Z > 0.9f);
+            Put(cowl, CarPlans.Paint);
+            Put(Box(V(0f, 0.6735f, 0.968f), V(0.34f, 0.157f, 0.02f), 0.004f), black);
             Put(Shell(new[] { (0.36f, 0.15f, 0.62f, 0.9f), (0.24f, 0.175f, 0.62f, 0.88f), (0.06f, 0.17f, 0.62f, 0.83f), (-0.04f, 0.15f, 0.62f, 0.79f) }, fine), CarPlans.Paint.Tinted(0.9f));
             Put(Shell(new[] { (0.08f, 0.11f, 0.68f, 0.845f), (-0.04f, 0.14f, 0.66f, 0.85f), (-0.3f, 0.17f, 0.66f, 0.84f), (-0.58f, 0.185f, 0.67f, 0.86f), (-0.68f, 0.16f, 0.69f, 0.85f) }, fine), new Coat(CarStuff.Trim, 0.022f, 0.022f, 0.024f));
             Put(Lathe(new[] { V(0f, 0.03f), V(0.03f, 0.03f), V(0.036f, 0.022f), V(0.034f, 0f) }, _level == 2 ? 8 : 14).Moved(Matrix4x4.CreateRotationZ(MathF.PI * 0.5f) * Matrix4x4.CreateTranslation(p.Filler.X, p.Filler.Y + 0.005f, p.Filler.Z)), black);
@@ -150,7 +154,7 @@ namespace Afterfall.Presentation.Art
                 body.Mesh.Add(Rod(V(x, y, z0 + inset * 0.2f), V(x, y, z1 - inset * 0.2f), 0.008f, Math.Max(4, fine - 2), false).Dress(coat));
             }
             if (_level == 2) return;
-            foreach (float s in new[] { -1f, 1f }) body.Mesh.Add(Rod(V(s * half * 0.7f, y, (z0 + z1) * 0.5f), V(s * half * 0.55f, y - 0.16f, (z0 + z1) * 0.5f), 0.011f, fine).Dress(coat));
+            foreach (float s in new[] { -1f, 1f }) body.Mesh.Add(Rod(V(s * half * 0.7f, y, (z0 + z1) * 0.5f), V(s * half * 0.55f, y - 0.235f, (z0 + z1) * 0.5f), 0.011f, fine).Dress(coat));
         }
     }
 }

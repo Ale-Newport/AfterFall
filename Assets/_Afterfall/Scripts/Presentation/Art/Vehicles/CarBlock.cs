@@ -177,10 +177,12 @@ namespace Afterfall.Presentation.Art
                 Vector3 p = c.P + offset, push = Push(marks, p, out float bare);
                 if (push.LengthSquared() < 1e-7f) continue;
                 any = true;
-                // The light turns with the metal: two short steps along the sheet are carried along and span the new one.
+                // The light turns with the metal: two steps along the sheet are carried along and span the new one. They are as wide as
+                // the faces, for finer folds between two corners would only smear.
                 Vector3 n = Vector3.Normalize(c.N), u = Vector3.Normalize(Vector3.Cross(n, MathF.Abs(n.Y) < 0.9f ? Vector3.UnitY : Vector3.UnitX)), w = Vector3.Cross(n, u);
-                const float step = 0.02f;
-                Vector3 a = u * step + Push(marks, p + u * step, out _) - push, b = w * step + Push(marks, p + w * step, out _) - push, turned = Vector3.Cross(a, b);
+                const float step = 0.05f;
+                Vector3 Along(Vector3 way) => way * (2f * step) + Push(marks, p + way * step, out _) - Push(marks, p - way * step, out _);
+                Vector3 turned = Vector3.Cross(Along(u), Along(w));
                 turned = turned.LengthSquared() < 1e-14f ? n : Vector3.Normalize(Vector3.Dot(turned, n) < 0f ? -turned : turned);
                 c.P += push;
                 c.Nx = CarBlock.Signed(turned.X);

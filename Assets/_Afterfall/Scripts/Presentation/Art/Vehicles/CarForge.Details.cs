@@ -33,7 +33,11 @@ namespace Afterfall.Presentation.Art
             Coat grip = p.HandleCoat ?? CarPlans.Black;
             part.Mesh.Add(Box(V(x + 0.001f, door.HandleY, door.HandleZ), V(0.012f, 0.058f, 0.185f), 0.005f).Dress(CarPlans.Black.Tinted(0.6f)));
             part.Mesh.Add(Box(V(x - 0.013f, door.HandleY + 0.012f, door.HandleZ), V(0.016f, 0.026f, 0.165f), 0.006f).Dress(grip));
-            if (!Near) return;
+            if (!Near)
+            {
+                if (_model.Doors.Count == 0) part.Mesh.Add(FarMirror());
+                return;
+            }
             part.Mesh.Add(Lathe(new[] { V(0f, 0.012f), V(0.011f, 0.011f), V(0.013f, 0f) }, 10).Moved(Set(V(x + 0.002f, door.HandleY - 0.055f, door.HandleZ - 0.02f), 0f, 180f)).Dress(CarPlans.Chrome));
             // The card: arm rest with a grip, lever, winder, pocket, and a cloth panel.
             float low = p.TopLine.At(door.HandleZ), inside = x + 0.072f, middle = (door.HingeZ + door.HandleZ) * 0.5f - 0.02f, length = MathF.Abs(door.HingeZ - door.HandleZ) * 0.62f;
@@ -43,7 +47,9 @@ namespace Afterfall.Presentation.Art
             part.Mesh.Add(Rod(V(inside, low - 0.36f, middle - 0.06f), V(inside + 0.035f, low - 0.36f, middle - 0.06f), 0.012f).Dress(p.Fascia));
             part.Mesh.Add(Box(V(inside + 0.036f, low - 0.36f, middle), V(0.012f, 0.02f, 0.13f), 0.005f).Dress(p.Fascia));
             part.Mesh.Add(Rod(V(inside + 0.03f, low - 0.36f, middle + 0.055f), V(inside + 0.065f, low - 0.36f, middle + 0.055f), 0.011f).Dress(CarPlans.Black));
-            part.Mesh.Add(Box(V(inside + 0.02f, 0.36f, middle), V(0.05f, 0.13f, length), 0.015f).Dress(p.Fascia));
+            // The pocket lies at the foot of this door, and ends before the opening over the wheel.
+            float foot = Lowest(door.Region) + 0.09f, ahead = MathF.Min(middle + length * 0.5f, p.FrontAxle - p.Arch - 0.08f), behind = MathF.Min(middle - length * 0.5f, ahead - 0.3f), at = (ahead + behind) * 0.5f;
+            part.Mesh.Add(Box(V(-p.SideAt(foot, at) + 0.092f, foot, at), V(0.05f, 0.13f, ahead - behind), 0.015f).Dress(p.Fascia));
             if (_model.Doors.Count == 0) Mirror(part);
         }
 
@@ -56,6 +62,20 @@ namespace Afterfall.Presentation.Art
             door.Mesh.Add(Cushion(V(w * 1.12f, 0.115f), V(w * 0.86f, 0.08f), 0.1f, 0.022f, 0.004f, 5, 2).Moved(Set(at - V(0f, 0f, 0.045f), 90f, 6f)).Dress(shell));
             door.Mesh.Add(Silver(Plate(Pane(-w * 0.46f, -0.045f, w * 0.46f, 0.045f, 0.02f, Near ? 4 : 1), 0.004f).Moved(Set(at - V(0f, 0f, 0.0475f), 0f, 6f)), at - V(0f, 0f, 0.0475f)));
             door.Mesh.Add(Taper(V(x - 0.02f, p.MirrorY - 0.085f, p.MirrorZ + 0.015f), V(0.085f, 0.09f), V(0.04f, 0.05f), 0.06f, 0.012f, V(-0.02f, 0f, 0f)).Dress(CarPlans.Black));
+        }
+
+        /// <summary>The left mirror as it looks from across the street: a block on its foot with a glass; farther off only the block, which reaches to the door.</summary>
+        private CarSheet FarMirror()
+        {
+            CarPlan p = _plan;
+            float x = -p.SideAt(p.MirrorY - 0.07f, p.MirrorZ), w = 0.145f;
+            var at = V(x - w * 0.5f - 0.025f, p.MirrorY, p.MirrorZ);
+            Coat shell = p.MirrorCoat ?? CarPlans.Black;
+            if (_level == 2) return Box(at + V(0.015f, -0.01f, 0.005f), V(w * 1.06f + 0.03f, 0.11f, 0.09f), 0f).Dress(shell);
+            CarSheet block = Cushion(V(w * 1.12f, 0.115f), V(w * 0.86f, 0.08f), 0.1f, 0.022f, 0.004f, 3, 1).Moved(Set(at - V(0f, 0f, 0.045f), 90f, 6f)).Dress(shell);
+            block.Append(Box(V(0f, 0f, 0f), V(w * 0.92f, 0.09f, 0.003f), 0f).Moved(Set(at - V(0f, 0f, 0.0475f), 0f, 6f)).Dress(new Coat(CarStuff.Mirror, 0.7f, 0.72f, 0.75f)));
+            block.Append(Box(V(x - 0.022f, p.MirrorY - 0.057f, p.MirrorZ + 0.015f), V(0.065f, 0.056f, 0.075f), 0f).Dress(CarPlans.Black));
+            return block;
         }
 
         private void Fittings()
@@ -80,7 +100,9 @@ namespace Afterfall.Presentation.Art
             {
                 Eye(V(0.42f, p.SillLine.At(p.Lower.Foot.Front) - 0.015f, p.Lower.Foot.Front - 0.06f));
                 Eye(V(-0.42f, p.SillLine.At(p.Tail) - 0.04f, p.Tail + 0.06f));
+                int bay = body.Mesh.Vertices.Count;
                 Engine();
+                _bay.Add((bay, body.Mesh.Vertices.Count));
                 Boot();
             }
         }
@@ -146,7 +168,7 @@ namespace Afterfall.Presentation.Art
             NumberPlate(_model.Body, V(0f, p.PlateFrontY, p.Lower.Foot.Front + reach + 0.004f), true);
             // On a lid or a door it moves with it.
             CarPart lid = p.PlateBackOnBumper || _model.Lids.Count == 0 ? _model.Body : _model.Lids[0];
-            NumberPlate(lid, V(p.PlateBackX, p.PlateBackY, p.Tail - (p.PlateBackOnBumper ? Reach(p.RearBumper) : p.Box != null ? 0f : -p.Lower.BackIn.At(p.PlateBackY)) - 0.014f), false);
+            NumberPlate(lid, V(p.PlateBackX, p.PlateBackY, (p.Box != null ? p.Tail : p.TailAt(p.PlateBackX)) - (p.PlateBackOnBumper ? Reach(p.RearBumper) : p.Box != null ? 0f : -p.Lower.BackIn.At(p.PlateBackY)) - 0.014f), false);
         }
 
         private static float Reach(BumperPlan b)

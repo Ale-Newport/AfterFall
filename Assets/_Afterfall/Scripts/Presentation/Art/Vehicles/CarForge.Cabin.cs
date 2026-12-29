@@ -26,6 +26,7 @@ namespace Afterfall.Presentation.Art
                     float Top(float z) => z < p.DashZ - 0.15f ? belt : MathF.Min(belt, p.TopLine.At(z)) - 0.11f;
                     foreach (float s in new[] { -w, w }) Quad(tub, V(s, low, a), V(s, low, b), V(s, Top(b), b), V(s, Top(a), a), V(-MathF.Sign(s), 0f, 0f));
                 }
+                LineDoors(tub, w, belt);
                 Stand(tub, back, p.FloorY, belt, w, Vector3.UnitZ);
                 // The shelf under the screen, whose foot sweeps back to the sides.
                 float side = MathF.Min(w, p.Upper.Foot.HalfAt(p.Upper.Foot.FrontSide) - 0.06f), swept = MathF.Max(p.DashZ, p.ScreenAt(side) - 0.02f);
@@ -33,12 +34,14 @@ namespace Afterfall.Presentation.Art
                 Quad(tub, V(-side * 0.5f, belt, front), V(side * 0.5f, belt, front), V(side, belt, swept), V(-side, belt, swept), Vector3.UnitY);
                 Quad(tub, V(-w, belt, p.DashZ), V(w, belt, p.DashZ), V(w, p.FloorY, p.DashZ + 0.1f), V(-w, p.FloorY, p.DashZ + 0.1f), -Vector3.UnitZ);
                 body.Mesh.Add(tub.Dress(Card.Tinted(0.7f)));
+                LineRoom();
                 foreach (float x in new[] { p.Seat.X, -p.Seat.X }) body.Mesh.Add(PlainSeat(V(x, p.Seat.Y, p.Seat.Z), 0.48f).Dress(p.Cloth));
                 if (p.RearSeats) body.Mesh.Add(PlainSeat(V(0f, p.Seat.Y, p.RearSeatZ), w * 1.75f).Dress(p.Cloth));
                 body.Mesh.Add(Ring(p.SteeringWheel, p.SteeringRadius, 0.014f, 12, 4).Dress(CarPlans.Black));
                 return;
             }
             Floor(w, front, back);
+            Bulkhead();
             Dash(front);
             Steering();
             foreach (float x in new[] { p.Seat.X, -p.Seat.X }) Seat(V(x, p.Seat.Y, p.Seat.Z), 0.5f, true);
@@ -48,6 +51,143 @@ namespace Afterfall.Presentation.Art
                 if (p.Back == BackDoor.Lid) Shelf(w);
             }
             Overhead();
+        }
+
+        /// <summary>
+        /// Across the street: a lining from the wall of the tub up to the windows of the doors. Without it one looked at the back of
+        /// their paint through the other window.
+        /// </summary>
+        private void LineDoors(CarSheet tub, float w, float belt)
+        {
+            CarPlan p = _plan;
+            // Along the sills alone, for the posts beside the windows lean over them.
+            var sills = new List<Vector2>();
+            foreach (DoorPlan door in p.Doors)
+            {
+                float from = float.MaxValue, to = float.MinValue, sill = float.MaxValue;
+                foreach (Vector2 q in door.Window) sill = MathF.Min(sill, q.Y);
+                foreach (Vector2 q in door.Window)
+                {
+                    if (q.Y > sill + 0.04f) continue;
+                    from = MathF.Min(from, q.X);
+                    to = MathF.Max(to, q.X);
+                }
+                for (int i = 0; i < 4; i++) sills.Add(new Vector2(from + (to - from) * i / 3f, sill + 0.012f));
+            }
+            sills.Sort((a, b) => a.X.CompareTo(b.X));
+            Vector3 Rail(int i, int row)
+            {
+                float z = sills[i].X, edge = p.TopLine.At(z);
+                if (row == 0) return V(w - 0.002f, MathF.Min(belt, edge) - 0.13f, z);
+                // The seam between body and cabin stands out into the room.
+                if (row == 1) return V(MathF.Min(w, p.Upper.Foot.HalfAt(z) - 0.045f), edge, z);
+                return V(p.SideAt(sills[i].Y, z) - 0.012f, sills[i].Y, z);
+            }
+            for (int i = 0; i + 1 < sills.Count; i++)
+                for (int row = 0; row < 2; row++)
+                    foreach (float s in new[] { -1f, 1f })
+                    {
+                        var hand = V(s, 1f, 1f);
+                        Quad(tub, Rail(i, row) * hand, Rail(i + 1, row) * hand, Rail(i + 1, row + 1) * hand, Rail(i, row + 1) * hand, V(-s, 0f, 0f));
+                    }
+        }
+
+        /// <summary>Half the section of a cab above its belt, a little within the skin: up the side to the eave, and over the roof to its middle.</summary>
+        private Vector3[] Section(float z)
+        {
+            CarPlan p = _plan;
+            float low = p.TopLine.At(z) - 0.03f, eave = p.RoofLine.At(z) - 0.1f, shoulder = p.Upper.Top.HalfAt(z) - 0.1f;
+            var section = new Vector3[6];
+            for (int i = 0; i < 4; i++)
+            {
+                float y = low + (eave - low) * i / 3f;
+                section[i] = V(p.SideAt(y, z) - 0.025f, y, z);
+            }
+            section[4] = V(shoulder, p.RoofAt(shoulder, z) - 0.025f, z);
+            section[5] = V(0f, p.RoofAt(0f, z) - 0.025f, z);
+            return section;
+        }
+
+        /// <summary>
+        /// Between the seats and a box of its own the wall goes on up to the roof. Without it one looked at the paint and the stripes
+        /// on the front of the box, and saw every step in the shadow of the roof on them.
+        /// </summary>
+        private void Bulkhead()
+        {
+            if (_plan.Box == null) return;
+            var wall = new CarSheet();
+            Vector3[] edge = Section(_plan.CabinBack);
+            var other = V(-1f, 1f, 1f);
+            for (int i = 0; i < 3; i++) Quad(wall, edge[i] * other, edge[i], edge[i + 1], edge[i + 1] * other, Vector3.UnitZ);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                var hand = V(s, 1f, 1f);
+                Quad(wall, V(0f, edge[3].Y, edge[3].Z), edge[3] * hand, edge[4] * hand, edge[5], Vector3.UnitZ);
+            }
+            _model.Body.Mesh.Add(wall.Dress(Card.Tinted(1.2f)));
+        }
+
+        /// <summary>Across the street: the lining of a high cab, and of the load behind it where that is open to it, for one looks up into them through the windows.</summary>
+        private void LineRoom()
+        {
+            CarPlan p = _plan;
+            if (!p.Open || p.RearSeats) return;
+            Bulkhead();
+            float back = p.Box != null ? p.CabinBack : p.Tail + 0.15f, post = float.MaxValue, front = p.Upper.Top.FrontSide - 0.08f;
+            foreach (Vector2 q in p.Doors[0].Window) post = MathF.Min(post, q.X);
+            var room = new CarSheet();
+            // The sides reach to the windows of the doors, the roof to the windscreen.
+            void Stretch(float from, float to, int row)
+            {
+                Vector3[] a = Section(from), b = Section(to);
+                for (; row < 5; row++)
+                    foreach (float s in new[] { -1f, 1f })
+                    {
+                        var hand = V(s, 1f, 1f);
+                        Quad(room, a[row] * hand, b[row] * hand, b[row + 1] * hand, a[row + 1] * hand, row < 3 ? V(-s, 0f, 0f) : -Vector3.UnitY);
+                    }
+            }
+            int steps = p.Box != null ? 1 : 3;
+            for (int i = 0; i < steps; i++) Stretch(back + (post - back) * i / steps, back + (post - back) * (i + 1) / steps, 0);
+            Stretch(post, front, 3);
+            _model.Body.Mesh.Add(room.Dress(Lining.Tinted(0.75f)));
+            if (p.Box != null) LineBox();
+        }
+
+        /// <summary>The walls and the roof of a box from within, round its windows. They end above the wheels.</summary>
+        private void LineBox()
+        {
+            CarPlan p = _plan;
+            CarLoop foot = p.Box.Foot;
+            float x = foot.HalfMiddle - 0.05f, back = foot.Back + 0.06f, front = foot.Front - 0.05f, low = p.Radius + p.Arch + 0.06f, top = p.Box.LidAt(x, 0f) - 0.05f;
+            var walls = new CarSheet();
+            Quad(walls, V(-x, low, front), V(x, low, front), V(x, top, front), V(-x, top, front), -Vector3.UnitZ);
+            Quad(walls, V(-x, top, back), V(x, top, back), V(x, top, front), V(-x, top, front), -Vector3.UnitY);
+            void Wall(float z0, float z1, float y0, float y1)
+            {
+                foreach (float s in new[] { -x, x }) Quad(walls, V(s, y0, z0), V(s, y0, z1), V(s, y1, z1), V(s, y1, z0), V(-s, 0f, 0f));
+            }
+            // From the front to the back: below and above each window, and whole between them.
+            var panes = new List<Vector2[]>(p.Panes);
+            panes.Sort((a, b) => b[0].X.CompareTo(a[0].X));
+            float from = front;
+            foreach (Vector2[] pane in panes)
+            {
+                Vector2 least = pane[0], most = pane[0];
+                foreach (Vector2 q in pane)
+                {
+                    least = Vector2.Min(least, q);
+                    most = Vector2.Max(most, q);
+                }
+                least -= new Vector2(0.02f);
+                most += new Vector2(0.02f);
+                Wall(most.X, from, low, top);
+                Wall(least.X, most.X, low, least.Y);
+                Wall(least.X, most.X, most.Y, top);
+                from = least.X;
+            }
+            Wall(back, from, low, top);
+            _model.Body.Mesh.Add(walls.Dress(new Coat(CarStuff.Trim, 0.5f, 0.51f, 0.5f)));
         }
 
         private void Floor(float w, float front, float back)

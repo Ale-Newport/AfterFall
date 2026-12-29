@@ -252,22 +252,25 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>How many plates show its number now.</summary>
-        internal int Signed => _signs?.Length ?? 0;
+        /// <remarks>The two sides of a cab or a patrol car count too.</remarks>
+        internal int Signed => _signs == null ? 0 : Kit.Figures.Plates.Length + Kit.Figures.Badges.Length;
 
-        /// <summary>Writes the number on the plates, as they are bent now: the only shape that is not shared with others of its kind.</summary>
+        /// <summary>Writes the number on the plates and the sides, as they are bent now: the only shape that is not shared with others of its kind.</summary>
         private void Sign()
         {
             MeshRenderer[] old = _signs;
-            CarPlate[] plates = Kit.Figures.Plates;
-            _signs = new MeshRenderer[plates.Length];
-            for (int i = 0; i < plates.Length; i++)
+            Dictionary<string, CarMesh> numbers = CarForge.Numbers(Kit.Figures, Number);
+            _signs = new MeshRenderer[numbers.Count];
+            int i = 0;
+            foreach (KeyValuePair<string, CarMesh> on in numbers)
             {
-                CarBlock number = CarBlock.Of("Number " + Number, CarForge.Number(plates[i], Number));
+                CarBlock number = CarBlock.Of("Number " + Number, on.Value);
                 if (_marks.Length > 0) number = CarDents.Bend(number, System.Numerics.Vector3.Zero, _marks) ?? number;
-                Flap flap = Array.Find(_flaps, f => f != null && f.Name == plates[i].On);
-                _signs[i] = Draw(flap != null ? flap.Pivot : Root, "Number", VehicleKit.Upload(number), ShadowCastingMode.Off);
-                if (flap != null) _signs[i].transform.localPosition = -flap.Hinge;
-                StreamedMeshes.TakeOwnership(_signs[i].gameObject);
+                Flap flap = Array.Find(_flaps, f => f != null && f.Name == on.Key);
+                MeshRenderer sign = Draw(flap != null ? flap.Pivot : Root, "Number", VehicleKit.Upload(number), ShadowCastingMode.Off);
+                if (flap != null) sign.transform.localPosition = -flap.Hinge;
+                StreamedMeshes.TakeOwnership(sign.gameObject);
+                _signs[i++] = sign;
             }
             if (old != null)
                 foreach (MeshRenderer r in old) UnityEngine.Object.Destroy(r.gameObject);

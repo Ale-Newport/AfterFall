@@ -37,10 +37,18 @@ namespace Afterfall.Presentation.Art
             }
         }
 
-        /// <summary>Letters on the sides, on doors that open or on the body; each side reads from left to right.</summary>
+        /// <summary>
+        /// Letters on the sides, on doors that open or on the body; each side reads from left to right. Far off only the tall ones
+        /// are left, a little before the skin, which has fewer corners there.
+        /// </summary>
         private void Write(CarPart left, CarPart right, string text, float z, float y, float height, float width, Coat coat, float off = 0.0016f)
         {
-            if (_level == 2) return;
+            int before = _model.Body.Mesh.Solid.Count;
+            if (_level == 2)
+            {
+                if (height < 0.125f) return;
+                off = 0.012f;
+            }
             foreach (int side in new[] { -1, 1 })
             {
                 // Seen from the left the front is on the left hand.
@@ -54,6 +62,55 @@ namespace Afterfall.Presentation.Art
                 });
                 (side < 0 ? left : right).Mesh.Add(Facing(s, V(side, 0f, 0f)).Dress(coat));
             }
+            if (_level == 2) _model.Written = (before, _model.Body.Mesh.Solid.Count - before);
+        }
+
+        /// <summary>Room for the number of each vehicle of the fleet on both sides, as flat as the skin is there (<see cref="Numbers"/>).</summary>
+        private void Badge(CarPart left, CarPart right, float z, float y, float height, float width, bool pale)
+        {
+            foreach (int side in new[] { -1, 1 })
+            {
+                Vector3 On(float across, float up) => V(side * _plan.SideAt(y + up, z + across * side), y + up, z + across * side);
+                Vector3 middle = On(0f, 0f), x = Vector3.Normalize(On(width * 0.5f, 0f) - On(-width * 0.5f, 0f)), upwards = On(0f, height * 0.5f) - On(0f, -height * 0.5f), into = Vector3.Normalize(Vector3.Cross(x, upwards)), foot = Vector3.Cross(into, x);
+                // Before the highest spot of the skin behind it.
+                float off = 0f;
+                foreach (float a in new[] { -0.5f, -0.25f, 0f, 0.25f, 0.5f })
+                    foreach (float b in new[] { -0.5f, -0.25f, 0f, 0.25f, 0.5f }) off = MathF.Max(off, -Vector3.Dot(On(a * width, b * height) - middle, into));
+                middle -= into * (off + 0.0026f);
+                _badges.Add(new CarBadge
+                {
+                    Pose = new Matrix4x4(x.X, x.Y, x.Z, 0f, foot.X, foot.Y, foot.Z, 0f, into.X, into.Y, into.Z, 0f, middle.X, middle.Y, middle.Z, 1f),
+                    On = (side < 0 ? left : right).Name, Height = height, Width = width, Pale = pale
+                });
+            }
+        }
+
+        /// <summary>The number of a vehicle within its fleet: the last three figures of its plate.</summary>
+        public static string FleetNumber(string plate)
+        {
+            string figures = "";
+            for (int i = plate.Length - 1; i >= 0 && figures.Length < 3; i--)
+                if (plate[i] >= '0' && plate[i] <= '9') figures = plate[i] + figures;
+            return figures;
+        }
+
+        /// <summary>All that is written of a vehicle's own number, on its plates and on its sides: one mesh for each part that carries some of it, by the name of the part.</summary>
+        public static Dictionary<string, CarMesh> Numbers(CarFigures figures, string number)
+        {
+            var on = new Dictionary<string, CarMesh>();
+            void Give(string part, CarMesh mesh)
+            {
+                if (on.TryGetValue(part, out CarMesh all)) all.Add(mesh);
+                else on[part] = mesh;
+            }
+            foreach (CarPlate plate in figures.Plates) Give(plate.On, Number(plate, number));
+            foreach (CarBadge badge in figures.Badges)
+            {
+                var mesh = new CarMesh();
+                mesh.Add(Letters(FleetNumber(number), badge.Height, badge.Width).Moved(badge.Pose).Dress(badge.Pale ? White : new Coat(CarStuff.Enamel, 0.015f, 0.015f, 0.015f)));
+                Give(badge.On, mesh);
+            }
+            return on;
         }
 
         /// <summary>Turns the triangles of a flat sheet so that they show towards a side.</summary>
@@ -121,7 +178,7 @@ namespace Afterfall.Presentation.Art
             if (_level == 2) return;
             foreach (float s in new[] { 0f, 180f }) body.Mesh.Add(Letters("TAXI", 0.075f).Moved(Set(V(0f, y + 0.076f, z + (s > 0f ? 0.0595f : -0.0595f)), 13f, s)).Dress(ink));
             Write(_model.Doors[0], _model.Doors[1], "BASIN CAB", 0.3f, 0.47f, 0.085f, 0.72f, ink);
-            Write(_model.Doors[2], _model.Doors[3], "31", -0.52f, 0.47f, 0.11f, 0.4f, ink);
+            Badge(_model.Doors[2], _model.Doors[3], -0.52f, 0.47f, 0.11f, 0.4f, false);
             if (!Near) return;
             // The meter on the dashboard.
             float top = p.SteeringWheel.Y;
@@ -160,10 +217,10 @@ namespace Afterfall.Presentation.Art
             }
             foreach (float y in new[] { 0.46f, 0.7f }) body.Mesh.Add(Rod(V(-0.42f, y, nose + 0.01f), V(0.42f, y, nose + 0.01f), 0.017f, Near ? 8 : 5).Dress(CarPlans.Black));
             var ink = new Coat(CarStuff.Enamel, 0.012f, 0.025f, 0.06f, 0.2f);
+            Write(_level == 2 ? body : _model.Doors[0], _level == 2 ? body : _model.Doors[1], "POLICE", 0.33f, 0.71f, 0.13f, 0.78f, ink);
             if (_level == 2) return;
-            Write(_model.Doors[0], _model.Doors[1], "POLICE", 0.33f, 0.71f, 0.13f, 0.78f, ink);
             Write(_model.Doors[2], _model.Doors[3], "KESSEL BASIN", -0.5f, 0.71f, 0.07f, 0.56f, ink);
-            Write(body, body, "14", -1.4f, 0.846f, 0.08f, 0.3f, White);
+            Badge(body, body, -1.4f, 0.846f, 0.08f, 0.3f, true);
             // The spotlight by the driver's post.
             var lamp = V(-p.SideAt(1.03f, 0.86f) - 0.035f, 1.06f, 0.86f);
             body.Mesh.Add(Lathe(new[] { V(0f, 0.05f), V(0.05f, 0.05f), V(0.062f, 0.042f), V(0.058f, 0f), V(0.03f, -0.05f), V(0f, -0.06f) }, Near ? 16 : 8, 35f).Moved(Set(lamp, 0f, -90f)).Dress(CarPlans.Black));
@@ -185,10 +242,11 @@ namespace Afterfall.Presentation.Art
             CarPart body = _model.Body;
             float top = p.Box.LidAt(0f, 0f), front = p.Box.Foot.Front, back = p.Box.Foot.Back;
             LightBar(V(0f, p.RoofAt(0.5f, 1.3f) - 0.006f, 1.28f), 1.4f, 0.27f, 0.09f, CarPlans.Red, CarPlans.Red);
-            // Lamps round the head of the box.
+            // Lamps round the head of the box; far off with sharp edges, which few faces can keep.
+            float round = _level == 2 ? 0f : 0.01f;
             foreach (float x in new[] { -0.82f, 0.82f })
-                body.Mesh.Add(Box(V(x, top - 0.12f, front + 0.012f), V(0.22f, 0.1f, 0.035f), 0.012f).Dress(CarPlans.Red.With(x < 0f ? CarLight.BarLeft : CarLight.BarRight)));
-            foreach (float z in new[] { front - 0.25f, back + 0.25f }) Twice(body, Box(V(-1.05f, top - 0.12f, z), V(0.03f, 0.09f, 0.2f), 0.01f).Dress(CarPlans.Red.With(CarLight.BarLeft)));
+                body.Mesh.Add(Box(V(x, top - 0.12f, front + 0.012f), V(0.22f, 0.1f, 0.035f), round * 1.2f).Dress(CarPlans.Red.With(x < 0f ? CarLight.BarLeft : CarLight.BarRight)));
+            foreach (float z in new[] { front - 0.25f, back + 0.25f }) Twice(body, Box(V(-1.05f, top - 0.12f, z), V(0.03f, 0.09f, 0.2f), round).Dress(CarPlans.Red.With(CarLight.BarLeft)));
             // Rubbing rails and the step.
             Twice(body, Box(V(-1.05f, 0.5f, (p.RearAxle + p.Arch + front) * 0.5f), V(0.035f, 0.06f, front - p.RearAxle - p.Arch - 0.06f), 0.01f).Dress(CarPlans.Black));
             Twice(body, Box(V(-1.05f, 0.5f, (p.RearAxle - p.Arch + back) * 0.5f), V(0.035f, 0.06f, p.RearAxle - p.Arch - back - 0.04f), 0.01f).Dress(CarPlans.Black));
@@ -197,10 +255,10 @@ namespace Afterfall.Presentation.Art
             Write(body, body, "AMBULANCE", -1.6f, 2.18f, 0.2f, 1.9f, ink);
             Write(body, body, "GREATER MILLBROOK HOSPITAL", -1.6f, 1.42f, 0.12f, 2.1f, ink);
             if (_level == 2) return;
-            // Drivers ahead read it in their mirrors.
+            // Drivers ahead read it in their mirrors: from the front the word stands upright and runs from right to left.
             CarSheet mirrored = Letters("AMBULANCE", 0.13f, 1.0f).Each(v =>
             {
-                float z = 2.62f + v.P.Y;
+                float z = 2.585f - v.P.Y;
                 v.P = V(v.P.X, p.Deck(v.P.X, z) + 0.005f, z);
                 v.N = Vector3.UnitY;
                 return v;

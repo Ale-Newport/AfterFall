@@ -35,6 +35,10 @@ namespace Afterfall.Presentation.Art
         }
 
         private readonly List<CarPlate> _plates = new List<CarPlate>();
+        private readonly List<CarBadge> _badges = new List<CarBadge>();
+
+        /// <summary>The corners of the body that only show while the bonnet stands open.</summary>
+        private readonly List<(int From, int To)> _bay = new List<(int, int)>();
 
         /// <summary>What a fire left: no glass, no plastic, no tyres.</summary>
         private bool _wreck;
@@ -53,7 +57,9 @@ namespace Afterfall.Presentation.Art
         /// <summary>A whole vehicle or wreck of the farthest level drawn again with few faces, for the distance beyond it.</summary>
         public static CarMesh Few(CarModel far)
         {
-            CarMesh whole = far.Whole(true), few = CarFew.Of(whole, Math.Clamp(whole.Triangles * 2 / 7, 900, 1300));
+            CarMesh whole = far.Whole(true);
+            whole.Solid.RemoveRange(far.Written.From, far.Written.Count);
+            CarMesh few = CarFew.Of(whole, Math.Clamp(whole.Triangles * 2 / 7, 900, 1300));
             CarShade.Bake(new[] { few }, 0.07f, true);
             return few;
         }
@@ -101,13 +107,38 @@ namespace Afterfall.Presentation.Art
             foreach (CarPart part in _model.Turning) all.Add(part.Mesh);
             if (_model.Bar != null) all.Add(_model.Bar.Mesh);
             CarShade.Bake(all, Near ? 0.045f : 0.07f, true);
+            foreach (CarPart lid in _model.Lids) Aired(lid, n => n.Y < -0.5f || n.Z > 0.5f);
+            if (_model.Bonnet != null) Aired(_model.Bonnet, n => n.Y < -0.5f);
+            // Under the open bonnet the walls get some of that light too, and less of it the deeper they lie.
+            List<CarVertex> body = _model.Body.Mesh.Vertices;
+            foreach ((int from, int to) in _bay)
+                for (int i = from; i < to; i++)
+                {
+                    CarVertex v = body[i];
+                    v.C.W += (1f - v.C.W) * 0.22f;
+                    body[i] = v;
+                }
             CarShade.Bake(new[] { _model.WheelLeft.Mesh }, 0.028f, false);
             CarShade.Bake(new[] { _model.WheelRight.Mesh }, 0.028f, false);
         }
 
+        /// <summary>The inside of a lid is only seen when it stands open, and then half the sky lights it: the dark it lies in while it is shut must not stick to it.</summary>
+        private static void Aired(CarPart lid, Func<Vector3, bool> inside)
+        {
+            List<CarVertex> all = lid.Mesh.Vertices;
+            for (int i = 0; i < all.Count; i++)
+            {
+                CarVertex v = all[i];
+                if (!inside(v.N)) continue;
+                v.C.W = MathF.Max(v.C.W, 0.5f);
+                all[i] = v;
+            }
+        }
+
         private Skin Drawn(CarShell shell, float fine)
         {
-            CarShell drawn = fine < 1f ? shell.Coarser(fine) : shell;
+            // Across the street the light on the paint still breaks at the waistline; on burnt metal nothing shines.
+            CarShell drawn = fine < 1f ? shell.Coarser(fine, _level == 1 && !_wreck) : shell;
             var skin = new Skin { Out = drawn.Left().Dress(CarPlans.Paint), In = Near ? shell.Coarser(0.42f).Left() : null };
             shell.Length = drawn.Length;
             return skin;
