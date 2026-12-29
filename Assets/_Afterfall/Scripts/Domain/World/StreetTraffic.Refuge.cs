@@ -108,11 +108,11 @@ namespace Afterfall.Domain.World
             if (turn % 3 == 0)
             {
                 _doors.Clear();
-                _map.DoorsNear(at, WindowRadius, _doors);
+                _map.DoorsNear(at, WindowRadius * 2f, _doors);
                 foreach (StreetMap.Door d in _doors)
                 {
-                    Vec3 window = d.At(turn % 2 == 0 ? 2.2f : -2.2f, 0f);
-                    if (!d.Shop || d.Local(at).Z < .6f || Vec3.DistanceXZ(at, window) > WindowRadius) continue;
+                    Vec3 window = d.At(d.Window, 0f);
+                    if (d.Window == 0f || d.Local(at).Z < .6f || Vec3.DistanceXZ(at, window) > WindowRadius) continue;
                     yaw = Heading(window - at);
                     return true;
                 }

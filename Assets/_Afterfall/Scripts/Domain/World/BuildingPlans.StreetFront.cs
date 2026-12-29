@@ -52,6 +52,16 @@ namespace Afterfall.Domain.World
         /// <summary>Those of them that fill their bay, as wide as the shopfront's glass.</summary>
         public readonly List<float> Wide = new List<float>();
 
+        /// <summary>How far along the front from a door the nearest tall window of a shop, a café or a market is; 0 where there is none.</summary>
+        public float ShownBeside(float door)
+        {
+            float nearest = 0f;
+            if (!TallFront || Trade == GroundTrade.Lobby) return nearest;
+            foreach (float bay in Bays)
+                if (bay >= From && bay <= To && (nearest == 0f || Math.Abs(bay - door) < Math.Abs(nearest))) nearest = bay - door;
+            return nearest;
+        }
+
         /// <summary>Whether a bay's window is there to look through, as far as is known.</summary>
         public bool HasWindow(float bay)
         {

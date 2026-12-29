@@ -26,6 +26,8 @@ namespace Afterfall.Tests.EditMode
 
         private static bool Stands(ColonistState c) => !c.Recruited && !c.HasMoveTarget && c.Activity != ColonistActivity.Down && SurvivorSeeds.OfTheStreets(c.SeedKey);
 
+        private static double Toward(Vec3 from, Vec3 to) => Math.Atan2(to.X - from.X, to.Z - from.Z) * 180 / Math.PI;
+
         [Test]
         public void NobodyInTheCalmCityStandsLookingAtAWall()
         {
@@ -52,8 +54,9 @@ namespace Afterfall.Tests.EditMode
                     Vec3 ahead = new Vec3((float)Math.Sin(r), 0, (float)Math.Cos(r));
                     if (!streets.Blocked(c.Position, c.Position + ahead * 4)) continue;
                     var doors = new List<StreetMap.Door>();
-                    streets.DoorsNear(c.Position, 6, doors);
-                    bool shop = doors.Any(d => d.Shop);
+                    streets.DoorsNear(c.Position, 12, doors);
+                    // Into its window, and not at the wall beside it or at a block of homes.
+                    bool shop = doors.Any(d => d.Window != 0f && Math.Abs((Toward(c.Position, d.At(d.Window, 0f)) - c.Yaw + 900.0) % 360 - 180) < 2);
                     bool company = g.World.Colonists.Values.Any(o => o != c && Vec3.DistanceXZ(o.Position, c.Position) < 3.3f);
                     if (shop || company) shops++;
                     else wrong.Add($"{c.SeedKey} at {c.Position} looks {c.Yaw:0}: {c.Status}");

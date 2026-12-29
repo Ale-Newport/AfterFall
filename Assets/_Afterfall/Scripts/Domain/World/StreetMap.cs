@@ -38,6 +38,9 @@ namespace Afterfall.Domain.World
             /// <summary>Where its building stands.</summary>
             public readonly Vec3 House;
 
+            /// <summary>How far along the front from the door the nearest window of a shop or a café has its middle; 0 where there is none to look into.</summary>
+            public readonly float Window;
+
             /// <summary>The entrance of a house that is no city block: there is only its path.</summary>
             internal Door(Vec3 step, Vec3 kerb)
             {
@@ -46,9 +49,10 @@ namespace Afterfall.Domain.World
                 Yaw = (float)(Math.Atan2(kerb.X - step.X, kerb.Z - step.Z) * 180 / Math.PI);
                 Key = "";
                 Shop = false;
+                Window = 0f;
             }
 
-            public Door(Vec3 middle, Vec3 kerb, float yaw, string key, bool shop, Vec3 house)
+            public Door(Vec3 middle, Vec3 kerb, float yaw, string key, bool shop, Vec3 house, float window)
             {
                 Middle = middle;
                 Kerb = kerb;
@@ -56,6 +60,7 @@ namespace Afterfall.Domain.World
                 Key = key;
                 Shop = shop;
                 House = house;
+                Window = window;
                 Step = middle + WorldGenerator.Rotate(new Vec3(Aside, 0f, Out), yaw);
             }
 
@@ -181,11 +186,12 @@ namespace Afterfall.Domain.World
                 }
                 // The path leaves from the middle of the front, but the doors are where the building has them: beside each stair.
                 Vec3 along = WorldGenerator.Rotate(new Vec3(1f, 0f, 0f), house.Yaw);
-                Vec3 front = house.Position + WorldGenerator.Rotate(new Vec3(0f, 0f, house.Size.Z * .5f), house.Yaw);
-                List<float> doors = BuildingPlans.FrontOf(house).Doors;
+                Vec3 wall = house.Position + WorldGenerator.Rotate(new Vec3(0f, 0f, house.Size.Z * .5f), house.Yaw);
+                StreetFront front = BuildingPlans.FrontOf(house);
+                List<float> doors = front.Doors;
                 string plan = BuildingPlans.CityBlockPlanId(house);
                 for (int i = 0; i < doors.Count; i++)
-                    s.Doors.Add(new Door(front + along * doors[i], kerb + along * doors[i], house.Yaw, FrontDoors.KeyOf(plan, i, doors.Count), FrontDoors.OfAShop(house), house.Position));
+                    s.Doors.Add(new Door(wall + along * doors[i], kerb + along * doors[i], house.Yaw, FrontDoors.KeyOf(plan, i, doors.Count), FrontDoors.OfAShop(house), house.Position, front.ShownBeside(doors[i])));
             }
             foreach ((Vec3 point, float _) in c.TownLamps) s.Posts.Add(point);
             foreach ((Vec3 point, float _, ChunkContent.Kerb _) in c.StreetSides) s.Posts.Add(point);

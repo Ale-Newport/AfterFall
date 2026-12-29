@@ -72,7 +72,7 @@ namespace Afterfall.Tests.EditMode
         {
             var door = new Doorway { Depth = depth };
             var kerb = new Vec3(0, 0, 9);
-            var map = new StreetMap.Door(default, kerb, 0f, "test", false, default);
+            var map = new StreetMap.Door(default, kerb, 0f, "test", false, default, 0f);
             int came = 0;
             Seen seen = Watch(door, t =>
             {
