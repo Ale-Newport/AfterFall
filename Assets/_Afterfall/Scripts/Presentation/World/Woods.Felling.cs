@@ -34,8 +34,20 @@ namespace Afterfall.Presentation
         /// <summary>Which way the tree felled last goes down, level and of length 1; zero when none falls or lies there (the tour).</summary>
         public Vector3 FallsTo => _falling.Count > 0 ? _falling[_falling.Count - 1].Way : Vector3.zero;
 
-        /// <summary>Where the sawn end of the tree felled last comes to lie, seen from the middle of its stump's foot; zero when there is none (the tour).</summary>
-        public Vector3 ButtLies => _falling.Count > 0 ? ToUnity(_falling[_falling.Count - 1].Fall.Butt) : Vector3.zero;
+        /// <summary>The cut in the last rendered trunk and its clearance past the full foot of this stump (the tour).</summary>
+        internal bool FallenCut(out Vector3 end, out float gap)
+        {
+            end = Vector3.zero;
+            gap = 0f;
+            if (_falling.Count == 0) return false;
+            Falling f = _falling[_falling.Count - 1];
+            WoodsKit.Trunk(f.Model, out TreeCut cut);
+            end = f.Pose[0].MultiplyPoint3x4(ToUnity(cut.Middle));
+            f.Fall.At(0f, out _, out System.Numerics.Quaternion stood);
+            Vector3 center = f.World.FromWorld() + ToUnity(System.Numerics.Vector3.Transform(cut.Middle * f.Size.ToNumerics(), stood));
+            gap = Vector3.Dot(end - center, f.Way) - cut.Foot * f.Size.x;
+            return true;
+        }
 
         /// <summary>How long ago the tree felled last began to fall, in seconds of the game; below zero when there is none (the tour).</summary>
         public float FellFor => _falling.Count > 0 ? Time.time - _falling[_falling.Count - 1].Start : -1f;

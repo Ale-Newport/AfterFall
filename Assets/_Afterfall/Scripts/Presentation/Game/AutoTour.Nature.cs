@@ -698,7 +698,6 @@ namespace Afterfall.Presentation
             // straight: a camera placed by the cut alone may have the crown come down on it.
             Vector3 foot = Ground(gc, at.ToUnity()), past = Flat(foot - gc.Player.transform.position).normalized, falls = gc.Woods.FallsTo;
             if (falls == Vector3.zero) falls = past;
-            Vector3 butt = foot + gc.Woods.ButtLies;
             Film(gc, true);
             gc.Player.Rig.SetVisible(true);
             PlaceCamera(gc, BesideTheFelling(gc, at, falls, 9f, 2.4f), foot + falls * 2.5f + Vector3.up * 2.6f, 62f);
@@ -711,11 +710,16 @@ namespace Afterfall.Presentation
             Check(gc.Woods.FellFor > TreeFall.Falls && gc.Woods.FellFor < TreeFall.Falls + TreeFall.Lies, $"The tree lies on the ground, {gc.Woods.FellFor:0.0} s after the last blow");
             yield return Capture("nature_42_down");
             // From behind the stump and a little beside it, as whoever cut it sees both: the stump, and before it on the ground the sawn end.
+            bool drawn = gc.Woods.FallenCut(out Vector3 butt, out float gap);
+            if (!drawn) butt = foot;
             float aside = Flat(butt - foot).magnitude, over = butt.y - Ground(gc, butt).y;
-            Check(aside > 0.4f && over > 0.05f && over < 0.6f, $"The trunk lies before its stump: the middle of its sawn end {aside:0.00} m from that of the stump and {over:0.00} m over the ground");
+            // TreeFall leaves 8 cm beyond the foot. A fixed center distance misses wide stumps and rejects narrow ones.
+            Check(drawn && Mathf.Abs(gap - 0.08f) < 0.01f && over > 0.05f && over < 0.6f,
+                $"The trunk lies before its stump: the sawn end is {aside:0.000} m from the base, {gap * 100f:0.0} cm beyond the foot and {over:0.00} m over the ground");
             Vector3 beside = Vector3.Cross(Vector3.up, falls);
-            if (Vector3.Dot(beside, gc.Player.transform.position - foot) > 0f) beside = -beside;
-            PlaceCamera(gc, foot - falls * 1.2f + beside * 1.6f + Vector3.up * 1.7f, foot + falls * 0.7f + Vector3.up * 0.25f, 60f);
+            // The branches can hang over one side. Look from the cutter's side, between the cutter and the stump.
+            if (Vector3.Dot(beside, gc.Player.transform.position - foot) < 0f) beside = -beside;
+            PlaceCamera(gc, foot - falls * 0.8f + beside * 1.05f + Vector3.up * 0.96f, Vector3.Lerp(foot, butt, 0.65f) + Vector3.up * 0.12f, 49f);
             yield return Seconds(0.3f);
             yield return Capture("nature_42_sawn_end");
             Time.timeScale = 1f;
