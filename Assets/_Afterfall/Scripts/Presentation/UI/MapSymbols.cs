@@ -25,7 +25,10 @@ namespace Afterfall.Presentation.UI
         Alarm,
 
         /// <summary>The building the survivor marked as home.</summary>
-        Home
+        Home,
+
+        /// <summary>What the survivor carried when they died, where it lies.</summary>
+        Belongings
     }
 
     /// <summary>One thing drawn on the map or minimap at a world position.</summary>
@@ -43,7 +46,7 @@ namespace Afterfall.Presentation.UI
     /// <summary>
     /// What the player knows and may see on the map, gathered from the world state: their own
     /// position and heading, the waypoint, their markers and bookmarks, discovered points of
-    /// interest, their settlement and recruited survivors. Undiscovered places are left out
+    /// interest, their settlement and recruited survivors, and what they lost when they died. Undiscovered places are left out
     /// unless the developer "reveal all" view is on; hidden enemies are never shown.
     /// </summary>
     public static class MapSymbols
@@ -88,6 +91,8 @@ namespace Afterfall.Presentation.UI
             foreach (BuildingAlarm a in w.Alarms)
                 if (Vec3.DistanceXZ(a.Position, w.Player.Position) <= AlarmRules.Loudness)
                     into.Add(new MapSymbol { Kind = MapSymbolKind.Alarm, X = a.Position.X, Z = a.Position.Z, Label = "Alarm ringing" });
+            foreach (WorldDrop d in w.Drops.Values)
+                if (d.IsBelongings) into.Add(new MapSymbol { Kind = MapSymbolKind.Belongings, X = d.Position.X, Z = d.Position.Z, Label = d.Title, Ref = d.Id });
             if (w.Navigation.HasWaypoint)
                 into.Add(new MapSymbol { Kind = MapSymbolKind.Waypoint, X = w.Navigation.Waypoint.X, Z = w.Navigation.Waypoint.Z, Label = w.Navigation.WaypointLabel });
             Vector3 p0 = gc.Player.transform.position.ToWorld();
@@ -124,7 +129,7 @@ namespace Afterfall.Presentation.UI
             {
                 case MapSymbolKind.Player: return "map_player";
                 case MapSymbolKind.Waypoint: return "map_waypoint";
-                case MapSymbolKind.Marker: return "map_marker";
+                case MapSymbolKind.Marker: case MapSymbolKind.Belongings: return "map_marker";
                 case MapSymbolKind.Bookmark: return "map_bookmark";
                 case MapSymbolKind.Settlement: case MapSymbolKind.Home: return "map_settlement";
                 case MapSymbolKind.Vehicle: return "map_vehicle";
@@ -138,6 +143,8 @@ namespace Afterfall.Presentation.UI
             if (s.Kind == MapSymbolKind.Survivor) return new Color(0.45f, 0.9f, 0.45f);
             if (s.Kind == MapSymbolKind.Home) return new Color(1f, 0.84f, 0.5f);
             if (s.Kind == MapSymbolKind.Alarm) return new Color(1f, 0.32f, 0.2f);
+            // As the light that stands over them.
+            if (s.Kind == MapSymbolKind.Belongings) return new Color(0.45f, 0.7f, 1f);
             if (s.Kind != MapSymbolKind.Poi) return Color.white;
             switch (s.PoiKind)
             {
@@ -159,7 +166,7 @@ namespace Afterfall.Presentation.UI
             {
                 case MapSymbolKind.Waypoint: return MapLabels.Rank.Waypoint;
                 case MapSymbolKind.Home: case MapSymbolKind.Settlement: return MapLabels.Rank.Home;
-                case MapSymbolKind.Marker: case MapSymbolKind.Bookmark: return MapLabels.Rank.Marker;
+                case MapSymbolKind.Marker: case MapSymbolKind.Bookmark: case MapSymbolKind.Belongings: return MapLabels.Rank.Marker;
                 case MapSymbolKind.Poi: return MapLabels.Rank.Place;
                 default: return MapLabels.Rank.Own;
             }

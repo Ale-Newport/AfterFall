@@ -9,7 +9,7 @@ namespace Afterfall.Presentation.UI
     /// <summary>
     /// The HUD minimap (bottom right): the same cartographic map and fog as the world map,
     /// centred on the survivor, north up or turning with them, with nearby known places, markers,
-    /// settlement and survivors, and the waypoint (pinned to the rim when it is out of range).
+    /// settlement and survivors, and the waypoint and lost belongings (pinned to the rim when they are out of range).
     /// Zoom with = and -. Drawn from the shared textures; nothing renders the world for it.
     /// </summary>
     public sealed class Minimap
@@ -175,7 +175,7 @@ namespace Afterfall.Presentation.UI
                 view.WorldToScreen(s.X, s.Z, out float px, out float py);
                 var off = new Vector2(px - Size * 0.5f, py - Size * 0.5f);
                 bool outside = off.magnitude > radius;
-                if (outside && s.Kind != MapSymbolKind.Waypoint) continue;
+                if (outside && s.Kind != MapSymbolKind.Waypoint && s.Kind != MapSymbolKind.Belongings) continue;
                 if (outside) off = off.normalized * radius;
                 // Elements are pooled: the minimap updates every frame, so it must not allocate every frame.
                 VisualElement e = Slot(used++, s);

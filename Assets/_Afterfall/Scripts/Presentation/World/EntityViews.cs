@@ -142,6 +142,7 @@ namespace Afterfall.Presentation
     {
         private GameController _gc;
         private GameObject _beacon;
+        private float _seenFrom = -1f;
 
         /// <summary>The light over the lost belongings shows the way back to them; over the page of a death it would stand in its text.</summary>
         internal void Shine(GameController gc, GameObject beacon)
@@ -156,7 +157,16 @@ namespace Afterfall.Presentation
 
         private void LateUpdate()
         {
-            if (_beacon != null && _beacon.activeSelf == _gc.IsDead) _beacon.SetActive(!_gc.IsDead);
+            if (_beacon == null) return;
+            if (_beacon.activeSelf == _gc.IsDead) _beacon.SetActive(!_gc.IsDead);
+            Camera eye = _gc.CameraRig != null ? _gc.CameraRig.Camera : null;
+            if (eye == null) return;
+            // Farther off it reaches higher, over the woods between, and stays some pixels wide.
+            float away = Vector3.Distance(eye.transform.position, transform.position);
+            if (Mathf.Abs(away - _seenFrom) < 0.02f * away) return;
+            _seenFrom = away;
+            float wide = Mathf.Clamp(away * 0.004f, 0.12f, 4f);
+            _beacon.transform.localScale = new Vector3(wide, Mathf.Clamp(away * 1.3f, 30f, 900f), wide);
         }
 
         public bool HoldToInteract => false;
