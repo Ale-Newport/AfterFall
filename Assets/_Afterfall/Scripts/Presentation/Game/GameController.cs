@@ -129,6 +129,7 @@ namespace Afterfall.Presentation
                 Chunks.Initialize(this, Session.World.Layout, _worldRoot);
                 CityBuildings = gameObject.AddComponent<CityBuildingViews>();
                 CityBuildings.Initialize(this, Session.World.Layout, _worldRoot);
+                LayStreets();
                 DayNightCycle.FogScale = 0.33f;
             }
             else
