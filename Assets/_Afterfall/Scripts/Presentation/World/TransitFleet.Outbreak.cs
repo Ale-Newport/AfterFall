@@ -92,7 +92,8 @@ namespace Afterfall.Presentation
             float dt = Time.deltaTime;
             bool flees = p.Mood == StreetMood.Flee;
             rig.Fleeing = flees;
-            rig.Frightened = flees || p.Mood == StreetMood.Cower;
+            // The moment in which they have seen it and do not run yet, too.
+            rig.Frightened = flees || p.Mood == StreetMood.Cower || p.Mood == StreetMood.Alert;
             rig.FleesFrom = flees ? p.Threat.ToUnity() : (Vector3?)null;
             if (p.Bitten) rig.BleedOut(blood, dt);
             if (p.Mood == StreetMood.Rising)
@@ -131,7 +132,13 @@ namespace Afterfall.Presentation
             {
                 bool shown = _area.Shown;
                 if (Walker.gameObject.activeSelf != shown) Walker.gameObject.SetActive(shown);
-                if (shown && _area.Panic == null) return false;
+                if (shown && _area.Panic == null)
+                {
+                    // Their day goes on, sometimes straight from where they ran or crouched.
+                    _rig.Fleeing = _rig.Frightened = false;
+                    _rig.FleesFrom = null;
+                    return false;
+                }
                 // Whatever happens next, their place at the crossing has to be set again.
                 _progress = -1;
                 if (shown) Pose(Walker, _rig, _area.Panic, layout, origin, blood);

@@ -30,7 +30,7 @@ namespace Afterfall.Presentation
         public Vector3? FleesFrom { get; set; }
 
         /// <summary>Whether they have turned to look behind them right now (the tour's pictures).</summary>
-        public bool LooksBack => _glance > GlanceTurn * 0.7f && _glance < GlanceTurn + GlanceHold;
+        public bool LooksBack => !_dead && _flight > 0f && _glance > GlanceTurn * 0.7f && _glance < GlanceTurn + GlanceHold;
 
         private Pose Flee(Pose pose, float speed, float dt)
         {

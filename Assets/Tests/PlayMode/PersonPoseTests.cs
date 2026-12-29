@@ -111,6 +111,14 @@ namespace Afterfall.Tests.PlayMode
             rig.Fleeing = rig.Frightened = false;
             Go(rig, 1f, 5f);
             Go(rig, 6f, 5f, () => Assert.IsFalse(rig.LooksBack));
+
+            // Caught in the middle of a look back: whoever lies there looks at nobody.
+            rig.Fleeing = true;
+            for (int i = 0; i < 1200 && !rig.LooksBack; i++) Go(rig, Step, 5f);
+            Assert.IsTrue(rig.LooksBack);
+            rig.LieAs(5, BodyFall.Toppled, false);
+            rig.SetDead(true);
+            Assert.IsFalse(rig.LooksBack);
         }
 
         private static float OffUpright(HumanoidRig rig) => Vector3.SignedAngle(Vector3.up, Bone(rig, "neck_01").position - Bone(rig, "pelvis").position, rig.transform.right);
