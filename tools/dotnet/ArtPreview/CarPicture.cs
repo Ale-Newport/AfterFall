@@ -298,6 +298,8 @@ internal sealed class CarPicture
                 gloss = 0.25f;
                 break;
             case CarStuff.Enamel:
+                // Print pales into its plate where its strokes are finer than a pixel.
+                if (v.K.W > 0.01f && v.K.W < 0.5f) c = Vector3.Lerp(c, new Vector3(0.62f, 0.63f, 0.6f), 0.85f * TextureSynth.SmoothStep(0.7f, 1.8f, (v.P - _eye).Length() / _scale * Over / (v.K.W * CarForge.Broadest)));
                 gloss = 1f;
                 mirror = 0.045f;
                 break;

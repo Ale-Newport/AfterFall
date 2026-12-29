@@ -541,8 +541,13 @@ namespace Afterfall.Tests.EditMode
                     {
                         Vector3 p = Vector3.Transform(v.P, into);
                         if (v.K.X != (float)CarStuff.Enamel || Math.Abs(p.X) > 0.156f || Math.Abs(p.Y) > 0.079f || Math.Abs(p.Z) > 0.0125f) continue;
+                        Assert.Less(MathF.Abs(v.K.Z), 0.03f, "aluminium does not rust under its paint");
                         if (v.C.X > 0.3f) board++;
-                        else Assert.IsTrue(level == 0 && p.Y > 0.035f, $"something is written on the shared board at {p}, level {level}");
+                        else
+                        {
+                            Assert.IsTrue(level == 0 && p.Y > 0.035f, $"something is written on the shared board at {p}, level {level}");
+                            Assert.That(v.K.W * CarForge.Broadest, Is.InRange(0.003f, 0.012f), "the print knows the breadth of its strokes, and pales where they are finer than a pixel");
+                        }
                     }
                     Assert.GreaterOrEqual(board, 8, "the board of the plate");
                 }
@@ -556,6 +561,8 @@ namespace Afterfall.Tests.EditMode
                     Vector3 p = Vector3.Transform(v.P, into);
                     Assert.IsTrue(Math.Abs(p.X) < 0.146f && p.Y > -0.06f && p.Y < 0.03f, $"on the board, below the name of the district: {p}");
                     Assert.That(p.Z, Is.InRange(-0.004f, -0.001f), "just before it");
+                    Assert.Less(MathF.Abs(v.K.Z), 0.03f, "no rust over the number");
+                    Assert.That(v.K.W * CarForge.Broadest, Is.InRange(0.007f, 0.016f), "the breadth of its strokes");
                 }
                 Assert.Greater(one.Triangles, 40);
                 Assert.IsFalse(one.Vertices.Select(v => v.P).SequenceEqual(two.Vertices.Select(v => v.P)));

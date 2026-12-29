@@ -271,20 +271,20 @@ namespace Afterfall.Presentation.Art
         private static float Cross(Vector2 a, Vector2 b) => a.X * b.Y - a.Y * b.X;
 
         /// <summary>Raised flat letters, their line centred on the origin, facing -z.</summary>
-        public static CarSheet Letters(string text, float height, float width = 100f)
+        public static CarSheet Letters(string text, float height, float width = 100f, bool bold = false)
         {
-            float h = SignLetters.Fit(text, width, height), at = -SignLetters.Width(text) * 0.5f;
+            float h = SignLetters.Fit(text, width, height, bold), at = -SignLetters.Width(text, bold) * 0.5f;
             var s = new CarSheet();
             for (int i = 0; i < text.Length; i++)
             {
-                SignLetters.Glyph g = SignLetters.Of(text[i]);
+                SignLetters.Glyph g = SignLetters.Of(text[i], bold);
                 if (g != null)
                 {
                     int first = s.Vertices.Count;
                     for (int k = 0; k < g.Points.Length; k += 2) s.Add(new Vector3((at + g.Points[k]) * h, (g.Points[k + 1] - 0.5f) * h, 0f), -Vector3.UnitZ);
                     for (int k = 0; k < g.Triangles.Length; k += 3) s.Face(first + g.Triangles[k], first + g.Triangles[k + 1], first + g.Triangles[k + 2]);
                 }
-                at += SignLetters.Advance(text, i);
+                at += SignLetters.Advance(text, i, bold);
             }
             return s;
         }

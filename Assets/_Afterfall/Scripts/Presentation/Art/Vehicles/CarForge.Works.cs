@@ -107,7 +107,7 @@ namespace Afterfall.Presentation.Art
             foreach (CarBadge badge in figures.Badges)
             {
                 var mesh = new CarMesh();
-                mesh.Add(Letters(FleetNumber(number), badge.Height, badge.Width).Moved(badge.Pose).Dress(badge.Pale ? White : new Coat(CarStuff.Enamel, 0.015f, 0.015f, 0.015f)));
+                mesh.Add(Letters(FleetNumber(number), badge.Height, badge.Width).Moved(badge.Pose).Dress(badge.Pale ? White : new Coat(CarStuff.Enamel, 0.015f, 0.015f, 0.015f, 0.35f)));
                 Give(badge.On, mesh);
             }
             return on;

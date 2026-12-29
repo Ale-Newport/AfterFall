@@ -22,7 +22,7 @@ internal static class CarPreview
         int level = words.Contains("l1") ? 1 : words.Contains("l2") ? 2 : words.Contains("l3") ? 3 : 0;
         string[] visuals = CarForge.Visuals.Where(v => words.Length == 0 || words.Contains(v)).ToArray();
         if (visuals.Length == 0) visuals = CarForge.Visuals.ToArray();
-        string[] views = Views.Keys.Concat(new[] { "wheel", "door", "seat", "open", "lamp", "back", "pillar", "hood", "post", "mirror", "round" }).Where(words.Contains).ToArray();
+        string[] views = Views.Keys.Concat(new[] { "wheel", "door", "seat", "open", "lamp", "back", "pillar", "hood", "post", "mirror", "round", "window", "plate", "plate4", "plate12" }).Where(words.Contains).ToArray();
         if (views.Length == 0) views = new[] { "front", "side", "rear", "wheel", "door" };
         if (words.Contains("wrecks")) return Wrecks(dir, level, views, words);
         foreach (string visual in visuals)
@@ -88,6 +88,18 @@ internal static class CarPreview
                     case "pillar":
                         at = new Vector3(-0.75f, high.Y * 0.63f, -1.45f);
                         eye = at + new Vector3(-0.9f, 0.55f, -0.75f);
+                        break;
+                    case "window":
+                        at = f.Eye + new Vector3(-0.4f, -0.16f, 0.1f);
+                        eye = at + new Vector3(-1.3f, 0.35f, 0.25f);
+                        break;
+                    case "plate":
+                    case "plate4":
+                    case "plate12":
+                        // As the game shows it at that distance through its lens.
+                        at = f.Plates[0].Pose.Translation;
+                        eye = at + Vector3.Normalize(new Vector3(-0.35f, 0.3f, 1f)) * (view == "plate" ? 1.6f : view == "plate4" ? 4f : 12f);
+                        fov = view == "plate" ? 34f : 42f;
                         break;
                     case "mirror":
                         at = f.Eye + new Vector3(-0.62f, -0.12f, 0.6f);
