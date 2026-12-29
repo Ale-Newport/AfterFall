@@ -139,22 +139,28 @@ namespace Afterfall.Tests.PlayMode
             }
         });
 
-        /// <summary>The rule by which the place beside a body is chosen knows how the one who kneels there stands; when the pose changes, the rule has to.</summary>
+        /// <summary>
+        /// The rule by which the place beside a body is chosen knows how the one who kneels there stands, whether they search it or lay
+        /// wood round it, walked up to it or sneaked; when the pose changes, the rule has to.
+        /// </summary>
         [Test]
-        public void WhoeverKneelsAtABody_StandsAsTheRuleSays() => With((rig, body) =>
+        public void WhoeverKneelsAtABody_StandsAsTheRuleSays([Values(false, true)] bool works, [Values(false, true)] bool sneaks) => With((rig, body) =>
         {
-            for (int i = 0; i < 60; i++)
+            for (int i = 0; i < 30; i++) rig.Animate(0f, sneaks, true, Dt);
+            rig.KneelsToWork = works;
+            if (works) rig.PlayAction(BodyAction.Harvest, body.TransformPoint(new Vector3(0f, 0.15f, 0.56f)));
+            for (int i = 0; i < 240 && !(works ? rig.ActionProgress >= 0.5f : i >= 60); i++)
             {
-                rig.Stoop();
-                rig.Animate(0f, false, true, Dt);
+                if (!works) rig.Stoop();
+                rig.Animate(0f, sneaks, true, Dt);
             }
             List<KneelRules.Limb> limbs = rig.LimbsIn(body);
             KneelRules.Limb leftShin = limbs[4], rightShin = limbs[9];
-            void Is(Afterfall.Core.Vec3 at, Afterfall.Core.Vec3 rule, string what) => Assert.Less(Afterfall.Core.Vec3.DistanceXZ(at, rule), 0.07f, $"{what} at {at.X:0.00}, {at.Z:0.00}");
-            Is(leftShin.To, KneelRules.Heel, "the left foot");
-            Is(rightShin.From, KneelRules.Knee, "the right knee");
-            Is(rightShin.To, KneelRules.Ankle, "the right ankle");
-            Assert.Less(rightShin.From.Y, 0.16f, "that knee is on the ground");
+            void Lies(Afterfall.Core.Vec3 at, Afterfall.Core.Vec3 rule, string what) => Assert.Less(Afterfall.Core.Vec3.DistanceXZ(at, rule), 0.07f, $"{what} at {at.X:0.00}, {at.Z:0.00}");
+            Lies(leftShin.To, KneelRules.Heel, "the left foot");
+            Lies(rightShin.From, KneelRules.Knee, "the right knee");
+            Lies(rightShin.To, KneelRules.Ankle, "the right ankle");
+            Assert.That(rightShin.From.Y, Is.InRange(0.04f, 0.16f), "that knee is on the ground, and not in it");
             Assert.Greater(leftShin.From.Y, 0.3f, "and the other is not");
         });
 

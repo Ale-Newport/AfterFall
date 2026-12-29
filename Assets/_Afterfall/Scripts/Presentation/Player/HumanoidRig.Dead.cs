@@ -96,6 +96,9 @@ namespace Afterfall.Presentation
         /// <summary>Kneels this frame over somebody who lies there, with nothing in the hands.</summary>
         public void Stoop() => _stoops = true;
 
+        /// <summary>Whether low work is done down on one knee, as over somebody who lies there, and not squatting.</summary>
+        public bool KneelsToWork { get; set; }
+
         /// <summary>
         /// Down on the right knee, that foot on its toes behind it, and bent over what lies ahead. Where this stands on the ground is
         /// what <see cref="Afterfall.Domain.Corpses.KneelRules"/> finds a place for.

@@ -27,6 +27,17 @@ namespace Afterfall.Presentation
         /// <summary>As <see cref="WorkOver"/>, from <paramref name="spot"/>: stepping back to it too when the survivor stands nearer.</summary>
         public float WorkFrom(BodyAction action, Vector3 target, Vector3 spot) => Rig == null ? 0f : Work(action, target, Vehicle != null ? 0f : StepTo(spot));
 
+        private float _kneelUntil;
+
+        /// <summary>Low work at somebody who lies there, on one knee and from just that <paramref name="spot"/>: a hand's breadth beside it an arm may lie.</summary>
+        public void KneelFrom(Vector3 spot, Vector3 target)
+        {
+            if (Rig == null) return;
+            float walk = Vehicle != null ? 0f : StepTo(spot, AtTheSpot);
+            _kneelUntil = Time.time + walk + BodyActions.Duration(BodyAction.Harvest);
+            Work(BodyAction.Harvest, target, walk);
+        }
+
         private float Work(BodyAction action, Vector3 target, float walk)
         {
             if (walk > 0f)
@@ -77,6 +88,9 @@ namespace Afterfall.Presentation
             return contact;
         }
 
+        /// <summary>How far from the place beside a body the survivor may already stand to kneel down there and then (m).</summary>
+        private const float AtTheSpot = 0.05f;
+
         private Vector3 _rummageAt;
         private float _rummageUntil, _steppedUp;
 
@@ -87,7 +101,7 @@ namespace Afterfall.Presentation
         public void Rummage(Vector3 at, Vector3 spot)
         {
             if (Rig == null || Vehicle != null) return;
-            if (Time.time > _rummageUntil + 0.3f) _steppedUp = Time.time + StepTo(spot, 0.05f);
+            if (Time.time > _rummageUntil + 0.3f) _steppedUp = Time.time + StepTo(spot, AtTheSpot);
             _rummageAt = at;
             _actFace = at;
             _rummageUntil = _actFaceUntil = Time.time + RummageHold;

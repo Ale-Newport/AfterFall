@@ -606,6 +606,7 @@ namespace Afterfall.Presentation
             Rig.SetMoveDirection(_cc.velocity, dt);
             if (!dead && _gc.Session.DraggedBody.IsValid) HoldAnkles();
             else if (!dead && !FeelAbout() && !_crouching) HoldRail(dt);
+            Rig.KneelsToWork = Time.time < _kneelUntil;
             Rig.Animate(HorizontalSpeed, _crouching, _cc.isGrounded, dt);
 
             if (_cc.isGrounded) LastFooting = transform.position.ToSim();

@@ -569,6 +569,7 @@ namespace Afterfall.Presentation
                     low.FootR = new Vector3(b.FootR.x + 0.05f, CharacterLayout.AnkleY, -0.1f);
                     low.FootPitchL = 0f;
                     low.FootPitchR = 25f;
+                    if (KneelsToWork && act == BodyAction.Harvest) low = OnOneKnee(b);
                     float c = t * Mathf.PI * 2f;
                     Vector3 work = act == BodyAction.Repair && _actHasTarget ? ActionTarget(0.7f, 0.5f) : LowTarget();
                     AimArm(ref low, true, work + new Vector3(0.1f, Mathf.Sin(c * 2f) * 0.04f, Mathf.Cos(c) * 0.05f));

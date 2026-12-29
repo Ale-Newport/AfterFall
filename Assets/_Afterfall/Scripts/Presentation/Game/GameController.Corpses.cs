@@ -112,7 +112,7 @@ namespace Afterfall.Presentation
         private void KneelTo(CorpseView view)
         {
             Vector3 spot = view.KneelBeside(Player.transform.position, out Vector3 pockets);
-            Player.WorkFrom(BodyAction.Harvest, pockets, spot);
+            Player.KneelFrom(spot, pockets);
         }
 
         private System.Collections.IEnumerator Dig(float delay, Vector3 at)
