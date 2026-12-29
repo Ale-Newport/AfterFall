@@ -84,6 +84,9 @@ namespace Afterfall.Domain.World
         // The first slab lies clear of the step, and one every so often.
         private const float First = 0.9075f, Every = 0.6f;
 
+        // The painted slabs of a sidewalk run out over about so many metres beyond its edge (StreetEdge.Rim): the path ends where they begin to show.
+        private const float Runout = 0.35f;
+
         // A house further back than this turns its front to no street: a path straight on would end in the grass.
         private const float Longest = 16f;
 
@@ -104,13 +107,14 @@ namespace Afterfall.Domain.World
 
         /// <summary>
         /// Where slab number <paramref name="i"/> of a path of so many metres begins and ends, false after the last. The last one
-        /// is cut off at the pavement; where not even one fits whole, the step meets the pavement without any.
+        /// is cut off where the pavement begins to show; where not even one fits whole, the step meets the pavement without any.
         /// </summary>
         public static bool SlabAt(float path, int i, out float from, out float to)
         {
             from = First + i * Every;
-            to = Math.Min(from + Slab, path);
-            return path <= Longest && path >= First + Slab && from < path - 0.12f;
+            float end = path - Runout;
+            to = Math.Min(from + Slab, end);
+            return path <= Longest && end >= First + Slab && from < end - 0.12f;
         }
     }
 }

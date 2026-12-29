@@ -249,9 +249,9 @@ namespace Afterfall.Tests
                             {
                                 slabs++;
                                 Assert.Greater(to, from);
-                                // No corner of a slab lies on the pavement.
+                                // No corner of a slab lies on the pavement, that of a street alongside neither.
                                 float over = Math.Min(Off(to, door - FrontPaths.Width * 0.5f), Off(to, door + FrontPaths.Width * 0.5f));
-                                if (over < -0.05f) problems.Add($"{b.Position.X:0}, {b.Position.Z:0}: slab {i} at the door {door:0.0} lies {-over:0.00} m over the pavement");
+                                if (over < 0f) problems.Add($"{b.Position.X:0}, {b.Position.Z:0}: slab {i} at the door {door:0.0} lies {-over:0.00} m over the pavement");
                             }
                         if (b.Garden == 0f) continue;
                         gardens++;
@@ -273,15 +273,15 @@ namespace Afterfall.Tests
                 while (FrontPaths.SlabAt(path, n, out float from, out float to))
                 {
                     Assert.Greater(to - from, 0.11f, "no sliver");
-                    Assert.LessOrEqual(to, path + 1e-4f, "none over the pavement");
+                    Assert.LessOrEqual(to, path - 0.35f + 1e-4f, "none over the pavement, nor where its paint runs out");
                     n++;
                 }
                 return n;
             }
-            foreach (float path in new[] { 0f, 0.9f, 1.1f, 1.45f, 17f }) Assert.AreEqual(0, Slabs(path), $"{path} m");
-            Assert.AreEqual(1, Slabs(1.5f));
-            Assert.AreEqual(3, Slabs(2.6f));
-            Assert.AreEqual(6, Slabs(4.2f));
+            foreach (float path in new[] { 0f, 0.9f, 1.1f, 1.45f, 1.8f, 17f }) Assert.AreEqual(0, Slabs(path), $"{path} m");
+            Assert.AreEqual(1, Slabs(1.9f));
+            Assert.AreEqual(3, Slabs(2.95f));
+            Assert.AreEqual(6, Slabs(4.55f));
         }
 
         [Test]
