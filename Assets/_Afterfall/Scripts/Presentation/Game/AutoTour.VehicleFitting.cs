@@ -51,6 +51,7 @@ namespace Afterfall.Presentation
             if (view == null)
             {
                 Line("FAIL: the tour's sedan got no view");
+                s.World.RemoveVehicle(v.Id);
                 yield break;
             }
             Vector3 beside = Ground(gc, view.transform.position + view.transform.right * (def.SizeX * 0.5f + 1.1f));

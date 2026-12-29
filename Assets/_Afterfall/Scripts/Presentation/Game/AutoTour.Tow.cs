@@ -45,6 +45,8 @@ namespace Afterfall.Presentation
             if (pv == null || sv == null)
             {
                 Line("FAIL: the towing scene's vehicles got no views");
+                s.World.RemoveVehicle(pickup.Id);
+                s.World.RemoveVehicle(sedan.Id);
                 yield break;
             }
             yield return Seconds(1.2f);
