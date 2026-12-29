@@ -102,7 +102,10 @@ namespace Afterfall.Presentation
             Vec3 stood = z.Position;
             bool shoved = gc.ShoveAhead();
             yield return UntilContact(gc, BodyAction.Shove);
-            yield return null;
+            HumanoidRig pushed = gc.Sync.ZombieViewOf(z.Id)?.Rig;
+            Vector3 chest = pushed != null ? pushed.StruckAt(BodyAction.Shove, gc.Player.transform.position) : z.Position.ToUnity();
+            float left = Vector3.Distance(gc.Player.Rig.GripPoint(false), chest), right = Vector3.Distance(gc.Player.Rig.GripPoint(true), chest);
+            Check(left < 0.3f && right < 0.3f, $"Both hands are on its chest as it is pushed ({left:0.00} and {right:0.00} m from the middle of it)");
             yield return Still("combat_10_shove");
             yield return Seconds(0.5f);
             float back = Vec3.DistanceXZ(stood, z.Position);
@@ -237,6 +240,8 @@ namespace Afterfall.Presentation
             yield return Until(() => taken > 0f, 2f);
             Check(announced && taken > 0f, $"The infected raised its arms before its blow landed ({taken:0} damage)");
             side.enabled = false;
+            // The display follows a moment after the blow.
+            yield return Seconds(0.15f);
             yield return Capture("combat_31_hurt_from_ahead");
             yield return Settle(gc);
         }

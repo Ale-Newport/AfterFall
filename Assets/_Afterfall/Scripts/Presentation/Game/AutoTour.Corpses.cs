@@ -37,6 +37,7 @@ namespace Afterfall.Presentation
             {
                 yield return ClearedStreet(gc, side);
                 yield return SearchABody(gc, side);
+                yield return PeopleAndABody(gc, side);
                 yield return KindsOnTheAvenue(gc, side);
                 yield return DragBuryBurn(gc, side);
             }
@@ -164,7 +165,12 @@ namespace Afterfall.Presentation
 
             // Two of the people of the crossing were caught as well, and never rose.
             foreach (string look in new[] { "survivor:street:3", "survivor:street:8" })
-                w.AddCorpse(CorpseRules.Of(w.Ids.Allocate(), look, Avenue(s, 1, look.EndsWith("3") ? 8.2f : 12.6f, look.EndsWith("3") ? 0.4f : 2.8f), look.EndsWith("3") ? 70f : 200f, w));
+            {
+                float yaw = look.EndsWith("3") ? 70f : 200f;
+                Vec3 fell = CorpseRules.Beside(Avenue(s, 1, look.EndsWith("3") ? 8.2f : 12.6f, look.EndsWith("3") ? 0.4f : 2.8f), CorpseRules.Along(yaw, false),
+                    w.Corpses.Values.Select(c => (c.Position, CorpseRules.Along(c))).ToList(), p => p);
+                w.AddCorpse(CorpseRules.Of(w.Ids.Allocate(), look, fell, yaw, w));
+            }
 
             w.Clock.Advance(20.0 * w.Clock.SecondsPerGameHour);
             SkipTo(gc, 10.0);
@@ -177,6 +183,8 @@ namespace Afterfall.Presentation
             SideView(gc, side, middle, 13f, 2.2f, 0f);
             yield return Capture("bodies_03_the_day_after_from_the_side");
             SideView(gc, side, middle, 9f, 5.5f, 180f);
+            // Past the traffic light.
+            Look(side, side.transform.position + side.transform.right * 2f, middle);
             yield return Capture("bodies_04_from_above");
             foreach (BodyFall fall in new[] { BodyFall.Toppled, BodyFall.Dropped, BodyFall.Thrown, BodyFall.Crushed })
             {
@@ -251,6 +259,49 @@ namespace Afterfall.Presentation
             yield return Capture("bodies_12_what_was_in_the_pockets");
             gc.Ui.CloseWindow();
             yield return Until(() => !gc.Player.Occupied, 5f);
+        }
+
+        // ------------------------------------------------------------------ those who go about their day
+
+        /// <summary>A body on a crossing people use: they stop short of it and look, instead of strolling past.</summary>
+        private IEnumerator PeopleAndABody(GameController gc, Camera side)
+        {
+            GameSession s = gc.Session;
+            WorldState w = s.World;
+            RemoveBodies(gc);
+            SkipTo(gc, 12.0);
+            Vec3 heart = Avenue(s, 1, 10f, 0f);
+            StreetTraffic.District area = s.Traffic.Nearby.Where(d => d.OnStreet && gc.Fleet.HasCrossing(d)).OrderBy(d => Vec3.DistanceXZ(d.Position, heart)).FirstOrDefault();
+            if (area == null)
+            {
+                Line("Nobody uses a crossing near the avenue now: no picture of the people and a body.");
+                yield break;
+            }
+            Vec3 over = (area.B - area.A).Normalized, middle = Vec3.Lerp(area.A, area.B, 0.5f);
+            StandAndLook(gc, Ground(gc, middle.ToUnity() + new Vector3(over.Z, 0f, -over.X) * 9f), middle.ToUnity());
+            yield return Until(() => area.Walking, 60f);
+            Vec3 ahead = area.Returning ? area.A : area.B;
+            Vec3 at = Vec3.Lerp(area.Position, ahead, Mathf.Clamp01(6f / Mathf.Max(6f, Vec3.DistanceXZ(area.Position, ahead))));
+            double fell = s.Now;
+            w.AddCorpse(CorpseRules.Of(w.Ids.Allocate(), "survivor:street:3", Ground(gc, at.ToUnity()).ToSim(), Bearing(new Vector3(over.Z, 0f, -over.X)), w));
+            yield return Until(() => area.LookedAt >= fell, 12f);
+            Check(area.LookedAt >= fell && Vec3.DistanceXZ(area.Position, at) > 1.5f, $"Somebody on foot stops {Vec3.DistanceXZ(area.Position, at):0.0} m before a body that lies on the crossing, and looks");
+            yield return Seconds(1f);
+            Vector3 between = Vector3.Lerp(area.Position.ToUnity(), at.ToUnity(), 0.5f) + Vector3.up * 0.8f;
+            Instruments(gc, false);
+            SideView(gc, side, between, 6f, 1.7f, Bearing(new Vector3(over.Z, 0f, -over.X)));
+            yield return Still("bodies_07_somebody_stops_at_a_body");
+            side.enabled = false;
+            Instruments(gc, true);
+            yield return Until(() => !area.Looking(s.Now), 8f);
+            Line(area.TurnedBack ? "Then they turned back." : "Then they walked round it.");
+            yield return Seconds(1.6f);
+            Instruments(gc, false);
+            SideView(gc, side, between, 6f, 1.7f, Bearing(new Vector3(over.Z, 0f, -over.X)));
+            yield return Still("bodies_08_and_goes_on");
+            side.enabled = false;
+            Instruments(gc, true);
+            RemoveBodies(gc);
         }
 
         private static float Bearing(Vector3 way) => Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
@@ -475,12 +526,15 @@ namespace Afterfall.Presentation
                 row.Add(z);
             }
             yield return Seconds(1f);
+            List<Renderer> cars = WithoutCars(gc, heart, 45f);
             yield return Capture("bodies_40_all_kinds");
             Instruments(gc, false);
             side.transform.SetPositionAndRotation(heart + towards * 7.4f + Vector3.up * 1.7f, Quaternion.LookRotation(-towards * 7.4f - Vector3.up * 0.8f));
             side.fieldOfView = 58f;
             side.enabled = true;
             yield return Capture("bodies_41_all_kinds_close");
+            foreach (Renderer r in cars)
+                if (r != null) r.enabled = true;
             side.fieldOfView = 45f;
 
             // Each beside a usual one.
@@ -509,6 +563,24 @@ namespace Afterfall.Presentation
             yield return BurstOfABloated(gc, side, stand, -towards, across);
             yield return BlowOnAVest(gc, side, stand, -towards, across);
             yield return ArmouredDead(gc, side, heart, across);
+        }
+
+        /// <summary>Takes the cars that wait before the row of infected out of its picture; returns what to show again.</summary>
+        private static List<Renderer> WithoutCars(GameController gc, Vector3 at, float reach)
+        {
+            StreetTraffic traffic = gc.Session.Traffic;
+            var hidden = new List<Renderer>();
+            foreach (Transform body in Enumerable.Range(0, traffic.Cars.Count).Select(i => gc.Fleet.LocalBody(i)).Concat(traffic.NearbyCars.Select(c => gc.Fleet.LocalBody(c))))
+            {
+                if (body == null || Flat(body.position - at).magnitude > reach) continue;
+                foreach (Renderer r in body.GetComponentsInChildren<Renderer>())
+                {
+                    if (!r.enabled) continue;
+                    r.enabled = false;
+                    hidden.Add(r);
+                }
+            }
+            return hidden;
         }
 
         /// <summary>As <see cref="Foe"/>, of any kind.</summary>
@@ -546,6 +618,7 @@ namespace Afterfall.Presentation
             for (int i = 0; i < 2; i++)
             {
                 SideView(gc, side, z.Position.ToUnity() + Vector3.up * 0.3f, 2.6f, 0.9f, Bearing(across));
+                Check(gc.Sync.ZombieViewOf(z.Id)?.Rig.Boxed() == true, "Hair, hands and shadow of the crawler are drawn wherever the camera looks");
                 yield return Still("bodies_50_crawling_" + (i + 1));
                 yield return new WaitForSeconds(0.7f);
             }
