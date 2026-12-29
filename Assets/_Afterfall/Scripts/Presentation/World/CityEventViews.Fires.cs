@@ -72,6 +72,20 @@ namespace Afterfall.Presentation
         /// <summary>Where the windows of the upper storeys begin and end above their floor (AfterfallFacade.hlsl), half as wide as they are, and from how far their inside is seen (m).</summary>
         internal const float WindowSill = 1.05f, WindowHead = 2.45f, WindowHalf = .8f, InsideSeen = 320f;
 
+        private static Material _embers;
+
+        /// <summary>The burning room: its own light in every hour, unlike a lamp's (AfterfallSurface.shader).</summary>
+        private static Material Embers
+        {
+            get
+            {
+                if (_embers != null) return _embers;
+                _embers = new Material(CityLights.CarLamp) { name = "burning room" };
+                _embers.SetFloat("_ObjectSpace", 7.25f);
+                return _embers;
+            }
+        }
+
         public readonly CityFire Fire;
 
         /// <summary>Its street was not loaded when it was made: it burns in the middle of the front until it is made again.</summary>
@@ -126,7 +140,7 @@ namespace Afterfall.Presentation
             blaze._smoke = CitySmoke.Create(parent, b.Build("Burning house"), true);
             if (blaze._smoke == null) return null;
             blaze._ownOpenings = openings.Build("Burning windows");
-            blaze._openings = Shapes.Mesh(parent, "Burning windows", blaze._ownOpenings, CityLights.CarLamp, Vector3.zero, Quaternion.Euler(0f, fire.Yaw, 0f), false);
+            blaze._openings = Shapes.Mesh(parent, "Burning windows", blaze._ownOpenings, Embers, Vector3.zero, Quaternion.Euler(0f, fire.Yaw, 0f), false);
             blaze._openings.SetActive(false);
             blaze._smoke.World = new Vector3(fire.At.X, fire.At.Y, fire.At.Z);
             blaze._smoke.Yaw = fire.Yaw;

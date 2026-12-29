@@ -5,7 +5,7 @@
 // neither geometry nor textures), shop windows, weathering, and everything the mains light up after dark.
 // _ObjectSpace selects what a material draws:
 //   3 facade with the window grid, 4 the same wall where the openings are real, 5 the lit room behind a real
-//   window (nothing by day or when its lamp is off), 6 shop glass, 7 lamps and lit signs.
+//   window (nothing by day or when its lamp is off), 6 shop glass, 7 lamps and lit signs, 7.25 embers, by day too.
 // Meshes give metres along and up the wall as UVs (MeshBuilder.FacadeQuad). The constants repeat
 // BuildingPlans.CityBay and its window sizes and Facades.cs.
 
