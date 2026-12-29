@@ -10,7 +10,7 @@
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- catalog <outdir>
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- street-surface <outdir> [seed]
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- blood <outdir>
-//   dotnet run -c Release --project tools/dotnet/ArtPreview -- woods <outdir> [leaves | bark | trees | standins, comma-separated]
+//   dotnet run -c Release --project tools/dotnet/ArtPreview -- woods <outdir> [leaves | bark | trees | shrubs | away | track | standins, comma-separated]
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- cars <outdir> [bodies and views, comma-separated: sedan, front, side, rear, wheel, door, seat, open, l1, clay, ...]
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- audio <outdir> [sheets | beginnings of sound names, comma-separated]
 //

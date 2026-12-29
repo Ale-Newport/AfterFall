@@ -20,6 +20,8 @@ internal static class WoodsPreview
         if (Wanted("forest")) Forest(outDir, leaves, bark);
         if (Wanted("floor")) Floor(outDir, leaves, bark);
         if (Wanted("shrubs")) Shrubs(outDir, leaves, bark);
+        if (Wanted("away")) ShrubsFromAfar(outDir, leaves, bark);
+        if (Wanted("track")) TrackFromTheField(outDir, leaves, bark);
         if (Wanted("crops")) Crops(outDir, leaves, bark);
         if (Wanted("standins")) StandIns(outDir, leaves, bark);
         return 0;
@@ -162,6 +164,84 @@ internal static class WoodsPreview
             for (int v = 0; v < TreeForge.ShrubVariants; v++)
                 for (int k = 0; k < 2; k++) bushes.Add(TreeForge.Grow(k == 0 ? ShrubKind.Berries : ShrubKind.BerriesPicked, v, level), new Vector3((v - 1f) * 2.3f, 0f, k * 2.4f), v, 1f);
             Png.Write(Path.Combine(outDir, $"bushes_{level}.png"), 1600, 900, bushes.Render(new Vector3(0f, 1.7f, -3.6f), new Vector3(0f, 0.6f, 0.4f), 60f));
+        }
+    }
+
+    // What grows beside the way as the game shows it from eye height: its three forms, the fine mesh before the coarse one,
+    // cut out of a picture of 1600 by 900 points and four times as large.
+    private static void ShrubsFromAfar(string outDir, byte[][] leaves, BarkSheet bark)
+    {
+        const int w = 1600, h = 900, wide = 360, tall = 150, times = 4;
+        foreach (ShrubKind kind in new[] { ShrubKind.YoungSpruce, ShrubKind.YoungBirch, ShrubKind.Hazel, ShrubKind.Bramble, ShrubKind.Berries })
+            foreach (float away in new[] { 9f, 16f, 26f, 45f })
+            {
+                var cut = new byte[wide * times * tall * times * TreeForge.ShrubLevels * 4];
+                for (int level = 0; level < TreeForge.ShrubLevels; level++)
+                {
+                    var picture = new WoodsPicture(w, h, leaves, bark);
+                    for (int v = 0; v < TreeForge.ShrubVariants; v++) picture.Add(TreeForge.Grow(kind, v, level), new Vector3((v - 1f) * MathF.Min(4f, away * 0.15f), 0f, 0f), v, 1f);
+                    byte[] whole = picture.Render(new Vector3(0f, 1.7f, -away), new Vector3(0f, 1.7f, 0f), 60f);
+                    int left = (w - wide) / 2, scale = (int)(h * 0.5f / MathF.Tan(MathF.PI / 6f) * 1.7f / away), top = Math.Min(h - tall, h / 2 + scale + 14 - tall);
+                    for (int y = 0; y < tall * times; y++)
+                        for (int x = 0; x < wide * times; x++)
+                            Array.Copy(whole, ((top + y / times) * w + left + x / times) * 4, cut, ((level * tall * times + y) * wide * times + x) * 4, 4);
+                }
+                Png.Write(Path.Combine(outDir, $"away_{kind}_{away:00}.png".ToLowerInvariant()), wide * times, tall * times * TreeForge.ShrubLevels, cut);
+            }
+    }
+
+    // A railway across a field as somebody standing in it sees it, cut out of pictures of 1600 by 900 points and four times as large.
+    private static void TrackFromTheField(string outDir, byte[][] leaves, BarkSheet bark)
+    {
+        const int w = 1600, h = 900, wide = 360, tall = 60, times = 4;
+        const float length = 24f;
+        Vector4 stone = new Vector4(0.214f, 0.195f, 0.171f, 1f), timber = new Vector4(0.073f, 0.055f, 0.036f, 1f), rust = new Vector4(0.17f, 0.089f, 0.051f, 1f);
+        var track = new TreeModel();
+        void Piece(Vector3 inside, Vector4 colour, params Vector3[] corners)
+        {
+            Vector3 n = Vector3.Normalize(Vector3.Cross(corners[1] - corners[0], corners[2] - corners[0]));
+            if (Vector3.Dot(n, corners[0] - inside) < 0f) n = -n;
+            int first = track.Crown.Points.Count;
+            foreach (Vector3 c in corners) track.Crown.Add(c, n, colour, new Vector3(0f, 0f, -2f), Vector2.Zero);
+            track.Crown.Face(first, first + 1, first + 2, n);
+            track.Crown.Face(first, first + 2, first + 3, n);
+        }
+        void Block(Vector3 middle, Vector3 size, Vector4 colour)
+        {
+            Vector3 x = Vector3.UnitX * size.X * 0.5f, y = Vector3.UnitY * size.Y * 0.5f, z = Vector3.UnitZ * size.Z * 0.5f;
+            foreach ((Vector3 o, Vector3 a, Vector3 b) in new[] { (x, y, z), (-x, y, z), (y, x, z), (-y, x, z), (z, x, y), (-z, x, y) })
+                Piece(middle, colour, middle + o - a - b, middle + o + a - b, middle + o + a + b, middle + o - a + b);
+        }
+        for (int k = 0; k < 9; k++)
+        {
+            var at = new Vector3(0f, 0f, (k - 4) * length);
+            foreach (TrackShape.Face f in TrackShape.Bed(length, k)) Piece(at - Vector3.UnitY, new Vector4(stone.X * f.Tone, stone.Y * f.Tone, stone.Z * f.Tone, 1f), at + f.A, at + f.B, at + f.C, at + f.D);
+            for (float z = 0.31f - length * 0.5f; z < length * 0.5f; z += 0.62f)
+                Block(at + new Vector3(0f, (TrackShape.SleeperTop + TrackShape.SleeperBottom) * 0.5f, z), new Vector3(TrackShape.SleeperHalf * 2f, TrackShape.SleeperTop - TrackShape.SleeperBottom, 0.24f), timber);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float x = side * (TrackShape.Gauge * 0.5f + 0.036f);
+                Block(at + new Vector3(x, 0.3f, 0f), new Vector3(0.13f, 0.03f, length), rust);
+                Block(at + new Vector3(x, 0.37f, 0f), new Vector3(0.025f, 0.11f, length), rust);
+                Block(at + new Vector3(x, TrackShape.RailTop - 0.02f, 0f), new Vector3(0.07f, 0.04f, length), rust);
+            }
+        }
+        foreach (int away in new[] { 20, 60, 150 })
+        {
+            var cut = new byte[wide * times * tall * times * 2 * 4];
+            // With the sun behind the photographer, and against it.
+            for (int back = 0; back < 2; back++)
+            {
+                var picture = new WoodsPicture(w, h, leaves, bark);
+                picture.Add(track, Vector3.Zero, 0f, 1f);
+                float from = back == 0 ? -away : away;
+                byte[] whole = picture.Render(new Vector3(from, 1.7f, 0f), new Vector3(0f, 1.7f, 0f), 60f);
+                int left = (w - wide) / 2, top = h / 2 + (int)(h * 0.5f / MathF.Tan(MathF.PI / 6f) * 1.5f / away) - tall / 2;
+                for (int y = 0; y < tall * times; y++)
+                    for (int x = 0; x < wide * times; x++)
+                        Array.Copy(whole, ((top + y / times) * w + left + x / times) * 4, cut, ((back * tall * times + y) * wide * times + x) * 4, 4);
+            }
+            Png.Write(Path.Combine(outDir, $"track_{away:000}.png"), wide * times, tall * times * 2, cut);
         }
     }
 
