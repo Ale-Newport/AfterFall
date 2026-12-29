@@ -59,7 +59,7 @@ namespace Afterfall.Presentation.Art.Items
             Add(g, "bowl", ItemPose.Upright, Bowl);
             Add(g, "plate", ItemPose.Upright, Plate);
             Add(g, "pot", ItemPose.Upright, Pot);
-            Add(g, "pan", ItemPose.Handled, Pan);
+            Add(g, "pan", ItemPose.Handled, Pan, 38f);
             Add(g, "kettle", ItemPose.Upright, Kettle);
             Add(g, "bucket", ItemPose.Upright, Bucket);
             Add(g, "canteen", ItemPose.Upright, Canteen);
@@ -231,16 +231,23 @@ namespace Afterfall.Presentation.Art.Items
                 new[] { w * 0.06f }, 8, body);
         }
 
-        /// <summary>A mug with a side handle: P h, r. Colours: body, contents (alpha 0 = empty).</summary>
+        /// <summary>A mug with a side handle, open: P h, r, fill (0..1 of what it holds). Colours: body, two unused, contents.</summary>
         private static void Mug(ItemMesh m, ShapeArgs a)
         {
             float h = a.P("h", 0.095f), r = a.P("r", 0.042f);
-            Rgba body = a.C(0, "#E8E2D4"), inside = a.C(1, "#3B2416");
+            float fill = Clampf(a.P("fill", 0f), 0f, 0.9f);
+            Rgba body = a.C(0, "#E8E2D4");
             m.Surface = ItemSurface.Plain;
-            Prim.Lathe(m, Xf.Identity, new[] { r * 0.95f, r, r, r * 0.88f, r * 0.88f }, new[] { 0f, h * 0.06f, h, h, h * 0.15f }, 20, body, null, true, false);
-            m.Surface = ItemSurface.Liquid;
-            Prim.Disc(m, Xf.Identity, r * 0.88f, h * 0.82f, 20, P3.Up, inside);
-            m.Surface = ItemSurface.Plain;
+            Prim.Lathe(m, Xf.Identity, new[] { r * 0.95f, r, r, r * 0.88f }, new[] { 0f, h * 0.06f, h, h }, 20, body, null, true, false);
+            // The inside lies in the shade: an empty mug shows its floor, not a drink.
+            Rgba shade = body.Darker(0.3f);
+            Prim.Lathe(m, Xf.Identity, new[] { r * 0.88f, r * 0.86f }, new[] { h, h * 0.08f }, 20, shade, new[] { body.Darker(0.08f), shade.Darker(0.25f) }, false, true);
+            if (fill > 0f)
+            {
+                m.Surface = ItemSurface.Liquid;
+                Prim.Disc(m, Xf.Identity, r * 0.875f, h * fill, 20, P3.Up, a.C(3, "#3B2416"));
+                m.Surface = ItemSurface.Plain;
+            }
             Prim.Torus(m, Xf.Move(r * 1.05f, h * 0.52f, 0f) * Xf.RotZ(100f) * Xf.RotX(90f), h * 0.26f, r * 0.13f, 14, 6, body, 200f);
         }
 
@@ -291,8 +298,11 @@ namespace Afterfall.Presentation.Art.Items
             float r = a.P("r", 0.12f);
             Rgba plate = a.C(0, "#F2F0EA"), rim = a.C(1, a.Art.Color(0, "#F2F0EA"));
             m.Surface = ItemSurface.Plain;
-            new Profile().At(r * 0.55f, 0f, plate).At(r * 0.6f, 0.006f, plate).At(r * 0.75f, 0.008f, plate).Crease(rim).At(r, 0.02f, rim)
-                .Lathe(m, Xf.Identity, 26);
+            // Below, the foot and the underside; above, the brim, the step down into the well and the well itself.
+            Rgba well = plate.Darker(0.1f), step = plate.Darker(0.32f), brim = plate.Lighter(0.12f);
+            new Profile().At(r * 0.55f, 0f, plate).At(r * 0.62f, 0.003f, plate).At(r, 0.02f, rim).Crease(rim).At(r * 0.97f, 0.023f, rim).Crease(brim)
+                .At(r * 0.7f, 0.017f, brim).Crease(step).At(r * 0.62f, 0.007f, step).Crease(well).At(0.0005f, 0.0065f, well)
+                .Lathe(m, Xf.Identity, 32, true, false);
         }
 
         /// <summary>
@@ -331,14 +341,16 @@ namespace Afterfall.Presentation.Art.Items
         private static void Pan(ItemMesh m, ShapeArgs a)
         {
             float r = a.P("r", 0.12f), l = a.P("l", 0.2f);
-            Rgba pan = a.C(0, "#3A3A3C"), handle = a.C(1, "#1E1E1E"), inside = a.C(2, "#2A2A2C");
-            Handle(m, -0.04f, l, 0.014f, handle, ItemSurface.Plain);
+            Rgba pan = a.C(0, "#3A3A3C"), handle = a.C(1, "#1E1E1E"), inside = a.C(2, "#101012");
+            Handle(m, -0.04f, l, 0.016f, handle, ItemSurface.Rubber);
             m.Surface = ItemSurface.Metal;
-            // The pan lies flat with its face down the −Y "edge" direction of the held convention.
-            Xf at = Xf.Move(l + r * 0.95f, 0f, 0f) * Xf.RotZ(90f);
-            Prim.Lathe(m, at * Xf.Move(0f, -0.02f, 0f), new[] { r * 0.85f, r * 0.9f, r, r * 0.97f, r * 0.82f }, new[] { 0f, 0.002f, 0.04f, 0.04f, 0.006f }, 26, pan, null, true, false);
-            m.Surface = ItemSurface.Painted;
-            Prim.Disc(m, at, r * 0.82f, -0.012f, 24, P3.Up, inside);
+            // The handle runs out from the rim; the bottom is what strikes, down the −Y "edge" direction of the held convention.
+            Xf at = Xf.Move(l + r * 0.95f, 0f, 0f);
+            Prim.Lathe(m, at * Xf.Move(0f, -0.022f, 0f), new[] { r * 0.84f, r * 0.88f, r, r * 0.97f }, new[] { 0f, 0.003f, 0.046f, 0.046f }, 28, pan, new[] { pan, pan, pan.Lighter(0.1f), pan.Lighter(0.2f) }, true, false);
+            // Black and dull inside, with the wall round it: a smooth bright one is the glass of a magnifier.
+            m.Surface = ItemSurface.Matte;
+            Prim.Lathe(m, at * Xf.Move(0f, -0.022f, 0f), new[] { r * 0.97f, r * 0.84f }, new[] { 0.046f, 0.006f }, 28, pan, new[] { pan.Lighter(0.06f), pan.Darker(0.2f) }, false, false);
+            Prim.Disc(m, at, r * 0.85f, -0.0155f, 28, P3.Up, inside);
         }
 
         /// <summary>A kettle with spout and handle: P r, h. Colours: body, handle.</summary>

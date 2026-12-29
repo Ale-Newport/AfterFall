@@ -1401,9 +1401,8 @@ def bag(c):
                         ["wallet"] if c.has("wallet") else ["handbag"] if small or c.has("handbag") else ["paper_bag"] if c.has("paper_bag", "paper") else
                         ["shopping_bag"] if c.has("grocery", "plasticbag", "plastic") else ["tote"], "None", 0.0, 0.1 if small else 0.2)
     if s == "pouch" or c.has("satchel", "fanny", "key_ring", "pouch", "webbing"):
-        if c.has("key_ring"):
-            return bag_like(c, 4, 0.5, ["keychain"], "Belt", 0.0, 0.05)
-        return bag_like(c, 6, 6, ["fanny_pack"] if c.has("fanny") else ["pouch"] if c.has("pouch", "webbing") else ["satchel"],
+        return bag_like(c, 6, 6, ["fanny_pack"] if c.has("fanny") else ["pouch"] if c.has("pouch", "webbing") else ["holster"] if c.has("holster")
+                        else ["key_ring"] if c.has("key") and c.has("ring") else ["satchel"],
                         "Belt" if c.has("fanny", "belt", "webbing") else "None", 0.1, 0.4, 3 if c.has("satchel") else 0)
     if s == "belt_gear" or c.has("holster", "belt", "canteen"):
         return bag_like(c, 2, 2, ["holster"] if c.has("holster") else ["quiver"] if c.has("quiver") else ["pouch"], "Belt", 0.0, 0.3)

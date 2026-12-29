@@ -41,6 +41,7 @@ namespace Afterfall.Presentation.Art.Items
             Add(g, "cigarette_pack", ItemPose.Upright, MatGrounded(MiscCigarettePack));
             Add(g, "matches", ItemPose.Upright, MatGrounded(MiscMatches));
             Add(g, "key", ItemPose.Flat, MatGrounded(MiscKey));
+            Add(g, "key_ring", ItemPose.Flat, MatGrounded(MiscKeyRing));
             Add(g, "coin", ItemPose.Flat, MatGrounded(MiscCoin));
             Add(g, "keychain", ItemPose.Flat, MatGrounded(MiscKeychain));
             Add(g, "whistle", ItemPose.Upright, MatGrounded(MiscWhistle));
@@ -991,6 +992,25 @@ namespace Afterfall.Presentation.Art.Items
             float s = MatSize(a, "l", 0.058f, 0.02f, 0.3f) / 0.058f;
             Rgba metal = a.C(0, "#C9A64A"), bow = a.C(1, a.Art.Color(0, "#C9A64A")), groove = a.C(2, "#7A6328");
             MiscKeyShape(m, MatDiag * Xf.Move(-0.01f * s, 0f, 0f), s, metal, bow, groove);
+        }
+
+        /// <summary>A split ring lying flat with three keys fanned out on it and a fob: P l (0.09 m, the bunch). Colours: fob, its cord, steel.</summary>
+        private static void MiscKeyRing(ItemMesh m, ShapeArgs a)
+        {
+            float s = MatSize(a, "l", 0.09f, 0.05f, 0.3f) / 0.09f, ring = 0.017f * s;
+            Rgba fob = a.C(0, "#B03A2E"), cord = a.C(1, "#2B2B2B"), steel = a.C(2, "#B8BCC2"), brass = Rgba.Hex("#C9A64A");
+            m.Surface = ItemSurface.Metal;
+            Prim.Torus(m, Xf.Move(0f, 0.004f * s, 0f), ring, 0.0014f * s, 30, 6, steel);
+            Prim.Torus(m, Xf.Move(0f, 0.0062f * s, 0f), ring, 0.0014f * s, 30, 6, steel.Darker(0.15f));
+            // Each key hangs from the ring by the hole in its bow, and lies on the one before it.
+            Rgba[] metals = { steel, brass, steel.Darker(0.18f) };
+            for (int i = 0; i < 3; i++)
+                MiscKeyShape(m, Xf.RotY(-18f - i * 40f) * Xf.Move(ring + 0.012f * s, i * 0.0023f * s, 0f), s, metals[i], metals[i], metals[i].Darker(0.4f));
+            Xf hang = Xf.RotY(-205f);
+            m.Surface = ItemSurface.Rubber;
+            Prim.Rod(m, hang, new P3(ring - 0.003f * s, 0.005f * s, 0f), new P3(ring + 0.012f * s, 0.004f * s, 0f), 0.0016f * s, 6, cord);
+            m.Surface = ItemSurface.Plain;
+            Prim.Blob(m, hang * Xf.Move(ring + 0.027f * s, 0.0045f * s, 0f), 0.017f * s, 0.0045f * s, 0.0125f * s, 0.6f, 1f, 18, fob);
         }
 
         /// <summary>Coins, a short stack and some loose: P count (3, 1..8), r (0.012 m), h (0.002). Colours: metal, rim and relief, centre relief.</summary>
