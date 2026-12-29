@@ -96,6 +96,8 @@ namespace Afterfall.Presentation
             bool near = (new Vector2(world.x, world.z) - _roofs.Centre).sqrMagnitude < RecastDistance * RecastDistance;
             if (!_roofs.Busy && (!near || _asked || _built && _age > 1f || _age > RecastSeconds))
             {
+                // In a pause no step of the physics has put the colliders of what was just built where it stands.
+                if (_asked) Physics.SyncTransforms();
                 _roofs.Cast(world);
                 _casting = _asked;
                 _age = 0f;
