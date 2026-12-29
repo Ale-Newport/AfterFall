@@ -43,7 +43,7 @@ namespace Afterfall.Presentation
             public bool Tree => Kind <= Growth.DeadTree;
         }
 
-        /// <summary>Everything of the woodland within <paramref name="radius"/>, and the trees the world began with (slot -1).</summary>
+        /// <summary>Everything of the woodland within <paramref name="radius"/>, and the trees, rocks and seams of ore the world began with (slot -1).</summary>
         private static List<Grown> GrownNear(GameController gc, Vec3 at, float radius)
         {
             WorldState w = gc.Session.World;
@@ -59,8 +59,11 @@ namespace Afterfall.Presentation
                     foreach (int i in near) found.Add(new Grown { At = t.Plants[i].Position, Scale = t.Plants[i].Scale, Kind = t.Plants[i].Kind, Slot = t.Plants[i].Slot });
                 }
             foreach (ResourceNodeState n in w.ResourceNodes.Values)
-                if (n.DefId.StartsWith("tree_") && !WoodlandRules.IsGrowth(n) && Vec3.DistanceXZ(n.Position, at) < radius)
-                    found.Add(new Grown { At = n.Position, Scale = n.Scale, Kind = n.DefId == "tree_birch" ? Growth.Birch : Growth.Pine, Slot = -1 });
+            {
+                bool tree = n.DefId.StartsWith("tree_");
+                if (!tree && n.DefId != "rock_small" && n.DefId != "ore_iron" && n.DefId != "boulder_mossy" || WoodlandRules.IsGrowth(n) || Vec3.DistanceXZ(n.Position, at) >= radius) continue;
+                found.Add(new Grown { At = n.Position, Scale = n.Scale, Kind = !tree ? Growth.Boulder : n.DefId == "tree_birch" ? Growth.Birch : Growth.Pine, Slot = -1 });
+            }
             return found;
         }
 
@@ -515,8 +518,8 @@ namespace Afterfall.Presentation
                 Grown best = default;
                 Vec3 eye = default;
                 float least = float.MaxValue, away = tree ? kind == Growth.Oak ? 15f : 13f : 4.5f;
-                // Of the spruces those whose trunk can be seen.
-                foreach (Grown g in all.Where(g => g.Kind == kind && (!tree || g.Scale > 0.8f) && (kind != Growth.Spruce || Woods.ModelAt(TreeKind.Spruce, g.At, null) <= WoodsKit.ModelOf(TreeKind.Spruce, 1))).OrderBy(g => Vec3.DistanceXZ(g.At, wood)).Take(160))
+                // Of the spruces those whose trunk can be seen, and of the boulders those of the wood, not bare rock.
+                foreach (Grown g in all.Where(g => g.Kind == kind && (tree ? g.Scale > 0.8f : g.Slot >= 0) && (kind != Growth.Spruce || Woods.ModelAt(TreeKind.Spruce, g.At, null) <= WoodsKit.ModelOf(TreeKind.Spruce, 1))).OrderBy(g => Vec3.DistanceXZ(g.At, wood)).Take(160))
                 {
                     List<Grown> close = all.Where(o => Vec3.DistanceXZ(o.At, g.At) < away + 4f && Vec3.DistanceXZ(o.At, g.At) > 0.1f).ToList();
                     for (int i = 0; i < 12; i++)
