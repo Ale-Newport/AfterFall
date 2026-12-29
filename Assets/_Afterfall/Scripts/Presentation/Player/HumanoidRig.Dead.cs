@@ -112,9 +112,10 @@ namespace Afterfall.Presentation
                 low.ChestRot = new Vector3(34f, 0f, 0f);
                 low.HeadRot = new Vector3(6f, 0f, 0f);
                 low.FootL = new Vector3(p.FootL.x - 0.05f, CharacterLayout.AnkleY, 0.1f);
-                low.FootR = new Vector3(p.FootR.x + 0.05f, CharacterLayout.AnkleY, -0.16f);
+                // The right knee on the ground, that foot on its toes behind it.
+                low.FootR = new Vector3(p.FootR.x + 0.05f, CharacterLayout.AnkleY + 0.07f, -0.3f);
                 low.FootPitchL = 0f;
-                low.FootPitchR = 28f;
+                low.FootPitchR = 42f;
                 p = Blend(p, low, Ease(_stoop));
             }
             if (_haul <= 0f) return p;
@@ -201,6 +202,28 @@ namespace Afterfall.Presentation
             _dragged = c.Held;
             LieDown();
             Fester(FesterSeconds);
+        }
+
+        /// <summary>Where the arms and legs of a body lie, in the space of <paramref name="of"/>: what somebody who kneels beside it keeps clear of.</summary>
+        internal System.Collections.Generic.List<KneelRules.Limb> LimbsIn(Transform of)
+        {
+            var limbs = new System.Collections.Generic.List<KneelRules.Limb>(10);
+            Afterfall.Core.Vec3 In(Vector3 world)
+            {
+                Vector3 l = of.InverseTransformPoint(world);
+                return new Afterfall.Core.Vec3(l.x, l.y, l.z);
+            }
+            void Add(Vector3 from, Vector3 to, float thick) => limbs.Add(new KneelRules.Limb(In(from), In(to), thick));
+            foreach (bool right in new[] { false, true })
+            {
+                Vector3 elbow = (right ? _foreR : _foreL).position, hand = GripPoint(right), knee = (right ? _shinR : _shinL).position;
+                Add((right ? _armR : _armL).position, elbow, 0.055f);
+                Add(elbow, hand, 0.045f);
+                Add(hand, hand + FingerDirection(right) * 0.09f, 0.035f);
+                Add((right ? _legR : _legL).position, knee, 0.08f);
+                Add(knee, (right ? _footR : _footL).position, 0.06f);
+            }
+            return limbs;
         }
 
         /// <summary>

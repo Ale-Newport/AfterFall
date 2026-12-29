@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Afterfall.Domain.Corpses;
 using Afterfall.Persistence;
 using Afterfall.Presentation;
 using NUnit.Framework;
@@ -106,6 +108,25 @@ namespace Afterfall.Tests.PlayMode
             {
                 Object.DestroyImmediate(other);
             }
+        });
+
+        /// <summary>The rule by which the place beside a body is chosen knows how the one who kneels there stands; when the pose changes, the rule has to.</summary>
+        [Test]
+        public void WhoeverKneelsAtABody_StandsAsTheRuleSays() => With((rig, body) =>
+        {
+            for (int i = 0; i < 60; i++)
+            {
+                rig.Stoop();
+                rig.Animate(0f, false, true, Dt);
+            }
+            List<KneelRules.Limb> limbs = rig.LimbsIn(body);
+            KneelRules.Limb leftShin = limbs[4], rightShin = limbs[9];
+            void Is(Afterfall.Core.Vec3 at, Afterfall.Core.Vec3 rule, string what) => Assert.Less(Afterfall.Core.Vec3.DistanceXZ(at, rule), 0.07f, $"{what} at {at.X:0.00}, {at.Z:0.00}");
+            Is(leftShin.To, KneelRules.Heel, "the left foot");
+            Is(rightShin.From, KneelRules.Knee, "the right knee");
+            Is(rightShin.To, KneelRules.Ankle, "the right ankle");
+            Assert.Less(rightShin.From.Y, 0.16f, "that knee is on the ground");
+            Assert.Greater(leftShin.From.Y, 0.3f, "and the other is not");
         });
     }
 }

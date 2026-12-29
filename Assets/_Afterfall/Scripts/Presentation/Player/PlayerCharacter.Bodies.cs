@@ -83,21 +83,22 @@ namespace Afterfall.Presentation
         // Longer than the quarter of a second between two calls of a held key.
         private const float RummageHold = 0.4f;
 
-        /// <summary>Goes through the pockets of somebody who lies there, while this is called again within <see cref="RummageHold"/>: steps to the nearer side of them (<paramref name="across"/> is the way over the body), kneels, and both hands feel about.</summary>
-        public void Rummage(Vector3 at, Vector3 across)
+        /// <summary>Goes through the pockets of somebody who lies there, while this is called again within <see cref="RummageHold"/>: steps to <paramref name="spot"/> beside them, kneels, and both hands feel about.</summary>
+        public void Rummage(Vector3 at, Vector3 spot)
         {
             if (Rig == null || Vehicle != null) return;
-            if (Time.time > _rummageUntil + 0.3f) _steppedUp = Time.time + StepTo(at + across * (Vector3.Dot(transform.position - at, across) < 0f ? -WorkStandOff : WorkStandOff));
+            if (Time.time > _rummageUntil + 0.3f) _steppedUp = Time.time + StepTo(spot, 0.05f);
             _rummageAt = at;
             _actFace = at;
             _rummageUntil = _actFaceUntil = Time.time + RummageHold;
         }
 
-        private float StepTo(Vector3 spot)
+        /// <summary>Steps to a spot more than <paramref name="near"/> metres off; returns the seconds it takes.</summary>
+        private float StepTo(Vector3 spot, float near = 0.2f)
         {
             spot.y = transform.position.y;
             float way = Vector3.Distance(transform.position, spot);
-            if (way < 0.2f) return 0f;
+            if (way < near) return 0f;
             float walk = Mathf.Min(way / ApproachSpeed, 1.5f);
             _approachBy = null;
             _approachTo = spot;

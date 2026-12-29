@@ -244,6 +244,8 @@ namespace Afterfall.Presentation
                 if (!half && s.SearchedBody01(c.Id) > 0.55f)
                 {
                     half = true;
+                    float off = Flat(gc.Player.transform.position - view.KneelBeside(gc.Player.transform.position, out _)).magnitude;
+                    Check(off < 0.15f, $"Whoever searches it kneels where none of its arms and legs lies ({off:0.00} m from that place)");
                     SideView(gc, side, at + Vector3.up * 0.3f, 2.9f, 1.4f, Bearing(gc.Player.transform.position - at) + 65f);
                     yield return Still("bodies_11_searching");
                     side.enabled = false;

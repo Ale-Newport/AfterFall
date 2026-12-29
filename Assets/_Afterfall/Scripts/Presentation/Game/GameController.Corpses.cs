@@ -104,8 +104,15 @@ namespace Afterfall.Presentation
             if (Player.Occupied) return false;
             Vector3 beside = view.GroundBeside(Player.transform.position);
             if (job == HeldJob.Bury) StartCoroutine(Dig(Player.WorkFrom(BodyAction.Thrust, beside, beside + Flat(beside - at).normalized * DigStandOff), beside));
-            else Player.WorkOver(BodyAction.Harvest, at);
+            else KneelTo(view);
             return false;
+        }
+
+        /// <summary>Goes down beside a body, on none of its arms and legs, and both hands work at it.</summary>
+        private void KneelTo(CorpseView view)
+        {
+            Vector3 spot = view.KneelBeside(Player.transform.position, out Vector3 pockets);
+            Player.WorkFrom(BodyAction.Harvest, pockets, spot);
         }
 
         private System.Collections.IEnumerator Dig(float delay, Vector3 at)
@@ -136,7 +143,8 @@ namespace Afterfall.Presentation
             }
             if (!c.Searched)
             {
-                Player.Rummage(view.FocusPoint, view.transform.right);
+                Vector3 spot = view.KneelBeside(Player.transform.position, out Vector3 pockets);
+                Player.Rummage(pockets, spot);
                 return;
             }
             if (r.Message.Length > 0) Toast(r.Message, Severity.Info);
@@ -147,7 +155,7 @@ namespace Afterfall.Presentation
         {
             Ui.OpenContainer(c.Contents.Id, Capital(BodyName(c)), () =>
             {
-                if (view != null) Player.WorkOver(BodyAction.Harvest, view.FocusPoint);
+                if (view != null) KneelTo(view);
             });
         }
     }
