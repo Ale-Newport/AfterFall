@@ -90,6 +90,8 @@ namespace Afterfall.Presentation.UI
                 about.Add(UiKit.Text(Joined(Who(ui, h, run.Name), SimulationClock.Stamp(h.Day, h.TimeOfDay), h.Place, h.World, h.Difficulty, mode), "wrap"));
                 about.Add(UiKit.Text($"{Playtime(h.PlaytimeSeconds)} played · last on {When(latest)}", "muted"));
             }
+            // None of its saves can be continued: the newest says why.
+            else if (run.Saves.Count > 0) about.Add(UiKit.Text(run.Saves[0].Problem, "wrap", "warn"));
             if (!legacy)
             {
                 if (latest != null) head.Add(UiKit.Btn("Continue", () => Load(ui, latest.Slot), "btn--small", "btn--primary"));
@@ -132,10 +134,9 @@ namespace Afterfall.Presentation.UI
             var row = UiKit.Div("list-item", "run-save");
             string label = RunSlots.Label(s.Slot);
             row.Add(UiKit.Text(label, "run-save-name"));
-            string what = s.FromNewerVersion ? "Made by a newer version of the game: update to load it."
-                : !s.Readable ? "Damaged; its backup may still load."
+            string what = s.Problem.Length > 0 ? s.Problem
                 : Joined(SimulationClock.Stamp(s.Header.Day, s.Header.TimeOfDay), s.Header.Place, string.IsNullOrEmpty(s.RunId) ? s.Header.Difficulty : "", Playtime(s.Header.PlaytimeSeconds), When(s));
-            row.Add(UiKit.Text(what, "grow", "wrap", s.FromNewerVersion || !s.Readable ? "warn" : "muted"));
+            row.Add(UiKit.Text(what, "grow", "wrap", s.Problem.Length > 0 ? "warn" : "muted"));
             if (!s.FromNewerVersion) row.Add(UiKit.Btn("Load", () => Load(ui, s.Slot), "btn--small", "btn--primary"));
             row.Add(UiKit.Btn("Delete", () => ui.Ask("Delete this save?", $"{label}{(s.Readable ? $", day {s.Header.Day}" : "")}: it cannot be brought back.", "Delete", () =>
             {
