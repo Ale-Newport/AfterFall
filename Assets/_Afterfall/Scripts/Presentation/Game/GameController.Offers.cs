@@ -19,5 +19,13 @@ namespace Afterfall.Presentation
                 default: return true;
             }
         }
+
+        /// <summary>Whether X held at it takes it down, up or apart, and does not free a door or a lock.</summary>
+        private bool TornDownAt(IInteractable it)
+        {
+            if (!(it is StructureView) && !(it is FittingView)) return false;
+            HeldJob job = JobAt(it, false);
+            return job == HeldJob.None || job == HeldJob.Furniture || job == HeldJob.Fitting;
+        }
     }
 }
