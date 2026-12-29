@@ -155,6 +155,7 @@ namespace Afterfall.Presentation
                 wrong.AddRange(PanelProbe.Under(part, ui.Toasts));
                 wrong.AddRange(PanelProbe.Under(part, ui.PadLine));
                 if (_boot.Input.UsingPad) wrong.AddRange(PanelProbe.ForTheMouse(part));
+                if (_boot.Input.UsingPad && ui.PointerRestsOn(part)) wrong.Add("the pointer that was left lying lights up what is under it");
                 // Only the survivor's own backpack has stacks that are used on the spot; elsewhere the line must not offer it.
                 if (_boot.Input.UsingPad && ui.CurrentWindow != null && !(ui.CurrentWindow is InventoryWindow) && ui.PadLine is Label line && line.text.Contains("use or equip"))
                     wrong.Add($"the line of the gamepad offers to use a stack that would be moved: '{line.text}'");
@@ -172,11 +173,14 @@ namespace Afterfall.Presentation
             return wrong;
         }
 
-        /// <summary>What a window owes its reader: every slider says what it is set to, and no name on the map runs out of it.</summary>
+        /// <summary>What a window owes its reader: a narrow one its whole title, every slider what it is set to, and no name on the map runs out of it.</summary>
         private static IEnumerable<string> WordFaults(UiManager ui)
         {
             VisualElement root = ui.CurrentWindow?.Root;
             if (root == null) yield break;
+            if (root.ClassListContains("window--menu") && root.Q<Label>(className: "title") is Label title
+                && title.MeasureTextSize(title.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x > title.contentRect.width + 1f)
+                yield return $"the title '{title.text}' is cut off";
             if (ui.CurrentWindow is SettingsWindow)
                 foreach (Slider slider in root.Query<Slider>().ToList())
                     if (!string.IsNullOrEmpty(slider.label) && string.IsNullOrEmpty(slider.Q<Label>(className: "slider-value")?.text)) yield return $"the slider '{slider.label}' does not say what it is set to";
@@ -188,6 +192,8 @@ namespace Afterfall.Presentation
                 float sign = name.parent.worldBound.x;
                 if (name.resolvedStyle.display == DisplayStyle.None || sign < all.xMin || sign > all.xMax) continue;
                 if (at.xMin < all.xMin - 3f || at.xMax > all.xMax + 3f) yield return $"the name '{name.text}' runs out of the map at its side";
+                float height = name.parent.worldBound.y;
+                if (height >= all.yMin && height <= all.yMax && (at.yMin < all.yMin - 3f || at.yMax > all.yMax + 3f)) yield return $"the name '{name.text}' runs out of the map at its upper or lower edge";
             }
         }
 
@@ -370,7 +376,7 @@ namespace Afterfall.Presentation
                 yield return Panel("Nearby", () => ui.ToggleNearby(), true);
                 ui.CloseWindow();
             }
-            foreach ((string def, string name) in new[] { ("loot_fridge", "Fridge"), ("loot_shelf", "Shop shelf"), ("loot_counter", "Shop counter") })
+            foreach ((string def, string picture) in new[] { ("loot_fridge", "Fridge"), ("loot_shelf", "Shop shelf"), ("loot_counter", "Shop counter") })
             {
                 Vec3 from = s.Player.Position;
                 Structure found = w.Structures.Values.Where(x => x.DefId == def && x.Storage != null && !x.StorageLocked).OrderBy(x => Vec3.DistanceXZ(x.Position, from)).FirstOrDefault();
@@ -385,7 +391,8 @@ namespace Afterfall.Presentation
                 StandAndLook(gc, StandSpot(gc, found), found.Position.ToUnity());
                 yield return Seconds(1f);
                 foreach ((string item, int n) in new[] { ("canned_food", 3), ("water_bottle", 2), ("bandage", 1) }) found.Storage.TryAdd(item, n);
-                yield return Panel(name, () => ui.OpenContainer(found.Storage.Id, name));
+                // Under the name the game itself gives it.
+                yield return Panel(picture, () => ui.OpenContainer(found.Storage.Id, s.Content.Building(def).Name));
                 ui.CloseWindow();
                 if (brought) w.RemoveStructure(found.Id);
             }
