@@ -129,6 +129,24 @@ float3 AfterfallThroughHaze(float3 color, float3 positionWS, float fogFactor)
     return color * mist.a + mist.rgb;
 }
 
+// A colour of the solid picture, before the air was laid over it, that something nearer lets through: with the air from there on. The air
+// before the nearer thing comes over both of them later. far: how many times as far away the colour is, 0 for the sky.
+float3 AfterfallAirBehind(float3 color, float3 positionWS, float far)
+{
+    if (_AfterfallAirHorizon.w <= 0.0) return color;
+    float3 ray = positionWS - _WorldSpaceCameraPos;
+    float near = length(ray), away = far > 0.0 ? near * far : 60000.0;
+    float3 dir = ray / max(near, 1e-3), glow = AfterfallGlowUpTo(dir, away);
+    if (far > 0.0)
+    {
+        float fog = unity_FogParams.x * max(TransformWorldToHClip(positionWS).w * far - _ProjectionParams.y, 0.0);
+        float4 over = AfterfallAirOver(positionWS, dir, away - near, 1.0 - saturate(exp2(-fog * fog)), glow);
+        color = color * over.a + over.rgb;
+    }
+    float4 mist = AfterfallMist(positionWS, dir, away - near, glow);
+    return color * mist.a + mist.rgb;
+}
+
 // The sun's beams in the air before the solid world at a pixel.
 float3 AfterfallBeamsAt(float2 pixel)
 {

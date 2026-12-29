@@ -38,6 +38,7 @@ Shader "Afterfall/Car"
             #include "AfterfallCar.hlsl"
             #include "AfterfallCarLight.hlsl"
             #include "AfterfallCarSkin.hlsl"
+            #include "AfterfallAir.hlsl"
             #ifdef LOD_FADE_CROSSFADE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
             #endif
@@ -130,7 +131,16 @@ Shader "Afterfall/Car"
                 {
                     // Only a part of the pixel is the rod. Through the rest one sees what is behind it, or shade where that is not known.
                     UNITY_BRANCH
-                    if (s.figure > 0.01h) behind = AfterfallSeenBeside(input.positionWS);
+                    if (s.figure > 0.01h)
+                    {
+                        for (int i = -1; i <= 1; i += 2)
+                        {
+                            float far;
+                            half4 beside = AfterfallSeenBeside(input.positionWS, i, far);
+                            if (beside.a > 0.0h) behind += half4(half3(AfterfallAirBehind(beside.rgb, input.positionWS, far)), 1.0h);
+                        }
+                        behind = half4(behind.rgb / max(behind.a, 1.0h), saturate(behind.a));
+                    }
                     line_ = s.figure * (1.0h - behind.a);
                     behind.a *= s.figure;
                     s.figure = 0.0h;
