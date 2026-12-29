@@ -35,7 +35,7 @@ Any gamepad works, together with the keyboard and mouse. The game follows the de
 | Hotbar | 1 – 8 | D-pad left / right | Equip the slot's item | No |
 | Drop held item | Q | LB + D-pad down | | No |
 | Demolish / smash window | X (hold) | LB + B (hold) | Removes your structure while the crosshair is on it; at a locked vehicle, smashes a window (loud) | No |
-| Take furniture apart | X (hold) | LB + B (hold) | At wooden furniture, with a hammer, a crowbar or an axe in the backpack: planks and nails, and what was in it lands on the floor | No |
+| Take furniture apart | X (hold) | LB + B (hold) | At wooden furniture while the crosshair is on it, with a hammer, a crowbar or an axe in the backpack: planks and nails, and what was in it lands on the floor | No |
 | Force a locked door | X (hold) | LB + B (hold) | With a crowbar: prises it open; without: a shoulder charge every second or so (loud, tiring, seldom works). Left mouse with an axe or a sledgehammer breaks the door down. The lock is broken for good, and an alarm may go off | No |
 | Take planks off a door | X (hold) | LB + B (hold) | With a crowbar or a hammer; half the planks are still good | No |
 | Board up a door or a window | F (hold) | D-pad down (hold) | At any closed door or a window that is not standing open, with a hammer, a plank and nails; up to four planks | No |
