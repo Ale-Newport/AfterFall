@@ -1064,23 +1064,55 @@ namespace Afterfall.Tests
             g.World.Windows.Clear();
             TakeAway(g, s => s.DefId == DeviceRules.PlacedDevice);
 
-            // Through a whole pane it reaches no other window of the room; through one that is open it may.
-            var one = new HashSet<string>();
-            var open = new HashSet<string>();
-            void Look(HashSet<string> into)
+            // Through a whole pane it reaches no window that looks away from it; through one that is open it does, from the height of its sill.
+            int Behind(WindowSite before)
             {
+                Vec3 from = before.At(0f, 1f, 0.6f);
                 var list = new List<WindowSite>();
-                BlastReach.Windows(g.World, g.Content, g.Windows, site.At(0f, 0f, 0.6f), 9f, list);
-                foreach (WindowSite s in list)
-                    if (s.Outward(site.At(0f, 0f, 0.6f)) < 0f) into.Add(s.Key);
+                BlastReach.Windows(g.World, g.Content, g.Windows, from, 9f, list);
+                return list.Count(s => s.Outward(from) < 0f);
             }
-            Look(one);
-            Assert.IsEmpty(one, "Nothing behind a whole pane.");
+            int through = 0;
+            foreach (PlanWindow w in PlanWindows.On(house.Plan, 0))
+            {
+                var other = new WindowSite(house, w);
+                Assert.AreEqual(0, Behind(other), "Nothing behind a whole pane: " + w.Key);
+                g.World.Windows[w.Key] = new WindowState { Open = true };
+                through += Behind(other);
+                g.World.Windows.Clear();
+            }
+            Assert.Greater(through, 0, "In through one window and out through another.");
             g.World.Windows[site.Key] = new WindowState { Open = true };
-            Look(open);
-            TestContext.WriteLine($"Through the open window: {open.Count} more");
             Bomb(g, site.At(0f, 0f, 0.6f));
             Assert.IsTrue(Whole(g, site.Window), "A window that stands open is left whole.");
+        }
+
+        [Test]
+        public void ADoorThatIsShut_KeepsABlastOff()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            List<Structure> doors = g.World.Structures.Values.Where(s => g.Content.Building(s.DefId).IsDoor && Vec3.DistanceXZ(s.Position, house.Origin) < house.Plan.Width + house.Plan.Depth).ToList();
+            foreach (Structure s in doors) s.DoorOpen = false;
+            HashSet<string> From(Vec3 at)
+            {
+                var list = new List<WindowSite>();
+                BlastReach.Windows(g.World, g.Content, g.Windows, at, 9f, list);
+                return new HashSet<string>(list.Select(w => w.Key));
+            }
+            int through = 0;
+            foreach (Structure door in doors)
+                foreach (float side in new[] { 1.2f, -1.2f })
+                {
+                    double turned = door.Yaw * Math.PI / 180.0;
+                    Vec3 at = door.Position + new Vec3((float)Math.Sin(turned) * side, 0f, (float)Math.Cos(turned) * side);
+                    HashSet<string> shut = From(at);
+                    door.DoorOpen = true;
+                    HashSet<string> open = From(at);
+                    door.DoorOpen = false;
+                    Assert.IsTrue(shut.IsSubsetOf(open), "It only lets more through.");
+                    through += open.Count - shut.Count;
+                }
+            Assert.Greater(through, 0, $"Windows reached through {doors.Count} doorways only while they stand open.");
         }
 
         [Test]
