@@ -276,6 +276,46 @@ namespace Afterfall.Tests.PlayMode
             Assert.Less(open / Mathf.Max(1, clear), 0.15f, "in the open");
         }
 
+        /// <summary>The way in to a house of the city crosses the paving before it: beside it lies no strip of earth and dry grass, and tiles still meet.</summary>
+        [Test]
+        public void AWayInOverPavingHasNoVergeInIt()
+        {
+            WorldLayout layout = WorldGenerator.Generate(20261107, 3, 3, coast: true, northbridge: true, hillside: true);
+            for (int x = 1; x <= 4; x++)
+                for (int z = 12; z <= 14; z++) layout.EnsureChunk(x, z);
+            GroundWeights Paint(int x) => WorldBuilder.PaintSplat(layout, 20261107, x * 512, 13 * 512, 512, WorldBuilder.CollectFeatures(layout, x * 512, 13 * 512, 512));
+            GroundWeights here = Paint(2), east = Paint(3);
+            var w = new float[here.Layers];
+            float Hard(Vector3 p)
+            {
+                here.Sample(p.x, p.z, w);
+                return w[TerrainSurfaces.Asphalt] + w[GroundSurfaces.Paving] + w[GroundSurfaces.RoadPaint];
+            }
+            int beside = 0;
+            float least = 1f;
+            foreach (RoadPath way in layout.Roads.Where(r => r.StreetClass == "entrance" && r.Surface.Count == 2))
+            {
+                Vector3 door = way.Surface[0].ToUnity(), street = way.Surface[1].ToUnity(), at = Vector3.Lerp(door, street, 0.2f), aside = Vector3.Cross(Vector3.up, street - door).normalized;
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    Vector3 near = at + aside * (side * 2.4f), off = at + aside * (side * 8f);
+                    // Only where the paving goes on beyond the reach of a verge.
+                    if (Mathf.Min(near.x, off.x) < 1024f || Mathf.Max(near.x, off.x) > 1536f || Mathf.Min(near.z, off.z) < 6656f || Mathf.Max(near.z, off.z) > 7168f || Hard(off) < 0.8f) continue;
+                    beside++;
+                    least = Mathf.Min(least, Hard(near));
+                }
+            }
+            Assert.Greater(beside, 100, "ways in over paving");
+            Assert.Greater(least, 0.6f, "hard ground right beside the way");
+            var c = new float[east.Layers];
+            for (float z = 6660f; z < 7160f; z += 3f)
+            {
+                here.Sample(1536f, z, w);
+                east.Sample(1536f, z, c);
+                for (int i = 0; i < Mathf.Min(w.Length, c.Length); i++) Assert.AreEqual(w[i], c[i], 0.03f, $"layer {i} at the seam, z {z}");
+            }
+        }
+
         private static void Whole(TreeMesh m, string what)
         {
             Assert.IsTrue(m.Triangles.All(i => i >= 0 && i < m.Points.Count), what + ": corner without a point");
