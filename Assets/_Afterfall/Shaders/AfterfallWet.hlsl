@@ -256,8 +256,14 @@ void AfterfallWetGround(float3 positionWS, half3 groundNormal, half sealedness,
                 float3 ray = reflect(-view, normalWS);
                 ray.y = max(ray.y, 0.02);
                 half mirrored = lerp(0.04h, smoothness, Pow4(1.0h - saturate(dot(normalWS, view))));
-                // The street itself where it was in the picture, else the wall the roof map knows, else the sky.
-                half4 seen = AfterfallSeenAlong(positionWS, ray);
+                // The street itself where it was in the picture, else the wall the roof map knows, else the sky. Only standing water is
+                // so smooth: on the damp rim around it the grain of the asphalt would send the ray of each pixel elsewhere, and a lit
+                // sign would lie on the road as a cloud of glittering specks.
+                half still = smoothstep(0.3h, 0.9h, water);
+                half4 seen = half4(0.0h, 0.0h, 0.0h, 0.0h);
+                UNITY_BRANCH
+                if (still > 0.01h) seen = AfterfallSeenAlong(positionWS, ray);
+                seen.a *= still;
                 half3 mirror_ = seen.rgb * seen.a;
                 half wall = seen.a;
                 UNITY_BRANCH
