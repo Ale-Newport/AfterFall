@@ -173,9 +173,12 @@ namespace Afterfall.Presentation
                 under.Found = Physics.Raycast(at + Vector3.up * 0.45f, Vector3.down, out RaycastHit hit, 0.9f, GroundMask, QueryTriggerInteraction.Ignore);
                 under.Height = hit.point.y;
                 under.Normal = hit.normal;
+                gone = Vector3.zero;
             }
             if (!under.Found) return;
-            height = Mathf.Clamp(transform.InverseTransformPoint(new Vector3(at.x, under.Height, at.z)).y, -0.32f, 0.32f);
+            // On a slope the ground goes on rising or falling between one ray and the next.
+            float surface = under.Height - (under.Normal.x * gone.x + under.Normal.z * gone.z) / Mathf.Max(0.3f, under.Normal.y);
+            height = Mathf.Clamp(transform.InverseTransformPoint(new Vector3(at.x, surface, at.z)).y, -0.32f, 0.32f);
             Vector3 n = transform.InverseTransformDirection(under.Normal);
             // Positive pitch tips the toes down: down a slope ahead, up one.
             pitch = Mathf.Clamp(Mathf.Atan2(n.z, n.y) * Mathf.Rad2Deg, -28f, 28f);

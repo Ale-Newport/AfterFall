@@ -100,6 +100,33 @@ namespace Afterfall.Tests.PlayMode
             Assert.AreEqual(-0.1f, rig.Lifted, 0.01f, "the hips are low enough for the lower one");
         }
 
+        // The NavMesh runs up the slope a hand above it: between one ray and the next the ground under a foot rises as well.
+        [Test]
+        public void UpASlope_TheBodyGoesEvenly()
+        {
+            const float Slope = 25f, Pace = 0.02f;
+            HumanoidRig rig = Rig(_host.transform, true);
+            Quaternion lean = Quaternion.Euler(-Slope, 0f, 0f);
+            var floor = new GameObject("Slope") { layer = Layers.Structure };
+            floor.transform.SetPositionAndRotation(At + lean * new Vector3(0f, -0.6f, 0f), lean);
+            floor.AddComponent<BoxCollider>().size = new Vector3(4f, 1f, 12f);
+            _floors.Add(floor);
+            Physics.SyncTransforms();
+            Ankles(rig, true, Near);
+            int rays = HumanoidRig.GroundRays;
+            float low = float.MaxValue, high = float.MinValue;
+            for (int i = 0; i < 60; i++)
+            {
+                _host.transform.position += lean * Vector3.forward * Pace;
+                Ankles(rig, true, Near, 1);
+                low = Mathf.Min(low, rig.Lifted);
+                high = Mathf.Max(high, rig.Lifted);
+            }
+            Assert.Less(high, -0.05f, "it stands on the slope");
+            Assert.Less(high - low, 0.005f, "and does not bob from one ray to the next");
+            Assert.Less(HumanoidRig.GroundRays - rays, 60, "of 120 there would be");
+        }
+
         [Test]
         public void WhoeverStands_DoesNotAskForTheGroundAgainInEveryFrame()
         {
