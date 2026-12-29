@@ -129,7 +129,7 @@ Shader "Afterfall/Foliage"
             #endif
 
                 half3 colour = albedo * lit + glint;
-                return half4(MixFog(colour, InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactorAndVertexLight.x)), 1.0h);
+                return half4(AfterfallMixFog(colour, input.positionWS, InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactorAndVertexLight.x)), 1.0h);
             }
             ENDHLSL
         }

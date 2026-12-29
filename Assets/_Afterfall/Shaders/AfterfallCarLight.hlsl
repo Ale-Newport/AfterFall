@@ -23,7 +23,8 @@ half3 CarGround(half steep, half3 above)
 }
 
 // The surroundings along a ray from the car: the street below, houses and trees along the horizon, the sky above; close
-// to the eye also the walls the roof map knows, with their windows, and whatever the picture of the frame before shows there.
+// to the eye also the walls the roof map knows, and whatever the picture of the frame before shows there. Glass and mirrors show
+// both sharply. Paint and chrome bend them into shreds: they show the light of a wall without its windows, and a soft picture.
 half3 CarMirror(float3 positionWS, half3 normalWS, half3 viewWS, half roughness, float away, float2 screen)
 {
     half3 ray = reflect(-viewWS, normalWS);
@@ -31,6 +32,7 @@ half3 CarMirror(float3 positionWS, half3 normalWS, half3 viewWS, half roughness,
     half3 sky = GlossyEnvironmentReflection(normalize(half3(ray.x, max(ray.y, 0.03h), ray.z)), positionWS, roughness, 1.0h, screen);
     half soft = 0.02h + roughness * 0.6h;
     half3 ground = CarGround(-ray.y, above);
+    bool sharp = roughness < 0.04h;
     // Whatever stands far off: a dark, uneven band above the horizon.
     float around = atan2(ray.x, ray.z);
     half crest = 0.045h + 0.07h * half(AfterfallNoise(float2(around * 5.0 + 40.0, 3.0)));
@@ -39,13 +41,13 @@ half3 CarMirror(float3 positionWS, half3 normalWS, half3 viewWS, half roughness,
     if (away < 45.0 && ray.y > -0.02h && ray.y < 0.85h && roughness < 0.5h)
     {
         float stands;
-        half hidden = (1.0h - AfterfallSkyInMirror(positionWS, ray, stands)) * half(saturate(3.0 - away / 15.0));
+        half hidden = (1.0h - AfterfallSkyInMirror(positionWS, ray, sharp ? 6 : 3, stands)) * half(saturate(3.0 - away / 15.0));
         UNITY_BRANCH
         if (hidden > 0.01h)
         {
             half3 facing = half3(SafeNormalize(float3(-ray.x, 0.0, -ray.z)));
             float3 at = ray * stands + float3(positionWS.x + _AfterfallOrigin.x, 0.0, positionWS.z + _AfterfallOrigin.z);
-            shown = lerp(shown, AfterfallWallLight(facing, at, half(saturate(1.5 - away / 20.0)), AfterfallMains(positionWS)), hidden);
+            shown = lerp(shown, AfterfallWallLight(facing, at, sharp ? half(saturate(1.5 - away / 20.0)) : 0.0h, AfterfallLampsOnWall(positionWS + ray * stands, facing)), hidden);
         }
     }
     shown = lerp(shown, ground, smoothstep(soft, -soft, ray.y));
@@ -56,7 +58,10 @@ half3 CarMirror(float3 positionWS, half3 normalWS, half3 viewWS, half roughness,
         UNITY_BRANCH
         if (aside > 0.3h)
         {
-            half4 seen = AfterfallSeenAlong(positionWS + normalWS * 0.04, ray);
+            half4 seen;
+            UNITY_BRANCH
+            if (sharp) seen = AfterfallSeenAlong(positionWS + normalWS * 0.04, ray);
+            else seen = AfterfallSeenSoftly(positionWS + normalWS * 0.04, ray);
             shown = lerp(shown, seen.rgb, seen.a * smoothstep(0.3h, 0.5h, aside) * half(saturate(3.0 - away / 13.0)));
         }
     }

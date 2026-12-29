@@ -101,7 +101,7 @@ Shader "Afterfall/Character"
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
                 color.rgb = AfterfallGlare(color.rgb, surfaceData.albedo, inputData.bakedGI);
-                color.rgb = MixFog(color.rgb, inputData.fogCoord);
+                color.rgb = AfterfallMixFog(color.rgb, inputData.positionWS, inputData.fogCoord);
                 color.a = 1.0h;
                 outColor = color;
             #ifdef _WRITE_RENDERING_LAYERS

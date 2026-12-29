@@ -80,7 +80,7 @@ Shader "Afterfall/Woods Far"
                 inputData.viewDirectionWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
                 half3 colour = WoodsLeaves(inputData, albedo, open, smoothness, half3(0.95h, 1.12h, 0.45h) * ((1.0h - seen.b) * 0.8h), half3(0.0h, 0.0h, 0.0h));
-                return half4(MixFog(colour, InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactorAndVertexLight.x)), 1.0h);
+                return half4(AfterfallMixFog(colour, input.positionWS, InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactorAndVertexLight.x)), 1.0h);
             }
             ENDHLSL
         }

@@ -108,8 +108,10 @@ namespace Afterfall.Presentation
                 Cell pair = At(position);
                 Frontage.Accents(pair.Close, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, metro: true);
                 HillsideArchitecture.Build(pair.Close, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, use, windows);
-                Frontage.Accents(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, skyline: true, metro: true);
-                HillsideArchitecture.Build(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, use, windows, far: true);
+                // On the lowest quality this is what stands a block away: a tower keeps its ribs, corners and bands, or it would change
+                // its look as one walks towards it.
+                Frontage.Accents(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, skyline: s.Floors < 9, metro: true);
+                HillsideArchitecture.Build(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, use, windows, far: true, ribbed: true);
             }
 
             /// <summary>The lamps a real light can stand in for, and where the chunk is (their state follows from their place).</summary>

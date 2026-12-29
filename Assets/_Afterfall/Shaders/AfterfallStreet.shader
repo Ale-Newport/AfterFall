@@ -149,7 +149,7 @@ Shader "Afterfall/Street"
                 inputData.shadowMask = half4(1.0h, 1.0h, 1.0h, 1.0h);
 
                 half4 lit = UniversalFragmentPBR(inputData, surfaceData);
-                return half4(MixFog(lit.rgb, inputData.fogCoord), alpha);
+                return half4(AfterfallMixFog(lit.rgb, input.positionWS, inputData.fogCoord), alpha);
             }
             ENDHLSL
         }

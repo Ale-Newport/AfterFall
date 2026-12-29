@@ -158,7 +158,7 @@ Shader "Afterfall/Water"
 
                 // Reflection: horizon (fog colour) to zenith (ambient sky), with the dark tree line.
                 half3 R = reflect(-V, N);
-                half3 horizon = unity_FogColor.rgb;
+                half3 horizon = unity_FogColor.rgb + (half3)AfterfallFogGlow(float3(R.x, abs(R.y), R.z));
                 half3 zenith = ambient * 0.9h;
                 half3 sky = lerp(horizon, zenith, saturate(R.y * 1.6h));
                 if (_AfterfallAirHorizon.w > 0.0) sky = (half3)AfterfallAirColor(float3(R.x, abs(R.y), R.z)); // the sky itself, with the glow round a low sun

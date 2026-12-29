@@ -126,6 +126,13 @@ namespace Afterfall.Presentation
                 palest = Mathf.Max(palest, high / above);
             }
             Check(worst > .75f, $"The glow in the sky reaches down to the land, {name}: along the horizon {worst:0%} of what is above it");
+            // The towers stand far within the haze, before the brightest of the sky: a little darker than it, no black cut-out.
+            float towers = float.MaxValue, behind = 0f;
+            int over = 0;
+            for (int row = Mathf.RoundToInt(Row(.8f)); row <= Row(1.2f); row++) towers = Mathf.Min(towers, Shown(row, .42f, .53f));
+            for (int row = Mathf.RoundToInt(Row(2.5f)); row <= Row(4f); row++, over++) behind += Shown(row, .42f, .53f);
+            towers /= Mathf.Max(1f, behind / Mathf.Max(1, over));
+            Check(towers > .85f, $"The towers of the city do not stand before its glow like a cut-out, {name}: {towers:0%} of the sky over them");
             Check(palest < 1.4f, $"The land does not lie before it as a pale slab, {name}: at most {palest:0%} of what is above it");
         }
 
@@ -238,15 +245,15 @@ namespace Afterfall.Presentation
             Line($"The processor spends {watch.Elapsed.TotalMilliseconds / frames:0.000} ms a frame on it at {label}");
         }
 
-        /// <summary>The same picture on the lowest quality, and back.</summary>
-        private IEnumerator OnLow(GameController gc, string name, Action aim, bool horizon = false)
+        /// <summary>The same picture on the lowest quality, what else is to be looked at there, and back.</summary>
+        private IEnumerator OnLow(GameController gc, string name, Action aim, Func<IEnumerator> more = null)
         {
             int before = QualitySettings.GetQualityLevel();
             QualitySettings.SetQualityLevel(0, true);
             QualitySettings.vSyncCount = 0;
             yield return Seconds(1.5f);
             yield return NightShot(gc, name + "_on_low", aim, 1.5f);
-            if (horizon) yield return SkyMeetsLand(gc, name.Replace('_', ' ') + " on low");
+            if (more != null) yield return more();
             QualitySettings.SetQualityLevel(before, true);
             QualitySettings.vSyncCount = 0;
             yield return Seconds(1.5f);
@@ -465,6 +472,7 @@ namespace Afterfall.Presentation
                 if (alley)
                 {
                     yield return NightShot(gc, "alley_" + sky, () => Aim(gc, outwards), 2f);
+                    yield return GroundBeforeShops(gc, "alley", sky == "rain");
                     Check(_sides < dimmest * .85f, $"The walls and the ground of an alley ({_sides:0.0}) are darker than those of the dimmest lit street ({dimmest:0.0})");
                     if (sky == "dry")
                     {
@@ -486,6 +494,7 @@ namespace Afterfall.Presentation
                 yield return Visit(gc, layout.Ground(1465, 7069).ToUnity(), "Northbridge market");
                 var market = new NightView("market", new Vec3(1457f, 0f, 7064.1f), 1.8f, new Vec3(1464.5f, 0f, 7077.5f), 1.5f, 64f);
                 yield return NightShot(gc, "market_" + sky, () => Aim(gc, market), 2f);
+                yield return GroundBeforeShops(gc, "market", sky == "rain");
                 // The common in Westcommon: benches and three lamps on a ring of trees.
                 Vec3 Common(float yaw, float far) => new Vec3(857f, 0f, 7063f) + WorldGenerator.Rotate(new Vec3(0f, 0f, far), yaw);
                 yield return Visit(gc, layout.Ground(Common(110f, 15f).X, Common(110f, 15f).Z).ToUnity(), "the park");
@@ -500,6 +509,13 @@ namespace Afterfall.Presentation
                     yield return Visit(gc, layout.Ground(shops.From.X, shops.From.Z).ToUnity(), "the shops");
                     SkipTo(gc, 19.9);
                     yield return NightShot(gc, "shops_" + sky, () => Aim(gc, shops), 2f);
+                    yield return GroundBeforeShops(gc, "shops", sky == "rain");
+                    if (FindShopBefore(gc, shops.From, out NightView close))
+                    {
+                        yield return NightShot(gc, "shop_close_" + sky, () => Aim(gc, close), 2f);
+                        yield return GroundBeforeShops(gc, "shop_close", sky == "rain");
+                        Aim(gc, shops);
+                    }
                     yield return MeasureFrames($"the shops by night, {sky}", 3f);
                 }
                 else Check(false, "There is a street of shops");
@@ -584,6 +600,7 @@ namespace Afterfall.Presentation
                 yield return Seconds(2f);
                 string name = QualitySettings.names[level].ToLowerInvariant();
                 yield return NightShot(gc, "boulevard_rain_on_" + name, () => Aim(gc, v), 2f);
+                if (level == 0) yield return RoadOnLow(gc, true);
                 Line($"{name}: {gc.CityNight.Mirrors.Shown} lights in the wet street, {gc.StreetLightsShining} real lamps");
                 yield return MeasureFrames("the boulevard in the rain on " + name, 3f);
             }
@@ -594,7 +611,7 @@ namespace Afterfall.Presentation
             SkipTo(gc, 21.0);
             gc.Wet.Settle();
             gc.Mist.Settle();
-            yield return OnLow(gc, "boulevard_dry", () => Aim(gc, v));
+            yield return OnLow(gc, "boulevard_dry", () => Aim(gc, v), () => RoadOnLow(gc, false));
             Film(gc, false);
         }
 
@@ -642,7 +659,7 @@ namespace Afterfall.Presentation
                     yield return NightShot(gc, name + "_" + sky, Look, 2.5f);
                     Line($"The sky from the {name}, {sky}: {gc.CityNight.Sky.Strongest:0.000} over the land, {gc.CityNight.Sky.Overhead:0.000} overhead; {gc.CityNight.Sky.Share:0%} of the light burns");
                     if (name == "hill") yield return SkyMeetsLand(gc, sky);
-                    if (sky == "overcast") yield return OnLow(gc, name + "_overcast", Look, name == "hill");
+                    if (sky == "overcast") yield return OnLow(gc, name + "_overcast", Look, name == "hill" ? () => SkyMeetsLand(gc, "hill overcast on low") : (Func<IEnumerator>)null);
                 }
                 gc.Session.Weather.Hold(WeatherKind.Overcast);
                 yield return Until(() => gc.Session.WeatherNow.Rain < 0.02f, 60f);

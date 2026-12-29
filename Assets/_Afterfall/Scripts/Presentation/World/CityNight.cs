@@ -25,12 +25,6 @@ namespace Afterfall.Presentation
         internal static float Light { get; private set; }
         internal static float Around { get; private set; }
 
-        /// <summary>
-        /// The glow over the land the camera looks at, for the pipeline's own fog: on the lowest quality nothing else lies between the far
-        /// land and the sky, and it would stand before the glow like a black cut-out. Elsewhere the air has it (AfterfallAir.hlsl).
-        /// </summary>
-        private static Color _haze;
-
         /// <summary>How much of the moon the clouds hide, 0 to 1.</summary>
         internal static float Cloud { get; private set; }
 
@@ -59,7 +53,6 @@ namespace Afterfall.Presentation
         internal static void Reset()
         {
             Overhead = Light = Around = Cloud = 0f;
-            _haze = Color.clear;
             Shown = AirShown = WetShown = true;
             SkyRig.Lamplight = 0f;
             CityLights.Sea(false);
@@ -78,8 +71,6 @@ namespace Afterfall.Presentation
             Sky.Update(eye.ToWorld(), weather.Cloud, weather.Rain, weather.Storm, dt);
             Mirrors.Update(eye, view, _gc.Wet != null ? _gc.Wet.Film : 0f, dt);
             Overhead = Shown ? Sky.Overhead * CityLights.Night : 0f;
-            // One colour for every side: with all the glow from ahead, the land beside the city would be paler than the sky over it.
-            _haze = Shown && QualitySettings.GetQualityLevel() == 0 ? Sky.Horizon(view.transform.forward) * 0.4f : Color.clear;
 
             _look -= dt;
             if (_look <= 0f)
@@ -127,10 +118,16 @@ namespace Afterfall.Presentation
         /// <summary>
         /// Under the glow of a city the night's own light is a little warmer and less blue: by the glow overhead, so not outside it. Clouds
         /// give the streets less of it than of the moon they hide, so that an alley is darker under them. What is left of the moon behind
-        /// them drowns in it, or it would glint blue in the wet street.
+        /// them drowns in it, or it would glint blue in the wet street. Among street lamps its shadows are filled (<see cref="NightStreets.MoonAmong"/>).
         /// </summary>
         internal static void Tint(ref SkyLook look)
         {
+            if (look.SunIntensity <= 0.005f)
+            {
+                (float moon, float shadow) = NightStreets.MoonAmong(SkyRig.Lamplight);
+                look.MoonIntensity *= moon;
+                look.ShadowStrength *= shadow;
+            }
             float over = Mathf.Max(0f, Overhead - 0.16f);
             if (over <= 0f) return;
             float city = Mathf.Clamp01(over * 4f), glow = over * (1f - 0.5f * Cloud), dim = 1f - 0.25f * city * Cloud;
@@ -138,9 +135,6 @@ namespace Afterfall.Presentation
             look.AmbientEquator = (Paler(look.AmbientEquator.linear, 0.4f * city) * dim + SkyColour * (glow * 0.25f)).gamma;
             look.MoonIntensity *= 1f - city * Mathf.InverseLerp(0.3f, 0.8f, Cloud);
         }
-
-        /// <summary>The colour the far land fades into (sRGB).</summary>
-        internal static Color Fog(Color fog) => _haze.maxColorComponent > 0f ? (fog.linear + _haze).gamma : fog;
 
         // As bright as before.
         private static Color Paler(Color c, float by)

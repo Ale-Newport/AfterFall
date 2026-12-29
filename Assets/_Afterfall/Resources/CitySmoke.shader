@@ -107,7 +107,7 @@ Shader "Afterfall/CitySmoke"
                     at += (right * corner.x + up * corner.y) * size + toEye * min(away * 0.3, 1.5);
                     output.light.a = strength * (half)(flicker * (0.1 + 0.9 * _State.z));
                 }
-                output.haze = _AfterfallAirHorizon.w > 0.0 ? (half3)AfterfallAirColor(normalize(at - _WorldSpaceCameraPos)) : unity_FogColor.rgb;
+                output.haze = _AfterfallAirHorizon.w > 0.0 ? (half3)AfterfallAirColor(normalize(at - _WorldSpaceCameraPos)) : unity_FogColor.rgb + (half3)AfterfallFogGlow(normalize(at - _WorldSpaceCameraPos));
                 // Never a wall of smoke right before the eyes.
                 output.light.a *= (half)smoothstep(1.0, 7.0, away);
                 output.positionCS = TransformWorldToHClip(at);

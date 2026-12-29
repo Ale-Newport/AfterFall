@@ -27,11 +27,13 @@ float AfterfallSeenSlack(float away)
     return min(0.0015 * away * away, 2.0);
 }
 
-// rgb: the light from there, a: how surely the ray ends there. Steps wider and wider apart, then halved around the hit.
-half4 AfterfallSeenAlong(float3 positionWS, float3 ray)
+// Where the ray ends in the picture: uv and the distance along the view. found: how far along the ray, 0 if nowhere. Steps wider and
+// wider apart, then halved around the hit.
+float3 AfterfallSeenHit(float3 positionWS, float3 ray, out float found)
 {
-    if (_AfterfallSeenSize.z < 0.5) return half4(0.0h, 0.0h, 0.0h, 0.0h);
-    float t = 0.25, before = 0.0, found = 0.0;
+    found = 0.0;
+    if (_AfterfallSeenSize.z < 0.5) return float3(0.0, 0.0, 0.0);
+    float t = 0.25, before = 0.0;
     for (int i = 0; i < 23; i++)
     {
         float3 at = AfterfallSeenAt(positionWS + ray * t);
@@ -46,7 +48,7 @@ half4 AfterfallSeenAlong(float3 positionWS, float3 ray)
         before = t;
         t *= 1.25;
     }
-    if (found <= 0.0) return half4(0.0h, 0.0h, 0.0h, 0.0h);
+    if (found <= 0.0) return float3(0.0, 0.0, 0.0);
     for (int k = 0; k < 4; k++)
     {
         float middle = 0.5 * (before + found);
@@ -54,14 +56,53 @@ half4 AfterfallSeenAlong(float3 positionWS, float3 ray)
         if (at.z - AfterfallSeenSlack(at.z) > AfterfallSeenDepth(at.xy)) found = middle;
         else before = middle;
     }
-    float3 hit = AfterfallSeenAt(positionWS + ray * found);
+    return AfterfallSeenAt(positionWS + ray * found);
+}
+
+// The mirror fades well before the edge of the picture, beyond which nothing is known, and with the distance.
+half AfterfallSeenKnown(float3 hit, float found)
+{
     float2 rim = min(hit.xy, 1.0 - hit.xy);
-    // It is gone well before the edge of the picture, beyond which nothing is known.
-    half sure = half(smoothstep(0.0, 0.16, rim.x) * smoothstep(0.0, 0.16, rim.y) * saturate((33.0 - found) * 0.1));
+    return half(smoothstep(0.0, 0.16, rim.x) * smoothstep(0.0, 0.16, rim.y) * saturate((33.0 - found) * 0.1));
+}
+
+// rgb: the light from there, a: how surely the ray ends there.
+half4 AfterfallSeenAlong(float3 positionWS, float3 ray)
+{
+    float found;
+    float3 hit = AfterfallSeenHit(positionWS, ray, found);
+    if (found <= 0.0) return half4(0.0h, 0.0h, 0.0h, 0.0h);
     // A gap it slipped through: the surface found is not where the ray is.
-    sure *= half(saturate(2.0 - abs(hit.z - AfterfallSeenDepth(hit.xy)) / (0.12 + 0.03 * found + AfterfallSeenSlack(hit.z))));
+    half sure = AfterfallSeenKnown(hit, found) * half(saturate(2.0 - abs(hit.z - AfterfallSeenDepth(hit.xy)) / (0.12 + 0.03 * found + AfterfallSeenSlack(hit.z))));
     half3 colour = half3(SAMPLE_TEXTURE2D_LOD(_AfterfallSeen, sampler_LinearClamp, hit.xy, 0.0).rgb);
     return half4(min(colour, 24.0h), sure);
+}
+
+// The same for a coat of paint, which is not quite as smooth and curves away: nine places around the end of the ray together. Where only
+// some of them show what stands there, at the outline of a tree and among its leaves, the mirror is thin, and gone where half of them miss:
+// a ray that ends nowhere shows the sky beside it without an edge.
+half4 AfterfallSeenSoftly(float3 positionWS, float3 ray)
+{
+    float found;
+    float3 hit = AfterfallSeenHit(positionWS, ray, found);
+    if (found <= 0.0) return half4(0.0h, 0.0h, 0.0h, 0.0h);
+    float4 sum = 0.0;
+    float2 wide = float2(_AfterfallSeenSize.y / _AfterfallSeenSize.x, 1.0) * (0.03 * saturate(0.25 + found * 0.15));
+    float deep = 0.4 + 0.2 * found + AfterfallSeenSlack(hit.z);
+    // The road runs away from the eye: from one place to the next its distance changes by so much, the more the flatter one looks at it.
+    float below = _WorldSpaceCameraPos.y - positionWS.y - ray.y * found, slope = below > 0.2 ? hit.z / (0.5 * abs(UNITY_MATRIX_P._m11) * below) : 0.0;
+    for (int i = 0; i < 9; i++)
+    {
+        // Around it at two distances, by turns.
+        float2 way = float2(0.0, 0.0);
+        if (i > 0) sincos(i * 0.785398, way.y, way.x);
+        way *= wide * ((i & 1) != 0 ? 1.0 : 0.55);
+        float4 there = LOAD_TEXTURE2D(_AfterfallSeen, int2(clamp(hit.xy + way, 0.0, 0.9999) * _AfterfallSeenSize.xy));
+        float runs = min(abs(way.y) * slope, 0.5);
+        float same = there.a > 0.0 ? saturate(2.0 - abs(hit.z - there.a) / (deep + hit.z * runs / (1.0 - runs))) : 0.0;
+        sum += float4(min(there.rgb, 8.0) * same, same);
+    }
+    return half4(half3(sum.rgb / max(sum.a, 1e-3)), AfterfallSeenKnown(hit, found) * half(smoothstep(0.5, 1.0, sum.a / 9.0)));
 }
 
 #endif

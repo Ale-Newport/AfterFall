@@ -15,6 +15,7 @@ Shader "Afterfall/BasinHorizon"
             #pragma fragment Fragment
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Assets/_Afterfall/Shaders/AfterfallStreetLight.hlsl"
 
             TEXTURE2D(_LoadedTiles);
             SAMPLER(sampler_LoadedTiles);
@@ -34,11 +35,13 @@ Shader "Afterfall/BasinHorizon"
                 float2 basinUV : TEXCOORD0;
                 half3 color : COLOR;
                 half fog : TEXCOORD1;
+                float3 positionWS : TEXCOORD2;
             };
             Varyings Vertex(Input input)
             {
                 Varyings output;
-                output.positionCS = TransformObjectToHClip(input.positionOS);
+                output.positionWS = TransformObjectToWorld(input.positionOS);
+                output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.basinUV = input.positionOS.xz * _InverseWorldSize;
                 half3 normalWS = TransformObjectToWorldNormal(input.normalOS);
                 Light sun = GetMainLight();
@@ -49,7 +52,7 @@ Shader "Afterfall/BasinHorizon"
             half4 Fragment(Varyings input) : SV_Target
             {
                 clip(0.5h - SAMPLE_TEXTURE2D(_LoadedTiles, sampler_LoadedTiles, input.basinUV).r);
-                return half4(MixFog(input.color, input.fog), 1);
+                return half4(AfterfallMixFog(input.color, input.positionWS, input.fog), 1);
             }
             ENDHLSL
         }

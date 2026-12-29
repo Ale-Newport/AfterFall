@@ -103,7 +103,7 @@ Shader "Afterfall/Terrain"
                 inputData.shadowMask = half4(1.0h, 1.0h, 1.0h, 1.0h);
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
-                return half4(MixFog(color.rgb, inputData.fogCoord), 1.0h);
+                return half4(AfterfallMixFog(color.rgb, input.positionWS, inputData.fogCoord), 1.0h);
             }
             ENDHLSL
         }

@@ -37,14 +37,16 @@ namespace Afterfall.Presentation
         // Signals and burning houses. Whoever puts one in takes it out again: a crossing may do so before the city's night begins.
         internal static readonly List<Glint> Others = new List<Glint>();
 
-        // Candela by LampKind, as a mirror a street away sees them, and half the length of what shines.
-        private static readonly float[] Candela = { 34f, 12f, 5f, 13f }, Half = { 0f, 1.9f, 0f, 1.4f };
+        // By LampKind: what it shines with, a lamp in candela, as a mirror a street away sees it, the windows and the sign of a shop as a
+        // surface (WetStreak); half its length and half its height, none for a lamp; and how much it counts in the choice, in candela.
+        private static readonly float[] Shines = { 34f, WetStreak.WindowLight, 5f, WetStreak.SignLight }, Half = { 0f, WetStreak.WindowHalf, 0f, WetStreak.SignHalf },
+            Tall = { 0f, WetStreak.WindowTall, 0f, WetStreak.SignTall }, Worth = { 34f, 8f, 5f, 8f };
 
         private struct Near
         {
             public Vector3 World, Along;
             public Color Light;
-            public float Score;
+            public float Tall, Worth, Score;
         }
 
         private readonly StreetField _streets;
@@ -135,11 +137,18 @@ namespace Afterfall.Presentation
                     if (strength <= 0f) continue;
                     Vector3 at = corner.ToWorld() + lamp.Position;
                     int kind = (int)lamp.Kind;
-                    if (lamp.Kind == LampKind.Shop) at += lamp.Towards * 2.3f - Vector3.up * 1.2f;
+                    // Its lamp hangs 2.3 m behind the glass, 2.95 m up.
+                    if (lamp.Kind == LampKind.Shop) at += lamp.Towards * 2.3f - Vector3.up * (2.95f - WetStreak.WindowMiddle);
                     // A lamp comes out from behind a corner within a moment, not at once.
                     seen[n] = Mathf.MoveTowards(seen[n], _streets.Sees(world, at + lamp.Towards * 0.8f) ? 1f : 0f, 0.34f);
-                    strength *= seen[n] * Candela[kind] * CityLights.Power(at);
-                    if (strength > 0.01f) _near.Add(new Near { World = at, Along = Vector3.Cross(Vector3.up, lamp.Towards) * Half[kind], Light = lamp.Colour.linear * strength });
+                    strength *= seen[n] * CityLights.Power(at);
+                    if (strength <= 0.001f) continue;
+                    Color colour = lamp.Colour.linear;
+                    _near.Add(new Near
+                    {
+                        World = at, Along = Vector3.Cross(Vector3.up, lamp.Towards) * Half[kind], Tall = Tall[kind],
+                        Light = colour * (strength * Shines[kind]), Worth = colour.maxColorComponent * strength * Worth[kind]
+                    });
                 }
             }
         }
@@ -158,7 +167,7 @@ namespace Afterfall.Presentation
             {
                 if (g.Light.maxColorComponent <= 0.01f) continue;
                 float shown = g.Seen * (g.Facing == Vector3.zero ? 1f : Mathf.Clamp01(Vector3.Dot(g.Facing, (eye - g.World).normalized) * 3f));
-                if (shown > 0f) Offer(new Near { World = g.World, Light = g.Light * shown }, eye, level, down, edge, whole, most);
+                if (shown > 0f) Offer(new Near { World = g.World, Light = g.Light * shown, Worth = g.Light.maxColorComponent * shown }, eye, level, down, edge, whole, most);
             }
             float last = _best[most].Score, night = CityLights.Night;
             int count = 0;
@@ -167,8 +176,8 @@ namespace Afterfall.Presentation
                 Near n = _best[count];
                 float weight = night * Mathf.Clamp01((n.Score - last) / Mathf.Max(1e-6f, n.Score * 0.35f));
                 _at[count] = n.World.FromWorld();
-                float half2 = n.Along.sqrMagnitude;
-                _along[count] = new Vector4(n.Along.x, n.Along.y, n.Along.z, half2 > 0f ? 1f / half2 : 0f);
+                // Above zero for a front, and how much of it burns and shows.
+                _along[count] = new Vector4(n.Along.x, n.Tall, n.Along.z, n.Tall > 0f ? Mathf.Clamp(n.Worth * weight * 0.25f, 0.001f, 1f) : 0f);
                 _light[count] = n.Light * weight;
             }
             Shown = count;
@@ -183,9 +192,10 @@ namespace Afterfall.Presentation
                 float side = Mathf.InverseLerp(edge, whole, Vector2.Dot(way, level) / Mathf.Sqrt(d2));
                 if (side <= 0f) return;
                 n.Light *= side;
+                n.Worth *= side;
             }
             // Farther off a streak is as bright but smaller.
-            n.Score = n.Light.maxColorComponent / (60f + d2) * Mathf.Clamp01((Farthest * Farthest - d2) / (0.4f * Farthest * Farthest));
+            n.Score = n.Worth / (60f + d2) * Mathf.Clamp01((Farthest * Farthest - d2) / (0.4f * Farthest * Farthest));
             if (n.Score <= _best[most].Score) return;
             int at = most;
             for (; at > 0 && _best[at - 1].Score < n.Score; at--) _best[at] = _best[at - 1];

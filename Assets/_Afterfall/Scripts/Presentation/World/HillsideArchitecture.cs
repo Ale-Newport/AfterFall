@@ -54,8 +54,10 @@ namespace Afterfall.Presentation
             use == Programme.Store || use == Programme.Pub || use == Programme.MarketHall;
 
         // All pieces are part of the same vertex-coloured facade mesh. No objects per window. Without "windows" every bay counts as having one.
+        // far: only what makes the outline. ribbed: with it the ribs, corner strips and bands of a tower, a few dozen boxes, so that it does
+        // not turn into a plain slab a block away.
         internal static void Build(MeshBuilder mesh, int style, float width, float depth, float top, int floors,
-            bool pitched, Programme use, WallWindows windows, bool far = false)
+            bool pitched, Programme use, WallWindows windows, bool far = false, bool ribbed = false)
         {
             float x = width * .5f, z = depth * .5f;
             // Nothing is hung where there is no window to hang it on.
@@ -69,7 +71,8 @@ namespace Afterfall.Presentation
                 mesh.Box(new Vector3(px, py, pz), new Vector3(w, h, d));
             }
             int finish = (style >> 8) & 7;
-            if (!far && floors >= 2)
+            bool slab = far && !(ribbed && floors >= 9);
+            if (!slab && floors >= 2)
             {
                 // Separate the return elevations by address. The horizontal trim stays
                 // between the upper window head and the slab, even on the narrowest lot.
@@ -176,7 +179,7 @@ namespace Afterfall.Presentation
                         }
                 }
             }
-            if (!far && floors >= 2)
+            if (!slab && floors >= 2)
             {
                 // Give party walls and the ends of blocks a street-facing elevation
                 // too. These mouldings stop above the pavement and below the eaves.
@@ -271,7 +274,7 @@ namespace Afterfall.Presentation
                     Panel(accent, -x * .58f, top + 2, 0, 4, 5.7f, depth * .75f);
                     Panel(Rail, -x * .58f, top + 4.9f, 0, 5.2f, .5f, depth * .82f);
                 }
-                if (far) return;
+                if (slab) return;
                 // Fins and spandrels sit at the slab and bay lines, clear of glazing.
                 for (int side = -1; side <= 1; side += 2)
                 {
