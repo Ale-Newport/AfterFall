@@ -387,6 +387,7 @@ namespace Afterfall.Tests
                 var size = FurnitureBox.Dimensions(id);
                 Assert.AreEqual(definition.SizeX, size.Width, .001f, id);
                 Assert.AreEqual(definition.SizeZ, size.Depth, .001f, id);
+                Assert.AreEqual(Math.Max(1f, definition.SizeY), FurnitureBox.Height(id), .001f, id);
             }
         }
 

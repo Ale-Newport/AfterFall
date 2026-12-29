@@ -288,16 +288,15 @@ namespace Afterfall.Domain.World
             }
             foreach (PlanDecor d in p.Decor)
             {
-                if (d.Kind == "picture")
-                {
-                    PlanWall w = BuildingPlans.WallBehind(p, d, out float along, out float gap);
-                    if (w == null || gap > BuildingPlans.PictureBack + 0.01f) Fail($"a picture on floor {d.Floor} at ({d.X:0.0}, {d.Z:0.0}) hangs on no wall");
-                    else if (BuildingPlans.OverOpening(w, along, BuildingPlans.PictureWidth)) Fail($"a picture on floor {d.Floor} at ({d.X:0.0}, {d.Z:0.0}) hangs in an opening");
-                }
+                if (d.Kind == "picture" && (!WallSpace.Picture(p, d, out _, out float gap) || gap > BuildingPlans.PictureBack + 0.01f))
+                    Fail($"a picture on floor {d.Floor} at ({d.X:0.0}, {d.Z:0.0}) hangs on no wall");
                 if (Flat(d.Kind)) continue;
                 if (p.RoomAt(d.Floor, d.X, d.Z) == null) Fail($"a {d.Kind} on floor {d.Floor} at ({d.X:0.0}, {d.Z:0.0}) is not in a room");
                 CheckClear(p, d.Floor, d.X, d.Z, "a " + d.Kind, Fail);
             }
+
+            // Walls: nothing hangs over anything else.
+            foreach (string clash in WallSpace.Clashes(p)) Fail(clash);
 
             // What each kind of room needs.
             foreach (PlanRoom r in p.Rooms)
