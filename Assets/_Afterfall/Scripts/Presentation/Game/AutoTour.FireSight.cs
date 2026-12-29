@@ -96,6 +96,19 @@ namespace Afterfall.Presentation
             StandAndLook(gc, Ground(gc, at + new Vector3(0f, 0f, 8f)), at + new Vector3(0f, 1.4f, -20f));
             yield return Seconds(1f);
             yield return Moment("fire_86_before_the_smoke_looking_in");
+            // Two clouds, one before the other, hide what the simulation adds up of both.
+            Structure second = GoesOff(gc, "smoke_bomb", Ground(gc, at + new Vector3(-2.5f, 0f, 4f)));
+            yield return UntilOff(second);
+            yield return Pass(4f);
+            Time.captureDeltaTime = 0f;
+            foreach (float left in new[] { 4f, 2.5f, 1.5f })
+            {
+                bomb.EndsAt = second.EndsAt = s.Now + left;
+                yield return null;
+                yield return CompareSight(gc, gc.Player.transform.position, them, $"of two bombs {left:0.0} s before their end");
+                yield return Moment($"fire_87_two_clouds_{left:0.0}s_left");
+            }
+            second.EndsAt = s.Now + 0.5;
             RemoveZombies(gc);
             bomb.EndsAt = s.Now + 0.5;
             Heal(gc);
@@ -192,10 +205,16 @@ namespace Afterfall.Presentation
             yield return Seconds(2f);
             Structure bomb = GoesOff(gc, "smoke_bomb", Ground(gc, at + new Vector3(-3.4f, 0f, 0f)));
             yield return UntilOff(bomb);
-            yield return Pass(8f, 0.04f);
+            // While part of the fence still stands free of it one sees it come over.
+            float poured = 0f;
+            foreach (float t in new[] { 0.5f, 1.2f, 8f })
+            {
+                yield return Pass(t - poured, 0.04f);
+                poured = t;
+                yield return Moment($"fire_90_smoke_over_a_fence_{t:0.0}s");
+            }
             Vector3 behind = Ground(gc, at + new Vector3(-3.4f, 0f, 3.2f));
             Check(s.Devices.SmokeAt(behind.ToSim()), "The smoke rolls over the fence: who stands behind it breathes it");
-            yield return Moment("fire_90_smoke_over_a_fence");
             PlaceCamera(gc, Ground(gc, at + new Vector3(-3f, 0f, 11f)) + Vector3.up * 1.7f, middle + Vector3.up * 1.2f, 60f);
             yield return Moment("fire_91_smoke_over_a_fence_from_behind");
             bomb.EndsAt = s.Now + 0.3;
