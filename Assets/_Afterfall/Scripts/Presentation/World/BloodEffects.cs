@@ -115,7 +115,8 @@ namespace Afterfall.Presentation
                 return;
             }
             _material = new Material(asset) { name = "Blood" };
-            _dropMaterial = new Material(asset) { name = "Blood drops" };
+            // After the painted panes of windows (2999) and glass, which write no depth and would be laid over drops before them.
+            _dropMaterial = new Material(asset) { name = "Blood drops", renderQueue = 3001 };
             // A hand or a shoe that lies in a pool is not painted over by it. Drops fly past anybody.
             _material.SetFloat("_People", (float)CompareFunction.NotEqual);
             FollowDepth();
