@@ -117,9 +117,10 @@ namespace Afterfall.Domain.World
             {
                 if (road.Rail) return;
                 float m = Margin + road.Width * 0.5f;
-                for (int i = 1; i < road.Points.Count; i++)
+                List<Vec3> points = road.Surface;
+                for (int i = 1; i < points.Count; i++)
                 {
-                    Vec3 a = road.Points[i - 1], b = road.Points[i];
+                    Vec3 a = points[i - 1], b = points[i];
                     if (Math.Max(a.X, b.X) < MinX - m || Math.Min(a.X, b.X) > MinX + Size + m ||
                         Math.Max(a.Z, b.Z) < MinZ - m || Math.Min(a.Z, b.Z) > MinZ + Size + m) continue;
                     var s = new StreetSegment(road, a, b);
@@ -433,12 +434,16 @@ namespace Afterfall.Domain.World
             bool ahead = false, left = false, right = false;
             foreach (Arm b in arms)
             {
-                if (b.Segment == a.Segment || _segments[b.Segment].Half < 2.4f) continue;
+                StreetSegment way = _segments[b.Segment];
+                if (b.Segment == a.Segment || way.Half < 2.4f) continue;
+                if (way.Road.OneWay && !b.Start) continue; // everybody there comes towards one
                 float dot = -(a.Dx * b.Dx + a.Dz * b.Dz), side = -a.Dx * b.Dz + a.Dz * b.Dx; // relative to travelling towards the node
+                if (dot < -0.7f) continue; // back the way one came, down the other roadway
                 if (dot > 0.7f) ahead = true;
                 else if (side > 0f) left = true;
                 else right = true;
             }
+            if (left && right) return; // every way is open, or both turns and nothing ahead: nobody needs telling
             StreetArt art;
             bool mirrored = false;
             if (ahead && right) art = StreetArt.ArrowBoth;
@@ -448,12 +453,12 @@ namespace Afterfall.Domain.World
                 mirrored = true;
             }
             else if (ahead) art = StreetArt.ArrowAhead;
-            else if (left != right)
+            else if (left || right)
             {
                 art = StreetArt.ArrowTurn;
                 mirrored = left;
             }
-            else return; // both turns and nothing ahead: nobody needs telling
+            else return;
             float at = line + 7f, lane = s.Half * 0.5f;
             float x = ox + a.Dx * at - a.Dz * lane, z = oz + a.Dz * at + a.Dx * lane;
             if (Crossed(a.Segment, x, z, 2f) || OnCrossing(x, z, 2.5f)) return;

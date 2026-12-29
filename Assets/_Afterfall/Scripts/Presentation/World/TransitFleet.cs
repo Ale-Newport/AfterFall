@@ -75,7 +75,8 @@ namespace Afterfall.Presentation
             var eye = _game.CameraRig.Camera.transform.position;
             if (_coast.HasHillside)
             {
-                bool near = (eye - NorthbridgeJunction.Centre.ToUnity()).sqrMagnitude < 280 * 280;
+                // Its lamps hang on masts of the street: not before those stand (after a leap they come a moment later).
+                bool near = (eye - NorthbridgeJunction.Centre.ToUnity()).sqrMagnitude < 280 * 280 && (_game.Chunks == null || _game.Chunks.StandsAt(NorthbridgeJunction.Centre));
                 if (near && _signals == null) _signals = new JunctionLights(transform, _coast);
                 _signals?.Show(near, now, _game.Session.Traffic);
                 DistrictViews(now);

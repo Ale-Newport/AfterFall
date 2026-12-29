@@ -272,6 +272,45 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
+        /// Where a lane stops at the sea: concrete blocks in a row across it, none quite in line, and a striped board on two posts
+        /// behind them. +Z is towards the water; the drivers come from the other side.
+        /// </summary>
+        private static void LaneEnd(Transform t, Vector3 s)
+        {
+            PropKit.Spawn(t, PropKit.Cached($"prop:lane_end:{s.x:0.#}", kit => LaneEndKit(kit, s.x, s.y)));
+            ColliderBox(t, "Blocks", new Vector3(0f, s.y * 0.5f - 0.1f, 0f), new Vector3(s.x, s.y + 0.2f, s.z));
+        }
+
+        private static void LaneEndKit(PropKit kit, float width, float height)
+        {
+            MeshBuilder concrete = kit[Mat(Surface.Concrete, new Color(0.6f, 0.59f, 0.55f))];
+            MeshBuilder red = kit[RedPaint], white = kit[WhitePaint], steel = kit[Steel];
+            int n = Mathf.Max(3, Mathf.RoundToInt(width / 1.25f));
+            float step = width / n;
+            for (int i = 0; i < n; i++)
+            {
+                float x = (i + 0.5f) * step - width * 0.5f, h = height * (0.92f + 0.08f * PropGeo.Hash(1521, i));
+                var turn = Quaternion.Euler(0f, (PropGeo.Hash(1522, i) - 0.5f) * 11f, (PropGeo.Hash(1523, i) - 0.5f) * 3f);
+                var at = new Vector3(x, h * 0.5f - 0.15f, (PropGeo.Hash(1524, i) - 0.5f) * 0.16f);
+                concrete.Color = Vary(1525, i, 0.16f, 0.92f);
+                concrete.Box(at, new Vector3(step - 0.17f, h + 0.3f, 0.56f), turn, 0.045f);
+            }
+            // The board stands on the far side and looks over the blocks to whoever drives up.
+            const float board = 1.8f, middle = 1.12f, behind = 0.46f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                steel.Color = Vary(1526, side + 1, 0.1f);
+                steel.Box(new Vector3(side * board * 0.36f, 0.5f, behind), new Vector3(0.06f, 1.7f, 0.05f));
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                MeshBuilder paint = i % 2 == 0 ? red : white;
+                paint.Color = Tone(0.86f);
+                paint.Box(new Vector3((i - 2.5f) * board / 6f, middle, behind - 0.045f), new Vector3(board / 6f, 0.3f, 0.03f));
+            }
+        }
+
+        /// <summary>
         /// A station platform along +Z, its top at the local origin (level with the station's floor):
         /// a solid concrete slab reaching into the ground, a yellow safety line on the track's side
         /// (-X for variant 1, +X otherwise), and a canopy on posts over its middle (render-only).

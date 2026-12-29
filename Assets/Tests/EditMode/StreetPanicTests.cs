@@ -500,7 +500,7 @@ namespace Afterfall.Tests.EditMode
                 if (!g.Traffic.Active(car)) break;
                 Vec3 delta = z.Position - car.Vehicle.Position;
                 float ahead = delta.X * car.Forward.X + delta.Z * car.Forward.Z, lane = System.Math.Abs(delta.X * car.Forward.Z - delta.Z * car.Forward.X);
-                aside = System.Math.Max(aside, System.Math.Abs(car.Side));
+                aside = System.Math.Max(aside, System.Math.Abs(car.Side - car.Right));
                 if (System.Math.Abs(ahead) < 2.1f) closest = System.Math.Min(closest, lane);
             }
             Assert.Greater(aside, .6f, "It steered aside");

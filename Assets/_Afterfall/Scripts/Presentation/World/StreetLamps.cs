@@ -24,6 +24,9 @@ namespace Afterfall.Presentation
         public float Code;
 
         public LampKind Kind;
+
+        /// <summary>Of a shop's lamp: half the length of the windows it stands behind (m).</summary>
+        public float Half;
     }
 
     /// <summary>The lamps of a streamed chunk, known to <see cref="StreetLightPool"/> while the chunk stands.</summary>

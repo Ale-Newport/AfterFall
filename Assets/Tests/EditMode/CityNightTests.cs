@@ -4,6 +4,8 @@ using System.Diagnostics;
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.World;
+using Afterfall.Presentation;
+using Afterfall.Tests.EditMode;
 using NUnit.Framework;
 
 namespace Afterfall.Tests
@@ -447,6 +449,60 @@ namespace Afterfall.Tests
             Assert.That(NightStreets.MoonAmong(0f), Is.EqualTo((1f, 1f)), "an alley, the country and a fallen city keep their moon");
             (float m, float s) = NightStreets.MoonAmong(1f);
             Assert.That(m * deep * s, Is.LessThan(deep * 0.45f));
+        }
+
+        // A pavement on a clear night, on which lamps throw so much light: the moon and the sky of the hour, as the finished picture shows it.
+        private static float Pavement(float hour, float lamps, bool city)
+        {
+            double Linear(float c) => c <= 0.04045f ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+            SkyLook look = SkyPalette.Evaluate((float)(Math.Asin(SkyPalette.SunDirection(hour / 24f).y) * 180 / Math.PI));
+            float up = SkyPalette.MoonDirection(hour / 24f).y, high = city ? NightStreets.HighMoon(up) : 0f, eye = city ? NightStreets.Eye(lamps, 1f, 1f, 0f, high) : 0f;
+            (float late, float sky) = NightStreets.Late(high);
+            double moon = look.MoonIntensity * Math.Min(1f, up * 6f) * up * late * (city ? NightStreets.MoonAmong(1f).Moon : 1f);
+            double r = 0.29 * (Linear(SkyPalette.MoonLight.r) * moon + Linear(look.AmbientSky.r) * sky + lamps);
+            double g = 0.28 * (Linear(SkyPalette.MoonLight.g) * moon + Linear(look.AmbientSky.g) * sky + lamps * 0.53);
+            double b = 0.26 * (Linear(SkyPalette.MoonLight.b) * moon + Linear(look.AmbientSky.b) * sky + lamps * 0.2);
+            System.Numerics.Vector3 shown = PictureModel.Shown(r, g, b, (look.Exposure + eye, look.Contrast, look.Saturation, look.Temperature, look.Lift));
+            return (shown.X + shown.Y + shown.Z) / 3f;
+        }
+
+        [Test]
+        public void UnderAHighMoonTheLampsStillMakeTheStreet()
+        {
+            float Moon(float hour) => NightStreets.HighMoon(SkyPalette.MoonDirection(hour / 24f).y);
+            Assert.That(Moon(20f), Is.Zero, "at eight it grazes the ground");
+            Assert.That(Moon(5f), Is.Zero, "and at five again");
+            Assert.That(Moon(21f), Is.LessThan(0.2f), "at nine hardly anything changes");
+            Assert.That(Moon(1f), Is.EqualTo(1f));
+            Assert.That(NightStreets.Late(0f), Is.EqualTo((1f, 1f)));
+            for (float up = 0f; up < 0.7f; up += 0.01f)
+                Assert.That(NightStreets.HighMoon(up + 0.01f) - NightStreets.HighMoon(up), Is.InRange(0f, 0.06f), "it comes gradually");
+            float unlit = Pavement(1f, 0f, true), lit = Pavement(1f, 0.6f, true), before = Pavement(21f, 0f, true), country = Pavement(1f, 0f, false);
+            TestContext.WriteLine($"at one: unlit {unlit:0}, under a lamp {lit:0}, unlit at nine {before:0}, the country {country:0}");
+            Assert.That(unlit, Is.LessThan(before * 1.1f), "an unlit pavement at one is no brighter than at nine");
+            Assert.That(unlit, Is.GreaterThan(35f), "one still makes out what lies there");
+            Assert.That(lit, Is.GreaterThan(unlit * 1.5f), "and a lamp makes a pool of light");
+            Assert.That(country, Is.GreaterThan(unlit), "where no lamp burns the moon keeps all of its light");
+        }
+
+        [Test]
+        public void AnAlleyUnderAHighMoonNeedsAnEyeLessOpen()
+        {
+            Assert.That(NightStreets.Eye(0f, 1f, 1f, 0f, 1f), Is.InRange(NightStreets.Opens * 0.2f, NightStreets.Opens * 0.4f));
+            Assert.That(NightStreets.Eye(0.6f, 1f, 1f, 0f, 1f), Is.EqualTo(NightStreets.Eye(0.6f, 1f, 1f)), "under lamps nothing changes");
+            Assert.That(NightStreets.Eye(0f, 0f, 1f, 0f, 1f), Is.Zero, "nor in the country");
+        }
+
+        [Test]
+        public void ANarrowShopIsMirroredNoWiderThanItsGlass()
+        {
+            Assert.That(WetStreak.BayHalf * 2f, Is.EqualTo(BuildingPlans.DisplayWidth).Within(0.01f));
+            foreach (float front in new[] { 3f, 6f, 12f })
+            {
+                float Beside(float half, float beside) => WetStreak.Shown(front, beside, half, WetStreak.WindowMiddle, WetStreak.WindowTall, front * 1.5f, 1.7f);
+                Assert.That(Beside(WetStreak.BayHalf, 2.9f), Is.LessThan(Beside(WetStreak.WindowHalf, 2.9f) * 0.75f), $"{front} m before it, beside its glass");
+                Assert.That(Beside(WetStreak.BayHalf, 0f), Is.InRange(Beside(WetStreak.WindowHalf, 0f) * 0.55f, Beside(WetStreak.WindowHalf, 0f)), $"{front} m before it");
+            }
         }
 
         [Test]

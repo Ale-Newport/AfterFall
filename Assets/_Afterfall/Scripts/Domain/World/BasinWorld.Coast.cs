@@ -202,6 +202,7 @@ namespace Afterfall.Domain.World
                 AddToIndex(_segIndex, SegCell, a, b, route.Width / 2 + 12, _segs.Count);
                 _segs.Add(new Seg { A = a, B = b, HA = a.Y, HB = b.Y, Half = route.Width / 2, Rail = route.Rail, Paved = route.Paved, Kerbed = route.HasPavements });
             }
+            FindLaneEnds();
             PlanFinds();
         }
 
@@ -548,7 +549,9 @@ namespace Afterfall.Domain.World
             if (HasHillside) PlaceTownLamps(c);
             MixVehicles(c);
             if (HasHillside) PlaceServices(c);
+            LayWaysIn(c);
             PlaceRailEnds(c);
+            PlaceLaneEnds(c);
             PlantsOffThePaving(c);
         }
     }

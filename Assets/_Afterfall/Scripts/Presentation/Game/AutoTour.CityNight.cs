@@ -436,6 +436,7 @@ namespace Afterfall.Presentation
             Check(flat.Valid, "There is a flat over a lit street");
 
             float moonlit = 0f;
+            var evening = new Dictionary<string, float>();
             foreach (string sky in new[] { "dry", "rain" })
             {
                 if (sky == "rain")
@@ -453,6 +454,7 @@ namespace Afterfall.Presentation
                     RemoveZombies(gc);
                     yield return NightShot(gc, v.Name + "_" + sky, () => Aim(gc, v), 2f);
                     dimmest = Mathf.Min(dimmest, _sides);
+                    if (sky == "dry") evening[v.Name] = _bright;
                     yield return NightCost($"the {v.Name}, {sky}");
                     yield return MeasureFrames($"the {v.Name} by night, {sky}", 3f);
                 }
@@ -542,6 +544,16 @@ namespace Afterfall.Presentation
             Time.captureDeltaTime = 0f;
             gc.Session.Weather.Hold(WeatherKind.Clear);
             yield return Until(() => gc.Session.WeatherNow.Rain < 0.02f, 60f);
+            // The moon stands high at one in the morning: the lamps still make the street, and it looks no more like day than in the evening.
+            SkipTo(gc, 1.0);
+            gc.Wet.Settle();
+            gc.Mist.Settle();
+            foreach (NightView v in middle)
+            {
+                yield return NightShot(gc, v.Name + "_late", () => Aim(gc, v), 2f);
+                float before = evening[v.Name];
+                Check(_bright < before * 1.03f && _bright > before * 0.45f, $"The {v.Name} at one in the morning ({_bright:0.0}) is no brighter than in the evening ({before:0.0}), and one still sees it");
+            }
             SkipTo(gc, 5.45);
             gc.Wet.Settle();
             gc.Mist.Settle();

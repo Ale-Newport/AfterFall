@@ -26,6 +26,7 @@ namespace Afterfall.Presentation
         private static readonly int ObjectSpace = Shader.PropertyToID("_ObjectSpace");
         private static readonly int WindStrength = Shader.PropertyToID("_WindStrength");
         private static readonly int Cull = Shader.PropertyToID("_Cull");
+        private static readonly int Ribs = Shader.PropertyToID("_Ribs");
         private static readonly int LampHolder = Shader.PropertyToID("_HoldsLamp"), ThreadHolder = Shader.PropertyToID("_Threads");
 
         public static bool IsUrp => GraphicsSettings.currentRenderPipeline != null;
@@ -81,6 +82,7 @@ namespace Afterfall.Presentation
             float tiling = 1f / Mathf.Max(0.01f, surface.TileMeters * tileScale);
             m.SetTextureScale(BaseMap, new Vector2(tiling, tiling));
             m.SetFloat(BumpScale, surface.NormalStrength);
+            m.SetFloat(Ribs, surface.Ribs);
             m.SetFloat(OcclusionStrength, surface.CavityStrength);
             m.SetFloat(Smoothness, sm);
             m.SetFloat(Metallic, me);

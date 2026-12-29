@@ -76,6 +76,26 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void TheOneLampOfATrafficCar_LightsTheRoadLikeTheSurvivorsTwo([ValueSource(nameof(Bodies))] string visual)
+        {
+            (float height, _, _) = Lamp(visual);
+            // The end of its light is nearer: taken out of the longer reach and put in again.
+            double Road(double ahead, double aside)
+            {
+                double up = height + CarBeam.Raise, far = Math.Sqrt(ahead * ahead + aside * aside + up * up);
+                double End(double range) => Math.Pow(Math.Clamp(1.0 - Math.Pow(far / range, 4.0), 0.0, 1.0), 2.0);
+                return Ground(height, CarBeam.TrafficStrength, ahead, aside) / End(CarBeam.Range) * End(CarBeam.TrafficRange);
+            }
+            double most = 0.0, ten = Road(10.0, 0.0);
+            for (double ahead = 0.5; ahead < 12.0; ahead += 0.1)
+                for (double aside = -4.0; aside <= 4.0; aside += 0.5) most = Math.Max(most, Road(ahead, aside));
+            Assert.Less(most, 1.2, $"{visual}: no white patch before it");
+            Assert.Greater(Road(4.0, 0.0), ten * 0.6, $"{visual}: no dark hole either");
+            Assert.Greater(ten, 0.1, $"{visual}: one sees the road by it ({ten:0.00})");
+            Assert.Greater(Road(20.0, 0.0), ten * 0.08, $"{visual}: and where it leads");
+        }
+
+        [Test]
         public void TheRoad_ShowsNoSteps()
         {
             for (int x = 0; x < CarBeam.Size; x += 9)

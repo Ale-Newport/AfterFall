@@ -195,14 +195,14 @@ namespace Afterfall.Presentation
             var maximum = minimum.ToArray();
             var moved = new bool[crossing.Length];
             bool go = false, amber = false, stop = false, walk = false;
-            float deadline = Time.realtimeSinceStartup + 80;
+            float deadline = Time.realtimeSinceStartup + 125;
             var centre = layout.Ground(1360, 6970).ToUnity();
             var frame = Quaternion.Euler(0, NorthbridgeJunction.Heading(0), 0);
             camera.fieldOfView = 54;
             camera.transform.position = centre + frame * new Vector3(-5.3f, 2.45f, 20.8f);
             camera.transform.LookAt(centre + frame * new Vector3(-3.2f, 2.68f, 9.8f));
             double begun = game.Now;
-            while (Time.realtimeSinceStartup < deadline && game.Now - begun < 60)
+            while (Time.realtimeSinceStartup < deadline && game.Now - begun < 106)
             {
                 double phase = game.Now % NorthbridgeJunction.Cycle;
                 for (int i = 0; i < crossing.Length; i++)
@@ -221,7 +221,8 @@ namespace Afterfall.Presentation
                     stop = true;
                     yield return Capture("red");
                 }
-                if (!walk && phase > 38.6 && phase < 40.2)
+                // Without a van between the camera and the crossing, if one of the next lights has it so.
+                if (!walk && phase > 38.6 && phase < 40.2 && (game.Now - begun > 50 || OpenView(gc, camera.transform.position, centre + frame * new Vector3(-3.2f, 1.2f, 9.8f))))
                 {
                     walk = true;
                     yield return Capture("walk");

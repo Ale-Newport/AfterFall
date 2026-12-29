@@ -30,7 +30,7 @@ namespace Afterfall.Presentation
             Aim(gc, On(1012f, 3611f, 1.7f), On(1025f, 3639f, 0f), 61f);
             yield return Seconds(2f);
             yield return Capture("edges_1_along_the_pavement");
-            Aim(gc, On(998f, 3619f, 1.7f), On(998f, 3668f, 0.6f), 40f);
+            Aim(gc, On(998f, 3661f, 1.7f), On(998f, 3672f, 0.1f), 55f);
             yield return Seconds(1f);
             yield return Capture("edges_2_the_far_kerb");
             Aim(gc, On(1001f, 3606f, 34f), On(1028f, 3640f, 0f), 55f);
@@ -85,10 +85,31 @@ namespace Afterfall.Presentation
 
             // The far kerb again by the light of the lamps.
             SkipTo(gc, 22.5);
-            Aim(gc, On(998f, 3619f, 1.7f), On(998f, 3668f, 0.6f), 40f);
+            Aim(gc, On(998f, 3661f, 1.7f), On(998f, 3672f, 0.1f), 55f);
             yield return Seconds(4f);
             yield return Capture("edges_11_the_far_kerb_at_night");
             SkipTo(gc, 12.5);
+
+            // Drivers who meet on a wide street each keep to their own half.
+            yield return Visit(gc, On(946f, 3753f, 0f), "a wide street of the town");
+            yield return Until(() => gc.Streets.Settled, 60f);
+            Aim(gc, On(934f, 3757f, 2.2f), On(990f, 3759f, 0.6f), 50f);
+            yield return Until(() => gc.Session.Traffic.NearbyCars.Any(c => c.Right > 1f && Vec3.DistanceXZ(c.Vehicle.Position, new Vec3(966f, 0f, 3758f)) < 16f), 90f);
+            yield return Capture("edges_12_own_half");
+
+            // A lane that stops on the beach.
+            ChunkContent coast = gc.Session.World.Layout.EnsureChunk(WorldLayout.ChunkOf(2187f), WorldLayout.ChunkOf(2345f));
+            PropPlacement row = coast.Props.Where(p => p.Kind == BasinWorld.LaneEndKind).OrderBy(p => Vec3.DistanceXZ(p.Position, new Vec3(2187f, 0f, 2345f))).FirstOrDefault();
+            Check(row != null, "A lane that stops before the sea is closed");
+            if (row != null)
+            {
+                Vec3 on = WorldGenerator.Rotate(new Vec3(0f, 0f, 1f), row.Yaw), from = row.Position - on * 11f;
+                yield return Visit(gc, On(from.X, from.Z, 0f), "the end of a lane");
+                yield return Until(() => gc.Streets.Settled, 60f);
+                Aim(gc, On(from.X + on.Z * 1.5f, from.Z - on.X * 1.5f, 1.7f), On(row.Position.X, row.Position.Z, 0.7f), 55f);
+                yield return Seconds(2f);
+                yield return Capture("edges_13_lane_end");
+            }
 
             yield return RoadsideOaks(gc);
         }

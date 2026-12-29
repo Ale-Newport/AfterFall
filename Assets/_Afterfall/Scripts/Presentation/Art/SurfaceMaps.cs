@@ -48,9 +48,11 @@ namespace Afterfall.Presentation.Art
         public readonly Func<int, SurfaceMaps> Generate;
         /// <summary>Texture resolution (square, power of two).</summary>
         public readonly int Resolution;
+        /// <summary>Of corrugated sheet: its ribs in one repeat, below 0 if they lie level. The shader lets them go where the picture is too coarse for them.</summary>
+        public readonly int Ribs;
 
         public Surface(string key, float tileMeters, Func<int, SurfaceMaps> generate, float smoothness = 0.2f, float metallic = 0f,
-            float normalStrength = 1f, float cavityStrength = 0.8f, int resolution = 256)
+            float normalStrength = 1f, float cavityStrength = 0.8f, int resolution = 256, int ribs = 0)
         {
             Key = key;
             TileMeters = tileMeters;
@@ -60,6 +62,7 @@ namespace Afterfall.Presentation.Art
             NormalStrength = normalStrength;
             CavityStrength = cavityStrength;
             Resolution = resolution;
+            Ribs = ribs;
         }
 
         public override string ToString() => Key;
@@ -82,7 +85,7 @@ namespace Afterfall.Presentation.Art
         public static readonly Surface Metal = new Surface("metal", 1f, TextureSynth.Metal, 0.55f, 0.85f, 0.4f, 0.5f);
         public static readonly Surface PaintedMetal = new Surface("painted_metal", 1.5f, TextureSynth.PaintedMetal, 0.42f, 0.25f, 0.5f, 0.6f);
         public static readonly Surface Rust = new Surface("rust", 1.5f, TextureSynth.Rust, 0.15f, 0.35f, 0.9f, 0.8f);
-        public static readonly Surface Corrugated = new Surface("corrugated", 1.2f, TextureSynth.Corrugated, 0.35f, 0.5f, 1.4f, 0.7f);
+        public static readonly Surface Corrugated = new Surface("corrugated", 1.2f, TextureSynth.Corrugated, 0.35f, 0.5f, 1.4f, 0.7f, ribs: TextureSynth.SheetRibs);
         public static readonly Surface Shingles = new Surface("shingles", 2f, TextureSynth.Shingles, 0.12f, 0f, 1.2f, 1f);
         public static readonly Surface Fabric = new Surface("fabric", 0.4f, TextureSynth.Fabric, 0.1f, 0f, 0.8f, 0.6f, 128);
         public static readonly Surface Tarp = new Surface("tarp", 1.2f, TextureSynth.Tarp, 0.1f, 0f, 0.7f, 0.6f);

@@ -94,7 +94,18 @@ Shader "Afterfall/CityGlow"
                 // Falls off all the way out, so that no disc shows.
                 half wide = exp(-sqrt(r2) * 5.5h) * edge * (0.42h + 0.75h * (half)_AfterfallNightAir.x);
                 half halo = wide + exp(-r2 * 85.0h) * 1.9h;
-                half shape = input.pool > 0.5h ? edge * edge * edge * 0.2h : halo;
+                half shape = halo;
+                if (input.pool > 0.5h)
+                {
+                    shape = edge * edge * edge * 0.2h;
+                    if (_Near.y > 0.0)
+                    {
+                        // A car's: from the bumper on, where it is brightest, wider and fainter ahead.
+                        half ahead = input.corner.x * 0.5h + 0.5h, aside = input.corner.y / lerp(0.45h, 1.0h, saturate(ahead * 1.8h));
+                        half beam = saturate(1.0h - aside * aside) * (1.0h - ahead);
+                        shape = beam * beam * smoothstep(0.0h, 0.08h, ahead) * 0.24h;
+                    }
+                }
                 return half4(input.light * (shape * (half)AfterfallPastClouds(input.positionCS)), 0.0h);
             }
             ENDHLSL

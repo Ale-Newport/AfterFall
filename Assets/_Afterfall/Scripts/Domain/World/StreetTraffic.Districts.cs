@@ -268,6 +268,7 @@ namespace Afterfall.Domain.World
                 if (area.HasPedestrian && _world.TrafficDelays.TryGetValue(area.Key, out double phase) && phase < 2) area.Restore(phase);
                 _districts.Add(area);
             }
+            Agree(_districts);
             _services = new Car[count];
             _passages = new Passage[count][];
             int old = NorthbridgeLanes.Circuits.Length;
@@ -315,11 +316,14 @@ namespace Afterfall.Domain.World
             // Nobody looks at a crossing that drops out, so it must not stay closed. Those still near are looked at again before a car moves.
             foreach (var area in _near) area.Held = false;
             _near.Clear();
+            foreach (var car in _running)
+                if (!car.Route.Near(eye, 305)) LeaveLane(car);
             _running.Clear();
             foreach (var area in _districts)
                 if (Vec3.DistanceXZ(eye, area.A) < 365) _near.Add(area);
             foreach (var car in _locals)
                 if (car.Route.Near(eye, 305)) _running.Add(car);
+            SettleLanes(eye);
         }
 
         // Filter world collections once per step. A vehicle checks obstacles within
@@ -404,8 +408,9 @@ namespace Afterfall.Domain.World
             float more = car.Overhang;
             car.YieldTo(eye, _world.Player.InVehicle ? 2.65f : 1.55f, more + (_world.Player.InVehicle ? 6.3f + Driven() : 4.2f));
             foreach (var person in _people) car.YieldTo(person, 1.55f, 4.2f + more);
+            Vec3 driven = AtWheel;
             foreach (var parked in _parked)
-                if (!car.Clears(parked.At, 2.35f)) car.YieldTo(parked.At, 2.35f, 5.8f + more + parked.Overhang);
+                if (!car.Clears(parked.At, 2.35f)) car.YieldTo(parked.At.Equals(driven) ? driven : parked.At + car.FromRound, 2.35f, 5.8f + more + parked.Overhang);
             foreach (var area in _near)
             {
                 if (!area.Walking) continue;
@@ -446,6 +451,7 @@ namespace Afterfall.Domain.World
                 float old = car.Metres;
                 if (car.Hold < 1 || car.Sliding) car.Place(_basin, car.Cursor - car.Phase);
                 car.Speed = ((car.Metres - old + car.Route.Length) % car.Route.Length) / dt;
+                KeepLane(car, eye, dt);
             }
         }
     }

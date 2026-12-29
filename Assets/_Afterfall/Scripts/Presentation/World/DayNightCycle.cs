@@ -93,7 +93,7 @@ namespace Afterfall.Presentation
             if (weather.Cloud > 0f || weather.Flash > 0f || weather.Wet > 0f) look = SkyPalette.ApplyWeather(look, weather.Cloud, weather.Rain, weather.Storm, weather.Flash, weather.Wet);
             FallenSky.Tint(ref look);
             CityLights.Publish(elevation, timeOfDay01, weather.Storm);
-            CityNight.Tint(ref look);
+            CityNight.Tint(ref look, toMoon.y);
             SkyRig.CloudCover = Mathf.Lerp(0.42f, 0.97f, Mathf.Clamp01((weather.Cloud - 0.15f) / 0.85f));
             SkyRig.CloudDrift = 1f + 3f * weather.Storm;
 

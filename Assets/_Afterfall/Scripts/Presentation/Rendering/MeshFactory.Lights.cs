@@ -71,7 +71,8 @@ namespace Afterfall.Presentation
                 m.Halo(Lamp(f.RearLamps, s == 0 ? CarLight.TailLeft : CarLight.TailRight) + Vector3.back * 0.08f, Vector3.back, 0.32f);
             }
             m.Color = new Color(1f, 0.92f, 0.78f, 0.9f);
-            m.LightPool(new Vector3(0f, 0.06f, f.Nose + 8f), Vector3.forward * 8.5f, Vector3.right * 3.1f);
+            // It begins under the bumper; the shader lets it spread and fade ahead.
+            m.LightPool(new Vector3(0f, 0.06f, f.Nose + 8.2f), Vector3.forward * 8.5f, Vector3.right * 3.1f);
             return m.Build("car glow");
         });
     }

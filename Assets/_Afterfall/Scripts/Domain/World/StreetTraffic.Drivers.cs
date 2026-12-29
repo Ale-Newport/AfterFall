@@ -37,9 +37,6 @@ namespace Afterfall.Domain.World
 
         public sealed partial class Car
         {
-            /// <summary>Metres to the right of its lane: around something, or up on the kerb.</summary>
-            public float Side { get; internal set; }
-
             /// <summary>Degrees the nose points off the lane while it moves aside.</summary>
             internal float Lean;
 
@@ -55,7 +52,11 @@ namespace Afterfall.Domain.World
         private DriverNerve Unsettle(Car car)
         {
             if (car.Nerve != null) return car.Nerve;
-            car.Nerve = new DriverNerve { Car = car };
+            // From here on the driver steers by hand, beginning where the car is.
+            var nerve = new DriverNerve { Car = car, Side = car.Side, Lean = car.Lean + car.Drifting };
+            car.Nerve = nerve;
+            car.Side = nerve.Side;
+            car.Lean = nerve.Lean;
             _fall.Drivers[car.Vehicle.SeedKey] = car.Nerve;
             return car.Nerve;
         }
@@ -116,7 +117,7 @@ namespace Afterfall.Domain.World
                         if (now >= n.Until) Compose(n, now);
                         break;
                     case DriverMood.Calm:
-                        if (now >= n.Until && Math.Abs(n.Side) < .01f && Math.Abs(n.Lean) < .1f) _composed.Add(kv.Key);
+                        if (now >= n.Until && Math.Abs(n.Side - car.Right) < .01f && Math.Abs(n.Lean - car.Slant) < .1f) _composed.Add(kv.Key);
                         break;
                 }
             }
@@ -126,6 +127,7 @@ namespace Afterfall.Domain.World
                 {
                     car.Nerve = null;
                     car.Side = car.Lean = 0;
+                    if (car.Slot >= Capacity) Replace(car);
                 }
                 _fall.Drivers.Remove(key);
             }
@@ -308,7 +310,7 @@ namespace Afterfall.Domain.World
             DriverNerve n = car.Nerve;
             DriverMood mood = n?.Mood ?? DriverMood.Calm;
             bool leaving = mood == DriverMood.Bail || mood == DriverMood.Park;
-            float aside = 0;
+            float aside = car.Right;
             if (leaving) aside = KerbSide;
             else if (_infected.Count > 0 || _fall.People.Count > 0) aside = Around(car);
             if (_sirens.Count > 0 && !leaving) aside = GiveWay(car, aside, dt);
@@ -319,11 +321,7 @@ namespace Afterfall.Domain.World
 
             Crawl(car, now);
             car.Sliding = false;
-            if (aside == 0 && car.Side == 0 && car.Lean == 0)
-            {
-                if (n != null) n.Speed = car.Speed;
-                return;
-            }
+            if (n == null && aside == car.Side) return;
             n = Unsettle(car);
             n.Speed = car.Speed;
             // Quick while it rolls. A stopped car can still straighten up, or two that met nose to nose would never part.
@@ -334,7 +332,6 @@ namespace Afterfall.Domain.World
             car.Side += move;
             car.Lean += (Math.Max(-18f, Math.Min(18f, turn)) - car.Lean) * Math.Min(1f, (float)dt * 6f);
             if (move == 0 && Math.Abs(car.Lean) < .05f) car.Lean = 0;
-            if (Math.Abs(car.Side) < 1e-4f && aside == 0) car.Side = 0;
             n.Side = car.Side;
             n.Lean = car.Lean;
         }
@@ -345,19 +342,20 @@ namespace Afterfall.Domain.World
             car.Hold = Math.Max(car.Hold, 1 - speed / 8.8);
         }
 
-        /// <summary>The least the car must move aside to pass what stands in its lane ahead; 0 when the lane is clear or nothing helps.</summary>
+        /// <summary>How far aside of its round the car can pass what stands in its lane ahead, moving as little as it must; on its own half when the lane is clear or nothing helps.</summary>
         private float Around(Car car)
         {
             _lanes.Clear();
             foreach (Hazard z in _infected) InLane(car, z.At);
             foreach (StreetPerson p in _fall.People)
                 if (p.InStreet) InLane(car, p.At);
-            if (_lanes.Count == 0) return 0;
-            float best = 0, cost = float.MaxValue;
+            float own = car.Right;
+            if (_lanes.Count == 0) return own;
+            float best = own, cost = float.MaxValue;
             for (int i = -1; i < _lanes.Count * 2; i++)
             {
-                float side = i < 0 ? 0 : _lanes[i / 2] + ((i & 1) == 0 ? -SwerveRoom : SwerveRoom);
-                float c = Math.Abs(side) + .4f * Math.Abs(side - car.Side);
+                float side = i < 0 ? own : _lanes[i / 2] + ((i & 1) == 0 ? -SwerveRoom : SwerveRoom);
+                float c = Math.Abs(side - own) + .4f * Math.Abs(side - car.Side);
                 if (Math.Abs(side) > SwerveRoom || c >= cost) continue;
                 bool clear = true;
                 foreach (float lane in _lanes)

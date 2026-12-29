@@ -311,10 +311,11 @@ namespace Afterfall.Presentation
             {
                 float x = front.Bays[i], pair = i + 1 < front.Bays.Count ? front.Bays[i + 1] : x;
                 if (!Within(front, x)) continue;
-                if (Within(front, pair) && pair - x < 3.7f) x = (x + pair) * 0.5f;
-                lamps.Add(new StreetLamp { Position = glow.Matrix.MultiplyPoint3x4(new Vector3(x, 2.95f, z - 2.3f)), Towards = glow.Matrix.MultiplyVector(Vector3.forward), Colour = colour, Code = code, Kind = LampKind.Shop });
+                bool two = pair > x && Within(front, pair) && pair - x < 3.7f;
+                if (two) x = (x + pair) * 0.5f;
+                lamps.Add(new StreetLamp { Position = glow.Matrix.MultiplyPoint3x4(new Vector3(x, 2.95f, z - 2.3f)), Towards = glow.Matrix.MultiplyVector(Vector3.forward), Colour = colour, Code = code, Kind = LampKind.Shop, Half = two ? WetStreak.WindowHalf : WetStreak.BayHalf });
                 glow.Color = new Color(colour.r * .8f, colour.g * .8f, colour.b * .8f, code);
-                glow.LightPool(new Vector3(x, 0.08f, z + 1.6f), Vector3.right * 4.4f, Vector3.forward * 3.2f);
+                glow.LightPool(new Vector3(x, 0.08f, z + 1.6f), Vector3.right * (two ? 4.4f : 2.9f), Vector3.forward * 3.2f);
             }
         }
 

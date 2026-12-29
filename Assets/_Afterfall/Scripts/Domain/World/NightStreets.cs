@@ -38,14 +38,15 @@ namespace Afterfall.Domain.World
         /// <summary>
         /// How many stops the eye opens (above 0) or closes for the light around it out of doors at night. <paramref name="city"/> is how
         /// much light there is about (<see cref="About"/>), 0 to 1: away from the city nothing changes, however dark it is.
-        /// <paramref name="cloud"/> hides the moon, by which one makes out the shapes in an alley.
+        /// <paramref name="cloud"/> hides the moon, by which one makes out the shapes in an alley. When it stands high the eye needs
+        /// to open less (<paramref name="high"/>: <see cref="HighMoon"/>).
         /// </summary>
-        public static float Eye(float light, float city, float night, float cloud = 0f)
+        public static float Eye(float light, float city, float night, float cloud = 0f, float high = 0f)
         {
             float about = Clamp(city) * Clamp(night);
             if (about <= 0f) return 0f;
             double stops = Math.Log(Math.Max(light, 0.004f) / Even, 2);
-            return about * (float)(stops > 0 ? -Closes * Math.Min(1, stops / 2.6) : Opens * (1f - (1f - Moonless) * Clamp(cloud)) * Math.Min(1, -stops / 3.2));
+            return about * (float)(stops > 0 ? -Closes * Math.Min(1, stops / 2.6) : Opens * (1f - (1f - Moonless) * Clamp(cloud)) * (1f - 0.7f * Clamp(high)) * Math.Min(1, -stops / 3.2));
         }
 
         /// <summary>
@@ -67,6 +68,23 @@ namespace Afterfall.Domain.World
         /// where it does not a street stays as bright together as it was.
         /// </summary>
         public static (float Moon, float Shadow) MoonAmong(float lamps) => (1f - 0.18f * Clamp(lamps), 1f - 0.52f * Clamp(lamps));
+
+        /// <summary>
+        /// How much the moon, standing so high (the sine of its height), would drown the lamps of a lit city: not at all through the
+        /// evening and before dawn, when it only grazes the ground, and wholly around midnight, when it falls straight into the streets.
+        /// </summary>
+        public static float HighMoon(float up)
+        {
+            float t = Clamp((up - 0.3f) / 0.3f);
+            return t * t * (3f - 2f * t);
+        }
+
+        /// <summary>
+        /// What is left of the moon and of the light of the sky in a lit city under a <see cref="HighMoon"/>. An eye used to lamps does
+        /// not see by the moon: with all of it a street at one in the morning would look like a dull day, and no lamp would make a pool
+        /// of light. Out in the country, after the fall and without power the night keeps both.
+        /// </summary>
+        public static (float Moon, float Sky) Late(float high) => (1f - 0.78f * Clamp(high), 1f - 0.28f * Clamp(high));
 
         /// <summary>
         /// How much the air scatters of a lamp's light, 0 on a dry clear night to 1 in fog or a downpour. <paramref name="mist"/>: the

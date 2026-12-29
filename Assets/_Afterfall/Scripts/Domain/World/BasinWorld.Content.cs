@@ -162,6 +162,7 @@ namespace Afterfall.Domain.World
                 PopulateNature(layout, c, rng, Node);
                 PopulateInteriors(layout, c);
                 if (_parcelRevision >= 2) PopulateAtlas(c);
+                LayWaysIn(c);
                 MixVehicles(c);
                 if (_districtLinks && c.Z == 52 && (c.X == 101 || c.X == 103)) FitLanding(layout, c);
                 if (_parcelRevision >= 3)

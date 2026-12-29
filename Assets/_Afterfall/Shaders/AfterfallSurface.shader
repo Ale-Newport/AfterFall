@@ -22,6 +22,7 @@ Shader "Afterfall/Surface"
         _Cutoff("Unused alpha cutoff", Range(0, 1)) = 0.5
         _HoldsLamp("Beside a lamp: its post or housing, or what somebody carries", Float) = 0
         _Threads("Has wires that must not break up from afar", Float) = 0
+        _Ribs("Ribs of a corrugated sheet in one repeat (below 0: level ones)", Float) = 0
     }
 
     SubShader

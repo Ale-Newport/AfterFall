@@ -19,6 +19,9 @@ namespace Afterfall.Presentation.Art
         /// <summary>The strength of each of a car's two lamps, and of a quad bike's only one.</summary>
         public const float Strength = 600f, QuadStrength = 1000f;
 
+        /// <summary>The same light for a car of the traffic: one lamp stands for both and reaches less far, since a few of them share a street.</summary>
+        public const float TrafficStrength = 700f, TrafficRange = 45f;
+
         /// <summary>From here on up all of the light goes out (degrees below the horizon; ten and a half meters ahead of a lamp one meter up).</summary>
         public const float Full = 5.5f;
 

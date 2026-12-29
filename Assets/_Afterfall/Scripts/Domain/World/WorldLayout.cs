@@ -208,6 +208,12 @@ namespace Afterfall.Domain.World
         public string StreetClass { get; set; } = "";
         public long SourceWay { get; set; }
         public bool OneWay { get; set; }
+
+        /// <summary>Where its surface lies if not along its points (<see cref="BasinWorld"/>'s ways in end at a door); empty where none is laid.</summary>
+        public List<Vec3> Laid { get; set; }
+
+        /// <summary>The line its surface is painted along.</summary>
+        public List<Vec3> Surface => Laid ?? Points;
         public bool Airside => StreetClass == "runway" || StreetClass == "taxiway" || StreetClass == "apron";
         public bool FootOnly => StreetClass == "footway" || StreetClass == "pedestrian" ||
             StreetClass == "path" || StreetClass == "cycleway" || StreetClass == "entrance";

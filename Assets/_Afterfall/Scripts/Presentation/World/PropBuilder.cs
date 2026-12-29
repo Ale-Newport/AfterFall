@@ -54,6 +54,7 @@ namespace Afterfall.Presentation
                 case "landing": Landing(t); break;
                 case "rail": Rail(t, s, p.Variant); break;
                 case BasinWorld.RailEndKind: RailEnd(t); break;
+                case BasinWorld.LaneEndKind: LaneEnd(t, s); break;
                 case BasinWorld.RankKind: break; // painted on the ground (WorldBuilder)
                 case "platform": Platform(t, s, p.Variant); break;
                 default:
@@ -2672,12 +2673,35 @@ namespace Afterfall.Presentation
                 bedStep[i] = 0.06f + PropGeo.Hash(seed + 4, i) * 0.22f;
                 blockLen[i] = 2.2f + PropGeo.Hash(seed + 5, i) * 3.5f;
             }
-            int sections = Mathf.Max(8, Mathf.RoundToInt(s.x / 0.9f));
+            // How far a bed's block stands out at a place along the ridge.
+            float Out(int bed, int side, float x)
+            {
+                int block = Mathf.FloorToInt((x + halfL + PropGeo.Hash(seed + 6, bed) * blockLen[bed]) / blockLen[bed]);
+                float roll = PropGeo.Hash(seed + 7 + side, bed * 131 + block);
+                return (roll - 0.5f) * 0.6f - (roll < 0.12f ? 0.45f : 0f);
+            }
+            bool Steps(float a, float b)
+            {
+                for (int i = 0; i < bedCount && beds[i] < height * 1.1f; i++)
+                    if (Mathf.Abs(Out(i, 1, a) - Out(i, 1, b)) > 0.08f || Mathf.Abs(Out(i, -1, a) - Out(i, -1, b)) > 0.08f) return true;
+                return false;
+            }
+            // Where one block ends the next begins a hand's breadth on: a joint in the rock. Over a whole section the step would be a
+            // slanted face as wide as a door, lit unlike the rock beside it though its cracks run on.
+            const float joint = 0.05f;
+            int stretches = Mathf.Max(8, Mathf.RoundToInt(s.x / 0.9f));
+            var cuts = new List<(float X, float Block)>();
+            for (int k = 0; k <= stretches; k++)
+            {
+                float x = -halfL + s.x * k / stretches, before = -halfL + s.x * (k - 1) / stretches;
+                if (k > 0 && Steps(before, x)) cuts.Add((x - joint, before));
+                cuts.Add((x, x));
+            }
+            int sections = cuts.Count - 1;
             var profiles = new List<Vector3[]>();
             var colours = new List<Color[]>();
-            for (int k = 0; k <= sections; k++)
+            foreach ((float x, float own) in cuts)
             {
-                float x = -halfL + s.x * k / sections;
                 float taper = PropGeo.Smooth(0f, 5f, Mathf.Min(x + halfL, halfL - x));
                 float topY = height * (0.82f + 0.22f * PropGeo.Fbm(new Vector3(x * 0.08f, 0f, 3.1f), seed)) * Mathf.Lerp(0.2f, 1f, taper);
                 float depth = halfD * Mathf.Lerp(0.45f, 1f, taper);
@@ -2698,11 +2722,8 @@ namespace Afterfall.Presentation
                             face.Add(last);
                             continue;
                         }
-                        int block = Mathf.FloorToInt((x + halfL + PropGeo.Hash(seed + 6, i) * blockLen[i]) / blockLen[i]);
-                        float roll = PropGeo.Hash(seed + 7 + side, i * 131 + block);
-                        float blockOff = (roll - 0.5f) * 0.6f - (roll < 0.12f ? 0.45f : 0f);
                         if (i > 0) d -= bedStep[i];
-                        float face0 = Mathf.Max(0.35f, d + blockOff + (PropGeo.Noise(new Vector3(x * 0.3f, i * 2.7f, side * 4f), seed + 3) - 0.5f) * 0.2f);
+                        float face0 = Mathf.Max(0.35f, d + Out(i, side, own) + (PropGeo.Noise(new Vector3(x * 0.3f, i * 2.7f, side * 4f), seed + 3) - 0.5f) * 0.2f);
                         float lean = 0.04f + PropGeo.Hash(seed + 8, i) * 0.1f;
                         face.Add(new Vector3(x, y0 + 0.04f, side * (face0 - 0.14f)));
                         face.Add(new Vector3(x, y0 + 0.16f, side * face0));

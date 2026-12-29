@@ -515,8 +515,24 @@ namespace Afterfall.Tests.EditMode
                     if (now == 96) Assert.Less(d, .6f);
                 }
             }
-            Assert.AreEqual(4, stopped.Count);
             Assert.AreEqual(4, passed.Count);
+            // Where the lights before this junction let nobody through too early, somebody comes at red only if he is kept up on the way.
+            foreach (var late in cars.Where(c => c.Route.Arm >= 0 && !stopped.Contains(c.Route.Arm)).GroupBy(c => c.Route.Arm).ToArray())
+            {
+                int arm = late.Key;
+                double from = double.MaxValue;
+                for (int tick = 0; tick < 2400 && !stopped.Contains(arm); tick++)
+                {
+                    if (from == double.MaxValue && late.Any(c => c.ToStop > 6 && c.ToStop < 12 && c.Speed > 3)) from = game.Now;
+                    var first = late.OrderBy(c => c.ToStop).First();
+                    game.Player.Position = game.Now >= from && game.Now < from + 14 ? first.Vehicle.Position + first.Forward * 5 : w.Layout.Ground(1379, 6956);
+                    w.Clock.Advance(.25);
+                    game.Traffic.Step(.25);
+                    foreach (var c in late)
+                        if (c.ToStop < .2f && c.Speed < .1f && NorthbridgeJunction.Signal(arm, game.Now) == NorthbridgeJunction.Light.Red) stopped.Add(arm);
+                }
+            }
+            Assert.AreEqual(4, stopped.Count);
         }
 
         [Test]

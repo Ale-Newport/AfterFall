@@ -36,6 +36,8 @@ namespace Afterfall.Presentation
             Unhurt(gc);
             StandAndLook(gc, here.ToUnity(), down.ToUnity());
             // They come with the streets around, a moment after the survivor.
+            yield return Until(() => gc.Chunks == null || gc.Chunks.CompleteAround(heart.ToUnity().ToWorld(), 130f), P(40f));
+            Check(gc.Chunks == null || gc.Chunks.CompleteAround(heart.ToUnity().ToWorld(), 130f), "The avenue stands with everything on it before its people are looked at");
             yield return Until(() => Named().Count > 6, 40);
             int everyone = Named().Count + traffic.Nearby.Count(d => d.HasPedestrian && Vec3.DistanceXZ(d.A, heart) < 60);
             yield return Until(() => Out() >= everyone - 1, 60);
