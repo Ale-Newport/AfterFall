@@ -88,9 +88,9 @@ namespace Afterfall.Presentation.UI
             _carried = bagHead.Put(UiKit.Text("", "muted", "pane-facts"));
             _bag = Grid(work, PlayerState.BackpackSlots, PlayerState.HotbarSize, (sl, e) => Load(sl.Index, e.shiftKey));
             _onBackHead = work.Put(UiKit.Text("", "subtitle"));
-            _onBack = Grid(work, PlayerState.HotbarSize * 4, 0, (sl, e) => Load(PlayerState.BackpackSlots + sl.Index, e.shiftKey));
-            AddNote(s.Machine != null ? "Click a stack in your backpack to load it, or one in the machine to take it out; shift-click loads half of it."
-                : "Click a stack in your backpack to put it in, or the fuel to take it out; shift-click puts in half of it.");
+            _onBack = Grid(work, PlayerState.HotbarSize * 4, 0, (sl, e) => Load(Gc.Session.Player.Inventory.SlotCount + sl.Index, e.shiftKey));
+            AddNote(s.Machine != null ? "Click a stack you carry to load it, or one in the machine to take it out; shift-click loads half of it."
+                : "Click a stack you carry to put it in, or the fuel to take it out; shift-click puts in half of it.");
         }
 
         private static string Title(GameController gc, EntityId id)
