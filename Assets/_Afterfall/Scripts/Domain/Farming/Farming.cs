@@ -44,6 +44,9 @@ namespace Afterfall.Domain.Farming
     public struct CropPlan
     {
         public string Crop;
+
+        /// <summary>The name of the plant, as it stands in the field.</summary>
+        public string Plant;
         public float GrowSeconds;
         public int YieldMin;
         public int YieldMax;
@@ -110,7 +113,7 @@ namespace Afterfall.Domain.Farming
                 bool wasReady = s.Crop.Ready;
                 float rate = s.Crop.Fertilized ? FertileGrowth : 1f;
                 s.Crop.Growth = Math.Min(1f, s.Crop.Growth + (float)(dt * rate / plan.GrowSeconds));
-                if (!wasReady && s.Crop.Ready) _bus?.Publish(new Notification($"{_content.Items.NameOf(plan.Crop)} ready to harvest.", Severity.Success));
+                if (!wasReady && s.Crop.Ready) _bus?.Publish(new Notification($"{plan.Plant} ready to harvest.", Severity.Success));
             }
         }
 
@@ -120,14 +123,14 @@ namespace Afterfall.Domain.Farming
             if (spec != null && !string.IsNullOrEmpty(seedId) && seedId == spec.SeedItem && !string.IsNullOrEmpty(spec.CropItem))
                 return new CropPlan
                 {
-                    Crop = spec.CropItem, GrowSeconds = spec.GrowSeconds, YieldMin = spec.YieldMin, YieldMax = spec.YieldMax,
+                    Crop = spec.CropItem, Plant = _content.Items.NameOf(spec.CropItem), GrowSeconds = spec.GrowSeconds, YieldMin = spec.YieldMin, YieldMax = spec.YieldMax,
                     SeedMin = spec.SeedReturnMin, SeedMax = spec.SeedReturnMax, Form = "leafy"
                 };
             if (string.IsNullOrEmpty(seedId) || !_content.Items.TryGet(seedId, out ItemDefinition def) || def.Seed == null) return default;
             SeedStats seed = def.Seed;
             return new CropPlan
             {
-                Crop = seed.Crop, GrowSeconds = seed.GrowSeconds, YieldMin = seed.YieldMin, YieldMax = seed.YieldMax,
+                Crop = seed.Crop, Plant = string.IsNullOrEmpty(seed.Plant) ? _content.Items.NameOf(seed.Crop) : seed.Plant, GrowSeconds = seed.GrowSeconds, YieldMin = seed.YieldMin, YieldMax = seed.YieldMax,
                 SeedMin = seed.SeedReturnMin, SeedMax = seed.SeedReturnMax, Reap = seed.Reap, Form = string.IsNullOrEmpty(seed.Form) ? "leafy" : seed.Form
             };
         }

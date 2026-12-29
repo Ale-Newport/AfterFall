@@ -228,6 +228,7 @@
   ],
   "seed": {
    "crop": "barley_sheaf",
+   "plant": "Barley",
    "growSeconds": 1140,
    "yieldMin": 3,
    "yieldMax": 6,
@@ -2892,6 +2893,7 @@
   ],
   "seed": {
    "crop": "hemp_bundle",
+   "plant": "Hemp",
    "growSeconds": 1200,
    "yieldMin": 3,
    "yieldMax": 5,
@@ -3735,6 +3737,7 @@
   ],
   "seed": {
    "crop": "mint_herb",
+   "plant": "Mint",
    "growSeconds": 600,
    "yieldMin": 2,
    "yieldMax": 4,
@@ -4650,6 +4653,7 @@
   ],
   "seed": {
    "crop": "rye_sheaf",
+   "plant": "Rye",
    "growSeconds": 1200,
    "yieldMin": 3,
    "yieldMax": 6,
@@ -5501,6 +5505,7 @@
   ],
   "seed": {
    "crop": "sunflower_head",
+   "plant": "Sunflowers",
    "growSeconds": 1320,
    "yieldMin": 1,
    "yieldMax": 2,
@@ -5768,6 +5773,7 @@
   ],
   "seed": {
    "crop": "tobacco",
+   "plant": "Tobacco",
    "growSeconds": 1200,
    "yieldMin": 2,
    "yieldMax": 3,
@@ -6172,6 +6178,7 @@
   ],
   "seed": {
    "crop": "wheat_sheaf",
+   "plant": "Wheat",
    "growSeconds": 1200,
    "yieldMin": 3,
    "yieldMax": 6,

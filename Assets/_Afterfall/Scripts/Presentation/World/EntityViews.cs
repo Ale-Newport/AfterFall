@@ -677,7 +677,7 @@ namespace Afterfall.Presentation
                 Afterfall.Domain.Farming.CropPlan plan = gc.Session.Farming.PlanOf(s);
                 ItemCatalog items = gc.Session.Content.Items;
                 Inventory inv = gc.Session.Player.Inventory;
-                string crop = items.NameOf(plan.Valid ? plan.Crop : Def.Farm.CropItem);
+                string crop = plan.Valid ? plan.Plant : items.NameOf(Def.Farm.CropItem);
                 string water = s.Crop.Irrigated ? "irrigated" : $"soil water {s.Crop.Water:0}%";
                 string care = (s.Crop.Fertilized ? " · fertilized" : "") + (s.Crop.Mulched ? " · mulched" : "") + (s.Crop.Protected ? " · sprayed" : "");
                 if (!s.Crop.Planted)

@@ -1,6 +1,7 @@
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Events;
 using Afterfall.Domain.Farming;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
@@ -37,6 +38,26 @@ namespace Afterfall.Tests
                 Assert.IsTrue(TestSupport.Content.Items.Contains(d.Seed.Crop), $"{d.Id} grows {d.Seed.Crop}");
                 Assert.Greater(d.Seed.GrowSeconds, 0f);
             }
+        }
+
+        [Test]
+        public void WhatStandsInTheField_IsThePlant_AndNotWhatIsCutFromIt()
+        {
+            GameSession s = Farm(out Structure bed);
+            FarmSpec spec = s.Content.Building("planter_bed").Farm;
+            foreach ((string seed, string plant) in new[] { ("wheat_seed", "Wheat"), ("barley_seed", "Barley"), ("rye_seed", "Rye"), ("hemp_seed", "Hemp"), ("sunflower_seeds", "Sunflowers"), ("tobacco_seed", "Tobacco"), ("mint_seed", "Mint"), ("cabbage_seed", "Cabbage") })
+                Assert.AreEqual(plant, s.Farming.Plan(seed, spec).Plant, seed);
+            Assert.AreEqual(s.Content.Items.NameOf(spec.CropItem), s.Farming.Plan(spec.SeedItem, spec).Plant);
+            foreach (ItemDefinition d in s.Content.Items.All.Where(d => d.Seed != null))
+                foreach (string cut in new[] { "Sheaf", "Bundle", "Head", "Leaves" })
+                    Assert.IsFalse(s.Farming.Plan(d.Id, spec).Plant.Split(' ').Contains(cut), d.Id);
+            string said = "";
+            s.Events.Subscribe<Notification>(n => said += n.Message + " ");
+            s.Player.Inventory.TryAdd("wheat_seed", 1);
+            Assert.IsTrue(s.PlantCrop(bed.Id, "wheat_seed").Ok);
+            bed.Crop.Growth = 0.9999f;
+            s.Farming.Tick(5.0);
+            StringAssert.Contains("Wheat ready to harvest.", said);
         }
 
         [Test]

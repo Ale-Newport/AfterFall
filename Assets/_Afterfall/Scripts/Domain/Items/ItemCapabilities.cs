@@ -322,6 +322,9 @@ namespace Afterfall.Domain.Items
         /// <summary>The item harvested (a cabbage, a wheat sheaf, roses).</summary>
         public string Crop { get; set; } = "";
 
+        /// <summary>What stands in the field, where that is not called like what is cut from it: "Wheat" and its sheaves.</summary>
+        public string Plant { get; set; } = "";
+
         /// <summary>Seconds of watered growth from planting to harvest.</summary>
         public float GrowSeconds { get; set; } = 900f;
 
