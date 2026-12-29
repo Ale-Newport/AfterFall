@@ -50,8 +50,11 @@ namespace Afterfall.Presentation
         {
             public bool Used, Open, Pool;
             public Vector3 At, Normal, Along;
-            /// <summary>Half the cell in metres, along and across; how far spread (a pool), seconds old, share not washed off.</summary>
-            public float Length, Width, Grown, Age, Left;
+            /// <summary>
+            /// Half the cell in metres, along and across; how far over its surface it colors what is there (<see cref="StainReach"/>); how
+            /// far spread (a pool), seconds old, share not washed off.
+            /// </summary>
+            public float Length, Width, Over, Grown, Age, Left;
             public int Cell;
         }
 
@@ -72,7 +75,7 @@ namespace Afterfall.Presentation
 
         private GameController _gc;
         private Mesh _mesh;
-        private Material _material;
+        private Material _material, _dropMaterial;
         private Texture2D _shapes;
         private Task<byte[]> _sheet;
         private GameObject _shown;
@@ -112,18 +115,18 @@ namespace Afterfall.Presentation
                 return;
             }
             _material = new Material(asset) { name = "Blood" };
+            _dropMaterial = new Material(asset) { name = "Blood drops" };
+            // A hand or a shoe that lies in a pool is not painted over by it. Drops fly past anybody.
+            _material.SetFloat("_People", (float)CompareFunction.NotEqual);
             FollowDepth();
             _sheet = Task.Run(BloodAtlas.Generate);
 
             // The six sides of a box, outsides outward; a drop is the underside alone, which is the side the shader draws.
             int[] box = { 0, 1, 3, 0, 3, 2, 4, 7, 5, 4, 6, 7, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3 };
             for (int i = 0; i < BoxIndices; i += 3) Outward(box, i);
-            var indices = new int[Stains * BoxIndices + Drops * DropIndices];
-            int n = 0;
-            for (int s = 0; s < Stains; s++)
-                for (int i = 0; i < BoxIndices; i++) indices[n++] = s * 8 + box[i];
-            for (int d = 0; d < Drops; d++)
-                for (int i = 0; i < DropIndices; i++) indices[n++] = FirstDrop + d * 4 + box[i];
+            int[] stains = new int[Stains * BoxIndices], drops = new int[Drops * DropIndices];
+            for (int i = 0; i < stains.Length; i++) stains[i] = i / BoxIndices * 8 + box[i % BoxIndices];
+            for (int i = 0; i < drops.Length; i++) drops[i] = FirstDrop + i / DropIndices * 4 + box[i % DropIndices];
             for (int v = 0; v < Vertices; v++)
             {
                 int c = v < FirstDrop ? v & 7 : (v - FirstDrop) & 3;
@@ -136,9 +139,12 @@ namespace Afterfall.Presentation
                 new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.Float32, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord2, VertexAttributeFormat.Float32, 4),
                 new VertexAttributeDescriptor(VertexAttribute.TexCoord3, VertexAttributeFormat.Float32, 4));
             _mesh.SetVertexBufferData(_corners, 0, 0, Vertices, 0, Quiet);
-            _mesh.SetIndices(indices, MeshTopology.Triangles, 0, false);
+            _mesh.subMeshCount = 2;
+            _mesh.SetIndices(stains, MeshTopology.Triangles, 0, false);
+            _mesh.SetIndices(drops, MeshTopology.Triangles, 1, false);
             _shown = Shapes.Mesh(transform, "Stains and drops", _mesh, _material, Vector3.zero, null, false);
             var r = _shown.GetComponent<MeshRenderer>();
+            r.sharedMaterials = new[] { _material, _dropMaterial };
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.motionVectorGenerationMode = MotionVectorGenerationMode.Camera;
             _shown.SetActive(false);
@@ -164,8 +170,14 @@ namespace Afterfall.Presentation
             bool depth = HasDepth();
             if (depth == _depth) return;
             _depth = depth;
-            _material.SetFloat("_Flat", depth ? 0f : 1f);
-            _material.SetFloat("_DepthTest", (float)(depth ? CompareFunction.Always : CompareFunction.LessEqual));
+            Follow(_material, depth);
+            Follow(_dropMaterial, depth);
+        }
+
+        private static void Follow(Material m, bool depth)
+        {
+            m.SetFloat("_Flat", depth ? 0f : 1f);
+            m.SetFloat("_DepthTest", (float)(depth ? CompareFunction.Always : CompareFunction.LessEqual));
         }
 
         private static bool HasDepth()
@@ -181,6 +193,7 @@ namespace Afterfall.Presentation
         {
             Destroy(_mesh);
             Destroy(_material);
+            Destroy(_dropMaterial);
             Destroy(_shapes);
         }
 
@@ -255,7 +268,30 @@ namespace Afterfall.Presentation
             int made = Lay(floor, slope ? down : Random.onUnitSphere, cell, slope ? cell * 0.74f : cell * Random.Range(0.8f, 1f), BloodAtlas.Pool + Random.Range(0, BloodAtlas.Pools));
             _stains[made].Pool = true;
             _stains[made].Grown = 0.06f;
+            _stains[made].Over = Uneven(floor, cell * 0.4f, _stains[made].Over);
             Show(made);
+        }
+
+        /// <summary>How far a pool of this radius has to reach over its middle to lie on all of the ground there.</summary>
+        private static float Uneven(RaycastHit middle, float radius, float over)
+        {
+            Vector3 x = Vector3.ProjectOnPlane(Vector3.right, middle.normal).normalized, z = Vector3.Cross(x, middle.normal);
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * Mathf.PI * 0.25f;
+                Vector3 at = middle.point + (x * Mathf.Cos(a) + z * Mathf.Sin(a)) * radius;
+                if (Physics.Raycast(at + middle.normal * 0.2f, -middle.normal, out RaycastHit there, 0.4f, Layers.SolidMask, QueryTriggerInteraction.Ignore) && Takes(there.collider))
+                    over = StainReach.With(over, Vector3.Dot(there.point - middle.point, middle.normal));
+            }
+            return over;
+        }
+
+        /// <summary>How far a stain reaches over the place it lies on: further where the stones of a kerb rise beside it.</summary>
+        private float Rise(RaycastHit on, float radius)
+        {
+            if (on.collider.gameObject.layer != Layers.Terrain) return StainReach.Least;
+            Vector3 at = on.point.ToWorld();
+            return StainReach.Beside(_gc.Session.World.Layout.KerbAt(at.x, at.z), radius);
         }
 
         /// <summary>With nothing on show the object comes to where the fight is: far from the world's own origin a stain has no millimetres.</summary>
@@ -328,7 +364,7 @@ namespace Afterfall.Presentation
             Vector3 lies = Vector3.ProjectOnPlane(along, on.normal);
             s = new Stain
             {
-                Used = true, At = transform.InverseTransformPoint(on.point), Normal = on.normal, Length = length * 0.5f, Width = width * 0.5f, Grown = 1f, Left = 1f, Cell = cell,
+                Used = true, At = transform.InverseTransformPoint(on.point), Normal = on.normal, Length = length * 0.5f, Width = width * 0.5f, Over = Rise(on, length * 0.5f), Grown = 1f, Left = 1f, Cell = cell,
                 Along = lies.sqrMagnitude > 1e-4f ? lies.normalized : Vector3.Cross(on.normal, Mathf.Abs(on.normal.x) < 0.8f ? Vector3.right : Vector3.forward).normalized,
                 Open = !Physics.Raycast(on.point + on.normal * 0.1f, Vector3.up, 30f, Layers.SolidMask, QueryTriggerInteraction.Ignore)
             };
@@ -450,10 +486,9 @@ namespace Afterfall.Presentation
             // A pool spreads by lowering the limit at which its shape ends; drying pulls every rim in a little.
             float spread = s.Pool ? Mathf.Lerp(0.5f, 1f, s.Grown) : 1f, dry = Mathf.Clamp01(s.Age / DrySeconds);
             float limit = (s.Pool ? Mathf.Lerp(0.8f, 0.5f, s.Grown) : 0.5f) + (1f - s.Left) * 0.25f;
-            float deep = s.Pool ? 0.13f : 0.09f;
             var middle = new Vector4(s.At.x, s.At.y, s.At.z, s.Length * spread);
             var along = new Vector4(s.Along.x, s.Along.y, s.Along.z, s.Width * spread);
-            var normal = new Vector4(s.Normal.x, s.Normal.y, s.Normal.z, deep);
+            var normal = new Vector4(s.Normal.x, s.Normal.y, s.Normal.z, s.Over);
             var kind = new Vector4(s.Cell, limit, Mathf.Sqrt(dry), Mathf.Clamp01(s.Left * 1.5f));
             for (int k = index * 8, end = k + 8; k < end; k++)
             {

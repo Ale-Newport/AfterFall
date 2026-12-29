@@ -97,9 +97,11 @@ Shader "Afterfall/Flames"
                 float hidden = 1.0;
                 if (_AfterfallFireLook.y > 0.5)
                 {
-                    // Where a card cuts a log or the ground it fades out instead of ending in a line.
+                    // Where a card cuts a log, a body or the ground it fades out instead of ending in a line: to nothing, for a flame is many
+                    // times as bright as what it stands on, and over a longer way where it is higher.
                     float behind = LinearEyeDepth(SampleSceneDepth(GetNormalizedScreenSpaceUV(input.positionCS)), _ZBufferParams);
-                    hidden = saturate((behind - input.positionCS.w) / 0.12 + 0.15);
+                    float soft = clamp(size.y * 0.4, 0.1, 0.16);
+                    hidden = smoothstep(0.0, soft, behind - input.positionCS.w);
                 }
                 float4 result;
                 if (kind < 0.5)

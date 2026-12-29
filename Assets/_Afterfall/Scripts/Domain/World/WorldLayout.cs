@@ -866,6 +866,27 @@ namespace Afterfall.Domain.World
             return NearAny(Roads, x, z, metres);
         }
 
+        /// <summary>
+        /// Metres from a place to the nearest kerb, negative on the carriageway before it: the outline that <see cref="StreetPlan"/>
+        /// lays its stones along. More than any distance where no street with kerbs is near.
+        /// </summary>
+        public float KerbAt(float x, float z)
+        {
+            StreetEdge edge = StreetEdge.Far;
+            if (Chunks is BasinWorld basin) basin.AddKerbs(ref edge, x, z);
+            // A street that a chunk made for itself may run along its border.
+            const float reach = 12f;
+            for (int cz = ChunkOf(z - reach); cz <= ChunkOf(z + reach); cz++)
+                for (int cx = ChunkOf(x - reach); cx <= ChunkOf(x + reach); cx++)
+                {
+                    ChunkContent c = GetChunk(cx, cz);
+                    if (c == null) continue;
+                    foreach (RoadPath r in c.Streets)
+                        for (int i = 0; r.HasPavements && !r.Rail && i + 1 < r.Points.Count; i++) edge.Add(new StreetSegment(r, r.Points[i], r.Points[i + 1]), x, z);
+                }
+            return edge.Value;
+        }
+
         internal static bool NearAny(List<RoadPath> roads, float x, float z, float metres)
         {
             foreach (RoadPath r in roads)

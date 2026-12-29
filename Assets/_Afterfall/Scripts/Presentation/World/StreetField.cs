@@ -70,6 +70,22 @@ namespace Afterfall.Presentation
 
         internal bool Settled => _work == null && _shown != null && _have == _wanted;
 
+        /// <summary>
+        /// The light lies in the streets within so many metres of a place in the world as it will stay: worked out for the lamps of every
+        /// chunk that stands there, and faded in. Those farther out may still come. At once where none burn.
+        /// </summary>
+        internal bool LiesAround(Vector3 world, float metres)
+        {
+            if (CityLights.Grid <= 0f) return true;
+            foreach (LampField field in LampField.Loaded)
+            {
+                if (field.Lamps == null || !Near(field, world, metres + PostReach + WorldLayout.ChunkSize * 0.5f)) continue;
+                ChunkContent content = Of(field);
+                if (_shown == null || _fade < 1f || content != null && !_shown.Chunks.Contains(content)) return false;
+            }
+            return true;
+        }
+
         internal static void Clear()
         {
             Shader.SetGlobalVector(AreaId, Vector4.zero);
@@ -141,6 +157,13 @@ namespace Afterfall.Presentation
             Start(world);
         }
 
+        private ChunkContent Of(LampField field)
+        {
+            Vector3 at = field.transform.position.ToWorld();
+            const float half = WorldLayout.ChunkSize * 0.5f;
+            return _layout.GetChunk(WorldLayout.ChunkOf(at.x + half), WorldLayout.ChunkOf(at.z + half));
+        }
+
         private static bool Near(LampField field, Vector3 world, float within)
         {
             Vector3 at = field.transform.position.ToWorld();
@@ -162,7 +185,7 @@ namespace Afterfall.Presentation
             {
                 if (field.Lamps == null || !Near(field, world, half + chunk)) continue;
                 Vector3 at = field.transform.position.ToWorld();
-                ChunkContent content = _layout.GetChunk(WorldLayout.ChunkOf(at.x + chunk * 0.5f), WorldLayout.ChunkOf(at.z + chunk * 0.5f));
+                ChunkContent content = Of(field);
                 if (content != null) job.Chunks.Add(content);
                 foreach (StreetLamp lamp in field.Lamps)
                     if (Source(lamp, at, out StreetSource source)) job.Lamps.Add(source);
