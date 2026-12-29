@@ -267,6 +267,7 @@ namespace Afterfall.Domain.World
                 if (area.HasPedestrian && _world.TrafficDelays.TryGetValue(area.Key, out double phase) && phase < 2) area.Restore(phase);
                 _districts.Add(area);
             }
+            Agree(_districts);
             _services = new Car[count];
             _passages = new Passage[count][];
             int old = NorthbridgeLanes.Circuits.Length;
