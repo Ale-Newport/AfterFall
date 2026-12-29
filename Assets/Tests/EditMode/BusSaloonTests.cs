@@ -139,6 +139,14 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void TheBoardOverTheDoorCanBeRead()
+        {
+            // In the picture from where one walks up to the post a metre is 42 pixels long, and a stroke is 0.155 of a letter's height.
+            foreach (string name in new[] { "EVACUATION", "NORTHBRIDGE", "GULLHAVEN", "MILLBROOK", "FREIGHT END" })
+                Assert.Greater(SignLetters.Fit(name, BusSaloon.DoorSign, BusSaloon.SignCap) * 0.155f * 42f, 1f, name);
+        }
+
+        [Test]
         public void TheyStandInARowAndLeanBack()
         {
             foreach ((float from, float to, int most) in new[] { (-3.395f, -2.405f, 2), (-1.075f, -0.085f, 2), (0.065f, 0.575f, 1), (1.245f, 2.235f, 2), (2.405f, 3.395f, 0) })

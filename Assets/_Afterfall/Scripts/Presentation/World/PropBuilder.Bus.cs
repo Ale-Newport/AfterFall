@@ -70,8 +70,8 @@ namespace Afterfall.Presentation
                 trim.Box(new Vector3(BusSide + .06f, 1.5f, BusDoor + s * .07f), new Vector3(.03f, .5f, .025f));
             }
             trim.Box(new Vector3(BusSide - .02f, .47f, BusDoor), new Vector3(.1f, .05f, BusDoorHalf * 2));
-            // The board over the door says where it goes, too.
-            black.Box(new Vector3(BusSide, 2.7f, BusDoor), new Vector3(.05f, .22f, 1.1f));
+            // The board over the door says where it goes, too, as large as those at the ends.
+            black.Box(new Vector3(BusSide, 2.7f, BusDoor), new Vector3(.05f, .28f, BusSaloon.DoorSign + .1f));
             // The third brake lamp, dark until it burns (BusBrakes).
             kit[RedPaint].Box(new Vector3(0, BusThird, -BusEnd), new Vector3(.42f, .07f, .02f));
         }
@@ -207,9 +207,9 @@ namespace Afterfall.Presentation
         {
             var m = new MeshBuilder { Color = new Color(1f, .62f, .12f, .9f) };
             string name = to.ToUpperInvariant();
-            Lettering(m, name, new Vector3(0, 2.7f, BusEnd + .03f), Vector3.forward, .17f, 1.6f);
-            Lettering(m, name, new Vector3(0, 2.7f, -BusEnd - .03f), Vector3.back, .17f, 1.6f);
-            Lettering(m, name, new Vector3(BusSide + .03f, 2.7f, BusDoor), Vector3.right, .12f, 1f);
+            Lettering(m, name, new Vector3(0, 2.7f, BusEnd + .03f), Vector3.forward, BusSaloon.SignCap, 1.6f);
+            Lettering(m, name, new Vector3(0, 2.7f, -BusEnd - .03f), Vector3.back, BusSaloon.SignCap, 1.6f);
+            Lettering(m, name, new Vector3(BusSide + .03f, 2.7f, BusDoor), Vector3.right, BusSaloon.SignCap, BusSaloon.DoorSign);
             return m.Build("bus sign");
         });
 

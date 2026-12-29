@@ -39,6 +39,12 @@ namespace Afterfall.Presentation.Art
         public static readonly Vector3 Tail = new Vector3(0.16f, 0.002f, 0.001f), Marker = new Vector3(0.17f, 0.027f, 0f);
 
         /// <summary>
+        /// The letters that say where it goes, on the boards at its ends and over the door, and how long the name over the door may be (m):
+        /// read from across a square, where a stroke of them is still a pixel thick.
+        /// </summary>
+        public const float SignCap = 0.17f, DoorSign = 1.45f;
+
+        /// <summary>
         /// What the windows throw on the road at either side: a band as long as they are, its middle so far from that of the bus, half its
         /// length and half its width (m). The lamps hang under the ceiling, so their light comes down over the sill some way off.
         /// </summary>
