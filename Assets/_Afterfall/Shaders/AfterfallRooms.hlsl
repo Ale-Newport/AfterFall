@@ -115,11 +115,13 @@ half3 AfterfallThroughCloth(float3 positionWS, half3 face)
 }
 
 // The glow of a ceiling lamp's glass (CityLook.RoomLamp).
-half3 AfterfallRoomLampGlow(float3 positionWS)
+half3 AfterfallRoomLampGlow(float3 positionWS, out half lit)
 {
     half4 day, lamps;
+    lit = 0.0h; // 1 while it burns
     if (_RoomCount == 0 || !AfterfallRoomMaps(positionWS - float3(0.0, 0.3, 0.0), day, lamps)) return half3(0.0h, 0.0h, 0.0h);
-    return AfterfallRoomLampColour(lamps.a) * smoothstep(0.3h, 0.5h, lamps.x) * 1.7h;
+    lit = smoothstep(0.3h, 0.5h, lamps.x);
+    return AfterfallRoomLampColour(lamps.a) * lit * 1.7h;
 }
 
 #endif

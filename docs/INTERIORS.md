@@ -21,7 +21,8 @@ Room names are shown to the player (`BuildingPlan.RoomAt`), and furniture is cho
 - every door fixture hangs in a doorway;
 - every piece of furniture stands in a room, out of every doorway and the clear floor either side of it (0.85 m), and off every stair flight (rugs, pictures and the lift are exempt);
 - bedrooms have a bed, bathrooms a toilet, kitchens somewhere to cook or keep food;
-- a picture hangs flat against a wall and not across a doorway (`BuildingPlans.HangPictures` sees to it when a plan is made);
+- nothing hangs over anything else: `WallSpace` knows what has each stretch of wall, on both of its faces (openings with their casings, walls that meet it, stairs, furniture before it, what is fitted over a stove, a basin or a kitchen's units, boards, coats, prints and pictures). `BuildingPlans.HangPictures` asks it when a plan is made and takes down what has no room (its number in the list stays, because saves know the furniture by it), and `PlanBuilder` asks it for what comes with a piece of furniture;
+- what is fixed to a wall lies against it (`WallSpace.Fixed`: pictures, boards, coat racks, pigeonholes, the doors of the elevator): with room behind it, its back is a black crevice to whoever looks along the wall;
 - every flight rises through a hole in the floor above, is gentler than 35° and at least 1.4 m wide, and stays inside the building.
 
 `InteriorTests` runs the checks on the three apartment blocks, a supermarket, blocks of flats of every height, every city building in eight basin chunks and the first three stations: 975 buildings of 11 kinds and about 74 000 rooms pass with no problem. The test also checks the apartments' graph (front door → stair hall → stairs → the top flat's bathroom, no open-plan links in a walled building) and that the checks catch a bricked-up doorway (an unreachable bathroom and a door left outside any doorway) and a sofa standing in the entrance.

@@ -40,6 +40,24 @@ namespace Afterfall.Tests
             Assert.That(towardsZ, Is.EqualTo(0f).Within(0.1f));
         }
 
+        /// <summary>The light at a wall's foot and over a window comes from no single point of the glass: a wall lit so would be black.</summary>
+        [Test]
+        public void RightBesideAWindowTheLightComesFromAllRound()
+        {
+            RoomLightMap m = RoomLight.Daylight(TwoRooms(false), 0);
+            float last = 0f;
+            foreach (float x in new[] { -4.7f, -4.4f, -4.1f })
+            {
+                m.At(x, 0f, out float towardsX, out float towardsZ);
+                float way = (float)Math.Sqrt(towardsX * towardsX + towardsZ * towardsZ);
+                Assert.That(way, Is.GreaterThan(last - 0.02f), $"{x}");
+                Assert.That(way, Is.LessThan(1.2f * (x + 5f) + 0.1f), $"{x}");
+                last = way;
+            }
+            m.At(-3.4f, 0f, out float into, out _);
+            Assert.That(into, Is.LessThan(-0.4f), "and farther in from the window");
+        }
+
         [Test]
         public void WallsKeepLightInAndDoorwaysLetSomeThrough()
         {

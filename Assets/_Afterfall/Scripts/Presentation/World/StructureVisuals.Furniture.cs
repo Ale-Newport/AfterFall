@@ -90,6 +90,12 @@ namespace Afterfall.Presentation
                 k.Span(S.Metal, new Vector3(x1 - 0.1f, 0.88f, -t * 0.5f - 0.002f), new Vector3(x1 - 0.06f, 0.94f, t * 0.5f + 0.002f), brass);
             }
             k.EndGroup();
+
+            // The stops the leaf shuts against, on the side it does not open to: nobody sees through along its edges.
+            float stop = -t * 0.5f - 0.002f;
+            k.Span(S.Paint, new Vector3(-hx + 0.045f, 0f, -sz * 0.5f), new Vector3(x0 + 0.016f, sy - 0.045f, stop), frame, 0.004f);
+            k.Span(S.Paint, new Vector3(x1 - 0.016f, 0f, -sz * 0.5f), new Vector3(hx - 0.045f, sy - 0.045f, stop), frame, 0.004f);
+            k.Span(S.Paint, new Vector3(x0 + 0.016f, h - 0.016f, -sz * 0.5f), new Vector3(x1 - 0.016f, sy - 0.045f, stop), frame, 0.004f);
         }
 
         /// <summary>A shop counter: a wooden cabinet with a laminate top and a till.</summary>

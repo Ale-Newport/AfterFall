@@ -58,6 +58,21 @@ namespace Afterfall.Domain.World
             }
         }
 
+        /// <summary>How high an interactive piece reaches. Those of up to a meter count as one: nothing hangs that low.</summary>
+        public static float Height(string id)
+        {
+            switch (id)
+            {
+                case "loot_wardrobe":
+                case "loot_bookshelf": return 2f;
+                case "loot_locker": return 1.9f;
+                case "loot_fridge": return 1.8f;
+                case "loot_shelf": return 1.6f;
+                case "loot_medcab": return 1.2f;
+                default: return 1f;
+            }
+        }
+
         public static FurnitureBox Body(float x, float z, float width, float depth, int side) =>
             (side & 1) == 0 ? new FurnitureBox(x, z, width, depth) : new FurnitureBox(x, z, depth, width);
 

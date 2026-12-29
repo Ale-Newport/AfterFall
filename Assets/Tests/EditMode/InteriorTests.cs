@@ -88,12 +88,89 @@ namespace Afterfall.Tests
             Assert.Greater(taken, 0);
             Assert.Greater(hung, taken * 3);
 
-            // The check sees one that hangs across the way.
+            // The check sees one that hangs across the way, and one that hangs over another.
             BuildingPlan flat = BuildingPlans.MillbrookApartments();
             PlanWall wall = flat.Walls.First(w => !w.Exterior && !w.AlongX && w.Openings.Any(o => o.Kind == PlanOpeningKind.Door));
             BuildingPlanValidator.OpeningCentre(wall, wall.Openings.First(o => o.Kind == PlanOpeningKind.Door), out float doorX, out float doorZ);
-            flat.Decor.Add(new PlanDecor { Floor = wall.Floor, Kind = "picture", X = doorX + wall.Thickness * 0.5f + BuildingPlans.PictureBack, Z = doorZ, Yaw = 90f });
-            Assert.That(BuildingPlanValidator.Check(flat), Has.Some.Contains("hangs in an opening"));
+            flat.Decor.Add(new PlanDecor { Floor = wall.Floor, Kind = "picture", X = doorX + 0.1f, Z = doorZ, Yaw = 90f });
+            Assert.That(BuildingPlanValidator.Check(flat), Has.Some.Contains("hangs on no wall"), "it floats before the wall");
+            WallSpace.Against(flat, flat.Decor[flat.Decor.Count - 1]);
+            Assert.That(BuildingPlanValidator.Check(flat), Has.None.Contains("hangs on no wall"));
+            Assert.That(BuildingPlanValidator.Check(flat), Has.Some.Contains("hangs over a doorway"));
+            PlanDecor across = flat.Decor[flat.Decor.Count - 1];
+            across.Z = Math.Min(wall.Z0, wall.Z1) + 0.6f;
+            flat.Decor.Add(new PlanDecor { Floor = wall.Floor, Kind = "picture", X = across.X, Z = across.Z + 0.5f, Yaw = 90f });
+            Assert.That(BuildingPlanValidator.Check(flat), Has.Some.Contains("hangs over a picture"));
+        }
+
+        /// <summary>
+        /// In every room of every kind of building, old and new: no picture, print, mirror, hood, cupboard or board over another, over a door or
+        /// a window, or behind a wardrobe, a lamp or a flight of stairs.
+        /// </summary>
+        [Test]
+        public void NothingHangsOverAnythingElse_InAnyRoomOfAnyBuilding()
+        {
+            List<BuildingPlan> plans = AllKinds();
+            int older = plans.Count;
+            var ids = new HashSet<string>(plans.Select(p => p.Id));
+            void Add(WorldLayout l, int cx, int cz)
+            {
+                foreach (PropPlacement b in l.EnsureChunk(cx, cz).Blocks)
+                {
+                    PlacedPlan placed = BuildingPlans.PlaceCityBlock(b);
+                    if (placed != null && ids.Add(placed.Plan.Id)) plans.Add(placed.Plan);
+                }
+            }
+            // The city as the first games in it have it.
+            Add(WorldGenerator.Generate(Seed, 3, 2), 78, 59);
+            foreach (bool hillside in new[] { false, true })
+            {
+                WorldLayout coast = WorldGenerator.Generate(Seed, 3, WorldGenerator.CurrentBasinParcelRevision, coast: true, northbridge: hillside, hillside: hillside);
+                foreach ((float x, float z) in new[] { (1360f, 6970f), (1870f, 6970f), (952f, 3657f), (802f, 6461f) }) Add(coast, WorldLayout.ChunkOf(x), WorldLayout.ChunkOf(z));
+            }
+            var clashes = new List<string>();
+            var hung = new Dictionary<string, int>();
+            foreach (BuildingPlan p in plans)
+            {
+                clashes.AddRange(WallSpace.Clashes(p).Select(c => p.Id + ": " + c));
+                for (int floor = 0; floor < p.Floors; floor++)
+                {
+                    List<WallPatch> all = WallSpace.Standing(p, floor);
+                    WallSpace.Prints(p, floor, all);
+                    foreach (WallPatch patch in all.Where(o => o.Hangs)) hung[patch.What] = hung.TryGetValue(patch.What, out int n) ? n + 1 : 1;
+                }
+            }
+            TestContext.WriteLine($"{older} buildings of every kind and {plans.Count - older} in the city and by the coast: {string.Join(", ", hung.OrderByDescending(h => h.Value).Select(h => h.Value + " " + h.Key))}");
+            Assert.IsEmpty(clashes, string.Join("\n", clashes.Take(40)));
+            foreach (string what in new[] { "prints over a bed_double", "prints over a sofa", "mirror over a loot_sink", "hood over a stove", "towelrail over a toilet", "cupboard over a loot_cabinet", "cupboard over a kitchen", "a coat_rack" })
+                Assert.IsTrue(hung.ContainsKey(what), what);
+        }
+
+        [Test]
+        public void WhatHangsOverAPieceOfFurniture_YieldsToADoorAndAWardrobe()
+        {
+            // One wall of 6 m with a sofa's back to it.
+            BuildingPlan Room()
+            {
+                var p = new BuildingPlan { Id = "test|5c", Width = 6f, Depth = 4f, Floors = 1 };
+                p.Walls.Add(new PlanWall { X0 = -3f, X1 = 3f, Z0 = -2f, Z1 = -2f });
+                p.Decor.Add(new PlanDecor { Kind = "sofa", Z = -1.4f });
+                return p;
+            }
+            WallFitting Over(BuildingPlan p) => WallSpace.Over(p, "sofa", "", 0, 0f, -1.4f, 0f, WallSpace.Standing(p, 0), out _, out _);
+
+            Assert.AreEqual(WallFitting.Prints, Over(Room()));
+            BuildingPlan door = Room();
+            door.Walls[0].Openings.Add(new PlanOpening { Kind = PlanOpeningKind.Door, Center = 4.7f, Width = 1.6f, Top = 2.3f });
+            Assert.AreEqual(WallFitting.None, Over(door), "a doorway beside the sofa");
+            BuildingPlan robe = Room();
+            robe.Fixtures.Add(new PlanFixture { DefId = "loot_wardrobe", X = 1.4f, Z = -1.6f });
+            Assert.AreEqual(WallFitting.None, Over(robe), "a wardrobe that reaches over them");
+            robe.Fixtures[0].DefId = "loot_drawers";
+            Assert.AreEqual(WallFitting.Prints, Over(robe), "drawers stand below them");
+            robe.Fixtures[0].DefId = "loot_wardrobe";
+            robe.Fixtures[0].Z = 1.6f;
+            Assert.AreEqual(WallFitting.Prints, Over(robe), "a wardrobe across the room");
         }
 
         [Test]

@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
     /// </summary>
     public sealed class WetStreets : MonoBehaviour
     {
-        private const float RecastDistance = 9f, RecastSeconds = 12f;
+        private const float RecastDistance = 9f, RecastSeconds = 12f, MissedSeconds = 3f;
         private static readonly int WetId = Shader.PropertyToID("_AfterfallWet"), PuddlesId = Shader.PropertyToID("_AfterfallPuddles"), WipersId = Shader.PropertyToID("_AfterfallWipers");
         private static readonly int CabinId = Shader.PropertyToID("_AfterfallCabin"), CabinSizeId = Shader.PropertyToID("_AfterfallCabinSize");
 
@@ -30,6 +30,16 @@ namespace Afterfall.Presentation
         /// <summary>0 dry .. 1 soaked, as the shaders see it.</summary>
         public float Film => _ground.Film;
         public float Puddles => _ground.Puddles;
+
+        /// <summary>
+        /// Whether the shaders know the roof over somebody who stands at a world point and those around it, and so where no rain falls. A map
+        /// can be older than the building: one that was cast while a game was loading, or before the last roof piece lay.
+        /// </summary>
+        internal bool KnowsTheRoofOver(Vector3 feet)
+        {
+            float far = RecastDistance * 2f;
+            return _ground.Film > 0f && _roofs != null && (new Vector2(feet.x, feet.z) - _roofs.Centre).sqrMagnitude < far * far && _roofs.Over(feet) > feet.y + 1.5f;
+        }
 
         public void Initialize(GameController gc)
         {
@@ -78,7 +88,8 @@ namespace Afterfall.Presentation
             _roofs.Publish();
             // NaN before the first map makes the comparison false, so the first is cast at once.
             bool near = (new Vector2(world.x, world.z) - _roofs.Centre).sqrMagnitude < RecastDistance * RecastDistance;
-            if (!_roofs.Busy && (!near || _built && _age > 1f || _age > RecastSeconds))
+            bool missed = _age > MissedSeconds && _gc.Session.Player.Sheltered && _gc.Player.Vehicle == null && !KnowsTheRoofOver(_gc.Player.transform.position.ToWorld());
+            if (!_roofs.Busy && (!near || _built && _age > 1f || missed || _age > RecastSeconds))
             {
                 _roofs.Cast(world);
                 _age = 0f;
