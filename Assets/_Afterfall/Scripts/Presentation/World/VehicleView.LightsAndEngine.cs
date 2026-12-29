@@ -144,8 +144,8 @@ namespace Afterfall.Presentation
             }
             bool braking = Driven && running && (Braking || Mathf.Abs(ForwardSpeed) < 0.3f);
             Switch(_taillights, lit, CarLamps.TailLeft, CarLamps.TailRight);
-            if (lit && Driven)
-                foreach (Light l in _taillights) l.intensity = braking ? BrakeStrength : TailStrength; // brighter braking or stopped
+            if (lit)
+                foreach (Light l in _taillights) l.intensity = braking ? BrakeStrength : TailStrength; // brighter braking or stopped at the wheel
             UpdateLenses(running, lit, braking);
 
             UpdateSound(v, running, dt);
