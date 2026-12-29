@@ -637,6 +637,37 @@ namespace Afterfall.Presentation
             }
             QualitySettings.SetQualityLevel(quality, true);
             yield return Until(() => gc.Fires.Clouds.There == 0, 25f);
+            // From the next room, behind a shut door: city doors throw no shadow by night, unless a light like this one is near.
+            Structure leaf = null;
+            PlanRoom beyond = null;
+            var sight = new RoomSight(house.Plan, 0);
+            foreach (Structure door in s.World.Structures.Values.Where(d => sight.Doors.Contains(d.SeedKey)).OrderBy(d => Vec3.DistanceXZ(d.Position, spot.ToSim())))
+            {
+                house.ToPlan(door.Position, out float dx, out float dz, out _);
+                PlanRoom[] sides = new[] { house.Plan.RoomAt(0, dx + 0.5f, dz), house.Plan.RoomAt(0, dx - 0.5f, dz), house.Plan.RoomAt(0, dx, dz + 0.5f), house.Plan.RoomAt(0, dx, dz - 0.5f) };
+                beyond = sides.Contains(room) ? sides.FirstOrDefault(r => r != null && r != room && StandsIn(house, r).Count > 0) : null;
+                if (beyond == null) continue;
+                leaf = door;
+                break;
+            }
+            Check(leaf != null, $"A door leads from the {room.Name} to the next room");
+            if (leaf != null)
+            {
+                bool open = leaf.DoorOpen;
+                if (open) s.ToggleDoor(leaf.Id);
+                Vector3 shut = leaf.Position.ToUnity() + Vector3.up;
+                PlaceCamera(gc, StandsIn(house, beyond).OrderBy(p => Mathf.Abs(Flat(p - shut).magnitude - 2.5f)).First() + Vector3.up * 1.5f, shut, 70f);
+                yield return Seconds(2f);
+                gc.Fires.Blast(spot, 6f);
+                yield return Pass(0.3f, 0.0125f);
+                bool stops = gc.Sync.StructureViewOf(leaf.Id).GetComponentsInChildren<Renderer>().Any(r => r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off);
+                Check(stops || gc.Fires.Lights.Thrower == null, $"The shut door to the {beyond.Name} stops the light of the blast");
+                yield return Moment("fire_69_room_blast_behind_a_shut_door_night");
+                Time.captureDeltaTime = 0f;
+                if (open) s.ToggleDoor(leaf.Id);
+                yield return Until(() => gc.Fires.Clouds.There == 0, 25f);
+                PlaceCamera(gc, street, pane, 60f);
+            }
             // With a fire before the house and a blast in it there is still but one light with shadows.
             Structure outside = SetDown(gc, "campfire", Ground(gc, street + Flat(pane - street).normalized * 2f), 0f);
             yield return Until(() => gc.Sync.StructureViewOf(outside.Id) != null, 6f);

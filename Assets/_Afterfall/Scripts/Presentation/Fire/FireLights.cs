@@ -69,6 +69,9 @@ namespace Afterfall.Presentation
         /// <summary>How many of them throw shadows now: never more than one, for each that shines all round takes six maps.</summary>
         internal int Casting { get; private set; }
 
+        /// <summary>The one that throws them, or null: whatever stands in its way must be drawn into its shadows (<see cref="WorldSync"/>).</summary>
+        internal Light Thrower { get; private set; }
+
         internal FireLights(Transform parent)
         {
             _parent = parent;
@@ -138,7 +141,8 @@ namespace Afterfall.Presentation
                 if ((_flashes[held].Light.transform.position - eye).sqrMagnitude < (shadows.transform.position - eye).sqrMagnitude) shadows = null;
                 else held = -1;
             }
-            Casting = held >= 0 ? 1 : 0;
+            Casting = 0;
+            Thrower = null;
             for (int i = 0; i < _slots.Length; i++)
             {
                 ref Slot s = ref _slots[i];
@@ -175,7 +179,7 @@ namespace Afterfall.Presentation
                 if (s.Light.shadowNearPlane != s.Fire.Clear) s.Light.shadowNearPlane = s.Fire.Clear;
                 if (!s.Light.enabled) s.Light.enabled = true;
                 Shining++;
-                if (cast != LightShadows.None) Casting++;
+                if (cast != LightShadows.None) Throws(s.Light);
                 Within(s, eye);
                 falls += s.Light.intensity / ((s.Light.transform.position - eye).sqrMagnitude + 1f);
             }
@@ -195,12 +199,20 @@ namespace Afterfall.Presentation
                 if (f.White > 0f) f.Light.color = Color.Lerp(f.Colour, FireEffects.WhiteHot, white);
                 if (f.Climbs > 0f) f.Light.transform.localPosition = f.At + Vector3.up * (f.Climbs * (1f - Mathf.Exp(-t / 0.6f)));
                 Shining++;
-                // Not lightning: that is as cold as the night.
-                if (f.Light.color.r > f.Light.color.b) falls += f.Light.intensity / ((f.Light.transform.position - eye).sqrMagnitude + 1f);
+                if (cast != LightShadows.None) Throws(f.Light);
+                // Not lightning: that is as cold as the night. Nor what stays in a room the eye is not in.
+                float away = (f.Light.transform.position - eye).sqrMagnitude;
+                if (f.Light.color.r > f.Light.color.b && away < f.Light.range * f.Light.range) falls += f.Light.intensity / (away + 1f);
             }
             // The eye takes to a fire that blazes up at once and to the night again slowly.
             float near = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.16f, falls));
             SkyRig.Firelight = Mathf.Lerp(SkyRig.Firelight, near, 1f - Mathf.Exp(-dt * (near > SkyRig.Firelight ? 14f : 1.4f)));
+        }
+
+        private void Throws(Light l)
+        {
+            Casting++;
+            Thrower = l;
         }
 
         /// <summary>What a fire behind an opening lights itself: the walls round it and the logs it burns on, from before them.</summary>
