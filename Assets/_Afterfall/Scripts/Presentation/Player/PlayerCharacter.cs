@@ -1,5 +1,7 @@
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
+using Afterfall.Services;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -269,7 +271,18 @@ namespace Afterfall.Presentation
         /// <summary>What is seen in the hand now: what an action or a job uses, an open book while reading, or the thing picked on the hotbar.</summary>
         private void ShowInHand()
         {
-            if (Time.time < _inUseUntil) Rig.SetHeldItem(_inUse);
+            if (Time.time < _inUseUntil)
+            {
+                // The first deciliter replaces the empty can in its slot while the nozzle stays in the other hand.
+                if (_inUse?.Id == FuelRules.JerrycanEmpty && Rig.Action == BodyAction.Pump)
+                {
+                    FuelService fuel = _gc.Session.Fuel;
+                    if (fuel.Active && fuel.To.Point == FuelPoint.Jerrycan &&
+                        _gc.Session.Player.Inventory.GetSlot(fuel.To.Slot).ItemId == FuelRules.Jerrycan)
+                        _inUse = _gc.Session.Content.Items.Get(FuelRules.Jerrycan);
+                }
+                Rig.SetHeldItem(_inUse);
+            }
             else if (HoldsBook(out ItemDefinition book)) Rig.SetHeldItem(book, true);
             else Rig.SetHeldItem(_gc.Session.EquippedItem);
         }

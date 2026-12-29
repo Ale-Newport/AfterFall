@@ -445,8 +445,9 @@ namespace Afterfall.Presentation
             float left2 = s.Fuel.Pump(pump.Id).FuelLitres;
             Check(s.Fuel.Active && inCan > 4f && inCan < 20f, $"The pump fills the jerrycan over time ({inCan:0.0} L after 7 s at {FuelService.PumpRate} L/s)");
             Check(Mathf.Abs((station - left2) - inCan) < 0.11f, $"The station's tank gave exactly what the can took ({station:0.0} -> {left2:0.0} L)");
+            float rise = gc.Player.transform.position.y - pump.transform.position.y;
             Check(gc.Player.Rig.Action == BodyAction.Pump && can >= 0 && gc.Player.Rig.HeldItem == bag.GetSlot(can).ItemId && gc.Hose != null && gc.Hose.InHand
-                && gc.Player.transform.position.y < pump.transform.position.y + 0.4f, "The survivor stands beside the pump with the can and nozzle in hand");
+                && rise < 0.4f, $"The survivor stands beside the pump with the can and nozzle in hand ({gc.Player.Rig.Action}, {gc.Player.Rig.HeldItem}, nozzle {gc.Hose?.InHand}, {rise:0.00} m above the base)");
             gc.Ui.CloseWindow();
             yield return null;
             Check(!s.Fuel.Active, "Closing the pump window stops the pump");
