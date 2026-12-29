@@ -170,7 +170,8 @@ void AfterfallPolished(float3 positionWS, half3 normalWS, half3 albedo, half met
         if (aside > 0.35h && away < 70.0)
         {
             half3 ray = reflect(-view, normalWS);
-            half4 seen = AfterfallSeenAlong(positionWS + normalWS * 0.04, ray);
+            // Softly: the picture is coarse, and what it shows of the sidewalk along the wall would end in steps.
+            half4 seen = AfterfallSeenSoftly(positionWS + normalWS * 0.04, ray, 0.5);
             half counts = smoothstep(0.35h, 0.55h, aside) * half(saturate(3.5 - away / 20.0));
             seen.a *= counts;
             half3 mirrored = seen.rgb * seen.a;
