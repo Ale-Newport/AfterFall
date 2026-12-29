@@ -133,7 +133,22 @@ namespace Afterfall.Presentation
             _holdL = new HandHold(at, palm, transform.forward - transform.up);
             _ikTargetL = at;
             _ikWeightL = Ease(_tip) * Mathf.Clamp01((SteadyReach - Vector3.Distance(_armL.position, at)) * 20f);
+            if (!_spout.HasValue || !_actHasTarget) return;
+            // The spout goes to what is filled when that is a filler at the height of the hips, not a dish on the ground.
+            Vector3 mouth = transform.InverseTransformPoint(_actTarget);
+            if (mouth.y < 0.55f || mouth.y > 1.25f || mouth.z < 0.15f || mouth.z > 1.1f) return;
+            _ikTargetR = _actTarget - transform.forward * 0.03f + Vector3.up * 0.05f - Tipped * Vector3.Scale(_spout.Value, _held.lossyScale);
+            _ikWeightR = Mathf.Max(_ikWeightR, Ease(_tip));
+            _holdR = new HandHold(_ikTargetR, Vector3.zero, Vector3.zero);
+            // The elbow goes out over the can, not down into it.
+            _elbowBack = Ease(_tip);
         }
+
+        /// <summary>How far what is poured from tips over the hand now.</summary>
+        private Quaternion TipOver => Quaternion.AngleAxis(Ease(_tip) * PourTip, transform.right);
+
+        /// <summary>How something hung stands while it is poured from, once the arms are placed: whatever the fist does.</summary>
+        private Quaternion Tipped => TipOver * Quaternion.Euler(0f, transform.eulerAngles.y + _carryYaw, 0f);
 
         /// <summary>
         /// What hangs or stands upright does so whatever the fist does, until it is put to the mouth, thrown or tipped out: then
@@ -161,7 +176,7 @@ namespace Afterfall.Presentation
             }
             // Poured from, it tips forward over the hand.
             _tip = Mathf.MoveTowards(_tip, _act == BodyAction.Pour && !_actStopping ? 1f : 0f, dt * 2.5f);
-            _held.rotation = Quaternion.AngleAxis(Ease(_tip) * PourTip, transform.right) * upright;
+            _held.rotation = TipOver * upright;
             if (_tip > 0f && _carry == Carry.Hung)
                 _steadyAt = transform.InverseTransformPoint(_held.TransformPoint(_hung.center)) - Vector3.right * (Mathf.Min(_hung.extents.x, _hung.extents.z) + SkinnedBody.GraspDepth);
         }
