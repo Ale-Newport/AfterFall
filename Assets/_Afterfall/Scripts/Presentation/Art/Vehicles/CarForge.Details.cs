@@ -73,7 +73,8 @@ namespace Afterfall.Presentation.Art
             Coat shell = p.MirrorCoat ?? CarPlans.Black;
             if (_level == 2) return Box(at + V(0.015f, -0.01f, 0.005f), V(w * 1.06f + 0.03f, 0.11f, 0.09f), 0f).Dress(shell);
             CarSheet block = Cushion(V(w * 1.12f, 0.115f), V(w * 0.86f, 0.08f), 0.1f, 0.022f, 0.004f, 3, 1).Moved(Set(at - V(0f, 0f, 0.045f), 90f, 6f)).Dress(shell);
-            block.Append(Box(V(0f, 0f, 0f), V(w * 0.92f, 0.09f, 0.003f), 0f).Moved(Set(at - V(0f, 0f, 0.0475f), 0f, 6f)).Dress(new Coat(CarStuff.Mirror, 0.7f, 0.72f, 0.75f)));
+            // It shows what the glass near by shows, or the picture in it would jump.
+            block.Append(Silver(Box(V(0f, 0f, 0f), V(w * 0.92f, 0.09f, 0.003f), 0f).Moved(Set(at - V(0f, 0f, 0.0475f), 0f, 6f)), at - V(0f, 0f, 0.0475f)));
             block.Append(Box(V(x - 0.022f, p.MirrorY - 0.057f, p.MirrorZ + 0.015f), V(0.065f, 0.056f, 0.075f), 0f).Dress(CarPlans.Black));
             return block;
         }

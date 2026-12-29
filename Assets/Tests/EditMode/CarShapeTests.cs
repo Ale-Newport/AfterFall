@@ -922,6 +922,67 @@ namespace Afterfall.Tests.EditMode
                     Assert.IsTrue(seen.All(t => MathF.Abs(t.Aside) < 24f), which);
                 }
             Assert.AreEqual(3, glasses);
+            // The glass of the simpler mesh is turned the same way, or the picture in it would jump as one walks up.
+            CarModel far = Car(visual, 1);
+            foreach (int side in new[] { -1, 1 })
+            {
+                Vector3 Way(CarModel model)
+                {
+                    CarVertex[] glass = model.Parts().SelectMany(p => p.Mesh.Vertices).Where(v => (CarStuff)(int)v.K.X == CarStuff.Mirror && v.N.Z < -0.5f && v.P.X * side > 0.2f).ToArray();
+                    Assert.GreaterOrEqual(glass.Length, 3, "a glass on side " + side);
+                    return Vector3.Normalize(glass.Aggregate(Vector3.Zero, (sum, v) => sum + v.N));
+                }
+                Assert.Less(MathF.Acos(Math.Clamp(Vector3.Dot(Way(m), Way(far)), -1f, 1f)) * 180f / MathF.PI, 1.5f, "degrees between the glasses near and across the street, side " + side);
+            }
+        }
+
+        /// <summary>A rod that is thinner than a pixel from a few steps on: the shader keeps it a pixel wide, by the radius that comes with it.</summary>
+        [Test]
+        public void Aerials_AreThreads_OfTheirOwnThickness([ValueSource(nameof(Bodies))] string visual, [Values(0, 1)] int level)
+        {
+            int threads = 0;
+            foreach (CarPart part in Car(visual, level).Parts())
+                foreach (List<int> faces in new[] { part.Mesh.Solid })
+                    for (int t = 0; t < faces.Count; t += 3)
+                    {
+                        CarVertex a = part.Mesh.Vertices[faces[t]];
+                        if (a.K.X != (float)CarStuff.Thread) continue;
+                        threads++;
+                        float radius = a.K.W * CarForge.Widest;
+                        Assert.That(radius, Is.InRange(0.001f, 0.006f), "metres");
+                        // Pushed in along its normals by its radius it is a line: so pushed out it stays round.
+                        foreach (int i in new[] { faces[t], faces[t + 1], faces[t + 2] })
+                        {
+                            CarVertex v = part.Mesh.Vertices[i];
+                            Vector3 middle = v.P - v.N * radius;
+                            Assert.IsTrue(part.Mesh.Vertices.Any(w => w.K.X == (float)CarStuff.Thread && Vector3.Dot(w.N, v.N) < -0.2f && Vector3.Distance(w.P - w.N * radius, middle) < 0.0015f), $"{v.P} lies round the middle of the rod");
+                        }
+                    }
+            if (visual != "atv" && Car(visual, 0).Parts().Any(p => p.Mesh.Vertices.Any(v => v.K.X == (float)CarStuff.Thread))) Assert.Greater(threads, 8, "it is there at both distances");
+        }
+
+        /// <summary>What is left of a smashed window: low, uneven, and every spot knows how far it is from where the glass broke.</summary>
+        [Test]
+        public void ShardsInTheFrame_AreLow_AndKnowTheirBrokenEdges([ValueSource(nameof(Bodies))] string visual, [Values(0, 1)] int level)
+        {
+            if (visual == "atv") return;
+            var tall = new List<float>();
+            foreach (CarPart part in Car(visual, level).Parts())
+                for (int t = 0; t < part.Mesh.Glass.Count; t += 3)
+                {
+                    CarVertex[] c = { part.Mesh.Vertices[part.Mesh.Glass[t]], part.Mesh.Vertices[part.Mesh.Glass[t + 1]], part.Mesh.Vertices[part.Mesh.Glass[t + 2]] };
+                    if (c[0].K.Y != (float)CarLight.Shards) continue;
+                    // The tip lies on both broken edges, the other two on one each; how far they are from the second one is the height over it.
+                    CarVertex tip = c.Single(v => v.C.X == 0f && v.C.Y == 0f), p = c.Single(v => v.C.X > 0f), q = c.Single(v => v.C.Y > 0f);
+                    float area = Vector3.Cross(p.P - tip.P, q.P - tip.P).Length();
+                    Assert.AreEqual(MathF.Min(0.1f, area / Vector3.Distance(q.P, tip.P)), MathF.Sqrt(p.C.X) * 0.1f, 0.001f);
+                    Assert.AreEqual(MathF.Min(0.1f, area / Vector3.Distance(p.P, tip.P)), MathF.Sqrt(q.C.Y) * 0.1f, 0.001f);
+                    tall.Add(area / Vector3.Distance(p.P, q.P));
+                }
+            Assert.Greater(tall.Count, 6, "shards");
+            Assert.Less(tall.Max(), 0.12f, "the longest");
+            Assert.Greater(tall.Count(h => h < 0.08f) / (float)tall.Count, 0.8f, "most are short: " + string.Join(", ", tall.OrderBy(h => h).Select(h => h.ToString("0.000"))));
+            Assert.Greater(tall.Max() / tall.Min(), 2f, "and uneven");
         }
 
         /// <summary>The angle from the level at which a point is seen, in degrees; below is negative.</summary>
