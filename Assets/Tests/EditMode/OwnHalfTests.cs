@@ -101,7 +101,7 @@ namespace Afterfall.Tests.EditMode
                     Step(g, .1);
                     empty.Player.Position += new Vec3(0f, 60f, 0f);
                     Step(empty, .1);
-                    least = Math.Min(least, car.Aside - alone.Aside);
+                    least = Math.Min(least, car.Side - alone.Side);
                     driven += car.Speed * .1f;
                     behindBy = Math.Max(behindBy, Vec3.DistanceXZ(car.Vehicle.Position, alone.Vehicle.Position));
                 }
@@ -137,13 +137,13 @@ namespace Afterfall.Tests.EditMode
                     float yaw = car.Vehicle.Yaw, way = (float)(Math.Atan2(f.X, f.Z) * 180 / Math.PI);
                     if (last.TryGetValue(car, out var was))
                     {
-                        worst = Math.Max(worst, Math.Abs(car.Aside - was.Aside));
+                        worst = Math.Max(worst, Math.Abs(car.Side - was.Aside));
                         float off = (yaw - way) - (was.Yaw - was.Way);
                         off = Math.Abs(off - (float)Math.Round(off / 360f) * 360f);
                         turn = Math.Max(turn, off);
                         if (was.Hand && car.Nerve == null) letGo = Math.Max(letGo, off);
                     }
-                    last[car] = (car.Aside, yaw, way, car.Nerve != null);
+                    last[car] = (car.Side, yaw, way, car.Nerve != null);
                     if (car.Nerve != null) steered++;
                 }
                 foreach (StreetTraffic.Car gone in last.Keys.Where(c => !Near(g).Contains(c)).ToArray()) last.Remove(gone);
@@ -168,7 +168,7 @@ namespace Afterfall.Tests.EditMode
                     Step(g, .25);
                     g.Traffic.Panic(.25);
                     foreach (StreetTraffic.Car car in Near(g, 150f))
-                        if (car.Right > .8f) aside.Add(car.Aside - car.Right);
+                        if (car.Right > .8f) aside.Add(car.Side - car.Right);
                 }
                 Assert.Greater(aside.Count, 100);
                 aside.Sort();

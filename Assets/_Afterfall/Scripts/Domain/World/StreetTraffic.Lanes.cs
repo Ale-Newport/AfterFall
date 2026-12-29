@@ -61,7 +61,7 @@ namespace Afterfall.Domain.World
             private const float Look = 2.5f;
 
             private float[] _room;
-            private float _slope;
+            private float _slope, _side;
 
             /// <summary>Whether it is known which half of the road is its own here.</summary>
             internal bool Settled { get; private set; }
@@ -70,13 +70,17 @@ namespace Afterfall.Domain.World
             public float Right { get; private set; }
 
             /// <summary>Whether the driver steers by hand now, round something or up on the kerb.</summary>
-            internal bool Steers => Nerve != null || Side != 0;
+            internal bool Steers => Nerve != null || _side != 0f;
 
-            /// <summary>All it stands to the right of its round.</summary>
-            public float Aside => Steers ? Side : Right;
+            /// <summary>Metres to the right of its round: on its own half of the road, around something, or up on the kerb.</summary>
+            public float Side
+            {
+                get => Steers ? _side : Right;
+                internal set => _side = value;
+            }
 
             /// <summary>What of that is only its own half of the road.</summary>
-            internal float Own => Steers ? Math.Max(0f, Math.Min(Right, Side)) : Right;
+            internal float Own => Math.Max(0f, Math.Min(Right, Side));
 
             /// <summary>From its round to its own half of the road. What is parked is judged from the round, since the car is back on it in time.</summary>
             internal Vec3 FromRound => new Vec3(Forward.Z, 0, -Forward.X) * Own;

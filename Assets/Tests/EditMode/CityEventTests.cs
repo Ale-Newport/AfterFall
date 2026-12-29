@@ -244,7 +244,7 @@ namespace Afterfall.Tests.EditMode
                     {
                         float d = Vec3.DistanceXZ(car.Vehicle.Position, siren.Vehicle.Position);
                         closest = Math.Min(closest, d);
-                        if (d < 30) aside = Math.Max(aside, car.Side);
+                        if (d < 30) aside = Math.Max(aside, car.Side - car.Right);
                     }
                 }
             }

@@ -197,7 +197,7 @@ namespace Afterfall.Domain.World
                 Metres = distance;
                 Forward = axis;
                 Round = p;
-                if (Aside != 0) p += new Vec3(axis.Z, 0, -axis.X) * Aside;
+                if (Side != 0) p += new Vec3(axis.Z, 0, -axis.X) * Side;
                 Vec3 front = p + axis * 1.4f, back = p - axis * 1.4f;
                 float a = basin.CoarseHeight(front.X, front.Z), b = basin.CoarseHeight(back.X, back.Z);
                 p.Y = (a + b) * .5f + .045f;

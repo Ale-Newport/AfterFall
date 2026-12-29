@@ -37,9 +37,6 @@ namespace Afterfall.Domain.World
 
         public sealed partial class Car
         {
-            /// <summary>Metres to the right of its lane: around something, or up on the kerb.</summary>
-            public float Side { get; internal set; }
-
             /// <summary>Degrees the nose points off the lane while it moves aside.</summary>
             internal float Lean;
 
@@ -56,8 +53,10 @@ namespace Afterfall.Domain.World
         {
             if (car.Nerve != null) return car.Nerve;
             // From here on the driver steers by hand, beginning where the car is.
-            (car.Side, car.Lean) = (car.Aside, car.Lean + car.Drifting);
-            car.Nerve = new DriverNerve { Car = car, Side = car.Side, Lean = car.Lean };
+            var nerve = new DriverNerve { Car = car, Side = car.Side, Lean = car.Lean + car.Drifting };
+            car.Nerve = nerve;
+            car.Side = nerve.Side;
+            car.Lean = nerve.Lean;
             _fall.Drivers[car.Vehicle.SeedKey] = car.Nerve;
             return car.Nerve;
         }
@@ -210,7 +209,7 @@ namespace Afterfall.Domain.World
             Vec3 f = car.Forward;
             // Roughly where it comes to rest from here.
             float stretch = Math.Min(8.8f, car.Speed) * Math.Min(8.8f, car.Speed) / 14f;
-            Vec3 spot = car.Vehicle.Position + f * stretch + new Vec3(f.Z, 0, -f.X) * (KerbSide - car.Aside);
+            Vec3 spot = car.Vehicle.Position + f * stretch + new Vec3(f.Z, 0, -f.X) * (KerbSide - car.Side);
             foreach (District area in _near)
                 if (area.BlockedBy(spot, car.Overhang)) return false;
             // Both ends of it, too: a long one reaches round a corner of the house.
@@ -244,7 +243,7 @@ namespace Afterfall.Domain.World
             Vec3 f = car.Forward;
             // It brakes once it is nearly half over (Dodge, Halt).
             float v = Math.Min(8.8f, car.Speed), over = KerbSide * .45f / Math.Min(1.8f, .3f + .35f * v);
-            Vec3 from = car.Vehicle.Position + new Vec3(f.Z, 0, -f.X) * (KerbSide - car.Aside);
+            Vec3 from = car.Vehicle.Position + new Vec3(f.Z, 0, -f.X) * (KerbSide - car.Side);
             float back = 2.8f + car.Overhang, aside = 1.2f + car.Overwidth;
             float ahead = v * over + v * v / 16f + 3.3f + car.Overhang;
             foreach (District area in _near)
@@ -322,7 +321,7 @@ namespace Afterfall.Domain.World
 
             Crawl(car, now);
             car.Sliding = false;
-            if (n == null && aside == car.Aside) return;
+            if (n == null && aside == car.Side) return;
             n = Unsettle(car);
             n.Speed = car.Speed;
             // Quick while it rolls. A stopped car can still straighten up, or two that met nose to nose would never part.
@@ -356,7 +355,7 @@ namespace Afterfall.Domain.World
             for (int i = -1; i < _lanes.Count * 2; i++)
             {
                 float side = i < 0 ? own : _lanes[i / 2] + ((i & 1) == 0 ? -SwerveRoom : SwerveRoom);
-                float c = Math.Abs(side - own) + .4f * Math.Abs(side - car.Aside);
+                float c = Math.Abs(side - own) + .4f * Math.Abs(side - car.Side);
                 if (Math.Abs(side) > SwerveRoom || c >= cost) continue;
                 bool clear = true;
                 foreach (float lane in _lanes)
@@ -372,7 +371,7 @@ namespace Afterfall.Domain.World
         {
             Vec3 delta = at - car.Vehicle.Position, f = car.Forward;
             if (Math.Abs(delta.Y) > 3) return;
-            float ahead = delta.X * f.X + delta.Z * f.Z, lane = delta.X * f.Z - delta.Z * f.X + car.Aside;
+            float ahead = delta.X * f.X + delta.Z * f.Z, lane = delta.X * f.Z - delta.Z * f.X + car.Side;
             if (ahead > -2.8f - car.Overhang && ahead < 18f && Math.Abs(lane) < SwerveRoom * 2) _lanes.Add(lane);
         }
     }
