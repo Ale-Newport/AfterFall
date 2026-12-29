@@ -144,15 +144,19 @@ namespace Afterfall.Presentation
             Hanging h = WindowCloths.At(cloth, BayOf(window), w.Floor, Offices(p));
             if (h.Kind == WindowCloth.None) return;
             float inside = -Outward(w);
+            Vector3 room = w.AlongX ? new Vector3(0f, 0f, inside) : new Vector3(inside, 0f, 0f);
             Color dye = ClothAt(window) / ClothShade;
             void Panel(M finish, float left, float right, float bottom, float top, float inset, Color colour, float depth = .035f)
             {
                 var part = new Piece { U0 = left, U1 = right, V0 = bottom, V1 = top };
                 WallBox(w, part, inside * (w.Thickness * .5f + inset), depth, out var c, out var s);
                 var mesh = kit[finish];
+                int first = mesh.VertexCount;
                 colour.a = 1f;
                 mesh.Color = colour;
                 mesh.Box(c, s);
+                // The side of a fold is thinner than a pixel from the middle of the room.
+                mesh.RoundSides(first, room);
             }
             float a = pc.U0, b = pc.U1, y = pc.V1, wide = b - a;
             Panel(Wood, a - .08f, b + .08f, y + .01f, y + .065f, .061f, Color.white);
