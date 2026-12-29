@@ -434,7 +434,9 @@ namespace Afterfall.Domain.World
             bool ahead = false, left = false, right = false;
             foreach (Arm b in arms)
             {
-                if (b.Segment == a.Segment || _segments[b.Segment].Half < 2.4f) continue;
+                StreetSegment way = _segments[b.Segment];
+                if (b.Segment == a.Segment || way.Half < 2.4f) continue;
+                if (way.Road.OneWay && !b.Start) continue; // everybody there comes towards one
                 float dot = -(a.Dx * b.Dx + a.Dz * b.Dz), side = -a.Dx * b.Dz + a.Dz * b.Dx; // relative to travelling towards the node
                 if (dot < -0.7f) continue; // back the way one came, down the other roadway
                 if (dot > 0.7f) ahead = true;

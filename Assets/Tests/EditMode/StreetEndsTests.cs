@@ -24,10 +24,13 @@ namespace Afterfall.Tests.EditMode
         }
 
         // The arrow towards a junction in the middle of a chunk, for somebody who comes from the south on a street that gives way (or none).
-        private static (StreetArt Art, bool Left)? ArrowFromTheSouth(float straightOn, params (float X, float Z)[] ways)
+        private static (StreetArt Art, bool Left)? ArrowFromTheSouth(float straightOn, params (float X, float Z)[] ways) => ArrowFromTheSouth(null, straightOn, ways);
+
+        private static (StreetArt Art, bool Left)? ArrowFromTheSouth(RoadPath more, float straightOn, params (float X, float Z)[] ways)
         {
             var source = new StreetPlan.Source(0, 0);
             source.Add(Road(8f, (256f, 60f), (256f, 256f)));
+            if (more != null) source.Add(more);
             if (straightOn > 0f) source.Add(Road(straightOn, (256f, 256f), (256f, 450f)));
             foreach ((float x, float z) in ways) source.Add(Road(12f, (256f, 256f), (x, z)));
             StreetMark[] arrows = StreetPlan.Build(source).Marks.Where(m => m.Dz > 0.9f && m.Z < 250f && (m.Art == StreetArt.ArrowAhead || m.Art == StreetArt.ArrowTurn || m.Art == StreetArt.ArrowBoth)).ToArray();
@@ -46,6 +49,11 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual((StreetArt.ArrowTurn, true), ArrowFromTheSouth(path, left));
             Assert.IsNull(ArrowFromTheSouth(nothing, left, right), "both turns: nobody needs telling");
             Assert.IsNull(ArrowFromTheSouth(street, left, right), "every way is open");
+            RoadPath from = Road(8f, left, (256f, 256f)), into = Road(8f, (256f, 256f), left);
+            from.OneWay = into.OneWay = true;
+            Assert.AreEqual((StreetArt.ArrowAhead, false), ArrowFromTheSouth(from, street), "nobody is sent into a one-way street against its traffic");
+            Assert.AreEqual((StreetArt.ArrowBoth, true), ArrowFromTheSouth(into, street));
+            Assert.AreEqual((StreetArt.ArrowTurn, false), ArrowFromTheSouth(from, nothing, right));
         }
 
         [Test]
