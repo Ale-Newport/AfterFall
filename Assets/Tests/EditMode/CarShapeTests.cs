@@ -989,7 +989,8 @@ namespace Afterfall.Tests.EditMode
             {
                 CarVertex[] all = part.Mesh.Vertices.ToArray();
                 bool Paint(CarVertex v) => v.K.X == (float)CarStuff.Paint && MathF.Abs(v.C.X - 0.7f) < 1e-3f;
-                bool Lining(CarVertex v) => v.K.X == (float)CarStuff.Trim && (MathF.Abs(v.C.X - 0.3f) < 1e-3f || MathF.Abs(v.C.X - 0.085f) < 1e-3f);
+                // Roof, doors and sills, the hold of a van, the treatment room.
+                bool Lining(CarVertex v) => v.K.X == (float)CarStuff.Trim && new[] { 0.3f, 0.085f, 0.225f, 0.5f }.Any(c => MathF.Abs(v.C.X - c) < 1e-3f);
                 CarVertex[] lining = all.Where(Lining).ToArray();
                 for (int t = 0; t < part.Mesh.Solid.Count; t += 3)
                 {
@@ -1016,8 +1017,80 @@ namespace Afterfall.Tests.EditMode
                 }
             }
             Assert.Greater(beside, 50, "linings that end at a frame");
-            // Where the edge turns over the shoulder of the body a corner may. Cut at the same line as the skin, three of four did all round.
-            Assert.LessOrEqual(out_.Count, beside * 0.22f, $"corners of a lining that stand out past a frame, of {beside}: " + string.Join(", ", out_.Take(8)));
+            // Where the edge turns over the shoulder of the body a corner may, and where a lamp of the van reaches over the gap of its back
+            // doors the lining stays (23 % of the van's corners, a fifth and less elsewhere). Cut at the same line as the skin, 72 to 94 % did.
+            Assert.LessOrEqual(out_.Count, beside * 0.24f, $"corners of a lining that stand out past a frame, of {beside}: " + string.Join(", ", out_.Take(8)));
+        }
+
+        /// <summary>
+        /// Between a shut door and its frame is a gap as wide as a finger. Within, a rubber seal lies over it: the driver looks at the
+        /// lining, not past the back of the door at the paint of the frame.
+        /// </summary>
+        [Test]
+        public void ShutDoors_ShowTheDriverNoPaint([ValueSource(nameof(Bodies))] string visual)
+        {
+            if (visual == "atv") return;
+            CarModel car = Car(visual);
+            Vector3 eye = car.Figures.Eye;
+            var parts = new List<CarPart>(car.Doors) { car.Body };
+            int paint = Seen(parts, eye, -Vector3.UnitX, out int left) + Seen(parts, eye, Vector3.UnitZ, out int ahead);
+            Assert.Greater(left + ahead, 60000, "the view is full of car");
+            Assert.Less(paint, 90, "spots of paint around the windows");
+
+            // How many spots of a square picture show paint above the waist; what lies behind a pane does not count.
+            int Seen(List<CarPart> shown, Vector3 from, Vector3 way, out int filled)
+            {
+                const int Side = 240;
+                const float Close = 0.05f;
+                Vector3 right = Vector3.Cross(Vector3.UnitY, way);
+                var near = new float[Side * Side];
+                var painted = new bool[Side * Side];
+                var cut = new List<Vector3>(4);
+                foreach (CarPart part in shown)
+                {
+                    Matrix4x4 pose = part.Pose(0f);
+                    var spots = new Vector3[part.Mesh.Vertices.Count];
+                    for (int i = 0; i < spots.Length; i++)
+                    {
+                        Vector3 p = Vector3.Transform(part.Mesh.Vertices[i].P, pose) - from;
+                        spots[i] = new Vector3(Vector3.Dot(p, right), p.Y, Vector3.Dot(p, way));
+                    }
+                    foreach (List<int> faces in new[] { part.Mesh.Solid, part.Mesh.Glass })
+                        for (int t = 0; t < faces.Count; t += 3)
+                        {
+                            CarVertex v = part.Mesh.Vertices[faces[t]];
+                            if (v.K.X == (float)CarStuff.Line) continue;
+                            bool coat = v.K.X == (float)CarStuff.Paint && spots[faces[t]].Y + from.Y > car.Figures.Doors[0].Belt;
+                            // What of the face lies before the eye, on the picture: x, y and one over the distance.
+                            cut.Clear();
+                            for (int k = 0; k < 3; k++)
+                            {
+                                Vector3 p = spots[faces[t + k]], q = spots[faces[t + (k + 1) % 3]];
+                                if (p.Z > Close) cut.Add(p);
+                                if (p.Z > Close != q.Z > Close) cut.Add(Vector3.Lerp(p, q, (Close - p.Z) / (q.Z - p.Z)));
+                            }
+                            for (int k = 0; k < cut.Count; k++) cut[k] = new Vector3((cut[k].X / cut[k].Z + 1f) * 0.5f * Side, (cut[k].Y / cut[k].Z + 1f) * 0.5f * Side, 1f / cut[k].Z);
+                            for (int k = 2; k < cut.Count; k++) Fill(cut[0], cut[k - 1], cut[k], coat);
+                        }
+                }
+                filled = near.Count(z => z > 0f);
+                return painted.Count(x => x);
+
+                void Fill(Vector3 a, Vector3 b, Vector3 c, bool coat)
+                {
+                    float area = (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
+                    if (MathF.Abs(area) < 1e-9f) return;
+                    for (int y = (int)MathF.Max(0f, MathF.Min(a.Y, MathF.Min(b.Y, c.Y))); y < Side && y <= MathF.Max(a.Y, MathF.Max(b.Y, c.Y)); y++)
+                        for (int x = (int)MathF.Max(0f, MathF.Min(a.X, MathF.Min(b.X, c.X))); x < Side && x <= MathF.Max(a.X, MathF.Max(b.X, c.X)); x++)
+                        {
+                            float px = x + 0.5f - a.X, py = y + 0.5f - a.Y, w = ((b.X - a.X) * py - (b.Y - a.Y) * px) / area, u = (px * (c.Y - a.Y) - py * (c.X - a.X)) / area;
+                            float z = a.Z + (b.Z - a.Z) * u + (c.Z - a.Z) * w;
+                            if (u < 0f || w < 0f || u + w > 1f || z <= near[y * Side + x]) continue;
+                            near[y * Side + x] = z;
+                            painted[y * Side + x] = coat;
+                        }
+                }
+            }
         }
 
         /// <summary>What is left of a smashed window: low, uneven, and every spot knows how far it is from where the glass broke.</summary>

@@ -147,6 +147,37 @@ namespace Afterfall.Presentation.Art
             return s.Smooth(50f).Dress(coat);
         }
 
+        /// <summary>
+        /// The rubber lip on the inner end of the frame of an opening. It reaches over the gap to the back of what shuts it, or whoever
+        /// sits inside would look through that gap at the paint of the frame.
+        /// </summary>
+        private static CarSheet Seal(CarRim rim, Func<Vector3, Vector3, Vector3> inwards)
+        {
+            var s = new CarSheet();
+            foreach (List<int> along in Runs(rim))
+            {
+                List<RimFrame> run = along.ConvertAll(k => rim.Frames[k]);
+                int behind = -1, before = -1;
+                Vector3 last = run[0].P;
+                for (int i = 0; i < run.Count; i = i + 1 < run.Count ? Further(run, i) : run.Count)
+                {
+                    RimFrame f = run[i];
+                    Vector3 to = inwards(f.P, f.Up), way = Vector3.Normalize(to);
+                    // Behind the lining on one side, before the back of the door on the other. Round a tight corner one of the two stays
+                    // where it is, or the strip would cross itself.
+                    int Next(int from, Vector3 p) => from < 0 || Vector3.Dot(p - s.Vertices[from].P, f.P - last) > 0f ? s.Add(p, way) : from;
+                    float reach = MathF.Min(f.Reach, 1.3f);
+                    int a = Next(behind, f.P + to - f.Out * (0.027f * reach) - way * 0.007f), b = Next(before, f.P + to + f.Out * (0.013f * reach) + way * 0.004f);
+                    if (i > 0 && a != behind) s.Face(behind, a, b);
+                    if (i > 0 && b != before) s.Face(behind, b, before);
+                    behind = a;
+                    before = b;
+                    last = f.P;
+                }
+            }
+            return s.Smooth(50f).Dress(CarPlans.Rubber).Each(Sheltered);
+        }
+
         /// <summary>The inside of a panel: the sheet behind it, set in and seen from the other side.</summary>
         private static CarSheet Inside(CarSheet behind, Func<Vector3, Vector3, Vector3> inwards, Coat coat) => behind?.Copy().Each(v =>
         {
@@ -271,7 +302,7 @@ namespace Afterfall.Presentation.Art
             }
             Give((Near ? CarSheet.Band(rim, new[] { V(-seal * 0.9f, -0.006f), V(-seal * 0.9f, 0.002f), V(-seal * 0.25f, 0.0035f), V(0.002f, 0.0003f) }) : CarSheet.Band(rim, new[] { V(-seal, 0.001f), V(0f, 0.001f) })).Dress(CarPlans.Rubber));
             // Within, a narrower lip on the lining. No rain gets there, however close under the pane it lies.
-            if (Near) Give(CarSheet.Band(rim, new[] { V(0.004f, -0.031f), V(-0.009f, -0.034f), V(-0.011f, -0.005f) }).Dress(CarPlans.Rubber).Each(Sheltered));
+            if (Near) Give(CarSheet.Band(rim, new[] { V(0.009f, -0.031f), V(-0.009f, -0.034f), V(-0.011f, -0.005f) }).Dress(CarPlans.Rubber).Each(Sheltered));
             CarSheet glass = pane.Raised(-0.004f).Dress(clear);
             if (region == _plan.Windscreen)
             {
@@ -317,7 +348,11 @@ namespace Afterfall.Presentation.Art
                 CarRim rim = rest.Out.Rim(Beside, plan.Region);
                 rest.Out.DrawBack(rim, Gap);
                 rest.Follow(Beside, plan.Region, null, Hidden);
-                if (Near) Twice(_model.Body, Edge(rim, DoorDepth, Jamb));
+                if (Near)
+                {
+                    Twice(_model.Body, Edge(rim, DoorDepth, Jamb));
+                    if (!_wreck) Twice(_model.Body, Seal(rim, DoorDepth));
+                }
                 else Twice(_model.Body, CarSheet.Band(rim, new[] { V(0f, 0f), V(Gap * 2f, -0.004f) }).Dress(Shut));
                 Thread(rest.Out, rim, Gap * 2f);
             }
@@ -396,26 +431,10 @@ namespace Afterfall.Presentation.Art
         /// <summary>The thread along a gap that begins at the border of a sheet and is so many metres wide.</summary>
         private static CarSheet Line(CarSheet sheet, CarRim rim, float wide)
         {
-            var next = new Dictionary<int, int>();
-            var led = new HashSet<int>();
-            foreach (RimEdge e in rim.Edges)
-            {
-                if (!rim.Frames.ContainsKey(e.A) || !rim.Frames.ContainsKey(e.B)) continue;
-                next[e.A] = e.B;
-                led.Add(e.B);
-            }
             var line = new CarSheet();
-            void Run(int from)
+            foreach (List<int> along in Runs(rim))
             {
-                var run = new List<RimFrame> { rim.Frames[from] };
-                var pale = new List<bool> { Pale(sheet.Vertices[from]) };
-                while (next.TryGetValue(from, out int to))
-                {
-                    next.Remove(from);
-                    run.Add(rim.Frames[to]);
-                    pale.Add(Pale(sheet.Vertices[to]));
-                    from = to;
-                }
+                List<RimFrame> run = along.ConvertAll(k => rim.Frames[k]);
                 int last = -1;
                 for (int i = 0; i < run.Count; i = i + 1 < run.Count ? Further(run, i) : run.Count)
                 {
@@ -423,7 +442,7 @@ namespace Afterfall.Presentation.Art
                     var across = new Vector4(Packed(f.Out.X), Packed(f.Out.Y), Packed(f.Out.Z), 1f);
                     Vector3 p = f.P + f.Out * (wide * 0.5f * f.Reach) + f.Up * 0.001f;
                     int at = line.Vertices.Count;
-                    var coat = new Vector4((float)CarStuff.Line, 0f, pale[i] ? 1f : 0f, wide * 0.5f / Widest);
+                    var coat = new Vector4((float)CarStuff.Line, 0f, Pale(sheet.Vertices[along[i]]) ? 1f : 0f, wide * 0.5f / Widest);
                     line.Vertices.Add(new CarVertex { P = p, N = f.Up, C = across, K = coat });
                     // The other bank: the same way turned round.
                     line.Vertices.Add(new CarVertex { P = p, N = f.Up, C = new Vector4(Packed(-f.Out.X), Packed(-f.Out.Y), Packed(-f.Out.Z), 1f), K = coat });
@@ -435,11 +454,37 @@ namespace Afterfall.Presentation.Art
                     last = at;
                 }
             }
+            return line;
+        }
+
+        /// <summary>The corners of a border in the order one walks along it, a list for each stretch that hangs together.</summary>
+        private static List<List<int>> Runs(CarRim rim)
+        {
+            var next = new Dictionary<int, int>();
+            var led = new HashSet<int>();
+            foreach (RimEdge e in rim.Edges)
+            {
+                if (!rim.Frames.ContainsKey(e.A) || !rim.Frames.ContainsKey(e.B)) continue;
+                next[e.A] = e.B;
+                led.Add(e.B);
+            }
+            var runs = new List<List<int>>();
+            void Run(int from)
+            {
+                var run = new List<int> { from };
+                while (next.TryGetValue(from, out int to))
+                {
+                    next.Remove(from);
+                    run.Add(to);
+                    from = to;
+                }
+                runs.Add(run);
+            }
             foreach (RimEdge e in rim.Edges)
                 if (!led.Contains(e.A) && next.ContainsKey(e.A)) Run(e.A);
             foreach (RimEdge e in rim.Edges)
                 if (next.ContainsKey(e.A)) Run(e.A);
-            return line;
+            return runs;
         }
 
         /// <summary>Whether a spot is painted white whatever the vehicle's colour is.</summary>
