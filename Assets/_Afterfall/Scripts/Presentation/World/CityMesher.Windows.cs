@@ -166,7 +166,7 @@ namespace Afterfall.Presentation
             WindowCloth cloth = inside == null ? WindowCloth.ByTheBay : inside.ClothAt(0, 0, WallWindows.BayAt(BuildingPlans.ShapeOf(b).Width, piece.Along));
             FarWindow w = FarWindow.At(BuildingPlans.FrontOf(b), Frontage.Style(b), plan, piece.Along, b.InteriorRevision, FacadeFor(BuildingPlans.ShapeOf(b).Facade) != null, cloth);
             if (w.Shut) return;
-            if (windows.Shattered(plan, piece)) Shards(cell.Close, piece.Seed, 20, 1.9f, 0.25f, 1.2f);
+            if (windows.Shattered(plan, piece)) Shards(cell.Close, piece.Seed, 44, 1.9f, 0.25f, 1.2f);
             if (!windows.Due(plan, piece)) return;
             kit.BeginBlock();
             WindowState state = piece.Kind == DecorKind.BoardedWindow ? NailedUp : Smashed;

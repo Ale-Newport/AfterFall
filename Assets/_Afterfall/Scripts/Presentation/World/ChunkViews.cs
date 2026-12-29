@@ -34,6 +34,9 @@ namespace Afterfall.Presentation
             /// <summary>What was known of its windows when the detailed mesh was made, and for the one being made.</summary>
             public StreetWindows Windows, PendingWindows;
 
+            /// <summary>The burnt-out cars its streets are drawn with.</summary>
+            public List<DecorPiece> Burnt;
+
             /// <summary>The detailed mesh must be made again (windows in it have changed, or the fall got further).</summary>
             public bool Dirty;
 
@@ -94,6 +97,18 @@ namespace Afterfall.Presentation
 
         /// <summary>How many detailed meshes a chunk has had (0 when it has none).</summary>
         public int DetailVersion(long chunkKey) => _views.TryGetValue(chunkKey, out View v) && v.Detail != null ? v.Version : -1;
+
+        /// <summary>Adds the burnt-out cars within a radius of a point in the streets that are drawn.</summary>
+        internal void BurntNear(Vec3 at, float radius, List<DecorPiece> into)
+        {
+            for (int z = WorldLayout.ChunkOf(at.Z - radius); z <= WorldLayout.ChunkOf(at.Z + radius); z++)
+                for (int x = WorldLayout.ChunkOf(at.X - radius); x <= WorldLayout.ChunkOf(at.X + radius); x++)
+                {
+                    if (!_views.TryGetValue(ChunkContent.ChunkKey(x, z), out View v) || v.Burnt == null) continue;
+                    foreach (DecorPiece p in v.Burnt)
+                        if (Vec3.DistanceXZ(p.At, at) < radius) into.Add(p);
+                }
+        }
 
         /// <summary>Whether everything within <paramref name="radius"/> of a world position stands in full detail, props too.</summary>
         internal bool CompleteAround(Vector3 world, float radius)
@@ -300,6 +315,7 @@ namespace Afterfall.Presentation
             v.Detail = made.Root;
             v.Drawn = made.Drawn;
             v.Windows = v.PendingWindows;
+            v.Burnt = from.Burnt;
             if (v.Obstacles == null)
             {
                 v.Obstacles = new CityMesher.Obstacles(from, _root);
@@ -365,7 +381,12 @@ namespace Afterfall.Presentation
                     {
                         CityMesher.Prepared prep = CityMesher.PrepareDetailed(c, kit);
                         CityMesher.ChangedWindows(kit, c, windows, prep.Origin);
-                        if (traces != null) CityMesher.Aftermath(kit, c, traces(c, at), windows, prep.Origin);
+                        if (traces != null)
+                        {
+                            List<DecorPiece> left = traces(c, at);
+                            CityMesher.Aftermath(kit, c, left, windows, prep.Origin);
+                            prep.Burnt = left.FindAll(p => p.Kind == DecorKind.Wreck);
+                        }
                         kit.Pack();
                         return prep;
                     });
@@ -464,6 +485,7 @@ namespace Afterfall.Presentation
                 {
                     Destroy(v.Detail);
                     v.Detail = null;
+                    v.Burnt = null;
                     v.Drawn.Release();
                     v.Drawn = null;
                     v.Obstacles.Release();

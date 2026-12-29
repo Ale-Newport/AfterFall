@@ -82,7 +82,10 @@ namespace Afterfall.Domain.Colony
                 StayAt(c, c.Anchor, "Packing up the stall", "Closed early today", dt);
                 return true;
             }
-            if (_world.Outbreak.Inside.Add(c.Id.Value) && Streets != null && Streets.Shelter(c.Position, DoorsKept(c), out Vec3 step)) c.Anchor = step;
+            long id = c.Id.Value;
+            // At the first sight of it, and again when the door they went to has been locked or boarded up since.
+            if ((_world.Outbreak.Inside.Add(id) || (Vec3.DistanceXZ(c.Position, c.Anchor) < 1.6f && (id + (long)(now * 4)) % 8 == 0 && !(Streets?.AtDoor(c.Anchor) ?? true))) &&
+                Streets != null && Streets.Shelter(c.Position, DoorsKept(c), out Vec3 step)) c.Anchor = step;
             if (toPlayer < 5f)
             {
                 c.HasMoveTarget = false;

@@ -127,7 +127,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>The upward normal of the ground at a point.</summary>
-        private static Vector3 Up(WorldLayout layout, float x, float z)
+        internal static Vector3 Up(WorldLayout layout, float x, float z)
         {
             const float d = 0.7f;
             return new Vector3(layout.HeightAt(x - d, z) - layout.HeightAt(x + d, z), 2f * d, layout.HeightAt(x, z - d) - layout.HeightAt(x, z + d)).normalized;

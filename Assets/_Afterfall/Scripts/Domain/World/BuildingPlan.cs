@@ -264,7 +264,7 @@ namespace Afterfall.Domain.World
             const float hx = 8f, hz = 6f, ext = 0.3f;
             const float inX = hx - ext, inZ = hz - ext; // 7.7, 5.7
             var p = new BuildingPlan { Id = id, Name = name, Width = hx * 2f, Depth = hz * 2f, Floors = 3 };
-            string flat3 = name + " · Flat 3";
+            string flat3 = name + " · Apt. 3";
             string storage = name + " · Storage";
 
             // Stair lanes: west lane rises north from floor 0, east lane rises south from floor 1.
@@ -328,9 +328,9 @@ namespace Afterfall.Domain.World
             for (int f = 1; f < p.Floors; f++)
             {
                 Room(p, f, "Stair hall", -inX, -inZ, -1.4f, inZ, "tiles");
-                Room(p, f, f == 1 ? "Flat 2 · living room" : "Flat 3 · study", -1.4f, 0f, inX, inZ, "planks");
-                Room(p, f, $"Flat {f + 1} · bedroom", -1.4f, -inZ, 4.5f, 0f, "planks");
-                Room(p, f, $"Flat {f + 1} · bathroom", 4.5f, -inZ, inX, 0f, "tiles");
+                Room(p, f, f == 1 ? "Apt. 2 · living room" : "Apt. 3 · study", -1.4f, 0f, inX, inZ, "planks");
+                Room(p, f, $"Apt. {f + 1} · bedroom", -1.4f, -inZ, 4.5f, 0f, "planks");
+                Room(p, f, $"Apt. {f + 1} · bathroom", 4.5f, -inZ, inX, 0f, "tiles");
             }
 
             // Doors (fixtures). Door yaw: 0 faces the front (+Z); 90 faces east (+X).

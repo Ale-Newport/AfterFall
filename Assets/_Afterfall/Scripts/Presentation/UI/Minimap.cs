@@ -172,6 +172,8 @@ namespace Afterfall.Presentation.UI
             int used = 0;
             foreach (MapSymbol s in _found)
             {
+                // There is no room for names here.
+                if (s.Kind == MapSymbolKind.Heard) continue;
                 view.WorldToScreen(s.X, s.Z, out float px, out float py);
                 var off = new Vector2(px - Size * 0.5f, py - Size * 0.5f);
                 bool outside = off.magnitude > radius;

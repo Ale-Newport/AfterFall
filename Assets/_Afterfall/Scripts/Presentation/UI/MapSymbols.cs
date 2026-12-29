@@ -25,7 +25,10 @@ namespace Afterfall.Presentation.UI
         Alarm,
 
         /// <summary>The building the survivor marked as home.</summary>
-        Home
+        Home,
+
+        /// <summary>A place the survivor has only heard of, in the news of the outbreak: its name and nothing else.</summary>
+        Heard
     }
 
     /// <summary>One thing drawn on the map or minimap at a world position.</summary>
@@ -44,7 +47,8 @@ namespace Afterfall.Presentation.UI
     /// What the player knows and may see on the map, gathered from the world state: their own
     /// position and heading, the waypoint, their markers and bookmarks, discovered points of
     /// interest, their settlement and recruited survivors. Undiscovered places are left out
-    /// unless the developer "reveal all" view is on; hidden enemies are never shown.
+    /// unless the developer "reveal all" view is on, but for the names of those in the news of
+    /// the outbreak; hidden enemies are never shown.
     /// </summary>
     public static class MapSymbols
     {
@@ -54,8 +58,10 @@ namespace Afterfall.Presentation.UI
             WorldState w = gc.Session.World;
             foreach (PoiInfo p in w.Layout.Pois)
             {
-                if (!revealAll && !w.Exploration.DiscoveredPois.Contains(p.Id)) continue;
-                into.Add(new MapSymbol { Kind = MapSymbolKind.Poi, X = p.Center.X, Z = p.Center.Z, Label = p.Name, PoiKind = p.Kind });
+                bool found = revealAll || w.Exploration.DiscoveredPois.Contains(p.Id);
+                // The map shades every place there was news of, and a shade without a name tells nobody which place it is.
+                if (!found && !(w.Outbreak != null && w.Outbreak.Known.ContainsKey(p.Id))) continue;
+                into.Add(new MapSymbol { Kind = found ? MapSymbolKind.Poi : MapSymbolKind.Heard, X = p.Center.X, Z = p.Center.Z, Label = p.Name, PoiKind = p.Kind });
             }
             if (TrySettlement(w, gc.Session.Content, out Vec3 home))
                 into.Add(new MapSymbol { Kind = MapSymbolKind.Settlement, X = home.X, Z = home.Z, Label = "Your settlement" });
@@ -160,7 +166,7 @@ namespace Afterfall.Presentation.UI
                 case MapSymbolKind.Waypoint: return MapLabels.Rank.Waypoint;
                 case MapSymbolKind.Home: case MapSymbolKind.Settlement: return MapLabels.Rank.Home;
                 case MapSymbolKind.Marker: case MapSymbolKind.Bookmark: return MapLabels.Rank.Marker;
-                case MapSymbolKind.Poi: return MapLabels.Rank.Place;
+                case MapSymbolKind.Poi: case MapSymbolKind.Heard: return MapLabels.Rank.Place;
                 default: return MapLabels.Rank.Own;
             }
         }
@@ -182,12 +188,14 @@ namespace Afterfall.Presentation.UI
             icon.style.top = -size * 0.5f;
             icon.style.backgroundImage = new StyleBackground(ItemIcons.Glyph(Glyph(s.Kind)));
             icon.style.unityBackgroundImageTintColor = Tint(s);
+            if (s.Kind == MapSymbolKind.Heard) icon.style.display = DisplayStyle.None;
             root.Add(icon);
             if (label && !string.IsNullOrEmpty(s.Label))
             {
                 var l = new Label(s.Label);
                 l.AddToClassList("map-sym-label");
                 if (IsTown(s)) l.AddToClassList("map-sym-label--town");
+                if (s.Kind == MapSymbolKind.Heard) l.AddToClassList("map-sym-label--heard");
                 l.pickingMode = PickingMode.Ignore;
                 l.style.top = size * 0.5f;
                 root.Add(l);

@@ -80,7 +80,7 @@ namespace Afterfall.Domain.Outbreak
             {
                 case DistrictStage.Evacuation: return $"Radio: the evacuation of {name} has begun.";
                 case DistrictStage.Falling: return $"Radio: contact with {name} is breaking down. Do not go there.";
-                case DistrictStage.Fallen: return $"Radio: nobody in {name} answers any more.";
+                case DistrictStage.Fallen: return $"Radio: nobody in {name} answers anymore.";
                 default: return $"Radio: nothing to report from {name}.";
             }
         }

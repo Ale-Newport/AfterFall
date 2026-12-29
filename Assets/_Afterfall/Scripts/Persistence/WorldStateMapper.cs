@@ -749,7 +749,7 @@ namespace Afterfall.Persistence
             string fluid = dto.Fluid;
             if (!string.IsNullOrEmpty(fluid) && (!vessel || !content.Fluids.ContainsKey(fluid)))
             {
-                warnings?.Add(vessel ? $"{where}: unknown fluid '{fluid}' emptied out." : $"{where}: '{fluid}' emptied out of an item that holds none any more.");
+                warnings?.Add(vessel ? $"{where}: unknown fluid '{fluid}' emptied out." : $"{where}: '{fluid}' emptied out of an item that holds none anymore.");
                 fluid = null;
             }
             List<ItemStack> contents = null;

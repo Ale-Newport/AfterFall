@@ -12,7 +12,7 @@ using NUnit.Framework;
 namespace Afterfall.Tests
 {
     /// <summary>
-    /// The kitchen: sealed tins need a tin opener or a knife; colonists eat the catalogue's food as it is now (and leave
+    /// The kitchen: sealed tins need a can opener or a knife; colonists eat the catalogue's food as it is now (and leave
     /// rotten food, raw meat and tins they cannot open); a stew cooked at a campfire with a spoon serves two bowls and the
     /// pot comes back; every cooking action has its tool and its recipes.
     /// </summary>

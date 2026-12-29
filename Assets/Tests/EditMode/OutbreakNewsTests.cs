@@ -147,7 +147,7 @@ namespace Afterfall.Tests.EditMode
             for (DistrictStage stage = DistrictStage.Calm; stage <= DistrictStage.Fallen; stage++)
                 for (int who = 0; who < 40; who++)
                     foreach (string item in items)
-                        foreach (string place in new[] { "St Anne", "Northbridge" })
+                        foreach (string place in new[] { "St. Anne", "Northbridge" })
                         {
                             string key = (who % 2 == 0 ? "survivor:market:" : "survivor:ward:") + who;
                             StreetStories.Terms t = StreetStories.Of(5, key, trades[who % 2], stage, place, "The old story.", item, item == "" ? 0 : 2);
@@ -157,7 +157,7 @@ namespace Afterfall.Tests.EditMode
                             if (stage == DistrictStage.Evacuation || stage == DistrictStage.Falling) Assert.IsEmpty(t.Item, "A bed is all they want");
                             else Assert.AreEqual(item, t.Item);
                             if (stage == DistrictStage.Fallen) Assert.AreEqual("The old story.", t.Story);
-                            if (place == "St Anne") Assert.IsFalse(t.Story.Contains("heard about St Anne"));
+                            if (place == "St. Anne") Assert.IsFalse(t.Story.Contains("heard about St. Anne"));
                         }
         }
 

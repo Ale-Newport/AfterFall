@@ -48,10 +48,11 @@ namespace Afterfall.Domain.AI
         /// <summary>Counts noises, so a listener knows whether anything new was made.</summary>
         public long Made { get; private set; }
 
-        public void Emit(Vec3 position, float radius, double now, string source)
+        /// <summary>Makes a noise. One that comes from <paramref name="aloft"/> goes out over the roofs, whatever stands below it.</summary>
+        public void Emit(Vec3 position, float radius, double now, string source, bool aloft = false)
         {
             if (radius <= 0f) return;
-            var e = new NoiseEvent { Position = position, Radius = radius, Time = now, Source = source, Inside = Shell?.Invoke(position) ?? 0 };
+            var e = new NoiseEvent { Position = position, Radius = radius, Time = now, Source = source, Inside = aloft ? 0 : Shell?.Invoke(position) ?? 0 };
             e.Leaks = e.Inside != 0 && Leaks != null && Leaks(position);
             _events.Add(e);
             Made++;

@@ -131,6 +131,10 @@ namespace Afterfall.Tests.EditMode
             board.Expire(10);
             board.Emit(new Vec3(-1f, 0f, 0f), 20f, 10, "gunshot");
             Assert.IsFalse(board.TryHear(new Vec3(13f, 0f, 0f), 1f, out _), "and the street is quieter from inside");
+            board.Expire(20);
+            board.Emit(inside, 20f, 20, "bell", true);
+            Assert.IsTrue(board.TryHear(new Vec3(-18f, 0f, 0f), 1f, out _), "what rings over the roof is heard in the street as far as it reaches");
+            Assert.IsFalse(board.TryHear(new Vec3(15f, 0f, 0f), 1f, out _), "and less far in the rooms below");
         }
 
         [Test]

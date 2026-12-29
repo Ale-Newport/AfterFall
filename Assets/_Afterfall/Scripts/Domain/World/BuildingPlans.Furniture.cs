@@ -527,7 +527,7 @@ namespace Afterfall.Domain.World
         {
             var random = DeterministicRandom.Derive(7903, p.Id + key);
             int profile = random.Range(0, Households.Length);
-            string title = label + (hotel ? " · Room " : " · Flat ") + unit;
+            string title = label + (hotel ? " · Room " : " · Apt. ") + unit;
             float width = x1 - x0, depth = z1 - z0;
             // Keep the entrance on the west side of the living room. Compact end flats
             // off a stair hall get a transverse wet room at the far end instead.

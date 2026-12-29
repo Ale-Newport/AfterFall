@@ -3345,7 +3345,7 @@ ODDS = {
     "credit_card_stolen": {"name": "Stolen Credit Card", "needs": ["locks"], "art_shape": "card",
                            "desc": "Stolen Credit Card. Someone else's name on it; stiff and thin enough to slip a spring latch.", "latch": {"chance": 0.35}, "durability": 8, "stack": 1},
     "tv": {"name": "Television", "comfort": "screens",
-           "desc": "Television. No station broadcasts any more, but it still plays films and games."},
+           "desc": "Television. No station broadcasts anymore, but it still plays films and games."},
     "tv_antique": {"name": "Old Television", "comfort": "screens",
                    "desc": "Old Television. A wooden cabinet set that still shows a film."},
     "tv_screen_wide": {"name": "Widescreen Television", "comfort": "screens",

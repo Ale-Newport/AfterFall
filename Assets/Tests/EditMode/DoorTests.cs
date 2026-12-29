@@ -14,7 +14,7 @@ namespace Afterfall.Tests
     /// <summary>Doors, locks and keys, the multi-storey building plan, and seeding it into new and old worlds.</summary>
     public sealed class DoorTests
     {
-        private const string Flat3 = "Millbrook Apartments · Flat 3";
+        private const string Flat3 = "Millbrook Apartments · Apt. 3";
         private const string Storage = "Millbrook Apartments · Storage";
 
         private static Structure Door(GameSession s, string key) => s.World.Structures.Values.Single(x => x.SeedKey == BuildingPlans.MillbrookApartmentsId + ":" + key);
@@ -211,7 +211,7 @@ namespace Afterfall.Tests
             foreach (PlanWall w in p.Walls)
                 foreach (PlanOpening o in w.Openings.Where(x => x.Kind == PlanOpeningKind.Door))
                     Assert.GreaterOrEqual(o.Width, 1.6f, "doorways are at least 1.6 m wide for NavMesh agents");
-            Assert.AreEqual("Flat 3 · study", p.RoomAt(2, 3f, 3f).Name);
+            Assert.AreEqual("Apt. 3 · study", p.RoomAt(2, 3f, 3f).Name);
         }
 
         private static bool OpeningContains(PlanWall w, PlanOpening o, float x, float z)

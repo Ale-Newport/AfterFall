@@ -65,6 +65,9 @@ namespace Afterfall.Persistence
         public List<Vec3> Path { get; set; }
         public bool ToDoor { get; set; }
 
+        /// <summary>The doors they have found locked (null: none).</summary>
+        public List<Vec3> Shut { get; set; }
+
         /// <summary>Knocked down by a car, not caught by the infected (null: no).</summary>
         public bool? Hurt { get; set; }
         public BodyFall? Fall { get; set; }
@@ -127,7 +130,7 @@ namespace Afterfall.Persistence
                     dto.Outbreak.People.Add(new StreetPersonDto
                     {
                         Key = p.Key, Look = p.Look, Mood = p.Mood, At = p.At, Yaw = p.Yaw, Timer = p.Timer, Threat = p.Threat,
-                        Path = p.Path.Count == 0 ? null : new List<Vec3>(p.Path), ToDoor = p.ToDoor, Hurt = p.Hurt ? true : (bool?)null,
+                        Path = p.Path.Count == 0 ? null : new List<Vec3>(p.Path), ToDoor = p.ToDoor, Shut = p.Shut.Count == 0 ? null : new List<Vec3>(p.Shut), Hurt = p.Hurt ? true : (bool?)null,
                         Fall = p.Fall != BodyFall.Toppled ? p.Fall : (BodyFall?)null, OnFace = p.OnFace ? true : (bool?)null
                     });
             }
@@ -210,6 +213,9 @@ namespace Afterfall.Persistence
                     if (p.Path != null)
                         foreach (Vec3 step in p.Path)
                             if (Sound(step)) person.Path.Add(step);
+                    if (p.Shut != null)
+                        foreach (Vec3 door in p.Shut)
+                            if (Sound(door)) person.Shut.Add(door);
                     o.People.Add(person);
                 }
             }

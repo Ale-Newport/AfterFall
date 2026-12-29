@@ -165,6 +165,7 @@ namespace Afterfall.Presentation
         {
             if (_gc?.Session == null || !_gc.Session.World.Colonists.TryGetValue(Id, out ColonistState c)) return;
             bool down = c.Activity == ColonistActivity.Down;
+            if (down) LeaveDoor();
             if (down && !Rig.IsDead)
             {
                 // The body that is laid there later lies the way they faced (WorldSync.Lay), however far this one has turned.
@@ -184,6 +185,7 @@ namespace Afterfall.Presentation
             // Behind a door there is nobody to see, to talk to or to walk into.
             bool hidden = !c.Recruited && _gc.Session.Colony.IsHidden(c);
             if (hidden != _hidden) Hide(hidden);
+            bool passing = AtDoor(c, hidden);
             if (GoesToBed(c)) return;
             // In the large region the NavMesh follows the survivor: an agent whose tile went away is
             // taken off and placed again when the NavMesh is back under it.
@@ -226,9 +228,12 @@ namespace Afterfall.Presentation
                     transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(toPlayer), dt * 300);
                     c.Yaw = transform.eulerAngles.y;
                 }
+                // Without hurry to whatever they look at next (ColonySystem.LookAbout).
+                else if (OnNavMesh && Agent.velocity.sqrMagnitude <= .05f)
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0f, c.Yaw, 0f), dt * 120f);
             }
             Vector3 pos = transform.position;
-            if (_hidden)
+            if (_hidden || passing)
             {
                 _lastPos = pos;
                 return;
@@ -262,7 +267,7 @@ namespace Afterfall.Presentation
         private void Hide(bool hidden)
         {
             _hidden = hidden;
-            Rig.gameObject.SetActive(!hidden);
+            Rig.gameObject.SetActive(!hidden || _doorstep != null);
             _hitbox.SetActive(!hidden);
             _body.enabled = !hidden;
         }

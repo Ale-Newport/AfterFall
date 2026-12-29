@@ -57,17 +57,17 @@ namespace Afterfall.Domain.Outbreak
         /// <summary>How often the authorities give a wrong time.</summary>
         public const float WrongShare = .2f;
 
-        public const string Static = "Only static. Nobody is on the air any more.";
+        public const string Static = "Only static. Nobody is on the air anymore.";
 
         private static readonly string[] CalmNews =
         {
             "County health says the fever is under control. Stay at home, wash your hands and keep calm.",
-            "The hospital in St Anne asks visitors to stay away. Emergencies only.",
-            "Shops and schools are open as normal. If someone with the fever is confused or violent, leave the room and lock the door.",
+            "The hospital in St. Anne asks visitors to stay away. Emergencies only.",
+            "Shops and schools are open as usual. If someone with the fever is confused or violent, leave the room and lock the door.",
             "Police ask you not to spread rumors. There is no danger to the public.",
-            "There are long waits at the hospital in St Anne. Please do not call for news of relatives.",
-            "Phone-in. A caller from {calm}: \"My neighbor bit the ambulance driver. Is that the fever?\" The line goes dead.",
-            "Phone-in. A nurse, no name: \"They get up again. We were told not to say it. They get up again.\" Music follows."
+            "There are long waits at the hospital in St. Anne. Please do not call for news of relatives.",
+            "Caller on the line, from {calm}: \"My neighbor bit the ambulance driver. Is that the fever?\" The line goes dead.",
+            "Caller on the line, a nurse, no name: \"They get up again. We were told not to say it. They get up again.\" Music follows."
         };
 
         private static readonly string[] RisingNews =
@@ -75,9 +75,9 @@ namespace Afterfall.Domain.Outbreak
             "Fever cases are rising in {place}. Stay indoors after dark.",
             "If you live in {place}, pack a bag and be ready to leave.",
             "Police have closed the roads around {place} to through traffic. Officials call it a precaution.",
-            "Phone-in. A caller from {place}: \"There's someone standing in my garden. He's been there since last night.\"",
+            "Caller on the line, from {place}: \"There's someone standing in my yard. He's been there since last night.\"",
             "Do not go to {fallen} to look for relatives. Nobody can answer for your safety there.",
-            "Phone-in. A caller asks for news of {fallen}. The presenter has none.",
+            "A caller asks for news of {fallen}. The host has none.",
             "If you hear screaming, stay inside. Noise draws them. Keep quiet and lock the door."
         };
 
@@ -87,7 +87,7 @@ namespace Afterfall.Domain.Outbreak
             "Evacuation order for {place} until {time}. If the roads are blocked, walk.",
             "The last services from {place} leave at {service}. Do not wait for relatives.",
             "Police will leave {place} at {time}. After that no one will answer your call.",
-            "Phone-in. A caller from {place}: \"The road out is one long line of cars. People are getting out and walking.\"",
+            "Caller on the line, from {place}: \"The road out is one long line of cars. People are getting out and walking.\"",
             "Anyone still in {place}: do not drive with someone who has been bitten. Leave by {time}."
         };
 
@@ -98,7 +98,7 @@ namespace Afterfall.Domain.Outbreak
             "This is a recorded message. Stay quiet and stay off the roads. No help is coming to {fallen}.",
             "This is a recorded message. {place} is next. Be gone by {time}.",
             "This is a recorded message. Boil water. Bar your doors. Wait for instructions.",
-            "This is a recorded message. The hospital in St Anne is closed. Do not go there."
+            "This is a recorded message. The hospital in St. Anne is closed. Do not go there."
         };
 
         private static readonly string[] SurvivorNews =

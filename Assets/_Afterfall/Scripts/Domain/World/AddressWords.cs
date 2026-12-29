@@ -4,9 +4,9 @@ using System.Text;
 namespace Afterfall.Domain.World
 {
     /// <summary>
-    /// The names of locks, keys and rooms as the player reads them. What is saved keeps its first wording ("Regent House · Flat 3A",
-    /// "Panel van · LW-5804"), because a key finds its lock by it, and floors are counted from 0 in the plans; on the screen they are
-    /// apartments and cargo vans, and the floor at the street is the first.
+    /// The names of locks, keys and rooms as the player reads them. What is saved keeps its wording ("Regent House · Apt. 3A",
+    /// "Panel van · LW-5804"), because a key finds its lock by it, and floors are counted from 0 in the plans; on the screen vans are
+    /// cargo vans, and the floor at the street is the first.
     /// </summary>
     public static class AddressWords
     {
@@ -23,7 +23,7 @@ namespace Afterfall.Domain.World
         };
 
         /// <summary>Words that a number follows; a unit ("3A") begins with its floor.</summary>
-        private static readonly (string Was, string Is)[] Numbered = { ("Flat ", "Apt. "), ("Room ", "Room "), ("Office ", "Office "), ("Floor ", "Floor ") };
+        private static readonly (string Was, string Is)[] Numbered = { ("Apt. ", "Apt. "), ("Flat ", "Apt. "), ("Room ", "Room "), ("Office ", "Office "), ("Floor ", "Floor ") };
 
         /// <summary>The number of a floor as it is written on a button or a sign; <paramref name="floor"/> counts from 0 at the street.</summary>
         public static string Floor(int floor) => (floor + 1).ToString();
@@ -76,7 +76,7 @@ namespace Afterfall.Domain.World
                 if (digits == end || digits - end > 4) continue;
                 int number = int.Parse(name.Substring(end, digits - end), System.Globalization.CultureInfo.InvariantCulture);
                 bool unit = digits < name.Length && name[digits] >= 'A' && name[digits] <= 'Z';
-                // "Flat 3" is the third of its house; "Flat 3A" lies on the floor that the plan counts as 3.
+                // "Apt. 3" is the third of its house; "Apt. 3A" lies on the floor that the plan counts as 3.
                 if (unit || was == "Floor ") number++;
                 end = digits;
                 return shown + number.ToString(System.Globalization.CultureInfo.InvariantCulture);

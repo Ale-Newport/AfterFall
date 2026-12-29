@@ -26,6 +26,9 @@ namespace Afterfall.Presentation
 
         internal Clods Clods { get; private set; }
 
+        /// <summary>The soot under the cars that burnt out in the fall.</summary>
+        internal WreckSoot Soot { get; private set; }
+
         /// <summary>The walls and ceilings that hold smoke in.</summary>
         internal SmokeSpace Space { get; private set; }
 
@@ -41,6 +44,7 @@ namespace Afterfall.Presentation
             f.Lights = new FireLights(go.transform);
             f.Puffs = Puffs.Create(go.transform);
             f.Scorches = new Scorches(go.transform);
+            f.Soot = new WreckSoot(gc, go.transform);
             f.Eye = gc.CameraRig.Camera.transform.position;
             f.Clouds = new SmokeClouds(go.transform);
             f.Sparks = Sparks.Create(go.transform);
@@ -61,6 +65,7 @@ namespace Afterfall.Presentation
             bool above = _gc.CameraRig.TacticalActive;
             Lights.Update(Eye, above ? _gc.CameraRig.Tactical.LooksAt : Eye, above, dt);
             Scorches.Update(Eye, dt);
+            Soot.Update(Eye, dt);
             TickPatches();
             TickSmoulder();
             Clods.Update(dt);
@@ -82,6 +87,7 @@ namespace Afterfall.Presentation
         private void OnDestroy()
         {
             Scorches?.Dispose();
+            Soot?.Dispose();
             Clouds?.Dispose();
             if (Here == this) Here = null;
             SkyRig.Firelight = 0f;

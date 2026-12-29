@@ -11,6 +11,7 @@ using Afterfall.Domain.World;
 using Afterfall.Presentation.UI;
 using Afterfall.Services;
 using UnityEngine;
+using UnityEngine.UIElements;
 using EntityId = Afterfall.Core.EntityId;
 
 namespace Afterfall.Presentation
@@ -94,6 +95,7 @@ namespace Afterfall.Presentation
             PlaceCamera(gc, wide, look0, 55);
             yield return null;
             yield return Capture("outbreak_running_wide");
+            yield return StreetDoorIn(gc, heart);
 
             // ---- someone caught: by the infected, or else struck for the picture where there is somebody to see
             StreetPerson caught = null;
@@ -149,9 +151,14 @@ namespace Afterfall.Presentation
             Check(left == 0 && running == 0, $"The crossing emptied within {game.Now - shot:0} s of a shot ({left} still there, {running} still running)");
             Check(calm == 0, $"and of {Named().Count} people with names {calm} go on as if nothing had happened ({Named().Count(c => w.Outbreak.Hidden.Contains(c.Id.Value))} behind a door, {Named().Count(c => w.Outbreak.Lying.ContainsKey(c.Id.Value))} caught)");
             Line("Afraid now: " + string.Join(", ", traffic.People.GroupBy(p => p.Mood).Select(g => $"{g.Count()} {g.Key}")));
+            // Without the roof of a car before the lens: they still drive by.
+            yield return Watch(gc, () => NearestVehicle(gc, wide) > 7f, 25);
+            if (NearestVehicle(gc, wide) <= 7f) wide = EyeFor(gc, look0.ToUnity(), 17, 2.4f, float.NaN, 55).ToSim();
             PlaceCamera(gc, wide, look0, 55);
-            yield return Seconds(.5f);
+            yield return null;
             yield return Capture("outbreak_crossing_empty");
+            Check(NearestVehicle(gc, wide) > 5f, $"No vehicle stands before the camera (the nearest is {NearestVehicle(gc, wide):0} m away)");
+            yield return StreetDoorOfRooms(gc, here);
 
             // ---- a driver who leaves the car
             VehicleState LeftCar() => w.Vehicles.Values.Where(v => v.SeedKey.StartsWith("commuter:", System.StringComparison.Ordinal) && !known.Contains(v.Id))
@@ -246,6 +253,11 @@ namespace Afterfall.Presentation
             gc.Ui.ToggleWorldMap();
             yield return Seconds(1f);
             Check(gc.Ui.CurrentWindow is WorldMapWindow, "The map is open");
+            var written = new HashSet<string>(gc.Ui.CurrentWindow.Root.Query<Label>(className: "map-sym-label").ToList().Where(l => l.resolvedStyle.display != DisplayStyle.None).Select(l => l.text));
+            var inTheNews = game.Outbreak.Places.Where(p => w.Outbreak.Known.ContainsKey(p.Id)).ToList();
+            var unnamed = inTheNews.Where(p => !written.Contains(p.Name)).Select(p => p.Name).ToList();
+            Line($"The news names {inTheNews.Count} places; without a name on this part of the map: {(unnamed.Count == 0 ? "none" : string.Join(", ", unnamed))}");
+            Check(inTheNews.Count - unnamed.Count >= Mathf.Min(3, inTheNews.Count), "The shaded districts carry their names on the map");
             yield return Capture("outbreak_map");
             gc.Ui.CloseWindow();
             Check(!game.Player.Vitals.IsDead, "The survivor lived to see it");
@@ -297,20 +309,27 @@ namespace Afterfall.Presentation
                 if (stood.Any(p => Vector3.Distance(p, view.Eye) < 45f)) continue;
                 stood.Add(view.Eye);
                 PlaceCamera(gc, view.Eye, view.At, 58);
+                // The infected have these streets: a few of them stand about in one of the pictures.
+                List<ZombieState> about = stood.Count == 1 ? Wanderers(gc, view.Eye, view.At, 4) : null;
                 yield return Seconds(1.2f);
                 yield return Capture("outbreak_fallen_street" + (stood.Count == 1 ? "" : "_" + stood.Count));
+                if (about == null) continue;
+                Check(about.Count(z => gc.Sync.ZombieViewOf(z.Id) != null) >= 3, $"{about.Count(z => gc.Sync.ZombieViewOf(z.Id) != null)} infected stand in the fallen street");
+                RemoveZombies(gc);
             }
             Check(stood.Count == 3, $"{stood.Count} views along the fallen streets");
 
             foreach ((string name, DecorKind kind) in new[] { ("crash", DecorKind.Wreck), ("boarded_row", DecorKind.BoardedWindow), ("flight", DecorKind.Luggage), ("looting", DecorKind.BrokenGlass), ("cordon", DecorKind.Body) })
             {
                 List<DecorPiece> About(DecorPiece p) => traces.Where(o => Vec3.DistanceXZ(o.At, p.At) < 9).ToList();
-                var ranked = traces.Where(p => p.Kind == kind).OrderByDescending(p => About(p).Count(o => o.Kind == kind) * 2 + About(p).Count(o => kind == DecorKind.BoardedWindow || o.Kind != DecorKind.BoardedWindow)).Take(8).ToList();
+                // A body lies in many a street; the police were only at some of them.
+                bool cordon = name == "cordon";
+                var ranked = traces.Where(p => p.Kind == kind && (!cordon || About(p).Any(o => o.Kind == DecorKind.PoliceTape))).OrderByDescending(p => About(p).Count(o => o.Kind == kind) * 2 + About(p).Count(o => kind == DecorKind.BoardedWindow || o.Kind != DecorKind.BoardedWindow)).Take(8).ToList();
                 float most = -1;
                 Vector3 best = Vector3.zero, at = Vector3.zero;
                 foreach (DecorPiece p in ranked)
                 {
-                    List<Vector3> points = About(p).Select(Spot).ToList();
+                    List<Vector3> points = About(p).Where(o => !cordon || o.Kind == DecorKind.PoliceTape || o.Kind == DecorKind.Body).Select(Spot).ToList();
                     Vector3 subject = points.Aggregate(Vector3.zero, (a, b) => a + b) / points.Count;
                     Vector3 eye = EyeFor(gc, subject, points, 9, 1.75f, float.NaN, 52, out int seen);
                     if (seen <= most) continue;

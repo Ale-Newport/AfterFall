@@ -15,6 +15,7 @@ namespace Afterfall.Presentation
         {
             public Transform Body;
             public HumanoidRig Rig;
+            public StreetDoors.Passage Way;
         }
 
         private const float RunnerSeen = 150f, RunnerDropped = 175f;
@@ -61,15 +62,21 @@ namespace Afterfall.Presentation
                     r.Body.SetPositionAndRotation(layout.Ground(p.At.X, p.At.Z).ToUnity(), Quaternion.Euler(0, p.Yaw, 0));
                     r.Rig = HumanoidRig.Create(r.Body, StreetLook(p.Look), false);
                     Shapes.SetLayerRecursive(r.Body.gameObject, Layers.Character);
+                    r.Way = new StreetDoors.Passage(Doors, r.Body, r.Rig);
                     _runners.Add(p, r);
                 }
-                Pose(r.Body, r.Rig, p, layout, origin);
+                if (!r.Way.Follow(p, true)) Pose(r.Body, r.Rig, p, layout, origin, Doors, r.Way);
             }
             _gone.Clear();
             foreach (KeyValuePair<StreetPerson, Runner> kv in _runners)
-                if (!kv.Key.InStreet || Vec3.DistanceXZ(kv.Key.At, eye) > RunnerDropped || !Contains(people, kv.Key)) _gone.Add(kv.Key);
+            {
+                StreetPerson p = kv.Key;
+                bool seen = (p.InStreet && Contains(people, p)) || (kv.Value.Body != null && kv.Value.Way.Follow(p, false));
+                if (!seen || Vec3.DistanceXZ(p.At, eye) > RunnerDropped) _gone.Add(p);
+            }
             foreach (StreetPerson p in _gone)
             {
+                _runners[p].Way.Drop();
                 if (_runners[p].Body != null) Destroy(_runners[p].Body.gameObject);
                 _runners.Remove(p);
             }
@@ -86,9 +93,12 @@ namespace Afterfall.Presentation
         internal static HumanoidRig.Palette StreetLook(string look) => ColonistView.PaletteFor(PersonLook.Read(look));
 
         /// <summary>Sets a body where its person is: standing, running, crouched, or lying in the street.</summary>
-        private static void Pose(Transform body, HumanoidRig rig, StreetPerson p, WorldLayout layout, Vector3 origin)
+        private static void Pose(Transform body, HumanoidRig rig, StreetPerson p, WorldLayout layout, Vector3 origin, StreetDoors doors, StreetDoors.Passage way)
         {
-            Vector3 to = layout.Ground(p.At.X, p.At.Z).ToUnity() - origin;
+            Vec3 ground = layout.Ground(p.At.X, p.At.Z);
+            // Up on the doorstep, and off it again.
+            if (p.ToDoor ? p.Path.Count <= 1 : p.Mood == StreetMood.Return && p.Path.Count > 1) ground = new Vec3(ground.X, doors.StepAt(p.At, ground.Y), ground.Z);
+            Vector3 to = ground.ToUnity() - origin;
             float dt = Time.deltaTime;
             if (p.Mood == StreetMood.Rising)
             {
@@ -116,22 +126,37 @@ namespace Afterfall.Presentation
                 return;
             }
             body.localRotation = Quaternion.RotateTowards(body.localRotation, Quaternion.Euler(0, p.Yaw, 0), 540 * dt);
-            rig.Animate(p.Path.Count > 0 ? p.Speed : 0, p.Mood == StreetMood.Cower, true, dt);
+            way.React(p);
+            rig.Animate(p.Path.Count > 0 && !(p.Mood == StreetMood.Return && p.Timer > 0f) ? p.Speed : 0, p.Mood == StreetMood.Cower, true, dt);
         }
 
         private sealed partial class Intersection
         {
             /// <summary>Draws the walker while something other than the lights decides where they go. True when it did.</summary>
-            private bool ShowPanic(WorldLayout layout, Vector3 origin)
+            private bool ShowPanic(WorldLayout layout, Vector3 origin, StreetDoors doors)
             {
                 bool shown = _area.Shown;
-                if (Walker.gameObject.activeSelf != shown) Walker.gameObject.SetActive(shown);
-                if (shown && _area.Panic == null) return false;
+                StreetPerson p = _area.Panic;
+                _way ??= new StreetDoors.Passage(doors, Walker, _rig);
+                // Whoever has gone home for good is not in the street's list any more, but may still be in the doorway.
+                if (p != null) _last = p;
+                else if (shown)
+                {
+                    _last = null;
+                    _way.Drop();
+                }
+                bool passing = _last != null ? _way.Follow(_last, shown) : _way.Follow(shown, default, false, 0f, false);
+                bool drawn = shown || passing;
+                if (Walker.gameObject.activeSelf != drawn) Walker.gameObject.SetActive(drawn);
+                if (shown && p == null && !passing) return false;
                 // Whatever happens next, their place at the crossing has to be set again.
                 _progress = -1;
-                if (shown) Pose(Walker, _rig, _area.Panic, layout, origin);
+                if (shown && !passing) Pose(Walker, _rig, p, layout, origin, doors, _way);
                 return true;
             }
+
+            private StreetDoors.Passage _way;
+            private StreetPerson _last;
         }
     }
 }

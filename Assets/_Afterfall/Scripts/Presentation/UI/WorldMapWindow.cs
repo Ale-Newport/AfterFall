@@ -221,8 +221,8 @@ namespace Afterfall.Presentation.UI
             {
                 view.WorldToScreen(s.X, s.Z, out float px, out float py);
                 if (!view.Contains(px, py, -40f)) continue;
-                float iconSize = s.Kind == MapSymbolKind.Player ? 30f : s.Kind == MapSymbolKind.Poi ? 18f : s.Kind == MapSymbolKind.Survivor ? 12f : 24f;
-                bool showLabel = s.Kind != MapSymbolKind.Player && (labels || s.Kind == MapSymbolKind.Poi || s.Kind == MapSymbolKind.Waypoint || s.Kind == MapSymbolKind.Home);
+                float iconSize = s.Kind == MapSymbolKind.Player ? 30f : s.Kind == MapSymbolKind.Poi ? 18f : s.Kind == MapSymbolKind.Survivor ? 12f : s.Kind == MapSymbolKind.Heard ? 0f : 24f;
+                bool showLabel = s.Kind != MapSymbolKind.Player && (labels || s.Kind == MapSymbolKind.Poi || s.Kind == MapSymbolKind.Heard || s.Kind == MapSymbolKind.Waypoint || s.Kind == MapSymbolKind.Home);
                 VisualElement e = MapSymbols.Make(s, iconSize, showLabel);
                 if (showLabel && e.childCount > 1) _named.Add((e, _names.Add(s.Label, px, py, iconSize, MapSymbols.IsTown(s), MapSymbols.RankOf(s.Kind))));
                 e.style.left = px;

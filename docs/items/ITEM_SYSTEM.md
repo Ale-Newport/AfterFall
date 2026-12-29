@@ -49,7 +49,7 @@ its id.
 | Block | Type | What it enables | Rules |
 |---|---|---|---|
 | `consumable` | `ConsumableEffect` | instant effect when used (bandage, medkit; the original food) | `SurvivalRules.Apply` |
-| `food` | `FoodStats` | eating, spoiling, cooking, food poisoning; a sealed tin needs a tin opener or a knife; a dish keeps its pot, pan or bowl (see "The kitchen") | `FoodRules` |
+| `food` | `FoodStats` | eating, spoiling, cooking, food poisoning; a sealed tin needs a can opener or a knife; a dish keeps its pot, pan or bowl (see "The kitchen") | `FoodRules` |
 | `fluid` | `FluidContainerStats` | holding a fluid; fill, pour, drink, empty, boil | `FluidRules` |
 | `wear` | `WearableStats` | worn in an equipment slot (`EquipSlot`: head, face, eyes, ears, neck, torso layers, vest, hands, arm and leg guards, legs, feet, back, belt, finger, wrist, underwear): insulation, wind and rain, scratch and bite protection | `WearRules`: one item per slot in the survivor's worn inventory (saved, dropped on death); felt temperature and protection from infected hits |
 | `container` | `ContainerStats` | a bag or case with its own slots and weight limit | `BagRules`: put in, take out, empty; contents live in `ItemState.Contents` (saved and dropped with the bag) and weigh less by the bag's `weightReduction` while carried; never a bag that is not empty inside another. A bag with `wear` data goes on the back (`WornBags`): it lets the survivor carry `wear.carry` kg more, with ease and at most (a fanny pack 2, a satchel 3, a school bag 4, a duffel 5 but a little slower, a hiking pack 6 to 7, a frame pack 8), keeps its own slots, and what is in it is felt less its `weightReduction`. Backpack and worn bag together never pass `GameSession.CarryMax`. What lies in the worn bag is at hand (`Inventory.Worn`, `SlotsAtHand`): crafting, cooking, building, repairs, first aid, fuel, vehicle parts, machines, the garden, the animals, key blanks and the tap take from the backpack first, then from the bag, and tools in it are used and worn where they lie; what cannot be used after all, or comes back from a canceled job, goes into the bag when the backpack is full (`PutBack`, `PutBackAll`); `Count`, reservations and moving stacks mean the backpack alone |
@@ -228,7 +228,7 @@ Cooking is crafting at a lit campfire with the kitchen's tools (`catalog_kitchen
   grated and baked. A whole pie cuts into six slices and a pizza into four (a pizza cutter, or a knife). S'mores toast
   on skewers.
 - **Cold food**: salads and fruit salads in a bowl and sandwiches, cut with a knife.
-- **Tins are sealed** (`FoodStats.Sealed`, `FoodRules.OpenerRequirement`): eating one needs a tin opener or a knife in
+- **Tins are sealed** (`FoodStats.Sealed`, `FoodRules.OpenerRequirement`): eating one needs a can opener or a knife in
   the backpack or in storage within reach. The opener is kept; a knife wears a little. The item's details say so.
 - **Colonists eat the catalogue's food** (`ColonySystem.BestConsumable`, `ExecuteEat`): they pick what fills them best
   without waste, judged as it is now (stale food feeds less), and leave rotten food, raw meat and fish that must be
@@ -839,7 +839,7 @@ also when a dormant chunk wakes, from the same seed). The start cache is left al
   crate and a lit campfire: refused without the tool, then crafted with it (the tool is the one found, it
   wears and the outputs arrive); sharpening a blade worn to half with a whetstone or file (`sharpen`, `file`); keeping a comfort in a
   settlement's crate, where a recruited colonist must name its kind among their morale reasons, and not before (`comfort`);
-  eating a sealed tin, refused without an opener and eaten with each tin opener (`open_can`); every sealed tin is also
+  eating a sealed tin, refused without an opener and eaten with each can opener (`open_can`); every sealed tin is also
   refused before it is eaten with an opener; casting from the lake's edge with each piece of tackle until a fish bites,
   a rod refused with nothing on its line and bait used one per cast (`fishing`); setting each trap, baiting it and
   waiting until it catches, then packing it up with the catch (`trapping`); laying out each sleeping bag (`sleep`) and

@@ -56,6 +56,9 @@ namespace Afterfall.Tests
 
         [TestCase("Millbrook Apartments · Flat 3", "Millbrook Apartments · Apt. 3")]
         [TestCase("Regent House · Flat 3A", "Regent House · Apt. 4A")]
+        [TestCase("Millbrook Apartments · Apt. 3", "Millbrook Apartments · Apt. 3")]
+        [TestCase("Regent House · Apt. 3A", "Regent House · Apt. 4A")]
+        [TestCase("Ground floor · Apt. 0B · bathroom", "Floor 1 · Apt. 1B · bathroom")]
         [TestCase("Grand Hotel · Room 11C", "Grand Hotel · Room 12C")]
         [TestCase("Dawson quad bike", "Dawson ATV")]
         [TestCase("Panel van · LW-5804", "Cargo van · LW-5804")]

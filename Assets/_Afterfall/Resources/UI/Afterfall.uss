@@ -621,6 +621,7 @@
     color: rgb(40, 34, 26); background-color: rgba(250, 244, 226, 0.82); border-radius: 3px; -unity-font-style: bold;
 }
 .map-sym-label--town { font-size: 16px; }
+.map-sym-label--heard { color: rgb(72, 64, 52); background-color: rgba(250, 244, 226, 0.55); -unity-font-style: italic; }
 
 /* Minimap (HUD, bottom right) */
 /* The map stands on its lines: three have room below it, a fourth lifts it (HudBoxTests) */

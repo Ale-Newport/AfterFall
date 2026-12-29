@@ -38,7 +38,7 @@ namespace Afterfall.Presentation
             foreach (var item in _streets)
             {
                 if (Vec3.DistanceXZ(eye, item.Key.A) > 222) _leave.Add(item.Key);
-                else item.Value.Show(layout, now, eye.ToUnity());
+                else item.Value.Show(layout, now, eye.ToUnity(), Doors);
             }
             foreach (var area in _leave)
             {
@@ -58,7 +58,7 @@ namespace Afterfall.Presentation
             {
                 if (_streets.TryGetValue(add, out var other)) other.AddWalker();
                 else _streets[add] = new Intersection(transform, layout, add);
-                _streets[add].Show(layout, now, eye.ToUnity());
+                _streets[add].Show(layout, now, eye.ToUnity(), Doors);
             }
 
             StreetTraffic.Car arrival = null;
@@ -152,11 +152,14 @@ namespace Afterfall.Presentation
                 for (int j = 0; j < 2 && area.WalkPosted; j++)
                 {
                     var frame = Matrix4x4.TRS(j == 0 ? a : b, Quaternion.LookRotation(j == 0 ? axis : -axis), Vector3.one);
-                    paint.Matrix = lights[2].Matrix = lights[3].Matrix = frame;
+                    // Let into the pavement and lying as it slopes: whoever waits stands on it, not in it. Its top is just above what is painted there.
+                    Vec3 stand = j == 0 ? area.A : area.B;
+                    paint.Matrix = Matrix4x4.TRS(j == 0 ? a : b, Quaternion.FromToRotation(Vector3.up, StreetMesher.Up(layout, stand.X, stand.Z)) * (j == 0 ? _out : _back), Vector3.one);
                     paint.Color = new Color(.37f, .34f, .27f);
-                    paint.Box(new Vector3(0, .018f, -.11f), new Vector3(1.75f, .086f, 1.08f));
+                    paint.Box(new Vector3(0, -.025f, -.11f), new Vector3(1.75f, .086f, 1.08f));
                     paint.Color = new Color(.7f, .49f, .175f);
-                    paint.Box(new Vector3(0, .068f, .2f), new Vector3(1.42f, .028f, .4f));
+                    paint.Box(new Vector3(0, .01f, .2f), new Vector3(1.42f, .028f, .4f));
+                    paint.Matrix = lights[2].Matrix = lights[3].Matrix = frame;
                     paint.Color = metal;
                     const float post = District.WalkPostAside;
                     paint.Cylinder(new Vector3(post, -.21f, 0), new Vector3(post, 2.17f, 0), .074f, .055f, 8);
@@ -187,7 +190,7 @@ namespace Afterfall.Presentation
                 Walker.gameObject.AddComponent<StreetPedestrian>().Initialize(_area);
             }
 
-            internal void Show(WorldLayout layout, double now, Vector3 playerPosition)
+            internal void Show(WorldLayout layout, double now, Vector3 playerPosition, StreetDoors doors)
             {
                 Vector3 origin = _area.A.ToUnity();
                 if (_root.position != origin) _root.position = origin;
@@ -223,12 +226,14 @@ namespace Afterfall.Presentation
                 if (Walker == null) return;
                 if (!_area.HasPedestrian || (_area.Taken && _area.Panic == null))
                 {
+                    _way?.Drop();
                     Destroy(Walker.gameObject);
                     Walker = null;
                     _rig = null;
+                    _way = null;
                     return;
                 }
-                if (ShowPanic(layout, origin)) return;
+                if (ShowPanic(layout, origin, doors)) return;
                 if (_area.Progress != _progress || _sidles)
                 {
                     Vec3 p = _area.Position;
@@ -272,6 +277,7 @@ namespace Afterfall.Presentation
 
             internal void Release()
             {
+                _way?.Drop();
                 foreach (Glint g in _glints) WetMirrors.Others.Remove(g);
                 foreach (var mesh in _owned) if (mesh != null) Destroy(mesh);
                 if (_root != null) Destroy(_root.gameObject);

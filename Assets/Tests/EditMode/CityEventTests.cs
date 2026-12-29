@@ -152,7 +152,9 @@ namespace Afterfall.Tests.EditMode
             g.World.CityEvents.Active = null;
             CityEvent bell = Make(g, CityEventKind.Bell);
             var rng = DeterministicRandom.Derive(4, "test");
-            Vec3 aside = bell.At + (g.Player.Position - bell.At).Normalized * 55f;
+            // Out of doors, and further off than a bell could be heard that the walls of the church held back.
+            var streets = new StreetMap(g.World.Layout);
+            Vec3 aside = Enumerable.Range(0, 24).Select(i => bell.At + WorldGenerator.Rotate((g.Player.Position - bell.At).Normalized * 75f, i * 15f)).First(p => !streets.Inside(p, 1f));
             var z = g.Zombies.Spawn(g.World.Layout.Ground(aside.X, aside.Z), "wanderer", rng);
             bool follows = false;
             // The horns of frightened drivers beside it may call it for a moment.

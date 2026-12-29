@@ -36,7 +36,7 @@ namespace Afterfall.Domain.Items
         /// <summary>Sickness added by one bout of food poisoning.</summary>
         public const float UpsetSickness = 35f;
 
-        /// <summary>What opens a sealed tin: a tin opener, or failing that a knife.</summary>
+        /// <summary>What opens a sealed tin: a can opener, or failing that a knife.</summary>
         public const string OpenerRequirement = "open_can|cut";
 
         /// <summary>

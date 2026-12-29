@@ -157,6 +157,7 @@ open -W -n Builds/macOS/AFTERFALL.app --args -afterfall-tour "$PWD/Logs/tour" -s
 | `skills` | the character window, a level-up, reading, the world rules, stopped time |
 | `scavenging` | the arrival, the own house, timed looting, furniture taken apart, planks, the nearby window, the journal, crafting, a forced door, an alarm |
 | `outbreak` | a crossing before, during and after the fall; a walker who runs, is caught, lies, rises and has turned; an abandoned car, a bulletin, the stories of a fallen street, the map |
+| `facades_approach` | a home and a shop from 26 m to 8 m by day, at dusk, at night and in a power cut; fails if the light of their windows jumps between two steps |
 | `facades`, `facades_shops`, `facades_wilds`, `facades_blackout`, `facades_low` | the city by day and night, shopfronts, dark country, a power cut, the Low profile; `facades_old` needs the basin. Run `facades` first when comparing frame costs: buildings visited earlier in the same run add draws |
 | `menu` | the living main menu, its pages, leaving it by a load at three moments, its frame cost |
 | `screens` | worn bags, inventory and controls at an interface scale of 1.6, the messages of a fight, the journal's log, the map, name plates |

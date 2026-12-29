@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Colony;
+using Afterfall.Domain.Construction;
 using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Outbreak;
@@ -51,6 +52,19 @@ namespace Afterfall.Services
         }
 
         public bool Seen(Vec3 at) => _s.PlaceInView?.Invoke(at + new Vec3(0, 1, 0)) == true;
+
+        public bool? LetsIn(string door)
+        {
+            Structure s = World.StructureAtKey(door);
+            if (s != null)
+            {
+                BuildingDefinition def = _s.Content.Building(s.DefId);
+                return def == null || DoorRules.IsPassable(s, def) || !(s.DoorLocked || PlankRules.Boarded(s));
+            }
+            // Its storey was made, and there is no door in it any more.
+            int end = door.IndexOf(":f0:", System.StringComparison.Ordinal);
+            return end > 0 && World.SeededFloors.Contains(CityInteriors.FloorKey(door.Substring(0, end), 0)) ? true : (bool?)null;
+        }
 
         /// <summary>
         /// With the infection about, whoever they kill gets up, however far from the survivor that is. Never in the water, and

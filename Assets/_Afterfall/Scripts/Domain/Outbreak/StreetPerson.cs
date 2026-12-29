@@ -71,6 +71,12 @@ namespace Afterfall.Domain.Outbreak
         /// <summary>The path ends behind a door.</summary>
         public bool ToDoor { get; set; }
 
+        /// <summary>The doors they have found locked, by the middle of each: they do not run to one of them again.</summary>
+        public List<Vec3> Shut { get; } = new List<Vec3>();
+
+        /// <summary>Before a door that does not open, trying it.</summary>
+        public bool AtShutDoor => Mood == StreetMood.Alert && ToDoor;
+
         /// <summary>Knocked down by a car and not dead of it: they get up as themselves, and run.</summary>
         public bool Hurt { get; set; }
 
@@ -191,6 +197,9 @@ namespace Afterfall.Domain.Outbreak
 
         /// <summary>Whether the player could be looking at a spot.</summary>
         bool Seen(Vec3 at);
+
+        /// <summary>Whether a street door lets people in as it stands now, by its key; null while its building has not been made.</summary>
+        bool? LetsIn(string door);
     }
 }
 

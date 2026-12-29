@@ -72,7 +72,8 @@ namespace Afterfall.Domain.Colony
             bool afraid = streets.Scared.TryGetValue(id, out double until);
             if (streets.Hidden.Contains(id)) return StayBehindDoor(c, now, until, toPlayer);
 
-            if (Streets.Alarms(c.Position, out Vec3 from))
+            // Others running past are a reason to begin, not to go on: two would keep each other running for ever.
+            if (afraid ? Streets.Frightens(c.Position, out Vec3 from) : Streets.Alarms(c.Position, out from, id))
             {
                 until = streets.Scared[id] = now + HideSeconds + id % 30;
                 // Once, then again when the way there leads past them, and every other second from where there was no way at all.
@@ -97,7 +98,7 @@ namespace Afterfall.Domain.Colony
                 c.Status = Running;
                 return true;
             }
-            if (c.HasMoveTarget && Vec3.DistanceXZ(c.Position, c.MoveTarget) < 1.6f && Streets.AtDoor(c.MoveTarget)) streets.Hidden.Add(id);
+            if (c.HasMoveTarget && Vec3.DistanceXZ(c.Position, c.MoveTarget) < 1.6f && Streets.RunsToDoor(c.MoveTarget)) streets.Hidden.Add(id);
             c.HasMoveTarget = false;
             // Arms round their knees, unless there is a door between them and it.
             c.Activity = ColonistActivity.Resting;
@@ -107,7 +108,7 @@ namespace Afterfall.Domain.Colony
 
         private void RunFrom(ColonistState c, Vec3 from)
         {
-            if (!Streets.Refuge(c.Position, from, out Vec3 to))
+            if (!Streets.Refuge(c.Position, from, c.Id.Value, out Vec3 to))
             {
                 // Nowhere to go but home, if home is not where it comes from.
                 to = c.Anchor;
@@ -139,7 +140,7 @@ namespace Afterfall.Domain.Colony
                 return true;
             }
             if (toPlayer < ComfortRadius && until > now + ComfortSeconds) until = streets.Scared[id] = now + ComfortSeconds;
-            if (now < until) return true;
+            if (now < until || Streets.ShutIn(c.Position)) return true;
             // Nobody goes back to their day in a district the infected have. They wait for somebody living before the door.
             if (StaysIndoors(c, now) && toPlayer > ComfortRadius)
             {

@@ -118,7 +118,13 @@ namespace Afterfall.Tests.EditMode
                 }
                 doors.Clear();
                 if (!wall) map.DoorsNear(p.At, 3f, doors);
-                foreach (StreetMap.Door d in doors) Assert.Greater(Vec3.DistanceXZ(d.Step, p.At), StreetDecor.DoorClear, Text(p));
+                foreach (StreetMap.Door d in doors)
+                {
+                    // About the middle of the doorway, and where somebody stands who opens it: beside the handle, out of the way of the leaf.
+                    Assert.Greater(Vec3.DistanceXZ(d.Middle, p.At), StreetDecor.DoorClear, Text(p));
+                    // Papers lie flat, and people walk over them.
+                    if (p.Kind != DecorKind.Papers) Assert.Greater(Vec3.DistanceXZ(d.Step, p.At), 1.2f, "Where the door is opened: " + Text(p));
+                }
                 if (wall)
                 {
                     double yaw = p.Yaw * Math.PI / 180;

@@ -74,7 +74,7 @@
   {
     "id": "burglar",
     "name": "Burglar",
-    "description": "Locks, latches and quiet feet. Nobody asks what you did before any more.",
+    "description": "Locks, latches and quiet feet. Nobody asks what you did before anymore.",
     "points": -6,
     "skills": { "locks": 3, "stealth": 2, "mechanics": 1 },
     "items": ["screwdriver:1", "credit_card:1"]

@@ -466,7 +466,7 @@ namespace Afterfall.Domain.Weather
                 {
                     // Burnt out: the embers die, and it needs a flame again (FireStartRules) once it has fuel.
                     s.Enabled = false;
-                    h.Status = "Burnt out — add logs or charcoal, then light it";
+                    h.Status = "Burned out — add logs or charcoal, then light it";
                     continue;
                 }
                 float left = FuelSecondsLeft(h, spec);

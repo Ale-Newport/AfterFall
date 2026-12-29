@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Afterfall.Core;
+using Afterfall.Domain.Outbreak;
 
 namespace Afterfall.Domain.World
 {
@@ -17,8 +18,26 @@ namespace Afterfall.Domain.World
         public static bool IsStreetDoor(PlanFixture f) => f.DefId == DefId && f.Floor == 0;
 
         /// <summary>Whether a street door was left locked (fixed by its key).</summary>
-        public static bool Locked(int seed, PlanFixture f, bool shop) =>
-            DeterministicRandom.Derive(seed, "frontlock:" + f.Key).Chance(shop ? LockedShops : LockedHomes);
+        public static bool Locked(int seed, PlanFixture f, bool shop) => Locked(seed, f.Key, shop);
+
+        public static bool Locked(int seed, string key, bool shop) =>
+            DeterministicRandom.Derive(seed, "frontlock:" + key).Chance(shop ? LockedShops : LockedHomes);
+
+        /// <summary>
+        /// Whether a building's street doors are the ones their people left, some of them locked. A shop keeps its door open until
+        /// its district is evacuated.
+        /// </summary>
+        public static bool AsLeft(GameSettings settings, OutbreakTimeline fall, bool shop, Vec3 house, double now) =>
+            settings.LockedHouses && settings.IsCoast() && !(shop && fall != null && fall.StageAt(house, now) < DistrictStage.Evacuation);
+
+        /// <summary>
+        /// The key of the <paramref name="index"/>-th street door of a city block's building, counted along its front, out of the id
+        /// of its plan: a row of houses has one for each of them.
+        /// </summary>
+        public static string KeyOf(string plan, int index, int doors) => doors > 1 ? $"{plan}:f0:h{index}:door:entrance" : plan + ":f0:door:entrance";
+
+        /// <summary>Whether a city block's street doors are those of a shop or a public building, told without its plan (<see cref="AlarmRules.IsShop"/>).</summary>
+        public static bool OfAShop(PropPlacement b) => b.Kind != "city_semi" && b.Kind != "city_terrace" && b.Kind != "city_church";
 
         /// <summary>
         /// The household a street door belongs to, as the part its things' keys have after the floor: "h1:" for one of a pair of

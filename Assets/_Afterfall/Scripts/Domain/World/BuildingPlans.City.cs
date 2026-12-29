@@ -129,7 +129,7 @@ namespace Afterfall.Domain.World
             for (int f = 1; f < floors; f++)
             {
                 int n = f + 1;
-                string flat = $"Flat {n}";
+                string flat = $"Apt. {n}";
                 bool study = rng.NextFloat() < 0.35f;
                 PlanFixture door = Fixture(p, $"door:flat{n}", f, "door_interior", -1.4f, 2.6f, 90f);
                 if (rng.NextFloat() < 0.45f)
