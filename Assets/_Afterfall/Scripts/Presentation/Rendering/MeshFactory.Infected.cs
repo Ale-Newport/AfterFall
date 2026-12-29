@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Afterfall.Presentation
 {
-    /// <summary>What the armoured infected still wear: helmets, vests, a fire coat and its air bottle.</summary>
+    /// <summary>What the armoured infected still wear, and a soldier on duty: helmets, vests, a fire coat and its air bottle.</summary>
     public static partial class MeshFactory
     {
         private static readonly Dictionary<HumanoidRig.BodyKind, CharacterModel> KitCache = new Dictionary<HumanoidRig.BodyKind, CharacterModel>();
@@ -37,7 +37,8 @@ namespace Afterfall.Presentation
                 switch (kind)
                 {
                     case HumanoidRig.BodyKind.Police: Police(); break;
-                    case HumanoidRig.BodyKind.Soldier: Soldier(); break;
+                    case HumanoidRig.BodyKind.Soldier: Soldier(true); break;
+                    case HumanoidRig.BodyKind.Guard: Soldier(false); break;
                     case HumanoidRig.BodyKind.Fire: Firefighter(); break;
                 }
                 var model = new CharacterModel();
@@ -171,7 +172,8 @@ namespace Afterfall.Presentation
                 vest.Box(new Vector3(0.095f, -0.085f, 0.184f), new Vector3(0.055f, 0.08f, 0.036f), Quaternion.Euler(0f, 16f, 0f), 0.008f);
             }
 
-            private void Soldier()
+            /// <param name="march">With everything on the back: on duty the pack is in the tent.</param>
+            private void Soldier(bool march)
             {
                 Color web = Sculpt.Lin(0.3f, 0.29f, 0.19f), dark = Sculpt.Lin(0.13f, 0.13f, 0.11f);
                 var c = new Vector3(0f, 0.052f, 0.002f);
@@ -195,12 +197,15 @@ namespace Afterfall.Presentation
                     vest.Box(new Vector3(0.088f * i, 0.042f, 0.203f - 0.018f * Mathf.Abs(i)), new Vector3(0.078f, 0.04f, 0.052f), Quaternion.Euler(-3f, 15f * i, 0f), 0.009f);
                 }
                 // A pack with a rolled mat on top, and a radio with its aerial.
-                vest.Color = Sculpt.Shade(web, 0.95f);
-                vest.Box(new Vector3(0f, 0.06f, -0.17f), new Vector3(0.27f, 0.33f, 0.15f), null, 0.035f);
-                vest.Color = Sculpt.Shade(web, 0.8f);
-                vest.Box(new Vector3(0f, 0f, -0.255f), new Vector3(0.19f, 0.16f, 0.05f), null, 0.015f);
-                vest.Color = Sculpt.Lin(0.22f, 0.25f, 0.2f);
-                vest.Cylinder(new Vector3(-0.17f, 0.265f, -0.165f), new Vector3(0.17f, 0.265f, -0.165f), 0.056f, 0.056f, 14);
+                if (march)
+                {
+                    vest.Color = Sculpt.Shade(web, 0.95f);
+                    vest.Box(new Vector3(0f, 0.06f, -0.17f), new Vector3(0.27f, 0.33f, 0.15f), null, 0.035f);
+                    vest.Color = Sculpt.Shade(web, 0.8f);
+                    vest.Box(new Vector3(0f, 0f, -0.255f), new Vector3(0.19f, 0.16f, 0.05f), null, 0.015f);
+                    vest.Color = Sculpt.Lin(0.22f, 0.25f, 0.2f);
+                    vest.Cylinder(new Vector3(-0.17f, 0.265f, -0.165f), new Vector3(0.17f, 0.265f, -0.165f), 0.056f, 0.056f, 14);
+                }
                 MeshBuilder radio = On("Chest", CharacterSurface.Steel);
                 radio.Color = dark;
                 radio.Box(new Vector3(-0.118f, 0.19f, 0.15f), new Vector3(0.05f, 0.1f, 0.03f), Quaternion.Euler(-12f, -20f, 0f), 0.006f);

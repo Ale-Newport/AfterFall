@@ -127,6 +127,9 @@ namespace Afterfall.Presentation
             return part;
         }
 
+        /// <summary>Level round the whole trunk at a height, pulled tight; empty where there is no trunk.</summary>
+        public Band Girth(float y) => Taut(p => p.y - y, p => new Vector2(p.x, p.z), q => new Vector3(q.x, y, q.y), null);
+
         private Band Taut(System.Func<Vector3, float> off, System.Func<Vector3, Vector2> flat, System.Func<Vector2, Vector3> back, System.Predicate<Vector2> where)
         {
             var cuts = new List<Cut>();

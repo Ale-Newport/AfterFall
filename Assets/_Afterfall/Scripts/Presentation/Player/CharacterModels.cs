@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Afterfall.Presentation.Art;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -37,10 +38,7 @@ namespace Afterfall.Presentation
         }
 
         private const string Folder = "Characters/";
-        private static readonly string[] SurvivorsMale = { "survivor_m", "colonist_m", "colonist_m2", "colonist_m3" };
-        private static readonly string[] SurvivorsFemale = { "survivor_f", "colonist_f", "colonist_f2", "colonist_f3" };
-        private static readonly string[] InfectedMale = { "infected_m1", "infected_m2", "infected_m3", "infected_m4" };
-        private static readonly string[] InfectedFemale = { "infected_f1", "infected_f2" };
+        private static readonly string[][] Everybody = { new[] { BodyCast.Player }, BodyCast.Men, BodyCast.Women, BodyCast.InfectedMen, BodyCast.InfectedWomen };
 
         /// <summary>Clothes are tinted by the instance's variant (shared materials, one per tint).</summary>
         private static readonly Color[] ClothTints =
@@ -83,7 +81,7 @@ namespace Afterfall.Presentation
         public static void Preload()
         {
             if (!Enabled || !Available) return;
-            foreach (string[] set in new[] { SurvivorsMale, SurvivorsFemale, InfectedMale, InfectedFemale })
+            foreach (string[] set in Everybody)
                 foreach (string name in set)
                 {
                     Manifest m = Load(name);
@@ -99,10 +97,8 @@ namespace Afterfall.Presentation
         public static string Pick(HumanoidRig.Palette p, bool infected)
         {
             if (!string.IsNullOrEmpty(p.Model)) return p.Model;
-            if (p.Turned) infected = false;
-            string[] set = infected ? (p.Female ? InfectedFemale : InfectedMale) : (p.Female ? SurvivorsFemale : SurvivorsMale);
-            int i = p.Backpack && !infected ? 0 : ((p.Variant % set.Length) + set.Length) % set.Length;
-            return set[i];
+            if (infected && !p.Turned) return BodyCast.Infected(p.Female, p.Variant);
+            return p.Backpack ? p.Female ? BodyCast.Women[0] : BodyCast.Player : BodyCast.Living(p.Female, p.Variant);
         }
 
         public static Manifest Load(string name)
@@ -199,7 +195,7 @@ namespace Afterfall.Presentation
             bool normal = !cutout && !string.IsNullOrEmpty(part.normal);
             Material template = cutout ? Base(ref _cutout, "AfterfallCharacterCutout") : normal ? Base(ref _normal, "AfterfallCharacterNormal") : Base(ref _opaque, "AfterfallCharacter");
             m = new Material(template) { name = "Character " + key, enableInstancing = true };
-            Texture2D dyed = infected ? Dyed(part, tintIndex) : null, albedo = dyed != null ? dyed : Resources.Load<Texture2D>(Folder + part.albedo);
+            Texture2D dyed = infected || tintIndex == ArmyTint ? Dyed(part, tintIndex) : null, albedo = dyed != null ? dyed : Resources.Load<Texture2D>(Folder + part.albedo);
             if (albedo != null) m.SetTexture("_BaseMap", albedo);
             if (normal)
             {

@@ -48,7 +48,10 @@ namespace Afterfall.Presentation
             (-.35f, 3.1f, 0f), (1.5f, 3.2f, -14f), (-1.2f, 5.2f, 160f), (-1.9f, 6.1f, 150f), (-2.3f, 7.1f, 155f)
         };
 
-        private static readonly int[] Variants = { 8, 3, 2, 4, 7 };
+        /// <summary>The first of them stand behind the table: the soldier and the volunteer.</summary>
+        private const int Staff = 2;
+
+        private static readonly int[] Variants = { 9, 6, 2, 4, 7 };
 
         // How far the lamps over the sign stand from its middle, and how they look down at it.
         private const float SignLampAside = 1.05f;
@@ -221,7 +224,7 @@ namespace Afterfall.Presentation
             {
                 int i = _people.Count;
                 (float x, float z, float yaw) = Places[i];
-                var body = new GameObject(i < 2 ? "Volunteer" : "Evacuee") { layer = Layers.Character };
+                var body = new GameObject(i == 0 ? "Soldier" : i == 1 ? "Volunteer" : "Evacuee") { layer = Layers.Character };
                 body.transform.SetParent(_root, false);
                 body.transform.localPosition = new Vector3(x, Ground(x, z), z);
                 body.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
@@ -306,7 +309,10 @@ namespace Afterfall.Presentation
         private static bool Walled(Vector3 from, Vector3 to) =>
             Physics.Linecast(from + Vector3.up * .5f, to + Vector3.up * .5f, Layers.SolidMask & ~(1 << Layers.Terrain), QueryTriggerInteraction.Ignore);
 
-        /// <summary>Two volunteers in green overalls behind the table; before it people of the town, no two alike.</summary>
+        /// <summary>
+        /// A soldier in camouflage with helmet and vest and a volunteer in a safety vest behind the table; before it people of the
+        /// town, no two alike.
+        /// </summary>
         private static HumanoidRig.Palette Look(int i)
         {
             // The number picks the body and, by its remainder, the tint of the clothes (CharacterModels).
@@ -315,9 +321,13 @@ namespace Afterfall.Presentation
             p.Variant = variant;
             p.Female = i == 1 || i == 3;
             p.Satchel = p.Backpack = p.Bandana = false;
-            if (i > 1) return p;
-            p.Shirt = p.Pants = new Color(.27f, .32f, .2f);
-            p.Outfit = HumanoidRig.Outfit.WorkJacket;
+            if (i >= Staff) return p;
+            p.Kind = i == 0 ? HumanoidRig.BodyKind.Guard : HumanoidRig.BodyKind.Aid;
+            p.Model = i == 0 ? BodyCast.Soldier : BodyCast.Volunteer;
+            // What the sculpted bodies wear where the models are missing.
+            p.Shirt = i == 0 ? new Color(.27f, .32f, .2f) : new Color(.9f, .36f, .08f);
+            if (i == 0) p.Pants = p.Shirt;
+            p.Outfit = i == 0 ? HumanoidRig.Outfit.FieldJacket : HumanoidRig.Outfit.Vest;
             return p;
         }
     }

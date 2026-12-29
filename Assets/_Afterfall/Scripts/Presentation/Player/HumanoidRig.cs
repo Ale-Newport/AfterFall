@@ -250,6 +250,7 @@ namespace Afterfall.Presentation
                 TakePegs(go.transform);
                 Become(p.Kind);
             }
+            else if (p.Kind != BodyKind.Usual) PutOnDuty(p.Kind, go.transform, skinRenderers);
             return true;
         }
 

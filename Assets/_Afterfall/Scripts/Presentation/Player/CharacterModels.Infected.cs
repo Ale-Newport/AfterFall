@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Afterfall.Presentation.Art;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -68,10 +69,13 @@ namespace Afterfall.Presentation
 
         private static readonly Color SoakedCloth = new Color(0.82f, 0.4f, 0.34f);
 
-        /// <summary>What uniforms are dyed, after the dyes of <see cref="Dyes"/>: police, army, fire service.</summary>
-        private static readonly Color[] Uniforms = { new Color(0.3f, 0.34f, 0.48f), new Color(0.62f, 0.62f, 0.42f), new Color(0.86f, 0.72f, 0.48f) };
+        /// <summary>
+        /// What uniforms are dyed, after the dyes of <see cref="Dyes"/>: police, army, fire service; then the living on duty, whose
+        /// clothes are neither dyed over nor dirty (a soldier's are camouflaged: a texture of its own).
+        /// </summary>
+        private static readonly Color[] Uniforms = { new Color(0.3f, 0.34f, 0.48f), new Color(0.62f, 0.62f, 0.42f), new Color(0.86f, 0.72f, 0.48f), Color.white, Color.white };
 
-        private const int UniformTint = DyeTint + 5, ToneShift = 8;
+        private const int UniformTint = DyeTint + 5, ToneShift = 8, ArmyTint = UniformTint + (HumanoidRig.BodyKind.Guard - HumanoidRig.BodyKind.Police);
 
         /// <summary>The skin of the infected: grey-green and clammy; bloodless; bruised and sallow.</summary>
         private static readonly Color[] SkinTones = { new Color(0.66f, 0.72f, 0.6f), new Color(0.93f, 0.97f, 0.95f), new Color(0.63f, 0.62f, 0.4f) };
@@ -93,13 +97,13 @@ namespace Afterfall.Presentation
         {
             const string plain = "_diffuse";
             if (tint < DyeTint || part.kind != "cloth" || !part.albedo.EndsWith(plain, StringComparison.Ordinal) || part.albedo.IndexOf("suit", StringComparison.Ordinal) < 0) return null;
-            return Resources.Load<Texture2D>(Folder + part.albedo.Substring(0, part.albedo.Length - plain.Length) + "_" + Dyes[tint >= UniformTint ? 0 : tint - DyeTint]);
+            return Resources.Load<Texture2D>(Folder + part.albedo.Substring(0, part.albedo.Length - plain.Length) + "_" + (tint == ArmyTint ? "army" : Dyes[tint >= UniformTint ? 0 : tint - DyeTint]));
         }
 
         /// <summary>Loads the infected's clothes in every dye, so none is read from the disk when one of them comes into view.</summary>
         private static void PreloadDyes()
         {
-            foreach (string[] set in new[] { InfectedMale, InfectedFemale, SurvivorsMale, SurvivorsFemale })
+            foreach (string[] set in Everybody)
                 foreach (string name in set)
                 {
                     Manifest m = name.StartsWith("survivor", StringComparison.Ordinal) ? null : Load(name);
@@ -107,6 +111,9 @@ namespace Afterfall.Presentation
                     foreach (Part p in m.parts)
                         for (int d = 0; d < (p.kind == "cloth" ? Dyes.Length : 1); d++) MaterialFor(p, true, DyeTint + d);
                 }
+            Manifest soldier = Load(BodyCast.Soldier);
+            if (soldier == null) return;
+            foreach (Part p in soldier.parts) MaterialFor(p, false, ArmyTint);
         }
 
         /// <summary>Gives the parts of an existing instance the shared materials of another tint.</summary>

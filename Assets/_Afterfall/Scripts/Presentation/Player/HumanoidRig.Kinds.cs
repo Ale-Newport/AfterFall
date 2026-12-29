@@ -18,7 +18,11 @@ namespace Afterfall.Presentation
             Screamer,
             Police,
             Soldier,
-            Fire
+            Fire,
+
+            /// <summary>One of the living: a soldier on duty, and a volunteer (see <see cref="PutOnDuty"/>).</summary>
+            Guard,
+            Aid
         }
 
         /// <summary>A bone that gear hangs on: how the gear is turned and sized there. Taken while the model stands at rest.</summary>
