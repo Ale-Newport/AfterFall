@@ -21,7 +21,37 @@ namespace Afterfall.Presentation
         /// <summary>Height on the screen from which a survivor's body shows its full face on an infected (about five metres away).</summary>
         private const float FaceHeight = 0.3f;
 
-        private static Material Glowing() => MaterialLibrary.Emissive(new Color(1f, 0.86f, 0.42f), new Color(1f, 0.74f, 0.2f) * 3.2f);
+        /// <summary>What an infected's eyes send out in the dark, and the share of it that is left by day, when it would burn them out to white.</summary>
+        private static readonly Color EyeLight = new Color(1f, 0.74f, 0.2f) * 3.2f;
+
+        private const float EyesByDay = 0.14f;
+
+        private static Material _glowing;
+        private static float _eyesAt;
+
+        /// <summary>The eyes of all the infected: a person's, iris and pupil and all, yellowed and lit from within.</summary>
+        private static Material Glowing()
+        {
+            if (_glowing != null) return _glowing;
+            _glowing = MaterialLibrary.EmissiveInstance(new Color(1f, 0.86f, 0.42f), EyeLight);
+            var eye = Resources.Load<Texture2D>(Folder + "Textures/brown_eye");
+            if (eye != null)
+            {
+                _glowing.SetTexture("_BaseMap", eye);
+                _glowing.SetTexture("_EmissionMap", eye);
+            }
+            _eyesAt = 0f;
+            return _glowing;
+        }
+
+        /// <summary>Lets the infected's eyes glow as the light outside wants it: at full strength at night, faintly by day.</summary>
+        public static void SetEyeLight(float daylight)
+        {
+            daylight = Mathf.Clamp01(daylight);
+            if (_glowing == null || Mathf.Abs(daylight - _eyesAt) < (daylight == 0f || daylight == 1f ? 0.0005f : 0.01f)) return;
+            _eyesAt = daylight;
+            MaterialLibrary.SetEmission(_glowing, EyeLight * Mathf.Lerp(1f, EyesByDay, daylight));
+        }
 
         private static readonly Dictionary<Mesh, Mesh> Fronts = new Dictionary<Mesh, Mesh>();
 

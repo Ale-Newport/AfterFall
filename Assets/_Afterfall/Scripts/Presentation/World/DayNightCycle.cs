@@ -82,7 +82,7 @@ namespace Afterfall.Presentation
         /// Sets sun, moon, sky, ambient light, fog and the colour grade for a time of day (0..1,
         /// 0.5 = noon), and makes <paramref name="cam"/> clear to the sky. Everything visual follows
         /// the sun's elevation at that time so sky, light and shadows agree; <paramref name="daylight"/>
-        /// (the clock's gameplay daylight) is accepted for compatibility. Shared with the model gallery.
+        /// (the clock's gameplay daylight) dims the eyes of the infected. Shared with the model gallery.
         /// </summary>
         public static void Apply(float timeOfDay01, float daylight, Light sun, Light moon, Camera cam, WeatherLook weather = default)
         {
@@ -92,6 +92,7 @@ namespace Afterfall.Presentation
             SkyLook look = SkyPalette.Evaluate(elevation);
             if (weather.Cloud > 0f || weather.Flash > 0f || weather.Wet > 0f) look = SkyPalette.ApplyWeather(look, weather.Cloud, weather.Rain, weather.Storm, weather.Flash, weather.Wet);
             FallenSky.Tint(ref look);
+            CharacterModels.SetEyeLight(daylight);
             CityLights.Publish(elevation, timeOfDay01, weather.Storm);
             CityNight.Tint(ref look);
             SkyRig.CloudCover = Mathf.Lerp(0.42f, 0.97f, Mathf.Clamp01((weather.Cloud - 0.15f) / 0.85f));

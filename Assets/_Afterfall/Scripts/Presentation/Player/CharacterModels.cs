@@ -205,7 +205,6 @@ namespace Afterfall.Presentation
 
         private static Material MaterialFor(Part part, bool infected, int tintIndex)
         {
-            // The infected's eyes glow like the procedural ones (the shared emissive material).
             if (infected && part.kind == "eyes") return Glowing();
             int tone = infected && part.kind == "skin" ? tintIndex >> ToneShift : 0;
             tintIndex = part.kind == "cloth" ? tintIndex & ((1 << ToneShift) - 1) : 0;
