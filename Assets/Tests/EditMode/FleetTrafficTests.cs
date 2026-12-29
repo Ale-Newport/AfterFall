@@ -25,6 +25,31 @@ namespace Afterfall.Tests.EditMode
             FleetRules.Touch(a.Vehicle.Position, a.Vehicle.Yaw, a.HalfWidth, a.HalfLength, b.Vehicle.Position, b.Vehicle.Yaw, b.HalfWidth, b.HalfLength);
 
         [Test]
+        public void AClockJump_DoesNotPutAnotherCommuterInTheParkedCar()
+        {
+            GameSession g = City();
+            StreetTraffic.Car taken = g.Traffic.Cars.Single(c => c.Vehicle.SeedKey == "commuter:1:5");
+            StreetTraffic.Car behind = g.Traffic.Cars.Single(c => c.Vehicle.SeedKey == "commuter:1:4");
+            VehicleState v = taken.Vehicle;
+            VehicleState parked = VehicleService.Create(g.World, g.Content, g.Content.Vehicle(v.DefId), v.Position, v.Yaw);
+            parked.SeedKey = v.SeedKey;
+            g.World.AddVehicle(parked);
+            g.Traffic.Retire(taken, parked);
+            g.Player.Position = parked.Position;
+
+            // Advance the clock by exactly one space in this circuit. The step itself lasts one frame.
+            const double frame = 1.0 / 60.0;
+            Vec3 from = behind.Vehicle.Position;
+            g.World.Clock.Advance(taken.Phase - behind.Phase + frame);
+            g.Traffic.Step(frame);
+            Assert.IsFalse(Touching(behind, taken), "A clock jump put the following car under the parked one");
+            Assert.Less(Vec3.DistanceXZ(from, behind.Vehicle.Position), 0.2f);
+            GameSession loaded = OutbreakTests.Reload(g);
+            StreetTraffic.Car again = loaded.Traffic.Cars.Single(c => c.Vehicle.SeedKey == behind.Vehicle.SeedKey);
+            Assert.Less(Vec3.DistanceXZ(behind.Vehicle.Position, again.Vehicle.Position), 0.05f);
+        }
+
+        [Test]
         public void TheTraffic_FitsTheStreets()
         {
             GameSession g = City();

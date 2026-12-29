@@ -321,7 +321,18 @@ namespace Afterfall.Domain.World
             bool distant = eye.X > 2700 || eye.Z < 5700 || eye.Z > 8400;
             double elapsed = now - _lastTick;
             if (elapsed <= 0 || (distant && elapsed < .25)) return;
-            if (elapsed > .5) _lastTick = now - dt; // synthetic time skips in the transit tour
+            if (elapsed > .5 && elapsed > dt)
+            {
+                // A direct change of the clock skips the intervening traffic steps. Keep the queue where it was.
+                // Otherwise sampling the new hour can place a commuter inside the car just taken out of its circuit.
+                double skipped = elapsed - dt;
+                foreach (Car car in _cars)
+                {
+                    car.Delay = (car.Delay + skipped) % car.Route.Period;
+                    _world.TrafficDelays[car.Vehicle.SeedKey] = car.Delay;
+                }
+                _lastTick = now - dt;
+            }
             while (_lastTick + .25 < now)
             {
                 _lastTick += .25;

@@ -86,6 +86,9 @@ namespace Afterfall.Presentation
                 Check(gc.Player.Vehicle == car, "Back at the wheel: " + light);
                 Vector3 At(float x, float y, float z) => car.transform.TransformPoint(new Vector3(x, y, z)) - centre;
                 yield return Seconds(1.5f);
+                float tilt = Vector3.Angle(car.transform.up, Vector3.up);
+                float height = car.transform.position.y - gc.GroundHeight(car.transform.position);
+                Check(tilt < 14f && Mathf.Abs(height) < 0.6f, $"The former commuter stands on its wheels at {light} (tilt {tilt:0} degrees, {height:0.00} m off the street)");
                 // The cars around change to another level of detail when the camera leaps, and dissolve into dots for half a second.
                 yield return View(light + "_at_wheel", At(-4.3f, 1.6f, 5f), At(0f, 1f, 0f), 54f, 0.8f);
                 // Over the roof, right behind it: whoever is held up by it stands behind the lens.
