@@ -10,22 +10,26 @@ struct Attributes
     half4 color : COLOR;
     float3 uv : TEXCOORD0;
     float2 sway : TEXCOORD1;
+    float4 foot : TEXCOORD2;
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
-// Boughs swing and give way to the camera, the trunk does neither (AfterfallClearView.hlsl).
-half BarkBough(Attributes input)
-{
-    return half(saturate(input.sway.x * 1000.0));
-}
-
-// share: how much of this level has come and gone (WoodsShare), and the bough's turn to give way to the camera.
-void BarkPoint(Attributes input, out float3 positionWS, out float4 positionCS, out half3 share)
+// Boughs swing and give way to the camera (AfterfallClearView.hlsl), the trunk does neither. share: how much of this level has come
+// and gone (WoodsShare). seen: in the picture and its depth, where a bough draws back into its own middle, ring by ring, so that it
+// ends in a point and not in a cut; its shadow stays whole.
+void BarkPoint(Attributes input, bool seen, out float3 positionWS, out float4 positionCS, out half2 share)
 {
     float3 pivot = WoodsPivot();
-    share = half3(WoodsShare(pivot, _WoodFade), AfterfallClearViewTurn(input.sway.y));
-    positionWS = WoodsMove(TransformObjectToWorld(input.positionOS.xyz), pivot, input.sway, 0.0);
-    positionCS = WoodsHidden(share.xy) ? WOODS_NOWHERE : TransformWorldToHClip(positionWS);
+    share = WoodsShare(pivot, _WoodFade);
+    positionWS = TransformObjectToWorld(input.positionOS.xyz);
+    if (seen && input.sway.x > 0.0)
+    {
+        float3 middleWS = TransformObjectToWorld(input.foot.xyz);
+        float size = length(mul((float3x3)GetObjectToWorldMatrix(), float3(1.0, 0.0, 0.0)));
+        positionWS = lerp(middleWS, positionWS, AfterfallClearViewLeft(middleWS, input.foot.w * size, AfterfallClearViewTurn(input.sway.y)));
+    }
+    positionWS = WoodsMove(positionWS, pivot, input.sway, 0.0);
+    positionCS = WoodsHidden(share) ? AFTERFALL_NOWHERE : TransformWorldToHClip(positionWS);
 }
 
 #endif

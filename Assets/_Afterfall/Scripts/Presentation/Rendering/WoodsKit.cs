@@ -33,6 +33,8 @@ namespace Afterfall.Presentation
             public ushort R, G, B, A;
             public Vector3 Uv;
             public ushort Swing, Phase;
+            public ushort FootX, FootY, FootZ, Half;
+            public sbyte Wx, Wy, Wz, Ww;
         }
 
         private static readonly VertexAttributeDescriptor[] Shape =
@@ -41,7 +43,9 @@ namespace Afterfall.Presentation
             new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4),
             new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.Float16, 4),
             new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 3),
-            new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.Float16, 2)
+            new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.Float16, 2),
+            new VertexAttributeDescriptor(VertexAttribute.TexCoord2, VertexAttributeFormat.Float16, 4),
+            new VertexAttributeDescriptor(VertexAttribute.TexCoord3, VertexAttributeFormat.SNorm8, 4)
         };
 
         private sealed class Grown
@@ -126,13 +130,15 @@ namespace Afterfall.Presentation
                 int first = vertices.Count;
                 for (int i = 0; i < m.Points.Count; i++)
                 {
-                    System.Numerics.Vector3 q = m.Points[i], n = m.Normals[i], uv = m.Uvs[i];
-                    System.Numerics.Vector4 c = m.Colours[i];
+                    System.Numerics.Vector3 q = m.Points[i], n = m.Normals[i], uv = m.Uvs[i], way = m.Ways[i];
+                    System.Numerics.Vector4 c = m.Colours[i], foot = m.Feet[i];
                     vertices.Add(new Vertex
                     {
                         Position = new Vector3(q.X, q.Y, q.Z), Nx = Signed(n.X), Ny = Signed(n.Y), Nz = Signed(n.Z),
                         R = Mathf.FloatToHalf(c.X), G = Mathf.FloatToHalf(c.Y), B = Mathf.FloatToHalf(c.Z), A = Mathf.FloatToHalf(c.W),
-                        Uv = new Vector3(uv.X, uv.Y, uv.Z), Swing = Mathf.FloatToHalf(m.Sway[i].X), Phase = Mathf.FloatToHalf(m.Sway[i].Y)
+                        Uv = new Vector3(uv.X, uv.Y, uv.Z), Swing = Mathf.FloatToHalf(m.Sway[i].X), Phase = Mathf.FloatToHalf(m.Sway[i].Y),
+                        FootX = Mathf.FloatToHalf(foot.X), FootY = Mathf.FloatToHalf(foot.Y), FootZ = Mathf.FloatToHalf(foot.Z), Half = Mathf.FloatToHalf(foot.W),
+                        Wx = Signed(way.X), Wy = Signed(way.Y), Wz = Signed(way.Z)
                     });
                 }
                 foreach (int i in m.Triangles) indices.Add((ushort)(first + i));

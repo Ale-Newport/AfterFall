@@ -45,14 +45,14 @@ Shader "Afterfall/Woods Crown"
                 half4 color : TEXCOORD2;
                 float3 uv : TEXCOORD3;
                 half4 fogFactorAndVertexLight : TEXCOORD4;
-                nointerpolation half3 share : TEXCOORD5;
+                nointerpolation half2 share : TEXCOORD5;
             };
 
             Varyings ColourVertex(Attributes input)
             {
                 Varyings output = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
-                CrownPoint(input, output.positionWS, output.positionCS, output.share);
+                CrownPoint(input, true, output.positionWS, output.positionCS, output.share);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.uv = input.uv;
                 output.color = half4(input.color.rgb * WoodsTint(WoodsPivot(), input.uv.z < 0.0 ? 0.2h : 1.0h), input.color.a);
@@ -131,10 +131,10 @@ Shader "Afterfall/Woods Crown"
                 Varyings output;
                 UNITY_SETUP_INSTANCE_ID(input);
                 float3 positionWS;
-                half3 share;
-                CrownPoint(input, positionWS, output.positionCS, share);
+                half2 share;
+                CrownPoint(input, false, positionWS, output.positionCS, share);
                 // One level at a time throws the shadow: it changes hands halfway.
-                output.positionCS = share.x < 0.5h || share.y >= 0.5h ? WOODS_NOWHERE : LampClip(positionWS, float3(0.0, 1.0, 0.0));
+                output.positionCS = share.x < 0.5h || share.y >= 0.5h ? AFTERFALL_NOWHERE : LampClip(positionWS, float3(0.0, 1.0, 0.0));
                 output.uv = input.uv;
                 return output;
             }
@@ -168,14 +168,14 @@ Shader "Afterfall/Woods Crown"
                 float4 positionCS : SV_POSITION;
                 float3 uv : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
-                nointerpolation half3 share : TEXCOORD2;
+                nointerpolation half2 share : TEXCOORD2;
             };
 
             Varyings DepthVertex(Attributes input)
             {
                 Varyings output;
                 UNITY_SETUP_INSTANCE_ID(input);
-                CrownPoint(input, output.positionWS, output.positionCS, output.share);
+                CrownPoint(input, true, output.positionWS, output.positionCS, output.share);
                 output.uv = input.uv;
                 return output;
             }

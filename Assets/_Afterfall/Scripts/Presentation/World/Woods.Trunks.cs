@@ -203,6 +203,46 @@ namespace Afterfall.Presentation
             centre = new Vector3(0f, extent.y * 0.5f, 0f);
         }
 
+        /// <summary>
+        /// Adds the leaves round a place, up to a height, as balls: the middle of each spray in Unity's coordinates, with how far it
+        /// reaches in w. Leaves have no colliders; this is how the tour finds a place for its camera that is not behind them.
+        /// </summary>
+        internal void AddSprays(List<Vector4> into, Vector3 centre, float radius, float top)
+        {
+            Vector3 at = centre.ToWorld();
+            var crowns = new Dictionary<int, TreeMesh>();
+            foreach (Tile tile in _tiles.Values)
+            {
+                if (tile.Grove == null || TileDistance(at, tile.X, tile.Z) > radius + 10f) continue;
+                foreach (Stand s in tile.Grove.Stands)
+                {
+                    float dx = s.X - at.x, dz = s.Z - at.z, near = radius + s.Reach, size = Mathf.Sqrt(s.Cos * s.Cos + s.Sin * s.Sin);
+                    if (s.Gone || dx * dx + dz * dz > near * near) continue;
+                    if (!crowns.TryGetValue(s.Model, out TreeMesh crown)) crowns[s.Model] = crown = CrownOf(s.Model);
+                    Vector3 foot = new Vector3(s.X, s.Y, s.Z).FromWorld();
+                    int last = -1;
+                    for (int i = 0; i < crown.Points.Count; i++)
+                    {
+                        // The corners of one spray follow each other and share its foot and its way.
+                        if (crown.Uvs[i].Z < 0f || (last >= 0 && crown.Feet[i] == crown.Feet[last] && crown.Ways[i] == crown.Ways[last])) continue;
+                        last = i;
+                        System.Numerics.Vector4 f = crown.Feet[i];
+                        System.Numerics.Vector3 way = crown.Ways[i];
+                        float x = f.X + way.X * f.W, y = f.Y + way.Y * f.W, z = f.Z + way.Z * f.W, reach = f.W * size * 0.8f;
+                        var middle = new Vector3(foot.x + s.Cos * x + s.Sin * z, foot.y + s.Tall * y, foot.z - s.Sin * x + s.Cos * z);
+                        if (middle.y - reach < top && Mathf.Abs(middle.x - centre.x) < radius && Mathf.Abs(middle.z - centre.z) < radius) into.Add(new Vector4(middle.x, middle.y, middle.z, reach));
+                    }
+                }
+            }
+        }
+
+        private static TreeMesh CrownOf(int model)
+        {
+            if (model >= WoodsKit.Trees) return TreeForge.Grow((ShrubKind)((model - WoodsKit.Trees) / TreeForge.ShrubVariants), (model - WoodsKit.Trees) % TreeForge.ShrubVariants, 0).Crown;
+            TreeForge.ShapeAt(model, out TreeKind kind, out int variant);
+            return TreeForge.Grow(kind, variant, 0).Crown;
+        }
+
         // ---------------------------------------------------------------- navigation and building
 
         /// <summary>

@@ -46,6 +46,8 @@ Shader "Afterfall/Foliage"
                 float3 normalOS : NORMAL;
                 half4 color : COLOR;
                 float2 uv : TEXCOORD0;
+                float4 foot : TEXCOORD2;
+                float3 way : TEXCOORD3;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -57,17 +59,14 @@ Shader "Afterfall/Foliage"
                 half4 color : TEXCOORD2;
                 float2 uv : TEXCOORD3;
                 half4 fogFactorAndVertexLight : TEXCOORD4;
-                nointerpolation half turn : TEXCOORD5;
             };
 
             Varyings FoliageVertex(Attributes input)
             {
                 Varyings output = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
-                output.positionWS = FoliageWorld(input.positionOS.xyz, input.uv);
-                output.turn = FoliageTurn(input.positionOS.xyz);
+                FoliagePoint(input.positionOS.xyz, input.uv, input.foot, input.way, output.positionWS, output.positionCS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
-                output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.uv = input.uv;
                 // No two trees of a street are quite the same green.
                 float2 stands = floor((AfterfallObjectPivotWS().xz + _AfterfallOrigin.xz) * 4.0 + 0.5);
@@ -93,7 +92,7 @@ Shader "Afterfall/Foliage"
             half4 FoliageFragment(Varyings input) : SV_Target0
             {
                 half4 leaf = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
-                clip(min(leaf.a * FoliageFacing(input.positionWS) - _Cutoff, AfterfallClearView(input.positionWS, input.turn, 1.0h)));
+                clip(leaf.a * FoliageFacing(input.positionWS) - _Cutoff);
                 half3 crown = normalize(input.normalWS);
                 half3 across = normalize(cross(crown, half3(0.12h, 1.0h, 0.07h)));
                 half2 slope = leaf.gb * 2.0h - 1.0h;
@@ -174,7 +173,8 @@ Shader "Afterfall/Foliage"
             {
                 Varyings output;
                 UNITY_SETUP_INSTANCE_ID(input);
-                float3 positionWS = FoliageWorld(input.positionOS.xyz, input.uv);
+                // Whole, also where the camera looks through the crown.
+                float3 positionWS = FoliageWorld(TransformObjectToWorld(input.positionOS.xyz), input.uv);
             #if _CASTING_PUNCTUAL_LIGHT_SHADOW
                 float3 lightDirectionWS = normalize(_LightPosition - positionWS);
             #else
@@ -214,6 +214,8 @@ Shader "Afterfall/Foliage"
             {
                 float4 positionOS : POSITION;
                 float2 uv : TEXCOORD0;
+                float4 foot : TEXCOORD2;
+                float3 way : TEXCOORD3;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -222,23 +224,20 @@ Shader "Afterfall/Foliage"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
-                nointerpolation half turn : TEXCOORD2;
             };
 
             Varyings DepthVertex(Attributes input)
             {
                 Varyings output;
                 UNITY_SETUP_INSTANCE_ID(input);
-                output.positionWS = FoliageWorld(input.positionOS.xyz, input.uv);
-                output.turn = FoliageTurn(input.positionOS.xyz);
-                output.positionCS = TransformWorldToHClip(output.positionWS);
+                FoliagePoint(input.positionOS.xyz, input.uv, input.foot, input.way, output.positionWS, output.positionCS);
                 output.uv = input.uv;
                 return output;
             }
 
             half DepthFragment(Varyings input) : SV_TARGET
             {
-                clip(min(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a * FoliageFacing(input.positionWS) - _Cutoff, AfterfallClearView(input.positionWS, input.turn, 1.0h)));
+                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a * FoliageFacing(input.positionWS) - _Cutoff);
                 return input.positionCS.z;
             }
             ENDHLSL

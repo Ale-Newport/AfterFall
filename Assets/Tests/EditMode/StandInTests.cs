@@ -50,7 +50,7 @@ namespace Afterfall.Tests
                     int boughs = 0, still = 0;
                     foreach (var stem in Enumerable.Range(0, piece.Length).GroupBy(Of))
                     {
-                        // As the bark's shader tells them apart (BarkBough): all of it gives way to the camera, or nothing.
+                        // As the bark's shader tells them apart (BarkPoint), by the sway: all of it gives way to the camera, or nothing.
                         float least = stem.Min(i => bark.Sway[i].X), most = stem.Max(i => bark.Sway[i].X);
                         Assert.IsTrue(most == 0f || least >= 0.001f, $"{kind} {variant}, level {level}: a bough whose foot counts as trunk ({least} to {most})");
                         if (most > 0f) boughs++;

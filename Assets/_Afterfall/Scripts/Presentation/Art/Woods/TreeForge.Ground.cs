@@ -189,7 +189,7 @@ namespace Afterfall.Presentation.Art
             // ground: its needles come along as well.
             var now = new int[whole.Points.Count];
             for (int i = 0; i < now.Length; i++)
-                now[i] = i < first ? -1 : t.Bark.Add(whole.Points[i], whole.Normals[i], whole.Colours[i], whole.Uvs[i], whole.Sway[i]);
+                now[i] = i < first ? -1 : t.Bark.Add(whole.Points[i], whole.Normals[i], whole.Colours[i], whole.Uvs[i], whole.Sway[i], whole.Feet[i], whole.Ways[i]);
             for (int k = 1; k < row; k++)
             {
                 t.Bark.Face(k - 1, now[first + k - 1], k, whole.Normals[first + k]);

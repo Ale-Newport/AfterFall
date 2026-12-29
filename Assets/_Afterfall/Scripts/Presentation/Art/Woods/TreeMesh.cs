@@ -16,15 +16,27 @@ namespace Afterfall.Presentation.Art
         /// <summary>Place on the sheet of sprays; on bark turns around the trunk, metres along it and the kind of bark.</summary>
         public readonly List<Vector3> Uvs = new List<Vector3>();
         public readonly List<Vector2> Sway = new List<Vector2>();
+        /// <summary>
+        /// The place into which a point draws back when it gives way to the camera (AfterfallClearView.hlsl): the foot of its spray, with
+        /// half the length of the spray in w, the middle of its bough, with half the way to the next ring in w, or its own place where it stays.
+        /// </summary>
+        public readonly List<Vector4> Feet = new List<Vector4>();
+        /// <summary>The way a spray grows from its foot, of length 1; nothing for all else.</summary>
+        public readonly List<Vector3> Ways = new List<Vector3>();
         public readonly List<int> Triangles = new List<int>();
 
-        public int Add(Vector3 point, Vector3 normal, Vector4 colour, Vector3 uv, Vector2 sway)
+        /// <summary>A point that never gives way to the camera.</summary>
+        public int Add(Vector3 point, Vector3 normal, Vector4 colour, Vector3 uv, Vector2 sway) => Add(point, normal, colour, uv, sway, new Vector4(point, 0f), Vector3.Zero);
+
+        public int Add(Vector3 point, Vector3 normal, Vector4 colour, Vector3 uv, Vector2 sway, Vector4 foot, Vector3 way)
         {
             Points.Add(point);
             Normals.Add(normal);
             Colours.Add(colour);
             Uvs.Add(uv);
             Sway.Add(sway);
+            Feet.Add(foot);
+            Ways.Add(way);
             return Points.Count - 1;
         }
 
@@ -35,6 +47,8 @@ namespace Afterfall.Presentation.Art
             Colours.Clear();
             Uvs.Clear();
             Sway.Clear();
+            Feet.Clear();
+            Ways.Clear();
             Triangles.Clear();
         }
 

@@ -24,6 +24,9 @@ namespace Afterfall.Presentation
 
         private static readonly List<Upright> Uprights = new List<Upright>();
 
+        /// <summary>The sprays of the wood round what is filmed there (middle, reach in w), while <see cref="FilmAt"/> looks for a place.</summary>
+        private static readonly List<Vector4> Leaves = new List<Vector4>();
+
         /// <summary>Where people stand: a camera keeps an arm's length from them.</summary>
         private static readonly List<Vector3> Bystander = new List<Vector3>();
 
@@ -99,7 +102,7 @@ namespace Afterfall.Presentation
             return false;
         }
 
-        /// <summary>Whether a tree, a post or a stall covers the line between two points.</summary>
+        /// <summary>Whether a tree, a post, a stall or a spray of the wood covers the line between two points.</summary>
         private static bool BehindUpright(Vector3 from, Vector3 to)
         {
             Vector3 way = to - from;
@@ -124,6 +127,11 @@ namespace Afterfall.Presentation
                     float first = from.y + way.y * enter - u.Foot.y, last = from.y + way.y * leave - u.Foot.y;
                     return Mathf.Max(first, last) > low && Mathf.Min(first, last) < top;
                 }
+            }
+            foreach (Vector4 leaf in Leaves)
+            {
+                Vector3 off = (Vector3)leaf - from;
+                if ((off - way * Mathf.Clamp01(Vector3.Dot(off, way) / Mathf.Max(1e-6f, way.sqrMagnitude))).sqrMagnitude < leaf.w * leaf.w) return true;
             }
             return false;
         }
@@ -292,12 +300,16 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Films a thing in the world: takes the camera off the shoulder and hangs it where <see cref="EyeFor(GameController, Vector3, IReadOnlyList{Vector3}, float, float, float, float, out int)"/>
-        /// sees most of the points that have to be in the picture. Ends with <see cref="Film"/> off.
+        /// sees most of the points that have to be in the picture. Ends with <see cref="Film"/> off. <paramref name="inTheWood"/>: trees
+        /// stand round it, whose leaves do not give way to a camera off the shoulder; it looks for a gap between them.
         /// </summary>
-        private void FilmAt(GameController gc, Vector3 subject, IReadOnlyList<Vector3> points, float distance, float height, float bearing, float fov, string what)
+        private void FilmAt(GameController gc, Vector3 subject, IReadOnlyList<Vector3> points, float distance, float height, float bearing, float fov, string what, bool inTheWood = false)
         {
             Film(gc, true);
+            Leaves.Clear();
+            if (inTheWood) gc.Woods?.AddSprays(Leaves, subject, distance * 1.2f + 7f, subject.y + 5f);
             PlaceCamera(gc, EyeFor(gc, subject, points, distance, height, bearing, fov, out int seen), subject, fov);
+            Leaves.Clear();
             if (seen * 2 < points.Count) Line($"{what}: only {seen} of {points.Count} points of it are in clear view");
         }
 

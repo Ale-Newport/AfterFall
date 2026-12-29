@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
     /// </summary>
     public static partial class CityMesher
     {
-        private static Material Brick, Render, Stone, Casing, Slate, Tiles, Glass, Metal, Wood, Skyline, Paint, Lit, Glow, Display;
+        private static Material Brick, Render, Stone, Casing, Slate, Tiles, Glass, Metal, Wood, Skyline, Paint, Lit, Glow, Display, Clear;
         private static Material FacadeBrick, FacadeRender, FacadeConcrete, FacadeStone;
 
         /// <summary>Makes the shared materials (main thread, before any preparation on workers).</summary>
@@ -28,6 +28,7 @@ namespace Afterfall.Presentation
             Slate = MaterialLibrary.Surface(Surface.Shingles, new Color(0.42f, 0.44f, 0.48f));
             Tiles = MaterialLibrary.Surface(Surface.Shingles, new Color(0.55f, 0.32f, 0.24f));
             Glass = MaterialLibrary.Surface(Surface.Glass, new Color(0.2f, 0.24f, 0.27f), 0.9f);
+            Clear = MaterialLibrary.WindowGlass();
             Metal = PlanBuilder.Sheeting.Resolve();
             Wood = MaterialLibrary.Surface(Surface.Plain, Color.white, 0.2f);
             Skyline = MaterialLibrary.City(CitySurfaces.FacadeRender, CityLook.Windows);
@@ -187,8 +188,8 @@ namespace Afterfall.Presentation
                     {
                         MeshBuilder builder = i == 0 ? pair.Close : i == 1 ? pair.Posts : i == 2 ? pair.Lenses : pair.Signs;
                         if (builder.VertexCount == 0) continue;
-                        Material material = i == 0 ? Wood : i == 1 ? Paint : i == 2 ? Glass : Lit;
-                        near[count] = Draw(cell.transform, i == 0 ? "Facade details" : i == 1 ? "Street posts" : i == 2 ? "Shelter glass" : "Signs", builder, material, material != Lit, out Mesh mesh);
+                        Material material = i == 0 ? Wood : i == 1 ? Paint : i == 2 ? Clear : Lit;
+                        near[count] = Draw(cell.transform, i == 0 ? "Facade details" : i == 1 ? "Street posts" : i == 2 ? "Shelter glass" : "Signs", builder, material, i < 2, out Mesh mesh);
                         drawn.Add(this, builder, mesh);
                         if (count++ == 0) bounds = mesh.bounds;
                         else bounds.Encapsulate(mesh.bounds);
@@ -666,12 +667,23 @@ namespace Afterfall.Presentation
             p.Box(new Vector3(0f, 2.55f, 0f), new Vector3(3.9f, 0.1f, 1.7f));
             p.Box(new Vector3(0f, 0.5f, -0.5f), new Vector3(2.8f, 0.05f, 0.35f));
             MeshBuilder g = cell.Lenses;
-            g.Color = new Color(0.55f, 0.6f, 0.62f);
-            g.Box(new Vector3(0f, 1.3f, -0.7f), new Vector3(3.5f, 2.2f, 0.03f));
-            g.Box(new Vector3(-1.8f, 1.3f, 0f), new Vector3(0.03f, 2.2f, 1.3f));
-            g.Box(new Vector3(1.8f, 1.3f, 0f), new Vector3(0.03f, 2.2f, 1.3f));
+            g.Color = Dusty;
+            ClearPane(g, new Vector3(0f, 1.3f, -0.7f), new Vector3(1.76f, 0f, 0f), 1.1f);
+            ClearPane(g, new Vector3(-1.8f, 1.3f, 0f), new Vector3(0f, 0f, 0.66f), 1.1f);
+            ClearPane(g, new Vector3(1.8f, 1.3f, 0f), new Vector3(0f, 0f, 0.66f), 1.1f);
         }
 
+        /// <summary>Red says how clean a pane is (HousePane.shader): dust on it keeps clear glass from looking like none.</summary>
+        private static readonly Color Dusty = new Color(0.8f, 0.8f, 0.8f);
+
+        /// <summary>Clear glass seen from both sides: its middle, from there to one of its upright edges, and half its height.</summary>
+        private static void ClearPane(MeshBuilder g, Vector3 middle, Vector3 aside, float half)
+        {
+            Vector3 up = Vector3.up * half, through = Vector3.Cross(aside, Vector3.up);
+            for (int s = -1; s <= 1; s += 2) g.Face(middle - through * s, middle - aside - up, middle + aside - up, middle + aside + up, middle - aside + up);
+        }
+
+        /// <summary>A telephone box, its door on +Z: a red frame glazed on all sides, and the telephone on a board at the back.</summary>
         private static void PhoneBox(Kit.Cell cell)
         {
             MeshBuilder p = cell.Posts;
@@ -682,9 +694,20 @@ namespace Afterfall.Presentation
             p.Box(new Vector3(0f, 2.55f, 0f), new Vector3(1.05f, 0.2f, 1.05f));
             p.Box(new Vector3(0f, 2.72f, 0f), new Vector3(0.9f, 0.14f, 0.9f));
             p.Box(new Vector3(0f, 0.05f, 0f), new Vector3(1.05f, 0.1f, 1.05f));
+            p.Color = new Color(0.2f, 0.2f, 0.19f);
+            p.Box(new Vector3(0f, 1.3f, -0.42f), new Vector3(0.42f, 1f, 0.03f));
+            p.Box(new Vector3(0f, 0.88f, -0.32f), new Vector3(0.56f, 0.03f, 0.2f));
+            // The telephone with the receiver on its hook beside it.
+            p.Color = new Color(0.015f, 0.015f, 0.016f);
+            p.Box(new Vector3(0.05f, 1.42f, -0.35f), new Vector3(0.21f, 0.32f, 0.11f));
+            p.Box(new Vector3(-0.12f, 1.44f, -0.35f), new Vector3(0.055f, 0.24f, 0.07f));
             MeshBuilder g = cell.Lenses;
-            g.Color = new Color(0.5f, 0.52f, 0.5f);
-            g.Box(new Vector3(0f, 1.3f, 0f), new Vector3(0.84f, 2.2f, 0.84f));
+            g.Color = Dusty;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                ClearPane(g, new Vector3(0f, 1.275f, s * 0.45f), new Vector3(0.4f, 0f, 0f), 1.175f);
+                ClearPane(g, new Vector3(s * 0.45f, 1.275f, 0f), new Vector3(0f, 0f, 0.4f), 1.175f);
+            }
         }
 
         /// <summary>The chunk's buildings as plain boxes in one mesh, for the skyline far away (worker thread): the real buildings' sizes.</summary>

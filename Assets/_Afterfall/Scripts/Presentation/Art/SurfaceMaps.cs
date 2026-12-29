@@ -70,6 +70,8 @@ namespace Afterfall.Presentation.Art
         // Shared catalogue. Boards, siding, bricks and shingles run horizontally on walls;
         // bark furrows and corrugations run vertically.
         public static readonly Surface Plain = new Surface("plain", 2f, TextureSynth.Plain, 0.25f, 0f, 0.4f, 0.4f, 128);
+        /// <summary>The coat of white goods and basins: so smooth that a lamp from the side shows no dents in it.</summary>
+        public static readonly Surface Enamel = new Surface("enamel", 2f, TextureSynth.Plain, 0.55f, 0f, 0.04f, 0.1f, 128);
         public static readonly Surface Wood = new Surface("wood", 1.2f, TextureSynth.Wood, 0.22f, 0f, 0.7f);
         public static readonly Surface Planks = new Surface("planks", 2f, TextureSynth.Planks, 0.2f, 0f, 1f, 0.9f);
         public static readonly Surface PlanksVertical = new Surface("planks_vertical", 2f, n => TextureSynth.Transpose(TextureSynth.Planks(n)), 0.2f, 0f, 1f, 0.9f);

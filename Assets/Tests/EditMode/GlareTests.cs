@@ -112,6 +112,29 @@ namespace Afterfall.Tests
                 Assert.Less(Shown(Body(lamp, 0f), 0.4f), 0.92f, $"light skin at {lamp}");
         }
 
+        /// <summary>What the curve does to the light on a paint of this color (linear), channel by channel as in the shader.</summary>
+        private static float[] Painted(float lamp, float red, float green, float blue)
+        {
+            StringAssert.Contains("half3 own = max(0.02h, albedo * max(1.0h, 0.04h / max(0.001h, max(max(albedo.r, albedo.g), albedo.b))));", Shader);
+            float raised = Math.Max(1f, 0.04f / Math.Max(0.001f, Math.Max(red, Math.Max(green, blue))));
+            // The light a color takes back is its own share of the lamp's: strong light held back alike leaves the paint its color.
+            float Lit(float paint) => Eased(Math.Min(paint * lamp / Math.Max(0.02f, paint * raised), 1000f)) * Math.Max(0.02f, paint * raised);
+            return new[] { Lit(red), Lit(green), Lit(blue) };
+        }
+
+        [Test]
+        public void DarkPaintKeepsItsColorUnderALamp()
+        {
+            foreach (float lamp in new[] { 5f, 12f, 30f, 100f })
+            {
+                // The green post of a street lamp, and dark blue cloth.
+                float[] post = Painted(lamp, 0.022f, 0.047f, 0.033f), cloth = Painted(lamp, 0.02f, 0.03f, 0.075f);
+                TestContext.WriteLine($"{lamp}: the post {post[0]:0.000} {post[1]:0.000} {post[2]:0.000}, the cloth {cloth[0]:0.000} {cloth[1]:0.000} {cloth[2]:0.000}");
+                Assert.Greater(post[1] / post[0], 1.6f, $"at {lamp}: a green post is green, not grey");
+                Assert.Greater(cloth[2] / cloth[0], 2f, $"at {lamp}: blue cloth is blue");
+            }
+        }
+
         [Test]
         public void TheSunIsNoGlare()
         {
