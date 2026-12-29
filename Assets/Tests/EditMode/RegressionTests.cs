@@ -74,6 +74,18 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void ASackOfAnOlderSave_IsFullAsASack()
+        {
+            GameSession s = TestSupport.NewSession(79);
+            WorldDrop d = s.Construction.CreateDrop(new List<ItemStack> { new ItemStack("stone", 3) }, s.Player.Position, "Stone", false);
+            WorldDrop now = RoundTrip(s).World.Drops[d.Id];
+            Assert.AreEqual("Sack", now.Contents.Label);
+            Assert.AreEqual("Sack: Stone", now.Title);
+            d.Contents.Label = "Stone";
+            Assert.AreEqual("Sack", RoundTrip(s).World.Drops[d.Id].Contents.Label, "it was saved under the name of what is in it");
+        }
+
+        [Test]
         public void ADeadColonist_FreesTheirBed()
         {
             GameSession s = TestSupport.NewSession(80);

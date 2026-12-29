@@ -125,6 +125,21 @@ namespace Afterfall.Tests
             Assert.AreEqual("Sack: Log", sack.Title);
             Assert.AreEqual("Look through your belongings", lost.Offer);
             Assert.AreEqual("Your belongings", lost.Title);
+            sack.Label = "";
+            Assert.AreEqual("Open sack", sack.Offer);
+            Assert.AreEqual("Sack", sack.Title);
+        }
+
+        [Test]
+        public void WhereNothingMoreFits_ItIsTheSackThatIsFull()
+        {
+            // Its contents were made under the name of the log in them, as they are in saves from before.
+            WorldDrop sack = Sack(Here), lost = Sack(Here, true);
+            Inventory bag = TestSupport.NewInventory(_w);
+            bag.AddUpTo("stone", 500);
+            Assert.IsTrue(InventoryTransfers.TryTransfer(bag, sack.Contents, "stone", 1).Ok);
+            StringAssert.StartsWith("Sack has no room for", InventoryTransfers.TryTransfer(bag, sack.Contents, "stone", bag.Count("stone")).Message);
+            StringAssert.StartsWith("Lost Backpack has no room for", InventoryTransfers.TryTransfer(bag, lost.Contents, "stone", bag.Count("stone")).Message);
         }
     }
 }
