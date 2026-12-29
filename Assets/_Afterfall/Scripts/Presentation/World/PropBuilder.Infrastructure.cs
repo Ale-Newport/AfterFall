@@ -177,12 +177,14 @@ namespace Afterfall.Presentation
             MeshBuilder ballast = kit[Mat(Surface.Gravel, new Color(0.5f, 0.48f, 0.45f))];
             MeshBuilder wood = kit[Mat(Surface.Wood, new Color(0.3f, 0.26f, 0.21f))];
             MeshBuilder rail = kit[Mat(Surface.Rust, new Color(0.45f, 0.33f, 0.25f), 0.25f, 0.5f)];
-            ballast.Color = Tone(0.95f);
-            ballast.Box(new Vector3(0f, -0.06f, 0f), new Vector3(3.2f, 0.2f, len));
-            ballast.Color = Tone(1f);
-            ballast.Box(new Vector3(0f, 0.1f, 0f), new Vector3(2.6f, 0.14f, len));
-
             int seed = 1401 + variant * 37;
+            Vector3 On(System.Numerics.Vector3 p) => new Vector3(p.X, p.Y, p.Z);
+            foreach (TrackShape.Face f in TrackShape.Bed(len, seed + 5))
+            {
+                ballast.Color = Tone(f.Tone);
+                ballast.Face(Vector3.down, On(f.A), On(f.B), On(f.C), On(f.D));
+            }
+
             int sleepers = Mathf.RoundToInt(len / 0.62f);
             for (int i = 0; i < sleepers; i++)
             {
