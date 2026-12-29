@@ -71,6 +71,9 @@ namespace Afterfall.Presentation
         /// <summary>What uniforms are dyed, after the dyes of <see cref="Dyes"/>: police, army, fire service.</summary>
         private static readonly Color[] Uniforms = { new Color(0.3f, 0.34f, 0.48f), new Color(0.62f, 0.62f, 0.42f), new Color(0.86f, 0.72f, 0.48f) };
 
+        /// <summary>The body in uniform: overalls make the best one.</summary>
+        internal const string UniformBody = "infected_m3";
+
         private const int UniformTint = DyeTint + 5, ToneShift = 8;
 
         /// <summary>The skin of the infected: grey-green and clammy; bloodless; bruised and sallow.</summary>
@@ -88,12 +91,14 @@ namespace Afterfall.Presentation
         /// <summary>The tint of what has no dyed texture (shoes and hats of the dyed outfits too).</summary>
         private static Color ClothTint(int index) => index >= UniformTint ? Uniforms[index - UniformTint] : index == DyeTint + Soaked ? SoakedCloth : ClothTints[index % DyeTint % ClothTints.Length];
 
-        /// <summary>A suit's texture in one of the dyes, or null where there is none.</summary>
+        /// <summary>A suit's texture in one of the dyes, or null where there is none. Uniforms are dyed over a light one of their own.</summary>
         private static Texture2D Dyed(Part part, int tint)
         {
             const string plain = "_diffuse";
             if (tint < DyeTint || part.kind != "cloth" || !part.albedo.EndsWith(plain, StringComparison.Ordinal) || part.albedo.IndexOf("suit", StringComparison.Ordinal) < 0) return null;
-            return Resources.Load<Texture2D>(Folder + part.albedo.Substring(0, part.albedo.Length - plain.Length) + "_" + Dyes[tint >= UniformTint ? 0 : tint - DyeTint]);
+            string suit = Folder + part.albedo.Substring(0, part.albedo.Length - plain.Length) + "_";
+            Texture2D uniform = tint >= UniformTint ? Resources.Load<Texture2D>(suit + "uniform") : null;
+            return uniform != null ? uniform : Resources.Load<Texture2D>(suit + Dyes[tint >= UniformTint ? 0 : tint - DyeTint]);
         }
 
         /// <summary>Loads the infected's clothes in every dye, so none is read from the disk when one of them comes into view.</summary>
@@ -105,7 +110,7 @@ namespace Afterfall.Presentation
                     Manifest m = name.StartsWith("survivor", StringComparison.Ordinal) ? null : Load(name);
                     if (m == null) continue;
                     foreach (Part p in m.parts)
-                        for (int d = 0; d < (p.kind == "cloth" ? Dyes.Length : 1); d++) MaterialFor(p, true, DyeTint + d);
+                        for (int d = 0; d < (p.kind != "cloth" ? 1 : name == UniformBody ? Dyes.Length + Uniforms.Length : Dyes.Length); d++) MaterialFor(p, true, DyeTint + d);
                 }
         }
 

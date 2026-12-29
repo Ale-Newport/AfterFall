@@ -297,7 +297,10 @@
       "clothes": [
         "male_worksuit01",
         "shoes06"
-      ]
+      ],
+      "living": {
+        "male_worksuit01": "male_worksuit01_green"
+      }
     },
     {
       "name": "infected_m3",
@@ -324,7 +327,10 @@
       "clothes": [
         "male_worksuit01",
         "shoes06"
-      ]
+      ],
+      "living": {
+        "male_worksuit01": "male_worksuit01_green"
+      }
     },
     {
       "name": "infected_m4",

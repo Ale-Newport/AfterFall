@@ -82,7 +82,8 @@
       "normal": "Textures/male_worksuit01_normal",
       "triangles": 6986,
       "lod": 0,
-      "expressions": []
+      "expressions": [],
+      "living": "Textures/male_worksuit01_green"
     },
     {
       "mesh": "infected_m3_male_worksuit01_lod1",
@@ -91,7 +92,8 @@
       "normal": "Textures/male_worksuit01_normal",
       "triangles": 1536,
       "lod": 1,
-      "expressions": []
+      "expressions": [],
+      "living": "Textures/male_worksuit01_green"
     },
     {
       "mesh": "infected_m3_shoes06",

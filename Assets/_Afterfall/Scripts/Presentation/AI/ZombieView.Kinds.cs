@@ -37,10 +37,9 @@ namespace Afterfall.Presentation
             {
                 case HumanoidRig.BodyKind.Bloated: p.Model = BloatedBodies[pick % BloatedBodies.Length]; break;
                 case HumanoidRig.BodyKind.Screamer: p.Model = ScreamerBodies[pick % ScreamerBodies.Length]; break;
-                // Overalls make the best uniform.
                 case HumanoidRig.BodyKind.Police:
                 case HumanoidRig.BodyKind.Soldier:
-                case HumanoidRig.BodyKind.Fire: p.Model = "infected_m3"; break;
+                case HumanoidRig.BodyKind.Fire: p.Model = CharacterModels.UniformBody; break;
             }
             return p;
         }

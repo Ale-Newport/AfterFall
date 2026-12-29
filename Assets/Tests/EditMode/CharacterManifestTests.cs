@@ -48,5 +48,30 @@ namespace Afterfall.Tests
                 }
             }
         }
+
+        /// <summary>The player knows his own suit: nobody else, living, infected or a volunteer, goes about in its colors.</summary>
+        [Test]
+        public void TheSurvivorsSuit_IsWornByNobodyElse()
+        {
+            JObject survivor = Manifests().Single(m => (string)m["name"] == "survivor_m");
+            string his = (string)survivor["parts"].Children<JObject>().First(p => (string)p["kind"] == "cloth" && ((string)p["albedo"]).Contains("worksuit"))["albedo"];
+            string suit = his.Replace("_diffuse", "");
+            byte[] own = Texture(his), uniform = Texture(suit + "_uniform");
+            int others = 0;
+            foreach (JObject m in Manifests().Where(m => (string)m["name"] != "survivor_m"))
+                foreach (JObject p in m["parts"].Children<JObject>().Where(p => (string)p["albedo"] == his))
+                {
+                    others++;
+                    string living = (string)p["living"];
+                    Assert.IsFalse(string.IsNullOrEmpty(living), $"{p["mesh"]} is dyed for nobody but the infected");
+                    CollectionAssert.AreNotEqual(own, Texture(living), $"{p["mesh"]}");
+                    CollectionAssert.AreNotEqual(uniform, Texture(living), $"{p["mesh"]}");
+                }
+            Assert.Greater(others, 0);
+            // What the infected wear of it: only those in uniform keep its own colors.
+            foreach (string dye in new[] { "_worn", "_a", "_b", "_c", "_soaked" }) CollectionAssert.AreNotEqual(uniform, Texture(suit + dye), dye);
+        }
+
+        private static byte[] Texture(string name) => File.ReadAllBytes(Path.Combine(Folder, name + ".png"));
     }
 }

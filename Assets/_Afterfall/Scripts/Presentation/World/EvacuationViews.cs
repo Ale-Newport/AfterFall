@@ -303,6 +303,7 @@ namespace Afterfall.Presentation
             p.Female = i == 1 || i == 3;
             p.Satchel = p.Backpack = p.Bandana = false;
             if (i > 1) return p;
+            p.Model = i == 0 ? "infected_m3" : "colonist_f3";
             p.Shirt = p.Pants = new Color(.27f, .32f, .2f);
             p.Outfit = HumanoidRig.Outfit.WorkJacket;
             return p;

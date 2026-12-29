@@ -3,7 +3,10 @@
 
 A suit's texture holds a whole outfit; it is split into its garments here (by place and colour), each garment gets a new
 cloth colour with its folds and seams kept, and grime and dried blood are painted on inside the pieces, away from their
-seams. Every suit yields <suit>_worn.png (its own colours, worn), _a, _b, _c (dyed) and _soaked.png (the runners').
+seams. Every suit yields <suit>_worn.png (about its own colours, worn), _a, _b, _c (dyed) and _soaked.png (the runners').
+
+The survivor wears male_worksuit01 as it is, and nobody else may: its _worn has colours of its own, _green is a clean one for
+the living, and _uniform, its own light colours worn, is only ever dyed over by the game (police, army, fire service).
 Deterministic: the same inputs give the same files.
 
 Usage: python3 tools/characters/dye_clothes.py [outdir] [--only suit,...]     needs numpy, scipy and Pillow
@@ -56,9 +59,12 @@ SUITS = {
         "a": {"overalls": (92, 98, 62), "tee": (150, 146, 134)},
         "b": {"overalls": (196, 92, 30), "tee": (196, 192, 180)},
         "c": {"overalls": (122, 120, 114), "tee": (52, 62, 92)},
-        "worn": {"overalls": None, "tee": None},
+        "worn": {"overalls": (58, 60, 66), "tee": (110, 112, 74)},
+        "uniform": {"overalls": None, "tee": None},
+        "green": {"overalls": (76, 98, 62), "tee": (142, 142, 132)},
     },
 }
+CLEAN = ("green",)
 SOAKED = ("male_casualsuit01", "male_casualsuit03", "male_casualsuit05", "male_worksuit01")
 UPPER = ("shirt", "vest", "suit", "overalls", "tee")
 
@@ -144,18 +150,23 @@ def dyed(rgb, mask, colour, cloth):
 
 def worn(suit, name, rgb):
     parts = garments(suit, rgb)
-    seed = sum(ord(c) * (i + 3) for i, c in enumerate(suit + name))
+    seed = sum(ord(c) * (i + 3) for i, c in enumerate(suit + ("worn" if name == "uniform" else name)))
     rng = np.random.default_rng(seed)
     soaked = name == "soaked"
-    dyes = SUITS[suit]["worn" if soaked else name]
+    dyes = SUITS[suit].get("uniform", SUITS[suit]["worn"]) if soaked else SUITS[suit][name]
     light = rgb.mean(-1)
     piece = ndimage.binary_opening(ndimage.gaussian_filter(np.abs(ndimage.sobel(light, 0)) + np.abs(ndimage.sobel(light, 1)) + light, 2) > 0.012, iterations=2)
     out = rgb.copy()
     for part, colour in dyes.items():
         mask = parts[part]
+        if part == "overalls":
+            # The ends of the straps lie beside the button, which keeps its colour.
+            mask = mask | box(0.4, 0.55, 0.78, 0.824) | box(0.4, 0.405, 0.78, 1)
         fabric = rgb if colour is None else dyed(rgb, mask, colour, piece)
         w = ndimage.gaussian_filter(mask.astype(np.float32), 1.2)[..., None]
         out = out * (1 - w) + fabric * w
+    if name in CLEAN:
+        return out
 
     # Weeks in the street: dust into the light cloth, dirt in patches.
     grime, spots = fbm(rng, 5), fbm(rng, 24, 3)
