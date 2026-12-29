@@ -213,6 +213,10 @@ namespace Afterfall.Presentation
     {
         public BuildingDefinition Def;
         public bool BuiltComplete;
+
+        /// <summary>It stands on the ground as that lies there (<c>WorldSync.Settle</c>).</summary>
+        internal bool Settled;
+
         private Transform _engine, _fire, _lampHead, _indicator, _soil, _leaf;
         private CropPlants _crops;
         private BoxCollider _leafCollider;

@@ -83,7 +83,7 @@ namespace Afterfall.Presentation
         private BedPlace PlaceOf(SleepSpot spot)
         {
             _bed = spot.Bed;
-            if (spot.Bed.IsValid && _gc.Session.World.Structures.TryGetValue(spot.Bed, out Structure bed)) return BedPlace.Of(bed, _gc.Session.Content);
+            if (spot.Bed.IsValid && _gc.Session.World.Structures.TryGetValue(spot.Bed, out Structure bed)) return BedPlace.Of(_gc.Session.World, _gc.Session.Content, bed);
             if (spot.Place == SleepPlace.Sofa && SetDown(spot.Position, out BedPlace couch)) return couch;
             return spot.Place != SleepPlace.Floor && Fitted(spot.Position.ToUnity(), out BedPlace fitted) ? fitted : OnTheFloor();
         }
@@ -97,7 +97,7 @@ namespace Afterfall.Presentation
             {
                 if (Vec3.Distance(couch.Position, at) > 0.05f || s.PlacedUse(couch) != "sofa") continue;
                 FurnitureStats f = FurnitureRules.StatsOf(s.Content, couch);
-                place = new BedPlace { At = couch.Position, Yaw = couch.Yaw, Berth = Berths.Fitted("sofa", f.Width, f.Depth) };
+                place = BedPlace.On(s.World, s.Content, couch, Berths.Fitted("sofa", f.Width, f.Depth));
                 _bed = couch.Id;
                 return true;
             }

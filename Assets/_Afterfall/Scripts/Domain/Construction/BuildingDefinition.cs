@@ -193,6 +193,10 @@ namespace Afterfall.Domain.Construction
         public bool ProvidesSupport { get; set; }
 
         public float MaxSlopeDegrees { get; set; } = 25f;
+
+        /// <summary>What it does on ground that slopes, where it stands without a foundation (<see cref="GroundFit"/>).</summary>
+        public GroundStance Stance { get; set; } = GroundStance.Level;
+
         public string RequiredTech { get; set; } = "";
         public bool Buildable { get; set; } = true;
 

@@ -288,7 +288,8 @@ namespace Afterfall.Presentation
             const float bag = 0.6f;
             Color sand = Rel(new Color(0.71f, 0.65f, 0.5f), StructurePalette.Fabric);
             int n = 0;
-            for (int c = 0; c < courses; c++)
+            // The lowest course is in the ground, or shows where that falls away.
+            for (int c = -1; c < courses; c++)
             {
                 float y = ch * (c + 0.5f);
                 float[] rows = c < 5 ? new[] { -0.16f, 0.16f } : new[] { 0f };

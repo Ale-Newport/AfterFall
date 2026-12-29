@@ -59,7 +59,7 @@ namespace Afterfall.Presentation
             {
                 if (_sleeper == null) _sleeper = new Sleeper(Rig, transform, unchecked((uint)c.Id.Value * 2654435761u) >> 9);
                 _bedId = bed.Id;
-                _sleeper.GoTo(BedPlace.Of(bed, _gc.Session.Content), _shownFor < JustShown || range > OutOfSight, _speed);
+                _sleeper.GoTo(BedPlace.Of(_gc.Session.World, _gc.Session.Content, bed), _shownFor < JustShown || range > OutOfSight, _speed);
                 _bedTime = 0f;
                 if (Agent.enabled) Agent.enabled = false;
             }

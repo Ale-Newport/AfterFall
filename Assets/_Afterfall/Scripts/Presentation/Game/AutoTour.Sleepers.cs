@@ -27,14 +27,13 @@ namespace Afterfall.Presentation
         };
 
         /// <summary>How high the hips and the head are over what is lain on, and whether that is a body lying on it.</summary>
-        private static bool LiesOn(GameController gc, HumanoidRig rig, Vec3 bed, Berth b, out string how)
+        private static bool LiesOn(GameController gc, HumanoidRig rig, Structure bed, Berth b, out string how)
         {
-            // Whoever lies on the ground lies on the bag or on the ground that comes up through it, whichever is higher there.
-            float Over(Vector3 p)
-            {
-                float top = bed.Y + b.Height;
-                return p.y - (b.OnGround ? Mathf.Max(top, gc.GroundHeight(p) + Mathf.Min(b.Height, 0.02f)) : top);
-            }
+            // A bed that slopes with the ground is measured along its own up. On the bare ground they lie on what is higher there.
+            BedPlace place = bed != null ? BedPlace.On(gc.Session.World, gc.Session.Content, bed, b) : new BedPlace { At = gc.Session.Player.Position };
+            Quaternion level = Quaternion.Inverse(place.Ground.Lean(place.Yaw));
+            float Over(Vector3 p) =>
+                bed != null ? (level * (p - place.At.ToUnity())).y - b.Height : p.y - Mathf.Max(place.At.ToUnity().y + b.Height, gc.GroundHeight(p) + Mathf.Min(b.Height, 0.02f));
             float hips = Over(rig.HipsPosition), head = Over(rig.HeadCentre), uneven = b.OnGround ? 0.04f : 0f;
             how = $"hips {hips * 100f:0} cm and head {head * 100f:0} cm over the mattress";
             // Against a back rest the head is up.
@@ -137,7 +136,7 @@ namespace Afterfall.Presentation
                     // Long enough for the next orders of the settlement: they stay where they are.
                     yield return Seconds(2f);
                     Berth b = Berths.Of(s.Content.Building(def), item.Length > 0 ? s.Content.Items.Get(item) : null);
-                    bool lies = LiesOn(gc, view.Rig, bed.Position, b, out string how);
+                    bool lies = LiesOn(gc, view.Rig, bed, b, out string how);
                     Check(view.LiesInBed && lies && fastest < 6f, $"{c.Name} sleeps on the {name}: {how}, on the way at most {fastest:0.0} m/s");
                     Check(IsHitWhereTheyLie(view), "Whoever bumps into them there meets the body, not the place beside the bed");
                     LookAtBed(side, view, bed, b);
@@ -151,7 +150,7 @@ namespace Afterfall.Presentation
                     lamp.enabled = false;
                     SkipTo(gc, 14.0);
                     yield return Seconds(1f);
-                    Check(LiesOn(gc, view.Rig, bed.Position, b, out how), $"The same by day: {how}");
+                    Check(LiesOn(gc, view.Rig, bed, b, out how), $"The same by day: {how}");
                     yield return Capture($"condition_8{i + 1}_asleep_{name}_by_day");
                     SkipTo(gc, 21.5);
                     lamp.enabled = true;
@@ -210,7 +209,7 @@ namespace Afterfall.Presentation
                     me.LieDown(ground ? s.SpotHere() : onIt);
                     for (float end = Time.realtimeSinceStartup + P(12f); !me.LiesInBed && Time.realtimeSinceStartup < end;) yield return null;
                     yield return Seconds(0.6f);
-                    bool lies = LiesOn(gc, me.Rig, ground ? s.Player.Position : futon.Position, b, out string how);
+                    bool lies = LiesOn(gc, me.Rig, ground ? null : futon, b, out string how);
                     Check(me.LiesInBed && lies, $"The survivor lies on {where.Replace('_', ' ')}: {how}");
                     LookAtLying(side, me.Rig, b);
                     yield return Seconds(0.3f);

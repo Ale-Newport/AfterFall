@@ -54,6 +54,12 @@ namespace Afterfall.Presentation
             _flames.transform.localScale = new Vector3(wide, 1f, wide);
         }
 
+        /// <summary>Flames go straight up from a fire that lies on a slope.</summary>
+        internal void KeepUpright()
+        {
+            if (_flames != null) _flames.transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+        }
+
         /// <summary>Burning at its height, for a picture of the model.</summary>
         internal void ShowBurning()
         {
