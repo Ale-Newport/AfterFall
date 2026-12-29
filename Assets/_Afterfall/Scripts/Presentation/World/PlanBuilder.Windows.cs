@@ -26,11 +26,11 @@ namespace Afterfall.Presentation
         // The frames of the windows, over the paint of the trim: as the facades paint them (frameColour in AfterfallFacade.hlsl).
         private static readonly Color FramePaint = new Color(0.72f, 0.72f, 0.72f, 1f);
 
-        /// <summary>A storey that was not there before: for a moment its windows are still those of the facade (HousePane.shader).</summary>
+        /// <summary>A storey that was not there before: for a moment its windows are still those of the facade (HousePane.shader, which reads the same clock as _Time).</summary>
         internal static void Arrive(GameObject storey)
         {
             Material glass = MaterialLibrary.WindowGlass(), painted = MaterialLibrary.PaintedPane();
-            uint now = unchecked((uint)System.BitConverter.SingleToInt32Bits(Time.timeSinceLevelLoad));
+            uint now = unchecked((uint)System.BitConverter.SingleToInt32Bits(Time.time));
             foreach (MeshRenderer r in storey.GetComponentsInChildren<MeshRenderer>())
                 if (r.sharedMaterial == glass || r.sharedMaterial == painted) r.SetShaderUserValue(now);
         }
