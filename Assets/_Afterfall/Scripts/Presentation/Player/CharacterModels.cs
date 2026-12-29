@@ -157,6 +157,8 @@ namespace Afterfall.Presentation
             // A survivor's body has a face of sixteen thousand triangles: on an infected only close by, for a crowd is made of them.
             bool heavy = infected && manifest.role != "infected" && Lods;
             Renderer face = null, plain = null;
+            SkinnedMeshRenderer eyes = null;
+            var hair = new List<SkinnedMeshRenderer>();
             foreach (SkinnedMeshRenderer r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 if (!parts.TryGetValue(r.gameObject.name, out Part part) && !parts.TryGetValue(r.sharedMesh != null ? r.sharedMesh.name : "", out part))
@@ -165,6 +167,8 @@ namespace Afterfall.Presentation
                     continue;
                 }
                 r.sharedMaterial = MaterialFor(part, infected, tint);
+                if (part.kind == "eyes" && part.lod == 0) eyes = r;
+                if (part.kind == "hair") hair.Add(r);
                 if (infected && part.kind == "eyes") r.sharedMesh = FrontOf(r, go.transform.forward);
                 r.updateWhenOffscreen = false;
                 r.skinnedMotionVectors = false;
@@ -184,6 +188,8 @@ namespace Afterfall.Presentation
                 }
                 renderers?.Add(r);
             }
+            if (eyes != null)
+                foreach (SkinnedMeshRenderer r in hair) r.sharedMesh = ClearOfMouth(r, eyes, go.transform);
             // Distant characters draw their decimated parts (models built before LODs have none).
             if (far.Count > 0 && !Lods)
                 foreach (Renderer r in far)

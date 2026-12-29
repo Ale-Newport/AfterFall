@@ -200,6 +200,36 @@ namespace Afterfall.Tests.PlayMode
             Assert.That(dusk, Is.InRange(day * 2f, night * 0.5f));
         }
 
+        /// <summary>A strand of a bob hung behind the lips and was seen when the mouth opened.</summary>
+        [TestCase("colonist_f")]
+        [TestCase("colonist_f2")]
+        [TestCase("survivor_f")]
+        public void NoHairIsSeen_ThroughAnOpenMouth(string model)
+        {
+            HumanoidRig rig = Body(model);
+            SkinnedMeshRenderer[] parts = rig.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            SkinnedMeshRenderer eyes = parts.First(s => s.name.EndsWith("_eyes", StringComparison.Ordinal));
+            Transform head = eyes.bones[eyes.sharedMesh.boneWeights[0].boneIndex0];
+            Matrix4x4 eyeAt = eyes.sharedMesh.bindposes[Array.IndexOf(eyes.bones, head)];
+            Vector3 between = Vector3.zero, up = head.InverseTransformDirection(rig.transform.up), ahead = head.InverseTransformDirection(rig.transform.forward), right = Vector3.Cross(up, ahead);
+            foreach (Vector3 p in eyes.sharedMesh.vertices) between += eyeAt.MultiplyPoint3x4(p) / eyes.sharedMesh.vertexCount;
+            int hairs = 0;
+            foreach (SkinnedMeshRenderer hair in parts.Where(s => s.name.Contains("_hair")))
+            {
+                Matrix4x4 at = hair.sharedMesh.bindposes[Array.IndexOf(hair.bones, head)];
+                Vector3[] points = hair.sharedMesh.vertices;
+                int[] corners = hair.sharedMesh.triangles;
+                for (int i = 0; i < corners.Length; i += 3)
+                {
+                    Vector3 off = at.MultiplyPoint3x4((points[corners[i]] + points[corners[i + 1]] + points[corners[i + 2]]) / 3f) - between;
+                    float below = -Vector3.Dot(off, up), forward = Vector3.Dot(off, ahead);
+                    hairs++;
+                    Assert.IsFalse(Mathf.Abs(Vector3.Dot(off, right)) < 0.025f && below > 0.05f && below < 0.095f && forward > -0.035f && forward < 0.01f, $"{hair.name}: a strand in the mouth, {below:0.000} m under the eyes");
+                }
+            }
+            Assert.Greater(hairs, 1000);
+        }
+
         /// <summary>The strap of the overalls, which stands off the shoulder, stays under the one of the pack.</summary>
         [TestCase("survivor_m")]
         [TestCase("colonist_f3")]

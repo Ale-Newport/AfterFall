@@ -126,7 +126,7 @@ namespace Afterfall.Presentation
             MaterialLibrary.SetEmission(_glowing, EyeLight * Mathf.Pow(EyesByDay, Mathf.InverseLerp(Night, 1f, daylight)));
         }
 
-        private static readonly Dictionary<Mesh, Mesh> Fronts = new Dictionary<Mesh, Mesh>();
+        private static readonly Dictionary<Mesh, Mesh> Fronts = new Dictionary<Mesh, Mesh>(), Cleared = new Dictionary<Mesh, Mesh>();
 
         /// <summary>
         /// The front of a pair of eyeballs, shared by all that have them. The backs glow as well, and there is no palate before
@@ -164,6 +164,50 @@ namespace Afterfall.Presentation
             front.triangles = kept.ToArray();
             Fronts[eyes] = front;
             return front;
+        }
+
+        /// <summary>
+        /// The hair without what hangs inside the head behind the lips, shared by all that have it: through an open mouth a strand
+        /// of a bob was seen where the gums should be. Nearly all hair has nothing there and stays as it is.
+        /// </summary>
+        private static Mesh ClearOfMouth(SkinnedMeshRenderer hair, SkinnedMeshRenderer eyes, Transform body)
+        {
+            Mesh all = hair.sharedMesh;
+            if (all == null || !all.isReadable || eyes.sharedMesh == null || !eyes.sharedMesh.isReadable) return all;
+            if (Cleared.TryGetValue(all, out Mesh clear) && clear != null) return clear;
+            int eyesHead = eyes.sharedMesh.boneWeights[0].boneIndex0, head = Array.IndexOf(hair.bones, eyes.bones[eyesHead]);
+            if (head < 0) return all;
+            // Both as they are bound, in metres to the right of the body, up and ahead.
+            Matrix4x4 upright = body.worldToLocalMatrix * eyes.bones[eyesHead].localToWorldMatrix;
+            Matrix4x4 eyeAt = upright * eyes.sharedMesh.bindposes[eyesHead], hairAt = upright * all.bindposes[head];
+            Vector3 low = Vector3.positiveInfinity, high = Vector3.negativeInfinity;
+            foreach (Vector3 p in eyes.sharedMesh.vertices)
+            {
+                low = Vector3.Min(low, eyeAt.MultiplyPoint3x4(p));
+                high = Vector3.Max(high, eyeAt.MultiplyPoint3x4(p));
+            }
+            var mouth = new Bounds();
+            float middle = (low.x + high.x) * 0.5f, level = (low.y + high.y) * 0.5f;
+            mouth.SetMinMax(new Vector3(middle - 0.03f, level - 0.1f, high.z - 0.06f), new Vector3(middle + 0.03f, level - 0.03f, high.z));
+            Vector3[] points = all.vertices;
+            int[] corners = all.triangles;
+            var kept = new List<int>(corners.Length);
+            for (int i = 0; i < corners.Length; i += 3)
+            {
+                if (mouth.Contains(hairAt.MultiplyPoint3x4((points[corners[i]] + points[corners[i + 1]] + points[corners[i + 2]]) / 3f))) continue;
+                kept.Add(corners[i]);
+                kept.Add(corners[i + 1]);
+                kept.Add(corners[i + 2]);
+            }
+            clear = all;
+            if (kept.Count < corners.Length)
+            {
+                clear = UnityEngine.Object.Instantiate(all);
+                clear.name = all.name;
+                clear.triangles = kept.ToArray();
+            }
+            Cleared[all] = clear;
+            return clear;
         }
 
         /// <summary>What a part is made of once the body is dead: the light goes out of an infected's eyes.</summary>
