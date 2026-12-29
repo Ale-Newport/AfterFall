@@ -8,6 +8,9 @@ namespace Afterfall.Presentation
     {
         /// <summary>Hinge offset from the opening's edge and leaf thickness, shared with <see cref="StructureView"/>'s door collider.</summary>
         public const float DoorHingeInset = 0.07f;
+
+        /// <summary>How far under the top of its opening a leaf ends: just below the head, or the light of the other side shows over a shut door.</summary>
+        public const float DoorHeadroom = 0.055f;
         public const float DoorLeafThickness = 0.045f;
 
         /// <summary>The paint of an entrance door (sRGB).</summary>
@@ -27,8 +30,10 @@ namespace Afterfall.Presentation
             k.Span(S.Paint, new Vector3(hx - 0.05f, 0f, -sz * 0.5f), new Vector3(hx, sy, sz * 0.5f), frame, 0.006f);
             k.Span(S.Paint, new Vector3(-hx, sy - 0.05f, -sz * 0.5f), new Vector3(hx, sy, sz * 0.5f), frame, 0.006f);
 
-            float x0 = -hx + DoorHingeInset, x1 = hx - 0.055f, w = x1 - x0, h = sy - 0.07f, t = DoorLeafThickness;
+            float x0 = -hx + DoorHingeInset, x1 = hx - 0.055f, w = x1 - x0, h = sy - DoorHeadroom, t = DoorLeafThickness;
             k.Group("Leaf", new Vector3(x0, 0f, 0f));
+            // The barrel of the hinge fills the gap that the leaf needs to turn beside the jamb, and turns with it.
+            k.Span(entrance ? S.Paint : S.TimberV, new Vector3(x0 - 0.018f, 0.02f, -0.008f), new Vector3(x0 + 0.01f, h, 0.008f), entrance ? Paint(EntrancePaint(k.Variant)) : Scale(WoodTone(color), 0.8f));
             if (entrance)
             {
                 Color steel = Paint(EntrancePaint(k.Variant));
