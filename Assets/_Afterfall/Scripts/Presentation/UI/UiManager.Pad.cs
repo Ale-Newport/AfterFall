@@ -433,7 +433,7 @@ namespace Afterfall.Presentation.UI
         }
 
         private int _helpFor = -1;
-        private VisualElement _helpSlot;
+        private SlotAction _helpDoes;
         private IWindow _helpIn;
         private string _helpWay;
         private bool _padBefore;
@@ -457,7 +457,6 @@ namespace Afterfall.Presentation.UI
             {
                 UiKit.Show(_padHelp, false);
                 _helpFor = -1;
-                _helpSlot = null;
                 _helpIn = null;
                 return;
             }
@@ -465,10 +464,11 @@ namespace Afterfall.Presentation.UI
             bool view = StickMovesView;
             int kind = view ? (WindowOpen ? 1 : 2) : now is ItemSlot ? 3 : now != null && now.ClassListContains(SliderClass) ? 4 : now is BaseVerticalCollectionView ? 5 : now != null && now.ClassListContains(TextFieldClass) ? 6 : now is ScrollView ? 7 : 8;
             string way = WayOut();
-            VisualElement slot = kind == 3 ? now : null;
-            if (kind == _helpFor && slot == _helpSlot && _window == _helpIn && way == _helpWay) return;
+            // What a slot does can change under the frame: the place that was picked has gone out of reach.
+            SlotAction does = kind == 3 ? SlotDoes((ItemSlot)now) : SlotAction.None;
+            if (kind == _helpFor && does == _helpDoes && _window == _helpIn && way == _helpWay) return;
             _helpFor = kind;
-            _helpSlot = slot;
+            _helpDoes = does;
             _helpIn = _window;
             _helpWay = way;
             GameInput i = App.Input;
@@ -477,9 +477,9 @@ namespace Afterfall.Presentation.UI
             {
                 case 1: line = ((IPadWindow)_window).PadHelp(i); break;
                 case 2: line = ""; break;
-                case 3: line = PadWords.Slot(SlotDoes((ItemSlot)now), pick, i.Name(i.WindowUse), i.Name(i.WindowSplit)); break;
+                case 3: line = PadWords.Slot(does, pick, i.Name(i.WindowUse), i.Name(i.WindowSplit)); break;
                 case 4: line = "left / right change"; break;
-                case 5: line = now.userData is string does ? $"up / down choose · {pick} {does}" : "up / down choose"; break;
+                case 5: line = now.userData is string verb ? $"up / down choose · {pick} {verb}" : "up / down choose"; break;
                 case 6: line = "type with a keyboard"; break;
                 case 7: line = "right stick scrolls"; break;
                 default: line = $"{pick} choose"; break;

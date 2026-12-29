@@ -85,6 +85,10 @@ namespace Afterfall.Presentation.UI
         /// <summary>What the gamepad's button does to the stack in one of this window's slots; the line at the foot of the screen says it.</summary>
         internal virtual SlotAction SlotDoes(ItemSlot slot) => SlotAction.Move;
 
+        /// <summary>The same for a place beside the backpack: one that nothing can be put into only gives, and the backpack takes no part.</summary>
+        protected SlotAction SlotBeside(EntityId place, bool ofBackpack) =>
+            Gc.Session.CanPutInto(place).Ok ? SlotAction.Move : ofBackpack ? SlotAction.None : SlotAction.Take;
+
         protected void Report(OpResult r)
         {
             if (!string.IsNullOrEmpty(r.Message)) Gc.Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);

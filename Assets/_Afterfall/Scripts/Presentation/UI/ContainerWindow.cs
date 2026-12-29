@@ -65,9 +65,7 @@ namespace Afterfall.Presentation.UI
             return result;
         }
 
-        internal override SlotAction SlotDoes(ItemSlot slot) =>
-            Gc.Session.CanPutInto(_inventoryId).Ok ? SlotAction.Move
-            : System.Array.IndexOf(_bag.Slots, slot) >= 0 ? SlotAction.None : SlotAction.Take;
+        internal override SlotAction SlotDoes(ItemSlot slot) => SlotBeside(_inventoryId, System.Array.IndexOf(_bag.Slots, slot) >= 0);
 
         private void Move(EntityId from, EntityId to, int slot, bool half)
         {
