@@ -38,7 +38,8 @@ namespace Afterfall.Domain.World
 
         private static readonly LaidWindow[] None = new LaidWindow[0];
 
-        private readonly ulong[] _any, _tall, _painted;
+        private readonly ulong[] _any, _tall, _painted, _clothLow, _clothHigh;
+        private readonly bool _furnished;
 
         public int Floors { get; }
 
@@ -51,6 +52,9 @@ namespace Afterfall.Domain.World
             _any = new ulong[Floors * 4];
             _tall = new ulong[Floors * 4];
             _painted = new ulong[Floors * 4];
+            _clothLow = new ulong[Floors * 4];
+            _clothHigh = new ulong[Floors * 4];
+            _furnished = p.DomesticRevision;
             List<LaidWindow> laid = null;
             foreach (PlanWall w in p.Walls)
             {
@@ -64,8 +68,16 @@ namespace Afterfall.Domain.World
                     if (bay < 0 || bay >= Most) continue;
                     _any[w.Floor * 4 + side] |= 1UL << bay;
                     if (o.Bottom < 0.75f) _tall[w.Floor * 4 + side] |= 1UL << bay;
-                    if (p.Facade != BuildingPlans.Sheeting && Paints(o)) _painted[w.Floor * 4 + side] |= 1UL << bay;
-                    else (laid ??= new List<LaidWindow>()).Add(new LaidWindow(side, start + o.Center, o.Width, p.FloorY(w.Floor) + o.Bottom, p.FloorY(w.Floor) + o.Top));
+                    if (p.Facade == BuildingPlans.Sheeting || !Paints(o))
+                    {
+                        (laid ??= new List<LaidWindow>()).Add(new LaidWindow(side, start + o.Center, o.Width, p.FloorY(w.Floor) + o.Bottom, p.FloorY(w.Floor) + o.Top));
+                        continue;
+                    }
+                    _painted[w.Floor * 4 + side] |= 1UL << bay;
+                    BuildingPlanValidator.OpeningCentre(w, o, out float x, out float z);
+                    int dress = (int)PlanWindows.DressOf(p, w, x, z);
+                    if ((dress & 1) != 0) _clothLow[w.Floor * 4 + side] |= 1UL << bay;
+                    if ((dress & 2) != 0) _clothHigh[w.Floor * 4 + side] |= 1UL << bay;
                 }
             }
             Laid = laid ?? (IReadOnlyList<LaidWindow>)None;
@@ -83,6 +95,18 @@ namespace Afterfall.Domain.World
 
         /// <summary>The ones with a shop's tall window.</summary>
         public ulong TallRow(int side, int floor) => floor >= 0 && floor < Floors ? _tall[floor * 4 + side] : 0UL;
+
+        /// <summary>What hangs at the painted ones, as two rows of bits (<see cref="ClothOf"/> reads them).</summary>
+        public void ClothRows(int side, int floor, out ulong low, out ulong high)
+        {
+            bool there = floor >= 0 && floor < Floors;
+            low = there ? _clothLow[floor * 4 + side] : 0UL;
+            high = there ? _clothHigh[floor * 4 + side] : 0UL;
+        }
+
+        /// <summary>What hangs in a bay of such rows: the plan's own for a home furnished to the coast's standard, elsewhere what the bay's dice say.</summary>
+        public WindowCloth ClothOf(ulong low, ulong high, int bay) =>
+            _furnished ? WindowCloths.Of((WindowDress)((low >> bay & 1UL) | (high >> bay & 1UL) << 1)) : WindowCloth.ByTheBay;
 
         public bool Has(int side, int floor, int bay) => bay >= 0 && bay < Most && (Row(side, floor) >> bay & 1UL) != 0UL;
 

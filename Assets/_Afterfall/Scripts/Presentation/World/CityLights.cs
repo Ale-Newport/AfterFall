@@ -1,4 +1,5 @@
 using System;
+using Afterfall.Domain.World;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -86,21 +87,8 @@ namespace Afterfall.Presentation
         /// </summary>
         internal static bool RoomLit(int bay, int storey, bool office, out float tone)
         {
-            uint h = Hash(bay >> 1, storey, 5);
-            tone = ((h >> 8) & 255u) / 255f;
-            float on = office ? (Hash(bay >> 4, storey, 9) & 255u) / 255f * 1.4f : (h & 255u) / 255f;
-            return _homes > on;
-        }
-
-        private static uint Hash(int x, int y, int z)
-        {
-            unchecked
-            {
-                uint h = ((uint)x * 73856093u) ^ ((uint)y * 19349663u) ^ ((uint)z * 83492791u);
-                h = (h ^ (h >> 15)) * 2246822519u;
-                h = (h ^ (h >> 13)) * 3266489917u;
-                return h ^ (h >> 16);
-            }
+            tone = FacadeDice.Throw(bay >> 1, storey, 5, 1);
+            return _homes > (office ? FacadeDice.Throw(bay >> 4, storey, 9, 0) * 1.4f : FacadeDice.Throw(bay >> 1, storey, 5, 0));
         }
 
         /// <summary>The code of a street lamp: a few are dead, a few fail and stutter, the rest differ a little.</summary>

@@ -51,6 +51,9 @@ namespace Afterfall.Presentation
             public readonly Storey[] Next = { new Storey(), new Storey(), new Storey() };
             public float Burning;
             public bool Kept;
+
+            /// <summary>How far its light has come up since it was worked out, 0 to 1: until then its windows are those the facade paints (HousePane.shader).</summary>
+            public float Risen;
         }
 
         private sealed class Maps
@@ -79,7 +82,7 @@ namespace Afterfall.Presentation
         private static void Clear(House h)
         {
             h.Placed = null;
-            h.Burning = 0f;
+            h.Burning = h.Risen = 0f;
             foreach (Storey s in h.Storeys) Clear(s);
             foreach (Storey s in h.Next) Clear(s);
         }
@@ -100,8 +103,10 @@ namespace Afterfall.Presentation
             _next -= dt;
             if (_next <= 0f) Look(gc);
             Show();
-            Publish();
-            Adapt(gc.CameraRig != null && gc.CameraRig.Camera != null ? gc.CameraRig.Camera.transform.position : gc.Player.transform.position, Mathf.InverseLerp(1f, 0.15f, gc.Session.World.Clock.Daylight01), dt);
+            Vector3 eye = gc.CameraRig != null && gc.CameraRig.Camera != null ? gc.CameraRig.Camera.transform.position : gc.Player.transform.position;
+            foreach (House h in Held) h.Risen = Mathf.MoveTowards(h.Risen, h.Placed != null && Array.Exists(h.Storeys, s => s.Shown) ? 1f : 0f, dt / ComesUp);
+            Publish(eye);
+            Adapt(eye, Mathf.InverseLerp(1f, 0.15f, gc.Session.World.Clock.Daylight01), dt);
         }
 
         /// <summary>Looks round for the storeys to light. A few times a second, and at once when a lift sets off.</summary>
@@ -119,7 +124,7 @@ namespace Afterfall.Presentation
         {
             Look(gc);
             while (Show()) { }
-            Publish();
+            Publish(gc.CameraRig != null && gc.CameraRig.Camera != null ? gc.CameraRig.Camera.transform.position : gc.Player.transform.position);
         }
 
         /// <summary>Takes the nearest buildings and has their storeys worked out (at once without a game).</summary>
@@ -244,8 +249,25 @@ namespace Afterfall.Presentation
             Graphics.CopyTexture(_sheet, 0, 0, _maps, layer, 0);
         }
 
-        /// <summary>Tells the shaders where the buildings stand now and how brightly their lamps burn.</summary>
-        internal static void Publish()
+        /// <summary>Seconds in which the light of a building that was just worked out comes up in its windows.</summary>
+        private const float ComesUp = 0.7f;
+
+        /// <summary>
+        /// How a room looks to an eye at a distance from its building's walls (less than nothing inside), against how it looks to one
+        /// that is in it. The light of the maps is what an eye sees that got used to the room. One in the street is used to the open
+        /// air: by day it finds the rooms behind the windows dim, after dark the lamps in them bright, as the facades paint both.
+        /// </summary>
+        internal static void FromOutside(float away, out float day, out float lamps)
+        {
+            float outside = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.5f, 2.5f, away)), far = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.5f, 10f, away));
+            day = Mathf.Lerp(Mathf.Lerp(1f, DayAtTheWindow, outside), DayFromTheStreet, far);
+            lamps = Mathf.Lerp(1f, LampsFromTheStreet, outside);
+        }
+
+        private const float DayAtTheWindow = 0.65f, DayFromTheStreet = 0.3f, LampsFromTheStreet = 2.6f;
+
+        /// <summary>Tells the shaders where the buildings stand now, how brightly their lamps burn, and how the eye finds their rooms from where it is.</summary>
+        internal static void Publish(Vector3 eye)
         {
             int count = 0;
             for (int i = 0; i < Houses; i++)
@@ -264,9 +286,11 @@ namespace Afterfall.Presentation
                 float yaw = h.Placed.Yaw * Mathf.Deg2Rad;
                 h.Burning = CityLights.Night * CityLights.Power(new Vector3(o.X, o.Y, o.Z));
                 Place[i] = new Vector4(at.x, at.z, Mathf.Cos(yaw), Mathf.Sin(yaw));
+                float dx = eye.x - at.x, dz = eye.z - at.z;
+                FromOutside(Mathf.Max(Mathf.Abs(dx * Place[i].z - dz * Place[i].w) - p.Width * 0.5f, Mathf.Abs(dx * Place[i].w + dz * Place[i].z) - p.Depth * 0.5f), out float day, out float lamps);
                 Shape[i] = new Vector4(p.Width * 0.5f, p.Depth * 0.5f, at.y + p.GroundFloorY, p.FloorHeight);
                 Floors[i] = new Vector4(Shown(h, 0), Shown(h, 1), Shown(h, 2), 1f / (RoomLight.Size * RoomLight.CellFor(p)));
-                Lamps[i] = new Vector4(h.Burning, 0f, 0f, 0f);
+                Lamps[i] = new Vector4(h.Burning * lamps, day, h.Risen, 0f);
             }
             Shader.SetGlobalInt(CountId, count);
             if (count == 0) return;

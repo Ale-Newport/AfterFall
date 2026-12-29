@@ -72,7 +72,7 @@ namespace Afterfall.Presentation
             /// <summary>Time spent working it out (off the main thread) and making it (on it), in ms.</summary>
             public float PrepareMs, RealizeMs;
 
-            /// <summary>The meshes that hold the panes and the rooms behind them: they stay readable, so that a pane can go at once.</summary>
+            /// <summary>The meshes that hold the glass and the panes painted before it: they stay readable, so that a pane can go at once.</summary>
             internal Mesh Glass, Room;
 
             /// <summary>Its windows, once their colliders are made.</summary>
@@ -112,7 +112,7 @@ namespace Afterfall.Presentation
                     M key = work.Kit.KeyAt(work.NextGroup);
                     PropKit.Piece piece = work.Kit.BakeGroup(work.NextGroup++, work.Name);
                     if (key.Equals(Glass)) work.Glass = piece?.Mesh;
-                    else if (key.Equals(RoomBehind)) work.Room = piece?.Mesh;
+                    else if (key.Equals(PaintedPane)) work.Room = piece?.Mesh;
                     if (piece != null) Shapes.Mesh(t, piece.Name, piece.Mesh, piece.Material, piece.Position, piece.Rotation, piece.Shadows);
                     if (sw.Elapsed.TotalMilliseconds > budgetMs) return false;
                 }
@@ -157,7 +157,7 @@ namespace Afterfall.Presentation
             }
 
             /// <summary>The material itself (main thread: it may be made now).</summary>
-            public Material Resolve() => ReferenceEquals(Surface, Art.Surface.Glass) ? MaterialLibrary.WindowGlass() : Look.HasValue
+            public Material Resolve() => ReferenceEquals(Surface, Art.Surface.Glass) ? MaterialLibrary.WindowGlass() : Look == CityLook.Pane ? MaterialLibrary.PaintedPane() : Look.HasValue
                 ? (Look.Value == CityLook.Lamp ? CityLights.Lamp : MaterialLibrary.City(Surface, Look.Value))
                 : MaterialLibrary.Surface(Surface, Tint, float.IsNaN(Smooth) ? (float?)null : Smooth, float.IsNaN(Metal) ? (float?)null : Metal, true, 1f, 0f, null, false);
 
@@ -179,6 +179,11 @@ namespace Afterfall.Presentation
 
             /// <summary>Where the panes that are in the batch lie, by window.</summary>
             public readonly Dictionary<string, PaneRange> Panes = new Dictionary<string, PaneRange>();
+
+            private StreetFront _front;
+
+            /// <summary>The street front of the building, worked out once.</summary>
+            public StreetFront FrontOf(BuildingPlan p) => _front ?? (_front = BuildingPlans.FrontOf(p));
 
             public bool Changed(PlanWindow w) => Windows != null && Windows.TryGetValue(w.Key, out WindowState s) && WindowRules.Redrawn(w, s);
 
@@ -855,9 +860,10 @@ namespace Afterfall.Presentation
                 if (window == null || !kit.Changed(window))
                 {
                     if (window != null) Hangings(kit, window, pc, window.DrawnAtFirst);
-                    Glazing(kit, p, w, o, pc, window, true);
+                    Glazing(kit, p, w, o, pc, window, window != null, window == null ? WindowCloth.None : WindowCloths.Of(window, window.DrawnAtFirst));
                 }
                 var sill = new Piece { U0 = pc.U0 - 0.06f, U1 = pc.U1 + 0.06f, V0 = pc.V0 - 0.06f, V1 = pc.V0 };
+                trim.Color = new Color(0.95f, 0.95f, 0.95f, 1f);
                 WallBox(w, sill, w.Exterior ? Outward(w) * (w.Thickness * 0.5f) : 0f, w.Thickness + 0.1f, out Vector3 c, out Vector3 s);
                 trim.Box(c, s, null, 0.008f);
                 if (w.Exterior && w.AlongX && Outward(w) > 0 && Dressed(p))

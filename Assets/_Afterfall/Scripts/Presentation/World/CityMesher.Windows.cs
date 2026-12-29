@@ -216,6 +216,8 @@ namespace Afterfall.Presentation
 
         // Linear colours, like all of the trim's.
         private static readonly Color Dark = new Color(0.026f, 0.027f, 0.029f), Pane = new Color(0.02f, 0.025f, 0.028f), Bar = new Color(0.46f, 0.44f, 0.37f),
+            // As the facades paint theirs (frameColour in AfterfallFacade.hlsl).
+            Frame = new Color(0.275f, 0.26f, 0.21f),
             Timber = new Color(0.26f, 0.16f, 0.075f), Splinter = new Color(0.3f, 0.34f, 0.34f);
 
         /// <summary>
@@ -243,7 +245,7 @@ namespace Afterfall.Presentation
             for (int i = 0; i < look.Planks; i++) Plank(m, w, WindowPlank.Of(w.Key, i), hw, z + 0.002f * i);
             z += 0.012f;
 
-            m.Color = Bar;
+            m.Color = w.Roomed ? Frame : Bar;
             Patch(m, -hw, hw, bar, bar + 0.05f, z);
             if (w.Width > 2f)
                 for (int side = -1; side <= 1; side += 2) Patch(m, side * 0.8f - 0.025f, side * 0.8f + 0.025f, w.Bottom, w.Top, z);

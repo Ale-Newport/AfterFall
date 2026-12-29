@@ -14,7 +14,7 @@ int _RoomCount;
 float4 _RoomPlace[AF_HOUSES];   // the building's middle (x, z), cosine and sine of its turn
 float4 _RoomShape[AF_HOUSES];   // half its width and depth, the height of its ground floor, a storey's height
 float4 _RoomStoreys[AF_HOUSES]; // the storey each of its maps shows, and 1 / the maps' width in metres
-float4 _RoomLamps[AF_HOUSES];   // x: how brightly the lamps burn now
+float4 _RoomLamps[AF_HOUSES];   // how the eye finds, from where it is, x: its burning lamps, y: the daylight in it (1 indoors); z: how far its light has come up
 
 // Strengths are stored by their square root, which keeps dark rooms free of bands.
 half AfterfallRoomStrength(half stored)
@@ -38,7 +38,7 @@ bool AfterfallRoomMaps(float3 at, out half4 day, out half4 lamps)
         int layer = (i * AF_STOREYS + map) * 2;
         half4 a = SAMPLE_TEXTURE2D_ARRAY_LOD(_RoomLight, sampler_LinearClamp, uv, layer, 0);
         half2 from = a.yz * 2.0h - 1.0h;
-        day = half4(AfterfallRoomStrength(a.x), from.x * turn.x + from.y * turn.y, from.y * turn.x - from.x * turn.y, 0.0h);
+        day = half4(AfterfallRoomStrength(a.x) * (half)_RoomLamps[i].y, from.x * turn.x + from.y * turn.y, from.y * turn.x - from.x * turn.y, 0.0h);
         if (_RoomLamps[i].x > 0.004)
         {
             half4 b = SAMPLE_TEXTURE2D_ARRAY_LOD(_RoomLight, sampler_LinearClamp, uv, layer + 1, 0);
@@ -48,6 +48,20 @@ bool AfterfallRoomMaps(float3 at, out half4 day, out half4 lamps)
         return true;
     }
     return false;
+}
+
+// Whether the light at a place in a room is worked out, 0 to 1 while it comes up.
+half AfterfallRoomKnown(float3 at)
+{
+    for (int i = 0; i < _RoomCount; i++)
+    {
+        float2 d = at.xz - _RoomPlace[i].xy, turn = _RoomPlace[i].zw;
+        float2 p = float2(d.x * turn.x - d.y * turn.y, d.x * turn.y + d.y * turn.x);
+        if (abs(p.x) > _RoomShape[i].x || abs(p.y) > _RoomShape[i].y) continue;
+        float storey = floor((at.y - _RoomShape[i].z) / _RoomShape[i].w);
+        return abs(_RoomStoreys[i][(int)(storey - AF_STOREYS * floor(storey / AF_STOREYS))] - storey) > 0.5 ? 0.0h : (half)_RoomLamps[i].z;
+    }
+    return 0.0h;
 }
 
 // Yellower than the lamps look: the night's cold, pale grade takes much of it away again.
@@ -89,6 +103,15 @@ void AfterfallRoomAmbientAt(float3 at, float3 positionWS, half3 normalWS, inout 
 void AfterfallRoomAmbient(float3 positionWS, half3 face, half3 normalWS, inout half3 ambient, inout half occlusion)
 {
     AfterfallRoomAmbientAt(positionWS + face * 0.27, positionWS, normalWS, ambient, occlusion);
+}
+
+// Cloth at a window passes some of what falls on its other side: the lamps of the room, or the daylight. face: the side that is seen.
+half3 AfterfallThroughCloth(float3 positionWS, half3 face)
+{
+    if (_RoomCount == 0) return half3(0.0h, 0.0h, 0.0h);
+    half4 day, lamps;
+    if (AfterfallRoomMaps(positionWS - face * 0.45, day, lamps)) return AfterfallRoomLampColour(lamps.a) * (lamps.x * 0.45h);
+    return AfterfallRoomMaps(positionWS + face * 0.27, day, lamps) ? SampleSH(-face) * 0.3h : half3(0.0h, 0.0h, 0.0h);
 }
 
 // The glow of a ceiling lamp's glass (CityLook.RoomLamp).

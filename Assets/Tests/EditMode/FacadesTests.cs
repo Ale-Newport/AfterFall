@@ -11,7 +11,7 @@ namespace Afterfall.Tests
     {
         private const int Seed = 20261107;
 
-        private static List<PropPlacement> Blocks(bool coast)
+        internal static List<PropPlacement> Blocks(bool coast)
         {
             WorldLayout layout = WorldGenerator.Generate(Seed, 3, coast: coast, hillside: coast);
             var chunks = coast

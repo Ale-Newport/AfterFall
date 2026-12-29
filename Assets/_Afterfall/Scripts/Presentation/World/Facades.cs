@@ -6,14 +6,17 @@ namespace Afterfall.Presentation
     /// <summary>What Afterfall/Surface draws with a city material (its _ObjectSpace; AfterfallFacade.hlsl).</summary>
     public enum CityLook
     {
+        /// <summary>Cloth at a window: a surface like any other in the building's own space, which passes some of the light on its other side.</summary>
+        Cloth = 1,
+
         /// <summary>A wall with the building's windows and the rooms behind them.</summary>
         Windows = 3,
 
         /// <summary>The same wall where the openings are real.</summary>
         Openings = 4,
 
-        /// <summary>The lit room seen through a real window from outside after dark; nothing otherwise.</summary>
-        Room = 5,
+        /// <summary>A pane as the wall or the shop front has it, before a real window that takes its place nearer the eye (HousePane.shader).</summary>
+        Pane = 5,
 
         /// <summary>A shop's window with the shop behind it.</summary>
         Display = 6,
@@ -45,8 +48,24 @@ namespace Afterfall.Presentation
         internal static bool Office(string kind, Programme use) =>
             kind == "city_tower" || use != Programme.Standard && use != Programme.Flats && use != Programme.Hotel && use != Programme.Hostel && use != Programme.Pub && use != Programme.Store;
 
-        /// <summary>The house's joinery, carried by the vertex alpha: paint, window profile, and whether the front has shutters and hoods (64 more: <see cref="Empty"/>).</summary>
-        internal static float Code(int style, bool dressed) => (((style >> 3) & 7) | (((style >> 8) & 3) << 3) | (dressed ? 32 : 0)) / 255f;
+        /// <summary>
+        /// What the shader has to know of a stretch of wall, carried by the vertex alpha: what hangs at its windows, and, where the
+        /// front has shutters and hoods, 32 for each of those and one more with the house's joinery (paint and window profile).
+        /// </summary>
+        internal static float Code(int style, bool dressed, WindowCloth cloth = WindowCloth.ByTheBay) => (dressed ? 32 * (1 + (int)cloth) + Joinery(style) : (int)cloth) / 255f;
+
+        // The same for a window without its pane (Empty).
+        private static float EmptyCode(int style, bool dressed) => (dressed ? 224 + Joinery(style) : 16) / 255f;
+
+        private static int Joinery(int style) => ((style >> 3) & 7) | (((style >> 8) & 3) << 3);
+
+        /// <summary>The code of a <see cref="CityLook.Pane"/>: of a window the wall paints, or of one it does not (<see cref="WallWindows.Laid"/>), dark behind.</summary>
+        internal static float PaneCode(WindowCloth cloth) => (int)cloth / 255f;
+
+        internal const float LaidPane = 64f / 255f;
+
+        /// <summary>That of a shop's (<see cref="Shopfront"/>).</summary>
+        internal static float ShopPane(int trade, int hours) => (128 | (trade << 2) | hours) / 255f;
 
         // Where the wall starts along the shader's grid. The rooms follow from it, so neighbours differ.
         private static float Origin(int style, int side, bool office) =>
@@ -76,12 +95,22 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
+        /// The pane of a window the walls paint, <paramref name="lift"/> metres in front of the wall, in the mesh of
+        /// <see cref="CityLook.Pane"/>, or the outer face of the glass that takes its place.
+        /// </summary>
+        internal static void Pane(MeshBuilder f, int style, bool office, float width, float depth, int side, float t0, float t1, float y0, float y1, float lift, bool tall, WindowCloth cloth)
+        {
+            f.Color = new Color(1f, 1f, 1f, PaneCode(cloth));
+            Piece(f, style, office, width, depth, side, t0, t1, y0, y1, lift, tall ? Tall : 0f);
+        }
+
+        /// <summary>
         /// The room behind a window whose glass is gone or whose casements stand open, over the pane the wall shows there: from
         /// <paramref name="low"/> to <paramref name="high"/>, as wide as the window.
         /// </summary>
         internal static void Empty(MeshBuilder f, Color finish, int style, bool office, bool dressed, float width, float depth, int side, float along, float across, float low, float high, bool tall)
         {
-            finish.a = Code(style, dressed && side == 0) + 64f / 255f;
+            finish.a = EmptyCode(style, dressed && side == 0);
             f.Color = finish;
             Piece(f, style, office, width, depth, side, along - across * 0.5f, along + across * 0.5f, low, high, 0.008f, tall ? Tall : 0f);
         }
@@ -132,7 +161,7 @@ namespace Afterfall.Presentation
                     if (Shopfront.Behind(ground, WallWindows.Middle(width, bay))) shop |= 1UL << bay;
             foreach (WallStretch s in new WallStretches(width, depth, ground, windows, shop).Between(y0, y1))
             {
-                finish.a = Code(style, dressed && s.Side == 0);
+                finish.a = Code(style, dressed && s.Side == 0, s.Cloth);
                 f.Color = finish;
                 Piece(f, style, office, width, depth, s.Side, s.From, s.To, s.Bottom, s.Top, 0f, s.Bays == WallBay.Tall ? Tall : s.Bays == WallBay.Window ? 0f : Blank);
             }

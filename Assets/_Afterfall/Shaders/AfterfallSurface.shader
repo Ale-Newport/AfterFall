@@ -15,12 +15,12 @@ Shader "Afterfall/Surface"
         _Metallic("Metallic", Range(0, 1)) = 0
         [HDR] _EmissionColor("Emission", Color) = (0, 0, 0, 1)
         _TriplanarSharpness("Triplanar blend sharpness", Range(1, 16)) = 6
-        // 0 world, 1 object space (moving objects), 2 wall finishes by UV; 3-7 the city (AfterfallFacade.hlsl)
+        // 0 world, 1 object space (moving objects), 2 wall finishes by UV; 3-8 the city (AfterfallFacade.hlsl)
         _ObjectSpace("Mapping", Float) = 0
         _WindStrength("Wind sway", Range(0, 2)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
         _Cutoff("Unused alpha cutoff", Range(0, 1)) = 0.5
-        _HoldsLamp("Post or housing of a lamp, right beside its light", Float) = 0
+        _HoldsLamp("1: post or housing of a lamp, right beside its light; -1: cloth at a window", Float) = 0
     }
 
     SubShader
@@ -112,7 +112,6 @@ Shader "Afterfall/Surface"
                         // _OcclusionStrength is the share of a lamp's light that needs the mains (none for a car's).
                         if (_ObjectSpace > 7.5) output.mapPos = float3(0.0, 0.0, 0.0);
                         else if (_ObjectSpace > 6.5) output.mapPos = float3(AfterfallLampLight(input.color.a, lerp(1.0h, output.mapPos.z, _OcclusionStrength)), 0.0, 0.0);
-                        else if (AfterfallHidden(_ObjectSpace, input.uv, restWS)) positionWS = AFTERFALL_NOWHERE;
                     }
                 }
                 else AfterfallMappingSpace(input.positionOS.xyz, input.normalOS, restWS, normalWS, output.mapPos, output.mapNormal);
@@ -224,6 +223,7 @@ Shader "Afterfall/Surface"
                 AfterfallPolished(input.positionWS, inputData.normalWS, surfaceData.albedo, surfaceData.metallic, surfaceData.smoothness, surfaceData.emission, surfaceData.occlusion);
                 inputData.shadowMask = half4(1.0h, 1.0h, 1.0h, 1.0h);
 
+                if (_HoldsLamp < -0.5h) surfaceData.emission += surfaceData.albedo * AfterfallThroughCloth(input.positionWS, face);
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
                 if (_HoldsLamp > 0.5h) color.rgb = AfterfallGlare(color.rgb, surfaceData.albedo, inputData.bakedGI);
                 color.rgb = AfterfallMixFog(color.rgb, input.positionWS, inputData.fogCoord);
@@ -253,7 +253,6 @@ Shader "Afterfall/Surface"
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
 
             #include "AfterfallSurfaceInput.hlsl"
-            #include "AfterfallMains.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float3 _LightDirection;
@@ -263,7 +262,6 @@ Shader "Afterfall/Surface"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
-                float2 uv : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -279,7 +277,6 @@ Shader "Afterfall/Surface"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
                 float3 positionWS = AfterfallApplyWind(TransformObjectToWorld(input.positionOS.xyz));
-                if (AfterfallHidden(_ObjectSpace, input.uv, positionWS)) positionWS = AFTERFALL_NOWHERE;
                 float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
             #if _CASTING_PUNCTUAL_LIGHT_SHADOW
                 float3 lightDirectionWS = normalize(_LightPosition - positionWS);
@@ -313,12 +310,10 @@ Shader "Afterfall/Surface"
             #pragma multi_compile_instancing
 
             #include "AfterfallSurfaceInput.hlsl"
-            #include "AfterfallMains.hlsl"
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
-                float2 uv : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -336,7 +331,7 @@ Shader "Afterfall/Surface"
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
                 float3 positionWS = AfterfallApplyWind(TransformObjectToWorld(input.positionOS.xyz));
-                output.positionCS = TransformWorldToHClip(AfterfallHidden(_ObjectSpace, input.uv, positionWS) ? AFTERFALL_NOWHERE : positionWS);
+                output.positionCS = TransformWorldToHClip(positionWS);
                 return output;
             }
 
@@ -363,13 +358,11 @@ Shader "Afterfall/Surface"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
 
             #include "AfterfallSurfaceInput.hlsl"
-            #include "AfterfallMains.hlsl"
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
-                float2 uv : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -388,7 +381,7 @@ Shader "Afterfall/Surface"
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
                 float3 positionWS = AfterfallApplyWind(TransformObjectToWorld(input.positionOS.xyz));
-                output.positionCS = TransformWorldToHClip(AfterfallHidden(_ObjectSpace, input.uv, positionWS) ? AFTERFALL_NOWHERE : positionWS);
+                output.positionCS = TransformWorldToHClip(positionWS);
                 output.normalWS = NormalizeNormalPerVertex(TransformObjectToWorldNormal(input.normalOS));
                 return output;
             }

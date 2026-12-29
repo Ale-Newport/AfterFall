@@ -18,7 +18,22 @@ namespace Afterfall.Presentation
         /// <summary>The transom's lower edge below the head of the opening.</summary>
         internal const float TransomDown = 0.45f;
 
-        private static M RoomBehind => new M(Surface.Plain, Color.white, look: CityLook.Room);
+        /// <summary>The panes the facade paints, before those of the real windows (HousePane.shader).</summary>
+        private static M PaintedPane => new M(Surface.Plain, Color.white, look: CityLook.Pane);
+
+        private static M Cloth => new M(Surface.Fabric, Color.white, look: CityLook.Cloth);
+
+        // The frames of the windows, over the paint of the trim: as the facades paint them (frameColour in AfterfallFacade.hlsl).
+        private static readonly Color FramePaint = new Color(0.72f, 0.72f, 0.72f, 1f);
+
+        /// <summary>A storey that was not there before: for a moment its windows are still those of the facade (HousePane.shader).</summary>
+        internal static void Arrive(GameObject storey)
+        {
+            Material glass = MaterialLibrary.WindowGlass(), painted = MaterialLibrary.PaintedPane();
+            uint now = unchecked((uint)System.BitConverter.SingleToInt32Bits(Time.timeSinceLevelLoad));
+            foreach (MeshRenderer r in storey.GetComponentsInChildren<MeshRenderer>())
+                if (r.sharedMaterial == glass || r.sharedMaterial == painted) r.SetShaderUserValue(now);
+        }
 
         private static Piece WindowOpening(BuildingPlan p, PlanWall w, PlanOpening o)
         {
@@ -26,100 +41,151 @@ namespace Afterfall.Presentation
             return new Piece { U0 = o.Center - o.Width * 0.5f, U1 = o.Center + o.Width * 0.5f, V0 = floor + o.Bottom, V1 = floor + o.Top };
         }
 
-        /// <summary>The pane in the middle of the wall, the room behind it after dark, the posts and the transom.</summary>
-        private static void Glazing(PlanKit kit, BuildingPlan p, PlanWall w, PlanOpening o, Piece pc, PlanWindow window, bool room)
+        /// <summary>
+        /// The pane in the middle of the wall in its frame, with the post and the transom. <paramref name="painted"/>: before it stands
+        /// the one the facade paints, with <paramref name="cloth"/> at the window, for whoever sees it from the end of the street.
+        /// </summary>
+        private static void Glazing(PlanKit kit, BuildingPlan p, PlanWall w, PlanOpening o, Piece pc, PlanWindow window, bool painted, WindowCloth cloth)
         {
             MeshBuilder glass = kit[Glass];
             var range = new PaneRange { Glass = glass.VertexCount };
-            WallBox(w, pc, 0f, 0.03f, out Vector3 c, out Vector3 s);
+            float way = w.Exterior ? Outward(w) : 1f;
             glass.Color = Color.white;
-            glass.Box(c, s);
-            range.GlassCount = glass.VertexCount - range.Glass;
-            if (room && w.Exterior && FacadeWalls(p) && !(w.Floor == 0 && (o.Top > 2.6f || p.Use == Programme.MarketHall)))
+            painted &= w.Exterior && InCity(p);
+            bool laid = painted && (!FacadeWalls(p) || !WallWindows.Paints(o));
+            Vector3 c, s;
+            if (painted)
             {
-                // After dark somebody may be in: the room as the facade showed it, seen from outside only.
-                // (A shop has a real light instead: Shopfront.Spill.)
-                MeshBuilder lit = kit[RoomBehind];
-                range.Room = lit.VertexCount;
-                int side = Facades.SideOf(w.AlongX, Outward(w)), style = Frontage.Style(p);
-                float start = w.AlongX ? Mathf.Min(w.X0, w.X1) : Mathf.Min(w.Z0, w.Z1);
-                lit.Color = new Color(1f, 1f, 1f, Facades.Code(style, false));
-                Facades.Piece(lit, style, Offices(p), p.Width, p.Depth, side, start + pc.U0, start + pc.U1, pc.V0, pc.V1, -(w.Thickness * 0.5f + 0.025f));
-                range.RoomCount = lit.VertexCount - range.Room;
+                MeshBuilder pane = kit[PaintedPane];
+                range.Room = pane.VertexCount;
+                StreetFront front = w.Floor == 0 && w.AlongX && way > 0f ? kit.FrontOf(p) : null;
+                int side = Facades.SideOf(w.AlongX, way), style = Frontage.Style(p);
+                float start = w.AlongX ? Mathf.Min(w.X0, w.X1) : Mathf.Min(w.Z0, w.Z1), inner = (w.Thickness - GlassThick) * 0.5f;
+                if (laid)
+                {
+                    pane.Color = new Color(1f, 1f, 1f, Facades.LaidPane);
+                    Sheet(pane, w, pc, way * (GlassThick * 0.5f + PaneBefore), way, 1f);
+                    Sheet(glass, w, pc, way * GlassThick * 0.5f, way, 1f);
+                }
+                else
+                {
+                    bool tall = o.Bottom < 0.75f;
+                    if (Shopfront.Behind(front, start + o.Center)) Shopfront.Before(pane, front, style, p.Width, p.Depth, start + o.Center);
+                    else Facades.Pane(pane, style, Offices(p), p.Width, p.Depth, side, start + pc.U0, start + pc.U1, pc.V0, pc.V1, PaneBefore - inner, tall, cloth);
+                    Facades.Pane(glass, style, Offices(p), p.Width, p.Depth, side, start + pc.U0, start + pc.U1, pc.V0, pc.V1, -inner, tall, cloth);
+                    glass.Color = Color.white;
+                }
+                range.RoomCount = pane.VertexCount - range.Room;
             }
+            else Sheet(glass, w, pc, way * GlassThick * 0.5f, way, 0f);
+            Sheet(glass, w, pc, -way * GlassThick * 0.5f, -way, 0f);
+            range.GlassCount = glass.VertexCount - range.Glass;
             if (window != null) kit.Panes[window.Key] = range;
+
             MeshBuilder trim = kit[Trim];
-            trim.Color = new Color(0.95f, 0.95f, 0.95f, 1f);
+            // Those that are laid onto a wall have paler frames (CityMesher.LaidWindows).
+            trim.Color = laid ? Color.white : FramePaint;
+            void Bar(float u0, float u1, float v0, float v1)
+            {
+                WallBox(w, new Piece { U0 = u0, U1 = u1, V0 = v0, V1 = v1 }, 0f, 0.06f, out c, out s);
+                trim.Box(c, s);
+            }
+            const float rim = 0.05f;
+            Bar(pc.U0, pc.U1, pc.V0, pc.V0 + rim);
+            Bar(pc.U0, pc.U1, pc.V1 - rim, pc.V1);
+            Bar(pc.U0, pc.U0 + rim, pc.V0 + rim, pc.V1 - rim);
+            Bar(pc.U1 - rim, pc.U1, pc.V0 + rim, pc.V1 - rim);
             // A shop's wide window is divided where the posts of its front stand.
             for (int post = o.Width > 2f ? -1 : 0; post <= (o.Width > 2f ? 1 : 0); post += 2)
             {
                 float at = o.Center + post * 0.8f;
-                WallBox(w, new Piece { U0 = at - 0.025f, U1 = at + 0.025f, V0 = pc.V0, V1 = pc.V1 }, 0f, 0.06f, out c, out s);
-                trim.Box(c, s);
+                Bar(at - 0.025f, at + 0.025f, pc.V0, pc.V1);
             }
-            WallBox(w, new Piece { U0 = pc.U0, U1 = pc.U1, V0 = pc.V1 - TransomDown, V1 = pc.V1 - TransomDown + 0.05f }, 0f, 0.06f, out c, out s);
-            trim.Box(c, s);
+            Bar(pc.U0, pc.U1, pc.V1 - TransomDown, pc.V1 - TransomDown + 0.05f);
         }
 
-        private static int ClothTone(BuildingPlan p, int floor) => p.Hillside ? (Frontage.Style(p) & 7) + floor : (int)(p.Width + p.Depth) + floor;
+        // How thick a pane is, and how far before it the one stands that the facade paints: as deep in the wall as the shader has it (AF_GLASS_DEPTH).
+        private const float GlassThick = 0.03f, PaneBefore = 0.005f;
 
-        /// <summary>The colour of what hangs at a window, for a vertex colour (linear).</summary>
-        internal static Color ClothAt(PlanWindow window) => FabricOf(ClothTone(window.Plan, window.Floor)).Tint.linear;
-
-        // Fitted to the inside face and batched with the existing floor mesh.
-        private static void Hangings(PlanKit kit, PlanWindow window, Piece pc, bool drawn)
+        // One face of a pane, off the middle of the wall. u: where its metres along the wall begin; 0 for the plain glass that no facade paints (HousePane.shader).
+        private static void Sheet(MeshBuilder m, PlanWall w, Piece pc, float off, float way, float u)
         {
-            if (window.Dress == WindowDress.None) return;
+            float start = w.AlongX ? Mathf.Min(w.X0, w.X1) : Mathf.Min(w.Z0, w.Z1);
+            Vector3 At(float along) => w.AlongX ? new Vector3(start + along, 0f, w.Z0 + off) : new Vector3(w.X0 + off, 0f, start + along);
+            Vector3 a = At(pc.U0), b = At(pc.U1);
+            if (u > 0f) m.FacadeQuad(a, b, pc.V0, pc.V1, w.AlongX ? new Vector3(0f, 0f, way) : new Vector3(way, 0f, 0f), u);
+            else if (w.AlongX == way > 0f) m.Quad(a + Vector3.up * pc.V0, b + Vector3.up * pc.V0, b + Vector3.up * pc.V1, a + Vector3.up * pc.V1);
+            else m.Quad(a + Vector3.up * pc.V0, a + Vector3.up * pc.V1, b + Vector3.up * pc.V1, b + Vector3.up * pc.V0);
+        }
+
+        // Its bay along the facade's grid, whose dice say how its cloth hangs.
+        private static int BayOf(PlanWindow window)
+        {
             BuildingPlan p = window.Plan;
             PlanWall w = window.Wall;
+            return Facades.BayAt(Frontage.Style(p), Offices(p), w.AlongX ? p.Width : p.Depth, Facades.SideOf(w.AlongX, Outward(w)), w.AlongX ? window.X : window.Z);
+        }
+
+        /// <summary>The colour of what hangs at a window, for a vertex colour (linear).</summary>
+        internal static Color ClothAt(PlanWindow window)
+        {
+            WindowCloths.Dye(BayOf(window), window.Floor, out float r, out float g, out float b);
+            return new Color(r, g, b, 1f);
+        }
+
+        // What hangs at a window, where and in the colour the facade paints it (WindowCloths). Fitted to the inside face and
+        // batched with the floor's mesh.
+        private static void Hangings(PlanKit kit, PlanWindow window, Piece pc, bool drawn)
+        {
+            BuildingPlan p = window.Plan;
+            PlanWall w = window.Wall;
+            WindowCloth cloth = WindowCloths.Of(window, drawn);
+            if (cloth == WindowCloth.ByTheBay && !(FacadeWalls(p) && WallWindows.Paints(window.Opening) && !(w.Floor == 0 && window.OutZ > 0f && Shopfront.Behind(kit.FrontOf(p), window.X)))) return;
+            Hanging h = WindowCloths.At(cloth, BayOf(window), w.Floor, Offices(p));
+            if (h.Kind == WindowCloth.None) return;
             float inside = -Outward(w);
-            int tone = ClothTone(p, w.Floor);
-            void Panel(M finish, float left, float right, float bottom, float top, float inset, float shade = 1f, float depth = .035f)
+            Color dye = ClothAt(window) / ClothShade;
+            void Panel(M finish, float left, float right, float bottom, float top, float inset, Color colour, float depth = .035f)
             {
                 var part = new Piece { U0 = left, U1 = right, V0 = bottom, V1 = top };
                 WallBox(w, part, inside * (w.Thickness * .5f + inset), depth, out var c, out var s);
                 var mesh = kit[finish];
-                mesh.Color = new Color(shade, shade, shade);
+                colour.a = 1f;
+                mesh.Color = colour;
                 mesh.Box(c, s);
             }
-            float a = pc.U0, b = pc.U1, y = pc.V1;
-            Panel(Wood, a - .08f, b + .08f, y + .01f, y + .065f, .061f);
-            if (window.Dress != WindowDress.Curtains)
+            float a = pc.U0, b = pc.U1, y = pc.V1, wide = b - a;
+            Panel(Wood, a - .08f, b + .08f, y + .01f, y + .065f, .061f, Color.white);
+            if (h.Down > 0f)
             {
-                float hem = drawn ? pc.V0 + .03f : y - .38f;
-                Panel(FabricOf(tone), a, b, hem, y + .01f, .04f);
-                Panel(Trim, a, b, hem, hem + .04f, .063f);
-                if (p.Hillside)
-                {
-                    float height = y - hem;
-                    for (float rise = .15f; rise < height - .04f; rise += .142f)
-                        Panel(FabricOf(tone + 2), a, b, hem + rise, hem + rise + .024f, .062f);
-                    // The cord it is drawn up by, before the battens, with a small pull at its end; of a drawn one it stays above the sill.
-                    float end = Mathf.Max(hem - .13f, pc.V0 + .06f);
-                    Panel(Trim, b - .064f, b - .058f, end, y, .085f, 1f, .006f);
-                    Panel(Wood, b - .068f, b - .054f, end - .035f, end, .085f, 1f, .014f);
-                }
+                float hem = Mathf.Lerp(y, pc.V0, h.Down);
+                Panel(Cloth, a, b, hem, y + .01f, .04f, dye);
+                Panel(Trim, a, b, hem, hem + .04f, .063f, FramePaint);
+                for (float rise = .15f; rise < y - hem - .04f; rise += .142f) Panel(Cloth, a, b, hem + rise, hem + rise + .024f, .062f, dye * .75f);
+                // The cord it is drawn up by, before the battens, with a small pull at its end; of a drawn one it stays above the sill.
+                float end = Mathf.Max(hem - .13f, pc.V0 + .06f);
+                Panel(Trim, b - .064f, b - .058f, end, y, .085f, Color.white, .006f);
+                Panel(Wood, b - .068f, b - .054f, end - .035f, end, .085f, Color.white, .014f);
                 return;
             }
-            if (drawn)
+            // Curtains in folds: drawn back to either end, or across, meeting in the middle.
+            void Folds(float from, float to)
             {
-                // Drawn across: folds from one side to the other, meeting in the middle.
-                float from = a - .07f, width = b - a + .14f;
-                int folds = Mathf.CeilToInt(width / .078f);
+                int folds = Mathf.Max(2, Mathf.CeilToInt((to - from) / .078f));
                 for (int i = 0; i < folds; i++)
                 {
                     bool deep = (i & 1) == 0;
-                    Panel(FabricOf(tone), from + width * i / folds - .004f, from + width * (i + 1) / folds + .004f, pc.V0 - .12f + (i % 5 == 2 ? .012f : 0f), y + .01f, deep ? .05f : .076f, deep ? .86f : 1f);
+                    Panel(Cloth, Mathf.Lerp(from, to, i / (float)folds) - .004f, Mathf.Lerp(from, to, (i + 1) / (float)folds) + .004f, pc.V0 - .12f + (i % 5 == 2 ? .012f : 0f), y + .01f, deep ? .05f : .076f, deep ? dye * .86f : dye);
                 }
-                return;
             }
-            for (int i = 0; i < 3; i++)
-            {
-                float dx = i * .075f - .06f, inset = i == 1 ? .078f : .05f;
-                Panel(FabricOf(tone), a + dx, a + dx + .08f, pc.V0 - .12f, y + .01f, inset);
-                Panel(FabricOf(tone), b - dx - .08f, b - dx, pc.V0 - .12f, y + .01f, inset);
-            }
+            // The facade's metres run up along the front and the left hand wall and down along the others.
+            bool forward = w.AlongX == Outward(w) > 0f;
+            Folds(a - .07f, a + wide * (forward ? h.Start : h.End));
+            Folds(b - wide * (forward ? h.End : h.Start), b + .07f);
         }
+
+        // How bright the weave of the cloth is by itself.
+        private const float ClothShade = 0.8f;
 
         // ------------------------------------------------------------------ a window that was changed
 
@@ -141,7 +207,7 @@ namespace Afterfall.Presentation
             DeterministicRandom r = DeterministicRandom.Derive(17, window.Key);
             if (WindowRules.Broken(state)) Remains(kit, frame, window, state.Cleared, r);
             else if (WindowRules.Open(state)) Casements(kit, frame, window, r);
-            else Glazing(kit, p, window.Wall, o, pc, null, planks == 0 && !(drawn && !window.DrawnAtFirst));
+            else Glazing(kit, p, window.Wall, o, pc, null, planks == 0, WindowCloths.Of(window, drawn));
             if (planks > 0) Boards(kit, frame, window, planks);
             var go = new GameObject("Window");
             go.transform.SetParent(parent, false);
@@ -161,6 +227,9 @@ namespace Afterfall.Presentation
             trim.Box(new Vector3(x1 - width * 0.5f, cy, 0f), new Vector3(width, y1 - y0 - 2f * width, depth));
         }
 
+        // Dull with cracks (HousePane.shader has the film on a pane from the vertex red).
+        private static readonly Color Splintered = new Color(0.6f, 1f, 1f, 1f);
+
         // The panes are out: the frame, stumps of the posts, splinters round the edges and glass on the floor.
         private static void Remains(PlanKit kit, Matrix4x4 frame, PlanWindow window, bool cleared, DeterministicRandom r)
         {
@@ -168,7 +237,7 @@ namespace Afterfall.Presentation
             float hw = o.Width * 0.5f, hh = (o.Top - o.Bottom) * 0.5f, bar = hh - TransomDown + 0.025f;
             MeshBuilder trim = kit[Trim];
             trim.Matrix = frame;
-            trim.Color = new Color(0.9f, 0.9f, 0.88f, 1f);
+            trim.Color = FramePaint;
             Rim(trim, -hw, hw, -hh, hh, 0.035f, 0.06f);
             trim.Box(new Vector3(0f, bar, 0f), new Vector3(o.Width, 0.05f, 0.06f));
             if (window.Fixed && o.Width > 2f)
@@ -182,7 +251,7 @@ namespace Afterfall.Presentation
 
             MeshBuilder glass = kit[Glass];
             glass.Matrix = frame;
-            glass.Color = Color.white;
+            glass.Color = Splintered;
             // A piece of the pane, given by its corners in turn.
             void Shard(params Vector3[] around)
             {
@@ -256,7 +325,7 @@ namespace Afterfall.Presentation
             PlanOpening o = window.Opening;
             float hw = o.Width * 0.5f, hh = (o.Top - o.Bottom) * 0.5f, bar = hh - TransomDown + 0.025f;
             MeshBuilder trim = kit[Trim], glass = kit[Glass];
-            trim.Color = new Color(0.95f, 0.95f, 0.95f, 1f);
+            trim.Color = FramePaint;
             glass.Color = Color.white;
             trim.Matrix = glass.Matrix = frame;
             Rim(trim, -hw, hw, -hh, hh, 0.035f, 0.06f);
