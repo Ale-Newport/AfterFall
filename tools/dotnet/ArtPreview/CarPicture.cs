@@ -133,6 +133,13 @@ internal sealed class CarPicture
                     float facing = MathF.Max(0f, Vector3.Dot(n, toEye)), fresnel = 0.04f + 0.96f * MathF.Pow(1f - facing, 5f);
                     Vector3 mirrored = Sky(Vector3.Reflect(-toEye, n)) + Glint(n, toEye, 900f) * Lit(v.P + n * 0.01f);
                     var tint = new Vector3(v.C.X, v.C.Y, v.C.Z);
+                    if ((CarLight)(int)p.K.Y == CarLight.Shards)
+                    {
+                        // White where it broke (Widen).
+                        float wide = 0.0035f + z / _scale * Over * 0.55f, white = 0.05f + 0.75f * TextureSynth.SmoothStep(wide, wide * 0.25f, MathF.Min(v.C.X, v.C.Y) * 0.1f) * MathF.Min(1f, 1.5f * 0.0035f / wide);
+                        tint = new Vector3(0.66f, 0.76f, 0.72f);
+                        _colour[i] = Vector3.Lerp(_colour[i], new Vector3(0.5f, 0.54f, 0.54f) * (Ambient(n) + SunLight * (1f - Night) * 0.4f * Lit(v.P + n * 0.01f)), white);
+                    }
                     _colour[i] = _colour[i] * Vector3.Lerp(tint, Vector3.One, 0.45f) * (1f - fresnel) + mirrored * fresnel;
                 });
             }

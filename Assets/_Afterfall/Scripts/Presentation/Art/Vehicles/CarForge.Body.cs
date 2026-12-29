@@ -328,6 +328,7 @@ namespace Afterfall.Presentation.Art
                 all[i] = v;
             }
             var teeth = new CarSheet();
+            var broken = new List<Vector4>();
             Vector3 On(Vector2 q) => V(-_plan.SideAt(q.Y, q.X) + 0.004f, q.Y, q.X);
             Vector2[] o = plan.Window;
             Vector2 middle = Vector2.Zero;
@@ -339,19 +340,36 @@ namespace Afterfall.Presentation.Art
                 for (int k = 0; k < n; k++, tooth++)
                 {
                     float wide = CarDents.Hash(tooth, 3, 1), high = CarDents.Hash(tooth, 7, 2);
-                    if (wide < 0.18f) continue;
-                    // Mostly stumps, now and then a long splinter, more of them below than above.
+                    if (wide < 0.12f) continue;
+                    // Such glass falls out in crumbs: stumps in the seal, now and then a splinter as long as a finger, more of them below than above.
                     Vector2 p = Vector2.Lerp(a, b, k / (float)n), q = Vector2.Lerp(a, b, Math.Min(1f, (k + 0.55f + 0.6f * wide) / n)), m = Vector2.Lerp(p, q, 0.2f + 0.6f * CarDents.Hash(tooth, 5, 4));
-                    float reach = (0.012f + 0.16f * high * high * high) * (m.Y < middle.Y ? 1.5f : 0.8f);
+                    float reach = (0.006f + 0.05f * high * high + (high > 0.9f ? 0.035f : 0f)) * (m.Y < middle.Y ? 1f : 0.6f);
                     Vector2 tip = m + Vector2.Normalize(middle - m) * reach;
                     int at = teeth.Add(On(p), -Vector3.UnitX);
                     teeth.Add(On(q), -Vector3.UnitX);
                     teeth.Add(On(tip), -Vector3.UnitX);
                     teeth.Face(at, at + 1, at + 2);
+                    // Each corner in the frame knows how far it lies from the broken edge opposite, so every spot does.
+                    Vector3 one = teeth.Vertices[at].P, other = teeth.Vertices[at + 1].P, top = teeth.Vertices[at + 2].P;
+                    float area = Vector3.Cross(one - top, other - top).Length();
+                    broken.Add(OffEdge(area / Vector3.Distance(other, top), 0f));
+                    broken.Add(OffEdge(0f, area / Vector3.Distance(one, top)));
+                    broken.Add(OffEdge(0f, 0f));
                 }
             }
-            if (!teeth.Empty) door.Mesh.Add(Facing(teeth, -Vector3.UnitX).Dress(CarPlans.Glass.With(CarLight.Shards)), true);
+            if (teeth.Empty) return;
+            Facing(teeth, -Vector3.UnitX).Dress(CarPlans.Glass.With(CarLight.Shards));
+            for (int i = 0; i < broken.Count; i++)
+            {
+                CarVertex v = teeth.Vertices[i];
+                v.C = new Vector4(broken[i].X, broken[i].Y, broken[i].Z, v.C.W);
+                teeth.Vertices[i] = v;
+            }
+            door.Mesh.Add(teeth, true);
         }
+
+        /// <summary>How far a spot of a shard lies from its two broken edges, in tenths of a metre, as a colour whose square root is what the shader gets.</summary>
+        private static Vector4 OffEdge(float one, float other) => new Vector4(MathF.Min(1f, one * one * 100f), MathF.Min(1f, other * other * 100f), 0f, 0f);
 
         /// <summary>The panes of a treatment room let in light and nothing else.</summary>
         private static readonly Coat Darkened = new Coat(CarStuff.DarkGlass, 0.03f, 0.036f, 0.036f);

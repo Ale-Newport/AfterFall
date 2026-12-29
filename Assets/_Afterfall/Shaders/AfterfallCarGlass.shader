@@ -186,7 +186,13 @@ Shader "Afterfall/Car Glass"
                         bent = normalize(bent + (right * half(CarHash(int3(own, 1)) - 0.5) + up * half(CarHash(int3(own, 2)) - 0.5)) * 0.35h * spread);
                     }
                 }
-                else if (light == CAR_SHARDS) white = 0.12h;
+                else if (light == CAR_SHARDS)
+                {
+                    // What still stands in the frame: clear, and white where it broke. The mesh tells how far off its two broken edges are, in tenths of a metre.
+                    float off = min(input.color.r, input.color.g) * 0.1, wide = 0.0035 + grain * 0.55;
+                    white = 0.05h + 0.75h * half(smoothstep(wide, wide * 0.25, off) * saturate(1.5 * 0.0035 / wide));
+                    tint = half3(0.66h, 0.76h, 0.72h);
+                }
 
                 // Dust and the splashes of the road, thicker towards the edges a wiper never reaches.
                 half dirt = CarDirt();
