@@ -66,8 +66,9 @@ namespace Afterfall.Presentation.Art
         }
 
         // Bent over an edge: how far beyond it the hands are, how far before it the body stands, and how far apart those two get at the
-        // most. A lid that hangs lower than this over whoever stands under it would be in their head.
-        private const float In = 0.17f, Before = 0.5f, Stretch = 0.9f, Head = 1.7f;
+        // most. The flat end of a tailgate that is down comes up to the knees, and one steps closer to it than to a bumper. A lid that
+        // hangs lower than this over whoever stands under it would be in their head.
+        private const float In = 0.17f, Before = 0.5f, Gate = 0.3f, Stretch = 0.9f, Head = 1.7f;
 
         /// <summary>
         /// Where somebody stands to work with both hands in the trunk, the load space or on the bed or rack, or with
@@ -80,9 +81,10 @@ namespace Afterfall.Presentation.Art
             // Reckoned outward from the middle of the vehicle, toward its front or its back.
             float way = hood ? 1f : -1f, skin = hood ? f.Nose : -f.Tail, edge = MathF.Max(skin, way * (hood ? f.HitchFront.Z : f.HitchRear.Z));
             float lid = -f.LidOpen.Z, up = f.LidOpen.Y - f.LidHand.Y;
-            bool pair = !hood && MathF.Abs(f.LidOpen.X) > f.Side * 0.9f;
-            if (!hood && open && up < -0.1f) edge = lid;
-            float stand = edge + Before;
+            bool pair = !hood && Pair(f);
+            bool down = !hood && open && up < -0.1f;
+            if (down) edge = lid;
+            float stand = edge + (down ? Gate : Before);
             if (!hood && up > 0.1f && f.LidOpen.Y < Head) stand = MathF.Max(stand, lid + 0.2f);
             // Below the lid and above the floor; over the top of a tailgate that is up, and on a rack.
             float y = hood ? f.BonnetHand.Y : f.LidLow <= 0f ? f.LidHand.Y + 0.05f : open ? f.LidLow + 0.2f : f.LidHand.Y - 0.1f;
@@ -118,3 +120,6 @@ namespace Afterfall.Presentation.Art
         private static float Side(CarFigures f, CarDoor door) => MathF.Max(f.Side, MathF.Abs(door.Handle.X) - 0.02f);
     }
 }
+        /// <summary>Two doors at the back that open to the sides, not a lid or a tailgate.</summary>
+        private static bool Pair(CarFigures f) => MathF.Abs(f.LidOpen.X) > f.Side * 0.9f;
+

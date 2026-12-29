@@ -156,9 +156,8 @@ namespace Afterfall.Tests.EditMode
                     string at = $"{visual}, {(hood ? "hood" : "back")} {(open ? "open" : "shut")}, from {x}";
                     float way = hood ? 1f : -1f, skin = hood ? f.Nose : -f.Tail;
                     Vector3 spot = CarReach.Over(f, hood, open, Body, new Vector3(x, 0f, way * (skin + 1.3f)), out Vector3 hand, out _);
-                    // Inside by more than a hand is long; from behind a tailgate that is down only over it.
-                    bool down = visual == "pickup" && !hood && open;
-                    Assert.Greater(skin - hand.Z * way, down ? -0.1f : 0.14f, at + ": in over the edge");
+                    // Inside by more than a hand is long, from behind a tailgate that is down as well.
+                    Assert.Greater(skin - hand.Z * way, 0.14f, at + ": in over the edge");
                     float apart = spot.Z * way - hand.Z * way;
                     Assert.That(apart, Is.InRange(0.55f, 0.901f), at + ": as far as arms get from a body that bends");
                     Assert.AreEqual(spot.X, hand.X, 1e-4f, "straight ahead");
@@ -199,7 +198,8 @@ namespace Afterfall.Tests.EditMode
                         // Not from within the body or an open door.
                         if (Clear(f, hood, open, from) < Body) continue;
                         Vector3 spot = CarReach.Over(f, hood, open, Body, from, out _, out Vector3? by);
-                        Assert.Greater(Clear(f, hood, open, spot), Body, "where they stand there is room");
+                        // Close up to a tailgate that is down: it is no higher than the knees, and nobody bumps into it.
+                        Assert.Greater(Clear(f, hood, open, spot), visual == "pickup" && !hood && open ? 0.25f : Body, "where they stand there is room");
                         all++;
                         if (by.HasValue) round++;
                         Vector3[] steps = by.HasValue ? new[] { from, by.Value, spot } : new[] { from, spot };
