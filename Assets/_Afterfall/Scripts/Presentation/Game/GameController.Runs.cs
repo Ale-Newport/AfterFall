@@ -182,6 +182,7 @@ namespace Afterfall.Presentation
                     Ui.ShowLoading(town ? "Opening the streets…" : "Growing the forest…");
                 }
                 while (!WoodsStandAround(Player.transform.position) || town);
+                if (Wet != null) Wet.Recast();
             }
             finally
             {

@@ -220,7 +220,7 @@ namespace Afterfall.Presentation
                 (long key, GameObject owner, PropPlacement p) = _propQueue[last];
                 _propQueue.RemoveAt(last);
                 if (!_views.TryGetValue(key, out View v) || v.Props == null || v.Props != owner) continue;
-                if (--v.RemainingProps == 0) MarkNavDirty(key);
+                if (--v.RemainingProps == 0) Arrived(key);
                 GameObject go = PropBuilder.Build(p);
                 if (go == null) continue;
                 go.transform.SetParent(v.Props.transform, false); // world coordinates as local ones under the anchor
@@ -319,7 +319,7 @@ namespace Afterfall.Presentation
             if (v.Obstacles == null)
             {
                 v.Obstacles = new CityMesher.Obstacles(from, _root);
-                MarkNavDirty(_raisingKey);
+                Arrived(_raisingKey);
             }
             _standing.Clear();
             Standing?.Invoke(_raisingKey, _standing);
@@ -508,11 +508,13 @@ namespace Afterfall.Presentation
             PropChunks = props;
         }
 
-        private void MarkNavDirty(long key)
+        // The walls and roofs of a chunk stand: people walk round them, and near the camera rain runs off them and puddles mirror them.
+        private void Arrived(long key)
         {
             ChunkContent.FromKey(key, out int x, out int z);
             float size = WorldLayout.ChunkSize;
             _gc.MarkNavDirty(new Rect(x * size, z * size, size, size));
+            if (_gc.Wet != null && Distance(Focus(), x, z) < RoofMap.Size * 0.5f) _gc.Wet.Recast();
         }
 
         private static float Distance(Vector3 p, int x, int z)

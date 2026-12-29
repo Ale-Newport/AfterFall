@@ -35,15 +35,23 @@ Shader "Afterfall/Character"
 
     SubShader
     {
-        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "UniversalMaterialType" = "Lit" "Queue" = "Geometry" }
+        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "UniversalMaterialType" = "Lit" "Queue" = "Geometry+40" }
         LOD 300
 
+        // People come after the walls and the ground, so that the mark they leave for the blood on the ground (AfterfallBlood.shader)
+        // is not left on a wall that hides them.
         Pass
         {
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
             Cull [_Cull]
             ZWrite On
+            Stencil
+            {
+                Ref 1
+                WriteMask 1
+                Pass Replace
+            }
 
             HLSLPROGRAM
             #pragma target 3.5
@@ -73,6 +81,22 @@ Shader "Afterfall/Character"
             #include "AfterfallRooms.hlsl"
             #include "AfterfallGlare.hlsl"
             #include "AfterfallWet.hlsl"
+
+            // The rim of a body mirrors what stands behind it, not the sky, and the reflection probe holds nothing else: along a cheek or
+            // an arm in the shade it would draw a white line. This much of it is too much; what a wall or the ground sends back is left.
+            half3 CharacterRim(InputData inputData, SurfaceData surfaceData)
+            {
+                half3 ray = reflect(-inputData.viewDirectionWS, inputData.normalWS);
+                half grazing = Pow4(1.0h - saturate(dot(inputData.normalWS, inputData.viewDirectionWS)));
+                half level = smoothstep(0.02h, 0.12h, grazing) * smoothstep(0.45h, 0.0h, ray.y);
+                UNITY_BRANCH
+                if (level <= 0.0h) return half3(0.0h, 0.0h, 0.0h);
+                BRDFData brdfData;
+                InitializeBRDFData(surfaceData, brdfData);
+                half3 sky = GlossyEnvironmentReflection(ray, inputData.positionWS, brdfData.perceptualRoughness, 1.0h, inputData.normalizedScreenSpaceUV);
+                half open = CreateAmbientOcclusionFactor(inputData, surfaceData).indirectAmbientOcclusion;
+                return max(0.0h, sky - inputData.bakedGI * 0.35h) * EnvironmentBRDFSpecular(brdfData, grazing) * (level * open);
+            }
 
             void CharacterFragment(Varyings input, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC, out half4 outColor : SV_Target0
             #ifdef _WRITE_RENDERING_LAYERS
@@ -104,6 +128,7 @@ Shader "Afterfall/Character"
                 AfterfallRoomAmbientAt(input.positionWS + float3(0.0, 0.12, 0.0), input.positionWS, inputData.normalWS, inputData.bakedGI, surfaceData.occlusion);
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
+                color.rgb = max(0.0h, color.rgb - CharacterRim(inputData, surfaceData));
                 color.rgb = AfterfallGlare(color.rgb, surfaceData.albedo, inputData.bakedGI);
                 color.rgb = AfterfallMixFog(color.rgb, inputData.positionWS, inputData.fogCoord);
                 color.a = 1.0h;

@@ -25,6 +25,9 @@ namespace Afterfall.Presentation
         private double _last;
         private float _age, _wipers;
         private bool _built, _cabin, _held;
+
+        // The roofs are to be cast again, and are being cast since that was asked.
+        private bool _asked, _casting;
         private IDisposable _raised, _razed;
 
         /// <summary>0 dry .. 1 soaked, as the shaders see it.</summary>
@@ -40,6 +43,19 @@ namespace Afterfall.Presentation
             float far = RecastDistance * 2f;
             return _ground.Film > 0f && _roofs != null && (new Vector2(feet.x, feet.z) - _roofs.Centre).sqrMagnitude < far * far && _roofs.Over(feet) > feet.y + 1.5f;
         }
+
+        /// <summary>
+        /// More of the city stands than when the roofs were last cast: puddles would mirror the sky where there is a wall by now, and change
+        /// while they are looked at.
+        /// </summary>
+        internal void Recast()
+        {
+            _asked = true;
+            _casting = false;
+        }
+
+        /// <summary>The roofs are known as they stood at the last <see cref="Recast"/>. Dry ground asks for none.</summary>
+        internal bool RoofsKnown => !_asked || _ground.Film <= 0f;
 
         public void Initialize(GameController gc)
         {
@@ -85,13 +101,16 @@ namespace Afterfall.Presentation
                 focus += view.forward * Mathf.Min(150f, (view.position.y - _gc.Player.transform.position.y) / -view.forward.y);
             Vector3 world = focus.ToWorld();
             _age += Time.deltaTime;
-            _roofs.Publish();
+            if (_roofs.Publish() && _casting) _asked = _casting = false;
             // NaN before the first map makes the comparison false, so the first is cast at once.
             bool near = (new Vector2(world.x, world.z) - _roofs.Centre).sqrMagnitude < RecastDistance * RecastDistance;
             bool missed = _age > MissedSeconds && _gc.Session.Player.Sheltered && _gc.Player.Vehicle == null && !KnowsTheRoofOver(_gc.Player.transform.position.ToWorld());
-            if (!_roofs.Busy && (!near || _built && _age > 1f || missed || _age > RecastSeconds))
+            if (!_roofs.Busy && (!near || _asked || _built && _age > 1f || missed || _age > RecastSeconds))
             {
+                // In a pause no step of the physics has put the colliders of what was just built where it stands.
+                if (_asked) Physics.SyncTransforms();
                 _roofs.Cast(world);
+                _casting = _asked;
                 _age = 0f;
                 _built = false;
             }

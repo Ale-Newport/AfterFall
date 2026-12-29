@@ -28,12 +28,14 @@ float AfterfallSeenSlack(float away)
 }
 
 // Where the ray ends in the picture: uv and the distance along the view. found: how far along the ray, 0 if nowhere. Steps wider and
-// wider apart, then halved around the hit.
+// wider apart, then halved around the hit. A step can lead from before the picture to far behind something that stands nearer to the
+// eye, as beside a parked car: the ground may lie between, and is looked for there before the ray is given up to pass at its back.
 float3 AfterfallSeenHit(float3 positionWS, float3 ray, out float found)
 {
     found = 0.0;
     if (_AfterfallSeenSize.z < 0.5) return float3(0.0, 0.0, 0.0);
     float t = 0.25, before = 0.0;
+    bool open = true;
     for (int i = 0; i < 23; i++)
     {
         float3 at = AfterfallSeenAt(positionWS + ray * t);
@@ -45,6 +47,25 @@ float3 AfterfallSeenHit(float3 positionWS, float3 ray, out float found)
             found = t;
             break;
         }
+        if (behind > 0.0 && open)
+        {
+            float front = before, back = t;
+            for (int n = 0; n < 4 && found <= 0.0; n++)
+            {
+                float between = 0.5 * (front + back);
+                float3 there = AfterfallSeenAt(positionWS + ray * between);
+                float past = there.z - AfterfallSeenSlack(there.z) - AfterfallSeenDepth(there.xy);
+                if (past <= 0.0) front = between;
+                else if (past < 0.25 + (between - front) * 1.4) found = between;
+                else back = between;
+            }
+            if (found > 0.0)
+            {
+                before = front;
+                break;
+            }
+        }
+        open = behind <= 0.0;
         before = t;
         t *= 1.25;
     }
@@ -80,14 +101,14 @@ half4 AfterfallSeenAlong(float3 positionWS, float3 ray)
 
 // The same for a coat of paint, which is not quite as smooth and curves away: nine places around the end of the ray together. Where only
 // some of them show what stands there, at the outline of a tree and among its leaves, the mirror is thin, and gone where half of them miss:
-// a ray that ends nowhere shows the sky beside it without an edge.
-half4 AfterfallSeenSoftly(float3 positionWS, float3 ray)
+// a ray that ends nowhere shows the sky beside it without an edge. spread: 1 for paint, less for what is flatter.
+half4 AfterfallSeenSoftly(float3 positionWS, float3 ray, float spread)
 {
     float found;
     float3 hit = AfterfallSeenHit(positionWS, ray, found);
     if (found <= 0.0) return half4(0.0h, 0.0h, 0.0h, 0.0h);
     float4 sum = 0.0;
-    float2 wide = float2(_AfterfallSeenSize.y / _AfterfallSeenSize.x, 1.0) * (0.03 * saturate(0.25 + found * 0.15));
+    float2 wide = float2(_AfterfallSeenSize.y / _AfterfallSeenSize.x, 1.0) * (0.03 * spread * saturate(0.25 + found * 0.15));
     float deep = 0.4 + 0.2 * found + AfterfallSeenSlack(hit.z);
     // The road runs away from the eye: from one place to the next its distance changes by so much, the more the flatter one looks at it.
     float below = _WorldSpaceCameraPos.y - positionWS.y - ray.y * found, slope = below > 0.2 ? hit.z / (0.5 * abs(UNITY_MATRIX_P._m11) * below) : 0.0;
@@ -103,6 +124,11 @@ half4 AfterfallSeenSoftly(float3 positionWS, float3 ray)
         sum += float4(min(there.rgb, 8.0) * same, same);
     }
     return half4(half3(sum.rgb / max(sum.a, 1e-3)), AfterfallSeenKnown(hit, found) * half(smoothstep(0.5, 1.0, sum.a / 9.0)));
+}
+
+half4 AfterfallSeenSoftly(float3 positionWS, float3 ray)
+{
+    return AfterfallSeenSoftly(positionWS, ray, 1.0);
 }
 
 #endif
