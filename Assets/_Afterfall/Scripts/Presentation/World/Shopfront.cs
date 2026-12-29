@@ -55,6 +55,15 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>What the board that hangs out over the pavement says, on two lines: a pub's name, or what the shop sells, as over its door.</summary>
+        internal static (string First, string Second) Hanging(Programme use, int style)
+        {
+            int n = (style >> 9) & 0xffff;
+            string text = use == Programme.Pub ? PubNames[n % PubNames.Length] : use == Programme.MarketHall ? "PUBLIC MARKET" : ShopTrades[((n & 1) == 0 ? n / 7 : n / 2) % ShopTrades.Length];
+            int gap = text.LastIndexOf(' ');
+            return gap < 0 ? (text, "") : (text.Substring(0, gap), text.Substring(gap + 1));
+        }
+
         // When the lights go out: 0 long shut, 1 late in the evening, 2 never, 3 at closing time (AfterfallFacade.hlsl).
         private static int Hours(StreetFront front, int style)
         {

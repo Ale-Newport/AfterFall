@@ -53,6 +53,29 @@ namespace Afterfall.Presentation
         internal static bool HasAwning(Programme use) =>
             use == Programme.Store || use == Programme.Pub || use == Programme.MarketHall;
 
+        // The painted board that hangs out over the pavement before a pub or a shop: what there is, for those who come along the street.
+        private static void HangingSign(MeshBuilder mesh, Programme use, int style, Color paint, float x, float z, bool far)
+        {
+            var middle = new Vector3(x - 1.05f, 3.98f, z + .92f);
+            mesh.Color = far ? Color.Lerp(paint, Limestone, .12f) : paint;
+            mesh.Box(middle, new Vector3(.18f, 1.14f, 1.08f));
+            if (far) return;
+            mesh.Color = Rail;
+            mesh.Box(new Vector3(middle.x, 4.6f, z + .73f), new Vector3(.1f, .1f, 1.53f));
+            (string first, string second) = Shopfront.Hanging(use, style);
+            for (int side = -1; side <= 1; side += 2)
+                foreach (string line in new[] { first, second })
+                {
+                    if (line.Length == 0) continue;
+                    float up = second.Length == 0 ? 0f : line == first ? .21f : -.21f;
+                    PlanBuilder.Lettering(mesh, line, middle + new Vector3(side * .097f, up, 0f), Vector3.right * side,
+                        SignLetters.Fit(line, .94f, .27f, true), Pale, true);
+                }
+        }
+
+        // The letters of a hanging sign, and the stripe of an awning between two painted ones.
+        private static readonly Color Pale = new Color(.86f, .8f, .64f);
+
         // All pieces are part of the same vertex-coloured facade mesh. No objects per window. Without "windows" every bay counts as having one.
         // far: only what makes the outline. ribbed: with it the ribs, corner strips and bands of a tower, a few dozen boxes, so that it does
         // not turn into a plain slab a block away.
@@ -370,9 +393,7 @@ namespace Afterfall.Presentation
                     mesh.Box(new Vector3(u, 3.13f, z + .78f), new Vector3(span, .085f, 1.68f), Quaternion.Euler(17, 0, 0));
                     mesh.Box(new Vector3(u, 2.76f, z + 1.54f), new Vector3(span, .26f, .085f));
                 }
-                Panel(Rail, x - 1.05f, 4.6f, z + .73f, .1f, .1f, 1.53f);
-                Panel(striped, x - 1.05f, 3.98f, z + .92f, .18f, 1.14f, 1.08f);
-                Panel(Limestone, x - 1.05f, 4.02f, z + .92f, .2f, .15f, .91f);
+                HangingSign(mesh, use, style, striped, x, z, false);
             }
         }
     }
