@@ -69,6 +69,43 @@ namespace Afterfall.Tests
             }
         }
 
+        /// <summary>Every twig begins at a stem, the one at the very top as well: drawn coarse the stems are shorter and straighter.</summary>
+        [Test]
+        public void NoTwigHangsInTheAir([Values(ShrubKind.YoungBirch, ShrubKind.Hazel)] ShrubKind kind)
+        {
+            // A folded twig is two rows of three points; its midrib runs from the second to the fifth.
+            const int card = 6;
+            for (int variant = 0; variant < TreeForge.ShrubVariants; variant++)
+                for (int level = 0; level < TreeForge.ShrubLevels; level++)
+                {
+                    TreeModel t = TreeForge.Grow(kind, variant, level);
+                    Assert.AreEqual(0, t.Crown.Points.Count % card);
+                    float worst = 0f;
+                    for (int i = 0; i < t.Crown.Points.Count; i += card)
+                    {
+                        float least = float.MaxValue;
+                        for (int k = 0; k <= 5; k++)
+                            least = MathF.Min(least, ToBark(t.Bark, Vector3.Lerp(t.Crown.Points[i + 1], t.Crown.Points[i + 4], k * 0.05f)));
+                        worst = MathF.Max(worst, least);
+                    }
+                    TestContext.WriteLine($"{kind} {variant} level {level}: {worst * 100f:0.0} cm at most between a twig and its stem");
+                    Assert.Less(worst, 0.03f, $"{kind} {variant}, level {level}");
+                }
+        }
+
+        private static float ToBark(TreeMesh bark, Vector3 p)
+        {
+            float least = float.MaxValue;
+            for (int i = 0; i < bark.Triangles.Count; i += 3)
+                for (int side = 0; side < 3; side++)
+                {
+                    Vector3 a = bark.Points[bark.Triangles[i + side]], way = bark.Points[bark.Triangles[i + (side + 1) % 3]] - a;
+                    float along = way.LengthSquared() < 1e-9f ? 0f : Math.Clamp(Vector3.Dot(p - a, way) / way.LengthSquared(), 0f, 1f);
+                    least = MathF.Min(least, Vector3.Distance(p, a + way * along));
+                }
+            return least;
+        }
+
         [Test]
         public void TheCoarseStemOfABirch_IsNowhereAThread()
         {
