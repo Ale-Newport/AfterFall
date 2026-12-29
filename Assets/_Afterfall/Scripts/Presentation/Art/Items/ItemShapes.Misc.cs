@@ -557,6 +557,7 @@ namespace Afterfall.Presentation.Art.Items
             }
             m.Surface = ItemSurface.Matte;
             Prim.Tube(m, Xf.Identity, new[] { new P3(0f, h * 0.93f, 0f), new P3(0f, h * 1.03f, 0f), new P3(r * 0.08f, h * 1.08f, 0f) }, new[] { r * 0.05f }, 6, wick);
+            m.Flame = (new P3(r * 0.08f, h * 1.04f, 0f), P3.Zero, 0.035f);
             if (!a.Flag("lit")) return;
             m.Surface = ItemSurface.Plain;
             Prim.Ellipsoid(m, Xf.Move(0f, h * 1.15f, 0f), r * 0.2f, h * 0.1f, r * 0.2f, flame, 10);
@@ -578,6 +579,7 @@ namespace Afterfall.Presentation.Art.Items
             Prim.Cylinder(m, at * Xf.Move(-w * 0.14f, h * 0.89f, -d * 0.35f) * Xf.RotX(90f), h * 0.055f, d * 0.7f, 12, metal.Darker(0.35f));
             m.Surface = ItemSurface.Plain;
             Prim.RoundBox(m, at * Xf.Move(-w * 0.3f, h * 0.81f, 0f), w * 0.38f, h * 0.09f, d * 0.75f, 0.4f, button, 10);
+            m.Flame = (at.Point(new P3(w * 0.12f, h * 0.95f, 0f)), P3.Zero, 0.032f);
         }
 
         /// <summary>
@@ -964,6 +966,7 @@ namespace Afterfall.Presentation.Art.Items
             Xf loose = at * Xf.Move(l * 0.1f, 0.0011f, w * 0.85f) * Xf.RotY(-30f);
             Prim.Rod(m, loose, new P3(-l * 0.42f, 0f, 0f), new P3(l * 0.42f, 0f, 0f), 0.0011f, 5, stick);
             Prim.Ellipsoid(m, loose * Xf.Move(l * 0.42f, 0.0004f, 0f), 0.0024f, 0.0018f, 0.0018f, head, 8);
+            m.Flame = (loose.Point(new P3(l * 0.42f, 0f, 0f)), P3.Zero, 0.03f);
         }
 
         // ---------------------------------------------------------------- keys, coins, instruments, writing

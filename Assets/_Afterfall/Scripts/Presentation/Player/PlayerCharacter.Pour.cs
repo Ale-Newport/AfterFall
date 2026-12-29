@@ -25,6 +25,36 @@ namespace Afterfall.Presentation
             return contact;
         }
 
+        // Before the front or the back of a pump and beside its hose: how far from its middle, past the edge of its island.
+        private const float BeforePump = 0.95f, BesideHose = 0.5f, NearPump = 1.25f;
+
+        /// <summary>
+        /// Fills the can <paramref name="itemId"/> at a pump, with the nozzle in the other hand: the survivor steps up to where the
+        /// hose reaches them without going round the pump, whose nozzle hangs at its +x side.
+        /// </summary>
+        public float FillAt(string itemId, Transform pump)
+        {
+            Vector3 here = transform.position, at = pump.InverseTransformPoint(here), face = pump.position + Vector3.up * 0.9f, best = here;
+            bool stands = at.x > 0f && new Vector2(at.x, at.z).magnitude < NearPump;
+            float least = float.MaxValue;
+            foreach (Vector3 spot in new[] { new Vector3(1.05f, 0f, 0.3f), new Vector3(BesideHose, 0f, BeforePump), new Vector3(BesideHose, 0f, -BeforePump) })
+            {
+                Vector3 to = OnFloor(pump.TransformPoint(spot));
+                float way = Vector3.Distance(here, to);
+                if (stands || way >= least || way > MostRound || !CanWalk(here, to)) continue;
+                least = way;
+                best = to;
+            }
+            // From where no way leads there they step up to the side they are at.
+            if (!stands && least == float.MaxValue)
+            {
+                Vector3 out_ = here - pump.position;
+                out_.y = 0f;
+                if (out_.magnitude > NearPump) best = pump.position + out_.normalized * BeforePump;
+            }
+            return ActFromWith(itemId, BodyAction.Pump, face, best);
+        }
+
         private float StepUpToPour(Vector3 target)
         {
             if (_flank == Vector3.zero) return PlanApproach(target, target.y < transform.position.y + 0.5f ? DishStandOff : PourStandOff, PourAside);

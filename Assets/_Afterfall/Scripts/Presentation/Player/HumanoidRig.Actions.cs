@@ -394,6 +394,13 @@ namespace Afterfall.Presentation
                     p.ChestRot.x = b.ChestRot.x + 8f;
                     p.ChestRot.y = b.ChestRot.y - 8f;
                     p.HeadRot = new Vector3(14f, 10f, 0f);
+                    if (Fills)
+                    {
+                        // With a can both hands are before the hips, and the eyes on its mouth.
+                        AimArm(ref p, true, FillAt);
+                        AimArm(ref p, false, FillAt + new Vector3(-0.24f, 0.13f, 0.12f));
+                        p.HeadRot = new Vector3(24f, 2f, 0f);
+                    }
                     return p;
                 }
                 case BodyAction.Pour:

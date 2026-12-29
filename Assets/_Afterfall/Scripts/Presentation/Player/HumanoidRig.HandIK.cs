@@ -180,6 +180,7 @@ namespace Afterfall.Presentation
             PlacePushingHands();
             PlaceReadingHands();
             PlacePouringHand();
+            PlaceFillingHands();
             PlaceLowHands();
             PlaceHandsWithin();
             SlideShaft();

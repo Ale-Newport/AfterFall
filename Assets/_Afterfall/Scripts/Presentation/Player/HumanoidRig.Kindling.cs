@@ -1,3 +1,5 @@
+using Afterfall.Domain.Items;
+using Afterfall.Presentation.Art.Items;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -33,6 +35,80 @@ namespace Afterfall.Presentation
             AimArm(ref p, true, fire + new Vector3(0.05f, 0.05f, 0f));
             AimArm(ref p, false, fire + new Vector3(-0.08f, 0.04f, 0f));
             return Blend(b, p, Env(t, 0.25f, 0.2f));
+        }
+
+        /// <summary>The share of the action at which the match is struck, as its sound says (<see cref="GameController.LightFire"/>).</summary>
+        internal static float Struck => BodyActions.Contact(BodyAction.Kindle) - 0.27f;
+
+        /// <summary>So long after it was held to the kindling the flame is gone from the hand (a share of the action).</summary>
+        private const float HeldTo = 0.07f;
+
+        private static Material _flameBody, _flameTip;
+
+        // The flame of what is in the hand, in its frame; a candle or a torch burns already when it is held to the fire.
+        private (Vector3 At, Vector3 Blown, float High)? _flame;
+        private bool _burnsAlready;
+        private Transform _flameView;
+        private Light _flameLight;
+
+        /// <summary>Whether what the fire is lit with burns in the hand now.</summary>
+        internal bool FlameInHand => _flameView != null && _flameView.gameObject.activeSelf;
+
+        private void SetFlame(ItemDefinition item, ItemModelMeshes.Built kit, Transform model)
+        {
+            _burnsAlready = item.Light != null;
+            _flame = null;
+            if (kit.Model.Mesh.Flame is { } f)
+                _flame = (model.localPosition + model.localRotation * new Vector3(f.At.X, f.At.Y, f.At.Z), model.localRotation * new Vector3(f.Blown.X, f.Blown.Y, f.Blown.Z), f.High);
+        }
+
+        private bool Burns
+        {
+            get
+            {
+                if (_act != BodyAction.Kindle || !_flame.HasValue || _held == null || _actStopping || _dead || _down || _seated || !_visible) return false;
+                float t = _actT / BodyActions.Duration(_act);
+                return t < BodyActions.Contact(_act) + HeldTo && (_burnsAlready || t > Struck);
+            }
+        }
+
+        /// <summary>The flame at the match, the lighter or whatever else the fire is lit with, once that is where the hand has it.</summary>
+        private void ShowFlame()
+        {
+            bool burns = Burns;
+            if (_flameView == null && burns) MakeFlame();
+            if (_flameView == null) return;
+            if (_flameView.gameObject.activeSelf != burns) _flameView.gameObject.SetActive(burns);
+            if (!burns) return;
+            (Vector3 at, Vector3 blown, float high) = _flame.Value;
+            float t = Time.time * 9f, flicker = Mathf.PerlinNoise(t, 0.3f), caught = _burnsAlready ? 1f : Mathf.Clamp01((_actT / BodyActions.Duration(_act) - Struck) / 0.05f);
+            Vector3 way = blown.sqrMagnitude > 0f ? _held.TransformDirection(blown).normalized : (Vector3.up + transform.right * ((Mathf.PerlinNoise(t * 0.6f, 5.1f) - 0.5f) * 0.4f)).normalized;
+            _flameView.SetPositionAndRotation(_held.TransformPoint(at), Quaternion.FromToRotation(Vector3.up, way));
+            // A flame is as large whoever holds it, and shoots up when it is struck.
+            float tall = high * caught * (1.15f - 0.35f * flicker) * (1f + 0.5f * (1f - Mathf.Abs(caught * 2f - 1f)));
+            Vector3 body = transform.lossyScale;
+            _flameView.localScale = new Vector3(high * caught / body.x, tall / body.y, high * caught / body.z);
+            MaterialLibrary.SetEmission(_flameBody, new Color(3.4f, 2.3f, 0.95f) * FireMaterials.Brightness);
+            MaterialLibrary.SetEmission(_flameTip, new Color(3f, 1.15f, 0.22f) * FireMaterials.Brightness);
+            _flameLight.color = FireMaterials.Warm;
+            _flameLight.intensity = Mathf.Sqrt(high / 0.03f) * 0.5f * caught * (0.8f + 0.4f * flicker);
+        }
+
+        private void MakeFlame()
+        {
+            if (_flameBody == null) _flameBody = MaterialLibrary.EmissiveInstance(new Color(1f, 0.8f, 0.45f), Color.black);
+            if (_flameTip == null) _flameTip = MaterialLibrary.EmissiveInstance(new Color(1f, 0.5f, 0.15f), Color.black);
+            _flameView = new GameObject("Flame").transform;
+            _flameView.SetParent(transform, false);
+            Mesh[] parts = MeshFactory.SmallFlame();
+            Shapes.Mesh(_flameView, "Body", parts[0], _flameBody, Vector3.zero, null, false).layer = gameObject.layer;
+            Shapes.Mesh(_flameView, "Tip", parts[1], _flameTip, Vector3.zero, null, false).layer = gameObject.layer;
+            _flameLight = new GameObject("Light").AddComponent<Light>();
+            _flameLight.transform.SetParent(_flameView, false);
+            _flameLight.transform.localPosition = Vector3.up * 1.4f;
+            _flameLight.type = LightType.Point;
+            _flameLight.range = 3.5f;
+            _flameLight.shadows = LightShadows.None;
         }
 
         private void PlaceKindlingHands()

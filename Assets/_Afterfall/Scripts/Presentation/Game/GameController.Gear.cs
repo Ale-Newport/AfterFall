@@ -79,7 +79,7 @@ namespace Afterfall.Presentation
                 ? Player.ActFromWith(ItemIn(flame), BodyAction.Kindle, at, stand)
                 : Player.ActWith(ItemIn(flame), BodyAction.Kindle, at = fire.Position.ToUnity() + Vector3.up * 0.25f);
             // It is struck above the kindling, a moment before it is held to it.
-            Audio.PlayLater("match_strike", at + Vector3.up * 0.15f, 0.8f, contact - BodyActions.Duration(BodyAction.Kindle) * 0.27f);
+            Audio.PlayLater("match_strike", at + Vector3.up * 0.15f, 0.8f, contact - BodyActions.Duration(BodyAction.Kindle) * (BodyActions.Contact(BodyAction.Kindle) - HumanoidRig.Struck));
             StartCoroutine(LightFireAt(fireId, starterSlot, contact));
             return OpResult.Success("");
         }

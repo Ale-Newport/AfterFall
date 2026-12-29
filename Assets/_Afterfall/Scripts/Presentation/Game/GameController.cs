@@ -1302,14 +1302,22 @@ namespace Afterfall.Presentation
             OpResult r = Session.Fuel.Start(from, to);
             Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
             if (!r.Ok) return;
-            Player.ActWith(CanIn(from, to), from.Point == Afterfall.Services.FuelPoint.Pump ? BodyAction.Pump : BodyAction.Pour, where);
+            if (from.Point == Afterfall.Services.FuelPoint.Pump && to.Point == Afterfall.Services.FuelPoint.Jerrycan && Sync.NodeViewOf(from.Id) is ResourceNodeView pump)
+            {
+                Player.FillAt(CanIn(from, to), pump.transform);
+                FuelHose.Run(this, pump);
+            }
+            else Player.ActWith(CanIn(from, to), from.Point == Afterfall.Services.FuelPoint.Pump ? BodyAction.Pump : BodyAction.Pour, where);
             Audio.PlayAt("pump", where, 0.5f);
         }
 
-        /// <summary>What fuel is moved with: the can at either end of it, or the bare hand on the pump's nozzle.</summary>
+        /// <summary>The hose of the pump that fills a can (null before the first time).</summary>
+        internal FuelHose Hose { get; set; }
+
+        /// <summary>What fuel is moved with: the can at either end of it, or the bare hand on the pump's nozzle in a filler.</summary>
         private string CanIn(Afterfall.Services.FuelEnd from, Afterfall.Services.FuelEnd to)
         {
-            int slot = from.Point == Afterfall.Services.FuelPoint.Jerrycan ? from.Slot : from.Point == Afterfall.Services.FuelPoint.Vehicle && to.Point == Afterfall.Services.FuelPoint.Jerrycan ? to.Slot : -1;
+            int slot = from.Point == Afterfall.Services.FuelPoint.Jerrycan ? from.Slot : to.Point == Afterfall.Services.FuelPoint.Jerrycan ? to.Slot : -1;
             return ItemIn(slot);
         }
 

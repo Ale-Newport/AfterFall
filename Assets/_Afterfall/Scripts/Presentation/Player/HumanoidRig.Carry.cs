@@ -174,6 +174,47 @@ namespace Afterfall.Presentation
             _elbowBack = Ease(_tip);
         }
 
+        // A can that is filled is held by its handle before the right thigh, at the height of the hips, its mouth turned in toward the
+        // other hand by so much; and the way the nozzle leans out of it, with the spout of the can.
+        private static readonly Vector3 FillAt = new Vector3(0.14f, 0.9f, 0.33f);
+        private const float FillTurn = 35f, FillLean = 28f;
+
+        private bool Fills => _carry == Carry.Hung && _spout.HasValue && _held != null && _act == BodyAction.Pump && !_dead && !_down;
+
+        /// <summary>Filling a can: one hand has it by the handle, the other the nozzle that is in its mouth.</summary>
+        private void PlaceFillingHands()
+        {
+            if (!Fills) return;
+            float weight = Ease(_actWeight);
+            Vector3 handle = transform.TransformPoint(FillAt - Vector3.up * (_crouch * 0.3f));
+            Quaternion can = Quaternion.Euler(0f, transform.eulerAngles.y + _carryYaw - FillTurn, 0f), nozzle = NozzleIn(can);
+            Vector3 along = nozzle * MeshFactory.NozzleRuns, down = Vector3.ProjectOnPlane(Vector3.down, along).normalized, over = Vector3.Cross(along, down);
+            if (Vector3.Dot(over, transform.forward) < 0f) over = -over;
+            _holdR = new HandHold(handle, Vector3.Cross(Leans(can), Vector3.up), Vector3.down);
+            _holdL = new HandHold(handle + can * Vector3.Scale(_spout.Value, _held.lossyScale) + nozzle * MeshFactory.NozzleGrip, down, over);
+            _ikTargetR = _holdR.Point;
+            _ikTargetL = _holdL.Point;
+            _ikWeightR = _ikWeightL = weight;
+        }
+
+        /// <summary>The way the mouth of a can looks, seen from above.</summary>
+        private Vector3 Leans(Quaternion can) => can * (_spout.Value.x < 0f ? Vector3.left : Vector3.right);
+
+        private Quaternion NozzleIn(Quaternion can)
+        {
+            Vector3 up = Quaternion.AngleAxis(FillLean, Vector3.Cross(Vector3.up, Leans(can))) * Vector3.up;
+            return Quaternion.LookRotation(Vector3.ProjectOnPlane(-transform.right - transform.forward * 0.55f, up), up);
+        }
+
+        /// <summary>Whether the nozzle of a pump is in the can in the hand now, and where: about the can's mouth, as <see cref="MeshFactory.NozzleInHand"/> is made.</summary>
+        internal bool HoldsNozzle(out Vector3 at, out Quaternion turn)
+        {
+            bool holds = Fills && _actWeight > 0.6f;
+            at = holds ? Spout : Vector3.zero;
+            turn = holds ? NozzleIn(_held.rotation) : Quaternion.identity;
+            return holds;
+        }
+
         /// <summary>How far what is poured from tips over the hand now.</summary>
         private Quaternion TipOver => Quaternion.AngleAxis(Ease(_tip) * PourTip, transform.right);
 
@@ -196,7 +237,7 @@ namespace Afterfall.Presentation
             bool lies = _dead || _down;
             bool tipped = _act == BodyAction.Eat || _act == BodyAction.Drink || _act == BodyAction.Throw;
             _carryTurn = lies || _strokeWeight > 0f ? 1f : Mathf.MoveTowards(_carryTurn, tipped ? 1f : 0f, dt * 4f);
-            Quaternion upright = Quaternion.Euler(0f, transform.eulerAngles.y + _carryYaw, 0f);
+            Quaternion upright = Quaternion.Euler(0f, transform.eulerAngles.y + _carryYaw - (Fills ? Ease(_actWeight) * FillTurn : 0f), 0f);
             if (_carryTurn > 0f)
             {
                 // In the fist's own frame: the handle along it, or the thing standing on it, as with the forearm held level.

@@ -309,6 +309,7 @@ namespace Afterfall.Presentation
             _umbrellaUp = _gun = false;
             _carry = Carry.Fist;
             _flat = false;
+            _flame = null;
             _heldRenderers.Clear();
             // Nothing in the fist, or a piece of furniture: that is carried in the backpack, not swung about.
             if (item == null || item.Furniture != null) return;
@@ -330,6 +331,7 @@ namespace Afterfall.Presentation
                 // Catalogue items with an art description: the item model kit, built to the same convention.
                 GameObject go = Shapes.Mesh(_held, "Model", kit.Mesh, kit.Materials[0], Vector3.zero);
                 SetCarry(kit, go.transform, read, item.Camera != null);
+                SetFlame(item, kit, go.transform);
                 // In the light of a fire it is as bright as the hand that holds it.
                 go.GetComponent<Renderer>().sharedMaterials = MaterialLibrary.HoldsLamp(kit.Materials);
                 go.layer = gameObject.layer;
@@ -440,6 +442,7 @@ namespace Afterfall.Presentation
             _lastSpeed = speed;
             _lastCrouching = crouching;
             _lastGrounded = grounded;
+            if (!Burns) ShowFlame();
             if (_dead)
             {
                 AnimateDeath(dt);
@@ -491,6 +494,7 @@ namespace Afterfall.Presentation
             if (_umbrellaUp && _held != null)
                 _held.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f) * Quaternion.Euler(-12f, 0f, 0f) * Quaternion.Euler(0f, 0f, 90f);
             TurnCarried(dt);
+            ShowFlame();
             FitBoxes();
             _face?.Update(dt, false, _swing >= 0f);
         }

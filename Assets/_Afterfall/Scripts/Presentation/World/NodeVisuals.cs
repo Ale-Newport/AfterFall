@@ -76,8 +76,13 @@ namespace Afterfall.Presentation
                     Mesh[] pump = MeshFactory.NaturePump(v, depleted);
                     Shapes.Mesh(root, "Pump", pump[0], Paint, Vector3.zero);
                     Shapes.Mesh(root, "Trim", pump[1], Trim, Vector3.zero);
-                    Shapes.Mesh(root, "Hose", pump[2], Rubber, Vector3.zero);
+                    Shapes.Mesh(root, "Slots", pump[2], Rubber, Vector3.zero);
                     Shapes.Mesh(root, "Island", pump[3], Concrete, Vector3.zero);
+                    if (!depleted)
+                    {
+                        Shapes.Mesh(root, FuelHose.Nozzle, pump[4], Trim, Vector3.zero);
+                        Shapes.Mesh(root, FuelHose.Hose, pump[5], Rubber, Vector3.zero);
+                    }
                     Collider(root, new Vector3(0, 0.85f, 0), new Vector3(0.7f, 1.7f, 0.5f), false);
                     break;
                 case "transformer":
@@ -108,8 +113,8 @@ namespace Afterfall.Presentation
 
         // Old, oxidised paint: low gloss and no metallic sheen, so faded colours keep their hue.
         private static Material Paint => MaterialLibrary.Surface(Art.Surface.PaintedMetal, new Color(0.8f, 0.8f, 0.8f), 0.3f, 0.05f);
-        private static Material Trim => MaterialLibrary.Surface(Art.NatureSurfaces.Corrosion, new Color(0.55f, 0.5f, 0.46f), 0.35f, 0.5f);
-        private static Material Rubber => MaterialLibrary.Surface(Art.Surface.Rubber, new Color(0.13f, 0.12f, 0.12f));
+        internal static Material Trim => MaterialLibrary.Surface(Art.NatureSurfaces.Corrosion, new Color(0.55f, 0.5f, 0.46f), 0.35f, 0.5f);
+        internal static Material Rubber => MaterialLibrary.Surface(Art.Surface.Rubber, new Color(0.13f, 0.12f, 0.12f));
         private static Material Concrete => MaterialLibrary.Surface(Art.Surface.Concrete, new Color(0.56f, 0.55f, 0.52f));
 
         /// <summary>
