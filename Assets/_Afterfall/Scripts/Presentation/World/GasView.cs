@@ -9,7 +9,7 @@ namespace Afterfall.Presentation
         private const int Puffs = 11;
         private const float RollOut = 0.7f, ThinOut = 2.5f;
 
-        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), Depth = Shader.PropertyToID("_Depth");
         private static Material _material;
         private static Mesh _card;
         private static MaterialPropertyBlock _tint;
@@ -40,7 +40,10 @@ namespace Afterfall.Presentation
         {
             _cloud = cloud;
             gameObject.SetActive(cloud != null);
-            if (cloud != null) LateUpdate();
+            if (cloud == null) return;
+            // Whoever stands in it is not cut in two where a puff meets them: the shader fades it there.
+            Material().SetFloat(Depth, FireMaterials.HasDepth ? 1f : 0f);
+            LateUpdate();
         }
 
         private void LateUpdate()
@@ -48,8 +51,6 @@ namespace Afterfall.Presentation
             if (_cloud == null) return;
             transform.position = _cloud.Position.ToUnity();
             float age = GasCloud.HangSeconds - _cloud.Left, grown = 1f - Mathf.Pow(1f - Mathf.Clamp01(age / RollOut), 3f), thin = Mathf.SmoothStep(0f, 1f, _cloud.Left / ThinOut);
-            // It has no light of its own.
-            float day = Mathf.Lerp(0.1f, 1f, _gc.Session.World.Clock.Daylight01);
             Quaternion face = _gc.CameraRig.ViewTransform.rotation;
             if (_tint == null) _tint = new MaterialPropertyBlock();
             for (int i = 0; i < Puffs; i++)
@@ -59,7 +60,7 @@ namespace Afterfall.Presentation
                 _puffs[i].localPosition = new Vector3(Mathf.Cos(a) * out01 * GasCloud.Radius * 0.72f * grown, high, Mathf.Sin(a) * out01 * GasCloud.Radius * 0.72f * grown);
                 _puffs[i].rotation = face * Quaternion.Euler(0f, 0f, i * 47f + age * (i % 3 - 1) * 9f);
                 _puffs[i].localScale = Vector3.one * size;
-                float shade = day * (0.82f + 0.18f * Mathf.Repeat(i * 0.73f, 1f));
+                float shade = 0.82f + 0.18f * Mathf.Repeat(i * 0.73f, 1f);
                 _tint.SetColor(BaseColor, new Color(0.6f * shade, 0.63f * shade, 0.27f * shade, (0.42f - 0.12f * out01) * thin * grown));
                 _drawn[i].SetPropertyBlock(_tint);
             }
@@ -93,7 +94,9 @@ namespace Afterfall.Presentation
                 }
             soft.SetPixels32(pixels);
             soft.Apply(true, true);
-            return _material = MaterialLibrary.UnlitTransparentTextured(soft);
+            _material = new Material(Resources.Load<Shader>("Gas")) { name = "Gas" };
+            _material.SetTexture("_BaseMap", soft);
+            return _material;
         }
     }
 }
