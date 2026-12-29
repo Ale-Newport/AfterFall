@@ -21,6 +21,9 @@ namespace Afterfall.Presentation
         Concrete,
         Metal,
         Paint,
+
+        /// <summary>The duller coat of a street door: seen at a flat angle, a glossy leaf would show the sky and no colour of its own.</summary>
+        DoorPaint,
         Rust,
         Corrugated,
         Fabric,

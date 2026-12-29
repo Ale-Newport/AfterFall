@@ -16,6 +16,7 @@ namespace Afterfall.Presentation
             box.size = train ? new Vector3(2.75f, 3.2f, 13) : ferry ? new Vector3(5, 3.1f, 13) :
                 air ? new Vector3(2.1f, 2.5f, 5) : new Vector3(2.25f, 2.85f, 7.3f);
             box.center = Vector3.up * (box.size.y * .5f + (ferry ? -.65f : .1f));
+            if (bus || train) TallVehicles.Add(root, box.size.x * .5f, box.size.z * .5f, box.size.z * -.5f, 3.1f);
             PropKit.Spawn(root, PropKit.Cached("transit:" + mode, kit =>
             {
                 if (ferry) Ferry(kit);
@@ -118,8 +119,9 @@ namespace Afterfall.Presentation
             var paint = kit[Mat(Surface.PaintedMetal, new Color(.06f, .41f, .29f))];
             var trim = kit[WhitePaint];
             var frame = kit[DarkMetal];
-            paint.Sphere(HullAt, Hull, 2);
-            kit[ServiceGlass].Sphere(new Vector3(0, 1.79f, 1.2f), new Vector3(1.06f, .96f, 1.54f), 2);
+            // They cut through each other at a flat angle: with larger faces the edge of the bubble wanders to and fro.
+            paint.Sphere(HullAt, Hull, 3);
+            kit[ServiceGlass].Sphere(new Vector3(0, 1.79f, 1.2f), new Vector3(1.06f, .96f, 1.54f), 3);
             trim.Box(new Vector3(0, 2.6f, -.4f), new Vector3(1.38f, .58f, 2.45f), null, .27f);
             frame.Cylinder(new Vector3(0, 2.75f, -.3f), new Vector3(0, 3.3f, -.3f), .11f, .11f, 12);
             paint.Cylinder(new Vector3(0, 1.53f, -1.1f), new Vector3(0, 2.02f, -6), .68f, .14f, 12);

@@ -64,10 +64,8 @@ namespace Afterfall.Tests
         [Test]
         public void WhatIsSpiltBehindAKerbLiesOnItsStoneToo()
         {
-            // The section StreetMesher gives a stone: metres behind the edge of the road, height over the ground.
-            string mesher = Read("Scripts", "Presentation", "World", "StreetMesher.cs");
-            var stone = Regex.Matches(mesher.Substring(mesher.IndexOf("float[,] Section", StringComparison.Ordinal), 900), @"\{ (-?[\d.]+)f?, ([\d.]+)f,").Cast<Match>()
-                .Select(m => (Behind: float.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), High: float.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture))).ToList();
+            // The section of a stone: metres behind the edge of the road, height over the ground.
+            var stone = Enumerable.Range(0, KerbShape.Section.GetLength(0)).Select(k => (Behind: KerbShape.Section[k, 0], High: KerbShape.Section[k, 1])).ToList();
             Assert.AreEqual(7, stone.Count);
             Assert.AreEqual(StainReach.Kerb, stone.Max(s => s.High), 0.0005f);
             Assert.AreEqual(StainReach.KerbBack, stone.Max(s => s.Behind), 0.0005f);
@@ -77,6 +75,21 @@ namespace Afterfall.Tests
             Assert.AreEqual(StainReach.Least, StainReach.Beside(-0.1f, 0.5f), "from the road the face is a step");
             Assert.AreEqual(StainReach.Least, StainReach.Beside(1.3f, 0.5f), "nothing rises where the paving is level");
             Assert.AreEqual(StainReach.Least, StainReach.Beside(float.MaxValue, 0.5f));
+        }
+
+        /// <summary>No ray meets the stones: a hand that lies on one asks the rule how high it is.</summary>
+        [Test]
+        public void AHandFindsTheStoneAsHighAsItIsDrawn()
+        {
+            for (int k = 3; k < KerbShape.Section.GetLength(0); k++)
+            {
+                Assert.AreEqual(KerbShape.Section[k, 1], KerbShape.HeightAt(KerbShape.Section[k, 0], 1f), 0.0005f);
+                Assert.AreEqual(KerbShape.Section[k, 2], KerbShape.HeightAt(KerbShape.Section[k, 0], 0f), 0.0005f, "dropped for a crossing");
+            }
+            Assert.AreEqual(0.055f, KerbShape.HeightAt(0.4f, 1f), 0.001f, "half way down to the paving");
+            Assert.AreEqual(0.06f, KerbShape.HeightAt(0.18f, 0.5f), 0.001f, "half way down to a crossing");
+            foreach (float beside in new[] { -0.3f, 0f, 0.63f, 3f, float.MaxValue }) Assert.AreEqual(0f, KerbShape.HeightAt(beside, 1f), $"{beside} m behind the edge");
+            Assert.AreEqual(0f, KerbShape.HeightAt(0.1f, -1f), "no stone is laid there");
         }
 
         [Test]

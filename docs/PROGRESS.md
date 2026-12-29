@@ -1,5 +1,33 @@
 # Progress log
 
+## December 29, 2026 · The repairs after the third round
+
+The 297 faults noted on the pictures of the third round were repaired in 26 areas, each in a worktree of its own and looked over by a second pair of eyes, then joined one after the other with the whole test suite after each join. What changed for the player stands in the [changelog](../CHANGELOG.md); what follows is what a developer wants to know.
+
+- **One place for one thing.** A window's curtains, blind and room come from the same rule on the painted front, in the parallax pane and in the built room (22 m no longer shows); every shader with holes cuts them through one include, because the built game optimised a copy of it away and drew the crowns of trees as solid cards; `Art.BodyCast` says who gets which body, so that nobody is the survivor's double.
+- **Buses are vehicles of the traffic** ([VEHICLE_SYSTEM.md](VEHICLE_SYSTEM.md)): a lane, a brake with a limit, stops, lights, a turn in three moves. Over all stops of the coast they touched another car for 8 s in six hours of watched driving.
+- **Street doors open for whoever flees** (`StreetDoors`), for the eye only: the world stays as shut as its rules say.
+- **Things lie on their ground** (`Construction`: what lies flat takes the slope, what stands gets a little earth), and bridges have a slab at either end.
+- **Hands are solved onto what they do** at the water's edge, the fire, the door under attack and the top of a ladder ([ANIMATION.md](ANIMATION.md)).
+- **Words.** The game speaks American English throughout and counts floors from 1; saved names are translated when they are read (`SavedNames`), and a test reads every text the player can see.
+
+**A second look.** The repaired state of the night before (`6a091938`) was built, run through 23 groups of scenes and the full tour of the valley, and its pictures were looked at. Most of the noted faults were repaired; what was left or new went to a last wave of repairs in fourteen areas. Eleven of them are joined here, three are unfinished ([HANDOVER.md](HANDOVER.md)). The valley tour failed 25 of its checks, nearly all because it set furniture down on a sack; that is corrected and has not been run again.
+
+**Checked.** The state at `d7d6959a` on December 29, on the Mac: compile checks for player and editor, 108 shader passes, the lint and 3,063 of 3,063 headless tests passed. The macOS player builds. In Unity 301 of 302 PlayMode tests passed; the one failure is a hand on a ladder 0.3 mm over its limit of 60 mm (`LadderTests.OverTheLastRungs…`). The short tour of the car at the gas station logged no error and failed two checks: the palm on the door at 40°, just at its limit, and the glovebox (a car that moves; see the plan in [HANDOVER.md](HANDOVER.md)). Unity's own EditMode run was stopped before its end and has no result for this state.
+
+**Not checked.** The repairs of the last wave have not been looked at in the running game, and frame times were not measured again. Work is paused here; [HANDOVER.md](HANDOVER.md) is the plan for going on.
+
+**Known and left.**
+
+- *Streets.* The coast line runs in zigzags; there are no level crossings; two of 262 lanes that end stay open and 9 pairs of traffic lights work against each other; houses and lamps may appear late after a jump with the creative panel; a turning bus can reach 2.7 m over the kerb; cars need about 3 m more to stop than the rules reckon with.
+- *Houses.* Beyond 17.5 m a window shows a painted room; arches, hoods and flower boxes are missing in the mesh for afar, and beyond 760 m the balconies; old towers above eight storeys keep one window per bay from afar.
+- *People.* Infected walk over bodies on the ground; some arms cross in a crowd of ninety; settlers neither use windows nor turn into infected when they die; bodies thrown by a car do not touch each other in the air; few people look into shop windows, and nobody is seen to pass a door beyond 110 m; nobody is seen to climb aboard the last bus.
+- *Hands and things.* A pan stays 13 to 18 cm short of the middle of a campfire; on the steepest banks the shins sink into the ground; there is no stream of fuel; a glovebox is reached from the open door only; loose magazines and books count only in the backpack.
+- *Ground.* Beds and camps that come with the world stand level; at two farm bridges the bank stands over the deck; at about one in a hundred places of the shore a river lies above its bank (older than this round).
+- *Sound.* There is no loop for a V8.
+
+Not done: no person has played this state, nobody has listened to it, and the Windows build was not run.
+
 ## December 28, 2026 · The third round: vehicles, the city by night, and what the pictures showed
 
 The second round ended with 975 captures and 89 things on them that were not as they should be. Six areas repaired those, three more made the vehicles anew, mixed them into the streets and lit the city at night, and the names of the catalogue were corrected (below). Each area was built apart and looked over by a second pair of eyes. The joined state was read once more only for what happens where the areas meet: 17 faults, one of them serious (a flashlight left on dazzled the driver in the view from the seat), all repaired.
@@ -15,7 +43,7 @@ The second round ended with 975 captures and 89 things on them that were not as 
 
 **Checked.** The joined state was built in Unity and driven through 20 groups of tour scenes and the full tour of the valley on the Mac: 1,495 captures, nothing in the error log, three checks that failed. Two of them were the tour's own (a street that its lamps now light by themselves, and a car of the traffic before the camera) and are corrected; the third, smoke that thins two seconds before its end, missed its limit by a hair (5 % where more than 5 % is asked, 6 to 9 % in the runs before). Unity's own EditMode run passed 1,908 of 1,911 tests, two were skipped, and one failed because it still asked for an old rule; it is corrected. The PlayMode run failed at 19 of 105: 18 asked a freshly sown bed for more green than it is now meant to have, and one gave the sounds a fixed minute to be computed again on a busy machine. Both tests were corrected and the second run passed 105 of 105. Without Unity 1,910 of 1,911 passed in the last whole run; the one left waited for streets that a worker thread had not finished, now generates them itself, and passes with its class. [Frame times](performance/BENCHMARKS.md#the-third-round-vehicles-and-the-city-by-night) were taken beside other work and are an upper bound.
 
-**What the pictures still show.** Every picture was looked at, and each find was then checked against the code by somebody else: 297 faults are left, 36 of them plain to any player. The worst: the window of a house changes its curtains and its brightness at 22 m; service buses drive without lights and in the middle of the street; people who flee run into shut doors; a crawling infected can lose her hair; the clerk at the evacuation is the survivor's double; crafting does not count what is in the worn bag. Their repair is under way and is the next increment. Not done: no person has played this state, nobody has listened to the new sounds, and the Windows build was not run.
+**What the pictures still show.** Every picture was looked at, and each find was then checked against the code by somebody else: 297 faults are left, 36 of them plain to any player. The worst: the window of a house changes its curtains and its brightness at 22 m; service buses drive without lights and in the middle of the street; people who flee run into shut doors; a crawling infected can lose her hair; the clerk at the evacuation is the survivor's double; crafting does not count what is in the worn bag. They were repaired afterwards (above). Not done: no person has played this state, nobody has listened to the new sounds, and the Windows build was not run.
 
 ## December 26, 2026 · What stands on the label
 
@@ -350,7 +378,7 @@ These were exercised in the editor (PlayMode tests) or in the macOS build (scrip
   - a power pole carries power 18 m to a lamp; cutting and reconnecting the cable isolates and restores it;
   - a battery bank charges from surplus;
   - at night with the generator off, the battery runs three workshops and sheds the lamp first ("1500 W available, 1560 W demanded"); everything is powered again when it is back on.
-- **Death:** all carried items drop where the survivor fell, and the death screen shows the belongings beacon. After respawning, the beacon is visible from 113 m and the belongings are recovered.
+- **Death:** all carried items drop where the survivor fell, and the death screen shows the belongings beacon. After respawning, the belongings are recovered. (The beacon's light hardly shows over trees; the mark on the map leads there.)
 - **Pause and overlay:** the pause menu pauses the simulation and resumes it on close; the F3 overlay shows FPS and per-system tick costs.
 
 ## Implemented, not yet exercised in Unity

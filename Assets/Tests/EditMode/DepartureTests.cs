@@ -209,6 +209,143 @@ namespace Afterfall.Tests.EditMode
             Assert.Greater(free, met * 3, "But seldom");
         }
 
+        [Test]
+        public void AStreetOnWhichNothingMovesComesFirst()
+        {
+            GameSession g = At("Gullhaven", out EvacuationPost post);
+            List<DepartureWay> ways = Ways(g, post);
+            var moving = new StreetThings();
+            var coming = new StreetThings();
+            void Empty()
+            {
+                moving.Clear(post.At, 400f);
+                coming.Clear(post.At, 400f);
+            }
+            Empty();
+            CollectionAssert.AreEqual(ways, DepartureWay.Open(ways, moving, coming, out int quiet), "With empty streets the best stays the best");
+            Assert.AreEqual(ways.Count, quiet);
+
+            // A car waits farther on in the best street: it is taken only if there is no other.
+            moving.Add(ways[0].At(20f, out _, out _), 1f);
+            List<DepartureWay> open = DepartureWay.Open(ways, moving, coming, out quiet);
+            Assert.That(quiet, Is.InRange(1, open.Count - 1));
+            Assert.GreaterOrEqual(open.IndexOf(ways[0]), quiet, "It is not ruled out");
+            Assert.IsTrue(open.Take(quiet).All(w => !w.Crosses(moving)) && open.Skip(quiet).All(w => w.Crosses(moving)));
+            CollectionAssert.AreEqual(ways.Where(w => !w.Crosses(moving) && !w.Taken(moving)), open.Take(quiet), "in the order they had");
+
+            // Somebody where it would stand, or a bus of the city to come: not at all.
+            Empty();
+            moving.Add(ways[0].At(0f, out _, out _), .5f);
+            Assert.IsFalse(DepartureWay.Open(ways, moving, coming, out _).Contains(ways[0]));
+            Empty();
+            coming.Add(ways[0].At(20f, out _, out _), 1f);
+            Assert.IsFalse(DepartureWay.Open(ways, moving, coming, out _).Contains(ways[0]));
+        }
+
+        [Test]
+        public void WhoeverIsOnACrossingCountsForAllOfTheWayTheyStillHave()
+        {
+            GameSession g = At("Gullhaven", out EvacuationPost post);
+            StreetTraffic.District area = null;
+            for (int i = 0; i < 400 && area == null; i++)
+            {
+                TestSupport.Run(g, .25);
+                area = g.Traffic.Nearby.FirstOrDefault(a => a.Walking && a.Shown && a.Panic == null && (a.Returning ? a.Progress > .7f : a.Progress < .3f));
+            }
+            Assert.IsNotNull(area, "Somebody crosses");
+            var things = new StreetThings();
+            things.Clear(area.A, 60f);
+            things.Walkers(g.Traffic);
+            Vec3 from = area.Returning ? area.B : area.A, to = area.Returning ? area.A : area.B;
+            Assert.IsTrue(things.Near(Vec3.Lerp(from, to, .6f), .4f) && things.Near(Vec3.Lerp(from, to, .9f), .4f), "They will be there");
+        }
+
+        /// <summary>It has no light of its own at the crossings: those at the kerb let it go by, and those already in the street are waited for.</summary>
+        [Test]
+        public void NobodySetsOffAcrossTheStreetBeforeIt()
+        {
+            GameSession g = At("Gullhaven", out EvacuationPost post);
+            bool Waits(StreetTraffic.District a) => a.HasPedestrian && a.Shown && a.Panic == null && !a.Walking;
+            StreetTraffic.District area = null;
+            // One who does cross within a turn of the lights if nothing comes.
+            var crossed = new HashSet<StreetTraffic.District>();
+            for (int i = 0; i < 240; i++)
+            {
+                TestSupport.Run(g, .25);
+                foreach (StreetTraffic.District a in g.Traffic.Nearby)
+                    if (a.Walking && a.Panic == null) crossed.Add(a);
+            }
+            for (int i = 0; i < 240 && area == null; i++)
+            {
+                area = g.Traffic.Nearby.FirstOrDefault(a => crossed.Contains(a) && Waits(a) && Vec3.DistanceXZ(a.A, g.Player.Position) < 250f);
+                if (area == null) TestSupport.Run(g, .25);
+            }
+            Assert.IsNotNull(area);
+            Vec3 over = (area.B - area.A).Normalized, along = new Vec3(over.Z, 0f, -over.X);
+            // Twenty metres before the crossing, on its way over it.
+            g.Traffic.Guest = new VehicleState { DefId = "service_bus", Position = Vec3.Lerp(area.A, area.B, .5f) - along * 20f, Yaw = (float)(Math.Atan2(along.X, along.Z) * 180 / Math.PI) };
+            for (int i = 0; i < 480; i++)
+            {
+                TestSupport.Run(g, .25);
+                Assert.IsFalse(area.Walking, $"Sets off before the bus after {i * .25f} s");
+            }
+            // It has gone by.
+            g.Traffic.Guest.Position += along * 40f;
+            bool walks = false;
+            for (int i = 0; i < 480 && !walks; i++)
+            {
+                TestSupport.Run(g, .25);
+                walks = area.Walking;
+            }
+            Assert.IsTrue(walks, "and crosses behind it");
+        }
+
+        /// <summary>The whole of it, again and again from morning on in a town full of traffic: the bus gets away.</summary>
+        [Test]
+        public void ItIsSeenToDriveOff_WheneverItLeaves()
+        {
+            GameSession g = At("Gullhaven", out EvacuationPost post);
+            SimulationClock clock = g.World.Clock;
+            clock.Advance((6.8 / 24.0 - clock.TimeOfDay01 + 1.0) % 1.0 * clock.DayLengthSeconds);
+            TestSupport.Run(g, 5);
+            List<TransitLine> lines = ((BasinWorld)g.World.Layout.Chunks).Lines.Where(l => l.From.Mode == "Bus").ToList();
+            List<VehicleState> buses = lines.Select(l => l.CreateVehicle()).ToList();
+            void Services()
+            {
+                for (int i = 0; i < lines.Count; i++) lines[i].Locate(lines[i].Until(g.Outbreak.LineEndsAt(lines[i].From.Position, lines[i].To.Position), g.Now), buses[i]);
+            }
+            var moving = new StreetThings();
+            var coming = new StreetThings();
+            var held = new List<string>();
+            const int starts = 60;
+            for (int start = 0; start < starts; start++)
+            {
+                TestSupport.Run(g, 7);
+                Services();
+                moving.Watch(g.World, g.Traffic, buses, post.At, DepartureWay.Reach + DepartureWay.Longest);
+                moving.Walkers(g.Traffic);
+                coming.Clear(post.At, DepartureWay.Reach + DepartureWay.Longest);
+                coming.Timetable(g.World, g.Outbreak, DepartureRun.LongestSeconds);
+                DepartureWay way = DepartureWay.Open(Ways(g, post), moving, coming, out _).FirstOrDefault();
+                Assert.IsNotNull(way, $"{clock.FormatTime()}: no way");
+                DepartureRun run = Ready(way.Length);
+                var bus = new VehicleState { DefId = "service_bus" };
+                g.Traffic.Guest = bus;
+                while (run.Now != DepartureRun.Part.Over)
+                {
+                    bus.Position = way.At(run.Metres, out float yaw, out _);
+                    bus.Yaw = yaw;
+                    TestSupport.Run(g, .05);
+                    Services();
+                    moving.Watch(g.World, g.Traffic, buses, bus.Position, 45f);
+                    run.Step(.05f, way.Gap(run.Metres, moving));
+                }
+                g.Traffic.Guest = null;
+                if (run.Metres <= Math.Min(17f, way.Length * .6f)) held.Add($"{clock.FormatTime()}: {run.Metres:0.0} m");
+            }
+            Assert.LessOrEqual(held.Count, 1, "Held up: " + string.Join(", ", held));
+        }
+
         /// <summary>Whether a car goes straight on along its lane for thirty metres.</summary>
         private static bool Straight(StreetTraffic.Car car)
         {

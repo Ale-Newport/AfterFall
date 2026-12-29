@@ -379,13 +379,15 @@ namespace Afterfall.Presentation
                 Check(false, "This world has no Kesselmouth");
                 yield break;
             }
-            foreach (var (name, x, z) in new[] { ("quarter", 39980f, 30250f), ("terraces", 33300f, 33900f) })
+            // The two places have a street on the border of a chunk, which the chunk beyond it makes.
+            foreach (var (name, x, z) in new[] { ("quarter", 39980f, 30250f), ("border", 33300f, 33900f) })
             {
                 SkipTo(gc, 12.5);
                 yield return Visit(gc, layout.Ground(x, z).ToUnity(), "Kesselmouth");
+                yield return StreetsArePainted(gc, x, z, name);
                 foreach (var (time, hour) in CityHours)
                 {
-                    if (time == "late") continue;
+                    if (time == "late" || time != "day" && name == "border") continue;
                     SkipTo(gc, hour);
                     RemoveZombies(gc);
                     Vector3 p = layout.Ground(x, z).ToUnity();
@@ -395,7 +397,78 @@ namespace Afterfall.Presentation
                 }
                 Check(gc.StreetLightsShining == 0, $"{gc.StreetLightsShining} street lights shine in Kesselmouth");
             }
+
+            // The nearest row of houses with nothing between it and the other side of the street.
+            var blocks = new List<PropPlacement>();
+            for (int cx = WorldLayout.ChunkOf(33300f) - 2; cx <= WorldLayout.ChunkOf(33300f) + 2; cx++)
+                for (int cz = WorldLayout.ChunkOf(33900f) - 2; cz <= WorldLayout.ChunkOf(33900f) + 2; cz++)
+                {
+                    blocks.AddRange(layout.EnsureChunk(cx, cz).Blocks.Where(b => BuildingPlans.IsCityBlock(b.Kind)));
+                    yield return null;
+                }
+            var middle = new Afterfall.Core.Vec3(33300f, 0f, 33900f);
+            StreetMap map = gc.Session.Streets;
+            float Shown(PlacedPlan plan) => Mathf.Min(plan.Plan.Width, 34f);
+            PropPlacement row = blocks.Where(b => b.Kind == "city_terrace").OrderBy(b => Afterfall.Core.Vec3.DistanceXZ(b.Position, middle)).FirstOrDefault(b =>
+            {
+                PlacedPlan plan = BuildingPlans.PlaceCityBlock(b);
+                float before = plan.Plan.Depth * 0.5f, side = Shown(plan);
+                Afterfall.Core.Vec3 eye = plan.ToWorld(side * 0.3f, before + 18f, 0), door = plan.ToWorld(-side * 0.08f, before + 1f, 0);
+                Afterfall.Core.Vec3 way = (door - eye).Normalized;
+                return !map.Inside(eye, 1.5f) && !map.Blocked(eye, plan.ToWorld(-side * 0.45f, before + 1f, 0)) && !map.Blocked(eye, plan.ToWorld(side * 0.45f, before + 1f, 0)) && !map.PostIn(eye, way, 1f, 17f, 1.5f);
+            });
+            Check(row != null, "A row of houses stands clear in Kesselmouth");
+            if (row != null)
+            {
+                PlacedPlan placed = BuildingPlans.PlaceCityBlock(row);
+                float hz = placed.Plan.Depth * 0.5f, wide = Shown(placed);
+                Vector3 On(float along, float away, float up) => placed.ToWorld(along, away, 0).ToUnity() + Vector3.up * up;
+                Afterfall.Core.Vec3 street = placed.ToWorld(wide * 0.25f, hz + 21f, 0);
+                yield return Visit(gc, layout.Ground(street.X, street.Z).ToUnity(), placed.Plan.Name);
+                Line($"Row of houses: {placed.Plan.Name}, {placed.Plan.Id}, {placed.Plan.Width:0.0} m wide");
+                yield return StreetsArePainted(gc, street.X, street.Z, "terraces");
+                foreach (var (time, hour) in CityHours)
+                {
+                    if (time == "late") continue;
+                    SkipTo(gc, hour);
+                    RemoveZombies(gc);
+                    Aim(gc, On(wide * 0.3f, hz + 18f, 2.4f), On(-wide * 0.08f, hz, 3.6f), 61f);
+                    yield return Seconds(2f);
+                    yield return Capture($"kesselmouth_terraces_{time}");
+                }
+            }
             SkipTo(gc, 12.5);
+        }
+
+        /// <summary>
+        /// Waits until the buildings and the streets around a place stand, and checks that the ground under every street there is
+        /// painted as one: a tile painted before its neighbours are known lacks the streets on its border.
+        /// </summary>
+        private IEnumerator StreetsArePainted(GameController gc, float x, float z, string name)
+        {
+            const float around = 110f;
+            WorldLayout layout = gc.Session.World.Layout;
+            Afterfall.Core.Vec3 place = layout.Ground(x, z);
+            yield return Until(() => gc.TerrainTiles.EarlyAround(place.ToUnity(), around) == 0 && gc.Chunks.CompleteAround(new Vector3(x, 0f, z), around) && gc.Streets.LaidAround(new Vector3(x, 0f, z), around), 30f);
+            int early = gc.TerrainTiles.EarlyAround(place.ToUnity(), around), points = 0, hard = 0;
+            foreach (RoadPath road in layout.Roads)
+            {
+                if (!road.HasPavements || !road.Paved || road.Rail) continue;
+                for (int i = 0; i + 1 < road.Points.Count; i++)
+                {
+                    Afterfall.Core.Vec3 a = road.Points[i], b = road.Points[i + 1];
+                    if (WorldLayout.DistanceToSegmentXZ(x, z, a, b, out _) > around) continue;
+                    float length = Afterfall.Core.Vec3.DistanceXZ(a, b);
+                    for (float along = 1f; along < length; along += 3f)
+                    {
+                        float px = Mathf.Lerp(a.X, b.X, along / length), pz = Mathf.Lerp(a.Z, b.Z, along / length);
+                        if (Afterfall.Core.Vec3.DistanceXZ(new Afterfall.Core.Vec3(px, 0f, pz), new Afterfall.Core.Vec3(x, 0f, z)) > around) continue;
+                        points++;
+                        if (gc.TerrainTiles.SurfaceAt(layout.Ground(px, pz).ToUnity()) == Afterfall.Domain.Vehicles.RoadSurface.Asphalt) hard++;
+                    }
+                }
+            }
+            Check(early == 0 && points > 0 && hard >= points * 0.95f, $"The streets around {name} are painted as streets at {hard} of {points} places ({early} tiles still lack something, {gc.TerrainTiles.RepaintedTiles} painted twice so far)");
         }
 
         /// <summary>The start of the game and open country at night: only the sky and what the survivor lights.</summary>

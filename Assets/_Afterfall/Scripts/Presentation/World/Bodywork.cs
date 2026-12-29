@@ -101,6 +101,7 @@ namespace Afterfall.Presentation
             Kit = kit;
             Number = number;
             Root = root;
+            TallVehicles.Add(root, kit.Figures.Side, kit.Figures.Nose, kit.Figures.Tail, kit.Figures.Roof);
             VehicleKit.Piece[] pieces = kit.Levels[0].Pieces;
             _flaps = new Flap[pieces.Length];
             for (int i = 1; i < pieces.Length; i++)

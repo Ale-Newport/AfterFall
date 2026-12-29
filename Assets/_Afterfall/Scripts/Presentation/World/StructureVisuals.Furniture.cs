@@ -33,28 +33,28 @@ namespace Afterfall.Presentation
             float x0 = -hx + DoorHingeInset, x1 = hx - 0.055f, w = x1 - x0, h = sy - DoorHeadroom, t = DoorLeafThickness;
             k.Group("Leaf", new Vector3(x0, 0f, 0f));
             // The barrel of the hinge fills the gap that the leaf needs to turn beside the jamb, and turns with it.
-            k.Span(entrance ? S.Paint : S.TimberV, new Vector3(x0 - 0.018f, 0.02f, -0.008f), new Vector3(x0 + 0.01f, h, 0.008f), entrance ? Paint(EntrancePaint(k.Variant)) : Scale(WoodTone(color), 0.8f));
+            k.Span(entrance ? S.DoorPaint : S.TimberV, new Vector3(x0 - 0.018f, 0.02f, -0.008f), new Vector3(x0 + 0.01f, h, 0.008f), entrance ? Paint(EntrancePaint(k.Variant)) : Scale(WoodTone(color), 0.8f));
             if (entrance)
             {
                 Color steel = Paint(EntrancePaint(k.Variant));
                 // The leaf is open in its upper half for a pane of glass, held by beading and divided in six.
                 float l0 = x0 + w * 0.2f, l1 = x1 - w * 0.2f, sill = 1.17f, head = h - 0.2f;
-                k.Span(S.Paint, new Vector3(x0, 0.02f, -t * 0.5f), new Vector3(x1, sill, t * 0.5f), steel, 0.008f);
-                k.Span(S.Paint, new Vector3(x0, sill, -t * 0.5f), new Vector3(l0, head, t * 0.5f), steel, 0.004f);
-                k.Span(S.Paint, new Vector3(l1, sill, -t * 0.5f), new Vector3(x1, head, t * 0.5f), steel, 0.004f);
-                k.Span(S.Paint, new Vector3(x0, head, -t * 0.5f), new Vector3(x1, h, t * 0.5f), steel, 0.004f);
+                k.Span(S.DoorPaint, new Vector3(x0, 0.02f, -t * 0.5f), new Vector3(x1, sill, t * 0.5f), steel, 0.008f);
+                k.Span(S.DoorPaint, new Vector3(x0, sill, -t * 0.5f), new Vector3(l0, head, t * 0.5f), steel, 0.004f);
+                k.Span(S.DoorPaint, new Vector3(l1, sill, -t * 0.5f), new Vector3(x1, head, t * 0.5f), steel, 0.004f);
+                k.Span(S.DoorPaint, new Vector3(x0, head, -t * 0.5f), new Vector3(x1, h, t * 0.5f), steel, 0.004f);
                 k.Span(S.Window, new Vector3(l0, sill, -0.003f), new Vector3(l1, head, 0.003f), T(1f));
                 Color bead = steel * 1.12f;
-                k.Span(S.Paint, new Vector3(l0 - 0.03f, sill - 0.03f, -t * 0.5f - 0.009f), new Vector3(l1 + 0.03f, sill + 0.012f, t * 0.5f + 0.009f), bead, 0.004f);
-                k.Span(S.Paint, new Vector3(l0 - 0.03f, head - 0.012f, -t * 0.5f - 0.009f), new Vector3(l1 + 0.03f, head + 0.03f, t * 0.5f + 0.009f), bead, 0.004f);
-                k.Span(S.Paint, new Vector3(l0 - 0.03f, sill, -t * 0.5f - 0.009f), new Vector3(l0 + 0.012f, head, t * 0.5f + 0.009f), bead, 0.004f);
-                k.Span(S.Paint, new Vector3(l1 - 0.012f, sill, -t * 0.5f - 0.009f), new Vector3(l1 + 0.03f, head, t * 0.5f + 0.009f), bead, 0.004f);
+                k.Span(S.DoorPaint, new Vector3(l0 - 0.03f, sill - 0.03f, -t * 0.5f - 0.009f), new Vector3(l1 + 0.03f, sill + 0.012f, t * 0.5f + 0.009f), bead, 0.004f);
+                k.Span(S.DoorPaint, new Vector3(l0 - 0.03f, head - 0.012f, -t * 0.5f - 0.009f), new Vector3(l1 + 0.03f, head + 0.03f, t * 0.5f + 0.009f), bead, 0.004f);
+                k.Span(S.DoorPaint, new Vector3(l0 - 0.03f, sill, -t * 0.5f - 0.009f), new Vector3(l0 + 0.012f, head, t * 0.5f + 0.009f), bead, 0.004f);
+                k.Span(S.DoorPaint, new Vector3(l1 - 0.012f, sill, -t * 0.5f - 0.009f), new Vector3(l1 + 0.03f, head, t * 0.5f + 0.009f), bead, 0.004f);
                 float mid = (l0 + l1) * 0.5f;
-                k.Span(S.Paint, new Vector3(mid - 0.013f, sill, -0.014f), new Vector3(mid + 0.013f, head, 0.014f), bead, 0.003f);
+                k.Span(S.DoorPaint, new Vector3(mid - 0.013f, sill, -0.014f), new Vector3(mid + 0.013f, head, 0.014f), bead, 0.003f);
                 for (int n = 1; n < 3; n++)
                 {
                     float y = Mathf.Lerp(sill, head, n / 3f);
-                    k.Span(S.Paint, new Vector3(l0, y - 0.012f, -0.013f), new Vector3(l1, y + 0.012f, 0.013f), bead, 0.003f);
+                    k.Span(S.DoorPaint, new Vector3(l0, y - 0.012f, -0.013f), new Vector3(l1, y + 0.012f, 0.013f), bead, 0.003f);
                 }
                 // The kick plate and the two lower panels turn with the door.
                 for (int face = -1; face <= 1; face += 2)
@@ -64,7 +64,7 @@ namespace Afterfall.Presentation
                     for (int n = 0; n < 2; n++)
                     {
                         float l = x0 + .095f + n * w * .5f;
-                        k.Span(S.Paint, new Vector3(l, .29f, z - .011f), new Vector3(l + w * .5f - .19f, .85f, z + .011f), steel * 1.18f, .008f);
+                        k.Span(S.DoorPaint, new Vector3(l, .29f, z - .011f), new Vector3(l + w * .5f - .19f, .85f, z + .011f), steel * 1.18f, .008f);
                     }
                 }
                 // A push bar on either side.

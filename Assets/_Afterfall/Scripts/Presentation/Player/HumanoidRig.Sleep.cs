@@ -186,6 +186,7 @@ namespace Afterfall.Presentation
             // What is lain on gives a little; a skirt carries no weight, so whoever wears one lies that much deeper.
             _lieHeight = bed.Height - (_skirt ? 0.03f : 0.012f);
             System.Array.Clear(_lieUneven, 0, _lieUneven.Length);
+            _lieBent = 0f;
             Rest way = Asleep[(int)(bed.Way % (uint)Asleep.Length)];
             if ((bed.Way & 8u) != 0u) way = Other(way);
             if (_skirt) way = LegsTogether(way);
