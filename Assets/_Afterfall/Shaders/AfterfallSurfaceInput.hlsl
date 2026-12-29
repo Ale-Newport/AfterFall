@@ -92,7 +92,7 @@ half4 AfterfallFlatten(half4 packed, float2 dx, float2 dy)
     half shown = AfterfallRibs(dx, dy);
     if (_Ribs > 0.0h) packed.r = lerp(0.5h, packed.r, shown);
     else packed.g = lerp(0.5h, packed.g, shown);
-    packed.b = lerp(0.86h, packed.b, shown);
+    packed.b = lerp(0.99h, packed.b, shown); // what they come to on the whole sheet
     return packed;
 }
 

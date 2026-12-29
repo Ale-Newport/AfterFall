@@ -89,6 +89,13 @@ namespace Afterfall.Tests.EditMode
                 for (int i = 0; i < n; i++)
                     if (Slope(i) > 0f != Slope(i + 1) > 0f) turns++;
                 Assert.AreEqual(Math.Abs(surface.Ribs) * 2, turns, surface.Key);
+                // Where the shader lets the ribs go, the sheet is neither darker nor bent to one side.
+                for (int channel = 0; channel < 3; channel++)
+                {
+                    float sum = 0f;
+                    for (int i = 0; i < n * n; i++) sum += maps.Detail[i * 4 + channel];
+                    Assert.AreEqual(channel < 2 ? 0.5f : 0.99f, sum / (n * n), 0.01f, surface.Key);
+                }
             }
         }
 
