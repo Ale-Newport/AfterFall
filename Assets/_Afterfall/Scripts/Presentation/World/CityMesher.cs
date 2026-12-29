@@ -15,7 +15,7 @@ namespace Afterfall.Presentation
     public static partial class CityMesher
     {
         private static Material Brick, Render, Stone, Slate, Tiles, Glass, Metal, Wood, Skyline, Paint, Lit, Glow, Display;
-        private static Material FacadeBrick, FacadeRender, FacadeConcrete, FacadeStone, PlainStone, Roofing;
+        private static Material FacadeBrick, FacadeRender, FacadeConcrete, FacadeStone, Roofing;
 
         /// <summary>Makes the shared materials (main thread, before any preparation on workers).</summary>
         public static void Prepare()
@@ -35,7 +35,6 @@ namespace Afterfall.Presentation
             FacadeRender = MaterialLibrary.City(CitySurfaces.FacadeRender, CityLook.Windows);
             FacadeConcrete = MaterialLibrary.City(CitySurfaces.FacadeConcrete, CityLook.Windows);
             FacadeStone = MaterialLibrary.City(CitySurfaces.FacadeStone, CityLook.Windows);
-            PlainStone = MaterialLibrary.Surface(Surface.Stone, new Color(0.78f, 0.75f, 0.68f));
             Roofing = MaterialLibrary.Surface(Surface.Concrete, new Color(0.5f, 0.5f, 0.5f));
             Lit = CityLights.Lamp;
             Display = MaterialLibrary.City(Surface.Plain, CityLook.Display);
@@ -119,6 +118,9 @@ namespace Afterfall.Presentation
             internal Vector3 Origin;
 
             internal readonly List<(Vector3 Center, Quaternion Rotation, Vector3 Size)> Seats = new List<(Vector3, Quaternion, Vector3)>();
+
+            /// <summary>What of the street furniture stops people and the camera: the roof and the panes of the bus shelters.</summary>
+            internal readonly List<(Vector3 Center, Quaternion Rotation, Vector3 Size)> Solids = new List<(Vector3, Quaternion, Vector3)>();
             public Matrix4x4 Matrix = Matrix4x4.identity;
 
             public MeshBuilder this[Material m]
@@ -158,6 +160,7 @@ namespace Afterfall.Presentation
                 foreach (MeshBuilder b in _all) b.Recycle();
                 Runs.Clear();
                 Seats.Clear();
+                Solids.Clear();
                 Lamps.Clear();
                 Matrix = Matrix4x4.identity;
             }
@@ -360,23 +363,12 @@ namespace Afterfall.Presentation
             }
             else
             {
-                // A shed's corrugated cladding, a church's stone.
-                MeshBuilder w = kit[s.Facade == "corrugated" ? Metal : PlainStone];
+                // A shed's corrugated cladding.
+                MeshBuilder w = kit[Metal];
                 w.Color = Color.white;
                 w.Box(new Vector3(0f, top * 0.5f - 0.375f, 0f), new Vector3(s.Width, top + 0.75f, s.Depth));
-                if (s.Facade == "corrugated") SheetedWindows(kit, s, windows);
-                else
-                {
-                    // Tall church windows.
-                    MeshBuilder g = kit[Glass];
-                    g.Color = Color.white;
-                    for (float z = -hz + 2.5f; z < hz - 2f; z += 3.6f)
-                    {
-                        g.Box(new Vector3(hx + 0.01f, 4.5f, z), new Vector3(0.04f, 4.2f, 1.4f));
-                        g.Box(new Vector3(-hx - 0.01f, 4.5f, z), new Vector3(0.04f, 4.2f, 1.4f));
-                    }
-                }
             }
+            if (windows != null && windows.Laid.Count > 0) LaidWindows(kit[Glass], kit[Wood], kit.Matrix, s.Width, s.Depth, windows, -0.75f, top);
             if (s.PitchedRoof)
             {
                 MeshBuilder gables = kit[s.Facade == "brick" ? Brick : Render];
@@ -394,7 +386,7 @@ namespace Afterfall.Presentation
             coping.Box(new Vector3(0f, top + 0.03f, -hz + 0.15f), new Vector3(s.Width + 0.04f, 0.06f, 0.36f));
             coping.Box(new Vector3(hx - 0.15f, top + 0.03f, 0f), new Vector3(0.36f, 0.06f, s.Depth));
             coping.Box(new Vector3(-hx + 0.15f, top + 0.03f, 0f), new Vector3(0.36f, 0.06f, s.Depth));
-            if (s.Floors >= 3 && s.Floors < 10)
+            if (BuildingPlans.HasRoofPlant(s.Floors))
             {
                 MeshBuilder m = kit[Paint];
                 m.Color = Tone(new Color(0.7f, 0.72f, 0.72f), 0.9f);
@@ -458,7 +450,8 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Lamp posts along both pavements of a street, with bins, benches, and on the main roads bus
-        /// shelters and telephone boxes. Render-only (people walk round them; nothing paths through them).
+        /// shelters and telephone boxes. Render-only (people walk round them; nothing paths through them) but for the
+        /// shelters, whose roofs would hang before the camera.
         /// </summary>
         private static void StreetFurniture(Kit kit, RoadPath r, Vector3 origin)
         {
@@ -477,6 +470,7 @@ namespace Afterfall.Presentation
                 {
                     kit.Matrix = Matrix4x4.TRS(kerb + right * side * 1.3f + post.Along * 6f, Quaternion.Euler(0f, yaw, 0f), Vector3.one);
                     Shelter(kit.StreetCell);
+                    foreach (var (at, size) in ShelterSolids) kit.Solids.Add((kit.Matrix.MultiplyPoint3x4(at), kit.Matrix.rotation, size));
                     kit.Seats.Add((kit.Matrix.MultiplyPoint3x4(new Vector3(0, .5f, -.5f)), kit.Matrix.rotation, new Vector3(2.8f, .42f, .35f)));
                 }
                 else if (main && n % 13 == 7)
@@ -663,6 +657,13 @@ namespace Afterfall.Presentation
             for (int i = 0; i < 2; i++) w.Box(new Vector3(0f, 0.62f + i * 0.17f, -0.24f - i * 0.035f), new Vector3(1.6f, 0.11f, 0.035f), Quaternion.Euler(-12f, 0f, 0f));
         }
 
+        /// <summary>Roof, back and sides of a bus shelter, which is open to the road (+Z) over its whole width.</summary>
+        private static readonly (Vector3 At, Vector3 Size)[] ShelterSolids =
+        {
+            (new Vector3(0f, 2.55f, 0f), new Vector3(3.9f, 0.12f, 1.7f)), (new Vector3(0f, 1.25f, -0.7f), new Vector3(3.68f, 2.5f, 0.1f)),
+            (new Vector3(-1.8f, 1.25f, 0f), new Vector3(0.1f, 2.5f, 1.48f)), (new Vector3(1.8f, 1.25f, 0f), new Vector3(0.1f, 2.5f, 1.48f))
+        };
+
         /// <summary>A bus shelter, open towards the road (+Z): a steel frame, glass back and sides, a flat roof and a seat.</summary>
         private static void Shelter(Kit.Cell cell)
         {
@@ -713,7 +714,7 @@ namespace Afterfall.Presentation
                 float h = shape.TotalHeight;
                 if (FacadeFor(shape.Facade) != null)
                 {
-                    Facades.FarWalls(mb, Frontage.Finish(shape.Facade, style), style, Facades.Office(shape.Kind, use), shape.Width, shape.Depth, -2f, h);
+                    Facades.FarWalls(mb, Frontage.Finish(shape.Facade, style), style, Facades.Office(shape.Kind, use), shape.Width, shape.Depth, -2f, h, shape.PaintedWindows);
                     if (!shape.PitchedRoof)
                     {
                         float x = shape.Width * 0.5f, z = shape.Depth * 0.5f;
@@ -760,6 +761,13 @@ namespace Afterfall.Presentation
                     var box = block.AddComponent<BoxCollider>();
                     box.size = spec.Size;
                     _boxes[spec.Block] = box;
+                }
+                foreach (var (center, rotation, size) in prep.Kit.Solids)
+                {
+                    var solid = new GameObject("Shelter");
+                    solid.transform.SetParent(_root.transform, false);
+                    solid.transform.SetLocalPositionAndRotation(center, rotation);
+                    solid.AddComponent<BoxCollider>().size = size;
                 }
                 Shapes.SetLayerRecursive(_root, Layers.Prop);
                 foreach (var seat in prep.Kit.Seats)

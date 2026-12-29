@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Afterfall.Core;
+using Afterfall.Domain.Colony;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
@@ -384,8 +385,9 @@ namespace Afterfall.Presentation
                 // Wall pieces meet at foundation corners; the same edge twice is refused by DuplicateAt.
                 if (view is StructureView wall && wall.Def != null && wall.Def.Snap == SnapMode.Wall && _def.Snap == SnapMode.Wall && onSupport) continue;
                 _probe.Blocked = true;
+                // Somebody can step aside and a furnace can be taken down: they are named before a rock that stays.
                 _probe.BlockedBy = Describe(c);
-                break;
+                if (_probe.BlockedBy != Scenery) break;
             }
             // Trees far from the survivor have no colliders, but the strategic view builds there too.
             if (!_probe.Blocked && !onSupport && _gc.Woods != null && _gc.Woods.InTheWay(center, half, yaw) is string tree)
@@ -395,14 +397,21 @@ namespace Afterfall.Presentation
             }
         }
 
+        private const string Scenery = "scenery";
+
         private string Describe(Collider c)
         {
             if (c.GetComponentInParent<PlayerCharacter>() != null) return "you";
+            if (c.GetComponentInParent<ColonistView>() is ColonistView p) return _gc.Session.World.Colonists.TryGetValue(p.Id, out ColonistState who) ? who.Name : "somebody";
+            if (c.GetComponentInParent<VehicleView>() is VehicleView v) return v.Def.Name;
             if (c.GetComponentInParent<ZombieView>() != null) return "an infected";
             if (c.GetComponentInParent<ResourceNodeView>() is ResourceNodeView n) return n.Def.Name;
             if (c.GetComponentInParent<StructureView>() is StructureView s) return s.Def.Name;
             if (c.GetComponentInParent<GrowthView>() is GrowthView g) return g.Def.Name;
-            return "scenery";
+            if (c.GetComponentInParent<FittingView>() is FittingView f) return FittingNames.Title(f.Kind);
+            // People in the street, and what drives there, are more than scenery, but go by no name.
+            int layer = c.gameObject.layer;
+            return layer == Layers.Character ? "somebody" : layer == Layers.Vehicle ? "a vehicle" : Scenery;
         }
 
         private float FootprintSlope(Vector3 pos, float yaw)

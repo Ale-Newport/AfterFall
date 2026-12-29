@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Afterfall.Services;
 using NUnit.Framework;
 
@@ -41,6 +42,7 @@ namespace Afterfall.Tests
             for (int i = 0; i < shown.Count; i++)
                 for (int k = i + 1; k < shown.Count; k++)
                     Assert.IsTrue(shown[i].Place.Within(shown[k].Place).Empty, $"\"{shown[i].Text}\" lies on \"{shown[k].Text}\"");
+            TestContext.WriteLine($"{shown.Count} names, lines behind names: {string.Join("; ", Behind(names, asked))}");
             Assert.Greater(shown.Count, 9, "names are moved before they are left out");
             Assert.IsTrue(names.Find(you, out float x, out float y));
             Assert.AreEqual(448f, y, "the survivor is named right where they are");
@@ -67,6 +69,7 @@ namespace Afterfall.Tests
         {
             var names = new SceneLabels();
             List<(int Id, string Text)> asked = CloseTogether(names, machines, SceneLabels.Rank.Stopped);
+            TestContext.WriteLine($"lines behind names: {string.Join("; ", Behind(names, asked))}");
             var shown = new List<PanelRect>();
             foreach ((int id, string text) in asked)
             {
@@ -177,6 +180,68 @@ namespace Afterfall.Tests
             m = Walk(660f);
             Assert.IsTrue(names.Find(m, out _, out top));
             Assert.AreEqual(moved, top, "and does not hop back and forth");
+        }
+
+        /// <summary>The names behind which the line of another one runs, "line of → behind".</summary>
+        private static List<string> Behind(SceneLabels names, List<(int Id, string Text)> asked)
+        {
+            var found = new List<string>();
+            foreach ((int id, string text) in asked)
+            {
+                if (!names.Find(id, out _, out _) || !names.Lead(id, out float x, out float y, out float toX, out float toY)) continue;
+                foreach ((int other, string under) in asked)
+                {
+                    if (other == id || !names.Find(other, out float left, out float top)) continue;
+                    float wide = under.Length * 7.4f + 10f;
+                    for (int i = 0; i <= 200; i++)
+                    {
+                        float px = x + (toX - x) * i / 200f, py = y + (toY - y) * i / 200f;
+                        if (px <= left + 1.5f || px >= left + wide - 1.5f || py <= top + 1.5f || py >= top + SceneLabels.Line - 1.5f) continue;
+                        found.Add($"{text} ({id}) → {under} ({other})");
+                        break;
+                    }
+                }
+            }
+            return found;
+        }
+
+        [Test]
+        public void NoLineRunsBehindAnotherName_WhereThereIsAWayPast([Values(3, 8, 14)] int machines, [Values(1.6f, 2.5f)] float spread)
+        {
+            var names = new SceneLabels();
+            List<(int Id, string Text)> asked = CloseTogether(names, machines, SceneLabels.Rank.Stopped, spread);
+            List<string> behind = Behind(names, asked);
+            // Among so many there may be one or two with no way out.
+            Assert.LessOrEqual(behind.Select(b => b.Substring(0, b.IndexOf('→'))).Distinct().Count(), machines > 8 ? 2 : 0, string.Join("; ", behind));
+        }
+
+        [Test]
+        public void TheNameOfAMachineThatStandsStill_StaysAndThatOfAPersonMoves()
+        {
+            var names = new SceneLabels();
+            names.Clear(1920f, 1080f);
+            int mara = names.Add(1, "Mara: Idle", 905f, 505f, SceneLabels.Rank.Person), furnace = names.Add(2, "Stone Furnace: No fuel", 900f, 500f, SceneLabels.Rank.Stopped);
+            names.Place();
+            Assert.IsTrue(names.Find(furnace, out _, out float top) && names.Find(mara, out _, out float moved) && moved != 505f);
+            Assert.AreEqual(500f, top);
+            Assert.IsEmpty(Behind(names, new List<(int, string)> { (mara, "Mara: Idle"), (furnace, "Stone Furnace: No fuel") }));
+        }
+
+        [Test]
+        public void ACrowdThatStandsStill_KeepsItsNamesWhereTheyAre()
+        {
+            var names = new SceneLabels();
+            List<(float, float)> Once()
+            {
+                var at = new List<(float, float)>();
+                foreach ((int id, string _) in CloseTogether(names, 14, SceneLabels.Rank.Stopped)) at.Add(names.Find(id, out float left, out float top) ? (left, top) : (-1f, -1f));
+                return at;
+            }
+            // Those placed first do not know yet of lines that come later: the second picture may settle that.
+            Once();
+            Once();
+            List<(float, float)> third = Once();
+            for (int i = 0; i < 5; i++) CollectionAssert.AreEqual(third, Once());
         }
 
         [Test]

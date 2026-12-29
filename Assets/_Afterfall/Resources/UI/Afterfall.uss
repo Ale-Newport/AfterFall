@@ -391,10 +391,10 @@
 .hud-top { position: absolute; right: 18px; top: 10px; flex-direction: row; align-items: center; }
 .hud-clock { margin: 0; font-size: 20px; -unity-font-style: bold; color: rgb(240, 225, 180); text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9); background-color: rgba(0, 0, 0, 0.6); border-radius: 6px; padding: 3px 10px; }
 .hud-hotbar { position: absolute; bottom: 14px; left: 0; right: 0; flex-direction: row; justify-content: center; }
-/* What can be done here: right of the crosshair, clear of the survivor, a line for each key. */
+/* What can be done here: right of the crosshair, clear of the survivor, a line for each key. As dense as the messages, or its grey lines are lost before a cloud. */
 .hud-prompt {
     position: absolute; left: 53%; top: 53%; max-width: 420px;
-    align-items: flex-start; background-color: rgba(10, 11, 10, 0.62); border-radius: 6px; padding: 6px 12px 6px 8px;
+    align-items: flex-start; background-color: rgba(10, 11, 10, 0.92); border-radius: 6px; padding: 6px 12px 6px 8px;
 }
 .prompt-line { flex-direction: row; align-items: center; flex-wrap: wrap; margin: 2px 0; }
 .prompt-key {

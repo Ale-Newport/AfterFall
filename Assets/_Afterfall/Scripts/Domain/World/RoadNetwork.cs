@@ -46,7 +46,7 @@ namespace Afterfall.Domain.World
 
     /// <summary>
     /// A way to a destination: from the start to the nearest road, along the road network, and from
-    /// the road to the destination, with the turns at junctions. Points are on the ground plan (XZ).
+    /// the road to the destination, with the turn onto the road and those at junctions. Points are on the ground plan (XZ).
     /// </summary>
     public sealed class RoadRoute
     {
@@ -493,8 +493,10 @@ namespace Afterfall.Domain.World
                     }
                     route.Add(g.Point);
                     route.Add(to);
+                    var junctions = new List<int>();
                     for (int k = 0; k < path.Count; k++)
-                        if (_adjacent[path[k]].Count >= 3) AddTurn(route, at[k]);
+                        if (_adjacent[path[k]].Count >= 3) junctions.Add(at[k]);
+                    AddTurns(route, junctions, s.Distance, g.Distance);
                 }
                 else if (sameS >= 0)
                 {
@@ -504,6 +506,7 @@ namespace Afterfall.Domain.World
                     route.Add(s.Point);
                     route.Add(g.Point);
                     route.Add(to);
+                    AddTurns(route, new List<int>(), s.Distance, g.Distance);
                 }
                 else return Straight(route, from, to, straight);
                 route.OffRoad = s.Distance + g.Distance;
@@ -604,12 +607,49 @@ namespace Afterfall.Domain.World
             return came;
         }
 
-        /// <summary>Records the turn at route point <paramref name="index"/>, judged over 20 m either side.</summary>
-        private static void AddTurn(RoadRoute route, int index)
+        /// <summary>Somebody further than this from the road they are led to is told which way to turn onto it.</summary>
+        private const float JoinDistance = 12f;
+
+        /// <summary>How far to either side of a bend its angle is judged.</summary>
+        private const float Judged = 20f;
+
+        /// <summary>Two bends nearer together than this are one turn.</summary>
+        private const float OneTurn = 4f;
+
+        /// <summary>
+        /// Records the turns of a route: from open country onto the road (route point 1), then at the
+        /// <paramref name="junctions"/>. <paramref name="offBefore"/> and <paramref name="offAfter"/> are the metres
+        /// across country at its two ends.
+        /// </summary>
+        private static void AddTurns(RoadRoute route, List<int> junctions, float offBefore, float offAfter)
+        {
+            float join = float.NegativeInfinity;
+            if (offBefore > JoinDistance)
+            {
+                join = route.Along[1];
+                junctions.RemoveAll(i => route.Along[i] - join < OneTurn);
+                // Each of two turns close together is judged by the piece of road between them, not past the other.
+                float run = (junctions.Count > 0 ? route.Along[junctions[0]] : route.Length - offAfter) - join;
+                AddTurn(route, 1, Judged, run < OneTurn ? Judged : run);
+            }
+            foreach (int i in junctions)
+            {
+                // Two side streets that meet the road a few steps apart: the bend at the second is the one just told.
+                int told = route.Turns.Count - 1;
+                if (told >= 0 && route.Along[i] - route.Turns[told].Along < OneTurn) continue;
+                AddTurn(route, i, route.Along[i] - join, Judged);
+            }
+        }
+
+        /// <summary>
+        /// Records the turn at route point <paramref name="index"/>, judged over <see cref="Judged"/> metres either
+        /// side, or over less where another turn is nearer.
+        /// </summary>
+        private static void AddTurn(RoadRoute route, int index, float back, float ahead)
         {
             if (index <= 0 || index >= route.Points.Count - 1) return;
             Vec3 p = route.Points[index];
-            Vec3 before = route.At(route.Along[index] - 20f), after = route.At(route.Along[index] + 20f);
+            Vec3 before = route.At(route.Along[index] - Math.Min(Judged, back)), after = route.At(route.Along[index] + Math.Min(Judged, ahead));
             float ix = p.X - before.X, iz = p.Z - before.Z, ox = after.X - p.X, oz = after.Z - p.Z;
             if (ix * ix + iz * iz < 1f || ox * ox + oz * oz < 1f) return;
             // Positive is to the left with X east and Z north.

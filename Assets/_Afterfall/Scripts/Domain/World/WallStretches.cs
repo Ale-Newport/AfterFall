@@ -32,7 +32,7 @@ namespace Afterfall.Domain.World
     }
 
     /// <summary>
-    /// The outer walls of a building as they are drawn from afar, in stretches with a window in every bay or in none. Every seam goes
+    /// The outer walls of a building as they are painted from afar, in stretches with a window in every bay or in none. Every seam goes
     /// on to the end of its wall and level ones round the building: where one ended against the side of another stretch, the sky
     /// would show through in dots.
     /// </summary>
@@ -98,13 +98,13 @@ namespace Afterfall.Domain.World
 
         private float Length(int side) => (side & 1) == 0 ? _width : _depth;
 
-        // The windows of a storey as bits (WallWindows.Row).
+        // The painted windows of a storey as bits (WallWindows.PaintedRow).
         private void Row(int side, int floor, out ulong any, out ulong tall)
         {
             bool street = side == 0 && floor == 0;
             if (_windows != null)
             {
-                any = _windows.Row(side, floor);
+                any = _windows.PaintedRow(side, floor);
                 tall = _windows.TallRow(side, floor);
             }
             else

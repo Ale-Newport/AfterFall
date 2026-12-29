@@ -2,6 +2,7 @@ using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Threats;
 using Afterfall.Domain.World;
 using Afterfall.Services;
 using UnityEngine;
@@ -81,8 +82,6 @@ namespace Afterfall.Presentation
             if (Input.Search.WasPressedThisFrame() && GameplayInputActive && !Session.Player.InVehicle && !Player.Climbing) Ui.ToggleNearby();
         }
 
-        private static readonly string[] Compass = { "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west" };
-
         partial void IntroScavenging(ref string text)
         {
             if (Session.World.Settings.IsCoast())
@@ -95,8 +94,7 @@ namespace Afterfall.Presentation
             StartingHome home = Session.World.Home;
             if (home == null) return "Look for food, water and a door that locks in the houses around you.";
             Vec3 at = Session.Player.Position;
-            string way = Compass[(int)Mathf.Repeat(Mathf.Round(MapGeometry.Bearing(at, home.Door) / 45f), 8f)];
-            return $"Your house, {home.Name}, is {Vec3.DistanceXZ(at, home.Door):0} m to the {way}: it is marked on your map.";
+            return $"Your house, {home.Name}, is {Vec3.DistanceXZ(at, home.Door):0} m to the {ThreatDirector.Compass(home.Door - at)}: it is marked on your map.";
         }
 
         // ------------------------------------------------------------------ held jobs

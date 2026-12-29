@@ -4,31 +4,54 @@ using System.Collections.Generic;
 namespace Afterfall.Domain.World
 {
     /// <summary>
+    /// A window that no facade paints (<see cref="WallWindows.Laid"/>): the side it is on, its middle along the wall, its width,
+    /// and where it begins and ends above the building's origin.
+    /// </summary>
+    public readonly struct LaidWindow
+    {
+        public readonly int Side;
+        public readonly float Along, Width, Bottom, Top;
+
+        public LaidWindow(int side, float along, float width, float bottom, float top)
+        {
+            Side = side;
+            Along = along;
+            Width = width;
+            Bottom = bottom;
+            Top = top;
+        }
+    }
+
+    /// <summary>
     /// Which bays of a city building's outer walls have a window, storey by storey. The building and what stands in for it in the
     /// street ask the same, so that no window comes or goes with the rooms, and no arch, hood or balcony is over a blank wall.
-    /// Sides: 0 front (+Z), 1 right (+X), 2 back, 3 left; bays count up along X or Z.
+    /// The shader of the facades paints two kinds of window; any other, and those of a wall without a facade, is laid onto the
+    /// wall (<see cref="Laid"/>). Sides: 0 front (+Z), 1 right (+X), 2 back, 3 left; bays count up along X or Z.
     /// </summary>
     public sealed class WallWindows
     {
         /// <summary>Longest wall there is room for, in bays.</summary>
         private const int Most = 64;
 
-        private readonly ulong[] _any, _tall;
+        // The windows the facades paint, above the floor of their storey (AfterfallFacade.hlsl): an ordinary one and a shop's.
+        private const float Sill = 0.9f, Head = 2.3f, TallSill = 0.6f, TallHead = 2.9f;
+
+        private static readonly LaidWindow[] None = new LaidWindow[0];
+
+        private readonly ulong[] _any, _tall, _painted;
 
         public int Floors { get; }
 
-        /// <summary>Where the windows of the ground floor begin and end above the building's origin (0 without any).</summary>
-        public float Bottom { get; }
-        public float Top { get; }
-
-        /// <summary>And how wide they are.</summary>
-        public float Width { get; }
+        /// <summary>The windows that no facade paints: all of a warehouse's, whose sheeting has none, and the tall ones of a church.</summary>
+        public IReadOnlyList<LaidWindow> Laid { get; }
 
         public WallWindows(BuildingPlan p)
         {
             Floors = p.Floors;
             _any = new ulong[Floors * 4];
             _tall = new ulong[Floors * 4];
+            _painted = new ulong[Floors * 4];
+            List<LaidWindow> laid = null;
             foreach (PlanWall w in p.Walls)
             {
                 if (!w.Exterior || w.Floor < 0 || w.Floor >= Floors) continue;
@@ -41,18 +64,24 @@ namespace Afterfall.Domain.World
                     if (bay < 0 || bay >= Most) continue;
                     _any[w.Floor * 4 + side] |= 1UL << bay;
                     if (o.Bottom < 0.75f) _tall[w.Floor * 4 + side] |= 1UL << bay;
-                    if (w.Floor != 0 || Top > 0f) continue;
-                    Bottom = p.FloorY(0) + o.Bottom;
-                    Top = p.FloorY(0) + o.Top;
-                    Width = o.Width;
+                    if (p.Facade != BuildingPlans.Sheeting && Paints(o)) _painted[w.Floor * 4 + side] |= 1UL << bay;
+                    else (laid ??= new List<LaidWindow>()).Add(new LaidWindow(side, start + o.Center, o.Width, p.FloorY(w.Floor) + o.Bottom, p.FloorY(w.Floor) + o.Top));
                 }
             }
+            Laid = laid ?? (IReadOnlyList<LaidWindow>)None;
         }
+
+        /// <summary>Whether a facade can paint a window where this one is above its floor.</summary>
+        public static bool Paints(PlanOpening o) =>
+            Math.Abs(o.Bottom - Sill) < 0.05f && Math.Abs(o.Top - Head) < 0.05f || Math.Abs(o.Bottom - TallSill) < 0.05f && Math.Abs(o.Top - TallHead) < 0.05f;
 
         /// <summary>The bays of a wall with a window as bits, the first bay lowest; none above the top storey.</summary>
         public ulong Row(int side, int floor) => floor >= 0 && floor < Floors ? _any[floor * 4 + side] : 0UL;
 
-        /// <summary>Of those the ones with a shop's tall window.</summary>
+        /// <summary>Of those the ones whose window the facade paints.</summary>
+        public ulong PaintedRow(int side, int floor) => floor >= 0 && floor < Floors ? _painted[floor * 4 + side] : 0UL;
+
+        /// <summary>The ones with a shop's tall window.</summary>
         public ulong TallRow(int side, int floor) => floor >= 0 && floor < Floors ? _tall[floor * 4 + side] : 0UL;
 
         public bool Has(int side, int floor, int bay) => bay >= 0 && bay < Most && (Row(side, floor) >> bay & 1UL) != 0UL;

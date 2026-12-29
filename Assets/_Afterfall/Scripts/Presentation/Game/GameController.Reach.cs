@@ -46,13 +46,16 @@ namespace Afterfall.Presentation
         /// <summary>Whether two are the same thing: a window that was made anew with its floor is still that window.</summary>
         private static bool Same(IInteractable a, IInteractable b) => a == b || (a is WindowPane one && b is WindowPane other && one.Key == other.Key);
 
-        /// <summary>Whether something near is meant though the crosshair is not on it; <paramref name="point"/> is the part of it nearest to the survivor.</summary>
-        private bool Meant(IInteractable it, Vector3 point)
+        /// <summary>
+        /// Whether something near is meant though the crosshair is not on it; <paramref name="point"/> is the part of it nearest to
+        /// the survivor, <paramref name="top"/> how high it reaches.
+        /// </summary>
+        private bool Meant(IInteractable it, Vector3 point, float top)
         {
             Vector3 view = CameraRig.ViewTransform.forward, me = Player.transform.position, at = point - me, middle = it.FocusPoint - me;
-            float yaw = Mathf.Atan2(view.x, view.z) * Mathf.Rad2Deg;
+            float yaw = Mathf.Atan2(view.x, view.z) * Mathf.Rad2Deg, pitch = Mathf.Asin(Mathf.Clamp(view.y, -1f, 1f)) * Mathf.Rad2Deg;
             KeyTarget kind = KindOf(it);
-            return ReachRules.Meant(kind, yaw, at.x, at.z) || ReachRules.Meant(kind, yaw, middle.x, middle.z);
+            return ReachRules.Meant(kind, yaw, pitch, at.x, at.z, top - me.y) || ReachRules.Meant(kind, yaw, pitch, middle.x, middle.z, top - me.y);
         }
     }
 }

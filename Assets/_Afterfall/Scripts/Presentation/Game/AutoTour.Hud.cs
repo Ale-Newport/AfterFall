@@ -85,6 +85,7 @@ namespace Afterfall.Presentation
             }
             Check(s.SetWaypoint(goal.Center, goal.Name).Ok, $"Waypoint at {goal.Name}, {Vec3.DistanceXZ(goal.Center, me):0} m away");
             yield return Until(() => s.Routes.Route != null, P(20f));
+            HudOntoTheRoad(s);
             Vector3 to = goal.Center.ToUnity() - home;
             float bearing = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
             foreach ((string name, float turn, float pitch) in new[] { ("ahead", 0f, 6f), ("right", 70f, 6f), ("behind", 180f, 6f), ("corner", -38f, -30f), ("corner_right", 38f, -30f) })
@@ -92,6 +93,7 @@ namespace Afterfall.Presentation
                 gc.CameraRig.Look(bearing + turn, pitch);
                 yield return Seconds(0.8f);
                 HudCorner(gc, "Waypoint " + name);
+                if (pitch < -20f) Check(!(gc.CurrentPrompt ?? "").Contains("Demolish"), $"Looking up into the sky nothing on the ground is offered: {gc.CurrentPrompt ?? "nothing"}");
                 yield return Capture("hud_01_waypoint_" + name);
             }
 
@@ -133,6 +135,23 @@ namespace Afterfall.Presentation
             yield return Until(() => !gc.Teleporting, P(60f));
             s.ClearWaypoint();
             yield return Seconds(1f);
+        }
+
+        /// <summary>From open country the line under the minimap begins with the turn onto the road, if the way bends there at all.</summary>
+        private void HudOntoTheRoad(GameSession s)
+        {
+            RoadRoute way = s.Routes.Route;
+            float off = way.Points.Count > 2 ? way.Along[1] : 0f;
+            if (way.Direct || off < 15f)
+            {
+                Line($"The way begins on a road ({off:0} m to it)");
+                return;
+            }
+            Vec3 a = way.Points[1] - way.Points[0], b = way.Points[2] - way.Points[1];
+            float bend = Vector2.Angle(new Vector2(a.X, a.Z), new Vector2(b.X, b.Z));
+            s.Routes.Guide(out string turn, out string _);
+            bool told = way.NextTurn(0f, out RouteTurn first) && Mathf.Abs(first.Along - off) < 1f;
+            Check(told || bend < 45f, $"The way leads {off:0} m across country to the road and bends by {bend:0} degrees there: \"{turn}\"");
         }
 
         // ------------------------------------------------------------------ names over a settlement, messages, a placement
@@ -212,6 +231,8 @@ namespace Afterfall.Presentation
             gc.Build.Begin(foundation);
             yield return Seconds(0.6f);
             Check(gc.Build.Doing == "Placing Wooden Foundation" && HudShown(gc.Ui.Hud.Root, "hud-placement").Count == 1, $"The panel of the placement says \"{gc.Build.Doing}\"");
+            string inTheWay = gc.Build.LastResult == null ? "" : string.Join(" ", gc.Build.LastResult.Reasons);
+            Check(!inTheWay.Contains("scenery"), $"What is in its way among machines and people has a name: \"{inTheWay}\"");
             yield return Capture("hud_13_placing");
             gc.Build.Cancel();
             yield return Seconds(0.2f);

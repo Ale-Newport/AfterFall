@@ -11,8 +11,8 @@ namespace Afterfall.Presentation
 {
     /// <summary>
     /// The outsides of houses from near by: the drawn stand-in and the real building through the same cameras, for a detached
-    /// house, a terrace, one with guards outside its upper windows, a broken window and an open one, flats with a fire escape and
-    /// a warehouse; the arrival shelter; and a floor laid over plants.
+    /// house, a terrace, one with guards outside its upper windows, a broken window and an open one, flats with a fire escape,
+    /// a warehouse and a church; the arrival shelter; and a floor laid over plants.
     /// </summary>
     public sealed partial class AutoTour
     {
@@ -50,9 +50,10 @@ namespace Afterfall.Presentation
                 .OrderByDescending(b => Mathf.Min(Room(b, b.Size.X * 0.5f + 3f, b.Size.Z * 0.5f + 9f), 4f)).FirstOrDefault();
             PropPlacement flats = town.Where(b => Finish(b) < 3 && BuildingPlans.ShapeOf(b).Floors >= 4 && BuildingPlans.ShapeOf(b).Floors <= 8 && (Programme)(b.Variant >> 4) is Programme.Flats or Programme.Hotel)
                 .OrderByDescending(b => Mathf.Min(Room(b, 5f, -b.Size.Z * 0.5f - 14f), 5f)).FirstOrDefault();
-            PropPlacement shed = town.Where(b => BuildingPlans.ShapeOf(b).Facade == "corrugated").OrderByDescending(b => Mathf.Min(Room(b, b.Size.X * 0.5f + 4f, b.Size.Z * 0.5f + 8f), 4f)).FirstOrDefault();
+            PropPlacement shed = town.Where(b => BuildingPlans.ShapeOf(b).Facade == BuildingPlans.Sheeting).OrderByDescending(b => Mathf.Min(Room(b, b.Size.X * 0.5f + 4f, b.Size.Z * 0.5f + 8f), 4f)).FirstOrDefault();
+            PropPlacement church = town.Where(b => b.Kind == "city_church").OrderByDescending(b => Mathf.Min(Room(b, b.Size.X * 0.5f + 5f, b.Size.Z * 0.5f + 7f), 4f)).FirstOrDefault();
 
-            foreach (var (name, block) in new[] { ("house", semi), ("terrace", boards), ("guarded", guarded), ("flats", flats), ("warehouse", shed) })
+            foreach (var (name, block) in new[] { ("house", semi), ("terrace", boards), ("guarded", guarded), ("flats", flats), ("warehouse", shed), ("church", church) })
             {
                 Check(block != null, $"Found a {name} to look at");
                 if (block == null) continue;
@@ -76,14 +77,30 @@ namespace Afterfall.Presentation
                         gc.Session.Events.Publish(new WindowChanged(window.Key, window == broken ? WindowChange.Broken : WindowChange.Opened, placed.ToWorld(window.X, window.Z, window.Floor)));
                     }
                 }
-                foreach (var (label, away) in new[] { ("far", 110f), ("near", 9f) })
+                foreach (var (label, away) in new[] { ("far", 110f), ("shell", 34f), ("near", 9f) })
                 {
+                    // Its outside stands but not its rooms: the same windows as before and after. No facade paints those of these two.
+                    bool shell = label == "shell";
+                    if (shell && name != "warehouse" && name != "church") continue;
                     Vec3 spot = placed.ToWorld(at, (name == "flats" ? -1f : 1f) * (hz + away), 0);
+                    if (shell)
+                    {
+                        // To whichever side the survivor is not put into another house, and so elsewhere.
+                        (float X, float Z) open = new[] { (at, hz + away), (hx + away, 0f), (-hx - away, 0f), (at, -hz - away) }.OrderByDescending(o => Mathf.Min(Room(block, o.Item1, o.Item2), 4f)).First();
+                        spot = placed.ToWorld(open.X, open.Z, 0);
+                    }
                     yield return Visit(gc, layout.Ground(spot.X, spot.Z).ToUnity(), plan.Name);
                     if (label == "near") yield return Until(() => gc.CityBuildings.BuildingAt(On(0f, 0f, 1f), out _) != null, 20f);
                     yield return Seconds(2f);
                     Line($"{name} {label}: {plan.Id}, finish {Finish(block)}, garden {block.Garden:0.0}, real {gc.CityBuildings.BuildingAt(On(0f, 0f, 1f), out _) != null}");
+                    if (shell)
+                    {
+                        placed.ToPlan(gc.Session.Player.Position, out float px, out float pz, out _);
+                        float off = new Vector2(Mathf.Max(0f, Mathf.Abs(px) - hx), Mathf.Max(0f, Mathf.Abs(pz) - hz)).magnitude;
+                        Check(off > 23f && off < CityBuildingViews.BuildRadius - 1f && gc.CityBuildings.BuildingAt(On(0f, 0f, 1f), out _) != null, $"The {name} stands without its rooms, {off:0} m away");
+                    }
                     if (name == "flats") Aim(gc, On(5f, -hz - 14f, 1.8f), On(0f, -hz, plan.Floors * 1.7f), 66f);
+                    else if (name == "church") Aim(gc, On(hx + 5f, hz + 7f, 1.9f), On(hx, hz * 0.4f, 3.6f), 66f);
                     else Aim(gc, On(hx + 3f, hz + 9f, 1.9f), On(0f, hz, 2.7f), 61f);
                     yield return Seconds(1.2f);
                     yield return Capture($"fronts_{name}_{label}");

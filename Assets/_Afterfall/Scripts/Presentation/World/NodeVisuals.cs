@@ -102,7 +102,7 @@ namespace Afterfall.Presentation
         {
             Shapes.Mesh(root, belongings ? "Backpack" : "Sack", MeshFactory.NatureDrop(belongings), MaterialLibrary.Surface(Art.Surface.Fabric, new Color(0.78f, 0.74f, 0.66f)), Vector3.zero);
             if (belongings)
-                Shapes.Part(root, "Beacon", MeshFactory.Cylinder(6), MaterialLibrary.Emissive(new Color(0.4f, 0.7f, 1f), new Color(0.3f, 0.6f, 1f) * 2f), Vector3.zero, new Vector3(0.12f, 30f, 0.12f), null, false);
+                Shapes.Part(root, "Beacon", MeshFactory.Cylinder(6), MaterialLibrary.Emissive(new Color(0.03f, 0.12f, 0.4f), new Color(0.03f, 0.25f, 1.2f)), Vector3.zero, new Vector3(0.12f, 30f, 0.12f), null, false);
             Collider(root, new Vector3(0, 0.4f, 0), new Vector3(1f, 0.8f, 1f), true);
         }
 
