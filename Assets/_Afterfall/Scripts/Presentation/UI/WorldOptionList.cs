@@ -104,6 +104,13 @@ namespace Afterfall.Presentation.UI
             return false;
         }
 
+        /// <summary>Scrolls the list a rule stands in until it is in sight (the scripted tour).</summary>
+        internal void ScrollTo(string label)
+        {
+            Row row = _rows.Find(r => r.Option.Label == label);
+            if (row != null) GetFirstAncestorOfType<ScrollView>()?.ScrollTo(row.Root);
+        }
+
         public void Refresh()
         {
             GameSettings now = _now(), preset = _preset();

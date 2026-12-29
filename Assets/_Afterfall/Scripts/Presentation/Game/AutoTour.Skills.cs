@@ -42,8 +42,9 @@ namespace Afterfall.Presentation
             yield return Capture("01b_new_game_sandbox");
             var rules = screen.Q<WorldOptionList>();
             Check(rules != null && rules.Changed == 0, "The sandbox starts as the difficulty has it");
-            Check(rules != null && rules.Pick("How many infected", 4) && rules.Pick("Learning", 4) && rules.Changed == 2, "Two rules changed are marked as changed");
+            Check(rules != null && rules.Pick(OneRule, 4) && rules.Pick(OtherRule, 3) && rules.Changed == 2, "Two rules changed are marked as changed");
             yield return Seconds(0.3f);
+            yield return ChangedRules(rules);
             yield return Capture("01b_new_game_sandbox_changed");
 
             // The largest interface scale leaves the least room (1200 × 675 at any 16:9 resolution, less than 1280 × 720 has).
@@ -53,10 +54,25 @@ namespace Afterfall.Presentation
                 screen.ShowPage(page);
                 yield return Seconds(0.3f);
                 CheckFits(screen, $"New Game page {page + 1} at interface scale 1.6");
+                if (page == 2) yield return ChangedRules(rules);
                 yield return Capture($"01b_new_game_large_{page + 1}");
             }
             ui.ApplyScale(_boot.Settings.UiScale);
             yield return Seconds(0.2f);
+        }
+
+        // They stand one after the other, so that one picture shows both marks.
+        private const string OneRule = "How many infected", OtherRule = "How hard they hit";
+
+        /// <summary>Brings the two rules that were changed into sight.</summary>
+        private IEnumerator ChangedRules(WorldOptionList rules)
+        {
+            foreach (string rule in new[] { OtherRule, OneRule })
+            {
+                rules?.ScrollTo(rule);
+                yield return null;
+                yield return null;
+            }
         }
 
         /// <summary>Everything in sight lies inside the screen, and nothing sticks out sideways where it could not be scrolled to.</summary>
