@@ -176,7 +176,8 @@ namespace Afterfall.Presentation
                 Near n = _best[count];
                 float weight = night * Mathf.Clamp01((n.Score - last) / Mathf.Max(1e-6f, n.Score * 0.35f));
                 _at[count] = n.World.FromWorld();
-                _along[count] = new Vector4(n.Along.x, n.Tall, n.Along.z, n.Tall > 0f ? 1f : 0f);
+                // Above zero for a front, and how much of it burns and shows.
+                _along[count] = new Vector4(n.Along.x, n.Tall, n.Along.z, n.Tall > 0f ? Mathf.Clamp(n.Worth * weight * 0.25f, 0.001f, 1f) : 0f);
                 _light[count] = n.Light * weight;
             }
             Shown = count;

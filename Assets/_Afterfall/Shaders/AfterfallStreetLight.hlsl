@@ -116,7 +116,7 @@ half3 AfterfallFarStreetLight(float3 positionWS, float up, half power)
 
 float _AfterfallMirrorCount;
 float4 _AfterfallMirrorAt[AF_MIRRORS];    // where a lamp, a shop's front, a signal or a fire is
-float4 _AfterfallMirrorAlong[AF_MIRRORS]; // of a front half its length along the street (xz) and half its height (y), w: 1; zero for a point
+float4 _AfterfallMirrorAlong[AF_MIRRORS]; // of a front half its length along the street (xz) and half its height (y), w: how much of it shows, above 0; zero for a point
 float4 _AfterfallMirrorLight[AF_MIRRORS]; // a point's strength; what the windows or the letters of a front shine with
 float4 _AfterfallMirrorSides[32];         // for two of 64 sides of the camera each: the lights that can show there, sixteen bits a number (MirrorSides.cs)
 
@@ -131,9 +131,11 @@ float AfterfallFilled(float off, float wide, float scatter)
 
 // The lamps of the street on a film of water: each the bright middle of its mirror image, drawn out towards the eye as a rough mirror
 // does at a flat angle. The windows of a shop are no point but a wall of light: the film shows as much of them as they fill of what it
-// mirrors, so it is never brighter than they are (WetStreak.cs). rough: the square of the perceptual roughness.
-half3 AfterfallWetStreaks(float3 positionWS, float3 normalWS, float3 viewWS, float rough)
+// mirrors, so it is never brighter than they are (WetStreak.cs). rough: the square of the perceptual roughness. shop: how much of what
+// this place mirrors is a shop within a few metres, 0 to 1. Its windows stand for the lamps behind them.
+half3 AfterfallWetStreaks(float3 positionWS, float3 normalWS, float3 viewWS, float rough, out half shop)
 {
+    shop = 0.0h;
     float3 sum = 0.0, mirrored = reflect(-viewWS, normalWS);
     float2 towards = -viewWS.xz / max(length(viewWS.xz), 1e-4);
     float level = max(length(mirrored.xz), 1e-4), climb = mirrored.y / level;
@@ -167,7 +169,11 @@ half3 AfterfallWetStreaks(float3 positionWS, float3 normalWS, float3 viewWS, flo
         if (aside >= 1.0 || over <= 0.0 || dot(to.xz, towards) < 0.0) continue;
         aside = 1.0 - aside;
         float shown;
-        if (front) shown = filled * glossy;
+        if (front)
+        {
+            shown = filled * glossy;
+            shop = max(shop, (half)(aside * aside * along.w * saturate(2.0 - dot(to, to) / 36.0)));
+        }
         else
         {
             float d2 = dot(to, to), nl = over * rsqrt(d2);

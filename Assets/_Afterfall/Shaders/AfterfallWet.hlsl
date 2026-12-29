@@ -207,6 +207,7 @@ void AfterfallWetGround(float3 positionWS, half3 groundNormal, half sealedness,
     {
         half wet = _AfterfallWet * AfterfallExposure(positionWS);
         albedo *= lerp(1.0h, lerp(0.7h, 0.62h, sealedness), wet);
+        half dry = smoothness;
         smoothness = lerp(smoothness, max(smoothness, lerp(0.3h, 0.6h, sealedness)), wet);
         // The film fills the grain and levels the edges of cracks, which would sparkle otherwise.
         normalWS = normalize(lerp(normalWS, groundNormal, 0.5h * sealedness * wet));
@@ -216,7 +217,10 @@ void AfterfallWetGround(float3 positionWS, half3 groundNormal, half sealedness,
         if (_AfterfallMirrorCount > 0 && sealedness * wet > 0.03h)
         {
             float3 eye = normalize(_WorldSpaceCameraPos - positionWS), film = normalize(lerp(normalWS, groundNormal, 0.45h));
-            emission += AfterfallWetStreaks(positionWS, film, eye, lerp(0.18, 0.1, wet)) * (sealedness * wet);
+            half shop;
+            emission += AfterfallWetStreaks(positionWS, film, eye, lerp(0.18, 0.1, wet), shop) * (sealedness * wet);
+            // The real lamp of a shop is a point, though, and would shine in the film once more as a spot brighter than all its windows.
+            smoothness = lerp(smoothness, dry, shop);
         }
 
         UNITY_BRANCH
