@@ -4,6 +4,7 @@ using Afterfall.Domain.Colony;
 using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Presentation.Art;
 using UnityEngine;
 using UnityEngine.AI;
 using EntityId = Afterfall.Core.EntityId;
@@ -33,9 +34,6 @@ namespace Afterfall.Presentation
         public Vector3 FocusPoint => Abed ? _sleeper.Middle : transform.position + Vector3.up * 1.4f;
         public bool OnNavMesh => Agent != null && Agent.enabled && Agent.isOnNavMesh;
 
-        /// <summary>The models of the bodies of <see cref="PersonLook"/>.</summary>
-        private static readonly string[] Bodies = { "survivor_f", "colonist_m", "colonist_f2", "colonist_m2", "colonist_f", "colonist_m3", "colonist_f3" };
-
         private static readonly Color[] Satchels = { new Color(0.4f, 0.33f, 0.24f), new Color(0.2f, 0.22f, 0.27f), new Color(0.31f, 0.2f, 0.13f), new Color(0.33f, 0.35f, 0.26f) };
 
         /// <summary>
@@ -47,9 +45,12 @@ namespace Afterfall.Presentation
             int body = PersonLook.Body(look);
             HumanoidRig.Palette p = Figure(body % 2 == 1 ? 1 : body % 4 == 0 ? 0 : 2);
             if (!CharacterModels.Enabled || !CharacterModels.Available) return p;
-            p.Variant = CharacterModels.VariantOf(Bodies[body], p.Female, PersonLook.Tint(look));
-            p.Satchel = look % 3 == 0;
-            if (p.Satchel) p.Accent = Satchels[look / 3 % Satchels.Length];
+            p.Variant = CharacterModels.VariantOf(BodyCast.Looks[body], p.Female, PersonLook.Tint(look));
+            p.OtherShirt = PersonLook.OtherShirt(look);
+            // The other shirt changes nothing else about them.
+            int number = PersonLook.Of(body, PersonLook.Tint(look));
+            p.Satchel = number % 3 == 0;
+            if (p.Satchel) p.Accent = Satchels[number / 3 % Satchels.Length];
             return p;
         }
 

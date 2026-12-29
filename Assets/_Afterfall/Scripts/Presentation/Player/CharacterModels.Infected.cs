@@ -22,6 +22,9 @@ namespace Afterfall.Presentation
         /// </summary>
         private const int DyeTint = 16, BiteTint = 8;
 
+        /// <summary>Added to a tint of the living for the other shirt of their body (<see cref="HumanoidRig.Palette.OtherShirt"/>).</summary>
+        private const int OtherShirt = 64;
+
         private static readonly Color Grime = new Color(0.8f, 0.76f, 0.7f);
 
         /// <summary>Clothes with the blood of a bite, and what they are without it.</summary>
@@ -58,7 +61,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>The same tint with the blood of a bite. Whoever wears a dye has blood enough on it.</summary>
-        public static int Stained(int tint) => (tint & 255) < BiteTint ? tint + BiteTint : tint;
+        public static int Stained(int tint) => (tint & (OtherShirt - 1)) < BiteTint ? tint + BiteTint : tint;
 
         /// <summary>Height on the screen from which a survivor's body shows its full face on an infected (about five metres away).</summary>
         private const float FaceHeight = 0.3f;
@@ -241,20 +244,20 @@ namespace Afterfall.Presentation
             if (p.Kind >= HumanoidRig.BodyKind.Police) return UniformTint + (p.Kind - HumanoidRig.BodyKind.Police);
             if (!string.IsNullOrEmpty(p.Model)) return DyeTint + (p.Runner ? Soaked : ((p.Dye % Soaked) + Soaked) % Soaked);
             int own = ((p.Variant % ClothTints.Length) + ClothTints.Length) % ClothTints.Length;
-            return p.Bitten ? Stained(own) : own;
+            return (p.Bitten ? Stained(own) : own) | (p.OtherShirt ? OtherShirt : 0);
         }
 
         /// <summary>The tint of what has no dyed texture (shoes and hats of the dyed outfits too).</summary>
         private static Color ClothTint(int index) => index >= UniformTint ? Uniforms[index - UniformTint] : index == DyeTint + Soaked ? SoakedCloth : ClothTints[index % DyeTint % BiteTint % ClothTints.Length];
 
         /// <summary>A suit's texture in one of the dyes or with the blood of a bite, or null where there is none. Uniforms are dyed over a light one of their own.</summary>
-        private static Texture2D Dyed(Part part, int tint)
+        private static Texture2D Dyed(Part part, int tint, bool other)
         {
             const string plain = "_diffuse";
             if (tint < BiteTint || part.kind != "cloth" || !part.albedo.EndsWith(plain, StringComparison.Ordinal) || part.albedo.IndexOf("suit", StringComparison.Ordinal) < 0) return null;
             string suit = Folder + part.albedo.Substring(0, part.albedo.Length - plain.Length) + "_";
             if (tint == ArmyTint) return Resources.Load<Texture2D>(suit + "army");
-            if (tint < DyeTint) return Resources.Load<Texture2D>(suit + "bitten");
+            if (tint < DyeTint) return Resources.Load<Texture2D>((other ? Folder + part.other + "_" : suit) + "bitten");
             Texture2D uniform = tint >= UniformTint ? Resources.Load<Texture2D>(suit + "uniform") : null;
             return uniform != null ? uniform : Resources.Load<Texture2D>(suit + Dyes[tint >= UniformTint ? 0 : tint - DyeTint]);
         }
@@ -265,7 +268,11 @@ namespace Afterfall.Presentation
             foreach (string[] set in new[] { SurvivorsMale, SurvivorsFemale })
                 for (int i = set == SurvivorsMale ? 1 : 0; i < set.Length; i++)
                     foreach (Part p in Load(set[i])?.parts ?? System.Array.Empty<Part>())
-                        if (p.kind == "cloth") MaterialFor(p, false, BiteTint);
+                        if (p.kind == "cloth")
+                        {
+                            MaterialFor(p, false, BiteTint);
+                            if (!string.IsNullOrEmpty(p.other)) MaterialFor(p, false, BiteTint | OtherShirt);
+                        }
             foreach (string[] set in Everybody)
                 foreach (string name in set)
                 {

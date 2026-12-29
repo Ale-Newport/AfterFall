@@ -260,8 +260,11 @@ namespace Afterfall.Presentation
             Check(open.Ok, $"Its {VehicleWords.TrunkDoor(def)}: {open.Message}");
             yield return Seconds(1.2f);
             gc.OpenVehicle(view, VehicleWindow.Mode.Cargo);
+            // A step up to it, and the hands go in.
+            yield return Until(() => gc.Player.Rig.Action == BodyAction.Search, 4f);
             yield return Seconds(1.2f);
             Check(gc.Ui.CurrentWindow is VehicleWindow, "Its cargo is shown beside the backpack");
+            HandsWithin(gc, view, false);
             yield return Capture(picture);
             gc.Ui.CloseWindow();
             yield return Seconds(0.3f);
@@ -269,8 +272,29 @@ namespace Afterfall.Presentation
             yield return Seconds(0.8f);
             yield return Capture(picture + "_overview");
             gc.Ui.CloseWindow();
-            s.Vehicles.SetTrunk(full.Id, false);
-            yield return Seconds(0.5f);
+            // Whoever stood between its doors steps back, and only then do they swing.
+            gc.VehicleAction(view, new VehicleView.Aimed(VehiclePart.Trunk), s.Vehicles.SetTrunk(full.Id, false));
+            yield return Until(() => view.Body.Lids.All(l => l.Share < 0.9f), 4f);
+            Vector3 stands = view.transform.InverseTransformPoint(gc.Player.transform.position);
+            float back = view.Figures.Tail - stands.z;
+            Check(back > view.Figures.LidSweep + 0.2f || back < 0f, $"They shut before the survivor, {back:0.00} m behind it, and not through them (they swing {view.Figures.LidSweep:0.00} m out)");
+            yield return Capture(picture + "_shutting");
+            yield return Seconds(0.8f);
+        }
+
+        /// <summary>Whether both hands are in the open trunk or load space, or under the hood, and not up at the lid or out at a door.</summary>
+        private void HandsWithin(GameController gc, VehicleView view, bool hood)
+        {
+            float skin = hood ? view.Figures.Nose : -view.Figures.Tail, least = float.MaxValue, highest = 0f, widest = 0f;
+            foreach (bool right in new[] { false, true })
+            {
+                Vector3 hand = view.transform.InverseTransformPoint(gc.Player.Rig.GripPoint(right));
+                least = Mathf.Min(least, skin - (hood ? hand.z : -hand.z));
+                highest = Mathf.Max(highest, hand.y);
+                widest = Mathf.Max(widest, Mathf.Abs(hand.x));
+            }
+            float edge = hood ? view.Figures.BonnetHand.Y + 0.15f : view.Figures.LidLow + 0.4f;
+            Check(gc.Player.Rig.Action == BodyAction.Search && least > 0.05f && highest < edge && widest < view.Figures.Side, $"Both hands are {(hood ? "under the hood" : "in the " + VehicleWords.Cargo(view.Def))} of the {FleetWord(view.Def)}: at least {least * 100f:0} cm in over the edge, {highest:0.00} m up, {widest:0.00} m from the middle");
         }
 
         // ------------------------------------------------------------------ light bars at night

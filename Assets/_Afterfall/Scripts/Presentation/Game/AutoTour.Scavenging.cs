@@ -107,6 +107,13 @@ namespace Afterfall.Presentation
                 string key = wooden.Key;
                 int planks = bag.Count("planks");
                 StandAndLook(gc, RoomSpot(gc, house, wooden.FocusPoint, 1.1f), wooden.FocusPoint);
+                // The key takes apart only what the crosshair is on.
+                yield return Until(() =>
+                {
+                    AimAt(gc, wooden.FocusPoint);
+                    return (gc.CurrentPrompt ?? "").Contains("Take apart");
+                }, 5f);
+                Check((gc.CurrentPrompt ?? "").Contains("Take apart"), $"With the crosshair on it, it can be taken apart: {gc.CurrentPrompt ?? "nothing"}");
                 yield return Seconds(0.5f);
                 yield return Capture("sc06_table");
                 gc.ScriptedHold = Held.TakeApart;
@@ -235,18 +242,33 @@ namespace Afterfall.Presentation
             if (alarm == null) yield break;
             Vector3 panel = alarm.Position.ToUnity();
             StandAndLook(gc, panel + Quaternion.Euler(0f, alarm.Yaw, 0f) * Vector3.forward * 1.2f + Vector3.down * 1.4f, panel);
-            yield return Seconds(1f);
-            Line("At the panel: " + gc.CurrentPrompt);
-            yield return Capture("sc18_alarm_panel");
-            float t = 0f;
-            OpResult quiet = OpResult.Fail("none", "");
-            while (w.Alarms.Count > 0 && t < 12f)
+            // Over the shoulder the crosshair passes beside a thing so small, and the body has to turn to it too.
+            yield return Until(() =>
             {
-                quiet = s.SilenceAlarm(alarm.Key, Time.deltaTime);
+                AimAt(gc, panel);
+                gc.Player.FaceAim();
+                return (gc.CurrentPrompt ?? "").Contains("Silence");
+            }, 5f);
+            Check((gc.CurrentPrompt ?? "").Contains("Silence"), "At the panel: " + (gc.CurrentPrompt ?? "nothing"));
+            yield return Seconds(0.5f);
+            yield return Capture("sc18_alarm_panel");
+            // What the held key calls, as often as it does.
+            AlarmPanel box = Object.FindObjectsByType<AlarmPanel>(FindObjectsSortMode.None).OrderBy(p => (p.FocusPoint - panel).sqrMagnitude).FirstOrDefault();
+            float t = 0f, tick = 0f;
+            bool hands = false;
+            while (box != null && w.Alarms.Count > 0 && t < 12f)
+            {
                 t += Time.deltaTime;
+                tick += Time.deltaTime;
+                if (tick >= 0.25f)
+                {
+                    box.InteractHeld(gc, tick);
+                    tick = 0f;
+                }
+                hands |= gc.Player.Rig.Action == BodyAction.Reach;
                 yield return null;
             }
-            Check(w.Alarms.Count == 0, $"Silenced it in {t:0.0} s: {quiet.Message}");
+            Check(w.Alarms.Count == 0 && hands, $"Silenced it in {t:0.0} s, the hand at it");
         }
 
         /// <summary>The buildings of the nine chunks around the starting house.</summary>

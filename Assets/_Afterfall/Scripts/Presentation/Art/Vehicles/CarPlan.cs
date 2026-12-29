@@ -91,6 +91,9 @@ namespace Afterfall.Presentation.Art
         /// <summary>A tailgate or rear door on the sheet of the cabin (stretch round from the middle of the back, height 0 to 1), and the panes in it.</summary>
         public Vector2[] LidHigh, LidPane;
         public Vector3 LidHinge, BonnetHinge;
+
+        /// <summary>How far a tailgate that is hinged at the roof swings up, in degrees: so far that whoever stands under it is clear of it.</summary>
+        public float HatchSwing = 82f;
         public LampPlan[] FrontLamps = Array.Empty<LampPlan>(), RearLamps = Array.Empty<LampPlan>();
         public Vector2[] Grille;
         public int GrilleBars = 5;

@@ -181,6 +181,7 @@ namespace Afterfall.Presentation
             PlaceReadingHands();
             PlacePouringHand();
             PlaceLowHands();
+            PlaceHandsWithin();
             SlideShaft();
             _fkChest = _chest.localRotation;
             _fkArmL = _armL.localRotation;
@@ -266,6 +267,7 @@ namespace Afterfall.Presentation
             if (right && _heldItem.Length > 0) return 0.85f;
             if (_act == BodyAction.Pour) return 0.2f;
             if (HeldOpen(right, out float open)) return open;
+            if (WithinPlace) return 0.4f;
             float hold = right ? _ikWeightR : _ikWeightL;
             if (_act == BodyAction.Punch) return Mathf.Lerp(relaxed, 0.95f, _actWeight);
             return Mathf.Lerp(relaxed, 0.82f, hold);

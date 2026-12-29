@@ -98,8 +98,8 @@ namespace Afterfall.Presentation
             switch (a.Part)
             {
                 case VehiclePart.Door: return DoorHandle(a.Door);
-                case VehiclePart.Trunk: return Lip(_body.Lids.Length > 0 ? _body.Lids[0] : null, Figures.LidHand);
-                case VehiclePart.Hood: return Lip(_body.Bonnet, Figures.BonnetHand);
+                case VehiclePart.Trunk: return Lip(_body.Lids.Length > 0 ? _body.Lids[0] : null, Figures.LidHand, 1.95f);
+                case VehiclePart.Hood: return Lip(_body.Bonnet, Figures.BonnetHand, 1.8f);
                 case VehiclePart.FuelFiller: return transform.TransformPoint(Figures.Filler.Local());
                 case VehiclePart.Glovebox: return transform.TransformPoint(Figures.Glovebox.Local());
                 default: return transform.TransformPoint(new Vector3(0f, 0.9f, 0f));
@@ -130,6 +130,29 @@ namespace Afterfall.Presentation
             return true;
         }
 
+        /// <summary>
+        /// Where somebody on foot at <paramref name="from"/> steps to work with both hands in the open trunk or load space, on the bed or
+        /// rack, or under the open hood, by way of <paramref name="by"/> if the body or an open door is between; <paramref name="hold"/>
+        /// is the place for the hands. False for any other part, and while it is shut.
+        /// </summary>
+        public bool ReachOver(VehiclePart part, Vector3 from, out Vector3 spot, out Vector3? by, out System.Func<HandHold> hold)
+        {
+            spot = from;
+            by = null;
+            hold = null;
+            VehicleState v = State;
+            bool hood = part == VehiclePart.Hood;
+            if (v == null || !(hood ? Def.HasHood && v.HoodOpen : part == VehiclePart.Trunk && (v.TrunkOpen || Def.Cargo != VehicleCargo.Trunk))) return false;
+            System.Numerics.Vector3 to = Art.CarReach.Over(Figures, hood, v.TrunkOpen, PlayerCharacter.BodyRadius, transform.InverseTransformPoint(from).ToNumerics(), out System.Numerics.Vector3 hand, out System.Numerics.Vector3? round);
+            if (round.HasValue) by = transform.TransformPoint(round.Value.Local());
+            spot = transform.TransformPoint(to.Local());
+            Vector3 at = hand.Local(), inward = new Vector3(0f, -0.5f, hood ? -1f : 1f).normalized;
+            HandHold last = default;
+            // The search goes on while its window is open, and the vehicle may be gone before that shuts.
+            hold = () => this == null ? last : (last = new HandHold(transform.TransformPoint(at), -transform.up, transform.TransformDirection(inward)));
+            return true;
+        }
+
         /// <summary>Whether somebody at <paramref name="at"/> stands in the opening of a door that is to be shut; <paramref name="clear"/> is where its leaf passes them.</summary>
         public bool InTheWayOf(int door, Vector3 at, out Vector3 clear)
         {
@@ -137,6 +160,17 @@ namespace Afterfall.Presentation
             VehicleState v = State;
             if (v == null || v.DoorOpen(door) || door < 0 || door >= Figures.Doors.Length || _doorAngles[door] < DoorOpenDegrees * 0.5f) return false;
             if (!Art.CarReach.Swept(Figures, Figures.Doors[door], DoorOpenDegrees, PlayerCharacter.BodyRadius, transform.InverseTransformPoint(at).ToNumerics(), out System.Numerics.Vector3 spot)) return false;
+            clear = transform.TransformPoint(spot.Local());
+            return true;
+        }
+
+        /// <summary>Whether somebody at <paramref name="at"/> stands where the lid, tailgate or rear doors pass that are to be shut; <paramref name="clear"/> is out of their way.</summary>
+        public bool UnderTheLid(Vector3 at, out Vector3 clear)
+        {
+            clear = at;
+            VehicleState v = State;
+            if (v == null || v.TrunkOpen || _body.Lids.Length == 0 || _body.Lids[0].Share < 0.5f) return false;
+            if (!Art.CarReach.UnderLid(Figures, PlayerCharacter.BodyRadius, transform.InverseTransformPoint(at).ToNumerics(), out System.Numerics.Vector3 spot)) return false;
             clear = transform.TransformPoint(spot.Local());
             return true;
         }
@@ -151,13 +185,13 @@ namespace Afterfall.Presentation
             return side.normalized;
         }
 
-        /// <summary>Where a hand takes a lid; the edge it shuts against while the lid is up out of reach.</summary>
-        private Vector3 Lip(Bodywork.Flap flap, System.Numerics.Vector3 hand)
+        /// <summary>Where a hand takes a lid; the edge it shuts against while the lid is up out of reach, above <paramref name="high"/>.</summary>
+        private Vector3 Lip(Bodywork.Flap flap, System.Numerics.Vector3 hand, float high)
         {
             Vector3 shut = transform.TransformPoint(hand.Local());
             if (flap == null || flap.Share == 0f) return shut;
             Vector3 now = On(flap, hand);
-            return now.y - transform.position.y < 1.8f ? now : shut;
+            return now.y - transform.position.y < high ? now : shut;
         }
 
         /// <summary>
@@ -168,6 +202,9 @@ namespace Afterfall.Presentation
         {
             if (door >= 0 && door < _doorLatch.Length) _doorLatch[door] = seconds;
         }
+
+        /// <summary>Holds the lid, tailgate or rear doors where they are for <paramref name="seconds"/>, as <see cref="LatchDoor"/> does a door.</summary>
+        public void LatchLid(float seconds) => _lidLatch = seconds;
 
         /// <summary>The driver's holds on the wheel, or on a quad bike's grips; they follow the steering (<see cref="Art.CarGrips"/>).</summary>
         public void SteeringHolds(out HandHold left, out HandHold right)

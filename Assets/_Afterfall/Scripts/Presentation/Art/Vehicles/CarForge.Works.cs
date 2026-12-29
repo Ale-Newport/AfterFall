@@ -228,11 +228,12 @@ namespace Afterfall.Presentation.Art
             body.Mesh.Add(Lathe(new[] { V(0f, 0.053f), V(0.05f, 0.051f) }, Near ? 16 : 8).Moved(Set(lamp, 0f, -90f)).Dress(CarPlans.Bowl));
             body.Mesh.Add(Rod(lamp, V(lamp.X + 0.08f, 1.0f, 0.82f), 0.01f, 6).Dress(CarPlans.Black));
             if (!Near) return;
-            // Behind the front seats a grid; between them the radio.
-            float at = p.Seat.Z - 0.5f, w = p.SideAt(1.1f, at) - 0.1f, low = p.FloorY + 0.35f, high = p.RoofAt(0.5f, at) - 0.07f;
-            foreach (float y in new[] { low, high }) body.Mesh.Add(Rod(V(-w, y, at), V(w, y, at), 0.014f, 6).Dress(CarPlans.Black));
-            for (int i = 0; i <= 14; i++) body.Mesh.Add(Rod(V(-w + i * w / 7f, low, at), V(-w + i * w / 7f, high, at), i % 7 == 0 ? 0.013f : 0.0035f, 5, false).Dress(CarPlans.Black));
-            for (int i = 1; i < 8; i++) body.Mesh.Add(Rod(V(-w, low + (high - low) * i / 8f, at), V(w, low + (high - low) * i / 8f, at), 0.0035f, 5, false).Dress(CarPlans.Black));
+            // Behind the front seats a grid, as much narrower at its top as the cabin is there; between them the radio.
+            float at = p.Seat.Z - 0.5f, low = p.FloorY + 0.35f, high = p.RoofAt(0.5f, at) - 0.07f, foot = p.SideAt(1.1f, at) - 0.1f, head = p.SideAt(high, at) - 0.1f;
+            float Half(float share) => foot + (head - foot) * share;
+            foreach (float up in new[] { 0f, 1f }) body.Mesh.Add(Rod(V(-Half(up), low + (high - low) * up, at), V(Half(up), low + (high - low) * up, at), 0.014f, 6).Dress(CarPlans.Black));
+            for (int i = -7; i <= 7; i++) body.Mesh.Add(Rod(V(foot * i / 7f, low, at), V(head * i / 7f, high, at), i % 7 == 0 ? 0.013f : 0.0035f, 5, false).Dress(CarPlans.Black));
+            for (int i = 1; i < 8; i++) body.Mesh.Add(Rod(V(-Half(i / 8f), low + (high - low) * i / 8f, at), V(Half(i / 8f), low + (high - low) * i / 8f, at), 0.0035f, 5, false).Dress(CarPlans.Black));
             body.Mesh.Add(Box(V(0f, p.FloorY + 0.36f, p.DashZ - 0.02f), V(0.19f, 0.07f, 0.16f), 0.008f).Dress(CarPlans.Black));
             body.Mesh.Add(Box(V(0f, p.FloorY + 0.365f, p.DashZ - 0.1015f), V(0.12f, 0.03f, 0.003f), 0f).Dress(new Coat(CarStuff.Dial, 0.35f, 0.12f, 0.02f)));
         }

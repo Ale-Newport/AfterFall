@@ -289,11 +289,11 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Takes the camera off the survivor's shoulder, and the survivor and the instruments off the screen, for pictures of the
-        /// world itself; and puts them back.
+        /// world itself; and puts them back. At the wheel the survivor stays: a car that drives with nobody in it is no picture of it.
         /// </summary>
         private static void Film(GameController gc, bool on)
         {
-            gc.Player.Rig.SetVisible(!on);
+            gc.Player.Rig.SetVisible(!on || gc.Player.Vehicle != null);
             gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = !on;
             gc.Ui.Hud.Root.visible = gc.Ui.OverlayLayer.parent.visible = !on;
         }

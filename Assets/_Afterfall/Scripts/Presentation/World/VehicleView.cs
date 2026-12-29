@@ -30,6 +30,7 @@ namespace Afterfall.Presentation
         private float _restReport, _crashCooldown, _upsideDown;
         private float _doorHold;
         private float[] _doorLatch = new float[0];
+        private float _lidLatch;
         private Collider[] _colliders;
         private bool _settled, _waitingForTerrain;
         private Vector3 _waitingOffset;
@@ -222,7 +223,8 @@ namespace Afterfall.Presentation
                 _body.Stand(_body.Doors[i], _doorAngles[i] / DoorOpenDegrees);
             }
             Swing(_body.Bonnet, v.HoodOpen, 90f * dt);
-            foreach (Bodywork.Flap lid in _body.Lids) Swing(lid, v.TrunkOpen, 130f * dt);
+            if (_lidLatch > 0f) _lidLatch -= dt;
+            else foreach (Bodywork.Flap lid in _body.Lids) Swing(lid, v.TrunkOpen, 130f * dt);
             Swing(_body.Glovebox, v.GloveboxOpen, 220f * dt);
             if (!_settled && !_rb.isKinematic && dist < 60f) SettleIfBlocked(v);
 

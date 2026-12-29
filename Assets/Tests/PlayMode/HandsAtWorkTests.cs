@@ -43,6 +43,55 @@ namespace Afterfall.Tests.PlayMode
             Assert.Greater(body.InverseTransformPoint(rig.GripPoint(true)).z, 0.35f, "before the knees and not between them");
         });
 
+        /// <summary>Places in trunks, load spaces and engine bays as somebody before their edge has them (height, and how far ahead): lower and farther off than the pose of a search reaches by itself.</summary>
+        [TestCase(0.81f, 0.7f, BodyAction.Search)]
+        [TestCase(0.75f, 0.71f, BodyAction.Search)]
+        [TestCase(0.61f, 0.74f, BodyAction.Search)]
+        [TestCase(1.03f, 0.76f, BodyAction.Search)]
+        [TestCase(0.78f, 0.73f, BodyAction.Search)]
+        [TestCase(0.78f, 0.73f, BodyAction.Repair)]
+        public void WorkingOverAnEdge_BothHandsAreBeyondIt(float up, float ahead, BodyAction action) => With((rig, body) =>
+        {
+            Vector3 place = body.TransformPoint(new Vector3(0f, up, ahead));
+            var hold = new HandHold(place, Vector3.down, body.TransformDirection(new Vector3(0f, -0.5f, 1f)).normalized);
+            rig.PlayAction(action, place, () => hold);
+            for (int i = 0; i < 60; i++) rig.Animate(0f, false, true, Dt);
+            for (int i = 0; i < 80; i++)
+            {
+                rig.Animate(0f, false, true, Dt);
+                Vector3 left = body.InverseTransformPoint(rig.GripPoint(false)), right = body.InverseTransformPoint(rig.GripPoint(true));
+                foreach (Vector3 hand in new[] { left, right })
+                {
+                    Assert.Greater(hand.z, ahead - 0.14f, "in over the edge, which is 17 cm nearer");
+                    Assert.That(hand.y, Is.InRange(up - 0.1f, up + 0.1f), "at that height, and not up at the lid");
+                }
+                Assert.That(right.x - left.x, Is.InRange(0.08f, 0.45f), "beside one another");
+            }
+        });
+
+        /// <summary>A wall right behind the car keeps them from its trunk: the arms are not drawn out after it.</summary>
+        [Test]
+        public void WorkOutOfReach_TheHandsStayBeforeTheBody([Values(1.4f, 2.2f)] float ahead) => With((rig, body) =>
+        {
+            Vector3 place = body.TransformPoint(new Vector3(0f, 0.8f, ahead));
+            var hold = new HandHold(place, Vector3.down, body.TransformDirection(new Vector3(0f, -0.5f, 1f)).normalized);
+            var free = new List<Vector3>();
+            foreach (bool held in new[] { false, true })
+            {
+                rig.StopAction();
+                for (int i = 0; i < 60; i++) rig.Animate(0f, false, true, Dt);
+                if (held) rig.PlayAction(BodyAction.Search, place, () => hold);
+                else rig.PlayAction(BodyAction.Search, place);
+                for (int i = 0; i < 90; i++) rig.Animate(0f, false, true, Dt);
+                foreach (bool right in new[] { false, true })
+                {
+                    Vector3 hand = body.InverseTransformPoint(rig.GripPoint(right));
+                    if (held) Assert.Less(Vector3.Distance(hand, free[right ? 1 : 0]), 0.12f, "as in any search");
+                    else free.Add(hand);
+                }
+            }
+        });
+
         [Test]
         public void Drinking_BothHandsGoIntoTheWater_AndThenToTheMouth() => With((rig, body) =>
         {

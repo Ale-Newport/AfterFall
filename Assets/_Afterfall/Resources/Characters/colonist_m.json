@@ -82,7 +82,8 @@
       "normal": "Textures/male_casualsuit03_normal",
       "triangles": 4800,
       "lod": 0,
-      "expressions": []
+      "expressions": [],
+      "other": "Textures/male_casualsuit03_cream"
     },
     {
       "mesh": "colonist_m_male_casualsuit03_lod1",
@@ -91,7 +92,8 @@
       "normal": "Textures/male_casualsuit03_normal",
       "triangles": 1056,
       "lod": 1,
-      "expressions": []
+      "expressions": [],
+      "other": "Textures/male_casualsuit03_cream"
     },
     {
       "mesh": "colonist_m_shoes01",

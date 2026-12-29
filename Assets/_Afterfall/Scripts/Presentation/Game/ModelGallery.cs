@@ -375,13 +375,14 @@ namespace Afterfall.Presentation
             yield return Shoot("characters/_walking", lineup, 70f, 8f);
             Destroy(lineup);
 
-            // Everybody there is among the living: a row for each body, in all its tints.
+            // Everybody there is among the living: a row for each body, in all its tints; before them the other shirts that some have.
             GameObject people = Subject("people");
-            for (int i = 0; i < PersonLook.Count; i++)
+            for (int i = 0; i < 2 * PersonLook.Count; i++)
             {
+                if (i >= PersonLook.Count && !PersonLook.OtherShirt(i)) continue;
                 Transform holder = new GameObject("person" + i).transform;
                 holder.SetParent(people.transform, false);
-                holder.localPosition = new Vector3(PersonLook.Body(i) * 0.95f, 0f, -PersonLook.Tint(i) * 1.4f);
+                holder.localPosition = new Vector3(PersonLook.Body(i) * 0.95f + (PersonLook.OtherShirt(i) ? 0.45f : 0f), 0f, -PersonLook.Tint(i) * 1.4f + (PersonLook.OtherShirt(i) ? 0.7f : 0f));
                 HumanoidRig.Create(holder, ColonistView.PaletteFor(i), false).Animate(0f, false, true, 0.02f);
             }
             yield return Shoot("characters/_people", people, 0f, 24f, 1.45f);

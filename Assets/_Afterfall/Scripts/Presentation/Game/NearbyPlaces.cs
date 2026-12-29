@@ -116,7 +116,10 @@ namespace Afterfall.Presentation
                 case FittingView fitting when fitting != null: Player.TakeFrom(fitting.FocusPoint, true); break;
                 case StructureView piece when piece != null: Player.TakeFrom(piece.TakePoint(Player.transform.position), true); break;
                 case CorpseView dead when dead != null: KneelTo(dead); break;
-                case VehicleView car when car != null: ReachFor(car, new VehicleView.Aimed(place.Part), BodyAction.Reach); break;
+                case VehicleView car when car != null:
+                    // Beside its trunk the hands search in it while the window is open; from a seat, or at the glovebox, one goes there.
+                    ReachFor(car, new VehicleView.Aimed(place.Part), place.Part == VehiclePart.Trunk && Player.Vehicle == null ? BodyAction.Search : BodyAction.Reach, true);
+                    break;
                 default:
                     if (place.IsGround && place.Drops.Count > 0 && Session.World.Drops.TryGetValue(Session.World.OwnerOf(place.Drops[0]), out WorldDrop d))
                         Player.Act(BodyAction.PickUp, d.Position.ToUnity() + Vector3.up * 0.1f);

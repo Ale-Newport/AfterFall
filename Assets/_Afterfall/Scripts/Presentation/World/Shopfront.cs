@@ -298,7 +298,8 @@ namespace Afterfall.Presentation
             Color colour = civic ? new Color(.03f, .19f, .2f) : use == Programme.FireStation ? new Color(.34f, .03f, .012f) : new Color(.03f, .085f, .17f);
             float half = width * 0.5f;
             box(colour, -half - 0.07f, half + 0.07f, 3.05f, BandTop, -0.03f, 0.32f);
-            if (signs != null) box(Color.Lerp(colour, Color.white, .3f), -half - 0.1f, half + 0.1f, BandTop, BandTop + 0.07f, -0.03f, 0.37f);
+            // The rail on it ends within the slab of the cross, where there is one: past it, its end stood out of the slab's face.
+            if (signs != null) box(Color.Lerp(colour, Color.white, .3f), -half - 0.1f, civic ? half - 0.07f : half + 0.1f, BandTop, BandTop + 0.07f, -0.03f, 0.37f);
             for (float x = -half; x <= half + 0.01f; x += BuildingPlans.CityBay)
             {
                 bool clear = true;

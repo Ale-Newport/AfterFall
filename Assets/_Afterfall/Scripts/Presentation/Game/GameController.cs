@@ -1217,13 +1217,19 @@ namespace Afterfall.Presentation
         {
             Session.Vehicles.MarkInspected(v.Id);
             if (mode != Afterfall.Presentation.UI.VehicleWindow.Mode.Overview && Player.Vehicle == null)
-                ReachFor(v, new VehicleView.Aimed(mode == Afterfall.Presentation.UI.VehicleWindow.Mode.Glovebox ? Afterfall.Domain.Vehicles.VehiclePart.Glovebox : mode == Afterfall.Presentation.UI.VehicleWindow.Mode.Engine ? Afterfall.Domain.Vehicles.VehiclePart.Hood : Afterfall.Domain.Vehicles.VehiclePart.Trunk), BodyAction.Search);
+                ReachFor(v, new VehicleView.Aimed(mode == Afterfall.Presentation.UI.VehicleWindow.Mode.Glovebox ? Afterfall.Domain.Vehicles.VehiclePart.Glovebox : mode == Afterfall.Presentation.UI.VehicleWindow.Mode.Engine ? Afterfall.Domain.Vehicles.VehiclePart.Hood : Afterfall.Domain.Vehicles.VehiclePart.Trunk), BodyAction.Search, true);
             Ui.OpenWindow(new Afterfall.Presentation.UI.VehicleWindow(Ui, this, v.Id, mode));
         }
 
-        /// <summary>The hands go to a part of a vehicle; for the glovebox the survivor steps into the opening of the open door first. Returns the seconds until they are there.</summary>
-        public float ReachFor(VehicleView v, VehicleView.Aimed part, BodyAction action)
+        /// <summary>
+        /// The hands go to a part of a vehicle; for the glovebox the survivor steps into the opening of the open door first. With
+        /// <paramref name="inside"/> they go in where it stands open (the trunk, the bed, under the hood), and not to the edge of its
+        /// lid, wherever that is now: the survivor steps up and bends over. Returns the seconds until they are there.
+        /// </summary>
+        public float ReachFor(VehicleView v, VehicleView.Aimed part, BodyAction action, bool inside = false)
         {
+            if (inside && Player.Vehicle == null && v.ReachOver(part.Part, Player.transform.position, out Vector3 before, out Vector3? round, out System.Func<HandHold> hold))
+                return Player.ActFrom(action, hold().Point, hold, before, round);
             if (part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox && Player.Vehicle == null && v.ReachIn(Player.transform.position, out Vector3 spot, out Vector3? by, out Vector3 hand))
                 return Player.ActFrom(action, hand, null, spot, by);
             return Player.Act(action, v.ReachPoint(part));
@@ -1244,13 +1250,31 @@ namespace Afterfall.Presentation
                 v.LatchDoor(door, contact);
                 Audio.PlayLater("door", v.ReachPoint(part), 0.7f, contact);
             }
-            else Audio.PlayLater(part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox ? "click" : "door", v.ReachPoint(part), 0.6f, ReachFor(v, part, BodyAction.Reach));
+            else
+            {
+                if (part.Part != Afterfall.Domain.Vehicles.VehiclePart.Trunk || !ClearOfLid(v, out float contact)) contact = ReachFor(v, part, BodyAction.Reach);
+                Audio.PlayLater(part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox ? "click" : "door", v.ReachPoint(part), 0.6f, contact);
+            }
         }
 
-        /// <summary>All doors of a vehicle were shut at once: whoever stands in the opening of one steps clear and pulls that one shut.</summary>
+        /// <summary>
+        /// The trunk was shut: whoever stands under its lid or between its doors, where they had both hands in it, steps back first,
+        /// and it swings when the hand is at it. False if nobody is in its way.
+        /// </summary>
+        private bool ClearOfLid(VehicleView v, out float contact)
+        {
+            contact = 0f;
+            if (Player.Vehicle != null || !v.UnderTheLid(Player.transform.position, out Vector3 clear)) return false;
+            contact = Player.ActFrom(BodyAction.Reach, v.ReachPoint(new VehicleView.Aimed(Afterfall.Domain.Vehicles.VehiclePart.Trunk)), null, clear);
+            v.LatchLid(contact);
+            return true;
+        }
+
+        /// <summary>All of a vehicle was shut at once: whoever stands in the opening of a door steps clear and pulls that one shut, and whoever stands under the lid of the trunk steps back.</summary>
         public void ClearOfDoors(VehicleView v)
         {
-            for (int door = 0; v != null && Player.Vehicle == null && door < v.Def.Doors; door++)
+            if (v == null || ClearOfLid(v, out _)) return;
+            for (int door = 0; Player.Vehicle == null && door < v.Def.Doors; door++)
             {
                 if (!v.InTheWayOf(door, Player.transform.position, out Vector3 clear)) continue;
                 int shut = door;

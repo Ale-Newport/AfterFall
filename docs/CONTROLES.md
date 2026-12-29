@@ -35,7 +35,7 @@ Sirve cualquier mando, junto con el teclado y el ratón. El juego sigue el últi
 | Barra rápida | 1 – 8 | Cruceta izquierda / derecha | Equipa el objeto de la ranura | No |
 | Soltar objeto | Q | LB + cruceta abajo | | No |
 | Demoler / romper ventanilla | X (mantener) | LB + B (mantener) | Quita una estructura tuya mientras la mira esté sobre ella; en un vehículo cerrado, rompe una ventanilla (hace ruido) | No |
-| Desmontar muebles | X (mantener) | LB + B (mantener) | Ante un mueble de madera, con un martillo, una palanca o un hacha en la mochila: tablas y clavos, y lo que hubiera dentro queda en el suelo | No |
+| Desmontar muebles | X (mantener) | LB + B (mantener) | Ante un mueble de madera mientras la mira esté sobre él, con un martillo, una palanca o un hacha en la mochila: tablas y clavos, y lo que hubiera dentro queda en el suelo | No |
 | Forzar una puerta cerrada | X (mantener) | LB + B (mantener) | Con una palanca, la abre haciendo cuña; sin ella, un golpe de hombro cada segundo más o menos (ruidoso, cansa y rara vez funciona). El botón izquierdo con un hacha o una maza derriba la puerta. La cerradura queda rota para siempre y puede saltar una alarma | No |
 | Quitar las tablas de una puerta | X (mantener) | LB + B (mantener) | Con una palanca o un martillo; la mitad de las tablas se aprovechan | No |
 | Tapiar una puerta o una ventana | F (mantener) | Cruceta abajo (mantener) | Ante cualquier puerta cerrada o una ventana que no esté abierta, con un martillo, una tabla y clavos; hasta cuatro tablas | No |

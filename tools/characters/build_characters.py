@@ -412,16 +412,17 @@ def build(spec, outdir, allowed, written):
         albedo = save_texture(texture_of(material, False), outdir, written, False)
         normal = save_texture(texture_of(material, True), outdir, written, True) if kind in ("skin", "cloth") else ""
         o.data.calc_loop_triangles()
-        # The suit in another dye (dye_clothes.py) for somebody who lives and must not look like the survivor.
-        living = {"living": "Textures/" + dye for suit, dye in spec.get("living", {}).items() if kind == "cloth" and albedo.startswith("Textures/" + suit)}
+        # The suit in another dye (dye_clothes.py): "living" for somebody who lives and must not look like the survivor, "other" for
+        # the second shirt of a body that wears the suit of another one.
+        dyes = {use: "Textures/" + dye for use in ("living", "other") for suit, dye in spec.get(use, {}).items() if kind == "cloth" and albedo.startswith("Textures/" + suit)}
         parts.append({"mesh": part_name, "kind": kind, "albedo": albedo, "normal": normal, "triangles": len(o.data.loop_triangles),
-                      "lod": 0, "expressions": expressions, **living})
+                      "lod": 0, "expressions": expressions, **dyes})
         if kind in LOD_RATIO:
             lod = make_lod(o, kind)
             lod.data.calc_loop_triangles()
             lods.append(lod)
             parts.append({"mesh": lod.name, "kind": kind, "albedo": albedo, "normal": normal, "triangles": len(lod.data.loop_triangles),
-                          "lod": 1, "expressions": [], **living})
+                          "lod": 1, "expressions": [], **dyes})
     bpy.data.objects.remove(basemesh, do_unlink=True)
     armature.name = spec["name"]
     if os.environ.get("AFTERFALL_FACE_PREVIEW"):
