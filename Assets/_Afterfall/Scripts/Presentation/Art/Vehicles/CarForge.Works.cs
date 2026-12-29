@@ -107,7 +107,7 @@ namespace Afterfall.Presentation.Art
             foreach (CarBadge badge in figures.Badges)
             {
                 var mesh = new CarMesh();
-                mesh.Add(Letters(FleetNumber(number), badge.Height, badge.Width).Moved(badge.Pose).Dress(badge.Pale ? White : new Coat(CarStuff.Enamel, 0.015f, 0.015f, 0.015f)));
+                mesh.Add(Letters(FleetNumber(number), badge.Height, badge.Width).Moved(badge.Pose).Dress(badge.Pale ? White : new Coat(CarStuff.Enamel, 0.015f, 0.015f, 0.015f, 0.35f)));
                 Give(badge.On, mesh);
             }
             return on;
@@ -177,7 +177,8 @@ namespace Afterfall.Presentation.Art
             var ink = new Coat(CarStuff.Enamel, 0.015f, 0.015f, 0.015f);
             if (_level == 2) return;
             foreach (float s in new[] { 0f, 180f }) body.Mesh.Add(Letters("TAXI", 0.075f).Moved(Set(V(0f, y + 0.076f, z + (s > 0f ? 0.0595f : -0.0595f)), 13f, s)).Dress(ink));
-            Write(_model.Doors[0], _model.Doors[1], "BASIN CAB", 0.3f, 0.47f, 0.085f, 0.72f, ink);
+            // On the doors the paint ages like all of it.
+            Write(_model.Doors[0], _model.Doors[1], "BASIN CAB", 0.3f, 0.47f, 0.085f, 0.72f, new Coat(CarStuff.Enamel, 0.015f, 0.015f, 0.015f, 0.35f));
             Badge(_model.Doors[2], _model.Doors[3], -0.52f, 0.47f, 0.11f, 0.4f, false);
             if (!Near) return;
             // The meter on the dashboard.

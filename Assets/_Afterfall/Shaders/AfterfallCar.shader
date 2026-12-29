@@ -71,8 +71,15 @@ Shader "Afterfall/Car"
                     CarWiper(input, output.positionOS, normalOS);
                     output.positionWS = TransformObjectToWorld(output.positionOS);
                 }
+                float3 normalWS = TransformObjectToWorldNormal(normalOS);
+                if (stuff == CAR_THREAD)
+                {
+                    AfterfallThread(input.kind.z * 0.02, output.positionWS, normalWS);
+                    normalOS = TransformWorldToObjectNormal(normalWS);
+                    figure = 0.0h;
+                }
                 output.positionCS = TransformWorldToHClip(output.positionWS);
-                output.normalWS = TransformObjectToWorldNormal(normalOS);
+                output.normalWS = half3(normalWS);
                 output.normalOS = half3(normalOS);
                 output.color = input.color;
                 output.more = half4(half(input.normalOS.w), figure, input.kind.w, half(ComputeFogFactor(output.positionCS.z)));
@@ -89,7 +96,7 @@ Shader "Afterfall/Car"
                 LODFadeCrossFade(input.positionCS);
             #endif
                 int stuff = CarStuff(input.kind.xyxy);
-                half side = stuff == CAR_LINE ? 1.0h : IS_FRONT_VFACE(facing, 1.0h, -1.0h), line_ = 0.0h;
+                half side = stuff == CAR_LINE || stuff == CAR_THREAD ? 1.0h : IS_FRONT_VFACE(facing, 1.0h, -1.0h), line_ = 0.0h;
                 CarSpot s;
                 s.at = input.positionOS;
                 s.normal = normalize(input.normalOS) * side;
@@ -119,6 +126,7 @@ Shader "Afterfall/Car"
                     s.colour = half3(0.022h, 0.022h, 0.024h);
                     s.rust = 0.1h;
                 }
+                else if (stuff == CAR_THREAD) s.stuff = CAR_STEEL;
 
                 CarSkin k;
                 if (CarIs(CAR_BURNT)) k = CarRuin(s);
@@ -151,7 +159,7 @@ Shader "Afterfall/Car"
             #endif
                 inputData.bakedGI = AfterfallStreetAmbient(inputData.bakedGI, input.positionWS, face, normalWS);
                 AfterfallRoomAmbient(input.positionWS, face, normalWS, inputData.bakedGI, surface.occlusion);
-                half3 lit = CarLit(inputData, surface, s.away);
+                half3 lit = CarLit(inputData, surface, s.away, s.stuff == CAR_MIRROR);
                 return half4(AfterfallMixFog(lit, input.positionWS, InitializeInputDataFog(float4(input.positionWS, 1.0), input.more.w)), 1.0h);
             }
             ENDHLSL
@@ -224,6 +232,11 @@ Shader "Afterfall/Car"
                 if (stuff == CAR_WIPER) CarWiper(input, positionOS, normalOS);
                 float3 positionWS = TransformObjectToWorld(positionOS);
                 if (stuff == CAR_LINE) CarLine(input, positionOS, positionWS);
+                else if (stuff == CAR_THREAD)
+                {
+                    float3 normalWS = TransformObjectToWorldNormal(normalOS);
+                    AfterfallThread(input.kind.z * 0.02, positionWS, normalWS);
+                }
                 return TransformWorldToHClip(positionWS);
             }
 

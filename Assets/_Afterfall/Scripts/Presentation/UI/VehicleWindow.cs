@@ -198,7 +198,10 @@ namespace Afterfall.Presentation.UI
                 Report(r);
                 return;
             }
-            Ui.OpenWindow(new VehicleWindow(Ui, Gc, _id, Mode.Glovebox));
+            // Beside an open door the hands go in as well; from elsewhere there is no way to it for them.
+            VehicleView car = Gc.Sync.VehicleViewOf(_id);
+            if (car != null && Gc.Player.Vehicle == null && car.ReachIn(Gc.Player.transform.position, out _, out _, out _)) Gc.OpenVehicle(car, Mode.Glovebox);
+            else Ui.OpenWindow(new VehicleWindow(Ui, Gc, _id, Mode.Glovebox));
         }
 
         public override void OnClose() => _hands?.Close();
@@ -404,7 +407,10 @@ namespace Afterfall.Presentation.UI
         private void ToggleDoors()
         {
             VehicleState v = Gc.Session.Vehicles.Get(_id);
-            if (v != null) Report(Gc.Session.Vehicles.SetDoorsOpen(_id, v.DoorsOpen == 0));
+            if (v == null) return;
+            bool shut = v.DoorsOpen != 0;
+            Report(Gc.Session.Vehicles.SetDoorsOpen(_id, !shut));
+            if (shut) Gc.ClearOfDoors(Gc.Sync.VehicleViewOf(_id));
         }
 
         private void Move(EntityId from, EntityId to, int slot, bool half)

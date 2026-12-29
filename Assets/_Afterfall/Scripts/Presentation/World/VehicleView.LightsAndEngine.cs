@@ -21,7 +21,9 @@ namespace Afterfall.Presentation
         public LightMode Lights { get; set; } = LightMode.Auto;
 
         private Light[] _headlights;
-        private Light _taillights;
+        // One behind each tail lamp: a single one between them would show on a wet road, and on the lid, as a lamp that is not there.
+        private Light[] _taillights;
+        private const float TailStrength = 1f, BrakeStrength = 2.1f;
         private static Texture2D _beamCookie;
         private float _beamStrength, _glare = 1f;
         // As far as this the way must be clear for the beams to have their full strength, over as much of it as the road is wide
@@ -62,21 +64,47 @@ namespace Afterfall.Presentation
                 l.enabled = false;
                 _headlights[i] = l;
             }
-            var tail = new GameObject("Taillights");
-            tail.transform.SetParent(transform, false);
-            float high = (LampAt(figures.RearLamps, Art.CarLight.TailLeft) ?? new Vector3(0f, 0.75f, 0f)).y;
-            tail.transform.localPosition = new Vector3(0f, high + 0.08f, figures.Tail - 0.7f);
-            tail.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            _taillights = tail.AddComponent<Light>();
-            // Downwards, on the road and the tail: a light all round would shine through the boot and redden the cabin.
-            _taillights.type = LightType.Spot;
-            _taillights.spotAngle = 172f;
-            _taillights.innerSpotAngle = 130f;
-            _taillights.range = 5f;
-            _taillights.color = new Color(1f, 0.1f, 0.06f);
-            _taillights.intensity = 1.7f;
-            _taillights.shadows = LightShadows.None;
-            _taillights.enabled = false;
+            _taillights = LampLights("Taillight", figures.RearLamps, Art.CarLight.TailLeft, Art.CarLight.TailRight, new Vector3(0f, 0.75f, figures.Tail), new Color(1f, 0.1f, 0.06f), TailStrength);
+        }
+
+        /// <summary>
+        /// The light that a pair of lamps throws on the road and on what stands there: a spot close before each of them, down and away
+        /// from the body, or it would shine through the panels into the cabin. Where the vehicle has neither lamp, one at <paramref name="or"/>.
+        /// </summary>
+        private Light[] LampLights(string name, System.Numerics.Vector3?[] lamps, Art.CarLight left, Art.CarLight right, Vector3 or, Color color, float strength)
+        {
+            Vector3? l = LampAt(lamps, left), r = LampAt(lamps, right);
+            var lights = new Light[l.HasValue && r.HasValue ? 2 : 1];
+            for (int i = 0; i < lights.Length; i++)
+            {
+                Vector3 at = (i == 0 ? l ?? r : r) ?? or;
+                float way = Mathf.Sign(or.z);
+                var go = new GameObject(name);
+                go.transform.SetParent(transform, false);
+                go.transform.localPosition = at + new Vector3(0f, 0f, way * 0.12f);
+                go.transform.localRotation = Quaternion.LookRotation(new Vector3(0f, -0.77f, way * 0.64f), Vector3.up);
+                Light light = go.AddComponent<Light>();
+                light.type = LightType.Spot;
+                light.spotAngle = 150f;
+                light.innerSpotAngle = 90f;
+                light.range = 6f;
+                light.color = color;
+                light.intensity = strength;
+                light.shadows = LightShadows.None;
+                light.enabled = false;
+                lights[i] = light;
+            }
+            return lights;
+        }
+
+        /// <summary>Switches a pair of <see cref="LampLights"/>, but for the lamp that is smashed.</summary>
+        private void Switch(Light[] lights, bool on, CarLamps left, CarLamps right)
+        {
+            for (int i = 0; i < lights.Length; i++)
+            {
+                bool lit = on && (lights.Length == 1 ? Works(left) || Works(right) : Works(i == 0 ? left : right));
+                if (lights[i].enabled != lit) lights[i].enabled = lit;
+            }
         }
 
         // One for all headlights.
@@ -114,9 +142,10 @@ namespace Afterfall.Presentation
                 _glare = Mathf.Lerp(_glare, open, 1f - Mathf.Exp(-6f * dt));
                 foreach (Light l in _headlights) l.intensity = _beamStrength * _glare;
             }
-            bool braking = Driven && running && (Braking || Mathf.Abs(ForwardSpeed) < 0.3f), tail = lit && (Works(CarLamps.TailLeft) || Works(CarLamps.TailRight));
-            if (_taillights.enabled != tail) _taillights.enabled = tail;
-            if (tail && Driven) _taillights.intensity = braking ? 3.6f : 1.7f; // brighter braking or stopped
+            bool braking = Driven && running && (Braking || Mathf.Abs(ForwardSpeed) < 0.3f);
+            Switch(_taillights, lit, CarLamps.TailLeft, CarLamps.TailRight);
+            if (lit)
+                foreach (Light l in _taillights) l.intensity = braking ? BrakeStrength : TailStrength; // brighter braking or stopped at the wheel
             UpdateLenses(running, lit, braking);
 
             UpdateSound(v, running, dt);

@@ -80,7 +80,7 @@ namespace Afterfall.Tests.EditMode
                     foreach (CarVertex v in part.Mesh.Vertices)
                     {
                         Assert.IsTrue(!float.IsNaN(v.P.X + v.P.Y + v.P.Z) && Math.Abs(v.N.Length() - 1f) < 0.02f, $"{part.Name}, level {level}: {v.P}, {v.N}");
-                        Assert.IsTrue(v.C.X >= 0f && v.C.X <= 1f && v.C.W >= 0f && v.C.W <= 1f && v.K.X >= 0f && v.K.X <= (float)CarStuff.Wiper && v.K.Y >= 0f && v.K.Y <= 15f && Math.Abs(v.K.Z) <= 1f && v.K.W >= 0f && v.K.W <= 1f, part.Name + " is dressed");
+                        Assert.IsTrue(v.C.X >= 0f && v.C.X <= 1f && v.C.W >= 0f && v.C.W <= 1f && v.K.X >= 0f && v.K.X <= (float)CarStuff.Thread && v.K.Y >= 0f && v.K.Y <= 15f && Math.Abs(v.K.Z) <= 1f && v.K.W >= 0f && v.K.W <= 1f, part.Name + " is dressed");
                     }
                     List<int> solid = part.Mesh.Solid;
                     for (int t = 0; t < solid.Count; t += 3)
@@ -541,8 +541,13 @@ namespace Afterfall.Tests.EditMode
                     {
                         Vector3 p = Vector3.Transform(v.P, into);
                         if (v.K.X != (float)CarStuff.Enamel || Math.Abs(p.X) > 0.156f || Math.Abs(p.Y) > 0.079f || Math.Abs(p.Z) > 0.0125f) continue;
+                        Assert.Less(MathF.Abs(v.K.Z), 0.03f, "aluminium does not rust under its paint");
                         if (v.C.X > 0.3f) board++;
-                        else Assert.IsTrue(level == 0 && p.Y > 0.035f, $"something is written on the shared board at {p}, level {level}");
+                        else
+                        {
+                            Assert.IsTrue(level == 0 && p.Y > 0.035f, $"something is written on the shared board at {p}, level {level}");
+                            Assert.That(v.K.W * CarForge.Broadest, Is.InRange(0.003f, 0.012f), "the print knows the breadth of its strokes, and pales where they are finer than a pixel");
+                        }
                     }
                     Assert.GreaterOrEqual(board, 8, "the board of the plate");
                 }
@@ -556,9 +561,24 @@ namespace Afterfall.Tests.EditMode
                     Vector3 p = Vector3.Transform(v.P, into);
                     Assert.IsTrue(Math.Abs(p.X) < 0.146f && p.Y > -0.06f && p.Y < 0.03f, $"on the board, below the name of the district: {p}");
                     Assert.That(p.Z, Is.InRange(-0.004f, -0.001f), "just before it");
+                    Assert.Less(MathF.Abs(v.K.Z), 0.03f, "no rust over the number");
+                    Assert.That(v.K.W * CarForge.Broadest, Is.InRange(0.007f, 0.016f), "the breadth of its strokes");
                 }
                 Assert.Greater(one.Triangles, 40);
                 Assert.IsFalse(one.Vertices.Select(v => v.P).SequenceEqual(two.Vertices.Select(v => v.P)));
+            }
+        }
+
+        /// <summary>Paint without a share of rust is a number plate to the shader. What is written on a door is not, or it would stay whole over bare steel.</summary>
+        [Test]
+        public void OnlyPlates_AndTheSignOfACab_NeverRust([ValueSource(nameof(Bodies))] string visual, [Values(0, 1, 2)] int level)
+        {
+            CarModel m = Car(visual, level);
+            Matrix4x4[] into = m.Figures.Plates.Select(p => Matrix4x4.Invert(p.Pose, out Matrix4x4 back) ? back : default).ToArray();
+            foreach (CarVertex v in m.Parts().SelectMany(p => p.Mesh.Vertices).Concat(CarForge.Numbers(m.Figures, "KC-4821").Values.SelectMany(n => n.Vertices)))
+            {
+                if (v.K.X != (float)CarStuff.Enamel || MathF.Abs(v.K.Z) >= 0.03f || visual == "taxi" && v.P.Y > 1.4f) continue;
+                Assert.IsTrue(into.Any(i => Vector3.Transform(v.P, i) is Vector3 p && MathF.Abs(p.X) < 0.16f && MathF.Abs(p.Y) < 0.08f && MathF.Abs(p.Z) < 0.02f), $"{v.P} never rusts");
             }
         }
 
@@ -915,6 +935,67 @@ namespace Afterfall.Tests.EditMode
                     Assert.IsTrue(seen.All(t => MathF.Abs(t.Aside) < 24f), which);
                 }
             Assert.AreEqual(3, glasses);
+            // The glass of the simpler mesh is turned the same way, or the picture in it would jump as one walks up.
+            CarModel far = Car(visual, 1);
+            foreach (int side in new[] { -1, 1 })
+            {
+                Vector3 Way(CarModel model)
+                {
+                    CarVertex[] glass = model.Parts().SelectMany(p => p.Mesh.Vertices).Where(v => (CarStuff)(int)v.K.X == CarStuff.Mirror && v.N.Z < -0.5f && v.P.X * side > 0.2f).ToArray();
+                    Assert.GreaterOrEqual(glass.Length, 3, "a glass on side " + side);
+                    return Vector3.Normalize(glass.Aggregate(Vector3.Zero, (sum, v) => sum + v.N));
+                }
+                Assert.Less(MathF.Acos(Math.Clamp(Vector3.Dot(Way(m), Way(far)), -1f, 1f)) * 180f / MathF.PI, 1.5f, "degrees between the glasses near and across the street, side " + side);
+            }
+        }
+
+        /// <summary>A rod that is thinner than a pixel from a few steps on: the shader keeps it a pixel wide, by the radius that comes with it.</summary>
+        [Test]
+        public void Aerials_AreThreads_OfTheirOwnThickness([ValueSource(nameof(Bodies))] string visual, [Values(0, 1)] int level)
+        {
+            int threads = 0;
+            foreach (CarPart part in Car(visual, level).Parts())
+                foreach (List<int> faces in new[] { part.Mesh.Solid })
+                    for (int t = 0; t < faces.Count; t += 3)
+                    {
+                        CarVertex a = part.Mesh.Vertices[faces[t]];
+                        if (a.K.X != (float)CarStuff.Thread) continue;
+                        threads++;
+                        float radius = a.K.W * CarForge.Widest;
+                        Assert.That(radius, Is.InRange(0.001f, 0.006f), "metres");
+                        // Pushed in along its normals by its radius it is a line: so pushed out it stays round.
+                        foreach (int i in new[] { faces[t], faces[t + 1], faces[t + 2] })
+                        {
+                            CarVertex v = part.Mesh.Vertices[i];
+                            Vector3 middle = v.P - v.N * radius;
+                            Assert.IsTrue(part.Mesh.Vertices.Any(w => w.K.X == (float)CarStuff.Thread && Vector3.Dot(w.N, v.N) < -0.2f && Vector3.Distance(w.P - w.N * radius, middle) < 0.0015f), $"{v.P} lies round the middle of the rod");
+                        }
+                    }
+            if (visual != "atv" && Car(visual, 0).Parts().Any(p => p.Mesh.Vertices.Any(v => v.K.X == (float)CarStuff.Thread))) Assert.Greater(threads, 8, "it is there at both distances");
+        }
+
+        /// <summary>What is left of a smashed window: low, uneven, and every spot knows how far it is from where the glass broke.</summary>
+        [Test]
+        public void ShardsInTheFrame_AreLow_AndKnowTheirBrokenEdges([ValueSource(nameof(Bodies))] string visual, [Values(0, 1)] int level)
+        {
+            if (visual == "atv") return;
+            var tall = new List<float>();
+            foreach (CarPart part in Car(visual, level).Parts())
+                for (int t = 0; t < part.Mesh.Glass.Count; t += 3)
+                {
+                    CarVertex[] c = { part.Mesh.Vertices[part.Mesh.Glass[t]], part.Mesh.Vertices[part.Mesh.Glass[t + 1]], part.Mesh.Vertices[part.Mesh.Glass[t + 2]] };
+                    if (c[0].K.Y != (float)CarLight.Shards) continue;
+                    // The tip lies on both broken edges, the other two on one each; how far they are from the second one is the height over it.
+                    CarVertex tip = c.Single(v => v.C.X == 0f && v.C.Y == 0f), p = c.Single(v => v.C.X > 0f), q = c.Single(v => v.C.Y > 0f);
+                    float area = Vector3.Cross(p.P - tip.P, q.P - tip.P).Length();
+                    Assert.AreEqual(MathF.Min(0.1f, area / Vector3.Distance(q.P, tip.P)), MathF.Sqrt(p.C.X) * 0.1f, 0.001f);
+                    Assert.AreEqual(MathF.Min(0.1f, area / Vector3.Distance(p.P, tip.P)), MathF.Sqrt(q.C.Y) * 0.1f, 0.001f);
+                    tall.Add(area / Vector3.Distance(p.P, q.P));
+                }
+            Assert.Greater(tall.Count, 6, "shards");
+            Assert.Less(tall.Max(), 0.12f, "the longest");
+            Assert.Greater(tall.Count(h => h < 0.08f) / (float)tall.Count, 0.8f, "most are short: " + string.Join(", ", tall.OrderBy(h => h).Select(h => h.ToString("0.000"))));
+            Assert.Greater(tall.Max() / tall.Min(), 2f, "and uneven");
         }
 
         /// <summary>The angle from the level at which a point is seen, in degrees; below is negative.</summary>
@@ -1081,6 +1162,39 @@ namespace Afterfall.Tests.EditMode
                     Assert.Less(high.Y, whole.Y - 0.05f, "it has sunk");
                     Assert.Less(mesh.Triangles, new[] { 30000, 11000, 4200 }[level], $"wreck {i}, level {level}");
                 }
+        }
+
+        /// <summary>
+        /// Wrecks go from one mesh to the next at once, in plain view: so what hangs open or is missing near by does so across the street,
+        /// and their outlines agree.
+        /// </summary>
+        [Test]
+        public void Wrecks_HaveTheSameOutline_AtEveryDistance([Range(0, 7)] int number, [Values] bool picked, [Values(0, 1, 2)] int level)
+        {
+            const float cell = 0.046f;
+            CarModel next = CarForge.Wreck(number, Math.Min(level + 1, 2), picked);
+            CarMesh near = level < 2 ? CarForge.Wreck(number, level, picked).Whole(true) : next.Whole(true), far = level < 2 ? next.Whole(true) : CarForge.Few(next);
+            foreach (Vector3 way in new[] { -Vector3.UnitX, Vector3.UnitX, Vector3.UnitZ, -Vector3.UnitZ, Vector3.Normalize(new Vector3(-1f, 0.3f, 1f)), Vector3.Normalize(new Vector3(1f, 0.3f, -1f)) })
+            {
+                int[] a = Picture(near, way, cell, out _), b = Picture(far, way, cell, out _);
+                // The tubes of the seats are finer than a cell, so what is a cell aside counts as the same.
+                int Alone(int[] one, int[] other)
+                {
+                    int alone = 0;
+                    for (int y = 1; y < Wide - 1; y++)
+                        for (int x = 1; x < Wide - 1; x++)
+                        {
+                            if (one[y * Wide + x] == 0) continue;
+                            bool met = false;
+                            for (int k = 0; k < 9; k++) met |= other[(y + k / 3 - 1) * Wide + x + k % 3 - 1] != 0;
+                            if (!met) alone++;
+                        }
+                    return alone;
+                }
+                int goes = Alone(a, b), comes = Alone(b, a), all = a.Count(i => i != 0);
+                // Only near by the seats have their springs, wires of eight millimetres, which are about a pixel wide where they go.
+                Assert.Less((goes + comes) / (float)all, level == 0 ? 0.025f : 0.02f, $"wreck {number}{(picked ? ", picked clean" : "")}, mesh {level} to the next, from {way}: of {all} cells {goes} go and {comes} come");
+            }
         }
 
         /// <summary>What shows under the soot is paint that cars have: no violet, no pink, and never two wrecks of a body alike.</summary>

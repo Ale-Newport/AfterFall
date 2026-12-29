@@ -345,8 +345,8 @@ namespace Afterfall.Presentation
                 for (int s = 1; s < 24; s++)
                 {
                     Vector3 p = path[s];
-                    k.Beam(S.Metal, p + new Vector3(-0.004f, -0.014f, -0.01f), p + new Vector3(0.004f, 0.014f, 0.01f), Vector3.right, 0.003f, 0.003f, wire);
-                    k.Beam(S.Metal, p + new Vector3(0.004f, -0.014f, 0.01f), p + new Vector3(-0.004f, 0.014f, -0.01f), Vector3.right, 0.003f, 0.003f, wire);
+                    k.Tube(S.Metal, new[] { p + new Vector3(-0.004f, -0.014f, -0.01f), p + new Vector3(0.004f, 0.014f, 0.01f) }, 0.0019f, 3, wire);
+                    k.Tube(S.Metal, new[] { p + new Vector3(0.004f, -0.014f, 0.01f), p + new Vector3(-0.004f, 0.014f, -0.01f) }, 0.0019f, 3, wire);
                 }
             }
             if (!k.Detail) return;

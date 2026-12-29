@@ -352,8 +352,12 @@ namespace Afterfall.Presentation
 
             // The glovebox, through the open door: the car's key is inside.
             Check(s.Vehicles.SetGlovebox(car.Id, true).Ok && car.GloveboxOpen, "Opened the glovebox through the open front door");
+            bool opening = view.ReachIn(gc.Player.transform.position, out Vector3 inside, out _, out Vector3 reach);
             gc.OpenVehicle(view, Afterfall.Presentation.UI.VehicleWindow.Mode.Glovebox);
-            yield return Seconds(0.8f);
+            yield return Until(() => gc.Player.Rig.Action == BodyAction.Search, 4f);
+            yield return Seconds(1f);
+            float beside = Vector3.Distance(Flat(gc.Player.transform.position), Flat(inside)), hands = Mathf.Abs(view.transform.InverseTransformPoint(gc.Player.Rig.GripPoint(true)).x);
+            Check(opening && beside < 0.2f && hands < view.Def.SizeX * 0.5f, $"The survivor stands in the opening of the door ({beside * 100f:0} cm from the spot) and reaches into the cabin (the hand {hands:0.00} m from the car's middle, {Vector3.Distance(gc.Player.Rig.GripPoint(true), reach) * 100f:0} cm from what it reaches for)");
             yield return Capture("67_glovebox_window");
             bool keyInside = car.Glovebox != null && Afterfall.Domain.Items.LockRules.HasKey(car.Glovebox, s.Content.Items, car.LockId);
             OpResult tookKey = s.TakeAll(car.Glovebox.Id);

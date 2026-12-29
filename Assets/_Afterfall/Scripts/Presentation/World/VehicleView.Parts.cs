@@ -106,6 +106,41 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>
+        /// Where somebody on foot at <paramref name="from"/> steps to reach the glovebox: into the opening of the open front door on
+        /// their side, by way of <paramref name="by"/> if its leaf is between; <paramref name="hand"/> is how far they get in from
+        /// there. False if no door on that side stands open.
+        /// </summary>
+        public bool ReachIn(Vector3 from, out Vector3 spot, out Vector3? by, out Vector3 hand)
+        {
+            spot = from;
+            by = null;
+            hand = ReachPoint(new Aimed(VehiclePart.Glovebox));
+            Vector3 here = transform.InverseTransformPoint(from);
+            int door = here.x < 0f ? 0 : 1;
+            VehicleState v = State;
+            // From before the nose or behind the tail the straight way would lead through the body.
+            if (v == null || !v.DoorOpen(door) || door >= Figures.Doors.Length || Mathf.Abs(here.x) < Figures.Side) return false;
+            Art.CarDoor d = Figures.Doors[door];
+            const float body = PlayerCharacter.BodyRadius;
+            System.Numerics.Vector3 to = Art.CarReach.Opening(Figures, d, DoorOpenDegrees, body);
+            if (Art.CarReach.Past(Figures, d, DoorOpenDegrees, body, here.ToNumerics(), to, out System.Numerics.Vector3 round)) by = transform.TransformPoint(round.Local());
+            spot = transform.TransformPoint(to.Local());
+            hand = transform.TransformPoint(Art.CarReach.Hand(to, Figures.Glovebox).Local());
+            return true;
+        }
+
+        /// <summary>Whether somebody at <paramref name="at"/> stands in the opening of a door that is to be shut; <paramref name="clear"/> is where its leaf passes them.</summary>
+        public bool InTheWayOf(int door, Vector3 at, out Vector3 clear)
+        {
+            clear = at;
+            VehicleState v = State;
+            if (v == null || v.DoorOpen(door) || door < 0 || door >= Figures.Doors.Length || _doorAngles[door] < DoorOpenDegrees * 0.5f) return false;
+            if (!Art.CarReach.Swept(Figures, Figures.Doors[door], DoorOpenDegrees, PlayerCharacter.BodyRadius, transform.InverseTransformPoint(at).ToNumerics(), out System.Numerics.Vector3 spot)) return false;
+            clear = transform.TransformPoint(spot.Local());
+            return true;
+        }
+
         /// <summary>Where a hand takes a lid; the edge it shuts against while the lid is up out of reach.</summary>
         private Vector3 Lip(Bodywork.Flap flap, System.Numerics.Vector3 hand)
         {

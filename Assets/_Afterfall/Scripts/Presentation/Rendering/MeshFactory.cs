@@ -185,6 +185,9 @@ namespace Afterfall.Presentation
         public int VertexCount => _corners;
         internal int IndexCount => _indices;
 
+        /// <summary>Whether something in it is a <see cref="Thread"/>.</summary>
+        internal bool Threaded { get; private set; }
+
         /// <summary>Where the part being drawn began, for whoever shares the builder out.</summary>
         internal int Mark;
 
@@ -229,6 +232,18 @@ namespace Afterfall.Presentation
             Corner(p3, u0);
             Vector3 n = Vector3.Cross(p1 - p0, p3 - p0);
             QuadIndices(start, Vector3.Dot(n, outward) < 0f);
+        }
+
+        /// <summary>
+        /// Says that all corners from <paramref name="from"/> on belong to a round wire or line so thick, which the shader keeps a pixel
+        /// wide (AfterfallThin.hlsl). Its material has to know of it too: <see cref="MaterialLibrary.WithThreads"/>.
+        /// </summary>
+        internal void Thread(int from, float radius)
+        {
+            if (from >= _corners) return;
+            Threaded = true;
+            Unwrap();
+            for (int i = from; i < _corners; i++) _uv[i] = new Vector2(radius, 0f);
         }
 
         // Most street meshes never use UVs. If a facade follows untextured
@@ -677,7 +692,7 @@ namespace Afterfall.Presentation
             MeshBuffers.Return(ref _narrow);
             _corners = _indices = 0;
             _packed = -1;
-            _hasUV = false;
+            _hasUV = Threaded = false;
             Matrix = Matrix4x4.identity;
             Color = Color.white;
         }

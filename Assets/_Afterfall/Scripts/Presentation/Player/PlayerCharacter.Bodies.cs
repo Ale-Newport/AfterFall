@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Afterfall.Presentation
 {
-    // Work over something that lies on the ground.
+    // Work over something that lies on the ground, and from a spot that the thing itself gives.
     public sealed partial class PlayerCharacter
     {
         /// <summary>How far from what lies there the survivor crouches to work at it.</summary>
@@ -24,6 +24,30 @@ namespace Afterfall.Presentation
             _actFace = target;
             _actFaceUntil = Time.time + walk + BodyActions.Duration(action) * 0.8f;
             return walk + BodyActions.Duration(action) * BodyActions.Contact(action);
+        }
+
+        private Vector3? _approachBy;
+
+        /// <summary>
+        /// As <see cref="Act(BodyAction, Vector3, System.Func{HandHold})"/>, from <paramref name="spot"/>: the survivor walks there first,
+        /// by way of <paramref name="by"/> if something stands between.
+        /// </summary>
+        public float ActFrom(BodyAction action, Vector3 target, System.Func<HandHold> track, Vector3 spot, Vector3? by = null)
+        {
+            if (Rig == null) return 0f;
+            PutToolAway();
+            Vector3 here = transform.position, corner = by ?? spot;
+            spot.y = corner.y = here.y;
+            float way = Vector3.Distance(here, corner) + Vector3.Distance(corner, spot), walk = 0f;
+            if (Vehicle == null && way > 0.12f)
+            {
+                walk = Mathf.Min(way / ApproachSpeed, 2.5f);
+                _approachTo = spot;
+                _approachBy = by.HasValue ? corner : (Vector3?)null;
+                _approachSpeed = way / Mathf.Max(0.05f, walk);
+                _approachUntil = Time.time + walk + 0.4f;
+            }
+            return Begin(action, target, track, walk);
         }
 
         private Vector3 _rummageAt;
@@ -48,6 +72,7 @@ namespace Afterfall.Presentation
             float way = Vector3.Distance(transform.position, spot);
             if (way < 0.2f) return 0f;
             float walk = Mathf.Min(way / ApproachSpeed, 1.5f);
+            _approachBy = null;
             _approachTo = spot;
             _approachSpeed = way / Mathf.Max(0.05f, walk);
             _approachUntil = Time.time + walk + 0.25f;

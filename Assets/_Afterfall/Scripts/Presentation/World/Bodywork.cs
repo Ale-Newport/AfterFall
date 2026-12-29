@@ -124,8 +124,10 @@ namespace Afterfall.Presentation
                 _whole[i] = Draw(Root, i == CarForge.Levels - 1 ? name : "Level " + i, kit.Levels[i].Mesh, i < Parted ? ShadowCastingMode.Off : ShadowCastingMode.On);
             for (int i = 0; i < Parted; i++) _shade[i] = Draw(Root, "Shade", kit.Levels[i + 1].Mesh, ShadowCastingMode.ShadowsOnly);
             _group = Root.gameObject.AddComponent<LODGroup>();
-            _group.fadeMode = LODFadeMode.CrossFade;
-            _group.animateCrossFading = true;
+            // A fade is a screen of dots. On smooth paint nobody sees it; ash and rust it turns to grain, so one level of a wreck, whose
+            // outline is that of the next, gives way to it at once.
+            _group.fadeMode = kit.Wreck ? LODFadeMode.None : LODFadeMode.CrossFade;
+            _group.animateCrossFading = !kit.Wreck;
             Sort();
         }
 
@@ -204,8 +206,19 @@ namespace Afterfall.Presentation
                 _bar = Draw(Root, "Light bar", Kit.Bar.Mesh, ShadowCastingMode.On);
                 Sort();
             }
+            ShadeBar(_bar);
             _bar.gameObject.SetActive(on);
             return true;
+        }
+
+        /// <summary>
+        /// Whether a light bar throws a shadow. On Low a dot of the sun's shadow map is as large as the bar is high: that makes grey smears
+        /// on the wall and the roof beside it, not its shadow. The quality may change while the bar is on the roof.
+        /// </summary>
+        internal static void ShadeBar(Renderer bar)
+        {
+            ShadowCastingMode shade = QualitySettings.GetQualityLevel() <= 0 ? ShadowCastingMode.Off : ShadowCastingMode.On;
+            if (bar.shadowCastingMode != shade) bar.shadowCastingMode = shade;
         }
 
         /// <summary>Turns the steering wheel (-1 left .. 1 right) and the needles of speed, revs and fuel (0 .. 1), once they are drawn.</summary>
@@ -395,6 +408,7 @@ namespace Afterfall.Presentation
         /// </summary>
         public void Tick(float away)
         {
+            if (_bar != null) ShadeBar(_bar);
             if (_turning == null && away < DentsWithin[Parted - 1])
             {
                 MakeTurning();

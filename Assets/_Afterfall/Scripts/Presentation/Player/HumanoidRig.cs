@@ -205,7 +205,7 @@ namespace Afterfall.Presentation
         {
             foreach (var piece in model.PartsOf(part))
             {
-                GameObject go = Shapes.Mesh(t, part + piece.Key, piece.Value, Material(piece.Key), Vector3.zero, null, piece.Key != CharacterSurface.Gloss && piece.Key != CharacterSurface.Glow);
+                GameObject go = Shapes.Mesh(t, part + piece.Key, piece.Value, MaterialLibrary.HoldsLamp(Material(piece.Key)), Vector3.zero, null, piece.Key != CharacterSurface.Gloss && piece.Key != CharacterSurface.Glow);
                 _renderers.Add(go.GetComponent<Renderer>());
             }
         }
@@ -315,7 +315,8 @@ namespace Afterfall.Presentation
                 // Catalogue items with an art description: the item model kit, built to the same convention.
                 GameObject go = Shapes.Mesh(_held, "Model", kit.Mesh, kit.Materials[0], Vector3.zero);
                 SetCarry(kit, go.transform, read, item.Camera != null);
-                go.GetComponent<Renderer>().sharedMaterials = kit.Materials;
+                // In the light of a fire it is as bright as the hand that holds it.
+                go.GetComponent<Renderer>().sharedMaterials = MaterialLibrary.HoldsLamp(kit.Materials);
                 go.layer = gameObject.layer;
                 var r = go.GetComponent<Renderer>();
                 r.enabled = _visible;
@@ -323,7 +324,7 @@ namespace Afterfall.Presentation
             }
             else foreach (var piece in MeshFactory.HeldItem(item))
             {
-                GameObject go = Shapes.Mesh(_held, piece.Key.ToString(), piece.Value, Material(piece.Key), Vector3.zero);
+                GameObject go = Shapes.Mesh(_held, piece.Key.ToString(), piece.Value, MaterialLibrary.HoldsLamp(Material(piece.Key)), Vector3.zero);
                 go.layer = gameObject.layer;
                 var r = go.GetComponent<Renderer>();
                 r.enabled = _visible;

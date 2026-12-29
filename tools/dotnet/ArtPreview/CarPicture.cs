@@ -130,6 +130,13 @@ internal sealed class CarPicture
                     float facing = MathF.Max(0f, Vector3.Dot(n, toEye)), fresnel = 0.04f + 0.96f * MathF.Pow(1f - facing, 5f);
                     Vector3 mirrored = Sky(Vector3.Reflect(-toEye, n)) + Glint(n, toEye, 900f) * Lit(v.P + n * 0.01f);
                     var tint = new Vector3(v.C.X, v.C.Y, v.C.Z);
+                    if ((CarLight)(int)p.K.Y == CarLight.Shards)
+                    {
+                        // White where it broke (Widen).
+                        float wide = 0.0035f + z / _scale * Over * 0.55f, white = 0.05f + 0.75f * TextureSynth.SmoothStep(wide, wide * 0.25f, MathF.Min(v.C.X, v.C.Y) * 0.1f) * MathF.Min(1f, 1.5f * 0.0035f / wide);
+                        tint = new Vector3(0.66f, 0.76f, 0.72f);
+                        _colour[i] = Vector3.Lerp(_colour[i], new Vector3(0.5f, 0.54f, 0.54f) * (Ambient(n) + SunLight * 0.4f * Lit(v.P + n * 0.01f)), white);
+                    }
                     _colour[i] = _colour[i] * Vector3.Lerp(tint, Vector3.One, 0.45f) * (1f - fresnel) + mirrored * fresnel;
                 });
             }
@@ -151,12 +158,28 @@ internal sealed class CarPicture
         return image;
     }
 
-    /// <summary>Gives the shut lines the width of a pixel, as the shader of the game does.</summary>
+    /// <summary>Gives the shut lines and the aerials the width of a pixel, as the shader of the game does.</summary>
     private void Widen(CarVertex[] world)
     {
         for (int i = 0; i < world.Length; i++)
         {
             CarVertex v = world[i];
+            if ((CarLight)(int)v.K.Y == CarLight.Shards)
+            {
+                v.C = new Vector4(MathF.Sqrt(v.C.X), MathF.Sqrt(v.C.Y), 0f, v.C.W);
+                world[i] = v;
+                continue;
+            }
+            if (v.K.X == (float)CarStuff.Thread)
+            {
+                float radius = v.K.W * CarForge.Widest, thick = 0.72f * Vector3.Dot(v.P - _eye, _f) / _scale * Over;
+                if (thick <= radius) continue;
+                Vector3 lit = Vector3.Normalize(Vector3.Normalize(_eye - v.P) + new Vector3(0f, 0.5f, 0f));
+                v.P += v.N * ((thick > radius * 10f ? 0f : thick) - radius);
+                v.N = Vector3.Normalize(Vector3.Lerp(v.N, lit, Math.Clamp(2f * thick / radius - 2f, 0f, 1f)));
+                world[i] = v;
+                continue;
+            }
             if (v.K.X != (float)CarStuff.Line) continue;
             Vector3 across = new(CarForge.Unpacked(v.C.X), CarForge.Unpacked(v.C.Y), CarForge.Unpacked(v.C.Z)), see = Vector3.Normalize(_eye - v.P);
             float gap = v.K.W * CarForge.Widest, slant = MathF.Max(0.3f, (across - see * Vector3.Dot(across, see)).Length()), pixel = Vector3.Dot(v.P - _eye, _f) / _scale * Over, wide = 0.6f * pixel / slant;
@@ -272,6 +295,8 @@ internal sealed class CarPicture
                 gloss = 0.25f;
                 break;
             case CarStuff.Enamel:
+                // Print pales into its plate where its strokes are finer than a pixel.
+                if (v.K.W > 0.01f && v.K.W < 0.5f) c = Vector3.Lerp(c, new Vector3(0.62f, 0.63f, 0.6f), 0.85f * TextureSynth.SmoothStep(0.7f, 1.8f, (v.P - _eye).Length() / _scale * Over / (v.K.W * CarForge.Broadest)));
                 gloss = 1f;
                 mirror = 0.045f;
                 break;
@@ -290,6 +315,7 @@ internal sealed class CarPicture
                 mirror = 0.04f;
                 break;
             case CarStuff.Steel:
+            case CarStuff.Thread:
                 metal = 0.25f;
                 gloss = 0.3f;
                 break;

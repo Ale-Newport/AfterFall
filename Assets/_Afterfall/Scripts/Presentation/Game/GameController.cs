@@ -288,7 +288,10 @@ namespace Afterfall.Presentation
         {
             if (!Session.World.Layout.IsChunked || Player == null || _worldRoot == null) return;
             Vector3 p = Player.transform.position;
-            if (Mathf.Abs(p.x) < OriginShiftDistance && Mathf.Abs(p.z) < OriginShiftDistance) return;
+            float far = Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z));
+            if (far < OriginShiftDistance) return;
+            // Where hands and feet are going is a place in Unity's coordinates: what they have begun is finished first.
+            if (far < OriginShiftDistance + OriginStep && (Player.Occupied || Player.AutoStepping)) return;
             ShiftOrigin(new Vector3(Mathf.Round(p.x / OriginStep) * OriginStep, 0f, Mathf.Round(p.z / OriginStep) * OriginStep));
         }
 
@@ -1220,8 +1223,17 @@ namespace Afterfall.Presentation
         public void OpenVehicle(VehicleView v, Afterfall.Presentation.UI.VehicleWindow.Mode mode = Afterfall.Presentation.UI.VehicleWindow.Mode.Overview)
         {
             Session.Vehicles.MarkInspected(v.Id);
-            if (mode != Afterfall.Presentation.UI.VehicleWindow.Mode.Overview && Player.Vehicle == null) Player.Act(BodyAction.Search, v.ReachPoint(mode == Afterfall.Presentation.UI.VehicleWindow.Mode.Glovebox ? new VehicleView.Aimed(Afterfall.Domain.Vehicles.VehiclePart.Glovebox) : mode == Afterfall.Presentation.UI.VehicleWindow.Mode.Engine ? new VehicleView.Aimed(Afterfall.Domain.Vehicles.VehiclePart.Hood) : new VehicleView.Aimed(Afterfall.Domain.Vehicles.VehiclePart.Trunk)));
+            if (mode != Afterfall.Presentation.UI.VehicleWindow.Mode.Overview && Player.Vehicle == null)
+                ReachFor(v, new VehicleView.Aimed(mode == Afterfall.Presentation.UI.VehicleWindow.Mode.Glovebox ? Afterfall.Domain.Vehicles.VehiclePart.Glovebox : mode == Afterfall.Presentation.UI.VehicleWindow.Mode.Engine ? Afterfall.Domain.Vehicles.VehiclePart.Hood : Afterfall.Domain.Vehicles.VehiclePart.Trunk), BodyAction.Search);
             Ui.OpenWindow(new Afterfall.Presentation.UI.VehicleWindow(Ui, this, v.Id, mode));
+        }
+
+        /// <summary>The hands go to a part of a vehicle; for the glovebox the survivor steps into the opening of the open door first. Returns the seconds until they are there.</summary>
+        public float ReachFor(VehicleView v, VehicleView.Aimed part, BodyAction action)
+        {
+            if (part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox && Player.Vehicle == null && v.ReachIn(Player.transform.position, out Vector3 spot, out Vector3? by, out Vector3 hand))
+                return Player.ActFrom(action, hand, null, spot, by);
+            return Player.Act(action, v.ReachPoint(part));
         }
 
         /// <summary>A vehicle part was used: the survivor reaches for it, and the result is shown.</summary>
@@ -1233,11 +1245,25 @@ namespace Afterfall.Presentation
             {
                 // The hand takes the handle, the latch gives at the contact moment, and the hand rides the door as it swings.
                 int door = part.Door;
-                float contact = Player.Act(BodyAction.OpenDoor, v.DoorHandle(door), () => v.DoorHold(door));
+                float contact = v.InTheWayOf(door, Player.transform.position, out Vector3 clear)
+                    ? Player.ActFrom(BodyAction.OpenDoor, v.DoorHandle(door), () => v.DoorHold(door), clear)
+                    : Player.Act(BodyAction.OpenDoor, v.DoorHandle(door), () => v.DoorHold(door));
                 v.LatchDoor(door, contact);
                 Audio.PlayLater("door", v.ReachPoint(part), 0.7f, contact);
             }
-            else Audio.PlayLater(part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox ? "click" : "door", v.ReachPoint(part), 0.6f, Player.Act(BodyAction.Reach, v.ReachPoint(part)));
+            else Audio.PlayLater(part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox ? "click" : "door", v.ReachPoint(part), 0.6f, ReachFor(v, part, BodyAction.Reach));
+        }
+
+        /// <summary>All doors of a vehicle were shut at once: whoever stands in the opening of one steps clear and pulls that one shut.</summary>
+        public void ClearOfDoors(VehicleView v)
+        {
+            for (int door = 0; v != null && Player.Vehicle == null && door < v.Def.Doors; door++)
+            {
+                if (!v.InTheWayOf(door, Player.transform.position, out Vector3 clear)) continue;
+                int shut = door;
+                v.LatchDoor(door, Player.ActFrom(BodyAction.OpenDoor, v.DoorHandle(door), () => v.DoorHold(shut), clear));
+                return;
+            }
         }
 
         /// <summary>Starts fuel flowing between two ends (pump, tank, jerrycan); the survivor works at it until it stops.</summary>

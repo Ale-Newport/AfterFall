@@ -92,7 +92,7 @@ namespace Afterfall.Presentation.Art
             else Fittings();
             Equipment();
             Remains();
-            if (_level < 2 && _wreck) Frames();
+            if (_wreck) Frames();
             else if (_level < 2) Cabin();
             Wheels();
             _model.Figures = Figures();

@@ -266,9 +266,20 @@ namespace Afterfall.Presentation
             Layer(s, c).Face(center - normal, poly);
         }
 
-        /// <summary>A circle swept along a path: pipes, cables, rope, handles.</summary>
-        public void Tube(StructureSlot s, IList<Vector3> path, float radius, int sides, Color c, bool closed = false, bool caps = true) =>
-            MeshFactory.Tube(Layer(s, c), path, radius, sides, closed, caps);
+        /// <summary>A wire or a line up to so thick (metres) is a thread: it would break up into dots a few steps away.</summary>
+        public const float Threads = 0.0075f;
+
+        /// <summary>Whether the material of a slot keeps its threads a pixel wide: wire is of metal, guy lines and cord are cloth.</summary>
+        public static bool HasThreads(StructureSlot s) => s == StructureSlot.Metal || s == StructureSlot.Fabric;
+
+        /// <summary>A circle swept along a path: pipes, cables, rope, handles. Thin ones stay in sight from afar.</summary>
+        public void Tube(StructureSlot s, IList<Vector3> path, float radius, int sides, Color c, bool closed = false, bool caps = true)
+        {
+            MeshBuilder b = Layer(s, c);
+            int from = b.VertexCount;
+            MeshFactory.Tube(b, path, radius, sides, closed, caps);
+            if (!Ghost && radius <= Threads && HasThreads(s)) b.Thread(from, radius);
+        }
 
         /// <summary>A torus: rope lashings, hose loops, valve wheels, collars.</summary>
         public void Ring(StructureSlot s, Vector3 center, Vector3 axis, float radius, float thickness, int segments, int sides, Color c)

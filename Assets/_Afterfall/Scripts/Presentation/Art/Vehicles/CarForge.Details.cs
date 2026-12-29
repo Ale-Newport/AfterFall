@@ -73,7 +73,8 @@ namespace Afterfall.Presentation.Art
             Coat shell = p.MirrorCoat ?? CarPlans.Black;
             if (_level == 2) return Box(at + V(0.015f, -0.01f, 0.005f), V(w * 1.06f + 0.03f, 0.11f, 0.09f), 0f).Dress(shell);
             CarSheet block = Cushion(V(w * 1.12f, 0.115f), V(w * 0.86f, 0.08f), 0.1f, 0.022f, 0.004f, 3, 1).Moved(Set(at - V(0f, 0f, 0.045f), 90f, 6f)).Dress(shell);
-            block.Append(Box(V(0f, 0f, 0f), V(w * 0.92f, 0.09f, 0.003f), 0f).Moved(Set(at - V(0f, 0f, 0.0475f), 0f, 6f)).Dress(new Coat(CarStuff.Mirror, 0.7f, 0.72f, 0.75f)));
+            // It shows what the glass near by shows, or the picture in it would jump.
+            block.Append(Silver(Box(V(0f, 0f, 0f), V(w * 0.92f, 0.09f, 0.003f), 0f).Moved(Set(at - V(0f, 0f, 0.0475f), 0f, 6f)), at - V(0f, 0f, 0.0475f)));
             block.Append(Box(V(x - 0.022f, p.MirrorY - 0.057f, p.MirrorZ + 0.015f), V(0.065f, 0.056f, 0.075f), 0f).Dress(CarPlans.Black));
             return block;
         }
@@ -91,7 +92,8 @@ namespace Afterfall.Presentation.Art
             {
                 var foot = V(0.7f, p.Deck(0.7f, p.FrontAxle - 0.18f) - 0.004f, p.FrontAxle - 0.18f);
                 body.Mesh.Add(Lathe(new[] { V(0f, 0.022f), V(0.007f, 0.02f), V(0.016f, 0f) }, 10).Moved(Matrix4x4.CreateRotationZ(MathF.PI * 0.5f) * Matrix4x4.CreateTranslation(foot)).Dress(CarPlans.Black));
-                body.Mesh.Add(Tube(new[] { foot, foot + V(0.02f, 0.3f, -0.12f), foot + V(0.035f, 0.62f, -0.26f) }, 0.0028f, 5).Dress(CarPlans.Chrome));
+                const float thick = 0.0028f;
+                body.Mesh.Add(Tube(new[] { foot, foot + V(0.02f, 0.3f, -0.12f), foot + V(0.035f, 0.62f, -0.26f) }, thick, 5, false).Dress(new Coat(CarStuff.Thread, 0.62f, 0.63f, 0.65f, 0.15f, CarLight.None, thick / Widest)));
             }
             // Flaps behind the wheels, and an eye to tow by.
             foreach (float axle in new[] { p.FrontAxle, p.RearAxle })
@@ -178,22 +180,31 @@ namespace Afterfall.Presentation.Art
             return far + (b.StripHigh > b.StripLow ? 0.007f : 0f);
         }
 
-        private static readonly Coat Ink = new Coat(CarStuff.Enamel, 0.012f, 0.05f, 0.1f, 0.2f);
+        /// <summary>The board of a number plate: aluminium, which no blow and no year makes rust. The shader knows its colour (CAR_BOARD).</summary>
+        private static readonly Coat Board = new Coat(CarStuff.Enamel, 0.62f, 0.63f, 0.6f);
+
+        /// <summary>Metres that a figure of 1 stands for on print, where it is the width of the strokes; only up to a half, beyond which enamel is chequered.</summary>
+        public const float Broadest = 0.04f;
+
+        /// <summary>The print on a number plate, in letters so high: where their strokes are finer than a pixel the shader lets them pale into the board.</summary>
+        private static Coat Ink(float height) => new Coat(CarStuff.Enamel, 0.012f, 0.05f, 0.1f, 0f, CarLight.None, height * SignLetters.Stroke / Broadest);
 
         /// <summary>A number plate of the district of Kessel Basin. The number is each vehicle's own (<see cref="Number"/>).</summary>
         private void NumberPlate(CarPart to, Vector3 at, bool front)
         {
             Matrix4x4 pose = Set(at, 0f, front ? 180f : 0f);
             _plates.Add(new CarPlate { Pose = pose, On = to.Name });
-            to.Mesh.Add(Plate(Pane(-0.155f, -0.0775f, 0.155f, 0.0775f, 0.012f, Near ? 3 : 1), 0.012f).Moved(pose).Dress(new Coat(CarStuff.Enamel, 0.62f, 0.63f, 0.6f, 0.4f)));
-            if (Near) to.Mesh.Add(Letters("KESSEL BASIN", 0.021f).Moved(Set(V(0f, 0.053f, -0.0012f)) * pose).Dress(Ink));
+            to.Mesh.Add(Plate(Pane(-0.155f, -0.0775f, 0.155f, 0.0775f, 0.012f, Near ? 3 : 1), 0.012f).Moved(pose).Dress(Board));
+            const float small = 0.027f;
+            if (Near) to.Mesh.Add(Letters("KESSEL BASIN", small, 0.27f, true).Moved(Set(V(0f, 0.0505f, -0.0012f)) * pose).Dress(Ink(small)));
         }
 
         /// <summary>The signs of a number on one of the plates, in the frame of the vehicle.</summary>
         public static CarMesh Number(CarPlate plate, string number)
         {
             var m = new CarMesh();
-            m.Add(Letters(number, 0.066f, 0.285f).Moved(Set(V(0f, -0.014f, -0.002f)) * plate.Pose).Dress(Ink));
+            const float high = 0.066f;
+            m.Add(Letters(number, high, 0.285f).Moved(Set(V(0f, -0.014f, -0.002f)) * plate.Pose).Dress(Ink(high)));
             return m;
         }
 

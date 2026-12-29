@@ -9,7 +9,11 @@ namespace Afterfall.Presentation
         /// <summary>Links drawn between the hitches: the chain's length over the pitch of the drawn link (a heavy link at 2.2 times its size).</summary>
         private const int ChainLinks = 40;
 
+        /// <summary>From how far above a hitch or a link the road is looked for (metres).</summary>
+        private const float OverHitch = 0.3f;
+
         private Transform[] _chain;
+        private readonly Art.CarChain _chainLies = new Art.CarChain(ChainLinks);
         private float _towLift;
         private float _wheelTurn;
 
@@ -49,15 +53,15 @@ namespace Afterfall.Presentation
                 _body.Wheels[i].localRotation = Quaternion.Euler(_wheelTurn, 0f, 0f);
         }
 
-        /// <summary>The ground's height under <paramref name="p"/>: the first surface below (vehicles left out), else the terrain.</summary>
-        private float GroundAt(Vector3 p)
+        /// <summary>The ground's height under <paramref name="p"/>: the first surface below a point so far <paramref name="over"/> it (vehicles left out), else the terrain.</summary>
+        private float GroundAt(Vector3 p, float over = 2.5f)
         {
-            if (Physics.Raycast(new Vector3(p.x, p.y + 2.5f, p.z), Vector3.down, out RaycastHit hit, 8f, Layers.PlacementSurfaceMask, QueryTriggerInteraction.Ignore))
+            if (Physics.Raycast(new Vector3(p.x, p.y + over, p.z), Vector3.down, out RaycastHit hit, 8f, Layers.PlacementSurfaceMask, QueryTriggerInteraction.Ignore))
                 return hit.point.y;
             return _gc.GroundHeight(p);
         }
 
-        /// <summary>Draws the chain from this vehicle's front to its tower's back, sagging when it is slack.</summary>
+        /// <summary>Draws the chain from this vehicle's front to its tower's back, sagging when it is slack, and on the road where it would sag into it.</summary>
         private void UpdateChain(VehicleState v)
         {
             if (!Towed) return;
@@ -66,17 +70,26 @@ namespace Afterfall.Presentation
             if (_chain == null) BuildChain();
             Vector3 a = transform.TransformPoint(Figures.HitchFront.Local());
             Vector3 b = tower.transform.TransformPoint(tower.Figures.HitchRear.Local());
-            float span = Vector3.Distance(a, b);
-            float sag = span < TowRules.ChainLength ? Mathf.Sqrt(TowRules.ChainLength * TowRules.ChainLength - span * span) * 0.5f : 0.02f;
-            Vector3 along = span > 1e-3f ? (b - a) / span : transform.forward;
+            // The hitches are above the road, and what is above them may be a low ceiling.
+            _chainLies.Lay(a.ToNumerics(), b.ToNumerics(), TowRules.ChainLength, GroundAt(a, OverHitch), GroundAt(b, OverHitch));
+            // Every other link is turned a quarter about the way of the chain, and all of them half as much again: so none stands on its edge.
             for (int i = 0; i < _chain.Length; i++)
+                _chain[i].SetPositionAndRotation(_chainLies.At[i].Local(), Quaternion.LookRotation(_chainLies.Along[i].Local(), Vector3.up) * Quaternion.Euler(0f, 0f, i % 2 == 0 ? 45f : 135f));
+        }
+
+        /// <summary>How far the lowest link of the chain is above the road, and how many links lie on it (the tour checks them).</summary>
+        public float ChainAboveRoad(out int lying)
+        {
+            lying = 0;
+            if (_chain == null) return 0f;
+            float lowest = float.MaxValue;
+            foreach (Transform link in _chain)
             {
-                float t = (i + 0.5f) / _chain.Length;
-                Vector3 p = Vector3.Lerp(a, b, t) + Vector3.down * (sag * 4f * t * (1f - t));
-                // The tangent of the sagging curve, and every other link turned a quarter about it.
-                Vector3 tangent = (along + Vector3.down * (sag * 4f * (1f - 2f * t) / Mathf.Max(span, 0.1f))).normalized;
-                _chain[i].SetPositionAndRotation(p, Quaternion.LookRotation(tangent, Vector3.up) * Quaternion.Euler(0f, 0f, i % 2 == 0 ? 0f : 90f));
+                float above = link.position.y - GroundAt(link.position, OverHitch);
+                lowest = Mathf.Min(lowest, above);
+                if (above < 0.06f) lying++;
             }
+            return lowest;
         }
 
         private void BuildChain()

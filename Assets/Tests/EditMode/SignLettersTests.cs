@@ -46,6 +46,10 @@ namespace Afterfall.Tests.EditMode
             // The longest name of a public building at the size of its band, on the narrowest of them.
             Assert.AreEqual(0.48f, SignLetters.Fit("GRANARY POLICE STATION", 27.8f, 0.48f, true));
             Assert.Less(SignLetters.Fit("GRANARY POLICE STATION", 5f, 0.48f, true) * SignLetters.Width("GRANARY POLICE STATION", true), 5.001f);
+            // An address over a door, on a board two and a half meters wide: its strokes are broader than those of thin letters
+            // a fifth of a meter high, which broke up across the street; a long one has to be a little smaller.
+            foreach ((string address, float broader) in new[] { ("7 Elm Street", 1.45f), ("184 Iron Avenue", 1.45f), ("178–180 Elm Avenue", 1.2f) })
+                Assert.Greater(SignLetters.Fit(address, 2.44f, 0.24f, true) * Upright(true), 0.2f * Upright(false) * broader, address);
         }
     }
 }

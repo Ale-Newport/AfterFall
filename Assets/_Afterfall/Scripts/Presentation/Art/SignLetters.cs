@@ -25,6 +25,9 @@ namespace Afterfall.Presentation.Art
         // How much wider the upright strokes of the bold alphabet are: those are what grows thin along a wall.
         private const float Bolder = 0.07f;
 
+        /// <summary>How wide a stroke is, in capital heights.</summary>
+        public const float Stroke = T;
+
         private static readonly Dictionary<char, Glyph> Glyphs = Draw(0f);
         private static readonly Dictionary<char, Glyph> Bold = Draw(Bolder);
 

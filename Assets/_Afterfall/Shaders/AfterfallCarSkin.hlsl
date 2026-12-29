@@ -4,6 +4,8 @@
 // What a spot of a vehicle looks like: its stuff, then what years, weather, blows and fire did to it.
 // Include after AfterfallCarLight.hlsl.
 
+#define CAR_BOARD half3(0.62h, 0.63h, 0.6h) // a number plate (CarForge.Board)
+
 struct CarSpot
 {
     float3 at;      // in the car's frame
@@ -93,6 +95,8 @@ CarSkin CarStuffs(CarSpot s)
                 float2 side = clamp(wave / max(0.02, s.grain * 40.0), -1.0, 1.0);
                 k.albedo = lerp(half3(0.014h, 0.014h, 0.015h), k.albedo, half(0.5 + 0.5 * side.x * side.y));
             }
+            // The print on a number plate, whose strokes are so wide (CarForge.Broadest): finer than a pixel they would break up, and pale into the board.
+            else if (s.figure > 0.01h) k.albedo = lerp(k.albedo, CAR_BOARD, 0.85h * half(smoothstep(0.7, 1.8, s.grain / (s.figure * 0.04))));
             k.smoothness = 0.5h;
             k.coat = 1.0h;
             break;
@@ -204,7 +208,9 @@ void CarAge(CarSpot s, inout CarSkin k)
 {
     half wear = CarWear(), dirt = CarDirt();
     bool painted = s.stuff == CAR_PAINT || s.stuff == CAR_ENAMEL;
-    bool metal = painted || s.stuff == CAR_CHROME || s.stuff == CAR_STEEL;
+    // A number plate is of aluminium: under its paint nothing rusts. (What stands under a roof comes with 0.02 at the least.)
+    bool plate = s.stuff == CAR_ENAMEL && s.rust < 0.03h;
+    bool metal = (painted && !plate) || s.stuff == CAR_CHROME || s.stuff == CAR_STEEL;
     bool cabin = s.stuff == CAR_CLOTH || s.stuff == CAR_TRIM || s.stuff == CAR_DIAL || s.stuff == CAR_MIRROR;
     float3 seed = CarSeed();
     half broad = half(CarCloud(s.at * 3.1 + seed)), middle = half(CarCloud(s.at * 11.0 + seed)), fine = 0.5h;
@@ -241,7 +247,7 @@ void CarAge(CarSpot s, inout CarSkin k)
             int2 cell = int2(floor(g));
             float2 d = frac(g) - 0.5 - 0.5 * (float2(CarHash(int3(cell, 3)), CarHash(int3(cell, 4))) - 0.5);
             half size = 0.05h + 0.13h * half(CarHash(int3(cell, 6)));
-            half chip = step(half(CarHash(int3(cell, 5))), struck * wear * 0.6h) * half(smoothstep(size, size * 0.6, length(d))) * close;
+            half chip = step(half(CarHash(int3(cell, 5))), plate ? 0.0h : struck * wear * 0.6h) * half(smoothstep(size, size * 0.6, length(d))) * close;
             half3 under = lerp(half3(0.42h, 0.42h, 0.4h), CarRust(s.at, fine, middle), smoothstep(0.35h, 0.6h, wear));
             k.albedo = lerp(k.albedo, under, chip);
             k.coat *= 1.0h - chip;

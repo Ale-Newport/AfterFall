@@ -20,7 +20,8 @@ Shader "Afterfall/Surface"
         _WindStrength("Wind sway", Range(0, 2)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
         _Cutoff("Unused alpha cutoff", Range(0, 1)) = 0.5
-        _HoldsLamp("Post or housing of a lamp, right beside its light", Float) = 0
+        _HoldsLamp("Beside a lamp: its post or housing, or what somebody carries", Float) = 0
+        _Threads("Has wires that must not break up from afar", Float) = 0
     }
 
     SubShader
@@ -96,7 +97,7 @@ Shader "Afterfall/Surface"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
                 float3 restWS = TransformObjectToWorld(input.positionOS.xyz);
-                half3 normalWS = TransformObjectToWorldNormal(input.normalOS);
+                float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
                 float3 positionWS = AfterfallApplyWind(restWS);
                 // Facade mode: the mesh's UVs (metres along and up the wall) place the texture, so a
                 // building's window grid starts at its own corner whatever its position and turn.
@@ -117,8 +118,10 @@ Shader "Afterfall/Surface"
                 }
                 else AfterfallMappingSpace(input.positionOS.xyz, input.normalOS, restWS, normalWS, output.mapPos, output.mapNormal);
 
+                // The pixels are lit by the normal of the mapping, so a wire that is lit as a whole needs its own there too.
+                if (AfterfallThreads(input.uv, positionWS, normalWS)) output.mapNormal = half3(_ObjectSpace > 0.5 ? TransformWorldToObjectNormal(normalWS) : normalWS);
                 output.positionWS = positionWS;
-                output.normalWS = normalWS;
+                output.normalWS = half3(normalWS);
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.color = input.color;
                 half fogFactor = ComputeFogFactor(output.positionCS.z);
@@ -225,7 +228,7 @@ Shader "Afterfall/Surface"
                 inputData.shadowMask = half4(1.0h, 1.0h, 1.0h, 1.0h);
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
-                if (_HoldsLamp > 0.5h) color.rgb = AfterfallGlare(color.rgb, surfaceData.albedo, inputData.bakedGI);
+                if (_HoldsLamp > 0.5h) color.rgb = AfterfallGlare(max(0.0h, color.rgb - surfaceData.emission), surfaceData.albedo, inputData.bakedGI) + surfaceData.emission;
                 color.rgb = AfterfallMixFog(color.rgb, input.positionWS, inputData.fogCoord);
                 color.a = 1.0h;
                 outColor = color;
@@ -318,6 +321,7 @@ Shader "Afterfall/Surface"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -335,7 +339,8 @@ Shader "Afterfall/Surface"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
-                float3 positionWS = AfterfallApplyWind(TransformObjectToWorld(input.positionOS.xyz));
+                float3 positionWS = AfterfallApplyWind(TransformObjectToWorld(input.positionOS.xyz)), normalWS = TransformObjectToWorldNormal(input.normalOS);
+                AfterfallThreads(input.uv, positionWS, normalWS);
                 output.positionCS = TransformWorldToHClip(AfterfallHidden(_ObjectSpace, input.uv, positionWS) ? AFTERFALL_NOWHERE : positionWS);
                 return output;
             }
@@ -387,9 +392,10 @@ Shader "Afterfall/Surface"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
-                float3 positionWS = AfterfallApplyWind(TransformObjectToWorld(input.positionOS.xyz));
+                float3 positionWS = AfterfallApplyWind(TransformObjectToWorld(input.positionOS.xyz)), normalWS = TransformObjectToWorldNormal(input.normalOS);
+                AfterfallThreads(input.uv, positionWS, normalWS);
                 output.positionCS = TransformWorldToHClip(AfterfallHidden(_ObjectSpace, input.uv, positionWS) ? AFTERFALL_NOWHERE : positionWS);
-                output.normalWS = NormalizeNormalPerVertex(TransformObjectToWorldNormal(input.normalOS));
+                output.normalWS = NormalizeNormalPerVertex(normalWS);
                 return output;
             }
 

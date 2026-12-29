@@ -24,7 +24,20 @@ CBUFFER_START(UnityPerMaterial)
     half _WindStrength;
     half _Cutoff;
     half _HoldsLamp;
+    half _Threads;
 CBUFFER_END
+
+#include "AfterfallThin.hlsl"
+
+// Wires and lines among other parts of a mesh (MeshBuilder.Thread): their radius comes in the mapping coordinate, which nothing else
+// drawn with such a material has. True for a corner of one.
+bool AfterfallThreads(float2 uv, inout float3 positionWS, inout float3 normalWS)
+{
+    bool thread = _Threads > 0.5h && uv.x > 0.0;
+    UNITY_BRANCH
+    if (thread) AfterfallThread(uv.x, positionWS, normalWS);
+    return thread;
+}
 
 // World position of the object's pivot (the base of a tree crown, a grass tuft...).
 float3 AfterfallObjectPivotWS()

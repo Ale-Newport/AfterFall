@@ -26,7 +26,7 @@ namespace Afterfall.Presentation
         private static readonly int ObjectSpace = Shader.PropertyToID("_ObjectSpace");
         private static readonly int WindStrength = Shader.PropertyToID("_WindStrength");
         private static readonly int Cull = Shader.PropertyToID("_Cull");
-        private static readonly int LampHolder = Shader.PropertyToID("_HoldsLamp");
+        private static readonly int LampHolder = Shader.PropertyToID("_HoldsLamp"), ThreadHolder = Shader.PropertyToID("_Threads");
 
         public static bool IsUrp => GraphicsSettings.currentRenderPipeline != null;
 
@@ -151,8 +151,8 @@ namespace Afterfall.Presentation
         public static void SetEmission(Material m, Color emission) => m.SetColor(EmissionColor, emission);
 
         /// <summary>
-        /// A surface as the post or housing of a lamp has it: the lamp's own light, a hand's breadth away, does not burn it out
-        /// (AfterfallGlare.hlsl). All lamps share it.
+        /// A surface as the post or housing of a lamp has it, or what somebody carries: a light a hand's breadth away does not burn
+        /// it out (AfterfallGlare.hlsl). All of them share it.
         /// </summary>
         public static Material HoldsLamp(Material surface)
         {
@@ -163,6 +163,26 @@ namespace Afterfall.Presentation
             m.SetFloat(LampHolder, 1f);
             Cache[key] = m;
             return m;
+        }
+
+        /// <summary>A surface that keeps the wires in its meshes (<see cref="MeshBuilder.Thread"/>) a pixel wide from afar.</summary>
+        public static Material WithThreads(Material surface)
+        {
+            if (surface == null || !surface.HasFloat(ThreadHolder)) return surface;
+            string key = "threads:" + surface.name;
+            if (Cache.TryGetValue(key, out Material m)) return m;
+            m = new Material(surface) { name = key };
+            m.SetFloat(ThreadHolder, 1f);
+            Cache[key] = m;
+            return m;
+        }
+
+        /// <summary>The same for all the surfaces of a model.</summary>
+        public static Material[] HoldsLamp(Material[] surfaces)
+        {
+            var held = new Material[surfaces.Length];
+            for (int i = 0; i < held.Length; i++) held[i] = HoldsLamp(surfaces[i]);
+            return held;
         }
 
         public static Material WindowGlass()

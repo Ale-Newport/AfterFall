@@ -134,12 +134,12 @@ namespace Afterfall.Presentation
             // Corner edges.
             foreach (float x in new[] { -hx, hx })
                 foreach (float z in new[] { -hz, hz })
-                    k.Cylinder(S.Metal, new Vector3(x, 0f, z), new Vector3(x, sy, z), w * 1.4f, w * 1.4f, 4, wire);
+                    k.Tube(S.Metal, new[] { new Vector3(x, 0f, z), new Vector3(x, sy, z) }, w * 1.4f, 4, wire);
             foreach (float y in new[] { 0.012f, sy })
                 foreach (float z in new[] { -hz, hz })
-                    k.Cylinder(S.Metal, new Vector3(-hx, y, z), new Vector3(hx, y, z), w * 1.4f, w * 1.4f, 4, wire);
+                    k.Tube(S.Metal, new[] { new Vector3(-hx, y, z), new Vector3(hx, y, z) }, w * 1.4f, 4, wire);
             foreach (float x in new[] { -hx, hx })
-                k.Cylinder(S.Metal, new Vector3(x, sy, -hz), new Vector3(x, sy, hz), w * 1.4f, w * 1.4f, 4, wire);
+                k.Tube(S.Metal, new[] { new Vector3(x, sy, -hz), new Vector3(x, sy, hz) }, w * 1.4f, 4, wire);
             // The mesh: wires every 5 cm along the sides and the top.
             int nx = Mathf.Max(2, Mathf.RoundToInt(sx / 0.05f));
             for (int i = 1; i < nx; i++)
@@ -152,8 +152,8 @@ namespace Afterfall.Presentation
             {
                 float y = sy * i / ny;
                 foreach (float z in new[] { -hz, hz })
-                    k.Cylinder(S.Metal, new Vector3(-hx, y, z), new Vector3(hx, y, z), w, w, 3, wire);
-                k.Cylinder(S.Metal, new Vector3(-hx, y, -hz), new Vector3(-hx, y, hz), w, w, 3, wire);
+                    k.Tube(S.Metal, new[] { new Vector3(-hx, y, z), new Vector3(hx, y, z) }, w, 3, wire);
+                k.Tube(S.Metal, new[] { new Vector3(-hx, y, -hz), new Vector3(-hx, y, hz) }, w, 3, wire);
             }
             // The trapdoor, propped open, and the handle.
             k.Face(S.Metal, dark, new Vector3(hx - 0.2f, sy * 0.5f, 0f), new Vector3(hx, sy, -hz + 0.01f), new Vector3(hx, sy, hz - 0.01f), new Vector3(hx + sy * 0.7f, sy * 0.75f, hz - 0.01f), new Vector3(hx + sy * 0.7f, sy * 0.75f, -hz + 0.01f));

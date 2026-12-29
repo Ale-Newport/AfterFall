@@ -22,7 +22,7 @@ internal static class CarPreview
         int level = words.Contains("l1") ? 1 : words.Contains("l2") ? 2 : words.Contains("l3") ? 3 : 0;
         string[] visuals = CarForge.Visuals.Where(v => words.Length == 0 || words.Contains(v)).ToArray();
         if (visuals.Length == 0) visuals = CarForge.Visuals.ToArray();
-        string[] views = Views.Keys.Concat(new[] { "wheel", "door", "seat", "open", "lamp", "back", "pillar", "hood", "post", "mirror", "round" }).Where(words.Contains).ToArray();
+        string[] views = Views.Keys.Concat(new[] { "wheel", "door", "seat", "open", "lamp", "back", "pillar", "hood", "post", "mirror", "round", "window", "plate", "plate4", "plate12" }).Where(words.Contains).ToArray();
         if (views.Length == 0) views = new[] { "front", "side", "rear", "wheel", "door" };
         if (words.Contains("wrecks")) return Wrecks(dir, level, views, words);
         foreach (string visual in visuals)
@@ -89,6 +89,18 @@ internal static class CarPreview
                         at = new Vector3(-0.75f, high.Y * 0.63f, -1.45f);
                         eye = at + new Vector3(-0.9f, 0.55f, -0.75f);
                         break;
+                    case "window":
+                        at = f.Eye + new Vector3(-0.4f, -0.16f, 0.1f);
+                        eye = at + new Vector3(-1.3f, 0.35f, 0.25f);
+                        break;
+                    case "plate":
+                    case "plate4":
+                    case "plate12":
+                        // As the game shows it at that distance through its lens.
+                        at = f.Plates[0].Pose.Translation;
+                        eye = at + Vector3.Normalize(new Vector3(-0.35f, 0.3f, 1f)) * (view == "plate" ? 1.6f : view == "plate4" ? 4f : 12f);
+                        fov = view == "plate" ? 34f : 42f;
+                        break;
                     case "mirror":
                         at = f.Eye + new Vector3(-0.62f, -0.12f, 0.6f);
                         eye = at + new Vector3(-0.35f, 0.2f, -0.9f);
@@ -140,7 +152,7 @@ internal static class CarPreview
         {
             var watch = Stopwatch.StartNew();
             int number = i;
-            CarModel car = Drawn(l => CarForge.Wreck(number, l), level);
+            CarModel car = Drawn(l => CarForge.Wreck(number, l, words.Contains("picked")), level);
             car.Body.Mesh.Bounds(out Vector3 low, out Vector3 high);
             Console.WriteLine($"wreck {i} ({car.Visual}) level {level}: {car.Body.Mesh.Triangles} triangles, {watch.Elapsed.TotalMilliseconds:0} ms, from {low} to {high}");
             if (words.Contains("count")) continue;
@@ -150,7 +162,7 @@ internal static class CarPreview
                 var picture = new CarPicture(1280, 760);
                 picture.Add(car.Body.Mesh, Matrix4x4.Identity, new CarLook { Paint = Linear(CarForge.WreckPaint(number)), Burnt = true });
                 float k = (high.Z - low.Z) / 4.5f;
-                Png.Write(Path.Combine(dir, $"wreck{i}{(level > 0 ? "-l" + level : "")}-{view}.png"), 1280, 760, picture.Render(new Vector3(v.X, v.Y, v.Z) * k, new Vector3(0f, high.Y * 0.4f, 0f), 34f));
+                Png.Write(Path.Combine(dir, $"wreck{i}{(words.Contains("picked") ? "-picked" : "")}{(level > 0 ? "-l" + level : "")}-{view}.png"), 1280, 760, picture.Render(new Vector3(v.X, v.Y, v.Z) * k, new Vector3(0f, high.Y * 0.4f, 0f), 34f));
             }
         }
         return 0;

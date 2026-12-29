@@ -5,6 +5,7 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "AfterfallWet.hlsl"
 #include "AfterfallRooms.hlsl"
+#include "AfterfallGlare.hlsl"
 
 // What the lamps and shops of the street throw on the ground here.
 half3 CarStreet(float3 positionWS)
@@ -78,8 +79,20 @@ half CarSoftened(half smoothness, half3 normalWS)
     return 1.0h - sqrt(sqrt(saturate(rough * rough + turn)));
 }
 
-// All the light on a surface, as the pipeline would do it, but with the mirror above.
-half3 CarLit(InputData inputData, SurfaceData surface, float away)
+// Adds a lamp of the street, a torch or a headlight: falls is the light it throws on the spot, glow what the spot makes of it.
+void CarLampOn(Light lamp, BRDFData base, BRDFData coat, half3 normalWS, half3 viewWS, half coated, bool mirror, inout half3 falls, inout half3 glow)
+{
+    // Less than an arm's length from a headlight there is more light than a half can hold, and what overflows turns black.
+    lamp.distanceAttenuation = min(lamp.distanceAttenuation, 1000.0 / max(1.0, max(max(lamp.color.r, lamp.color.g), lamp.color.b)));
+    half3 shown = min(LightingPhysicallyBased(base, coat, lamp, normalWS, viewWS, coated, false), 1000.0h);
+    // A mirror shows the lamp itself and nothing around it. The highlight of the pipeline has a wide foot, in which the whole glass would glow.
+    if (mirror) shown = min(shown * smoothstep(0.99h, 0.999h, dot(reflect(-viewWS, normalWS), lamp.direction)), 8.0h);
+    glow += shown;
+    falls += lamp.color * (lamp.distanceAttenuation * lamp.shadowAttenuation * saturate(dot(normalWS, lamp.direction)));
+}
+
+// All the light on a surface, as the pipeline would do it, but with the mirror above, and with lamps that do not burn it out.
+half3 CarLit(InputData inputData, SurfaceData surface, float away, bool mirror)
 {
     BRDFData base;
     InitializeBRDFData(surface, base);
@@ -109,21 +122,26 @@ half3 CarLit(InputData inputData, SurfaceData surface, float away)
 
     Light sun = GetMainLight(inputData, mask, shade);
     lit += LightingPhysicallyBased(base, coat, sun, normalWS, viewWS, surface.clearCoatMask, false);
+    half3 falls = 0.0h, glow = 0.0h;
 #if defined(_ADDITIONAL_LIGHTS)
     uint count = GetAdditionalLightsCount();
 #if USE_CLUSTER_LIGHT_LOOP
     [loop] for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
     {
         CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK
-        lit += LightingPhysicallyBased(base, coat, GetAdditionalLight(lightIndex, inputData, mask, shade), normalWS, viewWS, surface.clearCoatMask, false);
+        CarLampOn(GetAdditionalLight(lightIndex, inputData, mask, shade), base, coat, normalWS, viewWS, surface.clearCoatMask, mirror, falls, glow);
     }
 #endif
     LIGHT_LOOP_BEGIN(count)
-        lit += LightingPhysicallyBased(base, coat, GetAdditionalLight(lightIndex, inputData, mask, shade), normalWS, viewWS, surface.clearCoatMask, false);
+        CarLampOn(GetAdditionalLight(lightIndex, inputData, mask, shade), base, coat, normalWS, viewWS, surface.clearCoatMask, mirror, falls, glow);
     LIGHT_LOOP_END
 #elif defined(_ADDITIONAL_LIGHTS_VERTEX)
-    lit += inputData.vertexLighting * base.diffuse;
+    falls = inputData.vertexLighting;
+    glow = falls * base.diffuse;
 #endif
+    // Seats and trim in a beam are as bright as whoever sits on them (AfterfallGlare.hlsl). Paint, chrome and glass keep the glint.
+    half3 spared = AfterfallEased(falls, inputData.bakedGI) / max(0.001h, falls), body = min(glow, base.diffuse * falls);
+    lit += body * spared + (glow - body) * lerp(1.0h, spared, (1.0h - surface.clearCoatMask) * (1.0h - surface.metallic));
     return lit + surface.emission;
 }
 
