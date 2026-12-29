@@ -19,6 +19,10 @@ namespace Afterfall.Presentation.UI
         private readonly GameController _gc;
         private readonly Bar _health, _stamina, _hunger, _thirst, _warmth;
         private readonly Label _carry, _equipped, _clock, _mode, _warnings, _craftLabel, _placeTitle, _placeReasons, _caption, _vehicle;
+
+        /// <summary>What the status box says is in the hand (for the scripted tour).</summary>
+        internal string InHandLine => _equipped.text;
+
         private readonly Bar _craftBar;
         private readonly VisualElement _crosshair, _craftPanel, _placePanel, _vitals, _hotbarRow, _equippedIcon, _craftIcon, _placeCost;
         private readonly ItemSlot[] _hotbar = new ItemSlot[PlayerState.HotbarSize];
@@ -101,7 +105,8 @@ namespace Afterfall.Presentation.UI
                 _lastHealth = v.Health;
                 RefreshReadouts(p, v);
             }
-            ItemDefinition eq = _gc.Session.EquippedItem;
+            // A tool taken out for a job is what is in the hand meanwhile, whatever the hotbar says.
+            ItemDefinition eq = _gc.Player != null && _gc.Player.HoldsInUse(out ItemDefinition used) ? used : _gc.Session.EquippedItem;
             _equipped.text = eq == null ? "Bare hands" : $"In hand: {eq.Name}";
             if ((eq?.Id ?? "") != _equippedShown)
             {

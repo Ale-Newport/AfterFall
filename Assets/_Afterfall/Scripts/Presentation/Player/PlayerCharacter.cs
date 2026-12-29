@@ -217,6 +217,13 @@ namespace Afterfall.Presentation
         private float _inUseUntil;
         private bool _keepInUse;
 
+        /// <summary>Whether something other than the thing picked on the hotbar is in the hand, for a job (null: the hand is empty for it).</summary>
+        public bool HoldsInUse(out ItemDefinition used)
+        {
+            used = _inUse;
+            return Time.time < _inUseUntil;
+        }
+
         /// <summary>
         /// What the hand holds for the next <paramref name="seconds"/> in place of the thing picked on the hotbar: the tool a job
         /// takes from the backpack, the can that is poured from; "" for an empty hand, null to leave it. The next action and
