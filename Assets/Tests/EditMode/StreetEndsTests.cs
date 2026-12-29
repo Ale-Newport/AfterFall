@@ -106,7 +106,7 @@ namespace Afterfall.Tests.EditMode
         {
             StreetTraffic.District[] lit = Traffic.Value.Districts.Where(d => d.Lit).ToArray();
             int Alone(StreetTraffic.District d) => ((int)d.Nodes[0].X * 5 + (int)d.Nodes[0].Z * 7 + 11) % NorthbridgeJunction.Cycle;
-            int lines = 0, before = 0, now = 0, against = 0;
+            int lines = 0, before = 0, now = 0, against = 0, middle = 0;
             for (int i = 0; i < lit.Length; i++)
             {
                 bool company = false;
@@ -126,9 +126,20 @@ namespace Afterfall.Tests.EditMode
                             if (common < 6) against++;
                         }
                 }
+                // The middle junction of Northbridge keeps its own clock, and those next to it go by that.
+                if (Array.Exists(lit[i].Nodes, n => Vec3.DistanceXZ(n, NorthbridgeJunction.Centre) < StreetTraffic.OneGo))
+                    foreach (StreetTraffic.Signal a in StreetTraffic.Middle)
+                        foreach (StreetTraffic.Signal b in lit[i].Heads)
+                        {
+                            if (!StreetTraffic.InLine(a, b)) continue;
+                            company = true;
+                            middle++;
+                            Assert.GreaterOrEqual(Common(a, 0, b, lit[i].Offset), 10, $"After the middle junction the light at {b.Bar} stops nobody whom that let go");
+                        }
                 if (!company) Assert.AreEqual(Alone(lit[i]), lit[i].Offset, "One that stands alone keeps its clock");
             }
-            TestContext.WriteLine($"{lines} lights in line, {before} s of green in common before, {now} s now, {against} against each other");
+            TestContext.WriteLine($"{lines} lights in line, {before} s of green in common before, {now} s now, {against} against each other; {middle} in line with the middle junction of Northbridge");
+            Assert.Greater(middle, 0);
             Assert.Greater(lines, 100);
             Assert.Greater(now, before * 2);
             Assert.Less(against, lines / 12);

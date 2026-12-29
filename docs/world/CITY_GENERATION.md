@@ -41,7 +41,7 @@ Street trees (`StreetTrees`) are not objects either. Four shapes with three leve
 
 ## Signals, ends and ways in
 
-The three lenses of all signals and of the signs for people on foot share one set of materials (`SignalLenses`). Their light (`SignalColours`) is chosen for the film curve of the finished picture, which bends anything too bright towards white, and it does not grow with an eye that opens at night. `PictureModel` in the tests works the picture out on the processor. Junctions less than 36 m apart turn green together as far as the turns of their arms allow (`StreetTraffic.Agree`); all others keep the clock their place gives them.
+The three lenses of all signals and of the signs for people on foot share one set of materials (`SignalLenses`). Their light (`SignalColours`) is chosen for the film curve of the finished picture, which bends anything too bright towards white, and it does not grow with an eye that opens at night. `PictureModel` in the tests works the picture out on the processor. Junctions less than 36 m apart turn green together as far as the turns of their arms allow (`StreetTraffic.Agree`), those beside the middle junction of Northbridge with that one; all others keep the clock their place gives them.
 
 A lane that stops on the beach is closed by a row of concrete blocks with a red and white board (`BasinWorld.LaneEnds`); the two ends where local cars turn round stay open. The strip of asphalt from the street to a house is planned from the middle of the front, and laid to the door nearest the middle that no tree or lamp stands before (`BasinWorld.LayWaysIn`, `RoadPath.Laid`). Where slabs lead to the doors through a front garden there is none.
 
