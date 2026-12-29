@@ -32,6 +32,8 @@ namespace Afterfall.Presentation
             view._held = c.Held;
             view._middle = go.transform.InverseTransformPoint(rig.ChestPosition);
             rig.CopyStill(go.transform, view._baked);
+            view._reachLeft = Mathf.Max(0f, -Mathf.Min(view.Aside(rig.GripPoint(false)), view.Aside(rig.GripPoint(true))));
+            view._reachRight = Mathf.Max(0f, Mathf.Max(view.Aside(rig.GripPoint(false)), view.Aside(rig.GripPoint(true))));
             if (!c.Held) LyingBodies.Add(go.transform, c.OnFace);
             var reach = new GameObject("Reach") { layer = Layers.Interactable };
             reach.transform.SetParent(go.transform, false);
@@ -40,6 +42,21 @@ namespace Afterfall.Presentation
             box.center = new Vector3(0f, ReachHeight * 0.5f, (c.OnFace ? 0.5f : -0.5f) * CorpseRules.Length);
             box.size = new Vector3(ReachWidth, ReachHeight, CorpseRules.Length + 0.1f);
             return view;
+        }
+
+        // How far to either side of its middle the hands lie.
+        private float _reachLeft, _reachRight;
+
+        private float Aside(Vector3 world) => transform.InverseTransformPoint(world).x;
+
+        /// <summary>A place on the ground beside the body, on the side of <paramref name="from"/> and clear of the arm that lies out there: where a grave is begun.</summary>
+        internal Vector3 GroundBeside(Vector3 from)
+        {
+            Vector3 middle = Middle, across = transform.right;
+            across.y = 0f;
+            across.Normalize();
+            float side = Vector3.Dot(from - middle, across) < 0f ? -1f : 1f, arm = side < 0f ? _reachLeft : _reachRight;
+            return middle + across * (side * (Mathf.Max(0.35f, arm + 0.1f) + 0.2f));
         }
 
         /// <summary>The body has been taken up, put down or moved since it was laid out here.</summary>

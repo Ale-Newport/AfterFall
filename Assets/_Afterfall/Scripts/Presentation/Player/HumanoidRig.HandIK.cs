@@ -170,6 +170,7 @@ namespace Afterfall.Presentation
             PlaceBareHands();
             PlaceReadingHands();
             PlacePouringHand();
+            PlaceLowHands();
             SlideShaft();
             _fkChest = _chest.localRotation;
             _fkArmL = _armL.localRotation;

@@ -82,6 +82,9 @@ namespace Afterfall.Presentation
             else ToastThrottled(r.Message, Severity.Warning);
         }
 
+        /// <summary>How far from the grave's edge the survivor stands with the shovel (m).</summary>
+        private const float DigStandOff = 0.6f;
+
         /// <summary>A stretch of digging or of building a pyre; true when it is finished or cannot go on.</summary>
         private bool DoToBody(HeldJob job, float dt)
         {
@@ -99,8 +102,8 @@ namespace Afterfall.Presentation
                 return true;
             }
             if (Player.Occupied) return false;
-            Vector3 beside = at + Flat(Player.transform.position - at).normalized * 0.35f;
-            if (job == HeldJob.Bury) StartCoroutine(Dig(Player.WorkOver(BodyAction.Thrust, beside), beside));
+            Vector3 beside = view.GroundBeside(Player.transform.position);
+            if (job == HeldJob.Bury) StartCoroutine(Dig(Player.WorkFrom(BodyAction.Thrust, beside, beside + Flat(beside - at).normalized * DigStandOff), beside));
             else Player.WorkOver(BodyAction.Harvest, at);
             return false;
         }
