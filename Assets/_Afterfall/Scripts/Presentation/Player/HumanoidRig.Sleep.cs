@@ -222,7 +222,7 @@ namespace Afterfall.Presentation
             transform.localPosition = bed.Stand;
             transform.localRotation = Quaternion.Euler(0f, bed.Facing, 0f);
             Pose p = Locomotion(0f, dt);
-            Apply(GroundFeet ? PlantFeet(p, true, dt) : p);
+            Apply(PlantFeet(p, true, dt));
             TakeHere(into);
         }
 

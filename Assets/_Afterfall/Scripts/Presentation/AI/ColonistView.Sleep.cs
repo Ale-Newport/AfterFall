@@ -68,6 +68,7 @@ namespace Afterfall.Presentation
             _bedTime += dt;
             bool gone = !_gc.Session.World.Structures.ContainsKey(_bedId), stays = bed != null && bed.Id == _bedId;
             if (stays && !gone && (Time.frameCount + Id.Value) % period != 0) return true;
+            Rig.FeelGround(true, range * range);
             _sleeper.Step(stays, gone, _startled > 0f || c.Status.StartsWith("Fleeing", System.StringComparison.Ordinal), _bedTime);
             _bedTime = 0f;
             Cover(_sleeper.Sits);

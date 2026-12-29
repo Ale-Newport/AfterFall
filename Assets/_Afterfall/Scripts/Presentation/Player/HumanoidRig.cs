@@ -454,7 +454,7 @@ namespace Afterfall.Presentation
             if (!_shambling && !_seated) pose = Flee(pose, speed, dt);
             pose = BendToBody(ApplyAction(pose, speed, dt), dt);
             pose = RaiseGun(pose, dt);
-            if (GroundFeet && !_seated) pose = PlantFeet(pose, grounded, dt);
+            if (!_seated) pose = PlantFeet(pose, grounded, dt);
             if (!_seated) pose = StandOnBodies(pose, grounded, dt);
             pose = Climb(pose, dt);
             pose = Vault(pose, dt);

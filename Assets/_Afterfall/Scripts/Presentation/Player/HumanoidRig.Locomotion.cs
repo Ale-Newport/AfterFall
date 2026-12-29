@@ -8,8 +8,47 @@ namespace Afterfall.Presentation
     /// </summary>
     public sealed partial class HumanoidRig
     {
-        /// <summary>Feet follow the ground under them (a downward probe per foot); for the survivor.</summary>
+        /// <summary>Feet follow the ground under them (a downward probe per foot): the survivor's always, those of others close by (<see cref="FeelGround"/>).</summary>
         public bool GroundFeet;
+
+        /// <summary>From how near the feet of others are put on the ground, and how far away they are let go again (metres from the camera).</summary>
+        private const float FeetSeen = 20f, FeetLost = 24f;
+
+        /// <summary>So far a foot of theirs comes along before the ground is felt anew (m), and so long nothing is taken to change under one that stands (s).</summary>
+        private const float FeelEvery = 0.06f, FeelAgain = 0.5f;
+
+        /// <summary>One of many, who walks on the NavMesh: that lies a hand or so off the real ground, under it as well as over it.</summary>
+        private bool _ofMany;
+
+        /// <summary>The feet are not simply where the pose has them.</summary>
+        private bool _planted;
+
+        /// <summary>How far the hips are above their place for the feet to be on the ground (m, negative below it).</summary>
+        private float _hipsOff;
+
+        /// <summary>The ground under a foot as it was felt last (world).</summary>
+        private struct Footing
+        {
+            public Vector3 At, Normal;
+            public float Height, Until;
+            public bool Found;
+        }
+
+        private Footing _underL, _underR;
+
+        /// <summary>How many times the ground has been felt for by all feet together (for the scripted tour to see what a crowd costs).</summary>
+        public static int GroundRays { get; private set; }
+
+        /// <summary>
+        /// For everybody but the survivor, before they are posed: has the feet on the ground while they are near enough to the
+        /// camera to be looked at. The way there and back is eased. <paramref name="stands"/>: not in the air, and not moved by anybody else.
+        /// </summary>
+        public void FeelGround(bool stands, float squaredRange)
+        {
+            _ofMany = true;
+            float seen = GroundFeet ? FeetLost : FeetSeen;
+            GroundFeet = stands && squaredRange < seen * seen;
+        }
 
         /// <summary>Direction of travel relative to facing (degrees, positive to the right; 180 backwards).</summary>
         private float _moveYaw;
@@ -66,21 +105,32 @@ namespace Afterfall.Presentation
         /// </summary>
         private Pose PlantFeet(Pose p, bool grounded, float dt)
         {
-            if (_groundMask < 0) _groundMask = (1 << Layers.Terrain) | (1 << Layers.Structure) | (1 << Layers.Prop) | 1;
+            bool feels = GroundFeet && grounded && _air < 0.05f && !_dead;
+            if (!feels && !_planted) return p;
             float tl = 0f, tr = 0f, ptl = 0f, ptr = 0f;
-            if (grounded && _air < 0.05f && !_dead)
+            if (feels)
             {
-                Probe(p.FootL, out tl, out ptl);
-                Probe(p.FootR, out tr, out ptr);
+                Probe(p.FootL, ref _underL, out tl, out ptl);
+                Probe(p.FootR, ref _underR, out tr, out ptr);
             }
             float k = Mathf.Clamp01(dt * 14f);
             _groundL = Mathf.Lerp(_groundL, tl, k);
             _groundR = Mathf.Lerp(_groundR, tr, k);
             _pitchL = Mathf.Lerp(_pitchL, ptl, k);
             _pitchR = Mathf.Lerp(_pitchR, ptr, k);
+            _planted = feels || Mathf.Abs(_groundL) + Mathf.Abs(_groundR) > 0.001f || Mathf.Abs(_pitchL) + Mathf.Abs(_pitchR) > 0.1f;
+            if (!_planted) LeaveGround();
+            return Planted(p);
+        }
+
+        /// <summary>The pose with the feet where they were found to stand.</summary>
+        private Pose Planted(Pose p)
+        {
             // A boot on somebody stands on them and not on the ground below.
-            float onGround = 1f - _treads, groundR = _groundR * onGround;
-            float drop = Mathf.Min(0f, Mathf.Min(_groundL, groundR));
+            float onGround = 1f - _treads, groundR = _groundR * onGround, drop = Mathf.Min(_groundL, groundR);
+            // The survivor's place is the ground itself; the NavMesh may also run below it, on a stair say.
+            if (!_ofMany) drop = Mathf.Min(0f, drop);
+            _hipsOff = drop;
             p.Pelvis.y += drop;
             p.FootL.y += _groundL;
             p.FootR.y += groundR;
@@ -89,17 +139,48 @@ namespace Afterfall.Presentation
             return p;
         }
 
-        /// <summary>Ground height under a foot (rig space, relative to the origin) and the ground's pitch along the facing.</summary>
-        private void Probe(Vector3 foot, out float height, out float pitch)
+        /// <summary>The feet are where the pose has them.</summary>
+        private void LeaveGround()
+        {
+            _planted = false;
+            _groundL = _groundR = _pitchL = _pitchR = _hipsOff = 0f;
+        }
+
+        /// <summary>Whoever gets up stands on the ground of that place at once, and not as they stood where they fell.</summary>
+        private void FindFooting(Pose standing)
+        {
+            LeaveGround();
+            if (!GroundFeet) return;
+            _planted = true;
+            Probe(standing.FootL, ref _underL, out _groundL, out _pitchL);
+            Probe(standing.FootR, ref _underR, out _groundR, out _pitchR);
+        }
+
+        /// <summary>
+        /// Ground height under a foot (rig space, relative to the origin) and the ground's pitch along the facing. A crowd's feet do
+        /// not ask again while they stand: the rays of ninety infected are those of the feet that swing.
+        /// </summary>
+        private void Probe(Vector3 foot, ref Footing under, out float height, out float pitch)
         {
             height = 0f;
             pitch = 0f;
-            Vector3 at = transform.TransformPoint(new Vector3(foot.x, 0f, foot.z + 0.05f));
-            if (!Physics.Raycast(at + Vector3.up * 0.45f, Vector3.down, out RaycastHit hit, 0.9f, _groundMask, QueryTriggerInteraction.Ignore)) return;
-            height = Mathf.Clamp(transform.InverseTransformPoint(hit.point).y, -0.32f, 0.32f);
-            Vector3 n = transform.InverseTransformDirection(hit.normal);
+            Vector3 at = transform.TransformPoint(new Vector3(foot.x, 0f, foot.z + 0.05f)), gone = at - under.At;
+            if (!_ofMany || Time.time >= under.Until || gone.x * gone.x + gone.z * gone.z > FeelEvery * FeelEvery || Mathf.Abs(gone.y) > 0.2f)
+            {
+                GroundRays++;
+                under.At = at;
+                under.Until = Time.time + FeelAgain;
+                under.Found = Physics.Raycast(at + Vector3.up * 0.45f, Vector3.down, out RaycastHit hit, 0.9f, GroundMask, QueryTriggerInteraction.Ignore);
+                under.Height = hit.point.y;
+                under.Normal = hit.normal;
+            }
+            if (!under.Found) return;
+            height = Mathf.Clamp(transform.InverseTransformPoint(new Vector3(at.x, under.Height, at.z)).y, -0.32f, 0.32f);
+            Vector3 n = transform.InverseTransformDirection(under.Normal);
             // Positive pitch tips the toes down: down a slope ahead, up one.
             pitch = Mathf.Clamp(Mathf.Atan2(n.z, n.y) * Mathf.Rad2Deg, -28f, 28f);
         }
+
+        private static int GroundMask => _groundMask >= 0 ? _groundMask : _groundMask = (1 << Layers.Terrain) | (1 << Layers.Structure) | (1 << Layers.Prop) | 1;
     }
 }
