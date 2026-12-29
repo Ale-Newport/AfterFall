@@ -75,10 +75,14 @@ namespace Afterfall.Presentation
             Check(reading.Ok, "Reading: " + reading.Message);
             yield return Seconds(1f);
             LookFrom(gc, side, 0.7f, 1.9f, 1.6f, 1.2f);
+            string title = s.Content.Items.Get("book_carpentry").Name;
+            Check(gc.Ui.Hud.InHandLine.Contains(title), $"While it is read the status box names the book, not the axe on the hotbar: \"{gc.Ui.Hud.InHandLine}\"");
             yield return Capture("hand_20_reading_from_the_front");
             LookFrom(gc, side, 1.4f, 0.1f, 2.2f, 1.2f);
             yield return Capture("hand_21_reading_from_the_side");
             ReadingRules.Stop(s.Player);
+            yield return Seconds(0.2f);
+            Check(!gc.Ui.Hud.InHandLine.Contains(title), $"With the book put away it names the tool again: \"{gc.Ui.Hud.InHandLine}\"");
         }
 
         private IEnumerator PouringShots(GameController gc, Camera side)

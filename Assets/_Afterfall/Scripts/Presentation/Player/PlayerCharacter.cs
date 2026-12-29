@@ -232,11 +232,19 @@ namespace Afterfall.Presentation
         private float _inUseUntil;
         private bool _keepInUse;
 
-        /// <summary>Whether something other than the thing picked on the hotbar is in the hand, for a job (null: the hand is empty for it).</summary>
+        /// <summary>Whether something other than the thing picked on the hotbar is in the hand: what a job takes (null: the hand is empty for it), or the book that is read.</summary>
         public bool HoldsInUse(out ItemDefinition used)
         {
             used = _inUse;
-            return Time.time < _inUseUntil;
+            return Time.time < _inUseUntil || HoldsBook(out used);
+        }
+
+        /// <summary>The open book in both hands: while it is read, and nothing else is done.</summary>
+        private bool HoldsBook(out ItemDefinition book)
+        {
+            book = null;
+            ReadingState read = _gc.Session.Player.Reading;
+            return read != null && Rig != null && Rig.Action == BodyAction.None && Vehicle == null && _gc.Session.Content.Items.TryGet(read.ItemId, out book);
         }
 
         /// <summary>
@@ -257,9 +265,8 @@ namespace Afterfall.Presentation
         /// <summary>What is seen in the hand now: what an action or a job uses, an open book while reading, or the thing picked on the hotbar.</summary>
         private void ShowInHand()
         {
-            ReadingState read = _gc.Session.Player.Reading;
             if (Time.time < _inUseUntil) Rig.SetHeldItem(_inUse);
-            else if (read != null && Rig.Action == BodyAction.None && _gc.Session.Content.Items.TryGet(read.ItemId, out ItemDefinition book)) Rig.SetHeldItem(book, true);
+            else if (HoldsBook(out ItemDefinition book)) Rig.SetHeldItem(book, true);
             else Rig.SetHeldItem(_gc.Session.EquippedItem);
         }
 

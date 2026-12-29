@@ -106,7 +106,7 @@ namespace Afterfall.Presentation.UI
                 _lastHealth = v.Health;
                 RefreshReadouts(p, v);
             }
-            // A tool taken out for a job is what is in the hand meanwhile, whatever the hotbar says.
+            // A tool taken out for a job, or an open book, is what is in the hand meanwhile, whatever the hotbar says.
             ItemDefinition eq = _gc.Player != null && _gc.Player.HoldsInUse(out ItemDefinition used) ? used : _gc.Session.EquippedItem;
             _equipped.text = eq == null ? "Bare hands" : $"In hand: {eq.Name}";
             if ((eq?.Id ?? "") != _equippedShown)
