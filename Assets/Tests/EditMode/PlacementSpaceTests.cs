@@ -105,6 +105,15 @@ namespace Afterfall.Tests
             TestSupport.Build(_w, "pitched_tent", camp);
             Assert.IsNull(InTheWay("laid_sleeping_bag", camp));
             Assert.IsNotNull(InTheWay("workbench", camp));
+            // The other way round it is the same: the tent goes over what would find room in it, solid as a bed is or not.
+            Vec3 bedside = Here + new Vec3(40f, 0f, 0f);
+            TestSupport.Build(_w, "bed", bedside);
+            Assert.IsNull(InTheWay("pitched_tent", bedside));
+            BuildingDefinition Of(string id) => TestSupport.Content.Building(id);
+            Assert.IsTrue(PlacementSpace.GoesOver(Of("pitched_tent"), Of("bed"), null));
+            Assert.IsFalse(PlacementSpace.GoesOver(Of("pitched_tent"), Of("workbench"), null), "too high");
+            Assert.IsFalse(PlacementSpace.GoesOver(Of("pitched_tent"), Of("foundation"), null), "a platform is stood on");
+            Assert.IsFalse(PlacementSpace.GoesOver(Of("storage_crate"), Of("bed"), null), "no tent");
             Assert.IsNotNull(InTheWay("pitched_tent", camp + new Vec3(1f, 0f, 0f)));
         }
 

@@ -51,6 +51,7 @@ namespace Afterfall.Presentation
             transform.position = ZombieState.ClimbPath(z.ClimbFrom, z.ClimbOver, z.ClimbTo, _sillT).ToUnity();
             if (along.sqrMagnitude > 0.01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(along), 300f * dt);
             _lastPos = transform.position;
+            Rig.GroundFeet = false;
             Rig.SetVault(_sillT);
             Rig.Animate(0f, false, true, dt);
             return true;

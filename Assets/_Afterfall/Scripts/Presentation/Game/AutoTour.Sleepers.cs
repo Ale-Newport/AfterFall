@@ -167,6 +167,8 @@ namespace Afterfall.Presentation
                 float from = Time.realtimeSinceStartup;
                 yield return UntilThey(() => !view.Abed, 6f);
                 Check(!view.Abed && fastest < 9f, $"{c.Name} is out of bed {Time.realtimeSinceStartup - from:0.0} s after an infected comes near, at most {fastest:0.0} m/s: \"{c.Status}\"");
+                LookAcross(side, bed.Position.ToUnity(), Ground(gc, view.Rig.HipsPosition), spot, z.Position.ToUnity());
+                lamp.transform.position = Vector3.Lerp(side.transform.position, view.Rig.HipsPosition, 0.6f) + Vector3.up;
                 yield return Capture("condition_89_out_of_bed");
             }
             finally
@@ -238,6 +240,21 @@ namespace Afterfall.Presentation
             }
             Vector3 middle = bed.Position.ToUnity() + Vector3.up * 0.7f;
             Look(side, middle + new Vector3(0f, 0.45f, -3.4f), middle);
+            side.enabled = true;
+        }
+
+        /// <summary>From the side of somebody who has left a bed: the bed and the whole of them, and nobody of <paramref name="others"/> before the camera.</summary>
+        private static void LookAcross(Camera side, Vector3 bed, Vector3 who, params Vector3[] others)
+        {
+            const float far = 7f;
+            Vector3 middle = Vector3.Lerp(bed, who, 0.5f) + Vector3.up * 0.9f, along = Flat(who - bed), across = along.sqrMagnitude > 0.01f ? Vector3.Cross(Vector3.up, along.normalized) : Vector3.right;
+            bool Open(Vector3 way) => !Physics.Raycast(middle, way, far, Layers.SolidMask, QueryTriggerInteraction.Ignore) && others.All(o =>
+            {
+                float ahead = Vector3.Dot(Flat(o - middle), way);
+                return ahead < 0f || ahead > far + 1f || (Flat(o - middle) - way * ahead).magnitude > 2f;
+            });
+            Vector3 from = middle + (Open(across) ? across : -across) * far + Vector3.up * 0.7f;
+            Look(side, from, middle);
             side.enabled = true;
         }
 

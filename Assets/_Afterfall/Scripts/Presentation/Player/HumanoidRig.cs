@@ -381,6 +381,8 @@ namespace Afterfall.Presentation
         public void SetSeated(bool seated, float footDrop = 0f, float footForward = 0.5f, float recline = 18f)
         {
             _seated = seated;
+            // In a seat nobody feels the ground: whoever dies in it does not fall with the feet as they last stood in the street.
+            if (seated) LeaveGround();
             _seatFootDrop = footDrop;
             _seatFootForward = footForward;
             _seatRecline = recline;
@@ -454,7 +456,7 @@ namespace Afterfall.Presentation
             if (!_shambling && !_seated) pose = Flee(pose, speed, dt);
             pose = BendToBody(ApplyAction(pose, speed, dt), dt);
             pose = RaiseGun(pose, dt);
-            if (GroundFeet && !_seated) pose = PlantFeet(pose, grounded, dt);
+            if (!_seated) pose = PlantFeet(pose, grounded, dt);
             if (!_seated) pose = StandOnBodies(pose, grounded, dt);
             pose = Climb(pose, dt);
             pose = Vault(pose, dt);

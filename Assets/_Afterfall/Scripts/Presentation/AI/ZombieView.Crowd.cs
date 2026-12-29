@@ -179,10 +179,11 @@ namespace Afterfall.Presentation
             _poseDistance += _speed * dt;
             Camera camera = _gc.CameraRig != null ? _gc.CameraRig.Camera : null;
             int period = 1;
+            float d = float.MaxValue;
             if (camera != null)
             {
                 Vector3 to = pos - camera.transform.position;
-                float d = to.sqrMagnitude;
+                d = to.sqrMagnitude;
                 period = d < 20f * 20f ? 1 : d < 45f * 45f ? 2 : d < 90f * 90f ? 4 : 8;
                 // Behind the camera only its shadow can be seen.
                 if (d > 8f * 8f && Vector3.Dot(to, camera.transform.forward) < 0f) period = Mathf.Max(period, 6);
@@ -192,14 +193,15 @@ namespace Afterfall.Presentation
             if (_hidden) period = 8;
             // Staggered by id, so a horde does not pose in the same frame; never longer than a tenth of a second or so.
             if ((Time.frameCount + Id.Value) % period != 0 && _poseTime < period * 0.02f) return;
+            Rig.FeelGround(!_hidden && !_flight.Active, d);
             Rig.Animate(_poseDistance / _poseTime, false, true, _poseTime);
             _poseTime = _poseDistance = 0f;
             float range = _gc.Player != null ? (pos - _gc.Player.transform.position).sqrMagnitude : 0f;
             ObstacleAvoidanceType avoid = !_lying && range < AvoidanceRange * AvoidanceRange ? ObstacleAvoidanceType.LowQualityObstacleAvoidance : ObstacleAvoidanceType.NoObstacleAvoidance;
             if (Agent.obstacleAvoidanceType != avoid) Agent.obstacleAvoidanceType = avoid;
             KeepRoom(z, Mathf.Sqrt(range));
-            // The hit volume goes up with whoever stands on a body, or a shot at the head would pass for one at the chest.
-            if (!_lying && Mathf.Abs(_body.transform.localPosition.y - Rig.StandsOnBody) > 0.02f) _body.transform.localPosition = new Vector3(0f, Rig.StandsOnBody, _body.transform.localPosition.z);
+            // The hit volume goes up with whoever stands on a body, or a shot at the head would pass for one at the chest; and down with the feet.
+            if (!_lying && Mathf.Abs(_body.transform.localPosition.y - Rig.Lifted) > 0.02f) _body.transform.localPosition = new Vector3(0f, Rig.Lifted, _body.transform.localPosition.z);
         }
 
         /// <summary>The room a body keeps to the others on its way, and in the press around the survivor, where backs are bent and arms reach out (m).</summary>

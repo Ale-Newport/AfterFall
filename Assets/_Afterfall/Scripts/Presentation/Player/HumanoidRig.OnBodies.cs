@@ -14,6 +14,9 @@ namespace Afterfall.Presentation
         /// <summary>How much higher than the ground the whole body stands, with both feet on somebody (metres).</summary>
         public float StandsOnBody { get; private set; }
 
+        /// <summary>How much higher than its place the whole body is drawn: up on somebody, or down on the ground below the NavMesh (metres).</summary>
+        public float Lifted => StandsOnBody + _hipsOff;
+
         /// <summary>Raises each foot that comes down on a body, and the hips when both do.</summary>
         private Pose StandOnBodies(Pose p, bool grounded, float dt)
         {

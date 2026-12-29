@@ -37,6 +37,9 @@ namespace Afterfall.Presentation
         /// <summary>The places on that line (<see cref="AnimateBed"/>).</summary>
         public const float BedStanding = 0f, BedSitting = 1f, BedLying = 2f;
 
+        /// <summary>From here on the bed carries them.</summary>
+        public const float OnBed = 0.6f;
+
         private static readonly Rest[] Asleep =
         {
             // One hand on the belly, the other arm along the side.
@@ -84,6 +87,7 @@ namespace Afterfall.Presentation
             _lastSpeed = 0f;
             _lastGrounded = true;
             PutBy();
+            WearGear(along < OnBed);
             transform.localRotation = Quaternion.identity;
             transform.localPosition = Vector3.zero;
             if (_lying) LayAsleep(bed);
@@ -119,6 +123,7 @@ namespace Afterfall.Presentation
         {
             if (!Abed) return;
             Abed = _lying = false;
+            WearGear(true);
             if (_face != null) _face.Asleep = _dozes;
             BoxUpright();
         }
@@ -168,6 +173,12 @@ namespace Afterfall.Presentation
             if (_held != null && _held.gameObject.activeSelf) _held.gameObject.SetActive(false);
         }
 
+        /// <summary>Nor the bag at their hip: it would hang through a thin bed.</summary>
+        private void WearGear(bool worn)
+        {
+            if (_gear != null && _gear.gameObject.activeSelf != worn) _gear.gameObject.SetActive(worn);
+        }
+
         /// <summary>Lies on the bed and breathes.</summary>
         private void LayAsleep(in Bedding bed)
         {
@@ -211,7 +222,7 @@ namespace Afterfall.Presentation
             transform.localPosition = bed.Stand;
             transform.localRotation = Quaternion.Euler(0f, bed.Facing, 0f);
             Pose p = Locomotion(0f, dt);
-            Apply(GroundFeet ? PlantFeet(p, true, dt) : p);
+            Apply(PlantFeet(p, true, dt));
             TakeHere(into);
         }
 

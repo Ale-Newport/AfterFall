@@ -90,9 +90,27 @@ namespace Afterfall.Presentation.Art.Items
         /// <summary>A box with rounded edges and corners (<paramref name="round"/> 0..1 of the smallest half size).</summary>
         public static void RoundBox(ItemMesh m, Xf xf, float sx, float sy, float sz, float round, Rgba c, int segs = 16, Func<P3, Rgba> paint = null)
         {
-            float e = Clamp(0.12f + 0.88f * round, 0.12f, 1f) * 0.45f + 0.05f;
+            float e = Squareness(round);
             Blob(m, xf, sx * 0.5f, sy * 0.5f, sz * 0.5f, e, e, segs, c, paint);
         }
+
+        /// <summary>
+        /// A cord sewn all the way round a <see cref="RoundBox"/> of the same measures, along ring <paramref name="ring"/> of its
+        /// segments / 2 from the bottom to the top: half of it lies in the cloth, at the rounded corners too.
+        /// </summary>
+        public static void Piping(ItemMesh m, Xf xf, float sx, float sy, float sz, float round, int ring, float r, Rgba c, int segs = 16)
+        {
+            float e = Squareness(round), v = -MathF.PI / 2f + MathF.PI * ring / (segs / 2), wide = SPow(MathF.Cos(v), e), y = sy * 0.5f * SPow(MathF.Sin(v), e);
+            var path = new P3[segs + 1];
+            for (int i = 0; i <= segs; i++)
+            {
+                float u = -MathF.PI + 2f * MathF.PI * (i % segs) / segs;
+                path[i] = new P3(sx * 0.5f * wide * SPow(MathF.Cos(u), e), y, sz * 0.5f * wide * SPow(MathF.Sin(u), e));
+            }
+            Tube(m, xf, path, new[] { r }, 5, c, false);
+        }
+
+        private static float Squareness(float round) => Clamp(0.12f + 0.88f * round, 0.12f, 1f) * 0.45f + 0.05f;
 
         /// <summary>
         /// A solid of revolution around Y through the profile points (radius, height), from bottom to top.

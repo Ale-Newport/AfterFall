@@ -218,7 +218,6 @@ namespace Afterfall.Presentation
                 System.Array.Clear(_lieUneven, 0, _lieUneven.Length);
                 return;
             }
-            if (_groundMask < 0) _groundMask = (1 << Layers.Terrain) | (1 << Layers.Structure) | (1 << Layers.Prop) | 1;
             float feet = GroundAt(0f, 0.05f * dir, 0f), hips = GroundAt(0f, 0.9f * dir, feet), head = GroundAt(0f, 1.6f * dir, hips);
             float left = GroundAt(-0.35f, 0.9f * dir, hips), right = GroundAt(0.35f, 0.9f * dir, hips);
             // The body bridges a hollow and rests on a hump.
@@ -268,7 +267,7 @@ namespace Afterfall.Presentation
         {
             Transform stage = Stage;
             Vector3 from = stage.TransformPoint(new Vector3(x, expected + 0.7f, z));
-            return Physics.Raycast(from, Vector3.down, out RaycastHit hit, 1.6f, _groundMask, QueryTriggerInteraction.Ignore) ? stage.InverseTransformPoint(hit.point).y : expected;
+            return Physics.Raycast(from, Vector3.down, out RaycastHit hit, 1.6f, GroundMask, QueryTriggerInteraction.Ignore) ? stage.InverseTransformPoint(hit.point).y : expected;
         }
 
         /// <summary>A point given as sideways, along the body and above the ground, in the parent's space.</summary>
@@ -345,7 +344,7 @@ namespace Afterfall.Presentation
                 via.ForeL = -30f;
                 via.ForeR = -44f;
             }
-            Apply(via);
+            Apply(Planted(via));
             Take(_lieVia);
             FallTo(dir);
         }
@@ -572,6 +571,7 @@ namespace Afterfall.Presentation
 
             // On the balls of the feet with the trunk well forward, one hand just off the ground.
             Pose b = _shambling ? Shamble(0f, 0f) : Locomotion(0f, 0f);
+            FindFooting(b);
             Pose squat = b;
             squat.Pelvis = new Vector3(0.02f, CharacterLayout.PelvisY - 0.43f, -0.16f);
             squat.PelvisRot = new Vector3(38f, 0f, 3f);
@@ -585,7 +585,7 @@ namespace Afterfall.Presentation
             squat.ArmR = new Vector3(-66f, -4f, 12f);
             squat.ForeL = -38f;
             squat.ForeR = -14f;
-            Apply(squat);
+            Apply(Planted(squat));
             Take(_riseSquat);
             Show(_lieFrom);
             _riseReady = true;
@@ -607,7 +607,7 @@ namespace Afterfall.Presentation
             }
             else
             {
-                Apply(_shambling ? Shamble(0f, 0f) : Locomotion(0f, 0f));
+                Apply(Planted(_shambling ? Shamble(0f, 0f) : Locomotion(0f, 0f)));
                 Take(_lieTo);
                 float k = Ease((t - 0.7f) / 0.3f);
                 Show(_riseSquat, _lieTo, k, k, k);

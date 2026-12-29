@@ -173,6 +173,8 @@ namespace Afterfall.Presentation
             if (on.gameObject.layer == Layers.Vehicle) return Ground.Metal;
             if (!on.TryGetComponent(out Renderer r)) r = on.GetComponentInParent<Renderer>();
             if (r == null) r = on.GetComponentInChildren<Renderer>();
+            // The solid parts of what was built are shapes beside its pictures: a platform or a bed sounds like the timber it is made of.
+            if (r == null && on.GetComponentInParent<StructureView>() is StructureView built) r = built.GetComponentInChildren<Renderer>();
             Material m = r != null ? r.sharedMaterial : null;
             if (m == null) return Ground.Concrete;
             string name = m.name;

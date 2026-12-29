@@ -76,7 +76,8 @@ namespace Afterfall.Presentation
                 right = water + new Vector3(0.03f, hangs + Mathf.Lerp(0.16f, -HandUnder, Under(t)), 0f);
                 // The other hand on the ground beside the knee, before the water.
                 left = new Vector3(-0.27f, 0f, Mathf.Min(0.34f, water.z - 0.12f));
-                Probe(left, out float ground, out _);
+                Footing beside = default;
+                Probe(left, ref beside, out float ground, out _);
                 left.y = ground + 0.045f;
                 holdL = new HandHold(transform.TransformPoint(left), -transform.up, transform.TransformDirection(new Vector3(-0.35f, 0f, 1f)).normalized);
                 holdR.Point = transform.TransformPoint(right);

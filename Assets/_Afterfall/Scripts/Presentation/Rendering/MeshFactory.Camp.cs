@@ -85,9 +85,8 @@ namespace Afterfall.Presentation
             DoubleFace(k, canvas, under, centre, r0, r1, b1, b0);
             DoubleFace(k, canvas, under, centre, r1, r0, f0, f1);
             DoubleFace(k, canvas, under, centre, r0, b0, f0);
-            // The front: two door flaps tied back, leaving a dark triangle.
-            Vector3 doorTop = r1 + new Vector3(0.002f, -0.04f, 0f);
-            k.Face(S.Fabric, Scale(canvas, 0.25f), centre, doorTop, new Vector3(hx + 0.002f, low, foot * 0.45f), new Vector3(hx + 0.002f, low, -foot * 0.45f));
+            // The front: two door flaps tied back and the way in open between them, on to the groundsheet.
+            k.Span(S.Fabric, new Vector3(-hx + 0.03f, -0.04f, -hz + 0.05f), new Vector3(hx - 0.03f, 0.02f, hz - 0.05f), Scale(canvas, 0.45f), 0.01f);
             DoubleFace(k, canvas, under, centre, r1, new Vector3(hx, low, -foot * 0.45f), b1);
             DoubleFace(k, canvas, under, centre, r1, f1, new Vector3(hx, low, foot * 0.45f));
             foreach (float z in new[] { -1f, 1f })

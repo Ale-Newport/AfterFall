@@ -239,6 +239,8 @@ namespace Afterfall.Presentation
             Vector3 pos = transform.position;
             if (_hidden || passing)
             {
+                // The one who leads them through the door knows the step.
+                Rig.GroundFeet = false;
                 _lastPos = pos;
                 return;
             }
@@ -256,6 +258,7 @@ namespace Afterfall.Presentation
             if (period == _posePeriod && (Time.frameCount + Id.Value) % period != 0 &&
                 _poseTime < (period == 2 ? .034f : .067f)) return;
             _posePeriod = period;
+            Rig.FeelGround(!_flight.Active, range);
             Rig.Animate(_poseDistance / _poseTime, c.Activity == ColonistActivity.Resting, true, _poseTime);
             _poseTime = _poseDistance = 0;
             if (c.Activity == ColonistActivity.Working && _speed < 0.2f) Rig.PlaySwingIfIdle();

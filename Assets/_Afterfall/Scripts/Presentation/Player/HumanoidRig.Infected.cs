@@ -60,6 +60,8 @@ namespace Afterfall.Presentation
             _air = 0f;
             _phase = _limpGait = _gait = p.Variant * 0.13f % 1f;
             _turnRate = 0f;
+            GroundFeet = false;
+            LeaveGround();
             _lastYaw = float.NaN;
             CharacterModels.Retint(_renderers, ModelName, true, _tint = CharacterModels.TintOf(p));
             _bitten = p.Bitten;
