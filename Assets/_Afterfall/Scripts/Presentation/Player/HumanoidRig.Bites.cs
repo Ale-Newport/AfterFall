@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
         private float _seeps;
         private bool _bitten, _pooled;
 
-        /// <summary>The infected had them; the blood is on their clothes (unless the setting is without).</summary>
+        /// <summary>The infected had them; the blood is on their clothes (<see cref="CharacterModels.ShowsBites"/>).</summary>
         public bool Bitten => _bitten;
 
         /// <summary>Stains the clothes with the blood of a bite in the neck, once and for good.</summary>

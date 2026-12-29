@@ -170,10 +170,15 @@ namespace Afterfall.Tests.PlayMode
             Assert.IsTrue(rig.Bitten);
             Assert.IsTrue(Cloth(rig).All(t => t.EndsWith("_bitten", StringComparison.Ordinal)), string.Join(", ", Cloth(rig)));
 
-            // Without blood nobody shows one.
+            // Without blood nobody shows one, whoever was dressed before the setting changed no more than whoever comes after it.
             CharacterModels.ShowsBites = false;
-            rig = Body(model, who, true, true, true);
-            Assert.IsFalse(Cloth(rig).Any(t => t.EndsWith("_bitten", StringComparison.Ordinal)));
+            Assert.IsFalse(Cloth(rig).Any(t => t.EndsWith("_bitten", StringComparison.Ordinal)), string.Join(", ", Cloth(rig)));
+            rig = Body(model, who, byVariant: true);
+            rig.Bite();
+            Assert.IsNotEmpty(Cloth(rig));
+            Assert.IsFalse(Cloth(rig).Any(t => t.EndsWith("_bitten", StringComparison.Ordinal)), string.Join(", ", Cloth(rig)));
+            CharacterModels.ShowsBites = true;
+            Assert.IsTrue(Cloth(rig).All(t => t.EndsWith("_bitten", StringComparison.Ordinal)), string.Join(", ", Cloth(rig)));
         }
 
         /// <summary>The strap of the overalls, which stands off the shoulder, stays under the one of the pack.</summary>

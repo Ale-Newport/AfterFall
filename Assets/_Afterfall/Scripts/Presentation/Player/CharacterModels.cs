@@ -238,12 +238,19 @@ namespace Afterfall.Presentation
                     // Dark skin turns ashen instead of darker still.
                     case "skin": tint = SkinTones[tone] * (part.albedo.IndexOf("darkskinned", StringComparison.Ordinal) >= 0 ? 1.55f : 1f); smooth = 0.42f; break;
                     // Whoever has just turned has not lain in the dirt yet.
-                    case "cloth": tint = bitten ? Color.white : new Color(0.8f, 0.76f, 0.7f); smooth = 0.08f; break; // grime
+                    case "cloth": tint = bitten ? Color.white : Grime; smooth = 0.08f; break;
                     case "hair": tint = new Color(0.7f, 0.68f, 0.64f); break;
                 }
             }
             // Dirt and blood are in the dyed textures already.
             m.SetColor("_BaseColor", dyed != null && !bitten ? new Color(0.94f, 0.92f, 0.89f) * (tintIndex >= UniformTint ? ClothTint(tintIndex) : Color.white) : tint * ClothTint(tintIndex));
+            if (bitten && dyed != null)
+            {
+                // Without the blood it is the dirt that tells whoever has turned from the living.
+                var stained = new BittenCloth { Material = m, Bloody = dyed, Clean = Resources.Load<Texture2D>(Folder + cloth), BloodyTint = ClothTint(tintIndex), CleanTint = (infected ? Grime : Color.white) * ClothTint(tintIndex) };
+                BittenCloths.Add(stained);
+                stained.Show(ShowsBites);
+            }
             m.SetFloat("_Smoothness", smooth);
             Materials[key] = m;
             return m;

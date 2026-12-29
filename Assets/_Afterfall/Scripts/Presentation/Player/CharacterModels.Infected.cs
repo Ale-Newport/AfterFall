@@ -21,11 +21,43 @@ namespace Afterfall.Presentation
         /// </summary>
         private const int DyeTint = 16, BiteTint = 8;
 
-        /// <summary>False without blood (the setting): then a bite is not seen on the clothes of whoever is dressed from now on.</summary>
-        public static bool ShowsBites = true;
+        private static readonly Color Grime = new Color(0.8f, 0.76f, 0.7f);
+
+        /// <summary>Clothes with the blood of a bite, and what they are without it.</summary>
+        private struct BittenCloth
+        {
+            public Material Material;
+            public Texture2D Bloody, Clean;
+            public Color BloodyTint, CleanTint;
+
+            public void Show(bool blood)
+            {
+                Material.SetTexture("_BaseMap", blood ? Bloody : Clean);
+                Material.SetColor("_BaseColor", blood ? BloodyTint : CleanTint);
+            }
+        }
+
+        private static readonly List<BittenCloth> BittenCloths = new List<BittenCloth>();
+        private static bool _showsBites = true;
+
+        /// <summary>
+        /// False without blood (the setting): then nobody's clothes show a bite. It goes for whoever is bitten already as well, as
+        /// for the stains on the ground.
+        /// </summary>
+        public static bool ShowsBites
+        {
+            get => _showsBites;
+            set
+            {
+                if (value == _showsBites) return;
+                _showsBites = value;
+                foreach (BittenCloth c in BittenCloths)
+                    if (c.Material != null) c.Show(value);
+            }
+        }
 
         /// <summary>The same tint with the blood of a bite. Whoever wears a dye has blood enough on it.</summary>
-        public static int Stained(int tint) => ShowsBites && (tint & 255) < BiteTint ? tint + BiteTint : tint;
+        public static int Stained(int tint) => (tint & 255) < BiteTint ? tint + BiteTint : tint;
 
         /// <summary>Height on the screen from which a survivor's body shows its full face on an infected (about five metres away).</summary>
         private const float FaceHeight = 0.3f;
