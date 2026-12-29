@@ -1413,6 +1413,9 @@ namespace Afterfall.Presentation
             if (drop == null) yield break;
             Vector3 dropAt = drop.Position.ToUnity();
             Vector3 p = gc.Player.transform.position;
+            var onMap = new List<UI.MapSymbol>();
+            UI.MapSymbols.Collect(gc, false, onMap);
+            Check(onMap.Any(x => x.Kind == UI.MapSymbolKind.Belongings && x.Ref == drop.Id), "The map and the minimap mark where the belongings lie");
             gc.CameraRig.Look(Mathf.Atan2(dropAt.x - p.x, dropAt.z - p.z) * Mathf.Rad2Deg, 4f);
             yield return Seconds(1f);
             yield return Capture("23_belongings_beacon");

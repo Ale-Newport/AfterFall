@@ -17,6 +17,11 @@ namespace Afterfall.Domain.Construction
         public bool InsideMap { get; set; } = true;
         public bool HasGround { get; set; } = true;
         public float SlopeDegrees { get; set; }
+
+        /// <summary>The widest space between its foot and the ground, and the most there may be (<see cref="GroundFit"/>).</summary>
+        public float Gap { get; set; }
+
+        public float MaxGap { get; set; } = GroundFit.MostEarth;
         public bool InWater { get; set; }
 
         /// <summary>Open water within a few metres (required by pumps).</summary>
@@ -67,6 +72,7 @@ namespace Afterfall.Domain.Construction
             {
                 if (!probe.HasGround) r.Reasons.Add("Needs solid ground.");
                 else if (probe.SlopeDegrees > def.MaxSlopeDegrees) r.Reasons.Add($"Ground too steep ({probe.SlopeDegrees:0}° > {def.MaxSlopeDegrees:0}°).");
+                else if (probe.Gap > probe.MaxGap) r.Reasons.Add($"Ground too uneven (it falls away {probe.Gap:0.0} m under it).");
             }
             if (probe.Blocked) r.Reasons.Add(string.IsNullOrEmpty(probe.BlockedBy) ? "Blocked by an obstacle." : $"Blocked by {probe.BlockedBy}.");
             if (builder != null && !creative) r.MissingMaterials.AddRange(builder.Missing(def.Cost));

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
+using Afterfall.Domain.Construction;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
 using Afterfall.Services;
@@ -96,11 +97,13 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// A spot 14–30 m from <paramref name="center"/> with nothing (trees, props, buildings) within 4 m behind it, where
-        /// the camera is, or 14 m ahead along <paramref name="forward"/>, so the scene is seen and shot in the open.
+        /// the camera is, or 14 m ahead along <paramref name="forward"/>, so the scene is seen and shot in the open. Where a sack or
+        /// a bed of an earlier scene lies, nothing can be set down: such a place is only taken when there is no other.
         /// </summary>
         private static void OpenGround(GameController gc, Vector3 center, out Vector3 spot, out Vector3 forward)
         {
             int blockers = Layers.Mask(Layers.Resource, Layers.Prop, Layers.Structure, Layers.Vehicle);
+            for (int pass = 0; pass < 2; pass++)
             for (float r = 14f; r <= 30f; r += 4f)
                 for (int i = 0; i < 16; i++)
                 {
@@ -110,12 +113,25 @@ namespace Afterfall.Presentation
                     if (Physics.CheckSphere(p - f * 3f + Vector3.up * 2f, 4f, blockers, QueryTriggerInteraction.Ignore)) continue;
                     if (Physics.SphereCast(p + Vector3.up * 1.2f, 1.2f, f, out _, 14f, blockers, QueryTriggerInteraction.Ignore)) continue;
                     if (Mathf.Abs(gc.GroundHeight(p + f * 11f) - p.y) > 2f) continue;
+                    if (pass == 0 && LeftLying(gc, p + f * 2.5f, 4f)) continue;
                     spot = p;
                     forward = f;
                     return;
                 }
             spot = FreeSpotNear(gc, center + new Vector3(-16f, 0f, 14f), 0f);
             forward = Vector3.forward;
+        }
+
+        /// <summary>Whether a sack, or anything that was set up, lies within <paramref name="radius"/> of a place.</summary>
+        private static bool LeftLying(GameController gc, Vector3 place, float radius)
+        {
+            WorldState w = gc.Session.World;
+            Vec3 p = place.ToSim();
+            foreach (WorldDrop d in w.Drops.Values)
+                if (Vec3.DistanceXZ(d.Position, p) < radius) return true;
+            foreach (Structure s in w.StructuresNear(p, radius))
+                if (gc.Session.Content.Building(s.DefId)?.Category != BuildingCategory.WorldProp && Vec3.DistanceXZ(s.Position, p) < radius) return true;
+            return false;
         }
 
         /// <summary>Turns the camera so the crosshair is on <paramref name="target"/>.</summary>

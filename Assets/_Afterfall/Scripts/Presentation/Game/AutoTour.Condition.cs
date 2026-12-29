@@ -118,7 +118,7 @@ namespace Afterfall.Presentation
             for (float end = Time.realtimeSinceStartup + P(6f); !gc.Player.OnBed && Time.realtimeSinceStartup < end;) yield return null;
             yield return Capture("condition_5_going_to_bed");
             for (float end = Time.realtimeSinceStartup + P(6f); !gc.Sync.BodiesAway && Time.realtimeSinceStartup < end;) yield return null;
-            bool lies = LiesOn(gc, gc.Player.Rig, bed.Position, Berths.Of(s.Content.Building(bed.DefId), null), out string how);
+            bool lies = LiesOn(gc, gc.Player.Rig, bed, Berths.Of(s.Content.Building(bed.DefId), null), out string how);
             Check(gc.Player.LiesInBed && lies, "The survivor lies in bed when it is dark: " + how);
             yield return Seconds(1f);
             yield return Capture("condition_5_asleep");

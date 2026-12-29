@@ -220,7 +220,9 @@ namespace Afterfall.Presentation
         {
             transform.localPosition = bed.Stand;
             transform.localRotation = Quaternion.Euler(0f, bed.Facing, 0f);
-            float seat = Mathf.Max(0f, bed.Height - bed.Stand.y), low = Mathf.InverseLerp(0.4f, 0.05f, seat);
+            // A bed on a slope is as high there as its plane is.
+            Vector3 up = bed.Tilt * Vector3.up, on = bed.Stand + transform.localRotation * Vector3.back * bed.Back;
+            float seat = Mathf.Max(0f, bed.Height - (up.x * on.x + up.z * on.z) / up.y - bed.Stand.y), low = Mathf.InverseLerp(0.4f, 0.05f, seat);
             var p = new Pose
             {
                 Pelvis = new Vector3(0f, seat + 0.11f, -bed.Back),

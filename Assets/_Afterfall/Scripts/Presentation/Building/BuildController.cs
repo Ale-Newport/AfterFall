@@ -6,6 +6,7 @@ using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
 using UnityEngine;
+using EntityId = Afterfall.Core.EntityId;
 
 namespace Afterfall.Presentation
 {
@@ -23,6 +24,18 @@ namespace Afterfall.Presentation
         private float _yaw;
         private Vector3 _position;
         private PlacementProbe _probe = new PlacementProbe();
+
+        // How it will stand on the ground where it is aimed, and the earth that takes.
+        private GroundPose _pose;
+
+        /// <summary>How the ghost stood on the ground when it was last seen (the tour).</summary>
+        internal GroundPose LastPose => _pose;
+
+        private EarthUnder _earth;
+        private Vector3 _fittedAt;
+        private float _fittedYaw;
+        private bool _onGround;
+        private readonly List<EntityId> _nearby = new List<EntityId>();
         private readonly Collider[] _overlaps = new Collider[16];
 
         // Set when the ghost is an item being laid out, pitched or set (a sleeping bag, a tent, a trap).
@@ -61,6 +74,9 @@ namespace Afterfall.Presentation
             _ghost.transform.SetParent(transform, false);
             StructureVisuals.Build(_ghost.transform, def, _validMat, false);
             foreach (Collider c in _ghost.GetComponentsInChildren<Collider>()) Destroy(c);
+            _earth = EarthUnder.Create(_ghost.transform, _validMat, Layers.Ghost);
+            _earth.gameObject.SetActive(false);
+            _fittedAt = Vector3.positiveInfinity;
             Shapes.SetLayerRecursive(_ghost, Layers.Ghost);
         }
 
@@ -247,8 +263,10 @@ namespace Afterfall.Presentation
             }
 
             _position = pos;
-            _ghost.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
             _yawApplied = yaw;
+            // Shown as it will stand: sloping with the ground, or plumb on leveled earth.
+            bool onGround = _def.Snap == SnapMode.Free && !onSupport && !FurnitureRules.OnWall(piece);
+            if (pos != _fittedAt || yaw != _fittedYaw || onGround != _onGround) FitToGround(pos, yaw, onGround, piece);
             BuildProbe(pos, yaw, onSupport, tactical, onWall);
             LastResult = _gc.Session.EvaluatePlacement(_def.Id, _probe);
             if (LastResult.Valid && DuplicateAt(pos)) LastResult.Reasons.Add("Something is already planned here.");
@@ -257,6 +275,19 @@ namespace Afterfall.Presentation
         }
 
         private float _yawApplied;
+
+        private void FitToGround(Vector3 pos, float yaw, bool onGround, FurnitureStats piece)
+        {
+            _fittedAt = pos;
+            _fittedYaw = yaw;
+            _onGround = onGround;
+            WorldLayout layout = _gc.Session.World.Layout;
+            GroundStance stance = GroundFit.StanceOf(_def, piece);
+            GroundFit.Footprint(_def, piece, out float width, out float depth);
+            _pose = onGround ? GroundFit.Fit(stance, width, depth, pos.ToSim(), yaw, layout.HeightAt) : default;
+            GroundPoses.Stand(_ghost.transform, pos, yaw, _pose);
+            _earth.Shape(stance, _pose, width, depth, pos, yaw, layout.HeightAt);
+        }
 
         private void TryPlace()
         {
@@ -365,6 +396,8 @@ namespace Afterfall.Presentation
                 OnSupport = onSupport,
                 HasGround = true,
                 SlopeDegrees = onSupport ? 0f : FootprintSlope(pos, yaw),
+                Gap = _pose.Gap,
+                MaxGap = GroundFit.MostGap(GroundFit.StanceOf(_def, GhostFurniture)),
                 InWater = !onSupport && layout.WaterAt(pos.x + Conversions.Origin.x, pos.z + Conversions.Origin.z, out float waterLevel) && _gc.GroundHeight(pos) < waterLevel + 0.1f,
                 WaterNearby = WaterNear(layout, pos, 6f),
                 Distance = tactical ? 0f : Vector3.Distance(_gc.Player.transform.position, pos),
@@ -374,8 +407,12 @@ namespace Afterfall.Presentation
             FurnitureStats piece = GhostFurniture;
             Vector3 half = (piece != null ? new Vector3(piece.Width, Mathf.Max(0.2f, piece.Height), piece.Depth) : new Vector3(_def.SizeX, Mathf.Max(0.2f, _def.SizeY), _def.SizeZ)) * 0.5f;
             half = new Vector3(Mathf.Max(0.05f, half.x - 0.12f), Mathf.Max(0.05f, half.y - 0.08f), Mathf.Max(0.05f, half.z - 0.12f));
-            Vector3 center = pos + Vector3.up * (half.y + 0.1f);
-            int n = Physics.OverlapBoxNonAlloc(center, half, _overlaps, Quaternion.Euler(0, yaw, 0), Layers.PlacementBlockerMask, QueryTriggerInteraction.Ignore);
+            // As it will stand, with the earth it will stand on.
+            float earth = GroundFit.StanceOf(_def, piece) == GroundStance.Level ? _pose.Gap : 0f;
+            half.y += earth * 0.5f;
+            Quaternion lean = _pose.Lean(yaw);
+            Vector3 center = pos + Vector3.up * _pose.Lift + lean * (Vector3.up * (half.y + 0.1f - earth));
+            int n = Physics.OverlapBoxNonAlloc(center, half, _overlaps, lean * Quaternion.Euler(0, yaw, 0), Layers.PlacementBlockerMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
                 Collider c = _overlaps[i];
@@ -388,6 +425,12 @@ namespace Afterfall.Presentation
                 // Somebody can step aside and a furnace can be taken down: they are named before a rock that stays.
                 _probe.BlockedBy = Describe(c);
                 if (_probe.BlockedBy != Scenery) break;
+            }
+            // What people walk over stops no physics, but nothing is put into it.
+            if ((!_probe.Blocked || _probe.BlockedBy == Scenery) && PlacementSpace.InTheWay(_gc.Session.World, _gc.Session.Content, _def, piece, pos.ToSim(), yaw, _nearby) is string there)
+            {
+                _probe.Blocked = true;
+                _probe.BlockedBy = there;
             }
             // Trees far from the survivor have no colliders, but the strategic view builds there too.
             if (!_probe.Blocked && !onSupport && _gc.Woods != null && _gc.Woods.InTheWay(center, half, yaw) is string tree)
@@ -406,7 +449,7 @@ namespace Afterfall.Presentation
             if (c.GetComponentInParent<VehicleView>() is VehicleView v) return v.Def.Name;
             if (c.GetComponentInParent<ZombieView>() != null) return "an infected";
             if (c.GetComponentInParent<ResourceNodeView>() is ResourceNodeView n) return n.Def.Name;
-            if (c.GetComponentInParent<StructureView>() is StructureView s) return s.Def.Name;
+            if (c.GetComponentInParent<StructureView>() is StructureView v2) return _gc.Session.World.Structures.TryGetValue(v2.Id, out Structure s) ? PlacementSpace.NameOf(_gc.Session.Content, s) : v2.Def.Name;
             if (c.GetComponentInParent<GrowthView>() is GrowthView g) return g.Def.Name;
             if (c.GetComponentInParent<FittingView>() is FittingView f) return FittingNames.Title(f.Kind);
             // People in the street, and what drives there, are more than scenery, but go by no name.
@@ -418,7 +461,8 @@ namespace Afterfall.Presentation
         {
             WorldLayout l = _gc.Session.World.Layout;
             Quaternion r = Quaternion.Euler(0, yaw, 0);
-            float hx = _def.SizeX * 0.5f, hz = _def.SizeZ * 0.5f;
+            GroundFit.Footprint(_def, GhostFurniture, out float width, out float depth);
+            float hx = width * 0.5f, hz = depth * 0.5f;
             float min = float.MaxValue, max = float.MinValue;
             foreach (Vector3 c in new[] { new Vector3(-hx, 0, -hz), new Vector3(hx, 0, -hz), new Vector3(-hx, 0, hz), new Vector3(hx, 0, hz), Vector3.zero })
             {
@@ -427,8 +471,9 @@ namespace Afterfall.Presentation
                 min = Mathf.Min(min, h);
                 max = Mathf.Max(max, h);
             }
-            float span = Mathf.Max(0.5f, Mathf.Max(_def.SizeX, _def.SizeZ));
-            return Mathf.Max(l.Height.SlopeDegrees(pos.x, pos.z), Mathf.Atan2(max - min, span) * Mathf.Rad2Deg);
+            // A piece on its own is measured from corner to corner, or over a step if it is smaller; a foundation by its side.
+            float span = Mathf.Max(0.5f, _def.Snap == SnapMode.Free ? 2f * Mathf.Sqrt(hx * hx + hz * hz) : Mathf.Max(width, depth));
+            return Mathf.Max(l.Height.SlopeDegrees(pos.x + Conversions.Origin.x, pos.z + Conversions.Origin.z), Mathf.Atan2(max - min, span) * Mathf.Rad2Deg);
         }
 
         private static bool WaterNear(WorldLayout l, Vector3 p, float radius)

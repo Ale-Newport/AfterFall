@@ -327,6 +327,7 @@ namespace Afterfall.Domain.World
         public void AddDrop(WorldDrop drop)
         {
             Drops[drop.Id] = drop;
+            if (drop.Contents != null) drop.Contents.Label = drop.Holder;
             Ids.EnsureAbove(drop.Id);
             RegisterInventory(drop.Contents, drop.Id);
             MarkChanged();

@@ -6,6 +6,7 @@ namespace Afterfall.Presentation
     /// <summary>
     /// Camping gear and traps set up from the backpack: a sleeping bag laid out, a ridge tent, a hide tent on wooden
     /// poles, a tarp lean-to, a wire cage trap, a wire snare and a spring trap. The origin is on the ground at the centre; X is the length.
+    /// They lie on the ground as it slopes (<c>GroundFit</c>); cloth and poles go on below it, for ground that is not quite even.
     /// </summary>
     internal static partial class StructureModels
     {
@@ -20,6 +21,9 @@ namespace Afterfall.Presentation
             k.Span(S.Fabric, new Vector3(-hx + 0.05f, 0f, -hz * 0.62f), new Vector3(-hx * 0.3f, 0.09f, hz * 0.62f), shell, 0.04f);
             k.Span(S.Fabric, new Vector3(-hx * 0.3f, 0f, -hz * 0.8f), new Vector3(hx * 0.35f, 0.11f, hz * 0.8f), shell, 0.045f);
             k.Span(S.Fabric, new Vector3(hx * 0.35f, 0f, -hz * 0.86f), new Vector3(hx - 0.3f, 0.1f, hz * 0.86f), shell, 0.045f);
+            // The underside settles into every dip.
+            k.Span(S.Fabric, new Vector3(-hx + 0.08f, -0.06f, -hz * 0.58f), new Vector3(-hx * 0.3f, 0.04f, hz * 0.58f), Scale(shell, 0.6f));
+            k.Span(S.Fabric, new Vector3(-hx * 0.3f, -0.06f, -hz * 0.76f), new Vector3(hx - 0.33f, 0.04f, hz * 0.76f), Scale(shell, 0.6f));
             foreach (float x in new[] { -hx * 0.3f, hx * 0.35f })
                 k.Span(S.Fabric, new Vector3(x - 0.012f, 0.002f, -hz * 0.78f), new Vector3(x + 0.012f, 0.115f, hz * 0.78f), seam, 0.006f);
             // The zip along one side.
@@ -51,27 +55,31 @@ namespace Afterfall.Presentation
                 float ridgeZ = hz * 0.55f;
                 foreach (float x in new[] { -hx, hx })
                 {
-                    k.Cylinder(poleSlot, new Vector3(x, 0f, ridgeZ), new Vector3(x, sy + 0.08f, ridgeZ), pr, pr * 0.8f, 7, pole);
+                    k.Cylinder(poleSlot, new Vector3(x, -Below, ridgeZ), new Vector3(x, sy + 0.08f, ridgeZ), pr, pr * 0.8f, 7, pole);
                     k.Cylinder(poleSlot, new Vector3(x, sy - 0.05f, ridgeZ), new Vector3(x + Mathf.Sign(x) * 0.08f, sy + 0.12f, ridgeZ + 0.05f), pr * 0.6f, pr * 0.5f, 6, pole);
                 }
                 k.Cylinder(poleSlot, new Vector3(-hx - 0.12f, sy, ridgeZ), new Vector3(hx + 0.12f, sy, ridgeZ), pr * 0.9f, pr * 0.9f, 7, pole);
                 Vector3 a = new Vector3(-hx - 0.05f, sy + 0.02f, ridgeZ), b = new Vector3(hx + 0.05f, sy + 0.02f, ridgeZ);
-                Vector3 c = new Vector3(hx + 0.05f, 0.02f, -hz), d = new Vector3(-hx - 0.05f, 0.02f, -hz);
+                // On past the pegs into the turf, in the plane of the tarp.
+                float back = -hz - (ridgeZ + hz) * Below / sy;
+                Vector3 c = new Vector3(hx + 0.05f, 0.02f - Below, back), d = new Vector3(-hx - 0.05f, 0.02f - Below, back);
                 k.Face(S.Fabric, canvas, new Vector3(0f, 0f, ridgeZ), a, b, c, d);
                 k.Face(S.Fabric, under, new Vector3(0f, sy * 2f, -hz * 2f), a, b, c, d);
                 // A flap hanging over the back of the ridge, and the pegs.
                 k.Face(S.Fabric, canvas, new Vector3(0f, 0f, -hz), a, b, new Vector3(hx + 0.05f, sy - 0.25f, ridgeZ + 0.12f), new Vector3(-hx - 0.05f, sy - 0.25f, ridgeZ + 0.12f));
                 k.Face(S.Fabric, under, new Vector3(0f, sy * 2f, hz * 2f), a, b, new Vector3(hx + 0.05f, sy - 0.25f, ridgeZ + 0.12f), new Vector3(-hx - 0.05f, sy - 0.25f, ridgeZ + 0.12f));
                 foreach (float x in new[] { -hx, 0f, hx })
-                    k.Cylinder(S.Timber, new Vector3(x, -0.05f, -hz - 0.04f), new Vector3(x, 0.08f, -hz - 0.06f), 0.012f, 0.01f, 5, Board(k, 7, WoodTone(new Color(0.6f, 0.5f, 0.38f))));
-                k.Span(S.Fabric, new Vector3(-hx + 0.1f, 0f, -hz + 0.25f), new Vector3(hx - 0.1f, 0.02f, ridgeZ - 0.05f), Scale(canvas, 0.8f), 0.01f);
+                    k.Cylinder(S.Timber, new Vector3(x, -Below, -hz - 0.04f), new Vector3(x, 0.08f, -hz - 0.06f), 0.012f, 0.01f, 5, Board(k, 7, WoodTone(new Color(0.6f, 0.5f, 0.38f))));
+                k.Span(S.Fabric, new Vector3(-hx + 0.1f, -0.04f, -hz + 0.25f), new Vector3(hx - 0.1f, 0.02f, ridgeZ - 0.05f), Scale(canvas, 0.8f), 0.01f);
                 return;
             }
 
             // Ridge tent: two sloping sides, a closed back end and a front end with the door.
             Vector3 r0 = new Vector3(-hx, sy, 0f), r1 = new Vector3(hx, sy, 0f);
-            Vector3 b0 = new Vector3(-hx, 0.01f, -hz), b1 = new Vector3(hx, 0.01f, -hz);
-            Vector3 f0 = new Vector3(-hx, 0.01f, hz), f1 = new Vector3(hx, 0.01f, hz);
+            // The walls reach the ground at the edge of the floor and go on into it, in their own plane.
+            float low = 0.01f - Below, foot = hz * (sy - low) / (sy - 0.01f);
+            Vector3 b0 = new Vector3(-hx, low, -foot), b1 = new Vector3(hx, low, -foot);
+            Vector3 f0 = new Vector3(-hx, low, foot), f1 = new Vector3(hx, low, foot);
             Vector3 centre = new Vector3(0f, sy * 0.35f, 0f);
             Vector3 outside = new Vector3(0f, sy * 4f, 0f);
             DoubleFace(k, canvas, under, centre, r0, r1, b1, b0);
@@ -79,9 +87,9 @@ namespace Afterfall.Presentation
             DoubleFace(k, canvas, under, centre, r0, b0, f0);
             // The front: two door flaps tied back, leaving a dark triangle.
             Vector3 doorTop = r1 + new Vector3(0.002f, -0.04f, 0f);
-            k.Face(S.Fabric, Scale(canvas, 0.25f), centre, doorTop, new Vector3(hx + 0.002f, 0.02f, hz * 0.45f), new Vector3(hx + 0.002f, 0.02f, -hz * 0.45f));
-            DoubleFace(k, canvas, under, centre, r1, new Vector3(hx, 0.01f, -hz * 0.45f), b1);
-            DoubleFace(k, canvas, under, centre, r1, f1, new Vector3(hx, 0.01f, hz * 0.45f));
+            k.Face(S.Fabric, Scale(canvas, 0.25f), centre, doorTop, new Vector3(hx + 0.002f, low, foot * 0.45f), new Vector3(hx + 0.002f, low, -foot * 0.45f));
+            DoubleFace(k, canvas, under, centre, r1, new Vector3(hx, low, -foot * 0.45f), b1);
+            DoubleFace(k, canvas, under, centre, r1, f1, new Vector3(hx, low, foot * 0.45f));
             foreach (float z in new[] { -1f, 1f })
                 k.Cylinder(S.Fabric, new Vector3(hx + 0.01f, 0.05f, z * hz * 0.5f), new Vector3(hx + 0.01f, sy * 0.55f, z * hz * 0.22f), 0.03f, 0.02f, 8, canvas);
             if (hide)
@@ -95,7 +103,7 @@ namespace Afterfall.Presentation
                 }
                 foreach (float x in new[] { -hx, hx })
                     foreach (float z in new[] { -1f, 1f })
-                        k.Cylinder(poleSlot, new Vector3(x, 0f, z * (hz - 0.05f)), new Vector3(x, sy + 0.25f, -z * 0.12f), pr, pr * 0.8f, 7, pole);
+                        k.Cylinder(poleSlot, new Vector3(x, -Below, z * (hz - 0.05f + 0.04f)), new Vector3(x, sy + 0.25f, -z * 0.12f), pr, pr * 0.8f, 7, pole);
                 k.Cylinder(poleSlot, new Vector3(-hx - 0.15f, sy + 0.02f, 0f), new Vector3(hx + 0.15f, sy + 0.02f, 0f), pr * 0.9f, pr * 0.9f, 7, pole);
                 return;
             }
@@ -104,15 +112,18 @@ namespace Afterfall.Presentation
             foreach (float x in new[] { -hx, hx })
             {
                 float s = Mathf.Sign(x);
-                k.Cylinder(poleSlot, new Vector3(x, 0f, 0f), new Vector3(x, sy + 0.06f, 0f), pr, pr, 6, pole);
+                k.Cylinder(poleSlot, new Vector3(x, -Below, 0f), new Vector3(x, sy + 0.06f, 0f), pr, pr, 6, pole);
                 Vector3 peg = new Vector3(x + s * 0.7f, 0f, 0f);
                 k.Tube(S.Fabric, new[] { new Vector3(x, sy + 0.04f, 0f), peg + Vector3.up * 0.05f }, 0.007f, 4, Rel(new Color(0.45f, 0.43f, 0.35f), StructurePalette.Fabric));
-                k.Cylinder(S.Metal, peg + new Vector3(0f, -0.05f, 0f), peg + new Vector3(-s * 0.02f, 0.07f, 0f), 0.006f, 0.006f, 5, pole);
+                k.Cylinder(S.Metal, peg + new Vector3(0f, -0.16f, 0f), peg + new Vector3(-s * 0.02f, 0.07f, 0f), 0.006f, 0.006f, 5, pole);
             }
             foreach (float x in new[] { -hx * 0.6f, hx * 0.6f })
                 foreach (float z in new[] { -1f, 1f })
-                    k.Cylinder(S.Metal, new Vector3(x, -0.05f, z * (hz + 0.05f)), new Vector3(x, 0.06f, z * (hz + 0.07f)), 0.005f, 0.005f, 5, pole);
+                    k.Cylinder(S.Metal, new Vector3(x, -Below, z * (hz + 0.05f)), new Vector3(x, 0.06f, z * (hz + 0.07f)), 0.005f, 0.005f, 5, pole);
         }
+
+        /// <summary>How far cloth, poles and pegs go on below the ground.</summary>
+        private const float Below = 0.12f;
 
         private static void DoubleFace(StructureKit k, Color outer, Color inner, Vector3 centre, params Vector3[] poly)
         {
@@ -178,7 +189,7 @@ namespace Afterfall.Presentation
             k.Tube(S.Metal, new[] { new Vector3(0f, h, 0f), new Vector3(0f, 0.17f, 0f) }, 0.0025f, 4, wire);
             k.Ring(S.Metal, new Vector3(0f, 0.11f, 0f), Vector3.right, 0.06f, 0.0025f, 16, 4, wire);
             // A trodden run under it.
-            k.Span(S.Soil, new Vector3(-0.08f, 0f, -sz * 0.5f), new Vector3(0.08f, 0.008f, sz * 0.5f), Rel(new Color(0.36f, 0.3f, 0.22f), StructurePalette.Soil), 0.004f);
+            k.Span(S.Soil, new Vector3(-0.08f, -0.03f, -sz * 0.5f), new Vector3(0.08f, 0.008f, sz * 0.5f), Rel(new Color(0.36f, 0.3f, 0.22f), StructurePalette.Soil), 0.004f);
         }
         /// <summary>A spring trap for mice and rats: a pine board with a wire bow, its spring and the bait trigger.</summary>
         public static void SpringTrap(StructureKit k, float sx, float sz)

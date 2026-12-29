@@ -42,10 +42,11 @@ The full overview takes seconds in a large world, so a coarse one (256² or 512�
 - Left-click sets the single waypoint; right-click places a custom marker named from the text field (or "Marker n"). Markers are listed with Show, "Go here" (makes it the waypoint) and remove.
 - The side panel shows the coordinates and distance of the place under the cursor (with the gamepad, under the cross), the waypoint's distance, compass direction and bearing, exploration progress (share of land and places discovered), the minimap orientation setting and a legend. It scrolls, with thin bars, where the interface scale leaves it less room.
 - "Home" marks the building the survivor is in, sets the waypoint to it, and says how its street doors and ground floor windows stood when they were last there ([INTERIORS.md](INTERIORS.md)). It is the same note as in the journal.
+- The belongings the survivor lost when they died are marked in blue until they are picked up, as is the light that stands over them.
 - The game keeps running while the map is open.
 
 ## Minimap (HUD, bottom right)
-- 220 px disc centred on the survivor: same textures and fog, symbols for nearby known places, markers, the settlement, recruited survivors and the waypoint (pinned to the rim when out of range), an N marker on the rim, and the current place and waypoint distance below it.
+- 220 px disc centred on the survivor: same textures and fog, symbols for nearby known places, markers, the settlement, recruited survivors, the waypoint and the belongings lost at a death (these two pinned to the rim when out of range), an N marker on the rim, and the current place and waypoint distance below it.
 - North-up by default; "Minimap turns with you" (map side panel) rotates it with the camera.
 - Zoom with = and - (five steps, 0.35–3 m per pixel). Hidden in the strategic view and when dead.
 - The crafting progress panel moved above it.

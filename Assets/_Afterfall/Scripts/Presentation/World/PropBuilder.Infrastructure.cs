@@ -120,11 +120,16 @@ namespace Afterfall.Presentation
             FittingView.Attach(ColliderBox(t, "Quayside seat", new Vector3(-3.7f, .25f, 3), new Vector3(.55f, .5f, 3.5f)), "bench");
         }
 
+        internal static Material BridgeConcrete => Mat(Surface.Concrete, new Color(0.58f, 0.57f, 0.54f));
+        internal static Material BridgeAsphalt => Mat(Surface.Asphalt, new Color(0.3f, 0.3f, 0.3f));
+        internal static Material BridgeSteel => Mat(Surface.PaintedMetal, new Color(0.36f, 0.4f, 0.38f), 0.3f, 0.4f);
+
+        /// <summary>How far in from its end a bridge stands on its piers.</summary>
+        internal const float PierInset = 12f;
+
         private static void BridgeKit(PropKit kit, float w, float len)
         {
-            MeshBuilder concrete = kit[Mat(Surface.Concrete, new Color(0.58f, 0.57f, 0.54f))];
-            MeshBuilder asphalt = kit[Mat(Surface.Asphalt, new Color(0.3f, 0.3f, 0.3f))];
-            MeshBuilder steel = kit[Mat(Surface.PaintedMetal, new Color(0.36f, 0.4f, 0.38f), 0.3f, 0.4f)];
+            MeshBuilder concrete = kit[BridgeConcrete], asphalt = kit[BridgeAsphalt], steel = kit[BridgeSteel];
             MeshBuilder paint = kit[WhitePaint];
 
             // Deck slab, asphalt and kerbs.
@@ -161,7 +166,7 @@ namespace Afterfall.Presentation
             concrete.Color = Tone(0.85f);
             for (int side = -1; side <= 1; side += 2)
                 concrete.Box(new Vector3(side * w * 0.25f, -1.5f, 0f), new Vector3(0.7f, 1.3f, len - 0.4f), null, 0.03f);
-            float pier = len * 0.5f - 12f;
+            float pier = len * 0.5f - PierInset;
             for (int end = -1; end <= 1; end += 2)
             {
                 concrete.Color = Tone(0.8f);

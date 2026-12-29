@@ -142,6 +142,7 @@ namespace Afterfall.Presentation
     {
         private GameController _gc;
         private GameObject _beacon;
+        private float _seenFrom = -1f;
 
         /// <summary>The light over the lost belongings shows the way back to them; over the page of a death it would stand in its text.</summary>
         internal void Shine(GameController gc, GameObject beacon)
@@ -152,11 +153,31 @@ namespace Afterfall.Presentation
             LateUpdate();
         }
 
+        /// <summary>Whether it lies as the ground does already; far off in a large world that is not known yet.</summary>
+        internal bool Settled { get; private set; }
+
+        /// <summary>Lays the bundle on the slope it was dropped on. What is aimed at and the light over it stay as they are.</summary>
+        internal void Settle(WorldLayout layout, Vec3 at)
+        {
+            Settled = true;
+            GroundPose pose = GroundFit.OfSack(layout, at);
+            GroundPoses.Stand(transform.GetChild(0), transform.position, 0f, pose);
+        }
+
         public bool Shines => _beacon != null && _beacon.activeSelf;
 
         private void LateUpdate()
         {
-            if (_beacon != null && _beacon.activeSelf == _gc.IsDead) _beacon.SetActive(!_gc.IsDead);
+            if (_beacon == null) return;
+            if (_beacon.activeSelf == _gc.IsDead) _beacon.SetActive(!_gc.IsDead);
+            Camera eye = _gc.CameraRig != null ? _gc.CameraRig.Camera : null;
+            if (eye == null) return;
+            // Farther off it reaches higher, over the woods between, and stays some pixels wide.
+            float away = Vector3.Distance(eye.transform.position, transform.position);
+            if (Mathf.Abs(away - _seenFrom) < 0.02f * away) return;
+            _seenFrom = away;
+            float wide = Mathf.Clamp(away * 0.004f, 0.12f, 4f);
+            _beacon.transform.localScale = new Vector3(wide, Mathf.Clamp(away * 1.3f, 30f, 900f), wide);
         }
 
         public bool HoldToInteract => false;
@@ -166,7 +187,7 @@ namespace Afterfall.Presentation
         public string Prompt(GameController gc)
         {
             if (!gc.Session.World.Drops.TryGetValue(Id, out WorldDrop d)) return null;
-            return $"[E] Open {d.Label}";
+            return "[E] " + d.Offer;
         }
 
         public void Interact(GameController gc)
@@ -174,7 +195,7 @@ namespace Afterfall.Presentation
             if (!gc.Session.World.Drops.TryGetValue(Id, out WorldDrop d)) return;
             gc.Player.Act(BodyAction.PickUp, PickPoint(transform, gc.Player.transform.position));
             // Each thing taken out of the bundle is picked up off the ground again.
-            gc.Ui.OpenContainer(d.Contents.Id, d.Label, () =>
+            gc.Ui.OpenContainer(d.Contents.Id, d.Title, () =>
             {
                 if (this != null) gc.Player.Act(BodyAction.PickUp, PickPoint(transform, gc.Player.transform.position));
             });
@@ -203,6 +224,10 @@ namespace Afterfall.Presentation
     {
         public BuildingDefinition Def;
         public bool BuiltComplete;
+
+        /// <summary>It stands on the ground as that lies there (<c>WorldSync.Settle</c>).</summary>
+        internal bool Settled;
+
         private Transform _engine, _fire, _lampHead, _indicator, _soil, _leaf;
         private CropPlants _crops;
         private BoxCollider _leafCollider;
@@ -678,7 +703,7 @@ namespace Afterfall.Presentation
                 Afterfall.Domain.Farming.CropPlan plan = gc.Session.Farming.PlanOf(s);
                 ItemCatalog items = gc.Session.Content.Items;
                 Inventory inv = gc.Session.Player.Inventory;
-                string crop = items.NameOf(plan.Valid ? plan.Crop : Def.Farm.CropItem);
+                string crop = plan.Valid ? plan.Plant : items.NameOf(Def.Farm.CropItem);
                 string water = s.Crop.Irrigated ? "irrigated" : $"soil water {s.Crop.Water:0}%";
                 string care = (s.Crop.Fertilized ? " · fertilized" : "") + (s.Crop.Mulched ? " · mulched" : "") + (s.Crop.Protected ? " · sprayed" : "");
                 if (!s.Crop.Planted)

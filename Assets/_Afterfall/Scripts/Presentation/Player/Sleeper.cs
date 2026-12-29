@@ -3,6 +3,7 @@ using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.World;
 using Afterfall.Presentation.Art;
 using UnityEngine;
 
@@ -15,13 +16,21 @@ namespace Afterfall.Presentation
         public float Yaw;
         public Berth Berth;
 
+        /// <summary>How the ground it was put on slopes, and whether that is known: then nothing comes up through the bed.</summary>
+        public GroundPose Ground;
+
+        public bool Settled;
+
         /// <summary>A bed of the world.</summary>
-        public static BedPlace Of(Structure bed, ContentDatabase content) => new BedPlace
+        public static BedPlace Of(WorldState world, ContentDatabase content, Structure bed) =>
+            On(world, content, bed, Berths.Of(content.Building(bed.DefId), string.IsNullOrEmpty(bed.SourceItem) ? null : content.Items.TryGet(bed.SourceItem, out ItemDefinition item) ? item : null));
+
+        /// <summary>Something of the world that is lain on, as it stands on the ground (<see cref="GroundFit"/>).</summary>
+        public static BedPlace On(WorldState world, ContentDatabase content, Structure s, Berth berth)
         {
-            At = bed.Position,
-            Yaw = bed.Yaw,
-            Berth = Berths.Of(content.Building(bed.DefId), string.IsNullOrEmpty(bed.SourceItem) ? null : content.Items.TryGet(bed.SourceItem, out ItemDefinition item) ? item : null)
-        };
+            GroundPose pose = GroundFit.Of(world, content, s);
+            return new BedPlace { At = s.Position + new Vec3(0f, pose.Lift, 0f), Yaw = s.Yaw, Berth = berth, Ground = pose, Settled = GroundFit.StandsOnGround(world, content, s) };
+        }
     }
 
     /// <summary>
@@ -83,8 +92,11 @@ namespace Afterfall.Presentation
         /// <summary>What they lie on, above the foot.</summary>
         public float Height => _bed.Height;
 
+        /// <summary>How that slopes, as seen from the foot.</summary>
+        public Quaternion Tilt => _bed.Tilt;
+
         /// <summary>The middle of the body, wherever it is.</summary>
-        public Vector3 Middle => Sits ? _foot.TransformPoint(new Vector3(0f, _bed.Height + 0.15f, -Berth.ToHips - 0.15f)) : _foot.position + Vector3.up * 1.2f;
+        public Vector3 Middle => Sits ? _foot.TransformPoint(new Vector3(0f, _bed.Height, 0f) + _bed.Tilt * new Vector3(0f, 0.15f, -Berth.ToHips - 0.15f)) : _foot.position + Vector3.up * 1.2f;
 
         /// <summary>
         /// Goes to bed: on foot, going on from the <paramref name="speed"/> they came at, or lying there <paramref name="atOnce"/>
@@ -262,7 +274,8 @@ namespace Afterfall.Presentation
                 if (!Room(ref _bed.Stand)) BySide(near);
             }
             _bed.Height = _berth.Height;
-            if (_berth.OnGround) Slope();
+            if (!_place.Ground.IsPlumb) Lean();
+            else if (_berth.OnGround && !_place.Settled) Slope();
             _way.Clear();
             root = RootOnFoot();
             _way.Add(root);
@@ -300,6 +313,16 @@ namespace Afterfall.Presentation
             at.y = Mathf.Clamp(hit.point.y - Origin.y, -0.5f, 0.5f);
             if (Mathf.Abs(hit.point.y - Origin.y) > 0.5f) return false;
             return !Physics.CheckCapsule(hit.point + Vector3.up * 0.4f, hit.point + Vector3.up * 1.5f, 0.17f, solid, QueryTriggerInteraction.Ignore);
+        }
+
+        /// <summary>A bed that slopes with the ground: they lie on it as it does.</summary>
+        private void Lean()
+        {
+            Quaternion lean = _place.Ground.Lean(_place.Yaw);
+            _bed.Tilt = Quaternion.Inverse(Turn) * lean * Turn;
+            // The berth goes through a point above the middle of the bed; over the feet it is where its plane is there.
+            Vector3 up = lean * Vector3.up, middle = up * _berth.Height, feet = Turn * new Vector3(_across, 0f, _berth.Feet);
+            _bed.Height = middle.y - (up.x * (feet.x - middle.x) + up.z * (feet.z - middle.z)) / up.y;
         }
 
         /// <summary>Bedding on a slope: the ground comes through what is laid flat on it, so they lie on whichever is higher.</summary>

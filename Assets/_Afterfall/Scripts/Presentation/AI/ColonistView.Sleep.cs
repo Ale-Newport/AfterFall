@@ -59,7 +59,7 @@ namespace Afterfall.Presentation
             {
                 if (_sleeper == null) _sleeper = new Sleeper(Rig, transform, unchecked((uint)c.Id.Value * 2654435761u) >> 9);
                 _bedId = bed.Id;
-                _sleeper.GoTo(BedPlace.Of(bed, _gc.Session.Content), _shownFor < JustShown || range > OutOfSight, _speed);
+                _sleeper.GoTo(BedPlace.Of(_gc.Session.World, _gc.Session.Content, bed), _shownFor < JustShown || range > OutOfSight, _speed);
                 _bedTime = 0f;
                 if (Agent.enabled) Agent.enabled = false;
             }
@@ -85,18 +85,23 @@ namespace Afterfall.Presentation
             if (lies == (_lying != null && _lying.enabled)) return;
             if (_lying == null)
             {
-                _lying = _sleeper.Foot.gameObject.AddComponent<CapsuleCollider>();
+                var body = new GameObject("Lying") { layer = _sleeper.Foot.gameObject.layer };
+                body.transform.SetParent(_sleeper.Foot, false);
+                _lying = body.AddComponent<CapsuleCollider>();
                 _lying.direction = 2;
                 _lying.radius = 0.2f;
                 _lying.height = 1.7f;
             }
             _lying.enabled = lies;
-            _lying.center = new Vector3(0f, _sleeper.Height + 0.15f, -0.88f);
+            // It slopes with the bed, as the figure does.
+            Vector3 on = new Vector3(0f, _sleeper.Height, 0f);
+            _lying.center = new Vector3(0f, 0.15f, -0.88f);
+            _lying.transform.SetLocalPositionAndRotation(on, _sleeper.Tilt);
             _body.enabled = !lies;
             Transform hit = _hitbox.transform;
             hit.SetParent(lies ? _sleeper.Foot : transform, false);
             // The box stands 0.9 m above its foot: laid down, its height is the length of the body.
-            hit.SetLocalPositionAndRotation(lies ? new Vector3(0f, _sleeper.Height + 0.2f, 0f) : Vector3.zero, lies ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity);
+            hit.SetLocalPositionAndRotation(lies ? on + _sleeper.Tilt * new Vector3(0f, 0.2f, 0f) : Vector3.zero, lies ? _sleeper.Tilt * Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity);
         }
 
         /// <summary>Out of the bed at once: carried elsewhere, or dead (<paramref name="facing"/>), when the body falls to the floor from where it is.</summary>

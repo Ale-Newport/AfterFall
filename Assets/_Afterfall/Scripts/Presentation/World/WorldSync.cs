@@ -3,6 +3,7 @@ using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
 using UnityEngine;
 using EntityId = Afterfall.Core.EntityId;
@@ -204,7 +205,13 @@ namespace Afterfall.Presentation
                 _structures.Remove(id);
             }
             foreach (Structure s in w.Structures.Values)
-                if (!_structures.ContainsKey(s.Id) && (s.PlayerBuilt || InRange(s.Position, StructureViewRadius))) CreateStructureView(s);
+                if (!_structures.TryGetValue(s.Id, out StructureView view))
+                {
+                    if (s.PlayerBuilt || InRange(s.Position, StructureViewRadius)) CreateStructureView(s);
+                }
+                else if (!view.Settled && InRange(s.Position, StructureViewRadius)) Settle(s, view);
+            foreach (KeyValuePair<EntityId, DropView> kv in _drops)
+                if (kv.Value != null && !kv.Value.Settled && w.Drops.TryGetValue(kv.Key, out WorldDrop lies) && InRange(lies.Position, StructureViewRadius)) kv.Value.Settle(w.Layout, lies.Position);
             far.Clear();
             foreach (KeyValuePair<EntityId, VehicleView> kv in _vehicles)
                 if (kv.Value != null && !kv.Value.Driven && w.Vehicles.TryGetValue(kv.Key, out var v) && (w.Player == null || w.Player.VehicleId != kv.Key) && !InRange(v.Position, VehicleViewRadius + 100f)) far.Add(kv.Key);
@@ -297,6 +304,7 @@ namespace Afterfall.Presentation
                 DropView view = go.AddComponent<DropView>();
                 view.Id = d.Id;
                 view.Shine(_gc, beacon != null ? beacon.gameObject : null);
+                if (InRange(d.Position, StructureViewRadius)) view.Settle(w.Layout, d.Position);
                 _drops[d.Id] = view;
             }
 
@@ -382,6 +390,27 @@ namespace Afterfall.Presentation
             if (s.IsComplete && def.BlocksMovement && def.Category != BuildingCategory.WorldProp) AddObstacles(go, def);
             _structures[s.Id] = view;
             AddFitting(s, view);
+            if (InRange(s.Position, StructureViewRadius)) Settle(s, view);
+        }
+
+        /// <summary>
+        /// Lets a finished or planned piece stand on the ground as it lies there. Far away in a large world it waits until somebody
+        /// comes near (<see cref="StreamNodes"/>): the ground there is not worked out yet.
+        /// </summary>
+        private void Settle(Structure s, StructureView view)
+        {
+            view.Settled = true;
+            WorldState w = _gc.Session.World;
+            GroundPose pose = GroundFit.Of(w, _gc.Session.Content, s);
+            Vector3 at = s.Position.ToUnity();
+            GroundPoses.Stand(view.transform, at, s.Yaw, pose);
+            view.KeepUpright();
+            FurnitureStats piece = FurnitureRules.StatsOf(_gc.Session.Content, s);
+            GroundStance stance = GroundFit.StanceOf(view.Def, piece);
+            if (!Art.EarthPad.Needed(stance, pose)) return;
+            GroundFit.Footprint(view.Def, piece, out float width, out float depth);
+            EarthUnder.Create(view.transform, s.IsComplete ? null : MaterialLibrary.Ghost(StructureVisuals.BlueprintTint), Layers.Structure)
+                .Shape(stance, pose, width, depth, at, s.Yaw, w.Layout.HeightAt);
         }
 
         /// <summary>Parts lower than this are stepped onto (foundations); parts starting higher are overhead (lintels, roofs).</summary>

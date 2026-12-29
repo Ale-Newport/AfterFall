@@ -89,9 +89,11 @@ namespace Afterfall.Presentation
             for (int i = 0; i < 3; i++)
             {
                 float a = i * Mathf.PI * 2f / 3f + 0.5f;
+                // An anchor rod in line with the wire, long enough to reach the ground where that falls away.
                 var stake = new Vector3(Mathf.Cos(a) * 2.2f, 0.05f, Mathf.Sin(a) * 2.2f);
+                Vector3 line = (stake - new Vector3(0f, guyY, 0f)).normalized;
                 k.Tube(S.Metal, new[] { new Vector3(0f, guyY, 0f), stake }, 0.007f, 5, T(0.7f));
-                k.Cylinder(S.Metal, stake + new Vector3(0f, -0.1f, 0f), stake + new Vector3(0f, 0.09f, 0f), 0.02f, 0.016f, 6, T(0.4f));
+                k.Cylinder(S.Metal, stake - line * 0.12f, stake + line * 1.2f, 0.016f, 0.02f, 6, T(0.4f));
             }
             k.Ring(S.Metal, new Vector3(0f, guyY, 0f), Vector3.up, 0.055f, 0.012f, 12, 5, T(0.6f));
             // Copper down-conductor clipped to the mast, running to a ground rod.
@@ -101,7 +103,7 @@ namespace Afterfall.Presentation
             cable.Add(new Vector3(0.33f, 0.02f, 0.05f));
             cable.Add(new Vector3(0.48f, 0.02f, 0.05f));
             k.Tube(S.Metal, cable, 0.009f, 5, copper);
-            k.Cylinder(S.Metal, new Vector3(0.5f, -0.2f, 0.05f), new Vector3(0.5f, 0.07f, 0.05f), 0.016f, 0.016f, 8, copper);
+            k.Cylinder(S.Metal, new Vector3(0.5f, -0.4f, 0.05f), new Vector3(0.5f, 0.07f, 0.05f), 0.016f, 0.016f, 8, copper);
             if (!k.Detail) return;
             k.Span(S.Paint, new Vector3(-0.06f, 1.4f, 0.058f), new Vector3(0.06f, 1.55f, 0.064f), Paint(0.85f, 0.72f, 0.12f));
             k.Span(S.Paint, new Vector3(-0.045f, 1.44f, 0.064f), new Vector3(0.045f, 1.51f, 0.066f), Paint(0.1f, 0.1f, 0.1f));

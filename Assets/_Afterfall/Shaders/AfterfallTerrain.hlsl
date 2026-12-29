@@ -200,7 +200,12 @@ void AfterfallGround(float2 uv, float3 positionWS, float3 facing, out half3 albe
     g.dplanY = ddy(g.plan);
     g.away = distance(positionWS, _WorldSpaceCameraPos);
     float3 local = float3(g.plan.x, positionWS.y, g.plan.y), dx = float3(g.dplanX.x, ddx(positionWS.y), g.dplanX.y), dy = float3(g.dplanY.x, ddy(positionWS.y), g.dplanY.y);
-    AfterfallLie(local, dx, dy, facing, g);
+    // Before a rim the normals of the land already lean over it, on ground that is still level: that takes its layers from above
+    // like the rest, or the rock of the wall would be drawn out over it. A rounded slope is left as it is.
+    float3 across = cross(dy, dx);
+    across *= (across.y < 0.0 ? -1.0 : 1.0) / max(length(across), 1e-12);
+    float3 lie = normalize(lerp(facing, across, smoothstep(0.12, 0.26, across.y - facing.y)));
+    AfterfallLie(local, dx, dy, lie, g);
 
     GroundLook looks[3];
     float3 share = 0.0;
@@ -229,13 +234,13 @@ void AfterfallGround(float2 uv, float3 positionWS, float3 facing, out half3 albe
     float2 slope = looks[0].slope * share.x + looks[1].slope * share.y + looks[2].slope * share.z;
     float3 lean = slope.x * g.u + slope.y * g.v;
 
-    float steep = smoothstep(0.8, 0.62, facing.y);
+    float steep = smoothstep(0.8, 0.62, lie.y);
     UNITY_BRANCH
     if (steep > 0.0)
     {
         float3 cliff, turned;
         float cliffGloss;
-        AfterfallCliff(local, dx, dy, facing, g.away, cliff, cliffGloss, turned);
+        AfterfallCliff(local, dx, dy, lie, g.away, cliff, cliffGloss, turned);
         // The edge between them runs along the stones.
         float edge = saturate((steep * 1.6 - 0.3 + (0.5 - height) * 0.6));
         color = lerp(color, cliff, edge);

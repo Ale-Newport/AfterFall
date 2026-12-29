@@ -61,6 +61,8 @@ Power runs before machines in each tick, so machines see this tick's allocation.
 
 **Broken components.** A machine, generator, battery, lamp or pole at or below 30 % health is broken (`BuildingDefinition.IsBroken`): it leaves its grid (the topology is rebuilt when a component breaks or is repaired) and reports "Broken — repair it with a hammer". A lightning strike takes half a structure's health, so the second one breaks it; lightning never destroys a structure. A machine requests power for the next tick, which can cause a single-tick "Starting…" state.
 
+**Standing on the ground.** What is put straight on open ground, without a foundation, touches it on a slope (`GroundFit`). A building definition says how (`stance`): bedding, tents, a campfire, a tilled plot, traps and devices *lie* and slope with it; a palisade, sandbags and barbed wire *run* along it and are driven or piled into it; everything else stands *level*, on earth that is heaped up under it (`EarthPad`). Furniture up to half a meter high lies, as a dropped sack does; taller pieces stand level. Of what the world comes with, the tents and sandbags of the evacuation posts follow the ground too; everything else stands as it was made. Where the ground is too steep, or falls away more than that takes, the placement is refused and says why. The pose follows from the ground alone, so the outline, the finished piece and whoever sleeps in it (`BedPlace`) work out the same one and nothing is saved. `PlacementSpace` keeps anything from being put into a sack, a bed, a tent or a plan, which physics does not stop.
+
 ## Entity model
 
 `WorldState` is the aggregate root:

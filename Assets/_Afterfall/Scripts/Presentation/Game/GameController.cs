@@ -625,6 +625,12 @@ namespace Afterfall.Presentation
             _target = FindTarget();
             bool here = HoldsHere();
             string prompt = _quiet ? null : _target != null ? _target.Prompt(this) : NearWater() ? WaterPrompt() : null;
+            // What only stands beside them is used, and neither named for its end nor brought to it by a key held on.
+            if (_target != null && AimPoint == null && TornDownAt(_target))
+            {
+                prompt = PromptText.Instead(prompt, "Hold X", null);
+                here &= !Pulls;
+            }
 
             GameInput i = Input;
             // Fuel flowing (pumping, pouring, siphoning): the survivor stays at it; E stops it, and so does a fight.

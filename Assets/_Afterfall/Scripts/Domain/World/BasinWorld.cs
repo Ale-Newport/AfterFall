@@ -67,6 +67,10 @@ namespace Afterfall.Domain.World
         private const float ValleyCell = 512f, ValleyReach = 700f;
         private readonly List<PropPlacement> _bridges = new List<PropPlacement>();
 
+        /// <summary>Every bridge outside the region it copies, before its chunk is made.</summary>
+        public IReadOnlyList<PropPlacement> Bridges => _bridges;
+
+
         private readonly bool _cottageUpgrades, _districtLinks;
 
         public BasinWorld(int seed, WorldLayout layout, WorldLayout region, int parcelRevision = WorldGenerator.CurrentBasinParcelRevision, bool cottageUpgrades = true, bool districtLinks = true)
