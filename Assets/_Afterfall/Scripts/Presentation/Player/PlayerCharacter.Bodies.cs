@@ -14,6 +14,7 @@ namespace Afterfall.Presentation
             HoldInUse(itemId, 1f);
             float contact = WorkOver(action, target, standOff);
             if (itemId != null) _inUseUntil = _actFaceUntil + BodyActions.Duration(action) * 0.35f;
+            if (Rig != null && _gc.Audio != null) _gc.Audio.Acted(action, target, contact);
             return contact;
         }
 
