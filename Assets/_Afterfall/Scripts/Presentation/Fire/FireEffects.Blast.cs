@@ -11,7 +11,7 @@ namespace Afterfall.Presentation
         private static readonly int[] Dusts = { 16, 32, 50, 62 }, Glints = { 24, 44, 64, 80 }, Torn = { 8, 14, 20, 24 };
 
         /// <summary>The white of the first moment, before the fire is yellow, that of an electric arc, and burning powder.</summary>
-        private static readonly Color WhiteHot = new Color(1f, 0.93f, 0.8f), ArcLight = new Color(0.72f, 0.8f, 1f), Spark = new Color(1f, 0.8f, 0.52f);
+        internal static readonly Color WhiteHot = new Color(1f, 0.93f, 0.8f), ArcLight = new Color(0.72f, 0.8f, 1f), Spark = new Color(1f, 0.8f, 0.52f);
 
         /// <summary>A burnt place that still smokes.</summary>
         private struct Ember
@@ -41,10 +41,9 @@ namespace Afterfall.Presentation
             Vector3 ground = stands ? hit.point : at;
             Ground under = stands ? Under(ground, hit.collider) : Ground.Dirt;
 
-            Clouds.Blast(ground, radius, new SmokeField(ground.ToSim(), Mathf.Min(3f + 2f * size, SmokeField.Farthest), 8f, Space, true));
-            Lights.Burst(ground + Vector3.up * (1.3f * size), WhiteHot, 130f * size, 20f + 32f * size, 0.2f);
-            // As long as the ball of fire glows it lights the ground, and it climbs with it.
-            Lights.Burst(ground + Vector3.up * (1.6f * size), FireMaterials.Warm, 52f * size, 14f + 16f * size, 1.8f, 1.6f * size);
+            var field = new SmokeField(ground.ToSim(), Mathf.Min(3f + 2f * size, SmokeField.Farthest), 8f, Space, true);
+            Clouds.Blast(ground, radius, field);
+            Flash(ground, size, field.Overhead);
             if ((ground - Eye).sqrMagnitude < 120f * 120f)
             {
                 Dust(ground, size, under);
@@ -58,6 +57,26 @@ namespace Afterfall.Presentation
                 Smoulder(ground, radius * 0.16f, 22f);
             }
             LastBlastMs = (System.Diagnostics.Stopwatch.GetTimestamp() - begun) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+        }
+
+        /// <summary>
+        /// The light of a blast: a white blink, and the glow of the ball of fire, which lights the ground as long as it lasts and climbs
+        /// with it. Under a ceiling, <paramref name="overhead"/> metres up, both are one light that stays in the room.
+        /// </summary>
+        private void Flash(Vector3 ground, float size, float overhead)
+        {
+            float high = 1.6f * size, blink = 130f * size, glow = 52f * size, reach = 14f + 16f * size;
+            const float seconds = 1.8f;
+            if (overhead >= SmokeField.Shut)
+            {
+                Lights.Burst(ground + Vector3.up * (1.3f * size), WhiteHot, blink, 20f + 32f * size, FireLights.Blink);
+                Lights.Burst(ground + Vector3.up * high, FireMaterials.Warm, glow, reach, seconds, high);
+                return;
+            }
+            float up = BlastLight.Height(high, overhead), climbs = BlastLight.Height(high * 2f, overhead) - up;
+            Vector3 at = ground + Vector3.up * up;
+            float walls = BlastLight.Walls(at.ToSim(), Space);
+            Lights.Burst(at, FireMaterials.Warm, glow, BlastLight.Held(walls, reach), seconds, climbs, blink, BlastLight.Shadowed(walls, reach));
         }
 
         /// <summary>What a blast tears up. The terrain is asked for what was painted on it, so that a street gives no earth.</summary>

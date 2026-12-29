@@ -93,5 +93,69 @@ namespace Afterfall.Tests
             Assert.Greater(before, 0.8f, "the ground before it");
             Assert.Greater(Out(m, 0f, 1f, m.Front + 3f), 0.1f, "a wall across the room");
         }
+
+        // ------------------------------------------------------------------ the light of a blast
+
+        /// <summary>A room of so many metres round the middle, or ground that rises to the east, with a wall there.</summary>
+        private sealed class Around : ISmokeSpace
+        {
+            public float Half = 1e3f, Rises, Wall = 1e3f;
+
+            public float Way(Vec3 a, Vec3 b)
+            {
+                float share = 1f;
+                void Meets(float from, float to, float at)
+                {
+                    if (Math.Abs(to) > at && Math.Abs(from) < at) share = Math.Min(share, (at - Math.Abs(from)) / (Math.Abs(to) - Math.Abs(from)));
+                }
+                Meets(a.X, b.X, Half);
+                Meets(a.Z, b.Z, Half);
+                if (b.X > Wall && a.X < Wall) share = Math.Min(share, (Wall - a.X) / (b.X - a.X));
+                float over = a.Y - a.X * Rises, then = b.Y - b.X * Rises;
+                return then < 0f ? Math.Min(share, over / (over - then)) : share;
+            }
+
+            public float Top(Vec3 from) => 0f;
+
+            public bool Stands(Vec3 at) => true;
+
+            public void Column(Vec3 at, float up, out float floor, out float ceiling)
+            {
+                floor = 0f;
+                ceiling = at.Y + up;
+            }
+        }
+
+        private static float Walls(float half) => BlastLight.Walls(new Vec3(0f, 1.6f, 0f), new Around { Half = half });
+
+        [Test]
+        public void TheLightOfABlast_StaysUnderTheCeiling()
+        {
+            foreach (float size in new[] { 0.35f, 0.5f, 1f, 2f })
+            {
+                float high = 1.6f * size, low = BlastLight.Height(high, 2.6f), top = BlastLight.Height(high * 2f, 2.6f);
+                Assert.LessOrEqual(low, top);
+                Assert.LessOrEqual(top, 2.6f - 0.7f, "the ball of fire climbs, but not into the next storey");
+                Assert.Greater(low, 0.3f);
+            }
+            Assert.Greater(BlastLight.Height(1.6f, 0.6f), 0f, "under a table");
+        }
+
+        [Test]
+        public void TheLightOfABlast_LeavesARoomByItsOpeningsOnly()
+        {
+            const float open = 30f;
+            foreach (float half in new[] { 1.5f, 2.5f, 4f })
+            {
+                float walls = Walls(half), held = BlastLight.Held(walls, open), shadowed = BlastLight.Shadowed(walls, open);
+                Assert.Greater(held, half, "it lights its own walls");
+                Assert.Less(held, half * 1.42f + 1.2f, "without shadows it ends just behind the corners");
+                Assert.Greater(shadowed, half * 1.42f + 2f, "with shadows it falls out of the door and the window");
+                Assert.LessOrEqual(shadowed, 14f);
+            }
+            Assert.AreEqual(0f, BlastLight.Shadowed(Walls(12f), open), "a hall is not worth six maps of shadows");
+            Assert.Less(BlastLight.Held(Walls(12f), open), 19f);
+            Assert.AreEqual(open, BlastLight.Held(Walls(1e3f), open), 0.01f, "under a canopy it shines as in the open");
+        }
     }
 }

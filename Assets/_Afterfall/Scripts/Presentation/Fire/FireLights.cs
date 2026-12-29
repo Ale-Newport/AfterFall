@@ -6,18 +6,21 @@ namespace Afterfall.Presentation
     /// <summary>
     /// The few real lights that all fires share. They go to the fires that would light the ground round the survivor the most, or
     /// round the place the strategic view looks at, and move from one to the next by fading. One that burns behind an opening has a
-    /// second, weak one that lights the place it burns in. The nearest fire that stands free throws shadows
-    /// where the machine can afford it. A blast has two more of its own.
+    /// second, weak one that lights the place it burns in. A blast has two more of its own. Where the machine can afford it one of
+    /// them all throws shadows: the nearest fire that stands free, or a blast in a room that is nearer than that.
     /// </summary>
     internal sealed class FireLights
     {
         /// <summary>Lights by quality level (Low, Medium, High, Ultra).</summary>
         private static readonly int[] Counts = { 2, 4, 6, 8 };
 
+        /// <summary>Seconds the white blink of a blast lasts.</summary>
+        internal const float Blink = 0.2f;
+
         private const float Every = 0.25f, Soon = 0.04f, Fade = 0.35f;
 
-        /// <summary>Metres from the eye within which a fire throws shadows, and the inside of a firebox is lit.</summary>
-        private const float ShadowsTo = 16f, InsideTo = 40f;
+        /// <summary>Metres from the eye within which a fire throws shadows, the light of a blast stays in its room by them, and the inside of a firebox is lit.</summary>
+        private const float ShadowsTo = 16f, HeldTo = 32f, InsideTo = 40f;
 
         private const int Flashes = 2;
 
@@ -35,7 +38,12 @@ namespace Afterfall.Presentation
         private struct Flash
         {
             public Light Light;
-            public float Begun, Seconds, Candela, Climbs;
+            public float Begun, Seconds, Candela, Climbs, White;
+
+            /// <summary>Metres it reaches, and how far when it throws shadows (0: it never does).</summary>
+            public float Reach, Shadowed;
+
+            public Color Colour;
             public Vector3 At; // from the middle of the world, which may be moved while it glows
         }
 
@@ -58,10 +66,19 @@ namespace Afterfall.Presentation
         /// <summary>How many fires have a light at once.</summary>
         internal int Places => _slots.Length;
 
+        /// <summary>How many of them throw shadows now: never more than one, for each that shines all round takes six maps.</summary>
+        internal int Casting { get; private set; }
+
         internal FireLights(Transform parent)
         {
             _parent = parent;
-            for (int i = 0; i < Flashes; i++) _flashes[i].Light = Make("Flash " + i);
+            for (int i = 0; i < Flashes; i++)
+            {
+                Light l = _flashes[i].Light = Make("Flash " + i);
+                // Nothing of it comes through a wall, however near to one it stands.
+                l.shadowStrength = 1f;
+                l.shadowNearPlane = 0.15f;
+            }
         }
 
         private Light Make(string name)
@@ -79,17 +96,20 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// A light that is there at once and gone in <paramref name="seconds"/>: a flash, or a ball of fire that glows on while it
-        /// <paramref name="climbs"/> so many metres.
+        /// <paramref name="climbs"/> so many metres. It may begin with a blink that is <paramref name="white"/> candela brighter. In a room
+        /// it reaches <paramref name="shadowed"/> metres where it can throw shadows, and <paramref name="reach"/> where it cannot.
         /// </summary>
-        internal void Burst(Vector3 at, Color colour, float candela, float reach, float seconds, float climbs = 0f)
+        internal void Burst(Vector3 at, Color colour, float candela, float reach, float seconds, float climbs = 0f, float white = 0f, float shadowed = 0f)
         {
             ref Flash f = ref _flashes[_flash];
             _flash = (_flash + 1) % Flashes;
             f.Light.transform.position = at;
             f.At = f.Light.transform.localPosition;
             f.Climbs = climbs;
-            f.Light.color = colour;
-            f.Light.range = reach;
+            f.Colour = f.Light.color = colour;
+            f.Reach = f.Light.range = reach;
+            f.Shadowed = shadowed;
+            f.White = white;
             f.Begun = Time.time;
             f.Seconds = seconds;
             f.Candela = candela;
@@ -112,6 +132,13 @@ namespace Afterfall.Presentation
             Shining = 0;
             float falls = 0f;
             FlameView shadows = level >= 2 ? Nearest(eye) : null;
+            int held = level >= 2 ? NearestHeld(eye) : -1;
+            if (held >= 0 && shadows != null)
+            {
+                if ((_flashes[held].Light.transform.position - eye).sqrMagnitude < (shadows.transform.position - eye).sqrMagnitude) shadows = null;
+                else held = -1;
+            }
+            Casting = held >= 0 ? 1 : 0;
             for (int i = 0; i < _slots.Length; i++)
             {
                 ref Slot s = ref _slots[i];
@@ -148,6 +175,7 @@ namespace Afterfall.Presentation
                 if (s.Light.shadowNearPlane != s.Fire.Clear) s.Light.shadowNearPlane = s.Fire.Clear;
                 if (!s.Light.enabled) s.Light.enabled = true;
                 Shining++;
+                if (cast != LightShadows.None) Casting++;
                 Within(s, eye);
                 falls += s.Light.intensity / ((s.Light.transform.position - eye).sqrMagnitude + 1f);
             }
@@ -158,9 +186,13 @@ namespace Afterfall.Presentation
                 bool on = left > 0f;
                 if (f.Light.enabled != on) f.Light.enabled = on;
                 if (!on) continue;
-                float t = Time.time - f.Begun;
+                float t = Time.time - f.Begun, white = f.White > 0f ? Mathf.Clamp01(1f - t / Blink) : 0f;
+                LightShadows cast = i == held ? LightShadows.Soft : LightShadows.None;
+                if (f.Light.shadows != cast) f.Light.shadows = cast;
+                f.Light.range = i == held ? f.Shadowed : f.Reach;
                 // A ball of fire cools as AfterfallBlast.hlsl has it glow, a little slower: the eye sees its red longest.
-                f.Light.intensity = f.Candela * (f.Climbs > 0f ? Mathf.Exp(-t / 0.45f) * Mathf.Min(1f, left * 3f) : left * left);
+                f.Light.intensity = f.Candela * (f.Climbs > 0f ? Mathf.Exp(-t / 0.45f) * Mathf.Min(1f, left * 3f) : left * left) + f.White * white * white;
+                if (f.White > 0f) f.Light.color = Color.Lerp(f.Colour, FireEffects.WhiteHot, white);
                 if (f.Climbs > 0f) f.Light.transform.localPosition = f.At + Vector3.up * (f.Climbs * (1f - Mathf.Exp(-t / 0.6f)));
                 Shining++;
                 // Not lightning: that is as cold as the night.
@@ -248,6 +280,23 @@ namespace Afterfall.Presentation
                     break;
                 }
             }
+        }
+
+        /// <summary>The nearest blast that glows in a room, or -1.</summary>
+        private int NearestHeld(Vector3 eye)
+        {
+            int best = -1;
+            float least = HeldTo * HeldTo;
+            for (int i = 0; i < Flashes; i++)
+            {
+                ref Flash f = ref _flashes[i];
+                if (f.Shadowed <= 0f || Time.time - f.Begun >= f.Seconds) continue;
+                float away = (f.Light.transform.position - eye).sqrMagnitude;
+                if (away >= least) continue;
+                least = away;
+                best = i;
+            }
+            return best;
         }
 
         private static FlameView Nearest(Vector3 eye)
