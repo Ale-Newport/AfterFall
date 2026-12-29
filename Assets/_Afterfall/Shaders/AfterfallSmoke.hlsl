@@ -5,6 +5,7 @@
 #define AFTERFALL_SMOKE_INCLUDED
 
 #define AFTERFALL_SMOKE_SPAN 16.0 // metres the plan covers (SmokeField.Side * SmokeField.Cell)
+#define AFTERFALL_SMOKE_CONTRAST 0.22 // minimum contrast for a visible figure, capped by sight through the cloud
 #define AFTERFALL_SMOKE_THICK 1.0 // hidden per metre of the first thick smoke
 #define AFTERFALL_SMOKE_CLOSE 0.09 // and how fast it closes after that: half the light gets through 0.7 m of it, a ninth through AFTERFALL_SMOKE_HIDES, nothing through 2.2 m
 #define AFTERFALL_SMOKE_HIDES 1.5 // metres of thick smoke that hide somebody in the simulation (SmokeField.HidesAfter)
@@ -44,7 +45,7 @@ float AfterfallSmokeFair(float left, float plain, float body, float several)
 {
     // The steps of the march may miss the simulation's count by some centimetres: in doubt somebody is seen rather than lost.
     float counted = AfterfallSmokeLeft(max(plain - 0.05, 0.0), 0.0);
-    float most = max(counted, saturate((AFTERFALL_SMOKE_HIDES - 0.05 - plain) / 0.6)), least = min(counted, 0.22);
+    float most = max(counted, saturate((AFTERFALL_SMOKE_HIDES - 0.05 - plain) / 0.6)), least = min(counted, AFTERFALL_SMOKE_CONTRAST);
     // One cloud does not know how much the others hide: here the billows of each may only be some centimetres more or less.
     float fewer = exp(-AFTERFALL_SMOKE_SHARED * max(plain - 0.12, 0.0)), more = exp(-AFTERFALL_SMOKE_SHARED * (plain + 0.1 * saturate(plain * 2.0)));
     return lerp(left, clamp(left, lerp(least, more, several), lerp(most, fewer, several)), body);
@@ -137,6 +138,7 @@ float4 AfterfallCloudRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
     off.y = max(abs(off.y) - 0.8, 0.0);
     float veil = max(cloud.veil, 1.0 - smoothstep(cloud.clear * 1.1, cloud.clear * 1.1 + 1.1, length(off))) * cloud.follows * step(0.0, passes);
     float stands = eye.y + ray.y * solid; // how high it is, what is seen there
+    float upright = smoothstep(0.1, 0.35, stands) * (1.0 - smoothstep(1.9, 2.3, stands));
     float veiled = 0.28 / (AFTERFALL_SMOKE_THICK * max(passes, 2.0)); // three quarters of the light get through
     float begins = clamp(passes - 0.3, near, max(ends, near));
     // The way to the survivor, that to the solid world, and once they stand in it that beyond.
@@ -176,7 +178,7 @@ float4 AfterfallCloudRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
         if (part == 1 || part == 0)
         {
             // Keep the sight limit through head height. Above it the billows define the outline.
-            left = part == 1 ? AfterfallSmokeFair(through, plain, smoothstep(0.1, 0.35, stands) * (1.0 - smoothstep(1.9, 2.3, stands)), cloud.several) : through;
+            left = part == 1 ? AfterfallSmokeFair(through, plain, upright, cloud.several) : through;
             float scaled = (1.0 - left) / max(1.0 - through, 0.05);
             seen = gathered * scaled;
             seenAt = behind * scaled;
@@ -184,7 +186,8 @@ float4 AfterfallCloudRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
     }
     if (cloud.within > 0.0)
     {
-        float sees = lerp(1.0, AfterfallSmokeSight(TEXTURE2D_ARGS(field, clampSmp), cloud, eye + ray * min(solid, 60.0)), cloud.within), more = max(left - sees, 0.0);
+        float sight = AfterfallSmokeSight(TEXTURE2D_ARGS(field, clampSmp), cloud, eye + ray * min(solid, 60.0));
+        float sees = lerp(1.0, sight, cloud.within), more = max(left - sees, 0.0);
         // What closes in is the smoke a step or two from them.
         float3 round = eye + ray * (max(passes, 0.0) + 1.2) - middle;
         round = middle + round * min(1.0, 2.2 / max(length(round), 1e-3));
@@ -193,7 +196,10 @@ float4 AfterfallCloudRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
         float3 closes = float3(exp(-here.y * 0.36) * 0.7 + 0.3, exp(-1.28 * min(here.y / max(cloud.sun.y, 0.3), 2.4)), 1.0) * (0.98 + 0.26 * turns);
         float there = max(passes, 0.0) + 1.0;
         float2 closesAt = float2(there, there * there + 0.2);
-        left -= more;
+        // The shoulder camera can look through more smoke than the survivor, especially off to one side.
+        // Keep the same minimum contrast as SmokeFair at body height, bounded by the survivor's own sight.
+        float floorLight = min(sight, AFTERFALL_SMOKE_CONTRAST) * cloud.within * upright * (1.0 - cloud.several);
+        left = max(left - more, floorLight);
         // It is as bright before what is lost in it as beside that, or a dark shape would give away what nobody there can see.
         seen = lerp(seen + closes * more, (gathered + closes * through) * (1.0 - left), cloud.within);
         seenAt = lerp(seenAt + closesAt * more, (behind + closesAt * through) * (1.0 - left), cloud.within);
