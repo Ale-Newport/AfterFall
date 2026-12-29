@@ -16,14 +16,14 @@ The repository is public on GitHub under the MIT license, so every committed ass
 ## The models
 | Model | Used for | Body | Outfit | Triangles |
 |---|---|---|---|---|
-| `survivor_m` | The survivor, and a volunteer at the last bus | male_generic proxy, middle-aged | Work overalls over a T-shirt | 31 k |
+| `survivor_m` | The survivor, and nobody else | male_generic proxy, middle-aged | Work overalls over a T-shirt | 31 k |
 | `survivor_f` | A female survivor, and women in the world | female_generic proxy | Vest, striped shirt and jeans | 31 k |
 | `colonist_m` | People in the world: walkers, drivers, those you can recruit | male_generic proxy, older | Striped shirt and jeans | 26 k |
 | `colonist_f` | People in the world: walkers, drivers, those you can recruit | female_generic proxy | Striped dress | 29 k |
 | `infected_m1`, `infected_m2`, `infected_f1` | The infected | low-poly proxies (male1591, female1605) | A suit; jeans and a shirt; a vest and jeans | 15–26 k |
 | `colonist_m2`, `colonist_m3` | The same | male_generic, young; older with a fedora | Shirt and jeans; striped shirt and jeans | 29–39 k |
-| `colonist_f2`, `colonist_f3` | The same | female_generic | Dress; work overalls | 31–32 k |
-| `infected_m3`, `infected_m4`, `infected_f2` | The infected | low-poly proxies | Work overalls; jeans and a fedora; a dress | 14–19 k |
+| `colonist_f2`, `colonist_f3` | The same; `colonist_f2` is also the volunteer at the evacuation posts | female_generic | Dress; work overalls | 31–32 k |
+| `infected_m3`, `infected_m4`, `infected_f2` | The infected; `infected_m3` is also the soldier at the evacuation posts | low-poly proxies | Work overalls; jeans and a fedora; a dress | 14–19 k |
 
 The survivors' clothes are tinted per instance by the palette's variant (five shared tints), so the same outfit appears in several colours.
 

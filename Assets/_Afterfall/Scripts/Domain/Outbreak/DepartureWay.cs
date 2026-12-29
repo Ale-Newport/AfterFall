@@ -465,7 +465,7 @@ namespace Afterfall.Domain.Outbreak
 
         /// <summary>
         /// Adds wherever the buses of the city's lines will be in the next <paramref name="seconds"/>. They keep to their timetable
-        /// down the middle of the street and stop for nobody.
+        /// in the lane that <see cref="BusRun"/> plans and stop for nobody.
         /// </summary>
         public void Timetable(WorldState world, OutbreakTimeline fall, float seconds)
         {
@@ -477,7 +477,7 @@ namespace Afterfall.Domain.Outbreak
                 VehicleState bus = line.CreateVehicle();
                 double end = fall == null ? double.PositiveInfinity : fall.LineEndsAt(line.From.Position, line.To.Position);
                 line.Locate(line.Until(end, now), bus);
-                // Its cruising speed (m/s): too far away to come by, or how often to look so that no gap is left between two places.
+                // Its mean speed over the round (m/s): too far away to come by, or how often to look so that no gap is left between two places.
                 float fast = line.Length / (line.HalfPeriod - 12);
                 if (Vec3.DistanceXZ(bus.Position, _about) > _reach * 1.5f + seconds * fast) continue;
                 for (float later = 0f; later <= seconds; later += Math.Min(.5f, 6f / fast))
