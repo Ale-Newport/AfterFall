@@ -268,15 +268,14 @@ namespace Afterfall.Presentation
             int made = Lay(floor, slope ? down : Random.onUnitSphere, cell, slope ? cell * 0.74f : cell * Random.Range(0.8f, 1f), BloodAtlas.Pool + Random.Range(0, BloodAtlas.Pools));
             _stains[made].Pool = true;
             _stains[made].Grown = 0.06f;
-            _stains[made].Over = Uneven(floor, cell * 0.4f);
+            _stains[made].Over = Uneven(floor, cell * 0.4f, _stains[made].Over);
             Show(made);
         }
 
         /// <summary>How far a pool of this radius has to reach over its middle to lie on all of the ground there.</summary>
-        private static float Uneven(RaycastHit middle, float radius)
+        private static float Uneven(RaycastHit middle, float radius, float over)
         {
             Vector3 x = Vector3.ProjectOnPlane(Vector3.right, middle.normal).normalized, z = Vector3.Cross(x, middle.normal);
-            float over = StainReach.Least;
             for (int i = 0; i < 8; i++)
             {
                 float a = i * Mathf.PI * 0.25f;
@@ -285,6 +284,14 @@ namespace Afterfall.Presentation
                     over = StainReach.With(over, Vector3.Dot(there.point - middle.point, middle.normal));
             }
             return over;
+        }
+
+        /// <summary>How far a stain reaches over the place it lies on: further where the stones of a kerb rise beside it.</summary>
+        private float Rise(RaycastHit on, float radius)
+        {
+            if (on.collider.gameObject.layer != Layers.Terrain) return StainReach.Least;
+            Vector3 at = on.point.ToWorld();
+            return StainReach.Beside(_gc.Session.World.Layout.KerbAt(at.x, at.z), radius);
         }
 
         /// <summary>With nothing on show the object comes to where the fight is: far from the world's own origin a stain has no millimetres.</summary>
@@ -357,7 +364,7 @@ namespace Afterfall.Presentation
             Vector3 lies = Vector3.ProjectOnPlane(along, on.normal);
             s = new Stain
             {
-                Used = true, At = transform.InverseTransformPoint(on.point), Normal = on.normal, Length = length * 0.5f, Width = width * 0.5f, Over = StainReach.Least, Grown = 1f, Left = 1f, Cell = cell,
+                Used = true, At = transform.InverseTransformPoint(on.point), Normal = on.normal, Length = length * 0.5f, Width = width * 0.5f, Over = Rise(on, length * 0.5f), Grown = 1f, Left = 1f, Cell = cell,
                 Along = lies.sqrMagnitude > 1e-4f ? lies.normalized : Vector3.Cross(on.normal, Mathf.Abs(on.normal.x) < 0.8f ? Vector3.right : Vector3.forward).normalized,
                 Open = !Physics.Raycast(on.point + on.normal * 0.1f, Vector3.up, 30f, Layers.SolidMask, QueryTriggerInteraction.Ignore)
             };

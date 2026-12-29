@@ -424,6 +424,12 @@ namespace Afterfall.Tests.EditMode
                 {
                     Assert.IsTrue(p.X >= cx * 512f - 0.01f && p.X <= cx * 512f + 512.01f && p.Z >= cz * 512f - 0.01f && p.Z <= cz * 512f + 512.01f);
                     Assert.AreEqual(0f, plan.EdgeAt(p.X, p.Z), 0.05f);
+                    // Whoever asks the world finds the kerb where the stones lie, on both sides of it.
+                    foreach (float d in new[] { -0.6f, 0f, 0.6f })
+                    {
+                        float x = p.X + p.Nx * d, z = p.Z + p.Nz * d;
+                        Assert.AreEqual(plan.EdgeAt(x, z), Coast.Value.KerbAt(x, z), 0.001f, $"at {x:0.0}, {z:0.0}");
+                    }
                 }
             foreach (StreetMark m in plan.Marks)
             {

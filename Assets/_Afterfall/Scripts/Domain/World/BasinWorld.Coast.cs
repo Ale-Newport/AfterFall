@@ -225,6 +225,14 @@ namespace Afterfall.Domain.World
             return kerbed;
         }
 
+        /// <summary>Adds the streets of the coast with kerbs that are near a place to the outline there.</summary>
+        internal void AddKerbs(ref StreetEdge edge, float x, float z)
+        {
+            if (!(Lookup(_segIndex, SegCell, x, z) is List<int> near)) return;
+            foreach (int id in near)
+                if (_segs[id].Kerbed) edge.Add(new StreetSegment(_coastRoads[id], _segs[id].A, _segs[id].B), x, z);
+        }
+
         // "MarketHall" as people say it: "market hall".
         private static string InWords(Programme use)
         {

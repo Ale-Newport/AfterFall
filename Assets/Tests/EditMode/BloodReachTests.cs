@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 using Afterfall.Presentation.Art;
 using NUnit.Framework;
@@ -58,6 +59,24 @@ namespace Afterfall.Tests
             // The top of a curb stone lies 10 cm up.
             Assert.AreEqual(over, StainReach.With(over, 0.1f));
             Assert.AreEqual(0f, Shown(0.098f, StainReach.With(over, StainReach.Step)));
+        }
+
+        [Test]
+        public void WhatIsSpiltBehindAKerbLiesOnItsStoneToo()
+        {
+            // The section StreetMesher gives a stone: metres behind the edge of the road, height over the ground.
+            string mesher = Read("Scripts", "Presentation", "World", "StreetMesher.cs");
+            var stone = Regex.Matches(mesher.Substring(mesher.IndexOf("float[,] Section", StringComparison.Ordinal), 900), @"\{ (-?[\d.]+)f?, ([\d.]+)f,").Cast<Match>()
+                .Select(m => (Behind: float.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), High: float.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture))).ToList();
+            Assert.AreEqual(7, stone.Count);
+            Assert.AreEqual(StainReach.Kerb, stone.Max(s => s.High), 0.0005f);
+            Assert.AreEqual(StainReach.KerbBack, stone.Max(s => s.Behind), 0.0005f);
+            foreach (float middle in new[] { 0.02f, 0.1f, 0.3f, 0.6f, 1f })
+                foreach ((float behind, float high) in stone)
+                    if (Math.Abs(behind - middle) < 0.5f) Assert.AreEqual(1f, Shown(high, StainReach.Beside(middle, 0.5f)), 0.01f, $"middle {middle} m behind the edge, stone {high * 100f:0.0} cm high");
+            Assert.AreEqual(StainReach.Least, StainReach.Beside(-0.1f, 0.5f), "from the road the face is a step");
+            Assert.AreEqual(StainReach.Least, StainReach.Beside(1.3f, 0.5f), "nothing rises where the paving is level");
+            Assert.AreEqual(StainReach.Least, StainReach.Beside(float.MaxValue, 0.5f));
         }
 
         [Test]
