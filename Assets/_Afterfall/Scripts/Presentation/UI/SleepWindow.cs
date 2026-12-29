@@ -19,9 +19,11 @@ namespace Afterfall.Presentation.UI
         private readonly Button _rested, _morning, _respawn;
 
         public SleepWindow(UiManager ui, GameController gc, SleepSpot spot)
-            : base(ui, gc, "Sleep · " + gc.Session.NameOf(spot), "window--menu")
+            : base(ui, gc, "Sleep", "window--menu")
         {
             _spot = spot;
+            // Under the title, where it can go on in a second line: a sleeping bag has a name longer than the head of so narrow a window.
+            Root.Add(UiKit.Text(gc.Session.NameOf(spot), "muted"));
             _state = Root.Put(UiKit.Text("", "wrap"));
             _quality = Root.Put(UiKit.Text("", "muted", "wrap"));
             _problem = Root.Put(UiKit.Text("", "bad", "wrap"));

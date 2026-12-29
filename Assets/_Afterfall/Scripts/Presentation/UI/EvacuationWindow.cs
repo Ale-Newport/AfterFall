@@ -13,9 +13,11 @@ namespace Afterfall.Presentation.UI
         private readonly Button _register, _board;
 
         public EvacuationWindow(UiManager ui, GameController gc, EvacuationPost post)
-            : base(ui, gc, "Evacuation post · " + post.Name, "window--one")
+            : base(ui, gc, "Evacuation post", "window--one")
         {
             _post = post;
+            // On a large interface the head of the window has no room for the name of the town.
+            Root.Add(UiKit.Text(post.Name, "muted"));
             _status = Root.Put(UiKit.Text("", "muted"));
             _text = Root.Put(UiKit.Text("", "wrap"));
             var row = Root.Put(UiKit.Div("row"));
