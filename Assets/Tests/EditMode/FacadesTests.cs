@@ -70,6 +70,17 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void TheNameOfABuilding_IsWrittenAsItIsRead([Values(true, false)] bool coast)
+        {
+            foreach (PropPlacement b in Blocks(coast))
+            {
+                string name = BuildingPlans.PlaceCityBlock(b).Plan.Name;
+                StringAssert.DoesNotContain("'s's", name);
+                Assert.AreEqual(name, Persistence.SavedNames.Now(name), "a name of today stays as it is in a save");
+            }
+        }
+
+        [Test]
         public void TheWindowsFromAfar_AreThoseOfThePlan([Values(true, false)] bool coast)
         {
             int seen = 0, bare = 0;

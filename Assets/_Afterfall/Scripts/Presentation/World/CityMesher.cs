@@ -109,12 +109,12 @@ namespace Afterfall.Presentation
             internal void Front(Vector3 position, BuildingPlans.CityShape s, int style, Programme use, WallWindows windows)
             {
                 Cell pair = At(position);
-                Frontage.Accents(pair.Close, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, metro: true);
+                Frontage.Accents(pair.Close, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, metro: true, hillside: true);
                 HillsideArchitecture.Build(pair.Close, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, use, windows);
                 // On the lowest quality this is what stands a block away: a house keeps its corners, bands, balconies and awning, a tower
                 // its ribs, or a whole street would change its look as one walks towards it.
                 Color wall = Frontage.Wall(s.Facade, style);
-                Frontage.Accents(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, skyline: s.Floors < 9, metro: true, wall: wall);
+                Frontage.Accents(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, skyline: s.Floors < 9, metro: true, wall: wall, hillside: true);
                 HillsideArchitecture.FromAfar(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, use, windows, wall);
             }
 

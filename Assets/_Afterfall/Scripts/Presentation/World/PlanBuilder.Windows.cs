@@ -85,7 +85,7 @@ namespace Afterfall.Presentation
             trim.Color = laid ? Color.white : FramePaint;
             void Bar(float u0, float u1, float v0, float v1)
             {
-                WallBox(w, new Piece { U0 = u0, U1 = u1, V0 = v0, V1 = v1 }, 0f, 0.06f, out c, out s);
+                WallBox(w, new Piece { U0 = u0, U1 = u1, V0 = v0, V1 = v1 }, w.Exterior ? way * FrameMiddle : 0f, w.Exterior ? FrameDeep : 0.06f, out c, out s);
                 trim.Box(c, s);
             }
             const float rim = 0.05f;
@@ -127,6 +127,10 @@ namespace Afterfall.Presentation
 
         // How thick a pane is, and how far before it the one stands that the facade paints: as deep in the wall as the shader has it (AF_GLASS_DEPTH).
         private const float GlassThick = 0.03f, PaneBefore = 0.005f;
+
+        // A frame begins 3 cm on the room's side of the middle of the wall and ends 1 mm before the painted pane: a side that stands farther
+        // out is less than a pixel wide from the street and takes the light of the lamps along it, a row of dots along every bar.
+        private const float FrameDeep = 0.03f + GlassThick * 0.5f + PaneBefore + 0.001f, FrameMiddle = FrameDeep * 0.5f - 0.03f;
 
         // One face of a pane, off the middle of the wall. u: where its metres along the wall begin; 0 for the plain glass that no facade paints (HousePane.shader).
         private static void Sheet(MeshBuilder m, PlanWall w, Piece pc, float off, float way, float u)
@@ -199,8 +203,10 @@ namespace Afterfall.Presentation
                 int folds = Mathf.Max(2, Mathf.CeilToInt((to - from) / .078f));
                 for (int i = 0; i < folds; i++)
                 {
+                    // By turns one stands farther into the room. From the street all are as deep: the step between two of them would have
+                    // the light of the room and be a pale line.
                     bool deep = (i & 1) == 0;
-                    Panel(Cloth, Mathf.Lerp(from, to, i / (float)folds) - .004f, Mathf.Lerp(from, to, (i + 1) / (float)folds) + .004f, pc.V0 - .12f + (i % 5 == 2 ? .012f : 0f), y + .01f, deep ? .05f : .076f, deep ? dye * .86f : dye);
+                    Panel(Cloth, Mathf.Lerp(from, to, i / (float)folds) - .004f, Mathf.Lerp(from, to, (i + 1) / (float)folds) + .004f, pc.V0 - .12f + (i % 5 == 2 ? .012f : 0f), y + .01f, deep ? .05f : .0635f, deep ? dye * .86f : dye, deep ? .035f : .06f);
                 }
             }
             // The facade's metres run up along the front and the left hand wall and down along the others.
@@ -244,14 +250,14 @@ namespace Afterfall.Presentation
             return go;
         }
 
-        /// <summary>A frame in the plane of the builder's x and y.</summary>
-        internal static void Rim(MeshBuilder trim, float x0, float x1, float y0, float y1, float width, float depth)
+        /// <summary>A frame in the plane of the builder's x and y, its middle <paramref name="z"/> before it.</summary>
+        internal static void Rim(MeshBuilder trim, float x0, float x1, float y0, float y1, float width, float depth, float z = 0f)
         {
             float cy = (y0 + y1) * 0.5f, cx = (x0 + x1) * 0.5f;
-            trim.Box(new Vector3(cx, y0 + width * 0.5f, 0f), new Vector3(x1 - x0, width, depth));
-            trim.Box(new Vector3(cx, y1 - width * 0.5f, 0f), new Vector3(x1 - x0, width, depth));
-            trim.Box(new Vector3(x0 + width * 0.5f, cy, 0f), new Vector3(width, y1 - y0 - 2f * width, depth));
-            trim.Box(new Vector3(x1 - width * 0.5f, cy, 0f), new Vector3(width, y1 - y0 - 2f * width, depth));
+            trim.Box(new Vector3(cx, y0 + width * 0.5f, z), new Vector3(x1 - x0, width, depth));
+            trim.Box(new Vector3(cx, y1 - width * 0.5f, z), new Vector3(x1 - x0, width, depth));
+            trim.Box(new Vector3(x0 + width * 0.5f, cy, z), new Vector3(width, y1 - y0 - 2f * width, depth));
+            trim.Box(new Vector3(x1 - width * 0.5f, cy, z), new Vector3(width, y1 - y0 - 2f * width, depth));
         }
 
         // Dull with cracks (HousePane.shader has the film on a pane from the vertex red).
@@ -265,10 +271,10 @@ namespace Afterfall.Presentation
             MeshBuilder trim = kit[Trim];
             trim.Matrix = frame;
             trim.Color = FramePaint;
-            Rim(trim, -hw, hw, -hh, hh, 0.035f, 0.06f);
-            trim.Box(new Vector3(0f, bar, 0f), new Vector3(o.Width, 0.05f, 0.06f));
+            Rim(trim, -hw, hw, -hh, hh, 0.035f, FrameDeep, FrameMiddle);
+            trim.Box(new Vector3(0f, bar, FrameMiddle), new Vector3(o.Width, 0.05f, FrameDeep));
             if (window.Fixed && o.Width > 2f)
-                foreach (float post in new[] { -0.8f, 0.8f }) trim.Box(new Vector3(post, 0f, 0f), new Vector3(0.05f, 2f * hh, 0.06f));
+                foreach (float post in new[] { -0.8f, 0.8f }) trim.Box(new Vector3(post, 0f, FrameMiddle), new Vector3(0.05f, 2f * hh, FrameDeep));
             else if (!cleared)
             {
                 float stump = r.Range(0.05f, 0.14f);
@@ -355,10 +361,10 @@ namespace Afterfall.Presentation
             trim.Color = FramePaint;
             glass.Color = Color.white;
             trim.Matrix = glass.Matrix = frame;
-            Rim(trim, -hw, hw, -hh, hh, 0.035f, 0.06f);
-            trim.Box(new Vector3(0f, bar, 0f), new Vector3(o.Width, 0.05f, 0.06f));
+            Rim(trim, -hw, hw, -hh, hh, 0.035f, FrameDeep, FrameMiddle);
+            trim.Box(new Vector3(0f, bar, FrameMiddle), new Vector3(o.Width, 0.05f, FrameDeep));
             // The post goes on over the crossbar, as in the shut window.
-            trim.Box(new Vector3(0f, (bar + hh) * 0.5f, 0f), new Vector3(0.05f, hh - bar - 0.06f, 0.06f));
+            trim.Box(new Vector3(0f, (bar + hh) * 0.5f, FrameMiddle), new Vector3(0.05f, hh - bar - 0.06f, FrameDeep));
             glass.Box(new Vector3(0f, (bar + hh) * 0.5f, 0f), new Vector3(o.Width - 0.07f, hh - bar - 0.05f, 0.012f));
             bool inward = OpensInward(window), pair = o.Width >= 0.9f;
             float wide = pair ? hw - 0.037f : o.Width - 0.074f, high = bar - 0.03f + hh - 0.037f, middle = (bar - 0.03f - hh + 0.037f) * 0.5f;
