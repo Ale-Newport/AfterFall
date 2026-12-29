@@ -300,6 +300,48 @@ namespace Afterfall.Tests
             public bool CanWalk(ColonistState c) => true;
         }
 
+        // "9 jobs waiting" stood right over "Idle — no work available" while he carried one gear after the other.
+        [Test]
+        public void BetweenTwoJobs_NobodySaysThatThereIsNoWork()
+        {
+            GameSession s = Base(out ColonistState c, out Structure crate);
+            Vec3 p = s.Player.Position;
+            for (int i = 0; i < 4; i++) TestSupport.Build(s.World, "workshop", new Vec3(p.X + 6, p.Y, p.Z - 6 + i * 4)).Machine.Output.TryAdd("gear", 3);
+            int done = 0;
+            string last = "";
+            bool begun = false;
+            for (int i = 0; i < 1200 && crate.Storage.Count("gear") < 12; i++)
+            {
+                s.Update(0.1);
+                begun |= c.CurrentJob.IsValid;
+                if (begun && crate.Storage.Count("gear") < 12) Assert.AreNotEqual(ColonySystem.NoWork, c.Status, $"with {s.World.Jobs.Values.Count(j => j.IsActive || j.State == JobState.Open)} jobs left");
+                if (c.Status != last && c.Status.StartsWith("Done: ")) done++;
+                last = c.Status;
+            }
+            Assert.AreEqual(12, crate.Storage.Count("gear"));
+            Assert.Greater(done, 1, "what was done stays to be read until the next job");
+            TestSupport.Run(s, 3, 0.1);
+            Assert.AreEqual(ColonySystem.NoWork, c.Status, "then there is really nothing to do");
+        }
+
+        [Test]
+        public void WorkThatIsGoneBeforeItIsBegun_IsNotCalledNoWork()
+        {
+            GameSession s = Base(out ColonistState c, out Structure crate);
+            TestSupport.Run(s, 3, 0.1);
+            Assert.AreEqual(ColonySystem.NoWork, c.Status);
+            // Somebody else has taken the gear meanwhile.
+            var haul = new Job { Id = s.World.Ids.Allocate(), Type = JobType.Haul, Priority = JobPriority.Productive, TargetStructure = crate.Id, SourceInventory = crate.Storage.Id, DestinationInventory = c.Carry.Id, ItemId = "gear", Quantity = 1, Description = "Store Gear", CreatedAt = s.World.Clock.ElapsedSeconds };
+            s.World.Jobs[haul.Id] = haul;
+            c.Status = "Done: Store Planks";
+            c.NextAssignAt = 0;
+            for (int i = 0; i < 5 && s.World.Jobs.ContainsKey(haul.Id); i++) s.Update(0.1);
+            Assert.IsFalse(s.World.Jobs.ContainsKey(haul.Id), "it was looked at");
+            Assert.AreEqual("Done: Store Planks", c.Status);
+            TestSupport.Run(s, 1.5, 0.1);
+            Assert.AreEqual(ColonySystem.NoWork, c.Status, "the next look finds nothing");
+        }
+
         [Test]
         public void InterruptedHaul_ReleasesReservations_AndKeepsItems()
         {

@@ -63,7 +63,7 @@ namespace Afterfall.Presentation.UI
                     if ((o.Applies == null || o.Applies(setup)) && o.Read(now) != o.Read(preset)) n++;
                 about.text = n == 0
                     ? $"These are the rules of {setup.Preset}. Change any of them, or start as they are."
-                    : $"{setup.Preset} with {n} {(n == 1 ? "rule" : "rules")} changed. Each is marked, with the usual choice outlined.";
+                    : $"{setup.Preset} with {n} {(n == 1 ? "rule" : "rules")} changed. {(n == 1 ? "It is" : "Each is")} marked with what it was changed from.";
                 reset.text = $"Back to {setup.Preset}";
                 reset.SetEnabled(n > 0);
             }

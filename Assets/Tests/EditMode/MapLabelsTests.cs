@@ -47,7 +47,6 @@ namespace Afterfall.Tests
             int left = names.Add(text, 12f, 100f, 24f, false, MapLabels.Rank.Own);
             int right = names.Add("Bus · Harrowgate – Gullhaven", 795f, 200f, 24f, false, MapLabels.Rank.Own);
             int middle = names.Add("Old Quarry", 400f, 300f, 24f, false, MapLabels.Rank.Place);
-            int beyond = names.Add("Eastgate Junction", -30f, 400f, 24f, false, MapLabels.Rank.Place);
             names.Place();
             float half = (text.Length * 7.4f + 10f) * 0.5f;
             Assert.IsTrue(names.Find(left, out _, out float aside));
@@ -56,8 +55,51 @@ namespace Afterfall.Tests
             Assert.AreEqual(800f, 795f + aside + half, 0.01f, "it ends at the edge");
             Assert.IsTrue(names.Find(middle, out _, out aside));
             Assert.AreEqual(0f, aside);
-            names.Find(beyond, out _, out aside);
-            Assert.AreEqual((17 * 7.4f + 10f) * 0.5f, aside, 0.01f, "a name never leaves its symbol");
+        }
+
+        // At the foot of the map only the upper third of "Bus · Gullhaven – Saltcombe" was to be seen.
+        [Test]
+        public void ANameAtTheUpperOrLowerEdge_StandsWhereAllOfItIsInSight()
+        {
+            const float high = 600f, size = 24f;
+            for (float y = 0f; y <= high; y += 5f)
+            {
+                var names = new MapLabels();
+                names.Clear(800f, high);
+                int bus = names.Add("Bus · Gullhaven – Saltcombe", 400f, y, size, false, MapLabels.Rank.Own);
+                names.Place();
+                Assert.IsTrue(names.Find(bus, out float top), $"at {y}: alone there it has room");
+                Assert.GreaterOrEqual(y + top, 0f, $"at {y}");
+                Assert.LessOrEqual(y + top + 19f, high, $"at {y}");
+                Assert.AreEqual(y + size * 0.5f + 19f <= high ? size * 0.5f : -size * 0.5f - 19f, top, 0.01f, $"at {y}: under its symbol, and over it only at the foot");
+            }
+            // Where another one has the place above, its symbol stands alone: a third of a name says nothing.
+            var two = new MapLabels();
+            two.Clear(800f, high);
+            int home = two.Add("Home", 400f, high - 6f, size, false, MapLabels.Rank.Home), shop = two.Add("Shop", 402f, high - 6f, size, false, MapLabels.Rank.Place);
+            two.Place();
+            Assert.IsTrue(two.Find(home, out _));
+            Assert.IsFalse(two.Find(shop, out _));
+        }
+
+        // A symbol is still looked for a little way beyond the edge, where half of it may be in sight.
+        [Test]
+        public void ASymbolThatSlipsOverTheEdge_TakesItsNameWithIt_AndNeverLeavesHalfOfOne()
+        {
+            const float wide = 800f, high = 600f, size = 24f, half = (10 * 7.4f + 10f) * 0.5f;
+            for (float beyond = 1f; beyond <= 40f; beyond += 1f)
+                foreach ((float x, float y) in new[] { (400f, -beyond), (400f, high + beyond), (-beyond, 300f), (wide + beyond, 300f) })
+                {
+                    var names = new MapLabels();
+                    names.Clear(wide, high);
+                    int quarry = names.Add("Old Quarry", x, y, size, false, MapLabels.Rank.Place);
+                    names.Place();
+                    bool named = names.Find(quarry, out float top, out float aside);
+                    Assert.AreEqual(beyond <= size * 0.5f, named, $"at {x}, {y}: as long as some of the symbol is to be seen");
+                    if (!named) continue;
+                    Assert.IsTrue(y + top >= 0f && y + top + 19f <= high && x + aside - half >= -0.01f && x + aside + half <= wide + 0.01f, $"at {x}, {y}: whole");
+                    Assert.LessOrEqual(System.Math.Abs(aside), half + size * 0.5f, $"at {x}, {y}: beside its symbol");
+                }
         }
 
         [Test]

@@ -16,7 +16,7 @@ namespace Afterfall.Tests
     {
         private static readonly Regex British = new Regex(
             @"\b(tin opener|tins|sealed tin|the lift|letterbox(es)?|jumpers?|trousers|waistcoat|trainers|wellies|dungarees|boiler suit|crisps|omelettes?|minced meat|rashers|cooker|worktop|cupboards? with|pavement|petrol|tyres?" +
-            @"|lorry|rubbish|trolley|queue|towards|wheelie|drinks machine|drip stand|quad bike|off-roader|panel van|family estate|cinema|splashback|cistern|drainer|castors|stencilled|panelled|backpedalling|learnt|prised?|prising|chemist|motorway|pub)\b",
+            @"|lorry|rubbish|trolley|queue|towards|wheelie|drinks machine|drip stand|quad bike|off-roader|panel van|family estate|cinema|splashback|cistern|drainer|castors|stencilled|panelled|backpedalling|learnt|prised?|prising|chemist|motorway|pub|peckish)\b",
             RegexOptions.IgnoreCase);
 
         private static readonly string[] ShownKeys = { "name", "description", "title", "text", "teach", "goal", "hint", "cargoName" };
@@ -38,7 +38,7 @@ namespace Afterfall.Tests
         public void WhatTheCodeSays_IsAmerican()
         {
             var literal = new Regex(@"""((?:[^""\\]|\\.)*)""");
-            var said = new Regex(@"\b(tin opener|letterboxes|worktop|luggage trolley|kitchen cupboards|[Pp]rised|[Pp]rises|[Pp]rising|[Pp]rise (the|it|a)|backpedalling|is learnt|[Tt]he lift|towards the|long queue|the queue|The chemist|motorway|tyres? )");
+            var said = new Regex(@"\b(tin opener|letterboxes|worktop|luggage trolley|kitchen cupboards|[Pp]rised|[Pp]rises|[Pp]rising|[Pp]rise (the|it|a)|backpedalling|is learnt|[Tt]he lift|towards the|long queue|the queue|The chemist|motorway|tyres? |[Pp]eckish)");
             var wrong = new List<string>();
             foreach (string file in Directory.GetFiles(TestSupport.ScriptsDirectory(), "*.cs", SearchOption.AllDirectories))
             {

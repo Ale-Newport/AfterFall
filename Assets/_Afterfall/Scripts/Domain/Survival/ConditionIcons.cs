@@ -96,7 +96,7 @@ namespace Afterfall.Domain.Survival
             new[] { "Splinted bone", "Broken bone", "Broken bone", "Broken bone" },
             new[] { "Queasy stomach", "Sick", "Very sick", "Gravely ill" },
             new[] { "Chilly", "Cold", "Very cold", "Freezing" },
-            new[] { "Peckish", "Hungry", "Very hungry", "Starving" },
+            new[] { "Getting hungry", "Hungry", "Very hungry", "Starving" },
             new[] { "Thirsty", "Very thirsty", "Parched", "Dying of thirst" },
             new[] { "Aching", "In pain", "In bad pain", "In agony" },
             new[] { "Uneasy", "Frightened", "Panicking", "Terrified" },

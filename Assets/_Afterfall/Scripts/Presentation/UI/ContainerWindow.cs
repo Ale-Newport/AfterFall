@@ -89,6 +89,7 @@ namespace Afterfall.Presentation.UI
             bool unknown = Gc.Session.Unsearched(_inventoryId);
             UiKit.Show(_look, unknown && !Gc.Session.Looting.Busy);
             UiKit.Show(_all, !unknown);
+            _all.SetEnabled(!inv.IsEmpty);
             _inside.Facts.text = unknown ? "Not looked through yet" : LootPane.Filled(inv);
             if (unknown) foreach (ItemSlot s in _inside.Slots) s.Set(ItemStack.Empty, Gc.Session.Content.Items);
             else Fill(_inside.Slots, inv, Gc.Session.Content.Items);

@@ -42,7 +42,8 @@ namespace Afterfall.Presentation
             yield return Capture("01b_new_game_sandbox");
             var rules = screen.Q<WorldOptionList>();
             Check(rules != null && rules.Changed == 0, "The sandbox starts as the difficulty has it");
-            Check(rules != null && rules.Pick("How many infected", 4) && rules.Pick("Learning", 4) && rules.Changed == 2, "Two rules changed are marked as changed");
+            // The first two of the list: the sentence over it and both marks are in one picture, at the largest scale too.
+            Check(rules != null && rules.Pick("Length of a day", 4) && rules.Pick("Weather", 3) && rules.Changed == 2, "Two rules changed are marked as changed");
             yield return Seconds(0.3f);
             yield return Capture("01b_new_game_sandbox_changed");
 

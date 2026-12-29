@@ -29,7 +29,7 @@ namespace Afterfall.Presentation.UI
         private readonly ItemSlot[] _input, _fuel, _output, _bag, _onBack;
         private readonly Label _onBackHead;
         private int _onBackShown = -1;
-        private readonly Button _toggle, _repair, _cook;
+        private readonly Button _toggle, _repair, _cook, _collect;
         private Label _burns;
 
         public MachineWindow(UiManager ui, GameController gc, EntityId structureId) : base(ui, gc, Title(gc, structureId), WidthOf(gc, structureId))
@@ -67,7 +67,7 @@ namespace Afterfall.Presentation.UI
                 var outHead = comesOut.Put(UiKit.Div("row", "pane-head"));
                 outHead.Add(UiKit.Text("Comes out", "subtitle"));
                 outHead.Add(UiKit.Div("spacer"));
-                outHead.Add(UiKit.Btn("Collect all", () => Report(Gc.Session.TakeAll(s.Machine.Output.Id)), "btn--small", "btn--primary"));
+                _collect = outHead.Put(UiKit.Btn("Collect all", () => Report(Gc.Session.TakeAll(s.Machine.Output.Id)), "btn--small", "btn--primary"));
                 _output = Grid(comesOut, s.Machine.Output.SlotCount, 0, (sl, e) => Take(s.Machine.Output, sl.Index));
                 if (s.Machine.Fuel != null)
                     _fuel = Fuels(work, s.Machine.Fuel, items.All.Where(i => i.BurnSeconds > 0).OrderByDescending(i => i.BurnSeconds).Take(3), i => $"{i.BurnSeconds:0} s");
@@ -224,6 +224,7 @@ namespace Afterfall.Presentation.UI
             Fill(_input, m.Input, items);
             if (_fuel != null) Fill(_fuel, m.Fuel, items);
             Fill(_output, m.Output, items);
+            _collect.SetEnabled(!m.Output.IsEmpty);
             RefreshNow(m, r, items);
             RefreshRecipes(m);
         }

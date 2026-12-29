@@ -297,6 +297,7 @@ namespace Afterfall.Presentation
             Check(!gc.Respawning && gap < 5f && floor, $"Woke up {gap:0.0} m from the bed on solid ground, {took:0.0} s later");
             RoadRoute way = s.Routes.Route;
             if (way != null) Check(Vec3.DistanceXZ(way.Points[0], s.Player.Position) < 40f, $"The way to the waypoint begins {Vec3.DistanceXZ(way.Points[0], s.Player.Position):0} m from the bed, not where the survivor died");
+            if (gc.CurrentPrompt != null && gc.CurrentPrompt.Contains("respawn")) HudPromptFits(gc, "At the bed one wakes up in");
             yield return Capture("runs_09_awake_beside_the_bed");
         }
 

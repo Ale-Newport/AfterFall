@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Afterfall.Presentation.UI
@@ -74,6 +75,14 @@ namespace Afterfall.Presentation.UI
             bool framed = _ring.style.display == DisplayStyle.Flex;
             if (framed && _ringAt.height > whole.height - 2f) return "";
             return $"{Called(_ringOn)} has the focus and {(framed ? "is partly" : "is")} scrolled out of sight";
+        }
+
+        /// <summary>Whether the mouse pointer is over something of a window, which then lights up.</summary>
+        internal bool PointerRestsOn(VisualElement window)
+        {
+            if (Mouse.current == null || window?.panel == null) return false;
+            Vector2 screen = Mouse.current.position.ReadValue();
+            return window.panel.Pick(RuntimePanelUtils.ScreenToPanel(window.panel, new Vector2(screen.x, Screen.height - screen.y))) is VisualElement e && window.Contains(e);
         }
 
         internal VisualElement HudLayer => _hudLayer;

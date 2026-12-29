@@ -145,6 +145,10 @@ namespace Afterfall.Tests
             Assert.IsFalse(Rule(".prompt-words").ContainsKey("flex-wrap"));
             Assert.AreEqual("0", Rule(".prompt-key")["flex-shrink"]);
             Assert.AreEqual("normal", Rule(".prompt-text")["white-space"]);
+            // The row knows its room beforehand, or the box is made for one line and the second hangs out of it.
+            string[] edge = box["padding"].Split(' ');
+            Assert.AreEqual(Px(box["max-width"], 1920f) - Px(edge[1], 0f) - Px(edge[3], 0f), Px(Rule(".prompt-words")["max-width"], float.NaN), 1e-3f, "the room between the edges of the box, in units");
+            Assert.AreEqual("none", Rule(".hud-prompt--row .prompt-words")["max-width"], "in the row of keys nothing breaks");
         }
 
         [Test]

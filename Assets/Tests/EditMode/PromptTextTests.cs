@@ -38,6 +38,7 @@ namespace Afterfall.Tests
             CollectionAssert.AreEqual(new[] { "Action: [E] Let Daisy go", "Note: Fleece 40% grown · fed 80% · water 60%", "Action: [Hold X] Untie the bow tie" },
                 Told("[E] Let Daisy go · fleece 40% grown · fed 80% · water 60% · [Hold X] Untie the bow tie"));
             CollectionAssert.AreEqual(new[] { "Action: [E] Open the hood", "Action: [R] Inspect", "Note: Pickup: fuel 12 L" }, Told("[E] Open the hood · [R] Inspect\nPickup: fuel 12 L"));
+            CollectionAssert.AreEqual(new[] { "Action: [E] Simple Bed: rest or sleep", "Note: Your respawn point", "Action: [Hold X] Dismantle" }, Told("[E] Simple Bed: rest or sleep — your respawn point  · [Hold X] Dismantle"));
         }
 
         [Test]

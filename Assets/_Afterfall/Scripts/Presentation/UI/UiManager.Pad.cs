@@ -26,7 +26,7 @@ namespace Afterfall.Presentation.UI
         private const string OpenListClass = "unity-base-dropdown";
         private const float ScrollSpeed = 1100f;
 
-        private VisualElement _ring;
+        private VisualElement _ring, _resting;
         private Label _padHelp;
         private readonly List<VisualElement> _stops = new List<VisualElement>();
         private readonly List<ScrollView> _stopLists = new List<ScrollView>();
@@ -48,6 +48,9 @@ namespace Afterfall.Presentation.UI
 
         private void BuildNavigation()
         {
+            // With the pad in use the hidden pointer rests wherever it was left. Over the whole screen this takes it: nothing under it lights up beside the frame.
+            _resting = Layer("resting pointer", PickingMode.Position);
+            UiKit.Show(_resting, false);
             _ring = UiKit.Div("focus-ring");
             _ring.pickingMode = PickingMode.Ignore;
             UiKit.Show(_ring, false);
@@ -367,6 +370,7 @@ namespace Afterfall.Presentation.UI
                     now = Focused(scope);
                 }
             }
+            UiKit.Show(_resting, pad && scope != null);
             ShowRing(show ? now : null);
             ShowHelp(pad && scope != null && !_listWasOpen, now);
         }
