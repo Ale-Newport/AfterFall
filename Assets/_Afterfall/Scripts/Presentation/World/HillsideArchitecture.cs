@@ -90,12 +90,15 @@ namespace Afterfall.Presentation
                     if (line.Length == 0) continue;
                     float up = second.Length == 0 ? 0f : line == first ? .21f : -.21f;
                     PlanBuilder.Lettering(mesh, line, middle + new Vector3(side * .097f, up, 0f), Vector3.right * side,
-                        SignLetters.Fit(line, .94f, .27f, true), Pale, true);
+                        SignLetters.Fit(line, .94f, .27f, true), LettersOn(paint), true);
                 }
         }
 
-        // The letters of a hanging sign, and the stripe of an awning between two painted ones.
+        // The letters of a hanging sign.
         private static readonly Color Pale = new Color(.86f, .8f, .64f);
+
+        // On a board of a light paint, as cream or ochre, pale letters cannot be read: they are dark there.
+        private static Color LettersOn(Color paint) => .21f * paint.r + .72f * paint.g + .07f * paint.b > .4f ? Rail : Pale;
 
         private static Color Stripe(Programme use, Color accent) => use == Programme.Pub ? Copper : accent;
 

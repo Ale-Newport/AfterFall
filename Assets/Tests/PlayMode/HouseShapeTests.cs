@@ -310,6 +310,30 @@ namespace Afterfall.Tests.PlayMode
             }
         }
 
+        [Test]
+        public void AHangingSignCanBeReadOnEveryPaint([Values(0, 1, 2, 3, 4, 5, 6, 7)] int trim, [Values(Programme.Store, Programme.Pub)] Programme use)
+        {
+            float Light(Color c) => .2126f * c.r + .7152f * c.g + .0722f * c.b;
+            const float z = Depth * .5f, board = Width * .5f - 1.05f;
+            Mesh house = Near(Style(trim, 1, 0, 0, 0), Width, Depth, 4, false, use);
+            Vector3[] v = house.vertices;
+            Color[] c = house.colors;
+            var paint = new List<float>();
+            var letters = new List<float>();
+            for (int i = 0; i < v.Length; i++)
+            {
+                if (v[i].z < z + .37f || v[i].z > z + 1.47f || v[i].y < 3.4f || v[i].y > 4.56f) continue;
+                float off = Mathf.Abs(v[i].x - board);
+                if (Mathf.Abs(off - .09f) < .002f) paint.Add(Light(c[i]));
+                else if (Mathf.Abs(off - .097f) < .002f) letters.Add(Light(c[i]));
+            }
+            Assert.Greater(paint.Count, 0);
+            Assert.Greater(letters.Count, 0);
+            foreach (float letter in letters)
+                foreach (float under in paint)
+                    Assert.Greater((Mathf.Max(letter, under) + .05f) / (Mathf.Min(letter, under) + .05f), 2f, $"letters of {letter:0.00} on a board of {under:0.00}");
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void AShutDoorLeavesNoSlit(bool entrance)
