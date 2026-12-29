@@ -23,30 +23,52 @@ namespace Afterfall.Presentation
 
         private static readonly List<Body> _all = new List<Body>();
 
+        // Where they lie, asked of the engine once a frame and not by every foot of a crowd: the world moves with the survivor.
+        private static readonly List<Vector3> _places = new List<Vector3>();
+        private static int _frame = -1;
+
         /// <summary>Notes a body that lies with its feet at <paramref name="at"/> and its head along its forward axis (on its back: behind it).</summary>
-        internal static void Add(Transform at, bool onFace) => _all.Add(new Body { At = at, Way = onFace ? 1f : -1f });
+        internal static void Add(Transform at, bool onFace)
+        {
+            _all.Add(new Body { At = at, Way = onFace ? 1f : -1f });
+            _frame = -1;
+        }
 
         internal static void Remove(Transform at)
         {
             for (int i = _all.Count - 1; i >= 0; i--)
                 if (_all[i].At == at) _all.RemoveAt(i);
+            _frame = -1;
+        }
+
+        private static void Place()
+        {
+            if (_frame == Time.frameCount) return;
+            _frame = Time.frameCount;
+            _places.Clear();
+            for (int i = _all.Count - 1; i >= 0; i--)
+                if (_all[i].At == null) _all.RemoveAt(i);
+            foreach (Body b in _all) _places.Add(b.At.position);
         }
 
         /// <summary>Whether one lies within a few steps of <paramref name="at"/>.</summary>
         internal static bool Near(Vector3 at)
         {
-            foreach (Body b in _all)
-                if (b.At != null && (b.At.position - at).sqrMagnitude < 9f) return true;
+            Place();
+            foreach (Vector3 place in _places)
+                if ((place - at).sqrMagnitude < 9f) return true;
             return false;
         }
 
         /// <summary>How much higher than the ground a foot stands at <paramref name="at"/>.</summary>
         internal static float Rise(Vector3 at)
         {
+            Place();
             float most = 0f;
-            foreach (Body b in _all)
+            for (int i = 0; i < _places.Count; i++)
             {
-                if (b.At == null || (b.At.position - at).sqrMagnitude > 4f) continue;
+                if ((_places[i] - at).sqrMagnitude > 4f) continue;
+                Body b = _all[i];
                 Vector3 p = b.At.InverseTransformPoint(at);
                 if (Mathf.Abs(p.y) > 0.6f) continue;
                 float along = p.z * b.Way, off = Mathf.Max(Mathf.Abs(p.x) - Half, Mathf.Max(From - along, along - To));

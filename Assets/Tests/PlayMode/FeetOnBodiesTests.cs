@@ -47,8 +47,10 @@ namespace Afterfall.Tests.PlayMode
             Assert.Greater(Ankles(rig), ground + 0.12f, "both feet on the trunk");
             Assert.Greater(rig.StandsOnBody, 0.12f, "and the whole body with them");
 
-            // Beside it everything is as before.
+            // Beside it everything is as before. A body that lies is never moved: whoever drags it has it laid out anew.
+            LyingBodies.Remove(_dead.transform);
             _dead.transform.position = new Vector3(0.9f, 0f, 1.1f);
+            LyingBodies.Add(_dead.transform, false);
             Assert.AreEqual(ground, Ankles(rig), 0.03f, "beside the body, on the ground");
         }
     }
