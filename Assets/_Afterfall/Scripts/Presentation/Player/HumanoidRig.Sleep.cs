@@ -246,6 +246,9 @@ namespace Afterfall.Presentation
             Take(into);
             into.Pelvis = Stage.InverseTransformPoint(_body.position);
             into.PelvisRot = Quaternion.Inverse(Stage.rotation) * _body.rotation;
+            // The legs are set in the figure's own space, which is the stage's again once it is back.
+            into.AnkleL = Stage.InverseTransformPoint(_footL.position);
+            into.AnkleR = Stage.InverseTransformPoint(_footR.position);
             transform.localRotation = Quaternion.identity;
             transform.localPosition = Vector3.zero;
         }

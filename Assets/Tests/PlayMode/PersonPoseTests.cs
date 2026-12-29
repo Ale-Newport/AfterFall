@@ -51,6 +51,27 @@ namespace Afterfall.Tests.PlayMode
         private static float OffPlumb(HumanoidRig rig, string from, string to) => Vector3.Angle(Bone(rig, to).position - Bone(rig, from).position, Vector3.down);
 
         [Test]
+        public void WhoeverSitsDownOnABed_KeepsTheFeetWhereTheyStood()
+        {
+            foreach (float side in new[] { -1f, 1f })
+            {
+                HumanoidRig rig = Body("colonist_m");
+                var bed = new Bedding { Height = 0.5f, Tilt = Quaternion.identity, Stand = new Vector3(side * 0.75f, 0f, -0.3f), Facing = side * 90f, Back = 0.42f };
+                Vector3 stand = _host.transform.TransformPoint(bed.Stand);
+                for (float along = HumanoidRig.BedStanding; along <= HumanoidRig.BedSitting; along += 0.05f)
+                {
+                    rig.AnimateBed(bed, along, Step);
+                    foreach (string foot in new[] { "foot_l", "foot_r" })
+                    {
+                        Vector3 at = Bone(rig, foot).position - stand;
+                        Assert.Less(new Vector2(at.x, at.z).magnitude, 0.3f, $"side {side}, {along:0.00} of the way down: {foot} at {at}");
+                        Assert.Less(Mathf.Abs(at.y - CharacterLayout.AnkleY), 0.1f, $"side {side}, {along:0.00} of the way down: {foot} at {at}");
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void WhoeverStands_LetsTheArmsHang_EachInTheirOwnWay()
         {
             var seen = new List<float>();
