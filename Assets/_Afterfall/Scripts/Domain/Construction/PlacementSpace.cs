@@ -30,6 +30,9 @@ namespace Afterfall.Domain.Construction
 
         private const float Farthest = 5f;
 
+        /// <summary>What stands on top of something, or on the floor above it, is no more in it than this (m).</summary>
+        private const float Touch = 0.05f;
+
         /// <summary>
         /// What is in the way of <paramref name="def"/> (or the piece of furniture it is set down from) at a place, in the words of
         /// "Blocked by …", or null. Walls and roofs belong to their platform and are not asked about, nor are the furnishings of a house,
@@ -42,7 +45,7 @@ namespace Afterfall.Domain.Construction
             float height = HeightOf(def, piece), low = def.Snap == SnapMode.Foundation ? Plinth : 0f;
             if (!IsFlat(piece))
                 foreach (WorldDrop d in world.Drops.Values)
-                    if (d.Position.Y < at.Y + height && d.Position.Y + Sack > at.Y - low && Overlap(at, yaw, width, depth, d.Position, yaw, Sack, Sack)) return d.IsBelongings ? "your belongings" : "a dropped sack";
+                    if (Vec3.DistanceXZ(d.Position, at) < Farthest && d.Position.Y < at.Y + height - Touch && d.Position.Y + Sack > at.Y - low + Touch && Overlap(at, yaw, width, depth, d.Position, yaw, Sack, Sack)) return d.IsBelongings ? "your belongings" : "a dropped sack";
             var near = new List<EntityId>();
             world.StructureGrid.Query(at, Farthest, near);
             foreach (EntityId id in near)
@@ -53,7 +56,7 @@ namespace Afterfall.Domain.Construction
                 FurnitureStats there = FurnitureRules.StatsOf(content, s);
                 float tall = HeightOf(other, there);
                 if (IsFlat(piece) || IsFlat(there) || (other.Shelter && height <= FitsInTent) || (def.Shelter && tall <= FitsInTent)) continue;
-                if (s.Position.Y >= at.Y + height || s.Position.Y + tall <= at.Y - low) continue;
+                if (s.Position.Y >= at.Y + height - Touch || s.Position.Y + tall <= at.Y - low + Touch) continue;
                 GroundFit.Footprint(other, there, out float w, out float d);
                 if (Overlap(at, yaw, width, depth, s.Position, s.Yaw, w, d)) return NameOf(content, s);
             }

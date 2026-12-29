@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Content;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
 using NUnit.Framework;
@@ -60,6 +61,23 @@ namespace Afterfall.Tests
             Assert.IsNotNull(InTheWay("storage_crate", Here + new Vec3(1.2f, 0f, 0.6f), 45f), "turned, a corner of the crate comes into it");
             Assert.IsNotNull(InTheWay("laid_sleeping_bag", Here + new Vec3(0f, 0f, 0.5f)));
             Assert.IsNotNull(InTheWay("campfire", Here));
+        }
+
+        [Test]
+        public void WhatStandsOnTop_IsNotInTheWay()
+        {
+            // A bed on a platform reaches over its edge: the next platform goes under it all the same, however the heights were rounded.
+            BuildingDefinition platform = TestSupport.Content.Building("foundation");
+            float top = Here.Y + platform.SizeY;
+            foreach (float off in new[] { -0.004f, 0f, 0.004f })
+            {
+                Structure bed = TestSupport.Build(_w, "bed", new Vec3(Here.X, top + off, Here.Z));
+                Assert.IsNull(InTheWay("foundation", Here), "under a bed that is " + off);
+                Assert.IsNull(InTheWay("storage_crate", new Vec3(Here.X, top + TestSupport.Content.Building("bed").SizeY + off, Here.Z)), "nor what goes on top of it");
+                _w.RemoveStructure(bed.Id);
+            }
+            Sack(new Vec3(Here.X, top - 0.004f, Here.Z));
+            Assert.IsNull(InTheWay("foundation", Here), "a sack that lies on it");
         }
 
         [Test]
