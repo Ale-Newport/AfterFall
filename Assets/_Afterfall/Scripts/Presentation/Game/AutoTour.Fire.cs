@@ -234,8 +234,15 @@ namespace Afterfall.Presentation
             yield return Moment("fire_15_flame_trap_burns_day");
             Time.captureDeltaTime = 0f;
 
-            // On the lawn, on the other side of the fires: further off is a street, and cars drive over whoever burns there.
-            Vector3 pyre = On(0f, -12f);
+            // On the open lawn beside the fires: before them are a bus shelter and a street, and cars drive over whoever burns there.
+            Vector3 pyre = On(-7f, -3f);
+            foreach ((float x, float z) in new[] { (-7f, -3f), (-8f, 3f), (7f, -5f), (4f, -7f), (-7f, 8f) })
+            {
+                Vector3 p = On(x, z);
+                if (!s.SoftGround(p.ToSim()) || Physics.CheckSphere(p - side * 0.9f + Vector3.up * 2.2f, 2f, ViewMask & ~(1 << Layers.Terrain), QueryTriggerInteraction.Ignore)) continue;
+                pyre = p;
+                break;
+            }
             var body = new CorpseState
             {
                 Id = s.World.Ids.Allocate(), Kind = "wanderer", Position = pyre.ToSim(), Yaw = 80f, Fall = BodyFall.Toppled, OnFace = false, DiedAt = s.World.Clock.ElapsedSeconds, Place = CorpseRules.PlaceOf(s.World, pyre.ToSim())
@@ -243,7 +250,9 @@ namespace Afterfall.Presentation
             s.World.AddCorpse(body);
             yield return Until(() => gc.Sync.CorpseViewOf(body.Id) != null, 8f);
             body.FireLeft = CorpseRules.BurnSeconds - 14f;
-            PlaceCamera(gc, On(0.8f, -7.4f) + Vector3.up * 1.5f, On(0.6f, -12f) + Vector3.up * 0.8f, 50f);
+            // Whoever lies on the back lies behind their feet.
+            Vector3 lies = CorpseRules.Middle(body).ToUnity();
+            PlaceCamera(gc, Ground(gc, lies + away * 4.6f) + Vector3.up * 1.5f, lies + Vector3.up * 0.8f, 50f);
             yield return Seconds(4f);
             yield return Moment("fire_16_pyre_day");
             SkipTo(gc, 22.5);
