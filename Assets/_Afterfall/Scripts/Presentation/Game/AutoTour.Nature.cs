@@ -701,7 +701,9 @@ namespace Afterfall.Presentation
             // From behind the stump and a little beside it, as whoever cut it sees both: the stump, and before it on the ground the sawn end.
             float aside = Flat(butt - foot).magnitude, over = butt.y - Ground(gc, butt).y;
             Check(aside > 0.4f && over > 0.05f && over < 0.6f, $"The trunk lies before its stump: the middle of its sawn end {aside:0.00} m from that of the stump and {over:0.00} m over the ground");
-            PlaceCamera(gc, foot - falls * 1.5f + Vector3.Cross(Vector3.up, falls) * 1.5f + Vector3.up * 1.7f, foot + falls * 0.7f + Vector3.up * 0.25f, 60f);
+            Vector3 beside = Vector3.Cross(Vector3.up, falls);
+            if (Vector3.Dot(beside, gc.Player.transform.position - foot) > 0f) beside = -beside;
+            PlaceCamera(gc, foot - falls * 1.2f + beside * 1.6f + Vector3.up * 1.7f, foot + falls * 0.7f + Vector3.up * 0.25f, 60f);
             yield return Seconds(0.3f);
             yield return Capture("nature_42_sawn_end");
             yield return Until(() => gc.Woods.FallingTrees == 0, 10f);
