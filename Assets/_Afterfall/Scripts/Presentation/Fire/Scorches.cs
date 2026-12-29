@@ -1,10 +1,12 @@
+using Afterfall.Domain.Audio;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// Burnt ground: where a blast went off or fuel burnt. As with blood and tyre marks only so many stay, the oldest making
+    /// Burnt ground: where a blast went off or fuel burnt. Grass and earth are charred, with ash on them and torn up by a blast; a
+    /// street or a floor only gets sooty. As with blood and tyre marks only so many stay, the oldest making
     /// room; one goes with the place it lies on, and none is kept far from the survivor.
     /// </summary>
     internal sealed class Scorches
@@ -12,14 +14,14 @@ namespace Afterfall.Presentation
         internal const int Most = 24;
         private const float KeptTo = 140f;
 
-        private static readonly int BurnId = Shader.PropertyToID("_Burn");
+        private static readonly int BurnId = Shader.PropertyToID("_Burn"), KindId = Shader.PropertyToID("_Kind");
 
         private struct Mark
         {
             public Transform At;
             public MeshRenderer Renderer;
             public Collider On;
-            public float Strength, Heat, Cools, Rays, Seed, Embers;
+            public float Strength, Heat, Cools, Rays, Seed, Embers, Soft, Torn;
             public bool Used, Shown;
         }
 
@@ -48,11 +50,11 @@ namespace Afterfall.Presentation
         internal void Dispose() => Object.Destroy(_material);
 
         /// <summary>
-        /// Burns the ground under <paramref name="at"/>. <paramref name="rays"/>: how far it is thrown out in rays (0 for fuel, about
-        /// a half for a blast); <paramref name="heat"/> is how brightly it glows at first and <paramref name="cools"/> for how many
-        /// seconds, <paramref name="embers"/> the share of that on ground with little in it to glow. Nothing in the air is burnt.
+        /// Burns the ground <paramref name="at"/> a place. <paramref name="torn"/>: by a blast, which digs itself in, and not by fuel;
+        /// <paramref name="rays"/>: how far it is thrown out in rays; <paramref name="heat"/> is how brightly it glows at first and
+        /// <paramref name="cools"/> for how many seconds. Nothing in the air is burnt.
         /// </summary>
-        internal int Burn(Vector3 at, float radius, float rays, float heat, float cools, float embers = 1f)
+        internal int Burn(Vector3 at, float radius, Ground under, bool torn, float rays, float heat, float cools)
         {
             if (!Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 1.6f, Layers.SolidMask, QueryTriggerInteraction.Ignore)) return -1;
             int i = Same(hit.point, radius);
@@ -76,12 +78,29 @@ namespace Afterfall.Presentation
             m.Heat = heat;
             m.Cools = Mathf.Max(0.1f, cools);
             m.Rays = rays;
-            m.Embers = embers;
+            m.Embers = Embers(under);
+            m.Soft = Soft(under);
+            m.Torn = torn ? 1f : 0f;
             m.Seed = Mathf.Repeat(hit.point.x * 0.73f + hit.point.z * 1.31f + Conversions.Origin.x, 17f);
             m.Used = m.Shown = true;
             m.Renderer.enabled = true;
             Write(ref m);
             return i;
+        }
+
+        /// <summary>How much is left glowing in burnt ground: on a street, on tiles or on metal there is little that could.</summary>
+        private static float Embers(Ground under) => under >= Ground.Asphalt && under != Ground.Wood ? 0.3f : 1f;
+
+        /// <summary>How far the ground itself chars and can be torn up, and does not only get sooty.</summary>
+        private static float Soft(Ground under)
+        {
+            switch (under)
+            {
+                case Ground.Sand:
+                case Ground.Gravel: return 0.6f;
+                case Ground.Wood: return 0.25f;
+                default: return under >= Ground.Asphalt ? 0f : 1f;
+            }
         }
 
         // What burns twice in one place is not twice as black: the mark there serves again.
@@ -101,6 +120,7 @@ namespace Afterfall.Presentation
         private void Write(ref Mark m)
         {
             _block.SetVector(BurnId, new Vector4(m.Strength, m.Heat * m.Embers, m.Rays, m.Seed));
+            _block.SetVector(KindId, new Vector4(m.Soft, m.Torn));
             m.Renderer.SetPropertyBlock(_block);
         }
 

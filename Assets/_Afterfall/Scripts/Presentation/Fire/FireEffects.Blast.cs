@@ -52,7 +52,8 @@ namespace Afterfall.Presentation
             }
             if (under != Ground.Water)
             {
-                Scorches.Burn(ground, radius * 0.42f, 0.45f, 0.9f, 2.4f, Embers(under));
+                // Soot is thrown over a street in rays; in grass and earth they would be the leaves of a palm.
+                Scorches.Burn(ground, radius * 0.5f, under, true, under >= Ground.Asphalt ? 0.45f : 0.2f, 0.9f, 2.4f);
                 Smoulder(ground, radius * 0.16f, 22f);
             }
             LastBlastMs = (System.Diagnostics.Stopwatch.GetTimestamp() - begun) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
@@ -73,9 +74,6 @@ namespace Afterfall.Presentation
                 default: return Ground.Dirt;
             }
         }
-
-        /// <summary>How much is left glowing in burnt ground: on a street, on tiles or on metal there is little that could.</summary>
-        private static float Embers(Ground under) => under >= Ground.Asphalt && under != Ground.Wood ? 0.3f : 1f;
 
         private void Dust(Vector3 ground, float size, Ground under)
         {
@@ -175,7 +173,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
-        /// Where lightning strikes: a blink of blue-white light, sparks, and on <paramref name="open"/> ground a burnt star that
+        /// Where lightning strikes: a blink of blue-white light, sparks, and on <paramref name="open"/> ground a burnt spot that
         /// smokes for a while and the earth it threw up.
         /// </summary>
         internal void Struck(Vector3 at, bool open)
@@ -196,7 +194,7 @@ namespace Afterfall.Presentation
             }
             if (!open) return;
             Clods.Throw(at, Ground.Dirt, 4 + Level * 2, 7f);
-            Scorches.Burn(at, 1.1f, 0.6f, 1f, 1.8f);
+            Scorches.Burn(at, 1.2f, Ground.Dirt, true, 0.35f, 1f, 1.8f);
             Smoulder(at, 0.2f, 14f);
         }
 
