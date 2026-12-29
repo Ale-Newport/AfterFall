@@ -1435,7 +1435,8 @@ namespace Afterfall.Presentation
                     }
                     break;
                 case "mailboxes":
-                    Box(Steel, new Vector3(0f, 1.2f, 0f), new Vector3(1.2f, 0.8f, 0.3f), 0.01f);
+                    // Their middle is 20 cm out of the wall (BuildingPlans): they reach back to it.
+                    Box(Steel, new Vector3(0f, 1.2f, -0.025f), new Vector3(1.2f, 0.8f, 0.35f), 0.01f);
                     for (int i = 0; i < 6; i++)
                         Box(Trim, new Vector3(-0.4f + (i % 3) * 0.4f, 1.0f + (i / 3) * 0.4f, 0.16f), new Vector3(0.34f, 0.32f, 0.02f), 0f, 0.85f);
                     break;

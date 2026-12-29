@@ -99,6 +99,36 @@ namespace Afterfall.Domain.World
             return null;
         }
 
+        /// <summary>
+        /// How far the middle of what is fixed to a wall stands out of its face; false for everything else. With room behind it, the back is a
+        /// black crevice; a hand's breadth deeper, it is lost in the wall.
+        /// </summary>
+        public static bool Fixed(string kind, out float off)
+        {
+            switch (kind)
+            {
+                case "picture":
+                case "whiteboard": off = 0.02f; return true;
+                case "directory":
+                case "notice":
+                case "pigeonholes": off = 0.005f; return true;
+                case "lift":
+                case "coat_rack": off = 0f; return true;
+                default: off = 0f; return false;
+            }
+        }
+
+        /// <summary>Puts what is fixed to a wall against the one behind it. Nothing else is moved.</summary>
+        public static void Against(BuildingPlan p, PlanDecor d)
+        {
+            if (!Fixed(d.Kind, out float off)) return;
+            PlanWall w = Behind(p, d.Floor, d.X, d.Z, d.Yaw, -0.1f, 0.2f, 0f, out int face, out _, out _);
+            if (w == null) return;
+            float at = (w.Thickness * 0.5f + off) * face;
+            if (w.AlongX) d.Z = w.Z0 + at;
+            else d.X = w.X0 + at;
+        }
+
         // ------------------------------------------------------------------ what comes with furniture
 
         /// <summary>
@@ -211,10 +241,10 @@ namespace Afterfall.Domain.World
                 if (d.Floor == floor && d.Kind == "sofa" && Over(p, d.Kind, "", floor, d.X, d.Z, d.Yaw, taken, out WallPatch over, out _) == WallFitting.Prints) taken.Add(over);
         }
 
-        /// <summary>The stretch of wall a picture covers, if it hangs on one; <paramref name="gap"/>: how far its back is out of the wall's face.</summary>
-        public static bool Picture(BuildingPlan p, PlanDecor d, out WallPatch patch, out float gap)
+        /// <summary>The stretch of wall a picture covers, if it hangs on one.</summary>
+        public static bool Picture(BuildingPlan p, PlanDecor d, out WallPatch patch)
         {
-            PlanWall w = Behind(p, d.Floor, d.X, d.Z, d.Yaw, -0.05f, 0.15f, BuildingPlans.PictureWidth, out int face, out float along, out gap);
+            PlanWall w = Behind(p, d.Floor, d.X, d.Z, d.Yaw, -0.1f, 0.2f, BuildingPlans.PictureWidth, out int face, out float along, out _);
             patch = w == null ? default : new WallPatch(w, face, along, BuildingPlans.PictureWidth, 1.2f, 1.9f, "a picture", true);
             return w != null;
         }
@@ -229,16 +259,22 @@ namespace Afterfall.Domain.World
             return false;
         }
 
-        /// <summary>Everything that hangs over something else on the walls of a building, as sentences.</summary>
+        /// <summary>Everything that hangs over something else on the walls of a building, or not on its wall, as sentences.</summary>
         public static List<string> Clashes(BuildingPlan p)
         {
             var found = new List<string>();
+            foreach (PlanDecor d in p.Decor)
+            {
+                if (!Fixed(d.Kind, out float off)) continue;
+                float width = d.Kind == "picture" ? BuildingPlans.PictureWidth : 0f;
+                if (Behind(p, d.Floor, d.X, d.Z, d.Yaw, off - 0.004f, off + 0.004f, width, out _, out _, out _) == null) found.Add($"a {d.Kind} on floor {d.Floor} at ({d.X:0.0}, {d.Z:0.0}) hangs on no wall");
+            }
             for (int floor = 0; floor < p.Floors; floor++)
             {
                 List<WallPatch> all = Standing(p, floor);
                 Prints(p, floor, all);
                 foreach (PlanDecor d in p.Decor)
-                    if (d.Floor == floor && d.Kind == "picture" && Picture(p, d, out WallPatch picture, out _)) all.Add(picture);
+                    if (d.Floor == floor && d.Kind == "picture" && Picture(p, d, out WallPatch picture)) all.Add(picture);
                 for (int i = 0; i < all.Count; i++)
                     for (int j = i + 1; j < all.Count; j++)
                         if ((all[i].Hangs || all[j].Hangs) && all[i].Meets(all[j], -Casing)) found.Add((all[i].Hangs ? all[i] : all[j]) + " hangs over " + (all[i].Hangs ? all[j] : all[i]).What);

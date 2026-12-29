@@ -92,7 +92,10 @@ namespace Afterfall.Tests
             BuildingPlan flat = BuildingPlans.MillbrookApartments();
             PlanWall wall = flat.Walls.First(w => !w.Exterior && !w.AlongX && w.Openings.Any(o => o.Kind == PlanOpeningKind.Door));
             BuildingPlanValidator.OpeningCentre(wall, wall.Openings.First(o => o.Kind == PlanOpeningKind.Door), out float doorX, out float doorZ);
-            flat.Decor.Add(new PlanDecor { Floor = wall.Floor, Kind = "picture", X = doorX + wall.Thickness * 0.5f + BuildingPlans.PictureBack, Z = doorZ, Yaw = 90f });
+            flat.Decor.Add(new PlanDecor { Floor = wall.Floor, Kind = "picture", X = doorX + 0.1f, Z = doorZ, Yaw = 90f });
+            Assert.That(BuildingPlanValidator.Check(flat), Has.Some.Contains("hangs on no wall"), "it floats before the wall");
+            WallSpace.Against(flat, flat.Decor[flat.Decor.Count - 1]);
+            Assert.That(BuildingPlanValidator.Check(flat), Has.None.Contains("hangs on no wall"));
             Assert.That(BuildingPlanValidator.Check(flat), Has.Some.Contains("hangs over a doorway"));
             PlanDecor across = flat.Decor[flat.Decor.Count - 1];
             across.Z = Math.Min(wall.Z0, wall.Z1) + 0.6f;

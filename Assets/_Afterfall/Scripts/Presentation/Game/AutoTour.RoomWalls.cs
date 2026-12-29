@@ -28,7 +28,7 @@ namespace Afterfall.Presentation
             List<WallPatch> all = WallSpace.Standing(plan, 0);
             WallSpace.Prints(plan, 0, all);
             foreach (PlanDecor d in plan.Decor)
-                if (d.Floor == 0 && d.Kind == "picture" && WallSpace.Picture(plan, d, out WallPatch picture, out _)) all.Add(picture);
+                if (d.Floor == 0 && d.Kind == "picture" && WallSpace.Picture(plan, d, out WallPatch picture)) all.Add(picture);
             int shot = 1;
             var seen = new HashSet<PlanRoom>();
             foreach (IGrouping<(PlanWall, int), WallPatch> wall in all.Where(o => o.Hangs).GroupBy(o => (o.Wall, o.Face)).OrderByDescending(g => g.Count()))
