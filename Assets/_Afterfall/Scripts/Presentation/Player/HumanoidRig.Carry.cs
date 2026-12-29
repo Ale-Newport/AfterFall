@@ -44,11 +44,29 @@ namespace Afterfall.Presentation
         /// <summary>Where the thing in the hand lets out what it holds (the end of an extinguisher's hose); the hand when it has no such place.</summary>
         public Vector3 Spout => _spout.HasValue && _held != null ? _held.TransformPoint(_spout.Value) : Hand.position;
 
+        /// <summary>A camera is raised to the eye: its back to the face, its lens ahead, its right end in the hand.</summary>
+        private bool AtEye => _sights && _act == BodyAction.Reach && _actHasTarget;
+
+        private bool _sights;
+        private float _eyed;
+
+        /// <summary>Where the hand holds a camera by its end when the survivor looks through it.</summary>
+        public HandHold CameraHold()
+        {
+            Transform t = transform;
+            // The eyes are so far above and before the head's joint in every model; the drawn head need not be where the pose has it.
+            Vector3 eye = _skin != null ? _skin.Head.position + t.up * 0.037f : HeadPosition - t.up * 0.005f;
+            // The finder is at the top of the camera's back: its middle is below the right eye, and clear of the nose.
+            Vector3 middle = eye + t.right * 0.032f - t.up * 0.028f + t.forward * (0.125f + _hung.extents.z);
+            return new HandHold(middle + t.right * (_hung.extents.x - 0.015f), -t.right, (t.up + t.forward * 0.7f).normalized);
+        }
+
         /// <summary>Lays the model of something that is no tool into the hand.</summary>
-        private void SetCarry(ItemModelMeshes.Built kit, Transform model, bool read)
+        private void SetCarry(ItemModelMeshes.Built kit, Transform model, bool read, bool camera)
         {
             _carry = read ? Carry.Read : Carry.Fist;
-            _carryTurn = _tip = 0f;
+            _carryTurn = _tip = _eyed = 0f;
+            _sights = false;
             _spout = null;
             if (kit == null || read || _umbrellaUp || kit.Model.Pose == ItemPose.Handled) return;
             Bounds b = kit.Mesh.bounds;
@@ -81,6 +99,8 @@ namespace Afterfall.Presentation
                 float beside = Mathf.Max(0f, (across ? b.extents.z : b.extents.x) - SkinnedBody.GraspDepth);
                 model.localPosition = -b.center + (across ? new Vector3(0f, 0f, -beside) : new Vector3(-beside, 0f, 0f));
             }
+            _sights = camera;
+            if (_sights) _hung = new Bounds(b.center + model.localPosition, b.size);
             if (kit.Model.Mesh.Spout is P3 s) _spout = model.localPosition + new Vector3(s.X, s.Y, s.Z);
         }
 
@@ -160,6 +180,13 @@ namespace Afterfall.Presentation
                 Quaternion fixedTo = Hand.rotation * (_carry == Carry.Hung ? Quaternion.LookRotation(Vector3.right, Vector3.up)
                     : Quaternion.LookRotation(Vector3.down, Vector3.forward) * Quaternion.Euler(0f, _carryYaw, 0f));
                 upright = Quaternion.Slerp(upright, fixedTo, Ease(_carryTurn));
+            }
+            if (_sights)
+            {
+                _eyed = Mathf.MoveTowards(_eyed, AtEye && !_actStopping && !lies ? 1f : 0f, dt * 5f);
+                float up = Ease(_eyed);
+                upright = Quaternion.Slerp(upright, Quaternion.Euler(0f, transform.eulerAngles.y, 0f), up);
+                _held.position = Hand.position + upright * -Vector3.Scale(_hung.center + Vector3.right * (_hung.extents.x - 0.015f), Vector3.one * up);
             }
             // Poured from, it tips forward over the hand.
             _tip = Mathf.MoveTowards(_tip, _act == BodyAction.Pour && !_actStopping ? 1f : 0f, dt * 2.5f);
