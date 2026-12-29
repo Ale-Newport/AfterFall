@@ -44,6 +44,14 @@ namespace Afterfall.Presentation
 
         public bool Busy => _casting;
 
+        /// <summary>The height of what covers a world point's square metre on the published map; NaN off the map.</summary>
+        public float Over(Vector3 world)
+        {
+            // NaN before the first map makes both comparisons false.
+            float x = world.x - Centre.x + Size / 2, z = world.z - Centre.y + Size / 2;
+            return x >= 0f && x < Size && z >= 0f && z < Size ? _map.GetPixelData<float>(0)[(int)z * Size + (int)x] : float.NaN;
+        }
+
         /// <summary>Starts casting a map around a world point; <see cref="Publish"/> finishes it on a later frame.</summary>
         public void Cast(Vector3 world)
         {

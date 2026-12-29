@@ -76,8 +76,9 @@ namespace Afterfall.Presentation
             if (front != null) yield return StandIn(gc, house, front);
             s.Weather.Hold(WeatherKind.Storm);
             yield return Until(() => s.WeatherNow.Rain > 0.95f, 60f);
-            yield return Until(() => gc.Wet != null && gc.Wet.KnowsRoofsAt(glass.ToWorld()), 20f);
-            Check(s.Player.Sheltered && gc.Wet != null && gc.Wet.KnowsRoofsAt(glass.ToWorld()), "The survivor is under a roof, and the rain knows where it ends");
+            bool Known() => gc.Wet != null && gc.Wet.KnowsTheRoofOver(gc.Player.transform.position.ToWorld());
+            yield return Until(Known, 20f);
+            Check(s.Player.Sheltered && Known(), "The survivor is under a roof, and the rain knows where it ends");
             Vector3 eye = front != null ? RoomEye(house, front, glass - Vector3.up * glass.y + Vector3.up * house.ToWorld(wx, wz, 0).Y, new[] { glass }, 1.9f, 1.55f, Quaternion.LookRotation(inside).eulerAngles.y) : glass + inside * 1.9f;
             Aim(gc, eye, glass, 58f);
             yield return Seconds(4f);

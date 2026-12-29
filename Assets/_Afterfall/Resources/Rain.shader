@@ -66,8 +66,8 @@ Shader "Afterfall/Rain"
                 float3 at = TransformObjectToWorld(input.positionOS.xyz);
                 // The tail knows only that its head hangs up to 1.3 m below it (WeatherView): none reaches in through a ceiling.
                 output.open = Open(at - float3(0.0, input.uv.y * 1.3, 0.0));
-                // Nearer than five metres it takes up no more of the view than it does there.
-                at += input.side * min(1.0, distance(at, _WorldSpaceCameraPos) / 5.0);
+                // Nearer than five metres it takes up no more of the view than it does there; under a roof it has no width, and costs none of it.
+                at += input.side * (output.open * min(1.0, distance(at, _WorldSpaceCameraPos) / 5.0));
                 output.positionCS = TransformWorldToHClip(at);
                 output.uv = input.uv;
                 output.fog = ComputeFogFactor(output.positionCS.z);
