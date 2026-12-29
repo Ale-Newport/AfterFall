@@ -158,9 +158,10 @@ namespace Afterfall.Presentation
                     var frame = Matrix4x4.TRS(j == 0 ? a : b, Quaternion.LookRotation(j == 0 ? axis : -axis), Vector3.one);
                     paint.Matrix = lights[2].Matrix = lights[3].Matrix = frame;
                     paint.Color = new Color(.37f, .34f, .27f);
-                    paint.Box(new Vector3(0, .018f, -.11f), new Vector3(1.75f, .086f, 1.08f));
+                    // Let into the pavement: whoever waits stands on it, not in it.
+                    paint.Box(new Vector3(0, -.028f, -.11f), new Vector3(1.75f, .086f, 1.08f));
                     paint.Color = new Color(.7f, .49f, .175f);
-                    paint.Box(new Vector3(0, .068f, .2f), new Vector3(1.42f, .028f, .4f));
+                    paint.Box(new Vector3(0, .006f, .2f), new Vector3(1.42f, .028f, .4f));
                     paint.Color = metal;
                     const float post = District.WalkPostAside;
                     paint.Cylinder(new Vector3(post, -.21f, 0), new Vector3(post, 2.17f, 0), .074f, .055f, 8);
