@@ -52,6 +52,7 @@ namespace Afterfall.Presentation
         public static float Megabytes { get; private set; }
 
         public static int Waiting => Copying.Count;
+        internal static bool WorkerStopped => _worker == null || !_worker.IsAlive;
         public static float WorstCopyMs { get; private set; }
 
         /// <summary>What every game needs within its first minute; the worker does these first.</summary>
@@ -68,6 +69,8 @@ namespace Afterfall.Presentation
             AudioSettings.OnAudioConfigurationChanged -= OnDevice;
             AudioSettings.OnAudioConfigurationChanged += OnDevice;
             Renew();
+            // The previous scene may have left requests for clips already in the cache.
+            StartWorker();
             foreach (string name in First)
                 foreach (string clip in SoundCatalogue.Names(SoundCatalogue.Find(name))) Want(clip);
             foreach (SoundRecipe r in SoundCatalogue.All)
@@ -170,7 +173,7 @@ namespace Afterfall.Presentation
 
         private static void StartWorker()
         {
-            if (_worker != null && _worker.IsAlive) return;
+            if (!WorkerStopped) return;
             _stop = false;
             _worker = new Thread(Work) { IsBackground = true, Name = "Sounds", Priority = System.Threading.ThreadPriority.BelowNormal };
             _worker.Start();
@@ -183,8 +186,14 @@ namespace Afterfall.Presentation
         /// <summary>Ends the worker (when the program or the editor's play mode ends).</summary>
         public static void Stop()
         {
-            _stop = true;
-            lock (Queue) Monitor.Pulse(Queue);
+            lock (Queue)
+            {
+                _stop = true;
+                Monitor.Pulse(Queue);
+            }
+            // Let the current recipe finish before Mono unloads the domain. The worker needs no main-thread callbacks.
+            _worker?.Join();
+            _worker = null;
         }
 
         private static void Work()
@@ -194,7 +203,8 @@ namespace Afterfall.Presentation
                 Entry next = null;
                 lock (Queue)
                 {
-                    if (Queue.Count == 0) Monitor.Wait(Queue, 500);
+                    while (!_stop && Queue.Count == 0) Monitor.Wait(Queue);
+                    if (_stop) return;
                     // Short sounds before long ones, and in the order they were asked for.
                     for (int i = 0; i < Queue.Count; i++)
                         if (next == null || Before(Queue[i], next)) next = Queue[i];

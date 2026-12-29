@@ -248,6 +248,7 @@ namespace Afterfall.Presentation
             if (_game != null) _game.FinishBackgroundWork();
             FinishMenuWorld();
             if (_backdrop != null) _backdrop.FinishBackgroundWork();
+            SoundBank.Stop();
             try
             {
                 Task.WhenAll(WorldBuilder.FinishWarmup(), ProceduralTextures.FinishWarmup(), ItemIcons.FinishWarmup(), LeafMaterial.FinishWarmup(), WoodsKit.FinishWarmup(), VehicleKit.FinishWarmup())

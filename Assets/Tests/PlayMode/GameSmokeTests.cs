@@ -931,9 +931,12 @@ namespace Afterfall.Tests.PlayMode
             var app = Object.FindAnyObjectByType<GameBootstrap>();
             var game = app.Game;
             Assert.IsFalse(game.Maps.WorkersStopped);
+            SoundBank.Ask("bed_forest_day");
+            Assert.IsFalse(SoundBank.WorkerStopped);
             // Invoke the same quit notification without terminating the test runner.
             app.SendMessage("OnApplicationQuit");
             Assert.IsFalse(game.Running);
+            Assert.IsTrue(SoundBank.WorkerStopped);
             Assert.IsFalse(game.TerrainTiles.enabled);
             Assert.IsFalse(game.Chunks.enabled);
             Assert.IsFalse(game.NavBaking);
@@ -944,6 +947,10 @@ namespace Afterfall.Tests.PlayMode
             Assert.AreEqual(0, game.Session.World.Layout.PendingChunks);
             app.SendMessage("OnApplicationQuit");
             Assert.IsTrue(game.Maps.WorkersStopped);
+            Assert.IsTrue(SoundBank.WorkerStopped);
+            SoundBank.Prepare();
+            Assert.IsFalse(SoundBank.WorkerStopped, "A new scene can resume pending sounds");
+            SoundBank.Stop();
         }
 
         [UnityTest]
