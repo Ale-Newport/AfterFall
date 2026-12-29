@@ -184,9 +184,8 @@ namespace Afterfall.Presentation.UI
             {
                 row.Entry = e;
                 ItemDefinition output = OutputOf(r, Gc.Session.Content.Items);
-                bool ready = output != null && ItemIcons.IsReady(output);
-                row.Icon.style.backgroundImage = new StyleBackground(StyleKeyword.None);
-                if (ready) UiKit.SetIcon(row.Icon, output);
+                bool ready = ItemIcons.IsReady(output);
+                row.Icon.style.backgroundImage = new StyleBackground(ready ? ItemIcons.Get(output) : ItemIcons.Stand(output));
                 row.Waiting = ready ? null : output;
                 if (row.Waiting != null) ItemIcons.Request(Gc.Session.Content.Items, output);
             }
