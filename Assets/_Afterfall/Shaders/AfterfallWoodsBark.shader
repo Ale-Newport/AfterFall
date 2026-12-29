@@ -72,8 +72,7 @@ Shader "Afterfall/Woods Bark"
 
             half4 ColourFragment(Varyings input) : SV_Target0
             {
-                WoodsDissolve(input.share.xy, input.positionCS.xy);
-                AfterfallClearView(input.positionWS, input.share.z, input.bough);
+                clip(min(WoodsDissolve(input.share.xy, input.positionCS.xy), AfterfallClearView(input.positionWS, input.share.z, input.bough)));
                 int kind = (int)(input.uv.z + 0.5);
                 half4 bark = SAMPLE_TEXTURE2D_ARRAY(_BarkMap, sampler_BarkMap, input.uv.xy, kind);
                 half3 stem = normalize(input.normalWS);
@@ -187,8 +186,7 @@ Shader "Afterfall/Woods Bark"
 
             half DepthFragment(Varyings input) : SV_TARGET
             {
-                WoodsDissolve(input.share.xy, input.positionCS.xy);
-                AfterfallClearView(input.positionWS, input.share.z, input.bough);
+                clip(min(WoodsDissolve(input.share.xy, input.positionCS.xy), AfterfallClearView(input.positionWS, input.share.z, input.bough)));
                 return input.positionCS.z;
             }
             ENDHLSL

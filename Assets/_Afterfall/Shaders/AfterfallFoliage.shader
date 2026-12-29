@@ -93,8 +93,7 @@ Shader "Afterfall/Foliage"
             half4 FoliageFragment(Varyings input) : SV_Target0
             {
                 half4 leaf = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
-                clip(leaf.a * FoliageFacing(input.positionWS) - _Cutoff);
-                AfterfallClearView(input.positionWS, input.turn, 1.0h);
+                clip(min(leaf.a * FoliageFacing(input.positionWS) - _Cutoff, AfterfallClearView(input.positionWS, input.turn, 1.0h)));
                 half3 crown = normalize(input.normalWS);
                 half3 across = normalize(cross(crown, half3(0.12h, 1.0h, 0.07h)));
                 half2 slope = leaf.gb * 2.0h - 1.0h;
@@ -239,8 +238,7 @@ Shader "Afterfall/Foliage"
 
             half DepthFragment(Varyings input) : SV_TARGET
             {
-                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a * FoliageFacing(input.positionWS) - _Cutoff);
-                AfterfallClearView(input.positionWS, input.turn, 1.0h);
+                clip(min(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a * FoliageFacing(input.positionWS) - _Cutoff, AfterfallClearView(input.positionWS, input.turn, 1.0h)));
                 return input.positionCS.z;
             }
             ENDHLSL

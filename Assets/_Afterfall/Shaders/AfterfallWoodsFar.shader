@@ -63,9 +63,8 @@ Shader "Afterfall/Woods Far"
 
             half4 ColourFragment(Varyings input) : SV_Target0
             {
-                WoodsDissolve(input.share, input.positionCS.xy);
                 half4 seen = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
-                clip(seen.a - _Cutoff);
+                clip(min(WoodsDissolve(input.share, input.positionCS.xy), seen.a - _Cutoff));
                 half across = seen.g * 2.0h - 1.0h;
                 half3 facing = normalize(input.facing), right = half3(-facing.z, 0.0h, facing.x);
                 half3 normalWS = normalize(right * across + facing * sqrt(saturate(1.0h - across * across)) * 0.8h + half3(0.0h, 0.45h, 0.0h));
@@ -121,8 +120,7 @@ Shader "Afterfall/Woods Far"
 
             half DepthFragment(Varyings input) : SV_TARGET
             {
-                WoodsDissolve(input.share, input.positionCS.xy);
-                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a - _Cutoff);
+                clip(min(WoodsDissolve(input.share, input.positionCS.xy), SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a - _Cutoff));
                 return input.positionCS.z;
             }
             ENDHLSL

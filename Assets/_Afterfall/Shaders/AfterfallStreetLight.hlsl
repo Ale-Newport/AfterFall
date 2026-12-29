@@ -227,10 +227,9 @@ TEXTURE2D(_AfterfallSkyGlow);  // by the side one looks to: low over the land, a
 float4 _AfterfallSkyGlowLight; // the colour of the light the air sends back; w: 1 while there is any
 float4 _AfterfallSkyGlowMore;  // the mean glow overhead, how much more of it clouds send back; z: 1 while no air is laid over the picture (the lowest quality)
 
-float3 AfterfallSkyGlowAt(float3 dir)
+// The glow in a direction, whether or not there is any.
+float3 AfterfallSkyGlowToward(float3 dir)
 {
-    UNITY_BRANCH
-    if (_AfterfallSkyGlowLight.w <= 0.0) return float3(0.0, 0.0, 0.0);
     float up = saturate(dir.y);
     float2 glow = SAMPLE_TEXTURE2D_LOD(_AfterfallSkyGlow, sampler_LinearRepeat, float2(atan2(dir.z, dir.x + 1e-5) * 0.159154943, 0.5), 0).rg;
     glow.y = lerp(glow.y, _AfterfallSkyGlowMore.x, smoothstep(0.35, 0.95, up));
@@ -238,27 +237,36 @@ float3 AfterfallSkyGlowAt(float3 dir)
     return _AfterfallSkyGlowLight.rgb * (glow.x * 1.9 * exp(-up * 6.5) + glow.y * (0.13 + 0.5 * exp(-up * 3.2)));
 }
 
+float3 AfterfallSkyGlowAt(float3 dir)
+{
+    float3 glow = float3(0.0, 0.0, 0.0);
+    UNITY_BRANCH
+    if (_AfterfallSkyGlowLight.w > 0.0) glow = AfterfallSkyGlowToward(dir);
+    return glow;
+}
+
 // What the pipeline's fog lacks of the sky behind it, where nothing else lies before the far land: it has one colour for all sides, and
 // the glow of a city is on its own.
 float3 AfterfallFogGlow(float3 dir)
 {
+    float3 glow = float3(0.0, 0.0, 0.0);
     UNITY_BRANCH
-    if (_AfterfallSkyGlowMore.z <= 0.0) return float3(0.0, 0.0, 0.0);
-    return AfterfallSkyGlowAt(float3(dir.x, max(dir.y, 0.0), dir.z));
+    if (_AfterfallSkyGlowMore.z > 0.0 && _AfterfallSkyGlowLight.w > 0.0) glow = AfterfallSkyGlowToward(float3(dir.x, max(dir.y, 0.0), dir.z));
+    return glow;
 }
 
 // The pipeline's fog on whatever is solid, in place of MixFog. It has all of the glow where it has closed, and little of it half way:
-// the glow hangs over the city (AfterfallGlowUpTo is the same for the air).
+// the glow hangs over the city (AfterfallGlowUpTo is the same for the air). One branch and no more: this runs in every solid shader.
 float3 AfterfallMixFog(float3 color, float3 positionWS, float fogFactor)
 {
+    float hidden = MixFogColor(float3(0.0, 0.0, 0.0), float3(1.0, 1.0, 1.0), fogFactor).x;
     color = MixFog(color, fogFactor);
+    // Nothing to add within a street.
     UNITY_BRANCH
-    if (_AfterfallSkyGlowMore.z > 0.0)
+    if (_AfterfallSkyGlowMore.z > 0.0 && _AfterfallSkyGlowLight.w > 0.0 && hidden > 0.03)
     {
-        float hidden = MixFogColor(float3(0.0, 0.0, 0.0), float3(1.0, 1.0, 1.0), fogFactor).x;
-        // Nothing to add within a street.
-        UNITY_BRANCH
-        if (hidden > 0.03) color += AfterfallFogGlow(normalize(positionWS - _WorldSpaceCameraPos)) * (hidden * hidden);
+        float3 dir = normalize(positionWS - _WorldSpaceCameraPos);
+        color += AfterfallSkyGlowToward(float3(dir.x, max(dir.y, 0.0), dir.z)) * (hidden * hidden);
     }
     return color;
 }

@@ -33,12 +33,14 @@ bool WoodsHidden(half2 share)
     return share.x <= 0.0h || share.y >= 1.0h;
 }
 
-// Two neighbouring levels share out the pixels of a tree between them, so nothing pops and nothing doubles.
-void WoodsDissolve(half2 share, float2 pixel)
+// Two neighbouring levels share out the pixels of a tree between them, so nothing pops and nothing doubles. Below zero: not this one's.
+// Whatever cuts pixels out here goes into ONE clip of the fragment: with three of them before a branch, Apple's compiler for Metal took
+// the crowns for solid, and the picture showed what lay in the memory where a leaf is cut out (only in the built game, not in the editor).
+half WoodsDissolve(half2 share, float2 pixel)
 {
     half grain = frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715))));
     // What is all there keeps every pixel, also those where the grain is almost one.
-    clip(min(share.x >= 1.0h ? 1.0h : share.x - grain - 0.002h, grain - share.y + 0.001h));
+    return min(share.x >= 1.0h ? 1.0h : share.x - grain - 0.002h, grain - share.y + 0.001h);
 }
 
 // The trunk gives a little, more the higher; boughs swing (sway: metres in a fresh wind, the bough's phase), and the
