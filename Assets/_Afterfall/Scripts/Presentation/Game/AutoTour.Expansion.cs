@@ -854,7 +854,7 @@ namespace Afterfall.Presentation
             Look(side, eye + (right >= left ? along : -along) * Mathf.Min(2.4f, Mathf.Max(left, right) - 0.25f), at + outward * 0.4f + Vector3.up * 1.1f);
             side.enabled = true;
             HumanoidRig rig = gc.Sync.ZombieViewOf(z.Id)?.Rig;
-            float Off(bool hand) => Vector3.Dot(rig.GripPoint(hand) - at, outward) - def.SizeZ * 0.5f;
+            float Off(bool hand) => Vector3.Dot(rig.GripPoint(hand) - at, outward) - StructureModels.DoorLeafThickness * 0.5f;
             float nearest = 9f;
             bool taken = false;
             for (float t = 0f; rig != null && t < 0.8f && !z.IsDead; t += Time.deltaTime)

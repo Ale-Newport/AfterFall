@@ -98,7 +98,7 @@ namespace Afterfall.Tests
             return z;
         }
 
-        /// <summary>Where a body stands before a door: along the leaf from its middle, and out from the leaf's own face.</summary>
+        /// <summary>Where a body stands before a door: along the leaf from its middle, and out from the face of its frame.</summary>
         private static void At(Structure door, Vec3 p, out float along, out float off)
         {
             double r = door.Yaw * System.Math.PI / 180.0;
@@ -125,7 +125,7 @@ namespace Afterfall.Tests
                         Assert.Less(door.Health, 1e6f, "it batters the door: " + what);
                         Assert.AreEqual(door.Id, z.BreachTarget);
                         At(door, z.Position, out float along, out float off);
-                        Assert.AreEqual(ZombieSystem.ArmsRoom, off, 0.1f, "at arm's length from the leaf: " + what);
+                        Assert.AreEqual(ZombieSystem.ArmsRoom, off, 0.05f, "at arm's length from the leaf, or the hands end in the air before it: " + what);
                         Assert.LessOrEqual(System.Math.Abs(along), half - ZombieSystem.LeafSide + 0.1f, "before the leaf and not beside it: " + what);
                         Assert.AreEqual(side > 0f, DoorRules.InFront(door, z.Position), "on its own side: " + what);
                         // It faces the leaf square on.

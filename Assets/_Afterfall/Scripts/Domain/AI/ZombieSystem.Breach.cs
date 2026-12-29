@@ -208,14 +208,17 @@ namespace Afterfall.Domain.AI
             return true;
         }
 
-        /// <summary>How far from a door's leaf one stands that strikes it: nearer, the arms would go through it, farther off they would not reach it (m).</summary>
-        public const float ArmsRoom = 0.85f;
+        /// <summary>
+        /// How far from the face of a door's frame one stands that strikes the leaf in it: farther off the arms of the shortest do
+        /// not reach the wood, nearer they are folded up before it (m).
+        /// </summary>
+        public const float ArmsRoom = 0.77f;
 
         /// <summary>How far from the side of a door's leaf it keeps, so that both hands land on the leaf and not on the wall beside it (m).</summary>
         public const float LeafSide = 0.4f;
 
         /// <summary>How near its place before a door is near enough, how fast it shuffles there (m/s), and the seconds after which it strikes from where it got to.</summary>
-        private const float InPlaceWithin = 0.08f, ShufflePace = 1.1f, ShuffleSeconds = 1.6f;
+        private const float InPlaceWithin = 0.03f, ShufflePace = 1.1f, ShuffleSeconds = 1.6f;
 
         /// <summary>The room two of them need side by side before a door, and what a body needs from its middle to the leaf (m).</summary>
         private const float Elbows = 0.55f, BodyRoom = 0.4f;
