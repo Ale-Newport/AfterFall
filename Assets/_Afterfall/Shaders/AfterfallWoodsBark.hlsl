@@ -29,7 +29,7 @@ void BarkPoint(Attributes input, bool seen, out float3 positionWS, out float4 po
         positionWS = lerp(middleWS, positionWS, AfterfallClearViewLeft(middleWS, input.foot.w * size, AfterfallClearViewTurn(input.sway.y)));
     }
     positionWS = WoodsMove(positionWS, pivot, input.sway, 0.0);
-    positionCS = WoodsHidden(share) ? AFTERFALL_NOWHERE : TransformWorldToHClip(positionWS);
+    positionCS = WoodsHidden(share) ? AFTERFALL_OUTSIDE_CLIP : TransformWorldToHClip(positionWS);
 }
 
 #endif

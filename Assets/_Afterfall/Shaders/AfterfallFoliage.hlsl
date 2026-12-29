@@ -23,7 +23,7 @@ void FoliagePoint(float3 positionOS, float2 uv, float4 foot, float3 way, out flo
     positionWS = TransformObjectToWorld(positionOS);
     float left = AfterfallGiveWay(foot, way, AfterfallClearViewTurn(dot(foot.xyz, float3(12.99, 78.23, 37.72))), positionWS);
     positionWS = FoliageWorld(positionWS, uv);
-    positionCS = left <= 0.0 ? AFTERFALL_NOWHERE : TransformWorldToHClip(positionWS);
+    positionCS = left <= 0.0 ? AFTERFALL_OUTSIDE_CLIP : TransformWorldToHClip(positionWS);
 }
 
 // Seen from its edge a card is a bundle of streaks, so it dissolves before it gets there.

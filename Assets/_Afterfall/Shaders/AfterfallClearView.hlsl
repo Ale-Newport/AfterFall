@@ -9,7 +9,7 @@
 float4 _AfterfallClearView; // xyz: the middle of the survivor, w: how wide they stand in the picture, in metres (0: nothing gives way)
 
 // All corners of what is not drawn meet in one point outside the picture.
-#define AFTERFALL_NOWHERE float4(2.0, 2.0, 2.0, 1.0)
+#define AFTERFALL_OUTSIDE_CLIP float4(2.0, 2.0, 2.0, 1.0)
 
 // Which of the leaves in the way go first: a number from 0 to 1 of a card's own, from something all its corners share. Cards
 // of one bough are numbered on from its phase, so with the golden ratio they spread evenly.

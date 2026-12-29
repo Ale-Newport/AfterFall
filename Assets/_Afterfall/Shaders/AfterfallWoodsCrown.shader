@@ -134,7 +134,7 @@ Shader "Afterfall/Woods Crown"
                 half2 share;
                 CrownPoint(input, false, positionWS, output.positionCS, share);
                 // One level at a time throws the shadow: it changes hands halfway.
-                output.positionCS = share.x < 0.5h || share.y >= 0.5h ? AFTERFALL_NOWHERE : LampClip(positionWS, float3(0.0, 1.0, 0.0));
+                output.positionCS = share.x < 0.5h || share.y >= 0.5h ? AFTERFALL_OUTSIDE_CLIP : LampClip(positionWS, float3(0.0, 1.0, 0.0));
                 output.uv = input.uv;
                 return output;
             }

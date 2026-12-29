@@ -25,7 +25,7 @@ void CrownPoint(Attributes input, bool seen, out float3 positionWS, out float4 p
     // A piece of trunk or a stalk stays.
     float left = seen && input.uv.z >= 0.0 ? AfterfallGiveWay(input.foot, input.way.xyz, AfterfallClearViewTurn(input.sway.y), positionWS) : 1.0;
     positionWS = WoodsMove(positionWS, pivot, input.sway, max(0.0, input.uv.z));
-    positionCS = WoodsHidden(share) || left <= 0.0 ? AFTERFALL_NOWHERE : TransformWorldToHClip(positionWS);
+    positionCS = WoodsHidden(share) || left <= 0.0 ? AFTERFALL_OUTSIDE_CLIP : TransformWorldToHClip(positionWS);
 }
 
 // Cuts the spray out of its card. Seen from its edge a card is a bundle of streaks, so it dissolves before it gets there.

@@ -139,7 +139,7 @@ Shader "Afterfall/Woods Bark"
                 float4 positionCS;
                 half2 share;
                 BarkPoint(input, false, positionWS, positionCS, share);
-                return share.x < 0.5h || share.y >= 0.5h ? AFTERFALL_NOWHERE : LampClip(positionWS, TransformObjectToWorldNormal(input.normalOS));
+                return share.x < 0.5h || share.y >= 0.5h ? AFTERFALL_OUTSIDE_CLIP : LampClip(positionWS, TransformObjectToWorldNormal(input.normalOS));
             }
 
             half4 ShadowFragment() : SV_TARGET
