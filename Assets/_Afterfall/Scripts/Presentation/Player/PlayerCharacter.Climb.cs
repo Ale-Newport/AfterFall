@@ -130,7 +130,7 @@ namespace Afterfall.Presentation
                 ClimbAnkleR = ankleR;
                 ClimbHandL = handL;
                 ClimbHandR = handR;
-                Rig.SetClimb(ankleL, ankleR, handL, handR);
+                Rig.SetClimb(ankleL, ankleR, handL, handR, l.AtStiles(_climbY));
             }
             _yaw = transform.eulerAngles.y;
             HorizontalSpeed = 0f;
