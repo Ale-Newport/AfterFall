@@ -234,11 +234,16 @@ namespace Afterfall.Presentation
                 if (ShowPanic(layout, origin)) return;
                 if (_area.Progress != _progress)
                 {
-                    _progress = _area.Progress;
                     Vec3 p = _area.Position;
-                    Walker.SetLocalPositionAndRotation(layout.Ground(p.X, p.Z).ToUnity() - origin, _area.Returning ? _back : _out);
+                    Vector3 to = layout.Ground(p.X, p.Z).ToUnity() - origin;
+                    // They face the way they go, round a body too; into view they come facing along the crossing.
+                    Turn(_progress < 0f ? 360f : 420f * Time.deltaTime, _progress < 0f ? Vector3.zero : to - Walker.localPosition);
+                    Walker.localPosition = to;
+                    _progress = _area.Progress;
                 }
-                if (!_area.Walking)
+                bool looking = _area.Looking(now);
+                if (looking) Turn(220f * Time.deltaTime, _area.LooksAt.ToUnity() - Walker.position);
+                else if (!_area.Walking)
                 {
                     Quaternion facing = _area.Returning ? _back : _out;
                     if (_area.Talking(now))
@@ -251,9 +256,18 @@ namespace Afterfall.Presentation
                         Walker.localRotation = Quaternion.RotateTowards(Walker.localRotation, facing, 320 * Time.deltaTime);
                 }
                 _idle += Time.deltaTime;
-                if (!_area.Walking && _idle < 1f / 15) return;
-                _rig.Animate(_area.Walking ? 1.76f : 0, false, true, _idle);
+                bool walks = _area.Walking && !looking;
+                if (!walks && _idle < 1f / 15) return;
+                _rig.Animate(walks ? 1.76f : 0, false, true, _idle);
                 _idle = 0;
+            }
+
+            /// <summary>Turns the walker by at most <paramref name="degrees"/> to face <paramref name="along"/>, or along the crossing where that is no way at all.</summary>
+            private void Turn(float degrees, Vector3 along)
+            {
+                along.y = 0f;
+                Quaternion facing = along.sqrMagnitude > 1e-6f ? Quaternion.LookRotation(along) : _area.Returning ? _back : _out;
+                Walker.localRotation = Quaternion.RotateTowards(Walker.localRotation, facing, degrees);
             }
 
             internal void Release()

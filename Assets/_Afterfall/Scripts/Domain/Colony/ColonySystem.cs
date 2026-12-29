@@ -553,6 +553,7 @@ namespace Afterfall.Domain.Colony
             Vec3 a = c.Anchor, b = NorthbridgeJunction.Pavement(arm, true);
             float near = Vec3.DistanceXZ(c.Position, a), far = Vec3.DistanceXZ(c.Position, b);
             bool onStreet = Math.Min(near, far) > .58f;
+            if (!talking && StopsAtBody(c, arm, a, b, now, onStreet)) return;
             // Keep the committed destination through clearance and save/load. Never
             // turn round or start a conversation in a lane when the phase changes.
             bool committed = c.HasMoveTarget && Vec3.DistanceXZ(c.MoveTarget, c.Position) > .58f;

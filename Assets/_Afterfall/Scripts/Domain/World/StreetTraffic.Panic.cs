@@ -91,6 +91,7 @@ namespace Afterfall.Domain.World
             // Their place on the crossing is kept, but nobody is walking there: the cars must not wait for them.
             foreach (District area in _districts)
                 if (!area.OnStreet) area.Walking = false;
+            RestoreBodySight();
             RestoreDrivers();
         }
 
@@ -139,6 +140,8 @@ namespace Afterfall.Domain.World
             RefreshWindow(eye);
             GatherInfected(eye);
             GatherBangs(eye);
+            GatherBodies(eye);
+            MindBodies(now);
             for (int i = _fall.People.Count - 1; i >= 0; i--) Think(_fall.People[i], eye, now, seconds);
             if (_infected.Count > 0 || _bangs.Count > 0 || _fall.People.Count > 0)
             {

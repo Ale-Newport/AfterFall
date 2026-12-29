@@ -203,7 +203,8 @@ namespace Afterfall.Presentation
                 transform.position = Vector3.MoveTowards(transform.position, target, 8f * dt);
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, c.Yaw, 0), dt * 6f);
             }
-            if (!c.Recruited && !c.HasMoveTarget && _gc.Player != null && !_gc.Session.Player.InVehicle)
+            if (!c.Recruited && _gc.Session.Colony.LooksAtBody(c)) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0f, c.Yaw, 0f), dt * 200f);
+            else if (!c.Recruited && !c.HasMoveTarget && _gc.Player != null && !_gc.Session.Player.InVehicle)
             {
                 Vector3 toPlayer = _gc.Player.transform.position - transform.position;
                 toPlayer.y = 0;

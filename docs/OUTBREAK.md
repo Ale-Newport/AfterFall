@@ -35,6 +35,8 @@ A settlement stays on its own grid: the city's power feeds nothing the survivor 
 - They stay inside until it has been quiet for one to two minutes, and then walk back to their crossing. Quiet means no such noise, no infected within 12 m of the door, and none within 30 m (a crowd: 52 m) that has a clear way to it.
 - Whoever the infected reach goes down, and gets up 12 to 25 seconds later as an infected in the same clothes (`ZombieState.Look`), however far off the survivor is; at most six such are about at a time. They stay down where the infection is off in the game's settings, in water and close to the survivor's base.
 
+Nobody strolls past the dead either (`BodySight`, `StreetTraffic.Bodies.cs`). Who comes on foot to a body that lies on their crossing stops 4.5 m short of it and looks for 3.6 s. Six in ten then turn back and keep off that crossing for four minutes; the others cross over and walk round it. A body they have looked at is no news to them, so an old one empties no street: only one that has fallen since stops them again. Those who cross the middle junction of Northbridge do the same (`ColonySystem.Fallen.cs`). When each of them last looked is saved (`OutbreakState.Looked`).
+
 `StreetTraffic` is the `IPreySource` behind `ZombieSystem.Crowd`.
 
 Drivers steer around what stands in their lane, sound the horn (one of them every four seconds, not all at once), freeze, put their foot down, or pull up on the kerb, clear of doors, lamps, signals, trees and anything else that stands on the pavement, and run. An infected that is not hunting worries a driver only within 14 m. A car left behind becomes an ordinary `VehicleState` with the commuter's `SeedKey`, often with the key in it; at most 12 around one spot and 60 in the city.

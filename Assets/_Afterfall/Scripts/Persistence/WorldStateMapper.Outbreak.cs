@@ -43,6 +43,9 @@ namespace Afterfall.Persistence
         /// <summary>Those of them who turned, and where.</summary>
         public SortedDictionary<string, Vec3> Restless { get; set; }
 
+        /// <summary>By crossing: when its walker last stopped at the sight of a body (null: none did).</summary>
+        public SortedDictionary<int, double> Looked { get; set; }
+
         /// <summary>The half hour of the last bulletin heard, and the log of the last ones.</summary>
         public long LastBulletin { get; set; } = -1;
         public List<HeardBulletin> Radio { get; set; }
@@ -112,6 +115,7 @@ namespace Afterfall.Persistence
                 Inside = o.Inside.Count == 0 ? null : new List<long>(o.Inside),
                 Gone = o.Gone.Count == 0 ? null : new List<string>(o.Gone),
                 Restless = o.Restless.Count == 0 ? null : o.Restless,
+                Looked = o.Looked.Count == 0 ? null : o.Looked,
                 LastBulletin = o.LastBulletin,
                 Radio = o.Radio.Count == 0 ? null : new List<HeardBulletin>(o.Radio),
                 ScreamAt = o.ScreamAt
@@ -186,6 +190,9 @@ namespace Afterfall.Persistence
             if (from.Restless != null)
                 foreach (KeyValuePair<string, Vec3> kv in from.Restless)
                     if (Sound(kv.Value)) o.Restless[kv.Key] = kv.Value;
+            if (from.Looked != null)
+                foreach (KeyValuePair<int, double> kv in from.Looked)
+                    if (!double.IsNaN(kv.Value) && !double.IsInfinity(kv.Value)) o.Looked[kv.Key] = kv.Value;
             o.LastBulletin = from.LastBulletin;
             foreach (HeardBulletin b in from.Radio ?? new List<HeardBulletin>())
                 if (b?.Text != null && o.Radio.Count < OutbreakState.LogSize) o.Radio.Add(b);

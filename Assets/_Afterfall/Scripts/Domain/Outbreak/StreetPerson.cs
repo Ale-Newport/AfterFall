@@ -155,6 +155,9 @@ namespace Afterfall.Domain.Outbreak
         /// <summary>Those of them who turned and where they walk, until the survivor comes near.</summary>
         public SortedDictionary<string, Vec3> Restless { get; } = new SortedDictionary<string, Vec3>(System.StringComparer.Ordinal);
 
+        /// <summary>By crossing: when its walker last stopped at the sight of a body (<see cref="Corpses.BodySight"/>); the four of the middle junction below 0.</summary>
+        public SortedDictionary<int, double> Looked { get; } = new SortedDictionary<int, double>();
+
         /// <summary>When someone last screamed (a street does not scream in chorus).</summary>
         public double ScreamAt { get; set; } = Never;
 
@@ -162,7 +165,7 @@ namespace Afterfall.Domain.Outbreak
 
         /// <summary>Whether the infected have left any mark on the people of the streets, with or without an outbreak.</summary>
         public bool Marked => People.Count > 0 || Drivers.Count > 0 || Scared.Count > 0 || Hidden.Count > 0 || Lying.Count > 0 || Gone.Count > 0 ||
-            Restless.Count > 0 || ScreamAt > Never || System.Array.IndexOf(Taken, true) >= 0 || System.Array.IndexOf(Home, true) >= 0;
+            Restless.Count > 0 || Looked.Count > 0 || ScreamAt > Never || System.Array.IndexOf(Taken, true) >= 0 || System.Array.IndexOf(Home, true) >= 0;
     }
 
     /// <summary>What the streets need from the rest of the game while people run in them.</summary>
