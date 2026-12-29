@@ -31,6 +31,11 @@ namespace Afterfall.Tests.EditMode
             Assert.That(green.X, Is.EqualTo(215f).Within(6f), green.ToString());
             Assert.That(green.Y, Is.EqualTo(245f).Within(6f), green.ToString());
             Assert.That(green.Z, Is.EqualTo(225f).Within(6f), green.ToString());
+            // The red one, 2.8 times (1, 0.022, 0.01) and some daylight on its red glass, was 255, 152, 95: orange.
+            Vector3 red = PictureModel.Shown(2.8 + 0.4, 0.022 * 2.8, 0.01 * 2.8, PictureModel.Noon);
+            Assert.That(red.X, Is.EqualTo(255f).Within(6f), red.ToString());
+            Assert.That(red.Y, Is.EqualTo(152f).Within(12f), red.ToString());
+            Assert.That(red.Z, Is.EqualTo(95f).Within(16f), red.ToString());
         }
 
         [Test]
