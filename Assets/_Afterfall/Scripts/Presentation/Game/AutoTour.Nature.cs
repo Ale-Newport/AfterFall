@@ -24,6 +24,9 @@ namespace Afterfall.Presentation
         /// <summary>A straight track through the wood in the north-east of the coast, and what follows on from it.</summary>
         private static readonly Lane ForestLane = new Lane(7821.1f, 6725.2f, 7886.9f, 7118.5f, 0f);
 
+        /// <summary>So far to the right of its middle one stands beside the road: the traffic goes by instead of queueing in the picture.</summary>
+        private const float ForestVerge = 5.2f;
+
         partial void RegisterNatureScenes()
         {
             _scenes["nature"] = gc => WithoutInterface(gc, NatureScene(gc));
@@ -389,6 +392,16 @@ namespace Afterfall.Presentation
             RemoveZombies(gc);
         }
 
+        /// <summary>Waits until no car of the traffic is within <paramref name="reach"/> of a place, so that none drives through the picture or lights it.</summary>
+        private IEnumerator UntilNobodyDrivesBy(GameController gc, Vector3 at, float reach)
+        {
+            StreetTraffic traffic = gc.Session.Traffic;
+            Vec3 here = at.ToSim();
+            int About() => traffic.NearbyCars.Concat(traffic.Cars).Count(c => c.OnDuty && traffic.Active(c) && Vec3.DistanceXZ(c.Vehicle.Position, here) < reach);
+            yield return Until(() => About() == 0, 25f);
+            if (About() > 0) Line($"The traffic does not clear: {About()} cars within {reach:0} m of the picture");
+        }
+
         /// <summary>A torch in a street by night, and a car's lamps on the forest road.</summary>
         private IEnumerator NatureNight(GameController gc)
         {
@@ -409,15 +422,27 @@ namespace Afterfall.Presentation
             yield return Until(() => gc.Woods.StandAround(gc.Player.transform.position, GameController.WoodsSight), 30f);
             yield return InTheTorchBeam(gc);
             VehicleView car = null;
-            // In its own lane: on the middle of the road it stops the oncoming traffic, which then stands before the camera.
-            yield return DrivingCar(gc, "sedan", ForestLane.At(gc, 5f, 2.1f), ForestLane.Yaw, null, v => car = v);
+            yield return BeforeTheHeadlights(gc, v => car = v);
+            if (car != null) yield return DrivingLeave(gc, car, true);
+        }
+
+        /// <summary>A car beside the forest road by night: at its wheel, what its lamps light, and an infected in their light. It stays where it is.</summary>
+        private IEnumerator BeforeTheHeadlights(GameController gc, System.Action<VehicleView> there)
+        {
+            VehicleView car = null;
+            // Pulled over: on the road it stops the traffic, which then stands before the camera or behind it with its own lamps on.
+            yield return DrivingCar(gc, "sedan", ForestLane.At(gc, 5f, ForestVerge), ForestLane.Yaw, null, v => car = v);
             if (car == null) yield break;
+            there(car);
             yield return DrivingTakeWheel(gc, car);
             if (gc.Player.Vehicle != car) yield break;
             yield return Seconds(1.5f);
             Check(car.HeadlightsOn, "The headlights are on by night");
+            yield return UntilNobodyDrivesBy(gc, car.transform.position, 70f);
             yield return DrivingPicture(gc, "nature_72_at_the_wheel", car, new Vector3(0f, 2.6f, -6.5f), new Vector3(0f, 1f, 12f), 60f);
-            yield return DrivingPicture(gc, "nature_73_headlights_from_the_verge", car, new Vector3(-4.5f, 2.2f, 1f), new Vector3(0f, 0.6f, 20f), 60f);
+            // From the road, where nothing stands before the camera.
+            yield return UntilNobodyDrivesBy(gc, car.transform.position, 70f);
+            yield return DrivingPicture(gc, "nature_73_headlights_from_the_verge", car, new Vector3(-3.2f, 2.2f, -1.5f), new Vector3(0f, 0.6f, 16f), 60f);
 
             float front = car.Def.SizeZ * 0.5f;
             Film(gc, true);
@@ -428,16 +453,18 @@ namespace Afterfall.Presentation
                 yield return Foe(gc, lamps + car.transform.forward * metres, lamps, made => z = made);
                 DrivingFilm(gc, car, new Vector3(-1.7f, 1.9f, front - 0.5f), new Vector3(0f, 1f, front + metres), metres > 10f ? 24f : 40f);
                 yield return Seconds(1.2f);
+                yield return UntilNobodyDrivesBy(gc, car.transform.position, 70f);
                 yield return NotBurntOut(gc, z, name, $"An infected {metres:0} m before the headlights");
                 RemoveZombies(gc);
             }
             Film(gc, false);
         }
 
-        /// <summary>An infected on the dark road three and six metres before the survivor's torch, seen past the survivor's shoulder.</summary>
+        /// <summary>An infected beside the dark road three and six metres before the survivor's torch, seen past the survivor's shoulder.</summary>
         private IEnumerator InTheTorchBeam(GameController gc)
         {
-            yield return ByTorchlight(gc, ForestLane.At(gc, 30f), ForestLane.Way, "nature_74_forest_road_torch", "the forest road", 2f);
+            yield return UntilNobodyDrivesBy(gc, ForestLane.At(gc, 30f), 110f);
+            yield return ByTorchlight(gc, ForestLane.At(gc, 30f, ForestVerge), ForestLane.Way, "nature_74_forest_road_torch", "the forest road", 2f);
             gc.Player.FaceAim(0f);
             gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = false;
             foreach ((float metres, string name) in new[] { (3f, "nature_75_infected_3_m_before_the_torch"), (6f, "nature_75_infected_6_m_before_the_torch") })
@@ -447,6 +474,7 @@ namespace Afterfall.Presentation
                 yield return Foe(gc, there, me, made => z = made);
                 PlaceCamera(gc, me + gc.Player.transform.right * 0.9f + Vector3.up * 1.65f, there + Vector3.up, metres > 4f ? 36f : 52f);
                 yield return Seconds(1.2f);
+                yield return UntilNobodyDrivesBy(gc, me, 70f);
                 yield return NotBurntOut(gc, z, name, $"An infected {metres:0} m before the torch");
                 RemoveZombies(gc);
             }
