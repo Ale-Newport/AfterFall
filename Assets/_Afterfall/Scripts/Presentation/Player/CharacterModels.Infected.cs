@@ -63,12 +63,43 @@ namespace Afterfall.Presentation
         private const float FaceHeight = 0.3f;
 
         /// <summary>What an infected's eyes send out in the dark, and the share of it that is left by day, when it would burn them out to white.</summary>
-        private static readonly Color EyeLight = new Color(1f, 0.74f, 0.2f) * 3.2f;
+        private static readonly Color EyeLight = new Color(1f, 0.74f, 0.2f) * 4.2f;
 
-        private const float EyesByDay = 0.14f;
+        private const float EyesByDay = 0.015f;
+
+        /// <summary>Daylight at night (<see cref="Afterfall.Core.SimulationClock.Daylight01"/>).</summary>
+        private const float Night = 0.15f;
 
         private static Material _glowing;
         private static float _eyesAt;
+
+        /// <summary>The middles of the irises in the picture of the eyes (from its lower left corner), and the size of them and of the pupils.</summary>
+        private static readonly Vector2 OneIris = new Vector2(0.705f, 0.704f), OtherIris = new Vector2(0.289f, 0.292f);
+
+        private const float IrisRadius = 0.114f, PupilRadius = 0.036f;
+
+        /// <summary>
+        /// Which parts of an eye glow: the iris and, a little less, the white round it, but not the pupil or the rim of the iris. The
+        /// picture itself will not do: its iris is so dark that nine tenths of the light were gone at night.
+        /// </summary>
+        private static Texture2D EyeGlow()
+        {
+            const int size = 128;
+            var pixels = new Color32[size * size];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                var at = new Vector2((i % size + 0.5f) / size, (i / size + 0.5f) / size);
+                float r = Mathf.Min((at - OneIris).magnitude, (at - OtherIris).magnitude);
+                float glow = Mathf.Lerp(0.02f, 1f, Mathf.InverseLerp(PupilRadius, PupilRadius * 1.4f, r)) * (r > IrisRadius ? 0.85f : 1f);
+                glow *= Mathf.Lerp(0.4f, 1f, Mathf.Abs(r - IrisRadius) / (IrisRadius * 0.16f));
+                byte v = (byte)(glow * 255f);
+                pixels[i] = new Color32(v, v, v, 255);
+            }
+            var map = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { name = "Glow of the infected's eyes" };
+            map.SetPixels32(pixels);
+            map.Apply(true, true);
+            return map;
+        }
 
         /// <summary>The eyes of all the infected: a person's, iris and pupil and all, yellowed and lit from within.</summary>
         private static Material Glowing()
@@ -79,7 +110,7 @@ namespace Afterfall.Presentation
             if (eye != null)
             {
                 _glowing.SetTexture("_BaseMap", eye);
-                _glowing.SetTexture("_EmissionMap", eye);
+                _glowing.SetTexture("_EmissionMap", EyeGlow());
             }
             _eyesAt = 0f;
             return _glowing;
@@ -91,7 +122,8 @@ namespace Afterfall.Presentation
             daylight = Mathf.Clamp01(daylight);
             if (_glowing == null || Mathf.Abs(daylight - _eyesAt) < (daylight == 0f || daylight == 1f ? 0.0005f : 0.01f)) return;
             _eyesAt = daylight;
-            MaterialLibrary.SetEmission(_glowing, EyeLight * Mathf.Lerp(1f, EyesByDay, daylight));
+            // By equal shares and not by equal steps: at dusk they are neither out nor glaring.
+            MaterialLibrary.SetEmission(_glowing, EyeLight * Mathf.Pow(EyesByDay, Mathf.InverseLerp(Night, 1f, daylight)));
         }
 
         private static readonly Dictionary<Mesh, Mesh> Fronts = new Dictionary<Mesh, Mesh>();

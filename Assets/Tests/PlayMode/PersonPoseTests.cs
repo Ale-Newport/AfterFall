@@ -181,6 +181,25 @@ namespace Afterfall.Tests.PlayMode
             Assert.IsTrue(Cloth(rig).All(t => t.EndsWith("_bitten", StringComparison.Ordinal)), string.Join(", ", Cloth(rig)));
         }
 
+        /// <summary>By night the eyes of the infected are seen from afar; by day they have an iris and a pupil.</summary>
+        [Test]
+        public void TheInfectedsEyes_GlowAtNight_AndHaveAPupil()
+        {
+            HumanoidRig rig = Body("colonist_m", turned: true);
+            Material eyes = rig.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.name.EndsWith("_eyes", StringComparison.Ordinal)).sharedMaterial;
+            Assert.IsNotNull(eyes.GetTexture("_BaseMap"));
+            Assert.IsNotNull(eyes.GetTexture("_EmissionMap"));
+            CharacterModels.SetEyeLight(1f);
+            float day = eyes.GetColor("_EmissionColor").maxColorComponent;
+            CharacterModels.SetEyeLight(0.6f);
+            float dusk = eyes.GetColor("_EmissionColor").maxColorComponent;
+            CharacterModels.SetEyeLight(0.15f);
+            float night = eyes.GetColor("_EmissionColor").maxColorComponent;
+            Assert.Greater(night, 3f, "Nobody sees them from afar otherwise");
+            Assert.Less(day, 0.1f, "By day it would burn iris and pupil out");
+            Assert.That(dusk, Is.InRange(day * 2f, night * 0.5f));
+        }
+
         /// <summary>The strap of the overalls, which stands off the shoulder, stays under the one of the pack.</summary>
         [TestCase("survivor_m")]
         [TestCase("colonist_f3")]
