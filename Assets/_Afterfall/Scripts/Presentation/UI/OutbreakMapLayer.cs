@@ -35,6 +35,7 @@ namespace Afterfall.Presentation.UI
             _news = side.Put(UiKit.Text("", "wrap"));
             side.Add(UiKit.Text("The map is shaded by what you last saw or heard:", "muted"));
             var keys = side.Put(UiKit.Div("map-keys"));
+            keys.Add(WorldMapWindow.Key(Color.clear, OutbreakWords.Label(DistrictStage.Calm) + ": no shade"));
             for (DistrictStage s = DistrictStage.Uneasy; s <= DistrictStage.Fallen; s++)
             {
                 Color32 c = Shade(s);

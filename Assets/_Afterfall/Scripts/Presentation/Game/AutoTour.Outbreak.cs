@@ -11,6 +11,7 @@ using Afterfall.Domain.World;
 using Afterfall.Presentation.UI;
 using Afterfall.Services;
 using UnityEngine;
+using UnityEngine.UIElements;
 using EntityId = Afterfall.Core.EntityId;
 
 namespace Afterfall.Presentation
@@ -252,6 +253,11 @@ namespace Afterfall.Presentation
             gc.Ui.ToggleWorldMap();
             yield return Seconds(1f);
             Check(gc.Ui.CurrentWindow is WorldMapWindow, "The map is open");
+            var written = new HashSet<string>(gc.Ui.CurrentWindow.Root.Query<Label>(className: "map-sym-label").ToList().Where(l => l.resolvedStyle.display != DisplayStyle.None).Select(l => l.text));
+            var inTheNews = game.Outbreak.Places.Where(p => w.Outbreak.Known.ContainsKey(p.Id)).ToList();
+            var unnamed = inTheNews.Where(p => !written.Contains(p.Name)).Select(p => p.Name).ToList();
+            Line($"The news names {inTheNews.Count} places; without a name on this part of the map: {(unnamed.Count == 0 ? "none" : string.Join(", ", unnamed))}");
+            Check(inTheNews.Count - unnamed.Count >= Mathf.Min(3, inTheNews.Count), "The shaded districts carry their names on the map");
             yield return Capture("outbreak_map");
             gc.Ui.CloseWindow();
             Check(!game.Player.Vitals.IsDead, "The survivor lived to see it");
