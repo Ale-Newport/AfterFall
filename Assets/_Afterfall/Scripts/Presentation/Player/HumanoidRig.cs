@@ -162,6 +162,8 @@ namespace Afterfall.Presentation
             float shoulderX = CharacterLayout.ShoulderX(p, shambling);
             // A skinned MPFB model when the assets are present; otherwise the sculpted procedural body.
             bool skinned = CharacterModels.Enabled && CharacterModels.Available;
+            _hangL = Mathf.Lerp(StandElbowLeast, StandElbowMost, Mathf.Repeat(0.35f + p.Variant * 0.618f, 1f));
+            _hangR = Mathf.Lerp(StandElbowLeast, StandElbowMost, Mathf.Repeat(0.6f + p.Variant * 0.414f, 1f));
             CharacterModel model = skinned ? null : MeshFactory.Character(p, shambling);
 
             _body = Bone("Body", transform, new Vector3(0f, CharacterLayout.PelvisY, 0f), model, "Pelvis");
@@ -770,9 +772,17 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Standing (the captured weight shifts, calmed by <see cref="IdleCalm"/>, or stepping round on the spot):
-        /// the hips sway half as far as given, the hands stay clear of the hips, and the eyes wander a little.
+        /// the hips sway half as far as given, the arms hang, the hands stay clear of the hips, and the eyes wander a little.
         /// </summary>
         private Pose StandPose(GaitClips.Sample g, float spread, float breath)
+        /// <summary>
+        /// Standing, the captured elbows are bent by 30° and more, which held the forearms out as if with a tray on them. Of that
+        /// bend each arm of each person keeps a share of its own.
+        /// </summary>
+        private const float StandElbowLeast = 0.3f, StandElbowMost = 0.66f;
+
+        private float _hangL = StandElbowLeast, _hangR = StandElbowLeast;
+
         {
             Pose p = MocapPose(g, 0f, spread, breath);
             p.Pelvis.x *= 0.5f;
@@ -781,6 +791,8 @@ namespace Afterfall.Presentation
             p.HeadRot.y += Mathf.Sin(_time * 0.31f) * 1.1f;
             return p;
         }
+            p.ForeL *= _hangL;
+            p.ForeR *= _hangR;
 
         /// <summary>
         /// Fraction of the weight shift about the captured mean. The gallery compares a complete
