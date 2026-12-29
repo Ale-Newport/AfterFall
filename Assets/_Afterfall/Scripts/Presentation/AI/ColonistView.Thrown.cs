@@ -32,7 +32,13 @@ namespace Afterfall.Presentation
 
         private void Fly(ColonistState c, float dt)
         {
-            if (!_flight.Active) return;
+            if (!_flight.Active)
+            {
+                // It comes down beside those that lie there already.
+                Vector3 rests = c.Position.ToUnity();
+                if (transform.position != rests && (transform.position - rests).sqrMagnitude < 1.5f) transform.position = Vector3.MoveTowards(transform.position, rests, ZombieView.SettlePace * dt);
+                return;
+            }
             if (_flight.Step(transform, Rig.transform, dt)) Rig.LieHere();
             c.Position = transform.position.ToSim();
         }

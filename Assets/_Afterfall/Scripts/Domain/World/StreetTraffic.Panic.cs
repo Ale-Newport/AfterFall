@@ -717,6 +717,7 @@ namespace Afterfall.Domain.World
             if (caught == null) caught = Alarm(_districts[key], at, from, 0);
             caught.Mood = StreetMood.Down;
             caught.Hurt = false;
+            caught.At = LieApart(caught, caught.At);
             caught.Threat = from;
             caught.Path.Clear();
             caught.ToDoor = false;

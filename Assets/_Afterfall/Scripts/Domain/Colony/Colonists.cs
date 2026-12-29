@@ -241,7 +241,14 @@ namespace Afterfall.Domain.Colony
         bool CanWalk(ColonistState c);
     }
 
-    public sealed class DirectColonistMovement : IColonistMovement
+    /// <summary>For movements that know the walls around a colonist.</summary>
+    public interface IColonistRoom
+    {
+        /// <summary>How far somebody who falls gets straight to <paramref name="place"/>, a step away.</summary>
+        Vec3 Towards(ColonistState c, Vec3 place);
+    }
+
+    public sealed class DirectColonistMovement : IColonistMovement, IColonistRoom
     {
         public Func<Vec3, float> GroundHeight { get; set; }
 
@@ -262,5 +269,7 @@ namespace Afterfall.Domain.Colony
         public bool CannotReach(ColonistState c) => false;
 
         public bool CanWalk(ColonistState c) => true;
+
+        public Vec3 Towards(ColonistState c, Vec3 place) => place;
     }
 }

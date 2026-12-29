@@ -605,6 +605,7 @@ namespace Afterfall.Domain.Colony
             c.DiedAt = _world.Clock.ElapsedSeconds;
             c.Status = $"Dead ({cause})";
             DropPack(c);
+            FallBeside(c);
             _bus?.Publish(new Notification($"{c.Name} has died ({cause}).", Severity.Danger));
             _bus?.Publish(new ColonistDown(c.Id, c.Name));
             double now = _world.Clock.ElapsedSeconds;

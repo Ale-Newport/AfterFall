@@ -75,6 +75,7 @@ namespace Afterfall.Domain.World
             struck.Timer = killed ? CorpseRules.SettleSeconds : 2.5f;
             struck.Fall = ImpactRules.FallAt(speed);
             struck.OnFace = CorpseRules.FallsOnFace(struck.Yaw, way);
+            struck.At = LieApart(struck, struck.At);
             if (killed && !struck.IsDriver) _districts[key].Taken = _fall.Taken[key] = true;
             Scream(struck, _world.Clock.ElapsedSeconds);
             return killed;

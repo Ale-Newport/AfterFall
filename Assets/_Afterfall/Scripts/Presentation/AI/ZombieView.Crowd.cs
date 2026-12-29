@@ -26,6 +26,9 @@ namespace Afterfall.Presentation
         /// <summary>Seconds after which a body has finished falling and closed its eyes.</summary>
         private const float SettleSeconds = 1.6f;
 
+        /// <summary>How fast a body that falls among others goes down beside them (m/s).</summary>
+        internal const float SettlePace = 1.6f;
+
         /// <summary>Paths asked for in one frame, by all infected together.</summary>
         public const int PathsPerFrame = 8;
 

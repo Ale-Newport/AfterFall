@@ -67,7 +67,7 @@ Most infected are walkers and runners. From the third day (`InfectedKinds.FirstD
 - `HumanoidRig.Kinds.cs` gives them their looks (girth, skin, uniforms, `MeshFactory.InfectedKit`) and their ways of moving; `AudioDirector.Kinds.cs` their voices, each with a caption.
 
 ## The dead
-A body lies where it fell (`CorpseState`, saved) as it died: toppled, dropped by a blow or shot to the head, thrown, or run over. Whoever was caught in the street and did not get up lies there too, and so does a settler who died.
+A body lies where it fell (`CorpseState`, saved) as it died: toppled, dropped by a blow or shot to the head, thrown, or run over. Whoever was caught in the street and did not get up lies there too, and so does a settler who died. Everybody comes down beside those who lie there already, whoever they are (`LyingAround`, `CorpseRules.Beside`).
 
 - **Kept** for 72 game hours, at most 300 in the world and 45 in one 64 m square. The oldest goes first, and none within 30 m of the survivor or in view (`CorpseRules.NextToGo`).
 - **Drawn** as motionless copies of the meshes it had (`HumanoidRig.CopyStill`): no bones, no agent, nothing per frame.

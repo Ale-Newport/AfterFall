@@ -117,6 +117,8 @@ namespace Afterfall.Presentation
                 rig.LieAs(CorpseRules.PoseSeed(p.Look), p.Fall, p.OnFace);
             }
             if (lying && Flung(body, rig, p, to, dt)) return;
+            // Whoever goes down among others comes to lie beside them.
+            if (lying && (to - body.localPosition).sqrMagnitude < 1.5f) to = Vector3.MoveTowards(body.localPosition, to, ZombieView.SettlePace * dt);
             if (body.localPosition != to) body.localPosition = to;
             rig.SetDead(lying);
             if (lying)

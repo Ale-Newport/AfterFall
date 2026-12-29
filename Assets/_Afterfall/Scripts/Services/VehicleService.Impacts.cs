@@ -36,6 +36,7 @@ namespace Afterfall.Services
             VehicleState v = Get(vehicleId);
             if (v == null || speed < ImpactRules.KnockFrom || !World.Colonists.TryGetValue(colonistId, out ColonistState c) || c.Activity == ColonistActivity.Down)
                 return OpResult.Fail("none", "");
+            Vec3 struck = c.Position;
             _s.Colony.DamageColonist(colonistId, ImpactRules.Harm(speed), VehicleWords.A(Def(v), false));
             WearFromBody(v, speed);
             // Whoever died of it has been told already.
@@ -43,7 +44,10 @@ namespace Afterfall.Services
             if (killed)
             {
                 c.Fall = ImpactRules.FallAt(speed);
-                c.FellForward = CorpseRules.FallsOnFace(c.Yaw, c.Position - v.Position);
+                c.FellForward = CorpseRules.FallsOnFace(c.Yaw, struck - v.Position);
+                // Beside those who lie there already, the way the car has thrown them.
+                c.Position = struck;
+                _s.Colony.FallBeside(c);
             }
             if (!killed) _s.Events.Publish(new Notification($"You have hit {c.Name} with the {Def(v).Name.ToLowerInvariant()}.", Severity.Danger));
             return OpResult.Success(killed ? "Killed." : "Hit.");
