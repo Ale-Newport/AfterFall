@@ -24,7 +24,9 @@ namespace Afterfall.Presentation.Art.Items
         Glass,
         Stone,
         /// <summary>A liquid seen through glass or in an open vessel.</summary>
-        Liquid
+        Liquid,
+        /// <summary>The smooth white coat of fridges, ranges and washing machines, without the chips of painted steel.</summary>
+        Enamel
     }
 
     /// <summary>A point or direction in an item model, in metres (Y up).</summary>
@@ -252,6 +254,28 @@ namespace Afterfall.Presentation.Art.Items
                 max = new P3(Math.Max(max.X, p.X), Math.Max(max.Y, p.Y), Math.Max(max.Z, p.Z));
             }
             if (Positions.Count == 0) min = max = P3.Zero;
+        }
+
+        /// <summary>
+        /// How large the pattern of worn paint is on this thing, against its size on a machine in the world: small on a tool. On a
+        /// cabinet the same few chips would then come round every half metre like wallpaper, so there it has its full size.
+        /// </summary>
+        public float PaintScale
+        {
+            get
+            {
+                if (!Triangles.TryGetValue(ItemSurface.Painted, out List<int> painted) || painted.Count == 0) return 0.3f;
+                P3 min = Positions[painted[0]], max = min;
+                foreach (int i in painted)
+                {
+                    P3 p = Positions[i];
+                    min = new P3(Math.Min(min.X, p.X), Math.Min(min.Y, p.Y), Math.Min(min.Z, p.Z));
+                    max = new P3(Math.Max(max.X, p.X), Math.Max(max.Y, p.Y), Math.Max(max.Z, p.Z));
+                }
+                P3 size = max - min;
+                float broad = size.X + size.Y + size.Z - Math.Max(size.X, Math.Max(size.Y, size.Z)) - Math.Min(size.X, Math.Min(size.Y, size.Z));
+                return broad > 0.4f ? 1.2f : 0.3f;
+            }
         }
 
         /// <summary>True when every value is finite and every index in range (the validator's check).</summary>

@@ -36,7 +36,7 @@ namespace Afterfall.Presentation.Art.Items
             int kind = (int)a.P("kind", 0f);
             Rgba body = a.C(0, "#E6E2D6"), dark = a.C(1, "#2A2A2C");
             float face = d * 0.5f, plinth = 0.08f, top = 0.03f, dials = 0.1f;
-            m.Surface = kind == 0 ? ItemSurface.Painted : ItemSurface.Metal;
+            m.Surface = kind == 0 ? ItemSurface.Enamel : ItemSurface.Metal;
             // The carcass on a recessed plinth, the hob plate on top.
             Prim.Box(m, Xf.Move(0f, plinth * 0.5f, -0.03f), w - 0.04f, plinth, d - 0.06f, dark.Darker(0.2f));
             Prim.Box(m, Xf.Move(0f, plinth + (h - top - plinth) * 0.5f, 0f), w, h - top - plinth, d, body);
@@ -96,7 +96,7 @@ namespace Afterfall.Presentation.Art.Items
             {
                 float dw = (w - 0.02f) / doors - (doors > 1 ? 0.01f : 0f), x = (i - (doors - 1) * 0.5f) * (w / doors);
                 float y = (lo + hi) * 0.5f, dh = hi - lo;
-                m.Surface = kind == 0 ? ItemSurface.Painted : ItemSurface.Metal;
+                m.Surface = kind == 0 ? ItemSurface.Enamel : ItemSurface.Metal;
                 Prim.Box(m, Xf.Move(x, y, face + 0.012f), dw, dh, 0.024f, kind == 1 ? dark : body.Lighter(0.04f));
                 m.Surface = ItemSurface.Glass;
                 Prim.Box(m, Xf.Move(x, y - dh * 0.05f, face + 0.025f), dw * 0.66f, dh * 0.45f, 0.004f, Hx("#1E2022"));
@@ -151,7 +151,7 @@ namespace Afterfall.Presentation.Art.Items
             float w = a.P("w", 0.5f), d = a.P("d", 0.38f), h = a.P("h", 0.3f);
             Rgba body = a.C(0, "#E8E6E0"), dark = a.C(1, "#2A2A2C");
             float face = d * 0.5f, foot = 0.01f, split = w * 0.68f;
-            m.Surface = ItemSurface.Painted;
+            m.Surface = ItemSurface.Enamel;
             foreach (float sx in Sides)
                 foreach (float sz in Sides)
                     Prim.Cylinder(m, Xf.Move(sx * (w * 0.5f - 0.04f), 0f, sz * (d * 0.5f - 0.04f)), 0.012f, foot, 8, dark);

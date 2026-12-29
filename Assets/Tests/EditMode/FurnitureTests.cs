@@ -9,6 +9,8 @@ using Afterfall.Domain.Items;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
+using Afterfall.Presentation.Art;
+using Afterfall.Presentation.Art.Items;
 using Afterfall.Services;
 using NUnit.Framework;
 
@@ -30,6 +32,30 @@ namespace Afterfall.Tests.EditMode
             for (int i = 0; i < s.Player.Inventory.SlotCount; i++)
                 if (s.Player.Inventory.GetSlot(i).ItemId == id) return i;
             return -1;
+        }
+
+        [Test]
+        public void TheWearOfPaintIsNoWallpaperOnLargeThings()
+        {
+            int painted = 0, broad = 0;
+            foreach (ItemDefinition item in TestSupport.Content.Items.All.Where(i => i.Art != null))
+            {
+                ItemMesh m = ItemShapes.Build(item).Mesh;
+                if (!m.Triangles.TryGetValue(ItemSurface.Painted, out List<int> list)) continue;
+                painted++;
+                if (m.PaintScale > 0.5f) broad++;
+                float Extent(System.Func<P3, float> along) => list.Max(i => along(m.Positions[i])) - list.Min(i => along(m.Positions[i]));
+                float[] sides = { Extent(q => q.X), Extent(q => q.Y), Extent(q => q.Z) };
+                System.Array.Sort(sides);
+                Assert.That(Surface.PaintedMetal.TileMeters * m.PaintScale, Is.GreaterThan(sides[1] * 0.99f), $"{item.Id}: the same chips come round again across a face {sides[1]:0.00} m broad");
+            }
+            Assert.Greater(painted, 100);
+            Assert.Greater(broad, 5);
+            foreach (string shape in new[] { "fridge", "chest_freezer", "washing_machine" })
+            {
+                ItemMesh m = ItemShapes.Build(new ItemArt { Shape = shape }).Mesh;
+                Assert.IsTrue(m.Triangles.ContainsKey(ItemSurface.Enamel) && !m.Triangles.ContainsKey(ItemSurface.Painted), $"{shape}: white goods have a plain coat");
+            }
         }
 
         /// <summary>A settlement of one recruited colonist, a bed and a crate beside the survivor.</summary>

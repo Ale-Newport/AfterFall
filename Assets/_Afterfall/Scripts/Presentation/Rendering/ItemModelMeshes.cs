@@ -85,20 +85,20 @@ namespace Afterfall.Presentation
             foreach (KeyValuePair<ItemSurface, List<int>> g in m.Triangles)
             {
                 mesh.SetTriangles(g.Value, sub++, false);
-                materials.Add(MaterialOf(g.Key));
+                materials.Add(MaterialOf(g.Key, m.PaintScale));
             }
             mesh.RecalculateBounds();
             return new Built { Mesh = mesh, Materials = materials.ToArray(), Model = model };
         }
 
-        /// <summary>The shared material of a surface; colour comes from the vertex colours.</summary>
-        public static Material MaterialOf(ItemSurface s)
+        /// <summary>The shared material of a surface; colour comes from the vertex colours. <paramref name="paint"/> is how large the pattern of worn paint is (<see cref="ItemMesh.PaintScale"/>).</summary>
+        public static Material MaterialOf(ItemSurface s, float paint = 0.3f)
         {
             switch (s)
             {
                 case ItemSurface.Wood: return MaterialLibrary.Surface(Art.Surface.Wood, Color.white, objectSpace: true, tileScale: 0.2f);
                 case ItemSurface.Metal: return MaterialLibrary.Surface(Art.Surface.Metal, Color.white, objectSpace: true, tileScale: 0.25f);
-                case ItemSurface.Painted: return MaterialLibrary.Surface(Art.Surface.PaintedMetal, Color.white, objectSpace: true, tileScale: 0.3f);
+                case ItemSurface.Painted: return MaterialLibrary.Surface(Art.Surface.PaintedMetal, Color.white, objectSpace: true, tileScale: paint);
                 case ItemSurface.Rust: return MaterialLibrary.Surface(Art.Surface.Rust, Color.white, objectSpace: true, tileScale: 0.3f);
                 case ItemSurface.Fabric: return MaterialLibrary.Surface(Art.Surface.Fabric, Color.white, objectSpace: true);
                 case ItemSurface.Knit: return MaterialLibrary.Surface(Art.CharacterSurfaces.Knit, Color.white, objectSpace: true);
@@ -107,6 +107,7 @@ namespace Afterfall.Presentation
                 case ItemSurface.Glass: return MaterialLibrary.Surface(Art.Surface.Glass, Color.white, objectSpace: true, tileScale: 0.3f);
                 case ItemSurface.Stone: return MaterialLibrary.Surface(Art.Surface.Rock, Color.white, objectSpace: true, tileScale: 0.08f);
                 case ItemSurface.Liquid: return MaterialLibrary.Surface(Art.Surface.Plain, Color.white, 0.85f, objectSpace: true);
+                case ItemSurface.Enamel: return MaterialLibrary.Surface(Art.Surface.Plain, Color.white, 0.55f, objectSpace: true);
                 case ItemSurface.Matte: return MaterialLibrary.Surface(Art.Surface.Plain, Color.white, 0.06f, objectSpace: true);
                 default: return MaterialLibrary.Surface(Art.Surface.Plain, Color.white, 0.35f, objectSpace: true);
             }
