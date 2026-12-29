@@ -5650,7 +5650,7 @@
  {
   "id": "rag_filter",
   "name": "Rag Filter",
-  "description": "Rag Filter. A pad of rags round a layer of charcoal: it packs an improvised gas mask for four minutes of smoke.",
+  "description": "Rag Filter. A pad of rags around a layer of charcoal: it packs an improvised gas mask for four minutes of smoke.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -5745,7 +5745,7 @@
  {
   "id": "rat_poison",
   "name": "Rat Poison",
-  "description": "Rat Poison. Pellets laid round a growing crop: the rats and mice leave it, one more crop at the harvest. Treats 6 plots. Not food.",
+  "description": "Rat Poison. Pellets laid around a growing crop: the rats and mice leave it, one more crop at the harvest. Treats 6 plots. Not food.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",

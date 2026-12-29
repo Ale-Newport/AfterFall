@@ -167,7 +167,7 @@ namespace Afterfall.Presentation
                 case HeldJob.SmashWindow: return "Drawing back to break the glass";
                 case HeldJob.Padlock: return "Working at the padlock";
                 case HeldJob.Bury: return "Digging a grave";
-                case HeldJob.Burn: return Session.PyreWith() == "wood" ? "Stacking wood round the body" : "Pouring gasoline over the body";
+                case HeldJob.Burn: return Session.PyreWith() == "wood" ? "Stacking wood around the body" : "Pouring gasoline over the body";
                 default: return "Taking it apart";
             }
         }

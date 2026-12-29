@@ -404,7 +404,7 @@ namespace Afterfall.Presentation.UI
             // The colours of MapRasterizer.
             keys.Add(Key(new Color32(250, 238, 196, 255), "paved road", true));
             keys.Add(Key(new Color32(204, 170, 120, 255), "track", true));
-            keys.Add(Key(new Color32(92, 84, 74, 255), "railway", true));
+            keys.Add(Key(new Color32(92, 84, 74, 255), "railroad", true));
             keys.Add(Key(new Color32(146, 120, 108, 255), "building"));
             keys.Add(Key(new Color32(126, 166, 112, 255), "woodland"));
             keys.Add(Key(new Color32(142, 186, 222, 255), "water"));

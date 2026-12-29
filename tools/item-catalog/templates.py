@@ -2923,7 +2923,7 @@ _piece(["mov_mobile_bloodbag"], "drip_stand", "IV Stand", "infirmary", (0.55, 0.
 _piece(["mov_scale_medical"], "medical_scale", "Medical Scale", "infirmary", (0.4, 0.5, 1.5), 12.0, "medical_scale", ["#ECEAE4", "#B8BCC0"], {},
        [("medical", 0.004)], "A doctor's beam scale: a platform, sliding weights on a beam and a height rod.")
 _store(["mov_cash_register"], "cash_register", "Cash Register", (0.4, 0.45, 0.3), 9.0, "cash_register", ["#2A2A2E", "#E8E2D0"], 2, {},
-       [("store", 0.006)], "An electronic till with a sloping keyboard, a display on a stalk and a cash drawer that springs open.",
+       [("store", 0.006)], "An electronic cash register with a sloping keyboard, a display on a stalk and a cash drawer that springs open.",
        material="metal")
 _fur(["mov_turnstile_metal"], "turnstile", "Steel Turnstile", "fixture", (0.9, 0.7, 1.0), 40.0, "turnstile", ["#B8BCC0", "#2A2A2C"],
      {"w": 0.9, "d": 0.7, "h": 1.0}, [("store", 0.002)], "A waist-high steel turnstile with three arms, one always barring the way.",
@@ -3135,7 +3135,7 @@ def furniture(c):
         it["deploys"] = "placed_furniture"
         solid = h >= 0.35 and (w >= 0.35 or d >= 0.35)
         it["description"] = (spec["desc"].rstrip(".") + ". " if spec["desc"] else "") + \
-            ("Set down where it is wanted, the infected must go round it." if solid else "Set down where it is wanted.")
+            ("Set down where it is wanted; the infected must go around it." if solid else "Set down where it is wanted.")
     else:
         it["deploys"] = "placed_furniture"
         it["description"] = (spec["desc"].rstrip(".") + ". " if spec["desc"] else "") + \
@@ -3529,11 +3529,11 @@ ODDS = {
     "modern_suspension": {"name": "Heavy-Duty Suspension", "weight": 6.5, "vehicle_fit": VF("suspension", 0.7),
                           "desc": "Heavy-Duty Suspension. Gas struts and stiff springs: fitted, the vehicle takes 30% less damage in a crash."},
     "old_car_muffler": {"name": "Rusted Muffler", "weight": 8.0, "vehicle_fit": VF("muffler", 1.15),
-                        "desc": "Rusted Muffler. Holed and blowing: fitted, the engine is heard 15% further away."},
+                        "desc": "Rusted Muffler. Holed and blowing: fitted, the engine is heard 15% farther away."},
     "normal_car_muffler": {"name": "Muffler", "weight": 7.0, "vehicle_fit": VF("muffler", 0.85),
-                           "desc": "Muffler. A sound silencer box: fitted, the engine is heard 15% less far."},
+                           "desc": "Muffler. A box that swallows the sound of the exhaust: fitted, the engine is heard 15% less far."},
     "modern_car_muffler": {"name": "Quiet Muffler", "weight": 6.5, "vehicle_fit": VF("muffler", 0.7),
-                           "desc": "Quiet Muffler. A packed, double-chambered silencer: fitted, the engine is heard 30% less far."},
+                           "desc": "Quiet Muffler. A packed one with two chambers: fitted, the engine is heard 30% less far."},
     "small_gas_tank": {"name": "Small Fuel Tank", "weight": 9.0, "vehicle_fit": VF("tank", 0.75),
                        "desc": "Small Fuel Tank. Fitted in place of the old one, the vehicle holds three quarters of its fuel."},
     "normal_gas_tank": {"name": "Fuel Tank", "weight": 12.0, "vehicle_fit": VF("tank", 1.0),
@@ -3700,7 +3700,7 @@ UTILITY = {
                                        "improvised one."},
     "rag_filter": {"name": "Rag Filter", "weight": 0.08, "stack": 6, "needs": ["filter"], "art_shape": "mask_filter",
                    "art_colors": ["#D9D2C4", "#2B2B2B", "#8A7A64"], "art_p": {"kind": 2},
-                   "desc": "Rag Filter. A pad of rags round a layer of charcoal: it packs an improvised gas mask for four minutes of smoke."},
+                   "desc": "Rag Filter. A pad of rags around a layer of charcoal: it packs an improvised gas mask for four minutes of smoke."},
     "respirator_filters": {"name": "Respirator Filters", "weight": 0.12, "stack": 4, "needs": ["filter"], "art_shape": "mask_filter",
                            "art_colors": ["#D98CA0", "#3A3E42", "#E8E6E0"], "art_p": {"kind": 3},
                            "desc": "Respirator Filters. A pair of cartridges for a builder's respirator."},
@@ -3709,7 +3709,7 @@ UTILITY = {
                          "desc": "Insect Repellent. A pump spray: misted over a growing crop it keeps the insects off, one more crop at the "
                                  "harvest. Treats 4 plots."},
     "rat_poison": {"needs": ["farming"], "garden": {"effect": "protect", "uses": 6, "empty": ""},
-                   "desc": "Rat Poison. Pellets laid round a growing crop: the rats and mice leave it, one more crop at the harvest. Treats "
+                   "desc": "Rat Poison. Pellets laid around a growing crop: the rats and mice leave it, one more crop at the harvest. Treats "
                            "6 plots. Not food."},
     # A calculator is good for its parts now; a pocket watch is a curiosity a settlement keeps.
     "calculator": {"needs": ["salvage"], "desc": "Calculator. A pocket calculator with a solar strip; nothing left to count, but it breaks "

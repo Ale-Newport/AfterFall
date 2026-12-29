@@ -566,7 +566,7 @@
  {
   "id": "modern_car_muffler",
   "name": "Quiet Muffler",
-  "description": "Quiet Muffler. A packed, double-chambered silencer: fitted, the engine is heard 30% less far.",
+  "description": "Quiet Muffler. A packed one with two chambers: fitted, the engine is heard 30% less far.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "muffler",
@@ -744,7 +744,7 @@
  {
   "id": "normal_car_muffler",
   "name": "Muffler",
-  "description": "Muffler. A sound silencer box: fitted, the engine is heard 15% less far.",
+  "description": "Muffler. A box that swallows the sound of the exhaust: fitted, the engine is heard 15% less far.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "muffler",
@@ -1060,7 +1060,7 @@
  {
   "id": "old_car_muffler",
   "name": "Rusted Muffler",
-  "description": "Rusted Muffler. Holed and blowing: fitted, the engine is heard 15% further away.",
+  "description": "Rusted Muffler. Holed and blowing: fitted, the engine is heard 15% farther away.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "muffler",

@@ -139,7 +139,7 @@ namespace Afterfall.Domain.World
             ("southbank", "Southbank", 40500, 24000, "Riverside apartments, markets and railroad arches south of the river."),
             ("eastholm", "Eastholm", 47000, 34500, "Rowhouses and factories between the city and the marshes."),
             ("brookmere", "Brookmere", 34500, 37500, "Leafy streets along the Brack."),
-            ("cedarrise", "Cedar Rise", 27500, 22500, "Suburban avenues of twin houses."),
+            ("cedarrise", "Cedar Rise", 27500, 22500, "Suburban avenues of duplexes."),
             ("hollinheath", "Hollin Heath", 44500, 41000, "A great heath of grass and woods inside the city.")
         };
 

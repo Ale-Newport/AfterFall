@@ -18,7 +18,8 @@ namespace Afterfall.Domain.World
             ("Panel Van", "Cargo Van"), ("Panel van", "Cargo van"), ("panel van", "cargo van"),
             ("Grey", "Gray"), ("grey", "gray"),
             ("Ground floor", "Floor 1"), ("ground floor", "first floor"), ("first floor", "second floor"), ("second floor", "third floor"),
-            ("cloakroom", "powder room"), ("kitchen-diner", "kitchen and dining room"), ("living kitchen", "living room and kitchen"), ("utility", "laundry room")
+            ("cloakroom", "powder room"), ("kitchen-diner", "kitchen and dining room"), ("living kitchen", "living room and kitchen"), ("utility", "laundry room"),
+            ("Corner shop", "Corner store"), ("Bookshop", "Bookstore"), ("Washrooms", "Restrooms")
         };
 
         /// <summary>Words that a number follows; a unit ("3A") begins with its floor.</summary>

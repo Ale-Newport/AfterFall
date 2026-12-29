@@ -1330,7 +1330,7 @@
  {
   "id": "cash_register",
   "name": "Cash Register",
-  "description": "An electronic till with a sloping keyboard, a display on a stalk and a cash drawer that springs open. Set down at a settlement, it holds 2 stacks of its goods for your people; it is packed up only when empty.",
+  "description": "An electronic cash register with a sloping keyboard, a display on a stalk and a cash drawer that springs open. Set down at a settlement, it holds 2 stacks of its goods for your people; it is packed up only when empty.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -1857,7 +1857,7 @@
  {
   "id": "clothes_rack",
   "name": "Clothes Rack",
-  "description": "A chrome rail on wheels with clothes on hangers. Set down where it is wanted, the infected must go round it.",
+  "description": "A chrome rail on wheels with clothes on hangers. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -2013,7 +2013,7 @@
  {
   "id": "coffin",
   "name": "Coffin",
-  "description": "A plain wooden coffin with brass handles, its lid on. Set down where it is wanted, the infected must go round it.",
+  "description": "A plain wooden coffin with brass handles, its lid on. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -3041,7 +3041,7 @@
  {
   "id": "dumpster",
   "name": "Dumpster",
-  "description": "A big four-wheeled plastic container with two black lids, the kind behind every store. Set down where it is wanted, the infected must go round it.",
+  "description": "A big four-wheeled plastic container with two black lids, the kind behind every store. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -3408,7 +3408,7 @@
  {
   "id": "fire_hydrant",
   "name": "Fire Hydrant",
-  "description": "A red cast-iron hydrant pulled up from the sidewalk. It gives no water now. Set down where it is wanted, the infected must go round it.",
+  "description": "A red cast-iron hydrant pulled up from the sidewalk. It gives no water now. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -3947,7 +3947,7 @@
  {
   "id": "garbage_can",
   "name": "Garbage Can",
-  "description": "A galvanized can with a lid and two handles. Set down where it is wanted, the infected must go round it.",
+  "description": "A galvanized can with a lid and two handles. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -4305,7 +4305,7 @@
  {
   "id": "hay_bale",
   "name": "Hay Bale",
-  "description": "A bale of hay bound with twine. Set down where it is wanted, the infected must go round it.",
+  "description": "A bale of hay bound with twine. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -4351,7 +4351,7 @@
  {
   "id": "hay_bales",
   "name": "Stacked Hay Bales",
-  "description": "Two bales of hay, one on the other. Set down where it is wanted, the infected must go round it.",
+  "description": "Two bales of hay, one on the other. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -5197,7 +5197,7 @@
  {
   "id": "laundry_basket",
   "name": "Laundry Basket",
-  "description": "A plastic laundry basket, still full of somebody's washing. Set down where it is wanted, the infected must go round it.",
+  "description": "A plastic laundry basket, still full of somebody's washing. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -6373,7 +6373,7 @@
  {
   "id": "moving_box",
   "name": "Moving Box",
-  "description": "A big cardboard box, its flaps open and empty. Set down where it is wanted, the infected must go round it.",
+  "description": "A big cardboard box, its flaps open and empty. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -8108,7 +8108,7 @@
  {
   "id": "recycling_bin",
   "name": "Recycling Bin",
-  "description": "A blue box with a lid for paper and cans. Set down where it is wanted, the infected must go round it.",
+  "description": "A blue box with a lid for paper and cans. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -8214,7 +8214,7 @@
  {
   "id": "road_barrier",
   "name": "Road Barrier",
-  "description": "A barricade of two striped boards on folding steel legs. Set down where it is wanted, the infected must go round it.",
+  "description": "A barricade of two striped boards on folding steel legs. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -8263,7 +8263,7 @@
  {
   "id": "road_block",
   "name": "Plastic Road Block",
-  "description": "A hollow orange barrier from highway works, shaped like the concrete kind and drained of the water that weighed it down. Set down where it is wanted, the infected must go round it.",
+  "description": "A hollow orange barrier from highway works, shaped like the concrete kind and drained of the water that weighed it down. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -8316,7 +8316,7 @@
  {
   "id": "road_cone",
   "name": "Traffic Cone",
-  "description": "An orange rubber cone with two white bands. Set down where it is wanted, the infected must go round it.",
+  "description": "An orange rubber cone with two white bands. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -8487,7 +8487,7 @@
  {
   "id": "round_bin",
   "name": "Round Trash Can",
-  "description": "A round plastic can with a swing top. Set down where it is wanted, the infected must go round it.",
+  "description": "A round plastic can with a swing top. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -8687,7 +8687,7 @@
  {
   "id": "rural_mailbox",
   "name": "Rural Mailbox",
-  "description": "A round-topped tin mailbox on a post, its little red flag down. Set down where it is wanted, the infected must go round it.",
+  "description": "A round-topped tin mailbox on a post, its little red flag down. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -8782,7 +8782,7 @@
  {
   "id": "satellite_dish",
   "name": "Satellite Dish",
-  "description": "A gray dish on a ground mount tilted at the sky, its receiver on an arm at the focus. Set down where it is wanted, the infected must go round it.",
+  "description": "A gray dish on a ground mount tilted at the sky, its receiver on an arm at the focus. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -9952,7 +9952,7 @@
  {
   "id": "steel_drum",
   "name": "Steel Drum",
-  "description": "A blue steel drum with rolled rims, empty. Set down where it is wanted, the infected must go round it.",
+  "description": "A blue steel drum with rolled rims, empty. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -10219,7 +10219,7 @@
  {
   "id": "street_bin",
   "name": "Street Trash Can",
-  "description": "A slatted park trash can under a domed lid. Set down where it is wanted, the infected must go round it.",
+  "description": "A slatted park trash can under a domed lid. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -10260,7 +10260,7 @@
  {
   "id": "street_mailbox",
   "name": "Street Mailbox",
-  "description": "A blue street box with a domed top. The last collection never came. Set down where it is wanted, the infected must go round it.",
+  "description": "A blue street box with a domed top. The last collection never came. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -10354,7 +10354,7 @@
  {
   "id": "studio_camera",
   "name": "Studio Camera",
-  "description": "A television camera on a tripod, its lens hood forward, a viewfinder on top and a pan bar reaching back. Set down where it is wanted, the infected must go round it.",
+  "description": "A television camera on a tripod, its lens hood forward, a viewfinder on top and a pan bar reaching back. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "appliance",
@@ -10675,7 +10675,7 @@
  {
   "id": "turnstile",
   "name": "Steel Turnstile",
-  "description": "A waist-high steel turnstile with three arms, one always barring the way. Set down where it is wanted, the infected must go round it.",
+  "description": "A waist-high steel turnstile with three arms, one always barring the way. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -10724,7 +10724,7 @@
  {
   "id": "upright_coffin",
   "name": "Upright Coffin",
-  "description": "A dark coffin stood on end, the way undertakers display them. Set down where it is wanted, the infected must go round it.",
+  "description": "A dark coffin stood on end, the way undertakers display them. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -11304,7 +11304,7 @@
  {
   "id": "wheelie_bin",
   "name": "Wheeled Trash Can",
-  "description": "A tall plastic trash can on two wheels, its lid hinged at the back. Set down where it is wanted, the infected must go round it.",
+  "description": "A tall plastic trash can on two wheels, its lid hinged at the back. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "storage",
@@ -11507,7 +11507,7 @@
  {
   "id": "wooden_barrel",
   "name": "Wooden Barrel",
-  "description": "An oak barrel bound with iron hoops. Set down where it is wanted, the infected must go round it.",
+  "description": "An oak barrel bound with iron hoops. Set down where it is wanted; the infected must go around it.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",

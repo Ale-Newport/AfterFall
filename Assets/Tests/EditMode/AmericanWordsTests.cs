@@ -38,7 +38,7 @@ namespace Afterfall.Tests
         public void WhatTheCodeSays_IsAmerican()
         {
             var literal = new Regex(@"""((?:[^""\\]|\\.)*)""");
-            var said = new Regex(@"\b(tin opener|letterboxes|worktop|luggage trolley|kitchen cupboards|[Pp]rised|[Pp]rises|[Pp]rising|[Pp]rise (the|it|a)|backpedalling|is learnt|[Tt]he lift|towards the|long queue|the queue|The chemist|motorway|tyres? )\b?");
+            var said = new Regex(@"\b(tin opener|letterboxes|worktop|luggage trolley|kitchen cupboards|[Pp]rised|[Pp]rises|[Pp]rising|[Pp]rise (the|it|a)|backpedalling|is learnt|[Tt]he lift|towards the|long queue|the queue|The chemist|motorway|tyres? )");
             var wrong = new List<string>();
             foreach (string file in Directory.GetFiles(TestSupport.ScriptsDirectory(), "*.cs", SearchOption.AllDirectories))
             {
@@ -65,6 +65,8 @@ namespace Afterfall.Tests
         [TestCase("Ground floor · Flat 0B · bathroom", "Floor 1 · Apt. 1B · bathroom")]
         [TestCase("No. 12, ground floor · cloakroom", "No. 12, first floor · powder room")]
         [TestCase("No. 12, first floor · bedroom", "No. 12, second floor · bedroom")]
+        [TestCase("Corner shop", "Corner store")]
+        [TestCase("Washrooms", "Restrooms")]
         public void ASavedName_IsShownInTheWordsOfToday(string saved, string shown) => Assert.AreEqual(shown, AddressWords.Shown(saved));
 
         [TestCase("The Greyspine")]

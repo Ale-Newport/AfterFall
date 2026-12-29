@@ -1058,7 +1058,8 @@ namespace Afterfall.Presentation
                     p.Use == Programme.MarketHall && side > 0 ? new Color(.58f, .21f, .08f) : new Color(.08f, .25f, .32f);
                 panels.Color = tint;
                 panels.Box(panel, new Vector3(room.X1 - room.X0 - .12f, .61f, .12f), null, .012f);
-                Lettering(kit, room.Name, panel + inward * .067f, inward, SignLetters.Fit(room.Name, room.X1 - room.X0 - .4f, .34f));
+                string sign = AddressWords.Shown(room.Name);
+                Lettering(kit, sign, panel + inward * .067f, inward, SignLetters.Fit(sign, room.X1 - room.X0 - .4f, .34f));
                 foreach (int dir in new[] { -1, 1 })
                 {
                     panels.Color = tint;
