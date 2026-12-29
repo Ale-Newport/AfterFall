@@ -158,7 +158,7 @@ namespace Afterfall.Presentation
                 _graves.Remove(g);
             }
             foreach (GraveState g in w.Graves)
-                if (!_graves.ContainsKey(g) && Vector3.Distance(g.Position.ToUnity(), player) <= CorpseViewRadius) _graves[g] = GraveView.Create(_corpsesRoot, g);
+                if (!_graves.ContainsKey(g) && Vector3.Distance(g.Position.ToUnity(), player) <= CorpseViewRadius) _graves[g] = GraveView.Create(_corpsesRoot, g, w.Graves);
         }
 
         private HumanoidRig MouldFor(CorpseState c)

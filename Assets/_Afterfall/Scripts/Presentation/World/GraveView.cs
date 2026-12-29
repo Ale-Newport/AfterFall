@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Events;
@@ -17,7 +18,16 @@ namespace Afterfall.Presentation
         public bool PrimaryHarvests => false;
         public Vector3 FocusPoint => transform.position + Vector3.up * 0.2f;
 
-        internal static GraveView Create(Transform parent, GraveState g)
+        /// <summary>Which way a heap of ash lies (0 to 3: as it is, mirrored across, along, or both): beside a pyre each lies another way.</summary>
+        internal static int AshTurn(GraveState g, IReadOnlyList<GraveState> graves)
+        {
+            int before = 0;
+            for (int i = 0; i < graves.Count && graves[i] != g; i++)
+                if (graves[i].Kind == GraveKind.Ashes && Vec3.DistanceXZ(graves[i].Position, g.Position) < 6f) before++;
+            return before & 3;
+        }
+
+        internal static GraveView Create(Transform parent, GraveState g, IReadOnlyList<GraveState> graves)
         {
             var go = new GameObject(g.Kind == GraveKind.Ashes ? "Ashes" : "Grave") { layer = Layers.Prop };
             go.transform.SetParent(parent, false);
@@ -34,9 +44,9 @@ namespace Afterfall.Presentation
             view.Shown = g.Kind;
             if (g.Kind == GraveKind.Ashes)
             {
-                // Several lie side by side after a pyre. Each has its own size and is turned or mirrored, always the same way at the same place.
-                int x = Mathf.RoundToInt(g.Position.X * 50f), z = Mathf.RoundToInt(g.Position.Z * 50f);
-                float side = Noise.Hash01(411, x, z) < 0.5f ? -1f : 1f, end = Noise.Hash01(412, x, z) < 0.5f ? -1f : 1f;
+                // Several lie side by side after a pyre: turned or mirrored, and each of its own size, always the same at the same place.
+                int turn = AshTurn(g, graves), x = Mathf.RoundToInt(g.Position.X * 50f), z = Mathf.RoundToInt(g.Position.Z * 50f);
+                float side = (turn & 1) != 0 ? -1f : 1f, end = (turn & 2) != 0 ? -1f : 1f;
                 Shapes.Mesh(go.transform, "Soot", view._soot = Scorched(go.transform, side, end), SootMaterial(), Vector3.zero, null, false);
                 Transform ash = Shapes.Mesh(go.transform, "Ash", MeshFactory.Ashes(), MaterialLibrary.Surface(Art.Surface.Soil, Color.white, null, null, true, 0.12f), Vector3.zero, null, false).transform;
                 ash.localScale = new Vector3(side * Mathf.Lerp(0.85f, 1.15f, Noise.Hash01(413, x, z)), Mathf.Lerp(0.85f, 1.1f, Noise.Hash01(414, x, z)), end * Mathf.Lerp(0.85f, 1.1f, Noise.Hash01(415, x, z)));
