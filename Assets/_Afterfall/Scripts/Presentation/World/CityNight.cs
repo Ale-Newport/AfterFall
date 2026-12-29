@@ -143,7 +143,7 @@ namespace Afterfall.Presentation
             return Color.Lerp(c, new Color(l, l, l, c.a), by);
         }
 
-        /// <summary>The eye is used to the light of this place at once, for the tour's pictures.</summary>
+        /// <summary>The eye is used to the light of this place at once: in the menu's first picture and in the tour's.</summary>
         internal void Settle(Vector3 eye)
         {
             Survey(eye.ToWorld());

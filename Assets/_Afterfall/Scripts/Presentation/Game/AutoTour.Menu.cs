@@ -41,6 +41,7 @@ namespace Afterfall.Presentation
                 at = Time.realtimeSinceStartup - began;
             }
             Check(_boot.BackdropReady, $"The view behind the menu is ready after {Time.realtimeSinceStartup - began:0.0} s, its longest frame {longest * 1000f:0} ms at {at:0.0} s: {_boot.BackdropView?.BackdropStages}");
+            Check(_boot.BackdropView != null && _boot.BackdropView.StreetsSettled, "Nothing in the wet street is still to come when the view is shown: the roofs are known and the lamps' light lies there");
             yield return Seconds(0.7f);
             yield return Capture("menu_fading_in");
             yield return Seconds(2.5f);

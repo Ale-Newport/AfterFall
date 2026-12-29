@@ -31,6 +31,12 @@ namespace Afterfall.Presentation
         /// <summary>The menu's view is complete and can be shown.</summary>
         public bool BackdropReady { get; private set; }
 
+        /// <summary>
+        /// Nothing the wet street shows is still on its way: the roofs are known as they stand, and the lamps' light lies in the streets. What
+        /// came later would change the picture under the eyes of whoever looks at the menu.
+        /// </summary>
+        internal bool StreetsSettled => Wet.RoofsKnown && CityNight.Streets.Whole;
+
         /// <summary>What the view waited for, and when (the tour).</summary>
         internal string BackdropStages { get; private set; } = "";
 
@@ -110,6 +116,7 @@ namespace Afterfall.Presentation
             BackdropStages = $"playing field after {started - _begun:0.0} s";
             int stood = -1;
             string last = null;
+            bool cast = false;
             while (quiet < 0.5f && waited < MenuPatience)
             {
                 yield return null;
@@ -119,12 +126,21 @@ namespace Afterfall.Presentation
                 string missing = !Chunks.CompleteAround(eye, MenuSight) ? "buildings" : !Streets.LaidAround(eye, MenuSight) ? "streets" :
                     !wooded ? "woods" : TerrainTiles.PaintingTiles > 0 ? "ground" : CityBuildings.BuiltFloors != stood ? "rooms" : null;
                 stood = CityBuildings.BuiltFloors;
+                // Where the walls are that puddles mirror is looked up once all of them stand.
+                if (missing != null) cast = false;
+                else if (!cast)
+                {
+                    cast = true;
+                    Wet.Recast();
+                }
+                missing ??= !Wet.RoofsKnown ? "roofs" : !CityNight.Streets.Whole ? "lamps" : null;
                 quiet = missing == null ? quiet + Mathf.Min(Time.unscaledDeltaTime, 0.1f) : 0f;
                 if (missing != null && missing != last) BackdropStages += $", {missing} from {waited:0.0} s";
                 last = missing ?? last;
             }
             BackdropStages += $", shown at {waited:0.0} s";
             _drift = 0f;
+            CityNight.Settle(CameraRig.Camera.transform.position);
             BackdropReady = true;
         }
 

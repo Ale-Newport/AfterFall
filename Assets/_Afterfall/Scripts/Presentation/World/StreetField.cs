@@ -70,6 +70,9 @@ namespace Afterfall.Presentation
 
         internal bool Settled => _work == null && _shown != null && _have == _wanted;
 
+        /// <summary>The light lies in the streets as it will stay: worked out for every lamp that stands, and faded in. At once where none burn.</summary>
+        internal bool Whole => CityLights.Grid <= 0f || Settled && _fade >= 1f;
+
         internal static void Clear()
         {
             Shader.SetGlobalVector(AreaId, Vector4.zero);
