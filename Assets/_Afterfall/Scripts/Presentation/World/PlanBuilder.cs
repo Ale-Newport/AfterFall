@@ -27,6 +27,9 @@ namespace Afterfall.Presentation
         private static M Planks => Mat(Surface.Planks, new Color(0.56f, 0.41f, 0.27f));
         private static M Ceiling => Mat(PropSurfaces.CeilingTiles, new Color(0.84f, 0.82f, 0.77f));
         private static M Glass => Mat(Surface.Glass, new Color(0.17f, 0.21f, 0.23f), 0.9f);
+
+        // The panes that are laid onto the wall of a shell: nothing is to be seen through them (CityMesher's glass).
+        private static M LaidGlass => Mat(Surface.Glass, new Color(0.2f, 0.24f, 0.27f), 0.9f);
         private static M Steel => Mat(Surface.Metal, new Color(0.5f, 0.52f, 0.52f), 0.35f, 0.65f);
         private static M Trim => Mat(Surface.PaintedMetal, new Color(0.72f, 0.7f, 0.64f));
         private static M Wood => Mat(Surface.Wood, new Color(0.46f, 0.34f, 0.23f));
@@ -157,7 +160,7 @@ namespace Afterfall.Presentation
             }
 
             /// <summary>The material itself (main thread: it may be made now).</summary>
-            public Material Resolve() => ReferenceEquals(Surface, Art.Surface.Glass) ? MaterialLibrary.WindowGlass() : Look == CityLook.Pane ? MaterialLibrary.PaintedPane() : Look.HasValue
+            public Material Resolve() => Equals(Glass) ? MaterialLibrary.WindowGlass() : Look == CityLook.Pane ? MaterialLibrary.PaintedPane() : Look.HasValue
                 ? (Look.Value == CityLook.Lamp ? CityLights.Lamp : MaterialLibrary.City(Surface, Look.Value))
                 : MaterialLibrary.Surface(Surface, Tint, float.IsNaN(Smooth) ? (float?)null : Smooth, float.IsNaN(Metal) ? (float?)null : Metal, true, 1f, 0f, null, false);
 
@@ -366,7 +369,7 @@ namespace Afterfall.Presentation
                     f.Box(new Vector3(hx - 0.11f, c, 0f), new Vector3(0.22f, h, p.Depth));
                 }
                 WallWindows drawn = BuildingPlans.WindowsOf(p);
-                if (drawn != null && drawn.Laid.Count > 0) CityMesher.LaidWindows(kit[Glass], kit[Mat(Surface.Plain, Color.white)], Matrix4x4.identity, p.Width, p.Depth, drawn, y0, y1);
+                if (drawn != null && drawn.Laid.Count > 0) CityMesher.LaidWindows(kit[LaidGlass], kit[Mat(Surface.Plain, Color.white)], Matrix4x4.identity, p.Width, p.Depth, drawn, y0, y1);
                 if (front != null) StreetDoors(front);
                 // Plaster behind, so the empty floors read as walls from inside too.
                 MeshBuilder pl = kit[Plaster];
