@@ -81,7 +81,7 @@ namespace Afterfall.Presentation
         public bool Lies => _stage == Stage.Abed && _along >= HumanoidRig.BedLying;
 
         /// <summary>Off their feet, on the bed.</summary>
-        public bool Sits => _stage == Stage.Abed && _along >= 0.6f;
+        public bool Sits => _stage == Stage.Abed && _along >= HumanoidRig.OnBed;
 
         /// <summary>Where the bed stands they were sent to last.</summary>
         public Vec3 Bed => _place.At;
