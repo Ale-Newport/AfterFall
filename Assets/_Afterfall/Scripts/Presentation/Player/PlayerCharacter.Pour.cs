@@ -5,8 +5,8 @@ namespace Afterfall.Presentation
     // Pouring from a can: where the survivor stands for it.
     public sealed partial class PlayerCharacter
     {
-        /// <summary>How far from a filler or a dish the survivor stands with the can: its spout reaches there, tipped over the hand.</summary>
-        private const float PourStandOff = 0.62f;
+        /// <summary>How far from a filler the survivor stands with the can, whose spout reaches there tipped over the hand, and from a dish on the ground, which is poured into from above.</summary>
+        private const float PourStandOff = 0.62f, DishStandOff = 0.42f;
 
         /// <summary>How far to the right of the way they face the filler is then: the can hangs beside the body, not before the belly.</summary>
         private const float PourAside = 0.24f;
@@ -27,7 +27,7 @@ namespace Afterfall.Presentation
 
         private float StepUpToPour(Vector3 target)
         {
-            if (_flank == Vector3.zero) return PlanApproach(target, PourStandOff, PourAside);
+            if (_flank == Vector3.zero) return PlanApproach(target, target.y < transform.position.y + 0.5f ? DishStandOff : PourStandOff, PourAside);
             // The vehicle itself is in between: nobody walks through it.
             if (Vector3.Dot(transform.position - target, _flank) < 0.2f) return 0f;
             return StepTo(target + _flank * PourStandOff + Vector3.Cross(Vector3.up, _flank) * PourAside);
