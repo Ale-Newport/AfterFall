@@ -69,6 +69,21 @@ namespace Afterfall.Tests.PlayMode
             }
         });
 
+        [Test]
+        public void ApproachingTheAmbulanceInOneFrame_StillSearchesUntilWalkingAway() => With((rig, body) =>
+        {
+            Vector3 place = body.TransformPoint(new Vector3(0f, 0.63f, 0.79f));
+            var hold = new HandHold(place, Vector3.down, body.TransformDirection(new Vector3(0f, -0.5f, 1f)).normalized);
+            rig.PlayAction(BodyAction.Search, place, () => hold);
+            rig.Animate(1.8f, false, true, 0.3f);
+            for (int i = 0; i < 72; i++) rig.Animate(0f, false, true, Dt);
+            Assert.AreEqual(BodyAction.Search, rig.Action);
+            foreach (bool right in new[] { false, true })
+                Assert.Greater(body.InverseTransformPoint(rig.GripPoint(right)).z, 0.67f, "5 cm past the edge");
+            for (int i = 0; i < 18; i++) rig.Animate(1.8f, false, true, Dt);
+            Assert.AreEqual(BodyAction.None, rig.Action);
+        });
+
         /// <summary>A wall right behind the car keeps them from its trunk: the arms are not drawn out after it.</summary>
         [Test]
         public void WorkOutOfReach_TheHandsStayBeforeTheBody([Values(1.4f, 2.2f)] float ahead) => With((rig, body) =>

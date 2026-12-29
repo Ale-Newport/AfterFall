@@ -237,11 +237,12 @@ namespace Afterfall.Presentation
             }
             float dur = BodyActions.Duration(_act);
             bool held = BodyActions.Held(_act);
+            // The speed belongs to the step just taken. On a long frame that can be the entire approach.
+            // Only walking on after the action has settled cancels it.
+            if (BodyActions.FullBody(_act) && speed > 0.9f && _actT > 0.25f) _actStopping = true;
             _actT += dt;
             if (_reachStays && _act == BodyAction.Reach) _actT = Mathf.Min(_actT, dur * 0.62f);
             _reachStays = false;
-            // Walking off cancels a whole-body action; not in its first moment, while the steps up to it slow.
-            if (BodyActions.FullBody(_act) && speed > 0.9f && _actT > 0.25f) _actStopping = true;
             float t = _actT / dur;
             float target;
             if (_actStopping) target = 0f;
