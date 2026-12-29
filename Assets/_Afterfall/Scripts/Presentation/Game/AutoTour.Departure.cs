@@ -30,6 +30,11 @@ namespace Afterfall.Presentation
             PlaceCamera(gc, Ground(gc, middle + ahead * 2.9f + Vector3.Cross(Vector3.up, ahead) * .5f) + Vector3.up * 1.6f, middle + Vector3.up * 1.25f, 42f);
             yield return Seconds(.8f);
             yield return Capture(picture);
+            // From the end of the table: the boots under it.
+            Vector3 aside = (soldier.position - volunteer.position).normalized;
+            PlaceCamera(gc, Ground(gc, soldier.position + aside * 1.7f - ahead * .3f) + Vector3.up * .8f, soldier.position + Vector3.up * .35f, 42f);
+            yield return Seconds(.4f);
+            yield return Capture(picture + "_boots");
             Film(gc, false);
         }
 
