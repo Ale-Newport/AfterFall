@@ -124,8 +124,10 @@ namespace Afterfall.Presentation
                 _whole[i] = Draw(Root, i == CarForge.Levels - 1 ? name : "Level " + i, kit.Levels[i].Mesh, i < Parted ? ShadowCastingMode.Off : ShadowCastingMode.On);
             for (int i = 0; i < Parted; i++) _shade[i] = Draw(Root, "Shade", kit.Levels[i + 1].Mesh, ShadowCastingMode.ShadowsOnly);
             _group = Root.gameObject.AddComponent<LODGroup>();
-            _group.fadeMode = LODFadeMode.CrossFade;
-            _group.animateCrossFading = true;
+            // A fade is a screen of dots. On smooth paint nobody sees it; ash and rust it turns to grain, so one level of a wreck, whose
+            // outline is that of the next, gives way to it at once.
+            _group.fadeMode = kit.Wreck ? LODFadeMode.None : LODFadeMode.CrossFade;
+            _group.animateCrossFading = !kit.Wreck;
             Sort();
         }
 

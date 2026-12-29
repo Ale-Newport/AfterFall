@@ -152,7 +152,7 @@ internal static class CarPreview
         {
             var watch = Stopwatch.StartNew();
             int number = i;
-            CarModel car = Drawn(l => CarForge.Wreck(number, l), level);
+            CarModel car = Drawn(l => CarForge.Wreck(number, l, words.Contains("picked")), level);
             car.Body.Mesh.Bounds(out Vector3 low, out Vector3 high);
             Console.WriteLine($"wreck {i} ({car.Visual}) level {level}: {car.Body.Mesh.Triangles} triangles, {watch.Elapsed.TotalMilliseconds:0} ms, from {low} to {high}");
             if (words.Contains("count")) continue;
@@ -162,7 +162,7 @@ internal static class CarPreview
                 var picture = new CarPicture(1280, 760);
                 picture.Add(car.Body.Mesh, Matrix4x4.Identity, new CarLook { Paint = Linear(CarForge.WreckPaint(number)), Burnt = true });
                 float k = (high.Z - low.Z) / 4.5f;
-                Png.Write(Path.Combine(dir, $"wreck{i}{(level > 0 ? "-l" + level : "")}-{view}.png"), 1280, 760, picture.Render(new Vector3(v.X, v.Y, v.Z) * k, new Vector3(0f, high.Y * 0.4f, 0f), 34f));
+                Png.Write(Path.Combine(dir, $"wreck{i}{(words.Contains("picked") ? "-picked" : "")}{(level > 0 ? "-l" + level : "")}-{view}.png"), 1280, 760, picture.Render(new Vector3(v.X, v.Y, v.Z) * k, new Vector3(0f, high.Y * 0.4f, 0f), 34f));
             }
         }
         return 0;

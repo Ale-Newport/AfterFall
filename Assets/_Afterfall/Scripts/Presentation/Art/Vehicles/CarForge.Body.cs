@@ -161,11 +161,12 @@ namespace Afterfall.Presentation.Art
             _lower.Cut(Above, Near ? p.Upper.Plan(0f, 0.022f) : CarPlan.Sparse(p.Upper.Plan(0f, _level == 1 ? 0.022f : 0.06f), 0.012f), v => v.A.Y >= 1f);
             if (p.Bed != null) _lower.Cut(Above, p.Bed, v => v.A.Y >= 1f);
             Panes();
-            if (_level == 2)
+            if (_level == 2 && !_wreck)
             {
-                // Far off nobody sees a shut line: only the glass is set in.
+                // Far off nobody sees a shut line: only the glass is set in. The doors and lids of a wreck hang open or are gone, though,
+                // and that changes its outline from as far as one sees it.
                 foreach (DoorPlan door in p.Doors) Window(_upper, Beside, door.Window, null, _model.Body, 0f, true);
-                if (!_wreck) Twice(_model.Body, FarMirror());
+                Twice(_model.Body, FarMirror());
                 Func<CarVertex, bool> behind = v => v.A.X < -3f && v.A.Y < 1f;
                 if (p.Back == BackDoor.Hatch) Window(_upper, RearScreen, p.RearPane, behind, _model.Body, 0f, true);
                 if (p.LidPane != null && _box != null) Window(_box, Behind, p.LidPane, v => v.P.Z < p.RearAxle && v.A.Y < 1f, _model.Body, 0f, true);

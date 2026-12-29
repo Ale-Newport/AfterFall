@@ -60,6 +60,9 @@ namespace Afterfall.Presentation
         public sealed class Kit
         {
             public string Name;
+
+            /// <summary>Burnt out: one of what stands along the roads.</summary>
+            public bool Wreck;
             public CarFigures Figures;
             public readonly Level[] Levels = new Level[VehicleKit.Levels];
 
@@ -200,6 +203,7 @@ namespace Afterfall.Presentation
             var kit = new Kit { Name = name };
             bool picked = name.StartsWith(Picked, StringComparison.Ordinal), wreck = picked || name.StartsWith(Burnt, StringComparison.Ordinal);
             int number = wreck ? name[name.Length - 1] - '0' : 0;
+            kit.Wreck = wreck;
             CarBlock few = null;
             for (int i = 0; i < CarForge.Levels; i++)
             {
@@ -247,6 +251,9 @@ namespace Afterfall.Presentation
 
         /// <summary>A figure of a model, in the frame of its vehicle.</summary>
         public static Vector3 Local(this System.Numerics.Vector3 v) => new Vector3(v.X, v.Y, v.Z);
+
+        /// <summary>The other way round, for what is reckoned without the engine.</summary>
+        public static System.Numerics.Vector3 ToNumerics(this Vector3 v) => new System.Numerics.Vector3(v.x, v.y, v.z);
 
         // ---------------------------------------------------------------- uploading
 

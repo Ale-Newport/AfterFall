@@ -1151,6 +1151,37 @@ namespace Afterfall.Tests.EditMode
                 }
         }
 
+        /// <summary>
+        /// Wrecks go from one mesh to the next at once, in plain view: so what hangs open or is missing near by does so across the street,
+        /// and their outlines agree.
+        /// </summary>
+        [Test]
+        public void Wrecks_HaveTheSameOutline_AtEveryDistance([Range(0, 7)] int number, [Values] bool picked)
+        {
+            const float cell = 0.046f;
+            CarMesh near = CarForge.Wreck(number, 1, picked).Whole(true), far = CarForge.Wreck(number, 2, picked).Whole(true);
+            foreach (Vector3 way in new[] { -Vector3.UnitX, Vector3.UnitX, Vector3.UnitZ, -Vector3.UnitZ, Vector3.Normalize(new Vector3(-1f, 0.3f, 1f)), Vector3.Normalize(new Vector3(1f, 0.3f, -1f)) })
+            {
+                int[] a = Picture(near, way, cell, out _), b = Picture(far, way, cell, out _);
+                // The tubes of the seats are finer than a cell, so what is a cell aside counts as the same.
+                int Alone(int[] one, int[] other)
+                {
+                    int alone = 0;
+                    for (int y = 1; y < Wide - 1; y++)
+                        for (int x = 1; x < Wide - 1; x++)
+                        {
+                            if (one[y * Wide + x] == 0) continue;
+                            bool met = false;
+                            for (int k = 0; k < 9; k++) met |= other[(y + k / 3 - 1) * Wide + x + k % 3 - 1] != 0;
+                            if (!met) alone++;
+                        }
+                    return alone;
+                }
+                int goes = Alone(a, b), comes = Alone(b, a), all = a.Count(i => i != 0);
+                Assert.Less((goes + comes) / (float)all, 0.02f, $"wreck {number}{(picked ? ", picked clean" : "")}, from {way}: of {all} cells {goes} go and {comes} come");
+            }
+        }
+
         /// <summary>What shows under the soot is paint that cars have: no violet, no pink, and never two wrecks of a body alike.</summary>
         [Test]
         public void Wrecks_WereOncePaintedLikeCars()
