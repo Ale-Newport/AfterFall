@@ -99,13 +99,14 @@ namespace Afterfall.Presentation
                 k.Cylinder(poleSlot, new Vector3(-hx - 0.15f, sy + 0.02f, 0f), new Vector3(hx + 0.15f, sy + 0.02f, 0f), pr * 0.9f, pr * 0.9f, 7, pole);
                 return;
             }
-            // Metal end poles and a guy line from each to a peg.
+            // Metal end poles and a guy line from each to a peg: thick and dark enough not to break up into bright dots before the
+            // tent from a few steps away.
             foreach (float x in new[] { -hx, hx })
             {
                 float s = Mathf.Sign(x);
                 k.Cylinder(poleSlot, new Vector3(x, 0f, 0f), new Vector3(x, sy + 0.06f, 0f), pr, pr, 6, pole);
                 Vector3 peg = new Vector3(x + s * 0.7f, 0f, 0f);
-                k.Tube(S.Fabric, new[] { new Vector3(x, sy + 0.04f, 0f), peg + Vector3.up * 0.05f }, 0.004f, 4, Rel(new Color(0.8f, 0.75f, 0.6f), StructurePalette.Fabric));
+                k.Tube(S.Fabric, new[] { new Vector3(x, sy + 0.04f, 0f), peg + Vector3.up * 0.05f }, 0.007f, 4, Rel(new Color(0.45f, 0.43f, 0.35f), StructurePalette.Fabric));
                 k.Cylinder(S.Metal, peg + new Vector3(0f, -0.05f, 0f), peg + new Vector3(-s * 0.02f, 0.07f, 0f), 0.006f, 0.006f, 5, pole);
             }
             foreach (float x in new[] { -hx * 0.6f, hx * 0.6f })
