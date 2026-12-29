@@ -22,6 +22,15 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 - **Uncommon infected.** From the third day a few crawl, burst into gas, scream for others or wear armour. Each can be told apart from afar, announces what it does and has something that works against it ([docs/INFECTED.md](docs/INFECTED.md)).
 - **A city that fails.** Power goes district by district with cuts before the end, and water one to three days later; fridges, taps, sockets and traffic signals follow. Shots, bells, convoys, house fires and one helicopter happen by themselves and draw the infected; smoke stands over the towns that have fallen.
 - **A way out.** Three evacuation posts open and close one after the other. Leaving with the last bus ends the run; staying has its own reward.
+- **A last bus one sees leave.** The screen dips to black, everybody gets on, and the bus pulls away from the kerb before the page of the run appears; any key skips it. A soldier in camouflage and a volunteer in an orange vest run the posts.
+- **Doors to flee through.** People who run to a house open its door, go in one after another and let it fall shut; a locked one is tried and left for the next. Everybody near somebody who runs takes notice. On a calm day people look into shop windows, at each other or at the street.
+- **Neighbours who differ.** People in the streets, at the wheel and in the settlement come in 35 looks instead of three, and keep face and clothes from the street through infection and death. Nobody else has the survivor's face and overalls.
+- **People who mind the dead.** Whoever comes on foot to a body stops short of it and looks; some turn back, the others walk round it.
+- **Beds that are slept in.** Colonists walk to the edge of a bed, sofa, cot, sleeping bag or tent, sit, lie down and get up again; the survivor lies down as the screen darkens.
+- **People who are afraid look it.** Whoever flees runs bent forward with fear on the face and looks over the shoulder. A bite leaves blood on the ground and on the clothes, and whoever rises again still wears it (not with blood turned off).
+- **Hands at the water and the fire.** To drink or fill a bottle the survivor goes to the water's edge and kneels; fires are lit with both hands, and pots are held over the flames.
+- **Belongings on the map.** What you leave behind when you die is marked on the map and the minimap.
+- **What the bag holds is at hand.** Crafting, cooking, building, repairs, first aid, refuelling, machines, garden and animals use the backpack first and then the bag on the back.
 - **A living main menu.** The menu stands before a street of Northbridge at dusk (it can be switched off in Settings); loading pages show tips, and a game opens once the streets around the survivor stand.
 
 **The city and its weather**
@@ -32,6 +41,7 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 - Fallen streets tell stories: a crash with tape and cases, boarded rows, a flight, a looting, a cordon with the dead laid side by side.
 - Wet streets with puddles that mirror the sky, the walls and their lit windows, rain rings and splashes, dry places below roofs, drifting cloud shadows, and mist on low ground.
 - **The city by night.** Street lamps, shop windows and lit signs throw their own colour on fronts, pavement, trees, cars and people. The glow of the city stands in the sky, stronger under clouds, and is seen from the hills and the coast. Wet asphalt draws lamps, signs, signals and fires out into long streaks, and the lamps of the shore lie on the sea. All of it follows the mains: a city goes dark district by district. A shop that has shut leaves a lamp on over the counter.
+- **Buses that drive.** Service buses keep to the right-hand lane, stop at red lights and at the kerb of their stop, steer round parked cars and turn in three moves at the end of the line, with headlights, a lit saloon and a sign after dark. Traffic makes room for them. A bus cannot brake for you: its horn and a warning come about 4.5 seconds ahead.
 - Air with depth: clear enough on a dry day to see the towers of the city from a hill, haze in the colour of the sky behind it, ground mist and beams of the sun; ground whose stones stand out of the grass, rock mapped from the side, surf that wets the beach, and reflections of what is on the screen in puddles, polished glass and water. The 3D resolution can be set apart from the interface.
 - A brightness setting for the picture.
 
@@ -59,6 +69,7 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 - **Ten kinds of vehicle.** Hatchbacks, station wagons, off-roaders, panel vans, taxis, police cruisers and ambulances join the sedan, the pickup and the quad bike, parked and driving where they belong: vans at workshops, taxis at the stations, cruisers at police stations. Each has its own handling, engine, brakes, towing weight, load space and load; cruisers and ambulances have a light bar and a siren that calls the infected.
 - **New bodies for every vehicle**, unbranded and of the years 1985 to 2005, with cabins behind the glass, car paint that mirrors the sky, gathers dust, chips and rusts, number plates that match the key, drops and wipers in the rain, and burnt-out wrecks made from the same bodies.
 - **A view from the driver's seat**, at the near end of the mouse wheel.
+- **Hands on the wheel.** Drivers hold a wheel or handlebar that turns with the steering, passing ones too; speedometer, rev counter and fuel gauge show what is so, and the mirrors show the road behind.
 - Five gears and an automatic, grip by ground and rain, brakes that do not lock, a handbrake to slide with, and instruments beside the minimap.
 - Bodies are pushed aside, knocked down or thrown by speed and slow the car; people of the streets jump out of the way, sooner with the horn (H).
 - Dents where the car was struck, broken lamps and glass, smoke from a failing engine; one locked car in four has an alarm.
@@ -111,7 +122,7 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 
 ### Changed
 - Nights are easier to see in under every sky, and dusk is no longer the darkest hour of a clouded evening. At night in a city the eye takes a moment to settle between a lit street and a dark alley.
-- An amount is written after the name of an item everywhere: "Log ×3" instead of "3 Log" or "1 Nails". Texts are spelled the American way (a few British words are left), and numbers and dates look the same on every machine.
+- An amount is written after the name of an item everywhere: "Log ×3" instead of "3 Log" or "1 Nails". Texts are spelled the American way, and numbers and dates look the same on every machine.
 - The wooden bed is called "Simple Bed", and the battery of the settlement's battery banks "Storage Battery".
 - The forecast on the screen and on the radio is given in whole hours.
 - The crafting page names what stands within reach and what does not work now. The slot in hand has a bar at its foot, so that the bright frame means the focus of the gamepad alone.
@@ -135,12 +146,33 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 - A machine, generator, battery, lamp or pole at or below 30 % health is broken: it stops and leaves its grid until repaired. Broken equipment can be repaired from its prompt or panel.
 
 ### Fixed
+
+**After looking at every scene** (297 faults were noted in the 1,495 pictures of the third round; what is left stands in [docs/PROGRESS.md](docs/PROGRESS.md))
+
+- **Houses from afar and near.** Curtains and blinds hang in the same place and colour from both, and a painted window fades into the real one as you walk up. Awnings, balconies, coloured corners and street doors no longer vanish a block away on Low, flat roofs keep their colours, and trim breaks up less into bright dashes. Hanging signs say what is sold.
+- **Rooms.** Window openings and doorways are lined, no picture hangs over another or across a door, elevator doors lie flat on their wall, shut doors show no gap, and the walls beside them no line. Rain is seen through the windows. A roof keeps warmth in without heating a room to 30 °C on a warm day.
+- **Crowns of trees.** In the built game leaves could blaze as solid bright cards; every shader with holes now cuts them in one place.
+- **Night.** Wet pavements and puddles mirror only windows that are there, and softly; moon shadows no longer cut across lamplit walls; far towers fade into the glow on Low; rainy nights leave the ground around you to be seen, and clear late nights in a city are darker than its lamps. Clothes keep their colour beside a fire or in headlights.
+- **Streets.** Lane arrows show the streets that really go off, neighbouring traffic lights agree, their colours stay readable, local drivers keep to their half of the road, and lanes that ended in the sand end at a barrier. Railway tracks lie in gravel, follow the slope and end at buffers. Taxis wait on asphalt.
+- **Vehicles.** Door pockets, head rests, light bars and number plates sit where they belong, AMBULANCE reads right in a mirror, far cars keep their mirrors and lose their white shine, lamps light the road from where they are, and a smashed window looks like broken glass. To search a glovebox the survivor reaches in through the open door.
+- **Fighting and the fallen.** Shoves put the palms on the chest, a sledgehammer lands on the skull, crawling and falling bodies keep hair, hands and shadow when seen from above, and people who die among other bodies come to lie beside them. Whoever is thrown by a car tumbles.
+- **Fire, smoke and blood.** Burnt ground is char, ash and soot with embers that die down; smoke hides whom it seems to hide; blasts break windows within reach and stop at walls and doors; blood no longer paints over hands and shoes, and small flames end softly.
+- **Figures and things.** Long hair lies over jackets and inside hats, straps and helmets fit, and buckets, bowls and cups have an inside. Books and boards lie flat in the hand, long tools are carried by their balance, and food in the hand looks like its picture.
+- **The guide and the map.** The route says "Turn around" when you travel away from it, names each turn once, and is planned anew when you wake up elsewhere. The map shows the houses of every town and the names of all districts in the news, with a scale of a round distance.
+- **Windows and words.** The help line for the gamepad names what a button does in that window, buttons that can do nothing are grey and most say why, machines count what a cycle makes, prompts wrap behind their key and name only what you look at. The game speaks American English throughout, with floors counted from 1; older saves keep their keys and locks.
+- **People.** By day the eyes of the infected show iris and pupil and glow only at night, eyebrows and lashes no longer break up into dots, arms hang loosely, and pack straps lie over whatever is worn. In old saves your people get a face that fits their name.
+- **Camp and building.** Sleeping bags, tents, campfires and other low things lie on a slope as the ground does, crates and machines stand upright on a little levelled earth, and the outline shows a piece exactly as it will stand. Nothing can be set down inside a sack, a bed or a tent. Walls stand on a beam with corner posts. Road bridges join their roads.
+- **Doors under attack.** The infected stand squarely before a door they batter, and their hands come down on it instead of going through.
+- **Plants and ground.** Young trees and bushes keep their shape from a few steps away, tall plants stand on stalks, garden paths keep off the pavement, far kerbs and metal sheets no longer shimmer, and nothing to gather grows out of the pavement in new games.
+
+**Before that**
+
 - A house keeps the places of its windows, its shutters and its gable when the survivor comes near, and no half windows or stray marks show on it from afar. Curtains and the brightness of the panes still change at 22 m.
 - Pavements end in a straight edge, without stubs of kerb in the road or loose slabs in the grass.
 - Nobody abandons a car in a traffic light or a tree. Oaks beside a road no longer hang into the lane.
 - The route says "Arrived" only at the waypoint itself. Marker, names and messages keep clear of each other and of the minimap, and names over the settlement no longer lie on one another.
 - Prompts offer only what the survivor looks at. In a fight the dead are left alone, and a key held stays with the thing it was pressed at. Windows can be boarded up while infected beat at them.
-- With a gamepad no window names keyboard keys any more. (The help line in trunks, crates and machines still names the wrong buttons.)
+- With a gamepad no window names keyboard keys any more.
 - Leaves and branches no longer fill the view when the camera is in a tree. Trees in the distance no longer float, dissolve or lose their trunks. Unexplored land in the strategic view no longer shows its treetops.
 - A swollen infected swells as one belly. Those who are killed or knocked down where others lie come down beside them. Arms no longer go through a door being struck, and a broken door hangs away from whoever broke it, also after loading.
 - Both hands grip two-handed weapons, the spear no longer passes through the ribs, and the boot lands on the body.
