@@ -182,9 +182,11 @@ namespace Afterfall.Presentation
             Instruments(gc, false);
             SideView(gc, side, middle, 13f, 2.2f, 0f);
             yield return Capture("bodies_03_the_day_after_from_the_side");
-            SideView(gc, side, middle, 9f, 5.5f, 180f);
-            // Past the traffic light.
-            Look(side, side.transform.position + side.transform.right * 2f, middle);
+            // From where most of them can be seen, with no lamp and no traffic light before the lens.
+            List<Vector3> lying = w.Corpses.Values.Select(c => CorpseRules.Middle(c).ToUnity() + Vector3.up * 0.2f).Where(p => Flat(p - middle).magnitude < 6f).ToList();
+            Vector3 above = EyeFor(gc, middle, lying, 9f, 5.5f, 180f, side.fieldOfView, out int inView);
+            Look(side, above, middle);
+            Check(lying.Count > 0 && inView * 3 >= lying.Count * 2 && Sees(above, middle), $"{inView} of the {lying.Count} bodies in the middle of the street are in the picture from above");
             yield return Capture("bodies_04_from_above");
             foreach (BodyFall fall in new[] { BodyFall.Toppled, BodyFall.Dropped, BodyFall.Thrown, BodyFall.Crushed })
             {
@@ -244,6 +246,8 @@ namespace Afterfall.Presentation
                 if (!half && s.SearchedBody01(c.Id) > 0.55f)
                 {
                     half = true;
+                    float off = Flat(gc.Player.transform.position - view.KneelBeside(gc.Player.transform.position, out _)).magnitude;
+                    Check(off < 0.15f, $"Whoever searches it kneels where none of its arms and legs lies ({off:0.00} m from that place)");
                     SideView(gc, side, at + Vector3.up * 0.3f, 2.9f, 1.4f, Bearing(gc.Player.transform.position - at) + 65f);
                     yield return Still("bodies_11_searching");
                     side.enabled = false;
@@ -393,10 +397,19 @@ namespace Afterfall.Presentation
             Vector3 lies = gc.Sync.CorpseViewOf(first.Id).Middle;
             gc.ScriptedHold = Held.TakeApart;
             yield return Until(() => s.HeldWork01 > 0.4f || w.Graves.Count > graves, 25f);
-            yield return Capture("bodies_22_digging");
-            Instruments(gc, false);
+            // The earth is in the air for a moment after the blade is in the ground. From the start of a stroke: the one under way may
+            // have thrown its earth already.
+            yield return Until(() => gc.Player.Rig.Action != BodyAction.Thrust || gc.Player.Rig.ActionProgress < 0.2f, 3f);
+            int puffs = gc.Fires.Puffs.Released;
             yield return UntilContact(gc, BodyAction.Thrust);
+            yield return new WaitForSeconds(0.12f);
+            Check(gc.Fires.Clods.Flying > 0 && gc.Fires.Puffs.Released > puffs, $"The shovel throws up earth: {gc.Fires.Clods.Flying} crumbs in the air, {gc.Fires.Puffs.Released - puffs} puffs of its dust");
+            yield return Still("bodies_22_digging");
+            Instruments(gc, false);
             SideView(gc, side, lies + Vector3.up * 0.5f, 3.6f, 1.5f, Bearing(gc.Player.transform.position - lies) + 75f);
+            yield return Until(() => gc.Player.Rig.Action != BodyAction.Thrust || gc.Player.Rig.ActionProgress < 0.2f, 3f);
+            yield return UntilContact(gc, BodyAction.Thrust);
+            yield return new WaitForSeconds(0.12f);
             yield return Still("bodies_23_digging_from_the_side");
             side.enabled = false;
             Instruments(gc, true);

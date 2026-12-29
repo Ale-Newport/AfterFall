@@ -34,6 +34,8 @@ namespace Afterfall.Presentation
             rig.CopyStill(go.transform, view._baked);
             view._reachLeft = Mathf.Max(0f, -Mathf.Min(view.Aside(rig.GripPoint(false)), view.Aside(rig.GripPoint(true))));
             view._reachRight = Mathf.Max(0f, Mathf.Max(view.Aside(rig.GripPoint(false)), view.Aside(rig.GripPoint(true))));
+            view._limbs = rig.LimbsIn(go.transform);
+            view._head = c.OnFace ? 1f : -1f;
             if (!c.Held) LyingBodies.Add(go.transform, c.OnFace);
             var reach = new GameObject("Reach") { layer = Layers.Interactable };
             reach.transform.SetParent(go.transform, false);
@@ -57,6 +59,23 @@ namespace Afterfall.Presentation
             across.Normalize();
             float side = Vector3.Dot(from - middle, across) < 0f ? -1f : 1f, arm = side < 0f ? _reachLeft : _reachRight;
             return middle + across * (side * (Mathf.Max(0.35f, arm + 0.1f) + 0.2f));
+        }
+
+        private List<KneelRules.Limb> _limbs;
+        private float _head;
+        private KneelRules.Place? _kneelLeft, _kneelRight;
+
+        /// <summary>
+        /// Where somebody who comes from <paramref name="from"/> kneels beside it, on that side and on none of its limbs, and
+        /// <paramref name="pockets"/>, what their hands go for there (<see cref="KneelRules"/>).
+        /// </summary>
+        internal Vector3 KneelBeside(Vector3 from, out Vector3 pockets)
+        {
+            bool right = Aside(from) >= _middle.x;
+            var chest = new Afterfall.Core.Vec3(_middle.x, _middle.y, _middle.z);
+            KneelRules.Place at = right ? _kneelRight ??= KneelRules.Choose(chest, _limbs, 1f, _head) : _kneelLeft ??= KneelRules.Choose(chest, _limbs, -1f, _head);
+            pockets = transform.TransformPoint(at.Hands.ToOffset());
+            return transform.TransformPoint(at.Spot.ToOffset());
         }
 
         /// <summary>The body has been taken up, put down or moved since it was laid out here.</summary>

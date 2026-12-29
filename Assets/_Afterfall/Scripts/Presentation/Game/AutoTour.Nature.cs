@@ -688,7 +688,8 @@ namespace Afterfall.Presentation
                 if (view != null) gc.HarvestTarget(view);
                 else if (body != null) gc.HarvestGrowth(body);
                 blows++;
-                yield return Seconds(1.1f);
+                // Not a moment longer than until it goes over: the fall itself takes only two seconds.
+                yield return Until(() => gc.Woods.FallingTrees > 0, 1.1f);
                 s.World.TryGetNodeByKey(key, out node);
             }
             Check(node != null && node.Depleted, $"The tree is down after {blows} blows; wood {wood0} -> {s.Player.Inventory.Count("wood")}");

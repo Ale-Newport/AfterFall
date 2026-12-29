@@ -365,6 +365,8 @@ namespace Afterfall.Presentation.Art.Items
             m.Surface = ItemSurface.Plain;
             // Grip at the origin, leaning back; slide above it pointing +X.
             Prim.Extrude(m, Xf.Identity, new[] { -0.03f, -0.05f, 0.005f, -0.05f, 0.03f, 0.05f, -0.015f, 0.05f }, 0.028f, grip, grip);
+            // The frame the slide runs on: without it the slide hovers over the hand.
+            Prim.Box(m, Xf.Move(-0.017f + l * 0.38f, 0.052f, 0f), l * 0.76f, 0.014f, 0.022f, grip);
             m.Surface = ItemSurface.Metal;
             Prim.RoundBox(m, Xf.Move(-0.02f + l * 0.5f, 0.07f, 0f), l, 0.035f, 0.026f, 0.25f, body, 10);
             Prim.Extrude(m, Xf.Identity, new[] { 0.025f, 0.05f, 0.06f, 0.05f, 0.06f, 0.02f, 0.045f, 0.01f, 0.03f, 0.03f }, 0.008f, body, body);
@@ -376,12 +378,12 @@ namespace Afterfall.Presentation.Art.Items
             float l = L(a, 0.15f, 0.05f, 0.3f);
             Rgba body = a.C(0, "#8A8F96"), grip = a.C(1, "#5A3A24");
             m.Surface = ItemSurface.Wood;
-            Prim.Extrude(m, Xf.Identity, new[] { -0.04f, -0.05f, -0.005f, -0.05f, 0.015f, 0.04f, -0.02f, 0.05f }, 0.028f, grip, grip);
+            Prim.Extrude(m, Xf.Identity, new[] { -0.04f, -0.05f, -0.005f, -0.05f, 0.015f, 0.046f, -0.02f, 0.052f }, 0.028f, grip, grip);
             m.Surface = ItemSurface.Metal;
             Prim.Box(m, Xf.Move(0.02f, 0.06f, 0f), 0.06f, 0.035f, 0.02f, body);
             Prim.Cylinder(m, Xf.Move(0.025f, 0.06f, 0f) * Xf.RotZ(-90f), 0.02f, 0.045f, 12, body);
             Prim.Rod(m, Xf.Identity, new P3(0.07f, 0.068f, 0f), new P3(0.07f + l, 0.068f, 0f), 0.008f, 10, body);
-            Prim.Extrude(m, Xf.Identity, new[] { 0.02f, 0.042f, 0.05f, 0.042f, 0.05f, 0.015f, 0.035f, 0.01f }, 0.006f, body, body);
+            Prim.Extrude(m, Xf.Identity, new[] { 0.02f, 0.046f, 0.05f, 0.046f, 0.05f, 0.015f, 0.035f, 0.01f }, 0.006f, body, body);
         }
 
         /// <summary>
@@ -421,6 +423,8 @@ namespace Afterfall.Presentation.Art.Items
             {
                 m.Surface = ItemSurface.Metal;
                 Prim.Lathe(m, Xf.Move(-0.02f, 0.1f, 0f) * Xf.RotZ(-90f), new[] { 0.018f, 0.014f, 0.013f, 0.013f, 0.02f }, new[] { 0f, 0.05f, 0.06f, 0.2f, 0.26f }, 12, fit);
+                // Two rings hold it on the receiver.
+                foreach (float x in new[] { 0.055f, 0.11f }) Prim.Box(m, Xf.Move(x, 0.074f, 0f), 0.014f, 0.034f, 0.016f, fit);
             }
         }
 

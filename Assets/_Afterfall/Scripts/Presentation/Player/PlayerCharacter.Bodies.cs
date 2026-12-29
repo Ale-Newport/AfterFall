@@ -27,6 +27,17 @@ namespace Afterfall.Presentation
         /// <summary>As <see cref="WorkOver"/>, from <paramref name="spot"/>: stepping back to it too when the survivor stands nearer.</summary>
         public float WorkFrom(BodyAction action, Vector3 target, Vector3 spot) => Rig == null ? 0f : Work(action, target, Vehicle != null ? 0f : StepTo(spot));
 
+        private float _kneelUntil;
+
+        /// <summary>Low work at somebody who lies there, on one knee and from just that <paramref name="spot"/>: a hand's breadth beside it an arm may lie.</summary>
+        public void KneelFrom(Vector3 spot, Vector3 target)
+        {
+            if (Rig == null) return;
+            float walk = Vehicle != null ? 0f : StepTo(spot, AtTheSpot);
+            _kneelUntil = Time.time + walk + BodyActions.Duration(BodyAction.Harvest);
+            Work(BodyAction.Harvest, target, walk);
+        }
+
         private float Work(BodyAction action, Vector3 target, float walk)
         {
             if (walk > 0f)
@@ -77,27 +88,31 @@ namespace Afterfall.Presentation
             return contact;
         }
 
+        /// <summary>How far from the place beside a body the survivor may already stand to kneel down there and then (m).</summary>
+        private const float AtTheSpot = 0.05f;
+
         private Vector3 _rummageAt;
         private float _rummageUntil, _steppedUp;
 
         // Longer than the quarter of a second between two calls of a held key.
         private const float RummageHold = 0.4f;
 
-        /// <summary>Goes through the pockets of somebody who lies there, while this is called again within <see cref="RummageHold"/>: steps to the nearer side of them (<paramref name="across"/> is the way over the body), kneels, and both hands feel about.</summary>
-        public void Rummage(Vector3 at, Vector3 across)
+        /// <summary>Goes through the pockets of somebody who lies there, while this is called again within <see cref="RummageHold"/>: steps to <paramref name="spot"/> beside them, kneels, and both hands feel about.</summary>
+        public void Rummage(Vector3 at, Vector3 spot)
         {
             if (Rig == null || Vehicle != null) return;
-            if (Time.time > _rummageUntil + 0.3f) _steppedUp = Time.time + StepTo(at + across * (Vector3.Dot(transform.position - at, across) < 0f ? -WorkStandOff : WorkStandOff));
+            if (Time.time > _rummageUntil + 0.3f) _steppedUp = Time.time + StepTo(spot, AtTheSpot);
             _rummageAt = at;
             _actFace = at;
             _rummageUntil = _actFaceUntil = Time.time + RummageHold;
         }
 
-        private float StepTo(Vector3 spot)
+        /// <summary>Steps to a spot more than <paramref name="near"/> metres off; returns the seconds it takes.</summary>
+        private float StepTo(Vector3 spot, float near = 0.2f)
         {
             spot.y = transform.position.y;
             float way = Vector3.Distance(transform.position, spot);
-            if (way < 0.2f) return 0f;
+            if (way < near) return 0f;
             float walk = Mathf.Min(way / ApproachSpeed, 1.5f);
             _approachBy = null;
             _approachTo = spot;

@@ -77,7 +77,8 @@ namespace Afterfall.Presentation
             // A long shaft held at the hip runs level into the middle of the trunk.
             if (blow == BodyAction.Thrust) at.y -= 0.13f;
             if (blow == BodyAction.Overhead) at.y += IronUnderShaft;
-            return at + towards.normalized * (head ? 0.05f : 0.08f);
+            // A fist stops at the skin of the face; what is swung goes a little into the hair.
+            return at + towards.normalized * (blow == BodyAction.Punch ? 0.07f : head ? 0.05f : 0.08f);
         }
 
         /// <summary>Notes where along the thing in the fist its far end and its butt are.</summary>
@@ -281,7 +282,10 @@ namespace Afterfall.Presentation
         private bool TurnWeapon(Transform fore, Transform wrist)
         {
             if (_strokeWeight <= 0f || _held == null) return false;
-            Quaternion shaft = _strokeLine * Quaternion.Euler(0f, -90f, 0f);
+            // In a shove no edge has to lead: the fist turns round the shaft until the fingers run on from the forearm, as near as
+            // the way the shaft points allows. With its top held up the wrist would be bent back on the arm.
+            Quaternion line = _strokeFor == BodyAction.Shove ? Quaternion.LookRotation(_strokeLine * Vector3.forward, fore.up) : _strokeLine;
+            Quaternion shaft = line * Quaternion.Euler(0f, -90f, 0f);
             Quaternion hold = _handInWrist * _held.localRotation;
             Quaternion desired = Quaternion.Slerp(wrist.rotation, shaft * Quaternion.Inverse(hold), _strokeWeight);
             TurnHand(fore, wrist, Quaternion.RotateTowards(wrist.rotation, desired, 160f));

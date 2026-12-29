@@ -96,6 +96,29 @@ namespace Afterfall.Presentation
         /// <summary>Kneels this frame over somebody who lies there, with nothing in the hands.</summary>
         public void Stoop() => _stoops = true;
 
+        /// <summary>Whether low work is done down on one knee, as over somebody who lies there, and not squatting.</summary>
+        public bool KneelsToWork { get; set; }
+
+        /// <summary>
+        /// Down on the right knee, that foot on its toes behind it, and bent over what lies ahead. Where this stands on the ground is
+        /// what <see cref="Afterfall.Domain.Corpses.KneelRules"/> finds a place for.
+        /// </summary>
+        private Pose OnOneKnee(Pose p)
+        {
+            Pose low = p;
+            // Whoever sneaks stands a little wider.
+            float wide = 0.05f - _crouch * CrouchWide;
+            low.Pelvis = new Vector3(p.Pelvis.x, Hips(p, 0.44f), p.Pelvis.z - 0.1f);
+            low.PelvisRot = new Vector3(18f, 0f, 0f);
+            low.ChestRot = new Vector3(34f, 0f, 0f);
+            low.HeadRot = new Vector3(6f, 0f, 0f);
+            low.FootL = new Vector3(p.FootL.x - wide, CharacterLayout.AnkleY, 0.1f);
+            low.FootR = new Vector3(p.FootR.x + wide, CharacterLayout.AnkleY + 0.07f, -0.3f);
+            low.FootPitchL = 0f;
+            low.FootPitchR = 42f;
+            return low;
+        }
+
         private Pose BendToBody(Pose p, float dt)
         {
             _haul = Mathf.MoveTowards(_haul, _hauls && !_seated && !_climbing ? 1f : 0f, dt * 3f);
@@ -104,19 +127,7 @@ namespace Afterfall.Presentation
             bool stow = _haul > 0.3f || _stoop > 0.3f;
             if ((stow || _stowed) && _held != null && _held.gameObject.activeSelf == stow) _held.gameObject.SetActive(!stow);
             _stowed = stow;
-            if (_stoop > 0f)
-            {
-                Pose low = p;
-                low.Pelvis = new Vector3(p.Pelvis.x, p.Pelvis.y - 0.44f, p.Pelvis.z - 0.1f);
-                low.PelvisRot = new Vector3(18f, 0f, 0f);
-                low.ChestRot = new Vector3(34f, 0f, 0f);
-                low.HeadRot = new Vector3(6f, 0f, 0f);
-                low.FootL = new Vector3(p.FootL.x - 0.05f, CharacterLayout.AnkleY, 0.1f);
-                low.FootR = new Vector3(p.FootR.x + 0.05f, CharacterLayout.AnkleY, -0.16f);
-                low.FootPitchL = 0f;
-                low.FootPitchR = 28f;
-                p = Blend(p, low, Ease(_stoop));
-            }
+            if (_stoop > 0f) p = Blend(p, OnOneKnee(p), Ease(_stoop));
             if (_haul <= 0f) return p;
             float k = Ease(_haul);
             p.Pelvis += new Vector3(0f, -0.07f, -0.1f) * k;
@@ -201,6 +212,28 @@ namespace Afterfall.Presentation
             _dragged = c.Held;
             LieDown();
             Fester(FesterSeconds);
+        }
+
+        /// <summary>Where the arms and legs of a body lie, in the space of <paramref name="of"/>: what somebody who kneels beside it keeps clear of.</summary>
+        internal System.Collections.Generic.List<KneelRules.Limb> LimbsIn(Transform of)
+        {
+            var limbs = new System.Collections.Generic.List<KneelRules.Limb>(10);
+            Afterfall.Core.Vec3 In(Vector3 world)
+            {
+                Vector3 l = of.InverseTransformPoint(world);
+                return new Afterfall.Core.Vec3(l.x, l.y, l.z);
+            }
+            void Add(Vector3 from, Vector3 to, float thick) => limbs.Add(new KneelRules.Limb(In(from), In(to), thick));
+            foreach (bool right in new[] { false, true })
+            {
+                Vector3 elbow = (right ? _foreR : _foreL).position, hand = GripPoint(right), knee = (right ? _shinR : _shinL).position;
+                Add((right ? _armR : _armL).position, elbow, 0.055f);
+                Add(elbow, hand, 0.045f);
+                Add(hand, hand + FingerDirection(right) * 0.09f, 0.035f);
+                Add((right ? _legR : _legL).position, knee, 0.08f);
+                Add(knee, (right ? _footR : _footL).position, 0.06f);
+            }
+            return limbs;
         }
 
         /// <summary>

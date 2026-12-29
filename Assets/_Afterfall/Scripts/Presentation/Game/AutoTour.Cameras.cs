@@ -42,7 +42,11 @@ namespace Afterfall.Presentation
                     ChunkContent c = layout.IsChunked ? layout.GetChunk(x, z) : null;
                     if (c == null) continue;
                     foreach ((Vec3 point, float _) in c.TownLamps) Stand(point, ChunkContent.Kerb.Lamp);
-                    foreach ((Vec3 point, float _, ChunkContent.Kerb detail) in c.StreetSides) Stand(point, detail);
+                    foreach ((Vec3 point, float yaw, ChunkContent.Kerb detail) in c.StreetSides)
+                    {
+                        Stand(point, detail);
+                        if (detail == ChunkContent.Kerb.Signal && Vec3.DistanceXZ(point, at) < radius + 14f) Mast(point.ToUnity(), Quaternion.Euler(0f, yaw, 0f) * Vector3.right);
+                    }
                 }
             if (layout.Chunks is BasinWorld basin)
                 foreach (TransitStop stop in basin.Stops)
@@ -59,6 +63,14 @@ namespace Afterfall.Presentation
                 }
             foreach (Afterfall.Domain.Colony.ColonistState c in gc.Session.World.Colonists.Values)
                 if (Vec3.DistanceXZ(c.Position, at) < radius && !gc.Session.Colony.IsHidden(c)) Bystander.Add(c.Position.ToUnity());
+
+            // The lights of the great crossing hang from an arm over the lanes, right where a camera would look down from.
+            void Mast(Vector3 foot, Vector3 over)
+            {
+                for (float share = 0.2f; share < 0.9f; share += 0.2f) Uprights.Add(new Upright { Foot = foot + over * (share * 4.95f), Crown = 0.5f, Low = 5f, Top = 5.7f });
+                Uprights.Add(new Upright { Foot = foot + over * 4.95f, Crown = 0.55f, Low = 4.5f, Top = 6f });
+                Uprights.Add(new Upright { Foot = foot + over * 13.24f, Post = 0.35f, Top = 2.5f });
+            }
 
             void Stand(Vec3 point, ChunkContent.Kerb kind)
             {

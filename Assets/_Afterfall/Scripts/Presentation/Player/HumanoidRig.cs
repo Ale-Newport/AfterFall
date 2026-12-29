@@ -118,6 +118,10 @@ namespace Afterfall.Presentation
         private float _deathT;
         private bool _dead;
         private float _crouch;
+
+        /// <summary>How much farther out either foot stands crouched than upright (m).</summary>
+        private const float CrouchWide = 0.03f;
+
         private float _air;
         private string _heldItem = "";
         private bool _heldOpen;
@@ -507,7 +511,7 @@ namespace Afterfall.Presentation
             pose.HeadRot = new Vector3(-(pose.PelvisRot.x + pose.ChestRot.x) * 0.75f - breath * 0.5f, -(pose.PelvisRot.y + pose.ChestRot.y) * 0.8f + Mathf.Sin(_time * 0.31f) * 1.1f * idle, 0f);
 
             // Feet: stance moves the foot back under the body, swing lifts it forward.
-            float spread = _hipX + 0.01f + _crouch * 0.03f;
+            float spread = _hipX + 0.01f + _crouch * CrouchWide;
             float zl = amp * s + _crouch * 0.07f, zr = -amp * s - _crouch * 0.05f;
             pose.FootL = new Vector3(-spread, CharacterLayout.AnkleY + lift * Mathf.Max(0f, c), zl);
             pose.FootR = new Vector3(spread, CharacterLayout.AnkleY + lift * Mathf.Max(0f, -c), zr);

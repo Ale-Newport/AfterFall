@@ -40,6 +40,8 @@ namespace Afterfall.Presentation
                 yield break;
             }
             Audio.PlayAt("extinguisher", Player.transform.position + Player.transform.forward * 0.6f + Vector3.up, 1f);
+            // The arm stays out for that long, and the extinguisher in the hand until the arm is back.
+            Player.HoldInUse(itemId, SpraySeconds + BodyActions.Duration(BodyAction.Reach) * 0.33f);
             // The powder shoots out for most of a second, slows, billows and settles over what burnt.
             float start = Time.time, next = 0f;
             for (float t = 0f; t < SpraySeconds; t = Time.time - start)

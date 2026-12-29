@@ -89,6 +89,9 @@ namespace Afterfall.Presentation
         /// <summary>Which way the fingers leave a palm now (world), however far they are closed.</summary>
         public Vector3 FingerDirection(bool right) => (right ? _wristR : _wristL).TransformDirection(FingersLocal(right));
 
+        /// <summary>How far a hand is bent against its forearm now (degrees): a wrist does not go much beyond 60.</summary>
+        public float WristBend(bool right) => Vector3.Angle(FingerDirection(right), -(right ? _foreR : _foreL).up);
+
         private Vector3 PalmLocal(bool right) => _skin != null ? (right ? _skin.PalmR : _skin.PalmL) : (right ? Vector3.left : Vector3.right);
         private Vector3 FingersLocal(bool right) => _skin != null ? (right ? _skin.FingersR : _skin.FingersL) : Vector3.down;
 
@@ -288,6 +291,8 @@ namespace Afterfall.Presentation
             Vector3 along = fore.TransformDirection(Vector3.down);
             Vector3 medial = _chest.TransformDirection(right ? Vector3.left : Vector3.right);
             if (Aim(right, along, medial, out Quaternion r)) relaxed = r;
+            // A fist strikes with the wrist nearly straight, however far the elbow is still bent.
+            if (_act == BodyAction.Punch) hold.Fingers = Vector3.Slerp(along, hold.Fingers, 0.3f);
             Quaternion desired = relaxed;
             if (weight > 0.001f && hold.Oriented && Aim(right, hold.Fingers, hold.Palm, out Quaternion h))
                 desired = Quaternion.Slerp(relaxed, h, weight);

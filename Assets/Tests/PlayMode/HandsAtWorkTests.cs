@@ -1,10 +1,13 @@
+using System.Collections.Generic;
+using Afterfall.Domain.Corpses;
+using Afterfall.Persistence;
 using Afterfall.Presentation;
 using NUnit.Framework;
 using UnityEngine;
 
 namespace Afterfall.Tests.PlayMode
 {
-    /// <summary>Hands at the water and at a fire: at the contact they are where the effect comes from, whichever way the ground lies.</summary>
+    /// <summary>Hands at the water, at a fire and on another body: at the contact they are where the effect comes from, and no wrist is bent as none can be.</summary>
     public class HandsAtWorkTests
     {
         private const float Dt = 1f / 60f;
@@ -64,6 +67,115 @@ namespace Afterfall.Tests.PlayMode
             rig.PlayAction(BodyAction.Kindle, kindling);
             Until(rig, BodyAction.Kindle, BodyActions.Contact(BodyAction.Kindle));
             foreach (bool right in new[] { false, true }) Assert.Less(Vector3.Distance(rig.GripPoint(right), kindling), 0.17f, right ? "right" : "left");
+        });
+
+        /// <summary>A long gun or a shaft lies across in a shove: held as in the aim, both hands would be bent back square to the arms.</summary>
+        [Test]
+        public void ShovingWithALongThingAcross_TheWristsAreNearlyStraight([Values("shotgun", "hunting_rifle", "shovel", "sledgehammer")] string item) => With((rig, body) =>
+        {
+            Take(rig, item);
+            Vector3 chest = body.TransformPoint(new Vector3(0f, 1.25f, 0.7f));
+            rig.PlayAction(BodyAction.Shove, chest);
+            Until(rig, BodyAction.Shove, BodyActions.Contact(BodyAction.Shove));
+            foreach (bool right in new[] { false, true })
+            {
+                Assert.Less(rig.WristBend(right), 45f, right ? "right" : "left");
+                Assert.Less(Vector3.Distance(rig.GripPoint(right), chest), 0.4f, (right ? "right" : "left") + " before the chest that is pushed");
+            }
+            NeverBentBack(rig, 60f);
+        });
+
+        /// <summary>What is short points back past the shoulder in the fist, which lies round it as the arm comes to it.</summary>
+        [Test]
+        public void ShovingWithSomethingInTheFist_TheWristIsNotBentBack([Values("pistol", "baseball_bat", "metal_axe")] string item) => With((rig, body) =>
+        {
+            Take(rig, item);
+            Vector3 chest = body.TransformPoint(new Vector3(0f, 1.25f, 0.7f));
+            rig.PlayAction(BodyAction.Shove, chest);
+            Until(rig, BodyAction.Shove, 0.1f);
+            NeverBentBack(rig, 60f);
+        });
+
+        private static void Take(HumanoidRig rig, string item)
+        {
+            rig.SetHeldItem(ContentJson.Load(ContentJson.FromLookup(name => Resources.Load<TextAsset>("Content/" + name)?.text)).Items.Get(item));
+            for (int i = 0; i < 60; i++) rig.Animate(0f, false, true, Dt);
+        }
+
+        /// <summary>The right wrist from here to the end of the action.</summary>
+        private static void NeverBentBack(HumanoidRig rig, float most)
+        {
+            BodyAction action = rig.Action;
+            for (int i = 0; i < 240 && rig.Action == action; i++)
+            {
+                Assert.Less(rig.WristBend(true), most, $"{rig.ActionProgress:0.00} of the way through");
+                rig.Animate(0f, false, true, Dt);
+            }
+            Assert.AreNotEqual(action, rig.Action, "it came to its end");
+        }
+
+        [Test]
+        public void AFist_StrikesWithAStraightWrist_AndStopsAtTheFace([Values(false, true)] bool left) => With((rig, body) =>
+        {
+            var other = new GameObject("Struck");
+            try
+            {
+                other.transform.SetPositionAndRotation(body.TransformPoint(new Vector3(0f, 0f, 0.95f)), body.rotation * Quaternion.Euler(0f, 180f, 0f));
+                HumanoidRig foe = HumanoidRig.Create(other.transform, new HumanoidRig.Palette { Model = "infected_m1", Turned = true, Skin = Color.gray, Shirt = Color.gray, Accent = Color.gray, Pants = Color.gray }, true);
+                for (int i = 0; i < 30; i++)
+                {
+                    rig.Animate(0f, false, true, Dt);
+                    foe.Animate(0f, false, true, Dt);
+                }
+                rig.Backhand = left;
+                rig.PlayAction(BodyAction.Punch, foe.StruckAt(BodyAction.Punch, body.position));
+                Until(rig, BodyAction.Punch, BodyActions.Contact(BodyAction.Punch));
+                Assert.Less(rig.WristBend(!left), 25f);
+                Assert.That(Vector3.Distance(rig.GripPoint(!left), foe.HeadCentre), Is.InRange(0.092f, 0.13f), "nearer to the middle of the head the knuckles are in the face, farther off they do not touch it");
+            }
+            finally
+            {
+                Object.DestroyImmediate(other);
+            }
+        });
+
+        /// <summary>
+        /// The rule by which the place beside a body is chosen knows how the one who kneels there stands, whether they search it or lay
+        /// wood round it, walked up to it or sneaked; when the pose changes, the rule has to.
+        /// </summary>
+        [Test]
+        public void WhoeverKneelsAtABody_StandsAsTheRuleSays([Values(false, true)] bool works, [Values(false, true)] bool sneaks) => With((rig, body) =>
+        {
+            for (int i = 0; i < 30; i++) rig.Animate(0f, sneaks, true, Dt);
+            rig.KneelsToWork = works;
+            if (works) rig.PlayAction(BodyAction.Harvest, body.TransformPoint(new Vector3(0f, 0.15f, 0.56f)));
+            for (int i = 0; i < 240 && !(works ? rig.ActionProgress >= 0.5f : i >= 60); i++)
+            {
+                if (!works) rig.Stoop();
+                rig.Animate(0f, sneaks, true, Dt);
+            }
+            List<KneelRules.Limb> limbs = rig.LimbsIn(body);
+            KneelRules.Limb leftShin = limbs[4], rightShin = limbs[9];
+            void Lies(Afterfall.Core.Vec3 at, Afterfall.Core.Vec3 rule, string what) => Assert.Less(Afterfall.Core.Vec3.DistanceXZ(at, rule), 0.07f, $"{what} at {at.X:0.00}, {at.Z:0.00}");
+            Lies(leftShin.To, KneelRules.Heel, "the left foot");
+            Lies(rightShin.From, KneelRules.Knee, "the right knee");
+            Lies(rightShin.To, KneelRules.Ankle, "the right ankle");
+            Assert.That(rightShin.From.Y, Is.InRange(0.04f, 0.16f), "that knee is on the ground, and not in it");
+            Assert.Greater(leftShin.From.Y, 0.3f, "and the other is not");
+        });
+
+        /// <summary>Whoever sneaks up to something low goes down to it from there, and no farther than somebody who walked.</summary>
+        [Test]
+        public void LowWork_KeepsTheKneesOutOfTheGround([Values(BodyAction.PickUp, BodyAction.Harvest, BodyAction.Search, BodyAction.Treat, BodyAction.Kindle, BodyAction.Dip)] BodyAction action, [Values(false, true)] bool sneaks) => With((rig, body) =>
+        {
+            for (int i = 0; i < 30; i++) rig.Animate(0f, sneaks, true, Dt);
+            rig.PlayAction(action, body.TransformPoint(new Vector3(0f, action == BodyAction.Treat ? 0.5f : 0.15f, action == BodyAction.Treat ? 0.3f : 0.5f)));
+            for (int i = 0; i < 240 && rig.Action == action; i++)
+            {
+                rig.Animate(0f, sneaks, true, Dt);
+                List<KneelRules.Limb> limbs = rig.LimbsIn(body);
+                foreach (int shin in new[] { 4, 9 }) Assert.Greater(limbs[shin].From.Y, 0.04f, $"a knee at {rig.ActionProgress:0.00} of the way through");
+            }
         });
     }
 }

@@ -264,6 +264,12 @@ namespace Afterfall.Presentation
             return Blend(b, a, _actWeight);
         }
 
+        /// <summary>
+        /// The height of the hips for low work, <paramref name="under"/> metres under where they are upright. Whoever sneaks up to it is
+        /// partly down already: as far down again, the knees would be in the ground.
+        /// </summary>
+        private static float Hips(Pose b, float under) => Mathf.Min(b.Pelvis.y, CharacterLayout.PelvisY - under);
+
         /// <summary>Envelope of a one-shot action: rises over <paramref name="rise"/>, holds, falls over the last <paramref name="fall"/>.</summary>
         private static float Env(float t, float rise, float fall) => Ease(t / rise) * (1f - Ease((t - (1f - fall)) / fall));
 
@@ -348,7 +354,7 @@ namespace Afterfall.Presentation
                     p.ChestRot.x = b.ChestRot.x + stoop + breath;
                     p.PelvisRot.x = b.PelvisRot.x + stoop * 0.35f;
                     p.HeadRot.x = 8f;
-                    p.Pelvis.y = b.Pelvis.y - Mathf.Clamp((0.85f - tg.y) * 0.5f, 0f, 0.3f);
+                    p.Pelvis.y = Hips(b, Mathf.Clamp((0.85f - tg.y) * 0.5f, 0f, 0.3f));
                     float c = t * Mathf.PI * 2f;
                     AimArm(ref p, true, tg + new Vector3(0.08f + Mathf.Sin(c) * 0.08f, Mathf.Cos(c) * 0.05f, Mathf.Cos(c * 0.5f) * 0.06f));
                     AimArm(ref p, false, tg + new Vector3(-0.2f - Mathf.Sin(c + 1.6f) * 0.08f, -Mathf.Cos(c + 1.6f) * 0.05f, Mathf.Sin(c) * 0.05f));
@@ -360,7 +366,7 @@ namespace Afterfall.Presentation
                     Vector3 tg = ActionTarget(0.12f, 0.45f);
                     float high = Mathf.Clamp01((tg.y - 0.12f) / 0.4f);
                     Pose low = b;
-                    low.Pelvis = new Vector3(b.Pelvis.x, b.Pelvis.y - Mathf.Lerp(0.42f, 0.24f, high), b.Pelvis.z - 0.06f);
+                    low.Pelvis = new Vector3(b.Pelvis.x, Hips(b, Mathf.Lerp(0.42f, 0.24f, high)), b.Pelvis.z - 0.06f);
                     low.PelvisRot = new Vector3(Mathf.Lerp(18f, 12f, high), b.PelvisRot.y, 0f);
                     low.ChestRot = new Vector3(Mathf.Lerp(34f, 26f, high), 0f, 0f);
                     low.HeadRot = new Vector3(-6f, 0f, 0f);
@@ -413,7 +419,7 @@ namespace Afterfall.Presentation
                     Pose work = b;
                     if (low)
                     {
-                        work.Pelvis = new Vector3(b.Pelvis.x, b.Pelvis.y - 0.3f, b.Pelvis.z - 0.05f);
+                        work.Pelvis = new Vector3(b.Pelvis.x, Hips(b, 0.3f), b.Pelvis.z - 0.05f);
                         work.PelvisRot = new Vector3(14f, b.PelvisRot.y, 0f);
                         work.ChestRot = new Vector3(30f, 0f, 0f);
                         work.FootL = new Vector3(b.FootL.x - 0.05f, CharacterLayout.AnkleY, 0.16f);
@@ -555,7 +561,7 @@ namespace Afterfall.Presentation
                 case BodyAction.Repair:
                 {
                     Pose low = b;
-                    low.Pelvis = new Vector3(b.Pelvis.x, b.Pelvis.y - (act == BodyAction.Harvest ? 0.4f : 0.22f), b.Pelvis.z - 0.04f);
+                    low.Pelvis = new Vector3(b.Pelvis.x, Hips(b, act == BodyAction.Harvest ? 0.4f : 0.22f), b.Pelvis.z - 0.04f);
                     low.PelvisRot = new Vector3(16f, b.PelvisRot.y, 0f);
                     low.ChestRot = new Vector3(26f, 0f, 0f);
                     low.HeadRot = new Vector3(4f, 0f, 0f);
@@ -563,6 +569,7 @@ namespace Afterfall.Presentation
                     low.FootR = new Vector3(b.FootR.x + 0.05f, CharacterLayout.AnkleY, -0.1f);
                     low.FootPitchL = 0f;
                     low.FootPitchR = 25f;
+                    if (KneelsToWork && act == BodyAction.Harvest) low = OnOneKnee(b);
                     float c = t * Mathf.PI * 2f;
                     Vector3 work = act == BodyAction.Repair && _actHasTarget ? ActionTarget(0.7f, 0.5f) : LowTarget();
                     AimArm(ref low, true, work + new Vector3(0.1f, Mathf.Sin(c * 2f) * 0.04f, Mathf.Cos(c) * 0.05f));
