@@ -763,7 +763,9 @@ namespace Afterfall.Presentation
             bool hasKey = s.Player.Inventory.HasTagged(DoorRules.KeyItem, flat3.LockId);
             Check(counterWindow != null && hasKey && reachedAgain, $"Found the key to {flat3.LockId} behind the shop counter (Take all; the hand reached in for it)");
             Structure shelf = Fixture("shop:shelf1");
-            StandAndLook(gc, StandSpot(gc, shelf), shelf.Position.ToUnity() + Vector3.up);
+            // Beside its closed end where there is room: they go round the corner before they reach in.
+            Vector3 end = shelf.Position.ToUnity() + Quaternion.Euler(0f, shelf.Yaw, 0f) * Vector3.right * (s.Content.Building(shelf.DefId).SizeX * 0.5f + 0.5f);
+            StandAndLook(gc, SafeGround.Fits(end + Vector3.up * 0.05f) ? end : StandSpot(gc, shelf), shelf.Position.ToUnity() + Vector3.up);
             yield return null;
             yield return ReachInto(gc, shelf, "the shop's shelf", "52b_hand_on_the_shelf");
             gc.Ui.CloseWindow();
@@ -1108,7 +1110,8 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Uses a piece of furniture that holds things (as E does) and measures the right hand against its
-        /// take point at the reach's contact: on the top of a table or counter, on a shelf inside a tall one.
+        /// take point at the reach's contact: on the top of a table or counter, on a shelf inside a tall one, before whose
+        /// front the survivor stands by then, wherever they came from.
         /// </summary>
         private IEnumerator ReachInto(GameController gc, Structure st, string label, string capture)
         {
@@ -1124,13 +1127,16 @@ namespace Afterfall.Presentation
             Vector3 point = view.TakePoint(gc.Player.transform.position);
             float stood = Vector3.Distance(Flat(gc.Player.transform.position), Flat(point));
             view.Interact(gc);
+            bool atOnce = gc.Ui.WindowOpen;
             yield return UntilContact(gc, BodyAction.Reach);
+            point = gc.Player.TakesFrom;
+            bool before = !view.FromFront || view.Gets(gc.Player.transform.position, point);
             float gap = Vector3.Distance(gc.Player.Rig.GripPoint(true), point);
             float palm = Vector3.Angle(gc.Player.Rig.PalmDirection(true), Vector3.down);
             float walked = Vector3.Distance(Flat(gc.Player.transform.position), Flat(point));
             yield return FromBeside(gc, point, 1.9f, 0.3f, 1.5f, capture);
-            bool ok = gc.Ui.WindowOpen && gap < 0.08f && palm < 40f;
-            Check(ok, $"Opened {label}: stepped from {stood:0.0} m to {walked:0.0} m, the hand on it {point.y - st.Position.ToUnity().y:0.00} m up at the contact moment ({gap * 100f:0} cm, the palm {palm:0}° from down)");
+            bool ok = atOnce && gc.Ui.WindowOpen && before && gap < 0.08f && palm < 40f;
+            Check(ok, $"Opened {label} at once: stepped from {stood:0.0} m to {walked:0.0} m, {(before ? "before" : "NOT BEFORE")} its front, the hand on it {point.y - st.Position.ToUnity().y:0.00} m up at the contact moment ({gap * 100f:0} cm, the palm {palm:0}° from down)");
             if (!ok)
                 Line($"  take point {point}, survivor {gc.Player.transform.position} facing {gc.Player.transform.eulerAngles.y:0}°, hand {gc.Player.Rig.GripPoint(true)}, " +
                      $"{label} at {view.transform.position} yaw {view.transform.eulerAngles.y:0}° scale {view.transform.lossyScale}, action {gc.Player.Rig.Action} {gc.Player.Rig.ActionProgress:0.00}, {gc.Player.Rig.HandIkState}");

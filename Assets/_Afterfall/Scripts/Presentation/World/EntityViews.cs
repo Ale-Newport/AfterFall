@@ -248,32 +248,6 @@ namespace Afterfall.Presentation
         public bool PrimaryHarvests => false;
         public Vector3 FocusPoint => transform.position + Vector3.up * Mathf.Max(0.5f, Def.SizeY * 0.5f);
 
-        /// <summary>Pieces at most this tall are taken from on top (tables, counters, desks, crates); taller ones at a shelf inside.</summary>
-        private const float TopReachHeight = 1.3f;
-
-        /// <summary>
-        /// Where a hand takes something kept in this piece of furniture, from <paramref name="from"/>, worked
-        /// out on its footprint (furniture is modelled about its base centre, the open side toward +z): on its
-        /// top, 14 cm in from the edge nearest the survivor, for a table, counter, desk, sink or crate; in
-        /// through the front at about a metre up (a shelf at waist to chest height) for a bookcase, store
-        /// shelf, locker, wardrobe or fridge.
-        /// </summary>
-        public Vector3 TakePoint(Vector3 from)
-        {
-            float hx = Mathf.Max(0.05f, Def.SizeX * 0.5f), hz = Mathf.Max(0.05f, Def.SizeZ * 0.5f), top = Def.SizeY;
-            Vector3 l = transform.InverseTransformPoint(from);
-            Vector3 p;
-            if (top <= TopReachHeight)
-            {
-                // The nearest point of the top's outline, moved in toward its middle.
-                p = new Vector3(Mathf.Clamp(l.x, -hx, hx), 0f, Mathf.Clamp(l.z, -hz, hz));
-                p = Vector3.MoveTowards(p, Vector3.zero, Mathf.Min(0.14f, Mathf.Min(hx, hz)));
-                p.y = top + 0.03f;
-            }
-            else p = new Vector3(Mathf.Clamp(l.x, -hx + 0.2f, hx - 0.2f), Mathf.Clamp(1.0f, 0.3f, top - 0.3f), hz - 0.14f);
-            return transform.TransformPoint(p);
-        }
-
         public void CacheParts()
         {
             _engine = _fire = _lampHead = _indicator = _soil = _leaf = null;
@@ -500,6 +474,7 @@ namespace Afterfall.Presentation
             _furnitureModel = null;
             if (!content.Items.TryGet(_furnitureItem, out ItemDefinition item) || item.Furniture == null) return;
             FurnitureStats f = item.Furniture;
+            _setDown = item;
             _furnitureModel = new GameObject("Furniture");
             _furnitureModel.layer = Layers.Structure;
             _furnitureModel.transform.SetParent(transform, false);
@@ -828,7 +803,8 @@ namespace Afterfall.Presentation
             if (s.Storage != null && s.StorageLocked && !gc.Session.CanAccess(s.Storage.Id, out string shut))
             {
                 // A tug at the padlock, and what it needs.
-                gc.Player.Act(BodyAction.Reach, TakePoint(gc.Player.transform.position));
+                if (FromFront) gc.Player.TakeFrom(this, false);
+                else gc.Player.Act(BodyAction.Reach, TakePoint(gc.Player.transform.position));
                 gc.Toast(shut, Severity.Warning);
                 return;
             }
@@ -836,10 +812,10 @@ namespace Afterfall.Presentation
             {
                 // Step up to it and put a hand on the shelf or the top, then search there; each thing
                 // taken out is reached for again.
-                gc.Player.TakeFrom(TakePoint(gc.Player.transform.position), true);
+                gc.Player.TakeFrom(this, true);
                 gc.Ui.OpenContainer(s.Storage.Id, StorageName(s), () =>
                 {
-                    if (this != null) gc.Player.TakeFrom(TakePoint(gc.Player.transform.position), true);
+                    if (this != null) gc.Player.TakeFrom(this, true);
                 });
             }
             else if (s.Machine != null || s.Generator != null || s.Battery != null || s.Heater != null) gc.Ui.OpenMachine(s.Id);

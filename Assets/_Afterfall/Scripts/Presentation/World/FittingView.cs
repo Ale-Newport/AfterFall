@@ -97,6 +97,18 @@ namespace Afterfall.Presentation
         }
 
         public Vector3 FocusPoint => transform.position;
+
+        /// <summary>
+        /// Where a hand takes something kept in it, from <paramref name="from"/>: on the top of a low piece, near the edge; at the
+        /// nearest place on the outside of a tall one, whose doors stay shut.
+        /// </summary>
+        public Vector3 TakePoint(Vector3 from)
+        {
+            if (!TryGetComponent(out BoxCollider box)) return FocusPoint;
+            var f = new Art.FurnitureFigures(box.size.x, box.size.z, box.size.y, false, false);
+            System.Numerics.Vector3 foot = (box.center - Vector3.up * box.size.y * 0.5f).ToNumerics(), here = transform.InverseTransformPoint(from).ToNumerics() - foot;
+            return transform.TransformPoint(((f.FromFront ? Art.FurnitureReach.Outside(f, here) : Art.FurnitureReach.OnTop(f, here)) + foot).Local());
+        }
         public bool HoldToInteract => false;
         public bool PrimaryHarvests => false;
         public void InteractHeld(GameController gc, float dt) { }
@@ -104,10 +116,10 @@ namespace Afterfall.Presentation
         public void Interact(GameController gc)
         {
             if (!isActiveAndEnabled || !gc.InSight(this, FocusPoint)) return;
-            Use(gc, Kind, Key, FocusPoint);
+            Use(gc, Kind, Key, FocusPoint, this);
         }
 
-        internal static void Use(GameController gc, string kind, string key, Vector3 point)
+        internal static void Use(GameController gc, string kind, string key, Vector3 point, FittingView piece = null)
         {
             // A bed or a sofa: a moment's rest or a night's sleep, as the player chooses.
             if (GameSession.TrySpotOn(kind, point.ToSim(), out SleepSpot spot))
@@ -125,9 +137,11 @@ namespace Afterfall.Presentation
             if (!result.Ok) return;
             if (store != null)
             {
-                gc.Player.TakeFrom(point, true);
                 var origin = point.ToSim();
-                gc.Ui.OpenContainer(store.Id, FittingNames.Title(kind), () => gc.Player.TakeFrom(origin.ToUnity(), true));
+                gc.Player.TakeFrom(At(), true);
+                gc.Ui.OpenContainer(store.Id, FittingNames.Title(kind), () => gc.Player.TakeFrom(At(), true));
+
+                Vector3 At() => piece != null ? piece.TakePoint(gc.Player.transform.position) : origin.ToUnity();
                 return;
             }
             gc.Player.Act(BodyAction.Reach, point);

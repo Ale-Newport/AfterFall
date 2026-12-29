@@ -71,6 +71,8 @@ namespace Afterfall.Presentation
                 walk = Mathf.Min(way / ApproachSpeed, 2.5f);
                 _approachTo = spot;
                 _approachBy = by.HasValue ? corner : (Vector3?)null;
+                _approachThen = null;
+                _facesWay = false;
                 _approachSpeed = way / Mathf.Max(0.05f, walk);
                 _approachUntil = Time.time + walk + 0.4f;
             }
@@ -114,7 +116,7 @@ namespace Afterfall.Presentation
             float way = Vector3.Distance(transform.position, spot);
             if (way < near) return 0f;
             float walk = Mathf.Min(way / ApproachSpeed, 1.5f);
-            _approachBy = null;
+            _approachBy = _approachThen = null;
             _approachTo = spot;
             _approachSpeed = way / Mathf.Max(0.05f, walk);
             _approachUntil = Time.time + walk + 0.25f;
