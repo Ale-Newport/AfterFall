@@ -146,7 +146,7 @@ Shader "Afterfall/House Pane"
                     wall.relief = half2(0.0h, 0.0h);
                     AfterfallCityWall(wall, surface, normalWS);
                 }
-                else if (mapped) normalWS = AfterfallPaneNormal(input.map.xy, face);
+                else if (mapped) normalWS = code >= 128u ? AfterfallShopPaneNormal(input.map.xy, face) : AfterfallPaneNormal(input.map.xy, face);
 
                 InputData inputData = (InputData)0;
                 inputData.positionWS = input.positionWS;

@@ -95,7 +95,8 @@ namespace Afterfall.Presentation
         private static int Trade(StreetFront front) =>
             front.Trade == GroundTrade.Cafe ? 1 : front.Trade == GroundTrade.Pub ? 2 : front.Trade == GroundTrade.Lobby ? 3 : front.Trade == GroundTrade.Market ? 4 : 0;
 
-        private static float GlassCode(StreetFront front, int hours) => ((Trade(front) << 3) | (hours << 6)) / 255f;
+        // papers: old posters on some of the panes, which only those have that never give way to a real window.
+        private static float GlassCode(StreetFront front, int hours, bool papers = false) => ((Trade(front) << 3) | (hours << 6) | (papers ? 2 : 0)) / 255f;
 
         private static void Pane(MeshBuilder glass, int style, float width, float depth, float x0, float x1, float y0, float y1) =>
             Facades.Piece(glass, style, false, width, depth, 0, x0, x1, y0, y1, Lift);
@@ -124,6 +125,13 @@ namespace Afterfall.Presentation
             pane.Color = new Color(1f, 1f, 1f, Facades.ShopPane(Trade(front), Hours(front, style)));
             foreach (float bay in front.Bays)
                 if (Mathf.Abs(bay - along) < 0.1f) Panes(pane, front, style, width, depth, bay);
+        }
+
+        /// <summary>The outer face of the glass that takes their place, <paramref name="lift"/> metres out of the wall: each piece of it hangs as they do.</summary>
+        internal static void Glass(MeshBuilder glass, StreetFront front, int style, float width, float depth, float x0, float x1, float y0, float y1, float lift)
+        {
+            glass.Color = new Color(1f, 1f, 1f, Facades.ShopPane(Trade(front), Hours(front, style)));
+            Facades.Piece(glass, style, false, width, depth, 0, x0, x1, y0, y1, lift);
         }
 
         /// <summary>The same where the glass is gone, <paramref name="lift"/> metres out of the wall: the shop without a pane before it.</summary>
@@ -196,7 +204,13 @@ namespace Afterfall.Presentation
                 Box(paint, bay - Half, bay + Half, 2.6f, 2.66f, 0f, 0.11f);
                 Box(paint, bay - Half, bay + Half, Head, 3.13f, 0f, 0.13f);
                 // The side lights.
-                if (!Wide(front, bay)) SideLights(glass, style, width, depth, bay);
+                if (!Wide(front, bay))
+                {
+                    // The newest coast has real windows behind these as well, which from afar is not known here.
+                    glass.Color = new Color(1f, 1f, 1f, GlassCode(front, hours, !hillside));
+                    SideLights(glass, style, width, depth, bay);
+                    glass.Color = new Color(1f, 1f, 1f, GlassCode(front, hours));
+                }
                 if (!front.HasWindow(bay)) Pane(glass, style, width, depth, bay - 0.77f, bay + 0.77f, Sill, Head);
                 else if (!front.TallFront)
                 {

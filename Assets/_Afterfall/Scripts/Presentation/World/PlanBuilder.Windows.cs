@@ -68,7 +68,9 @@ namespace Afterfall.Presentation
                 {
                     Before(kit, p, w, o, pc, cloth, false);
                     float start = w.AlongX ? Mathf.Min(w.X0, w.X1) : Mathf.Min(w.Z0, w.Z1), lift = (GlassThick - w.Thickness) * 0.5f;
-                    Facades.Pane(glass, Frontage.Style(p), Offices(p), p.Width, p.Depth, Facades.SideOf(w.AlongX, way), start + pc.U0, start + pc.U1, pc.V0, pc.V1, lift, o.Bottom < 0.75f, cloth);
+                    StreetFront front = ShopOf(kit, p, w, start + o.Center);
+                    if (front != null) Shopfront.Glass(glass, front, Frontage.Style(p), p.Width, p.Depth, start + pc.U0, start + pc.U1, pc.V0, pc.V1, lift);
+                    else Facades.Pane(glass, Frontage.Style(p), Offices(p), p.Width, p.Depth, Facades.SideOf(w.AlongX, way), start + pc.U0, start + pc.U1, pc.V0, pc.V1, lift, o.Bottom < 0.75f, cloth);
                     glass.Color = Color.white;
                 }
                 range.RoomCount = pane.VertexCount - range.Room;

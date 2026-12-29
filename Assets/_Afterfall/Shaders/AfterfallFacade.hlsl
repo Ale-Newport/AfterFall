@@ -244,6 +244,13 @@ float3 AfterfallPaneNormal(float2 m, float3 N)
     return AfterfallPaneNormalIn(float2(m.x, cell.y * AF_BAY + p.y), p, cell, (tall ? 3.05 : 2.45) - 0.425, N, normalize(cross(float3(0.0, 1.0, 0.0), N)));
 }
 
+// The same for a shop's front, whose glass is in pieces of 0.9 m.
+float3 AfterfallShopPaneNormal(float2 m, float3 N)
+{
+    float4 pane = AfterfallCityRandom((int)floor(m.x / 0.9), 5, 31);
+    return normalize(N + cross(float3(0.0, 1.0, 0.0), N) * ((pane.z - 0.5) * 0.02) + float3(0.0, (pane.w - 0.5) * 0.014, 0.0));
+}
+
 struct AfterfallWallInput
 {
     int mode;
@@ -325,18 +332,17 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
             return;
         }
         half view = (half)saturate(into / max(length(V), 1e-3));
-        half fresnel = 0.07h + 0.93h * pow(1.0h - view, 5.0h);
-        // Old posters and dust on some panes.
+        // Old posters on some of the panes that stay as they are (Shopfront.GlassCode), and as little dust as on the real glass.
         float4 pane = AfterfallCityRandom((int)floor(m.x / 0.9), 5, 31);
         float2 paper = float2(frac(m.x / 0.9) - 0.5, m.y - 1.25 - 0.5 * pane.y);
-        bool poster = pane.x < 0.12 && abs(paper.x) < 0.26 && abs(paper.y) < 0.3;
-        half dust = (half)(0.03 + 0.05 * AfterfallCityNoise(m * float2(1.7, 2.9)));
-        s.albedo = poster ? lerp(half3(0.42h, 0.38h, 0.29h), half3(0.3h, 0.08h, 0.05h), (half)step(0.12, paper.y)) : half3(0.075h, 0.08h, 0.08h);
+        bool poster = (code & 2u) != 0u && pane.x < 0.12 && abs(paper.x) < 0.26 && abs(paper.y) < 0.3;
+        half dust = (half)(0.005 + 0.015 * AfterfallCityNoise(m * float2(1.7, 2.9)));
+        s.albedo = poster ? lerp(half3(0.42h, 0.38h, 0.29h), half3(0.3h, 0.08h, 0.05h), (half)step(0.12, paper.y)) : AF_PANE_F0;
         s.metallic = poster ? 0.0h : 1.0h;
-        s.smoothness = poster ? 0.1h : 0.93h;
+        s.smoothness = poster ? 0.1h : AF_PANE_SMOOTH;
         s.occlusion = 1.0h;
-        s.emission = poster ? lamp * 0.05h : inside * (1.0h - fresnel) + day * dust;
-        normalWS = normalize(N + T * ((pane.z - 0.5) * 0.02) + float3(0.0, (pane.w - 0.5) * 0.014, 0.0));
+        s.emission = poster ? lamp * 0.05h : inside * (1.0h - AfterfallMirrored(view)) + day * dust;
+        normalWS = AfterfallShopPaneNormal(m, N);
         return;
     }
 
