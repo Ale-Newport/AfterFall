@@ -71,7 +71,7 @@ namespace Afterfall.Tests.EditMode
         /// <summary>How much of the ground is paved at a place that no paving covers: between these lots and the pavements of these streets.</summary>
         private static float Leftover(float x, float z, IEnumerable<PavedLot> lots, IEnumerable<StreetSegment> streets)
         {
-            LeftoverGround ground = LeftoverGround.None;
+            var ground = new LeftoverGround();
             foreach (PavedLot lot in lots)
             {
                 float beyond = lot.Beyond(x, z, out float towardX, out float towardZ);
@@ -132,6 +132,44 @@ namespace Afterfall.Tests.EditMode
                 Assert.AreEqual(0f, Leftover(x, 6.5f, new PavedLot[0], bend), 1e-4f, $"inside the bend at {x}");
                 Assert.AreEqual(0f, Leftover(x, -6.5f, new PavedLot[0], bend), 1e-4f, $"outside the bend at {x}");
             }
+        }
+
+        // At a corner of the city more than a dozen of them lie around one place, and the next tile hears of the streets in another order.
+        [Test]
+        public void WhatIsLeftOver_IsTheSameInAnyOrder_HoweverMuchLiesAround()
+        {
+            var rng = DeterministicRandom.Derive(7, "leftover");
+            var ground = new LeftoverGround();
+            int paved = 0, open = 0;
+            for (int n = 0; n < 400; n++)
+            {
+                var sides = new List<(float Beyond, float X, float Z)>();
+                for (int i = 0; i < 14; i++)
+                {
+                    double way = rng.NextFloat() * Math.PI * 2.0;
+                    sides.Add((rng.Range(1.4f, 9f), (float)Math.Cos(way), (float)Math.Sin(way)));
+                }
+                float first = -1f;
+                for (int turn = 0; turn < 6; turn++)
+                {
+                    ground.Clear();
+                    foreach (var side in sides) ground.Add(side.Beyond, side.X, side.Z);
+                    float now = ground.Paved(1f);
+                    if (first < 0f) first = now;
+                    Assert.AreEqual(first, now, 1e-5f, "in any order");
+                    for (int i = sides.Count - 1; i > 0; i--)
+                    {
+                        int j = rng.Range(0, i + 1);
+                        (sides[i], sides[j]) = (sides[j], sides[i]);
+                    }
+                }
+                if (first > 0.99f) paved++;
+                else if (first < 0.01f) open++;
+                ground.Clear();
+                Assert.AreEqual(0f, ground.Paved(1f), "nothing of the last place is left");
+            }
+            Assert.Greater(paved, 20);
+            Assert.Greater(open, 60);
         }
 
         // The wedge in front of a pub in Northbridge, between the rounded corners of two lots and the pavement, lay there as wet

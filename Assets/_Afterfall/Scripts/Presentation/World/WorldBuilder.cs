@@ -534,6 +534,7 @@ namespace Afterfall.Presentation
             void Rows(int start, int end)
             {
                 var w = new float[layers];
+                var leftover = new LeftoverGround();
                 // Each writer owns two rows.
                 var fields = layout.Chunks is BasinWorld basin &&
                     (basin.IsCoast || ox >= BasinWorld.BlockSize || oz >= BasinWorld.BlockSize) && size == TileSize
@@ -550,7 +551,7 @@ namespace Afterfall.Presentation
                         float wx = ox + x * cell;
                         Array.Clear(w, 0, layers);
                         int part = (z / block) * across + x / block;
-                        PaintTexel(layout, seed, relief, roads[part], hasPavements ? lots[part] : Array.Empty<PavedLot>(), stamps, x, z, wx, wz, w, fields, woods);
+                        PaintTexel(layout, seed, relief, roads[part], hasPavements ? lots[part] : Array.Empty<PavedLot>(), leftover, stamps, x, z, wx, wz, w, fields, woods);
                         map.Set(x, z, w);
                     }
                 }
@@ -632,7 +633,7 @@ namespace Afterfall.Presentation
             }
         }
 
-        private static void PaintTexel(WorldLayout layout, int seed, Relief relief, Segment[] segs, PavedLot[] lots, Stamps stamps, int sx, int sz, float x, float z, float[] w, PaintBiomes biomes, WoodlandField woods)
+        private static void PaintTexel(WorldLayout layout, int seed, Relief relief, Segment[] segs, PavedLot[] lots, LeftoverGround leftover, Stamps stamps, int sx, int sz, float x, float z, float[] w, PaintBiomes biomes, WoodlandField woods)
         {
             float h = relief.Height(sx), slope = relief.Slope(sx);
             var terrain = layout.Chunks as BasinWorld;
@@ -687,16 +688,16 @@ namespace Afterfall.Presentation
                 float walk = Mathf.Min(Mathf.Min(dx, dz), Mathf.Min(53 - dx, 43 - dz));
                 Over(w, PavingLayer, Mathf.Max(Smooth(3.5f, 2.5f, walk), Smooth(16, 15, Mathf.Max(dx, dz))));
             }
-            PaintRoad(segs, lots, x, z, n3, n4, stamps.Cell, w);
+            PaintRoad(segs, lots, leftover, x, z, n3, n4, stamps.Cell, w);
         }
 
-        private static void PaintRoad(Segment[] segs, PavedLot[] lots, float x, float z, float n3, float n4, float cell, float[] w)
+        private static void PaintRoad(Segment[] segs, PavedLot[] lots, LeftoverGround leftover, float x, float z, float n3, float n4, float cell, float[] w)
         {
             float best = float.MaxValue, paving = 0f, opposite = 0f, towardX = 0f, towardZ = 0f;
             int bi = -1;
             float nearestT = 0f;
             StreetEdge kerb = StreetEdge.Far;
-            LeftoverGround leftover = LeftoverGround.None;
+            leftover.Clear();
             for (int i = 0; i < lots.Length; i++)
             {
                 float beyond = lots[i].Beyond(x, z, out float wayX, out float wayZ);
@@ -742,7 +743,9 @@ namespace Afterfall.Presentation
             // lines, crossings and bays are drawn on the surface (StreetViews): the ground's texels are too coarse.
             float drive = bi >= 0 ? PaintLane(segs[bi], Mathf.Sqrt(best), nearestT, n3, n4, cell, w) : 0f;
             if (paving > 0f) Over(w, PavingLayer, Mathf.Min(1f, paving + opposite) * (1f - drive));
-            Pave(w, leftover.Paved(cell));
+            // A track or a railway that runs through between two pavings stays what it is.
+            bool way = bi >= 0 && segs[bi].Way.Use == StreetUse.Lane;
+            Pave(w, leftover.Paved(cell) * (way ? 1f - StreetEdge.Rim(Mathf.Sqrt(best) - segs[bi].HalfWidth, 0.25f, cell) : 1f));
             // Their edge lies under the middle of the kerb stones (StreetMesher.Section).
             float road = StreetEdge.Rim(kerb.Value - 0.13f, 0.18f, cell);
             if (road > 0f) Over(w, TerrainSurfaces.Asphalt, road);
