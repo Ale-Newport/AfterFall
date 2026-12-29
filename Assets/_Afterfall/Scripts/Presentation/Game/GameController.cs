@@ -1249,6 +1249,18 @@ namespace Afterfall.Presentation
             else Audio.PlayLater(part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox ? "click" : "door", v.ReachPoint(part), 0.6f, ReachFor(v, part, BodyAction.Reach));
         }
 
+        /// <summary>All doors of a vehicle were shut at once: whoever stands in the opening of one steps clear and pulls that one shut.</summary>
+        public void ClearOfDoors(VehicleView v)
+        {
+            for (int door = 0; v != null && Player.Vehicle == null && door < v.Def.Doors; door++)
+            {
+                if (!v.InTheWayOf(door, Player.transform.position, out Vector3 clear)) continue;
+                int shut = door;
+                v.LatchDoor(door, Player.ActFrom(BodyAction.OpenDoor, v.DoorHandle(door), () => v.DoorHold(shut), clear));
+                return;
+            }
+        }
+
         /// <summary>Starts fuel flowing between two ends (pump, tank, jerrycan); the survivor works at it until it stops.</summary>
         public void StartFuel(Afterfall.Services.FuelEnd from, Afterfall.Services.FuelEnd to, VehicleView at, VehicleView.Aimed part)
         {

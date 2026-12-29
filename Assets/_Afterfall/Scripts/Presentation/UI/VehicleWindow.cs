@@ -400,7 +400,10 @@ namespace Afterfall.Presentation.UI
         private void ToggleDoors()
         {
             VehicleState v = Gc.Session.Vehicles.Get(_id);
-            if (v != null) Report(Gc.Session.Vehicles.SetDoorsOpen(_id, v.DoorsOpen == 0));
+            if (v == null) return;
+            bool shut = v.DoorsOpen != 0;
+            Report(Gc.Session.Vehicles.SetDoorsOpen(_id, !shut));
+            if (shut) Gc.ClearOfDoors(Gc.Sync.VehicleViewOf(_id));
         }
 
         private void Move(EntityId from, EntityId to, int slot, bool half)
