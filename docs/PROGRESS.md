@@ -1,5 +1,16 @@
 # Progress log
 
+## December 29, 2026 · The last five repair branches
+
+The first review of the integrated player found two problems the pictures made clear. The fishing line ended in wet gravel, and the camera lost the prize sheep while it turned. A cast now follows the view toward a point with at least 10 cm of water. The tour checks both the water depth and the height of the float, and frames the sheep before and after shearing. At a pump, the hand follows the inventory slot as the first fuel changes the empty can into a filled one.
+
+- **Hands.** Two waypoints around the tip of an open door keep the survivor clear of the car. A search at a tall shelf starts from its open front. Adjusting both arms on the last ladder rungs brought the peak diagnostic error down to 55.2 mm within the original 60 mm limit.
+- **Streets and rooms.** The painted window and the fixtures behind it share `WindowLamps`. The shape tests check the full width of the stone base and the space for the shutters at both corners. The bus driver, running lights, turn signals, signs and reflected lights were reviewed together.
+- **Terrain.** The bridge mask leaves the riverbanks unpainted and preserves a road that crosses underneath. The Ashford run sampled 220 points under the deck and found no asphalt. The player crossed in a pickup. The navigation check found a path from bank to bank. See the [coverage survey](world/COVERAGE.md) for the distinction between generated placements, checked plans and travel in the player.
+- **Assets.** Three characters wear plain leather shoes. The branded texture is gone from both levels of detail, the resource directory and the export path. See [asset licenses](ASSET_LICENSES.md).
+
+**Verification.** Both C# compile passes, 108 shader passes, lint, 3,243 of 3,243 headless tests and 303 of 303 PlayMode tests passed. See the [handover](HANDOVER.md) for the remaining validation.
+
 ## December 29, 2026 · The repairs after the third round
 
 The 297 faults noted on the pictures of the third round were repaired in 26 areas, each in a worktree of its own and looked over by a second pair of eyes, then joined one after the other with the whole test suite after each join. What changed for the player stands in the [changelog](../CHANGELOG.md); what follows is what a developer wants to know.
@@ -15,7 +26,7 @@ The 297 faults noted on the pictures of the third round were repaired in 26 area
 
 **Checked.** The state at `d7d6959a` on December 29, on the Mac: compile checks for player and editor, 108 shader passes, the lint and 3,063 of 3,063 headless tests passed. The macOS player builds. In Unity 301 of 302 PlayMode tests passed; the one failure is a hand on a ladder 0.3 mm over its limit of 60 mm (`LadderTests.OverTheLastRungs…`). The short tour of the car at the gas station logged no error and failed two checks: the palm on the door at 40°, just at its limit, and the glovebox (a car that moves; see the plan in [HANDOVER.md](HANDOVER.md)). Unity's own EditMode run was stopped before its end and has no result for this state.
 
-**Not checked.** The repairs of the last wave have not been looked at in the running game, and frame times were not measured again. Work is paused here; [HANDOVER.md](HANDOVER.md) is the plan for going on.
+The figures above describe the earlier build. The follow-up at the top of this page supersedes them.
 
 **Known and left.**
 

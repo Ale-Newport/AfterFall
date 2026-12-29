@@ -14,7 +14,7 @@ Take AFTERFALL as far as it will go: production quality in the spirit of a big o
 
 ## Where the work stands
 
-The five unfinished branches are joined in `integrate/wave-3`. Its player at `87fd5cae` includes the door, ladder, window, vehicle, bus, terrain, equipment and character fixes. Both C# compile checks, all 108 shader passes and all 3,239 headless tests passed. The valley tour and Unity checks are in progress in the dedicated validation checkout.
+The five repair branches have been integrated. Both C# compile checks, all 108 shader passes, lint, all 3,243 headless tests and all 303 Unity PlayMode tests passed. The first EditMode pass had 3,238 passes, two explicit skips and zero failures. The new player at `546d5302` includes the changes from reviewing the first valley run.
 
 ## The plan
 
@@ -24,14 +24,14 @@ The five unfinished branches are joined in `integrate/wave-3`. Its player at `87
 - [x] **Ladder and palm.** Damp the correction of both folded arms and start the pull with forearm roll. Peak grip error across the last two meters was 55.2 mm in a diagnostic sweep. The door palm was 15° off at contact and 35° during the swing. The 60 mm and 40° limits are unchanged.
 - [x] **Panes.** The street, shell and built room use `WindowLamps`. `WindowLampTests` compares bays, doors, shop hours and actual room fixtures in generated buildings at twelve times with six styles. `MainsTests` checks the district cuts and reload independently.
 - [x] **Hands and words.** Added a route to the front of tall furniture, a hose and nozzle for filling cans, a fishing line and float, and a flame on ignition. Updated ATV and towing prompts, map labels, the belongings marker and tour cameras.
-- [x] **Ground and things.** The terrain painter masks only the road carried by a bridge. Tests cover the region, its copy in the basin and the coast. Updated shorn sheep, smoke, sand, trunk trays, doorsteps, silo grating and trash cans. The sedan haze did not recur at the same stop with normal, limited or disabled bloom. Kept the lighting settings.
+- [x] **Ground and things.** The terrain painter masks only the road carried by a bridge. Tests cover the region, its copy in the basin and the coast. Updated shorn sheep, smoke, sand, trunk trays, doorsteps, silo grating and trash cans. The haze persisted with bloom disabled and with the car lights off. Hiding tire particles removed it immediately. With the particles on it cleared three seconds after stopping. Kept the lighting settings.
 - [x] **Shoes.** Removed the branded texture. All three models use plain leather at both detail levels. The exporter and manifest tests guard against its return. See [ASSET_LICENSES.md](ASSET_LICENSES.md).
 - [x] **Code review.** Reviewed the house, bus and curb changes, including `1865480f` and `eceffef9`, and the interaction, terrain and window changes at integration. The vehicle tour now measures motion during the whole approach. The bridge tests count the copied region independently of streamed chunks.
 
 ### 2. See it in the game
 
 - [ ] Build and run all scene groups, the valley tour and both Unity suites: `.claude/handover/tools/full-check.sh <worktree> <folder>`. About four hours on a quiet Mac with the screen unlocked; single groups can be named.
-- [ ] The valley tour failed 25 checks on December 29. Nearly all came from one cause, a sack where the tour set furniture down, which then filled the backpack. That, the fridge without power and the line of keys are repaired; expect a clean run and look into whatever is left.
+- [x] **Valley and region.** The clean macOS player at `546d5302` completed all 159 captures with zero failed checks and zero logged errors. The 25 previous failures did not recur. Verified the shelf, pump, match, fishing line, prize sheep, cabin, trunk, hood, tow, creative controls and Ashford crossing. The player kept focus in all nine timing windows.
 - [ ] Look at every picture of what changed. The reports (`.claude/handover/reports/*.json`, field `lookAt`) say which picture shows what. First: buses by night and their driver, windows and shutters near and far, streets of Kesselmouth in the old region, feet of infected and colonists near the camera, hands in trunk, hood and glovebox, light of a blast indoors, leaves before the camera, dyed suits, the last bus leaving at Gullhaven at dawn.
 - [ ] Repair what is plain to a player, note the rest. No endless rounds: after this one, publish.
 - [ ] Frame times on a quiet machine (streets, driving, city at night, atmosphere, outbreak, horde, facades on Low, evacuation at night), into [BENCHMARKS.md](performance/BENCHMARKS.md). The last figures are older than these repairs, which touch terrain painting, wet reflections, car paint and the light of explosions.

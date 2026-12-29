@@ -1,5 +1,24 @@
 # Reconstruction benchmarks
 
+## December 29, 2026 · Final repair pass
+
+### Millbrook Valley and Greater Millbrook
+
+Unity 6000.3.28f1, regular macOS Mono player on Apple M2 Max, Metal, High, 1600 × 900. Seed 20261107, Survival, default tour survivor, unmodified player at `546d5302`. This was a functional run with other work on the machine. All nine sampled intervals had focus. The complete valley and region tour took 159 pictures with zero failed checks and zero logged errors.
+
+| Tour stage | Observation |
+|---|---|
+| 20h, cast | The original water query included damp gravel. The new float was within 3 cm of the surface over at least 10 cm of water. |
+| 52b, shelf | The survivor stepped from 0.8 m to 0.6 m, reaching the front at 1 m high. |
+| 55a–c, silo | The climb sampled 926 frames on the rungs. The worst palm angle was 25°. One of 37 frames during initial engagement was more than 6 cm off. A separate sweep of the last two meters peaked at 55.2 mm. |
+| 66a–b, sedan | The first contact trace found the survivor pushing the open door and moving the car 82 cm. On the final approach and search the car moved 0 cm. The palm was within 14° at contact and 32° through the swing. The hand was 49 cm from the center of the cabin and 29 cm short of the target. |
+| 70, pump | The can gained 8.4 L in seven seconds and the tank lost the same amount. The survivor stood 4 cm above the base with the nozzle in hand. |
+| 80–81, Ashford | No asphalt in 220 samples beneath the deck. Navigation found a path from bank to bank and the pickup crossed. Mean 8.5 ms, P95 9.1 ms, P99 15.2 ms across 470 focused frames at the bridge. |
+
+The full drive at 22:30 produced a veil over the blue sedan that the shorter vehicle tour missed. A diagnostic pass at the same stop retained the veil with bloom clamped to 6, bloom intensity verified at zero and the lights switched off in turn. On the clean run, 62b shows the veil, 62c removes only tire particles and 62d shows the normal view three seconds later. The veil was gone in both later pictures. The lighting settings are unchanged.
+
+The regional leg of the diagnostic pass lost focus. It sampled only four frames at Pinecrest, missed two travel deadlines and failed the discovery check. Its timings are excluded. The clean repeat reached all five locations. The terrain upload previously emitted four warnings about releasing the active render texture. Both the clean tour and PlayMode log recorded zero after restoring the previous render target.
+
 ## The third round: vehicles and the city by night
 
 Apple M2 Max, Metal, 1600 × 900, High, regular Mono player, screen unlocked, on a machine also busy with other work. Milliseconds.
