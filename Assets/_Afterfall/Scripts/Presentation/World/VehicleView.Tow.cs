@@ -9,6 +9,9 @@ namespace Afterfall.Presentation
         /// <summary>Links drawn between the hitches: the chain's length over the pitch of the drawn link (a heavy link at 2.2 times its size).</summary>
         private const int ChainLinks = 40;
 
+        /// <summary>From how far above a hitch or a link the road is looked for (metres).</summary>
+        private const float OverHitch = 0.3f;
+
         private Transform[] _chain;
         private readonly Art.CarChain _chainLies = new Art.CarChain(ChainLinks);
         private float _towLift;
@@ -50,10 +53,10 @@ namespace Afterfall.Presentation
                 _body.Wheels[i].localRotation = Quaternion.Euler(_wheelTurn, 0f, 0f);
         }
 
-        /// <summary>The ground's height under <paramref name="p"/>: the first surface below (vehicles left out), else the terrain.</summary>
-        private float GroundAt(Vector3 p)
+        /// <summary>The ground's height under <paramref name="p"/>: the first surface below a point so far <paramref name="over"/> it (vehicles left out), else the terrain.</summary>
+        private float GroundAt(Vector3 p, float over = 2.5f)
         {
-            if (Physics.Raycast(new Vector3(p.x, p.y + 2.5f, p.z), Vector3.down, out RaycastHit hit, 8f, Layers.PlacementSurfaceMask, QueryTriggerInteraction.Ignore))
+            if (Physics.Raycast(new Vector3(p.x, p.y + over, p.z), Vector3.down, out RaycastHit hit, 8f, Layers.PlacementSurfaceMask, QueryTriggerInteraction.Ignore))
                 return hit.point.y;
             return _gc.GroundHeight(p);
         }
@@ -67,7 +70,8 @@ namespace Afterfall.Presentation
             if (_chain == null) BuildChain();
             Vector3 a = transform.TransformPoint(Figures.HitchFront.Local());
             Vector3 b = tower.transform.TransformPoint(tower.Figures.HitchRear.Local());
-            _chainLies.Lay(a.ToNumerics(), b.ToNumerics(), TowRules.ChainLength, GroundAt(a), GroundAt(b));
+            // The hitches are above the road, and what is above them may be a low ceiling.
+            _chainLies.Lay(a.ToNumerics(), b.ToNumerics(), TowRules.ChainLength, GroundAt(a, OverHitch), GroundAt(b, OverHitch));
             // Every other link is turned a quarter about the way of the chain, and all of them half as much again: so none stands on its edge.
             for (int i = 0; i < _chain.Length; i++)
                 _chain[i].SetPositionAndRotation(_chainLies.At[i].Local(), Quaternion.LookRotation(_chainLies.Along[i].Local(), Vector3.up) * Quaternion.Euler(0f, 0f, i % 2 == 0 ? 45f : 135f));
@@ -81,7 +85,7 @@ namespace Afterfall.Presentation
             float lowest = float.MaxValue;
             foreach (Transform link in _chain)
             {
-                float above = link.position.y - GroundAt(link.position);
+                float above = link.position.y - GroundAt(link.position, OverHitch);
                 lowest = Mathf.Min(lowest, above);
                 if (above < 0.06f) lying++;
             }
