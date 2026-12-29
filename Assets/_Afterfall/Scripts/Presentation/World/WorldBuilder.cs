@@ -139,9 +139,20 @@ namespace Afterfall.Presentation
             public float StartDistance, Length, StreetLength;
             /// <summary>The same stretch as the kerb stones and the road's lines see it.</summary>
             public StreetSegment Way;
+            /// <summary>The bridges it lies on; null for almost all.</summary>
+            public BridgeSpan[] Decks;
             /// <summary>Metres from its middle within which it paints the ground (its verge, its corners), and within which it matters at all: also to what is left over beside its pavement.</summary>
             public float Paints => HalfWidth + 6f;
             public float Matters => HasPavements ? Mathf.Max(Paints, HalfWidth + Way.Pavement + LeftoverGround.Reach) : Paints;
+
+            /// <summary>How much of it lies on the ground at a place in its middle: nothing where a bridge carries it.</summary>
+            public float Laid(float x, float z)
+            {
+                float laid = 1f;
+                if (Decks != null)
+                    foreach (BridgeSpan deck in Decks) laid = Mathf.Min(laid, deck.Painted(x, z));
+                return laid;
+            }
         }
 
         /// <summary>Soft masks stamped around objects on the ground, at splat resolution.</summary>
@@ -439,6 +450,7 @@ namespace Afterfall.Presentation
         {
             var f = new TileFeatures();
             var segments = new List<Segment>();
+            BridgeSpan[] bridges = Array.FindAll(layout.BridgeSpans, b => b.Near(ox, oz, ox + size, oz + size, 40f));
             foreach (RoadPath r in layout.Roads)
             {
                 float streetLength = 0f, along = 0f;
@@ -456,7 +468,7 @@ namespace Afterfall.Presentation
                     // Only segments that reach this tile matter.
                     float m = r.Width * 0.5f + 12f;
                     if (Mathf.Max(a.X, b.X) < ox - m || Mathf.Min(a.X, b.X) > ox + size + m || Mathf.Max(a.Z, b.Z) < oz - m || Mathf.Min(a.Z, b.Z) > oz + size + m) continue;
-                    segments.Add(new Segment { Ax = a.X, Az = a.Z, Bx = b.X, Bz = b.Z, HalfWidth = r.Width * 0.5f, Paved = r.Paved && !r.Rail, Rail = r.Rail, HasPavements = r.HasPavements, StreetClass = r.StreetClass, Marked = marked, StartDistance = start, Length = length, StreetLength = streetLength, Way = new StreetSegment(r, a, b) });
+                    segments.Add(new Segment { Decks = DecksUnder(bridges, points, i), Ax = a.X, Az = a.Z, Bx = b.X, Bz = b.Z, HalfWidth = r.Width * 0.5f, Paved = r.Paved && !r.Rail, Rail = r.Rail, HasPavements = r.HasPavements, StreetClass = r.StreetClass, Marked = marked, StartDistance = start, Length = length, StreetLength = streetLength, Way = new StreetSegment(r, a, b) });
                 }
             }
             f.Segments = segments.ToArray();
@@ -489,6 +501,14 @@ namespace Afterfall.Presentation
                     if (Near(p.Position.X, p.Position.Z, ox, oz, size, 40f)) f.Props.Add(p);
             }
             return f;
+        }
+
+        /// <summary>The bridges among some that carry the stretch of a road after its <paramref name="i"/>th point, or null.</summary>
+        private static BridgeSpan[] DecksUnder(BridgeSpan[] bridges, List<Vec3> road, int i)
+        {
+            if (bridges.Length == 0) return null;
+            BridgeSpan[] decks = Array.FindAll(bridges, b => b.Carries(road, out int first, out int last) && i >= first && i < last);
+            return decks.Length > 0 ? decks : null;
         }
 
         /// <summary>Paints the splat of one terrain tile from gathered features (pure C#, safe on a worker thread).</summary>
@@ -706,7 +726,7 @@ namespace Afterfall.Presentation
         {
             float best = float.MaxValue, paving = 0f, opposite = 0f, towardX = 0f, towardZ = 0f;
             int bi = -1;
-            float nearestT = 0f, carriageway = 0f;
+            float nearestT = 0f, nearestLaid = 1f, carriageway = 0f;
             StreetEdge kerb = StreetEdge.Far;
             leftover.Clear();
             for (int i = 0; i < lots.Length; i++)
@@ -725,6 +745,9 @@ namespace Afterfall.Presentation
                 // Apply the same cut-off at each texel, independent of the containing bucket.
                 float reach = s.Matters;
                 if (d > reach * reach) continue;
+                // Below a bridge there is only the bank and the river: its road lies on the deck.
+                float laid = s.Decks == null ? 1f : s.Laid(s.Ax + abx * t, s.Az + abz * t);
+                if (laid <= 0f) continue;
                 if (s.HasPavements)
                 {
                     float away = Mathf.Sqrt(d), beyond = away - s.HalfWidth - s.Way.Pavement;
@@ -750,8 +773,9 @@ namespace Afterfall.Presentation
                         best = d;
                         bi = i;
                         nearestT = t;
+                        nearestLaid = laid;
                     }
-                    if (s.Paved && s.Way.Use == StreetUse.Lane && d < (s.HalfWidth + 1f) * (s.HalfWidth + 1f)) carriageway = Mathf.Max(carriageway, Carriageway(s, Mathf.Sqrt(d), n4, cell));
+                    if (s.Paved && s.Way.Use == StreetUse.Lane && d < (s.HalfWidth + 1f) * (s.HalfWidth + 1f)) carriageway = Mathf.Max(carriageway, laid * Carriageway(s, Mathf.Sqrt(d), n4, cell));
                 }
             }
             // Paths end at the pavement, drives and yards cut through it, and the kerbed streets lie over them all. Their
@@ -761,7 +785,7 @@ namespace Afterfall.Presentation
             float open = 1f;
             if (bi >= 0 && segs[bi].Way.Use == StreetUse.Foot)
                 open = Smooth(0.75f, 0.3f, w[TerrainSurfaces.Asphalt] + (w.Length > RoadPaintLayer ? w[PavingLayer] + w[RoadPaintLayer] : 0f));
-            float drive = bi >= 0 ? PaintLane(segs[bi], Mathf.Sqrt(best), nearestT, n3, n4, cell, open, w) : 0f;
+            float drive = bi >= 0 ? PaintLane(segs[bi], Mathf.Sqrt(best), nearestT, nearestLaid, n3, n4, cell, open, w) : 0f;
             // Only the way nearest by its middle is painted: where a way in, a track or a side road ends on the asphalt of another road,
             // or a railway crosses it, its verge of gravel and dry grass would lie in the other's lanes.
             if (carriageway > drive)
@@ -788,10 +812,11 @@ namespace Afterfall.Presentation
         private static float Carriageway(in Segment r, float dist, float n4, float cell) =>
             r.Marked ? StreetEdge.Rim(dist - r.HalfWidth, .25f, cell) : Smooth(r.HalfWidth + 0.2f + n4 * 0.35f, r.HalfWidth - 0.3f, dist);
 
-        /// <summary>A road without kerbs; open: how much of the ground beside it is free for its verge (0 to 1). Returns how much of a pavement it cuts away here.</summary>
-        private static float PaintLane(in Segment r, float dist, float nearestT, float n3, float n4, float cell, float open, float[] w)
+        /// <summary>A road without kerbs; laid: how much of it lies on the ground here and not on a bridge; open: how much of the ground beside it is free for its verge (0 to 1). Returns how much of a pavement it cuts away here.</summary>
+        private static float PaintLane(in Segment r, float dist, float nearestT, float laid, float n3, float n4, float cell, float open, float[] w)
         {
             float half = r.HalfWidth;
+            open *= laid;
 
             // The terminal, depot and emergency approach use the city's existing paint layer.
             // Mark distances along the whole route, including segments split across a tile edge.
@@ -827,7 +852,7 @@ namespace Afterfall.Presentation
                 // Gravel shoulder, then the asphalt.
                 Over(w, TerrainSurfaces.Gravel, Smooth(half + 1.9f + n3 * 0.6f, half + 0.7f, dist) * 0.85f * open);
                 Over(w, TerrainSurfaces.Dirt, Smooth(half + 1.2f, half + 0.3f, dist) * Smooth(0.1f, 0.6f, n4) * 0.5f * open);
-                float drive = Carriageway(r, dist, n4, cell);
+                float drive = laid * Carriageway(r, dist, n4, cell);
                 Over(w, TerrainSurfaces.Asphalt, drive);
                 return r.Way.Use == StreetUse.Foot ? 0f : drive;
             }
@@ -835,7 +860,7 @@ namespace Afterfall.Presentation
             {
                 // A dirt track: worn bare over its whole width, most of all in two wheel ruts, and paler down the middle. The shader
                 // frays every edge by up to a metre: between ruts that are bare alone nothing would be left to read as a way.
-                float track = Smooth(half + 0.8f + n3 * 0.5f, half - 0.3f, dist);
+                float track = laid * Smooth(half + 0.8f + n3 * 0.5f, half - 0.3f, dist);
                 // Wide enough for texels of a metre, and grown over in places.
                 float rut = Smooth(0.95f, 0.35f, Mathf.Abs(dist - 1.15f)), centre = Smooth(0.85f, 0.25f, dist), grown = Smooth(-0.05f, 0.45f, n3);
                 Over(w, TerrainSurfaces.Dirt, track * (0.7f + rut * 0.25f) * (1f - centre * 0.35f) * (1f - grown * 0.22f));

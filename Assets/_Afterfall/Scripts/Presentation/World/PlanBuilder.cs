@@ -1128,7 +1128,8 @@ namespace Afterfall.Presentation
                     kit[Concrete].Color = new Color(0.9f, 0.9f, 0.9f, 1f);
                     kit[Concrete].Box(c, s, null, 0.02f);
                     var step = new Piece { U0 = o.Center - o.Width * 0.5f - 0.3f, U1 = o.Center + o.Width * 0.5f + 0.3f, V0 = -0.3f, V1 = p.FloorY(0) - 0.005f };
-                    WallBox(w, step, outward * (w.Thickness * 0.5f + 0.45f), 0.9f, out c, out s);
+                    // It reaches in under the door as far as the slab, over the brick between the two.
+                    WallBox(w, step, outward * (w.Thickness * 0.5f + 0.42f), 0.96f, out c, out s);
                     kit[Concrete].Box(c, s, null, 0.02f);
                 }
             }

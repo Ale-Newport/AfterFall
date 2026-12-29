@@ -2987,28 +2987,41 @@ namespace Afterfall.Presentation
             kit[DarkMetal].Box(hatchDir * (r + 0.07f) + Vector3.up * 0.85f, new Vector3(0.08f, 0.15f, 0.04f), Quaternion.LookRotation(hatchDir));
         }
 
-        /// <summary>The walkway at the top of the silo's ladder: grating on brackets, posts, top and knee rails, toe boards, and a chain across the ladder side.</summary>
+        /// <summary>The walkway at the top of the silo's ladder: galvanized planks with gaps between them on brackets, posts, top and knee rails, toe boards, and a chain across the ladder side.</summary>
         private static void SiloLanding(PropKit kit, MeshBuilder steel, float r, float deckY)
         {
-            MeshBuilder grate = kit[DarkMetal];
-            grate.Color = Tone(0.95f);
-            float rin = r + SiloLandingIn, rout = r + SiloLandingOut, mid = (rin + rout) * 0.5f, depth = rout - rin;
+            MeshBuilder planks = kit[Mat(Surface.Metal, new Color(0.4f, 0.41f, 0.41f), 0.35f, 0.6f)];
+            float rin = r + SiloLandingIn, rout = r + SiloLandingOut, depth = rout - rin;
             float a0 = SiloLadderAngle + SiloLandingFrom;
             const int segs = 10;
             float step = SiloLandingArc / segs;
             float chord = 2f * rout * Mathf.Sin(step * 0.5f * Mathf.Deg2Rad) + 0.01f;
+            // Wide enough to be told apart from the ground: finer bars would flicker.
+            const int across = 7;
+            const float gap = 0.028f;
+            float plank = (depth + gap) / across - gap;
             Vector3 up = Vector3.up;
             for (int i = 0; i < segs; i++)
             {
                 Vector3 d = SiloDir(a0 + (i + 0.5f) * step);
                 Quaternion q = Quaternion.LookRotation(d);
-                grate.Box(d * mid + up * (deckY - 0.025f), new Vector3(chord, 0.05f, depth), q, 0.004f);
+                for (int k = 0; k < across; k++)
+                {
+                    float inner = rin + k * (plank + gap), length = 2f * (inner + plank) * Mathf.Tan(step * 0.5f * Mathf.Deg2Rad);
+                    planks.Color = Vary(1301, k * 2 + (i + k) / 3 % 2);
+                    planks.Box(d * (inner + plank * 0.5f) + up * (deckY - 0.02f), new Vector3(length, 0.04f, plank), q);
+                }
                 steel.Box(d * (rout - 0.01f) + up * (deckY + 0.06f), new Vector3(chord, 0.12f, 0.012f), q);
                 Vector3 a = SiloDir(a0 + i * step), b = SiloDir(a0 + (i + 1) * step);
                 foreach (float rr in new[] { rin, rout })
                     foreach (float y in new[] { 1.05f, 0.55f })
                         PropGeo.Rod(steel, a * rr + up * (deckY + y), b * rr + up * (deckY + y), 0.018f, 6);
             }
+            // What the planks lie on.
+            steel.Color = Tone(0.7f);
+            for (int i = 0; i <= segs; i++)
+                PropGeo.Beam(steel, SiloDir(a0 + i * step) * (rin - 0.01f) + up * (deckY - 0.055f), SiloDir(a0 + i * step) * (rout + 0.01f) + up * (deckY - 0.055f), 0.03f, 0.035f, up);
+            steel.Color = Tone(0.85f);
             for (int i = 0; i <= segs; i += 2)
             {
                 Vector3 d = SiloDir(a0 + i * step);
