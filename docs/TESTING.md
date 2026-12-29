@@ -221,7 +221,7 @@ Art changes are judged by looking at them. Two tools make that quick:
   dotnet run -c Release --project tools/dotnet/ArtPreview -- all Logs/art
   ```
 
-  `-- cars <outdir> "van,sedan,l1,front,seat"` draws the vehicle bodies (views front, side, rear, wheel, door, seat, open, lamp, back, pillar, hood, post, mirror; `l1` and `l2` for the levels; `wrecks`), and `-- catalog <outdir>` also names item icons that hardly stand out from their slot.
+  `-- cars <outdir> "van,sedan,l1,front,seat"` draws the vehicle bodies (views front, side, rear, wheel, door, seat, open, lamp, back, pillar, hood, post, mirror, round, dent, jamb, gate, window, plate, plate4, plate12). Use `dented` for damage, `l1`, `l2` or `l3` for the level and `wrecks` for burned vehicles. `-- catalog <outdir>` also names item icons that hardly stand out from their slot.
 
 ## Manual playtest script (acceptance scenario)
 1. Launch → **New Game** (Survival). You spawn at a camp beside a crate and a cold campfire. Put logs in the campfire (E) and light it: you should feel warmer (HUD warmth bar and "feels … °C").

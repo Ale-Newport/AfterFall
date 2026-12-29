@@ -265,6 +265,19 @@ namespace Afterfall.Presentation
             yield return Seconds(1.2f);
             Check(gc.Ui.CurrentWindow is VehicleWindow, "Its cargo is shown beside the backpack");
             HandsWithin(gc, view, false);
+            if (view.Body.Lids.Length == 2)
+            {
+                // Both doors screen the hands from the side. Look out from the treatment room instead.
+                Camera side = SideCamera(gc);
+                Vector3 eye = view.transform.TransformPoint(0.55f, 1.44f, view.Figures.Tail + 1.5f);
+                Look(side, eye, view.transform.TransformPoint(0f, 1.02f, view.Figures.Tail));
+                Instruments(gc, false);
+                side.enabled = true;
+                yield return Still(picture + "_hands");
+                Instruments(gc, true);
+                UnityEngine.Object.Destroy(side.gameObject);
+            }
+            else yield return FromBeside(gc, gc.Player.Rig.GripPoint(true), 1.8f, 0.25f, 0.75f, picture + "_hands");
             yield return Capture(picture);
             gc.Ui.CloseWindow();
             yield return Seconds(0.3f);

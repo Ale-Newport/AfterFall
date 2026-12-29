@@ -202,6 +202,24 @@ namespace Afterfall.Presentation
             yield return Capture("cars_row_7_night_behind");
             foreach (VehicleView v in row)
             {
+                VehicleState state = s.World.Vehicles[v.Id];
+                if (state.DefId != "pickup" && state.DefId != "van") continue;
+                // Photograph the same road and lenses with the gate or doors out of the way, then across the beams.
+                Vector3 back = v.transform.position + v.transform.forward * v.Figures.Tail;
+                PlaceCamera(gc, back - v.transform.forward * 3.9f + v.transform.right * 0.8f + Vector3.up * 1.5f, back + Vector3.up, 43f);
+                yield return Seconds(0.6f);
+                Light[] lamps = v.GetComponentsInChildren<Light>().Where(l => l.name == "Taillight").ToArray();
+                bool lit = lamps.Length == 2 && lamps.All(l => l.enabled && l.intensity > 0f);
+                yield return Capture($"cars_row_8_{state.DefId}_closed");
+                state.TrunkOpen = true;
+                yield return Seconds(1.8f);
+                Check(lit && v.Body.Lids.Length > 0 && v.Body.Lids.All(l => l.Share > 0.99f) && lamps.All(l => !l.enabled),
+                    $"The open back of the {state.DefId} blocks both tail lights from shining on the road");
+                yield return Capture($"cars_row_9_{state.DefId}_open");
+                state.TrunkOpen = false;
+            }
+            foreach (VehicleView v in row)
+            {
                 s.World.Vehicles[v.Id].EngineOn = s.World.Vehicles[v.Id].LightbarOn = false;
                 v.Lights = VehicleView.LightMode.Auto;
             }
