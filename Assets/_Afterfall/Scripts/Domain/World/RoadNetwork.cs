@@ -79,6 +79,14 @@ namespace Afterfall.Domain.World
             Points.Add(p);
         }
 
+        /// <summary>The first point further than <paramref name="along"/> metres from the start; the last one at the end of the way.</summary>
+        public int Next(float along)
+        {
+            int next = 1;
+            while (next < Points.Count - 1 && Along[next] <= along) next++;
+            return next;
+        }
+
         /// <summary>The place <paramref name="along"/> metres from the start.</summary>
         public Vec3 At(float along)
         {

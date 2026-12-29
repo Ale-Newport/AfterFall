@@ -164,7 +164,7 @@ namespace Afterfall.Presentation.UI
             _route.Begin();
             Afterfall.Domain.World.RoadRoute way = _gc.Session.Routes.Route;
             if (way != null)
-                _route.AddRoute(way.Points, view, Size, Size, 10f);
+                _route.AddRoute(way, _gc.Session.Routes.Along, view, Size, Size, 10f);
             _route.End();
 
             MapSymbols.Collect(_gc, maps.RevealAll, _found);

@@ -305,6 +305,44 @@ namespace Afterfall.Tests
             Assert.That(s.Routes.Guidance(), Does.Contain("to go").Or.Contain("across country"));
         }
 
+        /// <summary>Who dies on the way wakes at a bed. When that stands beside the old way, straying from it would never plan a new one.</summary>
+        [Test]
+        public void Planner_WhoWakesAtABedBesideTheOldWay_IsLedFromThere()
+        {
+            GameSession s = TestSupport.NewSession();
+            WorldLayout l = s.World.Layout;
+            PoiInfo target = l.Pois.OrderByDescending(p => Vec3.DistanceXZ(p.Center, s.Player.Position)).First();
+            Assert.IsTrue(s.SetWaypoint(target.Center, target.Name).Ok);
+            RoadRoute old = s.Routes.PlanNow(s.Player.Position);
+            Assert.Greater(old.Length, 250f);
+            Vec3 there = old.At(20f), bed = old.At(old.Length - 80f);
+            for (int i = 0; i < 4; i++) s.Routes.Update(there, 0.02f);
+            int planned = s.Routes.Planned;
+
+            var sw = Stopwatch.StartNew();
+            while (s.Routes.Planned == planned && sw.ElapsedMilliseconds < 5000)
+            {
+                s.Routes.Update(bed, 0.02f);
+                Thread.Sleep(2);
+            }
+            Assert.AreEqual(planned + 1, s.Routes.Planned);
+            Assert.Less(Vec3.DistanceXZ(s.Routes.Route.Points[0], bed), 0.5f, "it begins at the bed");
+            Assert.Less(s.Routes.Route.Length, old.Length);
+        }
+
+        [Test]
+        public void WhatIsStillToGo_BeginsWhereTheSurvivorIs()
+        {
+            RoadNetwork net = RoadNetwork.Build(new List<RoadPath> { Road(8f, true, 0, 0, 400, 0, 400, 400) });
+            RoadRoute way = net.Route(new Vec3(10f, 0f, 0f), new Vec3(400f, 0f, 300f));
+            for (float along = 0f; along < way.Length; along += 7f)
+            {
+                int next = way.Next(along);
+                Assert.IsTrue(way.Along[next] > along && way.Along[next - 1] <= along + 0.01f, $"after {along} m");
+            }
+            Assert.AreEqual(way.Points.Count - 1, way.Next(way.Length + 5f), "at the end the last piece is left");
+        }
+
         [Test]
         public void Planner_TheWayHomeEndsAtTheDoor_WhereTheJournalSaysSoToo()
         {

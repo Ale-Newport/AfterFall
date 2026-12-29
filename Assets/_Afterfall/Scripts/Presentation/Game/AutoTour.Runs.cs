@@ -295,6 +295,8 @@ namespace Afterfall.Presentation
             bool floor = Physics.Raycast(stands + Vector3.up, Vector3.down, 2.5f, ~0, QueryTriggerInteraction.Ignore);
             Check(!gc.Respawning && gap < 5f && floor, $"Woke up {gap:0.0} m from the bed on solid ground, {took:0.0} s later");
             yield return Capture("runs_09_awake_beside_the_bed");
+            RoadRoute way = s.Routes.Route;
+            if (way != null) Check(Vec3.DistanceXZ(way.Points[0], s.Player.Position) < 40f, $"The way to the waypoint begins {Vec3.DistanceXZ(way.Points[0], s.Player.Position):0} m from the bed, not where the survivor died");
         }
 
         // ------------------------------------------------------------------ the gamepad
