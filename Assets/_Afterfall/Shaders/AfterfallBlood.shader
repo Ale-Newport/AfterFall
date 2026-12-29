@@ -9,6 +9,7 @@ Shader "Afterfall/Blood"
         _Shapes("Slope, thickness, how far inside", 2D) = "black" {}
         _Flat("No depth texture", Float) = 0
         [Enum(UnityEngine.Rendering.CompareFunction)] _DepthTest("Depth test", Float) = 8
+        [Enum(UnityEngine.Rendering.CompareFunction)] _People("Beside the mark of people", Float) = 8
     }
 
     SubShader
@@ -23,6 +24,13 @@ Shader "Afterfall/Blood"
             Blend SrcAlpha OneMinusSrcAlpha, Zero One
             ZWrite Off
             ZTest [_DepthTest]
+            // What is spilt on the ground is not painted over the hand that lies in it: people leave a mark (AfterfallCharacter.shader).
+            Stencil
+            {
+                Ref 1
+                ReadMask 1
+                Comp [_People]
+            }
             // The far side of a box is there even with the eye inside it.
             Cull Front
             Offset -1, -1
@@ -55,14 +63,20 @@ Shader "Afterfall/Blood"
             CBUFFER_START(UnityPerMaterial)
                 float _Flat;
                 float _DepthTest;
+                float _People;
             CBUFFER_END
+
+            // Metres: how far below its surface a stain still lies on what falls away there, and over how much it ends above and below.
+            static const float Below = 0.11, Ends = 0.013;
+            // The ground is drawn the coarser the farther it is: by so much more a stain reaches with every metre beyond the first four.
+            static const float Coarser = 0.0025;
 
             struct Attributes
             {
                 float3 corner : POSITION;   // -1 or 1 along each axis of the box
                 float4 middle : TEXCOORD0;  // object space; half the length
                 float4 along : TEXCOORD1;   // the way it runs; half the width
-                float4 normal : TEXCOORD2;  // of the surface; half the depth, 0 for a drop in the air
+                float4 normal : TEXCOORD2;  // of the surface; how far over it the stain reaches (StainReach.cs), 0 for a drop in the air
                 float4 kind : TEXCOORD3;    // cell of the sheet, where its edge lies, how dry, how much is left
             };
 
@@ -75,6 +89,7 @@ Shader "Afterfall/Blood"
                 nointerpolation float4 along : TEXCOORD3;
                 nointerpolation float4 normal : TEXCOORD4;
                 nointerpolation float4 kind : TEXCOORD5;
+                nointerpolation float below : TEXCOORD6;
             };
 
             Varyings BloodVertex(Attributes input)
@@ -83,6 +98,7 @@ Shader "Afterfall/Blood"
                 float3 middle = TransformObjectToWorld(input.middle.xyz);
                 float3 along = input.along.xyz, normal = input.normal.xyz;
                 float3 positionWS;
+                float over = input.normal.w, below = Below;
                 if (input.normal.w <= 0.0)
                 {
                     // A drop: stretched along its flight, its broad side to the eye.
@@ -93,7 +109,10 @@ Shader "Afterfall/Blood"
                 else
                 {
                     float3 across = cross(normal, along);
-                    float up = _Flat > 0.5 ? 0.008 : input.corner.z * input.normal.w;
+                    float coarse = Coarser * max(distance(middle, _WorldSpaceCameraPos) - 4.0, 0.0);
+                    over += coarse;
+                    below += coarse;
+                    float up = _Flat > 0.5 ? 0.008 : input.corner.z > 0.0 ? over : -below;
                     positionWS = middle + along * (input.corner.x * input.middle.w) + across * (input.corner.y * input.along.w) + normal * up;
                 }
                 output.positionWS = positionWS;
@@ -101,7 +120,8 @@ Shader "Afterfall/Blood"
                 output.corner = input.corner.xy;
                 output.middle = float4(middle, input.middle.w);
                 output.along = input.along;
-                output.normal = float4(normal, input.normal.w);
+                output.normal = float4(normal, over);
+                output.below = below;
                 output.kind = input.kind;
                 return output;
             }
@@ -132,8 +152,9 @@ Shader "Afterfall/Blood"
                 }
                 else
                 {
-                    float off = dot(from, input.normal.xyz), deep = max(input.normal.w, 1e-4);
-                    clip(1.0 - max(max(abs(at.x), abs(at.y)), _Flat > 0.5 ? 0.0 : abs(off) / deep));
+                    // How far within its reach, from above and from below.
+                    float off = dot(from, input.normal.xyz), within = _Flat > 0.5 ? Ends : min(input.normal.w - off, off + input.below);
+                    clip(min(1.0 - max(abs(at.x), abs(at.y)), within));
                     float row = floor((input.kind.x + 0.5) / 4.0);
                     float2 cell = float2(floor(input.kind.x + 0.5) - row * 4.0, row);
                     // The mip level by the distance: neighbouring pixels may lie on different things.
@@ -146,7 +167,7 @@ Shader "Afterfall/Blood"
                     if (_Flat < 0.5)
                     {
                         half turned = abs(dot(facing, input.normal.xyz));
-                        alpha *= smoothstep(0.35h, 0.6h, turned) * saturate((1.0 - abs(off) / deep) * 3.0);
+                        alpha *= smoothstep(0.35h, 0.6h, turned) * half(saturate(within / Ends));
                     }
                     half2 slope = shape.rg * 2.0h - 1.0h;
                     normalWS = normalize(surface + (half3)(input.along.xyz * slope.x + across * slope.y) * 0.8h);

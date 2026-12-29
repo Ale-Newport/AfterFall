@@ -35,15 +35,23 @@ Shader "Afterfall/Character"
 
     SubShader
     {
-        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "UniversalMaterialType" = "Lit" "Queue" = "Geometry" }
+        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "UniversalMaterialType" = "Lit" "Queue" = "Geometry+40" }
         LOD 300
 
+        // People come after the walls and the ground, so that the mark they leave for the blood on the ground (AfterfallBlood.shader)
+        // is not left on a wall that hides them.
         Pass
         {
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
             Cull [_Cull]
             ZWrite On
+            Stencil
+            {
+                Ref 1
+                WriteMask 1
+                Pass Replace
+            }
 
             HLSLPROGRAM
             #pragma target 3.5
