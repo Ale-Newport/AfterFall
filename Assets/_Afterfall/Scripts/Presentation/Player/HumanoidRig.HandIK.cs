@@ -169,6 +169,7 @@ namespace Afterfall.Presentation
             }
 
             PlacePoundingHands();
+            PlaceHandsInWater();
             PlaceGunHands();
             PlaceStrikingHands();
             PlaceBareHands();
@@ -251,6 +252,7 @@ namespace Afterfall.Presentation
             if (_carry == Carry.Read && _heldItem.Length > 0) return 0.12f;
             if (right && _heldItem.Length > 0) return 0.85f;
             if (_act == BodyAction.Pour) return 0.2f;
+            if (HeldOpen(right, out float open)) return open;
             float hold = right ? _ikWeightR : _ikWeightL;
             if (_act == BodyAction.Punch) return Mathf.Lerp(relaxed, 0.95f, _actWeight);
             return Mathf.Lerp(relaxed, 0.82f, hold);
@@ -346,7 +348,7 @@ namespace Afterfall.Presentation
             Quaternion full = Quaternion.FromToRotation(a, target - pivot);
             full.ToAngleAxis(out float angle, out Vector3 axis);
             if (angle < 0.01f || float.IsNaN(axis.x)) return;
-            float limit = right && (_act == BodyAction.PickUp || _act == BodyAction.OpenDoor) ? MaxPickLean : _act == BodyAction.Pour ? MaxPourLean : (right ? _railDrivesR : _railDrivesL) ? MaxRailLean : MaxReachLean;
+            float limit = AtWater || (right && (_act == BodyAction.PickUp || _act == BodyAction.OpenDoor)) ? MaxPickLean : _act == BodyAction.Pour ? MaxPourLean : (right ? _railDrivesR : _railDrivesL) ? MaxRailLean : MaxReachLean;
             float max = Mathf.Min(angle, limit);
             // The smallest bend that brings the shoulder within reach (the distance falls as the bend grows).
             float lo = 0f, hi = max;

@@ -642,12 +642,7 @@ namespace Afterfall.Presentation
                 // Held on from something else, E opens no window.
                 _easeRefused = true;
                 if (_target != null) _target.Interact(this);
-                else if (!_quiet && LooksAtWater(out _, out _))
-                {
-                    OpResult r = Session.DrinkFromWater();
-                    Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
-                    if (r.Ok) Player.ActWith("", BodyAction.Harvest, Player.transform.position + Player.transform.forward);
-                }
+                else if (!_quiet && LooksAtWater(out _, out _)) Warn(DrinkAtWater());
             }
             else if (i.Interact.IsPressed() && _target != null && _target.HoldToInteract)
             {

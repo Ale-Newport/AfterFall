@@ -1060,7 +1060,7 @@ namespace Afterfall.Presentation
             yield return Seconds(1f);
             yield return Capture("19_pump_outpost");
 
-            // A bottle filled at the lake from the backpack (crouched to the water), then treated with a tablet: safe
+            // A bottle filled at the lake from the backpack (kneeling at the water), then treated with a tablet: safe
             // water without a fire.
             // An empty canteen (or, without one, the first empty vessel of its size).
             string vessel = s.Content.Items.Contains("canteen") ? "canteen" : null;
@@ -1078,20 +1078,10 @@ namespace Afterfall.Presentation
                     break;
                 }
             Vector3 edge = Ground(gc, lake + side * (waterEnds + 0.8f));
-            StandAndLook(gc, edge, lake);
-            yield return Seconds(0.5f);
             Grant(bag, vessel, 1);
             Grant(bag, "water_purification_tablets", 1);
             int bottle = SlotOf(bag, vessel);
-            s.Player.NextActionTime = 0;
-            OpResult fill = gc.FillAtWater(bottle);
-            yield return null;
-            bool crouched = gc.Player.Rig.Action == BodyAction.Harvest;
-            yield return Seconds(0.5f);
-            yield return Capture("19b_a_bottle_filled_at_the_lake");
-            yield return Seconds(1f);
-            Check(fill.Ok && crouched && FluidRules.FluidOf(bag.GetSlot(bottle)) == "water_untreated",
-                $"Filled a {s.Content.Items.NameOf(vessel)} at the lake from the backpack, crouched to the water{(fill.Ok ? "" : " (" + fill.Message + ")")}");
+            yield return AtTheShore(gc, edge, lake, vessel);
             s.Player.NextActionTime = 0;
             OpResult treat = s.ItemUse.Purify(SlotOf(bag, "water_purification_tablets"));
             Check(treat.Ok && FluidRules.FluidOf(bag.GetSlot(bottle)) == "water", $"Tablets made the lake water safe without a fire: {treat.Message}");

@@ -19,10 +19,37 @@ namespace Afterfall.Presentation
         {
             if (Busy() || _vesselPending) return OpResult.Fail("busy", "");
             if (!Session.WaterInReach(Session.Player.Position, out _, out bool sea) || sea) return Session.ItemUse.Fill(slot);
-            Transform t = Player.transform;
-            float contact = Player.ActWith(ItemIn(slot), BodyAction.Harvest, t.position + t.forward);
+            float contact = Player.ActWith(ItemIn(slot), BodyAction.Dip, WaterBefore());
             StartCoroutine(VesselAt(slot, contact, () => Session.ItemUse.Fill(slot)));
             return OpResult.Success("");
+        }
+
+        /// <summary>Drinks from open water out of both hands: at the edge, and when the water is at the mouth.</summary>
+        public OpResult DrinkAtWater()
+        {
+            if (Busy() || _vesselPending) return OpResult.Fail("busy", "");
+            OpResult can = Session.CanDrinkFromWater();
+            if (!can.Ok) return can;
+            StartCoroutine(DrinkAt(Player.ActWith("", BodyAction.Scoop, WaterBefore())));
+            return OpResult.Success("");
+        }
+
+        private IEnumerator DrinkAt(float delay)
+        {
+            _vesselPending = true;
+            if (delay > 0f) yield return new WaitForSeconds(delay);
+            _vesselPending = false;
+            // Whoever walked off before that drank nothing.
+            if (Player.Rig.Action != BodyAction.Scoop) yield break;
+            OpResult r = Session.DrinkFromWater();
+            if (!string.IsNullOrEmpty(r.Message)) Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
+        }
+
+        /// <summary>The water nearest to the survivor that a hand can be put into, rather before them than behind.</summary>
+        private Vector3 WaterBefore()
+        {
+            Transform t = Player.transform;
+            return Afterfall.Domain.World.WaterEdge.Nearest(Session.World.Layout, t.position.ToSim(), t.eulerAngles.y, out Vec3 water) ? water.ToUnity() : WaterPoint();
         }
 
         /// <summary>Boils what the vessel in <paramref name="slot"/> holds, or cooks the raw food there, at a lit fire nearby.</summary>

@@ -174,6 +174,7 @@ namespace Afterfall.Presentation
             float walk = Vehicle != null ? 0f :
                 action == BodyAction.OpenDoor ? PlanApproach(target, HandleStandOff) :
                 action == BodyAction.PickUp ? PlanApproach(target, PickStandOff) :
+                action == BodyAction.Dip || action == BodyAction.Scoop ? PlanApproach(target, Afterfall.Domain.World.WaterEdge.ArmsLength) :
                 action == BodyAction.Takedown ? PlanApproach(target, TakedownStandOff) :
                 action == BodyAction.Stomp ? PlanApproach(target, StompStandOff) : 0f;
             return Begin(action, target, track, walk);
