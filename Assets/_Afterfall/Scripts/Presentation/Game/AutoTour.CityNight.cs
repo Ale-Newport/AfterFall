@@ -510,6 +510,12 @@ namespace Afterfall.Presentation
                     SkipTo(gc, 19.9);
                     yield return NightShot(gc, "shops_" + sky, () => Aim(gc, shops), 2f);
                     yield return GroundBeforeShops(gc, "shops", sky == "rain");
+                    if (FindShopBefore(gc, shops.From, out NightView close))
+                    {
+                        yield return NightShot(gc, "shop_close_" + sky, () => Aim(gc, close), 2f);
+                        yield return GroundBeforeShops(gc, "shop_close", sky == "rain");
+                        Aim(gc, shops);
+                    }
                     yield return MeasureFrames($"the shops by night, {sky}", 3f);
                 }
                 else Check(false, "There is a street of shops");

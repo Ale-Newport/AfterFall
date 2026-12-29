@@ -131,6 +131,30 @@ namespace Afterfall.Presentation
             else Line($"The dry ground before {shops} lit shops of {picture}: {which}");
         }
 
+        /// <summary>The lit shop nearest to a place, from across the street and as high as the camera behind a survivor: there its lamps shine back from the wet pavement.</summary>
+        private static bool FindShopBefore(GameController gc, Vec3 near, out NightView close)
+        {
+            StreetLightMap map = gc.CityNight.Streets.Map;
+            float best = 45f;
+            close = default;
+            foreach (LampField field in LampField.Loaded)
+            {
+                if (field.Lamps == null) continue;
+                Vector3 chunk = field.transform.position.ToWorld();
+                foreach (StreetLamp lamp in field.Lamps)
+                {
+                    if (lamp.Kind != LampKind.Shop || lamp.Colour == Shopfront.LobbyLight || CityLights.LampStrength(lamp.Code) < .5f) continue;
+                    // Its lamp hangs 2.3 m behind the glass.
+                    Vector3 glass = chunk + lamp.Position + lamp.Towards * 2.33f, eye = glass + lamp.Towards * 7.5f, foot = glass + lamp.Towards * 2.5f;
+                    float far = Vec3.DistanceXZ(new Vec3(glass.x, 0f, glass.z), near);
+                    if (far >= best || map.Inside(eye.x, eye.z) || !map.Open(eye.x, eye.z, glass.x, glass.z)) continue;
+                    best = far;
+                    close = new NightView("shop_close", new Vec3(eye.x, 0f, eye.z), 2.6f, new Vec3(foot.x, 0f, foot.z), .9f, 64f);
+                }
+            }
+            return best < 45f;
+        }
+
         private static Vector2 Level(Vector3 v) => new Vector2(v.x, v.z);
 
         // Of the road before the camera, place by place, how bright it is.
