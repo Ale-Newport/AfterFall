@@ -32,6 +32,7 @@ namespace Afterfall.Presentation
             view._held = c.Held;
             view._middle = go.transform.InverseTransformPoint(rig.ChestPosition);
             rig.CopyStill(go.transform, view._baked);
+            if (!c.Held) LyingBodies.Add(go.transform, c.OnFace);
             var reach = new GameObject("Reach") { layer = Layers.Interactable };
             reach.transform.SetParent(go.transform, false);
             var box = reach.AddComponent<BoxCollider>();
@@ -74,6 +75,7 @@ namespace Afterfall.Presentation
 
         private void OnDestroy()
         {
+            LyingBodies.Remove(transform);
             foreach (Mesh m in _baked) Destroy(m);
         }
     }

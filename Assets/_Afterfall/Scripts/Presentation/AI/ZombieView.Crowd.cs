@@ -198,6 +198,8 @@ namespace Afterfall.Presentation
             ObstacleAvoidanceType avoid = !_lying && range < AvoidanceRange * AvoidanceRange ? ObstacleAvoidanceType.LowQualityObstacleAvoidance : ObstacleAvoidanceType.NoObstacleAvoidance;
             if (Agent.obstacleAvoidanceType != avoid) Agent.obstacleAvoidanceType = avoid;
             KeepRoom(z, Mathf.Sqrt(range));
+            // The hit volume goes up with whoever stands on a body, or a shot at the head would pass for one at the chest.
+            if (!_lying && Mathf.Abs(_body.transform.localPosition.y - Rig.StandsOnBody) > 0.02f) _body.transform.localPosition = new Vector3(0f, Rig.StandsOnBody, _body.transform.localPosition.z);
         }
 
         /// <summary>The room a body keeps to the others on its way, and in the press around the survivor, where backs are bent and arms reach out (m).</summary>
