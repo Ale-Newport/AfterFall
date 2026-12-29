@@ -261,14 +261,14 @@ namespace Afterfall.Tests
             Assert.IsFalse(Hides(5f, 1.5f));
             // Nothing is hidden by what is left of it, not even right across.
             Assert.IsFalse(f.Hides(new Vec3(-20f, 1.2f, 0f), new Vec3(20f, 1.2f, 0f), 6f, DeviceRules.SmokeThickness(30f, 30f)));
-            // The light the picture lets through is e^(-2 x thickness x metres) (AfterfallSmoke.hlsl): where nobody is hidden any more there is a tenth of it or more.
+            // What the picture has left of somebody: next to nothing while they are hidden, enough to see them as soon as they are not.
             for (float left = 0f; left < 6f; left += 0.25f)
             {
                 float thickness = DeviceRules.SmokeThickness(30f, 30f - left);
                 bool hidden = Hides(3f, left);
-                float through = (float)Math.Exp(-2f * 3f * thickness);
-                if (hidden) Assert.Less(through, 0.08f, $"{left} s before the end they are hidden and seen");
-                else Assert.Greater(through, 0.02f, $"{left} s before the end they are neither hidden nor seen");
+                float through = SmokePictureTests.Left(3f * thickness);
+                if (hidden) Assert.Less(through, 0.12f, $"{left} s before the end they are hidden and seen");
+                else Assert.Greater(through, 0.11f, $"{left} s before the end they are neither hidden nor seen");
             }
         }
 

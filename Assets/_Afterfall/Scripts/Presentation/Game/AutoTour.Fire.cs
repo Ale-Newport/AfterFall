@@ -280,17 +280,20 @@ namespace Afterfall.Presentation
 
             // Two of the infected, one in the smoke and one just out of it: the simulation says of each what the picture shows.
             Vector3 stand = Ground(gc, at + new Vector3(0f, 0f, -11f)), within = Ground(gc, at + new Vector3(-1.2f, 0f, -0.5f)), without = Ground(gc, at + new Vector3(-7.4f, 0f, 0f));
+            var two = new List<ZombieState>();
             foreach (Vector3 p in new[] { within, without })
             {
                 ZombieState z = s.Zombies.Spawn(p.ToSim(), "wanderer", s.Rng);
                 z.Yaw = 0f;
                 s.Zombies.Hold(z.Id, 60f);
+                two.Add(z);
             }
             PlaceCamera(gc, stand + Vector3.up * 1.7f, bombAt + new Vector3(-2.5f, 1.2f, 0f), 58f);
             yield return Seconds(1f);
             bool hidden = s.Devices.Obscures(stand.ToSim(), within.ToSim()), clear = !s.Devices.Obscures(stand.ToSim(), without.ToSim());
             Check(hidden && clear, "The simulation has the one in the smoke hidden and the one beside it in sight");
             yield return Moment("fire_23_one_hidden_one_in_sight");
+            yield return CompareSight(gc, stand, two, "seen from outside");
             RemoveZombies(gc);
 
             // In it, behind the survivor's shoulder, and out again.

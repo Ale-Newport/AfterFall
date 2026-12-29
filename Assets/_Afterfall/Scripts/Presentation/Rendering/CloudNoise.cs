@@ -7,7 +7,7 @@ namespace Afterfall.Presentation
     /// billows; green: the small ones that bite into their edges; blue and alpha: two smooth clouds for flames and for drift.
     /// Pure arithmetic, so it can be made away from the main thread (<see cref="FireMaterials"/> uploads it).
     /// </summary>
-    internal static class CloudNoise
+    public static class CloudNoise
     {
         public const int Size = 64;
 

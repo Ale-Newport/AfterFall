@@ -56,7 +56,7 @@ namespace Afterfall.Presentation
                 yield return Moment($"fire_81_smoke_round_the_survivor_{t:0.0}s");
             }
             Time.captureDeltaTime = 0f;
-            yield return CompareSight(gc, them, "while it pours");
+            yield return CompareSight(gc, gc.Player.transform.position, them, "while it pours");
             foreach ((float pitch, string how) in new[] { (55f, "down"), (-14f, "up") })
             {
                 gc.CameraRig.Look(0f, pitch);
@@ -80,7 +80,7 @@ namespace Afterfall.Presentation
             {
                 bomb.EndsAt = s.Now + left;
                 yield return null;
-                yield return CompareSight(gc, them, $"{left:0.0} s before its end");
+                yield return CompareSight(gc, gc.Player.transform.position, them, $"{left:0.0} s before its end");
                 yield return Moment($"fire_84_smoke_thins_{left:0.0}s_left");
             }
 
@@ -112,11 +112,13 @@ namespace Afterfall.Presentation
             Destroy(image);
         }
 
-        /// <summary>Of each of them: how much of their chest is left in the picture, and whether the simulation has them hidden.</summary>
-        private IEnumerator CompareSight(GameController gc, List<ZombieState> them, string when)
+        /// <summary>
+        /// Of each of them: how much of their chest is left in the picture, and whether the simulation has them hidden from somebody
+        /// who stands at <paramref name="me"/>.
+        /// </summary>
+        private IEnumerator CompareSight(GameController gc, Vector3 me, List<ZombieState> them, string when)
         {
             GameSession s = gc.Session;
-            Vector3 me = gc.Player.transform.position;
             Time.timeScale = 0f;
             yield return Shoot();
             Color32[] with = _shot;
@@ -148,7 +150,7 @@ namespace Afterfall.Presentation
                 bool hidden = s.Devices.Obscures(me.ToSim(), z.Position);
                 float share = left / whole;
                 said.Add($"{Vector3.Distance(me, z.Position.ToUnity()):0.0} m {(hidden ? "hidden" : "in sight")}, {share * 100f:0} % left");
-                agree &= hidden ? share < 0.16f : share > 0.05f;
+                agree &= hidden ? share < 0.16f : share > 0.08f;
             }
             Time.timeScale = 1f;
             Check(agree, $"Smoke {when}: {string.Join("; ", said)}");

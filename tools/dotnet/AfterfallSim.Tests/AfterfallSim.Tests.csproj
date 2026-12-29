@@ -18,6 +18,7 @@
     <Compile Include="../../../Assets/_Afterfall/Scripts/Presentation/Art/**/*.cs" />
     <Compile Include="../../../Assets/_Afterfall/Scripts/Presentation/World/SkyPalette.cs" />
     <Compile Include="../../../Assets/_Afterfall/Scripts/Presentation/World/CarZones.cs" />
+    <Compile Include="../../../Assets/_Afterfall/Scripts/Presentation/Rendering/CloudNoise.cs" />
     <Compile Include="UnityTypes.cs" />
   </ItemGroup>
   <ItemGroup>

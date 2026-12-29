@@ -38,8 +38,9 @@ namespace Afterfall.Domain.Items
         public const float Farthest = (Side / 2 - 1) * Cell - 0.6f;
 
         /// <summary>
-        /// A sight line is lost once this much of it lies in thick smoke (m): about what an eye still makes out. The picture lets a
-        /// twentieth of the light through so much of it (AfterfallSmoke.hlsl). Of thin smoke it takes more.
+        /// A sight line is lost once this much of it lies in thick smoke (m). The picture has whoever stands behind less of it plain to
+        /// see, and nothing of who stands behind more: a ninth of the light gets through just so much (AfterfallSmokeLeft in
+        /// AfterfallSmoke.hlsl). Of thin smoke it takes more.
         /// </summary>
         public const float HidesAfter = 1.5f;
 
@@ -440,7 +441,7 @@ namespace Afterfall.Domain.Items
 
         /// <summary>
         /// How thick the smoke is at a point once it has spread <paramref name="reach"/> metres: 1 in the middle of it, thinning over
-        /// the last metre or two to its edge, 0 outside. The cloud is drawn as thick, but for its billows (AfterfallCloudAt).
+        /// the last metre or two to its edge, 0 outside. The cloud is drawn as thick, but for its billows (AfterfallCloudAt), and they have no say over whom one sees.
         /// </summary>
         public float Thick(Vec3 p, float reach)
         {
