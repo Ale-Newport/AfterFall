@@ -115,6 +115,7 @@ namespace Afterfall.Presentation.Art
 
         /// <summary>
         /// The bed or sofa a generated building is furnished with, by the size of its box; the middle of the floor under that is its foot.
+        /// A futon that was set down is lain on like the sofas.
         /// </summary>
         public static Berth Fitted(string kind, float width, float depth)
         {

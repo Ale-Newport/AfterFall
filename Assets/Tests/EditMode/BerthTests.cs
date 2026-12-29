@@ -110,6 +110,20 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void AFutonIsLainOnBetweenItsArms()
+        {
+            ItemDefinition futon = Content.Items.Get("futon");
+            Berth b = Berths.Fitted("sofa", futon.Furniture.Width, futon.Furniture.Depth);
+            ItemMesh mesh = ItemShapes.Build(futon).Mesh;
+            foreach (float up in new[] { b.Drawn + 0.05f, 0.5f, Berth.ToHips, Berth.ToHead })
+            {
+                On(b, up, 0f, out float x, out float z);
+                Assert.AreEqual(Top(mesh, x, z), b.Height, 0.035f, $"{up:0.00} m from the soles");
+            }
+            InsideTheEdges("futon", b, futon.Furniture.Width * 0.5f, futon.Furniture.Depth * 0.5f);
+        }
+
+        [Test]
         public void ABedIsGotIntoFromBesideIt()
         {
             foreach (BuildingDefinition d in Built)

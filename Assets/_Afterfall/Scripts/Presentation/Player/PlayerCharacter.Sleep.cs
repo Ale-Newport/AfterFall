@@ -1,8 +1,11 @@
+using Afterfall.Core;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Items;
 using Afterfall.Domain.Survival;
 using Afterfall.Presentation.Art;
 using Afterfall.Services;
 using UnityEngine;
+using EntityId = Afterfall.Core.EntityId;
 
 namespace Afterfall.Presentation
 {
@@ -75,13 +78,30 @@ namespace Afterfall.Presentation
             return true;
         }
 
-        private Afterfall.Core.EntityId _bed;
+        private EntityId _bed;
 
         private BedPlace PlaceOf(SleepSpot spot)
         {
             _bed = spot.Bed;
             if (spot.Bed.IsValid && _gc.Session.World.Structures.TryGetValue(spot.Bed, out Structure bed)) return BedPlace.Of(bed, _gc.Session.Content);
+            if (spot.Place == SleepPlace.Sofa && SetDown(spot.Position, out BedPlace couch)) return couch;
             return spot.Place != SleepPlace.Floor && Fitted(spot.Position.ToUnity(), out BedPlace fitted) ? fitted : OnTheFloor();
+        }
+
+        /// <summary>The couch the survivor has set down at a place.</summary>
+        private bool SetDown(Vec3 at, out BedPlace place)
+        {
+            place = default;
+            GameSession s = _gc.Session;
+            foreach (Structure couch in s.World.StructuresNear(at, 0.1f))
+            {
+                if (Vec3.Distance(couch.Position, at) > 0.05f || s.PlacedUse(couch) != "sofa") continue;
+                FurnitureStats f = FurnitureRules.StatsOf(s.Content, couch);
+                place = new BedPlace { At = couch.Position, Yaw = couch.Yaw, Berth = Berths.Fitted("sofa", f.Width, f.Depth) };
+                _bed = couch.Id;
+                return true;
+            }
+            return false;
         }
 
         /// <summary>The bed or sofa a building is furnished with at a place.</summary>
