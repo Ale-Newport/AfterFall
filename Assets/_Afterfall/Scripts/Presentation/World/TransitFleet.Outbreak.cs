@@ -90,6 +90,10 @@ namespace Afterfall.Presentation
         {
             Vector3 to = layout.Ground(p.At.X, p.At.Z).ToUnity() - origin;
             float dt = Time.deltaTime;
+            bool flees = p.Mood == StreetMood.Flee;
+            rig.Fleeing = flees;
+            rig.Frightened = flees || p.Mood == StreetMood.Cower;
+            rig.FleesFrom = flees ? p.Threat.ToUnity() : (Vector3?)null;
             if (p.Mood == StreetMood.Rising)
             {
                 body.localPosition = to;

@@ -94,6 +94,18 @@ namespace Afterfall.Presentation
             PlaceCamera(gc, wide, look0, 55);
             yield return null;
             yield return Capture("outbreak_running_wide");
+            // Whoever runs looks over the shoulder now and then: from the side, in the moment it happens.
+            HumanoidRig glancing = null;
+            Vector3 there = heart.ToUnity();
+            yield return Watch(gc, () => (glancing = Object.FindObjectsByType<HumanoidRig>(FindObjectsSortMode.None).Where(r => r.LooksBack && Flat(r.transform.position - there).magnitude < 60f)
+                .OrderBy(r => Flat(r.transform.position - there).magnitude).FirstOrDefault()) != null, 8);
+            Check(glancing != null, "Somebody who runs looks back at them");
+            if (glancing != null)
+            {
+                Vector3 runner = glancing.transform.position + Vector3.up;
+                PlaceCamera(gc, EyeFor(gc, runner, 3.4f, 1.6f, glancing.transform.eulerAngles.y + 60f), runner, 50);
+                yield return Capture("outbreak_looking_back");
+            }
 
             // ---- someone caught: by the infected, or else struck for the picture where there is somebody to see
             StreetPerson caught = null;

@@ -248,6 +248,8 @@ namespace Afterfall.Presentation
                 _poseTime < (period == 2 ? .034f : .067f)) return;
             _posePeriod = period;
             Rig.Animate(_poseDistance / _poseTime, c.Activity == ColonistActivity.Resting, true, _poseTime);
+            Rig.Fleeing = ColonySystem.IsFleeing(c);
+            Rig.Frightened = ColonySystem.IsAfraid(c);
             _poseTime = _poseDistance = 0;
             if (c.Activity == ColonistActivity.Working && _speed < 0.2f) Rig.PlaySwingIfIdle();
         }

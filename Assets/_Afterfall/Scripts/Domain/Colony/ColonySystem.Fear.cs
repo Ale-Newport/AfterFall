@@ -28,7 +28,7 @@ namespace Afterfall.Domain.Colony
         /// <summary>Someone the infected killed lies there this long before they get up.</summary>
         public const float LiesFrom = 12f, LiesTo = 25f;
 
-        private const string Running = "Running from the infected", Hiding = "Hiding from the infected";
+        private const string Running = "Running from the infected", Hiding = "Hiding from the infected", Fleeing = "Fleeing from the infected!";
 
         /// <summary>The one cause of death after which people get up again.</summary>
         private const string TheInfected = "the infected";
@@ -39,6 +39,12 @@ namespace Afterfall.Domain.Colony
         private readonly List<ColonistState> _open = new List<ColonistState>();
         // Who has whispered through the door, and who has called from behind it, since the survivor last came by.
         private readonly HashSet<long> _whispered = new HashSet<long>(), _called = new HashSet<long>();
+
+        /// <summary>They run for their life: from the infected near the settlement, or down the street.</summary>
+        public static bool IsFleeing(ColonistState c) => c.Activity == ColonistActivity.Moving && (c.Status == Running || c.Status == Fleeing);
+
+        /// <summary>They are afraid of the infected, whether they run or crouch.</summary>
+        public static bool IsAfraid(ColonistState c) => IsFleeing(c) || (c.Activity == ColonistActivity.Resting && c.Status == Hiding);
 
         /// <summary>Behind a door: there is nobody to see, to talk to or to catch.</summary>
         public bool IsHidden(ColonistState c) => _world.Outbreak.Hidden.Contains(c.Id.Value);

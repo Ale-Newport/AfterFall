@@ -162,8 +162,6 @@ namespace Afterfall.Presentation
             float shoulderX = CharacterLayout.ShoulderX(p, shambling);
             // A skinned MPFB model when the assets are present; otherwise the sculpted procedural body.
             bool skinned = CharacterModels.Enabled && CharacterModels.Available;
-            _hangL = Mathf.Lerp(StandElbowLeast, StandElbowMost, Mathf.Repeat(0.35f + p.Variant * 0.618f, 1f));
-            _hangR = Mathf.Lerp(StandElbowLeast, StandElbowMost, Mathf.Repeat(0.6f + p.Variant * 0.414f, 1f));
             CharacterModel model = skinned ? null : MeshFactory.Character(p, shambling);
 
             _body = Bone("Body", transform, new Vector3(0f, CharacterLayout.PelvisY, 0f), model, "Pelvis");

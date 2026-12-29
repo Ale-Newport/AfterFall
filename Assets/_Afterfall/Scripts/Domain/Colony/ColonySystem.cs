@@ -1001,7 +1001,7 @@ namespace Afterfall.Domain.Colony
             }
             if (threat == null)
             {
-                if (c.Status == "Fleeing from the infected!") c.Status = "Safe again";
+                if (c.Status == Fleeing) c.Status = "Safe again";
                 return false;
             }
             if (c.CurrentJob.IsValid && _world.Jobs.TryGetValue(c.CurrentJob, out Job j)) Fail(c, j, "fled from the infected");
@@ -1014,7 +1014,7 @@ namespace Afterfall.Domain.Colony
             c.HasMoveTarget = true;
             Movement.Step(c, WalkSpeed * 1.5f, 0.5f, dt);
             c.Activity = ColonistActivity.Moving;
-            c.Status = "Fleeing from the infected!";
+            c.Status = Fleeing;
             return true;
         }
 
