@@ -23,6 +23,9 @@ namespace Afterfall.Presentation
         /// <summary>On their back in it.</summary>
         public bool LiesInBed => _sleeper != null && _sleeper.Lies;
 
+        /// <summary>Lies in the bed that stands there, or is on the way into it or out of it.</summary>
+        internal bool IsInBedAt(Vec3 place) => Abed && Vec3.DistanceXZ(_sleeper.Bed, place) < 0.05f;
+
         private Structure BedOf(ColonistState c) =>
             c.Activity == ColonistActivity.Resting && _gc.Session.World.Jobs.TryGetValue(c.CurrentJob, out Job j) && j.Type == JobType.Rest
             && _gc.Session.World.Structures.TryGetValue(j.TargetStructure, out Structure bed) ? bed : null;

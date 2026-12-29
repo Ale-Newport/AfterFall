@@ -304,8 +304,8 @@ namespace Afterfall.Presentation
         public bool Step(ColonistState c, float speed, float arriveDistance, float dt)
         {
             ColonistView v = _gc.Sync != null ? _gc.Sync.ColonistViewOf(c.Id) : null;
-            // Not before they are out of bed and on their feet.
-            if (v != null && v.Abed) return Vec3.DistanceXZ(c.Position, c.MoveTarget) <= arriveDistance;
+            // Nowhere before they are out of bed and on their feet. In it they have arrived, however far from its middle they left the floor.
+            if (v != null && v.Abed) return v.IsInBedAt(c.MoveTarget);
             if (v == null || !v.OnNavMesh) return _fallback.Step(c, speed, arriveDistance, dt);
             Vector3 target = c.MoveTarget.ToUnity();
             Vector3 flat = v.transform.position - target;

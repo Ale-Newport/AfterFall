@@ -74,6 +74,9 @@ namespace Afterfall.Presentation
         /// <summary>Off their feet, on the bed.</summary>
         public bool Sits => _stage == Stage.Abed && _along >= 0.6f;
 
+        /// <summary>Where the bed stands they were sent to last.</summary>
+        public Vec3 Bed => _place.At;
+
         /// <summary>The foot of the sleeper, facing away from the head (for what lies there with them).</summary>
         public Transform Foot => _foot;
 
