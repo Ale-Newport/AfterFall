@@ -28,6 +28,8 @@ namespace Afterfall.Presentation
             public Task<StreetMesher.Prepared> Pending;
             public StreetMesher.Prepared Ready;
             public int Next;
+            /// <summary>The lines its stones are laid along; null until they are planned, or without a street.</summary>
+            public List<List<KerbPoint>> Runs;
             public readonly MeshRenderer[] Flat = new MeshRenderer[Cells * Cells], Kerbs = new MeshRenderer[Cells * Cells];
         }
 
@@ -67,6 +69,20 @@ namespace Afterfall.Presentation
             _layout = layout;
             _root = root;
             _sheet = gc.PrepareScenery(StreetAtlas.Generate);
+            HumanoidRig.Stones = StoneAt;
+        }
+
+        /// <summary>
+        /// How high the stone of a kerb is over the ground at a place (Unity position), which no ray tells; 0 where there is none.
+        /// Where the street is not planned yet, the stones are taken to stand as they do along most of it.
+        /// </summary>
+        public float StoneAt(Vector3 position)
+        {
+            Vector3 at = position.ToWorld();
+            float behind = _layout.KerbAt(at.x, at.z);
+            if (behind <= 0f || behind >= StainReach.KerbBack) return 0f;
+            bool planned = _views.TryGetValue(ChunkContent.ChunkKey(WorldLayout.ChunkOf(at.x), WorldLayout.ChunkOf(at.z)), out View v) && v.Runs != null;
+            return KerbShape.HeightAt(behind, planned ? StreetPlan.Standing(v.Runs, at.x, at.z) : 1f);
         }
 
         private Vector3 Focus()
@@ -135,6 +151,7 @@ namespace Afterfall.Presentation
                 {
                     if (v.Pending.IsFaulted) Debug.LogException(v.Pending.Exception);
                     v.Ready = v.Pending.IsFaulted ? new StreetMesher.Prepared() : v.Pending.Result;
+                    v.Runs = v.Ready.Runs;
                     v.Pending = null;
                 }
                 if (v.Ready == null) continue;
@@ -277,6 +294,7 @@ namespace Afterfall.Presentation
 
         private void OnDestroy()
         {
+            if (HumanoidRig.Stones == StoneAt) HumanoidRig.Stones = null;
             // The chunks' meshes belong to their own objects (StreamedMeshes); the sheet is ours.
             foreach (UnityEngine.Object o in new UnityEngine.Object[] { _colour, _detail, _marks, _stones })
                 if (o != null) Destroy(o);

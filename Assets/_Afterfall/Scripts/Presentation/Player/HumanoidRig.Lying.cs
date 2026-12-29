@@ -233,9 +233,11 @@ namespace Afterfall.Presentation
                     _lieUneven[i] = 0f;
                     continue;
                 }
-                float above = Above(p, dir);
+                // Whoever crawls goes on over the stones of a curb: the hands would jump.
+                bool stones = !_crawls || _dead;
+                float above = Above(p, dir, stones);
                 // The fingers run on past the wrist: they lie on the curb it came down before, not in it.
-                if (i < 2) above = Mathf.Max(above, Above(p + AlongForearm(p, i == 0 ? _rest.ElbowR : _rest.ElbowL, i == 0 ? 1f : -1f) * HandLength, dir));
+                if (i < 2) above = Mathf.Max(above, Above(p + AlongForearm(p, i == 0 ? _rest.ElbowR : _rest.ElbowL, i == 0 ? 1f : -1f) * HandLength, dir, stones));
                 _lieUneven[i] = Mathf.Clamp(above, -0.12f, 0.16f);
             }
         }
@@ -243,11 +245,11 @@ namespace Afterfall.Presentation
         /// <summary>From the wrist to the tips of the fingers (metres).</summary>
         private const float HandLength = 0.15f;
 
-        /// <summary>How far the ground at a point of the lying body is above the slope it lies on.</summary>
-        private float Above(Vector3 p, float dir)
+        /// <summary>How far the ground at a point of the lying body is above the slope it lies on, on request with the stone of a curb there.</summary>
+        private float Above(Vector3 p, float dir, bool stones)
         {
             Vector3 at = OnGround(new Vector3(p.x, p.y, 0f), dir, 0f);
-            return GroundAt(at.x, at.z, at.y) - at.y;
+            return GroundAt(at.x, at.z, at.y, stones) - at.y;
         }
 
         /// <summary>Which way the forearm of an arm at rest runs on over the ground: sideways and along the body.</summary>
@@ -262,12 +264,24 @@ namespace Afterfall.Presentation
             return fore.normalized;
         }
 
-        /// <summary>The height of the ground in the parent's space, or <paramref name="expected"/> where there is none within a step of that.</summary>
-        private float GroundAt(float x, float z, float expected)
+        /// <summary>
+        /// How high the stone of a curb is over the ground at a place (<see cref="StreetViews.StoneAt"/>), since rays go through it;
+        /// null in a world without such streets.
+        /// </summary>
+        public static System.Func<Vector3, float> Stones;
+
+        /// <summary>
+        /// The height of the ground in the parent's space, or <paramref name="expected"/> where there is none within a step of that;
+        /// with <paramref name="stones"/> that of the curb on it.
+        /// </summary>
+        private float GroundAt(float x, float z, float expected, bool stones = false)
         {
             Transform stage = Stage;
             Vector3 from = stage.TransformPoint(new Vector3(x, expected + 0.7f, z));
-            return Physics.Raycast(from, Vector3.down, out RaycastHit hit, 1.6f, GroundMask, QueryTriggerInteraction.Ignore) ? stage.InverseTransformPoint(hit.point).y : expected;
+            if (!Physics.Raycast(from, Vector3.down, out RaycastHit hit, 1.6f, GroundMask, QueryTriggerInteraction.Ignore)) return expected;
+            // Under a floor somebody has laid there is no telling.
+            float stone = stones && Stones != null && hit.collider.gameObject.layer == Layers.Terrain ? Stones(hit.point) : 0f;
+            return stage.InverseTransformPoint(hit.point + Vector3.up * stone).y;
         }
 
         /// <summary>A point given as sideways, along the body and above the ground, in the parent's space.</summary>

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Afterfall.Domain.Corpses;
 using Afterfall.Presentation;
 using NUnit.Framework;
 using UnityEngine;
@@ -146,6 +147,54 @@ namespace Afterfall.Tests.PlayMode
             // Whoever is put down somewhere else altogether has stood nowhere before.
             _host.transform.position = At + new Vector3(1.5f, 0.12f, 0f);
             Assert.Greater(Ankles(rig, true, Near, 1).x, stood.x + 0.03f);
+        }
+
+        /// <summary>No ray meets the stones of a curb: the hands and heels of the dead lie on them all the same, and the trunk where it lay.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void WhoeverFallsAcrossACurb_HasTheHandsOnItsStones(bool onFace)
+        {
+            const float Stone = 0.098f;
+            Floor(0f);
+            _floors[0].layer = Layers.Terrain;
+            System.Func<Vector3, float> before = HumanoidRig.Stones;
+            try
+            {
+                var limbs = new float[2, 4];
+                var lies = new float[2];
+                for (int i = 0; i < 2; i++)
+                {
+                    float stone = i * Stone;
+                    HumanoidRig.Stones = _ => stone;
+                    HumanoidRig rig = Rig(_host.transform, true);
+                    rig.Animate(0f, false, true, Step);
+                    rig.LieAs(3, BodyFall.Toppled, onFace);
+                    rig.SetDead(true);
+                    for (int k = 0; k < 90; k++) rig.Animate(0f, false, true, Step);
+                    Assert.IsTrue(rig.LiesStill);
+                    for (int hand = 0; hand < 2; hand++)
+                    {
+                        limbs[i, hand] = rig.GripPoint(hand == 0).y;
+                        limbs[i, 2 + hand] = rig.AnklePosition(hand == 0).y;
+                    }
+                    lies[i] = rig.LieHeight;
+                    Object.DestroyImmediate(rig.gameObject);
+                }
+                Assert.AreEqual(lies[0], lies[1], 1e-3f, "the trunk");
+                int on = 0;
+                for (int limb = 0; limb < 4; limb++)
+                    // A hand that lies on the body stays there.
+                    if (limbs[0, limb] < At.y + 0.14f)
+                    {
+                        on++;
+                        Assert.AreEqual(Stone, limbs[1, limb] - limbs[0, limb], 0.03f, $"limb {limb}");
+                    }
+                Assert.Greater(on, 2);
+            }
+            finally
+            {
+                HumanoidRig.Stones = before;
+            }
         }
 
         [Test]
