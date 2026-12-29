@@ -167,17 +167,26 @@ namespace Afterfall.Presentation
         public float Act(BodyAction action, Vector3 target, System.Func<HandHold> track)
         {
             if (Rig == null) return 0f;
-            if (_inUseUntil > 0f && !_keepInUse)
-            {
-                _inUseUntil = 0f;
-                if (Vehicle == null && !Climbing) ShowInHand();
-            }
+            PutToolAway();
             // A door's handle or something on the ground out of reach: step up to it first, then take it.
             float walk = Vehicle != null ? 0f :
                 action == BodyAction.OpenDoor ? PlanApproach(target, HandleStandOff) :
                 action == BodyAction.PickUp ? PlanApproach(target, PickStandOff) :
                 action == BodyAction.Takedown ? PlanApproach(target, TakedownStandOff) :
                 action == BodyAction.Stomp ? PlanApproach(target, StompStandOff) : 0f;
+            return Begin(action, target, track, walk);
+        }
+
+        private void PutToolAway()
+        {
+            if (_inUseUntil <= 0f || _keepInUse) return;
+            _inUseUntil = 0f;
+            if (Vehicle == null && !Climbing) ShowInHand();
+        }
+
+        /// <summary>Begins an action after so many seconds of walking; returns the seconds until its contact.</summary>
+        private float Begin(BodyAction action, Vector3 target, System.Func<HandHold> track, float walk)
+        {
             if (walk > 0f)
             {
                 _pendingAct = action;
@@ -314,6 +323,7 @@ namespace Afterfall.Presentation
             Vector3 dir = to / d;
             // The right hand leads: stand a little to the left of the handle's line.
             Vector3 right = Vector3.Cross(Vector3.up, dir);
+            _approachBy = null;
             _approachTo = handle - dir * standOff - right * 0.15f;
             _approachTo.y = transform.position.y;
             float dist = Vector3.Distance(transform.position, _approachTo);
@@ -352,9 +362,16 @@ namespace Afterfall.Presentation
             }
             if (Time.time < _approachUntil)
             {
-                Vector3 to = _approachTo - transform.position;
+                Vector3 to = (_approachBy ?? _approachTo) - transform.position;
                 to.y = 0f;
                 float d = to.magnitude;
+                if (_approachBy.HasValue && d < 0.12f)
+                {
+                    _approachBy = null;
+                    to = _approachTo - transform.position;
+                    to.y = 0f;
+                    d = to.magnitude;
+                }
                 if (d > 0.04f && dt > 0f)
                 {
                     wish = to / d;
