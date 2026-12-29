@@ -1410,6 +1410,28 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
+        /// <summary>The cabin leans in toward its roof: the top of the grid behind the front seats is as much narrower as that.</summary>
+        [Test]
+        public void TheGridOfThePoliceCar_StaysWithinItsSkin()
+        {
+            CarModel m = Car("police");
+            CarMesh whole = m.Whole(false);
+            whole.Solid.AddRange(whole.Glass);
+            float at = m.Figures.Seat.Z - 0.5f;
+            // Its rods, and not the lining of the pillar beside them, which is of the same stuff.
+            Vector3[] rods = m.Body.Mesh.Vertices.Where(v => v.K.X == (float)CarStuff.Plastic && MathF.Abs(v.P.Z - at) < 0.0145f && v.P.Y > m.Figures.Seat.Y + 0.3f).Select(v => v.P).ToArray();
+            Assert.Greater(rods.Length, 200);
+            Assert.Greater(rods.Max(r => r.Y), m.Figures.Roof - 0.16f, "it reaches the roof");
+            foreach (Vector3 rod in rods)
+            {
+                if (MathF.Abs(rod.X) < 0.3f) continue;
+                float side = MathF.Sign(rod.X);
+                int hit = First(whole, new Vector3(side * 1.6f, rod.Y, rod.Z), new Vector3(-side, 0f, 0f), out float far);
+                Assert.GreaterOrEqual(hit, 0);
+                Assert.Greater(1.6f - far, MathF.Abs(rod.X) + 0.02f, $"a rod of the grid comes out through the skin at {rod}");
+            }
+        }
+
         [Test]
         public void WrecksPickedClean_HaveLostTheirDoorsAndLids()
         {
