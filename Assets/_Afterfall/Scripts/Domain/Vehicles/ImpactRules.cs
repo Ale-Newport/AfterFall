@@ -70,10 +70,12 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>How a crowd holds a vehicle back (m/s²), by the bodies it met in the last second.</summary>
         public static float Drag(int bodies) => Math.Min(DragMost, Math.Max(0, bodies) * DragPerBody);
 
+        private const float AlongShare = 0.8f;
+
         /// <summary>How fast a body flies off a bumper: along the road, and up.</summary>
         public static void Throw(float speed, out float along, out float up)
         {
-            along = speed * 0.8f;
+            along = speed * AlongShare;
             up = 2f + 2f * Math.Max(0f, Math.Min(1f, (speed - ThrowFrom) / 12f));
         }
 
@@ -84,6 +86,20 @@ namespace Afterfall.Domain.Vehicles
             Throw(speed, out float along, out float up);
             float slide = along * SlideShare;
             return along * 2f * up / 9.81f + slide * slide / (2f * SlideBrake);
+        }
+
+        /// <summary>Metres a second over the ground of a body that came to lie <paramref name="metres"/> from where it was hit (<see cref="ThrowMetres"/> read backwards).</summary>
+        public static float FlatOf(float metres)
+        {
+            float low = ThrowFrom, high = 60f;
+            if (metres <= ThrowMetres(low)) return low * AlongShare;
+            for (int i = 0; i < 14; i++)
+            {
+                float speed = (low + high) * 0.5f;
+                if (ThrowMetres(speed) < metres) low = speed;
+                else high = speed;
+            }
+            return high * AlongShare;
         }
 
         /// <summary>Metres a second over the ground from which a body goes right over in the air.</summary>
@@ -97,7 +113,7 @@ namespace Afterfall.Domain.Vehicles
         {
             float t = Math.Max(0f, Math.Min(1f, share));
             if (flat >= OverFrom) return 360f * t * t * (3f - 2f * t);
-            float most = 45f + 35f * Math.Max(0f, Math.Min(1f, (flat - ThrowFrom * 0.8f) / (OverFrom - ThrowFrom * 0.8f)));
+            float most = 45f + 35f * Math.Max(0f, Math.Min(1f, (flat - ThrowFrom * AlongShare) / (OverFrom - ThrowFrom * AlongShare)));
             return most * (float)Math.Sin(Math.PI * Math.Pow(t, 0.85));
         }
 

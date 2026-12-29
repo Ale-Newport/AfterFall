@@ -89,6 +89,19 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void WhoLivesInTheStreets_TurnsOverAsHardAsTheyWereHit()
+        {
+            // Of them only the place where they come to lie is known, not how fast the car was.
+            for (float speed = ImpactRules.ThrowFrom; speed < 40f; speed += 0.5f)
+            {
+                ImpactRules.Throw(speed, out float flat, out _);
+                Assert.AreEqual(flat, ImpactRules.FlatOf(ImpactRules.ThrowMetres(speed)), 0.02f, $"at {speed} m/s");
+            }
+            Assert.Greater(ImpactRules.Pitched(ImpactRules.FlatOf(ImpactRules.ThrowMetres(4f)), 0.4f), 40f, "one who is only knocked over does not hop on upright");
+            Assert.AreEqual(ImpactRules.FlatOf(200f), ImpactRules.FlatOf(1000f), 0.01f);
+        }
+
+        [Test]
         public void ACrowdOnTheBumper_IsScattered_EachTheirOwnWay()
         {
             var ways = new List<(float Aside, float Lift, float Askew)>();

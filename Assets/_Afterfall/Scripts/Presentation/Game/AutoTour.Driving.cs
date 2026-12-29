@@ -253,13 +253,15 @@ namespace Afterfall.Presentation
                 }
                 yield return Still($"driving_{10 + i}_{names[i]}");
                 Film(gc, false);
-                float after = car.ForwardSpeed;
+                float after = car.ForwardSpeed, upright = 1f;
                 yield return Until(() =>
                 {
                     DrivingSteer(gc, car, lane, speeds[i] * 0.6f);
                     ZombieView view = gc.Sync.ZombieViewOf(z.Id);
+                    if (view != null && view.Thrown) upright = Mathf.Min(upright, view.Rig.Upright);
                     return view == null || !view.Thrown;
                 }, 2.5f);
+                if (i == 2) Check(upright < -0.3f, $"Thrown this hard the whole body goes over in the air, its legs with it (feet to head {upright:0.00}, 1 is upright)");
                 float far = Vec3.DistanceXZ(stood, z.Position), hurt = health - z.Health;
                 string told = $"at {speed * 3.6f:0} km/h: moved {far:0.0} m, lost {hurt:0} health, {(z.IsDead ? "dead" : z.IsDown ? "down" : "on its feet")}; the car goes on at {after * 3.6f:0} km/h, body {body:0} -> {s.World.Vehicles[car.Id].Body:0}";
                 if (i == 0) Check(met && !z.IsDead && !z.IsDown && hurt < 1f && car.BodiesStruck == struck, "Pushed aside " + told);

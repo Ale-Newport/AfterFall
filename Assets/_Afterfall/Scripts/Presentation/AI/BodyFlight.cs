@@ -30,7 +30,7 @@ namespace Afterfall.Presentation
             _velocity = velocity;
             Vector3 flat = new Vector3(velocity.x, 0f, velocity.z);
             _flat = flat.magnitude;
-            _axis = _flat > 0.1f ? root.InverseTransformDirection(Quaternion.AngleAxis(askew, Vector3.up) * Vector3.Cross(Vector3.up, flat / _flat)) : Vector3.right;
+            _axis = Axis(root, flat, askew);
             _air = Mathf.Max(0.25f, 2f * velocity.y / Gravity);
             _time = 0f;
             _landed = false;
@@ -70,23 +70,30 @@ namespace Afterfall.Presentation
                 _velocity = Vector3.MoveTowards(_velocity, Vector3.zero, ImpactRules.SlideBrake * dt);
             }
             root.position = at;
-            Tumble(figure);
+            Tumble(figure, _axis, _flat, _time / _air);
             if ((!_landed || _velocity.sqrMagnitude > 0.04f) && _time < MostSeconds) return false;
             End(figure);
             return true;
         }
 
-        /// <summary>Turns the figure about the middle of the body, which sinks as it lies down; it comes down as it falls by itself.</summary>
-        private void Tumble(Transform figure)
+        /// <summary>What a body that flies <paramref name="way"/> turns about, in the space of its root: across its way, <paramref name="askew"/> degrees off.</summary>
+        internal static Vector3 Axis(Transform root, Vector3 way, float askew) => way.sqrMagnitude < 0.01f ? Vector3.right
+            : root.InverseTransformDirection(Quaternion.AngleAxis(askew, Vector3.up) * Vector3.Cross(Vector3.up, way.normalized));
+
+        /// <summary>
+        /// Turns the figure about the middle of the body, which sinks as it lies down; it comes down as it falls by itself.
+        /// <paramref name="share"/>: how much of its time in the air is over.
+        /// </summary>
+        internal static void Tumble(Transform figure, Vector3 axis, float flat, float share)
         {
-            float t = Mathf.Clamp01(_time / _air);
+            float t = Mathf.Clamp01(share);
             if (t >= 1f)
             {
                 figure.localPosition = Vector3.zero;
                 figure.localRotation = Quaternion.identity;
                 return;
             }
-            Quaternion turned = Quaternion.AngleAxis(ImpactRules.Pitched(_flat, t), _axis);
+            Quaternion turned = Quaternion.AngleAxis(ImpactRules.Pitched(flat, t), axis);
             Vector3 middle = Vector3.up * Mathf.Lerp(0.95f, 0.25f, t);
             figure.localRotation = turned;
             figure.localPosition = middle - turned * middle;
