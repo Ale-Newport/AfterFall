@@ -61,7 +61,7 @@ namespace Afterfall.Presentation
             }));
             Shapes.NotWalkable(ColliderBox(t, "Roof", new Vector3(0, 2.75f, .02f), new Vector3(w, .2f, 3.04f)));
             for (int side = -1; side <= 1; side += 2)
-                ColliderBox(t, "Post", new Vector3(side * (w * .5f - .25f), 1.4f, -1), new Vector3(.15f, 2.8f, .15f));
+                Shapes.NotWalkable(ColliderBox(t, "Post", new Vector3(side * (w * .5f - .25f), 1.4f, -1), new Vector3(.15f, 2.8f, .15f)));
             // The board with the rails that carry it.
             Shapes.NotWalkable(ColliderBox(t, "Board", new Vector3(0, 1.58f, -1.1f), new Vector3(w - .5f, .95f, .15f)));
         }
@@ -116,7 +116,7 @@ namespace Afterfall.Presentation
             for (int side = -1; side <= 1; side += 2)
                 ColliderBox(t, "Guard", new Vector3(side * 5.2f, .55f, 6), new Vector3(.25f, 1.1f, 20));
             Shapes.NotWalkable(ColliderBox(t, "Roof", new Vector3(-3.6f, 2.8f, 3), new Vector3(2.2f, .14f, 4.6f)));
-            foreach (int end in new[] { 1, 5 }) ColliderBox(t, "Post", new Vector3(-4.1f, 1.4f, end), new Vector3(.14f, 2.8f, .14f));
+            foreach (int end in new[] { 1, 5 }) Shapes.NotWalkable(ColliderBox(t, "Post", new Vector3(-4.1f, 1.4f, end), new Vector3(.14f, 2.8f, .14f)));
             FittingView.Attach(ColliderBox(t, "Quayside seat", new Vector3(-3.7f, .25f, 3), new Vector3(.55f, .5f, 3.5f)), "bench");
         }
 
