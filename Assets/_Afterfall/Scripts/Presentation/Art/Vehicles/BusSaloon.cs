@@ -39,6 +39,24 @@ namespace Afterfall.Presentation.Art
         public static readonly Vector3 Tail = new Vector3(0.16f, 0.002f, 0.001f), Marker = new Vector3(0.17f, 0.027f, 0f);
 
         /// <summary>
+        /// The glare before a tail lamp and before a brake lamp (its light, and in w the code of its strength), and how large it is (m). It
+        /// lies over the lens and adds to it, most in its middle (CityGlow.shader): red alone and faint, or the lens would be white after all.
+        /// That of a brake lamp is wide instead, so that the back of the bus still glows around it.
+        /// </summary>
+        public static readonly Vector4 TailGlare = new Vector4(0.5f, 0.012f, 0.005f, 0.42f), BrakeGlare = new Vector4(0.24f, 0.003f, 0.002f, 0.9f);
+        public const float TailGlareSize = 0.34f, BrakeGlareSize = 0.9f;
+
+        /// <summary>The glare of a headlight, and the middle of the lamp and of the indicator at that end: how far from the middle of the bus, and how high (m).</summary>
+        public static readonly Vector4 HeadGlare = new Vector4(1f, 0.92f, 0.78f, 0.9f);
+        public const float HeadGlareSize = 0.6f;
+
+        /// <summary>
+        /// In front the indicator sits a hand above the headlight, as far off as the flat of the panel goes: right beside it, it would be
+        /// cream in that glare, above all in the rain, which spreads it.
+        /// </summary>
+        public static readonly Vector2 Lamp = new Vector2(0.75f, 0.96f), Indicator = new Vector2(0.95f, 1.22f), IndicatorBehind = new Vector2(1f, 0.96f);
+
+        /// <summary>
         /// The letters that say where it goes, on the boards at its ends and over the door, and how long the name over the door may be (m):
         /// read from across a square, where a stroke of them is still a pixel thick.
         /// </summary>

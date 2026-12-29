@@ -99,6 +99,8 @@ namespace Afterfall.Presentation
 
         private static Color Shine(System.Numerics.Vector3 light) => Shine(light.X, light.Y, light.Z);
 
+        private static Color Glare(System.Numerics.Vector4 light) => new Color(light.X, light.Y, light.Z, light.W);
+
         /// <summary>A flat sheet of light whose colour runs from its lower edge to its upper one. The corners go round it from below.</summary>
         private static void Sheet(MeshBuilder m, Vector3 outward, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color low, Color high)
         {
@@ -174,10 +176,10 @@ namespace Afterfall.Presentation
             var m = new MeshBuilder();
             for (int s = -1; s <= 1; s += 2)
             {
-                m.Color = new Color(1f, .92f, .78f, .9f);
-                m.Halo(new Vector3(.75f * s, BusLamps, BusEnd + .1f), Vector3.forward, .6f);
-                m.Color = new Color(1f, .06f, .03f, .42f);
-                m.Halo(new Vector3(.75f * s, BusLamps, -BusEnd - .1f), Vector3.back, .34f);
+                m.Color = Glare(BusSaloon.HeadGlare);
+                m.Halo(new Vector3(.75f * s, BusLamps, BusEnd + .1f), Vector3.forward, BusSaloon.HeadGlareSize);
+                m.Color = Glare(BusSaloon.TailGlare);
+                m.Halo(new Vector3(.75f * s, BusLamps, -BusEnd - .1f), Vector3.back, BusSaloon.TailGlareSize);
                 m.Color = new Color(.3f, .23f, .14f, .8f);
                 m.LightBand(new Vector3(BusSaloon.SpillAside * s, .06f, 0f), Vector3.forward * BusSaloon.SpillHalf, Vector3.right * BusSaloon.SpillWide);
             }
@@ -196,8 +198,9 @@ namespace Afterfall.Presentation
 
         internal static Mesh BusBrakeGlow() => MeshFactory.Cached("bus brake glow", () =>
         {
-            var m = new MeshBuilder { Color = new Color(1f, .07f, .03f, .95f) };
-            for (int s = -1; s <= 1; s += 2) m.Halo(new Vector3(.75f * s, BusLamps, -BusEnd - .12f), Vector3.back, .5f);
+            var m = new MeshBuilder { Color = Glare(BusSaloon.BrakeGlare) };
+            for (int s = -1; s <= 1; s += 2) m.Halo(new Vector3(.75f * s, BusLamps, -BusEnd - .12f), Vector3.back, BusSaloon.BrakeGlareSize);
+            m.Color = new Color(1f, .07f, .03f, .95f);
             m.LightPool(new Vector3(0f, .06f, -BusEnd - 1.6f), Vector3.back * 2.2f, Vector3.right * 1.6f);
             return m.Build("bus brake glow");
         });

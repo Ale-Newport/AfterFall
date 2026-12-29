@@ -81,6 +81,8 @@ namespace Afterfall.Presentation
         {
             double now = _game.Session.World.Clock.ElapsedSeconds;
             var eye = _game.CameraRig.Camera.transform.position;
+            // The buses of an older city have such lenses too, though it has no signals.
+            SignalLenses.Follow(SkyRig.Exposure);
             if (_coast.HasHillside)
             {
                 // Its lamps hang on masts of the street: not before those stand (after a leap they come a moment later).

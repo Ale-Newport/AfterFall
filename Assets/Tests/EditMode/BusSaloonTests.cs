@@ -114,6 +114,44 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void ItsLampsStayRedUnderTheirGlare([Values(-3f, -6f, -12f, -30f)] float elevation)
+        {
+            // The halo in CityGlow.shader, with its numbers, seen straight on from ten metres; it is added to the lens.
+            string shader = File.ReadAllText(Path.Combine(TestSupport.ScriptsDirectory(), "..", "Resources", "CityGlow.shader"));
+            Match grows = Regex.Match(shader, @"float grow = \(1\.0 \+ away \* ([\d.]+)\) \* \(([\d.]+) \+ ([\d.]+) \* _AfterfallNightAir\.x\);"),
+                wide = Regex.Match(shader, @"half wide = exp\(-sqrt\(r2\) \* ([\d.]+)h\) \* edge \* \(([\d.]+)h \+ ([\d.]+)h \* \(half\)_AfterfallNightAir\.x\);"),
+                core = Regex.Match(shader, @"half halo = wide \+ exp\(-r2 \* ([\d.]+)h\) \* ([\d.]+)h;");
+            Assert.IsTrue(grows.Success && wide.Success && core.Success);
+            float Number(Match m, int i) => float.Parse(m.Groups[i].Value, CultureInfo.InvariantCulture);
+            SkyLook look = SkyPalette.Evaluate(elevation);
+            // On a clear night and in heavy rain, in a lit street and in a dark one.
+            foreach (float air in new[] { 0.1f, 0.65f })
+                foreach (float opens in new[] { -0.3f, 0f })
+                {
+                    Vector3 Glare(Vector4 light, float size, float off)
+                    {
+                        float r = off / (size * (1f + 10f * Number(grows, 1)) * (Number(grows, 2) + Number(grows, 3) * air));
+                        double halo = Math.Exp(-r * Number(wide, 1)) * Math.Max(0f, 1f - r * r) * (Number(wide, 2) + Number(wide, 3) * air) + Math.Exp(-r * r * Number(core, 1)) * Number(core, 2);
+                        return new Vector3(light.X, light.Y, light.Z) * (light.W * Night(elevation) * (float)halo);
+                    }
+                    Vector3 Seen(Vector3 light) => PictureModel.Shown(light.X, light.Y, light.Z, (look.Exposure + opens, look.Contrast, look.Saturation, look.Temperature, look.Lift));
+                    (float R, float G, float B) burns = SignalColours.Lit[SignalColours.Brake];
+                    Vector3 lens = new Vector3(burns.R, burns.G, burns.B) * SignalColours.Share(look.Exposure + opens);
+                    foreach (float off in new[] { 0f, 0.05f, 0.1f, 0.15f })
+                    {
+                        Vector3 before = Glare(BusSaloon.TailGlare, BusSaloon.TailGlareSize, off), tail = Seen(BusSaloon.Tail * (BusSaloon.Strength * BusSaloon.Code * Night(elevation)) + before),
+                            brake = Seen(lens + before + Glare(BusSaloon.BrakeGlare, BusSaloon.BrakeGlareSize, off));
+                        TestContext.WriteLine($"{elevation} degrees, air {air}, {off * 100:0} cm from the middle: tail {tail}, brake {brake}");
+                        Assert.Less(Math.Max(tail.Y, tail.Z), tail.X * 0.6f, "a red tail lamp");
+                        Assert.Less(Math.Max(brake.Y, brake.Z), brake.X * 0.72f, "a red brake lamp, hot in its middle");
+                        Assert.Greater(Mean(brake), Mean(tail) + 25f, "one sees it brake");
+                    }
+                    // Around the lens the back of the bus is red, too.
+                    Assert.Greater(Glare(BusSaloon.BrakeGlare, BusSaloon.BrakeGlareSize, 0.22f).X, 0.04f * Night(elevation));
+                }
+        }
+
+        [Test]
         public void ItsLightLiesBesideTheWholeRowOfWindows()
         {
             // The band in CityGlow.shader, with its numbers: soft ends, a soft edge, and how strong it is.

@@ -30,7 +30,6 @@ namespace Afterfall.Presentation
             StreetTraffic traffic = _game.Session.Traffic;
             Vec3 eye = _game.Session.Player.Position;
             var layout = _game.Session.World.Layout;
-            SignalLenses.Follow(SkyRig.Exposure);
             _leave.Clear();
             _departures.Clear();
             District add = null;
