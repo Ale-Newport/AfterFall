@@ -19,11 +19,25 @@ The full drive at 22:30 produced a veil over the blue sedan that the shorter veh
 
 The regional leg of the diagnostic pass lost focus. It sampled only four frames at Pinecrest, missed two travel deadlines and failed the discovery check. Its timings are excluded. The clean repeat reached all five locations. The terrain upload previously emitted four warnings about releasing the active render texture. Both the clean tour and PlayMode log recorded zero after restoring the previous render target.
 
+### Save and balance checks
+
+The two explicit tests ran separately under .NET 10 at `abee6e3b` during the functional review. The Survival coast save at seed 20261107 included 2,500 added crates, 2,546 structures in all and 985 nodes. The test reported 1,746 KB of serialized text. Best of eight independent samples in milliseconds were 2.8 for mapping, 1.9 for the detached snapshot, 112.1 for serialization and checksum, 7.5 for disk and 126.3 for the full single-threaded operation. Each minimum can come from a different run.
+
+Across five valley seeds per difficulty, the bot survived a median 7.0 days on Exploration, 6.5 on Survival and 4.7 on Hardcore, with a seven-day cap. Both coast runs reached the three-day cap. These are scripted survival checks. They say little about how a player would fare.
+
 ### Visual checks in the player
 
 At the same resolution, the approach covered six windows of a house and eight of a store at five distances between 26 and 8 m, under four lighting conditions. The same lamps stayed on throughout. The store shelves still lose contrast near 15 m during the transition from the painted room. The Low profile omits some distant trim. The Kesselmouth check found road paint at 671 of 671 points in three street samples. This measures the painted surface only.
 
-The first bus scene logged a thread abort in the forest ambience after its report ended. The bootstrap now joins the audio worker on exit, after it finishes its current recipe. The sound checks measure computed samples and device output. A listening test is still needed.
+The first bus scene logged a thread abort in the forest ambience after its report ended. The bootstrap now joins the audio worker on exit, after it finishes its current recipe. The sound checks measure computed samples and device output. The simulated device change at `955a97a6` restored ten of ten required loops. The sound and bus groups both exited cleanly. A listening test is still needed.
+
+The first run through all 23 groups at `546d5302` took 1,568 pictures. Six checks failed in five groups. The pictures also showed a settler standing in the side of a ridge tent and a hatchback lifted by commuter traffic after advancing the clock. In the repeated collision at `955a97a6`, the warning preceded the bus by 4.5 s. The bus hit the sedan at 8.3 m/s and the body condition fell from 100 to 91.
+
+The repeat in the woods measured the cut against the scaled stump. The end was 0.399 m from the base, 8.0 cm beyond the stump and 13 cm above the ground. All 40 sampled trunks were excluded from the walkable surface. The two rear views per vehicle showed the red pools disappearing from the road with the pickup tailgate down and the van doors open.
+
+The character gallery recorded 69 pictures for 15 rigs. The group views and close-ups show the clothing colors and plain shoes. The single wide shot of 388 tools in hand came out blank. The four tool close-ups were visible. The gallery does not establish that all tools sit correctly in the hand.
+
+The smoke comparison originally sampled a square 1.25 m above the feet. A leaning figure could leave that square. With the cloud thinning, only 7% of the contrast remained for an infected 2.1 m away. On the repeat from outside the cloud, a visible figure at 13.3 m retained 5%. The revised measurement follows the posed chest and compares four images with and without smoke and people. The acceptance limits remain above 8% in sight and below 16% when hidden.
 
 ## The third round: vehicles and the city by night
 
