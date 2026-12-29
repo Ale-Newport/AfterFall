@@ -178,7 +178,11 @@ namespace Afterfall.Presentation
             front.depth = gc.CameraRig.Camera.depth + 1f;
             CameraSetup.EnablePostProcessing(front);
             front.transform.SetPositionAndRotation(before, Quaternion.LookRotation(middle + Vector3.up * 0.9f - before));
+            // The cars drive and wait where the row was put; whoever stands in one would look out of its roof.
+            List<Renderer> cars = WithoutCars(gc, middle, 45f);
             yield return Capture("horde_looks");
+            foreach (Renderer r in cars)
+                if (r != null) r.enabled = true;
             UnityEngine.Object.Destroy(front.gameObject);
             List<ZombieView> walkers = row.Take(12).Select(z => gc.Sync.ZombieViewOf(z.Id)).Where(v => v != null).ToList();
             int models = walkers.Select(v => v.Rig.ModelName).Distinct().Count();

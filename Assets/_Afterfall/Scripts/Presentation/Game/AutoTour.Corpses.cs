@@ -182,9 +182,11 @@ namespace Afterfall.Presentation
             Instruments(gc, false);
             SideView(gc, side, middle, 13f, 2.2f, 0f);
             yield return Capture("bodies_03_the_day_after_from_the_side");
-            SideView(gc, side, middle, 9f, 5.5f, 180f);
-            // Past the traffic light.
-            Look(side, side.transform.position + side.transform.right * 2f, middle);
+            // From where most of them can be seen, with no lamp and no traffic light before the lens.
+            List<Vector3> lying = w.Corpses.Values.Select(c => CorpseRules.Middle(c).ToUnity() + Vector3.up * 0.2f).Where(p => Flat(p - middle).magnitude < 6f).ToList();
+            Vector3 above = EyeFor(gc, middle, lying, 9f, 5.5f, 180f, side.fieldOfView, out int inView);
+            Look(side, above, middle);
+            Check(inView * 3 >= lying.Count * 2 && Sees(above, middle), $"{inView} of the {lying.Count} bodies in the middle of the street are in the picture from above");
             yield return Capture("bodies_04_from_above");
             foreach (BodyFall fall in new[] { BodyFall.Toppled, BodyFall.Dropped, BodyFall.Thrown, BodyFall.Crushed })
             {
