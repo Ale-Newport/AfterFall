@@ -255,6 +255,9 @@ namespace Afterfall.Domain.Corpses
             return body;
         }
 
+        /// <summary>How the key of a survivor of the world begins.</summary>
+        private const string Survivor = "survivor:";
+
         /// <summary>
         /// The dead with a name in a game from before looks went by names: a body that does not fit its name gets one that does, as
         /// the living do (<see cref="ColonySystem.DressOldPeople"/>). Nobody else who lies there changes.
@@ -264,7 +267,8 @@ namespace Afterfall.Domain.Corpses
             var wrong = new List<CorpseState>();
             foreach (CorpseState c in w.Corpses.Values)
             {
-                if (c.Name.Length == 0) continue;
+                // Only what LookOf wrote, then or now, says what somebody with a name looked like.
+                if (c.Name.Length == 0 || (c.Look.IndexOf(StreetPerson.OutfitMark, StringComparison.Ordinal) < 0 && !c.Look.StartsWith(Survivor, StringComparison.Ordinal))) continue;
                 int had = PersonLook.Read(c.Look);
                 if (PersonLook.OfOldGames(had) && PersonLook.Female(had) != (SurvivorSeeds.IsWoman(c.Name) ?? PersonLook.Female(had))) wrong.Add(c);
             }
@@ -276,7 +280,7 @@ namespace Afterfall.Domain.Corpses
                     if (other != c && other.Name.Length > 0 && Vec3.DistanceXZ(other.Position, c.Position) < PersonLook.Together) around.Add(PersonLook.Read(other.Look));
                 int mark = c.Look.LastIndexOf(StreetPerson.OutfitMark, StringComparison.Ordinal);
                 string key = mark > 0 ? c.Look.Substring(0, mark) : c.Look;
-                c.Look = key + StreetPerson.OutfitMark + PersonLook.Choose(key.StartsWith("survivor:", StringComparison.Ordinal) ? key : c.Name, SurvivorSeeds.IsWoman(c.Name), around);
+                c.Look = key + StreetPerson.OutfitMark + PersonLook.Choose(key.StartsWith(Survivor, StringComparison.Ordinal) ? key : c.Name, SurvivorSeeds.IsWoman(c.Name), around);
             }
         }
 
