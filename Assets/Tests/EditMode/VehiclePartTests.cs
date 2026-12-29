@@ -210,16 +210,20 @@ namespace Afterfall.Tests
             GameSession s = TestSupport.NewSession();
             VehicleState v = Sedan(s);
             v.Tyres = 30f;
+            StringAssert.Contains("carry a foot pump", s.Vehicles.PumpProblem(v), "the button says so before it is clicked");
             OpResult r = s.Vehicles.PumpTyres(v.Id);
             Assert.IsFalse(r.Ok);
             StringAssert.Contains("foot pump", r.Message);
             Tools(s, "tire_pump");
+            Assert.AreEqual("", s.Vehicles.PumpProblem(v));
             Assert.IsTrue(s.Vehicles.PumpTyres(v.Id).Ok);
             Assert.AreEqual(50f, v.Tyres, 1e-3);
             Assert.IsTrue(s.Vehicles.PumpTyres(v.Id).Ok);
             Assert.AreEqual(60f, v.Tyres, 1e-3, "never past 60");
+            StringAssert.Contains("as hard as", s.Vehicles.PumpProblem(v));
             StringAssert.Contains("new wheels", s.Vehicles.PumpTyres(v.Id).Message);
             v.Tyres = 2f;
+            StringAssert.Contains("shredded", s.Vehicles.PumpProblem(v));
             StringAssert.Contains("shredded", s.Vehicles.PumpTyres(v.Id).Message);
         }
 
@@ -250,14 +254,21 @@ namespace Afterfall.Tests
             VehicleState v = Sedan(s);
             v.Battery = 20f;
             v.HoodOpen = false;
+            VehicleDefinition def = s.Vehicles.Def(v);
+            Assert.IsTrue(s.Vehicles.SetHood(v.Id, true).Ok);
+            StringAssert.Contains("carry a car battery charger", s.Vehicles.ChargerProblem(v, def), "the button says so before it is clicked");
+            Assert.IsTrue(s.Vehicles.SetHood(v.Id, false).Ok);
             Tools(s, VehicleFitRules.ChargerItem);
+            StringAssert.Contains("Open the hood", s.Vehicles.ChargerProblem(v, def));
             StringAssert.Contains("hood", s.Vehicles.ClipCharger(v.Id).Message);
             Assert.IsTrue(s.Vehicles.SetHood(v.Id, true).Ok);
+            StringAssert.Contains("park within", s.Vehicles.ChargerProblem(v, def));
             StringAssert.Contains("Nothing with power", s.Vehicles.ClipCharger(v.Id).Message);
 
             Structure gen = TestSupport.Build(s.World, "generator", v.Position + new Vec3(-4f, 0f, 3f));
             gen.Generator.Fuel.TryAdd("fuel_can", 2);
             TestSupport.Run(s, 1.0, 0.25);
+            Assert.AreEqual("", s.Vehicles.ChargerProblem(v, def));
             OpResult clip = s.Vehicles.ClipCharger(v.Id);
             Assert.IsTrue(clip.Ok, clip.Message);
             Assert.AreEqual(0, s.Player.Inventory.Count(VehicleFitRules.ChargerItem), "the charger is on the battery");

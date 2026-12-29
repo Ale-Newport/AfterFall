@@ -264,6 +264,12 @@ namespace Afterfall.Domain.Vehicles
 
         // ------------------------------------------------------------ foot pump
 
+        /// <summary>What it takes to pump the tyres, short enough for a button; "" when it can be done now.</summary>
+        public static string PumpProblem(VehicleState v, IReadOnlyList<Inventory> toolSources) =>
+            v.Tyres >= PumpCap ? $"The tires are as hard as pumping gets them ({v.Tyres:0}%)"
+            : v.Tyres < 5f ? "The tires are shredded: fit new wheels"
+            : !ToolActions.Find(InflateAction, toolSources).Found ? $"To pump the tires, carry {ToolActions.Noun(InflateAction)}" : "";
+
         /// <summary>Pumps soft tyres back up with a foot pump (a tool that can "inflate"): +20, never past 60.</summary>
         public static OpResult Pump(VehicleState v, IReadOnlyList<Inventory> toolSources)
         {
@@ -277,6 +283,14 @@ namespace Afterfall.Domain.Vehicles
         }
 
         // ------------------------------------------------------------ battery charger
+
+        /// <summary>What it takes to clip a charger on, short enough for a button; "" when it can be done now.</summary>
+        public static string ChargerProblem(VehicleState v, VehicleDefinition def, Inventory inv, bool plug) =>
+            v.EngineOn ? "Switch the engine off to charge the battery"
+            : v.Battery >= 99.5f ? "The battery is fully charged"
+            : def.HasHood && !v.HoodOpen ? "Open the hood to charge the battery"
+            : inv == null || inv.Available(ChargerItem) <= 0 ? "To charge the battery, carry a car battery charger"
+            : !plug ? $"To charge the battery, park within {ChargerReach:0} m of a running generator or a charged battery bank" : "";
 
         /// <summary>
         /// Clips the charger in <paramref name="slot"/> to the battery and plugs it into <paramref name="plug"/>: from then the

@@ -268,6 +268,12 @@ namespace Afterfall.Services
             TowerFor(v, def) == null ? $"To tow it, park a vehicle with its back within {TowRules.HitchReach:0.#} m of this one's front"
             : !ToolActions.Find(TowRules.Action, new[] { Player.Inventory }).Found ? "To tow it, carry a heavy chain, a chain with a hook or a large hook" : "";
 
+        /// <summary>What it takes to pump the tyres now, short enough for a button; "" when it can be done.</summary>
+        public string PumpProblem(VehicleState v) => VehicleFitRules.PumpProblem(v, _s.ToolSources());
+
+        /// <summary>What it takes to clip a battery charger on now, short enough for a button; "" when it can be done.</summary>
+        public string ChargerProblem(VehicleState v, VehicleDefinition def) => VehicleFitRules.ChargerProblem(v, def, Player.Inventory, PowerNear(v) != null);
+
         public OpResult Repair(EntityId id, VehicleComponent c)
         {
             OpResult r = Check(id, out VehicleState v, out _);
