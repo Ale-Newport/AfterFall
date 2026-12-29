@@ -158,6 +158,8 @@ namespace Afterfall.Tests.EditMode
         {
             GameSession g = City(out StreetTraffic.District area);
             Vec3 at = area.Position;
+            // Whoever runs past would be a reason of its own.
+            foreach (ColonistState c in g.World.Colonists.Values.Where(c => !c.Recruited && Vec3.DistanceXZ(c.Position, at) < 90).ToList()) g.World.Colonists.Remove(c.Id);
             g.EmitNoise(g.World.Layout.Ground(at.X + StreetTraffic.AlarmFright + 8, at.Z), AlarmRules.Loudness, "alarm");
             TestSupport.Run(g, 1);
             Assert.IsTrue(area.OnStreet, "Down the street it is only noise");
@@ -422,14 +424,15 @@ namespace Afterfall.Tests.EditMode
                     if (Vec3.DistanceXZ(b.Position, d.Step) > b.Size.X + b.Size.Z) continue;
                     foreach (float x in BuildingPlans.FrontOf(b).Doors)
                     {
-                        float off = Vec3.DistanceXZ(b.Position + WorldGenerator.Rotate(new Vec3(x, 0, b.Size.Z * .5f), b.Yaw), d.Step);
+                        float off = Vec3.DistanceXZ(b.Position + WorldGenerator.Rotate(new Vec3(x, 0, b.Size.Z * .5f), b.Yaw), d.Middle);
                         if (off >= nearest) continue;
                         nearest = off;
                         if (off < .3f && System.Math.Abs(x) > 1f) beside++;
                     }
                 }
-                Assert.Less(nearest, .3f, $"No door of any house at {d.Step}");
-                Assert.That(Vec3.DistanceXZ(d.Step, d.Kerb), Is.InRange(1f, 30f));
+                Assert.Less(nearest, .3f, $"No door of any house at {d.Middle}");
+                Assert.That(Vec3.DistanceXZ(d.Step, d.Middle), Is.InRange(.9f, 1.1f), "They stand before it, not in it");
+                Assert.That(Vec3.DistanceXZ(d.Middle, d.Kerb), Is.InRange(1f, 30f));
             }
             Assert.Greater(doors.Count, 10);
             Assert.Greater(beside, 5, "Most stand beside the stairs, not in the middle of the front");

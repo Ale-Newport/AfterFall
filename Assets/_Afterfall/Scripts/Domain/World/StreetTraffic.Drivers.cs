@@ -221,7 +221,7 @@ namespace Afterfall.Domain.World
             foreach (Car other in _running)
                 if (other.Route != car.Route && other.Route.Near(spot, 3) && other.Route.Clearance(spot) < clear) return false;
             _doors.Clear();
-            _map.DoorsNear(spot, 4.5f + car.Overhang, _doors);
+            _map.DoorsNear(spot, 4.5f - StreetMap.Door.Out + car.Overhang, _doors);
             if (_doors.Count > 0 || PostAtKerb(car)) return false;
             int near = 0, all = 0;
             foreach (VehicleState v in _world.Vehicles.Values)

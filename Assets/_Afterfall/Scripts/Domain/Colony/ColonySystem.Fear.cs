@@ -72,7 +72,8 @@ namespace Afterfall.Domain.Colony
             bool afraid = streets.Scared.TryGetValue(id, out double until);
             if (streets.Hidden.Contains(id)) return StayBehindDoor(c, now, until, toPlayer);
 
-            if (Streets.Alarms(c.Position, out Vec3 from))
+            // Others running past are a reason to begin, not to go on: two would keep each other running for ever.
+            if (afraid ? Streets.Frightens(c.Position, out Vec3 from) : Streets.Alarms(c.Position, out from, id))
             {
                 until = streets.Scared[id] = now + HideSeconds + id % 30;
                 // Once, then again when the way there leads past them, and every other second from where there was no way at all.

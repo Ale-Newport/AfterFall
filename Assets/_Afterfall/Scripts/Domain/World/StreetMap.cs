@@ -10,16 +10,78 @@ namespace Afterfall.Domain.World
     /// </summary>
     public sealed class StreetMap
     {
-        /// <summary>A building's entrance: the step in front of the door, and the pavement where its path meets the road.</summary>
+        /// <summary>
+        /// A building's street door: where one stands to open it, and the pavement where its path meets the road. The leaf swings
+        /// out over the doorstep, so people stand beside its handle, and those who want in after them wait behind one another.
+        /// </summary>
         public readonly struct Door
         {
+            /// <summary>How many can wait before a door without standing in each other.</summary>
+            public const int Places = 6;
+
+            /// <summary>Where the first of them stands: so far toward the handle from the middle of the doorway, and so far out from the wall.</summary>
+            public const float Aside = .6f, Out = .8f;
+            private const float Apart = .78f, OtherSide = .05f, Beside = .85f;
+
             public readonly Vec3 Step, Kerb;
 
+            /// <summary>The middle of the doorway on the face of the wall, at the height the building stands on, and the way it looks (degrees).</summary>
+            public readonly Vec3 Middle;
+            public readonly float Yaw;
+
+            /// <summary>The key of the door itself once its building is made (<see cref="WorldState.StructureAtKey"/>), "" where the house has none.</summary>
+            public readonly string Key;
+
+            /// <summary>It is the door of a shop or a public building.</summary>
+            public readonly bool Shop;
+
+            /// <summary>Where its building stands.</summary>
+            public readonly Vec3 House;
+
+            /// <summary>The entrance of a house that is no city block: there is only its path.</summary>
             internal Door(Vec3 step, Vec3 kerb)
             {
-                Step = step;
+                Step = Middle = House = step;
                 Kerb = kerb;
+                Yaw = (float)(Math.Atan2(kerb.X - step.X, kerb.Z - step.Z) * 180 / Math.PI);
+                Key = "";
+                Shop = false;
             }
+
+            public Door(Vec3 middle, Vec3 kerb, float yaw, string key, bool shop, Vec3 house)
+            {
+                Middle = middle;
+                Kerb = kerb;
+                Yaw = yaw;
+                Key = key;
+                Shop = shop;
+                House = house;
+                Step = middle + WorldGenerator.Rotate(new Vec3(Aside, 0f, Out), yaw);
+            }
+
+            /// <summary>A real street door hangs there, or is drawn there.</summary>
+            public bool Real => Key.Length > 0;
+
+            /// <summary>
+            /// Where the next one waits when <paramref name="before"/> others are on their way to this door already: behind one another
+            /// as far as the pavement goes, and then beside them.
+            /// </summary>
+            public Vec3 Place(int before)
+            {
+                if (!Real) return Step;
+                before = Math.Max(0, Math.Min(Places - 1, before));
+                // Never out into the road.
+                int rows = Math.Max(2, 1 + (int)((Vec3.DistanceXZ(Middle, Kerb) - Out) / Apart)), row = before % rows;
+                return Middle + WorldGenerator.Rotate(new Vec3((row % 2 == 0 ? Aside : OtherSide) + before / rows * Beside, 0f, Out + Apart * row), Yaw);
+            }
+
+            /// <summary>A point as somebody in the doorway sees it who looks out: how far to the handle's side, and how far out from the wall.</summary>
+            public Vec3 Local(Vec3 at) => WorldGenerator.Rotate(new Vec3(at.X - Middle.X, 0f, at.Z - Middle.Z), -Yaw);
+
+            /// <summary>The place of such a point.</summary>
+            public Vec3 At(float aside, float outward) => Middle + WorldGenerator.Rotate(new Vec3(aside, 0f, outward), Yaw);
+
+            public bool Same(Door other) => Vec3.DistanceXZ(Middle, other.Middle) < .3f;
         }
 
         private readonly struct Wall
@@ -118,9 +180,12 @@ namespace Afterfall.Domain.World
                     continue;
                 }
                 // The path leaves from the middle of the front, but the doors are where the building has them: beside each stair.
-                double yaw = house.Yaw * Math.PI / 180;
-                var along = new Vec3((float)Math.Cos(yaw), 0f, (float)-Math.Sin(yaw));
-                foreach (float door in BuildingPlans.FrontOf(house).Doors) s.Doors.Add(new Door(step + along * door, kerb + along * door));
+                Vec3 along = WorldGenerator.Rotate(new Vec3(1f, 0f, 0f), house.Yaw);
+                Vec3 front = house.Position + WorldGenerator.Rotate(new Vec3(0f, 0f, house.Size.Z * .5f), house.Yaw);
+                List<float> doors = BuildingPlans.FrontOf(house).Doors;
+                string plan = BuildingPlans.CityBlockPlanId(house);
+                for (int i = 0; i < doors.Count; i++)
+                    s.Doors.Add(new Door(front + along * doors[i], kerb + along * doors[i], house.Yaw, FrontDoors.KeyOf(plan, i, doors.Count), FrontDoors.OfAShop(house), house.Position));
             }
             foreach ((Vec3 point, float _) in c.TownLamps) s.Posts.Add(point);
             foreach ((Vec3 point, float _, ChunkContent.Kerb _) in c.StreetSides) s.Posts.Add(point);
@@ -129,16 +194,16 @@ namespace Afterfall.Domain.World
             return s;
         }
 
-        /// <summary>The city building whose front has its middle at a point, or null.</summary>
+        /// <summary>The city building whose front has its middle at a point, or a step before it, or null.</summary>
         private static PropPlacement Behind(ChunkContent c, Vec3 middle)
         {
             foreach (PropPlacement b in c.Blocks)
             {
-                float reach = b.Size.Z * .5f + .3f;
+                float reach = b.Size.Z * .5f + 1.3f;
                 if (Math.Abs(b.Position.X - middle.X) > reach || Math.Abs(b.Position.Z - middle.Z) > reach || !BuildingPlans.IsCityBlock(b.Kind)) continue;
-                double yaw = b.Yaw * Math.PI / 180;
-                var front = new Vec3(b.Position.X + (float)Math.Sin(yaw) * b.Size.Z * .5f, 0f, b.Position.Z + (float)Math.Cos(yaw) * b.Size.Z * .5f);
-                if (Vec3.DistanceXZ(front, middle) < .2f) return b;
+                Vec3 from = WorldGenerator.Rotate(new Vec3(middle.X - b.Position.X, 0f, middle.Z - b.Position.Z), -b.Yaw);
+                float before = from.Z - b.Size.Z * .5f;
+                if (Math.Abs(from.X) < .2f && before > -.2f && before < 1.2f) return b;
             }
             return null;
         }
@@ -170,6 +235,34 @@ namespace Afterfall.Domain.World
             float dx = point.X - from.X, dz = point.Z - from.Z, on = dx * way.X + dz * way.Z;
             return on > -back && on < ahead && Math.Abs(dx * way.Z - dz * way.X) < aside;
         }
+
+        /// <summary>The door somebody at a point stands before, waits for or came out of; false where there is none.</summary>
+        public bool DoorAt(Vec3 at, out Door door)
+        {
+            const float reach = Door.Out + Door.Places;
+            door = default;
+            _near.Clear();
+            DoorsNear(at, reach, _near);
+            float best = float.MaxValue;
+            foreach (Door d in _near)
+            {
+                float off;
+                if (d.Real)
+                {
+                    // Whoever stands three doorsteps out is still straight before their own door.
+                    Vec3 from = d.Local(at);
+                    if (from.X < -1.6f || from.X > 2.8f || from.Z < -1f || from.Z > reach) continue;
+                    off = Math.Abs(from.X - Door.Aside) + from.Z * .2f;
+                }
+                else if ((off = Vec3.DistanceXZ(d.Step, at)) > 3f) continue;
+                if (off >= best) continue;
+                best = off;
+                door = d;
+            }
+            return best < float.MaxValue;
+        }
+
+        private readonly List<Door> _near = new List<Door>();
 
         /// <summary>Adds every entrance within <paramref name="radius"/> of a point.</summary>
         public void DoorsNear(Vec3 at, float radius, List<Door> into)

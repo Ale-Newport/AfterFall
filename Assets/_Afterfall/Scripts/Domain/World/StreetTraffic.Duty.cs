@@ -249,7 +249,7 @@ namespace Afterfall.Domain.World
         {
             if (area.Walking || now < area.TalkingUntil) return false;
             Vec3 at = Ground(area.Position);
-            if (!NearestDoor(at, default, default, false, out StreetMap.Door door))
+            if (!NearestDoor(at, default, default, false, null, out StreetMap.Door door))
             {
                 if (_host.Seen(at)) return false;
                 SetIndoors(area, true);
@@ -264,7 +264,7 @@ namespace Afterfall.Domain.World
         {
             Vec3 post = Ground(area.Position);
             if (Frightens(post, out _)) return false;
-            if (!NearestDoor(post, default, default, false, out StreetMap.Door door))
+            if (!NearestDoor(post, default, default, false, null, out StreetMap.Door door))
             {
                 if (_host.Seen(post)) return false;
                 SetIndoors(area, false);
@@ -274,6 +274,8 @@ namespace Afterfall.Domain.World
             StreetPerson p = Walks(area, Ground(door.Step), StreetMood.Return);
             p.Path.Add(door.Kerb);
             p.Path.Add(area.Position);
+            p.Yaw = door.Yaw;
+            p.Timer = OutSeconds;
             return true;
         }
 

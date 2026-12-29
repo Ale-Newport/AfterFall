@@ -58,7 +58,7 @@ namespace Afterfall.Services
             var seeds = new List<FixtureSeed>();
             var floors = new List<string>();
             Dictionary<string, string> locks = null, spares = null;
-            if (from == 0 && World.Settings.LockedHouses && World.Settings.IsCoast() && !OpenForBusiness(building)) locks = FrontDoors.LocksOf(plan, World.Seed, out spares);
+            if (from == 0 && LocksLeft(building)) locks = FrontDoors.LocksOf(plan, World.Seed, out spares);
             for (int f = from; f <= to; f++)
             {
                 string key = FloorKey(plan.Id, f);
@@ -91,11 +91,11 @@ namespace Afterfall.Services
         }
 
         /// <summary>
-        /// A shop keeps its door open until its district is evacuated. Its floor is dropped and made again when the survivor has been
-        /// far away, so one that nobody touched may be locked after the fall.
+        /// Whether some of a building's street doors are locked now (<see cref="FrontDoors.AsLeft"/>). Its floor is dropped and made
+        /// again when the survivor has been far away, so a shop that nobody touched may be locked after the fall.
         /// </summary>
-        private bool OpenForBusiness(PlacedPlan building) =>
-            _session.Outbreak != null && AlarmRules.IsShop(building.Plan, true) && _session.Outbreak.StageAt(building.Origin, _session.Now) < DistrictStage.Evacuation;
+        private bool LocksLeft(PlacedPlan building) =>
+            FrontDoors.AsLeft(World.Settings, _session.Outbreak, AlarmRules.IsShop(building.Plan, true), building.Origin, _session.Now);
 
         /// <summary>
         /// Drops seeded floors far from the survivor and every colonist whose doors and furniture are

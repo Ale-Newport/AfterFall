@@ -12,7 +12,7 @@ namespace Afterfall.Domain.World
         private const float OpenRun = 24f;
 
         /// <summary>Whether someone standing there would run: from what they see or hear, or because everybody else is running.</summary>
-        public bool Alarms(Vec3 at, out Vec3 from) => Frightens(at, out from) || Contagion(at, out from);
+        public bool Alarms(Vec3 at, out Vec3 from, long who = 0) => Frightens(at, out from) || Contagion(at, out from, who);
 
         /// <summary>
         /// Whether someone in hiding had better stay there: the infected are close, or further off in the same street, or
@@ -35,15 +35,15 @@ namespace Afterfall.Domain.World
         public static bool InTheWay(Vec3 at, Vec3 goal, Vec3 threat) => Towards(at, goal, threat, 14f);
 
         /// <summary>
-        /// Where someone should run: the step of the nearest door that is not on the threat's side, or else along the street or
-        /// over open ground away from it. False when every way is worse than staying.
+        /// Where someone who lives here should run: the step of the nearest door that opens and is not on the threat's side, or else
+        /// along the street or over open ground away from it. False when every way is worse than staying.
         /// </summary>
         public bool Refuge(Vec3 at, Vec3 from, out Vec3 to)
         {
             Vec3 away = at - from;
             away.Y = 0;
             away = away.Normalized;
-            if (NearestDoor(at, away, from, true, out StreetMap.Door door)) to = door.Step;
+            if (NearestDoor(at, away, from, true, null, out StreetMap.Door door)) to = door.Step;
             else if (!OpenStreet(at, from, away, out to) && !OpenGround(at, away, out to))
             {
                 to = at;
@@ -53,17 +53,19 @@ namespace Afterfall.Domain.World
             return true;
         }
 
-        /// <summary>The step of the nearest door nobody else keeps to yet; with none left, they share the nearest.</summary>
+        /// <summary>The step of the nearest door that opens and nobody else keeps to yet; with none left, they share the nearest.</summary>
         public bool Shelter(Vec3 at, IReadOnlyList<Vec3> kept, out Vec3 step)
         {
-            bool found = NearestDoor(at, default, default, false, out StreetMap.Door door);
+            bool found = NearestDoor(at, default, default, false, null, out StreetMap.Door door);
             if (found && Kept(door))
             {
                 float best = float.MaxValue;
+                _doors.Clear();
+                _map.DoorsNear(at, DoorRadius * 2.2f, _doors);
                 foreach (StreetMap.Door d in _doors)
                 {
                     float length = Vec3.DistanceXZ(at, d.Kerb) + Vec3.DistanceXZ(d.Kerb, d.Step);
-                    if (length >= best || Kept(d) || _map.Blocked(at, d.Kerb) || _map.Blocked(d.Kerb, d.Step)) continue;
+                    if (length >= best || Kept(d) || !Opens(d) || _map.Blocked(at, d.Kerb) || _map.Blocked(d.Kerb, d.Step)) continue;
                     best = length;
                     door = d;
                 }
@@ -79,12 +81,14 @@ namespace Afterfall.Domain.World
             }
         }
 
-        /// <summary>Whether a point is on the step of a door, where someone can go in.</summary>
+        /// <summary>Whether a point is on the step of a door that opens, where someone can go in.</summary>
         public bool AtDoor(Vec3 at)
         {
             _doors.Clear();
             _map.DoorsNear(at, 1.6f, _doors);
-            return _doors.Count > 0;
+            foreach (StreetMap.Door d in _doors)
+                if (Opens(d)) return true;
+            return false;
         }
 
         // Straight away from it, or as nearly as the houses, the water and the other infected allow.

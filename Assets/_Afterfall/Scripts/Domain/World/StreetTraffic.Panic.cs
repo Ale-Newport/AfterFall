@@ -140,7 +140,7 @@ namespace Afterfall.Domain.World
             GatherInfected(eye);
             GatherBangs(eye);
             for (int i = _fall.People.Count - 1; i >= 0; i--) Think(_fall.People[i], eye, now, seconds);
-            if (_infected.Count > 0 || _bangs.Count > 0 || _fall.People.Count > 0)
+            if (_infected.Count > 0 || _bangs.Count > 0 || _fall.People.Count > 0 || _fall.Scared.Count > 0)
             {
                 foreach (District area in _near)
                     if (area.OnStreet) Notice(area);
@@ -233,20 +233,7 @@ namespace Afterfall.Domain.World
         {
             Vec3 at = Ground(area.Position);
             if (Frightens(at, out Vec3 from)) Alarm(area, at, from, .6f + .8f * Roll(area.Index, "notice"));
-            else if (Contagion(at, out from)) Alarm(area, at, from, .5f + Roll(area.Index, "notice"));
-        }
-
-        /// <summary>Somebody is running past: whatever they run from, it is coming this way.</summary>
-        private bool Contagion(Vec3 at, out Vec3 from)
-        {
-            from = default;
-            foreach (StreetPerson p in _fall.People)
-            {
-                if (p.Mood != StreetMood.Flee || Vec3.DistanceXZ(p.At, at) > ContagionRadius) continue;
-                from = p.Threat;
-                return true;
-            }
-            return false;
+            else if (Contagion(at, out from, 0)) Alarm(area, at, from, .5f + Roll(area.Index, "notice"));
         }
 
         private StreetPerson Alarm(District area, Vec3 at, Vec3 from, float freeze)
@@ -262,7 +249,7 @@ namespace Afterfall.Domain.World
             return p;
         }
 
-        private static float Heading(Vec3 d) => (float)(Math.Atan2(d.X, d.Z) * 180 / Math.PI);
+        internal static float Heading(Vec3 d) => (float)(Math.Atan2(d.X, d.Z) * 180 / Math.PI);
 
         private void Think(StreetPerson p, Vec3 eye, double now, float dt)
         {
@@ -278,6 +265,7 @@ namespace Afterfall.Domain.World
                     p.Timer -= dt;
                     if (p.Timer > 0) return;
                     if (Frightens(p.At, out from)) p.Threat = from;
+                    p.ToDoor = false;
                     if (now - _fall.ScreamAt > 3 && Roll(p.Key, "scream") < .35f) Scream(p, now);
                     Bolt(p);
                     return;
@@ -317,6 +305,7 @@ namespace Afterfall.Domain.World
                     p.Mood = StreetMood.Alert;
                     p.Threat = from;
                     p.Path.Clear();
+                    p.ToDoor = false;
                     p.Timer = .3f;
                     p.Yaw = Heading(from - p.At);
                     return;
@@ -417,7 +406,7 @@ namespace Afterfall.Domain.World
             Vec3 away = p.At - p.Threat;
             away.Y = 0;
             away = away.Normalized;
-            if (NearestDoor(p.At, away, p.Threat, true, out StreetMap.Door door))
+            if (NearestDoor(p.At, away, p.Threat, true, p.Shut, out StreetMap.Door door))
             {
                 TakeDoor(p, door);
                 return true;
@@ -449,7 +438,11 @@ namespace Afterfall.Domain.World
             return score > 0;
         }
 
-        private bool NearestDoor(Vec3 at, Vec3 away, Vec3 threat, bool afraid, out StreetMap.Door door)
+        /// <summary>
+        /// The nearest door to go to. Whoever goes home, and anybody who lives here (<paramref name="shut"/> is null), goes to one that
+        /// opens; a stranger in fright sees the planks on a door but not its lock, and remembers those they have tried.
+        /// </summary>
+        private bool NearestDoor(Vec3 at, Vec3 away, Vec3 threat, bool afraid, List<Vec3> shut, out StreetMap.Door door)
         {
             door = default;
             _doors.Clear();
@@ -466,6 +459,7 @@ namespace Afterfall.Domain.World
                     if (first > 1.5f && ((d.Kerb.X - at.X) * away.X + (d.Kerb.Z - at.Z) * away.Z) / first < -.5f) continue;
                     if (Vec3.DistanceXZ(threat, d.Step) < length * .7f) continue;
                 }
+                if (shut == null ? !Opens(d) : Tried(d, shut) || BoardedUp(d)) continue;
                 if (_map.Blocked(at, d.Kerb) || _map.Blocked(d.Kerb, d.Step)) continue;
                 best = length;
                 door = d;
@@ -474,11 +468,20 @@ namespace Afterfall.Domain.World
             return found;
         }
 
-        private static void TakeDoor(StreetPerson p, StreetMap.Door door)
+        /// <summary>To the door along the pavement, and there behind those who are on their way to it already.</summary>
+        private void TakeDoor(StreetPerson p, StreetMap.Door door)
         {
+            int place = 0;
+            for (bool taken = door.Real; taken && place < StreetMap.Door.Places - 1;)
+            {
+                taken = false;
+                foreach (StreetPerson other in _fall.People)
+                    if (other != p && other.ToDoor && Vec3.DistanceXZ(Goal(other), door.Place(place)) < .2f) taken = true;
+                if (taken) place++;
+            }
             p.Path.Clear();
             p.Path.Add(door.Kerb);
-            p.Path.Add(door.Step);
+            p.Path.Add(door.Place(place));
             p.ToDoor = true;
         }
 
@@ -489,7 +492,7 @@ namespace Afterfall.Domain.World
             if (p.IsDriver || StageAt(p.At, _world.Clock.ElapsedSeconds) >= DistrictStage.Falling)
             {
                 if (inside) StayHome(p);
-                else if (NearestDoor(p.At, default, default, false, out StreetMap.Door home))
+                else if (NearestDoor(p.At, default, default, false, null, out StreetMap.Door home))
                 {
                     TakeDoor(p, home);
                     p.Mood = StreetMood.Leave;
@@ -518,23 +521,15 @@ namespace Afterfall.Domain.World
             p.Path.Add(post);
             p.ToDoor = false;
             p.Mood = StreetMood.Return;
+            p.Timer = inside ? OutSeconds : 0f;
         }
 
         /// <summary>The pavement in front of the door someone is hiding behind.</summary>
         private bool Outside(Vec3 step, out Vec3 kerb)
         {
-            _doors.Clear();
-            _map.DoorsNear(step, 3f, _doors);
-            float best = float.MaxValue;
-            kerb = default;
-            foreach (StreetMap.Door d in _doors)
-            {
-                float at = Vec3.DistanceXZ(d.Step, step);
-                if (at >= best) continue;
-                best = at;
-                kerb = d.Kerb;
-            }
-            return best < float.MaxValue;
+            bool found = _map.DoorAt(step, out StreetMap.Door door);
+            kerb = door.Kerb;
+            return found;
         }
 
         // ------------------------------------------------------------------ on foot, with the traffic
@@ -543,7 +538,13 @@ namespace Afterfall.Domain.World
         {
             for (int i = _fall.People.Count - 1; i >= 0; i--)
             {
+                // Whoever reaches a locked door sends those behind them away as well, but takes nobody out of the list.
                 StreetPerson p = _fall.People[i];
+                if (p.Mood == StreetMood.Return && p.Timer > 0f)
+                {
+                    p.Timer -= dt;
+                    continue;
+                }
                 float left = p.Speed * dt;
                 if (left <= 0) continue;
                 Vec3 at = p.At;
@@ -571,6 +572,11 @@ namespace Afterfall.Domain.World
         {
             switch (p.Mood)
             {
+                case StreetMood.Flee when FindsShut(p):
+                    break;
+                case StreetMood.Leave when FindsShut(p):
+                    GoBack(p);
+                    break;
                 case StreetMood.Flee:
                     p.Mood = p.ToDoor ? StreetMood.Shelter : StreetMood.Cower;
                     p.Timer = p.ToDoor ? 60f + 60f * Roll(p.Key, "hide") : 6f + 8f * Roll(p.Key, "breath");
