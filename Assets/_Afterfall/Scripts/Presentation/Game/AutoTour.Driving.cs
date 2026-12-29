@@ -438,10 +438,10 @@ namespace Afterfall.Presentation
 
         // ------------------------------------------------------------------ helpers
 
-        private IEnumerator DrivingTo(GameController gc, Lane lane, string label)
+        private IEnumerator DrivingTo(GameController gc, Lane lane, string label, float along = 4f, float aside = 1.6f)
         {
             float began = Time.realtimeSinceStartup;
-            Vector3 there = lane.At(gc, 4f, 1.6f);
+            Vector3 there = lane.At(gc, along, aside);
             Vec3 at = there.ToSim();
             yield return gc.TeleportTo(gc.Session.World.Layout.Ground(at.X, at.Z).ToUnity(), label, false, P(90f));
             yield return Until(() => gc.IsWorldReadyAt(gc.Player.transform.position) && gc.NavReady && !gc.NavBaking, 40f);

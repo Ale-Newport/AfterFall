@@ -429,8 +429,7 @@ namespace Afterfall.Presentation
             yield return ByTorchlight(gc, Ground(gc, gc.Player.transform.position), Vector3.forward, "nature_70_street_torch", "a street under its lamps", 1.05f);
             yield return ByTorchlight(gc, Ground(gc, gc.Player.transform.position), Vector3.right, "nature_71_street_torch_aside", "a street, to the side", 2f);
             gc.ToggleCarriedLight();
-            yield return DrivingTo(gc, ForestLane, "the forest road");
-            StandAndLook(gc, Ground(gc, ForestLane.At(gc, ForestTorch, ForestVerge)), ForestLane.At(gc, ForestTorch + 30f, ForestVerge));
+            yield return DrivingTo(gc, ForestLane, "the forest road", ForestTorch, ForestVerge);
             SkipTo(gc, 23.0);
             yield return Until(() => gc.Woods.StandAround(gc.Player.transform.position, GameController.WoodsSight), 30f);
             yield return InTheTorchBeam(gc);
@@ -757,8 +756,7 @@ namespace Afterfall.Presentation
             VehicleView car = null;
             try
             {
-                yield return DrivingTo(gc, ForestLane, "the forest road");
-                StandAndLook(gc, Ground(gc, ForestLane.At(gc, ForestDrive, ForestVerge)), ForestLane.At(gc, ForestDrive + 30f, ForestVerge));
+                yield return DrivingTo(gc, ForestLane, "the forest road", ForestDrive, ForestVerge);
                 yield return Until(() => gc.Woods.Settled, 30f);
                 // The road before it, and only then the car on it: for a car the traffic would stop and stay.
                 yield return UntilNobodyDrivesBy(gc, ForestLane.At(gc, ForestDrive + 45f), 70f);
