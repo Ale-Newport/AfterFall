@@ -16,6 +16,9 @@ namespace Afterfall.Presentation
         /// <summary>How near an emergency vehicle has its own light on the street (m).</summary>
         private const float FlashReach = 70f;
 
+        /// <summary>How far the searchlight reaches (m), and how bright its light is where it falls.</summary>
+        private const float BeamReach = 320f, OnTheStreet = 1.1f;
+
         private GameController _gc;
 
         // The helicopter.
@@ -111,8 +114,9 @@ namespace Afterfall.Presentation
             Vector3 lamp = _beam.transform.position, down = _aim - lamp;
             Quaternion towards = Quaternion.LookRotation(down);
             _beam.transform.rotation = towards;
-            // As bright on the street as a lamp over it, from a hundred metres up.
-            _beam.intensity = 15000f * CityLights.Night;
+            // As bright on the street as a lamp over it, wherever on its round the light falls from: the falloff is taken out again.
+            float reach = down.magnitude, end = Mathf.Min(.75f, Mathf.Pow(reach / BeamReach, 4f));
+            _beam.intensity = OnTheStreet * reach * reach / ((1f - end) * (1f - end)) * CityLights.Night;
             if (_shaft == null) return;
             _shaft.SetPositionAndRotation(lamp, towards);
             _shaft.localScale = new Vector3(1f, 1f, down.magnitude);
@@ -131,7 +135,7 @@ namespace Afterfall.Presentation
             lamp.transform.localPosition = new Vector3(0f, .55f, 1.7f);
             _beam = lamp.AddComponent<Light>();
             _beam.type = LightType.Spot;
-            _beam.range = 190f;
+            _beam.range = BeamReach;
             _beam.spotAngle = 13f;
             _beam.innerSpotAngle = 8f;
             _beam.color = new Color(.86f, .93f, 1f);
