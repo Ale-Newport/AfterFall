@@ -108,8 +108,11 @@ namespace Afterfall.Presentation
         /// <summary>Whether the corners of a front have a painted post up to the eaves.</summary>
         internal static bool HasPosts(int style, int floors) => ((style >> 6) & 3) != 0 || floors > 4;
 
-        /// <summary>The trim of a front and a tower's penthouse and bands. <paramref name="skyline"/>: without what is small. <paramref name="wall"/>: the wall's colour, for the far mesh.</summary>
-        internal static void Accents(MeshBuilder m, int style, float width, float depth, float top, int floors, bool pitched, bool skyline = false, bool metro = false, Color? wall = null)
+        /// <summary>
+        /// The trim of a front and a tower's penthouse and bands. <paramref name="skyline"/>: without what is small. <paramref name="wall"/>: the wall's colour, for the far mesh.
+        /// <paramref name="hillside"/>: the newest coast's, whose corners go on as boards on the side walls (<see cref="HillsideArchitecture"/>).
+        /// </summary>
+        internal static void Accents(MeshBuilder m, int style, float width, float depth, float top, int floors, bool pitched, bool skyline = false, bool metro = false, Color? wall = null, bool hillside = false)
         {
             float x = width * .5f, z = depth * .5f;
             int profile = (style >> 6) & 3;
@@ -156,15 +159,22 @@ namespace Afterfall.Presentation
             float lip = pitched ? top - .91f : top - .18f;
             m.Color = Strip(trim, .19f);
             if (profile != 2) m.Box(new Vector3(0, lip, z + .064f), new Vector3(width + .19f, .19f, .18f));
+            bool boards = hillside && !pitched && HillsideArchitecture.HasCornerBoards(style);
             for (int side = -1; side <= 1; side += 2)
             {
-                float u = side * (x - .13f);
+                // Over the edge of the house: 5 mm of the wall beside it were a row of dots from across the street.
+                float u = side * (x - .12f);
                 m.Color = Strip(trim, .25f);
                 if (HasPosts(style, floors))
+                {
+                    int first = m.VertexCount;
                     m.Box(new Vector3(u, lip * .5f, z + .055f), new Vector3(.25f, lip, .14f));
+                    // It stands 1.5 cm before the board round the corner: a step as thin as that has the light of the front.
+                    if (boards) m.RoundSides(first, m.Matrix.MultiplyVector(Vector3.forward).normalized, m.Matrix.MultiplyVector(Vector3.left * side).normalized);
+                }
                 m.Color = Strip(trim, .35f);
                 if (floors >= 5)
-                    m.Box(new Vector3(side * (x + .055f), lip * .5f, -z + .18f), new Vector3(.14f, lip, .35f));
+                    m.Box(new Vector3(side * (x + .055f), lip * .5f, -z + .17f), new Vector3(.14f, lip, .35f));
             }
             if (floors >= 8 && profile >= 2)
             {

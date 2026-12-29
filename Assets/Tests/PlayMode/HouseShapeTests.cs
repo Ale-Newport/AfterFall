@@ -23,7 +23,7 @@ namespace Afterfall.Tests.PlayMode
         private static Mesh Near(int style, float width, float depth, int floors, bool pitched, Programme use)
         {
             var m = new MeshBuilder();
-            Frontage.Accents(m, style, width, depth, Top(floors), floors, pitched, metro: true);
+            Frontage.Accents(m, style, width, depth, Top(floors), floors, pitched, metro: true, hillside: true);
             HillsideArchitecture.Build(m, style, width, depth, Top(floors), floors, pitched, use, null);
             return m.Build("Near");
         }
@@ -31,7 +31,7 @@ namespace Afterfall.Tests.PlayMode
         private static Mesh Far(int style, float width, float depth, int floors, bool pitched, Programme use)
         {
             var m = new MeshBuilder();
-            Frontage.Accents(m, style, width, depth, Top(floors), floors, pitched, skyline: floors < 9, metro: true, wall: Wall);
+            Frontage.Accents(m, style, width, depth, Top(floors), floors, pitched, skyline: floors < 9, metro: true, wall: Wall, hillside: true);
             HillsideArchitecture.FromAfar(m, style, width, depth, Top(floors), floors, pitched, use, null, Wall);
             return m.Build("Far");
         }
@@ -99,6 +99,29 @@ namespace Afterfall.Tests.PlayMode
             // What lies inside of the wall is no deeper than the wall: its plaster would show it.
             foreach (Vector3 v in house.vertices)
                 if (v.y < BuildingPlans.CityFloorHeight) Assert.IsTrue(Mathf.Abs(v.x) > x - .3f || Mathf.Abs(v.z) > z - .3f, $"{v} is in a room");
+        }
+
+        [Test]
+        public void ThePostOfACornerCoversTheEdgeOfTheHouse([Values(3, 5)] int floors, [Values(0, 1, 2, 3)] int form)
+        {
+            const float x = Width * .5f, z = Depth * .5f;
+            int style = Style(0, 1, 0, form, 0);
+            Mesh near = Near(style, Width, Depth, floors, false, Programme.Standard);
+            for (float y = 1f; y < Top(floors) - 1.2f; y += .37f)
+                foreach (float side in new[] { -1f, 1f })
+                    foreach (float from in new[] { .004f, .1f, .2f })
+                        Assert.Greater(Out(near, z, side * (x - from), y), .1f, $"{from} m from the edge, {y:0.0} m up");
+            // Where it stands 1.5 cm before a board round the corner, that step has the light of the front.
+            if (form != 0 && form != 3) return;
+            Vector3[] v = near.vertices, n = near.normals;
+            int turned = 0;
+            for (int i = 0; i < v.Length; i++)
+                if (Mathf.Abs(Mathf.Abs(v[i].x) - x - .005f) < .001f && v[i].z > z + .12f && v[i].y > 3f && Mathf.Abs(n[i].y) < .3f)
+                {
+                    Assert.Greater(n[i].z, .8f, $"the step at {v[i]}");
+                    turned++;
+                }
+            Assert.Greater(turned, 0);
         }
 
         [Test]

@@ -1027,7 +1027,7 @@ namespace Afterfall.Presentation
         {
             int style = Frontage.Style(p);
             if (FacadeWalls(p))
-                Frontage.Accents(kit[Mat(Surface.Plain, Color.white)], style, p.Width, p.Depth, p.TotalHeight, p.Floors, p.PitchedRoof, metro: p.DomesticRevision);
+                Frontage.Accents(kit[Mat(Surface.Plain, Color.white)], style, p.Width, p.Depth, p.TotalHeight, p.Floors, p.PitchedRoof, metro: p.DomesticRevision, hillside: p.Hillside);
             if (FacadeWalls(p))
                 Shopfront.Build(kit[Mat(Surface.Plain, Color.white)], kit[LitSigns], kit[DisplayGlass], BuildingPlans.FrontOf(p), style, p.Use, p.Width, p.Depth, p.Hillside);
             if (InCity(p)) Doorsteps(kit, p, style, p.HippedRoof ? garden : null);

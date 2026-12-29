@@ -56,6 +56,9 @@ namespace Afterfall.Presentation
         internal static bool HasAwning(Programme use) =>
             use == Programme.Store || use == Programme.Pub || use == Programme.MarketHall;
 
+        /// <summary>Whether the corners of a building with a flat roof go on round it as broad boards on the side walls.</summary>
+        internal static bool HasCornerBoards(int style) => ((style >> 12) & 3) % 3 == 0;
+
         // Whether a painted board with its name or its trade goes along the whole front, over the band between the floors (Shopfront).
         private static bool Boarded(Programme use) => use != Programme.Standard && use != Programme.Flats;
 
@@ -264,7 +267,7 @@ namespace Afterfall.Presentation
                             }
                         }
                     }
-                    else if (form == 0 || form == 3)
+                    else if (HasCornerBoards(style))
                     {
                         for (int corner = -1; corner <= 1; corner += 2)
                             Panel(form == 0 ? stone : accent, edge, parapet * .5f, corner * (z - .3f),

@@ -138,7 +138,7 @@ namespace Afterfall.Presentation
             float eave = top - (pitched ? 1f : .2f), parapet = top - (pitched ? .89f : .21f);
 
             // The corners. Two faces that meet at the edge.
-            bool stones = pitched && finish >= 6, broad = !pitched && (form == 0 || form == 3), post = Frontage.HasPosts(style, floors);
+            bool stones = pitched && finish >= 6, broad = !pitched && HasCornerBoards(style), post = Frontage.HasPosts(style, floors);
             Color corner = stones ? Color.Lerp(Limestone, clay, .35f) : Strip(accent, .4f), flank = broad ? form == 0 ? stone : accent : corner;
             for (int side = -1; side <= 1; side += 2)
             {
