@@ -963,6 +963,7 @@ namespace Afterfall.Tests.EditMode
                         threads++;
                         float radius = a.K.W * CarForge.Widest;
                         Assert.That(radius, Is.InRange(0.001f, 0.006f), "metres");
+                        Assert.Less(MathF.Max(a.C.X, MathF.Max(a.C.Y, a.C.Z)), 0.15f, "a dark rod: a bright one is a white stick from a few steps on");
                         // Pushed in along its normals by its radius it is a line: so pushed out it stays round.
                         foreach (int i in new[] { faces[t], faces[t + 1], faces[t + 2] })
                         {

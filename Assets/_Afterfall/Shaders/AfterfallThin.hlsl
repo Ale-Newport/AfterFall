@@ -14,15 +14,17 @@ float AfterfallPixel(float3 positionWS)
 }
 
 // Keeps a round thread a pixel wide. normalWS: from its middle outwards, of length 1; radius: in metres. It is lit as a whole then,
-// from where the eye and the sky are, or its few pixels would flicker between its bright and its dark side. Where it would have to
-// be ten times as thick as it is, it ends: there nobody sees a wire any more.
-void AfterfallThread(float radius, inout float3 positionWS, inout float3 normalWS)
+// from where the eye and the sky are, or its few pixels would flicker between its bright and its dark side: wholly so by the time it
+// is widened. Where it would have to be ten times as thick as it is, it ends: there nobody sees a wire any more.
+// Returns how much of the width it is drawn with is its own: 1 near by.
+half AfterfallThread(float radius, inout float3 positionWS, inout float3 normalWS)
 {
     float wide = 0.72 * AfterfallPixel(positionWS);
-    if (wide <= radius) return;
-    float3 lit = SafeNormalize(GetWorldSpaceNormalizeViewDir(positionWS) + float3(0.0, 0.5, 0.0));
-    positionWS += normalWS * ((wide > radius * 10.0 ? 0.0 : wide) - radius);
-    normalWS = SafeNormalize(lerp(normalWS, lit, saturate(2.0 * wide / radius - 2.0)));
+    float3 outwards = normalWS, lit = SafeNormalize(GetWorldSpaceNormalizeViewDir(positionWS) + float3(0.0, 0.5, 0.0));
+    normalWS = SafeNormalize(lerp(normalWS, lit, saturate(2.0 * wide / radius - 1.0)));
+    if (wide <= radius) return 1.0h;
+    positionWS += outwards * ((wide > radius * 10.0 ? 0.0 : wide) - radius);
+    return half(radius / wide);
 }
 
 #endif

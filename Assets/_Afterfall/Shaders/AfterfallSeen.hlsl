@@ -131,4 +131,20 @@ half4 AfterfallSeenSoftly(float3 positionWS, float3 ray)
     return AfterfallSeenSoftly(positionWS, ray, 1.0);
 }
 
+// What is behind an upright rod finer than a pixel: the picture four pixels to its left and to its right. a: 0 where nothing is known of it,
+// or something nearer stands there.
+half4 AfterfallSeenBeside(float3 positionWS)
+{
+    if (_AfterfallSeenSize.z < 0.5) return half4(0.0h, 0.0h, 0.0h, 0.0h);
+    float3 at = AfterfallSeenAt(positionWS);
+    float4 sum = 0.0;
+    for (int i = -1; i <= 1; i += 2)
+    {
+        float2 uv = at.xy + float2(i * 2.0 / _AfterfallSeenSize.x, 0.0);
+        if (any(uv <= 0.0) || any(uv >= 1.0) || AfterfallSeenDepth(uv) < at.z - 0.3) continue;
+        sum += float4(min(SAMPLE_TEXTURE2D_LOD(_AfterfallSeen, sampler_LinearClamp, uv, 0.0).rgb, 24.0), 1.0);
+    }
+    return half4(sum.rgb / max(sum.a, 1.0), saturate(sum.a));
+}
+
 #endif
