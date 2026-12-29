@@ -13,6 +13,46 @@ namespace Afterfall.Tests.PlayMode
     /// <summary>The simple bed is solid as high as it is lain on, and lower than a step: it closes no way, whoever is in a hurry walks over it.</summary>
     public class SolidBedTests
     {
+        [TestCase("pitched_tent")]
+        [TestCase("pitched_hide_tent")]
+        public void AStandingSleeper_WalksAroundTheCanvas_InBothDirections(string id)
+        {
+            ContentDatabase content = ContentJson.Load(ContentJson.FromLookup(name => Resources.Load<TextAsset>("Content/" + name)?.text));
+            BuildingDefinition tent = content.Building(id);
+            Vector3 center = Vector3.up * 100f;
+            var place = new BedPlace { At = center.ToSim(), Yaw = 37f, Berth = Berths.Of(tent, null) };
+            Quaternion turn = Quaternion.Euler(0f, place.Yaw, 0f);
+            var body = new GameObject("Sleeper");
+            try
+            {
+                HumanoidRig rig = HumanoidRig.Create(body.transform, PlayerCharacter.SurvivorPalette, false);
+                var sleeper = new Sleeper(rig, body.transform, 1u);
+                foreach (Vector3 side in new[] { Vector3.left, Vector3.forward, Vector3.back, Vector3.right })
+                {
+                    body.transform.position = center + turn * (side * 2.2f);
+                    sleeper.GoTo(place, false);
+                    foreach (bool entering in new[] { true, false })
+                    {
+                        int frames = 0;
+                        while ((entering ? !sleeper.Lies : sleeper.Away) && frames++ < 900)
+                        {
+                            sleeper.Step(entering, false, !entering, 1f / 60f);
+                            if (rig.Abed) continue;
+                            Vector3 local = Quaternion.Inverse(turn) * (sleeper.Foot.position - center);
+                            float clear = Mathf.Max(Mathf.Abs(local.x) - tent.SizeX * 0.5f, Mathf.Abs(local.z) - tent.SizeZ * 0.5f);
+                            Assert.Greater(clear, 0.18f, $"Walking through {id} at {local}");
+                        }
+                        Assert.Less(frames, 900);
+                    }
+                    Assert.Less(Vector3.Distance(body.transform.position, sleeper.Foot.position), 0.01f);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(body);
+            }
+        }
+
         [Test]
         public void TheSimpleBed_IsSolid_AndNoHigherThanAStep()
         {

@@ -281,9 +281,29 @@ namespace Afterfall.Presentation
             _way.Add(root);
             // Round the corner of the bed and not over it.
             float middle = -_across, end = _berth.End - _berth.Feet;
-            if (!_berth.ByTheFoot && Mathf.Abs(_bed.Facing) > 1f && Mathf.Abs(root.x - middle) < Mathf.Abs(_bed.Stand.x - middle) - 0.1f && (root.z > end - 0.2f || root.z < end - 2f * _berth.End + 0.2f))
+            if (_berth.ByTheFoot && _berth.Height > 0f) AroundTent(root);
+            else if (!_berth.ByTheFoot && Mathf.Abs(_bed.Facing) > 1f && Mathf.Abs(root.x - middle) < Mathf.Abs(_bed.Stand.x - middle) - 0.1f && (root.z > end - 0.2f || root.z < end - 2f * _berth.End + 0.2f))
                 _way.Add(new Vector3(_bed.Stand.x, Mathf.Lerp(root.y, _bed.Stand.y, 0.5f), root.z));
             _way.Add(_bed.Stand);
+        }
+
+        // The door is at the foot end. Walk around the full width of the canvas in both directions.
+        private void AroundTent(Vector3 root)
+        {
+            var tent = new FurnitureFigures(_berth.HalfWidth * 2f, _berth.End * 2f, 0f, false, false);
+            var ways = new FurnitureReach.Way[5];
+            Vector3 center = Vector3.back * _berth.Feet;
+            int count = FurnitureReach.Ways(tent, (root - center).ToNumerics(), (_bed.Stand - center).ToNumerics(), ways);
+            for (int i = 0; i < count; i++)
+            {
+                FurnitureReach.Way way = ways[i];
+                if (way.Corners == 0) return;
+                Vector3 first = way.First.Local() + center, second = way.Second.Local() + center;
+                if (!Room(ref first) || way.Corners == 2 && !Room(ref second)) continue;
+                _way.Add(first);
+                if (way.Corners == 2) _way.Add(second);
+                return;
+            }
         }
 
         private bool BySide(int side)

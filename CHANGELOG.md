@@ -148,6 +148,7 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 ### Fixed
 
 - A survivor going around the open door to search the glovebox leaves the parked car in place. The survivor steps in front of tall shelves and steadies both hands on the last ladder rungs.
+- Settlers walk around the canvas to the opening of a ridge tent and come back out the same way.
 - The fuel hose now runs from the pump to the nozzle in your hand. A cast rod has a line and a bobber, and a match flares when it lights a fire.
 - A window and the room behind it follow the same lighting schedule. Asphalt stops under the ends of a bridge, leaving the banks and stream visible below.
 

@@ -1729,7 +1729,11 @@ namespace Afterfall.Domain.Colony
                         Fail(c, j, "too cold to sleep there");
                         return;
                     }
-                    if (!MoveTo(c, bed.Position, dt, 1.2f)) return;
+                    // A ridge tent closes on three sides. Stop before the nearest corner with room for one more step.
+                    BuildingDefinition berth = _content.Building(bed.DefId);
+                    float stop = berth?.Id == "pitched_tent" || berth?.Id == "pitched_hide_tent"
+                        ? 0.5f * MathF.Sqrt(berth.SizeX * berth.SizeX + berth.SizeZ * berth.SizeZ) + 0.5f : 1.2f;
+                    if (!MoveTo(c, bed.Position, dt, stop)) return;
                     c.Activity = ColonistActivity.Resting;
                     c.Status = "Sleeping";
                     if (!_world.Clock.IsNight)

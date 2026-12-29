@@ -84,7 +84,7 @@ namespace Afterfall.Presentation.Art
                 case "laid_sleeping_bag": return new Berth(270f, 0.86f, 0.12f, z * 0.8f, x, 0.045f, onGround: true);
                 // The door is at +X, the feet towards it.
                 case "pitched_tent":
-                case "pitched_hide_tent": return new Berth(90f, 0.75f, 0.02f, z * 0.6f, x, byTheFoot: true, onGround: true);
+                case "pitched_hide_tent": return new Berth(90f, 0.75f, 0.02f, z, x, byTheFoot: true, onGround: true);
                 // Open towards +Z, the tarp comes down to the ground behind.
                 case "pitched_improvised_tent": return new Berth(270f, 0.87f, 0.02f, z * 0.5f, x, across: -0.08f, side: 1, onGround: true);
                 default: return bed.SizeX > bed.SizeZ ? new Berth(270f, x - 0.1f, bed.SizeY, z, x) : new Berth(0f, z - 0.1f, bed.SizeY, x, z);

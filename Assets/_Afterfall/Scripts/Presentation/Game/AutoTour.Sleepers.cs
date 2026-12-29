@@ -167,6 +167,10 @@ namespace Afterfall.Presentation
                 float from = Time.realtimeSinceStartup;
                 yield return UntilThey(() => !view.Abed, 6f);
                 Check(!view.Abed && fastest < 9f, $"{c.Name} is out of bed {Time.realtimeSinceStartup - from:0.0} s after an infected comes near, at most {fastest:0.0} m/s: \"{c.Status}\"");
+                Vector3 local = Quaternion.Euler(0f, -bed.Yaw, 0f) * (view.Rig.HipsPosition - bed.Position.ToUnity());
+                var tent = s.Content.Building(bed.DefId);
+                float clear = Mathf.Max(Mathf.Abs(local.x) - tent.SizeX * 0.5f, Mathf.Abs(local.z) - tent.SizeZ * 0.5f);
+                Check(clear > 0.1f, $"{c.Name} stands {clear * 100f:0} cm clear of the tent after getting up");
                 LookAcross(side, bed.Position.ToUnity(), Ground(gc, view.Rig.HipsPosition), spot, z.Position.ToUnity());
                 lamp.transform.position = Vector3.Lerp(side.transform.position, view.Rig.HipsPosition, 0.6f) + Vector3.up;
                 yield return Capture("condition_89_out_of_bed");
