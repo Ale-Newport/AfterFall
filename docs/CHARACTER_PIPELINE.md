@@ -20,7 +20,7 @@ The repository is public on GitHub under the MIT license, so every committed ass
 | `survivor_f` | Female survivors | female_generic proxy | Vest, striped shirt and jeans | 31 k |
 | `colonist_m` | Survivors you can recruit | male_generic proxy, older | Striped shirt and jeans | 26 k |
 | `colonist_f` | Survivors you can recruit | female_generic proxy | Striped dress | 29 k |
-| `infected_m1`, `infected_m2`, `infected_f1` | The infected | low-poly proxies (male1591, female1605) | A suit; jeans and a shirt; a vest and jeans | 16–26 k |
+| `infected_m1`, `infected_m2`, `infected_f1` | The infected | low-poly proxies (male1591, female1605) | A suit; jeans and a shirt; a vest and jeans | 15–26 k |
 | `colonist_m2`, `colonist_m3` | Recruitable survivors | male_generic, young; older with a fedora | Shirt and jeans; striped shirt and jeans | 29–39 k |
 | `colonist_f2`, `colonist_f3` | Recruitable survivors | female_generic | Dress; work overalls | 31–32 k |
 | `infected_m3`, `infected_m4`, `infected_f2` | The infected | low-poly proxies | Work overalls; jeans and a fedora; a dress | 14–19 k |
@@ -45,8 +45,15 @@ For each character it:
 - writes each texture once to `Textures/`, downscaled with macOS's `sips`;
 - **faces**: before the hidden skin is cut, mixes MakeHuman's expression-unit targets (for the character's dominant ethnic mix) into five expressions — `blink`, `smile`, `pain`, `snarl`, `mouth_open` — and carries them from the base mesh onto every fitted mesh (body, eyes, brows, lashes, clothes) through its MHCLO/proxy vertex matches, as MPFB does for visemes. The masks are then applied with bmesh, which keeps the shape keys. They export as FBX blend shapes;
 - **Skirts**: a suit in `SKIRTS` gets its own weights below the hips. Fitted from the body, a skirt has the weights of trousers and parts into two legs when somebody walks, sits or lies; `drape_skirt` stretches it as one cloth between the thighs and lets it leave the pelvis over 16 cm, and `set_back_legs` draws the hidden skin of the thighs in by 3 cm, so that a raised leg does not come through the cloth. The manifest says `"skirt": true` for such a model, and somebody who lies in one lies with knees and heels closer together (`HumanoidRig.LegsTogether`).
+- **Fit** (`fit.py`): MakeHuman fits every part to the bare body, so parts go through each other where they meet. Once the hidden skin is cut away, hair is lifted over the clothes it hangs on and takes their weights there, a fringe before an eye is shortened to over the brow (or, when it is long, laid beside the eye), a scalp that comes out of the hair is sunk under it, a hat is widened to the head and the hair inside its crown is cut away, and shoes and socks are cut off inside the trousers while the hem falls over them. Only what is at fault is touched. The five faults are then measured; a character that still has one is refused, and the manifest keeps the measurements (`"fit"`). `CharacterManifestTests` holds the manifests to the same limits;
 - **LOD**: every body, clothes, hair and eye part gets a decimated copy `<part>_lod1` (about a fifth of the triangles, no blend shapes); brows and lashes have none. The manifest marks each part's `lod` and its `expressions`;
 - with `AFTERFALL_FACE_PREVIEW=<dir>` it renders each character's face neutral and with each expression (Workbench) to check the shape keys.
+
+The models that are there can be measured without building them; it names every fault and ends with an error if there is one:
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender -b --python tools/characters/fit.py -- Assets/_Afterfall/Resources/Characters
+```
 
 Unity imports them with `Editor/CharacterImport.cs`: generic rig, no animation, no materials, the expression blend shapes without normals of their own, readable meshes (the dead are baked copies), normal maps flagged, 1024 px maximum.
 
