@@ -468,6 +468,7 @@ namespace Afterfall.Presentation
             if (_umbrellaUp && _held != null)
                 _held.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f) * Quaternion.Euler(-12f, 0f, 0f) * Quaternion.Euler(0f, 0f, 90f);
             TurnCarried(dt);
+            FitBoxes();
             _face?.Update(dt, false, _swing >= 0f);
         }
 

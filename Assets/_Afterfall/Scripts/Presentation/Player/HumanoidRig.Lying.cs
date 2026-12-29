@@ -451,6 +451,7 @@ namespace Afterfall.Presentation
             }
             _skin?.Sync();
             _skin?.Curl(0.34f, _heldItem.Length > 0 ? 0.6f : 0.3f);
+            FitBoxes();
             // It is not posed again once it lies still, seen or not.
             if (_lieStill) _face?.Rest();
             else _face?.Update(dt, _dead, false);

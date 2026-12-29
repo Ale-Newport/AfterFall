@@ -204,6 +204,7 @@ namespace Afterfall.Presentation
             Rise(_rise);
             _skin?.Sync();
             _skin?.Curl(0.3f, 0.3f);
+            FitBoxes();
             _face?.Update(dt, false, false);
             return true;
         }
