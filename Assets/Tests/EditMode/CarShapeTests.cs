@@ -975,6 +975,51 @@ namespace Afterfall.Tests.EditMode
             if (visual != "atv" && Car(visual, 0).Parts().Any(p => p.Mesh.Vertices.Any(v => v.K.X == (float)CarStuff.Thread))) Assert.Greater(threads, 8, "it is there at both distances");
         }
 
+        /// <summary>
+        /// The lining behind the skin is cut where the skin is. Around a door and a lid it ends behind the turned-in edge of the panel:
+        /// past it, it would stand out as a pale line all round the opening.
+        /// </summary>
+        [Test]
+        public void Linings_EndBehindTheFramesOfTheOpenings([ValueSource(nameof(Bodies))] string visual)
+        {
+            if (visual == "atv") return;
+            var out_ = new List<string>();
+            int beside = 0;
+            foreach (CarPart part in Car(visual).Parts())
+            {
+                CarVertex[] all = part.Mesh.Vertices.ToArray();
+                bool Paint(CarVertex v) => v.K.X == (float)CarStuff.Paint && MathF.Abs(v.C.X - 0.7f) < 1e-3f;
+                bool Lining(CarVertex v) => v.K.X == (float)CarStuff.Trim && (MathF.Abs(v.C.X - 0.3f) < 1e-3f || MathF.Abs(v.C.X - 0.085f) < 1e-3f);
+                CarVertex[] lining = all.Where(Lining).ToArray();
+                for (int t = 0; t < part.Mesh.Solid.Count; t += 3)
+                {
+                    CarVertex a = all[part.Mesh.Solid[t]], b = all[part.Mesh.Solid[t + 1]], c = all[part.Mesh.Solid[t + 2]];
+                    if (!Paint(a) || !Paint(b) || !Paint(c)) continue;
+                    Vector3 n = Vector3.Cross(b.P - a.P, c.P - a.P);
+                    float size = n.Length();
+                    // Over the shoulder of the body the edge runs along the sheet and has no depth to hide anything.
+                    float longest = MathF.Sqrt(MathF.Max((b.P - a.P).LengthSquared(), MathF.Max((c.P - b.P).LengthSquared(), (a.P - c.P).LengthSquared())));
+                    if (size < longest * 0.012f) continue;
+                    n /= Vector3.Dot(n, a.N + b.N + c.N) < 0f ? -size : size;
+                    Vector3 low = Vector3.Min(a.P, Vector3.Min(b.P, c.P)) - new Vector3(0.01f), high = Vector3.Max(a.P, Vector3.Max(b.P, c.P)) + new Vector3(0.01f);
+                    foreach (CarVertex v in lining)
+                    {
+                        if (v.P.Z < low.Z || v.P.Z > high.Z || v.P.Y < low.Y || v.P.Y > high.Y || v.P.X < low.X || v.P.X > high.X) continue;
+                        float off = Vector3.Dot(v.P - a.P, n);
+                        if (MathF.Abs(off) > 0.008f || MathF.Abs(Vector3.Dot(v.N, n)) > 0.5f) continue;
+                        Vector3 q = v.P - n * off;
+                        float Share(Vector3 from, Vector3 to) => Vector3.Dot(Vector3.Cross(to - from, q - from), Vector3.Cross(b.P - a.P, c.P - a.P)) / (size * size);
+                        if (MathF.Min(Share(a.P, b.P), MathF.Min(Share(b.P, c.P), Share(c.P, a.P))) < 0f) continue;
+                        beside++;
+                        if (off > 0.0008f) out_.Add($"{part.Name} {v.P} by {off * 1000f:0.0} mm");
+                    }
+                }
+            }
+            Assert.Greater(beside, 50, "linings that end at a frame");
+            // Where the edge turns over the shoulder of the body a corner may. Cut at the same line as the skin, three of four did all round.
+            Assert.LessOrEqual(out_.Count, beside * 0.22f, $"corners of a lining that stand out past a frame, of {beside}: " + string.Join(", ", out_.Take(8)));
+        }
+
         /// <summary>What is left of a smashed window: low, uneven, and every spot knows how far it is from where the glass broke.</summary>
         [Test]
         public void ShardsInTheFrame_AreLow_AndKnowTheirBrokenEdges([ValueSource(nameof(Bodies))] string visual, [Values(0, 1)] int level)

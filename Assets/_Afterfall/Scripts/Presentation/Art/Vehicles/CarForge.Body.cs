@@ -14,6 +14,9 @@ namespace Afterfall.Presentation.Art
         /// <summary>The same for what is flush and small, or never opens.</summary>
         private const float Slit = 0.0025f;
 
+        /// <summary>How far the lining gives way around an opening: a little further than the skin, so that it ends behind the frame.</summary>
+        private const float Hidden = Gap + 0.0015f;
+
         private static readonly Coat Jamb = new Coat(CarStuff.Paint, 0.7f, 0.7f, 0.7f, 0.5f);
         private static readonly Coat Lining = new Coat(CarStuff.Trim, 0.3f, 0.295f, 0.28f);
         private static readonly Coat Card = new Coat(CarStuff.Trim, 0.085f, 0.083f, 0.08f);
@@ -295,6 +298,7 @@ namespace Afterfall.Presentation.Art
                 if (_level < 2) piece.Out.DrawBack(rim, Gap);
                 left.Mesh.Add(piece.Out);
                 if (!Near) continue;
+                piece.Follow(Beside, plan.Region, null, Gap);
                 left.Mesh.Add(Edge(rim, DoorDepth, Jamb));
                 left.Mesh.Add(Inside(piece.In, DoorDepth, Card));
             }
@@ -312,6 +316,7 @@ namespace Afterfall.Presentation.Art
             {
                 CarRim rim = rest.Out.Rim(Beside, plan.Region);
                 rest.Out.DrawBack(rim, Gap);
+                rest.Follow(Beside, plan.Region, null, Hidden);
                 if (Near) Twice(_model.Body, Edge(rim, DoorDepth, Jamb));
                 else Twice(_model.Body, CarSheet.Band(rim, new[] { V(0f, 0f), V(Gap * 2f, -0.004f) }).Dress(Shut));
                 Thread(rest.Out, rim, Gap * 2f);
@@ -485,6 +490,8 @@ namespace Afterfall.Presentation.Art
             {
                 leaf.Out.DrawBack(rim, Gap);
                 from.Out.DrawBack(rest, Gap);
+                leaf.Follow(view, region, null, Gap, !both, both ? null : rim);
+                from.Follow(view, region, only, Hidden, false, both ? null : rest);
             }
             Give(leaf.Out);
             if (_level == 2) return;
