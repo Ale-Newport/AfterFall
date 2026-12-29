@@ -48,7 +48,10 @@ half AfterfallStraight(InputData inputData)
 // held back: from the lamp and not from the eye, or the side towards a fire would be the darker one.
 half3 AfterfallGlare(half3 lit, half3 albedo, InputData inputData)
 {
-    half3 own = max(0.04h, albedo), light = min(lit / own, 1000.0h), held = AfterfallEased(light, inputData.bakedGI);
+    // Dark cloth and paint count as a little lighter than they are, or their glint would pass for a glaring light: as a whole, for
+    // each colour by itself all of them would come out as the same grey, as the green post of a lamp did.
+    half3 own = max(0.02h, albedo * max(1.0h, 0.04h / max(0.001h, max(max(albedo.r, albedo.g), albedo.b))));
+    half3 light = min(lit / own, 1000.0h), held = AfterfallEased(light, inputData.bakedGI);
     half most = max(max(light.r, light.g), light.b), lost = (most - max(max(held.r, held.g), held.b)) / max(0.001h, most);
     // Most people stand in no such light.
     UNITY_BRANCH
