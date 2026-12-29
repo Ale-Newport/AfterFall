@@ -75,7 +75,7 @@ namespace Afterfall.Services
         {
             FluidDefinition water = Content.Fluid("water");
             Inventory bag = Player.Inventory;
-            for (int i = 0; water != null && i < bag.SlotCount; i++)
+            for (int i = 0; water != null && i < bag.SlotsAtHand; i++)
             {
                 ItemStack st = bag.GetSlot(i);
                 if (st.IsEmpty || !Content.Items.TryGet(st.ItemId, out ItemDefinition def) || !FluidRules.CanHold(def, water)) continue;

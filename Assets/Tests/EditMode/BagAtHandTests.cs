@@ -352,6 +352,35 @@ namespace Afterfall.Tests
             Assert.Less(inv.GetSlot(AtHand(s, "file")).Durability, wear, "the file moved up in the bag and is still the one that wears");
         }
 
+        [Test]
+        public void WaterInTheBag_IsTreated_AndPouredForTheAnimals_AndNoBottleIsLostToAFullBackpack()
+        {
+            GameSession s = Session();
+            Inventory inv = s.Player.Inventory;
+            const string tablets = "water_purification_tablets";
+            string vessel = s.Content.Items.All.First(d => FluidRules.CanHold(d, s.Content.Fluid("water")) && d.Tool == null && d.Fluid.CapacityMl >= 300 && d.Fluid.CapacityMl <= 1000).Id;
+            Assert.IsTrue(inv.TryAdd(vessel, 1, -1, ItemState.Default.WithFluid("water_untreated", 300)));
+            Assert.IsTrue(s.PutInWornBag(Own(s, vessel)).Ok);
+            Assert.IsTrue(inv.TryAdd(tablets, 1));
+            OpResult r = PurifyRules.Purify(inv, Own(s, tablets), s.Content.Items, s.Content.Fluids);
+            Assert.IsTrue(r.Ok, r.Message);
+            Assert.AreEqual("water", FluidRules.FluidOf(inv.GetSlot(AtHand(s, vessel))));
+
+            Assert.IsTrue(inv.TryAdd("water_dish", 1));
+            Assert.IsTrue(s.PlaceFromItem(Own(s, "water_dish"), s.Player.Position + new Vec3(-1.5f, 0f, 1f), 0f, new PlacementProbe(), out Structure dish).Ok);
+            Assert.IsTrue(s.FillWaterDish(dish.Id).Ok);
+            Assert.AreEqual(300, dish.SourceState.FluidMl);
+            Assert.AreEqual(0, FluidRules.Contents(inv.GetSlot(AtHand(s, vessel))));
+
+            Pack(s, "water_bottle", 1);
+            string filler = s.Content.Items.All.First(d => d.MaxStack == 1 && d.Weight <= 0.1f && d.Container == null && !d.HasDurability).Id;
+            for (int i = 0; i < inv.SlotCount; i++) if (inv.GetSlot(i).IsEmpty) inv.SetSlotRaw(i, new ItemStack(filler, 1));
+            Assert.IsFalse(s.FillWaterDish(dish.Id).Ok, "no room for the empty bottle");
+            Assert.AreEqual(1, InBag(s, "water_bottle"));
+            Assert.AreEqual(300, dish.SourceState.FluidMl);
+            LimitHolds(s);
+        }
+
         // ------------------------------------------------------------------ wounds
 
         [Test]

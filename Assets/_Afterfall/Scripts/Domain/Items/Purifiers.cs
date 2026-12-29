@@ -24,7 +24,7 @@ namespace Afterfall.Domain.Items
         /// <summary>The first vessel in <paramref name="inv"/> holding something tablets treat, or -1.</summary>
         public static int VesselToTreat(Inventory inv, ItemCatalog items, Dictionary<string, FluidDefinition> fluids)
         {
-            for (int i = 0; i < inv.SlotCount; i++)
+            for (int i = 0; i < inv.SlotsAtHand; i++)
             {
                 ItemStack st = inv.GetSlot(i);
                 string f = FluidRules.FluidOf(st);

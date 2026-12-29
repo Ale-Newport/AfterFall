@@ -158,7 +158,7 @@ namespace Afterfall.Domain.Items
             st = default;
             def = null;
             fail = default;
-            if (inv == null || slot < 0 || slot >= inv.SlotCount)
+            if (inv == null || slot < 0 || slot >= inv.SlotsAtHand)
             {
                 fail = OpResult.Fail("invalid", "Nothing there.");
                 return false;
