@@ -443,6 +443,9 @@ namespace Afterfall.Domain.Colony
         /// <summary>Survivors go about their day this far from their hideout, while the survivor is within <see cref="RoutineNear"/>.</summary>
         public const float RoutineRadius = 6f, RoutineNear = 150f;
 
+        /// <summary>Whoever is walking somewhere already goes on with the survivor this far off: beyond where the traffic looks out for them.</summary>
+        public const float UnderwayNear = 280f;
+
         /// <summary>Game seconds per errand (a walk to somewhere near the hideout and a while there).</summary>
         public const double RoutineSlot = 90.0;
 
@@ -466,9 +469,10 @@ namespace Afterfall.Domain.Colony
             }
             PlayerState player = _world.Player;
             float toPlayer = player != null ? Vec3.DistanceXZ(player.Position, c.Position) : float.MaxValue;
-            if (toPlayer > RoutineNear || !Movement.CanWalk(c))
+            // Whoever is on their way gets there: nobody stands still in the middle of a street because the survivor has gone further off.
+            if (toPlayer > (c.HasMoveTarget ? UnderwayNear : RoutineNear) || !Movement.CanWalk(c))
             {
-                c.HasMoveTarget = false;
+                if (toPlayer <= UnderwayNear) c.HasMoveTarget = false;
                 return;
             }
             if (TakeFright(c, now, dt, toPlayer) || FollowStage(c, now, dt, toPlayer)) return;
@@ -538,6 +542,13 @@ namespace Afterfall.Domain.Colony
                 work = errand <= 1;
                 doing = errand == 0 ? "Searching for food" : errand == 1 ? "Looking for anything useful" : errand == 2 ? "Keeping watch" : "Resting in their hideout";
                 going = "Going about their day";
+                if (Streets != null && Outbreak != null && SurvivorSeeds.OfTheStreets(c.SeedKey))
+                {
+                    // The shops are open and the shelves full: nobody searches for anything yet.
+                    work = false;
+                    doing = errand == 0 ? "Looking at the shops" : errand == 1 ? "Waiting for somebody" : errand == 2 ? "Watching the street" : "Taking a break";
+                    if (!Streets.GoodToStand(c.Anchor, goal)) goal = c.Anchor;
+                }
             }
             bool blocked = _blockedErrand.TryGetValue(c.Id, out long b) && b == slot;
             float arrival = market || walking ? .48f : .8f;
@@ -556,6 +567,7 @@ namespace Afterfall.Domain.Colony
             c.HasMoveTarget = false;
             c.Activity = work ? ColonistActivity.Working : ColonistActivity.Idle;
             c.Status = doing;
+            LookAbout(c, now, market, work);
         }
 
         public Func<int, bool> CrossingClear { get; set; }
@@ -573,6 +585,7 @@ namespace Afterfall.Domain.Colony
                 c.Activity = ColonistActivity.Idle;
                 c.HasMoveTarget = false;
                 c.Status = talking ? "Talking to you" : "Waiting at the crossing";
+                if (!talking) c.Yaw = StreetTraffic.Heading((near < far ? b : a) - c.Position);
                 if (talking || _world.Clock.IsNight || !NorthbridgeJunction.Walk(now) ||
                     CrossingClear?.Invoke(arm) == false) return;
                 var next = near < far ? b : a;

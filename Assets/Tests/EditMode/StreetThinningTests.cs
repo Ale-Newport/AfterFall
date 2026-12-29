@@ -14,18 +14,18 @@ namespace Afterfall.Tests.EditMode
     {
         private static readonly Vec3 Middle = new Vec3(1465, 0, 7069);
 
-        private static GameSession Game(OutbreakMode mode = OutbreakMode.FirstDays, float pace = 1f)
+        private static GameSession Game(OutbreakMode mode = OutbreakMode.FirstDays, float pace = 1f, int seed = 20261107)
         {
-            GameSession g = OutbreakTests.Start(mode, 20261107, pace);
+            GameSession g = OutbreakTests.Start(mode, seed, pace);
             g.Threats.SpawningEnabled = false;
             g.World.Zombies.Clear();
             g.World.Outbreak.IncidentDone = true;
             return g;
         }
 
-        private static GameSession City(OutbreakMode mode = OutbreakMode.FirstDays, float pace = 1f)
+        private static GameSession City(OutbreakMode mode = OutbreakMode.FirstDays, float pace = 1f, int seed = 20261107)
         {
-            GameSession g = Game(mode, pace);
+            GameSession g = Game(mode, pace, seed);
             StreetTraffic.District area = g.Traffic.Districts.OrderBy(d => Vec3.DistanceXZ(d.A, Middle)).First();
             return OutbreakTests.StandAt(g, area.A + (area.A - area.B).Normalized * 4);
         }
@@ -108,10 +108,12 @@ namespace Afterfall.Tests.EditMode
             Assert.LessOrEqual(g.World.Vehicles.Values.Count(v => v.SeedKey.StartsWith("commuter:")), StreetTraffic.LeftInAll);
         }
 
-        [Test]
-        public void TrafficNeverLocksUpFromCalmToFallen()
+        // In the second one somebody with a name used to stand still in a lane once the survivor had gone far enough away.
+        [TestCase(20261107)]
+        [TestCase(6)]
+        public void TrafficNeverLocksUpFromCalmToFallen(int seed)
         {
-            GameSession g = City(OutbreakMode.FirstDays, 2f);
+            GameSession g = City(OutbreakMode.FirstDays, 2f, seed);
             var moved = new Dictionary<StreetTraffic.Car, (float At, double Since)>();
             double end = g.Outbreak.TimeOf(g.Outbreak.PlaceAt(Middle.X, Middle.Z).FallsAt + 9);
             string stuck = "";

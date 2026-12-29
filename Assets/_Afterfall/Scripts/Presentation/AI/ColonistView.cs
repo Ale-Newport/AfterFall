@@ -225,6 +225,9 @@ namespace Afterfall.Presentation
                     transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(toPlayer), dt * 300);
                     c.Yaw = transform.eulerAngles.y;
                 }
+                // Without hurry to whatever they look at next (ColonySystem.LookAbout).
+                else if (OnNavMesh && Agent.velocity.sqrMagnitude <= .05f)
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0f, c.Yaw, 0f), dt * 120f);
             }
             Vector3 pos = transform.position;
             if (_hidden || passing)

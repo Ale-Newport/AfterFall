@@ -417,6 +417,25 @@ namespace Afterfall.Domain.World
             return half * 2f;
         }
 
+        /// <summary>The nearest point in the middle of a street within reach of a place. It is looked for within the cell the place is in.</summary>
+        internal bool NearestStreet(Vec3 at, float reach, out Vec3 middle)
+        {
+            middle = default;
+            if (!(Lookup(_segIndex, SegCell, at.X, at.Z) is List<int> near)) return false;
+            bool found = false;
+            foreach (int id in near)
+            {
+                Seg s = _segs[id];
+                if (s.Rail) continue;
+                float d = WorldLayout.DistanceToSegmentXZ(at.X, at.Z, s.A, s.B, out float t);
+                if (d >= reach) continue;
+                reach = d;
+                middle = Vec3.Lerp(s.A, s.B, t);
+                found = true;
+            }
+            return found;
+        }
+
         /// <summary>Water at coarse detail: sea, lakes, rivers within their banks (plus a margin).</summary>
         internal bool OverWater(float x, float z, float margin = 4f)
         {

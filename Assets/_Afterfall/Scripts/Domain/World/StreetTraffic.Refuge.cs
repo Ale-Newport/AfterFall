@@ -11,6 +11,9 @@ namespace Afterfall.Domain.World
         /// <summary>How far someone runs over open ground where there is neither a door nor a street.</summary>
         private const float OpenRun = 24f;
 
+        /// <summary>How near a shop somebody looks into it, and how far off a street they still turn to it.</summary>
+        private const float WindowRadius = 6f, LookRadius = 45f;
+
         /// <summary>Whether someone standing there would run: from what they see or hear, or because everybody else is running.</summary>
         public bool Alarms(Vec3 at, out Vec3 from, long who = 0) => Frightens(at, out from) || Contagion(at, out from, who);
 
@@ -88,6 +91,40 @@ namespace Afterfall.Domain.World
             _map.DoorsNear(at, 1.6f, _doors);
             foreach (StreetMap.Door d in _doors)
                 if (Opens(d)) return true;
+            return false;
+        }
+
+        /// <summary>Whether somebody can go straight from one point to another and stand about there: not in a house, and not in the road.</summary>
+        public bool GoodToStand(Vec3 from, Vec3 to) => _map == null || (!_map.Blocked(from, to) && _basin.StreetWidth(to.X, to.Z) <= 0f);
+
+        /// <summary>
+        /// Which way somebody looks who stands about in a street: into a shop beside them, or at the street and along it, a little
+        /// this way and that by <paramref name="turn"/>. Never at a wall: where there is no street they turn to where it is open.
+        /// </summary>
+        public bool LooksAt(Vec3 at, int turn, out float yaw)
+        {
+            yaw = 0f;
+            if (_map == null) return false;
+            if (turn % 3 == 0)
+            {
+                _doors.Clear();
+                _map.DoorsNear(at, WindowRadius, _doors);
+                foreach (StreetMap.Door d in _doors)
+                {
+                    Vec3 window = d.At(turn % 2 == 0 ? 2.2f : -2.2f, 0f);
+                    if (!d.Shop || d.Local(at).Z < .6f || Vec3.DistanceXZ(at, window) > WindowRadius) continue;
+                    yaw = Heading(window - at);
+                    return true;
+                }
+            }
+            float first = _basin.NearestStreet(at, LookRadius, out Vec3 street) ? Heading(street - at) : turn * 97f;
+            for (int i = 0; i < 9; i++)
+            {
+                // To the street and a little along it, then further and further round.
+                yaw = first + (i == 0 ? (turn % 5 - 2) * 24f : (i + 1) / 2 * (i % 2 == 0 ? -40f : 40f));
+                double r = yaw * Math.PI / 180;
+                if (!_map.Blocked(at, at + new Vec3((float)Math.Sin(r), 0f, (float)Math.Cos(r)) * 5f)) return true;
+            }
             return false;
         }
 
