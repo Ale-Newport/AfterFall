@@ -101,6 +101,133 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
+        // ------------------------------------------------------------------ over an edge
+
+        private static readonly Dictionary<string, CarModel> Models = new Dictionary<string, CarModel>();
+
+        private static CarModel Model(string visual)
+        {
+            lock (Models)
+            {
+                if (!Models.TryGetValue(visual, out CarModel m)) Models[visual] = m = CarForge.Make(visual, 1);
+                return m;
+            }
+        }
+
+        private static readonly string[] All = CarForge.Visuals.ToArray();
+
+        /// <summary>How far along a line the first face of a part is, as it stands open by a share; more than one if there is none on it.</summary>
+        private static float Hit(CarPart part, float share, Vector3 from, Vector3 to)
+        {
+            float first = float.MaxValue;
+            Matrix4x4 pose = part.Pose(share);
+            Vector3[] points = part.Mesh.Vertices.Select(v => Vector3.Transform(v.P, pose)).ToArray();
+            Vector3 way = to - from;
+            foreach (List<int> faces in new[] { part.Mesh.Solid, part.Mesh.Glass })
+                for (int t = 0; t < faces.Count; t += 3)
+                {
+                    Vector3 a = points[faces[t]], u = points[faces[t + 1]] - a, v = points[faces[t + 2]] - a, h = Vector3.Cross(way, v);
+                    float det = Vector3.Dot(u, h);
+                    if (MathF.Abs(det) < 1e-12f) continue;
+                    float p = Vector3.Dot(from - a, h) / det;
+                    Vector3 q = Vector3.Cross(from - a, u);
+                    float r = Vector3.Dot(way, q) / det, far = Vector3.Dot(v, q) / det;
+                    if (p >= 0f && r >= 0f && p + r <= 1f && far >= 0f) first = MathF.Min(first, far);
+                }
+            return first;
+        }
+
+        /// <summary>What a trunk, a bed, a rack or an engine bay looks like to somebody who works in it: which part is its lid, and whether that is open.</summary>
+        private static IEnumerable<(bool Hood, bool Open)> Edges(string visual)
+        {
+            yield return (false, visual != "atv");
+            if (visual == "pickup") yield return (false, false);
+            if (visual != "atv") yield return (true, true);
+        }
+
+        [Test]
+        public void WhoBendsOverAnEdge_HasTheirHandsInside_AndTheirHeadOutsideTheLid([ValueSource(nameof(All))] string visual)
+        {
+            CarModel m = Model(visual);
+            CarFigures f = m.Figures;
+            foreach ((bool hood, bool open) in Edges(visual))
+                foreach (float x in new[] { -0.9f, -0.2f, 0f, 0.25f, 1.1f })
+                {
+                    string at = $"{visual}, {(hood ? "hood" : "back")} {(open ? "open" : "shut")}, from {x}";
+                    float way = hood ? 1f : -1f, skin = hood ? f.Nose : -f.Tail;
+                    Vector3 spot = CarReach.Over(f, hood, open, Body, new Vector3(x, 0f, way * (skin + 1.3f)), out Vector3 hand, out _);
+                    // Inside by more than a hand is long; from behind a tailgate that is down only over it.
+                    bool down = visual == "pickup" && !hood && open;
+                    Assert.Greater(skin - hand.Z * way, down ? -0.1f : 0.14f, at + ": in over the edge");
+                    float apart = spot.Z * way - hand.Z * way;
+                    Assert.That(apart, Is.InRange(0.55f, 0.901f), at + ": as far as arms get from a body that bends");
+                    Assert.AreEqual(spot.X, hand.X, 1e-4f, "straight ahead");
+                    Assert.Less(MathF.Abs(hand.X), f.Side - 0.3f);
+
+                    CarPart[] lids = hood ? new[] { m.Bonnet } : m.Lids.ToArray();
+                    foreach (float side in new[] { -0.15f, 0f, 0.15f })
+                    {
+                        Vector3 palm = hand + new Vector3(side, 0f, 0f), elbow = palm + new Vector3(0f, 0.3f, way * 0.2f);
+                        Assert.Greater(Hit(m.Body, 0f, elbow, palm), 1f, at + ": nothing of the body between the elbow and the hand");
+                        // There is a floor below, and the hands are over it; a rack is made of bars.
+                        if (!hood && visual != "atv") Assert.Less(Hit(m.Body, 0f, palm, palm - Vector3.UnitY), 1f, at + ": over a floor");
+                        foreach (CarPart lid in lids) Assert.Greater(Hit(lid, open ? 1f : 0f, elbow, palm), 1f, at + ": the lid is not in the way");
+                    }
+                    if (visual == "atv") Assert.That(m.Body.Mesh.Vertices.Where(v => MathF.Abs(v.P.X) < 0.4f && MathF.Abs(v.P.Z - hand.Z) < 0.2f).Max(v => v.P.Y), Is.InRange(hand.Y - 0.12f, hand.Y - 0.01f), "on the rack");
+                    // The farther the hands are off and the lower, the deeper the bow: where the pose of a search with both hands on their place has the head.
+                    float bow = apart - 0.58f, high = hand.Y - 0.81f;
+                    var head = new Vector3(spot.X, 1.44f - bow * 0.94f + high * 0.9f, spot.Z - way * (0.39f + bow * 0.56f - high * 0.4f));
+                    foreach (CarPart lid in lids)
+                        foreach (Vector3 size in new[] { new Vector3(0f, 0.11f, 0f), new Vector3(0f, 0.07f, -way * 0.09f), new Vector3(0f, 0f, -way * 0.11f), new Vector3(0f, 0.07f, way * 0.09f) })
+                            if (open) Assert.Greater(Hit(lid, 1f, head, head + size), 1f, at + $": the head at {head} is not in the raised lid");
+                }
+        }
+
+        [Test]
+        public void TheWayToTheEdge_LeadsRoundTheCornerAndTheOpenDoors([ValueSource(nameof(All))] string visual)
+        {
+            CarFigures f = Of(visual);
+            foreach ((bool hood, bool open) in Edges(visual))
+            {
+                float way = hood ? 1f : -1f, skin = hood ? f.Nose : -f.Tail;
+                bool pair = !hood && (visual == "van" || visual == "ambulance");
+                int round = 0, all = 0;
+                for (float x = -2.4f; x <= 2.41f; x += 0.3f)
+                    for (float z = -1f; z <= 2.2f; z += 0.2f)
+                    {
+                        var from = new Vector3(x, 0f, way * (skin + z));
+                        // Not from within the body or an open door.
+                        if (Clear(f, hood, open, from) < Body) continue;
+                        Vector3 spot = CarReach.Over(f, hood, open, Body, from, out _, out Vector3? by);
+                        Assert.Greater(Clear(f, hood, open, spot), Body, "where they stand there is room");
+                        all++;
+                        if (by.HasValue) round++;
+                        Vector3[] steps = by.HasValue ? new[] { from, by.Value, spot } : new[] { from, spot };
+                        for (int k = 1; k < steps.Length; k++)
+                            for (float t = 0f; t <= 1f; t += 0.04f)
+                                Assert.Greater(Clear(f, hood, open, Vector3.Lerp(steps[k - 1], steps[k], t)), Body * 0.45f, $"{visual} {(hood ? "hood" : "back")}: from {from} by {by} to {spot}");
+                    }
+                Assert.That(round / (float)all, Is.InRange(0.15f, pair ? 0.85f : 0.75f), "round the corner from beside it, straight from behind");
+            }
+        }
+
+        /// <summary>How far a spot is from the body, its bumpers and what stands open at the back of it, seen from above.</summary>
+        private static float Clear(CarFigures f, bool hood, bool open, Vector3 at)
+        {
+            float To(Vector2 a, Vector2 b)
+            {
+                Vector2 p = new Vector2(at.X, at.Z), wall = b - a;
+                return Vector2.Distance(p, a + wall * Math.Clamp(Vector2.Dot(p - a, wall) / wall.LengthSquared(), 0f, 1f));
+            }
+            float back = MathF.Min(f.Tail, f.HitchRear.Z), front = MathF.Max(f.Nose, f.HitchFront.Z);
+            if (!hood && open && f.LidOpen.Y < f.LidHand.Y - 0.1f) back = f.LidOpen.Z;
+            var nearest = new Vector2(MathF.Max(0f, MathF.Abs(at.X) - f.Side), MathF.Max(0f, MathF.Max(at.Z - front, back - at.Z)));
+            float least = nearest.Length();
+            if (!hood && MathF.Abs(f.LidOpen.X) > f.Side * 0.9f)
+                foreach (float side in new[] { -1f, 1f }) least = MathF.Min(least, To(new Vector2(side * f.Side, f.Tail), new Vector2(side * MathF.Abs(f.LidOpen.X), f.LidOpen.Z)));
+            return least;
+        }
+
         // ------------------------------------------------------------------ the chain
 
         [Test]

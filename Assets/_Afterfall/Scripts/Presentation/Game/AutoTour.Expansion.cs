@@ -378,8 +378,10 @@ namespace Afterfall.Presentation
             Check(lid.Ok && car.TrunkOpen, "Opened the trunk lid: " + lid.Message);
             yield return Capture("68_sedan_trunk_open");
             gc.OpenVehicle(view, Afterfall.Presentation.UI.VehicleWindow.Mode.Cargo);
-            yield return Seconds(0.6f);
+            yield return Until(() => gc.Player.Rig.Action == BodyAction.Search, 4f);
+            yield return Seconds(1f);
             yield return Capture("68b_trunk_window");
+            HandsWithin(gc, view, false);
             Check(car.Storage.Count(Afterfall.Domain.Vehicles.FuelRules.JerrycanEmpty) == 1 && s.TakeAll(car.Storage.Id).Ok && s.Player.Inventory.Count(Afterfall.Domain.Vehicles.FuelRules.JerrycanEmpty) >= 1,
                 "Took the empty jerrycan from the trunk");
             gc.Ui.CloseWindow();
@@ -393,6 +395,13 @@ namespace Afterfall.Presentation
             yield return Seconds(1.0f);
             Check(hood.Ok && car.HoodOpen, "Opened the hood: " + hood.Message);
             yield return Capture("69_sedan_hood_open");
+            gc.OpenVehicle(view, Afterfall.Presentation.UI.VehicleWindow.Mode.Engine);
+            yield return Until(() => gc.Player.Rig.Action == BodyAction.Search, 4f);
+            yield return Seconds(1f);
+            HandsWithin(gc, view, true);
+            yield return Capture("69b_engine_bay_window");
+            gc.Ui.CloseWindow();
+            yield return Seconds(0.5f);
 
             // A pump: fill the jerrycan over time.
             ResourceNodeView pump = FindObjectsByType<ResourceNodeView>(FindObjectsSortMode.None).Where(n => n.IsPump)

@@ -130,6 +130,29 @@ namespace Afterfall.Presentation
             return true;
         }
 
+        /// <summary>
+        /// Where somebody on foot at <paramref name="from"/> steps to work with both hands in the open trunk or load space, on the bed or
+        /// rack, or under the open hood, by way of <paramref name="by"/> if the body or an open door is between; <paramref name="hold"/>
+        /// is the place for the hands. False for any other part, and while it is shut.
+        /// </summary>
+        public bool ReachOver(VehiclePart part, Vector3 from, out Vector3 spot, out Vector3? by, out System.Func<HandHold> hold)
+        {
+            spot = from;
+            by = null;
+            hold = null;
+            VehicleState v = State;
+            bool hood = part == VehiclePart.Hood;
+            if (v == null || !(hood ? Def.HasHood && v.HoodOpen : part == VehiclePart.Trunk && (v.TrunkOpen || Def.Cargo != VehicleCargo.Trunk))) return false;
+            System.Numerics.Vector3 to = Art.CarReach.Over(Figures, hood, v.TrunkOpen, PlayerCharacter.BodyRadius, transform.InverseTransformPoint(from).ToNumerics(), out System.Numerics.Vector3 hand, out System.Numerics.Vector3? round);
+            if (round.HasValue) by = transform.TransformPoint(round.Value.Local());
+            spot = transform.TransformPoint(to.Local());
+            Vector3 at = hand.Local(), inward = new Vector3(0f, -0.5f, hood ? -1f : 1f).normalized;
+            HandHold last = default;
+            // The search goes on while its window is open, and the vehicle may be gone before that shuts.
+            hold = () => this == null ? last : (last = new HandHold(transform.TransformPoint(at), -transform.up, transform.TransformDirection(inward)));
+            return true;
+        }
+
         /// <summary>Whether somebody at <paramref name="at"/> stands in the opening of a door that is to be shut; <paramref name="clear"/> is where its leaf passes them.</summary>
         public bool InTheWayOf(int door, Vector3 at, out Vector3 clear)
         {

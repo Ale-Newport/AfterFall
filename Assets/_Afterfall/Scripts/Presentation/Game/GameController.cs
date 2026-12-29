@@ -1217,13 +1217,19 @@ namespace Afterfall.Presentation
         {
             Session.Vehicles.MarkInspected(v.Id);
             if (mode != Afterfall.Presentation.UI.VehicleWindow.Mode.Overview && Player.Vehicle == null)
-                ReachFor(v, new VehicleView.Aimed(mode == Afterfall.Presentation.UI.VehicleWindow.Mode.Glovebox ? Afterfall.Domain.Vehicles.VehiclePart.Glovebox : mode == Afterfall.Presentation.UI.VehicleWindow.Mode.Engine ? Afterfall.Domain.Vehicles.VehiclePart.Hood : Afterfall.Domain.Vehicles.VehiclePart.Trunk), BodyAction.Search);
+                ReachFor(v, new VehicleView.Aimed(mode == Afterfall.Presentation.UI.VehicleWindow.Mode.Glovebox ? Afterfall.Domain.Vehicles.VehiclePart.Glovebox : mode == Afterfall.Presentation.UI.VehicleWindow.Mode.Engine ? Afterfall.Domain.Vehicles.VehiclePart.Hood : Afterfall.Domain.Vehicles.VehiclePart.Trunk), BodyAction.Search, true);
             Ui.OpenWindow(new Afterfall.Presentation.UI.VehicleWindow(Ui, this, v.Id, mode));
         }
 
-        /// <summary>The hands go to a part of a vehicle; for the glovebox the survivor steps into the opening of the open door first. Returns the seconds until they are there.</summary>
-        public float ReachFor(VehicleView v, VehicleView.Aimed part, BodyAction action)
+        /// <summary>
+        /// The hands go to a part of a vehicle; for the glovebox the survivor steps into the opening of the open door first. With
+        /// <paramref name="inside"/> they go in where it stands open (the trunk, the bed, under the hood), and not to the edge of its
+        /// lid, wherever that is now: the survivor steps up and bends over. Returns the seconds until they are there.
+        /// </summary>
+        public float ReachFor(VehicleView v, VehicleView.Aimed part, BodyAction action, bool inside = false)
         {
+            if (inside && Player.Vehicle == null && v.ReachOver(part.Part, Player.transform.position, out Vector3 before, out Vector3? round, out System.Func<HandHold> hold))
+                return Player.ActFrom(action, hold().Point, hold, before, round);
             if (part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox && Player.Vehicle == null && v.ReachIn(Player.transform.position, out Vector3 spot, out Vector3? by, out Vector3 hand))
                 return Player.ActFrom(action, hand, null, spot, by);
             return Player.Act(action, v.ReachPoint(part));

@@ -78,11 +78,11 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>As <see cref="ActFrom"/>, with <paramref name="itemId"/> in the hand meanwhile (see <see cref="HoldInUse"/>).</summary>
-        public float ActFromWith(string itemId, BodyAction action, Vector3 target, Vector3 spot)
+        public float ActFromWith(string itemId, BodyAction action, Vector3 target, Vector3 spot, System.Func<HandHold> track = null, Vector3? by = null)
         {
             HoldInUse(itemId, 1f);
             _keepInUse = itemId != null;
-            float contact = ActFrom(action, target, null, spot);
+            float contact = ActFrom(action, target, track, spot, by);
             _keepInUse = false;
             if (itemId != null) _inUseUntil = _actFaceUntil + BodyActions.Duration(action) * 0.15f;
             return contact;

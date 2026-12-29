@@ -132,8 +132,8 @@ namespace Afterfall.Presentation.UI
                 OpResult r = Gc.Session.Vehicles.Repair(_id, comp);
                 Report(r);
                 VehicleState v = Gc.Session.Vehicles.Get(_id);
-                // Working on it: crouched at the engine bay or the wheels while the window stays open.
-                if (r.Ok && v != null && Gc.Player.Vehicle == null) Gc.Player.ActWith(with, BodyAction.Repair, v.Position.ToUnity() + UnityEngine.Vector3.up * 0.7f);
+                // Working on it: bent over the engine bay, or crouched at the wheels, while the window stays open.
+                if (r.Ok && v != null && Gc.Player.Vehicle == null) Gc.MendVehicle(v, comp, with);
             }, "btn--small", "btn--list"));
         }
 
