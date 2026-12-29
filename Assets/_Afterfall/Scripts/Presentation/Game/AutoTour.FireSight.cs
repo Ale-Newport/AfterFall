@@ -151,6 +151,7 @@ namespace Afterfall.Presentation
             yield return null;
             var said = new List<string>();
             bool agree = true;
+            int measured = 0;
             foreach (ZombieState z in them)
             {
                 Vector3 chest = z.Position.ToUnity() + Vector3.up * 1.25f, p = gc.CameraRig.Camera.WorldToScreenPoint(chest);
@@ -169,11 +170,12 @@ namespace Afterfall.Presentation
                 }
                 bool hidden = s.Devices.Obscures(me.ToSim(), z.Position);
                 float share = left / whole;
+                measured++;
                 said.Add($"{Vector3.Distance(me, z.Position.ToUnity()):0.0} m {(hidden ? "hidden" : "in sight")}, {share * 100f:0} % left");
                 agree &= hidden ? share < 0.16f : share > 0.08f;
             }
             Time.timeScale = 1f;
-            Check(agree, $"Smoke {when}: {string.Join("; ", said)}");
+            Check(agree && measured > 0, $"Smoke {when}: {string.Join("; ", said)}");
         }
 
         /// <summary>The mean difference between two pictures in a small square: of their numbers (0 to 255), or of the <paramref name="light"/> they stand for (0 to 1).</summary>
