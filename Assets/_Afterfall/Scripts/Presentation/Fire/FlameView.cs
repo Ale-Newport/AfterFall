@@ -72,6 +72,9 @@ namespace Afterfall.Presentation
 
         internal Vector3 LightAt => transform.TransformPoint(_lightAt);
 
+        /// <summary>Where the light stands that looks in at an <see cref="Enclosed"/> fire.</summary>
+        internal Vector3 LightWithinAt => transform.TransformPoint(new Vector3(Box.Within.X, Box.Within.Y, Box.Within.Z));
+
         /// <summary>Metres from its light within which nothing throws a shadow: what the fire itself lies in does not, or the bars of a basket would lie on the ground as a wheel.</summary>
         internal float Clear { get; private set; } = 0.5f;
 
@@ -122,7 +125,7 @@ namespace Afterfall.Presentation
             }
             if (!f.Enclosed) return f;
             f._candela = f.Box.Candela;
-            f._lightAt = f.Box.At;
+            f._lightAt = new Vector3(f.Box.At.X, f.Box.At.Y, f.Box.At.Z);
             return f;
         }
 

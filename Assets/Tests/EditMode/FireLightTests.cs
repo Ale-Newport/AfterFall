@@ -6,7 +6,6 @@ using Afterfall.Core;
 using Afterfall.Domain.Items;
 using Afterfall.Presentation.Art;
 using NUnit.Framework;
-using UnityEngine;
 
 namespace Afterfall.Tests
 {
@@ -42,10 +41,10 @@ namespace Afterfall.Tests
         }
 
         private static float Out(Masonry m, float x, float y, float z) =>
-            Spot(new Vec3(0f, m.FireY + m.Box.At.y, m.FireZ + m.Box.At.z), m.Box.Candela, 8f, m.Box.Down, 1f, m.Box.Cone, m.Box.Core, new Vec3(x, y, z));
+            Spot(new Vec3(0f, m.FireY + m.Box.At.Y, m.FireZ + m.Box.At.Z), m.Box.Candela, 8f, m.Box.Down, 1f, m.Box.Cone, m.Box.Core, new Vec3(x, y, z));
 
         private static float In(Masonry m, float x, float y, float z) =>
-            Spot(new Vec3(0f, m.FireY + m.Box.Within.y, m.FireZ + m.Box.Within.z), m.Box.CandelaWithin, m.Box.ReachWithin, Firebox.DownWithin, -1f, 165f, 110f, new Vec3(x, y, z));
+            Spot(new Vec3(0f, m.FireY + m.Box.Within.Y, m.FireZ + m.Box.Within.Z), m.Box.CandelaWithin, m.Box.ReachWithin, Firebox.DownWithin, -1f, 165f, 110f, new Vec3(x, y, z));
 
         /// <summary>
         /// What falls on the joints in the front round the opening. The bricks face away from a light that stands behind them, but
@@ -53,7 +52,7 @@ namespace Afterfall.Tests
         /// </summary>
         private static float Joint(Masonry m, float x, float y)
         {
-            Vec3 way = new Vec3(0f, m.FireY + m.Box.At.y, m.FireZ + m.Box.At.z) - new Vec3(x, y, m.Front);
+            Vec3 way = new Vec3(0f, m.FireY + m.Box.At.Y, m.FireZ + m.Box.At.Z) - new Vec3(x, y, m.Front);
             double turned = Math.Acos(way.Z / way.Magnitude) - Math.PI / 4.0;
             return Out(m, x, y, m.Front) * Math.Max(0f, (float)Math.Cos(Math.Max(0.0, turned)));
         }

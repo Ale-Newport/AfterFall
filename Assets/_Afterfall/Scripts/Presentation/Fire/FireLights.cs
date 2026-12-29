@@ -210,7 +210,7 @@ namespace Afterfall.Presentation
             bool lit = box.CandelaWithin > 0f && (s.Light.transform.position - eye).sqrMagnitude < InsideTo * InsideTo;
             if (s.Inside.enabled != lit) s.Inside.enabled = lit;
             if (!lit) return;
-            s.Inside.transform.SetPositionAndRotation(s.Fire.transform.TransformPoint(box.Within), s.Fire.transform.rotation * Inward);
+            s.Inside.transform.SetPositionAndRotation(s.Fire.LightWithinAt, s.Fire.transform.rotation * Inward);
             s.Inside.range = box.ReachWithin;
             s.Inside.intensity = s.Light.intensity * box.CandelaWithin / box.Candela;
             Shining++;

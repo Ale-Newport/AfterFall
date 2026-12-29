@@ -1,4 +1,4 @@
-using UnityEngine;
+using Afterfall.Core;
 
 namespace Afterfall.Presentation.Art
 {
@@ -11,16 +11,16 @@ namespace Afterfall.Presentation.Art
     public readonly struct Firebox
     {
         public static readonly Firebox
-            Hearth = new Firebox(new Vector3(0f, 0.48f, 0.12f), 2.3f, 29f, 144f, 92f, new Vector3(0f, 0.38f, 0.32f), 2.6f, 0.76f),
-            Furnace = new Firebox(new Vector3(0f, 0.28f, 0.02f), 1.6f, 28f, 144f, 92f, new Vector3(0f, 0.22f, 0.15f), 1.5f, 0.62f),
+            Hearth = new Firebox(new Vec3(0f, 0.48f, 0.12f), 2.3f, 29f, 144f, 92f, new Vec3(0f, 0.38f, 0.32f), 2.6f, 0.76f),
+            Furnace = new Firebox(new Vec3(0f, 0.28f, 0.02f), 1.6f, 28f, 144f, 92f, new Vec3(0f, 0.22f, 0.15f), 1.5f, 0.62f),
             // Behind the glass of its door nothing is seen but the fire.
-            Stove = new Firebox(new Vector3(0f, 0.12f, -0.05f), 0.8f, 0f, 165f, 110f, default, 0f, 0f);
+            Stove = new Firebox(new Vec3(0f, 0.12f, -0.05f), 0.8f, 0f, 165f, 110f, default, 0f, 0f);
 
         /// <summary>Degrees by which the light within looks down.</summary>
         public const float DownWithin = 8f;
 
         /// <summary>Where the light stands that falls out, and the one that looks in.</summary>
-        public readonly Vector3 At, Within;
+        public readonly Vec3 At, Within;
 
         /// <summary>The strength of both; that within is 0 where there is none.</summary>
         public readonly float Candela, CandelaWithin;
@@ -31,7 +31,7 @@ namespace Afterfall.Presentation.Art
         /// <summary>Metres the light within reaches.</summary>
         public readonly float ReachWithin;
 
-        private Firebox(Vector3 at, float candela, float down, float cone, float core, Vector3 within, float candelaWithin, float reachWithin)
+        private Firebox(Vec3 at, float candela, float down, float cone, float core, Vec3 within, float candelaWithin, float reachWithin)
         {
             At = at;
             Candela = candela;
