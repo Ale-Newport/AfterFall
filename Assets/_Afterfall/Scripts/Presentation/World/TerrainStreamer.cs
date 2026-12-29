@@ -388,11 +388,14 @@ namespace Afterfall.Presentation
             return dx * dx + dz * dz;
         }
 
+        /// <summary>The rank of ground whose paint lacks something: after every hole on the way or close by, and before all the rest.</summary>
+        public const float RepaintRank = GroundOrder.Close * GroundOrder.Close;
+
         /// <summary>What a tile is wanted for, by its <see cref="TileRank"/>.</summary>
         public static GroundNeed NeedOf(float rank)
         {
             if (rank < 0f) return rank < GroundOrder.Close - WorldBuilder.TileSize ? GroundNeed.Underfoot : GroundNeed.OnTheWay;
-            return rank < GroundOrder.Close * GroundOrder.Close ? GroundNeed.Underfoot : GroundNeed.Ahead;
+            return rank < RepaintRank ? GroundNeed.Underfoot : GroundNeed.Ahead;
         }
 
         private void Update()
@@ -512,8 +515,7 @@ namespace Afterfall.Presentation
             {
                 bool there = _tiles.TryGetValue(Key(x, z), out Tile t) && t.Terrain != null;
                 if (t != null && (t.Painting != null || there && !t.Early)) return;
-                // Paint that lacks something comes after the ground on the way and before all the rest.
-                _requests.Add((there ? 0f : TileRank(survivor, velocity, x, z), x, z));
+                _requests.Add((there ? RepaintRank : TileRank(survivor, velocity, x, z), x, z));
             }
             // Do not fill the queue at the departure point while the destination
             // is loading. Prefetch already reserves the destination itself.
