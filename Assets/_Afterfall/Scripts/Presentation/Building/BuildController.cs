@@ -421,6 +421,8 @@ namespace Afterfall.Presentation
                 if (view is StructureView sv && sv.Def != null && sv.Def.ProvidesSupport && onSupport) continue;
                 // Wall pieces meet at foundation corners; the same edge twice is refused by DuplicateAt.
                 if (view is StructureView wall && wall.Def != null && wall.Def.Snap == SnapMode.Wall && _def.Snap == SnapMode.Wall && onSupport) continue;
+                // A bed is as well under a tent that is pitched later as in one that stood there first.
+                if (_def.Shelter && view is StructureView low && _gc.Session.World.Structures.TryGetValue(low.Id, out Structure under) && PlacementSpace.GoesOver(_def, low.Def, FurnitureRules.StatsOf(_gc.Session.Content, under))) continue;
                 _probe.Blocked = true;
                 // Somebody can step aside and a furnace can be taken down: they are named before a rock that stays.
                 _probe.BlockedBy = Describe(c);

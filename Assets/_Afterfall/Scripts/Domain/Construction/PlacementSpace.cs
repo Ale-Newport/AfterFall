@@ -52,16 +52,22 @@ namespace Afterfall.Domain.Construction
             {
                 if (!world.Structures.TryGetValue(id, out Structure s)) continue;
                 BuildingDefinition other = content.Building(s.DefId);
-                if (other == null || other.Snap != SnapMode.Free || other.Category == BuildingCategory.WorldProp || other.Mount == BuildingDefinition.WallMount || other.IsDoor) continue;
+                if (!IsLoose(other)) continue;
                 FurnitureStats there = FurnitureRules.StatsOf(content, s);
                 float tall = HeightOf(other, there);
-                if (IsFlat(piece) || IsFlat(there) || (other.Shelter && height <= FitsInTent) || (def.Shelter && tall <= FitsInTent)) continue;
+                if (IsFlat(piece) || IsFlat(there) || (other.Shelter && height <= FitsInTent) || GoesOver(def, other, there)) continue;
                 if (s.Position.Y >= at.Y + height - Touch || s.Position.Y + tall <= at.Y - low + Touch) continue;
                 GroundFit.Footprint(other, there, out float w, out float d);
                 if (Overlap(at, yaw, width, depth, s.Position, s.Yaw, w, d)) return NameOf(content, s);
             }
             return null;
         }
+
+        /// <summary>Whether a tent is pitched over a piece that stands there already (<paramref name="there"/>, if it was set down from an item), as the piece would be put into the tent; solid or not.</summary>
+        public static bool GoesOver(BuildingDefinition def, BuildingDefinition other, FurnitureStats there) => def.Shelter && IsLoose(other) && HeightOf(other, there) <= FitsInTent;
+
+        private static bool IsLoose(BuildingDefinition def) =>
+            def != null && def.Snap == SnapMode.Free && def.Category != BuildingCategory.WorldProp && def.Mount != BuildingDefinition.WallMount && !def.IsDoor;
 
         /// <summary>A structure inside a sentence: "a storage crate", "a folding cot" (what was set down is what it is).</summary>
         public static string NameOf(ContentDatabase content, Structure s) =>
