@@ -34,7 +34,9 @@ namespace Afterfall.Presentation
             if (!can.Ok) return can;
             string itemId = Session.Player.Inventory.GetSlot(slot).ItemId;
             Vec3 from = Player.transform.position.ToSim();
-            bool open = WaterEdge.Cast(Session.World.Layout, from, Player.transform.eulerAngles.y, out Vec3 water);
+            // The camera may already face the lake while the angler is still turning toward it.
+            Vector3 direction = CameraForwardFlat();
+            bool open = WaterEdge.Cast(Session.World.Layout, from, Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg, out Vec3 water);
             float contact = Player.ActWith(itemId, BodyAction.Throw, open ? water.ToUnity() : WaterPoint());
             if (open && Session.Content.Items.Get(itemId).Tackle.Role == "rod")
             {
