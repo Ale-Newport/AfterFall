@@ -279,7 +279,7 @@ namespace Afterfall.Domain.Vehicles
                 return OpResult.Success($"Unlocked {Name(v, def)} with its key.");
             }
             v.Known = true;
-            return OpResult.Success($"You get into the {VehicleWords.Noun(def)}.");
+            return OpResult.Success($"You {VehicleWords.Enter(def)} the {VehicleWords.Noun(def)}.");
         }
 
         /// <summary>Locks or unlocks the doors with the key (from inside or out).</summary>

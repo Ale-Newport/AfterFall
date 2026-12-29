@@ -237,7 +237,7 @@ namespace Afterfall.Domain.Farming
             if (effect == GardenStats.Mulch)
             {
                 plot.Crop.Mulched = true;
-                return OpResult.Success($"Spread {def.Name} over the soil: it will hold its water twice as long.");
+                return OpResult.Success($"Spread the {Names.Common(def.Name)} over the soil: it will hold its water twice as long.");
             }
             plot.Crop.Fertilized = true;
             return OpResult.Success($"Fertilized the soil with {def.Name}: the crop will grow faster.");

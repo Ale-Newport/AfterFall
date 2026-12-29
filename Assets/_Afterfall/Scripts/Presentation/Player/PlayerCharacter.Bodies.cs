@@ -59,20 +59,20 @@ namespace Afterfall.Presentation
         /// As <see cref="Act(BodyAction, Vector3, System.Func{HandHold})"/>, from <paramref name="spot"/>: the survivor walks there first,
         /// by way of <paramref name="by"/> if something stands between.
         /// </summary>
-        public float ActFrom(BodyAction action, Vector3 target, System.Func<HandHold> track, Vector3 spot, Vector3? by = null)
+        public float ActFrom(BodyAction action, Vector3 target, System.Func<HandHold> track, Vector3 spot, Vector3? by = null, Vector3? then = null)
         {
             if (Rig == null) return 0f;
             PutToolAway();
-            Vector3 here = transform.position, corner = by ?? spot;
-            spot.y = corner.y = here.y;
-            float way = Vector3.Distance(here, corner) + Vector3.Distance(corner, spot), walk = 0f;
+            Vector3 here = transform.position, corner = by ?? spot, next = then ?? spot;
+            spot.y = corner.y = next.y = here.y;
+            float way = Vector3.Distance(here, corner) + Vector3.Distance(corner, next) + Vector3.Distance(next, spot), walk = 0f;
             if (Vehicle == null && way > 0.12f)
             {
                 walk = Mathf.Min(way / ApproachSpeed, 2.5f);
                 _approachTo = spot;
                 _approachBy = by.HasValue ? corner : (Vector3?)null;
-                _approachThen = null;
-                _facesWay = false;
+                _approachThen = then.HasValue ? next : (Vector3?)null;
+                _facesWay = then.HasValue;
                 _approachSpeed = way / Mathf.Max(0.05f, walk);
                 _approachUntil = Time.time + walk + 0.4f;
             }

@@ -17,10 +17,10 @@ namespace Afterfall.Tests.EditMode
         private static IEnumerable<TestCaseData> Pieces()
         {
             foreach (BuildingDefinition b in TestSupport.Content.Buildings.Values)
-                if (b.Storage != null && !FurnitureRules.IsFurniture(b.Id)) yield return new TestCaseData(FurnitureFigures.Of(b, null)).SetArgDisplayNames(b.Id);
+                if (b.Storage != null && !FurnitureRules.IsFurniture(b.Id)) yield return new TestCaseData(FurnitureFigures.Of(b, null)).SetName("{m}(" + b.Id + ")");
             foreach (ItemDefinition i in TestSupport.Content.Items.All)
                 if (i.Furniture != null && i.Furniture.Kind == FurnitureRules.Storage)
-                    yield return new TestCaseData(FurnitureFigures.Of(TestSupport.Content.Building(FurnitureRules.BuildingOf(i.Furniture)), i)).SetArgDisplayNames(i.Id);
+                    yield return new TestCaseData(FurnitureFigures.Of(TestSupport.Content.Building(FurnitureRules.BuildingOf(i.Furniture)), i)).SetName("{m}(" + i.Id + ")");
         }
 
         private static IEnumerable<TestCaseData> Tall() => Pieces().Where(p => ((FurnitureFigures)p.Arguments[0]).FromFront);

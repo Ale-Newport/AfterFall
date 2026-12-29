@@ -25,22 +25,32 @@ namespace Afterfall.Presentation.Art
 
         /// <summary>
         /// Whether the way from one spot to another beside the vehicle leads through the open leaf of the door; then
-        /// <paramref name="round"/> is where it goes round the leaf's end.
+        /// the way passes <paramref name="outside"/> and <paramref name="inside"/> in order.
         /// </summary>
-        public static bool Past(CarFigures f, CarDoor door, float degrees, float body, Vector3 from, Vector3 to, out Vector3 round)
+        public static bool Past(CarFigures f, CarDoor door, float degrees, float body, Vector3 from, Vector3 to, out Vector3 outside, out Vector3 inside)
         {
             float a = degrees * MathF.PI / 180f, length = door.Front - door.Back;
             var hinge = new Vector2(door.Side * Side(f, door), door.Front);
             Vector2 along = new Vector2(door.Side * MathF.Sin(a), -MathF.Cos(a)), across = new Vector2(along.Y, -along.X);
             Vector2 p = new Vector2(from.X, from.Z) - hinge, q = new Vector2(to.X, to.Z) - hinge;
-            Vector2 end = hinge + along * (length + body * 1.5f);
-            round = new Vector3(end.X, 0f, end.Y);
+            // One waypoint beyond the tip cuts both corners. Keep the whole capsule clear on both legs,
+            // including the last 12 cm of each step where the controller starts the turn.
+            float clearance = body + Leaf + 0.12f;
+            Vector2 end = hinge + along * (length + clearance);
+            Vector2 offset = new Vector2(door.Side * MathF.Cos(a), MathF.Sin(a)) * clearance;
+            outside = new Vector3(end.X + offset.X, 0f, end.Y + offset.Y);
+            inside = new Vector3(end.X - offset.X, 0f, end.Y - offset.Y);
             float before = Vector2.Dot(p, across), after = Vector2.Dot(q, across);
-            if (before * after >= 0f) return false;
-            float share = before / (before - after), at = Vector2.Dot(p + (q - p) * share, along);
-            // Beyond the end a shoulder may still brush it.
-            Vector2 way = Vector2.Normalize(q - p), tip = along * length - p;
-            return at < length || MathF.Abs(tip.X * way.Y - tip.Y * way.X) < body * 0.6f;
+            // Even a straight path on the cabin side can graze the tip. Only the inner corner is needed then.
+            Vector2 way = q - p, tip = along * length - p;
+            float nearest = Math.Clamp(Vector2.Dot(tip, way) / MathF.Max(1e-6f, way.LengthSquared()), 0f, 1f);
+            bool grazes = (tip - nearest * way).Length() < body + Leaf;
+            if (before * after >= 0f)
+            {
+                outside = inside;
+                return grazes && Vector2.Dot(p, along) >= length;
+            }
+            return grazes || Vector2.Dot(p + way * (before / (before - after)), along) < length;
         }
 
         /// <summary>Whether the leaf of an open door would meet a body at <paramref name="at"/> as it shuts; <paramref name="clear"/> is a spot beyond its end, from where a hand still gets to it.</summary>

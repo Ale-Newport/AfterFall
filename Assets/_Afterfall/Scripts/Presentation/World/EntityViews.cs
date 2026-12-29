@@ -713,7 +713,7 @@ namespace Afterfall.Presentation
             if (Def.Id == LivestockRules.Feeder)
                 return $"{named} — {LivestockRules.Left(gc.Session.Content, s)}/{Mathf.Max(1, gc.Session.Content.Items.Get(s.SourceItem)?.Animal?.Servings ?? 1)} feeds left for the animals{own}";
             if (Def.Id == LivestockRules.WaterDish)
-                return $"[E] Pour water in the {Names.Common(named)} — {LivestockRules.Left(gc.Session.Content, s)}/{gc.Session.Content.Items.Get(s.SourceItem)?.Fluid?.CapacityMl ?? 0} ml{own}";
+                return $"[E] Pour water into the {Names.Common(named)} — {LivestockRules.Left(gc.Session.Content, s)}/{gc.Session.Content.Items.Get(s.SourceItem)?.Fluid?.CapacityMl ?? 0} ml{own}";
             string use = gc.Session.PlacedUse(s);
             if (use != null) return $"[E] {(use == "sink" ? gc.TapText(s.Position.ToUnity()) : FittingView.Verb(use))} · {named}{own}";
             // Something set down from the backpack is what it is (an alarm clock, a painting), not the building it became.

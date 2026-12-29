@@ -9,6 +9,10 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>The kind in the middle of a sentence: "cargo van", "SUV".</summary>
         public static string Noun(VehicleDefinition def) => Names.Common(def.Name);
 
+        public static string Enter(VehicleDefinition def) => def.Category == VehicleCategory.Atv ? "get on" : "get into";
+
+        public static string Exit(VehicleDefinition def) => def.Category == VehicleCategory.Atv ? "get off" : "get out";
+
         /// <summary>"A hatchback", "An ambulance"; in the middle of a sentence without the capital.</summary>
         public static string A(VehicleDefinition def, bool starts = true)
         {

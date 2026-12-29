@@ -84,6 +84,8 @@ namespace Afterfall.Presentation
                     if (casts == 1)
                     {
                         yield return Seconds(0.5f);
+                        yield return Until(() => gc.LineOut || !gc.FishPending, 2f);
+                        Check(gc.LineOut, "The line runs from the rod to a float on the water");
                         yield return Capture("20h_casting_a_line");
                         string picked = s.EquippedItem != null ? s.EquippedItem.Name : "nothing";
                         Check(picked != s.Content.Items.NameOf("fishing_rod") && gc.Player.Rig.HeldItem == "fishing_rod", $"With {picked} picked on the hotbar, {InHand(gc)} is in the hand while the line is out");
@@ -95,6 +97,7 @@ namespace Afterfall.Presentation
                 else if (gc.FishPending) break;
             }
             yield return UntilLineIn(gc, P(GameController.BiteWait + 20f));
+            Check(!gc.LineOut, "The line and float come in with the rod");
             string landed = Caught(bag, fish, fishHad);
             Check(!bare.Ok && bare.Message.Contains("hook") && landed != null,
                 $"Fishing from the far shore: refused without a hook ({bare.Message}); with a hook, chum and a bobber a {s.Content.Items.NameOf(landed ?? "?")} bit in {casts} cast(s) ({last.Message})");

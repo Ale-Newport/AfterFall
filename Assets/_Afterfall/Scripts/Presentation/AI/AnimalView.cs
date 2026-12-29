@@ -255,7 +255,7 @@ namespace Afterfall.Presentation
             string needs = a.Kept ? $" · fed {a.Fed * 100f:0}% · water {a.Watered * 100f:0}%" : "";
             string bow = a.BowTie.Length > 0 ? " · [Hold X] Untie the bow tie" : "";
             if (a.Led) return $"[E] Let {a.Name} go{(LivestockRules.AtSettlement(gc.Session.World, a.Position) ? " here (kept at the settlement)" : "")} · {fleece}{needs}{bow}";
-            string lead = a.Leash.Length > 0 ? $"[E] Take up {a.Name}'s lead" : $"[E] Lead {a.Name} the {LivestockRules.KindOf(a).Name} (a leash)";
+            string lead = a.Leash.Length > 0 ? $"[E] Take up {a.Name}'s lead" : $"[E] Lead {a.Name} the {LivestockRules.KindOf(a).Name} (uses a leash)";
             return $"{lead} · {fleece}{needs}{bow}";
         }
 

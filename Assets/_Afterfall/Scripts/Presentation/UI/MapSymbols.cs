@@ -135,7 +135,8 @@ namespace Afterfall.Presentation.UI
             {
                 case MapSymbolKind.Player: return "map_player";
                 case MapSymbolKind.Waypoint: return "map_waypoint";
-                case MapSymbolKind.Marker: case MapSymbolKind.Belongings: return "map_marker";
+                case MapSymbolKind.Marker: return "map_marker";
+                case MapSymbolKind.Belongings: return "map_dot";
                 case MapSymbolKind.Bookmark: return "map_bookmark";
                 case MapSymbolKind.Settlement: case MapSymbolKind.Home: return "map_settlement";
                 case MapSymbolKind.Vehicle: return "map_vehicle";

@@ -9,6 +9,10 @@ namespace Afterfall.Presentation
     /// </summary>
     public sealed partial class HumanoidRig
     {
+        // Handled items run along local +X. The rod ends at its last ring, beyond the hand and reel.
+        private float _rodLength;
+        internal Vector3 RodTip => _held != null ? _held.TransformPoint(Vector3.right * _rodLength) : Hand.position;
+
         private enum Carry
         {
             /// <summary>Fixed in the hand: tools and weapons, and what is flat (HumanoidRig.Shaft.cs).</summary>
@@ -78,6 +82,7 @@ namespace Afterfall.Presentation
             _carryTurn = _tip = _eyed = 0f;
             _sights = false;
             _spout = null;
+            _rodLength = kit != null && kit.Model.Pose == ItemPose.Handled ? kit.Mesh.bounds.max.x : 0f;
             _flat = false;
             if (kit == null || read || _umbrellaUp || kit.Model.Pose == ItemPose.Handled) return;
             Bounds b = kit.Mesh.bounds;

@@ -209,7 +209,8 @@ namespace Afterfall.Presentation
                 int passes = AtEye || AtWater ? 8 : _climbing || _act == BodyAction.OpenDoor ? 5 : gun || strikes ? 6 : 2;
                 float most = _act == BodyAction.Bat ? MostMissedWithABat : MostMissed;
                 // With the arm folded right up a whole correction overshoots, from one side to the other.
-                float take = AtEye || _act == BodyAction.Scoop ? 0.5f : 1f, takeL = _act == BodyAction.Scoop ? 0.5f : 1f;
+                float both = _climbing ? 0.7f : _act == BodyAction.Scoop ? 0.5f : 1f;
+                float take = AtEye ? 0.5f : both, takeL = both;
                 for (int i = 0; any && i < passes; i++)
                 {
                     if (_across > 0f) _ikTargetL = Vector3.Lerp(_ikTargetL, AcrossAt, _across);
@@ -306,9 +307,13 @@ namespace Afterfall.Presentation
             {
                 // Seat the palm against the moving handle first. Use the remaining turn for finger alignment.
                 Vector3 palm = PalmLocal(right);
-                Quaternion palmFirst = Quaternion.FromToRotation(fk * palm, desired * palm) * fk;
-                Quaternion aligned = Quaternion.RotateTowards(fk, palmFirst, MaxHandTurn);
-                float remaining = Mathf.Max(0f, MaxHandTurn - Quaternion.Angle(fk, aligned));
+                // Let the forearm roll into the pull before bending the wrist to meet the handle.
+                Vector3 axis = -fore.up;
+                Vector3 from = Vector3.ProjectOnPlane(fk * palm, axis), to = Vector3.ProjectOnPlane(desired * palm, axis);
+                float roll = Mathf.Clamp(Vector3.SignedAngle(from, to, axis), -15f, 15f) * weight;
+                Quaternion rolled = Quaternion.AngleAxis(roll, axis) * fk;
+                Quaternion aligned = Quaternion.RotateTowards(rolled, Quaternion.FromToRotation(rolled * palm, desired * palm) * rolled, MaxHandTurn);
+                float remaining = Mathf.Max(0f, MaxHandTurn - Quaternion.Angle(rolled, aligned));
                 TurnHand(fore, wrist, Quaternion.RotateTowards(aligned, desired, remaining));
             }
             else TurnHand(fore, wrist, Quaternion.RotateTowards(fk, desired, _climbing ? 180f : MaxHandTurn));
