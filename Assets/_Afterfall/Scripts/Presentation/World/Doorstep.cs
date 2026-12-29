@@ -22,7 +22,7 @@ namespace Afterfall.Presentation
 
         // Linear, as the mains-lit and textured originals look on a plain surface.
         private static readonly Color Concrete = new Color(.247f, .237f, .21f), Painted = new Color(.477f, .448f, .367f), Casing = new Color(.453f, .426f, .349f),
-            Frame = new Color(.084f, .107f, .113f), Steel = new Color(.2f, .21f, .22f), Glass = new Color(.02f, .027f, .03f);
+            Frame = new Color(.084f, .107f, .113f), Steel = new Color(.2f, .21f, .22f), Glass = new Color(.06f, .07f, .074f);
 
         /// <summary>The paint of a home's door surround, over the grey of painted metal; neighbours differ.</summary>
         internal static Color Timber(int style, float x, float width) => Frontage.Trim(style + 8 * Mathf.FloorToInt((x + width * 0.5f) / BuildingPlans.CityBay));
@@ -89,10 +89,21 @@ namespace Afterfall.Presentation
                 trim.Color = c;
                 trim.Box(new Vector3(x + (x0 + x1) * 0.5f, (y0 + y1) * 0.5f, z + d * 0.5f - 0.02f), new Vector3(x1 - x0, y1 - y0, d + 0.04f));
             }
+            void Flat(Color c, float x0, float x1, float y0, float y1, float d)
+            {
+                trim.Color = c;
+                trim.Quad(new Vector3(x + x1, y0, z + d), new Vector3(x + x1, y1, z + d), new Vector3(x + x0, y1, z + d), new Vector3(x + x0, y0, z + d));
+            }
+            Color steel = StructureModels.EntrancePaint(variant).linear, bead = steel * 1.12f, panel = steel * 1.18f;
+            bead.a = panel.a = 1f;
             Box(Casing, -0.87f, 0.87f, 0.15f, 2.52f, 0.012f);
             Box(Frame, -0.8f, 0.8f, 0.15f, 2.45f, 0.022f);
-            Box(StructureModels.EntrancePaint(variant).linear, -0.73f, 0.745f, 0.17f, 2.38f, 0.032f);
+            Box(steel, -0.73f, 0.745f, 0.17f, 2.38f, 0.032f);
             Box(Glass, -0.435f, 0.45f, 1.33f, 2.17f, 0.042f);
+            // Six panes, and two panels under them.
+            Flat(bead, -0.0055f, 0.0205f, 1.33f, 2.17f, 0.052f);
+            for (int n = 1; n < 3; n++) Flat(bead, -0.435f, 0.45f, 1.318f + n * 0.288f, 1.342f + n * 0.288f, 0.052f);
+            for (int n = 0; n < 2; n++) Flat(panel, -0.635f + n * 0.7375f, -0.0875f + n * 0.7375f, 0.44f, 1f, 0.042f);
             Box(Steel, -0.68f, 0.695f, 0.19f, 0.34f, 0.042f);
             Box(Steel, -0.61f, 0.645f, 1.13f, 1.19f, 0.07f);
         }
