@@ -206,6 +206,8 @@ namespace Afterfall.Presentation
                 _bar = Draw(Root, "Light bar", Kit.Bar.Mesh, ShadowCastingMode.On);
                 Sort();
             }
+            // On Low a dot of the sun's shadow map is as large as the bar is high: grey smears on the wall behind it, not its shadow.
+            _bar.shadowCastingMode = QualitySettings.GetQualityLevel() <= 0 ? ShadowCastingMode.Off : ShadowCastingMode.On;
             _bar.gameObject.SetActive(on);
             return true;
         }
