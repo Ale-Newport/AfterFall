@@ -174,7 +174,7 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
-        public void ASownFieldIsSeenAsFarAsARipeOneAndFromAcrossTheFarm([Values(0f, 0.5f, 1f)] float growth)
+        public void AFieldIsSeenAsFarAsARipeOneAndFromAcrossTheFarm([Values(0f, 0.02f, 0.05f, 0.5f, 1f)] float growth)
         {
             var plot = new GameObject("Plot");
             var def = new BuildingDefinition { Id = "field_in_a_test", Visual = "field", SizeX = 2.2f, SizeY = 0.15f, SizeZ = 1.3f };
@@ -186,10 +186,11 @@ namespace Afterfall.Tests.PlayMode
             view.RefreshVisualState(new Structure { DefId = def.Id, State = StructureState.Complete, Crop = new CropState { SeedId = "wheat_seed", Growth = growth, Water = 80f } }, 0.02f, Vector3.zero, "grain");
             LODGroup group = plot.GetComponentsInChildren<LODGroup>().Single();
             LOD[] levels = group.GetLODs();
-            int shown = levels[levels.Length - 1].renderers.Count(r => r != null && r.gameObject.activeInHierarchy && r.GetComponent<MeshFilter>().sharedMesh != null);
+            int shown = levels[levels.Length - 1].renderers.Count(r => r != null && r.enabled && r.gameObject.activeInHierarchy && r.GetComponent<MeshFilter>().sharedMesh != null);
             float size = group.size * group.transform.lossyScale.y, gone = levels[levels.Length - 1].screenRelativeTransitionHeight;
             Object.DestroyImmediate(plot);
-            Assert.Greater(shown, 0, "the crop that was sown is drawn");
+            // Seed lies in the ground: a bed that has just been sown is bare.
+            Assert.AreEqual(growth >= CropPlants.Up ? 1 : 0, shown, "what has come up is drawn, and nothing before");
             // Low (0.65) and the strategic view (50 degrees).
             Assert.Greater(size * 0.65f / (2f * Mathf.Tan(25f * Mathf.Deg2Rad) * gone), 150f, "metres from which it is seen on Low");
         }
@@ -273,6 +274,46 @@ namespace Afterfall.Tests.PlayMode
             Assert.Greater(deep, 500);
             Assert.Greater(under / deep, 0.6f, "in closed forest");
             Assert.Less(open / Mathf.Max(1, clear), 0.15f, "in the open");
+        }
+
+        /// <summary>The way in to a house of the city crosses the paving before it: beside it lies no strip of earth and dry grass, and tiles still meet.</summary>
+        [Test]
+        public void AWayInOverPavingHasNoVergeInIt()
+        {
+            WorldLayout layout = WorldGenerator.Generate(20261107, 3, 3, coast: true, northbridge: true, hillside: true);
+            for (int x = 1; x <= 4; x++)
+                for (int z = 12; z <= 14; z++) layout.EnsureChunk(x, z);
+            GroundWeights Paint(int x) => WorldBuilder.PaintSplat(layout, 20261107, x * 512, 13 * 512, 512, WorldBuilder.CollectFeatures(layout, x * 512, 13 * 512, 512));
+            GroundWeights here = Paint(2), east = Paint(3);
+            var w = new float[here.Layers];
+            float Hard(Vector3 p)
+            {
+                here.Sample(p.x, p.z, w);
+                return w[TerrainSurfaces.Asphalt] + w[GroundSurfaces.Paving] + w[GroundSurfaces.RoadPaint];
+            }
+            int beside = 0;
+            float least = 1f;
+            foreach (RoadPath way in layout.Roads.Where(r => r.StreetClass == "entrance" && r.Surface.Count == 2))
+            {
+                Vector3 door = way.Surface[0].ToUnity(), street = way.Surface[1].ToUnity(), at = Vector3.Lerp(door, street, 0.2f), aside = Vector3.Cross(Vector3.up, street - door).normalized;
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    Vector3 near = at + aside * (side * 2.4f), off = at + aside * (side * 8f);
+                    // Only where the paving goes on beyond the reach of a verge.
+                    if (Mathf.Min(near.x, off.x) < 1024f || Mathf.Max(near.x, off.x) > 1536f || Mathf.Min(near.z, off.z) < 6656f || Mathf.Max(near.z, off.z) > 7168f || Hard(off) < 0.8f) continue;
+                    beside++;
+                    least = Mathf.Min(least, Hard(near));
+                }
+            }
+            Assert.Greater(beside, 100, "ways in over paving");
+            Assert.Greater(least, 0.6f, "hard ground right beside the way");
+            var c = new float[east.Layers];
+            for (float z = 6660f; z < 7160f; z += 3f)
+            {
+                here.Sample(1536f, z, w);
+                east.Sample(1536f, z, c);
+                for (int i = 0; i < Mathf.Min(w.Length, c.Length); i++) Assert.AreEqual(w[i], c[i], 0.03f, $"layer {i} at the seam, z {z}");
+            }
         }
 
         private static void Whole(TreeMesh m, string what)

@@ -9,7 +9,7 @@ The generator's resource nodes stay where they were. Between them `Woodland` pla
 - `WoodlandField` says on a 4 m lattice how thick the forest is and where its trails run. It follows the rule the generator's own trees follow, with a ragged edge and glades, and puts copses of a few dozen trees into the open country between (not on farmland, in towns or on the beach). Planting and painting both read it, so the forest floor lies under the trees.
 - Trees stand on a jittered grid of 4.9 m: spruce, pine, birch, oak and dead trees in groves. Bushes and young trees use a grid of 3.4 m: they crowd at edges and in glades and stand in thickets inside, with room to walk between. Fallen trunks, old stumps and boulders use one of 16 m; trunks lie along a slope.
 - Young spruces and birches grow to three metres or a hand more, well below a tree that can be cut, so nothing that looks like timber refuses the axe.
-- In farmland the boundaries of the fields (`FieldPattern`) carry hedges of bushes and low trees with gaps in them, and now and then a tall tree. A second row of bushes, planted after everything else with random numbers and slots of its own (300,000 and up), closes a hedge where it stands. Leaves lie on the ground only there; in the gaps grows rough grass.
+- In farmland the boundaries of the fields (`FieldPattern`) carry hedges of bushes and low trees with gaps in them, and now and then a tall tree. A second row of bushes, planted after everything else with random numbers and slots of its own (300,000 and up), closes a hedge where it stands; from afar those bushes are cards like the rest of it (`Woodland.SeenFromAfar`). Leaves lie on the ground only there; in the gaps grows rough grass.
 - Nothing covers the floor between them: no grass, no ferns, no scatter of small things. The floor of a wood and the slopes live from the painted ground (see below).
 - Nothing stands on roads, trails, water, steep rock, in houses or on the way to their doors, or on a resource node. Every place draws the same count of random numbers whatever becomes of it, so one thing never moves another. An oak within 8 m of a road has the shape whose lowest branches begin above the traffic (`Woods.ModelAt`).
 
@@ -27,7 +27,7 @@ A save from before there was any woodland gets clearings round everything its su
 
 The loading page after a journey or a load stays until the trees, bushes and cards round the survivor stand; the nearest tiles are made first.
 
-A felled tree tips over away from whoever cut it, lies for a moment and fades. Its stump is the foot of the same trunk.
+A felled tree tips over the front edge of its stump away from whoever cut it, slips off, lies on the ground before the stump for a moment and fades (`TreeFall`). Stump and trunk are the two halves of the same wood, each with its sawn face (`TreeForge.CutStump`, `CutTrunk`; `TreeFallTests`).
 
 Berry bushes are the generator's nodes with one of these models. Crops (`TreeForge.Crops`, `CropVisuals`) are whole plots in one mesh with the same leaves: a leafy plant, grain, maize, a vine with fruit and flowers, of which a plot shows the one its seed says. Each goes through its stages from the first leaves on, stays green until it can be harvested, and is drawn as far away when it is young as when it is ripe. The first leaves are smaller than a pixel from across the farm, so from ten metres away on the bed itself takes on their green, a little different for each form, until the crop covers it.
 

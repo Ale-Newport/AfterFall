@@ -191,9 +191,17 @@ namespace Afterfall.Domain.World
         public const float TreeGrid = 512f / 104f, BushGrid = 512f / 150f, HeavyGrid = 16f;
         /// <summary>Metres between the bushes that close a hedge.</summary>
         public const float HedgeGrid = 2f;
-        /// <summary>The first slot of the bushes that close a hedge: they are only seen from near.</summary>
+        /// <summary>The first slot of the bushes that close a hedge.</summary>
         public const int HedgeSlots = 300000;
         private const int Trees = 104, Bushes = 150, Heavies = 32, Hedges = 256, BushSlots = 100000, HeavySlots = 200000;
+
+        /// <summary>
+        /// Whether a bush of this height (metres) is still drawn from afar, as a card, where the wood covers so much of the ground
+        /// (0 to 1). Inside a forest nobody sees its bushes; a hedge is nothing else, down to those that close its gaps: without
+        /// them a bare strip of earth would run through the fields.
+        /// </summary>
+        public static bool SeenFromAfar(in Plant p, float height, float cover) =>
+            p.Kind >= Growth.YoungSpruce && p.Kind <= Growth.Bramble && height > 0.9f && cover < 0.55f;
 
         private readonly object _lock = new object();
         private readonly Dictionary<long, Tile> _tiles = new Dictionary<long, Tile>();

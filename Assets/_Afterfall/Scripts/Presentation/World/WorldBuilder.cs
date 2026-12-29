@@ -751,7 +751,12 @@ namespace Afterfall.Presentation
             }
             // Paths end at the pavement, drives and yards cut through it, and the kerbed streets lie over them all. Their
             // lines, crossings and bays are drawn on the surface (StreetViews): the ground's texels are too coarse.
-            float drive = bi >= 0 ? PaintLane(segs[bi], Mathf.Sqrt(best), nearestT, n3, n4, cell, w) : 0f;
+            // A way in that leads over the paving round its house has no verge there: earth and grass in it would look like holes.
+            // Old asphalt has earth in its cracks: what is mostly hard counts as paved.
+            float open = 1f;
+            if (bi >= 0 && segs[bi].Way.Use == StreetUse.Foot)
+                open = Smooth(0.75f, 0.3f, w[TerrainSurfaces.Asphalt] + (w.Length > RoadPaintLayer ? w[PavingLayer] + w[RoadPaintLayer] : 0f));
+            float drive = bi >= 0 ? PaintLane(segs[bi], Mathf.Sqrt(best), nearestT, n3, n4, cell, open, w) : 0f;
             // A bay lies over the shoulder of the road beside it, but the pavement keeps its straight edge.
             Over(w, TerrainSurfaces.Asphalt, bay);
             if (paving > 0f) Over(w, PavingLayer, Mathf.Min(1f, paving + opposite) * (1f - drive));
@@ -765,8 +770,8 @@ namespace Afterfall.Presentation
             if (road > 0f) Over(w, TerrainSurfaces.Asphalt, road);
         }
 
-        /// <summary>A road without kerbs. Returns how much of a pavement it cuts away here.</summary>
-        private static float PaintLane(in Segment r, float dist, float nearestT, float n3, float n4, float cell, float[] w)
+        /// <summary>A road without kerbs; open: how much of the ground beside it is free for its verge (0 to 1). Returns how much of a pavement it cuts away here.</summary>
+        private static float PaintLane(in Segment r, float dist, float nearestT, float n3, float n4, float cell, float open, float[] w)
         {
             float half = r.HalfWidth;
 
@@ -798,12 +803,12 @@ namespace Afterfall.Presentation
             }
 
             // Unkempt verge of dry grass along every road.
-            Over(w, TerrainSurfaces.DryGrass, Smooth(half + 5.5f + n3, half + 2f, dist) * 0.55f);
+            Over(w, TerrainSurfaces.DryGrass, Smooth(half + 5.5f + n3, half + 2f, dist) * 0.55f * open);
             if (r.Paved)
             {
                 // Gravel shoulder, then old asphalt crumbling at the edge.
-                Over(w, TerrainSurfaces.Gravel, Smooth(half + 1.9f + n3 * 0.6f, half + 0.7f, dist) * 0.85f);
-                Over(w, TerrainSurfaces.Dirt, Smooth(half + 1.2f, half + 0.3f, dist) * Smooth(0.1f, 0.6f, n4) * 0.5f);
+                Over(w, TerrainSurfaces.Gravel, Smooth(half + 1.9f + n3 * 0.6f, half + 0.7f, dist) * 0.85f * open);
+                Over(w, TerrainSurfaces.Dirt, Smooth(half + 1.2f, half + 0.3f, dist) * Smooth(0.1f, 0.6f, n4) * 0.5f * open);
                 float drive = Smooth(half + 0.2f + n4 * 0.35f, half - 0.3f, dist);
                 Over(w, TerrainSurfaces.Asphalt, drive);
                 return r.Way.Use == StreetUse.Foot ? 0f : drive;

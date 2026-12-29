@@ -60,7 +60,11 @@ namespace Afterfall.Presentation
         /// </summary>
         private const float Near = 0.14f, Smallest = 0.008f;
 
+        /// <summary>The growth at which the first leaves break the ground; until then there is only the bed.</summary>
+        public const float Up = 0.04f;
+
         private readonly MeshFilter[] _meshes = new MeshFilter[TreeForge.CropLevels];
+        private readonly MeshRenderer[] _drawn = new MeshRenderer[TreeForge.CropLevels];
         private Transform _plants;
         private float _width, _depth;
         private int _form = -1, _stage = -1;
@@ -81,6 +85,7 @@ namespace Afterfall.Presentation
                 var r = part.GetComponent<MeshRenderer>();
                 r.lightProbeUsage = LightProbeUsage.Off;
                 _meshes[i] = part.GetComponent<MeshFilter>();
+                _drawn[i] = r;
                 levels[i] = new LOD(i == 0 ? Near : Smallest, new Renderer[] { r });
             }
             // The group sits on this object, which never grows: one that did would let a sown field vanish within sight of the farm.
@@ -104,13 +109,13 @@ namespace Afterfall.Presentation
         /// <summary>
         /// The colour of the bed they stand in, seen from <paramref name="away"/> metres. Near by it is the earth; from across
         /// the farm and from the strategic view the first leaves are smaller than a pixel, and it takes on their green, so that
-        /// a sown plot can be told from bare earth: a trace of it when they are just up, more as they spread. Once the crop
+        /// a sown plot can be told from bare earth: a trace of it until they are up, more as they spread. Once the crop
         /// covers the bed its own leaves do that.
         /// </summary>
         public Color Bed(Color earth, float growth, float away)
         {
             if (Stage == null) return earth;
-            float green = Mathf.Lerp(0.08f, 0.55f, Mathf.InverseLerp(0.04f, 0.32f, growth));
+            float green = Mathf.Lerp(0.08f, 0.55f, Mathf.InverseLerp(Up, 0.32f, growth));
             return Color.Lerp(earth, FirstLeaves[_form], green * Mathf.InverseLerp(10f, 26f, away) * (1f - Mathf.InverseLerp(0.5f, 0.8f, growth)));
         }
 
@@ -126,8 +131,12 @@ namespace Afterfall.Presentation
                 _stage = stage;
                 for (int i = 0; i < _meshes.Length; i++) _meshes[i].sharedMesh = CropVisuals.Mesh((CropKind)kind, (CropStage)stage, i, _width, _depth);
             }
+            // Seed lies in the ground: whoever has just sown sees bare earth, and a while later the first tips.
+            bool up = growth >= Up;
+            foreach (MeshRenderer r in _drawn)
+                if (r.enabled != up) r.enabled = up;
             // Within a stage it gains the height the next one begins with.
-            float tall = stage == (int)CropStage.Sprout ? Mathf.Lerp(0.55f, 1.35f, growth / 0.18f)
+            float tall = stage == (int)CropStage.Sprout ? Mathf.Lerp(0.2f, 1.35f, Mathf.InverseLerp(Up, 0.18f, growth))
                 : stage == (int)CropStage.Young ? Mathf.Lerp(0.6f, 1.2f, Mathf.InverseLerp(0.18f, 0.5f, growth))
                 : stage == (int)CropStage.Green ? Mathf.Lerp(0.72f, 1f, Mathf.InverseLerp(0.5f, 0.78f, growth)) : 1f;
             tall = Mathf.Round(tall * 50f) / 50f;

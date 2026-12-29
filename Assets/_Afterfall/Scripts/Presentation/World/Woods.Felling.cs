@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.World;
+using Afterfall.Presentation.Art;
 using UnityEngine;
 using UnityEngine.Rendering;
 using EntityId = Afterfall.Core.EntityId;
@@ -10,14 +11,13 @@ namespace Afterfall.Presentation
     // Trees that are cut down: the world's nodes say which are gone, the last blow tips them over.
     public sealed partial class Woods
     {
-        private const float FallTime = 2.1f, LieTime = 3.2f, FadeTime = 1.4f;
+        private static readonly int StoodId = Shader.PropertyToID("_WoodStood");
 
         private sealed class Falling
         {
-            public Vector3 World;
-            public Quaternion Turn;
-            public Vector3 Size, Axis;
-            public float Angle, Start;
+            public Vector3 World, Size, Way;
+            public TreeFall Fall;
+            public float Start;
             public int Model;
             public readonly MaterialPropertyBlock Fade = new MaterialPropertyBlock();
             public readonly Matrix4x4[] Pose = new Matrix4x4[1];
@@ -32,7 +32,15 @@ namespace Afterfall.Presentation
         public int FallingTrees => _falling.Count;
 
         /// <summary>Which way the tree felled last goes down, level and of length 1; zero when none falls or lies there (the tour).</summary>
-        public Vector3 FallsTo => _falling.Count > 0 ? Vector3.Cross(_falling[_falling.Count - 1].Axis, Vector3.up) : Vector3.zero;
+        public Vector3 FallsTo => _falling.Count > 0 ? _falling[_falling.Count - 1].Way : Vector3.zero;
+
+        /// <summary>Where the sawn end of the tree felled last comes to lie, seen from the middle of its stump's foot; zero when there is none (the tour).</summary>
+        public Vector3 ButtLies => _falling.Count > 0 ? ToUnity(_falling[_falling.Count - 1].Fall.Butt) : Vector3.zero;
+
+        /// <summary>How long ago the tree felled last began to fall, in seconds of the game; below zero when there is none (the tour).</summary>
+        public float FellFor => _falling.Count > 0 ? Time.time - _falling[_falling.Count - 1].Start : -1f;
+
+        private static Vector3 ToUnity(System.Numerics.Vector3 v) => new Vector3(v.X, v.Y, v.Z);
 
         /// <summary>A tile has grown: what was cut there before is not standing.</summary>
         private void Arrived(Tile tile)
@@ -132,11 +140,15 @@ namespace Afterfall.Presentation
             float a = Noise.Hash01(8317, Mathf.RoundToInt(s.X * 16f), Mathf.RoundToInt(s.Z * 16f)) * 1.2f - 0.6f;
             way.y = 0f;
             way = Quaternion.Euler(0f, a * Mathf.Rad2Deg, 0f) * (way.sqrMagnitude > 0.01f ? way.normalized : Vector3.forward);
-            float far = s.Height * 0.6f, fall = _layout.HeightAt(s.X + way.x * far, s.Z + way.z * far) - s.Y;
+            WoodsKit.Trunk(s.Model, out TreeCut cut);
+            float wide = Mathf.Sqrt(s.Cos * s.Cos + s.Sin * s.Sin), near = TreeFall.Reach(cut, wide), far = near + s.Height * 0.6f;
+            float Rises(float away) => _layout.HeightAt(s.X + way.x * away, s.Z + way.z * away) - s.Y;
+            // It comes to lie along the ground, held up a little at its thin end by its boughs.
+            float angle = 88f * Mathf.Deg2Rad - Mathf.Atan2(Rises(far) - Rises(near), far - near);
             _falling.Add(new Falling
             {
-                World = at, Turn = Quaternion.Euler(0f, Mathf.Atan2(s.Sin, s.Cos) * Mathf.Rad2Deg, 0f), Size = new Vector3(Mathf.Sqrt(s.Cos * s.Cos + s.Sin * s.Sin), s.Tall, 0f),
-                Axis = Vector3.Cross(Vector3.up, way), Angle = 88f - Mathf.Atan2(fall, far) * Mathf.Rad2Deg, Start = Time.time, Model = s.Model
+                World = at, Size = new Vector3(wide, s.Tall, wide), Way = way, Start = Time.time, Model = s.Model,
+                Fall = new TreeFall(cut, Mathf.Atan2(s.Sin, s.Cos), wide, s.Tall, new System.Numerics.Vector3(way.x, 0f, way.z), angle, Rises(near))
             });
         }
 
@@ -146,24 +158,24 @@ namespace Afterfall.Presentation
             {
                 Falling f = _falling[i];
                 float t = Time.time - f.Start;
-                if (t > FallTime + LieTime + FadeTime)
+                if (t > TreeFall.Falls + TreeFall.Lies + TreeFall.Fades)
                 {
                     _falling.RemoveAt(i);
                     continue;
                 }
-                // Slowly at first, then with all its weight; it shudders when it lands.
-                float k = Mathf.Clamp01(t / FallTime), after = t - FallTime, angle = f.Angle * Mathf.Pow(k, 2.7f);
-                if (after > 0f) angle -= 2.2f * Mathf.Exp(-after * 4f) * Mathf.Abs(Mathf.Sin(after * 9f));
-                Vector3 at = f.World.FromWorld();
-                float share = Mathf.Clamp01((after - LieTime) / FadeTime), away = Vector3.Distance(at, eye) * zoom;
+                f.Fall.At(t, out System.Numerics.Vector3 foot, out System.Numerics.Quaternion turn);
+                Vector3 at = f.World.FromWorld(), moved = ToUnity(foot);
+                float share = Mathf.Clamp01((t - TreeFall.Falls - TreeFall.Lies) / TreeFall.Fades), away = Vector3.Distance(at, eye) * zoom;
                 f.Fade.SetVector(FadeId, share <= 0f ? Vector4.zero : new Vector4(1f, share, 0f, -1f));
-                f.Pose[0] = Matrix4x4.TRS(at + Vector3.up * (0.25f * Mathf.Clamp01(k * 1.5f)), Quaternion.AngleAxis(angle, f.Axis) * f.Turn, new Vector3(f.Size.x, f.Size.y, f.Size.x));
+                // Its green goes by the place where it stood.
+                f.Fade.SetVector(StoodId, -moved);
+                f.Pose[0] = Matrix4x4.TRS(at + moved, new Quaternion(turn.X, turn.Y, turn.Z, turn.W), f.Size);
                 WoodsKit.Look look = WoodsKit.Get(f.Model, away < 60f ? 0 : 1);
                 var rp = new RenderParams(WoodsKit.Bark)
                 {
                     layer = Layers.Prop, receiveShadows = true, lightProbeUsage = LightProbeUsage.Off, worldBounds = new Bounds(at, Vector3.one * 44f), shadowCastingMode = ShadowCastingMode.On, matProps = f.Fade
                 };
-                if (look.Wood) Graphics.RenderMeshInstanced(rp, look.Mesh, 0, f.Pose);
+                Graphics.RenderMeshInstanced(rp, WoodsKit.Trunk(f.Model, out _), 0, f.Pose);
                 rp.material = WoodsKit.Crown;
                 if (look.Leaves) Graphics.RenderMeshInstanced(rp, look.Mesh, 1, f.Pose);
             }

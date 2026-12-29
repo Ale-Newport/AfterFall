@@ -55,7 +55,7 @@ Shader "Afterfall/Woods Crown"
                 CrownPoint(input, output.positionWS, output.positionCS, output.share);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.uv = input.uv;
-                output.color = half4(input.color.rgb * WoodsTint(AfterfallObjectPivotWS(), input.uv.z < 0.0 ? 0.2h : 1.0h), input.color.a);
+                output.color = half4(input.color.rgb * WoodsTint(WoodsPivot(), input.uv.z < 0.0 ? 0.2h : 1.0h), input.color.a);
                 output.fogFactorAndVertexLight.x = ComputeFogFactor(output.positionCS.z);
             #ifdef _ADDITIONAL_LIGHTS_VERTEX
                 output.fogFactorAndVertexLight.yzw = VertexLighting(output.positionWS, output.normalWS);

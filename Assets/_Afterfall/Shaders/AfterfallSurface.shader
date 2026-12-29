@@ -233,7 +233,7 @@ Shader "Afterfall/Surface"
 
                 if (_HoldsLamp < -0.5h) surfaceData.emission += surfaceData.albedo * AfterfallThroughCloth(input.positionWS, face);
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
-                if (_HoldsLamp > 0.5h) color.rgb = AfterfallGlare(max(0.0h, color.rgb - surfaceData.emission), surfaceData.albedo, inputData.bakedGI) + surfaceData.emission;
+                if (_HoldsLamp > 0.5h) color.rgb = AfterfallGlare(max(0.0h, color.rgb - surfaceData.emission), surfaceData.albedo, inputData) + surfaceData.emission;
                 color.rgb = AfterfallMixFog(color.rgb, input.positionWS, inputData.fogCoord);
                 color.a = 1.0h;
                 outColor = color;

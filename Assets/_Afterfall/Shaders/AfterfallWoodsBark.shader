@@ -62,7 +62,7 @@ Shader "Afterfall/Woods Bark"
                 output.bough = BarkBough(input);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.uv = float3(input.uv.x, input.uv.y / max(0.1, _AfterfallBarkTall), input.uv.z);
-                output.color = half4(input.color.rgb * lerp(half3(1.0h, 1.0h, 1.0h), WoodsTint(AfterfallObjectPivotWS(), 1.0h).ggg, 0.7h), input.color.a);
+                output.color = half4(input.color.rgb * lerp(half3(1.0h, 1.0h, 1.0h), WoodsTint(WoodsPivot(), 1.0h).ggg, 0.7h), input.color.a);
                 output.fogFactorAndVertexLight.x = ComputeFogFactor(output.positionCS.z);
             #ifdef _ADDITIONAL_LIGHTS_VERTEX
                 output.fogFactorAndVertexLight.yzw = VertexLighting(output.positionWS, output.normalWS);

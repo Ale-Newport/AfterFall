@@ -7,6 +7,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
+using Afterfall.Presentation.Art;
 using Afterfall.Services;
 using NUnit.Framework;
 
@@ -243,6 +244,30 @@ namespace Afterfall.Tests
             }
             Assert.Greater(places, 200, "hedges were found");
             Assert.Less(open, places * 0.05f, $"{open} of {places} places in a hedge have no bush within two steps");
+        }
+
+        /// <summary>From the strategic view, and on Low from forty metres, a hedge is its cards: every bush in it has one, and they stay few enough.</summary>
+        [Test]
+        public void AHedgeIsClosed_FromAfarAsWell()
+        {
+            WorldLayout l = Coast();
+            float Height(Plant p) => Enumerable.Range(0, TreeForge.ShrubVariants).Min(v => TreeForge.Grow(p.Kind == Growth.Hazel ? ShrubKind.Hazel : ShrubKind.Bramble, v, 1).Height) * p.Scale;
+            var closing = new List<Plant>();
+            foreach ((int tx, int tz) in new[] { (10, 7), (5, 9), (4, 10), (9, 8) })
+            {
+                Woodland.Tile t = Grow(l, tx, tz);
+                WoodlandField f = l.Woods.Field(l, Seed, tx, tz);
+                Plant[] cards = t.Plants.Where(p => p.Kind <= Growth.DeadTree || Woodland.SeenFromAfar(p, 2f, f.Cover(p.X, p.Z))).ToArray();
+                int most = cards.GroupBy(p => ((int)((p.X - f.MinX) / 128f), (int)((p.Z - f.MinZ) / 128f))).Max(g => g.Count());
+                TestContext.WriteLine($"{tx},{tz}: {cards.Length} cards, at most {most} on 128 m");
+                // Of 16000 that one mesh can hold: a forest has some 700.
+                Assert.Less(most, 1200, $"cards on 128 m of tile {tx},{tz}");
+                Assert.IsTrue(t.Plants.Where(p => p.Slot >= Woodland.HedgeSlots).All(p => Woodland.SeenFromAfar(p, 2f, f.Cover(p.X, p.Z))), "what closes a hedge is seen as far as the rest of it");
+                closing.AddRange(t.Plants.Where(p => p.Slot >= Woodland.HedgeSlots));
+            }
+            Assert.Greater(closing.Count, 2000);
+            foreach (Growth kind in new[] { Growth.Hazel, Growth.Bramble })
+                Assert.IsTrue(Woodland.SeenFromAfar(closing[0], Height(closing.Where(p => p.Kind == kind).OrderBy(p => p.Scale).First()), 0f), $"the smallest {kind} is high enough to be seen");
         }
 
         // ------------------------------------------------------------------ working on it

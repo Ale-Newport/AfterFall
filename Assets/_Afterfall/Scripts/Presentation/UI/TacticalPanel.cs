@@ -380,7 +380,7 @@ namespace Afterfall.Presentation.UI
                 if (cam.WorldToScreenPoint(feet).z < 0f) return;
                 Vector2 foot = OnPanel(cam.WorldToScreenPoint(feet)), name = OnPanel(cam.WorldToScreenPoint(feet + Vector3.up * 2.5f));
                 float half = Mathf.Abs(OnPanel(cam.WorldToScreenPoint(feet + cam.transform.right * 0.9f)).x - foot.x), top = name.y + SceneLabels.Line + 4f;
-                _names.KeepFree(new PanelRect(foot.x - half, top, half * 2f, foot.y + half * 0.7f - top));
+                _names.KeepFree(new PanelRect(foot.x - half, top, half * 2f, foot.y + half * 0.7f - top), false);
             }
 
             Vector2 OnPanel(Vector3 screen) => RuntimePanelUtils.ScreenToPanel(panel, new Vector2(screen.x, Screen.height - screen.y));
