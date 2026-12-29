@@ -150,6 +150,13 @@ def dyed(rgb, mask, colour, cloth):
     return linear(colour) * d[..., None]
 
 
+def metal(rgb):
+    """The buttons of the overalls, which are blue as the survivor's cloth is, in plain steel."""
+    light = rgb @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    w = ndimage.gaussian_filter(box(0.405, 0.55, 0.826, 1).astype(np.float32), 1.2)[..., None]
+    return rgb * (1 - w) + (np.array([1.0, 0.95, 0.86], np.float32) * np.clip(light * 1.7, 0, 0.55)[..., None]) * w
+
+
 def worn(suit, name, rgb):
     parts = garments(suit, rgb)
     seed = sum(ord(c) * (i + 3) for i, c in enumerate(suit + ("worn" if name == "uniform" else name)))
@@ -162,11 +169,13 @@ def worn(suit, name, rgb):
     for part, colour in dyes.items():
         mask = parts[part]
         if part == "overalls":
-            # The ends of the straps lie beside the button, which keeps its colour.
+            # The ends of the straps lie beside the button, which is no cloth.
             mask = mask | box(0.4, 0.55, 0.78, 0.824) | box(0.4, 0.405, 0.78, 1)
         fabric = rgb if colour is None else dyed(rgb, mask, colour, piece)
         w = ndimage.gaussian_filter(mask.astype(np.float32), 1.2)[..., None]
         out = out * (1 - w) + fabric * w
+    if suit == SURVIVORS:
+        out = metal(out)
     if name in CLEAN:
         return out
 

@@ -78,6 +78,26 @@ namespace Afterfall.Tests
             foreach (string dye in new[] { "_worn", "_a", "_b", "_c", "_soaked", "_green" }) Assert.Less(LooksLike(own, Texture(suit + dye)), 0.05f, $"{suit}{dye} shows the survivor's own cloth");
         }
 
+        [Test]
+        public void TheButtonsOfADyedWorksuit_AreSteel()
+        {
+            foreach (string dye in new[] { "worn", "a", "b", "c", "soaked", "green", "uniform" })
+            {
+                byte[] png = Texture("Textures/male_worksuit01_" + dye);
+                if (png.Length < 1000) return;
+                byte[] pixels = Pixels(png, out int wide, out int high, out int step);
+                int blue = 0, all = 0;
+                for (int y = (int)(0.83f * high); y < high; y++)
+                    for (int x = (int)(0.41f * wide); x < (int)(0.545f * wide); x++)
+                    {
+                        int i = (y * wide + x) * step;
+                        all++;
+                        if (pixels[i + 2] > pixels[i] + 30 && pixels[i + 2] > pixels[i + 1] + 12) blue++;
+                    }
+                Assert.Less(blue, all / 200, $"male_worksuit01_{dye}");
+            }
+        }
+
         private static byte[] Texture(string name) => File.ReadAllBytes(Path.Combine(Folder, name + ".png"));
 
         /// <summary>The share of the cloth in a suit's picture that has about the same color in another picture of it.</summary>
