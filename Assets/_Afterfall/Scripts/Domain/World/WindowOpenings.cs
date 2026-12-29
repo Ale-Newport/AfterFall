@@ -13,10 +13,10 @@ namespace Afterfall.Domain.World
         {
             // The newest coast opens the windows behind a shopfront (OpenDisplays).
             bool display = interiorRevision == 5 && front.TallFront && bay >= front.From && bay <= front.To, tall = front.Glazed || display;
-            const float half = DisplayWidth * 0.5f;
-            bool wide = display && bay - half > front.From + Ext && bay + half < front.To - Ext;
-            foreach (float door in front.Doors) wide &= Math.Abs(door - bay) > half + 0.8f + 0.1f;
-            return new PlanOpening { Kind = PlanOpeningKind.Window, Center = bay, Width = wide ? DisplayWidth : 1.6f, Bottom = tall ? 0.6f : 0.9f, Top = tall ? 2.9f : 2.3f };
+            float width = display ? DisplayAt(front, bay) : 0f;
+            foreach (float door in front.Doors)
+                if (Math.Abs(door - bay) <= width * 0.5f + 0.8f + 0.1f) width = 0f;
+            return new PlanOpening { Kind = PlanOpeningKind.Window, Center = bay, Width = width > 0f ? width : 1.6f, Bottom = tall ? 0.6f : 0.9f, Top = tall ? 2.9f : 2.3f };
         }
     }
 }

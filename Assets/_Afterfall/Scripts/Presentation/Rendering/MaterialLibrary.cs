@@ -124,6 +124,7 @@ namespace Afterfall.Presentation
                 m.SetColor(EmissionColor, glow ?? UnityEngine.Color.white);
                 m.SetFloat(OcclusionStrength, mains);
             }
+            if (look == CityLook.Cloth) m.SetFloat(LampHolder, -1f);
             Cache[key] = m;
             return m;
         }
@@ -187,14 +188,18 @@ namespace Afterfall.Presentation
             return held;
         }
 
-        public static Material WindowGlass()
+        /// <summary>The glass of windows and street doors: it mirrors the street as the painted panes of the facades do.</summary>
+        public static Material WindowGlass() => Pane("window glass", false);
+
+        /// <summary>The panes of the facades before real windows, drawn before the glass that takes their place (<see cref="CityLook.Pane"/>).</summary>
+        public static Material PaintedPane() => Pane("painted pane", true);
+
+        private static Material Pane(string key, bool painted)
         {
-            const string key = "window glass";
-            if (Cache.TryGetValue(key, out Material glass)) return glass;
-            glass = new Material(Base(ref _transparent, "AfterfallTransparent", true)) { name = key, enableInstancing = true };
-            SetColor(glass, new Color(0.64f, 0.75f, 0.72f, 0.19f));
-            glass.SetFloat(Smoothness, 0.86f);
-            return Cache[key] = glass;
+            if (Cache.TryGetValue(key, out Material m)) return m;
+            m = new Material(Resources.Load<Shader>("HousePane")) { name = key, renderQueue = painted ? 2999 : 3000 };
+            m.SetFloat("_Painted", painted ? 1f : 0f);
+            return Cache[key] = m;
         }
 
         public static Material Ghost(Color color)

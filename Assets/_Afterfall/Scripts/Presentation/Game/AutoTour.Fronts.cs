@@ -71,10 +71,13 @@ namespace Afterfall.Presentation
                     PlanWindow open = Facing(1);
                     Check(broken != null && open != null, "It has a window to break and one to open");
                     if (broken == null || open == null) continue;
-                    foreach (PlanWindow window in new[] { broken, open })
+                    // And one whose curtains somebody drew.
+                    PlanWindow across = PlanWindows.On(plan, 0).Concat(PlanWindows.On(plan, 1)).Where(x => x.OutZ > 0f && x.Dress == WindowDress.Curtains && x != broken && x != open).OrderByDescending(x => x.X).FirstOrDefault();
+                    foreach (PlanWindow window in new[] { broken, open, across })
                     {
-                        gc.Session.World.Windows[window.Key] = new WindowState { Broken = window == broken, Open = window == open };
-                        gc.Session.Events.Publish(new WindowChanged(window.Key, window == broken ? WindowChange.Broken : WindowChange.Opened, placed.ToWorld(window.X, window.Z, window.Floor)));
+                        if (window == null) continue;
+                        gc.Session.World.Windows[window.Key] = new WindowState { Broken = window == broken, Open = window == open, Drawn = window == across || window.DrawnAtFirst };
+                        gc.Session.Events.Publish(new WindowChanged(window.Key, window == broken ? WindowChange.Broken : window == open ? WindowChange.Opened : WindowChange.Curtain, placed.ToWorld(window.X, window.Z, window.Floor)));
                     }
                 }
                 foreach (var (label, away) in new[] { ("far", 110f), ("shell", 34f), ("near", 9f) })

@@ -127,7 +127,7 @@ namespace Afterfall.Domain.World
                         list.Add(new PlanWindow
                         {
                             Key = own, Plan = plan, Wall = wall, Opening = o, X = x, Z = z, OutX = wall.AlongX ? 0f : out_, OutZ = wall.AlongX ? out_ : 0f,
-                            Dress = DressOf(plan, wall, x, z, out_)
+                            Dress = DressOf(plan, wall, x, z)
                         });
                     }
                 }
@@ -137,10 +137,10 @@ namespace Afterfall.Domain.World
         }
 
         // Homes furnished to the coast's standard have something at their windows; what depends on the room.
-        private static WindowDress DressOf(BuildingPlan plan, PlanWall wall, float x, float z, float out_)
+        internal static WindowDress DressOf(BuildingPlan plan, PlanWall wall, float x, float z)
         {
             if (!plan.DomesticRevision) return WindowDress.None;
-            float inside = -out_ * 0.46f;
+            float inside = -Math.Sign(wall.AlongX ? wall.Z0 : wall.X0) * 0.46f;
             switch (plan.RoomAt(wall.Floor, wall.AlongX ? x : x + inside, wall.AlongX ? z + inside : z)?.Function)
             {
                 case "bathroom":

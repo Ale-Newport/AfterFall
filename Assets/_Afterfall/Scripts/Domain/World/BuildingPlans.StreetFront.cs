@@ -183,6 +183,17 @@ namespace Afterfall.Domain.World
         /// <summary>The glass of a shopfront's bay: from inside its windows are as wide as the street sees them.</summary>
         public const float DisplayWidth = 3.1f;
 
+        /// <summary>
+        /// How wide the window of a bay can be that begins and ends clear of the building's corners: in the first and the last bay of a
+        /// front that is whole bays long a few centimetres are missing, which the posts of the shopfront hide. 0 where so much is
+        /// missing that the bay keeps a narrow window with a painted side light on either hand.
+        /// </summary>
+        internal static float DisplayAt(StreetFront front, float at)
+        {
+            float half = Math.Min(DisplayWidth * 0.5f, Math.Min(at - front.From, front.To - at) - Ext);
+            return half > 1.45f ? half * 2f : 0f;
+        }
+
         // Opens the windows behind a shopfront to their full width, wherever no door, party wall or corner is in the way.
         private static void OpenDisplays(BuildingPlan p)
         {
@@ -195,14 +206,14 @@ namespace Afterfall.Domain.World
                 float start = Math.Min(w.X0, w.X1);
                 foreach (PlanOpening o in w.Openings)
                 {
-                    float at = start + o.Center, half = DisplayWidth * 0.5f;
+                    float at = start + o.Center, width = DisplayAt(front, at), half = width * 0.5f;
                     if (o.Kind != PlanOpeningKind.Window || at < front.From || at > front.To) continue;
-                    bool clear = at - half > front.From + Ext && at + half < front.To - Ext;
+                    bool clear = width > 0f;
                     foreach (PlanOpening other in w.Openings)
                         if (other != o) clear &= Math.Abs(other.Center - o.Center) > half + (other.Kind == PlanOpeningKind.Door ? other.Width * 0.5f + 0.1f : half + 0.1f);
                     foreach (PlanWall inner in p.Walls)
                         if (inner.Floor == 0 && !inner.Exterior && !inner.AlongX && Math.Max(inner.Z0, inner.Z1) > w.Z0 - 0.6f) clear &= Math.Abs(inner.X0 - at) > half + inner.Thickness * 0.5f;
-                    if (clear) o.Width = DisplayWidth;
+                    if (clear) o.Width = width;
                     // A market's stalls had the low windows of the rest of the building behind their tall fronts.
                     o.Bottom = 0.6f;
                     o.Top = 2.9f;

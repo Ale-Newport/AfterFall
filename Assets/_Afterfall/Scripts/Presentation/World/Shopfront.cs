@@ -92,11 +92,11 @@ namespace Afterfall.Presentation
 
         private static float ShopCode(int hours) => hours == 1 ? CityLights.EveningShop : hours == 3 ? CityLights.DayShop : LampCode(hours);
 
-        private static float GlassCode(StreetFront front, int hours)
-        {
-            int trade = front.Trade == GroundTrade.Cafe ? 1 : front.Trade == GroundTrade.Pub ? 2 : front.Trade == GroundTrade.Lobby ? 3 : front.Trade == GroundTrade.Market ? 4 : 0;
-            return ((trade << 3) | (hours << 6)) / 255f;
-        }
+        private static int Trade(StreetFront front) =>
+            front.Trade == GroundTrade.Cafe ? 1 : front.Trade == GroundTrade.Pub ? 2 : front.Trade == GroundTrade.Lobby ? 3 : front.Trade == GroundTrade.Market ? 4 : 0;
+
+        // papers: old posters on some of the panes, which only those have that never give way to a real window.
+        private static float GlassCode(StreetFront front, int hours, bool papers = false) => ((Trade(front) << 3) | (hours << 6) | (papers ? 2 : 0)) / 255f;
 
         private static void Pane(MeshBuilder glass, int style, float width, float depth, float x0, float x1, float y0, float y1) =>
             Facades.Piece(glass, style, false, width, depth, 0, x0, x1, y0, y1, Lift);
@@ -110,14 +110,38 @@ namespace Afterfall.Presentation
             if (!Displays(front.Trade)) return;
             glass.Color = new Color(1f, 1f, 1f, GlassCode(front, Hours(front, style)));
             foreach (float bay in front.Bays)
-                if (Within(front, bay) && front.HasWindow(bay))
-                {
-                    if (Wide(front, bay)) SideLights(glass, style, width, depth, bay);
-                    Pane(glass, style, width, depth, bay - Opening + 0.03f, bay + Opening - 0.03f, front.TallFront ? Sill : LowSill, front.TallFront ? Head : LowHead);
-                }
+                if (Within(front, bay) && front.HasWindow(bay)) Panes(glass, front, style, width, depth, bay);
         }
 
-        /// <summary>A window whose glass is gone, over the panes that show it whole: what stands in the shop, dim and without a reflection.</summary>
+        private static void Panes(MeshBuilder glass, StreetFront front, int style, float width, float depth, float bay)
+        {
+            if (Wide(front, bay)) SideLights(glass, style, width, depth, bay);
+            Pane(glass, style, width, depth, bay - Opening + 0.03f, bay + Opening - 0.03f, front.TallFront ? Sill : LowSill, front.TallFront ? Head : LowHead);
+        }
+
+        /// <summary>The same panes of one bay before its real window, in the mesh of <see cref="CityLook.Pane"/>: they give way to it nearer the eye.</summary>
+        internal static void Before(MeshBuilder pane, StreetFront front, int style, float width, float depth, float along)
+        {
+            pane.Color = new Color(1f, 1f, 1f, Facades.ShopPane(Trade(front), Hours(front, style)));
+            foreach (float bay in front.Bays)
+                if (Mathf.Abs(bay - along) < 0.1f) Panes(pane, front, style, width, depth, bay);
+        }
+
+        /// <summary>The outer face of the glass that takes their place, <paramref name="lift"/> metres out of the wall: each piece of it hangs as they do.</summary>
+        internal static void Glass(MeshBuilder glass, StreetFront front, int style, float width, float depth, float x0, float x1, float y0, float y1, float lift)
+        {
+            glass.Color = new Color(1f, 1f, 1f, Facades.ShopPane(Trade(front), Hours(front, style)));
+            Facades.Piece(glass, style, false, width, depth, 0, x0, x1, y0, y1, lift);
+        }
+
+        /// <summary>The same where the glass is gone, <paramref name="lift"/> metres out of the wall: the shop without a pane before it.</summary>
+        internal static void BeforeHole(MeshBuilder pane, StreetFront front, int style, float width, float depth, float x, float across, float low, float high, float lift)
+        {
+            pane.Color = new Color(1f, 1f, 1f, Facades.ShopPane(Trade(front), Hours(front, style), true));
+            Facades.Piece(pane, style, false, width, depth, 0, x - across * 0.5f, x + across * 0.5f, low, high, lift);
+        }
+
+        /// <summary>A window whose glass is gone, over the panes that show it whole: what stands in the shop, without a reflection.</summary>
         internal static void KnockedOut(MeshBuilder glass, StreetFront front, int style, float width, float depth, float x, float across, float low, float high)
         {
             glass.Color = new Color(1f, 1f, 1f, GlassCode(front, Hours(front, style)) + 1f / 255f);
@@ -180,7 +204,13 @@ namespace Afterfall.Presentation
                 Box(paint, bay - Half, bay + Half, 2.6f, 2.66f, 0f, 0.11f);
                 Box(paint, bay - Half, bay + Half, Head, 3.13f, 0f, 0.13f);
                 // The side lights.
-                if (!Wide(front, bay)) SideLights(glass, style, width, depth, bay);
+                if (!Wide(front, bay))
+                {
+                    // The newest coast has real windows behind these as well, which from afar is not known here.
+                    glass.Color = new Color(1f, 1f, 1f, GlassCode(front, hours, !hillside));
+                    SideLights(glass, style, width, depth, bay);
+                    glass.Color = new Color(1f, 1f, 1f, GlassCode(front, hours));
+                }
                 if (!front.HasWindow(bay)) Pane(glass, style, width, depth, bay - 0.77f, bay + 0.77f, Sill, Head);
                 else if (!front.TallFront)
                 {

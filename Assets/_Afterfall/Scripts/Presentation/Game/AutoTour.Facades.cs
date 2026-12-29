@@ -19,6 +19,7 @@ namespace Afterfall.Presentation
         {
             _scenes["facades"] = FacadesScene;
             _scenes["facades_shops"] = gc => WithoutInterface(gc, ShopfrontViews(gc));
+            _scenes["facades_approach"] = gc => WithoutInterface(gc, WalkUp(gc));
             _scenes["facades_wilds"] = gc => WithoutInterface(gc, DarkCountry(gc));
             _scenes["facades_blackout"] = gc => WithoutInterface(gc, Blackout(gc));
             _scenes["facades_low"] = gc => WithoutInterface(gc, WithoutRealLights(gc));
@@ -225,6 +226,95 @@ namespace Afterfall.Presentation
                 }
                 SkipTo(gc, 12.5);
             }
+        }
+
+        /// <summary>
+        /// A home and a shop from the end of the street up to their windows, the picture always as wide as the house: painted panes from
+        /// afar, then half and half, then the rooms behind them. By day, at dusk, at night and in a power cut no step may show the
+        /// windows much brighter or darker than the one before it.
+        /// </summary>
+        private IEnumerator WalkUp(GameController gc)
+        {
+            WorldLayout layout = gc.Session.World.Layout;
+            List<PropPlacement> Near(float x, float z)
+            {
+                var found = new List<PropPlacement>();
+                for (int cx = WorldLayout.ChunkOf(x) - 1; cx <= WorldLayout.ChunkOf(x) + 1; cx++)
+                    for (int cz = WorldLayout.ChunkOf(z) - 1; cz <= WorldLayout.ChunkOf(z) + 1; cz++)
+                        found.AddRange(layout.EnsureChunk(cx, cz).Blocks.Where(b => BuildingPlans.IsCityBlock(b.Kind)));
+                return found;
+            }
+            // Nothing else stands on the way to it.
+            bool Clear(PropPlacement b, List<PropPlacement> all)
+            {
+                PlacedPlan placed = BuildingPlans.PlaceCityBlock(b);
+                return new[] { 6f, 14f, 22f, 30f }.All(away =>
+                {
+                    Afterfall.Core.Vec3 at = placed.ToWorld(0f, placed.Plan.Depth * 0.5f + away, 0);
+                    return all.All(o => o == b || Afterfall.Core.Vec3.DistanceXZ(o.Position, at) > 0.55f * Mathf.Max(o.Size.X, o.Size.Z) + 1.5f);
+                });
+            }
+            List<PropPlacement> town = Near(952f, 3657f), city = Near(1360f, 6970f);
+            bool Trades(PropPlacement b) => (Programme)(b.Variant >> 4) is Programme.Store or Programme.Pub;
+            PropPlacement home = town.FirstOrDefault(b => (b.Kind == "city_terrace" || b.Kind == "city_semi") && !Trades(b) && BuildingPlans.ShapeOf(b).Floors >= 2 && Clear(b, town));
+            PropPlacement shop = city.FirstOrDefault(b => Trades(b) && BuildingPlans.ShapeOf(b).Floors >= 3 && Clear(b, city));
+            System.Func<Vector3, float> mains = CityLights.PowerAt;
+            foreach (var (name, block) in new[] { ("home", home), ("shop", shop) })
+            {
+                Check(block != null, $"A {name} stands clear of the others across the street");
+                if (block == null) continue;
+                PlacedPlan placed = BuildingPlans.PlaceCityBlock(block);
+                BuildingPlan plan = placed.Plan;
+                float hz = plan.Depth * 0.5f, wide = Mathf.Min(plan.Width, 15f);
+                Vector3 On(float x, float z, float h) => placed.ToWorld(x, z, 0).ToUnity() + Vector3.up * h;
+                List<PlanWindow> panes = Enumerable.Range(0, 2).SelectMany(f => PlanWindows.On(plan, f)).Where(w => w.OutZ > 0f && WallWindows.Paints(w.Opening) && Mathf.Abs(w.X) < wide * 0.5f && !Shopfront.ShutterDown(w)).ToList();
+                Line($"{name}: {plan.Name}, {plan.Id}, {panes.Count} windows");
+                var last = new Dictionary<string, float>();
+                foreach (float away in new[] { 26f, 18.5f, 15f, 12f, 8f })
+                {
+                    Afterfall.Core.Vec3 spot = placed.ToWorld(0f, hz + away + 1.5f, 0);
+                    yield return Visit(gc, layout.Ground(spot.X, spot.Z).ToUnity(), plan.Name);
+                    foreach (var (time, hour) in new[] { ("day", 12.5), ("dusk", 19.4), ("night", 21.0), ("dark", 21.0) })
+                    {
+                        CityLights.PowerAt = time == "dark" ? _ => 0f : mains;
+                        SkipTo(gc, hour);
+                        RemoveZombies(gc);
+                        Aim(gc, On(0f, hz + away, 2.6f), On(0f, hz, 3.4f), 2f * Mathf.Rad2Deg * Mathf.Atan(Mathf.Max(4.2f, wide * 0.5f / gc.CameraRig.Camera.aspect + 0.5f) / away));
+                        yield return Seconds(2f);
+                        yield return Capture($"approach_{name}_{time}_{away:0}m");
+                        yield return new WaitForEndOfFrame();
+                        float light = OfPanes(gc.CameraRig.Camera, panes, placed);
+                        if (last.TryGetValue(time, out float before))
+                            Check(light < before * 1.6f + 0.004f && before < light * 1.6f + 0.004f, $"The windows of the {name} keep their brightness at {away:0} m, {time}: {light:0.0000} after {before:0.0000}");
+                        last[time] = light;
+                    }
+                    CityLights.PowerAt = mains;
+                    SkipTo(gc, 12.5);
+                }
+            }
+        }
+
+        // The mean light of some windows in the picture, without their frames (linear, 0 to 1).
+        private static float OfPanes(Camera camera, List<PlanWindow> panes, PlacedPlan placed)
+        {
+            Texture2D picture = ScreenCapture.CaptureScreenshotAsTexture();
+            Color32[] pixels = picture.GetPixels32();
+            int width = picture.width, height = picture.height;
+            Destroy(picture);
+            double sum = 0;
+            int seen = 0;
+            foreach (PlanWindow w in panes)
+                for (int i = 0; i < 24; i++)
+                    for (int j = 0; j < 24; j++)
+                    {
+                        float across = (i + 0.5f) / 24f - 0.5f, up = (j + 0.5f) / 24f;
+                        Vector3 at = camera.WorldToViewportPoint(placed.ToWorld(w.X + across * w.Width * 0.86f, w.Z + w.OutZ * 0.13f, w.Floor).ToUnity() + Vector3.up * Mathf.Lerp(w.Opening.Bottom + 0.1f, w.Opening.Top - 0.1f, up));
+                        if (at.z <= 0f || at.x <= 0f || at.x >= 1f || at.y <= 0f || at.y >= 1f) continue;
+                        Color c = ((Color)pixels[(int)(at.y * height) * width + (int)(at.x * width)]).linear;
+                        sum += c.r * 0.2126f + c.g * 0.7152f + c.b * 0.0722f;
+                        seen++;
+                    }
+            return seen > 0 ? (float)(sum / seen) : 0f;
         }
 
         /// <summary>The mains fail in the eastern half of Northbridge, then everywhere, and come back.</summary>

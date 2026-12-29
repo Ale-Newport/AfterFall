@@ -86,16 +86,6 @@ half AfterfallRoomLamp(int2 cell, half power, out half3 colour)
     return lamp;
 }
 
-// Hides the room behind a real window while its lamp is off (every pass collapses it alike).
-bool AfterfallHidden(half mode, float2 uv, float3 positionWS)
-{
-    if (mode < 4.5 || mode > 5.5) return false;
-    bool tall, blank;
-    int2 cell = AfterfallCell(uv, tall, blank);
-    half3 colour;
-    return _AfterfallCity.x * AfterfallRoomLamp(cell, AfterfallMains(positionWS), colour) < 0.05h;
-}
-
 // How bright a lamp or a lit sign shines now, from its vertex alpha (CityLights: 0 is dead, about a third
 // fails and stutters, a half goes off late in the evening, six tenths when the shops shut, more is its strength;
 // a shop's own, a little under a half or over six tenths, burn low from then on).

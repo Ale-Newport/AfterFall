@@ -548,8 +548,10 @@ namespace Afterfall.Presentation
             GameObject go = e.Pending;
             AddLifts(go.transform, e, f);
             Shapes.SetLayerRecursive(go, Layers.Prop);
-            if (e.Floors.TryGetValue(f, out GameObject old)) Destroy(old);
+            bool again = e.Floors.TryGetValue(f, out GameObject old);
+            if (again) Destroy(old);
             go.SetActive(true);
+            if (!again) PlanBuilder.Arrive(go);
             e.Floors[f] = go;
             _gc.Sync?.ShowFittings(e.Id);
             if (_gc.ShowWindows(work)) e.Refit.Add(f);

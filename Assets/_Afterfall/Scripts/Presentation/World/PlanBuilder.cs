@@ -27,6 +27,9 @@ namespace Afterfall.Presentation
         private static M Planks => Mat(Surface.Planks, new Color(0.56f, 0.41f, 0.27f));
         private static M Ceiling => Mat(PropSurfaces.CeilingTiles, new Color(0.84f, 0.82f, 0.77f));
         private static M Glass => Mat(Surface.Glass, new Color(0.17f, 0.21f, 0.23f), 0.9f);
+
+        // The panes that are laid onto the wall of a shell: nothing is to be seen through them (CityMesher's glass).
+        private static M LaidGlass => Mat(Surface.Glass, new Color(0.2f, 0.24f, 0.27f), 0.9f);
         private static M Steel => Mat(Surface.Metal, new Color(0.5f, 0.52f, 0.52f), 0.35f, 0.65f);
         private static M Trim => Mat(Surface.PaintedMetal, new Color(0.72f, 0.7f, 0.64f));
         private static M Wood => Mat(Surface.Wood, new Color(0.46f, 0.34f, 0.23f));
@@ -72,7 +75,7 @@ namespace Afterfall.Presentation
             /// <summary>Time spent working it out (off the main thread) and making it (on it), in ms.</summary>
             public float PrepareMs, RealizeMs;
 
-            /// <summary>The meshes that hold the panes and the rooms behind them: they stay readable, so that a pane can go at once.</summary>
+            /// <summary>The meshes that hold the glass and the panes painted before it: they stay readable, so that a pane can go at once.</summary>
             internal Mesh Glass, Room;
 
             /// <summary>Its windows, once their colliders are made.</summary>
@@ -112,7 +115,7 @@ namespace Afterfall.Presentation
                     M key = work.Kit.KeyAt(work.NextGroup);
                     PropKit.Piece piece = work.Kit.BakeGroup(work.NextGroup++, work.Name);
                     if (key.Equals(Glass)) work.Glass = piece?.Mesh;
-                    else if (key.Equals(RoomBehind)) work.Room = piece?.Mesh;
+                    else if (key.Equals(PaintedPane)) work.Room = piece?.Mesh;
                     if (piece != null) Shapes.Mesh(t, piece.Name, piece.Mesh, piece.Material, piece.Position, piece.Rotation, piece.Shadows);
                     if (sw.Elapsed.TotalMilliseconds > budgetMs) return false;
                 }
@@ -157,7 +160,7 @@ namespace Afterfall.Presentation
             }
 
             /// <summary>The material itself (main thread: it may be made now).</summary>
-            public Material Resolve() => ReferenceEquals(Surface, Art.Surface.Glass) ? MaterialLibrary.WindowGlass() : Look.HasValue
+            public Material Resolve() => Equals(Glass) ? MaterialLibrary.WindowGlass() : Look == CityLook.Pane ? MaterialLibrary.PaintedPane() : Look.HasValue
                 ? (Look.Value == CityLook.Lamp ? CityLights.Lamp : MaterialLibrary.City(Surface, Look.Value))
                 : MaterialLibrary.Surface(Surface, Tint, float.IsNaN(Smooth) ? (float?)null : Smooth, float.IsNaN(Metal) ? (float?)null : Metal, true, 1f, 0f, null, false);
 
@@ -179,6 +182,11 @@ namespace Afterfall.Presentation
 
             /// <summary>Where the panes that are in the batch lie, by window.</summary>
             public readonly Dictionary<string, PaneRange> Panes = new Dictionary<string, PaneRange>();
+
+            private StreetFront _front;
+
+            /// <summary>The street front of the building, worked out once.</summary>
+            public StreetFront FrontOf(BuildingPlan p) => _front ?? (_front = BuildingPlans.FrontOf(p));
 
             public bool Changed(PlanWindow w) => Windows != null && Windows.TryGetValue(w.Key, out WindowState s) && WindowRules.Redrawn(w, s);
 
@@ -361,7 +369,7 @@ namespace Afterfall.Presentation
                     f.Box(new Vector3(hx - 0.11f, c, 0f), new Vector3(0.22f, h, p.Depth));
                 }
                 WallWindows drawn = BuildingPlans.WindowsOf(p);
-                if (drawn != null && drawn.Laid.Count > 0) CityMesher.LaidWindows(kit[Glass], kit[Mat(Surface.Plain, Color.white)], Matrix4x4.identity, p.Width, p.Depth, drawn, y0, y1);
+                if (drawn != null && drawn.Laid.Count > 0) CityMesher.LaidWindows(kit[LaidGlass], kit[Mat(Surface.Plain, Color.white)], Matrix4x4.identity, p.Width, p.Depth, drawn, y0, y1);
                 if (front != null) StreetDoors(front);
                 // Plaster behind, so the empty floors read as walls from inside too.
                 MeshBuilder pl = kit[Plaster];
@@ -396,7 +404,7 @@ namespace Afterfall.Presentation
                     if (w == null || w.Floor < lowest || w.Floor > highest) continue;
                     CityMesher.FarWindow window = CityMesher.FarWindow.Of(w, front);
                     CityMesher.PaintWindow(m, window.In(Matrix4x4.identity), window, kv.Value);
-                    if (window.Emptied(kv.Value)) CityMesher.Behind(kit[window.Shop ? DisplayGlass : FacadeKey(p)], window, front, p.Facade, Frontage.Style(p), Offices(p), Dressed(p), p.Width, p.Depth);
+                    if (window.Repainted(kv.Value)) CityMesher.Repaint(kit[window.Shop ? DisplayGlass : FacadeKey(p)], window, kv.Value, front, p.Facade, Frontage.Style(p), Offices(p), Dressed(p), p.Width, p.Depth);
                 }
                 m.Matrix = Matrix4x4.identity;
             }
@@ -855,11 +863,33 @@ namespace Afterfall.Presentation
                 if (window == null || !kit.Changed(window))
                 {
                     if (window != null) Hangings(kit, window, pc, window.DrawnAtFirst);
-                    Glazing(kit, p, w, o, pc, window, true);
+                    Glazing(kit, p, w, o, pc, window, window != null, window == null ? WindowCloth.None : WindowCloths.Of(window, window.DrawnAtFirst));
                 }
                 var sill = new Piece { U0 = pc.U0 - 0.06f, U1 = pc.U1 + 0.06f, V0 = pc.V0 - 0.06f, V1 = pc.V0 };
+                trim.Color = new Color(0.95f, 0.95f, 0.95f, 1f);
                 WallBox(w, sill, w.Exterior ? Outward(w) * (w.Thickness * 0.5f) : 0f, w.Thickness + 0.1f, out Vector3 c, out Vector3 s);
                 trim.Box(c, s, null, 0.008f);
+                if (w.Exterior)
+                {
+                    float way = Outward(w), face = w.Thickness * 0.5f;
+                    // From the frame into the room the opening is plastered, over a sill board that stands out a little.
+                    MeshBuilder plaster = kit[Plaster];
+                    plaster.Color = new Color(1f, 1f, 1f, 0.9f);
+                    Lining(plaster, w, pc, Mathf.Min(-way * 0.02f, -way * face), Mathf.Max(-way * 0.02f, -way * face), 0.003f);
+                    WallBox(w, new Piece { U0 = pc.U0 - 0.05f, U1 = pc.U1 + 0.05f, V0 = pc.V0 - 0.012f, V1 = pc.V0 + 0.012f }, -way * (face + 0.028f + 0.02f) * 0.5f, face + 0.028f - 0.02f, out c, out s);
+                    trim.Box(c, s);
+                    if (p.Facade == "corrugated")
+                        // The cut edges of the sheeting are ribbed: they lie under boards.
+                        foreach (Piece board in new[]
+                        {
+                            new Piece { U0 = pc.U0 - 0.05f, U1 = pc.U0 + 0.012f, V0 = pc.V0, V1 = pc.V1 + 0.05f }, new Piece { U0 = pc.U1 - 0.012f, U1 = pc.U1 + 0.05f, V0 = pc.V0, V1 = pc.V1 + 0.05f },
+                            new Piece { U0 = pc.U0 + 0.012f, U1 = pc.U1 - 0.012f, V0 = pc.V1 - 0.012f, V1 = pc.V1 + 0.05f }
+                        })
+                        {
+                            WallBox(w, board, way * (face + 0.02f + 0.02f) * 0.5f, face + 0.02f - 0.02f, out c, out s);
+                            trim.Box(c, s);
+                        }
+                }
                 if (w.Exterior && w.AlongX && Outward(w) > 0 && Dressed(p))
                 {
                     int style = Frontage.Style(p);
@@ -909,7 +939,20 @@ namespace Afterfall.Presentation
                     trim.Box(c, s);
                     trim.RoundSides(first, trim.Matrix.MultiplyVector(w.AlongX ? new Vector3(0f, 0f, side) : new Vector3(side, 0f, 0f)).normalized);
                 }
+                Lining(trim, w, pc, -w.Thickness * 0.5f, w.Thickness * 0.5f, 0.003f);
             }
+        }
+
+        // The two sides and the head of an opening, between two depths off the middle of the wall: what is cut through is not to be seen. No collider.
+        private static void Lining(MeshBuilder m, PlanWall w, Piece pc, float from, float to, float inset)
+        {
+            float start = w.AlongX ? Mathf.Min(w.X0, w.X1) : Mathf.Min(w.Z0, w.Z1), u0 = pc.U0 + inset, u1 = pc.U1 - inset, v1 = pc.V1 - inset;
+            Vector3 At(float u, float v, float off) => w.AlongX ? new Vector3(start + u, v, w.Z0 + off) : new Vector3(w.X0 + off, v, start + u);
+            // Each faces into the opening, away from a place in the wall behind it.
+            float half = (pc.V0 + v1) * 0.5f, mid = (from + to) * 0.5f;
+            m.Face(At(u0 - 1f, half, mid), At(u0, pc.V0, to), At(u0, v1, to), At(u0, v1, from), At(u0, pc.V0, from));
+            m.Face(At(u1 + 1f, half, mid), At(u1, pc.V0, from), At(u1, v1, from), At(u1, v1, to), At(u1, pc.V0, to));
+            m.Face(At((u0 + u1) * 0.5f, v1 + 1f, mid), At(u0, v1, from), At(u0, v1, to), At(u1, v1, to), At(u1, v1, from));
         }
 
         private static void Stair(PlanKit kit, BuildingPlan p, PlanStair s)

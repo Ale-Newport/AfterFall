@@ -20,7 +20,10 @@ namespace Afterfall.Domain.World
         public readonly float From, To, Bottom, Top;
         public readonly WallBay Bays;
 
-        public WallStretch(int side, float from, float to, float bottom, float top, WallBay bays)
+        /// <summary>What hangs at its windows.</summary>
+        public readonly WindowCloth Cloth;
+
+        public WallStretch(int side, float from, float to, float bottom, float top, WallBay bays, WindowCloth cloth = WindowCloth.ByTheBay)
         {
             Side = side;
             From = from;
@@ -28,11 +31,12 @@ namespace Afterfall.Domain.World
             Bottom = bottom;
             Top = top;
             Bays = bays;
+            Cloth = cloth;
         }
     }
 
     /// <summary>
-    /// The outer walls of a building as they are painted from afar, in stretches with a window in every bay or in none. Every seam goes
+    /// The outer walls of a building as they are painted from afar, in stretches with the same window in every bay or none. Every seam goes
     /// on to the end of its wall and level ones round the building: where one ended against the side of another stretch, the sky
     /// would show through in dots.
     /// </summary>
@@ -70,9 +74,9 @@ namespace Afterfall.Domain.World
                 ulong cuts = 0UL, some = 0UL;
                 for (int floor = low; floor <= high; floor++)
                 {
-                    Row(side, floor, out ulong any, out ulong tall);
-                    cuts |= any ^ (any >> 1) | tall ^ (tall >> 1);
-                    some |= any;
+                    Row row = RowOf(side, floor);
+                    cuts |= row.Any ^ (row.Any >> 1) | row.Tall ^ (row.Tall >> 1) | row.Low ^ (row.Low >> 1) | row.High ^ (row.High >> 1);
+                    some |= row.Any;
                 }
                 bool wide = WallWindows.WideEnds(length), left = wide && (some & 1UL) != 0UL, right = wide && (some >> last & 1UL) != 0UL;
                 float bottom = y0;
@@ -80,14 +84,15 @@ namespace Afterfall.Domain.World
                 {
                     if (floor < high && !Changes(floor)) continue;
                     float top = floor == high ? y1 : (floor + 1) * storey;
-                    Row(side, floor, out ulong any, out ulong tall);
+                    Row row = RowOf(side, floor);
                     float from = left ? WallWindows.Middle(length, 0) - edge : -end;
                     if (left) yield return new WallStretch(side, -end, from, bottom, top, WallBay.Blank);
                     for (int bay = 0; bay <= last; bay++)
                     {
                         if (bay < last && (cuts >> bay & 1UL) == 0UL) continue;
                         float to = bay < last || right ? WallWindows.Middle(length, bay) + edge : end;
-                        yield return new WallStretch(side, from, to, bottom, top, (tall >> bay & 1UL) != 0UL ? WallBay.Tall : (any >> bay & 1UL) != 0UL ? WallBay.Window : WallBay.Blank);
+                        WallBay kind = (row.Tall >> bay & 1UL) != 0UL ? WallBay.Tall : (row.Any >> bay & 1UL) != 0UL ? WallBay.Window : WallBay.Blank;
+                        yield return new WallStretch(side, from, to, bottom, top, kind, _windows == null ? WindowCloth.ByTheBay : _windows.ClothOf(row.Low, row.High, bay));
                         from = to;
                     }
                     if (right) yield return new WallStretch(side, from, end, bottom, top, WallBay.Blank);
@@ -98,25 +103,36 @@ namespace Afterfall.Domain.World
 
         private float Length(int side) => (side & 1) == 0 ? _width : _depth;
 
-        // The painted windows of a storey as bits (WallWindows.PaintedRow).
-        private void Row(int side, int floor, out ulong any, out ulong tall)
+        // The painted windows of a storey as bits (WallWindows.PaintedRow), and what hangs at them.
+        private struct Row
+        {
+            public ulong Any, Tall, Low, High;
+
+            public bool Same(Row o) => Any == o.Any && Tall == o.Tall && Low == o.Low && High == o.High;
+        }
+
+        private Row RowOf(int side, int floor)
         {
             bool street = side == 0 && floor == 0;
+            var row = new Row();
             if (_windows != null)
             {
-                any = _windows.PaintedRow(side, floor);
-                tall = _windows.TallRow(side, floor);
+                row.Any = _windows.PaintedRow(side, floor);
+                row.Tall = _windows.TallRow(side, floor);
+                _windows.ClothRows(side, floor, out row.Low, out row.High);
             }
             else
             {
                 int bays = WallWindows.Bays(Length(side));
-                any = 0UL;
                 for (int bay = 0; bay < bays; bay++)
-                    if (!street || _ground == null || OnFront(WallWindows.Middle(_width, bay))) any |= 1UL << bay;
-                tall = floor == 0 && _ground != null && _ground.Glazed ? any : 0UL;
+                    if (!street || _ground == null || OnFront(WallWindows.Middle(_width, bay))) row.Any |= 1UL << bay;
+                row.Tall = floor == 0 && _ground != null && _ground.Glazed ? row.Any : 0UL;
             }
-            if (street) any &= ~_shop;
-            tall &= any;
+            if (street) row.Any &= ~_shop;
+            row.Tall &= row.Any;
+            row.Low &= row.Any;
+            row.High &= row.Any;
+            return row;
         }
 
         private bool OnFront(float middle)
@@ -130,11 +146,7 @@ namespace Afterfall.Domain.World
         private bool Changes(int floor)
         {
             for (int side = 0; side < 4; side++)
-            {
-                Row(side, floor, out ulong any, out ulong tall);
-                Row(side, floor + 1, out ulong next, out ulong nextTall);
-                if (any != next || tall != nextTall) return true;
-            }
+                if (!RowOf(side, floor).Same(RowOf(side, floor + 1))) return true;
             return false;
         }
     }

@@ -4,14 +4,54 @@
 // The city's walls in Afterfall/Surface: windows with rooms behind them (traced against a box, so they need
 // neither geometry nor textures), shop windows, weathering, and everything the mains light up after dark.
 // _ObjectSpace selects what a material draws:
-//   3 facade with the window grid, 4 the same wall where the openings are real, 5 the lit room behind a real
-//   window (nothing by day or when its lamp is off), 6 shop glass, 7 lamps and lit signs.
+//   3 facade with the window grid, 4 the same wall where the openings are real, 5 its pane alone, before a real
+//   window (HousePane.shader), 6 shop glass, 7 lamps and lit signs.
 // Meshes give metres along and up the wall as UVs (MeshBuilder.FacadeQuad). The constants repeat
-// BuildingPlans.CityBay and its window sizes and Facades.cs.
+// BuildingPlans.CityBay and its window sizes, Facades.cs and WindowCloths (WindowClothTests compares them).
 
 #include "AfterfallMains.hlsl"
 
 #define AF_GLASS_DEPTH 0.13
+
+// What a pane mirrors, whoever draws it, and what stands behind one with no room to show.
+#define AF_PANE_F0 half3(0.085h, 0.092h, 0.095h)
+#define AF_PANE_SMOOTH 0.92h
+// The pane laid onto a wall that no shader paints (CityMesher.LaidWindows): its glass, linear.
+#define AF_LAID_PANE half3(0.0265h, 0.0376h, 0.0476h)
+
+half AfterfallMirrored(half facing)
+{
+    return 0.09h + 0.91h * pow(1.0h - facing, 5.0h);
+}
+
+// What hangs at a window: the rule and the numbers of WindowCloths, by which the real cloth is cut too.
+#define AF_CLOTH_DEPTH 0.17
+#define AF_CLOTH_BACK 0.1
+#define AF_CLOTH_BACK_MORE 0.1
+#define AF_CLOTH_DOWN 0.2
+#define AF_CLOTH_DOWN_MORE 0.2
+#define AF_CLOTH_ALL_DOWN 0.98
+#define AF_CLOTH_CURTAINED 0.52
+#define AF_CLOTH_HUNG 0.78
+#define AF_CLOTH_OFFICE 0.45
+#define AF_CLOTH_UNDYED 0.55
+
+// kind: WindowCloth (0 by the bay's dice, 1 nothing, 2 curtains, 3 a blind, 4 one that is down, 5 drawn curtains); w: the bay's throw.
+// How far curtains cover the opening from the left and from the right and a blind from the top.
+float3 AfterfallCloth(uint kind, bool office, bool tall, float4 w)
+{
+    if (kind == 0u) kind = tall ? 1u : office ? (w.x < AF_CLOTH_OFFICE ? 3u : 1u) : w.x < AF_CLOTH_CURTAINED ? 2u : w.x < AF_CLOTH_HUNG ? 3u : 1u;
+    if (kind == 2u) return float3(AF_CLOTH_BACK + AF_CLOTH_BACK_MORE * w.y, AF_CLOTH_BACK + AF_CLOTH_BACK_MORE * w.z, 0.0);
+    if (kind == 3u) return float3(0.0, 0.0, AF_CLOTH_DOWN + AF_CLOTH_DOWN_MORE * w.y);
+    if (kind == 4u) return float3(0.0, 0.0, AF_CLOTH_ALL_DOWN);
+    return kind == 5u ? float3(0.5, 0.5, 0.0) : float3(0.0, 0.0, 0.0);
+}
+
+// r: the throw of the room, which has cloth of one colour.
+half3 AfterfallDye(float4 r)
+{
+    return lerp(half3(0.42h, 0.37h, 0.29h), lerp(half3(0.33h, 0.11h, 0.08h), half3(0.1h, 0.17h, 0.2h), (half)r.z), (half)step(AF_CLOTH_UNDYED, r.w));
+}
 
 // Coverage of the pixel by a rectangle; px is the pixel's size in the same metres.
 half AfterfallBox(float2 p, float2 lo, float2 hi, float2 px)
@@ -21,30 +61,32 @@ half AfterfallBox(float2 p, float2 lo, float2 hi, float2 px)
 }
 
 // What a ray sees in a room 7.2 m wide: walls, floor, ceiling, some furniture and the curtains or blind.
-// g: where the ray enters (metres in the bay), slope: metres sideways and up per metre in; bare: nothing hangs at the window.
-half3 AfterfallRoom(float2 g, float2 slope, int2 cell, float2 lo, float2 hi, half3 day, half3 lamp, bool office, bool bare)
+// g: where the ray enters (metres in the bay), slope: metres sideways and up per metre in; cloth: what hangs at the window (AfterfallCloth).
+half3 AfterfallRoom(float2 g, float2 slope, int2 cell, float2 lo, float2 hi, half3 day, half3 lamp, bool office, uint cloth)
 {
     int pair = cell.x >> 1;
     float4 r = AfterfallCityRandom(pair, cell.y, 11), q = AfterfallCityRandom(pair, cell.y, 12), w = AfterfallCityRandom(cell.x, cell.y, 13);
     float left = (cell.x & 1) ? -3.5 : 0.1, right = left + 7.0, deep = office ? 7.0 : 3.6 + 1.6 * r.x;
     const float ground = 0.15, ceiling = 3.36;
 
-    // Dress: curtains drawn back, half or fully closed, a blind, or nothing.
-    float2 c = g + slope * 0.05;
-    float cloth = 0.0;
-    float kind = w.x, wide = hi.x - lo.x;
-    if (office) cloth = kind < 0.45 ? step(hi.y - (hi.y - lo.y) * w.y * 0.7, c.y) : 0.0;
-    else if (kind < 0.42) cloth = step(c.x, lo.x + wide * (0.1 + 0.16 * w.y)) + step(hi.x - wide * (0.1 + 0.16 * w.z), c.x);
-    else if (kind < 0.56) cloth = w.y < 0.5 ? step(c.x, lo.x + wide * (0.3 + 0.3 * w.z)) : step(hi.x - wide * (0.3 + 0.3 * w.z), c.x);
-    else if (kind < 0.66) cloth = 1.0;
-    else if (kind < 0.86) cloth = step(hi.y - (hi.y - lo.y) * (0.15 + 0.6 * w.y), c.y);
-    if (cloth > 0.5 && !bare)
+    // The lined opening goes on behind the glass to where the cloth hangs.
+    float2 c = g + slope * AF_CLOTH_DEPTH;
+    if (any(c < lo) || any(c > hi)) return half3(0.4h, 0.38h, 0.32h) * (day * (c.y < lo.y ? 0.6h : 0.35h) + lamp * 0.12h);
+    float3 hung = AfterfallCloth(cloth, office, hi.y > 3.0, w);
+    float2 share = (c - lo) / (hi - lo);
+    if (share.x < hung.x || share.x > 1.0 - hung.y || share.y > 1.0 - hung.z)
     {
-        half3 dye = lerp(half3(0.42h, 0.37h, 0.29h), lerp(half3(0.33h, 0.11h, 0.08h), half3(0.10h, 0.17h, 0.2h), (half)r.z), (half)step(0.55, r.w));
-        bool blind = office || kind >= 0.66;
-        half fold = blind ? 0.86h + 0.14h * (half)sin(c.y * 120.0) : 0.74h + 0.26h * (half)sin(c.x * 41.0 + 2.2 * sin(c.y * 1.7 + w.w * 6.0));
-        // Cloth passes the lamp behind it and takes the daylight in front.
-        return dye * fold * (day * 0.75h + lamp * 0.8h);
+        half3 dye = AfterfallDye(r);
+        half fold = 0.87h + 0.13h * (half)sin(c.x * 40.3);
+        if (hung.z > 0.0)
+        {
+            // Battens over a pale bar along the hem, as PlanBuilder.Hangings builds them.
+            float up = c.y - lerp(hi.y, lo.y, hung.z);
+            fold = up > 0.15 && frac((up - 0.15) / 0.142) < 0.17 ? 0.7h : 0.93h;
+            if (up < 0.04) dye = half3(0.275h, 0.26h, 0.21h);
+        }
+        // It takes the daylight in front and passes a little of the lamp behind it.
+        return dye * fold * (day * 0.85h + lamp * 0.28h);
     }
 
     float2 away = float2(slope.x > 0.0 ? (right - g.x) / max(slope.x, 1e-4) : (left - g.x) / min(slope.x, -1e-4),
@@ -85,10 +127,42 @@ half3 AfterfallRoom(float2 g, float2 slope, int2 cell, float2 lo, float2 hi, hal
     }
     hit = float3(g + slope * t, t);
     // The daylight dies away with depth; the lamp hangs in the middle of the room.
-    half light = (half)(0.62 / (1.0 + 0.55 * t * t));
+    half light = (half)(0.55 / (1.0 + 0.09 * t * t));
     float3 toLamp = hit - float3((left + right) * 0.5, 2.75, min(deep * 0.5, 2.0));
     half fall = (half)(1.35 / (1.0 + 0.32 * dot(toLamp, toLamp)));
     return colour * (day * light + lamp * (fall + glow));
+}
+
+// The far wall of a lobby: every 7.2 metres something else stands before it, a desk under a sign, a door, a bench or a plant.
+// h: metres along the front and up.
+half3 AfterfallLobby(float2 h, float ground, float ceiling)
+{
+    float part = h.x / 7.2, x = (frac(part) - 0.5) * 7.2, y = h.y - ground;
+    float4 dice = AfterfallCityRandom((int)floor(part), 9, 27);
+    half3 wall = half3(0.5h, 0.46h, 0.39h), wood = half3(0.1h, 0.06h, 0.035h);
+    half3 colour = y < 0.95 ? wall * 0.7h : y < 1.0 ? wall * 0.45h : wall;
+    float off = x - (dice.y - 0.5) * 2.4;
+    if (dice.x < 0.36)
+    {
+        if (abs(x) < 1.35 && y < 1.1) colour = y > 1.04 ? wood * 3.0h : wood * (abs(frac(x / 0.9 + 0.5) - 0.5) < 0.46 ? 1.0h : 0.6h);
+        else if (abs(x) < 1.3 && abs(y - 1.95) < 0.32) colour = abs(x) < 1.24 && abs(y - 1.95) < 0.26 ? half3(0.07h, 0.16h, 0.15h) : wood;
+    }
+    else if (dice.x < 0.62)
+    {
+        if (abs(off) < 0.92 && y < 2.2) colour = abs(off) < 0.82 && y < 2.1 ? wood * (abs(off) < 0.012 ? 0.3h : abs(abs(off) - 0.41) < 0.24 && abs(y - 1.45) < 0.4 ? 1.8h : 1.2h) : wall * 0.6h;
+    }
+    else if (dice.x < 0.82)
+    {
+        if (abs(off) < 0.95 && y < 0.46) colour = y > 0.36 ? half3(0.2h, 0.08h, 0.06h) : abs(off) > 0.8 ? wood : wall * 0.3h;
+        else if (abs(off) < 0.62 && abs(y - 1.6) < 0.42) colour = abs(off) < 0.56 && abs(y - 1.6) < 0.36 ? (y < 1.5 + 0.12 * sin(x * 7.0) ? half3(0.13h, 0.17h, 0.12h) : half3(0.3h, 0.34h, 0.34h)) : wood;
+    }
+    float stand = 2.9 - dice.z * 0.5, leaf = x - (dice.w < 0.5 ? stand : -stand);
+    if (dice.z > 0.62) leaf = 99.0;
+    if (abs(leaf) < 0.2 + y * 0.08 && y < 0.42) colour = half3(0.22h, 0.1h, 0.06h);
+    else if (length(float2(leaf, (y - 0.88) * 0.72)) < 0.3 + 0.2 * AfterfallCityNoise(float2(leaf, y) * 7.0 + dice.z * 31.0)) colour = half3(0.05h, 0.1h, 0.035h) * (0.6h + 0.8h * (half)AfterfallCityNoise(float2(leaf, y) * 17.0));
+    // It is darker in the corners, under the ceiling and along the floor.
+    half shade = (half)(smoothstep(-0.5, 0.7, y) * smoothstep(-0.9, 0.8, ceiling - h.y) * (0.72 + 0.28 * smoothstep(0.0, 1.3, 3.6 - abs(x))));
+    return colour * shade;
 }
 
 // The inside of a shop from the pavement: goods on shelves, tables under low lamps, or a lobby.
@@ -104,12 +178,7 @@ half3 AfterfallShop(float2 g, float2 slope, uint trade, float2 px, half3 day, ha
     half3 colour;
     half glow = 0.0h;
     if (t < deep) colour = slope.y > 0.0 ? half3(0.42h, 0.4h, 0.36h) : (trade == 1 || trade == 2) ? half3(0.16h, 0.09h, 0.05h) : half3(0.3h, 0.29h, 0.27h);
-    else if (trade == 3)
-    {
-        colour = half3(0.5h, 0.46h, 0.39h);
-        if (h.y < 1.25 && abs(frac(h.x / 7.2) - 0.5) < 0.18) colour = half3(0.1h, 0.06h, 0.035h);
-        else if (abs(h.y - 2.1) < 0.35 && abs(frac(h.x / 7.2) - 0.5) < 0.2) colour = half3(0.07h, 0.16h, 0.15h);
-    }
+    else if (trade == 3) colour = lerp(half3(0.36h, 0.33h, 0.28h), AfterfallLobby(h, ground, ceiling), detail);
     else
     {
         // Shelves: boards every half metre with what is left of the stock.
@@ -150,10 +219,36 @@ half3 AfterfallShop(float2 g, float2 slope, uint trade, float2 px, half3 day, ha
             else if (seat < 0.012 && f.y > 2.3) { colour = half3(0.02h, 0.02h, 0.02h); t = zf; }
         }
     }
-    half light = (half)(0.8 / (1.0 + 0.5 * t * t));
+    // Towards the far wall the floor and the ceiling of a lobby lie in its shade.
+    if (trade == 3 && t < deep) colour *= 0.7h + 0.3h * (half)saturate((deep - t) * 0.7);
+    half light = (half)(0.62 / (1.0 + 0.09 * t * t));
     float hang = g.y + slope.y * t - 2.9;
     half fall = (half)(1.2 / (1.0 + 0.3 * (hang * hang + (t - 1.6) * (t - 1.6))));
     return colour * (day * light + lamp * (fall + glow));
+}
+
+// No two panes hang quite true, so each mirrors its own piece of the sky. p: the place in the bay.
+float3 AfterfallPaneNormalIn(float2 m, float2 p, int2 cell, float transom, float3 N, float3 T)
+{
+    int2 quarter = int2(cell.x * 2 + (p.x > 1.8 ? 1 : 0), cell.y * 2 + (p.y > transom ? 1 : 0));
+    float4 tilt = AfterfallCityRandom(quarter.x, quarter.y, 41) - 0.5;
+    return normalize(N + T * (tilt.x * 0.045 + sin(m.y * 3.1 + tilt.z * 20.0) * 0.004) + float3(0.0, tilt.y * 0.035, 0.0));
+}
+
+// The same for the glass of a real window, by its place on the wall.
+float3 AfterfallPaneNormal(float2 m, float3 N)
+{
+    bool tall, blank;
+    int2 cell = AfterfallCell(m, tall, blank);
+    float2 p = m - floor(m / AF_BAY) * AF_BAY;
+    return AfterfallPaneNormalIn(float2(m.x, cell.y * AF_BAY + p.y), p, cell, (tall ? 3.05 : 2.45) - 0.425, N, normalize(cross(float3(0.0, 1.0, 0.0), N)));
+}
+
+// The same for a shop's front, whose glass is in pieces of 0.9 m.
+float3 AfterfallShopPaneNormal(float2 m, float3 N)
+{
+    float4 pane = AfterfallCityRandom((int)floor(m.x / 0.9), 5, 31);
+    return normalize(N + cross(float3(0.0, 1.0, 0.0), N) * ((pane.z - 0.5) * 0.02) + float3(0.0, (pane.w - 0.5) * 0.014, 0.0));
 }
 
 struct AfterfallWallInput
@@ -224,31 +319,30 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
         // A shut shop leaves one lamp on over the counter (RoomLamps): what reaches the window of that room is little.
         half on = hours == 0u ? 0.0h : hours == 2u ? 1.0h : _AfterfallCity.y > 12.0 && _AfterfallCity.y < (hours == 1u ? 22.6 : 20.2) ? 1.0h : 0.08h;
         half3 lampColour = trade == 1u || trade == 2u ? half3(1.0h, 0.55h, 0.24h) : trade == 3u ? half3(1.0h, 0.78h, 0.52h) : half3(1.0h, 0.86h, 0.66h);
-        half3 lamp = lampColour * (_AfterfallCity.x * (half)i.map.z * on * 1.9h);
+        half3 lamp = lampColour * (_AfterfallCity.x * (half)i.map.z * on * 2.1h);
         half3 inside = AfterfallShop(m, slope, trade, px, day, lamp);
         if (code & 1u)
         {
-            // The glass is gone (Shopfront.KnockedOut): a dim hole that mirrors nothing.
+            // The glass is gone (Shopfront.KnockedOut): the shop as bright as behind a pane, and no mirror before it.
             s.albedo = half3(0.012h, 0.012h, 0.013h);
             s.metallic = 0.0h;
             s.smoothness = 0.1h;
             s.occlusion = 1.0h;
-            s.emission = inside * 0.38h;
+            s.emission = inside * 0.9h;
             return;
         }
         half view = (half)saturate(into / max(length(V), 1e-3));
-        half fresnel = 0.07h + 0.93h * pow(1.0h - view, 5.0h);
-        // Old posters and dust on some panes.
+        // Old posters on some of the panes that stay as they are (Shopfront.GlassCode), and as little dust as on the real glass.
         float4 pane = AfterfallCityRandom((int)floor(m.x / 0.9), 5, 31);
         float2 paper = float2(frac(m.x / 0.9) - 0.5, m.y - 1.25 - 0.5 * pane.y);
-        bool poster = pane.x < 0.12 && abs(paper.x) < 0.26 && abs(paper.y) < 0.3;
-        half dust = (half)(0.03 + 0.05 * AfterfallCityNoise(m * float2(1.7, 2.9)));
-        s.albedo = poster ? lerp(half3(0.42h, 0.38h, 0.29h), half3(0.3h, 0.08h, 0.05h), (half)step(0.12, paper.y)) : half3(0.075h, 0.08h, 0.08h);
+        bool poster = (code & 2u) != 0u && pane.x < 0.12 && abs(paper.x) < 0.26 && abs(paper.y) < 0.3;
+        half dust = (half)(0.005 + 0.015 * AfterfallCityNoise(m * float2(1.7, 2.9)));
+        s.albedo = poster ? lerp(half3(0.42h, 0.38h, 0.29h), half3(0.3h, 0.08h, 0.05h), (half)step(0.12, paper.y)) : AF_PANE_F0;
         s.metallic = poster ? 0.0h : 1.0h;
-        s.smoothness = poster ? 0.1h : 0.93h;
+        s.smoothness = poster ? 0.1h : AF_PANE_SMOOTH;
         s.occlusion = 1.0h;
-        s.emission = poster ? lamp * 0.05h : inside * (1.0h - fresnel) + day * dust;
-        normalWS = normalize(N + T * ((pane.z - 0.5) * 0.02) + float3(0.0, (pane.w - 0.5) * 0.014, 0.0));
+        s.emission = poster ? lamp * 0.05h : inside * (1.0h - AfterfallMirrored(view)) + day * dust;
+        normalWS = AfterfallShopPaneNormal(m, N);
         return;
     }
 
@@ -283,20 +377,23 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
 
     half3 paint = AfterfallJoinery[code & 7u] * half3(0.29h, 0.27h, 0.22h);
     const half3 frameColour = half3(0.275h, 0.26h, 0.21h);
-    // Broken or open (Facades.Empty): the room without a pane before it, over nothing but the opening.
-    bool empty = i.mode == 3 && (code & 64u) != 0u;
+    // Facades.Code: what hangs at the windows and, 32 for each and one more, the joinery of a dressed front.
+    // Broken or open (Facades.EmptyCode, from 16 on, or from 224 on behind a guard): the room without a pane before it, over nothing
+    // but the opening.
+    bool dressed = i.mode == 3 && code >= 32u, empty = dressed ? code >= 224u : code >= 16u;
+    uint cloth = !dressed ? code & 7u : empty ? (code >> 3) & 3u : (code >> 5) - 1u;
     bool guard = false;
     if (i.mode == 3 && afar < 0.99h)
     {
         half sill = AfterfallBox(p, float2(lo.x - 0.06, lo.y - 0.07), float2(hi.x + 0.06, lo.y), px);
         half under = AfterfallBox(p, float2(lo.x - 0.06, lo.y - 0.16), float2(hi.x + 0.06, lo.y - 0.07), px);
         s.albedo = lerp(s.albedo * (1.0h - 0.4h * under), frameColour * 1.1h, sill);
-        if (code & 32u)
+        if (dressed)
         {
             // The painted head and louvred shutters of a front (OpeningTrim builds them on real floors).
             half head = AfterfallBox(p, float2(0.82, hi.y + 0.01), float2(2.78, hi.y + 0.2), px);
             half drop = AfterfallBox(p, float2(0.82, hi.y - 0.06), float2(2.78, hi.y + 0.01), px);
-            uint profile = (code >> 3) & 3u;
+            uint profile = empty ? 2u : (code >> 3) & 3u;
             if (profile == 0u || profile == 3u)
             {
                 float2 mirrored = float2(1.8 - abs(p.x - 1.8), p.y);
@@ -320,10 +417,9 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
     half3 lampColour;
     half lamp = AfterfallRoomLamp(cell, (half)i.map.z, lampColour);
     lamp = lerp(lamp, _AfterfallCity.w * (half)i.map.z, (half)smoothstep(2.0, 6.0, pixel)) * _AfterfallCity.x;
-    half3 light = lampColour * lamp * 2.4h;
+    half3 light = lampColour * lamp * 2.0h, distant = half3(0.1h, 0.097h, 0.09h) * day + light * 0.29h;
     half3 room, frame = frameColour;
     half glass = 1.0h, bar = 0.0h;
-    half3 F0 = half3(0.085h, 0.092h, 0.095h);
     if (afar < 0.99h)
     {
         float2 g = i.mode == 5 ? p : p + slope * AF_GLASS_DEPTH;
@@ -338,18 +434,17 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
         half3 reveal = s.albedo * (g.y < lo.y ? 0.95h : g.y > hi.y ? 0.35h : 0.6h);
         s.albedo = lerp(s.albedo, reveal, open * (1.0h - pane));
         s.occlusion = lerp(s.occlusion, 0.75h, open * (1.0h - glass));
-        // One looks deeper into it than through a pane that mirrors the street, so its far wall is not left black.
-        room = AfterfallRoom(clamp(g, lo, hi), slope, cell, lo, hi, empty ? day * 3.0h : day, light, office, empty);
+        room = AfterfallRoom(clamp(g, lo, hi), slope, cell, lo, hi, day, light, office, cloth);
     }
-    else room = half3(0.05h, 0.05h, 0.048h) * day + light * 0.24h;
-    room = lerp(room, half3(0.05h, 0.05h, 0.048h) * day + light * 0.24h, afar);
+    else room = distant;
+    room = lerp(room, distant, afar);
 
     half facing = (half)saturate(into / max(length(V), 1e-3));
-    half reflect_ = 0.09h + 0.91h * pow(1.0h - facing, 5.0h);
     half shine = open * glass;
     if (empty)
     {
         s.albedo = lerp(s.albedo, half3(0.012h, 0.012h, 0.013h), shine);
+        s.metallic = lerp(s.metallic, 0.0h, shine);
         s.smoothness = lerp(s.smoothness, 0.1h, shine);
         s.occlusion = lerp(s.occlusion, 1.0h, shine);
         s.emission += room * shine;
@@ -357,17 +452,14 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
         return;
     }
     s.albedo = lerp(s.albedo, frame, open * bar);
-    s.albedo = lerp(s.albedo, F0, shine);
+    s.albedo = lerp(s.albedo, AF_PANE_F0, shine);
     s.metallic = lerp(s.metallic, 1.0h, shine);
     // Near the eye a pixel on the edge of a bar is as smooth as the one or the other: half as smooth it would glint in the moon brighter
     // than either, a row of white stitches along every frame.
-    s.smoothness = lerp(s.smoothness, 0.92h, lerp(step(0.5h, shine), shine, afar));
+    s.smoothness = lerp(s.smoothness, AF_PANE_SMOOTH, lerp(step(0.5h, shine), shine, afar));
     s.occlusion = lerp(s.occlusion, 1.0h, shine);
-    s.emission += room * (1.0h - reflect_) * shine;
-    // No two panes hang quite true, so each mirrors its own piece of the sky.
-    int2 quarter = int2(cell.x * 2 + (p.x > 1.8 ? 1 : 0), cell.y * 2 + (p.y > hi.y - 0.425 ? 1 : 0));
-    float4 tilt = AfterfallCityRandom(quarter.x, quarter.y, 41) - 0.5;
-    float3 glassN = normalize(N + T * (tilt.x * 0.045 + sin(m.y * 3.1 + tilt.z * 20.0) * 0.004) + float3(0.0, tilt.y * 0.035, 0.0));
+    s.emission += room * (1.0h - AfterfallMirrored(facing)) * shine;
+    float3 glassN = AfterfallPaneNormalIn(m, p, cell, hi.y - 0.425, N, T);
     normalWS = normalize(lerp(normalWS, glassN, shine));
     if (guard) AfterfallGuard(m, slope, height - p.y, lo.y, px, paint, 1.0h - afar, N, s, normalWS);
 }
