@@ -26,7 +26,7 @@ namespace Afterfall.Presentation
         {
             m.Color = new Color(0.18f, 0.178f, 0.17f, 0.9f);
             m.Box(new Vector3(0f, roof + 0.02f, 0f), new Vector3(width - 0.4f, 0.06f, depth - 0.4f));
-            Color stone = Color.Lerp(new Color(0.55f, 0.54f, 0.51f), wall, 0.4f);
+            Color stone = Color.Lerp(new Color(0.4f, 0.39f, 0.365f), wall, 0.4f);
             stone.a = 1f;
             m.Color = stone;
             float x = width * 0.5f + Out - Across * 0.5f, z = depth * 0.5f + Out - Across * 0.5f;

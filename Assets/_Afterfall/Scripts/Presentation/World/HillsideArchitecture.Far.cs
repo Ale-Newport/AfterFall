@@ -93,7 +93,7 @@ namespace Afterfall.Presentation
         {
             const float pitch = BuildingPlans.CityFloorHeight;
             int form = (style >> 12) & 3, finish = (style >> 8) & 7, profile = (style >> 6) & 3, sides = (style >> 16) & 3;
-            Color accent = Frontage.Trim(style), stone = Color.Lerp(Limestone, accent, .36f), lime = Color.Lerp(Limestone, Color.white, .42f), clay = new Color(.48f, .17f, .09f);
+            Color accent = Frontage.Trim(style), stone = Color.Lerp(Limestone, accent, .36f), lime = PaleStone, clay = new Color(.48f, .17f, .09f);
             Color Strip(Color c, float across) => Frontage.Faint(c, wall, across);
             bool Window(int side, float at) => windows == null || windows.Has(side, 1, WallWindows.BayAt((side & 1) == 0 ? x * 2f : z * 2f, at));
             float eave = top - (pitched ? 1f : .2f), parapet = top - (pitched ? .89f : .21f);

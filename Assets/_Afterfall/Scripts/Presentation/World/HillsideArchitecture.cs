@@ -10,6 +10,8 @@ namespace Afterfall.Presentation
     {
         private static readonly Color Bronze = new Color(.19f, .105f, .057f);
         private static readonly Color Limestone = new Color(.72f, .65f, .49f);
+        // Painted stone and lime wash, weathered. Any paler it is white in the sun, and a rib or a course of it breaks up into dashes from the next street.
+        private static readonly Color PaleStone = new Color(.67f, .635f, .55f);
         private static readonly Color Rail = new Color(.055f, .072f, .079f);
         private static readonly Color Copper = new Color(.046f, .21f, .195f);
 
@@ -119,7 +121,7 @@ namespace Afterfall.Presentation
                 // Separate the return elevations by address. The horizontal trim stays
                 // between the upper window head and the slab, even on the narrowest lot.
                 int profile = (style >> 16) & 3;
-                Color pale = Color.Lerp(Limestone, Color.white, .4f);
+                Color pale = PaleStone;
                 Color oxide = Color.Lerp(new Color(.41f, .088f, .036f), accent, .27f);
                 float firstBay = -z + BuildingPlans.BayOffset(depth) + .5f * pitch;
                 for (int side = -1; side <= 1; side += 2)
@@ -186,7 +188,7 @@ namespace Afterfall.Presentation
             if (!far && pitched)
             {
                 // Joinery runs between bays, leaving the full width of the ground-floor doors clear.
-                Color lime = Color.Lerp(Limestone, Color.white, .42f);
+                Color lime = PaleStone;
                 Color clay = new Color(.48f, .17f, .09f);
                 float line = -x + BuildingPlans.BayOffset(width) + BuildingPlans.CityBay;
                 if (finish < 3)
