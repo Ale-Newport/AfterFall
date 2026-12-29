@@ -1273,7 +1273,9 @@ namespace Afterfall.Presentation
             Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
             if (!r.Ok) return;
             Vector3 where = at != null ? at.ReachPoint(part) : Player.transform.position + Player.transform.forward;
-            Player.ActWith(CanIn(from, to), from.Point == Afterfall.Services.FuelPoint.Pump ? BodyAction.Pump : BodyAction.Pour, where);
+            if (from.Point == Afterfall.Services.FuelPoint.Pump) Player.ActWith(CanIn(from, to), BodyAction.Pump, where);
+            else if (at != null) Player.PourInto(CanIn(from, to), where, at.FillerSide(Player.transform.position));
+            else Player.ActWith(CanIn(from, to), BodyAction.Pour, where);
             if (from.Point == Afterfall.Services.FuelPoint.Pump) Audio.PlayAt("pump", where, 0.5f);
         }
 

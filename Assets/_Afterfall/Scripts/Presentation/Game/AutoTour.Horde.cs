@@ -37,7 +37,8 @@ namespace Afterfall.Presentation
             yield return gc.TeleportTo(here.ToUnity(), "the avenue", false, P(60f));
             float until = Time.realtimeSinceStartup + P(60f);
             while (!gc.NavReady && Time.realtimeSinceStartup < until) yield return null;
-            Vector3 down = Avenue(s, 1, 40f, 0f).ToUnity();
+            // In the world's own measure: a moment after the journey the floating origin moves, and a position on screen with it.
+            Vec3 down = Avenue(s, 1, 40f, 0f);
             int cap = s.Population.ActiveCap;
             Line($"Quality '{QualitySettings.names[QualitySettings.GetQualityLevel()]}' allows {cap} infected bodies");
             Check(cap == GameController.BodiesFor(QualitySettings.names[QualitySettings.GetQualityLevel()]), "The number of bodies follows the graphics quality");
@@ -52,13 +53,13 @@ namespace Afterfall.Presentation
                 {
                     RemoveZombies(gc);
                     yield return Seconds(1f);
-                    StandAndLook(gc, here.ToUnity(), down);
+                    StandAndLook(gc, here.ToUnity(), down.ToUnity());
                     List<ZombieState> crowd = Crowd(gc, count);
                     yield return WaitForBodies(gc);
                     Check(crowd.Count == count && gc.Sync.Zombies.Count >= count, $"{count} infected on the avenue by {when}, {gc.Sync.Zombies.Count} with bodies ({gc.Sync.PooledZombies} more in the pool)");
                     yield return Seconds(1f);
                     yield return Capture($"horde_{when}_{count}_standing");
-                    yield return MeasureFrames($"avenue by {when}, {count} infected standing", HordeSeconds, () => Calm(crowd));
+                    yield return MeasureFrames($"avenue by {when}, {count} infected standing", HordeSeconds, () => Calm(gc, crowd));
                     if (count == 0) continue;
                     Chase(gc, crowd);
                     float asked = Time.realtimeSinceStartup;
@@ -104,9 +105,14 @@ namespace Afterfall.Presentation
             return crowd;
         }
 
-        /// <summary>Everyone keeps standing, whatever they see.</summary>
-        private static void Calm(List<ZombieState> crowd)
+        /// <summary>
+        /// Everyone keeps standing, whatever they see. They still perceive and decide, as a crowd does whose frame time is
+        /// measured, so the one next to the survivor may strike before it is called off: that must not kill them.
+        /// </summary>
+        private static void Calm(GameController gc, List<ZombieState> crowd)
         {
+            gc.Session.Player.Vitals.Health = 100f;
+            gc.Session.Player.Vitals.Wounds.Clear();
             foreach (ZombieState z in crowd)
             {
                 z.Mode = ZombieMode.Idle;
@@ -141,13 +147,13 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>Twelve infected side by side just as they come, one id after the other, and four runners behind them.</summary>
-        private IEnumerator HordeLooks(GameController gc, Vec3 here, Vector3 down)
+        private IEnumerator HordeLooks(GameController gc, Vec3 here, Vec3 down)
         {
             GameSession s = gc.Session;
             RemoveZombies(gc);
             SkipTo(gc, 12.5);
             yield return Seconds(0.8f);
-            StandAndLook(gc, here.ToUnity(), down);
+            StandAndLook(gc, here.ToUnity(), down.ToUnity());
             var rng = new DeterministicRandom(11);
             var row = new List<ZombieState>();
             float heading = NorthbridgeJunction.Heading(1) + 180f;
@@ -160,7 +166,7 @@ namespace Afterfall.Presentation
                 row.Add(z);
             }
             yield return WaitForBodies(gc);
-            Calm(row);
+            Calm(gc, row);
             // They stand for their picture instead of wandering off or coming nearer.
             foreach (ZombieState z in row) s.Zombies.Hold(z.Id, 60f);
             yield return Seconds(1.2f);
@@ -193,14 +199,14 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>The population itself: nobody appears in the picture, a loud noise empties the streets, a horde is heard before it is seen.</summary>
-        private IEnumerator LivingStreet(GameController gc, Vec3 here, Vector3 down)
+        private IEnumerator LivingStreet(GameController gc, Vec3 here, Vec3 down)
         {
             GameSession s = gc.Session;
             RemoveZombies(gc);
             // The fifth day, late in the evening.
             s.World.Clock.Advance(System.Math.Max(0.0, 96.0 * s.World.Clock.SecondsPerGameHour - s.World.Clock.ElapsedSeconds));
             SkipTo(gc, 23.0);
-            StandAndLook(gc, here.ToUnity(), down);
+            StandAndLook(gc, here.ToUnity(), down.ToUnity());
             yield return Seconds(1f);
             int born = 0, seen = 0;
             var warnings = new List<string>();
@@ -241,7 +247,13 @@ namespace Afterfall.Presentation
             Check(seen == 0, $"and still nobody appeared in the picture ({seen} of {born})");
             StandAndLook(gc, gc.Player.transform.position, horde.Position.ToUnity());
             yield return Seconds(0.8f);
+            // Over the survivor's shoulder and higher up, whatever wall the usual camera has behind it.
+            Vector3 me = gc.Player.transform.position, comes = Flat(horde.Position.ToUnity() - me).normalized;
+            Camera high = SideCamera(gc);
+            Look(high, me - comes * 4.2f + Vector3.Cross(Vector3.up, comes) * 1.6f + Vector3.up * 2.9f, me + comes * 9f + Vector3.up * 0.8f);
+            high.enabled = true;
             yield return Capture("horde_arrives");
+            UnityEngine.Object.Destroy(high.gameObject);
             yield return MeasureFrames("a horde on the avenue at night", HordeSeconds, () => s.Player.Vitals.Health = 100f);
             // Nobody keeps the survivor whole any more: the streets give out no others, or whatever scene comes next begins with a dead one.
             s.Threats.SpawningEnabled = false;

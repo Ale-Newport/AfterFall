@@ -62,6 +62,9 @@ namespace Afterfall.Presentation
         /// <summary>How far from square to the shaft the other hand may take it (radians).</summary>
         private const float MostSlant = 0.75f;
 
+        /// <summary>How far the iron of a hammer or a pick reaches down from the shaft: this much higher the shaft is led, so that the iron lies on what it strikes (metres).</summary>
+        internal const float IronUnderShaft = 0.11f;
+
         /// <summary>
         /// Where a blow meets this body: the head for what comes down on it, the chest for a thrust, a cut or a wide swing, on the
         /// side facing <paramref name="from"/>.
@@ -73,6 +76,7 @@ namespace Afterfall.Presentation
             towards.y = 0f;
             // A long shaft held at the hip runs level into the middle of the trunk.
             if (blow == BodyAction.Thrust) at.y -= 0.13f;
+            if (blow == BodyAction.Overhead) at.y += IronUnderShaft;
             return at + towards.normalized * (head ? 0.05f : 0.08f);
         }
 
@@ -121,17 +125,18 @@ namespace Afterfall.Presentation
         {
             if (!_actHasTarget) return p;
             if (act == BodyAction.Takedown || act == BodyAction.Stomp) return CloseIn(p, act, t);
-            bool fist = act == BodyAction.Punch;
+            bool fist = act == BodyAction.Punch, shove = act == BodyAction.Shove;
             Stroke s = default;
             float contact = BodyActions.Contact(act);
             if (fist) s.Drawn = 0.25f;
+            else if (shove) s.Drawn = 0.16f;
             else if (_held == null || !StrokeOf(act, out s, out contact)) return p;
             Vector3 at = transform.InverseTransformPoint(_actTarget);
             float shoulders = CharacterLayout.PelvisY + CharacterLayout.WaistY + CharacterLayout.ShoulderY;
-            float away = new Vector2(at.x, at.z).magnitude, reach = Mathf.Sqrt(Mathf.Max(0.04f, 0.42f - (at.y - shoulders) * (at.y - shoulders) * 0.4f)) + (fist ? 0f : _weaponEnd * s.Strikes) + (s.Other != 0f ? TwoHandsOut - 0.5f : 0.1f);
+            float away = new Vector2(at.x, at.z).magnitude, reach = Mathf.Sqrt(Mathf.Max(0.04f, 0.42f - (at.y - shoulders) * (at.y - shoulders) * 0.4f)) + (fist || shove ? 0f : _weaponEnd * s.Strikes) + (s.Other != 0f ? TwoHandsOut - 0.5f : 0.1f);
             float still = 1f - Mathf.Clamp01(_lastSpeed / 1.5f);
             // Too near for a long weapon, the body draws back from it instead.
-            float step = away > reach ? Mathf.Min(away - reach, Mathf.Lerp(0.12f, 0.44f, still)) : Mathf.Clamp(away - reach + 0.3f, -0.2f * still, 0f);
+            float step = away > reach ? Mathf.Min(away - reach, Mathf.Lerp(0.12f, shove ? 0.35f : 0.44f, still)) : shove ? 0f : Mathf.Clamp(away - reach + 0.3f, -0.2f * still, 0f);
             if (Mathf.Abs(step) <= 0.01f) return p;
             float k = Ease((t - s.Drawn * 0.6f) / Mathf.Max(0.05f, contact - s.Drawn * 0.6f)) * (1f - Ease((t - contact - 0.14f) / 0.4f));
             p.Pelvis.z += step * k;

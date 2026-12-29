@@ -261,23 +261,12 @@ namespace Afterfall.Domain.AI
             beside = z.Position;
             if (!(Adapter is IRoomAdapter room)) return false;
             const float near = 2f * CorpseRules.Length + PushMax + CorpseRules.MostAside;
-            _lying.Clear();
-            foreach (CorpseState c in _world.Corpses.Values)
-                if (!c.Held && Vec3.Distance(c.Position, z.Position) < near) _lying.Add((c.Position, CorpseRules.Along(c)));
-            foreach (ZombieState o in _world.Zombies.Values)
-                if ((o.IsDead || o.Down > 0f) && !o.Id.Equals(z.Id) && Vec3.Distance(o.Position, z.Position) < near) _lying.Add(Lies(o, _content.Archetype(o.Archetype)));
+            LyingAround.Gather(_world, _content, z.Position, near, z.Id, null, _lying);
             if (_lying.Count == 0) return false;
             // A wall may stop it before.
             if (z.PushX != 0f || z.PushZ != 0f) beside = room.Towards(z, z.Position + new Vec3(z.PushX, 0f, z.PushZ));
-            beside = CorpseRules.Beside(beside, Lies(z, a).Along, _lying, place => room.Towards(z, place));
+            beside = CorpseRules.Beside(beside, LyingAround.Of(z, a.Crawls).Along, _lying, place => room.Towards(z, place));
             return true;
-        }
-
-        /// <summary>Where the feet of one on the ground come to rest and which way it lies from there (see <see cref="CorpseRules.Of(ZombieState, WorldState, bool)"/>).</summary>
-        private static (Vec3 Feet, Vec3 Along) Lies(ZombieState z, ZombieArchetype a)
-        {
-            Vec3 along = CorpseRules.Along(z.Yaw, z.FellForward || a.Crawls), rests = z.Position + new Vec3(z.PushX, 0f, z.PushZ);
-            return (a.Crawls ? rests - along * z.Ahead : rests, along);
         }
 
         private void Announce(ZombieState z, Vec3 from, float amount, HitImpact impact)

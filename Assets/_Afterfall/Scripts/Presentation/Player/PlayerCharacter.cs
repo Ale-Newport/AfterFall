@@ -175,7 +175,8 @@ namespace Afterfall.Presentation
                 action == BodyAction.OpenDoor ? PlanApproach(target, HandleStandOff) :
                 action == BodyAction.PickUp ? PlanApproach(target, PickStandOff) :
                 action == BodyAction.Takedown ? PlanApproach(target, TakedownStandOff) :
-                action == BodyAction.Stomp ? PlanApproach(target, StompStandOff) : 0f;
+                action == BodyAction.Stomp ? PlanApproach(target, StompStandOff) :
+                action == BodyAction.Pour ? StepUpToPour(target) : 0f;
             return Begin(action, target, track, walk);
         }
 
@@ -197,7 +198,7 @@ namespace Afterfall.Presentation
                 _pendingAt = Time.time + walk;
             }
             else StartAct(action, target, track);
-            _actFace = target;
+            _actFace = action == BodyAction.Pour ? PastCan(target, walk > 0f ? _approachTo : transform.position) : target;
             _actFaceUntil = Time.time + walk + (BodyActions.Held(action) ? 1e6f : BodyActions.Duration(action) * 0.8f);
             float contact = walk + BodyActions.Duration(action) * BodyActions.Contact(action);
             if (_gc.Audio != null) _gc.Audio.Acted(action, target, contact);
@@ -323,7 +324,7 @@ namespace Afterfall.Presentation
         private float _keepClearUntil;
 
         /// <summary>Plans a few steps to a spot <paramref name="standOff"/> from <paramref name="handle"/>, the right hand leading; returns the seconds they take (0 when already in reach).</summary>
-        private float PlanApproach(Vector3 handle, float standOff)
+        private float PlanApproach(Vector3 handle, float standOff, float aside = 0.15f)
         {
             Vector3 to = handle - transform.position;
             to.y = 0f;
@@ -333,7 +334,7 @@ namespace Afterfall.Presentation
             // The right hand leads: stand a little to the left of the handle's line.
             Vector3 right = Vector3.Cross(Vector3.up, dir);
             _approachBy = null;
-            _approachTo = handle - dir * standOff - right * 0.15f;
+            _approachTo = handle - dir * standOff - right * aside;
             _approachTo.y = transform.position.y;
             float dist = Vector3.Distance(transform.position, _approachTo);
             float walk = Mathf.Min(dist / ApproachSpeed, 1.5f);
@@ -463,7 +464,7 @@ namespace Afterfall.Presentation
         /// <summary>Ends held actions whose reason has gone (the fuel stopped, the container was closed, the blade is sharp), also on the way to where they begin.</summary>
         private void EndStaleAction()
         {
-            BodyAction a = _pendingAct != BodyAction.None ? _pendingAct : Rig.Action;
+            BodyAction a = _pendingAct == BodyAction.Search ? _pendingAct : Rig.Action;
             if (a == BodyAction.None) return;
             bool stale = false;
             if (a == BodyAction.Pump) stale = !_gc.Session.Fuel.Active;

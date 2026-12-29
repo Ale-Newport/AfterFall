@@ -83,16 +83,6 @@ namespace Afterfall.Presentation
                 }
                 return;
             }
-            if (_act == BodyAction.Shove)
-            {
-                // What is in the fist points out to the side and up, not into the one that is pushed.
-                float aside = Ease(t / 0.24f) * (1f - Ease((t - contact - 0.25f) / 0.35f)) * _actWeight;
-                if (aside <= 0f || _held == null || _carry != Carry.Fist) return;
-                _strokeWeight = aside;
-                _strokeTwo = false;
-                _strokeLine = Quaternion.LookRotation((transform.right + Vector3.up * 0.6f - transform.forward * 0.15f).normalized, Vector3.up);
-                return;
-            }
             if (_act != BodyAction.Takedown) return;
 
             // The left arm comes round the throat from the left, the hand closing on the far shoulder; it lets go as the body drops.

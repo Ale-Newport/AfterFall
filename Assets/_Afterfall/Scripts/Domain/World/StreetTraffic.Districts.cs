@@ -119,7 +119,7 @@ namespace Afterfall.Domain.World
             public bool Returning { get; private set; }
             public bool Walking { get; internal set; }
             public bool WalkLit { get; private set; }
-            public Vec3 Position => Vec3.Lerp(A, B, Progress);
+            public Vec3 Position => Vec3.Lerp(A, B, Progress) + Beside;
             public NorthbridgeJunction.Light Light(Signal head, double now) => NorthbridgeJunction.Signal(head.Phase, now + Offset);
             internal bool BlockedBy(Vec3 p, float more = 0f)
             {
@@ -139,11 +139,12 @@ namespace Afterfall.Domain.World
             internal void Step(StreetTraffic system, double now, float dt)
             {
                 WalkLit = NorthbridgeJunction.Walk(now + Offset) && system.Clear(this);
-                if (!OnStreet || (!Walking && (!WalkLit || now < TalkingUntil || system._world.Clock.IsNight))) return;
+                if (!OnStreet || Halts(now) || (!Walking && (!WalkLit || now < TalkingUntil || system._world.Clock.IsNight))) return;
                 float delta = dt * 1.76f / Vec3.DistanceXZ(A, B);
                 Progress = Math.Clamp(Progress + (Returning ? -delta : delta), 0, 1);
                 Walking = Progress > 0 && Progress < 1;
                 if (!Walking) Returning = Progress >= 1;
+                GiveBerth(system.OnTheWay(this));
                 system._world.TrafficDelays[Key] = Returning ? 2d - Progress : Progress;
             }
         }

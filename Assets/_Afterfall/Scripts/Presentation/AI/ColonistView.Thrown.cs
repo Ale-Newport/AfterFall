@@ -37,9 +37,19 @@ namespace Afterfall.Presentation
 
         private void Fly(ColonistState c, float dt)
         {
-            if (!_flight.Active) return;
-            if (_flight.Step(transform, Rig.transform, dt)) Rig.LieHere();
+            if (!_flight.Active)
+            {
+                // It comes down beside those that lie there already.
+                Vector3 rests = c.Position.ToUnity();
+                if (transform.position != rests && (transform.position - rests).sqrMagnitude < 1.5f) transform.position = Vector3.MoveTowards(transform.position, rests, ZombieView.SettlePace * dt);
+                return;
+            }
+            bool landed = _flight.Step(transform, Rig.transform, dt);
             c.Position = transform.position.ToSim();
+            if (!landed) return;
+            Rig.LieHere();
+            // Where a car throws somebody is known only now, and so is who lies there already.
+            _gc.Session.Colony.FallBeside(c);
         }
     }
 }

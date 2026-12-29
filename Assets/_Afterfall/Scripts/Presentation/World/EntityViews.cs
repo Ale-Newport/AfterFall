@@ -786,7 +786,7 @@ namespace Afterfall.Presentation
                 string with = gc.Session.InHandAtPlot(s);
                 OpResult fr = !s.Crop.Planted ? gc.Session.PlantCrop(s.Id) : s.Crop.Ready ? gc.Session.HarvestCrop(s.Id) : gc.Session.WaterCrop(s.Id);
                 gc.Toast(fr.Message, fr.Ok ? Severity.Success : Severity.Warning);
-                if (fr.Ok) gc.Player.ActWith(with, BodyAction.Harvest, transform.position);
+                if (fr.Ok) gc.WorkAtPlot(with, s);
                 return;
             }
             if (gc.Session.PostOf(s.SeedKey) is Domain.Outbreak.EvacuationPost post)

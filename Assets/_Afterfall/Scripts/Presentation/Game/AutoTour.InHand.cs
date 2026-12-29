@@ -94,7 +94,8 @@ namespace Afterfall.Presentation
             car.Fuel = Mathf.Min(car.Fuel, 2f);
             Vector3 filler = VehicleRules.FillerPosition(car, view.Def).ToUnity(), outward = filler - view.transform.position;
             outward = Vector3.ProjectOnPlane(Vector3.Project(outward, view.transform.right), Vector3.up).normalized;
-            StandAndLook(gc, Ground(gc, filler + outward * 0.9f), filler);
+            // From beside the front seat: they walk along the car and stand before its filler.
+            StandAndLook(gc, Ground(gc, filler + outward * 0.9f + view.transform.forward * 1.2f), filler);
             yield return Seconds(0.6f);
             float tank = car.Fuel;
             gc.StartFuel(FuelEnd.Can(FuelRules.CanWithFuel(s.Player.Inventory)), FuelEnd.Vehicle(car.Id), view, new VehicleView.Aimed(VehiclePart.FuelFiller));
@@ -102,6 +103,10 @@ namespace Afterfall.Presentation
             Vector3 at = gc.Player.transform.position + Vector3.up * 1.05f, along = Vector3.Cross(Vector3.up, outward);
             Look(side, at + along * 2.1f + outward * 0.8f + Vector3.up * 0.4f, at);
             yield return Capture("hand_30_pouring");
+            float gap = Vector3.Distance(gc.Player.Rig.Spout, filler);
+            Check(gap < 0.15f, $"The can's spout is at the filler ({gap:0.00} m from it)");
+            float turned = Vector3.Angle(Vector3.ProjectOnPlane(gc.Player.transform.forward, Vector3.up), -outward);
+            Check(turned < 20f, $"Facing the side of the car while it pours ({turned:0} degrees off)");
             Check(car.Fuel > tank && gc.Player.Rig.Action == BodyAction.Pour, $"Poured from the jerrycan with a knife on the hotbar ({tank:0.0} -> {car.Fuel:0.0} L)");
             s.Fuel.Stop();
             yield return Seconds(0.8f);
@@ -146,6 +151,9 @@ namespace Afterfall.Presentation
                 gc.Sync.StructureViewOf(plot.Id)?.Interact(gc);
                 yield return UntilContact(gc, BodyAction.Harvest);
                 yield return Still("hand_43_sowing");
+                Vector3 sows = Quaternion.Euler(0f, -plot.Yaw, 0f) * (gc.Player.Rig.GripPoint(true) - plot.Position.ToUnity());
+                BuildingDefinition bed = s.Content.Building(plot.DefId);
+                Check(Mathf.Abs(sows.x) < bed.SizeX * 0.5f + 0.1f && Mathf.Abs(sows.z) < bed.SizeZ * 0.5f + 0.1f, $"The hand that sows is over the bed ({sows.x:0.0}, {sows.z:0.0} from its middle)");
                 Check(gc.Player.Rig.HeldItem == "wheat_seed" && plot.Crop != null && plot.Crop.Planted, $"Sowing it, {InHand(gc)} is in the hand");
                 yield return Until(() => gc.Player.Rig.Action == BodyAction.None, 3f);
                 yield return Seconds(0.3f);
@@ -195,7 +203,13 @@ namespace Afterfall.Presentation
                 bool down = gc.Player.Rig.Action == stroke && gc.Player.Rig.ActionProgress >= BodyActions.Contact(stroke);
                 if (down && !struck && ++strokes == 2)
                 {
-                    LookFrom(gc, side, 2.3f, 0.7f, 1.4f, 0.85f);
+                    if (stroke == BodyAction.Mine)
+                    {
+                        // Where the blade meets the ground.
+                        Transform body = gc.Player.Rig.transform;
+                        Look(side, body.position + body.right * 2.7f + body.forward * 0.9f + Vector3.up * 1.4f, body.position + body.forward * 0.6f + Vector3.up * 0.45f);
+                    }
+                    else LookFrom(gc, side, 2.3f, 0.7f, 1.4f, 0.85f);
                     yield return Still(shot);
                 }
                 struck = down;

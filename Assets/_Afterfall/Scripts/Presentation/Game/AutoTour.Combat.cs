@@ -102,7 +102,10 @@ namespace Afterfall.Presentation
             Vec3 stood = z.Position;
             bool shoved = gc.ShoveAhead();
             yield return UntilContact(gc, BodyAction.Shove);
-            yield return null;
+            HumanoidRig pushed = gc.Sync.ZombieViewOf(z.Id)?.Rig;
+            Vector3 chest = pushed != null ? pushed.StruckAt(BodyAction.Shove, gc.Player.transform.position) : z.Position.ToUnity();
+            float left = Vector3.Distance(gc.Player.Rig.GripPoint(false), chest), right = Vector3.Distance(gc.Player.Rig.GripPoint(true), chest);
+            Check(left < 0.3f && right < 0.3f, $"Both hands are on its chest as it is pushed ({left:0.00} and {right:0.00} m from the middle of it)");
             yield return Still("combat_10_shove");
             yield return Seconds(0.5f);
             float back = Vec3.DistanceXZ(stood, z.Position);
@@ -237,6 +240,8 @@ namespace Afterfall.Presentation
             yield return Until(() => taken > 0f, 2f);
             Check(announced && taken > 0f, $"The infected raised its arms before its blow landed ({taken:0} damage)");
             side.enabled = false;
+            // The display follows a moment after the blow.
+            yield return Seconds(0.15f);
             yield return Capture("combat_31_hurt_from_ahead");
             yield return Settle(gc);
         }
@@ -291,6 +296,23 @@ namespace Afterfall.Presentation
             yield return null;
             Check(z.IsDead || z.Health < health, $"The shotgun took {health - z.Health:0} of its {health:0} health at 4 m{(z.IsDead ? " and killed it" : z.IsDown ? " and knocked it down" : "")}");
             gc.Player.ScriptedAim = false;
+            yield return Settle(gc);
+
+            // Too near to shoot: pushed off with the gun across.
+            StandAndLook(gc, spot, spot + forward * 10f);
+            s.Player.Vitals.Stamina = s.Player.Vitals.MaxStamina;
+            yield return Foe(gc, spot + forward * 1.1f, spot, v => z = v);
+            LookFromTheSide(side, spot + forward * 0.6f, forward, 3.1f, 1.2f);
+            Vec3 stood = z.Position;
+            bool shoved = gc.ShoveAhead();
+            yield return UntilContact(gc, BodyAction.Shove);
+            HumanoidRig pushed = gc.Sync.ZombieViewOf(z.Id)?.Rig;
+            Vector3 chest = pushed != null ? pushed.StruckAt(BodyAction.Shove, gc.Player.transform.position) : z.Position.ToUnity();
+            float left = Vector3.Distance(gc.Player.Rig.GripPoint(false), chest), right = Vector3.Distance(gc.Player.Rig.GripPoint(true), chest);
+            Check(left < 0.35f && right < 0.35f, $"The shotgun lies across its chest as it is pushed (hands {left:0.00} and {right:0.00} m from the middle of it)");
+            yield return Still("combat_44_shove_with_a_shotgun");
+            yield return Seconds(0.5f);
+            Check(shoved && Vec3.DistanceXZ(stood, z.Position) > 0.3f, $"A shove with the shotgun throws the infected back {Vec3.DistanceXZ(stood, z.Position):0.0} m");
             yield return Settle(gc);
         }
 

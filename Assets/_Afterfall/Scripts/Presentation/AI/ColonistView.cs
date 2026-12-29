@@ -216,7 +216,8 @@ namespace Afterfall.Presentation
                 transform.position = Vector3.MoveTowards(transform.position, target, 8f * dt);
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, c.Yaw, 0), dt * 6f);
             }
-            if (!c.Recruited && !c.HasMoveTarget && _gc.Player != null && !_gc.Session.Player.InVehicle)
+            if (!c.Recruited && _gc.Session.Colony.LooksAtBody(c)) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0f, c.Yaw, 0f), dt * 200f);
+            else if (!c.Recruited && !c.HasMoveTarget && _gc.Player != null && !_gc.Session.Player.InVehicle)
             {
                 Vector3 toPlayer = _gc.Player.transform.position - transform.position;
                 toPlayer.y = 0;
@@ -301,7 +302,7 @@ namespace Afterfall.Presentation
     }
 
     /// <summary>Moves colonists with their NavMeshAgent; falls back to straight lines without a view or NavMesh.</summary>
-    public sealed class NavColonistMovement : IColonistMovement
+    public sealed class NavColonistMovement : IColonistMovement, IColonistRoom
     {
         private readonly GameController _gc;
         private readonly DirectColonistMovement _fallback = new DirectColonistMovement();
@@ -357,6 +358,17 @@ namespace Afterfall.Presentation
         {
             ColonistView v = _gc.Sync != null ? _gc.Sync.ColonistViewOf(c.Id) : null;
             return v != null && v.OnNavMesh;
+        }
+
+        public Vec3 Towards(ColonistState c, Vec3 place)
+        {
+            ColonistView v = _gc.Sync != null ? _gc.Sync.ColonistViewOf(c.Id) : null;
+            if (v == null || !_gc.NavReady) return c.Position;
+            // Whoever a car has thrown has no agent any more: the ground is asked from where they are.
+            int walked = v.Agent.areaMask;
+            if (!NavMesh.SamplePosition(c.Position.ToUnity(), out NavMeshHit from, 0.8f, walked)) return c.Position;
+            if (NavMesh.Raycast(from.position, place.ToUnity(), out NavMeshHit wall, walked)) return wall.position.ToSim();
+            return NavMesh.SamplePosition(place.ToUnity(), out NavMeshHit there, 0.8f, walked) ? there.position.ToSim() : c.Position;
         }
 
         /// <summary>Game seconds a colonist may stand at the end of a partial path before the job is given up.</summary>

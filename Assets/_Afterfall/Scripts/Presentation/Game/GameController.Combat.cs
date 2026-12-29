@@ -265,7 +265,7 @@ namespace Afterfall.Presentation
             float lands = float.MaxValue;
             Vector3 at = StrikePoint(foe, swing);
             // The weapon goes for the body as it comes, until it lands.
-            float contact = _foeDown ? Player.Act(BodyAction.Overhead, LyingAt(_foe)) :
+            float contact = _foeDown ? Player.Act(BodyAction.Overhead, LyingAt(_foe) + (swing == BodyAction.Overhead ? Vector3.up * HumanoidRig.IronUnderShaft : Vector3.zero)) :
                 Player.Act(swing, at, () => new HandHold(at = Time.time < lands ? StrikePoint(foe, swing) : at, Vector3.zero, Vector3.zero));
             if (drawn) contact -= Player.Rig.SkipWindUp();
             lands = Time.time + contact;
@@ -309,10 +309,33 @@ namespace Afterfall.Presentation
                 return false;
             }
             Player.FaceAim(0.5f);
-            float contact = Player.Act(BodyAction.Shove, Player.transform.position + Vector3.up * 1.3f + CameraForwardFlat());
+            // The hands go for the chest of whoever stands there, until they land on it.
+            EntityId foe = _foe.IsValid ? _foe : NearestToShove();
+            float lands = float.MaxValue;
+            Vector3 at = StrikePoint(foe, BodyAction.Shove);
+            float contact = Player.Act(BodyAction.Shove, at, () => new HandHold(at = Time.time < lands ? StrikePoint(foe, BodyAction.Shove) : at, Vector3.zero, Vector3.zero));
+            lands = Time.time + contact;
             Audio.PlayAt("swing_light", Player.transform.position + Vector3.up, 0.4f);
             StartCoroutine(ShoveAt(contact));
             return true;
+        }
+
+        /// <summary>Who stands nearest within the reach of a shove, which is more than that of a short blade.</summary>
+        private EntityId NearestToShove()
+        {
+            BodiesInReach(ShoveRules.Reach, ShoveRules.Arc, _ahead);
+            EntityId nearest = EntityId.None;
+            float best = float.MaxValue;
+            foreach (EntityId id in _ahead)
+            {
+                // Hands do not go down to one on the ground.
+                if (!Session.World.Zombies.TryGetValue(id, out ZombieState z) || z.IsDead || Session.Zombies.LiesLow(z)) continue;
+                float d = Vec3.DistanceXZ(z.Position, Session.Player.Position);
+                if (d >= best) continue;
+                best = d;
+                nearest = id;
+            }
+            return nearest;
         }
 
         private IEnumerator ShoveAt(float delay)

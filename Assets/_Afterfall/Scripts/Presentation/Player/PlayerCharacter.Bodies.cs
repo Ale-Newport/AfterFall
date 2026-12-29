@@ -8,11 +8,27 @@ namespace Afterfall.Presentation
         /// <summary>How far from what lies there the survivor crouches to work at it.</summary>
         private const float WorkStandOff = 0.56f;
 
-        /// <summary>As <see cref="Act(BodyAction, Vector3)"/>, stepping up to <paramref name="target"/> on the ground first.</summary>
-        public float WorkOver(BodyAction action, Vector3 target)
+        /// <summary>As <see cref="WorkOver(BodyAction, Vector3, float)"/>, with <paramref name="itemId"/> in the hand meanwhile.</summary>
+        public float WorkOverWith(string itemId, BodyAction action, Vector3 target, float standOff = WorkStandOff)
         {
-            if (Rig == null) return 0f;
-            float walk = Vehicle != null ? 0f : PlanApproach(target, WorkStandOff);
+            HoldInUse(itemId, 1f);
+            float contact = WorkOver(action, target, standOff);
+            if (itemId != null) _inUseUntil = _actFaceUntil + BodyActions.Duration(action) * 0.35f;
+            if (Rig != null && _gc.Audio != null) _gc.Audio.Acted(action, target, contact);
+            return contact;
+        }
+
+        /// <summary>As <see cref="Act(BodyAction, Vector3)"/>, stepping up to <paramref name="target"/> on the ground first.</summary>
+        public float WorkOver(BodyAction action, Vector3 target, float standOff = WorkStandOff)
+        {
+            return Rig == null ? 0f : Work(action, target, Vehicle != null ? 0f : PlanApproach(target, standOff));
+        }
+
+        /// <summary>As <see cref="WorkOver"/>, from <paramref name="spot"/>: stepping back to it too when the survivor stands nearer.</summary>
+        public float WorkFrom(BodyAction action, Vector3 target, Vector3 spot) => Rig == null ? 0f : Work(action, target, Vehicle != null ? 0f : StepTo(spot));
+
+        private float Work(BodyAction action, Vector3 target, float walk)
+        {
             if (walk > 0f)
             {
                 _pendingAct = action;

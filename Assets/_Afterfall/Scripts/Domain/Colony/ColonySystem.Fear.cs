@@ -168,6 +168,7 @@ namespace Afterfall.Domain.Colony
             c.Status = $"Dead ({source})";
             c.DiedAt = _world.Clock.ElapsedSeconds;
             DropPack(c);
+            FallBeside(c);
             streets.Scared.Remove(id);
             streets.Hidden.Remove(id);
             if (source == TheInfected) streets.Lying[id] = _world.Clock.ElapsedSeconds + DeterministicRandom.Derive(_world.Seed, "caught:" + c.SeedKey).Range(LiesFrom, LiesTo);

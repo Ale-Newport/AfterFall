@@ -387,8 +387,8 @@ namespace Afterfall.Presentation
                     float tilt = 4f * Mathf.Sin(t * Mathf.PI * 2f);
                     // A can is lifted beside the body, high enough to tip over the hand, and steadied from below by the other one.
                     bool can = _carry == Carry.Hung;
-                    AimArm(ref p, true, tg + (can ? new Vector3(0.24f, 0.32f, -0.08f) : new Vector3(0.05f, 0.12f, -0.05f)));
-                    AimArm(ref p, false, tg + (can ? new Vector3(0.1f, 0.06f, -0.14f) : new Vector3(-0.22f, 0.22f, -0.1f)));
+                    AimArm(ref p, true, tg + (can ? new Vector3(0.02f, 0.32f, -0.08f) : new Vector3(0.05f, 0.12f, -0.05f)));
+                    AimArm(ref p, false, tg + (can ? new Vector3(-0.12f, 0.06f, -0.14f) : new Vector3(-0.22f, 0.22f, -0.1f)));
                     p.ArmR.x += tilt;
                     p.ArmL.x -= tilt;
                     p.ChestRot.x = b.ChestRot.x + 14f;
@@ -555,7 +555,7 @@ namespace Afterfall.Presentation
                     low.FootPitchL = 0f;
                     low.FootPitchR = 25f;
                     float c = t * Mathf.PI * 2f;
-                    Vector3 work = act == BodyAction.Repair && _actHasTarget ? ActionTarget(0.7f, 0.5f) : new Vector3(0.05f, 0.25f, 0.5f);
+                    Vector3 work = act == BodyAction.Repair && _actHasTarget ? ActionTarget(0.7f, 0.5f) : LowTarget();
                     AimArm(ref low, true, work + new Vector3(0.1f, Mathf.Sin(c * 2f) * 0.04f, Mathf.Cos(c) * 0.05f));
                     AimArm(ref low, false, work + new Vector3(-0.12f, Mathf.Cos(c * 2f) * 0.03f, -Mathf.Cos(c) * 0.04f));
                     if (act == BodyAction.Repair) return low;

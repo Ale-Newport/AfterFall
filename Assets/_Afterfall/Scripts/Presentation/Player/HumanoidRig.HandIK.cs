@@ -171,8 +171,11 @@ namespace Afterfall.Presentation
             PlaceGunHands();
             PlaceStrikingHands();
             PlaceBareHands();
+            PlacePushingHands();
             PlaceReadingHands();
             PlacePouringHand();
+            PlaceLowHands();
+            SlideShaft();
             _fkChest = _chest.localRotation;
             _fkArmL = _armL.localRotation;
             _fkArmR = _armR.localRotation;
@@ -201,7 +204,8 @@ namespace Afterfall.Presentation
                 float take = AtEye ? 0.5f : 1f;
                 for (int i = 0; any && i < passes; i++)
                 {
-                    if (gun) PlaceSupport();
+                    if (_across > 0f) _ikTargetL = Vector3.Lerp(_ikTargetL, AcrossAt, _across);
+                    else if (gun && _act != BodyAction.Shove) PlaceSupport();
                     else if (strikes && _strokeTwo) PlaceOtherHand();
                     // What an arm cannot reach must not add up, or the trunk is bent after it.
                     missL = Vector3.ClampMagnitude(missL + Vector3.Lerp(freeL, _ikTargetL, _ikWeightL) - _skin.GripL.position, most);
@@ -248,6 +252,7 @@ namespace Afterfall.Presentation
             float run = Mathf.Clamp01((_lastSpeed - 1.6f) / 3f);
             float relaxed = _seated ? 0.35f : Mathf.Lerp(0.4f, 0.66f, run);
             if (_carry == Carry.Read && _heldItem.Length > 0) return 0.12f;
+            if (right && _flat && _act == BodyAction.None) return 0.42f;
             if (right && _heldItem.Length > 0) return 0.85f;
             if (_act == BodyAction.Pour) return 0.2f;
             float hold = right ? _ikWeightR : _ikWeightL;
@@ -268,7 +273,8 @@ namespace Afterfall.Presentation
         private void OrientHand(bool right, HandHold hold, float weight)
         {
             Transform fore = right ? _foreR : _foreL, wrist = right ? _wristR : _wristL;
-            if (right && (TurnGun(fore, wrist) || TurnWeapon(fore, wrist))) return;
+            // Both: out of the line of aim a gun is turned into that of a shove.
+            if (right && (TurnGun(fore, wrist) | TurnWeapon(fore, wrist))) return;
             Quaternion fk = wrist.rotation;
             Quaternion relaxed = fk;
             Vector3 along = fore.TransformDirection(Vector3.down);

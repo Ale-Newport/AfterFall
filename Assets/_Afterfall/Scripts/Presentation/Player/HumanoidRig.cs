@@ -294,6 +294,7 @@ namespace Afterfall.Presentation
             _held = null;
             _umbrellaUp = _gun = false;
             _carry = Carry.Fist;
+            _flat = false;
             _heldRenderers.Clear();
             // Nothing in the fist, or a piece of furniture: that is carried in the backpack, not swung about.
             if (item == null || item.Furniture != null) return;
@@ -332,6 +333,7 @@ namespace Afterfall.Presentation
             }
             MeasureWeapon();
             SetGun(item, kit);
+            Balance();
             // Take the carrying pose right away (the next Animate may be a frame away, or never for a still).
             Animate(_lastSpeed, _lastCrouching, _lastGrounded, 0f);
         }
@@ -437,9 +439,11 @@ namespace Afterfall.Presentation
             _lastYaw = yaw;
 
             Pose pose = _seated ? Dozing(SeatedPose(), dt) : _shambling ? (_runner ? Frantic(speed, dt) : AsKind(Shamble(speed, dt), speed, dt)) : Locomotion(speed, dt);
+            if (_shambling && !_seated) pose = Cram(pose, dt);
             pose = BendToBody(ApplyAction(pose, speed, dt), dt);
             pose = RaiseGun(pose, dt);
             if (GroundFeet && !_seated) pose = PlantFeet(pose, grounded, dt);
+            if (!_seated) pose = StandOnBodies(pose, grounded, dt);
             pose = Climb(pose, dt);
             pose = Vault(pose, dt);
             if (_swing >= 0f)
@@ -470,6 +474,7 @@ namespace Afterfall.Presentation
             if (_umbrellaUp && _held != null)
                 _held.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f) * Quaternion.Euler(-12f, 0f, 0f) * Quaternion.Euler(0f, 0f, 90f);
             TurnCarried(dt);
+            FitBoxes();
             _face?.Update(dt, false, _swing >= 0f);
         }
 
@@ -560,6 +565,7 @@ namespace Afterfall.Presentation
             }
             else if (holding && _carry == Carry.Hung) pose = HangArm(pose, armAmp * s);
             else if (holding && _carry == Carry.Read) pose = ReadPose(pose, breath);
+            else if (holding && (_flat || Trails)) pose = TrailArm(pose, armAmp * s, run);
             else if (holding)
             {
                 // Carry the tool ready at the hip.

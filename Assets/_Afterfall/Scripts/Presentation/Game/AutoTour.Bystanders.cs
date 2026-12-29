@@ -16,7 +16,7 @@ namespace Afterfall.Presentation
     // The people of a living street when infected come down it, in a game without an outbreak: part of the scene "horde".
     public sealed partial class AutoTour
     {
-        private IEnumerator Bystanders(GameController gc, Vec3 here, Vector3 down)
+        private IEnumerator Bystanders(GameController gc, Vec3 here, Vec3 down)
         {
             GameSession s = gc.Session;
             StreetTraffic traffic = s.Traffic;
@@ -34,7 +34,7 @@ namespace Afterfall.Presentation
             SkipTo(gc, 12.5);
             RemoveZombies(gc);
             Unhurt(gc);
-            StandAndLook(gc, here.ToUnity(), down);
+            StandAndLook(gc, here.ToUnity(), down.ToUnity());
             // They come with the streets around, a moment after the survivor.
             yield return Until(() => Named().Count > 6, 40);
             int everyone = Named().Count + traffic.Nearby.Count(d => d.HasPedestrian && Vec3.DistanceXZ(d.A, heart) < 60);
@@ -117,7 +117,7 @@ namespace Afterfall.Presentation
 
             // And when it is over they come back.
             RemoveZombies(gc);
-            StandAndLook(gc, here.ToUnity(), down);
+            StandAndLook(gc, here.ToUnity(), down.ToUnity());
             float quiet = Time.realtimeSinceStartup;
             yield return Until(() => Out() >= Mathf.Max(3, before * 2 / 3), 100);
             Check(Out() >= Mathf.Max(3, before * 2 / 3), $"{Out()} of {before} are back {Time.realtimeSinceStartup - quiet:0} s after the last infected went");
