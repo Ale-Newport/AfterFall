@@ -9,7 +9,7 @@ namespace Afterfall.Presentation
     internal sealed partial class FireEffects
     {
         /// <summary>By quality level: puffs in the ring of dust, sparks, and pieces torn out of the ground, for a blast that reaches 6 m.</summary>
-        private static readonly int[] Dusts = { 16, 32, 50, 62 }, Glints = { 24, 44, 64, 80 }, Torn = { 8, 14, 20, 24 };
+        private static readonly int[] Dusts = { 20, 40, 62, 78 }, Glints = { 24, 44, 64, 80 }, Torn = { 8, 14, 20, 24 };
 
         /// <summary>The white of the first moment, before the fire is yellow, that of an electric arc, and burning powder.</summary>
         internal static readonly Color WhiteHot = new Color(1f, 0.93f, 0.8f), ArcLight = new Color(0.72f, 0.8f, 1f), Spark = new Color(1f, 0.8f, 0.52f);
@@ -116,11 +116,11 @@ namespace Afterfall.Presentation
             float wide = Mathf.Sqrt(size);
             var colour = new Color(r * soot, g * soot, b * soot, Mathf.Lerp(0.6f, 0.78f, Mathf.InverseLerp(0.5f, 1f, size)));
             int count = Mathf.RoundToInt(Dusts[Level] * Mathf.Clamp(size, 0.8f, 1.3f));
-            float turn = Random.value * 6.28f;
+            float turn = Random.value * 6.28f, start = Random.value;
             var faces = new Vec3(up.x, up.y, up.z);
             for (int i = 0; i < count; i++)
             {
-                float a = turn + (i + Random.Range(-0.35f, 0.35f)) * Mathf.PI * 2f / count, push = Mathf.Lerp(9f, 17f, Mathf.Sqrt(Random.value)) * size;
+                float a = turn + (i + Random.Range(-0.15f, 0.15f)) * Mathf.PI * 2f / count, push = Mathf.Lerp(9f, 17f, BlastDust.Push(i, start)) * size;
                 Vec3 along = BlastDust.Along(faces, a);
                 var way = new Vector3(along.X, along.Y, along.Z);
                 Vector3 from = ground + way * (0.5f * size);

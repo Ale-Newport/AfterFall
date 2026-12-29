@@ -225,6 +225,32 @@ namespace Afterfall.Tests
             Assert.AreEqual(0f, BlastDust.Along(new Vec3(1f, 0.05f, 0f).Normalized, 1f).Y, "the side of a wall is no slope");
         }
 
+        [Test]
+        public void NoSectorOfTheRingOfDust_IsHeldBack()
+        {
+            for (float start = 0f; start < 1f; start += 0.01f)
+            {
+                float all = 0f;
+                for (int i = 0; i < 100; i++)
+                {
+                    float least = 1f, most = 0f, sum = 0f;
+                    for (int k = i; k < i + 5; k++)
+                    {
+                        float push = BlastDust.Push(k, start);
+                        Assert.That(push, Is.InRange(0f, 1f));
+                        least = Math.Min(least, push);
+                        most = Math.Max(most, push);
+                        sum += push;
+                    }
+                    Assert.Less(least, 0.5f, $"five neighbours from {i} on, from {start:0.00}: one of them stays behind");
+                    Assert.Greater(most, 0.85f, "and one goes far");
+                    Assert.AreEqual(2f / 3f, sum / 5f, 0.15f, "none of them is a clump or a gap");
+                    all += sum / 500f;
+                }
+                Assert.AreEqual(2f / 3f, all, 0.02f, "as far as before on the whole");
+            }
+        }
+
         // ------------------------------------------------------------------ what a pyre leaves
 
         [Test]

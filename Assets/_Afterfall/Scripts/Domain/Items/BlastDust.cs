@@ -22,6 +22,12 @@ namespace Afterfall.Domain.Items
             return up.Y < Steep ? new Vec3(x, 0f, z) : new Vec3(x, -(x * up.X + z * up.Z) / up.Y, z).Normalized;
         }
 
+        /// <summary>
+        /// How hard the puff at a place in the ring is pushed, 0 to 1. Left to chance, neighbours are often all held back or all driven
+        /// far, and the thin ring has a gap there and a clump beside it: in this order any few of them have the whole range.
+        /// </summary>
+        public static float Push(int place, float start) => (float)Math.Sqrt((start + place * 0.6180339887498949) % 1.0);
+
         /// <summary>How much of so many <paramref name="metres"/> that way is free of walls, 0 to 1.</summary>
         public static float Free(ISmokeSpace space, Vec3 from, Vec3 way, float metres)
         {
