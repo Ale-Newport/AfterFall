@@ -185,18 +185,25 @@ namespace Afterfall.Domain.World
         private bool WarnSurvivor(Bus bus, Vec3 eye)
         {
             if (Math.Abs(eye.Y - bus.Vehicle.Position.Y) > 3f) return false;
-            float half = .5f, length = .5f, yaw = 0f;
-            if (_world.Player.InVehicle)
+            // On foot as wide as they are: at the edge of the kerb the flank only passes them.
+            float half = .35f, length = .35f, yaw = 0f, pace = _going.Magnitude;
+            bool drives = _world.Player.InVehicle;
+            if (drives)
             {
                 if (!_world.Vehicles.TryGetValue(_world.Player.VehicleId, out VehicleState v)) return false;
                 half = FleetRules.HalfWidth(v.DefId);
                 length = FleetRules.HalfLength(v.DefId);
                 yaw = v.Yaw;
             }
-            for (int k = 0; k * LookSeconds <= BusWarns; k++)
+            // Whoever drives will not be here any more, but further on: with the traffic nobody is in the way. That is a guess round every
+            // bend, so not far ahead. On foot both places count.
+            bool rolls = drives && pace > 2f;
+            for (int k = 0; k * LookSeconds <= (rolls ? 3 : BusWarns); k++)
             {
                 BusPose p = bus.Track[k];
-                if (Vec3.DistanceXZ(p.At, eye) > 8f || !FleetRules.Touch(eye, yaw, half, length, p.At, p.Yaw, BusRun.HalfWidth, BusRun.HalfLength + 1.6f)) continue;
+                Vec3 then = eye + _going * (float)Math.Min(k * LookSeconds, rolls ? 3 : 2.5);
+                if (!InWay(then) && (rolls || !InWay(eye))) continue;
+                bool InWay(Vec3 at) => Vec3.DistanceXZ(p.At, at) < 8f && FleetRules.Touch(at, yaw, half, length, p.At, p.Yaw, BusRun.HalfWidth, BusRun.HalfLength + 1.6f);
                 BusComing = Math.Min(BusComing, (float)(k * LookSeconds));
                 return true;
             }
