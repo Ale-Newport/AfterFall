@@ -282,7 +282,10 @@ namespace Afterfall.Presentation
         private bool TurnWeapon(Transform fore, Transform wrist)
         {
             if (_strokeWeight <= 0f || _held == null) return false;
-            Quaternion shaft = _strokeLine * Quaternion.Euler(0f, -90f, 0f);
+            // In a shove no edge has to lead: the fist turns round the shaft until the fingers run on from the forearm, as near as
+            // the way the shaft points allows. With its top held up the wrist would be bent back on the arm.
+            Quaternion line = _strokeFor == BodyAction.Shove ? Quaternion.LookRotation(_strokeLine * Vector3.forward, fore.up) : _strokeLine;
+            Quaternion shaft = line * Quaternion.Euler(0f, -90f, 0f);
             Quaternion hold = _handInWrist * _held.localRotation;
             Quaternion desired = Quaternion.Slerp(wrist.rotation, shaft * Quaternion.Inverse(hold), _strokeWeight);
             TurnHand(fore, wrist, Quaternion.RotateTowards(wrist.rotation, desired, 160f));

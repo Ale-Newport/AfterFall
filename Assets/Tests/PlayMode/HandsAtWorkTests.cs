@@ -73,8 +73,7 @@ namespace Afterfall.Tests.PlayMode
         [Test]
         public void ShovingWithALongThingAcross_TheWristsAreNearlyStraight([Values("shotgun", "hunting_rifle", "shovel", "sledgehammer")] string item) => With((rig, body) =>
         {
-            rig.SetHeldItem(ContentJson.Load(ContentJson.FromLookup(name => Resources.Load<TextAsset>("Content/" + name)?.text)).Items.Get(item));
-            for (int i = 0; i < 60; i++) rig.Animate(0f, false, true, Dt);
+            Take(rig, item);
             Vector3 chest = body.TransformPoint(new Vector3(0f, 1.25f, 0.7f));
             rig.PlayAction(BodyAction.Shove, chest);
             Until(rig, BodyAction.Shove, BodyActions.Contact(BodyAction.Shove));
@@ -83,7 +82,37 @@ namespace Afterfall.Tests.PlayMode
                 Assert.Less(rig.WristBend(right), 45f, right ? "right" : "left");
                 Assert.Less(Vector3.Distance(rig.GripPoint(right), chest), 0.4f, (right ? "right" : "left") + " before the chest that is pushed");
             }
+            NeverBentBack(rig, 60f);
         });
+
+        /// <summary>What is short points back past the shoulder in the fist, which lies round it as the arm comes to it.</summary>
+        [Test]
+        public void ShovingWithSomethingInTheFist_TheWristIsNotBentBack([Values("pistol", "baseball_bat", "metal_axe")] string item) => With((rig, body) =>
+        {
+            Take(rig, item);
+            Vector3 chest = body.TransformPoint(new Vector3(0f, 1.25f, 0.7f));
+            rig.PlayAction(BodyAction.Shove, chest);
+            Until(rig, BodyAction.Shove, 0.1f);
+            NeverBentBack(rig, 60f);
+        });
+
+        private static void Take(HumanoidRig rig, string item)
+        {
+            rig.SetHeldItem(ContentJson.Load(ContentJson.FromLookup(name => Resources.Load<TextAsset>("Content/" + name)?.text)).Items.Get(item));
+            for (int i = 0; i < 60; i++) rig.Animate(0f, false, true, Dt);
+        }
+
+        /// <summary>The right wrist from here to the end of the action.</summary>
+        private static void NeverBentBack(HumanoidRig rig, float most)
+        {
+            BodyAction action = rig.Action;
+            for (int i = 0; i < 240 && rig.Action == action; i++)
+            {
+                Assert.Less(rig.WristBend(true), most, $"{rig.ActionProgress:0.00} of the way through");
+                rig.Animate(0f, false, true, Dt);
+            }
+            Assert.AreNotEqual(action, rig.Action, "it came to its end");
+        }
 
         [Test]
         public void AFist_StrikesWithAStraightWrist_AndStopsAtTheFace([Values(false, true)] bool left) => With((rig, body) =>

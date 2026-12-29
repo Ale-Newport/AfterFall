@@ -107,6 +107,7 @@ namespace Afterfall.Presentation
             Vector3 chest = pushed != null ? pushed.StruckAt(BodyAction.Shove, gc.Player.transform.position) : z.Position.ToUnity();
             float left = Vector3.Distance(gc.Player.Rig.GripPoint(false), chest), right = Vector3.Distance(gc.Player.Rig.GripPoint(true), chest);
             Check(left < 0.3f && right < 0.3f, $"Both hands are on its chest as it is pushed ({left:0.00} and {right:0.00} m from the middle of it)");
+            Check(gc.Player.Rig.WristBend(true) < 60f, $"The wrist with the axe in the fist is not bent back for it ({gc.Player.Rig.WristBend(true):0} degrees)");
             yield return Still("combat_10_shove");
             yield return Seconds(0.5f);
             float back = Vec3.DistanceXZ(stood, z.Position);

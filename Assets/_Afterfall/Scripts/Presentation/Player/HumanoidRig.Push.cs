@@ -14,8 +14,8 @@ namespace Afterfall.Presentation
         /// <summary>How much farther before the chest than an open palm a hand stops that has something in it (metres).</summary>
         private const float FistBefore = 0.06f;
 
-        /// <summary>How far the top of what lies across is tipped up from looking straight back, and the other hand up from pointing straight ahead (tangents).</summary>
-        private const float AcrossTilt = 0.15f, AcrossHeel = 0.6f;
+        /// <summary>How far the other hand is tipped up from pointing straight ahead on what lies across (a tangent).</summary>
+        private const float AcrossHeel = 0.6f;
 
         /// <summary>How far a long gun or a shaft lies across before the pusher (0..1).</summary>
         private float _across;
@@ -40,9 +40,8 @@ namespace Afterfall.Presentation
                 _across = _strokeWeight = turned;
                 _strokeTwo = false;
                 Vector3 along = (transform.up * 0.45f - right).normalized;
-                // Its top looks back at the pusher: that is how it lies in a fist at the end of a stretched arm. With the top up the
-                // wrist would be bent square to the forearm.
-                _strokeLine = Quaternion.LookRotation(along, transform.up * AcrossTilt - ahead);
+                // Its top comes to look back at the pusher (TurnWeapon): that is how it lies in a fist at the end of a stretched arm.
+                _strokeLine = Quaternion.LookRotation(along, -ahead);
                 // From before the own chest out to the other one; the thickness of the weapon and of a fist lies between.
                 at.z = Mathf.Lerp(0.3f, Mathf.Max(0.3f, at.z - 0.07f), push);
                 Lead(true, new HandHold(transform.TransformPoint(at) + right * 0.13f - transform.up * 0.05f, Vector3.zero, Vector3.zero), turned);
