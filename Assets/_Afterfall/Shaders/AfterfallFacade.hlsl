@@ -17,8 +17,16 @@
 // What a pane mirrors, whoever draws it, and what stands behind one with no room to show.
 #define AF_PANE_F0 half3(0.085h, 0.092h, 0.095h)
 #define AF_PANE_SMOOTH 0.92h
-// The pane laid onto a wall that no shader paints (CityMesher.LaidWindows): its glass, linear.
-#define AF_LAID_PANE half3(0.0265h, 0.0376h, 0.0476h)
+
+// The glass laid onto the walls of churches and sheds, whose windows no shader paints (CityMesher.LaidWindows), and the pane before the
+// real ones: as light by day as the room that shows nearer the eye, and as dark as that by night, for no lamp is seen to burn there.
+void AfterfallLaidGlass(inout SurfaceData s)
+{
+    s.albedo = lerp(half3(0.15h, 0.171h, 0.194h), half3(0.0265h, 0.0376h, 0.0476h), (half)_AfterfallCity.x);
+    s.metallic = 0.0h;
+    s.smoothness = 0.9h;
+    s.occlusion = 1.0h;
+}
 
 half AfterfallMirrored(half facing)
 {
@@ -166,16 +174,25 @@ half3 AfterfallLobby(float2 h, float ground, float ceiling)
     return colour * shade;
 }
 
+// What is t metres behind a shop's glass, in the daylight that dies away with the depth and under the lamps along the ceiling.
+half3 AfterfallShopLight(half3 colour, float2 g, float2 slope, float t, half glow, half3 day, half3 lamp)
+{
+    float hang = g.y + slope.y * t - 2.9;
+    half fall = (half)(1.2 / (1.0 + 0.3 * (hang * hang + (t - 1.6) * (t - 1.6))));
+    return colour * (day * (half)(0.62 / (1.0 + 0.09 * t * t)) + lamp * (fall + glow));
+}
+
 // The inside of a shop from the pavement: goods on shelves, tables under low lamps, or a lobby.
-// g: metres along and up at the glass; trade 0 shop, 1 cafe, 2 pub, 3 lobby, 4 arcade.
-half3 AfterfallShop(float2 g, float2 slope, uint trade, float2 px, half3 day, half3 lamp)
+// g: metres along and up at the glass; trade 0 shop, 1 cafe, 2 pub, 3 lobby, 4 arcade; stock: how much of all that is seen
+// before the plain far wall.
+half3 AfterfallShop(float2 g, float2 slope, uint trade, float2 px, half3 day, half3 lamp, half stock)
 {
     const float ground = 0.15, ceiling = 3.3;
     float deep = trade == 3 ? 4.4 : 3.0;
     float up = slope.y > 0.0 ? (ceiling - g.y) / max(slope.y, 1e-4) : (ground - g.y) / min(slope.y, -1e-4);
     float t = min(up, deep);
     float2 h = g + slope * t;
-    half detail = 1.0h - (half)smoothstep(0.05, 0.16, max(px.x, px.y));
+    half detail = (1.0h - (half)smoothstep(0.05, 0.16, max(px.x, px.y))) * stock;
     half3 colour;
     half glow = 0.0h;
     if (t < deep) colour = slope.y > 0.0 ? half3(0.42h, 0.4h, 0.36h) : (trade == 1 || trade == 2) ? half3(0.16h, 0.09h, 0.05h) : half3(0.3h, 0.29h, 0.27h);
@@ -194,12 +211,13 @@ half3 AfterfallShop(float2 g, float2 slope, uint trade, float2 px, half3 day, ha
         half3 shelf = in_.y < 0.09 && h.y > 0.3 && h.y < 2.6 && trade != 1 ? half3(0.14h, 0.085h, 0.05h) : back;
         if (stocked && in_.y > 0.09 && in_.y < 0.3 + 0.55 * item.w && in_.x > 0.06 && in_.x < 0.94) shelf = goods;
         colour = lerp(back * 0.9h, shelf, detail);
-        if (trade == 1 && h.y < 1.1) colour = half3(0.13h, 0.075h, 0.04h);
+        if (trade == 1 && h.y < 1.1) colour = lerp(back, half3(0.13h, 0.075h, 0.04h), stock);
     }
+    half3 behind = AfterfallShopLight(colour, g, slope, t, 0.0h, day, lamp);
     // In front of it, close to the glass: the window display, or tables and pendant lamps.
     float zf = trade == 0 || trade == 4 ? 0.55 : 1.15;
     float2 f = g + slope * zf;
-    if (zf < t && trade != 3)
+    if (zf < t && trade != 3 && stock > 0.004h)
     {
         if (trade == 0 || trade == 4)
         {
@@ -221,11 +239,8 @@ half3 AfterfallShop(float2 g, float2 slope, uint trade, float2 px, half3 day, ha
         }
     }
     // Towards the far wall the floor and the ceiling of a lobby lie in its shade.
-    if (trade == 3 && t < deep) colour *= 0.7h + 0.3h * (half)saturate((deep - t) * 0.7);
-    half light = (half)(0.62 / (1.0 + 0.09 * t * t));
-    float hang = g.y + slope.y * t - 2.9;
-    half fall = (half)(1.2 / (1.0 + 0.3 * (hang * hang + (t - 1.6) * (t - 1.6))));
-    return colour * (day * light + lamp * (fall + glow));
+    if (trade == 3 && t < deep) return behind * (0.7h + 0.3h * (half)saturate((deep - t) * 0.7));
+    return lerp(behind, AfterfallShopLight(colour, g, slope, t, glow, day, lamp), stock);
 }
 
 // No two panes hang quite true, so each mirrors its own piece of the sky. p: the place in the bay.
@@ -260,6 +275,7 @@ struct AfterfallWallInput
     float3 normalWS;   // of the wall
     half code;         // Facades.Code
     half2 relief;      // the detail map's normal, scaled
+    half stock;        // how much of a shop's goods and furniture is seen, 0-1
 };
 
 static const half3 AfterfallJoinery[8] =
@@ -314,14 +330,20 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
     float2 slope = clamp(float2(dot(V, T), V.y) / into, -14.0, 14.0);
     half3 day = SampleSH(N) + _MainLightColor.rgb * (half)saturate(dot(N, _MainLightPosition.xyz)) * 0.3h;
 
+    if (i.mode == 3 && code == 10u)
+    {
+        AfterfallLaidGlass(s);
+        return;
+    }
     if (i.mode == 6)
     {
         uint trade = (code >> 3) & 7u, hours = code >> 6;
-        // A shut shop leaves one lamp on over the counter (RoomLamps): what reaches the window of that room is little.
-        half on = hours == 0u ? 0.0h : hours == 2u ? 1.0h : _AfterfallCity.y > 12.0 && _AfterfallCity.y < (hours == 1u ? 22.6 : 20.2) ? 1.0h : 0.08h;
         half3 lampColour = trade == 1u || trade == 2u ? half3(1.0h, 0.55h, 0.24h) : trade == 3u ? half3(1.0h, 0.78h, 0.52h) : half3(1.0h, 0.86h, 0.66h);
-        half3 lamp = lampColour * (_AfterfallCity.x * (half)i.map.z * on * 2.1h);
-        half3 inside = AfterfallShop(m, slope, trade, px, day, lamp);
+        half3 lamp = lampColour * (_AfterfallCity.x * (half)i.map.z * AfterfallShopLit(hours) * 2.1h);
+        half3 inside = AfterfallShop(m, slope, trade, px, day, lamp, i.stock);
+        // Down the street the posts before the glass are thinner than a pixel, and nearly black: a calmer, darker tone behind them, or
+        // the front is a row of torn pale shapes.
+        inside = lerp(inside, day * 0.06h + lamp * 0.16h, (half)smoothstep(0.06, 0.24, pixel));
         if (code & 1u)
         {
             // The glass is gone (Shopfront.KnockedOut): the shop as bright as behind a pane, and no mirror before it.
@@ -376,6 +398,8 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
     }
     if (i.mode == 4 || blank || height < 0.0) return;
 
+    // The panes of a street door (Facades.DoorPane): the room behind them, without the frame of a window.
+    bool door = i.mode == 3 && code == 9u;
     half3 paint = AfterfallJoinery[code & 7u] * half3(0.29h, 0.27h, 0.22h);
     const half3 frameColour = half3(0.275h, 0.26h, 0.21h);
     // Facades.Code: what hangs at the windows and, 32 for each and one more, the joinery of a dressed front.
@@ -416,7 +440,7 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
         return;
     }
     half3 lampColour;
-    half lamp = AfterfallRoomLamp(cell, (half)i.map.z, lampColour);
+    half lamp = AfterfallRoomLamp(cell, (half)i.map.z, length(V), lampColour);
     lamp = lerp(lamp, _AfterfallCity.w * (half)i.map.z, (half)smoothstep(2.0, 6.0, pixel)) * _AfterfallCity.x;
     half3 light = lampColour * lamp * 2.0h, distant = half3(0.1h, 0.097h, 0.09h) * day + light * 0.29h;
     half3 room, frame = frameColour;
@@ -428,7 +452,7 @@ void AfterfallCityWall(AfterfallWallInput i, inout SurfaceData s, inout float3 n
         float2 edge = min(g - lo, hi - g);
         bar = i.mode == 5 ? 0.0h : (half)max(saturate((0.05 - min(edge.x, edge.y)) / pixel + 0.5),
             max(saturate((0.025 - abs(g.x - 1.8)) / pixel + 0.5), saturate((0.025 - abs(g.y - (hi.y - 0.425))) / pixel + 0.5)));
-        if (empty) bar = 0.0h;
+        if (empty || door) bar = 0.0h;
         glass = pane * (1.0h - bar);
         bar *= pane;
         // What the opening's sides show: the sill from above, the head from below, a jamb.

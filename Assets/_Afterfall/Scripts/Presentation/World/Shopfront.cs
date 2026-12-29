@@ -43,9 +43,6 @@ namespace Afterfall.Presentation
         private static readonly string[] CafeNames = { "CORNER CAFE", "TEA ROOMS", "STATION CAFE", "GOOD COFFEE", "BLUE KETTLE CAFE", "THE BREAD OVEN" };
         private static readonly string[] PubNames = { "THE HERON", "OLD ANCHOR", "THE LAMPLIGHTER", "KING'S HEAD", "THE FERRYMAN", "RED LION" };
 
-        /// <summary>True for a trade behind display windows.</summary>
-        internal static bool Displays(GroundTrade t) => t != GroundTrade.None && t != GroundTrade.Public;
-
         /// <summary>The name over the door: the trade is what the shop inside sells.</summary>
         internal static string Title(StreetFront front, int style)
         {
@@ -69,13 +66,7 @@ namespace Afterfall.Presentation
             return gap < 0 ? (text, "") : (text.Substring(0, gap), text.Substring(gap + 1));
         }
 
-        // When the lights go out: 0 long shut, 1 late in the evening, 2 never, 3 at closing time (AfterfallFacade.hlsl).
-        private static int Hours(StreetFront front, int style)
-        {
-            if (front.Trade == GroundTrade.Pub || front.Trade == GroundTrade.Lobby) return 2;
-            int n = ((style >> 5) ^ (style >> 13)) & 31;
-            return n < 4 ? 0 : n < 10 ? 3 : n < 27 ? 1 : 2;
-        }
+        private static int Hours(StreetFront front, int style) => WindowLamps.ShopHours(front, style);
 
         /// <summary>
         /// Whether a steel shutter is down over a window (<see cref="Build"/>): over every one of a shop that has shut for good.
@@ -90,20 +81,18 @@ namespace Afterfall.Presentation
         /// <summary>The same for a place along a front.</summary>
         internal static bool ShutterDown(StreetFront front, int style, float x)
         {
-            if (front == null || !Displays(front.Trade) || front.Trade == GroundTrade.Lobby || Hours(front, style) != 0) return false;
+            if (front == null || !front.Displays || front.Trade == GroundTrade.Lobby || Hours(front, style) != 0) return false;
             foreach (float bay in front.Bays)
                 if (Within(front, bay) && Mathf.Abs(bay - x) < 1.4f) return true;
             return false;
         }
 
         /// <summary>Whether a place along a front is behind a shop's glass.</summary>
-        internal static bool Behind(StreetFront front, float x) => front != null && Displays(front.Trade) && Within(front, x);
+        internal static bool Behind(StreetFront front, float x) => front != null && front.Behind(x);
 
         private static float LampCode(int hours) => hours == 0 ? CityLights.Dead : hours == 1 ? CityLights.Evening : hours == 3 ? CityLights.ShopHours : 0.85f;
 
-        /// <summary>The code of the lamps inside (<see cref="CityLights.LampStrength"/>): when the shop shuts one stays on, and the sign burns low.</summary>
-        internal static float InsideLamps(StreetFront front, int style) => ShopCode(Hours(front, style));
-
+        // The code of its sign (CityLights.LampStrength), which burns low when the shop has shut.
         private static float ShopCode(int hours) => hours == 1 ? CityLights.EveningShop : hours == 3 ? CityLights.DayShop : LampCode(hours);
 
         private static int Trade(StreetFront front) =>
@@ -121,7 +110,7 @@ namespace Afterfall.Presentation
         /// </summary>
         internal static void Panes(MeshBuilder glass, StreetFront front, int style, float width, float depth)
         {
-            if (!Displays(front.Trade)) return;
+            if (!front.Displays) return;
             glass.Color = new Color(1f, 1f, 1f, GlassCode(front, Hours(front, style)));
             foreach (float bay in front.Bays)
                 if (Within(front, bay) && front.HasWindow(bay)) Panes(glass, front, style, width, depth, bay);
@@ -353,7 +342,7 @@ namespace Afterfall.Presentation
                 Position = glow.Matrix.MultiplyPoint3x4(new Vector3(front.Trade == GroundTrade.Public ? 0f : (front.From + front.To) * 0.5f, SignHeight, depth * 0.5f + 0.3f)),
                 Towards = glow.Matrix.MultiplyVector(Vector3.forward), Colour = SignColour(front, style).gamma, Code = ShopCode(hours), Kind = LampKind.Sign
             });
-            if (!Displays(front.Trade)) return;
+            if (!front.Displays) return;
             Color colour = front.Trade == GroundTrade.Cafe || front.Trade == GroundTrade.Pub ? new Color(1f, .66f, .34f) : front.Trade == GroundTrade.Lobby ? LobbyLight : new Color(1f, .87f, .68f);
             float z = depth * 0.5f, code = LampCode(hours);
             for (int i = 0; i < front.Bays.Count; i += 2)
@@ -377,7 +366,7 @@ namespace Afterfall.Presentation
                     trim.Color = c;
                     trim.Box(new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, depth * 0.5f + (d0 + d1) * 0.5f), new Vector3(x1 - x0, y1 - y0, d1 - d0));
                 }, null, front, use, width, depth * 0.5f);
-            if (!Displays(front.Trade)) return;
+            if (!front.Displays) return;
             bool awning = hillside && HillsideArchitecture.HasAwning(use);
             Color paint = Paint(front, style), light = Color.Lerp(paint, new Color(.62f, .55f, .42f), front.Trade == GroundTrade.Lobby ? .16f : .24f);
             float bottom = awning ? 3.13f : 3.05f, top = awning ? 4.29f : 3.7f, z = depth * 0.5f;

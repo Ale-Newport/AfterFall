@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
     /// </summary>
     public static partial class CityMesher
     {
-        private static Material Brick, Render, Stone, Casing, Slate, Tiles, Glass, Metal, Wood, Skyline, Paint, Lit, Glow, Display, Clear;
+        private static Material Brick, Render, Stone, Casing, Slate, Tiles, Metal, Wood, Skyline, Paint, Lit, Glow, Display, Clear;
         private static Material FacadeBrick, FacadeRender, FacadeConcrete, FacadeStone;
 
         /// <summary>Makes the shared materials (main thread, before any preparation on workers).</summary>
@@ -27,7 +27,6 @@ namespace Afterfall.Presentation
             Casing = FlatRoof.Casing.Resolve();
             Slate = MaterialLibrary.Surface(Surface.Shingles, new Color(0.42f, 0.44f, 0.48f));
             Tiles = MaterialLibrary.Surface(Surface.Shingles, new Color(0.55f, 0.32f, 0.24f));
-            Glass = MaterialLibrary.Surface(Surface.Glass, new Color(0.2f, 0.24f, 0.27f), 0.9f);
             Clear = MaterialLibrary.WindowGlass();
             Metal = PlanBuilder.Sheeting.Resolve();
             Wood = MaterialLibrary.Surface(Surface.Plain, Color.white, 0.2f);
@@ -273,7 +272,8 @@ namespace Afterfall.Presentation
                 Shopfront.Build(cell.Close, cell.Signs, kit[Display], front, style, use, shape.Width, shape.Depth, p.InteriorRevision == 5);
                 bool dressed = Dressed(shape, use, p.InteriorRevision >= 3);
                 int Leaf(float x) => StructureVisuals.VariantAt(Doorstep.Hinges(p, shape, x));
-                Doorstep.FromAfar(cell.Close, front, style, shape.Width, shape.Depth, dressed, shape.HippedRoof ? p.GardenAt : (System.Func<float, float>)null, Leaf);
+                Doorstep.FromAfar(cell.Close, front, style, shape.Width, shape.Depth, dressed, shape.HippedRoof ? p.GardenAt : (System.Func<float, float>)null, Leaf,
+                    kit[FacadeFor(shape.Facade) ?? FacadeRender], x => WindowLamps.OfDoor(windows, front, style, WindowLamps.Office(shape.Kind, use), shape.Width, shape.Depth, x));
                 HillsideArchitecture.DoorsFromAfar(cell.Far, front, style, shape.Width, shape.Depth, dressed, Leaf, Frontage.Wall(shape.Facade, style));
                 Shopfront.Panes(kit[Display], front, style, shape.Width, shape.Depth);
                 Shopfront.Far(cell.Far, front, style, use, shape.Width, shape.Depth, p.InteriorRevision == 5);
@@ -366,7 +366,7 @@ namespace Afterfall.Presentation
             Material face = FacadeFor(s.Facade);
             if (face != null)
             {
-                Facades.Walls(kit[face], Frontage.Finish(s.Facade, style), style, Facades.Office(s.Kind, use), Dressed(s, use, revised), s.Width, s.Depth, -0.75f, top, ground, windows);
+                Facades.Walls(kit[face], Frontage.Finish(s.Facade, style), style, WindowLamps.Office(s.Kind, use), Dressed(s, use, revised), s.Width, s.Depth, -0.75f, top, ground, windows);
             }
             else
             {
@@ -375,7 +375,7 @@ namespace Afterfall.Presentation
                 w.Color = Color.white;
                 w.Box(new Vector3(0f, top * 0.5f - 0.375f, 0f), new Vector3(s.Width, top + 0.75f, s.Depth));
             }
-            if (windows != null && windows.Laid.Count > 0) LaidWindows(kit[Glass], kit[Wood], kit.Matrix, s.Width, s.Depth, windows, -0.75f, top);
+            if (windows != null && windows.Laid.Count > 0) LaidWindows(kit[face ?? FacadeRender], kit[Wood], kit.Matrix, s.Width, s.Depth, windows, -0.75f, top);
             if (s.PitchedRoof)
             {
                 MeshBuilder gables = kit[s.Facade == "brick" ? Brick : Render];
@@ -728,7 +728,7 @@ namespace Afterfall.Presentation
                 float h = shape.TotalHeight;
                 if (FacadeFor(shape.Facade) != null)
                 {
-                    Facades.FarWalls(mb, Frontage.Finish(shape.Facade, style), style, Facades.Office(shape.Kind, use), shape.Width, shape.Depth, -2f, h, shape.PaintedWindows);
+                    Facades.FarWalls(mb, Frontage.Finish(shape.Facade, style), style, WindowLamps.Office(shape.Kind, use), shape.Width, shape.Depth, -2f, h, shape.PaintedWindows);
                     if (!shape.PitchedRoof)
                     {
                         float x = shape.Width * 0.5f, z = shape.Depth * 0.5f;

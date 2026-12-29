@@ -48,11 +48,12 @@ namespace Afterfall.Presentation.Art
                 float scuff = SmoothStep(0.1f, 0.6f, Fbm(u, v, 4, 4, 312));
                 float dirt = Fbm(u, v, 3, 3, 313);
                 bool cracked = Hash01(id, 314) < 0.05f;
-                float crack = cracked ? (1f - SmoothStep(0.004f, 0.012f, MathF.Abs((lx - 0.5f) * 0.8f - (ly - 0.5f) + Fbm(u, v, 16, 2, 315) * 0.05f))) * SmoothStep(0.05f, 0.2f, edge) : 0f;
-                float lum = tile * tone * (1f - scuff * 0.1f + dirt * 0.06f) * (1f - crack * 0.5f) + (1f - tile) * 0.5f;
+                // Never thinner than a pixel, or it would break up into dots.
+                float crack = cracked ? (1f - SmoothStep(0f, MathF.Max(0.012f, 1.6f * tiles / n), MathF.Abs((lx - 0.5f) * 0.8f - (ly - 0.5f) + Fbm(u, v, 16, 2, 315) * 0.05f))) * SmoothStep(0.05f, 0.2f, edge) : 0f;
+                float lum = tile * tone * (1f - scuff * 0.1f + dirt * 0.06f) * (1f - crack * 0.35f) + (1f - tile) * 0.5f;
                 c.Tint(i, lum, lum * 0.985f, lum * 0.95f);
-                c.H[i] = tile * (0.6f + dirt * 0.02f) - crack * 0.2f;
-                c.Crevice[i] = Lerp(0.6f, 1f, tile) * (1f - crack * 0.4f);
+                c.H[i] = tile * (0.6f + dirt * 0.02f) - crack * 0.12f;
+                c.Crevice[i] = Lerp(0.6f, 1f, tile) * (1f - crack * 0.25f);
                 c.Smooth[i] = tile * (0.9f - scuff * 0.5f) + 0.1f;
             });
             return c.Finish(0.8f, 1.5f, 1);

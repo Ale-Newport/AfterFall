@@ -22,6 +22,25 @@ namespace Afterfall.Domain.World
         }
     }
 
+    /// <summary>A window the walls paint with the lamp of other bays (<see cref="WallWindows.Moved"/>): where it is, up from the building's origin.</summary>
+    public readonly struct MovedWindow
+    {
+        public readonly int Side, Floor, Bay;
+        public readonly float Middle, Bottom, Top;
+        public readonly bool Tall;
+
+        public MovedWindow(int side, int floor, int bay, float middle, float bottom, float top, bool tall)
+        {
+            Side = side;
+            Floor = floor;
+            Bay = bay;
+            Middle = middle;
+            Bottom = bottom;
+            Top = top;
+            Tall = tall;
+        }
+    }
+
     /// <summary>
     /// Which bays of a city building's outer walls have a window, storey by storey. The building and what stands in for it in the
     /// street ask the same, so that no window comes or goes with the rooms, and no arch, hood or balcony is over a blank wall.
@@ -36,10 +55,22 @@ namespace Afterfall.Domain.World
         // The windows the facades paint, above the floor of their storey (AfterfallFacade.hlsl): an ordinary one and a shop's.
         private const float Sill = 0.9f, Head = 2.3f, TallSill = 0.6f, TallHead = 2.9f;
 
+        /// <summary>How wide they are.</summary>
+        public const float PaintedWidth = 1.6f;
+
         private static readonly LaidWindow[] None = new LaidWindow[0];
+
+        /// <summary>What <see cref="Moved"/> says of a window whose lamp is the shop's, and of one behind which none burns.</summary>
+        public const int ByShop = short.MaxValue, Unlit = short.MaxValue - 1;
 
         private readonly ulong[] _any, _tall, _painted, _clothLow, _clothHigh;
         private readonly bool _furnished;
+
+        // By how many bays each window is painted beside its own place, a row of _bays for each wall of a storey; null when none is.
+        private readonly short[] _moved;
+        private readonly int _bays;
+        private readonly LampOf[] _lamps;
+        private readonly List<(float X, LampOf Lamp)> _doors = new List<(float, LampOf)>();
 
         public int Floors { get; }
 
@@ -55,6 +86,11 @@ namespace Afterfall.Domain.World
             _clothLow = new ulong[Floors * 4];
             _clothHigh = new ulong[Floors * 4];
             _furnished = p.DomesticRevision;
+            _bays = Math.Max(Bays(p.Width), Bays(p.Depth));
+            StreetFront front = BuildingPlans.FrontOf(p);
+            var rooms = new List<(int Side, int Bay)>[p.Rooms.Count];
+            var plain = new bool[p.Rooms.Count];
+            var doors = new List<(float X, int Room)>();
             List<LaidWindow> laid = null;
             foreach (PlanWall w in p.Walls)
             {
@@ -63,7 +99,13 @@ namespace Afterfall.Domain.World
                 float length = w.AlongX ? p.Width : p.Depth, start = w.AlongX ? Math.Min(w.X0, w.X1) : Math.Min(w.Z0, w.Z1);
                 foreach (PlanOpening o in w.Openings)
                 {
-                    if (o.Kind != PlanOpeningKind.Window) continue;
+                    BuildingPlanValidator.OpeningCentre(w, o, out float x, out float z);
+                    int room = RoomBehind(p, w, x, z);
+                    if (o.Kind != PlanOpeningKind.Window)
+                    {
+                        if (side == 0 && w.Floor == 0) doors.Add((x, room));
+                        continue;
+                    }
                     int bay = BayAt(length, start + o.Center);
                     if (bay < 0 || bay >= Most) continue;
                     _any[w.Floor * 4 + side] |= 1UL << bay;
@@ -71,16 +113,119 @@ namespace Afterfall.Domain.World
                     if (p.Facade == BuildingPlans.Sheeting || !Paints(o))
                     {
                         (laid ??= new List<LaidWindow>()).Add(new LaidWindow(side, start + o.Center, o.Width, p.FloorY(w.Floor) + o.Bottom, p.FloorY(w.Floor) + o.Top));
+                        if (room >= 0) plain[room] = true;
                         continue;
                     }
                     _painted[w.Floor * 4 + side] |= 1UL << bay;
-                    BuildingPlanValidator.OpeningCentre(w, o, out float x, out float z);
+                    // Behind the glass of a shop the front shows its own lamps.
+                    if (room >= 0 && !(side == 0 && w.Floor == 0 && front.Behind(start + o.Center))) (rooms[room] ??= new List<(int, int)>()).Add((side, bay));
                     int dress = (int)PlanWindows.DressOf(p, w, x, z);
                     if ((dress & 1) != 0) _clothLow[w.Floor * 4 + side] |= 1UL << bay;
                     if ((dress & 2) != 0) _clothHigh[w.Floor * 4 + side] |= 1UL << bay;
                 }
             }
             Laid = laid ?? (IReadOnlyList<LaidWindow>)None;
+
+            // Only the newest coast has its mains on: elsewhere no window is lit, and none has to be moved for its lamp.
+            if (p.Hillside) _moved = new short[Floors * 4 * _bays];
+            _lamps = new LampOf[p.Rooms.Count];
+            bool office = WindowLamps.Office(p);
+            for (int floor = 0; floor < Floors; floor++)
+            {
+                List<RoomLamp> hung = RoomLight.Lamps(p, floor);
+                for (int i = 0; i < _lamps.Length; i++)
+                    if (p.Rooms[i].Floor == floor) _lamps[i] = Share(p, front, office, i, rooms[i], plain[i], hung);
+            }
+            foreach ((float x, int room) in doors) _doors.Add((x, LampIn(room)));
+        }
+
+        // The room behind an opening, as the plan lists them; -1 for none.
+        private static int RoomBehind(BuildingPlan p, PlanWall w, float x, float z)
+        {
+            float inside = -Math.Sign(w.AlongX ? w.Z0 : w.X0) * 0.46f;
+            PlanRoom room = p.RoomAt(w.Floor, w.AlongX ? x : x + inside, w.AlongX ? z + inside : z);
+            return room == null ? -1 : p.Rooms.IndexOf(room);
+        }
+
+        // What the lamps of a room go by, and where its windows are painted so that all of them go by the same.
+        private LampOf Share(BuildingPlan p, StreetFront front, bool office, int index, List<(int Side, int Bay)> windows, bool plain, List<RoomLamp> hung)
+        {
+            PlanRoom room = p.Rooms[index];
+            bool shop = WindowLamps.InShop(front, room), dark = !hung.Exists(l => l.Room == room);
+            if (shop || dark || windows == null)
+            {
+                if (windows != null)
+                    foreach ((int side, int bay) in windows) Move(room.Floor, side, bay, shop ? ByShop : Unlit);
+                if (shop) return new LampOf(LampRule.Shop);
+                if (dark || plain) return new LampOf(LampRule.Dark);
+                return WindowLamps.Hall(room) && (office || p.Floors >= 4) ? new LampOf(LampRule.Always) : new LampOf(LampRule.Chance, 0, WindowLamps.Own(room));
+            }
+            // The two bays with the most windows, the first of them where several have as many: so the room is lit as often as any other.
+            int Pair((int Side, int Bay) w) => WindowLamps.Natural(0, false, p.Width, p.Depth, w.Side, w.Bay) >> 1;
+            int most = 0, best = 0;
+            (int Side, int Bay) first = windows[0];
+            foreach ((int, int) w in windows)
+            {
+                int pair = Pair(w), n = 0;
+                foreach ((int, int) other in windows)
+                    if (Pair(other) == pair) n++;
+                if (n < most || n == most && pair >= best) continue;
+                most = n;
+                best = pair;
+                first = w;
+            }
+            // A storey of an office has one throw for all of its walls.
+            if (!office)
+                foreach ((int Side, int Bay) w in windows) Move(room.Floor, w.Side, w.Bay, 2 * (best - Pair(w)));
+            return new LampOf(LampRule.Windows, first.Side, first.Bay);
+        }
+
+        private void Move(int floor, int side, int bay, int by)
+        {
+            if (_moved != null && bay < _bays) _moved[(floor * 4 + side) * _bays + bay] = (short)by;
+        }
+
+        /// <summary>
+        /// By how many bays of the street's grid a window is painted beside its own place, to share the lamp of its room with the others
+        /// there: an even number, or <see cref="ByShop"/> or <see cref="Unlit"/>.
+        /// </summary>
+        public int Moved(int side, int floor, int bay) =>
+            _moved == null || floor < 0 || floor >= Floors || bay < 0 || bay >= _bays ? 0 : _moved[(floor * 4 + side) * _bays + bay];
+
+        /// <summary>
+        /// The painted windows between two heights that are <see cref="Moved"/>. <paramref name="shop"/>: the bays of the front behind a
+        /// shopfront, as bits, which the wall does not paint.
+        /// </summary>
+        public IEnumerable<MovedWindow> MovedBetween(float width, float depth, float y0, float y1, ulong shop)
+        {
+            if (_moved == null) yield break;
+            for (int floor = 0; floor < Floors; floor++)
+            {
+                // The storeys of the walls are as high as their bays are wide, and the floors a slab's thickness above them.
+                float ground = floor * BuildingPlans.CityBay + 0.15f;
+                if (ground + TallHead < y0 || ground + TallSill > y1) continue;
+                for (int side = 0; side < 4; side++)
+                {
+                    ulong row = PaintedRow(side, floor) & (side == 0 && floor == 0 ? ~shop : ~0UL), tall = TallRow(side, floor);
+                    for (int bay = 0; bay < _bays && row >> bay != 0UL; bay++)
+                    {
+                        if ((row >> bay & 1UL) == 0UL || Moved(side, floor, bay) == 0) continue;
+                        bool high = (tall >> bay & 1UL) != 0UL;
+                        yield return new MovedWindow(side, floor, bay, Middle((side & 1) == 0 ? width : depth, bay), ground + (high ? TallSill : Sill), ground + (high ? TallHead : Head), high);
+                    }
+                }
+            }
+        }
+
+        /// <summary>What the lamps of a room go by, by its number in the plan.</summary>
+        public LampOf LampIn(int room) => room >= 0 && room < _lamps.Length ? _lamps[room] : new LampOf(LampRule.Dark);
+
+        /// <summary>What the lamp behind a street door goes by, by the door's place along the front.</summary>
+        public LampOf LampBehind(float door)
+        {
+            foreach ((float x, LampOf lamp) in _doors)
+                if (Math.Abs(x - door) < 0.1f) return lamp;
+            return new LampOf(LampRule.Dark);
         }
 
         /// <summary>Whether a facade can paint a window where this one is above its floor.</summary>

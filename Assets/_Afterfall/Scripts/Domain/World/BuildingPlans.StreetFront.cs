@@ -37,6 +37,12 @@ namespace Afterfall.Domain.World
         /// <summary>The front itself has tall windows: every glazed ground floor, and a market of the newest coast.</summary>
         public bool TallFront;
 
+        /// <summary>True for a trade behind display windows.</summary>
+        public bool Displays => Trade != GroundTrade.None && Trade != GroundTrade.Public;
+
+        /// <summary>Whether a place along the front is behind a shop's glass.</summary>
+        public bool Behind(float x) => Displays && x > From && x < To;
+
         /// <summary>The front doors' middles, in the building's frame (1.6 m wide, 2.3 m high).</summary>
         public readonly List<float> Doors = new List<float>();
 

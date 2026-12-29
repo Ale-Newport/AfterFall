@@ -185,17 +185,23 @@ namespace Afterfall.Presentation
         {
             BuildingPlans.CityShape shape = BuildingPlans.ShapeOf(b);
             var use = (Programme)(b.Variant >> 4);
-            Repaint(kit[w.Shop ? Display : FacadeFor(shape.Facade)], w, s, BuildingPlans.FrontOf(b), shape.Facade, Frontage.Style(b), Facades.Office(shape.Kind, use), Dressed(shape, use, b.InteriorRevision >= 3), shape.Width, shape.Depth);
+            Repaint(kit[w.Shop ? Display : FacadeFor(shape.Facade)], w, s, BuildingPlans.FrontOf(b), BuildingPlans.WindowsOf(b), shape.Facade, Frontage.Style(b), WindowLamps.Office(shape.Kind, use), Dressed(shape, use, b.InteriorRevision >= 3), shape.Width, shape.Depth);
         }
 
         /// <summary>
         /// A window that has changed as the facade's shader draws it (<see cref="FarWindow.Repainted"/>): the shop or the room behind it
         /// without its pane, or what hangs at it now. <paramref name="m"/>: the mesh of the shop windows, or of the building's walls.
         /// </summary>
-        internal static void Repaint(MeshBuilder m, FarWindow w, WindowState s, StreetFront front, string facade, int style, bool office, bool dressed, float width, float depth)
+        internal static void Repaint(MeshBuilder m, FarWindow w, WindowState s, StreetFront front, WallWindows windows, string facade, int style, bool office, bool dressed, float width, float depth)
         {
-            if (w.Shop) Shopfront.KnockedOut(m, front, style, width, depth, w.Along, w.Width, w.Bottom, w.Top);
-            else Facades.Repaint(m, Frontage.Finish(facade, style), style, office, dressed, width, depth, w.Side, w.Along, w.Width, w.Bottom, w.Top, w.Top - w.Bottom > 1.7f, w.Hangs(s), w.Emptied(s));
+            if (w.Shop)
+            {
+                Shopfront.KnockedOut(m, front, style, width, depth, w.Along, w.Width, w.Bottom, w.Top);
+                return;
+            }
+            int floor = Mathf.FloorToInt(w.Bottom / BuildingPlans.CityFloorHeight), bay = WallWindows.BayAt((w.Side & 1) == 0 ? width : depth, w.Along);
+            int moved = WindowLamps.Of(windows, front, style, office, width, depth, w.Side, floor, bay) - WindowLamps.Natural(style, office, width, depth, w.Side, bay);
+            Facades.Repaint(m, Frontage.Finish(facade, style), style, office, dressed, width, depth, w.Side, w.Along, w.Width, w.Bottom, w.Top, w.Top - w.Bottom > 1.7f, w.Hangs(s), w.Emptied(s), moved);
         }
 
         private static void PaintWindow(Kit.Cell cell, Matrix4x4 at, FarWindow w, WindowState s)
@@ -284,11 +290,12 @@ namespace Afterfall.Presentation
         /// <summary>
         /// The windows no facade paints (<see cref="WallWindows.Laid"/>), laid onto the walls between two heights: glass, frame,
         /// bars and sill where the plan has them, for the street and for the shell of a building that stands alike. A changed one is
-        /// painted over that (<see cref="PaintWindow(MeshBuilder,Matrix4x4,FarWindow,WindowState)"/>). Leaves the builders' matrices at the building's.
+        /// painted over that (<see cref="PaintWindow(MeshBuilder,Matrix4x4,FarWindow,WindowState)"/>). <paramref name="glass"/>: a mesh of the
+        /// facades' shader, which has this glass as well (<see cref="Facades.LaidGlass"/>). Leaves the builders' matrices at the building's.
         /// </summary>
         internal static void LaidWindows(MeshBuilder glass, MeshBuilder trim, Matrix4x4 building, float width, float depth, WallWindows windows, float from, float to)
         {
-            glass.Color = Color.white;
+            glass.Color = Facades.LaidGlass;
             trim.Color = Bar;
             const float edge = 0.04f, half = 0.025f, pane = 0.01f, frame = 0.018f;
             foreach (LaidWindow w in windows.Laid)
@@ -298,7 +305,7 @@ namespace Afterfall.Presentation
                 // Turned to that side, the length of a wall runs the other way on the right and at the back.
                 float at = w.Along * (w.Side == 0 || w.Side == 3 ? 1f : -1f);
                 glass.Matrix = trim.Matrix = building * Matrix4x4.Rotate(Quaternion.Euler(0f, 90f * w.Side, 0f)) * Matrix4x4.Translate(new Vector3(at, 0f, face));
-                Patch(glass, -hw, hw, y0, y1, pane);
+                glass.FacadeQuad(new Vector3(-hw, 0f, pane), new Vector3(hw, 0f, pane), y0, y1, Vector3.forward, 0f);
                 Patch(trim, -hw, -hw + edge, y0, y1, frame);
                 Patch(trim, hw - edge, hw, y0, y1, frame);
                 Patch(trim, -hw + edge, hw - edge, y1 - edge, y1, frame);

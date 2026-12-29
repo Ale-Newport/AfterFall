@@ -328,7 +328,7 @@ namespace Afterfall.Presentation
                 Vec3 o = h.Placed.Origin;
                 Vector3 at = o.ToUnity();
                 float yaw = h.Placed.Yaw * Mathf.Deg2Rad;
-                h.Burning = CityLights.Night * CityLights.Power(new Vector3(o.X, o.Y, o.Z));
+                h.Burning = CityLights.Night * CityLights.Shown(new Vector3(o.X, o.Y, o.Z));
                 Place[i] = new Vector4(at.x, at.z, Mathf.Cos(yaw), Mathf.Sin(yaw));
                 float dx = eye.x - at.x, dz = eye.z - at.z;
                 FromOutside(Mathf.Max(Mathf.Abs(dx * Place[i].z - dz * Place[i].w) - p.Width * 0.5f, Mathf.Abs(dx * Place[i].w + dz * Place[i].z) - p.Depth * 0.5f), out float day, out float lamps);

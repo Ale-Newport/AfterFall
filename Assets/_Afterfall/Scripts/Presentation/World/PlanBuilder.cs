@@ -28,8 +28,6 @@ namespace Afterfall.Presentation
         private static M Ceiling => Mat(PropSurfaces.CeilingTiles, new Color(0.84f, 0.82f, 0.77f));
         private static M Glass => Mat(Surface.Glass, new Color(0.17f, 0.21f, 0.23f), 0.9f);
 
-        // The panes that are laid onto the wall of a shell: nothing is to be seen through them (CityMesher's glass).
-        private static M LaidGlass => Mat(Surface.Glass, new Color(0.2f, 0.24f, 0.27f), 0.9f);
         private static M Steel => Mat(Surface.Metal, new Color(0.5f, 0.52f, 0.52f), 0.35f, 0.65f);
         private static M Trim => Mat(Surface.PaintedMetal, new Color(0.72f, 0.7f, 0.64f));
         private static M Wood => Mat(Surface.Wood, new Color(0.46f, 0.34f, 0.23f));
@@ -316,10 +314,13 @@ namespace Afterfall.Presentation
 
         private static M FacadeKey(BuildingPlan p, CityLook look = CityLook.Windows) => new M(CitySurfaces.FacadeOf(p.Facade), Color.white, look: look);
 
+        // What has the glass that is laid onto the wall of a shell (Facades.LaidGlass) and the panes of its street doors: the walls themselves, if they have a facade.
+        private static M PaneKey(BuildingPlan p) => FacadeWalls(p) ? FacadeKey(p) : new M(CitySurfaces.FacadeRender, Color.white, look: CityLook.Windows);
+
         private static M DisplayGlass => new M(Surface.Plain, Color.white, look: CityLook.Display);
         private static M LitSigns => new M(Surface.Plain, Color.white, look: CityLook.Lamp);
 
-        internal static bool Offices(BuildingPlan p) => Facades.Office(p.Id.StartsWith("cb|city_tower|", StringComparison.Ordinal) ? "city_tower" : "", p.Use);
+        internal static bool Offices(BuildingPlan p) => WindowLamps.Office(p);
 
         // Painted heads and shutters round the windows of the front (OpeningTrim, and the shader on unbuilt floors).
         private static bool Dressed(BuildingPlan p) => FacadeWalls(p) && p.InteriorRevision == 3 && (p.Use == Programme.Standard || p.Use == Programme.Flats);
@@ -368,7 +369,7 @@ namespace Afterfall.Presentation
                 if (FacadeWalls(p))
                 {
                     Facades.Walls(kit[FacadeKey(p)], Frontage.Finish(p.Facade, style), style, Offices(p), Dressed(p), p.Width, p.Depth, y0, y1, front, BuildingPlans.WindowsOf(p));
-                    if (front != null && Shopfront.Displays(front.Trade)) Shopfront.Panes(kit[DisplayGlass], front, style, p.Width, p.Depth);
+                    if (front != null && front.Displays) Shopfront.Panes(kit[DisplayGlass], front, style, p.Width, p.Depth);
                 }
                 else
                 {
@@ -382,7 +383,7 @@ namespace Afterfall.Presentation
                     f.Box(new Vector3(hx - 0.11f, c, 0f), new Vector3(0.22f, h, p.Depth));
                 }
                 WallWindows drawn = BuildingPlans.WindowsOf(p);
-                if (drawn != null && drawn.Laid.Count > 0) CityMesher.LaidWindows(kit[LaidGlass], kit[Mat(Surface.Plain, Color.white)], Matrix4x4.identity, p.Width, p.Depth, drawn, y0, y1);
+                if (drawn != null && drawn.Laid.Count > 0) CityMesher.LaidWindows(kit[PaneKey(p)], kit[Mat(Surface.Plain, Color.white)], Matrix4x4.identity, p.Width, p.Depth, drawn, y0, y1);
                 if (front != null) StreetDoors(front);
                 // Plaster behind, so the empty floors read as walls from inside too.
                 MeshBuilder pl = kit[Plaster];
@@ -401,7 +402,10 @@ namespace Afterfall.Presentation
             void StreetDoors(StreetFront front)
             {
                 MeshBuilder m = kit[Mat(Surface.Plain, Color.white)];
-                foreach (float x in front.Doors) Doorstep.Leaf(m, x, p.Depth, doors == null ? 0 : doors.Find(d => Mathf.Abs(d.X - x) < 0.1f).Leaf);
+                MeshBuilder walls = kit[PaneKey(p)];
+                foreach (float x in front.Doors)
+                    Doorstep.Leaf(m, x, p.Depth, doors == null ? 0 : doors.Find(d => Mathf.Abs(d.X - x) < 0.1f).Leaf, walls,
+                        WindowLamps.OfDoor(BuildingPlans.WindowsOf(p), front, Frontage.Style(p), Offices(p), p.Width, p.Depth, x));
                 if (doors != null)
                     foreach (ShellDoor door in doors) CityMesher.PaintDoor(m, door.X, p.Depth * 0.5f, door.Open, door.Planks);
             }
@@ -417,7 +421,7 @@ namespace Afterfall.Presentation
                     if (w == null || w.Floor < lowest || w.Floor > highest) continue;
                     CityMesher.FarWindow window = CityMesher.FarWindow.Of(w, front);
                     CityMesher.PaintWindow(m, window.In(Matrix4x4.identity), window, kv.Value);
-                    if (window.Repainted(kv.Value)) CityMesher.Repaint(kit[window.Shop ? DisplayGlass : FacadeKey(p)], window, kv.Value, front, p.Facade, Frontage.Style(p), Offices(p), Dressed(p), p.Width, p.Depth);
+                    if (window.Repainted(kv.Value)) CityMesher.Repaint(kit[window.Shop ? DisplayGlass : FacadeKey(p)], window, kv.Value, front, BuildingPlans.WindowsOf(p), p.Facade, Frontage.Style(p), Offices(p), Dressed(p), p.Width, p.Depth);
                 }
                 m.Matrix = Matrix4x4.identity;
             }

@@ -39,7 +39,7 @@ namespace Afterfall.Presentation
         public static float Night { get; private set; }
 
         // Homes with a lamp lit through the night (hour, share).
-        private static readonly Vector2[] Homes =
+        private static readonly Vector2[] HomesLit =
         {
             new Vector2(0f, 0.16f), new Vector2(1.5f, 0.09f), new Vector2(3f, 0.06f), new Vector2(5f, 0.09f), new Vector2(6.5f, 0.24f),
             new Vector2(8.5f, 0.12f), new Vector2(15f, 0.16f), new Vector2(17.5f, 0.38f), new Vector2(19.5f, 0.46f), new Vector2(22f, 0.4f),
@@ -52,9 +52,9 @@ namespace Afterfall.Presentation
             float hour = _hour = Mathf.Repeat(timeOfDay01, 1f) * 24f;
             float dusk = Mathf.InverseLerp(2.5f, -4.5f, elevation);
             Night = Mathf.Max(dusk * dusk * (3f - 2f * dusk), Mathf.InverseLerp(0.6f, 1f, storm) * 0.7f);
-            float homes = Homes[0].y;
-            for (int i = 1; i < Homes.Length; i++)
-                if (hour >= Homes[i - 1].x) homes = Mathf.Lerp(Homes[i - 1].y, Homes[i].y, Mathf.InverseLerp(Homes[i - 1].x, Homes[i].x, hour));
+            float homes = HomesLit[0].y;
+            for (int i = 1; i < HomesLit.Length; i++)
+                if (hour >= HomesLit[i - 1].x) homes = Mathf.Lerp(HomesLit[i - 1].y, HomesLit[i].y, Mathf.InverseLerp(HomesLit[i - 1].x, HomesLit[i].x, hour));
             _homes = homes;
             Shader.SetGlobalVector(CityId, new Vector4(Night, hour, Grid, homes));
             if (_map == null) Shader.SetGlobalTexture(MainsId, Texture2D.whiteTexture);
@@ -74,22 +74,15 @@ namespace Afterfall.Presentation
         internal const float EveningShop = 0.46f, DayShop = 0.64f;
 
         /// <summary>What is left of a shop's light after it has shut.</summary>
-        internal const float AfterHours = 0.3f;
+        internal const float AfterHours = WindowLamps.AfterHours;
 
         private static float _hour = 12f, _homes = 0.12f;
 
         /// <summary>The hour the lamps go by, 0 to 24.</summary>
         internal static float Hour => _hour;
 
-        /// <summary>
-        /// Whether the room behind a window has its lamp lit at this hour, by the window's bay along the shader's grid and its
-        /// storey: AfterfallRoomLamp in AfterfallMains.hlsl, which lights the same rooms for the street.
-        /// </summary>
-        internal static bool RoomLit(int bay, int storey, bool office, out float tone)
-        {
-            tone = FacadeDice.Throw(bay >> 1, storey, 5, 1);
-            return _homes > (office ? FacadeDice.Throw(bay >> 4, storey, 9, 0) * 1.4f : FacadeDice.Throw(bay >> 1, storey, 5, 0));
-        }
+        /// <summary>The share of homes that have a lamp lit at this hour (<see cref="WindowLamps"/>).</summary>
+        internal static float Homes => _homes;
 
         /// <summary>The code of a street lamp: a few are dead, a few fail and stutter, the rest differ a little.</summary>
         internal static float StreetLampCode(float roll, float spread) => roll < 0.07f ? Dead : roll < 0.1f ? 0.3f + 0.06f * spread : 0.8f + 0.2f * spread;
@@ -98,7 +91,7 @@ namespace Afterfall.Presentation
         internal static float LampStrength(float code)
         {
             if (code < 0.45f) return 0f;
-            if (code < 0.65f) return _hour > 12f && _hour < (code < 0.55f ? 22.6f : 20.2f) ? 0.9f : code < 0.48f || code > 0.62f ? AfterHours : 0f;
+            if (code < 0.65f) return _hour > 12f && _hour < (code < 0.55f ? WindowLamps.LateShut : WindowLamps.Shut) ? 0.9f : code < 0.48f || code > 0.62f ? AfterHours : 0f;
             return code;
         }
 
@@ -147,8 +140,8 @@ namespace Afterfall.Presentation
         private const float CellMetres = 64f;
 
         private static Texture2D _map;
-        private static byte[] _next;
-        private static Vector2 _corner;
+        private static byte[] _next, _shown;
+        private static Vector2 _corner, _shownCorner;
         private static int _row = -1;
 
         /// <summary>
@@ -166,6 +159,7 @@ namespace Afterfall.Presentation
             {
                 _map = new Texture2D(Cells, Cells, TextureFormat.R8, false, true) { name = "Mains", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
                 _next = new byte[Cells * Cells];
+                _shown = new byte[Cells * Cells];
                 Shader.SetGlobalTexture(MainsId, _map);
             }
             int rows = _row < 0 ? Cells : 2; // the first map at once
@@ -182,8 +176,20 @@ namespace Afterfall.Presentation
                 _row = 0;
                 _map.SetPixelData(_next, 0);
                 _map.Apply(false);
+                Array.Copy(_next, _shown, _next.Length);
+                _shownCorner = _corner;
                 Shader.SetGlobalVector(MainsAreaId, new Vector4(_corner.x, _corner.y, 1f / (Cells * CellMetres), 1f));
             }
+        }
+
+        /// <summary>The mains at a place as the shaders have them from that map (AfterfallMains): a lamp behind a window goes out with the pane before it.</summary>
+        internal static float Shown(Vector3 world)
+        {
+            if (_row < 0) return Grid;
+            float x = Mathf.Clamp((world.x - _shownCorner.x) / CellMetres - 0.5f, 0f, Cells - 1.001f), z = Mathf.Clamp((world.z - _shownCorner.y) / CellMetres - 0.5f, 0f, Cells - 1.001f);
+            int i = (int)x, j = (int)z, at = j * Cells + i;
+            float low = Mathf.Lerp(_shown[at], _shown[at + 1], x - i), high = Mathf.Lerp(_shown[at + Cells], _shown[at + Cells + 1], x - i);
+            return Grid * Mathf.Lerp(low, high, z - j) / 255f;
         }
 
         /// <summary>Forgets a finished game's blackout.</summary>

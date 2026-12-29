@@ -87,7 +87,7 @@ namespace Afterfall.Domain.World
             return window.Dress == WindowDress.None ? WindowCloth.None : drawn ? WindowCloth.BlindDown : WindowCloth.Blind;
         }
 
-        /// <summary>How it hangs in a bay (Facades.BayAt) of a storey.</summary>
+        /// <summary>How it hangs in a bay (WindowLamps.Of) of a storey.</summary>
         public static Hanging At(WindowCloth kind, int bay, int storey, bool office)
         {
             float which = FacadeDice.Throw(bay, storey, BayThrow, 0), one = FacadeDice.Throw(bay, storey, BayThrow, 1), other = FacadeDice.Throw(bay, storey, BayThrow, 2);

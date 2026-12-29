@@ -70,13 +70,15 @@ namespace Afterfall.Presentation
                     float start = w.AlongX ? Mathf.Min(w.X0, w.X1) : Mathf.Min(w.Z0, w.Z1), lift = (GlassThick - w.Thickness) * 0.5f;
                     StreetFront front = ShopOf(kit, p, w, start + o.Center);
                     if (front != null) Shopfront.Glass(glass, front, Frontage.Style(p), p.Width, p.Depth, start + pc.U0, start + pc.U1, pc.V0, pc.V1, lift);
-                    else Facades.Pane(glass, Frontage.Style(p), Offices(p), p.Width, p.Depth, Facades.SideOf(w.AlongX, way), start + pc.U0, start + pc.U1, pc.V0, pc.V1, lift, o.Bottom < 0.75f, cloth);
+                    else Facades.Pane(glass, Frontage.Style(p), Offices(p), p.Width, p.Depth, Facades.SideOf(w.AlongX, way), start + pc.U0, start + pc.U1, pc.V0, pc.V1, lift, o.Bottom < 0.75f, cloth, Moved(kit, p, w, start + o.Center));
                     glass.Color = Color.white;
                 }
                 range.RoomCount = pane.VertexCount - range.Room;
             }
             else Sheet(glass, w, pc, way * GlassThick * 0.5f, way, 0f);
+            glass.Color = Behind(Color.white, painted ? 0f : 1f);
             Sheet(glass, w, pc, -way * GlassThick * 0.5f, -way, 0f);
+            glass.Color = Color.white;
             range.GlassCount = glass.VertexCount - range.Glass;
             if (window != null) kit.Panes[window.Key] = range;
 
@@ -112,6 +114,10 @@ namespace Afterfall.Presentation
             return Shopfront.Behind(front, along) ? front : null;
         }
 
+        // By how many bays the facade paints a window beside its own place, for the lamp of its room.
+        private static int Moved(PlanKit kit, BuildingPlan p, PlanWall w, float along) =>
+            Facades.Moved(p, Frontage.Style(p), Facades.SideOf(w.AlongX, Outward(w)), w.Floor, along, w.Floor == 0 ? kit.FrontOf(p) : null);
+
         // The window as the facade paints it, before the real one: with its pane, or the room alone where that is gone or stands open.
         private static void Before(PlanKit kit, BuildingPlan p, PlanWall w, PlanOpening o, Piece pc, WindowCloth cloth, bool gone)
         {
@@ -120,7 +126,7 @@ namespace Afterfall.Presentation
             int style = Frontage.Style(p);
             StreetFront front = ShopOf(kit, p, w, start + o.Center);
             if (front == null)
-                Facades.Pane(pane, style, Offices(p), p.Width, p.Depth, Facades.SideOf(w.AlongX, way), start + pc.U0, start + pc.U1, pc.V0, pc.V1, lift, o.Bottom < 0.75f, cloth, gone);
+                Facades.Pane(pane, style, Offices(p), p.Width, p.Depth, Facades.SideOf(w.AlongX, way), start + pc.U0, start + pc.U1, pc.V0, pc.V1, lift, o.Bottom < 0.75f, cloth, Moved(kit, p, w, start + o.Center), gone);
             else if (gone) Shopfront.BeforeHole(pane, front, style, p.Width, p.Depth, start + o.Center, o.Width, pc.V0, pc.V1, lift);
             else Shopfront.Before(pane, front, style, p.Width, p.Depth, start + o.Center);
         }
@@ -139,13 +145,9 @@ namespace Afterfall.Presentation
             else m.Quad(a + Vector3.up * pc.V0, a + Vector3.up * pc.V1, b + Vector3.up * pc.V1, b + Vector3.up * pc.V0);
         }
 
-        // Its bay along the facade's grid, whose dice say how its cloth hangs.
-        private static int BayOf(PlanWindow window)
-        {
-            BuildingPlan p = window.Plan;
-            PlanWall w = window.Wall;
-            return Facades.BayAt(Frontage.Style(p), Offices(p), w.AlongX ? p.Width : p.Depth, Facades.SideOf(w.AlongX, Outward(w)), w.AlongX ? window.X : window.Z);
-        }
+        // The bay of the facade's grid it is painted in, whose dice say how its cloth hangs.
+        private static int BayOf(PlanWindow window) =>
+            WindowLamps.Of(window.Plan, Frontage.Style(window.Plan), Facades.SideOf(window.Wall.AlongX, Outward(window.Wall)), window.Floor, window.Wall.AlongX ? window.X : window.Z);
 
         /// <summary>The colour of what hangs at a window, for a vertex colour (linear).</summary>
         internal static Color ClothAt(PlanWindow window)
@@ -254,8 +256,15 @@ namespace Afterfall.Presentation
             trim.Box(new Vector3(x1 - width * 0.5f, cy, 0f), new Vector3(width, y1 - y0 - 2f * width, depth));
         }
 
-        // Dull with cracks (HousePane.shader has the film on a pane from the vertex red).
-        private static readonly Color Splintered = new Color(0.6f, 1f, 1f, 1f);
+        // Dull with cracks: HousePane.shader has the film on a pane from the vertex red. No green: glass that stands across the opening
+        // does not look for what it mirrors.
+        private static readonly Color Splintered = new Color(0.6f, 0f, 1f, 1f), Swung = new Color(1f, 0f, 1f, 1f);
+
+        // Glass that is not seen while the pane the facade paints before it is whole, by its vertex blue: 0 for the inner face of a window,
+        // half for what stands in the opening, 1 where there is no such pane.
+        private static Color Behind(Color glass, float blue) => new Color(glass.r, glass.g, blue, glass.a);
+
+        private static float InOpening(PlanWindow window) => window.Wall.Exterior && InCity(window.Plan) ? 0.5f : 1f;
 
         // The panes are out: the frame, stumps of the posts, splinters round the edges and glass on the floor.
         private static void Remains(PlanKit kit, Matrix4x4 frame, PlanWindow window, bool cleared, DeterministicRandom r)
@@ -278,7 +287,7 @@ namespace Afterfall.Presentation
 
             MeshBuilder glass = kit[Glass];
             glass.Matrix = frame;
-            glass.Color = Splintered;
+            glass.Color = Behind(Splintered, InOpening(window));
             // A piece of the pane, given by its corners in turn.
             void Shard(params Vector3[] around)
             {
@@ -353,7 +362,7 @@ namespace Afterfall.Presentation
             float hw = o.Width * 0.5f, hh = (o.Top - o.Bottom) * 0.5f, bar = hh - TransomDown + 0.025f;
             MeshBuilder trim = kit[Trim], glass = kit[Glass];
             trim.Color = FramePaint;
-            glass.Color = Color.white;
+            glass.Color = Behind(Swung, InOpening(window));
             trim.Matrix = glass.Matrix = frame;
             Rim(trim, -hw, hw, -hh, hh, 0.035f, 0.06f);
             trim.Box(new Vector3(0f, bar, 0f), new Vector3(o.Width, 0.05f, 0.06f));

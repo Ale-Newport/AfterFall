@@ -2,8 +2,8 @@
 #define AFTERFALL_MAINS_INCLUDED
 
 // The city after dark, shared by the walls, their depth passes and the lamps' glow: where the mains are on,
-// which rooms have a lamp lit and how a lamp burns. The constants repeat BuildingPlans.CityBay, Facades.cs
-// and CityLights.cs.
+// which rooms have a lamp lit and how a lamp burns. The constants repeat BuildingPlans.CityBay, WindowLamps (WindowLampTests
+// compares them), Facades.cs and CityLights.cs.
 
 #ifndef AFTERFALL_SURFACE_INPUT_INCLUDED
 float4 _AfterfallOrigin; // the world point at Unity's origin
@@ -60,28 +60,47 @@ int2 AfterfallCell(float2 m, out bool tall, out bool blank)
     return cell;
 }
 
-// Offices and public buildings start 288 bays along (Facades.Origin).
+// Where the offices and public buildings start along the grid of bays (WindowLamps.Start), and after them the bays whose lamps
+// no dice decide (WindowLamps.Of): sixteen for each kind, which is the hours of a shop and four times the colour of its lamps.
+#define AF_OFFICE_BAYS 288
+#define AF_SET_BAYS 576
+
+// What a room looks like: an office or a shop, not a home.
 bool AfterfallOffice(int2 cell)
 {
-    return cell.x > 280;
+    return cell.x > AF_OFFICE_BAYS - 8 && cell.x < AF_SET_BAYS + 192;
 }
 
-// The lamp of a room (two bays of a storey share one): how bright it is now, and its colour.
-half AfterfallRoomLamp(int2 cell, half power, out half3 colour)
+// How much light a shop has on at this hour. hours: 0 long shut, 1 late in the evening, 2 never dark, 3 closing time (WindowLamps.ShopHours).
+// A shut one leaves a lamp on over the counter (RoomLamps): what reaches a window of that is little.
+half AfterfallShopLit(uint hours)
 {
+    return hours == 0u ? 0.0h : hours == 2u ? 1.0h : _AfterfallCity.y > 12.0 && _AfterfallCity.y < (hours == 1u ? 22.6 : 20.2) ? 1.0h : 0.08h;
+}
+
+// The lamp of a room (two bays of a storey share one, and those of its other windows): how bright it is now, and its colour.
+// away: metres to the eye. The rooms that are really there have theirs on at the same time (WindowLamps.Seen).
+half AfterfallRoomLamp(int2 cell, half power, float away, out half3 colour)
+{
+    if (cell.x >= AF_SET_BAYS)
+    {
+        uint kind = (uint)(cell.x - AF_SET_BAYS) >> 4, tone = kind >> 2;
+        colour = tone == 0u ? half3(1.0h, 0.86h, 0.66h) : tone == 1u ? half3(1.0h, 0.55h, 0.24h) : tone == 2u ? half3(1.0h, 0.78h, 0.52h) : half3(0.7h, 0.46h, 0.26h);
+        return AfterfallShopLit(kind & 3u) * power;
+    }
     bool office = AfterfallOffice(cell);
     int pair = cell.x >> 1;
     float4 r = AfterfallCityRandom(pair, cell.y, 5);
     // The rooms go dark one by one as the share of lit homes falls through the night. Offices: whole storeys.
     float on = office ? AfterfallCityRandom(cell.x >> 4, cell.y, 9).x * 1.4 : r.x;
-    half lamp = saturate((_AfterfallCity.w - on) * 80.0) * power;
+    half lamp = _AfterfallCity.w > on ? power : 0.0h;
     colour = lerp(half3(1.0h, 0.52h, 0.21h), half3(1.0h, 0.74h, 0.46h), (half)r.y);
     if (office) colour = half3(0.86h, 0.95h, 1.0h);
-    else if (r.z < 0.09)
+    else if (r.z < 0.09 && away > 30.0)
     {
-        // Somebody watches an old tape.
+        // Somebody watches an old tape, as it looks down the street: there is only the lamp in the room for whoever comes near.
         float t = _Time.y * 5.0 + r.w * 40.0;
-        colour = half3(0.34h, 0.5h, 1.0h) * (half)(0.55 + 0.45 * AfterfallCityNoise(float2(t, r.w * 9.0)));
+        colour = lerp(colour, half3(0.34h, 0.5h, 1.0h) * (half)(0.55 + 0.45 * AfterfallCityNoise(float2(t, r.w * 9.0))), (half)smoothstep(30.0, 60.0, away));
     }
     return lamp;
 }
