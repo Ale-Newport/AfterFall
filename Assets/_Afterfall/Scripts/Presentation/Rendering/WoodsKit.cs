@@ -57,12 +57,14 @@ namespace Afterfall.Presentation
         {
             public BarkSheet Bark;
             public StandInSheet Far;
-            public Grown[] Models, Stumps;
+            public Grown[] Models, Stumps, Trunks;
+            public TreeCut[] Cuts;
         }
 
         private static Task<Painted> _work;
         private static Look[] _looks;
-        private static Mesh[] _stumps;
+        private static Mesh[] _stumps, _trunks;
+        private static TreeCut[] _cuts;
         private static Texture2DArray _barks;
         private static Texture2D _pictures;
         private static Material _bark, _crown, _far;
@@ -89,7 +91,7 @@ namespace Afterfall.Presentation
         private static async Task<Painted> Work(Task<byte[][]> leaves)
         {
             byte[][] sprays = leaves != null ? await leaves.ConfigureAwait(false) : LeafAtlas.Generate();
-            var p = new Painted { Bark = BarkSheet.Paint(), Models = new Grown[Models * Levels], Stumps = new Grown[Trees] };
+            var p = new Painted { Bark = BarkSheet.Paint(), Models = new Grown[Models * Levels], Stumps = new Grown[Trees], Trunks = new Grown[Trees], Cuts = new TreeCut[Trees] };
             p.Far = StandInSheet.Draw(sprays, p.Bark);
             Parallel.For(0, p.Models.Length, i =>
             {
@@ -97,8 +99,13 @@ namespace Afterfall.Presentation
                 if (model < Trees)
                 {
                     TreeForge.ShapeAt(model, out TreeKind kind, out int variant);
-                    p.Models[i] = Pack(kind + " " + variant + " level " + level, TreeForge.Grow(kind, variant, level));
-                    if (level == 0) p.Stumps[model] = Pack(kind + " stump " + variant, TreeForge.CutStump(kind, variant));
+                    TreeModel tree = TreeForge.Grow(kind, variant, level);
+                    p.Models[i] = Pack(kind + " " + variant + " level " + level, tree);
+                    if (level > 0) return;
+                    p.Stumps[model] = Pack(kind + " stump " + variant, TreeForge.CutStump(kind, variant));
+                    p.Trunks[model] = Pack(kind + " trunk " + variant, TreeForge.CutTrunk(kind, variant, tree.Bark));
+                    p.Trunks[model].Wood = 0;
+                    p.Cuts[model] = TreeForge.CutOf(kind, variant, tree.Bark);
                 }
                 else if (level < TreeForge.ShrubLevels)
                 {
@@ -162,9 +169,12 @@ namespace Afterfall.Presentation
                 Reaches[i / Levels] = g.Radius;
             }
             _stumps = new Mesh[Trees];
+            _trunks = new Mesh[Trees];
+            _cuts = p.Cuts;
             for (int i = 0; i < Trees; i++)
             {
                 _stumps[i] = Upload(p.Stumps[i]);
+                _trunks[i] = Upload(p.Trunks[i], 1);
                 CardHalf[i] = p.Far.HalfWidths[i];
                 CardHeight[i] = p.Far.Heights[i];
             }
@@ -256,6 +266,14 @@ namespace Afterfall.Presentation
         {
             Prepare();
             return _stumps[tree];
+        }
+
+        /// <summary>What falls of a tree besides its crown: the wood above the cut, in one part; and where it was cut.</summary>
+        public static Mesh Trunk(int tree, out TreeCut cut)
+        {
+            Prepare();
+            cut = _cuts[tree];
+            return _trunks[tree];
         }
 
         public static int ModelOf(TreeKind kind, int variant) => TreeForge.ShapeIndex(kind, variant % TreeForge.Variants(kind));

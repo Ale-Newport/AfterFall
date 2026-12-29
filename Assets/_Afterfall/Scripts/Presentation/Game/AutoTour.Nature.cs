@@ -690,6 +690,7 @@ namespace Afterfall.Presentation
             // straight: a camera placed by the cut alone may have the crown come down on it.
             Vector3 foot = Ground(gc, at.ToUnity()), past = Flat(foot - gc.Player.transform.position).normalized, falls = gc.Woods.FallsTo;
             if (falls == Vector3.zero) falls = past;
+            Vector3 butt = foot + gc.Woods.ButtLies;
             Film(gc, true);
             gc.Player.Rig.SetVisible(true);
             PlaceCamera(gc, BesideTheFelling(gc, at, falls, 9f, 2.4f), foot + falls * 2.5f + Vector3.up * 2.6f, 62f);
@@ -697,6 +698,12 @@ namespace Afterfall.Presentation
             yield return Capture("nature_41_falling");
             yield return Seconds(1.1f);
             yield return Capture("nature_42_down");
+            // From behind the stump and a little beside it, as whoever cut it sees both: the stump, and before it on the ground the sawn end.
+            float aside = Flat(butt - foot).magnitude, over = butt.y - Ground(gc, butt).y;
+            Check(aside > 0.4f && over > 0.05f && over < 0.6f, $"The trunk lies before its stump: the middle of its sawn end {aside:0.00} m from that of the stump and {over:0.00} m over the ground");
+            PlaceCamera(gc, foot - falls * 1.5f + Vector3.Cross(Vector3.up, falls) * 1.5f + Vector3.up * 1.7f, foot + falls * 0.7f + Vector3.up * 0.25f, 60f);
+            yield return Seconds(0.3f);
+            yield return Capture("nature_42_sawn_end");
             yield return Until(() => gc.Woods.FallingTrees == 0, 10f);
             PlaceCamera(gc, BesideTheFelling(gc, at, falls, 3f, 1.6f), foot + Vector3.up * 0.5f, 55f);
             yield return Seconds(0.5f);

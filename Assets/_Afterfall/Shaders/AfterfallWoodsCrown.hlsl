@@ -16,7 +16,7 @@ struct Attributes
 // share: how much of this level has come and gone (WoodsShare), and the spray's turn to give way to the camera.
 void CrownPoint(Attributes input, out float3 positionWS, out float4 positionCS, out half3 share)
 {
-    float3 pivot = AfterfallObjectPivotWS();
+    float3 pivot = WoodsPivot();
     share = half3(WoodsShare(pivot, _WoodFade), AfterfallClearViewTurn(input.sway.y));
     positionWS = WoodsMove(TransformObjectToWorld(input.positionOS.xyz), pivot, input.sway, max(0.0, input.uv.z));
     positionCS = WoodsHidden(share.xy) ? WOODS_NOWHERE : TransformWorldToHClip(positionWS);

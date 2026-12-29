@@ -27,7 +27,7 @@ A save from before there was any woodland gets clearings round everything its su
 
 The loading page after a journey or a load stays until the trees, bushes and cards round the survivor stand; the nearest tiles are made first.
 
-A felled tree tips over away from whoever cut it, lies for a moment and fades. Its stump is the foot of the same trunk.
+A felled tree tips over the front edge of its stump away from whoever cut it, slips off, lies on the ground before the stump for a moment and fades (`TreeFall`). Stump and trunk are the two halves of the same wood, each with its sawn face (`TreeForge.CutStump`, `CutTrunk`; `TreeFallTests`).
 
 Berry bushes are the generator's nodes with one of these models. Crops (`TreeForge.Crops`, `CropVisuals`) are whole plots in one mesh with the same leaves: a leafy plant, grain, maize, a vine with fruit and flowers, of which a plot shows the one its seed says. Each goes through its stages from the first leaves on, stays green until it can be harvested, and is drawn as far away when it is young as when it is ripe. The first leaves are smaller than a pixel from across the farm, so from ten metres away on the bed itself takes on their green, a little different for each form, until the crop covers it.
 

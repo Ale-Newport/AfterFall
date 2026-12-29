@@ -122,57 +122,131 @@ namespace Afterfall.Presentation.Art
                 }
         }
 
+        /// <summary>
+        /// Where a tree is cut: the middle of the cut, how far its rim and the foot of the stump reach from there. The trunk is the
+        /// first stem of the mesh; its rows all have as many points as lie on the first ring. Rows of them stand below the cut.
+        /// </summary>
+        public static TreeCut CutOf(TreeKind kind, int variant, TreeMesh whole)
+        {
+            var c = new TreeCut { Seed = 7700 + (int)kind * 91 + variant * 17, Row = 1, Rows = 1 };
+            float cut = 0.42f + 0.12f * Roll(c.Seed, 1);
+            while (whole.Uvs[c.Row].Y < 1e-4f && c.Row < 40) c.Row++;
+            while (c.Rows * c.Row < whole.Points.Count && whole.Points[c.Rows * c.Row].Y < cut) c.Rows++;
+            c.Share = Clamp01((cut - whole.Points[(c.Rows - 1) * c.Row].Y) / MathF.Max(0.01f, whole.Points[c.Rows * c.Row].Y - whole.Points[(c.Rows - 1) * c.Row].Y));
+            c.Middle.Y = cut;
+            for (int k = 0; k < c.Row - 1; k++)
+            {
+                Vector3 p = c.Rim(whole, k);
+                c.Middle.X += p.X / (c.Row - 1);
+                c.Middle.Z += p.Z / (c.Row - 1);
+            }
+            for (int i = 0; i < c.Rows * c.Row + c.Row; i++)
+            {
+                bool rim = i >= c.Rows * c.Row;
+                Vector3 p = rim ? c.Rim(whole, i - c.Rows * c.Row) : whole.Points[i];
+                float out2 = (p.X - c.Middle.X) * (p.X - c.Middle.X) + (p.Z - c.Middle.Z) * (p.Z - c.Middle.Z);
+                if (rim) c.Radius = MathF.Max(c.Radius, MathF.Sqrt(out2));
+                c.Foot = MathF.Max(c.Foot, MathF.Sqrt(out2));
+            }
+            return c;
+        }
+
         /// <summary>The stump a felled tree leaves: the foot of the very trunk that stood there, cut through, with a torn hinge.</summary>
         public static TreeModel CutStump(TreeKind kind, int variant)
         {
             TreeMesh whole = Grow(kind, variant, 0).Bark;
             var t = new TreeModel();
-            int seed = 7700 + (int)kind * 91 + variant * 17;
-            float cut = 0.42f + 0.12f * Roll(seed, 1);
-            // The trunk is the first stem of the mesh; its rows all have as many points as lie on the first ring.
-            int row = 1;
-            while (whole.Uvs[row].Y < 1e-4f && row < 40) row++;
-            int rows = 1;
-            while (rows * row < whole.Points.Count && whole.Points[rows * row].Y < cut) rows++;
-            float share = Clamp01((cut - whole.Points[(rows - 1) * row].Y) / MathF.Max(0.01f, whole.Points[rows * row].Y - whole.Points[(rows - 1) * row].Y));
-            Vector3 middle = Vector3.Zero;
+            TreeCut cut = CutOf(kind, variant, whole);
+            int row = cut.Row, rows = cut.Rows;
             for (int r = 0; r <= rows; r++)
                 for (int k = 0; k < row; k++)
                 {
                     int i = r * row + k, below = i - row;
                     bool rim = r == rows;
-                    Vector3 p = rim ? Vector3.Lerp(whole.Points[below], whole.Points[i], share) : whole.Points[i], uv = rim ? Vector3.Lerp(whole.Uvs[below], whole.Uvs[i], share) : whole.Uvs[i];
-                    if (rim) p.Y = cut;
-                    if (rim && k < row - 1) middle += p / (row - 1);
+                    Vector3 p = rim ? cut.Rim(whole, k) : whole.Points[i], uv = rim ? Vector3.Lerp(whole.Uvs[below], whole.Uvs[i], cut.Share) : whole.Uvs[i];
                     Vector4 c = whole.Colours[i];
-                    t.Bark.Add(p, whole.Normals[i], new Vector4(c.X, c.Y, c.Z, Mix(0.6f, 1f, Clamp01(p.Y / cut))), uv, Vector2.Zero);
+                    t.Bark.Add(p, whole.Normals[i], new Vector4(c.X, c.Y, c.Z, Mix(0.6f, 1f, Clamp01(p.Y / cut.Middle.Y))), uv, Vector2.Zero);
                     if (r == 0 || k == 0) continue;
                     int here = r * row + k;
                     Vector3 o = whole.Normals[i];
                     t.Bark.Face(here - row - 1, here - 1, here - row, o);
                     t.Bark.Face(here - row, here - 1, here, o);
                 }
-            // Rings of the year, pale outside and dark at the heart, with the hinge the saw left standing.
+            Sawn(t.Bark, kind, cut, rows * row, true);
+            t.Measure();
+            return t;
+        }
+
+        /// <summary>What falls: the wood of a grown tree from the cut upwards, in the place it stood, with the sawn face below.</summary>
+        public static TreeModel CutTrunk(TreeKind kind, int variant, TreeMesh whole)
+        {
+            var t = new TreeModel();
+            TreeCut cut = CutOf(kind, variant, whole);
+            int row = cut.Row, first = cut.Rows * row;
+            for (int k = 0; k < row; k++)
+                t.Bark.Add(cut.Rim(whole, k), whole.Normals[first + k], whole.Colours[first + k], Vector3.Lerp(whole.Uvs[first - row + k], whole.Uvs[first + k], cut.Share), whole.Sway[first + k]);
+            // Everything above it moves down in the list; of the foot, and of roots beside it, nothing is left.
+            var now = new int[whole.Points.Count];
+            for (int i = 0; i < now.Length; i++)
+                now[i] = i < first || whole.Points[i].Y < cut.Middle.Y ? -1 : t.Bark.Add(whole.Points[i], whole.Normals[i], whole.Colours[i], whole.Uvs[i], whole.Sway[i]);
+            for (int k = 1; k < row; k++)
+            {
+                t.Bark.Face(k - 1, now[first + k - 1], k, whole.Normals[first + k]);
+                t.Bark.Face(k, now[first + k - 1], now[first + k], whole.Normals[first + k]);
+            }
+            for (int i = 0; i < whole.Triangles.Count; i += 3)
+            {
+                int a = now[whole.Triangles[i]], b = now[whole.Triangles[i + 1]], c = now[whole.Triangles[i + 2]];
+                if (a < 0 || b < 0 || c < 0) continue;
+                t.Bark.Triangles.Add(a);
+                t.Bark.Triangles.Add(b);
+                t.Bark.Triangles.Add(c);
+            }
+            Sawn(t.Bark, kind, cut, 0, false);
+            t.Measure();
+            return t;
+        }
+
+        // Rings of the year, pale outside and dark at the heart; on the stump with the hinge the saw left standing. edge: the first point of the rim.
+        private static void Sawn(TreeMesh m, TreeKind kind, in TreeCut cut, int edge, bool stump)
+        {
             const int circles = 9;
-            int top = t.Bark.Points.Count, edge = rows * row;
+            int top = m.Points.Count, row = cut.Row, seed = cut.Seed;
+            Vector3 middle = cut.Middle, up = stump ? Up : -Up;
             for (int c = 0; c <= circles; c++)
                 for (int k = 0; k < row; k++)
                 {
                     float s = 1f - c / (float)circles;
-                    Vector3 rim = t.Bark.Points[edge + k], p = Vector3.Lerp(middle, rim, s * 0.985f);
-                    float across = (p.X - middle.X) / MathF.Max(0.05f, MathF.Abs(rim.X - middle.X) + 0.05f), hinge = MathF.Exp(-MathF.Pow((p.Z - middle.Z) * 14f, 2f)) * (0.03f + 0.11f * Roll(seed, k + c * 31, 71) * Roll(seed, k, 72));
-                    p.Y = cut + 0.004f + hinge * (c == 0 ? 0.3f : 1f);
+                    Vector3 rim = m.Points[edge + k], p = Vector3.Lerp(middle, rim, s * 0.985f);
+                    float across = (p.X - middle.X) / MathF.Max(0.05f, MathF.Abs(rim.X - middle.X) + 0.05f), hinge = !stump ? 0f : MathF.Exp(-MathF.Pow((p.Z - middle.Z) * 14f, 2f)) * (0.03f + 0.11f * Roll(seed, k + c * 31, 71) * Roll(seed, k, 72));
+                    p.Y = middle.Y + up.Y * 0.004f + hinge * (c == 0 ? 0.3f : 1f);
                     float ring = (c & 1) == 0 ? 1f : 0.8f, tone = c == 0 ? 0.55f : Mix(0.72f, 1.12f, s) * ring * Mix(0.94f, 1.05f, 0.5f + 0.5f * across);
                     bool pale = kind == TreeKind.Birch;
                     var wood = new Vector4(tone * (pale ? 2f : 1.95f), tone * (pale ? 1.62f : 1.42f), tone * (pale ? 1.2f : 0.92f), 1f);
-                    t.Bark.Add(p, Unit(Up + new Vector3(Roll(seed, c * 13 + k, 73) - 0.5f, 0f, Roll(seed, c * 13 + k, 74) - 0.5f) * 0.25f, Up), wood, new Vector3(k / (float)(row - 1) * 2f, s * 0.24f, DeadBark), Vector2.Zero);
+                    m.Add(p, Unit(up + new Vector3(Roll(seed, c * 13 + k, 73) - 0.5f, 0f, Roll(seed, c * 13 + k, 74) - 0.5f) * 0.25f, up), wood, new Vector3(k / (float)(row - 1) * 2f, s * 0.24f, DeadBark), Vector2.Zero);
                     if (c == 0 || k == 0) continue;
                     int here = top + c * row + k;
-                    t.Bark.Face(here - row - 1, here - 1, here - row, Up);
-                    t.Bark.Face(here - row, here - 1, here, Up);
+                    m.Face(here - row - 1, here - 1, here - row, up);
+                    m.Face(here - row, here - 1, here, up);
                 }
-            t.Measure();
-            return t;
+        }
+    }
+
+    /// <summary>Where a trunk is cut through, in the measure of the grown tree (<see cref="TreeForge.CutOf"/>).</summary>
+    public struct TreeCut
+    {
+        public Vector3 Middle;
+        /// <summary>How far from the middle the rim of the cut reaches, and the foot of the stump on the ground.</summary>
+        public float Radius, Foot;
+        internal float Share;
+        internal int Seed, Row, Rows;
+
+        /// <summary>A point on the rim: between the last row below the cut and the first above it.</summary>
+        internal Vector3 Rim(TreeMesh whole, int k)
+        {
+            Vector3 p = Vector3.Lerp(whole.Points[(Rows - 1) * Row + k], whole.Points[Rows * Row + k], Share);
+            p.Y = Middle.Y;
+            return p;
         }
     }
 }
