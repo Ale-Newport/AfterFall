@@ -196,8 +196,12 @@ namespace Afterfall.Presentation
         {
             GameSession game = gc.Session;
             double starts = game.Now + Wait(line, game.Now, 2), leaves = UnderWay(line, starts);
-            BusPose there = line.Pose(starts + leaves + 6);
-            Vector3 lane = game.World.Layout.Ground(there.At.X, there.At.Z).ToUnity();
+            // Nine seconds down the road, as in BusTests. The bus steers around parked cars.
+            // Center the obstacle between its two steering limits so it cannot pass along the curb.
+            BusPose there = line.Pose(starts + leaves + 9);
+            Vec3 right = new Vec3(there.Ahead.Z, 0f, -there.Ahead.X);
+            Vec3 across = there.At + right * ((StreetTraffic.SwingRight - StreetTraffic.SwingLeft) * 0.5f);
+            Vector3 lane = game.World.Layout.Ground(across.X, across.Z).ToUnity();
             VehicleView car = null;
             yield return DrivingCar(gc, "sedan", lane, there.Yaw + 180f, null, v => car = v);
             if (car == null) yield break;
@@ -214,19 +218,51 @@ namespace Afterfall.Presentation
             // The bus is on its way already, some seconds from here.
             yield return Leap(gc, (Wait(line, game.Now, 2) + leaves) % (line.HalfPeriod * 2));
             float body = state.Body, warned = -1f, until = Time.realtimeSinceStartup + P(60);
+            float drift = Vec3.DistanceXZ(across, car.transform.position.ToSim());
+            Check(drift < 0.5f, $"The sedan is {drift:0.00} m from the chosen spot as the bus sets out");
             bool shot = false;
-            while (state.Body > body - 1f && Time.realtimeSinceStartup < until)
+            float closest = float.MaxValue, impact = 0f;
+            Camera side = SideCamera(gc);
+            side.fieldOfView = 60f;
+            // Keep the street and both vehicles in view even with a building behind the driver's seat.
+            Vector3 eye = car.transform.position + car.transform.right * 4f + Vector3.up * 9f - car.transform.forward * 7f;
+            try
             {
-                if (warned < 0f && game.Traffic.BusComing < float.PositiveInfinity) warned = game.Traffic.BusComing;
-                if (!shot && Vec3.DistanceXZ(bus.Pose.At, car.transform.position.ToSim()) < 16f)
+                while (Time.realtimeSinceStartup < until)
                 {
-                    shot = true;
-                    yield return Capture("bus_before_a_car_hud");
+                    if (warned < 0f && game.Traffic.BusComing < float.PositiveInfinity) warned = game.Traffic.BusComing;
+                    float distance = Vec3.DistanceXZ(bus.Pose.At, car.transform.position.ToSim());
+                    closest = Mathf.Min(closest, distance);
+                    if (game.BusRam > 0f)
+                    {
+                        impact = game.BusRam;
+                        break;
+                    }
+                    if (!shot && distance < 15f)
+                    {
+                        shot = true;
+                        FrameBoth();
+                        yield return Capture("bus_before_a_car_hud");
+                        side.enabled = false;
+                    }
+                    if (closest < 15f && distance > 22f) break;
+                    yield return null;
                 }
-                yield return null;
+                yield return Seconds(1.5f);
+                FrameBoth();
+                yield return Capture("bus_has_struck_a_car_hud");
             }
-            yield return Seconds(1.5f);
-            yield return Capture("bus_has_struck_a_car_hud");
+            finally
+            {
+                Object.Destroy(side.gameObject);
+            }
+            void FrameBoth()
+            {
+                Vector3 coach = bus.Vehicle.Position.ToUnity();
+                Look(side, eye, Vector3.Lerp(car.transform.position, coach, 0.5f) + Vector3.up);
+                side.enabled = true;
+            }
+            Check(shot && impact > 0f, $"The bus approaches the car to {closest:0.0} m and hits it at {impact:0.0} m/s");
             Check(warned > 1.5f, $"Whoever sits there is told {warned:0.0} s before the bus");
             Check(state.Body < body - 1f, $"The car takes the blow (body {body:0} to {state.Body:0})");
             gc.ExitVehicle(true);
