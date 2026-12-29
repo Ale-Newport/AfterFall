@@ -82,7 +82,10 @@ namespace Afterfall.Domain.AI
             return Within(Number(look.Substring(driver.Length, (end < 0 ? look.Length : end) - driver.Length)), Before);
         }
 
-        /// <summary>What somebody with a name looked like in a game that did not keep it.</summary>
+        /// <summary>
+        /// What somebody with a name looked like in a game that did not keep it. Among the living it only holds where it fits them
+        /// (<see cref="Colony.ColonySystem.DressOldPeople"/>).
+        /// </summary>
         public static int OfOldKey(string key, long id)
         {
             if (!key.StartsWith("survivor:street:", StringComparison.Ordinal)) return (int)(id % Before);

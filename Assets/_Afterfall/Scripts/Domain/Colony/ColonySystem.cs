@@ -150,8 +150,29 @@ namespace Afterfall.Domain.Colony
         {
             var around = new List<int>();
             foreach (ColonistState other in world.Colonists.Values)
-                if (Vec3.DistanceXZ(other.Position, c.Position) < PersonLook.Together) around.Add(other.Outfit);
+                if (other != c && other.Outfit != ColonistState.NoOutfit && Vec3.DistanceXZ(other.Position, c.Position) < PersonLook.Together) around.Add(other.Outfit);
             return PersonLook.Choose(c.SeedKey.Length > 0 ? c.SeedKey : c.Name, SurvivorSeeds.IsWoman(c.Name), around);
+        }
+
+        /// <summary>
+        /// Looks for the people of a game that kept none (<see cref="ColonistState.NoOutfit"/>). They had one of three figures by
+        /// their number, whatever their name said and whoever stood beside them. Each keeps it where it fits; the others are
+        /// given one as if they were new.
+        /// </summary>
+        public static void DressOldPeople(WorldState world)
+        {
+            var bare = new List<ColonistState>();
+            foreach (ColonistState c in world.Colonists.Values)
+                if (c.Outfit == ColonistState.NoOutfit) bare.Add(c);
+            bare.Sort((a, b) => a.Id.Value.CompareTo(b.Id.Value));
+            foreach (ColonistState c in bare)
+            {
+                int had = PersonLook.OfOldKey(c.SeedKey, c.Id.Value);
+                bool fits = PersonLook.Female(had) == (SurvivorSeeds.IsWoman(c.Name) ?? PersonLook.Female(had));
+                foreach (ColonistState other in world.Colonists.Values)
+                    if (other != c && other.Outfit != ColonistState.NoOutfit && PersonLook.Body(other.Outfit) == PersonLook.Body(had) && Vec3.DistanceXZ(other.Position, c.Position) < PersonLook.Together) fits = false;
+                c.Outfit = fits ? had : LookFor(world, c);
+            }
         }
 
         public Structure FreeBed()

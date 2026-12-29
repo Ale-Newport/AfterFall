@@ -31,7 +31,7 @@ The survivors' clothes are tinted per instance by the palette's variant (five sh
 - Walkers of the crossings (`District.Outfit`) and survivors (`ColonistState.Outfit`, saved) get a body of the sex their first name says (`SurvivorSeeds.IsWoman`) that nobody within 60 m has, as long as there is one, then a tint of their own. It follows from the seed and the crossing, so walkers save nothing.
 - Drivers go by the number of their car, those of consecutive cars being different people, and keep it when they get out and run.
 - Mara Voss and Eli Brandt have theirs from the layout.
-- Games from before this keep no number: `PersonLook.OfOldKey` and `Read` give people with a name, and everybody already on the run, turned or dead, the one of three figures they had (looks 0 to 2 are those three). Only the nameless walkers at the crossings and the drivers of the traffic change, once.
+- Games from before this keep no number. Everybody already on the run, turned or dead has the one of three figures they had (`PersonLook.OfOldKey`, `Read`; looks 0 to 2 are those three). So have the living with a name, but only where it fits: `ColonySystem.DressOldPeople` gives whoever had the figure of the other sex, or the face of somebody within 60 m, another one when the game is loaded, and the next save keeps it. The nameless walkers at the crossings and the drivers of the traffic change, once.
 
 The gallery's picture `characters/_people` has all 35 in a grid.
 

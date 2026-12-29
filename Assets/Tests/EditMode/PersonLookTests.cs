@@ -144,20 +144,32 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
-        public void PeopleOfAnOldSaveLookAsTheyDidAndTheNextSaveKeepsIt()
+        public void PeopleOfAnOldSaveLookAsTheirNamesSayAndTheNextSaveKeepsIt()
         {
             GameSession g = StreetPanicTests.City(out _);
             Assert.Greater(g.World.Colonists.Count, 3);
-            ColonistState walker = g.World.Colonists.Values.First();
-            walker.SeedKey = "survivor:street:146500:706900";
+            // A settlement of them, all in one place, away from everybody else.
+            Vec3 home = g.World.Colonists.Values.First().Position + new Vec3(5000, 0, 0);
+            foreach (string name in new[] { "Mara Quill", "Eli Stone", "Vera Pike", "Jonas Reed", "Quinn Hale", "Rosa Lind" }) g.Colony.CreateSurvivor(name, home, null).Recruited = true;
+            Dictionary<EntityId, string> names = g.World.Colonists.ToDictionary(c => c.Key, c => c.Value.Name);
             JObject env = SaveSerializer.ParseObject(SaveSerializer.Serialize(g.World, "old", 1));
             foreach (JObject c in env["payload"]["World"]["Colonists"]) Assert.IsTrue(c.Remove("Outfit"));
             env["checksum"] = SaveSerializer.Checksum((JObject)env["payload"]);
             var warnings = new List<string>();
             WorldState old = SaveSerializer.Deserialize(env.ToString(), TestSupport.Content, warnings);
             Assert.IsEmpty(warnings);
+            Assert.AreEqual(names.Count, old.Colonists.Count);
+            int kept = 0;
             foreach (ColonistState c in old.Colonists.Values)
-                Assert.AreEqual(c.Id == walker.Id ? PersonLook.OfOldKey(walker.SeedKey, 0) : (int)(c.Id.Value % 3), c.Outfit, c.Name);
+            {
+                Assert.AreEqual(names[c.Id], c.Name, "The same people");
+                Assert.AreEqual(SurvivorSeeds.IsWoman(c.Name) ?? PersonLook.Female(c.Outfit), PersonLook.Female(c.Outfit), c.Name);
+                if (c.Outfit == PersonLook.OfOldKey(c.SeedKey, c.Id.Value)) kept++;
+            }
+            Assert.Greater(kept, 0, "Whoever the old figure fits still has it");
+            List<int> settled = old.Colonists.Values.Where(c => c.Recruited).Select(c => PersonLook.Body(c.Outfit)).ToList();
+            Assert.AreEqual(6, settled.Count);
+            Assert.AreEqual(6, settled.Distinct().Count(), "No two of them have one face");
             string a = SaveSerializer.Serialize(old, "new", 1), b = SaveSerializer.Serialize(SaveSerializer.Deserialize(a, TestSupport.Content, null), "new", 1);
             Assert.AreEqual(SaveSerializer.ParseObject(a)["payload"]["World"].ToString(), SaveSerializer.ParseObject(b)["payload"]["World"].ToString());
         }
