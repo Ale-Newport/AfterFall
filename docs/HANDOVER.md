@@ -14,7 +14,7 @@ Take AFTERFALL as far as it will go: production quality in the spirit of a big o
 
 ## Where the work stands
 
-The five repair branches have been integrated. Both C# compile checks, all 108 shader passes, lint, all 3,243 headless tests and all 303 Unity PlayMode tests passed. The first EditMode pass had 3,238 passes, two explicit skips and zero failures. The new player at `546d5302` includes the changes from reviewing the first valley run.
+The five repair branches have been integrated. The macOS player at `546d5302` passed the valley tour. Unity EditMode recorded 3,242 passes, two explicit skips and zero failures. The follow-up for the tent and the bus passed all 305 PlayMode tests. Both compile checks, all 108 shader passes, lint and all 3,243 headless tests passed.
 
 ## The plan
 
@@ -32,6 +32,8 @@ The five repair branches have been integrated. Both C# compile checks, all 108 s
 
 - [ ] Build and run all scene groups, the valley tour and both Unity suites: `.claude/handover/tools/full-check.sh <worktree> <folder>`. About four hours on a quiet Mac with the screen unlocked; single groups can be named.
 - [x] **Valley and region.** The clean macOS player at `546d5302` completed all 159 captures with zero failed checks and zero logged errors. The 25 previous failures did not recur. Verified the shelf, pump, match, fishing line, prize sheep, cabin, trunk, hood, tow, creative controls and Ashford crossing. The player kept focus in all nine timing windows.
+- [x] **Interior and street checks.** Checked the first ten groups. The 40 approach shots cover six home windows and eight shop windows at five distances under four lighting conditions. The old Kesselmouth check found road paint at all 671 points. The crafting sequence reclaimed three planks.
+- [ ] **Follow-up checks.** In the first twelve groups a sedan stood too far to one side for the bus, a colonist stood in the side of a tent, and a visible target at 2.1 m retained 7% of its contrast through a thinning cloud. Repeat the affected scenes in the windowed player after checking the fixes.
 - [ ] Look at every picture of what changed. The reports (`.claude/handover/reports/*.json`, field `lookAt`) say which picture shows what. First: buses by night and their driver, windows and shutters near and far, streets of Kesselmouth in the old region, feet of infected and colonists near the camera, hands in trunk, hood and glovebox, light of a blast indoors, leaves before the camera, dyed suits, the last bus leaving at Gullhaven at dawn.
 - [ ] Repair what is plain to a player, note the rest. No endless rounds: after this one, publish.
 - [ ] Frame times on a quiet machine (streets, driving, city at night, atmosphere, outbreak, horde, facades on Low, evacuation at night), into [BENCHMARKS.md](performance/BENCHMARKS.md). The last figures are older than these repairs, which touch terrain painting, wet reflections, car paint and the light of explosions.
