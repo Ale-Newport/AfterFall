@@ -160,7 +160,10 @@ namespace Afterfall.Domain.Outbreak
 
         public const double Never = -1000;
 
-        /// <summary>Whether the infected have left any mark on the people of the streets, with or without an outbreak.</summary>
+        /// <summary>
+        /// Whether anybody in the streets is out of their usual way and has to be saved, with or without an outbreak: afraid, struck
+        /// or gone, or a driver who makes room for a siren or a bus.
+        /// </summary>
         public bool Marked => People.Count > 0 || Drivers.Count > 0 || Scared.Count > 0 || Hidden.Count > 0 || Lying.Count > 0 || Gone.Count > 0 ||
             Restless.Count > 0 || ScreamAt > Never || System.Array.IndexOf(Taken, true) >= 0 || System.Array.IndexOf(Home, true) >= 0;
     }

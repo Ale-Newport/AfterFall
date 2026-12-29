@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.Vehicles;
 
 namespace Afterfall.Domain.World
 {
@@ -132,6 +133,8 @@ namespace Afterfall.Domain.World
                 foreach (Standing parked in _parked) car.YieldTo(parked.At, 1.95f + wide, 5.8f + more + parked.Overhang);
                 foreach (Car other in _running) car.YieldTo(other.Vehicle.Position, 1.8f + wide + other.Overwidth, 5.6f + more + other.Overhang);
                 foreach (Car other in _cars) car.YieldTo(other.Vehicle.Position, 1.8f + wide + other.Overwidth, 5.6f + more + other.Overhang);
+                foreach (Bus bus in _buses)
+                    if (bus.Near) car.YieldTo(bus.Vehicle.Position, 1.95f + wide, 5.8f + more + BusRun.HalfLength - FleetRules.PlainHalf);
                 foreach (District area in _near)
                 {
                     if (!area.Walking) continue;

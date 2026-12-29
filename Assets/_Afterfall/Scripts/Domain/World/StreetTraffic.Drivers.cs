@@ -209,6 +209,7 @@ namespace Afterfall.Domain.World
             Vec3 spot = car.Vehicle.Position + f * stretch + new Vec3(f.Z, 0, -f.X) * (KerbSide - car.Side);
             foreach (District area in _near)
                 if (area.BlockedBy(spot, car.Overhang)) return false;
+            if (AtBusStop(spot)) return false;
             // Both ends of it, too: a long one reaches round a corner of the house.
             Vec3 end = f * (car.HalfLength - car.HalfWidth);
             float wide = car.HalfWidth + .4f;
@@ -311,6 +312,8 @@ namespace Afterfall.Domain.World
             if (leaving) aside = KerbSide;
             else if (_infected.Count > 0 || _fall.People.Count > 0) aside = Around(car);
             if (_sirens.Count > 0 && !leaving) aside = GiveWay(car, aside, dt);
+            bool forBus = !leaving && !float.IsNaN(car.BusSide);
+            if (forBus) aside = car.BusSide;
             if (mood == DriverMood.Freeze || (leaving && car.Side > KerbSide * .45f)) Halt(car, dt);
             foreach (Hazard z in _infected) car.YieldTo(z.At, 1.45f, 3.7f + car.Overhang);
             foreach (StreetPerson p in _fall.People)
@@ -326,7 +329,7 @@ namespace Afterfall.Domain.World
             n = Unsettle(car);
             n.Speed = car.Speed;
             // Quick while it rolls. A stopped car can still straighten up, or two that met nose to nose would never part.
-            float step = (float)dt * Math.Min(1.8f, .3f + (leaving ? .35f : .2f) * car.Speed);
+            float step = (float)dt * Math.Min(1.8f, (forBus ? .8f : .3f) + (leaving ? .35f : .2f) * car.Speed);
             float move = Math.Max(-step, Math.Min(step, aside - car.Side));
             float turn = dt > 0 ? (float)(Math.Atan2(move / dt, Math.Max(3.5f, car.Speed)) * 180 / Math.PI) : 0;
             car.Sliding = move != 0 || car.Lean != 0;

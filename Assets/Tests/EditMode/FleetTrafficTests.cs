@@ -133,6 +133,8 @@ namespace Afterfall.Tests.EditMode
                     {
                         g.World.Clock.Advance(0.25);
                         g.Traffic.Step(0.25);
+                        // As in the game: whoever jumped off the road before a bus walks on after a while, and the drivers wait for that.
+                        g.Traffic.Panic(0.25);
                         if (tick % 8 != 0) continue;
                         near.Clear();
                         near.AddRange(g.Traffic.Cars.Concat(g.Traffic.NearbyCars).Where(c => Vec3.DistanceXZ(c.Vehicle.Position, place) < 230f));

@@ -249,7 +249,12 @@ namespace Afterfall.Domain.World
             _world = world;
             _lastTick = world.Clock.ElapsedSeconds;
             _basin = world.Layout.Chunks as BasinWorld;
-            if (_basin == null || !_basin.HasHillside) return;
+            if (_basin == null) return;
+            foreach (TransitLine line in _basin.Lines)
+                if (line.IsBus) _buses.Add(new Bus(line));
+            // Planned while the world loads, not in its first frame.
+            foreach (Bus bus in _buses) bus.Line.Pose(0);
+            if (!_basin.HasHillside) return;
             var transferred = new HashSet<string>(StringComparer.Ordinal);
             foreach (var vehicle in world.Vehicles.Values) transferred.Add(vehicle.SeedKey);
             int slot = 0;
@@ -297,9 +302,12 @@ namespace Afterfall.Domain.World
 
         public void Step(double dt)
         {
-            if (_districts.Count == 0 || _world.Player == null) return;
+            if (_world.Player == null || (_districts.Count == 0 && _buses.Count == 0)) return;
             var eye = _world.Player.Position;
             double now = _world.Clock.ElapsedSeconds;
+            GatherObstacles(eye);
+            StepBuses(eye, now);
+            if (_districts.Count == 0) return;
             LocalStep(eye, now);
             // A distant car must still respect red. Otherwise streaming the crossing in the
             // walk phase can put an unsimulated car on top of a pedestrian. Keep the distant

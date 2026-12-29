@@ -71,7 +71,8 @@ namespace Afterfall.Tests.EditMode
         {
             GameSession g = City(out StreetTraffic.District area, OutbreakMode.Off);
             Assert.IsNull(g.Outbreak);
-            Assert.IsFalse(g.World.Outbreak.Marked);
+            Assert.IsEmpty(g.Traffic.People);
+            Assert.IsTrue(g.World.Outbreak.Drivers.Values.All(d => d.Mood == DriverMood.Calm), "At most somebody makes room for a bus");
             g.EmitNoise(g.Player.Position, 60, "gunshot");
             TestSupport.Run(g, 15);
             Assert.IsFalse(area.OnStreet);

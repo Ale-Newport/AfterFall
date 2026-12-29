@@ -130,12 +130,15 @@ namespace Afterfall.Domain.World
         private readonly struct Standing
         {
             internal readonly Vec3 At;
-            internal readonly float Overhang;
+            internal readonly float Overhang, Yaw, HalfWidth, HalfLength;
 
-            internal Standing(Vec3 at, float overhang)
+            internal Standing(VehicleState v)
             {
-                At = at;
-                Overhang = overhang;
+                At = v.Position;
+                Yaw = v.Yaw;
+                Overhang = FleetRules.Overhang(v.DefId);
+                HalfWidth = FleetRules.HalfWidth(v.DefId);
+                HalfLength = FleetRules.HalfLength(v.DefId);
             }
         }
 

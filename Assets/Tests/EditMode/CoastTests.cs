@@ -89,8 +89,10 @@ namespace Afterfall.Tests.EditMode
                 line.Locate(start + 7, v);
                 Assert.AreEqual(a, v.Position);
                 line.Locate(start + line.HalfPeriod, v);
-                Assert.Less(Vec3.DistanceXZ(v.Position, line.To.Position), line.From.Mode == "Ferry" ? 55 : 40, line.Key);
-                Assert.Less(Vec3.DistanceXZ(a, line.From.Position), line.From.Mode == "Ferry" ? 55 : 40, line.Key);
+                // A bus stands at the kerb, off the crossing that the stop may be at.
+                int near = line.From.Mode == "Ferry" ? 55 : line.IsBus ? 45 : 40;
+                Assert.Less(Vec3.DistanceXZ(v.Position, line.To.Position), near, line.Key);
+                Assert.Less(Vec3.DistanceXZ(a, line.From.Position), near, line.Key);
                 Assert.Greater(Vec3.DistanceXZ(v.Position, a), 500);
                 line.Locate(start + 2 * line.HalfPeriod, v);
                 Assert.AreEqual(a, v.Position);
@@ -113,9 +115,12 @@ namespace Afterfall.Tests.EditMode
                     }
                     else if (i % 10 == 0)
                     {
+                        // A train on the middle of its track, a bus between the kerbs (BusTests: in its lane), or a little over them
+                        // where it rounds a sharp corner and while it turns.
                         bool rail = line.From.Mode == "Rail";
+                        float over = line.IsBus && line.Pose(start + i * .5).Turning ? 1f : .3f;
                         Assert.IsTrue(layout.Roads.Any(r => r.Rail == rail && !r.FootOnly &&
-                            WorldLayout.DistanceToSegmentXZ(p.X, p.Z, r.Points[0], r.Points[1], out _) < .01f), line.Key);
+                            WorldLayout.DistanceToSegmentXZ(p.X, p.Z, r.Points[0], r.Points[1], out _) < (rail ? .01f : r.Width * .5f + over)), line.Key);
                     }
                 }
             }

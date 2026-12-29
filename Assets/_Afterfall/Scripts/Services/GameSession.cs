@@ -203,6 +203,7 @@ namespace Afterfall.Services
             ItemClock.Now = World.Clock.GameHours;
             Scheduler.Advance(dt);
             Traffic.Step(dt);
+            HeedBuses();
             if (World.Freight.Count > 0) UnloadFreight();
             Scheduler.StorePhases(World.TickPhases);
         }

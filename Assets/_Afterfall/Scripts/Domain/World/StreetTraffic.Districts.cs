@@ -197,36 +197,26 @@ namespace Afterfall.Domain.World
             return result;
         }
 
-        private void LoadDistricts(HashSet<string> transferred)
+        // Everything about the crossings that the survey fixes: no lights, walkers or cars yet.
+        private static District[] ReadCrossings(BinaryReader reader, out Signal[] heads, out int circuits)
         {
-            _localTime = _world.Clock.ElapsedSeconds;
-            using var stream = new MemoryStream(Convert.FromBase64String(string.Concat(CoastSignals.Data)));
-            using var reader = new BinaryReader(new DeflateStream(stream, CompressionMode.Decompress));
             int Read() => reader.ReadInt32();
             Vec3 Point() => new Vec3(Read() * .01f, 0, Read() * .01f);
-            var settled = new HashSet<string>();
-            foreach (var person in _world.Colonists.Values) settled.Add(person.SeedKey);
-            // Nor is anyone at their crossing who joined, left again and was lost to the infected.
-            settled.UnionWith(_world.Outbreak.Gone);
-            int groups = Read();
-            var heads = new Signal[Read()];
-            int count = Read(), h = 0;
-            for (int i = 0; i < groups; i++)
+            var areas = new District[Read()];
+            heads = new Signal[Read()];
+            circuits = Read();
+            int h = 0;
+            for (int i = 0; i < areas.Length; i++)
             {
                 var nodes = new Vec3[Read()];
                 for (int j = 0; j < nodes.Length; j++) nodes[j] = Point();
-                string survivor = "survivor:street:" + Coordinate(nodes[0]);
-                var area = new District
+                District area = areas[i] = new District
                 {
                     Nodes = nodes,
-                    Seed = _world.Seed,
                     Index = i,
-                    SurvivorKey = survivor,
-                    HasPedestrian = !settled.Contains(survivor),
                     A = Point(),
                     B = Point(),
                     Approaches = new Signal[Read()],
-                    Key = "commuter:walk:" + Coordinate(nodes[0]),
                     Offset = ((int)nodes[0].X * 5 + (int)nodes[0].Z * 7 + 11) % NorthbridgeJunction.Cycle
                 };
                 for (int j = 0; j < area.Approaches.Length; j++)
@@ -234,6 +224,39 @@ namespace Afterfall.Domain.World
                     {
                         Bar = Point(), Pole = Point(), Heading = Read() * .01f, Width = Read(), Phase = Read(), Group = i
                     };
+            }
+            return areas;
+        }
+
+        private static BinaryReader OpenSurvey() => new BinaryReader(new DeflateStream(
+            new MemoryStream(Convert.FromBase64String(string.Concat(CoastSignals.Data))), CompressionMode.Decompress));
+
+        /// <summary>The crossings of the hillside coast with their lights, for whoever plans a drive ahead: nobody walks at these.</summary>
+        internal static District[] Crossings(BasinWorld basin)
+        {
+            using BinaryReader reader = OpenSurvey();
+            District[] areas = ReadCrossings(reader, out _, out _);
+            foreach (District area in areas) area.PlaceLights(basin);
+            return areas;
+        }
+
+        private void LoadDistricts(HashSet<string> transferred)
+        {
+            _localTime = _world.Clock.ElapsedSeconds;
+            using BinaryReader reader = OpenSurvey();
+            int Read() => reader.ReadInt32();
+            Vec3 Point() => new Vec3(Read() * .01f, 0, Read() * .01f);
+            var settled = new HashSet<string>();
+            foreach (var person in _world.Colonists.Values) settled.Add(person.SeedKey);
+            // Nor is anyone at their crossing who joined, left again and was lost to the infected.
+            settled.UnionWith(_world.Outbreak.Gone);
+            District[] areas = ReadCrossings(reader, out Signal[] heads, out int count);
+            foreach (District area in areas)
+            {
+                area.Seed = _world.Seed;
+                area.SurvivorKey = "survivor:street:" + Coordinate(area.Nodes[0]);
+                area.HasPedestrian = !settled.Contains(area.SurvivorKey);
+                area.Key = "commuter:walk:" + Coordinate(area.Nodes[0]);
                 area.PlaceLights(_basin);
                 if (area.HasPedestrian && _world.TrafficDelays.TryGetValue(area.Key, out double phase) && phase < 2) area.Restore(phase);
                 _districts.Add(area);
@@ -306,7 +329,7 @@ namespace Afterfall.Domain.World
                     _people.Add(c.Position);
             foreach (var v in _world.Vehicles.Values)
                 if (Math.Abs(v.Position.X - eye.X) < 430 && Math.Abs(v.Position.Z - eye.Z) < 430)
-                    _parked.Add(new Standing(v.Position, FleetRules.Overhang(v.DefId)));
+                    _parked.Add(new Standing(v));
         }
 
         private bool Clear(District area)
@@ -314,7 +337,7 @@ namespace Afterfall.Domain.World
             foreach (var car in _running) if (area.BlockedBy(car.Vehicle.Position, car.Overhang)) return false;
             foreach (var car in _cars) if (area.BlockedBy(car.Vehicle.Position, car.Overhang)) return false;
             foreach (var parked in _parked) if (area.BlockedBy(parked.At, parked.Overhang)) return false;
-            return true;
+            return !BusBound(area);
         }
 
         private void ReservePassages(Car car)
@@ -370,6 +393,7 @@ namespace Afterfall.Domain.World
         {
             car.BrakeForDriver(now, dt);
             if (Vec3.DistanceXZ(eye, car.Vehicle.Position) > 250) return;
+            MindBuses(car, now, dt);
             if (_fall != null) Dodge(car, now, dt);
             float more = car.Overhang;
             car.YieldTo(eye, _world.Player.InVehicle ? 2.65f : 1.55f, more + (_world.Player.InVehicle ? 6.3f + Driven() : 4.2f));
@@ -398,7 +422,6 @@ namespace Afterfall.Domain.World
             FollowMains(now);
             FollowSurvivor(eye, dt);
             RefreshWindow(eye);
-            GatherObstacles(eye);
             foreach (var area in _near) area.Step(this, now, dt);
             if (_fall != null) StepOutbreak(eye, dt);
             if (_sirens.Count > 0) StepSirens(eye, dt);
