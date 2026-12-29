@@ -29,7 +29,11 @@ Shader "Afterfall/Character"
         [Normal] _DetailNormalMap("Unused", 2D) = "bump" {}
         [HideInInspector] _ClearCoatMask("Unused", Float) = 0
         [HideInInspector] _ClearCoatSmoothness("Unused", Float) = 0
-        _Surface("Unused", Float) = 0
+        // Brows and lashes: the texture only says how much hair there is, which is laid over the skin in the tint.
+        _Surface("Blended", Float) = 0
+        [HideInInspector] _SrcBlend("Source blend", Float) = 1
+        [HideInInspector] _DstBlend("Destination blend", Float) = 0
+        [HideInInspector] _ZWrite("Depth write", Float) = 1
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
     }
 
@@ -45,7 +49,8 @@ Shader "Afterfall/Character"
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
             Cull [_Cull]
-            ZWrite On
+            ZWrite [_ZWrite]
+            Blend [_SrcBlend] [_DstBlend], One [_DstBlend]
             Stencil
             {
                 Ref 1
@@ -81,6 +86,7 @@ Shader "Afterfall/Character"
             #include "AfterfallRooms.hlsl"
             #include "AfterfallGlare.hlsl"
             #include "AfterfallWet.hlsl"
+            #include "AfterfallAir.hlsl"
 
             // The rim of a body mirrors what stands behind it, not the sky, and the reflection probe holds nothing else: along a cheek or
             // an arm in the shade it would draw a white line. This much of it is too much; what a wall or the ground sends back is left.
@@ -109,6 +115,8 @@ Shader "Afterfall/Character"
 
                 SurfaceData surfaceData;
                 InitializeStandardLitSurfaceData(input.uv, surfaceData);
+                bool blended = _Surface > 0.5;
+                if (blended) surfaceData.albedo = _BaseColor.rgb;
                 InputData inputData;
                 InitializeInputData(input, surfaceData.normalTS, inputData);
                 // Where a normal faces away from the eye, as at the rim of a cheek or a sleeve or where the normal map leans over it, the
@@ -130,8 +138,13 @@ Shader "Afterfall/Character"
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
                 color.rgb = max(0.0h, color.rgb - CharacterRim(inputData, surfaceData));
                 color.rgb = AfterfallGlare(color.rgb, surfaceData.albedo, inputData.bakedGI);
+            #ifdef _ALPHATEST_ON
+                // Brows and lashes are drawn after the haze and the mist have been laid over the face under them.
+                if (blended) color.rgb = AfterfallThroughAir(color.rgb, inputData.positionWS, inputData.fogCoord, input.positionCS.xy);
+                else
+            #endif
                 color.rgb = AfterfallMixFog(color.rgb, inputData.positionWS, inputData.fogCoord);
-                color.a = 1.0h;
+                color.a = blended ? saturate(surfaceData.alpha) : 1.0h;
                 outColor = color;
             #ifdef _WRITE_RENDERING_LAYERS
                 outRenderingLayers = EncodeMeshRenderingLayer();

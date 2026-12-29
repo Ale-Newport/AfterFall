@@ -152,8 +152,8 @@ namespace Afterfall.Domain.AI
         /// <summary>Invoked when a zombie lands an attack on the player (damage already scaled by difficulty).</summary>
         public event Action<ZombieState, float> PlayerHit;
 
-        /// <summary>Invoked when a zombie lands an attack on a colonist (colonist id, damage).</summary>
-        public event Action<EntityId, float> ColonistHit;
+        /// <summary>Invoked when a zombie lands an attack on a colonist (colonist id, damage, where it stands).</summary>
+        public event Action<EntityId, float, Vec3> ColonistHit;
 
         public int AliveCount
         {

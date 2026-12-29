@@ -517,7 +517,7 @@ namespace Afterfall.Persistence
                     Activity = Enum.TryParse(cd.Activity, out ColonistActivity act) ? act : ColonistActivity.Idle, Status = cd.Status ?? "",
                     HomeBed = new EntityId(cd.HomeBed), MoveTarget = cd.MoveTarget, HasMoveTarget = cd.HasMoveTarget, Morale = cd.Morale, NextAssignAt = cd.NextAssignAt,
                     Striking = cd.Striking, SeedKey = cd.SeedKey ?? "", WantsItem = cd.WantsItem ?? "", WantsCount = cd.WantsCount, Story = cd.Story ?? "",
-                    Outfit = cd.Outfit ?? PersonLook.OfOldKey(cd.SeedKey ?? "", cd.Id),
+                    Outfit = cd.Outfit ?? ColonistState.NoOutfit,
                     Anchor = cd.Anchor, Anchored = cd.Anchored, MiserableHours = cd.MiserableHours, Leaving = cd.Leaving, HeardOnRadio = cd.HeardOnRadio,
                     GuardCooldown = cd.GuardCooldown ?? 0f, DiedAt = cd.DiedAt ?? 0.0, Fall = cd.Fall ?? BodyFall.Toppled, FellForward = cd.FellForward == true
                 };
@@ -531,6 +531,7 @@ namespace Afterfall.Persistence
                 c.RecentFailures.AddRange(cd.RecentFailures ?? new List<string>());
                 w.AddColonist(c);
             }
+            ColonySystem.DressOldPeople(w);
             foreach (JobDto jd in dto.Jobs ?? new List<JobDto>())
             {
                 if (!Enum.TryParse(jd.Type, out JobType type)) continue;

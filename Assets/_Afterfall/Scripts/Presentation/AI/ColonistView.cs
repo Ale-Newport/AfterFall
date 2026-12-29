@@ -179,6 +179,7 @@ namespace Afterfall.Presentation
                 if (Agent.enabled) Agent.enabled = false;
                 if (_hidden) Hide(false);
                 Fly(c, Time.deltaTime);
+                if (ColonySystem.KilledByInfected(c)) Rig.BleedOut(_gc.Blood, Time.deltaTime);
                 Rig.Animate(0f, false, true, Time.deltaTime);
                 return;
             }
@@ -252,6 +253,8 @@ namespace Afterfall.Presentation
             if (period == _posePeriod && (Time.frameCount + Id.Value) % period != 0 &&
                 _poseTime < (period == 2 ? .034f : .067f)) return;
             _posePeriod = period;
+            Rig.Fleeing = ColonySystem.IsFleeing(c);
+            Rig.Frightened = ColonySystem.IsAfraid(c);
             Rig.Animate(_poseDistance / _poseTime, c.Activity == ColonistActivity.Resting, true, _poseTime);
             _poseTime = _poseDistance = 0;
             if (c.Activity == ColonistActivity.Working && _speed < 0.2f) Rig.PlaySwingIfIdle();

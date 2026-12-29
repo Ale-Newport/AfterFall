@@ -27,6 +27,9 @@ namespace Afterfall.Presentation
             public int triangles;
             public int lod;
             public string[] expressions = Array.Empty<string>();
+
+            /// <summary>For the brows: the hair that goes with them (set when the manifest is loaded).</summary>
+            [NonSerialized] public string hair = "";
         }
 
         [Serializable]
@@ -122,6 +125,7 @@ namespace Afterfall.Presentation
             if (Manifests.TryGetValue(name, out Manifest m)) return m;
             var text = Resources.Load<TextAsset>(Folder + name);
             m = text != null ? JsonUtility.FromJson<Manifest>(text.text) : null;
+            if (m != null) MatchBrows(m);
             Manifests[name] = m;
             return m;
         }
@@ -149,6 +153,8 @@ namespace Afterfall.Presentation
             // A survivor's body has a face of sixteen thousand triangles: on an infected only close by, for a crowd is made of them.
             bool heavy = infected && manifest.role != "infected" && Lods;
             Renderer face = null, plain = null;
+            SkinnedMeshRenderer eyes = null;
+            var hair = new List<SkinnedMeshRenderer>();
             foreach (SkinnedMeshRenderer r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 if (!parts.TryGetValue(r.gameObject.name, out Part part) && !parts.TryGetValue(r.sharedMesh != null ? r.sharedMesh.name : "", out part))
@@ -157,6 +163,8 @@ namespace Afterfall.Presentation
                     continue;
                 }
                 r.sharedMaterial = MaterialFor(part, infected, tint);
+                if (part.kind == "eyes" && part.lod == 0) eyes = r;
+                if (part.kind == "hair") hair.Add(r);
                 if (infected && part.kind == "eyes") r.sharedMesh = FrontOf(r, go.transform.forward);
                 r.updateWhenOffscreen = false;
                 r.skinnedMotionVectors = false;
@@ -176,6 +184,8 @@ namespace Afterfall.Presentation
                 }
                 renderers?.Add(r);
             }
+            if (eyes != null)
+                foreach (SkinnedMeshRenderer r in hair) r.sharedMesh = ClearOfMouth(r, eyes, go.transform);
             // Distant characters draw their decimated parts (models built before LODs have none).
             if (far.Count > 0 && !Lods)
                 foreach (Renderer r in far)
@@ -201,19 +211,20 @@ namespace Afterfall.Presentation
 
         private static Material MaterialFor(Part part, bool infected, int tintIndex)
         {
-            // The infected's eyes glow like the procedural ones (the shared emissive material).
             if (infected && part.kind == "eyes") return Glowing();
             int tone = infected && part.kind == "skin" ? tintIndex >> ToneShift : 0;
             tintIndex = part.kind == "cloth" ? tintIndex & ((1 << ToneShift) - 1) : 0;
             // Who turned still wears what they wore: only the usual infected have dyes.
             string cloth = string.IsNullOrEmpty(part.living) || (infected && tintIndex >= DyeTint) ? part.albedo : part.living;
-            string key = $"{part.kind}:{cloth}:{part.normal}:{(infected ? 1 : 0)}:{tintIndex}{(tone > 0 ? ":" + tone : "")}";
+            string key = $"{part.kind}:{cloth}:{part.normal}:{(infected ? 1 : 0)}:{tintIndex}{(tone > 0 ? ":" + tone : "")}{part.hair}";
             if (Materials.TryGetValue(key, out Material m) && m != null) return m;
-            bool cutout = part.kind == "hair" || part.kind == "lashes";
+            if (part.kind == "lashes") return Materials[key] = Fine(part, infected, key);
+            bool cutout = part.kind == "hair";
             bool normal = !cutout && !string.IsNullOrEmpty(part.normal);
             Material template = cutout ? Base(ref _cutout, "AfterfallCharacterCutout") : normal ? Base(ref _normal, "AfterfallCharacterNormal") : Base(ref _opaque, "AfterfallCharacter");
             m = new Material(template) { name = "Character " + key, enableInstancing = true };
-            Texture2D dyed = infected || tintIndex == ArmyTint ? Dyed(part, tintIndex) : null, albedo = dyed != null ? dyed : Resources.Load<Texture2D>(Folder + cloth);
+            bool bitten = part.kind == "cloth" && tintIndex >= BiteTint && tintIndex < DyeTint;
+            Texture2D dyed = infected || bitten || tintIndex == ArmyTint ? Dyed(part, tintIndex) : null, albedo = dyed != null ? dyed : Resources.Load<Texture2D>(Folder + cloth);
             if (albedo != null) m.SetTexture("_BaseMap", albedo);
             if (normal)
             {
@@ -228,12 +239,20 @@ namespace Afterfall.Presentation
                 {
                     // Dark skin turns ashen instead of darker still.
                     case "skin": tint = SkinTones[tone] * (part.albedo.IndexOf("darkskinned", StringComparison.Ordinal) >= 0 ? 1.55f : 1f); smooth = 0.42f; break;
-                    case "cloth": tint = new Color(0.8f, 0.76f, 0.7f); smooth = 0.08f; break; // grime
+                    // Whoever has just turned has not lain in the dirt yet.
+                    case "cloth": tint = bitten ? Color.white : Grime; smooth = 0.08f; break;
                     case "hair": tint = new Color(0.7f, 0.68f, 0.64f); break;
                 }
             }
             // Dirt and blood are in the dyed textures already.
-            m.SetColor("_BaseColor", dyed != null ? new Color(0.94f, 0.92f, 0.89f) * (tintIndex >= UniformTint ? ClothTint(tintIndex) : Color.white) : tint * ClothTint(tintIndex));
+            m.SetColor("_BaseColor", dyed != null && !bitten ? new Color(0.94f, 0.92f, 0.89f) * (tintIndex >= UniformTint ? ClothTint(tintIndex) : Color.white) : tint * ClothTint(tintIndex));
+            if (bitten && dyed != null)
+            {
+                // Without the blood it is the dirt that tells whoever has turned from the living.
+                var stained = new BittenCloth { Material = m, Bloody = dyed, Clean = Resources.Load<Texture2D>(Folder + cloth), BloodyTint = ClothTint(tintIndex), CleanTint = (infected ? Grime : Color.white) * ClothTint(tintIndex) };
+                BittenCloths.Add(stained);
+                stained.Show(ShowsBites);
+            }
             m.SetFloat("_Smoothness", smooth);
             Materials[key] = m;
             return m;

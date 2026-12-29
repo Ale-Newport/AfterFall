@@ -9,7 +9,9 @@ using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Threats;
 using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
+using Afterfall.Persistence;
 using Afterfall.Services;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 
 namespace Afterfall.Tests.EditMode
@@ -255,6 +257,46 @@ namespace Afterfall.Tests.EditMode
                 Assert.AreEqual(one.Archetype, two.Archetype);
                 Assert.AreEqual(area.Look, OutbreakTests.Reload(g).World.Zombies.Values.Single(z => z.Look.Length > 0).Look);
             }
+        }
+
+        [Test]
+        public void ABiteIsToldWithItsPlaceAndIsStillToSeeAfterAReload()
+        {
+            GameSession g = City(out StreetTraffic.District area);
+            var struck = new List<PersonStruck>();
+            using (g.Events.Subscribe<PersonStruck>(struck.Add)) Bite(g, area);
+            PersonStruck bite = struck.Single();
+            Assert.IsTrue(bite.Down);
+            Assert.Greater(bite.Amount, 0);
+            Assert.Less(Vec3.DistanceXZ(bite.Position, area.Panic.At), 1.5f, "There is blood where they stood");
+            Assert.That(Vec3.DistanceXZ(bite.From, bite.Position), Is.InRange(.1f, 3f), "from the side of whoever bit them");
+            Assert.IsTrue(area.Panic.Bitten);
+            Assert.IsTrue(OutbreakTests.Reload(g).Traffic.Districts[area.Index].Panic.Bitten);
+
+            // A game that did not keep it: it follows from how they came to lie there.
+            foreach (bool hurt in new[] { false, true })
+            {
+                JObject file = SaveSerializer.ParseObject(SaveSerializer.Serialize(g.World, "old", 1));
+                foreach (JObject person in file["payload"]["World"]["Outbreak"]["People"].Children<JObject>())
+                {
+                    Assert.IsTrue(person.Remove("Bitten"));
+                    if (hurt) person["Hurt"] = true;
+                }
+                file["checksum"] = SaveSerializer.Checksum((JObject)file["payload"]);
+                WorldState old = SaveSerializer.Deserialize(file.ToString(), TestSupport.Content, new List<string>());
+                Assert.AreEqual(!hurt, old.Outbreak.People.Single(p => p.Key == area.Index).Bitten);
+            }
+        }
+
+        [Test]
+        public void TheDeadKeepTheBiteTheyDiedOf()
+        {
+            GameSession g = City(out StreetTraffic.District area);
+            g.World.Settings.Infection = InfectionMode.Off;
+            g.World.Zombies.Remove(Bite(g, area).Id);
+            for (int i = 0; i < 300 && !g.World.Corpses.Values.Any(c => c.Look == area.Look); i++) TestSupport.Run(g, .2);
+            Assert.IsTrue(g.World.Corpses.Values.Single(c => c.Look == area.Look).Bitten);
+            Assert.IsTrue(OutbreakTests.Reload(g).World.Corpses.Values.Single(c => c.Look == area.Look).Bitten);
         }
 
         [Test]

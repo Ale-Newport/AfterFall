@@ -281,6 +281,7 @@ namespace Afterfall.Presentation
                     _known = _there = true;
                     return false;
                 }
+                TransitFleet.ShowFear(_rig, p);
                 bool back = p.Mood == StreetMood.Return;
                 return Follow(there, p.At, there ? back && p.Path.Count > 1 : p.ToDoor, back && p.Timer > 0f ? 0f : p.Speed, p.Mood == StreetMood.Shelter, back && p.Timer > StreetTraffic.OutSeconds * .6f);
             }

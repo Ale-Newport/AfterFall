@@ -67,8 +67,20 @@ namespace Afterfall.Presentation
         /// <summary>How far an infected holds its mouth open at least (0..1).</summary>
         public float Gape { get; set; }
 
+        /// <summary>How afraid somebody of the living is (0..1): the brows drawn up over wide eyes, the mouth open for air, no smile, hardly a blink.</summary>
+        public float Fear { get; set; }
+
         /// <summary>The eyes stay shut and the face is at ease.</summary>
         public bool Asleep { get; set; }
+
+        /// <summary>The shares of the expressions in fear. The one that draws the brows narrows the eyes too, which less than no blink makes up for.</summary>
+        private const float FearBrow = 0.6f, FearOpen = 0.24f, FearEyes = 0.45f;
+
+        /// <summary>
+        /// How wide the jaw of an infected goes, and how much of the snarl is left then. The snarl opens the mouth as well: both in
+        /// full pushed the inside of the mouth out through the cheeks.
+        /// </summary>
+        private const float WidestJaw = 0.65f, SnarlAtWidest = 0.15f;
 
         /// <summary>How far the jaw of the dead hangs open.</summary>
         private float DeadOpen => _infected ? 0.3f : 0.25f;
@@ -92,7 +104,7 @@ namespace Afterfall.Presentation
                 if (_blinkT < 0f && _nextBlink <= 0f)
                 {
                     _blinkT = 0f;
-                    _nextBlink = (_pain > 0f ? 1f : 2f) + Random01() * 4f;
+                    _nextBlink = (_pain > 0f ? 1f : 2f + Fear * 2f) + Random01() * 4f;
                 }
                 if (_blinkT >= 0f)
                 {
@@ -100,6 +112,7 @@ namespace Afterfall.Presentation
                     blink = _blinkT < 0.07f ? _blinkT / 0.07f : _blinkT < 0.11f ? 1f : Mathf.Max(0f, 1f - (_blinkT - 0.11f) / 0.13f);
                     if (_blinkT > 0.24f) _blinkT = -1f;
                 }
+                if (!_infected) blink -= (1f - blink) * FearEyes * _painW * Fear;
             }
 
             float smile = 0f, pain = 0f, snarl = 0f, open = 0f;
@@ -109,7 +122,7 @@ namespace Afterfall.Presentation
                 // A standing snarl, a slow groan, and the jaw wide when lunging.
                 snarl = dead ? 0f : 0.45f + 0.15f * Mathf.Sin(_time * 0.9f);
                 open = dead ? DeadOpen : Mathf.Max(0f, Mathf.Sin(_time * 0.6f)) * 0.35f + (attacking ? 0.65f : 0f);
-                if (!dead) open = Mathf.Max(open, Gape);
+                if (!dead) open = Mathf.Min(Mathf.Max(open, Gape), WidestJaw);
             }
             else if (dead) open = DeadOpen;
             else if (!Asleep)
@@ -124,7 +137,12 @@ namespace Afterfall.Presentation
                 if (_smileHold > 0f)
                 {
                     _smileHold -= dt;
-                    smile = pain > 0f ? 0f : 0.65f;
+                    smile = pain > 0f || Fear > 0f ? 0f : 0.65f;
+                }
+                if (Fear > 0f)
+                {
+                    pain = Mathf.Max(pain, FearBrow * Fear);
+                    open = Fear * (FearOpen + 0.08f * Mathf.Sin(_time * 8.5f)); // panting
                 }
                 if (attacking) pain = Mathf.Max(pain, 0.35f); // effort
             }
@@ -155,7 +173,7 @@ namespace Afterfall.Presentation
                 Set(t.Renderer, t.Blink, _blink);
                 Set(t.Renderer, t.Smile, _smile);
                 Set(t.Renderer, t.Pain, _painW);
-                Set(t.Renderer, t.Snarl, _snarl);
+                Set(t.Renderer, t.Snarl, _snarl * Mathf.Lerp(1f, SnarlAtWidest, _open / WidestJaw));
                 Set(t.Renderer, t.Open, _open);
             }
         }

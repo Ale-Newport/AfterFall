@@ -65,7 +65,7 @@ namespace Afterfall.Presentation
                     r.Way = new StreetDoors.Passage(Doors, r.Body, r.Rig);
                     _runners.Add(p, r);
                 }
-                if (!r.Way.Follow(p, true)) Pose(r.Body, r.Rig, p, layout, origin, Doors, r.Way);
+                if (!r.Way.Follow(p, true)) Pose(r.Body, r.Rig, p, layout, origin, Doors, r.Way, _game.Blood);
             }
             _gone.Clear();
             foreach (KeyValuePair<StreetPerson, Runner> kv in _runners)
@@ -92,14 +92,26 @@ namespace Afterfall.Presentation
         /// <summary>The clothes and face of someone of the street, on the run, turned or dead.</summary>
         internal static HumanoidRig.Palette StreetLook(string look) => ColonistView.PaletteFor(PersonLook.Read(look));
 
+        /// <summary>What a body shows of what its person is afraid of, also on the way through a door (null: of nothing).</summary>
+        internal static void ShowFear(HumanoidRig rig, StreetPerson p)
+        {
+            bool flees = p != null && (p.Mood == StreetMood.Flee || p.Mood == StreetMood.Shelter);
+            rig.Fleeing = flees;
+            // The moment in which they have seen it and do not run yet, too.
+            rig.Frightened = flees || (p != null && (p.Mood == StreetMood.Cower || p.Mood == StreetMood.Alert));
+            rig.FleesFrom = flees ? p.Threat.ToUnity() : (Vector3?)null;
+        }
+
         /// <summary>Sets a body where its person is: standing, running, crouched, or lying in the street.</summary>
-        private static void Pose(Transform body, HumanoidRig rig, StreetPerson p, WorldLayout layout, Vector3 origin, StreetDoors doors, StreetDoors.Passage way)
+        private static void Pose(Transform body, HumanoidRig rig, StreetPerson p, WorldLayout layout, Vector3 origin, StreetDoors doors, StreetDoors.Passage way, BloodEffects blood)
         {
             Vec3 ground = layout.Ground(p.At.X, p.At.Z);
             // Up on the doorstep, and off it again.
             if (p.ToDoor ? p.Path.Count <= 1 : p.Mood == StreetMood.Return && p.Path.Count > 1) ground = new Vec3(ground.X, doors.StepAt(p.At, ground.Y), ground.Z);
             Vector3 to = ground.ToUnity() - origin;
             float dt = Time.deltaTime;
+            ShowFear(rig, p);
+            if (p.Bitten) rig.BleedOut(blood, dt);
             if (p.Mood == StreetMood.Rising)
             {
                 body.localPosition = to;
@@ -133,7 +145,7 @@ namespace Afterfall.Presentation
         private sealed partial class Intersection
         {
             /// <summary>Draws the walker while something other than the lights decides where they go. True when it did.</summary>
-            private bool ShowPanic(WorldLayout layout, Vector3 origin, StreetDoors doors)
+            private bool ShowPanic(WorldLayout layout, Vector3 origin, StreetDoors doors, BloodEffects blood)
             {
                 bool shown = _area.Shown;
                 StreetPerson p = _area.Panic;
@@ -148,10 +160,15 @@ namespace Afterfall.Presentation
                 bool passing = _last != null ? _way.Follow(_last, shown) : _way.Follow(shown, default, false, 0f, false);
                 bool drawn = shown || passing;
                 if (Walker.gameObject.activeSelf != drawn) Walker.gameObject.SetActive(drawn);
-                if (shown && p == null && !passing) return false;
+                if (shown && p == null && !passing)
+                {
+                    // Their day goes on, sometimes straight from where they ran or crouched.
+                    ShowFear(_rig, null);
+                    return false;
+                }
                 // Whatever happens next, their place at the crossing has to be set again.
                 _progress = -1;
-                if (shown && !passing) Pose(Walker, _rig, p, layout, origin, doors, _way);
+                if (shown && !passing) Pose(Walker, _rig, p, layout, origin, doors, _way, blood);
                 return true;
             }
 

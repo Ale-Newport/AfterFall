@@ -242,12 +242,16 @@ namespace Afterfall.Presentation
                 Splash(wall, Vector3.down, size * Mathf.Lerp(1.1f, 0.6f, wall.distance * 0.5f), wall.distance < 1.1f && strength > 0.45f ? BloodAtlas.Run : BloodAtlas.Spray);
         }
 
-        /// <summary>A pool that spreads under a body lying at <paramref name="at"/>.</summary>
-        public void Pool(Vector3 at)
+        /// <summary>
+        /// A pool that spreads under a body lying at <paramref name="at"/>. False while it is too far away to be seen: only then is
+        /// there any use in asking again.
+        /// </summary>
+        public bool Pool(Vector3 at)
         {
             Gore gore = _gc.Settings.Gore;
-            if (gore == Gore.Off || _mesh == null || (at - _gc.CameraRig.ViewTransform.position).sqrMagnitude > SeenFrom * SeenFrom) return;
-            if (!Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out RaycastHit floor, 2.5f, Layers.SolidMask, QueryTriggerInteraction.Ignore) || !Takes(floor.collider)) return;
+            if (_mesh == null || (at - _gc.CameraRig.ViewTransform.position).sqrMagnitude > SeenFrom * SeenFrom) return false;
+            if (gore == Gore.Off) return true;
+            if (!Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out RaycastHit floor, 2.5f, Layers.SolidMask, QueryTriggerInteraction.Ignore) || !Takes(floor.collider)) return true;
             Settle();
             Vector3 local = transform.InverseTransformPoint(floor.point);
             float cell = gore == Gore.Full ? Random.Range(0.78f, 1f) * PoolCell : 0.45f;
@@ -260,7 +264,7 @@ namespace Afterfall.Presentation
                 p.Grown = Mathf.Min(p.Grown, 0.8f);
                 p.Left = 1f;
                 Show(i);
-                return;
+                return true;
             }
             // On a slope it runs down; on the level it lies any way round.
             Vector3 down = Vector3.ProjectOnPlane(Vector3.down, floor.normal);
@@ -270,6 +274,7 @@ namespace Afterfall.Presentation
             _stains[made].Grown = 0.06f;
             _stains[made].Over = Uneven(floor, cell * 0.4f, _stains[made].Over);
             Show(made);
+            return true;
         }
 
         /// <summary>How far a pool of this radius has to reach over its middle to lie on all of the ground there.</summary>

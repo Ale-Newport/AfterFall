@@ -31,7 +31,7 @@ namespace Afterfall.Presentation
             Hem(b, torso.Girth(under), Sculpt.Shade(orange, 0.75f));
             foreach (float side in new[] { -1f, 1f })
             {
-                TorsoShape.Band over = torso.Round(new Vector2(side * torso.StrapX, top), new Vector2(side * torso.StrapX, under - 0.015f));
+                TorsoShape.Band over = torso.Round(new Vector2(side * torso.StrapX, top), new Vector2(side * torso.StrapX, under - 0.015f), StrapHalf);
                 Webbing(b, over, 0.047f, VestOff, orange);
                 Webbing(b, over, 0.017f, VestOff + 0.003f, silver);
             }

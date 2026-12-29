@@ -8,6 +8,9 @@ namespace Afterfall.Presentation
         // Half the thickness of a strap, and how far its middle is off the cloth.
         private const float StrapThick = 0.004f, StrapOff = 0.005f;
 
+        /// <summary>Half the width of a backpack's strap.</summary>
+        private const float StrapHalf = 0.021f;
+
         /// <summary>
         /// The straps of a worn bag, pulled tight over the clothes of a character model, and the satchel that hangs from a sling
         /// when no model of the bag itself is on the back. Cached per model and colour.
@@ -28,20 +31,20 @@ namespace Afterfall.Presentation
                 for (int s = 0; s < 2; s++)
                 {
                     float sx = s == 0 ? -1f : 1f;
-                    TorsoShape.Band band = torso.Round(new Vector2(sx * x, top), new Vector2(sx * (side - 0.004f), low));
-                    Strap(leather, band, 0.021f, strap, true);
+                    TorsoShape.Band band = torso.Round(new Vector2(sx * x, top), new Vector2(sx * (side - 0.004f), low), StrapHalf);
+                    Strap(leather, band, StrapHalf, strap, true);
                     leather.Color = metal;
                     int at = Front(band, top - 0.28f);
                     if (at >= 0) Buckle(leather, band.Points[at], band.Normals[at], 0.03f);
                     at = Front(band, top - 0.15f);
                     if (at >= 0) chest[s] = band.Points[at];
                 }
-                Strap(leather, torso.Across(top - 0.15f, chest[0].x, chest[1].x), 0.009f, strap, false);
+                Strap(leather, torso.Across(top - 0.15f, chest[0].x, chest[1].x, 0.009f), 0.009f, strap, false);
             }
             else if (kind == HumanoidRig.PackStraps.Across)
             {
                 float low = top - 0.5f;
-                Strap(leather, torso.Round(new Vector2(x, top), new Vector2(-(Side(torso, low) - 0.004f), low)), 0.017f, Sculpt.Shade(cloth, 0.6f), true);
+                Strap(leather, torso.Round(new Vector2(x, top), new Vector2(-(Side(torso, low) - 0.004f), low), 0.017f), 0.017f, Sculpt.Shade(cloth, 0.6f), true);
                 if (satchel)
                 {
                     // Behind the left hip, clear of the hand, flat against the clothes.

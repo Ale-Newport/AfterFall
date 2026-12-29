@@ -150,8 +150,29 @@ namespace Afterfall.Domain.Colony
         {
             var around = new List<int>();
             foreach (ColonistState other in world.Colonists.Values)
-                if (Vec3.DistanceXZ(other.Position, c.Position) < PersonLook.Together) around.Add(other.Outfit);
+                if (other != c && other.Outfit != ColonistState.NoOutfit && Vec3.DistanceXZ(other.Position, c.Position) < PersonLook.Together) around.Add(other.Outfit);
             return PersonLook.Choose(c.SeedKey.Length > 0 ? c.SeedKey : c.Name, SurvivorSeeds.IsWoman(c.Name), around);
+        }
+
+        /// <summary>
+        /// Looks for the people of a game that kept none (<see cref="ColonistState.NoOutfit"/>). They had one of three figures by
+        /// their number, whatever their name said and whoever stood beside them. Each keeps it where it fits; the others are
+        /// given one as if they were new.
+        /// </summary>
+        public static void DressOldPeople(WorldState world)
+        {
+            var bare = new List<ColonistState>();
+            foreach (ColonistState c in world.Colonists.Values)
+                if (c.Outfit == ColonistState.NoOutfit) bare.Add(c);
+            bare.Sort((a, b) => a.Id.Value.CompareTo(b.Id.Value));
+            foreach (ColonistState c in bare)
+            {
+                int had = PersonLook.OfOldKey(c.SeedKey, c.Id.Value);
+                bool fits = PersonLook.Female(had) == (SurvivorSeeds.IsWoman(c.Name) ?? PersonLook.Female(had));
+                foreach (ColonistState other in world.Colonists.Values)
+                    if (other != c && other.Outfit != ColonistState.NoOutfit && PersonLook.Body(other.Outfit) == PersonLook.Body(had) && Vec3.DistanceXZ(other.Position, c.Position) < PersonLook.Together) fits = false;
+                c.Outfit = fits ? had : LookFor(world, c);
+            }
         }
 
         public Structure FreeBed()
@@ -507,8 +528,8 @@ namespace Afterfall.Domain.Colony
             bool work = false;
             if (threat)
             {
-                doing = "Hiding from the infected";
-                going = "Running back to their hideout";
+                doing = Hiding;
+                going = Homewards;
             }
             else if (_world.Clock.IsNight)
             {
@@ -993,7 +1014,7 @@ namespace Afterfall.Domain.Colony
             }
             if (threat == null)
             {
-                if (c.Status == "Fleeing from the infected!") c.Status = "Safe again";
+                if (c.Status == Fleeing) c.Status = "Safe again";
                 return false;
             }
             if (c.CurrentJob.IsValid && _world.Jobs.TryGetValue(c.CurrentJob, out Job j)) Fail(c, j, "fled from the infected");
@@ -1006,21 +1027,31 @@ namespace Afterfall.Domain.Colony
             c.HasMoveTarget = true;
             Movement.Step(c, WalkSpeed * 1.5f, 0.5f, dt);
             c.Activity = ColonistActivity.Moving;
-            c.Status = "Fleeing from the infected!";
+            c.Status = Fleeing;
             return true;
         }
 
-        public void DamageColonist(EntityId id, float amount, string source)
+        /// <summary>A blow of the infected standing at <paramref name="from"/>.</summary>
+        public void Bite(EntityId id, float amount, Vec3 from)
         {
-            if (!_world.Colonists.TryGetValue(id, out ColonistState c) || c.Activity == ColonistActivity.Down) return;
+            if (!_world.Colonists.TryGetValue(id, out ColonistState c)) return;
+            Vec3 stood = c.Position;
+            if (DamageColonist(id, amount, TheInfected)) _bus?.Publish(new PersonStruck(stood, from, amount, c.Activity == ColonistActivity.Down));
+        }
+
+        /// <summary>Hurts one of the living; false when nothing has reached them.</summary>
+        public bool DamageColonist(EntityId id, float amount, string source)
+        {
+            if (!_world.Colonists.TryGetValue(id, out ColonistState c) || c.Activity == ColonistActivity.Down) return false;
             // The arms were up already when the door closed: they come down on the door.
-            if (!c.Recruited && IsHidden(c)) return;
+            if (!c.Recruited && IsHidden(c)) return false;
             if (SurvivalRules.Damage(c.Vitals, amount))
             {
                 if (Streets != null && !c.Recruited && c.SeedKey.Length > 0) Caught(c, source);
                 else Down(c, source);
             }
             else if (c.Recruited) MoraleRules.Remember(c, $"attacked by {source}", -6f, _world.Clock.ElapsedSeconds, _world.Clock.SecondsPerGameHour, 6f);
+            return true;
         }
 
         // ================================================================== planning

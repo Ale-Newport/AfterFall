@@ -95,6 +95,18 @@ namespace Afterfall.Presentation
             PlaceCamera(gc, wide, look0, 55);
             yield return null;
             yield return Capture("outbreak_running_wide");
+            // Whoever runs looks over the shoulder now and then: from the side, in the moment it happens.
+            HumanoidRig glancing = null;
+            Vector3 there = heart.ToUnity();
+            yield return Watch(gc, () => (glancing = Object.FindObjectsByType<HumanoidRig>(FindObjectsSortMode.None).Where(r => r.LooksBack && Flat(r.transform.position - there).magnitude < 60f)
+                .OrderBy(r => Flat(r.transform.position - there).magnitude).FirstOrDefault()) != null, 8);
+            Check(glancing != null, "Somebody who runs looks back at them");
+            if (glancing != null)
+            {
+                Vector3 runner = glancing.transform.position + Vector3.up;
+                PlaceCamera(gc, EyeFor(gc, runner, 3.4f, 1.6f, glancing.transform.eulerAngles.y + 60f), runner, 50);
+                yield return Capture("outbreak_looking_back");
+            }
             yield return StreetDoorIn(gc, heart);
 
             // ---- someone caught: by the infected, or else struck for the picture where there is somebody to see
@@ -121,6 +133,7 @@ namespace Afterfall.Presentation
                 yield return Seconds(.4f);
                 yield return Capture("outbreak_caught");
                 yield return Watch(gc, () => game.Now - fell > 4, 10);
+                Check(gc.Settings.Gore == Gore.Off || gc.Blood.SplatsShown > 0, $"There is blood where they were caught ({gc.Blood.SplatsShown} stains)");
                 yield return Capture("outbreak_lying");
 
                 game.EmitNoise(area.A, 80, "gunshot");
@@ -140,6 +153,7 @@ namespace Afterfall.Presentation
                 {
                     yield return Watch(gc, () => false, 1.5f);
                     Line("Turned: " + Around(gc, turned.Position));
+                    Check(gc.Settings.Gore == Gore.Off || gc.Sync.ZombieViewOf(turned.Id)?.Rig.Bitten == true, "The blood of the bite is on the clothes they turned in");
                     Vector3 stands = turned.Position.ToUnity() + Vector3.up;
                     PlaceCamera(gc, EyeFor(gc, stands, 3.6f, 1.6f, turned.Yaw), stands, 48);
                     yield return null;

@@ -558,8 +558,10 @@ namespace Afterfall.Presentation
                 _body.localRotation = _lieTilt * Quaternion.Euler(2f, 0f, 0f);
                 _chest.localRotation = Quaternion.Euler(20f, -8f, 4f);
                 _head.localRotation = Quaternion.Euler(-8f, 10f, 4f);
-                LayLimb(_legL, _shinL, At(-0.15f, 0.06f, 0.08f), up - right * 0.35f, true);
-                LayLimb(_legR, _shinR, At(0.17f, -0.02f, 0.08f), up + right * 0.35f, true);
+                // In a skirt with the knees together: between two that fall apart its hem would hang down in shreds.
+                float apart = _skirt ? 0.02f : 0.35f;
+                LayLimb(_legL, _shinL, At(_skirt ? -0.08f : -0.15f, _skirt ? 0.03f : 0.06f, 0.08f), up - right * apart, true);
+                LayLimb(_legR, _shinR, At(_skirt ? 0.08f : 0.17f, _skirt ? 0f : -0.02f, 0.08f), up + right * apart, true);
                 _footL.localRotation = _footR.localRotation = Quaternion.Euler(-6f, 0f, 0f);
                 LayLimb(_armR, _foreR, At(0.34f, -0.72f, 0.04f), -ahead, false);
                 LayLimb(_armL, _foreL, At(-0.3f, -0.14f, 0.44f), -right - up, false);

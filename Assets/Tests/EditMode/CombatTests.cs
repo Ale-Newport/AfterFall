@@ -104,7 +104,7 @@ namespace Afterfall.Tests
             ZombieState z = s.Zombies.Spawn(c.Position + new Vec3(1.2f, 0f, 0f), "wanderer", new DeterministicRandom(1));
             z.Yaw = -90f;
             var hurt = new List<EntityId>();
-            s.Zombies.ColonistHit += (id, dmg) => hurt.Add(id);
+            s.Zombies.ColonistHit += (id, dmg, from) => hurt.Add(id);
             s.Zombies.Tick(0.1);
             Assert.AreEqual(c.Id, z.WindUpTarget);
             Assert.IsEmpty(hurt);

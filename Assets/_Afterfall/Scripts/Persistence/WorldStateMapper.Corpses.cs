@@ -17,6 +17,7 @@ namespace Afterfall.Persistence
         public float Yaw { get; set; }
         public BodyFall? Fall { get; set; }
         public bool? OnFace { get; set; }
+        public bool? Bitten { get; set; }
         public double DiedAt { get; set; }
         public string Place { get; set; }
         public bool? Searched { get; set; }
@@ -77,7 +78,7 @@ namespace Afterfall.Persistence
                     dto.Corpses.Add(new CorpseDto
                     {
                         Id = c.Id.Value, Kind = Said(c.Kind), Look = Said(c.Look), Name = Said(c.Name), Position = c.Position, Yaw = c.Yaw,
-                        Fall = c.Fall != BodyFall.Toppled ? c.Fall : (BodyFall?)null, OnFace = c.OnFace ? true : (bool?)null, DiedAt = c.DiedAt, Place = Said(c.Place),
+                        Fall = c.Fall != BodyFall.Toppled ? c.Fall : (BodyFall?)null, OnFace = c.OnFace ? true : (bool?)null, Bitten = c.Bitten ? true : (bool?)null, DiedAt = c.DiedAt, Place = Said(c.Place),
                         Searched = c.Searched ? true : (bool?)null, Contents = ToDto(c.Contents), Held = c.Held ? true : (bool?)null,
                         FireLeft = c.FireLeft > 0f ? c.FireLeft : (float?)null
                     });
@@ -100,9 +101,10 @@ namespace Afterfall.Persistence
                     w.AddCorpse(new CorpseState
                     {
                         Id = new EntityId(c.Id), Kind = c.Kind ?? "", Look = c.Look ?? "", Name = c.Name ?? "", Position = c.Position, Yaw = c.Yaw,
-                        Fall = c.Fall ?? BodyFall.Toppled, OnFace = c.OnFace ?? false, DiedAt = c.DiedAt, Place = c.Place ?? "", Searched = c.Searched ?? false,
+                        Fall = c.Fall ?? BodyFall.Toppled, OnFace = c.OnFace ?? false, Bitten = c.Bitten ?? false, DiedAt = c.DiedAt, Place = c.Place ?? "", Searched = c.Searched ?? false,
                         Contents = FromDto(c.Contents, content, null, warnings), Held = c.Held ?? false, FireLeft = c.FireLeft ?? 0f
                     });
+            CorpseRules.DressOldDead(w);
             foreach (GraveDto g in dto.Graves ?? new List<GraveDto>())
                 if (g != null) w.Graves.Add(new GraveState { Position = g.Position, Yaw = g.Yaw, Kind = g.Kind, MadeAt = g.MadeAt });
             foreach (GasDto g in dto.Gas ?? new List<GasDto>())

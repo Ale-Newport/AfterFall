@@ -223,6 +223,7 @@ namespace Afterfall.Presentation
             Ui.ApplyScale(Settings.UiScale);
             AudioListener.volume = Settings.MasterVolume;
             if (_game != null && _game.CameraRig != null) _game.CameraRig.ApplySettings(Settings);
+            CharacterModels.ShowsBites = Settings.Gore != Gore.Off;
             if (Ui.OnMainMenu) RefreshBackdrop();
         }
 

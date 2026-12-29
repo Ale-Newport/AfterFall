@@ -4,6 +4,7 @@ using Afterfall.Domain.AI;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Corpses;
+using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Threats;
@@ -51,6 +52,8 @@ namespace Afterfall.Services
             _s.Events.Publish(new StreetSound(clip, at));
         }
 
+        public void Bite(Vec3 at, Vec3 from, float damage) => _s.Events.Publish(new PersonStruck(at, from, damage, true));
+
         public bool Seen(Vec3 at) => _s.PlaceInView?.Invoke(at + new Vec3(0, 1, 0)) == true;
 
         public bool? LetsIn(string door)
@@ -81,6 +84,7 @@ namespace Afterfall.Services
             CorpseState body = CorpseRules.Of(World.Ids.Allocate(), person.Look, at, person.Yaw, World);
             body.Fall = person.Fall;
             body.OnFace = person.OnFace;
+            body.Bitten = person.Bitten;
             World.AddCorpse(body);
         }
 

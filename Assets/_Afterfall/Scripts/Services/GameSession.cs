@@ -57,7 +57,7 @@ namespace Afterfall.Services
             Colony.SettlementPowered = SettlementPowered;
             City = new CityInteriors(this);
             Routes = new RoutePlanner(this);
-            Zombies.ColonistHit += (id, dmg) => Colony.DamageColonist(id, dmg, "the infected");
+            Zombies.ColonistHit += (id, dmg, from) => Colony.Bite(id, dmg, from);
             Colony.DamageZombie = (id, amount, from) => Zombies.Damage(id, amount, from);
             Farming = new Afterfall.Domain.Farming.FarmingSystem(World, Content, Events, Tech);
             Colony.Farming = Farming;

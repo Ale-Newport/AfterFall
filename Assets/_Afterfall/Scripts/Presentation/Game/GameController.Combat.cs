@@ -57,6 +57,8 @@ namespace Afterfall.Presentation
             _subscriptions.Add(Session.Events.Subscribe<InfectedStruck>(OnInfectedStruck));
             _subscriptions.Add(Session.Events.Subscribe<ZombieKilled>(e => StartCoroutine(PoolUnder(e.ZombieId, e.Position))));
             _subscriptions.Add(Session.Events.Subscribe<PlayerDamaged>(OnPlayerHurt));
+            _subscriptions.Add(Session.Events.Subscribe<PersonStruck>(OnPersonStruck));
+            CharacterModels.ShowsBites = Settings.Gore != Gore.Off;
             _subscriptions.Add(Session.Events.Subscribe<DeviceWentOff>(OnDeviceWentOff));
             InitializeGunplay();
             Blood = BloodEffects.Create(this);
@@ -496,6 +498,14 @@ namespace Afterfall.Presentation
             ZombieView view = Sync.ZombieViewOf(id);
             while (view != null && view.Id.Equals(id) && view.Thrown) yield return null;
             Blood.Pool(view != null ? view.Rig.ChestPosition : fell.ToUnity() + Vector3.up * 0.2f);
+        }
+
+        /// <summary>An infected has hit or bitten one of the living. The pool under a body comes with the body (<see cref="HumanoidRig.BleedOut"/>).</summary>
+        private void OnPersonStruck(PersonStruck e)
+        {
+            Vector3 along = (e.Position - e.From).ToOffset();
+            along.y = 0f;
+            Blood.Hit(e.Position.ToUnity() + Vector3.up * 1.35f, along, e.Down ? 0.9f : Mathf.Clamp(e.Amount / 45f, 0.15f, 0.6f));
         }
 
         private void OnPlayerHurt(PlayerDamaged d)

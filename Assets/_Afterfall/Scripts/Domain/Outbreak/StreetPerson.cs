@@ -80,6 +80,9 @@ namespace Afterfall.Domain.Outbreak
         /// <summary>Knocked down by a car and not dead of it: they get up as themselves, and run.</summary>
         public bool Hurt { get; set; }
 
+        /// <summary>The infected had them: there is blood on their clothes for as long as anything is left of them.</summary>
+        public bool Bitten { get; set; }
+
         /// <summary>What brought them down, and whether they lie on their face: their body lies the same way.</summary>
         public BodyFall Fall { get; set; }
 
@@ -182,6 +185,9 @@ namespace Afterfall.Domain.Outbreak
     {
         /// <summary>A sound people make; with a radius above zero the infected hear it too.</summary>
         void Cry(string clip, Vec3 at, float noise, string source);
+
+        /// <summary>An infected's bite has landed on somebody standing <paramref name="at"/>.</summary>
+        void Bite(Vec3 at, Vec3 from, float damage);
 
         /// <summary>Whether a body may get up as one of the infected there (never next to the survivor's base).</summary>
         bool CanRise(Vec3 at);

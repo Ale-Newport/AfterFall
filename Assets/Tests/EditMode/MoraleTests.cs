@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.World;
@@ -254,6 +255,42 @@ namespace Afterfall.Tests
             TestSupport.Run(s, 200, 0.25);
             Assert.AreEqual(at.X, c.Position.X, 1e-4f);
             Assert.AreEqual(at.Z, c.Position.Z, 1e-4f);
+        }
+
+        [Test]
+        public void SurvivorsWithTheInfectedNear_RunHomeAndHide_AndAreSeenToBeAfraid()
+        {
+            GameSession s = TestSupport.NewSession(7070);
+            s.Threats.SpawningEnabled = false;
+            foreach (EntityId id in s.World.Zombies.Keys.ToList()) s.World.Zombies.Remove(id);
+            ColonistState c = s.World.Colonists.Values.First(x => !x.Recruited);
+            Vec3 hideout = c.Position;
+            while (s.World.Clock.IsNight || s.World.Clock.Hours24 > 12.0) s.World.Clock.Advance(600);
+            s.ReportPlayerTransform(hideout + new Vec3(30f, 0f, 0f), 0, new PlayerActivity());
+            TestSupport.Run(s, 1, 0.25);
+            Assert.IsTrue(c.Anchored);
+            Assert.IsFalse(ColonySystem.IsAfraid(c));
+
+            c.Position = hideout + new Vec3(0f, 0f, 9f);
+            ZombieState z = s.Zombies.Spawn(hideout + new Vec3(0f, 0f, 24f), "wanderer", new DeterministicRandom(1));
+            int ran = 0, hid = 0;
+            for (int i = 0; i < 60; i++)
+            {
+                // It has heard something and stays where it is.
+                z.Position = hideout + new Vec3(0f, 0f, 18f);
+                z.Mode = ZombieMode.Investigate;
+                TestSupport.Run(s, 0.25, 0.25);
+                Assert.IsTrue(ColonySystem.IsAfraid(c), c.Status);
+                if (ColonySystem.IsFleeing(c)) ran++;
+                else hid++;
+            }
+            Assert.Greater(ran, 3, "They run back");
+            Assert.Greater(hid, 10, "and hide there");
+            Assert.Less(Vec3.DistanceXZ(c.Position, hideout), 1.2f);
+
+            s.World.Zombies.Remove(z.Id);
+            TestSupport.Run(s, 1, 0.25);
+            Assert.IsFalse(ColonySystem.IsAfraid(c), c.Status);
         }
 
         [Test]

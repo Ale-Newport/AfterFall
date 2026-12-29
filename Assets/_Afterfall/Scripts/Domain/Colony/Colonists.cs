@@ -185,6 +185,9 @@ namespace Afterfall.Domain.Colony
         /// <summary>Their body and clothes (<see cref="AI.PersonLook"/>), the same for as long as there is anything left of them (saved).</summary>
         public int Outfit { get; set; }
 
+        /// <summary>An <see cref="Outfit"/> that has yet to be chosen: that of people from a game that kept none, while it is loaded.</summary>
+        public const int NoOutfit = -1;
+
         /// <summary>What a survivor asks for before joining ("" for nothing but a bed), and how many.</summary>
         public string WantsItem { get; set; } = "";
 
