@@ -652,6 +652,13 @@ namespace Afterfall.Presentation
                 yield return new WaitForSeconds(0.8f);
                 Check(s.InGas && s.Player.Vitals.Health < health, $"In it, breath is short: {s.Player.Vitals.Health:0.0} health, sickness {s.Player.Vitals.Sickness:0.0}");
                 yield return Still("bodies_59_in_the_gas");
+                // At Low nothing says how far off the survivor is: the gas has to know it.
+                int quality = QualitySettings.GetQualityLevel();
+                QualitySettings.SetQualityLevel(Array.IndexOf(QualitySettings.names, "Low"), true);
+                yield return new WaitForSeconds(0.3f);
+                yield return Still("bodies_59_in_the_gas_low");
+                QualitySettings.SetQualityLevel(quality, true);
+                yield return null;
             }
             else Line("The gas had thinned before the survivor could step into it");
             yield return Until(() => w.GasClouds.Count == 0, 12f);

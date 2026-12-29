@@ -8,6 +8,8 @@ Shader "Afterfall/Gas"
         _BaseColor("Colour, and how much it hides at most", Color) = (0.6, 0.63, 0.27, 0.4)
         _Soft("Metres in which it fades towards what stands in it", Float) = 0.45
         _Depth("1 where there is a depth texture", Float) = 0
+        _Feet("Without one: where the survivor's feet are, and the height of the ground under the cloud", Vector) = (0, 0, 0, 0)
+        _Head("And the survivor's head", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -33,6 +35,8 @@ Shader "Afterfall/Gas"
                 half4 _BaseColor;
                 float _Soft;
                 float _Depth;
+                float4 _Feet;
+                float4 _Head;
             CBUFFER_END
 
             TEXTURE2D(_BaseMap);
@@ -81,6 +85,13 @@ Shader "Afterfall/Gas"
                 {
                     float behind = LinearEyeDepth(SampleSceneDepth(GetNormalizedScreenSpaceUV(input.positionCS)), _ZBufferParams);
                     alpha *= smoothstep(0.0, _Soft, behind - input.positionCS.w);
+                }
+                else
+                {
+                    // Nothing says what stands in it: it gives way round the survivor, whose place is known, and at the ground.
+                    float3 body = _Head.xyz - _Feet.xyz, off = input.positionWS - _Feet.xyz;
+                    off -= body * saturate(dot(off, body) / max(dot(body, body), 0.0001));
+                    alpha *= smoothstep(0.25, 0.25 + _Soft, length(off)) * smoothstep(0.0, _Soft, input.positionWS.y - _Feet.w);
                 }
                 alpha *= smoothstep(0.2, 1.3, input.positionCS.w);
                 // The card is turned to and fro: its own axes say how it bulges.
