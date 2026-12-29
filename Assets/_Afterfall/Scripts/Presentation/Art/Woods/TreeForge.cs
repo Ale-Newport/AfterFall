@@ -113,7 +113,9 @@ namespace Afterfall.Presentation.Art
                 right = Unit(right - way * Vector3.Dot(right, way), Vector3.UnitX);
                 Vector3 ahead = Vector3.Cross(way, right);
                 Vector2 swings = sway(i);
-                if (i > 0) along += (path[i] - path[i - 1]).Length();
+                // The rings of a limb are a metre apart: each answers for the half of the way to the next.
+                float before = i > 0 ? (path[i] - path[i - 1]).Length() : 0f, behind = i < rows - 1 ? (path[i + 1] - path[i]).Length() : 0f;
+                along += before;
                 for (int k = 0; k <= sides; k++)
                 {
                     float a = k * 6.2831853f / sides;
@@ -121,7 +123,7 @@ namespace Afterfall.Presentation.Art
                     float r = girth[i];
                     if (lumps > 0f) r *= 1f + lumps * (0.5f * MathF.Sin(a * 3f + 1.1f) + 0.35f * MathF.Sin(a * 5f + 2.3f)) * MathF.Exp(-along * 1.5f);
                     Vector3 p = path[i] + n * r;
-                    m.Add(p, n, shade(i, p, n), new Vector3(turns * k / sides, along, bark), swings, new Vector4(swings.X > 0f ? path[i] : p, 0f), Vector3.Zero);
+                    m.Add(p, n, shade(i, p, n), new Vector3(turns * k / sides, along, bark), swings, swings.X > 0f ? new Vector4(path[i], MathF.Max(before, behind) * 0.5f) : new Vector4(p, 0f), Vector3.Zero);
                 }
             }
             for (int i = 0; i < rows - 1; i++)
@@ -137,7 +139,7 @@ namespace Afterfall.Presentation.Art
             Vector3 tip = Unit(path[rows - 1] - path[rows - 2], Up);
             Vector3 point = path[rows - 1] + tip * girth[rows - 1] * 0.6f;
             Vector2 last = sway(rows - 1);
-            int middle = m.Add(point, tip, shade(rows - 1, path[rows - 1], tip), new Vector3(turns * 0.5f, along, bark), last, new Vector4(last.X > 0f ? path[rows - 1] : point, 0f), Vector3.Zero);
+            int middle = m.Add(point, tip, shade(rows - 1, path[rows - 1], tip), new Vector3(turns * 0.5f, along, bark), last, last.X > 0f ? new Vector4(path[rows - 1], (path[rows - 1] - path[rows - 2]).Length() * 0.5f) : new Vector4(point, 0f), Vector3.Zero);
             for (int k = 0; k < sides; k++) m.Face(end + k, middle, end + k + 1, tip);
         }
 

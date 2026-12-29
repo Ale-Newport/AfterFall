@@ -22,7 +22,12 @@ void BarkPoint(Attributes input, bool seen, out float3 positionWS, out float4 po
     float3 pivot = WoodsPivot();
     share = WoodsShare(pivot, _WoodFade);
     positionWS = TransformObjectToWorld(input.positionOS.xyz);
-    if (seen && input.sway.x > 0.0) AfterfallGiveWay(float4(input.foot.xyz, 0.0), float3(0.0, 0.0, 0.0), AfterfallClearViewTurn(input.sway.y), positionWS);
+    if (seen && input.sway.x > 0.0)
+    {
+        float3 middleWS = TransformObjectToWorld(input.foot.xyz);
+        float size = length(mul((float3x3)GetObjectToWorldMatrix(), float3(1.0, 0.0, 0.0)));
+        positionWS = lerp(middleWS, positionWS, AfterfallClearViewLeft(middleWS, input.foot.w * size, AfterfallClearViewTurn(input.sway.y)));
+    }
     positionWS = WoodsMove(positionWS, pivot, input.sway, 0.0);
     positionCS = WoodsHidden(share) ? AFTERFALL_NOWHERE : TransformWorldToHClip(positionWS);
 }

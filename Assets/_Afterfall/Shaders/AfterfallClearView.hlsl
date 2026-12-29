@@ -19,7 +19,8 @@ float AfterfallClearViewTurn(float phase)
 }
 
 // How much is left of a spray (1: all of it, 0: nothing), the same for all its corners. middleWS: its middle, reach: how far it
-// reaches from there; of a bough each ring is asked for by itself, and has no reach. turn: see above.
+// reaches from there; a ring of a bough reaches half the way to the next one, or what lies between two would hide the survivor
+// although neither ring does. turn: see above.
 float AfterfallClearViewLeft(float3 middleWS, float reach, float turn)
 {
     if (_AfterfallClearView.w <= 0.0) return 1.0;

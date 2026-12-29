@@ -18,7 +18,7 @@ namespace Afterfall.Presentation.Art
         public readonly List<Vector2> Sway = new List<Vector2>();
         /// <summary>
         /// The place into which a point draws back when it gives way to the camera (AfterfallClearView.hlsl): the foot of its spray, with
-        /// half the length of the spray in w, the middle of its bough, or its own place where it stays.
+        /// half the length of the spray in w, the middle of its bough, with half the way to the next ring in w, or its own place where it stays.
         /// </summary>
         public readonly List<Vector4> Feet = new List<Vector4>();
         /// <summary>The way a spray grows from its foot, of length 1; nothing for all else.</summary>

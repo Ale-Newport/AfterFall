@@ -93,6 +93,12 @@ namespace Afterfall.Tests
                 for (int i = 0; i < m.Points.Count; i++)
                     if (m.Sway[i].X <= 0f) Assert.AreEqual(m.Points[i], Foot(m, i), $"{name}: a point of the trunk");
                     else Assert.Less((m.Points[i] - Foot(m, i)).Length(), 0.6f, $"{name}: a bough as thick as a house");
+                // What lies between two rings is answered for by both of them, each for its half.
+                for (int i = 0; i < m.Triangles.Count; i++)
+                {
+                    int one = m.Triangles[i], next = m.Triangles[i % 3 == 2 ? i - 2 : i + 1];
+                    if (m.Sway[one].X > 0f && m.Sway[next].X > 0f) Assert.LessOrEqual((Foot(m, one) - Foot(m, next)).Length(), Math.Min(m.Feet[one].W, m.Feet[next].W) * 2f + 1e-3f, $"{name}: a piece of a bough that nobody answers for");
+                }
                 // The corners of a ring lie around the place they share.
                 foreach (var ring in Enumerable.Range(0, m.Points.Count).Where(i => m.Sway[i].X > 0f).GroupBy(i => m.Feet[i]))
                 {
@@ -128,6 +134,7 @@ namespace Afterfall.Tests
         public void TheTestAndTheShaderUseTheSameRule()
         {
             string code = Regex.Replace(Code("AfterfallClearView.hlsl"), @"\s+", " ");
+            StringAssert.Contains("AfterfallClearViewLeft(middleWS, input.foot.w * size, AfterfallClearViewTurn(input.sway.y))", Code("AfterfallWoodsBark.hlsl"));
             foreach (string line in new[]
             {
                 "return frac(phase * 0.618034);",
@@ -182,6 +189,71 @@ namespace Afterfall.Tests
             Assert.Greater(gone, 1000);
             Assert.Less(between, gone / 3);
             Assert.Greater(whole, gone);
+        }
+
+        /// <summary>
+        /// The camera looks steeply down on the survivor from between the limbs of an oak. The rings of a limb stand a metre apart: each
+        /// answers for the way to the next, or a piece between two rings that are both clear of the survivor would cross them.
+        /// </summary>
+        [TestCase(0)]
+        [TestCase(2)]
+        public void NoBoughOfAnOakCrossesTheSurvivor_SeenFromAbove(int variant)
+        {
+            TreeMesh m = TreeForge.Grow(TreeKind.Oak, variant, 0).Bark;
+            var boughs = new List<int>();
+            for (int i = 0; i < m.Triangles.Count; i += 3)
+                if (m.Sway[m.Triangles[i]].X > 0f && m.Sway[m.Triangles[i + 1]].X > 0f && m.Sway[m.Triangles[i + 2]].X > 0f) boughs.Add(i);
+            Assert.Greater(boughs.Count, 500);
+            const float pitch = 55f * (float)Math.PI / 180f;
+            var body = (from x in Enumerable.Range(-3, 7) from y in Enumerable.Range(1, 16) select new Vector3(x * 0.06f, y * 0.1f, 0f)).ToArray();
+            int places = 0, bare = 0, kept = 0;
+            float worst = 0f;
+            string at = "";
+            var now = new Vector3[m.Points.Count];
+            for (int place = 0; place < 4 * 13 * 13; place++)
+            {
+                float x = (place % 13 - 6) * 0.75f, z = (place / 13 % 13 - 6) * 0.75f, turned = place / 169 * (float)Math.PI / 2f;
+                if (x * x + z * z < 1f) continue;
+                // The survivor stands at x, z from the trunk; the camera looks ahead and down at them.
+                Vector3 stands = new Vector3(x, 0f, z), ahead = new Vector3((float)Math.Sin(turned), 0f, (float)Math.Cos(turned)), right = new Vector3(ahead.Z, 0f, -ahead.X);
+                Vector3 survivor = stands + new Vector3(0f, 1.1f, 0f), eye = stands + new Vector3(0f, 1.6f + 4.1f * (float)Math.Sin(pitch), 0f) - ahead * 4.1f * (float)Math.Cos(pitch);
+                for (int i = 0; i < now.Length; i++)
+                    now[i] = m.Sway[i].X > 0f ? Vector3.Lerp(Foot(m, i), m.Points[i], Left(Foot(m, i), m.Feet[i].W, Turn(m.Sway[i].Y), eye, survivor)) : m.Points[i];
+                // Only what comes near the line of sight can cross the body.
+                Vector3 sight = Vector3.Normalize(survivor - eye);
+                int[] close = boughs.Where(i =>
+                {
+                    Vector3 a = m.Points[m.Triangles[i]] - eye, b = m.Points[m.Triangles[i + 1]] - eye, c = m.Points[m.Triangles[i + 2]] - eye;
+                    return (a - sight * Vector3.Dot(a, sight)).Length() < 1.2f + Math.Max((a - b).Length(), (a - c).Length());
+                }).ToArray();
+                int before = 0, after = 0;
+                foreach (Vector3 part in body)
+                {
+                    Vector3 way = stands + right * part.X + Vector3.UnitY * part.Y - eye;
+                    if (close.Any(i => Crosses(eye, way, m.Points[m.Triangles[i]], m.Points[m.Triangles[i + 1]], m.Points[m.Triangles[i + 2]]))) before++;
+                    if (close.Any(i => Crosses(eye, way, now[m.Triangles[i]], now[m.Triangles[i + 1]], now[m.Triangles[i + 2]]))) after++;
+                }
+                places++;
+                if (before > 0) bare++;
+                kept += after;
+                if (after <= worst * body.Length) continue;
+                worst = after / (float)body.Length;
+                at = $"{x:0.0}, {z:0.0}, turned {place / 169 * 90}";
+            }
+            TestContext.WriteLine($"Oak {variant}: {bare} of {places} places have a bough before the survivor; {kept} rays still meet one, at most {worst:P0} of a body ({at})");
+            Assert.Greater(bare, 5, "the test looks at places where a bough is in the way");
+            Assert.AreEqual(0, kept, $"a bough crosses the survivor at {at}");
+        }
+
+        /// <summary>Whether the way from a point meets a triangle before its end (Moeller and Trumbore).</summary>
+        private static bool Crosses(Vector3 from, Vector3 way, Vector3 a, Vector3 b, Vector3 c)
+        {
+            Vector3 ab = b - a, ac = c - a, p = Vector3.Cross(way, ac);
+            float det = Vector3.Dot(ab, p);
+            if (Math.Abs(det) < 1e-9f) return false;
+            Vector3 s = from - a, q = Vector3.Cross(s, ab);
+            float u = Vector3.Dot(s, p) / det, v = Vector3.Dot(way, q) / det, t = Vector3.Dot(ac, q) / det;
+            return u >= 0f && v >= 0f && u + v <= 1f && t > 0f && t < 1f;
         }
 
         // ------------------------------------------------------------------ where it is asked for
