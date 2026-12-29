@@ -33,14 +33,9 @@ namespace Afterfall.Presentation.Art.Items
             Prim.RoundBox(m, Xf.Move(0f, h * 0.5f, 0f), w, h, d, 0.35f, ticking);
             for (int i = 0; i < 9; i++)
                 Prim.Box(m, Xf.Move(-w * 0.4f + i * w * 0.1f, h - 0.002f, 0f), 0.012f, 0.006f, d - 0.1f, stripe);
-            foreach (float y in new[] { h * 0.12f, h * 0.88f })
-            {
-                foreach (float s in Sides)
-                {
-                    Prim.Box(m, Xf.Move(s * (w * 0.5f - 0.004f), y, 0f), 0.01f, 0.012f, d - 0.08f, stripe.Darker(0.25f));
-                    Prim.Box(m, Xf.Move(0f, y, s * (d * 0.5f - 0.004f)), w - 0.08f, 0.012f, 0.01f, stripe.Darker(0.25f));
-                }
-            }
+            // Along the edges where the sides meet the top and the bottom.
+            foreach (int ring in new[] { 3, 5 })
+                Prim.Piping(m, Xf.Move(0f, h * 0.5f, 0f), w, h, d, 0.35f, ring, 0.006f, stripe.Darker(0.25f));
             for (int i = 0; i < 3; i++)
                 for (int k = 0; k < 6; k++)
                     Prim.Cylinder(m, Xf.Move(-w * 0.3f + i * w * 0.3f, h - 0.004f, -d * 0.4f + k * d * 0.16f), 0.012f, 0.008f, 8, stripe.Darker(0.35f));

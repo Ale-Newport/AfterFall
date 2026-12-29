@@ -123,6 +123,34 @@ namespace Afterfall.Tests.EditMode
             InsideTheEdges("futon", b, futon.Furniture.Width * 0.5f, futon.Furniture.Depth * 0.5f);
         }
 
+        /// <summary>The dark cord along the edges of the bare mattress goes round its corners with the cloth: straight bars would stand off them.</summary>
+        [Test]
+        public void ThePipingOfAMattress_IsSewnToIt()
+        {
+            ItemDefinition item = Content.Items.Get("single_mattress");
+            ItemMesh mesh = ItemShapes.Build(item).Mesh, bare = new ItemMesh();
+            float w = item.Furniture.Width, d = item.Furniture.Depth, h = item.Furniture.Height;
+            Prim.RoundBox(bare, Xf.Move(0f, h * 0.5f, 0f), w, h, d, 0.35f, mesh.Colors[0]);
+            int cord = 0, corners = 0;
+            for (int i = 0; i < mesh.VertexCount; i++)
+            {
+                P3 p = mesh.Positions[i];
+                // The buttons and the stripes are on the top.
+                if (mesh.Colors[i].R > 0.45f || p.Y > h - 0.012f) continue;
+                cord++;
+                float off = bare.Positions.Min(q => (q - p).Length);
+                if (Math.Abs(p.X) > w * 0.38f && Math.Abs(p.Z) > d * 0.38f)
+                {
+                    corners++;
+                    Assert.Less(off, 0.012f, $"({p.X:0.00}, {p.Y:0.00}, {p.Z:0.00}) is off the cloth");
+                }
+                Assert.LessOrEqual(Math.Abs(p.X), w * 0.5f + 0.008f);
+                Assert.LessOrEqual(Math.Abs(p.Z), d * 0.5f + 0.008f);
+            }
+            Assert.Greater(cord, 100, "it has a cord");
+            Assert.Greater(corners, 40, "that goes round the corners");
+        }
+
         [Test]
         public void ABedIsGotIntoFromBesideIt()
         {
