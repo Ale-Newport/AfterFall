@@ -754,9 +754,11 @@ namespace Afterfall.Presentation
             // A bay lies over the shoulder of the road beside it, but the pavement keeps its straight edge.
             Over(w, TerrainSurfaces.Asphalt, bay);
             if (paving > 0f) Over(w, PavingLayer, Mathf.Min(1f, paving + opposite) * (1f - drive));
-            // A track or a railway that runs through between two pavings stays what it is.
+            // A track or a railway that runs through between two pavings stays what it is, and so does the gravel beside a yard's asphalt:
+            // a few slabs in it would look dropped there.
             bool way = bi >= 0 && segs[bi].Way.Use == StreetUse.Lane;
-            Pave(w, leftover.Paved(cell) * (way ? 1f - StreetEdge.Rim(Mathf.Sqrt(best) - segs[bi].HalfWidth, 0.25f, cell) : 1f));
+            float verge = way && segs[bi].Paved ? 2.6f : 0f;
+            Pave(w, leftover.Paved(cell) * (way ? 1f - StreetEdge.Rim(Mathf.Sqrt(best) - segs[bi].HalfWidth - verge, 0.25f + verge * 0.3f, cell) : 1f));
             // Their edge lies under the middle of the kerb stones (StreetMesher.Section).
             float road = StreetEdge.Rim(kerb.Value - 0.13f, 0.18f, cell);
             if (road > 0f) Over(w, TerrainSurfaces.Asphalt, road);
