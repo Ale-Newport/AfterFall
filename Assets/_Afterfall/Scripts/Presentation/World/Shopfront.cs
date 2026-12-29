@@ -28,6 +28,11 @@ namespace Afterfall.Presentation
             new Color(.36f, .3f, .2f), new Color(.016f, .09f, .095f), new Color(.2f, .095f, .03f), new Color(.075f, .03f, .06f)
         };
 
+        // The bronze of a lobby's front: nearly black, its posts tore the pale glass behind them into shapes like broken letters from the next street on.
+        private static readonly Color Bronze = new Color(.105f, .083f, .064f);
+
+        private static Color Paint(StreetFront front, int style) => front.Trade == GroundTrade.Lobby ? Bronze : Paints[(style >> 11) & 7];
+
         private static readonly Color[] Letters =
         {
             new Color(1f, .84f, .56f), new Color(1f, .93f, .8f), new Color(1f, .6f, .16f), new Color(1f, .3f, .16f), new Color(.45f, .95f, .85f)
@@ -166,8 +171,8 @@ namespace Afterfall.Presentation
             if (front.Trade == GroundTrade.None) return;
 
             bool lobby = front.Trade == GroundTrade.Lobby;
-            int pick = (style >> 11) & 7, hours = Hours(front, style);
-            Color paint = lobby ? new Color(.05f, .042f, .036f) : Paints[pick];
+            int hours = Hours(front, style);
+            Color paint = Paint(front, style);
             Color light = Color.Lerp(paint, new Color(.62f, .55f, .42f), lobby ? .16f : .24f), dark = Tone(paint, .6f);
             float a = front.From + 0.04f, b = front.To - 0.04f;
             glass.Color = new Color(1f, 1f, 1f, GlassCode(front, hours));
@@ -185,7 +190,7 @@ namespace Afterfall.Presentation
                 }
                 Box(light, bay - Half, bay + Half, Sill - 0.06f, Sill, -0.02f, 0.19f);
                 // The frame: posts, a transom at the height of the real window's, the head.
-                foreach (float x in Posts) Box(paint, bay + x - 0.035f, bay + x + 0.035f, Sill, Head, 0f, 0.12f);
+                foreach ((float from, float to) in Posts) Box(paint, bay + from, bay + to, Sill, Head, 0f, 0.12f);
                 Box(paint, bay - Half, bay + Half, 2.6f, 2.66f, 0f, 0.11f);
                 Box(paint, bay - Half, bay + Half, Head, 3.13f, 0f, 0.13f);
                 // The side lights.
@@ -247,7 +252,9 @@ namespace Afterfall.Presentation
             Sign(signs, title, new Vector3((a + b) * 0.5f, (bottom + top) * 0.5f, z + face + 0.012f), b - a - 0.7f, top - bottom, SignColour(front, style), ShopCode(hours));
         }
 
-        private static readonly float[] Posts = { -1.585f, -0.8f, 0.8f, 1.585f };
+        // From where to where the posts of a bay stand. The outer ones reach the pilasters: a slit of 2 cm there was a bright thread from afar.
+        // The inner ones are 11 cm wide, over the edges of the panes: one of 7 cm is less than a pixel from 55 m on.
+        private static readonly (float From, float To)[] Posts = { (-1.65f, -1.55f), (-0.855f, -0.745f), (0.745f, 0.855f), (1.55f, 1.65f) };
 
         private delegate void Slab(Color c, float x0, float x1, float y0, float y1, float d0, float d1);
 
@@ -332,7 +339,7 @@ namespace Afterfall.Presentation
         {
             if (!Displays(front.Trade)) return;
             bool awning = hillside && HillsideArchitecture.HasAwning(use);
-            trim.Color = front.Trade == GroundTrade.Lobby ? new Color(.05f, .042f, .036f) : Paints[(style >> 11) & 7];
+            trim.Color = Paint(front, style);
             float bottom = awning ? 3.13f : 3.05f, top = awning ? 4.29f : 3.7f;
             trim.Box(new Vector3((front.From + front.To) * 0.5f, (bottom + top) * 0.5f, depth * 0.5f + 0.14f), new Vector3(front.To - front.From - 0.1f, top - bottom, 0.3f));
         }
