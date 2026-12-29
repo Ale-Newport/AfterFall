@@ -87,7 +87,7 @@ namespace Afterfall.Presentation
             _topknot = Shapes.Mesh(_head, "Topknot", MeshFactory.SheepTopknot(look), knit, Vector3.zero).transform;
             Vector3[] hips = { new Vector3(0.13f, 0.46f, 0.27f), new Vector3(-0.13f, 0.46f, 0.27f), new Vector3(0.13f, 0.46f, -0.3f), new Vector3(-0.13f, 0.46f, -0.3f) };
             for (int i = 0; i < 4; i++) _legs[i] = Shapes.Mesh(transform, "Leg" + i, MeshFactory.SheepLeg(look), skin, hips[i]).transform;
-            _collar = Shapes.Mesh(transform, "Collar", MeshFactory.SheepCollar(), leather, new Vector3(0f, 0.7f, 0.39f), Quaternion.Euler(-35f, 0f, 0f)).transform;
+            _collar = Shapes.Mesh(transform, "Collar", MeshFactory.SheepCollar(), leather, new Vector3(0f, 0.74f, 0.43f), Quaternion.Euler(45f, 0f, 0f)).transform;
             _collar.gameObject.SetActive(false);
             _leash = Shapes.Part(transform, "Leash", MeshFactory.Cylinder(6), cloth, Vector3.zero, Vector3.one, null, false).transform;
             _leash.GetComponent<MeshRenderer>().sharedMaterial = MaterialLibrary.Lit(new Color(0.69f, 0.23f, 0.18f), 0.2f);
@@ -203,8 +203,13 @@ namespace Afterfall.Presentation
                 {
                     Color c = BowColor(_bowItem);
                     _bow = Shapes.Mesh(transform, "BowTie", MeshFactory.AnimalBowTie(c), MaterialLibrary.Surface(Art.Surface.Fabric, Color.white, objectSpace: true, tileScale: 0.2f),
-                        new Vector3(0f, 0.6f, 0.53f), Quaternion.Euler(-30f, 0f, 0f)).transform;
+                        Vector3.zero).transform;
                 }
+            }
+            if (_bow != null)
+            {
+                _bow.localPosition = Vector3.Lerp(new Vector3(0f, 0.62f, 0.46f), new Vector3(0f, 0.6f, 0.53f), f);
+                _bow.localRotation = Quaternion.Euler(Mathf.Lerp(45f, -30f, f), 0f, 0f);
             }
             Leash(a, clipped);
         }

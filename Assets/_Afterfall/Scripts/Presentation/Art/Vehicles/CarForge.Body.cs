@@ -69,12 +69,13 @@ namespace Afterfall.Presentation.Art
         private bool ByWheel(float z) => MathF.Min(MathF.Abs(z - _plan.FrontAxle), MathF.Abs(z - _plan.RearAxle)) < _plan.Arch + 0.027f;
 
         /// <summary>A floor from the front to the back, which leaves out the wheel wells and keeps within the sides.</summary>
-        private void Lay(CarSheet s, float y, float wide, float front, float back)
+        private void Lay(CarSheet s, float y, float wide, float front, float back, float tailWidth = float.MaxValue)
         {
             foreach ((float a, float b) in Stretches(front, back))
             {
                 float w = ByWheel((a + b) * 0.5f) ? MathF.Min(wide, Between) : wide;
-                Quad(s, V(-w, y, a), V(w, y, a), V(w, y, b), V(-w, y, b), Vector3.UnitY);
+                float end = b == back ? MathF.Min(w, tailWidth) : w;
+                Quad(s, V(-w, y, a), V(w, y, a), V(end, y, b), V(-end, y, b), Vector3.UnitY);
             }
         }
 

@@ -59,8 +59,13 @@ namespace Afterfall.Tests
 
         private static List<PropPlacement> BridgesOf(WorldLayout layout)
         {
-            var all = layout.Props.Where(p => p.Kind == "bridge").ToList();
-            if (layout.Chunks is BasinWorld basin) all.AddRange(basin.Bridges);
+            var all = layout.IsChunked ? new List<PropPlacement>() : layout.Props.Where(p => p.Kind == "bridge").ToList();
+            if (layout.Chunks is BasinWorld basin)
+            {
+                all.AddRange(basin.Bridges);
+                // The two copied bridges only appear in their own chunks. Count them independently of streaming.
+                if (!basin.IsCoast) all.AddRange(WorldGenerator.GenerateBasinRegion(Seed, WorldGenerator.CurrentBasinParcelRevision).Props.Where(p => p.Kind == "bridge"));
+            }
             return all;
         }
 

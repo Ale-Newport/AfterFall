@@ -175,8 +175,8 @@ float4 AfterfallCloudRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
         }
         if (part == 1 || part == 0)
         {
-            // Whoever stands behind it is as well hidden as the simulation has it.
-            left = part == 1 ? AfterfallSmokeFair(through, plain, smoothstep(0.1, 0.35, stands) * (1.0 - smoothstep(2.2, 4.0, stands)), cloud.several) : through;
+            // Keep the sight limit through head height. Above it the billows define the outline.
+            left = part == 1 ? AfterfallSmokeFair(through, plain, smoothstep(0.1, 0.35, stands) * (1.0 - smoothstep(1.9, 2.3, stands)), cloud.several) : through;
             float scaled = (1.0 - left) / max(1.0 - through, 0.05);
             seen = gathered * scaled;
             seenAt = behind * scaled;

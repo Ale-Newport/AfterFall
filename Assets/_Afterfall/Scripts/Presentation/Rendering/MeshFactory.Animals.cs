@@ -49,6 +49,10 @@ namespace Afterfall.Presentation
             Color skin = Sculpt.Lin(Color.Lerp(look.Skin, look.Fleece, 0.45f));
             b.Color = skin;
             b.Sphere(new Vector3(0f, 0.6f, -0.02f), new Vector3(0.22f, 0.21f, 0.41f), 2, true, d => 1f + (Hash(5, d * 4f) - 0.5f) * 0.04f);
+            // Round off the moving legs at the hips, exposed after shearing.
+            for (int side = -1; side <= 1; side += 2)
+                foreach (float z in new[] { 0.27f, -0.3f })
+                    b.Capsule(new Vector3(side * 0.11f, 0.56f, z), new Vector3(side * 0.13f, 0.46f, z), 0.052f, 8);
             // Neck up to the head's pivot.
             b.Capsule(new Vector3(0f, 0.62f, 0.3f), new Vector3(0f, 0.74f, 0.42f), 0.1f, 10);
             b.Color = Sculpt.Lin(look.Skin);

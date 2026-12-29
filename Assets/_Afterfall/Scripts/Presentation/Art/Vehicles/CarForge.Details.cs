@@ -285,7 +285,12 @@ namespace Afterfall.Presentation.Art
             if (p.Back == BackDoor.Drop) return;
             float front = p.CabinBack, back = p.Tail + 0.05f, floor = p.RearSeats ? p.SillLine.At(back) + 0.08f : p.FloorY, w = p.SideAt(0.6f, p.RearAxle - 0.5f) - 0.06f;
             var tray = new CarSheet();
-            Lay(tray, floor, w, front, back);
+            // The body curves forward at the corners. End the carpet before it reaches that curve.
+            CarLoop foot = (p.Box ?? p.Lower).Foot;
+            float round = foot.BackSide - foot.Back;
+            float width = foot.HalfAt(foot.BackSide);
+            if (round > 0f) width *= MathF.Sqrt(MathF.Min(1f, (back - foot.Back) / round));
+            Lay(tray, floor, w, front, back, width - 0.04f);
             if (p.Back == BackDoor.Lid)
             {
                 float belt = p.TopLine.At(front), narrow = p.Upper.Foot.HalfAt(front) - 0.06f;

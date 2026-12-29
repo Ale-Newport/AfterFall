@@ -187,6 +187,25 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void TheFloorOfTheTrunkStaysInsideTheTail([ValueSource(nameof(Cabs))] string visual)
+        {
+            CarPlan plan = CarPlans.Of(visual);
+            if (plan.Back == BackDoor.Drop) return; // an open bed instead of a tray
+            CarLoop foot = (plan.Box ?? plan.Lower).Foot;
+            float end = plan.Tail + 0.05f;
+            float y = plan.RearSeats ? plan.SillLine.At(end) + 0.08f : plan.FloorY;
+            int corners = 0;
+            foreach (CarVertex v in CarForge.Make(visual, 0).Body.Mesh.Vertices)
+            {
+                if (MathF.Abs(v.P.Z - end) > 0.001f || MathF.Abs(v.P.Y - y) > 0.001f || v.N.Y < 0.99f) continue;
+                float u = v.P.X / foot.HalfAt(foot.BackSide);
+                Assert.Greater(v.P.Z, foot.Back + (foot.BackSide - foot.Back) * u * u, visual);
+                corners++;
+            }
+            Assert.GreaterOrEqual(corners, 2, visual);
+        }
+
+        [Test]
         public void WhoShutsTheTrunk_StepsOutOfTheWayOfItsLid([ValueSource(nameof(Cabs))] string visual)
         {
             CarModel m = Model(visual);
