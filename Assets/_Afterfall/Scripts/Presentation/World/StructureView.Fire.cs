@@ -59,7 +59,7 @@ namespace Afterfall.Presentation
         /// <summary>How far the feet of whoever works at a fire are from the side of it that is before them (m).</summary>
         private const float BeforeFire = 0.44f;
 
-        /// <summary>Half the width of a campfire's ring of stones, and how far inside it the kindling is, at the foot of the logs (m).</summary>
+        /// <summary>Half the width of a campfire's ring of stones as a share of its place, and how far from its middle the kindling is, at the foot of the logs (m).</summary>
         private const float RingHalf = 0.4f, KindlingIn = 0.36f;
 
         /// <summary>
