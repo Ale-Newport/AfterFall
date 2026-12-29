@@ -340,6 +340,43 @@ namespace Afterfall.Tests.EditMode
             Assert.Greater(islands, 5, "The real islands keep their kerbs");
         }
 
+        /// <summary>The meter grid the outline is traced on may cut off the pointed end of an island, whose slabs then lie in the road without a stone round them.</summary>
+        [Test]
+        public void TheStonesOfAnIslandGoRoundItsTip()
+        {
+            StreetPlan plan = CoastPlan(1, 7);
+            int slabs = 0;
+            for (float x = 1018f; x < 1024f; x += 0.1f)
+                for (float z = 3610f; z < 3616f; z += 0.1f)
+                {
+                    float edge = plan.EdgeAt(x, z);
+                    if (edge < 0.1f) continue;
+                    slabs++;
+                    Assert.GreaterOrEqual(StreetPlan.Standing(plan.Kerbs, x, z), 0f, $"no stone within a meter of the slabs at {x:0.0}, {z:0.0}");
+                }
+            Assert.Greater(slabs, 20);
+        }
+
+        /// <summary>What a hand on a stone asks: whether it stands there, is dropped, or is none.</summary>
+        [Test]
+        public void TheStonesOfACrossingAreDropped_AndNoneLiesInTheOpen()
+        {
+            StreetPlan plan = CoastPlan(WorldLayout.ChunkOf(1360f), WorldLayout.ChunkOf(6970f));
+            int dropped = 0, standing = 0;
+            foreach (List<KerbPoint> run in plan.Kerbs)
+                foreach (KerbPoint p in run)
+                {
+                    float at = StreetPlan.Standing(plan.Kerbs, p.X + p.Nx * 0.1f, p.Z + p.Nz * 0.1f);
+                    if (p.Height < 0f) continue;
+                    if (p.Height < 0.2f) dropped++;
+                    else if (p.Height > 0.99f) standing++;
+                    Assert.AreEqual(p.Height, at, 0.25f, $"at {p.X:0.0}, {p.Z:0.0}");
+                }
+            Assert.Greater(dropped, 20);
+            Assert.Greater(standing, 500);
+            Assert.AreEqual(-1f, StreetPlan.Standing(plan.Kerbs, plan.Kerbs[0][0].X + 4000f, 0f));
+        }
+
         [Test]
         public void ALaneWithoutKerbsHasNoSquareRepairs()
         {

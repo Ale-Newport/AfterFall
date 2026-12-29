@@ -203,6 +203,28 @@ namespace Afterfall.Domain.World
             return edge.Value;
         }
 
+        /// <summary>
+        /// How the stones of these runs stand beside a place, as <see cref="KerbPoint.Height"/> says it: 1 as a rule, near 0 where they
+        /// are dropped, and -1 where none lies within a metre.
+        /// </summary>
+        public static float Standing(List<List<KerbPoint>> kerbs, float x, float z)
+        {
+            // Two points of a run are less than four metres apart.
+            const float beside = 5f;
+            float nearest = 1f, stands = -1f;
+            foreach (List<KerbPoint> run in kerbs)
+                for (int i = 1; i < run.Count; i++)
+                {
+                    KerbPoint a = run[i - 1], b = run[i];
+                    if (Math.Abs(a.X - x) > beside || Math.Abs(a.Z - z) > beside) continue;
+                    float d = WorldLayout.DistanceToSegmentXZ(x, z, new Vec3(a.X, 0f, a.Z), new Vec3(b.X, 0f, b.Z), out float t);
+                    if (d >= nearest) continue;
+                    nearest = d;
+                    stands = a.Height < 0f || b.Height < 0f ? -1f : a.Height + (b.Height - a.Height) * t;
+                }
+            return stands;
+        }
+
         private const float Bin = 16f;
         private const int Bins = (int)((Size + Margin * 2f) / Bin) + 1;
         private readonly int[][] _bins = new int[Bins * Bins][];
