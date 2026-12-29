@@ -301,6 +301,7 @@ namespace Afterfall.Presentation
                 case S.Concrete: m = MaterialLibrary.Surface(Surface.Concrete, StructurePalette.Concrete, objectSpace: true); break;
                 case S.Metal: m = MaterialLibrary.Surface(Surface.Metal, StructurePalette.Metal, objectSpace: true, tileScale: 0.6f); break;
                 case S.Paint: m = MaterialLibrary.Surface(Surface.PaintedMetal, StructurePalette.Paint, objectSpace: true, tileScale: 0.7f); break;
+                case S.DoorPaint: m = MaterialLibrary.Surface(Surface.PaintedMetal, StructurePalette.Paint, 0.25f, 0f, objectSpace: true, tileScale: 0.7f); break;
                 case S.Rust: m = MaterialLibrary.Surface(Surface.Rust, StructurePalette.Rust, objectSpace: true, tileScale: 0.6f); break;
                 case S.Corrugated: m = MaterialLibrary.Surface(Surface.Corrugated, StructurePalette.Corrugated, objectSpace: true); break;
                 case S.Fabric: m = MaterialLibrary.Surface(Surface.Fabric, StructurePalette.Fabric, objectSpace: true); break;
