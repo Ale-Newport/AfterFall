@@ -140,7 +140,7 @@ namespace Afterfall.Domain.Farming
 
         /// <summary>
         /// The seed [E] plants from <paramref name="from"/>: what grew here last, then the plot's own seed, then the
-        /// first seed in the inventory; "" when it holds none.
+        /// first seed at hand (the worn bags last); "" when there is none.
         /// </summary>
         public string SeedToPlant(Structure plot, Inventory from)
         {
@@ -149,7 +149,7 @@ namespace Afterfall.Domain.Farming
             string last = plot.Crop?.LastSeedId;
             if (!string.IsNullOrEmpty(last) && from.Available(last) > 0 && CanPlant(last, spec)) return last;
             if (!string.IsNullOrEmpty(spec.SeedItem) && from.Available(spec.SeedItem) > 0) return spec.SeedItem;
-            for (int i = 0; i < from.SlotCount; i++)
+            for (int i = 0; i < from.SlotsAtHand; i++)
             {
                 ItemStack st = from.GetSlot(i);
                 if (!st.IsEmpty && from.Available(st.ItemId) > 0 && CanPlant(st.ItemId, spec)) return st.ItemId;
@@ -271,7 +271,7 @@ namespace Afterfall.Domain.Farming
 
         private static int SlotOf(Inventory inv, string itemId)
         {
-            for (int i = 0; i < inv.SlotCount; i++)
+            for (int i = 0; i < inv.SlotsAtHand; i++)
                 if (!inv.GetSlot(i).IsEmpty && inv.GetSlot(i).ItemId == itemId && inv.Available(itemId) > 0) return i;
             return -1;
         }

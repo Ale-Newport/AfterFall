@@ -298,6 +298,31 @@ namespace Afterfall.Tests
             Assert.Less(s.Player.Inventory.GetSlot(AtHand(s, "hammer")).Durability, before, "the hammer moved up in the bag and is still the one that wears");
         }
 
+        // ------------------------------------------------------------------ the garden, locks and water
+
+        [Test]
+        public void SeedsAndSpraysInTheBag_GoOnThePlot()
+        {
+            GameSession s = Session();
+            Structure plot = TestSupport.Build(s.World, "planter_bed", s.Player.Position + new Vec3(0f, 0f, 1.5f));
+            string usual = s.Content.Building("planter_bed").Farm.SeedItem;
+            string seed = s.Content.Items.All.First(d => d.Seed != null && d.Id != usual).Id;
+            ItemDefinition spray = s.Content.Items.All.First(d => d.Garden != null && d.Garden.Effect == GardenStats.Protect && d.Garden.Uses > 1);
+            Pack(s, seed, 1);
+            Pack(s, spray.Id, 1);
+            Assert.AreEqual(seed, s.Farming.SeedToPlant(plot, s.Player.Inventory), "a seed that did not grow here before, and not the bed's own");
+            OpResult r = s.PlantCrop(plot.Id);
+            Assert.IsTrue(r.Ok, r.Message);
+            Assert.AreEqual(seed, plot.Crop.SeedId);
+            Assert.AreEqual(0, InBag(s, seed));
+            TestSupport.Run(s, 3.0);
+            r = s.TreatCrop(plot.Id, spray.Id);
+            Assert.IsTrue(r.Ok, r.Message);
+            Assert.IsTrue(plot.Crop.Protected);
+            Assert.AreEqual(1f / spray.Garden.Uses, s.Player.Inventory.GetSlot(AtHand(s, spray.Id)).State.Spent, 1e-4f, "it empties where it lies");
+            LimitHolds(s);
+        }
+
         // ------------------------------------------------------------------ wounds
 
         [Test]
