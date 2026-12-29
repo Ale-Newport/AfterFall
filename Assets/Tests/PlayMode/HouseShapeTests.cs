@@ -78,9 +78,20 @@ namespace Afterfall.Tests.PlayMode
                     // The stones stand on the base, 49.5 cm high, and are 67.55 cm high each.
                     else Assert.Greater(Out(house, z, x - .2f, y), Mathf.Abs((y - .495f) / .6755f - Mathf.Round((y - .495f) / .6755f)) < .03f ? -.01f : .14f, $"finish {finish}: a stone at {y:0.00} m");
                 }
-                // Under the lowest, a long one, the base is as wide.
+                // The long stone and its base both run from 6 cm outside the corner to 57 cm inside it.
+                // The shutter on the narrowest bay starts 57.5 cm in.
                 if (finish >= 6)
-                    for (float u = 0f; u < .7f; u += .06f) Assert.Greater(Out(house, z, x + .03f - u, .3f), .16f, $"finish {finish}: the base {u:0.00} m from the corner");
+                    foreach (float side in new[] { -1f, 1f })
+                    {
+                        var shape = (house.vertices, house.triangles);
+                        for (int cm = -6; cm < 57; cm++)
+                        {
+                            float at = side * (x - (cm + .5f) * .01f);
+                            Assert.Greater(Out(shape, z, at, .8f), .14f, $"finish {finish}: the lowest stone at {at:0.000} m");
+                            Assert.Greater(Out(shape, z, at, .3f), .16f, $"finish {finish}: the base at {at:0.000} m");
+                        }
+                        Assert.Less(Out(shape, z, side * (x - .575f), .8f), .14f, $"finish {finish}: the stone overlaps the shutter");
+                    }
             }
         }
 
