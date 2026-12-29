@@ -655,7 +655,6 @@ namespace Afterfall.Presentation
             for (int i = 0; i < 2; i++) w.Box(new Vector3(0f, 0.62f + i * 0.17f, -0.24f - i * 0.035f), new Vector3(1.6f, 0.11f, 0.035f), Quaternion.Euler(-12f, 0f, 0f));
         }
 
-        /// <summary>A bus shelter, open towards the road (+Z): a steel frame, glass back and sides, a flat roof and a seat.</summary>
         /// <summary>Roof, back and sides of a bus shelter, which is open to the road (+Z) over its whole width.</summary>
         private static readonly (Vector3 At, Vector3 Size)[] ShelterSolids =
         {
@@ -663,6 +662,7 @@ namespace Afterfall.Presentation
             (new Vector3(-1.8f, 1.25f, 0f), new Vector3(0.1f, 2.5f, 1.48f)), (new Vector3(1.8f, 1.25f, 0f), new Vector3(0.1f, 2.5f, 1.48f))
         };
 
+        /// <summary>A bus shelter, open towards the road (+Z): a steel frame, glass back and sides, a flat roof and a seat.</summary>
         private static void Shelter(Kit.Cell cell)
         {
             MeshBuilder p = cell.Posts;
