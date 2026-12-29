@@ -185,6 +185,9 @@ namespace Afterfall.Presentation
         public int VertexCount => _corners;
         internal int IndexCount => _indices;
 
+        /// <summary>Whether something in it is a <see cref="Thread"/>.</summary>
+        internal bool Threaded { get; private set; }
+
         /// <summary>Where the part being drawn began, for whoever shares the builder out.</summary>
         internal int Mark;
 
@@ -238,6 +241,7 @@ namespace Afterfall.Presentation
         internal void Thread(int from, float radius)
         {
             if (from >= _corners) return;
+            Threaded = true;
             Unwrap();
             for (int i = from; i < _corners; i++) _uv[i] = new Vector2(radius, 0f);
         }
@@ -688,7 +692,7 @@ namespace Afterfall.Presentation
             MeshBuffers.Return(ref _narrow);
             _corners = _indices = 0;
             _packed = -1;
-            _hasUV = false;
+            _hasUV = Threaded = false;
             Matrix = Matrix4x4.identity;
             Color = Color.white;
         }

@@ -194,15 +194,21 @@ namespace Afterfall.Presentation
             b.Box((from + to) * 0.5f, new Vector3(width, depth, len), Quaternion.LookRotation(dir, up.normalized), bevel);
         }
 
+        /// <summary>Rods and ropes of at most this radius (metres) are threads: from ten steps away they would fall apart into dots (<see cref="MeshBuilder.Thread"/>).</summary>
+        private const float Threads = 0.0085f;
+
         /// <summary>A round rod between two points.</summary>
         public static void Rod(MeshBuilder b, Vector3 from, Vector3 to, float radius, int sides = 6, bool caps = true)
         {
+            int first = b.VertexCount;
             b.Cylinder(from, to, radius, radius, sides, true, caps, caps);
+            if (radius <= Threads) b.Thread(first, radius);
         }
 
         /// <summary>A rope or cable sagging between two points.</summary>
         public static void Rope(MeshBuilder b, Vector3 from, Vector3 to, float radius, float sag, int segments = 6)
         {
+            int first = b.VertexCount;
             Vector3 prev = from;
             for (int i = 1; i <= segments; i++)
             {
@@ -211,6 +217,7 @@ namespace Afterfall.Presentation
                 b.Cylinder(prev, p, radius, radius, 4, true, false, false);
                 prev = p;
             }
+            if (radius <= Threads) b.Thread(first, radius);
         }
 
         /// <summary>Smooth deterministic 3D value noise in 0..1.</summary>
@@ -387,7 +394,7 @@ namespace Afterfall.Presentation
                 pieces.Add(new Piece
                 {
                     Name = string.IsNullOrEmpty(g.Frame) ? "Mesh" : g.Frame,
-                    Material = g.Material,
+                    Material = g.Builder.Threaded ? MaterialLibrary.WithThreads(g.Material) : g.Material,
                     Mesh = g.Builder.Build(name),
                     Position = g.Position,
                     Rotation = g.Rotation,
