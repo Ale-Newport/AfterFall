@@ -148,9 +148,10 @@ namespace Afterfall.Presentation
                 yield return null;
                 pointed = gc.Player.Rig.Action == BodyAction.Reach;
                 start = Time.realtimeSinceStartup;
-                while (trap.EndsAt > s.Now && Time.realtimeSinceStartup - start < P(3f)) yield return null;
-                yield return Seconds(1f);
+                // While the powder flows: a second after the flames are out the hands are empty again.
+                yield return Seconds(0.6f);
                 yield return Capture("20v_flames_put_out_with_an_extinguisher");
+                while (trap.EndsAt > s.Now && Time.realtimeSinceStartup - start < P(3f)) yield return null;
                 putOut = trap.EndsAt <= s.Now;
             }
             Check(spray.Ok && pointed && putOut,

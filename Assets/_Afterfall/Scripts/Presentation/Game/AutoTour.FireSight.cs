@@ -193,6 +193,8 @@ namespace Afterfall.Presentation
             yield return Pass(8f, 0.04f);
             Vector3 behind = Ground(gc, at + new Vector3(-3.4f, 0f, 3.2f));
             Check(s.Devices.SmokeAt(behind.ToSim()), "The smoke rolls over the fence: who stands behind it breathes it");
+            // Along the fence from its free end: sandbags and brick before the smoke, and the smoke on both sides of the wire.
+            PlaceCamera(gc, Ground(gc, at + new Vector3(8.5f, 0f, 8.5f)) + Vector3.up * 2.3f, Ground(gc, at + new Vector3(-0.8f, 0f, 1.6f)) + Vector3.up * 1.1f, 60f);
             yield return Moment("fire_90_smoke_over_a_fence");
             PlaceCamera(gc, Ground(gc, at + new Vector3(-3f, 0f, 11f)) + Vector3.up * 1.7f, middle + Vector3.up * 1.2f, 60f);
             yield return Moment("fire_91_smoke_over_a_fence_from_behind");

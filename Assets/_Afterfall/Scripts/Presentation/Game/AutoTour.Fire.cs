@@ -552,9 +552,13 @@ namespace Afterfall.Presentation
             Time.captureDeltaTime = 0f;
             SmokeField field = s.Devices.SmokeOf(bomb);
             Line($"In the {room.Name} the smoke gets into {field?.Reached} squares of half a metre, held in {field?.Bounded}");
-            Vector3 centre = house.ToWorld(0f, 0f, 0).ToUnity();
-            Vector3 street = EyeFor(gc, centre + Vector3.up * 1.5f, 13f, 1.7f, Quaternion.LookRotation(Flat(home.Door.ToUnity() - centre)).eulerAngles.y, 60f);
-            PlaceCamera(gc, street, centre + Vector3.up * 2f, 60f);
+            // From outside, before a window of this very room: the door may well be on the other side of the house.
+            PlanWindow pane = PlanWindows.On(house.Plan, 0).Where(w => house.Plan.RoomAt(0, w.X - w.OutX * 0.5f, w.Z - w.OutZ * 0.5f) == room).OrderBy(w => w.DrawnAtFirst ? 1 : 0).ThenByDescending(w => w.Width).FirstOrDefault();
+            Check(pane != null, $"The {room.Name} has a window to look in at");
+            Vector3 front = pane != null ? house.ToWorld(pane.X, pane.Z, 0).ToUnity() : home.Door.ToUnity();
+            Vector3 outward = Flat(front - (pane != null ? house.ToWorld(pane.X - pane.OutX, pane.Z - pane.OutZ, 0) : house.ToWorld(0f, 0f, 0)).ToUnity()).normalized;
+            Vector3 sight = front + outward * 0.3f + Vector3.up * 1.5f, street = EyeFor(gc, sight, 7.5f, 1.7f, Quaternion.LookRotation(outward).eulerAngles.y, 60f);
+            PlaceCamera(gc, street, sight, 60f);
             yield return Seconds(1f);
             yield return Moment("fire_65_smoke_from_the_street");
             foreach (PlanRoom next in house.Plan.Rooms.Where(r => r.Floor == 0 && r != room).OrderBy(r => Flat(house.ToWorld((r.X0 + r.X1) * 0.5f, (r.Z0 + r.Z1) * 0.5f, 0).ToUnity() - spot).magnitude).Take(2))
@@ -582,7 +586,7 @@ namespace Afterfall.Presentation
             }
             Time.captureDeltaTime = 0f;
             yield return Until(() => gc.Fires.Clouds.There == 0, 25f);
-            PlaceCamera(gc, street, centre + Vector3.up * 2f, 60f);
+            PlaceCamera(gc, street, sight, 60f);
             yield return Seconds(1f);
             gc.Fires.Blast(spot, 6f);
             yield return Pass(0.3f, 0.0125f);
