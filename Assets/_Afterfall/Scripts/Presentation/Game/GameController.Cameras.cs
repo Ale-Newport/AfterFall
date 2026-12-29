@@ -22,7 +22,7 @@ namespace Afterfall.Presentation
             Transform t = Player.transform;
             // To the eye wherever the head is, however tall the survivor and whether they crouch.
             HumanoidRig rig = Player.Rig;
-            float contact = Player.ActWith(itemId, BodyAction.Reach, t.position + t.forward * 0.5f + Vector3.up * 1.5f, rig.CameraHold);
+            float contact = Player.ActWith(itemId, BodyAction.Reach, t.position + t.forward * 0.5f + Vector3.up * 1.5f, rig.Finder);
             StartCoroutine(ShutterAt(itemId, slot, contact));
             return OpResult.Success("");
         }

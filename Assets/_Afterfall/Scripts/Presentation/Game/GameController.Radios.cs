@@ -20,8 +20,8 @@ namespace Afterfall.Presentation
             string problem = Session.CallProblem(slot);
             if (problem.Length > 0) return OpResult.Fail("radio", problem);
             string itemId = Session.Player.Inventory.GetSlot(slot).ItemId;
-            Transform t = Player.transform;
-            float contact = Player.Vehicle == null ? Player.ActWith(itemId, BodyAction.Reach, t.position + t.forward * 0.22f + Vector3.up * 1.55f) : 0.5f;
+            HumanoidRig rig = Player.Rig;
+            float contact = Player.Vehicle == null ? Player.ActWith(itemId, BodyAction.Reach, rig.HeadPosition, () => rig.MouthHold(0.2f)) : 0.5f;
             StartCoroutine(CallAt(itemId, slot, contact));
             return OpResult.Success("");
         }

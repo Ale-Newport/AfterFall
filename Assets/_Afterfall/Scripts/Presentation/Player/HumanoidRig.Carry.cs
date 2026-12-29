@@ -45,7 +45,12 @@ namespace Afterfall.Presentation
         public Vector3 Spout => _spout.HasValue && _held != null ? _held.TransformPoint(_spout.Value) : Hand.position;
 
         /// <summary>A camera is raised to the eye: its back to the face, its lens ahead, its right end in the hand.</summary>
-        private bool AtEye => _sights && _act == BodyAction.Reach && _actHasTarget;
+        private bool AtEye => _sights && _act == BodyAction.Reach && _actTrack == Finder;
+
+        /// <summary>What the hand follows to look through a camera, and nothing else it reaches for with one in it.</summary>
+        public System.Func<HandHold> Finder => _finder ??= CameraHold;
+
+        private System.Func<HandHold> _finder;
 
         private bool _sights;
         private float _eyed;
@@ -54,12 +59,17 @@ namespace Afterfall.Presentation
         public HandHold CameraHold()
         {
             Transform t = transform;
-            // The eyes are so far above and before the head's joint in every model; the drawn head need not be where the pose has it.
-            Vector3 eye = _skin != null ? _skin.Head.position + t.up * 0.037f : HeadPosition - t.up * 0.005f;
+            Vector3 eye = EyeLine;
             // The finder is at the top of the camera's back: its middle is below the right eye, and clear of the nose.
             Vector3 middle = eye + t.right * 0.032f - t.up * 0.028f + t.forward * (0.125f + _hung.extents.z);
             return new HandHold(middle + t.right * (_hung.extents.x - 0.015f), -t.right, (t.up + t.forward * 0.7f).normalized);
         }
+
+        // The eyes are so far above and before the head's joint in every model; the drawn head need not be where the pose has it.
+        private Vector3 EyeLine => _skin != null ? _skin.Head.position + transform.up * 0.037f : HeadPosition - transform.up * 0.005f;
+
+        /// <summary>Where the hand holds something so many metres <paramref name="before"/> the mouth, however tall the survivor and whether they crouch.</summary>
+        public HandHold MouthHold(float before) => new HandHold(EyeLine - transform.up * 0.06f + transform.forward * before, Vector3.zero, Vector3.zero);
 
         /// <summary>Lays the model of something that is no tool into the hand.</summary>
         private void SetCarry(ItemModelMeshes.Built kit, Transform model, bool read, bool camera)
