@@ -97,8 +97,9 @@ namespace Afterfall.Domain.World
 
         /// <summary>
         /// The features within a rectangle (main thread in a chunked world, whose lists grow while
-        /// playing): roads, building footprints (with a chunked world's city blocks) and, for areas up
-        /// to 4 km, an 8 m woodland grid from the trees (larger areas take woodland from the biomes).
+        /// playing): roads, building footprints (with a chunked world's city blocks; those of the coast from its survey,
+        /// whether their chunk is made or not) and, for areas up to 4 km, an 8 m woodland grid from the trees (larger areas
+        /// take woodland from the biomes).
         /// </summary>
         public static MapFeatures Build(WorldLayout layout, float x0, float z0, float x1, float z1)
         {
@@ -123,7 +124,9 @@ namespace Afterfall.Domain.World
                 });
             }
             foreach (PropPlacement p in layout.Props) Footprint(p);
-            if (layout.IsChunked && x1 - x0 <= 8192f)
+            if (layout.Chunks is BasinWorld basin && basin.IsCoast)
+                foreach (PropPlacement p in basin.SurveyedHouses(x0 - 40f, z0 - 40f, x1 + 40f, z1 + 40f)) Footprint(p);
+            else if (layout.IsChunked && x1 - x0 <= 8192f)
                 foreach (ChunkContent c in layout.GeneratedChunks)
                 {
                     if (c.MinX > x1 || c.MinX + WorldLayout.ChunkSize < x0 || c.MinZ > z1 || c.MinZ + WorldLayout.ChunkSize < z0) continue;
@@ -170,6 +173,14 @@ namespace Afterfall.Domain.World
             return f;
         }
 
+        /// <summary>The same roads and woods without a house.</summary>
+        public MapFeatures WithoutBuildings()
+        {
+            var f = new MapFeatures { Forest = Forest, ForestCells = ForestCells, ForestX0 = ForestX0, ForestZ0 = ForestZ0 };
+            f.Roads.AddRange(Roads);
+            return f;
+        }
+
         /// <summary>Forest density 0..1 at a world point (bilinear between cell centres).</summary>
         public float ForestAt(float x, float z)
         {
@@ -201,6 +212,12 @@ namespace Afterfall.Domain.World
     public static class MapRasterizer
     {
         public const float ContourInterval = 5f;
+
+        /// <summary>
+        /// Ground that rises or falls no more than this share within <see cref="LevelReach"/> metres to any side is level, and a
+        /// contour across it says nothing: it would follow the last centimetres of the height field.
+        /// </summary>
+        private const float LevelSlope = 0.004f, LevelReach = 36f;
 
         private struct Rgb
         {
@@ -279,6 +296,20 @@ namespace Afterfall.Domain.World
             return px;
         }
 
+        /// <summary>
+        /// Lets a picture fade out over the last <paramref name="band"/> pixels to its edges. A detailed piece laid over the whole
+        /// map must not end in a straight line that nobody finds in the country.
+        /// </summary>
+        public static void FadeEdges(byte[] px, int width, int height, int band)
+        {
+            for (int row = 0; row < height; row++)
+                for (int col = 0; col < width; col++)
+                {
+                    int edge = Math.Min(Math.Min(col, width - 1 - col), Math.Min(row, height - 1 - row));
+                    if (edge < band) px[(row * width + col) * 4 + 3] = Byte(255f * Smooth(0f, band, edge));
+                }
+        }
+
         private static readonly Rgb Urban = new Rgb(196, 190, 184);
         private static readonly Rgb UrbanDense = new Rgb(170, 160, 152);
         private static readonly Rgb Snow = new Rgb(246, 248, 252);
@@ -349,6 +380,12 @@ namespace Afterfall.Domain.World
                 float frac = Math.Abs(level - (float)Math.Round(level));
                 float widthLevels = perPixel / ContourInterval * 0.6f;
                 float line = 1f - Smooth(widthLevels * 0.5f, widthLevels * 1.5f, frac);
+                if (line > 0f)
+                {
+                    float rise = Math.Max(Math.Max(Math.Abs(H(x + LevelReach, z) - h), Math.Abs(H(x - LevelReach, z) - h)),
+                        Math.Max(Math.Abs(H(x, z + LevelReach) - h), Math.Abs(H(x, z - LevelReach) - h)));
+                    line *= Smooth(LevelSlope, LevelSlope * 1.5f, rise / LevelReach);
+                }
                 bool major = Math.Abs(Math.Round(level) % 5) < 0.5;
                 c = Rgb.Lerp(c, Contour, line * (major ? 0.55f : 0.28f));
             }

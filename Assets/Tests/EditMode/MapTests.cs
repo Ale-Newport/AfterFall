@@ -151,5 +151,74 @@ namespace Afterfall.Tests
             Assert.Greater(Features.BuildingCount, 10);
             Assert.Greater(Features.RoadSegmentCount, 10);
         }
+
+        private static WorldLayout _coast;
+        private static WorldLayout Coast => _coast ?? (_coast = WorldGenerator.Generate(20261107, 3, coast: true, northbridge: true, hillside: true));
+
+        /// <summary>Only the ground round the survivor is made. The map draws the whole coast, or the city ends in a straight line somewhere.</summary>
+        [Test]
+        public void TheHousesOfTheCoast_AreOnTheMap_WhetherTheirGroundIsMadeOrNot()
+        {
+            WorldLayout l = Coast;
+            MapFeatures all = MapFeatures.Build(l);
+            Assert.Greater(all.BuildingCount, 1000);
+            // A kilometer of the city, before and after its ground is made.
+            float x0 = 1024f, z0 = 6656f, x1 = 2048f, z1 = 7680f;
+            MapFeatures before = MapFeatures.Build(l, x0, z0, x1, z1);
+            Assert.Greater(before.BuildingCount, 50);
+            byte[] first = MapRasterizer.Render(l, before, x0, z0, x1, z1, 256, 256);
+            for (int cz = WorldLayout.ChunkOf(z0); cz < WorldLayout.ChunkOf(z1); cz++)
+                for (int cx = WorldLayout.ChunkOf(x0); cx < WorldLayout.ChunkOf(x1); cx++) l.EnsureChunk(cx, cz);
+            MapFeatures after = MapFeatures.Build(l, x0, z0, x1, z1);
+            Assert.AreEqual(before.BuildingCount, after.BuildingCount, "no house twice, and none only where the ground is made");
+            Assert.AreEqual(all.BuildingCount, MapFeatures.Build(l).BuildingCount);
+            int bare = 0;
+            byte[] none = MapRasterizer.Render(l, before.WithoutBuildings(), x0, z0, x1, z1, 256, 256);
+            for (int i = 0; i < first.Length; i += 4)
+                if (Math.Abs(first[i] - none[i]) > 8) bare++;
+            Assert.Greater(bare, 1500, "the houses show");
+        }
+
+        [Test]
+        public void LevelGround_HasNoContourAcrossIt()
+        {
+            // The plain south of the city falls by centimeters and crosses a multiple of five meters.
+            WorldLayout l = Coast;
+            int lines = 0, level = 0;
+            const float x0 = 600f, z0 = 7300f, across = 1600f, down = 400f;
+            const int w = 800, h = 200;
+            byte[] px = MapRasterizer.Render(l, new MapFeatures(), x0, z0, x0 + across, z0 + down, w, h);
+            for (int row = 1; row < h - 1; row++)
+                for (int col = 0; col < w; col++)
+                {
+                    float x = x0 + (col + 0.5f) * across / w, z = z0 + (row + 0.5f) * down / h, here = l.MapHeightAt(x, z);
+                    float rise = Math.Max(Math.Max(Math.Abs(l.MapHeightAt(x + 36f, z) - here), Math.Abs(l.MapHeightAt(x - 36f, z) - here)),
+                        Math.Max(Math.Abs(l.MapHeightAt(x, z + 36f) - here), Math.Abs(l.MapHeightAt(x, z - 36f) - here)));
+                    if (rise > 0.1f) continue;
+                    level++;
+                    int o = (row * w + col) * 4, up = o + w * 4, below = o - w * 4;
+                    // A contour is darker than the ground on both sides of it.
+                    if (px[o] + 12 < px[up] && px[o] + 12 < px[below]) lines++;
+                }
+            Assert.Greater(level, 1000);
+            Assert.AreEqual(0, lines, $"dark points of a line on {level} points of level ground");
+        }
+
+        [Test]
+        public void TheDetailedPiece_FadesOutToItsEdges()
+        {
+            var px = new byte[64 * 48 * 4];
+            for (int i = 0; i < px.Length; i++) px[i] = 255;
+            MapRasterizer.FadeEdges(px, 64, 48, 8);
+            int Alpha(int col, int row) => px[(row * 64 + col) * 4 + 3];
+            Assert.AreEqual(0, Alpha(0, 20));
+            Assert.AreEqual(0, Alpha(63, 20));
+            Assert.AreEqual(0, Alpha(30, 0));
+            Assert.AreEqual(0, Alpha(30, 47));
+            Assert.AreEqual(255, Alpha(30, 20));
+            Assert.AreEqual(255, Alpha(8, 20));
+            for (int i = 1; i <= 8; i++) Assert.Greater(Alpha(i, 20), Alpha(i - 1, 20));
+            Assert.AreEqual(255, px[0], "only how much of it shows, not its colors");
+        }
     }
 }

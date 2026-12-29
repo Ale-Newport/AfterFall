@@ -366,6 +366,7 @@ namespace Afterfall.Presentation
             }
             _boot.Saves.Store.Delete("tour_test");
             yield return Seconds(1.5f);
+            if (_boot.Game != null && _boot.Game.Running) Check(_boot.Game.Maps.Overview != null, "The minimap shows the land at once after a load");
             yield return Capture("26_after_reload");
             if (_boot.Game != null && _boot.Game.Running) yield return ExpansionScenes(_boot.Game);
             Check(SaveFolderSnapshot() == playerSaves, $"The tour left the player's save folder untouched ({GameBootstrap.SaveDirectory})");

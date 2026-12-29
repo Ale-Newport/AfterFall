@@ -17,8 +17,15 @@ namespace Afterfall.Presentation.UI
         /// <summary>Overview resolution limit; at 512 m this is 0.5 m per pixel.</summary>
         public const int MaxOverview = 2048;
 
+        /// <summary>Coarser than this (metres per pixel) the first overview leaves the houses out: each would fill more than its street.</summary>
+        private const float HousesFrom = 12f;
+
+        /// <summary>Metres over which the local detail map fades into the overview under it.</summary>
+        private const int DetailFade = 96;
+
         private readonly WorldState _world;
-        private volatile byte[] _rendered;
+        private volatile byte[] _rendered, _first;
+        private Texture2D _coarse;
         private volatile Exception _failed;
         private Thread _thread;
         private readonly CancellationTokenSource _stop = new CancellationTokenSource();
@@ -32,7 +39,7 @@ namespace Afterfall.Presentation.UI
             _world = world;
             WorldLayout layout = world.Layout;
             OverviewSize = Mathf.Clamp(Mathf.NextPowerOfTwo(Mathf.CeilToInt(layout.Size / 0.5f)), 256, MaxOverview);
-            int res = OverviewSize;
+            int res = OverviewSize, first = layout.Size > 4096f ? 512 : 256;
             // The features are gathered here (a chunked world's lists grow on the main thread), then drawn
             // on one low-priority thread, so drawing the map never competes with the game's first frames.
             MapFeatures features = MapFeatures.Build(layout);
@@ -40,6 +47,9 @@ namespace Afterfall.Presentation.UI
             {
                 try
                 {
+                    // A coarse one first: it is there almost at once, and the full one takes seconds.
+                    if (res > first)
+                        _first = MapRasterizer.Render(layout, layout.Size / first > HousesFrom ? features.WithoutBuildings() : features, 0f, 0f, layout.Size, layout.Size, first, first, false, _stop.Token);
                     _rendered = MapRasterizer.Render(layout, features, 0f, 0f, layout.Size, layout.Size, res, res, false, _stop.Token);
                 }
                 catch (Exception e)
@@ -153,7 +163,9 @@ namespace Afterfall.Presentation.UI
             {
                 try
                 {
-                    _detailPixels = MapRasterizer.Render(layout, features, x0, z0, x0 + DetailSize, z0 + DetailSize, n, n, false, _stop.Token, spare);
+                    byte[] drawn = MapRasterizer.Render(layout, features, x0, z0, x0 + DetailSize, z0 + DetailSize, n, n, false, _stop.Token, spare);
+                    if (drawn != null) MapRasterizer.FadeEdges(drawn, n, n, DetailFade);
+                    _detailPixels = drawn;
                 }
                 catch (Exception e)
                 {
@@ -163,13 +175,16 @@ namespace Afterfall.Presentation.UI
             });
         }
 
-        /// <summary>The whole map (null until the worker finishes; poll <see cref="Update"/>).</summary>
-        public Texture2D Overview { get; private set; }
+        /// <summary>The whole map: null for a moment, then coarse, then in full (<see cref="Ready"/>); poll <see cref="Update"/>.</summary>
+        public Texture2D Overview => _full != null ? _full : _coarse;
+
+        private Texture2D _full;
 
         /// <summary>Black where the player has not explored, clear where they have.</summary>
         public Texture2D Fog { get; private set; }
 
-        public bool Ready => Overview != null;
+        /// <summary>Whether the map is drawn in full.</summary>
+        public bool Ready => _full != null;
         public bool WorkersStopped => _thread == null && (_detail == null || _detail.IsCompleted);
 
         /// <summary>
@@ -196,21 +211,16 @@ namespace Afterfall.Presentation.UI
                 Debug.LogException(_failed);
                 _failed = null;
             }
-            byte[] done = _rendered;
-            if (Overview == null && done != null)
+            // The coarse one stays until the end: an element may still show it when the full one arrives.
+            byte[] first = _first, done = _rendered;
+            if (first != null)
             {
-                {
-                    var tex = new Texture2D(OverviewSize, OverviewSize, TextureFormat.RGBA32, true, false)
-                    {
-                        name = "World map",
-                        wrapMode = TextureWrapMode.Clamp,
-                        filterMode = FilterMode.Trilinear,
-                        anisoLevel = 4
-                    };
-                    tex.SetPixelData(done, 0);
-                    tex.Apply(true, true);
-                    Overview = tex;
-                }
+                _first = null;
+                if (_full == null && done == null) _coarse = Upload(first, (int)Math.Sqrt(first.Length / 4));
+            }
+            if (_full == null && done != null)
+            {
+                _full = Upload(done, OverviewSize);
                 _rendered = null;
             }
             UpdateDetail();
@@ -234,6 +244,20 @@ namespace Afterfall.Presentation.UI
             Fog.Apply(false, false);
         }
 
+        private static Texture2D Upload(byte[] pixels, int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true, false)
+            {
+                name = "World map",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Trilinear,
+                anisoLevel = 4
+            };
+            tex.SetPixelData(pixels, 0);
+            tex.Apply(true, true);
+            return tex;
+        }
+
         internal void FinishRendering()
         {
             if (_thread == null) return;
@@ -248,7 +272,8 @@ namespace Afterfall.Presentation.UI
         {
             FinishRendering();
             if (Detail != null) UnityEngine.Object.Destroy(Detail);
-            if (Overview != null) UnityEngine.Object.Destroy(Overview);
+            if (_coarse != null) UnityEngine.Object.Destroy(_coarse);
+            if (_full != null) UnityEngine.Object.Destroy(_full);
             if (Fog != null) UnityEngine.Object.Destroy(Fog);
         }
     }

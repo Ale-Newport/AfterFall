@@ -25,7 +25,9 @@ No camera renders the world for either map.
 
 Rivers and lakes are drawn at their own water levels (`WorldLayout.WaterAt`), the railway as a thin dark line under the roads, bridges as the roads that cross the water.
 
-Preview without Unity: `dotnet run -c Release --project tools/dotnet/ArtPreview -- map <outdir> [seed] [world version]` writes `map.png` (2048² for the 2 km region, rendered in about 0.5 s).
+Preview without Unity: `dotnet run -c Release --project tools/dotnet/ArtPreview -- map <outdir> [seed] [world version]` writes `map.png` (2048² for the 2 km region, rendered in about 0.5 s; `coast` as the version draws Hartwell Sound).
+
+The full overview takes seconds in a large world, so a coarse one (256² or 512²) is drawn first: the minimap and the world map show the land as soon as a game opens (`MapTextures.Overview`, `Ready` once it is there in full). Level ground has no contour line, whatever its height: a line there follows nothing that anybody could see.
 
 ## Exploration and fog
 - The fog texture comes from `ExplorationState` (saved) and is rebuilt only when it changes. Unexplored land is covered by a dark wash through which the relief shows faintly.
@@ -65,7 +67,7 @@ The strategic camera lays the same `ExplorationState` over the 3D world for loca
 `WorldDto.Navigation` holds the markers (id, name, position, kind) and the waypoint. Older saves have none and load with an empty list. Marker ids come from the world's id allocator and are never reused.
 
 ## The 64 km basin
-The overview (2048², 32 m per pixel) is drawn from cached coarse grids (heights every 64 m, biomes every 256 m): the city in grey, snow, sand, heath, marsh, the rivers, lakes and sea, and the road and rail network; no terrain tiles are made for it. Around the survivor a **local map** (1024 m at 1 m per pixel, streets and building footprints of the generated chunks) is redrawn on a worker when they have moved 300 m or new chunks appear; the minimap shows it over the overview, and so does the world map when zoomed in.
+The overview (2048², 32 m per pixel) is drawn from cached coarse grids (heights every 64 m, biomes every 256 m): the city in grey, snow, sand, heath, marsh, the rivers, lakes and sea, and the road and rail network; no terrain tiles are made for it. Around the survivor a **local map** (1024 m at 1 m per pixel, streets and building footprints of the generated chunks) is redrawn on a worker when they have moved 300 m or new chunks appear; the minimap shows it over the overview, and so does the world map when zoomed in. On the coast the houses of the overview come from the survey (`BasinWorld.SurveyedHouses`), whether their chunks are made or not, and the local map fades out over its last 96 m, so that no straight edge shows where it ends.
 
 ## Not done yet
 - Detail tiles: one overview covers the 2 km region; at close zoom it is coarser than in the valley. Worlds beyond 2 km need the same rasterizer per tile, cached and loaded by zoom level.
