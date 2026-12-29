@@ -128,5 +128,35 @@ namespace Afterfall.Tests
             TestContext.WriteLine($"{blocks} buildings, {stretches} stretches of wall; {string.Join(", ", hung.Select(h => h.Key + " " + h.Value))}");
             if (coast) foreach (WindowCloth kind in new[] { WindowCloth.None, WindowCloth.Curtains, WindowCloth.Blind, WindowCloth.BlindDown }) Assert.IsTrue(hung.ContainsKey(kind), kind.ToString());
         }
+
+        // The window in the first and the last bay of a shopfront is as wide as the glass before it, but for what its corner takes.
+        [Test]
+        public void ADisplayAtACorner_IsAsWideAsItFits()
+        {
+            int corners = 0, narrow = 0;
+            foreach (PropPlacement b in FacadesTests.Blocks(true).Where(b => b.InteriorRevision == 5))
+            {
+                StreetFront front = BuildingPlans.FrontOf(b);
+                if (!front.TallFront) continue;
+                BuildingPlan plan = BuildingPlans.PlaceCityBlock(b).Plan;
+                foreach (PlanWindow w in PlanWindows.On(plan, 0).Where(w => w.OutZ > 0f && w.X > front.From && w.X < front.To))
+                {
+                    float corner = Math.Min(w.X - front.From, front.To - w.X);
+                    Assert.LessOrEqual(w.Width * 0.5f, corner - 0.299f, w.Key + " reaches into the corner");
+                    if (corner > 1.81f || corner < 1.76f) continue;
+                    // A door or an inner wall beside it still keeps it narrow.
+                    if (front.Doors.Any(d => Math.Abs(d - w.X) < 2.45f) || plan.Walls.Any(i => i.Floor == 0 && !i.Exterior && !i.AlongX && Math.Max(i.Z0, i.Z1) > w.Wall.Z0 - 0.6f && Math.Abs(i.X0 - w.X) < 1.7f))
+                    {
+                        narrow++;
+                        continue;
+                    }
+                    Assert.AreEqual((corner - 0.3f) * 2f, w.Width, 0.02f, w.Key);
+                    Assert.AreEqual(w.Width, BuildingPlans.OpeningAt(front, front.Bays.First(x => Math.Abs(x - w.X) < 0.1f), b.InteriorRevision).Width, 0.001f, w.Key);
+                    corners++;
+                }
+            }
+            TestContext.WriteLine($"{corners} at a corner, {narrow} narrow ones");
+            Assert.Greater(corners, 5);
+        }
     }
 }
