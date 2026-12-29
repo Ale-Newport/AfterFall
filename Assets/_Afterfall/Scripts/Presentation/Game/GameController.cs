@@ -233,6 +233,7 @@ namespace Afterfall.Presentation
             _navSources.Clear();
             if (NavWindowed) NavMeshBuilder.CollectSources(world, _surface.layerMask, _surface.useGeometry, _surface.defaultArea, _navMarkup, _navSources);
             else NavMeshBuilder.CollectSources(_worldRoot, _surface.layerMask, _surface.useGeometry, _surface.defaultArea, _navMarkup, _navSources);
+            KeepOffTheRocks(_navSources);
             Woods.AddNavSources(_navSources, NavWindowed ? _navCenter : local.center, NavWindowed ? Woods.NavRadius : NavWindow);
             _navSources.RemoveAll(source => source.component != null &&
                 (source.component.TryGetComponent<NavMeshAgent>(out _) || source.component.TryGetComponent<NavMeshObstacle>(out _)));

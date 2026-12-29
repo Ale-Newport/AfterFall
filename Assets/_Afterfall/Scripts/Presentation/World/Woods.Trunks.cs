@@ -229,7 +229,7 @@ namespace Afterfall.Presentation
                             float size = Mathf.Sqrt(s.Cos * s.Cos + s.Sin * s.Sin);
                             Quaternion turn = Quaternion.Euler(0f, Mathf.Atan2(s.Sin, s.Cos) * Mathf.Rad2Deg, 0f);
                             Vector3 at = new Vector3(s.X, s.Y, s.Z).FromWorld() + turn * middle * size;
-                            into.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = extent * size, transform = Matrix4x4.TRS(at, turn, Vector3.one), area = 0 });
+                            into.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = extent * size, transform = Matrix4x4.TRS(at, turn, Vector3.one), area = extent.y * size > GameController.StepsOver ? GameController.NotWalkable : 0 });
                         }
             }
         }

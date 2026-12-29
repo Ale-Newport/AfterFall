@@ -47,6 +47,10 @@ namespace Afterfall.Presentation
             for (int i = 0; i < ConditionIcons.Count; i++) shown += hud.ShownLevel((ConditionIcon)i) > 0 ? 1 : 0;
             Check(shown <= 1, $"A rested, healthy survivor shows no condition icons ({shown})");
 
+            int topped = gc.RocksWalkedOn(200f, out int rocks);
+            if (rocks == 0) Line("No rocks, ore or scrap within 200 m, so whether anybody could stand on them is not looked at");
+            else Check(topped == 0, $"Nobody can stand on the rocks, ore and scrap within 200 m: {topped} of {rocks} have walkable ground on top");
+
             // A long day: a little of everything.
             ConditionState c = p.EnsureCondition();
             c.Fatigue = 45f;
