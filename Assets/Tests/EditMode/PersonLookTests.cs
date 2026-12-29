@@ -174,6 +174,9 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual(SaveSerializer.ParseObject(a)["payload"]["World"].ToString(), SaveSerializer.ParseObject(b)["payload"]["World"].ToString());
         }
 
+        /// <summary>The key alone, as the oldest games kept it, of somebody who had the figure of a woman or of a man in them.</summary>
+        private static string OldKeyOf(bool woman) => Enumerable.Range(0, 99).Select(i => "survivor:street:1:2:" + i).First(k => PersonLook.Female(PersonLook.Read(k)) == woman);
+
         [Test]
         public void TheNamedDeadOfAnOldSaveLookAsTheirNamesSayAndNobodyElseChanges()
         {
@@ -183,7 +186,7 @@ namespace Afterfall.Tests.EditMode
             var dead = new (string Name, string Look, bool Fits)[]
             {
                 ("Mara Quill", "settler#1", false), ("Vera Pike", "settler#1", false), ("Eli Stone", "settler#2", false), ("Jonas Reed", "settler#1", true),
-                ("Rosa Lind", "settler#0", true), ("Quinn Hale", "settler#1", true), ("Lena Bell", "survivor:street:3:4:5#1", false), ("", "driver:4:16", true), ("", "survivor:street:7:1:2", true)
+                ("Rosa Lind", "settler#0", true), ("Quinn Hale", "settler#1", true), ("Lena Bell", "survivor:street:3:4:5#1", false), ("Ada Moss", OldKeyOf(false), false), ("", "driver:4:16", true), ("", "survivor:street:7:1:2", true)
             };
             var ids = new List<EntityId>();
             foreach ((string name, string look, bool _) in dead)
@@ -202,7 +205,7 @@ namespace Afterfall.Tests.EditMode
                 else
                 {
                     Assert.AreEqual(SurvivorSeeds.IsWoman(body.Name), PersonLook.Female(PersonLook.Read(body.Look)), body.Name);
-                    StringAssert.StartsWith(dead[i].Look.Substring(0, dead[i].Look.IndexOf('#') + 1), body.Look);
+                    StringAssert.StartsWith(dead[i].Look.Split('#')[0] + "#", body.Look);
                 }
             }
             Assert.AreEqual(4, new[] { 0, 1, 4, 6 }.Select(i => PersonLook.Body(PersonLook.Read(now.Corpses[ids[i]].Look))).Distinct().Count(), "Four women, four faces");
