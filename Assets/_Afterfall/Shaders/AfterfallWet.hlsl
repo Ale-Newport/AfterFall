@@ -156,8 +156,9 @@ half AfterfallWallAhead(float3 from, float3 ray)
     return half(inside);
 }
 
-// Panes and polished metal seen from the side mirror the street along them (AfterfallSeen.hlsl), not the sky alone.
-void AfterfallPolished(float3 positionWS, half3 normalWS, half3 albedo, half metallic, half smoothness, inout half3 emission, inout half occlusion)
+// Panes and polished metal seen from the side mirror the street along them (AfterfallSeen.hlsl), not the sky alone. seeks: 0 for
+// what is not to look for it in the picture of the frame before, and shows the even light of a wall there.
+void AfterfallPolishedBy(half seeks, float3 positionWS, half3 normalWS, half3 albedo, half metallic, half smoothness, inout half3 emission, inout half occlusion)
 {
     UNITY_BRANCH
     if (smoothness > 0.85h)
@@ -171,7 +172,9 @@ void AfterfallPolished(float3 positionWS, half3 normalWS, half3 albedo, half met
         {
             half3 ray = reflect(-view, normalWS);
             // Softly: the picture is coarse, and what it shows of the sidewalk along the wall would end in steps.
-            half4 seen = AfterfallSeenSoftly(positionWS + normalWS * 0.04, ray, 0.5);
+            half4 seen = half4(0.0h, 0.0h, 0.0h, 0.0h);
+            UNITY_BRANCH
+            if (seeks > 0.0h) seen = AfterfallSeenSoftly(positionWS + normalWS * 0.04, ray, 0.5);
             half counts = smoothstep(0.35h, 0.55h, aside) * half(saturate(3.5 - away / 20.0));
             seen.a *= counts;
             half3 mirrored = seen.rgb * seen.a;
@@ -192,6 +195,11 @@ void AfterfallPolished(float3 positionWS, half3 normalWS, half3 albedo, half met
             occlusion *= 1.0h - seen.a;
         }
     }
+}
+
+void AfterfallPolished(float3 positionWS, half3 normalWS, half3 albedo, half metallic, half smoothness, inout half3 emission, inout half occlusion)
+{
+    AfterfallPolishedBy(1.0h, positionWS, normalWS, albedo, metallic, smoothness, emission, occlusion);
 }
 
 // The ground. sealedness is 1 for asphalt and paving, which hold puddles, and 0 for earth.

@@ -170,7 +170,10 @@ namespace Afterfall.Tests
         public void PanesReadThePictureSoftly()
         {
             string wet = File.ReadAllText(Path.Combine(TestSupport.ScriptsDirectory(), "..", "Shaders", "AfterfallWet.hlsl"));
-            StringAssert.IsMatch(@"half4 seen = AfterfallSeenSoftly\(positionWS \+ normalWS \* 0\.04, ray, 0\.5\);", wet);
+            StringAssert.Contains("half4 seen = half4(0.0h, 0.0h, 0.0h, 0.0h);", wet);
+            StringAssert.Contains("if (seeks > 0.0h) seen = AfterfallSeenSoftly(positionWS + normalWS * 0.04, ray, 0.5);", wet);
+            string pane = File.ReadAllText(Path.Combine(TestSupport.ScriptsDirectory(), "..", "Resources", "HousePane.shader"));
+            StringAssert.Contains("AfterfallPolishedBy(painted || input.color.g > 0.5h ? 1.0h : 0.0h", pane);
         }
     }
 }

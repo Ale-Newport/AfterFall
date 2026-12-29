@@ -96,14 +96,22 @@ Shader "Afterfall/House Pane"
                 return output;
             }
 
-            // How much of a pane is the facade's still.
-            half PaneShare(float3 positionWS, half3 face)
+            // x: how much of a pane is the facade's still, y: how much of the goods in a painted shop is left. They dissolve into the plain
+            // tone of its far wall before the pane gives way, for the real ones stand elsewhere, and two shops would be seen through each
+            // other. known: whether the light of the room is worked out.
+            half2 PaneShare(float3 positionWS, half known, bool shop)
             {
                 float away = length(positionWS - _WorldSpaceCameraPos);
-                half share = (half)smoothstep(AF_PANE_NEAR, AF_PANE_FAR, away);
-                share = max(share, (half)smoothstep(AF_DARK_NEAR, AF_DARK_FAR, away) * (1.0h - AfterfallRoomKnown(positionWS - face * 0.6)));
-                // When the floor was built (CityBuildingViews.Finish).
-                return max(share, (half)saturate(1.0 - (_Time.y - asfloat(unity_RendererUserValue)) / AF_PANE_NEW));
+                half2 far = (half2)saturate(float2((away - AF_PANE_NEAR) / (AF_PANE_FAR - AF_PANE_NEAR), (away - AF_DARK_NEAR) / (AF_DARK_FAR - AF_DARK_NEAR)));
+                // When the floor was built (PlanBuilder.Arrive).
+                half young = (half)saturate(1.0 - (_Time.y - asfloat(unity_RendererUserValue)) / AF_PANE_NEW);
+                if (shop)
+                {
+                    half way = max(max(far.x, far.y * (1.0h - known)), young);
+                    return smoothstep(half2(0.0h, 0.4h), half2(0.6h, 1.0h), half2(way, way));
+                }
+                far = smoothstep(0.0h, 1.0h, far);
+                return half2(max(max(far.x, far.y * (1.0h - known)), young), 1.0h);
             }
 
             half4 PaneFragment(Varyings input) : SV_Target0
@@ -112,8 +120,13 @@ Shader "Afterfall/House Pane"
                 bool painted = _Painted > 0.5h;
                 // Only the outer face of a window that the wall's shader knows has a place on the wall.
                 bool mapped = painted || input.map.x > 0.01;
-                half share = mapped ? PaneShare(input.positionWS, face) : 0.0h;
-                half shown = painted ? share : 1.0h - share;
+                uint code = (uint)(input.color.a * 255.0h + 0.5h);
+                half2 share = half2(0.0h, 0.0h);
+                if (mapped) share = PaneShare(input.positionWS, AfterfallRoomKnown(input.positionWS - face * 0.6), code >> 6 == 2u); // the plain glass of a church has 255
+                // The inner faces of such windows, open casements and splinters (vertex blue, PlanBuilder.Behind) are farther than the painted
+                // pane before them, and gone as long as that is whole: they would be drawn over its room.
+                else if (input.color.b < 0.7h) share = PaneShare(input.positionWS, input.color.b < 0.25h ? AfterfallRoomKnown(input.positionWS + face * 0.6) : 1.0h, false);
+                half shown = painted ? share.x : 1.0h - share.x;
                 UNITY_BRANCH
                 if (shown < 0.004h) return half4(0.0h, 0.0h, 0.0h, 0.0h);
 
@@ -124,14 +137,11 @@ Shader "Afterfall/House Pane"
                 surface.occlusion = 1.0h;
                 surface.alpha = 1.0h;
                 float3 normalWS = face;
-                uint code = (uint)(input.color.a * 255.0h + 0.5h);
                 UNITY_BRANCH
                 if (painted && code == 64u)
                 {
-                    // A shed's or a church's (Facades.LaidPane): the plain dark glass that is laid onto their walls.
-                    surface.albedo = AF_LAID_PANE;
-                    surface.metallic = 0.0h;
-                    surface.smoothness = 0.9h;
+                    // A shed's or a church's (Facades.LaidPane).
+                    AfterfallLaidGlass(surface);
                 }
                 else if (painted)
                 {
@@ -144,6 +154,7 @@ Shader "Afterfall/House Pane"
                     // Facades.ShopPane has the trade and the hours of a shop in fewer bits, and one for a front whose glass is gone.
                     wall.code = shop ? (half)((((code >> 2) & 7u) << 3 | (code & 3u) << 6 | ((code >> 5) & 1u)) / 255.0) : input.color.a;
                     wall.relief = half2(0.0h, 0.0h);
+                    wall.stock = share.y;
                     AfterfallCityWall(wall, surface, normalWS);
                 }
                 else if (mapped) normalWS = code >= 128u ? AfterfallShopPaneNormal(input.map.xy, face) : AfterfallPaneNormal(input.map.xy, face);
@@ -167,7 +178,9 @@ Shader "Afterfall/House Pane"
                 inputData.bakedGI = AfterfallStreetAmbient(SampleSH(inputData.normalWS), input.positionWS, face, inputData.normalWS);
                 AfterfallRoomAmbient(input.positionWS, face, inputData.normalWS, inputData.bakedGI, surface.occlusion);
                 half3 lay = inputData.bakedGI * surface.occlusion;
-                AfterfallPolished(input.positionWS, inputData.normalWS, surface.albedo, surface.metallic, surface.smoothness, surface.emission, surface.occlusion);
+                // An open casement and splinters stand across the opening (vertex green): what they mirror is a room of which the picture of
+                // the frame before has only pieces, and those would lie on them as dots and blots.
+                AfterfallPolishedBy(painted || input.color.g > 0.5h ? 1.0h : 0.0h, input.positionWS, inputData.normalWS, surface.albedo, surface.metallic, surface.smoothness, surface.emission, surface.occlusion);
 
                 half3 color = UniversalFragmentPBR(inputData, surface).rgb;
                 half alpha = 1.0h;

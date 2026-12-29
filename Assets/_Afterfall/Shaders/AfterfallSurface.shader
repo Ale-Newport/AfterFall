@@ -201,6 +201,7 @@ Shader "Afterfall/Surface"
                     wall.normalWS = normalize(input.normalWS);
                     wall.code = input.color.a;
                     wall.relief = relief;
+                    wall.stock = 1.0h;
                     float3 wallNormal = wall.normalWS;
                     AfterfallCityWall(wall, surfaceData, wallNormal);
                     normalWS = wallNormal;

@@ -231,7 +231,7 @@ namespace Afterfall.Presentation
         /// <summary>
         /// A home and a shop from the end of the street up to their windows, the picture always as wide as the house: painted panes from
         /// afar, then half and half, then the rooms behind them. By day, at dusk, at night and in a power cut no step may show the
-        /// windows much brighter or darker than the one before it.
+        /// windows much brighter or darker than the one before it, and in none of them a lamp may go on or out.
         /// </summary>
         private IEnumerator WalkUp(GameController gc)
         {
@@ -270,6 +270,7 @@ namespace Afterfall.Presentation
                 List<PlanWindow> panes = Enumerable.Range(0, 2).SelectMany(f => PlanWindows.On(plan, f)).Where(w => w.OutZ > 0f && WallWindows.Paints(w.Opening) && Mathf.Abs(w.X) < wide * 0.5f && !Shopfront.ShutterDown(w)).ToList();
                 Line($"{name}: {plan.Name}, {plan.Id}, {panes.Count} windows");
                 var last = new Dictionary<string, float>();
+                var each = new Dictionary<string, float[]>();
                 foreach (float away in new[] { 26f, 18.5f, 15f, 12f, 8f })
                 {
                     Afterfall.Core.Vec3 spot = placed.ToWorld(0f, hz + away + 1.5f, 0);
@@ -283,10 +284,17 @@ namespace Afterfall.Presentation
                         yield return Seconds(2f);
                         yield return Capture($"approach_{name}_{time}_{away:0}m");
                         yield return new WaitForEndOfFrame();
-                        float light = OfPanes(gc.CameraRig.Camera, panes, placed);
+                        float[] lights = OfPanes(gc.CameraRig.Camera, panes, placed, out float light);
                         if (last.TryGetValue(time, out float before))
                             Check(light < before * 1.6f + 0.004f && before < light * 1.6f + 0.004f, $"The windows of the {name} keep their brightness at {away:0} m, {time}: {light:0.0000} after {before:0.0000}");
                         last[time] = light;
+                        // A wide margin, for the real furniture stands elsewhere than the painted: a lamp makes much more of a difference.
+                        if (each.TryGetValue(time, out float[] then))
+                        {
+                            List<string> changed = Enumerable.Range(0, panes.Count).Where(i => lights[i] >= 0f && then[i] >= 0f && (lights[i] > then[i] * 3f + 0.01f || then[i] > lights[i] * 3f + 0.01f)).Select(i => $"{panes[i].Key} {then[i]:0.000} to {lights[i]:0.000}").ToList();
+                            Check(changed.Count == 0, $"No lamp goes on or out behind the {panes.Count} windows of the {name} on the way to {away:0} m, {time}{(changed.Count > 0 ? ": " + string.Join(", ", changed) : "")}");
+                        }
+                        each[time] = lights;
                     }
                     CityLights.PowerAt = mains;
                     SkipTo(gc, 12.5);
@@ -294,16 +302,21 @@ namespace Afterfall.Presentation
             }
         }
 
-        // The mean light of some windows in the picture, without their frames (linear, 0 to 1).
-        private static float OfPanes(Camera camera, List<PlanWindow> panes, PlacedPlan placed)
+        // The mean light of some windows in the picture, without their frames (linear, 0 to 1): of each, below 0 where it is not whole in the picture, and of all.
+        private static float[] OfPanes(Camera camera, List<PlanWindow> panes, PlacedPlan placed, out float mean)
         {
             Texture2D picture = ScreenCapture.CaptureScreenshotAsTexture();
             Color32[] pixels = picture.GetPixels32();
             int width = picture.width, height = picture.height;
             Destroy(picture);
-            double sum = 0;
+            var lights = new float[panes.Count];
+            double all = 0;
             int seen = 0;
-            foreach (PlanWindow w in panes)
+            for (int n = 0; n < panes.Count; n++)
+            {
+                PlanWindow w = panes[n];
+                double sum = 0;
+                int own = 0;
                 for (int i = 0; i < 24; i++)
                     for (int j = 0; j < 24; j++)
                     {
@@ -312,9 +325,14 @@ namespace Afterfall.Presentation
                         if (at.z <= 0f || at.x <= 0f || at.x >= 1f || at.y <= 0f || at.y >= 1f) continue;
                         Color c = ((Color)pixels[(int)(at.y * height) * width + (int)(at.x * width)]).linear;
                         sum += c.r * 0.2126f + c.g * 0.7152f + c.b * 0.0722f;
-                        seen++;
+                        own++;
                     }
-            return seen > 0 ? (float)(sum / seen) : 0f;
+                lights[n] = own == 24 * 24 ? (float)(sum / own) : -1f;
+                all += sum;
+                seen += own;
+            }
+            mean = seen > 0 ? (float)(all / seen) : 0f;
+            return lights;
         }
 
         /// <summary>The mains fail in the eastern half of Northbridge, then everywhere, and come back.</summary>

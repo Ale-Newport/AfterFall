@@ -243,6 +243,53 @@ namespace Afterfall.Tests.PlayMode
                     }
         }
 
+        /// <summary>The facades' shader reads off the walls' texture coordinates in which bay of its grid a window is, and lights it by that.</summary>
+        [Test]
+        public void EveryWindowOfAWall_IsPaintedInTheBayWithTheLampOfItsRoom()
+        {
+            WorldLayout layout = WorldGenerator.Generate(20261107, 3, coast: true, hillside: true);
+            List<PropPlacement> blocks = layout.EnsureChunk(WorldLayout.ChunkOf(1360f), WorldLayout.ChunkOf(6970f)).Blocks.Concat(layout.EnsureChunk(WorldLayout.ChunkOf(952f), WorldLayout.ChunkOf(3657f)).Blocks).ToList();
+            int seen = 0, moved = 0;
+            foreach (PropPlacement block in blocks.Where(b => BuildingPlans.IsCityBlock(b.Kind) && b.Kind != "city_tower").GroupBy(b => (b.Kind, b.Variant >> 4)).SelectMany(g => g.Take(3)))
+            {
+                BuildingPlan plan = BuildingPlans.PlaceCityBlock(block).Plan;
+                WallWindows windows = BuildingPlans.WindowsOf(plan);
+                if (plan.Facade == BuildingPlans.Sheeting || windows == null) continue;
+                StreetFront front = BuildingPlans.FrontOf(plan);
+                int style = Frontage.Style(plan);
+                bool office = WindowLamps.Office(plan);
+                var walls = new MeshBuilder();
+                Facades.Walls(walls, Color.white, style, office, false, plan.Width, plan.Depth, -.75f, plan.TotalHeight, front, windows);
+                Mesh mesh = walls.Build("Walls");
+                Vector3[] at = mesh.vertices, facing = mesh.normals;
+                Vector2[] uv = mesh.uv;
+                foreach (PlanWindow w in Enumerable.Range(0, plan.Floors).SelectMany(f => PlanWindows.On(plan, f)))
+                {
+                    if (!WallWindows.Paints(w.Opening) || w.Floor == 0 && w.OutZ > 0f && front.Behind(w.X)) continue;
+                    int side = w.Wall.AlongX ? (w.OutZ > 0f ? 0 : 2) : (w.OutX > 0f ? 1 : 3);
+                    float along = w.Wall.AlongX ? w.X : w.Z, y = plan.FloorY(w.Floor) + (w.Opening.Bottom + w.Opening.Top) * .5f, face = float.MinValue, u = 0f;
+                    var outward = new Vector3(w.OutX, 0f, w.OutZ);
+                    // A quad has its corners in a row: two below, two above.
+                    for (int i = 0; i < at.Length; i += 4)
+                    {
+                        if (Vector3.Dot(facing[i], outward) < .9f || y < at[i].y || y > at[i + 2].y) continue;
+                        float a = w.Wall.AlongX ? at[i].x : at[i].z, b = w.Wall.AlongX ? at[i + 1].x : at[i + 1].z, t = Mathf.InverseLerp(a, b, along);
+                        if (along < Mathf.Min(a, b) || along > Mathf.Max(a, b) || Vector3.Dot(at[i], outward) <= face) continue;
+                        face = Vector3.Dot(at[i], outward);
+                        u = Mathf.Lerp(uv[i].x, uv[i + 1].x, t);
+                    }
+                    int bay = WindowLamps.Of(plan, style, side, w.Floor, along);
+                    Assert.AreEqual(bay, Mathf.FloorToInt(u / BuildingPlans.CityBay), w.Key);
+                    Assert.AreEqual((bay + .5f) * BuildingPlans.CityBay, u, .05f, w.Key + ": in the middle of its bay");
+                    seen++;
+                    if (bay != WindowLamps.Natural(style, office, plan.Width, plan.Depth, side, WallWindows.BayAt(w.Wall.AlongX ? plan.Width : plan.Depth, along))) moved++;
+                }
+                Object.DestroyImmediate(mesh);
+            }
+            Assert.Greater(seen, 200);
+            Assert.Greater(moved, 10);
+        }
+
         [Test]
         public void AFireEscapeKeepsItsLandingsAndFlightsABlockAway()
         {

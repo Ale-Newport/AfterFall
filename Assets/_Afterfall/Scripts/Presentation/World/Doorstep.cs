@@ -22,7 +22,11 @@ namespace Afterfall.Presentation
 
         // Linear, as the mains-lit and textured originals look on a plain surface.
         private static readonly Color Concrete = new Color(.247f, .237f, .21f), Painted = new Color(.477f, .448f, .367f), Casing = new Color(.453f, .426f, .349f),
-            Frame = new Color(.084f, .107f, .113f), Steel = new Color(.2f, .21f, .22f), Glass = new Color(.06f, .07f, .074f);
+            // The metal of the kick plate and the push bar mirrors the dark street.
+            Frame = new Color(.084f, .107f, .113f), Steel = new Color(.08f, .084f, .088f), Glass = new Color(.06f, .07f, .074f);
+
+        // The real leaf hangs back in the wall and is worn: what a plain surface out in the light has to be darker by.
+        private const float Recessed = 0.85f;
 
         private static readonly Color Porcelain = new Color(1f, .98f, .89f);
 
@@ -30,7 +34,7 @@ namespace Afterfall.Presentation
         internal static Color Timber(int style, float x, float width) => Frontage.Trim(style + 8 * Mathf.FloorToInt((x + width * 0.5f) / BuildingPlans.CityBay));
 
         /// <summary>Whether a door has a surround of its own and its address over it: a shopfront goes round its door and has the name in large letters.</summary>
-        internal static bool Own(StreetFront front, float x) => !Shopfront.Displays(front.Trade) || x < front.From || x > front.To;
+        internal static bool Own(StreetFront front, float x) => !front.Displays || x < front.From || x > front.To;
 
         /// <summary>All that is built about a door. <paramref name="home"/>: with a painted surround; <paramref name="garden"/>: metres to the pavement, 0 without a path.</summary>
         internal static void Surround(Block block, float x, float depth, bool home, float garden)
@@ -59,8 +63,9 @@ namespace Afterfall.Presentation
         /// <summary>
         /// The street doors of a building nobody has walked up to: all that is about them, and the doors shut. <paramref name="dressed"/>
         /// as for its windows; <paramref name="garden"/>: metres to the pavement at a door, null without gardens; <paramref name="leaf"/> says which of the real doors' colours one has.
+        /// <paramref name="walls"/> and <paramref name="lamp"/>: as for <see cref="Leaf"/>.
         /// </summary>
-        internal static void FromAfar(MeshBuilder trim, StreetFront front, int style, float width, float depth, bool dressed, Func<float, float> garden, Func<float, int> leaf)
+        internal static void FromAfar(MeshBuilder trim, StreetFront front, int style, float width, float depth, bool dressed, Func<float, float> garden, Func<float, int> leaf, MeshBuilder walls = null, Func<float, int> lamp = null)
         {
             foreach (float x in front.Doors)
             {
@@ -78,12 +83,16 @@ namespace Afterfall.Presentation
                     trim.Color = Color.Lerp(paint, new Color(.75f, .72f, .6f), 0.38f);
                     trim.Box(new Vector3(x, BoardAt, depth * 0.5f + Board), new Vector3(1.7f, Letters * 0.9f, 0.012f));
                 }
-                Leaf(trim, x, depth, leaf(x));
+                Leaf(trim, x, depth, leaf(x), walls, lamp?.Invoke(x) ?? 0);
             }
         }
 
-        /// <summary>A shut street door on the face of the wall, as the real one looks from the street (StructureModels.Door).</summary>
-        internal static void Leaf(MeshBuilder trim, float x, float depth, int variant)
+        /// <summary>
+        /// A shut street door on the face of the wall, as the real one looks from the street (StructureModels.Door). Through its panes one
+        /// sees the hall: they are in the mesh of the facades, <paramref name="walls"/> (null: plain dark glass), lit as the hall is
+        /// (<paramref name="lamp"/>: <see cref="WindowLamps.OfDoor"/>).
+        /// </summary>
+        internal static void Leaf(MeshBuilder trim, float x, float depth, int variant, MeshBuilder walls, int lamp)
         {
             float z = depth * 0.5f;
             void Box(Color c, float x0, float x1, float y0, float y1, float d)
@@ -96,12 +105,13 @@ namespace Afterfall.Presentation
                 trim.Color = c;
                 trim.Quad(new Vector3(x + x1, y0, z + d), new Vector3(x + x1, y1, z + d), new Vector3(x + x0, y1, z + d), new Vector3(x + x0, y0, z + d));
             }
-            Color steel = StructureModels.EntrancePaint(variant).linear, bead = steel * 1.12f, panel = steel * 1.18f;
-            bead.a = panel.a = 1f;
+            Color steel = StructureModels.EntrancePaint(variant).linear * Recessed, bead = steel * 1.12f, panel = steel * 1.18f;
+            steel.a = bead.a = panel.a = 1f;
             Box(Casing, -0.87f, 0.87f, 0.15f, 2.52f, 0.012f);
             Box(Frame, -0.8f, 0.8f, 0.15f, 2.45f, 0.022f);
             Box(steel, -0.73f, 0.745f, 0.17f, 2.38f, 0.032f);
-            Box(Glass, -0.435f, 0.45f, 1.33f, 2.17f, 0.042f);
+            if (walls == null) Box(Glass, -0.435f, 0.45f, 1.33f, 2.17f, 0.042f);
+            else Facades.DoorPane(walls, lamp, depth, x, -0.435f, 0.45f, 1.33f, 2.17f, 0.042f);
             // Six panes, and two panels under them.
             Flat(bead, -0.0055f, 0.0205f, 1.33f, 2.17f, 0.052f);
             for (int n = 1; n < 3; n++) Flat(bead, -0.435f, 0.45f, 1.318f + n * 0.288f, 1.342f + n * 0.288f, 0.052f);
