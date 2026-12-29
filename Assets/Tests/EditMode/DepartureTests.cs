@@ -317,6 +317,8 @@ namespace Afterfall.Tests.EditMode
             var moving = new StreetThings();
             var coming = new StreetThings();
             var held = new List<string>();
+            var approaching = new StreetThings();
+            int alternatives = 0;
             const int starts = 60;
             for (int start = 0; start < starts; start++)
             {
@@ -326,7 +328,18 @@ namespace Afterfall.Tests.EditMode
                 moving.Walkers(g.Traffic);
                 coming.Clear(post.At, DepartureWay.Reach + DepartureWay.Longest);
                 coming.Timetable(g.World, g.Outbreak, DepartureRun.LongestSeconds);
-                DepartureWay way = DepartureWay.Open(Ways(g, post), moving, coming, out _).FirstOrDefault();
+                approaching.Clear(post.At, DepartureWay.Reach + DepartureWay.Longest);
+                approaching.Approaches(g.Traffic, DepartureRun.LongestSeconds);
+                List<DepartureWay> ways = Ways(g, post);
+                List<DepartureWay> open = DepartureWay.Open(ways, moving, coming, out int quiet, approaching);
+                List<DepartureWay> before = DepartureWay.Open(ways, moving, coming, out _);
+                CollectionAssert.AreEquivalent(before, open, "A forecast alone cannot rule out a street");
+                DepartureWay way = open.FirstOrDefault();
+                if (quiet > 0 && before[0].Crosses(approaching))
+                {
+                    alternatives++;
+                    Assert.IsFalse(way.Crosses(approaching), "Leave on the clear street while another car approaches");
+                }
                 Assert.IsNotNull(way, $"{clock.FormatTime()}: no way");
                 DepartureRun run = Ready(way.Length);
                 var bus = new VehicleState { DefId = "service_bus" };
@@ -343,6 +356,7 @@ namespace Afterfall.Tests.EditMode
                 g.Traffic.Guest = null;
                 if (run.Metres <= Math.Min(17f, way.Length * .6f)) held.Add($"{clock.FormatTime()}: {run.Metres:0.0} m");
             }
+            Assert.Greater(alternatives, 0, "A car approaches a crossing on the preferred street");
             Assert.LessOrEqual(held.Count, 1, "Held up: " + string.Join(", ", held));
         }
 

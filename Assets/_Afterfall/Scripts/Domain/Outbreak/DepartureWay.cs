@@ -135,14 +135,15 @@ namespace Afterfall.Domain.Outbreak
         /// city is <paramref name="coming"/>. Those with nothing on the part that is seen come first (<paramref name="quiet"/> of
         /// them), for on the others it might have to wait before it has got anywhere.
         /// </summary>
-        public static List<DepartureWay> Open(List<DepartureWay> ways, StreetThings moving, StreetThings coming, out int quiet)
+        public static List<DepartureWay> Open(List<DepartureWay> ways, StreetThings moving, StreetThings coming, out int quiet, StreetThings approaching = null)
         {
             var open = new List<DepartureWay>();
             quiet = 0;
             foreach (DepartureWay way in ways)
             {
                 if (way.Taken(moving) || way.Crosses(coming)) continue;
-                if (way.Crosses(moving)) open.Add(way);
+                // Drivers may brake or turn aside, so their projected paths only affect preference.
+                if (way.Crosses(moving) || approaching != null && way.Crosses(approaching)) open.Add(way);
                 else open.Insert(quiet++, way);
             }
             return open;
@@ -489,6 +490,29 @@ namespace Afterfall.Domain.Outbreak
         {
             for (int i = 0; i < cars.Count; i++)
                 if (cars[i].OnDuty) AddCar(cars[i].Vehicle.Position, cars[i].Vehicle.Yaw, cars[i].HalfWidth, cars[i].HalfLength);
+        }
+
+        /// <summary>Streets the drivers could reach during a departure, even if they are still a block away at boarding.</summary>
+        public void Approaches(StreetTraffic traffic, float seconds)
+        {
+            void Ahead(IReadOnlyList<StreetTraffic.Car> cars, bool sirens)
+            {
+                foreach (StreetTraffic.Car car in cars)
+                {
+                    if (!car.OnDuty || !car.Route.Near(_about, _reach + 5f)) continue;
+                    double start = car.Route.TimeAt(car.Metres);
+                    float until = seconds * (sirens ? StreetTraffic.SirenHaste : car.Haste);
+                    for (float later = .25f; later < until + .25f; later += .25f)
+                    {
+                        Vec3 at = car.Route.Sample(start + later, out Vec3 forward, out _);
+                        at += new Vec3(forward.Z, 0f, -forward.X) * car.Side;
+                        AddCar(at, (float)(Math.Atan2(forward.X, forward.Z) * 180 / Math.PI), car.HalfWidth, car.HalfLength);
+                    }
+                }
+            }
+            Ahead(traffic.Cars, false);
+            Ahead(traffic.NearbyCars, false);
+            Ahead(traffic.Sirens, true);
         }
 
         private const string ServiceBus = "service_bus";
