@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Afterfall.Domain.Corpses;
 using Afterfall.Presentation;
 using NUnit.Framework;
@@ -42,6 +43,33 @@ namespace Afterfall.Tests.PlayMode
                 each?.Invoke();
                 rig.Animate(speed, crouching, true, Step);
                 Assert.IsTrue(rig.Boxed(), $"{pose}, {t:0.00} s on");
+            }
+            Whole(rig, pose);
+        }
+
+        /// <summary>Not the joints alone: every hair, fingertip and shoe is in the box it is culled by.</summary>
+        private static void Whole(HumanoidRig rig, string pose)
+        {
+            var shape = new Mesh();
+            var points = new List<Vector3>();
+            try
+            {
+                foreach (SkinnedMeshRenderer part in rig.GetComponentsInChildren<SkinnedMeshRenderer>())
+                {
+                    if (!part.enabled || part.sharedMesh == null) continue;
+                    part.BakeMesh(shape, true);
+                    shape.GetVertices(points);
+                    Matrix4x4 into = (part.rootBone != null ? part.rootBone : part.transform).worldToLocalMatrix * part.transform.localToWorldMatrix;
+                    Bounds box = part.localBounds;
+                    int outside = 0;
+                    foreach (Vector3 p in points)
+                        if (!box.Contains(into.MultiplyPoint3x4(p))) outside++;
+                    Assert.AreEqual(0, outside, $"{pose}: {part.name}, points outside its box of {points.Count}");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(shape);
             }
         }
 
