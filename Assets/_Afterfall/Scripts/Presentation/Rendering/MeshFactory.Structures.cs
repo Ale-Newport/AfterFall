@@ -693,16 +693,16 @@ namespace Afterfall.Presentation
             foreach (float x in new[] { -hx, hx })
                 k.Box(S.TimberV, new Vector3(x, (sy - Ledger) * 0.5f, 0f), new Vector3(sz, sy + Ledger, sz), Scale(tone, 0.78f), 0.025f);
 
-            // The beam between them, bolted to the platform; under a doorway it stays a little lower than the floor.
+            // The beam between them, bolted to the platform: tight under the wall, a little lower than the floor in a doorway.
             Color frame = Scale(tone, 0.86f);
             Color sill = Board(k, 3, Scale(tone, 0.72f));
             k.Span(S.Timber, new Vector3(-inner, -Ledger, -0.1f), new Vector3(inner, -0.012f, hz - 0.004f), sill, 0.01f);
             if (opening && !window)
             {
-                k.Span(S.Timber, new Vector3(-inner, -0.02f, -0.1f), new Vector3(-jx, -0.006f, hz - 0.004f), sill);
-                k.Span(S.Timber, new Vector3(jx, -0.02f, -0.1f), new Vector3(inner, -0.006f, hz - 0.004f), sill);
+                k.Span(S.Timber, new Vector3(-inner, -0.02f, -0.1f), new Vector3(-jx, 0.002f, hz - 0.004f), sill);
+                k.Span(S.Timber, new Vector3(jx, -0.02f, -0.1f), new Vector3(inner, 0.002f, hz - 0.004f), sill);
             }
-            else k.Span(S.Timber, new Vector3(-inner, -0.02f, -0.1f), new Vector3(inner, -0.006f, hz - 0.004f), sill);
+            else k.Span(S.Timber, new Vector3(-inner, -0.02f, -0.1f), new Vector3(inner, 0.002f, hz - 0.004f), sill);
             if (k.Detail)
                 foreach (float x in new[] { -1.05f, -0.35f, 0.35f, 1.05f })
                     Bolt(k, new Vector3(x, -Ledger * 0.5f, hz - 0.004f), Vector3.forward, 0.016f);

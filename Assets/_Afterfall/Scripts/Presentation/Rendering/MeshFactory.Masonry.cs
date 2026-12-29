@@ -36,11 +36,13 @@ namespace Afterfall.Presentation
             {
                 k.Box(S.Brick, new Vector3(x, (sy - 0.06f) * 0.5f, 0f), new Vector3(sz + 0.04f, sy - 0.06f, sz + 0.04f), Scale(brick, 0.86f));
                 k.Box(S.Concrete, new Vector3(x, -Ledger * 0.5f - 0.006f, 0f), new Vector3(sz + 0.05f, Ledger - 0.012f, sz + 0.05f), T(0.82f), 0.012f);
+                // The mortar between the two.
+                k.Box(S.Concrete, new Vector3(x, -0.009f, 0f), new Vector3(sz + 0.044f, 0.022f, sz + 0.044f), T(0.7f));
             }
             float inner = hx - hz - 0.02f;
             // Deep under the platform's floor on the inside, flush with the plinth outside.
             k.Span(S.Concrete, new Vector3(-inner, -Ledger, -0.1f), new Vector3(inner, -0.012f, hz + 0.012f), T(0.82f), 0.01f);
-            k.Span(S.Concrete, new Vector3(-inner, -0.02f, -0.1f), new Vector3(inner, -0.006f, hz + 0.008f), T(0.7f));
+            k.Span(S.Concrete, new Vector3(-inner, -0.02f, -0.1f), new Vector3(inner, 0.002f, hz + 0.008f), T(0.7f));
             k.Span(S.Brick, new Vector3(-inner, 0.22f, -hz + 0.01f), new Vector3(inner, sy - 0.12f, hz - 0.01f), brick);
             // The plinth: two courses of harder, darker brick, a finger's width proud.
             k.Span(S.Brick, new Vector3(-inner, 0f, -hz - 0.012f), new Vector3(inner, 0.22f, hz + 0.012f), Tint(Scale(brick, 0.72f), 1f, 0.92f, 0.9f));
