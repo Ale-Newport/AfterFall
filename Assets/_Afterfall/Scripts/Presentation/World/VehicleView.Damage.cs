@@ -11,7 +11,7 @@ namespace Afterfall.Presentation
         private const float LookEvery = 0.25f, FlashSeconds = 0.8f;
 
         private CarLamps _broken;
-        private Light _blinker;
+        private Light[] _blinkersFront, _blinkersRear;
         private uint _look, _ownBits, _lampBits;
         private int _dentsShown;
         private float _nextLook, _nextFume, _bodyShown = -1f;
@@ -26,7 +26,7 @@ namespace Afterfall.Presentation
         public bool Smoking { get; private set; }
 
         /// <summary>The indicators are lit at this moment (they flash with the alarm).</summary>
-        public bool IndicatorsLit => _blinker != null && _blinker.enabled;
+        public bool IndicatorsLit { get; private set; }
 
         private bool Works(CarLamps lamp) => (_broken & lamp) == 0;
 
@@ -98,21 +98,17 @@ namespace Afterfall.Presentation
             bool flash = AlarmRinging && Mathf.Repeat(Time.time, FlashSeconds) < FlashSeconds * 0.5f;
             if (flash) bits |= CarBits.TurnLeft | CarBits.TurnRight;
             _lampBits = bits;
-            if (flash && _blinker == null) BuildIndicators();
-            if (_blinker != null && _blinker.enabled != flash) _blinker.enabled = flash;
-        }
-
-        private void BuildIndicators()
-        {
-            _blinker = new GameObject("Indicator light").AddComponent<Light>();
-            _blinker.transform.SetParent(transform, false);
-            _blinker.transform.localPosition = new Vector3(0f, Figures.Roof + 0.25f, 0f);
-            _blinker.type = LightType.Point;
-            _blinker.range = 9f;
-            _blinker.color = new Color(1f, 0.55f, 0.12f);
-            _blinker.intensity = 2.2f;
-            _blinker.shadows = LightShadows.None;
-            _blinker.enabled = false;
+            IndicatorsLit = flash;
+            if (_blinkersFront == null)
+            {
+                if (!flash) return;
+                var amber = new Color(1f, 0.55f, 0.12f);
+                Art.CarFigures f = Figures;
+                _blinkersFront = LampLights("Indicator light", f.FrontLamps, Art.CarLight.TurnLeft, Art.CarLight.TurnRight, new Vector3(0f, 0.7f, f.Nose), amber, 1.6f);
+                _blinkersRear = LampLights("Indicator light", f.RearLamps, Art.CarLight.TurnLeft, Art.CarLight.TurnRight, new Vector3(0f, 0.75f, f.Tail), amber, 1.6f);
+            }
+            Switch(_blinkersFront, flash, CarLamps.HeadLeft, CarLamps.HeadRight);
+            Switch(_blinkersRear, flash, CarLamps.TailLeft, CarLamps.TailRight);
         }
     }
 }
