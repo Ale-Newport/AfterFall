@@ -165,22 +165,37 @@ namespace Afterfall.Presentation
                 return;
             }
             var pack = new Material(shader);
-            pack.SetTexture("_Bump", normal);
-            pack.SetFloat("_Smoothness", smoothness);
-            pack.SetFloat("_Level", level);
-            for (int pass = 0; pass < 2; pass++)
+            RenderTexture previous = RenderTexture.active;
+            try
             {
-                var target = new RenderTexture(new RenderTextureDescriptor(size, size, RenderTextureFormat.ARGB32, 0)
+                pack.SetTexture("_Bump", normal);
+                pack.SetFloat("_Smoothness", smoothness);
+                pack.SetFloat("_Level", level);
+                for (int pass = 0; pass < 2; pass++)
                 {
-                    graphicsFormat = pass == 0 ? _color.graphicsFormat : _relief.graphicsFormat, useMipMap = true, autoGenerateMips = false
-                });
-                Graphics.Blit(albedo, target, pack, pass);
-                target.GenerateMips();
-                for (int mip = 0; mip < _color.mipmapCount; mip++) Graphics.CopyTexture(target, 0, mip, pass == 0 ? _color : _relief, slice, mip);
-                target.Release();
-                Object.Destroy(target);
+                    var target = new RenderTexture(new RenderTextureDescriptor(size, size, RenderTextureFormat.ARGB32, 0)
+                    {
+                        graphicsFormat = pass == 0 ? _color.graphicsFormat : _relief.graphicsFormat, useMipMap = true, autoGenerateMips = false
+                    });
+                    try
+                    {
+                        Graphics.Blit(albedo, target, pack, pass);
+                        target.GenerateMips();
+                        for (int mip = 0; mip < _color.mipmapCount; mip++) Graphics.CopyTexture(target, 0, mip, pass == 0 ? _color : _relief, slice, mip);
+                    }
+                    finally
+                    {
+                        // Blit leaves its destination bound. Restore the caller's target before releasing the slice.
+                        RenderTexture.active = previous;
+                        target.Release();
+                        Object.Destroy(target);
+                    }
+                }
             }
-            Object.Destroy(pack);
+            finally
+            {
+                Object.Destroy(pack);
+            }
         }
     }
 
