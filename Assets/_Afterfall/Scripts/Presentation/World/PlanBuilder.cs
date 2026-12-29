@@ -1315,7 +1315,7 @@ namespace Afterfall.Presentation
                     // Lift doors and a call panel on the wall (the lift itself is a fast way between floors).
                     Box(Steel, new Vector3(0f, 1.1f, 0.03f), new Vector3(1.3f, 2.2f, 0.05f), 0.005f, 0.95f);
                     Box(Steel, new Vector3(0f, 1.1f, 0.06f), new Vector3(0.02f, 2.15f, 0.02f), 0f, 0.6f);
-                    Box(Trim, new Vector3(0f, 2.3f, 0.03f), new Vector3(1.5f, 0.14f, 0.06f), 0f, 0.9f);
+                    Box(Trim, new Vector3(0f, 2.28f, 0.03f), new Vector3(1.5f, 0.18f, 0.06f), 0f, 0.9f);
                     Box(Steel, new Vector3(0.85f, 1.2f, 0.03f), new Vector3(0.12f, 0.25f, 0.03f), 0f, 0.7f);
                     break;
                 case "table":
