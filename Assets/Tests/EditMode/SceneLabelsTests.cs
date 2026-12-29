@@ -121,6 +121,23 @@ namespace Afterfall.Tests
             Assert.Greater(lines, 5);
         }
 
+        /// <summary>The survivor stands right before a workshop seen from above: its name goes over it or beside it, never onto the two.</summary>
+        [Test]
+        public void TheNameOfTheMachineBesideTheSurvivor_LeavesTheirFigureInSight()
+        {
+            var names = new SceneLabels();
+            names.Clear(1920f, 1080f);
+            var figure = new PanelRect(940f, 524f, 40f, 60f);
+            names.KeepFree(figure);
+            int you = names.Add(0, "You", 960f, 500f, SceneLabels.Rank.Chosen), shop = names.Add(1, "Machine Workshop: Working", 975f, 506f, SceneLabels.Rank.Machine);
+            names.Place();
+            Assert.IsTrue(names.Find(you, out _, out float mine));
+            Assert.AreEqual(500f, mine, 0.01f, "right over the survivor");
+            Assert.IsTrue(names.Find(shop, out float left, out float top));
+            Assert.IsTrue(new PanelRect(left, top, "Machine Workshop: Working".Length * 7.4f + 10f, SceneLabels.Line).Within(figure).Empty);
+            Assert.LessOrEqual(top, 506f, "not down on the workshop");
+        }
+
         [Test]
         public void ANameRightBesideItsPlace_HasNoLine()
         {
