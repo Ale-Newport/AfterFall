@@ -130,6 +130,9 @@ namespace Afterfall.Presentation
         {
             List<DepartureWay> ways = DepartureWay.Find(Session.World, Session.Streets, Session.Traffic, _post.At);
             _moving.Watch(Session.World, Session.Traffic, Services, _post.At, DepartureWay.Reach + DepartureWay.Longest);
+            var buses = new StreetThings();
+            buses.Clear(_post.At, DepartureWay.Reach + DepartureWay.Longest);
+            buses.Timetable(Session.World, Session.Outbreak, DepartureRun.LongestSeconds);
             float best = Watchable;
             int solid = 0, taken = 0, unseen = 0;
             foreach (DepartureWay way in ways)
@@ -139,7 +142,7 @@ namespace Afterfall.Presentation
                     solid++;
                     continue;
                 }
-                if (way.Taken(_moving))
+                if (way.Taken(_moving) || way.Crosses(buses))
                 {
                     taken++;
                     continue;
@@ -152,7 +155,7 @@ namespace Afterfall.Presentation
                 _stand = stand;
                 if (seen >= Good) break;
             }
-            Chosen = $"{ways.Count} ways, {solid} blocked, {taken} with somebody on them, {unseen} out of sight: " +
+            Chosen = $"{ways.Count} ways, {solid} blocked, {taken} with somebody on them or a bus of the city to come, {unseen} out of sight: " +
                 (_way == null ? "none" : $"{_way.Length:0} m along a street {_way.StreetWidth:0.0} m wide, {Vec3.DistanceXZ(_way.At(0f, out _, out _), _post.At):0} m from the post, {best * 100f:0}% in sight");
         }
 

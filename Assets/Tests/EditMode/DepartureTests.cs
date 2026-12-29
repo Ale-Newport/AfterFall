@@ -104,7 +104,7 @@ namespace Afterfall.Tests.EditMode
                     foreach (float z in new[] { -1f, 0f, 1f })
                     {
                         Vec3 off = WorldGenerator.Rotate(car.Position + WorldGenerator.Rotate(new Vec3(0f, 0f, z * length), car.Yaw) - bus, -now);
-                        Assert.IsFalse(Math.Abs(off.X) < DepartureWay.HalfWidth + width * .5f && Math.Abs(off.Z) < DepartureWay.HalfLength, $"{m} m on it touches the car");
+                        Assert.IsFalse(Math.Abs(off.X) < DepartureWay.HalfWidth + width && Math.Abs(off.Z) < DepartureWay.HalfLength, $"{m} m on it touches the car");
                     }
                 }
         }
@@ -156,6 +156,55 @@ namespace Afterfall.Tests.EditMode
             moving.Clear(start, 60f);
             moving.Add(start, .5f);
             Assert.IsTrue(way.Taken(moving), "Nobody is run over where it appears");
+        }
+
+        /// <summary>The buses of the city's lines keep to their timetable and stop for nobody: it leaves where none of them comes by.</summary>
+        [Test]
+        public void ItLeavesWhereNoBusOfTheCityComesBy()
+        {
+            int met = 0, free = 0;
+            foreach (string name in Posts)
+            {
+                GameSession g = At(name, out EvacuationPost post);
+                var basin = (BasinWorld)g.World.Layout.Chunks;
+                List<DepartureWay> ways = Ways(g, post);
+                List<TransitLine> lines = basin.Lines.Where(l => l.From.Mode == "Bus").ToList();
+                var coming = new StreetThings();
+                var there = new StreetThings();
+                VehicleState bus = lines[0].CreateVehicle();
+                for (int at = 0; at < 480; at += 6, g.World.Clock.Advance(6))
+                {
+                    coming.Clear(post.At, DepartureWay.Reach + DepartureWay.Longest);
+                    coming.Timetable(g.World, g.Outbreak, DepartureRun.LongestSeconds);
+                    foreach (DepartureWay way in ways)
+                    {
+                        if (way.Crosses(coming))
+                        {
+                            met++;
+                            continue;
+                        }
+                        free++;
+                        if (coming.Count == 0) continue;
+                        DepartureRun run = Ready(way.Length);
+                        while (run.Now != DepartureRun.Part.Over)
+                        {
+                            run.Step(.1f, 100f);
+                            Vec3 me = way.At(run.Metres, out float yaw, out _);
+                            Assert.LessOrEqual(run.Metres, DepartureWay.SeenWay, "What is looked at is as far as it comes");
+                            there.Clear(me, 20f);
+                            foreach (TransitLine line in lines)
+                            {
+                                line.Locate(line.Until(g.Outbreak.LineEndsAt(line.From.Position, line.To.Position), g.Now + run.Elapsed - DepartureRun.DipSeconds), bus);
+                                there.AddCar(bus.Position, bus.Yaw, DepartureWay.HalfWidth, DepartureWay.HalfLength);
+                            }
+                            for (float z = -2.5f; z <= 2.5f; z += .5f)
+                                Assert.IsFalse(there.Near(me + WorldGenerator.Rotate(new Vec3(0f, 0f, z), yaw), DepartureWay.HalfWidth - .15f), $"{name} at {at} s: a bus drives into it {run.Metres:0.0} m on its way");
+                        }
+                    }
+                }
+            }
+            Assert.Greater(met, 0, "They do come by");
+            Assert.Greater(free, met * 3, "But seldom");
         }
 
         /// <summary>Whether a car goes straight on along its lane for thirty metres.</summary>

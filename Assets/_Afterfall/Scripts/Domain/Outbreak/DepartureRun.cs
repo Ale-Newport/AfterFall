@@ -31,6 +31,9 @@ namespace Afterfall.Domain.Outbreak
         /// <summary>How long the bus is only heard where it cannot be seen, and how long a key takes to end it all.</summary>
         public const float HeardSeconds = 2.6f, CutSeconds = .3f;
 
+        /// <summary>From the moment the street is looked for until the picture has faded, at the most.</summary>
+        public const float LongestSeconds = AboardSeconds + StreetSeconds + FadeSeconds + 1f;
+
         /// <summary>For so long nothing skips it: the click that left the table is still in the finger.</summary>
         public const float SkipAfter = .4f;
 

@@ -18,6 +18,9 @@ namespace Afterfall.Domain.Outbreak
         /// <summary>What it must be able to drive at least, and the most that is looked at (m).</summary>
         public const float Shortest = 16f, Longest = 60f;
 
+        /// <summary>No further than this has it come when the picture ends (m).</summary>
+        public const float SeenWay = 30f;
+
         /// <summary>How far from the post a street may be (m).</summary>
         public const float Reach = 130f;
 
@@ -113,6 +116,14 @@ namespace Afterfall.Domain.Outbreak
         {
             for (float on = -HalfLength - 3f; on <= HalfLength + 5f; on += .75f)
                 if (moving.Near(Lane(_start + on), HalfWidth + Room)) return true;
+            return false;
+        }
+
+        /// <summary>Whether any of these things lies where the bus waits or on the part of its way that is seen.</summary>
+        public bool Crosses(StreetThings things)
+        {
+            for (float on = -HalfLength - 1f; on <= Math.Min(Length, SeenWay) + HalfLength; on += .75f)
+                if (things.Near(Lane(_start + on), HalfWidth + Room)) return true;
             return false;
         }
 
@@ -419,22 +430,53 @@ namespace Afterfall.Domain.Outbreak
         public void Watch(WorldState world, StreetTraffic traffic, IReadOnlyList<VehicleState> services, Vec3 about, float reach)
         {
             Clear(about, reach);
-            void Cars(IReadOnlyList<StreetTraffic.Car> cars)
+            // Every frame: by number, for walking through a list behind its interface makes garbage.
+            AddCars(traffic.Cars);
+            AddCars(traffic.NearbyCars);
+            AddCars(traffic.Sirens);
+            for (int i = 0; i < traffic.Nearby.Count; i++)
             {
-                foreach (StreetTraffic.Car car in cars)
-                    if (car.OnDuty) AddCar(car.Vehicle.Position, car.Vehicle.Yaw, car.HalfWidth, car.HalfLength);
-            }
-            Cars(traffic.Cars);
-            Cars(traffic.NearbyCars);
-            Cars(traffic.Sirens);
-            foreach (StreetTraffic.District area in traffic.Nearby)
+                StreetTraffic.District area = traffic.Nearby[i];
                 if (area.Shown && area.Panic == null) Add(area.Position, .5f);
-            foreach (StreetPerson p in traffic.People)
-                if (p.InStreet) Add(p.At, .5f);
+            }
+            for (int i = 0; i < traffic.People.Count; i++)
+                if (traffic.People[i].InStreet) Add(traffic.People[i].At, .5f);
             foreach (Colony.ColonistState c in world.Colonists.Values) Add(c.Position, .5f);
-            if (services == null) return;
-            foreach (VehicleState v in services)
-                if (v.DefId == "service_bus") AddCar(v.Position, v.Yaw, DepartureWay.HalfWidth, DepartureWay.HalfLength);
+            for (int i = 0; services != null && i < services.Count; i++)
+                if (services[i].DefId == ServiceBus) AddCar(services[i].Position, services[i].Yaw, DepartureWay.HalfWidth, DepartureWay.HalfLength);
+        }
+
+        private void AddCars(IReadOnlyList<StreetTraffic.Car> cars)
+        {
+            for (int i = 0; i < cars.Count; i++)
+                if (cars[i].OnDuty) AddCar(cars[i].Vehicle.Position, cars[i].Vehicle.Yaw, cars[i].HalfWidth, cars[i].HalfLength);
+        }
+
+        private const string ServiceBus = "service_bus";
+
+        /// <summary>
+        /// Adds wherever the buses of the city's lines will be in the next <paramref name="seconds"/>. They keep to their timetable
+        /// down the middle of the street and stop for nobody.
+        /// </summary>
+        public void Timetable(WorldState world, OutbreakTimeline fall, float seconds)
+        {
+            if (!(world.Layout.Chunks is BasinWorld basin)) return;
+            double now = world.Clock.ElapsedSeconds;
+            foreach (TransitLine line in basin.Lines)
+            {
+                if (line.From.Mode != "Bus") continue;
+                VehicleState bus = line.CreateVehicle();
+                double end = fall == null ? double.PositiveInfinity : fall.LineEndsAt(line.From.Position, line.To.Position);
+                line.Locate(line.Until(end, now), bus);
+                // Its cruising speed (m/s): too far away to come by, or how often to look so that no gap is left between two places.
+                float fast = line.Length / (line.HalfPeriod - 12);
+                if (Vec3.DistanceXZ(bus.Position, _about) > _reach * 1.5f + seconds * fast) continue;
+                for (float later = 0f; later <= seconds; later += Math.Min(.5f, 6f / fast))
+                {
+                    line.Locate(line.Until(end, now + later), bus);
+                    AddCar(bus.Position, bus.Yaw, DepartureWay.HalfWidth, DepartureWay.HalfLength);
+                }
+            }
         }
     }
 }
