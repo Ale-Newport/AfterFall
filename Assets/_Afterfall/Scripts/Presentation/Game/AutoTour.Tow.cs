@@ -65,6 +65,9 @@ namespace Afterfall.Presentation
             yield return Capture("64b_a_dead_car_on_a_tow_chain");
             Check(hitched, $"Hitched the sedan with an empty tank behind the pickup with a heavy chain (the chain left the backpack; the sedan is pulled, not driven){(hitch.Ok ? "" : ": " + hitch.Message)}");
 
+            float lowest = sv.ChainAboveRoad(out int lying);
+            Check(lowest > 0.005f && lying >= 5, $"The slack chain lies on the road between them, not in it: {lying} links down, the lowest {lowest * 100f:0} cm above it");
+
             // The pickup drives along the road and the sedan follows on its chain.
             StandAndLook(gc, Ground(gc, pv.transform.position - pv.transform.right * 2.6f), pv.transform.position + Vector3.up);
             yield return null;
