@@ -866,6 +866,27 @@ namespace Afterfall.Presentation
                 trim.Color = new Color(0.95f, 0.95f, 0.95f, 1f);
                 WallBox(w, sill, w.Exterior ? Outward(w) * (w.Thickness * 0.5f) : 0f, w.Thickness + 0.1f, out Vector3 c, out Vector3 s);
                 trim.Box(c, s, null, 0.008f);
+                if (w.Exterior)
+                {
+                    float way = Outward(w), face = w.Thickness * 0.5f;
+                    // From the frame into the room the opening is plastered, over a sill board that stands out a little.
+                    MeshBuilder plaster = kit[Plaster];
+                    plaster.Color = new Color(1f, 1f, 1f, 0.9f);
+                    Lining(plaster, w, pc, Mathf.Min(-way * 0.02f, -way * face), Mathf.Max(-way * 0.02f, -way * face), 0.003f);
+                    WallBox(w, new Piece { U0 = pc.U0 - 0.05f, U1 = pc.U1 + 0.05f, V0 = pc.V0 - 0.012f, V1 = pc.V0 + 0.012f }, -way * (face + 0.028f + 0.02f) * 0.5f, face + 0.028f - 0.02f, out c, out s);
+                    trim.Box(c, s);
+                    if (p.Facade == "corrugated")
+                        // The cut edges of the sheeting are ribbed: they lie under boards.
+                        foreach (Piece board in new[]
+                        {
+                            new Piece { U0 = pc.U0 - 0.05f, U1 = pc.U0 + 0.012f, V0 = pc.V0, V1 = pc.V1 + 0.05f }, new Piece { U0 = pc.U1 - 0.012f, U1 = pc.U1 + 0.05f, V0 = pc.V0, V1 = pc.V1 + 0.05f },
+                            new Piece { U0 = pc.U0 + 0.012f, U1 = pc.U1 - 0.012f, V0 = pc.V1 - 0.012f, V1 = pc.V1 + 0.05f }
+                        })
+                        {
+                            WallBox(w, board, way * (face + 0.02f + 0.02f) * 0.5f, face + 0.02f - 0.02f, out c, out s);
+                            trim.Box(c, s);
+                        }
+                }
                 if (w.Exterior && w.AlongX && Outward(w) > 0 && Dressed(p))
                 {
                     int style = Frontage.Style(p);
@@ -915,7 +936,20 @@ namespace Afterfall.Presentation
                     trim.Box(c, s);
                     trim.RoundSides(first, trim.Matrix.MultiplyVector(w.AlongX ? new Vector3(0f, 0f, side) : new Vector3(side, 0f, 0f)).normalized);
                 }
+                Lining(trim, w, pc, -w.Thickness * 0.5f, w.Thickness * 0.5f, 0.003f);
             }
+        }
+
+        // The two sides and the head of an opening, between two depths off the middle of the wall: what is cut through is not to be seen. No collider.
+        private static void Lining(MeshBuilder m, PlanWall w, Piece pc, float from, float to, float inset)
+        {
+            float start = w.AlongX ? Mathf.Min(w.X0, w.X1) : Mathf.Min(w.Z0, w.Z1), u0 = pc.U0 + inset, u1 = pc.U1 - inset, v1 = pc.V1 - inset;
+            Vector3 At(float u, float v, float off) => w.AlongX ? new Vector3(start + u, v, w.Z0 + off) : new Vector3(w.X0 + off, v, start + u);
+            // Each faces into the opening, away from a place in the wall behind it.
+            float half = (pc.V0 + v1) * 0.5f, mid = (from + to) * 0.5f;
+            m.Face(At(u0 - 1f, half, mid), At(u0, pc.V0, to), At(u0, v1, to), At(u0, v1, from), At(u0, pc.V0, from));
+            m.Face(At(u1 + 1f, half, mid), At(u1, pc.V0, from), At(u1, v1, from), At(u1, v1, to), At(u1, pc.V0, to));
+            m.Face(At((u0 + u1) * 0.5f, v1 + 1f, mid), At(u0, v1, from), At(u0, v1, to), At(u1, v1, to), At(u1, v1, from));
         }
 
         private static void Stair(PlanKit kit, BuildingPlan p, PlanStair s)
