@@ -96,8 +96,8 @@ namespace Afterfall.Presentation.Art.Items
                 float ww = (w * 0.5f) * (s < 0.82f ? 1f : 0.55f + 0.45f * top) * (0.94f + 0.06f * WearSmooth(0f, 0.3f, s));
                 return new WearSec(0f, y0 + s * h, ww, d * 0.5f * (0.25f + 0.75f * top), d * 0.5f * (0.25f + 0.75f * top));
             };
-            WearLoft(m, Xf.Identity, 14, 14, sec, q => q.Row < 1 ? strap : WearPattern(pattern, body, strap, q), 0.18f, null, strap);
             Rgba pocket = pattern == 0 ? body.Darker(0.06f) : WearPattern(pattern, body, strap, new WearSpot { P = new P3(0.3f, 0.2f, 0.2f), Row = 1, Col = 1 });
+            WearLoft(m, Xf.Identity, 14, 14, sec, q => q.Row < 1 ? strap : WearPattern(pattern, body, strap, q), 0.18f, null, strap, pattern == 0 ? body : pocket);
             Prim.RoundBox(m, Xf.Move(0f, y0 + 0.14f, d * 0.5f + 0.02f), 0.24f, 0.19f, 0.07f, 0.55f, pocket, 16);
             var pz = new List<P3>();
             for (int i = 0; i <= 8; i++)
@@ -505,7 +505,7 @@ namespace Afterfall.Presentation.Art.Items
                 return new WearSec(0f, s * h, WearLerp(0.15f, 0.14f, s) + 0.01f * MathF.Sin(MathF.PI * s), d, d);
             };
             m.Surface = ItemSurface.Plain;
-            WearLoft(m, Xf.Identity, 12, 14, sec, q => q.S > 0.45f && q.S < 0.6f ? band : body, 0.4f, null, body);
+            WearLoft(m, Xf.Identity, 12, 14, sec, q => q.S > 0.45f && q.S < 0.6f ? band : body, 0.4f, null, body, body.Darker(0.25f));
             foreach (float side in new[] { -1f, 1f })
                 Prim.Torus(m, Xf.Move(side * 0.085f, h - 0.012f, 0f) * Xf.RotX(-90f) * Xf.Scale(1f, 1f, 1.6f), 0.042f, 0.009f, 12, 5, body.Darker(0.04f), 180f);
             BagScale(m, BagSize(a));
@@ -647,7 +647,7 @@ namespace Afterfall.Presentation.Art.Items
             m.Surface = ItemSurface.Leather;
             new Profile().At(0.04f, 0f, strap).At(0.042f, 0.035f, strap).Crease(body).At(0.044f, 0.04f, body).At(0.054f, h - 0.04f, body).Crease(strap).At(0.055f, h, strap)
                 .Lathe(m, Xf.Identity, 16, true, false);
-            Prim.Disc(m, Xf.Identity, 0.052f, h - 0.02f, 16, P3.Up, Black);
+            Prim.Disc(m, Xf.Identity, 0.0545f, h - 0.002f, 16, P3.Up, Black);
             WearRibbon(m, Xf.Identity, new[] { new P3(0f, h - 0.06f, -0.055f), new P3(0f, h * 0.5f, -0.085f), new P3(0f, 0.07f, -0.05f) }, P3.Right, 0.03f, 0.005f, strap);
             int n = (int)WearP(a, "arrows", 6f, 0f, 12f);
             Rgba shaft = new Rgba(0.78f, 0.64f, 0.44f);
