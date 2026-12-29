@@ -6,6 +6,7 @@ using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
 using UnityEngine;
+using EntityId = Afterfall.Core.EntityId;
 
 namespace Afterfall.Presentation
 {
@@ -34,6 +35,7 @@ namespace Afterfall.Presentation
         private Vector3 _fittedAt;
         private float _fittedYaw;
         private bool _onGround;
+        private readonly List<EntityId> _nearby = new List<EntityId>();
         private readonly Collider[] _overlaps = new Collider[16];
 
         // Set when the ghost is an item being laid out, pitched or set (a sleeping bag, a tent, a trap).
@@ -425,7 +427,7 @@ namespace Afterfall.Presentation
                 if (_probe.BlockedBy != Scenery) break;
             }
             // What people walk over stops no physics, but nothing is put into it.
-            if ((!_probe.Blocked || _probe.BlockedBy == Scenery) && PlacementSpace.InTheWay(_gc.Session.World, _gc.Session.Content, _def, piece, pos.ToSim(), yaw) is string there)
+            if ((!_probe.Blocked || _probe.BlockedBy == Scenery) && PlacementSpace.InTheWay(_gc.Session.World, _gc.Session.Content, _def, piece, pos.ToSim(), yaw, _nearby) is string there)
             {
                 _probe.Blocked = true;
                 _probe.BlockedBy = there;

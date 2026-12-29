@@ -36,9 +36,9 @@ namespace Afterfall.Domain.Construction
         /// <summary>
         /// What is in the way of <paramref name="def"/> (or the piece of furniture it is set down from) at a place, in the words of
         /// "Blocked by …", or null. Walls and roofs belong to their platform and are not asked about, nor are the furnishings of a house,
-        /// which are solid.
+        /// which are solid. <paramref name="near"/> is a list to work with, for whoever asks every frame.
         /// </summary>
-        public static string InTheWay(WorldState world, ContentDatabase content, BuildingDefinition def, FurnitureStats piece, Vec3 at, float yaw)
+        public static string InTheWay(WorldState world, ContentDatabase content, BuildingDefinition def, FurnitureStats piece, Vec3 at, float yaw, List<EntityId> near = null)
         {
             if (def.Snap == SnapMode.Wall || def.Snap == SnapMode.Roof || def.Mount == BuildingDefinition.WallMount) return null;
             GroundFit.Footprint(def, piece, out float width, out float depth);
@@ -46,7 +46,7 @@ namespace Afterfall.Domain.Construction
             if (!IsFlat(piece))
                 foreach (WorldDrop d in world.Drops.Values)
                     if (Vec3.DistanceXZ(d.Position, at) < Farthest && d.Position.Y < at.Y + height - Touch && d.Position.Y + Sack > at.Y - low + Touch && Overlap(at, yaw, width, depth, d.Position, yaw, Sack, Sack)) return d.IsBelongings ? "your belongings" : "a dropped sack";
-            var near = new List<EntityId>();
+            if (near == null) near = new List<EntityId>();
             world.StructureGrid.Query(at, Farthest, near);
             foreach (EntityId id in near)
             {
