@@ -23,6 +23,7 @@ namespace Afterfall.Presentation
             Ui.CloseWindow();
             var end = new Death { Cause = "Left by bus from " + e.From.Name, Day = w.Clock.Day, TimeOfDay = w.Clock.FormatTime(), EndsRun = w.Settings.Permadeath, EvacuatedFrom = e.From.Name };
             LastDeath = end;
+            BeginDeparture(e.From);
             if (!end.EndsRun) return;
             try
             {

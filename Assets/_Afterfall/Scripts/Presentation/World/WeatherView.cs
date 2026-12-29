@@ -58,7 +58,7 @@ namespace Afterfall.Presentation
             WeatherReadout w = _gc.Session.WeatherNow;
             Camera cam = _gc.CameraRig.Camera;
             // Under a roof the third-person camera stays close, so the streaks (which ignore roofs) are hidden.
-            bool indoors = _gc.Session.Player.Sheltered && !_gc.CameraRig.TacticalActive;
+            bool indoors = _gc.Session.Player.Sheltered && !_gc.CameraRig.TacticalActive && !_gc.Departing;
             float target = indoors ? 0f : w.Rain > 0.02f ? 0.35f + 0.45f * w.Rain : 0f;
             _rainAlpha = Mathf.MoveTowards(_rainAlpha, target, dt * 0.6f);
             if (_rainAlpha > 0.005f && cam != null) DrawRain(cam.transform.position, w.Storm);

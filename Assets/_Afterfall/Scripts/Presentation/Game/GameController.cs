@@ -474,15 +474,16 @@ namespace Afterfall.Presentation
                 UpdateBackdrop();
                 return;
             }
-            if (!Travelling && !Respawning && !SleepKeys()) HandleGlobalInput();
+            if (!Travelling && !Respawning && !Departing && !SleepKeys()) HandleGlobalInput();
             UpdateInputMaps();
             Session.Paused = IsPausingWindow(Ui.CurrentWindow) || Ui.MenuOpen || Ui.Asking || TacticalPaused || Session.LeftFrom != null;
-            FreezeTime(Session.Paused);
+            FreezeTime(StandsStill);
             if (!Session.Paused)
             {
                 Session.Update(Time.deltaTime);
                 Playtime += Time.deltaTime;
             }
+            UpdateDeparture();
             UpdateCursor();
             UpdateAreas();
             if (Player.Vehicle != null && IsDead) ExitVehicle(true);
@@ -580,7 +581,7 @@ namespace Afterfall.Presentation
 
         private void UpdateCursor()
         {
-            bool free = Ui.AnyWindowOpen || CameraRig.TacticalActive || IsDead;
+            bool free = Ui.AnyWindowOpen || CameraRig.TacticalActive || (IsDead && !Departing);
             CursorLockMode mode = free ? CursorLockMode.None : CursorLockMode.Locked;
             if (Cursor.lockState != mode) Cursor.lockState = mode;
             bool shown = free && !Input.UsingPad;

@@ -201,7 +201,7 @@ namespace Afterfall.Presentation
         {
             if (_gc?.Session == null || _gc.Player == null) return;
             UpdateVoices();
-            if (_gc.Session.Paused) return;
+            if (_gc.StandsStill) return;
             float dt = Time.deltaTime;
             PlayDue();
             for (int i = _thunder.Count - 1; i >= 0; i--)

@@ -10,7 +10,7 @@ namespace Afterfall.Presentation.UI
         /// <summary>The end of a run that is not a death: the survivor is on the bus.</summary>
         private static void GotOut(UiManager ui, GameController.Death end, VisualElement root, Label heading, Label cause, Label info)
         {
-            root.style.backgroundColor = new Color(.03f, .05f, .07f, .9f);
+            root.style.backgroundColor = new Color(.03f, .05f, .07f);
             heading.text = "YOU GOT OUT";
             heading.style.color = new Color(.86f, .9f, .93f);
             cause.text = $"{SimulationClock.Stamp(end.Day, end.TimeOfDay)}. On the bus out of {end.EvacuatedFrom}.";
@@ -22,7 +22,7 @@ namespace Afterfall.Presentation.UI
             string saves = end.EndsRun
                 ? "This run is over." + (end.Epitaph == null ? "" : " Its saves are gone; it is remembered under Load Game, Past runs.")
                 : "This run is over. Its saves are still there: load one to stay after all.";
-            info.text = "Behind you the city goes dark, street by street. Nobody on the bus says a word." + behind + "\n\n" +
+            info.text = "Behind you the first sirens start again. Nobody on the bus says a word." + behind + "\n\n" +
                 Joined(Count(w.Metrics.ZombiesKilled, "infected killed", "infected killed"), Count(w.Metrics.StructuresBuilt, "structure built", "structures built"),
                     Playtime(ui.Game.Playtime) + " played") + "\n\n" + saves;
         }

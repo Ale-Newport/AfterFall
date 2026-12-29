@@ -40,7 +40,7 @@ namespace Afterfall.Presentation
         private readonly List<Person> _people = new List<Person>();
         private readonly List<VehicleView> _cars = new List<VehicleView>();
         private float _look, _step;
-        private bool _here;
+        private bool _here, _aboard;
 
         /// <summary>Where they stand (from the middle of the post) and which way they face.</summary>
         private static readonly (float X, float Z, float Yaw)[] Places =
@@ -64,6 +64,18 @@ namespace Afterfall.Presentation
         /// <summary>Whether the bus and its people are still at a post, though it may have closed.</summary>
         internal bool StillThere(EvacuationPost post) => _here && _post == post;
 
+        /// <summary>Everybody who waited gets on, and the bus is no longer behind the tents. The two at the table stay.</summary>
+        internal void Board(EvacuationPost post)
+        {
+            if (_post != post) return;
+            _aboard = true;
+            for (int i = _people.Count - 1; i >= Staff; i--)
+            {
+                if (_people[i].Body != null) Destroy(_people[i].Body.gameObject);
+                _people.RemoveAt(i);
+            }
+        }
+
         private void OnDestroy() => Drop();
 
         private void LateUpdate()
@@ -79,7 +91,10 @@ namespace Afterfall.Presentation
             float far = Vector3.Distance(_root.position, _gc.CameraRig.Camera.transform.position);
             // The hour the post closes they are still there for whoever is looking: they are gone when the survivor looks again.
             _here = _gc.Session.StageOf(_post) == PostStage.Open || (_here && !_gc.Session.Asleep && _gc.Session.PostInView(_post));
-            if (_bus.gameObject.activeSelf != _here) _bus.gameObject.SetActive(_here);
+            // They are aboard for as long as the survivor is.
+            if (_aboard && _gc.Session.LeftFrom == null) _aboard = false;
+            bool waits = _here && !_aboard;
+            if (_bus.gameObject.activeSelf != waits) _bus.gameObject.SetActive(waits);
             bool lit = _here && CityLights.Night > .05f;
             if (_glow.activeSelf != lit) _glow.SetActive(lit);
             bool near = lit && far < LampReach;
@@ -128,7 +143,7 @@ namespace Afterfall.Presentation
             if (_stand != null) Destroy(_stand);
             _root = null;
             _post = null;
-            _here = false;
+            _here = _aboard = false;
         }
 
         private void Make(EvacuationPost post)
@@ -194,11 +209,9 @@ namespace Afterfall.Presentation
             _lamp.shadows = LightShadows.None;
             _lamp.enabled = false;
 
-            _bus = new GameObject("Evacuation bus").transform;
-            _bus.SetParent(_root, false);
+            _bus = EvacuationBus.Waiting(_root).Root;
             _bus.localPosition = new Vector3(0f, Ground(0f, -5.4f), -5.4f);
             _bus.localRotation = Quaternion.Euler(0f, 90f, 0f);
-            PropBuilder.ServiceVehicle(_bus, "Bus");
             _bus.gameObject.SetActive(false);
         }
 
@@ -220,7 +233,7 @@ namespace Afterfall.Presentation
                 _people.Clear();
                 return;
             }
-            if (_people.Count < Places.Length)
+            if (_people.Count < (_aboard ? Staff : Places.Length))
             {
                 int i = _people.Count;
                 (float x, float z, float yaw) = Places[i];

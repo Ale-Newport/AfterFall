@@ -180,7 +180,7 @@ namespace Afterfall.Presentation
                 Agent.enabled = true;
                 Agent.Warp(hit.position);
             }
-            if (_gc.Session.Paused)
+            if (_gc.StandsStill)
             {
                 if (OnNavMesh) Agent.isStopped = true;
                 return;
