@@ -17,7 +17,11 @@ namespace Afterfall.Tests
         /// <summary>The side of a cell of the outline (m): a gap of a millimetre and a half is found.</summary>
         private const float Cell = 0.0005f;
 
-        private static IEnumerable<string> Guns() => TestSupport.Content.Items.All.Where(d => d.Art != null && (d.Art.Shape == "pistol" || d.Art.Shape == "revolver" || d.Art.Shape == "long_gun")).Select(d => d.Id);
+        private static IEnumerable<string> Shaped(params string[] shapes) => TestSupport.Content.Items.All.Where(d => d.Art != null && shapes.Contains(d.Art.Shape)).Select(d => d.Id);
+
+        private static IEnumerable<string> Guns() => Shaped("pistol", "revolver", "long_gun");
+
+        private static IEnumerable<string> Handguns() => Shaped("pistol", "revolver");
 
         private static ItemMesh Mesh(string id) => ItemShapes.Build(TestSupport.Content.Items.Get(id)).Mesh;
 
@@ -29,9 +33,8 @@ namespace Afterfall.Tests
 
         /// <summary>From above the backstrap to before the trigger there is no line of sky between the hand and the slide.</summary>
         [Test]
-        public void TheSlideOfAHandgun_LiesOnItsFrame([ValueSource(nameof(Guns))] string id)
+        public void TheSlideOfAHandgun_LiesOnItsFrame([ValueSource(nameof(Handguns))] string id)
         {
-            if (TestSupport.Content.Items.Get(id).Art.Shape == "long_gun") return;
             bool[,] full = Outline(Mesh(id), out float left, out float low);
             for (float x = -0.005f; x <= 0.045f; x += 0.005f)
             {

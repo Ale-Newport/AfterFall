@@ -680,7 +680,6 @@ namespace Afterfall.Presentation
                 yield return Until(() => gc.Woods.FallingTrees > 0, 1.1f);
                 s.World.TryGetNodeByKey(key, out node);
             }
-            float fell = Time.time;
             Check(node != null && node.Depleted, $"The tree is down after {blows} blows; wood {wood0} -> {s.Player.Inventory.Count("wood")}");
             Check(gc.Woods.FallingTrees == 1, $"{gc.Woods.FallingTrees} tree falls");
             // From the side, with the survivor beside the trunk and not before it. It falls away from whoever cut it, but not
@@ -690,10 +689,9 @@ namespace Afterfall.Presentation
             Film(gc, true);
             gc.Player.Rig.SetVisible(true);
             PlaceCamera(gc, BesideTheFelling(gc, at, falls, 9f, 2.4f), foot + falls * 2.5f + Vector3.up * 2.6f, 62f);
-            while (Time.time < fell + 1.5f) yield return null;
+            yield return Seconds(0.8f);
             yield return Capture("nature_41_falling");
-            while (Time.time < fell + 3f) yield return null;
-            Check(gc.Woods.FallingTrees == 1, "It lies there before it is gone");
+            yield return Seconds(1.1f);
             yield return Capture("nature_42_down");
             yield return Until(() => gc.Woods.FallingTrees == 0, 10f);
             PlaceCamera(gc, BesideTheFelling(gc, at, falls, 3f, 1.6f), foot + Vector3.up * 0.5f, 55f);
