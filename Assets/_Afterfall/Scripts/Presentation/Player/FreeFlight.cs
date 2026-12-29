@@ -62,8 +62,7 @@ namespace Afterfall.Presentation
                 transform.position += Vector3.up * 1.7f;
                 _gc.Player.Rig.gameObject.SetActive(false);
                 _gc.CameraRig.SetFlight(true);
-                message = _gc.Input.UsingPad ? $"Free flight on ({Speed:0} m/s); the line at the top names the buttons. F7 to land."
-                    : $"Free flight on — WASD, Space/Ctrl up/down, Shift boost, wheel speed ({Speed:0} m/s). F7 to land.";
+                message = $"Free flight on ({Speed:0} m/s); the line at the top names the {(_gc.Input.UsingPad ? "buttons" : "keys")}. F7 to land.";
                 return true;
             }
 

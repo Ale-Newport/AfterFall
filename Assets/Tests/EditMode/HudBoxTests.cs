@@ -135,6 +135,30 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void TheKeysOfAPrompt_StandWhereTheirPlaceIsReckonedFrom()
+        {
+            Dictionary<string, string> box = Rule(".hud-prompt");
+            Assert.AreEqual(Afterfall.Services.PromptPlace.Usual * 100f, Px(box["left"], 100f), 1e-3f);
+            Assert.AreEqual(Afterfall.Services.PromptPlace.Widest, Px(box["max-width"], 1920f), 1e-3f);
+            // Long words break behind their key: neither the key gives way nor do the words go to a line of their own.
+            Assert.AreEqual("row", Rule(".prompt-words")["flex-direction"]);
+            Assert.IsFalse(Rule(".prompt-words").ContainsKey("flex-wrap"));
+            Assert.AreEqual("0", Rule(".prompt-key")["flex-shrink"]);
+            Assert.AreEqual("normal", Rule(".prompt-text")["white-space"]);
+        }
+
+        [Test]
+        public void TheLineOfKeysAtTheTop_IsNeverWiderThanItsBacking()
+        {
+            Dictionary<string, string> line = Rule(".hud-mode-line"), words = Rule(".hud-mode");
+            Assert.AreEqual("0", line["left"]);
+            Assert.AreEqual("0", line["right"]);
+            Assert.AreEqual("center", line["justify-content"]);
+            Assert.AreEqual("normal", words["white-space"], "what has no room goes on in a second line");
+            Assert.IsFalse(words.ContainsKey("left") || words.ContainsKey("translate"));
+        }
+
+        [Test]
         public void TheNameOfTheWaypoint_EndsWhereItsPlaceIsReckonedToEnd()
         {
             Dictionary<string, string> name = Rule(".waypoint-label");
