@@ -402,18 +402,19 @@ namespace Afterfall.Presentation
             w[layer] += amount;
         }
 
-        /// <summary>Turns <paramref name="amount"/> of whatever is no hard surface yet into paving.</summary>
-        private static void Pave(float[] w, float amount)
+        /// <summary>Turns <paramref name="amount"/> of whatever is no hard surface yet into paving, of it <paramref name="yard"/> into a yard's asphalt.</summary>
+        private static void Pave(float[] w, float amount, float yard)
         {
             if (amount < 0.002f || w.Length <= PavingLayer) return;
-            float moved = 0f;
+            float soft = 0f;
             for (int i = 0; i < w.Length; i++)
             {
                 if (i == TerrainSurfaces.Asphalt || i == PavingLayer || i == RoadPaintLayer) continue;
-                moved += w[i] * amount;
+                soft += w[i];
                 w[i] *= 1f - amount;
             }
-            w[PavingLayer] += moved;
+            w[TerrainSurfaces.Asphalt] += soft * yard;
+            w[PavingLayer] += soft * (amount - yard);
         }
 
         private static float Smooth(float e0, float e1, float x)
@@ -711,7 +712,7 @@ namespace Afterfall.Presentation
             for (int i = 0; i < lots.Length; i++)
             {
                 float beyond = lots[i].Beyond(x, z, out float wayX, out float wayZ);
-                leftover.Add(beyond, wayX, wayZ);
+                leftover.Add(beyond, wayX, wayZ, true);
             }
             for (int i = 0; i < segs.Length; i++)
             {
@@ -729,7 +730,7 @@ namespace Afterfall.Presentation
                     float away = Mathf.Sqrt(d), beyond = away - s.HalfWidth - s.Way.Pavement;
                     float part = StreetEdge.Rim(beyond, 0.22f, cell);
                     if (away <= s.Paints) kerb.Add(s.Way, x, z);
-                    if (away > 0.01f) leftover.Add(beyond, cx / away, cz / away);
+                    if (away > 0.01f) leftover.Add(beyond, cx / away, cz / away, false);
                     if (part <= 0f) continue;
                     // The pavements of two streets with next to nothing between them are one.
                     bool facing = cx * towardX + cz * towardZ < 0f;
@@ -764,7 +765,9 @@ namespace Afterfall.Presentation
             // a few slabs in it would look dropped there.
             bool way = bi >= 0 && segs[bi].Way.Use == StreetUse.Lane;
             float verge = way && segs[bi].Paved ? 2.6f : 0f;
-            Pave(w, leftover.Paved(cell) * (way ? 1f - StreetEdge.Rim(Mathf.Sqrt(best) - segs[bi].HalfWidth - verge, 0.25f + verge * 0.3f, cell) : 1f));
+            float free = way ? 1f - StreetEdge.Rim(Mathf.Sqrt(best) - segs[bi].HalfWidth - verge, 0.25f + verge * 0.3f, cell) : 1f;
+            float left = leftover.Paved(cell, out float yard);
+            Pave(w, left * free, yard * free);
             // Their edge lies under the middle of the kerb stones (StreetMesher.Section).
             float road = StreetEdge.Rim(kerb.Value - 0.13f, 0.18f, cell);
             if (road > 0f) Over(w, TerrainSurfaces.Asphalt, road);

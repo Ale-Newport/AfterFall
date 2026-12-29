@@ -103,20 +103,22 @@ namespace Afterfall.Tests.EditMode
         }
 
         /// <summary>How much of the ground is paved at a place that no paving covers: between these lots and the pavements of these streets.</summary>
-        private static float Leftover(float x, float z, IEnumerable<PavedLot> lots, IEnumerable<StreetSegment> streets)
+        private static float Leftover(float x, float z, IEnumerable<PavedLot> lots, IEnumerable<StreetSegment> streets) => Leftover(x, z, lots, streets, out _);
+
+        private static float Leftover(float x, float z, IEnumerable<PavedLot> lots, IEnumerable<StreetSegment> streets, out float yard)
         {
             var ground = new LeftoverGround();
             foreach (PavedLot lot in lots)
             {
                 float beyond = lot.Beyond(x, z, out float towardX, out float towardZ);
-                ground.Add(beyond, towardX, towardZ);
+                ground.Add(beyond, towardX, towardZ, true);
             }
             foreach (StreetSegment s in streets)
             {
                 float along = Math.Max(0f, Math.Min(s.Length, (x - s.Ax) * s.Dx + (z - s.Az) * s.Dz)), dx = s.Ax + s.Dx * along - x, dz = s.Az + s.Dz * along - z, d = (float)Math.Sqrt(dx * dx + dz * dz);
-                if (d > 0.01f) ground.Add(d - s.Half - s.Pavement, dx / d, dz / d);
+                if (d > 0.01f) ground.Add(d - s.Half - s.Pavement, dx / d, dz / d, false);
             }
-            return ground.Paved(1f);
+            return ground.Paved(1f, out yard);
         }
 
         private static PavedLot Lot(float x, float z, float yaw = 0f, float edge = 2f) => new PavedLot(new PropPlacement { Position = new Vec3(x, 0f, z), Size = new Vec3(12f, 8f, 10f), Yaw = yaw }, edge);
@@ -155,6 +157,32 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void BetweenTwoYards_TheGroundIsMoreOfTheYard_AndSlabsLieOnlyAtASidewalk()
+        {
+            // Two lots back to back, their paving two metres apart, and no street near: a strip of slabs between two asphalt yards looks dropped there.
+            PavedLot[] yards = { Lot(0f, -8f), Lot(0f, 8f) };
+            float all = Leftover(0f, 0f, yards, new StreetSegment[0], out float yard);
+            Assert.Greater(all, 0.99f, "the strip is paved");
+            Assert.AreEqual(all, yard, 1e-5f, "all of it with the yards' own asphalt");
+
+            // In front of one lot, along a street: slabs.
+            StreetSegment[] street = Kerbed((-60f, 0f), (60f, 0f));
+            float pavement = street[0].Half + street[0].Pavement;
+            all = Leftover(0f, pavement + 1f, new[] { Lot(0f, pavement + 2f + 7f) }, street, out yard);
+            Assert.Greater(all, 0.99f);
+            Assert.AreEqual(0f, yard, "the sidewalk's slabs go on to the lot");
+
+            // Two lots a gap apart, and a street before them: the gap is the yards' from front to back.
+            PavedLot[] row = { Lot(-7.5f, pavement + 9f, 0f, 1f), Lot(7.5f, pavement + 9f, 0f, 1f) };
+            for (float z = 5f; z < 13f; z += 0.5f)
+            {
+                all = Leftover(0f, pavement + z, row, street, out yard);
+                Assert.Greater(all, 0.99f, $"{z} m from the sidewalk");
+                Assert.AreEqual(all, yard, 1e-5f, $"{z} m from the sidewalk");
+            }
+        }
+
+        [Test]
         public void BesideWhatLiesTheSameWay_NothingIsPaved()
         {
             // Behind a row of lots that touch, in the bend of a street, and beside a street alone.
@@ -177,20 +205,22 @@ namespace Afterfall.Tests.EditMode
             int paved = 0, open = 0;
             for (int n = 0; n < 400; n++)
             {
-                var sides = new List<(float Beyond, float X, float Z)>();
+                var sides = new List<(float Beyond, float X, float Z, bool Yard)>();
                 for (int i = 0; i < 14; i++)
                 {
                     double way = rng.NextFloat() * Math.PI * 2.0;
-                    sides.Add((rng.Range(1.4f, 9f), (float)Math.Cos(way), (float)Math.Sin(way)));
+                    sides.Add((rng.Range(1.4f, 9f), (float)Math.Cos(way), (float)Math.Sin(way), i % 2 == 0));
                 }
-                float first = -1f;
+                float first = -1f, yards = 0f;
                 for (int turn = 0; turn < 6; turn++)
                 {
                     ground.Clear();
-                    foreach (var side in sides) ground.Add(side.Beyond, side.X, side.Z);
-                    float now = ground.Paved(1f);
-                    if (first < 0f) first = now;
+                    foreach (var side in sides) ground.Add(side.Beyond, side.X, side.Z, side.Yard);
+                    float now = ground.Paved(1f, out float yard);
+                    if (first < 0f) (first, yards) = (now, yard);
                     Assert.AreEqual(first, now, 1e-5f, "in any order");
+                    Assert.AreEqual(yards, yard, 1e-5f, "in any order");
+                    Assert.LessOrEqual(yard, now, "no more yard than is paved");
                     for (int i = sides.Count - 1; i > 0; i--)
                     {
                         int j = rng.Range(0, i + 1);
@@ -200,7 +230,7 @@ namespace Afterfall.Tests.EditMode
                 if (first > 0.99f) paved++;
                 else if (first < 0.01f) open++;
                 ground.Clear();
-                Assert.AreEqual(0f, ground.Paved(1f), "nothing of the last place is left");
+                Assert.AreEqual(0f, ground.Paved(1f, out _), "nothing of the last place is left");
             }
             Assert.Greater(paved, 20);
             Assert.Greater(open, 60);

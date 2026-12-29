@@ -154,8 +154,9 @@ namespace Afterfall.Domain.World
     /// <summary>
     /// The ground left over between the paving of the lots and the pavements of the streets. Where a building does not stand
     /// square to its street, or a corner is rounded, a wedge of lawn a step or two wide would lie there like a hole; it is paved
-    /// too, and so is a small patch shut in by three of them. <see cref="Clear"/> it, add what is near a point in any order, then
-    /// read <see cref="Paved"/>. It is one's own to use again and again, so that the painter of a tile allocates nothing.
+    /// too, and so is a small patch shut in by three of them. What yards alone shut in is more of the yard, not a patch of a
+    /// sidewalk's slabs. <see cref="Clear"/> it, add what is near a point in any order, then read <see cref="Paved"/>. It is
+    /// one's own to use again and again, so that the painter of a tile allocates nothing.
     /// </summary>
     public sealed class LeftoverGround
     {
@@ -171,6 +172,7 @@ namespace Afterfall.Domain.World
         private struct Side
         {
             public float Beyond, X, Z;
+            public bool Yard;
         }
 
         private Side[] _sides = new Side[16];
@@ -186,12 +188,13 @@ namespace Afterfall.Domain.World
         /// <param name="beyond">Metres to the edge of a paving, negative on it.</param>
         /// <param name="towardX">Which way it lies, a direction of length one.</param>
         /// <param name="towardZ">See <paramref name="towardX"/>.</param>
-        public void Add(float beyond, float towardX, float towardZ)
+        /// <param name="yard">Whether it is the paving round a building and not the sidewalk of a street.</param>
+        public void Add(float beyond, float towardX, float towardZ, bool yard)
         {
             if (beyond < -Within) _within = true;
             if (_within || beyond >= Reach || towardX == 0f && towardZ == 0f) return;
             if (_count == _sides.Length) Array.Resize(ref _sides, _count * 2);
-            _sides[_count++] = new Side { Beyond = Math.Max(0f, beyond), X = towardX, Z = towardZ };
+            _sides[_count++] = new Side { Beyond = Math.Max(0f, beyond), X = towardX, Z = towardZ, Yard = yard };
         }
 
         // Two that lie the same way (the lots of a row, the two halves of a bend) have nothing between them.
@@ -212,18 +215,31 @@ namespace Afterfall.Domain.World
         /// <summary>
         /// How much of what is no paving yet is paved here, 0 to 1. <paramref name="texel"/>: metres from one sample to the next.
         /// All that was added counts, so that it is the same for whoever comes from the tile next door with the streets in another order.
+        /// <paramref name="yard"/>: how much of the ground the yards take between them, never more than is paved.
         /// </summary>
-        public float Paved(float texel)
+        public float Paved(float texel, out float yard)
         {
+            yard = 0f;
             if (_within || _count < 2) return 0f;
-            float across = float.MaxValue;
+            float across = float.MaxValue, yards = float.MaxValue;
             for (int i = 1; i < _count; i++)
                 for (int j = 0; j < i; j++)
                 {
-                    across = Math.Min(across, Across(_sides[i], _sides[j]));
-                    for (int k = 0; k < j; k++) across = Math.Min(across, Around(_sides[i], _sides[j], _sides[k]));
+                    bool both = _sides[i].Yard && _sides[j].Yard;
+                    float between = Across(_sides[i], _sides[j]);
+                    across = Math.Min(across, between);
+                    if (both) yards = Math.Min(yards, between);
+                    for (int k = 0; k < j; k++)
+                    {
+                        between = Around(_sides[i], _sides[j], _sides[k]);
+                        across = Math.Min(across, between);
+                        if (both && _sides[k].Yard) yards = Math.Min(yards, between);
+                    }
                 }
-            return across == float.MaxValue ? 0f : StreetEdge.Rim(across - Narrow, 0.4f, texel);
+            yard = Share(yards, texel);
+            return Share(across, texel);
         }
+
+        private static float Share(float across, float texel) => across == float.MaxValue ? 0f : StreetEdge.Rim(across - Narrow, 0.4f, texel);
     }
 }
