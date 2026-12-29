@@ -8,6 +8,7 @@
 #define AFTERFALL_SMOKE_THICK 1.0 // hidden per metre of the first thick smoke
 #define AFTERFALL_SMOKE_CLOSE 0.09 // and how fast it closes after that: half the light gets through 0.7 m of it, a ninth through AFTERFALL_SMOKE_HIDES, nothing through 2.2 m
 #define AFTERFALL_SMOKE_HIDES 1.5 // metres of thick smoke that hide somebody in the simulation (SmokeField.HidesAfter)
+#define AFTERFALL_SMOKE_SHARED 1.453 // hidden per metre where there are several clouds: what each lets through is multiplied, so only this way as much hides in two of them as in one
 #define AFTERFALL_SMOKE_MEAN 0.43 // of the billows
 
 struct AfterfallCloud
@@ -25,25 +26,28 @@ struct AfterfallCloud
     float veil;      // how much of the smoke between them and the eye is taken away, 0..1
     float follows;   // 1 when the eye looks after them at all, 0 from the strategic view or in flight
     float light;     // share of its height that is only there for the eye above the survivor
+    float several;   // 1 when there are others, 0 when it is the only one
 };
 
 // What gets through so many metres of thick smoke. Somebody is in sight in the simulation or is not, while real smoke would have
 // swallowed them long before the line is crossed: here they are plain to see up to it, and lost right behind it.
-float AfterfallSmokeLeft(float metres)
+float AfterfallSmokeLeft(float metres, float several)
 {
     metres = min(metres, 4.0);
     float squared = metres * metres;
-    return exp(-metres * (AFTERFALL_SMOKE_THICK + AFTERFALL_SMOKE_CLOSE * squared * squared));
+    return exp(-metres * lerp(AFTERFALL_SMOKE_THICK + AFTERFALL_SMOKE_CLOSE * squared * squared, AFTERFALL_SMOKE_SHARED, several));
 }
 
 // The billows give the smoke its look, but not the say over who is seen through it. `plain`: metres of thick smoke without them,
 // as the simulation counts them; `body`: 1 for what is as high over the floor as somebody who stands there, 0 for the ground and the sky.
-float AfterfallSmokeFair(float left, float plain, float body)
+float AfterfallSmokeFair(float left, float plain, float body, float several)
 {
     // The steps of the march may miss the simulation's count by some centimetres: in doubt somebody is seen rather than lost.
-    float counted = AfterfallSmokeLeft(max(plain - 0.05, 0.0));
+    float counted = AfterfallSmokeLeft(max(plain - 0.05, 0.0), 0.0);
     float most = max(counted, saturate((AFTERFALL_SMOKE_HIDES - 0.05 - plain) / 0.6)), least = min(counted, 0.22);
-    return lerp(left, clamp(left, least, most), body);
+    // One cloud does not know how much the others hide: here the billows of each may only be some centimetres more or less.
+    float fewer = exp(-AFTERFALL_SMOKE_SHARED * max(plain - 0.12, 0.0)), more = exp(-AFTERFALL_SMOKE_SHARED * (plain + 0.1 * saturate(plain * 2.0)));
+    return lerp(left, clamp(left, lerp(least, more, several), lerp(most, fewer, several)), body);
 }
 
 // How thick the smoke is but for its billows, as SmokeField.Thick has it (0..1): what hides somebody in the simulation is
@@ -115,7 +119,7 @@ float AfterfallSmokeSight(TEXTURE2D_PARAM(field, clampSmp), AfterfallCloud cloud
         smoke += saturate(AfterfallCloudShape(plan, cloud, p.y, up, top) * 1.75) * AfterfallCloudOpen(plan, up) * u;
     }
     // The half metre they fill counts in the simulation.
-    return AfterfallSmokeLeft(smoke * (span * 2.0 / 7.0) * cloud.thickness * (AFTERFALL_SMOKE_HIDES / (AFTERFALL_SMOKE_HIDES - 0.5 * cloud.thickness)));
+    return AfterfallSmokeLeft(smoke * (span * 2.0 / 7.0) * cloud.thickness * (AFTERFALL_SMOKE_HIDES / (AFTERFALL_SMOKE_HIDES - 0.5 * cloud.thickness)), cloud.several);
 }
 
 // What a ray gathers from `near` to `far` (m), where the solid world begins at `solid`: rgb is a weight for the light from
@@ -156,7 +160,7 @@ float4 AfterfallCloudRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
             if (here.x > 0.004 && through >= 0.012)
             {
                 metres += here.x * share;
-                float rest = AfterfallSmokeLeft(metres), gone = through - rest;
+                float rest = AfterfallSmokeLeft(metres, cloud.several), gone = through - rest;
                 // The side to the sun is bright: how much smoke lies between here and it, looked for once.
                 float beyond = AfterfallCloudAt(TEXTURE3D_ARGS(noise, smp), TEXTURE2D_ARGS(field, clampSmp), cloud, p + cloud.sun * 0.65, 0.0).x;
                 float sunward = exp(-(here.x * 0.35 + beyond * 1.25) * min(here.y / max(cloud.sun.y, 0.3), 2.4) * 0.8);
@@ -172,7 +176,7 @@ float4 AfterfallCloudRay(TEXTURE3D_PARAM(noise, smp), TEXTURE2D_PARAM(field, cla
         if (part == 1 || part == 0)
         {
             // Whoever stands behind it is as well hidden as the simulation has it.
-            left = part == 1 ? AfterfallSmokeFair(through, plain, smoothstep(0.1, 0.35, stands) * (1.0 - smoothstep(2.2, 4.0, stands))) : through;
+            left = part == 1 ? AfterfallSmokeFair(through, plain, smoothstep(0.1, 0.35, stands) * (1.0 - smoothstep(2.2, 4.0, stands)), cloud.several) : through;
             float scaled = (1.0 - left) / max(1.0 - through, 0.05);
             seen = gathered * scaled;
             seenAt = behind * scaled;

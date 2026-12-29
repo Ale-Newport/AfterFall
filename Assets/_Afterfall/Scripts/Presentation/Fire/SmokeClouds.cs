@@ -64,7 +64,7 @@ namespace Afterfall.Presentation
         private readonly Plane[] _view = new Plane[6];
         private readonly SmokePicture _picture;
         private Vector3 _who, _eye;
-        private float _clear = 0.5f, _follows, _share = 1f;
+        private float _clear = 0.5f, _follows, _share = 1f, _several;
         private int _born;
 
         internal Cloud this[int i] => _clouds[i];
@@ -226,11 +226,16 @@ namespace Afterfall.Presentation
             _eye = view.transform.position;
             There = 0;
             Within = 0f;
+            int bombs = 0;
             foreach (Cloud c in _clouds)
             {
                 if (!c.Used) continue;
                 if (c.Blast || Time.time - c.Told > Quiet) c.Age += dt;
-                if (Move(c, dt)) There++;
+                if (Move(c, dt))
+                {
+                    There++;
+                    if (!c.Blast) bombs++;
+                }
                 else
                 {
                     c.Used = false;
@@ -238,6 +243,7 @@ namespace Afterfall.Presentation
                 }
             }
             if (There == 0) InView = 0;
+            _several = Mathf.MoveTowards(_several, bombs > 1 ? 1f : 0f, dt * 2f);
             _share = Mathf.MoveTowards(_share, Mathf.Clamp(Mathf.Sqrt(Whole / Mathf.Max(InView, 1)), 0.45f, 1f), dt);
             _picture.Show(There > 0 ? view : null);
         }
@@ -270,7 +276,7 @@ namespace Afterfall.Presentation
                 Vector3 who = _who - middle;
                 c.Look.SetTexture(PlanId, c.Plan);
                 c.Look.SetVector(MiddleId, new Vector4(middle.x, middle.y, middle.z, steps));
-                c.Look.SetVector(LowId, c.Low);
+                c.Look.SetVector(LowId, new Vector4(c.Low.x, c.Low.y, c.Low.z, _several));
                 c.Look.SetVector(HighId, c.High);
                 c.Look.SetVector(SkyId, above);
                 c.Look.SetVector(SideId, around);

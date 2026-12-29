@@ -15,7 +15,7 @@ namespace Afterfall.Tests
     /// </summary>
     public class SmokePictureTests
     {
-        private const float Thick = 1f, Closes = 0.09f, Mean = 0.43f, Radius = 6f, Seconds = 30f;
+        private const float Thick = 1f, Closes = 0.09f, Shared = 1.453f, Mean = 0.43f, Radius = 6f, Seconds = 30f;
 
         private static readonly byte[] Noise = CloudNoise.Build();
 
@@ -29,15 +29,16 @@ namespace Afterfall.Tests
 
         private static float Mix(float a, float b, float t) => a + (b - a) * t;
 
-        /// <summary>AfterfallSmokeLeft: the light that gets through so many metres of thick smoke.</summary>
-        internal static float Left(float metres)
+        /// <summary>AfterfallSmokeLeft: the light that gets through so many metres of thick smoke, in the only cloud there is or in one of several.</summary>
+        internal static float Left(float metres, bool several = false)
         {
             metres = Math.Min(metres, 4f);
-            return (float)Math.Exp(-metres * (Thick + Closes * metres * metres * metres * metres));
+            return (float)Math.Exp(-metres * (several ? Shared : Thick + Closes * metres * metres * metres * metres));
         }
 
-        private static float Fair(float left, float plain)
+        private static float Fair(float left, float plain, bool several)
         {
+            if (several) return Math.Max((float)Math.Exp(-Shared * (plain + 0.1f * Clamp(plain * 2f))), Math.Min((float)Math.Exp(-Shared * Math.Max(plain - 0.12f, 0f)), left));
             float counted = Left(Math.Max(plain - 0.05f, 0f)), most = Math.Max(counted, Clamp((SmokeField.HidesAfter - 0.05f - plain) / 0.6f)), least = Math.Min(counted, 0.22f);
             return Math.Max(least, Math.Min(most, left));
         }
@@ -63,6 +64,8 @@ namespace Afterfall.Tests
         private sealed class Cloud
         {
             public float Reach, Thickness, Height, Age, Seed, DriftX, DriftZ;
+            public Vec3 Middle;
+            public bool Several;
             private readonly float[] _broad = new float[4], _small = new float[4];
 
             /// <summary>AfterfallCloudAt in the open on level ground: how thick it is drawn, and how thick without its billows.</summary>
@@ -83,9 +86,11 @@ namespace Afterfall.Tests
                 plain = Clamp(shape * 1.75f) * Thickness;
             }
 
-            /// <summary>What a pixel shows of somebody at <paramref name="to"/>, from an eye out of the smoke (AfterfallCloudRay, on the finest quality).</summary>
-            public float Shows(Vec3 eye, Vec3 to, bool fair)
+            /// <summary>What a pixel shows of somebody at <paramref name="to"/>, from an eye out of the smoke (AfterfallCloudRay with so many steps).</summary>
+            public float Shows(Vec3 eye, Vec3 to, bool fair, float count = 34f)
             {
+                eye -= Middle;
+                to -= Middle;
                 float solid = Vec3.Distance(eye, to), sum = 0f;
                 Vec3 ray = (to - eye) * (1f / solid);
                 // The box round it.
@@ -98,7 +103,6 @@ namespace Afterfall.Tests
                     ends = Math.Min(ends, Math.Max(a, b));
                 }
                 if (ends <= near) return 1f;
-                const float count = 34f;
                 foreach (float dither in new[] { 0.125f, 0.625f, 0.875f, 0.375f })
                 {
                     float step = Math.Max((ends - near) / count, 0.12f), first = step * 0.45f, grow = 2f * (step - first) / (count - 1f), pace = first, from = near, metres = 0f, plain = 0f;
@@ -107,15 +111,22 @@ namespace Afterfall.Tests
                         float over = Math.Min(pace, ends - from), t = from + over * dither, close = Clamp((t + 0.1f) / 0.9f) * over;
                         At(eye + ray * t, out float body, out float counted);
                         plain += counted * close;
-                        if (Left(metres) >= 0.012f) metres += body * close;
+                        if (Left(metres, Several) >= 0.012f) metres += body * close;
                         from += pace;
                         pace += grow;
                     }
-                    sum += fair ? Fair(Left(metres), plain) : Left(metres);
+                    sum += fair ? Fair(Left(metres, Several), plain, Several) : Left(metres, Several);
                 }
                 return sum * 0.25f;
             }
         }
+
+        /// <summary>The smoke of a bomb with a shape of its own, <paramref name="age"/> seconds after it went off.</summary>
+        private static Cloud Smoke(float age, int owner, float height, float turn) => new Cloud
+        {
+            Reach = DeviceRules.SmokeReach(Radius, age), Thickness = DeviceRules.SmokeThickness(Seconds, age), Height = height, Age = age,
+            Seed = owner * 1.618f % 7f, DriftX = (float)Math.Cos(turn) * age * 0.2f, DriftZ = (float)Math.Sin(turn) * age * 0.2f
+        };
 
         private static string Shader()
         {
@@ -138,6 +149,7 @@ namespace Afterfall.Tests
             // What the picture is reckoned with below.
             Assert.AreEqual(Thick, Of("AFTERFALL_SMOKE_THICK"));
             Assert.AreEqual(Closes, Of("AFTERFALL_SMOKE_CLOSE"));
+            Assert.AreEqual(Shared, Of("AFTERFALL_SMOKE_SHARED"));
             Assert.AreEqual(Mean, Of("AFTERFALL_SMOKE_MEAN"));
         }
 
@@ -148,6 +160,8 @@ namespace Afterfall.Tests
             Assert.Greater(Left(1.2f), 0.22f);
             Assert.That(Left(SmokeField.HidesAfter), Is.InRange(0.1f, 0.13f));
             Assert.Less(Left(2f), 0.01f);
+            // Two halves of it, one behind the other, hide as much as the whole.
+            Assert.AreEqual(Left(SmokeField.HidesAfter), Left(SmokeField.HidesAfter * 0.5f, true) * Left(SmokeField.HidesAfter * 0.5f, true), 0.002f);
         }
 
         /// <summary>
@@ -168,28 +182,22 @@ namespace Afterfall.Tests
                 for (int owner = 1; owner <= 8; owner++)
                 {
                     float turn = rng.Range(0f, 6.28f);
-                    var cloud = new Cloud
-                    {
-                        Reach = DeviceRules.SmokeReach(Radius, age), Thickness = DeviceRules.SmokeThickness(Seconds, age), Height = field.Height, Age = age,
-                        Seed = owner * 1.618f % 7f, DriftX = (float)Math.Cos(turn) * age * 0.2f, DriftZ = (float)Math.Sin(turn) * age * 0.2f
-                    };
+                    Cloud cloud = Smoke(age, owner, field.Height, turn);
                     for (int i = 0; i < 60; i++)
                     {
                         float a = rng.Range(0f, 6.28f), b = rng.Range(0f, 6.28f), away = rng.Range(8.2f, 14f), off = rng.Range(0f, cloud.Reach + 3f);
                         var eye = new Vec3((float)Math.Cos(a) * away, 1.2f, (float)Math.Sin(a) * away);
                         var chest = new Vec3((float)Math.Cos(b) * off, 1.2f, (float)Math.Sin(b) * off);
-                        float metres = field.Metres(eye, chest, cloud.Reach, cloud.Thickness, 99f), shows = cloud.Shows(eye, chest, true), drawn = cloud.Shows(eye, chest, false);
-                        string who = $"{age} s, cloud {owner}, {off:0.0} m from its middle, {metres:0.00} m of smoke, {shows * 100f:0} % left";
-                        float line = SmokeField.HidesAfter;
-                        if (metres >= line)
+                        float metres = field.Metres(eye, chest, cloud.Reach, cloud.Thickness, 99f), drawn = cloud.Shows(eye, chest, false), line = SmokeField.HidesAfter;
+                        if (metres >= line) hidden++;
+                        else seen++;
+                        // On the finest quality and on the coarsest.
+                        foreach (float steps in new[] { 34f, 12f })
                         {
-                            hidden++;
-                            if (shows > (metres < line + near ? 0.19f : metres < 2f ? 0.14f : 0.03f)) wrong.Add("hidden and seen: " + who);
-                        }
-                        else
-                        {
-                            seen++;
-                            if (shows < (metres > line - near ? 0.08f : metres > 1.2f ? 0.12f : 0.19f)) wrong.Add("in sight and lost: " + who);
+                            float shows = cloud.Shows(eye, chest, true, steps);
+                            string who = $"{age} s, cloud {owner}, {steps} steps, {off:0.0} m from its middle, {metres:0.00} m of smoke, {shows * 100f:0} % left";
+                            if (metres >= line && shows > (metres < line + near ? 0.19f : metres < 2f ? 0.14f : 0.03f)) wrong.Add("hidden and seen: " + who);
+                            if (metres < line && shows < (metres > line - near ? 0.08f : metres > 1.2f ? 0.12f : 0.19f)) wrong.Add("in sight and lost: " + who);
                         }
                         if (metres >= SmokeField.HidesAfter ? drawn > 0.16f : drawn < 0.1f) wrongWithout++;
                     }
@@ -198,6 +206,44 @@ namespace Afterfall.Tests
             Assert.Greater(hidden, 1000);
             Assert.Greater(seen, 1000);
             TestContext.WriteLine($"{hidden} hidden, {seen} in sight; the billows alone would have {wrongWithout} of them wrong");
+        }
+
+        /// <summary>
+        /// The simulation adds up the smoke of two bombs, the picture lays one over the other: whether half of it is in each or all
+        /// of it in one, as much is seen, on the finest quality and on the coarsest.
+        /// </summary>
+        [Test]
+        public void TwoClouds_HideAsMuchAsTheSimulationAddsUp()
+        {
+            var field = new SmokeField(Vec3.Zero, Radius, DeviceRules.SmokeHeight(Radius), null);
+            var rng = new DeterministicRandom(23);
+            var wrong = new List<string>();
+            int hidden = 0, seen = 0, both = 0;
+            for (int i = 0; i < 3000; i++)
+            {
+                float age = rng.Range(3f, 29.5f), other = Math.Max(0.5f, age - rng.Range(0f, 6f)), way = rng.Range(0f, 6.28f), apart = rng.Range(0.5f, 11f);
+                Cloud one = Smoke(age, rng.Range(1, 30), field.Height, way), two = Smoke(other, rng.Range(1, 30), field.Height, way);
+                one.Several = two.Several = true;
+                two.Middle = new Vec3((float)Math.Cos(way) * apart, 0f, (float)Math.Sin(way) * apart);
+                float a = rng.Range(0f, 6.28f), b = rng.Range(0f, 6.28f), off = rng.Range(0f, 9f);
+                var eye = new Vec3((float)Math.Cos(a) * 21f, 1.2f, (float)Math.Sin(a) * 21f);
+                Vec3 chest = two.Middle * 0.5f + new Vec3((float)Math.Cos(b) * off, 1.2f, (float)Math.Sin(b) * off);
+                float first = field.Metres(eye, chest, one.Reach, one.Thickness, 99f), second = field.Metres(eye - two.Middle, chest - two.Middle, two.Reach, two.Thickness, 99f), metres = first + second;
+                if (first > 0.1f && second > 0.1f) both++;
+                if (metres >= SmokeField.HidesAfter) hidden++;
+                else seen++;
+                foreach (float steps in new[] { 34f, 12f })
+                {
+                    float shows = one.Shows(eye, chest, true, steps) * two.Shows(eye, chest, true, steps);
+                    if (metres >= SmokeField.HidesAfter ? shows > (metres < 2f ? 0.19f : 0.1f) : shows < (metres > 1.38f ? 0.08f : metres > 1.2f ? 0.1f : 0.14f))
+                        wrong.Add($"{age:0.0} s and {other:0.0} s, {apart:0.0} m apart, {steps} steps: {first:0.00} and {second:0.00} m of smoke, {shows * 100f:0} % left");
+                }
+            }
+            Assert.IsEmpty(wrong, $"{wrong.Count} of {hidden + seen}\n" + string.Join("\n", wrong));
+            Assert.Greater(both, 500);
+            Assert.Greater(hidden, 400);
+            Assert.Greater(seen, 400);
+            TestContext.WriteLine($"{hidden} hidden, {seen} in sight, {both} through both");
         }
     }
 }

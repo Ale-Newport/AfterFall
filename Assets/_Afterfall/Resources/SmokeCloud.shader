@@ -159,6 +159,7 @@ Shader "Hidden/Afterfall/SmokeCloud"
                 cloud.veil = _CloudClose.y;
                 cloud.follows = _CloudClose.z;
                 cloud.light = _CloudClose.w;
+                cloud.several = _CloudLow.w;
                 float4 found = AfterfallCloudRay(TEXTURE3D_ARGS(_AfterfallCloudNoise, sampler_AfterfallCloudNoise), TEXTURE2D_ARGS(_CloudPlan, sampler_LinearClamp), cloud, eye, ray, near, far, solid, _CloudMiddle.w, dither, away);
                 float3 at = _WorldSpaceCameraPos + ray * away.x, sky, side, sun, lamps;
                 LightAt(at, (pixel + 0.5) * _CameraDepthTexture_TexelSize.xy, sky, side, sun, lamps);
