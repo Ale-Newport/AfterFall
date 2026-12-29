@@ -203,7 +203,7 @@
 .unity-base-field__label { color: rgb(220, 214, 196); }
 /* What a field is for stands on its middle line, and in the settings all fields begin at one line. */
 .unity-base-field > .unity-base-field__label { align-self: center; padding-top: 0; -unity-text-align: middle-left; }
-.settings .unity-base-field > .unity-base-field__label { width: 384px; min-width: 384px; }
+.settings .unity-base-field > .unity-base-field__label { width: 384px; min-width: 384px; white-space: normal; }
 /* A check box beside others belongs to the word right before it. */
 .wrap-row > .unity-toggle { margin-right: 16px; }
 .wrap-row > .unity-toggle > .unity-base-field__label, .toggle--beside > .unity-base-field__label { min-width: 0; margin-right: 6px; }
