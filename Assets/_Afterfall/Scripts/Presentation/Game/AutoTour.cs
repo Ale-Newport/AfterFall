@@ -1680,10 +1680,10 @@ namespace Afterfall.Presentation
                 $"Unity allocated {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576} MiB");
         }
 
-        /// <summary>Waits until the survivor's <paramref name="action"/> reaches its contact moment (at most 4 s).</summary>
+        /// <summary>Waits until the survivor's <paramref name="action"/> reaches its contact moment: the steps up to it take 2.5 s at most.</summary>
         private static IEnumerator UntilContact(GameController gc, BodyAction action)
         {
-            float until = Time.realtimeSinceStartup + 4f;
+            float until = Time.realtimeSinceStartup + P(6f);
             while (Time.realtimeSinceStartup < until && !(gc.Player.Rig.Action == action && gc.Player.Rig.ActionProgress >= BodyActions.Contact(action)))
                 yield return null;
         }

@@ -107,16 +107,16 @@ namespace Afterfall.Presentation
             yield return FromBeside(gc, fire + Vector3.up * 0.15f, 2.2f, 0.5f, 0.9f, capture);
         }
 
-        /// <summary>Whether the right hand is over or in water, near its surface, and the survivor faces it.</summary>
+        /// <summary>Whether the right hand is at the surface of the water, and the survivor faces the lake.</summary>
         private static bool HandInWater(GameController gc, Vector3 lake, out string where)
         {
             WorldLayout layout = gc.Session.World.Layout;
-            Vector3 hand = gc.Player.Rig.Hand.position;
+            Vector3 hand = gc.Player.Rig.GripPoint(true);
             var at = hand.ToSim();
             bool over = WaterEdge.Under(layout, at.X, at.Z, 0f, out float level);
             float above = hand.y - level, turned = Vector3.Angle(gc.Player.Rig.transform.forward, Flat(lake - gc.Player.transform.position));
             where = over ? $"the hand {Mathf.Abs(above) * 100f:0} cm {(above < 0f ? "under" : "above")} the water, {turned:0}° turned from the lake" : "the hand over dry ground";
-            return over && Mathf.Abs(above) < 0.3f && turned < 70f;
+            return over && Mathf.Abs(above) < 0.15f && turned < 40f;
         }
     }
 }
