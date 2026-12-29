@@ -122,6 +122,7 @@ namespace Afterfall.Presentation
             Check(rest.Ok && s.Player.SpawnStructureId == (bed != null ? bed.Id : EntityId.None), $"Resting on the sleeping bag makes it the respawn point ({rest.Message})");
             StandAndLook(gc, camp - away * 4.5f + side * 5f + Vector3.up * 0.5f, camp + side * 1.5f);
             yield return Seconds(1f);
+            Check(!(gc.CurrentPrompt ?? "").Contains("Drink from"), "With the lake behind the survivor, drinking from it is not offered");
             yield return Capture("20i_camp_by_the_lake");
 
             // A snare, baited with a carrot; four days pass for it.

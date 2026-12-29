@@ -118,10 +118,17 @@ namespace Afterfall.Presentation
             return true;
         }
 
-        /// <summary>What the open water within reach offers.</summary>
+        /// <summary>The open water the camera looks at, within reach.</summary>
+        private bool LooksAtWater(out string name, out bool sea)
+        {
+            Vector3 view = CameraRig.ViewTransform.forward;
+            return Session.WaterMeant(Session.Player.Position, Mathf.Atan2(view.x, view.z) * Mathf.Rad2Deg, Mathf.Asin(Mathf.Clamp(view.y, -1f, 1f)) * Mathf.Rad2Deg, out name, out sea);
+        }
+
+        /// <summary>What the open water before the survivor offers; nothing when they look away from it.</summary>
         private string WaterPrompt()
         {
-            if (!Session.WaterInReach(Session.Player.Position, out string name, out bool sea)) return null;
+            if (!LooksAtWater(out string name, out bool sea)) return null;
             return sea ? "Sea water: too salty to drink" : name == "river" ? "[E] Drink from the river" : "[E] Drink from the lake";
         }
 

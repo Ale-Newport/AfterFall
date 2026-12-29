@@ -619,7 +619,7 @@ namespace Afterfall.Presentation
             if (!GameplayInputActive || Build.IsPlacing) return;
             _target = FindTarget();
             bool here = HoldsHere();
-            string prompt = _quiet ? null : _target != null ? _target.Prompt(this) : NearWater() ? WaterPrompt() : null;
+            string prompt = _quiet ? null : _target != null ? _target.Prompt(this) : WaterPrompt();
 
             GameInput i = Input;
             // Fuel flowing (pumping, pouring, siphoning): the survivor stays at it; E stops it, and so does a fight.
@@ -642,7 +642,7 @@ namespace Afterfall.Presentation
                 // Held on from something else, E opens no window.
                 _easeRefused = true;
                 if (_target != null) _target.Interact(this);
-                else if (!_quiet && NearWater())
+                else if (!_quiet && LooksAtWater(out _, out _))
                 {
                     OpResult r = Session.DrinkFromWater();
                     Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
@@ -793,19 +793,6 @@ namespace Afterfall.Presentation
                 return false;
             }
             return true;
-        }
-
-        private bool NearWater()
-        {
-            Vector3 p = Player.transform.position;
-            Afterfall.Domain.World.WorldLayout l = Session.World.Layout;
-            for (int i = 0; i < 8; i++)
-            {
-                float a = i * Mathf.PI / 4f;
-                Vector3 w = p.ToWorld();
-                if (l.IsWater(w.x + Mathf.Cos(a) * 2.5f, w.z + Mathf.Sin(a) * 2.5f)) return true;
-            }
-            return false;
         }
 
         /// <summary>Uses a backpack item (eat, drink, apply, equip); eating and drinking are seen.</summary>
