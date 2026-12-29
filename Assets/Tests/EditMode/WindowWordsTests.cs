@@ -49,6 +49,8 @@ namespace Afterfall.Tests
             Assert.AreEqual("No key to lock it with", VehicleWords.LockChoice(v, car, false));
             v.Locked = true;
             Assert.AreEqual("Locked, and you have no key", VehicleWords.LockChoice(v, car, false));
+            v.KeyInIgnition = true;
+            Assert.AreEqual("Locked, with the key in the ignition", VehicleWords.LockChoice(v, car, false));
             Assert.AreEqual("No doors to lock", VehicleWords.LockChoice(v, TestSupport.Content.Vehicle("atv"), false));
         }
 
@@ -74,11 +76,22 @@ namespace Afterfall.Tests
             StringAssert.Contains("No sealed fuel can", s.Vehicles.RefuelProblem(v, def));
             Assert.IsFalse(s.Vehicles.Refuel(v.Id).Ok);
 
-            StringAssert.Contains("No vehicle in front", s.Vehicles.HitchProblem(v, def));
+            // Less room than a whole can: the rest needs a jerrycan, or nothing is poured at all.
+            float tank = VehicleFitRules.FuelCapacity(v, def, s.Content.Items);
+            v.Fuel = tank - 5f;
+            Assert.IsTrue(bag.TryAdd(VehicleRules.FuelItem, 1));
+            StringAssert.Contains($"Room for {5f:0.0} L", s.Vehicles.RefuelProblem(v, def));
+            Assert.IsFalse(s.Vehicles.Refuel(v.Id).Ok);
+            Assert.IsTrue(bag.TryAdd(FuelRules.JerrycanEmpty, 1));
+            Assert.AreEqual("", s.Vehicles.RefuelProblem(v, def));
+            Assert.IsTrue(s.Vehicles.Refuel(v.Id).Ok);
+            Assert.AreEqual(tank, v.Fuel, 0.11f);
+
+            StringAssert.Contains($"park a vehicle with its back within {TowRules.HitchReach:0.#} m", s.Vehicles.HitchProblem(v, def));
             VehicleState pickup = s.World.Vehicles.Values.First(x => x.DefId == "pickup");
             v.Yaw = pickup.Yaw = 0f;
             pickup.Position = v.Position + new Vec3(0f, 0f, (def.SizeZ + s.Vehicles.Def(pickup).SizeZ) * 0.5f + 1.5f);
-            StringAssert.Contains("No tow chain", s.Vehicles.HitchProblem(v, def));
+            StringAssert.Contains("carry a heavy chain", s.Vehicles.HitchProblem(v, def));
             Assert.IsTrue(bag.TryAdd("heavy_chain", 1));
             Assert.AreEqual("", s.Vehicles.HitchProblem(v, def));
             Assert.IsTrue(s.Vehicles.Hitch(v.Id).Ok);

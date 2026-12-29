@@ -21,7 +21,7 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>What the button for the lock says, by the key in the backpack: a car with its key in the ignition is not one without a key.</summary>
         public static string LockChoice(VehicleState v, VehicleDefinition def, bool hasKey) =>
             def.Doors == 0 ? "No doors to lock" : hasKey ? (v.Locked ? "Unlock with the key" : "Lock with the key")
-            : v.Locked ? "Locked, and you have no key" : v.KeyInIgnition ? "The key is in the ignition: nothing to lock it with" : "No key to lock it with";
+            : v.Locked ? (v.KeyInIgnition ? "Locked, with the key in the ignition" : "Locked, and you have no key") : v.KeyInIgnition ? "The key is in the ignition: nothing to lock it with" : "No key to lock it with";
 
         /// <summary>A part of a vehicle: "engine", "tires".</summary>
         public static string Part(VehicleComponent c) => c == VehicleComponent.Tyres ? "tires" : c.ToString().ToLowerInvariant();
