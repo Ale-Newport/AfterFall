@@ -82,7 +82,9 @@ half CarSoftened(half smoothness, half3 normalWS)
 // Adds a lamp of the street, a torch or a headlight: falls is the light it throws on the spot, glow what the spot makes of it.
 void CarLampOn(Light lamp, BRDFData base, BRDFData coat, half3 normalWS, half3 viewWS, half coated, bool mirror, inout half3 falls, inout half3 glow)
 {
-    half3 shown = LightingPhysicallyBased(base, coat, lamp, normalWS, viewWS, coated, false);
+    // Less than an arm's length from a headlight there is more light than a half can hold, and what overflows turns black.
+    lamp.distanceAttenuation = min(lamp.distanceAttenuation, 1000.0 / max(1.0, max(max(lamp.color.r, lamp.color.g), lamp.color.b)));
+    half3 shown = min(LightingPhysicallyBased(base, coat, lamp, normalWS, viewWS, coated, false), 1000.0h);
     // A mirror shows the lamp itself and nothing around it. The highlight of the pipeline has a wide foot, in which the whole glass would glow.
     if (mirror) shown = min(shown * smoothstep(0.99h, 0.999h, dot(reflect(-viewWS, normalWS), lamp.direction)), 8.0h);
     glow += shown;
