@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using Afterfall.Core;
+using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
 using UnityEngine;
@@ -62,6 +63,8 @@ namespace Afterfall.Presentation
                 camera.transform.position = centre + from;
                 camera.transform.LookAt(centre + to);
                 yield return Seconds(settle);
+                // No van right before the lens, if it moves on in time.
+                yield return Until(() => OpenView(gc, centre + from, centre + to), P(12f));
                 yield return Capture(name);
             }
             IEnumerator Street(string light)
@@ -113,7 +116,25 @@ namespace Afterfall.Presentation
                 yield return View(name + "_doorway", In(6.5f, 1.7f), In(-3f, 0.7f), 60f);
                 gc.Player.Teleport(In(-3f, 0.3f) + centre);
                 yield return Seconds(2f);
-                yield return View(name + "_indoors", In(-3.6f, 1.6f), In(1.5f, 0.6f), 72f);
+                // Towards a window of that floor, where one sees the rain.
+                Vector3 from = In(-3.6f, 1.6f), to = In(1.5f, 0.6f);
+                float best = float.MaxValue;
+                foreach (PlanWall wall in home.Plan.Walls)
+                {
+                    if (!wall.Exterior || wall.Floor != door.Floor) continue;
+                    foreach (PlanOpening o in wall.Openings)
+                    {
+                        if (o.Kind != PlanOpeningKind.Window) continue;
+                        float x = Mathf.Min(wall.X0, wall.X1) + (wall.AlongX ? o.Center : 0f), z = Mathf.Min(wall.Z0, wall.Z1) + (wall.AlongX ? 0f : o.Center);
+                        Vector3 pane = home.ToWorld(x, z, door.Floor).ToUnity() + Vector3.up * (o.Bottom + o.Top) * 0.5f - centre;
+                        float far = (pane - from).magnitude;
+                        if (far < 1.5f || far >= best || Physics.Linecast(centre + from, centre + Vector3.Lerp(from, pane, 0.9f), Layers.SolidMask, QueryTriggerInteraction.Ignore)) continue;
+                        best = far;
+                        to = pane;
+                    }
+                }
+                if (best == float.MaxValue) Line("No window can be seen from behind that door");
+                yield return View(name + "_indoors", from, to, 72f);
             }
 
             Overlays(false);
@@ -172,6 +193,27 @@ namespace Afterfall.Presentation
             yield return View("day_market", new Vector3(-8f, 4.1f, -4.9f), new Vector3(-0.5f, 1.5f, 8.5f), 64f);
             yield return MeasureFrames("Northbridge market", 4f);
             Overlays(true);
+        }
+
+        /// <summary>Whether no car of the traffic stands right before the camera or on the way to what it looks at (the first 15 m of it).</summary>
+        private static bool OpenView(GameController gc, Vector3 eye, Vector3 at)
+        {
+            Vector2 from = new Vector2(eye.x, eye.z), way = new Vector2(at.x, at.z) - from;
+            float far = Mathf.Min(way.magnitude, 15f);
+            way.Normalize();
+            bool Hides(VehicleState car)
+            {
+                Vector3 p = car.Position.ToUnity();
+                if (eye.y - p.y > 6f || p.y - eye.y > 3f) return false;
+                Vector2 to = new Vector2(p.x, p.z) - from;
+                float along = Vector2.Dot(to, way);
+                return to.sqrMagnitude < 5f * 5f && along > -2f || along > 0f && along < far && (to - way * along).sqrMagnitude < 2.4f * 2.4f;
+            }
+            foreach (StreetTraffic.Car car in gc.Session.Traffic.Cars)
+                if (Hides(car.Vehicle)) return false;
+            foreach (StreetTraffic.Car car in gc.Session.Traffic.NearbyCars)
+                if (Hides(car.Vehicle)) return false;
+            return true;
         }
 
         /// <summary>The worlds without Northbridge: the main road (or wherever the survivor starts) dry, in the morning mist, in a storm and drying in the sun.</summary>
