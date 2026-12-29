@@ -147,6 +147,10 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 
 ### Fixed
 
+- A survivor going around the open door to search the glovebox leaves the parked car in place. The survivor steps in front of tall shelves and steadies both hands on the last ladder rungs.
+- The fuel hose now runs from the pump to the nozzle in your hand. A cast rod has a line and a bobber, and a match flares when it lights a fire.
+- A window and the room behind it follow the same lighting schedule. Asphalt stops under the ends of a bridge, leaving the banks and stream visible below.
+
 **After looking at every scene** (297 faults were noted in the 1,495 pictures of the third round; what is left stands in [docs/PROGRESS.md](docs/PROGRESS.md))
 
 - **Houses from afar and near.** Curtains and blinds hang in the same place and colour from both, and a painted window fades into the real one as you walk up. Awnings, balconies, coloured corners and street doors no longer vanish a block away on Low, flat roofs keep their colours, and trim breaks up less into bright dashes. Hanging signs say what is sold.

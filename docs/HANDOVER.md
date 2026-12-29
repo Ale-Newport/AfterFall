@@ -1,6 +1,6 @@
 # Handover: where the work stands and what comes next
 
-Paused on December 29, 2026, in the middle of the repairs after the third round. This page is the plan: work through it from top to bottom, tick off what is done, and keep it up to date. "Continue" means: take the first open point below.
+Updated December 29, 2026. Start with the first open item. Record new evidence here and in the progress log.
 
 ## The goal
 
@@ -14,33 +14,19 @@ Take AFTERFALL as far as it will go: production quality in the spirit of a big o
 
 ## Where the work stands
 
-- `main` holds the three rounds, the repairs after them, and everything of the last wave that its authors had finished. `integrate/wave-3` (worktree `.claude/worktrees/wave2`) is the same state.
-- Checks of exactly this state: see "What was checked" below. **Most repairs of December 29 have not been seen in the running game.** That is the most important open work.
-- Five branches hold work that was stopped halfway. They are local, one commit `chore(wip)` each on top of finished commits, not compiled or tested in that form. Do not merge them as they are.
-
-| Branch | Worktree | What is in it | State |
-|---|---|---|---|
-| `wip/panes` | `evac` | Lamps and panes of windows, near and far by one rule (`WindowLamps`), shop fronts, wet glass | Task mostly written, the player compile had just found a missing `using` in `Facades.cs`; nothing of it is in `main` |
-| `wip/valleyland` | `wild` | No asphalt under a bridge's deck (`BridgeSpan`), threshold strip, silo deck, trash can | About half; sheep, smoke dome, sand grain and trunk tray not begun. Its base holds an earlier state of `last/roads` and `last/kerbside` |
-| `wip/valleyhands` | `cars` | Step before the front of a tall shelf (own commit `7ef33be9`), fuel hose and jerrycan in the hand, fishing line, small flame | Shelf finished by its author, not read by a second person; the rest half written; words and minimap mark not begun |
-| `wip/houses` | `citynight` | Second reader's touches to three files | Optional; the author's work is in `main` |
-| `wip/bus` | `fight` | Second reader's touches to seven files | Optional; the author's work is in `main` |
+The five unfinished branches are joined in `integrate/wave-3`. Its player at `87fd5cae` includes the door, ladder, window, vehicle, bus, terrain, equipment and character fixes. Both C# compile checks, all 108 shader passes and all 3,239 headless tests passed. The valley tour and Unity checks are in progress in the dedicated validation checkout.
 
 ## The plan
 
 ### 1. Finish the last wave of repairs
 
-Each area has its task in `.claude/handover/tasks/<area>.md` and the findings in `.claude/handover/findings/<set>.json` (list `checked.real`, counted from 0; each has what, pictures, cause, repair). The causes were read in the code, the repairs were not tried. The tasks name temporary folders: read `S/look/v4/` as `.claude/handover/findings/` and `S/briefs/` as `.claude/handover/briefs/`. The pictures lie in `.claude/worktrees/wave2u/Logs/x4/`.
-
 - [x] **Parked sedan.** The contact trace in the valley showed the player against `DoorCollider` while rounding its tip. The old route moved the sedan 82 cm on the repeat. Two corners keep the capsule clear. The tour now samples maximum displacement while approaching and searching (0.0 cm at 1600 × 900 on the first corrected run). The hand ended 28 cm short of the ideal point, inside the cabin.
 - [x] **Ladder and palm.** Damp the correction of both folded arms and start the pull with forearm roll. Peak grip error across the last two meters was 55.2 mm in a diagnostic sweep. The door palm was 15° off at contact and 35° during the swing. The 60 mm and 40° limits are unchanged.
-- [ ] **Panes** (`wip/panes`). Major: a lamp goes on in a window as one walks up to the house. The painted decision and the room's lamp must agree for every kind of building, at every hour, in a power cut and after loading, with a test over many houses.
-- [ ] **Hands and words** (`wip/valleyhands`). Major: the forearm goes through the closed side of a tall shelf. Then can and nozzle at the pump, fishing line and float, a flame at the match, "get on/off" for the ATV, the place named twice under the minimap, the tow chain's wording, three prompts, the blue mark of one's belongings, two camera places of the tour.
-- [ ] **Ground and things** (`wip/valleyland`). Major: the road painted down the gorge and into the river under the Ashford bridge, for every world version and in any order of chunks. Then the shorn sheep (legs, bow tie, collar, leash), the arc on top of a smoke cloud, the cut grain of sand on slopes, the trunk tray of the sedan family, the brick strip under apartment doors, the silo's grating, the lid of the trash can. The haze over one's own car at night has only a guessed cause: take one picture with the bloom off before changing anything.
-- [ ] **A sports brand's logo on a shoe texture.** `shoes06_diffuse.png` shows a real logo; `survivor_m`, `colonist_f3` and `infected_m3` wear it. The rules forbid this. Paint it out or change the shoes, and record it in [ASSET_LICENSES.md](ASSET_LICENSES.md). Do this before any release.
-- [ ] **Second reading.** Every other area was read critically by a second person. Still to be read: `last/houses`, `last/bus` (author's commits only), the two last commits of `last/kerbside` (`1865480f`, `eceffef9`) and everything finished from the three branches above.
-
-For each: merge `integrate/wave-3` into the branch first, finish, run the headless checks below, then merge into `integrate/wave-3`.
+- [x] **Panes.** The street, shell and built room use `WindowLamps`. `WindowLampTests` compares bays, doors, shop hours and actual room fixtures in generated buildings at twelve times with six styles. `MainsTests` checks the district cuts and reload independently.
+- [x] **Hands and words.** Added a route to the front of tall furniture, a hose and nozzle for filling cans, a fishing line and float, and a flame on ignition. Updated ATV and towing prompts, map labels, the belongings marker and tour cameras.
+- [x] **Ground and things.** The terrain painter masks only the road carried by a bridge. Tests cover the region, its copy in the basin and the coast. Updated shorn sheep, smoke, sand, trunk trays, doorsteps, silo grating and trash cans. The sedan haze did not recur at the same stop with normal, limited or disabled bloom. Kept the lighting settings.
+- [x] **Shoes.** Removed the branded texture. All three models use plain leather at both detail levels. The exporter and manifest tests guard against its return. See [ASSET_LICENSES.md](ASSET_LICENSES.md).
+- [x] **Code review.** Reviewed the house, bus and curb changes, including `1865480f` and `eceffef9`, and the interaction, terrain and window changes at integration. The vehicle tour now measures motion during the whole approach. The bridge tests count the copied region independently of streamed chunks.
 
 ### 2. See it in the game
 
@@ -54,7 +40,7 @@ For each: merge `integrate/wave-3` into the branch first, finish, run the headle
 
 - [ ] Correct the numbers of tests in the README and in PROGRESS, note the results there, push to `main` and look at the CI once.
 - [ ] Remove the merged branches and their worktrees (`tail/*`, `last/*`, `fix6/*` to `fix9/*`, `final/*`, `work/*`, later `wip/*` and `integrate/*`). Leave `claude/musing-austin-910c12` alone. `Builds/wave1-review.app` and old pictures in `wave2u/Logs` can go too.
-- [ ] Dependabot reports Pillow (up to 13.0.0, `ImageMath`) for `tools/geography/coast/requirements.txt`. The function is not used and there was no fixed version on December 29; raise the version when there is one.
+- [ ] Update Pillow in `tools/geography/coast/requirements.txt` when a patch is available. The [advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) still listed no patched release on December 29. The coast compiler imports only `Image` and `ImageDraw` and does not call `ImageMath`.
 
 ### 4. What only a person can do
 

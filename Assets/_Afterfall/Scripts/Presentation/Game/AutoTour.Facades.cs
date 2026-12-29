@@ -380,9 +380,11 @@ namespace Afterfall.Presentation
                 Aim(gc, centre + new Vector3(0f, 2.1f, -16f), centre + new Vector3(0f, 16f, 78f), 61f);
                 yield return Seconds(1f);
                 yield return Capture("lamps_" + name);
+                yield return MeasureFrames("Northbridge facades on " + QualitySettings.names[use], 5f);
                 Aim(gc, centre + new Vector3(-5.2f, 4.4f, -7f), centre + new Vector3(4f, 1.2f, 4f), 61f);
                 yield return Seconds(1f);
                 yield return Capture("lamps_junction_" + name);
+                yield return MeasureFrames("Northbridge junction on " + QualitySettings.names[use], 5f);
                 Check(use == 0 ? gc.StreetLightsShining == 0 : gc.StreetLightsShining > 0, $"{gc.StreetLightsShining} real street lights on the {QualitySettings.names[use]} profile");
             }
             SkipTo(gc, 12.5);
