@@ -717,7 +717,6 @@
 .rule-choices { flex-direction: row; flex-wrap: wrap; flex-grow: 2; flex-shrink: 1; flex-basis: 520px; }
 .rule-label { font-size: 16px; -unity-font-style: bold; }
 .rule-mark { font-size: 13px; color: rgb(20, 18, 12); background-color: rgb(230, 190, 100); border-radius: 3px; padding: 0 6px; margin-left: 10px; }
-.rule-usual { border-color: rgb(230, 190, 100); }
 
 /* Character (K) */
 .character { flex-direction: row; flex-grow: 1; flex-shrink: 1; flex-basis: 0; }

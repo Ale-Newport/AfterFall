@@ -114,11 +114,9 @@ namespace Afterfall.Presentation.UI
                 UiKit.Show(r.Root, shown);
                 if (!shown) continue;
                 int chosen = r.Option.Read(now), usual = r.Option.Read(preset);
-                for (int i = 0; i < r.Choices.Length; i++)
-                {
-                    UiKit.SetClass(r.Choices[i], "btn--selected", i == chosen);
-                    UiKit.SetClass(r.Choices[i], "rule-usual", i == usual && i != chosen);
-                }
+                for (int i = 0; i < r.Choices.Length; i++) UiKit.SetClass(r.Choices[i], "btn--selected", i == chosen);
+                // What the difficulty would give is said in words: a second choice with an edge of its own looks chosen too.
+                if (chosen != usual) r.Mark.text = usual >= 0 && usual < r.Option.Choices.Length ? "changed from " + r.Option.Choices[usual] : "changed";
                 UiKit.Show(r.Mark, chosen != usual);
                 if (chosen != usual) Changed++;
             }
