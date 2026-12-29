@@ -12,7 +12,11 @@ The first review of the integrated player found two problems the pictures made c
 - **Rest.** A settler gets up outside the tent opening. Nearby agents steer around the canvas. A tent still leaves a route through a narrow passage.
 - **Sound.** The player waits for the audio worker to finish its current sound when it quits. All ten required loops resumed after a simulated change of audio device.
 
-**Verification.** Both C# compile passes, 108 shader passes, lint, 3,244 of 3,244 headless tests and 306 of 306 PlayMode tests passed. Unity EditMode at `48dde3bd` recorded 3,243 passes and two explicit skips. The large save and the long balance matrix both passed separately under .NET. The extra headless test checks per-thread allocations in the basin map. PlayMode ran at `4170bc32`. The four smoke tests ran again in Unity and all headless tests passed at `abee6e3b`. See the [handover](HANDOVER.md) for the remaining validation.
+**Verification.** Both C# compile passes, 108 shader passes, lint, 3,244 of 3,244 headless tests and 306 of 306 PlayMode tests passed. Unity EditMode at `48dde3bd` recorded 3,243 passes and two explicit skips. The large save and the long balance matrix both passed separately under .NET. The extra headless test checks per-thread allocations in the basin map. PlayMode ran at `4170bc32`. The four smoke tests ran again in Unity and all headless tests passed at `abee6e3b`.
+
+**Player checks.** The 159-picture valley tour passed at `546d5302`. The first run of 23 scene groups found six failed checks. All affected groups passed on repeat. The latest result per group spans 1,575 pictures across three builds. The smoke shader now preserves more contrast at the rim of a single cloud. The tour compares the animated chest against the background with and without smoke. The ambulance close-up hid the hands behind the stretcher, but the rig measured both hands at least 14 cm inside. The character gallery's overview of all tools was blank. Its four close-ups worked.
+
+**Review builds.** The macOS universal and Windows x64 players built at `abee6e3b`. Both local archives passed checksum verification. The Mac copy uses an ad hoc signature. The route at Gullhaven, the 90-person chase and the 168.9 ms peak on the wet boulevard are in [benchmarks](performance/BENCHMARKS.md). A human playtest, listening and a Windows PC run remain open in the [handover](HANDOVER.md).
 
 ## December 29, 2026 · The repairs after the third round
 

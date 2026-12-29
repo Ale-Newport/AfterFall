@@ -39,6 +39,101 @@ The character gallery recorded 69 pictures for 15 rigs. The group views and clos
 
 The smoke comparison originally sampled a square 1.25 m above the feet. A leaning figure could leave that square. With the cloud thinning, only 7% of the contrast remained for an infected 2.1 m away. On the repeat from outside the cloud, a visible figure at 13.3 m retained 5%. The revised measurement follows the posed chest and compares four images with and without smoke and people. The acceptance limits remain above 8% in sight and below 16% when hidden.
 
+At `abee6e3b`, the outside view measured 1% at the hidden figure and 17% at the visible one. With 3.5 s left in one cloud, the two visible figures retained 79% and 44%. The three hidden figures retained 14%, 2% and 4%. With two clouds the largest hidden share across three samples was 9%. Both the minimum contrast in the shader and the place sampled changed, so the difference in the two runs cannot be attributed to the shader alone. One light cast shadows during the indoor blast. Only the kitchen window lit up in the street view.
+
+In the tent scene the settler woke up 66 cm beyond the canvas. The infected stood on the other side, 45 cm clear. These distances use local coordinates in the pitched tent at the instant of the photograph. The earlier batch run provided positions only. It had no screen and produced capture errors, so it was excluded from the visual results.
+
+At Gullhaven at dawn the first bus advanced 11.9 m in 8.5 s and appeared in two of three departure pictures. The route check now considers traffic approaching the departure lane. Eight of the 16 candidates had traffic on the way. The selected route kept the bus in view for 96% of the check. It covered 25.0 m in 8.5 s. Northbridge in rain, Millbrook at night and the final evacuation also reached 25.0 m.
+
+The original ambulance search canceled on a long first frame. The rig now measured both hands at least 14 cm over the ambulance threshold and 13 cm into the police trunk. The stretcher hid the hands in the ambulance picture. The rear doors swung 0.80 m with the survivor 1.12 m back.
+
+### Desktop builds
+
+Unity built both players at `abee6e3b`. The macOS universal build logged 24 shader warnings and the incremental Windows x64 build logged 42. Four per platform concern integer arithmetic in Effekseer. The rest concern possibly uninitialized lighting values. The previous foliage macro conflict did not recur. Mono logged one thread finalization notice on EditMode exit and three on PlayMode exit. The test XML recorded zero failures.
+
+The local macOS review bundle uses an ad hoc signature on the copied Effekseer plug-in and app. Checked the signature again after extraction. Verified both ZIP checksums, the Windows archive contents and the x64 executable header. Windows performance and actual play on a PC remain untested.
+
+### Frame times after the repairs
+
+The regular macOS player at `abee6e3b` ran on the M2 Max with Metal, Unity 6000.3.28f1, 1600 × 900, Survival, coast seed 20261107 and the default tour survivor. High unless the stage changes it. No other builds or tests were running during these samples. All 44,712 frames in these 49 windows had focus. Each row is one sample window. Frame times are wall-clock milliseconds. GPU timings are separate Unity samples. Draw calls and triangles are medians where counters were available.
+
+The prior P95 comes from the same tour stage at `6a091938`, matching the scene, stage name, player configuration, seed and resolution. A dash means no match. Background load differed, as did some visible traffic. A single pair of runs cannot isolate the cost of a repair. Some scenes run uncapped. Compare each stage with its own earlier measurement.
+
+| Scene | Stage | Frames | Mean | P50 | P95 | P99 | Peak | GPU P95 | Draws | Triangles | Prior P95 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| driving | the wheel on a country road | 360 | 8.3 | 8.4 | 8.8 | 9.2 | 10.6 | 7.05 | 638 | 896405 | 13.5 |
+| driving | the wheel on a wet city street | 359 | 8.4 | 8.3 | 8.7 | 9.0 | 14.4 | 6.96 | 1662 | 2498769 | 13.7 |
+| streets | Northbridge central avenue | 480 | 8.3 | 8.3 | 8.8 | 9.1 | 9.3 | 5.95 | 983 | 2131645 | 16.8 |
+| streets | Northbridge central avenue in heavy rain | 479 | 8.4 | 8.4 | 8.8 | 9.1 | 15.9 | 6.03 | 1153 | 2124666 | 16.3 |
+| streets | Northbridge market | 480 | 8.3 | 8.4 | 8.9 | 9.1 | 9.2 | 6.83 | 829 | 1987905 | 8.8 |
+| atmosphere | a room by day | 1411 | 2.1 | 2.1 | 2.5 | 2.7 | 7.5 | 2.74 | 1232 | 1462226 | 3.4 |
+| atmosphere | the avenue at full size | 1075 | 3.7 | 3.7 | 4.2 | 4.4 | 6.3 | 3.83 | 810 | 1729696 | 4.8 |
+| atmosphere | the avenue at two thirds | 1042 | 3.8 | 3.8 | 4.4 | 4.7 | 5.2 | 4.13 | 884 | 1988985 | 5.9 |
+| atmosphere | the city from a hill | 1779 | 2.2 | 2.2 | 2.4 | 2.7 | 6.9 | 4.33 | 513 | 875574 | 3.1 |
+| atmosphere | the coast at dawn | 1880 | 2.1 | 1.3 | 7.0 | 12.0 | 17.4 | 2.90 | 417 | 262774 | 6.5 |
+| atmosphere | the land from the summit | 1299 | 3.1 | 3.1 | 3.5 | 3.6 | 7.0 | 6.17 | 628 | 2155365 | 3.4 |
+| atmosphere | the wood in the morning | 1103 | 3.6 | 2.6 | 10.1 | 13.2 | 18.5 | 4.45 | 750 | 2735910 | 7.1 |
+| atmosphere | wet streets by night | 1170 | 3.4 | 3.4 | 4.0 | 4.3 | 7.3 | 3.40 | 500 | 782878 | 5.2 |
+| citynight | a burning house after the fall | 1152 | 2.6 | 2.6 | 3.0 | 3.2 | 3.5 | 5.15 | 481 | 1176166 | 8.2 |
+| citynight | the avenue at noon | 813 | 3.7 | 3.7 | 4.2 | 4.5 | 4.8 | 3.37 | 834 | 1934986 | 7.2 |
+| citynight | the avenue by night, dry | 768 | 3.9 | 4.0 | 4.5 | 4.7 | 5.0 | 3.65 | 915 | 2046408 | 5.2 |
+| citynight | the avenue by night, rain | 748 | 4.0 | 4.1 | 4.5 | 4.8 | 5.1 | 3.68 | 702 | 1167138 | 5.5 |
+| citynight | the avenue in a storm by night | 686 | 4.4 | 4.4 | 5.0 | 5.2 | 5.5 | 3.83 | 677 | 1150849 | 11.5 |
+| citynight | the boulevard after the fall | 1185 | 2.5 | 2.5 | 3.0 | 3.1 | 3.3 | 4.98 | 706 | 1604540 | 7.2 |
+| citynight | the boulevard by night, dry | 641 | 4.7 | 4.7 | 5.3 | 5.7 | 6.1 | 4.01 | 887 | 2126633 | 6.5 |
+| citynight | the boulevard by night, rain | 760 | 3.9 | 4.0 | 4.5 | 4.7 | 5.0 | 3.46 | 646 | 978403 | 8.2 |
+| citynight | the boulevard in the rain on high | 728 | 4.1 | 4.1 | 4.8 | 5.1 | 5.3 | 3.38 | 596 | 904978 | 7.7 |
+| citynight | the boulevard in the rain on low | 763 | 3.9 | 3.9 | 4.5 | 4.9 | 8.0 | 3.23 | 574 | 746125 | 3.9 |
+| citynight | the boulevard in the rain on medium | 650 | 4.6 | 4.2 | 4.8 | 5.3 | 168.9 | 8.65 | 596 | 827659 | 5.3 |
+| citynight | the boulevard in the rain on ultra | 683 | 4.4 | 4.4 | 5.1 | 5.4 | 6.2 | 8.97 | 682 | 1265120 | 5.3 |
+| citynight | the junction by night, dry | 739 | 4.1 | 4.1 | 4.6 | 4.9 | 5.3 | 4.63 | 992 | 2199871 | 4.6 |
+| citynight | the junction by night, rain | 719 | 4.2 | 4.2 | 4.8 | 5.1 | 5.7 | 8.53 | 691 | 1019296 | 6.0 |
+| citynight | the shops by night, dry | 778 | 3.9 | 3.8 | 4.3 | 4.6 | 28.4 | 7.03 | 1380 | 2351225 | 7.1 |
+| citynight | the shops by night, rain | 834 | 3.6 | 3.6 | 4.1 | 4.3 | 4.8 | 3.87 | 915 | 1179335 | 5.5 |
+| horde | a horde on the avenue at night | 781 | 12.8 | 15.3 | 17.3 | 17.9 | 19.6 | 8.55 | 1353 | 3548195 | 17.7 |
+| horde | avenue at night with its own 90 infected | 1199 | 8.3 | 8.4 | 8.7 | 9.0 | 15.1 | 6.50 | 1185 | 1956926 | 9.8 |
+| horde | avenue by day, 0 infected standing | 1199 | 8.3 | 8.3 | 8.8 | 9.0 | 17.1 | 6.58 | 1161 | 2230360 | 17.7 |
+| horde | avenue by day, 40 infected chasing | 1163 | 8.6 | 8.4 | 8.8 | 16.4 | 17.6 | 6.49 | 1399 | 2739924 | 17.1 |
+| horde | avenue by day, 40 infected standing | 1193 | 8.4 | 8.3 | 8.7 | 9.1 | 16.1 | 6.38 | 1306 | 2278034 | 16.7 |
+| horde | avenue by day, 90 infected chasing | 672 | 14.9 | 16.5 | 17.5 | 17.9 | 18.0 | 7.71 | 1828 | 3856205 | 17.6 |
+| horde | avenue by day, 90 infected standing | 1087 | 9.2 | 8.4 | 16.1 | 16.7 | 17.6 | 7.07 | 1638 | 2766067 | 17.8 |
+| horde | avenue by night, 0 infected standing | 1199 | 8.3 | 8.3 | 8.8 | 8.9 | 13.9 | 6.60 | 1212 | 2375958 | 15.7 |
+| horde | avenue by night, 90 infected chasing | 660 | 15.1 | 16.5 | 17.5 | 18.0 | 18.7 | 7.71 | 1983 | 4713966 | 17.7 |
+| horde | avenue by night, 90 infected standing | 910 | 11.0 | 8.8 | 16.5 | 17.0 | 43.0 | 8.00 | 1744 | 3121309 | 17.8 |
+| horde | the avenue, people running from thirty infected | 718 | 8.4 | 8.3 | 8.8 | 9.0 | 18.2 | 6.80 | 812 | 1549980 | 9.7 |
+| outbreak | the Northbridge avenue as it is drawn again after the fall | 957 | 8.4 | 8.3 | 8.9 | 9.2 | 25.8 | 6.91 | 1013 | 1478123 | 9.6 |
+| outbreak | the Northbridge avenue, calm | 1200 | 8.3 | 8.3 | 8.7 | 8.9 | 9.1 | 6.49 | 1249 | 1924511 | 16.7 |
+| outbreak | the Northbridge avenue, fallen | 1200 | 8.3 | 8.3 | 8.8 | 9.1 | 9.4 | 6.43 | 1424 | 2129914 | 9.5 |
+| facades_low | Northbridge facades on High | 1310 | 3.8 | 3.8 | 4.4 | 4.7 | 8.1 | 3.93 | 965 | 2154675 | – |
+| facades_low | Northbridge facades on Low | 600 | 8.3 | 8.3 | 8.6 | 8.6 | 8.7 | 4.52 | 686 | 1005449 | – |
+| facades_low | Northbridge junction on High | 1301 | 3.8 | 3.9 | 4.4 | 4.6 | 5.2 | 4.42 | 992 | 2057594 | – |
+| facades_low | Northbridge junction on Low | 600 | 8.3 | 8.3 | 8.6 | 8.7 | 8.8 | 4.12 | 679 | 899523 | – |
+| evacuation | the evacuation post | 600 | 8.3 | 8.3 | 8.8 | 9.1 | 9.9 | 6.51 | 1680 | 2446983 | 9.4 |
+| evacuation | the evacuation post at night | 599 | 8.3 | 8.3 | 9.3 | 9.5 | 15.3 | 6.67 | 2332 | 3526910 | 9.4 |
+
+The rainy boulevard on Medium had two frames over 50 ms, peaking at 168.9 ms. The longest interval between LateUpdate and the next Update was 167.25 ms. The collection count stayed unchanged, scenery peaked at 0.15 ms and the GPU at 15.83 ms. The cause is unresolved. The wet signal reflection changed from red minus green of +76 to −25 on a 255-point scale. None of the seven wet storefronts had a brighter reflection than the glass. The hatchback stayed level at street height by day, at dusk and in rain after advancing the clock.
+
+With 90 infected chasing the player, 210 of 672 frames by day and 197 of 660 by night exceeded 16.67 ms. None exceeded 25 ms in those two chases. Ground probes averaged 15.0 and 21.2 per frame. After 12 seconds the nearest infected was 0.7 m away in both runs and all 90 stayed on the NavMesh. In the curb tests, nine of 32 hands touched the stones with 0.0 cm maximum penetration. Twelve of 16 heads landed there, the lowest center 8.8 cm above the stones. Arms still overlap in close crowds.
+
+### Additional samples from the functional checks
+
+The vehicle and forest runs used `955a97a6`. Some ran alongside a Unity build or test suite. Fire and smoke ran separately at `abee6e3b`. The timing units and comparison rules are the same.
+
+| Scene | Stage | Frames | Mean | P50 | P95 | P99 | Peak | GPU P95 | Draws | Triangles | Prior P95 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| buses | behind a bus, day | 385 | 10.4 | 9.4 | 14.2 | 14.8 | 16.6 | 18.06 | 555 | 1363187 | 13.2 |
+| buses | behind a bus, night | 474 | 8.4 | 8.3 | 9.4 | 13.0 | 14.1 | 7.08 | 561 | 1248733 | 44.7 |
+| buses | behind a bus, rain | 461 | 8.7 | 8.4 | 11.1 | 14.2 | 14.6 | 7.27 | 404 | 702222 | 43.5 |
+| nature_drive | the wheel on the forest road | 3320 | 3.6 | 3.6 | 4.2 | 4.9 | 12.1 | 6.68 | 741 | 1117669 | 5.1 |
+| cars | the driver's seat | 360 | 8.3 | 8.4 | 8.8 | 9.1 | 9.2 | 6.89 | 509 | 466953 | 9.0 |
+| cars_streets | the avenue full of parked cars | 479 | 8.4 | 8.5 | 9.7 | 9.9 | 15.9 | 6.01 | 1301 | 3119496 | 16.6 |
+| cars_streets | the avenue full of parked cars at night | 463 | 8.6 | 8.5 | 10.0 | 15.6 | 16.1 | 5.98 | 1429 | 3183597 | 16.6 |
+| cars_streets | the avenue full of parked cars on Low | 479 | 8.3 | 8.5 | 9.7 | 9.9 | 10.0 | 2.65 | 825 | 1193595 | 13.3 |
+| fire | a blast in a room and a fire before the house at night | 411 | 3.6 | 3.6 | 4.2 | 4.5 | 4.5 | 5.85 | 1536 | 1895474 | – |
+| fire | a burning patch at night | 775 | 3.9 | 2.4 | 12.0 | 16.9 | 19.5 | 5.21 | 1182 | 1850651 | 4.0 |
+| fire | in the smoke | 1021 | 3.9 | 3.9 | 4.3 | 4.5 | 8.6 | 9.21 | 665 | 1030911 | 4.0 |
+| fire_walls | ten clouds and a blast in view | 1248 | 3.2 | 3.2 | 3.8 | 4.1 | 4.3 | 6.48 | 1120 | 1484868 | 4.4 |
+
 ## The third round: vehicles and the city by night
 
 Apple M2 Max, Metal, 1600 × 900, High, regular Mono player, screen unlocked, on a machine also busy with other work. Milliseconds.

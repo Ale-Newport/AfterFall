@@ -14,7 +14,7 @@ Take AFTERFALL as far as it will go: production quality in the spirit of a big o
 
 ## Where the work stands
 
-The five repair branches have been integrated. Both desktop players built at `abee6e3b`. The two explicit checks passed separately under .NET after the full Unity EditMode run passed 3,243 tests with two skips. The macOS player at `546d5302` passed the valley tour. All 23 scene groups ran. Six checks in five groups failed, and the pictures revealed two further problems. The focused repeats below cover the corrections. Both C# compile checks, all 108 shader passes, lint and all 3,244 headless tests passed.
+The five repair branches are integrated. Both desktop players built at `abee6e3b`. Both C# compile checks, all 108 shader passes, lint, 3,244 headless tests and 306 PlayMode tests passed. Unity EditMode passed 3,243 tests with two explicit skips. Both explicit tests passed separately under .NET. The initial 23 scene groups exposed six failed checks and two additional visible problems. All affected groups passed on repeat.
 
 ## The plan
 
@@ -30,15 +30,14 @@ The five repair branches have been integrated. Both desktop players built at `ab
 
 ### 2. See it in the game
 
-- [ ] Build and run all scene groups, the valley tour and both Unity suites: `.claude/handover/tools/full-check.sh <worktree> <folder>`. About four hours on a quiet Mac with the screen unlocked; single groups can be named.
+- [x] **Player coverage.** Ran the valley tour, the complete set of 23 scene groups and both Unity suites. The initial 1,568 pictures at `546d5302` and the focused repeats are separate runs. Selecting the latest result for each group gives 1,575 pictures with zero failed checks and zero logged errors. No exception was found after those reports.
 - [x] **Valley and region.** The clean macOS player at `546d5302` completed all 159 captures with zero failed checks and zero logged errors. The 25 previous failures did not recur. Verified the shelf, pump, match, fishing line, prize sheep, cabin, trunk, hood, tow, creative controls and Ashford crossing. The player kept focus in all nine timing windows.
 - [x] **Interior and street checks.** Checked the first ten groups. The 40 approach shots cover six home windows and eight shop windows at five distances under four lighting conditions. The old Kesselmouth check found road paint at all 671 points. The crafting sequence reclaimed three planks.
 - [x] **Windows, cars and driving.** Reviewed the blackout, restoration, damage, repair and driving sequences. The four driving views keep the steering wheel or handlebars clear of the HUD, including both steering limits. A day and night check covers the same avenue with sixty parked cars.
 - [x] **First pass.** Inspected the changed views in all 23 groups. The six red checks were a warning and an impact in `buses`, visibility in `fire`, the cut edge in `nature`, the ambulance search in `fleet` and the last bus at Gullhaven in `evac`. The two additional problems were a settler waking in the side of a tent and a commuter landing under a parked hatchback in the rain after a clock jump.
-- [ ] **Follow-up checks.** Repeat those scenes, the new rear light comparisons and the worked surfaces in the windowed player. Check the log past the last report line as well. A background sound was interrupted on exit after the first bus scene. The repeats of `sound` and `buses` at `955a97a6` passed with clean exits. All 306 PlayMode tests passed at `4170bc32`. The comparison at the edge of a smoke cloud showed a second visibility problem. The next pass checks the animated chest position. The cut end of the fallen tree cleared the stump by 8.0 cm. Verified the four rear views of the pickup and van and inspected the 69 character pictures. The wide view of all tools in hand was blank.
-- [ ] Look at every picture of what changed. The reports (`.claude/handover/reports/*.json`, field `lookAt`) say which picture shows what. First: buses by night and their driver, windows and shutters near and far, streets of Kesselmouth in the old region, feet of infected and colonists near the camera, hands in trunk, hood and glovebox, light of a blast indoors, leaves before the camera, dyed suits, the last bus leaving at Gullhaven at dawn.
-- [ ] Repair what is plain to a player, note the rest. No endless rounds: after this one, publish.
-- [ ] Frame times on a quiet machine (streets, driving, city at night, atmosphere, outbreak, horde, facades on Low, evacuation at night), into [BENCHMARKS.md](performance/BENCHMARKS.md). The last figures are older than these repairs, which touch terrain painting, wet reflections, car paint and the light of explosions.
+- [x] **Follow-up checks.** At `955a97a6` the sound worker finished cleanly on exit, the bus struck the sedan with 4.5 s of warning and the cut log cleared the stump by 8 cm. At `abee6e3b` the settler and the infected stood clear of the tent, the car stayed level in the rain, both hands reached inside the ambulance and the last bus drove 25 m in 8.5 s at Gullhaven. The posed chest comparison passed in single and overlapping smoke clouds.
+- [x] **Visual review.** Inspected the changed views in the 23 groups, the four rear views of the pickup and van and the 69 character pictures. The stretcher hid the hands in the ambulance close-up. The rig measurements confirmed their position. The wide view of all tools in hand was blank. See the [progress log](PROGRESS.md) for known limits.
+- [x] **Frame times.** Recorded 44,712 focused frames in 49 windows across all eight requested scenes without concurrent builds or tests. See [benchmarks](performance/BENCHMARKS.md) for the comparison, the rainy boulevard hitch and the chase with 90 infected.
 
 ### 3. Publish and tidy up
 
