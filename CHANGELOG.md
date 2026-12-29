@@ -165,6 +165,24 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 - **Doors under attack.** The infected stand squarely before a door they batter, and their hands come down on it instead of going through.
 - **Plants and ground.** Young trees and bushes keep their shape from a few steps away, tall plants stand on stalks, garden paths keep off the pavement, far kerbs and metal sheets no longer shimmer, and nothing to gather grows out of the pavement in new games.
 
+**On a second look at the repaired scenes**
+
+- **At the wheel.** Aerials are thin dark rods again, dents look like creased metal, doors close on a black rubber seal, and a blinking lamp no longer burns a patch into the bumper. Neither neck nor hair gets before the eyes in the driver's view, wrists bend less on the wheel, and the dial of the quad bike can be read.
+- **Hands in the trunk.** Whoever searches a trunk or a load space or works under a hood steps up to it and has both hands inside, instead of reaching for the raised lid. Tailgates and rear doors no longer swing through the body.
+- **Blows and bodies.** Wrists stay straight in a shove and in a punch, and the fist stops at the face. Whoever searches a body kneels beside its arms and legs and not on them, and low work while sneaking keeps the knees out of the ground. Pistols show no gap under the slide, digging throws up dark earth, and an extinguisher stays in the hand until it is empty.
+- **Fire indoors.** The light of a blast stays in its room and falls out through open doors and windows only (on Low and Medium it ends a short way behind the walls). The inside of a lit fireplace is lit by its fire, the ring of dust round a blast closes, and the ash of a pyre lies as a grey heap.
+- **Woods and fields.** A felled trunk lies before its stump and not through it, with a sawn end. Boughs before the camera give way as a whole and are no longer cut as if with scissors. Hedges stay closed from afar, and a bed that has just been sown is bare earth.
+- **Light on people.** Whoever stands in the beam of a torch or of headlights keeps their shape instead of turning into a flat bright figure. Dark paint and cloth beside a lamp keep their colour.
+- **Feet, beds and tents.** Infected and colonists near the camera stand on the ground and not a few centimetres above it, also on steps and slopes. The simple bed is solid, sleepers put their bag aside, and the tents have an open door and a groundsheet.
+- **People in the street** no longer look as if in uniform: striped shirts come in three colours, and two of the same build near each other wear different ones.
+- **Ground and signs.** No lone patches of paving lie between asphalt yards, and a front path ends at the pavement. Lit signs are mirrored in puddles without breaking up into specks. One can see into telephone boxes and bus shelters.
+- **Windows and words.** Titles and names on the map are shown whole, "Take all" and "Collect all" are grey when there is nothing to take, the resting mouse pointer lights nothing up while a gamepad is used, and colonists say that there is no work only after looking for some.
+- **Streets.** Asphalt goes on whole where another way meets a road, curbs go round the tips of traffic islands, and streets no longer turn into meadow along a straight edge. The map of the whole coast shows streets again, with brown houses. The dead lie on a curb and not inside its stones.
+- **Houses.** Windows have one pair of shutters, clear of sill and guard; frames, curtains and corner posts no longer show rows of bright dots, and no flight of stairs runs across a window on the newest coast. Street doors keep their color when they stand open, and nobody waits in the way of whoever opens one.
+- **Buses.** Somebody sits at the wheel, the lit inside is a room with rows of seats, mirrors hang on arms, indicators are orange, and the windows light the road beside them. The sign over the door can be read from farther away. The evacuation bus leaves down a street where nothing holds it up.
+- **On wet roads and paint.** Signals and lamps no longer mirror through a bus or a truck, and lit signs mirror softly in the paint of cars.
+- **At the settlement.** What is set down is wired to a grid with power before a nearer thing without. The hands go to the glovebox. The key of a vehicle spawned with the creative panel lies at the feet when the backpack is full, and the line of keys in free flight stays in one line where it has room.
+
 **Before that**
 
 - A house keeps the places of its windows, its shutters and its gable when the survivor comes near, and no half windows or stray marks show on it from afar. Curtains and the brightness of the panes still change at 22 m.
